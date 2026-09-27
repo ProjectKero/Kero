@@ -84,7 +84,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * decompiled this pass (m2c against the ground-truth disasm, then hand-
  * verified instruction-by-instruction): a "start a Champion/Stroke-Play
  * run via a special preset" initializer that routes THROUGH the
- * Logo-state router (see game/LogoState.c/HubTransition.c): stores
+ * Logo-state router (see game/LogoState.c/FrontEndPhases.c): stores
  *
  * CONFIRMED 2026-09-05 (session-crossed with game/LevelState.c's own
  * course-index special-case and game/ResultsStateExit.c's own
@@ -138,7 +138,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * OpRequestEndingTransition.c - to `GAME_STATE_LOGO` (1), which reads
  * `lbl_8029C070`/`lbl_8029C090` right back to pick the REAL destination
  * (Stroke Play or Champion, since 0x1D=29 falls in LogoState's
- * `lbl_8029C090`-switch range - see HubTransition.c's own writeup of this
+ * `lbl_8029C090`-switch range - see FrontEndPhases.c's own writeup of this
  * exact routing idiom).
  *
  * NonMatching: raw_bytes_match confirms 65/0xA1 real word-level

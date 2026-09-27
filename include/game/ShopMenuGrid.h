@@ -25,7 +25,7 @@ void UpdateShopMenuGrid(void *ctx, s32 playerCount);
  * this project's BootStage precedent (include/game/GameBoot.h) rather than
  * guessed, matching this project's standing rule against inventing
  * plausible-sounding but unverified names. Storage stays plain `u8`
- * (ctx->0's real memory layout, per this project's HubPhase.h precedent:
+ * (ctx->0's real memory layout, per this project's FrontEndPhase.h precedent:
  * an enum like this is for naming compared/switched literal values, not
  * for retyping the storage itself). */
 typedef enum ShopMenuGridMode {

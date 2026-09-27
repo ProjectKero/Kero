@@ -9,7 +9,7 @@
 #include "game/ScaleRecord.h"
 #include "game/AccumulateOptionalFloat.h"
 #include "game/IsScaleRecordFinished.h"
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
@@ -104,7 +104,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * `ctx[1]=oldState`/`ctx[0]=newState` and clears `ctx[2]`/`ctx+0x13E4`
  * (an "just changed substate" reset, same shape as every other per-mode
  * dispatch table in this project). Ticks a "focus overlay" widget in/out
- * via `SetupHubTransitionHintWidget`/`ReleasePadTriggerPopupRecord` gated on `ctx+0x13E4`'s own flag byte,
+ * via `SetupHelpPopupWidget`/`ReleasePadTriggerPopupRecord` gated on `ctx+0x13E4`'s own flag byte,
  * accumulates elapsed time into each of the (up to 4) per-player
  * `ScaleRecord*` widgets at `ctx+0x13BC..0x13C8` (see
  * `game/ConditionalHeapFree2.c`'s own `AllocScaleRecord`) while
@@ -171,7 +171,7 @@ void UpdateResultsState(s32 elapsedFrames) {
 
         if (ctx->popupActive != 0) {
             if (ctx->popupWidget == NULL) {
-                ctx->popupWidget = SetupHubTransitionHintWidget(5, -1, &ctx->texCache[1]);
+                ctx->popupWidget = SetupHelpPopupWidget(5, -1, &ctx->texCache[1]);
             }
         } else if (ctx->popupWidget != NULL) {
             ReleasePadTriggerPopupRecord(ctx->popupWidget);
@@ -546,7 +546,7 @@ void ExitResultsState(void) {
 
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and
- * game/HubTransitionEntry.c's identical local shadow. */
+ * game/FrontEndEntry.c's identical local shadow. */
 #include "game/FlushMessageTextureCacheEntry.h"
 
 /**

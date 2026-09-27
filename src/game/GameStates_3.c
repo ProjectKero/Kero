@@ -21,8 +21,8 @@
    situation (see game/sweep_data/sweep_data_8016A5F8.c's own block of
    `extern void fn_XXXX(void);` declarations for the same reason). Where a
    target already has a real, independently-decompiled signature elsewhere
-   in the project (e.g. UpdateLoadingScreenState(s32) in
-   game/HubTransitionUpdate.c), this file's own local placeholder
+   in the project (e.g. UpdateFrontEndState(s32) in
+   game/FrontEnd.c), this file's own local placeholder
    declaration doesn't conflict with it - each .c file's declarations are
    scoped to itself, and only the address is taken here (stored through its
    own typed slot pointer), never called. */
@@ -56,10 +56,10 @@
 #include "game/CharacterSelectState.h"
 #include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
-#include "game/UpdateLoadingScreenState.h"
+#include "game/UpdateFrontEndState.h"
 #include "game/Nop_80006238.h"
 #include "game/ExitGashaponState.h"
-#include "game/ExitLoadingScreenState.h"
+#include "game/ExitFrontEndState.h"
 #include "game/ExitSaveScreenState.h"
 #include "game/ExitSaveSlotSelectState.h"
 #include "game/ExitSlideshowState.h"
@@ -69,7 +69,7 @@
 #include "game/InitEndingState.h"
 #include "game/InitGashaponState.h"
 #include "game/InitHolePreviewState.h"
-#include "game/InitLoadingScreenState.h"
+#include "game/InitFrontEndState.h"
 #include "game/InitSaveScreenState.h"
 #include "game/InitSaveSlotSelectState.h"
 #include "game/InitSlideshowState.h"

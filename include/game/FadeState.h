@@ -8,7 +8,7 @@
  * Secondary UI fade/"grow" state, g_fadeState (storage in
  * game/DolphinRuntimeState.c). Advanced by UpdateFadeState, set up
  * by InitFadeState, drawn by DrawFadeState. Its 0x40 bytes end
- * exactly where g_screenFadeOverlay begins; HubTransitionUpdate relies on
+ * exactly where g_screenFadeOverlay begins; UpdateFrontEndState relies on
  * that adjacency, so keep the two declared back to back.
  *
  * Kept separate from ScreenFadeOverlay: InitFadeState also

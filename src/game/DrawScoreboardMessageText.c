@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/SelectScreenState.h"
 #include <dolphin/mtx.h>
 #include "m2c_macros.h"

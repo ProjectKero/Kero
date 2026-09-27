@@ -136,7 +136,7 @@ typedef struct {
  * win condition - see include/game/GameState.h's own GAME_STATE_SCORECARD
  * (9) enum comment for the full traced win-condition mechanism. Cleared
  * wholesale (`memset(&g_levelTransitionParams, 0, 0xAC)`) by
- * game/MainLoop.c (boot), game/InitLoadingScreenState.c,
+ * game/MainLoop.c (boot), game/InitFrontEndState.c,
  * game/InitVsSetupState.c, and both branches of
  * game/AdvanceHolePreviewPendingAction.c.
  *

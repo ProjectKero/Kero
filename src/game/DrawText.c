@@ -49,7 +49,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  *     `ps_madds0` (which broadcasts scale's own ps0 slot across both
  *     lanes) - m2c can't decode ps_* math (see kero_ps_math_asm_blocks
  *     memory), hand-transcribed directly from disasm as an asm block
- *     (established convention, most recently game/HubTransitionUpdate.c's
+ *     (established convention, most recently game/FrontEnd.c's
  *     ScaleBoxAboutCenterAndDraw, which uses this exact same `ps_sub`+
  *     `ps_madds0` formula but was CONFIRMED NOT mergeable with this file
  *     into one shared function - see that function's own comment for the

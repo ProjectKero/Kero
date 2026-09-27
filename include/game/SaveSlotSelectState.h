@@ -13,8 +13,8 @@
  * `DrawSaveSlotSelectScreen`/`DrawSaveSlotBox` also re-fetch
  * directly via that same global rather than receiving it as a parameter.
  *
- * NOT the same struct as `HubItem` (include/game/HubItem.h) - that one is
- * state 0's own g_hubTransitionHandlers scratch block, allocated/owned by a
+ * NOT the same struct as `FrontEndState` (include/game/FrontEndState.h) - that one is
+ * state 0's own g_frontEndLayout scratch block, allocated/owned by a
  * completely different init function. This is a separate persistent block,
  * evidenced by its own global pointer variable and its own per-frame
  * dispatch table (`lbl_8016EFF0`, indexed by this struct's own `phase`
@@ -36,14 +36,14 @@
  * game", cursor 1) - both index the exact same
  * InitSaveSlotSelectState/UpdateSaveSlotSelectState/ExitSaveSlotSelectState triple
  * (confirmed via a raw g_gameStates table dump, see game/
- * HubTransitionAwaitSaveSlotSelectLoad.c's own top comment), which only makes sense
+ * FrontEndAwaitSaveSlotSelectLoad.c's own top comment), which only makes sense
  * if one shared implementation serves both a "pick a slot to play" flow and
  * a "pick a slot to delete" flow, gated by a single mode-like field - `mode`
  * is the strongest candidate found so far (it also picks between 2 distinct
  * icon-quad sets in `DrawSaveSlotSelectScreen`, and independently gates
  * which of 2 "kind" values `UpdateSaveSlotSelectState` passes to the shared
  * hint/message-box widget factory `fn_800BFC14` for its own X-held help
- * overlay - the same generic factory HubItem.helpOverlayHandle uses).
+ * overlay - the same generic factory FrontEndState.helpOverlayHandle uses).
  *
  * Every field below is now CONFIRMED via InitSaveSlotSelectState/
  * UpdateSaveSlotSelectState/ExitSaveSlotSelectState's own real
@@ -61,7 +61,7 @@ typedef struct SaveSlotSelectState {
                     * `lbl_8016EFF0` phase-handler table (see game/
                     * SaveSlotSelectState.c's own top comment) - same
                     * phase/prevPhase/result-driven-transition idiom as
-                    * HubItem.phase, but maintained by
+                    * FrontEndState.phase, but maintained by
                     * UpdateSaveSlotSelectState itself rather than an
                     * outer dispatcher. */
     u8 prevPhase; /* +0x1 - the phase transitioned FROM, saved whenever
@@ -69,7 +69,7 @@ typedef struct SaveSlotSelectState {
     s8 subStep;   /* +0x2 - reset to 0 every time `phase` changes; not
                     * otherwise read/written in the 3 lifecycle functions
                     * (presumably a per-phase-handler internal sub-step
-                    * counter, same role as HubItem.initialized). */
+                    * counter, same role as FrontEndState.initialized). */
     u8 cursor;    /* +0x3 - selected save-slot cursor, 0-3; also the boolean
                     * source (`cursor == slotIndex`) for each slot's own
                     * highlighted/dimmed draw state in DrawSaveSlotBox. */
@@ -84,7 +84,7 @@ typedef struct SaveSlotSelectState {
                     * MainMenuState.promptScale), not yet traced further. */
     u32 bgScrollPhase; /* +0xC - free-running counter UpdateSaveSlotSelectState
                     * advances by 1 every real elapsed-frame LOOP ITERATION
-                    * (wraps at 0x780, same wrap value as HubItem.scrollPhase);
+                    * (wraps at 0x780, same wrap value as FrontEndState.scrollPhase);
                     * drives the scrolling background tile grid below via a
                     * rotate-based offset, not a plain modulo. */
     WidgetRecord *widget; /* +0x10 - an AllocWidgetRecord-allocated UI widget/"record"
@@ -97,13 +97,13 @@ typedef struct SaveSlotSelectState {
                     * uses). */
     u8 pad14[0x28 - 0x14];
     /* NOTE: +0x18 is a 2nd real pointer field (the
-     * SetupHubTransitionHintWidget-allocated help-overlay handle, closed via
-     * ReleasePadTriggerPopupRecord - same role as HubItem.helpOverlayHandle) but is folded
+     * SetupHelpPopupWidget-allocated help-overlay handle, closed via
+     * ReleasePadTriggerPopupRecord - same role as FrontEndState.helpOverlayHandle) but is folded
      * into pad14 here rather than double-declared; see game/
      * SaveSlotSelectState.c for the raw-offset access. */
     s32 bgTextureCacheIndex; /* +0x28 - message-texture-cache slot index for
                     * the shared background/decoration atlas, same role as
-                    * OptionsMenuState.bgTextureCacheIndex/HubItem's own
+                    * OptionsMenuState.bgTextureCacheIndex/FrontEndState's own
                     * entries[4].boundIndex. CONFIRMED this is really
                     * `((TextureCacheEntry *) (this + 0x20))[0].
                     * boundIndex` - InitSaveSlotSelectState populates a
@@ -131,14 +131,14 @@ typedef struct SaveSlotSelectState {
                     * Selects between 2 icon-quad sets in
                     * DrawSaveSlotSelectScreen and, in
                     * UpdateSaveSlotSelectState, between 2 `kind` values
-                    * (1/2) passed to SetupHubTransitionHintWidget. */
+                    * (1/2) passed to SetupHelpPopupWidget. */
     s8 randPhaseA; /* +0x61 - re-rolled (mod 3) whenever `randTimerA` reloads. */
     s8 randPhaseB; /* +0x62 - re-rolled (mod 2) whenever `randTimerB` reloads. */
-    u8 showHelpOverlay; /* +0x63 - CONFIRMED: gates the SetupHubTransitionHintWidget/
+    u8 showHelpOverlay; /* +0x63 - CONFIRMED: gates the SetupHelpPopupWidget/
                     * ReleasePadTriggerPopupRecord open/close pair at +0x18 (see above), reset
                     * to 0 whenever `phase` changes (closing any open overlay
                     * on a phase transition). Same functional role as
-                    * HubItem.xHeld but NOT the same field/mechanism (no
+                    * FrontEndState.xHeld but NOT the same field/mechanism (no
                     * button-held polling found in this struct's own 3
                     * lifecycle functions). */
     u16 randTimerA; /* +0x64 - counts down to 0 (decorative background

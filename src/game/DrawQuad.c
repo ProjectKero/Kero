@@ -21,7 +21,7 @@
  * drawn, u/v left untouched. Retail takes a real STACK COPY of the whole
  * rect (all 4 words read up front and spilled) before adjusting x/y and
  * emitting vertices from the copy - same idiom as this file's siblings and
- * game/HubTransitionUpdate.c's own ScaleBoxAboutCenterAndDraw.
+ * game/FrontEnd.c's own ScaleBoxAboutCenterAndDraw.
  *
  * NonMatching, 83 raw byte diffs. Remaining gap is 2
  * things: (1) retail extracts the 4 color bytes via 4 plain `lbz` reads of
@@ -152,7 +152,7 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
  * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
  * only the rect's y0/y1 shifted by dy (a Y POSITION offset) - x/u/v
  * untouched. Real 3-argument shape confirmed via both real callers
- * (game/HubTransitionUpdate.c's main-menu icon row picker;
+ * (game/FrontEnd.c's main-menu icon row picker;
  * game/SoundOptionsMenuDraw.c's row-highlight-box loop). Same
  * stack-copy-then-mutate idiom as this file's siblings.
  *

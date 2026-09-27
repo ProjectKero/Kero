@@ -17,7 +17,7 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -77,7 +77,7 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
  * CharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
  * via direct DOL byte read: lbl_8014A9C0 = {0,0,0,0}, lbl_8014A9D0 =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
- * game/HubTransitionAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
+ * game/FrontEndAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
  * for the SAME SetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
  * gate" call. */
 
@@ -90,8 +90,8 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
  * CharacterSelectPickPhase (entry 0, below) confirms a pick and returns
  * 1. Real behavior: the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType
  * ScreenFadeOverlay non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER)
- * idiom as game/HubTransitionAwaitSaveSlotSelectLoad.c's own
- * HubTransitionAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
+ * idiom as game/FrontEndAwaitSaveSlotSelectLoad.c's own
+ * FrontEndAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
  * identical kind=2 call shape, identical `>=` elapsed/duration completion
  * test). On its own first tick (state->unk2==0, reset by the phase change
  * into here) it sets up the shared overlay once; every tick after that it
@@ -535,7 +535,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
         if (state->unk154 != 0) {
             if (state->helpOverlayHandle == 0) {
-                state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(4, -1, &state->texCacheEntry178);
+                state->helpOverlayHandle = (u32) SetupHelpPopupWidget(4, -1, &state->texCacheEntry178);
             }
         } else if (state->helpOverlayHandle != 0) {
             ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);

@@ -522,7 +522,7 @@ extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly a
  * (stay). Once it resolves, tears down both widgets
  * (`ToggleRecordFlagAndTeardown`/`ReleasePadTriggerPopupRecord`, clearing `ctx->704`/`ctx->708`), clears
  * pad-slot repeat state (`ClearPadSlotFlags(1)`), and - only if the
- * dismiss result was exactly 1 - bails straight to `GAME_STATE_LOADING`
+ * dismiss result was exactly 1 - bails straight to `GAME_STATE_FRONT_END`
  * by setting the real global transition bits directly (matching
  * game/UpdateAttractModeRetryPhase.c's own identical bail-out shape); either way returns
  * 0 (done).
@@ -577,7 +577,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
             if (result == 1) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                g_nextGameStateIndex = GAME_STATE_LOADING;
+                g_nextGameStateIndex = GAME_STATE_FRONT_END;
             }
             return 0;
         }
@@ -1135,9 +1135,9 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * 30-second idle timeout and `game/NewGameSetup.c`'s own top comment
  * document) from INSIDE this already-running state. If it fails (returns
  * 0 - all 4 of its own per-tick stages already ran, nothing left to do),
- * bails all the way back to `GAME_STATE_LOADING` by directly setting the
+ * bails all the way back to `GAME_STATE_FRONT_END` by directly setting the
  * real global transition bits (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
- * `g_nextGameStateIndex = GAME_STATE_LOADING`, `lbl_8029C070 = 0`) - this
+ * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `lbl_8029C070 = 0`) - this
  * is the mechanism that lets the attract-mode demo auto-cycle to another
  * random course preview (or give up and return to the loading/hub screen)
  * entirely on its own, with no player input, confirmed in
@@ -1166,7 +1166,7 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
     if (StartNewGameSetup() == 0) {
         lbl_8029C070 = 0;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-        g_nextGameStateIndex = GAME_STATE_LOADING;
+        g_nextGameStateIndex = GAME_STATE_FRONT_END;
     } else {
         *(s32 *) (ctx + 4) |= 0x10000000;
     }
@@ -2662,7 +2662,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * throw to land then picks the next per-kind table via the shared
  * `lbl_8016E7A4` row/col remap; slot 4 (0x80095B94) re-invokes
  * `StartNewGameSetup` and on failure sets the real global transition bits
- * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, `g_nextGameStateIndex = GAME_STATE_LOADING`)
+ * (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, `g_nextGameStateIndex = GAME_STATE_FRONT_END`)
  * to bail back to the loading screen - the mechanism that lets this
  * "preview" scene auto-cycle to another random course with zero player
  * input, reinforcing the "skippable bumper screen" conclusion in
@@ -2691,14 +2691,14 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * stays plain `u8` (`g_levelData[0]`'s real memory layout, shared with
  * many other unrelated byte fields in the same huge blob) - this enum is
  * for naming the literal slot values compared, not for retyping the
- * storage itself (see include/game/HubTransition.h's own HubPhase
+ * storage itself (see include/game/FrontEndPhase.h's own FrontEndPhase
  * precedent for the same convention). */
 typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own lbl_8016E4BC[1] (fn_80092000) */
     ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to fn_80095534 */
     ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* fn_80096540 - real purpose not confirmed beyond its own file's writeup */
     ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction - real purpose not confirmed beyond its own file's writeup */
-    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_LOADING to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
+    ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
     ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
     ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* fn_80094F40 - a render-slot/child-actor sub-state machine; real role not confirmed */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
@@ -2736,7 +2736,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *    pad's `trg` (newly-pressed-this-frame buttons) has ANY of bits
  *    0x1F70 set (A|B|X|Y|START|Z|R|L - every real button except the
  *    D-pad and C-stick), this IMMEDIATELY sets
- *    `g_nextGameStateIndex = GAME_STATE_LOADING` (0) and
+ *    `g_nextGameStateIndex = GAME_STATE_FRONT_END` (0) and
  *    `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`, queuing an unconditional transition
  *    back to the loading/hub screen - confirmed via ground-truth disasm
  *    (4 copies of the identical `lwz`/`cmplwi`/`beq`/`lwz`/`andi. ,0x1f70`
@@ -2747,7 +2747,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  *    an immediate state transition. This is the single strongest piece
  *    of evidence that this state is a skippable Attract Mode demo loop,
  *    not real competitive gameplay - see include/game/GameState.h's own
- *    enum comment and game/HubTransition.c's own top comment for the full
+ *    enum comment and game/FrontEndPhases.c's own top comment for the full
  *    writeup this finding feeds into.
  *
  * The live-gameplay tick (scene ticks, per-level timer, "state 6"
@@ -2928,7 +2928,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             for (k = 0; k < 4; k++) {
                 PadSlot *pad = *(PadSlot **) (ctx + slotOffsets[k]);
                 if (pad != NULL && (pad->trg & 0x1F70)) {
-                    g_nextGameStateIndex = GAME_STATE_LOADING;
+                    g_nextGameStateIndex = GAME_STATE_FRONT_END;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
             }
@@ -3671,7 +3671,7 @@ void SeedNewGameRandomOrder(void) {
  * @note Match: 81.29% (fuzzy)
  *
  * Real multi-tick "start a new game" setup, ticked once per frame via
- * `lbl_8029BD80` (see game/HubTransition.c's own comment): the FIRST tick
+ * `lbl_8029BD80` (see game/FrontEndPhases.c's own comment): the FIRST tick
  * (lbl_8029BD80 going from -1 to 0) picks the first pre-shuffled random
  * course-table entry, fills g_levelTransitionParams (player count HARDCODED
  * to 1, course index, a random "starting hole" derived from `MTRandomSmall`

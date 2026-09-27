@@ -143,7 +143,7 @@ void InitTextRenderState(s32 *textWindowArg) {
  * spellings of the same condition, byte-identical result either way,
  * so this is a genuine block-placement choice MWCC makes on its own,
  * not reachable from source - same accepted class as
- * HubTransitionUpdate.c's own documented DrawOptionsBackground guard.
+ * FrontEnd.c's own documented DrawOptionsBackground guard.
  * Downstream of that one placement choice, every register number
  * referencing the message-entry pointer/cached box-width shifts by one
  * (r29/r30 here vs retail's r30/r29) - a pure consequence of the extra

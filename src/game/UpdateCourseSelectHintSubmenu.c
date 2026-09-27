@@ -4,7 +4,7 @@
 #include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -21,8 +21,8 @@
  * Near-identical shape to this file's own sibling
  * game/UpdateCourseSelectHintMenu.c (substep 1), reached from THAT
  * substep's own "line 3" choice. One-time phase-entry setup opens a 3-line
- * hint/message box widget via `SetupHubTransitionHintWidget(8, 0,
- * fn_800B9B10(9))` (kind 8: see game/SetupHubTransitionHintWidget.c's own
+ * hint/message box widget via `SetupHelpPopupWidget(8, 0,
+ * fn_800B9B10(9))` (kind 8: see game/SetupHelpPopupWidget.c's own
  * kind switch - box position (0xAC,0xA4), 3-line per-language `lbl_80169E58`
  * hint table).
  *
@@ -47,7 +47,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 actorFieldC = (s32) g_scene->activeView;
 
     if (state->phaseEntered == 0) {
-        state->activePopupWidget = SetupHubTransitionHintWidget(8, 0, fn_800B9B10(9));
+        state->activePopupWidget = SetupHelpPopupWidget(8, 0, fn_800B9B10(9));
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
     }

@@ -13,7 +13,7 @@
  * of its own - a real, previously-unexamined gap: the generic "load a DVD
  * asset-table entry and decompress it" step used throughout the project's
  * top-level game-state `init` routines, e.g. game/LevelState.c,
- * game/HubTransitionEntry.c, game/AllocRenderSlotFromKey.c).
+ * game/FrontEndEntry.c, game/AllocRenderSlotFromKey.c).
  *
  * Loads the raw file via `OpenAndReadDvdAudioStream(tableEntry, sizeOut)` (the shared
  * "open a DVD stream into one of 4 fixed slots and read it entirely into

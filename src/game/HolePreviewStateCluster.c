@@ -411,7 +411,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                     break;
                 case 2: /* internal-only pending sentinel */
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                    g_nextGameStateIndex = GAME_STATE_LOADING;
+                    g_nextGameStateIndex = GAME_STATE_FRONT_END;
                     break;
                 }
             } else if (input & 8) { /* down: move cursor toward mode 0 */

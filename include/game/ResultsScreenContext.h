@@ -19,7 +19,7 @@ typedef struct ResultsScreenContext {
     u8 pad08[4];                     /* 0x08 */
     WidgetRecord *widget;            /* 0x0C: from AllocWidgetRecord */
     u8 pad10[4];                     /* 0x10 */
-    void *popupWidget;               /* 0x14: from SetupHubTransitionHintWidget */
+    void *popupWidget;               /* 0x14: from SetupHelpPopupWidget */
     s32 characterCount;              /* 0x18: characters spawned by SpawnCharacterActor */
     void *characterParts[7][3];      /* 0x1C: each character's model actors */
     PadSlot *pads[4];                /* 0x70 */

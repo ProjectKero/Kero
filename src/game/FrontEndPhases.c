@@ -1,21 +1,21 @@
 #include <dolphin/types.h>
 #include "game/GameSettings.h"
 #include "game/LanguageMenu.h"
-#include "game/HubTransition.h"
+#include "game/FrontEndPhase.h"
 
-/* `g_hubTransitionHandlers` (.data:0x80166658, a 10-entry function-pointer
+/* `g_frontEndLayout` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu
- * despite `HubTransitionFirstBoot` calling `SetLanguageStringTables`
- * below) is the real per-item "phase" dispatcher for state 0's loading/hub
- * screen (see `UpdateLoadingScreenState`, .text:0x80024D28, not yet
+ * despite `FrontEndFirstBoot` calling `SetLanguageStringTables`
+ * below) is the real per-item "phase" dispatcher for state 0's front-end
+ * screen (see `UpdateFrontEndState`, .text:0x80024D28, not yet
  * ported to real C): each frame it reads a byte holding the current phase
- * index (0-9), calls `g_hubTransitionHandlers[phase](item, ...)`, and moves
- * to whatever phase the handler returns (-1 = stay). `InitLoadingScreenState`
- * seeds the very first item's phase to 7 (`HubTransitionEntry`,
+ * index (0-9), calls `g_frontEndLayout[phase](item, ...)`, and moves
+ * to whatever phase the handler returns (-1 = stay). `InitFrontEndState`
+ * seeds the very first item's phase to 7 (`FrontEndEntry`,
  * .text:0x80025874, not yet ported - loads a shared LZ asset archive and
  * picks the phase to enter next based on `g_prevGameStateIndex`: -1 (first
  * boot) -> phase 0, 16/Attract Mode or 19/Hole Preview -> phase 2/4
- * respectively i.e. resume without replaying the hub, anything else ->
+ * respectively i.e. resume without replaying the front end, anything else ->
  * starts ambient channel 1 and enters phase 3 -
  * `UpdateMainMenuState` (LANDED game/MainMenuState.c, TRUE 100%) -
  * CONFIRMED BY THE USER (screenshot) to be the game's real main menu,
@@ -66,7 +66,7 @@
  * demo loop, not a competitive ruleset variant of any kind. Its `update` adds one
  * mechanism Champion mode has nothing like - every elapsed frame, on ANY
  * of the 4 pad slots, ANY of A/B/X/Y/START/Z/R/L newly pressed INSTANTLY
- * queues an unconditional transition back to GAME_STATE_LOADING (confirmed
+ * queues an unconditional transition back to GAME_STATE_FRONT_END (confirmed
  * via ground-truth disasm) - a real player can skip the demo with almost
  * any press, exactly like a classic GameCube attract loop.
  *
@@ -82,14 +82,14 @@
  * dispatch), not anything Attract-Mode-specific or match-level. This
  * conclusion is now closed, not just the best-supported reading. */
 
-/* Phase 0 (`RunHubTransitionLoadSequence`, .text:0x80024858, not yet
+/* Phase 0 (`RunFrontEndLoadSequence`, .text:0x80024858, not yet
  * ported - the phase entered on a genuine first boot, per
- * `HubTransitionEntry` above) was investigated as a language-menu
+ * `FrontEndEntry` above) was investigated as a language-menu
  * candidate and RULED OUT: its own internal 15-step sub-state machine
  * (switched on the item's OWN byte 2, a second state var independent of
  * the outer phase index here) reconstructs to 2 distinct steps repeated in
  * a group of 5 - each step just re-runs the same `SetScreenFadeOverlayThresholds`/
- * `SetScreenFadeOverlayEasingType` overlay setup `InitLoadingScreenState`
+ * `SetScreenFadeOverlayEasingType` overlay setup `InitFrontEndState`
  * itself already runs (same globals: `g_screenFadeOverlay`, the `kFadeColorOpaqueBlack`/
  * `kFadeColorTransparentBlack` fade colors), or waits for that fade's
  * elapsed/duration timer to complete before advancing. No pad/button reads
@@ -98,7 +98,7 @@
  * matching the state's existing "loading screen" name exactly - not a menu
  * of any kind. The real
  * language-select screen the user remembers is therefore NOT anywhere in
- * this hub-transition/loading-screen phase machine; it must run even
+ * this front-end phase machine; it must run even
  * earlier - before `g_gameStates` dispatch starts at all (i.e. somewhere
  * in `GameBoot.c`/`MainLoop.c`'s own boot sequence) - and hasn't been
  * located yet. */
@@ -125,11 +125,11 @@
  * findable via string search). See kero_mainloop_exoskeleton memory for
  * the full trail.
  *
- * Phase 1 (`HubTransitionForwardToConfirm`,
- * game/HubTransitionForwardToConfirm.c) is a trivial unconditional
+ * Phase 1 (`FrontEndForwardToTitleScreen`,
+ * game/FrontEndForwardToTitleScreen.c) is a trivial unconditional
  * `return 2` - immediately forwards to phase 2 (`ConfirmMainMenuSelection`'s
  * post-confirm delay). Like phase 5, no `return 1` has been found anywhere
- * in phases 0/2/3/6/7/8/9 or the outer `Init/Update/ExitLoadingScreenState`
+ * in phases 0/2/3/6/7/8/9 or the outer `Init/Update/ExitFrontEndState`
  * trio, so its own entry point is still unconfirmed - it may be dead code,
  * or reached from phase 0's still-unported internal sub-state machine.
  *
@@ -144,7 +144,7 @@
  * toggle is now known WRONG about its storage location, though not about
  * its identity). Reachable 2 confirmed ways: from `UpdateMainMenuState`
  * (phase 3)'s own back-button-on-"Options" path, and directly from
- * `HubTransitionEntry` (phase 7) when resuming the hub from a paused
+ * `FrontEndEntry` (phase 7) when resuming the front end from a paused
  * Hole Preview (state 19/0x13) - and its OWN exit logic cross-confirms
  * that 2nd path independently: pressing the confirm button always exits
  * to phase 3 (main menu), but pressing back checks
@@ -153,12 +153,12 @@
  * through to the main menu.
  * See game/OptionsMenu.h for the full struct/field writeup.
  *
- * Phase 5 (`HubTransitionAwaitSaveSlotSelectLoad`,
- * game/HubTransitionAwaitSaveSlotSelectLoad.c) is a ScreenFadeOverlay
+ * Phase 5 (`FrontEndAwaitSaveSlotSelectLoad`,
+ * game/FrontEndAwaitSaveSlotSelectLoad.c) is a ScreenFadeOverlay
  * non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER) - once its
  * elapsed/duration timer completes, it queues a transition to
  * `g_gameStates` index 11 or 21 (`GAME_STATE_SAVE_SLOT_SELECT`/
- * `GAME_STATE_SAVE_SLOT_DELETE`, selected by the hub item's own byte 3;
+ * `GAME_STATE_SAVE_SLOT_DELETE`, selected by the front-end state's own byte 3;
  * both indices hold byte-identical init/update/exit function pointers -
  * `InitSaveSlotSelectState`/`UpdateSaveSlotSelectState`/`ExitSaveSlotSelectState`,
  * confirmed via a raw dump of the g_gameStates table itself, not a name
@@ -173,12 +173,12 @@
  * game/OptionsLanguageSetting.c's phase 8).
  *
  * CORRECTED 2026-09-12 (this paragraph's own "no confirmed entry point"
- * claim, below, was stale): game/HubTransitionUpdate.c's own later,
- * exhaustive return-value enumeration across all 10 g_hubTransitionHandlers
+ * claim, below, was stale): game/FrontEnd.c's own later,
+ * exhaustive return-value enumeration across all 10 g_frontEndLayout
  * entries found phase 5 IS real - reached exclusively via
  * `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
  * (game/MainMenuState.c, TRUE 100% match) - so this phase is confirmed
- * reachable, unlike phase 1 (see include/game/HubTransition.h's HubPhase
+ * reachable, unlike phase 1 (see include/game/FrontEndPhase.h's FrontEndPhase
  * enum for the current status of every phase). */
 
 /**
@@ -186,10 +186,10 @@
  * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  *
- * Phase 9 of g_hubTransitionHandlers: an always-idle placeholder ("stay in
+ * Phase 9 of g_frontEndLayout: an always-idle placeholder ("stay in
  * place", never used as an entry phase by anything found so far).
  */
-s32 HubTransitionIdle(void) {
+s32 FrontEndIdle(void) {
     return -1;
 }
 
@@ -198,17 +198,17 @@ s32 HubTransitionIdle(void) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Phase 6 of g_hubTransitionHandlers: runs exactly once on a genuine first
- * boot (`g_prevGameStateIndex == -1`, via `HubTransitionEntry`'s
+ * Phase 6 of g_frontEndLayout: runs exactly once on a genuine first
+ * boot (`g_prevGameStateIndex == -1`, via `FrontEndEntry`'s
  * phase-0 path - the chain isn't fully traced from 0 to 6 yet). Sets a
  * byte flag and the default language, then returns to phase 7 (the same
  * "waiting" entry state) - a one-time default-language bootstrap, not a
  * menu selection itself.
  */
-s32 HubTransitionFirstBoot(void) {
+s32 FrontEndFirstBoot(void) {
     g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
 
     SetLanguageStringTables(GAME_LANGUAGE_ENGLISH);
 
-    return HUB_PHASE_ENTRY;
+    return FRONT_END_PHASE_ENTRY;
 }

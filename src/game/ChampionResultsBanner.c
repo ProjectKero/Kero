@@ -275,7 +275,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
 }
 
 /* Real 4-arg call shape confirmed via this call site's own disasm - same
- * shadowed-header situation game/HubTransitionEntry.c's own top comment
+ * shadowed-header situation game/FrontEndEntry.c's own top comment
  * already documents for this exact function (the canonical 3-arg header
  * only reflects the callee's own body, which never reads r5; every real
  * caller still passes it). */
@@ -314,7 +314,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * guessed a 3-arg call dropping the live `size` register, consistent
  * with this project's own already-documented "canonical header reflects
  * the callee, not every real caller" situation for this exact function -
- * see game/HubTransitionEntry.c's own top comment).
+ * see game/FrontEndEntry.c's own top comment).
  *
  * NonMatching, 91.4% fuzzy match (280 bytes vs retail's real 276) -
  * fixed a real register-caching gap (retail re-reads `ctx->5EC` fresh

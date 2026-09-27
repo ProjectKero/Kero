@@ -5783,7 +5783,7 @@ void OpForwardEndingStateByte(ActorEventRecord *dest, void *stack) {
  * `record` is dead. Stores `stack[-1]` (truncated to a byte) into
  * `lbl_8029C174`, sets `g_gameStateFlags`'s pending-transition bit, and
  * requests a transition to `GAME_STATE_ENDING` (18) - the same idiom as
- * HubTransitionAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex =...;
+ * FrontEndAwaitSaveSlotSelectLoad.c's `g_nextGameStateIndex =...;
  * g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`.
  */
 void OpRequestEndingTransition(ActorEventRecord *record, void *stack) {

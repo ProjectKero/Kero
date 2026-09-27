@@ -5,8 +5,8 @@
 
 /* Index 11 (the last) of the 12 consecutive 4-byte DVD-format-string
  * slots at .sdata:0x8029BC50-0x8029BC7C - "songs.pack" itself (see
- * game/HubTransitionEntry.c's own comment for the full 12-slot list).
- * Only game/HubTransitionEntry.c's own slot (index 2, "title%s.cat") has
+ * game/FrontEndEntry.c's own comment for the full 12-slot list).
+ * Only game/FrontEndEntry.c's own slot (index 2, "title%s.cat") has
  * a shared canonical name (g_titleCatPath) so far - kept as a local raw
  * extern here for the same reason that file gives for its own slot 5
  * (awardtex%s.cat) etc.: every other slot is still independently

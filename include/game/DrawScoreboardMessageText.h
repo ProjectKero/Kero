@@ -17,10 +17,10 @@ typedef struct WidgetEntry {
 } WidgetEntry; /* 0x0C */
 
 /* The pad-trigger popup record DrawScoreboardMessageText draws (fn_800BF0A8
- * forwards its own arg0 here; SetupHubTransitionHintWidget installs
+ * forwards its own arg0 here; SetupHelpPopupWidget installs
  * fn_800BF0A8 via InitPadTriggerPopupRecord on the same node). Offsets/types
  * from DrawScoreboardMessageText's retail disasm; cross-evidence from
- * SetupHubTransitionHintWidget's own writes noted in the pads. */
+ * SetupHelpPopupWidget's own writes noted in the pads. */
 typedef struct PadTriggerPopupRecord {
     s16 posX;                       /* +0x00 - channel-matrix translation (lha) */
     s16 posY;                       /* +0x02 */
@@ -33,7 +33,7 @@ typedef struct PadTriggerPopupRecord {
     s32 colorA;                     /* +0x14 - 0x9DBDC1FF at setup */
     u8  pad18[4];                   /* +0x18 - setup writes -1 here */
     s32 colorB;                     /* +0x1C - 0x1E6173FF at setup */
-    u8  pad20[0x24];                /* +0x20 - 0x28 u16 flags / 0x34 s16 / 0x40 u32 per SetupHubTransitionHintWidget */
+    u8  pad20[0x24];                /* +0x20 - 0x28 u16 flags / 0x34 s16 / 0x40 u32 per SetupHelpPopupWidget */
     WidgetEntry entries[16];        /* +0x44 - 0xC stride */
 } PadTriggerPopupRecord; /* 0xD4 */
 

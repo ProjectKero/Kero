@@ -32,7 +32,7 @@ char *g_languagePreviewStrings[5] = {
 
 /* Real relocation-resolved claim of a sub-range of the former
  * auto_05_80164714_data unclaimed .data span (see
- * src/game/ActorInitValueHandlers.c / HubTransitionHandlers.c /
+ * src/game/ActorInitValueHandlers.c / FrontEnd.c /
  * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
  * structures independently identified elsewhere in this same
  * original span - this file covers what's left AROUND those).

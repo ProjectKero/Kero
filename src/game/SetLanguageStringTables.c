@@ -16,7 +16,7 @@
  *
  * Real callers pass either `g_gameSettings.language` (game/SetGameLanguage.c,
  * game/OptionsLanguageSetting.c) or the literal `1` (English) as a hard
- * fallback (game/GetLanguage.c, game/HubTransition.c) - see those files' own
+ * fallback (game/GetLanguage.c, game/FrontEndPhases.c) - see those files' own
  * comments.
  *
  * A plain `switch` reproduces retail's real compare-cascade dispatch,

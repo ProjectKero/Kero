@@ -21,7 +21,7 @@
 #include "game/InitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/TickChampionSceneFrame.h"
@@ -181,7 +181,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
             if (state->helpOverlayWanted != 0) {
                 if (state->helpOverlayHandle == 0) {
-                    state->helpOverlayHandle = (u32) SetupHubTransitionHintWidget(3, -1, &state->texCacheEntry178);
+                    state->helpOverlayHandle = (u32) SetupHelpPopupWidget(3, -1, &state->texCacheEntry178);
                 }
             } else if (state->helpOverlayHandle != 0) {
                 ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);

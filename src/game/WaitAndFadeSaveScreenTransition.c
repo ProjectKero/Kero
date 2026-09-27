@@ -45,7 +45,7 @@ extern const f32 lbl_8029EB4C;
  * the full traced SetScreenFadeOverlayThresholds->DrawScreenFadeOverlay->LerpScreenFadeOverlay chain), with
  * real confirmed data kSaveScreenFadeColorStart{0,0,0,0} ->
  * kSaveScreenFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
- * game/InitLoadingScreenState.c's own fade FROM black. `state`'s
+ * game/InitFrontEndState.c's own fade FROM black. `state`'s
  * own `+0x6C` byte gates an actual movie-playback wait
  * (GetCardWorkerResult polls completion); the final transition
  * branches on `g_scene->unk44->unk18` (0 vs 1) to pick

@@ -46,7 +46,7 @@
        not opaque bytes:
          * kFadeColorBlackOpaque/kFadeColorBlackTransparent (s32[4] RGBA colors, game/LevelState.c)
          * lbl_801436A0/lbl_801436B0 (u32[4]/u32[8] threshold blocks,
-           game/HubTransitionAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c)
+           game/FrontEndAwaitSaveSlotSelectLoad.c, game/OptionsLanguageSetting.c)
          * lbl_80149EE0/lbl_80149EF0/lbl_8014A290/lbl_8014A2A0 (s32[4]
            rects, same {0,0,0,0x3f800000}-shaped family as the pair above -
            more instances of the same shared screen-fade-overlay
@@ -318,7 +318,7 @@ Color4f kFadeColorTransparentBlack = {0.0f, 0.0f, 0.0f, 0.0f};
 
 Color4f lbl_801436A0 = {0.0f, 0.0f, 0.0f, 0.0f};
 
-HubFadeColorAndWaits lbl_801436B0 = {
+FrontEndFadeColorAndWaits lbl_801436B0 = {
     {0.0f, 0.0f, 0.0f, 1.0f},
     {5.0f, 5.0f, 5.0f},
     {0},
@@ -5380,7 +5380,7 @@ char lbl_8014C897[1] =
  * as the FADE-IN (kind=1) thresholds: alpha 1.0->0.0, the reverse
  * direction of kSaveScreenFadeColorStart/End's own fade-OUT (kind=2,
  * alpha 0.0->1.0) - i.e. this screen fades FROM black on entry, TO
- * black on exit, matching game/InitLoadingScreenState.c's own
+ * black on exit, matching game/InitFrontEndState.c's own
  * already-documented fade-from-black convention. */
 Color4f kSaveScreenFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f}; /* {0.0f, 0.0f, 0.0f, 1.0f} */
 

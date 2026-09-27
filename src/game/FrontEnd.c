@@ -9,7 +9,7 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawTextGlyphs.h"
 #include "game/DrawTiledScrollBackground.h"
-#include "game/HubTransitionHandlers.h"
+#include "game/FrontEndLayout.h"
 #include "game/game.h"
 #include "game/MessageChannelParams.h"
 #include "game/LanguageMenu.h"
@@ -20,7 +20,7 @@
 #include "game/GetLanguage.h"
 #include "m2c_macros.h"
 #include "game/GameState.h"
-#include "game/HubTransition.h"
+#include "game/FrontEndPhase.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/ScreenFadeOverlay.h"
@@ -32,7 +32,7 @@
 #include "game/SetSeVolume.h"
 #include "game/StereoMonoModeThunk.h"
 #include "game/GameSystem.h"
-#include "game/HubItem.h"
+#include "game/FrontEndState.h"
 #include "game/InitResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
 #include "game/ResetPadTriggerRecordManager.h"
@@ -40,7 +40,7 @@
 #include "game/MainMenuState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/NewGameSetup.h"
-#include "game/RunHubTransitionLoadSequence.h"
+#include "game/RunFrontEndLoadSequence.h"
 #include "game/FadeState.h"
 #include "game/StartBootFinalLoadFade.h"
 #include "game/Color4f.h"
@@ -55,40 +55,40 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/UpdateLoadingScreenState.h"
+#include "game/UpdateFrontEndState.h"
 #include "game/PadTriggerPopupManager.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/fn_800BEC88.h"
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/sweep_800BEC50.h"
 #include "game/DvdAssetPaths.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/FlushMessageTextureCacheEntry.h"
-#include "game/ExitLoadingScreenState.h"
+#include "game/ExitFrontEndState.h"
 #include "game/GameHeap.h"
 #include "game/Scene.h"
-#include "game/InitLoadingScreenState.h"
+#include "game/InitFrontEndState.h"
 #include "game/ResetScene.h"
 #include "game/LevelTransitionParams.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/InitSoundEngineState.h"
 
-/* The hub's phase handlers (HubPhase order), followed by the front end's
+/* The front end's phase handlers (FrontEndPhase order), followed by the front end's
  * screen/UV rectangle layout that the draw functions index by offset. */
-HubLayout g_hubTransitionHandlers = {
+FrontEndLayout g_frontEndLayout = {
     {
-        (void *) RunHubTransitionLoadSequence, /* HUB_PHASE_LOAD_SEQUENCE */
-        (void *) HubTransitionForwardToConfirm, /* HUB_PHASE_FORWARD_TO_CONFIRM */
-        (void *) UpdateTitleScreenState, /* HUB_PHASE_TITLE_SCREEN */
-        (void *) UpdateMainMenuState, /* HUB_PHASE_MAIN_MENU */
-        (void *) UpdateSoundOptionsMenu, /* HUB_PHASE_OPTIONS_MENU */
-        (void *) HubTransitionAwaitSaveSlotSelectLoad, /* HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
-        (void *) HubTransitionFirstBoot, /* HUB_PHASE_FIRST_BOOT */
-        (void *) HubTransitionEntry, /* HUB_PHASE_ENTRY */
-        (void *) UpdateLanguageSettingScreen, /* HUB_PHASE_LANGUAGE_SETTING */
-        (void *) HubTransitionIdle, /* HUB_PHASE_IDLE */
+        (void *) RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
+        (void *) FrontEndForwardToTitleScreen, /* FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN */
+        (void *) UpdateTitleScreenState, /* FRONT_END_PHASE_TITLE_SCREEN */
+        (void *) UpdateMainMenuState, /* FRONT_END_PHASE_MAIN_MENU */
+        (void *) UpdateSoundOptionsMenu, /* FRONT_END_PHASE_OPTIONS_MENU */
+        (void *) FrontEndAwaitSaveSlotSelectLoad, /* FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
+        (void *) FrontEndFirstBoot, /* FRONT_END_PHASE_FIRST_BOOT */
+        (void *) FrontEndEntry, /* FRONT_END_PHASE_ENTRY */
+        (void *) UpdateLanguageSettingScreen, /* FRONT_END_PHASE_LANGUAGE_SETTING */
+        (void *) FrontEndIdle, /* FRONT_END_PHASE_IDLE */
     },
     {
         {0, 0, 512, 480, 0, 0, 16384, 15360},
@@ -206,15 +206,15 @@ s16 lbl_80166828_tail[6] = {
  * caller found project-wide), so re-declared locally like every other
  * file-local dependency in this cluster. */
 
-/* g_hubTransitionHandlers (.data:0x80166658, size 0x1D0, see
- * game/HubTransition.c/game/LanguageSelectMenuDraw.c) is immediately
+/* g_frontEndLayout (.data:0x80166658, size 0x1D0, see
+ * game/FrontEndPhases.c/game/LanguageSelectMenuDraw.c) is immediately
  * followed by a SEPARATE, much bigger real symbol (`lbl_80166828`, size
  * 0x3CC - see game/DrawBootSplashBackground.c's own comment). Every
  * offset this function uses (0x1E0 upward) actually lands inside THAT
- * blob, not g_hubTransitionHandlers itself (0x1E0 - 0x1D0 = 0x10, and the
+ * blob, not g_frontEndLayout itself (0x1E0 - 0x1D0 = 0x10, and the
  * highest offset touched here, 0x598, is 0x3C8 into lbl_80166828 - just
  * inside its declared 0x3CC size, with zero overflow, a real confirming
- * boundary check). Kept addressed via g_hubTransitionHandlers + a raw
+ * boundary check). Kept addressed via g_frontEndLayout + a raw
  * offset anyway (m2c's own raw resolution, not independently corrected
  * yet) since this function isn't byte-matched and either base compiles to
  * the identical final address - flagged here so a future pass rebases
@@ -222,7 +222,7 @@ s16 lbl_80166828_tail[6] = {
  * lbl_80166828 is a single large shared UI TexturedRect atlas used by
  * DrawBootSplashBackground (entry 0), DrawSoundOptionsMenu
  * (this function, entries starting at +0x10), and presumably other
- * hub-phase draw routines not yet found. */
+ * front-end phase draw routines not yet found. */
 
 /* Per-language 4-row help-text table, CONFIRMED via a direct read of the
  * actual retail DOL bytes (resolving each u32 as a .rodata string pointer,
@@ -248,7 +248,7 @@ s16 lbl_80166828_tail[6] = {
  * waehlen" / "Scegli stereo o mono" (accents omitted here, plain-ASCII
  * transliteration only - the real retail strings do use accented
  * characters); language 0 reads none of them,
- * matching HubTransitionEntry's own default-language bootstrap
+ * matching FrontEndEntry's own default-language bootstrap
  * writing 1, never 0). */
 extern u32 lbl_80169E70[4][2]; /* English */
 extern u32 lbl_80169E90[4][2]; /* Spanish */
@@ -301,7 +301,7 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  * Draws, in order: the shared gradient background + Options-menu texture
  * (via `item`'s own +0x98 texture-cache-index field - see
  * game/OptionsMenu.h's own writeup connecting this to
- * HubTransitionEntry's title%s.cat load), a scrolling tiled
+ * FrontEndEntry's title%s.cat load), a scrolling tiled
  * background pattern, the 5 row-highlight boxes (Sound/BGM/SE/toggle/
  * Controller Type - `menuState->cursor` selects which one), the BGM/SE
  * volume sliders (2-choice highlight per menuState->cursor == 1/2), the
@@ -334,11 +334,11 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  * bugs found and fixed:
  * (1) OptionsMenuState.scrollPhase was s16, compiling to `lha`; retail's
  *     real load is `lhz` (zero-extend) - now u16 (see include/game/
- *     OptionsMenu.h), matching HubItem.scrollPhase's already-correct type.
+ *     OptionsMenu.h), matching FrontEndState.scrollPhase's already-correct type.
  * (2) The controller-icon block's iconIndices/positions/icon-quad-base
  *     offsets (0x570/0x584/0x4F0) were wrongly modeled as relative to
- *     `atlas` (g_hubTransitionHandlers+0x1E0); retail computes them
- *     straight off the raw g_hubTransitionHandlers base instead - the old
+ *     `atlas` (g_frontEndLayout+0x1E0); retail computes them
+ *     straight off the raw g_frontEndLayout base instead - the old
  *     atlas-relative math would have read 0x1E0 bytes past where retail
  *     actually reads, silently past this array's own documented 0x59C-byte
  *     bound. Fixed.
@@ -350,8 +350,8 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  *
  * One real structural fix landed: removed the single function-wide
  * `atlas` local (was cached in a register across the whole function and
- * all its calls); every site now recomputes `g_hubTransitionHandlers +
- * 0x1E0 + N` from a plain cached `hubBase` pointer, matching retail's own
+ * all its calls); every site now recomputes `g_frontEndLayout +
+ * 0x1E0 + N` from a plain cached `layoutBase` pointer, matching retail's own
  * per-call-site `addi r3,r31,0x1e0` + `addi r3,r3,N` shape instead of
  * folding straight to one `addi`.
  *
@@ -382,12 +382,12 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  * UPDATED (permuter-guided, 2026-09-06): a `-j 8 --best-only --stop-on-zero`
  * permuter run against the 76.8% state found a real, verifiable win via the
  * "shared pointer helper" structural lever (see
- * kero_register_tiebreak_playbook) - wrapping `hubBase + 0x1E0` in a
- * `static inline AtlasBase(u8 *hubBase)` helper and calling THAT everywhere
+ * kero_register_tiebreak_playbook) - wrapping `layoutBase + 0x1E0` in a
+ * `static inline AtlasBase(u8 *layoutBase)` helper and calling THAT everywhere
  * instead of repeating the raw expression measurably changes MWCC's
  * register coloring even though `-inline auto` fully inlines it either way.
  * The permuter itself found this for only 1 call site; broadening it to
- * ALL 34 `hubBase + 0x1E0` call sites in this function and re-verifying via
+ * ALL 34 `layoutBase + 0x1E0` call sites in this function and re-verifying via
  * rawdiff/report.json (not just the permuter's own difflib score, per
  * kero_permuter_diff_must_be_exact) confirmed a real, if modest, further
  * win: 76.8% -> 77.2% fuzzy, real diff count 402 -> 399, size unchanged
@@ -399,7 +399,7 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  * WHICH saved register holds `menuState` (r30 in retail, r28 here) and a
  * couple of sibling locals differs, cascading into every field access):
  * for a handful of the remaining address computations (the ones with NO
- * runtime-computed mask, e.g. plain `AtlasBase(hubBase) + 0x40`, and the
+ * runtime-computed mask, e.g. plain `AtlasBase(layoutBase) + 0x40`, and the
  * controller-icon block's 3 fixed quads/base), MWCC still folds them into a
  * single immediate the same way in every isolated/small-scale compile test
  * tried, while retail's real function keeps them as two separate adds -
@@ -420,12 +420,12 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  * register-allocation characteristic, not reachable via single-statement
  * perturbation.
  */
-static inline u8 *AtlasBase(u8 *hubBase) {
-    return hubBase + 0x1E0;
+static inline u8 *AtlasBase(u8 *layoutBase) {
+    return layoutBase + 0x1E0;
 }
 
 void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
-    u8 *hubBase = (u8 *) &g_hubTransitionHandlers;
+    u8 *layoutBase = (u8 *) &g_frontEndLayout;
     s32 i;
     s32 offset;
     u32 helpLine0;
@@ -439,22 +439,22 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
     SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
-    DrawTiledScrollBackground((TexturedRect *) (AtlasBase(hubBase)), 1, menuState->scrollPhase, 0x80, 0x40);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x10), 1);
+    DrawTiledScrollBackground((TexturedRect *) (AtlasBase(layoutBase)), 1, menuState->scrollPhase, 0x80, 0x40);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x10), 1);
 
     offset = 0;
     for (i = 0; i < 5; i++) {
         u8 cursor = menuState->cursor;
         s32 selectMask = (s32) ~((cursor - i) | (i - cursor)) >> 0x1F;
-        DrawQuadOffsetY((TexturedRect *) (AtlasBase(hubBase) + (selectMask + 0x25) * 0x10), 0x708, offset);
+        DrawQuadOffsetY((TexturedRect *) (AtlasBase(layoutBase) + (selectMask + 0x25) * 0x10), 0x708, offset);
         offset += 0x30;
     }
 
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x40), 0x640);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x50), 0x640);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x60), 0x640);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x70), 0x640);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x80), 0x640);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x40), 0x640);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x50), 0x640);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x60), 0x640);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x70), 0x640);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x80), 0x640);
 
     /* CONFIRMED via ground-truth disasm: retail re-reads menuState->stereoMono
      * fresh (a new lbz) and recomputes the FULL isSet/isClear mask expression
@@ -463,10 +463,10 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
      * cache a field, retail re-reads it fresh before every use" pattern (see
      * kero_register_tiebreak_playbook). Written inline, no cached locals, to
      * match. */
-    DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + ((((s32) (-(s32) menuState->stereoMono | menuState->stereoMono)) >> 0x1F) + 0x27) * 0x10), 0x708, 0);
-    DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + (-((menuState->stereoMono == 0) & 1) + 0x27) * 0x10), 0x708, 0x80);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + ((((s32) (-(s32) menuState->stereoMono | menuState->stereoMono)) >> 0x1F) + 0xE) * 0x10), 0x640);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + (-((menuState->stereoMono == 0) & 1) + 0x10) * 0x10), 0x640);
+    DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + ((((s32) (-(s32) menuState->stereoMono | menuState->stereoMono)) >> 0x1F) + 0x27) * 0x10), 0x708, 0);
+    DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + (-((menuState->stereoMono == 0) & 1) + 0x27) * 0x10), 0x708, 0x80);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + ((((s32) (-(s32) menuState->stereoMono | menuState->stereoMono)) >> 0x1F) + 0xE) * 0x10), 0x640);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (-((menuState->stereoMono == 0) & 1) + 0x10) * 0x10), 0x640);
 
     SetTevStageParam(0, 9, 1, 1, 3, 0);
     FlushChannelState();
@@ -474,12 +474,12 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
     {
         u8 cursor = menuState->cursor;
         s32 isRow1 = (s32) ~((cursor - 1) | (1 - cursor)) >> 0x1F;
-        DrawQuad((TexturedRect *) (AtlasBase(hubBase) + (isRow1 + 0xA) * 0x10), 0x708);
+        DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (isRow1 + 0xA) * 0x10), 0x708);
     }
     {
         u8 cursor = menuState->cursor;
         s32 isRow2 = (s32) ~((cursor - 2) | (2 - cursor)) >> 0x1F;
-        DrawQuad((TexturedRect *) (AtlasBase(hubBase) + (isRow2 + 0xC) * 0x10), 0x708);
+        DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (isRow2 + 0xC) * 0x10), 0x708);
     }
 
     /* CONFIRMED via ground-truth disasm: retail computes+uses the bgmVolume
@@ -490,55 +490,55 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
      * bgmVolume/seVolume/bgmMask/seMask locals, to match. */
     offset = 0;
     for (i = 0; i < 4; i++) {
-        DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + (((s32) ~((i - menuState->bgmVolume) | (menuState->bgmVolume - i)) >> 0x1F) + 0x12) * 0x10), 0x640, offset);
-        DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + (((s32) ~((i - menuState->seVolume) | (menuState->seVolume - i)) >> 0x1F) + 0x14) * 0x10), 0x640, offset);
+        DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + (((s32) ~((i - menuState->bgmVolume) | (menuState->bgmVolume - i)) >> 0x1F) + 0x12) * 0x10), 0x640, offset);
+        DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + (((s32) ~((i - menuState->seVolume) | (menuState->seVolume - i)) >> 0x1F) + 0x14) * 0x10), 0x640, offset);
         offset += 0x43;
     }
 
     /* Same re-read-fresh-per-use pattern as the stereoMono block above,
      * confirmed via ground-truth disasm - no cached toggle28/isSet/isClear
      * locals. */
-    DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + ((((s32) (-(s32) menuState->toggle28 | menuState->toggle28)) >> 0x1F) + 0x29) * 0x10), 0x708, 0);
-    DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + (-((menuState->toggle28 == 0) & 1) + 0x29) * 0x10), 0x708, 0x80);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + ((((s32) (-(s32) menuState->toggle28 | menuState->toggle28)) >> 0x1F) + 0x16) * 0x10), 0x640);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + (-((menuState->toggle28 == 0) & 1) + 0x18) * 0x10), 0x640);
+    DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + ((((s32) (-(s32) menuState->toggle28 | menuState->toggle28)) >> 0x1F) + 0x29) * 0x10), 0x708, 0);
+    DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + (-((menuState->toggle28 == 0) & 1) + 0x29) * 0x10), 0x708, 0x80);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + ((((s32) (-(s32) menuState->toggle28 | menuState->toggle28)) >> 0x1F) + 0x16) * 0x10), 0x640);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (-((menuState->toggle28 == 0) & 1) + 0x18) * 0x10), 0x640);
 
     /* Same re-read-fresh-per-use pattern, confirmed via ground-truth disasm:
      * retail re-reads menuState->controllerType (a fresh lbz) and
      * recomputes the full isA/isB/isC mask expression before EACH of the 6
      * uses below - no cached controllerType/isA/isB/isC locals. */
-    DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + (-((menuState->controllerType == 0) & 1) + 0x2B) * 0x10), 0x708, 0);
-    DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + (((s32) ~((menuState->controllerType - 1) | (1 - menuState->controllerType)) >> 0x1F) + 0x2B) * 0x10), 0x708, 0x56);
-    DrawQuadOffsetX((TexturedRect *) (AtlasBase(hubBase) + (((s32) ~((menuState->controllerType - 2) | (2 - menuState->controllerType)) >> 0x1F) + 0x2B) * 0x10), 0x708, 0xAC);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + (-((menuState->controllerType == 0) & 1) + 0x1A) * 0x10), 0x708);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + (((s32) ~((menuState->controllerType - 1) | (1 - menuState->controllerType)) >> 0x1F) + 0x1C) * 0x10), 0x708);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + (((s32) ~((menuState->controllerType - 2) | (2 - menuState->controllerType)) >> 0x1F) + 0x1E) * 0x10), 0x708);
+    DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + (-((menuState->controllerType == 0) & 1) + 0x2B) * 0x10), 0x708, 0);
+    DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + (((s32) ~((menuState->controllerType - 1) | (1 - menuState->controllerType)) >> 0x1F) + 0x2B) * 0x10), 0x708, 0x56);
+    DrawQuadOffsetX((TexturedRect *) (AtlasBase(layoutBase) + (((s32) ~((menuState->controllerType - 2) | (2 - menuState->controllerType)) >> 0x1F) + 0x2B) * 0x10), 0x708, 0xAC);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (-((menuState->controllerType == 0) & 1) + 0x1A) * 0x10), 0x708);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (((s32) ~((menuState->controllerType - 1) | (1 - menuState->controllerType)) >> 0x1F) + 0x1C) * 0x10), 0x708);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + (((s32) ~((menuState->controllerType - 2) | (2 - menuState->controllerType)) >> 0x1F) + 0x1E) * 0x10), 0x708);
 
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x2C0), 0x708);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x2D0), 0x708);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x220), 0x708);
-    DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x230), 0x708);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x2C0), 0x708);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x2D0), 0x708);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x220), 0x708);
+    DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x230), 0x708);
 
     if (menuState->cursor == 4) {
         /* Controller Type row: draw 6 small per-choice decoration quads
          * (icons?) instead of the per-language help text below. CONFIRMED
          * via a real byte-level diff pass that iconIndices/positions/the
-         * icon quad base below are relative to plain g_hubTransitionHandlers
+         * icon quad base below are relative to plain g_frontEndLayout
          * itself, NOT to the +0x1E0 "atlas" base every other offset in this
          * function uses (retail computes these 3 via `addi rX, r31, N`
          * straight off the raw base register, never adding 0x1E0 first) -
          * the previous atlas-relative guess would have overflowed this
          * array's own documented 0x59C-byte bound (see extern declaration
          * comment above), a real prior bug this pass fixed. */
-        u8 *iconIndices = hubBase + 0x570 + menuState->controllerType * 6;
-        s16 *positions = (s16 *) (hubBase + 0x584);
+        u8 *iconIndices = layoutBase + 0x570 + menuState->controllerType * 6;
+        s16 *positions = (s16 *) (layoutBase + 0x584);
 
-        DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x2E0), 0x640);
-        DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x2F0), 0x640);
-        DrawQuad((TexturedRect *) (AtlasBase(hubBase) + 0x300), 0x640);
+        DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x2E0), 0x640);
+        DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x2F0), 0x640);
+        DrawQuad((TexturedRect *) (AtlasBase(layoutBase) + 0x300), 0x640);
 
         for (i = 0; i < 6; i++) {
-            DrawQuadOffsetXY((TexturedRect *) (hubBase + 0x4F0 + iconIndices[i] * 0x10), 0x640,
+            DrawQuadOffsetXY((TexturedRect *) (layoutBase + 0x4F0 + iconIndices[i] * 0x10), 0x640,
                 positions[i * 2], positions[i * 2 + 1]);
         }
         return;
@@ -627,8 +627,8 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
 /* Real text-specific render-state prep, landed in
  * game/BindTextRenderState.c - see that file's own comment. */
 
-/* g_hubTransitionHandlers: already-landed 10-entry function-pointer table
- * (see game/HubTransition.c) at .data:0x80166658, but its real declared
+/* g_frontEndLayout: already-landed 10-entry function-pointer table
+ * (see game/FrontEndPhases.c) at .data:0x80166658, but its real declared
  * size (0x1D0, confirmed via symbols.txt) is much larger than the 0x28-byte
  * handler array alone - this function reaches into the SAME symbol's later
  * bytes (offsets 0x110-0x1C0) as a run of TexturedRect entries (real
@@ -673,7 +673,7 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * SAME 2-choice-highlight widget shared by other boot-sequence screens
  * too, not language-select-exclusive - not independently confirmed).
  *
- * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_hubTransitionHandlers/
+ * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_frontEndLayout/
  * g_renderState sub-layouts are reconstructed from m2c's inference rather
  * than independent disasm confirmation - DrawColoredQuad's own real
  * signature is CONFIRMED as (rect, depth, u32 color) - a single packed
@@ -717,7 +717,7 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * further this pass.
  */
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
-    HubLayout *layout = &g_hubTransitionHandlers;
+    FrontEndLayout *layout = &g_frontEndLayout;
     s32 cursor = menuState->cursor;
     u8 *blobPtr;
     u8 *sub;
@@ -859,19 +859,19 @@ void ResetLanguageToDefault(void) {
  * @note Size: 0x134
  * @note Match: 100% (fuzzy)
  *
- * HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_hubTransitionHandlers - see
- * game/HubTransition.c's own top comment for the full phases 1/4/5
+ * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndLayout - see
+ * game/FrontEndPhases.c's own top comment for the full phases 1/4/5
  * identification writeup. CONFIRMED reachable (corrected 2026-09-12 - an
- * earlier pass here and in game/HubTransition.c had this as "no confirmed
- * entry point found yet"): game/HubTransitionUpdate.c's own exhaustive
- * return-value enumeration across all 10 g_hubTransitionHandlers entries
+ * earlier pass here and in game/FrontEndPhases.c had this as "no confirmed
+ * entry point found yet"): game/FrontEnd.c's own exhaustive
+ * return-value enumeration across all 10 g_frontEndLayout entries
  * found `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
  * (game/MainMenuState.c, TRUE 100% match) is the sole real producer of
  * this phase. Arms g_screenFadeOverlay as a non-visual timer
  * (SCREEN_FADE_OVERLAY_KIND_TIMER), the same setup as
  * game/OptionsLanguageSetting.c's phase 8, then waits for that elapsed/duration timer to complete before
  * queuing a transition to
- * g_gameStates index 11 or 21 depending on the hub item's own byte 3 - both
+ * g_gameStates index 11 or 21 depending on the front-end state's own byte 3 - both
  * indices hold byte-identical init/update/exit function pointers
  * (InitSaveSlotSelectState/UpdateSaveSlotSelectState/ExitSaveSlotSelectState,
  * confirmed via a raw dump of the g_gameStates table itself). Keeps
@@ -879,7 +879,7 @@ void ResetLanguageToDefault(void) {
  * the actual state change happens via MainLoop's own pending-transition
  * flag, not this phase's return value.
  */
-s32 HubTransitionAwaitSaveSlotSelectLoad(void *item) {
+s32 FrontEndAwaitSaveSlotSelectLoad(void *item) {
     if (M2C_FIELD(item, u8 *, 2) == 0) {
         Color4f colorEnd;
         Color4f colorStart;
@@ -992,7 +992,7 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return -1;
         }
-        return HUB_PHASE_MAIN_MENU;
+        return FRONT_END_PHASE_MAIN_MENU;
     }
 
     if (pad->trg & PAD_BUTTON_A) {
@@ -1011,7 +1011,7 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
         g_gameSettings.seVolume = menuState->seVolume;
         g_gameSettings.controllerType = menuState->controllerType;
         PlayUISound(0x179);
-        return HUB_PHASE_MAIN_MENU;
+        return FRONT_END_PHASE_MAIN_MENU;
     }
 
     if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
@@ -1214,9 +1214,9 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
     return -1;
 }
 
-/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
+/* CONFIRMED via direct DOL byte read - see game/FrontEndAwaitSaveSlotSelectLoad.c's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
-/* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
+/* CONFIRMED via direct DOL byte read - see game/FrontEndAwaitSaveSlotSelectLoad.c's
  * own comment: {0, 0, 0, 1.0f, 5.0f, 5.0f, 5.0f, 0.0f} (first 3 as the s32
  * args read here, rest as f32 - likely read internally by SetScreenFadeOverlayThresholds
  * through the `d` pointer both call sites pass this same array as). */
@@ -1248,7 +1248,7 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
  * GAME_LANGUAGE_SPANISH` check and the phase tests compile with signed
  * `cmpwi` in retail vs unsigned `cmplwi` here (`s8 mapped` made it worse),
  * with matching differences in branch layout. */
-s32 UpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
+s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     u8 codes[2] = {1, 2};
 
     if (item->initialized == 0) {
@@ -1272,7 +1272,7 @@ s32 UpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds)
             ResetPadTriggerRecordManager(8);
             {
                 /* Real stack-local copies (same technique as game/LevelState.c's
-                 * own colorStart/colorEnd and game/HubTransitionAwaitSaveSlotSelectLoad.c's
+                 * own colorStart/colorEnd and game/FrontEndAwaitSaveSlotSelectLoad.c's
                  * own identical call site), NOT the raw globals passed by
                  * pointer. */
                 Color4f colorEnd;
@@ -1291,7 +1291,7 @@ s32 UpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds)
     if (item->initialized == 2) {
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
-            return HUB_PHASE_ENTRY;
+            return FRONT_END_PHASE_ENTRY;
         }
         return -1;
     }
@@ -1485,15 +1485,15 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
         /* cursor-independent "quick start a new game" shortcut - see this
          * function's own header comment. */
         PlayUISound(0x17B);
-        return HUB_PHASE_TITLE_SCREEN;
+        return FRONT_END_PHASE_TITLE_SCREEN;
     }
 
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm the highlighted item. */
         PlayUISound(0x179);
         /* The (s32) casts on both branches are load-bearing, not decoration:
-         * MWCC computes an un-cast `cond ? HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
-         * : HUB_PHASE_OPTIONS_MENU` as having HubPhase's own enum type (despite
+         * MWCC computes an un-cast `cond ? FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD
+         * : FRONT_END_PHASE_OPTIONS_MENU` as having FrontEndPhase's own enum type (despite
          * both enumerators being plain `int` per the C standard), which
          * disables the adjacent-integer-values optimization retail's own
          * compile uses here (`subi/srwi/addi` computing 4+(cursor<2) directly)
@@ -1502,7 +1502,7 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
          * mismatching bytes) the first time this was written without the
          * casts. Casting each branch back to `s32` restores the exact
          * original byte-identical codegen. */
-        return (menuState->cursor < 2) ? (s32) HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD : (s32) HUB_PHASE_OPTIONS_MENU;
+        return (menuState->cursor < 2) ? (s32) FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD : (s32) FRONT_END_PHASE_OPTIONS_MENU;
     }
 
     if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
@@ -1553,11 +1553,11 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
  * @note Size: 0xC4
  * @note Match: 100.00% (fuzzy)
  *
- * Phase 2 of g_hubTransitionHandlers (game/HubTransition.c) - was named
+ * Phase 2 of g_frontEndLayout (game/FrontEndPhases.c) - was named
  * "ConfirmMainMenuSelection" from an earlier, incomplete reading (only its
  * reachability from UpdateMainMenuState's PAD_BUTTON_B "quick start"
  * shortcut had been traced). Renamed once its OTHER, primary entry point
- * was found: RunHubTransitionLoadSequence (phase 0) itself transitions
+ * was found: RunFrontEndLoadSequence (phase 0) itself transitions
  * here once its own internal loading-progress-bar sequence completes (its
  * step counter, `item`'s own byte 2, reaching 9) - i.e. THIS is the real
  * "press START to continue" title-screen gate the user remembered seeing
@@ -1565,9 +1565,9 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
  * main menu, resolving the long-open "where's the title screen" investigation
  * (see kero_mainloop_exoskeleton memory for the full prior trail).
  *
- * Reuses the exact same shared hub `item` blob/struct as UpdateMainMenuState
+ * Reuses the exact same front-end state as UpdateMainMenuState
  * (`MainMenuState`, game/MainMenuState.h) - byte 2 (`initialized`) is reset
- * to 0 by this state machine's own outer dispatcher (UpdateLoadingScreenState,
+ * to 0 by this state machine's own outer dispatcher (UpdateFrontEndState,
  * .text:0x80024D28, not yet ported) every time the current phase changes,
  * so it doubles here as "just entered this phase" exactly like it does for
  * UpdateMainMenuState. On a fresh entry, starts ambient sound channel 0 and
@@ -1576,13 +1576,13 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
  * Every frame after that, `promptScale` grows by real elapsed time
  * (`elapsedSeconds`) - this is the confirmed source of the continuous
  * sinusoidal "Press Start" pulse the user remembered: this phase's own
- * still-unported DRAW routine (case 2 of UpdateLoadingScreenState's
+ * still-unported DRAW routine (case 2 of UpdateFrontEndState's
  * `jumptable_80166C30` draw dispatch, .text:0x80024FD8-0x80025134) computes
  * `0.05f * sin(2.0f * promptScale) + 1.0f` every single
  * frame (no gating condition at all, unlike the analogous one-shot
  * computation in the main-menu's own draw case) and uses it to scale a
  * decorative quad about its own center - the literal grow/shrink breathing
- * effect. `UpdateLoadingScreenState`'s own outer loop separately wraps
+ * effect. `UpdateFrontEndState`'s own outer loop separately wraps
  * `promptScale` by 24*pi (.sdata2:0x8029CC18) whenever it grows past that,
  * keeping the sine's argument bounded during an arbitrarily long idle title
  * screen without ever visibly resetting the animation (24*pi is exactly 24
@@ -1638,7 +1638,7 @@ s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds
     if (pad->trg & PAD_BUTTON_START) {
         PlayUISound(0x179);
         item->initialized = 0;
-        return HUB_PHASE_MAIN_MENU;
+        return FRONT_END_PHASE_MAIN_MENU;
     }
 
     item->promptScale += elapsedSeconds;
@@ -1656,14 +1656,14 @@ s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds
  * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  *
- * HUB_PHASE_FORWARD_TO_CONFIRM of g_hubTransitionHandlers - see
- * game/HubTransition.c's own top comment for the full phases 1/4/5
+ * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndLayout - see
+ * game/FrontEndPhases.c's own top comment for the full phases 1/4/5
  * identification writeup. Trivial: always forwards straight to
- * HUB_PHASE_TITLE_SCREEN (UpdateTitleScreenState's post-confirm delay). No
+ * FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState's post-confirm delay). No
  * confirmed entry point into this phase has been found yet.
  */
-s32 HubTransitionForwardToConfirm(void) {
-    return HUB_PHASE_TITLE_SCREEN;
+s32 FrontEndForwardToTitleScreen(void) {
+    return FRONT_END_PHASE_TITLE_SCREEN;
 }
 
 extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_START "skip this wait step" shortcut below */
@@ -1673,9 +1673,9 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * @note Size: 0x348
  * @note Match: 76.87% (fuzzy)
  *
- * GAME_STATE hub-transition phase 0 handler (g_hubTransitionHandlers[0],
- * see game/HubTransitionHandlers.c) - a multi-segment loading-screen
- * fade sequencer, confirmed NOT a menu (see game/HubTransition.c's
+ * front-end phase 0 handler (g_frontEndLayout[0],
+ * see game/FrontEnd.c) - a multi-segment loading-screen
+ * fade sequencer, confirmed NOT a menu (see game/FrontEndPhases.c's
  * own top comment, which already investigated and ruled this out as the
  * remembered language-select screen: "internal 15-step sub-state machine
  * ... reconstructs to [a repeating] 2 distinct steps ... re-runs the same
@@ -1687,8 +1687,8 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * `elapsedSeconds` is unused - every timer
  * advance here uses this function's own fixed 0.5-per-tick sdata2 rate
  * constant instead. `item->initialized` (0-14) is this phase's own real
- * internal sub-state (the "own byte 2" convention every other hub-
- * transition phase also reuses per game/HubItem.h's own field comment),
+ * internal sub-state (the "own byte 2" convention every other front-end
+ * transition phase also reuses per game/FrontEndState.h's own field comment),
  * dispatched via a real 15-entry jump table (jumptable_80166BF4,
  * game/sweep_data/sweep_data_80166828.c - already landed as data, not
  * reproduced byte-for-byte here since this function's own freshly-
@@ -1709,7 +1709,7 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * promptScale; 4/9/14 = advance promptScale toward a fixed 1.0f
  * threshold, then re-fade FROM black (same as substate 0) and either
  * advance to the next substate or - once item->initialized reaches 9 at
- * this exact point - return HUB_PHASE_TITLE_SCREEN (the sequence's own
+ * this exact point - return FRONT_END_PHASE_TITLE_SCREEN (the sequence's own
  * "finished" sentinel, every other path returns -1 "still running"); 5/10 = just reset
  * item->cursor/promptScale and advance (no widget setup).
  *
@@ -1725,7 +1725,7 @@ extern void *lbl_8029C05C; /* real meaning unconfirmed - gates the PAD_BUTTON_ST
  * sites, and several wait/setup blocks that retail duplicates (see
  * kero_branch_duplication_pattern) are shared via goto here.
  */
-s32 RunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
+s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     f32 waits[3] = {5.0f, 5.0f, 5.0f};
 
     switch (item->initialized) {
@@ -1797,7 +1797,7 @@ s32 RunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSeconds
                 item->initialized++;
                 return -1;
             }
-            return HUB_PHASE_TITLE_SCREEN;
+            return FRONT_END_PHASE_TITLE_SCREEN;
         }
         return -1;
 
@@ -1817,7 +1817,7 @@ s32 RunHubTransitionLoadSequence(HubItem *item, PadSlot *pad, f32 elapsedSeconds
  *
  * game/GameBoot.c's BOOT_STAGE_UNKNOWN_9 handler: arms g_screenFadeOverlay
  * as a fade from transparent to opaque black, the same kind-2 setup as
- * game/HubTransitionAwaitSaveSlotSelectLoad.c. BOOT_STAGE_FINAL_LOAD then
+ * game/FrontEndAwaitSaveSlotSelectLoad.c. BOOT_STAGE_FINAL_LOAD then
  * polls its elapsed/duration timer to end the boot sequence. The fade
  * covers the idle language-select menu, which game/GameBoot.c draws every
  * frame in every stage but BOOT_STAGE_SPLASH.
@@ -1849,7 +1849,7 @@ void StartBootFinalLoadFade(void) {
  * Remaining gap: retail keeps `colorStart`'s first word in callee-saved r31
  * (0x10 larger frame, extra save/restore) and computes both argument
  * addresses before the copy - the same residual as
- * game/InitLoadingScreenState.c. Swapping the declaration or copy
+ * game/InitFrontEndState.c. Swapping the declaration or copy
  * order makes it worse.
  */
 void StartBootSplashExitFade(void) {
@@ -1869,9 +1869,9 @@ void StartBootSplashExitFade(void) {
 
 
 
-/* g_hubTransitionHandlers (.data:0x80166658, size 0x1D0) starts with the 10
- * real g_hubTransitionHandlers phase function pointers (see
- * game/HubTransition.c's own top comment) but is also independently
+/* g_frontEndLayout (.data:0x80166658, size 0x1D0) starts with the 10
+ * real g_frontEndLayout phase function pointers (see
+ * game/FrontEndPhases.c's own top comment) but is also independently
  * declared and read as raw UI-rect/atlas data further in by
  * game/LanguageSelectMenuDraw.c (+0x110/+0x130/+0x190/+0x1A0/+0x1B0) and
  * game/SoundOptionsMenuDraw.c (+0x1E0 atlas) - one shared, overloaded data
@@ -1880,7 +1880,7 @@ void StartBootSplashExitFade(void) {
  * draw dispatch below - the background/decoration quad rects for the
  * loading screen, title-screen prompt, and main menu. */
 
-typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
+typedef s32 (*FrontEndPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
  /* not yet independently landed */
 
@@ -1892,7 +1892,7 @@ typedef s32 (*HubPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
  * (matches every sibling call in that file), not a "scale". */
 /* Real, already-landed Options-menu draw routine (game/SoundOptionsMenuDraw.c) -
  * declared here with a generic `void *` (rather than its own OptionsMenuState*)
- * since this file treats the shared hub item generically; same locally-
+ * since this file treats the front-end state generically; same locally-
  * shadowed-declaration convention as game/FlushMessageTextureCacheEntry.c's
  * own note. */
 /* Real, already-landed language-select draw routine (game/LanguageSelectMenuDraw.c),
@@ -1973,7 +1973,7 @@ static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
  * picks up and freezes whatever pulse phase was left over rather than
  * animating further - see DrawMainMenuBackground below).
  */
-static inline void DrawPulsingTitleBox(HubItem *item, void *boxSrc) {
+static inline void DrawPulsingTitleBox(FrontEndState *item, void *boxSrc) {
     /* Real disasm copies this box to a stack-resident local FIRST, before
      * even computing the pulse angle/scale - not lazily right before the
      * scale-and-draw math like a naive "copy where it's used" port would.
@@ -1991,15 +1991,15 @@ static inline void DrawPulsingTitleBox(HubItem *item, void *boxSrc) {
 }
 
 /* The shared opaque background-quad pair every phase 2/3/4/5 draw case
- * below starts with - 2 of the 5 title%s.cat sub-images HubTransitionEntry
- * (game/HubTransitionEntry.c) registers into the hub item's own texture-
+ * below starts with - 2 of the 5 title%s.cat sub-images FrontEndEntry
+ * (game/FrontEndEntry.c) registers into the front-end state's own texture-
  * cache entries at +0x78/+0x84 (their real bound-index sub-fields sit 8
  * bytes further in, +0x80/+0x8c, confirmed via game/SoundOptionsMenuDraw.c's
  * own identical +0x90/+0x98 pattern for the 5th slot) - i.e. THIS is the
- * real title-screen background render, shared by every hub-phase screen
+ * real title-screen background render, shared by every front-end phase screen
  * that shows it (title prompt, main menu, options, save-slot-select-await), not
  * exclusive to any one of them. */
-static inline void DrawSharedHubBackground(HubItem *item, u8 *base) {
+static inline void DrawFrontEndBackground(FrontEndState *item, u8 *base) {
     BindTextTexture(item->entries[2].boundIndex);
     ResetTevStage(0);
     SetTevStageParam(0, 9, 1, 1, 3, 0);
@@ -2015,7 +2015,7 @@ static inline void DrawSharedHubBackground(HubItem *item, u8 *base) {
 /* One of the interactive main menu's 3 items (0/1/2) - the icon graphic
  * itself (DrawQuadOffsetY, see game/DrawOffsetQuad.c) picked from a
  * highlighted/dim row pair (+0x20/+0x30 within the 3-row-tall icon atlas
- * at g_hubTransitionHandlers+0x38) based on whether `item->cursor==index`,
+ * at g_frontEndLayout+0x38) based on whether `item->cursor==index`,
  * then shifted down by `index*0x20` to reach that item's own row.
  *
  * Real disasm shows this is NOT a shared runtime-indexed helper at all -
@@ -2025,19 +2025,19 @@ static inline void DrawSharedHubBackground(HubItem *item, u8 *base) {
  * calls (see kero_branch_duplication_pattern / kero_dont_cache_pointer_fields
  * memories) - this file's own helper functions stay parameterized by
  * `index` for readability (they still fully inline to the same 3 literal
- * call sites either way), but now take `HubItem *item` and read
+ * call sites either way), but now take `FrontEndState *item` and read
  * `item->cursor` themselves so each inlined instance re-derives it fresh,
  * and the "selected" test is a direct arithmetic `2 + (cursor==index)`
  * instead of a ternary - a ternary here compiles to an EXTRA
  * `neg/or/srwi` re-normalization of the already-0/1 comparison result
  * that retail's disasm doesn't have. */
-static inline void DrawMenuItemIcon(HubItem *item, s32 index, u8 *base) {
+static inline void DrawMenuItemIcon(FrontEndState *item, s32 index, u8 *base) {
     DrawQuadOffsetY((TexturedRect *) (base + 0x38 + (2 + (item->cursor == index)) * 0x10), 0x64, index * 0x20);
 }
 
 /* The same item's own highlight/selection box, a separate decorative quad
  * (a different row pair per item, `4+2*index` vs `+1` when selected). */
-static inline void DrawMenuItemBox(HubItem *item, s32 index, u8 *base) {
+static inline void DrawMenuItemBox(FrontEndState *item, s32 index, u8 *base) {
     DrawQuad((TexturedRect *) (base + 0x38 + (4 + 2 * index + (item->cursor == index)) * 0x10), 0x32);
 }
 
@@ -2045,7 +2045,7 @@ static inline void DrawMenuItemBox(HubItem *item, s32 index, u8 *base) {
  * (the main menu) and phase 5 (the save-slot-select-await gate, when it was
  * entered from the main menu rather than the title screen - see
  * DrawAwaitSaveSlotSelectLoadBackground). */
-static inline void DrawMenuItemList(HubItem *item, u8 *base) {
+static inline void DrawMenuItemList(FrontEndState *item, u8 *base) {
     DrawQuad((TexturedRect *) (base + 0x48), 0x64);
     DrawMenuItemIcon(item, 0, base);
     DrawMenuItemIcon(item, 1, base);
@@ -2055,14 +2055,14 @@ static inline void DrawMenuItemList(HubItem *item, u8 *base) {
     DrawMenuItemBox(item, 2, base);
 }
 
-/* Phase 0 (RunHubTransitionLoadSequence) draw case - the genuine
+/* Phase 0 (RunFrontEndLoadSequence) draw case - the genuine
  * asset-streaming loading screen, crossfading between 2 OTHER title%s.cat
  * sub-images (+0x60/+0x6c, i.e. their bound-index sub-fields at +0x68/+0x74 -
  * disjoint from the +0x78/+0x84 pair every later phase's background uses)
  * keyed by the SAME 0-14 step counter phase 0's own update handler
  * advances (MainMenuState.initialized, offset 0x2 - reused here as the
  * loading sequence's own internal step, not an "initialized" flag). */
-static inline void DrawLoadingScreenBackground(HubItem *item, u8 *base) {
+static inline void DrawLoadingScreenBackground(FrontEndState *item, u8 *base) {
     /* Real disasm re-reads `item->initialized` (the step counter) FRESH
      * from memory at each of these checks rather than caching it into a
      * local - matches the same "never cache" pattern already confirmed
@@ -2101,8 +2101,8 @@ static inline void DrawLoadingScreenBackground(HubItem *item, u8 *base) {
  * continuous sinusoidal pulse box, unconditionally every single frame (no
  * one-shot gating at all, unlike phase 3's own copy of this same box
  * below) - this is the exact effect the user remembered. */
-static inline void DrawTitleScreenBackground(HubItem *item, u8 *base) {
-    DrawSharedHubBackground(item, base);
+static inline void DrawTitleScreenBackground(FrontEndState *item, u8 *base) {
+    DrawFrontEndBackground(item, base);
     DrawPulsingTitleBox(item, base + 0xd8);
 }
 
@@ -2116,16 +2116,16 @@ static inline void DrawTitleScreenBackground(HubItem *item, u8 *base) {
  * title screen and main menu render an identical background (the user's
  * own 2 screenshots) - they share the exact same background draw AND the
  * same mid-pulse decorative box, the menu just freezes it as-is. */
-static inline void DrawMainMenuBackground(HubItem *item, u8 *base) {
+static inline void DrawMainMenuBackground(FrontEndState *item, u8 *base) {
     /* Real disasm reads+reduces `item->initialized` to a plain 0/1 flag
-     * BEFORE calling DrawSharedHubBackground (kept live across that call
+     * BEFORE calling DrawFrontEndBackground (kept live across that call
      * in its own saved register), rather than re-reading the raw field at
      * the branch point below - the opposite of this file's usual "never
      * cache" rule, but confirmed here via the exact `neg/or/srwi`
      * boolean-reduction sequence appearing right at entry. */
     s32 initializedFlag = (item->initialized != 0);
 
-    DrawSharedHubBackground(item, base);
+    DrawFrontEndBackground(item, base);
 
     if (!initializedFlag) {
         DrawPulsingTitleBox(item, base + 0xd8);
@@ -2143,44 +2143,44 @@ static inline void DrawMainMenuBackground(HubItem *item, u8 *base) {
  * already-landed draw routine (DrawSoundOptionsMenu, game/
  * SoundOptionsMenuDraw.c), which draws its own independent background
  * from the shared pool's 5th slot. */
-static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
+static inline void DrawOptionsBackground(FrontEndState *item, u8 *base) {
     if (item->initialized != 0) {
         DrawSoundOptionsMenu((OptionsMenuState *) item);
         return;
     }
 
-    DrawSharedHubBackground(item, base);
+    DrawFrontEndBackground(item, base);
     DrawMenuItemList(item, base);
 }
 
-/* Phase 5 (HubTransitionAwaitSaveSlotSelectLoad) draw case - the
+/* Phase 5 (FrontEndAwaitSaveSlotSelectLoad) draw case - the
  * ScreenFadeOverlay non-visual completion gate's own draw case (see that
  * function's own comment). RENAMED 2026-09-17 (was `DrawMovieWaitBackground`,
- * a stale pre-2026-09-05 "plays a movie" framing): game/HubTransition.c's
+ * a stale pre-2026-09-05 "plays a movie" framing): game/FrontEndPhases.c's
  * own phase-5 identification (RESOLVED 2026-09-05) confirmed the real
  * destination this gate leads to is the save-slot-select screen, not a
  * movie - this is the background shown while waiting for the
  * ScreenFadeOverlay completion timer that gates entry into
  * GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE (see
- * game/HubTransition.c's own phase-5 writeup and game/SaveSlotSelectDraw.c
+ * game/FrontEndPhases.c's own phase-5 writeup and game/SaveSlotSelectDraw.c
  * for the real save-slot-select screen's own draw routines, called only
  * once this gate's timer completes and the state transition actually
  * happens). The `prevPhase == 0xa` (10) early-out below is
  * CONFIRMED DEAD CODE, not an unidentified byte use: `MainMenuState.prevPhase`
  * has exactly one write site anywhere in the game (this same file's
- * UpdateLoadingScreenState, `item->prevPhase = (u8) phase` immediately
+ * UpdateFrontEndState, `item->prevPhase = (u8) phase` immediately
  * before every real phase transition), and only ever copies a PRIOR value of
  * `MainMenuState.phase`. `phase` itself has exactly one other write site
  * (`item->phase = (u8) result`, same function, gated on `result != phase`),
- * where `result` is one of the 10 real g_hubTransitionHandlers entries'
+ * where `result` is one of the 10 real g_frontEndLayout entries'
  * return value. Every one of those 10 handlers' literal return values was
- * enumerated directly (including phase 0/RunHubTransitionLoadSequence,
+ * enumerated directly (including phase 0/RunFrontEndLoadSequence,
  * re-disassembled from retail bytes for this check since it isn't ported to
  * C yet - its own internal 15-entry jump table converges to exactly 2 `li r3`
  * sites, -1 and 2, no others): the complete set ever returned anywhere is
  * {-1, 0, 2, 3, 4, 5, 7} - 0xa is not among them, so neither `phase` nor
  * `prevPhase` can ever numerically become 10. A raw .text scan for every
- * reference to the shared hub item pointer (`g_hubState`, 9 hits total:
+ * reference to the front-end state pointer (`g_frontEndState`, 9 hits total:
  * 7 loads + the alloc-time seed store + the exit-time clear store) confirms
  * no other function anywhere in the DOL reads or writes these 2 fields, so
  * this isn't just "no write site found yet" - it's a closed, exhaustively-
@@ -2197,16 +2197,16 @@ static inline void DrawOptionsBackground(HubItem *item, u8 *base) {
  * unreachable given the current known transition graph. Kept as-is
  * (matches retail's own compiled logic, dead branches included) rather
  * than simplified, per this project's decompile-exactly convention. */
-static inline void DrawAwaitSaveSlotSelectLoadBackground(HubItem *item, u8 *base) {
+static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8 *base) {
     u8 prevPhase = item->prevPhase;
 
     if (prevPhase == 0xa) {
         return;
     }
 
-    DrawSharedHubBackground(item, base);
+    DrawFrontEndBackground(item, base);
 
-    if (prevPhase == HUB_PHASE_MAIN_MENU) {
+    if (prevPhase == FRONT_END_PHASE_MAIN_MENU) {
         DrawMenuItemList(item, base);
     } else {
         DrawPulsingTitleBox(item, base + 0xd8);
@@ -2216,7 +2216,7 @@ static inline void DrawAwaitSaveSlotSelectLoadBackground(HubItem *item, u8 *base
 /* Phase 8 (UpdateLanguageSettingScreen, game/OptionsLanguageSetting.c)
  * draw case - defers entirely to the already-landed, real language-select
  * widget draw routine. */
-static inline void DrawLanguageSelectBackground(HubItem *item) {
+static inline void DrawLanguageSelectBackground(FrontEndState *item) {
     DrawLanguageSelectMenu(&item->languageBgEntry, &item->languageMenu);
 }
 
@@ -2225,10 +2225,10 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * @note Size: 0xB4C
  * @note Match: 75.28% (fuzzy)
  *
- * State 0 (GAME_STATE_LOADING)'s real `update` - the hub/menu machine's
+ * State 0 (GAME_STATE_FRONT_END)'s real `update` - the front-end machine's
  * whole per-frame exoskeleton, driving BOTH real dispatches keyed by the
- * shared hub item's own `phase` byte: the already-landed g_hubTransitionHandlers
- * per-phase UPDATE table (game/HubTransition.c) inside a real "catch-up"
+ * front-end state's own `phase` byte: the already-landed g_frontEndLayout
+ * per-phase UPDATE table (game/FrontEndPhases.c) inside a real "catch-up"
  * loop (runs the update up to `tickCount` times in one real frame - the
  * exact same elapsed-tick value MainLoop.c's own per-frame dispatch passes
  * through, whichever of its 2 call shapes is active), and a SEPARATE 9-
@@ -2244,7 +2244,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * "MainMenuState-owned-looking" fields are really this shared dispatcher's
  * own generic "just changed phase" bookkeeping, reused per-phase for
  * whatever each handler needs (a one-time-init flag for
- * UpdateMainMenuState, a 0-14 step counter for RunHubTransitionLoadSequence).
+ * UpdateMainMenuState, a 0-14 step counter for RunFrontEndLoadSequence).
  *
  * `promptScale` (MainMenuState.promptScale) is periodically wrapped by
  * 24*pi here (not by any individual phase) to keep the title-screen pulse's
@@ -2252,19 +2252,19 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * ever visibly resetting the animation (24*pi is exactly 24 whole periods
  * of `sin(2x)`).
  *
- * The `xHeld`-gated `fn_800B9B10`/`SetupHubTransitionHintWidget`/`ReleasePadTriggerPopupRecord` block (phase
+ * The `xHeld`-gated `fn_800B9B10`/`SetupHelpPopupWidget`/`ReleasePadTriggerPopupRecord` block (phase
  * 6 excluded, using `item->helpOverlayHandle`) is the Help message overlay
  * shown while holding X (CONFIRMED by the user directly from in-game
  * screenshots) - allocates it via the shared hint/message-box widget
- * factory `SetupHubTransitionHintWidget` while X is held and none is up yet, releases it via
+ * factory `SetupHelpPopupWidget` while X is held and none is up yet, releases it via
  * `ReleasePadTriggerPopupRecord` once X is released (independently confirmed real: the
- * hub's own not-yet-ported exit function, .text:0x8002599C, frees the
+ * front end's own not-yet-ported exit function, .text:0x8002599C, frees the
  * exact same field via the same `ReleasePadTriggerPopupRecord` call on teardown). The
  * separate `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords`/`AdvanceScreenFadeOverlay`/
  * `UpdateFadeState` calls right after it are a DIFFERENT,
  * still-unidentified generic growth/fade-widget update - structurally
  * confirmed via disasm but not independently understood beyond that.
- * `item`'s real type/layout (game/HubItem.h) is now fully confirmed
+ * `item`'s real type/layout (game/FrontEndState.h) is now fully confirmed
  * though, including its real 0x500-byte GameHeapAlloc size - see that
  * header for the complete derivation - so this field is a named struct
  * member rather than a raw offset cast even though its purpose isn't
@@ -2272,7 +2272,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * `PlayerRecord` pad/field style).
  *
  * The draw-side switch below (`jumptable_80166C30`, a 9-entry table keyed
- * by the SAME `phase` byte the update-side g_hubTransitionHandlers dispatch
+ * by the SAME `phase` byte the update-side g_frontEndLayout dispatch
  * uses) was previously factored out as its own DrawHubPhase(item, phase,
  * cursor) static helper, matching the file's other small per-phase Draw*
  * helpers above. Real retail disasm shows it's NOT a separate function at
@@ -2329,7 +2329,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      symbol needs full lis/addi addressing cached across the loop.
  *      Also threaded the update loop's own `handlers` local down into
  *      every draw helper as an explicit `u8 *base` parameter (instead of
- *      each helper re-referencing the `g_hubTransitionHandlers` global by
+ *      each helper re-referencing the `g_frontEndLayout` global by
  *      name) so MWCC reuses ONE already-materialized base address across
  *      every draw call site instead of re-doing `lis+addi` per use - this
  *      alone accounted for a large share of fix #4's improvement.
@@ -2390,7 +2390,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      a direct `2 + (cursor==index)` arithmetic expression rather than a
  *      `selected ? 3 : 2` ternary (a ternary here compiles to an extra
  *      `neg/or/srwi` re-normalization of the already-0/1 comparison result
- *      that retail doesn't have). Fixed both: helpers now take `HubItem
+ *      that retail doesn't have). Fixed both: helpers now take `FrontEndState
  *      *item` and read `item->cursor` themselves (a fresh read per
  *      inlined instance), and the ternary was rewritten as direct
  *      arithmetic.
@@ -2452,13 +2452,13 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      list - retail's real disasm instead reads+reduces
  *      `item->initialized` to a plain 0/1 flag (a `neg/or/srwi`
  *      boolean-reduction sequence) immediately on ENTERING this function,
- *      BEFORE even calling `DrawSharedHubBackground`, keeping that flag
+ *      BEFORE even calling `DrawFrontEndBackground`, keeping that flag
  *      alive in its own saved register across the intervening call. This
  *      is the opposite of this file's usual "never cache" rule, confirmed
  *      here specifically by the exact boolean-reduction instruction
  *      sequence appearing at function entry rather than at the branch
  *      point. Fixed by hoisting the flag computation to the top.
- *  15) `item->frameCopyPending` (HubItem.h +0x8) was declared a plain
+ *  15) `item->frameCopyPending` (FrontEndState.h +0x8) was declared a plain
  *      `s32` flag, with both its real callees (fn_800BEC88/ForwardToThpPlayerDrawDone)
  *      invoked on `&item->frameCopyPending` (address-of) per a PRIOR,
  *      never-independently-reverified same-project claim. Real
@@ -2495,10 +2495,10 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  * which decomp-permuter's parser can't handle at all - see
  * kero_permuter_inline_asm_limitation memory).
  */
-void UpdateLoadingScreenState(s32 tickCount) {
-    HubPhaseHandler *handlers = (HubPhaseHandler *) g_hubTransitionHandlers.handlers;
+void UpdateFrontEndState(s32 tickCount) {
+    FrontEndPhaseHandler *handlers = (FrontEndPhaseHandler *) g_frontEndLayout.handlers;
     f32 delta = (g_use60HzUpdate == 0) ? 0.033333335f : 0.016666668f;
-    HubItem *item = g_hubState;
+    FrontEndState *item = g_frontEndState;
     u8 *base = (u8 *) handlers;
     s32 i;
     u8 phase;
@@ -2539,12 +2539,12 @@ void UpdateLoadingScreenState(s32 tickCount) {
         }
 
         phase = item->phase;
-        if (phase != HUB_PHASE_FIRST_BOOT) {
+        if (phase != FRONT_END_PHASE_FIRST_BOOT) {
             if (item->xHeld != 0) {
                 if (item->helpOverlayHandle == NULL) {
-                    s32 mask = (phase == HUB_PHASE_OPTIONS_MENU) ? 6 : 0;
+                    s32 mask = (phase == FRONT_END_PHASE_OPTIONS_MENU) ? 6 : 0;
                     u8 *growAmount = fn_800B9B10(9);
-                    item->helpOverlayHandle = SetupHubTransitionHintWidget(mask, -1, growAmount);
+                    item->helpOverlayHandle = SetupHelpPopupWidget(mask, -1, growAmount);
                 }
             } else if (item->helpOverlayHandle != NULL) {
                 ReleasePadTriggerPopupRecord(item->helpOverlayHandle);
@@ -2568,16 +2568,16 @@ void UpdateLoadingScreenState(s32 tickCount) {
 
     phase = item->phase;
     switch (phase) {
-    case HUB_PHASE_LOAD_SEQUENCE:
+    case FRONT_END_PHASE_LOAD_SEQUENCE:
         DrawLoadingScreenBackground(item, base);
         break;
-    case HUB_PHASE_TITLE_SCREEN:
+    case FRONT_END_PHASE_TITLE_SCREEN:
         DrawTitleScreenBackground(item, base);
         break;
-    case HUB_PHASE_MAIN_MENU:
+    case FRONT_END_PHASE_MAIN_MENU:
         DrawMainMenuBackground(item, base);
         break;
-    case HUB_PHASE_OPTIONS_MENU:
+    case FRONT_END_PHASE_OPTIONS_MENU:
         DrawOptionsBackground(item, base);
         break;
     /* Real disasm's jump-table entries resolve to case bodies laid out in
@@ -2586,10 +2586,10 @@ void UpdateLoadingScreenState(s32 tickCount) {
      * after case 5 in source numeric order - so the switch's own case
      * order here matches retail's real source order, not ascending value
      * order. */
-    case HUB_PHASE_LANGUAGE_SETTING:
+    case FRONT_END_PHASE_LANGUAGE_SETTING:
         DrawLanguageSelectBackground(item);
         break;
-    case HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD:
+    case FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD:
         DrawAwaitSaveSlotSelectLoadBackground(item, base);
         break;
     default:
@@ -2652,9 +2652,9 @@ void UpdateLoadingScreenState(s32 tickCount) {
  * @note Size: 0x128
  * @note Match: 100% (fuzzy)
  *
- * Phase 7 of g_hubTransitionHandlers (game/HubTransition.c) - the hub's real
+ * Phase 7 of g_frontEndLayout (game/FrontEndPhases.c) - the front end's real
  * "entry" phase, seeded as the very first phase by
- * InitLoadingScreenState.
+ * InitFrontEndState.
  *
  * It loads `title%s.cat` (via the same generic
  * SetDvdReadMode/LoadDvdAssetEntry/SetSyncDvdRead LZ-asset-load sequence used
@@ -2665,27 +2665,27 @@ void UpdateLoadingScreenState(s32 tickCount) {
  * registers each one into the shared message-texture-cache system via 5 calls
  * to `FlushTextureCacheEntry`
  * (game/FlushMessageTextureCacheEntry.c), targeting `item->entries[0..4]`
- * (item+0x60/0x6c/0x78/0x84/0x90 - see game/HubItem.h for the full confirmed
+ * (item+0x60/0x6c/0x78/0x84/0x90 - see game/FrontEndState.h for the full confirmed
  * struct, including this array's own real 0xC-byte stride and its individual
- * consumers: entries[0]/[1] feed game/HubTransitionUpdate.c's own
+ * consumers: entries[0]/[1] feed game/FrontEnd.c's own
  * loading-screen crossfade, entries[2]/[3] feed the shared title/menu/options
  * background pair, and entries[4] IS OptionsMenuState.bgTextureCacheIndex).
  * The raw decompressed buffer pointer is stashed at `item->titleCatBuffer`
  * either way (even on a failed load, where it's just NULL) - not read back by
- * any currently-decompiled code, but confirmed (via the hub's own
+ * any currently-decompiled code, but confirmed (via the front end's own
  * not-yet-ported exit function) to be GameHeapFree'd on teardown.
  *
- * There is no separate g_gameStates entry or hub-transition phase that itself
+ * There is no separate g_gameStates entry or front-end phase that itself
  * IS a "title screen" - instead, this one-time entry phase preloads a shared
  * decoration/background texture set from title%s.cat (retail's DVD image
- * ships title_en.cat/title_sp.cat, 362KB/368KB) into the SAME shared hub
+ * ships title_en.cat/title_sp.cat, 362KB/368KB) into the SAME front-end
  * `item` every later phase reuses. game/SoundOptionsMenuDraw.c (phase 4's own
  * draw routine, landed separately) reads item+0x90's own +8 sub-field
  * (item+0x98) as a plain texture-cache index fed into BindTextTexture for its
  * OWN background - i.e. at least one of these 5 cached title%s.cat images is
  * reused by the Options menu too, not exclusive to a single "title screen".
  * These 5 slots are better understood as a shared decoration/background
- * texture set used across MULTIPLE hub-phase screens (loading, main menu,
+ * texture set used across MULTIPLE front-end phase screens (loading, main menu,
  * Options...), loaded once here rather than per-phase - which still explains
  * why no separate title-screen state/phase was ever found (its background is
  * just one particular use of this shared, already-loaded pool), but does NOT
@@ -2702,7 +2702,7 @@ void UpdateLoadingScreenState(s32 tickCount) {
  * cross-confirmed reachability note), anything else -> starts ambient channel
  * 0 and enters phase 3 (the main menu).
  */
-s32 HubTransitionEntry(HubItem *item) {
+s32 FrontEndEntry(FrontEndState *item) {
     s32 size;
     void *buf;
 
@@ -2728,21 +2728,21 @@ s32 HubTransitionEntry(HubItem *item) {
     item->titleCatBuffer = buf;
 
     if (g_prevGameStateIndex == -1) {
-        return HUB_PHASE_LOAD_SEQUENCE;
+        return FRONT_END_PHASE_LOAD_SEQUENCE;
     } else if (g_prevGameStateIndex == GAME_STATE_ATTRACT_MODE) {
-        return HUB_PHASE_TITLE_SCREEN;
+        return FRONT_END_PHASE_TITLE_SCREEN;
     } else if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
-        return HUB_PHASE_OPTIONS_MENU;
+        return FRONT_END_PHASE_OPTIONS_MENU;
     } else {
         SetAmbientSoundChannel(0, 1);
-        return HUB_PHASE_MAIN_MENU;
+        return FRONT_END_PHASE_MAIN_MENU;
     }
 }
 
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0xa4 field). Possibly the same function
- * include/game/GameState.h's own HubTransitionUpdate writeup calls
- * "SetupHubTransitionHintWidget" at this identical address (a lazily-
+ * include/game/GameState.h's own UpdateFrontEndState writeup calls
+ * "SetupHelpPopupWidget" at this identical address (a lazily-
  * allocated help-overlay handle, gated on a flag) - that identification
  * was made in a different investigation context and not independently
  * re-confirmed here, so kept as ReleasePadTriggerPopupRecord rather than asserting the
@@ -2753,7 +2753,7 @@ s32 HubTransitionEntry(HubItem *item) {
  * @note Size: 0x94
  * @note Match: 100% (fuzzy)
  *
- * GAME_STATE_LOADING (0)'s real exit handler: clears pad slot 1's
+ * GAME_STATE_FRONT_END (0)'s real exit handler: clears pad slot 1's
  * flags, mutes the ambient sound channel, conditionally releases the
  * state's own +0xa4 field via ReleasePadTriggerPopupRecord, conditionally frees the
  * state's own +0x9c and +0xa0 fields via GameHeapFree (clearing
@@ -2761,22 +2761,22 @@ s32 HubTransitionEntry(HubItem *item) {
  * GameHeapFree (no null check on `state` itself here, unlike sibling
  * exit handlers) and clears the state pointer.
  */
-void ExitLoadingScreenState(void) {
+void ExitFrontEndState(void) {
     ClearPadSlotFlags(1);
     SetAmbientSoundChannel(0, 0);
-    if (*(void **) ((u8 *) g_hubState + 0xa4) != NULL) {
-        ReleasePadTriggerPopupRecord(*(void **) ((u8 *) g_hubState + 0xa4));
+    if (*(void **) ((u8 *) g_frontEndState + 0xa4) != NULL) {
+        ReleasePadTriggerPopupRecord(*(void **) ((u8 *) g_frontEndState + 0xa4));
     }
-    if (*(void **) ((u8 *) g_hubState + 0x9c) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) g_hubState + 0x9c));
-        *(void **) ((u8 *) g_hubState + 0x9c) = NULL;
+    if (*(void **) ((u8 *) g_frontEndState + 0x9c) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) g_frontEndState + 0x9c));
+        *(void **) ((u8 *) g_frontEndState + 0x9c) = NULL;
     }
-    if (*(void **) ((u8 *) g_hubState + 0xa0) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) g_hubState + 0xa0));
-        *(void **) ((u8 *) g_hubState + 0xa0) = NULL;
+    if (*(void **) ((u8 *) g_frontEndState + 0xa0) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) g_frontEndState + 0xa0));
+        *(void **) ((u8 *) g_frontEndState + 0xa0) = NULL;
     }
-    GameHeapFree(g_hubState);
-    g_hubState = NULL;
+    GameHeapFree(g_frontEndState);
+    g_frontEndState = NULL;
 }
 
 /**
@@ -2784,7 +2784,7 @@ void ExitLoadingScreenState(void) {
  * @note Size: 0x130
  * @note Match: 100.00% (fuzzy)
  *
- * GAME_STATE_LOADING (0)'s real init handler - see game/GameStates.c's
+ * GAME_STATE_FRONT_END (0)'s real init handler - see game/GameStates.c's
  * own dispatch table. Clears g_levelTransitionParams entirely (the
  * results-screen input data written by several other states'
  * exit handlers - see game/ExitVsArenaState.c/game/
@@ -2796,12 +2796,12 @@ void ExitLoadingScreenState(void) {
  * game/InitVsArenaState.c's own comments already document.
  *
  * Allocates a 0x500-byte state blob (GameHeapAlloc, zeroed) - this IS the
- * real HubItem (include/game/HubItem.h), confirmed via
- * game/HubTransitionUpdate.c's own identical GameHeapAlloc(0x500) callee
- * - and seeds its own byte 0 (HubItem.phase) to HUB_PHASE_ENTRY, the hub
- * dispatcher's real first phase (see include/game/HubTransition.h), then
- * stores it into g_hubState (this screen's own private blob pointer,
- * read by game/ExitLoadingScreenState.c but with a completely
+ * real FrontEndState (include/game/FrontEndState.h), confirmed via
+ * game/FrontEnd.c's own identical GameHeapAlloc(0x500) callee
+ * - and seeds its own byte 0 (FrontEndState.phase) to FRONT_END_PHASE_ENTRY, the front end's
+ * dispatcher's real first phase (see include/game/FrontEndPhase.h), then
+ * stores it into g_frontEndState (this screen's own private blob pointer,
+ * read by game/ExitFrontEndState.c but with a completely
  * different real struct shape/size accessed there - only a handful of
  * its 0x500 bytes are used by either landed function so far).
  *
@@ -2814,7 +2814,7 @@ void ExitLoadingScreenState(void) {
  * argument addresses before the copy; this compile computes `&colorEnd`
  * after it and uses a volatile register instead.
  */
-void InitLoadingScreenState(void) {
+void InitFrontEndState(void) {
     void *state;
     Color4f colorEnd;
     Color4f colorStart;
@@ -2837,8 +2837,8 @@ void InitLoadingScreenState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    *(u8 *) state = HUB_PHASE_ENTRY;
-    g_hubState = state;
+    *(u8 *) state = FRONT_END_PHASE_ENTRY;
+    g_frontEndState = state;
     ConfigurePadRepeatState(1, 0xF, 0xA, 5);
     g_frameTimeNeedsReset = 1;
 }

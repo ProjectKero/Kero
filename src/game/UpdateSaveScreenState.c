@@ -61,7 +61,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * lbl_80169B4C globals, same tail housekeeping sequence), strongly
  * suggesting this is a shared "hub state" update idiom reused across
  * several game states (also seen in game/CharacterSelectState.c,
- * game/WorldHubStateUpdate.c, game/HubTransitionUpdate.c,
+ * game/WorldHubStateUpdate.c, game/FrontEnd.c,
  * game/LevelStateUpdate.c).
  *
  * First advances `state->unk8` (a continuously-running phase

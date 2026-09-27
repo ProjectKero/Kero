@@ -8,7 +8,7 @@
 #include "game/GetCardWorkerResult.h"
 #include "game/GetConfigFields0x38To0x64.h"
 
-extern s32 lbl_8029C05C; /* real type is s32 (not the still-unconfirmed void* placeholder game/RunHubTransitionLoadSequence.c's own extern comment uses) - set to 1 here once this boot-time RibbitKing-save read finishes; that other file only ever tests it `!= NULL`, i.e. `!= 0`, which still holds either way. */
+extern s32 lbl_8029C05C; /* real type is s32 (not the still-unconfirmed void* placeholder game/RunFrontEndLoadSequence.c's own extern comment uses) - set to 1 here once this boot-time RibbitKing-save read finishes; that other file only ever tests it `!= NULL`, i.e. `!= 0`, which still holds either way. */
 extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the same literal-pool string as game/sweep_data/sweep_data_80143640.c's own kRibbitKingSaveMagic (0x8014C8D8) and lbl_8014C88C (0x8014C88C) */
 
 /**

@@ -5,16 +5,16 @@
 #include "game/GameSystem.h"
 
 /* Real per-instance state for the interactive Options menu (phase 4 of
- * g_hubTransitionHandlers, see game/HubTransition.c's own top comment),
+ * g_frontEndLayout, see game/FrontEndPhases.c's own top comment),
  * carved out of the same 10-entry hub "item" blob every other phase
  * handler reuses for its own private scratch - only the fields this
  * function itself touches are named here, following the same
  * per-phase-reinterpretation convention as LanguageMenuState/
- * RunHubTransitionLoadSequence's own item-blob usage. See
- * game/HubItem.h for the full, confirmed shape of that shared blob (real
+ * RunFrontEndLoadSequence's own item-blob usage. See
+ * game/FrontEndState.h for the full, confirmed shape of that shared blob (real
  * 0x500-byte GameHeapAlloc size, and the cross-phase/dispatcher-owned
  * fields - e.g. `scrollPhase` below is the exact same offset/field as
- * HubItem.scrollPhase, advanced generically every tick regardless of which
+ * FrontEndState.scrollPhase, advanced generically every tick regardless of which
  * phase is active, not an Options-exclusive counter). 5 selectable
  * rows (cursor 0-4) map 1:1 onto the retail Options screen the user
  * already screenshotted: Sound (Stereo/Mono), BGM volume, SE volume,
@@ -36,7 +36,7 @@ typedef struct OptionsMenuState {
     u8 seVolume;       /* 0x27 - GameSettings.seVolume mirror: 0-3 */
     u8 toggle28;       /* 0x28 - GameSettings.soundModeOffset bit 2 mirror: 0/1, purpose unconfirmed (Vibration?) */
     u8 controllerType; /* 0x29 - GameSettings.controllerType mirror: 0-2 */
-    u16 scrollPhase;   /* 0x2A - CONFIRMED via a real byte-level diff pass of game/SoundOptionsMenuDraw.c against retail (a single `lhz`, zero-extending - the prior s16/`lha` claim was wrong, never actually raw_bytes_match-verified): fed straight into DrawTiledScrollBackground's `span` parameter as this menu's scrolling-background phase - presumably advanced once per frame somewhere not yet independently confirmed. Matches HubItem.scrollPhase's own already-correct u16 typing (same shared field, see this struct's own top comment). */
+    u16 scrollPhase;   /* 0x2A - CONFIRMED via a real byte-level diff pass of game/SoundOptionsMenuDraw.c against retail (a single `lhz`, zero-extending - the prior s16/`lha` claim was wrong, never actually raw_bytes_match-verified): fed straight into DrawTiledScrollBackground's `span` parameter as this menu's scrolling-background phase - presumably advanced once per frame somewhere not yet independently confirmed. Matches FrontEndState.scrollPhase's own already-correct u16 typing (same shared field, see this struct's own top comment). */
     u8 blinkPhase;     /* 0x2C - 0-2, advances every time blinkTimer wraps */
     u8 blinkTimer;     /* 0x2D - countdown, 0x14 (20) on first arm, 0xF (15) on every wrap after */
     u8 unk2E[2];       /* 0x2E-0x2F - unconfirmed */
@@ -45,17 +45,17 @@ typedef struct OptionsMenuState {
     f32 toggle28Scale[2];   /* 0x3C/0x40 - per-choice highlight scale for row 3's own 2 buttons */
     u8 unk44[4];            /* 0x44-0x47 - real gap, same as unk38 above */
     f32 controllerTypeScale[3]; /* 0x48/0x4C/0x50 - per-choice highlight scale for the Controller Type row's own 3 buttons */
-    u8 unk54[0x44]; /* 0x54-0x97 - unconfirmed/unused by either UpdateSoundOptionsMenu or DrawSoundOptionsMenu; likely other fields of the same shared hub `item` blob (see game/HubTransitionEntry.c) unrelated to the Options screen specifically. */
-    s32 bgTextureCacheIndex; /* 0x98 - texture-cache slot index for a shared background/decoration texture, read straight into BindTextTexture by game/SoundOptionsMenuDraw.c. Lines up exactly with the 5th texture-cache "entry" HubTransitionEntry populates at item+0x90 (this is that same entry's own +8 "texture-cache index" sub-field, per game/FlushMessageTextureCacheEntry.c's struct writeup) - real evidence the hub's shared texture-cache entries (loaded once from title%s.cat) are reused by more than one hub-phase screen, not exclusive to a single "title screen". */
+    u8 unk54[0x44]; /* 0x54-0x97 - unconfirmed/unused by either UpdateSoundOptionsMenu or DrawSoundOptionsMenu; likely other fields of the same shared hub `item` blob (see game/FrontEndEntry.c) unrelated to the Options screen specifically. */
+    s32 bgTextureCacheIndex; /* 0x98 - texture-cache slot index for a shared background/decoration texture, read straight into BindTextTexture by game/SoundOptionsMenuDraw.c. Lines up exactly with the 5th texture-cache "entry" FrontEndEntry populates at item+0x90 (this is that same entry's own +8 "texture-cache index" sub-field, per game/FlushMessageTextureCacheEntry.c's struct writeup) - real evidence the hub's shared texture-cache entries (loaded once from title%s.cat) are reused by more than one hub-phase screen, not exclusive to a single "title screen". */
 } OptionsMenuState;
 
-/* Real Options-menu update handler (phase 4 of g_hubTransitionHandlers,
+/* Real Options-menu update handler (phase 4 of g_frontEndLayout,
  * .text:0x80023A8C, size 0x780) - paired with the already-landed draw
  * routine DrawSoundOptionsMenu (game/SoundOptionsMenuDraw.c-to-be,
  * currently still fn_-named at .text:0x80022DEC). Reachable 2 ways,
  * both confirmed by this function's own exit logic: (1) from the real
  * main menu (UpdateMainMenuState, phase 3) pressing the back button with
- * "Options" selected, and (2) directly from HubTransitionEntry
+ * "Options" selected, and (2) directly from FrontEndEntry
  * (phase 7) when resuming the hub from a paused Hole Preview (state 19) -
  * exiting via the confirm button (PAD_BUTTON_A, always -> phase 3/main
  * menu) or the back button (PAD_BUTTON_B, checks g_prevGameStateIndex:

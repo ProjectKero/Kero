@@ -43,6 +43,8 @@
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
 
+// FIXME: stale comments below (presumably the code moved and the comments did not)
+
 /* real global pad-state cache, mirrored right after every UpdatePadSystem
  * call - see game/MainLoop.c's own `g_padStatus = padStatus;` for the
  * confirmed twin pattern this one follows. */
@@ -55,11 +57,11 @@
  * g_menuCursorScaleMax/g_menuCursorScaleMin - the same ones UpdateMainMenuState's own
  * highlight animation uses). Confirmed via full m2c decompile: on first
  * call (state 0) seeds the cursor from those codes[g_gameSettings.language]
- * (the same byte HubTransitionFirstBoot, game/HubTransition.c, also
+ * (the same byte FrontEndFirstBoot, game/FrontEndPhases.c, also
  * touches - the two subsystems coordinate through it) and advances to
  * state 1 (the interactive toggle loop); returns 0 while running, 1 once
  * confirmed (state 2). Runs once here in the boot sequence's own case 3,
- * and again later via g_hubTransitionHandlers' phase 8
+ * and again later via g_frontEndLayout' phase 8
  * (UpdateLanguageSettingScreen) - confirmed via its own disasm to
  * embed ANOTHER UpdateLanguageSelectMenu instance, and on confirm map the
  * 0/1 cursor through a separate local {1, 2} array into the real active-language byte
@@ -116,7 +118,7 @@ static const LanguageCodePair sLanguageCodes = {{1, 2}};
  * is the ONE-TIME, non-state-machine "language menu right after the boot
  * splash" the user remembers, confirmed by disasm; it is NOT anywhere in
  * the reusable g_gameStates machine, which is why earlier searches through
- * that table (see game/LogoState.c / game/HubTransition.c's own comments)
+ * that table (see game/LogoState.c / game/FrontEndPhases.c's own comments)
  * never found it). All 11 stages now have real names and confirmed
  * behavior - see include/game/GameBoot.h's own BootStage enum.
  *
@@ -420,7 +422,7 @@ extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment;
  * split object - this compile is 1100 bytes vs retail's 1084):
  * (a) the boot-time `g_gameStates[g_gameStateIndex].init()` dispatch: retail
  * constant-folds the index (its own source assigns
- * `g_gameStateIndex = GAME_STATE_LOADING` - 0 - BEFORE this call, giving a
+ * `g_gameStateIndex = GAME_STATE_FRONT_END` - 0 - BEFORE this call, giving a
  * bare `li r6,0x0` shared with the zero stores, and that call's own `sth`
  * scheduled before the `bctrl`), while this file keeps the assignment AFTER
  * the call (moving it before makes MWCC constant-fold the whole indexed load
@@ -479,7 +481,7 @@ void MainLoop(void) {
     lbl_8029C07D = 0;
     g_prevGameStateIndex = -1;
     g_gameStates[g_gameStateIndex].init();
-    g_gameStateIndex = GAME_STATE_LOADING;
+    g_gameStateIndex = GAME_STATE_FRONT_END;
     g_resetComboHoldCounter = 0;
 
     for (;;) {
@@ -526,7 +528,7 @@ void MainLoop(void) {
         g_padStatus = padStatus;
 
         if ((padStatus->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
-            if (g_gameStateIndex != GAME_STATE_LOADING && g_gameStateIndex != GAME_STATE_CHAMPION) {
+            if (g_gameStateIndex != GAME_STATE_FRONT_END && g_gameStateIndex != GAME_STATE_CHAMPION) {
                 g_resetComboHoldCounter += elapsed;
                 if (g_resetComboHoldCounter >= 0x1E) {
                     g_resetButtonPressed = 1;

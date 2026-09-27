@@ -16,6 +16,6 @@
  * meaning. No direct bl callers found - likely function-pointer-table
  * referenced.
  */
-s32 GetConfigField0x44(void) {
+s32 GetConfigField0x44(void) { // FIXME: misnamed
     return g_cardWorkerState.jobSize;
 }

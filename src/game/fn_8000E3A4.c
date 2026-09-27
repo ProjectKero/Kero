@@ -131,7 +131,7 @@ extern const f32 lbl_8029CA5C;
  *    no extra draw.
  *
  * `DrawFloatUvRectQuad`'s real signature (`void *box, f32 z`, see its own landed
- * `game/HubTransitionUpdate.c`) confirmed every multi-float call m2c
+ * `game/FrontEnd.c`) confirmed every multi-float call m2c
  * guessed here was the classic "extra live-but-dead register" m2c
  * artifact (see e.g. `game/LevelStateUpdate.c`'s own
  * `SplitFloatToInt` note) - real disasm at this function's own first
@@ -546,7 +546,7 @@ void fn_8000E3A4(void *ctx) {
                     // symbols because retail keeps the single r31 base (one `addi` per
                     // access, confirmed in the disasm) - absolute symbols would emit
                     // lis/addi and change codegen. Same past-the-end idiom as game/
-                    // SoundOptionsMenuDraw.c on g_hubTransitionHandlers.
+                    // SoundOptionsMenuDraw.c on g_frontEndLayout.
 
     widgetBase = (u8 *) lbl_80164988;
     temp_r4 = M2C_FIELD(ctx, u8 *, 0);

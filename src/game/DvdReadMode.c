@@ -8,7 +8,7 @@
  * service g_dvdStreamStatusCallback on every iteration while waiting, so
  * a lengthy loading-screen read can detect/report a disc error (tray
  * opened, read failure) that a single blocking read could not. Real
- * callers (game/GameBoot.c, HubTransitionEntry.c, LevelState.c,
+ * callers (game/GameBoot.c, FrontEndEntry.c, LevelState.c,
  * PicwickState.c, ShopState.c) request the async path via
  * SetDvdReadMode(1) for the duration of their own DVD asset-loading
  * phase, then call SetSyncDvdRead() afterward to restore the

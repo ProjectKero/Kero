@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/HubItem.h"
+#include "game/FrontEndState.h"
 #include "game/Scene.h"
 #include "game/ExitBottleCapState.h"
 #include "game/GameHeap.h"

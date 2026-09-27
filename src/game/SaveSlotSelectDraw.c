@@ -72,12 +72,12 @@ extern char lbl_8014C880[9]; /* "%3d:%02d" - HH:MM play-time sprintf format */
 /* Real signature confirmed via game/fn_8000E3A4.c's own extern declaration
  * (5 independent call sites there, all `DrawColoredFloatUvRectQuad(&rect, color, dt)`) -
  * a Gekko-paired-single scale-about-center-and-draw primitive, the same
- * family as game/HubTransitionUpdate.c's own ScaleBoxAboutCenterAndDraw/
+ * family as game/FrontEnd.c's own ScaleBoxAboutCenterAndDraw/
  * DrawFloatUvRectQuad but with its own internal color+dt-driven pulse instead of a
  * precomputed scale factor. Not independently decompiled yet. */
 
 /* Scales `*rect` about `pivot` by `scale` in place - the exact same
- * ps_sub/ps_madds0 paired-single idiom as game/HubTransitionUpdate.c's own
+ * ps_sub/ps_madds0 paired-single idiom as game/FrontEnd.c's own
  * ScaleBoxAboutCenterAndDraw (see that function's own comment for why this
  * math is kept as a hand-transcribed asm macro rather than factored into a
  * shared function: MWCC's -inline auto does not reproduce the identical
@@ -174,7 +174,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
      * the quad itself - i.e. retail's real source for this file has its own
      * literal copy of that whole sequence, the same per-TU-duplicate pattern
      * already established for game/SoundOptionsMenuDraw.c's own atlas-inlining
-     * fix and game/HubTransitionUpdate.c's ScaleBoxAboutCenterAndDraw. */
+     * fix and game/FrontEnd.c's ScaleBoxAboutCenterAndDraw. */
     *(u32 *) gradTop = 0xA1D8E1FFU;
     *(u32 *) gradBottom = 0x33A5CBFFU;
 

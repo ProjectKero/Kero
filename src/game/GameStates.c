@@ -21,8 +21,8 @@
    situation (see game/sweep_data/sweep_data_8016A5F8.c's own block of
    `extern void fn_XXXX(void);` declarations for the same reason). Where a
    target already has a real, independently-decompiled signature elsewhere
-   in the project (e.g. UpdateLoadingScreenState(s32) in
-   game/HubTransitionUpdate.c), this file's own local placeholder
+   in the project (e.g. UpdateFrontEndState(s32) in
+   game/FrontEnd.c), this file's own local placeholder
    declaration doesn't conflict with it - each .c file's declarations are
    scoped to itself, and only the address is taken here (stored through its
    own typed slot pointer), never called. */
@@ -55,10 +55,10 @@
 #include "game/CharacterSelectState.h"
 #include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
-#include "game/UpdateLoadingScreenState.h"
+#include "game/UpdateFrontEndState.h"
 #include "game/Nop_80006238.h"
 #include "game/ExitGashaponState.h"
-#include "game/ExitLoadingScreenState.h"
+#include "game/ExitFrontEndState.h"
 #include "game/ExitSaveScreenState.h"
 #include "game/ExitSaveSlotSelectState.h"
 #include "game/ExitSlideshowState.h"
@@ -68,7 +68,7 @@
 #include "game/InitEndingState.h"
 #include "game/InitGashaponState.h"
 #include "game/InitHolePreviewState.h"
-#include "game/InitLoadingScreenState.h"
+#include "game/InitFrontEndState.h"
 #include "game/InitSaveScreenState.h"
 #include "game/InitSaveSlotSelectState.h"
 #include "game/InitSlideshowState.h"
@@ -129,7 +129,7 @@
  * appears to pass are leftovers of its own indirect-call setup; no state
  * function reads them. */
 GameStateEntry g_gameStates[23] = {
-    {InitLoadingScreenState, UpdateLoadingScreenState, ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
+    {InitFrontEndState, UpdateFrontEndState, ExitFrontEndState}, /* 0 GAME_STATE_FRONT_END */
     {InitLogoState, UpdateLogoState, ExitLogoState}, /* 1 GAME_STATE_LOGO */
     {InitLevelState, UpdateLevelState, ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
     {InitWorldHubState, UpdateWorldHubState, ExitWorldHubState}, /* 3 GAME_STATE_WORLD_HUB */
@@ -158,7 +158,7 @@ GameStateEntry g_gameStates[23] = {
 
 /* Real relocation-resolved claim of a sub-range of the former
  * auto_05_80164714_data unclaimed .data span (see
- * src/game/ActorInitValueHandlers.c / HubTransitionHandlers.c /
+ * src/game/ActorInitValueHandlers.c / FrontEnd.c /
  * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
  * structures independently identified elsewhere in this same
  * original span - this file covers what's left AROUND those).

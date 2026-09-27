@@ -19,7 +19,7 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/ResetScene.h"
 #include "game/MTRandom.h"
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/StoreDualSlotValue.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -56,8 +56,8 @@ extern s16 g_nextGameStateIndex;
  * own UpdateSaveSlotSelectState indexes by `state->phase` (real 18
  * `void*` entries/callees already defined in game/sweep_data/
  * sweep_data_8016A5F8.c - see that file for the concrete function list).
- * Declared+cast here exactly like game/HubTransitionUpdate.c's own
- * `g_hubTransitionHandlers`/`HubPhaseHandler` pair, which this table's real
+ * Declared+cast here exactly like game/FrontEnd.c's own
+ * `g_frontEndLayout`/`FrontEndPhaseHandler` pair, which this table's real
  * per-entry signature (confirmed via this file's own disasm - args/return
  * match exactly) mirrors. */
 extern u8 lbl_8016EFF0[0x48];
@@ -241,20 +241,20 @@ void InitSaveSlotSelectState(void) {
  * UpdateWorldHubState).
  *
  * Advances `pulsePhase` once by real elapsed time (wraps past 37.699112 =
- * 12*pi, the same wrap constant HubItem's own scroll-phase idiom uses),
+ * 12*pi, the same wrap constant FrontEndState's own scroll-phase idiom uses),
  * then runs an elapsed-frame catch-up loop (`elapsedFrames` iterations,
  * each also advancing the SEPARATE `bgScrollPhase` counter by 1, wrapping
  * at 0x780) that: re-polls the pad on every iteration but the first
  * (`g_padStatus = UpdatePadSystem(0)`, same "already polled once this real
- * frame outside the catch-up loop" idiom as game/HubTransitionUpdate.c's
- * own UpdateLoadingScreenState), dispatches through the shared
+ * frame outside the catch-up loop" idiom as game/FrontEnd.c's
+ * own UpdateFrontEndState), dispatches through the shared
  * 18-entry `lbl_8016EFF0[state->phase]` phase-handler table (exact same
  * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
- * idiom as g_hubTransitionHandlers), refreshes the shared hint/message
+ * idiom as g_frontEndLayout), refreshes the shared hint/message
  * widget whenever `messageKind` changes (fn_800BA768 + StoreDualSlotValue,
  * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a
- * SetupHubTransitionHintWidget-allocated help overlay gated on
+ * SetupHelpPopupWidget-allocated help overlay gated on
  * `showHelpOverlay` (kind 1 if `mode==0` else kind 2 - the real evidence
  * behind SaveSlotSelectState.mode's own 2-icon-set/2-message-kind role),
  * re-rolls 2 independent decorative random timers (`randTimerA`/
@@ -276,7 +276,7 @@ void InitSaveSlotSelectState(void) {
  * ground-truth disasm then hand-cleaned: fixed 3 real m2c call-arg
  * misattributions - fn_800B9B10's bogus 2nd argument (real 1-arg signature,
  * include/game/GetStride0xCArrayElementAddress.h - the 2nd "argument" m2c
- * picked up is really `SetupHubTransitionHintWidget`'s own literal `-1` 2nd
+ * picked up is really `SetupHelpPopupWidget`'s own literal `-1` 2nd
  * arg, loaded into r4 AFTER the fn_800B9B10 call), fn_800BA768's bogus
  * return-value-as-argument shape (real `void` return, include/game/
  * sweep/fn_800BA768.h - see this file's own GetLanguage extern
@@ -383,7 +383,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
                 s32 kind = (item->mode == 0) ? 1 : 2;
                 u8 *growAmount = fn_800B9B10(9);
 
-                M2C_FIELD(item, void **, 0x18) = SetupHubTransitionHintWidget(kind, -1, growAmount);
+                M2C_FIELD(item, void **, 0x18) = SetupHelpPopupWidget(kind, -1, growAmount);
             }
         } else if (M2C_FIELD(item, void **, 0x18) != NULL) {
             ReleasePadTriggerPopupRecord(M2C_FIELD(item, void **, 0x18));

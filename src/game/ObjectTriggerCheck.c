@@ -10,10 +10,10 @@
  * (fn_80022848, note the reversed order vs. the functions' own address
  * order) - part of a run of small NULL-separated function-pointer
  * groups in 0x80166590-0x801665F0, all targeting addresses in the
- * 0x80022xxx region this project's g_hubTransitionHandlers/g_gameStates/
- * LogoState/HubTransition machinery already occupies (see
- * game/HubTransition.c's own top comment), but NOT the same table as
- * g_hubTransitionHandlers itself (that one starts later, at
+ * 0x80022xxx region this project's g_frontEndLayout/g_gameStates/
+ * LogoState/FrontEnd machinery already occupies (see
+ * game/FrontEndPhases.c's own top comment), but NOT the same table as
+ * g_frontEndLayout itself (that one starts later, at
  * .data:0x80166658) - a separate, smaller, not-yet-identified table in
  * the same neighborhood. Not graduated since neither the table's real
  * purpose nor these entries' sibling functions (0x80022630/0x8002258C/

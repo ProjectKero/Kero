@@ -18,7 +18,7 @@ extern CARDControl __CARDBlock[2];
  * allocation.
  */
 u32 GetCardXferred(s32 index) {
-    CARDControl *card = __CARDBlock;
+    CARDControl *card = __CARDBlock; // FIXME: is this really not just __CARDBlock[index].xferred?? Hard to believe
     card = card + index;
     return card->xferred;
 }

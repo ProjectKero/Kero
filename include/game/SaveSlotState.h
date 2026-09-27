@@ -86,7 +86,7 @@
  *   +0x94 (game/ActorEventHandlerCluster_80026A30.c's
  *     OpGetIndirectU16ArrayField0x94/OpOrSoundEngineField): element of
  *     the SAME u16-stride array as +0x46, indexed by `index+74`.
- *   +0xB8/+0xBC (game/SetupHubTransitionHintWidget.c): one 64-bit bitmask (hi word at
+ *   +0xB8/+0xBC (game/SetupHelpPopupWidget.c): one 64-bit bitmask (hi word at
  *     +0xB8, lo word at +0xBC) gating which in-game hint/tutorial lines
  *     have already been shown - a "hint already seen" record, tested
  *     bit-by-bit across >=30 distinct hint lines.
@@ -213,7 +213,7 @@ typedef struct SaveSlotData {
                     * level. */
     u8 seVolume; /* +0xB7 - see include/game/GameSettings.h. */
     u32 hintSeenHi; /* +0xB8 - hi word of the 64-bit "hint/tutorial line
-                      * already shown" bitmask; see game/SetupHubTransitionHintWidget.c. */
+                      * already shown" bitmask; see game/SetupHelpPopupWidget.c. */
     u32 hintSeenLo; /* +0xBC - lo word of the same bitmask. */
     u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
                            * game/UpdateCourseSelectHintCategoryBrowser.c's

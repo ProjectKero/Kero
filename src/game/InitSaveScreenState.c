@@ -34,7 +34,7 @@
 
 /* Real signature is the 4-register shape (entry/srcPtr/size/flags) - see
  * game/FlushMessageTextureCacheEntry.h's own comment and
- * game/HubTransitionEntry.c's identical local shadow. */
+ * game/FrontEndEntry.c's identical local shadow. */
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "main.h"
@@ -73,7 +73,7 @@ extern void *lbl_80167B98[32];
  * loaded sub-asset's own `[start,end)` byte ranges into a
  * `TextureCacheEntry` at `state->unk20 + i*0xC` via
  * `FlushTextureCacheEntry` (4-arg local shape, same
- * convention as game/HubTransitionEntry.c/game/ResultsState.c) and
+ * convention as game/FrontEndEntry.c/game/ResultsState.c) and
  * stashing the raw loaded buffer into `state->unk50`
  * (`dvdAssetList`, same role as SaveSlotSelectState.dvdAssetList).
  *

@@ -1403,7 +1403,7 @@ extern void DrawWeightBlendedRenderSlot(void);
 #include "game/fn_800AA834.h" /* real 3-arg signature - only ever address-taken here for dispatch-table storage */
 #include "game/Nop_800AA830.h"
 extern void fn_8008C654(void);
-extern void SetupHubTransitionHintWidget(void);
+extern void SetupHelpPopupWidget(void);
 extern void UpdateVsArenaSetupState(void);
 
 
@@ -1838,23 +1838,23 @@ struct {
     void* p16;
     void* p17;
 } jumptable_80250268 = {
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x50),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x7C),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x94),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0xC0),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0xD8),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x50),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x104),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x11C),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x17C),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x1AC),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x288),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x31C),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x3B4),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x44C),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x4E4),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x514),
-    (void*)((u8*)SetupHubTransitionHintWidget + 0x53C)
+    (void*)((u8*)SetupHelpPopupWidget + 0x50),
+    (void*)((u8*)SetupHelpPopupWidget + 0x7C),
+    (void*)((u8*)SetupHelpPopupWidget + 0x94),
+    (void*)((u8*)SetupHelpPopupWidget + 0xC0),
+    (void*)((u8*)SetupHelpPopupWidget + 0xD8),
+    (void*)((u8*)SetupHelpPopupWidget + 0x50),
+    (void*)((u8*)SetupHelpPopupWidget + 0x104),
+    (void*)((u8*)SetupHelpPopupWidget + 0x11C),
+    (void*)((u8*)SetupHelpPopupWidget + 0x17C),
+    (void*)((u8*)SetupHelpPopupWidget + 0x1AC),
+    (void*)((u8*)SetupHelpPopupWidget + 0x288),
+    (void*)((u8*)SetupHelpPopupWidget + 0x31C),
+    (void*)((u8*)SetupHelpPopupWidget + 0x3B4),
+    (void*)((u8*)SetupHelpPopupWidget + 0x44C),
+    (void*)((u8*)SetupHelpPopupWidget + 0x4E4),
+    (void*)((u8*)SetupHelpPopupWidget + 0x514),
+    (void*)((u8*)SetupHelpPopupWidget + 0x53C)
 };
 
 u8 gap_05_802502AC_data[0x4] = {

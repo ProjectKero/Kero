@@ -3,13 +3,13 @@
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
-#include "game/HubTransition.h"
+#include "game/FrontEndPhase.h"
 
 /* Real per-instance state for the interactive main menu (phase 3 of
- * g_hubTransitionHandlers, see game/HubTransition.c's own top comment),
- * carved out of the same shared hub "item" blob every other phase handler
+ * g_frontEndLayout, see game/FrontEndPhases.c's own top comment),
+ * carved out of the same front-end state blob every other phase handler
  * reuses for its own private scratch - same convention as
- * OptionsMenu.h's OptionsMenuState. See game/HubItem.h for the full,
+ * OptionsMenu.h's OptionsMenuState. See game/FrontEndState.h for the full,
  * confirmed shape of that shared blob (real 0x500-byte GameHeapAlloc size,
  * the cross-phase/dispatcher-owned fields this struct doesn't itself touch
  * like the growth-widget handle at +0xA4 and the shared scroll-phase
@@ -24,17 +24,17 @@
  * unique to a separate title screen (see this struct's own function
  * declaration below for the full title-screen investigation writeup). */
 typedef struct MainMenuState {
-    u8 phase;           /* 0x00 - CONFIRMED (game/HubTransitionUpdate.c):
-                          * the shared hub item's own current
-                          * g_hubTransitionHandlers phase index, a HubPhase
-                          * value (game/HubTransition.h), maintained by
-                          * UpdateLoadingScreenState's outer
+    u8 phase;           /* 0x00 - CONFIRMED (game/FrontEnd.c):
+                          * the front-end state's own current
+                          * g_frontEndLayout phase index, a FrontEndPhase
+                          * value (game/FrontEndPhase.h), maintained by
+                          * UpdateFrontEndState's outer
                           * dispatcher, not by any individual phase
                           * handler - was `unk0[0]`. */
-    u8 prevPhase;       /* 0x01 - CONFIRMED: the phase (HubPhase, game/HubTransition.h) transitioned FROM,
+    u8 prevPhase;       /* 0x01 - CONFIRMED: the phase (FrontEndPhase, game/FrontEndPhase.h) transitioned FROM,
                           * saved by the same outer dispatcher every time
-                          * `phase` changes; HubTransitionAwaitSaveSlotSelectLoad/
-                          * phase 5's own draw routine (game/HubTransitionUpdate.c)
+                          * `phase` changes; FrontEndAwaitSaveSlotSelectLoad/
+                          * phase 5's own draw routine (game/FrontEnd.c)
                           * reads this as a from/entered-from discriminant, but
                           * CONFIRMED DEAD CODE for both branches it checks
                           * there (0xa can never be written at all, and the
@@ -44,18 +44,18 @@ typedef struct MainMenuState {
     u8 initialized;     /* 0x02 - 0 the first time this phase runs after entry, then 1.
                           * CONFIRMED this is really the outer dispatcher's own
                           * generic "just entered this phase" scratch byte (reset
-                          * to 0 by UpdateLoadingScreenState itself on every
-                          * phase change, see game/HubTransitionUpdate.c) - reused
-                          * differently by other phases (e.g. RunHubTransitionLoadSequence's
+                          * to 0 by UpdateFrontEndState itself on every
+                          * phase change, see game/FrontEnd.c) - reused
+                          * differently by other phases (e.g. RunFrontEndLoadSequence's
                           * own 0-14 internal step counter), not a MainMenuState-only concept. */
     u8 cursor;          /* 0x03 - selected item, 0-2 (also reused verbatim by
-                          * HubTransitionAwaitSaveSlotSelectLoad/phase 5 as "the
-                          * hub item's own byte 3" to pick g_gameStates index
+                          * FrontEndAwaitSaveSlotSelectLoad/phase 5 as "the
+                          * front-end state's own byte 3" to pick g_gameStates index
                           * 11 vs 21 on confirm) */
     f32 promptScale;    /* 0x04 - starts at g_menuCursorScaleMin, reset to
                           * g_menuCursorScaleMin every frame ANY button is
                           * held. CONFIRMED (game/TitleScreenState.c,
-                          * game/HubTransitionUpdate.c): grown by real elapsed
+                          * game/FrontEnd.c): grown by real elapsed
                           * time every frame phase 2 (the real "press START"
                           * title gate) is shown, feeding a continuous
                           * `amplitude*sin(2*promptScale)+g_menuCursorScaleMax`
@@ -78,7 +78,7 @@ typedef struct MainMenuState {
                           * user remembers, confirmed live here */
 } MainMenuState;
 
-/* Real main-menu update handler (phase 3 of g_hubTransitionHandlers,
+/* Real main-menu update handler (phase 3 of g_frontEndLayout,
  * .text:0x800245C4, size 0x1C4). Decompiled from scratch to settle the
  * "where's the real title screen" investigation (see
  * kero_mainloop_exoskeleton / kero_undecompiled_leads memories for the full
@@ -86,13 +86,13 @@ typedef struct MainMenuState {
  * from its very first frame - `initialized` is a one-time float/cursor
  * setup flag only, never a "waiting for a press-START gate" sub-state, and
  * there is no internal sub-phase before the 3-item cursor becomes live.
- * The ONLY press-and-hold affordance found anywhere in the hub machine or
+ * The ONLY press-and-hold affordance found anywhere in the front-end machine or
  * GameBoot.c's boot sequence is this function's own X-held Help-overlay
  * check (see MainMenuState.xHeld above) - which the user specifically
  * remembered belonging to a separate, earlier "interactive title screen
  * requiring press START to continue". No such separate title-screen
  * function/state was found anywhere in g_gameStates (all 22 real slots
- * already named), the 10-entry g_hubTransitionHandlers table (every phase
+ * already named), the 10-entry g_frontEndLayout table (every phase
  * re-examined this session), or GameBoot.c's 11-stage boot switch (also
  * re-examined this session) - so either this main-menu screen doubles as
  * what the user remembers as "the title screen" (its own still-unported
@@ -105,7 +105,7 @@ typedef struct MainMenuState {
  * (the "confirm" SFX, 0x179) computes `cursor < 2 ? 5 : 4` - i.e. cursor 2
  * ("Options") goes straight to phase 4 (the real Options menu, confirmed
  * elsewhere), while cursor 0 ("Start a game") OR cursor 1 ("Delete a saved
- * game") BOTH go to phase 5 (HubTransitionAwaitSaveSlotSelectLoad, a loading-
+ * game") BOTH go to phase 5 (FrontEndAwaitSaveSlotSelectLoad, a loading-
  * bar gate that then queues g_gameStates index 11 or 21 based on this same
  * cursor byte - 0=state 11, 1=state 21). States 11/21 share byte-identical
  * init/update/exit function pointers (InitSaveSlotSelectState/

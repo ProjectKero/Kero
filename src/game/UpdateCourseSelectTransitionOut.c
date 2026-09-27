@@ -18,7 +18,7 @@ extern const f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed 
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
  * hint-menu family (game/UpdateCourseSelectHintMenu.c and its 2
  * siblings): one-time phase-entry setup starts the shared fade-state struct
- * (`g_fadeState`, same global CharacterSelectState/HubTransitionUpdate/etc
+ * (`g_fadeState`, same global CharacterSelectState/UpdateFrontEndState/etc
  * all share) via `InitFadeState(g_fadeState, 2, ...)` then
  * `SetFadeStateEasing(g_fadeState, 1)`.
  *
@@ -29,7 +29,7 @@ extern const f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed 
  * dispatch below is skipped that frame, real retail dead-looking but
  * reproduced as-is): 0 -> GAME_STATE_LOGO, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
  * 2 -> GAME_STATE_SAVE_SCREEN, 5 -> GAME_STATE_BOTTLE_CAP, any other value
- * (including the one CONFIRMED real caller, 4) -> GAME_STATE_LOADING -
+ * (including the one CONFIRMED real caller, 4) -> GAME_STATE_FRONT_END -
  * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
  * "transition pending" bit (see include/game/GameState.h's own writeup).
  * `state->pendingTransitionKind` is only ever confirmed SET to 4 within
@@ -83,7 +83,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
             break;
         case 4:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-            g_nextGameStateIndex = GAME_STATE_LOADING;
+            g_nextGameStateIndex = GAME_STATE_FRONT_END;
             break;
         case 5:
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;

@@ -46,7 +46,7 @@ extern s16 g_nextGameStateIndex;
  * `InitLevelStateAttractMode`'s own init copies from
  * `g_levelTransitionParams[0]`): modes 0/1/3 go to
  * `GAME_STATE_WORLD_HUB`, any other mode bails to
- * `GAME_STATE_LOADING`. Either way returns 0 (done).
+ * `GAME_STATE_FRONT_END`. Either way returns 0 (done).
  *
  * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
  * truth disasm cross-check - the only real correction needed was
@@ -99,7 +99,7 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
                 u8 mode = ctx[0x85F1];
                 if (mode != 1 && mode != 0 && mode != 3) {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                    g_nextGameStateIndex = GAME_STATE_LOADING;
+                    g_nextGameStateIndex = GAME_STATE_FRONT_END;
                 } else {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_WORLD_HUB;

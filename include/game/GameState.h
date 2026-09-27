@@ -54,7 +54,7 @@ extern GameStateEntry g_gameStates[23];
  * still carries genuine "moderate confidence" framing; revisit if new
  * evidence surfaces. */
 typedef enum GameStateIndex {
-    GAME_STATE_LOADING = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
+    GAME_STATE_FRONT_END = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - InitLevelState, UpdateLevelState, ExitLevelState */
     GAME_STATE_WORLD_HUB = 3,         /* The hub between courses (its planet carousel also
@@ -195,7 +195,7 @@ typedef enum GameStateIndex {
                                        * ExitSaveSlotSelectState, still raw asm - see include/game/
                                        * SaveSlotSelectState.h's own top comment) is reached from at least 3
                                        * confirmed real call sites: UpdateMainMenuState's "Start a game" confirm
-                                       * (via g_hubTransitionHandlers phase 5, game/HubTransitionAwaitSaveSlotSelectLoad.c),
+                                       * (via g_frontEndLayout phase 5, game/FrontEndAwaitSaveSlotSelectLoad.c),
                                        * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
                                        * UpdateHolePreviewLogic.c), and UpdateCourseSelectTransitionOut's
                                        * own post-course "pendingTransitionKind == 1" dispatch (game/
@@ -256,7 +256,7 @@ typedef enum GameStateIndex {
                                        * per catch-up tick, ORs every active player's own `trg`
                                        * (from `g_levelTransitionParams`' own stride-0x24 per-
                                        * player array) into the input the phase table receives,
-                                       * lazily allocates/frees a help-overlay handle (SetupHubTransitionHintWidget/
+                                       * lazily allocates/frees a help-overlay handle (SetupHelpPopupWidget/
                                        * ReleasePadTriggerPopupRecord) gated on a `state->unk154` flag the phase
                                        * handlers themselves control, then draws 2 texture-bound
                                        * quad groups (a highlight-glow crossfade pair and a single
@@ -294,7 +294,7 @@ typedef enum GameStateIndex {
                                        * claims now has a concrete mechanism in the decompiled code (see below).
                                        *
                                        * REAL TRIGGER MECHANISM (2026-09-10, was previously unresolved - see the
-                                       * now-corrected game/HubTransition.c top comment): `lbl_8029C090` (the
+                                       * now-corrected game/FrontEndPhases.c top comment): `lbl_8029C090` (the
                                        * byte game/LogoState.c's own router switches on to pick this state vs
                                        * GAME_STATE_CHAMPION/GAME_STATE_STROKE_PLAY) is set to 1 in EXACTLY ONE
                                        * place in the whole game - `StartNewGameSetup` (game/NewGameSetup.c). That
@@ -304,7 +304,7 @@ typedef enum GameStateIndex {
                                        * gate, an entirely different path that never touches `StartNewGameSetup`
                                        * at all):
                                        *   1) `UpdateTitleScreenState` (game/TitleScreenState.c, phase 2 of
-                                       *      `g_hubTransitionHandlers`) auto-calls `SeedNewGameRandomOrder`+
+                                       *      `g_frontEndLayout`) auto-calls `SeedNewGameRandomOrder`+
                                        *      `StartNewGameSetup` itself once `g_titlePromptTimeoutSeconds`
                                        *      (30.0f) of real time elapse with no PAD_BUTTON_START press - the
                                        *      literal 30-second idle-timeout attract-mode fallback.
@@ -315,7 +315,7 @@ typedef enum GameStateIndex {
                                        *      repeat B/idle cycle).
                                        * So this state is NEVER reached by deliberately starting a real game -
                                        * it is a genuine, dedicated demo loop, resolving the "ordinary new-game
-                                       * start can randomly land here" mystery the old HubTransition.c comment
+                                       * start can randomly land here" mystery the old FrontEndPhases.c comment
                                        * flagged as unexplained: there is no such thing as an "ordinary" landing
                                        * here at all.
                                        *
@@ -339,7 +339,7 @@ typedef enum GameStateIndex {
                                        *    game/LevelStateUpdateAttractMode.c's own extern comment) increments a
                                        *    hole/turn counter. The table's own slot 4 (`UpdateAttractModeRetryPhase`) "advances"
                                        *    by calling `StartNewGameSetup` AGAIN and re-entering this whole state
-                                       *    from scratch (or bailing to `GAME_STATE_LOADING` on failure) - i.e.
+                                       *    from scratch (or bailing to `GAME_STATE_FRONT_END` on failure) - i.e.
                                        *    the demo loop cycles to a brand-new random preview, it never
                                        *    progresses hole-to-hole within one session, so any on-screen hole/turn
                                        *    display is left at its zeroed init value forever.
@@ -524,13 +524,13 @@ typedef enum GameStateIndex {
                                        * background color is picked via the identical "0x1D/0x1C special-case,
                                        * else (courseIndex-8)/4" mapping Champion's DVD-asset-table indexing
                                        * uses) - and its `update` still has the universal "any button instantly
-                                       * bails to GAME_STATE_LOADING" check documented below, which independently
+                                       * bails to GAME_STATE_FRONT_END" check documented below, which independently
                                        * corroborates the attract-mode conclusion (a real player can skip the demo
                                        * with almost any press, exactly like a classic GameCube attract loop):
                                        * every single elapsed frame, for ALL 4 pad slots (not just the active
                                        * player), if that pad has ANY of A/B/X/Y/START/Z/R/L newly pressed
                                        * (mask 0x1F70 - everything except the D-pad), this INSTANTLY queues an
-                                       * unconditional transition back to GAME_STATE_LOADING (state 0) -
+                                       * unconditional transition back to GAME_STATE_FRONT_END (state 0) -
                                        * confirmed via ground-truth disasm, not a guess. Champion's own analogous
                                        * "reset" check requires a SPECIFIC held combo (START+B+X) by the ACTIVE
                                        * player only, and even then just sets a flag rather than forcing an
@@ -562,7 +562,7 @@ typedef enum GameStateIndex {
                                        * attract-mode auto-start entry point documented above) again from INSIDE
                                        * this state, and on failure directly sets the
                                        * real global transition bits (`g_gameStateFlags |= 0x1000`,
-                                       * `g_nextGameStateIndex = GAME_STATE_LOADING`, `lbl_8029C070 = 0`) to bail
+                                       * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `lbl_8029C070 = 0`) to bail
                                        * back to the loading screen - i.e. this is the mechanism that lets the
                                        * "quick look at your course" scene auto-cycle to another random preview
                                        * (or bail out) entirely on its own, with no player input, reinforcing

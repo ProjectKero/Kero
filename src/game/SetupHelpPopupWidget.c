@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SetupHubTransitionHintWidget.h"
+#include "game/SetupHelpPopupWidget.h"
 #include "game/InitPadTriggerPopupRecord.h"
 #include "game/fn_800BF0A8.h"
 #include "game/sweep_800BC148.h"
@@ -19,7 +19,7 @@
  * @note Size: 0x680
  * @note Match: 79.03% (fuzzy)
  *
- * Allocates a hub-transition hint/message-box widget via AllocPadTriggerPopupRecord (real
+ * Allocates a help popup widget via AllocPadTriggerPopupRecord (real
  * arg meaning unconfirmed - this function just forwards its own 3 args to
  * it unchanged) and, if that succeeds, configures it per `kind` (0-16):
  * each case picks a screen position (`boxX`/`boxY`), a "box style" byte
@@ -78,7 +78,7 @@
  * explicit per-line "cursor" pointer local (matching m2c's own var_r22)
  * without finding the combination that flips MWCC's allocator to
  * retail's mapping; a short decomp-permuter run (tools/permuter_work/
- * SetupHubTransitionHintWidget, GC/2.7 + `-use_lmw_stmw on`, confirmed byte-identical to
+ * SetupHelpPopupWidget, GC/2.7 + `-use_lmw_stmw on`, confirmed byte-identical to
  * this project's own ninja build before permuting) got as low as ~8900/
  * 11475 score but did not reach 0 in the time budgeted here. Re-run
  * independently in a later session (~5100 iterations, same flags) and
@@ -86,10 +86,10 @@
  * structural plateau rather than a short-run false negative, though not
  * exhaustively confirmed unfixable. Real
  * struct/field names beyond the confirmed offsets are unconfirmed; no
- * `bl` caller other than game/HubTransitionUpdate.c's own
- * `SetupHubTransitionHintWidget(mask, -1, growAmount)` has been checked.
+ * `bl` caller other than game/FrontEnd.c's own
+ * `SetupHelpPopupWidget(mask, -1, growAmount)` has been checked.
  */
-void *SetupHubTransitionHintWidget(u32 flags, s32 focusIndex, void *extra) {
+void *SetupHelpPopupWidget(u32 flags, s32 focusIndex, void *extra) {
     void *node = AllocPadTriggerPopupRecord();
     s32 boxX, boxY;
     s32 lineCount;

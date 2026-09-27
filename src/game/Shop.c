@@ -331,7 +331,7 @@ void UpdateShopState(s32 arg) {
  *    `255.0f`) and a real inline paired-single position-blend,
  *    hand-transcribed as an `asm{}` block (m2c can't decode ps_sub/
  *    ps_muls0/ps_add - kero_ps_math_asm_blocks memory; established
- *    convention, see game/HubTransitionUpdate.c's own
+ *    convention, see game/FrontEnd.c's own
  *    ScaleBoxAboutCenterAndDraw / game/DrawText.c's scale-about-pivot
  *    transform) directly from disasm at 0x800655A4-0x800655F0, followed
  *    by a call into `AdvanceAnimTimerAndEvaluate` (confirmed via direct disasm to be a
@@ -1115,7 +1115,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
          * body. Real Gekko paired-single (psq_l/ps_sub/ps_muls0/ps_add) -
          * m2c can't decode ps_* math (kero_ps_math_asm_blocks memory) -
          * hand-transcribed directly from disasm below, established
-         * convention (game/HubTransitionUpdate.c's own
+         * convention (game/FrontEnd.c's own
          * ScaleBoxAboutCenterAndDraw / game/DrawText.c's scale-about-pivot
          * transform). CONFIRMED REAL BUG fixed by this transcription: a
          * prior scalar port here blended a bogus 4TH field

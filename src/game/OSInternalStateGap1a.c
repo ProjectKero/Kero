@@ -9,7 +9,7 @@
 #include "game/BottleCapState.h"
 #include "game/ResultsScreenContext.h"
 #include "game/GetEndingStateByte.h"
-#include "game/HubItem.h"
+#include "game/FrontEndState.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/SelectScreenState.h"
@@ -119,7 +119,7 @@ SelectScreenState g_selectScreenState;
 u8 lbl_8029C0A4[0x4];
 u8 lbl_8029C0A0[0x4];
 u8 lbl_8029C09C[0x4];
-HubItem *g_hubState;
+FrontEndState *g_frontEndState;
 u8 lbl_8029C090[0x8];
 u8 lbl_8029C08C[0x4];
 Vec *lbl_8029C088;

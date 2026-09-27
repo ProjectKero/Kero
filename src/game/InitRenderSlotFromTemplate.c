@@ -55,7 +55,7 @@ void InitRenderSlotFromTemplate(void *ctx, void *link) {
 
  /* now landed - see game/LookupRenderSlotKeyRecordFast.c; real 2nd-arg type is `const char *`, kept `s32` here since it's harmless for codegen (register-passed) and this file is already TRUE 100% */
  /* now landed - see game/LookupRenderSlotKeyRecordSlow.c; same real-type note as LookupRenderSlotKeyRecordFast above */
- /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/HubTransitionEntry.c */
+ /* still undecompiled; real 2-arg signature confirmed in game/LevelState.c/FrontEndEntry.c */
  /* now landed - see game/InsertRenderSlotKeyRecordFast.c; same real-key-type note as LookupRenderSlotKeyRecordFast above */
  /* now landed - see game/InsertRenderSlotKeyRecordSlow.c; same real-key-type note as LookupRenderSlotKeyRecordFast above */
 

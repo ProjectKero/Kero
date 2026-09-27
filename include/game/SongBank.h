@@ -14,7 +14,7 @@
  * starting the ambient track in case 5) is the real driver: it
  * initializes a 16-entry table, loads `songs.pack` (the last of the 12
  * DVD-asset-descriptor slots at .sdata:0x8029BC50-0x8029BC7C - see
- * game/HubTransitionEntry.c's own comment for the full slot list) via
+ * game/FrontEndEntry.c's own comment for the full slot list) via
  * game/LoadDvdAssetEntry.c, and - unlike every other known
  * LoadDvdAssetEntry caller - does NOT free the decompressed buffer
  * afterward (kept alive at `g_songBankBuffer` indefinitely; audio sample data

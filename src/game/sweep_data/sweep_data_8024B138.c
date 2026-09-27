@@ -1360,7 +1360,7 @@ extern void fn_800A2114(void);
 #include "game/Nop_800AA830.h"
 #include "game/fn_8008C654.h"
 #include "game/DepthSortedDrawList.h"
-extern void SetupHubTransitionHintWidget(void);
+extern void SetupHelpPopupWidget(void);
 extern void UpdateVsArenaSetupState(void);
 
 CurveKey lbl_8024B138[4] = {
