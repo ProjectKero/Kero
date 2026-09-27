@@ -2,7 +2,8 @@
 #define GAME_ALLOCPADTRIGGERPOPUPRECORD_H
 
 #include <dolphin/types.h>
+#include "game/PadTriggerPopupManager.h"
 
-void *AllocPadTriggerPopupRecord(void);
+PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void);
 
 #endif
