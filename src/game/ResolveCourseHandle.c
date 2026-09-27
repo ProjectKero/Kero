@@ -8,7 +8,7 @@
 #include "game/GameHeap.h"
 #include "game/AppendTableEntry8.h"
 #include "game/AppendTextureCacheEntry.h"
-#include "game/fn_8012DA44.h"
+#include "game/TexObjCache.h"
 #include "game/fn_800A1878.h"
 #include "game/fn_80134BC4.h"
 #include "game/StopAmbientTrack.h"
@@ -102,7 +102,7 @@
  *    d) texCacheRecord{Count,Offset,Size}: allocates+copies `count`
  *       variable-size records (each one's own +8 field is its real byte
  *       size, +0x20-byte header), each registered via the still-
- *       undecompiled fn_8012DA44(scene->field0x54, record+0x20,
+ *       undecompiled AddTexObjCacheEntry(scene->field0x54, record+0x20,
  *       record) - the SAME call shape game/ParseResourceBlobAndComputeBounds.c's
  *       own pass 1 uses. Result cached at scene->field0x6C.
  *    e) eventScriptBlob{Offset,Size}: allocates+copies the whole blob
@@ -280,15 +280,14 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         void *field54 = scene->field0x54;
         u8 *texCacheBlobRaw = (u8 *) raw + ch->texCacheRecordOffset;
         u8 *texCacheBlob = (u8 *) GameHeapAlloc(size);
-        u8 *entry;
+        TexImageDesc *image;
 
         memcpy(texCacheBlob, texCacheBlobRaw, size);
-        entry = texCacheBlob;
+        image = (TexImageDesc *) texCacheBlob;
 
         for (i = 0; i < (s32) count; i++) {
-            fn_8012DA44(field54, entry + 0x20, entry);
-            entry += M2C_FIELD(entry, u32 *, 8);
-            entry += 0x20;
+            AddTexObjCacheEntry(field54, image + 1, image);
+            image = (TexImageDesc *) ((u8 *) image + image->size) + 1;
         }
         scene->field0x6C = texCacheBlob;
     }

@@ -91,7 +91,7 @@
 #include "game/AllocStreamBuffer.h"
 #include "game/AllocTaskManager.h"
 #include "game/SetTexBindingCacheBase.h"
-#include "game/SetTexCacheBase.h"
+#include "game/SetTexObjCache.h"
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
 #include "game/fn_8012C524.h"
@@ -1183,7 +1183,7 @@ Scene *InitScene(void) {
         SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);
         SetTexBindingCacheBase(am->field0x50);
-        SetTexCacheBase(am->field0x54);
+        SetTexObjCache(am->field0x54);
 
         memset(&am->views[0], 0, 0x3A0);
         am->activeView = &am->views[0];

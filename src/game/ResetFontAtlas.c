@@ -3,7 +3,7 @@
 #include "game/Message.h"
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
-#include "game/fn_8012DA44.h"
+#include "game/TexObjCache.h"
 #include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitCounterState.h"
 
@@ -23,19 +23,19 @@
  * here, just raw field stores - real field layout not independently
  * confirmed), the trailing 0x28 bytes are a separate sub-context
  * InitCounterState(buf+0x20) zero-initializes and this function then
- * patches 3 of its own fields (offset+0=3, +2=1, +8=atlas->fontTexHandle)
+ * patches 3 of its own fields (offset+0=3, +2=1, +8=atlas->fontTexIndex)
  * before forwarding the whole buffer to AppendTextureCacheEntryIndex.
  *
  * Real return type is BOOL (see ResetFontAtlas.h's own comment on the
- * dropped-return-value bug this fixes) - `(s32) atlas->fontTexHandle >= 0`.
+ * dropped-return-value bug this fixes) - `atlas->fontTexIndex >= 0`.
  *
  * NonMatching: real control-flow/callees/field offsets 100% confirmed
  * against ground-truth disasm; the local tex-object-header buffer's own
- * fields (and fn_8012DA44/AppendTextureCacheEntryIndex's own bodies) aren't independently
+ * fields (and AddTexObjCacheEntry/AppendTextureCacheEntryIndex's own bodies) aren't independently
  * understood beyond their confirmed byte offsets/call shape - not chased
  * further, matching this project's existing precedent for the same
  * texture-cache cluster (see game/ParseResourceBlobAndComputeBounds.c's own comment on
- * fn_8012DA44/AppendTextureCacheEntry as still-opaque externs).
+ * AddTexObjCacheEntry/AppendTextureCacheEntry as still-opaque externs).
  */
 BOOL ResetFontAtlas(void *a) {
     FontAtlasContext *atlas = (FontAtlasContext *) a;
@@ -46,12 +46,12 @@ BOOL ResetFontAtlas(void *a) {
     *(s32 *) texSetupCtx = -1;
     *(u16 *) (texSetupCtx + 0x1C) |= 0x472;
 
-    atlas->fontTexHandle = fn_8012DA44(renderState->texCacheBase, (u8 *) atlas->entry + 0x20, atlas->entry);
+    atlas->fontTexIndex = AddTexObjCacheEntry(renderState->texObjCache, atlas->image + 1, atlas->image);
 
     InitCounterState(texSetupCtx + 0x20);
     texSetupCtx[0x20] = 3;
     texSetupCtx[0x22] = 1;
-    *(u16 *) (texSetupCtx + 0x28) = (u16) (u32) atlas->fontTexHandle;
+    *(u16 *) (texSetupCtx + 0x28) = atlas->fontTexIndex;
 
     atlas->textureId = AppendTextureCacheEntryIndex(renderState->texBindingCache, texSetupCtx);
 
@@ -64,5 +64,5 @@ BOOL ResetFontAtlas(void *a) {
     atlas->unk2A = (s16) (((s32) atlas->measureCellHeight << 14) / atlas->textureHeight);
     atlas->atlasCellHeight = (s16) (0x4000 / atlas->textureHeight);
 
-    return (s32) atlas->fontTexHandle >= 0; /* real disasm reads atlas->fontTexHandle again here, NOT the just-set textureId */
+    return atlas->fontTexIndex >= 0;
 }

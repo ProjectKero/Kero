@@ -95,7 +95,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     GetViewportRect(viewportRect);
 
     BindTextTexture(-1);
-    (void) fn_80130614(0, -1);
+    (void) SetTexObjByIndex(0, -1);
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);

@@ -33,13 +33,13 @@ s32 fn_80137D8C(FontAtlasContext *atlas, void *data, s32 size, s32 arg4, s32 arg
     atlas->measureCellHeight = (u16) arg5;
     atlas->sizingMode = (u16) arg6 | 0x2000;
     *(s32 *) (raw + 0x8) = size;
-    atlas->entry = data;
+    atlas->image = data;
 
-    if (atlas->entry != NULL) {
-        atlas->textureWidth = *(u16 *) atlas->entry;
-        atlas->textureHeight = *(u16 *) ((u8 *) atlas->entry + 2);
+    if (atlas->image != NULL) {
+        atlas->textureWidth = atlas->image->width;
+        atlas->textureHeight = atlas->image->height;
         raw[5] = (u8) (atlas->textureWidth / arg4);
     }
 
-    return atlas->entry != NULL;
+    return atlas->image != NULL;
 }

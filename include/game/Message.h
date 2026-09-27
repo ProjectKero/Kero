@@ -2,6 +2,7 @@
 #define _GAME_MESSAGE
 
 #include <dolphin/types.h>
+#include "game/TexObjCache.h"
 
 /* Real per-glyph metrics: {u,v} texture-atlas cell origin (already scaled
  * by cell width/height) plus the glyph's own screen-space advance width.
@@ -44,9 +45,9 @@ typedef struct FontAtlasContext {
     u8 pad8[0xC - 0x8];     /* +0x8: unconfirmed */
     u8 *glyphTable;         /* +0xC: per-glyph {u,v,advance}-packed lookup table, indexed by (charCode-base)*4, base = 0x20 or 0x40 depending on range */
     u8 pad10[0x18 - 0x10];  /* +0x10: unconfirmed */
-    void *fontTexHandle;    /* +0x18: set by ResetFontAtlas's own AppendTextureCacheEntryIndex(texBindingCache, texObjLocal) call; real meaning unconfirmed beyond "a handle whose sign bit is ResetFontAtlas's own success/failure return value" */
-    void *textureId;        /* +0x1C: cast to s32 and passed to BindTextTexture by every real reader - real type likely s32/u32, kept void* to match this project's existing extern declarations until independently confirmed. Set by ResetFontAtlas's own fn_8012DA44(texCacheBase, entry+0x20, entry) call. */
-    void *entry;             /* +0x20: a texture-cache "entry" record pointer forwarded whole to fn_8012DA44 as `(texCacheBase, entry+0x20, entry)` - same real record shape game/ParseResourceBlobAndComputeBounds.c's own fn_8012DA44 call site already documents (a `+0x20`-header, `+8`-sized variable-length record); real record layout not independently confirmed here. */
+    s32 fontTexIndex;       /* +0x18: the font texture's AddTexObjCacheEntry index, -1 if the cache was full */
+    void *textureId;        /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTextTexture */
+    TexImageDesc *image;    /* +0x20: the font texture, a TexImageDesc followed by its pixels */
     u16 textureWidth;        /* +0x24: ResetFontAtlas's own atlasCellWidth-ratio denominator (measureCellWidth<<14)/textureWidth, or a fixed 0x4000/textureWidth default */
     u16 textureHeight;       /* +0x26: same as textureWidth but for atlasCellHeight/unk2A */
     s16 atlasCellWidth;      /* +0x28: also copied into DrawGlyphParams.unk8; used directly to scale each glyph's UV in LayoutTextLine. Computed by ResetFontAtlas (see textureWidth's own comment). */

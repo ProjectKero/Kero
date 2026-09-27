@@ -24,7 +24,7 @@
  * texture-id-like field: if it's exactly -1 (unbound), calls
  * fn_8013689C(ctx, ctx's own +8 field) first, presumably to resolve/assign
  * a real texture ID before binding. Always then calls BindTextTexture(-1)
- * (unbinds any previously-bound message texture), fn_80130614(0, ctx+4)
+ * (unbinds any previously-bound message texture), SetTexObjByIndex(0, ctx+4)
  * (purpose not confirmed - takes the same texture-id field), 2
  * channel-param calls, a TEV/texcoordgen setup identical in shape to
  * SetTexturedBlendState's own tail, then 3 SetRenderOption/
@@ -48,7 +48,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
     }
 
     BindTextTexture(-1);
-    fn_80130614(0, *(s32 *) ((u8 *) ctx + 4));
+    SetTexObjByIndex(0, *(s32 *) ((u8 *) ctx + 4));
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     DisableTexCoordGen(0, 0, 4, 0x3C);

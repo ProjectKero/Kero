@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
+#include "game/TexObjCache.h"
 
 /* TEV-stage record (g_renderState+0x6F4, stride sizeof(this), 16 stages,
  * GX_MAX_TEVSTAGE) - field layout confirmed via FlushChannelState's
@@ -337,7 +338,7 @@ typedef struct RenderState {
     u8 numTevStages;       /* +0x6E5: last value passed to GXSetNumTevStages */
     u8 numIndStages;       /* +0x6E6: last value passed to GXSetNumIndStages */
     u8 numTexGens;         /* +0x6E7 */
-    u8 texObjDirtyMask;    /* +0x6E8: bit n -> texObjHandles[n] needs GXLoadTexObj */
+    u8 texObjDirtyMask;    /* +0x6E8: bit n -> texObjs[n] needs GXLoadTexObj */
     u8 texGenDirtyMask;    /* +0x6E9: bit n -> texGens[n] needs GXSetTexCoordGen2 */
     u8 drawListNumTexGens; /* +0x6EA: highest texgen index the bound draw list uses, plus 1 */
     /* per-slot pending 0x8025EC40-color-copy bitmask, consumed once by
@@ -402,16 +403,8 @@ typedef struct RenderState {
      * stride (0x24 vs 0x40), distinct setter (+0x1168 vs +0x116C), and
      * distinct consumer set, so the two names stay separate. */
     void *texBindingCache;
-    /* SEPARATE texture-cache array base pointer (0x40-byte stride entries,
-     * see game/GetTexCacheEntryPtr.c's own GetTexCacheEntryPtr helper,
-     * `base + index*0x40 + 8`) - CONFIRMED via standalone setter
-     * SetTexCacheBase (game/
-     * SetTexCacheBase.c) and read by game/RenderPipeline.c's
-     * fn_80130614 and game/DrawItemListSetup.c's fn_8013148C, both of
-     * which pass this same field to GetTexCacheEntryPtr as `base`. Real
-     * array contents unconfirmed beyond that. */
-    void *texCacheBase;
-    u32 texObjHandles[8];  /* +0x1170: loaded via GXLoadTexObj when texObjDirtyMask says so */
+    TexObjCache *texObjCache;       /* +0x116C: the loaded textures */
+    TexObjCacheEntry *texObjs[8];  /* +0x1170: bound to GX_TEXMAP0-7 by GXLoadTexObj when texObjDirtyMask says so */
     Mtx44 texMtx[10];      /* +0x1190: GX_TEXMTX0-9 (SetChannelMtx chan 6-15) */
     Vec unk1410;           /* +0x1410: copied in by fn_8012F710; transformed by chanMtx[2] in DrawItemListSetup */
     u8 pad141C[4];

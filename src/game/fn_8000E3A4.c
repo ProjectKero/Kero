@@ -534,7 +534,7 @@ void fn_8000E3A4(void *ctx) {
      * later access is a cheap `addi rX, r31, <small offset>`) - see this
      * project's established "materialize base pointer once" idiom
      * (game/RenderPipelineState.c's SetRenderOption, game/
-     * DrawEngineFlush.c's fn_80130614). */
+     * DrawEngineFlush.c's SetTexObjByIndex). */
     u8 *widgetBase; // No named struct possible here: the confirmed header is 0x00-0x47 (mixed
                     // f32/s32 words), +0x60 starts a 0x18-stride quad-data region, and this
                     // function additionally reads up to +0x1A48 - far past lbl_80164988's own

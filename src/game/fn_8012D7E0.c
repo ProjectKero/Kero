@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/TexObjCache.h"
 #include <dolphin/os/OSCache.h>
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXStruct.h>
@@ -37,61 +38,6 @@ typedef struct SrcTexObj {
     u8 pad10[0x18];
     void *data;   /* 0x20 - image data, DCFlushRange'd */
 } SrcTexObj;
-
-/* One 0x40-byte cache slot: a 0x10-byte game front (width/height/format/
- * mips/flags/size/image ptr) followed by the opaque GXTexObj (u32[8]) the
- * slot's own disasm addresses as `slot + 0x20`. The GXTexObj's own field
- * offsets (confirmed via the slot's own lbz/lhz/lfs accesses and the
- * project's landed GXGetTexObjLODAll body) are: scaleLod 0x14, biasLod
- * 0x18, maxLod 0x1C, texelAspect 0x20, clampS 0x21, clampT 0x22, wrapS
- * 0x23, wrapT 0x24, imageFmt 0x25, mipMap 0x26, width 0x28, height 0x2A,
- * image_ptr 0x2C. */
-/* One 0x40-byte cache slot. The 0x20-byte front holds the game-side
- * descriptor (width/height/format/mips/flags/size/image ptr) followed by a
- * shadow copy of the LOD/filter params (f10-f1C) that the slot's own disasm
- * writes after GXGetTexObjLODAll and reads back for GXInitTexObjLOD. The
- * opaque GXTexObj (u32[8]) sits at 0x20. NOTE: the source `flags` low byte is
- * stored to 0xB - the low byte of `size` - so there is no separate field there. */
-/* The 0x8 word is a bitfield: an 8-bit high byte (preserved) over a 24-bit
- * low field. Retail writes the low field with a single `rlwimi r0, r4, 8, 0,
- * 0x17` = `(word & 0xFF000000) | ((src->size << 8) & 0x00FFFFFF)` - the
- * signature MWCC emits for a 24-bit bitfield assigned `x << 8`. A plain
- * `(word & 0xFF000000) | (src->size << 8)` decomposes into rlwinm+slwi+or
- * instead, so the bitfield spelling is what reproduces the retail byte. */
-/* NOTE field order: MWCC lays out bitfields low-end-first, so `lo` must be
- * declared first to occupy bits 0-23 (the low 24 bits). That geometry is what
- * makes `lo = src->size << 8` emit retail's `rlwimi rD, rA, 8, 0, 0x17`
- * (24-bit mask at bit 0, source shifted 8). Reversing the order puts `lo` at
- * bits 8-31 and emits `rlwimi ..., 0, 8, 0x1f` instead. */
-typedef struct SizeWord {
-    u32 lo : 24;   /* bits 0-23  - = (src->size << 8) & 0xFFFFFF */
-    u32 top : 8;   /* bits 24-31 - preserved */
-} SizeWord;
-
-typedef struct TexCacheSlot {
-    u16 width;        /* 0x0 */
-    u16 height;       /* 0x2 */
-    u8 format;        /* 0x4 */
-    u8 mips;          /* 0x5 */
-    u8 flags;         /* 0x6 */
-    u8 unk7;          /* 0x7 */
-    SizeWord size;    /* 0x8 */
-    void *data;       /* 0xC - image data */
-    u8 f10;           /* 0x10 - minFilt */
-    u8 f11;           /* 0x11 - magFilt */
-    u8 f12;           /* 0x12 - maxAniso */
-    u8 f13;           /* 0x13 - biasClamp */
-    f32 f14;          /* 0x14 - minLod */
-    f32 f18;          /* 0x18 - maxLod */
-    f32 f1C;          /* 0x1C - lodBias */
-    GXTexObj tex;     /* 0x20 */
-} TexCacheSlot;      /* 0x40 bytes */
-
-typedef struct TexCacheHeader {
-    s32 count;        /* 0x0 */
-    s32 insertIdx;    /* 0x4 */
-    TexCacheSlot slots[1]; /* 0x8, 0x40-byte stride */
-} TexCacheHeader;
 
 /* The 0x48-byte per-call texture-setup buffer this function's a!=0 path
  * builds: a zeroed base, InitCounterState at +0x20 (that helper's own
@@ -141,13 +87,13 @@ typedef struct TexSetupBuf {
  * can flip to Matching.
  */
 void fn_8012D7E0(void *entry, s32 a, s32 b) {
-    TexCacheHeader *cache = g_renderState.texCacheBase;
+    TexObjCache *cache = g_renderState.texObjCache;
     SrcTexObj *src = *(SrcTexObj **) entry;
     u8 *data = (u8 *) src + 0x20;
     s32 result;
 
-    if (cache->insertIdx < cache->count) {
-        TexCacheSlot *slot = &cache->slots[cache->insertIdx];
+    if (cache->count < cache->capacity) {
+        TexObjCacheEntry *slot = &cache->entries[cache->count];
         GXTexFilter minFilt, magFilt;
         f32 minLod, maxLod, lodBias;
         u8 biasClamp, doEdgeLod;
@@ -156,57 +102,57 @@ void fn_8012D7E0(void *entry, s32 a, s32 b) {
         slot->width = src->width;
         slot->height = src->height;
         slot->format = src->format;
-        slot->mips = src->mips;
-        slot->size.lo = src->size << 8;
-        ((u8 *) &slot->size)[3] = (u8) src->flags;
+        slot->numLods = src->mips;
+        slot->size = src->size;
+        slot->flags = src->flags;
         slot->data = data;
-        slot->flags &= 0xF;
+        slot->wrapS = 0;
         if (!(src->flags & 0x8000)) {
-            slot->mips = 1;
+            slot->numLods = 1;
         }
 
         DCFlushRange(data, src->size);
 
-        GXInitTexObj(&slot->tex, data, src->width, src->height,
-                     (GXTexFmt) src->format, 0, 0, (slot->mips == 0));
+        GXInitTexObj(&slot->texObj, data, src->width, src->height,
+                     (GXTexFmt) src->format, 0, 0, (slot->numLods == 0));
 
-        GXGetTexObjLODAll(&slot->tex, &minFilt, &magFilt, &minLod, &maxLod,
+        GXGetTexObjLODAll(&slot->texObj, &minFilt, &magFilt, &minLod, &maxLod,
                           &lodBias, &biasClamp, &doEdgeLod, &maxAniso);
 
         /* Copy-back exactly as the retail disasm does it: the two filter
          * words and the anisotropy word are lwz+stb (low byte only), the
          * three LOD floats are full stfs, the two clamps are lbz+stb. All
          * land in the slot's 0x10-0x1C front shadow fields, not the GXTexObj. */
-        slot->f10 = (u8) minFilt;
-        slot->f11 = (u8) magFilt;
-        slot->f14 = minLod;
-        slot->f18 = maxLod;
-        slot->f1C = lodBias;
-        slot->f13 = (u8) biasClamp;
-        slot->unk7 = (u8) doEdgeLod;
-        slot->f12 = (u8) maxAniso;
+        slot->minFilt = (u8) minFilt;
+        slot->magFilt = (u8) magFilt;
+        slot->minLod = minLod;
+        slot->maxLod = maxLod;
+        slot->lodBias = lodBias;
+        slot->biasClamp = (u8) biasClamp;
+        slot->doEdgeLod = (u8) doEdgeLod;
+        slot->maxAniso = (u8) maxAniso;
 
-        if (slot->mips > 1) {
+        if (slot->numLods > 1) {
             volatile const f32 *vZero = &lbl_8029FDA8;
             volatile const f64 *vHalf16 = &lbl_8029FDB0;
             f32 sixteen = 16.0f;
 
-            slot->f14 = *vZero;
-            slot->f18 = sixteen - (f32) *vHalf16;
+            slot->minLod = *vZero;
+            slot->maxLod = sixteen - (f32) *vHalf16;
 
-            GXInitTexObjLOD(&slot->tex,
-                            (GXTexFilter) slot->f10,
-                            (GXTexFilter) slot->f11,
-                            slot->f14,
-                            slot->f18,
-                            slot->f1C,
-                            (GXBool) slot->f13,
-                            (GXBool) slot->unk7,
-                            (GXAnisotropy) slot->f12);
+            GXInitTexObjLOD(&slot->texObj,
+                            (GXTexFilter) slot->minFilt,
+                            (GXTexFilter) slot->magFilt,
+                            slot->minLod,
+                            slot->maxLod,
+                            slot->lodBias,
+                            (GXBool) slot->biasClamp,
+                            (GXBool) slot->doEdgeLod,
+                            (GXAnisotropy) slot->maxAniso);
         }
 
-        cache->insertIdx++;
-        result = cache->insertIdx - 1;
+        cache->count++;
+        result = cache->count - 1;
     } else {
         result = -1;
     }

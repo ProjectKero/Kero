@@ -4,7 +4,7 @@
 #include "game/fn_8012D7E0.h"
 #include "game/SetTevPresetA.h"
 #include "game/DrawEngineFlush.h"
-#include "game/GetTexCacheEntryPtr.h"
+#include "game/TexObjCache.h"
 #include "game/game.h"
 #include "game/SetSlotOption.h"
 #include "game/MessageChannelParams.h"
@@ -28,10 +28,8 @@ extern TexturedRect lbl_8016C348[3];
  * by ResetConfigStateByte2, game/fn_8006E288.c) - draws nothing while
  * that flag is clear.
  *
- * Binds a text-cache texture (via the message-channel-params texCacheBase
- * pointer, `((RenderState *) g_renderState)->texCacheBase`, the same base
- * game/RenderPipeline.c's fn_80130614/game/DrawItemListSetup.c's
- * fn_8013148C read) keyed on `g_levelData + 0x4F4`'s own +0x4 handle,
+ * Binds a texObjCache texture keyed on `g_levelData + 0x4F4`'s own +0x4
+ * index,
  * lazily materializing it via fn_8012D7E0 the first time that handle is -1.
  * Sets up a fixed additive-blend/no-depth-test/no-alpha-test TEV state
  * (2 texture channels, `SetChannelParams` slots 0/2), then draws 1-5
@@ -62,7 +60,7 @@ void fn_8006DEA4(void) {
         }
         EnableBlendingB();
         BindTextTexture(-1);
-        fn_801305D8(0, (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, *(s32 *) (ctx + 4)));
+        SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, *(s32 *) (ctx + 4)));
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
         SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);

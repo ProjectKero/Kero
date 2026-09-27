@@ -10,7 +10,7 @@
  * @note Size: 0x38
  * @note Match: 100% (fuzzy)
  *
- * Binds texture cache slot 0 (via fn_80130614, the same texture-cache
+ * Binds texture cache slot 0 (via SetTexObjByIndex, the same texture-cache
  * bind helper game/SetActorTexturedBlendState.c calls on its own
  * texture-id field) from a nested actor's extra-data +0x32 s16 field:
  * `actor+8` is dereferenced to get a sub-object, whose own extra-data
@@ -25,7 +25,7 @@
 s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
     void *sub = *(void **) ((u8 *) actor + 8);
     void *extraData = *(void **) ((u8 *) sub + 0x74);
-    fn_80130614(0, *(s16 *) ((u8 *) extraData + 0x32));
+    SetTexObjByIndex(0, *(s16 *) ((u8 *) extraData + 0x32));
     return 1;
 }
 
@@ -46,6 +46,6 @@ s32 BindTextureFromNestedActorExtraDataField0x32_2(void *actor) {
     void *extraData = ((Actor *) actor)->extraData;
     void *sub = *(void **) ((u8 *) extraData + 0x90);
     void *subExtraData = *(void **) ((u8 *) sub + 0x74);
-    fn_80130614(0, *(s16 *) ((u8 *) subExtraData + 0x32));
+    SetTexObjByIndex(0, *(s16 *) ((u8 *) subExtraData + 0x32));
     return 1;
 }

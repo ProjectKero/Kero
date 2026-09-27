@@ -12,8 +12,8 @@ void ClearVtxDesc(s32 fmt);
 void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXCompType compType, u8 frac);
 void FlushChannelState(void);
 
-u32 fn_801305D8(s32 slot, u32 handle);
-u16 fn_80130614(s32 slot, s32 texCacheIndex);
+TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj);
+TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex);
 void fn_8013069C(void *list);
 
 #endif

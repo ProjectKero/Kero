@@ -148,7 +148,7 @@ typedef struct CourseThemeRecord {
  * bytes are bulk-copied from (self-describing container format, same
  * general idea as game/ParseResourceBlobAndComputeBounds.c's `blob`
  * parameter, which shares several of the exact same helper calls -
- * AppendTextureCacheEntry/fn_8012DA44 - and per-record stride idioms):
+ * AppendTextureCacheEntry/AddTexObjCacheEntry - and per-record stride idioms):
  *  - poolNodeInitRecord{Count,Offset,Extra}: fed straight into the still-
  *    undecompiled fn_800A1878 (count/data-pointer/extra, plus a 4th,
  *    unrelated bias value from scene->shapeTable's own +4 field)
@@ -172,7 +172,7 @@ typedef struct CourseThemeRecord {
  *  - texCacheRecord{Count,Offset,Size}: `count` variable-size records
  *    (each one's own +8 field is its real byte size, +0x20-byte header),
  *    each registered via the still-undecompiled
- *    fn_8012DA44(scene->field0x54, record+0x20, record) - the
+ *    AddTexObjCacheEntry(scene->field0x54, record+0x20, record) - the
  *    SAME call shape game/ParseResourceBlobAndComputeBounds.c's own pass
  *    1 uses - result cached at scene->field0x6C.
  *  - eventScriptBlob{Offset,Size}: passed whole (no per-record loop here)

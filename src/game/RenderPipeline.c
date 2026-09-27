@@ -9,7 +9,7 @@
 #include "game/game.h"
 #include "game/SetSlotOption.h"
 #include "game/DrawEngineFlush.h"
-#include "game/GetTexCacheEntryPtr.h"
+#include "game/TexObjCache.h"
 #include "game/RenderPipelineState.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/DrawItemListSetup.h"
@@ -26,7 +26,7 @@
 #include "game/PsVec.h"
 #include "game/fn_80140DE4.h"
 #include "game/RotatePoint.h"
-#include "game/SetTexCacheBase.h"
+#include "game/SetTexObjCache.h"
 #include "game/SetTexBindingCacheBase.h"
 #include "game/TevStageSetters.h"
 #include "game/BuildOrthoMtx44.h"
@@ -37,8 +37,8 @@
 /* FlushChannelState (the real "apply everything SetRenderOption
  * queued up" pass, called right before real GX draw calls throughout the
  * message/UI rendering path - see its own top comment) plus its setters:
- * ClearVtxDesc/SetVtxAttr (vtxDescs), fn_801305D8/
- * fn_80130614 (texObjHandles) and fn_8013069C (drawItemList). */
+ * ClearVtxDesc/SetVtxAttr (vtxDescs), SetTexObj/
+ * SetTexObjByIndex (texObjs) and fn_8013069C (drawItemList). */
 
 /* Fog-off defaults, confirmed via FlushChannelState's own real
  * GXSetFog fallback call. */
@@ -83,7 +83,7 @@ void fn_8012F710(Vec *src) {
  *    channelCtrl[] once the TEV stages are flushed.
  *  - texGenDirtyMask -> per-texgen GXSetTexCoordGen2 partial update.
  *  - indStageMask vs appliedIndStageMask -> GXSetNumIndStages(popcount).
- *  - texObjDirtyMask -> GXLoadTexObj over texObjHandles[].
+ *  - texObjDirtyMask -> GXLoadTexObj over texObjs[].
  *  - tevStageDirtyMask -> the tevStages[] table, each with its own dirty
  *    sub-bits driving GXSetTevColorOp/ColorIn/AlphaOp/AlphaIn/Order/
  *    KColorSel/KAlphaSel/SwapMode plus up to 4 GXSetTevIndirect calls;
@@ -394,10 +394,10 @@ void FlushChannelState(void) {
 
         for (i = 0; i < 8 && texObjMask != 0; i++) {
             if (texObjMask & 1) {
-                u32 handle = rs->texObjHandles[i];
+                TexObjCacheEntry *texObj = rs->texObjs[i];
 
-                if (handle != 0) {
-                    GXLoadTexObj((GXTexObj *) (handle + 0x20), i);
+                if (texObj != NULL) {
+                    GXLoadTexObj(&texObj->texObj, i);
                 }
             }
             texObjMask = (u8) (texObjMask >> 1U);
@@ -613,41 +613,40 @@ void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXComp
  * @note Address: 0x801305D8
  * @note Match: 100% (fuzzy)
  *
- * Sets texObjHandles[slot] directly (the table FlushChannelState's
- * own GXLoadTexObj loop reads), marking it dirty (texObjDirtyMask bit
- * `slot`) only if it actually changed.
+ * Binds `texObj` to texture map `slot` (loaded by FlushChannelState),
+ * marking the slot dirty if the binding changed.
  */
-u32 fn_801305D8(s32 slot, u32 handle) {
-    if (g_renderState.texObjHandles[slot] != handle) {
-        u32 *handles = g_renderState.texObjHandles;
+TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj) {
+    if (g_renderState.texObjs[slot] != texObj) {
+        TexObjCacheEntry **texObjs = g_renderState.texObjs;
 
-        handles[slot] = handle;
+        texObjs[slot] = texObj;
         g_renderState.texObjDirtyMask |= 1 << slot;
     }
-    return handle;
+    return texObj;
 }
 
 /**
  * @note Address: 0x80130614
  * @note Match: 100% (fuzzy)
  *
- * Same texture-object-handle table as fn_801305D8, but resolves the
- * handle indirectly via GetTexCacheEntryPtr when `texCacheIndex >= 0`,
- * or clears the slot to 0 otherwise. Declared as returning `u16` but
- * never actually returns a value - callers should ignore the result.
+ * Binds texObjCache entry `texCacheIndex` to texture map `slot`, or
+ * unbinds the slot for a negative index. Retail falls off the end without
+ * returning anything, but the function must be non-void for its register
+ * use to match; the pointer type mirrors SetTexObj.
  */
-u16 fn_80130614(s32 slot, s32 texCacheIndex) {
+TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex) {
     RenderState *rs = &g_renderState;
 
     if (texCacheIndex >= 0) {
-        u32 handle = (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, texCacheIndex);
+        TexObjCacheEntry *texObj = GetTexCacheEntryPtr(g_renderState.texObjCache, texCacheIndex);
 
-        if (rs->texObjHandles[slot] != handle) {
-            rs->texObjHandles[slot] = handle;
+        if (rs->texObjs[slot] != texObj) {
+            rs->texObjs[slot] = texObj;
             rs->texObjDirtyMask |= (1 << slot);
         }
     } else {
-        g_renderState.texObjHandles[slot] = 0;
+        g_renderState.texObjs[slot] = NULL;
     }
 }
 
@@ -892,7 +891,7 @@ typedef struct DrawItemList {
  * indirect record and indTexOrder[] entry; all other items get
  * SetSlotOption color/alpha calls plus a tevStages[] texCoord/
  * texMap/channel update. Both paths run fn_8013148C for the item's
- * texture object/texgen. Afterwards clears unused texObjHandles[], seeds
+ * texture object/texgen. Afterwards clears unused texObjs[], seeds
  * each unk6EB-pending slot with an identity texture matrix and a default
  * texGens[] entry, and applies the list's own blend-factor/flag bits via
  * SetRenderOption(0x13/0x14/0x1B/0xF/0x19/0x18/0x103) +
@@ -901,7 +900,7 @@ typedef struct DrawItemList {
  * Variable names still follow the m2c decompile (var_rXX/temp_rXX) - a
  * renaming pass once introduced bugs here. Retail reaches most render
  * state through g_renderState directly; only the light scan, the
- * indStageMask reset, texObjHandles[0], unk1CC/drawListNumTexGens and the
+ * indStageMask reset, texObjs[0], unk1CC/drawListNumTexGens and the
  * fn_8013148C argument go through `rs`.
  *
  * All 4 SetChannelParams(..., 0x7F, ...)/(..., 0x18, ...) calls pass the
@@ -1015,7 +1014,7 @@ void fn_80130930(RenderState *rs, DrawItemList *list) {
             g_renderState.numTexGens = 0;
             g_renderState.pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
         }
-        rs->texObjHandles[0] = 0;
+        rs->texObjs[0] = NULL;
         SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3U);
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3U);
         if (g_renderState.tevStages[0].indMaskB != 0) {
@@ -1201,10 +1200,10 @@ handle_item:
     while (var_r21_2 < 8) {
         /* Retail skips the whole slot when its handle is already 0, then
          * re-tests the handle before clearing it (a second branch on the
-         * same condition - the fn_801305D8(slot, 0) setter shape). */
-        if (g_renderState.texObjHandles[var_r21_2] != 0) {
-            if (g_renderState.texObjHandles[var_r21_2] != 0) {
-                g_renderState.texObjHandles[var_r21_2] = 0;
+         * same condition - the SetTexObj(slot, 0) setter shape). */
+        if (g_renderState.texObjs[var_r21_2] != NULL) {
+            if (g_renderState.texObjs[var_r21_2] != NULL) {
+                g_renderState.texObjs[var_r21_2] = NULL;
                 g_renderState.texObjDirtyMask |= (u8) (1 << var_r21_2);
             }
             temp_r19 = 1 << var_r21_2;
@@ -1272,7 +1271,7 @@ handle_item:
  * @note Match: 76.25% (fuzzy)
  *
  * Per-item texture-object setup (GXInitTexObjWrapMode/GXInitTexObjLOD,
- * then texObjHandles[itemIndex] + its texObjDirtyMask bit when either
+ * then texObjs[itemIndex] + its texObjDirtyMask bit when either
  * changed - the table FlushChannelState's own GXLoadTexObj loop
  * reads) plus a texGen-mode dispatch on item->texGenMode's high nibble:
  * 0x20 is a real no-op; 0 writes a static texGens[] entry (value=0x3C,
@@ -1283,7 +1282,7 @@ handle_item:
  * a dynamic texGens[] entry (shapeCode=1, value/mode packed from
  * itemIndex). Called from fn_80130930 once per draw-item.
  *
- * Retail addresses texCacheBase and texGens/texGenDirtyMask through
+ * Retail addresses texObjCache and texGens/texGenDirtyMask through
  * g_renderState directly, but everything else through the `rs` param.
  * The `color[16]` local in the 0x10/0x30 case needs real 16-byte
  * alignment, which is what makes MWCC emit retail's dynamic realignment
@@ -1292,8 +1291,7 @@ handle_item:
  * callee-saved register (its `stmw` starts at r27, ours at r26).
  */
 s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGenId, DrawItemList *list) {
-    void *texObj = GetTexCacheEntryPtr(g_renderState.texCacheBase, item->unk8);
-    u8 *tex = (u8 *) texObj;
+    TexObjCacheEntry *tex = GetTexCacheEntryPtr(g_renderState.texObjCache, item->unk8);
     u8 wrapS = item->wrapS;
     u8 wrapT = item->wrapT;
     s32 changed = 0;
@@ -1301,25 +1299,23 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGen
     s32 hiNibble, loNibble;
 
     (void) list;
-    if (((tex[6] >> 4) & 0xF) != wrapS || (tex[6] & 0xF) != wrapT) {
-        tex[6] = (u8) ((tex[6] & ~0xF0) | ((wrapS << 4) & 0xF0));
-        tex[6] = (u8) ((tex[6] & ~0xF) | (wrapT & 0xF));
-        GXInitTexObjWrapMode((GXTexObj *) (tex + 0x20), wrapS, wrapT);
+    if (tex->wrapS != wrapS || tex->wrapT != wrapT) {
+        tex->wrapS = wrapS;
+        tex->wrapT = wrapT;
+        GXInitTexObjWrapMode(&tex->texObj, wrapS, wrapT);
         changed = 1;
     }
-    if (tex[0x10] != item->minFilt || tex[0x11] != item->magFilt || *(f32 *) (tex + 0x1C) != item->lodBias || tex[0x12] != item->maxAniso) {
-        u8 *lodBiasAddr = tex + 0x1C;
-
-        tex[0x10] = item->minFilt;
-        tex[0x11] = item->magFilt;
-        *(f32 *) lodBiasAddr = item->lodBias;
-        tex[0x12] = item->maxAniso;
-        GXInitTexObjLOD((GXTexObj *) (tex + 0x20), item->minFilt, item->magFilt, *(f32 *) (tex + 0x14), *(f32 *) (tex + 0x18), item->lodBias, tex[0x13], tex[7], item->maxAniso);
+    if (tex->minFilt != item->minFilt || tex->magFilt != item->magFilt || tex->lodBias != item->lodBias || tex->maxAniso != item->maxAniso) {
+        tex->minFilt = item->minFilt;
+        tex->magFilt = item->magFilt;
+        tex->lodBias = item->lodBias;
+        tex->maxAniso = item->maxAniso;
+        GXInitTexObjLOD(&tex->texObj, item->minFilt, item->magFilt, tex->minLod, tex->maxLod, item->lodBias, tex->biasClamp, tex->doEdgeLod, item->maxAniso);
         changed = 1;
     }
-    if (changed != 0 || rs->texObjHandles[itemIndex] != (u32) texObj) {
+    if (changed != 0 || rs->texObjs[itemIndex] != tex) {
         rs->texObjDirtyMask |= (u8) (1 << itemIndex);
-        rs->texObjHandles[itemIndex] = (u32) texObj;
+        rs->texObjs[itemIndex] = tex;
     }
 
     mode = item->texGenMode;
@@ -1760,11 +1756,11 @@ s32 SetChannelMtx(s32 chan, Mtx44 mtx) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sets g_renderState.texCacheBase, the base of the texture cache
- * (0x40-byte entries, see GetTexCacheEntryPtr).
+ * Sets the loaded-texture table SetTexObjByIndex and the draw-item setup
+ * look textures up in.
  */
-void SetTexCacheBase(void *base) {
-    g_renderState.texCacheBase = base;
+void SetTexObjCache(TexObjCache *cache) {
+    g_renderState.texObjCache = cache;
 }
 
 /**

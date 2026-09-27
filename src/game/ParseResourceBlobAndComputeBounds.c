@@ -5,13 +5,13 @@
 #include <game/RenderPipelineState.h>
 #include "game/fn_8012C4F0.h"
 #include "game/AppendTextureCacheEntry.h"
-#include "game/fn_8012DA44.h"
+#include "game/TexObjCache.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
 
 /* g_renderState - see include/game/RenderPipelineState.h's own RenderState
  * definition. This function only touches 2 confirmed fields:
- * texCacheBase (+0x116C, 0x40-byte-stride entries, see
+ * texObjCache (+0x116C, 0x40-byte-stride entries, see
  * game/GetTexCacheEntryPtr.c) and texBindingCache (+0x1168, 0x24-byte-
  * stride entries, see game/GetTextureCacheSlot.c) - both real, already-
  * named fields confirmed elsewhere in this project, not a fresh guess. */
@@ -27,7 +27,7 @@ const f32 kBoundsResetPlusFltMax = 3.4028235e+38f;
 const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
 
 /* Still-undecompiled callees, both immediate text-cache-cluster neighbors
- * of already-confirmed helpers: fn_8012DA44 starts exactly where
+ * of already-confirmed helpers: AddTexObjCacheEntry starts exactly where
  * GetTexCacheEntryPtr.c's GetTexCacheEntryPtr (0x8012DA30, size 0x14)
  * ends, and AppendTextureCacheEntry sits in the same run as GetTextureCacheSlot.c's
  * GetTextureCacheSlot (0x8012D54C) - strongly suggesting these are the
@@ -57,7 +57,7 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
  * rounded-up-to-16 combined with the caller's data, one allocation, not
  * game/InsertRenderSlotKeyRecordSlow.c's separate bump-pool-node + heap-copy split); on
  * failure returns NULL immediately (no side effects). Reads
- * `g_renderState.texCacheBase`/`g_renderState.texBindingCache`
+ * `g_renderState.texObjCache`/`g_renderState.texBindingCache`
  * (`g_renderState`'s own confirmed +0x116C/+0x1168 fields - see
  * include/game/RenderPipelineState.h), zero-fills its own header, memcpy's the
  * caller's blob in right after it, and caches each cache array's own +4
@@ -67,11 +67,11 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
  * unconfirmed) drives 3 separate passes: (1) `blob[0]` entries starting at
  * `blob+blob[1]`, each a variable-size record (`+0x20` header, sized by
  * its own `+8` field) forwarded whole to the still-undecompiled
- * `fn_8012DA44(texCacheBase, record+0x20, record)` - presumably
+ * `AddTexObjCacheEntry(texObjCache, image + 1, image)` - presumably
  * registering each one into the texture cache; (2) `blob[3]` entries
  * starting at `blob+blob[4]`, each looked up via the still-undecompiled
  * `AppendTextureCacheEntry(texBindingCache, record)`, which - if its result's own
- * `+0x1E` byte (a count) is nonzero - adds the cached `texCacheGeneration`
+ * `+0x1E` byte (a count) is nonzero - adds the cached `firstTexIndex`
  * into every one of that many signed 16-bit slots (`0x28`-byte stride,
  * `+8` sub-offset) of the result's own `+0x20` sub-array, but only when a
  * slot's current value isn't already negative (plausibly relocating
@@ -80,9 +80,9 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
  * (fixed up from blob-relative to absolute IN PLACE, first use only - this
  * is why the table can't be walked twice) - each record's own `+0xC`
  * byte's bit 0 gates whether it participates in the bounding box (bit
- * clear: calls `fn_8012C4F0(record, messageTexCacheGeneration)`, now
+ * clear: calls `fn_8012C4F0(record, firstTexBindingIndex)`, now
  * landed TRUE 100% - real behavior is NOT computing min/max (the earlier
- * guess here was wrong): it adds `messageTexCacheGeneration` into each
+ * guess here was wrong): it adds `firstTexBindingIndex` into each
  * of `record`'s own variable-size sub-entries' `+0xE` u16 field, the
  * same class of index-fixup pass 2 above does for its own record type -
  * then folds `record`'s `Vec` at +0x0 into a running
@@ -129,14 +129,14 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
  * gap (see kero_permuter_playbook's "never trust the printed score
  * alone" rule) - reverted, not landed. Not chased further.
  * Real struct/field names beyond `g_renderState`'s 2 already-confirmed
- * fields are unconfirmed, and `fn_8012DA44`/`AppendTextureCacheEntry`'s own bodies
+ * fields are unconfirmed, and `AddTexObjCacheEntry`/`AppendTextureCacheEntry`'s own bodies
  * are still opaque `extern` calls (`fn_8012C4F0` now landed, see its
  * own file). Sole confirmed caller:
  * game/InsertRenderSlotKeyRecordFast.c (as `ParseResourceBlobAndComputeBounds(data, dataSize, &node->vecA,
  * &node->vecB)`).
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
-    void *texCacheBase;
+    TexObjCache *texObjCache;
     void *texBindingCache;
     ParsedBlobHeader *node = (ParsedBlobHeader *) GameHeapAlloc((dataSize + 0x6F) & ~0xF);
     u8 *blob;
@@ -145,29 +145,29 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     s32 i;
 
     if (node != NULL) {
-    texCacheBase = g_renderState.texCacheBase;
+    texObjCache = g_renderState.texObjCache;
     texBindingCache = g_renderState.texBindingCache;
 
     memset(node, 0, 0x60);
     memcpy((u8 *) node + 0x60, data, dataSize);
-    node->texCacheGeneration = (u16) *(s32 *) ((u8 *) texCacheBase + 4);
+    node->firstTexIndex = texObjCache->count;
     blob = (u8 *) node + 0x60;
-    node->messageTexCacheGeneration = (u16) *(s32 *) ((u8 *) texBindingCache + 4);
+    node->firstTexBindingIndex = (u16) *(s32 *) ((u8 *) texBindingCache + 4);
 
     count = *(s32 *) ((u8 *) node + 0x60);
     if (count != 0) {
-        u8 *entry = blob + *(s32 *) (blob + 0x4);
+        TexImageDesc *image = (TexImageDesc *) (blob + *(s32 *) (blob + 0x4));
 
         for (i = 0; i < count; i++) {
-            fn_8012DA44(texCacheBase, entry + 0x20, entry);
-            entry += *(s32 *) (entry + 8) + 0x20;
+            AddTexObjCacheEntry(texObjCache, image + 1, image);
+            image = (TexImageDesc *) ((u8 *) image + (image->size + sizeof(TexImageDesc)));
         }
     }
 
     count = *(s32 *) (blob + 0xC);
     if (count != 0) {
         u8 *entry = blob + *(s32 *) (blob + 0x10);
-        u16 generation = node->texCacheGeneration;
+        u16 firstTexIndex = node->firstTexIndex;
 
         for (i = 0; i < count; i++) {
             u8 *result = (u8 *) AppendTextureCacheEntry(texBindingCache, entry);
@@ -186,7 +186,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
                     u8 *base = *(u8 **) (result + 0x20);
                     s16 *slot = (s16 *) (base + off + 8);
                     if (*slot >= 0) {
-                        *slot += generation;
+                        *slot += firstTexIndex;
                     }
                 }
             }
@@ -223,7 +223,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
             Vec *recMin = (Vec *) record;
             Vec *recMax = (Vec *) (record + 0x10);
 
-            fn_8012C4F0(record, node->messageTexCacheGeneration);
+            fn_8012C4F0(record, node->firstTexBindingIndex);
 
             if (min->x > recMin->x) min->x = recMin->x;
             if (min->y > recMin->y) min->y = recMin->y;

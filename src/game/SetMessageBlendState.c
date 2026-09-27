@@ -45,7 +45,7 @@ s32 SetMessageBlendState(void *ctx) {
             fn_8013689C(ctx, *(u16 *) ((u8 *) ctx + 8));
         }
 
-        fn_80130614(0, *(s32 *) ((u8 *) ctx + 4));
+        SetTexObjByIndex(0, *(s32 *) ((u8 *) ctx + 4));
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 0, 4, 0x3C);

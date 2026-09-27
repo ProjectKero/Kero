@@ -107,10 +107,10 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     SetRenderOption(RENDER_OPTION_TEV_KCOLOR1, 0xB30000B6);
     SetRenderOption(RENDER_OPTION_TEV_KCOLOR2, 0xFF00FF80);
     SetTevSwapModeTable(0, 0, 1, 2, 3);
-    fn_801305D8(0, 0);
-    fn_801305D8(1, 0);
-    fn_801305D8(2, 0);
-    fn_801305D8(3, 0);
+    SetTexObj(0, NULL);
+    SetTexObj(1, NULL);
+    SetTexObj(2, NULL);
+    SetTexObj(3, NULL);
 }
 
 /**

@@ -3,7 +3,7 @@
 #include "game/TevStageSetters.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawQuad.h"
-#include "game/GetTexCacheEntryPtr.h"
+#include "game/TexObjCache.h"
 #include "game/MessageChannelParams.h"
 #include "game/game.h"
 #include "game/SetSlotOption.h"
@@ -27,7 +27,7 @@ extern TexturedRect lbl_8016BBF0[3]; /* see game/sweep_data/sweep_data_8016A5F8.
  * no-op unless `g_levelData` is set and `lbl_80263D90.active` is
  * nonzero. Ensures `g_levelData+0x500`'s own `+4` texture handle is
  * initialized via `fn_8012D7E0` if still `-1`, binds it via
- * `fn_801305D8`/`GetTexCacheEntryPtr` (reading the shared texture-cache
+ * `SetTexObj`/`GetTexCacheEntryPtr` (reading the shared texture-cache
  * base pointer out of `g_renderState`'s own `+0x116C` field), sets up a
  * fixed alpha-blended, unlit, non-Z-tested TEV/blend render state, then
  * draws one of 3 pre-built `TexturedRect`s (`lbl_8016BBF0`) selected by
@@ -59,7 +59,7 @@ void DrawLevelTickQuad(void) {
 
     EnableBlendingB();
     BindTextTexture(-1);
-    fn_801305D8(0, (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, *(s32 *) (entry + 4)));
+    SetTexObj(0, GetTexCacheEntryPtr(g_renderState.texObjCache, *(s32 *) (entry + 4)));
 
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
