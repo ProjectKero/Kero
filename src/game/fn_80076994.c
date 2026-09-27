@@ -6,6 +6,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_80076994.h"
+#include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_80134D70.h"
 
 #if defined(__MWERKS__)
@@ -15,7 +16,6 @@
 #endif
 
 extern const f32 lbl_8029E258;
-extern s32 PlaySfxAtPositionB(s32 id, void *pos, f32 volume);
 
 typedef struct { u32 a, b; } WordPair;
 
