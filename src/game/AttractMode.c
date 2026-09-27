@@ -1753,8 +1753,8 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
  * above this call, not passed to it). */
 
 /* The attract-mode course sequence: the step StartNewGameSetup is on
- * (-1 before the first) and the shuffled g_levelTable indices it plays. */
-extern u8 lbl_8029BD80;
+ * (-1 before the first) and the g_levelTable indices it plays. */
+extern s8 lbl_8029BD80;
 extern u16 lbl_8029C15C[6];
 /* The 40-entry course table, 0x2C bytes per course. */
 extern u8 g_levelTable[40 * 0x2C];
@@ -3572,72 +3572,21 @@ extern u8 lbl_8016E758[0x14];   /* 20-entry byte lookup, indexed by lbl_8016E73C
 /**
  * @note Address: 0x800987B8
  * @note Size: 0xD4
- * @note Match: 96.49% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Real Mersenne Twister rejection-sample shuffle: seeds `lbl_8029BD80` to
- * -1 (idle -> about to run `StartNewGameSetup`'s per-tick sequence)
- * and picks 4 DISTINCT random slots in [0,39] into `lbl_8029C15C`, used one
- * per tick as the random course-table index for `StartNewGameSetup`.
- *
- * CORRECTED 2026-09-10: NOT called from a real "Start a game" confirm - per
- * game/MainMenuState.h/game/TitleScreenState.c's own confirmed writeups,
- * PAD_BUTTON_A on "Start a game"/"Delete a saved game" goes to phase 5
- * (save-slot select), never here. This pair is only ever called from
- * `UpdateTitleScreenState`'s own 30-second idle-timeout attract-mode
- * fallback (or repeatedly via the main menu's PAD_BUTTON_B "quick start"
- * shortcut looping back through that same timeout) - see game/
- * TitleScreenState.c's own top comment and include/game/GameState.h's
- * updated `GAME_STATE_ATTRACT_MODE` enum comment for the full traced
- * chain and the user's own 2026-09-10 confirmation that this is Ribbit
- * King's real attract-mode demo.
- *
- * The real index formula below, `(seed % 5) * 8 + slot` (seed%5 in
- * [0,4], slot in [0,7] via rejection sampling of `MTRandom() & 7`), is
- * CONFIRMED ground truth that the game has EXACTLY 5 worlds of 8 courses
- * each (5*8 = 40, matching `g_levelTable`'s own real 40-entry/0x2C-stride
- * size exactly) - not 4 worlds as the DVD-asset-filename table alone
- * suggests (game/sweep_data/sweep_data_80167448.c's `green/fire/city/
- * space1..4.db` groups). The 5th world is "Planet Frosticle" (an ice/
- * snow planet) - see game/sweep_data/sweep_data_801696EC.c's own
- * `lbl_80169704`/`80169718`/etc. doc comment for the real localized
- * per-world name+description table (5 entries per language, one per
- * world here, not per individual course).
- *
- * CORRECTED 2026-09-10 (ground-truth disasm cross-check, was 384 bytes vs
- * retail's real 212 - a near-2x bloat, not just a cosmetic gap): 3 real
- * bugs fixed. (1) `(seed % 5) * 8` is loop-INVARIANT (`seed` never
- * changes across the 4 rejection-sample iterations) but was written
- * inline inside the loop body, so it got recomputed via the full
- * divide-by-5 reciprocal-multiply sequence on every iteration - hoisted
- * to a `worldOffset` local computed once, matching retail's own `r27`
- * (set once before the loop). (2) the `discard` bit-extraction was a
- * hand-derived (and wrong-shaped) expression splitting `time` into a
- * separate `timeLo`; retail's real disasm (`rotlwi`+`rlwimi`) is a
- * genuine 64-bit rotate of the whole `s64 time` value, masked to 6
- * bits - now written as a literal 64-bit rotate idiom, which MWCC
- * recognizes and compiles back to the same rotrwi/rlwimi pair. (3) the
- * `used[0x28]` zero-init was a hand-written byte loop; retail's real
- * call is `memset(used, 0, 0x28)`.
- *
- * CORRECTED 2026-09-27: the rotate above was still wrong-directioned -
- * retail's own `rotrwi rHi, rHi, 5` + `rlwimi ..., 27, 0, 4` is a
- * rotate RIGHT by 5, not the previously-written rotate LEFT by 0x1B
- * (27) - mathematically a rotate-left-by-59, not the same operation.
- * Fixed to `(time >> 5) | (time << 59)`; raw_bytes_match confirmed the
- * rotate instruction pair now matches exactly (was a genuine, silently
- * wrong runtime-behavior bug, not just a cosmetic gap - this reseeds
- * MTRandom by discarding a `time`-derived count of draws, so the wrong
- * rotate would desync the whole subsequent random sequence from
- * retail). Remaining 13/53-insn residual is a register-naming tie plus
- * one extra `li r0,0x3f`-vs-`andi.` instruction-form choice for the
- * final 6-bit mask - tried a named/volatile mask local, no effect; not
- * chased further this pass. */
+ * Prepares the attract-mode demo that StartNewGameSetup then plays: picks
+ * one of the five worlds at random (`(seed % 5) * 8`, g_levelTable holding
+ * 5 worlds of 8 courses), stirs the generator by discarding a
+ * time-derived number of draws (the 64-bit OSGetTime value rotated right
+ * by 5, masked to 6 bits), resets the step to -1, and fills
+ * lbl_8029C15C with four distinct courses of that world.
+ */
 void SeedNewGameRandomOrder(void) {
     u16 seed;
     s64 time;
-    s32 discard;
     u8 used[0x28];
     s32 i;
+    s32 discard;
     s32 slot;
     s32 worldOffset;
 
@@ -3645,7 +3594,7 @@ void SeedNewGameRandomOrder(void) {
     worldOffset = ((u32) seed % 5) * 8;
 
     time = OSGetTime();
-    discard = (s32) (((u64) time >> 5) | ((u64) time << (64 - 5))) & 0x3F;
+    discard = (s32) ((((u64) time >> 5) | ((u64) time << (64 - 5))) & 0x3F);
     for (; discard != 0; discard--) {
         MTRandom();
     }
@@ -3683,11 +3632,10 @@ s32 StartNewGameSetup(void) {
     u8 step;
     u8 *entry;
 
-    if ((s8) lbl_8029BD80 + 1 >= 4) {
+    if (lbl_8029BD80 + 1 >= 4) {
         return 0;
     }
-    step = lbl_8029BD80 + 1;
-    lbl_8029BD80 = step;
+    step = ++lbl_8029BD80;
 
     if ((s8) step != 0) {
         void *levelData = g_levelData;
