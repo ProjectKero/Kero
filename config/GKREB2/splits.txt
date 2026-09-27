@@ -3362,7 +3362,7 @@ game/IntegrateClampedValue.c:
 	.text       start:0x80137018 end:0x801370B8
 
 game/Noise2D.c:
-	.text       start:0x801373C4 end:0x80137520
+	.text       start:0x801373C4 end:0x801375C0
 
 game/SeedRandomState.c:
 	.text       start:0x801375C0 end:0x801375E4
