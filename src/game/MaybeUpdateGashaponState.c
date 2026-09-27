@@ -9,7 +9,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/DrawGradientQuad.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/FadeState.h"
@@ -189,8 +189,8 @@ void MaybeUpdateGashaponState(s32 arg) {
             MaybeSetTevPresetA(1);
             DrawColoredQuad(&lbl_8016C8F8, 1, 0x7F);
             SetFontAtlas(0);
-            MaybeForwardSimpleEvent1(0xEB, 0x13D, 0x12, 0x18, 0,
-                                      (void *) g_activeVsSetupStringTable->needMoreCoinsMsg, -1);
+            DrawMultilineText(0xEB, 0x13D, 0x12, 0x18, 0,
+                                      g_activeVsSetupStringTable->needMoreCoinsMsg, -1);
             break;
         case 11:
             fn_80072974(state);
@@ -202,8 +202,8 @@ void MaybeUpdateGashaponState(s32 arg) {
             MaybeSetTevPresetA(1);
             DrawColoredQuad(&lbl_8016C8F8, 1, 0x7F);
             SetFontAtlas(0);
-            MaybeForwardSimpleEvent1(0x9E, 0x13D, 0x12, 0x18, 1,
-                                      (void *) g_activeVsSetupStringTable->inventoryFullMsg, -1);
+            DrawMultilineText(0x9E, 0x13D, 0x12, 0x18, 1,
+                                      g_activeVsSetupStringTable->inventoryFullMsg, -1);
             break;
         }
 

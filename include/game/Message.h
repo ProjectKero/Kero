@@ -111,7 +111,7 @@ void FlushTextRingSegment2(void *entry);
  * line - consistent with y being a per-line vertical position, but the
  * exact meaning of c (size? depth? scale?) and the trailing -1 (flags?
  * color? "use default") are unconfirmed guesses, not verified. */
-void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt);
+void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt);
 
 /* Real per-glyph-quad GX emission shared by DrawTextLine/DrawTextLineById
  * AND game/MaybeInitTextRenderState.c's own MaybeInitTextRenderState -

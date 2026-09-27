@@ -7,7 +7,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/DrawColoredQuadAtCorners.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/RenderPipelineState.h"
 #include "game/FadeState.h"
 #include "game/fn_80074C78.h"
@@ -62,7 +62,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * elapsed-time value", real semantic meaning still not independently
  * confirmed) - this draws a translucent highlight box
  * (`DrawColoredQuadAtCorners`) and fires event 0x56 via
- * `MaybeForwardSimpleEvent1` (the same "queue a UI/gameplay event" helper
+ * `DrawMultilineText` (the same "queue a UI/gameplay event" helper
  * `game/ShopStateUpdate.c` uses for its own 2 confirmed UI-flash events).
  * `ctx+0x1F` reads like a "which hole/round are we showing" counter
  * (compared against the literal 4, matching the "after 4 holes" framing
@@ -158,7 +158,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
                     MaybeSetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
-                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, (void *) g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
+                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
             } else {
                 if (ctx[0x1F] == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
@@ -166,7 +166,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
                     MaybeSetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
-                    MaybeForwardSimpleEvent1(0x56, 0x170, 0x12, 0x14, 1, (void *) g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
+                    DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
             }
         } else {

@@ -7,7 +7,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 /**
  * @note Address: 0x801378AC
  * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A width-only sibling of game/LayoutTextLine.c: walks a NUL-terminated
  * string, summing each printable character's own glyph-table advance byte
@@ -19,7 +19,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * (`ComputeTextLineWidth(namePtr) + 0x55`, positioning a bio string after a
  * name's own measured width). Real function name unconfirmed.
  */
-s32 ComputeTextLineWidth(u8 *str) {
+s32 ComputeTextLineWidth(const char *str) {
     FontAtlasContext *atlas = g_activeFontAtlas;
     u8 *table;
     s32 c;
@@ -31,7 +31,7 @@ s32 ComputeTextLineWidth(u8 *str) {
 
     width = 0;
 
-    while ((c = *str++) != 0) {
+    while ((c = (u8) *str++) != 0) {
         if ((c >= 0x20 && c < 0x7F) || (c >= 0xA0 && c < 0xFF)) {
             table = atlas->glyphTable;
             if (table != NULL) {

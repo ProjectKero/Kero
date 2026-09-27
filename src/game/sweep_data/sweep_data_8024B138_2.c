@@ -2123,7 +2123,7 @@ u8 lbl_80250E68[0x120] = {
    exactly lbl_80250F88[trackIndex], 0x800C694C-0x800C6960) - the fetched
    pointer is then passed as an argument to a real `bl sprintf`
    (0x800F9F90, confirmed in symbols.txt) right before a text-draw call
-   (bl 0x800A5F44 = MaybeForwardSimpleEvent1). This is a genuine Sound Test
+   (bl 0x800A5F44 = DrawMultilineText). This is a genuine Sound Test
    menu "track name" string table. Fields retyped const char* (from void*)
    only where dtk's own relocation-based string detector flagged the target
    symbol data:string in symbols.txt - 77 of 78 slots qualify; the

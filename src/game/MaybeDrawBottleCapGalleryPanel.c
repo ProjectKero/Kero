@@ -7,7 +7,7 @@
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
 #include "game/SinPoly.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
@@ -60,7 +60,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
 /**
  * @note Address: 0x8008BEFC
  * @note Size: 0x47C
- * @note Match: 78.96% (fuzzy)
+ * @note Match: 76.74% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * background/chrome draw pass - called once per frame from MaybeUpdateBottleCapGallery
@@ -90,7 +90,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *     SAME bit-test shape as game/ActorEventHandlerCluster_80026A30.c's
  *     OpTestBottleCapUnlocked) and forwards either the unlocked entry's
  *     real name (`table[id].field0`) or its locked tagline
- *     (`table[id].field1`, offset +4) to `MaybeForwardSimpleEvent1` as
+ *     (`table[id].field1`, offset +4) to `DrawMultilineText` as
  *     the label text - confirms the previously-documented "unlocked name
  *     vs. locked tagline" display mechanism exactly.
  *  7. If `ctx->0x1A` is set (a "show detail panel" flag), draws a 9-slice
@@ -98,7 +98,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  *     plain quads and corner-stretched `DrawQuadAtCorners` panels) and
  *     forwards a fixed header/label string (`g_activeVsSetupStringTable`'s own +0x30
  *     field - a different, un-identified opaque table, NOT the per-item
- *     gallery table) as a second `MaybeForwardSimpleEvent1` event.
+ *     gallery table) as a second `DrawMultilineText` label.
  *
  * NonMatching (71.9% fuzzy, ninja build/GKREB2/report.json 2026-09-05):
  * control flow, field offsets and call arguments cross-checked directly
@@ -160,7 +160,7 @@ void MaybeDrawBottleCapGalleryPanel(void *ctx) {
         } else {
             label = entry->tagline; /* locked: tagline */
         }
-        MaybeForwardSimpleEvent1(0x29, 0x18D, 0x12, 0x18, 1, (void *) label, 0x362F2DFFU);
+        DrawMultilineText(0x29, 0x18D, 0x12, 0x18, 1, label, 0x362F2DFFU);
     }
 
     if (M2C_FIELD(ctx, u8 *, 0x1A) != 0) {
@@ -184,6 +184,6 @@ void MaybeDrawBottleCapGalleryPanel(void *ctx) {
         DrawQuadOffsetXY(&base[0x77], 1, 0xEB, 0xE1);
         DrawQuadOffsetXY(&base[0x78], 1, 0xEB, 0xF9);
         SetFontAtlas(0);
-        MaybeForwardSimpleEvent1(0x117, 0xCB, 0x12, 0x18, 1, (void *) g_activeVsSetupStringTable->itemGalleryHeaderPrompt, 0x1E6173FFU);
+        DrawMultilineText(0x117, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->itemGalleryHeaderPrompt, 0x1E6173FFU);
     }
 }

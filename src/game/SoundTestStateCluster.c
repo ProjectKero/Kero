@@ -4,7 +4,7 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawGradientQuad.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/ScreenFadeOverlay.h"
 
 #include "game/FadeState.h"
@@ -69,7 +69,7 @@ extern const f32 lbl_8029F10C;
  * on soundTestState's own category byte (+0x18: 0=SFX tab, 1=VOX tab),
  * looks up a name string from one of 2 parallel tables (real
  * "SFX %3d:%s"/"VOX %3d:%s" sprintf format strings, confirmed via direct
- * DOL string reads) and draws it via MaybeForwardSimpleEvent1. Finally
+ * DOL string reads) and draws it via DrawMultilineText. Finally
  * draws the shared g_screenFadeOverlay/g_fadeState fade overlays
  * (same dirty-byte-gated pattern this project's own already-landed
  * DrawScreenFadeOverlay establishes) and calls
@@ -95,14 +95,14 @@ void MaybeUpdateSoundTestState(s32 elapsedFrames) {
 
             SetFontAtlas(0);
             sprintf(buf, "SFX %3d:%s", index, *(char **) (lbl_8029BDD8 + index * 8 + 4));
-            MaybeForwardSimpleEvent1(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
+            DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
         } else if (*((u8 *) soundTestState + 0x18) == 1) {
             s32 index = *(s16 *) ((u8 *) soundTestState + 0x1c);
             char buf[256];
 
             SetFontAtlas(0);
             sprintf(buf, "VOX %3d:%s", index, lbl_80250F88[index]);
-            MaybeForwardSimpleEvent1(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
+            DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
         }
     }
 

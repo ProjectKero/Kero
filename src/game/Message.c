@@ -78,11 +78,12 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
  * glyphs resulted - binds the active font atlas's texture, sets up the
  * shared 2-channel/TEV glyph-rendering state (same setup as
  * DrawTextLineById below), and emits the glyph quads via
- * MaybeDrawGlyphQuads at (x,y) with `colorInt`. `c` is converted to
+ * MaybeDrawGlyphQuads at (x,y) with `colorInt`. `size` (0x12 at every
+ * call site) is converted to
  * float and forwarded as MaybeDrawGlyphQuads's `fc` argument, which that
  * function's own body never reads - real purpose (if any) unconfirmed.
  *
- * NonMatching by 1 real relocation: the s32->f32 casts on x/y/c all
+ * NonMatching by 1 real relocation: the s32->f32 casts on x/y/size all
  * share MWCC's standard int-to-double bias constant, which retail
  * references as a named .sdata2 symbol (`lbl_8029F3E8`) but this compile
  * instead pools as its own local anonymous literal (`@75`) - same bit
@@ -94,7 +95,7 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
  * trust that field alone for functions with int/float casts like this
  * one.
  */
-void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
+void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     s32 count;
@@ -108,7 +109,7 @@ void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
         MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
         MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        MaybeDrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, (f32) c);
+        MaybeDrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, (f32) size);
     }
 }
 

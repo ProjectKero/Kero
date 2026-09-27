@@ -724,7 +724,7 @@ TexturedRect lbl_8016A92C[102] = {
  * (predating those 2 files' own decompilation) claimed scattered
  * non-aligned scalar reads at offsets 2/25/30/168/180 via other named
  * callers (BindTextTexture/SetFontAtlas/RestoreRenderState/
- * MaybeForwardSimpleEvent1/fn_8005EE90/fn_800A4CAC/DrawFadeState) - none of
+ * DrawMultilineText/fn_8005EE90/fn_800A4CAC/DrawFadeState) - none of
  * those exact offset accesses exist against this symbol in current
  * source (re-checked via grep), so that finding is either stale or was
  * for a different address; not independently re-verified this pass. */

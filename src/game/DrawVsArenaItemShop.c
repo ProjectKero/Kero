@@ -3,7 +3,7 @@
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawQuad.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
 #include "game/fn_800C4910.h"
@@ -101,7 +101,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    icon-lookup+BindTextTexture+MaybeSetTevPresetA sequence.
  * 6) If `state->unk100 < 0xFF`: a 2-case switch on
  *    `readySubState[playerIndex]` forwards a "STOCKED"/picked-item name
- *    tooltip event (MaybeForwardSimpleEvent1) using the item id under
+ *    tooltip (DrawMultilineText) using the item id under
  *    the cursor (case 0: `stockedCursor[playerIndex]`; case 1: the
  *    OTHER active player's own `pickedItems[..][pickedCursor[
  *    playerIndex]]` - exact cross-player indexing not fully resolved
@@ -312,8 +312,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             u8 stockedId = state->stockedCursor[playerIndex];
 
             if (state->stockedItemCounts[stockedId] != 0) {
-                MaybeForwardSimpleEvent1(0x41, 0x17F, 0x12, 0x14, 0,
-                                          (void *) g_activeStockedItemTable[stockedId].desc,
+                DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
+                                          g_activeStockedItemTable[stockedId].desc,
                                           (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
             }
             break;
@@ -321,8 +321,8 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         case 1: {
             u8 pickedId = state->pickedItems[playerIndex][state->pickedCursor[playerIndex]];
 
-            MaybeForwardSimpleEvent1(0x41, 0x17F, 0x12, 0x14, 0,
-                                      (void *) g_activeStockedItemTable[pickedId].desc,
+            DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
+                                      g_activeStockedItemTable[pickedId].desc,
                                       (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
             break;
         }

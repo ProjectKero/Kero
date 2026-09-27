@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 ComputeTextLineWidth(u8 *str);
+s32 ComputeTextLineWidth(const char *str);
 
 #endif

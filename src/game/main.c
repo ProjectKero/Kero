@@ -94,7 +94,7 @@ void PollForResetOrDiscError(s32 dvdState)
         int language = GetLanguage();
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
-            DrawTextLine(0xb0, id, 0x12, (s8*) line, -1);
+            DrawTextLine(0xb0, id, 0x12, line, -1);
         }
         id += 0x18;
         counter += 4;
@@ -254,7 +254,7 @@ void MaybeShowDiscErrorMessage(s32 code) {
         int language = GetLanguage();
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
-            DrawTextLine(0xb0, id, 0x12, (s8*) line, -1);
+            DrawTextLine(0xb0, id, 0x12, line, -1);
         }
         id += 0x18;
         counter += 4;

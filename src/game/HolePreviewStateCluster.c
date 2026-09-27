@@ -15,7 +15,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "m2c_macros.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
@@ -151,8 +151,8 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
                 DrawQuadOffsetXY(&lbl_80250E68[14], 1, 0xEB, 0xF9);
 
                 SetFontAtlas(0);
-                MaybeForwardSimpleEvent1(0x117, 0xCB, 0x12, 0x18, 1,
-                    (void *) g_activeVsSetupStringTable->holePreviewPrompt, 0x1E6173FF);
+                DrawMultilineText(0x117, 0xCB, 0x12, 0x18, 1,
+                    g_activeVsSetupStringTable->holePreviewPrompt, 0x1E6173FF);
             }
 
             if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
@@ -483,7 +483,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * plain unhighlighted offset quad (lbl_80250DA8[6] mode 0 / lbl_80250DA8[7]
  * mode 1) - i.e. whichever mode is currently selected gets the "at
  * corners" highlighted treatment, the other gets the plain small quad.
- * Finishes with the mode-specific text label (MaybeForwardSimpleEvent1,
+ * Finishes with the mode-specific text label (DrawMultilineText,
  * `g_activeVsSetupStringTable->modeDescription[state->mode]` - mode 0/1
  * give the real "Try to become the Frolf Champion!"/"Select a character
  * and compete." blurbs, see include/game/LanguageStringTables.h).
@@ -534,8 +534,8 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     }
 
     SetFontAtlas(0);
-    MaybeForwardSimpleEvent1(0x78, 0x15F, 0x12, 0x1A, 1,
-        (void *) g_activeVsSetupStringTable->modeDescription[state->mode], 0xFFFFFFFF);
+    DrawMultilineText(0x78, 0x15F, 0x12, 0x1A, 1,
+        g_activeVsSetupStringTable->modeDescription[state->mode], 0xFFFFFFFF);
 }
 
 /**

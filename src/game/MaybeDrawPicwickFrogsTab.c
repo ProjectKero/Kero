@@ -52,21 +52,10 @@ extern TexturedRect lbl_8016AF8C[45];
  * overlay, is a minor secondary user of the same data). */
 
 
-#include "game/ForwardSimpleEvent1.h"
-#include "game/fn_800A5F68.h"
+#include "game/DrawMultilineText.h"
+#include "game/DrawMultilineTextWithIndent.h"
 #include "game/ComputeTextLineWidth.h"
 #include "game/DolphinRuntimeState.h"
-
-/* fn_800A5F68 is MaybeForwardSimpleEvent1's own real underlying target,
- * called DIRECTLY at this file's own 2 sites (bypassing the wrapper) with
- * a real 8th argument (0x41) in r10 - CONFIRMED, not circumstantial:
- * game/ForwardSimpleEvent1.c's own plain-C reconstruction
- * (`fn_800A5F68(eventId, ..., color, eventId)` - the wrapper's own
- * eventId, duplicated as the 8th arg) compiles byte-for-byte identical
- * to retail, which is only possible if fn_800A5F68 genuinely has this
- * 8-arg signature. See that file's own top comment for the full
- * evidence trail. Not itself decompiled here (out of this function's
- * own scope). */
 
 /* Ground-truth-disasm-confirmed (0x801378AC) to walk a null-terminated
  * string byte by byte, accumulating each glyph's own advance width from
@@ -115,8 +104,8 @@ extern TexturedRect lbl_8016AF8C[45];
  *     browse/pick sub-mode"): if the cursor's own reordered slot
  *     (`g_currentSaveSlot[cursor+6]`, the SAME "anchor" field that file's
  *     own mode-4 handler shifts/reassigns) names a nonzero frog id, draws
- *     that frog's name (`MaybeForwardSimpleEvent1`, `g_activeFrogRosterTable`'s own
- *     field0 at `(id-1)*8`) then its bio (`fn_800A5F68` direct, field1 at
+ *     that frog's name (`DrawMultilineText`, `g_activeFrogRosterTable`'s own
+ *     field0 at `(id-1)*8`) then its bio (`DrawMultilineTextWithIndent` direct, field1 at
  *     `(id-1)*8+4`, positioned via the name's own measured pixel width -
  *     `ComputeTextLineWidth`).
  *  4. While in mode 5 (`state+0x7DF==5`, that file's own "FROGS: browse
@@ -220,13 +209,13 @@ void MaybeDrawPicwickFrogsTab(void *state) {
     if (*((u8 *) state + 0x7DF) == 4 && (frogId = saveSlot[cursor + 6]) != 0) {
         u8 fadeByte = *((u8 *) state + 0x20);
         FrogRosterEntry *entry = g_activeFrogRosterTable + frogId;
-        void *namePtr = (void *) entry[-1].name;
+        const char *namePtr = entry[-1].name;
 
-        MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
+        DrawMultilineText(0x41, 0x174, 0x12, 0x17, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
         {
             FrogRosterEntry *entry2 = g_activeFrogRosterTable + saveSlot[cursor + 6];
-            fn_800A5F68(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-                (void *) entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+            DrawMultilineTextWithIndent(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
+                entry2[-1].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }
 
@@ -235,11 +224,11 @@ void MaybeDrawPicwickFrogsTab(void *state) {
 
         if (saveSlot[idx5 + 9] != 0) {
             u8 fadeByte = *((u8 *) state + 0x20);
-            void *namePtr = (void *) g_activeFrogRosterTable[idx5].name;
+            const char *namePtr = g_activeFrogRosterTable[idx5].name;
 
-            MaybeForwardSimpleEvent1(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
-            fn_800A5F68(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
-                (void *) g_activeFrogRosterTable[*((u8 *) state + 0x7E3)].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
+            DrawMultilineText(0x41, 0x174, 0x12, 0x15, 0, namePtr, fadeByte | 0xFA420000 | 0x9500);
+            DrawMultilineTextWithIndent(ComputeTextLineWidth(namePtr) + 0x55, 0x174, 0x12, 0x17, 1,
+                g_activeFrogRosterTable[*((u8 *) state + 0x7E3)].bio, fadeByte | 0x7D0000 | 0xFC00, 0x41);
         }
     }
 }

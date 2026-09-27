@@ -14,7 +14,7 @@
 #include "game/ShopGridBadgeDraw.h"
 #include "game/SetTevPresetA.h"
 #include "game/fn_800A4DDC.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
@@ -85,9 +85,8 @@
  * (game/fn_80065680.c, a bundle of highlight-glow panels + 2 numeric HUD
  * readouts, left unnamed - see that file's own comment) and
  * `MaybeDrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
- * notification badges) - forwards 2 UI text/icon events
- * (`MaybeForwardSimpleEvent1`, now a real plain-C 7-arg function - see
- * game/ForwardSimpleEvent1.c's own top comment), rebinds a texture via
+ * notification badges) - draws 2 text labels (`DrawMultilineText`),
+ * rebinds a texture via
  * `MaybeEnableBlendingB`/
  * `BindTextTexture`, and finally spawns a rotating background quad via
  * the still-unclaimed `fn_800A4DDC` (real 10-arg signature - entry pointer
@@ -129,7 +128,7 @@
  * game/LevelState.c's own comment. Mutating `sinRaw`/`cosRaw` directly
  * also closed the whole-function stack-frame size gap (0x60 vs
  * retail's real 0x70) that the separate locals were hiding.
- * (3) The 2 `MaybeForwardSimpleEvent1` calls do NOT share one cached
+ * (3) The 2 `DrawMultilineText` calls do NOT share one cached
  * `tableEntry` pointer - retail reloads `g_activeStockedItemTable`
  * fresh and re-derives the index address independently for EACH call
  * (2 separate `lwz ...,g_activeStockedItemTable@sda21`, confirmed via
@@ -220,11 +219,11 @@ void MaybeUpdateShopState(s32 arg) {
          * disasm: 2 separate `lwz ...,g_activeStockedItemTable@sda21` instructions, one
          * per call site). Recomputing the address inline at each call site
          * (instead of a shared local) reproduces that redundant-load shape. */
-        MaybeForwardSimpleEvent1(0x36, 0x170, 0x12, 0x14, 0,
-                                  (void *) g_activeStockedItemTable[itemTabByte].name,
+        DrawMultilineText(0x36, 0x170, 0x12, 0x14, 0,
+                                  g_activeStockedItemTable[itemTabByte].name,
                                   0xE758A5FF);
-        MaybeForwardSimpleEvent1(0x36, 0x185, 0x12, 0x15, 1,
-                                  (void *) g_activeStockedItemTable[itemTabByte].desc,
+        DrawMultilineText(0x36, 0x185, 0x12, 0x15, 1,
+                                  g_activeStockedItemTable[itemTabByte].desc,
                                   0x5757FF);
         RestoreRenderState();
         DrawChampionSceneFrame(g_scene);

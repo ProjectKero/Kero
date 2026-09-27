@@ -13,7 +13,7 @@
 #include "game/fn_80129A10.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/MaybeDrawBottleCapGalleryPanel.h"
 #include "game/LanguageStringTables.h"
 
@@ -134,7 +134,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     bound icon at render-slot indices 5/6/7.
  *  5. If `0 <= ctx->0x3c < 480.0f` and `ctx->0x20 != 0`, loops the 50
  *     grid slots again and, for every slot whose own +0xC "growth"
- *     field lands within (-640, 640), fires 2 `MaybeForwardSimpleEvent1`
+ *     field lands within (-640, 640), fires 2 `DrawMultilineText`
  *     "reveal sparkle" events at screen-space positions derived from
  *     that growth value plus fixed offsets - matches a 640x480 render
  *     target.
@@ -284,12 +284,12 @@ void MaybeUpdateBottleCapGallery(void *a) {
                 BottleCapEntry *entry = &g_activeBottleCapTable[i];
                 s32 x = (s32) (lbl_8029E780 + M2C_FIELD(ctx, f32 *, 0x3C) - lbl_8029E784);
 
-                MaybeForwardSimpleEvent1((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
-                                          (void *) entry->name, (u32) -1);
+                DrawMultilineText((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
+                                          entry->name, (u32) -1);
 
                 x = (s32) (lbl_8029E788 + M2C_FIELD(ctx, f32 *, 0x3C));
-                MaybeForwardSimpleEvent1((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
-                                          (void *) entry->desc, (u32) -1);
+                DrawMultilineText((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
+                                          entry->desc, (u32) -1);
             }
         }
     }

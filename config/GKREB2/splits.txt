@@ -1526,8 +1526,8 @@ game/DrawQuad.c:
 game/DrawFloatUvRectQuad.c:
 	.text       start:0x800A5D30 end:0x800A5F44
 
-game/ForwardSimpleEvent1.c:
-	.text       start:0x800A5F44 end:0x800A5F68
+game/DrawMultilineText.c:
+	.text       start:0x800A5F44 end:0x800A60A8
 
 game/CopyArrayElementField0x48.c:
 	.text       start:0x800A60A8 end:0x800A6118

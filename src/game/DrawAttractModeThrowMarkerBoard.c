@@ -12,7 +12,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/fn_8012D7E0.h"
-#include "game/ForwardSimpleEvent1.h"
+#include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/MaybeSetSlotOption.h"
 
@@ -63,7 +63,7 @@ typedef struct {
  *     `temp_r24_2` selects an entirely different render-slot-index-scaled
  *     texture via `g_levelData + (temp_r24_2+0xC)*0xC + 0x488` - a small
  *     per-index texture-handle table, real shape unconfirmed).
- *  5. `MaybeForwardSimpleEvent1` calls that draw hole-number/par-style
+ *  5. `DrawMultilineText` calls that draw hole-number/par-style
  *     small overlay glyphs via `SetFontAtlas(0)`, keyed off `ctx->unkA`:
  *     case 1 looks up an item ID (0-16) into `g_activeStockedItemTable`, the
  *     language-selected copy of the "STOCKED" item {name,desc} table
@@ -356,16 +356,16 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         } else {
             kind = 3;
         }
-        MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
-            0x12, 0x14, 0, (void *) g_activeVsSetupStringTable->itemActionPrompt[kind], 0xFFFF);
+        DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
+            0x12, 0x14, 0, g_activeVsSetupStringTable->itemActionPrompt[kind], 0xFFFF);
         /* item ID (0-16) into the language-selected STOCKED item table. */
         itemId = *(u8 *) (p2 + slot + 0x85) - 1;
         if ((itemId >= 0) && (itemId <= 0x10)) {
             StockedItemEntry *e = &g_activeStockedItemTable[itemId];
-            MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
-                0x12, 0x15, 0, (void *) e->name, 0xF8588FFF);
-            MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
-                0x12, 0x15, 1, (void *) e->desc, 0xBEA0FF);
+            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
+                0x12, 0x15, 0, e->name, 0xF8588FFF);
+            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
+                0x12, 0x15, 1, e->desc, 0xBEA0FF);
         }
         break;
     }
@@ -393,16 +393,16 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
          * out a 4th form doing better. A permuter run is the honest next
          * step to actually close this, not further hand-guessing. */
         dir = (s32) ~((slot - par1) | (par1 - slot)) >> 0x1F;
-        MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
-            0x12, 0x14, 0, (void *) g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
+        DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x42, (s32) *(f32 *) (c + 0x8F8) + 0x14,
+            0x12, 0x14, 0, g_activeVsSetupStringTable->frogActionPrompt[dir + 1], 0xFFFF);
         /* frog ID (0-14) into the language-selected 15-frog roster table. */
         frogId = *(u8 *) ((u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0) + slot + 0x8C) - 1;
         if ((frogId >= 0) && (frogId <= 0xE)) {
             FrogRosterEntry *e = &g_activeFrogRosterTable[frogId];
-            MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
-                0x12, 0x15, 0, (void *) e->name, 0xF8588FFF);
-            MaybeForwardSimpleEvent1((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
-                0x12, 0x15, 2, (void *) e->bio, 0xBEA0FF);
+            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x36,
+                0x12, 0x15, 0, e->name, 0xF8588FFF);
+            DrawMultilineText((s32) *(f32 *) (c + 0x8E8) + 0x1B, (s32) *(f32 *) (c + 0x8F8) + 0x4B,
+                0x12, 0x15, 2, e->bio, 0xBEA0FF);
         }
         break;
     }

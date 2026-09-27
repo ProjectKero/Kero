@@ -205,7 +205,7 @@ typedef enum GameStateIndex {
                                        * `update` independently confirms the SAME 2 fields are live match-state:
                                        * it checks `g_levelTransitionParams[0x10] == [0x34]` (an exact tie) and,
                                        * gated on the current hole/round reaching 4, draws a highlight quad and
-                                       * fires an event (`MaybeForwardSimpleEvent1(0x56, ...)`) - a "the match is
+                                       * draws a text line (`DrawMultilineText(0x56, ...)`) - a "the match is
                                        * tied" banner. This is the ONLY place found anywhere in this whole
                                        * investigation (across every LevelState/LevelStateAttractMode/
                                        * LevelStateStrokePlay/ResultsState function) where 2 players' own

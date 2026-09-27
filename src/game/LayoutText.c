@@ -33,9 +33,8 @@ extern FontAtlasContext *g_activeFontAtlas;
  * genuine, only-partially-closable register-allocation sensitivity to
  * FontAtlasContext's pointee completeness.
  */
-s32 LayoutText(void *a, GlyphMetric *glyphs, DrawGlyphParams *outParams) {
+s32 LayoutText(const char *text, GlyphMetric *glyphs, DrawGlyphParams *outParams) {
     FontAtlasContext *atlas = g_activeFontAtlas;
-    u8 *text = (u8 *) a;
     s32 c;
     s32 count;
 
@@ -52,7 +51,7 @@ s32 LayoutText(void *a, GlyphMetric *glyphs, DrawGlyphParams *outParams) {
 
     count = 0;
 
-    while ((c = *text++) != 0) {
+    while ((c = (u8) *text++) != 0) {
         if ((c >= 0x20 && c < 0x7F) || (c >= 0xA0 && c < 0xFF)) {
             u8 *table = atlas->glyphTable;
             if (table != NULL) {
