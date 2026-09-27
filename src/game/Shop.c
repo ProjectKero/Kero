@@ -1177,23 +1177,17 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
     }
 }
 
-/* Opaque-white overlay color whose ALPHA channel encodes a per-slot
- * "cursor highlight easing" value (a raw byte 0-255, scaled by 2 shared
- * constants then truncated back to a byte) - the SAME ctx+0xE4.. field
- * family game/ShopMenuGrid.c's own MaybeUpdateShopMenuGrid comment already
- * documents as "per-item cursor-highlight easing, scaled by 255.0f".
- * Not a real retail function (retail repeats this computation inline at
- * every one of its 12 call sites below) - factored out here purely for
- * readability, same technique as kero_shared_pointer_helper_fixes_
- * register_swap memory. */
-static u32 ShopHighlightGlowColor(u8 raw) {
-    return ((u32) (u8) (s32) (255.0f * (0.003921569f * (f32) raw))) | 0xFFFFFF00;
-}
+/* Opaque-white overlay color whose alpha is a slot's cursor-highlight
+ * easing byte (ctx+0xE4..; see MaybeUpdateShopMenuGrid). Retail repeats
+ * this at every call site; as a macro its constants are pooled where it's
+ * used, matching retail's pool order (a helper function pools them where
+ * it is defined). */
+#define SHOP_HIGHLIGHT_GLOW_COLOR(raw)     (((u32) (u8) (s32) (255.0f * (0.003921569f * (f32) (raw)))) | 0xFFFFFF00)
 
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 89.00% (fuzzy)
+ * @note Match: 88.61% (fuzzy)
  *
  * The Shop screen's (game state 5) second per-frame draw helper - called
  * from MaybeUpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
@@ -1220,7 +1214,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  *     end-cap, the middle piece via game/DrawQuadAtCorners.c's own
  *     `DrawQuadAtCorners`) plus 2 standalone quads, all from
  *     `lbl_8016BAAC`'s own 18-entry atlas table, followed by 4
- *     `ShopHighlightGlowColor` overlays keyed to `ctx->0xE4..0xE7` - i.e.
+ *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays keyed to `ctx->0xE4..0xE7` - i.e.
  *     4 independent glow-highlighted UI elements (grid slots?
  *     stat rows? - exact real-world meaning not confirmed, but the
  *     highlight-easing MECHANISM is, per game/ShopMenuGrid.c's own
@@ -1229,7 +1223,7 @@ static u32 ShopHighlightGlowColor(u8 raw) {
  *     again) and draws a second, similar bar/panel arrangement from
  *     `lbl_8016B75C`'s own atlas table (a different sub-range of entries
  *     than step 1's background quad), followed by 8 more
- *     `ShopHighlightGlowColor` overlays spanning `ctx->0xE4` through
+ *     `SHOP_HIGHLIGHT_GLOW_COLOR` overlays spanning `ctx->0xE4` through
  *     `ctx->0xEE` (11 consecutive bytes total across both panels - a
  *     plausible "up to 11 visible grid slots" highlight-easing array).
  *  4. Renders `ctx->unk4` (an s32, clamped to 999999) as a right-aligned
@@ -1336,10 +1330,10 @@ void fn_80065680(void *ctx) {
 
     MaybeSetTevPresetA(1);
 
-    DrawColoredQuadOffset(&lbl_8016BAAC[14], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE4)), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016BAAC[15], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE5)), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016BAAC[16], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE6)), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016BAAC[17], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE7)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016BAAC[14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE4)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016BAAC[15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE5)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016BAAC[16], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE6)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016BAAC[17], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE7)), 0x2F, 0x96);
 
     /* --- bind #3: the item texture again (slot 4, same lookup as #1) --- */
     {
@@ -1369,21 +1363,21 @@ void fn_80065680(void *ctx) {
 
     MaybeSetTevPresetA(1);
 
-    DrawColoredQuadOffset(&lbl_8016B75C[0x10], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE4)), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x11], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE5)), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x12], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE6)), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x13], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE7)), 0x2F, 0x96);
-    DrawColoredQuadOffset(&lbl_8016B75C[6], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xE9)), 0x12, 0xC6);
+    DrawColoredQuadOffset(&lbl_8016B75C[0x10], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE4)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016B75C[0x11], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE5)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016B75C[0x12], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE6)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016B75C[0x13], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE7)), 0x2F, 0x96);
+    DrawColoredQuadOffset(&lbl_8016B75C[6], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE9)), 0x12, 0xC6);
 
-    colorEA = ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xEA));
+    colorEA = SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xEA));
     DrawColoredQuadOffset(&lbl_8016B75C[0xA], 1, colorEA, 0x12, 0x10F);
     DrawColoredQuadAtCorners(&lbl_8016B75C[0xB], 1, colorEA, 0x52, 0x10F, 0x152, 0x157);
     DrawColoredQuadOffset(&lbl_8016B75C[0xC], 1, colorEA, 0x152, 0x10F);
 
-    DrawColoredQuadOffset(&lbl_8016B75C[0x14], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xEB)), 0x14, 0x2D);
-    DrawColoredQuadOffset(&lbl_8016B75C[0x15], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xEC)), 0x14, 0x5D);
-    DrawColoredQuadOffset(&lbl_8016B75C[2], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xED)), 0x14, 0x2D);
-    DrawColoredQuadOffset(&lbl_8016B75C[4], 1, ShopHighlightGlowColor(M2C_FIELD(ctx, u8 *, 0xEE)), 0x14, 0x5D);
+    DrawColoredQuadOffset(&lbl_8016B75C[0x14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xEB)), 0x14, 0x2D);
+    DrawColoredQuadOffset(&lbl_8016B75C[0x15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xEC)), 0x14, 0x5D);
+    DrawColoredQuadOffset(&lbl_8016B75C[2], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xED)), 0x14, 0x2D);
+    DrawColoredQuadOffset(&lbl_8016B75C[4], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xEE)), 0x14, 0x5D);
 
     MaybeSetTevPresetB(1);
 
