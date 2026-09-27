@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
 #include <dolphin/gx.h>
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
@@ -11,7 +12,6 @@
 #include "game/TransformPoints.h"
 #include "game/fn_800ABD74.h"
 
-extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEventHandlerCluster_8002866C.c's own copy of this same shared global */
 
 /* This TU's own literal-pool copies of shared constant VALUES (see
  * game/DrawChampionAimRibbon.c's own top comment for why retail keeps a

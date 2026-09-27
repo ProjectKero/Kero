@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx.h>
 #include "game/DrawChampionAimRibbon.h"
@@ -15,7 +16,6 @@
 #include "game/AlignedVec4.h"
 #include "game/UnitAxes.h"
 
-extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEventHandlerCluster_8002866C.c's own copy of this same shared global */
 
 /* This TU's own literal-pool copies of shared constant VALUES (each already
  * has an identically-VALUED sibling declared elsewhere under a different
