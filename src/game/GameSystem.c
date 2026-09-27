@@ -1,20 +1,20 @@
 #include <dolphin/types.h>
 #include "game/game.h"
 #include "game/GameSystem.h"
+#include "game/StreamBuffer.h"
 
-extern u8 lbl_8029C870;
 
 /**
  * @note Address: 0x8012ECC4
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Clears lbl_8029C870 to 0 (real meaning unconfirmed - a startup/boot
+ * Clears g_streamBufferMask to 0 (real meaning unconfirmed - a startup/boot
  * flag byte). Always returns 0; the unnamed int parameter is unused.
  */
 int ClearStartupFlag(int)
 {
-    lbl_8029C870 = 0;
+    g_streamBufferMask = 0;
     return 0;
 }
 

@@ -5,8 +5,6 @@
 #include "game/FormatLangSuffixedFilename.h"
 #include "game/StreamBuffer.h"
 
-extern u8 lbl_8029C870;          /* bitmask of the 4 in-use slots below, see game/GameSystem.c (zeroed there at boot) */
-extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game/PersistentGameState.c's own raw-byte declaration */
 
 /**
  * @note Address: 0x8012EBD4
@@ -62,7 +60,7 @@ StreamBuffer *OpenDvdAudioStream(void *desc, char *mode) {
     FormatLangSuffixedFilename(filename, *(const char **) desc);
 
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
-        if (!((1 << slotIndex) & lbl_8029C870)) {
+        if (!((1 << slotIndex) & g_streamBufferMask)) {
             break;
         }
     }
@@ -71,7 +69,7 @@ StreamBuffer *OpenDvdAudioStream(void *desc, char *mode) {
         goto fail;
     }
 
-    slot = &((StreamBuffer *) lbl_802985C0)[slotIndex];
+    slot = &g_streamBuffers[slotIndex];
     if (DVDOpen(filename, (DVDFileInfo *) slot) == FALSE) {
         goto fail;
     }
@@ -80,7 +78,7 @@ StreamBuffer *OpenDvdAudioStream(void *desc, char *mode) {
     slot->cachedAvail = 0;
     slot->flag = 0;
     slot->cachedReadPtr = NULL;
-    lbl_8029C870 |= 1 << slotIndex;
+    g_streamBufferMask |= 1 << slotIndex;
 
     return slot;
 
