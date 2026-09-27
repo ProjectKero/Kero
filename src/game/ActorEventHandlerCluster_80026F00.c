@@ -14,10 +14,6 @@
 #include "game/OpForwardValueToDestField0x10_17.h"
 #include "game/OpSetSelectScreenPhase1.h"
 
-/* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
- * takes one parameter it's confirmed (True 100%) to ignore entirely,
- * always returning g_gameSettings.language. This call site's own
- * compiled bytes call it with zero C-visible arguments; kept local. */
 #include "game/GetLanguage.h"
 extern s8 lbl_8029BC80[4];
 
@@ -39,13 +35,13 @@ void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80026F34
  * @note Size: 0x104
- * @note Match: 96.92% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 506 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: caches GetLanguage(0)'s result; if
+ * via ground-truth disasm: caches GetLanguage()'s result; if
  * `stack[-6] > 0`, plays a UI sound. If g_gameStateIndex==GAME_STATE_RESULTS and a fresh
- * GetLanguage(0) call returns 1 and `stack[-6] != 0`, returns early.
+ * GetLanguage() call returns 1 and `stack[-6] != 0`, returns early.
  * Otherwise, if g_gameStateIndex==GAME_STATE_RESULTS, looks up `list[lbl_8029BC80[lang]
  * - 1]` and forwards it (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val) - same helper
@@ -56,14 +52,14 @@ void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    s32 language = GetLanguage(0);
+    s32 language = GetLanguage();
 
     if (listI[-6] > 0) {
         MaybePlayUISound(listI[-6]);
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        if (GetLanguage(0) == 1 && listI[-6] != 0) {
+        if (GetLanguage() == 1 && listI[-6] != 0) {
             return;
         }
     }
@@ -90,7 +86,7 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
 /**
  * @note Address: 0x80027038
  * @note Size: 0x104
- * @note Match: 96.92% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
@@ -99,14 +95,14 @@ void OpPlayUISoundAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, v
  */
 void OpForwardValueAndRouteLanguageIndexedSoundSource(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    s32 language = GetLanguage(0);
+    s32 language = GetLanguage();
 
     if (listI[-6] > 0) {
         fn_800CC4C8(listI[-6]);
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        if (GetLanguage(0) == 1 && listI[-6] != 0) {
+        if (GetLanguage() == 1 && listI[-6] != 0) {
             return;
         }
     }

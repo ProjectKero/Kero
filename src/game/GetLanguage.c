@@ -7,12 +7,11 @@
 /**
  * @note Address: 0x8002391C
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * A trivial accessor: ignores its own parameter entirely and always
- * returns `g_gameSettings.language`.
+ * Returns the selected text language (`g_gameSettings.language`).
  */
-s32 GetLanguage(s32 unused) {
+s32 GetLanguage(void) {
     return g_gameSettings.language;
 }
 

@@ -19,7 +19,7 @@ extern f32 lbl_8029C9F0; /* line-3 y */
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
  * check reads the raw incoming register with no `extsb`, and its
- * `GetLanguage(a)` call has no `clrlwi` before it - both narrower types
+ * `GetLanguage()` call has no `clrlwi` before it - both narrower types
  * inserted spurious truncations. Called once per frame from
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
  * 0x861B], (s8) ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
@@ -41,7 +41,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
         return;
     }
 
-    lang = GetLanguage(a);
+    lang = GetLanguage();
     MaybeBindTextRenderState();
 
     sprintf(buf, lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);

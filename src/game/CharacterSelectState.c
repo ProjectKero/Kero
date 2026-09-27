@@ -136,7 +136,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 80.36% (fuzzy)
+ * @note Match: 81.15% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 0 - the real main character-select
  * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
@@ -230,7 +230,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
         }
 
         {
-            s32 lang = GetLanguage(0);
+            s32 lang = GetLanguage();
             MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
         }
 
@@ -258,7 +258,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
-                    s32 lang = GetLanguage(0);
+                    s32 lang = GetLanguage();
                     MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
                 }
             } else {
@@ -276,7 +276,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
-                    s32 lang = GetLanguage(0);
+                    s32 lang = GetLanguage();
                     MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
                 }
             } else {

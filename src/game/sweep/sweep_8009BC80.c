@@ -14,9 +14,9 @@
 #include "game/CardWorkerJobs.h"
 #include "game/InitPadTriggerPopupRecord.h"
 #include "game/GameSettings.h"
+#include "game/GetLanguage.h"
 
 s32 GetCardWorkerResult(void);
-s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);

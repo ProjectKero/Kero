@@ -37,17 +37,6 @@ extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, 
 extern void *g_saveScreenStateHandlers[15];
 typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
 
-/* fn_800BA768's own real signature is `void fn_800BA768(void *widget)`
- * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
- * store is to `widget+0x2C`, leaving whatever value that store used in
- * r3 at return, which THIS caller's very next instruction (a `bl` to
- * GetLanguage with no intervening r3 load, confirmed via ground-
- * truth disasm) genuinely relies on being left alone. Rather than
- * fabricate a fake argument, GetLanguage is locally re-declared
- * 0-arg here (matching the real `s32 GetLanguage(s32 unused)` from
- * include/game/GetLanguage.h, with its own dead `unused` argument
- * dropped) - same technique already used by game/SaveSlotSelectState.c
- * for this exact fn_800BA768-then-GetLanguage call pair. */
 #include "game/GetLanguage.h"
 
 /* Real 1-arg signature confirmed via this call site (called once per
@@ -58,7 +47,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 90.98% (fuzzy)
+ * @note Match: 91.67% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is
@@ -90,7 +79,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * both), updates the shared hint/message widget at `state->unk10`
  * whenever `state->unk72` (current message kind) differs from
  * `state->unk6D` (the last-applied one) via fn_800BA768 +
- * MaybeStoreDualSlotValue(widget, lbl_80169B4C[GetLanguage(0)]
+ * MaybeStoreDualSlotValue(widget, lbl_80169B4C[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the sound-source per-frame tick
  * (fn_8008ABF4(state->unk1C, dt)) and, if `state->unk54`
@@ -178,7 +167,7 @@ void MaybeUpdateSaveScreenState(s32 elapsedFrames) {
         if (*(s16 *) ((u8 *) state + 0x72) != *(u8 *) ((u8 *) state + 0x6D)) {
             fn_800BA768(*(void **) ((u8 *) state + 0x10));
             if (*(s16 *) ((u8 *) state + 0x72) > 0) {
-                s32 lang = GetLanguage(0);
+                s32 lang = GetLanguage();
 
                 MaybeStoreDualSlotValue(*(void **) ((u8 *) state + 0x10),
                     ((u32 *) lbl_80169B4C[lang])[*(s16 *) ((u8 *) state + 0x72) - 1]);

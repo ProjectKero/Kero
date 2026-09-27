@@ -91,7 +91,7 @@ void PollForResetOrDiscError(s32 dvdState)
     id = 0xd2;
     counter = 0;
     for (i = 0; i < 5; i++) {
-        int language = GetLanguage(counter);
+        int language = GetLanguage();
         char* line = *(char**) (row + language * 0x64 + counter);
         if (line) {
             DrawTextLine(0xb0, id, 0x12, (s8*) line, -1);

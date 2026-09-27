@@ -67,22 +67,11 @@ typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedS
 /* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
  * DE/IT), already declared this exact way by every sibling table-entry
  * handler (game/sweep/sweep_8009B638.c and siblings). Indexed here by
- * `GetLanguage(0)`, then by `state->messageKind - 1` (1-based) to reach
+ * `GetLanguage()`, then by `state->messageKind - 1` (1-based) to reach
  * one localized message pointer - see include/game/SaveSlotSelectState.h's
  * own `messageKind` comment. */
 extern void *lbl_80169B4C[6];
 
-/* fn_800BA768's own real signature is `void fn_800BA768(void *widget)`
- * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
- * store is to `widget+0x2C`, leaving whatever value that store used in r3
- * at return, which THIS caller's very next instruction (a `bl` to
- * GetLanguage with no intervening r3 load) genuinely relies on being
- * left alone. Rather than fabricate a fake "return value", GetLanguage
- * is locally re-declared 0-arg here (matching the real
- * `s32 GetLanguage(s32 unused)` from include/game/GetLanguage.h, with
- * its own dead `unused` argument dropped) - same technique already used by
- * game/sweep/sweep_8009BF64.c for this exact fn_800BA768-then-GetLanguage
- * call pair. */
 #include "game/GetLanguage.h"
 
 /**
@@ -244,7 +233,7 @@ void MaybeInitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 94.22% (fuzzy)
+ * @note Match: 94.75% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].update`
  * - the save-slot-select screen's real per-frame update. Real 1-arg
@@ -263,7 +252,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
  * idiom as g_hubTransitionHandlers), refreshes the shared hint/message
  * widget whenever `messageKind` changes (fn_800BA768 + MaybeStoreDualSlotValue,
- * reading `lbl_80169B4C[GetLanguage(0)][messageKind-1]` - or hides it
+ * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a
  * SetupHubTransitionHintWidget-allocated help overlay gated on
  * `showHelpOverlay` (kind 1 if `mode==0` else kind 2 - the real evidence
@@ -315,7 +304,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * instruction shape): (1) the `bgScrollPhase` increment-then-wrap sequence
  * reorders one reload relative to its own compare; (2) the language-index
  * computation (`lbl_80169B4C[lang]`) computes `lang*4` at the array-access
- * point instead of immediately after GetLanguage(0) returns, an extra
+ * point instead of immediately after GetLanguage() returns, an extra
  * `mr` register copy retail doesn't have; (3) the `kind = mode==0 ? 1 : 2`
  * ternary compiles to a compare+select rather than retail's real
  * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
@@ -369,7 +358,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->messageKind != item->prevMessageKind) {
             fn_800BA768(item->widget);
             if (item->messageKind > 0) {
-                s32 lang = GetLanguage(0);
+                s32 lang = GetLanguage();
 
                 MaybeStoreDualSlotValue(item->widget,
                                          ((u32 *) lbl_80169B4C[lang])[item->messageKind - 1]);

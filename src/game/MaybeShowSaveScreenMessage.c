@@ -4,20 +4,12 @@
 
 extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/MaybeUpdateSaveScreenState.c's own extern comment */
 
-/* fn_800BA768's own real signature is `void fn_800BA768(void *widget)`
- * (include/game/sweep/fn_800BA768.h) - but its real compiled body's LAST
- * store is to `widget+0x2C`, leaving whatever value that store used in
- * r3 at return, which THIS caller's very next instruction (a `bl` to
- * GetLanguage with no intervening r3 load) genuinely relies on
- * being left alone - same technique already used by
- * game/MaybeUpdateSaveScreenState.c for this exact fn_800BA768-then-
- * GetLanguage call pair. */
 #include "game/GetLanguage.h"
 
 /**
  * @note Address: 0x8009C40C
  * @note Size: 0x80
- * @note Match: 96.88% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Shared "immediately show a localized save-screen message" helper - called
  * from several `g_saveScreenStateHandlers` entries
@@ -50,7 +42,7 @@ void MaybeShowSaveScreenMessage(void *state, s32 code) {
     u32 *ptr;
 
     fn_800BA768(*(void **) ((u8 *) state + 0x10));
-    ptr = (u32 *) lbl_80169B4C[GetLanguage(0)];
+    ptr = (u32 *) lbl_80169B4C[GetLanguage()];
     MaybeStoreDualSlotValue(*(void **) ((u8 *) state + 0x10),
         ptr[code - 1]);
     *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) &= ~4;

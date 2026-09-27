@@ -1,7 +1,7 @@
 /**
  * @note Address: 0x800A2114
  * @note Size: 0x299C
- * @note Match: 96.67% (fuzzy)
+ * @note Match: 96.71% (fuzzy)
  *
  * Rebuilds a ScaleRecord for animation `arg1` (0-25, jumptable_8024F954):
  * for each recognized type it zero-fills the record, seeds its scale and
@@ -135,7 +135,7 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
     local[11] = lbl_8014C9A0[11];
     row9 = (u8 *) lbl_8017E218 + 0x90000;
     row10 = (u8 *) lbl_8017E218 + 0xA0000;
-    language = GetLanguage(0);
+    language = GetLanguage();
     switch (arg1) {                                 /* switch 1 */
     case 1:                                         /* switch 1 */
         memset(arg0, 0, sizeof(ScaleRecord));

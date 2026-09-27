@@ -14,10 +14,6 @@
 #include "game/fn_800BAF28.h"
 #include "game/AllocWidgetRecord.h"
 
-/* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
- * takes one parameter it's confirmed (True 100%) to ignore entirely,
- * always returning g_gameSettings.language. This call site's own
- * compiled bytes call it with zero C-visible arguments; kept local. */
 #include "game/GetLanguage.h"
 /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
 /* real signature confirmed via game/DrawableQuadSetters.c's own definition */
@@ -34,7 +30,7 @@ extern f32 lbl_8029E9FC;
 /**
  * @note Address: 0x80095194
  * @note Size: 0x1A0
- * @note Match: 95.66% (fuzzy)
+ * @note Match: 98.08% (fuzzy)
  *
  * `lbl_8016E77C[5]` - Attract Mode's own dispatch-table slot 5, called as
  * `(ctx, pad, dt)` like every sibling entry (only `ctx` actually read,
@@ -50,7 +46,7 @@ extern f32 lbl_8029E9FC;
  * `AppendWidgetEntry`), then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`lbl_80169FF8`, indexed by
- * `GetLanguage(0) * 8`) via 2 `AppendWidgetEntry` calls. Finishes the
+ * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls. Finishes the
  * first-frame setup with 2 more widget-position calls
  * (`fn_800BC158`/`fn_800BC148`), a pad-repeat config
  * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), and an OR'd flag bit on the
@@ -77,27 +73,15 @@ extern f32 lbl_8029E9FC;
  * guessed 0-with-unclear-type or either of the project's 2 existing
  * conflicting extern declarations for other call sites at this address).
  *
- * NonMatching, 74 real word diffs after 2 real fixes closed the initial
- * 96-diff first pass: (1) retail re-reads `ctx->704`/`ctx->708` fresh
- * from memory at every use rather than caching them in a register the
- * whole function through - caching them in local C variables cost an
- * extra callee-saved register (a real, confirmed structural gap, not a
- * tie-break); (2) same for the per-language table entry pointer. The
- * remaining gap is retail recomputing `lbl_80169FF8`'s own `@ha`/`@l`
- * address materialization separately for its 2 uses instead of sharing
- * one computation across both - our compiler's own CSE is "smarter than
- * retail" here and merges them even though the source writes the same
- * pointer expression twice; not chased further given diminishing returns.
- * Checked whether this is a wrong optimization LEVEL rather than a fine-
- * grained -O4 tie: a direct A/B/C compile of this file at -O2/-O3/-O4,p
- * shows -O4,p is unambiguously the best match already (26/107 mismatches
- * vs 42/115 for both -O2 and -O3, confirmed via elfutil.py diff_symbol) -
- * so this project's own -O4,p setting is correct, the CSE gap itself is
- * a genuine fine-grained tie within it, not a mis-set optimization level.
+ * Retail re-reads `ctx->704`/`ctx->708` at every use; caching them in
+ * locals costs an extra callee-saved register.
+ *
+ * NonMatching: retail loads `lbl_8029E9F8` for fn_800BAF1C before
+ * re-reading `ctx->704`; this compile loads it after.
  */
 s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
-    s32 language = GetLanguage(0);
+    s32 language = GetLanguage();
 
     if (ctx[2] == 0) {
         *(void **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
@@ -108,7 +92,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
         *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
         if (*(void **) (ctx + 0x708) != NULL) {
-            AppendWidgetEntry(NULL, 0, lbl_80169FF8[language].line1, 8);
+            AppendWidgetEntry(*(void **) (ctx + 0x708), 0, lbl_80169FF8[language].line1, 8);
             AppendWidgetEntry(*(void **) (ctx + 0x708), 1, lbl_80169FF8[language].line0, 0);
         }
 
@@ -131,8 +115,8 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
             ClearPadSlotFlags(1);
 
             if (result == 1) {
-                g_nextGameStateIndex = GAME_STATE_LOADING;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                g_nextGameStateIndex = GAME_STATE_LOADING;
             }
             return 0;
         }

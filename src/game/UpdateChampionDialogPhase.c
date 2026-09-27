@@ -11,10 +11,6 @@
 #include "game/fn_80008E08.h"
 #include "game/AllocPadTriggerPopupRecord.h"
 
-/* GetLanguage's real signature (s32 unused) - game/GetLanguage.h -
- * takes one parameter it's confirmed (True 100%) to ignore entirely,
- * always returning g_gameSettings.language. This call site's own
- * compiled bytes call it with zero C-visible arguments; kept local. */
 #include "game/GetLanguage.h"
 
 extern s32 g_gameStateFlags;
@@ -23,7 +19,7 @@ extern s16 g_nextGameStateIndex;
 /**
  * @note Address: 0x80008C5C
  * @note Size: 0x1AC
- * @note Match: 94.91% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 5 - Champion mode's per-turn UI-dialog
  * setup/poll/teardown state (called `(ctx)`, no `pad`/`dt`). Same overall
@@ -33,7 +29,7 @@ extern s16 g_nextGameStateIndex;
  * On the first call for this state (`ctx->2 == 0`): allocates a widget
  * (`AllocPadTriggerPopupRecord`, stored at `ctx->708`) and, if it succeeded, feeds it 2
  * fields from a per-language table (`lbl_80169FC8`, indexed by
- * `GetLanguage(0) * 8`) via 2 `AppendWidgetEntry` calls (flags `0`/`8` -
+ * `GetLanguage() * 8`) via 2 `AppendWidgetEntry` calls (flags `0`/`8` -
  * NOTE the opposite flags order from game/UpdateAttractModeDialogPhase.c's own identical-
  * looking pair, confirmed via disasm, not a transcription slip).
  * Positions it via `fn_800BC158`/`fn_800BC148`, clears 2 bits on its own
@@ -59,35 +55,22 @@ extern s16 g_nextGameStateIndex;
  * leftover-live register, r7, reloaded fresh from ctx->708 right before
  * the real call but not actually read by it).
  *
- * NonMatching, 95.8% fuzzy match (our compile 424 bytes vs retail's real
- * 428) after 2 real fixes: the `+0x28` flags-clear needed to stay a wide
- * `s32` computation before truncating back to `u16` (a plain `&=` on the
- * `u16` lvalue made MWCC emit a compact 16-bit `andi.` immediate instead
- * of retail's real full-register `li`+`and` pair), and the final
- * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING` needed to be duplicated into both
- * `mode`-branches rather than shared after the `if`/`else` (matches this
- * project's own recurring "don't share code retail duplicated per-branch"
- * gotcha). Remaining gap is the SAME accepted `lbl_80169FC8`/
- * `lbl_80169FF8`-address CSE class already documented in this cluster's
- * sibling game/UpdateAttractModeDialogPhase.c - our compiler merges the repeated table-
- * address computation across both `AppendWidgetEntry` calls, retail keeps them
- * separate; not chased further. Also confirmed here (not just on the
- * sibling) that this isn't a wrong optimization level: -O4,p scores
- * 32/109 mismatches vs 56/120 for both -O2 and -O3 on this exact file.
+ * The `+0x28` flags-clear stays a wide `s32` computation truncated back to
+ * `u16` (a plain `&=` on the `u16` lvalue emits a 16-bit `andi.` where
+ * retail has `li`+`and`), and each `mode` branch requests its own
+ * transition rather than sharing it after the `if`/`else`, as retail does.
  */
 s32 UpdateChampionDialogPhase(void *ctx_) {
     u8 *ctx = (u8 *) ctx_;
 
     if (ctx[2] == 0) {
-        s32 language = GetLanguage(0);
+        s32 language = GetLanguage();
 
         *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
         if (*(void **) (ctx + 0x708) != NULL) {
-            TextLinePair *entry = &lbl_80169FC8[language];
-
-            AppendWidgetEntry(NULL, 0, entry->line1, 0);
-            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, entry->line0, 8);
+            AppendWidgetEntry(*(void **) (ctx + 0x708), 0, lbl_80169FC8[language].line1, 0);
+            AppendWidgetEntry(*(void **) (ctx + 0x708), 1, lbl_80169FC8[language].line0, 8);
         }
 
         fn_800BC158(*(s16 **) (ctx + 0x708), 0xE0, 0xC4, 1);
@@ -115,11 +98,11 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
             if (result == 0) {
                 u8 mode = ctx[0x85F1];
                 if (mode != 1 && mode != 0 && mode != 3) {
+                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     g_nextGameStateIndex = GAME_STATE_LOADING;
-                    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
                 }
             }
             return 0;

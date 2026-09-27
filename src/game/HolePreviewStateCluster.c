@@ -192,7 +192,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C5E5C
  * @note Size: 0x224
- * @note Match: 98.92% (fuzzy)
+ * @note Match: 99.18% (fuzzy)
  *
  * AdvanceHolePreviewPendingAction (was fn_800C5E5C) - the "not ready yet" one-shot deferred-action
  * state machine MaybeUpdateHolePreviewState (game/MaybeUpdateHolePreviewState.c)
@@ -238,36 +238,11 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
  * unconfirmed, flagged honestly rather than dropped from the signature.
  * Decompiled via m2c + ground-truth disasm cross-check.
  *
- * A follow-up decomp-permuter pass (base score 445, ~4,800 iterations,
- * -j 20, genetic mode) found ZERO score improvements of any kind over
- * the then-current base - not even an invalid/broken candidate, but
- * this was working against a genuinely buggy base a permuter can't fix
- * (it only rearranges existing statements, it can't add a missing one).
- *
- * 2026-09-10: 97.75% -> 98.92% fuzzy, a real bug fixed - phase 1's
- * `CreateTextWindow` block ran unconditionally after
- * `MarkSlotType2`, but retail's real disasm re-loads and re-checks
- * `state->frameCopyPendingPtr` for NULL right after that call and skips
- * the whole text-window block if it's now NULL (a real `lwz`+`cmplwi`+
- * `beq` sequence, not a display artifact - confirmed via rawdiff).
- * Added the matching `if (state->frameCopyPendingPtr != NULL)` guard.
- * Sole remaining residual: retail's `GetLanguage(unused)` call
- * doesn't materialize an explicit `0` for its documented-unused
- * argument (reuses whatever's already in r3 from the prior call's
- * return value), while this compile's literal `0` argument forces a
- * real `li r3,0` retail doesn't have - a genuine codegen nuance around
- * an intentionally-unused parameter, not a logic gap, not chased
- * further. */
+ * NonMatching: retail computes msgSet in a scratch register and copies it
+ * into r30, and places argList 4 bytes higher in the frame.
+ */
 s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 dt) {
-    /* permuter-found register-allocator perturbation: an aliasing local
-     * (`new_var`, unused otherwise) plus a semantically-empty 64-bit
-     * all-ones mask on msgSet's ternary - both no-ops, but they perturb
-     * MWCC's addressing-mode/register choice into a closer match to
-     * retail's real form (96 -> 86 raw diffs). Landed via the exact
-     * permuter diff structure, not a hand paraphrase - see
-     * kero_permuter_diff_must_be_exact memory for why that distinction
-     * matters here. */
-    HolePreviewState *new_var;
+    s32 msgSet;
 
     switch (state->promptPhase) {
     case 0:
@@ -276,43 +251,41 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
     case 1:
         state->frameCopyPendingPtr = (s32 *) MaybeAllocViewportState();
         if (state->frameCopyPendingPtr != NULL) {
-            s32 msgSet;
-
             SetAmbientSoundChannel(0, 0);
             fn_800BEC50(state->frameCopyPendingPtr, 0, 0, 0x280, 0x1E0);
 
-            msgSet = ((state->pendingAction == 1) ? 0 : 0x12) & 0xFFFFFFFFFFFFFFFFu;
+            msgSet = (state->pendingAction == 1) ? 0 : 0x12;
             if (fn_800BEDD8(state->frameCopyPendingPtr, &lbl_80167B98[msgSet], 0, 0) != 0) {
                 MarkSlotType2(state->frameCopyPendingPtr);
             }
+        }
 
-            if (state->frameCopyPendingPtr != NULL) {
-                u32 textWindow = CreateTextWindow(msgSet, GetLanguage(0), 0x18B, 0x280, 0x1A4, 0x280);
-                state->needsInitTextRenderState = textWindow;
-                if (textWindow != 0) {
-                    SetTextWindowBuffer((s32 *) state->needsInitTextRenderState, 1);
-                }
+        if (state->frameCopyPendingPtr != NULL) {
+            u32 textWindow = CreateTextWindow(msgSet, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
+            state->needsInitTextRenderState = textWindow;
+            if (textWindow != 0) {
+                SetTextWindowBuffer((s32 *) state->needsInitTextRenderState, 1);
             }
         }
         state->promptPhase += 1;
         break;
     case 2:
         MaybeAdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
-        if ((new_var = state)->needsInitTextRenderState != 0) {
+        if (state->needsInitTextRenderState != 0) {
             MaybeUpdateTextScrollTimer((s32 *) state->needsInitTextRenderState, state->frameCopyPendingPtr);
         }
 
         if (*state->frameCopyPendingPtr != 2) {
-            ReleaseGameHeapResourceEntry(new_var->frameCopyPendingPtr);
+            ReleaseGameHeapResourceEntry(state->frameCopyPendingPtr);
             fn_800BEF70(state->frameCopyPendingPtr);
-            if (new_var->needsInitTextRenderState != 0) {
-                HeapFreeThunk((void *) new_var->needsInitTextRenderState);
-                new_var->needsInitTextRenderState = 0;
+            if (state->needsInitTextRenderState != 0) {
+                HeapFreeThunk((void *) state->needsInitTextRenderState);
+                state->needsInitTextRenderState = 0;
             }
-            new_var->frameCopyPendingPtr = NULL;
+            state->frameCopyPendingPtr = NULL;
             *((u8 *) g_currentSaveSlot + 0x41) = 0;
 
-            if (new_var->pendingAction == 1) {
+            if (state->pendingAction == 1) {
                 s32 argList[2];
                 memset(&g_levelTransitionParams, 0, 0xAC);
                 argList[0] = 1;
@@ -321,11 +294,11 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
             } else {
                 memset(&g_levelTransitionParams, 0, 0xAC);
                 *((u8 *) g_currentSaveSlot + 0x42) |= 0x40;
-                g_nextGameStateIndex = 3;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                g_nextGameStateIndex = 3;
             }
 
-            new_var->promptPhase += 1;
+            state->promptPhase += 1;
         }
         break;
     }

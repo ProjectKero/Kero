@@ -15,6 +15,7 @@
 #include "game/fn_8009A02C.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GameSettings.h"
+#include "game/GetLanguage.h"
 
 /* Kept as local declarations rather than the real shared headers
  * (dolphin/card.h / game/GetConfigFields0x38To0x64.h) - this file's own
@@ -29,7 +30,6 @@ s32 GetCardWorkerResult(void);
 s32 MaybeGetConfigField0x38(void);
 u32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
 s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
-s32 GetLanguage(void);
 M2C_UNK MaybeStoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);

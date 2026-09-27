@@ -4,6 +4,7 @@
 #include "m2c_macros.h"
 #include "game/CreateTextWindow.h"
 #include "game/fn_800482D4.h"
+#include "game/GetLanguage.h"
 
 
 /* Real .data symbol at 0x80167B98, size 0x80 (32 pointers) - genuinely
@@ -50,8 +51,6 @@ void *MaybeGetGlobalStateField(void) {
  */
 void fn_80043D68(s32 arg0) {
     void *MaybeAllocViewportState();                    /* extern */
-
-    s32 GetLanguage();                             /* extern */
 
     M2C_UNK MarkSlotType2(void *);                 /* extern */
 

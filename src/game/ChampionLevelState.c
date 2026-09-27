@@ -968,12 +968,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             activeRecord = *(void **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-            /* Real disasm passes `activeSlot * 4` here, not `activeSlot`
-             * itself (the same register holding the +0x2BC byte offset
-             * computed just above) - functionally identical either way
-             * since GetLanguage ignores its argument entirely
-             * (see game/GetLanguage.c), kept faithful to the raw bytes. */
-            GetLanguage((s32) activeSlot * 4);
+            GetLanguage();
 
             if (ctx[0x8619] == 0 && (*(s32 *) ((u8 *) activeRecord + 8) & 0x1000)) {
                 ctx[0x8618] = 0;

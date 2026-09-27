@@ -168,7 +168,7 @@ void MaybeDismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
 
     u8 *ctx = (u8 *) ctx_;
 
-    GetLanguage(0);
+    GetLanguage();
 
     if (ctx[0x8619] == 0 && (activePad->trg & PAD_BUTTON_START)) {
         ctx[0x8618] = 0;
@@ -296,10 +296,9 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
      * (game/NopCluster_8000B678.c) are TRUE 100% 4-byte `blr` no-op stubs
      * taking NO arguments - these call sites' own local externs still
      * declare a PadSlot* param because the argument is genuinely passed
-     * (and silently ignored) at each real call site below, same
-     * established "callee ignores its argument" idiom as GetLanguage
-     * elsewhere in this project; kept faithful to the real call-site
-     * bytes rather than dropping the (harmless) argument. */
+     * (and silently ignored) at each real call site below; kept faithful
+     * to the real call-site bytes rather than dropping the (harmless)
+     * argument. */
     extern void Nop_8000B67C(PadSlot *pad);
     extern void Nop_8000B678(PadSlot *pad);
 

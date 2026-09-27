@@ -28,7 +28,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 65.19% (fuzzy)
+ * @note Match: 65.99% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own `ctx[0] == 8` draw case. Per the
  * data-side investigation already recorded in game/sweep_data/
@@ -208,7 +208,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = lbl_8029EC2C;
-        lang = GetLanguage(sum);
+        lang = GetLanguage();
         aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
         fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
@@ -218,7 +218,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         sum = aHalf + bHalf;
         pair[0] = (f32) sum;
         pair[1] = lbl_8029EC2C;
-        lang = GetLanguage(sum);
+        lang = GetLanguage();
         aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank2 * 4);
         fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1, lang,
                     lbl_8029EC30 * weights[0], (f32) aHalf, lbl_8029EC34, lbl_8029EC38);
@@ -226,16 +226,16 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
 
     if (IsScaleRecordActive(*(ScaleRecord **) (c + 0x85F4)) != 0) {
         s32 idx = fn_800063B4();
-        s32 lang1 = GetLanguage(idx);
+        s32 lang1 = GetLanguage();
         /* lbl_80166248 is a [6 languages][5-byte row] byte table read as
-         * [lang][5-byte row]: GetLanguage ignores its arg and returns
+         * [lang][5-byte row]: GetLanguage returns
          * g_gameSettings.language (0-5), and fn_800063B4() is a small column
          * selector (0-4, from g_levelData's byte @+0x85f0). This picks the idx-th
          * byte of the current language's 5-byte row. lbl_80166248 is now a clean
          * u8[32] (the [6][5] table + 2 pad bytes); the trailing float-like words
          * live in the separate u32 lbl_80166268 table (not read here). */
         u8 byteVal = lbl_80166248[lang1 * 5 + idx];
-        s32 lang2 = GetLanguage(0); /* real 2nd GetLanguage() call's arg is a leftover register value - the header confirms its own arg is genuinely unused, so this is semantically equivalent */
+        s32 lang2 = GetLanguage();
         fn_800A1BE0(*(ScaleRecord **) (c + 0x85F4), widget + 0x24,
                     lbl_801661D0[lang2 * 5 + idx], byteVal, lbl_8029EC10);
     }
