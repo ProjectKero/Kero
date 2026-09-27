@@ -139,7 +139,7 @@
  * ad-hoc triangle, so retail uses `vRef` (the diagonal's shared vertex,
  * a real point on the plane) in its place: computes
  * `t = (dot(buf, vRef) - dot(buf, ptA)) / dotND`, the 2 dot products
- * formed SEPARATELY then subtracted (matching game/fn_800CB3FC.c's own
+ * formed SEPARATELY then subtracted (matching game/FindLeafGroundHeight.c's own
  * GROUND_PROBE_QUAD_HEIGHT convention) - confirmed via ground-truth
  * disasm at game/fn_800CA310.c's own 2 real call sites
  * (0x800CA900-0x800CA97C, 0x800CABB4-0x800CAC30).

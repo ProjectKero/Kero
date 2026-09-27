@@ -35,7 +35,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
  * intersection search: `ptA` and `delta` (`ptB - ptA`, computed once by
  * the caller) together define a segment, and each candidate
  * GroundProbePlaneRecord (game/fn_800C99F0.h - same struct/array-offsets
- * as fn_800C99F0.c/fn_800CB3FC.c: `node+0x4c`/count `node+0x48` as
+ * as fn_800C99F0.c/FindLeafGroundHeight.c: `node+0x4c`/count `node+0x48` as
  * triangles, `node+0x50`/count `node+0x4a` as quads, vertex table at
  * `node+0x2d4`) is tested by solving for the segment parameter `t` where
  * the segment crosses that record's own plane
@@ -60,7 +60,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
  * sign-flip, same idiom as game/fn_800C99F0.c's own TestPointInTriangle/
  * TestPointInQuad, confirmed structurally identical here) are written
  * INLINE per call site rather than factored into shared helper functions
- * - per this exact cluster's own established lesson (game/fn_800CB3FC.c's
+ * - per this exact cluster's own established lesson (game/FindLeafGroundHeight.c's
  * own doc comment: a shared boolean-returning helper materializes its
  * result into a GPR and branches on THAT instead of branching directly
  * off the underlying `fcmpo`, unlike retail's own flat per-edge branches).
@@ -95,7 +95,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
  * `GroundProbePlaneRecord::quadFallbackFlags` bit 0 (see that field's own
  * doc comment in game/fn_800C99F0.h) - each retry re-derives a real flat
  * sub-triangle normal via game/ComputeTriangleNormal.c (same convention
- * as game/fn_800CB3FC.c's own GROUND_PROBE_QUAD_HEIGHT) and re-solves the
+ * as game/FindLeafGroundHeight.c's own GROUND_PROBE_QUAD_HEIGHT) and re-solves the
  * whole ray/segment-vs-plane intersection against THAT ad-hoc plane
  * (GROUND_PROBE_DOT_BUF_DELTA + GROUND_PROBE_RAY_TRI_T_FINISH) rather
  * than the quad record's own (averaged, non-planar-safe) stored normal -

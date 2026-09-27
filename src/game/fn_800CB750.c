@@ -14,7 +14,7 @@ extern const f32 lbl_8029F13C; /* -FLT_MAX - "no candidate yet" sentinel, same i
  * scratch struct (`{void *rec; f32 val; u16 tag;}`) the callee fills in on
  * success; the function's own r3 return is only ever null-tested here, the
  * real per-candidate data comes back through `scratch`. */
-extern s32 fn_800CB3FC(void *node, Vec *ptA, void *scratchOut);
+extern s32 FindLeafGroundHeight(void *node, Vec *ptA, void *scratchOut);
 
 /* Real record shape re-derived from disasm: retail keeps the running
  * "winner" as a plain 0xC-byte struct on the stack (immediately after the
@@ -37,7 +37,7 @@ struct fn_800CB750_Rec {
  *
  * Ground/ledge-probe search helper, same family as game/fn_800C98EC.c/
  * game/fn_800CAEE0.c. Walks `candidate`'s own singly-linked list (next
- * pointer @0x40) calling `fn_800CB3FC(node, ptA, &scratch)` per node. On a
+ * pointer @0x40) calling `FindLeafGroundHeight(node, ptA, &scratch)` per node. On a
  * hit, compares `|scratch.val - ptA->y|` against the running `winner`'s
  * same magnitude (smallest absolute delta from `ptA->y` wins) and keeps
  * whichever candidate wins. After the walk, if any candidate ever won,
@@ -56,7 +56,7 @@ s32 fn_800CB750(void *ctx, void *candidate, Vec *ptA, f32 *outVal) {
     while (node != NULL) {
         struct fn_800CB750_Rec scratch;
 
-        if (fn_800CB3FC(node, ptA, &scratch) != 0) {
+        if (FindLeafGroundHeight(node, ptA, &scratch) != 0) {
             if (fabsf(scratch.val - ptA->y) < fabsf(winner.val - ptA->y)) {
                 found = 1;
                 winner = scratch;

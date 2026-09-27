@@ -2,14 +2,14 @@
 #include <dolphin/mtx.h>
 #include "game/FindNearestOctreeNode.h"
 #include "game/OctreeNode.h"
-#include "game/fn_800CB3FC.h"
+#include "game/FindLeafGroundHeight.h"
 #include "game/fabsf.h"
 
 /**
  * @note Address: 0x800CAFAC
  * @note Size: 0x448
  *
- * Finds the leaf node below `node` (via fn_800CB3FC) whose result is
+ * Finds the leaf node below `node` (via FindLeafGroundHeight) whose result is
  * closest in height to `point`, testing only children whose XZ extent
  * contains `point`. Returns whether one was found; `out` holds it. MWCC
  * inlines the recursion three levels deep.
@@ -20,7 +20,7 @@ s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
     s32 i;
 
     if (OCTREE_IS_LEAF(node)) {
-        return fn_800CB3FC(node, point, out);
+        return FindLeafGroundHeight(node, point, out);
     }
     found = 0;
     tmp.dist = out->dist;

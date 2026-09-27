@@ -25,7 +25,7 @@ typedef struct GroundProbePlaneRecord {
     /* +0x00 */ u8 vtxIndex[4]; /* [0..2] used by the first array's
                                   * triangle test; all 4 used by the second
                                   * array's quad test */
-    /* +0x04 */ u16 kind; /* real field - confirmed via game/fn_800CB3FC.c's
+    /* +0x04 */ u16 kind; /* real field - confirmed via game/FindLeafGroundHeight.c's
                             * own disasm (0x800CB50C/0x800CB6FC): read as a
                             * plain u16 and copied verbatim into the caller's
                             * `FoundNodeResult.kind` on a match. Not read by
@@ -38,13 +38,13 @@ typedef struct GroundProbePlaneRecord {
                             * (averaged, non-planar-safe) `normal` fails,
                             * retries against 2 ad-hoc sub-triangles
                             * (v1,v2,v3 then v0,v1,v3 - same diagonal split
-                            * as game/fn_800CB3FC.c's own
+                            * as game/FindLeafGroundHeight.c's own
                             * GROUND_PROBE_QUAD_HEIGHT, but tried
                             * sequentially here rather than chosen by a
                             * single cross-product sign test). Only ever
                             * read by the quad array's own search (fn_800CA310,
                             * not yet independently landed), never by
-                            * fn_800C99F0/fn_800CB3FC. Bits 1-15 unconfirmed. */
+                            * fn_800C99F0/FindLeafGroundHeight. Bits 1-15 unconfirmed. */
     /* +0x08 */ u8 unk08[8]; /* unconfirmed */
     /* +0x10 */ Vec normal;
     /* +0x1C */ f32 d;
