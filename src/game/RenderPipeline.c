@@ -2081,7 +2081,7 @@ extern u8 lbl_8029BF98;
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 78.25% (fuzzy)
+ * @note Match: 85.67% (fuzzy)
  *
  * A generic "configure one TEV stage's slot option" dispatcher - `code`
  * (0-0x1E, dispatched via a real compiler-emitted jump table, confirmed
@@ -2220,7 +2220,7 @@ static inline BOOL IsZero(s32 val) {
 s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     RenderState *rs = &g_renderState;
     TevStageRecord *stage = &rs->tevStages[stageIndex];
-    u8 chanMask = 1 << stageIndex;
+    s32 chanMask = 1 << stageIndex;
     BOOL changed;
     s32 i;
 
@@ -2236,17 +2236,16 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        u8 lookup = (&lbl_8029BF90)[param & 0xF];
-        u8 rascMask = 0;
+        s32 lookup = (&lbl_8029BF90)[param & 0xF];
+        s32 rascMask = 0;
 
         changed = FALSE;
         if (IsZero(stageIndex) && IsZero(lookup)) lookup = 0xA;
 
         for (i = 0; (i + 1) <= 4; i++) {
             if ((entry[i] & ~1) == 8) {
-                u8 newVal = entry[i] + lookup - 8;
-                if ((&stage->colorInA)[i] != newVal) {
-                    (&stage->colorInA)[i] = newVal;
+                if ((&stage->colorInA)[i] != entry[i] + lookup - 8) {
+                    (&stage->colorInA)[i] = entry[i] + lookup - 8;
                     changed = TRUE;
                 }
             }
@@ -2270,17 +2269,16 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        u8 lookup = (&lbl_8029BF90)[param & 0xF];
-        u8 rascMask = 0;
+        s32 lookup = (&lbl_8029BF90)[param & 0xF];
+        s32 rascMask = 0;
 
         changed = FALSE;
         if (IsZero(stageIndex) && IsZero(lookup)) lookup = 0xA;
 
         for (i = 0; i < 4; i++) {
             if (IsZero(entry[i] & ~1)) {
-                u8 newVal = entry[i] + lookup;
-                if ((&stage->colorInA)[i] != newVal) {
-                    (&stage->colorInA)[i] = newVal;
+                if ((&stage->colorInA)[i] != entry[i] + lookup) {
+                    (&stage->colorInA)[i] = entry[i] + lookup;
                     changed = TRUE;
                 }
             }
@@ -2353,8 +2351,8 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_C0_A0: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        u8 lookup = (&lbl_8029BF90)[param & 0xF];
-        u8 rascMask = 0;
+        s32 lookup = (&lbl_8029BF90)[param & 0xF];
+        s32 rascMask = 0;
 
         changed = FALSE;
         if (IsZero(stageIndex) && IsZero(lookup)) lookup = 0xA;
