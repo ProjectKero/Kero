@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs);
+void SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs);
 
 #endif

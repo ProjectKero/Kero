@@ -68,20 +68,11 @@ void UpdateAmbientSoundChannel(void) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * RENAMED 2026-09-10: was GetAmbientSoundChannel, but this is not a
- * getter at all - it forwards (volume, fadeMs) straight through to
- * SetSoundChannelVolume for the ambient channel, discarding the
- * setter's return value at its only confirmed caller
- * (game/ActorEventHandlerCluster_80029FFC.c's OpForwardZeroTwoValues1, a
- * 0x30-byte trampoline). Testing whether this genuinely forwards 2 named
- * params to SetSoundChannelVolume (portable, well-formed C) rather
- * than relying on left-over caller-supplied r4/r5 through a narrower
- * declaration (which would be UB and non-portable) - both produce
- * identical PPC bytes for THIS function's own body, so only the
- * explicit-forwarding form is used here.
+ * Fades the ambient channel to `volume` over `fadeMs` (see
+ * SetSoundChannelVolume). The first parameter is unused.
  */
-s32 SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
-    return SetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, volume, fadeMs);
+void SetAmbientSoundChannelVolume(s32 unused, s32 volume, s32 fadeMs) {
+    SetSoundChannelVolume(g_ambientSoundChannelState[0].activeChannelPlus1 - 1, volume, fadeMs);
 }
 
 /**

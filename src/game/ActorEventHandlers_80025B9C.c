@@ -5832,10 +5832,8 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Forwards a hardcoded 0 plus 2 argSlots values (real pan/volume inputs,
- * forwarded 2 calls deep to SetSoundChannelVolume - see
- * game/AmbientSoundChannel.c) to the already-named
- * SetAmbientSoundChannelVolume, discarding its return value.
+ * Fades the ambient channel: SetAmbientSoundChannelVolume(0, volume,
+ * fadeMs) with the top two stack values.
  */
 void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

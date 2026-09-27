@@ -53,15 +53,11 @@ void ReleaseSoundChannel(s32 channel) {
 /**
  * @note Address: 0x800CD7EC
  * @note Size: 0x74
- * @note Match: 99.31% (fuzzy)
  *
  * Fades song `channel` to `volume` (0-256) over `fadeMs` milliseconds, if
- * it is playing; fading to 0 pauses it. Retail falls off the end without
- * a return value.
- *
- * NonMatching: retail forms the entry pointer in r3, this build in r4.
+ * it is playing; fading to 0 pauses it.
  */
-s32 SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs) {
+void SetSoundChannelVolume(s32 channel, s32 volume, s32 fadeMs) {
     SongBankEntry *entry = &g_songBankState.songTable[channel];
 
     if (entry->handle != SND_SEQ_ERROR_ID) {

@@ -1491,7 +1491,7 @@ config.libs = [
             Object(Matching, "game/fn_800CD54C.c"),
             Object(Matching, "game/sweep/sweep_800CD5B4.c"),
             Object(NonMatching, "game/SoundGroupStack.c"),
-            Object(NonMatching, "game/AcquireSoundChannel.c"),    # AcquireSoundChannel/ReleaseSoundChannel/SetSoundChannelVolume: despite the SoundChannel name, channel is really an index into the SAME SongBankEntry table (lbl_80269A00+0x464) game/SongBankTable.c already confirmed - entry->handle==-1 is the same allocation sentinel. Fixed 2 real struct-type bugs in SongBank.h: SongBankEntry.handle is really u32 not s32 (real handle==-1 checks compile via the addis+cmplwi 0xffff idiom, MWCC codegen for an unsigned compare against -1), field0/field1 are really u16 not s16 (caller loads via bare lhz, no sign-extend). AcquireSoundChannel/ReleaseSoundChannel: TRUE 100%. SetSoundChannelVolume: NonMatching, 20/29 words differ - a pure register-allocation tie-break (retail evacuates pan to r8 to free r4/r3 for the table-entry address computation; this compile keeps pan in r4 and uses r6/r7 instead). AcquireSoundChannel also writes 3 still-only-partially-understood fields (offsets 0xC/0x1A/0x1C relative to the entry) into a FindAndAllocateSoundObject request block - NOT the same SoundEventExtraParams struct dsp/DispatchSoundObjectEvent.c declares for a different caller (that struct ends 2 bytes short of this calls 0xE offset).
+            Object(Matching, "game/AcquireSoundChannel.c"),
             Object(Matching, "game/SongBankTable.c"),
             Object(NonMatching, "game/SetMusicStreamVolumeRamp.c"),  # 15/26 real word diffs, register-allocation tie - see file's own doc comment for what was tried.
             Object(Matching, "game/Nop_800CDA28.c"),
