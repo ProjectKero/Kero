@@ -1019,6 +1019,9 @@ game/MaybeInitGashaponState.c:
 game/RingBufferEntryHelpers.c:
 	.text       start:0x80074144 end:0x80074248
 
+game/fn_80074248.c:
+	.text       start:0x80074248 end:0x800742EC
+
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
 
