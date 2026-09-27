@@ -1133,20 +1133,9 @@ game/WeightedRollTable.c:
 game/VsSetupState.c:
 	.text       start:0x8007D6CC end:0x8007D718
 
-game/MaybeDrawVsSetupWizard.c:
-	.text       start:0x8007D718 end:0x8007E94C
-
-game/DrawVsSetupWizardItemTrackPanel.c:
-	.text       start:0x8007E94C end:0x8007F544
-
-game/MaybeUpdateVsSetupWizard.c:
-	.text       start:0x8007F544 end:0x800810F0
-
-game/VsSetupWizardHelpers.c:
-	.text       start:0x800810F0 end:0x80081414
-
-game/VsSetupStateCluster.c:
-	.text       start:0x80081414 end:0x80081D94
+game/VsSetupWizard.c:
+	.text       start:0x8007D718 end:0x80081D94
+	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
 game/MaybeUpdateSlideshowState.c:
 	.text       start:0x80082AB4 end:0x80082CAC
