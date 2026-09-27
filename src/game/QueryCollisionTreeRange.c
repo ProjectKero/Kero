@@ -29,22 +29,18 @@ inline BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *
     f32 maxSeed = lbl_8029ED58;
     Vec min;
     Vec max;
-    BOOL result;
 
     min.z = min.y = min.x = minSeed;
     max.z = max.y = max.x = maxSeed;
     fn_8012C5C4(node, &min, &max);
-    result = FALSE;
-    if (!(boxMax[0] < min.x) && !(boxMin[0] > max.x) && !(boxMax[1] < min.y) && !(boxMin[1] > max.y) &&
-        !(boxMax[2] < min.z) && !(boxMin[2] > max.z)) {
-        result = TRUE;
-    }
-    return result;
+    return !(boxMax[0] < min.x || boxMin[0] > max.x || boxMax[1] < min.y || boxMin[1] > max.y ||
+             boxMax[2] < min.z || boxMin[2] > max.z);
 }
 
 /**
  * @note Address: 0x800B7810
  * @note Size: 0x32C
+ * @note Match: 99.38% (fuzzy)
  *
  * Collects every enabled node at or below the sibling chain `node` whose
  * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.

@@ -336,17 +336,18 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x800C6080
  * @note Size: 0x438
- * @note Match: 98.89% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * See game/HolePreviewState.h for the full writeup of this function's real
  * mode-dispatch/timer/fade mechanism (was fn_800C6080).
  */
 void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
     s32 tick;
-    PadSlot *pad0;
     s8 stickX;
     s8 stickY;
+    PadSlot *pad0;
     u32 input;
+    u32 held;
     u8 worldCleared;
 
     for (tick = 0; tick < catchUpFrames; tick++) {
@@ -361,6 +362,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
 
         pad0 = state->pads[0];
         input = pad0->trg;
+        held = pad0->held;
 
         /* Same "accumulate stick tilt into a synthetic phantom-d-pad trg
          * bit" idiom as VsArenaSetupState.stickXAccum/stickYAccum. */
@@ -410,11 +412,11 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             state->stickYAccum -= 200;
         }
 
-        state->xHeld = (u8) ((pad0->held & PAD_BUTTON_X) != 0);
+        state->xHeld = (u8) ((held & PAD_BUTTON_X) != 0);
         if (state->xHeld == 0) {
             if (input & PAD_BUTTON_B) {
-                g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
             } else if (input & PAD_BUTTON_A) {
                 MaybePlayUISound(0x178);
                 switch (state->mode) {
@@ -426,17 +428,17 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                                && !(worldCleared & 0x40)) {
                         state->pendingAction = 2;
                     } else {
-                        g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
                         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                        g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
                     }
                     break;
                 case 1: /* VS Arena choice - the confirmed 19->20 edge */
-                    g_nextGameStateIndex = GAME_STATE_VS_ARENA;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_VS_ARENA;
                     break;
                 case 2: /* internal-only pending sentinel */
-                    g_nextGameStateIndex = GAME_STATE_LOADING;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                    g_nextGameStateIndex = GAME_STATE_LOADING;
                     break;
                 }
             } else if (input & 8) { /* down: move cursor toward mode 0 */
