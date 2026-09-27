@@ -123,27 +123,18 @@ typedef struct MTState {
 
 extern MTState g_mtState;
 
-extern f32 lbl_802A0058; /* 1/2^32 (real .sdata2 float, confirmed by reading it back from the DOL) - the classic MT19937 [0,1) scale */
-extern f64 lbl_802A0060; /* 2^52 (real .sdata2 double, confirmed by reading it back from the DOL) - the classic int-to-double bit-trick bias */
-
 /* Shared helper (not a real retail function - retail duplicates this
- * bit-trick inline at both of MTRandomFloat's own exit points, same as
+ * conversion inline at both of MTRandomFloat's own exit points, same as
  * its 2 siblings do for their own temper+return tails; factored out
  * here purely for readability since this file is already NonMatching). */
 static f32 MTTemperToFloat(u32 tempered) {
-    union {
-        u32 words[2];
-        f64 d;
-    } u;
-    u.words[0] = 0x43300000;
-    u.words[1] = tempered;
-    return (f32) (u.d - lbl_802A0060) * lbl_802A0058;
+    return (f32) tempered * 2.3283064e-10f;
 }
 
 /**
  * @note Address: 0x80141044
  * @note Size: 0x228
- * @note Match: 68.57% (fuzzy)
+ * @note Match: 70.28% (fuzzy)
  *
  * Same Mersenne Twister generator/state as MTRandom/MTRandomSmall (see
  * the file's top comment) - was previously unclaimed, ~43 call sites

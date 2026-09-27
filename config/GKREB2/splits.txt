@@ -3928,6 +3928,7 @@ game/Vec3MathUtils.c:
 
 game/RandomAndFloatSplitUtils.c:
 	.text       start:0x80141024 end:0x80141740
+	.sdata2     start:0x802A0058 end:0x802A0068
 
 game/HsvConversion.c:
 	.text       start:0x80141740 end:0x801419A8
