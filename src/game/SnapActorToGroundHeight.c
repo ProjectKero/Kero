@@ -17,7 +17,7 @@ extern f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B205
 /**
  * @note Address: 0x800B1B38
  * @note Size: 0x120
- * @note Match: 97.15% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
  * actor" (called by game/CourseSelectStateInit.c, game/LevelStateAttractMode.c,
@@ -79,9 +79,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
         candidate = lbl_8029ED50;
     }
 
-    *(u32 *) (probe + 0x4) = *(u32 *) (e + 0x38);
-    *(u32 *) (probe + 0x8) = *(u32 *) (e + 0x3c);
-    *(u32 *) (probe + 0xc) = *(u32 *) (e + 0x40);
+    *(Vec *) (probe + 0x4) = *(Vec *) (e + 0x38);
 
     bits = fn_800B0384(probe) & 3;
 
