@@ -631,12 +631,11 @@ TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj) {
  * @note Match: 100% (fuzzy)
  *
  * Binds texObjCache entry `texCacheIndex` to texture map `slot`, or
- * unbinds the slot for a negative index. Declared non-void with no return
- * statement, most likely an oversight in the original (perhaps copied from
- * SetTexObj, which does return the pointer): retail keeps r3 out of its
- * temporaries on both paths up to the blr, as MWCC does for a pending
- * return value; as `void`, the unbind path reuses r3. No caller reads the
- * result.
+ * unbinds the slot for a negative index. Like SetTexObj it returns the
+ * bound entry, but the unbind path has no return statement (an oversight
+ * in the original; no caller reads the result). Retail's codegen shows
+ * both: it keeps r3 free for a return value through the unbind path, and
+ * `return texObj` costs nothing because the entry is already in r3.
  */
 TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex) {
     RenderState *rs = &g_renderState;
@@ -648,6 +647,7 @@ TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex) {
             rs->texObjs[slot] = texObj;
             rs->texObjDirtyMask |= (1 << slot);
         }
+        return texObj;
     } else {
         g_renderState.texObjs[slot] = NULL;
     }
