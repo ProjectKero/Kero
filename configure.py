@@ -1049,7 +1049,7 @@ config.libs = [
             Object(Matching, "game/ForwardTwoValuesHandlerCluster_800CB970.c"),
             Object(Matching, "game/AmbientSoundChannel.c"),
             Object(Matching, "game/LoadSongBank.c"),
-            Object(NonMatching, "game/AmbientSoundChannel_2.c"),  # PlayAmbientTrack (was fn_800CC690): loads and starts an ambient/music track on a given channel slot - found while chasing the language-select screen's sound-effects path (called twice from GameBoot.c right after the language-select confirm). RESOLVED 2026-09-04: g_ambientSoundChannelState is really an 8-entry array (0x40/8), not the single-slot struct this file's own comment used to assume - now reconciled into one shared AmbientSoundChannelState type (include/game/AmbientSoundChannelState.h) used by both this file and game/AmbientSoundChannel.c. 12/57 raw diffs: fixed a real m2c misread (dedup check/cache used track[1] instead of track[0], see the function's own comment) that closed a field-offset mismatch; the remaining gap is a plain lwzu-addressing-mode register tie-break. Several sub-calls not landed themselves.
+            Object(Matching, "game/AmbientSoundChannel_2.c"),
             Object(NonMatching, "game/LoadAndPlayAmbientTrackFromDvd.c"),  # fn_800CC770 (0x800CC770, size 0x94): first-time decompile of a previously fully-unclaimed gap, address-contiguous sibling of PlayAmbientTrack above. Loads/starts a track via LoadDvdAssetEntry instead of that sibling's own streaming-decode path. See file's own top comment.
             Object(Matching, "game/StopAmbientTrack.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
