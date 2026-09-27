@@ -58,7 +58,6 @@ void fn_8012F710(Vec *src) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
- * @note Match: 88.72% (fuzzy)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.
@@ -94,7 +93,8 @@ void fn_8012F710(Vec *src) {
  */
 void FlushChannelState(void) {
     RenderState *rs = &g_renderState;
-    s32 dirty;
+    u32 dirty;
+    AlignedMtx44 mtx;
     s32 flags;
     u32 chanFlags;
     s32 i;
@@ -102,24 +102,22 @@ void FlushChannelState(void) {
     dirty = rs->dirtyChannelMask;
     if (dirty != 0) {
         if (dirty & 3) {
-            Mtx44 viewMtx; /* fn_801401E0 writes a full 4x4 (0x40 bytes) - Mtx (0x30) overflowed the stack here before this fix */
-
             fn_801402A8(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
-            fn_801401E0(viewMtx, rs->chanMtx[2]);
-            viewMtx[2][0] = -viewMtx[2][0];
-            viewMtx[2][1] = -viewMtx[2][1];
-            viewMtx[2][2] = -viewMtx[2][2];
-            viewMtx[2][3] = -viewMtx[2][3];
-            GXLoadPosMtxImm(viewMtx, 0);
+            fn_801401E0(mtx.m, rs->chanMtx[2]);
+            mtx.m[2][0] = -mtx.m[2][0];
+            mtx.m[2][1] = -mtx.m[2][1];
+            mtx.m[2][2] = -mtx.m[2][2];
+            mtx.m[2][3] = -mtx.m[2][3];
+            GXLoadPosMtxImm(mtx.m, 0);
             if (rs->mirrorReflection != 0) {
-                fn_8014257C(viewMtx, rs->chanMtx[2]);
-                viewMtx[2][0] = -viewMtx[2][0];
-                viewMtx[2][1] = -viewMtx[2][1];
-                viewMtx[2][2] = -viewMtx[2][2];
-                viewMtx[2][3] = -viewMtx[2][3];
-                viewMtx[3][0] = viewMtx[3][1] = viewMtx[3][2] = viewMtx[3][3] = 0.0f;
+                fn_8014257C(mtx.m, rs->chanMtx[2]);
+                mtx.m[2][0] = -mtx.m[2][0];
+                mtx.m[2][1] = -mtx.m[2][1];
+                mtx.m[2][2] = -mtx.m[2][2];
+                mtx.m[2][3] = -mtx.m[2][3];
+                mtx.m[3][0] = mtx.m[3][1] = mtx.m[3][2] = mtx.m[3][3] = 0.0f;
             }
-            GXLoadNrmMtxImm(viewMtx, 0);
+            GXLoadNrmMtxImm(mtx.m, 0);
             GXSetCurrentMtx(0);
             dirty &= ~3;
         }
@@ -140,10 +138,8 @@ void FlushChannelState(void) {
                 u32 bit = 1 << (i + 6);
 
                 if (flags & bit) {
-                    Mtx44 loopMtx; /* fn_801401E0 writes a full 4x4 (0x40 bytes) - Mtx (0x30) overflowed the stack here before this fix */
-
-                    fn_801401E0(loopMtx, rs->texMtx[i]);
-                    GXLoadTexMtxImm(loopMtx, mtxId, 0);
+                    fn_801401E0(mtx.m, rs->texMtx[i]);
+                    GXLoadTexMtxImm(mtx.m, mtxId, 0);
                     flags &= ~bit;
                 }
                 mtxId += 3;
@@ -157,10 +153,8 @@ void FlushChannelState(void) {
             rs->dttMtxDirtyMask = 0;
             for (i = 0; i < 0x14 && dttFlags != 0; i++) {
                 if (dttFlags & 1) {
-                    Mtx44 loopMtx; /* fn_801401E0 writes a full 4x4 (0x40 bytes) - Mtx (0x30) overflowed the stack here before this fix */
-
-                    fn_801401E0(loopMtx, rs->dttMtx[i]);
-                    GXLoadTexMtxImm(loopMtx, mtxId, 0);
+                    fn_801401E0(mtx.m, rs->dttMtx[i]);
+                    GXLoadTexMtxImm(mtx.m, mtxId, 0);
                 }
                 dttFlags >>= 1U;
                 mtxId += 3;
