@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
 #include "game/Actor.h"
@@ -84,30 +85,12 @@ void fn_80067514(s32 a, s32 b) {
 /**
  * @note Address: 0x800675CC
  * @note Size: 0xA0
- * @note Match: 98.50% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Allocates a new 3-byte actor (`AllocActor(3, a, -1)`), initializes
- * its subtype/extraData (`InitCtxSubtypeAndAllocExtraData(newActor,
- * 0x26)`), sets its state (`+0x24`) to 1, and stores `a` (the owner)
- * into its own `+0x50` back-pointer. Caches a derived Vec3 into the
- * new actor's own `+0x54/+0x58/+0x5c`: `owner`'s own position
- * (`+0x38/+0x3c/+0x40`) plus another owner-relative Vec3
- * (`+0x5c/+0x60/+0x64`, real meaning unconfirmed) scaled by `2.0f`
- * (`lbl_8029DDF0`) - hand-transcribed as Gekko paired-single asm (2x
- * `psq_l`/`ps_madds0`/a paired + a single-lane `psq_st`) to match
- * retail's exact instruction sequence, the same idiom this project's
- * other paired-single blocks use since m2c can't decode `ps_*` math.
- * Finally re-reads `owner` fresh (not the cached local - same "never
- * cache a live re-read" idiom this project's other siblings use) and
- * snaps it (not the new actor) to ground height via
- * `SnapActorToGroundHeight`, discarding its `BOOL` result (same as
- * this call's only other confirmed use elsewhere). Returns the new
- * actor.
- *
- * First-time decompile of a previously fully-unclaimed gap; real
- * struct/field names beyond the confirmed `Actor.extraData`/position
- * fields are unconfirmed - kept as raw offsets, same bar as this
- * project's other sibling clusters (game/fn_80052F14.c).
+ * Allocates a type-3 actor whose extra data (subtype 0x26, state 1)
+ * points back at its owner `a`, and records the owner's position plus
+ * twice its +0x5C vector at +0x54. Then snaps the owner to the ground and
+ * returns the new actor. Field names past the position are unconfirmed.
  */
 s32 fn_800675CC(s32 a) {
     Actor *newActor = AllocActor(3, (u32) a, -1);
@@ -120,28 +103,7 @@ s32 fn_800675CC(s32 a) {
     *(s32 *) (extra + 0x50) = a;
 
     owner = *(u8 **) (extra + 0x50);
-    {
-        register void *pExtra = extra;
-        register void *pOwner = owner;
-        volatile const f32 *pScale = lbl_8029DDF0; /* volatile-through-pointer
-                                                      * read defeats MWCC's own
-                                                      * compile-time constant-
-                                                      * folding of this same-TU
-                                                      * visible initializer, same
-                                                      * idiom as game/
-                                                      * Mtx44Mtx33Convert.c. */
-        register f32 scale = *pScale;
-        asm {
-            psq_l f3, 0x5c(pOwner), 0, 0
-            psq_l f1, 0x38(pOwner), 0, 0
-            psq_l f2, 0x64(pOwner), 1, 0
-            psq_l f0, 0x40(pOwner), 1, 0
-            ps_madds0 f3, f3, scale, f1
-            ps_madds0 f2, f2, scale, f0
-            psq_st f3, 0x54(pExtra), 0, 0
-            psq_st f2, 0x5c(pExtra), 1, 0
-        }
-    }
+    ScaleAddVec((Vec *) (extra + 0x54), (Vec *) (owner + 0x5C), lbl_8029DDF0[0], (Vec *) (owner + 0x38));
     owner = *(u8 **) (extra + 0x50);
 
     SnapActorToGroundHeight(owner);
