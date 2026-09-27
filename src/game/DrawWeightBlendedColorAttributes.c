@@ -26,7 +26,7 @@
 /**
  * @note Address: 0x800A63DC
  * @note Size: 0xB2C
- * @note Match: 92.38% (fuzzy)
+ * @note Match: 93.59% (fuzzy)
  *
  * Registers `weightCount` (arg2) weight-index arrays (GX_ARRAY 9/0xA,
  * plus 0xB when `extraColor` (arg3) is set) over `ctx->0x2D4`'s own
@@ -46,21 +46,31 @@
  * struct names beyond the confirmed offsets are unconfirmed, and the
  * many spill/reload round-trips through this many inlined vertex writes
  * are not expected to land register-exact on a first pass.
+ *
+ * 92.38% -> 93.59%: the `arrays = *(u8**)(c+0x2D4)` cache at the top
+ * was a real bug, not just a style choice - retail re-reads `c->0x2D4`
+ * fresh at each of its 4 uses (GXSetArray x3 plus the weight-array
+ * loop), never caching it in a register across the intervening
+ * GXSetArray calls. Inlined the read at each site instead. Remaining
+ * ~474/721 word diffs are a real, not-yet-closed register-pressure gap
+ * (this function needs 7 non-volatile registers, r25-r31, where retail
+ * needs only 6, r26-r31 - `weightCount` lands in r31 here instead of
+ * retail's sequential r28) - tried merging triCount/quadCount into one
+ * shared local (regressed, reverted), not chased further this pass.
  */
 void DrawWeightBlendedColorAttributes(void *ctx, s32 node, s32 weightCount, s32 extraColor) {
     u8 *c = (u8 *) ctx;
-    u8 *arrays = *(u8 **) (c + 0x2D4);
     s32 i;
     u8 triCount, quadCount;
     u8 *vtx;
 
-    GXSetArray(9, arrays, 0x24);
-    GXSetArray(0xA, arrays + 0xC, 0x24);
+    GXSetArray(9, *(u8 **) (c + 0x2D4), 0x24);
+    GXSetArray(0xA, *(u8 **) (c + 0x2D4) + 0xC, 0x24);
     if (extraColor != 0) {
-        GXSetArray(0xB, arrays + 0x14, 0x24);
+        GXSetArray(0xB, *(u8 **) (c + 0x2D4) + 0x14, 0x24);
     }
     for (i = 0; i < weightCount; i++) {
-        GXSetArray(i + 0xD, arrays + 0x18 + i * 4, 0x24);
+        GXSetArray(i + 0xD, *(u8 **) (c + 0x2D4) + 0x18 + i * 4, 0x24);
     }
 
     triCount = *(u8 *) (c + node + 0x54);
