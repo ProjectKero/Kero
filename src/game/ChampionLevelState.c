@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
@@ -154,7 +155,6 @@ extern const f32 lbl_8029C96C;
 
 
 
-extern BOOL g_resetButtonPressed;
 
 
 

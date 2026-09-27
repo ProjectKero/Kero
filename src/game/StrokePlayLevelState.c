@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "main.h"
 #include "game/ModelAsset.h"
 #include "game/SfxBank.h"
 #include "game/StateAssetTable.h"
@@ -141,7 +142,6 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
     }
     if ((pad->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
             == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
-        extern BOOL g_resetButtonPressed;
         g_resetButtonPressed = TRUE;
         return 0;
     }

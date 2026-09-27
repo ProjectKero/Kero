@@ -32,8 +32,6 @@
 #include "game/TextureCacheEntry.h"
 #include "main.h"
 
-extern BOOL g_resetInProgress;
-extern BOOL g_resetButtonPressed;
 /* real global pad-state cache, mirrored right after every UpdatePadSystem
  * call - see game/MainLoop.c's own `g_padStatus = padStatus;` for the
  * confirmed twin pattern this one follows. */
@@ -84,30 +82,17 @@ extern s32 g_frameUpdateSuspended;
 /* Real per-loading-stage-machine result cache for InitPadRumbleChannelTable - a genuinely
  * separate global from g_frameUpdateSuspended above, confirmed via the same
  * relocation ground truth (only case 8's store resolves here). */
-/* CONFIRMED via direct DOL byte read (.sdata2:0x8029C8A0, u16 = 0x0102):
- * a packed {1, 2} byte pair, the same shape as
- * MaybeUpdateLanguageSettingScreen's local codes array, but a
- * SEPARATE compile-time copy at a different address, genuinely a "confirm"
- * MESSAGE ID for each language choice (message #1 vs #2, passed straight
- * into SetGameLanguage(u8 messageId)), not a language code itself. Typed
- * here as a 2-element array wrapped in a struct (LanguageConfirmMessageIdPair)
- * rather than a bare `u16`: retail copies this global into the local
- * `languageCode` with a single 16-bit `lhz`/`sth` pair (confirmed via
- * disasm) - a plain `u8[2]` local can't reproduce that (arrays aren't
- * assignable in C, forcing a real `memcpy` call retail never makes,
- * confirmed by testing it: fuzzy match 98.86% -> 95.77%), but a struct
- * wrapping the array IS assignable via `=` and compiles to the same single
- * lhz/sth pair as a bare u16 would - while still exposing a real indexable
- * `.codes[cursor]` array field at the read site below, instead of a
- * `*((u8*)&languageCode + cursor)` pointer-cast reinterpretation. */
-typedef struct { u8 codes[2]; } LanguageConfirmMessageIdPair;
-extern LanguageConfirmMessageIdPair g_bootLanguageConfirmMessageIds;
-extern const f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte read (.sdata2:0x8029C8AC) - passed as SetCopyClearParams's 2nd (f32 b) argument, confirmed via game/RenderPipelineState.c's own SetCopyClearParams body to be a depth-clear scale (multiplied by lbl_8029FDF4 to produce g_renderState.clearZValue); 1.0 = full/far-plane depth clear at every call site in this file and game/MainLoop.c */
+
+/* The language each boot language-select choice sets (cursor 0 -> 1,
+ * cursor 1 -> 2). Wrapped in a struct so the local copy is one
+ * assignment, as in retail. */
+typedef struct { u8 codes[2]; } LanguageCodePair;
+static const LanguageCodePair sLanguageCodes = {{1, 2}};
 
 /**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
- * @note Match: 99.10% (fuzzy)
+ * @note Match: 99.87% (fuzzy)
  *
  * Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second
@@ -174,146 +159,9 @@ extern const f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL b
  * +0x28 and +0xC0, and after +0x2E31F1) are never read or written by
  * this file and remain unconfirmed.
  *
- * UPDATED: was missing -use_lmw_stmw on (fixed - now cflags_base default
- * project-wide, closes a whole-function register-cascade this caused).
- * Also found and fixed several real bugs along the way:
- * - FlushTextRingSegment1(languageMenuTextureCache)/FlushTextRingSegment2(splashTextureCache) were called with
- *   zero args, but retail's disasm shows both real bodies (game/Message.c)
- *   still get languageMenuTextureCache/splashTextureCache passed as dead arguments at this - their ONLY -
- *   call site project-wide. Since there's no other caller to conflict
- *   with, game/Message.h's own declarations now take a real (ignored)
- *   `void *unused` parameter matching this call site exactly, rather than
- *   keeping a `void(void)` header declaration plus a function-local
- *   shadowing extern here just to reconcile the mismatch.
- * - SetCopyClearParams(3, 0, kTextClearDepthScale) had its 2nd/3rd arguments
- *   SWAPPED versus the real signature `(u32 clearMode, f32 b, s32 c)` (see
- *   game/RenderPipelineState.h) - this forced an unwanted float<->int
- *   conversion (fctiwz+stfd+lwz) that retail doesn't have; fixed to
- *   SetCopyClearParams(3, kTextClearDepthScale, 0), matching every other call site
- *   of this function project-wide (game/MainLoop.c, game/main.c,
- *   game/DiscErrorMessage.c).
- * - This file's two `if (X == 0)` render-suppression guards, and the case-2
- *   `>=`-vs-`<` completion check's C shape (rewritten from an early
- *   `if (<) break;` to a wrapping `if (>=) { ... }`, matching case 10's
- *   already-correct shape and eliminating a redundant double bounds-check
- *   the compiler otherwise emitted for the switch).
- * - The guard checks were conflated with an unrelated global: confirmed via
- *   relocation ground truth (raw_bytes_match, not the mnemonic-only diff
- *   that missed this) that they resolve to g_frameUpdateSuspended - the same global
- *   game/MainLoop.c's own identical guard uses - not g_padRumbleChannels, which is
- *   a genuinely separate InitPadRumbleChannelTable result cache only case 8 touches.
- * - `cardState->languageMenu.cursor` is a real signed (s8) sentinel reset
- *   to -1, not an unsigned 0xFF - confirmed via retail's `li r0,-1`
- *   (0xFFFF-immediate) vs the wrong-typed write's `li r0,0xFF`
- *   byte-for-byte difference at the reset site, plus a matching `extsb`
- *   at the later read site.
- * - `elapsedSeconds`'s u32-retrace-count difference needs an explicit
- *   `(s32)` cast before the `(f32)` cast - confirmed by retail's `xoris`
- *   sign-flip step in its u32-to-double magic-constant conversion, which a
- *   bare unsigned conversion doesn't emit; matches the already-confirmed
- *   `s32 elapsed` typing of the identical retrace-diff idiom in
- *   game/MainLoop.c.
- *
- * These fixes took raw_bytes_match from 206 raw diffs (1092 vs retail's
- * 1084 bytes) down to 71 raw diffs at the CORRECT 1084 byte size - stmw/lmw
- * now save/restore the exact same r25-r31 range retail does (was r24-r31,
- * one register too many).
- *
- * UPDATED (decomp-permuter, fresh genetic-mode pass): moving `tableOffset`'s
- * own declaration to the TOP of the locals list (before `saveBlob`) took
- * fuzzy match 97.58% -> 97.88%, real object rebuild confirmed (not just the
- * standalone permuter score - relocations differ between the two, so this
- * was cross-checked via a real `ninja build/GKREB2/report.json` + register-
- * range sanity check on the linked .o). This is a DIFFERENT declaration
- * than the one point 1 below already ruled out (that testing only tried
- * repositioning `cardState`'s own declaration, never `tableOffset`'s) - so
- * the "not sensitive to declaration order" conclusion below is now known to
- * be narrower than originally stated: true for `cardState`, not for
- * `tableOffset`. The same permuter pass's genetic mode also produced a
- * higher-scoring but INVALID candidate (aliased `cardState` into a new local
- * across the whole switch body) that silently regressed stmw/lmw back to
- * the wrong r24-r31 range - confirmed broken by direct register-range
- * inspection of the standalone-compiled candidate, not landed.
- *
- * UPDATED (decomp-permuter, genetic-mode pass, 2026-09-13): moving `done`'s
- * own declaration up next to `saveBlob` (ahead of `cardState`), combined
- * with swapping the initial `tableOffset = BOOT_STAGE_SPLASH;` /
- * `g_resetInProgress = 0;` statement order, took fuzzy match 97.88% ->
- * 98.86% and raw_bytes_match from 55 real differences down to 22 (real
- * object rebuild confirmed via `ninja build/GKREB2/report.json` +
- * `elfutil.diff_symbol(..., full=True)`, not just the standalone permuter
- * score). This is the SAME statement swap an earlier non-genetic run tried
- * alone (see the rejected-595 note this replaces) and found to scramble
- * the initial zeroing block's relocations - pairing it with `done`'s
- * declaration move fixes that: the rebuilt diff confirms the whole zeroing
- * block (g_resetInProgress/g_resetButtonPressed/g_retraceCount/
- * g_frameStartRetraceCount/g_resetHandled stores) now matches retail's
- * real order exactly, with no scrambling - the earlier rejection was
- * specific to the swap in isolation, not to reaching this ordering at all.
- * A ~28.7k-iteration genetic-mode permuter run (3rd overall on this
- * function, following the two pre-genetic runs below) found this
- * candidate at iteration 170-ish and then plateaued (best score 170 vs the
- * prior runs' 595-730), confirmed via a 483s stall with no further
- * improvement - the residual below is now confirmed closed under genetic
- * mode too, not just the earlier plain mode.
- *
- * The remaining gap (down from 71 raw diffs before the tableOffset fix, 55
- * before the done/tableOffset-swap fix just above) is a genuinely chased,
- * not-further-reducible register-allocation/scheduling residual, confirmed
- * via 2 full pre-genetic decomp-permuter runs (~28k combined iterations,
- * -j 8 --stop-on-zero --best-only) plus the genetic-mode run above (~28.7k
- * iterations) plus ~25 manual C-shape variants, breaking down into 3
- * independent pieces - every one of the current 22 raw_bytes_match
- * differences accounted for by these 3 plus the anonymous-vs-named
- * constant/table gap below, none unexplained:
- * 1. A pure register-NUMBER rotation, not a count mismatch: our compile
- *    already uses the exact same r25-r31 role set as retail (jump-table
- *    byte offset, cardState pointer, done flag, tableOffset, &g_screenFadeOverlay
- *    cache, cardState's upper-immediate cache for the 0x2E31F0 access, and
- *    the 0x4330 float-conversion constant) but with 4 of the 7 roles
- *    rotated onto different specific register numbers than retail (e.g.
- *    cardState in r27 here vs r26 in retail). Confirmed NOT sensitive to
- *    `cardState`'s own local-declaration textual order the way
- *    game/ReleaseAllPoolNodesInArray.c's tie was (tried moving the
- *    cardState-derived alias's declaration to every position in the locals
- *    list, eliminating it entirely by typing `cardState` itself as `u8*`
- *    instead of `void*`, and - later - giving it a real `BootCardState*`
- *    struct type with named fields instead of raw offset casts: same
- *    rotation every time, but also confirmed ZERO regression from the
- *    struct retype, so `cardState` is kept struct-typed for readability) -
- *    see the two declaration-order moves above (`tableOffset`, `done`)
- *    that DID help, without touching this rotation.
- * 2. `g_resetInProgress = 1;` immediately followed by `if (!g_resetHandled)`
- *    inside the loop's reset-button handling (a SEPARATE site from the
- *    initial zeroing block the fix above touches): retail's compile stores
- *    g_resetInProgress THEN reloads g_resetHandled (both through r0,
- *    store-then-reload); ours reloads g_resetHandled FIRST (hoisted a load
- *    ahead of an independent store, using r0 for the load and r3 for the
- *    store) - a pure instruction-scheduling choice between 2 provably-
- *    independent globals, not reproducible by reordering the (already
- *    source-correct) statements themselves.
- * A separate, already-documented-elsewhere residual also touches this
- * function: `elapsedSeconds`'s u32-to-float magic constant resolves to
- * this TU's own anonymous pooled double instead of retail's real named
- * global (lbl_8029C8B8, .sdata2, confirmed via symbols.txt) - the exact
- * same class of gap as game/FloatSplitUtil.c's own documented one. Tried
- * that file's same fix here too (a real union-based hi=0x43300000/
- * lo=diff^0x80000000/result=u.d-lbl_8029C8B8 reconstruction of retail's
- * confirmed real technique) - regressed badly (1072 bytes, 267 raw diffs),
- * consistent with FloatSplitUtil.c's own note that MWCC's fp_contract
- * fusion of the double-subtract-then-narrow is sensitive to source shape
- * in a way not reverse-engineered there either; reverted to the plain
- * cast. The `tableOffset` switch's own dispatch table now resolves to
- * retail's real named `jumptable_8016472C` (fixed 2026-09-24 - see
- * kero_switch_jumptable_ceiling_is_fixable memory; this file's own
- * jump table sits in its own claimed splits.txt sub-range, physically
- * split out of game/GameStates.c), closing 2 of the previously-22 real
- * diffs (now 20) - the register-scheduling and magic-double residuals
- * above remain. The previously-
- * documented `lbzu`-vs-`lbz` opcode tie on the `g_screenFadeOverlay.kind`
- * check is no longer present in the diff as of the ScreenFadeOverlay
- * struct/fuse work landed separately (both sides now emit `lbzu`) -
- * resolved incidentally, not by this fix. */
+ * Remaining gap: which of r29/r30 holds `&g_screenFadeOverlay` versus
+ * `cardState + 0x2E0000` (a register tie).
+ */
 void RunBootSequence(void) {
     BootStage tableOffset;
     void* saveBlob;
@@ -322,7 +170,7 @@ void RunBootSequence(void) {
     PadSlot* pad;
     TextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/TextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
     TextureCacheEntry splashTextureCache;
-    LanguageConfirmMessageIdPair languageCode;
+    LanguageCodePair languageCode;
     f32 elapsedSeconds;
     f32 elapsedAccum;
     f32 targetSeconds;
@@ -332,7 +180,7 @@ void RunBootSequence(void) {
     elapsedAccum = 0.0f;
     done = FALSE;
     g_resetButtonPressed = 0;
-    languageCode = g_bootLanguageConfirmMessageIds;
+    languageCode = sLanguageCodes;
     g_retraceCount = 0;
     g_frameStartRetraceCount = 0;
     g_resetHandled = FALSE;
@@ -368,7 +216,7 @@ void RunBootSequence(void) {
         }
 
         if (g_frameUpdateSuspended == 0) {
-            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, kTextClearDepthScale, 0);
+            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
         }
 
         pad = UpdatePadSystem(0);

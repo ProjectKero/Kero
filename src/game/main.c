@@ -23,10 +23,10 @@ void main(void)
     OSPanic("main.c", 46, "End of KeroKeroKingDX");
 }
 
-BOOL g_resetInProgress;
+volatile BOOL g_resetInProgress;
 BOOL g_resetButtonPressed;
 static u32 unk_8029C054;
-BOOL g_resetHandled;
+volatile BOOL g_resetHandled;
 static u32 unk_8029C05C;
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is

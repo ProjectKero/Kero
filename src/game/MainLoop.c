@@ -22,8 +22,6 @@
 #include "game/MTRandom.h"
 #include "main.h"
 
-extern BOOL g_resetInProgress;
-extern BOOL g_resetButtonPressed;
 
 
 /* real Mersenne Twister RNG, see game/MTRandom.c - ticked once per frame here (result discarded) to keep advancing regardless of whether anything explicitly requests a random value */

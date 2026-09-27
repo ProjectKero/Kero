@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-extern BOOL g_resetHandled;
+extern volatile BOOL g_resetInProgress;
+extern BOOL g_resetButtonPressed;
+extern volatile BOOL g_resetHandled;
 
 #endif /* _MAIN_H */
