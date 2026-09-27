@@ -136,6 +136,9 @@ def main():
     for _, n in decls:
         if re.search(r'&\s*%s\b|\b%s\s*\[' % (n, n), text):
             sys.exit('%s: %s is used by address or index' % (unit, n))
+        # an inline asm operand like `lfs f1, NAME(r0)` can't take a literal
+        if re.search(r'\b%s\s*\(\s*r\d+\s*\)|\b%s@' % (n, n), text):
+            sys.exit('%s: %s is used as an asm operand' % (unit, n))
 
     addrs = sorted((syms[n][1], syms[n][2], n) for _, n in decls)
     start = addrs[0][0]

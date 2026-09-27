@@ -12,7 +12,10 @@ constant into one unit core, and classifies each core:
   FUSE        its functions span several address-contiguous src units -
               fuse them (`python tools/elfutil.py fuse ...`), then literalize
   DECOMPILE   some of its functions are still auto-split asm - land them first
-  SPLIT       other src units sit between its functions
+  SPLIT       its functions span different libraries - a bad join to check
+
+A unit's .text is contiguous, so a FUSE list includes src units sitting
+between the pool's users even when they use no float constant.
 
 A core whose constants are already literals (the unit owns the pool range)
 is reported as DONE and left out unless --all.
@@ -142,7 +145,13 @@ def main():
             for a, b, u in inside:
                 gaps |= a > covered
                 covered = max(covered, b)
-            kind = "SPLIT" if between else ("DECOMPILE" if gaps else "FUSE")
+            # a unit's .text is contiguous, so src units between its
+            # fragments are part of it too (they just use no float constant)
+            units = sorted({u for a, b, u in inside})
+            if len({u.split("/")[0] for u in units}) > 1:
+                kind = "SPLIT"  # spans libraries: a bad join, not one unit
+            else:
+                kind = "DECOMPILE" if gaps else "FUSE"
         if done:
             kind = "DONE"
         rows.append((kind, len(core["consts"]), units, addrs))
