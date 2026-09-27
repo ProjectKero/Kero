@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-extern char *g_languagePreviewStrings[];
+extern char *g_languagePreviewStrings[5];
 
 #endif

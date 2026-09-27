@@ -627,7 +627,7 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 97.27% (fuzzy)
+ * @note Match: 97.70% (fuzzy)
  *
  * Draws the language-select menu (see UpdateLanguageSelectMenu): each
  * choice's panel and label faded in by its highlight scale, each choice's
@@ -636,16 +636,16 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * quads and, once a choice is highlighted, that language's preview
  * sentence from g_languagePreviewStrings.
  *
- * NonMatching: `cursor` and `i` take each other's registers, and retail's
- * frame is 0x10 bytes larger.
+ * NonMatching: retail sets up DrawText's string pointer before its
+ * 0xFFFF color, and the float literals aren't yet pooled as retail's.
  */
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
+    s32 i;
     s32 cursor = menuState->cursor;
     u8 *blobPtr;
     u8 *sub;
     TexturedRect *bgRects;
     TexturedRect *choiceRects;
-    s32 i;
 
     DrawFullscreenGradientQuad(0xFF, 0xFF);
     BindTextTexture(cache->boundIndex);
