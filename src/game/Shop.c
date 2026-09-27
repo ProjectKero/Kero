@@ -1666,8 +1666,8 @@ void MaybeInitShopState(void) {
         u16 count = M2C_FIELD((void *) g_renderSlotHandleTable[0], u16 *, 0x14);
         void *item = (u8 *) g_scene->shapeTable + count * 8;
         void *texIdHolder = M2C_FIELD(item, void **, 8);
-        void *messageTexCacheBase = g_renderState.messageTexCacheBase;
-        void *texCacheEntry = GetTextureCacheSlot(messageTexCacheBase, M2C_FIELD(texIdHolder, u16 *, 0x2E));
+        void *texBindingCache = g_renderState.texBindingCache;
+        void *texCacheEntry = GetTextureCacheSlot(texBindingCache, M2C_FIELD(texIdHolder, u16 *, 0x2E));
         u8 alpha;
 
         M2C_FIELD(texCacheEntry, f32 *, 0x14) = 0.1f;

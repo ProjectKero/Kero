@@ -81,7 +81,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
                 void *chain = *(void **) ((u8 *) ctx + 4);
                 void *entry = *(void **) ((u8 *) chain + 8);
                 u16 texId = *(u16 *) ((u8 *) entry + 0x2e);
-                void *slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, texId);
+                void *slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
 
                 if (slot != NULL && *(u8 *) ((u8 *) slot + 0x1e) != 0) {
                     void *field = *(void **) ((u8 *) obj + 0x118);

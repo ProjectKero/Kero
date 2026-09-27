@@ -192,7 +192,7 @@ void AttachMessageTextureCacheEntry(FadeState *fadeState, TextureCacheEntry *ent
             fn_8012D7E0(entry, 1, 0x410);
         }
         rs = &g_renderState;
-        slot = GetTextureCacheSlot(rs->messageTexCacheBase, entry->boundIndex);
+        slot = GetTextureCacheSlot(rs->texBindingCache, entry->boundIndex);
         (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[5] = 2;

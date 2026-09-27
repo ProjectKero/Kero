@@ -90,7 +90,7 @@
 #include "game/AllocCountedWordArray.h"
 #include "game/AllocStreamBuffer.h"
 #include "game/AllocTaskManager.h"
-#include "game/SetMessageTexCacheBase.h"
+#include "game/SetTexBindingCacheBase.h"
 #include "game/SetTexCacheBase.h"
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
@@ -1091,7 +1091,7 @@ void MaybeResetScene(void *scene) {
  * and `g_scene+0x10` as the shared pool-node list head (the same
  * 2 globals game/PoolNodeList.c/ReleasePoolNode.c read), and forwards
  * the +0x50/+0x54 array pointers into the message-channel globals via
- * SetMessageTexCacheBase/116C.
+ * SetTexBindingCacheBase/116C.
  *
  * Finally builds a default full-viewport render/UI widget sub-struct at
  * `g_scene+0x70` (identical call sequence to
@@ -1182,7 +1182,7 @@ Scene *InitScene(void) {
 
         SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);
-        SetMessageTexCacheBase(am->field0x50);
+        SetTexBindingCacheBase(am->field0x50);
         SetTexCacheBase(am->field0x54);
 
         memset(&am->views[0], 0, 0x3A0);

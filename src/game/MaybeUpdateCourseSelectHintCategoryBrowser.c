@@ -45,7 +45,7 @@ void ToggleFuvObject(CourseSelectState *state, s32 id) {
 
             if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                 *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
-                    *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, tex) + 0x20) + 8);
+                    *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, tex) + 0x20) + 8);
             }
         } else if (obj != NULL) {
             obj->flags &= ~FUV_OBJECT_HIDDEN;

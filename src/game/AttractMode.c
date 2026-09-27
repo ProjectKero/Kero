@@ -2378,7 +2378,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                     }
                     src = lbl_8016E7B0 + (slot5 * 4);
                     while (j < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetTextureCacheSlot(g_renderState.messageTexCacheBase, M2C_FIELD(cursor, u16 *, 0xE));
+                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, M2C_FIELD(cursor, u16 *, 0xE));
                         j += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];

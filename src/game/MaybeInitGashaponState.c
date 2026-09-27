@@ -164,7 +164,7 @@ void MaybeInitGashaponState(void) {
     if (g_renderSlotHandleTable[0] != 0) {
         void *slotRec = (void *) g_renderSlotHandleTable[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
-        void *base = g_renderState.messageTexCacheBase;
+        void *base = g_renderState.texBindingCache;
         void *sub = scene->shapeTable->entries[idx].shape;
         u16 texId = *(u16 *) ((u8 *) sub + 0x2E);
         void *cacheSlot = GetTextureCacheSlot(base, texId);

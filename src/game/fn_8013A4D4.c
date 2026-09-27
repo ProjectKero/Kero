@@ -23,7 +23,7 @@
  * into that entry's own +0x20 field. Otherwise builds a 0x48-byte
  * scratch "texSetupCtx" record (real field names/full shape
  * unconfirmed - same struct game/ResetFontAtlas.c's own
- * AppendTextureCacheEntryIndex(messageTexCacheBase, texSetupCtx) call takes) with a
+ * AppendTextureCacheEntryIndex(texBindingCache, texSetupCtx) call takes) with a
  * handful of fixed default fields plus `d` at its own +0x30, calls
  * AppendTextureCacheEntryIndex(b, &record), and stores the result into the slot.
  * Finishes by setting `a->unk24` to 1 and OR-ing bit `c` into

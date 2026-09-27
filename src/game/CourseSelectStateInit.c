@@ -234,7 +234,7 @@ void MaybeInitCourseSelectState(void) {
     if (g_renderSlotHandleTable[1] != 0) {
         s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[1], 0);
         if (idx >= 0) {
-            u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, idx);
+            u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, idx);
             f32 blend = lbl_8029D384 - lbl_8029D3A0;
             u8 byteVal = (u8) (s32) (lbl_8029D3DC * blend);
             *(f32 *) (slot + 0x14) = lbl_8029D3A0;
@@ -247,7 +247,7 @@ void MaybeInitCourseSelectState(void) {
     if (g_renderSlotHandleTable[0x1D] != 0) {
         s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[0x1D], 0);
         if (idx >= 0) {
-            u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, idx);
+            u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, idx);
             state->msgTexCacheSlot = slot;
             state->field0x1BC = *(s16 *) (*(u8 **) (slot + 0x20) + 8);
         }
@@ -315,7 +315,7 @@ void MaybeInitCourseSelectState(void) {
 
                 if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                     *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
-                        *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, tex) + 0x20) + 8);
+                        *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, tex) + 0x20) + 8);
                 }
             } else if (obj != NULL) {
                 obj->flags &= ~FUV_OBJECT_HIDDEN;

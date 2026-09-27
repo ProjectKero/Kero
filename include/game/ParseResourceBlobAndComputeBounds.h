@@ -20,7 +20,7 @@ typedef struct ParsedBlobHeader {
     void **extraTable;             /* 0x0C - recordTable + recordCount, only set if extraCount != 0 */
     u8 unk10[0x48];
     u16 texCacheGeneration;          /* 0x58 - RenderState.texCacheBase array's own +4 word, truncated to u16 (see below) */
-    u16 messageTexCacheGeneration;     /* 0x5A - RenderState.messageTexCacheBase array's own +4 word, truncated to u16 */
+    u16 messageTexCacheGeneration;     /* 0x5A - RenderState.texBindingCache array's own +4 word, truncated to u16 */
 } ParsedBlobHeader; /* size 0x60 */
 
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB);

@@ -50,7 +50,7 @@ extern const f32 lbl_8029ED20;
  * 3. The first time `queue->unk8` (s16) is still negative (the
  *    fn_800AE208-stamped -1 sentinel), resolves and caches a
  *    message-texture-cache slot index into it via
- *    `GetTextureCacheSlot(RenderState.messageTexCacheBase,
+ *    `GetTextureCacheSlot(RenderState.texBindingCache,
  *    GetIndirectArrayField0x8(7))`.
  * 4. Resets an embedded render-pipeline sub-struct at +0x28 via
  *    `fn_8013069C`.
@@ -116,7 +116,7 @@ void MaybeFlushActorMarkerQueue(void *queue) {
         }
 
         if (*(s16 *) (ctx + 8) < 0) {
-            void *base = g_renderState.messageTexCacheBase;
+            void *base = g_renderState.texBindingCache;
             s32 idx = GetIndirectArrayField0x8(7);
             u8 *slot = (u8 *) GetTextureCacheSlot(base, idx);
             u8 *sub = *(u8 **) (slot + 0x20);

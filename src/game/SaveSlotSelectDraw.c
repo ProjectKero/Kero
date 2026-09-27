@@ -387,7 +387,7 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     }
     DrawColoredFloatUvRectQuad(&rect2Scaled, tintColor, pulsePhase);
 
-    *(s32 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase,
+    *(s32 *) GetTextureCacheSlot(g_renderState.texBindingCache,
                                     (s32) g_activeFontAtlas->textureId) = -1;
     MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);

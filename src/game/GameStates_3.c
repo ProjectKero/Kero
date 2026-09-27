@@ -148,7 +148,7 @@ extern void DispatchActorMovementState(void);
 extern void fn_800224DC(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
-extern void TeardownChampionMessageTextureCache(void);
+extern void TeardownChampionTexBindingCache(void);
 extern FloatUvUvCorners lbl_8029BC40[1];
 
 /* Physically split out of game/GameStates.c (2026-09-24, continuing
@@ -184,7 +184,7 @@ void *lbl_80164760[17] = {
     (void*)fn_80008A8C,
     (void*)MaybeUpdateSuddenDeathThrowResult,
     (void*)UpdateChampionResultsBannerSequencer,
-    (void*)TeardownChampionMessageTextureCache,
+    (void*)TeardownChampionTexBindingCache,
     (void*)UpdateChampionResultsTransitionPhase,
     (void*)UpdateChampionCompletionPhase,
 };

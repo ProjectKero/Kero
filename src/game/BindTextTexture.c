@@ -13,7 +13,7 @@
  * RenderPipelineState.c's own ResetRenderState and game/
  * DrawEngineFlush.c's own fn_8013069C, both of which invalidate this
  * function's `cachedId` (0xFFFF) whenever the active draw-item-list
- * pointer changes. +0x1168 is likewise RenderState.messageTexCacheBase,
+ * pointer changes. +0x1168 is likewise RenderState.texBindingCache,
  * now accessed via a RenderState* cast - re-verified byte-for-byte
  * identical via raw_bytes_match after the retype. +0x1CE/+0x1D0 are kept
  * as raw offset casts: this function genuinely stores/compares +0x1D0 as
@@ -24,7 +24,7 @@
  * future consolidation pass: +0x4D8+chan*0xD (13-byte per-channel record,
  * see SetChannelParams), +0x6B0 (u32 "changed" flags), +0x1040 (u8
  * indirect-stage bitmask, also read by DrawEngineFlush.c), +0x116C
- * (RenderState.texCacheBase, a SEPARATE pointer from messageTexCacheBase -
+ * (RenderState.texCacheBase, a SEPARATE pointer from texBindingCache -
  * see game/SetTexCacheBase.c), +0x70C/+0x70D (a byte pair
  * shuffled the same way here and in DrawEngineFlush.c/
  * DrawItemListSetup.c - NOW RESOLVED: 0x70C/0x70D are exactly
@@ -51,7 +51,7 @@
  * clears the shared indMaskA/indMaskB byte pair (TevStageRecord[0]'s
  * indirect-mask fields at RenderState+0x6F4+0x18/0x19) and the indirect-
  * stage bitmask at +0x1040 if it's set. A non-negative texId instead looks
- * up the slot via GetTextureCacheSlot(RenderState.messageTexCacheBase,
+ * up the slot via GetTextureCacheSlot(RenderState.texBindingCache,
  * texId), caches it, and if found, hands it to fn_80130930 (the real
  * DrawItemListSetup.c draw-item-list binder) along with the cache blob.
  */
@@ -85,7 +85,7 @@ void BindTextTexture(s32 texId) {
         void *slot;
 
         g_renderState.cachedTextureId = (u16) texId;
-        slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, texId);
+        slot = GetTextureCacheSlot(g_renderState.texBindingCache, texId);
         g_renderState.drawItemList = slot;
         if (slot != NULL) {
             fn_80130930(&g_renderState, slot);

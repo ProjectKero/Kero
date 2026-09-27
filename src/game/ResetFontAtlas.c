@@ -53,7 +53,7 @@ BOOL ResetFontAtlas(void *a) {
     texSetupCtx[0x22] = 1;
     *(u16 *) (texSetupCtx + 0x28) = (u16) (u32) atlas->fontTexHandle;
 
-    atlas->textureId = AppendTextureCacheEntryIndex(renderState->messageTexCacheBase, texSetupCtx);
+    atlas->textureId = AppendTextureCacheEntryIndex(renderState->texBindingCache, texSetupCtx);
 
     if (atlas->sizingMode & 0x80) {
         atlas->atlasCellWidth = (s16) (((s32) atlas->measureCellWidth << 14) / atlas->textureWidth);

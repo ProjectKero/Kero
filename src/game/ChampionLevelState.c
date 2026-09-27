@@ -455,7 +455,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 {
                     u8 *src = (u8 *) lbl_80164830 + (slot5 * 4);
                     while (var_r28 < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetTextureCacheSlot(g_renderState.messageTexCacheBase, M2C_FIELD(var_r27, u16 *, 0xE));
+                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, M2C_FIELD(var_r27, u16 *, 0xE));
                         var_r28 += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];

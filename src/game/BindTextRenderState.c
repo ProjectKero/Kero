@@ -8,7 +8,7 @@
 /* Shared render/message-channel state blob, see game/RenderPipelineState.c's own
  * comment on g_renderState (the same object under a different alias) and
  * game/RenderEngine.c/game/MessageChannelParams.c for other sub-regions.
- * This function's own +0x1168 field is RenderState.messageTexCacheBase
+ * This function's own +0x1168 field is RenderState.texBindingCache
  * (include/game/RenderPipelineState.h), accessed via a RenderState* cast -
  * re-verified byte-for-byte identical via raw_bytes_match after the
  * retype (a prior pass declined this exact conversion as "regression
@@ -39,7 +39,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  */
 void MaybeBindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
-    s32 *slot = (s32 *) GetTextureCacheSlot(g_renderState.messageTexCacheBase, (s32) ctx->textureId);
+    s32 *slot = (s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, (s32) ctx->textureId);
 
     *slot = -1;
 

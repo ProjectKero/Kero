@@ -31,7 +31,7 @@ void fn_80011418(void *a, void *b) {
         u8 *arrBase = *(void **) (root + 4);
         u8 *elem = *(void **) (arrBase + 8);
         s32 texId = *(u16 *) (elem + 0x2e);
-        void *base = g_renderState.messageTexCacheBase;
+        void *base = g_renderState.texBindingCache;
         u8 *slot = (u8 *) GetTextureCacheSlot(base, texId);
 
         if (slot != NULL && slot[0x1e] != 0) {

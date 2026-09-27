@@ -68,7 +68,7 @@ void fn_8013B0A4(TrackedObj *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h)
     a->texCacheSlots[3] = -1;
     a->texCacheSlots[4] = -1;
 
-    base = g_renderState.messageTexCacheBase;
+    base = g_renderState.texBindingCache;
     p = (u8 *) a;
     for (i = 0; i < 5; i++, p += 4) {
         s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));

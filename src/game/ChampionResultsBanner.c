@@ -327,7 +327,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
  * physical case ordering), reverted to this switch shape. Not chased
  * further.
  */
-s32 TeardownChampionMessageTextureCache(void *ctx_) {
+s32 TeardownChampionTexBindingCache(void *ctx_) {
     u8 *ctx = (u8 *) ctx_;
 
     switch (ctx[2]) {
@@ -408,7 +408,7 @@ s32 TeardownChampionMessageTextureCache(void *ctx_) {
  * - State 6: a 3rd, simpler `+0x70C` timer variant - once it crosses
  *   `1.5f`, advances to state 7.
  * - State 7: the SAME worker-thread teardown shape as
- *   game/TeardownChampionMessageTextureCache.c's own state 1, plus one extra `fn_800A2114`
+ *   game/TeardownChampionTexBindingCache.c's own state 1, plus one extra `fn_800A2114`
  *   call (2nd arg literal 0, not the state-3 computation) before
  *   freeing both scratch buffers and returning 0xA.
  *

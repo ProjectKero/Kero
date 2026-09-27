@@ -222,6 +222,6 @@ void fn_8012D7E0(void *entry, s32 a, s32 b) {
         buf.flag2 = 1;
         buf.handle = (s16) result;
 
-        *(s32 *) ((u8 *) entry + 8) = (s32) AppendTextureCacheEntryIndex(g_renderState.messageTexCacheBase, &buf);
+        *(s32 *) ((u8 *) entry + 8) = (s32) AppendTextureCacheEntryIndex(g_renderState.texBindingCache, &buf);
     }
 }

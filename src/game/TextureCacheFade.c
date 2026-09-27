@@ -27,7 +27,7 @@
  * without full confidence in every field's exact role, hence "Maybe".
  * `entry` is treated as a small struct: +0x0 gets `srcPtr` stored
  * directly, +0x8 is a texture-cache index passed to GetTextureCacheSlot
- * (the same RenderState.messageTexCacheBase, +0x1168 - include/game/
+ * (the same RenderState.texBindingCache, +0x1168 - include/game/
  * RenderPipelineState.h - texture-array lookup used by game/
  * MessageTextureCache.c). Calls fn_8012D7E0(entry, 1, flags|0x100)
  * up front (real purpose unconfirmed - a mode/state setter of some
@@ -89,7 +89,7 @@ void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags)
      * regression caught via raw_bytes_match (see kero_message_channel_params
      * memory / game/LayoutTextLine.c for the same class of gotcha). */
     rs = &g_renderState;
-    slot = GetTextureCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(rs->texBindingCache, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 alpha;
 
@@ -102,7 +102,7 @@ void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags)
         *(s32 *) ((u8 *) slot + 0x4) = -1;
     }
 
-    slot = GetTextureCacheSlot(rs->messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(rs->texBindingCache, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL) {
         (*(u8 **) ((u8 *) slot + 0x20))[4] = 2;
         (*(u8 **) ((u8 *) slot + 0x20))[0] = 2;
@@ -137,12 +137,12 @@ void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags)
  * confirmed by the disasm's own r8/r9 source registers for `r`/`g`
  * (which only line up if r5 is consumed by something, here nothing).
  */
-s32 UpdateMessageTextureCacheFade(void *entry, s32 progress, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
+s32 UpdateTexBindingCacheFade(void *entry, s32 progress, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
     void *slot;
 
     *(s32 *) entry = progress;
     fn_8012D7E0(entry, a, b);
-    slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, *(s32 *) ((u8 *) entry + 8));
+    slot = GetTextureCacheSlot(g_renderState.texBindingCache, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
         s8 byteVal;
         f32 delta;

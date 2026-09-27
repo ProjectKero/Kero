@@ -3201,7 +3201,7 @@ game/GameInit.c:
 game/DrawEngineFlush.c:
 	.text       start:0x8012F710 end:0x801307D0
 
-game/MessageTextureCache.c:
+game/BindTextTexture.c:
 	.text       start:0x801307D0 end:0x80130930
 
 game/DrawItemListSetup.c:
@@ -3216,7 +3216,7 @@ game/SetChannelMtx.c:
 game/SetTexCacheBase.c:
 	.text       start:0x8013248C end:0x8013249C
 
-game/SetMessageTexCacheBase.c:
+game/SetTexBindingCacheBase.c:
 	.text       start:0x8013249C end:0x801324AC
 
 game/TevStageSetters.c:

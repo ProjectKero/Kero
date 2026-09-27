@@ -692,7 +692,7 @@ config.libs = [
             Object(NonMatching, "game/Message.c"),  # DrawTextLine/DrawTextLineById near-100% (cosmetic anon-const/crclr only); MaybeDrawGlyphQuads (raw GX glyph-quad emission) close but real structural gap remains; FlushTextRingSegment1/2 register-alloc-only gap in an external callee's ABI
             Object(Matching, "game/InitTextStringData.c"),
             Object(NonMatching, "game/MaybeInitTextRenderState.c"),  # First-time decompile of 2 genuinely-unclaimed, address-contiguous functions (MaybeInitTextRenderState 0x800CE8A0/0x1CC, MaybeUpdateTextScrollTimer 0x800CEA6C/0x188), landed together since they share the same real TextWindowState object (this file's own local struct, confirmed byte-exact 0x334 total size against game/MaybeCreateTextWindow.c's own already-landed `unk14[0x334-0x14]` padding with zero unexplained bytes anywhere - see this file's own struct comment for the full field derivation). Found a real cross-TU-linkage bug while tracing MaybeInitTextRenderState's own MaybeDrawGlyphQuads call: game/Message.c's own MaybeDrawGlyphQuads was wrongly `static` (fixed there) despite retail genuinely calling it from this file. Also fixed 3 already-landed real callers (game/CourseSelectStateUpdate.c/HubTransitionUpdate.c/MaybeUpdateHolePreviewState.c) that had all inherited a bare no-argument `extern void MaybeInitTextRenderState(void)` stub - their own real disasm shows the exact same field reused for both the null-check AND the call argument (a real TextWindowState* cached in CourseSelectState.textWindowPtr/HubItem.textRenderPending/HolePreviewState.needsInitTextRenderState, all previously documented only as opaque "nonzero" flags), so none of them actually called with zero args in retail either. NonMatching, honest first-cut ports: real struct/field offsets, control flow, and every callee signature confirmed directly against ground-truth disasm; not yet byte-tuned.
-            Object(NonMatching, "game/MessageTextureCache.c"),
+            Object(NonMatching, "game/BindTextTexture.c"),
             Object(Matching, "game/MessageChannelParams.c"),
             Object(Matching, "game/TevStageSetters.c"),
             Object(NonMatching, "game/MaybeSetSlotOption.c"),  # A generic "configure one TEV stage's slot option" dispatcher, real jump table (confirmed via disasm) on `code` (0-0x1E). First attempt via hand disasm (m2c can't decode the missing jump table data) - see the file's own top comment for the full case-by-case field breakdown and the terminator/pad0A dual-use discovery. Not yet diffed against retail.
@@ -700,7 +700,7 @@ config.libs = [
             Object(Matching, "game/TevStagePresets.c"),
             Object(NonMatching, "game/SetChannelMtx.c"),
             Object(Matching, "game/SetTexCacheBase.c"),
-            Object(Matching, "game/SetMessageTexCacheBase.c"),
+            Object(Matching, "game/SetTexBindingCacheBase.c"),
             Object(Matching, "game/SetTevSwapModeTable.c"),
             Object(NonMatching, "game/UpdateActorEventRecords.c"),  # was fn_80134E70. THE real dispatcher for both g_actorEventOpcodeTable tables - the function include/game/ActorEventRecord.h's whole mechanism writeup was reverse-engineered from. raw_bytes_match 9/130 (down from 109/138) - real logic 100% confirmed, honest register-rotation tie-break in one branch, see file's own comment for the full fix history.
             Object(Matching, "game/ResolveRelOffsetEntry.c"),

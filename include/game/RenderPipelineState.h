@@ -375,8 +375,8 @@ typedef struct RenderState {
     /* Message-texture-cache array base pointer (0x24-byte stride entries,
      * see game/GetTextureCacheSlot.c's own GetTextureCacheSlot
      * helper) - CONFIRMED via standalone setter
-     * SetMessageTexCacheBase (game/
-     * SetMessageTexCacheBase.c) and read by game/
+     * SetTexBindingCacheBase (game/
+     * SetTexBindingCacheBase.c) and read by game/
      * MessageTextureCache.c's BindTextTexture, game/
      * BindTextRenderState.c's MaybeBindTextRenderState, and game/
      * FlushMessageTextureCacheEntry.c's MaybeFlushTextureCacheEntry
@@ -384,7 +384,7 @@ typedef struct RenderState {
      * NOT the same array as the `texCacheBase` field below - distinct
      * stride (0x24 vs 0x40), distinct setter (+0x1168 vs +0x116C), and
      * distinct consumer set, so the two names stay separate. */
-    void *messageTexCacheBase;
+    void *texBindingCache;
     /* SEPARATE texture-cache array base pointer (0x40-byte stride entries,
      * see game/GetTexCacheEntryPtr.c's own GetTexCacheEntryPtr helper,
      * `base + index*0x40 + 8`) - CONFIRMED via standalone setter

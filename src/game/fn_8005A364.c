@@ -14,6 +14,6 @@
  * GetTextureCacheSlot) out into caller-provided `dest`.
  */
 void fn_8005A364(void *dest, s32 index) {
-    void *slot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, index);
+    void *slot = GetTextureCacheSlot(g_renderState.texBindingCache, index);
     memcpy(dest, slot, 0x24);
 }

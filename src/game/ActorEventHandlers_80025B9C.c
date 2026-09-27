@@ -1149,7 +1149,7 @@ void OpOrChainElementField(ActorEventRecord *record, void *stack) {
 void OpOrChainElementFieldAlt(ActorEventRecord *record, void *stack) {
     u8 *src = (u8 *) ((s32 *) stack)[-3];
     s32 idx2 = *(u16 *) (src + 0x14);
-    u8 *base = g_renderState.messageTexCacheBase;
+    u8 *base = g_renderState.texBindingCache;
     u8 *elem = *(u8 **) (base + idx2 * 8 + 8);
     s32 n = *(u16 *) (elem + 0xE);
     s32 i;
@@ -1343,7 +1343,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
     for (i = 0; i < n; i++) {
         if (i == listI[-2]) {
             s32 texId = *(u16 *) (cur + 0xE);
-            void *base = g_renderState.messageTexCacheBase;
+            void *base = g_renderState.texBindingCache;
             void *slot = GetTextureCacheSlot(base, texId);
             u16 val = (u16) (listI[-1] + *(u16 *) (root + 0x58));
 
@@ -4189,7 +4189,7 @@ void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
     s32 index = ((s32 *) stack)[-1];
     void *extraData = *(void **) ((u8 *) actor + 0x74);
 
-    *(void **) extraData = GetTextureCacheSlot(g_renderState.messageTexCacheBase, index);
+    *(void **) extraData = GetTextureCacheSlot(g_renderState.texBindingCache, index);
     *(u16 *) ((u8 *) extraData + 6) |= 0x200;
 }
 

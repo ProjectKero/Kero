@@ -17,7 +17,7 @@
  * game/MaybeResetScene.c's `fn_8013AFD4(base->trackedObj)` call site).
  * Frees `a`'s own 2 heap buffers if set (clearing each afterward), resets
  * `texCacheSlots[0..4]` to -1, then loops over those SAME 5 (now already -1)
- * slots calling GetTextureCacheSlot(RenderState.messageTexCacheBase, slot)
+ * slots calling GetTextureCacheSlot(RenderState.texBindingCache, slot)
  * and clearing the returned entry's own +0x14 field whenever a slot value is
  * non-negative - retail's own compiled order means this loop body never
  * actually runs (the slots were just unconditionally reset to -1 immediately
@@ -52,7 +52,7 @@ void fn_8013AFD4(TrackedObj *a) {
     a->texCacheSlots[3] = -1;
     a->texCacheSlots[4] = -1;
 
-    base = g_renderState.messageTexCacheBase;
+    base = g_renderState.texBindingCache;
     p = (u8 *) a;
     for (i = 0; i < 5; i++, p += 4) {
         s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));

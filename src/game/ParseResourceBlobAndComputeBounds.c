@@ -12,7 +12,7 @@
 /* g_renderState - see include/game/RenderPipelineState.h's own RenderState
  * definition. This function only touches 2 confirmed fields:
  * texCacheBase (+0x116C, 0x40-byte-stride entries, see
- * game/GetTexCacheEntryPtr.c) and messageTexCacheBase (+0x1168, 0x24-byte-
+ * game/GetTexCacheEntryPtr.c) and texBindingCache (+0x1168, 0x24-byte-
  * stride entries, see game/GetTextureCacheSlot.c) - both real, already-
  * named fields confirmed elsewhere in this project, not a fresh guess. */
 
@@ -52,7 +52,7 @@
  * rounded-up-to-16 combined with the caller's data, one allocation, not
  * game/InsertRenderSlotKeyRecordSlow.c's separate bump-pool-node + heap-copy split); on
  * failure returns NULL immediately (no side effects). Reads
- * `g_renderState.texCacheBase`/`g_renderState.messageTexCacheBase`
+ * `g_renderState.texCacheBase`/`g_renderState.texBindingCache`
  * (`g_renderState`'s own confirmed +0x116C/+0x1168 fields - see
  * include/game/RenderPipelineState.h), zero-fills its own header, memcpy's the
  * caller's blob in right after it, and caches each cache array's own +4
@@ -65,7 +65,7 @@
  * `fn_8012DA44(texCacheBase, record+0x20, record)` - presumably
  * registering each one into the texture cache; (2) `blob[3]` entries
  * starting at `blob+blob[4]`, each looked up via the still-undecompiled
- * `AppendTextureCacheEntry(messageTexCacheBase, record)`, which - if its result's own
+ * `AppendTextureCacheEntry(texBindingCache, record)`, which - if its result's own
  * `+0x1E` byte (a count) is nonzero - adds the cached `texCacheGeneration`
  * into every one of that many signed 16-bit slots (`0x28`-byte stride,
  * `+8` sub-offset) of the result's own `+0x20` sub-array, but only when a
@@ -132,7 +132,7 @@
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     void *texCacheBase;
-    void *messageTexCacheBase;
+    void *texBindingCache;
     ParsedBlobHeader *node = (ParsedBlobHeader *) GameHeapAlloc((dataSize + 0x6F) & ~0xF);
     u8 *blob;
     s32 count;
@@ -141,13 +141,13 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
 
     if (node != NULL) {
     texCacheBase = g_renderState.texCacheBase;
-    messageTexCacheBase = g_renderState.messageTexCacheBase;
+    texBindingCache = g_renderState.texBindingCache;
 
     memset(node, 0, 0x60);
     memcpy((u8 *) node + 0x60, data, dataSize);
     node->texCacheGeneration = (u16) *(s32 *) ((u8 *) texCacheBase + 4);
     blob = (u8 *) node + 0x60;
-    node->messageTexCacheGeneration = (u16) *(s32 *) ((u8 *) messageTexCacheBase + 4);
+    node->messageTexCacheGeneration = (u16) *(s32 *) ((u8 *) texBindingCache + 4);
 
     count = *(s32 *) ((u8 *) node + 0x60);
     if (count != 0) {
@@ -165,7 +165,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         u16 generation = node->texCacheGeneration;
 
         for (i = 0; i < count; i++) {
-            u8 *result = (u8 *) AppendTextureCacheEntry(messageTexCacheBase, entry);
+            u8 *result = (u8 *) AppendTextureCacheEntry(texBindingCache, entry);
 
             /* `result`'s own +0x1E count is re-read fresh from memory for
              * the initial zero-check, the loop bound, AND the entry-

@@ -2279,7 +2279,7 @@ void MaybeInitVsSetupState(void) {
         s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
         void *elem = scene->shapeTable->entries[iconId].shape;
         s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
-        u8 *msgSlot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, texIndex);
+        u8 *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);
         u8 alpha;
 
         *(f32 *) (msgSlot + 0x14) = 0.1f;

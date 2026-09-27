@@ -153,7 +153,7 @@ void fn_8006E440(void *node, s32 mode) {
 
     *(u16 *) (lbl_8016C378 + 0x28) = *(u16 *) ((u8 *) GetFontAtlas(0) + 0x18);
     *(u16 *) (ctx + 0x3e0) = (u16) (s32) AppendTextureCacheEntryIndex(
-        (u8 *) g_renderState.messageTexCacheBase, lbl_8016C378);
+        (u8 *) g_renderState.texBindingCache, lbl_8016C378);
 
     for (i = 0; i < 20; i++) {
         u8 *rec = ctx + 0x342c + i * 0x338;
