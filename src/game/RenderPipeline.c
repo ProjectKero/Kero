@@ -2948,7 +2948,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
  * xfbList[]/xfbCount/xfbIndex/curXfb (see their own struct comments).
  */
 void SwapFrameBuffer(void) {
-    VISetNextFrameBuffer((void*) g_renderState.curXfb);
+    VISetNextFrameBuffer(g_renderState.curXfb);
     if ((s8) g_pendingUnblack != 0) {
         VISetBlack(FALSE);
         g_pendingUnblack = 0;
@@ -2957,7 +2957,7 @@ void SwapFrameBuffer(void) {
     VIWaitForRetrace();
 
     {
-        s32 *xfbList;
+        void **xfbList;
         s32 next = g_renderState.xfbIndex + 1;
         if (next >= (s32) g_renderState.xfbCount) {
             next = 0;
@@ -3052,7 +3052,7 @@ void FinishFrameCopy(void) {
         GXCopyTex((void *)box->texturePtr, g_renderState.clearMode != 0);
         return;
     }
-    GXCopyDisp((void *)g_renderState.curXfb, g_renderState.clearMode != 0);
+    GXCopyDisp(g_renderState.curXfb, g_renderState.clearMode != 0);
     GXDrawDone();
 }
 
@@ -3243,82 +3243,57 @@ void SetViewportRect(f32 *rect, s32 apply) {
     }
 }
 
+/* Frees every allocated XFB and resets the XFB cycle. Inlined into
+ * RenderEngine_init (its own `rs` local is what retail's register use
+ * shows there). */
+static inline void FreeFrameBuffers(void) {
+    RenderState *rs = &g_renderState;
+    s32 i;
+
+    for (i = 0; i < rs->xfbCount; i++) {
+        if (rs->xfbList[i] != NULL) {
+            GameHeapFree(rs->xfbList[i]);
+        }
+        rs->xfbList[i] = NULL;
+    }
+    rs->xfbIndex = 0;
+    rs->curXfb = NULL;
+}
+
 /**
  * @note Address: 0x80134584
  * @note Size: 0x544
- * @note Match: 83.74% (fuzzy)
+ * @note Match: 99.30% (fuzzy)
  *
- * Real confirmed name (was the placeholder "InitVideo") - an OSPanic call
- * inside embeds its own real file+function name verbatim ("render.c",
- * "RenderEngine_init: invalid TV format\n"). One-shot GX/VI video init:
- * guarded by g_videoInitialized so it only ever runs once, allocates the
- * GP FIFO + double-buffered framebuffers out of the game heap, selects a
- * real SDK render-mode table by TV format, adjusts it for overscan, and
- * runs the standard GX display-copy/viewport/scissor setup before showing
- * the first frame.
+ * One-shot GX/VI video init (name and file from its own OSPanic string,
+ * "render.c"/"RenderEngine_init: invalid TV format"), guarded by
+ * g_videoInitialized. Allocates the GP FIFO, picks the SDK render mode for
+ * the TV format (PAL/EURGB60 use a copy of GXPal528IntDf cut to a 480-line
+ * EFB), adjusts it for overscan, reallocates two XFBs, sets up the
+ * viewport, scissor and display copy, shows the first frame, and resets
+ * the TEV-stage/texgen caches and copy-clear state.
  *
- * BYTE-LEVEL PASS (2026-09-05, via tools/elfutil.py diff_symbol/
- * raw_bytes_match against the real extracted object - the first one this
- * function has ever had): fuzzy match 65.1% -> 83.7%, raw_bytes_match diff
- * count 310 -> 149 words, real/ours length gap 100 -> 16 bytes. Concrete
- * fixes landed along the way:
- *   - g_videoInitialized is signed (s8) - real disasm sign-extends it
- *     (`extsb.`) rather than zero-extending, for the init-guard check.
- *   - No `oldFbCount` local - real re-reads rs->xfbCount fresh as the
- *     xfbList-clear loop's own bound each iteration instead of hoisting it.
- *   - `base`/`rs` are NOT computed eagerly at function entry - real only
- *     materializes g_renderState's address the first time it's actually
- *     needed (right after the g_videoInitialized early-return check, and
- *     again fresh at several later points) rather than caching it in one
- *     register across the whole function; most single-use raw casts below
- *     reference the global directly rather than through a hoisted `base`.
- *   - The xfbList null check compares as a pointer (`(void*)*fb != NULL`,
- *     -> cmplwi) not a signed int (`*fb != 0` -> cmpwi).
- *   - REAL BUG (was gated on rm->field_rendering): the pixel-format
- *     selection actually reads rm->aa (absolute offset 0x161, not 0x160) -
- *     confirmed via pikmin2's JFWDisplay::preGX, which picks the same
- *     GX_PF_RGB565_Z16/GX_PF_RGB8_Z24 pair by `isAntiAliasing()`.
- *   - REAL BUG: the clear-state guard compared rs->clearZValue against
- *     0x00FEFFFF but the assignment 3 lines below sets it to 0x00FFFFFF -
- *     the guard's constant was simply wrong; fixed to match.
- *   - Both viewport-rect writes call this file's own SetViewportRect
- *     (rather than duplicating its 6 field writes + GXSetViewport call
- *     inline) - matches real disasm exactly for the first occurrence.
+ * Two retail quirks kept as-is: an unknown TV format only panics and then
+ * falls through with srcMode unset, and GXSetDispCopyDst's height is an
+ * uninitialized local (retail passes a never-written callee-saved
+ * register; the SDK demo pattern would set it from GXSetDispCopyYScale).
+ * `rm` and `mode` both point at g_renderState.renderMode: retail forms the
+ * address once from the global (overscan adjust, the final viTVmode test)
+ * and once from `rs` (VIConfigure).
  *
- * Residual (149 mismatched words, all register/scheduling permutations,
- * no more identified logic differences): real disasm folds
- * rm (GXRenderModeObj*, = g_renderState+0x148) field reads through
- * whichever register already holds `rs` (rs+0x14c == rm->fbWidth, etc.)
- * at many call sites, and independently recomputes g_renderState's address
- * fresh (rather than reusing an already-live register) at several other
- * points (the GXCopyDisp/VISetNextFrameBuffer area, the final clearMode
- * check). This looks like a register-pressure-driven rematerialization
- * decision specific to MWCC's allocator for this exact 90-line function
- * shape; every plausible source restructuring tried here (deferring rm's
- * derivation to rs instead of a separate cast, folding vs. not folding)
- * shifted registers without closing the gap, and reproducing it exactly
- * would need either a shared RenderPipelineState.h change (nesting a real
- * GXRenderModeObj member into RenderState) or continued trial-and-
- * error - left as an honest open residual rather than force-fit further. */
+ * Residual: in the XFB allocation loop MWCC swaps the registers of the
+ * loop counter and the strength-reduced xfbList pointer (r25/r27).
+ */
 void RenderEngine_init(void) {
-    /* xfbList/curXfb/xfbCount/xfbIndex/wideScreen/viewport fields
-     * below are RenderState's own confirmed fields (see this file's top
-     * comment) - accessed via a local RenderState* cast, not a global
-     * retype, matching this project's established convention for reusing
-     * RenderState from a file that doesn't declare g_renderState itself as
-     * that type (see kero_message_channel_params memory on why the GLOBAL
-     * stays u8[0x1420] everywhere). Deliberately re-cast from the global
-     * at each of the few points below rather than threaded through one
-     * hoisted variable - matches retail's own disasm, which recomputes
-     * g_renderState's SDA-relative address fresh at nearly every site
-     * instead of pinning it in a nonvolatile register across calls. */
     RenderState *rs;
     GXRenderModeObj *srcMode;
     GXRenderModeObj palMode;
-    GXRenderModeObj *rm;
+    GXRenderModeObj *mode;
     f32 rect[6];
-    s32 fbSize;
     s32 i;
+    u16 xfbHeight;
+    GXRenderModeObj *rm;
+    u32 fbSize;
 
     if (g_videoInitialized) {
         return;
@@ -3329,101 +3304,70 @@ void RenderEngine_init(void) {
     g_renderState.gxFifo = GXInit(g_renderState.gpFifoBuffer, 0x40000);
 
     switch (VIGetTvFormat()) {
-    case 0: /* VI_NTSC */
+    case VI_NTSC:
         srcMode = &GXNtsc480IntDf;
         break;
-    case 1: /* VI_PAL */
-    case 5: /* VI_EURGB60 */
+    case VI_PAL:
+    case VI_EURGB60:
         palMode = GXPal528IntDf;
         palMode.efbHeight = 0x1E0;
         srcMode = &palMode;
         break;
-    case 2: /* VI_MPAL */
+    case VI_MPAL:
         srcMode = &GXMpal480IntDf;
         break;
     default:
         OSPanic("render.c", 0xC8, "RenderEngine_init: invalid TV format\n");
-        return;
     }
 
     rs = &g_renderState;
-    for (i = 0; i < rs->xfbCount; i++) {
-        s32 *fb = &rs->xfbList[i];
-        if ((void *) *fb != NULL) {
-            GameHeapFree((void *) *fb);
-        }
-        *fb = 0;
-    }
-    rs->xfbIndex = 0;
-    rs->curXfb = 0;
+    FreeFrameBuffers();
 
     rm = &g_renderState.renderMode;
     GXAdjustForOverscan(srcMode, rm, 0, 0);
-    rs->xfbCount = 2;
+    g_renderState.xfbCount = 2;
+    mode = &rs->renderMode;
 
-    fbSize = ((rm->fbWidth + 0xF) & 0xFFF0) * rm->xfbHeight * 2;
+    fbSize = ((rs->renderMode.fbWidth + 0xF) & 0xFFF0) * rs->renderMode.xfbHeight * 2;
     for (i = 0; i < rs->xfbCount; i++) {
-        rs->xfbList[i] = (s32) GameHeapAlloc(fbSize);
+        rs->xfbList[i] = GameHeapAlloc(fbSize);
     }
     rs->xfbIndex = 1;
     rs->curXfb = rs->xfbList[1];
 
-    VIConfigure(rm);
+    VIConfigure(mode);
 
-    /* Both viewport-rect writes below build a real stack rect[6] array and
-     * hand it to this file's own SetViewportRect (apply=GX_TRUE)
-     * rather than writing straight into RenderState's fields and
-     * GXSetViewport's argument registers from freshly-computed values -
-     * real disasm stages the 6 floats through stack slots and copies them
-     * into RenderState with plain word copies (see SetViewportRect's
-     * own comment), exactly like reading back a real rect[] array. */
     rect[0] = 0.0f;
     rect[1] = 0.0f;
-    rect[2] = (f32) rm->fbWidth;
-    rect[3] = (f32) rm->xfbHeight;
+    rect[2] = (f32) rs->renderMode.fbWidth;
+    rect[3] = (f32) rs->renderMode.efbHeight;
     rect[4] = 0.0f;
     rect[5] = 1.0f;
     SetViewportRect(rect, GX_TRUE);
 
-    GXSetScissor(0, 0, rm->fbWidth, rm->efbHeight);
-    GXGetYScaleFactor(rm->efbHeight, rm->xfbHeight);
-    GXSetDispCopySrc(0, 0, rm->fbWidth, rm->efbHeight);
-    GXSetDispCopyDst(rm->fbWidth, rm->viHeight);
-    GXSetCopyFilter(rm->aa, rm->sample_pattern, 1, rm->vfilter);
+    GXSetScissor(0, 0, rs->renderMode.fbWidth, rs->renderMode.efbHeight);
+    GXGetYScaleFactor(rs->renderMode.efbHeight, rs->renderMode.xfbHeight);
+    GXSetDispCopySrc(0, 0, rs->renderMode.fbWidth, rs->renderMode.efbHeight);
+    GXSetDispCopyDst(rs->renderMode.fbWidth, xfbHeight);
+    GXSetCopyFilter(rs->renderMode.aa, rs->renderMode.sample_pattern, GX_TRUE, rs->renderMode.vfilter);
 
-    /* widescreen re-adjust - re-reads rm->fbWidth/xfbHeight fresh (rather
-     * than reusing the values above) since VIConfigure may have mutated
-     * them in place; matches the real disasm's redundant-looking re-read. */
-    if (rs->wideScreen) {
-        rect[0] = 0.0f;
-        rect[1] = 0.0f;
-        rect[2] = (f32) rm->fbWidth;
-        rect[3] = (f32) rm->xfbHeight;
-        rect[4] = 0.0f;
-        rect[5] = 1.0f;
+    if (g_renderState.wideScreen) {
+        rect[3] = (f32) rs->renderMode.xfbHeight;
         SetViewportRect(rect, GX_TRUE);
         GXSetDispCopyYScale(1.0f);
     }
 
-    /* RESOLVED (was gated on the wrong field, rm->field_rendering): real
-     * disasm reads absolute offset 0x161 here, i.e. rm->aa, not
-     * rm->field_rendering (0x160) - confirmed both by the offset itself and
-     * by pikmin2's own JFWDisplay::preGX, which selects the exact same pair
-     * of pixel formats (GX_PF_RGB565_Z16 / GX_PF_RGB8_Z24, values 2/0) by
-     * `isAntiAliasing()`, not a field-rendering flag. Pixel format codes 2/0
-     * kept as the real raw values from disasm since GX_PF_* constants
-     * haven't landed in the GX headers yet. */
-    if (rm->aa) {
-        GXSetPixelFmt(2, 0);
+    if (rs->renderMode.aa) {
+        GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
     } else {
-        GXSetPixelFmt(0, 0);
+        GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
     }
 
-    GXCopyDisp((void *) rs->curXfb, GX_TRUE);
-    GXSetDispCopyGamma(0);
-    VISetNextFrameBuffer((void *) rs->xfbList[0]);
-    rs->xfbIndex = 1;
-    rs->curXfb = rs->xfbList[1];
+    GXCopyDisp(g_renderState.curXfb, GX_TRUE);
+    GXSetDispCopyGamma(GX_GM_1_0);
+    VISetNextFrameBuffer(g_renderState.xfbList[0]);
+    g_renderState.curXfb = g_renderState.xfbList[1];
+    g_renderState.xfbIndex = 1;
     VIFlush();
     VIWaitForRetrace();
     if (rm->viTVmode & 1) {
@@ -3433,50 +3377,13 @@ void RenderEngine_init(void) {
     g_renderState.blendType = 1;
     memset(g_renderState.tevStages, 0xFF, sizeof(g_renderState.tevStages));
     memset(g_renderState.texGens, 0xFF, sizeof(g_renderState.texGens));
-    for (i = 0; i < 2; i++) {
-        TevStageRecord *rec = &g_renderState.tevStages[i * 8];
-        rec[0].dirty = 0;
-        rec[0].indMaskA = 0;
-        rec[0].indMaskB = 0;
-        rec[1].dirty = 0;
-        rec[1].indMaskA = 0;
-        rec[1].indMaskB = 0;
-        rec[2].dirty = 0;
-        rec[2].indMaskA = 0;
-        rec[2].indMaskB = 0;
-        rec[3].dirty = 0;
-        rec[3].indMaskA = 0;
-        rec[3].indMaskB = 0;
-        rec[4].dirty = 0;
-        rec[4].indMaskA = 0;
-        rec[4].indMaskB = 0;
-        rec[5].dirty = 0;
-        rec[5].indMaskA = 0;
-        rec[5].indMaskB = 0;
-        rec[6].dirty = 0;
-        rec[6].indMaskA = 0;
-        rec[6].indMaskB = 0;
-        rec[7].dirty = 0;
-        rec[7].indMaskA = 0;
-        rec[7].indMaskB = 0;
+    for (i = 0; i < sizeof(g_renderState.tevStages) / sizeof(g_renderState.tevStages[0]); i++) {
+        g_renderState.tevStages[i].dirty = 0;
+        g_renderState.tevStages[i].indMaskA = 0;
+        g_renderState.tevStages[i].indMaskB = 0;
     }
 
-    /* RESOLVED (was "copy-clear-color validation, real meaning
-     * unconfirmed"): these 3 offsets are game/RenderPipelineState.c's own
-     * RenderState.clearMode (+0x1CD)/clearColor (+0x19C)/clearZValue
-     * (+0x1A0) - confirmed by direct offset arithmetic against that
-     * struct (texCopyBox ends exactly at 0x19C). Resets the clear state
-     * to black/far-Z defaults (clearMode=0x83 - bit7 "needs GXSetCopyClear
-     * reapply" pending flag set, clearColor=0, clearZValue=0xFFFFFF) if
-     * it isn't already at that combination - GXSetCopyClear itself is
-     * issued later by FinishFrameCopy once the pending flag is
-     * seen, not here. */
-    if ((rs->clearMode != 3) || (rs->clearColor != 0) ||
-        ((s32) rs->clearZValue != 0x00FFFFFF)) {
-        rs->clearMode = 0x83;
-        rs->clearColor = 0;
-        rs->clearZValue = 0xFFFFFF;
-    }
+    SetCopyClearParams(3, 1.0f, 0);
 
     g_pendingUnblack = 1;
     g_videoInitialized = 1;

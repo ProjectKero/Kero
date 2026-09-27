@@ -181,8 +181,8 @@ typedef struct RenderState {
      * through via xfbIndex/xfbCount below - table living inside this
      * struct is itself unconfirmed to be message-box-owned data vs. just
      * reusing free space in an existing global blob. */
-    s32 xfbList[4];
-    s32 curXfb; /* the active XFB address - VISetNextFrameBuffer's/GXCopyDisp's own arg, cycled from xfbList[] */
+    void *xfbList[4];
+    void *curXfb; /* the active XFB address - VISetNextFrameBuffer's/GXCopyDisp's own arg, cycled from xfbList[] */
     void* texCopyBox; /* NULL = full-screen GXCopyDisp path; non-NULL = a BoxDims* for the partial GXCopyTex path, both in FinishFrameCopy */
     u32 clearColor; /* packed GXColor, read via *(GXColor*)&sp8 by FinishFrameCopy's GXSetCopyClear call */
     u32 clearZValue; /* GXSetCopyClear's 2nd arg */
