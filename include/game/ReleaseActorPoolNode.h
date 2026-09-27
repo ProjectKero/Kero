@@ -12,5 +12,6 @@
  * call site is a documented, not-yet-fully-resolved local exception
  * (same class as SetActorExtraDataShortField0x28). */
 void fn_8002F588(void *arg0);
+void ReleaseActorPoolNode(void **nodeRef);
 
 #endif

@@ -90,6 +90,8 @@
 #include "game/WriteS16RecordFields.h"
 #include "game/Color4f.h"
 #include "game/StateByte8029C142Cluster.h"
+#include "game/UpdateActorEventRecords.h"
+#include "game/UpdateSlotModeIntegrator.h"
 
 
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionSceneFrame" gate byte, see this function's own comment */
@@ -238,8 +240,9 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *    state's own byte/float globals (parallel to Attract Mode's own
  *    `lbl_8029C158` accumulator): when `lbl_8029C140` is clear,
  *    `TickChampionSceneFrame` ticks the scene normally; when set, the SAME
- *    per-frame tick instead runs through `UpdateActorEventRecords()`
- *    (gated on `g_scene->0x44 != 0`, the SAME per-scene
+ *    per-frame tick instead runs through
+ *    `UpdateActorEventRecords(g_scene->eventRecords)` (gated on
+ *    `g_scene->eventRecords != NULL`, the SAME per-scene
  *    sub-struct `fn_80134D70`/`WriteS16RecordFields` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `lbl_8029C148` gates
@@ -381,7 +384,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
             if (lbl_8029C140 == 0) {
                 TickChampionSceneFrame(g_scene, lbl_8029E9D4);
             } else if (g_scene->eventRecords != NULL) {
-                UpdateActorEventRecords();
+                UpdateActorEventRecords(g_scene->eventRecords);
             }
 
             TickChannelApproachValues(ctx + 0x808, lbl_8029E9D4);

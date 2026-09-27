@@ -21,6 +21,7 @@
 #include "game/Color4f.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/BottleCapState.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
 
 extern void *g_currentSaveSlot;
 

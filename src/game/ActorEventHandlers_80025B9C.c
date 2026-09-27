@@ -257,6 +257,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/Color4f.h"
 #include "game/GetEndingStateByte.h"
+#include "game/PsVec.h"
 
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 

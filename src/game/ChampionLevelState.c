@@ -30,6 +30,7 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SetTargetIdAndFlag.h"
+#include "game/Vec3NormalizeH.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -94,7 +95,6 @@
 #include "game/FadeColors.h"
 
 
-/* Real symbol found via ComputeDistanceHelpers.c/Vec3NormalizeH.c. */
 /* Real 2-arg call shape confirmed via all 3 of this function's own call
  * sites (a field value + a constant 1 flag) - no other project-wide
  * caller exists yet to cross-check. */
@@ -426,17 +426,17 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
              * read, not the s32[] array UpdateLevelState/ExitLevelState
              * use - kept function-local rather than mismatching them. */
             void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-            void *anim;
+            Actor *anim;
 
             M2C_FIELD(rec, u8 *, 0) = (u8) M2C_FIELD(rec, u8 *, 1);
-            anim = M2C_FIELD(rec, void **, 0x10);
-            if ((u16) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78) == 0xB) {
+            anim = M2C_FIELD(rec, Actor **, 0x10);
+            if ((u16) M2C_FIELD(anim->extraData, u16 *, 0x78) == 0xB) {
                 M2C_FIELD(rec, u8 *, 0x67) = (u8) M2C_FIELD(rec, u8 *, 0);
                 M2C_FIELD(rec, u8 *, 0x70) = (u8) M2C_FIELD(rec, u8 *, 0x67);
             } else {
                 M2C_FIELD(rec, u8 *, 0x70) = 3U;
             }
-            M2C_FIELD(M2C_FIELD(anim, void **, 0x74), void **, 0x118) = (u8 *) rec + 0x40;
+            M2C_FIELD(anim->extraData, void **, 0x118) = (u8 *) rec + 0x40;
 
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
             if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
@@ -478,7 +478,6 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 void *rec2 = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
                 Actor *childA = M2C_FIELD(rec2, Actor **, 0x10);
                 void *childB = M2C_FIELD(rec2, void **, 0x14);
-                void *actorLink;
 
                 if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
@@ -500,14 +499,11 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     }
                 }
 
-                actorLink = M2C_FIELD(anim, void **, 0x74);
-                M2C_FIELD(arg0, s32 *, 0x318) = M2C_FIELD(actorLink, s32 *, 0x38);
-                M2C_FIELD(arg0, f32 *, 0x31C) = (f32) M2C_FIELD(actorLink, f32 *, 0x3C);
-                M2C_FIELD(arg0, s32 *, 0x320) = (s32) M2C_FIELD(actorLink, s32 *, 0x40);
-                M2C_FIELD(arg0, f32 *, 0x324) = M2C_FIELD(actorLink, f32 *, 0x5C);
-                M2C_FIELD(arg0, f32 *, 0x328) = (f32) lbl_8029C8D8;
-                M2C_FIELD(arg0, f32 *, 0x32C) = (f32) M2C_FIELD(actorLink, f32 *, 0x64);
-                NormalizeVec3((u8 *) arg0 + 0x324, M2C_FIELD(actorLink, s32 *, 0x38), M2C_FIELD(actorLink, f32 *, 0x5C));
+                M2C_FIELD(arg0, Vec *, 0x318) = anim->pos;
+                M2C_FIELD(arg0, f32 *, 0x324) = anim->rot[2][0];
+                M2C_FIELD(arg0, f32 *, 0x328) = lbl_8029C8D8;
+                M2C_FIELD(arg0, f32 *, 0x32C) = anim->rot[2][2];
+                NormalizeVec3(&M2C_FIELD(arg0, f32 *, 0x324));
 
                 /* Real Gekko paired-single scale of 2 Vec2-shaped fields
                  * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from
@@ -545,10 +541,10 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
                     fn_800BDA6C(newActor);
                     SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec2, void **, 0x10), lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
-                    OrbitSceneViewCamera(newActor, (Vec *) ((u8 *) arg0 + 0x324), 1);
+                    OrbitSceneViewCamera(newActor, (Vec *) ((u8 *) arg0 + 0x324), TRUE);
 
                     {
-                        void *animLink = M2C_FIELD(anim, void **, 0x74);
+                        void *animLink = anim->extraData;
                         register f32 dist;
 
                         M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(animLink, f32 *, 0x18);

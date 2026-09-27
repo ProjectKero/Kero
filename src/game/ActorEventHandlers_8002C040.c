@@ -103,11 +103,6 @@ typedef struct {
                            ReleasePoolNodeFromScene.c) differs, but this
                            generic wrapper still forwards a value the same way
                            as its unnamed-target siblings */
-  /* real signature is
-                           ReleaseActorPoolNode(void **nodeRef) (game/
-                           ReleaseActorPoolNode.c) - declared s32 here since
-                           this generic wrapper forwards a raw value the same
-                           way as its unnamed-target siblings */
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/ActorEventRecord.h"
 #include "game/fn_800869F8.h"

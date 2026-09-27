@@ -61,6 +61,7 @@
 #include "game/VsSetupStateRodata.h"
 #include "game/AlignedMtx44.h"
 #include "game/Color4f.h"
+#include "game/TickApproachIntegratorWidget.h"
 
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
@@ -943,8 +944,8 @@ void UpdateVsSetupWizard(u8 *w, s32 b) {
     s32 var_r20_2;
     s32 var_r21;
     s32 var_r21_2;
-    u8 *var_r21_3;
-    u8 *var_r21_4;
+    f32 *var_r21_3;
+    f32 *var_r21_4;
     s32 var_r22;
     s32 var_r23_2;
     s32 var_r24;
@@ -1824,20 +1825,20 @@ loop_167:
             break;
         }
         var_r20 = 0;
-        var_r21_3 = w + 0xB24;
+        var_r21_3 = (f32 *) (w + 0xB24);
         do {
             TickApproachIntegratorWidget(var_r21_3);
-            TickApproachIntegratorWidget(var_r21_3 + 0x10);
-            TickApproachIntegratorWidget(var_r21_3 + 0x20);
+            TickApproachIntegratorWidget(var_r21_3 + 4);
+            TickApproachIntegratorWidget(var_r21_3 + 8);
             var_r20 += 1;
-            var_r21_3 += 0x30;
+            var_r21_3 += 12;
         } while (var_r20 < 0x59);
         var_r20_2 = 0;
-        var_r21_4 = w + 0x984;
+        var_r21_4 = (f32 *) (w + 0x984);
         do {
             TickApproachIntegratorWidget(var_r21_4);
             var_r20_2 += 1;
-            var_r21_4 += 0x10;
+            var_r21_4 += 4;
         } while (var_r20_2 < 0x19);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);

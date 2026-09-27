@@ -107,6 +107,7 @@ extern const f32 lbl_8029CB80;
 #include "game/NormalizeVec3Into.h"
 #include "game/fn_8004F678.h"
 #include "game/UnitAxes.h"
+#include "game/MTRandom.h"
 
 /**
  * @note Address: 0x800191D4

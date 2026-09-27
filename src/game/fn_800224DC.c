@@ -3,6 +3,7 @@
 #include "game/Actor.h"
 #include "game/fn_8004D4B8.h"
 #include "game/InvokeMarker.h"
+#include "game/InvokeMarkerCallbackA.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/SeekAnimChannel.h"
 #include "game/SharedConstants.h"
@@ -29,7 +30,7 @@
  * Two cases forward to sibling helpers: case 8/30 re-reads
  * `extraData->0x4` (a secondary node pointer) and forwards it to
  * `fn_8004D4B8` when it's a live "kind 0xC, sub 3" node; cases 9/10
- * call `PlaySfxAtPositionB(0x14A, &actor->posX, lbl_8029CB0C)`.
+ * call `PlaySfxAtPositionB(0x14A, &actor->pos.x, lbl_8029CB0C)`.
  * `extraData`'s own struct beyond the offsets read/written here is not
  * independently confirmed - kept as raw offset casts on a `u8 *sub`,
  * same convention as game/fn_8004D4B8.c.

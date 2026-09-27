@@ -10,7 +10,4 @@ void MainLoop(void);
 
 int DVDSetAutoFatalMessaging(int enable);
 
-
-s32 SetSlotOption(s32 slot, s32 code, u32 value);
-
 #endif

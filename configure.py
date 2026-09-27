@@ -271,6 +271,7 @@ elif args.warn == "error":
 cflags_game = [
     *cflags_base,
     "-str reuse,readonly",
+    "-requireprotos",
 ]
 
 cflags_runtime = [

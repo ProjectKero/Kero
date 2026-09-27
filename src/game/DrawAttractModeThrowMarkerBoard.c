@@ -15,6 +15,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/SetSlotOption.h"
+#include "game/TevStageSetters.h"
 
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
 extern const f32 lbl_8029DECC, lbl_8029DEE8;

@@ -29,4 +29,6 @@ typedef enum TevSlotOptionCode {
     SLOT_OPTION_K_ALPHA_SEL = 0x1E         /* set stage->kAlphaSel */
 } TevSlotOptionCode;
 
+s32 SetSlotOption(s32 slot, s32 code, u32 value);
+
 #endif

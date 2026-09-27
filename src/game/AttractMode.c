@@ -162,6 +162,8 @@
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/ResetLevelExitGlobals.h"
+#include "game/fn_80007C20.h"
 #include <dolphin/os.h>
 
 extern u8 lbl_8016E7A4[4][3];

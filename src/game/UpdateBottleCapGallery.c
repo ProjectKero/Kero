@@ -39,6 +39,8 @@ extern TexturedRect lbl_8016DA20[0x7C];
 #include "game/fn_80140174.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SceneCamera.h"
+#include "game/DrawOffsetQuad.h"
+#include "game/Message.h"
 void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
 

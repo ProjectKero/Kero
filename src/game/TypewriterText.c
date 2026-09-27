@@ -11,6 +11,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/GameHeap.h"
 #include "game/game.h"
+#include "game/SetSlotOption.h"
 
 /**
  * @note Address: 0x8008A840
@@ -65,9 +66,9 @@ void DrawTypewriterText(TypewriterText *tw) {
 
     if (tw->glyphCount != 0) {
         BindTextTexture((s32) tw->font->textureId);
-        SetSlotOption(0, 4, 4);
-        SetSlotOption(0, 5, 2);
-        SetSlotOption(0, 6, 1);
+        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 1);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
         ClearVtxDesc(0);

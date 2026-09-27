@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <string.h>
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
@@ -45,6 +46,7 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SetTargetIdAndFlag.h"
+#include "game/OrbitSceneViewCamera.h"
 extern const f32 lbl_8029C8D4;
 extern const f32 lbl_8029C8DC;
 extern const f32 lbl_8029C900;
@@ -196,7 +198,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             void *aimSlot = ActivateSceneView(scene, 0);
             void *fieldPtr = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24);
             SetupVec3AddPairedSingle(aimSlot, fieldPtr, lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
-            OrbitSceneViewCamera(aimSlot, (Vec *) (ctx + 0x324), 0);
+            OrbitSceneViewCamera(aimSlot, (Vec *) (ctx + 0x324), FALSE);
         }
         CopySceneSlotView(scene, 2, 0);
 
@@ -279,7 +281,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             reset_marker : {
                 void *newMarker = ActivateSceneView(scene, 0);
                 marker = newMarker;
-                OrbitSceneViewCamera(newMarker, (Vec *) (ctx + 0x324), 0);
+                OrbitSceneViewCamera(newMarker, (Vec *) (ctx + 0x324), FALSE);
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
                 SetSlotModeFlag(ctx + 0x460, 1);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);

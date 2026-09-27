@@ -83,6 +83,8 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/fn_8003E43C.h"
 #include "game/GetReflectionAngle.h"
 #include "game/UnitAxes.h"
+#include "game/NormalizeVec3Into.h"
+#include "game/TransformAndNormalizeVectors.h"
 extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 
 /**
