@@ -2191,50 +2191,9 @@ game/InitResourceSlotTable.c:
 game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C
 
-game/DrawWidgetGlyphGrid.c:
-	.text       start:0x800B9C2C end:0x800B9FA8
-
-game/DrawWidgetGlyphQuad.c:
-	.text       start:0x800B9FA8 end:0x800BA164
-
-game/DrawWidgetBoxMesh.c:
-	.text       start:0x800BA164 end:0x800BA768
-
-game/sweep/sweep_800BA768.c:
-	.text       start:0x800BA768 end:0x800BA7E8
-
-game/sweep/sweep_800BA7E8.c:
-	.text       start:0x800BA7E8 end:0x800BA818
-
-game/StoreDualSlotValue.c:
-	.text       start:0x800BA818 end:0x800BA844
-
-game/AdvanceMessageTypewriter.c:
-	.text       start:0x800BA844 end:0x800BAE60
-
-game/HistoryRingBuffer.c:
-	.text       start:0x800BAE60 end:0x800BAF1C
-
-game/DrawableQuadSetters.c:
-	.text       start:0x800BAF1C end:0x800BAFC4
-
-game/ToggleRecordFlagAndTeardown.c:
-	.text       start:0x800BAFC4 end:0x800BB074
-
-game/FreeRecordHeapBuffers.c:
-	.text       start:0x800BB074 end:0x800BB0F4
-
-game/AllocWidgetRecord.c:
-	.text       start:0x800BB0F4 end:0x800BB260
-
-game/FreeAllWidgetRecords.c:
-	.text       start:0x800BB260 end:0x800BB32C
-
-game/DrawActiveWidgetRecords.c:
-	.text       start:0x800BB32C end:0x800BB594
-
-game/fn_800BB594.c:
-	.text       start:0x800BB594 end:0x800BB788
+game/WidgetRecords.c:
+	.text       start:0x800B9C2C end:0x800BB788
+	.sdata2     start:0x8029EDA0 end:0x8029EDE0
 
 game/ResetResourceRecordManager.c:
 	.text       start:0x800BB788 end:0x800BB8B4
