@@ -16,7 +16,8 @@ kinds of ground truth from retail's objects (build/GKREB2/obj):
 2. Retail's call sites. Each argument register at each `bl` is classified
    by looking back to the previous call, a branch target, or the entry:
 
-     provided  written before the call
+     provided  written before the call and not read again before it (a
+               register written then read may be just a scratch)
      maybe     not written, but a zero-instruction passthrough is possible:
                r3/r4/f1 right after a previous call (its return value), a
                register the caller itself declares as a parameter, or a
@@ -352,6 +353,8 @@ def call_sites(fn, caller_params):
         if ins.kind not in ("call", "tail") or not ins.callee or TRANSPARENT_CALL.match(ins.callee):
             continue
         written = 0
+        read_after = 0
+        set_only = 0
         boundary = "entry"
         j = i
         while j > 0:
@@ -363,7 +366,13 @@ def call_sites(fn, caller_params):
                     prev.callee and TRANSPARENT_CALL.match(prev.callee)):
                 boundary = "call"
                 break
+            # A register written and then read again before the call may be
+            # just a scratch (e.g. `mr r5, r4` as a load base), so only a
+            # write nothing reads afterwards counts as passing an argument.
+            fresh = prev.written & ~written
+            set_only |= fresh & ~read_after
             written |= prev.written
+            read_after |= prev.read
             j -= 1
         rest = ALL_ARGS & ~written
         if boundary == "call":
@@ -374,7 +383,7 @@ def call_sites(fn, caller_params):
             maybe = rest
         else:
             maybe = rest & caller_params
-        out.append((ins.callee, written, maybe, rest & ~maybe))
+        out.append((ins.callee, set_only, maybe, rest & ~maybe))
     return out
 
 
