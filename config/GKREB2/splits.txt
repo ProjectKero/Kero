@@ -1768,6 +1768,10 @@ game/fn_800A2114.c:
 game/ConditionalHeapFree2.c:
 	.text       start:0x800A4AB0 end:0x800A4B30
 
+game/EvaluatePackedCurve.c:
+	.text       start:0x800A4B30 end:0x800A4CAC
+	.sdata2     start:0x8029ECA0 end:0x8029ECA8
+
 game/DrawColoredQuadAtCorners.c:
 	.text       start:0x800A4CAC end:0x800A4DDC
 
@@ -3730,6 +3734,9 @@ game/fn_80137E2C.c:
 
 game/fn_80138024.c:
 	.text       start:0x80138024 end:0x80138B30
+
+game/CurveChannel.c:
+	.text       start:0x801397D0 end:0x80139C24
 
 game/fn_8013A4D4.c:
 	.text       start:0x8013A4D4 end:0x8013A5B8

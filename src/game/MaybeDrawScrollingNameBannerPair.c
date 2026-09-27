@@ -10,7 +10,7 @@
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/fn_8009A59C.h"
 #include "game/fn_800A5C34.h"
-#include "game/fn_801397D0.h"
+#include "game/CurveKey.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
 #include "game/GameStates_3.h"
@@ -49,7 +49,7 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  * fields via `fn_800A5C34`/`DrawFloatUvRectQuad` depending on whether the +0x40
  * phase progress is still ramping. A 2nd phase (+0x50 progress) blends a
  * quad's rect (`lbl_80173040+0x1C0..0x1D4`) via 2 hermite-eased weights
- * from the still-undecompiled `fn_801397D0` (see game/HermiteBasis.c's own
+ * from the still-undecompiled `EvaluateCurveChannel` (see game/HermiteBasis.c's own
  * comment - its sole other caller uses the exact same 4-value Hermite
  * basis internally) before drawing it, or draws it unblended once the
  * ease finishes. A 3rd phase (+0x60 progress) drives the actual 2 scrolling
@@ -67,13 +67,13 @@ extern f32 lbl_8029EC2C, lbl_8029EC30, lbl_8029EC34, lbl_8029EC38;
  *
  * Confirmed via m2c + full ground-truth disasm cross-check
  * (build/GKREB2/asm/auto_01_800A0318_text.s). Two real bugs found and
- * fixed versus m2c's own raw output: (1) the FIRST `fn_801397D0` call site
+ * fixed versus m2c's own raw output: (1) the FIRST `EvaluateCurveChannel` call site
  * passes a real 4th float argument (`f1`) that m2c missed entirely - it's
  * not freshly loaded, it's the SAME register still holding the +0x50
  * phase-progress value from the comparison 3 instructions earlier (the
  * same "value already in the right register" pattern documented elsewhere
  * in this project, e.g. game/fn_80088198.c); (2) `sp2C` (the 2nd Hermite
- * weight m2c referenced but never assigned) is `fn_801397D0`'s own 2nd
+ * weight m2c referenced but never assigned) is `EvaluateCurveChannel`'s own 2nd
  * output float, not a separate uninitialized read. NonMatching, large
  * function - real control flow/field offsets/call arg counts confirmed via
  * disasm, not byte-tuned given the size; the magic-double int-to-float
@@ -156,7 +156,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
 
         if (progress < lbl_8029EC20) {
             f32 weights[2];
-            fn_801397D0(&lbl_8029BDA0, 6, weights, progress);
+            EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
             if (weights[0] < lbl_8029EC24 || weights[1] < lbl_8029EC24) {
                 /* real early-out: retail skips BindTextTexture/
                  * MaybeFlushChannelState/DrawFloatUvRectQuad entirely here, it
@@ -187,7 +187,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
     if (progress > lbl_8029EC1C) {
         /* pair[0]/pair[1] is a SEPARATE local 2-float struct (real value,
          * real constant) passed BY POINTER as fn_8009A59C's own 1st arg -
-         * NOT the `weights` output of fn_801397D0 (a first-cut bug, fixed;
+         * NOT the `weights` output of EvaluateCurveChannel (a first-cut bug, fixed;
          * `weights[0]` is only read as a plain scalar into arg5 below). The
          * `aHalf` field is deliberately NOT cached across the
          * GetLanguage() call - retail re-reads it fresh afterward,
@@ -201,7 +201,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         rank1 = g_levelTransitionParams.players[0].id;
         SetFontAtlas(0);
         MaybeBindTextRenderState();
-        fn_801397D0(&lbl_8029BDA0, 6, weights, progress);
+        EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
 
         aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
         bHalf = *(s16 *) (lbl_80173230 + 0x10A + rank1 * 4);

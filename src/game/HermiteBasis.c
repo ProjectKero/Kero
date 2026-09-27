@@ -42,9 +42,8 @@ f32 GetHermiteWeight01(f32 t) {
  * which are exactly the textbook cubic Hermite basis functions (h00/h01
  * scale the two endpoint positions, h10/h11 scale the two endpoint
  * tangents). out[1] is computed with the identical expression as
- * GetHermiteWeight01 above. Sole caller found: 0x80139a40 (inside
- * still-undecompiled fn_801397D0). Real name/caller usage unconfirmed
- * beyond the math itself.
+ * GetHermiteWeight01 above. Used by EvaluateCurveChannel's spline
+ * segments.
  */
 void GetHermiteBasis(f32 *out, f32 t) {
     extern const f32 kHermiteOne;

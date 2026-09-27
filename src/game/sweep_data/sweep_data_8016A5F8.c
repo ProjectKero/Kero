@@ -439,7 +439,7 @@ extern void fn_8009B514(void);
 extern void fn_8009B50C(void);
 
 /* Accessor search done: real callers found (disasm) - MaybeSetActorTexturedBlendState,
- * Mtx44Identity, SetChannelMtx, fn_8004FC60, fn_800A4B30 - the same real-
+ * Mtx44Identity, SetChannelMtx, fn_8004FC60, EvaluatePackedCurve - the same real-
  * material/channel-matrix setup calls this file's TevStage/RenderState
  * clusters already use elsewhere, but no clean, fixed-offset field access
  * pattern was found (raw content mixes small integer counts and IEEE-754
@@ -1154,18 +1154,18 @@ struct {
 };
 
 /* Accessor search done: real callers found (disasm) - MaybeSetActorTexturedBlendState,
- * Mtx44Identity, SetChannelMtx, fn_80069678, fn_800A4B30 - the exact same
+ * Mtx44Identity, SetChannelMtx, fn_80069678, EvaluatePackedCurve - the exact same
  * call signature as this file's own lbl_8016A5F8 (a likely second instance
  * of the same struct type, used for a different channel/slot), but no
  * clean fixed-offset field access pattern was found for either instance.
  *
  * FOLLOW-UP (fresh full-.text accessor search, fn_800690F0): pins down
- * WHICH sub-offsets feed fn_800A4B30 - `addi r3,r30,0x68` count=4
+ * WHICH sub-offsets feed EvaluatePackedCurve - `addi r3,r30,0x68` count=4
  * (0x80069188-0x80069190), `addi r3,r30,0x40` count=2 (0x800691a8-
  * 0x800691b0), then `addi r3,r30,0xe0` count=4 (0x800691dc-0x800691e4), all
  * with the same phase float in f1. Three separate curve-array sub-regions
  * at fixed byte offsets, each passed with its own element count to a
- * still-undecompiled evaluator - real structural evidence, but fn_800A4B30
+ * still-undecompiled evaluator - real structural evidence, but EvaluatePackedCurve
  * itself needs decompiling before a full per-element struct can be
  * written. Left opaque - field-level layout not determined. */
 u8 lbl_8016BC58[0x220] = {

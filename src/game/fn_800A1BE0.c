@@ -3,7 +3,7 @@
 #include "game/fn_800A1BE0.h"
 #include "game/Message.h"            /* BindTextTexture */
 #include "game/DrawEngineFlush.h"     /* MaybeResetTevStage/MaybeSetTevStageParam/MaybeFlushChannelState */
-#include "game/fn_801397D0.h"         /* fn_801397D0 */
+#include "game/CurveKey.h"
 #include "game/RenderPipelineState.h" /* SetRenderOption + RENDER_OPTION_* */
 
 /*
@@ -26,7 +26,7 @@ void fn_800A1BE0(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, 
 
     for (i = 0; i < record->count; i++) {
         for (j = 0; j < 5; j++) {
-            fn_801397D0(&record->records[i][j], 6, samples[j], frame);
+            EvaluateCurveChannel(&record->records[i][j], 6, samples[j], frame);
         }
         x = samples[0][0] * record->scaleX + record->unk10;
         samples[0][0] = x;

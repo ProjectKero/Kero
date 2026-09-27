@@ -5,7 +5,7 @@
 #include "game/GameSystem.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/fn_801397D0.h"
+#include "game/CurveKey.h"
 #include "game/SetupAimTrailMarker.h"
 #include "game/SharedConstants.h"
 
@@ -15,9 +15,9 @@
 #define ASM
 #endif
 
-/* fn_801397D0's real 4-arg call shape confirmed via this function's own
+/* EvaluateCurveChannel's real 4-arg call shape confirmed via this function's own
  * single call site below (kind literal 6 matches game/MaybeDrawScrollingNameBannerPair.c's
- * own established 4-arg fn_801397D0(table, kind, out2, param) call, same
+ * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
 extern void *g_levelData;
@@ -92,7 +92,7 @@ extern f32 lbl_8029C91C;
  *  - 2: accumulates the SAME `ctx->70C` timer, scales it by
  *    `lbl_8029C914` into a frame, wraps the keyframe table at `ctx->85FC`
  *    (a word count, 11 words per key, then the keys) in a CurveChannel on
- *    the stack and evaluates it with `fn_801397D0` into a 6-float
+ *    the stack and evaluates it with `EvaluateCurveChannel` into a 6-float
  *    position+angle output, writing the position into the active
  *    actor's own `+0x0/0x4/0x8` fields and the angles through
  *    `fn_801421E8` (game/BuildRotationMatrices.h's own established
@@ -253,7 +253,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
         channel.keyCount = (u32) (s16) *table / 11;
         channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
 
-        fn_801397D0(&channel, 6, out, scaledTimer);
+        EvaluateCurveChannel(&channel, 6, out, scaledTimer);
 
         *(f32 *) ((u8 *) actor + 0x0) = out[0];
         *(f32 *) ((u8 *) actor + 0x4) = out[1];
