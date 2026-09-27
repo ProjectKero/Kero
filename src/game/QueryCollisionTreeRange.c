@@ -4,27 +4,20 @@
 #include "game/SharedConstants.h"
 #include "game/fn_8012C5C4.h"
 
-/* Both helpers are inline: Query inlines them (and itself, two levels deep),
- * and MWCC emits their out-of-line copies, which the deepest copy calls, after
- * Query. MWCC emits TestCollisionNodeAabbOverlap before
- * IsCollisionNodeEnabled, the reverse of retail's order. */
-
-/**
- * @note Address: 0x800B7B3C
- * @note Size: 0x10
- */
-inline BOOL IsCollisionNodeEnabled(CollisionNode *node) {
-    return (node->flags & COLLISION_NODE_FLAG_DISABLED) == 0;
-}
+/* Deferred codegen emits functions in reverse source order, so the helpers
+ * are defined first to land after Query, as in retail. Query inlines both
+ * (and itself, two levels deep); the deepest copy calls them out of line. */
+#pragma defer_codegen on
 
 /**
  * @note Address: 0x800B7B4C
  * @note Size: 0xC8
+ * @note Match: 100.00% (fuzzy)
  *
  * Whether `node`'s bounds, as resolved by fn_8012C5C4, overlap the box
  * [boxMin, boxMax].
  */
-inline BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *boxMax) {
+BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *boxMax) {
     f32 minSeed = lbl_8029ED5C;
     f32 maxSeed = lbl_8029ED58;
     Vec min;
@@ -35,6 +28,15 @@ inline BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *
     fn_8012C5C4(node, &min, &max);
     return !(boxMax[0] < min.x || boxMin[0] > max.x || boxMax[1] < min.y || boxMin[1] > max.y ||
              boxMax[2] < min.z || boxMin[2] > max.z);
+}
+
+/**
+ * @note Address: 0x800B7B3C
+ * @note Size: 0x10
+ * @note Match: 100.00% (fuzzy)
+ */
+BOOL IsCollisionNodeEnabled(CollisionNode *node) {
+    return (node->flags & COLLISION_NODE_FLAG_DISABLED) == 0;
 }
 
 /**

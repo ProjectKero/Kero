@@ -5,5 +5,7 @@
 #include "game/CollisionNode.h"
 
 CollisionNode *QueryCollisionTreeRange(CollisionNode *node, f32 *boxMin, f32 *boxMax, s32 mask);
+BOOL IsCollisionNodeEnabled(CollisionNode *node);
+BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *boxMax);
 
 #endif
