@@ -4,7 +4,7 @@
 #include "game/ResetFontAtlas.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8012DA44.h"
-#include "game/fn_8012D560.h"
+#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitCounterState.h"
 
 
@@ -24,18 +24,18 @@
  * confirmed), the trailing 0x28 bytes are a separate sub-context
  * MaybeInitCounterState(buf+0x20) zero-initializes and this function then
  * patches 3 of its own fields (offset+0=3, +2=1, +8=atlas->fontTexHandle)
- * before forwarding the whole buffer to fn_8012D560.
+ * before forwarding the whole buffer to AppendTextureCacheEntryIndex.
  *
  * Real return type is BOOL (see ResetFontAtlas.h's own comment on the
  * dropped-return-value bug this fixes) - `(s32) atlas->fontTexHandle >= 0`.
  *
  * NonMatching: real control-flow/callees/field offsets 100% confirmed
  * against ground-truth disasm; the local tex-object-header buffer's own
- * fields (and fn_8012DA44/fn_8012D560's own bodies) aren't independently
+ * fields (and fn_8012DA44/AppendTextureCacheEntryIndex's own bodies) aren't independently
  * understood beyond their confirmed byte offsets/call shape - not chased
  * further, matching this project's existing precedent for the same
  * texture-cache cluster (see game/ParseResourceBlobAndComputeBounds.c's own comment on
- * fn_8012DA44/fn_8012D658 as still-opaque externs).
+ * fn_8012DA44/AppendTextureCacheEntry as still-opaque externs).
  */
 BOOL ResetFontAtlas(void *a) {
     FontAtlasContext *atlas = (FontAtlasContext *) a;
@@ -53,7 +53,7 @@ BOOL ResetFontAtlas(void *a) {
     texSetupCtx[0x22] = 1;
     *(u16 *) (texSetupCtx + 0x28) = (u16) (u32) atlas->fontTexHandle;
 
-    atlas->textureId = fn_8012D560(renderState->messageTexCacheBase, texSetupCtx);
+    atlas->textureId = AppendTextureCacheEntryIndex(renderState->messageTexCacheBase, texSetupCtx);
 
     if (atlas->sizingMode & 0x80) {
         atlas->atlasCellWidth = (s16) (((s32) atlas->measureCellWidth << 14) / atlas->textureWidth);

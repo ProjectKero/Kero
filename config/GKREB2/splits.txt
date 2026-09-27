@@ -3125,6 +3125,9 @@ game/fn_8012D4A0.c:
 game/InitCounterState.c:
 	.text       start:0x8012D4F8 end:0x8012D560
 
+game/AppendTextureCacheEntryIndex.c:
+	.text       start:0x8012D560 end:0x8012D744
+
 game/fn_8012D754.c:
 	.text       start:0x8012D744 end:0x8012D7E0
 

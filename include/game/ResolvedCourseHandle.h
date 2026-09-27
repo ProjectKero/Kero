@@ -148,7 +148,7 @@ typedef struct CourseThemeRecord {
  * bytes are bulk-copied from (self-describing container format, same
  * general idea as game/ParseResourceBlobAndComputeBounds.c's `blob`
  * parameter, which shares several of the exact same helper calls -
- * fn_8012D658/fn_8012DA44 - and per-record stride idioms):
+ * AppendTextureCacheEntry/fn_8012DA44 - and per-record stride idioms):
  *  - poolNodeInitRecord{Count,Offset,Extra}: fed straight into the still-
  *    undecompiled fn_800A1878 (count/data-pointer/extra, plus a 4th,
  *    unrelated bias value from scene->shapeTable's own +4 field)
@@ -162,7 +162,7 @@ typedef struct CourseThemeRecord {
  *    bias added into each of its own variable-count +0x20 sub-array
  *    entries' +0xE u16 field - result cached at scene->field0x68.
  *  - indexFixupRecord{Count,Offset}: `count` raw records, each resolved
- *    via the still-undecompiled fn_8012D658(scene->field0x50,
+ *    via the still-undecompiled AppendTextureCacheEntry(scene->field0x50,
  *    record) into a result whose own +0x1E count gates adding a
  *    generation-like bias (scene->field0x54's own +4 field) into
  *    every one of that many non-negative signed 16-bit slots in the

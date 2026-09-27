@@ -4,7 +4,7 @@
 #include <game/GameHeap.h>
 #include <game/RenderPipelineState.h>
 #include "game/fn_8012C4F0.h"
-#include "game/fn_8012D658.h"
+#include "game/AppendTextureCacheEntry.h"
 #include "game/fn_8012DA44.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
@@ -24,7 +24,7 @@
 /* Still-undecompiled callees, both immediate text-cache-cluster neighbors
  * of already-confirmed helpers: fn_8012DA44 starts exactly where
  * GetTexCacheEntryPtr.c's GetTexCacheEntryPtr (0x8012DA30, size 0x14)
- * ends, and fn_8012D658 sits in the same run as GetTextureCacheSlot.c's
+ * ends, and AppendTextureCacheEntry sits in the same run as GetTextureCacheSlot.c's
  * GetTextureCacheSlot (0x8012D54C) - strongly suggesting these are the
  * real "register/find an entry in that cache array" helpers those small
  * pure-offset-math getters serve, though neither body is decompiled yet.
@@ -65,7 +65,7 @@
  * `fn_8012DA44(texCacheBase, record+0x20, record)` - presumably
  * registering each one into the texture cache; (2) `blob[3]` entries
  * starting at `blob+blob[4]`, each looked up via the still-undecompiled
- * `fn_8012D658(messageTexCacheBase, record)`, which - if its result's own
+ * `AppendTextureCacheEntry(messageTexCacheBase, record)`, which - if its result's own
  * `+0x1E` byte (a count) is nonzero - adds the cached `texCacheGeneration`
  * into every one of that many signed 16-bit slots (`0x28`-byte stride,
  * `+8` sub-offset) of the result's own `+0x20` sub-array, but only when a
@@ -124,7 +124,7 @@
  * gap (see kero_permuter_playbook's "never trust the printed score
  * alone" rule) - reverted, not landed. Not chased further.
  * Real struct/field names beyond `g_renderState`'s 2 already-confirmed
- * fields are unconfirmed, and `fn_8012DA44`/`fn_8012D658`'s own bodies
+ * fields are unconfirmed, and `fn_8012DA44`/`AppendTextureCacheEntry`'s own bodies
  * are still opaque `extern` calls (`fn_8012C4F0` now landed, see its
  * own file). Sole confirmed caller:
  * game/InsertRenderSlotKeyRecordFast.c (as `ParseResourceBlobAndComputeBounds(data, dataSize, &node->vecA,
@@ -165,7 +165,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         u16 generation = node->texCacheGeneration;
 
         for (i = 0; i < count; i++) {
-            u8 *result = (u8 *) fn_8012D658(messageTexCacheBase, entry);
+            u8 *result = (u8 *) AppendTextureCacheEntry(messageTexCacheBase, entry);
 
             /* `result`'s own +0x1E count is re-read fresh from memory for
              * the initial zero-check, the loop bound, AND the entry-

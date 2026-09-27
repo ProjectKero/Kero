@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/fn_8013A4D4.h"
 #include "game/GetTextureCacheSlot.h"
-#include "game/fn_8012D560.h"
+#include "game/AppendTextureCacheEntryIndex.h"
 
 /**
  * @note Address: 0x8013A4D4
@@ -23,9 +23,9 @@
  * into that entry's own +0x20 field. Otherwise builds a 0x48-byte
  * scratch "texSetupCtx" record (real field names/full shape
  * unconfirmed - same struct game/ResetFontAtlas.c's own
- * fn_8012D560(messageTexCacheBase, texSetupCtx) call takes) with a
+ * AppendTextureCacheEntryIndex(messageTexCacheBase, texSetupCtx) call takes) with a
  * handful of fixed default fields plus `d` at its own +0x30, calls
- * fn_8012D560(b, &record), and stores the result into the slot.
+ * AppendTextureCacheEntryIndex(b, &record), and stores the result into the slot.
  * Finishes by setting `a->unk24` to 1 and OR-ing bit `c` into
  * `a->unk50` (a per-slot "in use" bitmask).
  *
@@ -77,7 +77,7 @@ void fn_8013A4D4(TrackedObj *a, s32 b, s32 c, u16 d) {
         *(u8 *) (rec + 0x2F) = 1;
         *rec31 = 0;
 
-        *slot = (s32) fn_8012D560((void *) b, rec);
+        *slot = (s32) AppendTextureCacheEntryIndex((void *) b, rec);
     } else {
         u8 *entry = (u8 *) GetTextureCacheSlot((void *) b, val);
         u8 *inner = *(u8 **) (entry + 0x20);

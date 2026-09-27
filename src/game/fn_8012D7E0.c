@@ -6,7 +6,7 @@
 #include <dolphin/gx/GXGet.h>
 #include <string.h>
 #include "game/fn_8012D7E0.h"
-#include "game/fn_8012D560.h"
+#include "game/AppendTextureCacheEntryIndex.h"
 #include "game/InitCounterState.h"
 #include "game/RenderPipelineState.h"
 
@@ -119,7 +119,7 @@ typedef struct TexSetupBuf {
  * multi-mip) re-biases the LOD floats, bumping insertIdx and storing the
  * slot index into entry->handle; otherwise entry->handle = -1. If `a` is
  * set it additionally builds the 0x48-byte setup buffer and forwards it to
- * fn_8012D560, storing
+ * AppendTextureCacheEntryIndex, storing
  * the result into entry->boundIndex. Called from ~21 real sites (all the
  * Draw-family/message-UI render pass, typically `fn_8012D7E0(entry, 1, 0x430)`).
  *
@@ -222,6 +222,6 @@ void fn_8012D7E0(void *entry, s32 a, s32 b) {
         buf.flag2 = 1;
         buf.handle = (s16) result;
 
-        *(s32 *) ((u8 *) entry + 8) = (s32) fn_8012D560(g_renderState.messageTexCacheBase, &buf);
+        *(s32 *) ((u8 *) entry + 8) = (s32) AppendTextureCacheEntryIndex(g_renderState.messageTexCacheBase, &buf);
     }
 }

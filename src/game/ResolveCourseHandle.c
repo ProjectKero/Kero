@@ -7,7 +7,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GameHeap.h"
 #include "game/AppendTableEntry8.h"
-#include "game/fn_8012D658.h"
+#include "game/AppendTextureCacheEntry.h"
 #include "game/fn_8012DA44.h"
 #include "game/fn_800A1878.h"
 #include "game/fn_80134BC4.h"
@@ -74,7 +74,7 @@
  *       fn_800A1878 to build scene->poolNodeListHead (or NULL if
  *       the count is 0).
  *    b) indexFixupRecord{Count,Offset}: walks `count` raw records via the
- *       still-undecompiled fn_8012D658(scene->field0x50, record) -
+ *       still-undecompiled AppendTextureCacheEntry(scene->field0x50, record) -
  *       the EXACT same call shape game/ParseResourceBlobAndComputeBounds.c's
  *       own pass 2 already documents for a near-identical record type -
  *       and, for each resolved result whose own +0x1E count is nonzero,
@@ -215,7 +215,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         void *field50 = scene->field0x50;
 
         for (i = 0; i < (s32) count; i++) {
-            void *result = fn_8012D658(field50, rec);
+            void *result = AppendTextureCacheEntry(field50, rec);
 
             if (M2C_FIELD(result, u8 *, 0x1E) != 0) {
                 s32 j;
