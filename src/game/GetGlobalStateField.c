@@ -28,7 +28,7 @@ extern M2C_UNK *lbl_80167B98[32];
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
  * NULL. Sole caller is CheckObjectTrigger (game/ObjectTriggerCheck.c),
  * which uses the result as a target object pointer when g_gameStateIndex is
- * GAME_STATE_FUV (3).
+ * GAME_STATE_WORLD_HUB (3).
  */
 void *GetGlobalStateField(void) {
     if (g_selectScreenState.courseSelect != NULL) {

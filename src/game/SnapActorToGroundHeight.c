@@ -20,7 +20,7 @@ extern const f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_8
  * @note Match: 100.00% (fuzzy)
  *
  * Ground-snap step run as the last part of "finalize a freshly spawned
- * actor" (called by game/FuvStateInit.c, game/LevelStateAttractMode.c,
+ * actor" (called by game/WorldHubStateInit.c, game/LevelStateAttractMode.c,
  * game/LevelStateStrokePlay.c, game/SpawnCharacterActor.c, always right
  * after the actor's own position/scale fields are set up) - picks a
  * candidate ground Y for `entity` from up to 2 independent height sources

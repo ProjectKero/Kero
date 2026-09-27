@@ -2340,7 +2340,7 @@ static inline void DrawLanguageSelectBackground(HubItem *item) {
  *      ground-truth disasm at both call sites shows a single `lwz`
  *      loading the field's own VALUE (immediately reused unclobbered for
  *      the following `bl`, matching every sibling struct's
- *      `frameCopyPendingPtr` field/calling convention - CourseSelectState.h/
+ *      `frameCopyPendingPtr` field/calling convention - WorldHubState.h/
  *      HolePreviewState.h/SaveSlotSelectState.h), never an `addi` address
  *      computation. Retyped the field to `s32 *frameCopyPendingPtr` and
  *      both call sites to pass it directly (74.32% -> 74.73%).

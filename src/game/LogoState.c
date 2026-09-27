@@ -48,7 +48,7 @@ void UpdateLogoState(s32 elapsedFrames) {
 
     if ((s32) lbl_8029C070 < 7) {
         if ((s32) lbl_8029C070 == 0) {
-            g_nextGameStateIndex = GAME_STATE_FUV;
+            g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             return;
         }

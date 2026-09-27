@@ -54,7 +54,7 @@
 #include "game/InitVsSetupState.h"
 #include "game/UpdateLogoState.h"
 #include "game/CharacterSelectState.h"
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
 #include "game/UpdateLoadingScreenState.h"
 #include "game/Nop_80006238.h"

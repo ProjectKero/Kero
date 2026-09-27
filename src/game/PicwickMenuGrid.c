@@ -109,7 +109,7 @@ extern const f64 lbl_8029DBB8;
  * mode 0 (idle), and request a transition back to whichever screen we
  * came from - GAME_STATE_SHOP if `lbl_8029C0C4` (set by
  * game/ShopMenuGrid.c when it sent us here) is non-zero, else
- * GAME_STATE_FUV. Every mode also gates ALL of its own input
+ * GAME_STATE_WORLD_HUB. Every mode also gates ALL of its own input
  * handling behind `xHeld` (+0x7DC, recomputed fresh every mode from
  * `pad->held & PAD_BUTTON_X`) - the exact same "holding X suppresses menu
  * input" idiom game/OptionsMenu.c's own `menuState->xHeld` already
@@ -394,7 +394,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_FUV;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 return;
@@ -496,7 +496,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_FUV;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 return;
@@ -657,7 +657,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_FUV;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 return;
@@ -878,7 +878,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_FUV;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 return;
@@ -1032,7 +1032,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_FUV;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 return;
@@ -1186,7 +1186,7 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 } else {
-                    g_nextGameStateIndex = GAME_STATE_FUV;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 return;

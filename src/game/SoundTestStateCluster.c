@@ -152,7 +152,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
  *    index (+0x1C) by -1/+1/-10/+10 with wraparound over 77 entries.
  *  - Either tab: `PAD_BUTTON_B` closes any open sound handle
  *    (`AlsoForwardToSndFXKeyOff`) and requests a transition back to
- *    `GAME_STATE_FUV`.
+ *    `GAME_STATE_WORLD_HUB`.
  *  - Outside of a `PAD_BUTTON_B` exit, releasing `PAD_BUTTON_A` also closes
  *    any open sound handle (checked against pad 0's real `held`, not the
  *    combined flag word).
@@ -264,7 +264,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
                 state->sfxHandle = 0;
             }
             state->tab = 0xFF;
-            g_nextGameStateIndex = GAME_STATE_FUV;
+            g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         } else {
             if (!(held & PAD_BUTTON_A) && state->sfxHandle != 0) {

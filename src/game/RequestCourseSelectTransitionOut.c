@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SelectScreenState.h"
 #include "game/GameState.h"
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 
 extern void *g_currentSaveSlot;
 extern s16 lbl_8029C070; /* real role/type unconfirmed */
@@ -11,8 +11,8 @@ extern s16 lbl_8029C070; /* real role/type unconfirmed */
  * @note Size: 0x7C
  * @note Match: 100% (fuzzy)
  *
- * The real external trigger for CourseSelectState entering its own
- * onboarding/hint flow - CourseSelectState's own `pendingTransitionKind`
+ * The real external trigger for WorldHubState entering its own
+ * onboarding/hint flow - WorldHubState's own `pendingTransitionKind`
  * (+0x3) is read by `UpdateCourseSelectTransitionOut` (substep 4) to
  * pick which real GAME_STATE to transition to once fading out finishes.
  * Sets `g_levelTransitionParams[1] = 0xFF` unconditionally; if `kind` is
@@ -22,7 +22,7 @@ extern s16 lbl_8029C070; /* real role/type unconfirmed */
  * `g_gameStateFlags`'s own GAME_STATE_FLAG_TRANSITION_PENDING bit (the
  * same "RequestXxxTransition" mechanism documented at
  * `g_gameStateFlags`'s own declaration). Either way, latches
- * CourseSelectState's own `pendingTransitionKind` to `kind`, `prevPhase`
+ * WorldHubState's own `pendingTransitionKind` to `kind`, `prevPhase`
  * to the current `phase`, `phase` to 4, and resets `phaseEntered` to 0 -
  * genuinely entering the hint flow. Real struct/field names for
  * `lbl_8029C070`, `g_currentSaveSlot`'s own +0x41 byte, and this

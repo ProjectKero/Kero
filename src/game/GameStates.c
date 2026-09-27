@@ -53,7 +53,7 @@
 #include "game/InitVsSetupState.h"
 #include "game/UpdateLogoState.h"
 #include "game/CharacterSelectState.h"
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
 #include "game/UpdateLoadingScreenState.h"
 #include "game/Nop_80006238.h"
@@ -132,7 +132,7 @@ GameStateEntry g_gameStates[23] = {
     {InitLoadingScreenState, UpdateLoadingScreenState, ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
     {InitLogoState, UpdateLogoState, ExitLogoState}, /* 1 GAME_STATE_LOGO */
     {InitLevelState, UpdateLevelState, ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
-    {InitFuvState, UpdateFuvState, ExitFuvState}, /* 3 GAME_STATE_FUV */
+    {InitWorldHubState, UpdateWorldHubState, ExitWorldHubState}, /* 3 GAME_STATE_WORLD_HUB */
     {InitPicwickState, UpdatePicwickState, ExitPicwickState}, /* 4 GAME_STATE_PICWICK */
     {InitShopState, UpdateShopState, ExitShopState}, /* 5 GAME_STATE_SHOP */
     {InitSoundTestState, UpdateSoundTestState, ExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */

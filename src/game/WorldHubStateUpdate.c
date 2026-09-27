@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SelectScreenState.h"
 #include "game/Scene.h"
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -35,8 +35,8 @@ extern const f32 lbl_8029D390; /* 0.0 */
 extern const f32 lbl_8029D394; /* -1.0 */
 extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168500[3]` (3 pooled floats, unrelated to the substep table which lives right after it at lbl_8016850C) - used here only as a byte-arithmetic base to reach 2 embedded TexturedRect literals inside the neighboring still-opaque `lbl_80168594[0x1D4]` data blob, matching retail's own real (unusual) addressing exactly. */
 
-typedef s32 (*CourseSelectSubstepFn)(CourseSelectState *state, PadSlot *pad, f32 dt);
-extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `void *lbl_8016850C[15]` - [0..2] are 3 unrelated pooled float constants (NOT part of the substep table), [3..14] are the real 12 array slots (phase 0-11) this function's own per-tick dispatch can reach - all of phase 0-7 are now landed (game/UpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c), phases 8-11 (fn_800451CC/fn_80043EB4/fn_80044F3C/fn_80044B74) are still unclaimed. Phase 11 is CONFIRMED reachable via substep 0's (game/UpdateCourseSelectIdle.c) own ground-truth-disasm-verified `return 0xb` path; see include/game/CourseSelectState.h's own `phase` field comment. */
+typedef s32 (*CourseSelectSubstepFn)(WorldHubState *state, PadSlot *pad, f32 dt);
+extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `void *lbl_8016850C[15]` - [0..2] are 3 unrelated pooled float constants (NOT part of the substep table), [3..14] are the real 12 array slots (phase 0-11) this function's own per-tick dispatch can reach - all of phase 0-7 are now landed (game/UpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c), phases 8-11 (fn_800451CC/fn_80043EB4/fn_80044F3C/fn_80044B74) are still unclaimed. Phase 11 is CONFIRMED reachable via substep 0's (game/UpdateCourseSelectIdle.c) own ground-truth-disasm-verified `return 0xb` path; see include/game/WorldHubState.h's own `phase` field comment. */
 
 /* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
 /* phase-7 idle-draw step - still-unclaimed neighbor */
@@ -48,7 +48,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * @note Size: 0x4B0
  * @note Match: 56.43% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s real per-frame update. Structurally a
+ * GAME_STATE_WORLD_HUB (3)'s real per-frame update. Structurally a
  * close sibling of game/CharacterSelectState.c's own
  * UpdateCharacterSelectState: same pulsePhase-wrap-at-12*pi shape,
  * same tick>0-gated pad refresh, same shared g_screenFadeOverlay/g_fadeState
@@ -125,8 +125,8 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * UB-dependent, not reproducible via portable C) - not chased further this
  * session.
  */
-void UpdateFuvState(s32 elapsedFrames) {
-    CourseSelectState *state = g_selectScreenState.courseSelect;
+void UpdateWorldHubState(s32 elapsedFrames) {
+    WorldHubState *state = g_selectScreenState.courseSelect;
     Scene *scene = g_scene;
     s32 tick;
     /* BUG FIX: retail computes this base pointer ONCE, early (r31, held

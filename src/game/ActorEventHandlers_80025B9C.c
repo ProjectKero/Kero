@@ -2093,7 +2093,7 @@ void OpForwardTwoValues23(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    CourseSelectState *state = g_selectScreenState.courseSelect;
+    WorldHubState *state = g_selectScreenState.courseSelect;
     s32 newPhase = (listI[-2] != 0) ? 5 : 6;
 
     if (newPhase != state->phase) {

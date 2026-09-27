@@ -6,7 +6,7 @@
 /* Per-course "spawn template" record - the shared record type consumed by
  * ResolvedCourseHandle's own `templates` array (+0x180). Confirmed via 3
  * independent per-template spawn loops that all read the SAME 7 sub-fields
- * the SAME way (game/FuvStateInit.c's carousel-planet spawn loop,
+ * the SAME way (game/WorldHubStateInit.c's carousel-planet spawn loop,
  * game/LevelStateAttractMode.c's/game/LevelStateStrokePlay.c's scene-entity
  * spawn loops, and game/ResultsState.c's character-scene loop, which only
  * consumes the position/angle sub-fields):
@@ -78,7 +78,7 @@ typedef struct CourseThemeRecord {
  * game/DolphinRuntimeState.c, .bss, 0x3C0 = 960 bytes; was an opaque
  * `u8 lbl_80262718[0x3C0]` byte array). Holds the CURRENTLY SELECTED
  * course's resolved gameplay/scenery/fog parameters - populated by
- * GAME_STATE_FUV's own init (game/FuvStateInit.c) and
+ * GAME_STATE_WORLD_HUB's own init (game/WorldHubStateInit.c) and
  * consumed throughout actual gameplay by every level-state family (Champion
  * Mode's game/DrawChampionSceneFrame.c/fn_800AD458.c, Attract Mode, Stroke Play, the
  * Results screen, and a wide swath of the aim/turn dispatch-table

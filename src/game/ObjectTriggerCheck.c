@@ -44,7 +44,7 @@ s32 fn_80022850(void) {
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
  * g_levelData+0x294, or a special one from GetGlobalStateField when
- * g_gameStateIndex is GAME_STATE_FUV (3) - via
+ * g_gameStateIndex is GAME_STATE_WORLD_HUB (3) - via
  * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
  * either flag bit 0x2000 (of trigger+0x10) is clear or the target's own
  * nested state (target+0x74, byte +0x7A) equals 6, dispatches via
@@ -58,7 +58,7 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
     s32 flags;
 
     if (*(s16 *) ((u8 *) trigger + 0x18) >= 0) {
-        if (g_gameStateIndex == GAME_STATE_FUV) {
+        if (g_gameStateIndex == GAME_STATE_WORLD_HUB) {
             target = GetGlobalStateField();
         } else {
             target = *(void **) ((u8 *) g_levelData + 0x294);

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include <dolphin/pad.h>
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHubTransitionHintWidget.h"
@@ -29,7 +29,7 @@
  * @note Size: 0x114
  * @note Match: 84.99% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s substep-1 handler (lbl_8016850C[3+1]) -
+ * GAME_STATE_WORLD_HUB (3)'s substep-1 handler (lbl_8016850C[3+1]) -
  * was fn_800463D4. One-time phase-entry setup opens a 4-line hint/message
  * box widget via `SetupHubTransitionHintWidget(7, 0, fn_800B9B10(9))` (kind 7: see
  * game/SetupHubTransitionHintWidget.c's own already-decompiled kind switch - box position
@@ -38,7 +38,7 @@
  * (game/UpdateCourseSelectHintSubmenu.c uses kind 8,
  * game/UpdateCourseSelectHintCategoryBrowser.c uses kind 9/dynamic) -
  * together these 3 substeps form one hint/tutorial menu tree reachable
- * from GAME_STATE_FUV (exact real trigger/entry point and
+ * from GAME_STATE_WORLD_HUB (exact real trigger/entry point and
  * on-screen text not identified - only the widget plumbing is confirmed
  * via ground-truth disasm).
  *
@@ -72,7 +72,7 @@
  * extern-type bug this file shares with several siblings. Remaining
  * diffs are elsewhere in the function, not chased further.
  */
-s32 UpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
+s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 actorFieldC = (s32) g_scene->activeView;
 

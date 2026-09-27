@@ -61,7 +61,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * lbl_80169B4C globals, same tail housekeeping sequence), strongly
  * suggesting this is a shared "hub state" update idiom reused across
  * several game states (also seen in game/CharacterSelectState.c,
- * game/FuvStateUpdate.c, game/HubTransitionUpdate.c,
+ * game/WorldHubStateUpdate.c, game/HubTransitionUpdate.c,
  * game/LevelStateUpdate.c).
  *
  * First advances `state->unk8` (a continuously-running phase
@@ -85,7 +85,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * (frameCopyPendingPtr) is set, AdvanceViewportTextScrollStatus(state->unk54); ticks
  * `TickChampionSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
- * SaveSlotSelectState/CharacterSelectState/CourseSelectState's own
+ * SaveSlotSelectState/CharacterSelectState/WorldHubState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
  * via AdvanceScreenFadeOverlay/UpdateFadeState when each is active.
  *

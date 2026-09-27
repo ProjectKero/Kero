@@ -3435,7 +3435,7 @@ void InitLevelStateAttractMode(void) {
              * Mtx44 from the per-course carousel angle at tmpl+0x14, then
              * copies its 3x3 upper-left submatrix into obj's own +0x44
              * field - matches the confirmed sibling spawn loop in
-             * game/FuvStateInit.c exactly. `sub` is NOT one of
+             * game/WorldHubStateInit.c exactly. `sub` is NOT one of
              * fn_801420F8's arguments - the 2 sub-> stores just above are
              * unrelated, separate field writes. */
             fn_801420F8(rotMtx, *(f32 *) (tmpl + 0x14));

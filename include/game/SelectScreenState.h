@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/CharacterSelectState.h"
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 
 /* The fields both select screens' states begin with. */
 typedef struct SelectScreenCommon {
@@ -18,7 +18,7 @@ typedef struct SelectScreenCommon {
 typedef union SelectScreenState {
     SelectScreenCommon *common;
     CharacterSelectState *characterSelect;
-    CourseSelectState *courseSelect;
+    WorldHubState *courseSelect;
 } SelectScreenState;
 
 extern SelectScreenState g_selectScreenState;

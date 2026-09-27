@@ -2,8 +2,8 @@
 #define GAME_FN_8004484C
 
 #include <dolphin/types.h>
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 
-void fn_8004484C(CourseSelectState *state);
+void fn_8004484C(WorldHubState *state);
 
 #endif

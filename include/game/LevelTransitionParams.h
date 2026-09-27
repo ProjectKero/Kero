@@ -180,7 +180,7 @@ typedef struct {
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
  *    `list[-2]` pair) and by game/fn_80085054.c (from a `lbl_80169560`
  *    lookup table indexed by a save-slot-derived value); reset to 0xFF/0xFF
- *    by game/FuvStateInit.c. No confirmed reader.
+ *    by game/WorldHubStateInit.c. No confirmed reader.
  *  - flags: a big-endian u16 flags field; bit 0 is a "started"/cursor-state
  *    flag toggled by game/CharacterSelectState.c's own D-pad up/down
  *    handling; bit 0x4 is OR'd in by
@@ -188,7 +188,7 @@ typedef struct {
  *    OpSetLevelTransitionByte; game/ForwardLevelTransitionFlagBits.c ORs an
  *    arbitrary actor-event-supplied mask in. Set to a plain `1` (not OR'd)
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c; cleared by
- *    game/FuvStateInit.c.
+ *    game/WorldHubStateInit.c.
  *  - time: per-player s32 time/score copy-out array, written by
  *    game/LevelStateExit.c/LevelStateExitAttractMode.c (both branches) and
  *    game/ExitVsArenaState.c (indirectly, via the shared

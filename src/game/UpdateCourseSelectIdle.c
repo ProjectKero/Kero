@@ -3,7 +3,7 @@
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include <dolphin/pad.h>
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/MTRandom.h"
 #include "game/fn_80134D70.h"
@@ -56,7 +56,7 @@ extern const f32 lbl_8029D3EC; /* 7.5 */
  * Static helper for UpdateCourseSelectIdle below - was fn_800467F4,
  * called once per frame on `state`'s own pickerPhase/pickerTimer/
  * pickerThreshold/field0x1CC "pulse animation" record (see include/game/
- * CourseSelectState.h's own writeup). Its own first parameter (the
+ * WorldHubState.h's own writeup). Its own first parameter (the
  * substep's own `state`) is a genuine but entirely UNUSED argument in the
  * real disasm (loaded into r3 at the real call site but never referenced
  * by this function's own body) - kept here purely so this helper's own
@@ -103,7 +103,7 @@ extern const f32 lbl_8029D3EC; /* 7.5 */
  * retail (honest first-cut landing, same bar as
  * game/UpdateVsArenaSetupState.c).
  */
-static void UpdateCourseSelectPickerHighlight(CourseSelectState *state, void *localBase, s32 actorMgrField0xC, PadSlot *pad, f32 dt) {
+static void UpdateCourseSelectPickerHighlight(WorldHubState *state, void *localBase, s32 actorMgrField0xC, PadSlot *pad, f32 dt) {
     s32 stickX = pad->prevStickX;
     s32 stickY = pad->prevStickY;
     s32 deltaX = (stickX < 0 ? -stickX : stickX) - 4;
@@ -267,7 +267,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * @note Size: 0x30C
  * @note Match: 83.16% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s substep-0 handler (lbl_8016850C[3]) - was
+ * GAME_STATE_WORLD_HUB (3)'s substep-0 handler (lbl_8016850C[3]) - was
  * fn_800464E8. Confirmed real "idle/browse" phase (see game/
  * UpdateCourseSelectHintMenu.c's own extern comment, which already
  * names substep 0 this way from the hint-menu family's own return-to-idle
@@ -281,7 +281,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * pickerThreshold/blinkThreshold/field0x1D8 to 20.0/15.0/10.0
  * respectively, latches `field0x1CC = field0x1C` and
  * `field0x1DC = planetActors[0]`/`field0x1EC = planetActors[1]` (all 3
- * newly-CONFIRMED via this disasm - see include/game/CourseSelectState.h's
+ * newly-CONFIRMED via this disasm - see include/game/WorldHubState.h's
  * own writeup), then increments `phaseEntered` (NOT reset to a fixed
  * nonzero sentinel - a real, deliberate difference from substep 7's own
  * phase-entry gate).
@@ -298,7 +298,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * start of a separate Bottle-Cap-milestone flag array, `+0x6F` is a new,
  * still-unconfirmed sibling byte) and, if ANY of the 3 is set, returns
  * phase 11 immediately (the CONFIRMED `return 0xb` path
- * include/game/CourseSelectState.h's own `phase` comment already flagged
+ * include/game/WorldHubState.h's own `phase` comment already flagged
  * before this substep was decompiled - phase 11 itself is still
  * unclaimed).
  *
@@ -343,7 +343,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * not byte-tuned against retail otherwise (honest first-cut landing, same
  * bar as game/UpdateVsArenaSetupState.c).
  */
-s32 UpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt) {
+s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 actorMgrField0xC = (s32) g_scene->activeView;
     void *blinkAnim;
 

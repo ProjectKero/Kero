@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include <dolphin/pad.h>
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHubTransitionHintWidget.h"
@@ -17,7 +17,7 @@
  * @note Size: 0x124
  * @note Match: 100% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s substep-2 handler (lbl_8016850C[3+2]).
+ * GAME_STATE_WORLD_HUB (3)'s substep-2 handler (lbl_8016850C[3+2]).
  * Near-identical shape to this file's own sibling
  * game/UpdateCourseSelectHintMenu.c (substep 1), reached from THAT
  * substep's own "line 3" choice. One-time phase-entry setup opens a 3-line
@@ -37,12 +37,12 @@
  * this same hint-menu family at substep 1.
  *
  * `lbl_80262718` is declared here as its real `u8[0x3C0]` array type (see
- * game/FuvStateInit.c's own extern comment), not a bare `void
+ * game/WorldHubStateInit.c's own extern comment), not a bare `void
  * *lbl_80262718;` scalar - a scalar declaration is SDA-eligible and makes
  * MWCC address `&lbl_80262718` via `li r3, lbl_80262718@sda21` instead of
  * retail's real `lis`/`addi` full-address pair.
  */
-s32 UpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f32 dt) {
+s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 actorFieldC = (s32) g_scene->activeView;
 

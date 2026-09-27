@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SelectScreenState.h"
 #include "game/Scene.h"
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
@@ -16,13 +16,13 @@
  * @note Size: 0xD4
  * @note Match: 100% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s real teardown: frees 5 heap-allocated
+ * GAME_STATE_WORLD_HUB (3)'s real teardown: frees 5 heap-allocated
  * per-planet-icon handles (state->iconSlots, offset 0x1FC), then runs
  * the shared help-overlay/DVD-asset/scene teardown.
  */
-void ExitFuvState(void) {
+void ExitWorldHubState(void) {
     s32 i;
-    CourseSelectState *state = g_selectScreenState.courseSelect;
+    WorldHubState *state = g_selectScreenState.courseSelect;
 
     SetAmbientSoundChannel(0, 0);
     StopAmbientTrack(3);

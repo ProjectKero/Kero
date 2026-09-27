@@ -843,7 +843,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  *    from the per-course carousel angle at `tmpl+0x14`, then copies its 3x3
  *    upper-left submatrix into the object's own `+0x44` field, exactly
  *    matching the already-confirmed sibling spawn loop in
- *    game/FuvStateInit.c. `sub` (obj->0x74) is NOT one of
+ *    game/WorldHubStateInit.c. `sub` (obj->0x74) is NOT one of
  *    fn_801420F8's arguments at all - the 2 `sub->` stores right before the
  *    call are unrelated, separate field writes.
  *
@@ -983,7 +983,7 @@ void InitLevelStateStrokePlay(void) {
              * unrelated, separate field writes); the real dst is a LOCAL
              * Mtx44 stack buffer, and farg0 is `tmpl+0x14` read as a float
              * (the per-course carousel angle), matching the confirmed sibling
-             * spawn loop in game/FuvStateInit.c exactly. The 3x3
+             * spawn loop in game/WorldHubStateInit.c exactly. The 3x3
              * upper-left submatrix (skipping each row's own 4th column) is
              * then copied into obj's own +0x44 rotation field - real
              * gameplay-visible spawn-rotation bug, not a register tie-break. */

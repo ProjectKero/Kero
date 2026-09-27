@@ -120,7 +120,7 @@ typedef struct SaveSlotSelectState {
                     * passes this pointer to ForwardToThpPlayerDrawDone once per
                     * elapsed-frame batch, and ExitSaveSlotSelectState
                     * separately calls fn_800BEF70(this) on it at exit - same
-                    * "pending frame-copy" shape/name as CourseSelectState.
+                    * "pending frame-copy" shape/name as WorldHubState.
                     * frameCopyPendingPtr/HolePreviewState.
                     * frameCopyPendingPtr (real `s32 *` per game/
                     * sweep_800BEC50.h). */

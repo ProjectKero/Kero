@@ -45,7 +45,7 @@ extern s16 g_nextGameStateIndex;
  * routes the transition based on `ctx->85F1` (the same "mode" byte
  * `InitLevelStateAttractMode`'s own init copies from
  * `g_levelTransitionParams[0]`): modes 0/1/3 go to
- * `GAME_STATE_FUV`, any other mode bails to
+ * `GAME_STATE_WORLD_HUB`, any other mode bails to
  * `GAME_STATE_LOADING`. Either way returns 0 (done).
  *
  * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
@@ -102,7 +102,7 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
                     g_nextGameStateIndex = GAME_STATE_LOADING;
                 } else {
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
-                    g_nextGameStateIndex = GAME_STATE_FUV;
+                    g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 }
             }
             return 0;

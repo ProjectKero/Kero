@@ -105,7 +105,7 @@ typedef struct HubItem {
                             * field's own VALUE, immediately reused unclobbered
                             * for the following `bl`, never an `addi` address
                             * computation; same "pending frame-copy" shape as
-                            * CourseSelectState.h/HolePreviewState.h/
+                            * WorldHubState.h/HolePreviewState.h/
                             * SaveSlotSelectState.h's own frameCopyPendingPtr
                             * fields). Real purpose still not independently
                             * understood (see fn_800BEC88/ForwardToThpPlayerDrawDone's own

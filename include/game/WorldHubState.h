@@ -1,18 +1,18 @@
-#ifndef _GAME_COURSESELECTSTATE
-#define _GAME_COURSESELECTSTATE
+#ifndef _GAME_WORLDHUBSTATE
+#define _GAME_WORLDHUBSTATE
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 
-/* Real per-frame state for GAME_STATE_FUV (3) - the "pick a
+/* Real per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a
  * planet" world-select screen, confirmed via a real screenshot (a rotating
  * 3D "Ribbetopia" planet model with its name/description). Allocated
- * (GameHeapAlloc(0x230), zeroed) by InitFuvState and pointed
+ * (GameHeapAlloc(0x230), zeroed) by InitWorldHubState and pointed
  * to by the real global `g_selectScreenState` - the SAME global
  * GAME_STATE_CHARACTER_SELECT's own CharacterSelectState uses (the 2
  * states are never live at once, so they share one allocation slot).
  *
- * CourseSelectState is 0x230 bytes, the EXACT same size as
+ * WorldHubState is 0x230 bytes, the EXACT same size as
  * CharacterSelectState, and shares that struct's 0x14 (helpOverlayHandle)
  * and 0x154 (helpOverlayWanted) fields byte-for-byte (confirmed via 3
  * independent call sites each: SetupHubTransitionHintWidget/ReleasePadTriggerPopupRecord alloc/free gated on
@@ -21,11 +21,11 @@
  * Init/Update/Exit/UpdateCourseSelectSelection are named here; most of
  * the 0x230 bytes remain unconfirmed padding.
  *
- * THE REAL 3D ROTATION MECHANISM (see InitFuvState.c and
+ * THE REAL 3D ROTATION MECHANISM (see InitWorldHubState.c and
  * UpdateCourseSelectSelection.c for the full writeup): unlike
  * CharacterSelectState's own "carousel" field (highlightPulsePhase, later
  * found to only feed a 2D color-tint blend), this screen's rotation is a
- * REAL Mtx44-based transform - InitFuvState calls
+ * REAL Mtx44-based transform - InitWorldHubState calls
  * game/BuildRotationMatrices.c's own `fn_801420F8` (a real Y-axis
  * rotation-matrix builder: Mtx44Identity + SinCosPoly) once per spawned
  * planet actor and copies the resulting 3x3 rotation submatrix into that
@@ -47,7 +47,7 @@
  * rotates the shared render slot's transform from its old slot angle to
  * its new one via a real Hermite-eased Mtx44 rotation, not a 2D sprite
  * swap. */
-typedef struct CourseSelectState {
+typedef struct WorldHubState {
     u8 phase;         /* 0x00: dispatch index into lbl_8016850C+0xC (3 leading floats at lbl_80168500/lbl_8016850C-0xC are unrelated pooled constants, not part of the table itself). All 8 of substeps 0-7 are now landed (see UpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c); substep 0 (game/UpdateCourseSelectIdle.c, was fn_800464E8) has a CONFIRMED real `return 0xb` path (ground-truth disasm) - since lbl_8016850C[15] has 2 more real entries past index 12 (fn_80044F3C/fn_80044B74 at table indices 13/14 = phase 10/11), this table is a real 12-entry (phase 0-11) dispatch, not the 10-entry (0-9) previously assumed - phases 10/11 are still unclaimed. */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
     u8 phaseEntered;  /* 0x02: reset to 0 on every phase change; UpdateCourseSelectSelection (substep 7) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
@@ -124,17 +124,17 @@ typedef struct CourseSelectState {
     u8 field0x228;    /* 0x228: also read by Init's own per-savedata-flag scan loop; 0 vs nonzero selects 2 different Update code paths */
     u8 field0x229;    /* 0x229: compared against 0/2 to pick DrawIndexedLevelBox's 2nd argument in Update */
     u8 pad22A[0x230 - 0x22A]; /* 0x22A: unconfirmed */
-} CourseSelectState;
+} WorldHubState;
 
-/* GAME_STATE_FUV (3)'s real init/update/exit - see this header's
+/* GAME_STATE_WORLD_HUB (3)'s real init/update/exit - see this header's
  * own struct writeup and include/game/GameState.h's enum entry. The slot
  * signatures are the uniform per-slot convention resolved in
  * game/GameStates.c (init: void, update: (s32), exit: void); MainLoop's
  * boot/transition dispatch leaves the table base in r3 as an indirect-call
  * pointer-load artifact that no init function reads. */
-void InitFuvState(void);
-void UpdateFuvState(s32 elapsedFrames);
-void ExitFuvState(void);
+void InitWorldHubState(void);
+void UpdateWorldHubState(s32 elapsedFrames);
+void ExitWorldHubState(void);
 
 /* Real substep-0 handler (lbl_8016850C[3+0], was fn_800464E8) - the
  * confirmed "idle/browse" phase (see game/UpdateCourseSelectHintMenu.c's
@@ -144,7 +144,7 @@ void ExitFuvState(void);
  * is the player pointing at" hit-test loop and the pickerPhase/blinkPhase
  * pulse-animation sub-state machines it introduces. Shares
  * UpdateCourseSelectSelection's own real 3-arg substep signature. */
-s32 UpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Real substep-7 handler (was fn_800451D4) - the confirmed "look up this
  * world's localized name" AND "pad-driven world/course cursor + smoothed
@@ -155,7 +155,7 @@ s32 UpdateCourseSelectIdle(CourseSelectState *state, PadSlot *pad, f32 dt);
  * live argument" class as CharacterSelectState's own phase-handler `heldOr`
  * argument), `dt` is a small pooled elapsed-time constant (lbl_8029D3F0),
  * NOT the real elapsedFrames value. */
-s32 UpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Real substep 1/2/3 handlers (lbl_8016850C[3+1..3]) - a 3-tier hint/
  * tutorial menu tree reachable from this screen (exact real trigger/on-
@@ -165,23 +165,23 @@ s32 UpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32 dt);
  * UpdateCourseSelectSelection's own real 3-arg substep signature,
  * even though `pad` goes unused by all 3 (same "real shared function-
  * pointer-table signature" convention as that sibling). */
-s32 UpdateCourseSelectHintMenu(CourseSelectState *state, PadSlot *pad, f32 dt);
-s32 UpdateCourseSelectHintSubmenu(CourseSelectState *state, PadSlot *pad, f32 dt);
-s32 UpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Real substep-4 handler (lbl_8016850C[3+4]) - the transition-out step
  * this hint-menu family funnels into: fades the shared g_fadeState
  * widget, then jumps to a real GAME_STATE based on
  * state->pendingTransitionKind. See this function's own file for the full
  * writeup. */
-s32 UpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Real substep 5 AND 6 handler (lbl_8016850C[3+5] AND [3+6] both point
  * here) - the confirm ("5") / cancel ("6") planet-tilt animation. See this
  * function's own file for the full writeup, including the real
  * `orientationBlend` field (+0x5C) and quaternion scratch buffers
  * (+0x60/+0x70/+0x80/+0x90) it introduces. */
-s32 UpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* The FUV's switchable objects: bit `id` of the save slot's
  * fuvObjectsShown, render slot g_renderSlotHandleTable[0x32 + id]. */

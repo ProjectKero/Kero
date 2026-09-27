@@ -1044,7 +1044,7 @@ void *lbl_8016977C[6] = {
  * raw asm) - a good next check if this table is revisited.
  *
  * REAL CONNECTING CODE (both sites still raw asm, not yet ported to C):
- *   - `fn_80043EB4` (0x80043EB4, substep 12 of UpdateFuvState's
+ *   - `fn_80043EB4` (0x80043EB4, substep 12 of UpdateWorldHubState's
  *     own per-frame dispatch table `lbl_8016850C` - see
  *     sweep_data_80143640.c's own "COURSE-SELECT" writeup) reads
  *     `g_characterNameTable[GetLanguage()][charIndex]` (confirmed via

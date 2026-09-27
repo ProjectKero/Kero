@@ -57,16 +57,11 @@ typedef enum GameStateIndex {
     GAME_STATE_LOADING = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
     GAME_STATE_CHAMPION = 2,          /* Champion mode / single-player - InitLevelState, UpdateLevelState, ExitLevelState */
-    GAME_STATE_FUV = 3,               /* The FUV (Frolf Utility Vehicle, user-confirmed): the small
-                                       * room where Scooter walks around and uses three objects (the
-                                       * gashapon, the shop and planet select). UpdateFuvState draws
-                                       * its mirrored floor (DrawReflectedSceneFrame). Its substep 7,
-                                       * UpdateCourseSelectSelection, turns a 5-planet carousel (planet
-                                       * actors spun to 72-degree slot angles, per-language planet
-                                       * names), so planet selection appears to run inside this state;
-                                       * reconciling that with the separate carousel screen is an open
-                                       * lead. Phase table and substep handlers: include/game/
-                                       * CourseSelectState.h. */
+    GAME_STATE_WORLD_HUB = 3,         /* The hub between courses (its planet carousel also
+                                       * appears in VS mode): a 12-phase state (include/game/WorldHubState.h). It
+                                       * includes the FUV room (the mirrored floor UpdateWorldHubState
+                                       * draws outside phases 7-10), hint menus (phases 1-3) and the
+                                       * 5-planet carousel (UpdateCourseSelectSelection, phase 7). */
     GAME_STATE_PICWICK = 4,         /* 3-tab FROGS/ITEMS/OPTIONS management screen, shown by the hub-world companion character "Basket-kun" (English localization: Picwick, whose avatar appears in the screen's own corner) - loads basket%s.db. NOT a minigame - CORRECTED, was misidentified as "Basketball" from the asset filename alone; confirmed via the user's own game knowledge plus a real screenshot of the menu. */
     GAME_STATE_SHOP = 5,              /* item Shop (loads shop%s.db) - "Shop" is OUR name inferred from the
                                        * DVD filename, per this project's usual convention. A real screenshot
@@ -695,7 +690,7 @@ typedef enum GameStateIndex {
                                        * ENTRY screen returns here on cancel). The same "mode" byte is a simple
                                        * 2-choice (0/1) cursor toggled by D-pad/stick up-down: mode 0 is a "Course
                                        * Select" choice (confirm inspects the active save slot's own world-cleared
-                                       * bitmask/tutorial-gate fields before requesting GAME_STATE_FUV,
+                                       * bitmask/tutorial-gate fields before requesting GAME_STATE_WORLD_HUB,
                                        * or setting an internal one-shot "not ready yet" flag when no world is
                                        * cleared yet or the tutorial still needs nudging), mode 1 is the "VS Arena"
                                        * choice (confirms straight to state 20) - i.e. THIS is the real "which mode

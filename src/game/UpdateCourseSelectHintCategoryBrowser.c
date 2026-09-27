@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include <dolphin/pad.h>
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SetupHubTransitionHintWidget.h"
@@ -31,7 +31,7 @@ extern u8 lbl_80169F10[][4];
  * Switching an object on also switches off every object its
  * lbl_80169F10 entry lists.
  */
-void ToggleFuvObject(CourseSelectState *state, s32 id) {
+void ToggleFuvObject(WorldHubState *state, s32 id) {
     u64 bit = (u64) 1 << id;
     Actor *obj;
     s32 i;
@@ -79,7 +79,7 @@ void ToggleFuvObject(CourseSelectState *state, s32 id) {
  * @note Size: 0x170
  * @note Match: 100.00% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s substep-3 handler (lbl_8016850C[3+3]) -
+ * GAME_STATE_WORLD_HUB (3)'s substep-3 handler (lbl_8016850C[3+3]) -
  * was fn_80046140. Reached from game/UpdateCourseSelectHintMenu.c's
  * (substep 1) own "line 2" choice; the 3rd and deepest tier of this
  * hint-menu family. Has its OWN internal `phaseEntered` sub-state machine
@@ -107,7 +107,7 @@ void ToggleFuvObject(CourseSelectState *state, s32 id) {
  * Every frame (regardless of sub-state), keeps `state->field0x1C`'s actor
  * ticking via `fn_80010F90`, same as this cluster's 2 sibling substeps.
  */
-s32 UpdateCourseSelectHintCategoryBrowser(CourseSelectState *state, PadSlot *pad, f32 dt) {
+s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 actorFieldC = (s32) g_scene->activeView;
 

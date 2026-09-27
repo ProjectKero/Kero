@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Scene.h"
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 
-void fn_8004443C(CourseSelectState *state, Scene *scene, f32 dt);
+void fn_8004443C(WorldHubState *state, Scene *scene, f32 dt);
 
 #endif

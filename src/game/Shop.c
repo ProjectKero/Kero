@@ -314,7 +314,7 @@ void UpdateShopState(s32 arg) {
  *    fixed-length open/close animation sequence for the shop UI panel -
  *    confirmed via the many `ctx+0x0 = <next mode>` transitions chained
  *    case-to-case). Case 0 (idle, awaiting input) is the real gate:
- *     - PAD_BUTTON_B -> requests GAME_STATE_FUV (back out to
+ *     - PAD_BUTTON_B -> requests GAME_STATE_WORLD_HUB (back out to
  *       the course/hub screen).
  *     - PAD_BUTTON_X -> requests GAME_STATE_PICWICK (the real, and only
  *       confirmed, entry point into game state 4 found this session -
@@ -596,7 +596,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
         case SHOP_GRID_MODE_IDLE: /* idle - awaiting input */
             if (inputBits & PAD_BUTTON_B) {
                 PlayUISound(0x17B);
-                g_nextGameStateIndex = GAME_STATE_FUV;
+                g_nextGameStateIndex = GAME_STATE_WORLD_HUB;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             } else if (inputBits & PAD_BUTTON_X) {
                 PlayUISound(0x187);

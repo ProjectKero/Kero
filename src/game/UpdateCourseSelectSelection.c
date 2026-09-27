@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/pad.h>
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/GetLanguage.h"
 #include "game/StoreDualSlotValue.h"
@@ -31,8 +31,8 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  * @note Size: 0x6B8
  * @note Match: 53.73% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s substep-7 handler (lbl_8016850C[3+7], one
- * of the real 10-entry per-frame substep table UpdateFuvState
+ * GAME_STATE_WORLD_HUB (3)'s substep-7 handler (lbl_8016850C[3+7], one
+ * of the real 10-entry per-frame substep table UpdateWorldHubState
  * dispatches through) - was fn_800451D4. Confirmed real 2 jobs:
  *
  * 1) ONE-TIME PHASE-ENTRY SETUP (state->phaseEntered == 0): opens a list-
@@ -137,7 +137,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  * already-documented paired-single vectorization difference above,
  * doubled (once per branch) now that the branches are properly split.
  */
-s32 UpdateCourseSelectSelection(CourseSelectState *state, PadSlot *pad, f32 dt) {
+s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->phaseEntered == 0) {
         void *widget = (void *) AllocWidgetRecord(0x40, 0x140, 0xe, 5);
         state->cursorWidget = widget;

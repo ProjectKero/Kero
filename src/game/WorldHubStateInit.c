@@ -8,7 +8,7 @@
 #include "game/DvdReadMode.h"
 #include <dolphin/mtx.h>
 #include <string.h>
-#include "game/CourseSelectState.h"
+#include "game/WorldHubState.h"
 #include "game/LevelTransitionParams.h"
 #include "game/ResetScene.h"
 #include "game/SetTaskManagerSlot.h"
@@ -66,8 +66,8 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  * @note Size: 0x688
  * @note Match: 80.35% (fuzzy)
  *
- * GAME_STATE_FUV (3)'s real init. Allocates+zeroes the 0x230-byte
- * CourseSelectState blob, resets the scene/font atlases (same
+ * GAME_STATE_WORLD_HUB (3)'s real init. Allocates+zeroes the 0x230-byte
+ * WorldHubState blob, resets the scene/font atlases (same
  * shell as game/CharacterSelectState.c's own Init), preloads this screen's
  * asset tables via fn_800AD458, then does the REAL 3D CAROUSEL SETUP:
  *
@@ -116,9 +116,9 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  * than guessed. Not byte-tuned against retail (honest first-cut landing,
  * same bar as game/UpdateVsArenaSetupState.c).
  */
-void InitFuvState(void) {
+void InitWorldHubState(void) {
     Scene *scene = g_scene;
-    CourseSelectState *state;
+    WorldHubState *state;
     void *primaryActor;
     s32 i;
 
@@ -128,9 +128,9 @@ void InitFuvState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    state = (CourseSelectState *) GameHeapAlloc(sizeof(CourseSelectState));
+    state = (WorldHubState *) GameHeapAlloc(sizeof(WorldHubState));
     g_selectScreenState.courseSelect = state;
-    memset(state, 0, sizeof(CourseSelectState));
+    memset(state, 0, sizeof(WorldHubState));
     state->phase = 0;
     SetDvdReadMode(1);
 

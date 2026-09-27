@@ -238,7 +238,7 @@ void InitSaveSlotSelectState(void) {
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].update`
  * - the save-slot-select screen's real per-frame update. Real 1-arg
  * signature (`elapsedFrames`, same convention as UpdateShopState/
- * UpdateFuvState).
+ * UpdateWorldHubState).
  *
  * Advances `pulsePhase` once by real elapsed time (wraps past 37.699112 =
  * 12*pi, the same wrap constant HubItem's own scroll-phase idiom uses),
