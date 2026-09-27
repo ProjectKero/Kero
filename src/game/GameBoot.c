@@ -356,7 +356,7 @@ extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment;
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 91.76% (fuzzy)
+ * @note Match: 97.78% (fuzzy)
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -373,7 +373,7 @@ extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment;
  * are pointer-load and division artifacts never read by any entry function,
  * and this file's 4 in-loop dispatch call sites (update x2, exit, transition
  * init) reproduce retail instruction-for-instruction, subscript loads and
- * all (the boot-time init call site's own residual is (a) below). Retail
+ * all. Retail
  * also computes a `g_gameStateIndex * sizeof(GameStateEntry)` `mulli` in the
  * interlaced branch (one of those artifact args) and recomputes
  * `&g_gameStates[g_gameStateIndex]` independently in each branch/call site
@@ -397,36 +397,19 @@ extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment;
  * just not yet explained. Revisit if a future decompile turns up a write
  * to any of those 3 bits.
  *
- * Remaining residual (91.76% fuzzy_match_percent) is 4 extra instructions
- * plus instruction-count-equal register/scheduling ties, not logic gaps
- * (measured 2026-09-23 via tools/elfutil.py's own diff against the retail
- * split object - this compile is 1100 bytes vs retail's 1084):
- * (a) the boot-time `g_gameStates[g_gameStateIndex].init()` dispatch: retail
- * constant-folds the index (its own source assigns
- * `g_gameStateIndex = GAME_STATE_FRONT_END` - 0 - BEFORE this call, giving a
- * bare `li r6,0x0` shared with the zero stores, and that call's own `sth`
- * scheduled before the `bctrl`), while this file keeps the assignment AFTER
- * the call (moving it before makes MWCC constant-fold the whole indexed load
- * into a single `lwz r12,0(r3)`, dropping retail's real `mulli`+`lwzx`
- * shape - re-verified cast-free 2026-09-23) and thus emits a real
- * `lha r0,g_gameStateIndex` (+1 instruction net);
- * (b) `avgTicks = accumTicks / 60` strength-reduces to a magic-number
- * `lis`+`addi`+`mulhwu`+shift sequence under this file's real `-O4,p` flags
- * (required for the surrounding 8-at-a-time loop-unroll retail's own disasm
- * shows), while plain `-O4` reproduces retail's literal `divwu` but drops
- * the unroll entirely - confirmed no flag combination reproduces both
- * (+3 instructions);
- * (c) instruction-count-equal ties: the g_gameSettings.bgmVolume/
- * soundModeOffset/seVolume/controllerType store order (retail interleaves
- * the `sth` after the first `stb`, this compile emits it last) and register
- * choices in the playSeconds 8-at-a-time unroll (retail r3/r4 vs this
- * compile's r4/r0). The 4 in-loop dispatch call sites (update x2, exit,
- * transition init) match retail instruction-for-instruction. */
+ * Play time: the save slot's playSeconds advances once per 60 retraces
+ * through a subtract loop, which MWCC compiles to a divwu trip count and an
+ * 8x unrolled increment; there is no division in the source.
+ *
+ * NonMatching: two scheduling ties remain. Retail stores
+ * g_gameSettings.soundModeOffset between the two volume bytes, and loads
+ * SetCopyClearParams' color argument before its flags. No statement order
+ * or chained form reproduces either.
+ */
 void MainLoop(void) {
     s16 soundModeOffset;
     s32 elapsed;
     s32 accumTicks;
-    u32 avgTicks;
     PadSlot* padStatus;
 
     g_resetInProgress = 0;
@@ -461,8 +444,7 @@ void MainLoop(void) {
     lbl_8029C07C = 0;
     lbl_8029C07D = 0;
     g_prevGameStateIndex = -1;
-    g_gameStates[g_gameStateIndex].init();
-    g_gameStateIndex = GAME_STATE_FRONT_END;
+    g_gameStates[g_gameStateIndex = GAME_STATE_FRONT_END].init();
     g_resetComboHoldCounter = 0;
 
     for (;;) {
@@ -487,13 +469,9 @@ void MainLoop(void) {
 
         if (lbl_8029C03C != NULL) {
             accumTicks += elapsed;
-            if (accumTicks >= 0x3C) {
-                avgTicks = (u32) accumTicks / 60;
-                accumTicks += avgTicks * -0x3C;
-                while (avgTicks != 0) {
-                    lbl_8029C03C->playSeconds += 1;
-                    avgTicks--;
-                }
+            while (accumTicks >= 60) {
+                accumTicks -= 60;
+                lbl_8029C03C->playSeconds++;
             }
         }
 
