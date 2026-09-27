@@ -40,12 +40,12 @@ extern BOOL g_resetButtonPressed;
 
 /* Real interactive language-select menu (found via user recollection that
  * one exists right after the boot splash, before the main menu) - a 2-way
- * D-pad toggle between exactly 2 packed byte codes in g_languageSelectCodes
- * (.sdata2:0x8029CBC8), with a confirm button and a smooth highlight-scale
+ * D-pad toggle between exactly 2 language codes (a local array in
+ * UpdateLanguageSelectMenu), with a confirm button and a smooth highlight-scale
  * animation between the 2 choices (shared animation-target constants
  * g_menuCursorScaleMax/g_menuCursorScaleMin - the same ones UpdateMainMenuState's own
  * highlight animation uses). Confirmed via full m2c decompile: on first
- * call (state 0) seeds the cursor from g_languageSelectCodes[g_gameSettings.language]
+ * call (state 0) seeds the cursor from those codes[g_gameSettings.language]
  * (the same byte MaybeHubTransitionFirstBoot, game/HubTransition.c, also
  * touches - the two subsystems coordinate through it) and advances to
  * state 1 (the interactive toggle loop); returns 0 while running, 1 once
@@ -53,8 +53,7 @@ extern BOOL g_resetButtonPressed;
  * and again later via g_hubTransitionHandlers' phase 8
  * (MaybeUpdateLanguageSettingScreen) - confirmed via its own disasm to
  * embed ANOTHER UpdateLanguageSelectMenu instance, and on confirm map the
- * 0/1 cursor through g_optionsLanguageCodes (a separate 2-byte table from
- * g_languageSelectCodes) into the real active-language byte
+ * 0/1 cursor through a separate local {1, 2} array into the real active-language byte
  * (g_gameSettings.language, falls back to 1 if the mapped value isn't 1 or 2),
  * applying it via the already-confirmed SetLanguageStringTables, then
  * showing a brief "applying" transition before returning to phase 7. So
@@ -86,8 +85,8 @@ extern s32 g_frameUpdateSuspended;
  * separate global from g_frameUpdateSuspended above, confirmed via the same
  * relocation ground truth (only case 8's store resolves here). */
 /* CONFIRMED via direct DOL byte read (.sdata2:0x8029C8A0, u16 = 0x0102):
- * a packed {1, 2} byte pair, the same "2 packed byte codes" shape as
- * g_languageSelectCodes (see UpdateLanguageSelectMenu's own comment) but a
+ * a packed {1, 2} byte pair, the same shape as
+ * MaybeUpdateLanguageSettingScreen's local codes array, but a
  * SEPARATE compile-time copy at a different address, genuinely a "confirm"
  * MESSAGE ID for each language choice (message #1 vs #2, passed straight
  * into SetGameLanguage(u8 messageId)), not a language code itself. Typed

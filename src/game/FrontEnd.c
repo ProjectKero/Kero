@@ -1089,8 +1089,6 @@ s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 e
     return -1;
 }
 
-__declspec(section ".sdata2")
-u16 g_optionsLanguageCodes = 0x0102; /* confirmed via tools/elfutil.py dolval */
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
  * own identical-call-site comment for the full byte dump/analysis: {0,0,0,0}. */
 /* CONFIRMED via direct DOL byte read - see game/HubTransitionAwaitSaveSlotSelectLoad.c's
@@ -1108,8 +1106,7 @@ u16 g_optionsLanguageCodes = 0x0102; /* confirmed via tools/elfutil.py dolval */
  * UpdateLanguageSelectMenu widget the one-time boot prompt uses (see
  * game/LanguageSelectMenu.c), proving that widget is genuinely a shared,
  * reusable component, not boot-only. On confirm, maps the widget's 0/1
- * cursor through `g_optionsLanguageCodes` (a SEPARATE 2-byte table from
- * `g_languageSelectCodes`, the boot-prompt's own) into the real active-
+ * cursor through its own local {1, 2} codes array into the real active-
  * language byte `g_gameSettings.language` - falling back to 1 if the mapped value
  * isn't 1 or 2 (a real sanity check, not a guess: both branches confirmed
  * via disasm) - applies it via the already-confirmed
@@ -1127,7 +1124,7 @@ u16 g_optionsLanguageCodes = 0x0102; /* confirmed via tools/elfutil.py dolval */
  * `cmpwi` in retail vs unsigned `cmplwi` here (`s8 mapped` made it worse),
  * with matching differences in branch layout. */
 s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSeconds) {
-    u16 codes = g_optionsLanguageCodes;
+    u8 codes[2] = {1, 2};
 
     if (item->initialized == 0) {
         item->promptScale = 0.0f;
@@ -1138,7 +1135,7 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
 
     if (item->initialized == 1) {
         if (UpdateLanguageSelectMenu(pad, &item->languageMenu, elapsedSeconds) != 0) {
-            u8 mapped = ((u8 *) &codes)[item->languageMenu.cursor];
+            u8 mapped = codes[item->languageMenu.cursor];
             if (mapped == GAME_LANGUAGE_ENGLISH || mapped == GAME_LANGUAGE_SPANISH) {
                 g_gameSettings.language = mapped;
             } else {
@@ -1176,38 +1173,18 @@ s32 MaybeUpdateLanguageSettingScreen(HubItem *item, PadSlot *pad, f32 elapsedSec
     return -1;
 }
 
-__declspec(section ".sdata2")
-u16 g_languageSelectCodes = 0xff00; /* confirmed via tools/elfutil.py dolval */
-__declspec(section ".sdata2")
-u8 lbl_8029CBCA = 0x01; /* confirmed via tools/elfutil.py dolval */ /* immediately follows g_languageSelectCodes in .sdata2 (0x8029CBC8+2) - read into a local here but never used again, confirmed via disasm (a real, if not fully understood, dead local - not a guess). Declaring it as a plain scalar local lets MWCC dead-store-eliminate it (unlike retail, which keeps the store) - tried modeling it as one struct-copy with `codes` instead, which changed codegen a different way without fully matching either; not resolved. */
 
 /**
  * @note Address: 0x800243EC
  * @note Size: 0x1D8
- * @note Match: 69.68% (fuzzy)
+ * @note Match: 69.70% (fuzzy)
  *
- * Real interactive language-select menu - see this function's own
- * extern declaration comment in game/GameBoot.c for the full context
- * (found via user recollection of a real menu right after the boot
- * splash). A 2-way D-pad toggle between the 2 packed byte codes in
- * `g_languageSelectCodes`, with wraparound navigation, a confirm button,
- * and a smooth highlight-scale animation between the 2 choices. See
- * LanguageMenuState (game/LanguageMenu.h) for the persistent per-call
- * struct layout. Returns 0 while still running, 1 once confirmed.
- *
- * Re-derived from fresh disasm during a later pass through this project
- * (a `void*`/M2C_FIELD placeholder version of this file had regressed to
- * ~59% at some point without a git history to pin down when/why) - this
- * version recovers 2 real structural facts the placeholder had lost: a
- * local `u16 codes = g_languageSelectCodes;` copy (used instead of
- * indexing the global directly) and a genuinely-dead
- * `u8 unused = lbl_8029CBCA;` local read from the very next .sdata2 byte,
- * both read unconditionally at the top regardless of menu state. Getting
- * MWCC to keep the dead read+store (retail does, plain scalar locals get
- * eliminated) needed `volatile`; the remaining gap is mostly a stack-slot
- * ordering swap between `codes`/`unused` plus the usual -O4 register-
- * preference tail (kero_mwcc_typedef_register_alloc memory class) - not
- * fully closed.
+ * The interactive language-select menu shown right after the boot
+ * splash: a 2-way D-pad toggle over the language codes {0xFF, 0, 1}
+ * (a local array, indexed by the current language to seed the cursor),
+ * with wraparound, a confirm button and a highlight-scale animation
+ * between the 2 choices. See LanguageMenuState (game/LanguageMenu.h).
+ * Returns 0 while still running, 1 once confirmed.
  *
  * IMPORTANT, confirmed via real retail string content: this SHIPPED
  * BUILD's menu really is a strict 2-way toggle (the wraparound math above
@@ -1224,16 +1201,15 @@ u8 lbl_8029CBCA = 0x01; /* confirmed via tools/elfutil.py dolval */ /* immediate
  * ever preview slots 0/1 (English/Spanish) - French/German/Italian are
  * real, present, unused-by-this-selector data, most likely shared across
  * multiple regional PAL master-disc SKUs that each only expose their own
- * 2 relevant languages via `g_languageSelectCodes`. Not chased further:
+ * 2 relevant languages through this menu's codes. Not chased further:
  * whether a DIFFERENT, not-yet-found code path selects a non-English/
  * Spanish pair for other regions. */
 s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 elapsedSeconds) {
-    u16 codes = g_languageSelectCodes;
-    volatile u8 unused = lbl_8029CBCA;
+    u8 codes[3] = {0xFF, 0x00, 0x01};
     s8 cursor = menuState->cursor;
 
     if (menuState->state == 0) {
-        u8 initialCursor = ((u8 *) &codes)[g_gameSettings.language];
+        u8 initialCursor = codes[g_gameSettings.language];
         menuState->cursor = (s8) initialCursor;
         cursor = (s8) initialCursor;
         menuState->highlightScale = 1.0f;
