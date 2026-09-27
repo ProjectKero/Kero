@@ -29,8 +29,8 @@
 typedef struct WidgetRecord {
     s16 x;                    /* 0x00 */
     s16 y;                    /* 0x02 */
-    u16 boxWidth;              /* 0x04 - rounded-up-to-16 pixel box width */
-    u16 boxHeight;               /* 0x06 - rounded-up-to-16 pixel box height */
+    s16 boxWidth;              /* 0x04 - rounded-up-to-16 pixel box width */
+    s16 boxHeight;               /* 0x06 - rounded-up-to-16 pixel box height */
     f32 unk08;                     /* 0x08 - 0.0f default */
     f32 unk0C;                       /* 0x0C - 0.0f default */
     u8 cols;                           /* 0x10 - doubled column count ((cols & 0x7f) << 1) */

@@ -140,7 +140,6 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
 /**
  * @note Address: 0x8009D864
  * @note Size: 0x220
- * @note Match: 99.23% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved
@@ -176,10 +175,6 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
  *
  * fn_800A132C/MaybeStartCardWorkerThread and the widget-setup block's
  * field roles are kept as raw offset casts; their layout is unconfirmed.
- *
- * Remaining gap: retail stores the fresh GameHeapAlloc result to
- * `g_saveSlotSelectState` straight from r3 where this compile stores from r31, and
- * this compile adds one extra `lwz r3,0x10(r31)` reload.
  */
 void MaybeInitSaveSlotSelectState(void) {
     extern f32 lbl_8029EAF0; /* 1.0f */
@@ -189,8 +184,7 @@ void MaybeInitSaveSlotSelectState(void) {
     SaveSlotSelectState *ctx;
 
     g_currentSaveSlot = NULL;
-    ctx = (SaveSlotSelectState *) GameHeapAlloc(0x2E39E0);
-    g_saveSlotSelectState = ctx;
+    ctx = g_saveSlotSelectState = (SaveSlotSelectState *) GameHeapAlloc(0x2E39E0);
 
     if (ctx != NULL) {
         memset(ctx, 0, 0x2DF9E0);
@@ -209,14 +203,18 @@ void MaybeInitSaveSlotSelectState(void) {
              * rather than caching it in one register across the whole
              * block - kept as repeated `ctx->widget` dereferences (not a
              * local) to match. */
-            M2C_FIELD(ctx->widget, u16 *, 0x20) = (u16) (M2C_FIELD(ctx->widget, u16 *, 0x20) & ~0x2000);
-            M2C_FIELD(ctx->widget, u16 *, 0x20) = (u16) (M2C_FIELD(ctx->widget, u16 *, 0x20) | 0x8400);
-            M2C_FIELD(ctx->widget, s8 *, 0x1C) = 0x14;
-            M2C_FIELD(ctx->widget, s8 *, 0x1D) = 0x10;
-            M2C_FIELD(ctx->widget, s32 *, 0x38) = 0xC8FF;
+            ctx->widget->flags &= ~0x2000;
+            ctx->widget->flags |= 0x8400;
+            {
+                WidgetRecord *widget = ctx->widget;
+
+                widget->unk1C = 0x14;
+                widget->unk1D = 0x10;
+            }
+            ctx->widget->textureIndex = 0xC8FF;
             fn_800BAF34(ctx->widget, 0xA, 0x16);
-            M2C_FIELD(ctx->widget, s16 *, 4) = (s16) (M2C_FIELD(ctx->widget, s16 *, 4) + 0xA);
-            M2C_FIELD(ctx->widget, u16 *, 0x20) = (u16) (M2C_FIELD(ctx->widget, u16 *, 0x20) | 4);
+            ctx->widget->boxWidth += 0xA;
+            ctx->widget->flags |= 4;
         }
 
         M2C_FIELD(ctx, s32 *, 0x74) = 0x4000;

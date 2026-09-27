@@ -2,6 +2,7 @@
 #define GAME_SAVESLOTSELECTSTATE_H
 
 #include <dolphin/types.h>
+#include "game/WidgetRecord.h"
 
 /* The persistent per-instance state for `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT]`/
  * `g_gameStates[GAME_STATE_SAVE_SLOT_DELETE]` (see include/game/GameState.h) -
@@ -86,7 +87,7 @@ typedef struct SaveSlotSelectState {
                     * (wraps at 0x780, same wrap value as HubItem.scrollPhase);
                     * drives the scrolling background tile grid below via a
                     * rotate-based offset, not a plain modulo. */
-    void *widget; /* +0x10 - an AllocWidgetRecord-allocated UI widget/"record"
+    WidgetRecord *widget; /* +0x10 - an AllocWidgetRecord-allocated UI widget/"record"
                     * handle (same allocator/class as CharacterSelectState.
                     * widget), used for the shared hint/message-box text via
                     * fn_800BA768 + MaybeStoreDualSlotValue whenever
