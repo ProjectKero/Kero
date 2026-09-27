@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/card.h>
 #include "game/GetCardXferred.h"
-
-extern CARDControl __CARDBlock[2];
+#include "../dolphin/card/__card.h"
 
 /**
  * @note Address: 0x800E4FF4
