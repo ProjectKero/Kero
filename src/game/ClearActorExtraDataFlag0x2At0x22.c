@@ -2,6 +2,8 @@
 #include "game/Actor.h"
 #include "game/SharedConstants.h"
 
+typedef struct { u32 a, b; } WordPair;
+
 /**
  * @note Address: 0x8005B340
  * @note Size: 0x14
@@ -22,11 +24,12 @@ void MaybeClearActorExtraDataFlag0x2At0x22(Actor *actor) {
 /**
  * @note Address: 0x8005B354
  * @note Size: 0x68
- * @note Match: 89.81% (fuzzy)
+ * @note Match: 100% (TRUE)
  *
- * NonMatching: register-allocation (extraData lands in r6 not r7) plus
- * a minor scheduling tiebreak on the zero-constant load - 14/34-
- * instruction residual, accepted as an honest tiebreak.
+ * Register-tiebreak note: a named WordPair struct-copy for the
+ * scaleX/scaleY pair (forcing retail's own load-load-store-store
+ * batching) was required to close a 14/34-insn r6-vs-r7 residual -
+ * same fix as game/fn_8005B3BC.c's own identical pattern.
  *
  * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
  * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own
@@ -48,8 +51,7 @@ void fn_8005B354(void *a) {
 
     extraData[0x20] = 0;
 
-    *(s32 *) &actor->scaleX = *(s32 *) (extraData + 0x30);
-    *(s32 *) &actor->scaleY = *(s32 *) (extraData + 0x34);
+    *(WordPair *) &actor->scaleX = *(WordPair *) (extraData + 0x30);
     *(s32 *) &actor->scaleZ = *(s32 *) (extraData + 0x38);
 
     *(f32 *) (extraData + 0x24) = timerZero;
