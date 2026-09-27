@@ -144,7 +144,7 @@ void MaybeFlushActorMarkerQueue(void *queue) {
                 }
                 if (mask >= 2) {
                     u16 idx2 = *(u16 *) (node + 0x14);
-                    void *elem = *(void **) ((u8 *) g_scene->shapeTable + idx2 * 8 + 8);
+                    void *elem = g_scene->shapeTable->entries[idx2].shape;
                     scale = *(f32 *) ((u8 *) elem + 0x1C);
                 } else {
 distanceCalc: {

@@ -197,7 +197,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
 
     indexBias = M2C_FIELD(scene->field0x54, u32 *, 4);
     field50Bias = M2C_FIELD(scene->field0x50, u32 *, 4);
-    shapeTableGeneration = M2C_FIELD(scene->shapeTable, u32 *, 4);
+    shapeTableGeneration = scene->shapeTable->count;
 
     memcpy(ch, raw, 0x3C0);
 
@@ -242,7 +242,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u8 *shapeBlob = (u8 *) GameHeapAlloc(size);
         u32 *offsetTable = (u32 *) shapeBlob;
         u8 *record;
-        void *shapeTable = scene->shapeTable;
+        ShapeTable *shapeTable = scene->shapeTable;
 
         memcpy(shapeBlob, shapeBlobRaw, size);
 

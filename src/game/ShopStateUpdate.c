@@ -17,6 +17,7 @@
 #include "game/ForwardSimpleEvent1.h"
 #include "game/LanguageStringTables.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/Actor.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -192,16 +193,7 @@ void MaybeUpdateShopState(s32 arg) {
         DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
-        /* Real access is a double indirection: g_renderSlotHandleTable[4] (0x10/4 -
-         * a render-slot handle) is itself a pointer, and ITS +0x14 field
-         * (a u16 count) indexes g_scene's own +0x4C array. */
-        {
-            void *countHolder = (void *) g_renderSlotHandleTable[4];
-            u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-
-            item = (u8 *) g_scene->shapeTable + count * 8;
-        }
-        itemField8 = M2C_FIELD(item, void **, 8);
+        itemField8 = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[4])->param2].shape;
         MaybeEnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
 

@@ -2,7 +2,8 @@
 #define _GAME_APPENDTABLEENTRY8
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-s32 AppendTableEntry8(void *list, void *entry);
+s32 AppendTableEntry8(ShapeTable *table, void *shape);
 
 #endif

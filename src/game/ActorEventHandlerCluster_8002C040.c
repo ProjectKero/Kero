@@ -98,10 +98,6 @@ typedef struct {
     s32 words[12];
 } Block0x30;
 
-typedef struct {
-    void *ptr;
-    u8 pad_0x4[4];
-} ManagerArrayEntry;
 
   /* real signature (see game/
                            ReleasePoolNodeFromScene.c) differs, but this
@@ -782,8 +778,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_scene->shapeTable;
-                void *ptr = arr[idx + 1].ptr;
+                void *ptr = g_scene->shapeTable->entries[idx].shape;
 
                 *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
             }
@@ -954,8 +949,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_scene->shapeTable;
-                void *ptr = arr[idx + 1].ptr;
+                void *ptr = g_scene->shapeTable->entries[idx].shape;
 
                 *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
             }
@@ -1000,8 +994,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
 
             if (task->unk0A == 0) {
                 u16 idx = *(u16 *) (actor + 0x14);
-                ManagerArrayEntry *arr = (ManagerArrayEntry *) g_scene->shapeTable;
-                void *ptr = arr[idx + 1].ptr;
+                void *ptr = g_scene->shapeTable->entries[idx].shape;
 
                 task->unk08 = *(u16 *) ((u8 *) ptr + 0x2E);
             }

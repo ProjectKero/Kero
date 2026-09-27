@@ -352,9 +352,7 @@ void MaybeInitVsSetupState(void) {
     if ((u32) g_renderSlotHandleTable[0] != 0) {
         void *slot = (void *) g_renderSlotHandleTable[0];
         s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
-        u8 *renderTable = (u8 *) scene->shapeTable;
-        s32 elemOff = iconId * 8 + 8;
-        void *elem = *(void **) (elemOff + renderTable);
+        void *elem = scene->shapeTable->entries[iconId].shape;
         s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
         u8 *msgSlot = GetTextureCacheSlot(g_renderState.messageTexCacheBase, texIndex);
         u8 alpha;
