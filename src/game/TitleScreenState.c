@@ -10,13 +10,11 @@ extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target, see game/L
 
 /* Real 30-second real-time idle threshold (.sdata2:0x8029CC0C, confirmed
  * float 30.0f) - see this function's own comment. */
-extern f32 g_titlePromptTimeoutSeconds;
 
 
 /**
  * @note Address: 0x8002478C
  * @note Size: 0xC4
- * @note Match: 95.51% (fuzzy)
  *
  * Phase 2 of g_hubTransitionHandlers (game/HubTransition.c) - was named
  * "ConfirmMainMenuSelection" from an earlier, incomplete reading (only its
@@ -65,8 +63,8 @@ extern f32 g_titlePromptTimeoutSeconds;
  * confirmed identical background.
  *
  * If PAD_BUTTON_START is never pressed, `promptScale` (never reset by
- * anything else in this branch) reaches `g_titlePromptTimeoutSeconds`
- * (confirmed float 30.0f) after 30 real seconds of showing this screen -
+ * anything else in this branch) reaches 30 after 30 real seconds of
+ * showing this screen -
  * at which point this function auto-starts a new game itself
  * (`SeedNewGameRandomOrder`+`StartNewGameSetup`, the exact same pair
  * UpdateMainMenuState's own PAD_BUTTON_B shortcut eventually reaches via
@@ -92,37 +90,6 @@ extern f32 g_titlePromptTimeoutSeconds;
  * own writeup) - so THIS 30-second idle timeout, and the PAD_BUTTON_B
  * quick-start shortcut that funnels into it, are the only 2 ways attract
  * mode is ever entered.
- *
- * NonMatching, 5/50 instructions differ (raw_bytes_match). CORRECTED
- * 2026-09 (prior wording here had this backwards): both compiles reload
- * `item->promptScale` fresh once after the store (that instruction is
- * byte-identical in both, unmarked in the diff) - the real difference is
- * WHEN `g_titlePromptTimeoutSeconds` gets loaded: retail hoists that one
- * `lfs` to right after the first `promptScale` read (before the add),
- * this compile defers the same single load to right before the compare
- * (after the reload) - a pure load-scheduling tie (same class as
- * dolphin/gx/GXAttr.c's __GXSetVCD), which also flips f0/f1's role
- * between the two values. Tried hoisting `g_titlePromptTimeoutSeconds`
- * into its own local ahead of the add (several declaration/statement
- * orders) - matches retail's early-load timing exactly but the f0/f1
- * roles come out swapped instead, net same 5-6 word gap either way; not
- * a logic gap regardless (every other instruction, including the exact
- * PAD_BUTTON_START bit test and the auto-start timeout's operand order,
- * matches byte-for-byte). RE-VERIFIED 2026-09-04: ran the permuter
- * (single-function extracted base.c, ~180s/6 workers, base score 235) -
- * its own best candidate (score 40) was the exact same "hoist timeout
- * into a local" idea already tried by hand above; ported back and
- * re-verified via raw_bytes_match, confirming it's still 6 raw diffs
- * (worse, not better) despite the lower permuter score - a scorer/
- * raw-bytes mismatch, not a real improvement (see
- * kero_permuter_setup memory's scorer-false-positive caution). RE-RAN
- * 2026-09-06 for a longer ~5200-iteration session testing for the
- * false-negative-short-run pattern - this time it found a "zero score"
- * candidate, but it's semantically broken: it discards the real
- * `g_titlePromptTimeoutSeconds` comparison value entirely, replacing
- * it with the literal `-1` reinterpreted as `unsigned int` (effectively
- * disabling the 30s attract-mode timeout). Discarded without landing
- * regardless of score. Not chased further.
  */
 s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds) {
     if (item->initialized == 0) {
@@ -138,7 +105,7 @@ s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds
     }
 
     item->promptScale += elapsedSeconds;
-    if (item->promptScale > g_titlePromptTimeoutSeconds) {
+    if (item->promptScale > 30.0f) {
         SeedNewGameRandomOrder();
         StartNewGameSetup();
         item->promptScale = g_menuCursorScaleMin;

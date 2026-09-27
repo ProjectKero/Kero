@@ -15,14 +15,13 @@
 #include "game/SetChannelMtx.h"
 #include "game/AlignedMtx44.h"
 
-extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (silently 0.0f) - same class of bug as lbl_8029FDC0/lbl_8029FDF0 above */
 /* BuildOrthoMtx44's near/far-clip values (0.0f/10000.0f, confirmed via the
  * retail DOL's own .sdata2 constant pool) - was previously modeled as
  * private `static f32` locals (silently defaulting to 0.0f/0.0f, wrong
  * for the far value and only "working" for near by accident), when
  * retail actually references the same real shared 0.0f constant
  * (lbl_8029FDC0, already used this way by DrawEngineFlush.c/
- * DrawItemListSetup.c/RenderEngine.c) and a lbl_8029FDF0 far-clip
+ * DrawItemListSetup.c/RenderEngine.c) and a 10000.0f far-clip
  * constant. Fixing this, combined with `__attribute__((aligned(16)))` on
  * SetTextRenderState's own `Mtx44 box` local (matches retail's real
  * dynamic stack-realignment prologue, same fix as fn_8013148C's/
@@ -30,7 +29,6 @@ extern f32 lbl_8029FDF4; /* was wrongly modeled as a private `static` local (sil
  * locals elsewhere in this project), closed SetTextRenderState from
  * 53 raw diffs to TRUE 100%. */
 extern f32 lbl_8029FDC0;
-extern f32 lbl_8029FDF0;
 static u8 lbl_8029C881;
 /* one-shot "screen un-black is pending" flag - real setter is
  * RenderEngine_init (src/game/RenderEngine.c), which sets it to 1 at boot
@@ -567,15 +565,14 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
 /**
  * @note Address: 0x8013443C
  * @note Size: 0x84
- * @note Match: 69.70% (fuzzy)
  *
  * Updates g_renderState's clearMode/clearColor/clearZValue fields
  * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
- * differ from what's already cached - `clearZValue` is `lbl_8029FDF4 * b`
+ * differ from what's already cached - `clearZValue` is `16777215.0f * b`
  * truncated to u32.
  */
 void SetCopyClearParams(u32 clearMode, f32 b, s32 c) {
-    u32 scaled = (u32) (lbl_8029FDF4 * b);
+    u32 scaled = (u32) (16777215.0f * b);
     if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
         g_renderState.clearMode = (u8) (clearMode | CLEAR_PARAM_DIRTY);
         g_renderState.clearColor = (u32) c;
@@ -690,7 +687,7 @@ void SetTextRenderState(void) {
     SetChannelParams(0, 0x1F, 0, 0, 0, 0, 0);
     SetChannelParams(2, 0x1F, 0, 0, 0, 0, 0);
     BuildOrthoMtx44(box.m, g_renderState.viewportY, g_renderState.viewportY + g_renderState.viewportHeight,
-               g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, lbl_8029FDC0, lbl_8029FDF0);
+               g_renderState.viewportX, g_renderState.viewportX + g_renderState.viewportWidth, lbl_8029FDC0, 10000.0f);
     SetChannelMtx(2, box.m);
 }
 

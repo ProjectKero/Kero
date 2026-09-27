@@ -2411,6 +2411,7 @@ game/MaybeInitVsArenaState.c:
 
 game/FadeUpPicwickOverlay.c:
 	.text       start:0x800C5A2C end:0x800C5ABC
+	.sdata2     start:0x8029EF60 end:0x8029EF70
 
 game/HolePreviewStateCluster.c:
 	.text       start:0x800C5ABC end:0x800C6888

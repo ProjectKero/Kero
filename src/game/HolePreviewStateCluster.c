@@ -62,14 +62,6 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
 extern s32 g_frameUpdateSuspended;
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
-extern f32 lbl_8029EF70; /* 0.033333335, 1/30: fixed per-catch-up-frame delta */
-extern f32 lbl_8029EF74; /* 0.16666667, 1/6: fadeA/fadeB "fade in" rate */
-extern f32 lbl_8029EF78; /* 0.1: fadeA/fadeB "fade out" rate */
-extern f32 lbl_8029EF7C; /* 0.0: timer re-arm threshold */
-extern f32 lbl_8029EF80; /* 15.0 */
-extern f32 lbl_8029EF84; /* 10.0 - deterministic re-arm: 10*rnd+15 */
-extern f32 lbl_8029EF88; /* 2.0 */
-extern f32 lbl_8029EF8C; /* 4.0 - random re-arm: 4*rnd+2 */
 
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s16 g_nextGameStateIndex;
@@ -177,7 +169,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             if (tick > 0) {
                 g_padStatus = UpdatePadSystem(0);
             }
-            AdvanceHolePreviewPendingAction(state, g_padStatus, lbl_8029EF70);
+            AdvanceHolePreviewPendingAction(state, g_padStatus, 0.033333335f);
         }
 
         ResetRenderState();
@@ -464,27 +456,27 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         }
 
         if (state->mode != 0) {
-            FadeUpPicwickOverlay(state->fadeB, lbl_8029EF74);
-            FadeDownPicwickOverlay(state->fadeA, lbl_8029EF78);
+            FadeUpPicwickOverlay(state->fadeB, 0.16666667f);
+            FadeDownPicwickOverlay(state->fadeA, 0.10000001f);
         } else {
-            FadeUpPicwickOverlay(state->fadeA, lbl_8029EF74);
-            FadeDownPicwickOverlay(state->fadeB, lbl_8029EF78);
+            FadeUpPicwickOverlay(state->fadeA, 0.16666667f);
+            FadeDownPicwickOverlay(state->fadeB, 0.10000001f);
         }
 
         state->frameCounter += 1;
-        state->timer -= lbl_8029EF70;
-        if (state->timer < lbl_8029EF7C) {
+        state->timer -= 0.033333335f;
+        if (state->timer < 0.0f) {
             if (state->useRandomRetarget != 0) {
                 state->useRandomRetarget = 0;
-                state->timer = (lbl_8029EF84 * MTRandomFloat()) + lbl_8029EF80;
+                state->timer = (10.0f * MTRandomFloat()) + 15.0f;
             } else {
                 state->useRandomRetarget = (u8) ((MTRandomSmall() & 1) + 1);
-                state->timer = (lbl_8029EF8C * MTRandomFloat()) + lbl_8029EF88;
+                state->timer = (4.0f * MTRandomFloat()) + 2.0f;
             }
         }
 
-        TickChampionSceneFrame(g_scene, lbl_8029EF70);
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EF70);
+        TickChampionSceneFrame(g_scene, 0.033333335f);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
     }
 }
 

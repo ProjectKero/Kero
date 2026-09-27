@@ -31,17 +31,6 @@ extern f32 lbl_8029E034;
 extern f32 lbl_8029E048;
 extern f32 lbl_8029E078;
 extern f32 lbl_8029E088;
-extern f32 lbl_8029E0B4;
-extern f32 lbl_8029E0B8;
-extern f32 lbl_8029E0BC;
-extern f32 lbl_8029E0C0;
-extern f32 lbl_8029E0C4;
-extern f32 lbl_8029E0C8;
-extern f32 lbl_8029E0CC;
-extern f32 lbl_8029E0D0;
-extern f32 lbl_8029E0D4;
-extern f32 lbl_8029E0D8;
-extern f32 lbl_8029E0DC;
 
 /* Real 2-arg signature confirmed via game/MaybeExitGashaponState.c's own
  * call site (called with (0, 0)); not yet independently landed. */
@@ -70,7 +59,7 @@ extern f32 lbl_8029E0DC;
  * &g_gashpongMsfPath, &lbl_8014A2C0[0x2C])`'s return; when non-NULL, a real
  * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
  * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
- * set of .sdata2 constants, `lbl_8029E0B4` reused for both +0x44 and
+ * set of .sdata2 constants, `-0.25f` reused for both +0x44 and
  * +0x64), and ORs 0xC0000000 into `*(s32*)(child->0x74)` (a further
  * nested pointer this function only ever reaches through `child`, not
  * independently identified). Real field NAMES beyond this usage are
@@ -90,7 +79,7 @@ extern f32 lbl_8029E0DC;
  * +0x2E texture-id halfword - the SAME "sub+0x2E" idiom game/
  * DrawHolePreviewModeSelector.c's own `MaybeEnableBlendingB`/`BindTextTexture`
  * pair and this cluster's own MaybeUpdateGashaponState use) and writes a
- * computed fade-progress byte (`(s8)(lbl_8029E0C8 * (lbl_8029E088 -
+ * computed fade-progress byte (`(s8)(255.0f * (lbl_8029E088 -
  * cacheSlot->0x14))`, stored to both +3 and +0xF) plus an OR-mask on the
  * slot's own +0x1C halfword and a byte write through its own +0x20
  * pointer field - all raw offsets, real struct unconfirmed.
@@ -156,15 +145,15 @@ void MaybeInitGashaponState(void) {
     if (child != NULL) {
         s32 mask = *(s32 *) ((u8 *) child + 0x10);
         s32 *flagsField = *(s32 **) ((u8 *) child + 0x74);
-        f32 v0B8 = lbl_8029E0B8; /* same value written to both +0x44 and +0x64 below - a genuine single-value C-level reuse, matching retail's own real single-register caching (confirmed via disasm: only 1 real lfs of this constant) */
+        f32 v0B8 = 0.9848077f; /* same value written to both +0x44 and +0x64 below - a genuine single-value C-level reuse, matching retail's own real single-register caching (confirmed via disasm: only 1 real lfs of this constant) */
 
         mask &= 0x97FFFFBF;
         *(s32 *) ((u8 *) child + 0x10) = mask;
-        *(f32 *) ((u8 *) child + 0x38) = lbl_8029E0B4;
+        *(f32 *) ((u8 *) child + 0x38) = -0.25f;
         *(f32 *) ((u8 *) child + 0x40) = lbl_8029E048;
         *(f32 *) ((u8 *) child + 0x44) = v0B8;
-        *(f32 *) ((u8 *) child + 0x4C) = lbl_8029E0BC;
-        *(f32 *) ((u8 *) child + 0x5C) = lbl_8029E0C0;
+        *(f32 *) ((u8 *) child + 0x4C) = 0.17364818f;
+        *(f32 *) ((u8 *) child + 0x5C) = -0.17364818f;
         *(f32 *) ((u8 *) child + 0x64) = v0B8;
         *flagsField |= 0xC0000000;
     }
@@ -179,11 +168,11 @@ void MaybeInitGashaponState(void) {
         void *sub = scene->shapeTable->entries[idx].shape;
         u16 texId = *(u16 *) ((u8 *) sub + 0x2E);
         void *cacheSlot = GetTextureCacheSlot(base, texId);
-        f32 progress = lbl_8029E0C4;
+        f32 progress = 0.1f;
         s8 fadeByte;
 
         *(f32 *) ((u8 *) cacheSlot + 0x14) = progress;
-        fadeByte = (s8) (lbl_8029E0C8 * (lbl_8029E088 - *(f32 *) ((u8 *) cacheSlot + 0x14)));
+        fadeByte = (s8) (255.0f * (lbl_8029E088 - *(f32 *) ((u8 *) cacheSlot + 0x14)));
         *(s8 *) ((u8 *) cacheSlot + 3) = fadeByte;
         *(s8 *) ((u8 *) cacheSlot + 0xF) = fadeByte;
         *(u16 *) ((u8 *) cacheSlot + 0x1C) |= 0x10;
@@ -196,15 +185,15 @@ void MaybeInitGashaponState(void) {
 
     *(s32 *) ((u8 *) g_renderSlotHandleTable[0x13] + 0x10) |= 0x18000040;
 
-    *(f32 *) (state + 0x18) = lbl_8029E0CC;
-    *(f32 *) (state + 0x1C) = lbl_8029E0D0;
-    *(f32 *) (state + 0x20) = lbl_8029E0D4;
+    *(f32 *) (state + 0x18) = 320.0f;
+    *(f32 *) (state + 0x1C) = 160.0f;
+    *(f32 *) (state + 0x20) = 0.2f;
     *(f32 *) (state + 0x24) = lbl_8029E088;
 
     gameContext = scene->activeView;
     *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;
-    SetVec3(gameContext, scrollPitch, lbl_8029E078, lbl_8029E0D8);
-    *(f32 *) ((u8 *) gameContext + 0x164) = lbl_8029E0DC;
+    SetVec3(gameContext, scrollPitch, lbl_8029E078, -1.4f);
+    *(f32 *) ((u8 *) gameContext + 0x164) = 0.9599311f;
     SetupActorFogCurveParams(gameContext);
     {
         /* Retail caches BOTH of these constants in 1 register each,

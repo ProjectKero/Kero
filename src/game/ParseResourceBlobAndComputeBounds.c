@@ -20,8 +20,6 @@
  * (bounding-box) accumulation loop below. Confirmed by reading these two
  * raw words directly from the retail DOL's own .sdata2 (0x7F7FFFFF /
  * 0xFF7FFFFF, i.e. +FLT_MAX / -FLT_MAX). */
-extern f32 lbl_8029FEF0;
-extern f32 lbl_8029FEF4;
 
 /* Still-undecompiled callees, both immediate text-cache-cluster neighbors
  * of already-confirmed helpers: fn_8012DA44 starts exactly where
@@ -195,8 +193,8 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         Vec *min = (Vec *) outVecA;
         Vec *max = (Vec *) outVecB;
 
-        min->x = min->y = min->z = lbl_8029FEF0;
-        max->x = max->y = max->z = lbl_8029FEF4;
+        min->x = min->y = min->z = 3.4028235e+38f;
+        max->x = max->y = max->z = -3.4028235e+38f;
     }
 
     /* Fixed-up-in-place absolute pointer table, computed once up front and

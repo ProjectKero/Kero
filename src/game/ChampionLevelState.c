@@ -137,13 +137,11 @@ extern f32 lbl_8029C8DC; /* 1.0f */
 extern f32 lbl_8029C900;
 
 
-extern f32 lbl_8029C920;
 
 
 extern f32 lbl_8029C924;
 
 
-extern f32 lbl_8029C928;
 
 
 extern f32 lbl_8029C950;
@@ -152,7 +150,6 @@ extern f32 lbl_8029C950;
 extern f32 lbl_8029C96C;
 
 
-extern f32 lbl_8029C99C;
 
 
 
@@ -207,8 +204,6 @@ extern f32 lbl_8029C8F4;
 extern f32 lbl_8029C8F8;
 extern f32 lbl_8029C8FC;
 extern f32 lbl_8029C90C;
-extern f32 lbl_8029C9A0; /* fixed per-frame delta-time constant, re-read fresh at nearly every call below - matches retail's own repeated `lfs` reloads rather than a single cached local */
-extern f32 lbl_8029C9A4;
 
 
 
@@ -257,7 +252,7 @@ extern s32 g_textClearColor;
  * clamped against a stored max (`arg0->0x304`) unless a "free aim" flag
  * (`arg0->4 & 1`) is set, in which case an alternate power-search loop
  * (`fn_80041610`, capped by `arg0->0x37C`) nudges the aim angle down by
- * `lbl_8029C928` per iteration instead.
+ * `0.17453294f` per iteration instead.
  *
  * Confirmed via m2c (build/GKREB2/asm/auto_01_8000B680_text.s) plus
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode
@@ -395,7 +390,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 
         var_r3 = (u8 *) arg0 + 0x14;
         var_r4 = 0;
-        M2C_FIELD(arg0, f32 *, 0x710) = (f32) ((lbl_8029C950 * MTRandomFloat()) + lbl_8029C99C);
+        M2C_FIELD(arg0, f32 *, 0x710) = (f32) ((lbl_8029C950 * MTRandomFloat()) + 0.93f);
         while (var_r4 < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
             s32 mask = (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0xDFFFFFBF : (0x20000000 | 0x40);
             s32 apply = (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0 : 1;
@@ -604,7 +599,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                                 if (gate > lbl_8029C8D8) {
                                     register f32 ps_dz, ps_coef, ps_inv, ps_tmp;
                                     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-                                    register f32 num = (lbl_8029C920 * M2C_FIELD(arg0, f32 *, 0x310));
+                                    register f32 num = (9.81f * M2C_FIELD(arg0, f32 *, 0x310));
                                     register f32 divVal = num / gate;
                                     register f32 dz2;
 
@@ -641,7 +636,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                                                 }
                                                 if ((fn_80041610((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) M2C_FIELD(arg0, s16 *, 0x37C))) {
                                                     var_r22 = 0;
-                                                    M2C_FIELD(arg0, f32 *, 0x30C) = (f32) (M2C_FIELD(arg0, f32 *, 0x30C) - lbl_8029C928);
+                                                    M2C_FIELD(arg0, f32 *, 0x30C) = (f32) (M2C_FIELD(arg0, f32 *, 0x30C) - 0.17453294f);
                                                 }
                                             }
                                             if (var_r22 == 0) {
@@ -716,7 +711,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * any returned state transition (`ctx[1]=oldState`, `ctx[0]=newState`,
  * `ctx[2]=0`, `ctx[0x70C]=0.0f`), and - for every state except 8/9 - runs
  * the "live gameplay tick": a still-unnamed per-level timer
- * (`ctx+0x384`, decremented by `lbl_8029C9A4` with a `>= 0` floor-then-
+ * (`ctx+0x384`, decremented by `0.02f` with a `>= 0` floor-then-
  * "add back a tick" idiom when a 0x40000000 flag is set), a "state 6"
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `lbl_8029C90C`,
  * `TickChampionSceneFrame`/`TickChannelApproachValues`/`CallPerEligiblePlayerSlot` (scene per-frame
@@ -882,7 +877,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             if (!skipDispatch) {
                 PadSlot *activePad = (activeSlot == -1) ? NULL
                     : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-                s32 newState = table[ctx[0]](ctx, activePad, table, lbl_8029C9A0);
+                s32 newState = table[ctx[0]](ctx, activePad, table, 0.033333335f);
 
                 if (newState >= 0 && newState != ctx[0]) {
                     ctx[1] = ctx[0];
@@ -894,10 +889,10 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (ctx[0] != 8 && ctx[0] != 9) {
                     s32 j;
 
-                    UpdateSlotModeIntegrator(ctx + 0x460, lbl_8029C9A0);
+                    UpdateSlotModeIntegrator(ctx + 0x460, 0.033333335f);
 
                     if (*(u32 *) (ctx + 4) & 0x40000000) {
-                        f32 t = *(f32 *) (ctx + 0x384) - lbl_8029C9A4;
+                        f32 t = *(f32 *) (ctx + 0x384) - 0.02f;
                         *(f32 *) (ctx + 0x384) = t;
                         if (t < lbl_8029C8D8) {
                             *(f32 *) (ctx + 0x384) = t + lbl_8029C8DC;
@@ -905,14 +900,14 @@ void UpdateLevelState(s32 elapsedFrames) {
                     }
 
                     if (ctx[0x778] == 6) {
-                        *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + lbl_8029C9A0;
+                        *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + 0.033333335f;
                         if (*(f32 *) (ctx + 0x8604) >= lbl_8029C90C) {
                             ctx[0x778] = 0;
                         }
                     }
 
-                    TickChampionSceneFrame(g_scene, lbl_8029C9A0);
-                    TickChannelApproachValues(ctx + 0x808, lbl_8029C9A0);
+                    TickChampionSceneFrame(g_scene, 0.033333335f);
+                    TickChannelApproachValues(ctx + 0x808, 0.033333335f);
                     CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
 
                     {
@@ -941,7 +936,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         if (flags & 0x200) {
                             masked |= 0x200;
                         }
-                        UpdateActivePadTriggerPopupRecords(masked, lbl_8029C9A0);
+                        UpdateActivePadTriggerPopupRecords(masked, 0.033333335f);
                     }
                 }
             }
@@ -969,7 +964,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (flags & 0x200) {
                     masked |= 0x200;
                 }
-                UpdateActivePadTriggerPopupRecords(masked, lbl_8029C9A0);
+                UpdateActivePadTriggerPopupRecords(masked, 0.033333335f);
             }
 
             activeRecord = *(void **) (ctx + (s32) activeSlot * 4 + 0x2BC);
@@ -989,9 +984,9 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
         }
 
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029C9A0);
-        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029C9A0);
-        fn_8013F894(g_padRumbleChannels, lbl_8029C9A0);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), 0.033333335f);
+        fn_8013F894(g_padRumbleChannels, 0.033333335f);
     }
 
     DriveRumbleMotor(g_padRumbleChannels, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
@@ -1044,7 +1039,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (*(u32 *) (ctx + 4) & 3) {
                     t = *(f32 *) (ctx + 0x450);
                     if (t < lbl_8029C8DC) {
-                        t = t + lbl_8029C9A0;
+                        t = t + 0.033333335f;
                         if (t > lbl_8029C8DC) {
                             t = lbl_8029C8DC;
                         }
@@ -1065,7 +1060,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 } else {
                     t = *(f32 *) (ctx + 0x450);
                     if (t > lbl_8029C8D8) {
-                        t = t - lbl_8029C9A0;
+                        t = t - 0.033333335f;
                         if (t < lbl_8029C8D8) {
                             t = lbl_8029C8D8;
                         }

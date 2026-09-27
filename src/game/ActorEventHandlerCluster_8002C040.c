@@ -109,7 +109,6 @@ typedef struct {
                            this generic wrapper forwards a raw value the same
                            way as its unnamed-target siblings */
 #include "game/MaybeSpawnMarkerDecalSlot.h"
-extern f32 lbl_8029CFE4;
 extern f32 lbl_8029CFE8;
 extern f32 lbl_8029CFEC;
 
@@ -595,7 +594,7 @@ void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
  * task ended up NULL, matching retail exactly), if stack[-5] (a source
  * struct pointer) is non-NULL: computes 2 rate-of-change floats from
  * its own +0x20/+0x28/+0x2c/+0x34/+0x68/+0x70 fields and writes them
- * plus a constant (lbl_8029CFE4) into the task's own +0x7C/+0x80/+0x84
+ * plus a constant (1.0f) into the task's own +0x7C/+0x80/+0x84
  * fields, then raw-copies a 0x30-byte (12-word) block from the source
  * struct's own +0x38 into `base`'s own +0x38.
  *
@@ -603,7 +602,7 @@ void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
  * AllocTask/ResolveRelOffsetEntry/ApplySpawnTemplateToTask setup and
  * most of the 12-word struct copy (0x38-0x64) already match retail
  * byte-for-byte. The remaining diff is (a) the 2 rate-of-change float
- * computations get scheduled differently around the lbl_8029CFE4
+ * computations get scheduled differently around the 1.0f
  * constant load - a pure MWCC -O4 scheduling tie-break - and (b) the
  * 12-word copy's own load/store pairing groups differently (retail
  * groups words in 3s: pair+single repeating; this compile's `struct
@@ -637,7 +636,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
         f32 v28 = *(f32 *) (s + 0x28);
         f32 v70 = *(f32 *) (s + 0x70);
         f32 rate1 = v68 * diff1;
-        f32 c = lbl_8029CFE4;
+        f32 c = 1.0f;
         f32 diff2 = v34 - v28;
 
         *(f32 *) ((u8 *) task + 0x7C) = rate1;

@@ -60,7 +60,6 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   memory layout, declared here as an array so
                                   it can be indexed by ctx->phase */
 
-extern f32 lbl_8029E010; /* this state's own per-frame delta-time, same role as Champion's lbl_8029C9A0 */
 
 extern void *g_currentSaveSlot;
 
@@ -163,7 +162,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         ctx->pads[2] = UpdatePadSystem(2);
         ctx->pads[3] = UpdatePadSystem(3);
 
-        newState = ((ResultsSubStateFn) lbl_8016C46C[ctx->phase])(ctx, ctx->pads[0], lbl_8029E010);
+        newState = ((ResultsSubStateFn) lbl_8016C46C[ctx->phase])(ctx, ctx->pads[0], 0.033333335f);
         if (newState >= 0) {
             oldState = ctx->phase;
             if (newState != (s32) oldState) {
@@ -186,21 +185,21 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
         scaleRecords = ctx->scaleRecords;
         for (j = 0; j < 4; j++) {
             if (IsScaleRecordActive(scaleRecords[j]) != 0 && IsScaleRecordFinished(scaleRecords[j]) == 0) {
-                AccumulateOptionalFloat((f32 *) scaleRecords[j], lbl_8029E010);
+                AccumulateOptionalFloat((f32 *) scaleRecords[j], 0.033333335f);
             }
         }
 
-        fn_8008ABF4(ctx->soundSource, lbl_8029E010);
+        fn_8008ABF4(ctx->soundSource, 0.033333335f);
 
         trg = ctx->pads[0]->trg;
-        fn_800BB594(trg, lbl_8029E010);
-        UpdateActivePadTriggerPopupRecords(ctx->popupActive != 0 ? 0U : trg, lbl_8029E010);
+        fn_800BB594(trg, 0.033333335f);
+        UpdateActivePadTriggerPopupRecords(ctx->popupActive != 0 ? 0U : trg, 0.033333335f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E010);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, lbl_8029E010);
+            UpdateFadeState(&g_fadeState, 0.033333335f);
         }
     }
 

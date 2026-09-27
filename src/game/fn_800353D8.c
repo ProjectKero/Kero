@@ -7,7 +7,6 @@
 #endif
 
 extern const f32 kRsqrtNRCoeffs;
-extern const f32 lbl_8029D0A0;
 
 /* Confirmed empirically (not just by convention): compiling an
  * equivalent plain-C Newton-Raphson refinement, and separately 2
@@ -53,8 +52,8 @@ static inline f32 RsqrtNR3(register f32 x) {
  * via the same `kRsqrtNRCoeffs` 3x Newton-Raphson rsqrt refinement,
  * and stores the normalized `(dx,dy)` into `outer->0x74`'s own sub-
  * object's own +0x20/+0x24 fields. Also stores `farg2` unchanged into
- * +0x28, `lbl_8029D0A0 * -farg3` into +0x2C, `lbl_8029D0A0 * farg4`
- * into +0x30, `farg5` unchanged into +0x34, `lbl_8029D0A0 * farg6`
+ * +0x28, `0.017453292f * -farg3` into +0x2C, `0.017453292f * farg4`
+ * into +0x30, `farg5` unchanged into +0x34, `0.017453292f * farg6`
  * into +0x38, and sets a byte flag at +0x1F. `outer`'s real type is a
  * pointer despite `s32`-typed callers (see game/ForwardSpawnParams.c's
  * own real caller/header) - matches this project's common
@@ -81,7 +80,7 @@ void fn_800353D8(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg
     f32 dy = farg1 - *(f32 *) ((u8 *) outer + 0x40);
     f32 dx = farg0 - *(f32 *) ((u8 *) outer + 0x38);
     void *sub = *(void **) ((u8 *) outer + 0x74);
-    f32 scale = lbl_8029D0A0;
+    f32 scale = 0.017453292f;
     f32 rsqrt = RsqrtNR3(dx * dx + dy * dy);
 
     *(f32 *) ((u8 *) sub + 0x20) = dx * rsqrt;

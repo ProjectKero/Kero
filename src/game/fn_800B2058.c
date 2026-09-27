@@ -3,7 +3,6 @@
 
  /* still undecompiled, biggest function in this cluster (0x618 bytes) */
 extern f32 lbl_8029ED50;
-extern f32 lbl_8029ED54;
 
 typedef struct {
     s32 field0;
@@ -30,7 +29,7 @@ typedef struct {
  *   0x10/0x14/0x18 - non-contiguous, a padded Vec3+Vec3 pair) into the
  *   record's own +0x20..+0x34.
  * - state 2: fills record->0x20..+0x34 with 2 fixed constants (3 copies
- *   of lbl_8029ED54, then 3 copies of lbl_8029ED50).
+ *   of 3.4028235e+38f, then 3 copies of lbl_8029ED50).
  * - any other state: no change.
  *
  * Second loop: for every record still in state 2 whose `+0` field IS
@@ -118,7 +117,7 @@ void fn_800B2058(void *a) {
             break;
         }
         case 2: {
-            f32 v1 = lbl_8029ED54;
+            f32 v1 = 3.4028235e+38f;
             f32 v2 = lbl_8029ED50;
             *(f32 *) (rec + 0x20) = v1;
             *(f32 *) (rec + 0x24) = v1;

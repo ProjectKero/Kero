@@ -25,11 +25,6 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - see game/ActorEvent
  * directly out of the retail DOL). */
 extern f32 lbl_8029D278; /* 1.0f */
 extern f32 lbl_8029D27C; /* 0.0f */
-extern f32 lbl_8029D280; /* 0.25f - initial/per-vertex fade-fraction step numerator */
-extern f32 lbl_8029D284; /* 255.0f - alpha-byte fade scale */
-extern f32 lbl_8029D288; /* -0.125f - "outer" ribbon half-width scale */
-extern f32 lbl_8029D28C; /* 0.125f - "inner" ribbon half-width scale (same magnitude, opposite sign) */
-extern f32 lbl_8029D290; /* 0.005f - per-vertex scroll/phase decrement */
 
 /* Real 3x3 identity matrix (confirmed via raw retail .data bytes: rows
  * (1,0,0)/(0,1,0)/(0,0,1), 1 trailing 0.0f pad float to round out the real
@@ -170,14 +165,14 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             SetTevOrder(0, 0xFF, 0xFF, 4);
             MaybeFlushChannelState();
 
-            fadeStep = lbl_8029D280 / (f32) count; /* real single fdivs, computed once after the setup calls */
-            fadeFrac = lbl_8029D280; /* 0.25f */
+            fadeStep = 0.25f / (f32) count; /* real single fdivs, computed once after the setup calls */
+            fadeFrac = 0.25f;
             params.v[0] = *(f32 *) (widget + 0x84);
             params.v[1] = lbl_8029D278; /* 1.0f */
             params.v[2] = lbl_8029D278; /* 1.0f */
             params.v[3] = lbl_8029D27C; /* 0.0f */
-            alphaScale = lbl_8029D284; /* 255.0f */
-            tStep = lbl_8029D290; /* 0.005f */
+            alphaScale = 255.0f;
+            tStep = 0.005f;
             zero = lbl_8029D27C; /* 0.0f */
 
             /* These 4 constants are read on EVERY vertex but never change -
@@ -269,7 +264,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                     /* outer strip vertex: point + perp*outerScale */
                     register Vec *curv = cur;
                     register Vec *perpv = &perp;
-                    register f32 outerScale = lbl_8029D288; /* -0.125f */
+                    register f32 outerScale = -0.125f;
                     register f32 ps0, ps1, ps2;
                     Vec outerPos;
                     register f32 *outp = (f32 *) &outerPos;
@@ -291,7 +286,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                     /* inner strip vertex: point + perp*innerScale */
                     register Vec *curv = cur;
                     register Vec *perpv = &perp;
-                    register f32 innerScale = lbl_8029D28C; /* 0.125f */
+                    register f32 innerScale = 0.125f;
                     register f32 ps0, ps1, ps2;
                     Vec innerPos;
                     register f32 *innp = (f32 *) &innerPos;
