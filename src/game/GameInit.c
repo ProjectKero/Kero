@@ -55,8 +55,17 @@
  * ("render.c", "RenderEngine_init: invalid TV format\n"), landed in
  * src/game/RenderEngine.c. */
 
-/* EFB copy clear color {0, 0x80, 0xA0, 0}: teal-blue, alpha 0. */
-extern const GXColor kCopyClearColor;
+/* EFB copy clear color {0, 0x80, 0xA0, 0}: teal-blue, alpha 0.
+ * symbols.txt declares this object's own real size as 0x8, not 0x4 -
+ * dtk enforces the split can't cut a symbol in half, so the trailing
+ * 4 bytes (confirmed all zero via tools/elfutil.py dolval; no other
+ * caller found) are claimed here too, as trailing padding on the same
+ * object, rather than fighting the declared size. */
+__declspec(section ".sdata2")
+const struct {
+    GXColor color;
+    u8 pad[4];
+} kCopyClearColor = {{0, 0x80, 0xa0, 0}, {0, 0, 0, 0}};
 
 /**
  * @note Address: 0x8012F68C
@@ -80,5 +89,5 @@ void GameInit(void)
     RenderEngine_init();
     CARDInit();
 
-    GXSetCopyClear(kCopyClearColor, 0xFFFFFF);
+    GXSetCopyClear(kCopyClearColor.color, 0xFFFFFF);
 }
