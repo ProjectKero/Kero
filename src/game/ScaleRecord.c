@@ -277,7 +277,7 @@ u16 GetScaleRecordType(ScaleRecord *record) {
 /**
  * @note Address: 0x800A2114
  * @note Size: 0x299C
- * @note Match: 96.71% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Rebuilds a ScaleRecord for animation `arg1` (0-25, jumptable_8024F954):
  * for each recognized type it zero-fills the record, seeds its scale and

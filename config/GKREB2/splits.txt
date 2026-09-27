@@ -1323,50 +1323,9 @@ game/StrokePlayLevelState.c:
 game/StateByte8029C142Cluster.c:
 	.text       start:0x80094BD0 end:0x80094BFC
 
-game/UpdateAttractModeTransitionPhase.c:
-	.text       start:0x80094BFC end:0x80094F14
-
-game/TryClaimFlaggedSlot2.c:
-	.text       start:0x80094F14 end:0x80094F40
-
-game/fn_80094F40.c:
-	.text       start:0x80094F40 end:0x80095194
-
-game/UpdateAttractModeDialogPhase.c:
-	.text       start:0x80095194 end:0x80095334
-
-game/PickAttractModeKinds.c:
-	.text       start:0x80095334 end:0x80095534
-
-game/fn_80095534.c:
-	.text       start:0x80095534 end:0x80095B94
-
-game/UpdateAttractModeRetryPhase.c:
-	.text       start:0x80095B94 end:0x80095BFC
-
-game/DispatchAttractModeAimReaction.c:
-	.text       start:0x80095BFC end:0x80096540
-
-game/fn_80096540.c:
-	.text       start:0x80096540 end:0x800966BC
-
-game/SetupAimTurnState.c:
-	.text       start:0x800966BC end:0x80096EE4
-
-game/SetupBallisticPowerTurnState.c:
-	.text       start:0x80096EE4 end:0x800977A8
-
-game/LevelStateUpdateAttractMode.c:
-	.text       start:0x800977A8 end:0x80097E0C
-
-game/LevelStateExitAttractMode.c:
-	.text       start:0x80097E0C end:0x80098018
-
-game/LevelStateAttractMode.c:
-	.text       start:0x80098018 end:0x800985CC
-
-game/NewGameSetup.c:
-	.text       start:0x800985CC end:0x8009888C
+game/AttractMode.c:
+	.text       start:0x80094BFC end:0x8009888C
+	.sdata2     start:0x8029E9D8 end:0x8029EA90
 
 game/sweep/sweep_8009888C.c:
 	.text       start:0x8009888C end:0x800988C4
