@@ -13,12 +13,29 @@
  * DrawItemListSetup accumulates from, then the GXLightObj
  * MaybeFlushChannelState passes to GXLoadLightObjImm. */
 typedef struct LightRecord {
-    u16 type;         /* +0x0 - 1/2/3 select different accumulation paths */
-    u16 flags;        /* +0x2 */
-    u8 pad4[0x18];
+    u16 type;         /* +0x0 - a LightDesc type: 1 point, 2 spot, 3 directional */
+    u16 flags;        /* +0x2 - LightDesc.flags & 7 */
+    Vec pos;          /* +0x4 - world space (point/spot) */
+    Vec dir;          /* +0x10 - world space, normalized */
     s32 unk1C;        /* +0x1C - accumulated into the lit-color mask total */
     GXLightObj obj;   /* +0x20 */
 } LightRecord;
+
+/* What SetLight is given (scene/level light data). */
+typedef struct LightDesc {
+    s32 type;         /* +0x00 - 1 point, 2 spot, 3 directional */
+    GXColor color;    /* +0x04 */
+    u8 pad08[4];      /* +0x08 */
+    s32 unk0C;        /* +0x0C - copied to LightRecord.unk1C when flags bit 0 is set */
+    Vec pos;          /* +0x10 */
+    Vec dir;          /* +0x1C */
+    f32 range;        /* +0x28 - point lights: half of it is GX's reference distance */
+    u8 pad2C[4];      /* +0x2C */
+    f32 attnK[3];     /* +0x30 - spot lights' distance attenuation k0/k1/k2 */
+    f32 spotAngle;    /* +0x3C - radians */
+    u8 pad40[4];      /* +0x40 */
+    u32 flags;        /* +0x44 - bit 0: unk0C valid; bit 2: directional light is specular */
+} LightDesc;
 
 /* Per-channel GXSetChanCtrl/AmbColor/MatColor parameters
  * (g_renderState.channelCtrl[4], 0xD bytes, see MessageChannelParams.c). */

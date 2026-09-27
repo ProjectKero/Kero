@@ -3,7 +3,139 @@
 #include "game/SetChannelMtx.h"
 #include "game/RenderPipelineState.h"
 #include "game/AlignedMtx44.h"
+#include "game/PsVec.h"
+#include "game/fn_80140DE4.h"
+#include "game/TransformPoint.h"
+#include "game/RotatePoint.h"
 
+
+extern const f32 lbl_8029FDC0; /* 0.0f */
+extern const f32 lbl_8029FDC8; /* 1.0f */
+extern const f32 lbl_8029FDD8; /* 0.5f */
+extern const f32 lbl_8029FDE0; /* -1048576.0f */
+extern const f32 lbl_8029FDE4; /* 0.25f */
+extern const f32 lbl_8029FDE8; /* 180.0f */
+extern const f32 lbl_8029FDEC; /* pi */
+
+static inline void DisableLight(s32 index) {
+    s32 bit = 1 << index;
+
+    if (g_renderState.lightEnableMask & bit) {
+        g_renderState.lightEnableMask &= ~bit;
+        g_renderState.lightRequestMask &= ~bit;
+        g_renderState.lightMaskDirty |= bit;
+    }
+}
+
+/* Takes light `index`'s position and direction into camera space
+ * (channel 1's matrix; GX looks down -z) and marks it for reloading. */
+static inline void UpdateLightView(s32 index) {
+    RenderState *rs = &g_renderState;
+    LightRecord *rec = &rs->lights[index];
+    s32 bit = 1 << index;
+    Vec v;
+
+    if (rec->type == 1 || rec->type == 2) {
+        TransformPoint(&v, &rec->pos, g_renderState.chanMtx[1]);
+        GXInitLightPos(&rec->obj, v.x, v.y, -v.z);
+    }
+    RotatePoint(&v, &rec->dir, g_renderState.chanMtx[1]);
+    v.z = -v.z;
+    if (rec->type == 3 && (rec->flags & 4)) {
+        GXInitSpecularDir(&rec->obj, v.x, v.y, v.z);
+    } else {
+        if (rec->type == 3) {
+            Vec far;
+
+            ScaleVec(&far, &v, lbl_8029FDE0);
+            GXInitLightPos(&rec->obj, far.x, far.y, far.z);
+        }
+        GXInitLightDir(&rec->obj, v.x, v.y, v.z);
+    }
+    rs->lightMaskDirty |= bit;
+    rs->appliedLightMask &= ~bit;
+}
+
+/**
+ * @note Address: 0x80131B40
+ * @note Size: 0xBC
+ * @note Match: 68.02% (fuzzy)
+ *
+ * Turns off all 8 hardware lights.
+ */
+void ClearLights(void) {
+    RenderState *rs = &g_renderState;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (rs->lightEnableMask & (1 << i)) {
+            DisableLight(i);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80131BFC
+ * @note Size: 0x350
+ * @note Match: 98.99% (fuzzy)
+ *
+ * Loads light `index` from `desc` and turns it on. Point lights get
+ * GX distance attenuation from `range`, spot lights `desc`'s attenuation
+ * and a cos^2 cone of `spotAngle`, and directional lights either act as a
+ * specular light (flags bit 2) or sit 2^20 units back along their
+ * direction. Then UpdateLightView takes it into camera space.
+ */
+void SetLight(s32 index, LightDesc *desc) {
+    RenderState *rs = &g_renderState;
+    s32 bit = 1 << index;
+    LightRecord *rec;
+
+    DisableLight(index);
+    rs->lightEnableMask |= bit;
+    rec = &rs->lights[index];
+    rec->unk1C = 0;
+
+    switch (desc->type) {
+    case 1:
+        rec->flags = desc->flags & 7;
+        rec->pos = desc->pos;
+        if (desc->flags & 1) {
+            rec->unk1C = desc->unk0C;
+        }
+        fn_80140DE4(&rec->dir, (f32 *) &desc->dir);
+        GXInitLightAttnA(&rec->obj, lbl_8029FDC0, lbl_8029FDC0, lbl_8029FDC8);
+        GXInitLightDistAttn(&rec->obj, desc->range * lbl_8029FDD8, lbl_8029FDE4, GX_DA_STEEP);
+        rec->type = 1;
+        break;
+    case 2:
+        rec->pos = desc->pos;
+        fn_80140DE4(&rec->dir, (f32 *) &desc->dir);
+        if (desc->flags & 1) {
+            rec->unk1C = desc->unk0C;
+        }
+        GXInitLightAttnK(&rec->obj, desc->attnK[0], desc->attnK[1], desc->attnK[2]);
+        GXInitLightSpot(&rec->obj, lbl_8029FDE8 * desc->spotAngle / lbl_8029FDEC, GX_SP_COS2);
+        rec->flags = desc->flags & 7;
+        rec->type = 2;
+        break;
+    case 3:
+        fn_80140DE4(&rec->dir, (f32 *) &desc->dir);
+        if (desc->flags & 1) {
+            rec->unk1C = desc->unk0C;
+        }
+        if (!(desc->flags & 4)) {
+            GXInitLightAttnK(&rec->obj, lbl_8029FDC8, lbl_8029FDC0, lbl_8029FDC0);
+            GXInitLightAttnA(&rec->obj, lbl_8029FDC8, lbl_8029FDC0, lbl_8029FDC0);
+        }
+        rec->flags = desc->flags & 7;
+        rec->type = 3;
+        break;
+    }
+
+    GXInitLightColor(&rec->obj, desc->color);
+    rs->lightRequestMask |= bit;
+    UpdateLightView(index);
+}
 
 /**
  * @note Address: 0x80131F4C

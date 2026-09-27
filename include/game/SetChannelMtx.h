@@ -3,7 +3,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/RenderPipelineState.h"
 
+void ClearLights(void);
+void SetLight(s32 index, LightDesc *desc);
 void GetChannelMtx(s32 chan, Mtx44 out);
 
 s32 SetChannelMtx(s32 chan, Mtx44 mtx);
