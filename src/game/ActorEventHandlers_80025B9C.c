@@ -1884,33 +1884,13 @@ void OpForwardValueAndShowMessage(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800271E0
  * @note Size: 0x78
- * @note Match: 95.47% (fuzzy)
  *
  * Entry 304 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: dest->result defaults to -1. If `stack[-1]` is
- * negative, resets g_levelTransitionParams' own +0xA8..+0xAB bytes to
- * -1 and its own +0x2 byte (a small ring-buffer count/cursor) to 0, and
- * returns. Otherwise, if that count is already >= 4 it's clamped to 3
- * for this call's own use (the persistent counter is left untouched in
- * that case); otherwise the persistent counter is written back as
- * count+1, but THIS call still uses the pre-increment count. Either
- * way, the resulting count selects a slot at +0xA8+count that gets
- * `stack[-1]` written into it, and dest->result is set to that count.
- * NonMatching: correct control flow/values throughout (the second half
- * is byte-exact), but the first (negative) branch has a residual
- * register-reuse gap - retail reuses the same register that holds -1
- * for both dest->result and the 4 byte stores, our codegen loads a
- * fresh 0xFF byte constant instead. 2026-09-04: tried an explicit
- * shared `negOne` local reused via `(u8) negOne` at all 5 sites - zero
- * effect, MWCC still re-materializes 0xff independently; ran the
- * permuter (isolated base.c, ~890 iterations, base score 140) which
- * found a marginal improvement (125) but nowhere near 0 - not
- * chased further. 2026-09-10: retried the same `negOne` local WITHOUT
- * the `(u8)` cast (plain `s32 negOne = -1;` assigned directly into the
- * u8 array, relying on implicit narrowing) - byte-identical output to
- * the cast version, confirming this is a genuine MWCC register-alloc
- * limitation across the branch, not a source-shape artifact.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). The result defaults
+ * to -1. A negative `stack[-1]` clears the ranks to -1 and the player
+ * count to 0. Otherwise the value goes into rank[count] (count clamped
+ * to 3; the stored count only advances below 4) and the result is that
+ * count.
  */
 void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -1935,7 +1915,7 @@ void OpRecordLevelTransitionValueSlot(ActorEventRecord *record, void *stack) {
             count = 3;
         }
 
-        g_levelTransitionParams.rank[count] = (u8) listI[-1];
+        g_levelTransitionParams.rank[count] = listI[-1];
         record->result = count;
     }
 }

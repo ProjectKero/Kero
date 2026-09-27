@@ -66,7 +66,7 @@ typedef struct {
                * (game/UpdateVsSetupWizard.c, from a `cf90`-relative
                * source) - same 5 bytes, different mode-specific meaning,
                * never live across a mode change. */
-    u8 field8; /* +0x8 - a small (0-5) per-player value: `-1`(active)/`0`
+    s8 field8; /* +0x8 - a small (0-5) per-player value: `-1`(active)/`0`
                 * (cleared) in OpStartChampionOrStrokePlayPreset's own 2-slot
                 * setup; a clamped 0-4 "outcome count" in
                 * ExitVsArenaState.c. Real unified meaning unconfirmed. */
@@ -220,15 +220,7 @@ typedef struct LevelTransitionParams {
     u8 mode1;                             /* +0x95 */
     u16 flags;                            /* +0x96 */
     s32 time[4];                          /* +0x98 */
-    u8 rank[4];                           /* +0xA8 - real storage is plain u8 (matches every
-                                            * OTHER field's shared type, needed for MWCC to
-                                            * CSE identical -1-literal stores across fields -
-                                            * see game/NewGameSetup.c's own top comment); a
-                                            * sentinel -1 (0xFF) means "no rank". SIGNED
-                                            * interpretation (`extsb.`, not `cmplwi`) is real
-                                            * and applies only at specific READ sites - see
-                                            * game/ResultsStateExit.c/game/ResultsState.c's own
-                                            * explicit `(s8)` casts at those sites. */
+    s8 rank[4];                           /* +0xA8 - -1 means no rank */
 } LevelTransitionParams; /* 0xAC bytes */
 
 extern LevelTransitionParams g_levelTransitionParams;

@@ -399,7 +399,7 @@ void ExitResultsState(void) {
          * swapping which branch is the fall-through vs. the away-jump
          * target (tried and reverted) changes which body compiles as the
          * near/far branch and regresses this part of the match. */
-        if (playerIdx >= 0 && (s8) g_levelTransitionParams.rank[playerIdx] == 0) {
+        if (playerIdx >= 0 && g_levelTransitionParams.rank[playerIdx] == 0) {
             s32 total = *(s32 *) (SAVE + 0x70) + g_resultsScreenContext->moneyClamped;
 
             if (total < 0) {
@@ -661,7 +661,7 @@ void InitResultsState(void) {
     }
 
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-        s8 rank = (s8) g_levelTransitionParams.rank[i];
+        s8 rank = g_levelTransitionParams.rank[i];
 
         if (rank >= 0) {
             void *rec = SpawnCharacterActor((u8) rank);

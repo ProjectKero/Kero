@@ -3625,8 +3625,8 @@ void SeedNewGameRandomOrder(void) {
  * logo/router state. Steps 1-3 aim the current round at the next course's
  * target and snap its height to the ground.
  *
- * NonMatching: retail re-extends the step byte at each use and allocates
- * the -1 fills and the params base to other registers.
+ * NonMatching: retail re-extends the step byte at each use; ours extends
+ * it once in place, which shifts the later register numbering.
  */
 s32 StartNewGameSetup(void) {
     u8 step;
