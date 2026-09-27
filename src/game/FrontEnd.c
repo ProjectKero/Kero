@@ -1566,107 +1566,70 @@ s32 FrontEndForwardToTitleScreen(void) {
 }
 
 
+/* Fades the screen in from opaque black. */
+static inline void StartLoadFadeIn(void) {
+    Color4f colorStart = {0.0f, 0.0f, 0.0f, 1.0f};
+    Color4f colorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
+
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 0.5f, 0.5f);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+    g_fadeState.phase = 0;
+}
+
+/* Fades the screen out to opaque black. */
+static inline void StartLoadFadeOut(void) {
+    Color4f colorStart = {0.0f, 0.0f, 0.0f, 0.0f};
+    Color4f colorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
+
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, 0.5f, 0.1f);
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+}
+
 /**
  * @note Address: 0x80024858
  * @note Size: 0x348
- * @note Match: 77.41% (fuzzy)
  *
- * front-end phase 0 handler (g_frontEndPhaseHandlers[0],
- * see game/FrontEnd.c) - a multi-segment loading-screen
- * fade sequencer, confirmed NOT a menu (see game/FrontEndPhases.c's
- * own top comment, which already investigated and ruled this out as the
- * remembered language-select screen: "internal 15-step sub-state machine
- * ... reconstructs to [a repeating] 2 distinct steps ... re-runs the same
- * SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType overlay setup
- * ... or waits for that fade's elapsed/duration timer to complete before
- * advancing. No pad/button reads anywhere in it" - this landing
- * additionally found one real pad read, see below).
- *
- * `elapsedSeconds` is unused - every timer
- * advance here uses this function's own fixed 0.5-per-tick sdata2 rate
- * constant instead. `item->initialized` (0-14) is this phase's own real
- * internal sub-state (the "own byte 2" convention every other front-end
- * transition phase also reuses per game/FrontEndState.h's own field comment),
- * dispatched via a real 15-entry jump table (jumptable_80166BF4,
- * game/sweep_data/sweep_data_80166828.c - already landed as data, not
- * reproduced byte-for-byte here since this function's own freshly-
- * compiled switch necessarily emits its own separate jump table, same
- * accepted gap class as dolphin/dvd/dvd_2.c's own stateBusy). Retail
- * jumps into the MIDDLE of 2 other cases' own bodies for several sub-
- * states (5/10 share case 0's tail, 6/11 share case 1's tail) rather than
- * having independent bodies - reproduced here via shared `goto` labels.
- *
- * Real per-substate behavior: 0 = one-time setup (fades g_screenFadeOverlay
- * in from opaque black, resets item->cursor/promptScale); 1/6/11 = wait
- * for item->promptScale (advanced by a fixed rate each call) to reach a
- * per-cursor threshold (waits[item->cursor], all 5.0f) OR for the
- * player to hold PAD_BUTTON_START (a real "hold Start to skip" shortcut,
- * gated by the still-unconfirmed g_bootSaveLoaded); 2/7/12 = a SECOND widget
- * setup, this time fading to black;
- * 3/8/13 = wait for g_screenFadeOverlay's own elapsed>=duration, then reset
- * promptScale; 4/9/14 = advance promptScale toward a fixed 1.0f
- * threshold, then re-fade FROM black (same as substate 0) and either
- * advance to the next substate or - once item->initialized reaches 9 at
- * this exact point - return FRONT_END_PHASE_TITLE_SCREEN (the sequence's own
- * "finished" sentinel, every other path returns -1 "still running"); 5/10 = just reset
- * item->cursor/promptScale and advance (no widget setup).
- *
- * The fade colors and the `waits` table are written as local initializers:
- * that reproduces retail's single pooled-.rodata base register (retail's
- * pool is the kFadeColorOpaqueBlack..lbl_801436B0 block, see
- * game/FadeColors.h) and its exact 0x90-byte frame.
- *
- * Remaining gap: this compile's jump table and initializer pool are
- * anonymous rather than retail's jumptable_80166BF4/kFadeColorOpaqueBlack,
- * the pool's entries are ordered differently (retail places `waits` last),
- * retail's pool has only 2 color pairs for this compile's 3 initializer
- * sites, and several wait/setup blocks that retail duplicates (see
- * kero_branch_duplication_pattern) are shared via goto here.
+ * Front-end phase 0: the boot loading screens. Three rounds of: fade in,
+ * hold for waits[cursor] seconds (Start skips once a save is loaded),
+ * fade out, then fade back in for the next round; after the ninth step it
+ * hands over to the title screen.
  */
 s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     f32 waits[3] = {5.0f, 5.0f, 5.0f};
 
     switch (item->initialized) {
     case 0:
-        {
-            Color4f colorStart = {0.0f, 0.0f, 0.0f, 1.0f};
-            Color4f colorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
-            SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 0.5f, 0.5f);
-        }
-        g_screenFadeOverlay.flags |= 1;
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-        g_fadeState.phase = 0;
-    reset_and_advance:
+        StartLoadFadeIn();
         item->cursor = 0;
+    case 5:
+    case 10:
         item->promptScale = 0.0f;
         item->initialized++;
-        return -1;
+        break;
 
     case 1:
+        item->promptScale += elapsedSeconds;
+        if (item->promptScale > waits[item->cursor]
+            || (g_bootSaveLoaded && (pad->held & PAD_BUTTON_START))) {
+            item->initialized++;
+        }
+        break;
+
     case 6:
     case 11:
-        item->promptScale += 0.5f;
-        if (item->promptScale > waits[item->cursor]) {
-            goto advance_substep;
+        item->promptScale += elapsedSeconds;
+        if (item->promptScale > waits[item->cursor]
+            || (g_bootSaveLoaded && (pad->held & PAD_BUTTON_START))) {
+            item->initialized++;
         }
-        if (g_bootSaveLoaded && (pad->held & PAD_BUTTON_START)) {
-            goto advance_substep;
-        }
-        return -1;
+        break;
 
     case 2:
     case 7:
     case 12:
-        {
-            Color4f colorStart = {0.0f, 0.0f, 0.0f, 0.0f};
-            Color4f colorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
-            SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart, &colorEnd, 0.5f, 0.5f);
-        }
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-    advance_substep:
+        StartLoadFadeOut();
         item->initialized++;
-        return -1;
-
     case 3:
     case 8:
     case 13:
@@ -1674,38 +1637,23 @@ s32 RunFrontEndLoadSequence(FrontEndState *item, PadSlot *pad, f32 elapsedSecond
             item->initialized++;
             item->promptScale = 0.0f;
         }
-        return -1;
+        break;
 
     case 4:
     case 9:
     case 14:
-        item->promptScale += 0.5f;
+        item->promptScale += elapsedSeconds;
         if (item->promptScale >= 1.0f) {
-            {
-                Color4f colorStart = {0.0f, 0.0f, 0.0f, 1.0f};
-                Color4f colorEnd = {0.0f, 0.0f, 0.0f, 0.0f};
-                SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart, &colorEnd, 0.5f, 0.5f);
+            StartLoadFadeIn();
+            if (item->initialized >= 9) {
+                return FRONT_END_PHASE_TITLE_SCREEN;
             }
-            g_screenFadeOverlay.flags |= 1;
-            SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
-            g_fadeState.phase = 0;
-
-            if (item->initialized < 9) {
-                item->cursor++;
-                item->initialized++;
-                return -1;
-            }
-            return FRONT_END_PHASE_TITLE_SCREEN;
+            item->cursor++;
+            item->initialized++;
         }
-        return -1;
-
-    case 5:
-    case 10:
-        goto reset_and_advance;
-
-    default:
-        return -1;
+        break;
     }
+    return -1;
 }
 
 /**
