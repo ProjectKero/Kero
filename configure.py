@@ -926,12 +926,9 @@ config.libs = [
             Object(Matching, "game/ScorecardState.c"),
             Object(NonMatching, "game/ScorecardStateInit.c"),
             Object(Matching, "game/SetActorExtraDataFlag0x2At0x21.c"),
-            Object(Matching, "game/ThpAudioDecode.c"),
-            Object(Matching, "game/ReceiveQueueMessage2.c"),
-            Object(Matching, "game/fn_8007A370.c"),  # fn_8007A370 (0x8007A370, size 0x30): if a's own +0x2e84 word is nonzero, resumes the OSThread embedded at a's own +0x2e88 via OSResumeThread. Same shape as game/fn_80079D40.c. Was previously unclaimed - TRUE 0 diff confirmed, sole real caller (0x8007bd14) itself still fully unclaimed.
-            Object(Matching, "game/ThpVideoDecode.c"),
-            Object(NonMatching, "game/SendQueueMessage2.c"),  # MaybeSendQueueMessage2 (was fn_80079E50): identical shape to MaybeSendQueueMessage at a different queue offset (ctx+0x41A4), same accepted instruction-scheduling gap. 2 bl callers found, neither yet identified.
-            Object(NonMatching, "game/SendBlockingQueueMessage.c"),  # MaybeSendBlockingQueueMessage (was fn_8007A444): same shape/gap as MaybeSendQueueMessage but flags=OS_MESSAGE_BLOCK, queue at ctx+0x1A70. 1 bl caller found, not yet identified.
+            Object(Matching, "game/thp/ThpAudioDecode.c"),
+            Object(NonMatching, "game/thp/ThpVideoDecode.c"),
+            Object(Matching, "game/thp/ThpRead.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupA.c"),
             Object(Matching, "game/MaybeInitActorCollisionShapeAndLevelExitCallback.c"),
             Object(NonMatching, "game/fn_800869F8.c"),  # Also lands fn_8008699C (0x8008699C, size 0x5C, address-contiguous right before) - previously unclaimed: calls InitCtxSubtypeAndAllocExtraData(ctx, 0x35), sets extraData->0x20=3, appends ctx into the SAME lbl_802641C0 registry this file's own fn_800869F8 resets. Exact size match, 8/0x5c instructions differ (register tiebreak) - flipped this whole file to NonMatching for that one function; fn_800869F8 itself individually re-verified TRUE 0 diff, unaffected.
@@ -1451,13 +1448,9 @@ config.libs = [
         "objects": [
             Object(Matching, "game/RefreshDrawItemListField0x18.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
-            Object(Matching, "game/ReceiveBlockingQueueMessage.c"),
-            Object(NonMatching, "game/SendBlockingQueueMessage3.c"),  # MaybeSendBlockingQueueMessage3 (was fn_8007A49C): 2/10 words differ (instruction-scheduling plateau, see file's own comment) - OSSendMessage to the queue at ctx+0x1A30 with flags OS_MESSAGE_BLOCK. No bl caller found yet.
-            Object(Matching, "game/fn_8007A644.c"),  # fn_8007A644 (0x8007A644, size 0x30): if a's own +0x710 word is nonzero, resumes the OSThread embedded at a's own +0x718 via OSResumeThread. Same shape as game/fn_80079D40.c/game/fn_8007A370.c. Was previously unclaimed - TRUE 0 diff confirmed, sole real caller (0x8007bd3c) itself still fully unclaimed.
-            Object(Matching, "game/ReceiveBlockingQueueMessage2.c"),
             Object(Matching, "game/TevSlotPresets.c"),
             Object(NonMatching, "game/fn_8007CB70.c"),  # fn_8007CB70 (0x8007CB70, size 0x80): if value (an Actor*) is non-NULL, restores its own rotation matrix/position from a 12-word cached snapshot in its own extraData substruct, resets a timer float and a state byte. Was previously unclaimed, sole real caller (game/ActorEventHandlerCluster_8002D488.c) already used the pre-existing header's real signature.
-            Object(NonMatching, "game/ThpPlayer.c"),
+            Object(NonMatching, "game/thp/ThpPlayer.c"),
             Object(NonMatching, "game/GetActorExtraDataFloatField0x2C.c"),  # Also lands fn_8007D2A0 (0x8007D2A0, size 0x54, address-contiguous right before) - previously unclaimed: if a/b both non-NULL, copies+swaps 3 float fields from a->0x74's extraData into b (with c added to one), via a real float-to-int-bitpattern stack roundtrip (destination fields are s32-typed, not f32). Close but not exact (4/21 instructions, stack-slot-allocation tiebreak) - flipped this whole file to NonMatching for that one function; MaybeGetActorExtraDataFloatField0x2C itself individually re-verified TRUE 0 diff, unaffected.
             Object(NonMatching, "game/SetActorExtraDataByteField0x23AndMaybeSubState.c"),  # fn_8007D300 (0x8007D300, size 0x24): first-time decompile of a previously fully-unclaimed gap. Stores value into actor+0x74's own extra-data substruct +0x23 field; only when value==1, also merges constant 13 into actor+0x1B's own low 6 bits (same 6-bit-subtype idiom game/fn_8008CAB0.c already uses for the same byte). No caller found yet. NonMatching, 2/9 real word diffs - the exact same confirmed constant-fold tie game/fn_8008CAB0.c's own comment documents for this identical bitfield-merge idiom, not fixable by source rephrasing. See file's own top comment.
             Object(Matching, "game/GetActorSubStateFlagByte.c"),
@@ -1721,7 +1714,6 @@ config.libs = [
             Object(Matching, "game/DepthSortedDrawList.c"),
             Object(Matching, "game/ClearStreamBuffer.c"),
             Object(Matching, "game/AllocStreamBuffer.c"),
-            Object(Matching, "game/sweep/sweep_8012E58C.c"),
             Object(Matching, "game/sweep/sweep_8012EAD8.c"),
             Object(NonMatching, "game/ActorEventLowOpCluster_80135394.c"),  # 8 functions covering address range 0x80135394-0x8013567C (previously a fully-unclaimed auto-blob gap), all real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpShiftRightArithmetic, OpShiftLeft, OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpPushImmediate32, OpInitOwnerHandleClearFlagAndForwardResolvedOffset - a coherent little stack-VM instruction family operating directly on record->argSlots/argSlotIndex (this table's handlers get only `dest`, no external `list`). 5/8 TRUE 100% (OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpInitOwnerHandleClearFlagAndForwardResolvedOffset). 3/8 NonMatching with honest documented register/scheduling residuals only (OpShiftRightArithmetic/OpShiftLeft: a shared address-computation scheduling tie; OpPushImmediate32: a pure r5/r6 register-tiebreak) - see each function's own doc comment for what was tried.
             Object(Matching, "game/OpSetActorEventFlag0x80.c"),
@@ -1815,7 +1807,6 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800BA7E8.c"),
             Object(Matching, "game/StoreDualSlotValue.c"),
             Object(NonMatching, "game/AdvanceMessageTypewriter.c"),  # was fn_800BA844 (0x800BA844, size 0x61C) - the resource-load-record manager's message/text-box "reveal one more character" typewriter step, called from game/fn_800BB594.c as AdvanceMessageTypewriter(record+0x10, flags, dt). First-time decompile via ground-truth disasm (m2c hit a bctr jump-table decode failure, so this was hand-transliterated block-by-block): a byte-code VM reading one control/printable byte at a time from an internal text buffer, laying resolved GetGlyphTableEntry() glyph pointers into a row/column grid, with a real embedded printf-style '%'-prefixed format-code sub-VM (jumptable_80250024, confirmed against the real pooled "%d"/"%u"/"%c"/"%.3f" format strings at lbl_8029EDCC/D0/D4/D8 read directly from the retail DOL) supporting %d/%u/%c/%f/%s (actor-name via ResolveRelOffsetEntry)/%S (raw string pointer) substitutions via a one-level buffer-swap stack. See the file's own doc comment for the full field/control-code writeup. 73.5% fuzzy - real register-allocation/instruction-selection residual, not chased further given the function's size; see the file's own doc comment.
-            Object(Matching, "game/sweep/sweep_8012E55C.c"),
         ],
     },
     {

@@ -4,7 +4,7 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/ThpPlayer.h"
+#include "game/thp/ThpPlayer.h"
 
 void fn_800BEC50(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/thp.h>
-#include "game/ThpPlayer.h"
+#include "game/thp/ThpPlayer.h"
 
 /* The THP player's audio decoding: the sample's THPAudioDecode.c with its
  * state in the player. */
@@ -69,7 +69,7 @@ static inline void AudioDecode(ThpPlayer *player, u8 *frame) {
  * starting one, wrapping to the start of the movie when looping and
  * stopping after the last frame otherwise.
  */
-void *AudioDecoderForOnMemory(ThpPlayer *player) {
+static void *AudioDecoderForOnMemory(ThpPlayer *player) {
     u8 *data;
     s32 readSize;
     s32 frame;
@@ -106,7 +106,7 @@ void *AudioDecoderForOnMemory(ThpPlayer *player) {
  * The audio thread for a streamed movie: decodes each frame the read
  * thread delivers, then passes the buffer on to the video decoder.
  */
-void *AudioDecoder(ThpPlayer *player) {
+static void *AudioDecoder(ThpPlayer *player) {
     THPReadBuffer *readBuffer;
 
     while (TRUE) {

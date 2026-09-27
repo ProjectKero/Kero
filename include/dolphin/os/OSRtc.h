@@ -44,7 +44,9 @@ typedef struct OSSramEx {
     u8 _padding1[2];
 } OSSramEx;
 
-#define SRAM_SIZE (sizeof(OSSram) + sizeof(OSSramEx))
+/* The inner parentheses keep decomp-permuter's C parser from reading
+ * `sizeof(OSSram) + ...` as sizeof applied to a cast. */
+#define SRAM_SIZE ((sizeof(OSSram)) + sizeof(OSSramEx))
 
 typedef struct SramControl {
     u8 sram[SRAM_SIZE];  // dummy for OSSram + OSSramEx

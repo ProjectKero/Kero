@@ -7,7 +7,7 @@
  * others). */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/ThpPlayer.h"
+#include "game/thp/ThpPlayer.h"
 #include "game/RenderPipelineState.h"
 
 

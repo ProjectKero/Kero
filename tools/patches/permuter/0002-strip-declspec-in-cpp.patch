@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Project Kero <projectkero@protonmail.com>
+Date: Sat, 26 Sep 2026 20:10:00 -0400
+Subject: [PATCH] Kero-local patch: strip __declspec in the cpp pass
+
+MinGW's cpp predefines __declspec(x) as __attribute__((x)), so every
+candidate declaring a __declspec(weak) function failed to compile under
+MWCC, and pycparser can't parse a bare __declspec. Strip it in the
+preprocessing pass; it never affects the permuted function's code.
+---
+diff --git a/src/preprocess.py b/src/preprocess.py
+index 8447a80..0000000 100644
+--- a/src/preprocess.py
++++ b/src/preprocess.py
+@@ -4,7 +4,10 @@ import subprocess
+ 
+ def preprocess(filename: str, cpp_args: List[str] = []) -> str:
+     return subprocess.check_output(
+-        ["cpp"] + cpp_args + ["-P", "-nostdinc", "-DPERMUTER", filename],
++        # MinGW's cpp predefines __declspec(x) as __attribute__((x)), which
++        # MWCC rejects after a declarator, and pycparser can't parse a bare
++        # __declspec; drop it (it never affects the permuted function's code).
++        ["cpp"] + cpp_args + ["-P", "-nostdinc", "-U__declspec", "-D__declspec(x)=", "-DPERMUTER", filename],
+         universal_newlines=True,
+         encoding="utf-8",
+     )
+-- 
+2.0
+

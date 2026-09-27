@@ -5,13 +5,10 @@
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/ServiceLargeStreamBuffer.h"
-#include "game/ThpPlayer.h"
+#include "game/thp/ThpPlayer.h"
 
-#include "game/fn_8007A32C.h"
-#include "game/fn_8007A600.h"
-#include "game/fn_8007A370.h"
-#include "game/fn_8007A644.h"
-#include "game/fn_8007A674.h"
+
+
 #include <dolphin/thp.h>
 
 
@@ -239,10 +236,10 @@ void ThpPlayerStop(ThpPlayer *player) {
         player->state = 0;
         VISetPostRetraceCallback(player->oldVIPostCallback);
         if (!player->isOnMemory) {
-            fn_8012E55C(&player->stream->block);
-            fn_8007A600(player);
+            CancelStreamBufferRead(&player->stream->block);
+            ReadThreadCancel(player);
         }
-        fn_8007A32C(player);
+        VideoDecodeThreadCancel(player);
         if (player->audioExist) {
             AudioDecodeThreadCancel(player);
         }
@@ -356,15 +353,15 @@ BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
             if (player->audioExist) {
                 CreateAudioDecodeThread(player, 12, NULL);
             }
-            fn_8007A674(player, 8);
+            CreateReadThread(player, 8);
         }
         InitAllMessageQueue(player);
-        fn_8007A370(player);
+        VideoDecodeThreadStart(player);
         if (player->audioExist) {
             AudioDecodeThreadStart(player);
         }
         if (!player->isOnMemory) {
-            fn_8007A644(player);
+            ReadThreadStart(player);
         }
         if (!WaitUntilPrepare(player)) {
             return FALSE;

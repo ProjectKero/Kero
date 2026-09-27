@@ -18,6 +18,9 @@ line ends with `all` (`@@@ path/to/file.c all`), which replaces every
 occurrence. An empty old text with header `@@@ path create` writes the new
 text as the whole file. Files are read and written as latin-1 with their
 line endings untouched. Nothing is written unless every block applies.
+A block with nothing between `===` and `>>>` deletes the old text together
+with the line break that ends it, so whole lines vanish without leaving a
+blank one.
 """
 import sys
 
@@ -51,7 +54,7 @@ def parse(spec_text):
         if i >= len(lines):
             sys.exit('unterminated block for %s' % path)
         i += 1
-        blocks.append((path, mode, '\n'.join(old), '\n'.join(new)))
+        blocks.append((path, mode, '\n'.join(old), '\n'.join(new) if new else None))
     return blocks
 
 
@@ -66,11 +69,17 @@ def main():
     files = {}
     for path, mode, old, new in blocks:
         if mode == 'create':
-            files[path] = new + '\n'
+            files[path] = (new or '') + '\n'
             continue
         if path not in files:
             files[path] = open(path, encoding='latin-1', newline='').read()
         text = files[path]
+        if new is None:
+            new = ''
+            for eol in ('\r\n', '\n'):
+                if old + eol in text:
+                    old += eol
+                    break
         n = text.count(old)
         if mode == 'all':
             if n == 0:

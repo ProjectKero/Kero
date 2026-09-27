@@ -113,15 +113,18 @@ typedef struct ThpPlayer {
     OSMessageQueue usedTextureSetQueue;    /* +0x6E0 */
     void *prepareReadyMessage;             /* +0x700 */
     OSMessage usedTextureSetMessage[3];    /* +0x704 */
-    u8 pad710[0x1A30 - 0x710];
-    /* The sample's THPRead.c state: */
+    /* THPRead.c: */
+    BOOL readThreadCreated;                /* +0x710 */
+    OSThread readThread;                   /* +0x718 */
+    u8 readThreadStack[0x1000];            /* +0xA30 */
     OSMessageQueue freeReadBufferQueue;    /* +0x1A30 */
     OSMessageQueue readedBufferQueue;      /* +0x1A50 */
     OSMessageQueue readedBufferQueue2;     /* +0x1A70 */
-    u8 pad1A90[0x1B08 - 0x1A90];
+    OSMessage freeReadBufferMessage[10];   /* +0x1A90 */
+    OSMessage readedBufferMessage[10];     /* +0x1AB8 */
+    OSMessage readedBufferMessage2[10];    /* +0x1AE0 */
     /* THPAudioDecode.c: */
     BOOL audioDecodeThreadCreated;         /* +0x1B08 */
-    u8 pad1B0C[0x1B10 - 0x1B0C];
     OSThread audioDecodeThread;            /* +0x1B10 */
     void *audioDecodeTask;                 /* +0x1E28: movie data when playing from memory */
     u8 audioDecodeThreadStack[0x1000];     /* +0x1E2C */
@@ -143,15 +146,17 @@ typedef struct ThpPlayer {
 
 extern ThpPlayer *g_thpPlayer;
 
-/* Still undecompiled parts of the player: */
-void *AudioDecoderForOnMemory(ThpPlayer *player);
-void *AudioDecoder(ThpPlayer *player);
+void ReadThreadCancel(ThpPlayer *player);
+void ReadThreadStart(ThpPlayer *player);
+BOOL CreateReadThread(ThpPlayer *player, OSPriority priority);
 void AudioDecodeThreadCancel(ThpPlayer *player);
 void AudioDecodeThreadStart(ThpPlayer *player);
-void *fn_80079E78(void *param); /* VideoDecoderForOnMemory */
-void *fn_8007A068(void *param); /* VideoDecoder */
+void VideoDecodeThreadCancel(ThpPlayer *player);
+void VideoDecodeThreadStart(ThpPlayer *player);
 BOOL CreateAudioDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
 BOOL CreateVideoDecodeThread(ThpPlayer *player, OSPriority priority, void *task);
+
+/* Still undecompiled parts of the player: */
 void fn_8007A70C(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, u32 textureWidth, u32 textureHeight,
                  s32 polygonWidth, s32 polygonHeight); /* THPGXYuv2RgbDraw */
 void fn_8007AE10(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount); /* MixAudio */

@@ -1304,40 +1304,19 @@ game/SetActorExtraDataIntField0x74.c:
 game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
-game/ThpAudioDecode.c:
+game/thp/ThpAudioDecode.c:
 	.text       start:0x80079AA4 end:0x80079E10
 
-game/ReceiveQueueMessage2.c:
-	.text       start:0x80079E10 end:0x80079E50
+game/thp/ThpVideoDecode.c:
+	.text       start:0x80079E10 end:0x8007A444
 
-game/SendQueueMessage2.c:
-	.text       start:0x80079E50 end:0x80079E78
-
-game/fn_8007A370.c:
-	.text       start:0x8007A32C end:0x8007A3A0
-
-game/ThpVideoDecode.c:
-	.text       start:0x8007A3A0 end:0x8007A444
-
-game/SendBlockingQueueMessage.c:
-	.text       start:0x8007A444 end:0x8007A46C
-
-game/ReceiveBlockingQueueMessage.c:
-	.text       start:0x8007A46C end:0x8007A49C
-
-game/SendBlockingQueueMessage3.c:
-	.text       start:0x8007A49C end:0x8007A4C4
-
-game/ReceiveBlockingQueueMessage2.c:
-	.text       start:0x8007A4C4 end:0x8007A4F4
-
-game/fn_8007A644.c:
-	.text       start:0x8007A600 end:0x8007A70C
+game/thp/ThpRead.c:
+	.text       start:0x8007A444 end:0x8007A70C
 
 game/TevSlotPresets.c:
 	.text       start:0x8007A8DC end:0x8007ACD8
 
-game/ThpPlayer.c:
+game/thp/ThpPlayer.c:
 	.text       start:0x8007B310 end:0x8007C4D4
 
 game/fn_8007CB70.c:
@@ -3573,14 +3552,8 @@ game/AllocStreamBuffer.c:
 game/DvdReadMode.c:
 	.text       start:0x8012E548 end:0x8012E55C
 
-game/sweep/sweep_8012E55C.c:
-	.text       start:0x8012E55C end:0x8012E58C
-
-game/sweep/sweep_8012E58C.c:
-	.text       start:0x8012E58C end:0x8012E5A0
-
 game/StreamBuffer.c:
-	.text       start:0x8012E5A0 end:0x8012E70C
+	.text       start:0x8012E55C end:0x8012E70C
 
 game/OpenAndReadDvdAudioStream.c:
 	.text       start:0x8012E70C end:0x8012E88C

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/ThpPlayer.h"
+#include "game/thp/ThpPlayer.h"
 
 
 /**

@@ -7,6 +7,30 @@
 #include "game/DvdReadMode.h"
 #include "game/StreamBuffer.h"
 
+/**
+ * @note Address: 0x8012E55C
+ * @note Size: 0x30
+ */
+s32 CancelStreamBufferRead(DVDCommandBlock *block) {
+    if (block != NULL) {
+        return DVDCancel(block);
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x8012E58C
+ * @note Size: 0x14
+ *
+ * Drops the bytes cached from the last read, so the next
+ * ServiceStreamBuffer reads straight from the disc.
+ */
+void ResetStreamBufferCache(StreamBuffer *self) {
+    self->cachedAvail = 0;
+    self->flag = 0;
+    self->cachedReadPtr = NULL;
+}
+
 /* Selects between ServiceStreamBuffer's sync (DVDReadPrio) and async
  * (DVDReadAsyncPrio) DVD read path: confirmed via direct disasm of all 3
  * real call sites (this file + 2 in game/ServiceLargeStreamBuffer.c) that retail takes

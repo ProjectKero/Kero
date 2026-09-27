@@ -4,7 +4,7 @@
 #include "game/MaybeSetSlotOption.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
-#include "game/ThpPlayer.h"
+#include "game/thp/ThpPlayer.h"
 #include "game/RenderPipelineState.h"
 
 

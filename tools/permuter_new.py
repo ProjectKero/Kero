@@ -199,6 +199,25 @@ def _wrap_asm_blocks_in_perm_ignore(base_c_path: str) -> int:
     return len(matches)
 
 
+def _pin_mwcc_stdarg(base_c_path: str) -> None:
+    """Make include/stdarg.h's MWCC branch unconditional in base.c.
+
+    decomp-permuter's GNU cpp pass never defines __MWERKS__, so it would
+    pick stdarg.h's `typedef __builtin_va_list va_list;` fallback, which
+    MWCC then rejects ("';' expected") on every candidate, the base one
+    included. The MWCC branch is plain C that both pycparser and MWCC accept.
+    """
+    with open(base_c_path, encoding="utf-8") as f:
+        text = f.read()
+    pattern = re.compile(
+        r"(#define _STDARG_H_\s*\n)#ifdef __MWERKS__\n(.*?)#else\n.*?#endif\n",
+        re.S)
+    new_text, n = pattern.subn(r"\1\2", text, count=1)
+    if n:
+        with open(base_c_path, "w", encoding="utf-8") as f:
+            f.write(new_text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("func_name")
@@ -299,6 +318,7 @@ objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
         ], check=True, cwd=ROOT)
         print(f"generated base.c from {args.base} via decompctx.py (all #includes inlined)")
 
+        _pin_mwcc_stdarg(base_c_path)
         n_wrapped = _wrap_asm_blocks_in_perm_ignore(base_c_path)
         if n_wrapped:
             print(f"wrapped {n_wrapped} MWCC asm{{}}/ASM{{}} block(s) in PERM_IGNORE() "

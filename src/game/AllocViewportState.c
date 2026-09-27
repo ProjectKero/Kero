@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
-#include "game/ThpPlayer.h"
+#include "game/thp/ThpPlayer.h"
 
 
 /**
