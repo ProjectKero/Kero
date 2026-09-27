@@ -195,7 +195,7 @@ typedef enum GameStateIndex {
                                        * ExitSaveSlotSelectState, still raw asm - see include/game/
                                        * SaveSlotSelectState.h's own top comment) is reached from at least 3
                                        * confirmed real call sites: UpdateMainMenuState's "Start a game" confirm
-                                       * (via g_frontEndLayout phase 5, game/FrontEndAwaitSaveSlotSelectLoad.c),
+                                       * (via g_frontEndPhaseHandlers phase 5, game/FrontEndAwaitSaveSlotSelectLoad.c),
                                        * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
                                        * UpdateHolePreviewLogic.c), and UpdateCourseSelectTransitionOut's
                                        * own post-course "pendingTransitionKind == 1" dispatch (game/
@@ -304,7 +304,7 @@ typedef enum GameStateIndex {
                                        * gate, an entirely different path that never touches `StartNewGameSetup`
                                        * at all):
                                        *   1) `UpdateTitleScreenState` (game/TitleScreenState.c, phase 2 of
-                                       *      `g_frontEndLayout`) auto-calls `SeedNewGameRandomOrder`+
+                                       *      `g_frontEndPhaseHandlers`) auto-calls `SeedNewGameRandomOrder`+
                                        *      `StartNewGameSetup` itself once `g_titlePromptTimeoutSeconds`
                                        *      (30.0f) of real time elapse with no PAD_BUTTON_START press - the
                                        *      literal 30-second idle-timeout attract-mode fallback.

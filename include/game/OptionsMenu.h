@@ -5,7 +5,7 @@
 #include "game/GameSystem.h"
 
 /* Real per-instance state for the interactive Options menu (phase 4 of
- * g_frontEndLayout, see game/FrontEndPhases.c's own top comment),
+ * g_frontEndPhaseHandlers, see game/FrontEndPhases.c's own top comment),
  * carved out of the same 10-entry hub "item" blob every other phase
  * handler reuses for its own private scratch - only the fields this
  * function itself touches are named here, following the same
@@ -49,7 +49,7 @@ typedef struct OptionsMenuState {
     s32 bgTextureCacheIndex; /* 0x98 - texture-cache slot index for a shared background/decoration texture, read straight into BindTextTexture by game/SoundOptionsMenuDraw.c. Lines up exactly with the 5th texture-cache "entry" FrontEndEntry populates at item+0x90 (this is that same entry's own +8 "texture-cache index" sub-field, per game/FlushMessageTextureCacheEntry.c's struct writeup) - real evidence the hub's shared texture-cache entries (loaded once from title%s.cat) are reused by more than one hub-phase screen, not exclusive to a single "title screen". */
 } OptionsMenuState;
 
-/* Real Options-menu update handler (phase 4 of g_frontEndLayout,
+/* Real Options-menu update handler (phase 4 of g_frontEndPhaseHandlers,
  * .text:0x80023A8C, size 0x780) - paired with the already-landed draw
  * routine DrawSoundOptionsMenu (game/SoundOptionsMenuDraw.c-to-be,
  * currently still fn_-named at .text:0x80022DEC). Reachable 2 ways,

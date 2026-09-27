@@ -6,7 +6,7 @@
 #include "game/FrontEndPhase.h"
 
 /* Real per-instance state for the interactive main menu (phase 3 of
- * g_frontEndLayout, see game/FrontEndPhases.c's own top comment),
+ * g_frontEndPhaseHandlers, see game/FrontEndPhases.c's own top comment),
  * carved out of the same front-end state blob every other phase handler
  * reuses for its own private scratch - same convention as
  * OptionsMenu.h's OptionsMenuState. See game/FrontEndState.h for the full,
@@ -26,7 +26,7 @@
 typedef struct MainMenuState {
     u8 phase;           /* 0x00 - CONFIRMED (game/FrontEnd.c):
                           * the front-end state's own current
-                          * g_frontEndLayout phase index, a FrontEndPhase
+                          * g_frontEndPhaseHandlers phase index, a FrontEndPhase
                           * value (game/FrontEndPhase.h), maintained by
                           * UpdateFrontEndState's outer
                           * dispatcher, not by any individual phase
@@ -78,7 +78,7 @@ typedef struct MainMenuState {
                           * user remembers, confirmed live here */
 } MainMenuState;
 
-/* Real main-menu update handler (phase 3 of g_frontEndLayout,
+/* Real main-menu update handler (phase 3 of g_frontEndPhaseHandlers,
  * .text:0x800245C4, size 0x1C4). Decompiled from scratch to settle the
  * "where's the real title screen" investigation (see
  * kero_mainloop_exoskeleton / kero_undecompiled_leads memories for the full
@@ -92,7 +92,7 @@ typedef struct MainMenuState {
  * remembered belonging to a separate, earlier "interactive title screen
  * requiring press START to continue". No such separate title-screen
  * function/state was found anywhere in g_gameStates (all 22 real slots
- * already named), the 10-entry g_frontEndLayout table (every phase
+ * already named), the 10-entry g_frontEndPhaseHandlers table (every phase
  * re-examined this session), or GameBoot.c's 11-stage boot switch (also
  * re-examined this session) - so either this main-menu screen doubles as
  * what the user remembers as "the title screen" (its own still-unported

@@ -546,7 +546,7 @@ void fn_8000E3A4(void *ctx) {
                     // symbols because retail keeps the single r31 base (one `addi` per
                     // access, confirmed in the disasm) - absolute symbols would emit
                     // lis/addi and change codegen. Same past-the-end idiom as game/
-                    // SoundOptionsMenuDraw.c on g_frontEndLayout.
+                    // SoundOptionsMenuDraw.c on the front end's .data base.
 
     widgetBase = (u8 *) lbl_80164988;
     temp_r4 = M2C_FIELD(ctx, u8 *, 0);

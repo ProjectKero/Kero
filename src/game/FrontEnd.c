@@ -76,63 +76,65 @@
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/InitSoundEngineState.h"
 
-/* The front end's phase handlers (FrontEndPhase order), followed by the front end's
- * screen/UV rectangle layout that the draw functions index by offset. */
-FrontEndLayout g_frontEndLayout = {
+void *g_frontEndPhaseHandlers[10] = {
+    (void *) RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
+    (void *) FrontEndForwardToTitleScreen, /* FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN */
+    (void *) UpdateTitleScreenState, /* FRONT_END_PHASE_TITLE_SCREEN */
+    (void *) UpdateMainMenuState, /* FRONT_END_PHASE_MAIN_MENU */
+    (void *) UpdateSoundOptionsMenu, /* FRONT_END_PHASE_OPTIONS_MENU */
+    (void *) FrontEndAwaitSaveSlotSelectLoad, /* FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
+    (void *) FrontEndFirstBoot, /* FRONT_END_PHASE_FIRST_BOOT */
+    (void *) FrontEndEntry, /* FRONT_END_PHASE_ENTRY */
+    (void *) UpdateLanguageSettingScreen, /* FRONT_END_PHASE_LANGUAGE_SETTING */
+    (void *) FrontEndIdle, /* FRONT_END_PHASE_IDLE */
+};
+
+TexturedRect g_frontEndBackgroundRect = {0, 0, 512, 480, 0, 0, 16384, 15360};
+
+TexturedRect g_frontEndMenuRects[10] = {
+    {512, 0, 640, 480, 0, 0, 4096, 15360},
+    {515, 420, 611, 452, 13312, 0, 16384, 1024},
+    {22, 351, 310, 391, 4096, 0, 13312, 1280},
+    {22, 351, 310, 391, 4096, 1280, 13312, 2560},
+    {35, 355, 299, 387, 4096, 2560, 12544, 3584},
+    {35, 355, 299, 387, 4096, 3584, 12544, 4608},
+    {35, 387, 299, 419, 4096, 4608, 12544, 5632},
+    {35, 387, 299, 419, 4096, 5632, 12544, 6656},
+    {35, 419, 299, 451, 4096, 6656, 12544, 7680},
+    {35, 419, 299, 451, 4096, 7680, 12544, 8704},
+};
+
+FloatUvRect g_frontEndTitleBox = {27.0f, 378.0f, 307.0f, 418.0f, {{0x1000, 0x2200, 0x3300, 0x2700}}};
+
+TexturedRect g_frontEndLoadingRectEarly = {192, 144, 448, 336, 0, 0, 16384, 16384};
+TexturedRect g_frontEndLoadingRectLate = {192, 112, 448, 368, 0, 0, 16384, 16384};
+
+TexturedRect g_languageSelectBgRects[2] = {
+    {202, 46, 442, 94, 0, 0, 7680, 3072},
+    {202, 46, 442, 94, 7680, 3072, 15360, 6144},
+};
+
+TexturedRect g_languageSelectCursorRects[2][2] = {
     {
-        (void *) RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
-        (void *) FrontEndForwardToTitleScreen, /* FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN */
-        (void *) UpdateTitleScreenState, /* FRONT_END_PHASE_TITLE_SCREEN */
-        (void *) UpdateMainMenuState, /* FRONT_END_PHASE_MAIN_MENU */
-        (void *) UpdateSoundOptionsMenu, /* FRONT_END_PHASE_OPTIONS_MENU */
-        (void *) FrontEndAwaitSaveSlotSelectLoad, /* FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
-        (void *) FrontEndFirstBoot, /* FRONT_END_PHASE_FIRST_BOOT */
-        (void *) FrontEndEntry, /* FRONT_END_PHASE_ENTRY */
-        (void *) UpdateLanguageSettingScreen, /* FRONT_END_PHASE_LANGUAGE_SETTING */
-        (void *) FrontEndIdle, /* FRONT_END_PHASE_IDLE */
+        {250, 180, 410, 220, 0, 6144, 5120, 8704},
+        {250, 180, 410, 220, 0, 8704, 5120, 11264},
     },
     {
-        {0, 0, 512, 480, 0, 0, 16384, 15360},
-        {512, 0, 640, 480, 0, 0, 4096, 15360},
-        {515, 420, 611, 452, 13312, 0, 16384, 1024},
-        {22, 351, 310, 391, 4096, 0, 13312, 1280},
-        {22, 351, 310, 391, 4096, 1280, 13312, 2560},
-        {35, 355, 299, 387, 4096, 2560, 12544, 3584},
-        {35, 355, 299, 387, 4096, 3584, 12544, 4608},
-        {35, 387, 299, 419, 4096, 4608, 12544, 5632},
-        {35, 387, 299, 419, 4096, 5632, 12544, 6656},
-        {35, 419, 299, 451, 4096, 6656, 12544, 7680},
-        {35, 419, 299, 451, 4096, 7680, 12544, 8704},
+        {244, 258, 404, 298, 5120, 11264, 10240, 13824},
+        {244, 258, 404, 298, 5120, 13824, 10240, 16384},
     },
-    {27.0f, 378.0f, 307.0f, 418.0f, {{0x1000, 0x2200, 0x3300, 0x2700}}},
-    {
-        {192, 144, 448, 336, 0, 0, 16384, 16384},
-        {192, 112, 448, 368, 0, 0, 16384, 16384},
-    },
-    {
-        {202, 46, 442, 94, 0, 0, 7680, 3072},
-        {202, 46, 442, 94, 7680, 3072, 15360, 6144},
-    },
-    {
-        {
-            {250, 180, 410, 220, 0, 6144, 5120, 8704},
-            {250, 180, 410, 220, 0, 8704, 5120, 11264},
-        },
-        {
-            {244, 258, 404, 298, 5120, 11264, 10240, 13824},
-            {244, 258, 404, 298, 5120, 13824, 10240, 16384},
-        },
-    },
-    {
-        {-203, -176, -139, -136, 14336, 13824, 16384, 16384},
-        {-203, -266, -139, -226, 12288, 13824, 14336, 16384},
-    },
-    {
-        {64, 385, 88, 449, 15360, 0, 16128, 4096},
-        {552, 385, 576, 449, 15360, 4096, 16128, 8192},
-        {88, 385, 553, 449, 16128, 0, 16384, 4096},
-        {10, 10, 74, 50, 16128, 0, 16384, 4096},
-    },
+};
+
+TexturedRect g_languageSelectChoiceRects[2] = {
+    {-203, -176, -139, -136, 14336, 13824, 16384, 16384},
+    {-203, -266, -139, -226, 12288, 13824, 14336, 16384},
+};
+
+TexturedRect g_languageSelectDecorRects[4] = {
+    {64, 385, 88, 449, 15360, 0, 16128, 4096},
+    {552, 385, 576, 449, 15360, 4096, 16128, 8192},
+    {88, 385, 553, 449, 16128, 0, 16384, 4096},
+    {10, 10, 74, 50, 16128, 0, 16384, 4096},
 };
 
 /* The front end's shared UI rectangle atlas. */
@@ -207,23 +209,12 @@ s16 lbl_80166828_tail[6] = {
  * caller found project-wide), so re-declared locally like every other
  * file-local dependency in this cluster. */
 
-/* g_frontEndLayout (.data:0x80166658, size 0x1D0, see
- * game/FrontEndPhases.c/game/LanguageSelectMenuDraw.c) is immediately
- * followed by a SEPARATE, much bigger real symbol (`lbl_80166828`, size
- * 0x3CC - see game/DrawBootSplashBackground.c's own comment). Every
- * offset this function uses (0x1E0 upward) actually lands inside THAT
- * blob, not g_frontEndLayout itself (0x1E0 - 0x1D0 = 0x10, and the
- * highest offset touched here, 0x598, is 0x3C8 into lbl_80166828 - just
- * inside its declared 0x3CC size, with zero overflow, a real confirming
- * boundary check). Kept addressed via g_frontEndLayout + a raw
- * offset anyway (m2c's own raw resolution, not independently corrected
- * yet) since this function isn't byte-matched and either base compiles to
- * the identical final address - flagged here so a future pass rebases
- * these onto lbl_80166828 + (offset-0x1D0) directly. This confirms
- * lbl_80166828 is a single large shared UI TexturedRect atlas used by
- * DrawBootSplashBackground (entry 0), DrawSoundOptionsMenu
- * (this function, entries starting at +0x10), and presumably other
- * front-end phase draw routines not yet found. */
+/* DrawSoundOptionsMenu below still addresses lbl_80166828 as raw offsets
+ * (0x1E0 upward) from the start of the front end's .data
+ * (g_frontEndPhaseHandlers), the pooled base retail computes them from.
+ * lbl_80166828 itself is probably several objects too: retail indexes an
+ * array that starts at +0x1E0 (0x10 into lbl_80166828), after the single
+ * rect DrawBootSplashBackground draws. */
 
 /* Per-language 4-row help-text table, CONFIRMED via a direct read of the
  * actual retail DOL bytes (resolving each u32 as a .rodata string pointer,
@@ -338,8 +329,8 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  *     OptionsMenu.h), matching FrontEndState.scrollPhase's already-correct type.
  * (2) The controller-icon block's iconIndices/positions/icon-quad-base
  *     offsets (0x570/0x584/0x4F0) were wrongly modeled as relative to
- *     `atlas` (g_frontEndLayout+0x1E0); retail computes them
- *     straight off the raw g_frontEndLayout base instead - the old
+ *     `atlas` (.data base + 0x1E0); retail computes them
+ *     straight off the raw .data base instead - the old
  *     atlas-relative math would have read 0x1E0 bytes past where retail
  *     actually reads, silently past this array's own documented 0x59C-byte
  *     bound. Fixed.
@@ -351,7 +342,7 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  *
  * One real structural fix landed: removed the single function-wide
  * `atlas` local (was cached in a register across the whole function and
- * all its calls); every site now recomputes `g_frontEndLayout +
+ * all its calls); every site now recomputes `.data base +
  * 0x1E0 + N` from a plain cached `layoutBase` pointer, matching retail's own
  * per-call-site `addi r3,r31,0x1e0` + `addi r3,r3,N` shape instead of
  * folding straight to one `addi`.
@@ -404,8 +395,9 @@ extern u32 lbl_80169EF0[4][2]; /* Italian */
  * controller-icon block's 3 fixed quads/base), MWCC still folds them into a
  * single immediate the same way in every isolated/small-scale compile test
  * tried, while retail's real function keeps them as two separate adds -
- * confirmed NOT reproducible in a small test file (see
- * kero_register_tiebreak_playbook's documented boundary case). Separately,
+ * which is what a constant index into a separate pooled array compiles
+ * to (see game/FrontEndLayout.h) - the atlas from +0x1E0 is probably its
+ * own array object, not yet split out of lbl_80166828. Separately,
  * confirmed via an isolated single-function test (`nortest.c`, kept only
  * as an investigation artifact, not landed) that the `~((a-b)|(b-a))>>31`
  * idiom compiles to a 2-instruction `or`+self-`nor` here, never retail's
@@ -426,7 +418,7 @@ static inline u8 *AtlasBase(u8 *layoutBase) {
 }
 
 void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
-    u8 *layoutBase = (u8 *) &g_frontEndLayout;
+    u8 *layoutBase = (u8 *) g_frontEndPhaseHandlers;
     s32 i;
     s32 offset;
     u32 helpLine0;
@@ -524,8 +516,8 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
         /* Controller Type row: draw 6 small per-choice decoration quads
          * (icons?) instead of the per-language help text below. CONFIRMED
          * via a real byte-level diff pass that iconIndices/positions/the
-         * icon quad base below are relative to plain g_frontEndLayout
-         * itself, NOT to the +0x1E0 "atlas" base every other offset in this
+         * icon quad base below are relative to the plain .data base
+         * (layoutBase), NOT to the +0x1E0 "atlas" base every other offset in this
          * function uses (retail computes these 3 via `addi rX, r31, N`
          * straight off the raw base register, never adding 0x1E0 first) -
          * the previous atlas-relative guess would have overflowed this
@@ -628,35 +620,18 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
 /* Real text-specific render-state prep, landed in
  * game/BindTextRenderState.c - see that file's own comment. */
 
-/* g_frontEndLayout: already-landed 10-entry function-pointer table
- * (see game/FrontEndPhases.c) at .data:0x80166658, but its real declared
- * size (0x1D0, confirmed via symbols.txt) is much larger than the 0x28-byte
- * handler array alone - this function reaches into the SAME symbol's later
- * bytes (offsets 0x110-0x1C0) as a run of TexturedRect entries (real
- * relocations confirmed via disasm, not m2c guessing - see this file's own
- * investigation notes).
- *
- * CONFIRMED via direct DOL byte read (base 0x80166658, offsets 0x110-0x1C0,
- * 11 consecutive 16-byte entries decoded as 8 big-endian s16 each): every
- * entry decodes as sane {x0,y0,x1,y1} screen coordinates (e.g. 0x110 =
- * {202,46,442,94}, well within a 640x480 frame) followed by {u0,v0,u1,v1}
- * texture coords in a 0-16384 fixed-point range (16384 = 1.0, e.g. 8192 =
- * 0.5, 4096 = 0.25) - this exactly matches the already-declared
- * TexturedRect{s16 x0,y0,x1,y1,u0,v0,u1,v1} layout byte-for-byte, so the
- * sub-layout guess is fully confirmed, not just plausible. The 2 bgRects
- * entries (0x110/0x120) share the identical {202,46,442,94} position and
- * differ only in their U half (0-7680 vs 7680-15360 of a shared atlas
- * strip), consistent with an overlaid highlight-crossfade rather than 2
- * side-by-side boxes. Real per-offset NAMES (which specific quad each of
- * the 11 entries is) still aren't independently confirmed beyond what the
- * call sites below already establish. Byte offsets from the blob's base
- * kept as the addressing scheme, matching real disasm. */
+/* The g_languageSelect*Rects arrays (game/FrontEndLayout.h) decode as
+ * TexturedRects: sane {x0,y0,x1,y1} screen coordinates followed by
+ * {u0,v0,u1,v1} in 0-16384 fixed point. The 2 background panels share the
+ * position {202,46,442,94} and differ only in their U half (0-7680 vs
+ * 7680-15360 of a shared atlas strip), consistent with an overlaid
+ * highlight crossfade rather than 2 side-by-side boxes. */
 
 
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 65.91% (fuzzy)
+ * @note Match: 85.86% (fuzzy)
  *
  * Real GX draw routine for the boot sequence's 2-way highlight-toggle menu
  * widget (see game/LanguageSelectMenu.c's UpdateLanguageSelectMenu, which
@@ -674,8 +649,7 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * SAME 2-choice-highlight widget shared by other boot-sequence screens
  * too, not language-select-exclusive - not independently confirmed).
  *
- * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_frontEndLayout/
- * g_renderState sub-layouts are reconstructed from m2c's inference rather
+ * NOT YET BYTE-MATCHED: fn_8013069C and the exact g_renderState sub-layouts are reconstructed from m2c's inference rather
  * than independent disasm confirmation - DrawColoredQuad's own real
  * signature is CONFIRMED as (rect, depth, u32 color) - a single packed
  * color word, not 4 separate byte args (verified directly: every real call
@@ -718,7 +692,6 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * further this pass.
  */
 void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState) {
-    FrontEndLayout *layout = &g_frontEndLayout;
     s32 cursor = menuState->cursor;
     u8 *blobPtr;
     u8 *sub;
@@ -746,8 +719,8 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
-    bgRects = layout->languageBg;
-    choiceRects = layout->languageChoice;
+    bgRects = g_languageSelectBgRects;
+    choiceRects = g_languageSelectChoiceRects;
 
     {
         f32 kBgAlphaScale = 255.0f;
@@ -762,16 +735,16 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
 
             highlight = (u8) (s32) (kBgAlphaScale * menuState->highlightScale) | 0xFFFFFF00u;
             if (cursor == -1) {
-                DrawColoredQuad(&layout->languageCursor[i][0], 1, 0xFFFFFFFFu);
+                DrawColoredQuad(&g_languageSelectCursorRects[i][0], 1, 0xFFFFFFFFu);
             } else {
-                DrawColoredQuad(&layout->languageCursor[i][i != cursor], 1, i == cursor ? highlight : 0xFFFFFFFFu);
+                DrawColoredQuad(&g_languageSelectCursorRects[i][i != cursor], 1, i == cursor ? highlight : 0xFFFFFFFFu);
             }
         }
     }
 
-    DrawColoredQuad(&layout->languageDecor[0], 0x64, 0xFFFFFFFFu);
-    DrawColoredQuad(&layout->languageDecor[1], 0x64, 0xFFFFFFFFu);
-    DrawColoredQuad(&layout->languageDecor[2], 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad(&g_languageSelectDecorRects[0], 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad(&g_languageSelectDecorRects[1], 0x64, 0xFFFFFFFFu);
+    DrawColoredQuad(&g_languageSelectDecorRects[2], 0x64, 0xFFFFFFFFu);
 
     if (cursor != -1) {
         SetFontAtlas(0);
@@ -860,12 +833,12 @@ void ResetLanguageToDefault(void) {
  * @note Size: 0x134
  * @note Match: 100% (fuzzy)
  *
- * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndLayout - see
+ * FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD of g_frontEndPhaseHandlers - see
  * game/FrontEndPhases.c's own top comment for the full phases 1/4/5
  * identification writeup. CONFIRMED reachable (corrected 2026-09-12 - an
  * earlier pass here and in game/FrontEndPhases.c had this as "no confirmed
  * entry point found yet"): game/FrontEnd.c's own exhaustive
- * return-value enumeration across all 10 g_frontEndLayout entries
+ * return-value enumeration across all 10 g_frontEndPhaseHandlers entries
  * found `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
  * (game/MainMenuState.c, TRUE 100% match) is the sole real producer of
  * this phase. Arms g_screenFadeOverlay as a non-visual timer
@@ -1554,7 +1527,7 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
  * @note Size: 0xC4
  * @note Match: 100.00% (fuzzy)
  *
- * Phase 2 of g_frontEndLayout (game/FrontEndPhases.c) - was named
+ * Phase 2 of g_frontEndPhaseHandlers (game/FrontEndPhases.c) - was named
  * "ConfirmMainMenuSelection" from an earlier, incomplete reading (only its
  * reachability from UpdateMainMenuState's PAD_BUTTON_B "quick start"
  * shortcut had been traced). Renamed once its OTHER, primary entry point
@@ -1657,7 +1630,7 @@ s32 UpdateTitleScreenState(MainMenuState *item, PadSlot *pad, f32 elapsedSeconds
  * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  *
- * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndLayout - see
+ * FRONT_END_PHASE_FORWARD_TO_TITLE_SCREEN of g_frontEndPhaseHandlers - see
  * game/FrontEndPhases.c's own top comment for the full phases 1/4/5
  * identification writeup. Trivial: always forwards straight to
  * FRONT_END_PHASE_TITLE_SCREEN (UpdateTitleScreenState's post-confirm delay). No
@@ -1671,9 +1644,9 @@ s32 FrontEndForwardToTitleScreen(void) {
 /**
  * @note Address: 0x80024858
  * @note Size: 0x348
- * @note Match: 76.87% (fuzzy)
+ * @note Match: 77.41% (fuzzy)
  *
- * front-end phase 0 handler (g_frontEndLayout[0],
+ * front-end phase 0 handler (g_frontEndPhaseHandlers[0],
  * see game/FrontEnd.c) - a multi-segment loading-screen
  * fade sequencer, confirmed NOT a menu (see game/FrontEndPhases.c's
  * own top comment, which already investigated and ruled this out as the
@@ -1869,17 +1842,6 @@ void StartBootSplashExitFade(void) {
 
 
 
-/* g_frontEndLayout (.data:0x80166658, size 0x1D0) starts with the 10
- * real g_frontEndLayout phase function pointers (see
- * game/FrontEndPhases.c's own top comment) but is also independently
- * declared and read as raw UI-rect/atlas data further in by
- * game/LanguageSelectMenuDraw.c (+0x110/+0x130/+0x190/+0x1A0/+0x1B0) and
- * game/SoundOptionsMenuDraw.c (+0x1E0 atlas) - one shared, overloaded data
- * blob, not a name collision. This file adds a 3rd, disjoint range within
- * the same 0x1D0 bytes (+0x28/+0x38/+0xd8-0xf0/+0xf0/+0x100) for ITS OWN
- * draw dispatch below - the background/decoration quad rects for the
- * loading screen, title-screen prompt, and main menu. */
-
 typedef s32 (*FrontEndPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
  /* not yet independently landed */
@@ -1941,20 +1903,22 @@ static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
     center[1] = centerY;
 
     {
-        register FloatUvRect *b = box;
+        register f32 *lo = &box->x0;
+        register f32 *hi = &box->x1;
         register f32 *c = center;
         register f32 s = scale;
-        register f32 p0, p1, pc;
+        register f32 hiXY, loXY, cXY;
+
         asm {
-            psq_l p0, 0(b), 0, 0
-            psq_l p1, 8(b), 0, 0
-            psq_l pc, 0(c), 0, 0
-            ps_sub p0, p0, pc
-            ps_sub p1, p1, pc
-            ps_madds0 p0, p0, s, pc
-            ps_madds0 p1, p1, s, pc
-            psq_st p0, 0(b), 0, 0
-            psq_st p1, 8(b), 0, 0
+            psq_l loXY, 0(lo), 0, 0
+            psq_l hiXY, 0(hi), 0, 0
+            psq_l cXY, 0(c), 0, 0
+            ps_sub loXY, loXY, cXY
+            ps_sub hiXY, hiXY, cXY
+            ps_madds0 loXY, loXY, s, cXY
+            ps_madds0 hiXY, hiXY, s, cXY
+            psq_st loXY, 0(lo), 0, 0
+            psq_st hiXY, 0(hi), 0, 0
         }
     }
 
@@ -1973,13 +1937,13 @@ static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
  * picks up and freezes whatever pulse phase was left over rather than
  * animating further - see DrawMainMenuBackground below).
  */
-static inline void DrawPulsingTitleBox(FrontEndState *item, void *boxSrc) {
+static inline void DrawPulsingTitleBox(FrontEndState *item, FloatUvRect *boxSrc) {
     /* Real disasm copies this box to a stack-resident local FIRST, before
      * even computing the pulse angle/scale - not lazily right before the
      * scale-and-draw math like a naive "copy where it's used" port would.
      * Hoisting the copy to this function's own top (instead of inside
      * ScaleBoxAboutCenterAndDraw) matches that real instruction order. */
-    FloatUvRect box = *(FloatUvRect *) boxSrc;
+    FloatUvRect box = *boxSrc;
     f32 angle = 2.0f * item->promptScale;
     f32 scale = 0.05f * SinPoly(angle) + 1.0f;
 
@@ -1999,23 +1963,23 @@ static inline void DrawPulsingTitleBox(FrontEndState *item, void *boxSrc) {
  * real title-screen background render, shared by every front-end phase screen
  * that shows it (title prompt, main menu, options, save-slot-select-await), not
  * exclusive to any one of them. */
-static inline void DrawFrontEndBackground(FrontEndState *item, u8 *base) {
+static inline void DrawFrontEndBackground(FrontEndState *item) {
     BindTextTexture(item->entries[2].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xd, 1, 1, 3, 0xe);
     FlushChannelState();
-    DrawQuad((TexturedRect *) (base + 0x28), 0x64);
+    DrawQuad(&g_frontEndBackgroundRect, 0x64);
 
     BindTextTexture(item->entries[3].boundIndex);
     FlushChannelState();
-    DrawQuad((TexturedRect *) (base + 0x38), 0x64);
+    DrawQuad(&g_frontEndMenuRects[0], 0x64);
 }
 
 /* One of the interactive main menu's 3 items (0/1/2) - the icon graphic
  * itself (DrawQuadOffsetY, see game/DrawOffsetQuad.c) picked from a
- * highlighted/dim row pair (+0x20/+0x30 within the 3-row-tall icon atlas
- * at g_frontEndLayout+0x38) based on whether `item->cursor==index`,
+ * dim/highlighted row pair (g_frontEndMenuRects[2]/[3]) based on whether
+ * `item->cursor==index`,
  * then shifted down by `index*0x20` to reach that item's own row.
  *
  * Real disasm shows this is NOT a shared runtime-indexed helper at all -
@@ -2031,28 +1995,28 @@ static inline void DrawFrontEndBackground(FrontEndState *item, u8 *base) {
  * instead of a ternary - a ternary here compiles to an EXTRA
  * `neg/or/srwi` re-normalization of the already-0/1 comparison result
  * that retail's disasm doesn't have. */
-static inline void DrawMenuItemIcon(FrontEndState *item, s32 index, u8 *base) {
-    DrawQuadOffsetY((TexturedRect *) (base + 0x38 + (2 + (item->cursor == index)) * 0x10), 0x64, index * 0x20);
+static inline void DrawMenuItemIcon(FrontEndState *item, s32 index) {
+    DrawQuadOffsetY(&g_frontEndMenuRects[2 + (item->cursor == index)], 0x64, index * 0x20);
 }
 
 /* The same item's own highlight/selection box, a separate decorative quad
  * (a different row pair per item, `4+2*index` vs `+1` when selected). */
-static inline void DrawMenuItemBox(FrontEndState *item, s32 index, u8 *base) {
-    DrawQuad((TexturedRect *) (base + 0x38 + (4 + 2 * index + (item->cursor == index)) * 0x10), 0x32);
+static inline void DrawMenuItemBox(FrontEndState *item, s32 index) {
+    DrawQuad(&g_frontEndMenuRects[4 + 2 * index + (item->cursor == index)], 0x32);
 }
 
 /* The interactive 3-item cursor list itself - shared verbatim by phase 3
  * (the main menu) and phase 5 (the save-slot-select-await gate, when it was
  * entered from the main menu rather than the title screen - see
  * DrawAwaitSaveSlotSelectLoadBackground). */
-static inline void DrawMenuItemList(FrontEndState *item, u8 *base) {
-    DrawQuad((TexturedRect *) (base + 0x48), 0x64);
-    DrawMenuItemIcon(item, 0, base);
-    DrawMenuItemIcon(item, 1, base);
-    DrawMenuItemIcon(item, 2, base);
-    DrawMenuItemBox(item, 0, base);
-    DrawMenuItemBox(item, 1, base);
-    DrawMenuItemBox(item, 2, base);
+static inline void DrawMenuItemList(FrontEndState *item) {
+    DrawQuad(&g_frontEndMenuRects[1], 0x64);
+    DrawMenuItemIcon(item, 0);
+    DrawMenuItemIcon(item, 1);
+    DrawMenuItemIcon(item, 2);
+    DrawMenuItemBox(item, 0);
+    DrawMenuItemBox(item, 1);
+    DrawMenuItemBox(item, 2);
 }
 
 /* Phase 0 (RunFrontEndLoadSequence) draw case - the genuine
@@ -2062,7 +2026,7 @@ static inline void DrawMenuItemList(FrontEndState *item, u8 *base) {
  * keyed by the SAME 0-14 step counter phase 0's own update handler
  * advances (MainMenuState.initialized, offset 0x2 - reused here as the
  * loading sequence's own internal step, not an "initialized" flag). */
-static inline void DrawLoadingScreenBackground(FrontEndState *item, u8 *base) {
+static inline void DrawLoadingScreenBackground(FrontEndState *item) {
     /* Real disasm re-reads `item->initialized` (the step counter) FRESH
      * from memory at each of these checks rather than caching it into a
      * local - matches the same "never cache" pattern already confirmed
@@ -2090,9 +2054,9 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item, u8 *base) {
     FlushChannelState();
 
     if (item->initialized < 5) {
-        DrawQuad((TexturedRect *) (base + 0xf0), 1);
+        DrawQuad(&g_frontEndLoadingRectEarly, 1);
     } else {
-        DrawQuad((TexturedRect *) (base + 0x100), 1);
+        DrawQuad(&g_frontEndLoadingRectLate, 1);
     }
 }
 
@@ -2101,9 +2065,9 @@ static inline void DrawLoadingScreenBackground(FrontEndState *item, u8 *base) {
  * continuous sinusoidal pulse box, unconditionally every single frame (no
  * one-shot gating at all, unlike phase 3's own copy of this same box
  * below) - this is the exact effect the user remembered. */
-static inline void DrawTitleScreenBackground(FrontEndState *item, u8 *base) {
-    DrawFrontEndBackground(item, base);
-    DrawPulsingTitleBox(item, base + 0xd8);
+static inline void DrawTitleScreenBackground(FrontEndState *item) {
+    DrawFrontEndBackground(item);
+    DrawPulsingTitleBox(item, &g_frontEndTitleBox);
 }
 
 /* Phase 3 (UpdateMainMenuState, game/MainMenuState.c) draw case - the
@@ -2116,7 +2080,7 @@ static inline void DrawTitleScreenBackground(FrontEndState *item, u8 *base) {
  * title screen and main menu render an identical background (the user's
  * own 2 screenshots) - they share the exact same background draw AND the
  * same mid-pulse decorative box, the menu just freezes it as-is. */
-static inline void DrawMainMenuBackground(FrontEndState *item, u8 *base) {
+static inline void DrawMainMenuBackground(FrontEndState *item) {
     /* Real disasm reads+reduces `item->initialized` to a plain 0/1 flag
      * BEFORE calling DrawFrontEndBackground (kept live across that call
      * in its own saved register), rather than re-reading the raw field at
@@ -2125,12 +2089,12 @@ static inline void DrawMainMenuBackground(FrontEndState *item, u8 *base) {
      * boolean-reduction sequence appearing right at entry. */
     s32 initializedFlag = (item->initialized != 0);
 
-    DrawFrontEndBackground(item, base);
+    DrawFrontEndBackground(item);
 
     if (!initializedFlag) {
-        DrawPulsingTitleBox(item, base + 0xd8);
+        DrawPulsingTitleBox(item, &g_frontEndTitleBox);
     } else {
-        DrawMenuItemList(item, base);
+        DrawMenuItemList(item);
     }
 }
 
@@ -2143,14 +2107,13 @@ static inline void DrawMainMenuBackground(FrontEndState *item, u8 *base) {
  * already-landed draw routine (DrawSoundOptionsMenu, game/
  * SoundOptionsMenuDraw.c), which draws its own independent background
  * from the shared pool's 5th slot. */
-static inline void DrawOptionsBackground(FrontEndState *item, u8 *base) {
-    if (item->initialized != 0) {
+static inline void DrawOptionsBackground(FrontEndState *item) {
+    if (item->initialized == 0) {
+        DrawFrontEndBackground(item);
+        DrawMenuItemList(item);
+    } else {
         DrawSoundOptionsMenu((OptionsMenuState *) item);
-        return;
     }
-
-    DrawFrontEndBackground(item, base);
-    DrawMenuItemList(item, base);
 }
 
 /* Phase 5 (FrontEndAwaitSaveSlotSelectLoad) draw case - the
@@ -2172,7 +2135,7 @@ static inline void DrawOptionsBackground(FrontEndState *item, u8 *base) {
  * before every real phase transition), and only ever copies a PRIOR value of
  * `MainMenuState.phase`. `phase` itself has exactly one other write site
  * (`item->phase = (u8) result`, same function, gated on `result != phase`),
- * where `result` is one of the 10 real g_frontEndLayout entries'
+ * where `result` is one of the 10 real g_frontEndPhaseHandlers entries'
  * return value. Every one of those 10 handlers' literal return values was
  * enumerated directly (including phase 0/RunFrontEndLoadSequence,
  * re-disassembled from retail bytes for this check since it isn't ported to
@@ -2197,19 +2160,17 @@ static inline void DrawOptionsBackground(FrontEndState *item, u8 *base) {
  * unreachable given the current known transition graph. Kept as-is
  * (matches retail's own compiled logic, dead branches included) rather
  * than simplified, per this project's decompile-exactly convention. */
-static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8 *base) {
-    u8 prevPhase = item->prevPhase;
-
+static inline void DrawAwaitSaveSlotSelectLoadBackground(FrontEndState *item, u8 prevPhase) {
     if (prevPhase == 0xa) {
         return;
     }
 
-    DrawFrontEndBackground(item, base);
+    DrawFrontEndBackground(item);
 
-    if (prevPhase == FRONT_END_PHASE_MAIN_MENU) {
-        DrawMenuItemList(item, base);
+    if (prevPhase != FRONT_END_PHASE_MAIN_MENU) {
+        DrawPulsingTitleBox(item, &g_frontEndTitleBox);
     } else {
-        DrawPulsingTitleBox(item, base + 0xd8);
+        DrawMenuItemList(item);
     }
 }
 
@@ -2223,285 +2184,35 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
 /**
  * @note Address: 0x80024D28
  * @note Size: 0xB4C
- * @note Match: 75.28% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * State 0 (GAME_STATE_FRONT_END)'s real `update` - the front-end machine's
- * whole per-frame exoskeleton, driving BOTH real dispatches keyed by the
- * front-end state's own `phase` byte: the already-landed g_frontEndLayout
- * per-phase UPDATE table (game/FrontEndPhases.c) inside a real "catch-up"
- * loop (runs the update up to `tickCount` times in one real frame - the
- * exact same elapsed-tick value MainLoop.c's own per-frame dispatch passes
- * through, whichever of its 2 call shapes is active), and a SEPARATE 9-
- * entry DRAW table (`jumptable_80166C30`, see DrawHubPhase above) called
- * exactly once per real frame after the update loop finishes - resolving
- * the standing "where's the title screen draw routine" investigation (see
- * kero_mainloop_exoskeleton memory): it was never a separate function or
- * state, just the other half of THIS function's own dual dispatch.
+ * State 0 (GAME_STATE_FRONT_END)'s update. Runs the current phase's
+ * handler from g_frontEndPhaseHandlers (game/FrontEndPhases.c) `tickCount`
+ * times, then draws the current phase once.
  *
- * On every real phase transition (the update handler's return value differs
- * from the current phase), saves the old phase to `prevPhase`, advances
- * `phase`, and resets both `initialized` and `xHeld` to 0 - i.e. those 2
- * "MainMenuState-owned-looking" fields are really this shared dispatcher's
- * own generic "just changed phase" bookkeeping, reused per-phase for
- * whatever each handler needs (a one-time-init flag for
+ * When a handler returns a phase other than the current one, the old phase
+ * goes to `prevPhase` and `initialized` and `xHeld` are cleared; each
+ * handler reuses `initialized` for its own purpose (a first-frame flag for
  * UpdateMainMenuState, a 0-14 step counter for RunFrontEndLoadSequence).
  *
- * `promptScale` (MainMenuState.promptScale) is periodically wrapped by
- * 24*pi here (not by any individual phase) to keep the title-screen pulse's
- * sine argument bounded during an arbitrarily long idle session, without
- * ever visibly resetting the animation (24*pi is exactly 24 whole periods
- * of `sin(2x)`).
+ * `promptScale` wraps at 24*pi, 24 whole periods of the title pulse's
+ * `sin(2x)`, so the pulse's sine argument stays bounded without a visible
+ * jump.
  *
- * The `xHeld`-gated `fn_800B9B10`/`SetupHelpPopupWidget`/`ReleasePadTriggerPopupRecord` block (phase
- * 6 excluded, using `item->helpOverlayHandle`) is the Help message overlay
- * shown while holding X (CONFIRMED by the user directly from in-game
- * screenshots) - allocates it via the shared hint/message-box widget
- * factory `SetupHelpPopupWidget` while X is held and none is up yet, releases it via
- * `ReleasePadTriggerPopupRecord` once X is released (independently confirmed real: the
- * front end's own not-yet-ported exit function, .text:0x8002599C, frees the
- * exact same field via the same `ReleasePadTriggerPopupRecord` call on teardown). The
- * separate `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords`/`AdvanceScreenFadeOverlay`/
- * `UpdateFadeState` calls right after it are a DIFFERENT,
- * still-unidentified generic growth/fade-widget update - structurally
- * confirmed via disasm but not independently understood beyond that.
- * `item`'s real type/layout (game/FrontEndState.h) is now fully confirmed
- * though, including its real 0x500-byte GameHeapAlloc size - see that
- * header for the complete derivation - so this field is a named struct
- * member rather than a raw offset cast even though its purpose isn't
- * further identified (same convention as game/GameState.h's own
- * `PlayerRecord` pad/field style).
+ * Holding X (outside phase 6) shows the Help overlay: SetupHelpPopupWidget
+ * creates it into `helpOverlayHandle` and ReleasePadTriggerPopupRecord frees
+ * it on release (ExitFrontEndState frees it the same way).
  *
- * The draw-side switch below (`jumptable_80166C30`, a 9-entry table keyed
- * by the SAME `phase` byte the update-side g_frontEndLayout dispatch
- * uses) was previously factored out as its own DrawHubPhase(item, phase,
- * cursor) static helper, matching the file's other small per-phase Draw*
- * helpers above. Real retail disasm shows it's NOT a separate function at
- * all, though: DrawHubPhase had exactly one call site here and its own
- * compiled body (0x9ac bytes, entirely switch dispatch - a real function
- * containing a switch/jump table is never chosen by MWCC's `-inline auto`
- * heuristic here regardless of the `inline` keyword, unlike every other
- * helper in this file, all of which DO successfully auto-inline at their
- * own call site(s) once marked `static inline` despite several being
- * individually larger, e.g. DrawAwaitSaveSlotSelectLoadBackground's 0x300-byte body) was
- * never actually reachable via a real `bl` in retail - the raw bytes show
- * the switch's own `cmplwi/bgt/jumptable/mtctr/bctr` dispatch sequence
- * sitting directly in THIS function's own instruction stream, immediately
- * after the SetTextRenderState call below. So the switch is inlined
- * here by hand instead, matching retail's real shape; phases 1/6/7 (and 9,
- * out of this table's own range) draw nothing - no jumptable entry does
- * anything but fall straight through to the shared tail below.
- *
- * NonMatching, real logic/call-order/globals confirmed via direct disasm
- * (every branch, struct field, and call site read and cross-checked
- * against this file's own draw-side callers). UPDATED: this pass did the
- * first-ever real tools/elfutil.py diff_symbol/raw_bytes_match byte-level
- * pass (was 19.6% fuzzy, un-diffed; now 61.8% fuzzy, object size 2832 vs
- * retail's real 2892 - only 60 bytes over). 4 real, confirmed fixes
- * landed:
- *   1) The whole draw-side switch (see above) and every one of its Draw*
- *      helper bodies were real functions in our compile (separate `bl`s)
- *      where retail has them ALL fully inlined into this one function -
- *      marking every one of them `static inline` (not just `static`) was
- *      enough to force MWCC's `-inline auto` to actually do it, EXCEPT the
- *      switch itself (a real function containing a jump table is never
- *      auto-inlined here regardless of size or the `inline` keyword), which
- *      is why the switch is written directly inline above by hand instead
- *      of through a wrapper. This one structural fix closed the vast
- *      majority of the gap (628 -> 3020 bytes compiled, vs retail's 2892).
- *   2) `ScaleBoxAboutCenterAndDraw`'s center-and-scale math is real Gekko
- *      paired-single (`psq_l`/`ps_sub`/`ps_madds0`/`psq_st` operating on
- *      {x0,y0}/{x1,y1} as 2 vec2 pairs) - the plain-scalar C shape compiled
- *      to 4 separate `fmadds`, not matching; hand-transcribed as an asm
- *      block (kero_ps_math_asm_blocks convention), fixing all 3 of its
- *      real inlined call sites (title screen, main menu one-shot,
- *      save-slot-select-await) at once.
- *   3) `DrawPulsingTitleBox` called `Sin` - a real, confirmed WRONG
- *      FUNCTION bug (this file's own top-of-file comment had already
- *      identified `SinPoly` as the real callee via direct disasm of
- *      its own body, but the fix was never actually applied until now).
- *      Its 2nd f32 parameter is confirmed dead here too (same as
- *      game/QuatSlerp.c's identical note) - passed as a harmless 0.0f.
- *   4) `g_screenFadeOverlay`/`g_fadeState` were both undersized (`u8[0xC]`/lone
- *      `u8`) vs their real symbol sizes (`0xA0`/`0x40`, config/GKREB2/
- *      symbols.txt) - same bug class as game/ShopStateUpdate.c's own fix.
- *      The undersized `g_fadeState` made MWCC wrongly pick 1-instruction
- *      SDA-relative addressing where retail's real (too-big-for-SDA)
- *      symbol needs full lis/addi addressing cached across the loop.
- *      Also threaded the update loop's own `handlers` local down into
- *      every draw helper as an explicit `u8 *base` parameter (instead of
- *      each helper re-referencing the `g_frontEndLayout` global by
- *      name) so MWCC reuses ONE already-materialized base address across
- *      every draw call site instead of re-doing `lis+addi` per use - this
- *      alone accounted for a large share of fix #4's improvement.
- *
- * Remaining ~38% gap is systematic register-allocation renumbering
- * (nearly every GPR/FPR is shifted by a small constant offset from
- * retail's own choice throughout the whole function - e.g. retail's
- * `stmw r24` vs our `stmw r25`, one GPR short) plus a couple of isolated
- * `cmplwi`-vs-`cmpwi` mnemonic ties (semantically identical, e.g. the
- * `phase != 6` check) and one small `lbzu`-address-reuse trick at the very
- * end (retail reuses the already-materialized `&g_screenFadeOverlay` register via
- * displacement to also reach the adjacent `&g_fadeState`, exploiting that
- * `g_fadeState`'s real 0x40-byte span ends exactly where `g_screenFadeOverlay`
- * begins) - all textbook "register/instruction differs, logic already
- * correct" residuals per this project's own convention, not chased
- * further. Tried moving the new `base` local's declaration earlier to
- * force retail's extra duplicate `handlers`-in-2-registers copy - no
- * effect (MWCC already collapses it to 1 register either way), confirming
- * that specific gap isn't reachable via simple reordering.
- *
- * 2 MORE real fixes landed 2026-09-05 (61.79% -> 61.84% fuzzy, small but
- * both independently confirmed via report.json, not just eyeballed disasm):
- *   5) The `delta = (g_use60HzUpdate != 0) ? CC14 : CC10` ternary compiled
- *      to the OPPOSITE branch sense from retail (`beq`+swapped fall-
- *      through/branch bodies vs retail's `bne`) - flipping the source to
- *      `(g_use60HzUpdate == 0) ? CC10 : CC14` (same value either way, just
- *      restated from the other polarity) matched retail's real `bne`
- *      exactly.
- *   6) `item->promptScale > 75.398224f` / `item->promptScale -=
- *      75.398224f` computed the field-vs-constant `fcmpo` with the 2
- *      operands in swapped f0/f1 registers vs retail (a pure register-
- *      choice tie, not a real operand-order difference - both computed
- *      `promptScale > CC18` correctly). Reading `item->promptScale` into
- *      an explicit local BEFORE the comparison (forcing it to be computed
- *      before the constant load, per this project's documented "read one
- *      operand into its own named temp before the other is computed"
- *      technique) made MWCC choose the same f0/f1 assignment as retail -
- *      the whole `fcmpo`+`ble`+`fsubs` sequence is now byte-for-byte
- *      identical, register numbers included.
- * The remaining systematic 1-register-shift gap described above was NOT
- * resolved by either fix and is still the dominant remaining residual.
- *
- * MAJOR follow-up pass 2026-09-06 (61.84% -> 74.32% fuzzy, 8 more real bugs
- * found via a full section-by-section ground-truth disasm comparison, not
- * just the register-tiebreak polish the previous pass's comment implied
- * was all that was left):
- *   7) The draw-side switch was wrapped in a redundant `if (phase <= 8)`
- *      guard - retail relies ENTIRELY on the switch's own generated bounds
- *      check (a single `cmplwi r0,8; bgt <tail>`); the extra wrapping `if`
- *      compiled to a genuinely duplicate 2nd bounds check retail doesn't
- *      have. Removed - the plain `switch` alone reproduces retail's exact
- *      single check.
- *   8) `DrawMenuItemIcon`/`DrawMenuItemBox` (the interactive 3-item cursor
- *      list's icon/highlight-box helpers) took a `cursor` parameter cached
- *      ONCE by the caller from `item->cursor` - retail's real disasm
- *      re-reads `item->cursor` (offset 0x3) FRESH at each of the 6 calls
- *      (3 icons + 3 boxes), never caching it, and computes the offset as
- *      a direct `2 + (cursor==index)` arithmetic expression rather than a
- *      `selected ? 3 : 2` ternary (a ternary here compiles to an extra
- *      `neg/or/srwi` re-normalization of the already-0/1 comparison result
- *      that retail doesn't have). Fixed both: helpers now take `FrontEndState
- *      *item` and read `item->cursor` themselves (a fresh read per
- *      inlined instance), and the ternary was rewritten as direct
- *      arithmetic.
- *   9) `DrawOptionsBackground` (phase 4) was WRONG about what it draws on
- *      entry: this file's own prior comment claimed it shows the shared
- *      background + pulsing title box (like phase 2/3); real disasm shows
- *      it draws the shared background + the interactive 3-item MENU LIST
- *      instead - phase 4 never shows the pulsing box at all. Fixed the
- *      call and the doc comment.
- *  10) `DrawAwaitSaveSlotSelectLoadBackground` (phase 5) compared `prevPhase == 2` to
- *      decide between the pulsing box and the menu list - the literal
- *      constant was wrong, confirmed via the exact branch-target address
- *      in retail's disasm (`cmplwi r24,3; beq <menu-list-body>`): it's
- *      `prevPhase == 3`, not `2`. Since `prevPhase` is confirmed (this
- *      file's own earlier exhaustive-enumeration paragraph above) to
- *      always be exactly 3 whenever this handler runs, this had zero
- *      *observable* behavioral effect (the "always menu list, box branch
- *      dead" conclusion was accidentally still correct) but was the wrong
- *      constant on its own terms - fixed to match retail exactly.
- *  11) `ScaleBoxAboutCenterAndDraw` copied its `FloatUvRect` argument
- *      (`*(FloatUvRect*)srcBox`) lazily, right where the copy was first used
- *      inside the function - retail's real disasm performs this exact
- *      24-byte raw copy (6 plain `lwz`/`stw` word pairs, NOT paired-single)
- *      much EARLIER, immediately on entering `DrawPulsingTitleBox`, before
- *      even computing the pulse angle/scale. Restructured: the copy now
- *      happens at the top of `DrawPulsingTitleBox` itself, and
- *      `ScaleBoxAboutCenterAndDraw` takes an already-materialized
- *      `FloatUvRect *` instead of copying internally. This one fix alone
- *      closed the single largest remaining chunk of the gap (~8 points of
- *      fuzzy%) - every one of this box's 3 real inlined call sites had
- *      been affected.
- *  12) `DrawLoadingScreenBackground`'s (phase 0) `step` local
- *      (`item->initialized` used as an internal 0-14 counter) was BOTH
- *      cached across 3 separate checks (retail re-reads
- *      `item->initialized` fresh at each one - same "never cache" pattern
- *      as elsewhere in this file) AND, separately, its very first check
- *      (`step < 5` gating `DrawFullscreenGradientQuad`) had an
- *      INVERTED condition - confirmed via the branch target address
- *      (retail's `blt` jumps straight to the 2nd check's own first
- *      instruction, i.e. it SKIPS the call when step<5): the real
- *      condition is `step >= 5`, meaning the gradient quad only draws
- *      during the LATER half of the loading sequence, not the earlier
- *      half. Both fixed (removed the cached local entirely, flipped the
- *      condition).
- *  13) The per-tick update loop's own `phase = item->phase;` local, after
- *      being used once to index `handlers[phase]`, was reused again for
- *      the `result != phase` comparison and the `item->prevPhase = phase`
- *      store - retail re-reads `item->phase` fresh for BOTH of those,
- *      never reusing the earlier handler-table-index read. Fixed (index
- *      lookup still uses the cached read, since retail does too; the
- *      comparison/store now read `item->phase` directly). Also changed
- *      `phase`'s own declared type from `s32` to `u8` - retail's `phase !=
- *      6` check (a separate, later re-read of `item->phase`) uses
- *      `cmplwi` (unsigned); the `s32` declaration made ours compile
- *      `cmpwi` (signed) for that same otherwise-identical comparison.
- *  14) `DrawMainMenuBackground` (phase 3) computed its
- *      `item->initialized == 0` branch condition fresh at the branch
- *      point, right before choosing between the pulsing box and the menu
- *      list - retail's real disasm instead reads+reduces
- *      `item->initialized` to a plain 0/1 flag (a `neg/or/srwi`
- *      boolean-reduction sequence) immediately on ENTERING this function,
- *      BEFORE even calling `DrawFrontEndBackground`, keeping that flag
- *      alive in its own saved register across the intervening call. This
- *      is the opposite of this file's usual "never cache" rule, confirmed
- *      here specifically by the exact boolean-reduction instruction
- *      sequence appearing at function entry rather than at the branch
- *      point. Fixed by hoisting the flag computation to the top.
- *  15) `item->frameCopyPending` (FrontEndState.h +0x8) was declared a plain
- *      `s32` flag, with both its real callees (fn_800BEC88/ForwardToThpPlayerDrawDone)
- *      invoked on `&item->frameCopyPending` (address-of) per a PRIOR,
- *      never-independently-reverified same-project claim. Real
- *      ground-truth disasm at both call sites shows a single `lwz`
- *      loading the field's own VALUE (immediately reused unclobbered for
- *      the following `bl`, matching every sibling struct's
- *      `frameCopyPendingPtr` field/calling convention - WorldHubState.h/
- *      HolePreviewState.h/SaveSlotSelectState.h), never an `addi` address
- *      computation. Retyped the field to `s32 *frameCopyPendingPtr` and
- *      both call sites to pass it directly (74.32% -> 74.73%).
- *
- * Remaining ~25% gap after all of the above: (a) the same systematic
- * 1-register-shift described above, now also affecting the newer code;
- * (b) `DrawOptionsBackground`'s early-return guard clause
- * (`DrawSoundOptionsMenu` + return) compiles as the NEAR/fall-through
- * path with the main background+menu-list body pushed out as a far
- * branch target, while retail's real layout is the reverse (main body
- * near, the rare early-return call pushed to the far end, right before
- * phase 8 begins) - tried several equivalent restatements (inverted
- * condition, removing the early `return` in favor of a plain if/else,
- * matching bodies) and NONE changed MWCC's chosen layout at all, so
- * whatever heuristic controls this specific choice isn't reachable from
- * simple source restructuring; (c) `DrawMenuItemIcon`/`DrawMenuItemBox`'s
- * own `base + 0x38 + offset` address computation sometimes chains through
- * a scratch register instead of recomputing directly from the persistent
- * `base` register retail always uses - tried hoisting a `u8 *row = base +
- * 0x38;` local, which is DIRECTLY CONFIRMED HARMFUL, not neutral: it pushed
- * these two helpers over MWCC's `-inline auto` complexity threshold,
- * un-inlining them into real separate `bl`s and collapsing the compiled
- * function from 2892 down to 1656 bytes (52.2% fuzzy) - reverted
- * immediately. Neither (b) nor (c) responded to any source-level technique
- * tried this pass; a real permuter run isn't possible here (this file has
- * a raw inline `asm{}` block embedded in `ScaleBoxAboutCenterAndDraw`,
- * which decomp-permuter's parser can't handle at all - see
- * kero_permuter_inline_asm_limitation memory).
+ * Phases 1, 6, 7 and 9 draw nothing. `prevPhase` is read into a local here
+ * and passed to DrawAwaitSaveSlotSelectLoadBackground; read inside the
+ * helper, it lands in a different register than retail's.
  */
 void UpdateFrontEndState(s32 tickCount) {
-    FrontEndPhaseHandler *handlers = (FrontEndPhaseHandler *) g_frontEndLayout.handlers;
+    s32 i;
     f32 delta = (g_use60HzUpdate == 0) ? 0.033333335f : 0.016666668f;
     FrontEndState *item = g_frontEndState;
-    u8 *base = (u8 *) handlers;
-    s32 i;
     u8 phase;
+    u8 prevPhase;
 
     {
         f32 promptScale = item->promptScale;
@@ -2525,7 +2236,7 @@ void UpdateFrontEndState(s32 tickCount) {
         }
 
         phase = item->phase;
-        result = handlers[phase](item, g_padStatus, delta);
+        result = ((FrontEndPhaseHandler) g_frontEndPhaseHandlers[phase])(item, g_padStatus, delta);
 
         /* Real disasm re-reads `item->phase` fresh for both the comparison
          * AND the prevPhase store below, rather than reusing the `phase`
@@ -2543,8 +2254,7 @@ void UpdateFrontEndState(s32 tickCount) {
             if (item->xHeld != 0) {
                 if (item->helpOverlayHandle == NULL) {
                     s32 mask = (phase == FRONT_END_PHASE_OPTIONS_MENU) ? 6 : 0;
-                    u8 *growAmount = fn_800B9B10(9);
-                    item->helpOverlayHandle = SetupHelpPopupWidget(mask, -1, growAmount);
+                    item->helpOverlayHandle = SetupHelpPopupWidget(mask, -1, fn_800B9B10(9));
                 }
             } else if (item->helpOverlayHandle != NULL) {
                 ReleasePadTriggerPopupRecord(item->helpOverlayHandle);
@@ -2569,16 +2279,16 @@ void UpdateFrontEndState(s32 tickCount) {
     phase = item->phase;
     switch (phase) {
     case FRONT_END_PHASE_LOAD_SEQUENCE:
-        DrawLoadingScreenBackground(item, base);
+        DrawLoadingScreenBackground(item);
         break;
     case FRONT_END_PHASE_TITLE_SCREEN:
-        DrawTitleScreenBackground(item, base);
+        DrawTitleScreenBackground(item);
         break;
     case FRONT_END_PHASE_MAIN_MENU:
-        DrawMainMenuBackground(item, base);
+        DrawMainMenuBackground(item);
         break;
     case FRONT_END_PHASE_OPTIONS_MENU:
-        DrawOptionsBackground(item, base);
+        DrawOptionsBackground(item);
         break;
     /* Real disasm's jump-table entries resolve to case bodies laid out in
      * this exact order (0, 2, 3, 4, 8, 5) - case 8's tiny body (just an
@@ -2590,7 +2300,8 @@ void UpdateFrontEndState(s32 tickCount) {
         DrawLanguageSelectBackground(item);
         break;
     case FRONT_END_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD:
-        DrawAwaitSaveSlotSelectLoadBackground(item, base);
+        prevPhase = item->prevPhase;
+        DrawAwaitSaveSlotSelectLoadBackground(item, prevPhase);
         break;
     default:
         break;
@@ -2652,7 +2363,7 @@ void UpdateFrontEndState(s32 tickCount) {
  * @note Size: 0x128
  * @note Match: 100% (fuzzy)
  *
- * Phase 7 of g_frontEndLayout (game/FrontEndPhases.c) - the front end's real
+ * Phase 7 of g_frontEndPhaseHandlers (game/FrontEndPhases.c) - the front end's real
  * "entry" phase, seeded as the very first phase by
  * InitFrontEndState.
  *

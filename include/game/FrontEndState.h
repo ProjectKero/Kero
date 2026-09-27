@@ -8,7 +8,7 @@
 
 /*
  * The REAL, complete type of the single shared front-end state block every
- * g_frontEndLayout phase (game/FrontEndPhases.c) reinterprets - what
+ * g_frontEndPhaseHandlers phase (game/FrontEndPhases.c) reinterprets - what
  * every phase's own code just calls `item`. This is the type of the value
  * held in `g_frontEndState`.
  *

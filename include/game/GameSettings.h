@@ -20,7 +20,7 @@
  *    sign/zero-extend). UPDATE: bit 0 of this SAME field IS now confirmed
  *    to be the real Options menu's own editable Sound toggle after all -
  *    game/OptionsMenu.c's `UpdateSoundOptionsMenu` (phase 4 of
- *    g_frontEndLayout, see game/FrontEndPhases.c) reads/writes
+ *    g_frontEndPhaseHandlers, see game/FrontEndPhases.c) reads/writes
  *    exactly `soundModeOffset & 1` as one of its 5 rows. A SECOND,
  *    previously-unknown single-bit toggle also lives in this field, at
  *    bit 2 - see pad6's own note below, its likely real home.

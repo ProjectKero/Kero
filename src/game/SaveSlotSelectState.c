@@ -57,7 +57,7 @@ extern s16 g_nextGameStateIndex;
  * `void*` entries/callees already defined in game/sweep_data/
  * sweep_data_8016A5F8.c - see that file for the concrete function list).
  * Declared+cast here exactly like game/FrontEnd.c's own
- * `g_frontEndLayout`/`FrontEndPhaseHandler` pair, which this table's real
+ * `g_frontEndPhaseHandlers`/`FrontEndPhaseHandler` pair, which this table's real
  * per-entry signature (confirmed via this file's own disasm - args/return
  * match exactly) mirrors. */
 extern u8 lbl_8016EFF0[0x48];
@@ -250,7 +250,7 @@ void InitSaveSlotSelectState(void) {
  * own UpdateFrontEndState), dispatches through the shared
  * 18-entry `lbl_8016EFF0[state->phase]` phase-handler table (exact same
  * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
- * idiom as g_frontEndLayout), refreshes the shared hint/message
+ * idiom as g_frontEndPhaseHandlers), refreshes the shared hint/message
  * widget whenever `messageKind` changes (fn_800BA768 + StoreDualSlotValue,
  * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a

@@ -14,7 +14,7 @@
  * directly via that same global rather than receiving it as a parameter.
  *
  * NOT the same struct as `FrontEndState` (include/game/FrontEndState.h) - that one is
- * state 0's own g_frontEndLayout scratch block, allocated/owned by a
+ * state 0's own g_frontEndState heap block, allocated/owned by a
  * completely different init function. This is a separate persistent block,
  * evidenced by its own global pointer variable and its own per-frame
  * dispatch table (`lbl_8016EFF0`, indexed by this struct's own `phase`

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* The front end's (GAME_STATE_FRONT_END's) phase: an index into
- * g_frontEndLayout.handlers. Each tick UpdateFrontEndState calls the
+ * g_frontEndPhaseHandlers. Each tick UpdateFrontEndState calls the
  * current phase's handler and moves to the phase it returns (-1 stays).
  * Stored as a u8 (FrontEndState.phase/.prevPhase).
  *

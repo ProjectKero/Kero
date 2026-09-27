@@ -60,7 +60,7 @@
  * touches - the two subsystems coordinate through it) and advances to
  * state 1 (the interactive toggle loop); returns 0 while running, 1 once
  * confirmed (state 2). Runs once here in the boot sequence's own case 3,
- * and again later via g_frontEndLayout' phase 8
+ * and again later via g_frontEndPhaseHandlers' phase 8
  * (UpdateLanguageSettingScreen) - confirmed via its own disasm to
  * embed ANOTHER UpdateLanguageSelectMenu instance, and on confirm map the
  * 0/1 cursor through a separate local {1, 2} array into the real active-language byte

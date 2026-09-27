@@ -3,13 +3,13 @@
 #include "game/LanguageMenu.h"
 #include "game/FrontEndPhase.h"
 
-/* `g_frontEndLayout` (.data:0x80166658, a 10-entry function-pointer
+/* `g_frontEndPhaseHandlers` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu
  * despite `FrontEndFirstBoot` calling `SetLanguageStringTables`
  * below) is the real per-item "phase" dispatcher for state 0's front-end
  * screen (see `UpdateFrontEndState`, .text:0x80024D28, not yet
  * ported to real C): each frame it reads a byte holding the current phase
- * index (0-9), calls `g_frontEndLayout[phase](item, ...)`, and moves
+ * index (0-9), calls `g_frontEndPhaseHandlers[phase](item, ...)`, and moves
  * to whatever phase the handler returns (-1 = stay). `InitFrontEndState`
  * seeds the very first item's phase to 7 (`FrontEndEntry`,
  * .text:0x80025874, not yet ported - loads a shared LZ asset archive and
@@ -174,7 +174,7 @@
  *
  * CORRECTED 2026-09-12 (this paragraph's own "no confirmed entry point"
  * claim, below, was stale): game/FrontEnd.c's own later,
- * exhaustive return-value enumeration across all 10 g_frontEndLayout
+ * exhaustive return-value enumeration across all 10 g_frontEndPhaseHandlers
  * entries found phase 5 IS real - reached exclusively via
  * `UpdateMainMenuState`'s own `(cursor < 2) ? 5 : 4` return
  * (game/MainMenuState.c, TRUE 100% match) - so this phase is confirmed
@@ -186,7 +186,7 @@
  * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  *
- * Phase 9 of g_frontEndLayout: an always-idle placeholder ("stay in
+ * Phase 9 of g_frontEndPhaseHandlers: an always-idle placeholder ("stay in
  * place", never used as an entry phase by anything found so far).
  */
 s32 FrontEndIdle(void) {
@@ -198,7 +198,7 @@ s32 FrontEndIdle(void) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Phase 6 of g_frontEndLayout: runs exactly once on a genuine first
+ * Phase 6 of g_frontEndPhaseHandlers: runs exactly once on a genuine first
  * boot (`g_prevGameStateIndex == -1`, via `FrontEndEntry`'s
  * phase-0 path - the chain isn't fully traced from 0 to 6 yet). Sets a
  * byte flag and the default language, then returns to phase 7 (the same
