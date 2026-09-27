@@ -3,7 +3,8 @@
 
 Turns a unit's `extern f32/f64` .sdata2 pool constants (lbl_ or named) into
 plain literals and gives the unit that .sdata2 range in splits.txt, so
-MWCC emits the pool itself the way retail's TU did. Only acts when the
+MWCC emits the pool itself the way retail's TU did. A unit that already
+writes literals just gets its pool range claimed. Only acts when the
 constants form one contiguous, 8-aligned, unowned range that no other src
 file references. Values are read from orig/GKREB2/sys/main.dol.
 
@@ -101,8 +102,8 @@ def main():
     # a fused file can repeat one extern; dtk may size a unit's last pool
     # constant to include the section's 8-byte alignment padding
     decls = list(dict.fromkeys((t, n) for t, n in decls if n in syms and syms[n][0] == '.sdata2'))
-    if not decls:
-        sys.exit('%s: no extern .sdata2 float constants' % unit)
+    # with no externs left the unit already writes literals; it may still
+    # need its pool range claimed, which the steps below do
 
     # other src files referencing these names
     names = {n for _, n in decls}
@@ -160,6 +161,12 @@ def main():
                     if sym in syms and syms[sym][0] == '.sdata2':
                         referenced.add(sym)
                 break
+    if not referenced:
+        sys.exit('%s: no .sdata2 constants' % unit)
+    for n in referenced - names:
+        users = asm_users(n)
+        if users:
+            sys.exit('%s: %s also referenced by asm %s' % (unit, n, users[0]))
     addrs = sorted((syms[n][1], syms[n][2], n) for n in referenced)
     start = addrs[0][0]
     end = max(a + s for a, s, _ in addrs)
