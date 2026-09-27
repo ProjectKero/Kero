@@ -165,7 +165,7 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
         if (var_r27 >= (s32) arg0->unk6B) {
             var_r31 = 0;
         } else {
-            SubmitCardDeleteJob(0, M2C_FIELD(((u8 *) arg0 + (var_r27 * 0x5B40)), s32 *, 0x5F60));
+            SubmitCardDeleteJob(0, M2C_FIELD(arg0, s32 *, var_r27 * 0x5B40 + 0x5F60));
             arg0->unk02 = arg0->unk02 + 1;
         }
         return var_r31;
