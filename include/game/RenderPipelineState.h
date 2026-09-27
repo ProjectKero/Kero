@@ -497,7 +497,7 @@ typedef enum ClearParamFlags {
 
 s32 SetRenderOption(RenderOptionCode code, u32 value);
 BOOL GetRenderOption(RenderOptionCode code, s32 *value);
-void SetCopyClearParams(u32 clearMode, f32 depthScale, s32 color);
+void SetCopyClearParams(u32 clearMode, s32 color, f32 depth);
 s32 ResetRenderState(void);
 void SetTextRenderState(void);
 void SwapFrameBuffer(void);

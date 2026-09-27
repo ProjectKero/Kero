@@ -214,7 +214,7 @@ void RunBootSequence(void) {
         }
 
         if (g_frameUpdateSuspended == 0) {
-            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
+            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
         }
 
         pad = UpdatePadSystem(0);
@@ -336,14 +336,14 @@ void RunBootSequence(void) {
 }
 
 extern SaveSlotData* lbl_8029C03C;
-extern s32 g_textClearColor;   /* CONFIRMED via game/RenderPipelineState.c's own SetCopyClearParams(u32 clearMode, f32 b, s32 c): this is the `c` arg, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
+extern s32 g_textClearColor;   /* SetCopyClearParams' color argument, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
 extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
 extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
 
 /**
  * @note Address: 0x80005DFC
  * @note Size: 0x43C
- * @note Match: 97.78% (fuzzy)
+ * @note Match: 99.26% (fuzzy)
  *
  * Real per-frame game loop, called once from main() after GameInit(). Drives
  * the top-level game-state machine (g_gameStates, see GameState.h): each
@@ -388,10 +388,8 @@ extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment;
  * through a subtract loop, which MWCC compiles to a divwu trip count and an
  * 8x unrolled increment; there is no division in the source.
  *
- * NonMatching: two scheduling ties remain. Retail stores
- * g_gameSettings.soundModeOffset between the two volume bytes, and loads
- * SetCopyClearParams' color argument before its flags. No statement order
- * or chained form reproduces either.
+ * NonMatching: retail stores g_gameSettings.soundModeOffset between the
+ * two volume bytes; no statement order or chained form reproduces it.
  */
 void MainLoop(void) {
     s16 soundModeOffset;
@@ -404,9 +402,8 @@ void MainLoop(void) {
     g_resetHandled = FALSE;
 
     soundModeOffset = (OSGetSoundMode() != 0) + 4;
-    g_gameSettings.bgmVolume = 3;
+    g_gameSettings.bgmVolume = g_gameSettings.seVolume = 3;
     g_gameSettings.soundModeOffset = soundModeOffset;
-    g_gameSettings.seVolume = 3;
     g_gameSettings.controllerType = 0;
     ResetLanguageToDefault();
 
@@ -447,7 +444,7 @@ void MainLoop(void) {
         }
 
         if (g_frameUpdateSuspended == 0) {
-            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, g_textClearColor);
+            SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, g_textClearColor, 1.0f);
         }
 
         MTRandomSmall(); /* confirmed via ground-truth disasm: retail's real main loop unconditionally calls bl 0x8014126C at 0x80005F6C, right after the frameUpdateSuspended block, and never reads r3 afterward - the result really is discarded */

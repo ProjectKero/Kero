@@ -65,7 +65,7 @@ static inline void DrawDiscErrorScreen(s32 code) {
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
+    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
     ResetRenderState();
     SetTextRenderState();
     SetFontAtlas(0);
@@ -243,7 +243,7 @@ void ShowDiscErrorMessage(s32 code) {
 
     g_frameStartRetraceCount = g_retraceCount;
 
-    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 1.0f, 0);
+    SetCopyClearParams(CLEAR_PARAM_ENABLE_COPY_CLEAR | CLEAR_PARAM_ENABLE_Z_UPDATE, 0, 1.0f);
     ResetRenderState();
     SetTextRenderState();
     SetFontAtlas(0);

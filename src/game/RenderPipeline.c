@@ -3149,14 +3149,15 @@ s32 ResetRenderState(void) {
  *
  * Updates g_renderState's clearMode/clearColor/clearZValue fields
  * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
- * differ from what's already cached - `clearZValue` is `16777215.0f * b`
- * truncated to u32.
+ * differ from what's already cached - `clearZValue` is `16777215.0f * depth`
+ * truncated to u32. MainLoop's argument evaluation order shows the color
+ * comes before the depth.
  */
-void SetCopyClearParams(u32 clearMode, f32 b, s32 c) {
-    u32 scaled = (u32) (16777215.0f * b);
-    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) c || g_renderState.clearZValue != scaled) {
+void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
+    u32 scaled = (u32) (16777215.0f * depth);
+    if (g_renderState.clearMode != clearMode || g_renderState.clearColor != (u32) color || g_renderState.clearZValue != scaled) {
         g_renderState.clearMode = (u8) (clearMode | CLEAR_PARAM_DIRTY);
-        g_renderState.clearColor = (u32) c;
+        g_renderState.clearColor = (u32) color;
         g_renderState.clearZValue = scaled;
     }
 }
@@ -3383,7 +3384,7 @@ void RenderEngine_init(void) {
         g_renderState.tevStages[i].indMaskB = 0;
     }
 
-    SetCopyClearParams(3, 1.0f, 0);
+    SetCopyClearParams(3, 0, 1.0f);
 
     g_pendingUnblack = 1;
     g_videoInitialized = 1;
