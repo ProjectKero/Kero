@@ -16,8 +16,9 @@ Spec format - one or more blocks:
 Each block's old text must occur exactly once in the file unless the header
 line ends with `all` (`@@@ path/to/file.c all`), which replaces every
 occurrence. An empty old text with header `@@@ path create` writes the new
-text as the whole file. Files are read and written as latin-1 with their
-line endings untouched. Nothing is written unless every block applies.
+text as the whole file. Files are read and written as UTF-8 (latin-1 if
+they don't decode as UTF-8) with their line endings untouched (spec text is converted to CRLF for a CRLF file).
+Nothing is written unless every block applies.
 A block with nothing between `===` and `>>>` deletes the old text together
 with the line break that ends it, so whole lines vanish without leaving a
 blank one.
@@ -67,13 +68,29 @@ def main():
     for spec in args:
         blocks += parse(open(spec, encoding='utf-8').read())
     files = {}
+    encodings = {}
     for path, mode, old, new in blocks:
         if mode == 'create':
             files[path] = (new or '') + '\n'
+            encodings[path] = 'utf-8'
             continue
         if path not in files:
-            files[path] = open(path, encoding='latin-1', newline='').read()
+            # UTF-8 when the file decodes as such (so non-ASCII spec text
+            # matches), else latin-1 so arbitrary bytes round-trip.
+            raw = open(path, 'rb').read()
+            try:
+                files[path] = raw.decode('utf-8')
+                encodings[path] = 'utf-8'
+            except UnicodeDecodeError:
+                files[path] = raw.decode('latin-1')
+                encodings[path] = 'latin-1'
         text = files[path]
+        # Specs are written with LF; follow the target file's own line
+        # endings so CRLF files match and stay CRLF.
+        if '\r\n' in text:
+            old = old.replace('\r\n', '\n').replace('\n', '\r\n')
+            if new is not None:
+                new = new.replace('\r\n', '\n').replace('\n', '\r\n')
         if new is None:
             new = ''
             for eol in ('\r\n', '\n'):
@@ -92,7 +109,7 @@ def main():
     for path, text in files.items():
         print(('would update ' if dry else 'updated ') + path)
         if not dry:
-            open(path, 'w', encoding='latin-1', newline='').write(text)
+            open(path, 'w', encoding=encodings[path], newline='').write(text)
 
 
 if __name__ == '__main__':

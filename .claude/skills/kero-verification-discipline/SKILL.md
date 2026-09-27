@@ -77,6 +77,9 @@ comment for any one reason is the cue to check it against every item.
   sites. Never type the number yourself: run `ninja build/GKREB2/report.json
   && python tools/update_match_note.py <Name>...`, which rewrites the line
   or, if the doc comment has none yet, inserts it after `@note Size:`.
+  Never delete or hand-edit the line either - a function that reaches
+  100% keeps `@note Match: 100.00% (fuzzy)`; only the residual prose
+  around it goes.
 - [ ] `ninja build/GKREB2/report.json && python tools/sync_match_percentages.py`
   (dry run), then `--apply`, then read the `git diff` - required at the
   end of every batch. It fixes drift on existing `(fuzzy)` lines anywhere
