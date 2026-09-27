@@ -75,8 +75,12 @@
 #include "game/MaybeInitSoundTestState.h"
 #include "game/MaybeUpdateEndingState.h"
 #include "game/MaybeUpdateGashaponState.h"
+#include "game/MaybeUpdateLevelStateAttractMode.h"
+#include "game/MaybeUpdateResultsState.h"
 #include "game/MaybeUpdateSaveScreenState.h"
 #include "game/MaybeUpdateSaveSlotSelectState.h"
+#include "game/MaybeUpdateScorecardState.h"
+#include "game/MaybeUpdateShopState.h"
 #include "game/MaybeUpdateSlideshowState.h"
 #include "game/MaybeUpdateSoundTestState.h"
 #include "game/MaybeUpdateVsArenaState.h"
@@ -117,12 +121,8 @@
  * directly. */
 extern void UpdateLevelState(s32 elapsedFrames);
 extern void UpdatePicwickState(s32 elapsedFrames);
-extern void MaybeUpdateShopState(s32 elapsedFrames);
-extern void MaybeUpdateResultsState(s32 elapsedFrames);
-extern void MaybeUpdateScorecardState(s32 elapsedFrames);
 extern void UpdateVsSetupState(s32 elapsedFrames);
 extern void UpdateBottleCapState(s32 elapsedFrames);
-extern void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames);
 extern void UpdateLevelStateStrokePlay(s32 elapsedFrames);
 
 /* Every state uses the same slot signatures: init void(void), update
