@@ -3,7 +3,7 @@
 #include "game/CurveKey.h"
 #include "game/HermiteBasis.h"
 #include "game/GameHeap.h"
-#include "game/fn_80140B1C.h"
+#include "game/LerpVec3.h"
 
 /**
  * @note Address: 0x8013935C
@@ -57,7 +57,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
             out->y = 0.0f;
             out->z = 0.0f;
         } else {
-            fn_80140B1C(out, &from->value, &to->value, t);
+            LerpVec3(out, &from->value, &to->value, t);
         }
         break;
     }
@@ -98,7 +98,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
             out->y = 0.0f;
             out->z = 0.0f;
         } else {
-            fn_80140B1C(out, &prev->value, &next->value, t);
+            LerpVec3(out, &prev->value, &next->value, t);
         }
         break;
     }
@@ -139,7 +139,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
             out->y = 0.0f;
             out->z = 0.0f;
         } else {
-            fn_80140B1C(out, &prev->value, &next->value, t);
+            LerpVec3(out, &prev->value, &next->value, t);
         }
         break;
     }

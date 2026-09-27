@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include "game/fn_80140B1C.h"
-#include "game/fn_80140AC8.h"
+#include "game/LerpVec3.h"
+#include "game/NormalizeVec2InPlace.h"
 #include "game/SharedConstants.h"
 
 extern const f32 kRsqrtNRCoeffs;
@@ -28,11 +28,11 @@ extern const f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-ca
  * pair) and a distinct "too small" threshold (`lbl_802A0048`, not
  * `kNormalizeEpsilon`). Does nothing if the computed length is below
  * that threshold. Was previously unclaimed, address-contiguous right
- * before this file's own fn_80140B1C; sole real caller at 0x80137648,
+ * before this file's own LerpVec3; sole real caller at 0x80137648,
  * itself still fully unclaimed. Real Gekko paired-single SIMD, hand-
  * transcribed directly from disasm (m2c cannot decode any of it).
  */
-void fn_80140AC8(register f32 *v) {
+void NormalizeVec2InPlace(register f32 *v) {
     register f32 ps0, ps1, ps2, ps3, ps4, ps5;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
     register const f32 *pThresh = &lbl_802A0048;
@@ -71,7 +71,7 @@ void fn_80140AC8(register f32 *v) {
  * quantized-load "single" mode, loading/storing only one real float each
  * with a hardware-supplied dummy `1.0` in the unused paired lane).
  */
-void fn_80140B1C(void *dest, void *a, void *b, f32 t) {
+void LerpVec3(void *dest, void *a, void *b, f32 t) {
     register void *d = dest;
     register void *ra = a;
     register void *rb = b;

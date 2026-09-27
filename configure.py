@@ -655,7 +655,7 @@ config.libs = [
             Object(Matching, "game/RotatePoint.c"),
             Object(Matching, "game/Mtx44Identity.c"),
             Object(NonMatching, "game/SinCosPoly.c"),  # SinCosPoly (was fn_801408F4) - a combined sin+cos polynomial approximation with a quantized-rounding range reduction and quadrant table lookup, real paired-single asm hand-transcribed from disasm. raw_bytes_match 5/49 - one isolated register-choice tie-break at function entry, everything else byte-identical.
-            Object(Matching, "game/fn_80140B1C.c"),
+            Object(Matching, "game/NormalizeVec2InPlace.c"),
             Object(Matching, "game/ComputeNormalizedXZDelta.c"),
             Object(Matching, "game/ComputeNormalizedDelta.c"),
             Object(NonMatching, "game/DrawItemListSetup.c"),  # fn_80130930 (0x80130930, size 0xB5C): per-frame draw-item render/channel/slot config, called from game/DrawEngineFlush.c's fn_8013069C whenever the active draw target changes (arg0 == &lbl_8029A810 always). Also lands fn_8013148C (0x8013148C, per-item texture-object/texGen setup) - its reflection-color math is real Gekko paired-single asm, hand-transcribed as ComputeReflectionGate/ComputeReflectionVectors (matching dolphin/gx/GXTransform.c's asm-block idiom). Both NonMatching: real gap is retail needing one fewer callee-saved register (stmw starts one register earlier in both), not yet closed. fn_801405A4's real argument register usage at its one call site remains unconfirmed.

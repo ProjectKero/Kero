@@ -12,14 +12,14 @@
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"
 #include "game/fn_800482D4.h"
-#include "game/fn_80140B1C.h"
+#include "game/LerpVec3.h"
 #include "game/fn_80143168.h"
 #include "game/fn_800478EC.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 
-extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to fn_80140B1C, byte contents not otherwise used in this file */
-extern void *lbl_8016850C[15]; /* see game/CourseSelectStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to fn_80140B1C */
+extern u32 lbl_80168500[3]; /* see game/CourseSelectStateUpdate.c's own extern comment - passed here only as a base pointer to LerpVec3, byte contents not otherwise used in this file */
+extern void *lbl_8016850C[15]; /* see game/CourseSelectStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to LerpVec3 */
 extern const f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */
 extern const f32 lbl_8029D390; /* 0.0 */
 extern const f32 lbl_8029D39C;
@@ -101,12 +101,12 @@ extern const f32 lbl_8029D3DC;
  * not byte-tuned against retail (honest first-cut landing, same bar as
  * game/UpdateVsArenaSetupState.c).
  *
- * FIXED 2026-09-13: the call into fn_80140B1C (now landed, a real
+ * FIXED 2026-09-13: the call into LerpVec3 (now landed, a real
  * paired-single Vec3 lerp) was missing its own real 4th argument - the
  * immediately preceding `GetHermiteWeight01(state->orientationBlend)`
  * call was a separate, orphaned statement discarding its own result,
  * an m2c-era dropped-argument bug. Now plumbed through as the real 4th
- * arg, matching fn_80140B1C's own confirmed real signature.
+ * arg, matching LerpVec3's own confirmed real signature.
  */
 s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f32 dt) {
     void *actorAmbient = (void *) &g_scene->views[0];
@@ -200,7 +200,7 @@ s32 MaybeUpdateCourseSelectPlanetTilt(CourseSelectState *state, PadSlot *pad, f3
     QuatSlerp(quat, (f32 *) ((u8 *) state + 0x60), (f32 *) ((u8 *) state + 0x70),
         GetHermiteWeight01(state->orientationBlend));
     fn_80143168((u8 *) actorAmbient + 0xC, quat);
-    fn_80140B1C(actorAmbient, (void *) lbl_80168500, (void *) lbl_8016850C,
+    LerpVec3(actorAmbient, (void *) lbl_80168500, (void *) lbl_8016850C,
         GetHermiteWeight01(state->orientationBlend));
 
     if (state->field0x4C >= 0 && state->orientationBlend >= lbl_8029D3C8) {

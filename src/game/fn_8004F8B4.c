@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_8004F950.h"
-#include "game/fn_80140B1C.h"
+#include "game/LerpVec3.h"
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
@@ -117,7 +117,7 @@ s32 fn_8004F8B4(void *pos, void *actor, f32 farg0) {
  * an honest tiebreak.
  *
  * Scales `a`'s own +0x28 Vec3 by the pooled constant lbl_8029D864 into
- * a local buffer, then calls fn_80140B1C to lerp `a`'s own +0x28 Vec3
+ * a local buffer, then calls LerpVec3 to lerp `a`'s own +0x28 Vec3
  * TOWARD that scaled buffer by `t`, in place. Always returns 1.
  * `unused` (the real first param) is dead - retail's own body
  * overwrites r3 before ever reading it. Was previously unclaimed; no
@@ -144,7 +144,7 @@ s32 fn_8004F950(void *unused, void *a, f32 t) {
     }
 #endif // clang-format on
 
-    fn_80140B1C(src, src, scaled, t);
+    LerpVec3(src, src, scaled, t);
 
     return 1;
 }

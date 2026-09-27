@@ -3501,7 +3501,7 @@ game/TanPoly.c:
 game/SinCosPoly.c:
 	.text       start:0x801408F4 end:0x80140AC8
 
-game/fn_80140B1C.c:
+game/NormalizeVec2InPlace.c:
 	.text       start:0x80140AC8 end:0x80140B4C
 
 game/ComputeTriangleNormal.c:
