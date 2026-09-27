@@ -9,6 +9,7 @@
 #include "game/CheckAndMarkSlotFlag.h"
 #include "game/SetLevelSlotStateByteAndFlag.h"
 #include "game/ActorCounterByte0x1E_2.h"
+#include "game/fn_80052F14.h"
 
 /* Not yet decompiled elsewhere. Each is a hit handler taking the same
  * (target, mover, moverPos) that fn_8003E43C forwards to it untouched. */
@@ -16,7 +17,6 @@ extern s32 fn_80085AD4(void *target, void *mover, void *moverPos);
 extern s32 fn_80053664(void *target, void *mover, void *moverPos);
 extern s32 fn_8004ED54(void *target, void *mover, void *moverPos);
 extern s32 fn_8004EAE8(void *target, void *mover, void *moverPos);
-extern s32 fn_80052F14(void *target, void *mover, void *moverPos);
 extern s32 fn_800676A8(void *target, void *mover, void *moverPos);
 extern s32 fn_80078C4C(void *target, void *mover, void *moverPos);
 extern s32 fn_80076B48(void);

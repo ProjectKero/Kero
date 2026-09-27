@@ -708,6 +708,9 @@ game/sweep_data/fn_80052798.c:
 game/fn_80052ED0.c:
 	.text       start:0x80052ED0 end:0x80052F14
 
+game/fn_80052F14.c:
+	.text       start:0x80052F14 end:0x800530D8
+
 game/SetActorField0x17AndExtraDataShortField0x56.c:
 	.text       start:0x80053624 end:0x80053664
 
