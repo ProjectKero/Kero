@@ -1323,6 +1323,9 @@ game/StrokePlayLevelState.c:
 game/StateByte8029C142Cluster.c:
 	.text       start:0x80094BD0 end:0x80094BFC
 
+game/UpdateAttractModeTransitionPhase.c:
+	.text       start:0x80094BFC end:0x80094F14
+
 game/TryClaimFlaggedSlot2.c:
 	.text       start:0x80094F14 end:0x80094F40
 

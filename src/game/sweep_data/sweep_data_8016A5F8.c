@@ -99,7 +99,7 @@
    stride-8 table at 0x801677F8); lbl_8016E4E4/lbl_8016E7A4 are a shared
    u8[4][3] row/column matrix family feeding
    game/ResolveRelOffsetEntry.c's real resolver (confirmed via
-   fn_8008FE64/fn_80094BFC); lbl_8016E7B0 is a real
+   fn_8008FE64/UpdateAttractModeTransitionPhase); lbl_8016E7B0 is a real
    struct{u8 r,g,b,a;}[8] color palette (confirmed via SetupBallisticPowerTurnState);
    g_stockedItemTableJapanese/g_frogRosterTableJapanese/g_bottleCapTableJapanese were cross-referenced as three of
    SetLanguageStringTables' four real language-0 default-table
@@ -3100,11 +3100,11 @@ struct {
     (void*)((u8*)fn_80094F40),
     (void*)((u8*)MaybeUpdateSuddenDeathThrowResult),
     (void*)((u8*)MaybeTryClaimFlaggedSlot2),
-    (void*)((u8*)fn_80094BFC)
+    (void*)((u8*)UpdateAttractModeTransitionPhase)
 };
 
 /* u8[4][3]: same real row/column shape as lbl_8016E4E4 above (see that
- * table's own comment) - fn_80094BFC (this "kind"'s own MaybeUpdate
+ * table's own comment) - UpdateAttractModeTransitionPhase (this "kind"'s own MaybeUpdate
  * handler, per lbl_8016E77C's slot-9 entry two tables up) reproduces the
  * IDENTICAL disasm shape at 0x80094d1c-0x80094d40 (`mulli r5,r0,3` row
  * stride, `lbzx` row+col byte read, forwarded into

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80094BFC(void);
+s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt);
 
 #endif

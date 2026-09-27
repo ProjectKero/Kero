@@ -141,7 +141,7 @@ typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* fn_80094F40 - a render-slot/child-actor sub-state machine; real role not confirmed */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* MaybeUpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
     ATTRACT_SUBSTATE_CLAIM = 8,          /* MaybeTryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the lbl_8016E4BC/lbl_8016C458 table family */
-    ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* fn_80094BFC, still undecompiled - CONFIRMED via ground-truth disasm: waits for the throw to land, then picks the next per-"kind" table via the shared lbl_8016E7A4 row/col remap */
+    ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared lbl_8016E7A4 row/col remap */
 } AttractSubstate;
 typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 
