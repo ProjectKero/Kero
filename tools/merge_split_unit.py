@@ -105,7 +105,8 @@ def main():
     write(SPLITS, new)
     write(psrc, merged)
     write('configure.py', cfg2)
-    subprocess.run(['git', 'rm', '-q', usrc], check=True)
+    if subprocess.run(['git', 'rm', '-q', usrc], capture_output=True).returncode:
+        os.remove(usrc)  # never committed, so git can't remove it
 
 
 main()
