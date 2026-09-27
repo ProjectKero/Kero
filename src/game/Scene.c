@@ -617,7 +617,7 @@ void DrawChampionSceneFrame(Scene *scene) {
             view->focusEye.y = view->camera.eye.y;
             view->focusEye.z = view->camera.eye.z;
             view->focusActive = 1;
-            fn_80140E6C(&dir);
+            NormalizeVec3(&dir);
             planeOffset = 0.1f;
             view->focusNormal.x = -dir.x;
             view->focusNormal.y = -dir.y;

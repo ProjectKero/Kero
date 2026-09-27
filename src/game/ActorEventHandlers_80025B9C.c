@@ -273,7 +273,7 @@
  * ActivateSceneView and clears g_levelData's +0x4 flags bit 0x400. Otherwise
  * builds a horizontal direction vector from obj1's own +0x5C/+0x64
  * fields (with the Y component forced to a constant), and if
- * fn_80140E6C's leftover-register magnitude result exceeds a threshold,
+ * NormalizeVec3's leftover-register magnitude result exceeds a threshold,
  * allocates actor slot 2, sets the level flag, builds a random Y-axis
  * rotation matrix (angle picked from 2 constants via MTRandomSmall's low
  * bit) and rotates the direction vector by it via RotatePoint, then
@@ -309,7 +309,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
         dir[2] = *(f32 *) (obj1 + 0x64);
         dir[1] = 0.0f;
 
-        if (fn_80140E6C(dir) > 1e-07f) {
+        if (NormalizeVec3(dir) > 1e-07f) {
             SceneView *newActor;
             f32 randAngle;
             AlignedMtx44 mtx;
@@ -619,7 +619,7 @@ extern f32 kHalfPi;
  *   - case 23's whole delta/dot construction was rebuilt from scratch:
  *     retail computes a full 3D delta AND its own horizontal (XZ-plane,
  *     y=0) projection, normalizes BOTH via the already-landed
- *     game/Vec3NormalizeH.c (fn_80140E6C - NOT the earlier guess of
+ *     game/Vec3NormalizeH.c (NormalizeVec3 - NOT the earlier guess of
  *     `fn_80140fb0`), then dots them to get the elevation angle between
  *     two points - not a "repack, purpose unknown" as previously flagged.
  *   - cases 9/10/12/13/15/16/27/28's "delta + distance helper" cluster
@@ -631,7 +631,7 @@ extern f32 kHalfPi;
  *     (none ever really called here) instead of the real sequence: build
  *     a Y-axis rotation matrix (already-landed game/BuildRotationMatrices.c,
  *     fn_801420F8), apply it in place via the already-landed
- *     game/RotatePoint.c, then re-normalize via fn_80140E6C.
+ *     game/RotatePoint.c, then re-normalize via NormalizeVec3.
  *
  * Two of the above (cases 0 and 23) are still real, multi-step Gekko
  * paired-single vector-angle computations that this file reproduces with
@@ -755,13 +755,13 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * game/BuildRotationMatrices.c (fn_801420F8) for the converted
          * angle, applies it to `ctx+0x24` in place via the already-landed
          * game/RotatePoint.c, then re-normalizes it via
-         * game/Vec3NormalizeH.c (fn_80140E6C) - the same "rotate then
+         * game/Vec3NormalizeH.c (NormalizeVec3) - the same "rotate then
          * re-normalize a direction vector" idiom used all over this
          * codebase's course/actor-facing code. */
         Mtx44 rotMtx;
         fn_801420F8(rotMtx, (3.1415927f * ((f32 *) stack)[-1]) / 180.0f);
         RotatePoint(ctx + 0x24, ctx + 0x24, rotMtx);
-        fn_80140E6C(ctx + 0x24);
+        NormalizeVec3(ctx + 0x24);
         fn_8000942C(level, ctx);
         return;
     }
@@ -860,7 +860,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * with y forced to 0 (delta.v's horizontal/XZ-plane projection, not
          * a repacked call - the "pooled constant" was correctly guessed
          * as the 0.0 fill, just not its real source), normalizes BOTH
-         * vectors in place via game/Vec3NormalizeH.c (fn_80140E6C) - NOT
+         * vectors in place via game/Vec3NormalizeH.c (NormalizeVec3) - NOT
          * fn_80140fb0 - then dots them (`deltaHat . deltaHatXZ`) to get
          * cos(elevation), feeds that through the real arccos
          * (GetReflectionAngle/ArcSinPoly, see this file's own top-of-file
@@ -879,8 +879,8 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         deltaXZ.v[0] = delta.v[0];
         deltaXZ.v[1] = 0.0f;
         deltaXZ.v[2] = delta.v[2];
-        fn_80140E6C(delta.v);
-        fn_80140E6C(deltaXZ.v);
+        NormalizeVec3(delta.v);
+        NormalizeVec3(deltaXZ.v);
         dot = delta.v[0] * deltaXZ.v[0] + delta.v[2] * deltaXZ.v[2];
         angle = kHalfPi - ArcSinPoly(dot);
         ratio = (180.0f * angle) / 3.1415927f;

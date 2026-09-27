@@ -148,7 +148,7 @@ void InitNoiseTables(void) {
         g3->x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
         g3->y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
         g3->z = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
-        fn_80140E6C(g3);
+        NormalizeVec3(g3);
         g3->w = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
         g3++;
     }

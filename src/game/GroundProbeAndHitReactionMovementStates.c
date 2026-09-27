@@ -395,7 +395,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     psq_st f2, 0x4(dst), 0, 0
                 }
             }
-            fn_80140E6C(self + 0x44);
+            NormalizeVec3(self + 0x44);
             {
                 register void *pSelf = self + 0x50;
                 register void *pRow = self + 0x44;
@@ -417,7 +417,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     psq_st f2, 0x4(dst), 0, 0
                 }
             }
-            fn_80140E6C(self + 0x5C);
+            NormalizeVec3(self + 0x5C);
 
             {
                 register void *a = self + 0x50;
@@ -496,7 +496,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     psq_st f2, 0x8(dst), 1, 0
                 }
             }
-            fn_80140E6C(sp40);
+            NormalizeVec3(sp40);
 
             if (sp40[0] > lbl_8029CB08) {
                 if (sp40[0] < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
@@ -570,7 +570,7 @@ block_19:
                     *(f32 *) (obj + 0xF8) = *(f32 *) ((u8 *) found + 0);
                     *(f32 *) (obj + 0xFC) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x100) = *(f32 *) ((u8 *) found + 8);
-                    fn_80140E6C(obj + 0xF8);
+                    NormalizeVec3(obj + 0xF8);
 
                     angle = MTRandomFloat();
                     marker = *(void **) (obj + 0x110);
@@ -922,7 +922,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         psq_st f3, 0x0(dst), 0, 0
                         psq_st f2, 0x8(dst), 1, 0
                     }
-                    fn_80140E6C(delta);
+                    NormalizeVec3(delta);
                     if (delta[0] > lbl_8029CB08) {
                         *(s32 *) (obj + 0xF8) = *(s32 *) &delta[0];
                         *(s32 *) (obj + 0xFC) = *(s32 *) &delta[1];
@@ -1137,7 +1137,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     ASM {
                         GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f29, f28)
                     }
-                    fn_80140E6C(self + 0x44);
+                    NormalizeVec3(self + 0x44);
                     if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                         register void *pSelf2 = self + 0x50;
                         register void *pRow2 = found;
@@ -1145,7 +1145,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         ASM {
                             GROUND_PROBE_TANGENT_ROTATE(pSelf2, pRow2, dst2, f27, f26)
                         }
-                        fn_80140E6C(self + 0x44);
+                        NormalizeVec3(self + 0x44);
                     }
                     {
                         register void *pSelf3 = found;
@@ -1155,7 +1155,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                             GROUND_PROBE_TANGENT_ROTATE(pSelf3, pRow3, dst3, f25, f24)
                         }
                     }
-                    fn_80140E6C(self + 0x5C);
+                    NormalizeVec3(self + 0x5C);
                     *(s32 *) (self + 0x50) = *(s32 *) found;
                     *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) found + 4);
                     *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) found + 8);
@@ -1173,7 +1173,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f25, f26)
                     }
                 }
-                fn_80140E6C(self + 0x44);
+                NormalizeVec3(self + 0x44);
                 if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                     register void *pSelf2 = self + 0x44;
                     register void *pRow2 = self + 0x44;
@@ -1181,7 +1181,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     ASM {
                         GROUND_PROBE_TANGENT_ROTATE(pSelf2, pRow2, dst2, f27, f26)
                     }
-                    fn_80140E6C(self + 0x44);
+                    NormalizeVec3(self + 0x44);
                 }
                 {
                     register void *pSelf3 = self + 0x44;
@@ -1191,7 +1191,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         GROUND_PROBE_TANGENT_ROTATE(pSelf3, pRow3, dst3, f28, f29)
                     }
                 }
-                fn_80140E6C(self + 0x5C);
+                NormalizeVec3(self + 0x5C);
             }
         }
 
@@ -1227,7 +1227,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
         if (hitTrack != NULL && (*(s32 *) ((u8 *) hitTrack + 0x10) & 8)) {
             *(void **) (obj + 0x1C) = hitTrack;
-            fn_80140E6C(sp30);
+            NormalizeVec3(sp30);
 
             {
                 register void *pSelf = sp30;
@@ -1237,7 +1237,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f26, f25)
                 }
             }
-            fn_80140E6C(self + 0x44);
+            NormalizeVec3(self + 0x44);
             if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                 register void *pSelf2 = self + 0x44;
                 register void *pRow2 = self + 0x44;
@@ -1245,7 +1245,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 ASM {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf2, pRow2, dst2, f28, f27)
                 }
-                fn_80140E6C(self + 0x44);
+                NormalizeVec3(self + 0x44);
             }
             *(s32 *) (self + 0x50) = sp30[0];
             *(s32 *) (self + 0x54) = sp30[1];
@@ -1258,7 +1258,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     GROUND_PROBE_TANGENT_ROTATE(pSelf3, pRow3, dst3, f30, f29)
                 }
             }
-            fn_80140E6C(self + 0x5C);
+            NormalizeVec3(self + 0x5C);
         } else {
             void *cached = *(void **) (obj + 8);
             if (cached == NULL) {
@@ -1270,7 +1270,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     ASM {
                         GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f26, f25)
                     }
-                    fn_80140E6C(self + 0x44);
+                    NormalizeVec3(self + 0x44);
                     if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                         register void *pSelf2 = self + 0x50;
                         register void *pRow2 = found;
@@ -1278,7 +1278,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         ASM {
                             GROUND_PROBE_TANGENT_ROTATE(pSelf2, pRow2, dst2, f28, f27)
                         }
-                        fn_80140E6C(self + 0x44);
+                        NormalizeVec3(self + 0x44);
                     }
                     {
                         register void *pSelf3 = found;
@@ -1288,7 +1288,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                             GROUND_PROBE_TANGENT_ROTATE(pSelf3, pRow3, dst3, f30, f29)
                         }
                     }
-                    fn_80140E6C(self + 0x5C);
+                    NormalizeVec3(self + 0x5C);
                     *(s32 *) (self + 0x50) = *(s32 *) found;
                     *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) found + 4);
                     *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) found + 8);
@@ -1306,7 +1306,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f26, f25)
                     }
                 }
-                fn_80140E6C(self + 0x44);
+                NormalizeVec3(self + 0x44);
                 if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                     register void *pSelf2 = self + 0x44;
                     register void *pRow2 = self + 0x44;
@@ -1314,7 +1314,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     ASM {
                         GROUND_PROBE_TANGENT_ROTATE(pSelf2, pRow2, dst2, f27, f26)
                     }
-                    fn_80140E6C(self + 0x44);
+                    NormalizeVec3(self + 0x44);
                 }
                 {
                     register void *pSelf3 = self + 0x44;
@@ -1324,7 +1324,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                         GROUND_PROBE_TANGENT_ROTATE(pSelf3, pRow3, dst3, f29, f28)
                     }
                 }
-                fn_80140E6C(self + 0x5C);
+                NormalizeVec3(self + 0x5C);
             }
         }
 
@@ -1534,7 +1534,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                     psq_st f3, 0x0(dst), 0, 0
                     psq_st f2, 0x8(dst), 1, 0
                 }
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (delta[0] > lbl_8029CB08) {
                     *(s32 *) (obj + 0xF8) = *(s32 *) &delta[0];
                     *(s32 *) (obj + 0xFC) = *(s32 *) &delta[1];
@@ -1606,7 +1606,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f29, f30)
             }
         }
-        fn_80140E6C(self + 0x44);
+        NormalizeVec3(self + 0x44);
         {
             register void *pSelf = self + 0x50;
             register void *pRow = self + 0x44;
@@ -1615,7 +1615,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f27, f28)
             }
         }
-        fn_80140E6C(self + 0x5C);
+        NormalizeVec3(self + 0x5C);
 
         fn_800224DC(arg0, 0xF); return 0.0f;
     }
@@ -1660,7 +1660,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
             }
         }
         mag = delta[0];
-        fn_80140E6C(delta);
+        NormalizeVec3(delta);
         if (!(mag < lbl_8029CB08)) {
             Mtx44 mtx;
 
@@ -1672,7 +1672,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f28, f27)
                 }
             }
-            fn_80140E6C(sp170);
+            NormalizeVec3(sp170);
             {
                 f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
                 f32 angle = GetReflectionAngle(dot);
@@ -2063,7 +2063,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                 GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f25, f26)
                             }
                         }
-                        fn_80140E6C(self + 0x44);
+                        NormalizeVec3(self + 0x44);
                         {
                             register void *pSelf = self + 0x50;
                             register void *pRow = self + 0x44;
@@ -2072,7 +2072,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                 GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f27, f28)
                             }
                         }
-                        fn_80140E6C(self + 0x5C);
+                        NormalizeVec3(self + 0x5C);
                         fn_800224DC(arg0, 0xE); return 0.0f;
                     }
 
@@ -2228,7 +2228,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                         GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f26, f25)
                                     }
                                 }
-                                fn_80140E6C(self + 0x44);
+                                NormalizeVec3(self + 0x44);
                                 {
                                     register void *pSelf = self + 0x50;
                                     register void *pRow = self + 0x44;
@@ -2237,7 +2237,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                         GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f30, f29)
                                     }
                                 }
-                                fn_80140E6C(self + 0x5C);
+                                NormalizeVec3(self + 0x5C);
                                 fn_800224DC(arg0, 0xE); return 0.0f;
                             }
                         }
@@ -2389,7 +2389,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         psq_st f3, 0x0(dst), 0, 0
                         psq_st f2, 0x8(dst), 1, 0
                     }
-                    fn_80140E6C(delta);
+                    NormalizeVec3(delta);
                     if (delta[0] > lbl_8029CB08) {
                         *(s32 *) (obj + 0xF8) = *(s32 *) &delta[0];
                         *(s32 *) (obj + 0xFC) = *(s32 *) &delta[1];
@@ -2693,7 +2693,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f29, f30)
                                 }
                             }
-                            fn_80140E6C(self + 0x44);
+                            NormalizeVec3(self + 0x44);
                             {
                                 register void *pSelf = self + 0x50;
                                 register void *pRow = self + 0x44;
@@ -2702,7 +2702,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f27, f28)
                                 }
                             }
-                            fn_80140E6C(self + 0x5C);
+                            NormalizeVec3(self + 0x5C);
                             fn_800224DC(arg0, 0xE);
                         }
                     }
@@ -2731,7 +2731,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         }
                     }
                     mag = delta[0];
-                    fn_80140E6C(delta);
+                    NormalizeVec3(delta);
                     if (!(mag < lbl_8029CB08)) {
                         Mtx44 mtx4;
                         {
@@ -2742,7 +2742,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                                 GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f28, f27)
                             }
                         }
-                        fn_80140E6C(sp190);
+                        NormalizeVec3(sp190);
                         {
                             f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
                             f32 angle = GetReflectionAngle(dot);
@@ -2822,7 +2822,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         psq_st f3, 0x0(dst), 0, 0
                         psq_st f2, 0x8(dst), 1, 0
                     }
-                    fn_80140E6C(delta);
+                    NormalizeVec3(delta);
                     if (delta[0] > lbl_8029CB08) {
                         *(s32 *) (obj + 0xF8) = *(s32 *) &delta[0];
                         *(s32 *) (obj + 0xFC) = *(s32 *) &delta[1];
@@ -2878,7 +2878,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                 }
                 mag = delta[0];
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (!(mag < lbl_8029CB08)) {
                     Mtx44 mtx5;
                     {
@@ -2889,7 +2889,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                             GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst, f28, f27)
                         }
                     }
-                    fn_80140E6C(sp190b);
+                    NormalizeVec3(sp190b);
                     {
                         f32 dot = basis[0] * delta[0] + basis[1] * delta[1] + basis[2] * delta[2];
                         f32 angle = GetReflectionAngle(dot);

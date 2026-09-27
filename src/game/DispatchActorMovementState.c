@@ -291,7 +291,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 f32 delta[3];
                 ASM_SUB3(node, self + 0x38, delta);
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
                     *(f32 *) (obj + 0xf8) = delta[0];
                     *(f32 *) (obj + 0xfc) = delta[1];
@@ -313,12 +313,12 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             ComputeNormalizedDelta(vecA, vecB, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
-            fn_80140E6C(delta2);
+            NormalizeVec3(delta2);
             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                 f32 axis[3];
                 f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                 ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                fn_80140E6C(axis);
+                NormalizeVec3(axis);
                 {
                     Mtx44 rotMtx;
                     AxisAngleToMtx44(rotMtx, axis, angle);
@@ -410,7 +410,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 f32 delta[3];
                 ASM_SUB3(node, self + 0x38, delta);
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
                     *(f32 *) (obj + 0xf8) = delta[0];
                     *(f32 *) (obj + 0xfc) = delta[1];
@@ -432,12 +432,12 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
             ComputeNormalizedDelta(vecA, vecB, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
-            fn_80140E6C(delta2);
+            NormalizeVec3(delta2);
             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                 f32 axis[3];
                 f32 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                 ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                fn_80140E6C(axis);
+                NormalizeVec3(axis);
                 {
                     Mtx44 rotMtx;
                     AxisAngleToMtx44(rotMtx, axis, angle);

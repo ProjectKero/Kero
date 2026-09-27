@@ -33,7 +33,7 @@ extern const f32 lbl_8029E258;
  * Computes 2 normalized direction vectors from the cached mover
  * position: one to the linked node's own +0x44 "other" actor's
  * position, one to `mover`'s own extraData +0xEC/0xF0/0xF4 field
- * (both via fn_80140E6C in-place normalize, both delta computations
+ * (both via NormalizeVec3 in-place normalize, both delta computations
  * real Gekko paired-single subtracts - m2c can't decode any of this,
  * hand-transcribed directly from disasm). Blends the two into a 3rd
  * vector at linkedExtra+0x28 via a paired-single cross-product-style
@@ -89,7 +89,7 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
                     psq_st f2, 8(pD1), 1, 0
                 }
             }
-            fn_80140E6C(delta1);
+            NormalizeVec3(delta1);
 
             {
                 register u8 *pLinked = linkedExtra;
@@ -106,7 +106,7 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
                     psq_st f2, 8(pD2), 1, 0
                 }
             }
-            fn_80140E6C(delta2);
+            NormalizeVec3(delta2);
 
             {
                 register f32 *pDst = (f32 *) (linkedExtra + 0x28);
@@ -130,7 +130,7 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
                 }
             }
 
-            fn_80140E6C(linkedExtra + 0x28);
+            NormalizeVec3(linkedExtra + 0x28);
 
             PlaySfxAtPositionB(0xD4, (u8 *) target + 0x38, lbl_8029E258);
 

@@ -115,7 +115,7 @@ extern const f32 lbl_8029CB04;
  * a fade-out "trail marker" record (fn_80040FEC/fn_8003ED64, same
  * record shape as game/DrawChampionAimRibbon.c's own trail-ribbon spawn) and
  * signals a state advance; otherwise re-derives a "remaining distance"
- * unit vector (fn_80140E6C) and a `lbl_8029CAE4/dt`-scaled delta into
+ * unit vector (NormalizeVec3) and a `lbl_8029CAE4/dt`-scaled delta into
  * `arg1->0xac/0xb0/0xb4`, then dispatches the corresponding collision
  * probe (fn_800B7328, with a second fn_800B32D0 refinement against any
  * hit node) that rotates `arg1->0x104` into world space first.
@@ -136,7 +136,7 @@ extern const f32 lbl_8029CB04;
  * (build/GKREB2/asm/auto_01_800114F4_text.s). The 2 real Gekko
  * paired-single delta blocks are hand-transcribed as inline asm (m2c
  * cannot decode ps_* math); the "remaining magnitude" checks after each
- * fn_80140E6C call are re-derived algebraically from the pre-normalize
+ * NormalizeVec3 call are re-derived algebraically from the pre-normalize
  * squared length rather than reading the post-call register state
  * directly, the same technique already used in game/DrawChampionSceneFrame.c.
  */
@@ -221,7 +221,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                 }
                 magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (magSq > lbl_8029CB08) {
                     *(s32 *) (obj + 0xf8) = *(s32 *) &delta[0];
                     *(s32 *) (obj + 0xfc) = *(s32 *) &delta[1];
@@ -625,7 +625,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                         }
                     }
                     magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-                    fn_80140E6C(delta);
+                    NormalizeVec3(delta);
                     if (magSq > lbl_8029CB08) {
                         *(s32 *) (obj + 0xf8) = *(s32 *) &delta[0];
                         *(s32 *) (obj + 0xfc) = *(s32 *) &delta[1];
@@ -697,10 +697,10 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     }
                 }
 
-                fn_80140E6C(delta2);
+                NormalizeVec3(delta2);
                 if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                     /* NOTE: this pre-normalize/post-normalize threshold
-                     * check reads the value AFTER fn_80140E6C's own
+                     * check reads the value AFTER NormalizeVec3's own
                      * in-place normalize this time (retail's real f1 read
                      * happens right after the call with no intervening
                      * recompute) - kept as the literal post-call vector's
@@ -732,7 +732,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                             psq_st f2, 0x4(pOut), 0, 0
                         }
                     }
-                    fn_80140E6C(vecB);
+                    NormalizeVec3(vecB);
 
                     dot = vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2];
                     angle = GetReflectionAngle(dot);

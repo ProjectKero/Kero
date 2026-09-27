@@ -48,7 +48,7 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
  * crosses 0.5. Then, if there IS an attached actor and the scaled
  * launch value is positive: normalizes a direction vector from
  * `g_scene`'s own `+0xf8/+0xfc/+0x100` into `b`'s own extraData
- * `+0x110` sub-object (`fn_80140E6C`), derives a launch angle from
+ * `+0x110` sub-object (`NormalizeVec3`), derives a launch angle from
  * its own resulting `+0xc` component (clamped to a `-1.309` floor,
  * or a fixed `-1.047` fallback near zero), computes a projectile
  * speed (`CalcProjectileSpeed`) both from that angle and a second,
@@ -118,7 +118,7 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
             *(s32 *) ((u8 *) ctx + 0x24) = *(s32 *) ((u8 *) g_scene + 0xf8);
             *(s32 *) ((u8 *) ctx + 0x28) = *(s32 *) ((u8 *) g_scene + 0xfc);
             *(s32 *) ((u8 *) ctx + 0x2c) = *(s32 *) ((u8 *) g_scene + 0x100);
-            fn_80140E6C(ctx);
+            NormalizeVec3(ctx);
 
             angle = *(f32 *) ((u8 *) ctx + 0xc);
             if (angle < lbl_8029D9B4) {

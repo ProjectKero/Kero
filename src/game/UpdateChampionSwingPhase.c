@@ -457,7 +457,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                                 dir[0] = M2C_FIELD(anim, f32 *, 0x5C);
                                 dir[1] = lbl_8029C8D8;
                                 dir[2] = M2C_FIELD(anim, f32 *, 0x64);
-                                fn_80140E6C(dir);
+                                NormalizeVec3(dir);
 
                                 /* ComputeNormalizedXZDelta is genuinely
                                  * `void`-returning (see its own header/
@@ -555,7 +555,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                                         }
 #endif // clang-format on
 
-                                        fn_80140E6C(delta);
+                                        NormalizeVec3(delta);
                                         {
                                             Mtx44 rotMtx;
                                             AxisAngleToMtx44(rotMtx, delta, (kHalfPi - ArcSinPoly(dot)) * lbl_8029C978);

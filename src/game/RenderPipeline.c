@@ -752,7 +752,7 @@ extern Mtx44 lbl_8025EC40;
 
 /* Real span 0x801317B4-0x801317D8. Computes a dot-product-style gate
  * value from a normalized 3-float direction (dir[0..1] paired, dir[2]
- * scalar - the output of TransformPoint+fn_80140E6C) against one row of a
+ * scalar - the output of TransformPoint+NormalizeVec3) against one row of a
  * camera-relative matrix (mtxRow[0..1] paired, mtxRow[2] scalar) -
  * ps_mul + ps_madd + ps_sum0 chain, real Gekko paired-single SIMD m2c
  * can't decode. Hand-transcribed directly from disasm (not derived) -
@@ -1298,7 +1298,7 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGen
             f32 gate;
 
             TransformPoint(dir, &rs->unk1410, rs->chanMtx[2]);
-            fn_80140E6C(dir);
+            NormalizeVec3(dir);
             gate = ComputeReflectionGate(dir, lbl_8025EC40[2]);
             if (gate < 1.0f) {
                 f32 reflectRaw[3];

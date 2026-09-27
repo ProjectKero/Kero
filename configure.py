@@ -655,7 +655,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_80167448_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
-            Object(NonMatching, "game/Vec3MathUtils.c"),  # fn_80140E6C's real canonical return type is f32 (its widest real caller evidence - 4 of 5 real callers - reads its leftover r3/f1 "magnitude" value; only game/DrawAndTickChampionSceneFrame.c ever used the true void shape). Declaring it f32 instead of void changes this asm-block function's own emitted epilogue (19-word regression, confirmed via raw_bytes_match) even though no C-level `return` statement was added - flipped this whole file to NonMatching rather than keep a second narrower per-callsite declaration (retail's own reassembled bytes are linked either way; the other 5 functions in this file are still individually byte-identical, just no longer reported as Matching).
+            Object(NonMatching, "game/Vec3MathUtils.c"),
             Object(Matching, "game/fn_80140244.c"),
             Object(Matching, "game/MtxRowConcat.c"),
             Object(Matching, "game/TransformPoints.c"),

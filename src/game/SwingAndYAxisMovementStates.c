@@ -355,7 +355,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             {
                                 f32 delta[3];
                                 ASM_SUB3(node, self + 0x38, delta);
-                                fn_80140E6C(delta);
+                                NormalizeVec3(delta);
                                 if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
                                     *(f32 *) (obj + 0xf8) = delta[0];
                                     *(f32 *) (obj + 0xfc) = delta[1];
@@ -375,13 +375,13 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             ComputeNormalizedDelta(vecA, vecB, delta2);
 
                             ASM_SUB3(vecA, delta2, delta2);
-                            fn_80140E6C(delta2);
+                            NormalizeVec3(delta2);
                             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                                 f32 axis[3];
                                 f32 angle;
 
                                 ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                                fn_80140E6C(axis);
+                                NormalizeVec3(axis);
                                 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                                 {
                                     Mtx44 rotMtx;
@@ -406,7 +406,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
              * control flow matches UpdateCorridorFollowMovementState's own corridor-advance
              * shape (out of independent scope here). */
             ASM_ADD3(self + 0x38, obj + 0xf8, delta);
-            fn_80140E6C(delta);
+            NormalizeVec3(delta);
             if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
                 f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
                 if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
@@ -497,7 +497,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 f32 delta[3];
                 ASM_SUB3(node, self + 0x38, delta);
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
                     *(f32 *) (obj + 0xf8) = delta[0];
                     *(f32 *) (obj + 0xfc) = delta[1];
@@ -623,25 +623,25 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (hit != NULL) {
                     ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                    fn_80140E6C(self + 0x44);
+                    NormalizeVec3(self + 0x44);
                     if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                         ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                        fn_80140E6C(self + 0x44);
+                        NormalizeVec3(self + 0x44);
                     }
                     ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
-                    fn_80140E6C(self + 0x5c);
+                    NormalizeVec3(self + 0x5c);
                     *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
                 }
             } else {
                 *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
                 ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                fn_80140E6C(self + 0x44);
+                NormalizeVec3(self + 0x44);
                 if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                     ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                    fn_80140E6C(self + 0x44);
+                    NormalizeVec3(self + 0x44);
                 }
                 ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
-                fn_80140E6C(self + 0x5c);
+                NormalizeVec3(self + 0x5c);
             }
 
             {
@@ -768,25 +768,25 @@ tail:
                                     hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                                     if (hit != NULL) {
                                         ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                                        fn_80140E6C(self + 0x44);
+                                        NormalizeVec3(self + 0x44);
                                         if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                                             ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                                            fn_80140E6C(self + 0x44);
+                                            NormalizeVec3(self + 0x44);
                                         }
                                         ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
-                                        fn_80140E6C(self + 0x5c);
+                                        NormalizeVec3(self + 0x5c);
                                         *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
                                     }
                                 } else {
                                     *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
                                     ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                                    fn_80140E6C(self + 0x44);
+                                    NormalizeVec3(self + 0x44);
                                     if (*(f32 *) (self + 0x44) < lbl_8029CB08) {
                                         ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x44);
-                                        fn_80140E6C(self + 0x44);
+                                        NormalizeVec3(self + 0x44);
                                     }
                                     ASM_CROSS(self + 0x44, &g_unitAxes[1], self + 0x5c);
-                                    fn_80140E6C(self + 0x5c);
+                                    NormalizeVec3(self + 0x5c);
                                 }
                             }
                             fn_800128F8(arg0, arg1);
@@ -808,13 +808,13 @@ tail:
             ComputeNormalizedDelta(vecA, vecB2, delta2);
 
             ASM_SUB3(vecA, delta2, delta2);
-            fn_80140E6C(delta2);
+            NormalizeVec3(delta2);
             if (!(delta2[0] * delta2[0] + delta2[1] * delta2[1] + delta2[2] * delta2[2] + 1.0f < lbl_8029CB08)) {
                 f32 axis[3];
                 f32 angle;
 
                 ASM_CROSS(delta2, &g_unitAxes[1], axis);
-                fn_80140E6C(axis);
+                NormalizeVec3(axis);
                 angle = GetReflectionAngle(vecA[0] * delta2[0] + vecA[1] * delta2[1] + vecA[2] * delta2[2]);
                 {
                     Mtx44 rotMtx;
@@ -936,7 +936,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
             }
         }
         magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-        fn_80140E6C(delta);
+        NormalizeVec3(delta);
         if (magSq > lbl_8029CB08) {
             f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
             if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
@@ -1058,7 +1058,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
                     psq_st f3, 0x4(dst), 0, 0
                 }
             }
-            fn_80140E6C(axis);
+            NormalizeVec3(axis);
             if (axis[1] > lbl_8029CB08) {
                 Mtx44 rotMtx;
                 f32 angle = -GetReflectionAngle(dot) * lbl_8029CAF0;
@@ -1434,7 +1434,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
             }
             magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-            fn_80140E6C(delta);
+            NormalizeVec3(delta);
             if (magSq > lbl_8029CB08) {
                 f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
                 if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
@@ -1479,7 +1479,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                             psq_st f3, 0x4(dst), 0, 0
                         }
                     }
-                    fn_80140E6C(axis);
+                    NormalizeVec3(axis);
                     if (axis[1] > lbl_8029CB08) {
                         Mtx44 rotMtx;
                         f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;
@@ -1979,7 +1979,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                 }
                 magSq = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f;
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (magSq > lbl_8029CB08) {
                     f32 dot = delta[0] * *(f32 *) (self + 0x5c) + delta[2] * *(f32 *) (self + 0x64);
                     if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
@@ -2077,7 +2077,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 psq_st f3, 0x4(dst), 0, 0
                             }
                         }
-                        fn_80140E6C(axis);
+                        NormalizeVec3(axis);
                         if (axis[1] > lbl_8029CB08) {
                             Mtx44 rotMtx;
                             f32 angle = -GetReflectionAngle(rowDot) * lbl_8029CAF0;

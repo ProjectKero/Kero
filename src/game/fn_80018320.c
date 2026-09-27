@@ -68,7 +68,7 @@ extern const f32 lbl_8029CB80;
  * Otherwise re-derives `self`'s own cached tangent vector
  * (`self->0x5c/0x60/0x64`) via the shared GROUND_PROBE_TANGENT_ROTATE
  * idiom (game/GroundProbeAsm.h). If the self-to-obj heading's own
- * normalized magnitude (fn_80140E6C's leftover return) is large
+ * normalized magnitude (NormalizeVec3's leftover return) is large
  * enough, rebuilds the tangent fresh from a fixed `g_unitAxes` row;
  * otherwise reuses (optionally negated, when `obj->0x7a==0x17` and
  * `obj->0` bit 0x10 are both set) `self`'s OWN pre-existing tangent
@@ -142,7 +142,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             psq_st f2, 0x8(dst), 1, 0
         }
 
-        if (fn_80140E6C(delta) >= lbl_8029CB08) {
+        if (NormalizeVec3(delta) >= lbl_8029CB08) {
             *(s32 *) (self + 0x5c) = *(s32 *) (delta + 0);
             *(s32 *) (self + 0x60) = *(s32 *) (delta + 1);
             *(s32 *) (self + 0x64) = *(s32 *) (delta + 2);
@@ -157,7 +157,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f30, f29)
                 }
             }
-            fn_80140E6C(self + 0x44);
+            NormalizeVec3(self + 0x44);
         } else {
             if ((*(u8 *) (companion + 0x7a) == 0x17) && (*(s32 *) (companion + 0) & 0x10)) {
                 *(f32 *) (self + 0x5c) = -*(f32 *) (self + 0x5c);
@@ -171,7 +171,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f29, f30)
                 }
             }
-            fn_80140E6C(self + 0x44);
+            NormalizeVec3(self + 0x44);
 
             *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
             *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
@@ -184,7 +184,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     GROUND_PROBE_TANGENT_ROTATE(pSelf, pRow, dst2, f28, f27)
                 }
             }
-            fn_80140E6C(self + 0x5c);
+            NormalizeVec3(self + 0x5c);
         }
     }
 

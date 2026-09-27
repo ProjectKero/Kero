@@ -92,13 +92,13 @@
 #define ADOPT_HIT_AXES(SELF, ROW) \
     do { \
         ASM_CROSS((SELF) + 0x44, (ROW), (SELF) + 0x44); \
-        fn_80140E6C((SELF) + 0x44); \
+        NormalizeVec3((SELF) + 0x44); \
         if (*(f32 *) ((SELF) + 0x44) < lbl_8029CB08) { \
             ASM_CROSS((SELF) + 0x44, (ROW), (SELF) + 0x44); \
-            fn_80140E6C((SELF) + 0x44); \
+            NormalizeVec3((SELF) + 0x44); \
         } \
         ASM_CROSS((SELF) + 0x44, (ROW), (SELF) + 0x5c); \
-        fn_80140E6C((SELF) + 0x5c); \
+        NormalizeVec3((SELF) + 0x5c); \
     } while (0)
 
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
@@ -378,7 +378,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 f32 delta[3];
                 ASM_SUB3(node, self + 0x38, delta);
-                fn_80140E6C(delta);
+                NormalizeVec3(delta);
                 if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
                     *(f32 *) (obj + 0xf8) = delta[0];
                     *(f32 *) (obj + 0xfc) = delta[1];
@@ -722,7 +722,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 {
                     f32 delta[3];
                     ASM_SUB3(node, self + 0x38, delta);
-                    fn_80140E6C(delta);
+                    NormalizeVec3(delta);
                     if (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2] + 1.0f > lbl_8029CB08) {
                         *(f32 *) (obj + 0xf8) = delta[0];
                         *(f32 *) (obj + 0xfc) = delta[1];

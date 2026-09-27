@@ -119,7 +119,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         }
     }
 
-    fn_80140E6C(rightVec.v);
+    NormalizeVec3(rightVec.v);
 
     {
         /* upVec = cross(c, rightVec.v) - same real shuffle idiom as

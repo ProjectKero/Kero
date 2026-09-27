@@ -23,7 +23,7 @@ extern s32 g_gameStateFlags;
 
 /* All 9 pooled float constants below are confirmed via a direct read of
  * their real .sdata2 bytes (build/GKREB2/asm/auto_09_8029C8A0_sdata2.s). */
-extern const f32 lbl_8029D380; /* 1.5 - max normalized "distance" (see fn_80140E6C's own homogeneous +1 quirk) a candidate planet may be from the reference actor before its facing dot product is even tested */
+extern const f32 lbl_8029D380; /* 1.5 - max normalized "distance" (see NormalizeVec3's own homogeneous +1 quirk) a candidate planet may be from the reference actor before its facing dot product is even tested */
 extern const f32 lbl_8029D384; /* 1.0 */
 extern const f32 lbl_8029D390; /* 0.0 */
 extern const f32 lbl_8029D398; /* 0.8660254 (cos 30 degrees) - minimum facing-dot-product to count as "pointed at" */
@@ -199,7 +199,7 @@ static void UpdateCourseSelectPickerHighlight(WorldHubState *state, void *localB
  * Real Gekko paired-single hit test extracted from the middle of
  * UpdateCourseSelectIdle's own planet-picking loop below: builds a
  * (dx, 0, dz) vector from `center`'s own +0x38/+0x40 position floats to
- * `candidate`'s own (same offsets), normalizes it via `fn_80140E6C`
+ * `candidate`'s own (same offsets), normalizes it via `NormalizeVec3`
  * (rejecting the candidate outright if the resulting homogeneous
  * "distance" exceeds `lbl_8029D380`), then dot-products the normalized
  * (dx, dz) against `center`'s own +0x5c/+0x64 float pair (inferred, from
@@ -242,7 +242,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
     }
 #endif // clang-format on
 
-    if (fn_80140E6C(vec) > *pMaxDist) {
+    if (NormalizeVec3(vec) > *pMaxDist) {
         return 0;
     }
 

@@ -66,7 +66,7 @@ extern const f32 lbl_8029E788; /*  380.0f */
 /*
  * 3-iteration Newton-Raphson refined reciprocal square root - the same
  * classic Gekko paired-single idiom as game/Vec3NormalizeH.c's
- * fn_80140E6C (y1 = y0 * 0.5*(3 - x*y0^2)), but chained 3 times instead
+ * NormalizeVec3 (y1 = y0 * 0.5*(3 - x*y0^2)), but chained 3 times instead
  * of once for extra precision. Hand-transcribed directly from disasm
  * (real `ps_rsqrte`/`ps_muls1` paired-single ops, m2c can't decode either
  * - see kero_ps_math_asm_blocks memory); `register f32` locals let

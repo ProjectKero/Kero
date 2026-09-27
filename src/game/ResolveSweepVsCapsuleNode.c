@@ -68,7 +68,7 @@ extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, 
  *    instead of colliding" escape) rather than resolving a real hit.
  * 4. Otherwise, projects the ground-plane delta from `self` to `other`'s
  *    *previous* position onto `other`'s own (normalized, Y-flattened)
- *    facing/velocity direction - `fn_80140E6C` doubles as both the
+ *    facing/velocity direction - `NormalizeVec3` doubles as both the
  *    normalize and, via its documented leftover-register convention (see
  *    game/OpSpawnActorFromDirectionVector.c), the pre-normalize magnitude of that direction -
  *    then measures the perpendicular residual via ComputeDistance3D and solves
@@ -181,7 +181,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         dir[0] = *(f32 *) (rec + 0x10);
         dir[1] = kSegmentIntersectZero;
         dir[2] = *(f32 *) (rec + 0x18);
-        mag = fn_80140E6C(dir);
+        mag = NormalizeVec3(dir);
 
         proj = delta2[0] * dir[0] + delta2[2] * dir[2];
         perp[0] = delta2[0] - dir[0] * proj;

@@ -20,7 +20,7 @@ extern const f32 kNormalizeEpsilon; /* 1.0e-7f, a near-zero magnitude floor */
  * @note Size: 0x88
  * @note Match: 91.47% (fuzzy)
  *
- * Sibling of this file's own fn_80140E6C: computes the length of `in`
+ * Sibling of this file's own NormalizeVec3: computes the length of `in`
  * (a Vec3) via the same paired-single Newton-Raphson rsqrt refinement,
  * but writes the NORMALIZED result into a separate `dest` pointer
  * (rather than normalizing `in` in place) if the length is at least a
@@ -30,7 +30,7 @@ extern const f32 kNormalizeEpsilon; /* 1.0e-7f, a near-zero magnitude floor */
  * a real vector length is never negative). Always returns the length
  * as f32 (even when below the threshold, dest is left untouched).
  * Hand-transcribed directly from disasm (real Gekko paired-single SIMD),
- * same asm-block idiom as fn_80140E6C below.
+ * same asm-block idiom as NormalizeVec3 below.
  *
  * NonMatching: register-allocation tiebreak on the paired-single
  * intermediate registers (couldn't force MWCC's own allocator to pick
@@ -90,38 +90,15 @@ skip_rsqrt:
 /**
  * @note Address: 0x80140E6C
  * @note Size: 0x74
- * @note Match: 92.93% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * A 3-float (x,y,z) in-place vector scale routine built on the standard
- * Gekko paired-single fast-inverse-magnitude idiom: computes
- * x*x+y*y+z*z+1 (the "+1" is real, confirmed via disasm - ps_madd's frB
- * operand is f1 with ps1 already holding 1.0 from the single/WD=1 load
- * of z, so this is a homogeneous-coordinate-shaped magnitude, not a
- * plain vec3 length - source data is likely (x,y,z) with an implicit
- * w=1), then a `ps_rsqrte` + one Newton-Raphson refinement step
- * (skipped entirely if the value already equals `lbl_8029C898` exactly -
- * a real .sbss global, always 0.0f at runtime since nothing decompiled
- * writes it, not a compiled literal, so left un-renamed/non-const),
- * then re-inverts and scales (x,y) and z by the result IF it's >=
- * `kNormalizeEpsilon`, else returns without touching the vector. Called
- * from game/DrawItemListSetup.c (as `fn_80140E6C(dir)`, right after
- * `fn_801404E0` builds `dir`) to make the reflection direction unit
- * length before feeding `ComputeReflectionGate`/`ComputeReflectionVectors`.
- * Hand-transcribed directly from disasm (real Gekko paired-single SIMD
- * incl. `ps_rsqrte`/`ps_nmsub`/`ps_cmpo0`, m2c can't decode any of it -
- * see kero_ps_math_asm_blocks memory), not derived - `register f32 ps_N`
- * locals let MWCC's own allocator pick the physical f-regs, and the 4
- * sda21-relative constants are referenced via `register f32 *` C locals
- * (letting the compiler pick its own addressing for them, same as any
- * other pointer operand in this project's asm-block idiom - dolphin/gx/
- * GXTransform.c). Real values confirmed via direct retail .sdata/.sdata2
- * byte reads: kRsqrtNRCoeffs is the real {3.0f, 0.5f} pair used by the
- * classic paired-single Newton-Raphson rsqrt refinement
- * y1 = y0 * 0.5*(3 - x*y0^2), kNormalizeEpsilon = 1.0e-7f (a near-zero
- * magnitude floor), and kFloatOne = 1.0f (the fdivs numerator, matching
- * Mtx44Identity.c's own confirmation of the same shared constant).
+ * Scales the 3-float vector at `dir` to unit length and returns its
+ * original length. The length is a paired-single rsqrte plus one
+ * Newton-Raphson step (skipped when the squared length equals the 0.0f in
+ * lbl_8029C898); vectors shorter than kNormalizeEpsilon (1e-7) are left
+ * as they are.
  */
-f32 fn_80140E6C(register void *dir) {
+f32 NormalizeVec3(register void *dir) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
     register f32 *pThresh1 = &lbl_8029C898;
@@ -174,6 +151,7 @@ skip_rsqrt:
         }
 #endif // clang-format on
     }
+    return ps_1;
 }
 
 /**

@@ -12,7 +12,7 @@
  * dispatcher takes. Links `mover` into target's linked-extraData
  * +0x1c, copies mover's position into +0x34/38/3c, calls
  * fn_800224DC(mover,8)+SwitchAnimChannel(mover,0x10), then does 3
- * fn_80140E6C(Vec3) direction-vector/blend calls (same idiom as
+ * NormalizeVec3(Vec3) direction-vector/blend calls (same idiom as
  * game/fn_80053664.c/game/fn_80066F40.c's own AxisAngleToMtx44-
  * adjacent code) - see kero_undecompiled_leads memory for the full
  * per-instruction derivation attempted so far. */

@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-/* Real canonical return type is f32 - see game/Vec3MathUtils.c's own
- * doc comment (widest real caller evidence). */
-f32 fn_80140E6C(void *dir);
+/* Scales the 3-float vector `v` to unit length (unless it is shorter than
+ * 1e-7) and returns its original length. */
+f32 NormalizeVec3(void *v);
 
 #endif

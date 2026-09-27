@@ -89,7 +89,7 @@ extern const f32 lbl_8029D27C; /* 0.0f */
  * game/ComputeTriangleNormal.c (`ps_merge10`/`ps_msub`/`ps_merge11`/
  * `ps_merge01`/`ps_neg`, hand-transcribed directly from disasm, m2c cannot
  * decode it) - then normalizes it in place via the already-landed
- * `fn_80140E6C`. On the LAST point, `perp` is genuinely left as whatever
+ * `NormalizeVec3`. On the LAST point, `perp` is genuinely left as whatever
  * the PREVIOUS iteration computed (retail simply skips the block; the
  * stack slot is never re-cleared) - a real, confirmed retail quirk
  * reproduced here via a loop-scoped local rather than "fixed", and the
@@ -178,7 +178,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             /* These 4 constants are read on EVERY vertex but never change -
              * retail loads each ONCE here (persisting in a callee-saved FPR
              * across the whole loop, safe across the HsvToRgb/
-             * fn_80140E6C calls inside it) rather than reloading every
+             * NormalizeVec3 calls inside it) rather than reloading every
              * iteration; matched here via `register` locals declared
              * outside the loop and referenced (not reloaded) inside it. */
             {
@@ -257,7 +257,7 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
                         ps_neg ps5, ps5
                         psq_st ps5, 4(perpOut), 0, 0
                     }
-                    fn_80140E6C(&perp);
+                    NormalizeVec3(&perp);
                 }
 
                 {

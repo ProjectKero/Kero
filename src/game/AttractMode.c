@@ -710,7 +710,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *     applies the power/angle deltas to that copy (NOT to `ctx` directly
  *     yet), optionally re-derives the copy's own direction vector
  *     (`+0x24`, i.e. the `ctx->324` equivalent) via `AxisAngleToMtx44`/
- *     `RotatePoint`/`fn_80140E6C` when the rotation delta is non-zero, and
+ *     `RotatePoint`/`NormalizeVec3` when the rotation delta is non-zero, and
  *     only COMMITS the modified copy back into `ctx` if a speculative
  *     `fn_80040FEC` spline re-evaluation against the copy succeeds - a
  *     real "evaluate speculatively, commit on success" pattern, not a
@@ -723,7 +723,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *     direction vectors via 2 real Gekko paired-single blocks (hand-
  *     transcribed from disasm, m2c cannot decode `ps_merge*`/`ps_msub`/
  *     `ps_muls0`/`ps_neg`) and normalizes each via the already-landed,
- *     TRUE-100%-confirmed `fn_80140E6C` (game/Vec3NormalizeH.c) - NOT the
+ *     TRUE-100%-confirmed `NormalizeVec3` (game/Vec3NormalizeH.c) - NOT the
  *     bogus 4-arg call shape m2c's own raw output guessed (that function's
  *     real, confirmed signature is a single in-place-normalize pointer
  *     arg). Finally re-derives the active camera-preview actor's own
@@ -891,7 +891,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
         if (stickDelta != kRoundDataField0x3CZero) {
             AxisAngleToMtx44(mtx, &g_unitAxes[1].x, stickDelta);
             RotatePoint(snap + 0x24, snap + 0x24, mtx); /* snap->0x324-equivalent */
-            fn_80140E6C(snap + 0x24);
+            NormalizeVec3(snap + 0x24);
         }
 
         if (fn_80040FEC(snap, snap + 0x54, 1) != 0) {
@@ -914,7 +914,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
                  * ps_neg): builds a 3-float direction at `sub+0x44` from
                  * `sub`'s own +0x50/+0x58/+0x5C/+0x64 fields, then
                  * normalizes it in place via the already-confirmed
-                 * `fn_80140E6C`. */
+                 * `NormalizeVec3`. */
                 {
                     register f32 ps0, ps1, ps2, ps30, ps31;
                     register f32 *p5C = (f32 *) ((u8 *) sub + 0x5C);
@@ -940,7 +940,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
                         psq_st     ps2, 4(dst44), 0, 0
                     }
 #endif // clang-format on
-                    fn_80140E6C(dst44);
+                    NormalizeVec3(dst44);
                 }
 
                 /* Same shape, 2nd basis vector at `sub+0x50` built from
@@ -972,7 +972,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
                         psq_st     ps2, 4(dst50), 0, 0
                     }
 #endif // clang-format on
-                    fn_80140E6C(dst50);
+                    NormalizeVec3(dst50);
                 }
 
                 if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
@@ -1244,7 +1244,7 @@ extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by
  * transparent-forwarding body; case 6 (in-flight) blends 2 trail-fade
  * timers, then - if still below a rotation-worthy angle threshold - takes
  * a real 3D dot product of the target's own normalized XZ delta against a
- * direction vector (`ComputeNormalizedXZDelta`+`fn_80140E6C`, a genuine
+ * direction vector (`ComputeNormalizedXZDelta`+`NormalizeVec3`, a genuine
  * `PS_DOT_FOLD3`-shaped paired-single fold, see include/game/PSMathAsm.h)
  * and, if still below a 2nd threshold, computes an axis via a real 3D
  * cross product (hand-transcribed VERBATIM as inline asm rather than
@@ -1548,7 +1548,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                                     dir[0] = M2C_FIELD(anim, f32 *, 0x5C);
                                     dir[1] = kRoundDataField0x3CZero;
                                     dir[2] = M2C_FIELD(anim, f32 *, 0x64);
-                                    fn_80140E6C(dir);
+                                    NormalizeVec3(dir);
 
                                     /* Real 3D dot product via the shared
                                      * paired-single "horizontal dot-fold"
@@ -1605,7 +1605,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                                         }
 #endif // clang-format on
 
-                                        fn_80140E6C(delta);
+                                        NormalizeVec3(delta);
                                         {
                                             Mtx44 rotMtx;
                                             AxisAngleToMtx44(rotMtx, delta, (kHalfPi - ArcSinPoly(dot)) * 0.0625f);
@@ -2441,7 +2441,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 M2C_FIELD(anim, f32 *, 0x50) = (f32) kRoundDataField0x3CZero;
             }
 
-            fn_80140E6C((u8 *) arg0 + 0x324);
+            NormalizeVec3((u8 *) arg0 + 0x324);
 
             /* Real Gekko paired-single scale of 2 Vec2-shaped fields by
              * a scalar derived from `lbl_8029E9F8 * arg0->0x2F4` - same

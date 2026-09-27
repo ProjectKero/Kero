@@ -131,7 +131,7 @@ s32 fn_80053664(Actor *target, Actor *mover, void *moverPos) {
             }
         }
 
-        fn_80140E6C(axis);
+        NormalizeVec3(axis);
         *(f32 *) (targetExtra + 0x28) = axis[0];
         *(f32 *) (targetExtra + 0x2c) = axis[1];
         *(f32 *) (targetExtra + 0x30) = axis[2];

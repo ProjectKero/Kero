@@ -239,7 +239,7 @@ extern s32 g_textClearColor;
  * and, for the newly active slot, sets up a targeting reticle/marker
  * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `fn_800224DC`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
- * (`fn_80140E6C`/`ActivateSceneView`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
+ * (`NormalizeVec3`/`ActivateSceneView`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
  * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
  * Finally computes a ballistic "power" value (`arg0->0x300`): base range
  * via `CalcProjectileRange`, refined against the real target distance
@@ -507,7 +507,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 M2C_FIELD(arg0, f32 *, 0x324) = M2C_FIELD(actorLink, f32 *, 0x5C);
                 M2C_FIELD(arg0, f32 *, 0x328) = (f32) lbl_8029C8D8;
                 M2C_FIELD(arg0, f32 *, 0x32C) = (f32) M2C_FIELD(actorLink, f32 *, 0x64);
-                fn_80140E6C((u8 *) arg0 + 0x324, M2C_FIELD(actorLink, s32 *, 0x38), M2C_FIELD(actorLink, f32 *, 0x5C));
+                NormalizeVec3((u8 *) arg0 + 0x324, M2C_FIELD(actorLink, s32 *, 0x38), M2C_FIELD(actorLink, f32 *, 0x5C));
 
                 /* Real Gekko paired-single scale of 2 Vec2-shaped fields
                  * (0x2E8/0x2EC, 0x2F0/0x2F4) by a scalar derived from

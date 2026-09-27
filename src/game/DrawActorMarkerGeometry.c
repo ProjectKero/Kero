@@ -129,9 +129,9 @@ pick_b_branch:
 
 after_ab:
     addi     r3, r1, 0x34
-    bl       fn_80140E6C
+    bl       NormalizeVec3
     addi     r3, r1, 0x28
-    bl       fn_80140E6C
+    bl       NormalizeVec3
 
     lfs      f11, 0x34(r1)
     addi     r5, r1, 0x80

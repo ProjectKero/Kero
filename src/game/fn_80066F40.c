@@ -244,7 +244,7 @@ void fn_80066F40(void *a, Actor *self) {
  * SET: computes the XZ delta from `owner` to `target` (as a real Vec3
  * via 2 paired-single subtracts, only x/z lanes meaningful) into
  * `ownerExtra->0x110`'s own `+0x24` sub-object, normalizes it
- * (`fn_80140E6C`), computes a launch speed
+ * (`NormalizeVec3`), computes a launch speed
  * (`CalcProjectileSpeed(15.0f, -0.96f, ownerExtra->0x110->0x10)`), fires
  * `fn_80022108(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
  * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
@@ -298,7 +298,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
                 psq_st f1, 0x8(pDst), 1, 0
             }
         }
-        fn_80140E6C(sub + 0x24);
+        NormalizeVec3(sub + 0x24);
         speed = CalcProjectileSpeed(lbl_8029DDE8, lbl_8029DDEC, *(f32 *) (sub + 0x10));
         fn_80022108(target, 0, speed, lbl_8029DDEC);
 

@@ -13,7 +13,7 @@
 #include "game/fabsf.h"
 
 
-/* fn_80140E6C's real signature confirmed in
+/* NormalizeVec3's real signature confirmed in
                                      * game/Vec3MathUtils.c's own
                                      * definition. */
 
@@ -72,7 +72,7 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
  * `dst[0xc..0x14]=src[0x10..0x18]`, `dst[0x18..0x20]=src[0x20..0x28]`
  * (each dest Vec3 packed with no padding at +0xc stride, but each
  * source Vec3 has a 4-byte pad after it at +0x10 stride), then
- * normalizes each of the 3 copied Vec3s in place via fn_80140E6C
+ * normalizes each of the 3 copied Vec3s in place via NormalizeVec3
  * (game/Vec3MathUtils.c), discarding its own real magnitude return
  * value each time. Returns `dst` - retail's own body always sets it
  * (leftover r3), even though both real callers discard it. Was
@@ -87,9 +87,9 @@ void *fn_80042794(void *dst, void *src) {
     *(Vec *) (d + 0xc) = *(Vec *) (s + 0x10);
     *(Vec *) (d + 0x18) = *(Vec *) (s + 0x20);
 
-    fn_80140E6C(d);
-    fn_80140E6C(d + 0xc);
-    fn_80140E6C(d + 0x18);
+    NormalizeVec3(d);
+    NormalizeVec3(d + 0xc);
+    NormalizeVec3(d + 0x18);
 
     return dst;
 }
@@ -110,7 +110,7 @@ void *fn_80042794(void *dst, void *src) {
  * NonMatching: 9/92 insns, a pure f1/f2 register-rotation tiebreak
  * confined to the SECOND CrossVec(&forward, &side, &up) inline-asm
  * call site (the first CrossVec call matches exactly). Tried swapping
- * the fn_80140E6C(&side)/fn_80140E6C(&up) call order (9->14), swapping
+ * the NormalizeVec3(&side)/NormalizeVec3(&up) call order (9->14), swapping
  * `up`/`side` declaration order (9->19), and reordering the m[0..3]/
  * m[4..7] store groups (9->23) - all regressed. Confirmed permuter
  * territory, not chased further this pass.
@@ -124,7 +124,7 @@ void *BuildBasisFromDirection(void *dir, void *out) {
     forward.x = ((Vec *) dir)->x;
     forward.y = ((Vec *) dir)->y;
     forward.z = ((Vec *) dir)->z;
-    fn_80140E6C(&forward);
+    NormalizeVec3(&forward);
     m[8] = forward.x;
     m[9] = forward.y;
     m[10] = forward.z;
@@ -132,8 +132,8 @@ void *BuildBasisFromDirection(void *dir, void *out) {
 
     CrossVec(&g_unitAxes[1], &forward, &side);
     CrossVec(&forward, &side, &up);
-    fn_80140E6C(&side);
-    fn_80140E6C(&up);
+    NormalizeVec3(&side);
+    NormalizeVec3(&up);
 
     m[0] = side.x;
     m[1] = side.y;
