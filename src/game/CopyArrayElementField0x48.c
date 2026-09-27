@@ -43,32 +43,38 @@ extern const f32 lbl_8029ECAC; /* 0.0f */
  * unclaimed; confirmed 1 real caller (game/ActorEventHandlerCluster_8002C040.c's
  * OpForwardPoolFieldValueAndThreeFloats1). Real struct/field names
  * unconfirmed - kept as raw offsets.
+ *
+ * @note Match: 100% (TRUE) - retail reuses `index`'s own register for
+ * the final `base+index` sum instead of a fresh `entry` variable
+ * (which the compiler put in a different physical register than
+ * retail's own choice); eliminating the separate `entry` register
+ * variable and computing the sum back into `index` itself matched
+ * exactly.
  */
 void fn_800A60C0(register s32 base, register s32 index, register f32 c, register f32 d, register f32 e) {
 #ifdef __MWERKS__ // clang-format off
-    register void *entry;
     ASM {
         mulli   index, index, 0x60
         lfs     f0, lbl_8029ECAC
         addi    index, index, 0xc
-        add     entry, base, index
-        stfs    c, 0x50(entry)
-        stfs    c, 0x4c(entry)
-        stfs    d, 0x54(entry)
-        stfs    e, 0x58(entry)
-        stfs    f0, 0x5c(entry)
-        lwz     r0, 4(entry)
-        stw     r0, 0x48(entry)
-        lwz     r0, 0x44(entry)
+        add     index, base, index
+        stfs    c, 0x50(index)
+        stfs    c, 0x4c(index)
+        stfs    d, 0x54(index)
+        stfs    e, 0x58(index)
+        stfs    f0, 0x5c(index)
+        lwz     r0, 4(index)
+        stw     r0, 0x48(index)
+        lwz     r0, 0x44(index)
         ori     r0, r0, 0x2000
-        stw     r0, 0x44(entry)
-        lfs     f2, 0x4c(entry)
-        psq_l   f1, 0x48(entry), 0, 2
-        psq_l   f0, 0x4a(entry), 0, 2
+        stw     r0, 0x44(index)
+        lfs     f2, 0x4c(index)
+        psq_l   f1, 0x48(index), 0, 2
+        psq_l   f0, 0x4a(index), 0, 2
         ps_muls0 f1, f1, f2
         ps_muls0 f0, f0, f2
-        psq_st  f1, 4(entry), 0, 2
-        psq_st  f0, 6(entry), 0, 2
+        psq_st  f1, 4(index), 0, 2
+        psq_st  f0, 6(index), 0, 2
     }
 #endif // clang-format on
 }
