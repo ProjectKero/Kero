@@ -64,8 +64,14 @@ typedef struct SceneView {
     void *drawStream;        /* +0x154 */
     u16 viewportWidth;       /* +0x158: set by fn_8012D4A0 */
     u16 viewportHeight;      /* +0x15A */
-    u8 pad15C[0x180 - 0x15C];
-    Plane cameraPlanes[6];   /* +0x180: `planes` in camera space */
+    u8 pad15C[0x160 - 0x15C];
+    f32 aspect;              /* +0x160: projection width / height */
+    f32 fovY;                /* +0x164: vertical field of view, radians */
+    f32 nearZ;               /* +0x168 */
+    f32 farZ;                /* +0x16C */
+    u8 pad170[0x180 - 0x170];
+    Plane cameraPlanes[6];   /* +0x180: the view frustum in camera space
+                              * (left, top, right, bottom, near, far) */
     s32 focusActive;         /* +0x1E0: set once the focus fields below are filled */
     u8 pad1E4[0x1F0 - 0x1E4];
     Vec focusDir;            /* +0x1F0: eye -> focus node's box centre, normalized */

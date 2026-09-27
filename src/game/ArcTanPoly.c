@@ -33,7 +33,7 @@ const f32 g_arcTanPolyCoeffs[8] = { /* minimax polynomial coefficients for atan(
  * Only one real parameter: the disasm writes `f2` (`ps_abs f2, f3`)
  * before ever reading it, so a would-be 2nd float parameter is never
  * actually read - both real call sites (game/Atan2Poly.c's own
- * `Atan2Poly`, game/SetupActorFogCurveParams.c) used to pass a 2nd
+ * `Atan2Poly`, game/UpdateSceneViewProjection.c) used to pass a 2nd
  * argument anyway; both fixed to the real 1-argument call.
  *
  * Hand-transcribed as a full raw `asm` function, same technique and

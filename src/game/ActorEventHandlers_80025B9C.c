@@ -128,7 +128,7 @@
 #include "game/SetSlotScaleFromIndex.h"
 #include "game/InitActorVec6AndAngleFields.h"
 #include "game/fn_800BD57C.h"
-#include "game/SetupActorFogCurveParams.h"
+#include "game/UpdateSceneViewProjection.h"
 #include "game/SetVec3Fields.h"
 #include "game/OpForwardActorPoolValue.h"
 #include "game/OpForwardAspectRatio.h"
@@ -3157,7 +3157,7 @@ void OpForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: sets g_scene's own +0xC actor
  * pointer's own +0x164 field to `(c1 * (actor->0x160 * stack[-1])) /
- * c2`, then calls SetupActorFogCurveParams(actor) (not independently landed).
+ * c2`, then calls UpdateSceneViewProjection(actor) (not independently landed).
  * NonMatching: correct control flow/values, but a residual instruction-
  * scheduling gap remains in the constant/global-load ordering (retail
  * loads `360.0f` before dereferencing `g_scene`'s own +0xC
@@ -3178,7 +3178,7 @@ void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack)
     f32 val = c1 * (*(f32 *) ((u8 *) actor + 0x160) * arg);
 
     *(f32 *) ((u8 *) actor + 0x164) = val / c2;
-    SetupActorFogCurveParams(actor);
+    UpdateSceneViewProjection(actor);
 }
 
 /**

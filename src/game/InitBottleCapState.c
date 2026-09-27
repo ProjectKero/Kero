@@ -13,7 +13,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/ActivateSceneView.h"
 #include "game/SetVec3.h"
-#include "game/SetupActorFogCurveParams.h"
+#include "game/UpdateSceneViewProjection.h"
 #include "game/Mtx33ToMtx44Alt.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -76,7 +76,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * call other Init*State siblings use, different literal args),
  * ActivateSceneView(g_scene, 0) to get a real actor pointer, several
  * fixed-constant field writes on it (+0x2F0 clear, SetVec3 3-float
- * setup, +0x164, SetupActorFogCurveParams, then a literal 3x4 identity-ish matrix
+ * setup, +0x164, UpdateSceneViewProjection, then a literal 3x4 identity-ish matrix
  * written to +0xC..+0x2C), a fade from opaque to transparent black on
  * g_screenFadeOverlay (lbl_8014A9E0 -> lbl_8014A9F0), and
  * SetAmbientSoundChannel(0, 7).
@@ -144,7 +144,7 @@ void InitBottleCapState(void) {
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
         SetVec3(actor, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);
         *(f32 *) ((u8 *) actor + 0x164) = kBottleCapActorFieldD;
-        SetupActorFogCurveParams(actor);
+        UpdateSceneViewProjection(actor);
         *(f32 *) ((u8 *) actor + 0xC) = kBottleCapActorOne;
         *(f32 *) ((u8 *) actor + 0x10) = kBottleCapActorZero;
         *(f32 *) ((u8 *) actor + 0x14) = kBottleCapActorZero;

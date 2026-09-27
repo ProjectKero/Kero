@@ -33,7 +33,7 @@ extern const f32 g_tanPolyCoeffs[6]; /* minimax polynomial coefficients for tan(
  * `kTanRangeReduction`/`g_tanPolyCoeffs`/`kFloatOne` are read via real
  * zero-register `@sda21` addressing, and the quantized-round-then-
  * reinterpret-as-int trick needs a real GPR/FPR mix. Sole confirmed
- * caller: game/SetupActorFogCurveParams.c (`lbl_8029FD80 /
+ * caller: game/UpdateSceneViewProjection.c (`lbl_8029FD80 /
  * TanPoly(freq)`). First-time decompile; honest first cut, not yet
  * compiled/diffed against retail.
  */

@@ -17,7 +17,7 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/game.h"
-#include "game/SetupActorFogCurveParams.h"
+#include "game/UpdateSceneViewProjection.h"
 #include "game/Color4f.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds InitEndingState's own g_stateAssetTable index computation */
@@ -39,14 +39,14 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * game/SetVec3.c) call and hand-inlined 3x3-identity-matrix
  * float fill this project's newly-landed InitSoundTestState/
  * InitHolePreviewState already establish, plus one extra field at
- * +0x164 and a call to still-undecompiled SetupActorFogCurveParams), sets up the
+ * +0x164 and a call to still-undecompiled UpdateSceneViewProjection), sets up the
  * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern, e=1.0/f=0.5), and resets the
  * ambient sound channel (channel 2 if the blob's own variant byte is
  * nonzero, else 0xd).
  *
  * NonMatching: every confirmed-named callee/global matches disasm
- * exactly; SetupActorFogCurveParams's own real role is unconfirmed (kept opaque,
+ * exactly; UpdateSceneViewProjection's own real role is unconfirmed (kept opaque,
  * same class of gap this project already accepts for the sibling
  * Init*State functions) - not chased further.
  */
@@ -98,7 +98,7 @@ void InitEndingState(void) {
     *(u8 *) ((u8 *) sub + 0x2f0) = 0;
     SetVec3((f32 *) sub, 0.0f, 0.5f, -1.4f);
     *(f32 *) ((u8 *) sub + 0x164) = 0.9599310755729675f;
-    SetupActorFogCurveParams(sub);
+    UpdateSceneViewProjection(sub);
 
     *(f32 *) ((u8 *) sub + 0xc) = 1.0f;
     *(f32 *) ((u8 *) sub + 0x10) = 0.0f;

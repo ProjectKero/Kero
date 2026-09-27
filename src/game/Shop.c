@@ -51,7 +51,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/game.h"
-#include "game/SetupActorFogCurveParams.h"
+#include "game/UpdateSceneViewProjection.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/fn_800AD458.h"
 #include "game/SetVec3.h"
@@ -1799,10 +1799,10 @@ void InitShopState(void) {
         M2C_FIELD(sub, u8 *, 0x2F0) = 0;
         SetVec3(sub, 0.0f, 0.5f, -1.4f);
         M2C_FIELD(sub, f32 *, 0x164) = 0.9599311f;
-        SetupActorFogCurveParams(sub);
+        UpdateSceneViewProjection(sub);
         {
             /* retail reloads 1.0f/0.0f fresh here (the
-             * SetVec3/SetupActorFogCurveParams calls above clobber volatile FP
+             * SetVec3/UpdateSceneViewProjection calls above clobber volatile FP
              * regs, so the earlier args' registers can't survive across
              * them) but then caches each ONE load and reuses it for all 3
              * (1.0) / 6 (0.0) stores of this identity-matrix-shaped block

@@ -54,7 +54,7 @@
 #include <dolphin/gx.h>
 #include "game/AllocNextZeroedTableEntry.h"
 #include "game/fn_80134D70.h"
-#include "game/SetupActorFogCurveParams.h"
+#include "game/UpdateSceneViewProjection.h"
 #include "game/fn_800AD458.h"
 #include "game/fn_8013AFCC.h"
 #include "game/AllocAndInitAabbObject.h"
@@ -844,7 +844,7 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
     fn_800B2058(scene->actorPool);
     fn_8012D48C(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
                 g_resolvedCourseHandle.field14C);
-    SetupActorFogCurveParams(scene->activeView);
+    UpdateSceneViewProjection(scene->activeView);
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
 }
@@ -867,7 +867,7 @@ static inline void InitSceneView(SceneView *view) {
     fn_8012D48C(view, 0, 0x00FFFFFF, 0.01f, 1000.0f);
     fn_8012D284(view);
     fn_8012D274((f32 *) view, 0.0f, 0.0f, -5.0f);
-    SetupActorFogCurveParams(view);
+    UpdateSceneViewProjection(view);
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &up);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
     fn_800BDA6C(view);

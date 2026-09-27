@@ -15,7 +15,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/SetVec3.h"
-#include "game/SetupActorFogCurveParams.h"
+#include "game/UpdateSceneViewProjection.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/ScreenFadeOverlay.h"
@@ -105,7 +105,7 @@ extern const f32 lbl_8029E088;
  * is never reloaded from `lbl_8029E034` between the 2 uses), then writes
  * 9 more float fields (+0xC/+0x10/+0x14/+0x18/+0x1C/+0x20/+0x24/+0x28/
  * +0x2C, alternating between 2 fixed constants) plus a 10th at +0x164
- * and a final `SetupActorFogCurveParams(gameContext)` call.
+ * and a final `UpdateSceneViewProjection(gameContext)` call.
  *
  * Finishes with `SetSyncDvdRead()`, a fade from opaque to transparent
  * black on g_screenFadeOverlay (colors from `lbl_8014A2C0`, see
@@ -194,7 +194,7 @@ void InitGashaponState(void) {
     *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;
     SetVec3(gameContext, scrollPitch, lbl_8029E078, -1.4f);
     *(f32 *) ((u8 *) gameContext + 0x164) = 0.9599311f;
-    SetupActorFogCurveParams(gameContext);
+    UpdateSceneViewProjection(gameContext);
     {
         /* Retail caches BOTH of these constants in 1 register each,
          * reused 3x (v088) / 6x (v034) - confirmed via disasm (only 2

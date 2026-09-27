@@ -275,88 +275,51 @@ void fn_8012D284(void *arg0) {
 /**
  * @note Address: 0x8012D2B4
  * @note Size: 0x1D8
- * @note Match: 91.77% (fuzzy)
+ * @note Match: 95.97% (fuzzy)
  *
- * Confirmed caller: InitPicwickState (game/PicwickState.c), which
- * passes its own scene's `+0xC` sub-object (`player`) as `actor`
- * right after setting several of that object's own fields (+0xC..+0x2C)
- * itself - so this is very likely a per-actor fog/curve-parameter setup
- * routine that runs once at init, given the SetRenderOption(FOG_NEAR_Z/
- * FOG_FAR_Z) calls at the end (both driven straight from `actor`'s own
- * +0x168/+0x16C fields). Derives a sin/cos pair twice via SinCosPoly
- * (once from `actor+0x164` scaled by a shared constant, once from an
- * angle re-derived from the first pair and `actor+0x160`) to fan out
- * into 2 runs of "far"/"near" float quads at +0x190../+0x1D8 (probably a
- * camera/fog cone's basis vectors, exact meaning unconfirmed), zeroes a
- * 0x40-byte block at +0x270, then fills 5 more floats at +0x270/+0x284/
- * +0x298/+0x29C/+0x2A8 from `actor`'s own +0x160/+0x168/+0x16C fields
- * via TanPoly (unconfirmed helper, likely another trig/curve
- * function given the surrounding shape) and the already-landed
- * SinPoly. Real struct/field names beyond
- * "fog near/far Z" are unconfirmed.
+ * Rebuilds `view`'s projection: the six camera-space frustum planes (the
+ * top/bottom pair from half of fovY, the left/right pair from the matching
+ * horizontal half-angle, then near and far), the perspective matrix, and
+ * the fog range, which is the view's near/far distances.
  *
- * Confirmed via m2c + ground-truth disasm cross-check
- * (build/GKREB2/asm/auto_01_8012D284_text.s): SinPoly takes one
- * argument - m2c had over-guessed 4, picking up float registers still
- * live from earlier stores.
- *
- * ArcTanPoly's real 2nd parameter is fake (see game/ArcTanPoly.c's own
- * doc comment) - the real source here is `angle = ArcTanPoly(angle);`,
- * whose return value (still live in f1) feeds the following
- * `SinCosPoly(&sinVal, &cosVal, angle)` call directly, matching
- * retail's own register reuse exactly instead of the previous fake-
- * 2nd-argument call plus a stale pre-call `angle` reload.
+ * NonMatching: retail's inlined BuildPerspectiveMtx44 keeps one more
+ * value in a saved FPR (f27-f31 rather than f28-f31).
  */
-void SetupActorFogCurveParams(void *actor) {
-/* real return type/usage unconfirmed - this call's own result is unused */
-/* still auto-blob passthrough, not independently landed */
+void UpdateSceneViewProjection(SceneView *view) {
+    f32 s;
+    f32 c;
+    f32 zero = 0.0f;
 
+    SinCosPoly(&s, &c, view->fovY * 0.5f);
+    view->cameraPlanes[1].normal.x = zero;
+    view->cameraPlanes[1].normal.y = -c;
+    view->cameraPlanes[1].normal.z = s;
+    view->cameraPlanes[1].d = zero;
+    view->cameraPlanes[3].normal.x = zero;
+    view->cameraPlanes[3].normal.y = c;
+    view->cameraPlanes[3].normal.z = s;
+    view->cameraPlanes[3].d = zero;
 
-    f32 sinVal;
-    f32 cosVal;
-    f32 angle;
-    f32 negNearZ;
-    f32 k90;
+    SinCosPoly(&s, &c, ArcTanPoly(s / (view->aspect * c)));
+    view->cameraPlanes[0].normal.x = -c;
+    view->cameraPlanes[0].normal.y = zero;
+    view->cameraPlanes[0].normal.z = s;
+    view->cameraPlanes[0].d = zero;
+    view->cameraPlanes[2].normal.x = c;
+    view->cameraPlanes[2].normal.y = zero;
+    view->cameraPlanes[2].normal.z = s;
+    view->cameraPlanes[2].d = zero;
+    view->cameraPlanes[4].normal.x = zero;
+    view->cameraPlanes[4].normal.y = zero;
+    view->cameraPlanes[4].normal.z = 1.0f;
+    view->cameraPlanes[4].d = -view->nearZ;
+    view->cameraPlanes[5].normal.x = zero;
+    view->cameraPlanes[5].normal.y = zero;
+    view->cameraPlanes[5].normal.z = -1.0f;
+    view->cameraPlanes[5].d = view->farZ;
 
-    k90 = 0.0f;
+    BuildPerspectiveMtx44(view->projMtx, view->fovY, view->aspect, view->nearZ, view->farZ);
 
-    SinCosPoly(&sinVal, &cosVal, M2C_FIELD(actor, f32 *, 0x164) * 0.5f);
-    M2C_FIELD(actor, f32 *, 0x190) = k90;
-    M2C_FIELD(actor, f32 *, 0x194) = -cosVal;
-    M2C_FIELD(actor, f32 *, 0x198) = sinVal;
-    M2C_FIELD(actor, f32 *, 0x19C) = k90;
-    M2C_FIELD(actor, f32 *, 0x1B0) = k90;
-    M2C_FIELD(actor, f32 *, 0x1B4) = cosVal;
-    M2C_FIELD(actor, f32 *, 0x1B8) = sinVal;
-    M2C_FIELD(actor, f32 *, 0x1BC) = k90;
-
-    angle = sinVal / (M2C_FIELD(actor, f32 *, 0x160) * cosVal);
-    angle = ArcTanPoly(angle);
-
-    SinCosPoly(&sinVal, &cosVal, angle);
-    M2C_FIELD(actor, f32 *, 0x180) = -cosVal;
-    M2C_FIELD(actor, f32 *, 0x184) = k90;
-    M2C_FIELD(actor, f32 *, 0x188) = sinVal;
-    M2C_FIELD(actor, f32 *, 0x18C) = k90;
-    M2C_FIELD(actor, f32 *, 0x1A0) = cosVal;
-    M2C_FIELD(actor, f32 *, 0x1A4) = k90;
-    M2C_FIELD(actor, f32 *, 0x1A8) = sinVal;
-    M2C_FIELD(actor, f32 *, 0x1AC) = k90;
-    M2C_FIELD(actor, f32 *, 0x1C0) = k90;
-    M2C_FIELD(actor, f32 *, 0x1C4) = k90;
-    M2C_FIELD(actor, f32 *, 0x1C8) = 1.0f;
-
-    negNearZ = -M2C_FIELD(actor, f32 *, 0x168);
-    M2C_FIELD(actor, f32 *, 0x1CC) = negNearZ;
-    M2C_FIELD(actor, f32 *, 0x1D0) = k90;
-    M2C_FIELD(actor, f32 *, 0x1D4) = k90;
-    M2C_FIELD(actor, f32 *, 0x1D8) = -1.0f;
-    M2C_FIELD(actor, f32 *, 0x1DC) = M2C_FIELD(actor, f32 *, 0x16C);
-
-    BuildPerspectiveMtx44((f32 (*)[4]) ((u8 *) actor + 0x270), M2C_FIELD(actor, f32 *, 0x164),
-                          M2C_FIELD(actor, f32 *, 0x160), M2C_FIELD(actor, f32 *, 0x168),
-                          M2C_FIELD(actor, f32 *, 0x16C));
-
-    SetRenderOption(RENDER_OPTION_FOG_NEAR_Z, M2C_FIELD(actor, u32 *, 0x168));
-    SetRenderOption(RENDER_OPTION_FOG_FAR_Z, M2C_FIELD(actor, u32 *, 0x16C));
+    SetRenderOption(RENDER_OPTION_FOG_NEAR_Z, *(u32 *) &view->nearZ);
+    SetRenderOption(RENDER_OPTION_FOG_FAR_Z, *(u32 *) &view->farZ);
 }

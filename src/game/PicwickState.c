@@ -13,7 +13,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/SetupActorFogCurveParams.h"
+#include "game/UpdateSceneViewProjection.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/ResetScene.h"
 #include "game/fn_800AD458.h"
@@ -162,7 +162,7 @@ void ExitPicwickState(void) {
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
  * alone. All function calls (GameHeapAlloc/memset/FadeUpPicwickOverlay x3/
  * ResetScene/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
- * SetSyncDvdRead/SetVec3/SetupActorFogCurveParams/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
+ * SetSyncDvdRead/SetVec3/UpdateSceneViewProjection/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/SetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
  * `lbl_8029DBB8`/`lbl_8029DBC0` magic-double-bias-constant naming gap as
@@ -538,7 +538,7 @@ void InitPicwickState(void) {
     M2C_FIELD(player, s8 *, 0x2F0) = 0;
     SetVec3(player, lbl_8029DBB0, lbl_8029DBE0, lbl_8029DBE4);
     M2C_FIELD(player, f32 *, 0x164) = lbl_8029DBE8;
-    SetupActorFogCurveParams(player);
+    UpdateSceneViewProjection(player);
     {
     f32 origin = lbl_8029DBA8;
     f32 scale = lbl_8029DBB0;
