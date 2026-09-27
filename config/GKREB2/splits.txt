@@ -1160,6 +1160,9 @@ game/ResetLevelExitGlobalsGroupA.c:
 game/MaybeInitActorCollisionShapeAndLevelExitCallback.c:
 	.text       start:0x80086658 end:0x800867B0
 
+game/fn_800867B0.c:
+	.text       start:0x800867B0 end:0x8008699C
+
 game/fn_800869F8.c:
 	.text       start:0x8008699C end:0x80086A24
 
