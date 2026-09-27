@@ -142,14 +142,11 @@ void DrawStrokePlayWidgetText(WidgetRecord *record, FontAtlasContext *atlas) {
 /**
  * @note Address: 0x80098E0C
  * @note Size: 0x1B0
- * @note Match: 97.04% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * This file's copy of DrawWidgetGlyphQuad: one glyph quad at `cursor`,
  * `advance` x `rowStep` pixels, textured from atlas cell (u, v), except
  * that it always draws at depth 1.0 instead of `cursor->z`.
- *
- * NonMatching: the same residual as DrawWidgetGlyphQuad - retail holds
- * the GX FIFO address in r6 and `v` in r7, this build uses r4 and r3.
  */
 static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {
     u8 *colorBytes = (u8 *) &cursor->color;

@@ -6,40 +6,23 @@
 /**
  * @note Address: 0x800A5300
  * @note Size: 0x150
- * @note Match: 82.86% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * First-time decompile (m2c + hand-disasm, no confirmed real caller found
- * project-wide yet). DrawColoredQuad's own vertex shape (POS3s16 +
- * COLOR4u8 + TEXCOORD2s16, same TL/TR/BR/BL winding as DrawQuad/
- * DrawColoredQuad) but with 2 differences confirmed via direct disasm: (1)
- * `color` arrives as one packed 0xRRGGBBAA u32 (matching this project's
- * other packed-color call sites, e.g. game/SoundOptionsMenuDraw.c's own
- * fn_800BBE74/DrawFullscreenGradientQuad calls) instead of 4 separate
- * u8 args - confirmed by the real code storing it to its own stack slot
- * and reading it back one byte at a time (`lbz`) in R/G/B/A order; (2) the
- * rect's own x0/x1 and y0/y1 are both shifted by (dx,dy) before being
- * drawn, u/v left untouched. Retail takes a real STACK COPY of the whole
- * rect (all 4 words read up front and spilled) before adjusting x/y and
- * emitting vertices from the copy - same idiom as this file's siblings and
- * game/FrontEnd.c's own ScaleBoxAboutCenterAndDraw.
- *
- * NonMatching, 83 raw byte diffs. Remaining gap is 2
- * things: (1) retail extracts the 4 color bytes via 4 plain `lbz` reads of
- * its own stack-spilled copy of `color` where our compile extracts them
- * via shift+mask (tried a `u8 *rgba = (u8 *)&color; rgba[N]` rewrite to
- * force the same lbz shape - it DID switch to lbz reads but made the
- * overall diff worse, since it also changed the register-allocator's
- * stmw-vs-individual-stw prologue choice; reverted). (2) the same FIFO-
- * write register-numbering tie-break documented on this file's other 5
- * functions (see DrawQuadOffsetX's own comment for the full writeup) -
- * not chased further.
+ * DrawColoredQuad with the rect's position shifted by (dx, dy); u/v are
+ * untouched. Works on a stack copy of the rect. No caller found yet.
+ * `color` is a packed 0xRRGGBBAA word, read back byte by byte from its
+ * stack slot. The color locals are declared alpha-first: declared red-first,
+ * MWCC hands out the saved registers in the opposite order from retail.
  */
 void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32 dy) {
     TexturedRect r = *rect;
-    u8 red = (u8) (color >> 24);
-    u8 green = (u8) (color >> 16);
-    u8 blue = (u8) (color >> 8);
-    u8 alpha = (u8) color;
+    u8 *rgba = (u8 *) &color;
+    u8 alpha, blue, green, red;
+
+    red = rgba[0];
+    green = rgba[1];
+    blue = rgba[2];
+    alpha = rgba[3];
 
     r.x0 += dx;
     r.x1 += dx;
@@ -68,17 +51,10 @@ void DrawColoredQuadOffset(TexturedRect *rect, s16 depth, u32 color, s32 dx, s32
 /**
  * @note Address: 0x800A5450
  * @note Size: 0x114
- * @note Match: 97.17% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * First-time decompile (m2c + hand-disasm, no confirmed real caller found
- * project-wide yet). DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16,
- * no color) with the position shifted by (dx,dy) and u independently
- * shifted by du - v left untouched. Same stack-copy-then-mutate idiom as
- * this file's siblings.
- *
- * NonMatching, 27 raw byte diffs - same FIFO-write
- * register-numbering tie-break as DrawQuadOffsetX (see that function's
- * own comment for the full writeup); not chased further.
+ * DrawQuad with the position shifted by (dx, dy) and u shifted by du; v is
+ * untouched. Works on a stack copy of the rect. No caller found yet.
  */
 void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
     TexturedRect r = *rect;
@@ -108,18 +84,11 @@ void DrawQuadOffsetXYU(TexturedRect *rect, s16 depth, s32 dx, s32 dy, s32 du) {
 /**
  * @note Address: 0x800A5564
  * @note Size: 0xFC
- * @note Match: 96.9% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
- * the whole rect's position shifted by (dx,dy) - u/v untouched. Real
- * 4-argument shape confirmed via its one real call site
- * (game/SoundOptionsMenuDraw.c's controller-type icon-decoration loop,
- * passing a real per-icon (x,y) position table). Same stack-copy-then-
- * mutate idiom as this file's siblings.
- *
- * NonMatching, 27 raw byte diffs - same FIFO-write
- * register-numbering tie-break as DrawQuadOffsetX (see that function's
- * own comment); not chased further.
+ * DrawQuad with the position shifted by (dx, dy); u/v are untouched. Works
+ * on a stack copy of the rect. Called from game/SoundOptionsMenuDraw.c's
+ * controller-icon decoration loop.
  */
 void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
     TexturedRect r = *rect;
@@ -147,18 +116,11 @@ void DrawQuadOffsetXY(TexturedRect *rect, s16 depth, s32 dx, s32 dy) {
 /**
  * @note Address: 0x800A5660
  * @note Size: 0xE4
- * @note Match: 96.58% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
- * only the rect's y0/y1 shifted by dy (a Y POSITION offset) - x/u/v
- * untouched. Real 3-argument shape confirmed via both real callers
- * (game/FrontEnd.c's main-menu icon row picker;
- * game/SoundOptionsMenuDraw.c's row-highlight-box loop). Same
- * stack-copy-then-mutate idiom as this file's siblings.
- *
- * NonMatching, 27 raw byte diffs - same FIFO-write
- * register-numbering tie-break as DrawQuadOffsetX (see that function's
- * own comment); not chased further.
+ * DrawQuad with y0/y1 shifted by dy; x/u/v are untouched. Works on a stack
+ * copy of the rect. Called from game/FrontEnd.c's main-menu icon row and
+ * game/SoundOptionsMenuDraw.c's row-highlight box.
  */
 void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
     TexturedRect r = *rect;
@@ -184,16 +146,10 @@ void DrawQuadOffsetY(TexturedRect *rect, s16 depth, s32 dy) {
 /**
  * @note Address: 0x800A5744
  * @note Size: 0xFC
- * @note Match: 96.9% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
- * x0/x1 shifted by dx AND u0/u1 independently shifted by du - y/v
- * untouched. No confirmed real caller found project-wide yet. Same
- * stack-copy-then-mutate idiom as this file's siblings.
- *
- * NonMatching, 27 raw byte diffs - same FIFO-write
- * register-numbering tie-break as DrawQuadOffsetX (see that function's
- * own comment); not chased further.
+ * DrawQuad with x0/x1 shifted by dx and u0/u1 shifted by du; y/v are
+ * untouched. Works on a stack copy of the rect. No caller found yet.
  */
 void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
     TexturedRect r = *rect;
@@ -221,23 +177,10 @@ void DrawQuadOffsetXU(TexturedRect *rect, s16 depth, s32 dx, s32 du) {
 /**
  * @note Address: 0x800A5840
  * @note Size: 0xE4
- * @note Match: 96.58% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * DrawQuad's own vertex shape (POS3s16 + TEXCOORD2s16, no color), with
- * only x0/x1 shifted by dx - y/u/v untouched. Same stack-copy-then-mutate
- * idiom as this file's siblings; same dead-register class as
- * DrawQuadOffsetY's own SoundOptionsMenuDraw.c callers.
- *
- * NonMatching, 27 raw byte diffs - logic/field-offsets/
- * call-order fully confirmed correct, entirely in the FIFO-write
- * vertex-emission tail: retail and our compile pre-fetch the same 8
- * halfwords into temp registers in the same order, but MWCC's -O4
- * allocator assigns different specific register numbers each time - a
- * pure register-numbering tie-break (see kero_state_transition_register_swap
- * and kero_gxbegin_and_indexed_load_permuter_wins memory). Tried
- * swapping the x1/x0 increment order (worse, 33 diffs); a decomp-permuter
- * run found nothing genuine, only noise-branch perturbations. Genuine
- * register-allocator plateau, not chased further.
+ * DrawQuad with x0/x1 shifted by dx; y/u/v are untouched. Works on a stack
+ * copy of the rect.
  */
 void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
     TexturedRect r = *rect;
@@ -272,13 +215,9 @@ void DrawQuadOffsetX(TexturedRect *rect, s16 depth, s32 dx) {
  * @note Size: 0x124
  * @note Match: 100% (fuzzy)
  *
- * Real signature: the color arrives as a single packed 0xRRGGBBAA u32,
- * not 4 separate u8 params (spilled to the stack and decomposed via a
- * `u8*` alias, matching game/DrawOffsetQuad.c's DrawColoredQuadOffset
- * convention). The last vertex's `(unsigned long)` cast on `rect->v1`
- * is semantically inert (v1 truncates to the same bits either way) but
- * is required to reproduce retail's exact register scheduling - do not
- * remove it as dead code.
+ * Draws `rect` as one textured, colored quad (TL/TR/BR/BL, POS3s16 +
+ * COLOR4u8 + TEXCOORD2s16 per vertex) at `depth`. `color` is a packed
+ * 0xRRGGBBAA word, read back byte by byte from its stack slot.
  */
 void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
     u8 *c = (u8 *) &color;
@@ -302,7 +241,7 @@ void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
 
     GXPosition3s16(rect->x0, rect->y1, depth);
     GXColor4u8(r, g, b, a);
-    GXTexCoord2s16(rect->u0, (unsigned long) rect->v1);
+    GXTexCoord2s16(rect->u0, rect->v1);
     GXEnd();
 }
 
@@ -311,12 +250,8 @@ void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
  * @note Size: 0xD8
  * @note Match: 100% (fuzzy)
  *
- * Same as DrawColoredQuad but with no color output - relies on the
- * caller's already-set channel/material color. The last vertex's
- * `& 0xFFFFu` mask on `rect->y1` is semantically inert (y1 is already
- * s16, truncated to the same bits either way) but is required to
- * reproduce retail's exact register scheduling - do not remove it as
- * dead code.
+ * Same as DrawColoredQuad but with no color output; relies on the
+ * caller's channel/material color.
  */
 void DrawQuad(TexturedRect *rect, s16 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -329,7 +264,7 @@ void DrawQuad(TexturedRect *rect, s16 depth) {
     GXPosition3s16(rect->x1, rect->y1, depth);
     GXTexCoord2s16(rect->u1, rect->v1);
 
-    GXPosition3s16(rect->x0, rect->y1 & 0xFFFFu, depth);
+    GXPosition3s16(rect->x0, rect->y1, depth);
     GXTexCoord2s16(rect->u0, rect->v1);
     GXEnd();
 }

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
 
-u8 *GetGlyphTableEntry(FontAtlasContext *atlas, s32 charCode);
+GlyphTableEntry *GetGlyphTableEntry(FontAtlasContext *atlas, s32 charCode);
 
 #endif

@@ -49,7 +49,7 @@ s32 fn_8008A8B4(void *owner, f32 *channel, f32 dt) {
 /**
  * @note Address: 0x8008A920
  * @note Size: 0x2D4
- * @note Match: 97.04% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Draws every revealed glyph as one quad, left to right from (x, y).
  * Each quad's left edge takes its own glyph's color and its right edge
@@ -135,7 +135,7 @@ void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
         if (tw->timer >= tw->charInterval) {
             do {
                 s32 c;
-                u8 *entry;
+                GlyphTableEntry *entry;
 
                 tw->timer -= tw->charInterval;
                 c = (u8) tw->text[tw->textIndex++];
@@ -150,13 +150,13 @@ void UpdateTypewriterText(TypewriterText *tw, f32 dt) {
                     s16 v;
 
                     glyph = &tw->glyphs[tw->glyphCount++];
-                    u = ((*(u16 *) entry >> 4) & 0xFFF) * font->atlasCellWidth;
-                    v = ((*(u32 *) entry >> 8) & 0xFFF) * font->atlasCellHeight;
+                    u = entry->u * font->atlasCellWidth;
+                    v = entry->v * font->atlasCellHeight;
                     glyph->u0 = u;
                     glyph->v0 = v;
-                    glyph->u1 = u + entry[3] * font->atlasCellWidth;
+                    glyph->u1 = u + entry->advance * font->atlasCellWidth;
                     glyph->v1 = v + font->unk2A;
-                    glyph->advance = entry[3];
+                    glyph->advance = entry->advance;
                     glyph->color = tw->color;
                     glyph->alpha = startAlpha;
                 }

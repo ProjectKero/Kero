@@ -13,25 +13,24 @@ typedef struct GlyphTableEntry {
     u32 advance : 8;
 } GlyphTableEntry;
 
-/* Real per-glyph metrics: {u,v} texture-atlas cell origin (already scaled
- * by cell width/height) plus the glyph's own screen-space advance width.
- * Shared by every LayoutText-family function and their DrawGlyphParams
- * consumers - confirmed identical layout in both LayoutText (game/
- * Message.c) and LayoutTextLine (game/DrawText.c). */
+/* One laid-out glyph: its texture-atlas origin {u, v} (already scaled by
+ * the atlas cell size) and its screen-space advance width. Filled by
+ * LayoutText/LayoutTextLine. */
 typedef struct GlyphMetric {
-    s16 unk0;
-    s16 unk2;
+    s16 u;
+    s16 v;
     s16 advance;
 } GlyphMetric;
 
-/* Real shared per-string layout output: font cell size (unk0=width,
- * unk4=height) plus 2 signed scale/flip factors (unk8/unkA) applied to
- * glyph UVs - confirmed identical layout in both LayoutText and
- * LayoutTextLine. */
+/* Per-string layout output shared by LayoutText/LayoutTextLine and the
+ * glyph-quad emitters: the font's on-screen cell size, the atlas's
+ * texture-space width per pixel of advance (`atlasCellWidth`), and the
+ * texture-space offset from a glyph's top edge to its bottom edge (`unkA`,
+ * copied from FontAtlasContext.unk2A). */
 typedef struct DrawGlyphParams {
-    f32 unk0;
-    f32 unk4;
-    s16 unk8;
+    f32 cellWidth;
+    f32 cellHeight;
+    s16 atlasCellWidth;
     s16 unkA;
 } DrawGlyphParams;
 
@@ -47,19 +46,19 @@ typedef struct DrawGlyphParams {
  * textureId), and 2 files' worth of raw offset casts into the same global
  * under 2 different pointer types (`u8*`/`void*`) - consolidated here. */
 typedef struct FontAtlasContext {
-    u16 measureCellWidth;   /* +0x0: copied into DrawGlyphParams.unk0 as a float, LayoutTextLine's per-string measurement pass; also ResetFontAtlas's own atlasCellWidth-fixed-point-ratio numerator */
-    u16 measureCellHeight;  /* +0x2: copied into DrawGlyphParams.unk4 as a float; also ResetFontAtlas's own atlasCellHeight numerator */
+    u16 measureCellWidth;   /* +0x0: copied into DrawGlyphParams.cellWidth as a float, LayoutTextLine's per-string measurement pass; also ResetFontAtlas's own atlasCellWidth-fixed-point-ratio numerator */
+    u16 measureCellHeight;  /* +0x2: copied into DrawGlyphParams.cellHeight as a float; also ResetFontAtlas's own atlasCellHeight numerator */
     u8 pad4[0x6 - 0x4];     /* +0x4: unconfirmed */
     u16 sizingMode;         /* +0x6: ResetFontAtlas tests bit 0x80 of this field to pick between measureCellWidth/Height-scaled vs a fixed 1.0-in-2.14-fixed-point default when computing atlasCellWidth/unk2A/atlasCellHeight below - real meaning of the bit beyond that branch unconfirmed */
     u8 pad8[0xC - 0x8];     /* +0x8: unconfirmed */
-    u8 *glyphTable;         /* +0xC: per-glyph {u,v,advance}-packed lookup table, indexed by (charCode-base)*4, base = 0x20 or 0x40 depending on range */
+    GlyphTableEntry *glyphTable; /* +0xC: indexed by charCode - base, base = 0x20 or 0x40 depending on range */
     u8 pad10[0x18 - 0x10];  /* +0x10: unconfirmed */
     s32 fontTexIndex;       /* +0x18: the font texture's AddTexObjCacheEntry index, -1 if the cache was full */
     s32 textureId;          /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTextTexture */
     TexImageDesc *image;    /* +0x20: the font texture, a TexImageDesc followed by its pixels */
     u16 textureWidth;        /* +0x24: ResetFontAtlas's own atlasCellWidth-ratio denominator (measureCellWidth<<14)/textureWidth, or a fixed 0x4000/textureWidth default */
     u16 textureHeight;       /* +0x26: same as textureWidth but for atlasCellHeight/unk2A */
-    s16 atlasCellWidth;      /* +0x28: also copied into DrawGlyphParams.unk8; used directly to scale each glyph's UV in LayoutTextLine. Computed by ResetFontAtlas (see textureWidth's own comment). */
+    s16 atlasCellWidth;      /* +0x28: also copied into DrawGlyphParams.atlasCellWidth; used directly to scale each glyph's UV in LayoutTextLine. Computed by ResetFontAtlas (see textureWidth's own comment). */
     s16 unk2A;               /* +0x2A: copied into DrawGlyphParams.unkA - real meaning (scale? flip?) unconfirmed. Computed by ResetFontAtlas (see textureHeight's own comment). */
     s16 atlasCellHeight;     /* +0x2C: also used to scale each glyph's UV, NOT copied into DrawGlyphParams (unlike atlasCellWidth). Computed by ResetFontAtlas (see textureHeight's own comment). */
     u8 pad2E[0x30 - 0x2E];   /* +0x2E: unconfirmed, fills out the real 0x30-byte size */

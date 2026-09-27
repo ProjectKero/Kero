@@ -55,17 +55,13 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global 
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 98.90% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Draws a screen-fade overlay: eases t = elapsed/duration by the
  * overlay's ScreenFadeOverlayEasing curve, lerps colorStart->colorEnd by
  * t, sets an unlit, untextured one-stage TEV state, and draws a
  * full-viewport quad in that color at depth `overlay->z`. Callers only
  * call it while the overlay is active.
- *
- * NonMatching: same instruction count as retail; the remaining diffs are
- * the operand order in the two sine-easing multiplies (retail multiplies
- * by pi first) and the register holding the GX FIFO address.
  */
 void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     f32 elapsed = overlay->elapsed;

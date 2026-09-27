@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 DrawText(char *text, s32 colorArg, f32 scale, f32 centerX, f32 y);
+void DrawText(char *text, s32 colorArg, f32 scale, f32 centerX, f32 y);
 
 #endif

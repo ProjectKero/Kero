@@ -17,6 +17,7 @@
 #include "game/TextureCacheEntry.h"
 #include "game/BindTextRenderState.h"
 #include "game/DrawText.h"
+#include "game/PsVec.h"
 #include "game/LanguagePreviewStrings.h"
 #include "game/GetLanguage.h"
 #include "m2c_macros.h"
@@ -1745,27 +1746,9 @@ typedef s32 (*FrontEndPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds
  * itself had this as one small helper, inlined at each call site under
  * -O4 auto-inline.
  *
- * The center-and-scale math itself is real Gekko paired-single: {x0,y0}
- * and {x1,y1} are each loaded/stored as one paired-single vec2 (`psq_l`/
- * `psq_st`), `{centerX,centerY}` is subtracted from both via one more
- * paired load + `ps_sub`, and `scale` (a plain scalar) is multiplied back
- * in and `center` re-added via `ps_madds0` (which broadcasts scale's own
- * ps0 slot across both lanes) - m2c can't decode ps_* math (see
- * kero_ps_math_asm_blocks memory), hand-transcribed directly from disasm,
- * not derived from the plain-scalar C shape below.
- *
- * game/DrawText.c's own scale-about-pivot transform uses this exact same
- * `ps_sub`+`ps_madds0` formula (per-point `(p-pivot)*scale+pivot`), but
- * CONFIRMED NOT extractable into one shared callable function: factoring
- * just the 2-instruction single-point core out of this box's own 2-point
- * batch (tested directly via a real MWCC compile+rebuild+raw_bytes_match
- * pass) changes this function's own compiled instruction stream at this
- * exact call site even with the helper marked `static inline`/`-inline
- * auto` - MWCC does not reproduce the identical inlined shape once the
- * math is behind a separate function boundary, even a trivial 5-instruction
- * one. Kept as 2 independent, hand-transcribed asm islands per file
- * (matching each file's own real retail instruction order) rather than
- * risk a byte regression for the sake of tidiness.
+ * Both corners are scaled about the center with include/game/PsVec.h's
+ * ScalePointAboutPivot, the same helper game/DrawText.c uses to scale its
+ * glyph quads.
  */
 static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
     f32 centerX = 0.5f * (box->x0 + box->x1);
@@ -1775,25 +1758,8 @@ static inline void ScaleBoxAboutCenterAndDraw(FloatUvRect *box, f32 scale) {
     center[0] = centerX;
     center[1] = centerY;
 
-    {
-        register f32 *lo = &box->x0;
-        register f32 *hi = &box->x1;
-        register f32 *c = center;
-        register f32 s = scale;
-        register f32 hiXY, loXY, cXY;
-
-        asm {
-            psq_l loXY, 0(lo), 0, 0
-            psq_l hiXY, 0(hi), 0, 0
-            psq_l cXY, 0(c), 0, 0
-            ps_sub loXY, loXY, cXY
-            ps_sub hiXY, hiXY, cXY
-            ps_madds0 loXY, loXY, s, cXY
-            ps_madds0 hiXY, hiXY, s, cXY
-            psq_st loXY, 0(lo), 0, 0
-            psq_st hiXY, 0(hi), 0, 0
-        }
-    }
+    ScalePointAboutPivot(&box->x0, center, scale);
+    ScalePointAboutPivot(&box->x1, center, scale);
 
     DrawFloatUvRectQuad(box, 1.0f);
 }

@@ -7,86 +7,9 @@
 #include "game/game.h"
 #include "game/SetSlotOption.h"
 #include "game/LayoutText.h"
+#include "game/DrawTextGlyphs.h"
 
 extern FontAtlasContext *g_activeFontAtlas;
-
-/**
- * @note Address: 0x800BBF04
- * @note Size: 0x208
- * @note Match: 64.36% (fuzzy)
- *
- * A real, explicit-atlas sibling of game/Message.c's own
- * DrawGlyphQuads (not static - also called cross-TU from game/
- * InitTextRenderState.c) - same per-glyph POS3f32+COLOR4u8+TEXCOORD2s16
- * TL/TR/BR/BL vertex-emission loop (advancing `x` by each glyph's own
- * `advance` field, confirmed field-for-field identical against
- * DrawGlyphQuads's own glyphs->unk0/unk2/advance and
- * params->unk8/unk4/unkA usage), but binds its own texture via the
- * explicit `atlas` argument (BindTextTexture(atlas->textureId), matching
- * FontAtlasContext's own confirmed +0x1C field) and sets up a different,
- * simpler GX channel/slot-option state block itself (SetSlotOption/
- * SetTevOrderChannel/SetChannelParams) instead of relying on the
- * caller to have done so - unlike DrawGlyphQuads, whose caller
- * (DrawTextLine) does its own BindTextTexture+TevStageParam setup first.
- * `colorInt`'s 4 packed bytes are extracted the same way as
- * DrawGlyphQuads's own `union { s32 i; u8 b[4]; } color` idiom.
- *
- * NonMatching (121 raw word diffs, 528 vs retail's 520 bytes): retail
- * re-reads each of r/g/b/a from `color`'s own stack memory at every
- * GXColor4u8() call instead of keeping them live in 3 saved registers
- * across the whole loop (retail's real prologue: 3 individual `stw`,
- * ours: one 4-register `stmw`) - tried inlining `color.b[N]` directly
- * at each call site instead of hoisting r/g/b/a locals, which regressed
- * further (528 -> 544 bytes); not chased further.
- */
-void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth) {
-    union {
-        s32 i;
-        u8 b[4];
-    } color;
-    u8 r, g, b, a;
-    f32 curX;
-    s32 i;
-
-    color.i = colorInt;
-    r = color.b[0];
-    g = color.b[1];
-    b = color.b[2];
-    a = color.b[3];
-
-    BindTextTexture(atlas->textureId);
-    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
-    SetChannelParams(0, 8, 1);
-    SetTevOrderChannel(0, 4);
-    FlushChannelState();
-
-    GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
-
-    curX = x;
-    for (i = 0; i < count; i++, glyphs++) {
-        f32 nextX = curX + (f32) glyphs->advance;
-
-        GXPosition3f32(curX, y, depth);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0, glyphs->unk2);
-
-        GXPosition3f32(nextX, y, depth);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0 + glyphs->advance * params->unk8, glyphs->unk2);
-
-        GXPosition3f32(nextX, y + params->unk4, depth);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0 + glyphs->advance * params->unk8, glyphs->unk2 + params->unkA);
-
-        GXPosition3f32(curX, y + params->unk4, depth);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0, glyphs->unk2 + params->unkA);
-
-        curX = nextX;
-    }
-    GXEnd();
-}
 
 /**
  * @note Address: 0x800BBE74
@@ -95,7 +18,7 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
  *
  * A float-coordinate sibling of DrawTextLine (game/Message.c): lays
  * out `text` via LayoutText, then delegates the actual glyph emission
- * to DrawGlyphQuadsForAtlas above. Real 5-argument (color, text, x, y,
+ * to DrawGlyphQuadsForAtlas below. Real 5-argument (color, text, x, y,
  * scale) signature - callers also pass a dead 3rd "styleId" argument
  * that retail clobbers with a stack-buffer address before ever
  * reading it.
@@ -109,4 +32,59 @@ void DrawTextGlyphs(u32 colorInt, char *text, f32 x, f32 y, f32 scale) {
     if (count != 0) {
         DrawGlyphQuadsForAtlas(atlas, &params, colorInt, glyphs, count, x, y, scale);
     }
+}
+
+/**
+ * @note Address: 0x800BBF04
+ * @note Size: 0x208
+ * @note Match: 100% (fuzzy)
+ *
+ * The explicit-atlas sibling of game/Message.c's DrawGlyphQuads (called
+ * by DrawTextGlyphs above and by the not-yet-decompiled fn_800BBD58): the
+ * same per-glyph POS3f32 + COLOR4u8 + TEXCOORD2s16 quad loop, advancing
+ * `x` by each glyph's `advance`, but it binds `atlas`'s texture and sets up
+ * its own slot/channel/TEV state first instead of relying on the caller.
+ * The four color bytes are read straight out of `colorInt`'s stack slot.
+ *
+ * NonMatching only because its .sdata2 int-to-float constant belongs to a
+ * pool this file doesn't own; the code is byte-identical.
+ */
+void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s32 colorInt, GlyphMetric *glyphs, s32 count, f32 x, f32 y, f32 depth) {
+    u8 *colorBytes = (u8 *) &colorInt;
+    s32 i;
+
+    BindTextTexture(atlas->textureId);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetChannelParams(0, 8, 1);
+    SetTevOrderChannel(0, 4);
+    FlushChannelState();
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
+
+    for (i = 0; i < count; i++) {
+        s16 u = glyphs[i].u;
+        s16 v = glyphs[i].v;
+        s16 advance = glyphs[i].advance;
+        s16 uWidth = advance * params->atlasCellWidth;
+
+        GXPosition3f32(x, y, depth);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u, v);
+
+        GXPosition3f32(x + advance, y, depth);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u + uWidth, v);
+
+        GXPosition3f32(x + advance, y + params->cellHeight, depth);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u + uWidth, v + params->unkA);
+
+        GXPosition3f32(x, y + params->cellHeight, depth);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u, v + params->unkA);
+
+        x += advance;
+    }
+    GXEnd();
 }

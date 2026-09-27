@@ -15,56 +15,44 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
 /**
  * @note Address: 0x800CE25C
  * @note Size: 0x1C4
- * @note Match: 74.39% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * NOT static despite the local-looking name - CONFIRMED called cross-TU
- * from game/InitTextRenderState.c's own real disasm (`bl
- * DrawGlyphQuads` resolves to this exact address, symbols.txt), a
- * genuine wrong-linkage bug in this file's original port, fixed here.
- * See DrawTextLine/DrawTextLineById below for this cluster's own
- * "measure, set up GX state, then emit quads" callers, and game/
- * DrawTextGlyphs.c's DrawGlyphQuadsForAtlas for the explicit-atlas
- * sibling that does its own GX setup instead of relying on the caller.
+ * Emits one GX_QUADS textured, colored quad per glyph, starting at
+ * (fx, fy) and advancing fx by each glyph's `advance`. Called from
+ * DrawTextLine/DrawTextLineById below (which bind the texture and set up
+ * the TEV state first) and from game/InitTextRenderState.c. `fc` is
+ * unused. See game/DrawTextGlyphs.c's DrawGlyphQuadsForAtlas for the
+ * sibling that does its own GX setup.
  */
 void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
-    union {
-        s32 i;
-        u8 b[4];
-    } color;
-    u8 r, g, b, a;
-    f32 curX;
+    u8 *colorBytes = (u8 *) &colorInt;
     s32 i;
 
     FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
 
-    color.i = colorInt;
-    r = color.b[0];
-    g = color.b[1];
-    b = color.b[2];
-    a = color.b[3];
+    for (i = 0; i < count; i++) {
+        s16 u = glyphs[i].u;
+        s16 v = glyphs[i].v;
+        s16 advance = glyphs[i].advance;
 
-    curX = fx;
-    for (i = 0; i < count; i++, glyphs++) {
-        f32 nextX = curX + (f32) glyphs->advance;
+        GXPosition3f32(fx, fy, 1.0f);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u, v);
 
-        GXPosition3f32(curX, fy, 1.0f);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0, glyphs->unk2);
+        GXPosition3f32(fx + advance, fy, 1.0f);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u + advance * params->atlasCellWidth, v);
 
-        GXPosition3f32(nextX, fy, 1.0f);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0 + glyphs->advance * params->unk8, glyphs->unk2);
+        GXPosition3f32(fx + advance, fy + params->cellHeight, 1.0f);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u + advance * params->atlasCellWidth, v + params->unkA);
 
-        GXPosition3f32(nextX, fy + params->unk4, 1.0f);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0 + glyphs->advance * params->unk8, glyphs->unk2 + params->unkA);
+        GXPosition3f32(fx, fy + params->cellHeight, 1.0f);
+        GXColor4u8(colorBytes[0], colorBytes[1], colorBytes[2], colorBytes[3]);
+        GXTexCoord2s16(u, v + params->unkA);
 
-        GXPosition3f32(curX, fy + params->unk4, 1.0f);
-        GXColor4u8(r, g, b, a);
-        GXTexCoord2s16(glyphs->unk0, glyphs->unk2 + params->unkA);
-
-        curX = nextX;
+        fx += advance;
     }
     GXEnd();
 }
@@ -120,7 +108,7 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
  *
  * Same as DrawTextLine above but looks up its text via `textId`
  * (LayoutText's ID-based overload) instead of a raw string, and forwards
- * `params.unk0` (LayoutText's own output) as DrawGlyphQuads's unused
+ * `params.cellWidth` (LayoutText's own output) as DrawGlyphQuads's unused
  * `fc` argument instead of a caller-supplied value.
  *
  * NonMatching by the exact same 1-relocation int-to-double-bias-constant
@@ -142,7 +130,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, params.unk0);
+        DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, params.cellWidth);
     }
 }
 

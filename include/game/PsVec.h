@@ -110,6 +110,22 @@ inline void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k, regi
 #endif // clang-format on
 }
 
+/* p = (p - pivot) * k + pivot, for one {x, y} pair */
+inline void ScalePointAboutPivot(register f32 *p, register f32 *pivot, register f32 k) {
+    register f32 xy;
+    register f32 pivotXY;
+
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        psq_l     xy, 0(p), 0, 0
+        psq_l     pivotXY, 0(pivot), 0, 0
+        ps_sub    xy, xy, pivotXY
+        ps_madds0 xy, xy, k, pivotXY
+        psq_st    xy, 0(p), 0, 0
+    }
+#endif // clang-format on
+}
+
 inline f32 DotVec(register Vec *a, register Vec *b) {
     register f32 axy;
     register f32 az;

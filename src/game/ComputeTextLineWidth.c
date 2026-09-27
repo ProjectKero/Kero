@@ -21,7 +21,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  */
 s32 ComputeTextLineWidth(const char *str) {
     FontAtlasContext *atlas = g_activeFontAtlas;
-    u8 *table;
+    GlyphTableEntry *table;
     s32 c;
     s32 width;
 
@@ -36,7 +36,7 @@ s32 ComputeTextLineWidth(const char *str) {
             table = atlas->glyphTable;
             if (table != NULL) {
                 s32 base = (c < 0x80) ? 0x20 : 0x40;
-                u8 advance = table[(c - base) * 4 + 3];
+                u8 advance = table[c - base].advance;
                 if (advance != 0) {
                     width += advance;
                 }
