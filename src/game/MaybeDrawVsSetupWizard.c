@@ -83,15 +83,6 @@ extern f32 lbl_8029E44C;
 extern f32 lbl_8029E450;
 extern f32 lbl_8029E454;
 
-/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
- * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick used throughout this project (e.g.
- * game/TestPointWithinScaledRadiusOfAabb.c's own identically-named/shaped TableEntry8). */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /* Same "resolve a render-slot handle's own message/font texture id, then
  * BindTextTexture it" idiom as game/fn_80006AA4.c's own documented
  * `BindTextTexture(*(u16*)(sub+0x2E))` - `slotIndex` here is always a
@@ -100,8 +91,7 @@ typedef struct {
 static void BindSlotMessageTexture(s32 slotIndex) {
     u8 *slot = (u8 *) g_renderSlotHandleTable[slotIndex];
     u16 idx = *(u16 *) (slot + 0x14);
-    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-    u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+    u8 *entry = g_scene->shapeTable->entries[idx].shape;
 
     BindTextTexture(*(u16 *) (entry + 0x2e));
 }

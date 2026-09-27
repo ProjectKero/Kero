@@ -11,6 +11,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/Actor.h"
 
 extern void *g_currentSaveSlot;
 
@@ -50,11 +51,10 @@ extern f32 lbl_8029E794; /* 255.0f */
  * expected to be codegen-neutral with retail's inlined copies.
  */
 static void BindMessageChannelTexture(s32 slotIdx) {
-    void *countHolder = (void *) g_renderSlotHandleTable[slotIdx];
-    u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-    void *item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
+    void *shape = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[slotIdx])->param2].shape;
+
     MaybeEnableBlendingB();
-    BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
+    BindTextTexture((s32) M2C_FIELD(shape, u16 *, 0x2E));
 }
 
 /**

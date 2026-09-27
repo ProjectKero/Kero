@@ -7,15 +7,6 @@
 #include "game/SharedConstants.h"
 
 
-/* 8-byte-stride table at g_scene->shapeTable; reading `+8` off a
- * given index lands on the NEXT slot's own first field - same
- * table[idx+1].field0 idiom as AccumulateSweepAgainstFaceRecordList.c/
- * TestPointWithinScaledRadiusOfAabb.c/fn_800B3C44.c. */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
@@ -90,7 +81,6 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
     Actor *actor = AllocActor(8, arg, -1);
     u8 kind = *(u8 *) ((u8 *) arg + 0x16);
     ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
-    TableEntry8 *table;
     u8 *entry;
     u8 *node;
     u16 count;
@@ -146,8 +136,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
         }
     }
 
-    table = (TableEntry8 *) g_scene->shapeTable;
-    entry = (u8 *) (void *) (s32) table[*(u16 *) ((u8 *) arg + 0x14) + 1].field0;
+    entry = g_scene->shapeTable->entries[*(u16 *) ((u8 *) arg + 0x14)].shape;
     count = *(u16 *) (entry + 0xe);
     node = entry + 0x20;
 

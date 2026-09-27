@@ -12,14 +12,6 @@
 
  /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
 
-/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
- * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick as OpCopySceneLookupFieldsToExtraData.c/TestPointWithinScaledRadiusOfAabb.c. */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /* record.pos(+0x34..+0x3c) += calleeOutput(record+0x10..+0x18), written
  * both to `out` and refreshed into the record's own pos copy so the next
  * query iteration accumulates against the running total (paired-single,
@@ -88,7 +80,6 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     u8 record[0x160] __attribute__((aligned(8)));
     s32 found = 0;
     s32 i;
-    TableEntry8 *table;
     u16 idx, startIdx, spanIdx;
     u8 *entry, *arrBase, *node, *cur;
 
@@ -102,9 +93,8 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     *(u32 *) (record + 0x3c) = *(u32 *) (c1 + 2);
     *(f32 *) (record + 0xc) = lbl_8029ED5C;
 
-    table = (TableEntry8 *) mgr->shapeTable;
     idx = a1->shapeIndex;
-    entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+    entry = mgr->shapeTable->entries[idx].shape;
     arrBase = entry + 0x30;
     startIdx = *(u16 *) (entry + 0x20);
     spanIdx = *(u16 *) (entry + 0x22);

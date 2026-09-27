@@ -305,15 +305,6 @@ void OpForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
     dest->result = (*(u16 *) ((u8 *) extraData + 6) >> 0xD) & 1;
 }
 
-/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a
- * given index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick as GetArrayElementField0xC.c, avoiding
- * the indexed_load_store_plateau codegen. */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /**
  * @note Address: 0x80028E9C
  * @note Size: 0x44
@@ -328,16 +319,16 @@ typedef struct {
  */
 void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
+    ShapeTable *table = g_scene->shapeTable;
     u16 idx1 = *(u16 *) ((u8 *) (void *) argStack[-2] + 0x14);
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
 
-    *(s32 *) (inner + 0x10) = table[idx1 + 1].field0;
+    *(void **) (inner + 0x10) = table->entries[idx1].shape;
 
     {
         u16 idx2 = *(u16 *) ((u8 *) (void *) argStack[-1] + 0x14);
 
-        *(s32 *) (inner + 0x14) = table[idx2 + 1].field0;
+        *(void **) (inner + 0x14) = table->entries[idx2].shape;
     }
 }
 

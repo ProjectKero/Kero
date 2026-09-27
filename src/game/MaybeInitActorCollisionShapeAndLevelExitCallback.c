@@ -23,15 +23,6 @@ extern const f32 lbl_8029E588; /* 0.25f */
 extern const f32 lbl_8029E5D0; /* pi */
 extern const f32 lbl_8029E5D4; /* 0.125f */
 
-/* Same 8-byte-stride table at g_scene->shapeTable documented in
- * game/ActorEventHandlerCluster_80028B24.c's own TableEntry8 comment;
- * `entry+0x2e` is that entry's own texture id (see
- * game/GetSceneTextureId.c's identical idiom). */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
@@ -102,10 +93,10 @@ typedef struct {
  */
 void MaybeInitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     CollisionNode *node = (CollisionNode *) actor;
-    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
+    ShapeTable *table = g_scene->shapeTable;
     u16 shapeIdx = node->shapeIndex;
     void *extra;
-    u8 *entry = (u8 *) (void *) (s32) table[shapeIdx + 1].field0;
+    u8 *entry = table->entries[shapeIdx].shape;
 
     *(void **) ((u8 *) actor + 0x78) = (void *) fn_80086648;
     InitCtxSubtypeAndAllocExtraData(actor, 2);

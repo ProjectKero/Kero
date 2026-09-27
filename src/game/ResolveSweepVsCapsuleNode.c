@@ -130,9 +130,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
      * (confirmed via disasm: `lwz r31, 0x8(r4)` happens before `bl
      * ComputeXZDistance`, but `lfs f0, 0x1c(r31)` - the actual radius
      * field read - happens after it). */
-    shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) +
-                 (nodeSelf->shapeIndex * 8);
-    shapeData = *(void **) ((u8 *) shapeEntry + 8);
+    shapeData = g_scene->shapeTable->entries[nodeSelf->shapeIndex].shape;
 
     /* selfX/selfZ deliberately re-read fresh here (not cached) - retail
      * re-loads self->pos.x/pos.z from memory at every use site rather than

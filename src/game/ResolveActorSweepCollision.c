@@ -256,9 +256,8 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
         if (flags & 0x80) {
             /* face/polygon candidate */
-            u8 *table = (u8 *) g_scene->shapeTable;
             u16 shapeIdx = node->shapeIndex;
-            u8 *entry = *(u8 **) (table + (shapeIdx + 1) * 8);
+            u8 *entry = g_scene->shapeTable->entries[shapeIdx].shape;
             u8 *arrBase = entry + 0x30;
             u8 *faceNode = arrBase + *(u16 *) (entry + 0x20) * 0xc;
             u8 *cur = faceNode + *(u16 *) (entry + 0x22) * 0xc;

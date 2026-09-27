@@ -109,6 +109,7 @@
 #include "game/fn_80134C74.h"
 #include "game/GameStates_3.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/Actor.h"
 
 
 
@@ -448,7 +449,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
             if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
                 void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
-                void *base = M2C_FIELD((u8 *) scene->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
+                void *base = g_scene->shapeTable->entries[((Actor *) entry)->param2].shape;
                 s32 slot5 = var_r5_2;
 
                 var_r27 = (u8 *) base + 0x20;

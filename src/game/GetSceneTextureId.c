@@ -3,18 +3,6 @@
 #include "game/Scene.h"
 
 
-/* Same 8-byte-stride table at g_scene+0x4c documented in
- * game/ActorEventHandlerCluster_80028B24.c's own TableEntry8 comment -
- * `table[a+1].field0` is a real pointer (stored as a plain s32, matching
- * this project's established "opaque s32 handle" convention for this
- * table), and `entry+0x2e` is already confirmed elsewhere (e.g.
- * game/MaybeDrawPicwickFrogsTab.c: `BindTextTexture(*(u16*)(entry+0x2E))`)
- * to be that entry's own texture-id field. */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /**
  * @note Address: 0x8005A3B0
  * @note Size: 0x1C
@@ -25,8 +13,7 @@ typedef struct {
  * several other landed consumers of the exact same table).
  */
 s32 GetSceneTextureId(s32 a) {
-    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-    u8 *entry = (u8 *) (void *) (s32) table[a + 1].field0;
+    u8 *entry = g_scene->shapeTable->entries[a].shape;
 
     return *(u16 *) (entry + 0x2e);
 }

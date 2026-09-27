@@ -58,9 +58,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[4];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            u8 *listBase = (u8 *) g_scene->shapeTable;
-            u8 *item = listBase + index * 8;
-            void *texRecord = *(void **) (item + 8);
+            void *texRecord = g_scene->shapeTable->entries[index].shape;
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c) : (lbl_80172D20 + 0x1b8);
             u8 *posTable = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x17c) : (lbl_80172D20 + 0x2d8);
 
@@ -81,9 +79,7 @@ void MaybeUpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[5];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            u8 *listBase = (u8 *) g_scene->shapeTable;
-            u8 *item = listBase + index * 8;
-            void *texRecord = *(void **) (item + 8);
+            void *texRecord = g_scene->shapeTable->entries[index].shape;
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c + 0xe0) : (lbl_80172D20 + 0x1b8 + 0x110);
 
             MaybeEnableBlendingB();

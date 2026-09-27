@@ -176,9 +176,7 @@ void MaybeInitGashaponState(void) {
         void *slotRec = (void *) g_renderSlotHandleTable[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
         void *base = g_renderState.messageTexCacheBase;
-        void *nested = scene->shapeTable;
-        void *entry = (u8 *) nested + (idx * 8);
-        void *sub = *(void **) ((u8 *) entry + 8);
+        void *sub = scene->shapeTable->entries[idx].shape;
         u16 texId = *(u16 *) ((u8 *) sub + 0x2E);
         void *cacheSlot = GetTextureCacheSlot(base, texId);
         f32 progress = lbl_8029E0C4;

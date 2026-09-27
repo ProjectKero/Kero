@@ -43,6 +43,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/SharedConstants.h"
 #include "game/fabsf.h"
+#include "game/Actor.h"
 
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
 extern f32 g_colorQuantizeScale255[2];
@@ -504,8 +505,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         void *slotRec = (void *) g_renderSlotHandleTable[0x958 / 4];
 
         if (slotRec != NULL) {
-            u8 *entry = (u8 *) &g_scene->shapeTable + (*(s16 *) ((u8 *) slotRec + 0x14) * 8);
-            u8 *sub = *(u8 **) (entry + 8);
+            u8 *sub = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
             f32 dx, dy;
 
             MaybeEnableBlendingB();
