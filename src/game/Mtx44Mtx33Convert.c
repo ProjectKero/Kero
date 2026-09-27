@@ -3,6 +3,11 @@
 #include "game/Mtx44ToMtx33.h"
 #include "game/Mtx33ToMtx44Alt.h"
 
+__declspec(section ".sdata2")
+const f32 lbl_8029DE80 = 0.0f;
+__declspec(section ".sdata2")
+const f32 lbl_8029DE84 = 1.0f;
+
 /**
  * @note Address: 0x80069B20
  * @note Size: 0x4C
@@ -77,10 +82,34 @@ void Mtx44ToMtx33(void *src, void *dst) {
  * re-expand the per-player ctx's cached Mtx33 rotation (`ctx+0x38`)
  * into a scratch Mtx44 before recomposing it with a new incremental
  * rotation via `fn_801402A8`.
+ *
+ * This file now owns and defines `lbl_8029DE80`/`lbl_8029DE84`
+ * (0.0f/1.0f, confirmed via tools/elfutil.py dolval) instead of using
+ * bare float literals - a `volatile const f32 *` read is required at
+ * the use site (not a plain `f32 zero = lbl_8029DE80;`) since MWCC
+ * otherwise constant-folds the visible same-TU initializer straight
+ * back into an anonymous pool entry, defeating the point. Which of
+ * `one`/`zero` gets read first still doesn't reproduce retail's exact
+ * f0/f1 register pairing (register scheduling tie, all 4 declaration/
+ * read-order combinations tried; picked the best, 14/31 instruction
+ * mismatches, same count as the pre-existing literal version) -
+ * documented rather than chased further. Only 2 of this pool's 4
+ * floats (the ones this file actually uses); the other 2
+ * (`lbl_8029DE88`=-250.0f/`lbl_8029DE8C`=106.0f) are NOT referenced
+ * anywhere in this project yet and were deliberately left unclaimed.
  */
 void Mtx33ToMtx44Alt(void *dst, void *src) {
-    f32 one = 1.0f;
-    f32 zero = 0.0f;
+    /* volatile-through-pointer read defeats MWCC's own compile-time
+     * constant-propagation of these scalar consts (confirmed: a plain
+     * `f32 one = lbl_8029DE84;` read still folded to an anonymous pool
+     * entry since the visible in-TU initializer makes the value
+     * compile-time-known) - same established idiom as
+     * game/fn_8012D7E0.c's own `volatile const f32 *`/`volatile const
+     * f64 *` locals. */
+    volatile const f32 *pZero = &lbl_8029DE80;
+    volatile const f32 *pOne = &lbl_8029DE84;
+    f32 one = *pOne;
+    f32 zero = *pZero;
 
     M2C_FIELD(dst, u32 *, 0x0) = M2C_FIELD(src, u32 *, 0x0);
     M2C_FIELD(dst, u32 *, 0x4) = M2C_FIELD(src, u32 *, 0x4);
