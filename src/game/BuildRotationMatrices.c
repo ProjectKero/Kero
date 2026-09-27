@@ -265,92 +265,48 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 77.38% (fuzzy)
+ * @note Match: 98.33% (fuzzy)
  *
- * Builds a 4x4 pure-rotation matrix from a 3-float axis (`src`, NOT
- * normalized by this function - caller's responsibility) and an
- * `angle` in radians, via the standard Rodrigues' rotation formula
- * (assumes `src` is already unit length). Writes rows 0-2 as the real
- * 3x3 rotation, column 3 = (0,0,0) for those rows, and row 3 =
- * (0,0,0,1) - i.e. a full Mtx44 with no translation. Confirms
- * SinCosPoly's real output order: `outSin` (first arg) is genuinely
- * sin(angle) (used in every antisymmetric off-diagonal term), `outCos`
- * (second arg) is cos(angle) (used in every diagonal term and in the
- * shared `1-cos` factor) - resolved from this formula's own well-known
- * shape, see game/SinCosPoly.c. NOT the SDK's own PSMTXRotAxisRad
- * (checked pikmin2's src/Dolphin/mtx/mtx.c - that one normalizes the
- * axis internally via a real paired-single fast-inverse-sqrt and
- * writes a 3x4 Mtx, a materially different, more complex routine).
- * Called from game/DrawItemListSetup.c's fn_8013148C (its own 3rd
- * `angle` argument is GetReflectionAngle()'s return value, passed straight
- * through in f1 without an intervening C-visible write in retail - a
- * real bug was found and fixed there, a missing argument at that call
- * site, plus a 2nd real bug: the caller's own `reflected` output local
- * was sized as `f32[4]` when this function actually writes a full
- * 0x40-byte Mtx44 - a real stack-buffer-overflow, also fixed).
- * 2026-09-17: caching kMtxOne/kMtxZero into locals once (`one`/`zero`)
- * instead of re-loading `kMtxOne@sda21`/`kMtxZero@sda21` at each of the
- * 6 row3/col3 field stores, plus reordering the 9-cell fill to match
- * retail's real value-computation/store sequence (defers the dst[1][1]
- * diagonal term until after dst[2][1], and re-reads `y`/`z` fresh from
- * `src[]` right before their diagonal-squared term instead of reusing
- * a cached value, matching retail's own reload pattern), closed the
- * 24-byte/6-instruction size gap entirely (target and base are now
- * both exactly 0x108/72 instructions) and raised the raw-diff count
- * from 56/76 to 50/72 (69.53% -> 76.77% fuzzy). Remaining gap is a
- * pure register-allocation/instruction-scheduling tie in the middle of
- * the fill (same computation, different f-register assignment
- * throughout) - decomp-permuter dispatched (genetic mode, -j 16,
- * ~25 min, 227 distinct-score candidates), plateaued at score 955 with
- * no improvement; best candidate found was a duplicate-statement
- * artifact (recomputed `oneMinusC_xy` a 2nd time via a dead `new_var`
- * alias) that scores well under the text-similarity metric without
- * being a real improvement - not landed. Not chased further this pass.
+ * Builds the rotation of `angle` radians about the unit `axis` (the
+ * standard axis-angle matrix) into `dst` and returns `dst`.
+ *
+ * NonMatching: the axis components and sine land in different float
+ * registers than retail's.
  */
-void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
-    f32 cosA, sinA;
-    f32 x, y, z;
-    f32 xx, xy, zx, yz;
-    f32 one, zero;
-    f32 oneMinusC;
-    f32 zSinA, ySinA, xSinA;
-    f32 oneMinusC_xy, oneMinusC_zx, oneMinusC_yz;
+Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, f32 *axis, f32 angle) {
+    f32 c, s, t;
+    f32 xx, xy, zx, zs, ys, yz, xs;
+    f32 txy, tzx, tyz;
 
-    SinCosPoly(&sinA, &cosA, angle);
-    x = src[0];
-    y = src[1];
-    z = src[2];
-    xx = x * x;
-    xy = x * y;
-    one = kMtxOne;
-    zx = z * x;
-    zSinA = z * sinA;
-    zero = kMtxZero;
-    oneMinusC = one - cosA;
-    ySinA = y * sinA;
-    yz = y * z;
-    oneMinusC_xy = oneMinusC * xy;
-    oneMinusC_zx = oneMinusC * zx;
-    dst[0][0] = (oneMinusC * xx) + cosA;
-    dst[0][1] = oneMinusC_xy + zSinA;
-    dst[0][2] = oneMinusC_zx - ySinA;
-    dst[1][0] = oneMinusC_xy - zSinA;
-    oneMinusC_yz = oneMinusC * yz;
-    xSinA = x * sinA;
-    dst[2][0] = oneMinusC_zx + ySinA;
-    dst[1][2] = oneMinusC_yz + xSinA;
-    dst[2][1] = oneMinusC_yz - xSinA;
-    y = src[1];
-    dst[1][1] = (oneMinusC * (y * y)) + cosA;
-    z = src[2];
-    dst[2][2] = (oneMinusC * (z * z)) + cosA;
-    dst[3][2] = zero;
-    dst[3][1] = zero;
-    dst[3][0] = zero;
-    dst[2][3] = zero;
-    dst[1][3] = zero;
-    dst[0][3] = zero;
-    dst[3][3] = one;
+    SinCosPoly(&s, &c, angle);
+    xx = axis[0] * axis[0];
+    xy = axis[0] * axis[1];
+    zx = axis[2] * axis[0];
+    zs = axis[2] * s;
+    t = kMtxOne - c;
+    ys = axis[1] * s;
+    yz = axis[1] * axis[2];
+    txy = t * xy;
+    tyz = t * yz;
+    xs = axis[0] * s;
+    tzx = t * zx;
+    dst[0][0] = t * xx + c;
+    dst[0][1] = txy + zs;
+    dst[0][2] = tzx - ys;
+    dst[1][0] = txy - zs;
+    dst[1][1] = t * (axis[1] * axis[1]) + c;
+    dst[1][2] = tyz + xs;
+    dst[2][0] = tzx + ys;
+    dst[2][1] = tyz - xs;
+    dst[2][2] = t * (axis[2] * axis[2]) + c;
+    dst[3][2] = kMtxZero;
+    dst[3][1] = kMtxZero;
+    dst[3][0] = kMtxZero;
+    dst[2][3] = kMtxZero;
+    dst[1][3] = kMtxZero;
+    dst[0][3] = kMtxZero;
+    dst[3][3] = kMtxOne;
+    return dst;
 }
 
 /**
