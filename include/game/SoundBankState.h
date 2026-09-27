@@ -5,6 +5,18 @@
 #include "musyx/musyx.h"
 #include "game/SongBank.h"
 
+/* One pushed MusyX sound group: an ambient track's loaded sound data.
+ * The data blob starts with the byte offsets of its four sndPushGroup
+ * parts; after the push it is shrunk to end where the samples begin. */
+typedef struct SoundGroupRecord {
+    u16 groupId;               /* +0x00 - the ambient track id */
+    void *data;                /* +0x04 - the shrunk data blob */
+    void *project;             /* +0x08 */
+    void *sampleDir;           /* +0x0C */
+    void *pool;                /* +0x10 */
+    void *samples;             /* +0x14 */
+} SoundGroupRecord;
+
 /* The game's sound system state (g_songBankState): the MusyX hooks,
  * listener and aux effects it sets up in InitSoundBankState, plus the
  * song table. */
@@ -24,13 +36,13 @@ typedef struct SoundBankState {
     f32 fieldBC;                /* +0x0BC */
     u8 pad0C0[0xC4 - 0xC0];
     f32 emitterComp;             /* +0x0C4 - every 3D sound effect's sndAddEmitter comp */
-    u8 pad0C8[0xC9 - 0xC8];
+    u8 groupStackDepth;          /* +0x0C8 - entries used in groupStack */
     u8 soundMode;                 /* +0x0C9 */
     u8 busy;                      /* +0x0CA - "init/command in progress" flag */
     u8 pad0CB[0x154 - 0xCB];
     SND_AUX_REVERBSTD reverb;  /* +0x154 - studio 0's aux A effect */
     SND_AUX_CHORUS chorus;     /* +0x2A8 - studio 0's aux B effect */
-    u8 pad344[0x404 - 0x344];
+    SoundGroupRecord groupStack[8]; /* +0x344 - pushed sound groups, oldest first */
     u32 arStackIndices[8];             /* +0x404 - ARInit's own stack_index_addr, 8 entries */
     u8 pad424[0x464 - 0x424];
     SongBankEntry *songTable;           /* +0x464 - see include/game/SongBank.h */

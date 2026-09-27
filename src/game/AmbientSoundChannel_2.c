@@ -3,7 +3,7 @@
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/fn_800CD660.h"
+#include "game/SoundGroupStack.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/StopAmbientTrack.h"
 
@@ -35,7 +35,7 @@
  * own local; swapping chanState/track declaration order; rewriting
  * chanState as `s32 *` + `chanState[1]` array-subscript form; swapping
  * the dedup comparison's operand order - all zero effect or regressed.
- * Several sub-calls (OpenAndReadDvdAudioStream/DecompressLzBuffer/fn_800CD660/
+ * Several sub-calls (OpenAndReadDvdAudioStream/DecompressLzBuffer/PushSoundGroup/
  * StopAmbientTrack) aren't landed themselves yet.
  */
 s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
@@ -73,7 +73,7 @@ s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
     }
 
     if (data != NULL) {
-        return fn_800CD660(track->id, data);
+        return PushSoundGroup(track->id, data);
     }
 
     return -1;

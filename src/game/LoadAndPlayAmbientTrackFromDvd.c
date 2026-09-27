@@ -4,7 +4,7 @@
 #include "game/AmbientSoundChannelState.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/fn_800CD660.h"
+#include "game/SoundGroupStack.h"
 
 
 /**
@@ -18,7 +18,7 @@
  * the track directly via LoadDvdAssetEntry. No-op (returns -1) if
  * channel `a` is already playing track `b`; otherwise releases the
  * channel via StopAmbientTrack(a), records the new track ID, loads it, and
- * (on success) starts it via fn_800CD660(trackId, handle).
+ * (on success) starts it via PushSoundGroup(trackId, handle).
  *
  * Residual: a register-preference tie (retail assigns `track`/
  * `chanState` to r30/r31, this compile the other way around) plus the
@@ -40,7 +40,7 @@ s32 LoadAndPlayAmbientTrackFromDvd(s32 a, s32 b) {
 
     handle = LoadDvdAssetEntry(&track->path, &loadedSize);
     if (handle != NULL) {
-        return fn_800CD660(track->id, handle);
+        return PushSoundGroup(track->id, handle);
     }
     return -1;
 }
