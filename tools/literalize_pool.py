@@ -115,6 +115,7 @@ def main():
     # asm dumps of units that no longer exist (fused or renamed since the
     # last full asm regeneration) are stale; auto_ splits have no .c entry
     current = {u[:-2] for _, _, _, u in splits if u.endswith('.c')}
+    asm_texts = {}
     for root, _, files in os.walk('build/GKREB2/asm'):
         for f in files:
             asm_unit = os.path.relpath(os.path.join(root, f), 'build/GKREB2/asm').replace('\\', '/')[:-2]
@@ -122,10 +123,15 @@ def main():
                 continue
             if not asm_unit.startswith('auto_') and asm_unit not in current:
                 continue
-            t = open(os.path.join(root, f), encoding='latin-1').read()
-            shared = [n for n in names if re.search(r'\b%s@' % n, t)]
-            if shared:
-                sys.exit('%s: %s also referenced by asm %s' % (unit, shared, asm_unit))
+            asm_texts[asm_unit] = open(os.path.join(root, f), encoding='latin-1').read()
+
+    def asm_users(n):
+        return [u for u, t in asm_texts.items() if re.search(r'\b%s@' % n, t)]
+
+    for n in names:
+        users = asm_users(n)
+        if users:
+            sys.exit('%s: %s also referenced by asm %s' % (unit, n, users[0]))
 
     for _, n in decls:
         if re.search(r'&\s*%s\b|\b%s\s*\[' % (n, n), text):
@@ -141,7 +147,9 @@ def main():
     inside = [n for n, (sec, a, s) in syms.items() if sec == '.sdata2' and start <= a < end]
     # MWCC emits the int-to-float conversion bias doubles into the pool itself
     conversion_bias = (b'\x43\x30\x00\x00\x80\x00\x00\x00', b'\x43\x30\x00\x00\x00\x00\x00\x00')
-    extra = sorted(n for n in set(inside) - names if read(syms[n][1], 8) not in conversion_bias)
+    # a constant only this unit's functions use is already a literal here
+    extra = sorted(n for n in set(inside) - names
+                   if read(syms[n][1], 8) not in conversion_bias and asm_users(n))
     if extra:
         sys.exit('%s: range %#x-%#x also holds %s' % (unit, start, end, extra))
     for a in range(start, end, 4):
