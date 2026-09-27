@@ -3374,7 +3374,6 @@ void SetIndirectFloatField0x28(ActorEventRecord *unused, void *endRaw) {
     *(f32 *) (*(u8 **) (end - 8) + 0x28) = *(f32 *) (end - 4);
 }
 
-extern f32 g_colorQuantizeScale255[2];
 
 /**
  * @note Address: 0x8002866C
@@ -3434,21 +3433,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         in4.v[1] = *(f32 *) &argStack[-2];
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
-        {
-            register f32 ps0, ps1, ps2;
-            register f32 *outVec = in4.v;
-            register f32 *scale = g_colorQuantizeScale255;
-            register u8 *dstBytes = (u8 *) &packed;
-            asm {
-                psq_l ps2, 0(outVec), 0, 0
-                psq_l ps0, 0(scale), 0, 0
-                psq_l ps1, 8(outVec), 0, 0
-                ps_mul ps2, ps2, ps0
-                ps_mul ps1, ps1, ps0
-                psq_st ps2, 0(dstBytes), 0, 2
-                psq_st ps1, 2(dstBytes), 0, 2
-            }
-        }
+        QuantizeColor4f((u8 *) &packed, in4.v);
         *(s32 *) (dst + 0xc) = packed;
         if (*(u32 *) (dst + 0xc) == 0) {
             *(u32 *) (dst + 0x44) &= ~1;
@@ -3464,21 +3449,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         in4.v[1] = *(f32 *) &argStack[-2];
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
-        {
-            register f32 ps0, ps1, ps2;
-            register f32 *outVec = in4.v;
-            register f32 *scale = g_colorQuantizeScale255;
-            register u8 *dstBytes = (u8 *) &packed;
-            asm {
-                psq_l ps2, 0(outVec), 0, 0
-                psq_l ps0, 0(scale), 0, 0
-                psq_l ps1, 8(outVec), 0, 0
-                ps_mul ps2, ps2, ps0
-                ps_mul ps1, ps1, ps0
-                psq_st ps2, 0(dstBytes), 0, 2
-                psq_st ps1, 2(dstBytes), 0, 2
-            }
-        }
+        QuantizeColor4f((u8 *) &packed, in4.v);
         *(s32 *) (dst + 0x4) = packed;
         if (*(u32 *) (dst + 0x4) == 0) {
             *(u32 *) (dst + 0x44) &= ~2;
@@ -3494,21 +3465,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
         in4.v[1] = *(f32 *) &argStack[-2];
         in4.v[2] = *(f32 *) &argStack[-1];
         in4.v[3] = 0.0f;
-        {
-            register f32 ps0, ps1, ps2;
-            register f32 *outVec = in4.v;
-            register f32 *scale = g_colorQuantizeScale255;
-            register u8 *dstBytes = (u8 *) &packed;
-            asm {
-                psq_l ps2, 0(outVec), 0, 0
-                psq_l ps0, 0(scale), 0, 0
-                psq_l ps1, 8(outVec), 0, 0
-                ps_mul ps2, ps2, ps0
-                ps_mul ps1, ps1, ps0
-                psq_st ps2, 0(dstBytes), 0, 2
-                psq_st ps1, 2(dstBytes), 0, 2
-            }
-        }
+        QuantizeColor4f((u8 *) &packed, in4.v);
         *(s32 *) (dst + 0x8) = packed;
         if (*(u32 *) (dst + 0x8) == 0) {
             *(u32 *) (dst + 0x44) &= ~4;
@@ -3570,21 +3527,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
             in4.v[1] = *(f32 *) (r + 0xc);
             in4.v[2] = *(f32 *) (r + 0x10);
             in4.v[3] = 0.0f;
-            {
-                register f32 ps0, ps1, ps2;
-                register f32 *outVec = in4.v;
-                register f32 *scale = g_colorQuantizeScale255;
-                register u8 *dstBytes = (u8 *) &packed;
-                asm {
-                    psq_l ps2, 0(outVec), 0, 0
-                    psq_l ps0, 0(scale), 0, 0
-                    psq_l ps1, 8(outVec), 0, 0
-                    ps_mul ps2, ps2, ps0
-                    ps_mul ps1, ps1, ps0
-                    psq_st ps2, 0(dstBytes), 0, 2
-                    psq_st ps1, 2(dstBytes), 0, 2
-                }
-            }
+            QuantizeColor4f((u8 *) &packed, in4.v);
             *(s32 *) (dest + 0x4) = packed;
         }
 
@@ -3596,21 +3539,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
             in4.v[1] = *(f32 *) (r + 0x18);
             in4.v[2] = *(f32 *) (r + 0x1c);
             in4.v[3] = 0.0f;
-            {
-                register f32 ps0, ps1, ps2;
-                register f32 *outVec = in4.v;
-                register f32 *scale = g_colorQuantizeScale255;
-                register u8 *dstBytes = (u8 *) &packed;
-                asm {
-                    psq_l ps2, 0(outVec), 0, 0
-                    psq_l ps0, 0(scale), 0, 0
-                    psq_l ps1, 8(outVec), 0, 0
-                    ps_mul ps2, ps2, ps0
-                    ps_mul ps1, ps1, ps0
-                    psq_st ps2, 0(dstBytes), 0, 2
-                    psq_st ps1, 2(dstBytes), 0, 2
-                }
-            }
+            QuantizeColor4f((u8 *) &packed, in4.v);
             *(s32 *) (dest + 0x8) = packed;
         }
 
@@ -3622,21 +3551,7 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
             in4.v[1] = *(f32 *) (r + 0x24);
             in4.v[2] = *(f32 *) (r + 0x28);
             in4.v[3] = 0.0f;
-            {
-                register f32 ps0, ps1, ps2;
-                register f32 *outVec = in4.v;
-                register f32 *scale = g_colorQuantizeScale255;
-                register u8 *dstBytes = (u8 *) &packed;
-                asm {
-                    psq_l ps2, 0(outVec), 0, 0
-                    psq_l ps0, 0(scale), 0, 0
-                    psq_l ps1, 8(outVec), 0, 0
-                    ps_mul ps2, ps2, ps0
-                    ps_mul ps1, ps1, ps0
-                    psq_st ps2, 0(dstBytes), 0, 2
-                    psq_st ps1, 2(dstBytes), 0, 2
-                }
-            }
+            QuantizeColor4f((u8 *) &packed, in4.v);
             *(s32 *) (dest + 0xc) = packed;
         }
 

@@ -109,6 +109,7 @@
 #include "game/GameStates_3.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
+#include "game/PsVec.h"
 
 
 
@@ -191,7 +192,6 @@ extern const f32 lbl_8029C96C;
  * multiplies all 4 components of `out4` (itself built from a uniform
  * fade/alpha multiplier applied to a base RGBA color at ctx+0x440) by
  * this same {255.0, 255.0} pair before the quantized byte store. */
-extern f32 g_colorQuantizeScale255[2];
 
 
 extern const f32 lbl_8029C8C0;
@@ -1069,27 +1069,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         in4[3] = lbl_8029C8DC;
                         LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
 
-                        /* Real Gekko paired-single quantized-store, undecodable
-                         * by m2c (see kero_ps_math_asm_blocks memory): multiply
-                         * out4[0..1] and out4[2..3] elementwise by
-                         * g_colorQuantizeScale255[0..1], then quantize-store both pairs
-                         * (GQR2, real format not modeled here) into 4
-                         * consecutive bytes, read back as one packed s32. */
-                        {
-                            register f32 ps0, ps1, ps2;
-                            register f32 *outVec = out4;
-                            register f32 *scale = g_colorQuantizeScale255;
-                            register u8 *dst = (u8 *) &packed;
-                            asm {
-                                psq_l ps2, 0(outVec), 0, 0
-                                psq_l ps0, 0(scale), 0, 0
-                                psq_l ps1, 8(outVec), 0, 0
-                                ps_mul ps2, ps2, ps0
-                                ps_mul ps1, ps1, ps0
-                                psq_st ps2, 0(dst), 0, 2
-                                psq_st ps1, 2(dst), 0, 2
-                            }
-                        }
+                        QuantizeColor4f((u8 *) &packed, out4);
                     } else {
                         packed = -1;
                     }

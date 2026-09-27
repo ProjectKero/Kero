@@ -2484,7 +2484,6 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
 }
 
 extern u8 lbl_8016E77C[0x28]; /* Attract Mode's own 10-entry per-state dispatch table, see typedef comment below */
-extern f32 g_colorQuantizeScale255[2];
 
 /* 0x800A4FA8 is the SAME already-landed DrawQuadAtCorners this call site's
  * own m2c translation mis-rendered with a spurious 7th float argument (a
@@ -2878,21 +2877,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 in4[3] = kOne;
                 LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
 
-                {
-                    register f32 ps0, ps1, ps2;
-                    register f32 *outVec = out4;
-                    register f32 *scale = g_colorQuantizeScale255;
-                    register u8 *dst = (u8 *) &packed;
-                    asm {
-                        psq_l ps2, 0(outVec), 0, 0
-                        psq_l ps0, 0(scale), 0, 0
-                        psq_l ps1, 8(outVec), 0, 0
-                        ps_mul ps2, ps2, ps0
-                        ps_mul ps1, ps1, ps0
-                        psq_st ps2, 0(dst), 0, 2
-                        psq_st ps1, 2(dst), 0, 2
-                    }
-                }
+                QuantizeColor4f((u8 *) &packed, out4);
             } else {
                 packed = -1;
             }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
 #include "game/Message.h"
 #include "game/DrawEngineFlush.h"
 #include "game/MessageChannelParams.h"
@@ -50,7 +51,6 @@
 #endif
 
 extern f32 lbl_8029BFFC[2];           /* {1/255, 1/255}: GQR2 u8 dequantize scale */
-extern f32 g_colorQuantizeScale255[2]; /* {255, 255}: GQR2 u8 quantize scale */
 
 /**
  * @note Address: 0x800B9C2C
@@ -102,23 +102,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
 
         MulVec4InPlace(rgba, record->tint);
 
-        {
-            register f32 scale, ba, rg;
-            register f32 *pIn = rgba;
-            register f32 *pConst = g_colorQuantizeScale255;
-            register void *pOut = &blendedColor;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                psq_l  rg, 0(pIn), 0, 0
-                psq_l  scale, 0(pConst), 0, 0
-                psq_l  ba, 8(pIn), 0, 0
-                ps_mul rg, rg, scale
-                ps_mul ba, ba, scale
-                psq_st rg, 0(pOut), 0, 2
-                psq_st ba, 2(pOut), 0, 2
-            }
-#endif // clang-format on
-        }
+        QuantizeColor4f((u8 *) &blendedColor, rgba);
         color = blendedColor;
     } else {
         color = record->color;

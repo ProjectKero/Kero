@@ -92,12 +92,13 @@
 #include "game/StateByte8029C142Cluster.h"
 #include "game/UpdateActorEventRecords.h"
 #include "game/UpdateSlotModeIntegrator.h"
+#include "game/GetActiveWidgetRecordMask.h"
+#include "game/PsVec.h"
 
 
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionSceneFrame" gate byte, see this function's own comment */
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
-extern f32 g_colorQuantizeScale255[2];
 extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Attract Mode's kRoundDataField0x3CZero) */
 extern const f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Champion/Attract-Mode's own 1.0f constant */
 extern const f32 lbl_8029E8BC; /* per-frame ramp-up step for lbl_8029C144 */
@@ -286,11 +287,6 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * right at the function's very end, not a missing/wrong call.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
-    /* GetActiveWidgetRecordMask's own real canonical return type is s32,
-     * not u8 (game/GetActiveWidgetRecordMask.h) - fixed on the definition side
-     * to match this, its one real caller, with zero cost (the
-     * definition's own body already computes a clean value). */
-    #include "game/GetActiveWidgetRecordMask.h"
     /* Nop_8000B67C/Nop_8000B678's own real confirmed definitions
      * (game/NopCluster_8000B678.c) are TRUE 100% 4-byte `blr` no-op stubs
      * taking NO arguments - these call sites' own local externs still
@@ -494,21 +490,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 in4[3] = lbl_8029E8B4;
                 LerpScreenFadeOverlay(out4, in4, (f32 *) (ctx + 0x440), t);
 
-                {
-                    register f32 ps0, ps1, ps2;
-                    register f32 *outVec = out4;
-                    register f32 *scale = g_colorQuantizeScale255;
-                    register u8 *dst = (u8 *) &packed;
-                    asm {
-                        psq_l ps2, 0(outVec), 0, 0
-                        psq_l ps0, 0(scale), 0, 0
-                        psq_l ps1, 8(outVec), 0, 0
-                        ps_mul ps2, ps2, ps0
-                        ps_mul ps1, ps1, ps0
-                        psq_st ps2, 0(dst), 0, 2
-                        psq_st ps1, 2(dst), 0, 2
-                    }
-                }
+                QuantizeColor4f((u8 *) &packed, out4);
             } else {
                 packed = -1;
             }

@@ -349,6 +349,37 @@ PSVEC_INLINE f32 SquareDistVec(register Vec *a, register Vec *b) {
 #endif
 }
 
+extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} */
+
+/* dst[0..3] = color[0..3] * 255 as u8, through GQR2 (set up for u8 stores
+ * by the game at boot), which saturates. */
+PSVEC_INLINE void QuantizeColor4f(register u8 *dst, register f32 *color) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 rg;
+    register f32 ba;
+    register f32 scale;
+    register f32 *pScale = g_colorQuantizeScale255;
+
+    asm {
+        psq_l  rg, 0(color), 0, 0
+        psq_l  scale, 0(pScale), 0, 0
+        psq_l  ba, 8(color), 0, 0
+        ps_mul rg, rg, scale
+        ps_mul ba, ba, scale
+        psq_st rg, 0(dst), 0, 2
+        psq_st ba, 2(dst), 0, 2
+    }
+#else // clang-format on
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        f32 v = color[i] * g_colorQuantizeScale255[0];
+
+        dst[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+    }
+#endif
+}
+
 /* |v|: rsqrte plus one Newton-Raphson step, times the squared length
  * (a zero vector gives 0). `w` holds z, then the zero gate, then the
  * reciprocal root, as retail's register does. */

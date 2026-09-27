@@ -15,7 +15,6 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 
 
-extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global as game/ActorEventHandlerCluster_8002866C.c's own copy */
 
 
 
@@ -51,6 +50,7 @@ extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} - same shared global 
  * independently decompiled, out of scope for this landing. */
 #include "game/CosPoly.h"
 #include "game/SinPoly.h"
+#include "game/PsVec.h"
 
 /**
  * @note Address: 0x8013FD1C
@@ -121,23 +121,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
 
     FlushChannelState();
 
-    /* Quantize lerpedColor*{255,255} to bytes via GQR2 - same established
-     * idiom as game/DrawChampionAimRibbon.c/game/ActorEventHandlerCluster_8002866C.c. */
-    {
-        register f32 ps0, ps1, ps2;
-        register f32 *colorp = (f32 *) &lerpedColor;
-        register f32 *scale = g_colorQuantizeScale255;
-        register u8 *dst = (u8 *) &quantColor;
-        asm {
-            psq_l ps2, 0(colorp), 0, 0
-            psq_l ps0, 0(scale), 0, 0
-            psq_l ps1, 8(colorp), 0, 0
-            ps_mul ps2, ps2, ps0
-            ps_mul ps1, ps1, ps0
-            psq_st ps2, 0(dst), 0, 2
-            psq_st ps1, 2(dst), 0, 2
-        }
-    }
+    QuantizeColor4f((u8 *) &quantColor, &lerpedColor.c.r);
 
     color = quantColor;
 
