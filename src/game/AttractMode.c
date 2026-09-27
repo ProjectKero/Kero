@@ -154,7 +154,6 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/CreateFadeTask.h"
 #include "game/fn_800063B4.h"
@@ -3281,7 +3280,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    own init copies), maps the player's character through
  *    `lbl_8016E728[g_levelTransitionParams[finisherIndex+4]]` to a
  *    `g_sfxBanks` entry and loads it via `LoadAndPlayAmbientTrackFromDvd`
- *    unless `fn_800CCDE4` finds it loaded - not present in Champion's own
+ *    unless `FindAmbientTrackChannel` finds it loaded - not present in Champion's own
  *    init at all. CONFIRMED 2026-09-10: in this state's
  *    only real caller chain (`StartNewGameSetup`, see game/NewGameSetup.c's
  *    own top comment), `g_levelTransitionParams[4]` was never set by a real
@@ -3469,7 +3468,7 @@ void InitLevelStateAttractMode(void) {
     /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 pick = lbl_8016E728[((u8 *) &g_levelTransitionParams)[4 + i]];
-        if (fn_800CCDE4(g_sfxBanks[pick].id) == -1) {
+        if (FindAmbientTrackChannel(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
     }

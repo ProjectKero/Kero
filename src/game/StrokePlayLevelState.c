@@ -76,7 +76,6 @@
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/WorkerThread.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/CreateFadeTask.h"
 #include "game/fn_800ABFE0.h"
@@ -1018,7 +1017,7 @@ void InitLevelStateStrokePlay(void) {
     /* Load each player's character voice bank unless it is already loaded. */
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 pick = lbl_8016E4A8[((u8 *) &g_levelTransitionParams)[4 + i]];
-        if (fn_800CCDE4(g_sfxBanks[pick].id) == -1) {
+        if (FindAmbientTrackChannel(g_sfxBanks[pick].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, pick);
         }
     }

@@ -537,7 +537,6 @@ void ExitResultsState(void) {
 }
 
 #include "game/SpawnCharacterActor.h"
-#include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
@@ -594,7 +593,7 @@ void ExitResultsState(void) {
  * (called here with the confirmed real 4-register shape - see that
  * function's own header comment), then for every player, remaps their
  * character through `lbl_8016C458` to a voice bank in `g_sfxBanks` and
- * loads it via `LoadAndPlayAmbientTrackFromDvd` unless `fn_800CCDE4` finds
+ * loads it via `LoadAndPlayAmbientTrackFromDvd` unless `FindAmbientTrackChannel` finds
  * it already loaded.
  *
  * Finally allocates the 4 per-player `ScaleRecord*` widgets
@@ -618,7 +617,7 @@ void ExitResultsState(void) {
  * call sites project-wide, e.g. `game/ForwardActorResultFromGameStateResults.c`),
  * not genuine arguments - each of those callees' OWN confirmed-matching
  * signature (cited via its real header) was used instead. `SpawnCharacterActor`
- * is now decompiled (see its own file); `fn_800CCDE4`/
+ * is now decompiled (see its own file); `FindAmbientTrackChannel`/
  * `LoadAndPlayAmbientTrackFromDvd`/`fn_8006E930` are still undecompiled -
  * their signatures above are working guesses from this call site only.
  */
@@ -710,7 +709,7 @@ void InitResultsState(void) {
     for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
         u8 costume = lbl_8016C458[g_levelTransitionParams.players[i].id];
 
-        if (fn_800CCDE4(g_sfxBanks[costume].id) == -1) {
+        if (FindAmbientTrackChannel(g_sfxBanks[costume].id) == -1) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, costume);
         }
     }

@@ -2159,7 +2159,7 @@ game/LoadAndPlayAmbientTrackFromDvd.c:
 	.text       start:0x800CC770 end:0x800CC804
 
 game/StopAmbientTrack.c:
-	.text       start:0x800CC804 end:0x800CC850
+	.text       start:0x800CC804 end:0x800CCF74
 
 game/InitMusicStreamStateThunk.c:
 	.text       start:0x800CCF74 end:0x800CCF94

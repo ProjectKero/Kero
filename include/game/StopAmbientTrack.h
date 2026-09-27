@@ -14,4 +14,7 @@
  * game/ReleasePoolNode.c's callers). */
 void StopAmbientTrack(s32 channelIndex);
 
+void ReleaseAmbientTrack(s32 trackId);
+s32 FindAmbientTrackChannel(s32 trackId);
+
 #endif
