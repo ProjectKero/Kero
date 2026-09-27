@@ -83,7 +83,9 @@ def update_file(path, name, note):
     if open_idx == -1:
         return False, 'no preceding /** found'
     block = text[open_idx:close_idx + 2]
-    note_re = re.compile(r'( \* @note Match: )(.*)')
+    # A note may wrap onto indented continuation lines (` *   ...`); they are
+    # part of the note and are replaced along with it.
+    note_re = re.compile(r'( \* @note Match: )(.*)((?:\n \*  +\S.*)*)')
     nm = note_re.search(block)
     if not nm:
         # No Match line yet (freshly landed function): insert one right

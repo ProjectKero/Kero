@@ -9,14 +9,6 @@ extern f32 lbl_8029E50C; /* real .sdata2 float constant, real value/purpose
  * @note Address: 0x80083E58
  * @note Size: 0x3C
  * @note Match: 81.53% (fuzzy)
- *   report-generation quirk, not a DOL-correctness issue - confirmed via a
- *   full clean dol_first_diff.py showing 0 differing words either way).
- *   Reordering the C statements to match retail's own real instruction
- *   order (elfutil.py diff) closed 12/26 mismatches down to 7/26
- *   (register-allocation-only residual remains: retail keeps
- *   g_scene/activeView in 2 separate registers, this compile
- *   reuses 1) - no fabricated percentage written here since the normal
- *   tool path is unavailable for this specific function.
  *
  * Initializes a widget's own fields: stores `b` (masked to a byte) at
  * +0x35c, copies `g_scene->activeView`'s own +0/+4/+8 words

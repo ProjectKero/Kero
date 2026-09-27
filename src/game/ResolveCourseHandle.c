@@ -21,7 +21,6 @@
  * @note Address: 0x800A150C
  * @note Size: 0x36C
  * @note Match: 95.58% (fuzzy)
- *   register-number substitutions remain - see this comment's own tail).
  *
  * First-time decompile of a previously fully-unclaimed gap - the real
  * per-course/state "resolve the raw DVD asset blob into g_resolvedCourseHandle,
