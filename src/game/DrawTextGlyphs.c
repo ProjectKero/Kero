@@ -18,12 +18,10 @@ extern FontAtlasContext *g_activeFontAtlas;
  *
  * A float-coordinate sibling of DrawTextLine (game/Message.c): lays
  * out `text` via LayoutText, then delegates the actual glyph emission
- * to DrawGlyphQuadsForAtlas below. Real 5-argument (color, text, x, y,
- * scale) signature - callers also pass a dead 3rd "styleId" argument
- * that retail clobbers with a stack-buffer address before ever
- * reading it.
+ * to DrawGlyphQuadsForAtlas below. `styleId` is unused; every caller
+ * passes 0x12.
  */
-void DrawTextGlyphs(u32 colorInt, char *text, f32 x, f32 y, f32 scale) {
+void DrawTextGlyphs(u32 colorInt, char *text, s32 styleId, f32 x, f32 y, f32 scale) {
     GlyphMetric glyphs[256];
     DrawGlyphParams params;
     FontAtlasContext *atlas = g_activeFontAtlas;

@@ -25,6 +25,19 @@ extern TexturedRect g_languageSelectBgRects[2];         /* each choice's panel *
 extern TexturedRect g_languageSelectCursorRects[4];     /* [2 * choice] its highlighted label, +1 its plain one */
 extern TexturedRect g_languageSelectChoiceRects[2];     /* each choice's label */
 extern TexturedRect g_languageSelectDecorRects[4];
+extern TexturedRect g_bootSplashRect;                   /* DrawBootSplashBackground's quad */
+extern TexturedRect g_soundOptionsRects[49];            /* each selectable pair: [n] selected, [n + 1] not */
+extern TexturedRect g_controllerIconRects[8];
+extern u8 g_controllerIconIndices[3][6];                /* per controller type: its 6 icons */
+extern s16 g_controllerIconPositions[6][2];             /* {x, y} of each icon */
+
+/* The sound options' two help lines per row (stereo/mono, BGM, SE,
+ * rumble), per language; NULL where there is no second line. */
+extern char *g_optionsHelpTextEn[4][2];
+extern char *g_optionsHelpTextEs[4][2];
+extern char *g_optionsHelpTextFr[4][2];
+extern char *g_optionsHelpTextDe[4][2];
+extern char *g_optionsHelpTextIt[4][2];
 
 /* The phase handlers in g_frontEndPhaseHandlers (their signatures still
  * differ; the dispatcher passes (item, pad, elapsedSeconds)). */

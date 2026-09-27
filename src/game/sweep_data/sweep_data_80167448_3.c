@@ -1695,59 +1695,39 @@ char **lbl_80169E58[6] = {
     (void*)lbl_80169D24,
 };
 
-void *lbl_80169E70[8] = {
-    (void*)kOptionsStereoMonoDescEn,
-    (void*)0x00000000,
-    (void*)lbl_80147BC8,
-    (void*)lbl_80147BDC,
-    (void*)lbl_80147BF0,
-    (void*)lbl_80147BDC,
-    (void*)lbl_80147C0C,
-    (void*)0x00000000,
+char *g_optionsHelpTextEn[4][2] = {
+    {kOptionsStereoMonoDescEn, NULL},
+    {lbl_80147BC8, lbl_80147BDC},
+    {lbl_80147BF0, lbl_80147BDC},
+    {lbl_80147C0C, NULL},
 };
 
-void *lbl_80169E90[8] = {
-    (void*)kOptionsStereoMonoDescEs,
-    (void*)0x00000000,
-    (void*)lbl_80147C38,
-    (void*)lbl_80147C50,
-    (void*)lbl_80147C64,
-    (void*)lbl_80147C50,
-    (void*)kOptionsRumbleDescEs,
-    (void*)0x00000000,
+char *g_optionsHelpTextEs[4][2] = {
+    {kOptionsStereoMonoDescEs, NULL},
+    {lbl_80147C38, lbl_80147C50},
+    {lbl_80147C64, lbl_80147C50},
+    {kOptionsRumbleDescEs, NULL},
 };
 
-void *lbl_80169EB0[8] = {
-    (void*)kOptionsStereoMonoDescFr,
-    (void*)0x00000000,
-    (void*)lbl_80147CB0,
-    (void*)lbl_80147CC4,
-    (void*)lbl_80147CD8,
-    (void*)lbl_80147CC4,
-    (void*)kOptionsRumbleDescFr,
-    (void*)0x00000000,
+char *g_optionsHelpTextFr[4][2] = {
+    {kOptionsStereoMonoDescFr, NULL},
+    {lbl_80147CB0, lbl_80147CC4},
+    {lbl_80147CD8, lbl_80147CC4},
+    {kOptionsRumbleDescFr, NULL},
 };
 
-void *lbl_80169ED0[8] = {
-    (void*)kOptionsStereoMonoDescDe,
-    (void*)0x00000000,
-    (void*)lbl_80147D20,
-    (void*)lbl_80147D3C,
-    (void*)lbl_80147D54,
-    (void*)lbl_80147D3C,
-    (void*)kOptionsRumbleDescDe,
-    (void*)0x00000000,
+char *g_optionsHelpTextDe[4][2] = {
+    {kOptionsStereoMonoDescDe, NULL},
+    {lbl_80147D20, lbl_80147D3C},
+    {lbl_80147D54, lbl_80147D3C},
+    {kOptionsRumbleDescDe, NULL},
 };
 
-void *lbl_80169EF0[8] = {
-    (void*)kOptionsStereoMonoDescIt,
-    (void*)0x00000000,
-    (void*)lbl_80147D98,
-    (void*)lbl_80147DB8,
-    (void*)lbl_80147DCC,
-    (void*)lbl_80147DB8,
-    (void*)lbl_80147DEC,
-    (void*)0x00000000,
+char *g_optionsHelpTextIt[4][2] = {
+    {kOptionsStereoMonoDescIt, NULL},
+    {lbl_80147D98, lbl_80147DB8},
+    {lbl_80147DCC, lbl_80147DB8},
+    {lbl_80147DEC, NULL},
 };
 
 u32 lbl_80169F10[34] = {
