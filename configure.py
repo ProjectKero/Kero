@@ -1693,7 +1693,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8012C524.c"),
             Object(NonMatching, "game/ClassifyNodeWorldAabbCorners.c"),  # first-time decompile of a previously fully-unclaimed gap; builds a CollisionNode's 8 world-space AABB corners via BuildNodeWorldAabbCorners then classifies them the same way game/fn_8012C874.c does. NonMatching, 20/38 word-diffs, 8 bytes shorter - register-allocation tie plus an MWCC branchless-peephole divergence from its sibling, see file's own comment.
             Object(Matching, "game/SetPoolNodeReleaseHook.c"),
-            Object(NonMatching, "game/AllocActorSlot.c"),  # AllocActorSlot (was fn_8012CB5C) - the fixed-size actor pool's raw slot allocator (free-list or bump-allocate), inits a default identity 3x3 matrix + scale-1 vector. Improved to 2/54 (was 21/55) by fixing the bump-allocate scheduling order and the kOne/kZero register mapping - see file's own comment. Remaining gap is a pure instruction-scheduling tie (one float load hoisted one slot too early), not chased further.
+            Object(Matching, "game/AllocActorSlot.c"),
             Object(Matching, "game/ReleaseAllPoolNodesInArray.c"),
             Object(Matching, "game/AllocCounted128ByteArray.c"),
             Object(Matching, "game/BuildOrthoMtx44.c"),
