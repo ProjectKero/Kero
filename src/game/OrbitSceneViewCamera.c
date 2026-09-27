@@ -9,7 +9,7 @@
 #include "game/Scene.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 
 extern const f32 lbl_8029EE60; /* 0.3f: zoomed-in share of the follow distance */
 
@@ -27,7 +27,7 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
     Vec target;
     AlignedMtx44 rot;
 
-    fn_80140DE4(&dir, &direction->x);
+    NormalizeVec3Into(&dir, &direction->x);
     CrossVec(&g_unitAxes[1], &dir, &target);
     AxisAngleToMtx44(rot.m, &target.x, -view->unk334);
     RotatePoint(&dir, &dir, rot.m);

@@ -350,7 +350,7 @@ void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
                     fn_800224DC(arg0, 0x12);
                 }
 
-                fn_80140DE4(self + 0x5c, obj + 0xf8);
+                NormalizeVec3Into(self + 0x5c, obj + 0xf8);
                 ASM_CROSS(obj + 0xf8, &g_unitAxes[1], self + 0x44);
                 *(f32 *) (self + 0x50) = *(f32 *) (&g_unitAxes[1]);
                 *(f32 *) (self + 0x54) = g_unitAxes[1].y;

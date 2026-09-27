@@ -164,7 +164,7 @@
 #include "game/fn_80031980.h"
 #include "game/fn_80032148.h"
 #include "game/CurveKey.h"
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 #include "game/FloatSplitUtil.h"
 #include "game/OpForwardActorExtraDataPtrEvent.h"
 #include "game/OpForwardExtraDataField0x6Bit.h"
@@ -3983,7 +3983,7 @@ void OpForwardIntTwoFloats4(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `inner = ((void*)stack[-5])->unk74`; forwards
  * `{stack[-4],stack[-3],stack[-2]}` as a Vec3 to
- * `fn_80140DE4(inner+0x10, vec3)`, then writes `(3.1415927f * stack[-1]) /
+ * `NormalizeVec3Into(inner+0x10, vec3)`, then writes `(3.1415927f * stack[-1]) /
  * 180.0f` into `inner->unk1c` - the same angle/scale-ratio
  * formula used by ForwardLevelDataParams.c.
  */
@@ -3996,7 +3996,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
     vec3[0] = *(f32 *) &argStack[-4];
     vec3[1] = *(f32 *) &argStack[-3];
     vec3[2] = *(f32 *) &argStack[-2];
-    fn_80140DE4(inner + 0x10, vec3);
+    NormalizeVec3Into(inner + 0x10, vec3);
 
     *(f32 *) (inner + 0x1c) = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
 }

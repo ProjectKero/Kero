@@ -3,7 +3,7 @@
 #include "game/GameHeap.h"
 #include "game/fn_80138B30.h"
 #include "game/fn_80142C0C.h"
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 #include "game/fn_80143340.h"
 extern const f32 lbl_8029FE60;
 
@@ -32,7 +32,7 @@ extern const f32 lbl_8029FE60;
  * element with its own +0x1C field below a global threshold
  * (lbl_8029FE60), negates +0x10/+0x14/+0x18/+0x1C in place (a "flip
  * winding/normal" step), then computes 2 derived per-element blocks via
- * fn_80140DE4+fn_80143340 (a local basis/normal from +0x10..+0x1C into
+ * NormalizeVec3Into+fn_80143340 (a local basis/normal from +0x10..+0x1C into
  * +0x20..), and fn_80142C0C(prevElem+0x20, curElem+0x20, curElem+0x20)
  * to fold in the previous element's own basis (a running tangent-frame
  * accumulation, consistent with a terrain/track spline being converted
@@ -327,7 +327,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                     M2C_FIELD(dst, f32 *, 0x14) = -M2C_FIELD(dst, f32 *, 0x14);
                     M2C_FIELD(dst, f32 *, 0x18) = -M2C_FIELD(dst, f32 *, 0x18);
                 }
-                fn_80140DE4(quat, (f32 *)(dst + 0x10));
+                NormalizeVec3Into(quat, (f32 *)(dst + 0x10));
                 quat[3] = M2C_FIELD(dst, f32 *, 0x1C);
                 fn_80143340(dst + 0x20, quat);
 
@@ -343,7 +343,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                         M2C_FIELD(cur, f32 *, 0x14) = -M2C_FIELD(cur, f32 *, 0x14);
                         M2C_FIELD(cur, f32 *, 0x18) = -M2C_FIELD(cur, f32 *, 0x18);
                     }
-                    fn_80140DE4(quat2, (f32 *)(cur + 0x10));
+                    NormalizeVec3Into(quat2, (f32 *)(cur + 0x10));
                     quat2[3] = M2C_FIELD(cur, f32 *, 0x1C);
                     fn_80143340(cur + 0x20, quat2);
                     if (prev != NULL) {

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -32,15 +32,15 @@ extern const f32 kNegativeTenDegreesInRadians;
  * `marker` (r3) is the object being initialized - written at nearly
  * every offset below. `refPos` (r4) is only READ, at +0x0/+0x8 (its X/Z
  * only - Y is skipped). `dirVec` (r5) is never dereferenced directly by
- * this function; it's forwarded whole as fn_80140DE4's own input
- * (fn_80140DE4 itself is confirmed r3=out/r4=in via its own disasm - a
+ * this function; it's forwarded whole as NormalizeVec3Into's own input
+ * (NormalizeVec3Into itself is confirmed r3=out/r4=in via its own disasm - a
  * Vec3-normalize-with-near-zero-guard). `height` (f1) is a plain scalar
  * float, stored straight into `marker`.
  *
  * Sets marker's own position-like Vec3 at +0x0/+0x4/+0x8 to
  * {refPos.x, height, refPos.z} - refPos's own Y is discarded and
  * replaced by the caller-supplied `height` scalar. Normalizes `dirVec`
- * into marker+0x18/+0x1c/+0x20 (fn_80140DE4). Derives a perpendicular
+ * into marker+0x18/+0x1c/+0x20 (NormalizeVec3Into). Derives a perpendicular
  * vector at marker+0xc/+0x10/+0x14 by rotating that normalized heading
  * through the fixed constant vector {0.0, -1.0, 0.0} via the same
  * cross-style paired-single blend already confirmed and shared as
@@ -86,7 +86,7 @@ void SetupAimTrailMarker(void *marker, void *refPos, void *dirVec, f32 height) {
         stfs f0, 0x8(base)
     }
 
-    fn_80140DE4((u8 *) base + 0x18, dirVec);
+    NormalizeVec3Into((u8 *) base + 0x18, dirVec);
 
     ASM {
         lfs f2, kZeroInitDefault

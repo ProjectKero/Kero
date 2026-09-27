@@ -4,7 +4,7 @@
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/fn_80140DE4.h"
+#include "game/NormalizeVec3Into.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/CalcProjectileRange.h"
 #include "game/fn_8003ED64.h"
