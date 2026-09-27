@@ -293,7 +293,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
 /**
  * @note Address: 0x8009AFFC
  * @note Size: 0x510
- * @note Match: 71.10% (fuzzy)
+ * @note Match: 71.04% (fuzzy)
  *
  * Draws one save-slot's info box: a shared backdrop rect (lbl_8016F038+0xC0,
  * repositioned to `box1`'s own origin every call), `box1` itself, and

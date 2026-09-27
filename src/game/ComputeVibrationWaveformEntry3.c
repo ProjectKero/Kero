@@ -10,7 +10,7 @@ extern const f32 lbl_8029FF28; /* 0.0f */
 /**
  * @note Address: 0x8013F924
  * @note Size: 0xC4
- * @note Match: 73.45% (fuzzy)
+ * @note Match: 96.33% (fuzzy)
  *
  * Vibration-waveform table entry 3 of 4 (lbl_80261AE8[3]). Advances the
  * channel's own smoothed level (+0x4, rate +0x14) and a 2nd tracked

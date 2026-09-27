@@ -84,7 +84,7 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 /**
  * @note Address: 0x80084260
  * @note Size: 0x110
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 1 - runs once
  * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
@@ -136,7 +136,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 79.87% (fuzzy)
+ * @note Match: 80.36% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 0 - the real main character-select
  * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
@@ -393,7 +393,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 69.73% (fuzzy)
+ * @note Match: 74.26% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -469,7 +469,7 @@ void InitCharacterSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 65.60% (fuzzy)
+ * @note Match: 66.57% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */
@@ -602,7 +602,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x80084DB4
  * @note Size: 0x7C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup. Retail re-reads
  * `g_selectScreenState` fresh at each field access rather than caching it in a

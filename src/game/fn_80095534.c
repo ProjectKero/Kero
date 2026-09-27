@@ -40,7 +40,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 77.10% (fuzzy)
+ * @note Match: 77.55% (fuzzy)
  *
  * Real "aim/power refine + throw-direction resolve" delegate for the
  * Attract Mode aim/turn subsystem - called as `(ctx, actor, padEvent, dt)`

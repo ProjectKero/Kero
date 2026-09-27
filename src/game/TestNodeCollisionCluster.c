@@ -43,7 +43,7 @@ typedef struct {
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 43.08%
+ * @note Match: 45.52% (fuzzy)
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
  * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
@@ -197,7 +197,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 51.61%
+ * @note Match: 51.61% (fuzzy)
  *
  * Tests a segment (`record`'s cached `posA`/`posB`, see
  * game/ResolveActorSweepCollision.c's own doc comment for this shared
@@ -375,7 +375,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
 /**
  * @note Address: 0x800B6D94
  * @note Size: 0x24C
- * @note Match: 82.29%
+ * @note Match: 88.52% (fuzzy)
  *
  * A point-vs-node shape test, same family as game/TestVerticalProbeVsCollisionNode.c/
  * game/ResolveActorSweepCollision.c (`node`'s own flags @0x10, shapeIndex @0x14,

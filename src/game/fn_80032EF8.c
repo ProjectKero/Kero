@@ -37,7 +37,7 @@ extern f32 lbl_8029D08C; /* 1.0f */
 /**
  * @note Address: 0x80032EF8
  * @note Size: 0x480
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Not called via any `bl`/`b` in the retail .text (confirmed via a full
  * scan) - its only reference in the whole retail DOL is a raw `.long`

@@ -115,7 +115,7 @@ extern f32 lbl_8029CFEC;
 /**
  * @note Address: 0x8002C040
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to MaybeDecrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037A9C) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -128,7 +128,7 @@ void OpForwardActorInitValue29(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002C064
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to MaybeIncrementActorCounterByte0x32 (game/ActorCounterByte0x32.c, formerly fn_80037AB0) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -141,7 +141,7 @@ void OpForwardActorInitValue30(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002C088
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -165,6 +165,7 @@ void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *stack
 /**
  * @note Address: 0x8002C110
  * @note Size: 0x88
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets the selected tasks' unk0C to argSlots[-1] (index -1: all four).
  */
@@ -188,7 +189,7 @@ void OpSetChannelShortField0xC(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C198
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to ReleasePoolNodeFromScene (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -201,7 +202,7 @@ void OpForwardActorInitValue37(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002C1BC
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Calls fn_8002F4D0(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
@@ -216,7 +217,7 @@ void OpForwardValueToDestField0x10_2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C1F0
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -267,7 +268,7 @@ void OpForwardIntShortFieldFloatAndInt1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002C250
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to MaybeReleaseActorPoolNode (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
@@ -280,7 +281,7 @@ void OpForwardActorInitValue38(ActorEventRecord *unused, void *ctx) {
 /**
  * @note Address: 0x8002C274
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Calls AllocChildActorWithShapeRecordBuffer(stack[-1]) and stores the
  * result into dest->result (same "dest+0x10" result-buffer convention
@@ -295,7 +296,7 @@ void OpForwardValueToDestField0x10_1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C2A8
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
  * MaybeForwardValueToDestField0x10_N cluster, but calls
@@ -309,7 +310,7 @@ void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
 /**
  * @note Address: 0x8002C2D8
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Target not independently landed. If stack[-1] is non-zero (an unsigned
  * compare in retail, so the real 1st param is a pointer, not s32), calls
@@ -328,7 +329,7 @@ void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C308
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets or clears bit 0x400 of g_levelData's
  * own `+4` flags word, based on whether `stack[-1]` is non-zero.
@@ -345,7 +346,7 @@ void OpToggleGameSystemFlag0x400(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C33C
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -381,7 +382,7 @@ void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, voi
 /**
  * @note Address: 0x8002C3C4
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -462,7 +463,7 @@ void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002C4B0
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: forwards 2 argSlots (a pointer and a value) into the
  * already-named MaybeConfigureRenderSlot, storing its return in
@@ -477,7 +478,7 @@ void OpForwardConfigureRenderSlot(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C4E8
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -499,7 +500,7 @@ void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002C52C
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to fn_8008CA48 (same shape as game/ForwardFourValues1.c).
  */
@@ -511,7 +512,7 @@ void OpForwardFourValues2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C560
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Calls fn_8008CAB0(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
@@ -526,7 +527,7 @@ void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C594
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reads g_scene's own +0x58 field (a different field than the
  * +0x48/+0x74 ones read by game/FinishHitReaction.c and
@@ -542,7 +543,7 @@ void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C5C0
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -560,7 +561,7 @@ void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stac
 /**
  * @note Address: 0x8002C5FC
  * @note Size: 0x34
- * @note Match: 91.54% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reads g_scene's own +0x1C field and forwards it plus 2 argSlots
  * values (1 int, 1 float) to a 3-arg target, no result stored.
@@ -576,7 +577,7 @@ void OpForwardPtrIntFloat1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002C630
  * @note Size: 0x13C
- * @note Match: 83.15% (fuzzy)
+ * @note Match: 89.13% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Confirmed as one of
@@ -655,6 +656,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
 /**
  * @note Address: 0x8002C76C
  * @note Size: 0xC0
+ * @note Match: 100.00% (fuzzy)
  *
  * Unless argSlots[-4] is set, sets the selected tasks' unk50[0] to
  * argSlots[-1] (index -1: all four).
@@ -947,7 +949,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 /**
  * @note Address: 0x8002CB9C
  * @note Size: 0xBC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Confirmed as the
@@ -992,7 +994,7 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CC58
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1020,7 +1022,7 @@ void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CCA4
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1042,7 +1044,7 @@ void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CCE4
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Target not independently landed. Forwards 4 argSlots values (2 int, 2
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
@@ -1056,7 +1058,7 @@ void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CD18
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Indexes into
@@ -1087,7 +1089,7 @@ void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) 
 /**
  * @note Address: 0x8002CD78
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1104,7 +1106,7 @@ void OpForwardValueAndFloat1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CDA0
  * @note Size: 0x30
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
  * result stored. Target not independently landed.
@@ -1117,7 +1119,7 @@ void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CDD0
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -1135,7 +1137,7 @@ void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CE14
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Target not independently landed. If stack[-1] is non-zero, calls
  * fn_800BCBF8(g_scene's own +0xC field, stack[-1]).
@@ -1150,7 +1152,7 @@ void OpForwardConditionalCall3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CE48
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Calls fn_8008A7D0(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
@@ -1165,7 +1167,7 @@ void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CE7C
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_scene itself (the raw pointer, not a dereferenced field)
  * plus 3 argSlots values to a 4-arg target, no result stored. Target not
@@ -1179,7 +1181,7 @@ void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CEB0
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to fn_800ABF1C (same shape as
  * game/ForwardGlobalThreeValues1.c).
@@ -1192,7 +1194,7 @@ void OpForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CEE4
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
@@ -1211,7 +1213,7 @@ void OpForwardValueToDestField0x10_16(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CF18
  * @note Size: 0x6C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1237,7 +1239,7 @@ void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002CF84
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: reads the actor's own +0x2C float field (stack[-1]
  * is the actor pointer) into dest->result, truncated to s32. Reached
@@ -1252,7 +1254,7 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CFA8
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1271,7 +1273,7 @@ void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack
 /**
  * @note Address: 0x8002CFF4
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1422,7 +1424,7 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
 /**
  * @note Address: 0x8002D32C
  * @note Size: 0x24
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `stack[-2]`'s own `+0x68` is a flat pointer array (same "channels" shape as
  * game/ActorEventHandlerCluster_8002772C.c, though this handler never
@@ -1444,7 +1446,7 @@ void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D350
  * @note Size: 0x4C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
@@ -1477,7 +1479,7 @@ void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void 
 /**
  * @note Address: 0x8002D39C
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -1495,7 +1497,7 @@ void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D3C4
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Part of a large batch-mined cluster (37 instances found this pass)
  * sharing an identical shape: forwards 2 argSlots values to a 2-arg
@@ -1513,7 +1515,7 @@ void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002D3EC
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.

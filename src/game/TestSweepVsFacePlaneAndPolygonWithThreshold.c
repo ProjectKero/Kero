@@ -23,7 +23,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 37.71% (fuzzy)
+ * @note Match: 40.37% (fuzzy)
  *
  * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
  * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonAlt.c (record+0xb8/+0xc4 posA/posB,

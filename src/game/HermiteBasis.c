@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x80143558
  * @note Size: 0x18
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real math confirmed via the retail literal-pool constants: kHermiteTwo
  * = 2.0f and kHermiteThree = 3.0f (extracted directly from the DOL's
@@ -29,7 +29,7 @@ f32 GetHermiteWeight01(f32 t) {
 /**
  * @note Address: 0x80143570
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Computes all 4 cubic Hermite spline basis weights for parameter t,
  * confirmed via the retail literal-pool constants (kHermiteOne = 1.0f,

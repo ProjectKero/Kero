@@ -10,7 +10,7 @@ extern f32 lbl_8029FEBC;
 /**
  * @note Address: 0x8013A8BC
  * @note Size: 0x710
- * @note Match: 58.52% (fuzzy)
+ * @note Match: 63.01% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * procedural dome/cone mesh generator: arg0 is a mesh-descriptor record

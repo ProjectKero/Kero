@@ -44,6 +44,7 @@ extern Mtx44 lbl_8025EC40;
 /**
  * @note Address: 0x8013338C
  * @note Size: 0x80
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets the render state's windingFlipped byte to 0 or 1 and, when it
  * changes, re-applies the cull mode so the front/back swap takes effect.
@@ -67,6 +68,7 @@ void SetWindingFlipped(s32 flipped) {
 /**
  * @note Address: 0x8013340C
  * @note Size: 0x350
+ * @note Match: 98.82% (fuzzy)
  *
  * Reads back the value SetRenderOption last stored for `code` into
  * `value`. Returns TRUE for a code SetRenderOption accepts (some of
@@ -565,6 +567,7 @@ s32 SetRenderOption(RenderOptionCode code, u32 value) {
 /**
  * @note Address: 0x8013443C
  * @note Size: 0x84
+ * @note Match: 100.00% (fuzzy)
  *
  * Updates g_renderState's clearMode/clearColor/clearZValue fields
  * (clearMode gets bit 0x80 OR'd in) if any of the 3 computed values
@@ -583,7 +586,7 @@ void SetCopyClearParams(u32 clearMode, f32 b, s32 c) {
 /**
  * @note Address: 0x80134124
  * @note Size: 0x318
- * @note Match: 98.69% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Resets g_renderState to the per-frame defaults every game state starts
  * drawing from: Z compare/update on, back-face culling, blending and alpha
@@ -669,7 +672,7 @@ s32 ResetRenderState(void) {
 /**
  * @note Address: 0x80133EDC
  * @note Size: 0xE8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Pure render-state setup (lighting channels, blend/Z render options, and
  * the orthographic projection matrix for the message box's viewport)
@@ -694,7 +697,7 @@ void SetTextRenderState(void) {
 /**
  * @note Address: 0x80133E14
  * @note Size: 0x94
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A generic frame-buffer swap + vsync wait, not message-box specific.
  * Called once per real frame from MainLoop/RunBootSequence, cycling
@@ -724,7 +727,7 @@ void SwapFrameBuffer(void) {
 /**
  * @note Address: 0x80133EA8
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Re-enables Z compare and lighting via SetRenderOption.
  */
@@ -736,7 +739,7 @@ void RestoreRenderState(void) {
 /**
  * @note Address: 0x80133FC4
  * @note Size: 0x160
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Finishes a frame's copy-to-XFB: if the pending "clear" bit is set,
  * clears it and applies the cached clear color/depth via

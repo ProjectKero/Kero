@@ -64,6 +64,7 @@ static inline void AudioDecode(ThpPlayer *player, u8 *frame) {
 /**
  * @note Address: 0x80079B0C
  * @note Size: 0x11C
+ * @note Match: 100.00% (fuzzy)
  *
  * The audio thread for a movie held in memory: walks the frames from the
  * starting one, wrapping to the start of the movie when looping and
@@ -102,6 +103,7 @@ static void *AudioDecoderForOnMemory(ThpPlayer *player) {
 /**
  * @note Address: 0x80079C28
  * @note Size: 0xD4
+ * @note Match: 100.00% (fuzzy)
  *
  * The audio thread for a streamed movie: decodes each frame the read
  * thread delivers, then passes the buffer on to the video decoder.

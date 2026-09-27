@@ -108,7 +108,7 @@ extern f32 kTextClearDepthScale;              /* CONFIRMED = 1.0 via DOL byte re
 /**
  * @note Address: 0x800059C0
  * @note Size: 0x43C
- * @note Match: 98.86% (fuzzy)
+ * @note Match: 99.10% (fuzzy)
  *
  * Real game boot/loading state machine, called once from MainLoop before its
  * own real per-frame loop starts. Allocates the game heap (8MB) and a second

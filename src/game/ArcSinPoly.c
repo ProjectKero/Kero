@@ -16,7 +16,7 @@ extern const f32 kRsqrtNRCoeffs; /* .sdata {3.0f, 0.5f} pair - same shared Newto
 /**
  * @note Address: 0x801405CC
  * @note Size: 0xC4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A real, standalone `f32 -> f32` arcsine minimax-polynomial
  * approximation (confirmed via direct disasm, not the "atan2-shaped"

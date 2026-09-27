@@ -46,7 +46,7 @@ extern f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 72.76% (fuzzy)
+ * @note Match: 73.83% (fuzzy)
  *
  * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position

@@ -1424,7 +1424,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 75.14% (fuzzy)
+ * @note Match: 75.31% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same

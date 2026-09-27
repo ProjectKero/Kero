@@ -18,7 +18,7 @@ extern u8 lbl_80172D20[0x338]; /* real per-variant name-banner uvRect/position t
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
- * @note Match: 27.07% (fuzzy)
+ * @note Match: 28.29% (fuzzy)
  *
  * Update handler for game state 18 (ending). Real 1-arg signature
  * (s32 elapsedFrames), forwarded straight into fn_8009FC0C(blob,

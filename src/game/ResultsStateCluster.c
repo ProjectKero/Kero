@@ -87,7 +87,7 @@ extern f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect
 /**
  * @note Address: 0x800710A4
  * @note Size: 0x24C
- * @note Match: 88.48%
+ * @note Match: 92.39% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own GameHeapAlloc'd 0x14D8-byte context blob (see

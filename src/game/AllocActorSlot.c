@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x8012CB5C
  * @note Size: 0xD4
+ * @note Match: 100.00% (fuzzy)
  *
  * The fixed-size actor pool's own raw slot allocator - what
  * game/ActorTree.c's `AllocActor` calls (via g_scene+0x48) to get

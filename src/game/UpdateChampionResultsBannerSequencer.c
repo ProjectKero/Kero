@@ -23,7 +23,7 @@ extern f32 lbl_8029EC28;
 /**
  * @note Address: 0x800A0870
  * @note Size: 0x2D4
- * @note Match: 72.39% (fuzzy)
+ * @note Match: 74.47% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 8 - Champion mode's real "results
  * banner" sequencer (called `(ctx, dt)`), dispatched via its own internal

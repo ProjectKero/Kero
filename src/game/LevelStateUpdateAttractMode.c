@@ -148,7 +148,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x800977A8
  * @note Size: 0x664
- * @note Match: 80.47% (fuzzy)
+ * @note Match: 82.40% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `update` - real sibling of
  * game/LevelStateUpdate.c's UpdateLevelState (same `g_levelData`

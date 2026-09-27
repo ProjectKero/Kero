@@ -40,7 +40,7 @@ extern f32 lbl_8029D27C; /* 0.0f */
 /**
  * @note Address: 0x8003E8FC
  * @note Size: 0x468
- * @note Match: 87.72% (fuzzy)
+ * @note Match: 88.43% (fuzzy)
  *
  * User-confirmed real visual identity (2026-09-06): this draws the rainbow
  * shot-AIMING preview ribbon - visible only while actively aiming a shot,

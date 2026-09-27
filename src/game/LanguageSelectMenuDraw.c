@@ -74,7 +74,7 @@ extern f32 g_menuCursorScaleMax;
 /**
  * @note Address: 0x80023504
  * @note Size: 0x2E4
- * @note Match: 65.64% (fuzzy)
+ * @note Match: 65.24% (fuzzy)
  *
  * Real GX draw routine for the boot sequence's 2-way highlight-toggle menu
  * widget (see game/LanguageSelectMenu.c's UpdateLanguageSelectMenu, which

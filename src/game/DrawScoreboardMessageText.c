@@ -33,7 +33,7 @@ extern u8 lbl_80250130[];
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 74.72% (fuzzy)
+ * @note Match: 75.66% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->0xE` (a "screen kind" selector, 0-11) to pick which per-kind

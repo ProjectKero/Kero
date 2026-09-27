@@ -38,7 +38,7 @@ extern f32 lbl_8029E088;
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 84.66% (fuzzy)
+ * @note Match: 91.40% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte

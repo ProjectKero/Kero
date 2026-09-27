@@ -26,7 +26,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
 /**
  * @note Address: 0x800CA310
  * @note Size: 0xBD0
- * @note Match: 53.64% (fuzzy)
+ * @note Match: 55.65% (fuzzy)
  *
  * Real ground/ledge-probe search fn_800CAEE0's own candidate-list walk
  * calls per node - confirmed via full ground-truth disasm cross-check

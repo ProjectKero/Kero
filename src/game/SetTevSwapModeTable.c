@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8013331C
  * @note Size: 0x70
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets one TevSwapModeRecord (`g_renderState+0x1150`, stride 4 - see
  * game/DrawEngineFlush.c's own TevSwapModeRecord, consumed there by a real

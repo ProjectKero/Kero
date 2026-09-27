@@ -6,6 +6,7 @@
 /**
  * @note Address: 0x80032148
  * @note Size: 0x68
+ * @note Match: 100.00% (fuzzy)
  *
  * No-op if `a->0` (a CollisionNode*) is NULL. Otherwise stores `b`/`c`
  * into `a`'s own +0x74 extraData substruct's own +0x10/+0x14 float

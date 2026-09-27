@@ -54,7 +54,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 81.68% (fuzzy)
+ * @note Match: 82.15% (fuzzy)
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte

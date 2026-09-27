@@ -61,7 +61,7 @@ extern f32 lbl_8029E958;
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 74.63% (fuzzy)
+ * @note Match: 75.40% (fuzzy)
  *
  * `lbl_8016E4BC[1]` - one of StrokePlay's 10 per-"kind" claim/aim/resolve
  * dispatch entries (see game/LevelStateUpdateStrokePlay.c's own

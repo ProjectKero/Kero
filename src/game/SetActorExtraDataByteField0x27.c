@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x8007494C
  * @note Size: 0xC
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Stores a byte into the actor's own extra-data buffer at +0x27.
  * Confirmed caller is OpForwardTwoValues33 (game/ForwardTwoValues33.c),

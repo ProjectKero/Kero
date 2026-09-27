@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x80039578
  * @note Size: 0x20C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * This function shares MaybeSetActorTexturedBlendState's
  * (game/SetActorTexturedBlendState.c) exact opening

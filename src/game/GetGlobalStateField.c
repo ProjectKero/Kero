@@ -22,7 +22,7 @@ extern M2C_UNK *lbl_80167B98[32];
 /**
  * @note Address: 0x80043D4C
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
  * NULL. Sole caller is MaybeCheckObjectTrigger (game/ObjectTriggerCheck.c),

@@ -84,6 +84,7 @@ extern void *lbl_80167B98[32];
 /**
  * @note Address: 0x800C5ABC
  * @note Size: 0x3A0
+ * @note Match: 100.00% (fuzzy)
  * GAME_STATE_HOLE_PREVIEW (19)'s real per-frame update - see
  * include/game/GameState.h's own enum comment and
  * include/game/HolePreviewState.h for the full evidence trail this pass
@@ -335,7 +336,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
 /**
  * @note Address: 0x800C6080
  * @note Size: 0x438
- * @note Match: 91.05% (fuzzy)
+ * @note Match: 98.89% (fuzzy)
  *
  * See game/HolePreviewState.h for the full writeup of this function's real
  * mode-dispatch/timer/fade mechanism (was fn_800C6080).
@@ -483,6 +484,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
 /**
  * @note Address: 0x800C64B8
  * @note Size: 0x214
+ * @note Match: 100.00% (fuzzy)
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
  * fn_800C64B8. Called every normal-path frame by
@@ -626,7 +628,7 @@ void MaybeInitHolePreviewState(void) {
 /**
  * @note Address: 0x800C66CC
  * @note Size: 0x3C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
  * flags, resets the scene, then frees and clears this state's own

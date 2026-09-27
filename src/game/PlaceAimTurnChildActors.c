@@ -17,7 +17,7 @@ extern f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance threshold; a 
 /**
  * @note Address: 0x8000B680
  * @note Size: 0x47C
- * @note Match: 43.60% (fuzzy)
+ * @note Match: 44.70% (fuzzy)
  *
  * Champion aim/turn-state child-actor placement helper - ~29 real call
  * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where

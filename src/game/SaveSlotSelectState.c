@@ -88,7 +88,7 @@ extern void *lbl_80169B4C[6];
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 99.23% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
@@ -140,6 +140,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
 /**
  * @note Address: 0x8009D864
  * @note Size: 0x220
+ * @note Match: 100.00% (fuzzy)
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].init`
  * (include/game/GameState.h) - the real "PLAY WHICH GAME?"/"Delete a saved

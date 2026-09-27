@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x800ABC10
  * @note Size: 0x164
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A per-object "set up textured/blended drawing" helper, called from 7
  * real, still-unclaimed sites project-wide - the object-rendering sibling
@@ -69,7 +69,7 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
 /**
  * @note Address: 0x800ABD74
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
  * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32

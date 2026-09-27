@@ -10,6 +10,7 @@
 /**
  * @note Address: 0x8007A444
  * @note Size: 0x28
+ * @note Match: 100.00% (fuzzy)
  */
 void PushReadedBuffer2(ThpPlayer *player, OSMessage readBuffer) {
     OSSendMessage(&player->readedBufferQueue2, readBuffer, OS_MESSAGE_BLOCK);
@@ -18,6 +19,7 @@ void PushReadedBuffer2(ThpPlayer *player, OSMessage readBuffer) {
 /**
  * @note Address: 0x8007A46C
  * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
  */
 OSMessage PopReadedBuffer2(ThpPlayer *player) {
     OSMessage msg;
@@ -29,6 +31,7 @@ OSMessage PopReadedBuffer2(ThpPlayer *player) {
 /**
  * @note Address: 0x8007A49C
  * @note Size: 0x28
+ * @note Match: 100.00% (fuzzy)
  */
 void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer) {
     OSSendMessage(&player->freeReadBufferQueue, readBuffer, OS_MESSAGE_BLOCK);
@@ -37,6 +40,7 @@ void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer) {
 /**
  * @note Address: 0x8007A4C4
  * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
  */
 OSMessage PopReadedBuffer(ThpPlayer *player) {
     OSMessage msg;
@@ -59,6 +63,7 @@ static inline void PushReadedBuffer(ThpPlayer *player, THPReadBuffer *readBuffer
 /**
  * @note Address: 0x8007A4F4
  * @note Size: 0x10C
+ * @note Match: 100.00% (fuzzy)
  *
  * Reads the movie one frame at a time into free read buffers, each frame's
  * header giving the size of the next; a looping movie seeks back to its
@@ -104,6 +109,7 @@ static void *Reader(ThpPlayer *player) {
 /**
  * @note Address: 0x8007A600
  * @note Size: 0x44
+ * @note Match: 100.00% (fuzzy)
  */
 void ReadThreadCancel(ThpPlayer *player) {
     if (player->readThreadCreated) {
@@ -115,6 +121,7 @@ void ReadThreadCancel(ThpPlayer *player) {
 /**
  * @note Address: 0x8007A644
  * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
  */
 void ReadThreadStart(ThpPlayer *player) {
     if (player->readThreadCreated) {
@@ -125,6 +132,7 @@ void ReadThreadStart(ThpPlayer *player) {
 /**
  * @note Address: 0x8007A674
  * @note Size: 0x98
+ * @note Match: 100.00% (fuzzy)
  */
 BOOL CreateReadThread(ThpPlayer *player, OSPriority priority) {
     if (!OSCreateThread(&player->readThread, (void *(*)(void *)) Reader, player,

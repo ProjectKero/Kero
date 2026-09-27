@@ -41,7 +41,7 @@ extern f32 lbl_8029EA40;
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 85.69% (fuzzy)
+ * @note Match: 86.73% (fuzzy)
  *
  * Real level-state per-turn setup helper for the same "aim/turn"
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling

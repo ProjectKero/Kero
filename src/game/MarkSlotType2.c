@@ -5,7 +5,7 @@
 /**
  * @note Address: 0x800BED98
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * If ThpPlayerPlay(ctx's own field +0xC) returns
  * nonzero, sets ctx's own field +0 to 2.

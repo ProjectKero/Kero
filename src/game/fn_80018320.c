@@ -54,7 +54,7 @@ extern f32 lbl_8029CB80;
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 81.32% (fuzzy)
+ * @note Match: 83.89% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"

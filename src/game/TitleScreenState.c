@@ -15,6 +15,7 @@ extern f32 g_menuCursorScaleMin; /* shared "dimmed" animation target, see game/L
 /**
  * @note Address: 0x8002478C
  * @note Size: 0xC4
+ * @note Match: 100.00% (fuzzy)
  *
  * Phase 2 of g_hubTransitionHandlers (game/HubTransition.c) - was named
  * "ConfirmMainMenuSelection" from an earlier, incomplete reading (only its

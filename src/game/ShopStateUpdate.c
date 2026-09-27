@@ -22,7 +22,7 @@
 /**
  * @note Address: 0x80063D0C
  * @note Size: 0x278
- * @note Match: 97.25%
+ * @note Match: 98.80% (fuzzy)
  *
  * The Shop screen's (game state 5) real per-frame `update` entry point -
  * `g_gameStates[GAME_STATE_SHOP].update` (game/GameState.h). Was a

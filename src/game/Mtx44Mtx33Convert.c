@@ -55,7 +55,7 @@ void Mtx44ToMtx33(void *src, void *dst) {
 /**
  * @note Address: 0x80069B6C
  * @note Size: 0x70
- * @note Match: 70.36% (fuzzy)
+ * @note Match: 77.61% (fuzzy)
  *
  * Expands a compact rotation-only Mtx33 back into a full row-major
  * Mtx44 homogeneous transform: copies `src`'s 9 words into `dst`'s

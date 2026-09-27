@@ -157,6 +157,7 @@ skip_reflect:
 /**
  * @note Address: 0x801409B0
  * @note Size: 0x80
+ * @note Match: 100.00% (fuzzy)
  *
  * cos(a): the same range reduction and quadrant handling as SinCosPoly,
  * with a single cos polynomial. Hand-written paired-single code, which
@@ -205,6 +206,7 @@ done:
 /**
  * @note Address: 0x80140A30
  * @note Size: 0x98
+ * @note Match: 100.00% (fuzzy)
  *
  * sin(a), the sin half of SinCosPoly; the result takes a's sign.
  */

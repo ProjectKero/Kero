@@ -8,6 +8,7 @@
 /**
  * @note Address: 0x8013935C
  * @note Size: 0x364
+ * @note Match: 96.06% (fuzzy)
  *
  * Writes `track`'s value at `frame` to `out`: a lerp between the keys
  * either side of `frame`, holding the first and last keys outside their
@@ -149,6 +150,7 @@ Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame) {
 /**
  * @note Address: 0x801396C0
  * @note Size: 0x110
+ * @note Match: 100.00% (fuzzy)
  *
  * Replaces `channel`'s keys with a heap copy of `resource`'s, or empties
  * the channel for a NULL resource (or a failed allocation).
@@ -193,6 +195,7 @@ void LoadCurveChannel(CurveChannel *channel, CurveResource *resource) {
 /**
  * @note Address: 0x801397D0
  * @note Size: 0x454
+ * @note Match: 100.00% (fuzzy)
  *
  * Writes `channel`'s first `valueCount` values at `frame` to `out`,
  * holding the first and last keys outside their range. Between two keys

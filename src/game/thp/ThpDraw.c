@@ -15,6 +15,7 @@ static const GXColorS10 yuvToRgbColor = {-90, 0, -114, 135};
 /**
  * @note Address: 0x8007A70C
  * @note Size: 0x1D0
+ * @note Match: 100.00% (fuzzy)
  *
  * Draws a decoded frame's Y, U and V textures as one quad.
  */
@@ -52,6 +53,7 @@ void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s3
 /**
  * @note Address: 0x8007A8DC
  * @note Size: 0x3C4
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets up the TEV to combine the Y, U and V textures into RGB.
  */
@@ -114,6 +116,7 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
 /**
  * @note Address: 0x8007ACA0
  * @note Size: 0x38
+ * @note Match: 100.00% (fuzzy)
  *
  * Puts back the TEV color register ThpGXYuv2RgbSetup overwrote.
  */

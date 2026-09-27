@@ -46,7 +46,7 @@ extern const f32 kActorEventFloatZero; /* 0.0f, see e.g. ActorEventHandlerCluste
 /**
  * @note Address: 0x80028B24
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 381 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -66,7 +66,7 @@ void OpSetSceneSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028B58
  * @note Size: 0x88
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 256 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -102,7 +102,7 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028BE0
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reached through g_actorEventOpcodeTable (see game/ActorEventRecord.h).
  * `stack[-2]` is a node pointer, `stack[-1]` is a relative offset
@@ -125,7 +125,7 @@ void OpQueueActorSpawnA(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028C60
  * @note Size: 0x80
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Identical to OpQueueActorSpawnA immediately above but pushes onto
  * g_scene's +0x20 list instead of +0x24.
@@ -145,7 +145,7 @@ void OpQueueActorSpawnB(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028CE0
  * @note Size: 0x1C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `dest` (never read here) and `stack` are the real record/argSlots pair,
  * same "actor = stack[-1]" convention as game/GetActorExtraDataField.c.
@@ -164,7 +164,7 @@ void OpForwardActorExtraDataPtrEvent(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028CFC
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reached through g_actorEventOpcodeTable. `dest` (K&R dead first
  * param) is never touched. The "actor" pointer at `stack[-4]` has its
@@ -185,7 +185,7 @@ void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, void *stack
 /**
  * @note Address: 0x80028D28
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to fn_80031980 (same shape as
  * game/ActorEventHandlerCluster_8002B608.c/2.c).
@@ -198,6 +198,7 @@ void OpForwardIntTwoFloats3(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028D54
  * @note Size: 0x30
+ * @note Match: 100.00% (fuzzy)
  *
  * Real logic confirmed via ground-truth disasm. Uses stack[-3] as a raw
  * actor pointer (not going through `dest`): writes 2 float argSlots
@@ -221,7 +222,7 @@ void OpSetActorSubStateVec2AndClearFlags(ActorEventRecord *dest, void *stackRaw)
 /**
  * @note Address: 0x80028D84
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Forwards to fn_80032148 (same shape as
  * game/ActorEventHandlerCluster_8002B608.c/2.c/3.c).
@@ -234,7 +235,7 @@ void OpForwardIntTwoFloats4(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028DB0
  * @note Size: 0x74
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 206 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -261,7 +262,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
 /**
  * @note Address: 0x80028E24
  * @note Size: 0x60
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 52 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
@@ -289,7 +290,7 @@ void OpForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack) 
 /**
  * @note Address: 0x80028E84
  * @note Size: 0x18
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Reads `stack[-1]`'s
  * own extra-data buffer (+0x74) and extracts bit 0xD of its +6 u16
@@ -308,7 +309,7 @@ void OpForwardExtraDataField0x6Bit(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028E9C
  * @note Size: 0x44
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 50 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -335,7 +336,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x80028EE0
  * @note Size: 0xB4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 49 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
@@ -384,7 +385,7 @@ void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *
 /**
  * @note Address: 0x80028F94
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Writes `stack[-1]` into `stack[-2]`'s own
  * `+0x74` extra-data buffer (same buffer game/AllocExtraBuffer.c
@@ -404,7 +405,7 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x80028FBC
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Same "stack[-2] is a node pointer" convention as OpQueueActorSpawnA/B
  * (game/ActorSpawnQueue.c): `node+0x74` is its render-slot/extra-data
@@ -429,7 +430,7 @@ void OpSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002900C
  * @note Size: 0x50
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Looks up a message-texture-cache slot via GetTextureCacheSlot
  * (the same g_renderState+0x1168 base game/BindTextRenderState.c and
@@ -450,7 +451,7 @@ void OpSetActorMessageTexCacheSlot(ActorEventRecord *owner, void *stack) {
 /**
  * @note Address: 0x8002905C
  * @note Size: 0x84
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 45 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
@@ -482,7 +483,7 @@ void OpConvertActorColorPairToHsv(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x800290E0
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Writes to `+0x20/+0x24/+0x28/+0x2C`.
  */
@@ -499,7 +500,7 @@ void OpSetActorExtraDataFourFloatField0x20(ActorEventRecord *dest, void *stackRa
 /**
  * @note Address: 0x8002910C
  * @note Size: 0x2C
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Writes to `+0x10/+0x14/+0x18/+0x1C`.
  */

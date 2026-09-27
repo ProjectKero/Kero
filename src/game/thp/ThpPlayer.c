@@ -11,6 +11,7 @@
 /**
  * @note Address: 0x8007ACD8
  * @note Size: 0x138
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerSetVolume: ramps the movie's volume (0-127) to `volume` over
  * `time` milliseconds (at most a minute), or sets it at once for 0.
@@ -53,6 +54,7 @@ BOOL ThpPlayerSetVolume(ThpPlayer *player, s32 volume, s32 time) {
 /**
  * @note Address: 0x8007AE10
  * @note Size: 0x500
+ * @note Match: 100.00% (fuzzy)
  *
  * MixAudio: fills `destination` with `sampleCount` stereo samples of the
  * movie's audio at the current volume, added onto `source` (the audio
@@ -258,6 +260,7 @@ void ThpMixAudio(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCou
 /**
  * @note Address: 0x8007B310
  * @note Size: 0x168
+ * @note Match: 100.00% (fuzzy)
  *
  * THPAudioMixCallback, the AI DMA callback: queues the other half of the
  * player's sound buffer and mixes the next movie audio into it, on top
@@ -323,6 +326,7 @@ void ThpPlayerDrawDone(ThpPlayer *player) {
 /**
  * @note Address: 0x8007B4DC
  * @note Size: 0xC0
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerDrawCurrentFrame: draws the displayed frame at (`x`, `y`) and
  * returns its frame number, or -1 when there is nothing to show.
@@ -387,6 +391,7 @@ static inline BOOL ProperTimingForGettingNextFrame(ThpPlayer *player) {
 /**
  * @note Address: 0x8007B59C
  * @note Size: 0x3C4
+ * @note Match: 100.00% (fuzzy)
  *
  * PlayControl, the VI post-retrace callback: picks up the next decoded
  * frame when it is due (keeping video no more than a frame ahead of
@@ -469,6 +474,7 @@ void ThpPlayControl(u32 retraceCount) {
 /**
  * @note Address: 0x8007B960
  * @note Size: 0xD4
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerStop: stops playback, cancelling the stream read and the
  * decode threads and dropping any frames waiting to be drawn.
@@ -498,6 +504,7 @@ void ThpPlayerStop(ThpPlayer *player) {
 /**
  * @note Address: 0x8007BA34
  * @note Size: 0x5C
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerPlay: starts a prepared or paused player.
  */
@@ -544,6 +551,7 @@ static inline BOOL WaitUntilPrepare(ThpPlayer *player) {
 /**
  * @note Address: 0x8007BA90
  * @note Size: 0x330
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerPrepare: positions the player at `frame`, starts its decode
  * and read threads and waits until the first frame is ready.
@@ -635,6 +643,7 @@ void PrepareReady(ThpPlayer *player, BOOL ready) {
 /**
  * @note Address: 0x8007BDE8
  * @note Size: 0x21C
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerSetBuffer: carves `data` (ThpPlayerCalcNeedMemory bytes) into
  * the player's read, frame and audio buffers and its work area.
@@ -686,6 +695,7 @@ BOOL ThpPlayerSetBuffer(ThpPlayer *player, u8 *data) {
 /**
  * @note Address: 0x8007C004
  * @note Size: 0xA0
+ * @note Match: 100.00% (fuzzy)
  *
  * The buffer memory an open `player` needs: its read buffers (or the whole
  * movie when playing from memory), three YUV frame buffers, three audio
@@ -715,6 +725,7 @@ u32 ThpPlayerCalcNeedMemory(ThpPlayer *player) {
 /**
  * @note Address: 0x8007C0A4
  * @note Size: 0x50
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerClose: closes the movie file of an open, stopped player.
  */
@@ -730,6 +741,7 @@ BOOL ThpPlayerClose(ThpPlayer *player) {
 /**
  * @note Address: 0x8007C0F4
  * @note Size: 0x22C
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerOpen: opens the movie `desc` names and reads its header and
  * video/audio info.
@@ -823,6 +835,7 @@ void ThpPlayerQuit(ThpPlayer *player) {
 /**
  * @note Address: 0x8007C38C
  * @note Size: 0x148
+ * @note Match: 100.00% (fuzzy)
  *
  * THPPlayerInit: allocates the player, hooks the audio DMA callback and,
  * without an external audio system, starts DMA from its own silent

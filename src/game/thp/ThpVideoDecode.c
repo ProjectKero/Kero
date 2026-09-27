@@ -88,6 +88,7 @@ static inline void VideoDecode(ThpPlayer *player, THPReadBuffer *readBuffer) {
 /**
  * @note Address: 0x80079E78
  * @note Size: 0x1F0
+ * @note Match: 99.60% (fuzzy)
  *
  * The video thread for a movie held in memory: skips frames while the
  * audio is ahead, then decodes each frame in turn, looping or stopping
@@ -149,6 +150,7 @@ static void *VideoDecoderForOnMemory(ThpPlayer *player) {
 /**
  * @note Address: 0x8007A068
  * @note Size: 0x2C4
+ * @note Match: 99.24% (fuzzy)
  *
  * The video thread for a streamed movie: while the audio is ahead it
  * drops frames (decoding only a non-looping movie's last one), then

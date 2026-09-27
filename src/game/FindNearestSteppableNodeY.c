@@ -12,7 +12,7 @@ extern f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) */
 /**
  * @note Address: 0x800B504C
  * @note Size: 0x21C
- * @note Match: 88.51% (fuzzy)
+ * @note Match: 90.35% (fuzzy)
  *
  * Adjacent to the previously-unclaimed 33-function cluster. Queries
  * game/QueryCollisionTreeRange.c's octree AABB range search around `pos` (a `radius`-

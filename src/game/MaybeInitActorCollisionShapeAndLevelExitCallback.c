@@ -26,7 +26,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
 /**
  * @note Address: 0x80086658
  * @note Size: 0x158
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Real signature (see
  * include/game/MaybeInitActorCollisionShapeAndLevelExitCallback.h and the

@@ -5,6 +5,7 @@
 /**
  * @note Address: 0x800851B8
  * @note Size: 0x28
+ * @note Match: 100.00% (fuzzy)
  *
  * Returns the first float of element `index` of `actor`'s shape record.
  */

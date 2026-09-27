@@ -70,7 +70,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 59.38%
+ * @note Match: 63.94% (fuzzy)
  *
  * The real "drawing half" of GAME_STATE_VS_SETUP's wizard - see
  * game/VsSetupState.c's own top comment for the full trace confirming this,

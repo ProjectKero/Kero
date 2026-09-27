@@ -9,7 +9,7 @@
 /**
  * @note Address: 0x800A5084
  * @note Size: 0xC4
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Same render-state Tev-preset shape as MaybeDrawLanguageSelectMenu's
  * own inline setup (game/LanguageSelectMenuDraw.c) and
@@ -32,7 +32,7 @@ void MaybeSetTevPresetA(s32 flush) {
 /**
  * @note Address: 0x800A5148
  * @note Size: 0xA8
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Same shape as MaybeSetTevPresetA above, but only 2 Tev stages and
  * channel params (0, 0) instead of (1, 1).
@@ -52,7 +52,7 @@ void MaybeSetTevPresetB(s32 flush) {
 /**
  * @note Address: 0x800A51F0
  * @note Size: 0xC0
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Called from 12 real, still-unclaimed sites project-wide - a shared
  * render-state setup helper. Turns on blending (`SetRenderOption(0x1B, 1)`,
@@ -89,7 +89,7 @@ void MaybeSetTexturedBlendState(void) {
 /**
  * @note Address: 0x800A52B0
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A real, tiny wrapper - just enables blending
  * (`SetRenderOption(0x1B, 1)`) without any of
@@ -102,7 +102,7 @@ void MaybeEnableBlendingA(void) {
 /**
  * @note Address: 0x800A52D8
  * @note Size: 0x28
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Identical body to `MaybeEnableBlendingA` - a real duplicate (2 distinct
  * call sites presumably wanted their own separate symbol), not a

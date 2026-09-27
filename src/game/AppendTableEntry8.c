@@ -4,6 +4,7 @@
 /**
  * @note Address: 0x8012A508
  * @note Size: 0x34
+ * @note Match: 100.00% (fuzzy)
  *
  * Appends `shape` to `table` and returns its index.
  */

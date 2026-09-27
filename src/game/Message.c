@@ -15,7 +15,7 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
 /**
  * @note Address: 0x800CE25C
  * @note Size: 0x1C4
- * @note Match: 58.42% (fuzzy)
+ * @note Match: 74.39% (fuzzy)
  *
  * NOT static despite the local-looking name - CONFIRMED called cross-TU
  * from game/MaybeInitTextRenderState.c's own real disasm (`bl
@@ -72,7 +72,7 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
 /**
  * @note Address: 0x800CE420
  * @note Size: 0x134
- * @note Match: 99%
+ * @note Match: 100.00% (fuzzy)
  *
  * Lays out `line` via LayoutText into up to 256 glyphs, then - if any
  * glyphs resulted - binds the active font atlas's texture, sets up the
@@ -115,7 +115,7 @@ void DrawTextLine(s32 x, s32 y, s32 c, s8* line, s32 colorInt) {
 /**
  * @note Address: 0x800CE554
  * @note Size: 0x138
- * @note Match: 99%
+ * @note Match: 100.00% (fuzzy)
  *
  * Same as DrawTextLine above but looks up its text via `textId`
  * (LayoutText's ID-based overload) instead of a raw string, and forwards
@@ -148,7 +148,7 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
 /**
  * @note Address: 0x800CE68C
  * @note Size: 0x38
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Returns &g_fontAtlas0 for index 0, &g_fontAtlas1 for index 1, NULL
  * otherwise.
@@ -167,7 +167,7 @@ void* GetFontAtlas(s32 a) {
 /**
  * @note Address: 0x800CE6C4
  * @note Size: 0x40
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Sets g_activeFontAtlas to &g_fontAtlas0/&g_fontAtlas1 for index 0/1
  * respectively (returning that same pointer); leaves g_activeFontAtlas
@@ -186,7 +186,7 @@ void* SetFontAtlas(s32 a) {
 /**
  * @note Address: 0x800CE704
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Resets both font atlases (g_fontAtlas0, g_fontAtlas1) via
  * ResetFontAtlas.
@@ -199,7 +199,7 @@ void ResetFontAtlases(void) {
 /**
  * @note Address: 0x800CE738 (FlushTextRingSegment2), 0x800CE770 (FlushTextRingSegment1)
  * @note Size: 0x38 each
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * A near-identical pair: each flushes one half of the text ring buffer
  * (g_textStringData) - FlushTextRingSegment2 the [unk8,unkC) range,

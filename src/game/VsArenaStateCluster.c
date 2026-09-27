@@ -203,7 +203,7 @@ void MaybeUpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 77.64% (fuzzy)
+ * @note Match: 80.16% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a

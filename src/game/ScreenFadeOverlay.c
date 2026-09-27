@@ -42,7 +42,7 @@ extern f32 kScreenFadeOverlayZero; /* shared with game/SetScreenFadeOverlayThres
 /**
  * @note Address: 0x8013FD1C
  * @note Size: 0x320
- * @note Match: 96.88% (fuzzy)
+ * @note Match: 97.12% (fuzzy)
  *
  * Draws a screen-fade overlay: eases t = elapsed/duration by the
  * overlay's ScreenFadeOverlayEasing curve, lerps colorStart->colorEnd by

@@ -64,7 +64,7 @@ extern f32 lbl_8029D3FC; /* -4.5 */
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 76.82% (fuzzy)
+ * @note Match: 79.94% (fuzzy)
  *
  * GAME_STATE_COURSE_SELECT (3)'s real init. Allocates+zeroes the 0x230-byte
  * CourseSelectState blob, resets the scene/font atlases (same

@@ -20,7 +20,7 @@
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: NonMatching, 95.58% fuzzy (byte-exact 876-byte size, only
+ * @note Match: 95.58% (fuzzy)
  *   register-number substitutions remain - see this comment's own tail).
  *
  * First-time decompile of a previously fully-unclaimed gap - the real

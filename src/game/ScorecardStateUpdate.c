@@ -28,7 +28,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 80.94%
+ * @note Match: 82.62% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. `ctx` is the scorecard
  * screen's own context blob (the file-scope `lbl_8029C0F0`, already
