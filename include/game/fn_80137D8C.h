@@ -4,15 +4,9 @@
 #include <dolphin/types.h>
 #include "game/Message.h"
 
-/* Not yet landed (real address 0x80137D8C, size 0xA0, sits right after the
- * already-landed fn_80137D7C in game/sweep/sweep_80137D7C.c). Both real
- * call sites are in game/InitTextStringData.c: fn_80137D8C(atlas,
- * decompressedGlyphData, glyphDataSize, cellWidth, cellHeight, arg6) -
- * likely builds/binds the atlas's real GX texture object from the raw
- * decompressed glyph pixel data and records the atlas cell size (see
- * FontAtlasContext's own atlasCellWidth/atlasCellHeight/textureId fields
- * in game/Message.h) but the body itself is unconfirmed - treated as an
- * opaque real function for now, same as fn_800A112C. */
-void fn_80137D8C(FontAtlasContext *atlas, void *data, s32 size, s32 arg4, s32 arg5, s32 arg6);
+/* Landed (game/fn_80137D8C.c): initializes `atlas` from its own
+ * arguments and returns whether `data` was non-NULL - see that file's
+ * own doc comment for the full field-by-field breakdown. */
+s32 fn_80137D8C(FontAtlasContext *atlas, void *data, s32 size, s32 arg4, s32 arg5, s32 arg6);
 
 #endif

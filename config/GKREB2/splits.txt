@@ -3385,6 +3385,9 @@ game/ResetFontAtlas.c:
 game/sweep/sweep_80137D7C.c:
 	.text       start:0x80137D7C end:0x80137D8C
 
+game/fn_80137D8C.c:
+	.text       start:0x80137D8C end:0x80137E2C
+
 game/fn_80137E2C.c:
 	.text       start:0x80137E2C end:0x80138024
 
