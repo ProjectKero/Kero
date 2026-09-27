@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-f32 MaybeGetActorExtraDataFloatField0x2C(Actor *actor);
+f32 GetActorExtraDataFloatField0x2C(Actor *actor);
 
 #endif

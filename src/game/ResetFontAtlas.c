@@ -22,7 +22,7 @@
  * -O4 inline target; no `bl` to any GXInitTexObj-shaped function appears
  * here, just raw field stores - real field layout not independently
  * confirmed), the trailing 0x28 bytes are a separate sub-context
- * MaybeInitCounterState(buf+0x20) zero-initializes and this function then
+ * InitCounterState(buf+0x20) zero-initializes and this function then
  * patches 3 of its own fields (offset+0=3, +2=1, +8=atlas->fontTexHandle)
  * before forwarding the whole buffer to AppendTextureCacheEntryIndex.
  *
@@ -48,7 +48,7 @@ BOOL ResetFontAtlas(void *a) {
 
     atlas->fontTexHandle = fn_8012DA44(renderState->texCacheBase, (u8 *) atlas->entry + 0x20, atlas->entry);
 
-    MaybeInitCounterState(texSetupCtx + 0x20);
+    InitCounterState(texSetupCtx + 0x20);
     texSetupCtx[0x20] = 3;
     texSetupCtx[0x22] = 1;
     *(u16 *) (texSetupCtx + 0x28) = (u16) (u32) atlas->fontTexHandle;

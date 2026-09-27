@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void MaybeNotifyActorSoundEvent(Actor *ctx);
+void NotifyActorSoundEvent(Actor *ctx);
 
 #endif

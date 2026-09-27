@@ -64,12 +64,12 @@ void OpForwardActorInitValue26(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to MaybeDecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as OpForwardActorInitValue,
+ * Forwards to DecrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036E98) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue27(ActorEventRecord *unused, void *ctx) {
-    MaybeDecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+    DecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -77,12 +77,12 @@ void OpForwardActorInitValue27(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to MaybeIncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as OpForwardActorInitValue,
+ * Forwards to IncrementActorCounterByte0x1D_1 (game/ActorCounterByte0x1D_1.c, formerly fn_80036EAC) (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue28(ActorEventRecord *unused, void *ctx) {
-    MaybeIncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
+    IncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**

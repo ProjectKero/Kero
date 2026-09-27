@@ -1,0 +1,8 @@
+#ifndef _GAME_FINDANDALLOCATESOUNDOBJECT
+#define _GAME_FINDANDALLOCATESOUNDOBJECT
+
+#include <dolphin/types.h>
+
+s32 sndSeqPlayEx(u16 arg0, u16 arg1, s32 arg2, void *arg3, s8 arg4);
+
+#endif

@@ -11,7 +11,7 @@
 
 /* The global scene singleton (`g_scene`, allocated once by
  * game/InitScene.c and torn down/reset by
- * game/MaybeResetScene.c - both files' own ground-truth-disasm
+ * game/ResetScene.c - both files' own ground-truth-disasm
  * comments are this struct's primary evidence source, cross-checked
  * against every one of the 160+ other src/game/ files that touch this
  * global via a raw offset cast). Total size 0xEF0 bytes, confirmed
@@ -72,7 +72,7 @@ typedef struct SceneView {
     u8 pad220[0x270 - 0x220];
     Mtx44 projMtx;           /* +0x270 */
     u8 pad2B0[0x2F0 - 0x2B0];
-    u8 status;       /* +0x2F0: cleared on every widget by MaybeResetScene */
+    u8 status;       /* +0x2F0: cleared on every widget by ResetScene */
     u8 unk2F1;       /* +0x2F1: cleared by OrbitSceneViewCamera */
     u16 field0x2F2;  /* +0x2F2: set to 0xFFFF by ActivateSceneView when the widget is activated */
     Vec targetOffset;        /* +0x2F4: added to the followed actor's position */
@@ -90,7 +90,7 @@ typedef struct SceneView {
     u8 pad350[0x3A0 - 0x350];
 } SceneView;
 
-/* g_scene->shapeTable: a counted array (MaybeAllocCountedWordArray,
+/* g_scene->shapeTable: a counted array (AllocCountedWordArray,
  * filled by AppendTableEntry8) of the shape records an actor's `param2`
  * or a CollisionNode's `shapeIndex` selects. */
 typedef struct ShapeTableEntry {
@@ -121,16 +121,16 @@ typedef struct Scene {
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
     /* +0x08: confirmed real scalar (u32-width) - game/fn_800AD458.c (the
      * per-course/state actor-data loader) sets it from
-     * g_resolvedCourseHandle's own field6C; game/MaybeUpdateBottleCapGallery.c
+     * g_resolvedCourseHandle's own field6C; game/UpdateBottleCapGallery.c
      * reads it back, passing it straight through as
      * SetRenderOption(RENDER_OPTION_0x8B, ...)'s value; zeroed by
-     * game/MaybeResetScene.c's own teardown. Real purpose beyond
+     * game/ResetScene.c's own teardown. Real purpose beyond
      * that unconfirmed. */
     u32 field0x08;
     /* +0x0C: pointer to the "currently active" render/UI widget - both
-     * InitScene and MaybeResetScene point this at
+     * InitScene and ResetScene point this at
      * `&views[0]` (self-referential, `am+0x70`) as part of setup/reset;
-     * game/MaybeUpdateBottleCapGallery.c reads it back as its own
+     * game/UpdateBottleCapGallery.c reads it back as its own
      * "focusActor" for camera-relative math. Same pointer, two different
      * callers' own naming - kept neutral here. */
     SceneView *activeView;
@@ -183,11 +183,11 @@ typedef struct Scene {
      * game/ActorEventHandlerCluster_80028B24.c's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
      * offset/queue). Released (fn_800638D4) and zeroed by
-     * game/MaybeResetScene.c. */
+     * game/ResetScene.c. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
      * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
-     * Released (fn_800638D4) and zeroed by game/MaybeResetScene.c. */
+     * Released (fn_800638D4) and zeroed by game/ResetScene.c. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
      * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame
@@ -226,62 +226,62 @@ typedef struct Scene {
      * actor/trigger in the game shares this SAME 4-slot record pool" per
      * include/game/ActorEventRecord.h's own top comment. Confirmed exact
      * size via game/InitScene.c's own
-     * `MaybeAllocCounted1068ByteArray(4)` call (4 * sizeof(ActorEventRecord)
+     * `AllocCounted1068ByteArray(4)` call (4 * sizeof(ActorEventRecord)
      * == 4 * 0x42C == 0x10B0 bytes, released via fn_80135088 in
-     * game/MaybeResetScene.c). Read via
+     * game/ResetScene.c). Read via
      * `fn_80134D70(g_scene->eventRecords, trigger->0x18, ...)` at
      * ~240 combined call sites (e.g. game/FinishHitReaction.c,
      * game/DispatchChampionBallMarker.c). */
     ActorEventRecord *eventRecords;
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
-     * (MaybeAllocCounted128ByteArray(0x400) in game/InitScene.c,
-     * released via MaybeReleaseAllPoolNodesInArray in
-     * game/MaybeResetScene.c). game/ActorTree.c/
+     * (AllocCounted128ByteArray(0x400) in game/InitScene.c,
+     * released via ReleaseAllPoolNodesInArray in
+     * game/ResetScene.c). game/ActorTree.c/
      * game/AllocActorSlot.c pull slots from this exact array. */
     void *actorPool;
-    /* +0x4C: allocated via MaybeAllocCountedWordArray(0x200) in
+    /* +0x4C: allocated via AllocCountedWordArray(0x200) in
      * game/InitScene.c, released via fn_8012A53C in
-     * game/MaybeResetScene.c. */
+     * game/ResetScene.c. */
     ShapeTable *shapeTable;
     /* +0x50: a `count*0xC4+0x14`-byte object (0x14-byte header + 2
      * back-to-back sub-arrays, `count`-element 0x24-byte-stride then
      * `count`-element 0xA0-byte-stride) allocated via
      * fn_8012D754(0x200) in game/InitScene.c, reset-in-place via
-     * fn_8012D744 in game/MaybeResetScene.c. Real struct/field
+     * fn_8012D744 in game/ResetScene.c. Real struct/field
      * names/purpose of the 2 sub-arrays unconfirmed. */
     void *field0x50;
     /* +0x54: AllocCounted64ByteArray(0x200) result, released via
-     * fn_8012DC34 in game/MaybeResetScene.c. Real purpose
+     * fn_8012DC34 in game/ResetScene.c. Real purpose
      * unconfirmed - no external (non-Init/Reset) reader found. */
     void *field0x54;
     /* +0x58: the global actor-spawn-record table - header (count at own
      * +4, `ActorSpawnRecord[]` entries starting at own +0xC, confirmed
-     * via game/AllocNextZeroedTableEntry.c) allocated via MaybeAllocCountedArray(0x40)
+     * via game/AllocNextZeroedTableEntry.c) allocated via AllocCountedArray(0x40)
      * in game/InitScene.c, released via ZeroSubObjectField4 in
-     * game/MaybeResetScene.c. Forwarded to the shared spawn helper
+     * game/ResetScene.c. Forwarded to the shared spawn helper
      * GetBoundsCheckedTableEntry by game/SetActorSpawnRecordFlagBit0x8000.c and the
      * OpForwardSpawnActorFromPool actor-event opcode handler. */
     void *spawnRecordTable;
     /* +0x5C: the shared stream buffer - AllocStreamBuffer() in
      * game/InitScene.c (no release counterpart found in
-     * MaybeResetScene). Read/cleared directly by
-     * game/MaybeUpdateBottleCapGallery.c (ClearStreamBuffer/
+     * ResetScene). Read/cleared directly by
+     * game/UpdateBottleCapGallery.c (ClearStreamBuffer/
      * fn_8012DD0C). */
     void *streamBuffer;
-    /* +0x60: the render-slot-by-key lookup table - MaybeAllocCounted48ByteArray(0x80)
+    /* +0x60: the render-slot-by-key lookup table - AllocCounted48ByteArray(0x80)
      * in game/InitScene.c, released via ResetRenderSlotLookupTable in
-     * game/MaybeResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/
+     * game/ResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/
      * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocRenderSlotFromKey.c. */
     void *renderSlotLookupTable;
     /* +0x64: the per-slot descriptor/config block - fn_800AE208(0x40) in
      * game/InitScene.c (a stamped-constants block, see that file's
-     * own comment), reset via MaybeResetIndexedArraySlot in
-     * game/MaybeResetScene.c. No external (non-Init/Reset) reader
+     * own comment), reset via ResetIndexedArraySlot in
+     * game/ResetScene.c. No external (non-Init/Reset) reader
      * found. */
     void *slotDescriptorBlock;
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via
      * GameHeapFree (each only if non-NULL, then nulled) by
-     * game/MaybeResetScene.c's own teardown step 4. No allocation
+     * game/ResetScene.c's own teardown step 4. No allocation
      * site found in game/InitScene.c itself (both still NULL right
      * after the initial memset) - genuinely set somewhere else,
      * unconfirmed. */

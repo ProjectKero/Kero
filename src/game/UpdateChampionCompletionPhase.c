@@ -67,7 +67,7 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
     } else if (ctx[2] == 1) {
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
         if (*(f32 *) (ctx + 0x70C) >= lbl_8029C8C8) {
-            MaybePlayUISound(0x174);
+            PlayUISound(0x174);
             ctx[2] = ctx[2] + 1;
         }
     }

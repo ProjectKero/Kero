@@ -10,7 +10,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Real DVDCBCallback (matches its type exactly) - this project's sole real
- * caller (game/MaybeUpdateMusicStreamState.c) passes it directly to
+ * caller (game/UpdateMusicStreamState.c) passes it directly to
  * DVDPrepareStreamAsync. On success (`result == 0`): starts playback
  * (AISetStreamPlayState(1)), and if g_musicStreamState's own +1 rate-select
  * flag is CLEAR (0), immediately requests an end-of-stream stop

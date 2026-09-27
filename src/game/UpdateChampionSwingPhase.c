@@ -19,8 +19,8 @@
 #include "game/IsScaleRecordFinished.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_800BCBF8.h"
-#include "game/MaybeSetActorExtraDataFields0x114And0x7E.h"
-#include "game/MaybeSetSlotModeFlag.h"
+#include "game/SetActorExtraDataFields0x114And0x7E.h"
+#include "game/SetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_80010B8C.h"
@@ -32,7 +32,7 @@
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_800BCF70.h"
 #include "game/StartSceneViewFollow.h"
-#include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SetTargetIdAndFlag.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -112,7 +112,7 @@ extern const f32 lbl_8029C97C; /* 5.0f */
  * per-child "target lock" state (`fn_8002226C`/`fn_80021FE8`/
  * `fn_80022368`), looks up a per-kind sound-event id from the SAME
  * `lbl_801693F4` row table `DispatchAttractModeAimReaction` uses, and calls
- * `MaybeSetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
+ * `SetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
  * Every `PlaySfxAtPositionB` call in this function passes a real
  * 3rd argument (100.0f, confirmed via ground-truth disasm at each call
  * site) - see game/InvokeMarkerCallbackA.c for why this is a real,
@@ -269,7 +269,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 
         {
             s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
-            MaybeSetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
+            SetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 100.0f);
         M2C_FIELD(ctx, s32 *, 4) &= 0xFFFFFFE3;
@@ -306,7 +306,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         if ((u8) M2C_FIELD(ctx, u8 *, 0x778) != 3) {
             M2C_FIELD(ctx, u8 *, 0x778) = 3U;
             M2C_FIELD(ctx, f32 *, 0x8608) = (f32) lbl_8029C8D8;
-            MaybePlayUISound(0x13C);
+            PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
@@ -358,7 +358,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                         M2C_FIELD(ctx, u8 *, 0x802) = 0;
                         M2C_FIELD(ctx, u8 *, 0x800) = 0;
                         M2C_FIELD(ctx, void **, 0x294) = anim;
-                        MaybeSetTargetIdAndFlag(childB, 1);
+                        SetTargetIdAndFlag(childB, 1);
                         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
                             fn_800224DC(anim, 3);
                             PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 100.0f);
@@ -379,7 +379,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                                 }
                             }
                         }
-                        MaybeSetSlotModeFlag(ctx + 0x460, 0);
+                        SetSlotModeFlag(ctx + 0x460, 0);
                     }
                     return -1;
 
@@ -409,7 +409,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                                         M2C_FIELD(slot, u16 *, 0x9A) = (u16) hitCount;
                                     }
                                 }
-                                MaybePlayUISound(0x13C);
+                                PlayUISound(0x13C);
                             }
                         } else {
                             if (!(flags3 & 0x200)) {

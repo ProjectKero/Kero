@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/MaybeGetAnimChannelDuration.h"
-#include "game/MaybeEvaluateAnimChannel.h"
-#include "game/MaybeCacheAnimChannelOrigin.h"
+#include "game/GetAnimChannelDuration.h"
+#include "game/EvaluateAnimChannel.h"
+#include "game/CacheAnimChannelOrigin.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 
 /**
@@ -20,7 +20,7 @@
  *   +0xBC s32            - current channel index (top bit selects bank)
  *   +0xC0 s32            - pending channel index, -1 = none requested
  *   +0xC4 f32            - per-channel time-scale/rate
- *   +0xC8 s32            - cached MaybeGetAnimChannelDuration() result
+ *   +0xC8 s32            - cached GetAnimChannelDuration() result
  *   +0xD0 void*          - channel-bank base (descriptor array, 2 banks 0x20 apart... actually +0x10/+0x30, i.e. one AnimChannelDesc-worth apart)
  *   +0xD4 void*          - active bank's channelSet pointer (`+0xD0+0x10` or `+0xD0+0x30`, selected by whether the raw channel index's 0x8000 bit is set)
  *
@@ -38,8 +38,8 @@
  *       pending request (`anim->0xC0 = -1`).
  *     - else (plain loop): `anim->0xB8 -= anim->0xC8` (wrap the timer) and
  *       re-anchor +0x94/+0x98/+0x9C to the CURRENT channel's own loop-start
- *       position via MaybeCacheAnimChannelOrigin.
- *  3. Unconditionally: MaybeEvaluateAnimChannel(channelSet, channelIndex,
+ *       position via CacheAnimChannelOrigin.
+ *  3. Unconditionally: EvaluateAnimChannel(channelSet, channelIndex,
  *     timer) - refresh the active channel's blended position.
  *  4. `anim->0xA0/0xA4/0xA8 = trackData.pos - anim->0x94/0x98/0x9C` (real
  *     ps_sub pair+scalar, reproduced here as equivalent plain scalar math -
@@ -91,9 +91,9 @@ f32 AdvanceAnimTimerAndEvaluate(void *ctx, f32 delta) {
                     : (void *) ((u8 *) bankBase + 0x30);
                 M2C_FIELD(anim2, void **, 0xD4) = channelSet;
 
-                M2C_FIELD(anim2, s32 *, 0xC8) = MaybeGetAnimChannelDuration(channelSet, pending & 0x7FFF);
+                M2C_FIELD(anim2, s32 *, 0xC8) = GetAnimChannelDuration(channelSet, pending & 0x7FFF);
                 M2C_FIELD(channelSet, s32 *, 0x1C) = -1;
-                MaybeEvaluateAnimChannel(channelSet, M2C_FIELD(anim2, s32 *, 0xBC) & 0x7FFF, M2C_FIELD(anim2, u32 *, 0xB8));
+                EvaluateAnimChannel(channelSet, M2C_FIELD(anim2, s32 *, 0xBC) & 0x7FFF, M2C_FIELD(anim2, u32 *, 0xB8));
 
                 channelSet = M2C_FIELD(anim2, void **, 0xD4);
                 if ((s16) M2C_FIELD(channelSet, s16 *, 0) > 0) {
@@ -110,7 +110,7 @@ f32 AdvanceAnimTimerAndEvaluate(void *ctx, f32 delta) {
                 f32 *origin;
 
                 M2C_FIELD(anim, u32 *, 0xB8) = timer - (u32) duration;
-                origin = MaybeCacheAnimChannelOrigin(M2C_FIELD(anim, void **, 0xD4), M2C_FIELD(anim, s32 *, 0xBC) & 0x7FFF);
+                origin = CacheAnimChannelOrigin(M2C_FIELD(anim, void **, 0xD4), M2C_FIELD(anim, s32 *, 0xBC) & 0x7FFF);
                 M2C_FIELD(anim, f32 *, 0x94) = origin[0];
                 M2C_FIELD(anim, f32 *, 0x98) = origin[1];
                 M2C_FIELD(anim, f32 *, 0x9C) = origin[2];
@@ -123,7 +123,7 @@ f32 AdvanceAnimTimerAndEvaluate(void *ctx, f32 delta) {
         void *trackData;
         f32 deltaX, deltaY, deltaZ;
 
-        MaybeEvaluateAnimChannel(channelSet, M2C_FIELD(anim, s32 *, 0xBC) & 0x7FFF, M2C_FIELD(anim, u32 *, 0xB8));
+        EvaluateAnimChannel(channelSet, M2C_FIELD(anim, s32 *, 0xBC) & 0x7FFF, M2C_FIELD(anim, u32 *, 0xB8));
 
         trackData = M2C_FIELD(channelSet, void **, 4);
         deltaX = M2C_FIELD(trackData, f32 *, 0x40) - M2C_FIELD(anim, f32 *, 0x94);

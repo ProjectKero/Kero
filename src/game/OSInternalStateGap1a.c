@@ -18,11 +18,11 @@
 #include "game/SongBank.h"
 #include "game/HolePreviewState.h"
 #include "game/PadTriggerPopupManager.h"
-#include "game/MaybeInitGashaponState.h"
+#include "game/InitGashaponState.h"
 #include "game/SetCurrentActorContext.h"
 #include "game/UpdateRotatingTexMatrix.h"
-#include "game/MaybeInitVsSetupState.h"
-#include "game/MaybeInitSlideshowState.h"
+#include "game/InitVsSetupState.h"
+#include "game/InitSlideshowState.h"
 #include "game/fn_80011944.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/thp/ThpPlayer.h"
@@ -72,7 +72,7 @@ u8 lbl_8029C174;
 void *lbl_8029C170;
 u8 lbl_8029C16C[0x4];
 SaveSlotSelectState *g_saveSlotSelectState;
-u8 lbl_8029C15C[0xC];  /* real: 6-element s16 array, see game/NewGameSetup.c's own extern; needs -sdata/-sdata2 12 (see this Object's configure.py entry) to compile into .sbss like retail, since unclaimed passthrough code (MaybeInitLevelStateAttractMode etc.) references it via sda21 */
+u8 lbl_8029C15C[0xC];  /* real: 6-element s16 array, see game/NewGameSetup.c's own extern; needs -sdata/-sdata2 12 (see this Object's configure.py entry) to compile into .sbss like retail, since unclaimed passthrough code (InitLevelStateAttractMode etc.) references it via sda21 */
 u8 lbl_8029C158[0x4];
 u8 lbl_8029C156;
 u8 lbl_8029C155;

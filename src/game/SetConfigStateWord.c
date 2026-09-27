@@ -14,7 +14,7 @@
  * GetConfigStateWord.c/ResetConfigStateByte.c/ GetConfigStateWord0x4.c). 4
  * direct bl callers found, none yet identified.
  */
-void MaybeSetConfigStateWord(s32 unused, s32 value) {
+void SetConfigStateWord(s32 unused, s32 value) {
     lbl_80263D90.word10 = value;
 }
 
@@ -23,13 +23,13 @@ void MaybeSetConfigStateWord(s32 unused, s32 value) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Pure getter for lbl_80263D90.word10, pairing with MaybeSetConfigStateWord
+ * Pure getter for lbl_80263D90.word10, pairing with SetConfigStateWord
  * (game/SetConfigStateWord.c). Real signature has an s32 argument (see
  * game/SetConfigStateWord.h) even though this body never reads it. Sole bl
  * caller at 0x8002ADC0 (OpForwardValueToDestField0x10_8, game/
  * ActorEventHandlerCluster_8002AD5C.c).
  */
-s32 MaybeGetConfigStateWord(s32 arg) {
+s32 GetConfigStateWord(s32 arg) {
     return lbl_80263D90.word10;
 }
 

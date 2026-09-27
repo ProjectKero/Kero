@@ -11,11 +11,11 @@
  * outstanding just return the last cached result" wrapper functions
  * (game/CardWorkerJobs.c, game/StopCardWorkerThread.c) hand a
  * (channel, opcode, arg1, arg2) tuple to a single background OSThread
- * (g_cardWorkerThread, started by MaybeStartCardWorkerThread) that
+ * (g_cardWorkerThread, started by StartCardWorkerThread) that
  * dispatches on `opcode` via jumptable_8024FD18 and does the actual
  * dolphin/card.h CARD* call (CARDMount/CARDUnmount/CARDFormat/
  * CARDFastDelete/CARDGetStatus+CARDFastOpen+CARDRead/CARDOpen+CARDRead,
- * see game/CardWorkerThread.c's own MaybeCardWorkerThreadMain). Opcode 9
+ * see game/CardWorkerThread.c's own CardWorkerThreadMain). Opcode 9
  * is special-cased as "stop the thread" rather than a CARD call - see
  * StopCardWorkerThread.
  *
@@ -34,14 +34,14 @@
  * game/ValidateSaveRecordMagicChecksum.c's own save-magic-scan loops already established, and
  * the same stride game/CardFileRecordScan.c's own CardFileRecord struct
  * confirms field-by-field. Both fields are WRITTEN by that file's 2
- * functions (MaybeScanCardFileRecords/MaybeWriteCardFileByName,
+ * functions (ScanCardFileRecords/WriteCardFileByName,
  * opcodes 4/8's own callees - see game/CardWorkerThread.c's own
  * comment). */
 typedef struct CardWorkerState {
     OSMutex mutex;      /* +0x00: guards every field below except recordMutex's own group */
     OSCond cond;         /* +0x18: signaled by every SubmitCardJob call, waited on by the worker thread */
     s32 channel;          /* +0x20: pending job's CARD channel, or -1 when no job is outstanding */
-    s32 opcode;            /* +0x24: pending job's opcode (0-9, see MaybeCardWorkerThreadMain's jumptable) */
+    s32 opcode;            /* +0x24: pending job's opcode (0-9, see CardWorkerThreadMain's jumptable) */
     s32 arg1;               /* +0x28: opcode-specific (a fileNo, or a CARDOpen-style fileName pointer, or 0) */
     s32 arg2;                /* +0x2c: opcode-specific (a data buffer pointer, a CARDMount workArea, or 0) */
     s32 result;               /* +0x30: cached result of the last COMPLETED job (a raw CARD_RESULT_* code) */

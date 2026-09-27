@@ -43,7 +43,7 @@ extern s16 g_nextGameStateIndex;
  * (`ReleasePadTriggerPopupRecord`, clears `ctx->708`), clears pad-repeat state
  * (`ClearPadSlotFlags(1)`), and - only if the result was exactly 0 -
  * routes the transition based on `ctx->85F1` (the same "mode" byte
- * `MaybeInitLevelStateAttractMode`'s own init copies from
+ * `InitLevelStateAttractMode`'s own init copies from
  * `g_levelTransitionParams[0]`): modes 0/1/3 go to
  * `GAME_STATE_COURSE_SELECT`, any other mode bails to
  * `GAME_STATE_LOADING`. Either way returns 0 (done).

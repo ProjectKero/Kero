@@ -68,7 +68,7 @@
  * loop codegen for both the "RibbitKing" search loop AND the 4-slot
  * magic-word validity loop, confirming this project's existing
  * "unrolled loop ctr plateau" precedent generalizes to fixed-trip-count
- * search/scan loops too; (2) `MaybeGetConfigField0x38`/`MTRandom`/
+ * search/scan loops too; (2) `GetConfigField0x38`/`MTRandom`/
  * `OSGetTime`/`OSGetSoundMode` are all called with 0 real arguments
  * despite m2c's raw guesses inferring 1-2 args from residual live
  * registers at several call sites - a real, repeatable m2c misread

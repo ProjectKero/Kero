@@ -9,11 +9,11 @@
  *
  * Byte-for-byte identical shape to
  * game/ResetLevelExitGlobalsGroupB.c's
- * MaybeResetActorCounterByte0x1EToOne_1, at a different address: sets
+ * ResetActorCounterByte0x1EToOne_1, at a different address: sets
  * the actor's own extra-data +0x1E byte counter to 1, then returns
  * the new value.
  */
-s32 MaybeResetActorCounterByte0x1EToOne_2(Actor *actor) {
+s32 ResetActorCounterByte0x1EToOne_2(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] = 1;
     return extraData[0x1E];

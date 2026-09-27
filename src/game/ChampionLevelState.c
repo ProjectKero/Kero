@@ -29,7 +29,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
-#include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SetTargetIdAndFlag.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -67,7 +67,7 @@
 #include "game/fn_80088198.h"
 #include "game/DispatchPlayerSubObjectsByKind.h"
 #include "game/CallPerEligiblePlayerSlot.h"
-#include "game/MaybeDrawScrollingNameBannerPair.h"
+#include "game/DrawScrollingNameBannerPair.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -81,13 +81,13 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformPoint.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/MaybeReleaseObjectPoolNodes.h"
+#include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
@@ -105,7 +105,7 @@
  * hazardSoundSlot field, left over from the preceding `fn_80134D70` block
  * above), not a
  * freshly-computed real parameter; passed as 0 here (known non-byte-
- * exact residual). See game/MaybeUpdateWobbleSpring.c for this same
+ * exact residual). See game/UpdateWobbleSpring.c for this same
  * callee's other established 4-arg call shape. */
 #include "game/fn_80134C74.h"
 #include "game/GameStates_3.h"
@@ -240,7 +240,7 @@ extern s32 g_textClearColor;
  * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
  * pointers, `0x20000040` set on every other slot's own 4 child pointers)
  * and, for the newly active slot, sets up a targeting reticle/marker
- * texture (`PlaceAimTurnChildActors`, `MaybeSetTargetIdAndFlag`, `fn_800224DC`,
+ * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `fn_800224DC`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
  * (`fn_80140E6C`/`ActivateSceneView`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
  * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
@@ -269,7 +269,7 @@ extern s32 g_textClearColor;
  * return path; real struct shapes for `arg0`/the per-slot player record
  * kept as raw M2C_FIELD offset casts, not independently confirmed.
  * NonMatching first pass - not chased to byte parity given this
- * function's size. See game/MaybeUpdateCourseSelectHintSubmenu.c for
+ * function's size. See game/UpdateCourseSelectHintSubmenu.c for
  * the `lbl_80262718` extern-type bug this file shares with several
  * siblings (a stray `void *` instead of the real `u8[0x3C0]` array).
  */
@@ -486,7 +486,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                    MaybeSetTargetIdAndFlag(childB, 0);
+                    SetTargetIdAndFlag(childB, 0);
                     fn_800224DC(childA, 1);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 1);
@@ -716,7 +716,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * countdown at `ctx+0x778`/`ctx+0x8604` capped by `lbl_8029C90C`,
  * `TickChampionSceneFrame`/`TickChannelApproachValues`/`CallPerEligiblePlayerSlot` (scene per-frame
  * ticks), a shadow-length-style computation via
- * `MaybeSplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
+ * `SplitFloatToInt` (real confirmed 2-arg signature - m2c's guessed
  * 3rd argument was a live-but-unused register from the preceding float
  * multiply, not a real parameter, the same "wrong call argument" class
  * this project has hit before) storing `-frac(scene[0]*ctx+0x2F4)`
@@ -742,10 +742,10 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * project-wide frame-update-suspend flag (`g_frameUpdateSuspended`, see
  * game/MainLoop.c's own comment) is set - runs the draw
  * path: `ResetRenderState`, then a 3-way dispatch on the state byte
- * (8 -> `MaybeDrawScrollingNameBannerPair`; 9 -> `MaybeDrawBoundTextureQuad`; else -> the full
+ * (8 -> `DrawScrollingNameBannerPair`; 9 -> `DrawBoundTextureQuad`; else -> the full
  * per-player draw loop plus an on-screen "trail" quantization block).
  *
- * `MaybeDrawScrollingNameBannerPair` itself (investigated 2026-09-05, still raw asm) is a
+ * `DrawScrollingNameBannerPair` itself (investigated 2026-09-05, still raw asm) is a
  * Champion-mode name-banner drawer: it calls GetLanguage() and indexes
  * the real NPC/rival roster table `g_characterNameTable[lang][idx]` (see
  * game/sweep_data/sweep_data_801696EC.c's own comment there for the full
@@ -824,7 +824,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * byte-pointer casts reaching past that symbol's own declared 0x44-byte
  * bound; those addresses are real separate .data objects
  * (`lbl_80164850`/`lbl_80164860`, each a confirmed `Color4f` -
- * same object game/StrokePlayLevelState.c's own `MaybeDismissLevelMessageOnStart` already
+ * same object game/StrokePlayLevelState.c's own `DismissLevelMessageOnStart` already
  * reaches). Referencing them by their real names closed 13 mismatches
  * (391->378 instruction mismatches via elfutil.py diff).
  */
@@ -913,7 +913,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     {
                         s32 intPart;
                         f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
-                        *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
+                        *(f32 *) (ctx + 0x860C) = -SplitFloatToInt(&intPart, shadow);
                     }
 
                     flags = 0;
@@ -1000,10 +1000,10 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         if (ctx[0] == 8) {
             SetTextRenderState();
-            MaybeDrawScrollingNameBannerPair(ctx);
+            DrawScrollingNameBannerPair(ctx);
         } else if (ctx[0] == 9) {
             SetTextRenderState();
-            MaybeDrawBoundTextureQuad(ctx);
+            DrawBoundTextureQuad(ctx);
         } else {
             PlayerRecord *player;
             s32 j;
@@ -1249,8 +1249,8 @@ void UpdateLevelState(s32 elapsedFrames) {
  *    (confirmed via direct disasm: the inner loop body never increments
  *    its own base pointer).
  *
- * Then tears the level down: `ForwardToMaybeSetDebugFlagByte0x4`, frees the resolved-course
- * handle (`g_levelData+0x85F4`) via `MaybeConditionalHeapFree2` (real
+ * Then tears the level down: `ForwardToSetDebugFlagByte0x4`, frees the resolved-course
+ * handle (`g_levelData+0x85F4`) via `ConditionalHeapFree2` (real
  * confirmed 1-arg signature - `include/... ConditionalHeapFree2.c`),
  * `fn_8006D49C(g_levelData+0x808)`, then conditionally frees 3 more
  * sub-allocations (`+0x7B0`, `+0x480`, `+0x378`) via `GameHeapFree`/
@@ -1262,8 +1262,8 @@ void UpdateLevelState(s32 elapsedFrames) {
  * direct disasm), `fn_800101E4(g_levelData)`, one more conditional
  * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(g_padRumbleChannels)`,
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords` (the same pair `InitLevelState` calls
- * at entry), `MaybeReleaseObjectPoolNodes(g_scene,
- * g_levelData+0x1164)`, `MaybeResetScene(g_scene)` (also mirrors
+ * at entry), `ReleaseObjectPoolNodes(g_scene,
+ * g_levelData+0x1164)`, `ResetScene(g_scene)` (also mirrors
  * `InitLevelState`), a `StopAmbientTrack` sweep from channel 7 down to 2
  * (real 1-arg signature confirmed via direct disasm of `StopAmbientTrack`
  * itself - it indexes `g_ambientSoundChannelState` by that argument;
@@ -1389,8 +1389,8 @@ void ExitLevelState(void) {
         }
     }
 
-    ForwardToMaybeSetDebugFlagByte0x4();
-    MaybeConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
+    ForwardToSetDebugFlagByte0x4();
+    ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
     fn_8006D49C(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
@@ -1412,8 +1412,8 @@ void ExitLevelState(void) {
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
-    MaybeResetScene(g_scene);
+    ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    ResetScene(g_scene);
 
     for (j = 7; j >= 2; j--) {
         StopAmbientTrack(j);

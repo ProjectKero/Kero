@@ -73,7 +73,7 @@
  * already followed) - closed a length mismatch this signature fix
  * exposed.
  */
-void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
+void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
     RenderState *rs;
     void *slot;
 

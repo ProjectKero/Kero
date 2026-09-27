@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 
-s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority);
-void *MaybeCardWorkerThreadMain(void *arg);
+s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority);
+void *CardWorkerThreadMain(void *arg);
 
 #endif

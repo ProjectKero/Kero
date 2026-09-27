@@ -68,13 +68,13 @@
 extern void fn_80035650(void);
 extern void InitCtxSubtypeAndAllocExtraData(void);
 extern void fn_800451CC(void);
-extern void MaybeUpdateCourseSelectSelection(void);
-extern void MaybeUpdateCourseSelectPlanetTilt(void);
-extern void MaybeUpdateCourseSelectTransitionOut(void);
-extern void MaybeUpdateCourseSelectHintCategoryBrowser(void);
-extern void MaybeUpdateCourseSelectHintSubmenu(void);
-extern void MaybeUpdateCourseSelectHintMenu(void);
-extern void MaybeUpdateCourseSelectIdle(void);
+extern void UpdateCourseSelectSelection(void);
+extern void UpdateCourseSelectPlanetTilt(void);
+extern void UpdateCourseSelectTransitionOut(void);
+extern void UpdateCourseSelectHintCategoryBrowser(void);
+extern void UpdateCourseSelectHintSubmenu(void);
+extern void UpdateCourseSelectHintMenu(void);
+extern void UpdateCourseSelectIdle(void);
 extern void fn_8004ADBC(void);
 extern void DispatchChampionBallMarker(void);
 extern u8 lbl_8029CC20[];
@@ -223,14 +223,14 @@ void *lbl_8016850C[15] = {
     (void*)0x3fd33333,
     (void*)0x3fd851ec,
     (void*)0xbec7ae14,
-    (void*)MaybeUpdateCourseSelectIdle,
-    (void*)MaybeUpdateCourseSelectHintMenu,
-    (void*)MaybeUpdateCourseSelectHintSubmenu,
-    (void*)MaybeUpdateCourseSelectHintCategoryBrowser,
-    (void*)MaybeUpdateCourseSelectTransitionOut,
-    (void*)MaybeUpdateCourseSelectPlanetTilt,
-    (void*)MaybeUpdateCourseSelectPlanetTilt,
-    (void*)MaybeUpdateCourseSelectSelection,
+    (void*)UpdateCourseSelectIdle,
+    (void*)UpdateCourseSelectHintMenu,
+    (void*)UpdateCourseSelectHintSubmenu,
+    (void*)UpdateCourseSelectHintCategoryBrowser,
+    (void*)UpdateCourseSelectTransitionOut,
+    (void*)UpdateCourseSelectPlanetTilt,
+    (void*)UpdateCourseSelectPlanetTilt,
+    (void*)UpdateCourseSelectSelection,
     (void*)fn_800451CC,
     (void*)fn_80043EB4,
     (void*)fn_80044F3C,
@@ -1044,14 +1044,14 @@ void *lbl_8016977C[6] = {
  * raw asm) - a good next check if this table is revisited.
  *
  * REAL CONNECTING CODE (both sites still raw asm, not yet ported to C):
- *   - `fn_80043EB4` (0x80043EB4, substep 12 of MaybeUpdateCourseSelectState's
+ *   - `fn_80043EB4` (0x80043EB4, substep 12 of UpdateCourseSelectState's
  *     own per-frame dispatch table `lbl_8016850C` - see
  *     sweep_data_80143640.c's own "COURSE-SELECT" writeup) reads
  *     `g_characterNameTable[GetLanguage()][charIndex]` (confirmed via
  *     tools/elfutil.py find_address_taken_refs against the whole retail
  *     .text section - real `lis/addi` pair at 0x80044a90/0x80044a98) once
  *     per tournament-bracket entry to fetch that entry's localized name.
- *   - `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and dispatched from
+ *   - `DrawScrollingNameBannerPair` (0x800A0318, already extern-declared and dispatched from
  *     game/LevelStateUpdate.c's own state-byte==8 draw case - see that
  *     file's own comment) does the identical GetLanguage() ->
  *     g_characterNameTable[lang][idx] lookup TWICE per call (2 real hit addresses,
@@ -1060,7 +1060,7 @@ void *lbl_8016977C[6] = {
  *     own independent float scroll-offset animation - i.e. this draws 2
  *     simultaneous animated per-language name banners, consistent with a
  *     Champion-mode "vs" or bracket-progression screen. Neither function
- *     was ported to C in this pass (MaybeDrawScrollingNameBannerPair alone is ~1092 bytes/273
+ *     was ported to C in this pass (DrawScrollingNameBannerPair alone is ~1092 bytes/273
  *     instructions of scroll-animation float math plus 2 draw-call sites -
  *     a real future decompile target); this pass's contribution is finding
  *     the real table shape and both real consumers via a genuine

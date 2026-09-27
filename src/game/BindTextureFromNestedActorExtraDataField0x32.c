@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/DrawEngineFlush.h"
 #include "game/BindTextureFromNestedActorExtraDataField0x32_1.h"
-#include "game/MaybeBindTextureFromNestedActorExtraDataField0x32_2.h"
+#include "game/BindTextureFromNestedActorExtraDataField0x32_2.h"
 #include "game/Actor.h"
 
 
@@ -42,7 +42,7 @@ s32 BindTextureFromNestedActorExtraDataField0x32_1(void *actor) {
  * that object's own extra-data supplies the +0x32 texture cache index.
  * Always returns 1. No decompiled `bl` caller found yet.
  */
-s32 MaybeBindTextureFromNestedActorExtraDataField0x32_2(void *actor) {
+s32 BindTextureFromNestedActorExtraDataField0x32_2(void *actor) {
     void *extraData = ((Actor *) actor)->extraData;
     void *sub = *(void **) ((u8 *) extraData + 0x90);
     void *subExtraData = *(void **) ((u8 *) sub + 0x74);

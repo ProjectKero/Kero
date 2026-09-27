@@ -35,7 +35,7 @@ extern const f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c
  * loop - NOT the "thin orchestrator" its own still-unclaimed placeholder
  * once suggested; this is the SAME real "refresh pad slots, update, tick
  * every crossfade/highlight widget" per-catch-up-frame shape
- * game/UpdateVsArenaSetupState.c's own MaybeUpdateVsArenaState already
+ * game/UpdateVsArenaSetupState.c's own UpdateVsArenaState already
  * establishes for a different screen (that file's own `state->pads[0] =
  * g_padStatus`-on-first-iteration idiom, confirmed identical across a
  * dozen sibling per-frame update functions project-wide - see e.g.
@@ -53,7 +53,7 @@ extern const f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c
  *     refreshed `g_padStatus` on the FIRST iteration only (matching every
  *     sibling file's own identical idiom cited above), else re-polls via
  *     `UpdatePadSystem(0)`; players 1-3 always re-poll.
- *  2. Calls MaybeUpdatePicwickMenuGrid(state, state's own pad0) - the
+ *  2. Calls UpdatePicwickMenuGrid(state, state's own pad0) - the
  *     screen's real per-frame input/state-machine body (game/
  *     PicwickMenuGrid.c).
  *  3. Ticks all 0x71 (113) `{current, target, rate, threshold}` widget
@@ -68,7 +68,7 @@ extern const f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c
  *     `0.13333334f`'s rate. The derived byte 4 bytes after each
  *     accumulator (+0x20/+0x28/+0x30) is exactly the gate byte game/
  *     DrawPicwickScreenFrame.c's own real draw dispatcher reads to decide whether to
- *     call MaybeDrawPicwickFrogsTab/its own still-unclaimed ITEMS/OPTIONS
+ *     call DrawPicwickFrogsTab/its own still-unclaimed ITEMS/OPTIONS
  *     siblings that frame - confirmed cross-file via that function's own
  *     ground-truth disasm.
  *  5. Ticks a similar {accumulator, byte} pair at state+0x4C (fades DOWN
@@ -91,7 +91,7 @@ extern const f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c
  *     exactly matching the current level); Controller Type
  *     (`saveSlot+0xC8`, 0-2) drives 3 more at state+((level+0x13)*8+0x1C)
  *     the same way - all independently cross-checked against game/
- *     OptionsMenu.c's own MaybeUpdateSoundOptionsMenu, which edits the
+ *     OptionsMenu.c's own UpdateSoundOptionsMenu, which edits the
  *     SAME saveSlot fields in the SAME row order.
  *  8. Ticks the "row just changed" highlight-flash state machine at
  *     state+0x7E4/+0x7F0 (set to 1/`lbl_8029DBB0` by game/
@@ -135,7 +135,7 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
         M2C_FIELD(state, PadSlot **, 8) = UpdatePadSystem(2);
         M2C_FIELD(state, PadSlot **, 0xC) = UpdatePadSystem(3);
 
-        MaybeUpdatePicwickMenuGrid(state, M2C_FIELD(state, PadSlot **, 0));
+        UpdatePicwickMenuGrid(state, M2C_FIELD(state, PadSlot **, 0));
 
         for (i = 0; i < 0x71; i++) {
             TickApproachIntegratorWidget((f32 *) ((u8 *) state + 0xCC + i * 0x10));

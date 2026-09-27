@@ -5,9 +5,9 @@
 
 /*
  * The Shop screen's (game state 5) second per-frame draw helper, called
- * from MaybeUpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
+ * from UpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
  * where `ctx` is the SAME shop state block (lbl_8029C0D0) that function
- * and game/ShopMenuGrid.c's MaybeUpdateShopMenuGrid both already use - see
+ * and game/ShopMenuGrid.c's UpdateShopMenuGrid both already use - see
  * game/fn_80065680.c's own top comment for the full structural writeup
  * (background pattern + 2 highlight-glow panels + 2 numeric HUD
  * readouts). Left as `fn_80065680` rather than a real name: the function

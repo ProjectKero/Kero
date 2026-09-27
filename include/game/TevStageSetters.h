@@ -19,7 +19,7 @@ void SetTevAlphaOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 void SetTevColorIn(s32 stage, s32 a, s32 b, s32 c, s32 d);
 void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg);
 void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha);
-void MaybeApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex);
-void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex);
+void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex);
+void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex);
 
 #endif

@@ -2,7 +2,7 @@
 #include "game/DrawQuad.h"
 #include <dolphin/gx.h>
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
@@ -63,7 +63,7 @@ void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW,
  * 0xRRGGBBAA word, byte-decomposed the same way the real disasm does it -
  * spilled to the stack then read back byte-by-byte, not shifted/masked in
  * registers, confirmed by the stw-then-lbz pattern in the ground truth).
- * Called from MaybeDrawLanguageSelectMenu as `(0xFF, 0xFF)` - opaque,
+ * Called from DrawLanguageSelectMenu as `(0xFF, 0xFF)` - opaque,
  * near-black top and bottom (a flat fill via 2 equal colors, not visibly a
  * gradient in that particular call). 97.71% (permuter-assisted, 2026-09-06
  * follow-up run: caching `top[0]` and `bottom[2]` into locals ahead of
@@ -82,7 +82,7 @@ void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW,
  * landing. Genuine register-allocator plateau otherwise, not chased
  * further.
  */
-void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
+void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     u8 cachedBottomB;
     u8 *top = (u8 *) &colorTop;
     u32 cachedTopR;
@@ -91,18 +91,18 @@ void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom) {
     BindTextTexture(-1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(0, 0, 1);

@@ -33,7 +33,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. `ctx` is the scorecard
  * screen's own context blob (the file-scope `lbl_8029C0F0`, already
  * referenced by name - as an opaque `void*` - by game/ScorecardState.c's
- * own already-landed `MaybeExitScorecardState`).
+ * own already-landed `ExitScorecardState`).
  *
  * First calls this state's own per-frame tick/populate helper
  * (`fn_80075838(ctx, elapsedFrames, &lbl_8016C9B0)`, still undecompiled -
@@ -69,8 +69,8 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * from `kVsRuleTotalScoreDescEn`'s own Stroke Play rule text) and `ctx+0x18==2` reads
  * like "the head-to-head/2-player scorecard view is selected". This is
  * the ONLY place found anywhere in this investigation (across
- * the MaybeInit/Update/Exit trios for LevelState, LevelStateAttractMode, and
- * LevelStateStrokePlay, plus MaybeInit/Update/ExitResultsState) where two players' own score/time
+ * the Init/Update/Exit trios for LevelState, LevelStateAttractMode, and
+ * LevelStateStrokePlay, plus Init/Update/ExitResultsState) where two players' own score/time
  * totals are read back and compared against EACH OTHER - i.e. this really
  * does look like the Scorecard screen's own "players 1 and 2 are tied"
  * indicator, gated on having reached (or being at) hole/round 4. It is
@@ -107,7 +107,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * own real field names beyond `+0x18`/`+0x1E`/`+0x1F`/`+0x28`/`+0x2C`
  * cited above are unconfirmed.
  */
-void MaybeUpdateScorecardState(s32 elapsedFrames) {
+void UpdateScorecardState(s32 elapsedFrames) {
     u8 *ctx = (u8 *) lbl_8029C0F0;
 
     fn_80075838(ctx, elapsedFrames, lbl_8016C9B0);
@@ -115,7 +115,7 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
         SetTextRenderState();
-        MaybeDrawFullscreenGradientQuad(*(s32 *) (ctx + 0x28), *(s32 *) (ctx + 0x2C));
+        DrawFullscreenGradientQuad(*(s32 *) (ctx + 0x28), *(s32 *) (ctx + 0x2C));
 
         /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
          * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
@@ -133,9 +133,9 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             unsigned int packed = ctx[0x1E];
             s32 row, col;
 
-            MaybeEnableBlendingB();
+            EnableBlendingB();
             BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
-            MaybeSetTevPresetB(1);
+            SetTevPresetB(1);
 
             for (row = 0; row < 9; row++) {
                 for (col = 0; col < 6; col++) {
@@ -154,16 +154,16 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
              * condition. */
             if (ctx[0x18] == 2) {
                 if (ctx[0x1F] < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
-                    MaybeSetTexturedBlendState();
-                    MaybeSetTevPresetA(1);
+                    SetTexturedBlendState();
+                    SetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
             } else {
                 if (ctx[0x1F] == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
-                    MaybeSetTexturedBlendState();
-                    MaybeSetTevPresetA(1);
+                    SetTexturedBlendState();
+                    SetTevPresetA(1);
                     DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
@@ -176,9 +176,9 @@ void MaybeUpdateScorecardState(s32 elapsedFrames) {
             u8 packed;
             s32 row, col;
 
-            MaybeEnableBlendingB();
+            EnableBlendingB();
             BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
-            MaybeSetTevPresetB(1);
+            SetTevPresetB(1);
 
             for (row = 0; row < 9; row++) {
                 for (col = 0; col < 6; col++) {

@@ -6,8 +6,8 @@
 #include "game/GameSystem.h"
 #include "game/SaveSlotState.h"
 #include "game/PlayUISound.h"
-#include "game/MaybeSetBgmVolume.h"
-#include "game/MaybeSetSeVolume.h"
+#include "game/SetBgmVolume.h"
+#include "game/SetSeVolume.h"
 #include "game/PicwickMenuGrid.h"
 
 /* set by game/ShopMenuGrid.c when leaving the Shop into Picwick via
@@ -19,11 +19,11 @@ extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 
 /* Real 0xC4-byte table (u16[0x62]) - see game/PicwickState.c's own
- * MaybeInitPicwickState, which already independently confirmed this
+ * InitPicwickState, which already independently confirmed this
  * type/size via game/PicwickState.c's own real disasm. Read here as
  * several small parallel {x, y} u16 pairs at fixed byte offsets, each
  * indexed by a per-tab list cursor - same access shape as
- * MaybeInitPicwickState's own "table-driven overrides" section. */
+ * InitPicwickState's own "table-driven overrides" section. */
 extern u16 lbl_8016A868[0x62];
 
 /* ForwardOneArgToSetSoundModeByte's real signature is void(void) (game/StereoMonoModeThunk.c,
@@ -76,7 +76,7 @@ extern const f64 lbl_8029DBB8;
  * convention).
  *
  * Dispatches on `state`'s own mode byte (+0x7DF, set to 1 by
- * game/PicwickState.c's MaybeInitPicwickState) through the SAME real
+ * game/PicwickState.c's InitPicwickState) through the SAME real
  * 7-entry jump table (`jumptable_8016B37C`, already independently landed
  * in game/sweep_data/sweep_data_8016A5F8.c) that function's own comment
  * names: mode 0 is idle (jump target is literally this function's own
@@ -93,15 +93,15 @@ extern const f64 lbl_8029DBB8;
  * item-collection counters"), modes 4/5 are the FROGS tab's equivalent
  * pick/browse sub-modes, and mode 6 is the OPTIONS tab - its own inner
  * switch on a 0-4 row cursor (+0x7E5) is independently confirmed via
- * game/OptionsMenu.c's `MaybeUpdateSoundOptionsMenu`, which edits the SAME
+ * game/OptionsMenu.c's `UpdateSoundOptionsMenu`, which edits the SAME
  * fields with the SAME row order (0 = stereo/mono via `ForwardOneArgToSetSoundModeByte`,
  * toggling `saveSlot+0x3E` bit 0; 1 = BGM volume 0-3 at `saveSlot+0xB6`
- * via MaybeSetBgmVolume; 2 = SE volume 0-3 at `saveSlot+0xB7` via
- * MaybeSetSeVolume; 3 = a 2nd on/off toggle at `saveSlot+0x3E` bit 2,
+ * via SetBgmVolume; 2 = SE volume 0-3 at `saveSlot+0xB7` via
+ * SetSeVolume; 3 = a 2nd on/off toggle at `saveSlot+0x3E` bit 2,
  * matching include/game/GameSettings.h's own "likely Vibration" note; 4 =
  * a 0-2 setting at `saveSlot+0xC8`, i.e. Controller Type) - this function
  * edits the live save-slot fields directly rather than going through
- * MaybeUpdateSoundOptionsMenu's own buffered `OptionsMenuState`, so it's a
+ * UpdateSoundOptionsMenu's own buffered `OptionsMenuState`, so it's a
  * separate, simpler settings editor embedded in Picwick's own OPTIONS tab
  * rather than a literal call into that other menu.
  *
@@ -121,7 +121,7 @@ extern const f64 lbl_8029DBB8;
  * "approach-integrator" struct include/game/UpdateVsArenaSetupState.h's
  * own `VsArenaWidget` already establishes for a different screen (`current`
  * lives 4 bytes earlier, at +0xCC/+0xDC respectively, matching
- * MaybeInitPicwickState's own init pattern of writing +0xD0 and +0xCC to
+ * InitPicwickState's own init pattern of writing +0xD0 and +0xCC to
  * the same value together, i.e. `current = target` for a no-animation
  * snap) - not modeled as a named struct here, kept as raw offsets to match
  * game/PicwickState.c's own established "opaque pointer, field layout not
@@ -132,10 +132,10 @@ extern const f64 lbl_8029DBB8;
  * for the dispatch tail, and build/GKREB2/obj/game/PicwickMenuGrid.o's own
  * retail bytes/relocations directly for everything inside this function's
  * own range, via tools/elfutil.py raw_symbol_bytes+disasm). 1 real m2c bug
- * fixed throughout: every `MaybePlayUISound` call site was mis-decompiled
+ * fixed throughout: every `PlayUISound` call site was mis-decompiled
  * with 2-6 bogus extra arguments (m2c unifying this function's ~30 call
  * sites under one over-permissive inferred signature) - the REAL signature
- * (`void MaybePlayUISound(s32 soundId)`, already confirmed elsewhere, see
+ * (`void PlayUISound(s32 soundId)`, already confirmed elsewhere, see
  * include/game/PlayUISound.h) takes exactly 1 argument; every other
  * "argument" m2c printed was a leftover/dead register value from
  * whichever earlier field read happened to still occupy that register,
@@ -168,7 +168,7 @@ extern const f64 lbl_8029DBB8;
  * even most of mode 4 - it was exactly ONE block, mode 4's own
  * PAD_BUTTON_A handler's post-loop "commit the picked frog" block, which
  * cached `lastEntryX`/`lastEntryY` (both `lbl_8016A868 + 0x68`/`+0x6A`) in
- * named pointer locals reused both BEFORE and AFTER a `MaybePlayUISound`
+ * named pointer locals reused both BEFORE and AFTER a `PlayUISound`
  * call - forcing MWCC to keep both resident in 2 more callee-saved GPRs
  * across the call boundary (retail's real disasm confirms it does NOT do
  * this: it re-derives both addresses fresh, via 2 more cheap SDA-relative
@@ -298,7 +298,7 @@ extern const f64 lbl_8029DBB8;
  * not sufficient without re-verifying via `rawdiff`/object size after
  * every single instance, not just the first one that works.
  *
- * Also fixed along the way: `MaybeSetBgmVolume`/`MaybeSetSeVolume`'s own
+ * Also fixed along the way: `SetBgmVolume`/`SetSeVolume`'s own
  * call argument, and the post-decrement/increment mute-flag recheck, were
  * both being fed the cached `volume` local instead of a fresh
  * `state+0xB6`/`+0xB7` re-read (same fresh-read pattern, applied to the
@@ -323,7 +323,7 @@ extern const f64 lbl_8029DBB8;
  * retail's (`-0x60` vs `-0x40`) from the `lbl_8029DB9C` paired-single f31
  * hoist noted earlier in this comment.
  */
-void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
+void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
     u32 held;
     s32 inputBits;
     void *saveSlot;
@@ -388,7 +388,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
         if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
-                MaybePlayUISound(0x188);
+                PlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -401,7 +401,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
             }
             if (inputBits & PAD_BUTTON_A) {
                 M2C_FIELD(state, u8 *, 0x7DD) = M2C_FIELD(state, u8 *, 0x7DE);
-                MaybePlayUISound(0x178);
+                PlayUISound(0x178);
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {
@@ -445,7 +445,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, u8 *, 0x7DF) = 6;
                     break;
                 }
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 return;
             }
             /* state->0x7DE is NOT cached across these reads - real disasm
@@ -464,9 +464,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -477,10 +477,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7DE) * 4 + 0x5E) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                     return;
                 }
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return;
             }
         }
@@ -490,7 +490,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
         if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
-                MaybePlayUISound(0x188);
+                PlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -510,7 +510,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
                 M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 0x5E) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {
@@ -523,7 +523,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
                 M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = 1.2f;
                 M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = 0.3f;
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
@@ -605,7 +605,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else if (M2C_FIELD(state, u8 *, 0x7E0) >= M2C_FIELD(state, u8 *, 0x7E6)) {
                     f32 rate = lbl_8029DB9C;
                     M2C_FIELD(state, u8 *, 0x7E0) = (u8) (M2C_FIELD(state, u8 *, 0x7E0) - 1);
@@ -614,7 +614,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                 }
-                MaybePlayUISound(0x178);
+                PlayUISound(0x178);
                 return;
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -625,9 +625,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -638,10 +638,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E0) * 4 + 0x4A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                     return;
                 }
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return;
             }
         }
@@ -651,7 +651,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
         if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
-                MaybePlayUISound(0x188);
+                PlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -698,7 +698,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
                     }
                 }
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
@@ -707,7 +707,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                  * shared by the count>=5/no-stock guard below - rather than
                  * merging them into one shared trailing call the way a
                  * natural nested-if would. Confirmed via real disasm
-                 * (a `bl MaybePlayUISound` this file's compiled output was
+                 * (a `bl PlayUISound` this file's compiled output was
                  * missing outright, not just a register/branch-shape
                  * residual). Matching that exact duplication here.
                  *
@@ -715,7 +715,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                  * inside `if (count<5 && hasStock)`), not an early-return on
                  * the failure condition - confirmed via a real ordered-call
                  * cross-check (build/GKREB2/obj's own linear disasm): the
-                 * compiled `0x178`/`0x17C` MaybePlayUISound call SITES are
+                 * compiled `0x178`/`0x17C` PlayUISound call SITES are
                  * laid out in the OPPOSITE order from a naive early-return
                  * guard clause (retail emits the SUCCESS block's own 0x178
                  * call BEFORE the 2nd guard's 0x17C fail call in the
@@ -725,7 +725,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 u8 idx = M2C_FIELD(state, u8 *, 0x7E1);
                 u8 count;
                 if (idx > 0x10) {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                     return;
                 }
                 count = M2C_FIELD(state, u8 *, 0x7E6);
@@ -754,10 +754,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E6) * 4 + 2);
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E6) * 0x10, f32 *, 0x4A4) = rate;
                     M2C_FIELD(state, u8 *, 0x7E6) = (u8) (M2C_FIELD(state, u8 *, 0x7E6) + 1);
-                    MaybePlayUISound(0x178);
+                    PlayUISound(0x178);
                     return;
                 }
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return;
             }
             /* A 2nd, distinct PAD_BUTTON_UP handler (confirmed via m2c
@@ -792,9 +792,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             /* PAD_BUTTON_DOWN: mirror image of the UP page-scroll above
@@ -819,9 +819,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -842,9 +842,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -859,10 +859,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                     return;
                 }
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return;
             }
         }
@@ -872,7 +872,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
         if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
-                MaybePlayUISound(0x188);
+                PlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -913,7 +913,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
 
                     {
                         /* lastEntryX/lastEntryY (lbl_8016A868+0x68/+0x6A) are
-                         * NOT cached across the MaybePlayUISound(0x178) call
+                         * NOT cached across the PlayUISound(0x178) call
                          * below - real disasm confirms retail re-derives both
                          * addresses fresh after the call (a cheap SDA-
                          * relative lis/addi each) rather than keeping them
@@ -943,7 +943,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         M2C_FIELD(dst, f32 *, 0x4F0) = (f32) M2C_FIELD(entry2, u16 *, 0x76);
                         M2C_FIELD(dst, f32 *, 0x4F4) = rate;
                         M2C_FIELD((u8 *) saveSlot + anchor, s8 *, 6) = 0;
-                        MaybePlayUISound(0x178);
+                        PlayUISound(0x178);
 
                         if (cursor >= M2C_FIELD(state, u8 *, 0x7E7)) {
                             cursor -= 1;
@@ -952,12 +952,12 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                             M2C_FIELD(state, f32 *, 0xD4) = rate;
                             M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 0x6A + cursor * 4) + 0x10);
                             M2C_FIELD(state, f32 *, 0xE4) = rate;
-                            MaybePlayUISound(0x184);
+                            PlayUISound(0x184);
                             return;
                         }
                     }
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                     return;
                 }
             }
@@ -976,7 +976,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
                 M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 (void) idx;
                 return;
             }
@@ -989,7 +989,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
                 M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
                 M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -1000,9 +1000,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1013,10 +1013,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                     return;
                 }
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return;
             }
         }
@@ -1026,7 +1026,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
         M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
         if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
-                MaybePlayUISound(0x188);
+                PlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -1061,7 +1061,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x6A) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
                 }
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 return;
             }
             if (inputBits & PAD_BUTTON_A) {
@@ -1087,11 +1087,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         M2C_FIELD(rec, f32 *, 0x5C0) = (f32) M2C_FIELD(lbl_8016A868, u16 *, count * 4 + 0x6A);
                         M2C_FIELD(rec, f32 *, 0x5C4) = rate;
                         M2C_FIELD(state, u8 *, 0x7E7) = (u8) (count + 1);
-                        MaybePlayUISound(0x178);
+                        PlayUISound(0x178);
                         return;
                     }
                 }
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return;
             }
             /* A 2nd, distinct PAD_BUTTON_UP handler - mirror-image of case
@@ -1111,9 +1111,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_DOWN) {
@@ -1132,9 +1132,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_LEFT) {
@@ -1149,9 +1149,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
             if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1166,21 +1166,21 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    MaybePlayUISound(0x184);
+                    PlayUISound(0x184);
                     return;
                 }
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return;
             }
         }
         break;
 
-    case 6: /* OPTIONS - see game/OptionsMenu.c's own MaybeUpdateSoundOptionsMenu
+    case 6: /* OPTIONS - see game/OptionsMenu.c's own UpdateSoundOptionsMenu
              * for the SAME row layout, independently confirmed. */
         M2C_FIELD(state, u8 *, 0x7DC) = (u8) ((held >> 0xA) & 1);
         if (M2C_FIELD(state, u8 *, 0x7DC) == 0) {
             if (inputBits & PAD_BUTTON_B) {
-                MaybePlayUISound(0x188);
+                PlayUISound(0x188);
                 M2C_FIELD(state, u8 *, 0x7DF) = 0;
                 if (lbl_8029C0C4 != 0) {
                     g_nextGameStateIndex = GAME_STATE_SHOP;
@@ -1203,7 +1203,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
              * not a codegen artifact. */
             if ((inputBits & PAD_BUTTON_UP) && M2C_FIELD(state, u8 *, 0x7E5) == 0) {
                 M2C_FIELD(state, u8 *, 0x7DF) = 1;
-                MaybePlayUISound(0x184);
+                PlayUISound(0x184);
                 return;
             }
             if (inputBits & (PAD_BUTTON_UP | PAD_BUTTON_DOWN)) {
@@ -1211,7 +1211,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     if (M2C_FIELD(state, u8 *, 0x7E5) != 0) {
                         f32 rate = lbl_8029DB9C;
                         M2C_FIELD(state, u8 *, 0x7E5) = (u8) (M2C_FIELD(state, u8 *, 0x7E5) - 1);
-                        MaybePlayUISound(0x184);
+                        PlayUISound(0x184);
                         M2C_FIELD(state, f32 *, 0xF0) = 92.0f;
                         M2C_FIELD(state, f32 *, 0xF4) = rate;
                         M2C_FIELD(state, f32 *, 0x100) = (f32) ((M2C_FIELD(state, u8 *, 0x7E5) << 5) + 0xB9);
@@ -1219,14 +1219,14 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         M2C_FIELD(state, s8 *, 0x7E4) = 1;
                         M2C_FIELD(state, f32 *, 0x7F0) = lbl_8029DBB0;
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
                     if (M2C_FIELD(state, u8 *, 0x7E5) < 4) {
                         f32 rate = lbl_8029DB9C;
                         M2C_FIELD(state, u8 *, 0x7E5) = (u8) (M2C_FIELD(state, u8 *, 0x7E5) + 1);
-                        MaybePlayUISound(0x184);
+                        PlayUISound(0x184);
                         M2C_FIELD(state, f32 *, 0xF0) = 92.0f;
                         M2C_FIELD(state, f32 *, 0xF4) = rate;
                         M2C_FIELD(state, f32 *, 0x100) = (f32) ((M2C_FIELD(state, u8 *, 0x7E5) << 5) + 0xB9);
@@ -1235,7 +1235,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         M2C_FIELD(state, f32 *, 0x7F0) = lbl_8029DBB0;
                         return;
                     }
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                     return;
                 }
             } else {
@@ -1247,9 +1247,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (!(flags & 1)) {
                             M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags | 1);
                             ForwardOneArgToSetSoundModeByte(0);
-                            MaybePlayUISound(0x184);
+                            PlayUISound(0x184);
                         } else {
-                            MaybePlayUISound(0x17C);
+                            PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1257,10 +1257,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (flags & 1) {
                             M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags & ~1);
                             ForwardOneArgToSetSoundModeByte(1);
-                            MaybePlayUISound(0x184);
+                            PlayUISound(0x184);
                             return;
                         }
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                         return;
                     }
                     break;
@@ -1269,7 +1269,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                      * real disasm shows retail re-reads it FRESH (a plain
                      * `lbz`) both for the post-decrement/increment "still
                      * nonzero?" mute-flag check AND again as
-                     * MaybeSetBgmVolume's own argument, rather than reusing
+                     * SetBgmVolume's own argument, rather than reusing
                      * the local `volume` value it already has in a
                      * register - the same "retail re-reads a field fresh
                      * instead of caching it" pattern this project has
@@ -1285,10 +1285,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                             } else {
                                 M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
                             }
-                            MaybeSetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
-                            MaybePlayUISound(0x184);
+                            SetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
+                            PlayUISound(0x184);
                         } else {
-                            MaybePlayUISound(0x17C);
+                            PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1301,17 +1301,17 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                             } else {
                                 M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (M2C_FIELD(saveSlot, u16 *, 0x3E) & ~2);
                             }
-                            MaybeSetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
-                            MaybePlayUISound(0x184);
+                            SetBgmVolume(M2C_FIELD(saveSlot, u8 *, 0xB6));
+                            PlayUISound(0x184);
                             return;
                         }
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                         return;
                     }
                     break;
                 case 2: /* SE Volume */
                     /* Same "re-read fresh, don't cache" pattern as BGM
-                     * volume above - real disasm shows MaybeSetSeVolume's
+                     * volume above - real disasm shows SetSeVolume's
                      * own argument is a fresh `lbz saveSlot+0xB7` rather
                      * than the already-computed `volume` local. */
                     if (inputBits & PAD_BUTTON_LEFT) {
@@ -1319,10 +1319,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (volume != 0) {
                             volume -= 1;
                             M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
-                            MaybeSetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
-                            MaybePlayUISound(0x184);
+                            SetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
+                            PlayUISound(0x184);
                         } else {
-                            MaybePlayUISound(0x17C);
+                            PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1330,11 +1330,11 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (volume < 3) {
                             volume += 1;
                             M2C_FIELD(saveSlot, u8 *, 0xB7) = volume;
-                            MaybeSetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
-                            MaybePlayUISound(0x184);
+                            SetSeVolume(M2C_FIELD(saveSlot, u8 *, 0xB7));
+                            PlayUISound(0x184);
                             return;
                         }
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                         return;
                     }
                     break;
@@ -1343,19 +1343,19 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
                         if (!(flags & 4)) {
                             M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags | 4);
-                            MaybePlayUISound(0x184);
+                            PlayUISound(0x184);
                         } else {
-                            MaybePlayUISound(0x17C);
+                            PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
                         u16 flags = M2C_FIELD(saveSlot, u16 *, 0x3E);
                         if (flags & 4) {
                             M2C_FIELD(saveSlot, u16 *, 0x3E) = (u16) (flags & ~4);
-                            MaybePlayUISound(0x184);
+                            PlayUISound(0x184);
                             return;
                         }
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                         return;
                     }
                     break;
@@ -1365,9 +1365,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (controllerType != 0) {
                             controllerType -= 1;
                             M2C_FIELD(saveSlot, u8 *, 0xC8) = controllerType;
-                            MaybePlayUISound(0x184);
+                            PlayUISound(0x184);
                         } else {
-                            MaybePlayUISound(0x17C);
+                            PlayUISound(0x17C);
                         }
                     }
                     if (inputBits & PAD_BUTTON_RIGHT) {
@@ -1375,10 +1375,10 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         if (controllerType < 2) {
                             controllerType += 1;
                             M2C_FIELD(saveSlot, u8 *, 0xC8) = controllerType;
-                            MaybePlayUISound(0x184);
+                            PlayUISound(0x184);
                             return;
                         }
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                     break;
                 }

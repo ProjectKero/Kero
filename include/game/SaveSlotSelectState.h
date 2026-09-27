@@ -6,11 +6,11 @@
 
 /* The persistent per-instance state for `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT]`/
  * `g_gameStates[GAME_STATE_SAVE_SLOT_DELETE]` (see include/game/GameState.h) -
- * i.e. the block `MaybeInitSaveSlotSelectState` allocates and stores into the
- * global pointer variable `g_saveSlotSelectState`, which `MaybeUpdateSaveSlotSelectState`
- * and `MaybeExitSaveSlotSelectState` (all 3 still raw asm, not yet ported to C)
+ * i.e. the block `InitSaveSlotSelectState` allocates and stores into the
+ * global pointer variable `g_saveSlotSelectState`, which `UpdateSaveSlotSelectState`
+ * and `ExitSaveSlotSelectState` (all 3 still raw asm, not yet ported to C)
  * read back every frame, and which this file's own
- * `MaybeDrawSaveSlotSelectScreen`/`MaybeDrawSaveSlotBox` also re-fetch
+ * `DrawSaveSlotSelectScreen`/`DrawSaveSlotBox` also re-fetch
  * directly via that same global rather than receiving it as a parameter.
  *
  * NOT the same struct as `HubItem` (include/game/HubItem.h) - that one is
@@ -18,7 +18,7 @@
  * completely different init function. This is a separate persistent block,
  * evidenced by its own global pointer variable and its own per-frame
  * dispatch table (`lbl_8016EFF0`, indexed by this struct's own `phase`
- * byte, called from inside `MaybeUpdateSaveSlotSelectState`'s per-elapsed-frame
+ * byte, called from inside `UpdateSaveSlotSelectState`'s per-elapsed-frame
  * catch-up loop - not yet independently decompiled).
  *
  * Real name/role: despite the historical "MovieState2" name (which predates
@@ -34,19 +34,19 @@
  * entry points: `GAME_STATE_SAVE_SLOT_SELECT` ("Start a game", cursor 0/1 from
  * `UpdateMainMenuState`) and `GAME_STATE_SAVE_SLOT_DELETE` ("Delete a saved
  * game", cursor 1) - both index the exact same
- * MaybeInitSaveSlotSelectState/MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState triple
+ * InitSaveSlotSelectState/UpdateSaveSlotSelectState/ExitSaveSlotSelectState triple
  * (confirmed via a raw g_gameStates table dump, see game/
  * HubTransitionAwaitSaveSlotSelectLoad.c's own top comment), which only makes sense
  * if one shared implementation serves both a "pick a slot to play" flow and
  * a "pick a slot to delete" flow, gated by a single mode-like field - `mode`
  * is the strongest candidate found so far (it also picks between 2 distinct
- * icon-quad sets in `MaybeDrawSaveSlotSelectScreen`, and independently gates
- * which of 2 "kind" values `MaybeUpdateSaveSlotSelectState` passes to the shared
+ * icon-quad sets in `DrawSaveSlotSelectScreen`, and independently gates
+ * which of 2 "kind" values `UpdateSaveSlotSelectState` passes to the shared
  * hint/message-box widget factory `fn_800BFC14` for its own X-held help
  * overlay - the same generic factory HubItem.helpOverlayHandle uses).
  *
- * Every field below is now CONFIRMED via MaybeInitSaveSlotSelectState/
- * MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState's own real
+ * Every field below is now CONFIRMED via InitSaveSlotSelectState/
+ * UpdateSaveSlotSelectState/ExitSaveSlotSelectState's own real
  * disasm (game/SaveSlotSelectState.c) - fields with a real role are named;
  * genuinely still-unconfirmed spans are left as bare `padXX` byte ranges,
  * following this project's own "leave unconfirmed fields as bare offsets,
@@ -62,7 +62,7 @@ typedef struct SaveSlotSelectState {
                     * SaveSlotSelectState.c's own top comment) - same
                     * phase/prevPhase/result-driven-transition idiom as
                     * HubItem.phase, but maintained by
-                    * MaybeUpdateSaveSlotSelectState itself rather than an
+                    * UpdateSaveSlotSelectState itself rather than an
                     * outer dispatcher. */
     u8 prevPhase; /* +0x1 - the phase transitioned FROM, saved whenever
                     * `phase` changes. */
@@ -72,17 +72,17 @@ typedef struct SaveSlotSelectState {
                     * counter, same role as HubItem.initialized). */
     u8 cursor;    /* +0x3 - selected save-slot cursor, 0-3; also the boolean
                     * source (`cursor == slotIndex`) for each slot's own
-                    * highlighted/dimmed draw state in MaybeDrawSaveSlotBox. */
+                    * highlighted/dimmed draw state in DrawSaveSlotBox. */
     u8 pad04[0x8 - 0x4];
     f32 pulsePhase; /* +0x8 - CONFIRMED separate field from `bgScrollPhase`
-                    * below: advanced ONCE per MaybeUpdateSaveSlotSelectState
+                    * below: advanced ONCE per UpdateSaveSlotSelectState
                     * call (not per elapsed-frame-loop iteration) by
                     * `elapsedFrames / 30`, wrapping past 37.699112f (12*pi).
                     * Not read anywhere in this struct's own 3 lifecycle
                     * functions - likely feeds a continuous pulse/animation
                     * elsewhere (same real-time-accumulator idiom as
                     * MainMenuState.promptScale), not yet traced further. */
-    u32 bgScrollPhase; /* +0xC - free-running counter MaybeUpdateSaveSlotSelectState
+    u32 bgScrollPhase; /* +0xC - free-running counter UpdateSaveSlotSelectState
                     * advances by 1 every real elapsed-frame LOOP ITERATION
                     * (wraps at 0x780, same wrap value as HubItem.scrollPhase);
                     * drives the scrolling background tile grid below via a
@@ -90,7 +90,7 @@ typedef struct SaveSlotSelectState {
     WidgetRecord *widget; /* +0x10 - an AllocWidgetRecord-allocated UI widget/"record"
                     * handle (same allocator/class as CharacterSelectState.
                     * widget), used for the shared hint/message-box text via
-                    * fn_800BA768 + MaybeStoreDualSlotValue whenever
+                    * fn_800BA768 + StoreDualSlotValue whenever
                     * `messageKind` changes, and released via
                     * FreeRecordHeapBuffers on exit (NOT the generic
                     * ToggleRecordFlagAndTeardown teardown CharacterSelectState.widget
@@ -106,7 +106,7 @@ typedef struct SaveSlotSelectState {
                     * OptionsMenuState.bgTextureCacheIndex/HubItem's own
                     * entries[4].boundIndex. CONFIRMED this is really
                     * `((TextureCacheEntry *) (this + 0x20))[0].
-                    * boundIndex` - MaybeInitSaveSlotSelectState populates a
+                    * boundIndex` - InitSaveSlotSelectState populates a
                     * whole `TextureCacheEntry[]` run starting at
                     * +0x20 (one entry per loaded DVD sub-asset, see game/
                     * SaveSlotSelectState.c's own LoadSaveSlotSelectTextureAssets), of which this
@@ -114,11 +114,11 @@ typedef struct SaveSlotSelectState {
     u8 pad2C[0x50 - 0x2C];
     void *dvdAssetList; /* +0x50 - the raw LoadDvdAssetEntry() return value
                     * (a small header + N sub-asset offset table, see
-                    * LoadSaveSlotSelectTextureAssets), kept only so MaybeExitSaveSlotSelectState
+                    * LoadSaveSlotSelectTextureAssets), kept only so ExitSaveSlotSelectState
                     * can GameHeapFree it. */
-    s32 *frameCopyPendingPtr; /* +0x54 - nonzero -> MaybeUpdateSaveSlotSelectState
+    s32 *frameCopyPendingPtr; /* +0x54 - nonzero -> UpdateSaveSlotSelectState
                     * passes this pointer to ForwardToThpPlayerDrawDone once per
-                    * elapsed-frame batch, and MaybeExitSaveSlotSelectState
+                    * elapsed-frame batch, and ExitSaveSlotSelectState
                     * separately calls fn_800BEF70(this) on it at exit - same
                     * "pending frame-copy" shape/name as CourseSelectState.
                     * frameCopyPendingPtr/HolePreviewState.
@@ -129,8 +129,8 @@ typedef struct SaveSlotSelectState {
                     * comment; CONFIRMED set at Init time to
                     * `(g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE)`.
                     * Selects between 2 icon-quad sets in
-                    * MaybeDrawSaveSlotSelectScreen and, in
-                    * MaybeUpdateSaveSlotSelectState, between 2 `kind` values
+                    * DrawSaveSlotSelectScreen and, in
+                    * UpdateSaveSlotSelectState, between 2 `kind` values
                     * (1/2) passed to SetupHubTransitionHintWidget. */
     s8 randPhaseA; /* +0x61 - re-rolled (mod 3) whenever `randTimerA` reloads. */
     s8 randPhaseB; /* +0x62 - re-rolled (mod 2) whenever `randTimerB` reloads. */
@@ -149,13 +149,13 @@ typedef struct SaveSlotSelectState {
                     * randPhaseB. */
     u8 pad68[0x6A - 0x68];
     u8 initialized; /* +0x6A - CONFIRMED written to 1 once at the end of
-                    * MaybeInitSaveSlotSelectState; not read anywhere in
+                    * InitSaveSlotSelectState; not read anywhere in
                     * this struct's own 3 lifecycle functions. */
     u8 pad6B[0x6D - 0x6B];
     u8 prevMessageKind; /* +0x6D - caches the last-applied `messageKind`
                     * (truncated to u8 - CONFIRMED real load is `lbz`, zero-
                     * extending, not `lbz`+sign-extend) so
-                    * MaybeUpdateSaveSlotSelectState can detect a change and
+                    * UpdateSaveSlotSelectState can detect a change and
                     * re-fetch/hide the localized hint message via `widget`
                     * above. */
     u8 pad6E[0x72 - 0x6E];

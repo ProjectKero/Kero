@@ -10,7 +10,7 @@
  * 10-word regression on this Matching file for a return value only 1
  * of 6 real callers ever reads, so kept void here; that one outlier
  * call site is a documented, not-yet-fully-resolved local exception
- * (same class as MaybeSetActorExtraDataShortField0x28). */
+ * (same class as SetActorExtraDataShortField0x28). */
 void fn_8002F588(void *arg0);
 
 #endif

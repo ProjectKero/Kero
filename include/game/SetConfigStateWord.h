@@ -6,11 +6,11 @@
 /* Real body (src/game/SetConfigStateWord.c) never reads its argument, but
  * the real caller (game/ActorEventHandlerCluster_8002AD5C.c's
  * OpForwardValueToDestField0x10_8, part of the batch-mined
- * MaybeForwardValueToDestField0x10_N cluster's own documented "1-arg
+ * ForwardValueToDestField0x10_N cluster's own documented "1-arg
  * getter" shape) is disasm-confirmed to set up a real r3 argument before
  * the `bl` - same "dead-but-real parameter" pattern as
  * ResetConfigStateByte just below. */
-s32 MaybeGetConfigStateWord(s32 arg);
+s32 GetConfigStateWord(s32 arg);
 
 /* Real body (src/game/SetConfigStateWord.c) never reads its argument -
  * confirmed via disasm ("No argument used"). Declared with a real s32
@@ -18,11 +18,11 @@ s32 MaybeGetConfigStateWord(s32 arg);
  * ActorEventHandlerCluster_8002AD5C.c, game/
  * ResetActorExtraDataGroup0x38.c) are disasm-confirmed to set up a
  * real r3 argument before the `bl` - the same "dead-but-real parameter"
- * pattern as Nop_80087868/ReleasePoolNode/MaybeSpawnMarkerDecalSlot elsewhere in
+ * pattern as Nop_80087868/ReleasePoolNode/SpawnMarkerDecalSlot elsewhere in
  * this project. A trivial callee body gives zero evidence about its own
  * real arg count - only the caller's confirmed register setup does. */
 void ResetConfigStateByte(s32 value);
 
-void MaybeSetConfigStateWord(s32 unused, s32 value);
+void SetConfigStateWord(s32 unused, s32 value);
 
 #endif

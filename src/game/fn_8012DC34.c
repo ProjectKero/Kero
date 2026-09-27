@@ -18,7 +18,7 @@
  * pool game/InitScene.c's own comment documents); for each
  * element whose own +0x13 byte has bit 0x80 set, frees its own +0x14
  * pointer via GameHeapFree. Finally resets `a->4` to 0. Was previously
- * unclaimed; 3 real call sites confirmed (game/MaybeResetScene.c
+ * unclaimed; 3 real call sites confirmed (game/ResetScene.c
  * and 2 doc-comment references), the header's own real 1-arg signature
  * already correct. Real struct/field names unconfirmed - kept as raw
  * offsets.

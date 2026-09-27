@@ -3,7 +3,7 @@
 #include <dolphin/dvd.h>
 #include "game/GetLanguage.h"
 #include "game/GameHeap.h"
-#include "game/MaybeFormatLangSuffixedFilename.h"
+#include "game/FormatLangSuffixedFilename.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"
 
@@ -19,13 +19,13 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * into a freshly heap-allocated buffer, using one of 4 fixed
  * `StreamBuffer` slots (`lbl_802985C0`, same struct game/ServiceLargeStreamBuffer.c
  * wraps) tracked busy/free via a bitmask (`lbl_8029C870`). Builds the
- * stream's filename via `MaybeFormatLangSuffixedFilename(filename,
+ * stream's filename via `FormatLangSuffixedFilename(filename,
  * *(char **) desc)` (`desc`'s own first field is a format-string pointer
  * - matches game/AmbientSoundChannel_2.c's own `track+1` argument, i.e.
  * `track`'s own layout has a filename-format pointer as its 2nd word),
  * finds a free slot bit (0-3, first fit), and opens the file into it via
  * the real SDK `DVDOpen(filename, (DVDFileInfo *)slot)` (was the
- * `MaybeFindStreamFileInfo` placeholder - confirmed real identity via
+ * `FindStreamFileInfo` placeholder - confirmed real identity via
  * dolphin/dvd/dvdfs_3.c, exact-size/string match against pikmin2's own
  * DVDOpen); fills in the slot's own `unk_30`/`limit`/`block.state` fields
  * (DVDFileInfo's startAddr/length/cBlock.state) on success. Resets the slot's cache bookkeeping and marks its bit
@@ -60,7 +60,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  * (StreamBuffer *) lbl_802985C0;` local (a real premature address
  * materialization retail doesn't do - it computes the array base lazily,
  * right where first indexed) and merged the 2 separate `slot = NULL;`
- * paths (slotIndex>=4, and MaybeFindStreamFileInfo failure) into one
+ * paths (slotIndex>=4, and FindStreamFileInfo failure) into one
  * shared `goto noSlot;` tail, matching retail's own single-block shape.
  * Together these closed 86->28 real diffs (elfutil.py raw_bytes_match)
  * and 348->376 of retail's real 384 compiled bytes. Remaining residual:
@@ -70,7 +70,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  *
  * UPDATED once DVDOpen's real signature was confirmed (see
  * dolphin/dvd/dvdfs_3.c): it returns real BOOL (TRUE/FALSE), not a
- * pointer - the previous `MaybeFindStreamFileInfo(...) == NULL` comparison
+ * pointer - the previous `FindStreamFileInfo(...) == NULL` comparison
  * against the wrong void*-returning placeholder signature explained the
  * `cmpwi`-vs-`cmplwi` residual noted here previously. Re-verified via
  * objdiff-cli after the fix: that residual is gone (the DVDOpen call site
@@ -88,7 +88,7 @@ void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
 
     *out = 0;
 
-    MaybeFormatLangSuffixedFilename(filename, *path);
+    FormatLangSuffixedFilename(filename, *path);
 
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         if (!((1 << slotIndex) & lbl_8029C870)) {

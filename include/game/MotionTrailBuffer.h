@@ -17,8 +17,8 @@
  * or scalar-pair "kind id + scaled time" record fed by
  * `g_actorEventOpcodeTable` dispatch handlers in
  * game/ActorEventHandlerCluster_8002E934.c and later drained by
- * `DispatchChampionBallMarker`'s phase 0/7 handlers into `MaybeAppendActorHistoryEntry`
- * (game/MaybeAppendActorHistoryEntry.c) calls against 2 specific actors
+ * `DispatchChampionBallMarker`'s phase 0/7 handlers into `AppendActorHistoryEntry`
+ * (game/AppendActorHistoryEntry.c) calls against 2 specific actors
  * (`temp_r30->0x38`/`temp_r30->0x3C`). Every "time" value across every
  * region is computed the same way at its writer
  * (`kOneThirtieth * (f32) rawValue`) and every "kind" value is read the
@@ -44,7 +44,7 @@
  *    `addi r26,r26,0x4` / `addi r25,r25,0x2` - correcting a real bug in
  *    the previously-landed C, which incremented BOTH cursors by 8), and
  *    forwards each pair `(actor=temp_r30->0x38, kind=entryKinds[i],
- *    b=0, time=entryTimes[i])` to `MaybeAppendActorHistoryEntry`. 16-entry
+ *    b=0, time=entryTimes[i])` to `AppendActorHistoryEntry`. 16-entry
  *    capacity is structural (0x40-0x00)/4 == (0x60-0x40)/2 == 16, ending
  *    exactly where the other starts on both sides - no bounds check
  *    confirmed at either writer or reader.
@@ -55,7 +55,7 @@
  *    own doc comment already notes storing "the first at +0x60 and
  *    +0x64"), pairKindB gets an independent second lookup's kind. Read
  *    back by `DispatchChampionBallMarker`'s case 0, forwarded as the `kind` argument to
- *    3 `MaybeAppendActorHistoryEntry` calls against
+ *    3 `AppendActorHistoryEntry` calls against
  *    `temp_r30->0x3C`'s own history (with `lbl_8029D500`/`lbl_8029D504`
  *    as the scaled-time argument instead of a stored time field, since
  *    these are one-shot marker-pair kind ids, not a counted array).
@@ -131,7 +131,7 @@
  *    dereferencing each stored pointer's own `+0x14` field (a kind/type
  *    id, same convention as `g_renderSlotHandleTable[idx]->+0x14` elsewhere in this
  *    project) and forwarding `(actor=temp_r30->0x38, kind=*(ptr+0x14),
- *    b=0, time=floatEntries[i])` to `MaybeAppendActorHistoryEntry`. Real
+ *    b=0, time=floatEntries[i])` to `AppendActorHistoryEntry`. Real
  *    9-entry capacity: `(0x10C-0xE8)/4 == (0x130-0x10C)/4 == 9`, ending
  *    exactly at the struct's own end on both sides with zero slack.
  *  - floatEntries (+0x10C, 9 entries): f32, parallel to `ptrEntries`,
@@ -139,11 +139,11 @@
  *    game/SetActorExtraDataVec3Field0x54.c's own doc comment for the
  *    original capacity-9 derivation).
  *
- * `MaybeAppendActorHistoryEntry`'s real 4th-arg call-site type mismatch
+ * `AppendActorHistoryEntry`'s real 4th-arg call-site type mismatch
  * (the previously-shared, now-deleted `include/game/fn_8002F544.h`
  * guessed a different, wrong 3rd/4th argument order) was fixed project-
  * wide as part of this same pass - see
- * include/game/MaybeAppendActorHistoryEntry.h.
+ * include/game/AppendActorHistoryEntry.h.
  */
 typedef struct MotionTrailBufferEntry {
     u32 color;         /* +0x00 rel - packed RGBA, alpha forced 0xFF */

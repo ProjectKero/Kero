@@ -13,7 +13,7 @@ extern s16 lbl_8029C070; /* real role/type unconfirmed */
  *
  * The real external trigger for CourseSelectState entering its own
  * onboarding/hint flow - CourseSelectState's own `pendingTransitionKind`
- * (+0x3) is read by `MaybeUpdateCourseSelectTransitionOut` (substep 4) to
+ * (+0x3) is read by `UpdateCourseSelectTransitionOut` (substep 4) to
  * pick which real GAME_STATE to transition to once fading out finishes.
  * Sets `g_levelTransitionParams[1] = 0xFF` unconditionally; if `kind` is
  * 0, stores `ctxOrId + 8` into `lbl_8029C070` and clears

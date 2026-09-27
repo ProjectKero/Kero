@@ -11,7 +11,7 @@
  * +0x22. No decompiled `bl` caller found yet - real field meaning
  * unconfirmed beyond the offset/width.
  */
-void MaybeClearActorExtraDataFlag0x2At0x22(Actor *actor) {
+void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
     void *extraData = actor->extraData;
     *(u16 *) ((u8 *) extraData + 0x22) &= 0xFFFFFFFD;
 }
@@ -33,7 +33,7 @@ void MaybeClearActorExtraDataFlag0x2At0x22(Actor *actor) {
  * non-NULL, clears the same 2 bits on ITS flags too. Finally clears
  * the substruct's own +0x21 byte. Was previously unclaimed, address-
  * contiguous right after this file's own
- * MaybeClearActorExtraDataFlag0x2At0x22; sole real caller at
+ * ClearActorExtraDataFlag0x2At0x22; sole real caller at
  * 0x80067d24, itself still fully unclaimed.
  */
 void fn_8005B354(void *a) {

@@ -12,7 +12,7 @@
  * @note Size: 0x94
  * @note Match: 89.7% (fuzzy)
  *
- * Sibling of game/AmbientSoundChannel_2.c's own MaybePlayAmbientTrack -
+ * Sibling of game/AmbientSoundChannel_2.c's own PlayAmbientTrack -
  * same dedup-check/cleanup shape against the same
  * `g_ambientSoundChannelState[a]`/`g_sfxBanks[b]` pair, but loading
  * the track directly via LoadDvdAssetEntry. No-op (returns -1) if
@@ -22,7 +22,7 @@
  *
  * Residual: a register-preference tie (retail assigns `track`/
  * `chanState` to r30/r31, this compile the other way around) plus the
- * same `lwzu`-addressing-mode gap MaybePlayAmbientTrack's own comment
+ * same `lwzu`-addressing-mode gap PlayAmbientTrack's own comment
  * documents as not independently expressible from C source.
  */
 s32 LoadAndPlayAmbientTrackFromDvd(s32 a, s32 b) {

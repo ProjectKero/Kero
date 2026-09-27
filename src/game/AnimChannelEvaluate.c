@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/MaybeGetAnimChannelDuration.h"
+#include "game/GetAnimChannelDuration.h"
 #include "game/QuatSlerp.h"
 #include "game/QuatToMtx44.h"
 
@@ -28,7 +28,7 @@ extern u8 lbl_802975A8[0x18];
  * BlendVertexSkinningWeights.c's own sibling situation)
  *
  * Evaluates channel `channelIndex` of `channelSet` (the same object
- * MaybeGetAnimChannelDuration/MaybeCacheAnimChannelOrigin index into) at
+ * GetAnimChannelDuration/CacheAnimChannelOrigin index into) at
  * time `time`, writing the result into the channel's own SHARED
  * trackData object (`*(channelSet+4)`, NOT a per-call output parameter -
  * confirmed via direct disasm: nothing is returned or written through a
@@ -52,7 +52,7 @@ extern u8 lbl_802975A8[0x18];
  * confirmed via the real `mtspr GQR7/GQR6, 0x0A070A07/0x0E070E07` setup
  * and the matching psq_l scale fields in direct disasm.
  *
- * `MaybeGetAnimChannelDuration(channelSet, channelIndex)`'s result (here
+ * `GetAnimChannelDuration(channelSet, channelIndex)`'s result (here
  * inlined directly by MWCC rather than reached via `bl` - confirmed
  * instruction-for-instruction identical to that function's own body) is
  * compared against `time`:
@@ -81,7 +81,7 @@ extern u8 lbl_802975A8[0x18];
  * +0x40/+0x44/+0x48 fields - the same 3 fields AdvanceAnimTimerAndEvaluate reads back out
  * as this channel's current blended position.
  */
-void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
+void EvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
     u8 *trackData;
     s32 duration;
     u8 *tracksBase;
@@ -99,7 +99,7 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
     }
 
     trackData = *(u8 **) ((u8 *) channelSet + 4);
-    duration = MaybeGetAnimChannelDuration(channelSet, channelIndex);
+    duration = GetAnimChannelDuration(channelSet, channelIndex);
     tracksBase = *(u8 **) (trackData + 0x50);
     track = tracksBase + channelIndex * 0x50;
     count = *(s32 *) (track + 0x40);
@@ -161,7 +161,7 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
  * @note Match: 91.72% (fuzzy)
  *
  * Scans channel `channelIndex`'s own keyframe array (same track layout as
- * MaybeEvaluateAnimChannel, fn_8012A8F0 - `*(channelSet+4)` is the shared
+ * EvaluateAnimChannel, fn_8012A8F0 - `*(channelSet+4)` is the shared
  * trackData pointer, `trackData->0x50 + channelIndex*0x50` the per-channel
  * track record, `track->0x40`/`track->0x44` its keyframe count/array)
  * BACKWARD from the last keyframe looking for the first (highest-index)
@@ -171,7 +171,7 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
  * (or the channel has no keyframes at all).
  *
  * Unpacks that keyframe's raw fixed-point position (the same 3 x s16,
- * scale 1/1024 fields MaybeEvaluateAnimChannel reads at its own
+ * scale 1/1024 fields EvaluateAnimChannel reads at its own
  * keyframe's +0x0/+0x2/+0x4 - Gekko GQR type 7 scale 10, confirmed via
  * the identical `mtspr GQR7, 0x0A070A07` setup) into 3 floats, caches
  * them into the shared global `lbl_802975A8`, and returns a pointer to
@@ -203,7 +203,7 @@ void MaybeEvaluateAnimChannel(void *channelSet, s32 channelIndex, u32 time) {
  * same trip-count value) - tried several equivalent loop-guard
  * formulations, this was the closest; not chased further this pass.
  */
-f32 *MaybeCacheAnimChannelOrigin(void *channelSet, s32 channelIndex) {
+f32 *CacheAnimChannelOrigin(void *channelSet, s32 channelIndex) {
     u8 *trackData = *(u8 **) ((u8 *) channelSet + 4);
     u8 *tracksBase = *(u8 **) (trackData + 0x50);
     u8 *track = tracksBase + channelIndex * 0x50;

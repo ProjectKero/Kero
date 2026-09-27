@@ -82,7 +82,7 @@
 67 OpForwardIntDiv
 68 OpForwardFloatMul
 69 OpForwardFloatDiv
-70 MaybeSetSlotScaleFromIndex
+70 SetSlotScaleFromIndex
 71 OpForwardFloatToIntCast
 72 OpAllocRenderSlotEntry
 73 OpForwardRenderSlotAndTwoValues1
@@ -330,7 +330,7 @@
 315 OpSpawnActorWithColor1
 316 OpForwardSoundParams4
 317 OpSpawnActorExtended1
-318 MaybeRotateAndNormalizeBaseVectorsAndSetFlag1
+318 RotateAndNormalizeBaseVectorsAndSetFlag1
 319 Nop_8013615C
 320 OpForwardIntIntFloatInt1
 321 RequestGashaponTransition
@@ -342,7 +342,7 @@
 327 OpForwardSlotGroundPosition
 328 Nop_8013615C
 329 OpDispatchOneArgByFlag1
-330 AlsoForwardToMaybeSetDebugFlagByte0x4
+330 AlsoForwardToSetDebugFlagByte0x4
 331 OpForwardFourLookupsWithResult1
 332 OpAdvanceStateByteAndStorePayload0x150
 333 OpForwardArraySlotField0x94

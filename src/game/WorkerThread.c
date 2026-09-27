@@ -13,7 +13,7 @@
  * Confirmed (objdiff-cli's side-by-side display shows 4 branch-offset
  * "mismatches" that are display artifacts only, since this.o isn't linked
  * yet). Sits right before the confirmed
- * MaybeIsWorkerThreadRunning/MaybeResumeWorkerThread/MaybeCreateWorkerThread
+ * IsWorkerThreadRunning/ResumeWorkerThread/CreateWorkerThread
  * cluster (game/*.c, all ctx+0x2B8 handle-based) - busy-spins on
  * OSIsThreadTerminated(&block->thread) until the worker thread has actually
  * terminated, then frees the combined stack+OSThread block via GameHeapFree
@@ -44,14 +44,14 @@ void DestroyWorkerThread(void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Takes the raw heap block base already fetched from ctx's +0x2B8 field (see
- * MaybeCreateWorkerThread / MaybeResumeWorkerThread below); both callers
+ * CreateWorkerThread / ResumeWorkerThread below); both callers
  * (0x800A080C, 0x800A0ACC) branch past a completion step only while this
  * returns TRUE, i.e. it gates "wait for the worker thread to finish".
  * Implements `return OSIsThreadTerminated(block+0x4000) == 0;` - TRUE while
  * the thread is still running, FALSE once it has terminated or if the block
  * pointer itself is NULL.
  */
-BOOL MaybeIsWorkerThreadRunning(WorkerThreadBlock *block) {
+BOOL IsWorkerThreadRunning(WorkerThreadBlock *block) {
     if (block != NULL) {
         return OSIsThreadTerminated(&block->thread) == 0;
     }
@@ -63,12 +63,12 @@ BOOL MaybeIsWorkerThreadRunning(WorkerThreadBlock *block) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Recovers the OSThread created by MaybeCreateWorkerThread from ctx's +0x2B8
+ * Recovers the OSThread created by CreateWorkerThread from ctx's +0x2B8
  * field (the heap block base) by re-adding 0x4000, and resumes it if the
  * field is non-NULL. Sole caller is at 0x8000D410, right after
- * MaybeCreateWorkerThread's own result is stored into the same field.
+ * CreateWorkerThread's own result is stored into the same field.
  */
-s32 MaybeResumeWorkerThread(void *ctx) {
+s32 ResumeWorkerThread(void *ctx) {
     WorkerThreadBlock *block;
 
     block = *(WorkerThreadBlock **) ((u8 *) ctx + 0x2B8);
@@ -90,9 +90,9 @@ s32 MaybeResumeWorkerThread(void *ctx) {
  * running fn_800A0CBC(arg) at priority 0x11. Frees and returns 0 if
  * OSCreateThread fails. Returns the block pointer (later stored into a
  * context struct's +0x2B8 field by the sole caller at 0x8000D404) so
- * MaybeResumeWorkerThread / MaybeIsWorkerThreadRunning can recover it.
+ * ResumeWorkerThread / IsWorkerThreadRunning can recover it.
  */
-WorkerThreadBlock *MaybeCreateWorkerThread(s32 arg) {
+WorkerThreadBlock *CreateWorkerThread(s32 arg) {
     WorkerThreadBlock *block;
 
     block = (WorkerThreadBlock *) GameHeapAlloc(sizeof(WorkerThreadBlock));

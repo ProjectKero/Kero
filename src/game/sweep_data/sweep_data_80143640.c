@@ -61,10 +61,10 @@
            - CONFIRMED via direct DOL byte read to both be the zero vector
              {0,0,0}
          * lbl_8014C9D0/lbl_8014C9DC (Vec, game/InitScene.c,
-           game/MaybeResetScene.c) - CONFIRMED via direct DOL byte
+           game/ResetScene.c) - CONFIRMED via direct DOL byte
            read: lbl_8014C9D0 = {0,1,0} ("up"), lbl_8014C9DC = {0,0,0}
            (zero) - the OPPOSITE assignment from what
-           game/MaybeResetScene.c's own existing comment claimed
+           game/ResetScene.c's own existing comment claimed
            (fixed there in the same pass as this file, see that file's own
            updated comment)
 
@@ -142,11 +142,11 @@
       (lbl_8029D5F8..lbl_8029D640, 8 bytes apart - almost certainly
       human-player-entered name slots for local multiplayer). REAL
       CONNECTING CODE found (both still undecompiled asm, not yet ported):
-      `fn_80043EB4` (0x80043EB4, one of MaybeUpdateCourseSelectState's own
+      `fn_80043EB4` (0x80043EB4, one of UpdateCourseSelectState's own
       per-frame substep handlers, `lbl_8016850C[12]` - see this file's own
       "COURSE-SELECT" writeup below) reads `g_characterNameTable[GetLanguage()]
       [charIndex]` per roster row to build on-screen tournament-bracket
-      entries; `MaybeDrawScrollingNameBannerPair` (0x800A0318, already extern-declared and called
+      entries; `DrawScrollingNameBannerPair` (0x800A0318, already extern-declared and called
       from game/LevelStateUpdate.c's state-byte==8 draw case - see that
       file's own comment) does the identical GetLanguage() ->
       g_characterNameTable[lang][idx] lookup twice per call (2 different struct
@@ -154,7 +154,7 @@
       scrolling-text draw call (0x8009a59c) - i.e. this draws an animated,
       per-language scrolling NAME BANNER for 2 on-screen entities at once,
       consistent with a Champion-mode "vs" or tournament-bracket display.
-      Neither function has been ported to C in this pass (MaybeDrawScrollingNameBannerPair alone
+      Neither function has been ported to C in this pass (DrawScrollingNameBannerPair alone
       is ~1092 bytes/273 instructions with float scroll-offset math and 2
       draw-call sites - a real future decompile target, not attempted here);
       the data-side finding (real table + real 2 call sites) is what's new.
@@ -247,39 +247,39 @@
    earlier-flagged open thread; GAME_STATE_COURSE_SELECT's own
    Maybe{Init,Update,Exit}CourseSelectState bodies in src/game/GameStates.c
    don't touch lbl_8016977C directly, but one indirect-call hop deeper does):
-     - MaybeInitCourseSelectState (0x80047010, still undecompiled asm)
+     - InitCourseSelectState (0x80047010, still undecompiled asm)
        references g_stateAssetTable/g_stateAssetTable directly at .text:0x80047088
        (two back-to-back asset-preload calls via fn_800AD458, second one
        passing g_courseSelectModels = g_stateAssetTable+0x100).
-     - MaybeUpdateCourseSelectState (0x80046A8C) dispatches per-frame via a
+     - UpdateCourseSelectState (0x80046A8C) dispatches per-frame via a
        function-pointer table lbl_8016850C[3..14] (sweep_data_80167448.c
        lines 1545-1561), indexed by a byte field at the state struct's
        offset 0.
-     - MaybeUpdateCourseSelectSelection (0x800451D4, size 0x6B8, one of those 12 substep
+     - UpdateCourseSelectSelection (0x800451D4, size 0x6B8, one of those 12 substep
        handlers) is the real per-language planet name/description lookup -
        confirmed at 3 identical call sites (.text:0x452a8/0x45458/0x455fc):
        reads the selected planet index, calls GetLanguage (0x8002391C),
        then indexes lbl_8016977C[language][planetIndex] and passes the
-       result to MaybeStoreDualSlotValue (0x800BA818).
+       result to StoreDualSlotValue (0x800BA818).
      - A second caller of the identical
-       GetLanguage -> lbl_8016977C[lang][idx] -> MaybeStoreDualSlotValue
-       pattern exists in MaybeCharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
+       GetLanguage -> lbl_8016977C[lang][idx] -> StoreDualSlotValue
+       pattern exists in CharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
        .text:0x84418/0x84558/0x8466c). Its own caller table IS
        lbl_8029BD58 (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler
        table, a completely different dispatch mechanism from this file's own
        course-select lbl_8016850C table - not one of the sweep files'
        not-yet-typed dispatch tables as originally guessed here).
-     UPDATE 2026-09-05: all of these now have real C source - MaybeInit/
-     Update/ExitCourseSelectState + MaybeUpdateCourseSelectSelection landed
-     in game/CourseSelectStateInit.c/Update.c/Exit.c/MaybeUpdateCourseSelectSelection.c,
-     and MaybeCharacterSelectPickPhase/MaybeCharacterSelectConfirmPhase
+     UPDATE 2026-09-05: all of these now have real C source - Init/
+     Update/ExitCourseSelectState + UpdateCourseSelectSelection landed
+     in game/CourseSelectStateInit.c/Update.c/Exit.c/UpdateCourseSelectSelection.c,
+     and CharacterSelectPickPhase/CharacterSelectConfirmPhase
      landed in game/CharacterSelectState.c - none raw asm any more. 5 of
      this screen's own remaining lbl_8016850C substep handlers (indices
      1-6, substeps 5/6 sharing one function) also landed
-     (MaybeUpdateCourseSelectHintMenu/HintSubmenu/HintCategoryBrowser/
+     (UpdateCourseSelectHintMenu/HintSubmenu/HintCategoryBrowser/
      TransitionOut/PlanetTilt.c). UPDATE 2026-09-05: the last remaining
      substep, 0 (genuine inlined paired-single math), also landed as
-     game/MaybeUpdateCourseSelectIdle.c (was fn_800464E8) - all 12
+     game/UpdateCourseSelectIdle.c (was fn_800464E8) - all 12
      lbl_8016850C[3..14] table slots now have a real C-source identity
      (phases 8-11 still just an `extern` name, not independently
      decompiled). */
@@ -5376,11 +5376,11 @@ char lbl_8014C897[1] =
     "\000";
 
 /* Real Vec4 RGBA float color data (same class as kSaveScreenFadeColorStart/
- * End below - see that pair's own comment). Used by game/MaybeInitSaveScreenState.c
+ * End below - see that pair's own comment). Used by game/InitSaveScreenState.c
  * as the FADE-IN (kind=1) thresholds: alpha 1.0->0.0, the reverse
  * direction of kSaveScreenFadeColorStart/End's own fade-OUT (kind=2,
  * alpha 0.0->1.0) - i.e. this screen fades FROM black on entry, TO
- * black on exit, matching game/MaybeInitLoadingScreenState.c's own
+ * black on exit, matching game/InitLoadingScreenState.c's own
  * already-documented fade-from-black convention. */
 Color4f kSaveScreenFadeInColorStart = {0.0f, 0.0f, 0.0f, 1.0f}; /* {0.0f, 0.0f, 0.0f, 1.0f} */
 

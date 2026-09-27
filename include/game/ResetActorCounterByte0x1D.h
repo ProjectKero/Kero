@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 MaybeResetActorCounterByte0x1DToOne(Actor *actor);
+s32 ResetActorCounterByte0x1DToOne(Actor *actor);
 
 #endif

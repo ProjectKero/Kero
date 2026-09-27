@@ -14,7 +14,7 @@ static inline u8 *AllocFromGameHeap(s32 size) {
  * @note Match: 100% (fuzzy)
  *
  * Zeroes a sub-object's own +4/+0xC fields. One of several per-field
- * releasers MaybeResetScene.c calls (`fn_8012D744(base->field0x50)`)
+ * releasers ResetScene.c calls (`fn_8012D744(base->field0x50)`)
  * - real sub-object type/field roles unconfirmed.
  */
 void fn_8012D744(s32 *arg0) {

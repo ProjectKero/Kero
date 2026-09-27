@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 
 /**
- * A node in the octree walked by game/MaybeQueryOctreeNodeForRayHits.c
+ * A node in the octree walked by game/QueryOctreeNodeForRayHits.c
  * (0x800C711C) - a DIFFERENT, unrelated struct/cluster from
  * game/CollisionNode.h's `CollisionNode` (that one is a sibling-linked
  * BSP/octree for the terrain/landing collision system at
@@ -46,6 +46,6 @@ typedef struct RayQuery {
 } RayQuery;
 
 s32 fn_800C74C8(OctreeNode *node, RayQuery *query);
-s32 MaybeQueryOctreeNodeForRayHits(OctreeNode *node, RayQuery *query);
+s32 QueryOctreeNodeForRayHits(OctreeNode *node, RayQuery *query);
 
 #endif

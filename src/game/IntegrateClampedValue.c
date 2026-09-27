@@ -20,7 +20,7 @@ extern const f32 kIntegrateRateZero;
  * delta-time/time-scale getter) to `value`, then clamps the result to [min,
  * max]. Extremely widely used -
  */
-f32 MaybeIntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
+f32 IntegrateClampedValue(f32 value, f32 rate, f32 min, f32 max) {
     f32 result = value;
 
     if (kIntegrateRateZero != rate) {

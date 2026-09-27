@@ -17,7 +17,7 @@
 #include "game/GetLanguage.h"
 
 s32 GetCardWorkerResult(void);
-M2C_UNK MaybeStoreDualSlotValue(void *, s32);
+M2C_UNK StoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
@@ -48,7 +48,7 @@ s32 fn_8009BC80(MemoryCardConfigContext *arg0) {
     switch ((s32) temp_r0) {
     case 0:
         fn_800BA768(arg0->ptr10);
-        MaybeStoreDualSlotValue(arg0->ptr10,
+        StoreDualSlotValue(arg0->ptr10,
                                  M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 4));
         temp_r5 = arg0->ptr10;
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;

@@ -29,7 +29,7 @@ s32 SetActorExtraDataByteAsTevColor0(void *actor) {
  * @note Match: 100% (fuzzy)
  *
  * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
- * MaybeFinishHitReaction (game/FinishHitReaction.c): same extra-data
+ * FinishHitReaction (game/FinishHitReaction.c): same extra-data
  * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
  * fn_80134D70(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
  * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
@@ -48,7 +48,7 @@ s32 SetActorExtraDataByteAsTevColor0(void *actor) {
  * sets sub->0x1C = kind (arg1), calls SetActorStateAndForward(kind, -1, 1),
  * then ORs bit 0x1 into sub->0x22.
  */
-void MaybeStartHitReaction(Actor *ctx, s32 kind) {
+void StartHitReaction(Actor *ctx, s32 kind) {
     void *sub = ctx->extraData;
 
     *(u8 *) ((u8 *) sub + 0x20) = 1;

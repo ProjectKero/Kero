@@ -10,7 +10,7 @@
 #include <string.h>
 #include "game/CourseSelectState.h"
 #include "game/LevelTransitionParams.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/GetStride0xCArrayElementAddress.h"
 #include "game/GameHeap.h"
@@ -21,8 +21,8 @@
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/FadeState.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/MaybeSetBgmVolume.h"
-#include "game/MaybeSetSeVolume.h"
+#include "game/SetBgmVolume.h"
+#include "game/SetSeVolume.h"
 #include "game/GameSystem.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
@@ -42,7 +42,7 @@
 #include "game/ScreenFadeOverlay.h"
 extern const f32 lbl_8029D390; /* 0.0 */
 extern const f32 lbl_8029D384; /* 1.0 */
-extern const f32 lbl_8029D3AC; /* 3.14159274 = pi - fixed initial Y-axis rotation angle for the primary spawned planet actor (the SAME angle as lbl_80168548[0], carousel slot 0's own position - see game/MaybeUpdateCourseSelectSelection.c's own struct-level writeup) */
+extern const f32 lbl_8029D3AC; /* 3.14159274 = pi - fixed initial Y-axis rotation angle for the primary spawned planet actor (the SAME angle as lbl_80168548[0], carousel slot 0's own position - see game/UpdateCourseSelectSelection.c's own struct-level writeup) */
 extern const f32 lbl_8029D3A0;
 extern const f32 lbl_8029D3DC;
 extern const f32 lbl_8029D380; /* 1.5 */
@@ -54,7 +54,7 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
 /* real 5-arg signature confirmed via game/CharacterSelectState.c's own direct call site */
 /* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local/* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via SwitchAnimChannel on success */
 /* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */
-/* game/MaybeFlushActorMarkerQueue.c's own/* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
+/* game/FlushActorMarkerQueue.c's own/* game/FlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
@@ -90,13 +90,13 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  *    angle. This is the real per-planet carousel placement: every visible
  *    planet actor independently carries a real Mtx-based world position +
  *    orientation, not a shared 2D sprite sheet. See
- *    game/MaybeUpdateCourseSelectSelection.c for how ONE specific render
+ *    game/UpdateCourseSelectSelection.c for how ONE specific render
  *    slot (`g_renderSlotHandleTable[2]`, the current-selection highlight slot) later
  *    gets its own rotation submatrix smoothly re-blended between
  *    `lbl_80168548`'s 5 real 72-degree-apart carousel-slot angles as the
  *    player switches worlds.
  * 3) Loads this screen's own DVD asset table entry, unpacking 5 of its 6
- *    message-texture-cache slots (same MaybeFlushTextureCacheEntry
+ *    message-texture-cache slots (same FlushTextureCacheEntry
  *    shell as game/CharacterSelectState.c's own Init), then 2 more
  *    GetTextureCacheSlot lookups (gated on g_renderSlotHandleTable[1]/[0x1D] being
  *    non-NULL) that reset/cache a couple of message-channel slot fields -
@@ -116,14 +116,14 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  * than guessed. Not byte-tuned against retail (honest first-cut landing,
  * same bar as game/UpdateVsArenaSetupState.c).
  */
-void MaybeInitCourseSelectState(void) {
+void InitCourseSelectState(void) {
     Scene *scene = g_scene;
     CourseSelectState *state;
     void *primaryActor;
     s32 i;
 
-    MaybeResetScene(scene);
-    MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
+    ResetScene(scene);
+    SetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
@@ -278,11 +278,11 @@ void MaybeInitCourseSelectState(void) {
             off3 = *(s32 *) (asset + 0x10);
             off4 = *(s32 *) (asset + 0x14);
             off5 = *(s32 *) (asset + 0x18);
-            MaybeFlushTextureCacheEntry(state->texCacheEntry160, asset + off0, off1 - off0, 0x530);
-            MaybeFlushTextureCacheEntry(state->texCacheEntry178, asset + off2, off3 - off2, 0x530);
-            MaybeFlushTextureCacheEntry(state->texCacheEntry184, asset + off3, off4 - off3, 0x530);
-            MaybeFlushTextureCacheEntry(state->texCacheEntry190, asset + off4, off5 - off4, 0x530);
-            MaybeFlushTextureCacheEntry(state->texCacheEntry19C, asset + off5, *(s32 *) (asset + 0x1c) - off5, 0x530);
+            FlushTextureCacheEntry(state->texCacheEntry160, asset + off0, off1 - off0, 0x530);
+            FlushTextureCacheEntry(state->texCacheEntry178, asset + off2, off3 - off2, 0x530);
+            FlushTextureCacheEntry(state->texCacheEntry184, asset + off3, off4 - off3, 0x530);
+            FlushTextureCacheEntry(state->texCacheEntry190, asset + off4, off5 - off4, 0x530);
+            FlushTextureCacheEntry(state->texCacheEntry19C, asset + off5, *(s32 *) (asset + 0x1c) - off5, 0x530);
         }
         state->dvdAssetEntry = asset;
     }
@@ -331,8 +331,8 @@ void MaybeInitCourseSelectState(void) {
         fn_800B9AAC(8);
     }
 
-    MaybeSetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
-    MaybeSetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
+    SetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
+    SetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
     AttachMessageTextureCacheEntry(&g_fadeState, (TextureCacheEntry *) fn_800B9B10(5));
     InitFadeState(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);

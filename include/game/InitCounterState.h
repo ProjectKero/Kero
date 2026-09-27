@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeInitCounterState(void *ctx);
+void InitCounterState(void *ctx);
 
 #endif

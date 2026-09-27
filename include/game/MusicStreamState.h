@@ -8,12 +8,12 @@
  * Real per-frame music-stream (background audio) state machine's
  * persistent state blob (real backing storage: game/DolphinRuntimeState.c,
  * .bss, 0x70 bytes; was an opaque `u8 g_musicStreamState[0x70]` byte
- * array). Driven every frame by game/MaybeUpdateMusicStreamState.c's own
+ * array). Driven every frame by game/UpdateMusicStreamState.c's own
  * jump table over `phase`.
  *
  * Every field below is confirmed via a project-wide audit of every file
  * that reads/writes a `g_musicStreamState` byte offset directly:
- *  - phase: dispatch-case byte (0-6, see MaybeUpdateMusicStreamState.c's
+ *  - phase: dispatch-case byte (0-6, see UpdateMusicStreamState.c's
  *    own top comment for the full state machine). Reset to 0 by
  *    InitMusicStreamState (TRUE 100%), then immediately kicked to 1.
  *  - rateFlagLow: bit 0 of the `flags` argument to
@@ -24,12 +24,12 @@
  *    (0 or 2, not normalized to 0/1) - every consumer only ever tests
  *    `!= 0`, so the unshifted value never mattered. Selects between
  *    `g_songBankState[8]`/`[9]` (2 alternate per-rate-mode volume-scale
- *    constants) in MaybeUpdateMusicStreamState's cases 3/4.
+ *    constants) in UpdateMusicStreamState's cases 3/4.
  *  - requestFlag: set to 1 by RequestMusicStreamStart; cleared once
  *    the state machine's case 1 successfully calls DVDOpen. Also gates
  *    case 2/3's own "abort" branch (`requestFlag != 0` there means a NEW
  *    request has arrived mid-stream).
- *  - cancelFlag: set to 1 by MaybeSetDebugFlagByte0x4.c (`MaybeSetDebug
+ *  - cancelFlag: set to 1 by SetDebugFlagByte0x4.c (`SetDebug
  *    FlagByte0x4`, name unconfirmed - only ever writes this one field);
  *    cleared and consumed by cases 2/3's own abort branch, same as
  *    `requestFlag`.
@@ -41,17 +41,17 @@
  *    also used directly as a weighting multiplier in case 4's own volume
  *    computation.
  *  - current/target/step: a u16 "ramp toward target" triplet (same idiom
- *    as game/MaybeUpdateVsArenaState.c's own tab-highlight fields),
- *    ticked unconditionally once per MaybeUpdateMusicStreamState call
+ *    as game/UpdateVsArenaState.c's own tab-highlight fields),
+ *    ticked unconditionally once per UpdateMusicStreamState call
  *    before the dispatch switch. Q8 fixed-point (0-0x7F00 range seen at
  *    every confirmed writer). `current` also feeds cases 3/4's own
  *    per-frame volume computation directly. Set by
  *    RequestMusicStreamStart (current=target=0x7F00, full volume,
- *    no ramp-in) and MaybeSetMusicStreamVolumeRamp (an actor-event-opcode-
+ *    no ramp-in) and SetMusicStreamVolumeRamp (an actor-event-opcode-
  *    driven volume fade, see that file's own doc comment).
  *  - fileInfo: a real `DVDFileInfo` (cBlock/startAddr/length/callback,
  *    0x3C bytes), addressed directly by every DVDOpen/DVDPrepareStreamAsync/
- *    DVDCancelStreamAsync/DVDClose call in MaybeUpdateMusicStreamState.c.
+ *    DVDCancelStreamAsync/DVDClose call in UpdateMusicStreamState.c.
  *  - pad50: genuinely unconfirmed trailing byte range (+0x50-+0x6F) - no
  *    consuming file anywhere in the project accesses any offset inside
  *    it - kept as plain byte padding per this project's own standing

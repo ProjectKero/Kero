@@ -63,8 +63,8 @@
 #include "game/GetConfigFields0x38To0x64.h"
 
 s32 GetCardWorkerResult(void);
-s32 MaybeGetConfigField0x38(void);
-s32 MaybeGetConfigField0x44(void);
+s32 GetConfigField0x38(void);
+s32 GetConfigField0x44(void);
 u32 fn_800A1200(void *table, u32 seed, void *data, u32 length);
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
@@ -99,7 +99,7 @@ s32 fn_8009C960(void *arg0) {
     temp_r3 = GetCardWorkerResult();
     switch (temp_r3) {                              /* irregular */
     case 0:
-        M2C_FIELD(arg0, u32 *, 0x78) = MaybeGetConfigField0x44();
+        M2C_FIELD(arg0, u32 *, 0x78) = GetConfigField0x44();
         if ((M2C_FIELD(arg0, u32 *, 0x78) == M2C_FIELD(arg0, u32 *, 0x74))
             && (fn_800A1200((u8 *) arg0 + 0x8C, 0, (u8 *) arg0 + 0x2E3224, 0x414) == M2C_FIELD(arg0, u32 *, 0x2E3220))) {
             memcpy(g_saveDataBuffer, (u8 *) arg0 + 0x2E3220, 0x418);
@@ -116,8 +116,8 @@ s32 fn_8009C960(void *arg0) {
                 slotPtr += 0x100;
             }
             M2C_FIELD(arg0, s8 *, 0x6A) = 0;
-            if (MaybeGetConfigField0x38() >= 1) {
-                if ((s32) MaybeGetConfigFieldRatio0x34Over0x3C() >= 2) {
+            if (GetConfigField0x38() >= 1) {
+                if ((s32) GetConfigFieldRatio0x34Over0x3C() >= 2) {
                     M2C_FIELD(arg0, s16 *, 0x72) = 0;
                     return 7;
                 }
@@ -132,8 +132,8 @@ s32 fn_8009C960(void *arg0) {
     case -4:
     case -10:
         M2C_FIELD(arg0, s8 *, 0x6A) = 1;
-        if (MaybeGetConfigField0x38() >= 2) {
-            if ((s32) MaybeGetConfigFieldRatio0x34Over0x3C() >= 4) {
+        if (GetConfigField0x38() >= 2) {
+            if ((s32) GetConfigFieldRatio0x34Over0x3C() >= 4) {
                 M2C_FIELD(arg0, s16 *, 0x72) = 0;
                 return 7;
             }

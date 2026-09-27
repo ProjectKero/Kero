@@ -34,7 +34,7 @@ void ResetActorExtraDataGroup0x38(void *ctx) {
  * plain lbz+extsb reusing r3), where the u8* form forced an extra r0 scratch
  * register.
  */
-void MaybeResetConfigState(s8 *configState) {
+void ResetConfigState(s8 *configState) {
     ResetConfigStateByte(configState[1]);
 }
 
@@ -47,7 +47,7 @@ void MaybeResetConfigState(s8 *configState) {
  * into an array of 4-byte-stride elements (likely an array of
  * pointers, given the stride).
  */
-s32 MaybeGetIndirectArrayField0x24(u8 *base, s32 index) {
+s32 GetIndirectArrayField0x24(u8 *base, s32 index) {
     s32 *elems = (s32 *) base;
     return elems[index + 9];
 }

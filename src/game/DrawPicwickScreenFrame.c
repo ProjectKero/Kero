@@ -8,7 +8,7 @@
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/Message.h"
-#include "game/MaybeDrawPicwickFrogsTab.h"
+#include "game/DrawPicwickFrogsTab.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/DrawPicwickScreenFrame.h"
 #include "game/FadeState.h"
@@ -22,7 +22,7 @@
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup; same 8-byte-stride
  * TableEntry8 idiom this array's own "resolve slot -> texture id" callers
- * all share (see game/MaybeDrawPicwickFrogsTab.c's own identical inline
+ * all share (see game/DrawPicwickFrogsTab.c's own identical inline
  * pattern, repeated 4 times below the same way retail does - a real
  * shared helper function was checked for and ruled out, ground-truth
  * disasm shows each of the 4 call sites fully inlined, not a `bl` to a
@@ -34,7 +34,7 @@ typedef struct {
 } TableEntry8;
 
 /* Opaque atlas-rect-ish tables - same identity as game/
- * MaybeDrawPicwickFrogsTab.c's own identical externs - both real
+ * DrawPicwickFrogsTab.c's own identical externs - both real
  * TexturedRect arrays, see that file's own extern comment. */
 extern TexturedRect lbl_8016A92C[102];
 extern TexturedRect lbl_8016AF8C[45];
@@ -57,7 +57,7 @@ extern f32 lbl_8029DBC8;
  * project's established "well-evidenced local extern" tolerance for
  * transitively-reached siblings). */
 /* the tab BAR itself - called unconditionally, every frame */
-/* the ITEMS tab's own draw half, sibling of MaybeDrawPicwickFrogsTab - gated on state+0x28 */
+/* the ITEMS tab's own draw half, sibling of DrawPicwickFrogsTab - gated on state+0x28 */
 /* the OPTIONS tab's own draw half - gated on state+0x30 */
 /* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
 /* real signature: include/game/ScreenFadeOverlay.h - gated on g_screenFadeOverlay's own first byte, still unclaimed */
@@ -72,12 +72,12 @@ extern f32 lbl_8029DBC8;
  * called once per frame from game/PicwickState_2.c's UpdatePicwickState
  * (`DrawPicwickScreenFrame(stateId)`, only while `g_frameUpdateSuspended` is 0) -
  * cited by name as "still undecompiled" in both game/PicwickMenuGrid.c's
- * own top comment and game/MaybeDrawPicwickFrogsTab.c's own top comment,
+ * own top comment and game/DrawPicwickFrogsTab.c's own top comment,
  * both now confirmed correct by this function's own real body:
  *
  *  1. Resets the text-window/render state (ResetRenderState,
  *     SetTextRenderState) and paints a translucent fullscreen
- *     overlay quad (MaybeDrawFullscreenGradientQuad, the SAME color for
+ *     overlay quad (DrawFullscreenGradientQuad, the SAME color for
  *     both arguments as game/ShopStateUpdate.c's own identical "not
  *     really a gradient" idiom).
  *  2. Draws the tab bar itself unconditionally (fn_8005E0DC, still
@@ -86,7 +86,7 @@ extern f32 lbl_8029DBC8;
  *     (state+0x20/+0x28/+0x30 - the SAME 3 derived bytes game/
  *     UpdatePicwickScreenFrame.c's own per-frame tick already drives from its sibling
  *     accumulators at state+0x1C/+0x24/+0x2C) is nonzero: FROGS via
- *     MaybeDrawPicwickFrogsTab (game/MaybeDrawPicwickFrogsTab.c), ITEMS
+ *     DrawPicwickFrogsTab (game/DrawPicwickFrogsTab.c), ITEMS
  *     via fn_8005E240, OPTIONS via fn_8005EA24 (both still unclaimed).
  *  4. Draws a per-item "recently picked" highlight-glow badge for each of
  *     5 ITEMS-tab list slots whose own `g_currentSaveSlot[i+0x19]` byte is
@@ -129,12 +129,12 @@ void DrawPicwickScreenFrame(void *state) {
 
     ResetRenderState();
     SetTextRenderState();
-    MaybeDrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
+    DrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
 
     fn_8005E0DC(state);
 
     if (M2C_FIELD(state, u8 *, 0x20) != 0) {
-        MaybeDrawPicwickFrogsTab(state);
+        DrawPicwickFrogsTab(state);
     }
     if (M2C_FIELD(state, u8 *, 0x28) != 0) {
         fn_8005E240(state);
@@ -149,9 +149,9 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
-        MaybeSetTevPresetB(1);
+        SetTevPresetB(1);
     }
     for (i = 0; i < 5; i++) {
         u8 count = M2C_FIELD(saveSlot, u8 *, i + 0x19);
@@ -170,9 +170,9 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
-        MaybeSetTevPresetB(1);
+        SetTevPresetB(1);
     }
     for (i = 0; i < 3; i++) {
         u8 count = M2C_FIELD(saveSlot, u8 *, i + 6);
@@ -191,9 +191,9 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
     }
     for (i = 0; i < 3; i++) {
         u32 color = ((u8) (s32) (lbl_8029DBC8 * M2C_FIELD(state, f32 *, 0x34 + i * 8))) | 0xFFFF0000 | 0xFF00;
@@ -218,9 +218,9 @@ void DrawPicwickScreenFrame(void *state) {
         TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
         u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
 
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) (entry + 0x2E));
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
     }
     if (M2C_FIELD(state, u8 *, 0x50) < 0xFF) {
         u32 color = ((u8) (s32) (lbl_8029DBC8 * (lbl_8029DBA8 - M2C_FIELD(state, f32 *, 0x4C)))) | 0xFFFF0000 | 0xFF00;

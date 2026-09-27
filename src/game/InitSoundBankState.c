@@ -7,11 +7,11 @@
 #include "game/SoundResampleEngine.h"
 #include "game/SoundBankState.h"
 #include "game/fn_8010A30C.h"
-#include "game/MaybeStartDoubleVoiceFadeSafe.h"
+#include "game/StartDoubleVoiceFadeSafe.h"
 #include "game/InitSoundResampleEngine.h"
-#include "game/MaybeCacheTwoWordsFromCtx.h"
-#include "dolphin/ai/MaybeInitAudioDmaQueue.h"
-#include "game/MaybeStartVoiceFadeSafe.h"
+#include "game/CacheTwoWordsFromCtx.h"
+#include "dolphin/ai/InitAudioDmaQueue.h"
+#include "game/StartVoiceFadeSafe.h"
 #include "game/sweep/fn_8011F248.h"
 
 

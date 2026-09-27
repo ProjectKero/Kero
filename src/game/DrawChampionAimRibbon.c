@@ -6,7 +6,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
@@ -68,7 +68,7 @@ extern const f32 lbl_8029D27C; /* 0.0f */
  * If the point-history record exists and has count > 0 points: sets a
  * fixed additive-blend, no-cull, unlit render state (`Mtx44Identity`/
  * `SetChannelMtx(0, ...)`, `BindTextTexture(-1)`, a 1-stage TEV preset via
- * `MaybeSetTevStageParam`), then draws ONE `GX_TRIANGLESTRIP` of
+ * `SetTevStageParam`), then draws ONE `GX_TRIANGLESTRIP` of
  * `count * 2` vertices, walking the point array BACKWARD (from the newest
  * recorded point down to index 0). Per point: samples a gradient color via
  * the still-unnamed `HsvToRgb` (real 4-float input `{t, 1.0f, 1.0f,
@@ -153,17 +153,17 @@ void DrawChampionAimRibbon(void *ctx, s32 flag) {
             SetRenderOption(RENDER_OPTION_BLEND_TYPE, 1U);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
-            MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-            MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3);
-            MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
+            SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+            SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3);
+            SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3);
             SetChannelParams(0, 0xF, 0, 0, 0, 1);
             SetChannelParams(2, 0xF, 0, 0, 0, 1);
-            MaybeResetTevStage(0);
-            MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-            MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
+            ResetTevStage(0);
+            SetTevStageParam(0, 9, 1, 1, 4, 0);
+            SetTevStageParam(0, 0xB, 1, 1, 5, 0);
             SetTexCoordGenCount(0);
             SetTevOrder(0, 0xFF, 0xFF, 4);
-            MaybeFlushChannelState();
+            FlushChannelState();
 
             fadeStep = 0.25f / (f32) count; /* real single fdivs, computed once after the setup calls */
             fadeFrac = 0.25f;

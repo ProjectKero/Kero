@@ -21,7 +21,7 @@
  * ctx+0x68 + (ctx+0x70 - ctx+0x68) * t into out[2]. Always returns 1.
  * Reached only through a task's callback slot.
  */
-s32 MaybeInterpolateEasedValue(void *ctx, f32 *out) {
+s32 InterpolateEasedValue(void *ctx, f32 *out) {
     f32 start = *(f32 *) ((u8 *) ctx + 0x68);
     f32 eased = SinPoly(1.5707964f * (out[1] / out[0]));
     f32 end = *(f32 *) ((u8 *) ctx + 0x70);
@@ -38,7 +38,7 @@ s32 MaybeInterpolateEasedValue(void *ctx, f32 *out) {
  *
  * Accumulates `dt` times the cosine-eased rate pi/3 * cos(pi/2 * t) into
  * `channel[26]`, where t = channel[0] / channel[1]: the derivative of
- * MaybeInterpolateEasedValue's sine ease. Always returns 1. Installed
+ * InterpolateEasedValue's sine ease. Always returns 1. Installed
  * into a task's callback slot by OpSetTaskAngleField0x78AndCallbackField0x14.
  */
 s32 fn_8008A8B4(void *owner, f32 *channel, f32 dt) {
@@ -65,16 +65,16 @@ void DrawTypewriterText(TypewriterText *tw) {
 
     if (tw->glyphCount != 0) {
         BindTextTexture((s32) tw->font->textureId);
-        MaybeSetSlotOption(0, 4, 4);
-        MaybeSetSlotOption(0, 5, 2);
-        MaybeSetSlotOption(0, 6, 1);
+        SetSlotOption(0, 4, 4);
+        SetSlotOption(0, 5, 2);
+        SetSlotOption(0, 6, 1);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
-        MaybeResetTevStage(0);
-        MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-        MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-        MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        MaybeFlushChannelState();
+        ResetTevStage(0);
+        SetTevStageParam(0, 9, 1, 1, 4, 0);
+        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        FlushChannelState();
 
         x = tw->x;
         y = tw->y;

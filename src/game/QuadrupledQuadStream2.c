@@ -12,7 +12,7 @@
  * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
  * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawQuadrupledQuadStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);

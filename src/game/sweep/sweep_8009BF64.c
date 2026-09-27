@@ -13,7 +13,7 @@
 #include "game/GameSettings.h"
 #include "game/GetLanguage.h"
 
-M2C_UNK MaybeStoreDualSlotValue(void *, s32);
+M2C_UNK StoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
@@ -45,7 +45,7 @@ s32 fn_8009BF64(MemoryCardConfigContext *arg0) {
     var_r31 = -1;
     if (arg0->unk02 == 0) {
         fn_800BA768(arg0->ptr10);
-        MaybeStoreDualSlotValue(arg0->ptr10,
+        StoreDualSlotValue(arg0->ptr10,
                                  M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 0x20));
         temp_r5 = arg0->ptr10;
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;

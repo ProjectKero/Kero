@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeStoreDualSlotValue(void *ctx, u32 value);
+void StoreDualSlotValue(void *ctx, u32 value);
 
 #endif

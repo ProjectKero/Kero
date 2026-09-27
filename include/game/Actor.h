@@ -29,7 +29,7 @@
  * raw casts - dig into the actual instruction diff first
  * (`elfutil.py diff ... --full`) to find the real cause; it is
  * sometimes fixable. Confirmed real case: game/SetSlotVec3Field.c's
- * MaybeSpawnLinkedChildActor regressed from TRUE 100% to 47 real diffs
+ * SpawnLinkedChildActor regressed from TRUE 100% to 47 real diffs
  * when first converted via an added `Actor *parent = (Actor *) arg;`
  * local - the instruction diff showed retail keeping `parent` in r30/
  * `child` in r31 while the extra-local version swapped them. Declaring

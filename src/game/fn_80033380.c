@@ -66,14 +66,14 @@ s32 fn_80033380(CollisionNode *node, void *item) {
     temp_f29 = M2C_FIELD(temp_r5, f32 *, 0x4C);
     temp_f28 = M2C_FIELD(temp_r5, f32 *, 0x58);
     BindTextTexture((s32) M2C_FIELD(item, u16 *, 0xE));
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1U, 1U, 4U, 0U);
-    MaybeSetTevStageParam(0, 0xA, 3U, 0U, 3U, 0U);
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1U, 1U, 4U, 0U);
+    SetTevStageParam(0, 0xA, 3U, 0U, 3U, 0U);
     temp_r3 = M2C_FIELD(item, u16 *, 0xC);
     if (!(temp_r3 & 1) || (temp_r3 & 0x80)) {
         temp_r28 = (u8 *) item + 0x30;
         temp_r30 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x14);
-        MaybeFlushChannelState();
+        FlushChannelState();
         GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
         if (M2C_FIELD(item, u16 *, 0xC) & 1) {
             temp_r29 = temp_r30 + (M2C_FIELD(item, u16 *, 0x28) * 4);
@@ -486,8 +486,8 @@ s32 fn_80033380(CollisionNode *node, void *item) {
     } else {
         temp_r28 = (u8 *) item + 0x30;
         temp_r30_3 = temp_r28 + (M2C_FIELD(item, u16 *, 0x1C) * 0x18);
-        MaybeSetTevStageParam(0, 0xD, 3U, 1U, 3U, 0xAU);
-        MaybeFlushChannelState();
+        SetTevStageParam(0, 0xD, 3U, 1U, 3U, 0xAU);
+        FlushChannelState();
         GXSetArray(GX_VA_POS, temp_r28, 0x14U);
         GXSetArray(GX_VA_NRM, temp_r28 + 0xC, 0x14U);
         GXSetArray(GX_VA_TEX0, temp_r28 + 0x14, 0x14U);

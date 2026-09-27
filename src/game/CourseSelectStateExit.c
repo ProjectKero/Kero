@@ -7,7 +7,7 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/GameHeap.h"
 
 
@@ -45,7 +45,7 @@ void ExitCourseSelectState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
     GameHeapFree(g_selectScreenState.courseSelect);
     g_selectScreenState.courseSelect = NULL;
 }

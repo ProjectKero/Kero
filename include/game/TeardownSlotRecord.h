@@ -1,0 +1,12 @@
+#ifndef GAME_TEARDOWNSLOTRECORD
+#define GAME_TEARDOWNSLOTRECORD
+
+#include <dolphin/types.h>
+
+/* Real 1-arg signature ground-truth-confirmed via game/
+ * ActorEventFieldOpCluster_8010FAB4.c's own local extern (`voiceKill(i)`,
+ * a loop index) and by this function's own prologue (r3 read directly as
+ * a plain 0x404-stride slot-record array index, no narrowing). */
+void voiceKill(u32 index);
+
+#endif

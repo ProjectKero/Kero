@@ -32,7 +32,7 @@ void LoadSongBank(void) {
     s32 i;
     u8 *buf;
 
-    MaybeInitSongBankTable(0x10);
+    InitSongBankTable(0x10);
 
     buf = (u8 *) LoadDvdAssetEntry(&g_songsPackPath, &size);
     if (buf != NULL) {

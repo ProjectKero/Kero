@@ -53,7 +53,7 @@ void OpTestBitFlagInRecordArray1(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: same "dest+0x10" result-buffer convention as the
- * MaybeForwardValueToDestField0x10_N cluster, storing
+ * ForwardValueToDestField0x10_N cluster, storing
  * MTRandomSmall()'s return directly into dest->result. Reached only
  * through g_actorEventOpcodeTable.
  */

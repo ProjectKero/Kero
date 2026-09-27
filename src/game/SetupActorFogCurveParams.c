@@ -12,7 +12,7 @@
  * @note Size: 0x1D8
  * @note Match: 88.36% (fuzzy)
  *
- * Confirmed caller: MaybeInitPicwickState (game/PicwickState.c), which
+ * Confirmed caller: InitPicwickState (game/PicwickState.c), which
  * passes its own scene's `+0xC` sub-object (`player`) as `actor`
  * right after setting several of that object's own fields (+0xC..+0x2C)
  * itself - so this is very likely a per-actor fog/curve-parameter setup

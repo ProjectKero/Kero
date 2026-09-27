@@ -12,7 +12,7 @@
  * returns it (always 1). Takes fn_8003E43C's handler shape (target, mover,
  * moverPos) and reads only the target.
  */
-s32 MaybeCheckAndMarkSlotFlag(void *ctx, void *mover, void *moverPos) {
+s32 CheckAndMarkSlotFlag(void *ctx, void *mover, void *moverPos) {
     void *level = *(void **) ((u8 *) g_levelData + 0x294);
 
     if (level == NULL) {

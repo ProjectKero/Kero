@@ -36,7 +36,7 @@ typedef struct SongBankEntry {
     /* 0x00 */ void *data;    /* pointer into the still-resident songs.pack buffer */
     /* 0x04 */ u16 field0;    /* real meaning unconfirmed - low 16 bits of lbl_801678B8[i].w0; CORRECTED 2026-09-11 from s16 to u16 - game/AcquireSoundChannel.c's own real caller reads this via a bare `lhz` (no sign-extend) straight into a u16 call argument, confirming unsigned */
     /* 0x06 */ u16 field1;    /* real meaning unconfirmed - low 16 bits of lbl_801678B8[i].w1; same u16 correction as field0, same caller */
-    /* 0x08 */ u32 handle;    /* -1 = "not (yet) playing/loaded" sentinel, set by MaybeInitSongBankTable - presumably mutated by the still-unfound playback code. CORRECTED 2026-09-11 from s32 to u32 - every real `handle == -1`/`!= -1` check (game/AcquireSoundChannel.c's 3 functions) compiles via the `addis r0,rX,1; cmplwi r0,0xffff` idiom, which is MWCC's real codegen for an UNSIGNED 32-bit comparison against -1 (cmplwi's immediate can't hold 0xFFFFFFFF directly, so the addis pre-biases the value into cmplwi's 16-bit range) - a signed field would compile to a plain `cmpwi rX,-1` instead. */
+    /* 0x08 */ u32 handle;    /* -1 = "not (yet) playing/loaded" sentinel, set by InitSongBankTable - presumably mutated by the still-unfound playback code. CORRECTED 2026-09-11 from s32 to u32 - every real `handle == -1`/`!= -1` check (game/AcquireSoundChannel.c's 3 functions) compiles via the `addis r0,rX,1; cmplwi r0,0xffff` idiom, which is MWCC's real codegen for an UNSIGNED 32-bit comparison against -1 (cmplwi's immediate can't hold 0xFFFFFFFF directly, so the addis pre-biases the value into cmplwi's 16-bit range) - a signed field would compile to a plain `cmpwi rX,-1` instead. */
     /* 0x0c */ u8 pad[0x20];  /* real fields not yet confirmed - likely runtime playback state (position/volume/DSP voice handle); game/AcquireSoundChannel.c's own AcquireSoundChannel writes 3 of these bytes (offsets 0x0/0xE/0x10 relative to pad) as part of an sndSeqPlayEx request block - see that file's own top comment */
 } SongBankEntry; /* size 0x2c */
 
@@ -55,7 +55,7 @@ typedef struct SongBankSourceEntry {
  * decompile guess - retail never re-allocates or re-zeroes on a 2nd
  * call). Sole known caller: LoadSongBank(16).
  */
-void MaybeInitSongBankTable(s32 count);
+void InitSongBankTable(s32 count);
 
 /* Fills SongBankEntry[index]'s data/field0/field1 (leaving `handle`
  * alone). Sole known caller: LoadSongBank's own per-song loop.

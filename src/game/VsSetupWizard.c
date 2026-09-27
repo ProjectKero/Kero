@@ -5,7 +5,7 @@
 #include "game/DrawQuadAtCorners.h"
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
-#include "game/MaybeDrawVsSetupWizard.h"
+#include "game/DrawVsSetupWizard.h"
 #include "game/FadeState.h"
 #include "game/DrawVsSetupWizardItemTrackPanel.h"
 
@@ -26,7 +26,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
-#include "game/MaybeUpdateVsSetupWizard.h"
+#include "game/UpdateVsSetupWizard.h"
 #include "m2c_macros.h"
 #include "game/UpdateVsWizardCursorWidgetPos.h"
 #include "game/fn_800810F0.h"
@@ -38,12 +38,12 @@
 #include <dolphin/pad.h>
 #include "game/MTRandom.h"
 #include "game/StateAssetTable.h"
-#include "game/MaybeInitVsSetupState.h"
+#include "game/InitVsSetupState.h"
 #include "game/MainLoop.h"
 #include "game/DvdReadMode.h"
-#include "game/MaybeExitVsSetupState.h"
-#include "game/MaybeReleaseObjectPoolNodes.h"
-#include "game/MaybeResetScene.h"
+#include "game/ExitVsSetupState.h"
+#include "game/ReleaseObjectPoolNodes.h"
+#include "game/ResetScene.h"
 #include "game/GameHeap.h"
 #include <dolphin/mtx.h>
 #include "game/SaveSlotState.h"
@@ -106,7 +106,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  *
  * The real "drawing half" of GAME_STATE_VS_SETUP's wizard - see
  * game/VsSetupState.c's own top comment for the full trace confirming this,
- * and include/game/MaybeUpdateVsSetupWizard.h for the sibling "update half"
+ * and include/game/UpdateVsSetupWizard.h for the sibling "update half"
  * whose own struct this function shares (same `a` value, forwarded by
  * game/VsSetupState.c's UpdateVsSetupState with the PRE-update state
  * id, though this function's own body never actually reads that state id
@@ -116,12 +116,12 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * Unlike a simple per-state switch, this function independently gates each
  * of its ~8 screen panels behind its own fade-in/crossfade-transition timer
  * float, all read off the same shared wizard record (`a`, still untyped
- * pending a future full decompile of MaybeUpdateVsSetupWizard itself - see
+ * pending a future full decompile of UpdateVsSetupWizard itself - see
  * that function's own header comment): +0x984 (a repeating 9x6 tiled
  * background grid, phase-scrolled by a per-frame byte at +0xB18 - same
  * shape as game/DrawTiledScrollBackground.c), +0x994 (the "VS SETTINGS"
  * ruleset picker's own 4-way hole-count choice UI, switched on the 2nd
- * counter at +0x34 documented in MaybeUpdateVsSetupWizard.h), +0x9A4
+ * counter at +0x34 documented in UpdateVsSetupWizard.h), +0x9A4
  * (defers entirely to the sibling DrawVsSetupWizardItemTrackPanel, out of this function's own
  * scope), +0x9B4 (the ASSIGN PLAYERS screen's 4 per-player join icons, plus
  * a real-but-observably-dead trailing count loop over +0xB19/+0x34 - kept
@@ -169,7 +169,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * gap, not just a tie-break, and is now fixed regardless of its small
  * effect on the byte-diff count.
  */
-void MaybeDrawVsSetupWizard(u8 *w) {
+void DrawVsSetupWizard(u8 *w) {
     s32 col, row;
 
     ResetRenderState();
@@ -492,8 +492,8 @@ void MaybeDrawVsSetupWizard(u8 *w) {
     FinishFrameCopy();
 }
 
-/* Real opaque wizard record shared with game/MaybeDrawVsSetupWizard.c/
- * game/MaybeUpdateVsSetupWizard.c - see that file's own comment ("defers
+/* Real opaque wizard record shared with game/DrawVsSetupWizard.c/
+ * game/UpdateVsSetupWizard.c - see that file's own comment ("defers
  * entirely to the sibling DrawVsSetupWizardItemTrackPanel") and extern declaration. */
 
 
@@ -502,7 +502,7 @@ void MaybeDrawVsSetupWizard(u8 *w) {
  * @note Size: 0xBF8
  * @note Match: 82.11% (fuzzy)
  *
- * Real sibling of game/MaybeDrawVsSetupWizard.c's own MaybeDrawVsSetupWizard
+ * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(w)`, same wizard record `w` - see that
  * file's own extern comment). Reads `w+0x9A4` as a transition-progress
  * float; if `w+0xB1B` is nonzero, draws 9 fixed atlas rects
@@ -511,7 +511,7 @@ void MaybeDrawVsSetupWizard(u8 *w) {
  * one more offset quad (`lbl_8016D150[0x20]`).
  *
  * Then switches on `w+0x34` (0, 1, 2 or anything else - `w+0x34`/`w+0x35`
- * are the same "item count"/"selected index" pair MaybeDrawVsSetupWizard.h
+ * are the same "item count"/"selected index" pair DrawVsSetupWizard.h
  * documents): each of the 3 cases is real per-case duplicated logic
  * (confirmed via disasm - not a refactor target), differing only in which
  * `lbl_8029E4xx` tuning-constant set it reads. Per case, walks item indices
@@ -529,7 +529,7 @@ void MaybeDrawVsSetupWizard(u8 *w) {
  * DrawQuadOffsetXY (4-arg) signatures needed fixing from m2c's own raw
  * output, which mis-rendered several leftover-register values as extra
  * call arguments (same known m2c artifact class documented in
- * game/MaybeDrawVsSetupWizard.c's own comment), and every `&lbl_8016D150 +
+ * game/DrawVsSetupWizard.c's own comment), and every `&lbl_8016D150 +
  * N` byte offset converted to its real array index (N / sizeof(TexturedRect)).
  * NonMatching: real field/struct names beyond the confirmed offsets are
  * unconfirmed.
@@ -677,7 +677,7 @@ extern s32 g_gameStateFlags;
  * named constants pending a future full-cluster pass over this table. */
 
 /* Real opaque widget-layout blob (u8[0x5C]) shared with this wizard's own
- * "drawing half" - see game/MaybeDrawVsSetupWizard.c's own comment for the
+ * "drawing half" - see game/DrawVsSetupWizard.c's own comment for the
  * full description of this table and its 2 neighboring tables. */
 
 /* Still-unclaimed sibling functions living in the same auto blob as this one
@@ -687,7 +687,7 @@ extern s32 g_gameStateFlags;
  * truth disasm register state at each call site (not just m2c's own raw
  * printed args) - m2c mis-attributed extra live-but-unused registers as real
  * call arguments at several sites here, the same known bug class already
- * documented in game/MaybeDrawVsSetupWizard.c's own comment for
+ * documented in game/DrawVsSetupWizard.c's own comment for
  * DrawQuadAtCorners/DrawQuadOffsetXY. */
 /* per-slot pad-trigger aggregator for one ASSIGN PLAYERS/GET READY controller slot; returns that slot's contribution to the frame's anyInput bits */
 /* "VS SETTINGS" ruleset-picker per-frame housekeeping (states 1/2) */
@@ -701,7 +701,7 @@ extern s32 g_gameStateFlags;
  * @note Match: 87.46% (fuzzy)
  *
  * Real per-frame update for the entire VS-mode setup flow reached from
- * GAME_STATE_VS_SETUP (state 13) - see include/game/MaybeUpdateVsSetupWizard.h
+ * GAME_STATE_VS_SETUP (state 13) - see include/game/UpdateVsSetupWizard.h
  * for the full trace confirming this and the 6 confirmed sub-states this
  * function's own `w->unk30` state byte drives (ruleset picker, ASSIGN
  * PLAYERS, SELECT A CHARACTER AND FROG, a transition tick, and GET READY's
@@ -715,21 +715,21 @@ extern s32 g_gameStateFlags;
  * setup run reached from the main menu's SELECT MODE screen (state 13),
  * while UpdateVsArenaSetupState is the RECURRING PER-HOLE re-setup reached
  * only via GAME_STATE_HOLE_PREVIEW's own dispatch (state 20). See
- * include/game/MaybeUpdateVsSetupWizard.h's own top comment for the full
+ * include/game/UpdateVsSetupWizard.h's own top comment for the full
  * evidence chain (a project-wide scan of every real store to
  * g_nextGameStateIndex, cross-checked with find_bl_callers): this function's
  * own compiled body never stores 19 or 20 into g_nextGameStateIndex (only
  * 14, GAME_STATE_CHARACTER_SELECT), so every real exit from state 13 goes
  * through 14 first; the ONLY store of literal 20 anywhere in the retail
- * binary lives in MaybeUpdateHolePreviewLogic (game/
- * MaybeUpdateHolePreviewLogic.c), confirming the real forward trigger into
+ * binary lives in UpdateHolePreviewLogic (game/
+ * UpdateHolePreviewLogic.c), confirming the real forward trigger into
  * GAME_STATE_VS_ARENA is GAME_STATE_HOLE_PREVIEW, not this function.
  *
  * NonMatching, ~76.1% fuzzy - honest partial landing given this function's
  * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
  * wizard-record state it touches (the true struct type is deliberately not
  * modeled here, same call as the sibling draw half in game/
- * MaybeDrawVsSetupWizard.c - see that file's own comment) - every field
+ * DrawVsSetupWizard.c - see that file's own comment) - every field
  * access below is a raw confirmed byte offset off the wizard record via
  * M2C_FIELD, not yet promoted to named struct fields. Control flow, state
  * transitions, and every helper-function signature are confirmed directly
@@ -878,7 +878,7 @@ extern s32 g_gameStateFlags;
  * THIRD REAL BUG FOUND AND FIXED (2026-09-06, same pass): `g_screenFadeOverlay`/
  * `g_fadeState` (the shared screen-fade overlay/fade-state struct checked at
  * the very end of every per-frame tick) were declared as bare scalar `extern u8`
- * here, but the sibling file `game/MaybeDrawVsSetupWizard.c` (which
+ * here, but the sibling file `game/DrawVsSetupWizard.c` (which
  * already names and comments them the same way) declares them correctly
  * as `u8 g_screenFadeOverlay[0xA0]`/`u8 g_fadeState[0x40]` - confirmed against
  * `symbols.txt` (`size:0xA0`/`size:0x40`). Harmless for THIS file's own
@@ -905,7 +905,7 @@ extern s32 g_gameStateFlags;
  * reordering doesn't respond to source declaration order the way a
  * dependency chain would, so more hoisting is not automatically better.)
  */
-void MaybeUpdateVsSetupWizard(u8 *w, s32 b) {
+void UpdateVsSetupWizard(u8 *w, s32 b) {
     u8 *cf90 = lbl_8016CF90;
     f32 temp_f0;
     f32 temp_f0_2;
@@ -1068,7 +1068,7 @@ loop_243:
         case 1:                                     /* switch 1 */
             fn_800810F0(w);
             if (var_r24 & 0x200) {
-                MaybePlayUISound(0x17B);
+                PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
                 if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
                     f32 c494 = 1.0f;
@@ -1107,7 +1107,7 @@ loop_243:
                     M2C_FIELD(w, f32 *, 0x998) = (f32) 0.0f;
                     M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.2f;
                 }
-                MaybePlayUISound(0x178);
+                PlayUISound(0x178);
             } else {
                 if (var_r24 & 8) {
                     if ((u8) M2C_FIELD(w, u8 *, 0x33) != 0) {
@@ -1120,9 +1120,9 @@ loop_243:
                         M2C_FIELD(w, f32 *, 0xA2C) = (f32) 0.3f;
                         M2C_FIELD(w, f32 *, 0xA38) = (f32) 0.0f;
                         M2C_FIELD(w, f32 *, 0xA3C) = (f32) 0.3f;
-                        MaybePlayUISound(0x177);
+                        PlayUISound(0x177);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
                 if (var_r24 & 4) {
@@ -1136,9 +1136,9 @@ loop_243:
                         M2C_FIELD(w, f32 *, 0xA0C) = (f32) 0.3f;
                         M2C_FIELD(w, f32 *, 0xA18) = (f32) 0.0f;
                         M2C_FIELD(w, f32 *, 0xA1C) = (f32) 0.3f;
-                        MaybePlayUISound(0x177);
+                        PlayUISound(0x177);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
             }
@@ -1151,7 +1151,7 @@ loop_243:
                 M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.3f;
                 M2C_FIELD(w, f32 *, 0x988) = (f32) 0.0f;
                 M2C_FIELD(w, f32 *, 0x98C) = (f32) 0.2f;
-                MaybePlayUISound(0x17B);
+                PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
                 temp_r0_3 = M2C_FIELD(w, u8 *, 0x34);
                 if (temp_r0_3 == 0) {
@@ -1179,7 +1179,7 @@ loop_243:
                     M2C_FIELD(w, f32 *, 0x9A8) = (f32) 0.0f;
                     M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.2f;
                 }
-                MaybePlayUISound(0x178);
+                PlayUISound(0x178);
             } else {
                 if (var_r24 & 8) {
                     temp_r0_4 = M2C_FIELD(w, u8 *, 0x34);
@@ -1201,9 +1201,9 @@ loop_243:
                             M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = 1.25f;
                             M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
                         }
-                        MaybePlayUISound(0x177);
+                        PlayUISound(0x177);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
                 if (var_r24 & 4) {
@@ -1218,9 +1218,9 @@ loop_243:
                         M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA4C)) = lbl_8029E4A0;
                         M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA88)) = 255.0f;
                         M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x34) * 0x10) + 0xA8C)) = 0.2f;
-                        MaybePlayUISound(0x177);
+                        PlayUISound(0x177);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
             }
@@ -1265,10 +1265,10 @@ loop_243:
                     M2C_FIELD(w, f32 *, 0x99C) = (f32) 0.2f;
                 }
                 M2C_FIELD(w, u8 *, 0xB1B) = 0U;
-                MaybePlayUISound(0x17B);
+                PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
                 if ((u8) M2C_FIELD(w, u8 *, 0xB1B) != 0) {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 } else {
                     M2C_FIELD(w, u8 *, 0x30) = 4U;
                     M2C_FIELD(w, u8 *, 0x31) = 0U;
@@ -1278,7 +1278,7 @@ loop_243:
                     M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.2f;
                     M2C_FIELD(w, f32 *, 0x9B8) = (f32) 0.0f;
                     M2C_FIELD(w, f32 *, 0x9BC) = (f32) 0.2f;
-                    MaybePlayUISound(0x178);
+                    PlayUISound(0x178);
                 }
             } else {
                 if (var_r24 & 8) {
@@ -1291,7 +1291,7 @@ loop_76:
                             goto loop_76;
                         }
                     }
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                     M2C_FIELD(w, u8 *, 0xB1B) = 1U;
                     temp_r3_10 = M2C_FIELD(w, u8 *, 0x34);
                     for (var_r4_2 = 0; var_r4_2 <= (s32) temp_r3_10; var_r4_2++) {
@@ -1311,7 +1311,7 @@ loop_84:
                             goto loop_84;
                         }
                     }
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                     M2C_FIELD(w, u8 *, 0xB1B) = 1U;
                     temp_r3_11 = M2C_FIELD(w, u8 *, 0x34);
                     for (var_r4_3 = 0; var_r4_3 <= (s32) temp_r3_11; var_r4_3++) {
@@ -1329,9 +1329,9 @@ loop_84:
                         M2C_FIELD(w, u8 *, 0x35) = (u8) (M2C_FIELD(w, u8 *, 0x35) - 1);
                         M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = 1.25f;
                         M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
-                        MaybePlayUISound(0x177);
+                        PlayUISound(0x177);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
                 if (var_r24 & 2) {
@@ -1342,9 +1342,9 @@ loop_84:
                         M2C_FIELD(w, u8 *, 0x35) = (u8) (M2C_FIELD(w, u8 *, 0x35) + 1);
                         M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xAC8)) = 1.25f;
                         M2C_FIELD(w, f32 *, ((M2C_FIELD(w, u8 *, 0x35) * 0x10) + 0xACC)) = lbl_8029E4A0;
-                        MaybePlayUISound(0x177);
+                        PlayUISound(0x177);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
             }
@@ -1376,9 +1376,9 @@ loop_84:
                         M2C_FIELD(w, f32 *, 0x9AC) = (f32) 0.2f;
                     }
                 }
-                MaybePlayUISound(0x17B);
+                PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
-                MaybePlayUISound(0x179);
+                PlayUISound(0x179);
                 if ((u8) M2C_FIELD(w, u8 *, 0x31) != 0) {
                     M2C_FIELD(w, s32 *, 0xB20) = (s32) (M2C_FIELD(w, s32 *, 0xB20) & ~(1 << M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x44))));
                     M2C_FIELD(w, u8 *, 0xB19) = (u8) (M2C_FIELD(w, u8 *, 0xB19) + 1);
@@ -1411,7 +1411,7 @@ loop_116:
                 }
             } else {
                 if (var_r24 & 1) {
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                     if ((u8) M2C_FIELD(w, u8 *, 0x31) != 0) {
                         do {
                             M2C_FIELD(w, u8 *, 0x36) = (u8) ((M2C_FIELD(w, u8 *, 0x36) + 0xA) % 11);
@@ -1427,7 +1427,7 @@ loop_116:
                     }
                 }
                 if (var_r24 & 2) {
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                     if ((u8) M2C_FIELD(w, u8 *, 0x31) != 0) {
                         do {
                             M2C_FIELD(w, u8 *, 0x36) = (u8) ((M2C_FIELD(w, u8 *, 0x36) + 1) % 11);
@@ -1559,7 +1559,7 @@ loop_146:
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 }
                 M2C_FIELD(w, s8 *, 0x32) = 1;
-                MaybePlayUISound(0x179);
+                PlayUISound(0x179);
             } else {
                 temp_r3_17 = M2C_FIELD(w, u8 *, 0x38);
                 switch ((s32) temp_r3_17) {         /* switch 2; irregular */
@@ -1650,10 +1650,10 @@ loop_167:
                                 UpdateVsWizardCursorWidgetPos(w);
                             }
                         }
-                        MaybePlayUISound(0x178);
+                        PlayUISound(0x178);
                         M2C_FIELD(w, s8 *, 0x32) = 1;
                     } else if (var_r24 & 8) {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     } else if (var_r24 & 4) {
                         M2C_FIELD(w, u8 *, 0x38) = 2U;
                         temp_r0_13 = (M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x24;
@@ -1661,27 +1661,27 @@ loop_167:
                             M2C_FIELD(temp_r23, f32 *, temp_r0_13) = 1.5f;
                             M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
                         }
-                        MaybePlayUISound(0x184);
+                        PlayUISound(0x184);
                         UpdateVsWizardCursorWidgetPos(w);
                     } else {
                         if (var_r24 & 1) {
                             temp_r3_20 = M2C_FIELD(w, u8 *, 0x39);
                             if (temp_r3_20 != 0) {
                                 M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r3_20 - 1);
-                                MaybePlayUISound(0x184);
+                                PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(w);
                             } else {
-                                MaybePlayUISound(0x17C);
+                                PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 2) {
                             temp_r4_7 = M2C_FIELD(w, u8 *, 0x39);
                             if ((s32) temp_r4_7 < (s32) (M2C_FIELD(w, u8 *, 0x3B) - 1)) {
                                 M2C_FIELD(w, u8 *, 0x39) = (u8) (temp_r4_7 + 1);
-                                MaybePlayUISound(0x184);
+                                PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(w);
                             } else {
-                                MaybePlayUISound(0x17C);
+                                PlayUISound(0x17C);
                             }
                         }
                     }
@@ -1721,7 +1721,7 @@ loop_167:
                                 M2C_FIELD(w, u8 *, ((M2C_FIELD(w, u8 *, 0x37) * 5) + M2C_FIELD(w, u8 *, 0x3B) + 0x6D)) = M2C_FIELD(w, u8 *, 0x3A) + 1;
                                 M2C_FIELD(w, u8 *, 0x3B) = (u8) (M2C_FIELD(w, u8 *, 0x3B) + 1);
                                 M2C_FIELD(w, s8 *, 0x32) = 1;
-                                MaybePlayUISound(0x178);
+                                PlayUISound(0x178);
                             }
                         }
                     } else {
@@ -1739,10 +1739,10 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_16) = 1.5f;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
                                 }
-                                MaybePlayUISound(0x184);
+                                PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(w);
                             } else {
-                                MaybePlayUISound(0x17C);
+                                PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 2) {
@@ -1759,10 +1759,10 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_19) = 1.5f;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
                                 }
-                                MaybePlayUISound(0x184);
+                                PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(w);
                             } else {
-                                MaybePlayUISound(0x17C);
+                                PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 4) {
@@ -1779,10 +1779,10 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_22) = 1.5f;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
                                 }
-                                MaybePlayUISound(0x184);
+                                PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(w);
                             } else {
-                                MaybePlayUISound(0x17C);
+                                PlayUISound(0x17C);
                             }
                         }
                         if (var_r24 & 8) {
@@ -1796,10 +1796,10 @@ loop_167:
                                     }
                                     M2C_FIELD(w, u8 *, 0x38) = 1U;
                                     M2C_FIELD(w, u8 *, 0x39) = (u8) (M2C_FIELD(w, u8 *, 0x3B) - 1);
-                                    MaybePlayUISound(0x184);
+                                    PlayUISound(0x184);
                                     UpdateVsWizardCursorWidgetPos(w);
                                 } else {
-                                    MaybePlayUISound(0x17C);
+                                    PlayUISound(0x17C);
                                 }
                             } else {
                                 temp_r0_24 = (temp_r4_11 * 0x30) + 0x24;
@@ -1813,7 +1813,7 @@ loop_167:
                                     M2C_FIELD(temp_r23, f32 *, temp_r0_25) = 1.5f;
                                     M2C_FIELD(temp_r23, f32 *, ((M2C_FIELD(w, u8 *, 0x3A) * 0x30) + 0x28)) = 0.6f;
                                 }
-                                MaybePlayUISound(0x184);
+                                PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(w);
                             }
                         }
@@ -1851,7 +1851,7 @@ loop_167:
 }
 
 /* The Vs setup wizard's leading fields; the rest of the wizard is still
- * accessed by offset in game/MaybeUpdateVsSetupWizard.c. */
+ * accessed by offset in game/UpdateVsSetupWizard.c. */
 typedef struct VsSetupWizardPads {
     PadSlot *pads[4];   /* 0x00 */
     s32 stickXAccum[4]; /* 0x10 */
@@ -1998,7 +1998,7 @@ extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
  *
  * Refreshes the GET READY screen's current cursor-highlight widget
  * position within a VS setup wizard record (see
- * game/MaybeUpdateVsSetupWizard.c's own struct-layout notes - `wizard`
+ * game/UpdateVsSetupWizard.c's own struct-layout notes - `wizard`
  * is the same shared per-wizard record, field +0x38 the sub-state byte).
  * Only sub-states 1 and 2 (the 2 GET READY list layouts) compute a new
  * highlight rect at +0x1BA8/+0x1BAC/+0x1BB8/+0x1BBC (x/w/y/h); any other
@@ -2079,13 +2079,13 @@ void UpdateVsWizardCursorWidgetPos(void *wizard) {
  * structural lever (e.g. the shared-pointer-helper-function trick that
  * has closed wholesale register swaps elsewhere in this project).
  *
- * Then: ClearPadSlotFlags(1), MaybeReleaseObjectPoolNodes(g_scene,
- * state+0x1ce4), MaybeResetScene(g_scene), GameHeapFree(state),
- * state = NULL - the identical teardown sequence game/MaybeExitGashaponState.c
+ * Then: ClearPadSlotFlags(1), ReleaseObjectPoolNodes(g_scene,
+ * state+0x1ce4), ResetScene(g_scene), GameHeapFree(state),
+ * state = NULL - the identical teardown sequence game/ExitGashaponState.c
  * already established (this state's own object-pool-chain offset is
  * +0x1ce4 here vs Gashapon's +0x400 - a real, much larger state blob).
  */
-void MaybeExitVsSetupState(void) {
+void ExitVsSetupState(void) {
     u8 *slot;
     u8 *player = (u8 *) &g_levelTransitionParams + 4;
     u8 zero;
@@ -2116,8 +2116,8 @@ void MaybeExitVsSetupState(void) {
     }
 
     ClearPadSlotFlags(1);
-    MaybeReleaseObjectPoolNodes(g_scene, (u8 *) g_vsSetupState + 0x1ce4);
-    MaybeResetScene(g_scene);
+    ReleaseObjectPoolNodes(g_scene, (u8 *) g_vsSetupState + 0x1ce4);
+    ResetScene(g_scene);
     GameHeapFree(g_vsSetupState);
     g_vsSetupState = NULL;
 }
@@ -2136,8 +2136,8 @@ void MaybeExitVsSetupState(void) {
  *
  * Real init for GAME_STATE_VS_SETUP (state 13, "VS SETTINGS") - allocates
  * the 0x9170-byte wizard record read/written throughout
- * MaybeUpdateVsSetupWizard/MaybeDrawVsSetupWizard (game/
- * MaybeUpdateVsSetupWizard.c) and stores it into the shared global
+ * UpdateVsSetupWizard/DrawVsSetupWizard (game/
+ * UpdateVsSetupWizard.c) and stores it into the shared global
  * `g_vsSetupState` those functions receive as `w`. Confirmed
  * by this function being the ONLY real write site to `g_vsSetupState`
  * found via a whole-.text scan, and by every wizard-record field this
@@ -2154,7 +2154,7 @@ void MaybeExitVsSetupState(void) {
  * 1) GameHeapAlloc(0x9170), stored into g_vsSetupState, zeroed, plus a
  *    separate zero of g_levelTransitionParams (0xAC bytes).
  * 2) Common state-transition housekeeping shared with several other
- *    Init*State functions (MaybeResetScene, ResetFontAtlases,
+ *    Init*State functions (ResetScene, ResetFontAtlases,
  *    SetDvdReadMode(1), fn_800AD458(g_scene, g_stateAssetTable+0x14,
  *    0, 0)) plus one call to fn_80142330 building a rotation matrix
  *    (-0.2, pi, 0.0) into a local Mtx44 that's never read afterward -
@@ -2175,7 +2175,7 @@ void MaybeExitVsSetupState(void) {
  *    configures the returned message-tex slot's alpha/flags fields for
  *    this screen's fade-in.
  * 5) Sets the wizard's own +0x30 state byte to 1 (ENTRY/ruleset-picker,
- *    matching MaybeUpdateVsSetupWizard's own documented state 1) and
+ *    matching UpdateVsSetupWizard's own documented state 1) and
  *    +0xB1C to a base of 0xF (4 always-available characters) OR'd with
  *    14 more bits gated on individual g_currentSaveSlot Bottle-Cap-
  *    unlock bits (+0x32/+0x33/+0x34, see include/game/SaveSlotState.h's
@@ -2201,7 +2201,7 @@ void MaybeExitVsSetupState(void) {
  *    +0xB10 literal block, and the widget-init loop's own fixed
  *    fields) into 10 separate registers right after this call and
  *    reuses them throughout - same established pattern as
- *    game/MaybeUpdateVsSetupWizard.c's own documented "hoist repeated
+ *    game/UpdateVsSetupWizard.c's own documented "hoist repeated
  *    .sdata2 constants into locals" fix.
  * 9) A long straight-line block of literal float writes across the
  *    wizard's own +0x984..+0xB10 range initializing a small number of
@@ -2223,7 +2223,7 @@ void MaybeExitVsSetupState(void) {
  * 12) Clears g_fadeState's own fade timer, and - only when the
  *     previous game state wasn't 0xC (GAME_STATE_SLIDESHOW) - cycles
  *     the ambient sound channel through SetAmbientSoundChannel/
- *     MaybeUpdateAmbientSoundChannel, matching the same
+ *     UpdateAmbientSoundChannel, matching the same
  *     "already-confirmed caller" relationship game/
  *     AmbientSoundChannel.c's own top comment documents.
  * 13) g_frameTimeNeedsReset = 1.
@@ -2247,7 +2247,7 @@ void MaybeExitVsSetupState(void) {
  * per-group scopes to discourage MWCC from batching all 10 loads
  * together, or a permuter run scoped to just this block.
  */
-void MaybeInitVsSetupState(void) {
+void InitVsSetupState(void) {
     VsSetupStateRodata *table = &lbl_8014A740;
     void *saveSlot = g_currentSaveSlot;
     Scene *scene = g_scene;
@@ -2267,7 +2267,7 @@ void MaybeInitVsSetupState(void) {
     memset(w, 0, 0x9170);
     memset(&g_levelTransitionParams, 0, 0xAC);
 
-    MaybeResetScene(scene);
+    ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(scene, &g_stateAssetTable[5], FALSE, NULL);
@@ -2547,7 +2547,7 @@ void MaybeInitVsSetupState(void) {
 
     if (g_prevGameStateIndex != 0xC) {
         SetAmbientSoundChannel(0, 0);
-        MaybeUpdateAmbientSoundChannel();
+        UpdateAmbientSoundChannel();
         SetAmbientSoundChannel(0, 3);
     }
 
@@ -2565,7 +2565,7 @@ void MaybeInitVsSetupState(void) {
  * (0x30-byte stride, `i` in [0,17)): if `wizard`'s own +0x48+i byte flag
  * is nonzero, writes 1.0f, else 0.0f, into that sub-entry's own
  * +0xb44 and +0xb48 float fields. Was previously unclaimed; confirmed
- * 2 real call sites (game/MaybeUpdateVsSetupWizard.c). Real struct/
+ * 2 real call sites (game/UpdateVsSetupWizard.c). Real struct/
  * field names unconfirmed - kept as raw offsets.
  */
 void fn_80081D48(void *wizard, u8 playerIndex) {

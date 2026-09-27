@@ -3,7 +3,7 @@
 #include "game/Scene.h"
 #include "game/ExitBottleCapState.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GameSystem.h"
 #include "game/BottleCapState.h"
@@ -21,7 +21,7 @@
 void ExitBottleCapState(void) {
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
     GameHeapFree(g_bottleCapState);
     g_bottleCapState = NULL;
 }

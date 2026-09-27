@@ -22,7 +22,7 @@ extern const f32 kSpawnChildTimerZero;
  * 0x8002EAF8), which calls this at 0x8002EB2C. Real extra-data field names
  * and which slot means "position" vs "scale"/"rotation" unconfirmed.
  */
-void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
+void SetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
     u8 *dst = ctx->extraData;
     f32 *src = (f32 *) values;
 
@@ -70,7 +70,7 @@ void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode) {
  * g_actorEventOpcodeTable dispatch table) as a 1-arg getter whose return
  * value becomes dest->result.
  */
-Actor *MaybeSpawnLinkedChildActor(Actor *parent) {
+Actor *SpawnLinkedChildActor(Actor *parent) {
     Actor *child;
     void *sub;
     void *parentSub;

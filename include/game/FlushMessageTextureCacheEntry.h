@@ -16,6 +16,6 @@
  * declared 3-arg here because earlier investigation, without
  * cross-referencing all 11 real callers, mistook the dead 4th slot for
  * a caller-side anomaly. */
-void MaybeFlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
+void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags);
 
 #endif

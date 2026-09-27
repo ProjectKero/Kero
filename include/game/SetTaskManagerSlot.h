@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetTaskManagerSlot(s32 slot, void *task);
-s32 MaybeGetTaskManagerSlotId(s32 slot);
+void SetTaskManagerSlot(s32 slot, void *task);
+s32 GetTaskManagerSlotId(s32 slot);
 BOOL FreeTaskFromPool(void *task);
 
 #endif

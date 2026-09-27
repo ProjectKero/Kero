@@ -32,20 +32,20 @@ extern const f32 lbl_8029EB4C;
  *
  * Movie state (GAME_STATE_SAVE_SCREEN)'s own "wait for playback to finish,
  * then fade to black and transition" sub-state handler - real caller:
- * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entries 3 and 4
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entries 3 and 4
  * of its own 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table
  * (indexed by `state->unk0`, called `(state, pad, dt)` - `pad`/`dt`
  * unused here, kept for signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency; all 14 distinct entries of
- * the table are now landed, see game/MaybeUpdateSaveScreenState.c's own
+ * the table are now landed, see game/UpdateSaveScreenState.c's own
  * top comment for the full list). Uses the SAME
  * shared `g_screenFadeOverlay` lerped-RGBA-color/GX_QUADS-draw mechanism
- * CharacterSelectState.c's own MaybeCharacterSelectConfirmPhase already
+ * CharacterSelectState.c's own CharacterSelectConfirmPhase already
  * established (see kero_lbl_80262520_grow_widget_mechanism memory for
  * the full traced SetScreenFadeOverlayThresholds->DrawScreenFadeOverlay->LerpScreenFadeOverlay chain), with
  * real confirmed data kSaveScreenFadeColorStart{0,0,0,0} ->
  * kSaveScreenFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
- * game/MaybeInitLoadingScreenState.c's own fade FROM black. `state`'s
+ * game/InitLoadingScreenState.c's own fade FROM black. `state`'s
  * own `+0x6C` byte gates an actual movie-playback wait
  * (GetCardWorkerResult polls completion); the final transition
  * branches on `g_scene->unk44->unk18` (0 vs 1) to pick

@@ -1,5 +1,5 @@
-#ifndef GAME_MAYBEDISPATCHONEARGBYFLAG1
-#define GAME_MAYBEDISPATCHONEARGBYFLAG1
+#ifndef GAME_DISPATCHONEARGBYFLAG1
+#define GAME_DISPATCHONEARGBYFLAG1
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

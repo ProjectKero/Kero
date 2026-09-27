@@ -59,7 +59,7 @@ void InitRenderSlotFromTemplate(void *ctx, void *link) {
  /* now landed - see game/InsertRenderSlotKeyRecordFast.c; same real-key-type note as LookupRenderSlotKeyRecordFast above */
  /* now landed - see game/InsertRenderSlotKeyRecordSlow.c; same real-key-type note as LookupRenderSlotKeyRecordFast above */
 
-/* raw bulk-copy chunks - see MaybeAccumulateRecordOutput/`b`'s own copy
+/* raw bulk-copy chunks - see AccumulateRecordOutput/`b`'s own copy
  * in game/AccumulateSweepAgainstFaceRecordList.c for the same "struct assignment produces
  * retail's real load/store pairing" idiom used here. */
 typedef struct {

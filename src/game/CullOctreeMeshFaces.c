@@ -77,7 +77,7 @@ void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, void *
     OctreeNode *child;
 
     if (OCTREE_IS_LEAF(node)) {
-        MaybeAppendVisibleMeshFaces(node, planeCount, planes, out);
+        AppendVisibleMeshFaces(node, planeCount, planes, out);
         return;
     }
     if ((child = node->children[0]) != NULL && ClassifyBoxVsPlanes(child, planeCount, planes) >= 0) {
@@ -151,7 +151,7 @@ typedef struct FaceRecord {
  * `planeCount` planes are applied, or immediately if `planeCount == 0`),
  * appends a NEW record to `outCtx` (via AppendIndexedElementArray,
  * matching the "kind word + that many 0x14-byte vertex records" shape
- * game/MaybeDrawActorMarkerGeometry.c's own doc comment already
+ * game/DrawActorMarkerGeometry.c's own doc comment already
  * documents for this same vertex-record-list convention) - but,
  * confirmed via disasm, copies the face's ORIGINAL (unclipped) vertices
  * into that record, not the clipped polygon's own vertices - the clip
@@ -186,7 +186,7 @@ typedef struct FaceRecord {
  * confirmed correct via disasm; exact paired-single register shape not
  * reproduced, not chased further.
  */
-void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void *outCtx) {
+void AppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void *outCtx) {
     u16 triCount = *(u16 *) ((u8 *) node + 0x48);
     u16 quadCount = *(u16 *) ((u8 *) node + 0x4a);
     s32 i;

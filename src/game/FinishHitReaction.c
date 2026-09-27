@@ -16,7 +16,7 @@ extern const f32 kHitReactionField0x28Zero;
  * 2 for the actor through fn_80134D70. Finishes by resetting the
  * extra-data +0x28 float to zero and the +0x26 byte to 2.
  */
-void MaybeFinishHitReaction(Actor *ctx) {
+void FinishHitReaction(Actor *ctx) {
     void *sub = ctx->extraData;
     void *node = *(void **) ((u8 *) sub + 0x40);
 
@@ -41,7 +41,7 @@ void MaybeFinishHitReaction(Actor *ctx) {
  * only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002F1E8.c.
  */
-s32 MaybeGetActorExtraDataShortField0x20(Actor *actor) {
+s32 GetActorExtraDataShortField0x20(Actor *actor) {
     void *extraData = actor->extraData;
     return *(u16 *) ((u8 *) extraData + 0x20);
 }

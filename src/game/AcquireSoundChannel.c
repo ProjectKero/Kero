@@ -2,9 +2,9 @@
 #include "m2c_macros.h"
 #include "game/AcquireSoundChannel.h"
 #include "game/ReleaseSoundChannel.h"
-#include "game/MaybeSetSoundChannelVolume.h"
-#include "game/MaybeSetSoundObjectVolumeSafe.h"
-#include "game/MaybeFindAndAllocateSoundObject.h"
+#include "game/SetSoundChannelVolume.h"
+#include "game/SetSoundObjectVolumeSafe.h"
+#include "game/FindAndAllocateSoundObject.h"
 #include "game/SongBank.h"
 #include "game/SoundObjectSafeWrappers.h"
 #include "game/SoundBankState.h"
@@ -86,7 +86,7 @@ void ReleaseSoundChannel(s32 channel) {
  *
  * Sets SongBankEntry[channel]'s sound object volume/pan if currently
  * allocated. Real return type confirmed s32 by this file's own
- * MaybeSetSoundChannelVolume.h header comment (a caller elsewhere
+ * SetSoundChannelVolume.h header comment (a caller elsewhere
  * meaningfully forwards the result); when the entry isn't allocated
  * (handle == -1) the function falls off the end with no explicit return,
  * matching retail's own real codegen for this path.
@@ -105,7 +105,7 @@ void ReleaseSoundChannel(s32 channel) {
  * fused-index load instead of retail's separate add+lwz). Not chased
  * further with a permuter given this file's scope.
  */
-s32 MaybeSetSoundChannelVolume(s32 channel, s32 pan, s32 volume) {
+s32 SetSoundChannelVolume(s32 channel, s32 pan, s32 volume) {
     SongBankEntry *table = g_songBankState.songTable;
 
     if (table[channel].handle != -1) {

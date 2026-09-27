@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
-#include "game/MaybeInitVsSetupState.h"
-#include "game/MaybeDrawVsSetupWizard.h"
-#include "game/MaybeUpdateVsSetupWizard.h"
+#include "game/InitVsSetupState.h"
+#include "game/DrawVsSetupWizard.h"
+#include "game/UpdateVsSetupWizard.h"
 
 
 extern s32 g_frameUpdateSuspended;
@@ -18,18 +18,18 @@ extern s32 g_frameUpdateSuspended;
  * this same state). Same shape as UpdatePicwickState/UpdateBottleCapState -
  * see game/PicwickState_2.c's own comment. The matching exit handler for this
  * state hasn't been found/landed yet, so unlike its 2 siblings this file has
- * no existing counterpart (though a MaybeInitVsSetupState is referenced by
+ * no existing counterpart (though a InitVsSetupState is referenced by
  * game/AmbientSoundChannel.c's own comment - not yet cross-checked against
  * this file).
  *
- * MaybeUpdateVsSetupWizard (see its own header for the real per-frame state
+ * UpdateVsSetupWizard (see its own header for the real per-frame state
  * machine this drives) is the real "VS SETTINGS" ruleset-picker screen's
  * update code, plus everything after it in the same VS setup flow (Assign
  * Players / Character+Frog select / Get Ready item shop) - all one continuous
  * wizard keyed off a single state byte at +0x30.
  *
- * MaybeDrawVsSetupWizard (was fn_8007D718, size 0x1234, see its own file
- * game/MaybeDrawVsSetupWizard.c) is called right after with the same wizard
+ * DrawVsSetupWizard (was fn_8007D718, size 0x1234, see its own file
+ * game/DrawVsSetupWizard.c) is called right after with the same wizard
  * record - CONFIRMED to be this wizard's drawing half (same "per-mode
  * function called only while frame update isn't suspended" shape as
  * UpdatePicwickState's own 2nd call). Every one of its ~8 screen panels is
@@ -40,8 +40,8 @@ extern s32 g_frameUpdateSuspended;
 void UpdateVsSetupState(s32 arg) {
     u8 *w = g_vsSetupState;
 
-    MaybeUpdateVsSetupWizard(g_vsSetupState, arg);
+    UpdateVsSetupWizard(g_vsSetupState, arg);
     if (g_frameUpdateSuspended == 0) {
-        MaybeDrawVsSetupWizard(w);
+        DrawVsSetupWizard(w);
     }
 }

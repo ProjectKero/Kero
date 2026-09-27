@@ -7,7 +7,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/DrawEngineFlush.h"
 #include "game/RenderPipelineState.h"
@@ -255,13 +255,13 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         texCacheIndex = *(s32 *) ((u8 *) g_levelData + 0x520);
         *(s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, texCacheIndex) = packed;
         BindTextTexture(texCacheIndex);
-        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-        MaybeResetTevStage(7);
-        MaybeSetTevStageParam(7, 9, 1, 1, 4, 0);
-        MaybeSetTevStageParam(7, 0xA, 1, 0, 3, 0);
-        MaybeSetTevStageParam(7, 0xD, 1, 1, 4, 0);
-        MaybeFlushChannelState();
+        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+        ResetTevStage(7);
+        SetTevStageParam(7, 9, 1, 1, 4, 0);
+        SetTevStageParam(7, 0xA, 1, 0, 3, 0);
+        SetTevStageParam(7, 0xD, 1, 1, 4, 0);
+        FlushChannelState();
 
         uvScale = lbl_8029D5A8 / scale;
         uvHalf = lbl_8029D5A8;

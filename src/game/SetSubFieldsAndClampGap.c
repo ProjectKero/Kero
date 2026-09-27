@@ -55,7 +55,7 @@ void SetSubFieldsAndClampGap(void *a, u16 c, u16 d, f32 x, f32 y) {
  * (OpForwardThreeFloats1) reads its 3 floats from 0xC bytes before another
  * pointer, consistent with caching the tail Vec3 of some other struct.
  */
-void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z) {
+void SetVec3State0xCC(f32 x, f32 y, f32 z) {
     g_timedEventLogSet.vec.x = x;
     g_timedEventLogSet.vec.y = y;
     g_timedEventLogSet.vec.z = z;
@@ -68,11 +68,11 @@ void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z) {
  *
  * Stores `index` into the actor extraData's +0x28 byte and forwards row
  * `index`'s first value from kGadgetPointTable (150 or 200) to
- * MaybeSetActorExtraDataShortField0x1C for the actor at extraData+0x40.
+ * SetActorExtraDataShortField0x1C for the actor at extraData+0x40.
  */
 void SetGadgetPointTier(void *actor, s32 index) {
     u8 *extraData = *(u8 **) ((u8 *) actor + 0x74);
 
     extraData[0x28] = index;
-    MaybeSetActorExtraDataShortField0x1C(*(Actor **) (extraData + 0x40), kGadgetPointTable[extraData[0x28]][0]);
+    SetActorExtraDataShortField0x1C(*(Actor **) (extraData + 0x40), kGadgetPointTable[extraData[0x28]][0]);
 }

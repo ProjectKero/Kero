@@ -9,12 +9,12 @@
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to MaybeSetDebugFlagByte0x4.
+ * Transparent void(void) forwarder to SetDebugFlagByte0x4.
  * Callers are ExitLevelState (game/LevelStateExit.c) and
  * game/SoundTestState.c.
  */
-void ForwardToMaybeSetDebugFlagByte0x4(void) {
-    MaybeSetDebugFlagByte0x4();
+void ForwardToSetDebugFlagByte0x4(void) {
+    SetDebugFlagByte0x4();
 }
 
 /**
@@ -22,7 +22,7 @@ void ForwardToMaybeSetDebugFlagByte0x4(void) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Retail-contiguous sibling of ForwardToMaybeSetDebugFlagByte0x4 above: transparent
+ * Retail-contiguous sibling of ForwardToSetDebugFlagByte0x4 above: transparent
  * void(void) forwarder to ForwardToSndFXKeyOff
  * (game/ForwardToSndFXKeyOff.c).
  */

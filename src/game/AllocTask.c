@@ -57,7 +57,7 @@ extern const f32 lbl_8029FDF8;
  * the loop's real size. Retail's real fill loop IS MWCC's own automatic
  * "unroll a runtime-count ascending for-loop by 8 + 1-at-a-time
  * remainder" transform (same class as game/SongBankTable.c's
- * MaybeInitSongBankTable, and a different idiom from game/MTRandom.c's
+ * InitSongBankTable, and a different idiom from game/MTRandom.c's
  * `for(count=N;--count;)` trick, which is for a compile-time-constant
  * trip count) - `const`-qualifying the extern was the only change
  * needed for MWCC to load the constant once per loop (matching retail

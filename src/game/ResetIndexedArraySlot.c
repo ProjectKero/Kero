@@ -12,7 +12,7 @@
  * +0x50 (s32) to 0. Only one direct `bl` caller found (0x800AD760), not yet
  * identified. Real struct/field names for ctx unconfirmed.
  */
-void MaybeResetIndexedArraySlot(void *ctx) {
+void ResetIndexedArraySlot(void *ctx) {
     void *array = *(void **) ((u8 *) ctx + 0x4C);
 
     if (array != 0) {

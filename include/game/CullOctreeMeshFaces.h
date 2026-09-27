@@ -6,6 +6,6 @@
 #include "game/PlaneOutcode.h"
 
 void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, void *out);
-void MaybeAppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void *outCtx);
+void AppendVisibleMeshFaces(void *node, s32 planeCount, Plane *planes, void *outCtx);
 
 #endif

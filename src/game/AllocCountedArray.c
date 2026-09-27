@@ -15,7 +15,7 @@ static inline void *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);
 }
 
-void *MaybeAllocCountedArray(s32 count) {
+void *AllocCountedArray(s32 count) {
     s32 size = count * 0x60 + 0xC;
     void *buf = AllocFromGameHeap(size);
 

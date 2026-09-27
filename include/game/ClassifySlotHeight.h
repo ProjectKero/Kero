@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 MaybeClassifySlotHeight(Actor *ctx);
+s32 ClassifySlotHeight(Actor *ctx);
 
 #endif

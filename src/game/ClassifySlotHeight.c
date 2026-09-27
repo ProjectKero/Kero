@@ -15,13 +15,13 @@ extern const f32 kSlotHeightThreshold;
  * ActorEventHandlerCluster_8002D488.c's `OpForwardValueToDestField0x10_5`,
  * 0x8002D7E8) passes the exact same VM-stack `stack[-1]` value its
  * immediately-adjacent sibling `OpForwardValueToDestField0x10_4` (identical
- * shape) passes to `MaybeGetActorExtraDataIntField0x28` below - an
+ * shape) passes to `GetActorExtraDataIntField0x28` below - an
  * independently-confirmed `Actor *` consumer. Reaches into the actor's own
  * extra-data buffer and returns 1 if its float field at +0x2C is <= 9.0f,
  * else 2. Real extraData field meaning and the 9.0f threshold's significance
  * are unconfirmed.
  */
-s32 MaybeClassifySlotHeight(Actor *ctx) {
+s32 ClassifySlotHeight(Actor *ctx) {
     void *extraData = ctx->extraData;
 
     if (*(f32 *) ((u8 *) extraData + 0x2C) <= kSlotHeightThreshold) {
@@ -40,7 +40,7 @@ s32 MaybeClassifySlotHeight(Actor *ctx) {
  * (game/ActorEventHandlerCluster_8002D488.c), reached only through
  * g_actorEventOpcodeTable.
  */
-s32 MaybeGetActorExtraDataIntField0x28(Actor *actor) {
+s32 GetActorExtraDataIntField0x28(Actor *actor) {
     void *extraData = actor->extraData;
     return *(s32 *) ((u8 *) extraData + 0x28);
 }
@@ -50,12 +50,12 @@ s32 MaybeGetActorExtraDataIntField0x28(Actor *actor) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sibling of MaybeGetActorExtraDataIntField0x28 above
+ * Sibling of GetActorExtraDataIntField0x28 above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x34 and a f32
  * at +0x38.
  */
-void MaybeSetActorExtraDataFields0x34And0x38(Actor *actor, s32 shortValue, f32 floatValue) {
+void SetActorExtraDataFields0x34And0x38(Actor *actor, s32 shortValue, f32 floatValue) {
     void *extraData = actor->extraData;
     *(s16 *) ((u8 *) extraData + 0x34) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x38) = floatValue;

@@ -5,7 +5,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/LayoutText.h"
 
 extern FontAtlasContext *g_activeFontAtlas;
@@ -16,20 +16,20 @@ extern FontAtlasContext *g_activeFontAtlas;
  * @note Match: 64.36% (fuzzy)
  *
  * A real, explicit-atlas sibling of game/Message.c's own
- * MaybeDrawGlyphQuads (not static - also called cross-TU from game/
- * MaybeInitTextRenderState.c) - same per-glyph POS3f32+COLOR4u8+TEXCOORD2s16
+ * DrawGlyphQuads (not static - also called cross-TU from game/
+ * InitTextRenderState.c) - same per-glyph POS3f32+COLOR4u8+TEXCOORD2s16
  * TL/TR/BR/BL vertex-emission loop (advancing `x` by each glyph's own
  * `advance` field, confirmed field-for-field identical against
- * MaybeDrawGlyphQuads's own glyphs->unk0/unk2/advance and
+ * DrawGlyphQuads's own glyphs->unk0/unk2/advance and
  * params->unk8/unk4/unkA usage), but binds its own texture via the
  * explicit `atlas` argument (BindTextTexture(atlas->textureId), matching
  * FontAtlasContext's own confirmed +0x1C field) and sets up a different,
- * simpler GX channel/slot-option state block itself (MaybeSetSlotOption/
+ * simpler GX channel/slot-option state block itself (SetSlotOption/
  * SetTevOrderChannel/SetChannelParams) instead of relying on the
- * caller to have done so - unlike MaybeDrawGlyphQuads, whose caller
+ * caller to have done so - unlike DrawGlyphQuads, whose caller
  * (DrawTextLine) does its own BindTextTexture+TevStageParam setup first.
  * `colorInt`'s 4 packed bytes are extracted the same way as
- * MaybeDrawGlyphQuads's own `union { s32 i; u8 b[4]; } color` idiom.
+ * DrawGlyphQuads's own `union { s32 i; u8 b[4]; } color` idiom.
  *
  * NonMatching (121 raw word diffs, 528 vs retail's 520 bytes): retail
  * re-reads each of r/g/b/a from `color`'s own stack memory at every
@@ -55,11 +55,11 @@ void DrawGlyphQuadsForAtlas(FontAtlasContext *atlas, DrawGlyphParams *params, s3
     a = color.b[3];
 
     BindTextTexture((s32) atlas->textureId);
-    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     SetChannelParams(0, 8, 1);
     SetTevOrderChannel(0, 4);
-    MaybeFlushChannelState();
+    FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
 

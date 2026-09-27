@@ -28,12 +28,12 @@ typedef struct MainMenuState {
                           * the shared hub item's own current
                           * g_hubTransitionHandlers phase index, a HubPhase
                           * value (game/HubTransition.h), maintained by
-                          * MaybeUpdateLoadingScreenState's outer
+                          * UpdateLoadingScreenState's outer
                           * dispatcher, not by any individual phase
                           * handler - was `unk0[0]`. */
     u8 prevPhase;       /* 0x01 - CONFIRMED: the phase (HubPhase, game/HubTransition.h) transitioned FROM,
                           * saved by the same outer dispatcher every time
-                          * `phase` changes; MaybeHubTransitionAwaitSaveSlotSelectLoad/
+                          * `phase` changes; HubTransitionAwaitSaveSlotSelectLoad/
                           * phase 5's own draw routine (game/HubTransitionUpdate.c)
                           * reads this as a from/entered-from discriminant, but
                           * CONFIRMED DEAD CODE for both branches it checks
@@ -44,12 +44,12 @@ typedef struct MainMenuState {
     u8 initialized;     /* 0x02 - 0 the first time this phase runs after entry, then 1.
                           * CONFIRMED this is really the outer dispatcher's own
                           * generic "just entered this phase" scratch byte (reset
-                          * to 0 by MaybeUpdateLoadingScreenState itself on every
+                          * to 0 by UpdateLoadingScreenState itself on every
                           * phase change, see game/HubTransitionUpdate.c) - reused
-                          * differently by other phases (e.g. MaybeRunHubTransitionLoadSequence's
+                          * differently by other phases (e.g. RunHubTransitionLoadSequence's
                           * own 0-14 internal step counter), not a MainMenuState-only concept. */
     u8 cursor;          /* 0x03 - selected item, 0-2 (also reused verbatim by
-                          * MaybeHubTransitionAwaitSaveSlotSelectLoad/phase 5 as "the
+                          * HubTransitionAwaitSaveSlotSelectLoad/phase 5 as "the
                           * hub item's own byte 3" to pick g_gameStates index
                           * 11 vs 21 on confirm) */
     f32 promptScale;    /* 0x04 - starts at g_menuCursorScaleMin, reset to
@@ -105,11 +105,11 @@ typedef struct MainMenuState {
  * (the "confirm" SFX, 0x179) computes `cursor < 2 ? 5 : 4` - i.e. cursor 2
  * ("Options") goes straight to phase 4 (the real Options menu, confirmed
  * elsewhere), while cursor 0 ("Start a game") OR cursor 1 ("Delete a saved
- * game") BOTH go to phase 5 (MaybeHubTransitionAwaitSaveSlotSelectLoad, a loading-
+ * game") BOTH go to phase 5 (HubTransitionAwaitSaveSlotSelectLoad, a loading-
  * bar gate that then queues g_gameStates index 11 or 21 based on this same
  * cursor byte - 0=state 11, 1=state 21). States 11/21 share byte-identical
- * init/update/exit function pointers (MaybeInitSaveSlotSelectState/
- * MaybeUpdateSaveSlotSelectState/MaybeExitSaveSlotSelectState); MaybeInitSaveSlotSelectState itself
+ * init/update/exit function pointers (InitSaveSlotSelectState/
+ * UpdateSaveSlotSelectState/ExitSaveSlotSelectState); InitSaveSlotSelectState itself
  * computes `isState21 = (g_gameStateIndex == 0x15)` into its own struct,
  * confirming the shared code branches internally on which of the two it
  * is - state 21 (from "Delete a saved game") is the real entry point into
@@ -129,17 +129,17 @@ typedef struct MainMenuState {
  * function, based on its address falling immediately after
  * `sweep_8009AA3C.c`'s own table-entry-7 stub rather than on decompiled
  * content. Ground-truth decompile (game/SaveSlotSelectDraw.c's
- * MaybeDrawSaveSlotSelectScreen, formerly fn_8009AA44) shows this is
+ * DrawSaveSlotSelectScreen, formerly fn_8009AA44) shows this is
  * unrelated: it's the save-slot-select SCREEN's own draw routine, called
- * once per elapsed-frame batch by MaybeUpdateSaveSlotSelectState, and it
+ * once per elapsed-frame batch by UpdateSaveSlotSelectState, and it
  * never calls into the `MemoryCardConfigHandler` table or any of its 13
  * entries anywhere in its body. The real connection between
- * MaybeUpdateSaveSlotSelectState and the Memory Card Manager widget almost
- * certainly runs through MaybeUpdateSaveSlotSelectState's OWN separate
+ * UpdateSaveSlotSelectState and the Memory Card Manager widget almost
+ * certainly runs through UpdateSaveSlotSelectState's OWN separate
  * per-`phase`-byte dispatch table instead (`lbl_8016EFF0`, 18 real
  * `void*` entries - see include/game/SaveSlotSelectState.h's own top
  * comment) - not yet independently confirmed since neither
- * MaybeUpdateSaveSlotSelectState nor that table's own 18 callees are
+ * UpdateSaveSlotSelectState nor that table's own 18 callees are
  * decompiled yet. So the "ONLY direct caller found" claim below is now
  * retracted specifically for 0x8009AA44 (which is NOT a caller of this
  * widget at all); whether some OTHER, still-unfound caller reaches the

@@ -5,7 +5,7 @@
 #include "game/GameSystem.h" /* PadSlot */
 
 /* Sound-test debug menu (game state 6) context: allocated by
- * MaybeInitSoundTestState, freed by MaybeExitSoundTestState
+ * InitSoundTestState, freed by ExitSoundTestState
  * (game/SoundTestStateCluster.c). */
 typedef struct SoundTestState {
     PadSlot *pads[4];  /* 0x00: per-slot UpdatePadSystem cache; slot 0 re-read from g_padStatus on frame 0 only */

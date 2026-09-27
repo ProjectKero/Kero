@@ -28,7 +28,7 @@
 #include "game/fn_80129364.h"
 #include "game/fn_80129A10.h"
 #include "game/ClearStreamBuffer.h"
-#include "game/MaybeFlushActorMarkerQueue.h"
+#include "game/FlushActorMarkerQueue.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SceneViewHelpers.h"
@@ -558,7 +558,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         } while (node != NULL);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
-    MaybeFlushActorMarkerQueue(scene->slotDescriptorBlock);
+    FlushActorMarkerQueue(scene->slotDescriptorBlock);
     fn_8012DD0C(scene->activeView, scene->streamBuffer);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
@@ -665,7 +665,7 @@ void DrawChampionSceneFrame(Scene *scene) {
         } while (node != NULL);
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
     }
-    MaybeFlushActorMarkerQueue(scene->slotDescriptorBlock);
+    FlushActorMarkerQueue(scene->slotDescriptorBlock);
     fn_8012DD0C(scene->activeView, scene->streamBuffer);
     node = scene->spawnQueueBHead;
     if (node != NULL) {
@@ -886,10 +886,10 @@ extern Vec lbl_8014C9DC;
  * 2. Releases `scene`'s own +0x24 and +0x20 sub-objects via
  *    `fn_800638D4` (each only if non-NULL), then zeroes both fields.
  * 3. Releases a batch of further owned sub-objects by field, each via its
- *    own dedicated releaser: +0x48 (MaybeReleaseAllPoolNodesInArray),
+ *    own dedicated releaser: +0x48 (ReleaseAllPoolNodesInArray),
  *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (fn_8012D744/fn_8012A53C/
  *    fn_8012DC34/ZeroSubObjectField4/fn_80135088/ResetRenderSlotLookupTable/
- *    MaybeResetIndexedArraySlot respectively), then unconditionally
+ *    ResetIndexedArraySlot respectively), then unconditionally
  *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
  *    then unconditionally `fn_800B9B20()`.
  * 4. Frees +0x68 and +0x6C via `GameHeapFree` (each only if non-NULL,
@@ -925,7 +925,7 @@ extern Vec lbl_8014C9DC;
  * remaining gap is a register-choice/instruction-order residual in the
  * memset/reset block, not chased further this pass.
  */
-void MaybeResetScene(void *scene) {
+void ResetScene(void *scene) {
     if (scene != NULL) {
         Scene *base = (Scene *) scene;
         SceneView *sub;
@@ -942,14 +942,14 @@ void MaybeResetScene(void *scene) {
         base->spawnQueueBHead = NULL;
         base->spawnQueueAHead = NULL;
 
-        MaybeReleaseAllPoolNodesInArray(base->actorPool);
+        ReleaseAllPoolNodesInArray(base->actorPool);
         fn_8012D744((s32 *) base->field0x50);
         fn_8012A53C((s32) base->shapeTable);
         fn_8012DC34((s32) base->field0x54);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
         fn_80135088((s32) base->eventRecords);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
-        MaybeResetIndexedArraySlot(base->slotDescriptorBlock);
+        ResetIndexedArraySlot(base->slotDescriptorBlock);
         fn_80136408();
 
         if (base->trackedObj != NULL) {
@@ -997,14 +997,14 @@ void MaybeResetScene(void *scene) {
 }
 
 /* This function's own struct/field names are unconfirmed throughout, same
- * convention as game/MaybeResetScene.c (the g_scene teardown
+ * convention as game/ResetScene.c (the g_scene teardown
  * counterpart this function's own alloc/setup pairs with 1:1 - see the
  * field-by-field cross-reference in this function's own comment below). */
 
 
 /* Real signature confirmed via this function's own call site: `*poolPtr =
  * wordArrayPtr` - links the 0x400-slot/0x80-byte-stride actor pool
- * (allocated as MaybeAllocCounted128ByteArray(0x400) a few lines below,
+ * (allocated as AllocCounted128ByteArray(0x400) a few lines below,
  * the same object game/ActorTree.c pulls slots from and
  * game/ReleaseAllPoolNodesInArray.c bulk-releases) to a companion 0x200-
  * entry word array by storing the word array's own pointer into the
@@ -1030,19 +1030,19 @@ void MaybeResetScene(void *scene) {
  * +0x44 = 0x30, +0x46 = 1, +0x47 = 0x85) plus a self-pointer at +0x48
  * and `count` itself at +0x54 - a per-slot descriptor/config block, not
  * a plain counted array. The `+8 == -1` (s16) field matches
- * game/ResetIndexedArraySlot.c's own MaybeResetIndexedArraySlot, which
+ * game/ResetIndexedArraySlot.c's own ResetIndexedArraySlot, which
  * resets that same object's +8 back to -1 and +0x50 to 0, and frees an
  * IndexedElementArray (game/GetIndexedElementPtr.c's struct family) held
  * at its own +0x4C if present - that array isn't allocated here (still
  * NULL from the initial memset until first use), matching
- * MaybeResetIndexedArraySlot's job of being able to reset an
+ * ResetIndexedArraySlot's job of being able to reset an
  * already-in-use slot back to this same freshly-allocated baseline.
  * Stored at g_scene+0x64 below. Real struct/field names/meaning
  * of the small constants unconfirmed. */
 
 
 /* Real, confirmed shared (0,0,0)/(0,1,0) constants - see
- * game/MaybeResetScene.c's own comment for the ground-truth-disasm
+ * game/ResetScene.c's own comment for the ground-truth-disasm
  * confirmation (this function's own SetSceneCameraLookAt call site is
  * byte-identical to that one, just operating on a freshly allocated
  * `sub` instead of a reset one). */
@@ -1065,25 +1065,25 @@ void MaybeResetScene(void *scene) {
  *
  * The scene's own constructor - sole caller is game/MainLoop.c
  * (`g_scene = fn_800AD8F8()`), and its every step is the exact
- * allocating counterpart of game/MaybeResetScene.c's own
+ * allocating counterpart of game/ResetScene.c's own
  * releasing steps (confirmed field-by-field, both functions built from
  * the same ground-truth disasm read):
  *
- *   field   alloc (here)                          release (MaybeResetScene)
- *   +0x44   MaybeAllocCounted1068ByteArray(4)      fn_80135088
- *   +0x48   MaybeAllocCounted128ByteArray(0x400)   MaybeReleaseAllPoolNodesInArray
+ *   field   alloc (here)                          release (ResetScene)
+ *   +0x44   AllocCounted1068ByteArray(4)      fn_80135088
+ *   +0x48   AllocCounted128ByteArray(0x400)   ReleaseAllPoolNodesInArray
  *           (the actor pool itself - AllocActor/AllocActorSlot pull
  *           slots from this exact array, confirmed via its own +0x48
  *           extern in game/ActorTree.c)
- *   +0x4C   MaybeAllocCountedWordArray(0x200)      fn_8012A53C
+ *   +0x4C   AllocCountedWordArray(0x200)      fn_8012A53C
  *   +0x50   fn_8012D754(0x200)                     fn_8012D744
  *   +0x54   AllocCounted64ByteArray(0x200)    fn_8012DC34
- *   +0x58   MaybeAllocCountedArray(0x40)           ZeroSubObjectField4
+ *   +0x58   AllocCountedArray(0x40)           ZeroSubObjectField4
  *   +0x5C   AllocStreamBuffer()                (no release counterpart found)
- *   +0x60   MaybeAllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
- *   +0x64   fn_800AE208(0x40)                      MaybeResetIndexedArraySlot
+ *   +0x60   AllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
+ *   +0x64   fn_800AE208(0x40)                      ResetIndexedArraySlot
  *
- * Also calls MaybeAllocTaskManager(0x50) (result not stored in
+ * Also calls AllocTaskManager(0x50) (result not stored in
  * g_scene - it owns its own global state), links the pool array
  * to its companion word array via fn_8012C524(pool, words) (see that
  * extern's own comment - previously-undocumented role of the pool's own
@@ -1095,7 +1095,7 @@ void MaybeResetScene(void *scene) {
  *
  * Finally builds a default full-viewport render/UI widget sub-struct at
  * `g_scene+0x70` (identical call sequence to
- * MaybeResetScene's own tail section - see that file's comment
+ * ResetScene's own tail section - see that file's comment
  * for the full breakdown) and copies it verbatim 3 more times, to
  * `+0x410`/`+0x7B0`/`+0xB50` (each 0x3A0 bytes further, filling the
  * whole 0xEF0-byte allocation exactly: 0x70 header + 4*0x3A0 = 0xEF0) -
@@ -1106,7 +1106,7 @@ void MaybeResetScene(void *scene) {
  * NonMatching: was 85/174 instructions differing (elfutil.py diff_symbol).
  * Every call/global/field-offset present and in the right order (confirmed
  * via the field-by-field cross-reference above and by matching
- * MaybeResetScene's own already-validated tail section
+ * ResetScene's own already-validated tail section
  * instruction-for-instruction). Two named residuals:
  *
  * 1. REGISTER TIE-BREAK (`am`/`sub` swap r30<->r31) - FIXED 2026-09-05.
@@ -1136,7 +1136,7 @@ void MaybeResetScene(void *scene) {
  *      SetSceneCameraLookAt call (no textual move) compiled byte-identical to the
  *      bare-global form - confirms MWCC ties this specific load-and-stage
  *      sequence to the call site itself here, not to source position of a
- *      plain assignment statement. (Sibling MaybeResetScene.c hit
+ *      plain assignment statement. (Sibling ResetScene.c hit
  *      the same family of issue from the opposite direction: hoisting its
  *      own zero/up locals to function-top made things worse, and
  *      scoping them back down to right-before-use is what fixed THAT
@@ -1155,7 +1155,7 @@ void MaybeResetScene(void *scene) {
  *      correct via ground-truth disasm (see field-by-field table above).
  *    Genuine -O4 cross-call scheduling gap, not a source-shape bug -
  *    left as the accepted residual, same class as
- *    MaybeResetScene.c's own un-chased tail-section gap.
+ *    ResetScene.c's own un-chased tail-section gap.
  */
 Scene *InitScene(void) {
     SceneView *sub;
@@ -1165,16 +1165,16 @@ Scene *InitScene(void) {
     if (am != NULL) {
         memset(am, 0, 0xEF0);
 
-        am->actorPool = MaybeAllocCounted128ByteArray(0x400);
-        am->shapeTable = (void *) MaybeAllocCountedWordArray(0x200);
+        am->actorPool = AllocCounted128ByteArray(0x400);
+        am->shapeTable = (void *) AllocCountedWordArray(0x200);
         am->field0x50 = fn_8012D754(0x200);
-        am->spawnRecordTable = MaybeAllocCountedArray(0x40);
+        am->spawnRecordTable = AllocCountedArray(0x40);
         am->field0x54 = (void *) AllocCounted64ByteArray(0x200);
         am->streamBuffer = AllocStreamBuffer();
-        am->eventRecords = (ActorEventRecord *) MaybeAllocCounted1068ByteArray(4);
-        am->renderSlotLookupTable = (void *) MaybeAllocCounted48ByteArray(0x80);
+        am->eventRecords = (ActorEventRecord *) AllocCounted1068ByteArray(4);
+        am->renderSlotLookupTable = (void *) AllocCounted48ByteArray(0x80);
         am->slotDescriptorBlock = fn_800AE208(0x40);
-        MaybeAllocTaskManager(0x50);
+        AllocTaskManager(0x50);
 
         am->trackedObj = fn_8013B24C(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, 0.7853982f);
 

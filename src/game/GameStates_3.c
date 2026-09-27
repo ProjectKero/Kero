@@ -21,7 +21,7 @@
    situation (see game/sweep_data/sweep_data_8016A5F8.c's own block of
    `extern void fn_XXXX(void);` declarations for the same reason). Where a
    target already has a real, independently-decompiled signature elsewhere
-   in the project (e.g. MaybeUpdateLoadingScreenState(s32) in
+   in the project (e.g. UpdateLoadingScreenState(s32) in
    game/HubTransitionUpdate.c), this file's own local placeholder
    declaration doesn't conflict with it - each .c file's declarations are
    scoped to itself, and only the address is taken here (stored through its
@@ -35,56 +35,56 @@
 #include "game/InitLevelState.h"
 #include "game/InitLevelStateStrokePlay.h"
 #include "game/ExitBottleCapState.h"
-#include "game/MaybeExitEndingState.h"
-#include "game/MaybeExitHolePreviewState.h"
-#include "game/MaybeExitLevelStateAttractMode.h"
-#include "game/MaybeExitLogoState.h"
+#include "game/ExitEndingState.h"
+#include "game/ExitHolePreviewState.h"
+#include "game/ExitLevelStateAttractMode.h"
+#include "game/ExitLogoState.h"
 #include "game/ExitPicwickState.h"
-#include "game/MaybeExitResultsState.h"
-#include "game/MaybeExitScorecardState.h"
-#include "game/MaybeExitShopState.h"
-#include "game/MaybeExitSoundTestState.h"
-#include "game/MaybeInitLevelStateAttractMode.h"
+#include "game/ExitResultsState.h"
+#include "game/ExitScorecardState.h"
+#include "game/ExitShopState.h"
+#include "game/ExitSoundTestState.h"
+#include "game/InitLevelStateAttractMode.h"
 #include "game/InitLogoState.h"
-#include "game/MaybeInitPicwickState.h"
-#include "game/MaybeInitResultsState.h"
-#include "game/MaybeInitScorecardState.h"
-#include "game/MaybeInitShopState.h"
-#include "game/MaybeInitVsArenaState.h"
-#include "game/MaybeInitVsSetupState.h"
-#include "game/MaybeUpdateLogoState.h"
+#include "game/InitPicwickState.h"
+#include "game/InitResultsState.h"
+#include "game/InitScorecardState.h"
+#include "game/InitShopState.h"
+#include "game/InitVsArenaState.h"
+#include "game/InitVsSetupState.h"
+#include "game/UpdateLogoState.h"
 #include "game/CharacterSelectState.h"
 #include "game/CourseSelectState.h"
 #include "game/HolePreviewState.h"
-#include "game/MaybeUpdateLoadingScreenState.h"
+#include "game/UpdateLoadingScreenState.h"
 #include "game/Nop_80006238.h"
-#include "game/MaybeExitGashaponState.h"
+#include "game/ExitGashaponState.h"
 #include "game/ExitLoadingScreenState.h"
-#include "game/MaybeExitSaveScreenState.h"
-#include "game/MaybeExitSaveSlotSelectState.h"
-#include "game/MaybeExitSlideshowState.h"
-#include "game/MaybeExitVsArenaState.h"
-#include "game/MaybeExitVsSetupState.h"
-#include "game/MaybeInitBottleCapState.h"
-#include "game/MaybeInitEndingState.h"
-#include "game/MaybeInitGashaponState.h"
-#include "game/MaybeInitHolePreviewState.h"
-#include "game/MaybeInitLoadingScreenState.h"
-#include "game/MaybeInitSaveScreenState.h"
-#include "game/MaybeInitSaveSlotSelectState.h"
-#include "game/MaybeInitSlideshowState.h"
-#include "game/MaybeInitSoundTestState.h"
-#include "game/MaybeUpdateEndingState.h"
-#include "game/MaybeUpdateGashaponState.h"
-#include "game/MaybeUpdateLevelStateAttractMode.h"
-#include "game/MaybeUpdateResultsState.h"
-#include "game/MaybeUpdateSaveScreenState.h"
-#include "game/MaybeUpdateSaveSlotSelectState.h"
-#include "game/MaybeUpdateScorecardState.h"
-#include "game/MaybeUpdateShopState.h"
-#include "game/MaybeUpdateSlideshowState.h"
-#include "game/MaybeUpdateSoundTestState.h"
-#include "game/MaybeUpdateVsArenaState.h"
+#include "game/ExitSaveScreenState.h"
+#include "game/ExitSaveSlotSelectState.h"
+#include "game/ExitSlideshowState.h"
+#include "game/ExitVsArenaState.h"
+#include "game/ExitVsSetupState.h"
+#include "game/InitBottleCapState.h"
+#include "game/InitEndingState.h"
+#include "game/InitGashaponState.h"
+#include "game/InitHolePreviewState.h"
+#include "game/InitLoadingScreenState.h"
+#include "game/InitSaveScreenState.h"
+#include "game/InitSaveSlotSelectState.h"
+#include "game/InitSlideshowState.h"
+#include "game/InitSoundTestState.h"
+#include "game/UpdateEndingState.h"
+#include "game/UpdateGashaponState.h"
+#include "game/UpdateLevelStateAttractMode.h"
+#include "game/UpdateResultsState.h"
+#include "game/UpdateSaveScreenState.h"
+#include "game/UpdateSaveSlotSelectState.h"
+#include "game/UpdateScorecardState.h"
+#include "game/UpdateShopState.h"
+#include "game/UpdateSlideshowState.h"
+#include "game/UpdateSoundTestState.h"
+#include "game/UpdateVsArenaState.h"
 #include "game/UpdateBottleCapState.h"
 #include "game/UpdateLevelState.h"
 #include "game/UpdateLevelStateStrokePlay.h"
@@ -92,7 +92,7 @@
 #include "game/UpdateVsSetupState.h"
 #include "game/FadeColors.h"
 #include "game/GameBoot.h"
-#include "game/MaybeUpdateSuddenDeathThrowResult.h"
+#include "game/UpdateSuddenDeathThrowResult.h"
 #include "game/sweep_data/fn_80022934.h"
 #include "game/sweep_data/fn_80022B8C.h"
 #include "game/sweep_data/fn_8002F8D8.h"
@@ -131,7 +131,7 @@
  * void(s32 elapsedFrames), exit void(void). The extra values MainLoop
  * appears to pass are leftovers of its own indirect-call setup; no state
  * function reads them. */
-extern void MaybeCheckObjectTrigger(void);
+extern void CheckObjectTrigger(void);
 #include "game/fn_80006888.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
 #include "game/GameStates_3.h"
 extern void fn_80006AA4(void);
@@ -183,7 +183,7 @@ void *lbl_80164760[17] = {
     (void*)AdvanceChampionTurn,
     (void*)UpdateChampionDialogPhase,
     (void*)fn_80008A8C,
-    (void*)MaybeUpdateSuddenDeathThrowResult,
+    (void*)UpdateSuddenDeathThrowResult,
     (void*)UpdateChampionResultsBannerSequencer,
     (void*)TeardownChampionTexBindingCache,
     (void*)UpdateChampionResultsTransitionPhase,
@@ -1012,7 +1012,7 @@ void *lbl_801660A0[76] = {
 };
 
 /* Per-language content-table index: 30 pointers = 5 per language x 6
- * languages (read by game/MaybeDrawScrollingNameBannerPair.c as
+ * languages (read by game/DrawScrollingNameBannerPair.c as
  * [lang*5+idx]; its 0x801660E0+ region is also aliased by game/
  * fn_8000E3A4.c's widgetBase +0x1758). Targets the per-language content
  * tables of the 0x80165xxx cluster, several shared between languages
@@ -1052,7 +1052,7 @@ void *lbl_801661D0[30] = {
     (void*)lbl_801660A0,
 };
 
-/* [6 languages][5-byte row] byte table (the MaybeDrawScrollingNameBannerPair
+/* [6 languages][5-byte row] byte table (the DrawScrollingNameBannerPair
  * `lbl_80166248[lang*5 + idx]` read) + 2 trailing pad bytes, kept 32 bytes so the
  * float table below stays u32-aligned. */
 u8 lbl_80166248[32] = {

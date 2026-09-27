@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "game/MaybeDrawScrollingNameBannerPair.h"
+#include "game/DrawScrollingNameBannerPair.h"
 #include "game/Message.h"
 #include "game/DrawQuad.h"
 #include "game/DrawEngineFlush.h"
@@ -55,7 +55,7 @@ extern CurveChannel lbl_8029BDA0;
 
 
 
-/* CONFLICT: '0.5f' has differing extern prototypes - in MaybeDrawScrollingNameBannerPair: 'extern f32 20.0f, 33.0f, 1e-07f, 0.5f;' vs in UpdateChampionResultsBannerSequencer: 'extern f32 0.5f;'. Resolve by hand (this project's convention: demote both to function-local scope). */
+/* CONFLICT: '0.5f' has differing extern prototypes - in DrawScrollingNameBannerPair: 'extern f32 20.0f, 33.0f, 1e-07f, 0.5f;' vs in UpdateChampionResultsBannerSequencer: 'extern f32 0.5f;'. Resolve by hand (this project's convention: demote both to function-local scope). */
 
 
 /**
@@ -129,7 +129,7 @@ extern CurveChannel lbl_8029BDA0;
  * genuine candidate for a dedicated future pass, not chased further
  * here given the function's size.
  */
-void MaybeDrawScrollingNameBannerPair(void *ctx) {
+void DrawScrollingNameBannerPair(void *ctx) {
     u8 *c = (u8 *) ctx;
     u8 *widget = *(u8 **) (c + 0x5EC);
     f32 progress;
@@ -142,17 +142,17 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
     }
 
     BindTextTexture(*(s32 *) (widget + 8));
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
     DrawQuad((TexturedRect *) lbl_80173040, 1);
 
     BindTextTexture(*(s32 *) (widget + 0x14));
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
 
     /* BUG FIX: retail defers this read to right here (confirmed via
      * disasm: `lbz r25, 0x28(r31)` appears only after the 2 texture-bind/
@@ -192,7 +192,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
             EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
             if (weights[0] < 1e-07f || weights[1] < 1e-07f) {
                 /* real early-out: retail skips BindTextTexture/
-                 * MaybeFlushChannelState/DrawFloatUvRectQuad entirely here, it
+                 * FlushChannelState/DrawFloatUvRectQuad entirely here, it
                  * does NOT fall through to an "unblended draw" - a real
                  * control-flow bug in the first m2c-derived draft, fixed. */
                 skip = TRUE;
@@ -211,7 +211,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
         }
         if (!skip) {
             BindTextTexture(*(s32 *) (widget + 0x20));
-            MaybeFlushChannelState();
+            FlushChannelState();
             DrawFloatUvRectQuad((FloatUvRect *) box, 1.0f);
         }
     }
@@ -233,7 +233,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
 
         rank1 = g_levelTransitionParams.players[0].id;
         SetFontAtlas(0);
-        MaybeBindTextRenderState();
+        BindTextRenderState();
         EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
 
         aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
@@ -294,11 +294,11 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
  * State 0 (first call): allocates a fresh 0x68-byte cache-entry block
  * (`ctx->5EC`, zeroed) and flushes a texture cache entry region derived
  * from `ctx->5F0`'s own `+4`/`+8` fields into it via
- * `MaybeFlushTextureCacheEntry`; on allocation failure, frees
+ * `FlushTextureCacheEntry`; on allocation failure, frees
  * `ctx->5F0` instead and returns 0xA (done/error). On success, advances
  * to state 1 and falls through to the shared "stay" return (-1).
  *
- * State 1: polls `MaybeIsWorkerThreadRunning(ctx->2B8)` - while still
+ * State 1: polls `IsWorkerThreadRunning(ctx->2B8)` - while still
  * running, stays (-1); once it stops, tears the whole thing down
  * (`DestroyWorkerThread(ctx)`, `fn_8000D050(ctx)`, frees both
  * `ctx->5EC` and `ctx->5F0`, clears `ctx->5F0`, sets
@@ -310,7 +310,7 @@ void MaybeDrawScrollingNameBannerPair(void *ctx) {
  *
  * Confirmed via m2c (clean output, no M2C_ERROR spots) + full ground-
  * truth disasm cross-check - the only real correction needed was
- * `MaybeFlushTextureCacheEntry`'s true 4-arg call shape (m2c
+ * `FlushTextureCacheEntry`'s true 4-arg call shape (m2c
  * guessed a 3-arg call dropping the live `size` register, consistent
  * with this project's own already-documented "canonical header reflects
  * the callee, not every real caller" situation for this exact function -
@@ -348,7 +348,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
         memset(entry, 0, 0x68);
         {
             s32 offset = *(s32 *) (src + 4);
-            MaybeFlushTextureCacheEntry(entry, src + offset, *(s32 *) (src + 8) - offset, 0);
+            FlushTextureCacheEntry(entry, src + offset, *(s32 *) (src + 8) - offset, 0);
         }
         ctx[2] = 1;
     }
@@ -357,7 +357,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
         return -1;
 
     case 1:
-        if (MaybeIsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
+        if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             GameHeapFree(*(void **) (ctx + 0x5EC));
@@ -390,7 +390,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
  *   `[+4,+8)`/`[+8,+0xC)`/`[+0xC,+0x10)`/`[+0x10,+0x14)`) into 4 fixed
  *   offsets of the new scratch record (`+0`/`+0x18`/`+0xC`/`+0x24`, in
  *   that exact non-linear order - confirmed via disasm, not a
- *   transcription slip) via `MaybeFlushTextureCacheEntry`, starts
+ *   transcription slip) via `FlushTextureCacheEntry`, starts
  *   ambient sound channel 0x10, and advances to state 1.
  * - State 1/2/5: each is a 2-phase "wait out a timer, then track a decay
  *   toward zero until it drops below a threshold" gate on 3 different
@@ -456,10 +456,10 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
             s32 d = *(s32 *) (rec + 0x10);
             s32 e = *(s32 *) (rec + 0x14);
 
-            MaybeFlushTextureCacheEntry(newRec, rec + a, b - a, 0);
-            MaybeFlushTextureCacheEntry(newRec + 0x18, rec + b, c - b, 0x430);
-            MaybeFlushTextureCacheEntry(newRec + 0xC, rec + c, d - c, 0x430);
-            MaybeFlushTextureCacheEntry(newRec + 0x24, rec + d, e - d, 0x430);
+            FlushTextureCacheEntry(newRec, rec + a, b - a, 0);
+            FlushTextureCacheEntry(newRec + 0x18, rec + b, c - b, 0x430);
+            FlushTextureCacheEntry(newRec + 0xC, rec + c, d - c, 0x430);
+            FlushTextureCacheEntry(newRec + 0x24, rec + d, e - d, 0x430);
         }
 
         ctx[2] = 1;
@@ -517,7 +517,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
         break;
 
     case 7:
-        if (MaybeIsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
+        if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeConditionalHeapFree2(void *ptr);
+void ConditionalHeapFree2(void *ptr);
 
 #endif

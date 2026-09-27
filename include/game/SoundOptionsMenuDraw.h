@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/OptionsMenu.h"
 
-void MaybeDrawSoundOptionsMenu(OptionsMenuState *menuState);
+void DrawSoundOptionsMenu(OptionsMenuState *menuState);
 
 #endif

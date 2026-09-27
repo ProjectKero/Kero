@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Same ctx+0x74 render-slot pattern as
- * MaybeConfigureRenderSlot/MaybeInitRenderSlotMotion (see
+ * ConfigureRenderSlot/InitRenderSlotMotion (see
  * include/game/RenderSlot.h). Links the slot to `link` (arg1, may be NULL):
  * stores it at +0x1C, clears 2 flag bits (0x20000040) on a sub-object at
  * +0x20, sets the slot's own scale (motionSync[0], +0x48) and a "linked" byte
@@ -20,7 +20,7 @@
  * than cached in a local - retail really does reload
  * +0x20/+0x24/g_levelData/+0x294 before every single store.
  */
-void MaybeLinkRenderSlot(void *ctx, void *link, f32 scale) {
+void LinkRenderSlot(void *ctx, void *link, f32 scale) {
     RenderSlot *slot = *(RenderSlot **) ((u8 *) ctx + 0x74);
     u8 *sub;
 

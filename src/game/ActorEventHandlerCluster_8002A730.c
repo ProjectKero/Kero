@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/MaybeInitActorSubStateType3.h"
+#include "game/InitActorSubStateType3.h"
 #include "game/NopActorInitTargetCluster_80087868.h"
 #include "game/fn_8008787C.h"
 #include "game/OpForwardActorInitValue35.h"
@@ -14,12 +14,12 @@
  * @note Match: 100% (fuzzy)
  *
  * Forwards 1 int and 1 float argSlots value (float in 2nd position) to
- * MaybeInitActorSubStateType3 with 2 hardcoded-zero trailing arguments (same
+ * InitActorSubStateType3 with 2 hardcoded-zero trailing arguments (same
  * always-zero-arg ABI pattern as game/CheckAndMarkSlotFlag.c).
  */
 void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeInitActorSubStateType3((void *) stack[-2], *(f32 *) &stack[-1], 0, 0);
+    InitActorSubStateType3((void *) stack[-2], *(f32 *) &stack[-1], 0, 0);
 }
 
 /**
@@ -40,13 +40,13 @@ void OpForwardActorInitValue35(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to MaybeSetActorExtraDataByteFlag0x10 (same shape as
+ * Forwards to SetActorExtraDataByteFlag0x10 (same shape as
  * OpForwardActorInitValue, game/ForwardActorInitValue.c). Reached
  * through the g_actorEventOpcodeTable dispatch table (0x80166C58, 508
  * entries).
  */
 void OpForwardActorInitValue6(ActorEventRecord *unused, void *ctx) {
-    MaybeSetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
+    SetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -56,7 +56,7 @@ void OpForwardActorInitValue6(ActorEventRecord *unused, void *ctx) {
  *
  * Reached only through g_actorEventOpcodeTable. Forwards 1 int and 3
  * float argSlots values to fn_8008787C, storing its return into
- * dest->result - part of the MaybeForwardSoundParamsN family (shared
+ * dest->result - part of the ForwardSoundParamsN family (shared
  * "N ints/floats forwarded to a sound helper" shape).
  */
 void OpForwardSoundParams5(ActorEventRecord *dest, void *stackRaw) {

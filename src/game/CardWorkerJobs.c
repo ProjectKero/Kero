@@ -8,7 +8,7 @@
 
 
 /* Real callees (game/CardFileRecordScan.c) that the worker thread's own
- * opcode 4/8 cases (game/CardWorkerThread.c's MaybeCardWorkerThreadMain)
+ * opcode 4/8 cases (game/CardWorkerThread.c's CardWorkerThreadMain)
  * delegate to entirely - outside this cluster's own former
  * 0x800AE764-0x800AF1C4 gap, but part of the same card-worker-thread
  * cluster (see include/game/CardWorkerState.h). */
@@ -19,7 +19,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Submits opcode 8 to the card worker thread (game/CardWorkerThread.c) -
- * delegates entirely to MaybeWriteCardFileByName(channel,
+ * delegates entirely to WriteCardFileByName(channel,
  * fileStat, data) (game/CardFileRecordScan.c). Real callers (game/BuildOrRepairSaveRecord.c,
  * game/sweep/sweep_8009B51C.c) always pass the SAME per-entry filename
  * buffer offset (`state+0x4A0`) that SubmitCardReadByNameJob is
@@ -169,9 +169,9 @@ s32 SubmitCardFormatJob(s32 channel) {
  * @note Match: 84.36% (fuzzy)
  *
  * Submits opcode 4 to the card worker thread - delegates entirely to
- * MaybeScanCardFileRecords(channel, data) (game/CardFileRecordScan.c).
- * Despite this wrapper's former name (MaybeSubmitCardWriteJob) - a guess
- * made before MaybeScanCardFileRecords's own real body was recovered -
+ * ScanCardFileRecords(channel, data) (game/CardFileRecordScan.c).
+ * Despite this wrapper's former name (SubmitCardWriteJob) - a guess
+ * made before ScanCardFileRecords's own real body was recovered -
  * opcode 4 does not write a card file at all: it (re)scans the whole
  * CARD directory into `data` (the caller's own CARD_MAX_FILE-sized
  * record-cache buffer) and rebuilds g_cardWorkerState.records from

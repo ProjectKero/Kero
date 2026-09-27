@@ -15,7 +15,7 @@
 #include "game/IndexedElementArray.h"
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/MaybeSetSlotModeFlag.h"
+#include "game/SetSlotModeFlag.h"
 #include "game/fn_80009664.h"
 #include "game/fn_8006CCF0.h"
 #include "game/GetSceneVec3Field.h"
@@ -44,7 +44,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
-#include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SetTargetIdAndFlag.h"
 extern const f32 lbl_8029C8D4;
 extern const f32 lbl_8029C8DC;
 extern const f32 lbl_8029C900;
@@ -68,7 +68,7 @@ extern const f32 lbl_8029C980;
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * targeting-reticle/aim-trail setup this whole aim/turn subsystem
- * shares (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`/
+ * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`fn_800224DC`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
  * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera` for the aim
@@ -76,7 +76,7 @@ extern const f32 lbl_8029C980;
  * METER" WRITE - `ctx->468 = 0.0f` (the same live 0.0-1.0 power-bar
  * position `UpdateSlotModeIntegrator`'s own `case 3` oscillates every frame,
  * independent of this state's own logic) - and fades the meter widget
- * IN via `MaybeSetSlotModeFlag(ctx+0x460, 1)` (the same already-landed
+ * IN via `SetSlotModeFlag(ctx+0x460, 1)` (the same already-landed
  * helper `UpdateChampionPowerPhase`'s own first-frame block also calls, with the
  * same `1` "show" argument).
  *
@@ -94,7 +94,7 @@ extern const f32 lbl_8029C980;
  * back to hover (same block as above) or, if already hovering, THE
  * REAL "CONFIRM AIM" PRESS - advances to state 2; 0x400 is the
  * "message pending" check this cluster's siblings all share
- * (`MaybePlayUISound(0x17C)` vs `fn_8006CCF0`, returning 7).
+ * (`PlayUISound(0x17C)` vs `fn_8006CCF0`, returning 7).
  *
  * After the mask dispatch: reads the active player's own raw D-pad
  * tilt bytes (control-scheme 1 uses `pad->prevStickX/Y`, else
@@ -171,7 +171,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
             PlaceAimTurnChildActors(rec2, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-            MaybeSetTargetIdAndFlag(childB, 0);
+            SetTargetIdAndFlag(childB, 0);
             fn_800224DC(childA, 1);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                 SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 1);
@@ -190,7 +190,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 
         M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0xC0000000);
         M2C_FIELD(ctx, f32 *, 0x468) = (f32) lbl_8029C8D8;
-        MaybeSetSlotModeFlag(ctx + 0x460, 1);
+        SetSlotModeFlag(ctx + 0x460, 1);
 
         {
             void *aimSlot = ActivateSceneView(scene, 0);
@@ -234,7 +234,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     marker = ((Scene *) scene)->activeView;
 
     if ((g_levelTransitionParams.exitReason != 7) && (pad->trg & 0x1000)) {
-        MaybePlayUISound(0x180);
+        PlayUISound(0x180);
         return 5;
     }
 
@@ -253,7 +253,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 
         if (mask & 0x200) {
             if (marker != (u8 *) scene + 0x410) {
-                MaybeSetSlotModeFlag(ctx + 0x460, 0);
+                SetSlotModeFlag(ctx + 0x460, 0);
                 return 0;
             }
             goto reset_marker;
@@ -267,7 +267,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 }
                 marker = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
-                MaybePlayUISound(0x185);
+                PlayUISound(0x185);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
             } else {
                 goto reset_marker;
@@ -281,7 +281,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 marker = newMarker;
                 OrbitSceneViewCamera(newMarker, (Vec *) (ctx + 0x324), 0);
                 memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
-                MaybeSetSlotModeFlag(ctx + 0x460, 1);
+                SetSlotModeFlag(ctx + 0x460, 1);
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);
                 goto tilt_check;
             }
@@ -290,7 +290,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
         if (mask & 0x400) {
             if ((u8) M2C_FIELD(ctx + playerOff, u8 *, 0x8B) > 5U) {
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 goto tilt_check;
             }
             fn_8006CCF0(ctx + 0x808);
@@ -314,7 +314,7 @@ tilt_check : {
         marker = ActivateSceneView(scene, 2);
         fn_800BD73C(ctx + 0x300, 0);
         fn_800BD6A8(marker, ctx + 0x300);
-        MaybeSetSlotModeFlag(ctx + 0x460, 0);
+        SetSlotModeFlag(ctx + 0x460, 0);
     }
 
     if ((u8) M2C_FIELD(marker, u8 *, 0x2F0) == 3) {
@@ -509,7 +509,7 @@ tilt_check : {
                 if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                     PlaceAimTurnChildActors(rec3, childA2, childB2);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) & 0xDFFFFFBF);
-                    MaybeSetTargetIdAndFlag(childB2, 0);
+                    SetTargetIdAndFlag(childB2, 0);
                     fn_800224DC(childA2, 1);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 4), 5, 1);
@@ -536,7 +536,7 @@ tilt_check : {
             if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                 PlaceAimTurnChildActors(rec4, childA3, childB3);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) & 0xDFFFFFBF);
-                MaybeSetTargetIdAndFlag(childB3, 0);
+                SetTargetIdAndFlag(childB3, 0);
                 fn_800224DC(childA3, 1);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
                     SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 4), 5, 1);

@@ -20,7 +20,7 @@ extern const f32 lbl_8029EF18; /* 255.0 */
 
 /* Real generic per-player-slot {x,y} on-screen position grid (17 STOCKED
  * item slots + 5 picked-item review slots), same object game/
- * MaybeInitVsArenaState.c already declares this way. */
+ * InitVsArenaState.c already declares this way. */
 extern struct {
     s16 x, y;
 } lbl_80250300[22];
@@ -44,7 +44,7 @@ extern u8 lbl_802502B0[0x50];
 /* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
 
 /* The shape record of a render slot's actor: the icon texture drawn at
- * each of this function's 10 MaybeEnableBlendingB/BindTextTexture
+ * each of this function's 10 EnableBlendingB/BindTextTexture
  * sites. */
 static void *GetRenderSlotIcon(void *renderSlot) {
     return g_scene->shapeTable->entries[((Actor *) renderSlot)->param2].shape;
@@ -75,7 +75,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    generic flash timer), then draws the item-name text panel + its
  *    background quad using MessageTexCacheSlot-style icon lookups
  *    through g_scene+0x4C/g_renderSlotHandleTable (same chain already
- *    established in game/MaybeInitVsSetupState.c).
+ *    established in game/InitVsSetupState.c).
  * 2) 4 more static background quads/corner-quads for the panel frame,
  *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared
  *    "panel scale" field also read directly, not otherwise modeled
@@ -98,7 +98,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    and 2 more per-player summary panels (character portrait frame at
  *    `characterCursor[playerIndex]`, frog portrait frame at
  *    `frogCursor[playerIndex]`), each preceded by the same
- *    icon-lookup+BindTextTexture+MaybeSetTevPresetA sequence.
+ *    icon-lookup+BindTextTexture+SetTevPresetA sequence.
  * 6) If `state->unk100 < 0xFF`: a 2-case switch on
  *    `readySubState[playerIndex]` forwards a "STOCKED"/picked-item name
  *    tooltip (DrawMultilineText) using the item id under
@@ -110,8 +110,8 @@ static void *GetRenderSlotIcon(void *renderSlot) {
  *    fn_800C4910 (still-unclaimed sibling, real 4-arg call site only).
  *
  * NonMatching, 427/765 instruction mismatches. The repeated "icon
- * lookup" (10 call sites, one per MaybeEnableBlendingB/BindTextTexture/
- * MaybeSetTevPresetA sequence) is extracted into a `static` helper
+ * lookup" (10 call sites, one per EnableBlendingB/BindTextTexture/
+ * SetTevPresetA sequence) is extracted into a `static` helper
  * (`GetRenderSlotIcon`, array-indexed as `((struct{s32 a,b;}*)table)
  * [slot+1].a` instead of raw byte-pointer arithmetic) that MWCC inlines
  * back in - this specific indexing style is required to reproduce
@@ -161,16 +161,16 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     renderSlot = (void *) g_renderSlotHandleTable[4];
     icon = GetRenderSlotIcon(renderSlot);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
     DrawColoredQuadOffset(&lbl_802506E8[playerIndex + 0x1D], 1, panelColor, 0x9D, 0x21);
 
     renderSlot = (void *) g_renderSlotHandleTable[5];
     icon = GetRenderSlotIcon(renderSlot);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
     DrawColoredQuadOffset(&lbl_802509C8[1], 1, panelColor, 0x207, 0x26);
     DrawColoredQuadOffset(&lbl_802509C8[4], 1, panelColor, 0xC7, 0x1F);
     DrawColoredQuadOffset(&lbl_802509C8[5], 1, panelColor, 0xE7, 0x56);
@@ -188,16 +188,16 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     if (state->unk100 < 0xFF) {
         renderSlot = (void *) g_renderSlotHandleTable[6];
         icon = GetRenderSlotIcon(renderSlot);
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
         DrawColoredQuadOffset(&lbl_802509C8[0x25], 1, leftColor, 0x1D, 0xAD);
 
         renderSlot = (void *) g_renderSlotHandleTable[5];
         icon = GetRenderSlotIcon(renderSlot);
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = state->stockedItemCounts[i];
@@ -210,9 +210,9 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         renderSlot = (void *) g_renderSlotHandleTable[7];
         icon = GetRenderSlotIcon(renderSlot);
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
 
         for (i = 0; i < 0x11; i++) {
             if (state->stockedItemCounts[i] != 0) {
@@ -241,9 +241,9 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         renderSlot = (void *) g_renderSlotHandleTable[5];
         icon = GetRenderSlotIcon(renderSlot);
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
 
         for (i = 0; i < 3; i++) {
             s32 y2 = y + 0x50;
@@ -268,9 +268,9 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     renderSlot = (void *) g_renderSlotHandleTable[7];
     icon = GetRenderSlotIcon(renderSlot);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
 
     for (i = 0; i < state->pickedCount[playerIndex]; i++) {
         s32 idx = playerIndex * 5 + i;
@@ -281,9 +281,9 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
     renderSlot = (void *) g_renderSlotHandleTable[5];
     icon = GetRenderSlotIcon(renderSlot);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
     DrawColoredQuadOffset(&lbl_802509C8[0x16], 1, panelColor,
                           (s32) state->widgets[playerIndex + 13].current, (s32) state->widgets[playerIndex + 17].current);
 
@@ -292,17 +292,17 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
 
         renderSlot = charSlot;
         icon = GetRenderSlotIcon(renderSlot);
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
         DrawColoredQuadAtCorners(&lbl_80250358[0x12 + state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
     }
 
     renderSlot = (void *) g_renderSlotHandleTable[0xB];
     icon = GetRenderSlotIcon(renderSlot);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture(*(u16 *) ((u8 *) icon + 0x2E));
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
     DrawColoredQuadAtCorners(&lbl_80250358[0x26 + state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
 
     if (state->unk100 < 0xFF) {

@@ -100,10 +100,10 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
  * uses self's own +0x38 color directly, unblended. Sets up TEV stage 0/1
  * for a textured, vertex-color-blended glyph draw (BindTextTexture(atlas's
  * own textureId), 2x SetChannelParams, SetTevOrderChannel, 5x
- * MaybeSetSlotOption, SetRenderOption(RENDER_OPTION_TEV_COLOR2, the
- * blended color above), SetTevColorIn, MaybeResetTevStage, 3x
- * MaybeSetTevStageParam, MaybeFlushChannelState - real args confirmed via
- * disasm; the extra 3rd MaybeSetTevStageParam call and SetTevColorIn's own
+ * SetSlotOption, SetRenderOption(RENDER_OPTION_TEV_COLOR2, the
+ * blended color above), SetTevColorIn, ResetTevStage, 3x
+ * SetTevStageParam, FlushChannelState - real args confirmed via
+ * disasm; the extra 3rd SetTevStageParam call and SetTevColorIn's own
  * channel-6 rasterized-color input, both absent from
  * game/DrawWidgetBoxMesh.c's own near-identical setup, are what wire the
  * TEV_COLOR2 blend above into the actual glyph draw).
@@ -141,7 +141,7 @@ extern f32 g_colorQuantizeScale255[2]; /* {255, 255} - the SAME shared GQR2 byte
  * game/DrawWidgetBoxMesh.c's own vertex Z both already use), set once and
  * never changed.
  *
- * Finally calls `MaybeSetSlotOption(1, 1, 1)` once, unconditionally, after
+ * Finally calls `SetSlotOption(1, 1, 1)` once, unconditionally, after
  * the whole grid.
  *
  * NonMatching: first-time decompile of a large (0x37C-byte), GX-state-heavy
@@ -225,18 +225,18 @@ void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     SetTevOrderChannel(0, 4);
-    MaybeSetSlotOption(1, 1, 4);
-    MaybeSetSlotOption(1, 4, 3);
-    MaybeSetSlotOption(1, 6, 1);
-    MaybeSetSlotOption(2, 1, 1);
-    MaybeSetSlotOption(2, 4, 1);
+    SetSlotOption(1, 1, 4);
+    SetSlotOption(1, 4, 3);
+    SetSlotOption(1, 6, 1);
+    SetSlotOption(2, 1, 1);
+    SetSlotOption(2, 4, 1);
     SetRenderOption(RENDER_OPTION_TEV_COLOR2, color);
     SetTevColorIn(1, 0xf, 0, 6, 0xf);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
-    MaybeSetTevStageParam(0, 0xb, 1, 1, 5, 0);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+    SetTevStageParam(0, 0xb, 1, 1, 5, 0);
+    FlushChannelState();
 
     local[3] = (f32) *(s16 *) (rec + 0x18);
     local[1] = (f32) (s8) rec[0x1d];
@@ -276,7 +276,7 @@ void DrawWidgetGlyphGrid(void *self, void *fontAtlasArg, void *table) {
         local[1] += local[4];
     }
 
-    MaybeSetSlotOption(1, 1, 1);
+    SetSlotOption(1, 1, 1);
 }
 
 /**
@@ -477,7 +477,7 @@ extern u8 lbl_80250000[0x24];
  *     no stronger claim made).
  *
  * Sets up TEV stage 0 for a textured, vertex-colorless quad draw
- * (MaybeResetTevStage(0), 2x MaybeSetTevStageParam, MaybeFlushChannelState -
+ * (ResetTevStage(0), 2x SetTevStageParam, FlushChannelState -
  * real args confirmed via disasm), then issues ONE
  * `GXBegin(GX_QUADS, GX_VTXFMT0, nverts)` for the WHOLE mesh, where
  * `nverts = ((rows+1)/2) * ((cols+1)/2) * 4` (real formula confirmed via
@@ -514,8 +514,8 @@ extern u8 lbl_80250000[0x24];
  * genuine, behaviorally-exact structured C (real `for` loops + one shared
  * macro instead of 4 hand-copied unrolled blocks) rather than a literal
  * transliteration of retail's own instruction-for-instruction unrolling.
- * raw_bytes_match confirms the ENTIRE prologue, both MaybeSetTevStageParam
- * calls, MaybeFlushChannelState, the real nverts formula, and the GXBegin
+ * raw_bytes_match confirms the ENTIRE prologue, both SetTevStageParam
+ * calls, FlushChannelState, the real nverts formula, and the GXBegin
  * call itself are byte-identical to retail (every relocation/callee up
  * through +0xb4 matches) - real behavior (vertex count, position/texcoord
  * values, draw order, which atlas table row each row-band uses) is fully
@@ -543,10 +543,10 @@ void DrawWidgetBoxMesh(void *self) {
     s32 rowLimit;
     s32 row;
 
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+    FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, nverts);
 
@@ -657,7 +657,7 @@ void fn_800BA7E8(void *arg0, u32 arg1, s32 arg2) {
  * `bl` callers scattered across a wide address range (0x800452C8 onward) - a
  * generic, widely-used utility, not tied to any one subsystem.
  */
-void MaybeStoreDualSlotValue(void *ctx, u32 value) {
+void StoreDualSlotValue(void *ctx, u32 value) {
     u32 *slot = (u32 *) ctx;
 
     if (slot[0xC] != 0) {
@@ -734,7 +734,7 @@ extern const char lbl_8029EDD8[5]; /* "%.3f" */
  *     rewinds the cursor by 1 (so it re-hits this same NUL forever) the
  *     first time, or (once already marked, or once the caller's own
  *     `flags & 0xf70` is set) also handles a row/column overflow check
- *     (playing UI sound 0x181 via MaybePlayUISound if +0x12 > +0x14) and
+ *     (playing UI sound 0x181 via PlayUISound if +0x12 > +0x14) and
  *     NULLs out +0x30.
  *   - 0x0b: a "wait for the caller's own `flags & 0x340`" gate control
  *     code - stalls (rewinds 1 byte and returns immediately) until that
@@ -864,7 +864,7 @@ L_800BA8D8:
             if (self[0x12] > self[0x14]) {
                 *(u16 *) (self + 0x20) |= 0x200;
             }
-            MaybePlayUISound(0x181);
+            PlayUISound(0x181);
             goto L_800BA964;
         }
     }
@@ -1210,10 +1210,10 @@ void AdvanceHistoryRing(void *ctx) {
  * texture id and calls `BindTextTexture(texId)` (game/
  * MessageTextureCache.c - the project's own real, already-landed message/
  * glyph-texture binder), sets `SetRenderOption(RENDER_OPTION_..=0x18,
- * 1)`, resets tev stage 0 (`MaybeResetTevStage(0)`), configures 2 tev
- * stages (`MaybeSetTevStageParam(0,9,1,1,3,0)` /
- * `MaybeSetTevStageParam(0,0xd,1,1,3,0xe)`), calls
- * `MaybeFlushChannelState()`, then `DrawQuad(&literalTexturedRect, 1)`
+ * 1)`, resets tev stage 0 (`ResetTevStage(0)`), configures 2 tev
+ * stages (`SetTevStageParam(0,9,1,1,3,0)` /
+ * `SetTevStageParam(0,0xd,1,1,3,0xe)`), calls
+ * `FlushChannelState()`, then `DrawQuad(&literalTexturedRect, 1)`
  * (game/DrawQuad.h's real 2-arg (TexturedRect*, s16 depth) signature,
  * matched exactly by the call's own register setup) against a hardcoded
  * literal rect at 0x8017C4D8. In short: this specific caller configures
@@ -1299,7 +1299,7 @@ void ToggleRecordFlagAndTeardown(WidgetRecord *arg0) {
         arg0->flags = flags | 0x1000;
         arg0->phase = 0.0f;
         arg0->rate = 2.0f;
-        MaybePlayUISound(0x183);
+        PlayUISound(0x183);
     }
 }
 
@@ -1352,7 +1352,7 @@ void FreeRecordHeapBuffers(WidgetRecord *arg0) {
  * widget record manager `g_widgetRecordManager` - the real callee behind every
  * "AllocWidgetRecord-allocated UI widget" reference already documented
  * project-wide (game/CharacterSelectState.c, game/SaveSlotSelectState.c,
- * game/MaybeInitSaveScreenState.c, game/MaybeUpdateCourseSelectSelection.c,
+ * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
  * game/UpdateAttractModeDialogPhase.c, game/fn_8006F690.c, and the 2
  * table-driven actor-event callers game/ActorEventHandlerCluster_80135220.c /
  * game/ActorEventLowOpCluster_80135394.c).

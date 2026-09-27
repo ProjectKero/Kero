@@ -27,25 +27,25 @@ extern FontAtlasContext *g_activeFontAtlas;
  * @note Match: 100% (fuzzy)
  *
  * The text-specific render-state prep called right before DrawText in
- * MaybeDrawLanguageSelectMenu: looks up a cache slot via
+ * DrawLanguageSelectMenu: looks up a cache slot via
  * GetTextureCacheSlot (given the render-state's +0x1168 field and the
  * active text context's texture ID) and invalidates it (-1), then configures
  * 3 Tev stages and re-binds the active text texture. The Tev values here
  * match game/Message.c's own text-setup block exactly -
- * MaybeDrawLanguageSelectMenu's own inline Tev setup (for its background
+ * DrawLanguageSelectMenu's own inline Tev setup (for its background
  * quads) legitimately differs, since it's a separate draw pass, not the same
  * setup with a bug (see that file's own comment on
- * MaybeDrawFullscreenGradientQuad/this function).
+ * DrawFullscreenGradientQuad/this function).
  */
-void MaybeBindTextRenderState(void) {
+void BindTextRenderState(void) {
     FontAtlasContext *ctx = g_activeFontAtlas;
     s32 *slot = (s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, (s32) ctx->textureId);
 
     *slot = -1;
 
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeSetTevStageParam(0, 0xB, 1, 0, 1, 0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    SetTevStageParam(0, 0xB, 1, 0, 1, 0);
 
     BindTextTexture((s32) ctx->textureId);
 

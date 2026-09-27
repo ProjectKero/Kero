@@ -5,13 +5,13 @@
 
 /* `g_hubTransitionHandlers` (.data:0x80166658, a 10-entry function-pointer
  * table found via a raw pointer scan of .data - NOT the language menu
- * despite `MaybeHubTransitionFirstBoot` calling `SetLanguageStringTables`
+ * despite `HubTransitionFirstBoot` calling `SetLanguageStringTables`
  * below) is the real per-item "phase" dispatcher for state 0's loading/hub
- * screen (see `MaybeUpdateLoadingScreenState`, .text:0x80024D28, not yet
+ * screen (see `UpdateLoadingScreenState`, .text:0x80024D28, not yet
  * ported to real C): each frame it reads a byte holding the current phase
  * index (0-9), calls `g_hubTransitionHandlers[phase](item, ...)`, and moves
- * to whatever phase the handler returns (-1 = stay). `MaybeInitLoadingScreenState`
- * seeds the very first item's phase to 7 (`MaybeHubTransitionEntry`,
+ * to whatever phase the handler returns (-1 = stay). `InitLoadingScreenState`
+ * seeds the very first item's phase to 7 (`HubTransitionEntry`,
  * .text:0x80025874, not yet ported - loads a shared LZ asset archive and
  * picks the phase to enter next based on `g_prevGameStateIndex`: -1 (first
  * boot) -> phase 0, 16/Attract Mode or 19/Hole Preview -> phase 2/4
@@ -52,13 +52,13 @@
  * (`LogoState`/the router in game/LogoState.c), which then reads back the
  * exact `lbl_8029C070`/`lbl_8029C090` this function just wrote to pick the
  * real destination. `lbl_8029C090 = 1` is set in EXACTLY this one place in
- * the whole game, so `MaybeUpdateLogoState`'s own switch routing to state
+ * the whole game, so `UpdateLogoState`'s own switch routing to state
  * 0x10 (`GAME_STATE_ATTRACT_MODE`) happens ONLY when the idle-timeout/
  * quick-start chain above ran - never from a deliberate "Start a game".
  *
  * RESOLVED 2026-09-05, RENAMED+CONFIRMED 2026-09-10 (decompiled
- * MaybeInitLevelStateAttractMode, MaybeUpdateLevelStateAttractMode,
- * MaybeExitLevelStateAttractMode - see game/LevelStateAttractMode.c/
+ * InitLevelStateAttractMode, UpdateLevelStateAttractMode,
+ * ExitLevelStateAttractMode - see game/LevelStateAttractMode.c/
  * LevelStateUpdateAttractMode.c/LevelStateExitAttractMode.c, and
  * include/game/GameState.h's own updated enum comment for the full
  * writeup, now including the user's own 2026-09-10 confirmation from
@@ -82,14 +82,14 @@
  * dispatch), not anything Attract-Mode-specific or match-level. This
  * conclusion is now closed, not just the best-supported reading. */
 
-/* Phase 0 (`MaybeRunHubTransitionLoadSequence`, .text:0x80024858, not yet
+/* Phase 0 (`RunHubTransitionLoadSequence`, .text:0x80024858, not yet
  * ported - the phase entered on a genuine first boot, per
- * `MaybeHubTransitionEntry` above) was investigated as a language-menu
+ * `HubTransitionEntry` above) was investigated as a language-menu
  * candidate and RULED OUT: its own internal 15-step sub-state machine
  * (switched on the item's OWN byte 2, a second state var independent of
  * the outer phase index here) reconstructs to 2 distinct steps repeated in
  * a group of 5 - each step just re-runs the same `SetScreenFadeOverlayThresholds`/
- * `SetScreenFadeOverlayEasingType` overlay setup `MaybeInitLoadingScreenState`
+ * `SetScreenFadeOverlayEasingType` overlay setup `InitLoadingScreenState`
  * itself already runs (same globals: `g_screenFadeOverlay`, the `kFadeColorOpaqueBlack`/
  * `kFadeColorTransparentBlack` fade colors), or waits for that fade's
  * elapsed/duration timer to complete before advancing. No pad/button reads
@@ -125,15 +125,15 @@
  * findable via string search). See kero_mainloop_exoskeleton memory for
  * the full trail.
  *
- * Phase 1 (`MaybeHubTransitionForwardToConfirm`,
+ * Phase 1 (`HubTransitionForwardToConfirm`,
  * game/HubTransitionForwardToConfirm.c) is a trivial unconditional
  * `return 2` - immediately forwards to phase 2 (`ConfirmMainMenuSelection`'s
  * post-confirm delay). Like phase 5, no `return 1` has been found anywhere
- * in phases 0/2/3/6/7/8/9 or the outer `MaybeInit/Update/ExitLoadingScreenState`
+ * in phases 0/2/3/6/7/8/9 or the outer `Init/Update/ExitLoadingScreenState`
  * trio, so its own entry point is still unconfirmed - it may be dead code,
  * or reached from phase 0's still-unported internal sub-state machine.
  *
- * Phase 4 (`MaybeUpdateSoundOptionsMenu`, game/OptionsMenu.c,
+ * Phase 4 (`UpdateSoundOptionsMenu`, game/OptionsMenu.c,
  * .text:0x80023A8C) is the REAL interactive Options menu - CONFIRMED, not
  * a title/logo screen of any kind. Its 5 selectable rows read/write
  * `g_gameSettings.bgmVolume`/`seVolume`/`controllerType` directly (an exact
@@ -144,7 +144,7 @@
  * toggle is now known WRONG about its storage location, though not about
  * its identity). Reachable 2 confirmed ways: from `UpdateMainMenuState`
  * (phase 3)'s own back-button-on-"Options" path, and directly from
- * `MaybeHubTransitionEntry` (phase 7) when resuming the hub from a paused
+ * `HubTransitionEntry` (phase 7) when resuming the hub from a paused
  * Hole Preview (state 19/0x13) - and its OWN exit logic cross-confirms
  * that 2nd path independently: pressing the confirm button always exits
  * to phase 3 (main menu), but pressing back checks
@@ -153,19 +153,19 @@
  * through to the main menu.
  * See game/OptionsMenu.h for the full struct/field writeup.
  *
- * Phase 5 (`MaybeHubTransitionAwaitSaveSlotSelectLoad`,
+ * Phase 5 (`HubTransitionAwaitSaveSlotSelectLoad`,
  * game/HubTransitionAwaitSaveSlotSelectLoad.c) is a ScreenFadeOverlay
  * non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER) - once its
  * elapsed/duration timer completes, it queues a transition to
  * `g_gameStates` index 11 or 21 (`GAME_STATE_SAVE_SLOT_SELECT`/
  * `GAME_STATE_SAVE_SLOT_DELETE`, selected by the hub item's own byte 3;
  * both indices hold byte-identical init/update/exit function pointers -
- * `MaybeInitSaveSlotSelectState`/`MaybeUpdateSaveSlotSelectState`/`MaybeExitSaveSlotSelectState`,
+ * `InitSaveSlotSelectState`/`UpdateSaveSlotSelectState`/`ExitSaveSlotSelectState`,
  * confirmed via a raw dump of the g_gameStates table itself, not a name
  * coincidence) - RESOLVED 2026-09-05: this phase's real job is "show the
  * PLAY WHICH GAME? save-slot-select screen after this load finishes", not
  * playing a movie - see game/SaveSlotSelectDraw.c's own top comment
- * (MaybeDrawSaveSlotSelectScreen/MaybeDrawSaveSlotBox, the real draw
+ * (DrawSaveSlotSelectScreen/DrawSaveSlotBox, the real draw
  * routines this state's own update function calls) and include/game/
  * SaveSlotSelectState.h for the full writeup. Not a title screen either
  * (it's mid-game, gated behind the shared ScreenFadeOverlay non-visual
@@ -189,7 +189,7 @@
  * Phase 9 of g_hubTransitionHandlers: an always-idle placeholder ("stay in
  * place", never used as an entry phase by anything found so far).
  */
-s32 MaybeHubTransitionIdle(void) {
+s32 HubTransitionIdle(void) {
     return -1;
 }
 
@@ -199,13 +199,13 @@ s32 MaybeHubTransitionIdle(void) {
  * @note Match: 100% (fuzzy)
  *
  * Phase 6 of g_hubTransitionHandlers: runs exactly once on a genuine first
- * boot (`g_prevGameStateIndex == -1`, via `MaybeHubTransitionEntry`'s
+ * boot (`g_prevGameStateIndex == -1`, via `HubTransitionEntry`'s
  * phase-0 path - the chain isn't fully traced from 0 to 6 yet). Sets a
  * byte flag and the default language, then returns to phase 7 (the same
  * "waiting" entry state) - a one-time default-language bootstrap, not a
  * menu selection itself.
  */
-s32 MaybeHubTransitionFirstBoot(void) {
+s32 HubTransitionFirstBoot(void) {
     g_gameSettings.language = GAME_LANGUAGE_ENGLISH;
 
     SetLanguageStringTables(GAME_LANGUAGE_ENGLISH);

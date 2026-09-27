@@ -2,7 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include "game/GetLanguage.h"
-#include "game/MaybeFormatLangSuffixedFilename.h"
+#include "game/FormatLangSuffixedFilename.h"
 #include "game/StreamBuffer.h"
 
 extern u8 lbl_8029C870;          /* bitmask of the 4 in-use slots below, see game/GameSystem.c (zeroed there at boot) */
@@ -45,7 +45,7 @@ extern u8 lbl_802985C0[0x2180];  /* 4 StreamBuffer slots (0x860 each) - see game
  *
  * UPDATED once DVDOpen's real signature was confirmed (see
  * dolphin/dvd/dvdfs_3.c): it returns real BOOL (TRUE/FALSE), not a
- * pointer - the previous `MaybeFindStreamFileInfo(...) == NULL` comparison
+ * pointer - the previous `FindStreamFileInfo(...) == NULL` comparison
  * against the wrong void*-returning placeholder signature explained the
  * `cmpwi`-vs-`cmplwi` residual noted here previously. Re-verified via
  * objdiff-cli after the fix: real_diffs 11/60 instructions (96.4% match),
@@ -59,7 +59,7 @@ StreamBuffer *OpenDvdAudioStream(void *desc, char *mode) {
     StreamBuffer *slot;
     s32 slotIndex;
 
-    MaybeFormatLangSuffixedFilename(filename, *(const char **) desc);
+    FormatLangSuffixedFilename(filename, *(const char **) desc);
 
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         if (!((1 << slotIndex) & lbl_8029C870)) {

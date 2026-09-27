@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Real return type is s32, not void - game/MaybeStartHitReaction.c's own
+/* Real return type is s32, not void - game/StartHitReaction.c's own
  * verified-matching caller stores the return value into a real field
  * (sub->0x2C). game/FinishHitReaction.c/game/ObjectTriggerCheck.c just
  * discard it, which compiles identically either way. */

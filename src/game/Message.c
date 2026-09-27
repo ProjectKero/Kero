@@ -18,15 +18,15 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
  * @note Match: 74.39% (fuzzy)
  *
  * NOT static despite the local-looking name - CONFIRMED called cross-TU
- * from game/MaybeInitTextRenderState.c's own real disasm (`bl
- * MaybeDrawGlyphQuads` resolves to this exact address, symbols.txt), a
+ * from game/InitTextRenderState.c's own real disasm (`bl
+ * DrawGlyphQuads` resolves to this exact address, symbols.txt), a
  * genuine wrong-linkage bug in this file's original port, fixed here.
  * See DrawTextLine/DrawTextLineById below for this cluster's own
  * "measure, set up GX state, then emit quads" callers, and game/
  * DrawTextGlyphs.c's DrawGlyphQuadsForAtlas for the explicit-atlas
  * sibling that does its own GX setup instead of relying on the caller.
  */
-void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
+void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
     union {
         s32 i;
         u8 b[4];
@@ -35,7 +35,7 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
     f32 curX;
     s32 i;
 
-    MaybeFlushChannelState();
+    FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
 
     color.i = colorInt;
@@ -78,9 +78,9 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
  * glyphs resulted - binds the active font atlas's texture, sets up the
  * shared 2-channel/TEV glyph-rendering state (same setup as
  * DrawTextLineById below), and emits the glyph quads via
- * MaybeDrawGlyphQuads at (x,y) with `colorInt`. `size` (0x12 at every
+ * DrawGlyphQuads at (x,y) with `colorInt`. `size` (0x12 at every
  * call site) is converted to
- * float and forwarded as MaybeDrawGlyphQuads's `fc` argument, which that
+ * float and forwarded as DrawGlyphQuads's `fc` argument, which that
  * function's own body never reads - real purpose (if any) unconfirmed.
  *
  * NonMatching by 1 real relocation: the s32->f32 casts on x/y/size all
@@ -105,11 +105,11 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
         BindTextTexture((s32) g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
-        MaybeResetTevStage(0);
-        MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-        MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-        MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        MaybeDrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, (f32) size);
+        ResetTevStage(0);
+        SetTevStageParam(0, 9, 1, 1, 4, 0);
+        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, (f32) size);
     }
 }
 
@@ -120,7 +120,7 @@ void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt) {
  *
  * Same as DrawTextLine above but looks up its text via `textId`
  * (LayoutText's ID-based overload) instead of a raw string, and forwards
- * `params.unk0` (LayoutText's own output) as MaybeDrawGlyphQuads's unused
+ * `params.unk0` (LayoutText's own output) as DrawGlyphQuads's unused
  * `fc` argument instead of a caller-supplied value.
  *
  * NonMatching by the exact same 1-relocation int-to-double-bias-constant
@@ -138,11 +138,11 @@ void DrawTextLineById(s32 x, s32 y, void* textId, s32 colorInt) {
         BindTextTexture((s32) g_activeFontAtlas->textureId);
         SetChannelParams(0, 8, 1);
         SetChannelParams(2, 8, 1);
-        MaybeResetTevStage(0);
-        MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-        MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-        MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        MaybeDrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, params.unk0);
+        ResetTevStage(0);
+        SetTevStageParam(0, 9, 1, 1, 4, 0);
+        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        DrawGlyphQuads(count, glyphs, &params, colorInt, (f32) x, (f32) y, params.unk0);
     }
 }
 
@@ -205,17 +205,17 @@ void ResetFontAtlases(void) {
  * A near-identical pair: each flushes one half of the text ring buffer
  * (g_textStringData) - FlushTextRingSegment2 the [unk8,unkC) range,
  * FlushTextRingSegment1 the [unk4,unk8) range - via
- * MaybeFlushTextureCacheEntry, forwarding their own `entry`
+ * FlushTextureCacheEntry, forwarding their own `entry`
  * parameter through unmodified as its real 1st argument.
  */
 void FlushTextRingSegment2(void *entry) {
     RingBuffer* buf = g_textStringData;
     s32 start = buf->unk8;
-    MaybeFlushTextureCacheEntry(entry, (u8*) buf + start, buf->unkC - start, 0);
+    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->unkC - start, 0);
 }
 
 void FlushTextRingSegment1(void *entry) {
     RingBuffer* buf = g_textStringData;
     s32 start = buf->unk4;
-    MaybeFlushTextureCacheEntry(entry, (u8*) buf + start, buf->unk8 - start, 0);
+    FlushTextureCacheEntry(entry, (u8*) buf + start, buf->unk8 - start, 0);
 }

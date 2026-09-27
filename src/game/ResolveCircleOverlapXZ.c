@@ -11,9 +11,9 @@
 extern const f32 kSegmentIntersectZero;
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
- * MaybeComputeVec4Delta in game/fn_80025F50.c). Caller passes a
+ * ComputeVec4Delta in game/fn_80025F50.c). Caller passes a
  * pre-offset pointer for `b` so both reads line up at +0/+8. */
-static void MaybeComputeDeltaXZ(register f32 *dst, register void *a, register void *b) {
+static void ComputeDeltaXZ(register f32 *dst, register void *a, register void *b) {
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    f3, 0(a), 0, 0
@@ -29,7 +29,7 @@ static void MaybeComputeDeltaXZ(register f32 *dst, register void *a, register vo
 }
 
 /* point.xz = candXZ + delta.xz * scale (point.y left untouched) */
-static void MaybeApplyPushXZ(register void *point, register void *delta, register f32 scale, register void *candXZ) {
+static void ApplyPushXZ(register void *point, register void *delta, register f32 scale, register void *candXZ) {
     register f32 py;
 #ifdef __MWERKS__ // clang-format off
     ASM {
@@ -63,7 +63,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * response). Ground-plane only (Y forced to kSegmentIntersectZero/0.0f before the
  * distance call - ComputeDistance3D is a generic 3D-distance helper, every
  * caller in this cluster zeroes Y to get an XZ-only result, matching
- * SegmentIntersect2D/TestPointWithinScaledRadiusOfAabb/MaybeTestAabbAgainstFrustum's own ground-plane
+ * SegmentIntersect2D/TestPointWithinScaledRadiusOfAabb/TestAabbAgainstFrustum's own ground-plane
  * convention). `x`/`y` are per-call tuning values (push-radius grow and
  * Y-band grow respectively). Void - no return value in the real disasm.
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
@@ -71,7 +71,7 @@ static void MaybeApplyPushXZ(register void *point, register void *delta, registe
  * (confirmed via full instruction diff, including branch shapes for
  * every comparison) - the sole residual is `x`/`y` landing in f29/f30
  * instead of retail's f30/f31 (a non-volatile FP register-numbering
- * tie-break, same class as SegmentIntersect2D's/MaybeTestAabbAgainstFrustum's own
+ * tie-break, same class as SegmentIntersect2D's/TestAabbAgainstFrustum's own
  * documented cases; declaration-order swaps that fixed those didn't move
  * this one). Re-confirmed via a real decomp-permuter run (base score 3155,
  * 10,285 iterations, -j 20, genetic mode - the earlier "tooling snag" no
@@ -115,7 +115,7 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
         if (py + y > lo) {
             hi = lo + *(f32 *) (nested + 0x128);
             if (py < hi) {
-                MaybeComputeDeltaXZ(delta, pt, cand + 0x38);
+                ComputeDeltaXZ(delta, pt, cand + 0x38);
                 delta[1] = kSegmentIntersectZero;
 
                 dist = ComputeDistance3D(delta);
@@ -124,7 +124,7 @@ void ResolveCircleOverlapXZ(s32 count, void *array, f32 x, f32 y, void *self, vo
                 if (dist < combined) {
                     pushFactor = combined / dist;
 
-                    MaybeApplyPushXZ(pt, delta, pushFactor, cand + 0x38);
+                    ApplyPushXZ(pt, delta, pushFactor, cand + 0x38);
                 }
             }
         }

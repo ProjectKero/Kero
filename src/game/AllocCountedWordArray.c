@@ -15,7 +15,7 @@ static inline s32 *AllocFromGameHeap(s32 size) {
     return GameHeapAlloc(size);
 }
 
-s32 *MaybeAllocCountedWordArray(s32 count) {
+s32 *AllocCountedWordArray(s32 count) {
     s32 size = count * 8 + 8;
     s32 *buf = AllocFromGameHeap(size);
 

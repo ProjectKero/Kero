@@ -10,7 +10,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c),
+ * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
  * entry 5 of its own 15-entry `g_saveScreenStateHandlers`
  * function-pointer dispatch table (indexed by `state->unk0`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded

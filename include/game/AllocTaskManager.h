@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *MaybeAllocTaskManager(s32 count);
+void *AllocTaskManager(s32 count);
 
 #endif

@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Address-contiguous sibling of game/SwitchAnimChannel.c/game/
- * MaybeGetAnimChannelDuration.c (same "anim" struct - `arg0`'s own +0x74
+ * GetAnimChannelDuration.c (same "anim" struct - `arg0`'s own +0x74
  * field). Reads `channelSet` as `anim`'s own +0xD0 field directly (no
  * further offset applied) - NOT the same object as SwitchAnimChannel's
  * own local "channelSet", which is instead a separately-computed bank

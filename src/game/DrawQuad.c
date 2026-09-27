@@ -14,7 +14,7 @@
  * DrawColoredQuad) but with 2 differences confirmed via direct disasm: (1)
  * `color` arrives as one packed 0xRRGGBBAA u32 (matching this project's
  * other packed-color call sites, e.g. game/SoundOptionsMenuDraw.c's own
- * fn_800BBE74/MaybeDrawFullscreenGradientQuad calls) instead of 4 separate
+ * fn_800BBE74/DrawFullscreenGradientQuad calls) instead of 4 separate
  * u8 args - confirmed by the real code storing it to its own stack slot
  * and reading it back one byte at a time (`lbz`) in R/G/B/A order; (2) the
  * rect's own x0/x1 and y0/y1 are both shifted by (dx,dy) before being

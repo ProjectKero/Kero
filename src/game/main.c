@@ -46,8 +46,8 @@ void PollForResetOrDiscError(s32 dvdState)
         if (!OSGetResetButtonState()) {
             g_resetInProgress = 1;
             if (!g_resetHandled) {
-                MaybeStopControllerMotors(1);
-                MaybeFlushControllerFlags();
+                StopControllerMotors(1);
+                FlushControllerFlags();
                 VIWaitForRetrace();
                 OSResetSystem(0, 0, 0);
             }
@@ -128,7 +128,7 @@ extern s32 g_frameUpdateSuspended;
  * time status returns to that. Every other status (BUSY/WAITING/
  * COVER_CLOSED/MOTOR_STOPPED/PAUSING/IGNORED/CANCELED) is a no-op poll.
  * This is exactly the mechanism MainLoop.c's own
- * MaybeShowDiscErrorMessage(-1) call depends on.
+ * ShowDiscErrorMessage(-1) call depends on.
  */
 void *DvdDriveStatusThreadMain(DvdDriveStatusThreadState *state) {
     s32 status;
@@ -217,7 +217,7 @@ void Nop_800AE5B0(void) {
  * g_frameStartRetraceCount store right after the g_retraceCount load,
  * absent from this compile entirely); adding it dropped the gap from
  * 119 to 91 raw_bytes_match diffs. */
-void MaybeShowDiscErrorMessage(s32 code) {
+void ShowDiscErrorMessage(s32 code) {
     int msgType;
     int i, id, counter;
     char* row;

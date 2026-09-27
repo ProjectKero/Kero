@@ -51,10 +51,10 @@
 
 #include "game/GameHeap.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/MaybeReleaseObjectPoolNodes.h"
+#include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
@@ -78,7 +78,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
-#include "game/MaybeCreateFadeTask.h"
+#include "game/CreateFadeTask.h"
 #include "game/fn_800ABFE0.h"
 #include "game/fn_80007C20.h"
 #include "game/fn_80008058.h"
@@ -162,7 +162,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
  * (`lbl_80164850` -> `lbl_80164860`, kind 2, easing type 2). Not yet split
  * out of its auto_ blob, so it has no match score.
  */
-void MaybeDismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
+void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
     extern const f32 lbl_8029C8C0;
     extern const f32 lbl_8029C8C4;
 
@@ -185,7 +185,7 @@ void MaybeDismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
  * target, aim, resolve the throw's score/combo, show a caption+SFX pair"
  * mini state machine family as THIS table (`lbl_8016E4BC`) - see that
  * file's own top comment for the ground-truth-disasm-confirmed per-slot
- * writeup (slot 8 = `MaybeTryClaimFlaggedSlot`/`MaybeTryClaimFlaggedSlot2`,
+ * writeup (slot 8 = `TryClaimFlaggedSlot`/`TryClaimFlaggedSlot2`,
  * slot 7/9 = per-throw score/combo resolve and land-wait, etc). StrokePlay's
  * own update dispatches through THIS table directly (ctx[0] indexes
  * `lbl_8016E4BC[ctx[0]]`, ALWAYS called with the SAME 3-arg
@@ -214,7 +214,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *
  * 1) Has the SAME "message pending" branch Champion's own update has
  *    (`ctx[0x8618] == 0` gates the full per-frame dispatch/gameplay tick,
- *    else a lighter `MaybeDismissLevelMessageOnStart` tail runs instead) - Attract Mode's own
+ *    else a lighter `DismissLevelMessageOnStart` tail runs instead) - Attract Mode's own
  *    update has NO such branch at all (see that file's own top comment).
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
@@ -254,7 +254,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * countdown at `ctx+0x778`/`ctx+0x8604`, `TickChannelApproachValues`,
  * `UpdateActiveWidgetRecords`/`UpdateActivePadTriggerPopupRecords` fed pad slot 0's own `trg` directly - NOT an
  * OR across every active player like Champion's own equivalent block -,
- * and the shadow-quantization `MaybeSplitFloatToInt` call) is otherwise
+ * and the shadow-quantization `SplitFloatToInt` call) is otherwise
  * structurally identical to Champion's/Attract Mode's own equivalent block.
  *
  * The draw path is Champion's OWN full draw path, not Attract Mode's
@@ -275,7 +275,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  *
- * NonMatching, 81.34% fuzzy. `fn_800062DC`/`MaybeDismissLevelMessageOnStart` (both
+ * NonMatching, 81.34% fuzzy. `fn_800062DC`/`DismissLevelMessageOnStart` (both
  * decompiled as real, separate functions earlier in this same file)
  * are bracketed with `#pragma dont_inline on`/`reset` (matching this
  * project's existing convention, e.g. dolphin/os/OSCacheInit.c) -
@@ -395,7 +395,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                 UpdateActivePadTriggerPopupRecords(trg0, lbl_8029E9D4);
             }
         } else {
-            MaybeDismissLevelMessageOnStart(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
+            DismissLevelMessageOnStart(ctx, *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC));
         }
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
@@ -420,7 +420,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         {
             s32 intPart;
             f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
-            *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
+            *(f32 *) (ctx + 0x860C) = -SplitFloatToInt(&intPart, shadow);
         }
     }
 
@@ -569,12 +569,12 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * (`+0xA4/+0xA8/+0xAC/+0xAE/+0xB0`, the SAME past-stride fields
  * game/GameState.h's own `PlayerRecord` comment flags) into
  * `g_levelTransitionParams`, tears the level down, and clears
- * `g_levelData` - same teardown sequence (`ForwardToMaybeSetDebugFlagByte0x4`,
- * `MaybeConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
- * `fn_800101E4`, `fn_8013FC1C`, `MaybeReleaseObjectPoolNodes`,
- * `MaybeResetScene`, the ambient-channel-7..4 sweep, `GameHeapFree`)
+ * `g_levelData` - same teardown sequence (`ForwardToSetDebugFlagByte0x4`,
+ * `ConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
+ * `fn_800101E4`, `fn_8013FC1C`, `ReleaseObjectPoolNodes`,
+ * `ResetScene`, the ambient-channel-7..4 sweep, `GameHeapFree`)
  * as Champion's own `ExitLevelState` and Attract Mode's own
- * `MaybeExitLevelStateAttractMode`.
+ * `ExitLevelStateAttractMode`.
  *
  * ONE confirmed real structural difference from BOTH of those siblings:
  * this function has NO finisher-list-driven rank copy at all. Champion's
@@ -682,8 +682,8 @@ void ExitLevelStateStrokePlay(void) {
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x34) = 0;
     *(s32 *) ((u8 *) &g_levelTransitionParams + 0x10) = 0;
 
-    ForwardToMaybeSetDebugFlagByte0x4();
-    MaybeConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
+    ForwardToSetDebugFlagByte0x4();
+    ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
     fn_8006D49C(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
@@ -701,8 +701,8 @@ void ExitLevelStateStrokePlay(void) {
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
-    MaybeResetScene(g_scene);
+    ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    ResetScene(g_scene);
 
     for (j = 7; j >= 4; j--) {
         StopAmbientTrack(j);
@@ -722,7 +722,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  * @note Match: 83.16% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
- * sibling of game/LevelStateAttractMode.c's own MaybeInitLevelStateAttractMode
+ * sibling of game/LevelStateAttractMode.c's own InitLevelStateAttractMode
  * (itself a sibling of Champion mode's InitLevelState): allocates and
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
@@ -735,7 +735,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  *
  * This state is reached as a genuine, DELIBERATE alternative to Champion
  * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
- * `game/LogoState.c`'s own real `MaybeUpdateLogoState` switches on
+ * `game/LogoState.c`'s own real `UpdateLogoState` switches on
  * `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
  * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the
@@ -759,7 +759,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
  *    per-scene sub-struct `fn_80134D70`/`fn_80134C74`'s own dispatch
  *    shape already reads elsewhere (see game/FinishHitReaction.c/
- *    game/MaybeUpdateWobbleSpring.c), allocated via
+ *    game/UpdateWobbleSpring.c), allocated via
  *    game/AllocCounted1068ByteArray.c's own 0x530-byte header + N*0x42C
  *    per-actor records - so this writes into a small fixed slot table
  *    inside that sub-struct's OWN header (index 0 of a `+0x4EC` array,
@@ -791,7 +791,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  *    a raw offset store), alongside the usual `ctx+0x7C` clear at the very
  *    end - Attract Mode's own init has no equivalent `ctx+0x11C` store.
  *    CORRECTED 2026-09-06: this bullet used to also claim
- *    `MaybeCreateFadeTask()`/`ctx+0x2A4` was StrokePlay-exclusive - it is
+ *    `CreateFadeTask()`/`ctx+0x2A4` was StrokePlay-exclusive - it is
  *    NOT; that was a real bug in game/LevelStateAttractMode.c (a whole
  *    missing call, now fixed there too, see that file's own top comment) -
  *    both states genuinely call it.
@@ -802,11 +802,11 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
- * arguments), the `MaybeResetScene`/`AllocActor(3,0,-1)`/
+ * arguments), the `ResetScene`/`AllocActor(3,0,-1)`/
  * `fn_80007C20`/`fn_8006D57C`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
- * `MaybeResetScene(g_scene)` runs AFTER the heap alloc/memset/
+ * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
  * `ctx[0]=0` here (confirmed via disasm), whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
@@ -854,7 +854,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  * Remaining gap after these 3 fixes is a real, chased-but-unresolved
  * register-allocation tie-break: retail caches `g_scene` into ONE
  * callee-saved register (r28) for the WHOLE function (reused at
- * MaybeResetScene/fn_800AD458/InitObjectPoolNodes/fn_800ABFE0/
+ * ResetScene/fn_800AD458/InitObjectPoolNodes/fn_800ABFE0/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
  * the 2 `->0x44` field reads (WriteS16RecordFields/fn_80134D70's args) - reproduced
  * here via a local `scene` variable read at the same early point in
@@ -888,8 +888,8 @@ void InitLevelStateStrokePlay(void) {
     memset(ctx, 0, 0x86B0);
     ctx[0] = 0;
 
-    MaybeResetScene(scene);
-    MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
+    ResetScene(scene);
+    SetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
@@ -1026,7 +1026,7 @@ void InitLevelStateStrokePlay(void) {
     /* BUG FIX: was a truncating `ctx[0x2A0] = (u8) ...` byte store - real
      * disasm shows `stw r3, 0x2a0(r27)`, a full 32-bit word store. */
     *(s32 *) (ctx + 0x2A0) = fn_80050788();
-    *(void **) (ctx + 0x2A4) = MaybeCreateFadeTask();
+    *(void **) (ctx + 0x2A4) = CreateFadeTask();
 
     {
         void *actorObj;

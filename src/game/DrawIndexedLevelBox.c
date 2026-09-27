@@ -10,7 +10,7 @@
 #include "game/GameStates_3.h"
 #include "game/SharedConstants.h"
 
-/* game/MaybeFlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
+/* game/FlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 /* game/GetIndirectArrayField0x8.c's own extern */
 
 /**
@@ -38,10 +38,10 @@ void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
     }
 
     BindTextTexture(GetIndirectArrayField0x8(8));
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
 
     DrawFloatUvRectQuad(&lbl_801662F8[a], lbl_8029C9AC);
 }

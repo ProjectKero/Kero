@@ -43,8 +43,8 @@
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameHeap.h"
-#include "game/MaybeReleaseObjectPoolNodes.h"
-#include "game/MaybeResetScene.h"
+#include "game/ReleaseObjectPoolNodes.h"
+#include "game/ResetScene.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -66,10 +66,10 @@
  * `g_gameStates[GAME_STATE_SHOP].update` (game/GameState.h). Was a
  * completely unclaimed gap (no splits.txt/configure.py entry at all)
  * before this pass; split into its own file (address non-contiguous with
- * MaybeInitShopState/MaybeExitShopState, game/ShopState.c) - same
+ * InitShopState/ExitShopState, game/ShopState.c) - same
  * convention as game/PicwickState_2.c's own UpdatePicwickState.
  *
- * `arg` is forwarded UNCHANGED to `MaybeUpdateShopMenuGrid(lbl_8029C0D0,
+ * `arg` is forwarded UNCHANGED to `UpdateShopMenuGrid(lbl_8029C0D0,
  * arg)` (game/ShopMenuGrid.c/game/ShopMenuGrid.h) - confirmed via direct
  * disasm (`mr r4, r3` happens before anything else touches r3/r4), the
  * exact "state-block + caller's own arg" forwarding convention
@@ -79,15 +79,15 @@
  * "hide/suppress this frame's own draw" gate - purpose beyond that
  * unconfirmed) is zero, this function ALSO does the Shop screen's own
  * real per-frame DRAW: resets/binds text render state, paints a solid
- * fullscreen overlay quad (`MaybeDrawFullscreenGradientQuad` called with
+ * fullscreen overlay quad (`DrawFullscreenGradientQuad` called with
  * the SAME color for both arguments, so not really a gradient here),
  * calls 2 further draw helpers, both taking just `ctx` - `fn_80065680`
  * (game/fn_80065680.c, a bundle of highlight-glow panels + 2 numeric HUD
  * readouts, left unnamed - see that file's own comment) and
- * `MaybeDrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
+ * `DrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
  * notification badges) - draws 2 text labels (`DrawMultilineText`),
  * rebinds a texture via
- * `MaybeEnableBlendingB`/
+ * `EnableBlendingB`/
  * `BindTextTexture`, and finally spawns a rotating background quad via
  * the still-unclaimed `fn_800A4DDC` (real 10-arg signature - entry pointer
  * + 8 SinCosPoly-rotated corner coordinates + 1 scale float - see that
@@ -98,7 +98,7 @@
  * call-site misattributions found and fixed by hand in the honest-first-cut
  * pass: `SetFontAtlas` guessed a bogus 2nd arg (real signature is 1-arg,
  * `game/Message.h` - the 2nd register m2c grabbed is just a leftover live
- * value, never read by the real function); `MaybeEnableBlendingB` guessed 2
+ * value, never read by the real function); `EnableBlendingB` guessed 2
  * bogus args (real signature is 0-arg, TRUE 100% elsewhere - see
  * game/SetTevPresetA.c - the 2 registers m2c grabbed are only used to
  * compute `BindTextTexture`'s own real argument, unrelated to this call).
@@ -153,7 +153,7 @@
  * Register-tiebreak playbook) - none are logic/structure bugs:
  * (a) TWO remaining call sites (the `tab`/`itemTabByte` byte lookup near the
  * top, and the `itemField8`/`BindTextTexture` double-indirection near
- * `MaybeEnableBlendingB`) still derive a pointer as `base + scaledIndex` and then
+ * `EnableBlendingB`) still derive a pointer as `base + scaledIndex` and then
  * dereference it at a small nonzero constant offset. Retail materializes a
  * real intermediate pointer (`add rX,base,idx`) and does a plain
  * immediate-offset load (`lwz`/`lbz`); this compile's -O4 instead folds
@@ -179,7 +179,7 @@
  * A permuter run scoped to just this function is the reasonable next step
  * for (a)/(b), not further hand permutation.
  */
-void MaybeUpdateShopState(s32 arg) {
+void UpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
     extern s32 g_frameUpdateSuspended;   /* real, project-wide "suppress this frame's draw" gate - purpose beyond that unconfirmed */
     extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
@@ -189,7 +189,7 @@ void MaybeUpdateShopState(s32 arg) {
     f32 angleScale;
     f32 sumA, sumB;
 
-    MaybeUpdateShopMenuGrid(ctx, arg);
+    UpdateShopMenuGrid(ctx, arg);
 
     if (g_frameUpdateSuspended == 0) {
         f32 cosRaw, sinRaw;
@@ -200,9 +200,9 @@ void MaybeUpdateShopState(s32 arg) {
 
         ResetRenderState();
         SetTextRenderState();
-        MaybeDrawFullscreenGradientQuad(0x5DA4FFFF, 0x5DA4FFFF);
+        DrawFullscreenGradientQuad(0x5DA4FFFF, 0x5DA4FFFF);
         fn_80065680(ctx);
-        MaybeDrawShopGridBadges(ctx);
+        DrawShopGridBadges(ctx);
 
         /* SetFontAtlas's own real signature is 1-arg (game/Message.h) -
          * `item` below is a real, but DEAD, 2nd argument at this call
@@ -230,11 +230,11 @@ void MaybeUpdateShopState(s32 arg) {
         SetTextRenderState();
 
         itemField8 = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[4])->param2].shape;
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
-        MaybeSetTevPresetB(1);
+        SetTevPresetB(1);
 
         angleScale = (M2C_FIELD(ctx, u8 *, 0) < 5) ? 9999.0f : 1.0f;
         SinCosPoly(&sinRaw, &cosRaw, M2C_FIELD(ctx, f32 *, 0xA8));
@@ -278,18 +278,18 @@ void MaybeUpdateShopState(s32 arg) {
  * @note Match: 91.03% (fuzzy)
  *
  * The Shop screen's (game state 5) real per-frame update core - called
- * directly from `MaybeUpdateShopState` (game/ShopStateUpdate.c) as
- * `MaybeUpdateShopMenuGrid(lbl_8029C0D0, arg)`, the exact same
+ * directly from `UpdateShopState` (game/ShopStateUpdate.c) as
+ * `UpdateShopMenuGrid(lbl_8029C0D0, arg)`, the exact same
  * "state-block + caller's own arg" convention `UpdatePicwickState`
  * uses to forward to its own real update function (`UpdatePicwickScreenFrame`) - see
  * game/PicwickState_2.c. CONFIRMED (not just guessed) once
- * MaybeUpdateShopState itself was decompiled this pass: its own real
+ * UpdateShopState itself was decompiled this pass: its own real
  * disasm does exactly `r3 = r4 = lbl_8029C0D0; r4 = <own incoming arg>;
- * bl MaybeUpdateShopMenuGrid`, matching this file's signature verbatim.
+ * bl UpdateShopMenuGrid`, matching this file's signature verbatim.
  * NOT unclaimed/unreferenced: this was a completely unclaimed 0x16FC-byte
  * gap in splits.txt (no Object() at all) before this pass, found only by
  * disassembling the raw retail bytes directly and locating its own `bl`
- * from `MaybeUpdateShopState`.
+ * from `UpdateShopState`.
  *
  * `arg1` (the outer `for (playerIndex = 0; playerIndex < arg1; playerIndex++)`
  * bound) is a per-active-controller count: player 0 re-reads the cached
@@ -479,7 +479,7 @@ void MaybeUpdateShopState(s32 arg) {
  * game/sweep_data/sweep_data_8016A5F8.c's `jumptable_8016BBCC`, is
  * independently confirmed correct).
  */
-void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
+void UpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s32 g_gameStateFlags;
     extern s16 g_nextGameStateIndex;
     extern s8 lbl_8029C0C4;
@@ -595,11 +595,11 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
         switch (mode) {
         case SHOP_GRID_MODE_IDLE: /* idle - awaiting input */
             if (inputBits & PAD_BUTTON_B) {
-                MaybePlayUISound(0x17B);
+                PlayUISound(0x17B);
                 g_nextGameStateIndex = GAME_STATE_COURSE_SELECT;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             } else if (inputBits & PAD_BUTTON_X) {
-                MaybePlayUISound(0x187);
+                PlayUISound(0x187);
                 lbl_8029C0C4 = 1;
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_PICWICK;
@@ -613,39 +613,39 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                     M2C_FIELD(arg0, f32 *, 0x310) = 0.0f;
                     SwitchAnimChannel(M2C_FIELD(arg0, void **, 0x700), 3);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             } else {
                 if (inputBits & PAD_BUTTON_UP) {
                     if (M2C_FIELD(arg0, u8 *, 2) != 0 && M2C_FIELD(arg0, u8 *, 3) == 0) {
                         M2C_FIELD(arg0, u8 *, 2) = 0;
-                        MaybePlayUISound(0x184);
+                        PlayUISound(0x184);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_DOWN) {
                     if (M2C_FIELD(arg0, u8 *, 2) == 0 && M2C_FIELD(arg0, u8 *, 3) == 0) {
                         M2C_FIELD(arg0, u8 *, 2) = 1;
-                        MaybePlayUISound(0x184);
+                        PlayUISound(0x184);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_LEFT) {
                     if (M2C_FIELD(arg0, u8 *, 1) != 0) {
                         M2C_FIELD(arg0, u8 *, 1) = M2C_FIELD(arg0, u8 *, 1) - 1;
-                        MaybePlayUISound(0x184);
+                        PlayUISound(0x184);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
                 if (inputBits & PAD_BUTTON_RIGHT) {
                     if (M2C_FIELD(arg0, u8 *, 1) < 2) {
                         M2C_FIELD(arg0, u8 *, 1) = M2C_FIELD(arg0, u8 *, 1) + 1;
-                        MaybePlayUISound(0x184);
+                        PlayUISound(0x184);
                     } else {
-                        MaybePlayUISound(0x17C);
+                        PlayUISound(0x17C);
                     }
                 }
             }
@@ -656,7 +656,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             } else {
                 u32 price = M2C_FIELD(g_currentSaveSlot, u32 *, 0x70);
                 if (M2C_FIELD(arg0, u32 *, 4) > price) {
-                    MaybePlayUISound(0x42);
+                    PlayUISound(0x42);
                     M2C_FIELD(arg0, u32 *, 4) = M2C_FIELD(arg0, u32 *, 4) - 0x64;
                     M2C_FIELD(arg0, f32 *, 0x30C) = 0.06666667f;
                 } else {
@@ -673,7 +673,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - 0.033333335f;
                 if (M2C_FIELD(arg0, f32 *, 0x30C) <= 0.0f) {
-                    MaybePlayUISound(0x3F);
+                    PlayUISound(0x3F);
                 }
             } else {
                 /* retail loads 0.03f ONCE (for the `< threshold`
@@ -739,7 +739,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
                 M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) - M2C_FIELD(arg0, f32 *, 0x310);
                 M2C_FIELD(arg0, u8 *, 0) = SHOP_GRID_MODE_UNKNOWN_4;
                 M2C_FIELD(arg0, f32 *, 0x310) = 0.0f;
-                MaybePlayUISound(0x46);
+                PlayUISound(0x46);
             }
             M2C_FIELD(arg0, f32 *, 0x314) = M2C_FIELD(arg0, f32 *, 0x314) + 1.2f;
             M2C_FIELD(arg0, f32 *, 0x2F4) = M2C_FIELD(arg0, f32 *, 0x2F4) + M2C_FIELD(arg0, f32 *, 0x314);
@@ -1178,7 +1178,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
 }
 
 /* Opaque-white overlay color whose alpha is a slot's cursor-highlight
- * easing byte (ctx+0xE4..; see MaybeUpdateShopMenuGrid). Retail repeats
+ * easing byte (ctx+0xE4..; see UpdateShopMenuGrid). Retail repeats
  * this at every call site; as a macro its constants are pooled where it's
  * used, matching retail's pool order (a helper function pools them where
  * it is defined). */
@@ -1190,9 +1190,9 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
  * @note Match: 88.61% (fuzzy)
  *
  * The Shop screen's (game state 5) second per-frame draw helper - called
- * from MaybeUpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
+ * from UpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
  * right after the fullscreen gradient overlay and right before
- * MaybeDrawShopGridBadges (game/ShopGridBadgeDraw.c, was fn_8006631C), `ctx` being the same shop state
+ * DrawShopGridBadges (game/ShopGridBadgeDraw.c, was fn_8006631C), `ctx` being the same shop state
  * block (lbl_8029C0D0) used throughout this whole subsystem. Was a
  * completely unclaimed 0xC9C-byte gap before this pass. Real structure
  * confirmed via direct disasm (build/GKREB2/asm/auto_01_80065680_text.s)
@@ -1201,7 +1201,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
  *
  *  1. Binds the currently-selected item's texture (the exact same
  *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
- *     MaybeUpdateShopState's own draw path just did - real mechanism
+ *     UpdateShopState's own draw path just did - real mechanism
  *     confirmed identical, not guessed) then draws a scrolling 10x6 grid
  *     of the SAME small atlas quad (`lbl_8016B75C[0]`), whose screen
  *     position depends on both the grid cell AND `ctx->0xB8` (a float
@@ -1245,7 +1245,7 @@ void MaybeUpdateShopMenuGrid(void *arg0, s32 arg1) {
  *     the money total, confirming this is a matching animated count-up
  *     readout, not a coincidence. The same 3 byte offsets are also
  *     reused as plain boolean "category has >=1" gates (not 2-digit
- *     numbers) by game/ShopGridBadgeDraw.c's own MaybeDrawShopGridBadges
+ *     numbers) by game/ShopGridBadgeDraw.c's own DrawShopGridBadges
  *     - see that file's own comment. Real-world label for what a
  *     "category" represents (materials? collectible sets?) is still not
  *     confirmed; only the counter mechanism is.
@@ -1280,9 +1280,9 @@ void fn_80065680(void *ctx) {
         item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
 
     /* Scrolling 10x6 background grid, same small atlas quad every cell. */
     for (row = 0; row < 10; row++) {
@@ -1302,9 +1302,9 @@ void fn_80065680(void *ctx) {
         item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
 
     /* First panel: 4 separate 3-piece bars + 2 standalone quads. */
     DrawQuadOffsetXY(&lbl_8016BAAC[0], 1, 0x12, 0x2B);
@@ -1328,7 +1328,7 @@ void fn_80065680(void *ctx) {
     DrawQuadOffsetXY(&lbl_8016BAAC[12], 1, 0x7A, 0x94);
     DrawQuadOffsetXY(&lbl_8016BAAC[13], 1, 0x11, 0x97);
 
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
 
     DrawColoredQuadOffset(&lbl_8016BAAC[14], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE4)), 0x2F, 0x96);
     DrawColoredQuadOffset(&lbl_8016BAAC[15], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE5)), 0x2F, 0x96);
@@ -1342,9 +1342,9 @@ void fn_80065680(void *ctx) {
         item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
     }
     itemField8 = M2C_FIELD(item, void **, 8);
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
 
     /* Second panel: another bar/frame arrangement, this time from
      * lbl_8016B75C's own atlas entries. */
@@ -1361,7 +1361,7 @@ void fn_80065680(void *ctx) {
     DrawQuadAtCorners(&lbl_8016B75C[8], 1, 0x52, 0x10F, 0x152, 0x157);
     DrawQuadOffsetXY(&lbl_8016B75C[9], 1, 0x152, 0x10F);
 
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
 
     DrawColoredQuadOffset(&lbl_8016B75C[0x10], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE4)), 0x2F, 0x96);
     DrawColoredQuadOffset(&lbl_8016B75C[0x11], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xE5)), 0x2F, 0x96);
@@ -1379,7 +1379,7 @@ void fn_80065680(void *ctx) {
     DrawColoredQuadOffset(&lbl_8016B75C[2], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xED)), 0x14, 0x2D);
     DrawColoredQuadOffset(&lbl_8016B75C[4], 1, SHOP_HIGHLIGHT_GLOW_COLOR(M2C_FIELD(ctx, u8 *, 0xEE)), 0x14, 0x5D);
 
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
 
     /* Money/price HUD readout: ctx->unk4, clamped to 999999, drawn
      * right-to-left as decimal digit icons. */
@@ -1437,15 +1437,15 @@ void fn_80065680(void *ctx) {
  * @note Match: 85.14% (fuzzy)
  *
  * The Shop screen's (game state 5) third per-frame draw helper - called
- * from MaybeUpdateShopState (game/ShopStateUpdate.c) as
- * `MaybeDrawShopGridBadges(ctx)` right after fn_80065680 (game/
+ * from UpdateShopState (game/ShopStateUpdate.c) as
+ * `DrawShopGridBadges(ctx)` right after fn_80065680 (game/
  * fn_80065680.c). Was a completely unclaimed 0x1CC-byte gap before this
  * pass. Real structure confirmed via direct disasm
  * (build/GKREB2/asm/auto_01_80065680_text.s, tail end) plus m2c:
  *
  *  1. Binds the currently-selected item's texture - the SAME
  *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
- *     game/fn_80065680.c's own "bind #1/#3" and MaybeUpdateShopState's own
+ *     game/fn_80065680.c's own "bind #1/#3" and UpdateShopState's own
  *     draw path all already use (real mechanism confirmed identical, not
  *     guessed), then draws one quad at `lbl_8016B75C[ctx->0xA4 + 0x23]`,
  *     positioned at `(ctx->0x9C, ctx->0xA0)` - likely a "current tab"
@@ -1477,7 +1477,7 @@ void fn_80065680(void *ctx) {
  * reproduced as plain `(f32)` casts, same accepted class as game/
  * fn_80065680.c's own comment.
  */
-void MaybeDrawShopGridBadges(void *ctx) {
+void DrawShopGridBadges(void *ctx) {
     extern TexturedRect lbl_8016B75C[0x35];
 
     u8 tab;
@@ -1488,10 +1488,10 @@ void MaybeDrawShopGridBadges(void *ctx) {
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
         void *item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
         void *itemField8 = M2C_FIELD(item, void **, 8);
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
     }
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
 
     tab = M2C_FIELD(ctx, u8 *, 0xA4);
     DrawQuadOffsetXY(&lbl_8016B75C[tab + 0x23], 1,
@@ -1532,7 +1532,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
  * completely unclaimed gap before this pass. Takes NO real arguments
  * (confirmed via disasm: the huge `clrlwi/subfic/stwux` dynamic-size
  * prologue never reads r3/r4 before overwriting them), same convention
- * as MaybeInitPicwickState/InitLevelState.
+ * as InitPicwickState/InitLevelState.
  *
  * Allocates+zeroes the 0x77C0-byte shop state block (`lbl_8029C0D0`,
  * shared with game/ShopMenuGrid.c/game/ShopStateUpdate.c), resets the
@@ -1542,7 +1542,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
  * confirmed polarity: this is NOT "sync mode", the old function names had
  * it backwards),
  * initializes a per-state object-node pool (`InitObjectPoolNodes`,
- * paired with `MaybeExitShopState`'s own `MaybeReleaseObjectPoolNodes`
+ * paired with `ExitShopState`'s own `ReleaseObjectPoolNodes`
  * call at the SAME `ctx+0x334` offset - see that function's own header),
  * configures the state's own animation-channel substruct
  * (`ctx->0x700->0x74`, via `SwitchAnimChannel(renderCtx, 2)` - real 2-arg
@@ -1610,7 +1610,7 @@ void MaybeDrawShopGridBadges(void *ctx) {
  * residual - a permuter run scoped to just this loop's shape is the
  * next reasonable step, not further hand permutation.
  */
-void MaybeInitShopState(void) {
+void InitShopState(void) {
     extern void *g_currentSaveSlot;
     extern void *lbl_8029C0D0;
     extern u8 lbl_8016B738[0x24]; /* .data, 3 x 0xC-byte per-tab camera-target records - see game/ShopMenuGrid.c's own comment */
@@ -1632,7 +1632,7 @@ void MaybeInitShopState(void) {
     lbl_8029C0D0 = ctx;
     memset(ctx, 0, 0x77C0);
 
-    MaybeResetScene(scene);
+    ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(scene, &g_stateAssetTable[2], FALSE, NULL);
@@ -1845,16 +1845,16 @@ void MaybeInitShopState(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * Exit handler for game state 5 (shop). Tears down the same pool node
- * (`ctx+0x334`) MaybeInitShopState's own InitObjectPoolNodes call
+ * (`ctx+0x334`) InitShopState's own InitObjectPoolNodes call
  * sets up, resets the scene, and frees the shared state block.
  */
-void MaybeExitShopState(void) {
+void ExitShopState(void) {
     extern void *lbl_8029C0D0;
 
     SetAmbientSoundChannel(0, 0);
     ClearPadSlotFlags(1U);
-    MaybeReleaseObjectPoolNodes(g_scene, (u8 *) lbl_8029C0D0 + 0x334);
-    MaybeResetScene(g_scene);
+    ReleaseObjectPoolNodes(g_scene, (u8 *) lbl_8029C0D0 + 0x334);
+    ResetScene(g_scene);
     GameHeapFree(lbl_8029C0D0);
     lbl_8029C0D0 = 0;
 }

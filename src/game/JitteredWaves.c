@@ -26,7 +26,7 @@ f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     f32 phase;
     f32 value;
 
-    phase = MaybeSplitFloatToInt(&cell, x);
+    phase = SplitFloatToInt(&cell, x);
     next = cell + 1;
     if (edgeJitter) {
         f32 start = edgeJitter * (HashNoise(cell * 17) - 0.5f);
@@ -81,7 +81,7 @@ f32 SampleJitteredTriangleWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter)
     s32 next;
     f32 phase;
 
-    phase = MaybeSplitFloatToInt(&cell, x);
+    phase = SplitFloatToInt(&cell, x);
     next = cell + 1;
     if (edgeJitter) {
         f32 start = edgeJitter * (HashNoise(cell * 17) - 0.5f);
@@ -136,7 +136,7 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     f32 phase;
     f32 value;
 
-    phase = MaybeSplitFloatToInt(&cell, x);
+    phase = SplitFloatToInt(&cell, x);
     next = cell + 1;
     if (edgeJitter) {
         f32 start = edgeJitter * (HashNoise(cell * 17) - 0.5f);

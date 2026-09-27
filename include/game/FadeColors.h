@@ -10,7 +10,7 @@
  *
  * These are almost certainly MWCC's pooled initializer data for local
  * `Color4f c = {0.0f, 0.0f, 0.0f, 1.0f};` declarations rather than named
- * globals in the original source: game/MaybeRunHubTransitionLoadSequence.c
+ * globals in the original source: game/RunHubTransitionLoadSequence.c
  * written with local initializers reproduces retail's single pooled-.rodata
  * base register and exact stack frame. Callers still copy from these named
  * symbols because that matches the relocation names in retail's split
@@ -22,7 +22,7 @@ extern Color4f kFadeColorTransparentBlack;
 extern Color4f lbl_801436A0;
 
 /* lbl_801436B0 runs past its opaque-black color into the hub load
- * sequence's per-step wait times (game/MaybeRunHubTransitionLoadSequence.c
+ * sequence's per-step wait times (game/RunHubTransitionLoadSequence.c
  * reaches them at +0x10 off the same pooled base), so it's one 0x20-byte
  * object rather than a bare Color4f. */
 typedef struct HubFadeColorAndWaits {

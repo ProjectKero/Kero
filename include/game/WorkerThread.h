@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 
-/* Real combined block MaybeCreateWorkerThread allocates: a 0x4000-byte
+/* Real combined block CreateWorkerThread allocates: a 0x4000-byte
  * stack followed by an inline OSThread (sizeof(OSThread) == 0x318,
  * per OSThread.h's own field layout), which the thread's own
  * stackBase/stackSize
@@ -25,9 +25,9 @@ typedef struct WorkerThreadBlock {
  * functions address-contiguous in retail, all real ctx+0x2B8
  * handle-based): create the thread, resume it, poll whether it's still
  * running, and tear it down. */
-WorkerThreadBlock *MaybeCreateWorkerThread(s32 arg);
-s32 MaybeResumeWorkerThread(void *ctx);
-BOOL MaybeIsWorkerThreadRunning(WorkerThreadBlock *block);
+WorkerThreadBlock *CreateWorkerThread(s32 arg);
+s32 ResumeWorkerThread(void *ctx);
+BOOL IsWorkerThreadRunning(WorkerThreadBlock *block);
 void DestroyWorkerThread(void *ctx);
 
 #endif

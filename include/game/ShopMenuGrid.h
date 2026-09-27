@@ -4,11 +4,11 @@
 #include <dolphin/types.h>
 
 /* Real signature confirmed from its own body (game/ShopMenuGrid.c) AND
- * independently from its one real caller, MaybeUpdateShopState
- * (game/ShopStateUpdate.c): `MaybeUpdateShopMenuGrid(lbl_8029C0D0, arg)`,
- * where `arg` is MaybeUpdateShopState's own incoming parameter forwarded
+ * independently from its one real caller, UpdateShopState
+ * (game/ShopStateUpdate.c): `UpdateShopMenuGrid(lbl_8029C0D0, arg)`,
+ * where `arg` is UpdateShopState's own incoming parameter forwarded
  * unchanged (per-active-controller count). */
-void MaybeUpdateShopMenuGrid(void *ctx, s32 playerCount);
+void UpdateShopMenuGrid(void *ctx, s32 playerCount);
 
 /* `ctx->0`'s real 9-state jump-table-dispatched shop-panel animation mode
  * (jumptable_8016BBCC) - see game/ShopMenuGrid.c's own top comment for the

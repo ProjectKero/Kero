@@ -25,7 +25,7 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor) {
  * only through g_actorEventOpcodeTable via
  * game/ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues31.
  */
-void MaybeSetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
+void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
     *(s16 *) ((u8 *) extraData + 0x1C) = value;
 }
@@ -46,7 +46,7 @@ void MaybeSetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
  * 0x20000000/0x40) game/CreateFadeTask.c is confirmed to use, then sets
  * bit 4.
  */
-void MaybeResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
+void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
     extern const f32 kExtraDataField0x2CZero;
     void *extraData = actor->extraData;
 

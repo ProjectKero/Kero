@@ -12,7 +12,7 @@
  * and Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
  * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -49,7 +49,7 @@ void *MaybeDrawAscendingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
  * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);

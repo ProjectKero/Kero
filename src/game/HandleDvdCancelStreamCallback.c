@@ -9,7 +9,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Real DVDCBCallback (matches its type exactly) - this project's sole real
- * caller (game/MaybeUpdateMusicStreamState.c) passes it directly to
+ * caller (game/UpdateMusicStreamState.c) passes it directly to
  * DVDCancelStreamAsync. Sets g_musicStreamState's own +0 dispatch-case field
  * to 6 if the cancel succeeded (`result == 0`), or 5 otherwise -
  * transitioning the music-stream state machine once the cancel command

@@ -207,7 +207,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
  *      materializing `rec + slot` as its own pointer (`recSlot`) first.
  *      The `rec`/`remaining`/`thisOne` naming (and the kind-0..4 logic
  *      itself) is independently cross-confirmed against the identical
- *      block in game/MaybeUpdateSuddenDeathThrowResult.c (the
+ *      block in game/UpdateSuddenDeathThrowResult.c (the
  *      `PAD_BUTTON_A` case), which spells out the exact same computation
  *      with those exact variable roles.
  *   4) The first cut computed `(f32) pos` twice per loop iteration

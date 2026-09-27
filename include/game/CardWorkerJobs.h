@@ -15,8 +15,8 @@ s32 SubmitCardDeleteJob(s32 channel, s32 fileNo);
 s32 SubmitCardFormatJob(s32 channel);
 /* (Re)scans the whole CARD directory into `data` (a CARD_MAX_FILE-sized
  * buffer) and rebuilds g_cardWorkerState.records from scratch - was
- * MaybeSubmitCardWriteJob, a name coined before its real callee
- * (MaybeScanCardFileRecords) was recovered; see game/CardWorkerJobs.c's
+ * SubmitCardWriteJob, a name coined before its real callee
+ * (ScanCardFileRecords) was recovered; see game/CardWorkerJobs.c's
  * own doc comment. */
 s32 SubmitCardScanRecordsJob(s32 channel, void *data);
 s32 SubmitCardUnmountJob(s32 channel);

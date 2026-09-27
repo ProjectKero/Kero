@@ -6,7 +6,7 @@
 #include "game/fn_8009D334.h"
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/MaybeShowSaveScreenMessage.h"
+#include "game/ShowSaveScreenMessage.h"
 #include "game/CardWorkerJobs.h"
 #include "game/fn_80099F2C.h"
 
@@ -19,7 +19,7 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSave
  * @note Match: 100% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 9 of its own
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 9 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries per
@@ -30,7 +30,7 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSave
  *    whose own `+0x5F64` string equals `kRibbitKingSaveMagic`
  *    ("RibbitKing\0", see game/ValidateSaveRecordMagicChecksum.c's own top comment) - if none
  *    found, returns 1 immediately; on a match, opens/starts something via
- *    `MaybeShowSaveScreenMessage(state, 3)`/`fn_80099F2C(0x1B3, 0x154, 1)` (the SAME
+ *    `ShowSaveScreenMessage(state, 3)`/`fn_80099F2C(0x1B3, 0x154, 1)` (the SAME
  *    "open" pair game/fn_8009E2E8.c/game/fn_8009E868.c already use, just
  *    different trailing constants), caches the handle into `state->unk14`,
  *    and advances to phase 1.
@@ -87,7 +87,7 @@ s32 fn_8009E0C4(void *state, PadSlot *pad, f32 dt) {
             return 1;
         }
 
-        MaybeShowSaveScreenMessage(state, 3);
+        ShowSaveScreenMessage(state, 3);
         *(s32 *) ((u8 *) state + 0x14) = fn_80099F2C(0x1B3, 0x154, 1);
         *(u8 *) ((u8 *) state + 2) = 1;
         break;

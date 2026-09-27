@@ -48,7 +48,7 @@ extern const f32 lbl_8029CB3C;
  * the definition's own body immediately casts the 3rd param to f32* and
  * does f32*-scaled pointer arithmetic on it (c1+0/c1+1/c1+2), and the
  * 4th param is passed straight through as an opaque address to
- * MaybeAccumulateRecordOutput (raw asm byte offsets, works identically
+ * AccumulateRecordOutput (raw asm byte offsets, works identically
  * either way). Kept the narrower, more accurate local type. */
 extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
 #include "game/fn_80012E04.h"

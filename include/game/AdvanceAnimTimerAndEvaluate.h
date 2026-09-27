@@ -7,14 +7,14 @@
  * Real body now confirmed (see game/AdvanceAnimTimerAndEvaluate.c's own doc comment for
  * the full field-by-field writeup) via direct disasm
  * (build/GKREB2/asm/auto_01_8012B5C0_text.s, 0x8012BF64-0x8012C17C) plus
- * the 3 keyframe helpers it depends on: MaybeGetAnimChannelDuration
- * (was fn_8012AD28), MaybeEvaluateAnimChannel (was fn_8012A8F0), and
- * MaybeCacheAnimChannelOrigin (was fn_8012AB2C) - all landed alongside
+ * the 3 keyframe helpers it depends on: GetAnimChannelDuration
+ * (was fn_8012AD28), EvaluateAnimChannel (was fn_8012A8F0), and
+ * CacheAnimChannelOrigin (was fn_8012AB2C) - all landed alongside
  * this pass. In short: advances `ctx`'s own +0x74 "anim" substruct's
  * running timer by `delta * anim->0xC4` (scaled by a shared frame-timing
  * constant), handles segment-end (either finishing, switching to a
  * newly-requested channel, or looping the current one), evaluates the
- * active channel via MaybeEvaluateAnimChannel, and writes the resulting
+ * active channel via EvaluateAnimChannel, and writes the resulting
  * frame-to-frame POSITION DELTA (new blended position minus last frame's,
  * optionally scaled by a per-`ctx` mirror-flag vector) into `anim`'s own
  * +0xA0/+0xA4/+0xA8 fields - confirming this is a looping, root-motion-

@@ -39,7 +39,7 @@ void OpForwardActorInitValue10(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardTwoValues20(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetConfigStateWord(stack[-2], stack[-1]);
+    SetConfigStateWord(stack[-2], stack[-1]);
 }
 
 /**
@@ -47,17 +47,17 @@ void OpForwardTwoValues20(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
+ * Part of the large batch-mined ForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
- * variant's getter is the already-named MaybeGetConfigStateWord. True
+ * variant's getter is the already-named GetConfigStateWord. True
  * 100%. Graduated out of the sweep pile.
  */
 void OpForwardValueToDestField0x10_8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeGetConfigStateWord(stack[-1]);
+    dest->result = GetConfigStateWord(stack[-1]);
 }
 
 /**

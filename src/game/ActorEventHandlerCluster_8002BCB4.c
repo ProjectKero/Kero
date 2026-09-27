@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/SetActorSubStateAnglesAt0x80.h"
-#include "game/MaybeSpawnMeshParticleBurstActor.h"
+#include "game/SpawnMeshParticleBurstActor.h"
 #include "game/SetPositionVelocityRotateCallbackField.h"
 #include "game/OpForwardIntThreeFloats3.h"
 #include "game/OpForwardSpawnParams4.h"
@@ -14,14 +14,14 @@
  * @note Match: 100% (fuzzy)
  *
  * Event-forwarder: unpacks 1 int argSlot and 4 float argSlots into
- * MaybeSpawnMeshParticleBurstActor, storing its return in
+ * SpawnMeshParticleBurstActor, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSpawnParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) MaybeSpawnMeshParticleBurstActor(stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnMeshParticleBurstActor(stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

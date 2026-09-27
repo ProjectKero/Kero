@@ -15,7 +15,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * glyphTable/base/stride shape as LayoutTextLine, but skips glyphs whose
  * advance byte is exactly 0). Returns 0 immediately if there is no active
  * font atlas. Real signature/return-as-pixel-width usage already confirmed
- * via game/MaybeDrawPicwickFrogsTab.c's own real caller
+ * via game/DrawPicwickFrogsTab.c's own real caller
  * (`ComputeTextLineWidth(namePtr) + 0x55`, positioning a bio string after a
  * name's own measured width). Real function name unconfirmed.
  */

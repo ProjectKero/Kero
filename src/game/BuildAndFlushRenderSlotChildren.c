@@ -7,8 +7,8 @@
 #include "game/SetChannelMtx.h"
 #include "game/TransformPoint.h"
 #include "game/fn_8012C874.h"
-#include "game/MaybeFlushRenderSlotItems.h"
-#include "game/MaybeFlushRenderSlotItemsStatic.h"
+#include "game/FlushRenderSlotItems.h"
+#include "game/FlushRenderSlotItemsStatic.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
@@ -25,8 +25,8 @@ const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
  * @note Size: 0xBD4
  * @note Match: 49.36% (fuzzy)
  *
- * Real caller of game/RenderSlotItems.c's MaybeFlushRenderSlotItems/
- * MaybeFlushRenderSlotItemsStatic (see that file's own header comment).
+ * Real caller of game/RenderSlotItems.c's FlushRenderSlotItems/
+ * FlushRenderSlotItemsStatic (see that file's own header comment).
  * `ctx = (void *) a`'s own `+0x74` slot holds 3 child render-slot nodes at
  * `+0x90`/`+0xA0`/`+0xB0`; each node's own `+0x74` record holds 2 u16
  * indices (`+0x0`/`+0x2`) into `c`'s own 8-byte-stride array, whose `+0x8`
@@ -54,8 +54,8 @@ const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
  * with 2 shared constants (`3.4028235e+38f` x3, `-3.4028235e+38f` x3).
  *
  * Dispatches on `fn_8012C874(aabbCorners, 6, ctx+0x30)`'s 2-way result:
- * `1` calls `MaybeFlushRenderSlotItemsStatic` for each of the 3 nodes in
- * turn, `0` calls `MaybeFlushRenderSlotItems` (with the same AABB-corners
+ * `1` calls `FlushRenderSlotItemsStatic` for each of the 3 nodes in
+ * turn, `0` calls `FlushRenderSlotItems` (with the same AABB-corners
  * buffer as its own 7th argument) instead - real per-branch duplicated
  * logic (disasm-confirmed, not a refactor target), differing only in
  * which flush helper is called. `farg0` (each flush call's trailing f32)
@@ -197,7 +197,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
     result = fn_8012C874(aabbCorners, 6, (Plane *) (ctx + 0x30));
 
     if (result == 1) {
-        MaybeFlushRenderSlotItemsStatic(ctx, b, node1, sub1a, sub1b, rec1, farg0);
+        FlushRenderSlotItemsStatic(ctx, b, node1, sub1a, sub1b, rec1, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx2.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx2.m + 0x4);
@@ -231,7 +231,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x34) = *(s32 *) ((u8 *) local2.m + 0x34);
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local2.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local2.m + 0x3c);
-        MaybeFlushRenderSlotItemsStatic(ctx, b, node2, sub2b, sub2a, rec2, farg0);
+        FlushRenderSlotItemsStatic(ctx, b, node2, sub2b, sub2a, rec2, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx3.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx3.m + 0x4);
@@ -265,7 +265,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x34) = *(s32 *) ((u8 *) local3.m + 0x34);
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local3.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local3.m + 0x3c);
-        MaybeFlushRenderSlotItemsStatic(ctx, b, node3, sub3a, sub3b, rec3, farg0);
+        FlushRenderSlotItemsStatic(ctx, b, node3, sub3a, sub3b, rec3, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx1.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx1.m + 0x4);
@@ -300,7 +300,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local1.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local1.m + 0x3c);
     } else {
-        MaybeFlushRenderSlotItems(ctx, b, node1, sub1a, sub1b, rec1, aabbCorners, farg0);
+        FlushRenderSlotItems(ctx, b, node1, sub1a, sub1b, rec1, aabbCorners, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx2.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx2.m + 0x4);
@@ -334,7 +334,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x34) = *(s32 *) ((u8 *) local2.m + 0x34);
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local2.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local2.m + 0x3c);
-        MaybeFlushRenderSlotItems(ctx, b, node2, sub2b, sub2a, rec2, aabbCorners, farg0);
+        FlushRenderSlotItems(ctx, b, node2, sub2b, sub2a, rec2, aabbCorners, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx3.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx3.m + 0x4);
@@ -368,7 +368,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
         *(s32 *) (ctx + 0x110 + 0x34) = *(s32 *) ((u8 *) local3.m + 0x34);
         *(s32 *) (ctx + 0x110 + 0x38) = *(s32 *) ((u8 *) local3.m + 0x38);
         *(s32 *) (ctx + 0x110 + 0x3c) = *(s32 *) ((u8 *) local3.m + 0x3c);
-        MaybeFlushRenderSlotItems(ctx, b, node3, sub3a, sub3b, rec3, aabbCorners, farg0);
+        FlushRenderSlotItems(ctx, b, node3, sub3a, sub3b, rec3, aabbCorners, farg0);
 
         *(s32 *) (ctx + 0xD0 + 0x0) = *(s32 *) ((u8 *) mtx1.m + 0x0);
         *(s32 *) (ctx + 0xD0 + 0x4) = *(s32 *) ((u8 *) mtx1.m + 0x4);

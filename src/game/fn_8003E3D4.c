@@ -20,7 +20,7 @@
  * loop that breaks on a type match, not a compound `&&` condition, is
  * what's needed to match retail's real branch layout). If no such child
  * exists, returns 0. If found: returns
- * `MaybeResetActorCounterByte0x1EToOne_1(node)` when the node's own
+ * `ResetActorCounterByte0x1EToOne_1(node)` when the node's own
  * `subtype` (+0x17) is `0xA` (10), otherwise returns 0 without calling
  * it.
  */
@@ -40,7 +40,7 @@ s32 fn_8003E3D4(void *target, void *mover, void *moverPos) {
 
     switch ((s8) node[0x17]) {
     case 0xA:
-        return MaybeResetActorCounterByte0x1EToOne_1((Actor *) node);
+        return ResetActorCounterByte0x1EToOne_1((Actor *) node);
     }
 
     return 0;

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void MaybeSetActorExtraDataAngle0x14FromDegrees(Actor *actor, f32 degrees);
+void SetActorExtraDataAngle0x14FromDegrees(Actor *actor, f32 degrees);
 
 #endif

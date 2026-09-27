@@ -21,7 +21,7 @@
    situation (see game/sweep_data/sweep_data_8016A5F8.c's own block of
    `extern void fn_XXXX(void);` declarations for the same reason). Where a
    target already has a real, independently-decompiled signature elsewhere
-   in the project (e.g. MaybeUpdateLoadingScreenState(s32) in
+   in the project (e.g. UpdateLoadingScreenState(s32) in
    game/HubTransitionUpdate.c), this file's own local placeholder
    declaration doesn't conflict with it - each .c file's declarations are
    scoped to itself, and only the address is taken here (stored through its
@@ -34,56 +34,56 @@
 #include "game/InitLevelState.h"
 #include "game/InitLevelStateStrokePlay.h"
 #include "game/ExitBottleCapState.h"
-#include "game/MaybeExitEndingState.h"
-#include "game/MaybeExitHolePreviewState.h"
-#include "game/MaybeExitLevelStateAttractMode.h"
-#include "game/MaybeExitLogoState.h"
+#include "game/ExitEndingState.h"
+#include "game/ExitHolePreviewState.h"
+#include "game/ExitLevelStateAttractMode.h"
+#include "game/ExitLogoState.h"
 #include "game/ExitPicwickState.h"
-#include "game/MaybeExitResultsState.h"
-#include "game/MaybeExitScorecardState.h"
-#include "game/MaybeExitShopState.h"
-#include "game/MaybeExitSoundTestState.h"
-#include "game/MaybeInitLevelStateAttractMode.h"
+#include "game/ExitResultsState.h"
+#include "game/ExitScorecardState.h"
+#include "game/ExitShopState.h"
+#include "game/ExitSoundTestState.h"
+#include "game/InitLevelStateAttractMode.h"
 #include "game/InitLogoState.h"
-#include "game/MaybeInitPicwickState.h"
-#include "game/MaybeInitResultsState.h"
-#include "game/MaybeInitScorecardState.h"
-#include "game/MaybeInitShopState.h"
-#include "game/MaybeInitVsArenaState.h"
-#include "game/MaybeInitVsSetupState.h"
-#include "game/MaybeUpdateLogoState.h"
+#include "game/InitPicwickState.h"
+#include "game/InitResultsState.h"
+#include "game/InitScorecardState.h"
+#include "game/InitShopState.h"
+#include "game/InitVsArenaState.h"
+#include "game/InitVsSetupState.h"
+#include "game/UpdateLogoState.h"
 #include "game/CharacterSelectState.h"
 #include "game/CourseSelectState.h"
 #include "game/HolePreviewState.h"
-#include "game/MaybeUpdateLoadingScreenState.h"
+#include "game/UpdateLoadingScreenState.h"
 #include "game/Nop_80006238.h"
-#include "game/MaybeExitGashaponState.h"
+#include "game/ExitGashaponState.h"
 #include "game/ExitLoadingScreenState.h"
-#include "game/MaybeExitSaveScreenState.h"
-#include "game/MaybeExitSaveSlotSelectState.h"
-#include "game/MaybeExitSlideshowState.h"
-#include "game/MaybeExitVsArenaState.h"
-#include "game/MaybeExitVsSetupState.h"
-#include "game/MaybeInitBottleCapState.h"
-#include "game/MaybeInitEndingState.h"
-#include "game/MaybeInitGashaponState.h"
-#include "game/MaybeInitHolePreviewState.h"
-#include "game/MaybeInitLoadingScreenState.h"
-#include "game/MaybeInitSaveScreenState.h"
-#include "game/MaybeInitSaveSlotSelectState.h"
-#include "game/MaybeInitSlideshowState.h"
-#include "game/MaybeInitSoundTestState.h"
-#include "game/MaybeUpdateEndingState.h"
-#include "game/MaybeUpdateGashaponState.h"
-#include "game/MaybeUpdateLevelStateAttractMode.h"
-#include "game/MaybeUpdateResultsState.h"
-#include "game/MaybeUpdateSaveScreenState.h"
-#include "game/MaybeUpdateSaveSlotSelectState.h"
-#include "game/MaybeUpdateScorecardState.h"
-#include "game/MaybeUpdateShopState.h"
-#include "game/MaybeUpdateSlideshowState.h"
-#include "game/MaybeUpdateSoundTestState.h"
-#include "game/MaybeUpdateVsArenaState.h"
+#include "game/ExitSaveScreenState.h"
+#include "game/ExitSaveSlotSelectState.h"
+#include "game/ExitSlideshowState.h"
+#include "game/ExitVsArenaState.h"
+#include "game/ExitVsSetupState.h"
+#include "game/InitBottleCapState.h"
+#include "game/InitEndingState.h"
+#include "game/InitGashaponState.h"
+#include "game/InitHolePreviewState.h"
+#include "game/InitLoadingScreenState.h"
+#include "game/InitSaveScreenState.h"
+#include "game/InitSaveSlotSelectState.h"
+#include "game/InitSlideshowState.h"
+#include "game/InitSoundTestState.h"
+#include "game/UpdateEndingState.h"
+#include "game/UpdateGashaponState.h"
+#include "game/UpdateLevelStateAttractMode.h"
+#include "game/UpdateResultsState.h"
+#include "game/UpdateSaveScreenState.h"
+#include "game/UpdateSaveSlotSelectState.h"
+#include "game/UpdateScorecardState.h"
+#include "game/UpdateShopState.h"
+#include "game/UpdateSlideshowState.h"
+#include "game/UpdateSoundTestState.h"
+#include "game/UpdateVsArenaState.h"
 #include "game/UpdateBottleCapState.h"
 #include "game/UpdateLevelState.h"
 #include "game/UpdateLevelStateStrokePlay.h"
@@ -91,7 +91,7 @@
 #include "game/UpdateVsSetupState.h"
 #include "game/FadeColors.h"
 #include "game/GameBoot.h"
-#include "game/MaybeUpdateSuddenDeathThrowResult.h"
+#include "game/UpdateSuddenDeathThrowResult.h"
 #include "game/sweep_data/fn_80022934.h"
 #include "game/sweep_data/fn_80022B8C.h"
 #include "game/sweep_data/fn_8002F8D8.h"
@@ -129,28 +129,28 @@
  * appears to pass are leftovers of its own indirect-call setup; no state
  * function reads them. */
 GameStateEntry g_gameStates[23] = {
-    {MaybeInitLoadingScreenState, MaybeUpdateLoadingScreenState, ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
-    {InitLogoState, MaybeUpdateLogoState, MaybeExitLogoState}, /* 1 GAME_STATE_LOGO */
+    {InitLoadingScreenState, UpdateLoadingScreenState, ExitLoadingScreenState}, /* 0 GAME_STATE_LOADING */
+    {InitLogoState, UpdateLogoState, ExitLogoState}, /* 1 GAME_STATE_LOGO */
     {InitLevelState, UpdateLevelState, ExitLevelState}, /* 2 GAME_STATE_CHAMPION */
-    {MaybeInitCourseSelectState, MaybeUpdateCourseSelectState, ExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
-    {MaybeInitPicwickState, UpdatePicwickState, ExitPicwickState}, /* 4 GAME_STATE_PICWICK */
-    {MaybeInitShopState, MaybeUpdateShopState, MaybeExitShopState}, /* 5 GAME_STATE_SHOP */
-    {MaybeInitSoundTestState, MaybeUpdateSoundTestState, MaybeExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */
-    {MaybeInitResultsState, MaybeUpdateResultsState, MaybeExitResultsState}, /* 7 GAME_STATE_RESULTS */
-    {MaybeInitGashaponState, MaybeUpdateGashaponState, MaybeExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
-    {MaybeInitScorecardState, MaybeUpdateScorecardState, MaybeExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
-    {MaybeInitSaveScreenState, MaybeUpdateSaveScreenState, MaybeExitSaveScreenState}, /* 10 GAME_STATE_SAVE_SCREEN */
-    {MaybeInitSaveSlotSelectState, MaybeUpdateSaveSlotSelectState, MaybeExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
-    {MaybeInitSlideshowState, MaybeUpdateSlideshowState, MaybeExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
-    {MaybeInitVsSetupState, UpdateVsSetupState, MaybeExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
+    {InitCourseSelectState, UpdateCourseSelectState, ExitCourseSelectState}, /* 3 GAME_STATE_COURSE_SELECT */
+    {InitPicwickState, UpdatePicwickState, ExitPicwickState}, /* 4 GAME_STATE_PICWICK */
+    {InitShopState, UpdateShopState, ExitShopState}, /* 5 GAME_STATE_SHOP */
+    {InitSoundTestState, UpdateSoundTestState, ExitSoundTestState}, /* 6 GAME_STATE_SOUND_TEST */
+    {InitResultsState, UpdateResultsState, ExitResultsState}, /* 7 GAME_STATE_RESULTS */
+    {InitGashaponState, UpdateGashaponState, ExitGashaponState}, /* 8 GAME_STATE_GASHAPON */
+    {InitScorecardState, UpdateScorecardState, ExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
+    {InitSaveScreenState, UpdateSaveScreenState, ExitSaveScreenState}, /* 10 GAME_STATE_SAVE_SCREEN */
+    {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
+    {InitSlideshowState, UpdateSlideshowState, ExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
+    {InitVsSetupState, UpdateVsSetupState, ExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
     {InitCharacterSelectState, UpdateCharacterSelectState, ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
-    {MaybeInitBottleCapState, UpdateBottleCapState, ExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
-    {MaybeInitLevelStateAttractMode, MaybeUpdateLevelStateAttractMode, MaybeExitLevelStateAttractMode}, /* 16 GAME_STATE_ATTRACT_MODE */
+    {InitBottleCapState, UpdateBottleCapState, ExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
+    {InitLevelStateAttractMode, UpdateLevelStateAttractMode, ExitLevelStateAttractMode}, /* 16 GAME_STATE_ATTRACT_MODE */
     {InitLevelStateStrokePlay, UpdateLevelStateStrokePlay, ExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */
-    {MaybeInitEndingState, MaybeUpdateEndingState, MaybeExitEndingState}, /* 18 GAME_STATE_ENDING */
-    {MaybeInitHolePreviewState, MaybeUpdateHolePreviewState, MaybeExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
-    {MaybeInitVsArenaState, MaybeUpdateVsArenaState, MaybeExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
-    {MaybeInitSaveSlotSelectState, MaybeUpdateSaveSlotSelectState, MaybeExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
+    {InitEndingState, UpdateEndingState, ExitEndingState}, /* 18 GAME_STATE_ENDING */
+    {InitHolePreviewState, UpdateHolePreviewState, ExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
+    {InitVsArenaState, UpdateVsArenaState, ExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
+    {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
     {Nop_80006238, (GameStateUpdateFunc) Nop_80006238, Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
 };
 
@@ -194,7 +194,7 @@ GameStateEntry g_gameStates[23] = {
  * pattern. */
 
 
-extern void MaybeCheckObjectTrigger(void);
+extern void CheckObjectTrigger(void);
 #include "game/fn_80006888.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
 extern void fn_80006AA4(void);
 extern void UpdateChampionCompletionPhase(void);
@@ -220,7 +220,7 @@ extern void TeardownChampionTexBindingCache(void);
  * other confirmed EN/ES/FR/DE/IT localization tables, e.g.
  * g_sysMessageStringTable in game/MessageStrings.c). Entry 0 is a real
  * 4-byte NUL run, not a language code - likely a "no suffix"/default slot.
- * CONFIRMED as this exact address+content by game/MaybeFormatLangSuffixedFilename.c
+ * CONFIRMED as this exact address+content by game/FormatLangSuffixedFilename.c
  * (an independently m2c-derived TRUE 100% function that reads this same
  * 6-entry table by index) - that file now `extern`s this real global
  * instead of duplicating it as an address-less local static. */

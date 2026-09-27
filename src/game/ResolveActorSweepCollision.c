@@ -24,7 +24,7 @@ extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real va
 #endif
 
 /* This cluster's real paired-single delta idiom (same family as
- * game/OpDispatchLevelDataField.c's own MaybeComputeVec4Delta): the x/y
+ * game/OpDispatchLevelDataField.c's own ComputeVec4Delta): the x/y
  * pair uses a real W=0 paired psq_l/psq_st (both lanes are real, live
  * data), while the z lane uses W=1 (a single-element load/store, leaving
  * the lane after z untouched rather than reading/writing real memory

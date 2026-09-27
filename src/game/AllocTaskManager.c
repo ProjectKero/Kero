@@ -16,8 +16,8 @@ extern void *lbl_8029C888;
  *
  * Allocates the task manager: a `count*4+0x44`-byte block via GameHeapAlloc
  * (an 0x44-byte header - 8 zeroed s32 fields at +0x20..+0x3C, 8 fixed
- * "current task" slots set by MaybeSetTaskManagerSlot and read by
- * MaybeGetTaskManagerSlotId (see game/SetTaskManagerSlot.c) - a separate
+ * "current task" slots set by SetTaskManagerSlot and read by
+ * GetTaskManagerSlotId (see game/SetTaskManagerSlot.c) - a separate
  * mechanism from AllocTask's own variable-length pooled array - plus the slot
  * count at +0x40 - followed by `count` NULL-initialized task-slot pointers),
  * zeroes it, and stores `count` at +0x40. Unconditionally (even on allocation
@@ -26,7 +26,7 @@ extern void *lbl_8029C888;
  * is discarded there (unlike every other AllocCounted*Array sibling that call
  * sets up), matching this function's own singleton-global storage instead.
  */
-void *MaybeAllocTaskManager(s32 count) {
+void *AllocTaskManager(s32 count) {
     s32 size = count * 4 + 0x44;
     void *buf = GameHeapAlloc(size);
 

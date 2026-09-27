@@ -16,7 +16,7 @@ typedef struct {
  * @note Match: 100.00% (fuzzy)
  *
  * Releases every entry of the TableEntry8 array at `a` (the sole
- * confirmed caller, game/MaybeResetScene.c, passes
+ * confirmed caller, game/ResetScene.c, passes
  * `base->shapeTable`): for each of `list[0].field4` live slots, if the
  * slot's `field0` pointer's own byte at `+0xc` has bit 0x40 set, frees
  * it via GameHeapFree; either way, zeroes the slot's `field0`/`field4`.

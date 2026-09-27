@@ -13,7 +13,7 @@
  * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
  * 100%. Graduated out of the sweep pile (split from the former
  * sweep_8004DB48.c - its unrelated sibling
- * MaybeResetActorCounterByte0x1EToOne_1 below already landed separately
+ * ResetActorCounterByte0x1EToOne_1 below already landed separately
  * before being re-fused here on address-contiguity grounds).
  */
 void fn_8004DB48(void) {
@@ -28,12 +28,12 @@ void fn_8004DB48(void) {
  *
  * Byte-for-byte identical shape to
  * game/ResetActorCounterByte0x1D.c's
- * MaybeResetActorCounterByte0x1DToOne, at the actor extra-data byte
+ * ResetActorCounterByte0x1DToOne, at the actor extra-data byte
  * offset the game/ActorCounterByte0x1E_1.c and _2.c dec/inc pairs
  * operate on: sets the actor's own extra-data +0x1E byte counter to
  * 1, then returns the new value.
  */
-s32 MaybeResetActorCounterByte0x1EToOne_1(Actor *actor) {
+s32 ResetActorCounterByte0x1EToOne_1(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1E] = 1;
     return extraData[0x1E];

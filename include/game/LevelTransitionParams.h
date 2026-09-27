@@ -7,7 +7,7 @@
  * One per-player "candidate/result" record inside g_levelTransitionParams'
  * own 4-entry array (see LevelTransitionParams below). 0x24 bytes, real
  * absolute base +0x4 (i.e. `players[0]` is g_levelTransitionParams+0x4) -
- * CONFIRMED via game/MaybeExitVsSetupState.c's own extern comment ("own
+ * CONFIRMED via game/ExitVsSetupState.c's own extern comment ("own
  * stride-0x24 per-player array starts at +4") and independently
  * cross-checked via game/fn_80085054.c's qsort call (`qsort(&params[4],
  * params[2], 0x24, CompareLevelTransitionParamRecords)` with comparator `arg0[3] - arg1[3]`, i.e.
@@ -22,9 +22,9 @@
  * and OpStartChampionOrStrokePlayPreset (game/ActorEventHandlerCluster_8002A358.c)
  * BEFORE a level starts, then overwritten as a per-player RESULT record by
  * game/LevelStateExit.c/LevelStateExitAttractMode.c/LevelStateExitStrokePlay.c/
- * game/MaybeExitVsArenaState.c when a level ENDS, then read back by
+ * game/ExitVsArenaState.c when a level ENDS, then read back by
  * game/ScorecardStateInit.c/ScorecardStateUpdate.c/ResultsState.c/
- * ResultsStateExit.c/MaybeDrawScrollingNameBannerPair.c for scoring/display -
+ * ResultsStateExit.c/DrawScrollingNameBannerPair.c for scoring/display -
  * several fields below are named for their most-confirmed/most-semantic use,
  * with other confirmed uses noted in each field's own comment.
  */
@@ -32,8 +32,8 @@ typedef struct {
     u8 id;    /* +0x0 - a per-record "player/rank" identifier: read as a
                * plain byte at nearly every confirmed site (NewGameSetup.c's
                * own `startHole`/costume-index write; CharacterSelectState.c's
-               * own per-player costume read; MaybeDrawScrollingNameBannerPair.c's
-               * own "1st/2nd place player index" read; MaybeExitVsArenaState.c's
+               * own per-player costume read; DrawScrollingNameBannerPair.c's
+               * own "1st/2nd place player index" read; ExitVsArenaState.c's
                * own `holeInfo[0x6c]` copy; ResultsStateExit.c's own "does this
                * finisher's own +4 byte read 1" scan). ONE outlier site
                * (game/ScorecardStateInit.c, `*(s16*)(rec+bestIdx*0x24+4)`)
@@ -46,7 +46,7 @@ typedef struct {
                * OpStartChampionOrStrokePlayPreset); no confirmed reader. */
     u8 field2; /* +0x2 - a real looked-up byte, not just a boolean flag:
                 * NewGameSetup.c writes `lbl_8016E758[startHole]` here;
-                * MaybeExitVsSetupState.c/MaybeExitVsArenaState.c both read
+                * ExitVsSetupState.c/ExitVsArenaState.c both read
                 * it (+1) into g_currentSaveSlot's own "recently used key
                 * cache" (+6). OpStartChampionOrStrokePlayPreset also writes
                 * a plain 0/1 "active slot" marker here - real unified
@@ -56,24 +56,24 @@ typedef struct {
                * (copied from the live PlayerRecord's own +0x85..+0x89
                * `throwOutcomeCode` array at level-exit time - see
                * game/ResetThrowResultLayoutPhase1.c/game/DrawAttractModeThrowMarkerBoard.c/
-               * game/MaybeUpdateSuddenDeathThrowResult.c for the real
+               * game/UpdateSuddenDeathThrowResult.c for the real
                * per-throw outcome/item code producer). Genuinely reused for
                * an unrelated purpose at OTHER points in the lifecycle: VS
                * Setup's own per-player "Shop item-collection counter" copy
-               * (game/MaybeExitVsSetupState.c/MaybeExitVsArenaState.c, into
+               * (game/ExitVsSetupState.c/ExitVsArenaState.c, into
                * g_currentSaveSlot's own +0x19..+0x1D), and VS Wizard's own
                * "GET READY" item-slot assignment
-               * (game/MaybeUpdateVsSetupWizard.c, from a `cf90`-relative
+               * (game/UpdateVsSetupWizard.c, from a `cf90`-relative
                * source) - same 5 bytes, different mode-specific meaning,
                * never live across a mode change. */
     u8 field8; /* +0x8 - a small (0-5) per-player value: `-1`(active)/`0`
                 * (cleared) in OpStartChampionOrStrokePlayPreset's own 2-slot
                 * setup; a clamped 0-4 "outcome count" in
-                * MaybeExitVsArenaState.c. Real unified meaning unconfirmed. */
+                * ExitVsArenaState.c. Real unified meaning unconfirmed. */
     u8 unk9;   /* +0x9 - zeroed alongside `field8` at the same reset sites;
                 * no confirmed reader. */
     u8 fieldA; /* +0xA - CONFIRMED written (`holeInfo[0x74]`) by
-                * game/MaybeExitVsArenaState.c; no confirmed reader found. */
+                * game/ExitVsArenaState.c; no confirmed reader found. */
     u8 pad0B;  /* +0xB - unconfirmed; no consuming file anywhere in the
                 * project accesses this offset. */
     s32 score; /* +0xC (record-relative), absolute +0x10 for player 0 - THE
@@ -136,8 +136,8 @@ typedef struct {
  * win condition - see include/game/GameState.h's own GAME_STATE_SCORECARD
  * (9) enum comment for the full traced win-condition mechanism. Cleared
  * wholesale (`memset(&g_levelTransitionParams, 0, 0xAC)`) by
- * game/MainLoop.c (boot), game/MaybeInitLoadingScreenState.c,
- * game/MaybeInitVsSetupState.c, and both branches of
+ * game/MainLoop.c (boot), game/InitLoadingScreenState.c,
+ * game/InitVsSetupState.c, and both branches of
  * game/AdvanceHolePreviewPendingAction.c.
  *
  * Every field below is confirmed via a full project-wide audit
@@ -162,7 +162,7 @@ typedef struct {
  *    special-cased for 28/29). 0xFF is used as a sentinel by
  *    game/RequestCourseSelectTransitionOut.c.
  *  - playerCount: active player count (1-4), read by
- *    game/ScorecardStateInit.c/game/MaybeInitResultsState (character slot layout)
+ *    game/ScorecardStateInit.c/game/InitResultsState (character slot layout)
  *    and OpSelectLevelTransitionCandidates as a copy-out bound; doubles as
  *    a small ring-buffer cursor (0-4) for
  *    OpRecordLevelTransitionValueSlot/OpSelectLevelTransitionCandidates
@@ -174,7 +174,7 @@ typedef struct {
  *    Real semantic meaning unconfirmed.
  *  - players: the 4-entry per-player candidate/result record array - see
  *    LevelTransitionPlayerRecord above. Real absolute base +0x4, CONFIRMED
- *    via game/MaybeExitVsSetupState.c's own extern comment.
+ *    via game/ExitVsSetupState.c's own extern comment.
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c/
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
@@ -191,7 +191,7 @@ typedef struct {
  *    game/CourseSelectStateInit.c.
  *  - time: per-player s32 time/score copy-out array, written by
  *    game/LevelStateExit.c/LevelStateExitAttractMode.c (both branches) and
- *    game/MaybeExitVsArenaState.c (indirectly, via the shared
+ *    game/ExitVsArenaState.c (indirectly, via the shared
  *    `dest = &players[...]` records - NOT this array; see note below),
  *    read back by game/ResultsState.c (exit reasons 4/5 only, matched by
  *    rank against `players[j].id`).
@@ -202,7 +202,7 @@ typedef struct {
  *    OpRecordLevelTransitionValueSlot/game/ActorEventHandlerCluster_80026630.c's
  *    own OpSelectLevelTransitionCandidates (pre-level candidate selection -
  *    same bytes, disjoint lifecycle phase from the post-level "rank" use);
- *    read by game/MaybeInitResultsState (which spawns it as a character id) and
+ *    read by game/InitResultsState (which spawns it as a character id) and
  *    game/ResultsStateExit.c (`== 0` "placed 1st" check for reward payout).
  *
  * NOTE: `time`/`rank` are logically indexed together with `players` (i.e.

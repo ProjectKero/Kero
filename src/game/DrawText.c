@@ -17,7 +17,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * measures `text` via LayoutTextLine (game/LayoutTextLine.c), centers it
  * horizontally around `centerX` (matching the same round-toward-zero
  * `width/2` idiom used throughout this project for "s32 >> 31 then shift"
- * halving), calls MaybeFlushChannelState (game/RenderPipeline.c) - a real
+ * halving), calls FlushChannelState (game/RenderPipeline.c) - a real
  * call previously missing from this port entirely - then emits one
  * GX_QUADS textured+colored quad per glyph (TL/TR/BR/BL vertex order,
  * POS3f32 + COLOR3u8 (only 3 color bytes are read from `colorArg` - the low
@@ -67,7 +67,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  *
  * UPDATED (this pass): went from 32.4% fuzzy / always-wrong-formula to
  * 41.8% fuzzy in a prior pass (3 logic fixes: the missing
- * MaybeFlushChannelState() call, the corrected uRight formula (`params.unk8`,
+ * FlushChannelState() call, the corrected uRight formula (`params.unk8`,
  * not `scale`), and the real per-vertex scale-about-pivot transform for
  * `scale != 1.0f`).
  *
@@ -75,7 +75,7 @@ extern FontAtlasContext *g_activeFontAtlas;
  * tie-break: retail computes `x`/`pivot[0]`/`pivot[1]` UNCONDITIONALLY right
  * after the `LayoutTextLine` call, and only checks `count <= 0` and returns
  * AFTER that computation - immediately before loading the r/g/b color bytes
- * and calling `MaybeFlushChannelState`/`GXBegin` (confirmed directly from
+ * and calling `FlushChannelState`/`GXBegin` (confirmed directly from
  * disasm: retail's `ble <epilogue>` guard sits well after the `fctiwz`/
  * `fadds`/`stfs` sequence that produces `x`/`pivot[1]`, not right after the
  * `bl LayoutTextLine`). The previous port checked `count <= 0` and returned
@@ -154,7 +154,7 @@ s32 DrawText(char *text, s32 colorArg, f32 scale, f32 centerX, f32 y) {
     g = color.b[1];
     b = color.b[2];
 
-    MaybeFlushChannelState();
+    FlushChannelState();
     GXBegin(GX_QUADS, GX_VTXFMT0, count * 4);
 
     if (lbl_8029EAF0 != scale) {

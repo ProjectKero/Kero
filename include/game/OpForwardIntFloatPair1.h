@@ -1,5 +1,5 @@
-#ifndef GAME_MAYBEFORWARDINTFLOATPAIR1
-#define GAME_MAYBEFORWARDINTFLOATPAIR1
+#ifndef GAME_FORWARDINTFLOATPAIR1
+#define GAME_FORWARDINTFLOATPAIR1
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

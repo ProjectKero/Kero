@@ -11,7 +11,7 @@ extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment. */
 extern void *lbl_801696EC[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
                                 * GetLanguage()'s return value, same convention as the already-confirmed
-                                * lbl_80169B4C[6] (game/MaybeUpdateSaveScreenState.c's own extern comment). */
+                                * lbl_80169B4C[6] (game/UpdateSaveScreenState.c's own extern comment). */
 extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matches this function's own memcpy
                                   * length below - the very start of the big already-claimed sweep_data blob
                                   * game/sweep_data/sweep_data_8016F3C0.c documents (that file's own
@@ -28,7 +28,7 @@ extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matche
  * @note Match: 86.91% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 11 of its own
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 11 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries per

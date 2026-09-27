@@ -29,7 +29,7 @@
  * landed as a coherent little stack-VM instruction family across the four
  * game/ActorEventLowOpCluster_*.c files (see configure.py's own per-file
  * summaries); 3 more (OpDecrementActorEventArgSlotIndex, index 28;
- * OpSetActorEventFlag0x80, index 46; MaybeCopyIndexedField0x2C, index 43)
+ * OpSetActorEventFlag0x80, index 46; CopyIndexedField0x2C, index 43)
  * were landed as standalone single-function files; and entries 0 and 42
  * both point at the same shared Nop_8013615C no-op stub also used as a
  * handler INSIDE g_actorEventOpcodeTable itself (see
@@ -42,7 +42,7 @@
  * convention (see g_actorEventOpcodeTable's identical convention in
  * game/ActorInitValueHandlers.c, and game/GameStates.c) even where a
  * target's own real file declares a narrower/differently-typed signature
- * - e.g. MaybeCopyIndexedField0x2C's real definition in
+ * - e.g. CopyIndexedField0x2C's real definition in
  * game/CopyIndexedField0x2C.c takes `(void *self)`, and most
  * ActorEventLowOpCluster_*.c handlers take only `(ActorEventRecord
  * *dest)`. This doesn't conflict with those real declarations: each .c
@@ -71,7 +71,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/Nop_8013615C.h"
-#include "game/MaybeCopyIndexedField0x2C.h"
+#include "game/CopyIndexedField0x2C.h"
 #include "game/OpAdd.h"
 #include "game/OpAddAlt.h"
 #include "game/OpAddAssignIndirect.h"
@@ -170,7 +170,7 @@ void (*g_actorEventLowOpcodeTable[56])(ActorEventRecord *record, void *stack) = 
     OpXorAssignIndirect,                              /* 40 */
     OpAdd,                                            /* 41 */
     Nop_8013615C,                                     /* 42 */
-    MaybeCopyIndexedField0x2C,                        /* 43 */
+    CopyIndexedField0x2C,                        /* 43 */
     OpPushResult,                                     /* 44 */
     OpStringEquals,                                   /* 45 */
     OpSetActorEventFlag0x80,                          /* 46 */

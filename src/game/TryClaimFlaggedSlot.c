@@ -9,7 +9,7 @@
  * clears the byte at +0xE, and returns 0xA (claimed); otherwise returns -1
  * (already claimed).
  */
-s32 MaybeTryClaimFlaggedSlot(void *ctx) {
+s32 TryClaimFlaggedSlot(void *ctx) {
     u8 *slot = (u8 *) ctx;
 
     if (slot[2] == 0) {

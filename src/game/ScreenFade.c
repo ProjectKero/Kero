@@ -10,7 +10,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 
@@ -100,12 +100,12 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
 
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
-    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
     SetChannelParams(0, 0xf, 0, 0, 0, 1);
     SetChannelParams(2, 0xf, 0, 0, 0, 1);
@@ -119,11 +119,11 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
 
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xb, 1, 1, 5, 0);
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xb, 1, 1, 5, 0);
 
-    MaybeFlushChannelState();
+    FlushChannelState();
 
     /* Quantize lerpedColor*{255,255} to bytes via GQR2 - same established
      * idiom as game/DrawChampionAimRibbon.c/game/ActorEventHandlerCluster_8002866C.c. */

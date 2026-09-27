@@ -43,7 +43,7 @@ void FadeDownPicwickOverlay(void *dst, f32 value) {
  * Advances a float accumulator at `dst+0x0` by `value` (clamped to a max
  * of 1.0f), then re-derives a scaled byte at `dst+0x4` from the
  * (possibly clamped) accumulator: `(s8) (255.0f * dst[0])`. Called
- * 3 times from MaybeInitPicwickState (game/PicwickState.c) on 3 sibling
+ * 3 times from InitPicwickState (game/PicwickState.c) on 3 sibling
  * +0x24/+0x3C/+0x4C sub-records, each time with `value` = lbl_8029DBA8 -
  * looks like a shared "fade-in progress"/"counter tick" helper for those
  * 3 slots, but real struct/field semantics beyond this are not

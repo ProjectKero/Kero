@@ -13,7 +13,7 @@ extern TexturedRect lbl_8016BF88[2];
  * @note Match: 100.00% (fuzzy)
  *
  * Byte-shape twin of game/sweep_data/fn_8006C4F0.c's own fn_8006C4F0:
- * `a` is dead. Calls MaybeSetTevPresetB(1), then draws
+ * `a` is dead. Calls SetTevPresetB(1), then draws
  * `lbl_8016BF88[0]` via DrawQuadAtCorners with corners offset from the
  * truncated (round-toward-zero) x/y read from `b[0]`/`b[4]`
  * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `lbl_8016BF88[1]` via
@@ -27,7 +27,7 @@ void fn_8006C68C(s32 a, f32 *b) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
     DrawQuadAtCorners(&lbl_8016BF88[0], 1, x + 0x12, y + 0xc, x + 0x157, y + 0x44);
     DrawQuadOffsetXY(&lbl_8016BF88[1], 1, x, y);
 }

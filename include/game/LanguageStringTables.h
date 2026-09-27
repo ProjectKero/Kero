@@ -30,7 +30,7 @@ typedef struct {
 } FrogRosterEntry;
 
 /* Stride 0xC bytes (3 pointers) - confirmed via the real Bottle Cap
- * gallery draw code (MaybeUpdateBottleCapGallery/MaybeDrawBottleCapGalleryPanel)
+ * gallery draw code (UpdateBottleCapGallery/DrawBottleCapGalleryPanel)
  * indexing this table with a 0xC-byte stride and a 50-iteration loop. 50
  * real entries: name, locked-state tagline, unlocked description - see
  * game/sweep_data/sweep_data_8024B138.c's own top comment for the full
@@ -45,7 +45,7 @@ typedef struct {
  * bytes per language - UNLIKE the 3 families above, this is NOT a
  * repeating per-entry record: every real consumer's own fixed byte
  * offset (confirmed via game/DrawHolePreviewModeSelector.c,
- * game/MaybeDrawBottleCapGalleryPanel.c, game/MaybeUpdateHolePreviewState.c,
+ * game/DrawBottleCapGalleryPanel.c, game/UpdateHolePreviewState.c,
  * game/ScorecardStateUpdate.c, game/DrawAttractModeThrowMarkerBoard.c) and each slot's own
  * real string content (read directly from the retail DOL, 2026-09-11 -
  * dtk's own generic `void*` guess undersold it, every one of the 24 is a
@@ -69,7 +69,7 @@ typedef struct {
     const char *selectAddRemoveDonePrompt; /* [9] "Select/Add-Remove/Done!" */
     const char *needMoreCoinsMsg;          /* [10] "Need more C's" */
     const char *inventoryFullMsg;          /* [11] "You have 99 of these items and can't hold anymore." */
-    const char *itemGalleryHeaderPrompt;   /* [12] "Select/OK/Return" - own real slot, same text as [8], confirmed via MaybeDrawBottleCapGalleryPanel.c's own +0x30 access */
+    const char *itemGalleryHeaderPrompt;   /* [12] "Select/OK/Return" - own real slot, same text as [8], confirmed via DrawBottleCapGalleryPanel.c's own +0x30 access */
     const char *itemActionPrompt[5];       /* [13-17] kind 0-4: "Feed frogs"/"Use items"/"Remove from list"/"Swap items"/"No item", see game/DrawAttractModeThrowMarkerBoard.c's own `kind` dispatch */
     const char *frogActionPrompt[2];       /* [18-19] "In use"/"Swap frogs", see game/DrawAttractModeThrowMarkerBoard.c's own `dir` dispatch */
     const char *modeDescription[3];        /* [20-22] Champion/VS-Arena/Sudden-Death blurbs, indexed by `state->mode` - see game/DrawHolePreviewModeSelector.c */

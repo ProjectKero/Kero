@@ -1,5 +1,5 @@
-#ifndef GAME_MAYBEINITLOGOSTATE
-#define GAME_MAYBEINITLOGOSTATE
+#ifndef GAME_INITLOGOSTATE
+#define GAME_INITLOGOSTATE
 
 #include <dolphin/types.h>
 

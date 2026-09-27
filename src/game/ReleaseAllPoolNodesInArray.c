@@ -21,7 +21,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * removing one live node from a list. Finishes by zeroing ctx's own +8
  * (count) and +0xC fields. Found via a batch scan of gaps around the
  * AllocCounted*Array cluster. CONFIRMED (via game/InitScene.c/
- * MaybeResetScene.c) this `ctx` IS game/AllocCounted128ByteArray.c's
+ * ResetScene.c) this `ctx` IS game/AllocCounted128ByteArray.c's
  * own returned buffer - specifically g_scene+0x48, the real actor pool
  * game/ActorTree.c pulls slots from - not a different struct: that
  * allocator's own `count` store at +4 is the array's fixed CAPACITY (0x400
@@ -47,7 +47,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * is textually last, i's is in the loop header, node's is in the initializer)
  * reproduces retail's exact assignment.
  */
-void MaybeReleaseAllPoolNodesInArray(void *ctx) {
+void ReleaseAllPoolNodesInArray(void *ctx) {
     u8 *pool;
     s32 i;
     u8 *node = (u8 *) ctx + 0x10;

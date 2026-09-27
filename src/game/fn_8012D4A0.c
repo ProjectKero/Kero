@@ -8,7 +8,7 @@
  * @note Match: 100.00% (fuzzy)
  *
  * Part of the viewport-progress-widget setup tail shared by
- * game/InitScene.c and game/MaybeResetScene.c - see
+ * game/InitScene.c and game/ResetScene.c - see
  * include/game/SceneViewHelpers.h's own doc comment.
  * Stores `e` to +0x164, the aspect ratio `(f32) height / (f32) width`
  * to +0x160, and `width`/`height`/`scaledWidth`/`scaledHeight` verbatim

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeBindTextRenderState(void);
+void BindTextRenderState(void);
 
 #endif

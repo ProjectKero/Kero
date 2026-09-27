@@ -43,7 +43,7 @@ s32 fn_80022850(void) {
  *
  * Checks whether `trigger` (arg1, a s16 id field at +0x18 must be >= 0 to
  * even run) overlaps a target object - the current level's boss/actor at
- * g_levelData+0x294, or a special one from MaybeGetGlobalStateField when
+ * g_levelData+0x294, or a special one from GetGlobalStateField when
  * g_gameStateIndex is GAME_STATE_COURSE_SELECT (3) - via
  * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
  * either flag bit 0x2000 (of trigger+0x10) is clear or the target's own
@@ -53,13 +53,13 @@ s32 fn_80022850(void) {
  * otherwise clears flag bit 0x4000 so it can fire again once the object stops
  * overlapping and re-enters.
  */
-s32 MaybeCheckObjectTrigger(void *owner, void *trigger) {
+s32 CheckObjectTrigger(void *owner, void *trigger) {
     void *target;
     s32 flags;
 
     if (*(s16 *) ((u8 *) trigger + 0x18) >= 0) {
         if (g_gameStateIndex == GAME_STATE_COURSE_SELECT) {
-            target = MaybeGetGlobalStateField();
+            target = GetGlobalStateField();
         } else {
             target = *(void **) ((u8 *) g_levelData + 0x294);
         }
@@ -102,7 +102,7 @@ extern void fn_80136918(void *a, f32 b); /* still fully unclaimed - real
  * one, if its own +0x68 word is nonzero, calls fn_80136918(a, a->4)
  * (still fully unclaimed - note the 2nd arg reads `a` itself, not the
  * loop element). Was previously unclaimed, address-contiguous right
- * after this file's own MaybeCheckObjectTrigger. The pre-existing
+ * after this file's own CheckObjectTrigger. The pre-existing
  * header stub's `void(void)` signature was stale/wrong (fixed to its
  * real 2-arg shape here) - only stored as a function-pointer table
  * entry (game/GameStates_2.c's own lbl_801665A8), so no other file

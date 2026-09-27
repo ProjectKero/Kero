@@ -27,11 +27,11 @@
 #include "game/GameState.h"
 #include "game/GameHeap.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
-#include "game/MaybeSetUnlockFlag.h"
+#include "game/SetUnlockFlag.h"
 #include "game/fn_80026D7C.h"
 #include "game/fn_8006FA00.h"
 #include <string.h>
@@ -87,7 +87,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
  * screen's own GameHeapAlloc'd 0x14D8-byte context blob (see
- * game/ResultsState.c's own `MaybeInitResultsState` for the allocation and
+ * game/ResultsState.c's own `InitResultsState` for the allocation and
  * most of this struct's other confirmed fields) - held in the file-scope
  * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
  * 10+ other already-landed files in this project; e.g.
@@ -130,7 +130,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * screen UI tick (pad input routed to a substate dispatch table, widget
  * animation, message box housekeeping). Whatever computed each player's
  * displayed rank/score already happened before this state was ever
- * entered (see `game/ResultsState.c`'s own `MaybeInitResultsState`, which
+ * entered (see `game/ResultsState.c`'s own `InitResultsState`, which
  * only ever READS the already-populated `g_levelTransitionParams` rank/
  * score fields, never computes them).
  *
@@ -138,7 +138,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * names for `ctx` beyond the ones cited above are unconfirmed; the 8
  * `lbl_8016C46C` substate handlers themselves are still undecompiled.
  */
-void MaybeUpdateResultsState(s32 elapsedFrames) {
+void UpdateResultsState(s32 elapsedFrames) {
     ResultsScreenContext *ctx = g_resultsScreenContext;
     s32 i;
 
@@ -262,7 +262,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  *    into `+0x40`/`+0x44`, bumps a per-item-kind "seen" counter at
  *    `g_currentSaveSlot + ((lbl_8029C040[3]>>3)&3)` (+0x3B bitfield,
  *    +0x3A running count) and a per-kind play counter at
- *    `+0x46 + lbl_8029C040[0]*2`, firing `MaybeSetUnlockFlag(0)` once
+ *    `+0x46 + lbl_8029C040[0]*2`, firing `SetUnlockFlag(0)` once
  *    `+0x40` reaches 0x1F. Also, ONLY when reason is 1: walks the finisher
  *    list in `g_levelTransitionParams` looking for the FIRST one whose own
  *    `+4` byte reads 1, and for that finisher only, sets a bit of a
@@ -276,7 +276,7 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  *    per call, even though multiple finishers could in principle satisfy
  *    it. Then bumps 2 more capped counters (`+0x88` up to 0x28, firing
  *    achievements 0x2B/0x2C at 0x28/0x14; `+0xF4` up to 10, firing
- *    `MaybeSetUnlockFlag(2)`/`MaybeSetUnlockFlag(5)` at 5/10). If the
+ *    `SetUnlockFlag(2)`/`SetUnlockFlag(5)` at 5/10). If the
  *    active player did NOT place 1st, instead just bumps `+0x86` (capped
  *    at 10, firing achievement 0x2A at the cap) and resets `+0xF4` to 0.
  *  - reason 7 additionally always ORs bit 0x80 into `+0x42`.
@@ -356,10 +356,10 @@ void MaybeUpdateResultsState(s32 elapsedFrames) {
  * Real struct/field names for `g_currentSaveSlot`/`g_resultsScreenContext`/
  * `lbl_8029C040` beyond the raw offsets cited above are unconfirmed;
  * `fn_8006FA00`/`lbl_8029C040`'s own real shape and 2 called-but-unresolved
- * achievement helpers (`MaybeSetUnlockFlag`/`fn_80026D7C`) are still
+ * achievement helpers (`SetUnlockFlag`/`fn_80026D7C`) are still
  * undecompiled.
  */
-void MaybeExitResultsState(void) {
+void ExitResultsState(void) {
     s32 j;
     u8 *reasonPtr;
 
@@ -431,7 +431,7 @@ void MaybeExitResultsState(void) {
                 }
                 ((u16 *) (SAVE + 0x46))[lbl_8029C040[0]] += 1;
                 if (SAVE[0x40] == 0x1F) {
-                    MaybeSetUnlockFlag(0);
+                    SetUnlockFlag(0);
                 }
             }
 
@@ -484,10 +484,10 @@ void MaybeExitResultsState(void) {
                 if (*(u16 *) (SAVE + 0xF4) < 0xA) {
                     *(u16 *) (SAVE + 0xF4) += 1;
                     if (*(u16 *) (SAVE + 0xF4) >= 5) {
-                        MaybeSetUnlockFlag(2);
+                        SetUnlockFlag(2);
                     }
                     if (*(u16 *) (SAVE + 0xF4) >= 0xA) {
-                        MaybeSetUnlockFlag(5);
+                        SetUnlockFlag(5);
                     }
                 }
             }
@@ -513,10 +513,10 @@ void MaybeExitResultsState(void) {
         StopAmbientTrack(7 - j);
     }
 
-    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[0]);
-    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[1]);
-    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[2]);
-    MaybeConditionalHeapFree2(g_resultsScreenContext->scaleRecords[3]);
+    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[0]);
+    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[1]);
+    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[2]);
+    ConditionalHeapFree2(g_resultsScreenContext->scaleRecords[3]);
     DestroyTypewriterText(g_resultsScreenContext->messageText);
 
     if (g_resultsScreenContext->popupWidget != NULL) {
@@ -525,7 +525,7 @@ void MaybeExitResultsState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
 
     if (g_resultsScreenContext->awardTexBuffer != NULL) {
         GameHeapFree(g_resultsScreenContext->awardTexBuffer);
@@ -590,7 +590,7 @@ void MaybeExitResultsState(void) {
  *
  * Loads this state's own message/UI texture entry (`g_awardTexCatPath`) via
  * `LoadDvdAssetEntry`, splits it into 2 message-texture-cache slots
- * (`ctx+0x80`/`ctx+0x8C`) via `MaybeFlushTextureCacheEntry`
+ * (`ctx+0x80`/`ctx+0x8C`) via `FlushTextureCacheEntry`
  * (called here with the confirmed real 4-register shape - see that
  * function's own header comment), then for every player, remaps their
  * character through `lbl_8016C458` to a voice bank in `g_sfxBanks` and
@@ -622,7 +622,7 @@ void MaybeExitResultsState(void) {
  * `LoadAndPlayAmbientTrackFromDvd`/`fn_8006E930` are still undecompiled -
  * their signatures above are working guesses from this call site only.
  */
-void MaybeInitResultsState(void) {
+void InitResultsState(void) {
     ResultsScreenContext *ctx;
     void *scene = g_scene;
     void *viewport = ((Scene *) scene)->activeView;
@@ -635,7 +635,7 @@ void MaybeInitResultsState(void) {
     ctx->phase = 0;
     ctx->flags = 0x10;
 
-    MaybeResetScene(scene);
+    ResetScene(scene);
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
@@ -700,8 +700,8 @@ void MaybeInitResultsState(void) {
             s32 off0 = entry[1];
             s32 off1 = entry[2];
 
-            MaybeFlushTextureCacheEntry(&ctx->texCache[0], (u8 *) entry + off0, entry[2] - off0, 0x530);
-            MaybeFlushTextureCacheEntry(&ctx->texCache[1], (u8 *) entry + off1, entry[3] - off1, 0x530);
+            FlushTextureCacheEntry(&ctx->texCache[0], (u8 *) entry + off0, entry[2] - off0, 0x530);
+            FlushTextureCacheEntry(&ctx->texCache[1], (u8 *) entry + off1, entry[3] - off1, 0x530);
         }
         ctx->awardTexBuffer = entry;
     }

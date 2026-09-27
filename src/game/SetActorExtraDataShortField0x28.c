@@ -11,7 +11,7 @@
  * only through g_actorEventOpcodeTable via game/ForwardTwoValues2.c,
  * which forwards 2 raw argSlots values as (actor, value).
  */
-void *MaybeSetActorExtraDataShortField0x28(Actor *actor, s32 value) {
+void *SetActorExtraDataShortField0x28(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
     *(s16 *) ((u8 *) extraData + 0x28) = value;
     return extraData;

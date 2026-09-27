@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* The Picwick screen's 0x7F4-byte state, allocated by MaybeInitPicwickState
+/* The Picwick screen's 0x7F4-byte state, allocated by InitPicwickState
  * and freed by ExitPicwickState; NULL otherwise. */
 extern void *g_picwickState;
 

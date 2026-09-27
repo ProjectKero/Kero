@@ -1,5 +1,5 @@
-#ifndef _GAME_MAYBEINITOBJECTPOOLNODES
-#define _GAME_MAYBEINITOBJECTPOOLNODES
+#ifndef _GAME_INITOBJECTPOOLNODES
+#define _GAME_INITOBJECTPOOLNODES
 
 #include <dolphin/types.h>
 #include "game/Scene.h"
@@ -9,13 +9,13 @@
  * function's very first instruction is `mr r3, r4` (discarding it) - kept
  * here only because it's really passed by every known caller, same class
  * of dead-arg convention as game/SetConfigStateWord.c's own documented
- * case. Paired with MaybeReleaseObjectPoolNodes (game/
- * MaybeReleaseObjectPoolNodes.h) - every known caller of this function
+ * case. Paired with ReleaseObjectPoolNodes (game/
+ * ReleaseObjectPoolNodes.h) - every known caller of this function
  * passes the SAME `node` pointer (a state's own `ctx+offset` pool-node
  * substruct) that its state's own exit routine later passes to
- * MaybeReleaseObjectPoolNodes, e.g. game/ShopState.c's
+ * ReleaseObjectPoolNodes, e.g. game/ShopState.c's
  * `InitObjectPoolNodes(g_scene, ctx + 0x334, 2)` /
- * `MaybeReleaseObjectPoolNodes(g_scene, ctx + 0x334)` pairing. */
+ * `ReleaseObjectPoolNodes(g_scene, ctx + 0x334)` pairing. */
 s32 InitObjectPoolNodes(Scene *scene, void *node, s32 count);
 
 #endif

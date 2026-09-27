@@ -18,7 +18,7 @@ extern const f32 lbl_8029C8C4;
  *
  * Fades `g_screenFadeOverlay` from `lbl_80164850` to `lbl_80164860`
  * (Champion mode's fade colors, same pair game/StrokePlayLevelState.c's
- * own MaybeDismissLevelMessageOnStart uses), kind 2, over a duration/
+ * own DismissLevelMessageOnStart uses), kind 2, over a duration/
  * depth pair of pooled constants, then sets its easing type to 2. Was
  * previously unclaimed, address-contiguous right before this file's
  * own fn_800063B4; no real caller found via static analysis.

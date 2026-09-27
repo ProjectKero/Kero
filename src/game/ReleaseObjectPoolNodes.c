@@ -1,0 +1,54 @@
+#include <dolphin/types.h>
+#include "game/Scene.h"
+#include "game/ReleaseObjectPoolNodes.h"
+#include "game/ReleasePoolNodeTree.h"
+#include "game/GameHeap.h"
+#include "game/InitObjectPoolNodes.h"
+#include "game/fn_8006E440.h"
+
+
+/**
+ * @note Address: 0x800A145C
+ * @note Size: 0x78
+ * @note Match: 100% (fuzzy)
+ *
+ * If `node`'s own +0x3C0 field (a pool node chain head) is non-NULL,
+ * releases the whole chain via ReleasePoolNodeTree(g_scene's
+ * own +0x48 field, ...) and clears it. `node`'s own +0x3C4/+0x3C8
+ * fields, if non-NULL, are each freed directly via GameHeapFree and
+ * cleared. `scene` is a genuine dead argument - the real chain
+ * owner is loaded fresh from the g_scene global instead.
+ */
+void ReleaseObjectPoolNodes(Scene *scene, void *node) {
+    u8 *n = (u8 *) node;
+
+    if (*(void **) (n + 0x3C0) != NULL) {
+        ReleasePoolNodeTree(g_scene->actorPool, *(void **) (n + 0x3C0));
+        *(void **) (n + 0x3C0) = NULL;
+    }
+    if (*(void **) (n + 0x3C4) != NULL) {
+        GameHeapFree(*(void **) (n + 0x3C4));
+        *(void **) (n + 0x3C4) = NULL;
+    }
+    if (*(void **) (n + 0x3C8) != NULL) {
+        GameHeapFree(*(void **) (n + 0x3C8));
+        *(void **) (n + 0x3C8) = NULL;
+    }
+}
+
+/**
+ * @note Address: 0x800A14D4
+ * @note Size: 0x38
+ * @note Match: 100% (fuzzy)
+ *
+ * Zeroes `node`'s own +0x3C4/+0x3C8 fields, then forwards to
+ * fn_8006E440(node, count) and always returns 1. `scene` is a
+ * genuine dead argument.
+ */
+s32 InitObjectPoolNodes(Scene *scene, void *node, s32 count) {
+
+    *(u32 *) ((u8 *) node + 0x3C4) = 0;
+    *(u32 *) ((u8 *) node + 0x3C8) = 0;
+    fn_8006E440(node, count);
+    return 1;
+}

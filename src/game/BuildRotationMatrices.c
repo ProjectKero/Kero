@@ -363,7 +363,7 @@ void AxisAngleToMtx44(Mtx44 dst, f32 *src, f32 angle) {
  * the cofactor/determinant inverse of the upper-left 3x3 block, then
  * the new translation row as -(t . R^-1). Plain scalar FPU code (a
  * real fdivs), NOT the SDK's PSMTXInverse. Called from
- * game/RenderPipeline.c's MaybeFlushChannelState to build the camera
+ * game/RenderPipeline.c's FlushChannelState to build the camera
  * view matrix, and from game/LevelStateUpdate.c's UpdateLevelState for
  * its billboard-camera-rect block.
  */

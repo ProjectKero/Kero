@@ -16,7 +16,7 @@ extern const f32 kHermiteTwo;  /* 2.0f - same shared constant game/HermiteBasis.
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
- * a fractional local parameter via `MaybeSplitFloatToInt`, wraps the
+ * a fractional local parameter via `SplitFloatToInt`, wraps the
  * whole index down into `[0, count]` if it overshot, then gathers the
  * 4 surrounding Vec3 control points (`points` is a flat array, stride
  * 0xc) with the classic looping-spline index math:
@@ -45,7 +45,7 @@ extern const f32 kHermiteTwo;  /* 2.0f - same shared constant game/HermiteBasis.
  */
 void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t) {
     s32 whole;
-    f32 local = MaybeSplitFloatToInt(&whole, t);
+    f32 local = SplitFloatToInt(&whole, t);
     f32 t2 = local * local;
     f32 t3 = t2 * local;
     s32 i0, i1, i2, i3;

@@ -114,10 +114,10 @@ void FlushTextRingSegment2(void *entry);
 void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt);
 
 /* Real per-glyph-quad GX emission shared by DrawTextLine/DrawTextLineById
- * AND game/MaybeInitTextRenderState.c's own MaybeInitTextRenderState -
+ * AND game/InitTextRenderState.c's own InitTextRenderState -
  * CONFIRMED cross-TU (not just an internal Message.c helper) via that
  * file's own real disasm, a genuine `static`-should-have-been-global bug
  * fixed alongside it. */
-void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc);
+void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc);
 
 #endif

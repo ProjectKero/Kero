@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"
 
-void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state);
+void DrawSaveSlotSelectScreen(SaveSlotSelectState *state);
 
 extern char *lbl_8016A058[12];
 extern char *lbl_8016A088[6];

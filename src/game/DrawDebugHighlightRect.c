@@ -7,7 +7,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
@@ -118,16 +118,16 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     SetRenderOption(RENDER_OPTION_Z_COMPARE_FUNC, 7);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     BindTextTexture(-1);
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    FlushChannelState();
 
     GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
     GXPosition3f32(points[0][0], points[0][1], points[0][2]);

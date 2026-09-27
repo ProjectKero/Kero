@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SwitchAnimChannel.h"
-#include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SetTargetIdAndFlag.h"
 
 #include "game/fn_80012E04.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
@@ -41,7 +41,7 @@ void fn_80010690(void *a, void *b, f32 delta) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  */
-void MaybeSetTargetIdAndFlag(void *ctx, s8 id) {
+void SetTargetIdAndFlag(void *ctx, s8 id) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
 
     *(s8 *) ((u8 *) sub + 0x7A) = id;

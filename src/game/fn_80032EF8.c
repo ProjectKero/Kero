@@ -84,8 +84,8 @@ extern const f32 lbl_8029D08C; /* 1.0f */
  * retail quirk reproduced byte-exact here, not fixed)/
  * ALPHA_COMPARE_ENABLE/ALPHA_COMPARE_COMP0/ALPHA_COMPARE_REF0), then
  * conditionally `BuildNodeLocalToWorldMtx(&mtx2, node)` if `state->+0x18`
- * bit 0x20 is set, then a 3-stage TEV setup (`MaybeResetTevStage(0)` +
- * 3x `MaybeSetTevStageParam`) and `MaybeFlushChannelState()`.
+ * bit 0x20 is set, then a 3-stage TEV setup (`ResetTevStage(0)` +
+ * 3x `SetTevStageParam`) and `FlushChannelState()`.
  *
  * Main loop, once per entry in `state->+0x110[0..entryCount)` (each entry
  * 0x70 bytes: `+0x0` a gate float - entry skipped unless `>= 0.0`; `+0x8`
@@ -111,7 +111,7 @@ extern const f32 lbl_8029D08C; /* 1.0f */
  *     (position + quantized RGBA, the SAME color for all 4) directly to
  *     the GX FIFO via raw `stfs`/`stb` writes to the write-gather-pipe
  *     address (0xCC008000) - the same direct-WGPIPE-poke idiom as
- *     game/MaybeDrawActorMarkerGeometry.c, not the `GXPosition3f32`/
+ *     game/DrawActorMarkerGeometry.c, not the `GXPosition3f32`/
  *     `GXColor4u8` helper calls game/DrawChampionAimRibbon.c uses.
  *
  * After the loop: conditionally restores
@@ -120,7 +120,7 @@ extern const f32 lbl_8029D08C; /* 1.0f */
  * Z_UPDATE_ENABLE=1/BLEND_ENABLE=0/LIGHTING_ENABLED=1.
  *
  * Whole-function naked ASM, hand-transcribed directly from ground-truth
- * disasm - same class of function as game/MaybeDrawActorMarkerGeometry.c
+ * disasm - same class of function as game/DrawActorMarkerGeometry.c
  * (Gekko paired-single corner-offset math + raw WGPIPE vertex writes),
  * not translatable to plain C.
  */
@@ -226,29 +226,29 @@ after_default_reset:
 
 after_matrix_setup:
     li       r3, 0x0
-    bl       MaybeResetTevStage
+    bl       ResetTevStage
     li       r3, 0x0
     li       r4, 0x9
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x4
     li       r8, 0x0
-    bl       MaybeSetTevStageParam
+    bl       SetTevStageParam
     li       r3, 0x0
     li       r4, 0xb
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x5
     li       r8, 0x0
-    bl       MaybeSetTevStageParam
+    bl       SetTevStageParam
     li       r3, 0x0
     li       r4, 0xd
     li       r5, 0x1
     li       r6, 0x1
     li       r7, 0x4
     li       r8, 0x0
-    bl       MaybeSetTevStageParam
-    bl       MaybeFlushChannelState
+    bl       SetTevStageParam
+    bl       FlushChannelState
     lfs      f31, lbl_8029D088(r0)
     addi     r27, r31, 0x110
     addi     r29, r1, 0x100

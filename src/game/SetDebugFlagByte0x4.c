@@ -9,6 +9,6 @@
  * No argument used - sets g_musicStreamState's own +4 byte field to the
  * constant 1.
  */
-void MaybeSetDebugFlagByte0x4(void) {
+void SetDebugFlagByte0x4(void) {
     g_musicStreamState.cancelFlag = 1;
 }

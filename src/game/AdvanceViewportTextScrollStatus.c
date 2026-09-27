@@ -1,0 +1,43 @@
+#include "game/AdvanceViewportTextScrollStatus.h"
+
+/**
+ * @note Address: 0x800BECD8
+ * @note Size: 0x50
+ * @note Match: 100% (fuzzy)
+ *
+ * Real callers (game/AdvanceHolePreviewPendingAction.c, game/
+ * UpdateSaveScreenState.c) call this on a viewport (`arg0`)
+ * immediately before, and separately from, the real
+ * UpdateTextScrollTimer(textWindow, viewport) call on that same
+ * viewport's own text window. Ticks the viewport's own +0 status word
+ * based on its text window's scroll state: `arg0`'s own +0 status word
+ * must read 2 ("still active") or this is a no-op; `arg0`'s own +0xC
+ * field is the text window pointer, and that window's own +0x6C byte is
+ * its scroll/kind state - 0 and 2 are left alone, 1 flips the viewport's
+ * own +0 status word to 1, values 3-5 flip it to 4, and 6+ is left alone.
+ * Real struct/field names beyond this confirmed shape are unconfirmed.
+ */
+void AdvanceViewportTextScrollStatus(u32 *arg0) {
+    void *textWindow;
+    u8 kind;
+
+    if (*arg0 != 2) {
+        return;
+    }
+
+    textWindow = *(void **) ((u8 *) arg0 + 0xC);
+    kind = *((u8 *) textWindow + 0x6C);
+
+    switch (kind) {
+    case 1:
+        *arg0 = 1;
+        break;
+    case 3:
+    case 4:
+    case 5:
+        *arg0 = 4;
+        break;
+    case 2:
+        break;
+    }
+}

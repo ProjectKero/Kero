@@ -74,7 +74,7 @@ void SetSongBankEntry(s32 index, s32 field0, s32 field1, void *data) {
  * `int` - neither changed the register order. Not chased further; a
  * genuine register/scheduling tie-break, not a structural gap.
  */
-void MaybeInitSongBankTable(s32 count) {
+void InitSongBankTable(s32 count) {
     SongBankEntry **tablePtr = &g_songBankState.songTable;
     s32 size = count * sizeof(SongBankEntry);
 

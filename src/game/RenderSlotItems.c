@@ -68,7 +68,7 @@
  * current item's 8 AABB corners into it (transformed by `ctx+0xD0`, the
  * matrix SetChannelMtxMirrored just filled) for fn_8012C874 to classify.
  */
-void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 *corners, f32 farg0) {
+void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 *corners, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
     u8 *item = (u8 *) arg3 + 0x20;
     s32 arg28 = *(s32 *) ((u8 *) record + 0xC);
@@ -171,7 +171,7 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
  * @note Match: 87.90% (fuzzy)
  *
  * Confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_80058118_text.s).
- * `MaybeFlushRenderSlotItems`'s near-twin, called from the SAME
+ * `FlushRenderSlotItems`'s near-twin, called from the SAME
  * BuildAndFlushRenderSlotChildren dispatcher for its other branch: identical item-array walk,
  * bounding-box fold, and per-item flag-word draw dispatch, but WITHOUT
  * the `count==1`/`BuildAabbCorners`+`fn_8012C874` reposition step - every item
@@ -186,7 +186,7 @@ void MaybeFlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, vo
  * hoisted into a persistent register by our compile where retail
  * recomputes it fresh at the use site - not chased further.
  */
-void MaybeFlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 farg0) {
+void FlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
     u8 *item = (u8 *) arg3 + 0x20;
     s32 arg28 = *(s32 *) ((u8 *) record + 0xC);

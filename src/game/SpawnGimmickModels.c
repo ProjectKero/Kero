@@ -3,7 +3,7 @@
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/FindNearestNodeAndStoreResult.h"
-#include "game/MaybeSpawnMarkerDecalSlot.h"
+#include "game/SpawnMarkerDecalSlot.h"
 #include "game/RenderSlotFlags.h"
 #include "game/Scene.h"
 #include "game/fn_8007D358.h"
@@ -82,7 +82,7 @@ void fn_8007D40C(s32 a, s32 b, f32 c) {
     ctx->vecA.y = -(ctx->pos.y - outDist);
     *(s32 *) ((u8 *) ctx->extraData + 0x48) = b;
 
-    MaybeSpawnMarkerDecalSlot(g_scene->field0x1C, (void *) b, lbl_8029E3C4 * c);
+    SpawnMarkerDecalSlot(g_scene->field0x1C, (void *) b, lbl_8029E3C4 * c);
 }
 
 /**

@@ -8,7 +8,7 @@
  * separate from the persisted g_gameSettings.soundModeOffset option
  * (see include/game/GameSettings.h), this is what's currently applied
  * to the hardware. Renamed 2026-09-10 from "DebugStateFlagByte"/
- * "MaybeGetDebugStateFlagByte"/"MaybeSetDebugStateFlagByte" - "Debug"
+ * "GetDebugStateFlagByte"/"SetDebugStateFlagByte" - "Debug"
  * was always an unconfirmed guess; the setter's own OSSetSoundMode
  * call plus its sole confirmed caller chain (game/StereoMonoModeThunk.c
  * <- game/OptionsMenu.c's real Options-menu Stereo/Mono row) prove

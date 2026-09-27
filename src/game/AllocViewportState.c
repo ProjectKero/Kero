@@ -14,7 +14,7 @@
  * landed - itself allocates a large 0x4200-byte buffer) at +0xC and the
  * default screen dimensions 640/480 at +0x24/+0x28.
  */
-void *MaybeAllocViewportState(void) {
+void *AllocViewportState(void) {
     void *ctx = GameHeapAlloc(0x2C);
 
     if (ctx != NULL) {

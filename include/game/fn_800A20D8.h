@@ -4,9 +4,9 @@
 #include <dolphin/types.h>
 #include "game/ScaleRecord.h"
 
-/* MaybeAppendCurveSampleRef: bounds-checked, order-preserving "append a
+/* AppendCurveSampleRef: bounds-checked, order-preserving "append a
  * pointer" primitive - see src/game/fn_800A20D8.c's own header for the
  * full disasm-confirmed writeup. */
-BOOL MaybeAppendCurveSampleRef(ScaleRecord *dest, void *src);
+BOOL AppendCurveSampleRef(ScaleRecord *dest, void *src);
 
 #endif

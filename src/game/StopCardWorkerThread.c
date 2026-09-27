@@ -13,7 +13,7 @@
  * include/game/CardWorkerState.h and game/CardWorkerThread.c): if a job
  * is already outstanding, just returns the cached result of the last
  * completed job; otherwise submits opcode 9 (the worker's own "exit"
- * signal - MaybeCardWorkerThreadMain forces the result to 0 and
+ * signal - CardWorkerThreadMain forces the result to 0 and
  * terminates the background thread instead of running a CARD call),
  * caches the current CARDControl.xferred byte count first, and returns
  * 0.

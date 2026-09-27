@@ -10,13 +10,13 @@
  * @note Match: 98.36% (fuzzy) (NonMatching)
  *
  * Teardown/reset counterpart of game/AllocCounted48ByteArray.c's own
- * `MaybeAllocCounted48ByteArray(count)` - that allocator builds a single
+ * `AllocCounted48ByteArray(count)` - that allocator builds a single
  * `count*0x30+0x88`-byte buffer: an 0x88-byte header (`count` at +0,
  * one other field at +4, two 16-entry bucket-head arrays at +8..+0x47
  * and +0x48..+0x87) followed by `count` 0x30-byte records at +0x88.
- * Sole confirmed caller: game/MaybeResetScene.c, on
+ * Sole confirmed caller: game/ResetScene.c, on
  * `g_scene->renderSlotLookupTable` (allocated via
- * `MaybeAllocCounted48ByteArray(0x80)` in game/InitScene.c) -
+ * `AllocCounted48ByteArray(0x80)` in game/InitScene.c) -
  * the same 16-bucket hash tables game/LookupRenderSlotKeyRecordFast.c/
  * game/LookupRenderSlotKeyRecordSlow.c/game/InsertRenderSlotKeyRecordFast.c/
  * game/InsertRenderSlotKeyRecordSlow.c walk (+8 array = the "fast" table,

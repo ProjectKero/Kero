@@ -10,18 +10,18 @@
  * byte struct. Confirmed via direct disasm of every landed function that
  * touches it:
  *
- *   - MaybePlayAmbientTrack (retail 0x800CC690): `slwi r7,channel,3;
+ *   - PlayAmbientTrack (retail 0x800CC690): `slwi r7,channel,3;
  *     add r30/r31, base, r7` - real index math is channel*8, applied to
  *     the SAME base address as this global.
  *   - StopAmbientTrack (retail 0x800CC804, called as
  *     `for (j = 7; j >= 2; j--) StopAmbientTrack(j);` from
  *     game/LevelStateExit.c): identical `slwi r0,channelIndex,3` index
  *     math, confirming indices up to 7 are real (not just 0/1).
- *   - game/GameBoot.c calls `MaybePlayAmbientTrack(0, 0x14)` and
- *     `MaybePlayAmbientTrack(1, 0)` right after the language-select
+ *   - game/GameBoot.c calls `PlayAmbientTrack(0, 0x14)` and
+ *     `PlayAmbientTrack(1, 0)` right after the language-select
  *     confirm - so indices 0 and 1 are exercised too. Combined with the
  *     0-7 sweep above, all 8 slots (0x40/8) are genuinely live.
- *   - MaybeUpdateAmbientSoundChannel/MaybeSetAmbientSoundChannelVolume/
+ *   - UpdateAmbientSoundChannel/SetAmbientSoundChannelVolume/
  *     SetAmbientSoundChannel (retail 0x800CBA54/0x800CBB44/
  *     0x800CBB78, all TRUE 100% via `rawdiff obj vs src`) only ever touch
  *     FIXED offsets 0/1/2 from the global's base address - never indexed
@@ -42,7 +42,7 @@ typedef struct AmbientSoundChannelState {
     s8 requestedChannelPlus1; /* +0x2: 0 = "stop", written by SetAmbientSoundChannel (slot [0] only) */
     s8 pad0x3;                /* +0x3: unconfirmed, never accessed by any landed code */
     s32 loadedTrackId;        /* +0x4: currently-loaded track ID on this hardware channel, or -1 if
-                                * none - read/written by MaybePlayAmbientTrack and StopAmbientTrack across
+                                * none - read/written by PlayAmbientTrack and StopAmbientTrack across
                                 * ALL 8 slots (real hardware channel indices 0-7) */
 } AmbientSoundChannelState;
 

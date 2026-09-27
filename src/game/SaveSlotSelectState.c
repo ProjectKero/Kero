@@ -17,15 +17,15 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/GetStride0xCArrayElementAddress.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/MTRandom.h"
 #include "game/SetupHubTransitionHintWidget.h"
 #include "game/StoreDualSlotValue.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/FreeRecordHeapBuffers.h"
-#include "game/MaybeSetBgmVolume.h"
-#include "game/MaybeSetSeVolume.h"
+#include "game/SetBgmVolume.h"
+#include "game/SetSeVolume.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/fn_800BAF34.h"
 #include "game/CardWorkerThread.h"
@@ -53,7 +53,7 @@ extern s16 g_nextGameStateIndex;
 #include "game/StereoMonoModeThunk.h"
 
 /* .data:0x8016EFF0 - the 18-entry phase-handler dispatch table this file's
- * own MaybeUpdateSaveSlotSelectState indexes by `state->phase` (real 18
+ * own UpdateSaveSlotSelectState indexes by `state->phase` (real 18
  * `void*` entries/callees already defined in game/sweep_data/
  * sweep_data_8016A5F8.c - see that file for the concrete function list).
  * Declared+cast here exactly like game/HubTransitionUpdate.c's own
@@ -86,10 +86,10 @@ extern void *lbl_80169B4C[6];
  * table words as [start,end), 4 bytes apart - not a stride-0xC struct
  * array). For each of the `count` sub-assets, evicts/(re)binds one
  * `TextureCacheEntry` at `ctx+0x20 + i*0xC` via
- * MaybeFlushTextureCacheEntry, pointing it at that sub-asset's own
+ * FlushTextureCacheEntry, pointing it at that sub-asset's own
  * byte range inside the loaded blob. Finally stores the raw loaded-blob
- * pointer into `ctx->dvdAssetList` (+0x50) so MaybeExitSaveSlotSelectState
- * can free it later. Sole caller: MaybeInitSaveSlotSelectState below,
+ * pointer into `ctx->dvdAssetList` (+0x50) so ExitSaveSlotSelectState
+ * can free it later. Sole caller: InitSaveSlotSelectState below,
  * passed `&g_loadTexCatPath` (a real but still-unclaimed 4-byte .sdata symbol -
  * likely a DVD asset-table id/format-string slot, same role
  * LoadDvdAssetEntry's own header documents for its `tableEntry` argument;
@@ -117,7 +117,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
             s32 start = cursor[1];
             s32 end = cursor[2];
 
-            MaybeFlushTextureCacheEntry(dst + 0x20, (u8 *) list + start, end - start, 0x530);
+            FlushTextureCacheEntry(dst + 0x20, (u8 *) list + start, end - start, 0x530);
             cursor += 1;
             dst += 0xC;
         }
@@ -136,7 +136,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
  * game" 4-save-slot picker screen's init entry point. Takes NO real
  * arguments (confirmed via disasm: the dynamic-stack-alignment prologue
  * never reads r3/r4 before overwriting them), same convention as
- * MaybeInitShopState/InitLevelState.
+ * InitShopState/InitLevelState.
  *
  * Allocates+zeroes a CONFIRMED 0x2E39E0-byte block (`g_saveSlotSelectState`, the
  * real symbol this whole file's own SaveSlotSelectState struct describes -
@@ -163,10 +163,10 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
  * how ONE shared init/update/exit triple serves both the "pick a slot to
  * play" and "pick a slot to delete" entry points.
  *
- * fn_800A132C/MaybeStartCardWorkerThread and the widget-setup block's
+ * fn_800A132C/StartCardWorkerThread and the widget-setup block's
  * field roles are kept as raw offset casts; their layout is unconfirmed.
  */
-void MaybeInitSaveSlotSelectState(void) {
+void InitSaveSlotSelectState(void) {
     extern const f32 lbl_8029EAF0; /* 1.0f */
     extern const f32 lbl_8029EB04; /* 0.5f */
 
@@ -178,7 +178,7 @@ void MaybeInitSaveSlotSelectState(void) {
 
     if (ctx != NULL) {
         memset(ctx, 0, 0x2DF9E0);
-        MaybeResetScene(scene);
+        ResetScene(scene);
         ResetFontAtlases();
         FreeAllWidgetRecords();
         ReleaseAllPadTriggerPopupRecords();
@@ -208,7 +208,7 @@ void MaybeInitSaveSlotSelectState(void) {
         }
 
         M2C_FIELD(ctx, s32 *, 0x74) = 0x4000;
-        MaybeStartCardWorkerThread((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
+        StartCardWorkerThread((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
         fn_800A132C((u8 *) ctx + 0x8C);
         ctx->initialized = 1;
         ctx->mode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
@@ -237,8 +237,8 @@ void MaybeInitSaveSlotSelectState(void) {
  *
  * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].update`
  * - the save-slot-select screen's real per-frame update. Real 1-arg
- * signature (`elapsedFrames`, same convention as MaybeUpdateShopState/
- * MaybeUpdateCourseSelectState).
+ * signature (`elapsedFrames`, same convention as UpdateShopState/
+ * UpdateCourseSelectState).
  *
  * Advances `pulsePhase` once by real elapsed time (wraps past 37.699112 =
  * 12*pi, the same wrap constant HubItem's own scroll-phase idiom uses),
@@ -247,11 +247,11 @@ void MaybeInitSaveSlotSelectState(void) {
  * at 0x780) that: re-polls the pad on every iteration but the first
  * (`g_padStatus = UpdatePadSystem(0)`, same "already polled once this real
  * frame outside the catch-up loop" idiom as game/HubTransitionUpdate.c's
- * own MaybeUpdateLoadingScreenState), dispatches through the shared
+ * own UpdateLoadingScreenState), dispatches through the shared
  * 18-entry `lbl_8016EFF0[state->phase]` phase-handler table (exact same
  * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
  * idiom as g_hubTransitionHandlers), refreshes the shared hint/message
- * widget whenever `messageKind` changes (fn_800BA768 + MaybeStoreDualSlotValue,
+ * widget whenever `messageKind` changes (fn_800BA768 + StoreDualSlotValue,
  * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a
  * SetupHubTransitionHintWidget-allocated help overlay gated on
@@ -264,7 +264,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * (UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords), and advances the shared grow/fade-state
  * structs (`g_screenFadeOverlay`/`g_fadeState`) when active. After the loop:
  * resets/reconfigures shared text render state, draws the whole screen
- * (`MaybeDrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes their
+ * (`DrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes their
  * own pending draw calls (DrawScreenFadeOverlay/DrawFadeState, gated
  * on the SAME dirty byte the earlier per-iteration advance calls check -
  * `lbzu`-style "load flag, use its own post-increment address" idiom, same
@@ -281,7 +281,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * return-value-as-argument shape (real `void` return, include/game/
  * sweep/fn_800BA768.h - see this file's own GetLanguage extern
  * comment above for how retail's real "no r3 reload between these 2 calls"
- * shape is reproduced), and MaybeStoreDualSlotValue's bogus 4-arg guess
+ * shape is reproduced), and StoreDualSlotValue's bogus 4-arg guess
  * (real 2-arg signature, include/game/StoreDualSlotValue.h - the extra 2
  * "arguments" m2c picked up are leftover live registers from the language-
  * table lookup, never actually passed). Also found and fixed 1 real logic
@@ -321,7 +321,7 @@ void MaybeInitSaveSlotSelectState(void) {
  * undecompiled/raw-offset, same honest-first-cut bar as game/
  * UpdateVsArenaSetupState.c.
  */
-void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
+void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectPhaseHandler *handlers;
     SaveSlotSelectState *item = g_saveSlotSelectState;
     s32 i;
@@ -369,7 +369,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
             if (item->messageKind > 0) {
                 s32 lang = GetLanguage();
 
-                MaybeStoreDualSlotValue(item->widget,
+                StoreDualSlotValue(item->widget,
                                          ((u32 *) lbl_80169B4C[lang])[item->messageKind - 1]);
                 M2C_FIELD(item->widget, u16 *, 0x20) &= ~4;
             } else {
@@ -435,7 +435,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
 
     ResetRenderState();
     SetTextRenderState();
-    MaybeDrawSaveSlotSelectScreen(item);
+    DrawSaveSlotSelectScreen(item);
     DrawActiveWidgetRecords();
     DrawActivePadTriggerPopupRecords();
     if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
@@ -462,8 +462,8 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * ambient sound channel 0; otherwise pushes the active save slot's own
  * sound settings (+0x3E flags word / +0xB6 bgmVolume / +0xB7 seVolume /
  * +0xC8 controllerType - all real GameSettings-shaped fields, see include/
- * game/SaveSlotState.h) live via ForwardOneArgToSetSoundModeByte/MaybeSetBgmVolume/
- * MaybeSetSeVolume and copies them into `g_gameSettings` (the SAME 4 fields
+ * game/SaveSlotState.h) live via ForwardOneArgToSetSoundModeByte/SetBgmVolume/
+ * SetSeVolume and copies them into `g_gameSettings` (the SAME 4 fields
  * at the SAME 0x0/0x2/0x3/0x4 offsets GameSettings.h already models - a
  * direct confirmation of that struct's layout from an independent caller).
  * Then unconditionally tears down: `widget` (+0x10, via
@@ -471,7 +471,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * widgets use), the help-overlay handle (+0x18, ReleasePadTriggerPopupRecord), the
  * `frameCopyPendingPtr` resource (+0x54, fn_800BEF70), `dvdAssetList`
  * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
- * (FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - same pair MaybeInitSaveSlotSelectState opens
+ * (FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - same pair InitSaveSlotSelectState opens
  * with), and finally the whole `g_saveSlotSelectState` block itself.
  *
  * NonMatching first-cut, ported via this project's m2c pipeline against
@@ -492,7 +492,7 @@ void MaybeUpdateSaveSlotSelectState(s32 elapsedFrames) {
  * choice). A genuine register-allocation-strategy residual, not chased
  * further this pass.
  */
-void MaybeExitSaveSlotSelectState(void) {
+void ExitSaveSlotSelectState(void) {
     SaveSlotSelectState *item = g_saveSlotSelectState;
 
     if (g_nextGameStateIndex == 0) {
@@ -500,12 +500,12 @@ void MaybeExitSaveSlotSelectState(void) {
     } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6) != 0) {
         /* Real disasm re-reads every one of these 4 fields fresh a 2nd time
          * below for the g_gameSettings copy, rather than reusing the values
-         * already loaded for ForwardOneArgToSetSoundModeByte/MaybeSetBgmVolume/
-         * MaybeSetSeVolume - kept as literal re-reads (not cached locals)
+         * already loaded for ForwardOneArgToSetSoundModeByte/SetBgmVolume/
+         * SetSeVolume - kept as literal re-reads (not cached locals)
          * to match. */
         ForwardOneArgToSetSoundModeByte((M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & 1) ^ 1);
-        MaybeSetBgmVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6));
-        MaybeSetSeVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7));
+        SetBgmVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6));
+        SetSeVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7));
         SetAmbientSoundChannel(0, 3);
         g_gameSettings.soundModeOffset = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E);
         g_gameSettings.bgmVolume = M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6);

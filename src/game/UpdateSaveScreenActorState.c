@@ -17,14 +17,14 @@
  * @note Match: 96.62% (fuzzy)
  *
  * Movie state's own per-frame update helper - real caller:
- * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 0 of its own
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 0 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->unk0`, called `(state, pad, dt)` - `dt` unused here, kept for
  * signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency; `pad->trg` (newly-pressed
  * buttons this frame, see include/game/GameSystem.h's PadSlot) IS used;
  * all 14 distinct entries of the table are now landed, see
- * game/MaybeUpdateSaveScreenState.c's own top comment for the full
+ * game/UpdateSaveScreenState.c's own top comment for the full
  * list). On `state->unk2==0` (first tick):
  * sets a flag on `state->unk10`'s own `+0x20` field, releases
  * `state->unk14` via ReleasePadTriggerPopupRecord(state->unk14) if set (this file
@@ -40,7 +40,7 @@
  * playback (`SubmitCardUnmountJob(0)`) on any other non-`-1` result. Then runs a
  * real 21-entry internal switch on `actor->unk44->unk14` (NOT `state`'s
  * own field) - a real per-phase sub-state machine, several cases play a
- * UI sound via MaybePlayUISound before advancing. Cases 1/3 toggle
+ * UI sound via PlayUISound before advancing. Cases 1/3 toggle
  * `state->unk3` on any vertical-navigation input (real PAD_BUTTON_DOWN/
  * UP plus their synthesized substick/stick equivalents) and advance the
  * phase on PAD_BUTTON_A/B (confirm/cancel). Case semantics beyond the
@@ -107,7 +107,7 @@ s32 UpdateSaveScreenActorState(void *state, PadSlot *pad, f32 dt) {
         if ((pad->trg & (PAD_BUTTON_DOWN | PAD_BUTTON_UP | PAD_SYNTH_SUBSTICK_UP |
                 PAD_SYNTH_SUBSTICK_DOWN | PAD_SYNTH_STICK_UP | PAD_SYNTH_STICK_DOWN)) != 0) {
             *(u8 *) ((u8 *) state + 3) ^= 1;
-            MaybePlayUISound(0x177);
+            PlayUISound(0x177);
         }
 
         bits = pad->trg & (PAD_BUTTON_B | PAD_BUTTON_A);
@@ -116,11 +116,11 @@ s32 UpdateSaveScreenActorState(void *state, PadSlot *pad, f32 dt) {
         }
 
         if (bits & PAD_BUTTON_B) {
-            MaybePlayUISound(0x17B);
+            PlayUISound(0x17B);
             *(s32 *) ((u8 *) actor + 0x18) = -1;
         } else if (bits & PAD_BUTTON_A) {
             *(s32 *) ((u8 *) actor + 0x18) = (*(u8 *) ((u8 *) state + 3) == 0);
-            MaybePlayUISound(0x178);
+            PlayUISound(0x178);
         }
 
         *(s32 *) ((u8 *) actor + 0x14) += 1;

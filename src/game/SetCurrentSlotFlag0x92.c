@@ -18,7 +18,7 @@
  * (per-player records are 0xA0 bytes each, per game/GameState.h's
  * g_levelData documentation).
  */
-void MaybeSetCurrentSlotFlag0x92(void) {
+void SetCurrentSlotFlag0x92(void) {
     u8 *base = g_levelData;
     s32 index = base[0xE];
     base[index * 0xA0 + 0x92] = 1;

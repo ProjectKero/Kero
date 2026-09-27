@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void ForwardToMaybeSetMusicStreamVolumeRamp(s32 a, s32 b);
+void ForwardToSetMusicStreamVolumeRamp(s32 a, s32 b);
 
 #endif

@@ -18,7 +18,7 @@ extern f32 lbl_8029C004[4]; /* -FLT_MAX x4, shared "empty AABB" seed - same
  * BlendVertexSkinningWeights.c's own documented precedent)
  *
  * First-time decompile of a previously fully-unclaimed gap. Only caller is
- * game/RenderSlotItems.c's MaybeFlushRenderSlotItems, which passes a raw
+ * game/RenderSlotItems.c's FlushRenderSlotItems, which passes a raw
  * pointer (cast to `s32`) as `a`, and 2 parallel per-record vertex arrays
  * (`b`/`c`, the "current" and "target" states of the same render-slot item)
  * plus a blend factor `d` in `[0, 1]`.
@@ -39,7 +39,7 @@ extern f32 lbl_8029C004[4]; /* -FLT_MAX x4, shared "empty AABB" seed - same
  * i.e. `real = raw / 16384.0f` - same encoding
  * game/BlendVertexSkinningWeights.c's own `weightFixed` already documents,
  * confirmed via the identical `mtspr GQR6, 0x0E070E07` setup in this
- * function's only caller, RenderSlotItems.c's MaybeFlushRenderSlotItems).
+ * function's only caller, RenderSlotItems.c's FlushRenderSlotItems).
  * Both fields use the exact same `a + t * (b - a)` lerp. Every blended
  * position is also folded into a running AABB (seeded from
  * `lbl_8029C004`, min/max per axis) written back into `b`'s own header at

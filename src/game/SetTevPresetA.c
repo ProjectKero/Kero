@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
 #include "game/TevStageSetters.h"
@@ -11,21 +11,21 @@
  * @note Size: 0xC4
  * @note Match: 100.00% (fuzzy)
  *
- * Same render-state Tev-preset shape as MaybeDrawLanguageSelectMenu's
+ * Same render-state Tev-preset shape as DrawLanguageSelectMenu's
  * own inline setup (game/LanguageSelectMenuDraw.c) and
  * ThpGXYuv2RgbSetup (game/thp/ThpDraw.c) - a 3-stage Tev
  * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */
-void MaybeSetTevPresetA(s32 flush) {
+void SetTevPresetA(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
     SetChannelParams(0, 8, 1);
     SetChannelParams(2, 8, 1);
     if (flush != 0) {
-        MaybeFlushChannelState();
+        FlushChannelState();
     }
 }
 
@@ -34,18 +34,18 @@ void MaybeSetTevPresetA(s32 flush) {
  * @note Size: 0xA8
  * @note Match: 100.00% (fuzzy)
  *
- * Same shape as MaybeSetTevPresetA above, but only 2 Tev stages and
+ * Same shape as SetTevPresetA above, but only 2 Tev stages and
  * channel params (0, 0) instead of (1, 1).
  */
-void MaybeSetTevPresetB(s32 flush) {
+void SetTevPresetB(s32 flush) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     SetChannelParams(0, 8, 0);
     SetChannelParams(2, 8, 0);
     if (flush != 0) {
-        MaybeFlushChannelState();
+        FlushChannelState();
     }
 }
 
@@ -57,9 +57,9 @@ void MaybeSetTevPresetB(s32 flush) {
  * Called from 12 real, still-unclaimed sites project-wide - a shared
  * render-state setup helper. Turns on blending (`SetRenderOption(0x1B, 1)`,
  * RenderOptionCode 0x1B = `blendEnable`), then installs TEV stage presets on
- * 2 stages via `MaybeSetSlotOption` (now independently landed, see
- * game/MaybeSetSlotOption.c) - stage 0: color preset 2
- * (`MaybeApplyTevColorPreset` presetId 2, code 1) then a colorIn
+ * 2 stages via `SetSlotOption` (now independently landed, see
+ * game/SetSlotOption.c) - stage 0: color preset 2
+ * (`ApplyTevColorPreset` presetId 2, code 1) then a colorIn
  * correction-table remap (code 2, table index 0), same pair for alpha (codes
  * 4/5, presetId 2/table index 0); stage 1: color preset 1 then its own
  * colorIn remap (codes 1/2, table index 1), same for alpha (codes 4/5) - then
@@ -70,15 +70,15 @@ void MaybeSetTevPresetB(s32 flush) {
  * given the call pattern; the exact END USE (which real drawing path wants
  * this specific preset combination) stays a `Maybe`.
  */
-void MaybeSetTexturedBlendState(void) {
+void SetTexturedBlendState(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
-    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
     SetTevOrder(0, 0xFF, 0xFF, 4);
     SetTexCoordGenCount(0);
@@ -93,9 +93,9 @@ void MaybeSetTexturedBlendState(void) {
  *
  * A real, tiny wrapper - just enables blending
  * (`SetRenderOption(0x1B, 1)`) without any of
- * `MaybeSetTexturedBlendState`'s other slot/TEV setup.
+ * `SetTexturedBlendState`'s other slot/TEV setup.
  */
-void MaybeEnableBlendingA(void) {
+void EnableBlendingA(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }
 
@@ -104,10 +104,10 @@ void MaybeEnableBlendingA(void) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Identical body to `MaybeEnableBlendingA` - a real duplicate (2 distinct
+ * Identical body to `EnableBlendingA` - a real duplicate (2 distinct
  * call sites presumably wanted their own separate symbol), not a
  * mistake.
  */
-void MaybeEnableBlendingB(void) {
+void EnableBlendingB(void) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
 }

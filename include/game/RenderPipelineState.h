@@ -6,12 +6,12 @@
 #include <dolphin/mtx.h>
 
 /* TEV-stage record (g_renderState+0x6F4, stride sizeof(this), 16 stages,
- * GX_MAX_TEVSTAGE) - field layout confirmed via MaybeFlushChannelState's
+ * GX_MAX_TEVSTAGE) - field layout confirmed via FlushChannelState's
  * own GXSetTevColorOp/ColorIn/AlphaOp/AlphaIn/Order/KColorSel/KAlphaSel/
  * SwapMode/Indirect call sites. */
 /* Light slot (g_renderState.lights[8], 0x60 bytes): a 0x20-byte header
  * DrawItemListSetup accumulates from, then the GXLightObj
- * MaybeFlushChannelState passes to GXLoadLightObjImm. */
+ * FlushChannelState passes to GXLoadLightObjImm. */
 typedef struct LightRecord {
     u16 type;         /* +0x0 - a LightDesc type: 1 point, 2 spot, 3 directional */
     u16 flags;        /* +0x2 - LightDesc.flags & 7 */
@@ -127,10 +127,10 @@ typedef struct TevStageRecord {
     u8 alphaInB;      /* +0x11 */
     u8 alphaInC;      /* +0x12 */
     u8 alphaInD;      /* +0x13 */
-    u8 dirty;         /* +0x14 - bits 1/2/4/8/0x10/0x20/0x40/0x80, see MaybeFlushChannelState's own comment */
+    u8 dirty;         /* +0x14 - bits 1/2/4/8/0x10/0x20/0x40/0x80, see FlushChannelState's own comment */
     u8 texCoord;      /* +0x15 GXTexCoordID */
     u8 texMap;        /* +0x16 GXTexMapID */
-    u8 channel;       /* +0x17 GXChannelID - ALSO fed into MaybeFlushChannelState's own channel-type-mask switch (case 4 / 1,3,5) */
+    u8 channel;       /* +0x17 GXChannelID - ALSO fed into FlushChannelState's own channel-type-mask switch (case 4 / 1,3,5) */
     u8 indMaskA;      /* +0x18 - ANDed with indMaskB to get the active indirect count for this stage */
     u8 indMaskB;      /* +0x19 */
     u8 kColorSel;     /* +0x1A GXTevKColorSel */
@@ -141,7 +141,7 @@ typedef struct TevStageRecord {
     TevIndirectRecord indirects[4]; /* +0x20 */
 } TevStageRecord;
 
-/* pendingRenderFlags bits: which GX state MaybeFlushChannelState
+/* pendingRenderFlags bits: which GX state FlushChannelState
  * (game/RenderPipeline.c) re-sends on the next flush. */
 enum {
     RENDER_DIRTY_Z_MODE = 0x1,            /* GXSetZMode */
@@ -196,7 +196,7 @@ typedef struct RenderState {
      * SetChannelMtxMirrored (cleared to 0 for every chan==0 position-matrix
      * write, or set to 1 by SetChannelMtxMirrored when its own `mirrored`
      * arg is set) cross-referenced against game/RenderPipeline.c's own
-     * MaybeFlushChannelState comment ("a conditional mirror-reflection
+     * FlushChannelState comment ("a conditional mirror-reflection
      * variant gated by +0x1A7") - the position-matrix reload path's own
      * mirror-image flag. */
     u8 mirrorReflection;
@@ -213,7 +213,7 @@ typedef struct RenderState {
     f32 viewportFar;
     /* RenderOptionCode 0x10A packs these 2 as one u32 arg1 (low 16 bits ->
      * scissorOffsetX, high 16 bits -> scissorOffsetY). CONFIRMED via
-     * MaybeFlushChannelState's own GXSetScissorBoxOffset(scissorOffsetX,
+     * FlushChannelState's own GXSetScissorBoxOffset(scissorOffsetX,
      * scissorOffsetY) call, gated by pendingRenderFlags bit 0x20000. */
     s16 scissorOffsetX;
     s16 scissorOffsetY;
@@ -244,8 +244,8 @@ typedef struct RenderState {
     u16 cachedTextureId;
     struct DrawItemList *drawItemList; /* game/DrawItemListSetup.c */
     /* Lighting-flush cluster (mechanism CONFIRMED via
-     * MaybeFlushChannelState/game/RenderPipeline.c): when lightingEnabled
-     * is set, MaybeFlushChannelState computes
+     * FlushChannelState/game/RenderPipeline.c): when lightingEnabled
+     * is set, FlushChannelState computes
      * `lightEnableMask & lightRequestMask` and, only if that differs from
      * appliedLightMask, GXLoadLightObjImm-flushes each changed light bit
      * and updates appliedLightMask. Neither lightEnableMask nor
@@ -256,7 +256,7 @@ typedef struct RenderState {
     /* Read (never written here) by RenderOptionCode 0x89, which copies
      * this byte into lightMaskDirty whenever lightingEnabled changes. */
     u8 lightRequestMask;
-    u8 lightMaskDirty; /* nonzero = "re-check lights this flush", cleared once MaybeFlushChannelState processes it */
+    u8 lightMaskDirty; /* nonzero = "re-check lights this flush", cleared once FlushChannelState processes it */
     u8 appliedLightMask; /* last mask actually GXLoadLightObjImm-flushed; reset to 0xFF in ResetRenderState to force a mismatch on the next flush */
     LightRecord lights[8];           /* +0x1D8 */
     ChannelCtrlRecord channelCtrl[4]; /* +0x4D8 */
@@ -276,12 +276,12 @@ typedef struct RenderState {
      * and dirties; windingFlipped itself lives further into
      * this struct, at +0x1164. */
     u8 cullModeValue;
-    /* RenderOptionCode 0x88 - CONFIRMED via MaybeFlushChannelState (real
+    /* RenderOptionCode 0x88 - CONFIRMED via FlushChannelState (real
      * address 0x8012F710, game's per-frame "apply pending GX state" pass -
      * see its own file's top comment): pendingRenderFlags bit 0x40000
      * triggers `GXSetClipMode(clipModeValue)`. */
     u8 clipModeValue;
-    /* RenderOptionCode 0x89 - CONFIRMED via MaybeFlushChannelState: gates
+    /* RenderOptionCode 0x89 - CONFIRMED via FlushChannelState: gates
      * a light-mask flush (GXLoadLightObjImm per active light) - see
      * lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask's
      * own comments for the full mechanism. */
@@ -290,12 +290,12 @@ typedef struct RenderState {
     u8 pad6B8[0x6B9 - 0x6B8];
     u8 zCompareEnable; /* RenderOptionCode 7 */
     u8 zUpdateEnable;  /* RenderOptionCode 14 (0xE) */
-    u8 depthBiasRaw;   /* RenderOptionCode 0x2F - see unk1C4's own comment. Also sets dirtyChannelMask bit 4, the SAME bit MaybeFlushChannelState reads to decide whether GXSetProjection needs reprogramming - depth bias is implemented as part of the projection setup, not a separate GX call. */
+    u8 depthBiasRaw;   /* RenderOptionCode 0x2F - see unk1C4's own comment. Also sets dirtyChannelMask bit 4, the SAME bit FlushChannelState reads to decide whether GXSetProjection needs reprogramming - depth bias is implemented as part of the projection setup, not a separate GX call. */
     u8 zCompareFunc;   /* GXCompare value, stored as a byte - RenderOptionCode 23 (0x17) */
-    /* RenderOptionCode 0x103 - CONFIRMED via MaybeFlushChannelState:
+    /* RenderOptionCode 0x103 - CONFIRMED via FlushChannelState:
      * pendingRenderFlags bit 8 triggers `GXSetZCompLoc(zCompLoc)`. */
     u8 zCompLoc;
-    /* GXSetAlphaCompare's 5 params, all CONFIRMED via MaybeFlushChannelState
+    /* GXSetAlphaCompare's 5 params, all CONFIRMED via FlushChannelState
      * (pendingRenderFlags bit 2): when alphaCompareEnable is 0, the real
      * call is the SDK default `GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND,
      * GX_ALWAYS, 0)` instead of these fields. */
@@ -305,7 +305,7 @@ typedef struct RenderState {
     u8 alphaCompareComp1;  /* RenderOptionCode 0x102 */
     u8 alphaCompareRef0;   /* RenderOptionCode 24 (0x18) */
     u8 alphaCompareRef1;   /* RenderOptionCode 0x101 */
-    /* GXSetBlendMode's 4 params, all CONFIRMED via MaybeFlushChannelState
+    /* GXSetBlendMode's 4 params, all CONFIRMED via FlushChannelState
      * (pendingRenderFlags bit 4): when blendEnable is 0, the real call is
      * the SDK default `GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO,
      * GX_LO_CLEAR)` instead of these fields. */
@@ -315,7 +315,7 @@ typedef struct RenderState {
     u8 blendSrcFactor; /* RenderOptionCode 19 (0x13), masked to 3 bits before use */
     u8 blendDstFactor; /* RenderOptionCode 20 (0x14), masked to 3 bits before use */
     u8 pad6C9[0x6CB - 0x6C9];
-    /* GXSetFog's params, all CONFIRMED via MaybeFlushChannelState
+    /* GXSetFog's params, all CONFIRMED via FlushChannelState
      * (pendingRenderFlags bit 0x100): when fogEnable is 0, the real call
      * uses SDK-default constants (lbl_8029FDC0/lbl_8029FDC8, "no fog")
      * instead of these fields. */
@@ -352,7 +352,7 @@ typedef struct RenderState {
     TevStageRecord tevStages[16]; /* +0x6F4 */
     /* RenderOptionCode range [0x104,0x108) indexes this by (arg0-0x104);
      * RenderOptionCode 0x3C is a direct alias for index 0. CONFIRMED real
-     * TEV color-register cache via MaybeFlushChannelState's own
+     * TEV color-register cache via FlushChannelState's own
      * GXSetTevColor calls (pendingRenderFlags bits 0x200/0x400/0x800/
      * 0x1000 for indices 0/1/2/3 respectively) - note the register ID
      * passed is NOT the same as the array index: index 0->GXSetTevColor
@@ -361,12 +361,12 @@ typedef struct RenderState {
      * call sites, not guessed. */
     u32 tevColorCache[4];
     /* RenderOptionCode range [0x10B,0x10F) indexes this by (arg0-0x10B).
-     * CONFIRMED real TEV KColor cache via MaybeFlushChannelState's own
+     * CONFIRMED real TEV KColor cache via FlushChannelState's own
      * GXSetTevKColor calls (pendingRenderFlags bits 0x2000/0x4000/0x8000/
      * 0x10000) - here index DOES match the GX_KCOLOR0-3 register id
      * directly, no rotation. */
     u32 tevKColorCache[4];
-    /* Still-opaque padding - MaybeFlushChannelState proves real structured
+    /* Still-opaque padding - FlushChannelState proves real structured
      * data lives in here too (per-TEV-stage records at +0x6F4 stride
      * 0x40 x16, a vertex-descriptor table at +0x50C stride 0x34 x8, an
      * indirect-tex-order table around +0x1140, a TevSwapModeTable table
@@ -395,8 +395,8 @@ typedef struct RenderState {
      * SetTexBindingCacheBase (game/
      * SetTexBindingCacheBase.c) and read by game/
      * MessageTextureCache.c's BindTextTexture, game/
-     * BindTextRenderState.c's MaybeBindTextRenderState, and game/
-     * FlushMessageTextureCacheEntry.c's MaybeFlushTextureCacheEntry
+     * BindTextRenderState.c's BindTextRenderState, and game/
+     * FlushMessageTextureCacheEntry.c's FlushTextureCacheEntry
      * - all 3 pass this same field to GetTextureCacheSlot as `base`.
      * NOT the same array as the `texCacheBase` field below - distinct
      * stride (0x24 vs 0x40), distinct setter (+0x1168 vs +0x116C), and
@@ -463,7 +463,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_FOG_END_Z = 0x25,         /* GXSetFog's endZ param */
     RENDER_OPTION_DEPTH_BIAS = 0x2F,        /* also recomputes an early-struct derived f32 (base+0xE8) from unk1C4 + this value */
     RENDER_OPTION_FOG_ENABLE = 0x30,        /* GXSetFog's enable flag - RENDER_OPTION_FOG_ENABLE_ALIAS (0x1C) writes the same field */
-    RENDER_OPTION_CLIP_MODE = 0x88,         /* GXSetClipMode's param, applied via MaybeFlushChannelState */
+    RENDER_OPTION_CLIP_MODE = 0x88,         /* GXSetClipMode's param, applied via FlushChannelState */
     RENDER_OPTION_LIGHTING_ENABLED = 0x89,  /* gates the light-mask flush cluster - see lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask */
     RENDER_OPTION_0x8B = 0x8B,              /* the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
     RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType; confirmed identical body to 0x23's case in SetRenderOption's own switch */
@@ -473,7 +473,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_ALPHA_COMPARE_OP = 0x100,   /* GXSetAlphaCompare's op param */
     RENDER_OPTION_ALPHA_COMPARE_REF1 = 0x101, /* GXSetAlphaCompare's ref1 param */
     RENDER_OPTION_ALPHA_COMPARE_COMP1 = 0x102,/* GXSetAlphaCompare's comp1 param */
-    RENDER_OPTION_Z_COMP_LOC = 0x103,       /* GXSetZCompLoc's param, applied via MaybeFlushChannelState */
+    RENDER_OPTION_Z_COMP_LOC = 0x103,       /* GXSetZCompLoc's param, applied via FlushChannelState */
     RENDER_OPTION_TEV_COLOR0 = 0x104,       /* tevColorCache[0] - RENDER_OPTION_TEV_COLOR0_ALIAS (0x3C) writes the same slot */
     RENDER_OPTION_TEV_COLOR1 = 0x105,
     RENDER_OPTION_TEV_COLOR2 = 0x106,

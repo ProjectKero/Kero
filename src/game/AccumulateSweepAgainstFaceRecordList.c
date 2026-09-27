@@ -18,7 +18,7 @@
  * same overread-into-adjacent-memory idiom as elsewhere in this cluster:
  * the second store legitimately writes 4 bytes past `out`'s own 3 floats,
  * matching retail exactly). */
-static void MaybeAccumulateRecordOutput(register void *out, register void *record) {
+static void AccumulateRecordOutput(register void *out, register void *record) {
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    f3, 0x34(record), 0, 0
@@ -104,7 +104,7 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
         if (TestSweepVsFacePlaneAndPolygon(record, node, arrBase, cur) != 0) {
             found = 1;
-            MaybeAccumulateRecordOutput(d, record);
+            AccumulateRecordOutput(d, record);
         }
 
         {

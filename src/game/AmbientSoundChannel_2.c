@@ -38,7 +38,7 @@
  * Several sub-calls (OpenAndReadDvdAudioStream/fn_800A112C/fn_800CD660/
  * StopAmbientTrack) aren't landed themselves yet.
  */
-s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex) {
+s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
     AmbientSoundChannelState *chanState = &g_ambientSoundChannelState[channel];
     SfxBankEntry *track = &g_sfxBanks[trackIndex];
     void *scratch;

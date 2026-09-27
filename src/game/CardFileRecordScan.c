@@ -19,7 +19,7 @@
  * CARDGetIconSpeed()/CARDGetIconFormat(), plus up to CARD_ICON_MAX - 2
  * (6) more mirrored frames appended when CARDGetIconAnim() is
  * CARD_STAT_ANIM_BOUNCE (see the icon-table-building comment above
- * MaybeWriteCardFileByName below) -
+ * WriteCardFileByName below) -
  * 8 + 6 = 14, matching this field's real confirmed size (0x5AEC-0x5AB4
  * and 0x5B24-0x5AEC both equal 0x38 = 14 s32 entries). `iconCursor`
  * accumulates by `CARDGetIconSpeed(...) * 4` per forward frame (a
@@ -66,7 +66,7 @@
  * @note Match: 53.96% (fuzzy)
  *
  * Worker-thread callee for job opcode 8 (game/CardWorkerThread.c's own
- * MaybeCardWorkerThreadMain, submitted by
+ * CardWorkerThreadMain, submitted by
  * SubmitCardWriteByNameJob) - writes `data` to the CARD file named
  * `fileStat->fileName`, using a "write to a temp backup name, then
  * delete-and-rename" scheme so a card pull mid-write can never leave the
@@ -74,13 +74,13 @@
  * up (but not deleted yet), the new data is written to a '~'-prefixed
  * temp file, the OLD file is only deleted once the new one is confirmed
  * written and stat'd, and finally the temp file is renamed to the real
- * name. MaybeScanCardFileRecords (fn_800AF6EC, opcode 4's own callee) is
+ * name. ScanCardFileRecords (fn_800AF6EC, opcode 4's own callee) is
  * this scheme's recovery half - it looks for leftover '~' files left
  * behind by an interrupted write and either finishes the rename or
  * deletes them.
  *
  * On success (and once g_cardWorkerState.records has been populated by a
- * prior MaybeScanCardFileRecords call), also updates - or appends - this
+ * prior ScanCardFileRecords call), also updates - or appends - this
  * file's own in-memory CardFileRecord: copies the comment out of `data`,
  * copies `fileStat` itself (see CardFileRecord's own top comment for why
  * only 0x6C of its 0x70 bytes), rebuilds the icon animation table (see
@@ -104,7 +104,7 @@
  * this pair) - a genuine target for a future permuter/register-tiebreak
  * pass.
  */
-s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
+s32 WriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
     char realName[CARD_FILENAME_MAX + 1];
     char tempName[CARD_FILENAME_MAX + 1];
     s32 oldFileNo;
@@ -240,7 +240,7 @@ s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
  * @note Match: 37.12% (fuzzy)
  *
  * Worker-thread callee for job opcode 4 - despite its submit-side
- * wrapper's former name (MaybeSubmitCardWriteJob, see
+ * wrapper's former name (SubmitCardWriteJob, see
  * game/CardWorkerJobs.c), this does NOT write a card file at all: it
  * (re)builds the WHOLE g_cardWorkerState.records cache from scratch by
  * scanning every one of the CARD_MAX_FILE (127) directory slots on
@@ -251,7 +251,7 @@ s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
  * embedded CARD_MAX_FILE-sized array, `state+0x520`); passing NULL just
  * clears the cache without scanning.
  *
- * Also doubles as MaybeWriteCardFileByName's own recovery half: a file
+ * Also doubles as WriteCardFileByName's own recovery half: a file
  * whose name still starts with '~' is a leftover temp file from an
  * interrupted write (see that function's own top comment) - if its
  * would-be real name (the same name with the '~' stripped) round-trips
@@ -260,7 +260,7 @@ s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
  * the orphaned temp file is deleted outright via CARDFastDelete.
  *
  * Every kept entry gets the same comment/CARDStat/icon-table population
- * MaybeWriteCardFileByName performs (its own inlined copy - see the
+ * WriteCardFileByName performs (its own inlined copy - see the
  * comment above that function's own icon-table block), except
  * the comment and icon source bytes are read fresh off the card
  * (CARDRead into this record's own `iconData` scratch space) rather than
@@ -268,18 +268,18 @@ s32 MaybeWriteCardFileByName(s32 channel, CARDStat *fileStat, void *data) {
  * argument to read from here.
  *
  * Real logic and every CARD call/struct offset independently confirmed
- * the same way as MaybeWriteCardFileByName (see that function's own
+ * the same way as WriteCardFileByName (see that function's own
  * comment).
  *
  * NonMatching, ~37% fuzzy match - same register-allocation-residual
- * class as MaybeWriteCardFileByName (see that function's own comment),
+ * class as WriteCardFileByName (see that function's own comment),
  * compounded by this function's own extra loop (up to CARD_MAX_FILE
  * directory slots) giving retail even more live state to keep across a
  * bigger span. Real logic, every branch condition and every CARD call/
  * argument confirmed instruction-by-instruction against the retail
  * disasm; not chased for byte-level residual given the size.
  */
-s32 MaybeScanCardFileRecords(s32 channel, void *data) {
+s32 ScanCardFileRecords(s32 channel, void *data) {
     DVDDiskID *diskId;
     CardFileRecord *record;
     CardFileRecord *records;

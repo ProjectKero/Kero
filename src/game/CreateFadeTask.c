@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
 #include "game/AllocTask.h"
-#include "game/MaybeTickFadeOutCountdown.h"
+#include "game/TickFadeOutCountdown.h"
 
 
 /**
@@ -10,17 +10,17 @@
  * @note Match: 100% (fuzzy)
  *
  * Allocates an actor via AllocActor(5, 0, -1); on success, registers
- * a task via AllocTask(0x40, 0, MaybeTickFadeOutCountdown, 0, 0x70) -
- * a fade-out countdown tick (MaybeTickFadeOutCountdown decrements a
+ * a task via AllocTask(0x40, 0, TickFadeOutCountdown, 0, 0x70) -
+ * a fade-out countdown tick (TickFadeOutCountdown decrements a
  * float field toward a floor value each frame). Links the 2 objects
  * together, sets a few default fields on the task, and clears flag
  * bit 0x20000000 on the outer object.
  */
-void *MaybeCreateFadeTask(void) {
+void *CreateFadeTask(void) {
     void *obj = AllocActor(5, 0, -1);
 
     if (obj != NULL) {
-        void *task = AllocTask(0x40, 0, MaybeTickFadeOutCountdown, 0, 0x70);
+        void *task = AllocTask(0x40, 0, TickFadeOutCountdown, 0, 0x70);
 
         if (task != NULL) {
             *(void **) task = obj;

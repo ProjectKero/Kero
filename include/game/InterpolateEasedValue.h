@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeInterpolateEasedValue(void *ctx, f32 *out);
+s32 InterpolateEasedValue(void *ctx, f32 *out);
 
 #endif

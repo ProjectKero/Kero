@@ -10,7 +10,7 @@ extern u8 lbl_8016D8C8[0x18];
  * Setter for lbl_8016D8C8's own +8 f32 field. Sole bl caller at 0x8002DD3C,
  * not yet identified.
  */
-void MaybeSetSharedFloatField0x8(f32 value) {
+void SetSharedFloatField0x8(f32 value) {
     *(f32 *) (lbl_8016D8C8 + 8) = value;
 }
 
@@ -19,10 +19,10 @@ void MaybeSetSharedFloatField0x8(f32 value) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to MaybeSetSharedFloatField0x8 above, offset +4
+ * Byte-identical shape to SetSharedFloatField0x8 above, offset +4
  * instead.
  */
-void MaybeSetSharedFloatField0x4(f32 value) {
+void SetSharedFloatField0x4(f32 value) {
     *(f32 *) (lbl_8016D8C8 + 4) = value;
 }
 

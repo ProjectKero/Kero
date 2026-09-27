@@ -5,7 +5,7 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * RENAMED 2026-09-10 from MaybeInvokeMarkerCallbackC: a transparent
+ * RENAMED 2026-09-10 from InvokeMarkerCallbackC: a transparent
  * forwarding wrapper, same shape as PlaySfxAtPositionA/B (both
  * parameters pass straight through untouched) but NOT the same target -
  * despite living right next to fn_800CD31C (PlaySfxAtPosition's real

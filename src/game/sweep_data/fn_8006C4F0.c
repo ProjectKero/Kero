@@ -13,7 +13,7 @@ extern TexturedRect lbl_8016C008[2];
  * @note Match: 100.00% (fuzzy)
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading
- * it). Calls MaybeSetTevPresetB(1), then draws `lbl_8016C008[0]` via
+ * it). Calls SetTevPresetB(1), then draws `lbl_8016C008[0]` via
  * DrawQuadAtCorners with corners offset from the truncated
  * (round-toward-zero) x/y read from `b[0]`/`b[4]` (x+0x12,y+0xc,
  * x+0xd0,y+0x44), then draws `lbl_8016C008[1]` via DrawQuadOffsetXY
@@ -27,7 +27,7 @@ void fn_8006C4F0(s32 a, f32 *b) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
     DrawQuadAtCorners(&lbl_8016C008[0], 1, x + 0x12, y + 0xc, x + 0xd0, y + 0x44);
     DrawQuadOffsetXY(&lbl_8016C008[1], 1, x, y);
 }

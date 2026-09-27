@@ -24,12 +24,12 @@ void ResetActorSubStateAt0x10(void *ctx) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Same ctx+0x74 render-slot pattern as MaybeConfigureRenderSlot: ORs
+ * Same ctx+0x74 render-slot pattern as ConfigureRenderSlot: ORs
  * `flags` into a u16 at slot+0x56; if bit 0 of `flags` is set, also
  * resets the slot's own +0x10/+0x14 floats to kZeroDuration and
  * clears a byte at +0x50.
  */
-void MaybeSetRenderSlotFlags2(void *ctx, s32 flags) {
+void SetRenderSlotFlags2(void *ctx, s32 flags) {
     u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
 
     *(u16 *) (slot + 0x56) |= flags;

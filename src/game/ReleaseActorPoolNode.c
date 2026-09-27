@@ -49,7 +49,7 @@ void fn_8002F588(void *arg0) {
  * Always finishes by calling ReleasePoolNode via g_scene's
  * own pool, passing its `+0x48` allocator context.
  */
-void MaybeReleaseActorPoolNode(void **nodeRef) {
+void ReleaseActorPoolNode(void **nodeRef) {
     Actor *actor = *(Actor **) nodeRef;
 
     if ((s8) actor->type == 0xC) {

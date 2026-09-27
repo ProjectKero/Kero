@@ -19,7 +19,7 @@
  *    itself doesn't change that store's codegen (stores don't
  *    sign/zero-extend). UPDATE: bit 0 of this SAME field IS now confirmed
  *    to be the real Options menu's own editable Sound toggle after all -
- *    game/OptionsMenu.c's `MaybeUpdateSoundOptionsMenu` (phase 4 of
+ *    game/OptionsMenu.c's `UpdateSoundOptionsMenu` (phase 4 of
  *    g_hubTransitionHandlers, see game/HubTransition.c) reads/writes
  *    exactly `soundModeOffset & 1` as one of its 5 rows. A SECOND,
  *    previously-unknown single-bit toggle also lives in this field, at
@@ -37,7 +37,7 @@
  *    slot's own +0xB6/+0xB7 fields respectively. Now independently confirmed
  *    (not just a screenshot-shape match) via game/OptionsMenu.c's own
  *    Options-menu rows 1/2, which read/write these exact fields 0-3 and
- *    push each change live via MaybeSetBgmVolume/MaybeSetSeVolume respectively.
+ *    push each change live via SetBgmVolume/SetSeVolume respectively.
  *  - controllerType: MainLoop.c seeds it to 0; copied into the active
  *    save slot's own +0xC8 field by game/InitSoundEngineState.c (which is
  *    a little odd for a "controller type" value living inside sound

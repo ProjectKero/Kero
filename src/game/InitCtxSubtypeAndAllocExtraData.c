@@ -18,8 +18,8 @@ extern void fn_80062804(void *ctx);
  * Shared "set up ctx's type/subtype fields and allocate its +0x74 extra
  * data buffer by code" dispatcher - ~31 real call sites project-wide,
  * spanning both real `Actor*` contexts (game/InitActorExtraDataDefaults.c,
- * game/MaybeInitActorCollisionShapeAndLevelExitCallback.c,
- * game/MaybeSpawnMeshParticleBurstActor.c, ...) and render-slot contexts
+ * game/InitActorCollisionShapeAndLevelExitCallback.c,
+ * game/SpawnMeshParticleBurstActor.c, ...) and render-slot contexts
  * (game/ConfigureRenderSlotFromCtx.c, game/RenderSlotFlags.c,
  * game/RenderSlotMotion.c) - both families share the same +0x10/+0x16/
  * +0x17/+0x74 field layout this function touches, kept as a raw `void *`

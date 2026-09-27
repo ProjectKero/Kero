@@ -8,7 +8,7 @@
  * Element stride 0x60, base offset 0xC. Copies an element's field at +0x48
  * into its own field at +0x4.
  */
-void MaybeCopyArrayElementField0x48(void *base, s32 index) {
+void CopyArrayElementField0x48(void *base, s32 index) {
     u8 *elem = (u8 *) base + index * 0x60 + 0xC;
     *(s32 *) (elem + 4) = *(s32 *) (elem + 0x48);
 }
@@ -30,7 +30,7 @@ extern const f32 lbl_8029ECAC; /* 0.0f */
  * @note Match: 100.00% (fuzzy)
  *
  * Initializes a spawn-record element (SAME stride-0x60/base-0xC layout
- * as MaybeCopyArrayElementField0x48 above): stores `c` (twice, at
+ * as CopyArrayElementField0x48 above): stores `c` (twice, at
  * +0x4c and +0x50), `d` at +0x54, `e` at +0x58, and a fixed 0.0f at
  * +0x5c. Copies the element's own +4 word into +0x48 and ORs bit
  * 0x2000 into its own +0x44 flags word, then quantizes its own

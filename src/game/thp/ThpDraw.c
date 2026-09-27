@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
 #include "game/thp/ThpPlayer.h"
@@ -25,7 +25,7 @@ void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s3
     GXTexObj uTexObj;
     GXTexObj vTexObj;
 
-    MaybeFlushChannelState();
+    FlushChannelState();
     GXInitTexObj(&yTexObj, yTexture, textureWidth, textureHeight, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&yTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&yTexObj, GX_TEXMAP0);
@@ -62,16 +62,16 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     DisableTexCoordGen(0, 1, 4, 0x3C);
     DisableTexCoordGen(1, 1, 4, 0x3C);
     GXInvalidateTexAll();
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 2, 0);
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 2, 0);
     SetTevOrder(0, 1, 1, 0xFF);
     SetTevColorIn(0, 0xF, 8, 0xE, 2);
     SetTevColorOp(0, 0, 0, 0, 0, 0);
     SetTevAlphaIn(0, 7, 4, 6, 1);
     SetTevAlphaOp(0, 1, 0, 0, 0, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_K_COLOR_SEL, 0xC);
-    MaybeSetSlotOption(0, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
+    SetSlotOption(0, SLOT_OPTION_K_COLOR_SEL, 0xC);
+    SetSlotOption(0, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
     SetTevSwapMode(0, 0, 0);
 
     SetTevOrder(1, 1, 2, 0xFF);
@@ -79,8 +79,8 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     SetTevColorOp(1, 0, 0, 1, 0, 0);
     SetTevAlphaIn(1, 7, 4, 6, 0);
     SetTevAlphaOp(1, 1, 0, 0, 0, 0);
-    MaybeSetSlotOption(1, SLOT_OPTION_K_COLOR_SEL, 0xD);
-    MaybeSetSlotOption(1, SLOT_OPTION_K_ALPHA_SEL, 0x1D);
+    SetSlotOption(1, SLOT_OPTION_K_COLOR_SEL, 0xD);
+    SetSlotOption(1, SLOT_OPTION_K_ALPHA_SEL, 0x1D);
     SetTevSwapMode(1, 0, 0);
 
     SetTevOrder(2, 0, 0, 0xFF);
@@ -96,10 +96,10 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     SetTevAlphaIn(3, 7, 7, 7, 7);
     SetTevAlphaOp(3, 0, 0, 0, 1, 0);
     SetTevSwapMode(3, 0, 0);
-    MaybeSetSlotOption(3, SLOT_OPTION_K_COLOR_SEL, 0xE);
+    SetSlotOption(3, SLOT_OPTION_K_COLOR_SEL, 0xE);
 
-    MaybeSetSlotOption(4, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(4, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(4, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(4, SLOT_OPTION_ALPHA_PRESET, 1);
 
     GXSetTevColorS10(GX_TEVREG0, yuvToRgbColor);
 

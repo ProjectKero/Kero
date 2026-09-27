@@ -10,7 +10,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/fn_800BEC88.h"
-#include "game/MaybeInitTextRenderState.h"
+#include "game/InitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -25,14 +25,14 @@
 #include "game/GetLanguage.h"
 #include "game/ActorEventRecord.h"
 #include "game/HeapFreeThunk.h"
-#include "game/MaybeAllocViewportState.h"
+#include "game/AllocViewportState.h"
 #include "game/MarkSlotType2.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/ReleaseGameHeapResourceEntry.h"
 #include "game/sweep/fn_800BEC50.h"
 #include "game/CreateTextWindow.h"
-#include "game/MaybeUpdateTextScrollTimer.h"
-#include "game/MaybeAdvanceViewportTextScrollStatus.h"
+#include "game/UpdateTextScrollTimer.h"
+#include "game/AdvanceViewportTextScrollStatus.h"
 #include "game/fn_800BEDD8.h"
 #include "game/fn_800BEF70.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
@@ -46,12 +46,12 @@
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
-#include "game/MaybeSetBgmVolume.h"
-#include "game/MaybeSetSeVolume.h"
-#include "game/MaybeInitHolePreviewState.h"
+#include "game/SetBgmVolume.h"
+#include "game/SetSeVolume.h"
+#include "game/InitHolePreviewState.h"
 #include "game/game.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/LevelTransitionParams.h"
@@ -94,30 +94,30 @@ extern void *lbl_80167B98[32];
  *
  * Gated on `g_holePreviewState->pendingAction` (see HolePreviewState.h): while
  * clear, this runs the NORMAL per-frame path - ticks
- * MaybeUpdateHolePreviewLogic (the real pad/mode-dispatch driver, formerly
+ * UpdateHolePreviewLogic (the real pad/mode-dispatch driver, formerly
  * fn_800C6080) once per catch-up frame, then, when frame updates aren't
  * suspended, draws a fullscreen gradient backdrop, the "Hole N" banner
  * content (DrawHolePreviewModeSelector), and - ONLY while X is held on pad 0
  * (state->xHeld) - the full 15-quad aerial course-layout map atlas
  * (lbl_80250E68) plus the active player's own render-slot portrait
  * texture and a "Hole N" text label. Once `pendingAction` becomes nonzero
- * (MaybeUpdateHolePreviewLogic's own mode-0-confirm special cases), this
+ * (UpdateHolePreviewLogic's own mode-0-confirm special cases), this
  * instead runs the alternate per-catch-up-frame branch (AdvanceHolePreviewPendingAction, a
  * still-unclaimed neighbor) with a much simpler draw/text-window
  * teardown tail - presumably a one-shot "not ready yet" bounce/fade
  * before falling back to Course Select. */
-void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
+void UpdateHolePreviewState(s32 elapsedFrames) {
     u8 *sub;
     HolePreviewState *state = g_holePreviewState;
     s32 tick;
 
     if (state->pendingAction == 0) {
-        MaybeUpdateHolePreviewLogic(state, elapsedFrames);
+        UpdateHolePreviewLogic(state, elapsedFrames);
 
         if (g_frameUpdateSuspended == 0) {
             ResetRenderState();
             SetTextRenderState();
-            MaybeDrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
+            DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
             DrawHolePreviewModeSelector(state);
 
             if (state->xHeld != 0) {
@@ -128,9 +128,9 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
 
                 sub = g_scene->shapeTable->entries[slot->param2].shape;
 
-                MaybeEnableBlendingB();
+                EnableBlendingB();
                 BindTextTexture(*(u16 *) (sub + 0x2E));
-                MaybeSetTevPresetB(1);
+                SetTevPresetB(1);
 
                 DrawQuadOffsetXY(&lbl_80250E68[0], 1, 0xC8, 0x96);
                 DrawQuadAtCorners(&lbl_80250E68[1], 1, 0xC8, 0xCE, 0xE8, 0x106);
@@ -179,7 +179,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
             fn_800BEC88(state->frameCopyPendingPtr);
         }
         if (state->needsInitTextRenderState != 0) {
-            MaybeInitTextRenderState((s32 *) state->needsInitTextRenderState);
+            InitTextRenderState((s32 *) state->needsInitTextRenderState);
         }
         RestoreRenderState();
         FinishFrameCopy();
@@ -195,7 +195,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
  * @note Match: 99.18% (fuzzy)
  *
  * AdvanceHolePreviewPendingAction (was fn_800C5E5C) - the "not ready yet" one-shot deferred-action
- * state machine MaybeUpdateHolePreviewState (game/MaybeUpdateHolePreviewState.c)
+ * state machine UpdateHolePreviewState (game/UpdateHolePreviewState.c)
  * runs once per catch-up tick while state->pendingAction is nonzero,
  * instead of the normal per-frame draw path.
  *
@@ -213,7 +213,7 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
  *     wiring its scroll buffer if created. Advances to phase 2
  *     regardless of whether alloc/create succeeded (a real one-shot
  *     retry is NOT attempted here on failure).
- *   phase 2: ticks MaybeAdvanceViewportTextScrollStatus/MaybeUpdateTextScrollTimer on the pending
+ *   phase 2: ticks AdvanceViewportTextScrollStatus/UpdateTextScrollTimer on the pending
  *     viewport/text window, then waits for the viewport's own +0
  *     status word to stop reporting 2 (still-active) before tearing
  *     everything down: releases the viewport's own game-heap resource
@@ -225,12 +225,12 @@ void MaybeUpdateHolePreviewState(s32 elapsedFrames) {
  *     try yet); any other value (==2, "tutorial not yet done") instead
  *     sets the save slot's tutorial-completed bit (g_currentSaveSlot's
  *     own +0x42 & 0x40 - see include/game/SaveSlotState.h/
- *     game/MaybeUpdateHolePreviewLogic.c's own comment) and requests
+ *     game/UpdateHolePreviewLogic.c's own comment) and requests
  *     GAME_STATE_COURSE_SELECT (3). Advances to phase 3 (done) only once
  *     this teardown actually runs (still 2 -> stays at phase 2 forever,
  *     i.e. genuinely waits for the viewport to finish).
  *   phase 3+: no-op (falls through as an empty switch case - the state
- *     machine has finished and MaybeUpdateHolePreviewLogic is expected
+ *     machine has finished and UpdateHolePreviewLogic is expected
  *     to clear pendingAction once it detects this).
  *
  * `pad`/`dt` are read by neither confirmed call site (always
@@ -249,7 +249,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         state->promptPhase = 1;
         break;
     case 1:
-        state->frameCopyPendingPtr = (s32 *) MaybeAllocViewportState();
+        state->frameCopyPendingPtr = (s32 *) AllocViewportState();
         if (state->frameCopyPendingPtr != NULL) {
             SetAmbientSoundChannel(0, 0);
             fn_800BEC50(state->frameCopyPendingPtr, 0, 0, 0x280, 0x1E0);
@@ -270,9 +270,9 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         state->promptPhase += 1;
         break;
     case 2:
-        MaybeAdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
+        AdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
         if (state->needsInitTextRenderState != 0) {
-            MaybeUpdateTextScrollTimer((s32 *) state->needsInitTextRenderState, state->frameCopyPendingPtr);
+            UpdateTextScrollTimer((s32 *) state->needsInitTextRenderState, state->frameCopyPendingPtr);
         }
 
         if (*state->frameCopyPendingPtr != 2) {
@@ -314,7 +314,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
  * See game/HolePreviewState.h for the full writeup of this function's real
  * mode-dispatch/timer/fade mechanism (was fn_800C6080).
  */
-void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
+void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
     s32 tick;
     s8 stickX;
     s8 stickY;
@@ -391,7 +391,7 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
             } else if (input & PAD_BUTTON_A) {
-                MaybePlayUISound(0x178);
+                PlayUISound(0x178);
                 switch (state->mode) {
                 case 0: /* Course Select choice */
                     worldCleared = *((u8 *) g_currentSaveSlot + 0x42);
@@ -417,16 +417,16 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             } else if (input & 8) { /* down: move cursor toward mode 0 */
                 if (state->mode != 0) {
                     state->mode -= 1;
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             } else if (input & 4) { /* up: move cursor toward mode 1 */
                 if (state->mode < 1) {
                     state->mode += 1;
-                    MaybePlayUISound(0x177);
+                    PlayUISound(0x177);
                 } else {
-                    MaybePlayUISound(0x17C);
+                    PlayUISound(0x17C);
                 }
             }
         }
@@ -463,11 +463,11 @@ void MaybeUpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  *
  * GAME_STATE_HOLE_PREVIEW (19)'s "mode panel" content draw - was
  * fn_800C64B8. Called every normal-path frame by
- * MaybeUpdateHolePreviewState (game/MaybeUpdateHolePreviewState.c) once
+ * UpdateHolePreviewState (game/UpdateHolePreviewState.c) once
  * frame updates aren't suspended.
  *
  * Draws (in order): the active player's own render-slot portrait texture
- * (same g_renderSlotHandleTable render-slot-handle array MaybeUpdateHolePreviewState's
+ * (same g_renderSlotHandleTable render-slot-handle array UpdateHolePreviewState's
  * own aerial-map block uses, but slot index 4 here rather than that
  * block's slot 7). Then a
  * 9-row x 6-column scrolling tiled background (the SAME single source
@@ -503,9 +503,9 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
 
     slot = (Actor *) g_renderSlotHandleTable[4];
     sub = g_scene->shapeTable->entries[slot->param2].shape;
-    MaybeEnableBlendingB();
+    EnableBlendingB();
     BindTextTexture(*(u16 *) (sub + 0x2E));
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
 
     for (row = 0, dy = 0; row < 9; row++, dy += 0x40) {
         for (col = 0; col < 6; col++) {
@@ -545,17 +545,17 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
  * state's own 0x40-byte context (GameHeapAlloc, stored to g_holePreviewState,
- * freed by MaybeExitHolePreviewState below), resets scene/font
+ * freed by ExitHolePreviewState below), resets scene/font
  * atlases, sets a computed float into its own +0x1c field, forces
  * synchronous DVD reads (SetDvdReadMode(1)/fn_800AD458(g_scene,
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
- * per-state-entry DVD-load pattern game/MaybeInitVsArenaState.c's own
+ * per-state-entry DVD-load pattern game/InitVsArenaState.c's own
  * comment already documents), sets up the shared g_screenFadeOverlay
  * fade-in (same SetScreenFadeOverlayThresholds kind=1
  * {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
- * game/SoundTestState.c's own MaybeInitSoundTestState), then re-syncs
+ * game/SoundTestState.c's own InitSoundTestState), then re-syncs
  * live audio to the current save slot's own saved settings
- * (ForwardOneArgToSetSoundModeByte/MaybeSetBgmVolume/MaybeSetSeVolume from
+ * (ForwardOneArgToSetSoundModeByte/SetBgmVolume/SetSeVolume from
  * g_currentSaveSlot's real SaveSlotData fields, matching game/
  * OptionsMenu.c's own "back button" resync) and resets the ambient
  * sound channel.
@@ -563,9 +563,9 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * NonMatching: every confirmed-named callee/global matches disasm
  * exactly; ConfigurePadRepeatState's own real role is unconfirmed (kept opaque, same
  * class of gap this project already accepts for the sibling
- * MaybeInitSoundTestState) - not chased further.
+ * InitSoundTestState) - not chased further.
  */
-void MaybeInitHolePreviewState(void) {
+void InitHolePreviewState(void) {
     extern void *g_currentSaveSlot;
     SaveSlotData *saveSlot;
     void *ctx = GameHeapAlloc(0x40);
@@ -574,7 +574,7 @@ void MaybeInitHolePreviewState(void) {
     g_holePreviewState = ctx;
     *(f32 *) ((u8 *) ctx + 0x1c) = 4.0f;
 
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
     ResetFontAtlases();
 
     SetDvdReadMode(1);
@@ -593,8 +593,8 @@ void MaybeInitHolePreviewState(void) {
 
     saveSlot = (SaveSlotData *) g_currentSaveSlot;
     ForwardOneArgToSetSoundModeByte(!(saveSlot->flags & 1));
-    MaybeSetBgmVolume(saveSlot->bgmVolume);
-    MaybeSetSeVolume(saveSlot->seVolume);
+    SetBgmVolume(saveSlot->bgmVolume);
+    SetSeVolume(saveSlot->seVolume);
 
     SetAmbientSoundChannel(0, 3);
     ConfigurePadRepeatState(0x1f, 0xf, 8, 4);
@@ -607,12 +607,12 @@ void MaybeInitHolePreviewState(void) {
  *
  * Exit handler for game state 19 (hole preview): clears pad-slot 0x1F's
  * flags, resets the scene, then frees and clears this state's own
- * context (g_holePreviewState, allocated by MaybeInitHolePreviewState above).
+ * context (g_holePreviewState, allocated by InitHolePreviewState above).
  */
-void MaybeExitHolePreviewState(void) {
+void ExitHolePreviewState(void) {
     ClearPadSlotFlags(0x1FU);
 
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
 
     GameHeapFree(g_holePreviewState);
 

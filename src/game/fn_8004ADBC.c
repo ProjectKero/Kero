@@ -64,7 +64,7 @@ extern const f32 lbl_8029D4F4;
  * (real signature/behavior: game/AdvanceAnimTimerAndEvaluate.c) and clearing
  * `sub[3]`; if `sub[5]` is set, also forces the active actor's own
  * `+0x74->0x7A` byte to 8 (the same "animation kind" field
- * game/MaybeUpdateSuddenDeathThrowResult.c's own caption dispatch
+ * game/UpdateSuddenDeathThrowResult.c's own caption dispatch
  * reads/writes).
  *
  * `arg0` supplies only one field here (`arg0->4`, a per-frame delta
@@ -79,7 +79,7 @@ extern const f32 lbl_8029D4F4;
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
  * NonMatching first pass - real struct shapes for `sub`/`arg0`/the
  * per-actor player record kept as raw M2C_FIELD offset casts (same
- * convention as game/MaybeUpdateSuddenDeathThrowResult.c), not chased
+ * convention as game/UpdateSuddenDeathThrowResult.c), not chased
  * to byte parity given this function's size.
  */
 s32 fn_8004ADBC(void *arg0, void *arg1) {
@@ -317,7 +317,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 s32 tblIdx = M2C_FIELD(flags, s32 *, 0xB8);
                 u8 slot = M2C_FIELD(st, u8 *, 4);
                 s32 wordIdx = slot * 2;
-                MaybeSetConfigStateWord((s8) lbl_8029BD28, wordIdx + ((u32) ((tblIdx | ~0x2EE) - ((u32) (tblIdx - 0x2EE) >> 1U)) >> 0x1FU));
+                SetConfigStateWord((s8) lbl_8029BD28, wordIdx + ((u32) ((tblIdx | ~0x2EE) - ((u32) (tblIdx - 0x2EE) >> 1U)) >> 0x1FU));
             }
             if (M2C_FIELD(flags, s32 *, 0) & 0x80000000) {
                 if ((u8) M2C_FIELD(st, u8 *, 2) == 0) {

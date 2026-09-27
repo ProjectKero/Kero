@@ -34,7 +34,7 @@ void AppendActorExtraDataIntArray0x22C(Actor *actor, s32 value) {
  * +0x27 (which is incremented afterward). Real extra-data struct/field
  * names unconfirmed.
  */
-void MaybeSetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
+void SetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
     u8 *extraData = actor->extraData;
     u8 idx;
 

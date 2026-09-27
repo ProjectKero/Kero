@@ -4,7 +4,7 @@
 
 /* Same "actor ctx" struct family as game/SetSlotVec3Field.c: ctx+0x74 is
  * the extra-data sub-struct pointer, ctx+0x38/0x3C/0x40 the position
- * (matches MaybeSpawnLinkedChildActor's own copy of the very same 3
+ * (matches SpawnLinkedChildActor's own copy of the very same 3
  * fields). Real purpose of lbl_8029BD18 unconfirmed - a persistent (not
  * per-call-reset) f32 accumulator, initialized to 2.0f, conditionally
  * scaled in place by ctx->0x68 - kept as a plain extern rather than
@@ -22,7 +22,7 @@ extern const f32 kActorExtraDataDefaultTimeout;
  * ctx's own extra-data sub-struct (ctx+0x74): +0x34 from
  * AllocChildActorWithShapeRecordBuffer(ctx), +0x30 = ctx itself (a
  * parent back-pointer, matching the sibling +0x58 back-pointer in
- * MaybeSpawnLinkedChildActor), +0x3C/
+ * SpawnLinkedChildActor), +0x3C/
  * +0x40/+0x44 copied from ctx's own +0x38/+0x3C/+0x40 position fields
  * (read back through the just-written +0x30 back-pointer rather than
  * `ctx` directly - matches retail's own extra reload there), plus a
@@ -34,7 +34,7 @@ extern const f32 kActorExtraDataDefaultTimeout;
  * ones already confirmed by the sibling files above are unconfirmed -
  * kept as raw offset casts.
  */
-void *MaybeInitActorExtraDataDefaults(void *ctx) {
+void *InitActorExtraDataDefaults(void *ctx) {
     void *extraData;
 
     InitCtxSubtypeAndAllocExtraData(ctx, 0x1E);

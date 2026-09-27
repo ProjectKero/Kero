@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void MaybeSetSlotVec3Field(Actor *ctx, void *values, s32 mode);
+void SetSlotVec3Field(Actor *ctx, void *values, s32 mode);
 
 #endif

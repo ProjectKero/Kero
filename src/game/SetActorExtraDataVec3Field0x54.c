@@ -17,7 +17,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * widening the loop-local `count` to `s32` (despite the field itself
  * being u16) to avoid MWCC re-masking the shift-by-2 as an explicit
  * 16-bit-source rlwinm. Address-contiguous with
- * MaybeSetActorExtraDataVec3Field0x54 below, fused into this file.
+ * SetActorExtraDataVec3Field0x54 below, fused into this file.
  */
 void fn_8004D254(void *value, f32 f) {
     s32 count = g_motionTrailBuffer.ptrCount;
@@ -42,7 +42,7 @@ void fn_8004D254(void *value, f32 f) {
  * game/ActorEventHandlerCluster_8002E934.c's
  * OpForwardLookupPairResultToActorExtraDataVec3Field0x54.
  */
-void MaybeSetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
+void SetActorExtraDataVec3Field0x54(Actor *actor, f32 *vec) {
     void *extraData = actor->extraData;
     *(f32 *) ((u8 *) extraData + 0x54) = vec[0];
     *(f32 *) ((u8 *) extraData + 0x58) = vec[1];

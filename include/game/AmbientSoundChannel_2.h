@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 MaybePlayAmbientTrack(s32 channel, s32 trackIndex);
+s32 PlayAmbientTrack(s32 channel, s32 trackIndex);
 
 #endif

@@ -20,7 +20,7 @@
  * split at the cut point too - see kero_data_graduation_link_order_constraint
  * memory. */
 
-extern void MaybeCheckObjectTrigger(void);
+extern void CheckObjectTrigger(void);
 extern void DispatchActorMovementState(void);
 extern void fn_800224DC(void);
 extern void fn_80022848(void);
@@ -115,7 +115,7 @@ void *lbl_801665A8[13] = {
     (void*)fn_8002F8D8,
     (void*)0x00000000,
     (void*)fn_80052798,
-    (void*)MaybeCheckObjectTrigger,
+    (void*)CheckObjectTrigger,
     (void*)fn_8003E518,
     (void*)fn_800CC2D4,
 };

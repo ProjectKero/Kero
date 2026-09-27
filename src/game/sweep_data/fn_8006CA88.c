@@ -12,7 +12,7 @@ extern TexturedRect lbl_8016BEA8;
  * @note Match: 100.00% (fuzzy)
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading it).
- * Calls MaybeSetTevPresetB(1), then draws `lbl_8016BEA8` via
+ * Calls SetTevPresetB(1), then draws `lbl_8016BEA8` via
  * DrawQuadOffsetXY(&lbl_8016BEA8, 1, (s32)b[0], (s32)b[4]) - the 2
  * float-to-int truncated (round-toward-zero) offsets read from `b`.
  * Was previously unclaimed; the pre-existing header stub's `void(void)`
@@ -25,6 +25,6 @@ void fn_8006CA88(s32 a, f32 *b) {
     s32 dx = (s32) b[0];
     s32 dy = (s32) b[4];
 
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
     DrawQuadOffsetXY(&lbl_8016BEA8, 1, dx, dy);
 }

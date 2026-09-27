@@ -13,6 +13,6 @@
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */
-void *MaybeSetActorExtraDataShortField0x28(Actor *actor, s32 value);
+void *SetActorExtraDataShortField0x28(Actor *actor, s32 value);
 
 #endif

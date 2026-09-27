@@ -19,7 +19,7 @@ typedef struct TimedEventLogSet {
     f32 values0[5];        /* 0x18 */
     TimedEventLog6 logs[3]; /* 0x2C: logs 1-3 */
     f32 sums[4];           /* 0xBC */
-    Vec vec;               /* 0xCC: set by MaybeSetVec3State0xCC */
+    Vec vec;               /* 0xCC: set by SetVec3State0xCC */
     u32 unkD8;             /* 0xD8: not cleared by fn_80060EFC */
 } TimedEventLogSet;
 

@@ -1,5 +1,5 @@
-#ifndef GAME_MAYBEMARKSLOTTYPE2
-#define GAME_MAYBEMARKSLOTTYPE2
+#ifndef GAME_MARKSLOTTYPE2
+#define GAME_MARKSLOTTYPE2
 
 #include <dolphin/types.h>
 

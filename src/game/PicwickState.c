@@ -15,7 +15,7 @@
 #include "game/game.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/fn_800AD458.h"
 #include "game/SetVec3.h"
 #include "game/FadeUpPicwickOverlay.h"
@@ -41,7 +41,7 @@ void ExitPicwickState(void) {
 
     ClearPadSlotFlags(1U);
 
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
 
     fn_8013FC14(g_padRumbleChannels, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
@@ -161,7 +161,7 @@ void ExitPicwickState(void) {
  * lever) was not re-tried. fuzzy_match_percent 63.61% -> 65.86% this
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
  * alone. All function calls (GameHeapAlloc/memset/FadeUpPicwickOverlay x3/
- * MaybeResetScene/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
+ * ResetScene/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
  * SetSyncDvdRead/SetVec3/SetupActorFogCurveParams/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/SetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
@@ -282,7 +282,7 @@ void ExitPicwickState(void) {
  * (still IDENTICAL). Residual gap is unrelated to const-qualification -
  * see the structural loop/tail-reload findings above.
  */
-void MaybeInitPicwickState(void) {
+void InitPicwickState(void) {
 
     extern u16 lbl_8016A868[0x62]; /* .data, size 0xC4 - real table layout unconfirmed */
     extern const f32 lbl_8029DBA8;
@@ -528,7 +528,7 @@ void MaybeInitPicwickState(void) {
     FadeUpPicwickOverlay((u8 *) state + 0x3C, lbl_8029DBA8);
     FadeUpPicwickOverlay((u8 *) state + 0x4C, lbl_8029DBA8);
 
-    MaybeResetScene(scene);
+    ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(scene, &g_stateAssetTable[1], FALSE, NULL);

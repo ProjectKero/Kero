@@ -13,10 +13,10 @@
  * caller's own `s32 value` extern is ABI-equivalent to this function's
  * real `Actor *actor` parameter (both single-register). Real meaning of
  * the counter is unconfirmed; sibling of
- * MaybeIncrementActorCounterByte0x1D_1 below (same file, immediately
+ * IncrementActorCounterByte0x1D_1 below (same file, immediately
  * following it in retail).
  */
-void MaybeDecrementActorCounterByte0x1D_1(Actor *actor) {
+void DecrementActorCounterByte0x1D_1(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1D] -= 1;
 }
@@ -26,12 +26,12 @@ void MaybeDecrementActorCounterByte0x1D_1(Actor *actor) {
  * @note Size: 0x14
  * @note Match: 100% (fuzzy)
  *
- * Sibling of MaybeDecrementActorCounterByte0x1D_1 above
+ * Sibling of DecrementActorCounterByte0x1D_1 above
  * (retail-contiguous, immediately following it): increments the same
  * actor extra-data +0x1D byte counter by 1 instead. Reached only through
  * g_actorEventOpcodeTable via game/ActorEventHandlerCluster_8002BE8C.c.
  */
-void MaybeIncrementActorCounterByte0x1D_1(Actor *actor) {
+void IncrementActorCounterByte0x1D_1(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x1D] += 1;
 }

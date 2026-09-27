@@ -7,7 +7,7 @@
  *
  * Sets ctx+0x1D to 1 if `mode` is non-zero, else 2.
  */
-void MaybeSetSlotModeFlag(void *ctx, s32 mode) {
+void SetSlotModeFlag(void *ctx, s32 mode) {
     if (mode != 0) {
         *(s8 *) ((u8 *) ctx + 0x1D) = 1;
         return;

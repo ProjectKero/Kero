@@ -35,7 +35,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, void *arg1) {
     dx = (s32) (*(f32 *) arg1 + *(f32 *) ((u8 *) arg0 + 0x888));
     dy = (s32) (*(f32 *) ((u8 *) arg1 + 0x10) + *(f32 *) ((u8 *) arg0 + 0x898));
     if ((s32) (lbl_8029DEE8 * *(f32 *) ((u8 *) arg0 + 0x93C)) != 0) {
-        MaybeSetTevPresetA(1);
+        SetTevPresetA(1);
         DrawColoredQuadOffset(&lbl_8016C148, 1,
             (u8) (s32) (lbl_8029DEE8 * *(f32 *) ((u8 *) arg0 + 0x93C)) | 0xFFFF0000 | 0xFF00,
             dx, dy);
@@ -47,7 +47,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, void *arg1) {
  * @note Size: 0x7C
  * @note Match: 100.00% (fuzzy)
  *
- * Calls MaybeSetTevPresetB(1), then draws `lbl_8016C148` via
+ * Calls SetTevPresetB(1), then draws `lbl_8016C148` via
  * DrawQuadOffsetXY(&lbl_8016C148, 1, (s32)(b[0]+a->0x8a8),
  * (s32)(b[4]+a->0x8b8)) - a version of game/sweep_data/fn_8006CA88.c's
  * own function that also adds a scroll/camera-style offset (`a`'s own
@@ -64,6 +64,6 @@ void fn_8006BD1C(void *a, f32 *b) {
     s32 dx = (s32) (b[0] + *(f32 *) (aB + 0x8a8));
     s32 dy = (s32) (b[4] + *(f32 *) (aB + 0x8b8));
 
-    MaybeSetTevPresetB(1);
+    SetTevPresetB(1);
     DrawQuadOffsetXY(&lbl_8016C148, 1, dx, dy);
 }

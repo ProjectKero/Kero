@@ -12,7 +12,7 @@
 #include "game/MTRandom.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/TickChampionSceneFrame.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
@@ -29,7 +29,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/GameHeap.h"
@@ -58,12 +58,12 @@ extern const f32 lbl_8029E54C; /* 1.0 */
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=MaybeCharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=MaybeCharacterSelectConfirmPhase (the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling MaybeCharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
+extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=CharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=CharacterSelectConfirmPhase (the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling CharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
 /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
 
-/* Real per-call-site 4-arg shape of MaybeFlushTextureCacheEntry, as
+/* Real per-call-site 4-arg shape of FlushTextureCacheEntry, as
  * used by InitCharacterSelectState below - differs from
  * include/game/FlushMessageTextureCacheEntry.h's own established 3-arg
  * (entry, value, flags) signature used by every OTHER known caller; ground-
@@ -74,7 +74,7 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
  * other already-landed caller). */
 
 /* Real per-call-site 4-word rodata source pair for
- * MaybeCharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
+ * CharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
  * via direct DOL byte read: lbl_8014A9C0 = {0,0,0,0}, lbl_8014A9D0 =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
  * game/HubTransitionAwaitSaveSlotSelectLoad.c's own lbl_801436A0/lbl_801436B0 pair
@@ -87,11 +87,11 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
  * @note Match: 100.00% (fuzzy)
  *
  * lbl_8029BD58 phase-handler table entry 1 - runs once
- * MaybeCharacterSelectPickPhase (entry 0, below) confirms a pick and returns
+ * CharacterSelectPickPhase (entry 0, below) confirms a pick and returns
  * 1. Real behavior: the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType
  * ScreenFadeOverlay non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER)
  * idiom as game/HubTransitionAwaitSaveSlotSelectLoad.c's own
- * MaybeHubTransitionAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
+ * HubTransitionAwaitSaveSlotSelectLoad (identical g_screenFadeOverlay,
  * identical kind=2 call shape, identical `>=` elapsed/duration completion
  * test). On its own first tick (state->unk2==0, reset by the phase change
  * into here) it sets up the shared overlay once; every tick after that it
@@ -101,11 +101,11 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
  * MainLoop's own pending-transition mechanism - NOT via this handler's own
  * return value, which always stays -1 (this phase never advances
  * lbl_8029BD58's own index again). This is the exact GAME_STATE_LOGO
- * transition site include/game/MaybeUpdateVsSetupWizard.h's own top comment
+ * transition site include/game/UpdateVsSetupWizard.h's own top comment
  * already found via an exhaustive scan and flagged as consistent-with but
  * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
  */
-s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
+s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
@@ -129,7 +129,7 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
 /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
 /* see game/StoreDualSlotValue.c */
-extern void *lbl_8016977C[6]; /* per-language table of per-index value arrays (`lbl_8016977C[lang][index]`), used by MaybeCharacterSelectPickPhase to fetch the selected index's own name/portrait-label payload - real element type/count beyond "at least 5 usable indices, 6 language slots (0x18/4)" unconfirmed */
+extern void *lbl_8016977C[6]; /* per-language table of per-index value arrays (`lbl_8016977C[lang][index]`), used by CharacterSelectPickPhase to fetch the selected index's own name/portrait-label payload - real element type/count beyond "at least 5 usable indices, 6 language slots (0x18/4)" unconfirmed */
 extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration - the SAME "who just leveled up an unlock" descriptor game/ResultsStateExit.c's own lbl_8029C040 reads back after the round (that file's own comment already documents +0/+3's real bitfield roles from the READ side; this function is the WRITE side) */
 extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending state param", here set to the same per-opponent character value as g_levelTransitionParams[1] */
 
@@ -151,7 +151,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * game/DrawableQuadSetters.c/game/fn_8006F690.c's own identical widgets use,
  * fetches the current language via GetLanguage and stores index 0's own
  * per-language value (lbl_8016977C[lang][0]) into it via
- * MaybeStoreDualSlotValue, resets selectedIndex/targetIndex to 0, and seeds
+ * StoreDualSlotValue, resets selectedIndex/targetIndex to 0, and seeds
  * slots[0].highlight to 1.0 (the other 4 slots stay 0.0 from the state's own
  * Init-time zero-fill).
  *
@@ -196,7 +196,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * `lbl_80169560` (meaning beyond "a distinct byte pair" unconfirmed), a
  * save-slot byte (`+0x41`) is cleared, a confirm sound (0x179) plays, and
  * the function returns 1 - advancing lbl_8029BD58's own phase index to
- * MaybeCharacterSelectConfirmPhase.
+ * CharacterSelectConfirmPhase.
  *
  * If NOT confirming: `heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)`
  * starts a move to selectedIndex+1 (wrapping 5->0); `heldOr &
@@ -208,7 +208,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * independently of any move: `trgOr & (PAD_SYNTH_STICK_UP|PAD_BUTTON_UP)`
  * clears bit 0 of `g_levelTransitionParams[0x96]`, `trgOr &
  * (PAD_SYNTH_STICK_DOWN|PAD_BUTTON_DOWN)` sets it - this is the SAME flag
- * bit game/CharacterSelectState.c's own MaybeUpdateCharacterSelectState
+ * bit game/CharacterSelectState.c's own UpdateCharacterSelectState
  * already reads to pick which of the 2 highlight-pulse quad pairs
  * (lbl_8016D8E0[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
  * a second on-screen panel. Either the tab toggle OR a just-started move
@@ -217,7 +217,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  *
  * NonMatching, not yet byte-diffed against retail.
  */
-s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
+s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
         state->widget = AllocWidgetRecord(0x4A, 0x13C, 0xE, 5);
         if (state->widget != NULL) {
@@ -231,7 +231,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
 
         {
             s32 lang = GetLanguage();
-            MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+            StoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
         }
 
         state->selectedIndex = 0;
@@ -259,7 +259,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
-                    MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+                    StoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
@@ -277,7 +277,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
-                    MaybeStoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+                    StoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
@@ -294,7 +294,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
         if (trgOr & PAD_BUTTON_A) {
             if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) == 0 && (s8) oldTarget == 2) ||
                 (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) == 0 && (s8) oldTarget == 4)) {
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
                 return -1;
             }
 
@@ -349,7 +349,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
                 ((u8 *) g_currentSaveSlot)[0x41] = 0;
             }
 
-            MaybePlayUISound(0x179);
+            PlayUISound(0x179);
             return 1;
         }
 
@@ -383,7 +383,7 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
         }
 
         if (soundId != -1) {
-            MaybePlayUISound(soundId);
+            PlayUISound(soundId);
         }
     }
 
@@ -409,7 +409,7 @@ void InitCharacterSelectState(void) {
     memset(state, 0, sizeof(CharacterSelectState));
     state->phase = 0;
 
-    MaybeResetScene(scene);
+    ResetScene(scene);
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
@@ -422,8 +422,8 @@ void InitCharacterSelectState(void) {
         s32 off0 = *(s32 *) (base + 8);
         s32 off1 = *(s32 *) (base + 0xC);
         s32 off2 = *(s32 *) (base + 0x10);
-        MaybeFlushTextureCacheEntry(&state->texCacheEntry16C, base + off0, off1 - off0, 0x530);
-        MaybeFlushTextureCacheEntry(&state->texCacheEntry178, base + off1, off2 - off1, 0x530);
+        FlushTextureCacheEntry(&state->texCacheEntry16C, base + off0, off1 - off0, 0x530);
+        FlushTextureCacheEntry(&state->texCacheEntry178, base + off1, off2 - off1, 0x530);
     }
     state->dvdAssetEntry = asset;
 
@@ -521,9 +521,9 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
          * decompiling both phase handlers) to be a real, meaningfully-
          * consumed argument, NOT a coincidentally-live register as this
          * comment originally speculated before either target was
-         * decompiled: MaybeCharacterSelectPickPhase (phase 0) tests it
+         * decompiled: CharacterSelectPickPhase (phase 0) tests it
          * directly for PAD_BUTTON_X (help overlay) and the synthesized-
-         * stick-or-dpad left/right move bits. MaybeCharacterSelectConfirmPhase
+         * stick-or-dpad left/right move bits. CharacterSelectConfirmPhase
          * (phase 1) ignores both trg and held entirely. */
         newPhase = lbl_8029BD58[state->phase](state, input, heldOr, 0.033333335f);
         if (newPhase >= 0 && newPhase != state->phase) {
@@ -562,14 +562,14 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
         u32 tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
 
         BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
-        MaybeResetTevStage(0);
-        MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-        MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-        MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
-        MaybeFlushChannelState();
+        ResetTevStage(0);
+        SetTevStageParam(0, 9, 1, 1, 3, 0);
+        SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
+        FlushChannelState();
 
         if (!(g_levelTransitionParams.flags & 1)) {
             DrawColoredQuad(&lbl_8016D8E0[0], 1, (u32) -1);
@@ -581,10 +581,10 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     }
 
     BindTextTexture((s32) state->texCacheEntry178.boundIndex);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
     DrawQuad(&lbl_8016D920, 1);
 
     DrawActiveWidgetRecords();
@@ -632,7 +632,7 @@ void ExitCharacterSelectState(void) {
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
 
     GameHeapFree(g_selectScreenState.characterSelect);
     g_selectScreenState.characterSelect = NULL;

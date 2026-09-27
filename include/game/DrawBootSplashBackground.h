@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/TextureCacheEntry.h"
 
-void MaybeDrawBootSplashBackground(TextureCacheEntry *cache);
+void DrawBootSplashBackground(TextureCacheEntry *cache);
 
 #endif

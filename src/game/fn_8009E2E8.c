@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/MaybeShowSaveScreenMessage.h"
+#include "game/ShowSaveScreenMessage.h"
 #include "game/CardWorkerJobs.h"
 
 s32 fn_80099F2C(s32 a, s32 b, s32 c);               /* extern */
@@ -15,7 +15,7 @@ s32 GetCardWorkerResult(void);                  /* extern */
  *
  * A 4-state (arg0+0x2 byte) start/poll/finish state machine, run once
  * per tick:
- *  - state 0: calls MaybeShowSaveScreenMessage(arg0, 2), opens/starts something via
+ *  - state 0: calls ShowSaveScreenMessage(arg0, 2), opens/starts something via
  *    fn_80099F2C(0x1B3, 0x154, 1) caching its handle into arg0's own
  *    +0x14, advances to state 1.
  *  - state 1: polls fn_8009D334(arg0, 0) (same family as the already-
@@ -43,7 +43,7 @@ s32 fn_8009E2E8(void *arg0) {
     result = -1;
     switch (*(u8 *) ((u8 *) arg0 + 2)) {
     case 0:
-        MaybeShowSaveScreenMessage(arg0, 2);
+        ShowSaveScreenMessage(arg0, 2);
         *(s32 *) ((u8 *) arg0 + 0x14) = fn_80099F2C(0x1B3, 0x154, 1);
         *(u8 *) ((u8 *) arg0 + 2) = 1;
         break;

@@ -6,13 +6,13 @@
  * @note Size: 0xDC
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to MaybeDrawQuintupledTriStream
+ * Byte-identical shape to DrawQuintupledTriStream
  * (game/QuintupledTriStream.c) at a different address - same
  * 3-field/6-byte record, each field written 5 times. Field/attribute
  * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
  * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -43,13 +43,13 @@ void *MaybeDrawQuintupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * @note Size: 0xC4
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to MaybeDrawQuadrupledTriStream
+ * Byte-identical shape to DrawQuadrupledTriStream
  * (game/QuadrupledTriStream.c) at a different address - same
  * 3-field/6-byte record, each field written 4 times. Field/attribute
  * order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed via
  * game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawQuadrupledTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);

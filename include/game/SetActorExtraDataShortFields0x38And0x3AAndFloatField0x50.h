@@ -12,6 +12,6 @@
  * OpForwardThreeValuesOneFloat1 half, which forwards raw un-narrowed
  * argSlot words) use this header directly. Verified 100% fuzzy-matched
  * on both this function and its caller after this change. */
-void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c);
+void SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c);
 
 #endif

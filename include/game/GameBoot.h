@@ -12,7 +12,7 @@
  * `cardState->records[i].fileNo`/`.statBytes` directly. `workArea` is the
  * CARD work area SubmitCardMountJob hands to CARDMount. The tail past that is a
  * genuine TEMPORAL reuse, not 2 independently-sized regions: the same
- * bytes are MaybeStartCardWorkerThread's own stack early on (phase 0),
+ * bytes are StartCardWorkerThread's own stack early on (phase 0),
  * then get overwritten as the RibbitKing-save read destination once the
  * thread is idle (phase 4+, "the thread is parked on its own condvar with
  * shallow stack usage by the time this read runs" - see
@@ -36,7 +36,7 @@ typedef struct BootCardState {
     union {
         struct {
             u8 pad[0x1000]; /* unconfirmed - never read/written anywhere in this project */
-            u8 stack[0x1000]; /* MaybeStartCardWorkerThread's own stack */
+            u8 stack[0x1000]; /* StartCardWorkerThread's own stack */
         } worker;
         struct {
             u8 pad[0x1420]; /* covers `worker.pad` + the first 0x420 bytes of `worker.stack`, no longer live by read time */
@@ -54,8 +54,8 @@ typedef enum BootStage {
     BOOT_STAGE_SPLASH_EXIT = 1,      /* single-frame transition out of the splash (calls StartBootSplashExitFade once) */
     BOOT_STAGE_CARD_LOAD = 2,        /* memory-card bring-up (UpdateCardBootLoad): mounts the card, scans for a "RibbitKing" save, reads it if found - see game/UpdateCardBootLoad.c. Gated on the SAME fade-in timer StartBootSplashExitFade started in stage 1 (revealing the language-select background as it completes), not an independent progress bar. Switches DVD to async read mode on completion */
     BOOT_STAGE_LANGUAGE_SELECT = 3,  /* CONFIRMED: the real interactive language-select menu, first-boot only - see UpdateLanguageSelectMenu */
-    BOOT_STAGE_AMBIENT_TRACK_A = 4,  /* MaybePlayAmbientTrack(0, 0x14) */
-    BOOT_STAGE_AMBIENT_TRACK_B = 5,  /* MaybePlayAmbientTrack(1, 0) */
+    BOOT_STAGE_AMBIENT_TRACK_A = 4,  /* PlayAmbientTrack(0, 0x14) */
+    BOOT_STAGE_AMBIENT_TRACK_B = 5,  /* PlayAmbientTrack(1, 0) */
     BOOT_STAGE_SONG_BANK_LOAD = 6,   /* LoadSongBank() */
     BOOT_STAGE_MUSIC_STREAM_INIT = 7, /* InitMusicStreamStateThunk -> InitMusicStreamState() - zeroes g_musicStreamState and kicks its dispatch case to 1 */
     BOOT_STAGE_PAD_RUMBLE_INIT = 8,  /* InitPadRumbleChannelTable() - allocates+seeds the 4-entry pad-rumble channel table (g_padRumbleChannels), stops all controller motors */

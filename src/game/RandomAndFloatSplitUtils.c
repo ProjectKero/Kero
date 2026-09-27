@@ -431,7 +431,7 @@ void MTSeed(u32 seed) {
  * fraction, with no integer-part output at all); the 2 differ for negative
  * `x`.
  */
-f32 MaybeSplitFloatToInt(s32 *intPart, f32 x) {
+f32 SplitFloatToInt(s32 *intPart, f32 x) {
     s32 whole = (s32) x;
     *intPart = whole;
     return x - (f32) whole;
@@ -468,11 +468,11 @@ f32 MaybeSplitFloatToInt(s32 *intPart, f32 x) {
  * @note Size: 0x4C
  * @note Match: 99.67%
  *
- * Same as MaybeSplitFloatToInt but stores the truncated integer part back as
+ * Same as SplitFloatToInt but stores the truncated integer part back as
  * a float (through `intPart`) rather than an int. Same shared pooled-constant
- * residual as MaybeSplitFloatToInt above - see that function's own comment.
+ * residual as SplitFloatToInt above - see that function's own comment.
  */
-f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
+f32 SplitFloatToFloat(f32 *intPart, f32 x) {
     s32 whole = (s32) x;
     *intPart = (f32) whole;
     return x - (f32) whole;
@@ -486,7 +486,7 @@ f32 MaybeSplitFloatToFloat(f32 *intPart, f32 x) {
  * This is fmodf: `q - trunc(q)` is frac(x/y), so `y * (q - trunc(q))` is
  * exactly `x - y*trunc(x/y)`, the standard fmod identity - not a guess, the
  * algebra pins the behavior down exactly regardless of retail's own symbol
- * name for it. Same shared pooled-constant residual as MaybeSplitFloatToInt
+ * name for it. Same shared pooled-constant residual as SplitFloatToInt
  * above - see that function's own comment.
  */
 f32 Fmodf(f32 x, f32 y) {

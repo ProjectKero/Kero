@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-s32 MaybeGetConfigField0x38(void);
-u32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
-s32 MaybeGetConfigField0x64(void);
+s32 GetConfigField0x38(void);
+u32 GetConfigFieldRatio0x34Over0x3C(void);
+s32 GetConfigField0x64(void);
 
 #endif

@@ -7,7 +7,7 @@
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameHeap.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
@@ -35,11 +35,11 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`lbl_8029C0F0`, the same global `game/ScorecardState.c`'s
- * own already-landed `MaybeExitScorecardState` frees) and sets its own
+ * own already-landed `ExitScorecardState` frees) and sets its own
  * view-mode byte (`ctx+0x18`: exit reason 4 -> 1, reason 5 -> 2, anything
  * else -> 0 - the SAME reason values `game/ResultsState.c`'s own
- * `MaybeInitResultsState` and `game/ResultsStateExit.c`'s own
- * `MaybeExitResultsState` treat as "2-player head-to-head" cases).
+ * `InitResultsState` and `game/ResultsStateExit.c`'s own
+ * `ExitResultsState` treat as "2-player head-to-head" cases).
  *
  * ============================================================
  * REAL WIN-CONDITION LOGIC FOUND (both remaining string-table rulesets):
@@ -56,7 +56,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * array's own 0x90-byte span). Then - EVERY time the scorecard is shown,
  * not just hole 0 - compares the 2 players' own RUNNING CUMULATIVE
  * hole-win counts (`g_levelTransitionParams[0x10]` vs `[0x34]`, the SAME
- * 2 fields `game/ScorecardStateUpdate.c`'s own `MaybeUpdateScorecardState`
+ * 2 fields `game/ScorecardStateUpdate.c`'s own `UpdateScorecardState`
  * checks for equality) and stamps the CURRENT hole's own result slot
  * (indexed by `g_currentSaveSlot+0x41`) with +1/0/-1 (player 0 ahead/
  * tied/behind so far), the exact mirror image into player 1's own array.
@@ -94,7 +94,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * time a level exits - but this function is where those values are
  * actually turned into a WIN DETERMINATION (a sorted placement, or a
  * head-to-head ahead/behind/tied comparison), which is exactly the piece
- * `game/ResultsState.c`'s own `MaybeInitResultsState` was confirmed to be
+ * `game/ResultsState.c`'s own `InitResultsState` was confirmed to be
  * missing (it only ever READS an already-known `field0x17` rank byte,
  * never a raw score). This closes the open question from this
  * investigation's earlier passes: the real hole-by-hole win-condition
@@ -121,7 +121,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  * the exact real-world meaning of each per-player `+4` id field, are
  * unconfirmed.
  */
-void MaybeInitScorecardState(void) {
+void InitScorecardState(void) {
     void *scene = g_scene;
     u8 *ctx = (u8 *) GameHeapAlloc(0x204);
     s32 planet;
@@ -180,7 +180,7 @@ void MaybeInitScorecardState(void) {
         ctx[0x23] = (u8) (g_levelTransitionParams.players[0].holeResults[3] + 1); ctx[0x27] = (u8) (g_levelTransitionParams.players[1].holeResults[3] + 1);
     }
 
-    MaybeResetScene(scene);
+    ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
 

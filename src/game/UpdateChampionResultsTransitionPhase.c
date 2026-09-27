@@ -16,7 +16,7 @@
 #endif
 
 /* EvaluateCurveChannel's real 4-arg call shape confirmed via this function's own
- * single call site below (kind literal 6 matches game/MaybeDrawScrollingNameBannerPair.c's
+ * single call site below (kind literal 6 matches game/DrawScrollingNameBannerPair.c's
  * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 

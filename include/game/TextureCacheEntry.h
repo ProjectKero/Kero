@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Real shape of the small "entry" struct MaybeFlushTextureCacheEntry
+/* Real shape of the small "entry" struct FlushTextureCacheEntry
  * (game/FlushMessageTextureCacheEntry.c) fills in - CONFIRMED via that
  * function's own disasm: +0x0 gets `value` stored verbatim, +0x8 is a
  * texture-cache slot index fed to GetTextureCacheSlot/BindTextTexture.
@@ -20,7 +20,7 @@
  * puzzle). */
 typedef struct TextureCacheEntry {
     s32 unk0;       /* 0x0 - stored value; exact role tangled up in
-                      * MaybeFlushTextureCacheEntry's own still-
+                      * FlushTextureCacheEntry's own still-
                       * unresolved caller/callee argument-count puzzle. */
     s32 handle;     /* 0x4 - -1 until fn_8012D7E0 loads the texture */
     s32 boundIndex; /* 0x8 - texture-cache slot index, read directly into

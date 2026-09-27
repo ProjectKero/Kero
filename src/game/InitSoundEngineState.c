@@ -82,7 +82,7 @@ typedef struct SaveSlotInitFields {
  * independent-store scheduling choice, not a source-shape bug; not
  * chased further.
  */
-void MaybeInitSoundEngineState(void) {
+void InitSoundEngineState(void) {
     SaveSlotInitFields *state;
 
     memset(g_saveDataBuffer, 0, 0x418);

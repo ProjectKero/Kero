@@ -7,7 +7,7 @@
  * a genuine misnomer, not just an imprecise placeholder. This pointer is
  * `&g_saveDataBuffer + N*0x100 + 0x18` (N = the selected Memory Card save
  * slot, 0-3; defaults to slot 0 at boot before any slot is explicitly
- * picked) - see game/InitSoundEngineState.c's own MaybeInitSoundEngineState
+ * picked) - see game/InitSoundEngineState.c's own InitSoundEngineState
  * (initial slot-0 point-and-seed) and game/sweep/sweep_8009C48C.c's
  * fn_8009C48C (the real Memory Card slot-picker handler, which repoints
  * this at whichever of the 4 slots the player selects and both creates a
@@ -58,9 +58,9 @@
  *     bgmVolume/seVolume/controllerType), +0x41 (game/LevelState.c),
  *     +0x7C (game/GetSoundEngineField.c/game/ApplyUnlockMask.c: an
  *     OR-accumulated unlock-mask s32; bits 0x10/0x20 also fire
- *     MaybeSetUnlockFlag(8)/(7)).
+ *     SetUnlockFlag(8)/(7)).
  *   +0x4E/+0x5C (game/CharacterSelectState.c's own
- *     MaybeCharacterSelectPickPhase): 2 u16 unlock-gate flags, tested only
+ *     CharacterSelectPickPhase): 2 u16 unlock-gate flags, tested only
  *     when the pick being confirmed is index 4/2 respectively (nonzero =
  *     unlocked); +0x41 (see above, game/LevelState.c) is zeroed by that
  *     same function on every confirmed pick, real meaning still
@@ -79,7 +79,7 @@
  *     (lbl_8029C03C, see game/MainLoop.c's own extern comment) is non-NULL.
  *     CONFIRMED as the real source of the save-slot-select screen's own
  *     "Play Time" HH:MM readout by game/SaveSlotSelectDraw.c's
- *     MaybeDrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
+ *     DrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
  *     minutes, via sprintf format "%3d:%02d", lbl_8014C880).
  *   +0x8A (game/ShopMenuGrid.c): u16 counter capped at 0x32 (50),
  *     firing fn_80026D7C(0x2F) on reaching the cap.
@@ -142,16 +142,16 @@
  * Tested by game/ActorEventHandlerCluster_80026A30.c's
  * OpTestBottleCapUnlocked (g_actorEventOpcodeTable entry 429) and the
  * real Bottle Cap gallery screen itself (game/BottleCapState.c's
- * MaybeInitBottleCapState + game/MaybeDrawBottleCapGalleryPanel.c, landed
+ * InitBottleCapState + game/DrawBottleCapGalleryPanel.c, landed
  * 2026-09-05 as a NonMatching first-cut); set by that
  * same file's OpUnlockBottleCapAndAdvanceMilestone (entry 427, the real
  * game-wide "unlock cap N" trigger - purely dispatch-table/actor-event-
  * script driven, zero direct .text callers); cleared by
  * OpClearBottleCapUnlocked (entry 428, no confirmed caller). A SEPARATE,
  * unrelated 8-bit flag byte-array lives at +0xF0/+0xF1 (game/
- * MaybeSetUnlockFlag.h) with its own +0xF8 u16 "how many caps unlocked so
+ * SetUnlockFlag.h) with its own +0xF8 u16 "how many caps unlocked so
  * far" milestone counter (capped at 30, crossing 10/20/30 fires
- * MaybeSetUnlockFlag(1)/(4)/(6)) - do not conflate the two bit arrays
+ * SetUnlockFlag(1)/(4)/(6)) - do not conflate the two bit arrays
  * despite the identical bit-test/set shape.
  */
 extern void *g_currentSaveSlot;
@@ -181,7 +181,7 @@ typedef struct SaveSlotData {
                    * per-slot "this slot is populated" test, confirmed by
                    * both fn_8009C960's own slot-scan loop and the save-
                    * slot-select screen's own occupied/empty check (game/
-                   * SaveSlotSelectDraw.c's MaybeDrawSaveSlotBox). */
+                   * SaveSlotSelectDraw.c's DrawSaveSlotBox). */
     u8 pad02[0x3E - 0x2];
     u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
                 * game/LevelStateUpdate.c and its StrokePlay/AttractMode
@@ -195,13 +195,13 @@ typedef struct SaveSlotData {
     s32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
                 * struct's own top comment); confirmed as the real source of
                 * the save-slot-select screen's "Play Time" HH:MM readout by
-                * game/SaveSlotSelectDraw.c's MaybeDrawSaveSlotBox
+                * game/SaveSlotSelectDraw.c's DrawSaveSlotBox
                 * (`playSeconds/3600 : (playSeconds/60)%60`, sprintf format
                 * "%3d:%02d", lbl_8014C880). */
     s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
                       * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
                       * Bits 0x10/0x20 also fire
-                      * MaybeSetUnlockFlag(8)/(7). */
+                      * SetUnlockFlag(8)/(7). */
     u8 pad80[0xB6 - 0x80];
     u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
                     * a bitmask/nonzero-boolean by a couple of actor-event
@@ -216,14 +216,14 @@ typedef struct SaveSlotData {
                       * already shown" bitmask; see game/SetupHubTransitionHintWidget.c. */
     u32 hintSeenLo; /* +0xBC - lo word of the same bitmask. */
     u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
-                           * game/MaybeUpdateCourseSelectHintCategoryBrowser.c's
+                           * game/UpdateCourseSelectHintCategoryBrowser.c's
                            * ToggleFuvObject. */
     u8 controllerType; /* +0xC8 - see include/game/GameSettings.h. */
     u8 padC9[0xF8 - 0xC9];
     u16 bottleCapMilestoneCount; /* +0xF8 - "how many Bottle Caps unlocked
                                    * so far" milestone counter, capped at
                                    * 30; crossing 10/20/30 fires
-                                   * MaybeSetUnlockFlag(1)/(4)/(6). See
+                                   * SetUnlockFlag(1)/(4)/(6). See
                                    * game/ActorEventHandlerCluster_80026A30.c. */
     u8 padFA[0x100 - 0xFA];
 } SaveSlotData;

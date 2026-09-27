@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void MaybeSetActorExtraDataIntField0x74(Actor *actor, s32 value);
+void SetActorExtraDataIntField0x74(Actor *actor, s32 value);
 
 #endif

@@ -61,20 +61,20 @@ typedef enum GameStateIndex {
                                        * CONFIRMED via a real screenshot (a rotating 3D "Ribbetopia"
                                        * planet model with its name/description) and now backed by a
                                        * real decompile of all 4 of its own functions
-                                       * (MaybeInit/Update/ExitCourseSelectState + the real substep-7
-                                       * handler MaybeUpdateCourseSelectSelection, was fn_800451D4 - see
+                                       * (Init/Update/ExitCourseSelectState + the real substep-7
+                                       * handler UpdateCourseSelectSelection, was fn_800451D4 - see
                                        * include/game/CourseSelectState.h for the full struct writeup).
                                        *
                                        * THE REAL 3D CAROUSEL ROTATION MECHANISM IS CONFIRMED, with
                                        * concrete evidence (unlike GAME_STATE_CHARACTER_SELECT's own
                                        * ruled-out "carousel" field, which only ever fed a 2D color-tint
-                                       * blend): MaybeInitCourseSelectState spawns one planet actor per
+                                       * blend): InitCourseSelectState spawns one planet actor per
                                        * course-template entry and builds each one's own Y-axis rotation
                                        * SUBMATRIX by calling the already-landed
                                        * game/BuildRotationMatrices.c's own `fn_801420F8` (a real
                                        * Mtx44Identity + SinCosPoly rotation-matrix builder), copying the
                                        * 9-float 3x3 result into the actor's own render-transform fields
-                                       * (+0x44..+0x64). MaybeUpdateCourseSelectSelection then re-builds
+                                       * (+0x44..+0x64). UpdateCourseSelectSelection then re-builds
                                        * that SAME field range on ONE specific render slot
                                        * (`g_renderSlotHandleTable[2]`, the current-selection highlight slot) every
                                        * frame during a world-switch transition, blending the Y-axis
@@ -88,31 +88,31 @@ typedef enum GameStateIndex {
                                        *
                                        * Also confirmed: the previously-flagged "pick a planet" name
                                        * lookup chain (GetLanguage() -> lbl_8016977C[lang][idx] ->
-                                       * MaybeStoreDualSlotValue, `lbl_8016977C` a real
+                                       * StoreDualSlotValue, `lbl_8016977C` a real
                                        * `PlanetNameRow[6]` i.e. 6 languages x 5 worlds) lives in
-                                       * MaybeUpdateCourseSelectSelection's own one-time phase-entry
+                                       * UpdateCourseSelectSelection's own one-time phase-entry
                                        * setup, exactly where this session's earlier investigation had
                                        * already traced it (see
                                        * game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT"
                                        * writeup). Landed match quality: ExitCourseSelectState TRUE
-                                       * 100%, MaybeInitCourseSelectState 76.8% fuzzy,
-                                       * MaybeUpdateCourseSelectSelection 50.5% fuzzy,
-                                       * MaybeUpdateCourseSelectState 44.3% fuzzy (all honest
+                                       * 100%, InitCourseSelectState 76.8% fuzzy,
+                                       * UpdateCourseSelectSelection 50.5% fuzzy,
+                                       * UpdateCourseSelectState 44.3% fuzzy (all honest
                                        * NonMatching first-cuts except Exit).
                                        *
                                        * UPDATE 2026-09-05: `lbl_8016850C` is really a 12-entry
                                        * (phase 0-11) table, not 10 as first assumed - substep 0's
                                        * own ground-truth-confirmed `return 0xb` path proves it.
                                        * 5 of its remaining substep handlers are now also
-                                       * decompiled: MaybeUpdateCourseSelectHintMenu (substep 1,
-                                       * 84.6% fuzzy), MaybeUpdateCourseSelectHintSubmenu (substep
-                                       * 2, 97.8%), MaybeUpdateCourseSelectHintCategoryBrowser
-                                       * (substep 3, 95.3%), MaybeUpdateCourseSelectTransitionOut
-                                       * (substep 4, 83.3%), and MaybeUpdateCourseSelectPlanetTilt
+                                       * decompiled: UpdateCourseSelectHintMenu (substep 1,
+                                       * 84.6% fuzzy), UpdateCourseSelectHintSubmenu (substep
+                                       * 2, 97.8%), UpdateCourseSelectHintCategoryBrowser
+                                       * (substep 3, 95.3%), UpdateCourseSelectTransitionOut
+                                       * (substep 4, 83.3%), and UpdateCourseSelectPlanetTilt
                                        * (substeps 5 AND 6 share one function, 71.5% - its
                                        * psq_l/psq_st prologue turned out to be a plain register
                                        * spill, not real paired-single math). UPDATE 2026-09-05:
-                                       * substep 0 (game/MaybeUpdateCourseSelectIdle.c, was
+                                       * substep 0 (game/UpdateCourseSelectIdle.c, was
                                        * fn_800464E8 82.0% fuzzy + static helper
                                        * UpdateCourseSelectPickerHighlight, was fn_800467F4, 80.5%
                                        * fuzzy) also landed - the "idle/browse" phase: a stick-driven
@@ -137,7 +137,7 @@ typedef enum GameStateIndex {
                                        * Bocap/Bottle-Cap case), but the real in-universe framing is a vending
                                        * machine, not a staffed shop. */
     GAME_STATE_SOUND_TEST = 6,        /* Sound Test debug menu (confirmed via "SFX %3d:%s"/"VOX %3d:%s" strings) */
-    GAME_STATE_RESULTS = 7,           /* RECONCILED 2026-09-05 (decompiled MaybeInit/Update/ExitResultsState,
+    GAME_STATE_RESULTS = 7,           /* RECONCILED 2026-09-05 (decompiled Init/Update/ExitResultsState,
                                        * see game/ResultsState.c/game/ResultsStateUpdate.c/
                                        * game/ResultsStateExit.c): results/ranking screen, but NOT where the
                                        * real hole-by-hole win-condition logic lives - all 3 confirmed real,
@@ -162,9 +162,9 @@ typedef enum GameStateIndex {
                                        * were found there, not here. This state is purely a results/rewards
                                        * DISPLAY screen. */
     GAME_STATE_GASHAPON = 8,          /* Gashapon capsule-toy minigame (loads gashpong%s.db) */
-    GAME_STATE_SCORECARD = 9,         /* RESOLVED 2026-09-05 (decompiled MaybeUpdateScorecardState/
-                                       * MaybeInitScorecardState, see game/ScorecardStateUpdate.c/
-                                       * game/ScorecardStateInit.c - MaybeExitScorecardState was already landed
+    GAME_STATE_SCORECARD = 9,         /* RESOLVED 2026-09-05 (decompiled UpdateScorecardState/
+                                       * InitScorecardState, see game/ScorecardStateUpdate.c/
+                                       * game/ScorecardStateInit.c - ExitScorecardState was already landed
                                        * in game/ScorecardState.c): golf scorecard/round-summary (9-row x
                                        * 6-column tile grid, confirmed via `update`'s own draw loop) - THIS IS
                                        * WHERE THE REAL HOLE-BY-HOLE WIN-CONDITION LOGIC LIVES, for BOTH
@@ -198,7 +198,7 @@ typedef enum GameStateIndex {
                                        *   living inside `g_levelTransitionParams` itself (`+0x14..0x17`/
                                        *   `+0x38..0x3B`). Those same 2 running-total fields are THEN
                                        *   RECOMPUTED later in the SAME function from that 4-hole history
-                                       *   (counting actual wins so far) - i.e. `MaybeInitScorecardState` is
+                                       *   (counting actual wins so far) - i.e. `InitScorecardState` is
                                        *   both the reader and the writer of the real cumulative tally, called
                                        *   once each time the scorecard is shown between holes.
                                        *
@@ -231,7 +231,7 @@ typedef enum GameStateIndex {
                                        * bonus playable character the user described unlocking after 50 saves.
                                        *
                                        * NOTE on save.db (revised - an earlier version of this comment overclaimed
-                                       * a proven link): `MaybeInitSaveScreenState` (0x8009F668, not yet landed)
+                                       * a proven link): `InitSaveScreenState` (0x8009F668, not yet landed)
                                        * DOES compute `&g_stateAssetTable[0x1c/4]` (the table slot holding the literal
                                        * string "save.db") and pass it to `fn_800AD458` - but fn_800AD458's own
                                        * already-landed doc comment (game/fn_800AD458.c) confirms that argument is
@@ -247,20 +247,20 @@ typedef enum GameStateIndex {
                                        * was never based on decompiled content, just a guessed label for "the
                                        * other half of a byte-identical function-pointer pair" (see
                                        * GAME_STATE_SAVE_SLOT_DELETE below). Ground-truth disasm of this whole
-                                       * cluster (game/SaveSlotSelectDraw.c's MaybeDrawSaveSlotSelectScreen/
-                                       * MaybeDrawSaveSlotBox, was fn_8009AA44/fn_8009AFFC) shows no movie/FMV
+                                       * cluster (game/SaveSlotSelectDraw.c's DrawSaveSlotSelectScreen/
+                                       * DrawSaveSlotBox, was fn_8009AA44/fn_8009AFFC) shows no movie/FMV
                                        * playback anywhere - it reads g_saveDataBuffer's 4 real save-slot records
                                        * directly and draws each one's localized "Play Time"/"Money"/"NEW" labels,
                                        * CONFIRMING this is the user-identified "PLAY WHICH GAME?" 4-save-slot
-                                       * picker screen. Its own init/update/exit trio (MaybeInit/Update/
+                                       * picker screen. Its own init/update/exit trio (Init/Update/
                                        * ExitSaveSlotSelectState, still raw asm - see include/game/
                                        * SaveSlotSelectState.h's own top comment) is reached from at least 3
                                        * confirmed real call sites: UpdateMainMenuState's "Start a game" confirm
                                        * (via g_hubTransitionHandlers phase 5, game/HubTransitionAwaitSaveSlotSelectLoad.c),
-                                       * MaybeUpdateHolePreviewLogic's own B-button "quit this round" path (game/
-                                       * MaybeUpdateHolePreviewLogic.c), and MaybeUpdateCourseSelectTransitionOut's
+                                       * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
+                                       * UpdateHolePreviewLogic.c), and UpdateCourseSelectTransitionOut's
                                        * own post-course "pendingTransitionKind == 1" dispatch (game/
-                                       * MaybeUpdateCourseSelectTransitionOut.c) - all 3 read as genuine "return to
+                                       * UpdateCourseSelectTransitionOut.c) - all 3 read as genuine "return to
                                        * the top-level save/profile picker" exits, a coherent single role, not a
                                        * generic reusable "fade bridge". See GAME_STATE_SAVE_SLOT_DELETE below for
                                        * the shared-implementation "Delete a saved game" sibling. */
@@ -275,7 +275,7 @@ typedef enum GameStateIndex {
                                        * scripted menu bytecode when "VS Mode" is confirmed, not from a plain C
                                        * call site. Per-frame update is UpdateVsSetupState
                                        * (game/VsSetupState.c, 0x8007D6CC, true 100%), which for each active
-                                       * player calls MaybeUpdateVsSetupWizard (0x8007F544, see that function's
+                                       * player calls UpdateVsSetupWizard (0x8007F544, see that function's
                                        * own header comment for the full real state-machine breakdown) - a single
                                        * state byte at +0x30 there drives not just the VS SETTINGS ruleset picker
                                        * itself (states 1/2, confirmed via the exact real Stroke/Match Play rule
@@ -293,17 +293,17 @@ typedef enum GameStateIndex {
                                        * character-selection screen - a SEPARATE implementation
                                        * from VS Mode's own "SELECT A CHARACTER AND FROG" screen
                                        * (game/UpdateVsArenaSetupState.c / GAME_STATE_VS_SETUP's
-                                       * own MaybeUpdateVsSetupWizard). Real evidence for "separate,
+                                       * own UpdateVsSetupWizard). Real evidence for "separate,
                                        * not shared": a completely different struct (0x230-byte
                                        * CharacterSelectState blob at global `g_selectScreenState`, vs
                                        * VsArenaSetupState's own much larger/differently-shaped
                                        * blob) and a completely different state-machine mechanism -
                                        * this screen dispatches every per-catch-up-tick pad update
                                        * through a real, tiny 2-entry function-pointer table
-                                       * (`lbl_8029BD58`: [0]=MaybeCharacterSelectPickPhase, the
+                                       * (`lbl_8029BD58`: [0]=CharacterSelectPickPhase, the
                                        * main flat 5-entry selection cursor (NOT a rotating
                                        * carousel - see that function's own comment), 0x620 bytes;
-                                       * [1]=MaybeCharacterSelectConfirmPhase, the shared loading-
+                                       * [1]=CharacterSelectConfirmPhase, the shared loading-
                                        * bar "confirm and transition to GAME_STATE_LOGO" gate,
                                        * 0x110 bytes - both landed 2026-09-05), not VS's
                                        * own inline cursor/exclusion-bitmask switch. `init`
@@ -326,7 +326,7 @@ typedef enum GameStateIndex {
                                        * free, scene reset). See
                                        * include/game/CharacterSelectState.h for the full field-by-
                                        * field struct writeup and include/game/
-                                       * MaybeUpdateVsSetupWizard.h for the full 13->14->19->20
+                                       * UpdateVsSetupWizard.h for the full 13->14->19->20
                                        * chain evidence this confirms from the OTHER direction (VS
                                        * Setup's own wizard hands off to this state on completion,
                                        * per that header's own real-relocation scan).
@@ -344,7 +344,7 @@ typedef enum GameStateIndex {
                                        * per-hole re-setup completes, whether this case is rare/
                                        * unreachable in normal play, or whether there's an un-modeled
                                        * early-out - flagged as an open lead, not guessed at. */
-    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/MaybeUpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/MaybeDrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
+    GAME_STATE_BOTTLE_CAP = 15,        /* RESOLVED 2026-09-05: the real Bottle Cap collectible gallery (internal DVD asset/state name "bocap", loads bocap%s.db) - user identified the in-game name from a screenshot session; confirmed in code via g_currentSaveSlot+0x32's 50-bit unlock bitmask and the real OpUnlockBottleCapAndAdvanceMilestone/OpTestBottleCapUnlocked/OpClearBottleCapUnlocked trigger functions (game/ActorEventHandlerCluster_80026A30.c), plus the full #1-50 name/description string table (game/sweep_data/sweep_data_8024B138.c). See game/BottleCapState.c/BottleCapState_2.c for the state's init/exit/per-frame-dispatch shell, and game/UpdateBottleCapGallery.c (was fn_8008BA30, NonMatching first-cut - hover-rotation/flash/cursor-pulse/reveal-sparkle orchestrator) + game/DrawBottleCapGalleryPanel.c (was fn_8008BEFC, NonMatching first-cut - background chrome/highlight/name-or-tagline-label/detail-panel draw pass) for the gallery screen's own real draw/logic, confirming the unlocked-name-vs-locked-tagline display mechanism exactly. */
     GAME_STATE_ATTRACT_MODE = 16,     /* RENAMED 2026-09-10 from GAME_STATE_SUDDEN_DEATH: CONFIRMED by the user
                                        * (own memory of playing retail Ribbit King, 2026-09-10) that what this
                                        * cluster had been calling "Attract Mode" is really the game's Attract
@@ -384,7 +384,7 @@ typedef enum GameStateIndex {
                                        * reported symptom):
                                        *  - Single player: `StartNewGameSetup` hardcodes
                                        *    `g_levelTransitionParams[2] = 1` (player count) unconditionally.
-                                       *  - "Random" character: this state's own `MaybeInitLevelStateAttractMode`
+                                       *  - "Random" character: this state's own `InitLevelStateAttractMode`
                                        *    picks each player's costume via
                                        *    `lbl_8016E728[g_levelTransitionParams[4 + i]]`. For this path,
                                        *    `g_levelTransitionParams[4]` was set by `StartNewGameSetup` to a
@@ -405,7 +405,7 @@ typedef enum GameStateIndex {
                                        *    progresses hole-to-hole within one session, so any on-screen hole/turn
                                        *    display is left at its zeroed init value forever.
                                        *  - Pulsing "DEMO" watermark: CONFIRMED 2026-09-10.
-                                       *    `MaybeUpdateLevelStateAttractMode`'s own draw path has one quad draw
+                                       *    `UpdateLevelStateAttractMode`'s own draw path has one quad draw
                                        *    with NO Champion-mode equivalent at all - a fixed-position corner quad
                                        *    (`lbl_8029EA80..8029EA8C`) whose half-size pulses every frame as
                                        *    `pulse = 1.0f - shakeScale * fabsf(SinPoly(timeAccum, dt))`,
@@ -504,7 +504,7 @@ typedef enum GameStateIndex {
                                        * 1 (`UpdateChampionAimPhase`, landed 2026-09-10, game/UpdateChampionAimPhase.c, 79.6% fuzzy
                                        * match) is the AIM phase - confirmed via full ground-truth disasm: resets
                                        * the meter value (`g_levelData+0x468`) to 0.0 and fades the meter widget
-                                       * in via the already-landed `MaybeSetSlotModeFlag`, then lets the active
+                                       * in via the already-landed `SetSlotModeFlag`, then lets the active
                                        * player steer a real paired-single tilt-blended aim reticle (D-pad/stick
                                        * tilt -> a `ps_madds0` blend toward the marker's own waypoint fields,
                                        * clamped so the new position can't cross a real hole/target reference
@@ -611,8 +611,8 @@ typedef enum GameStateIndex {
                                        * bonus, show a caption+SFX pair, then move on" mechanic every mode shares,
                                        * not something Attract-Mode-specific. Ground-truth disasm of all 10 real
                                        * targets (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/
-                                       * 80094F40/80069BE0/MaybeTryClaimFlaggedSlot2/80094BFC) found: slot 8
-                                       * (already-landed `MaybeTryClaimFlaggedSlot2`) is the generic slot-claim
+                                       * 80094F40/80069BE0/TryClaimFlaggedSlot2/80094BFC) found: slot 8
+                                       * (already-landed `TryClaimFlaggedSlot2`) is the generic slot-claim
                                        * primitive; slot 7 (0x80069BE0, the largest at 0x1494 bytes) computes a
                                        * per-throw score/combo value and picks one of 14 caption+SFX pairs via a
                                        * jump table keyed off a small "outcome kind" byte - real per-throw
@@ -651,7 +651,7 @@ typedef enum GameStateIndex {
                                        * LevelStateExitStrokePlay.c): the enum name "Stroke Play" is CONFIRMED
                                        * correct, not "Match Play" - real, strong evidence this is a deliberately
                                        * selectable alternate mode, not misassigned/cut content:
-                                       * game/LogoState.c's own real `MaybeUpdateLogoState` explicitly
+                                       * game/LogoState.c's own real `UpdateLogoState` explicitly
                                        * `switch`es on `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke
                                        * Play) to pick `g_nextGameStateIndex`, and
                                        * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
@@ -670,7 +670,7 @@ typedef enum GameStateIndex {
                                        * entire retail binary; an extra ambient-sound-channel 7..4 reset that runs
                                        * at INIT time, not just exit; a `g_currentSaveSlot->0xC8` propagation into
                                        * 2 `g_levelTransitionParams` fields; no
-                                       * "already-shuffled round-data" special case; and a `MaybeCreateFadeTask()`
+                                       * "already-shuffled round-data" special case; and a `CreateFadeTask()`
                                        * registration) - see that file's own top comment for the full writeup.
                                        *
                                        * `update` (game/LevelStateUpdateStrokePlay.c) is structurally the CLOSEST
@@ -738,15 +738,15 @@ typedef enum GameStateIndex {
                                        * real screenshot: an aerial course-layout map labeled "<World> / Hole N"
                                        * (e.g. "Ribbetopia / Hole 1"), shown right after picking a planet/course,
                                        * before the "Now Loading" screen. DECOMPILED 2026-09-05
-                                       * (MaybeUpdateHolePreviewState, 0x800C5ABC, 97.5% fuzzy, and its own real
-                                       * per-catch-up-tick driver MaybeUpdateHolePreviewLogic - was fn_800C6080,
-                                       * 0x800C6080, 91.1% fuzzy - see game/MaybeUpdateHolePreviewState.c/
-                                       * game/MaybeUpdateHolePreviewLogic.c and include/game/HolePreviewState.h for
+                                       * (UpdateHolePreviewState, 0x800C5ABC, 97.5% fuzzy, and its own real
+                                       * per-catch-up-tick driver UpdateHolePreviewLogic - was fn_800C6080,
+                                       * 0x800C6080, 91.1% fuzzy - see game/UpdateHolePreviewState.c/
+                                       * game/UpdateHolePreviewLogic.c and include/game/HolePreviewState.h for
                                        * the full struct/mechanism writeup). CONFIRMED as the real trigger into
-                                       * GAME_STATE_VS_ARENA (20): MaybeUpdateHolePreviewLogic's per-tick "mode"
+                                       * GAME_STATE_VS_ARENA (20): UpdateHolePreviewLogic's per-tick "mode"
                                        * byte dispatch is the ONLY place in the whole retail binary that stores
                                        * literal 20 into g_nextGameStateIndex (mode 1's A-button confirm branch) -
-                                       * see include/game/MaybeUpdateVsSetupWizard.h's own comment for the full
+                                       * see include/game/UpdateVsSetupWizard.h's own comment for the full
                                        * evidence chain (also confirmed from the reverse direction: state 20's own
                                        * ENTRY screen returns here on cancel). The same "mode" byte is a simple
                                        * 2-choice (0/1) cursor toggled by D-pad/stick up-down: mode 0 is a "Course
@@ -776,7 +776,7 @@ typedef enum GameStateIndex {
                                        * of one VS Mode session, not duplicates/dead-code/different modes. 13 is
                                        * the one-time initial ruleset+setup wizard run from SELECT MODE; 20 is
                                        * the recurring per-hole re-setup reached only via this state (19)'s own
-                                       * dispatch - see include/game/MaybeUpdateVsSetupWizard.h for the evidence. */
+                                       * dispatch - see include/game/UpdateVsSetupWizard.h for the evidence. */
     GAME_STATE_SAVE_SLOT_DELETE = 21, /* RENAMED 2026-09-05 (was "GAME_STATE_MOVIE2_ALIAS") - byte-identical
                                        * init/update/exit pointers to GAME_STATE_SAVE_SLOT_SELECT (11), confirmed
                                        * via a raw g_gameStates table dump; per UpdateMainMenuState's own reachability
@@ -785,7 +785,7 @@ typedef enum GameStateIndex {
                                        * screen/init/update/exit implementation as index 11. `SaveSlotSelectState.
                                        * mode` (include/game/SaveSlotSelectState.h) is the strongest confirmed
                                        * candidate for the field selecting which of these 2 flows is active -
-                                       * not yet 100% confirmed since MaybeInit/Update/ExitSaveSlotSelectState
+                                       * not yet 100% confirmed since Init/Update/ExitSaveSlotSelectState
                                        * themselves aren't ported to C yet. */
     GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
 } GameStateIndex;
@@ -860,7 +860,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * meaning not independently confirmed); +0x85..+0x89 are the 5-entry
  * `throwOutcomeCode` array also copied out on exit (see that field's own
  * comment below - CONFIRMED 2026-09-10 via game/ResetThrowResultLayoutPhase1.c/
- * game/DrawAttractModeThrowMarkerBoard.c/game/MaybeUpdateSuddenDeathThrowResult.c, not just
+ * game/DrawAttractModeThrowMarkerBoard.c/game/UpdateSuddenDeathThrowResult.c, not just
  * "copied out" - a real per-throw outcome/item code, not appearance
  * indices); +0x91 is
  * the per-player pad-slot index UpdateLevelState uses to look up
@@ -891,7 +891,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * pointers is genuinely overloaded across at least 3 unrelated
  * subsystems (DSP/audio "channels" - see game/salActivateVoice.c/
  * include/game/SlotRecord.h; animation "channels" - see
- * game/MaybeEvaluateAnimChannel.c; and this generic Actor-object pointer),
+ * game/EvaluateAnimChannel.c; and this generic Actor-object pointer),
  * and whoever wrote fn_80006414.c's comment picked the wrong one (there is
  * nothing audio-related anywhere in that function - it swaps which actor
  * is currently installed as this player's own actor, forwarding some of
@@ -1058,7 +1058,7 @@ typedef struct PlayerRecord {
      * CONFIRMED via cross-referencing 4 already-decompiled functions:
      *  - game/ResetThrowResultLayoutPhase1.c (ResetThrowResultLayoutPhase1, own local `recSlot`) reads
      *    `*(u8*)(playerBase+slot+0x85)` directly (no +0x14 sub-offset) -
-     *    the same "kind 0-4" classification game/MaybeUpdateSuddenDeathThrowResult.c's
+     *    the same "kind 0-4" classification game/UpdateSuddenDeathThrowResult.c's
      *    own PAD_BUTTON_A case independently re-derives via the equivalent
      *    `(rec+slot)[0x85]` expression, confirming both the offset and the
      *    "0 means empty, else code-1 selects something" value convention.
@@ -1072,7 +1072,7 @@ typedef struct PlayerRecord {
      *    LevelStateExitStrokePlay.c all copy exactly these 5 bytes
      *    (`dst[7..0xB] = player->field0x85..0x89`) into
      *    g_levelTransitionParams on level exit.
-     *  - game/MaybeUpdateSuddenDeathThrowResult.c's own "undo a throw" path
+     *  - game/UpdateSuddenDeathThrowResult.c's own "undo a throw" path
      *    (case 1, PAD_BUTTON_A, kind 0) proves the array is exactly 5
      *    elements long and removable-by-shift: `player[i+0x71] =
      *    player[i+0x72]` for i in [idx,4) (relative to the +0x14 sub-base,
@@ -1085,7 +1085,7 @@ typedef struct PlayerRecord {
     /* Count of populated entries in `throwOutcomeCode` (0-5) - CONFIRMED
      * by game/ResetThrowResultLayoutPhase1.c's own local variable name for this exact
      * offset (`u8 thrownCount = *(u8*)(rec+0x8B);`), and independently by
-     * game/MaybeUpdateSuddenDeathThrowResult.c's "undo a throw" path
+     * game/UpdateSuddenDeathThrowResult.c's "undo a throw" path
      * (`player[0x77]` = the same offset via the +0x14 sub-base,
      * decremented in lockstep with the `throwOutcomeCode` shift-removal
      * above) and game/SetupAimTurnState.c's own `> 5U` bounds check on the same
@@ -1111,7 +1111,7 @@ typedef struct PlayerRecord {
      * sites all doing the identical `cursor == *(this field)` compare to
      * choose a highlight vs. normal color pair:
      * game/ResetThrowResultLayoutPhase2.c (`s[0xD] == ctx[...+0x90]`),
-     * game/MaybeUpdateSuddenDeathThrowResult.c (4 separate compares, both
+     * game/UpdateSuddenDeathThrowResult.c (4 separate compares, both
      * the 5-slot cursor `sub[0xC]`/`sub[0xD]` and the 3-slot cursor
      * against this same byte), and game/DrawAttractModeThrowMarkerBoard.c's case-2 arm (reads
      * it as `par1`, derives a left/right "which way to the highlighted

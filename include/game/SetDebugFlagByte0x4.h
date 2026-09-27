@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetDebugFlagByte0x4(void);
+void SetDebugFlagByte0x4(void);
 
 #endif

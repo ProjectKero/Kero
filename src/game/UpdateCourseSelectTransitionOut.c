@@ -1,0 +1,95 @@
+#include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include "game/CourseSelectState.h"
+#include "game/GameSystem.h"
+#include "game/GameState.h"
+#include "game/FadeState.h"
+
+extern const f32 lbl_8029D380; /* fade rate/duration constant, real value TBD - passed to InitFadeState */
+extern const f32 lbl_8029D390; /* 0.0 */
+extern const f32 lbl_8029D3E0; /* fade target constant, real value TBD - passed to InitFadeState */
+
+/**
+ * @note Address: 0x80045E18
+ * @note Size: 0x138
+ * @note Match: 100.00% (fuzzy)
+ *
+ * GAME_STATE_COURSE_SELECT (3)'s substep-4 handler (lbl_8016850C[3+4]) -
+ * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
+ * hint-menu family (game/UpdateCourseSelectHintMenu.c and its 2
+ * siblings): one-time phase-entry setup starts the shared fade-state struct
+ * (`g_fadeState`, same global CharacterSelectState/HubTransitionUpdate/etc
+ * all share) via `InitFadeState(g_fadeState, 2, ...)` then
+ * `SetFadeStateEasing(g_fadeState, 1)`.
+ *
+ * Every frame, polls the fade-state struct's own progress (`+4 >= +8`, the same
+ * "fade reached its target" test this project's other fade-consumers use)
+ * and, once true, reads `state->pendingTransitionKind` to pick the real
+ * destination game state (value 3 is a genuine no-op here: the entire
+ * dispatch below is skipped that frame, real retail dead-looking but
+ * reproduced as-is): 0 -> GAME_STATE_LOGO, 1 -> GAME_STATE_SAVE_SLOT_SELECT,
+ * 2 -> GAME_STATE_SAVE_SCREEN, 5 -> GAME_STATE_BOTTLE_CAP, any other value
+ * (including the one CONFIRMED real caller, 4) -> GAME_STATE_LOADING -
+ * each sets `g_nextGameStateIndex` and ORs `g_gameStateFlags`'s real 0x1000
+ * "transition pending" bit (see include/game/GameState.h's own writeup).
+ * `state->pendingTransitionKind` is only ever confirmed SET to 4 within
+ * this hint-menu cluster (by game/UpdateCourseSelectHintSubmenu.c's
+ * own "line 1" choice, which not coincidentally also picks substep 4 as
+ * the next phase) - the other real values (0/1/2/5) must come from
+ * whichever caller/trigger enters this flow in the first place, not found
+ * in substeps 0-6 (unconfirmed).
+ *
+ * This substep never returns a new phase index (always -1) - the actual
+ * screen change happens through the g_nextGameStateIndex/g_gameStateFlags
+ * mechanism MainLoop itself consumes, same as every other GAME_STATE_*'s
+ * own exit path.
+ *
+ * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;`
+ * is read/written BEFORE `g_nextGameStateIndex = X;` in every case -
+ * retail's real source order is flags-then-index, not index-then-flags.
+ * `state->pendingTransitionKind` value 4 is its own explicit `case 4:`,
+ * not a `default:` catch-all (values >5 fall out of the switch doing
+ * nothing, matching retail's real `bge <exit>` after the `case 5` test,
+ * which a true `default:` label could never produce); the outer `!= 3`
+ * guard is folded into the switch itself as an empty `case 3: break;`
+ * to reproduce retail's exact balanced binary comparison-tree shape.
+ * The twice-used `lbl_8029D390` argument is hoisted into an explicit
+ * `f32 zero` local declared BEFORE `state->phaseEntered = 1` to
+ * reproduce retail's real early `lfs` scheduling for it.
+ */
+s32 UpdateCourseSelectTransitionOut(CourseSelectState *state, PadSlot *pad, f32 dt) {
+    if (state->phaseEntered == 0) {
+        f32 zero = lbl_8029D390;
+        state->phaseEntered = 1;
+        InitFadeState(&g_fadeState, 2, lbl_8029D380, zero, zero, lbl_8029D3E0);
+        SetFadeStateEasing(&g_fadeState, 1);
+    }
+
+    if (g_fadeState.elapsed >= g_fadeState.duration) {
+        switch (state->pendingTransitionKind) {
+        case 3:
+            break;
+        case 0:
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_LOGO; /* real literal 1 */
+            break;
+        case 1:
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SLOT_SELECT;
+            break;
+        case 2:
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_SAVE_SCREEN;
+            break;
+        case 4:
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_LOADING;
+            break;
+        case 5:
+            g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_BOTTLE_CAP;
+            break;
+        }
+    }
+    return -1;
+}

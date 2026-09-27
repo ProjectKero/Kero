@@ -60,13 +60,13 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
     case 7:
         return fn_80037204(target, mover);
     case 9:
-        return MaybeResetActorCounterByte0x1DToOne(target);
+        return ResetActorCounterByte0x1DToOne(target);
     case 0xC:
-        return MaybeCheckAndMarkSlotFlag(target, mover, moverPos);
+        return CheckAndMarkSlotFlag(target, mover, moverPos);
     case 0x12:
         return SetLevelSlotStateByteAndFlag(target, mover, moverPos);
     case 0x1C:
-        return MaybeResetActorCounterByte0x1EToOne_2(target);
+        return ResetActorCounterByte0x1EToOne_2(target);
     case 0x1F:
     case 0x42:
         return fn_80062350(target);

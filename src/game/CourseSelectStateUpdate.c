@@ -18,7 +18,7 @@
 #include "game/ActivateSceneView.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/fn_800BEC88.h"
-#include "game/MaybeInitTextRenderState.h"
+#include "game/InitTextRenderState.h"
 #include "game/sweep_800BEC50.h"
 #include "game/UpdateActivePadTriggerPopupRecords.h"
 #include "game/SetupHubTransitionHintWidget.h"
@@ -36,7 +36,7 @@ extern const f32 lbl_8029D394; /* -1.0 */
 extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168500[3]` (3 pooled floats, unrelated to the substep table which lives right after it at lbl_8016850C) - used here only as a byte-arithmetic base to reach 2 embedded TexturedRect literals inside the neighboring still-opaque `lbl_80168594[0x1D4]` data blob, matching retail's own real (unusual) addressing exactly. */
 
 typedef s32 (*CourseSelectSubstepFn)(CourseSelectState *state, PadSlot *pad, f32 dt);
-extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `void *lbl_8016850C[15]` - [0..2] are 3 unrelated pooled float constants (NOT part of the substep table), [3..14] are the real 12 array slots (phase 0-11) this function's own per-tick dispatch can reach - all of phase 0-7 are now landed (game/MaybeUpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c), phases 8-11 (fn_800451CC/fn_80043EB4/fn_80044F3C/fn_80044B74) are still unclaimed. Phase 11 is CONFIRMED reachable via substep 0's (game/MaybeUpdateCourseSelectIdle.c) own ground-truth-disasm-verified `return 0xb` path; see include/game/CourseSelectState.h's own `phase` field comment. */
+extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `void *lbl_8016850C[15]` - [0..2] are 3 unrelated pooled float constants (NOT part of the substep table), [3..14] are the real 12 array slots (phase 0-11) this function's own per-tick dispatch can reach - all of phase 0-7 are now landed (game/UpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c), phases 8-11 (fn_800451CC/fn_80043EB4/fn_80044F3C/fn_80044B74) are still unclaimed. Phase 11 is CONFIRMED reachable via substep 0's (game/UpdateCourseSelectIdle.c) own ground-truth-disasm-verified `return 0xb` path; see include/game/CourseSelectState.h's own `phase` field comment. */
 
 /* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
 /* phase-7 idle-draw step - still-unclaimed neighbor */
@@ -50,7 +50,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  *
  * GAME_STATE_COURSE_SELECT (3)'s real per-frame update. Structurally a
  * close sibling of game/CharacterSelectState.c's own
- * MaybeUpdateCharacterSelectState: same pulsePhase-wrap-at-12*pi shape,
+ * UpdateCharacterSelectState: same pulsePhase-wrap-at-12*pi shape,
  * same tick>0-gated pad refresh, same shared g_screenFadeOverlay/g_fadeState
  * grow/fade-state ticks, same RestoreRenderState/FinishFrameCopy
  * tail. Real differences: this screen's own substep table
@@ -63,7 +63,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * quad, and up to 8 small glyph quads respectively) instead of
  * CharacterSelectState's simpler always-2-quads draw.
  *
- * See game/MaybeUpdateCourseSelectSelection.c (substep 7) for the real 3D
+ * See game/UpdateCourseSelectSelection.c (substep 7) for the real 3D
  * carousel rotation mechanism itself - this function only dispatches into
  * it, it doesn't touch the rotation matrix directly.
  *
@@ -125,7 +125,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * UB-dependent, not reproducible via portable C) - not chased further this
  * session.
  */
-void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
+void UpdateCourseSelectState(s32 elapsedFrames) {
     CourseSelectState *state = g_selectScreenState.courseSelect;
     Scene *scene = g_scene;
     s32 tick;
@@ -220,7 +220,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 fn_800BEC88(state->frameCopyPendingPtr);
             }
             if (state->textWindowPtr != NULL) {
-                MaybeInitTextRenderState(state->textWindowPtr);
+                InitTextRenderState(state->textWindowPtr);
             }
             goto afterDraw;
         } else if (state->phase == 7) {
@@ -251,7 +251,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 s32 dx;
 
                 BindTextTexture((s32) *(u16 *) (state->texCacheEntry190 + 8));
-                MaybeFlushChannelState();
+                FlushChannelState();
                 DrawQuad(rect, 1);
 
                 dx = 0;
@@ -268,10 +268,10 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 TexturedRect *rect = (TexturedRect *) (table + 0xe4);
 
                 BindTextTexture((s32) *(u16 *) (state->texCacheEntry19C + 8));
-                MaybeResetTevStage(0);
-                MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-                MaybeSetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
-                MaybeFlushChannelState();
+                ResetTevStage(0);
+                SetTevStageParam(0, 9, 1, 1, 3, 0);
+                SetTevStageParam(0, 0xd, 1, 1, 3, 0xe);
+                FlushChannelState();
                 DrawTiledScrollBackground(rect, 1, MTRandomSmall() & 0x7f, 0x80, 0x80);
             }
         }

@@ -6,7 +6,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
 #include "game/RenderPipelineState.h"
@@ -60,18 +60,18 @@ void fn_8006DEA4(void) {
         if (*(s32 *) (ctx + 4) == -1) {
             fn_8012D7E0(ctx, 0, 0);
         }
-        MaybeEnableBlendingB();
+        EnableBlendingB();
         BindTextTexture(-1);
         fn_801305D8(0, (u32) GetTexCacheEntryPtr(g_renderState.texCacheBase, *(s32 *) (ctx + 4)));
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0U);
         SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0U);
-        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
-        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
-        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
-        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-        MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-        MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-        MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+        SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+        SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+        SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
+        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+        SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+        SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+        SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
         DisableTexCoordGen(0, 1, 4, 0x3C);
@@ -84,7 +84,7 @@ void fn_8006DEA4(void) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0U);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0U);
         quadCount = 5 - state[1];
-        MaybeSetTevPresetB(1);
+        SetTevPresetB(1);
 
         fn_800A4ED8(&lbl_8016C348[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
         if (quadCount > 1) {

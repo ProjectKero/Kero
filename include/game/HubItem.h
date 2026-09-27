@@ -13,7 +13,7 @@
  * held in `g_hubState`.
  *
  * REAL ALLOCATION (ground truth, not inferred): game/HubTransition.c's
- * `MaybeInitLoadingScreenState` (.text:0x80025A30, not yet ported to C)
+ * `InitLoadingScreenState` (.text:0x80025A30, not yet ported to C)
  * calls `GameHeapAlloc(0x500)` (`li r3,0x500` / `bl GameHeapAlloc` at
  * 0x80025A70/0x80025A74), stores the result into r31, sets `phase = 7`
  * (`li r0,7` / `stb r0,0(r31)`), then stores the pointer itself into
@@ -38,7 +38,7 @@
  * from the outside resolves to:
  *   (1) a small shared HEADER (0x00-0x0F, plus xHeld at 0x24 and
  *       scrollPhase at 0x2A) that the outer dispatcher itself
- *       (MaybeUpdateLoadingScreenState) reads/writes on behalf of EVERY
+ *       (UpdateLoadingScreenState) reads/writes on behalf of EVERY
  *       phase, with genuinely consistent meaning everywhere it's touched -
  *       this is exactly what game/MainMenuState.h already modeled as
  *       phase/prevPhase/initialized/cursor/promptScale/xHeld, just
@@ -47,7 +47,7 @@
  *       ITSELF touches them - they're real, just not phase-3-owned);
  *   (2) a ONE-TIME-loaded shared resource pool (0x54-0x9C, the 6
  *       TextureCacheEntry title%s.cat sub-images, populated once by
- *       phase 7/MaybeHubTransitionEntry and consumed generically by
+ *       phase 7/HubTransitionEntry and consumed generically by
  *       whichever phase's own draw routine wants a particular slot -
  *       genuinely shared DATA, not a phase-private interpretation of
  *       shared bytes);
@@ -62,10 +62,10 @@
  * See game/MainMenuState.h and game/OptionsMenu.h for each phase's own
  * private view of this same block - they're kept as separate, smaller
  * per-phase struct typedefs (not merged into this one) since their own
- * functions (UpdateMainMenuState/MaybeUpdateSoundOptionsMenu) are already
+ * functions (UpdateMainMenuState/UpdateSoundOptionsMenu) are already
  * landed against those exact types; THIS struct exists specifically for
  * the cross-phase/dispatcher-level code (HubTransitionUpdate.c's own
- * MaybeUpdateLoadingScreenState + draw dispatch, HubTransitionEntry.c,
+ * UpdateLoadingScreenState + draw dispatch, HubTransitionEntry.c,
  * OptionsLanguageSetting.c) that previously reached every one of these
  * fields via raw `(u8 *) item + 0xNN` casts instead of a named type.
  *
@@ -94,7 +94,7 @@ typedef struct HubItem {
                             * float here" slot, not exclusively the title-
                             * screen pulse value (that's just phases 2/3/4's
                             * OWN use of it). */
-    s32 *frameCopyPendingPtr; /* 0x08 - dispatcher-owned (MaybeUpdateLoadingScreenState
+    s32 *frameCopyPendingPtr; /* 0x08 - dispatcher-owned (UpdateLoadingScreenState
                             * only): non-NULL gates a call to fn_800BEC88(this)
                             * and, later, ForwardToThpPlayerDrawDone(this) - the SAME
                             * pointer value forwarded to both, not its address
@@ -112,9 +112,9 @@ typedef struct HubItem {
                             * files). */
     s32 *textRenderPending; /* 0x0C - dispatcher-owned: non-zero (checked only
                              * when frameCopyPendingPtr is also non-NULL) gates a
-                             * call to MaybeInitTextRenderState(textRenderPending) -
+                             * call to InitTextRenderState(textRenderPending) -
                              * really a TextWindowState* (game/
-                             * MaybeInitTextRenderState.c), stored generically. */
+                             * InitTextRenderState.c), stored generically. */
     u8 pad10[0x14];       /* 0x10-0x23 - per-phase highlight-scale scratch;
                             * see MainMenuState.cursorScale[3] (phase 3) /
                             * OptionsMenuState.rowScale[5] (phase 4) - same
@@ -123,7 +123,7 @@ typedef struct HubItem {
                             * touches it directly. */
     u8 xHeld;             /* 0x24 - see game/MainMenuState.h/game/OptionsMenu.h;
                             * ALSO read/reset generically by the dispatcher
-                            * itself (MaybeUpdateLoadingScreenState) to gate
+                            * itself (UpdateLoadingScreenState) to gate
                             * the helpOverlayHandle grow-widget below, and
                             * reset to 0 by game/OptionsLanguageSetting.c's
                             * own phase 8 on entry - genuinely one shared
@@ -131,7 +131,7 @@ typedef struct HubItem {
                             * not a conflict. */
     u8 pad25[5];          /* 0x25-0x29 - phase 4/Options-private (stereoMono..controllerType, see OptionsMenuState) */
     u16 scrollPhase;      /* 0x2A - dispatcher-advanced generic scroll/animation
-                            * counter: MaybeUpdateLoadingScreenState increments
+                            * counter: UpdateLoadingScreenState increments
                             * this every real tick UNCONDITIONALLY (regardless
                             * of which phase is active) and wraps it to 0 at
                             * 0x780 - the EXACT SAME offset and wrap-at-0x780
@@ -147,20 +147,20 @@ typedef struct HubItem {
     u8 pad2C[0x28];       /* 0x2C-0x53 - phase 4/Options-private (blinkPhase..controllerTypeScale, see OptionsMenuState) */
     TextureCacheEntry languageBgEntry; /* 0x54-0x5F - a 6th
                             * TextureCacheEntry-shaped slot, passed as
-                            * `renderCtx` to MaybeDrawLanguageSelectMenu by
+                            * `renderCtx` to DrawLanguageSelectMenu by
                             * game/HubTransitionUpdate.c's own
                             * DrawLanguageSelectBackground (phase 8's draw
                             * case) - confirmed same shape (that function
                             * reads its own +8 as a BindTextTexture index,
                             * matching TextureCacheEntry.boundIndex
                             * exactly), but NOT populated by
-                            * MaybeHubTransitionEntry's own 5-entry loop below
+                            * HubTransitionEntry's own 5-entry loop below
                             * (that loop only ever touches 0x60-0x9C) - real
                             * populator not found in currently-decompiled
                             * code, left unconfirmed rather than guessed. */
     TextureCacheEntry entries[5]; /* 0x60-0x9B - the 5 real title%s.cat
                             * sub-image cache entries, populated once by
-                            * phase 7 (MaybeHubTransitionEntry) from a single
+                            * phase 7 (HubTransitionEntry) from a single
                             * shared LZ-decompressed archive: entries[0]=item+0x60,
                             * [1]=+0x6C, [2]=+0x78, [3]=+0x84, [4]=+0x90 (each
                             * entry exactly 0xC apart, confirmed by that
@@ -175,7 +175,7 @@ typedef struct HubItem {
                             * vantage points, with fully consistent meaning
                             * both times. */
     void *titleCatBuffer; /* 0x9C - the raw decompressed title%s.cat buffer
-                            * pointer, stashed by MaybeHubTransitionEntry
+                            * pointer, stashed by HubTransitionEntry
                             * (NULL on a failed load) - freed via GameHeapFree
                             * and cleared to NULL by the hub's own exit
                             * function (.text:0x8002599C) if non-NULL. Not
@@ -207,7 +207,7 @@ typedef struct HubItem {
                             * scratch and anything else not yet independently
                             * traced. */
     LanguageMenuState languageMenu; /* 0x4D8-0x4F3 - phase 8's own private
-                            * UpdateLanguageSelectMenu/MaybeDrawLanguageSelectMenu
+                            * UpdateLanguageSelectMenu/DrawLanguageSelectMenu
                             * widget instance (game/OptionsLanguageSetting.c),
                             * the same reusable widget game/GameBoot.c's
                             * separate boot-time scratch buffer also embeds
@@ -218,7 +218,7 @@ typedef struct HubItem {
                             * 0x500-byte GameHeapAlloc size above. */
 } HubItem; /* 0x500 bytes total - confirmed via the real GameHeapAlloc(0x500) call site, not inferred from field layout alone. */
 
-/* The loading/hub screen state, allocated by MaybeInitLoadingScreenState and freed by ExitLoadingScreenState; NULL otherwise. */
+/* The loading/hub screen state, allocated by InitLoadingScreenState and freed by ExitLoadingScreenState; NULL otherwise. */
 extern HubItem *g_hubState;
 
 #endif

@@ -28,7 +28,7 @@ typedef struct VsArenaWidget {
 } VsArenaWidget;
 
 /* Real persistent state for VS Mode's player-setup wizard (GAME_STATE_
- * VS_ARENA's MaybeUpdateVsArenaState, game/GameStates.c - that wrapper
+ * VS_ARENA's UpdateVsArenaState, game/GameStates.c - that wrapper
  * itself is still undecompiled and presumably just forwards here with a
  * computed catch-up frame count). Confirmed via the user's own real
  * gameplay screenshots (see memory kero_vs_mode_screenshot_walkthrough) to
@@ -67,7 +67,7 @@ typedef struct VsArenaSetupState {
                                   * Decremented as the current player picks an item (state 6-9, sub-
                                   * state 0), incremented back if they un-pick it (sub-state 1). */
     u8 bgScrollCounter;   /* 0x54: incremented once per catch-up-frame iteration; drives the
-                            * scrolling-tile background offset in game/MaybeUpdateVsArenaState.c's
+                            * scrolling-tile background offset in game/UpdateVsArenaState.c's
                             * own draw pass (confirmed there via disasm) */
     u8 unk55;             /* 0x55: main screen state - see UpdateVsArenaSetupState's switch:
                             * 0/1 = ENTRY (controller-vs-COM assignment), 2 = ASSIGN PLAYERS
@@ -88,7 +88,7 @@ typedef struct VsArenaSetupState {
                             * VS/mode flag gating a skip of its own pick UI - yet here is a
                             * confirmed real call site storing literal 14 from state 20
                             * (VS_ARENA)'s own "GET READY all done" case, alongside
-                            * MaybeUpdateVsSetupWizard.c's own 2 stores of the same literal 14
+                            * UpdateVsSetupWizard.c's own 2 stores of the same literal 14
                             * (its state 5's "someone still unassigned" bail, a different trigger).
                             * Whether the player actually sees Champion's character-select screen
                             * again after finishing a VS Mode per-hole re-setup, whether case 10 is
@@ -97,7 +97,7 @@ typedef struct VsArenaSetupState {
                             * resolved - flagged as an open lead, not guessed at. No exhaustive
                             * project-wide scan for every other literal-14 store site was performed
                             * this pass (unlike the literal-19/20 scans already documented in
-                            * include/game/MaybeUpdateVsSetupWizard.h), so this may not be the only
+                            * include/game/UpdateVsSetupWizard.h), so this may not be the only
                             * other real entry point into state 14. */
     u8 menuInputLocked;   /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
     u8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
@@ -171,7 +171,7 @@ typedef struct VsArenaSetupState {
     struct {
         f32 value;         /* fed to FadeDownPicwickOverlay/FadeUpPicwickOverlay as the counter itself */
         u8 active;         /* NOT alignment padding - a real per-tab gate byte, confirmed
-                             * via game/MaybeUpdateVsArenaState.c: that function reads
+                             * via game/UpdateVsArenaState.c: that function reads
                              * tabGlow[0..3].active to conditionally call one of 4 still-
                              * unclaimed per-tab update functions (fn_800C2FC0/fn_800C3314/
                              * fn_800C3668/fn_800C3A08), and tabGlow[4..7].active to
@@ -179,7 +179,7 @@ typedef struct VsArenaSetupState {
                              * per-player GET READY tab updater (tabs 4-7 == states 6-9,
                              * GET READY for players 0-3, matching this field's own
                              * per-tab state-index comment below). */
-        u8 padD[3];         /* remaining 3 bytes, never read by MaybeUpdateVsArenaState -
+        u8 padD[3];         /* remaining 3 bytes, never read by UpdateVsArenaState -
                               * still genuinely unconfirmed */
     } tabGlow[8];          /* 0xBC: per-tab (state 0/1/2/{3,4,5}/6/7/8/9) highlight fade */
     f32 unkFC;             /* 0xFC: generic per-frame flash timer for the character/frog/item-pick states */
@@ -195,7 +195,7 @@ typedef struct VsArenaSetupState {
     VsArenaWidget widgets[0xC5]; /* 0x11C: generic animated-value array, ticked every frame */
 } VsArenaSetupState;
 
-/* Real body behind GAME_STATE_VS_ARENA's MaybeUpdateVsArenaState (game/
+/* Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c) - runs `catchUpFrames` fixed (1/60s) timesteps of VS Mode's
  * player-setup wizard: reads up to 4 PadSlots plus accumulates per-player
  * stick tilt into synthesized cursor-repeat pulses, dispatches a state
@@ -208,7 +208,7 @@ typedef struct VsArenaSetupState {
  * g_scene/g_screenFadeOverlay by one frame. */
 void UpdateVsArenaSetupState(VsArenaSetupState *state, s32 catchUpFrames);
 
-/* The VS arena setup state, allocated by MaybeInitVsArenaState and freed by MaybeExitVsArenaState; NULL otherwise. */
+/* The VS arena setup state, allocated by InitVsArenaState and freed by ExitVsArenaState; NULL otherwise. */
 extern VsArenaSetupState *g_vsArenaSetupState;
 
 #endif

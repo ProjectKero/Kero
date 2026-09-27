@@ -41,7 +41,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     }
 
     lang = GetLanguage();
-    MaybeBindTextRenderState();
+    BindTextRenderState();
 
     sprintf(buf, lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);
     DrawText(buf, 0xF2F264FF, lbl_8029C9AC, lbl_8029C9E4, lbl_8029C9E8);

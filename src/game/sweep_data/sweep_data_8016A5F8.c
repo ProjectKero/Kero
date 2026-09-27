@@ -87,14 +87,14 @@
    confirmed via fn_80052168); kGadgetPointTable is s16[2][4] (read by
    SetGadgetPointTier, game/SetSubFieldsAndClampGap.c);
    lbl_8016C3C0/lbl_8016C410 are struct{f32 a,b;}[] coordinate-pair tables
-   (via MaybeInitResultsState/fn_8006FC38); ThpVolumeTable is the THP
+   (via InitResultsState/fn_8006FC38); ThpVolumeTable is the THP
    player's u16[0x80] volume curve;
    lbl_8016CFEC is struct{u16 x,y;}[0x59], a real VS-setup slot-position
-   grid (via MaybeInitVsSetupState, loop-bound-confirmed); lbl_8016D930 got
+   grid (via InitVsSetupState, loop-bound-confirmed); lbl_8016D930 got
    its real 5x0x18-byte record-array SHAPE confirmed (fields inside still
    opaque - callee DrawFloatUvRectQuad isn't decompiled) via fn_80088198's own
    `mulli r4,r0,0x18` index math; lbl_8016C458/lbl_8016E4A8 are a shared
-   byte-remap-table family (confirmed via MaybeInitResultsState/
+   byte-remap-table family (confirmed via InitResultsState/
    InitLevelStateStrokePlay, both indexing the same external
    stride-8 table at 0x801677F8); lbl_8016E4E4/lbl_8016E7A4 are a shared
    u8[4][3] row/column matrix family feeding
@@ -112,9 +112,9 @@
 #include "game/DrawQuad.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/ShopMenuGrid.h"
-#include "game/MaybeUpdateSuddenDeathThrowResult.h"
-#include "game/MaybeTryClaimFlaggedSlot.h"
-#include "game/MaybeTryClaimFlaggedSlot2.h"
+#include "game/UpdateSuddenDeathThrowResult.h"
+#include "game/TryClaimFlaggedSlot.h"
+#include "game/TryClaimFlaggedSlot2.h"
 #include "game/sweep_data/fn_800596A4.h"
 #include "game/sweep_data/fn_800599EC.h"
 #include "game/sweep_data/fn_80059C44.h"
@@ -397,13 +397,13 @@ extern char kFUVBcDescJp[];
 extern char kTheFrolfCupBcNameJp[];
 extern char kTheFrolfCupBcTaglineJp[];
 extern char kTheFrolfCupBcDescJp[];
-extern void MaybeUpdatePicwickMenuGrid(void);
+extern void UpdatePicwickMenuGrid(void);
 extern void DrawAlphaBlendedOffsetQuad(void);
 extern void fn_80070E3C(void);
 extern void fn_8006FFB4(void);
 #include "game/fn_8006FB68.h" /* real signature - only ever address-taken here for dispatch-table storage */
 #include "game/sweep_data/sweep_data_8016A5F8.h"
-extern void MaybeUpdateVsSetupWizard(void);
+extern void UpdateVsSetupWizard(void);
 extern void fn_8008A4CC(void);
 extern void fn_8008A130(void);
 extern void fn_80089CF4(void);
@@ -438,7 +438,7 @@ extern void fn_8009BF64(void);
 extern void fn_8009B514(void);
 extern void fn_8009B50C(void);
 
-/* Accessor search done: real callers found (disasm) - MaybeSetActorTexturedBlendState,
+/* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
  * Mtx44Identity, SetChannelMtx, fn_8004FC60, EvaluatePackedCurve - the same real-
  * material/channel-matrix setup calls this file's TevStage/RenderState
  * clusters already use elsewhere, but no clean, fixed-offset field access
@@ -582,7 +582,7 @@ u8 gap_05_8016A864_data[0x4] = {
 };
 
 /* u16[0x62]: REAL, independently confirmed via already-decompiled project
- * source - game/PicwickState.c's MaybeInitPicwickState declares
+ * source - game/PicwickState.c's InitPicwickState declares
  * `extern u16 lbl_8016A868[0x62];` and reads it as a flat u16 course/item
  * table (fixed-point-ish per-slot float overrides via `(f32)
  * lbl_8016A868[i]`, 3 table rows of 6 u16 pairs at +0/+0x18/+0x30 driving
@@ -607,7 +607,7 @@ u16 lbl_8016A868[0x62] = {
 
 /* CONFIRMED real TexturedRect[102] array (same real type as this file's own
  * lbl_8016B25C, {x0,y0,x1,y1,u0,v0,u1,v1} s16 layout, see include/game/DrawQuad.h):
- * game/MaybeDrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c both index it with a
+ * game/DrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c both index it with a
  * clean 0x10-byte stride via DrawColoredQuadAtCorners/DrawQuadOffsetXY -
  * an earlier pass's "no consistent shape, left opaque" note predates those
  * 2 files being decompiled. */
@@ -717,7 +717,7 @@ TexturedRect lbl_8016A92C[102] = {
 };
 
 /* CONFIRMED real TexturedRect[45] array via 2 already-decompiled real
- * callers (game/MaybeDrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c), all 6
+ * callers (game/DrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c), all 6
  * real access sites a clean 0x10-byte-stride index (`+0x40`/`+0x270`/
  * `+0x290`/`+0xA0`/`+0x2C0`/`+(count+0xA)*0x10`, every one an exact
  * multiple of `sizeof(TexturedRect)`). An earlier investigation pass
@@ -814,13 +814,13 @@ struct {
     void* p6;
     void* p7;
 } jumptable_8016B37C = {
-    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x247C),
-    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x190),
-    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x590),
-    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0xC4C),
-    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x1410),
-    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x1968),
-    (void*)((u8*)MaybeUpdatePicwickMenuGrid + 0x2040)
+    (void*)((u8*)UpdatePicwickMenuGrid + 0x247C),
+    (void*)((u8*)UpdatePicwickMenuGrid + 0x190),
+    (void*)((u8*)UpdatePicwickMenuGrid + 0x590),
+    (void*)((u8*)UpdatePicwickMenuGrid + 0xC4C),
+    (void*)((u8*)UpdatePicwickMenuGrid + 0x1410),
+    (void*)((u8*)UpdatePicwickMenuGrid + 0x1968),
+    (void*)((u8*)UpdatePicwickMenuGrid + 0x2040)
 };
 
 s16 kGadgetPointTable[2][4] = {
@@ -857,8 +857,8 @@ u8 gap_05_8016B3D0_data[0x10] = {
 };
 
 /* Accessor search done: real callers found (disasm) - BindTextTexture,
- * GXBegin, GXSetArray, MaybeFlushChannelState, MaybeResetTevStage,
- * MaybeSetSlotOption, MaybeSetTevStageParam, SetRenderOption, SetTevOrder -
+ * GXBegin, GXSetArray, FlushChannelState, ResetTevStage,
+ * SetSlotOption, SetTevStageParam, SetRenderOption, SetTevOrder -
  * the exact same render-state/TEV-stage setup call cluster as this
  * project's already-landed RenderState/TevStageSetters clusters (see
  * kero_renderstate_field_names/kero_tevstage_setters memories), but no
@@ -1078,7 +1078,7 @@ TexturedRect lbl_8016BAAC[0x12] = {
 
 
 /* Real MWCC switch jump table (HIGH confidence): all 9 slots are internal
-   case-label addresses inside the already-decompiled MaybeUpdateShopMenuGrid
+   case-label addresses inside the already-decompiled UpdateShopMenuGrid
    (offsets 0x21C-0xA44), not separate whole functions - `void*` is the
    correct/honest type here (a mid-function label has no valid standalone C
    function type), matching this file's other `jumptable_*`-named siblings. */
@@ -1093,15 +1093,15 @@ struct {
     void* p8;
     void* p9;
 } jumptable_8016BBCC = {
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x21C),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x3B8),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x428),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x524),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x63C),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x6D8),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x75C),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0x824),
-    (void*)((u8*)MaybeUpdateShopMenuGrid + 0xA44)
+    (void*)((u8*)UpdateShopMenuGrid + 0x21C),
+    (void*)((u8*)UpdateShopMenuGrid + 0x3B8),
+    (void*)((u8*)UpdateShopMenuGrid + 0x428),
+    (void*)((u8*)UpdateShopMenuGrid + 0x524),
+    (void*)((u8*)UpdateShopMenuGrid + 0x63C),
+    (void*)((u8*)UpdateShopMenuGrid + 0x6D8),
+    (void*)((u8*)UpdateShopMenuGrid + 0x75C),
+    (void*)((u8*)UpdateShopMenuGrid + 0x824),
+    (void*)((u8*)UpdateShopMenuGrid + 0xA44)
 };
 
 /* TexturedRect[3]: disasm at 0x80066D00-0x80066D20 confirms this table is
@@ -1153,7 +1153,7 @@ struct {
     (void*)((u8*)fn_80067A94 + 0x2A8)
 };
 
-/* Accessor search done: real callers found (disasm) - MaybeSetActorTexturedBlendState,
+/* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
  * Mtx44Identity, SetChannelMtx, fn_80069678, EvaluatePackedCurve - the exact same
  * call signature as this file's own lbl_8016A5F8 (a likely second instance
  * of the same struct type, used for a different channel/slot), but no
@@ -1206,7 +1206,7 @@ u8 lbl_8016BC58[0x220] = {
 };
 
 /* Accessor search done: real callers found (disasm) - DisableTexCoordGen,
- * SetChannelParams, MaybeSetSlotOption, SetRenderOption, SetTevOrder,
+ * SetChannelParams, SetSlotOption, SetRenderOption, SetTevOrder,
  * SetTexCoordGenCount - the same render-state/TEV-stage setup cluster as
  * lbl_8016B3E0 above, but no confirmed fixed-offset field pattern recovered.
  * Left opaque. */
@@ -1433,20 +1433,20 @@ struct {
     void* p13;
     void* p14;
 } jumptable_8016C2D8 = {
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCE8),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCE8),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCE8),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCF4),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCD0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xCDC)
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCE8),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCE8),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCE8),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCDC),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCF4),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCD0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xCDC)
 };
 
 struct {
@@ -1465,20 +1465,20 @@ struct {
     void* p13;
     void* p14;
 } jumptable_8016C310 = {
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBFC),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBFC),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBFC),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xC08),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBE4),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult + 0xBF0)
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBFC),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBFC),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBFC),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBF0),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xC08),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBE4),
+    (void*)((u8*)UpdateSuddenDeathThrowResult + 0xBF0)
 };
 
 /* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
@@ -1517,7 +1517,7 @@ struct {
  * u8-flag/pointer/f32-56/64 reading in the older comment above this one
  * conflated a DIFFERENT function's stack offsets with this object's own
  * layout - superseded here). Real disasm at game/GameStates.c's
- * MaybeInitResultsState (still asm, not yet decompiled to C, but the
+ * InitResultsState (still asm, not yet decompiled to C, but the
  * symbol name itself is already real per symbols.txt), 0x80071944-
  * 0x80071964: `slwi r5,r0,3` (index*8 - real 8-byte stride) then
  * `lfs f0,0(r4)` / `lfs f0,4(r4)` copy both floats out of the indexed
@@ -1561,7 +1561,7 @@ struct {
 };
 
 /* 20-entry flat byte lookup: field-level role confirmed via real disasm at
- * MaybeInitResultsState (0x80071a74-0x80071a98) - a state/type byte read
+ * InitResultsState (0x80071a74-0x80071a98) - a state/type byte read
  * from another struct is used to `lbzx` (byte-indexed, stride 1) into this
  * table, and the resulting byte is shifted left 3 (`slwi r0,r29,3`) to
  * index a SEPARATE stride-8 pointer/data table at 0x801677F8 (inside
@@ -1782,8 +1782,8 @@ FrogRosterEntry g_frogRosterTableJapanese[15] = {
 /* Accessor search done: real callers found (disasm, across a large function
  * at 0x800749B0+) - BindTextTexture, DrawQuadOffsetXY, fn_800A4FA8
  * (DrawQuadAtCorners), fn_800A4CAC (DrawColoredQuadAtCorners),
- * MaybeDrawFullscreenGradientQuad, ResetRenderState,
- * SetTextRenderState, SetFontAtlas, MaybeSetTevPresetA/B - this
+ * DrawFullscreenGradientQuad, ResetRenderState,
+ * SetTextRenderState, SetFontAtlas, SetTevPresetA/B - this
  * object's own address is loaded once into a callee-saved register (r31)
  * and held live across the whole function, the same "persistent module
  * singleton" idiom as a text/window render-state object, but no confirmed
@@ -1990,7 +1990,7 @@ u8 lbl_8016CE78[0xD8] = {
 };
 
 /* Accessor search done: real callers found (disasm) - DCFlushRange,
- * GXBegin, MaybeFlushChannelState - consistent with a small GX vertex/
+ * GXBegin, FlushChannelState - consistent with a small GX vertex/
  * buffer descriptor flushed before use, but no confirmed fixed-offset
  * field pattern recovered. Left opaque. */
 u8 lbl_8016CF50[0x10] = {
@@ -2042,7 +2042,7 @@ u8 lbl_8016CF90[0x5C] = {
 };
 
 /* struct { u16 x, y; }[0x59]: field-level shape RECOVERED via a fresh
- * full-.text accessor search - game/GameStates.c's MaybeInitVsSetupState
+ * full-.text accessor search - game/GameStates.c's InitVsSetupState
  * (still asm, not yet decompiled to C, but a real symbols.txt name)
  * materializes this object's address into r4 (0x80081af8-0x80081afc), then
  * `mtctr r0` with r0 previously set to `li r0,0x59` (89 - the exact record
@@ -2185,13 +2185,13 @@ struct {
     void* p6;
     void* p7;
 } jumptable_8016D660 = {
-    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x1B04),
-    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x178),
-    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x3DC),
-    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x6EC),
-    (void*)((u8*)MaybeUpdateVsSetupWizard + 0xB20),
-    (void*)((u8*)MaybeUpdateVsSetupWizard + 0xF14),
-    (void*)((u8*)MaybeUpdateVsSetupWizard + 0x109C)
+    (void*)((u8*)UpdateVsSetupWizard + 0x1B04),
+    (void*)((u8*)UpdateVsSetupWizard + 0x178),
+    (void*)((u8*)UpdateVsSetupWizard + 0x3DC),
+    (void*)((u8*)UpdateVsSetupWizard + 0x6EC),
+    (void*)((u8*)UpdateVsSetupWizard + 0xB20),
+    (void*)((u8*)UpdateVsSetupWizard + 0xF14),
+    (void*)((u8*)UpdateVsSetupWizard + 0x109C)
 };
 
 u8 gap_05_8016D67C_data[0x4] = {
@@ -2286,7 +2286,7 @@ struct {
 
 /* struct { u8 unk0[4]; f32 field4, field8; u8 rest[0xC]; }: REAL, confirmed
  * via already-decompiled project source - game/SetSharedFloatField0x8.c's
- * MaybeSetSharedFloatField0x8/MaybeSetSharedFloatField0x4 write this
+ * SetSharedFloatField0x8/SetSharedFloatField0x4 write this
  * object's own +8/+4 f32 fields directly (`*(f32*)(lbl_8016D8C8+8)` /
  * `+4`). Fields at offset 0 and 12+ have no confirmed reader - left
  * opaque. */
@@ -2380,7 +2380,7 @@ struct {
  * 0x8008BF80 confirms entries 0 and 1 (offset 0, 0x10) passed directly to
  * DrawQuad/DrawColoredQuad; the object's total size is an exact 0x10-byte
  * multiple, and the surrounding function's other callees (BindTextTexture,
- * MaybeSetTevPresetA/B, SetRenderOption) are the same texture/render-state
+ * SetTevPresetA/B, SetRenderOption) are the same texture/render-state
  * setup this game always pairs with drawing a TexturedRect-driven panel.
  */
 TexturedRect lbl_8016DA20[0x7c] = {
@@ -2657,13 +2657,13 @@ u8 lbl_8016E4A8[0x14] = {
 
 /* Real 10-slot per-kind dispatch table (LOW-MEDIUM confidence on the exact
    shared signature): slot 8 (0-based) is the one independently confirmed
-   entry, MaybeTryClaimFlaggedSlot (s32 (void*)). The other 9 slots are still
+   entry, TryClaimFlaggedSlot (s32 (void*)). The other 9 slots are still
    unresolved fn_ addresses, so the table is intentionally left `void*`-typed
    rather than force-declaring a function-pointer type for signatures that
    aren't actually confirmed. The immediately-preceding sibling byte table
    (lbl_8016E4A8) is byte-identical to lbl_8016E728's own preceding sibling
    (lbl_8016E728) in sweep_data_8016A5F8.c - real evidence this 10-slot shape
-   repeats per "kind" (see MaybeTryClaimFlaggedSlot2's own table below,
+   repeats per "kind" (see TryClaimFlaggedSlot2's own table below,
    same slot-8 role, different kind) rather than being a one-off. */
 struct {
     void* p1;
@@ -2685,7 +2685,7 @@ struct {
     (void*)((u8*)fn_80090420),
     (void*)((u8*)fn_800901FC),
     (void*)((u8*)fn_80093C88),
-    (void*)((u8*)MaybeTryClaimFlaggedSlot),
+    (void*)((u8*)TryClaimFlaggedSlot),
     (void*)((u8*)fn_8008FE64)
 };
 
@@ -3062,12 +3062,12 @@ TexturedRect lbl_8016E76C = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
 
 /* Real 10-slot per-kind dispatch table, same shape/role as lbl_8016E4BC
    above (see that table's own comment): slot 8 (0-based) is again the one
-   independently confirmed entry, this kind's own MaybeTryClaimFlaggedSlot2
+   independently confirmed entry, this kind's own TryClaimFlaggedSlot2
    (s32 (void*)). The other 9 slots are unresolved fn_ addresses; left
    `void*`-typed for the same reason.
 
    This is THE table game/LevelStateUpdateAttractMode.c's own
-   MaybeUpdateLevelStateAttractMode dispatches through every elapsed frame
+   UpdateLevelStateAttractMode dispatches through every elapsed frame
    (its own `lbl_8016E77C` extern, called with the `(ctx, activePad, dt)`
    shape documented there) - RESOLVED 2026-09-05: a project investigation
    into whether Attract Mode's real hole-by-hole win-tracking rule
@@ -3098,13 +3098,13 @@ struct {
     (void*)((u8*)UpdateAttractModeRetryPhase),
     (void*)((u8*)UpdateAttractModeDialogPhase),
     (void*)((u8*)fn_80094F40),
-    (void*)((u8*)MaybeUpdateSuddenDeathThrowResult),
-    (void*)((u8*)MaybeTryClaimFlaggedSlot2),
+    (void*)((u8*)UpdateSuddenDeathThrowResult),
+    (void*)((u8*)TryClaimFlaggedSlot2),
     (void*)((u8*)UpdateAttractModeTransitionPhase)
 };
 
 /* u8[4][3]: same real row/column shape as lbl_8016E4E4 above (see that
- * table's own comment) - UpdateAttractModeTransitionPhase (this "kind"'s own MaybeUpdate
+ * table's own comment) - UpdateAttractModeTransitionPhase (this "kind"'s own Update
  * handler, per lbl_8016E77C's slot-9 entry two tables up) reproduces the
  * IDENTICAL disasm shape at 0x80094d1c-0x80094d40 (`mulli r5,r0,3` row
  * stride, `lbzx` row+col byte read, forwarded into

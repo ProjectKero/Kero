@@ -94,12 +94,12 @@ typedef struct TexCacheHeader {
 } TexCacheHeader;
 
 /* The 0x48-byte per-call texture-setup buffer this function's a!=0 path
- * builds: a zeroed base, MaybeInitCounterState at +0x20 (that helper's own
+ * builds: a zeroed base, InitCounterState at +0x20 (that helper's own
  * 0x28-byte shape, see game/InitCounterState.c), the flag pair, and a
  * s16 copy of the freshly-resolved handle at +0x54. */
 typedef struct TexSetupBuf {
     u8 base[0x20];
-    u8 counter[0x28]; /* 0x20 - MaybeInitCounterState's own 0x28-byte struct */
+    u8 counter[0x28]; /* 0x20 - InitCounterState's own 0x28-byte struct */
     u16 flags;        /* 0x48 - |= (b | 0x142) */
     u8 flag2;         /* 0x4A - = 1 */
     u8 pad4B;
@@ -217,7 +217,7 @@ void fn_8012D7E0(void *entry, s32 a, s32 b) {
         TexSetupBuf buf;
 
         memset(&buf, 0, 0x48);
-        MaybeInitCounterState(&buf.counter);
+        InitCounterState(&buf.counter);
         buf.flags |= (u16) (b | 0x142);
         buf.flag2 = 1;
         buf.handle = (s16) result;

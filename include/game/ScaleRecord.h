@@ -11,7 +11,7 @@
  * per-context `+0x85F4` field in `LevelState*`/`fn_8000*`-family files, and
  * at `+0x13BC..+0x13C8` - a 4-entry array, one per player - in
  * `ResultsState*.c`). Allocated via `AllocScaleRecord`
- * (game/ConditionalHeapFree2.c), freed via `MaybeConditionalHeapFree2`
+ * (game/ConditionalHeapFree2.c), freed via `ConditionalHeapFree2`
  * (a plain `GameHeapFree` wrapper).
  *
  * Built/rebuilt by `fn_800A2114` (game/fn_800A2114.c), which - for every
@@ -21,7 +21,7 @@
  * (confirmed via ground-truth disasm at every recognized case), then
  * reseeds `scaleX`/`scaleY`/`unk10`/`unk14`/`capacity` and hands a fixed,
  * per-(type,language[,arg2]) list of channel sets to
- * `MaybeAppendCurveSampleRef`
+ * `AppendCurveSampleRef`
  * (game/fn_800A20D8.c) one at a time - a bounds-checked APPEND of the raw
  * record POINTER into `records` (never a copy/evaluation of the pointee),
  * before finally stamping `type` with its own `type` argument as the very
@@ -79,8 +79,8 @@
  *    read" fields).
  *  - capacity: always written as the literal 0x19 (25) by both
  *    AllocScaleRecord and every recognized `fn_800A2114` case; read back
- *    by `MaybeAppendCurveSampleRef` as the bound for `count`.
- *  - count: incremented by `MaybeAppendCurveSampleRef` each time it
+ *    by `AppendCurveSampleRef` as the bound for `count`.
+ *  - count: incremented by `AppendCurveSampleRef` each time it
  *    successfully appends a pointer; read back by `IsScaleRecordFinished` as the
  *    real bound for its own `records` walk.
  *  - type: written by `fn_800A2114`'s own very last store (its `type`

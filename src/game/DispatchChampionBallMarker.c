@@ -11,14 +11,14 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/Fmodf.h"
-#include "game/MaybeSetRenderSlotFlags2.h"
+#include "game/SetRenderSlotFlags2.h"
 #include "game/fn_80042AE8.h"
 #include "game/fn_80032C58.h"
 #include "game/fn_80042794.h"
 #include "game/fn_8004281C.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/Scene.h"
-#include "game/MaybeAppendActorHistoryEntry.h"
+#include "game/AppendActorHistoryEntry.h"
 #include "game/MotionTrailBuffer.h"
 #include "game/fn_80022108.h"
 
@@ -31,7 +31,7 @@
 #include "game/SetActorExtraDataShortField0x28.h" /* real canonical return type is void* (its own last-computed `extraData` local, TRUE 0 diff confirmed) - this file's own case-7 handler genuinely reads that same value. */
 /* fn_8002F588's real body (game/ReleaseActorPoolNode.c, True 100%)
  * returns void - same phantom-return-register class as this file's own
- * MaybeSetActorExtraDataShortField0x28 (see that extern's own comment
+ * SetActorExtraDataShortField0x28 (see that extern's own comment
  * above): case-3's `result = (f32 *) fn_8002F588(...)` reads r3 as a
  * leftover value and can return it further up this function's own call
  * chain. Kept local rather than switching to a real void-returning
@@ -94,10 +94,10 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             fn_8002F588(M2C_FIELD(temp_r30, void **, 0x38));
             for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
                 void *entryPtr = g_motionTrailBuffer.ptrEntries[i];
-                MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), M2C_FIELD(entryPtr, u16 *, 0x14), 0, g_motionTrailBuffer.floatEntries[i]);
+                AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), M2C_FIELD(entryPtr, u16 *, 0x14), 0, g_motionTrailBuffer.floatEntries[i]);
             }
             {
-                void *result = MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), -1);
+                void *result = SetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), -1);
                 M2C_FIELD(temp_r30, u16 *, 0x20) = 8U;
                 M2C_FIELD(arg1, s32 *, 0x10) = (s32) (M2C_FIELD(arg1, s32 *, 0x10) | 4);
                 return (f32 *) result;
@@ -178,14 +178,14 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             {
                 s32 i;
                 for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
-                    MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), g_motionTrailBuffer.entryKinds[i], 0, g_motionTrailBuffer.entryTimes[i]);
+                    AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), g_motionTrailBuffer.entryKinds[i], 0, g_motionTrailBuffer.entryTimes[i]);
                 }
             }
-            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindA, 0, 0.5f);
-            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindB, 0, 0.5f);
-            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindADup, 0, lbl_8029D504);
-            MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), 1);
-            MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x3C), 1);
+            AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindA, 0, 0.5f);
+            AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindB, 0, 0.5f);
+            AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindADup, 0, lbl_8029D504);
+            SetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), 1);
+            SetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x3C), 1);
 
             /* Real Gekko paired-single delta subtract into `dst` (m2c
              * cannot decode ps_sub) - subtracts the 2 source records'
@@ -422,7 +422,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
         result = lbl_80168888;
         if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[6]) {
             void *dst2;
-            MaybeSetRenderSlotFlags2(M2C_FIELD(temp_r30, void **, 0x4C), 1);
+            SetRenderSlotFlags2(M2C_FIELD(temp_r30, void **, 0x4C), 1);
             result = (f32 *) fn_80032C58(M2C_FIELD(temp_r30, void **, 0x50), 1);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {

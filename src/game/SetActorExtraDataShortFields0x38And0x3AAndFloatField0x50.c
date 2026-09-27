@@ -14,7 +14,7 @@
  * argSlots values plus a trailing float - real field meaning
  * unconfirmed beyond offsets/widths.
  */
-void MaybeSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c) {
+void SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a, s32 b, f32 c) {
     void *extraData = ((Actor *) actor)->extraData;
     *(s16 *) ((u8 *) extraData + 0x38) = a;
     *(s16 *) ((u8 *) extraData + 0x3A) = b;

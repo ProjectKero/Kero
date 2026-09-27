@@ -51,7 +51,7 @@
 #include "game/OpGetGrowStateProgressComplete.h"
 #include "game/OpInitOwnerHandleAndForwardResolvedOffset.h"
 #include "game/OpInitSecondGrowState.h"
-#include "game/MaybeRotateAndNormalizeBaseVectorsAndSetFlag1.h"
+#include "game/RotateAndNormalizeBaseVectorsAndSetFlag1.h"
 #include "game/OpRotateAndSetActorExtraDataOrientationFields.h"
 #include "game/OpSetActorExtraDataOrientationVectorFields.h"
 #include "game/OpSetActorExtraDataScaledPositionFields0x10.h"
@@ -201,7 +201,7 @@
 #include "game/OpForwardTableLookupScaledFloat8.h"
 #include "game/OpForwardTableLookupScaledFloat9.h"
 #include "game/OpSetChannelBitField0x18.h"
-#include "game/MaybeSetSlotScaleFromIndex.h"
+#include "game/SetSlotScaleFromIndex.h"
 #include "game/Nop_8002B98C.h"
 #include "game/Nop_8002B990.h"
 #include "game/Nop_8002B994.h"
@@ -532,7 +532,7 @@
 #include "game/SetResultToPrevGameStateIndex.h"
 #include "game/SetResultToSmallRandom.h"
 #include "game/SetResultToUnlockMask.h"
-#include "game/AlsoForwardToMaybeSetDebugFlagByte0x4.h"
+#include "game/AlsoForwardToSetDebugFlagByte0x4.h"
 #include "game/Thunk_8002AD0C.h"
 #include "game/ForwardVoidCallToFn800CD028.h"
 #include "game/ForwardToFn8007D358.h"
@@ -611,7 +611,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardIntDiv, /* 67 */
     OpForwardFloatMul, /* 68 */
     OpForwardFloatDiv, /* 69 */
-    MaybeSetSlotScaleFromIndex, /* 70 */
+    SetSlotScaleFromIndex, /* 70 */
     OpForwardFloatToIntCast, /* 71 */
     OpAllocRenderSlotEntry, /* 72 */
     OpForwardRenderSlotAndTwoValues1, /* 73 */
@@ -859,7 +859,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpSpawnActorWithColor1, /* 315 */
     OpForwardSoundParams4, /* 316 */
     OpSpawnActorExtended1, /* 317 */
-    MaybeRotateAndNormalizeBaseVectorsAndSetFlag1, /* 318 */
+    RotateAndNormalizeBaseVectorsAndSetFlag1, /* 318 */
     Nop_8013615C, /* 319 */
     OpForwardIntIntFloatInt1, /* 320 */
     RequestGashaponTransition, /* 321 */
@@ -871,7 +871,7 @@ void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
     OpForwardSlotGroundPosition, /* 327 */
     Nop_8013615C, /* 328 */
     OpDispatchOneArgByFlag1, /* 329 */
-    AlsoForwardToMaybeSetDebugFlagByte0x4, /* 330 */
+    AlsoForwardToSetDebugFlagByte0x4, /* 330 */
     OpForwardFourLookupsWithResult1, /* 331 */
     OpAdvanceStateByteAndStorePayload0x150, /* 332 */
     OpForwardArraySlotField0x94, /* 333 */

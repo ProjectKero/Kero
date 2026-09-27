@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/MaybeEvaluateAnimChannel.h"
-#include "game/MaybeGetAnimChannelDuration.h"
+#include "game/EvaluateAnimChannel.h"
+#include "game/GetAnimChannelDuration.h"
 
 /**
  * @note Address: 0x8012C2B0
@@ -39,9 +39,9 @@ void SwitchAnimChannel(void *ctx, s32 channelIndex) {
         M2C_FIELD(anim, void **, 0xD4) = (void *) (M2C_FIELD(anim, s32 *, 0xD0) + 0x30);
     }
 
-    M2C_FIELD(anim, s32 *, 0xC8) = MaybeGetAnimChannelDuration(M2C_FIELD(anim, void **, 0xD4), channelIndex & 0x7FFF);
+    M2C_FIELD(anim, s32 *, 0xC8) = GetAnimChannelDuration(M2C_FIELD(anim, void **, 0xD4), channelIndex & 0x7FFF);
     M2C_FIELD(M2C_FIELD(anim, void **, 0xD4), s32 *, 0x1C) = -1;
-    MaybeEvaluateAnimChannel(M2C_FIELD(anim, void **, 0xD4), M2C_FIELD(anim, s32 *, 0xBC) & 0x7FFF, M2C_FIELD(anim, s32 *, 0xB8));
+    EvaluateAnimChannel(M2C_FIELD(anim, void **, 0xD4), M2C_FIELD(anim, s32 *, 0xBC) & 0x7FFF, M2C_FIELD(anim, s32 *, 0xB8));
 
     channelSet = M2C_FIELD(anim, void **, 0xD4);
     if (M2C_FIELD(channelSet, s16 *, 0) > 0) {

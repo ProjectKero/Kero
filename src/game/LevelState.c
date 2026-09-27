@@ -14,15 +14,15 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ScaleRecord.h"
 #include "game/AllocScaleRecord.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/SetTaskManagerSlot.h"
 
 /* fn_800A0C2C/fn_800A0BF0 are now IDENTIFIED (game/WorkerThread.c:
- * MaybeCreateWorkerThread/MaybeResumeWorkerThread) - real signatures are
- * `void *MaybeCreateWorkerThread(s32 arg)` and
- * `s32 MaybeResumeWorkerThread(void *ctx)`, declared via the real shared
+ * CreateWorkerThread/ResumeWorkerThread) - real signatures are
+ * `void *CreateWorkerThread(s32 arg)` and
+ * `s32 ResumeWorkerThread(void *ctx)`, declared via the real shared
  * game/WorkerThread.h header (included above) rather than a local extern.
  * SetDvdReadMode/SetSyncDvdRead are likewise declared via game/game.h
  * (also included above) rather than local externs. */
@@ -77,8 +77,8 @@ void InitLevelState(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    MaybeResetScene(g_scene);
-    MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
+    ResetScene(g_scene);
+    SetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
@@ -130,8 +130,8 @@ void InitLevelState(void) {
     }
 
     SetSyncDvdRead();
-    *(s32 *) (ctx + 0x2B8) = (s32) MaybeCreateWorkerThread((s32) ctx);
-    MaybeResumeWorkerThread(ctx);
+    *(s32 *) (ctx + 0x2B8) = (s32) CreateWorkerThread((s32) ctx);
+    ResumeWorkerThread(ctx);
 
     colorStart.c = kFadeColorBlackOpaque;
     colorEnd.c = kFadeColorBlackTransparent;

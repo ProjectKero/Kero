@@ -6,7 +6,7 @@
 #include "game/fn_8004EA90.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/BindTextureFromNestedActorExtraDataField0x32_1.h"
-#include "game/MaybeBindTextureFromNestedActorExtraDataField0x32_2.h"
+#include "game/BindTextureFromNestedActorExtraDataField0x32_2.h"
 #include "game/sweep/fn_80032C34.h"
 
 
@@ -73,7 +73,7 @@ s32 fn_8004F478(s32 a, s32 b, s32 c, f32 d) {
     *(s32 *) (extraData + 0x84) = c;
     *(f32 *) (extraData + 0x88) = d;
 
-    *(s32 (**)(void *)) ((u8 *) b + 0x78) = MaybeBindTextureFromNestedActorExtraDataField0x32_2;
+    *(s32 (**)(void *)) ((u8 *) b + 0x78) = BindTextureFromNestedActorExtraDataField0x32_2;
     *(s32 (**)(void *)) ((u8 *) c + 0x78) = BindTextureFromNestedActorExtraDataField0x32_1;
 
     *(u32 *) ((u8 *) b + 0x10) |= 0x20;

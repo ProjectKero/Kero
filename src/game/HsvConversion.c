@@ -24,7 +24,7 @@ void HsvToRgb(f32 *rgba, f32 *hsva) {
     if (hue >= 6.0f) {
         hue = 0.0f;
     }
-    f = MaybeSplitFloatToInt(&sector, hue);
+    f = SplitFloatToInt(&sector, hue);
     p = hsva[2] * (1.0f - hsva[1]);
     q = hsva[2] * (1.0f - hsva[1] * f);
     t = hsva[2] * (1.0f - hsva[1] * (1.0f - f));

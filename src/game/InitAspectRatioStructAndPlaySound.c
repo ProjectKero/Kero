@@ -57,5 +57,5 @@ void InitAspectRatioStructAndPlaySound(void *dst, void *src) {
     }
     *(f32 *) (d + 0x14) = lbl_8029C9AC;
     d[0x1d] = 3;
-    MaybePlayUISound(0x178);
+    PlayUISound(0x178);
 }

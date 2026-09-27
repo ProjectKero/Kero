@@ -8,7 +8,7 @@
  * @note Size: 0x78
  * @note Match: 100.00% (fuzzy)
  *
- * Same node release as MaybeFinishHitReaction: if ctx->0x74's +0x40
+ * Same node release as FinishHitReaction: if ctx->0x74's +0x40
  * pool-node handle is set, releases it back to the scene's actor pool
  * and clears it. Then
  * unconditionally copies sub's own +0x30/+0x34 field pair (adjacent, and

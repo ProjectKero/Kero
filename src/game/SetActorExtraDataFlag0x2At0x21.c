@@ -11,7 +11,7 @@
  * Confirmed caller is OpForwardIndexToHelper
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
-void MaybeSetActorExtraDataFlag0x2At0x21(Actor *actor) {
+void SetActorExtraDataFlag0x2At0x21(Actor *actor) {
     u8 *extraData = actor->extraData;
     extraData[0x21] |= 2;
 }
@@ -21,13 +21,13 @@ void MaybeSetActorExtraDataFlag0x2At0x21(Actor *actor) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Sibling of MaybeSetActorExtraDataFlag0x2At0x21 above
+ * Sibling of SetActorExtraDataFlag0x2At0x21 above
  * (retail-contiguous, immediately following it): stores 2 values into
  * the actor's own extra-data buffer at once - a s16 at +0x22 and a
  * f32 at +0x60. Confirmed caller is OpForwardParams3_3
  * (game/ActorEventHandlerCluster_8002D9D4.c).
  */
-void MaybeSetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue) {
+void SetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue) {
     void *extraData = actor->extraData;
     *(s16 *) ((u8 *) extraData + 0x22) = shortValue;
     *(f32 *) ((u8 *) extraData + 0x60) = floatValue;

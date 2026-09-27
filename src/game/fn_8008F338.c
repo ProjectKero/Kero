@@ -12,7 +12,7 @@
  * counter, increments and stores it back, then writes `pos.x/y/z` into
  * the substruct's own `+0x60 + (s8)counter*0xc` entry - a real
  * position-history ring buffer, same class as the already-landed
- * game/MaybeAppendActorHistoryEntry.c (different sub-struct/counter).
+ * game/AppendActorHistoryEntry.c (different sub-struct/counter).
  * Was previously unclaimed; confirmed 1 real caller (game/
  * ActorEventHandlerCluster_8002C040.c). Real struct/field names
  * unconfirmed - kept as raw offsets.

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeReleaseAllPoolNodesInArray(void *ctx);
+void ReleaseAllPoolNodesInArray(void *ctx);
 
 #endif

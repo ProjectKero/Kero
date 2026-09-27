@@ -31,30 +31,30 @@
 
 #include <dolphin/types.h>
 #include "game/HubTransition.h"
-#include "game/MaybeRunHubTransitionLoadSequence.h"
+#include "game/RunHubTransitionLoadSequence.h"
 #include "game/HubTransitionHandlers.h"
 
-extern void MaybeHubTransitionForwardToConfirm(void);
+extern void HubTransitionForwardToConfirm(void);
 extern void UpdateTitleScreenState(void);
 extern void UpdateMainMenuState(void);
-extern void MaybeUpdateSoundOptionsMenu(void);
-extern void MaybeHubTransitionAwaitSaveSlotSelectLoad(void);
-extern void MaybeHubTransitionFirstBoot(void);
-extern void MaybeHubTransitionEntry(void);
-extern void MaybeUpdateLanguageSettingScreen(void);
-extern void MaybeHubTransitionIdle(void);
+extern void UpdateSoundOptionsMenu(void);
+extern void HubTransitionAwaitSaveSlotSelectLoad(void);
+extern void HubTransitionFirstBoot(void);
+extern void HubTransitionEntry(void);
+extern void UpdateLanguageSettingScreen(void);
+extern void HubTransitionIdle(void);
 
 void *g_hubTransitionHandlers[116] = {
-    (void*) MaybeRunHubTransitionLoadSequence,        /* HUB_PHASE_LOAD_SEQUENCE */
-    (void*) MaybeHubTransitionForwardToConfirm,       /* HUB_PHASE_FORWARD_TO_CONFIRM */
+    (void*) RunHubTransitionLoadSequence,        /* HUB_PHASE_LOAD_SEQUENCE */
+    (void*) HubTransitionForwardToConfirm,       /* HUB_PHASE_FORWARD_TO_CONFIRM */
     (void*) UpdateTitleScreenState,                   /* HUB_PHASE_TITLE_SCREEN */
     (void*) UpdateMainMenuState,                      /* HUB_PHASE_MAIN_MENU */
-    (void*) MaybeUpdateSoundOptionsMenu,              /* HUB_PHASE_OPTIONS_MENU */
-    (void*) MaybeHubTransitionAwaitSaveSlotSelectLoad,/* HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
-    (void*) MaybeHubTransitionFirstBoot,              /* HUB_PHASE_FIRST_BOOT */
-    (void*) MaybeHubTransitionEntry,                  /* HUB_PHASE_ENTRY */
-    (void*) MaybeUpdateLanguageSettingScreen,         /* HUB_PHASE_LANGUAGE_SETTING */
-    (void*) MaybeHubTransitionIdle,                   /* HUB_PHASE_IDLE */
+    (void*) UpdateSoundOptionsMenu,              /* HUB_PHASE_OPTIONS_MENU */
+    (void*) HubTransitionAwaitSaveSlotSelectLoad,/* HUB_PHASE_AWAIT_SAVE_SLOT_SELECT_LOAD */
+    (void*) HubTransitionFirstBoot,              /* HUB_PHASE_FIRST_BOOT */
+    (void*) HubTransitionEntry,                  /* HUB_PHASE_ENTRY */
+    (void*) UpdateLanguageSettingScreen,         /* HUB_PHASE_LANGUAGE_SETTING */
+    (void*) HubTransitionIdle,                   /* HUB_PHASE_IDLE */
     (void*) 0x00000000, (void*) 0x020001e0, (void*) 0x00000000, (void*) 0x40003c00, (void*) 0x02000000, (void*) 0x028001e0,
     (void*) 0x00000000, (void*) 0x10003c00, (void*) 0x020301a4, (void*) 0x026301c4, (void*) 0x34000000, (void*) 0x40000400,
     (void*) 0x0016015f, (void*) 0x01360187, (void*) 0x10000000, (void*) 0x34000500, (void*) 0x0016015f, (void*) 0x01360187,

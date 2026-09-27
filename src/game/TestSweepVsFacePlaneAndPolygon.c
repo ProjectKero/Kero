@@ -43,7 +43,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * point, winding-corrected by the normal's sign along its own dominant
  * axis). Returns 0 immediately on any failing test. On full success,
  * writes `normal * (threshold - dotB)` to `record->0x10` (a "remaining
- * sweep" vector AccumulateSweepAgainstFaceRecordList.c's own MaybeAccumulateRecordOutput folds
+ * sweep" vector AccumulateSweepAgainstFaceRecordList.c's own AccumulateRecordOutput folds
  * back into the running position) and returns 1.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.

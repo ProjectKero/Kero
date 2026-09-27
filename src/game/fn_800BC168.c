@@ -157,7 +157,7 @@ void fn_800BC168(void *record, s32 flags, f32 dt) {
             }
 
             if (sound >= 0) {
-                MaybePlayUISound(sound);
+                PlayUISound(sound);
             }
         }
     }

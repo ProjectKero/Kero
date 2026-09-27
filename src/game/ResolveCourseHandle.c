@@ -53,7 +53,7 @@
  * Real logic, in order:
  * 1) Frees scene's own +0x68/+0x6C fields if set (stale tables
  *    from a previously-loaded course), nulling each - the same
- *    "GameHeapFree(ptr); ptr = 0;" idiom game/MaybeResetScene.c's
+ *    "GameHeapFree(ptr); ptr = 0;" idiom game/ResetScene.c's
  *    own teardown uses for the SAME 2 fields (this is the load-time
  *    counterpart, not a duplicate of that teardown).
  * 2) Zeroes the whole 640-entry g_renderSlotHandleTable.

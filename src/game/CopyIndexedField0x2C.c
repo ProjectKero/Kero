@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/MaybeCopyIndexedField0x2C.h"
+#include "game/CopyIndexedField0x2C.h"
 
 /**
  * @note Address: 0x80135750
@@ -13,7 +13,7 @@
  * subscript (index' = idx+11, remainder 0) per kero_indexed_load_store_plateau
  * to get retail's real immediate-offset (not lwzx) addressing.
  */
-void MaybeCopyIndexedField0x2C(ActorEventRecord *self, void *stack) {
+void CopyIndexedField0x2C(ActorEventRecord *self, void *stack) {
     s32 idx = *(s32 *) ((u8 *) self + 8);
     s32 *elems = (s32 *) self;
     *(s32 *) ((u8 *) self + 0x10) = elems[idx + 11];

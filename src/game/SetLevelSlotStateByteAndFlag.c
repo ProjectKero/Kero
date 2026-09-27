@@ -8,7 +8,7 @@
  * @note Match: 96.5% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Same ctx/level substruct shape as
- * game/CheckAndMarkSlotFlag.c's own MaybeCheckAndMarkSlotFlag (`ctx+0x74`
+ * game/CheckAndMarkSlotFlag.c's own CheckAndMarkSlotFlag (`ctx+0x74`
  * for the caller's own substruct, `g_levelData+0x294`'s own `+0x74`
  * substruct for the shared level-slot state byte at `+0x7A`) - but where
  * that sibling only READS `+0x7A` (checking for state 6) before setting

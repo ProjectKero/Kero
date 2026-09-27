@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-void MaybeUpdateAmbientSoundChannel(void);
-s32 MaybeSetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume);
+void UpdateAmbientSoundChannel(void);
+s32 SetAmbientSoundChannelVolume(s32 unused, s32 pan, s32 volume);
 void SetAmbientSoundChannel(s32 unused, s32 channelPlusOne);
 
 #endif

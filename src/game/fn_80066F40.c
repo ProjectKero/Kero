@@ -126,7 +126,7 @@ void fn_80066F40(void *a, Actor *self) {
                 f32 dz = target->pos.z - *(f32 *) (extra + 0x5c);
 
                 if (dx * dx + dz * dz <= lbl_8029DDD8) {
-                    MaybePlayUISound(0xea);
+                    PlayUISound(0xea);
                     SwitchAnimChannel(owner, 4);
                     *(Actor **) (extra + 0x1c) = target;
                     extra[0x24] = 2;
@@ -327,9 +327,9 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
             fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 5);
         }
-        MaybePlayUISound(0x160);
+        PlayUISound(0x160);
         *(u16 *) (rec + 0x26) |= 0x4;
-        MaybePlayUISound(0xeb);
+        PlayUISound(0xeb);
     }
 
     if (*(u32 *) (ownerExtra + 0xb8) >= 1000 && !(*(u16 *) (rec + 0x26) & 0x1)) {

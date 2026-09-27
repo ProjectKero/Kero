@@ -3,7 +3,7 @@
 
 #include "game/Color4f.h"
 
-/* MaybeInitGashaponState's .rodata constant block (lbl_8014A2C0, defined in
+/* InitGashaponState's .rodata constant block (lbl_8014A2C0, defined in
  * game/sweep_data/sweep_data_80143640.c). Retail addresses the whole block
  * off one base register, so it's one object here rather than separate
  * symbols. */

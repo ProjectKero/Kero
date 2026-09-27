@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/MaybeSetMusicStreamVolumeRamp.h"
+#include "game/SetMusicStreamVolumeRamp.h"
 
 
 /**
@@ -9,8 +9,8 @@
  *
  * Target of game/ForwardTwoValues35.c's OpForwardTwoValues35 -
  * forwards both incoming argSlot values unchanged into
- * MaybeSetMusicStreamVolumeRamp (targetVolume, durationMs).
+ * SetMusicStreamVolumeRamp (targetVolume, durationMs).
  */
-void ForwardToMaybeSetMusicStreamVolumeRamp(s32 a, s32 b) {
-    MaybeSetMusicStreamVolumeRamp(a, b);
+void ForwardToSetMusicStreamVolumeRamp(s32 a, s32 b) {
+    SetMusicStreamVolumeRamp(a, b);
 }

@@ -52,28 +52,28 @@
 #include "game/AllocActor.h"
 #include "game/LanguageStringTables.h"
 #include "game/DrawAlternatingQuadStream.h"
-#include "game/MaybeDrawAlternatingTriStream.h"
+#include "game/DrawAlternatingTriStream.h"
 #include "game/DrawAscendingQuadStream.h"
-#include "game/MaybeDrawAscendingTriStream.h"
+#include "game/DrawAscendingTriStream.h"
 #include "game/DrawDescendingQuadStream.h"
 #include "game/DrawDoubledQuadStream.h"
-#include "game/MaybeDrawDoubledTriStream.h"
+#include "game/DrawDoubledTriStream.h"
 #include "game/DrawQuadrupledQuadStream.h"
-#include "game/MaybeDrawQuadrupledQuadStream2.h"
-#include "game/MaybeDrawQuadrupledTriStream.h"
-#include "game/MaybeDrawQuadrupledTriStream2.h"
+#include "game/DrawQuadrupledQuadStream2.h"
+#include "game/DrawQuadrupledTriStream.h"
+#include "game/DrawQuadrupledTriStream2.h"
 #include "game/DrawQuintupledQuadStream.h"
-#include "game/MaybeDrawQuintupledQuadStream2.h"
-#include "game/MaybeDrawQuintupledTriStream.h"
-#include "game/MaybeDrawQuintupledTriStream2.h"
-#include "game/MaybeDrawSextupledQuadStream.h"
-#include "game/MaybeDrawSextupledTriStream.h"
+#include "game/DrawQuintupledQuadStream2.h"
+#include "game/DrawQuintupledTriStream.h"
+#include "game/DrawQuintupledTriStream2.h"
+#include "game/DrawSextupledQuadStream.h"
+#include "game/DrawSextupledTriStream.h"
 #include "game/DrawSparseQuadStream.h"
-#include "game/MaybeDrawSparseTriStream.h"
+#include "game/DrawSparseTriStream.h"
 #include "game/DrawTripledQuadStream.h"
-#include "game/MaybeDrawTripledSmallQuadStream.h"
-#include "game/MaybeDrawTripledSmallQuadStream2.h"
-#include "game/MaybeDrawTripledTriStream.h"
+#include "game/DrawTripledSmallQuadStream.h"
+#include "game/DrawTripledSmallQuadStream2.h"
+#include "game/DrawTripledTriStream.h"
 #include "game/DrawUnrolledDescendingTriStream.h"
 #include "game/DrawUnrolledDoubledQuadStream.h"
 #include "game/DrawUnrolledDoubledTriStream.h"
@@ -129,7 +129,7 @@
 #include "game/Nop_800B9C28.h"
 #include "game/Nop_800BE6B8.h"
 #include "game/Nop_800BEB88.h"
-#include "game/sweep_data/MaybeUpdateMusicStreamState.h"
+#include "game/sweep_data/UpdateMusicStreamState.h"
 #include "game/sweep_data/fn_80032EF8.h"
 #include "game/sweep_data/fn_80037D54.h"
 #include "game/sweep_data/fn_8003851C.h"
@@ -1456,14 +1456,14 @@ u8 lbl_8024FE70[0x60] = {
 };
 
 /* Real dispatch table (all 36 entries point at already-decompiled, real-
-   named project functions - not fn_/Nop_ placeholders): the MaybeDraw*Tri-
+   named project functions - not fn_/Nop_ placeholders): the Draw*Tri-
    Stream vertex-format family interleaved with the ReturnThirdArg(2-40)
    forwarder family, by real switch-case index. Declared confidence: HIGH
    that this is a genuine function-pointer dispatch table (not a jump table
    into one function's internal labels, unlike this file's `jumptable_*`-
    named siblings) - every entry is a distinct whole-function address with
    no `+0x..` offset. The two real declared C signatures among the target
-   functions are NOT identical: `MaybeDraw*TriStream(GXVtxFmt, s32, u8*) ->
+   functions are NOT identical: `Draw*TriStream(GXVtxFmt, s32, u8*) ->
    void*` (the vertex-format variants) vs `ReturnThirdArg*(s32, s32,
    void*) -> void*` (the forwarder family) - both are 3 word-sized-argument/
    pointer-returning shapes (GXVtxFmt is an int-sized enum, u8* and void* share
@@ -1476,49 +1476,49 @@ u8 lbl_8024FE70[0x60] = {
    concretely traced indexing example via game/DrawTripledQuadStream.c);
    "Maybe" naming on the table itself reflects that remaining gap, not doubt
    that this is a genuine dispatch table. */
-typedef void* (*MaybeTriStreamDispatchFn)(s32, s32, void*);
+typedef void* (*TriStreamDispatchFn)(s32, s32, void*);
 
-MaybeTriStreamDispatchFn lbl_8024FED0[36] = {
-    (MaybeTriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
-    (MaybeTriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream2,
-    (MaybeTriStreamDispatchFn)&MaybeDrawQuadrupledTriStream2,
-    (MaybeTriStreamDispatchFn)&MaybeDrawQuintupledTriStream2,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg40,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg39,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg38,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg37,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg36,
-    (MaybeTriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawQuadrupledTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawQuintupledTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawSextupledTriStream,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg30,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg29,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg28,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg27,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg26,
-    (MaybeTriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
-    (MaybeTriStreamDispatchFn)&DrawUnrolledDescendingTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawDoubledTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawAscendingTriStream,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg20,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg19,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg18,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg17,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg16,
-    (MaybeTriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawSparseTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawAlternatingTriStream,
-    (MaybeTriStreamDispatchFn)&MaybeDrawTripledTriStream,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg10,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg9,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg8,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg7,
-    (MaybeTriStreamDispatchFn)&ReturnThirdArg6
+TriStreamDispatchFn lbl_8024FED0[36] = {
+    (TriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
+    (TriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream2,
+    (TriStreamDispatchFn)&DrawQuadrupledTriStream2,
+    (TriStreamDispatchFn)&DrawQuintupledTriStream2,
+    (TriStreamDispatchFn)&ReturnThirdArg40,
+    (TriStreamDispatchFn)&ReturnThirdArg39,
+    (TriStreamDispatchFn)&ReturnThirdArg38,
+    (TriStreamDispatchFn)&ReturnThirdArg37,
+    (TriStreamDispatchFn)&ReturnThirdArg36,
+    (TriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
+    (TriStreamDispatchFn)&DrawQuadrupledTriStream,
+    (TriStreamDispatchFn)&DrawQuintupledTriStream,
+    (TriStreamDispatchFn)&DrawSextupledTriStream,
+    (TriStreamDispatchFn)&ReturnThirdArg30,
+    (TriStreamDispatchFn)&ReturnThirdArg29,
+    (TriStreamDispatchFn)&ReturnThirdArg28,
+    (TriStreamDispatchFn)&ReturnThirdArg27,
+    (TriStreamDispatchFn)&ReturnThirdArg26,
+    (TriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
+    (TriStreamDispatchFn)&DrawUnrolledDescendingTriStream,
+    (TriStreamDispatchFn)&DrawDoubledTriStream,
+    (TriStreamDispatchFn)&DrawAscendingTriStream,
+    (TriStreamDispatchFn)&ReturnThirdArg20,
+    (TriStreamDispatchFn)&ReturnThirdArg19,
+    (TriStreamDispatchFn)&ReturnThirdArg18,
+    (TriStreamDispatchFn)&ReturnThirdArg17,
+    (TriStreamDispatchFn)&ReturnThirdArg16,
+    (TriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
+    (TriStreamDispatchFn)&DrawSparseTriStream,
+    (TriStreamDispatchFn)&DrawAlternatingTriStream,
+    (TriStreamDispatchFn)&DrawTripledTriStream,
+    (TriStreamDispatchFn)&ReturnThirdArg10,
+    (TriStreamDispatchFn)&ReturnThirdArg9,
+    (TriStreamDispatchFn)&ReturnThirdArg8,
+    (TriStreamDispatchFn)&ReturnThirdArg7,
+    (TriStreamDispatchFn)&ReturnThirdArg6
 };
 
 /* Real dispatch table (all 36 entries point at already-decompiled, real-
-   named project functions - not fn_/Nop_ placeholders): the MaybeDraw*Quad-
+   named project functions - not fn_/Nop_ placeholders): the Draw*Quad-
    Stream vertex-format family interleaved with the ReturnThirdArg(2-40)
    forwarder family, by real switch-case index. Declared
    confidence: HIGH that this is a genuine function-pointer dispatch table
@@ -1526,7 +1526,7 @@ MaybeTriStreamDispatchFn lbl_8024FED0[36] = {
    file's `jumptable_*`-named siblings) - every entry is a distinct whole-
    function address with no `+0x..` offset. The two real declared C
    signatures among the target functions are NOT identical:
-   `MaybeDraw*QuadStream(GXVtxFmt, s32, u8*) -> void*` (the vertex-format
+   `Draw*QuadStream(GXVtxFmt, s32, u8*) -> void*` (the vertex-format
    variants) vs `ReturnThirdArg*(s32, s32, void*) -> void*` (the
    forwarder family) - both are 3 word-sized-argument/pointer-returning
    shapes (GXVtxFmt is an int-sized enum, u8* and void* share representation),
@@ -1543,45 +1543,45 @@ MaybeTriStreamDispatchFn lbl_8024FED0[36] = {
    real index values are not yet independently re-derived; "Maybe" naming on
    the table itself reflects that remaining gap, not doubt that this is a
    genuine dispatch table. */
-typedef void* (*MaybeQuadStreamDispatchFn)(s32, s32, void*);
+typedef void* (*QuadStreamDispatchFn)(s32, s32, void*);
 
-MaybeQuadStreamDispatchFn lbl_8024FF60[36] = {
-    (MaybeQuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream2,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawQuadrupledQuadStream2,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawQuintupledQuadStream2,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg35,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg34,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg33,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg32,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg31,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawQuadrupledQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawQuintupledQuadStream,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawSextupledQuadStream,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg25,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg24,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg23,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg22,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg21,
-    (MaybeQuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawDescendingQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawDoubledQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawAscendingQuadStream,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg15,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg14,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg13,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg12,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg11,
-    (MaybeQuadStreamDispatchFn)&MaybeDrawTripledSmallQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawSparseQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawAlternatingQuadStream,
-    (MaybeQuadStreamDispatchFn)&DrawTripledQuadStream,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg5,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg4,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg3,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg2,
-    (MaybeQuadStreamDispatchFn)&ReturnThirdArg
+QuadStreamDispatchFn lbl_8024FF60[36] = {
+    (QuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
+    (QuadStreamDispatchFn)&DrawTripledSmallQuadStream2,
+    (QuadStreamDispatchFn)&DrawQuadrupledQuadStream2,
+    (QuadStreamDispatchFn)&DrawQuintupledQuadStream2,
+    (QuadStreamDispatchFn)&ReturnThirdArg35,
+    (QuadStreamDispatchFn)&ReturnThirdArg34,
+    (QuadStreamDispatchFn)&ReturnThirdArg33,
+    (QuadStreamDispatchFn)&ReturnThirdArg32,
+    (QuadStreamDispatchFn)&ReturnThirdArg31,
+    (QuadStreamDispatchFn)&DrawTripledSmallQuadStream,
+    (QuadStreamDispatchFn)&DrawQuadrupledQuadStream,
+    (QuadStreamDispatchFn)&DrawQuintupledQuadStream,
+    (QuadStreamDispatchFn)&DrawSextupledQuadStream,
+    (QuadStreamDispatchFn)&ReturnThirdArg25,
+    (QuadStreamDispatchFn)&ReturnThirdArg24,
+    (QuadStreamDispatchFn)&ReturnThirdArg23,
+    (QuadStreamDispatchFn)&ReturnThirdArg22,
+    (QuadStreamDispatchFn)&ReturnThirdArg21,
+    (QuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
+    (QuadStreamDispatchFn)&DrawDescendingQuadStream,
+    (QuadStreamDispatchFn)&DrawDoubledQuadStream,
+    (QuadStreamDispatchFn)&DrawAscendingQuadStream,
+    (QuadStreamDispatchFn)&ReturnThirdArg15,
+    (QuadStreamDispatchFn)&ReturnThirdArg14,
+    (QuadStreamDispatchFn)&ReturnThirdArg13,
+    (QuadStreamDispatchFn)&ReturnThirdArg12,
+    (QuadStreamDispatchFn)&ReturnThirdArg11,
+    (QuadStreamDispatchFn)&DrawTripledSmallQuadStream,
+    (QuadStreamDispatchFn)&DrawSparseQuadStream,
+    (QuadStreamDispatchFn)&DrawAlternatingQuadStream,
+    (QuadStreamDispatchFn)&DrawTripledQuadStream,
+    (QuadStreamDispatchFn)&ReturnThirdArg5,
+    (QuadStreamDispatchFn)&ReturnThirdArg4,
+    (QuadStreamDispatchFn)&ReturnThirdArg3,
+    (QuadStreamDispatchFn)&ReturnThirdArg2,
+    (QuadStreamDispatchFn)&ReturnThirdArg
 };
 
 /* Real function-pointer dispatch table, confirmed via a genuine indirect
@@ -2116,7 +2116,7 @@ u8 lbl_80250E68[0x120] = {
 };
 
 /* Real string-pointer table, confirmed via a genuine indexed read: the
-   already-decompiled-elsewhere (still extern-only) MaybeUpdateSoundTestState
+   already-decompiled-elsewhere (still extern-only) UpdateSoundTestState
    (0x800C6888, game/GameStates.c's real GAME_STATE_SOUND_TEST update
    callback) reads a u16 track-select field, rlwinm's it into a *4 byte
    index, and does `lwzx r6, r6, r0` against `lis 0x8025/addi 0xf88` (i.e.
@@ -2297,7 +2297,7 @@ u8 lbl_802510C0[0x50] = {
 };
 
 /* Real MWCC switch jump table (HIGH confidence): all 7 slots are internal
-   case-label addresses inside the already-decompiled MaybeUpdateMusicStream-
+   case-label addresses inside the already-decompiled UpdateMusicStream-
    State (offsets 0x84-0x280), not separate whole functions - `void*` is the
    correct/honest type here. */
 struct {
@@ -2309,13 +2309,13 @@ struct {
     void* p6;
     void* p7;
 } jumptable_80251110 = {
-    (void*)((u8*)MaybeUpdateMusicStreamState + 0x280),
-    (void*)((u8*)MaybeUpdateMusicStreamState + 0x84),
-    (void*)((u8*)MaybeUpdateMusicStreamState + 0xC0),
-    (void*)((u8*)MaybeUpdateMusicStreamState + 0x120),
-    (void*)((u8*)MaybeUpdateMusicStreamState + 0x1B0),
-    (void*)((u8*)MaybeUpdateMusicStreamState + 0x23C),
-    (void*)((u8*)MaybeUpdateMusicStreamState + 0x268)
+    (void*)((u8*)UpdateMusicStreamState + 0x280),
+    (void*)((u8*)UpdateMusicStreamState + 0x84),
+    (void*)((u8*)UpdateMusicStreamState + 0xC0),
+    (void*)((u8*)UpdateMusicStreamState + 0x120),
+    (void*)((u8*)UpdateMusicStreamState + 0x1B0),
+    (void*)((u8*)UpdateMusicStreamState + 0x23C),
+    (void*)((u8*)UpdateMusicStreamState + 0x268)
 };
 
 u8 gap_05_8025112C_data[0x4] = {
@@ -2331,7 +2331,7 @@ u8 gap_05_8025112C_data[0x4] = {
    .data found all 50 of this table's own `str1`/`str4`/`str7`/...
    (every 3rd field, stride 0xC) pointing at the exact 50 "#N  <Name>"
    strings in this same file (e.g. `str1` = kScooterBcNameEn = "#1  Scooter");
-   (2) the real gallery-screen code (MaybeUpdateBottleCapGallery/MaybeDrawBottleCapGalleryPanel, called from
+   (2) the real gallery-screen code (UpdateBottleCapGallery/DrawBottleCapGalleryPanel, called from
    game/BottleCapState_2.c's UpdateBottleCapState) indexes this exact table
    (via the language-selected pointer below) with a 0xC-byte stride and a
    50-iteration loop (`cmpwi r28/r26, 0x32`) to draw each slot's name (if
@@ -2396,7 +2396,7 @@ u8 gap_05_8025112C_data[0x4] = {
        (80251E28/80251EC8/80251F68/80251D88/80251CE8, JP=g_stockedItemTableJapanese)
      - r13-0x7ef0 (g_activeFrogRosterTable) = the 15-frog name/bio table (CONFIRMED
        2026-09-05 via game/DrawAttractModeThrowMarkerBoard.c's Attract Mode overlay and
-       game/MaybeDrawPicwickFrogsTab.c's own FROGS-tab "STOCKED" grid -
+       game/DrawPicwickFrogsTab.c's own FROGS-tab "STOCKED" grid -
        the frog-select roster, user-confirmed against the shipped game)
        (802520F8/80252170/802521E8/80252080/80252008, JP=g_frogRosterTableJapanese)
      - r13-0x7e50 (g_activeVsSetupStringTable) = a 4th family, the 24-entry per-language
@@ -2759,7 +2759,7 @@ StockedItemEntry g_stockedItemTableGerman[20] = {
    name+description table for the per-player item-loadout picker shown on
    the VS Mode "GET READY" screen (GAME_STATE_VS_SETUP's wizard, see
    include/game/GameState.h's state-13 comment and
-   include/game/MaybeUpdateVsSetupWizard.h) - the grid a user screenshot
+   include/game/UpdateVsSetupWizard.h) - the grid a user screenshot
    this session showed with ~13 owned items + quantity badges and a
    one-line description of whichever item is highlighted (confirmed
    example seen on-screen: "Heals frogs and makes them fly farther.",
@@ -2770,7 +2770,7 @@ StockedItemEntry g_stockedItemTableGerman[20] = {
    g_bottleCapTableItalian's own top comment for the full evidence (this is the
    1 case, 0x800CE158-0x800CE188). Fields retyped const char* using the same
    per-slot dtk data:string check. Confirmed real accessor:
-   game/ShopStateUpdate.c's MaybeUpdateShopState reads the language-selected
+   game/ShopStateUpdate.c's UpdateShopState reads the language-selected
    copy of this exact table through the .sbss global g_activeStockedItemTable (see that
    file's own comment on g_activeStockedItemTable), indexing it `itemTabByte * 8`
    (8 bytes/entry = {name ptr, desc ptr}) to draw the highlighted item's
@@ -2931,8 +2931,8 @@ StockedItemEntry g_stockedItemTableFrench[20] = {
    pad-slot cursor cyclers (state->pads[0..3] connectivity checks), with
    no connection to the character/frog roster or its draw calls.
    RULED OUT (2026-09-18): `fn_8007D718` is NOT an open candidate - it's
-   already landed as game/MaybeDrawVsSetupWizard.c's own
-   MaybeDrawVsSetupWizard (59.38%, well documented), and its own content
+   already landed as game/DrawVsSetupWizard.c's own
+   DrawVsSetupWizard (59.38%, well documented), and its own content
    (VS SETTINGS ruleset picker, ASSIGN PLAYERS join icons, 4 GET READY
    item-shop panels) confirms it is NOT the VS Arena frog-select screen's
    draw caller - a stale note here had claimed it was still open without

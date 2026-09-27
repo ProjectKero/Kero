@@ -29,7 +29,7 @@
 #include "game/OpSetLevelDataFloatField0x8600.h"
 #include "game/SaveSlotState.h"
 #include "game/SetResultToUnlockMask.h"
-#include "game/MaybeSetUnlockFlag.h"
+#include "game/SetUnlockFlag.h"
 #include "game/OpApplyUnlockMask.h"
 #include "game/fn_8009888C.h"
 #include "game/fn_800988C4.h"
@@ -53,7 +53,7 @@
 #include "game/AlignedVec4.h"
 #include "game/fn_800065CC.h"
 #include "game/ForwardArraySlotField0x9C.h"
-#include "game/MaybeLinkPoolNodeToChain.h"
+#include "game/LinkPoolNodeToChain.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
 #include "game/RenderPipelineState.h"
 #include "game/fn_8006FC38.h"
@@ -125,8 +125,8 @@
 #include "game/OpSetIndexedChannelFloatField0x4C.h"
 #include "m2c_macros.h"
 #include "game/OpForwardFloatToIntCast.h"
-#include "game/MaybeSetSlotScaleFromIndex.h"
-#include "game/MaybeInitActorVec6AndAngleFields.h"
+#include "game/SetSlotScaleFromIndex.h"
+#include "game/InitActorVec6AndAngleFields.h"
 #include "game/fn_800BD57C.h"
 #include "game/SetupActorFogCurveParams.h"
 #include "game/SetVec3Fields.h"
@@ -440,7 +440,7 @@ void SetResultToUnlockMask(ActorEventRecord *dest, void *stack) {
  * If g_currentSaveSlot is non-NULL, ORs a mask (the s32 at `end`-4, a
  * stack-relative request block field like OpForwardSpawnEffectParams' own
  * trailing-field pattern) into its +0x7C field and copies the result into
- * ctx->0x10, then calls MaybeSetUnlockFlag(8)/(7) for mask bits 0x10/0x20
+ * ctx->0x10, then calls SetUnlockFlag(8)/(7) for mask bits 0x10/0x20
  * respectively. If g_currentSaveSlot is NULL, just zeroes ctx->0x10. Retail
  * re-reads `end`-4 fresh for each of its 3 uses rather than caching it in a
  * local - reproduced here to match (see the project's "don't cache pointer
@@ -452,10 +452,10 @@ void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
         ((SaveSlotData *) g_currentSaveSlot)->unlockMask |= *(s32 *) (end - 4);
         *(s32 *) ((u8 *) ctx + 0x10) = ((SaveSlotData *) g_currentSaveSlot)->unlockMask;
         if (*(s32 *) (end - 4) & 0x10) {
-            MaybeSetUnlockFlag(8);
+            SetUnlockFlag(8);
         }
         if (*(s32 *) (end - 4) & 0x20) {
-            MaybeSetUnlockFlag(7);
+            SetUnlockFlag(7);
         }
     } else {
         *(s32 *) ((u8 *) ctx + 0x10) = 0;
@@ -670,7 +670,7 @@ extern f32 kHalfPi;
  * never uses) - not a register-tiebreak, likely a real missing/incomplete
  * piece of logic in one of the float-heavy cases; not chased further this
  * pass. */
-static void MaybeComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
+static void ComputeVec4Delta(register f32 *dst, register void *a, register void *b) {
     ASM {
         psq_l f3, 0(a), 0, 0
         psq_l f1, 0(b), 0, 0
@@ -791,7 +791,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
     case 10: {
         AlignedVec4 delta;
         void *p = *(void **) (slot + 0x10);
-        MaybeComputeVec4Delta(delta.v, ctx + 0x6C, (u8 *) p + 0x38);
+        ComputeVec4Delta(delta.v, ctx + 0x6C, (u8 *) p + 0x38);
         *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
@@ -806,7 +806,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
     }
     case 13: {
         AlignedVec4 delta;
-        MaybeComputeVec4Delta(delta.v, ctx + 0x54, ctx + 0x18);
+        ComputeVec4Delta(delta.v, ctx + 0x54, ctx + 0x18);
         *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
@@ -821,7 +821,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
     }
     case 16: {
         AlignedVec4 delta;
-        MaybeComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x18);
+        ComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x18);
         *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
@@ -877,7 +877,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         AlignedVec4 deltaXZ;
         f32 dot, angle, ratio, rawDeltaY;
 
-        MaybeComputeVec4Delta(delta.v, ctx + 0x6C, ctx + 0x18);
+        ComputeVec4Delta(delta.v, ctx + 0x6C, ctx + 0x18);
         rawDeltaY = delta.v[1];
         deltaXZ.v[0] = delta.v[0];
         deltaXZ.v[1] = 0.0f;
@@ -910,7 +910,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
     }
     case 28: {
         AlignedVec4 delta;
-        MaybeComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x6C);
+        ComputeVec4Delta(delta.v, level + 0x2DC, ctx + 0x6C);
         *(f32 *) &record->result = ComputeDistance3D(delta.v);
         return;
     }
@@ -1062,7 +1062,7 @@ void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: walks the linked list at `stack[-1]`'s own
  * +0x8 field (each node's own +0x4 is the next pointer), calling
- * MaybeLinkPoolNodeToChain(g_scene's own +0x4C field, `stack[-2]`'s own +0x14
+ * LinkPoolNodeToChain(g_scene's own +0x4C field, `stack[-2]`'s own +0x14
  * u16, node's own +0x14 u16) for each node (not independently landed -
  * a pool/link-table helper); if the node's own +0x10 bit 0x4 is set, ORs
  * 0x20 into the returned pointer's own +0xC byte. After the loop, ORs
@@ -1076,7 +1076,7 @@ void OpForwardFlagsToChain(ActorEventRecord *record, void *stack) {
     u8 *node = *(u8 **) (arg2 + 0x8);
 
     while (node != NULL) {
-        void *ret = MaybeLinkPoolNodeToChain(g_scene->shapeTable,
+        void *ret = LinkPoolNodeToChain(g_scene->shapeTable,
                                  *(u16 *) (arg1 + 0x14),
                                  *(u16 *) (node + 0x14));
 
@@ -1461,8 +1461,8 @@ void OpOrSoundEngineField(ActorEventRecord *record, void *stack) {
  * (SetLanguageStringTables) that picks one of these 5 tables into
  * g_activeBottleCapTable). This SAME bit array is read directly (inline, not via
  * this Op) by the real gallery screen itself: game/BottleCapState.c's
- * MaybeInitBottleCapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
- * flag at init) and game/MaybeDrawBottleCapGalleryPanel.c (0x8008BEFC, its
+ * InitBottleCapState (0x8008C3C0, populates all 50 grid slots' "unlocked"
+ * flag at init) and game/DrawBottleCapGalleryPanel.c (0x8008BEFC, its
  * own +0x1C4-byte-offset bit-test tests the currently-selected slot's bit
  * to decide whether to show the cap's real name or its locked-state
  * tagline - landed 2026-09-05 as a NonMatching first-cut). See
@@ -1549,7 +1549,7 @@ void OpClearBottleCapUnlocked(ActorEventRecord *record, void *stack) {
  * for the matching test side). On a newly-unlocked cap, also increments
  * a "how many caps unlocked so far" milestone counter at
  * g_currentSaveSlot+0xF8 (capped at 30), firing
- * MaybeSetUnlockFlag(1)/(4)/(6) on crossing 10/20/30.
+ * SetUnlockFlag(1)/(4)/(6) on crossing 10/20/30.
  */
 void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -1581,13 +1581,13 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw
     (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount)++;
 
     if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0xA) {
-        MaybeSetUnlockFlag(1);
+        SetUnlockFlag(1);
     }
     if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x14) {
-        MaybeSetUnlockFlag(4);
+        SetUnlockFlag(4);
     }
     if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
-        MaybeSetUnlockFlag(6);
+        SetUnlockFlag(6);
     }
 }
 
@@ -1599,7 +1599,7 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw
  * Sets bit `a & 7` of byte `g_currentSaveSlot[(a>>3)+0x32]` (a Bottle
  * Cap unlock bitmask), no-op if already set. On a newly-unlocked cap,
  * also marks the save dirty (+0x6E), increments the +0xF8 milestone
- * counter (capped at 30), and fires MaybeSetUnlockFlag(1)/(4)/(6) on
+ * counter (capped at 30), and fires SetUnlockFlag(1)/(4)/(6) on
  * crossing 10/20/30 caps unlocked.
  */
 void fn_80026D7C(s32 a) {
@@ -1624,13 +1624,13 @@ void fn_80026D7C(s32 a) {
     (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount)++;
 
     if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0xA) {
-        MaybeSetUnlockFlag(1);
+        SetUnlockFlag(1);
     }
     if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x14) {
-        MaybeSetUnlockFlag(4);
+        SetUnlockFlag(4);
     }
     if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
-        MaybeSetUnlockFlag(6);
+        SetUnlockFlag(6);
     }
 }
 
@@ -1772,7 +1772,7 @@ void OpPlayUISoundAndShowLocalizedMessage(ActorEventRecord *record, void *stack)
     s32 language = GetLanguage();
 
     if (listI[-6] > 0) {
-        MaybePlayUISound(listI[-6]);
+        PlayUISound(listI[-6]);
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
@@ -1808,7 +1808,7 @@ void OpPlayUISoundAndShowLocalizedMessage(ActorEventRecord *record, void *stack)
  * Entry 505 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same shape as
  * OpPlayUISoundAndShowLocalizedMessage above, but forwards
- * `stack[-6]` to fn_800CC4C8 instead of MaybePlayUISound.
+ * `stack[-6]` to fn_800CC4C8 instead of PlayUISound.
  */
 void OpForwardValueAndShowLocalizedMessage(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
@@ -2186,7 +2186,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
     }
 
     if (soundId >= 0) {
-        MaybePlayUISound(soundId);
+        PlayUISound(soundId);
     }
     {
         s32 counter = *(u8 *) ((u8 *) g_levelData + 0x77B);
@@ -2972,7 +2972,7 @@ void OpForwardFloatToIntCast(ActorEventRecord *dest, void *stackRaw) {
  * +0x10 field. The only diff is the int-to-float magic-constant pooling
  * gap, same accepted class as game/FloatSplitUtil.c.
  */
-void MaybeSetSlotScaleFromIndex(ActorEventRecord *ctx, void *stack) {
+void SetSlotScaleFromIndex(ActorEventRecord *ctx, void *stack) {
     *(f32 *) ((u8 *) ctx + 0x10) = (f32) *(s32 *) ((u8 *) stack - 4);
 }
 
@@ -3070,10 +3070,10 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: builds a 6-float array from `stack[-6..-1]`
  * and forwards it plus `stack[-7]` and `g_scene->activeView`
- * to MaybeInitActorVec6AndAngleFields (now independently landed, game/MaybeInitActorVec6AndAngleFields.c - the
+ * to InitActorVec6AndAngleFields (now independently landed, game/InitActorVec6AndAngleFields.c - the
  * earlier "3-arg signature ... not independently landed" note here was
  * stale/wrong, apparently checked against an unrelated asm dump;
- * MaybeInitActorVec6AndAngleFields's real signature has a 4th `f32 *vec3` parameter, and
+ * InitActorVec6AndAngleFields's real signature has a 4th `f32 *vec3` parameter, and
  * retail's own disasm here confirms it's `&vec[3]` - the array's own
  * back half, not a separate value). NonMatching: correct control
  * flow/values, but a residual register-allocation/scheduling gap
@@ -3095,7 +3095,7 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
 
     mgr = g_scene;
     actor = mgr->activeView;
-    MaybeInitActorVec6AndAngleFields(actor, vec, listF[-7], &vec[3]);
+    InitActorVec6AndAngleFields(actor, vec, listF[-7], &vec[3]);
 }
 
 /**
@@ -3766,7 +3766,7 @@ void OpForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *st
  * project. If the slot pointer at ctx-0x10 is non-NULL, calls
  * InitCtxSubtypeAndAllocExtraData(slot, 0x36) (game/RenderSlotFlags.h), fn_800874A8(slot) (still
  * auto-blob passthrough, not independently landed), then
- * MaybeSetActorExtraDataFloats0x1C0x200x24(slot, ctx-0xC, ctx-8, ctx-4)
+ * SetActorExtraDataFloats0x1C0x200x24(slot, ctx-0xC, ctx-8, ctx-4)
  * (game/SetActorExtraDataFloats0x1C0x200x24.c) forwarding 3 floats located
  * immediately before ctx.
  */
@@ -3776,7 +3776,7 @@ void OpConfigureRenderSlotFromCtx(ActorEventRecord *unused, void *ctx) {
     if (slot != NULL) {
         InitCtxSubtypeAndAllocExtraData(slot, 0x36);
         fn_800874A8(slot);
-        MaybeSetActorExtraDataFloats0x1C0x200x24((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
+        SetActorExtraDataFloats0x1C0x200x24((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
     }
 }
 
@@ -4639,7 +4639,7 @@ void OpSetInnerRecordCallbacksAndClearField0x8(ActorEventRecord *record, void *s
  *
  * Allocates via AllocActor(8, source's field -0xC, -1); on success, writes 2
  * bytes from the source's own fields -8/-4 into the new object's ctx+0x74
- * sub-struct (same nested pattern as MaybeConfigureRenderSlot) at offsets
+ * sub-struct (same nested pattern as ConfigureRenderSlot) at offsets
  * 4/5, then always stores the (possibly NULL) result into ctx+0x10. The
  * ctx+0x74 sub-struct pointer must be re-read fresh before each of the 2 byte
  * stores (retail does), not cached in a local (same "always re-fetch" tell as
@@ -4709,7 +4709,7 @@ void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
  * plus `base+0x44` (as both the 2nd and 3rd args) and a constant `3` to
  * TransformAndNormalizeVectors, then sets bit 0x08000000 of `base->unk10`.
  */
-void MaybeRotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *stack) {
+void RotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     f32 angle = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
     u8 *base = (u8 *) argStack[-3];
@@ -5475,7 +5475,7 @@ void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw) {
  * Reached only through g_actorEventOpcodeTable. Forwards
  * dest->ownerPtr plus 3 argSlots values to fn_80134C74, storing its
  * return into dest->result - same "self plus N values" shape as the
- * MaybeForwardPtrThreeFloatsN family, but passing ownerPtr (not a
+ * ForwardPtrThreeFloatsN family, but passing ownerPtr (not a
  * dereferenced global) as the leading arg.
  */
 void OpForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
@@ -5841,13 +5841,13 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards a hardcoded 0 plus 2 argSlots values (real pan/volume inputs,
- * forwarded 2 calls deep to MaybeSetSoundChannelVolume - see
+ * forwarded 2 calls deep to SetSoundChannelVolume - see
  * game/AmbientSoundChannel.c) to the already-named
- * MaybeSetAmbientSoundChannelVolume, discarding its return value.
+ * SetAmbientSoundChannelVolume, discarding its return value.
  */
 void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetAmbientSoundChannelVolume(0, stack[-2], stack[-1]);
+    SetAmbientSoundChannelVolume(0, stack[-2], stack[-1]);
 }
 
 /**

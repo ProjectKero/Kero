@@ -19,16 +19,16 @@
  *
  * Initializes g_cardWorkerState's 2 mutexes and its cond, then creates
  * and resumes the background card-job worker thread (g_cardWorkerThread,
- * running MaybeCardWorkerThreadMain below). Real callers:
- * game/MaybeInitSaveScreenState.c and game/SaveSlotSelectState.c both
- * call `MaybeStartCardWorkerThread(state+0x2DF9E0, 0x1000, 0x12)` right
+ * running CardWorkerThreadMain below). Real callers:
+ * game/InitSaveScreenState.c and game/SaveSlotSelectState.c both
+ * call `StartCardWorkerThread(state+0x2DF9E0, 0x1000, 0x12)` right
  * after the save-screen state's own post-memset block init.
  */
-s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
+s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
     OSInitMutex(&g_cardWorkerState.mutex);
     OSInitMutex(&g_cardWorkerState.recordMutex);
     OSInitCond(&g_cardWorkerState.cond);
-    OSCreateThread(&g_cardWorkerThread, MaybeCardWorkerThreadMain, NULL, stackBase, stackSize, priority, 1);
+    OSCreateThread(&g_cardWorkerThread, CardWorkerThreadMain, NULL, stackBase, stackSize, priority, 1);
     return OSResumeThread(&g_cardWorkerThread);
 }
 
@@ -38,7 +38,7 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
  * @note Match: 82.05% (fuzzy)
  *
  * The card-job worker thread's own entry point (started by
- * MaybeStartCardWorkerThread above, running until opcode 9 -
+ * StartCardWorkerThread above, running until opcode 9 -
  * StopCardWorkerThread.c - sets its exit flag). Loops forever:
  * waits on g_cardWorkerState.cond until a job is submitted (`channel`
  * != -1, by any game/CardWorkerJobs.c wrapper or
@@ -56,11 +56,11 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
  * hold; reproduced here as `result` never being reset at the top of the
  * loop either, matching that same stale-value-on-opcode-0 behavior).
  * Opcodes 4 and 8 delegate entirely to 2 near-identically-sized
- * (0x51C/0x518) worker functions (MaybeScanCardFileRecords/
- * MaybeWriteCardFileByName, game/CardFileRecordScan.c) outside this
+ * (0x51C/0x518) worker functions (ScanCardFileRecords/
+ * WriteCardFileByName, game/CardFileRecordScan.c) outside this
  * cluster's own address range - a directory-scan/rebuild job and a
  * write-via-temp-file-then-rename job, respectively (opcode 4's own
- * SubmitCardScanRecordsJob wrapper - was MaybeSubmitCardWriteJob -
+ * SubmitCardScanRecordsJob wrapper - was SubmitCardWriteJob -
  * and SubmitCardWriteByNameJob are the only 2 submit-side wrappers
  * that don't pre-cache GetCardXferred(), consistent with neither
  * being a simple single-shot CARD read/write). `records`/`recordCount`
@@ -86,7 +86,7 @@ s32 MaybeStartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority
  * submit wrappers in game/CardWorkerJobs.c were, given this function's
  * size (~244 instructions).
  */
-void *MaybeCardWorkerThreadMain(void *arg) {
+void *CardWorkerThreadMain(void *arg) {
     BOOL exit;
     s32 result;
     s32 channel, opcode, arg1, arg2;
@@ -158,8 +158,8 @@ void *MaybeCardWorkerThreadMain(void *arg) {
                 }
                 break;
 
-            case 4: /* delegates to MaybeScanCardFileRecords - see this file's own top comment */
-                result = MaybeScanCardFileRecords(channel, (void *) arg2);
+            case 4: /* delegates to ScanCardFileRecords - see this file's own top comment */
+                result = ScanCardFileRecords(channel, (void *) arg2);
                 break;
 
             case 5: /* DELETE */
@@ -220,8 +220,8 @@ void *MaybeCardWorkerThreadMain(void *arg) {
                 break;
             }
 
-            case 8: /* delegates to MaybeWriteCardFileByName - see this file's own top comment */
-                result = MaybeWriteCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
+            case 8: /* delegates to WriteCardFileByName - see this file's own top comment */
+                result = WriteCardFileByName(channel, (CARDStat *) arg1, (void *) arg2);
                 break;
 
             case 9: /* stop - see game/StopCardWorkerThread.c */

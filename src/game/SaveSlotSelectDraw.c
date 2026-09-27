@@ -13,7 +13,7 @@
 #include "game/MessageChannelParams.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include <dolphin/gx.h>
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/SaveSlotSelectDraw.h"
@@ -23,14 +23,14 @@ extern FontAtlasContext *g_activeFontAtlas;
 
 
 /* Real global holding the SAME `SaveSlotSelectState *` both this file and
- * the not-yet-ported MaybeInitSaveSlotSelectState/MaybeUpdateSaveSlotSelectState/
- * MaybeExitSaveSlotSelectState use - confirmed via disasm (MaybeUpdateSaveSlotSelectState
+ * the not-yet-ported InitSaveSlotSelectState/UpdateSaveSlotSelectState/
+ * ExitSaveSlotSelectState use - confirmed via disasm (UpdateSaveSlotSelectState
  * loads its own per-frame `item` local from this exact address, and
- * MaybeDrawSaveSlotBox below independently re-fetches it fresh rather than
+ * DrawSaveSlotBox below independently re-fetches it fresh rather than
  * receiving it as a parameter, the same "always re-fetch, don't cache a
  * typed pointer across calls" convention as g_currentSaveSlot). */
 
-/* .data:0x8016EFF0 - MaybeUpdateSaveSlotSelectState's OWN per-`phase`-byte
+/* .data:0x8016EFF0 - UpdateSaveSlotSelectState's OWN per-`phase`-byte
  * function-pointer dispatch table (18 real entries x 4 bytes = 0x48 bytes,
  * already defined with its real 18-`void*` shape and real callee pointers
  * in game/sweep_data/sweep_data_8016A5F8.c - not redefined here, just
@@ -45,7 +45,7 @@ extern u8 lbl_8016EFF0[0x48];
 extern u8 lbl_8016F038[0x328];
 
 extern const f32 lbl_8029EAF0; /* 1.0f - the "no highlight scale" sentinel, same constant as game/DrawText.c's own */
-extern const f32 lbl_8029EB00; /* shared pulse-phase float fed to every MaybeDrawSaveSlotBox call this frame */
+extern const f32 lbl_8029EB00; /* shared pulse-phase float fed to every DrawSaveSlotBox call this frame */
 extern const f32 lbl_8029EB04; /* 0.5f - halves a coordinate sum into a midpoint */
 extern const f32 lbl_8029EB08; /* dimmed/unselected slot's highlight scale (smaller than 1.0f) */
 extern const f32 lbl_8029EB0C; /* "Play Time" row's Y offset from the slot box's own y0 */
@@ -83,7 +83,7 @@ extern char lbl_8014C880[9]; /* "%3d:%02d" - HH:MM play-time sprintf format */
  * shared function: MWCC's -inline auto does not reproduce the identical
  * inlined shape once equivalent math crosses a real function boundary, even
  * a trivial one, so every file with its own copy of this idiom keeps its
- * own independent asm island). Used 3 times in MaybeDrawSaveSlotBox below,
+ * own independent asm island). Used 3 times in DrawSaveSlotBox below,
  * hence a macro (not a single inlined copy) to avoid a 4th near-duplicate
  * copy-paste of the asm block itself. */
 #define SCALE_RECT_ABOUT_PIVOT(rectPtr, pivotPtr, scaleVal)                  \
@@ -100,12 +100,12 @@ extern char lbl_8014C880[9]; /* "%3d:%02d" - HH:MM play-time sprintf format */
         }                                                                    \
     } while (0)
 
-/* Forward-declared so MaybeDrawSaveSlotSelectScreen (below) can be defined
+/* Forward-declared so DrawSaveSlotSelectScreen (below) can be defined
  * FIRST in this file, matching the 2 real functions' actual address order
  * (fn_8009AA44 at 0x8009AA44, fn_8009AFFC immediately after at 0x8009AFFC) -
  * splits.txt/configure.py wire this whole file to that exact combined
  * address range, so compiled function order must match. */
-static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
+static void DrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
                                   s32 unused0, BOOL isSelected, SaveSlotData *slot);
 
 /**
@@ -118,29 +118,29 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
  * own real data references: it reads `g_saveDataBuffer`'s 4 per-slot
  * records directly (`g_saveDataBuffer + N*0x100 + 0x18`, the exact formula
  * include/game/SaveSlotState.h already documents for `g_currentSaveSlot`)
- * and calls MaybeDrawSaveSlotBox once per slot, which in turn draws each
+ * and calls DrawSaveSlotBox once per slot, which in turn draws each
  * slot's localized "Play Time"/"Money"/"NEW" labels from the same
  * `lbl_8016A058`/`lbl_8016A088` tables the user's own screenshot-based save-
  * slot-select identification led this session to in the first place. Sole
- * caller: MaybeUpdateSaveSlotSelectState (.text:0x8009D3E4, still raw asm),
+ * caller: UpdateSaveSlotSelectState (.text:0x8009D3E4, still raw asm),
  * unconditionally once per elapsed-frame batch, AFTER that function's own
  * per-`phase` dispatch loop runs - i.e. this whole 4-slot screen is drawn
  * every frame regardless of which internal phase (create/pick/confirm/
- * delete) `MaybeUpdateSaveSlotSelectState` is currently in. See include/game/
+ * delete) `UpdateSaveSlotSelectState` is currently in. See include/game/
  * SaveSlotSelectState.h's own top comment for the fuller
- * MaybeUpdateSaveSlotSelectState/GAME_STATE_SAVE_SLOT_SELECT/MOVIE2_ALIAS relationship
+ * UpdateSaveSlotSelectState/GAME_STATE_SAVE_SLOT_SELECT/MOVIE2_ALIAS relationship
  * writeup.
  *
  * Draws, in order: a full-screen top-to-bottom gradient quad using the SAME
- * colors as game/SoundOptionsMenuDraw.c's own `MaybeDrawFullscreenGradientQuad
+ * colors as game/SoundOptionsMenuDraw.c's own `DrawFullscreenGradientQuad
  * (0xA1D8E1FF, 0x33A5CBFF)` call - but ground-truth disasm shows this is a
  * separate literal copy of that function's whole body (every sub-call its
- * own real `bl`, no `bl` to MaybeDrawFullscreenGradientQuad itself), so it's
+ * own real `bl`, no `bl` to DrawFullscreenGradientQuad itself), so it's
  * reproduced inline here rather than called (see the function body's own
  * comment at that point), a scrolling background tile grid (rotate-based scroll offset driven by `state->bgScrollPhase`,
  * matching the general shape - though not the exact math - of
  * DrawTiledScrollBackground elsewhere in this project), all 4 save
- * slots via MaybeDrawSaveSlotBox, a row of 4 confirm/decoration quad pairs
+ * slots via DrawSaveSlotBox, a row of 4 confirm/decoration quad pairs
  * plus 2 more, one of 2 alternate 3-quad icon sets selected by
  * `state->mode`, and finally - only when the CURRENTLY SELECTED slot is
  * occupied - a grid of up to 15 small unlock-badge icons (8 columns, 32px
@@ -151,10 +151,10 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
  * than a named SaveSlotState.h field since that identification isn't
  * confirmed).
  *
- * NonMatching first-cut, same pipeline/process as MaybeDrawSaveSlotBox
+ * NonMatching first-cut, same pipeline/process as DrawSaveSlotBox
  * below.
  */
-void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
+void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     s32 i;
     u32 counter;
     u32 sign;
@@ -166,10 +166,10 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     u8 gradBottom[4];
 
     /* Real ground-truth disasm shows this is NOT a `bl` to the shared
-     * game/DrawGradientQuad.c's MaybeDrawFullscreenGradientQuad - every one
-     * of its sub-calls (BindTextTexture/SetRenderOption x2/MaybeSetSlotOption
+     * game/DrawGradientQuad.c's DrawFullscreenGradientQuad - every one
+     * of its sub-calls (BindTextTexture/SetRenderOption x2/SetSlotOption
      * x4/SetChannelParams x2/SetTexCoordGenCount/SetTevOrder/
-     * MaybeResetTevStage/MaybeSetTevStageParam x2/MaybeFlushChannelState) is
+     * ResetTevStage/SetTevStageParam x2/FlushChannelState) is
      * its own separate real `bl` here, plus its own raw GX vertex pokes for
      * the quad itself - i.e. retail's real source for this file has its own
      * literal copy of that whole sequence, the same per-TU-duplicate pattern
@@ -181,18 +181,18 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     BindTextTexture(-1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 1);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);
     SetTexCoordGenCount(0);
     SetTevOrder(0, 0xFF, 0xFF, 4);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(0, 0, 1);
@@ -210,10 +210,10 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
 
     /* Scrolling background tile grid - a rotate-based (not plain modulo)
      * scroll offset, confirmed via direct disasm; kept as the same
@@ -241,14 +241,14 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
         void *box2 = lbl_8016F038 + i * 0x30 + 0x18;
         SaveSlotData *slot = (SaveSlotData *) (g_saveDataBuffer + i * 0x100 + 0x18);
 
-        MaybeDrawSaveSlotBox(box1, box2, lbl_8029EB00, 0, state->cursor == i, slot);
+        DrawSaveSlotBox(box1, box2, lbl_8029EB00, 0, state->cursor == i, slot);
     }
 
     BindTextTexture(state->bgTextureCacheIndex);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
 
     DrawQuad((TexturedRect *) (lbl_8016F038 + 0x188), 0x708);
     DrawQuad((TexturedRect *) (lbl_8016F038 + 0x178), 0x4B0);
@@ -268,7 +268,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
         DrawQuad((TexturedRect *) (lbl_8016F038 + 0x1C8), 0x708);
         DrawQuad((TexturedRect *) (lbl_8016F038 + 0x1B8), 0x4B0);
     }
-    MaybeFlushChannelState();
+    FlushChannelState();
 
     {
         SaveSlotData *selected = (SaveSlotData *) (g_saveDataBuffer + state->cursor * 0x100 + 0x18);
@@ -307,7 +307,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
  * localized "Play Time" label + a sprintf'd "HH:MM" readout
  * (SaveSlotData.playSeconds) and the localized "Money" label + a sprintf'd
  * decimal readout (SaveSlotData.money); if empty, draws only the localized
- * "NEW" label. Sole caller: MaybeDrawSaveSlotSelectScreen below, called
+ * "NEW" label. Sole caller: DrawSaveSlotSelectScreen below, called
  * once per slot (4x).
  *
  * `unused0` (always a literal 0 at every real call site, never read here)
@@ -323,7 +323,7 @@ void MaybeDrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
  * "Money"-label second half of each `lbl_8016A058` pair (m2c/an earlier
  * data-recovery pass had it as an unexplained "runtime buffer").
  */
-static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
+static void DrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
                                   s32 unused0, BOOL isSelected, SaveSlotData *slot) {
     FloatUvRect *rect1 = (FloatUvRect *) box1;
     FloatUvRect *rect2 = (FloatUvRect *) box2;
@@ -354,10 +354,10 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-    MaybeFlushChannelState();
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    FlushChannelState();
 
     backdrop = *(FloatUvRect *) (lbl_8016F038 + 0xC0);
     backdrop.x0 += rect1->x0;
@@ -389,9 +389,9 @@ static void MaybeDrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
 
     *(s32 *) GetTextureCacheSlot(g_renderState.texBindingCache,
                                     (s32) g_activeFontAtlas->textureId) = -1;
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeSetTevStageParam(0, 0xB, 1, 0, 1, 0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    SetTevStageParam(0, 0xB, 1, 0, 1, 0);
     BindTextTexture((s32) g_activeFontAtlas->textureId);
     SetChannelParams(0, 9, 0, 1);
     SetChannelParams(2, 9, 0, 1);

@@ -6,12 +6,12 @@
 #include "m2c_macros.h"
 #include "game/GameHeap.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"
 #include "game/GetEndingStateByte.h"
-#include "game/MaybeInitEndingState.h"
+#include "game/InitEndingState.h"
 #include "game/SetVec3.h"
 
 #include "game/ScreenFadeOverlay.h"
@@ -20,7 +20,7 @@
 #include "game/SetupActorFogCurveParams.h"
 #include "game/Color4f.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
-extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds MaybeInitEndingState's own g_stateAssetTable index computation */
+extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant selector flag, feeds InitEndingState's own g_stateAssetTable index computation */
 
 /**
  * @note Address: 0x800A0044
@@ -29,7 +29,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
  * context (GameHeapAlloc, stored to lbl_8029C170, freed by
- * MaybeExitEndingState below), fills most of it with a fixed 480.0f
+ * ExitEndingState below), fills most of it with a fixed 480.0f
  * default value (offsets 0x10-0x6c) plus 2 exceptions (offset 4 = -2.0f,
  * offsets 8/0xc = 0.0f) and a variant-selector byte (from lbl_8029C174)
  * at offset 0, resets scene/font atlases, forces synchronous DVD
@@ -37,8 +37,8 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * `(blob[0]+0x26)*4`), sets up a g_scene+0xc substructure (same
  * hand-inlined SetVec3 (now a real, landed Vec3 setter - see
  * game/SetVec3.c) call and hand-inlined 3x3-identity-matrix
- * float fill this project's newly-landed MaybeInitSoundTestState/
- * MaybeInitHolePreviewState already establish, plus one extra field at
+ * float fill this project's newly-landed InitSoundTestState/
+ * InitHolePreviewState already establish, plus one extra field at
  * +0x164 and a call to still-undecompiled SetupActorFogCurveParams), sets up the
  * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern, e=1.0/f=0.5), and resets the
@@ -50,7 +50,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * same class of gap this project already accepts for the sibling
  * Init*State functions) - not chased further.
  */
-void MaybeInitEndingState(void) {
+void InitEndingState(void) {
     void *blob = GameHeapAlloc(0x70);
     void *sub;
 
@@ -87,7 +87,7 @@ void MaybeInitEndingState(void) {
     *(f32 *) ((u8 *) blob + 0x68) = 480.0f;
     *(f32 *) ((u8 *) blob + 0x6c) = 480.0f;
 
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
     ResetFontAtlases();
 
     SetDvdReadMode(1);
@@ -130,13 +130,13 @@ void MaybeInitEndingState(void) {
  *
  * Exit handler for game state 18 (ending): resets the ambient sound
  * channel and scene, then frees and clears the state blob
- * MaybeInitEndingState above allocated (lbl_8029C170).
+ * InitEndingState above allocated (lbl_8029C170).
  */
-void MaybeExitEndingState(void) {
+void ExitEndingState(void) {
 
     SetAmbientSoundChannel(0, 0);
 
-    MaybeResetScene(g_scene);
+    ResetScene(g_scene);
 
     GameHeapFree(lbl_8029C170);
 

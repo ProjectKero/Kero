@@ -1,5 +1,5 @@
-#ifndef GAME_MAYBERETURNTHIRDARG
-#define GAME_MAYBERETURNTHIRDARG
+#ifndef GAME_RETURNTHIRDARG
+#define GAME_RETURNTHIRDARG
 
 #include <dolphin/types.h>
 

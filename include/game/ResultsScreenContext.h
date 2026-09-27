@@ -9,7 +9,7 @@
 #include "game/WidgetRecord.h"
 
 /* The results screen's state, allocated (and zeroed) by
- * MaybeInitResultsState and freed when the results state exits. */
+ * InitResultsState and freed when the results state exits. */
 typedef struct ResultsScreenContext {
     u8 phase;                        /* 0x00: index into the results substate table */
     u8 prevPhase;                    /* 0x01 */

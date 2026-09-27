@@ -9,7 +9,7 @@
  * table members (table indices 326/325 respectively, found via raw
  * table-bytes scan - see game/ActorEventHandlerCluster_80026A30.c's OpForwardActorInitValueWithResolvedOffset
  * for the same table/technique). lbl_8029C0EC/lbl_8029C0E8 are read back by
- * MaybeSetActorExtraDataShortField0x1C's own real signature
+ * SetActorExtraDataShortField0x1C's own real signature
  * `(void *actor, s16 value)` after being set here - consistent with a
  * small "currently active actor" context the dispatch table keeps
  * across calls rather than re-threading a pointer through every
@@ -21,28 +21,28 @@
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of MaybeSetCurrentActorExtraDataShortField0x1C below: same
- * forward to MaybeSetActorExtraDataShortField0x1C for the current actor
+ * Sibling of SetCurrentActorExtraDataShortField0x1C below: same
+ * forward to SetActorExtraDataShortField0x1C for the current actor
  * context, but ALSO ORs bit 2 into `dest->extraData`'s own +0x26 byte -
  * `dest` here is this function's OWN dispatcher-provided argument (the
  * ActorEventRecord being processed), not necessarily the SAME object as
  * lbl_8029C0EC, though in practice the dispatch table almost certainly
- * keeps them in sync (MaybeSetCurrentActorContext is index 325, this
+ * keeps them in sync (SetCurrentActorContext is index 325, this
  * function's caller fn_8002DB84 is index 326 - adjacent codes,
  * consistent with "set context" then "act on it" being 2 steps of one
  * logical operation). `value` (2nd param) is never read by this
  * function's own body - confirmed via disasm that r4 is left completely
  * untouched and forwarded straight through to
- * MaybeSetCurrentActorExtraDataShortField0x1C's own call, the same
+ * SetCurrentActorExtraDataShortField0x1C's own call, the same
  * "transparent register forwarding" pattern as this project's other
  * historical-mismatch cases (see
  * game/ForwardActorResultFromGameStateResults.c's own comment).
  */
-void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
+void SetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
 
     void *extraData = dest->extraData;
 
-    MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
+    SetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
     *(u8 *) ((u8 *) extraData + 0x26) = (u8) (*(u8 *) ((u8 *) extraData + 0x26) | 2);
 }
 
@@ -51,12 +51,12 @@ void MaybeSetCurrentActorExtraDataField0x1CAndFlag0x26(Actor *dest, s32 value) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Forwards `value` to MaybeSetActorExtraDataShortField0x1C for
- * whichever actor MaybeSetCurrentActorContext below most recently set.
+ * Forwards `value` to SetActorExtraDataShortField0x1C for
+ * whichever actor SetCurrentActorContext below most recently set.
  */
-void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
+void SetCurrentActorExtraDataShortField0x1C(s32 value) {
 
-    MaybeSetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
+    SetActorExtraDataShortField0x1C(lbl_8029C0EC, value);
 }
 
 /**
@@ -66,11 +66,11 @@ void MaybeSetCurrentActorExtraDataShortField0x1C(s32 value) {
  *
  * Sets the global "current actor" context: lbl_8029C0EC = actor,
  * lbl_8029C0E8 = actor's own +0x74 field (the same sub-object offset
- * MaybeSetActorExtraDataShortField0x1C itself reads as "extraData" -
+ * SetActorExtraDataShortField0x1C itself reads as "extraData" -
  * see game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c), and sets
  * bit 0x40 on the actor's own +0x10 flags word.
  */
-void MaybeSetCurrentActorContext(Actor *actor) {
+void SetCurrentActorContext(Actor *actor) {
 
     lbl_8029C0EC = actor;
     lbl_8029C0E8 = actor->extraData;

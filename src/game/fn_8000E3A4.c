@@ -5,7 +5,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/DrawEngineFlush.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/GetLanguage.h"
 #include "game/FloatSplitUtil.h"
 #include "game/DrawFloatUvRectQuad.h"
@@ -93,7 +93,7 @@ extern const f32 lbl_8029CA5C;
  * @note Match: 58.14% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
- * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`MaybeUpdateLevelStateAttractMode`
+ * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`UpdateLevelStateAttractMode`
  * (all 3 real call sites pass just `ctx`, the shared `g_levelData` blob -
  * same object as `game/LevelStateUpdate.c`'s own `ctx`, confirmed by the
  * shared `ctx+0x778` state-byte field both this function's own trailing
@@ -134,7 +134,7 @@ extern const f32 lbl_8029CA5C;
  * `game/HubTransitionUpdate.c`) confirmed every multi-float call m2c
  * guessed here was the classic "extra live-but-dead register" m2c
  * artifact (see e.g. `game/LevelStateUpdate.c`'s own
- * `MaybeSplitFloatToInt` note) - real disasm at this function's own first
+ * `SplitFloatToInt` note) - real disasm at this function's own first
  * `DrawFloatUvRectQuad` call site (0x8000E4E0) confirms `f1` (the single real FPR
  * arg) is never touched between the earlier `lfs f1,lbl_8029C9AC` and the
  * `bl`, in BOTH the "already at target" and "still interpolating"
@@ -563,10 +563,10 @@ void fn_8000E3A4(void *ctx) {
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000000) && (var_f31 > lbl_8029CA20)) {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x490));
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-            MaybeResetTevStage(0);
-            MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-            MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-            MaybeFlushChannelState();
+            ResetTevStage(0);
+            SetTevStageParam(0, 9, 1, 1, 4, 0);
+            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            FlushChannelState();
             if (lbl_8029C9AC == var_f31) {
                 DrawFloatUvRectQuad((FloatUvRect *) widgetBase, lbl_8029C9AC);
             } else {
@@ -633,7 +633,7 @@ void fn_8000E3A4(void *ctx) {
                 DrawFloatUvRectQuad(&rec1D4, temp_f3_4);
             }
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
-            MaybeFlushChannelState();
+            FlushChannelState();
             if (lbl_8029C9AC == var_f31) {
                 DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60, lbl_8029C9AC);
             } else {
@@ -655,7 +655,7 @@ void fn_8000E3A4(void *ctx) {
                 if (var_f1 >= lbl_8029C9B8) {
                     var_f1 = 99.99f;
                 }
-                temp_f28 = MaybeSplitFloatToInt(&sp8, var_f1);
+                temp_f28 = SplitFloatToInt(&sp8, var_f1);
                 if (sp8 >= 0xA) {
                     temp_r5 = (f32 *) (widgetBase + 0x60);
                     rec234.uv.words[0] = M2C_FIELD(temp_r5, s32 *, 0x190);
@@ -771,10 +771,10 @@ void fn_8000E3A4(void *ctx) {
         } else {
             BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-            MaybeResetTevStage(0);
-            MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-            MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-            MaybeFlushChannelState();
+            ResetTevStage(0);
+            SetTevStageParam(0, 9, 1, 1, 4, 0);
+            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            FlushChannelState();
         }
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, lbl_8029C9AC);
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x120, lbl_8029C9AC);
@@ -784,7 +784,7 @@ void fn_8000E3A4(void *ctx) {
         if (var_f1_2 >= 1000.0f) {
             var_f1_2 = 999.99f;
         }
-        temp_f28_2 = MaybeSplitFloatToInt(&sp8, var_f1_2);
+        temp_f28_2 = SplitFloatToInt(&sp8, var_f1_2);
         if (sp8 >= 0x64) {
             temp_r4_7 = (f32 *) (widgetBase + 0x60);
             rec144.uv.words[0] = M2C_FIELD(temp_r4_7, s32 *, 0xB8);
@@ -974,7 +974,7 @@ loop_62:
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        MaybeFlushChannelState();
+        FlushChannelState();
         if ((s16) g_gameStateIndex != 0x11) {
             DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x138, lbl_8029C9AC);
             temp_r3_2 = M2C_FIELD(temp_r30, u8 *, 0);
@@ -999,8 +999,8 @@ loop_62:
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-        MaybeFlushChannelState();
+        SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+        FlushChannelState();
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
             temp_f28_3 = 88.0f;
             var_r25_2 = ctx;
@@ -1206,10 +1206,10 @@ loop_90:
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-            MaybeResetTevStage(0);
-            MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-            MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-            MaybeFlushChannelState();
+            ResetTevStage(0);
+            SetTevStageParam(0, 9, 1, 1, 4, 0);
+            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            FlushChannelState();
             temp_r0_6 = M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B);
             if (lbl_8029C9AC == var_f31) {
                 DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x570 + (temp_r0_6 * 0x18), lbl_8029C9AC);
@@ -1237,12 +1237,12 @@ loop_90:
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-            MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-            MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-            MaybeResetTevStage(0);
-            MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-            MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-            MaybeFlushChannelState();
+            SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+            SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+            ResetTevStage(0);
+            SetTevStageParam(0, 9, 1, 1, 4, 0);
+            SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+            FlushChannelState();
             fn_800A5B20(widgetBase + 0x19A0, lbl_8029C9AC, 522.0f, 185.0f);
             fn_800A5B20(widgetBase + 0x19A0 + 0x18, lbl_8029C9AC, 522.0f, 185.0f);
             fn_800A5B20(widgetBase + 0x19A0 + 0x30, lbl_8029C9AC, 522.0f, 185.0f);

@@ -9,12 +9,12 @@
  * Trivial getter for g_cardWorkerState's own `freeBlockCount` field
  * (+0x38) - the transient CARDFreeBlocks() block-count out-param cached
  * by a MOUNT/FORMAT/DELETE job (see game/CardWorkerThread.c's own
- * MaybeCardWorkerThreadMain). One of a small cluster of pure getters (no
+ * CardWorkerThreadMain). One of a small cluster of pure getters (no
  * argument used) into this same struct (see this file's siblings
  * GetConfigField0x30.c/GetConfigField0x44.c). No direct bl callers found
  * - likely function-pointer-table referenced.
  */
-s32 MaybeGetConfigField0x38(void) {
+s32 GetConfigField0x38(void) {
     return g_cardWorkerState.freeBlockCount;
 }
 
@@ -32,7 +32,7 @@ s32 MaybeGetConfigField0x38(void) {
  * returning 0 instead of dividing by zero. No direct bl callers found -
  * likely function-pointer-table referenced, same as its siblings.
  */
-u32 MaybeGetConfigFieldRatio0x34Over0x3C(void) {
+u32 GetConfigFieldRatio0x34Over0x3C(void) {
     u32 divisor = g_cardWorkerState.sectorSize;
     if (divisor != 0) {
         return (u32) g_cardWorkerState.freeBytes / divisor;
@@ -53,6 +53,6 @@ u32 MaybeGetConfigFieldRatio0x34Over0x3C(void) {
  * this file's siblings GetConfigField0x30.c/GetConfigField0x44.c). No
  * direct bl callers found - likely function-pointer-table referenced.
  */
-s32 MaybeGetConfigField0x64(void) {
+s32 GetConfigField0x64(void) {
     return g_cardWorkerState.recordCount;
 }

@@ -8,7 +8,7 @@
  *
  * Same ForwardToSndFXStartEx target and same fixed
  * (0x7F, 0x40) constants as PlaySfx (game/InvokeMarkerCallbackE.c),
- * just under its own real name - MaybePlayUISound's 1-arg `s32 soundId`
+ * just under its own real name - PlayUISound's 1-arg `s32 soundId`
  * signature is already confirmed project-wide via its many callers
  * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
  * game/OpForwardActorInitValue12.c,
@@ -19,6 +19,6 @@
  * truncation happens here at the call site, unlike what a genuine u16
  * parameter would force when passed an s32 argument.
  */
-void MaybePlayUISound(s32 soundId) {
+void PlayUISound(s32 soundId) {
     ForwardToSndFXStartEx(soundId, 0x7f, 0x40);
 }

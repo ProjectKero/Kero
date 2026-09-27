@@ -58,8 +58,8 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_800BCBF8.h"
 #include "game/AddPlayerSlotCounterDelta.h"
-#include "game/MaybeSetActorExtraDataFields0x114And0x7E.h"
-#include "game/MaybeSetSlotModeFlag.h"
+#include "game/SetActorExtraDataFields0x114And0x7E.h"
+#include "game/SetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
 #include "game/fn_80010B8C.h"
 #include "game/fn_800114F4.h"
@@ -70,7 +70,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800BCF70.h"
 #include "game/StartSceneViewFollow.h"
-#include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SetTargetIdAndFlag.h"
 #include "game/fn_8004F678.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/ArcSinPoly.h"
@@ -131,12 +131,12 @@
 #include "game/fn_8013F894.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/ConditionalHeapFree2.h"
-#include "game/MaybeReleaseObjectPoolNodes.h"
+#include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
 #include "game/fn_8008A5BC.h"
-#include "game/MaybeResetScene.h"
+#include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ReleaseAllPadTriggerPopupRecords.h"
 #include "game/fn_8013FC1C.h"
@@ -156,7 +156,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800CCDE4.h"
 #include "game/AllocScaleRecord.h"
-#include "game/MaybeCreateFadeTask.h"
+#include "game/CreateFadeTask.h"
 #include "game/fn_800063B4.h"
 #include "game/fn_800ABFE0.h"
 #include "game/fn_80008058.h"
@@ -297,11 +297,11 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
  * @note Match: 100.00% (fuzzy)
  *
  * Byte-for-byte identical shape (and struct-field offsets) to
- * MaybeTryClaimFlaggedSlot (0x800901D0, see game/TryClaimFlaggedSlot.c), just
+ * TryClaimFlaggedSlot (0x800901D0, see game/TryClaimFlaggedSlot.c), just
  * at a different address, so likely the same source pattern instantiated for
  * a different struct/table rather than a true "sibling" function.
  */
-s32 MaybeTryClaimFlaggedSlot2(void *ctx) {
+s32 TryClaimFlaggedSlot2(void *ctx) {
     u8 *slot = (u8 *) ctx;
 
     if (slot[2] == 0) {
@@ -489,7 +489,7 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
  * own canonical header. */
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
-extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly as MaybeStoreDualSlotValue's own u32 "value" arg (reinterpreted, not dereferenced) */
+extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly as StoreDualSlotValue's own u32 "value" arg (reinterpreted, not dereferenced) */
 
 /**
  * @note Address: 0x80095194
@@ -503,7 +503,7 @@ extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly a
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
  * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
  * positions/sizes it (`fn_800BAF1C`/`fn_800BAF28`), registers it via
- * `MaybeStoreDualSlotValue` (passed `&lbl_8014C830` reinterpreted as the
+ * `StoreDualSlotValue` (passed `&lbl_8014C830` reinterpreted as the
  * raw `u32` "value" argument, not dereferenced - a real pointer-as-value
  * store, same class as this callee's own already-documented "can't
  * distinguish pointer vs integer at the codegen level" caveat on
@@ -531,7 +531,7 @@ extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly a
  * here already has a real, independently-confirmed header elsewhere in
  * this project (`fn_800BAF1C`/`fn_800BAF28`/`ToggleRecordFlagAndTeardown`/`AccessBitfieldFlagRecord`/
  * `fn_800BC148`/`fn_800BC158`/`AppendWidgetEntry`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
- * `MaybeStoreDualSlotValue`/`ClearPadSlotFlags`), so every argument count/
+ * `StoreDualSlotValue`/`ClearPadSlotFlags`), so every argument count/
  * type above is a real cross-check against those, not an m2c guess -
  * only `AllocPadTriggerPopupRecord`'s own real arg count needed resolving (0, not m2c's
  * guessed 0-with-unclear-type or either of the project's 2 existing
@@ -548,7 +548,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
         *(void **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
         fn_800BAF1C(*(f32 **) (ctx + 0x704), lbl_8029E9F8, 0.1f);
         fn_800BAF28(*(s16 **) (ctx + 0x704), 0x140, 0x140);
-        MaybeStoreDualSlotValue(*(void **) (ctx + 0x704), (u32) lbl_8014C830);
+        StoreDualSlotValue(*(void **) (ctx + 0x704), (u32) lbl_8014C830);
 
         *(void **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
@@ -592,7 +592,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * @note Match: 99.92% (fuzzy)
  *
  * Attract mode's scene-load callback (passed to fn_800AD458 by
- * MaybeInitLevelStateAttractMode). Picks the kind/sub-kind pair at
+ * InitLevelStateAttractMode). Picks the kind/sub-kind pair at
  * `g_levelData+0x2CE`/`+0x2CF`, the two indices UpdateAttractModeTransitionPhase
  * uses to choose its camera curve: from the transition params' mode0/mode1
  * when either is set (filling in the other so the two differ), otherwise
@@ -1221,7 +1221,7 @@ extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by
  * before). Each kind forwards a per-child "target lock" state
  * (`fn_8002226C`/`fn_80021FE8`/`fn_80022368`) and looks up a per-kind
  * sound-event id from a small `lbl_801693F4` row table before calling
- * `MaybeSetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
+ * `SetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
  *
  * Every subsequent call recomputes the target's own on-screen distance
  * (`ComputeDistance3D` against a hand-transcribed paired-single delta of
@@ -1383,7 +1383,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
 
         {
             s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
-            MaybeSetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
+            SetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 20.0f);
         M2C_FIELD(arg0, s32 *, 4) &= 0xFFFFFFE3;
@@ -1421,7 +1421,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
         if ((u8) M2C_FIELD(arg0, u8 *, 0x778) != 3) {
             M2C_FIELD(arg0, u8 *, 0x778) = 3U;
             M2C_FIELD(arg0, f32 *, 0x8608) = (f32) kRoundDataField0x3CZero;
-            MaybePlayUISound(0x13C);
+            PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
@@ -1474,7 +1474,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                             M2C_FIELD(arg0, u8 *, 0x802) = 0;
                             M2C_FIELD(arg0, u8 *, 0x800) = 0;
                             M2C_FIELD(arg0, void **, 0x294) = anim;
-                            MaybeSetTargetIdAndFlag(childB, 1);
+                            SetTargetIdAndFlag(childB, 1);
                             if (M2C_FIELD(arg0, s32 *, 4) & 1) {
                                 fn_800224DC(anim, 3);
                                 PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 20.0f);
@@ -1495,7 +1495,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                                     }
                                 }
                             }
-                            MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 0);
+                            SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
                         }
                         return -1;
 
@@ -1508,7 +1508,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                                 if ((u8) M2C_FIELD(arg0, u8 *, 0x778) != 3) {
                                     M2C_FIELD(arg0, u8 *, 0x778) = 3U;
                                     AddPlayerSlotCounterDelta(1, 1);
-                                    MaybePlayUISound(0x13C);
+                                    PlayUISound(0x13C);
                                 }
                             } else {
                                 if (!(flags3 & 0x200)) {
@@ -1889,7 +1889,7 @@ extern const f32 lbl_8029EA0C;
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling
  * functions, all 3 share this same shape): on the first frame of a new
  * turn (`arg0->2 == 0`), sets up the active-slot targeting reticle
- * (`PlaceAimTurnChildActors`/`MaybeSetTargetIdAndFlag`/`fn_800224DC`) and aim
+ * (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`fn_800224DC`) and aim
  * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera`),
  * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
  * one spline step (`fn_80040FEC`/`fn_8003ED64`). Then handles the
@@ -1934,7 +1934,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                 PlaceAimTurnChildActors(rec, childA, childB);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                MaybeSetTargetIdAndFlag(childB, 0);
+                SetTargetIdAndFlag(childB, 0);
                 fn_800224DC(childA, 1);
             } else {
                 PlaceAimTurnChildActors(rec, childA, NULL);
@@ -1945,7 +1945,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         }
         M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0xC0000000);
         M2C_FIELD(arg0, f32 *, 0x468) = (f32) kRoundDataField0x3CZero;
-        MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 1);
+        SetSlotModeFlag((u8 *) arg0 + 0x460, 1);
         dst2 = ActivateSceneView(scene, 0);
         SetupVec3AddPairedSingle(dst2, M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24), kRoundDataField0x3CZero, 1.0f, kRoundDataField0x3CZero);
         OrbitSceneViewCamera(dst2, (Vec *) ((u8 *) arg0 + 0x324), 0);
@@ -1983,7 +1983,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         varR30 = ((Scene *) scene)->activeView;
 
         if (mask & 0x200) {
-            MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 0);
+            SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
             return 0;
         }
         if (mask & 0x800) {
@@ -2008,7 +2008,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
                 varR30 = ActivateSceneView(scene, 0);
                 OrbitSceneViewCamera((SceneView *) varR30, (Vec *) ((u8 *) arg0 + 0x324), 0);
                 memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
-                MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 1);
+                SetSlotModeFlag((u8 *) arg0 + 0x460, 1);
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0x80000000);
                 goto block_40;
             }
@@ -2016,7 +2016,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         }
         if (mask & 0x400) {
             if ((u8) M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), u8 *, 0x8B) > 5U) {
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
             } else {
                 fn_8006CCF0((u8 *) arg0 + 0x808);
             }
@@ -2029,7 +2029,7 @@ block_40:
         varR30 = ActivateSceneView(scene, 2);
         fn_800BD73C((u8 *) arg0 + 0x300, 0);
         fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
-        MaybeSetSlotModeFlag((u8 *) arg0 + 0x460, 0);
+        SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
     }
 
     if ((u8) M2C_FIELD(varR30, u8 *, 0x2F0) == 3) {
@@ -2161,7 +2161,7 @@ block_40:
                 if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                    MaybeSetTargetIdAndFlag(childB, 0);
+                    SetTargetIdAndFlag(childB, 0);
                     fn_800224DC(childA, 1);
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
@@ -2180,7 +2180,7 @@ block_40:
             if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
                 PlaceAimTurnChildActors(rec2, childA, childB);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                MaybeSetTargetIdAndFlag(childB, 0);
+                SetTargetIdAndFlag(childB, 0);
                 fn_800224DC(childA, 1);
             } else {
                 PlaceAimTurnChildActors(rec2, childA, NULL);
@@ -2247,7 +2247,7 @@ extern u8 lbl_8029BD80; /* signed slot index, -1..3 */
  * NonMatching first pass - real struct shapes for `arg0`/the per-slot
  * player record/`var_r24`'s own config record kept as raw M2C_FIELD
  * offset casts, not independently confirmed. See
- * game/MaybeUpdateCourseSelectHintSubmenu.c for the `lbl_80262718`
+ * game/UpdateCourseSelectHintSubmenu.c for the `lbl_80262718`
  * extern-type bug this file shares with several siblings. Not chased
  * further.
  */
@@ -2637,7 +2637,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  *
  * RESOLVED 2026-09-05: ground-truth disasm of all 10 real targets
  * (SetupBallisticPowerTurnState/800966BC/80096540/80095BFC/80095B94/80095194/80094F40/
- * 80069BE0/MaybeTryClaimFlaggedSlot2/80094BFC, defined at .data:0x8016E77C
+ * 80069BE0/TryClaimFlaggedSlot2/80094BFC, defined at .data:0x8016E77C
  * in game/sweep_data/sweep_data_8016A5F8.c - see that file's own comment
  * for the real struct-of-function-pointers initializer) answers the
  * standing "does real hole-by-hole scoring hide here" question: NO. This
@@ -2645,10 +2645,10 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * already independently found elsewhere in this codebase (the
  * `lbl_8016E4BC`/`lbl_8016C458` table family, confirmed shared with
  * Champion mode's own per-item dispatch) - slot 8 (the already-landed
- * `MaybeTryClaimFlaggedSlot2`) is the generic "claim this target" step;
- * slot 7 (real name `MaybeUpdateSuddenDeathThrowResult`, was `fn_80069BE0`,
+ * `TryClaimFlaggedSlot2`) is the generic "claim this target" step;
+ * slot 7 (real name `UpdateSuddenDeathThrowResult`, was `fn_80069BE0`,
  * by far the largest entry at 0x1494 bytes - see game/
- * MaybeUpdateSuddenDeathThrowResult.c's own top comment for the full
+ * UpdateSuddenDeathThrowResult.c's own top comment for the full
  * writeup) computes a per-throw outcome/proximity code (4-17, read from
  * the active player's own throw-record array, NOT a character selector)
  * and picks one of only 4 shared SFX ids via 2 identical internal jump
@@ -2701,8 +2701,8 @@ typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_LOADING to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
     ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
     ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* fn_80094F40 - a render-slot/child-actor sub-state machine; real role not confirmed */
-    ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* MaybeUpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
-    ATTRACT_SUBSTATE_CLAIM = 8,          /* MaybeTryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the lbl_8016E4BC/lbl_8016C458 table family */
+    ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
+    ATTRACT_SUBSTATE_CLAIM = 8,          /* TryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the lbl_8016E4BC/lbl_8016C458 table family */
     ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared lbl_8016E7A4 row/col remap */
 } AttractSubstate;
 typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
@@ -2766,7 +2766,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
  * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, scene)`
  * shape) and a conditional quad draw (binds a texture via
- * `MaybeEnableBlendingB`/`BindTextTexture` off a render-slot handle read from
+ * `EnableBlendingB`/`BindTextTexture` off a render-slot handle read from
  * `g_renderSlotHandleTable[0x256]` - the SAME 640-entry render-slot-handle array
  * Champion's own code and game/ShopMenuGrid.c already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
@@ -2815,7 +2815,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * compile does (real size 1636 vs this compile's 1604 bytes) - a
  * genuine, still-open, small register-count gap.
  */
-void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
+void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     u8 *ctx = (u8 *) g_levelData;
     LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
     s32 i;
@@ -2915,7 +2915,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             s32 intPart;
             f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
-            *(f32 *) (ctx + 0x860C) = -MaybeSplitFloatToInt(&intPart, shadow);
+            *(f32 *) (ctx + 0x860C) = -SplitFloatToInt(&intPart, shadow);
         }
 
         {
@@ -3062,9 +3062,9 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
             u8 *sub = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
             f32 dx, dy;
 
-            MaybeEnableBlendingB();
+            EnableBlendingB();
             BindTextTexture(*(u16 *) (sub + 0x2E));
-            MaybeSetTevPresetB(1);
+            SetTevPresetB(1);
 
             dx = 32.0f * lbl_8029BD88;
             dy = 128.0f * lbl_8029BD84;
@@ -3133,7 +3133,7 @@ extern s32 g_textClearColor;
  * embedded sub-struct at PlayerRecord+0x14 rather than being
  * independent byte offsets - not investigated.
  */
-void MaybeExitLevelStateAttractMode(void) {
+void ExitLevelStateAttractMode(void) {
     u8 *ctx = (u8 *) g_levelData;
     u8 *dst;
     s32 count;
@@ -3201,8 +3201,8 @@ void MaybeExitLevelStateAttractMode(void) {
         }
     }
 
-    ForwardToMaybeSetDebugFlagByte0x4();
-    MaybeConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
+    ForwardToSetDebugFlagByte0x4();
+    ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
     fn_8006D49C(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
@@ -3220,8 +3220,8 @@ void MaybeExitLevelStateAttractMode(void) {
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    MaybeReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
-    MaybeResetScene(g_scene);
+    ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
+    ResetScene(g_scene);
 
     for (j = 7; j >= 4; j--) {
         StopAmbientTrack(j);
@@ -3307,7 +3307,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * register choices throughout; moving the `scene` local to the top
  * of the declarations had no effect.
  */
-void MaybeInitLevelStateAttractMode(void) {
+void InitLevelStateAttractMode(void) {
     u8 *ctx;
     s32 i;
     Scene *scene;
@@ -3316,7 +3316,7 @@ void MaybeInitLevelStateAttractMode(void) {
 
     /* Cache g_scene into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
-     * function entry and reused across MaybeResetScene/fn_800AD458/
+     * function entry and reused across ResetScene/fn_800AD458/
      * InitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
      * while the 2 ->0x44 field reads (fn_80134D70's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
@@ -3324,9 +3324,9 @@ void MaybeInitLevelStateAttractMode(void) {
      * confirmed sibling fix in game/LevelStateStrokePlay.c. */
     scene = g_scene;
 
-    MaybeResetScene(scene);
+    ResetScene(scene);
     lbl_8029C158 = kRoundDataField0x3CZero;
-    MaybeSetTaskManagerSlot(0, fn_800B9B10(1));
+    SetTaskManagerSlot(0, fn_800B9B10(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
@@ -3480,13 +3480,13 @@ void MaybeInitLevelStateAttractMode(void) {
      * independently decompiled. */
 
     /* BUG FIX: this call was previously MISSING entirely - ground-truth
-     * disasm confirms retail genuinely calls MaybeCreateFadeTask() here
+     * disasm confirms retail genuinely calls CreateFadeTask() here
      * (immediately after ctx+0x2A0, storing into ctx+0x2A4), the exact same
      * fade-out-countdown-task registration game/LevelStateStrokePlay.c's own
      * init already does - contradicts this file's own former top-comment
-     * claim that StrokePlay's MaybeCreateFadeTask call was "not present in
+     * claim that StrokePlay's CreateFadeTask call was "not present in
      * Attract Mode's init at all". */
-    *(void **) (ctx + 0x2A4) = MaybeCreateFadeTask();
+    *(void **) (ctx + 0x2A4) = CreateFadeTask();
 
     {
         void *actorObj;
@@ -3691,7 +3691,7 @@ void SeedNewGameRandomOrder(void) {
  * directly explain 2 user-reported attract-mode symptoms that looked
  * mysterious from gameplay alone:
  *   - `g_levelTransitionParams[4] = startHole` is a genuine "starting
- *     hole" field for Champion's own flow, but `MaybeInitLevelStateAttractMode`
+ *     hole" field for Champion's own flow, but `InitLevelStateAttractMode`
  *     (game/LevelStateAttractMode.c) re-reads this SAME byte as a
  *     per-player costume/character lookup index instead (there is no real
  *     character-select step anywhere in this auto-start chain) - so the

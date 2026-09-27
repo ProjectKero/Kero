@@ -5,6 +5,6 @@
 #include "game/LanguageMenu.h"
 #include "game/TextureCacheEntry.h"
 
-void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState);
+void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuState);
 
 #endif

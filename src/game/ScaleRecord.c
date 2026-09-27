@@ -2,7 +2,7 @@
 #include <dolphin/gx.h>
 #include "game/fn_800A1BE0.h"
 #include "game/Message.h"            /* BindTextTexture */
-#include "game/DrawEngineFlush.h"     /* MaybeResetTevStage/MaybeSetTevStageParam/MaybeFlushChannelState */
+#include "game/DrawEngineFlush.h"     /* ResetTevStage/SetTevStageParam/FlushChannelState */
 #include "game/CurveKey.h"
 #include "game/RenderPipelineState.h" /* SetRenderOption + RENDER_OPTION_* */
 #include "game/ScaleRecord.h"
@@ -54,14 +54,14 @@ void fn_800A1BE0(ScaleRecord *record, void *texture, FloatUvUvCorners *uvRects, 
     }
 
     BindTextTexture(((s32 *) texture)[2]);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0U);
-    MaybeFlushChannelState();
+    FlushChannelState();
 
     GXBegin(GX_QUADS, GX_VTXFMT0, quadCount * 4);
     quad = corners[0];
@@ -107,17 +107,17 @@ s32 IsScaleRecordActive(ScaleRecord *arg0) {
  * it re-derives `arg0[i]->+0x20` from scratch for checks 2-5 instead
  * of reusing the pointer from check 1 - do not hoist that read.
  *
- * The "has this fn_800A2114/MaybeAppendCurveSampleRef descriptor's
+ * The "has this fn_800A2114/AppendCurveSampleRef descriptor's
  * pointer-list schedule finished?" check - the only consumer that reads
  * the contents of the records that descriptor family points at (both
- * fn_800A2114 and MaybeAppendCurveSampleRef only ever collect/store the
+ * fn_800A2114 and AppendCurveSampleRef only ever collect/store the
  * raw pointers, never dereference them). Called from 6 sites project-wide
  * (game/UpdateChampionCompletionPhase.c among them), all passing the same
  * kind of "resolved course handle" pointer fn_800A2114 fills.
  *
  * `arg0` NULL is treated as an automatic pass (returns TRUE). Otherwise:
  * reads the descriptor's own u16 "count" field (+0x1A, the same field
- * MaybeAppendCurveSampleRef increments) and a single f32 at +0x0 - a
+ * AppendCurveSampleRef increments) and a single f32 at +0x0 - a
  * plain per-frame elapsed-time accumulator living at the START of this
  * same "resolved course handle" blob (see game/AccumulateOptionalFloat.c),
  * incremented by delta-time every frame independent of this curve/
@@ -242,7 +242,7 @@ void fn_800A20CC(f32 *arg0, f32 farg0, f32 farg1) {
  * caller and ignores the result.
  */
 
-BOOL MaybeAppendCurveSampleRef(ScaleRecord *dest, void *src) {
+BOOL AppendCurveSampleRef(ScaleRecord *dest, void *src) {
     u16 count = dest->count;
     u16 capacity = dest->capacity;
 
@@ -283,7 +283,7 @@ u16 GetScaleRecordType(ScaleRecord *record) {
  * for each recognized type it zero-fills the record, seeds its scale and
  * offset pairs (per type, some per language via lbl_8014C9A0), and appends
  * a fixed per-(type, language[, arg2]) list of channel sets (5 CurveChannels
- * each) with MaybeAppendCurveSampleRef; fn_800A1BE0 evaluates them.
+ * each) with AppendCurveSampleRef; fn_800A1BE0 evaluates them.
  *
  * The 687 channel-set addresses are all formed as `(u8 *) lbl_8017E218 +
  * offset`: retail materializes lbl_8017E218 once and reaches every other
@@ -326,7 +326,7 @@ u16 GetScaleRecordType(ScaleRecord *record) {
  * equivalent `f32 local[12]` copy is faithful in VALUE but -O4 keeps it
  * entirely in FPRs (f5-f11) instead of round-tripping through memory,
  * since nothing here forces a spill - functionally identical, not
- * byte-identical. MaybeAppendCurveSampleRef (called 687 times here) is a
+ * byte-identical. AppendCurveSampleRef (called 687 times here) is a
  * separate, smaller function - landed TRUE 100%, see game/fn_800A20D8.c's
  * own header for the full writeup. */
 
@@ -341,7 +341,7 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
      * lbl_8017E218's own declared 0x134-byte object. Declared here as 14
      * separate locals (matching retail's real r17-r30 register usage,
      * skipping r14/r15/r16/r31 which hold arg2/arg0/arg1/language) so
-     * every MaybeAppendCurveSampleRef() call site below can reference the SAME base
+     * every AppendCurveSampleRef() call site below can reference the SAME base
      * pointer retail's own addi/subi immediate was relative to. */
     u8 *row0;
     u8 *row1;
@@ -399,58 +399,58 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
         arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 2; irregular */
         case 0:                                     /* switch 2 */
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x2e50);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x2e00);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x2ea0);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x2e28);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x2dd8);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x2e78);
+            AppendCurveSampleRef(arg0, row0 + 0x2e50);
+            AppendCurveSampleRef(arg0, row0 + 0x2e00);
+            AppendCurveSampleRef(arg0, row0 + 0x2ea0);
+            AppendCurveSampleRef(arg0, row0 + 0x2e28);
+            AppendCurveSampleRef(arg0, row0 + 0x2dd8);
+            AppendCurveSampleRef(arg0, row0 + 0x2e78);
             break;
         case 1:                                     /* switch 2 */
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x55c0);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x5570);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x5610);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x5598);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x5548);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x55e8);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x5638);
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x5660);
+            AppendCurveSampleRef(arg0, row0 + 0x55c0);
+            AppendCurveSampleRef(arg0, row0 + 0x5570);
+            AppendCurveSampleRef(arg0, row0 + 0x5610);
+            AppendCurveSampleRef(arg0, row0 + 0x5598);
+            AppendCurveSampleRef(arg0, row0 + 0x5548);
+            AppendCurveSampleRef(arg0, row0 + 0x55e8);
+            AppendCurveSampleRef(arg0, row0 + 0x5638);
+            AppendCurveSampleRef(arg0, row0 + 0x5660);
             break;
         case 2:                                     /* switch 2 */
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7370);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7410);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7460);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x73c0);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7438);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7488);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x73e8);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7398);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7348);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x7320);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x72f8);
+            AppendCurveSampleRef(arg0, row1 - 0x7370);
+            AppendCurveSampleRef(arg0, row1 - 0x7410);
+            AppendCurveSampleRef(arg0, row1 - 0x7460);
+            AppendCurveSampleRef(arg0, row1 - 0x73c0);
+            AppendCurveSampleRef(arg0, row1 - 0x7438);
+            AppendCurveSampleRef(arg0, row1 - 0x7488);
+            AppendCurveSampleRef(arg0, row1 - 0x73e8);
+            AppendCurveSampleRef(arg0, row1 - 0x7398);
+            AppendCurveSampleRef(arg0, row1 - 0x7348);
+            AppendCurveSampleRef(arg0, row1 - 0x7320);
+            AppendCurveSampleRef(arg0, row1 - 0x72f8);
             break;
         case 3:                                     /* switch 2 */
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x5fc0);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x5f70);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x5f98);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x5fe8);
+            AppendCurveSampleRef(arg0, row1 - 0x5fc0);
+            AppendCurveSampleRef(arg0, row1 - 0x5f70);
+            AppendCurveSampleRef(arg0, row1 - 0x5f98);
+            AppendCurveSampleRef(arg0, row1 - 0x5fe8);
             break;
         case 4:                                     /* switch 2 */
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x3380);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x33d0);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x3330);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x33a8);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x33f8);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x3358);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x3308);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x32e0);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x32b8);
+            AppendCurveSampleRef(arg0, row1 - 0x3380);
+            AppendCurveSampleRef(arg0, row1 - 0x33d0);
+            AppendCurveSampleRef(arg0, row1 - 0x3330);
+            AppendCurveSampleRef(arg0, row1 - 0x33a8);
+            AppendCurveSampleRef(arg0, row1 - 0x33f8);
+            AppendCurveSampleRef(arg0, row1 - 0x3358);
+            AppendCurveSampleRef(arg0, row1 - 0x3308);
+            AppendCurveSampleRef(arg0, row1 - 0x32e0);
+            AppendCurveSampleRef(arg0, row1 - 0x32b8);
             break;
         case 5:                                     /* switch 2 */
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x1f80);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x1f30);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x1f58);
-            MaybeAppendCurveSampleRef(arg0, row1 - 0x1fa8);
+            AppendCurveSampleRef(arg0, row1 - 0x1f80);
+            AppendCurveSampleRef(arg0, row1 - 0x1f30);
+            AppendCurveSampleRef(arg0, row1 - 0x1f58);
+            AppendCurveSampleRef(arg0, row1 - 0x1fa8);
             break;
         }
         arg0->scaleX = local[language * 2];
@@ -465,86 +465,86 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
         arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 3; irregular */
         case 0:                                     /* switch 3 */
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x189c);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x184c);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x1914);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x1874);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x18ec);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x1824);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x193c);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x18c4);
+            AppendCurveSampleRef(arg0, row1 + 0x189c);
+            AppendCurveSampleRef(arg0, row1 + 0x184c);
+            AppendCurveSampleRef(arg0, row1 + 0x1914);
+            AppendCurveSampleRef(arg0, row1 + 0x1874);
+            AppendCurveSampleRef(arg0, row1 + 0x18ec);
+            AppendCurveSampleRef(arg0, row1 + 0x1824);
+            AppendCurveSampleRef(arg0, row1 + 0x193c);
+            AppendCurveSampleRef(arg0, row1 + 0x18c4);
             break;
         case 1:                                     /* switch 3 */
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6a4c);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x69fc);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6ac4);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6a24);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6a9c);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6aec);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6a74);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x69d4);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6b14);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6b3c);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6b64);
-            MaybeAppendCurveSampleRef(arg0, row1 + 0x6b8c);
+            AppendCurveSampleRef(arg0, row1 + 0x6a4c);
+            AppendCurveSampleRef(arg0, row1 + 0x69fc);
+            AppendCurveSampleRef(arg0, row1 + 0x6ac4);
+            AppendCurveSampleRef(arg0, row1 + 0x6a24);
+            AppendCurveSampleRef(arg0, row1 + 0x6a9c);
+            AppendCurveSampleRef(arg0, row1 + 0x6aec);
+            AppendCurveSampleRef(arg0, row1 + 0x6a74);
+            AppendCurveSampleRef(arg0, row1 + 0x69d4);
+            AppendCurveSampleRef(arg0, row1 + 0x6b14);
+            AppendCurveSampleRef(arg0, row1 + 0x6b3c);
+            AppendCurveSampleRef(arg0, row1 + 0x6b64);
+            AppendCurveSampleRef(arg0, row1 + 0x6b8c);
             break;
         case 2:                                     /* switch 3 */
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3b74);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3d2c);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3c64);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3d04);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3c8c);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3c3c);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3cb4);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3d54);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3c14);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3bec);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3bc4);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3b9c);
-            MaybeAppendCurveSampleRef(arg0, row2 - 0x3cdc);
+            AppendCurveSampleRef(arg0, row2 - 0x3b74);
+            AppendCurveSampleRef(arg0, row2 - 0x3d2c);
+            AppendCurveSampleRef(arg0, row2 - 0x3c64);
+            AppendCurveSampleRef(arg0, row2 - 0x3d04);
+            AppendCurveSampleRef(arg0, row2 - 0x3c8c);
+            AppendCurveSampleRef(arg0, row2 - 0x3c3c);
+            AppendCurveSampleRef(arg0, row2 - 0x3cb4);
+            AppendCurveSampleRef(arg0, row2 - 0x3d54);
+            AppendCurveSampleRef(arg0, row2 - 0x3c14);
+            AppendCurveSampleRef(arg0, row2 - 0x3bec);
+            AppendCurveSampleRef(arg0, row2 - 0x3bc4);
+            AppendCurveSampleRef(arg0, row2 - 0x3b9c);
+            AppendCurveSampleRef(arg0, row2 - 0x3cdc);
             break;
         case 3:                                     /* switch 3 */
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xf40);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xef0);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xfb8);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xf18);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xf90);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xfe0);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xf68);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0xec8);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0x1008);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0x1030);
-            MaybeAppendCurveSampleRef(arg0, row2 + 0x1058);
+            AppendCurveSampleRef(arg0, row2 + 0xf40);
+            AppendCurveSampleRef(arg0, row2 + 0xef0);
+            AppendCurveSampleRef(arg0, row2 + 0xfb8);
+            AppendCurveSampleRef(arg0, row2 + 0xf18);
+            AppendCurveSampleRef(arg0, row2 + 0xf90);
+            AppendCurveSampleRef(arg0, row2 + 0xfe0);
+            AppendCurveSampleRef(arg0, row2 + 0xf68);
+            AppendCurveSampleRef(arg0, row2 + 0xec8);
+            AppendCurveSampleRef(arg0, row2 + 0x1008);
+            AppendCurveSampleRef(arg0, row2 + 0x1030);
+            AppendCurveSampleRef(arg0, row2 + 0x1058);
             break;
         case 4:                                     /* switch 3 */
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7920);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7970);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x78a8);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7948);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x78d0);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7880);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x78f8);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7998);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7858);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7830);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7808);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x77e0);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x77b8);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7790);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7768);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x7740);
+            AppendCurveSampleRef(arg0, row3 - 0x7920);
+            AppendCurveSampleRef(arg0, row3 - 0x7970);
+            AppendCurveSampleRef(arg0, row3 - 0x78a8);
+            AppendCurveSampleRef(arg0, row3 - 0x7948);
+            AppendCurveSampleRef(arg0, row3 - 0x78d0);
+            AppendCurveSampleRef(arg0, row3 - 0x7880);
+            AppendCurveSampleRef(arg0, row3 - 0x78f8);
+            AppendCurveSampleRef(arg0, row3 - 0x7998);
+            AppendCurveSampleRef(arg0, row3 - 0x7858);
+            AppendCurveSampleRef(arg0, row3 - 0x7830);
+            AppendCurveSampleRef(arg0, row3 - 0x7808);
+            AppendCurveSampleRef(arg0, row3 - 0x77e0);
+            AppendCurveSampleRef(arg0, row3 - 0x77b8);
+            AppendCurveSampleRef(arg0, row3 - 0x7790);
+            AppendCurveSampleRef(arg0, row3 - 0x7768);
+            AppendCurveSampleRef(arg0, row3 - 0x7740);
             break;
         case 5:                                     /* switch 3 */
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x33c0);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x3410);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x3370);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x33e8);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x3348);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x3398);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x3320);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x32f8);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x32d0);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x32a8);
+            AppendCurveSampleRef(arg0, row3 - 0x33c0);
+            AppendCurveSampleRef(arg0, row3 - 0x3410);
+            AppendCurveSampleRef(arg0, row3 - 0x3370);
+            AppendCurveSampleRef(arg0, row3 - 0x33e8);
+            AppendCurveSampleRef(arg0, row3 - 0x3348);
+            AppendCurveSampleRef(arg0, row3 - 0x3398);
+            AppendCurveSampleRef(arg0, row3 - 0x3320);
+            AppendCurveSampleRef(arg0, row3 - 0x32f8);
+            AppendCurveSampleRef(arg0, row3 - 0x32d0);
+            AppendCurveSampleRef(arg0, row3 - 0x32a8);
             break;
         }
         arg0->scaleX = local[language * 2];
@@ -559,81 +559,81 @@ void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
         arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 4; irregular */
         case 0:                                     /* switch 4 */
-            MaybeAppendCurveSampleRef(arg0, row3 - 0xd4);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0xac);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x84);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x5c);
-            MaybeAppendCurveSampleRef(arg0, row3 - 0x34);
+            AppendCurveSampleRef(arg0, row3 - 0xd4);
+            AppendCurveSampleRef(arg0, row3 - 0xac);
+            AppendCurveSampleRef(arg0, row3 - 0x84);
+            AppendCurveSampleRef(arg0, row3 - 0x5c);
+            AppendCurveSampleRef(arg0, row3 - 0x34);
             arg0->scaleX = 72.0f;
             arg0->scaleY = 72.0f;
             arg0->unk10 = 320.0f;
             arg0->unk14 = 240.0f;
             break;
         case 1:                                     /* switch 4 */
-            MaybeAppendCurveSampleRef(arg0, row3 + 0x3bc4);
-            MaybeAppendCurveSampleRef(arg0, row3 + 0x3bec);
-            MaybeAppendCurveSampleRef(arg0, row3 + 0x3c14);
-            MaybeAppendCurveSampleRef(arg0, row3 + 0x3c3c);
-            MaybeAppendCurveSampleRef(arg0, row3 + 0x3c64);
-            MaybeAppendCurveSampleRef(arg0, row3 + 0x3c8c);
+            AppendCurveSampleRef(arg0, row3 + 0x3bc4);
+            AppendCurveSampleRef(arg0, row3 + 0x3bec);
+            AppendCurveSampleRef(arg0, row3 + 0x3c14);
+            AppendCurveSampleRef(arg0, row3 + 0x3c3c);
+            AppendCurveSampleRef(arg0, row3 + 0x3c64);
+            AppendCurveSampleRef(arg0, row3 + 0x3c8c);
             arg0->scaleX = 72.0f;
             arg0->scaleY = 72.0f;
             arg0->unk10 = 320.0f;
             arg0->unk14 = 240.0f;
             break;
         case 2:                                     /* switch 4 */
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x7334);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x730c);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x72e4);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x72bc);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x7294);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x726c);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x7244);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0x721c);
+            AppendCurveSampleRef(arg0, row4 - 0x7334);
+            AppendCurveSampleRef(arg0, row4 - 0x730c);
+            AppendCurveSampleRef(arg0, row4 - 0x72e4);
+            AppendCurveSampleRef(arg0, row4 - 0x72bc);
+            AppendCurveSampleRef(arg0, row4 - 0x7294);
+            AppendCurveSampleRef(arg0, row4 - 0x726c);
+            AppendCurveSampleRef(arg0, row4 - 0x7244);
+            AppendCurveSampleRef(arg0, row4 - 0x721c);
             arg0->scaleX = 72.0f;
             arg0->scaleY = 72.0f;
             arg0->unk10 = 320.0f;
             arg0->unk14 = 240.0f;
             break;
         case 3:                                     /* switch 4 */
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xd94);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xd6c);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xd44);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xd1c);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xcf4);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xccc);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xca4);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xc7c);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xc54);
-            MaybeAppendCurveSampleRef(arg0, row4 - 0xc2c);
+            AppendCurveSampleRef(arg0, row4 - 0xd94);
+            AppendCurveSampleRef(arg0, row4 - 0xd6c);
+            AppendCurveSampleRef(arg0, row4 - 0xd44);
+            AppendCurveSampleRef(arg0, row4 - 0xd1c);
+            AppendCurveSampleRef(arg0, row4 - 0xcf4);
+            AppendCurveSampleRef(arg0, row4 - 0xccc);
+            AppendCurveSampleRef(arg0, row4 - 0xca4);
+            AppendCurveSampleRef(arg0, row4 - 0xc7c);
+            AppendCurveSampleRef(arg0, row4 - 0xc54);
+            AppendCurveSampleRef(arg0, row4 - 0xc2c);
             arg0->scaleX = local[language * 2];
             arg0->scaleY = local[language * 2 + 1];
             arg0->unk10 = 320.0f;
             arg0->unk14 = 240.0f;
             break;
         case 4:                                     /* switch 4 */
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x4414);
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x443c);
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x4464);
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x448c);
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x44b4);
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x44dc);
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x4504);
-            MaybeAppendCurveSampleRef(arg0, row4 + 0x452c);
+            AppendCurveSampleRef(arg0, row4 + 0x4414);
+            AppendCurveSampleRef(arg0, row4 + 0x443c);
+            AppendCurveSampleRef(arg0, row4 + 0x4464);
+            AppendCurveSampleRef(arg0, row4 + 0x448c);
+            AppendCurveSampleRef(arg0, row4 + 0x44b4);
+            AppendCurveSampleRef(arg0, row4 + 0x44dc);
+            AppendCurveSampleRef(arg0, row4 + 0x4504);
+            AppendCurveSampleRef(arg0, row4 + 0x452c);
             arg0->scaleX = local[language * 2];
             arg0->scaleY = local[language * 2 + 1];
             arg0->unk10 = 320.0f;
             arg0->unk14 = 240.0f;
             break;
         case 5:                                     /* switch 4 */
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x6a94);
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x6a6c);
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x6a44);
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x6a1c);
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x69f4);
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x69cc);
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x69a4);
-            MaybeAppendCurveSampleRef(arg0, row5 - 0x697c);
+            AppendCurveSampleRef(arg0, row5 - 0x6a94);
+            AppendCurveSampleRef(arg0, row5 - 0x6a6c);
+            AppendCurveSampleRef(arg0, row5 - 0x6a44);
+            AppendCurveSampleRef(arg0, row5 - 0x6a1c);
+            AppendCurveSampleRef(arg0, row5 - 0x69f4);
+            AppendCurveSampleRef(arg0, row5 - 0x69cc);
+            AppendCurveSampleRef(arg0, row5 - 0x69a4);
+            AppendCurveSampleRef(arg0, row5 - 0x697c);
             arg0->scaleX = local[language * 2];
             arg0->scaleY = local[language * 2 + 1];
             arg0->unk10 = 320.0f;
@@ -655,8 +655,8 @@ block_54:
                 arg0->capacity = 0x19;
                 arg0->scaleY = 1.0f;
                 arg0->scaleX = 1.0f;
-                MaybeAppendCurveSampleRef(arg0, row0 + 0xb2c);
-                MaybeAppendCurveSampleRef(arg0, row0 + 0xb54);
+                AppendCurveSampleRef(arg0, row0 + 0xb2c);
+                AppendCurveSampleRef(arg0, row0 + 0xb54);
                 arg0->scaleX = 128.0f;
                 arg0->scaleY = 112.0f;
                 arg0->unk10 = 320.0f;
@@ -667,7 +667,7 @@ block_54:
             arg0->capacity = 0x19;
             arg0->scaleY = 1.0f;
             arg0->scaleX = 1.0f;
-            MaybeAppendCurveSampleRef(arg0, row0 + 0x1128);
+            AppendCurveSampleRef(arg0, row0 + 0x1128);
             arg0->scaleX = 128.0f;
             arg0->scaleY = 112.0f;
             arg0->unk10 = 320.0f;
@@ -685,379 +685,379 @@ block_54:
         arg0->scaleX = 1.0f;
         switch (language) {                         /* switch 5; irregular */
         case 0:                                     /* switch 5 */
-            MaybeAppendCurveSampleRef(arg0, row5 + 0x2e5c);
-            MaybeAppendCurveSampleRef(arg0, row5 + 0x2e84);
-            MaybeAppendCurveSampleRef(arg0, row5 + 0x2eac);
-            MaybeAppendCurveSampleRef(arg0, row5 + 0x2ed4);
+            AppendCurveSampleRef(arg0, row5 + 0x2e5c);
+            AppendCurveSampleRef(arg0, row5 + 0x2e84);
+            AppendCurveSampleRef(arg0, row5 + 0x2eac);
+            AppendCurveSampleRef(arg0, row5 + 0x2ed4);
             break;
         case 1:                                     /* switch 5 */
             if (arg2 != 0) {
-                MaybeAppendCurveSampleRef(arg0, row5 + 0xfc8);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0xfa0);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0xf78);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0xed8);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0xf00);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0xf28);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0xf50);
+                AppendCurveSampleRef(arg0, row5 + 0xfc8);
+                AppendCurveSampleRef(arg0, row5 + 0xfa0);
+                AppendCurveSampleRef(arg0, row5 + 0xf78);
+                AppendCurveSampleRef(arg0, row5 + 0xed8);
+                AppendCurveSampleRef(arg0, row5 + 0xf00);
+                AppendCurveSampleRef(arg0, row5 + 0xf28);
+                AppendCurveSampleRef(arg0, row5 + 0xf50);
             } else {
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x750);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x7f0);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x7c8);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x7a0);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x778);
+                AppendCurveSampleRef(arg0, row5 - 0x750);
+                AppendCurveSampleRef(arg0, row5 - 0x7f0);
+                AppendCurveSampleRef(arg0, row5 - 0x7c8);
+                AppendCurveSampleRef(arg0, row5 - 0x7a0);
+                AppendCurveSampleRef(arg0, row5 - 0x778);
             }
             break;
         case 2:                                     /* switch 5 */
             if (arg2 != 0) {
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xacc);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xaf4);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xb1c);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xb44);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xbe4);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xbbc);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xb94);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0xb6c);
+                AppendCurveSampleRef(arg0, row6 - 0xacc);
+                AppendCurveSampleRef(arg0, row6 - 0xaf4);
+                AppendCurveSampleRef(arg0, row6 - 0xb1c);
+                AppendCurveSampleRef(arg0, row6 - 0xb44);
+                AppendCurveSampleRef(arg0, row6 - 0xbe4);
+                AppendCurveSampleRef(arg0, row6 - 0xbbc);
+                AppendCurveSampleRef(arg0, row6 - 0xb94);
+                AppendCurveSampleRef(arg0, row6 - 0xb6c);
             } else {
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x808);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x768);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x790);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x7b8);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x7e0);
+                AppendCurveSampleRef(arg0, row6 + 0x808);
+                AppendCurveSampleRef(arg0, row6 + 0x768);
+                AppendCurveSampleRef(arg0, row6 + 0x790);
+                AppendCurveSampleRef(arg0, row6 + 0x7b8);
+                AppendCurveSampleRef(arg0, row6 + 0x7e0);
             }
             break;
         case 3:                                     /* switch 5 */
             if (arg2 != 0) {
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x7088);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x7060);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x7038);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x7010);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x6fe8);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x6f48);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x6f70);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x6f98);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x6fc0);
+                AppendCurveSampleRef(arg0, row6 + 0x7088);
+                AppendCurveSampleRef(arg0, row6 + 0x7060);
+                AppendCurveSampleRef(arg0, row6 + 0x7038);
+                AppendCurveSampleRef(arg0, row6 + 0x7010);
+                AppendCurveSampleRef(arg0, row6 + 0x6fe8);
+                AppendCurveSampleRef(arg0, row6 + 0x6f48);
+                AppendCurveSampleRef(arg0, row6 + 0x6f70);
+                AppendCurveSampleRef(arg0, row6 + 0x6f98);
+                AppendCurveSampleRef(arg0, row6 + 0x6fc0);
             } else {
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x4efc);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x4e5c);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x4e84);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x4eac);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x4ed4);
+                AppendCurveSampleRef(arg0, row6 + 0x4efc);
+                AppendCurveSampleRef(arg0, row6 + 0x4e5c);
+                AppendCurveSampleRef(arg0, row6 + 0x4e84);
+                AppendCurveSampleRef(arg0, row6 + 0x4eac);
+                AppendCurveSampleRef(arg0, row6 + 0x4ed4);
             }
             break;
         case 4:                                     /* switch 5 */
             if (arg2 != 0) {
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x78e0);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x7908);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x79a8);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x7980);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x7958);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x7930);
+                AppendCurveSampleRef(arg0, row7 - 0x78e0);
+                AppendCurveSampleRef(arg0, row7 - 0x7908);
+                AppendCurveSampleRef(arg0, row7 - 0x79a8);
+                AppendCurveSampleRef(arg0, row7 - 0x7980);
+                AppendCurveSampleRef(arg0, row7 - 0x7958);
+                AppendCurveSampleRef(arg0, row7 - 0x7930);
             } else {
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x660c);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x66ac);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x6684);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x665c);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0x6634);
+                AppendCurveSampleRef(arg0, row7 - 0x660c);
+                AppendCurveSampleRef(arg0, row7 - 0x66ac);
+                AppendCurveSampleRef(arg0, row7 - 0x6684);
+                AppendCurveSampleRef(arg0, row7 - 0x665c);
+                AppendCurveSampleRef(arg0, row7 - 0x6634);
             }
             break;
         case 5:                                     /* switch 5 */
             if (arg2 != 0) {
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x900);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x8d8);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x838);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x860);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x888);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x8b0);
+                AppendCurveSampleRef(arg0, row7 + 0x900);
+                AppendCurveSampleRef(arg0, row7 + 0x8d8);
+                AppendCurveSampleRef(arg0, row7 + 0x838);
+                AppendCurveSampleRef(arg0, row7 + 0x860);
+                AppendCurveSampleRef(arg0, row7 + 0x888);
+                AppendCurveSampleRef(arg0, row7 + 0x8b0);
             } else {
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x750);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x7f0);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x7c8);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x7a0);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x778);
+                AppendCurveSampleRef(arg0, row5 - 0x750);
+                AppendCurveSampleRef(arg0, row5 - 0x7f0);
+                AppendCurveSampleRef(arg0, row5 - 0x7c8);
+                AppendCurveSampleRef(arg0, row5 - 0x7a0);
+                AppendCurveSampleRef(arg0, row5 - 0x778);
             }
             break;
         }
         switch ((s32) arg1) {                       /* switch 6; irregular */
         case 10:                                    /* switch 6 */
             if (language == 0) {
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x5328);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x5300);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x52d8);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x52b0);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x5288);
+                AppendCurveSampleRef(arg0, row5 - 0x5328);
+                AppendCurveSampleRef(arg0, row5 - 0x5300);
+                AppendCurveSampleRef(arg0, row5 - 0x52d8);
+                AppendCurveSampleRef(arg0, row5 - 0x52b0);
+                AppendCurveSampleRef(arg0, row5 - 0x5288);
             } else if (language > 0 && language < 6) {
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x12f8);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x1320);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x12d0);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x12a8);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x1280);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x1258);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x1230);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x1208);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x11e0);
-                MaybeAppendCurveSampleRef(arg0, row5 - 0x11b8);
+                AppendCurveSampleRef(arg0, row5 - 0x12f8);
+                AppendCurveSampleRef(arg0, row5 - 0x1320);
+                AppendCurveSampleRef(arg0, row5 - 0x12d0);
+                AppendCurveSampleRef(arg0, row5 - 0x12a8);
+                AppendCurveSampleRef(arg0, row5 - 0x1280);
+                AppendCurveSampleRef(arg0, row5 - 0x1258);
+                AppendCurveSampleRef(arg0, row5 - 0x1230);
+                AppendCurveSampleRef(arg0, row5 - 0x1208);
+                AppendCurveSampleRef(arg0, row5 - 0x11e0);
+                AppendCurveSampleRef(arg0, row5 - 0x11b8);
             }
             break;
         case 11:                                    /* switch 6 */
             switch (language) {                     /* switch 7; irregular */
             case 0:                                 /* switch 7 */
-                MaybeAppendCurveSampleRef(arg0, row5 + 0x2efc);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0x2f24);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0x2f4c);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0x2f74);
-                MaybeAppendCurveSampleRef(arg0, row5 + 0x2f9c);
+                AppendCurveSampleRef(arg0, row5 + 0x2efc);
+                AppendCurveSampleRef(arg0, row5 + 0x2f24);
+                AppendCurveSampleRef(arg0, row5 + 0x2f4c);
+                AppendCurveSampleRef(arg0, row5 + 0x2f74);
+                AppendCurveSampleRef(arg0, row5 + 0x2f9c);
                 break;
             case 4:                                 /* switch 7 */
             case 1:                                 /* switch 7 */
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7f4c);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7f74);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7f24);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7efc);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7ed4);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7eac);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7e84);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7e5c);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7e34);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7e0c);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7de4);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7dbc);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7d94);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x7d6c);
+                AppendCurveSampleRef(arg0, row6 - 0x7f4c);
+                AppendCurveSampleRef(arg0, row6 - 0x7f74);
+                AppendCurveSampleRef(arg0, row6 - 0x7f24);
+                AppendCurveSampleRef(arg0, row6 - 0x7efc);
+                AppendCurveSampleRef(arg0, row6 - 0x7ed4);
+                AppendCurveSampleRef(arg0, row6 - 0x7eac);
+                AppendCurveSampleRef(arg0, row6 - 0x7e84);
+                AppendCurveSampleRef(arg0, row6 - 0x7e5c);
+                AppendCurveSampleRef(arg0, row6 - 0x7e34);
+                AppendCurveSampleRef(arg0, row6 - 0x7e0c);
+                AppendCurveSampleRef(arg0, row6 - 0x7de4);
+                AppendCurveSampleRef(arg0, row6 - 0x7dbc);
+                AppendCurveSampleRef(arg0, row6 - 0x7d94);
+                AppendCurveSampleRef(arg0, row6 - 0x7d6c);
                 break;
             case 2:                                 /* switch 7 */
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2700);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2728);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x26d8);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x26b0);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2688);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2660);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2638);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2610);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x25e8);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x25c0);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2598);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2570);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2548);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x2520);
-                MaybeAppendCurveSampleRef(arg0, row6 - 0x24f8);
+                AppendCurveSampleRef(arg0, row6 - 0x2700);
+                AppendCurveSampleRef(arg0, row6 - 0x2728);
+                AppendCurveSampleRef(arg0, row6 - 0x26d8);
+                AppendCurveSampleRef(arg0, row6 - 0x26b0);
+                AppendCurveSampleRef(arg0, row6 - 0x2688);
+                AppendCurveSampleRef(arg0, row6 - 0x2660);
+                AppendCurveSampleRef(arg0, row6 - 0x2638);
+                AppendCurveSampleRef(arg0, row6 - 0x2610);
+                AppendCurveSampleRef(arg0, row6 - 0x25e8);
+                AppendCurveSampleRef(arg0, row6 - 0x25c0);
+                AppendCurveSampleRef(arg0, row6 - 0x2598);
+                AppendCurveSampleRef(arg0, row6 - 0x2570);
+                AppendCurveSampleRef(arg0, row6 - 0x2548);
+                AppendCurveSampleRef(arg0, row6 - 0x2520);
+                AppendCurveSampleRef(arg0, row6 - 0x24f8);
                 break;
             case 3:                                 /* switch 7 */
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3a60);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3a88);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3ab0);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3ad8);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3b00);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3b28);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3b50);
-                MaybeAppendCurveSampleRef(arg0, row6 + 0x3b78);
+                AppendCurveSampleRef(arg0, row6 + 0x3a60);
+                AppendCurveSampleRef(arg0, row6 + 0x3a88);
+                AppendCurveSampleRef(arg0, row6 + 0x3ab0);
+                AppendCurveSampleRef(arg0, row6 + 0x3ad8);
+                AppendCurveSampleRef(arg0, row6 + 0x3b00);
+                AppendCurveSampleRef(arg0, row6 + 0x3b28);
+                AppendCurveSampleRef(arg0, row6 + 0x3b50);
+                AppendCurveSampleRef(arg0, row6 + 0x3b78);
                 break;
             case 5:                                 /* switch 7 */
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xfa0);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xfc8);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xf78);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xf50);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xf28);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xf00);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xed8);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xeb0);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xe88);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xe60);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xe38);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xe10);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xde8);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xdc0);
-                MaybeAppendCurveSampleRef(arg0, row7 - 0xd98);
+                AppendCurveSampleRef(arg0, row7 - 0xfa0);
+                AppendCurveSampleRef(arg0, row7 - 0xfc8);
+                AppendCurveSampleRef(arg0, row7 - 0xf78);
+                AppendCurveSampleRef(arg0, row7 - 0xf50);
+                AppendCurveSampleRef(arg0, row7 - 0xf28);
+                AppendCurveSampleRef(arg0, row7 - 0xf00);
+                AppendCurveSampleRef(arg0, row7 - 0xed8);
+                AppendCurveSampleRef(arg0, row7 - 0xeb0);
+                AppendCurveSampleRef(arg0, row7 - 0xe88);
+                AppendCurveSampleRef(arg0, row7 - 0xe60);
+                AppendCurveSampleRef(arg0, row7 - 0xe38);
+                AppendCurveSampleRef(arg0, row7 - 0xe10);
+                AppendCurveSampleRef(arg0, row7 - 0xde8);
+                AppendCurveSampleRef(arg0, row7 - 0xdc0);
+                AppendCurveSampleRef(arg0, row7 - 0xd98);
                 break;
             }
             break;
         case 13:                                    /* switch 6 */
             switch (language) {                     /* switch 8; irregular */
             case 0:                                 /* switch 8 */
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x23a0);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x23c8);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x23f0);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x2418);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x2440);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x2468);
+                AppendCurveSampleRef(arg0, row7 + 0x23a0);
+                AppendCurveSampleRef(arg0, row7 + 0x23c8);
+                AppendCurveSampleRef(arg0, row7 + 0x23f0);
+                AppendCurveSampleRef(arg0, row7 + 0x2418);
+                AppendCurveSampleRef(arg0, row7 + 0x2440);
+                AppendCurveSampleRef(arg0, row7 + 0x2468);
                 break;
             case 4:                                 /* switch 8 */
             case 1:                                 /* switch 8 */
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7ad4);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7aac);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7afc);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7b24);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7b4c);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7b74);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7b9c);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7bc4);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7bec);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7c14);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7c3c);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7c64);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7c8c);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7cb4);
-                MaybeAppendCurveSampleRef(arg0, row7 + 0x7cdc);
+                AppendCurveSampleRef(arg0, row7 + 0x7ad4);
+                AppendCurveSampleRef(arg0, row7 + 0x7aac);
+                AppendCurveSampleRef(arg0, row7 + 0x7afc);
+                AppendCurveSampleRef(arg0, row7 + 0x7b24);
+                AppendCurveSampleRef(arg0, row7 + 0x7b4c);
+                AppendCurveSampleRef(arg0, row7 + 0x7b74);
+                AppendCurveSampleRef(arg0, row7 + 0x7b9c);
+                AppendCurveSampleRef(arg0, row7 + 0x7bc4);
+                AppendCurveSampleRef(arg0, row7 + 0x7bec);
+                AppendCurveSampleRef(arg0, row7 + 0x7c14);
+                AppendCurveSampleRef(arg0, row7 + 0x7c3c);
+                AppendCurveSampleRef(arg0, row7 + 0x7c64);
+                AppendCurveSampleRef(arg0, row7 + 0x7c8c);
+                AppendCurveSampleRef(arg0, row7 + 0x7cb4);
+                AppendCurveSampleRef(arg0, row7 + 0x7cdc);
                 break;
             case 2:                                 /* switch 8 */
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x26e0);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2708);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x26b8);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2690);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2668);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2640);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2618);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x25f0);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x24b0);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x25c8);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x25a0);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2578);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2550);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2528);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x2500);
-                MaybeAppendCurveSampleRef(arg0, row8 - 0x24d8);
+                AppendCurveSampleRef(arg0, row8 - 0x26e0);
+                AppendCurveSampleRef(arg0, row8 - 0x2708);
+                AppendCurveSampleRef(arg0, row8 - 0x26b8);
+                AppendCurveSampleRef(arg0, row8 - 0x2690);
+                AppendCurveSampleRef(arg0, row8 - 0x2668);
+                AppendCurveSampleRef(arg0, row8 - 0x2640);
+                AppendCurveSampleRef(arg0, row8 - 0x2618);
+                AppendCurveSampleRef(arg0, row8 - 0x25f0);
+                AppendCurveSampleRef(arg0, row8 - 0x24b0);
+                AppendCurveSampleRef(arg0, row8 - 0x25c8);
+                AppendCurveSampleRef(arg0, row8 - 0x25a0);
+                AppendCurveSampleRef(arg0, row8 - 0x2578);
+                AppendCurveSampleRef(arg0, row8 - 0x2550);
+                AppendCurveSampleRef(arg0, row8 - 0x2528);
+                AppendCurveSampleRef(arg0, row8 - 0x2500);
+                AppendCurveSampleRef(arg0, row8 - 0x24d8);
                 break;
             case 3:                                 /* switch 8 */
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x1458);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x1430);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x1480);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x14a8);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x14d0);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x14f8);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x1520);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x1548);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x1570);
+                AppendCurveSampleRef(arg0, row8 + 0x1458);
+                AppendCurveSampleRef(arg0, row8 + 0x1430);
+                AppendCurveSampleRef(arg0, row8 + 0x1480);
+                AppendCurveSampleRef(arg0, row8 + 0x14a8);
+                AppendCurveSampleRef(arg0, row8 + 0x14d0);
+                AppendCurveSampleRef(arg0, row8 + 0x14f8);
+                AppendCurveSampleRef(arg0, row8 + 0x1520);
+                AppendCurveSampleRef(arg0, row8 + 0x1548);
+                AppendCurveSampleRef(arg0, row8 + 0x1570);
                 break;
             case 5:                                 /* switch 8 */
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x639c);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x6374);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x63c4);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x63ec);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x6414);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x643c);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x6464);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x648c);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x65cc);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x64b4);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x64dc);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x6504);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x652c);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x6554);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x657c);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x65a4);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x65f4);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x661c);
-                MaybeAppendCurveSampleRef(arg0, row8 + 0x6644);
+                AppendCurveSampleRef(arg0, row8 + 0x639c);
+                AppendCurveSampleRef(arg0, row8 + 0x6374);
+                AppendCurveSampleRef(arg0, row8 + 0x63c4);
+                AppendCurveSampleRef(arg0, row8 + 0x63ec);
+                AppendCurveSampleRef(arg0, row8 + 0x6414);
+                AppendCurveSampleRef(arg0, row8 + 0x643c);
+                AppendCurveSampleRef(arg0, row8 + 0x6464);
+                AppendCurveSampleRef(arg0, row8 + 0x648c);
+                AppendCurveSampleRef(arg0, row8 + 0x65cc);
+                AppendCurveSampleRef(arg0, row8 + 0x64b4);
+                AppendCurveSampleRef(arg0, row8 + 0x64dc);
+                AppendCurveSampleRef(arg0, row8 + 0x6504);
+                AppendCurveSampleRef(arg0, row8 + 0x652c);
+                AppendCurveSampleRef(arg0, row8 + 0x6554);
+                AppendCurveSampleRef(arg0, row8 + 0x657c);
+                AppendCurveSampleRef(arg0, row8 + 0x65a4);
+                AppendCurveSampleRef(arg0, row8 + 0x65f4);
+                AppendCurveSampleRef(arg0, row8 + 0x661c);
+                AppendCurveSampleRef(arg0, row8 + 0x6644);
                 break;
             }
             break;
         case 12:                                    /* switch 6 */
             switch (language) {                     /* switch 9; irregular */
             case 0:                                 /* switch 9 */
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x75a8);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x7580);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x7558);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x7530);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x7508);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x74e0);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x74b8);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x7490);
+                AppendCurveSampleRef(arg0, row9 - 0x75a8);
+                AppendCurveSampleRef(arg0, row9 - 0x7580);
+                AppendCurveSampleRef(arg0, row9 - 0x7558);
+                AppendCurveSampleRef(arg0, row9 - 0x7530);
+                AppendCurveSampleRef(arg0, row9 - 0x7508);
+                AppendCurveSampleRef(arg0, row9 - 0x74e0);
+                AppendCurveSampleRef(arg0, row9 - 0x74b8);
+                AppendCurveSampleRef(arg0, row9 - 0x7490);
                 break;
             case 4:                                 /* switch 9 */
             case 1:                                 /* switch 9 */
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2378);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x23a0);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2350);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2328);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2300);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x22d8);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x22b0);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2288);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2260);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2238);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2210);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x21e8);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x21c0);
-                MaybeAppendCurveSampleRef(arg0, row9 - 0x2198);
+                AppendCurveSampleRef(arg0, row9 - 0x2378);
+                AppendCurveSampleRef(arg0, row9 - 0x23a0);
+                AppendCurveSampleRef(arg0, row9 - 0x2350);
+                AppendCurveSampleRef(arg0, row9 - 0x2328);
+                AppendCurveSampleRef(arg0, row9 - 0x2300);
+                AppendCurveSampleRef(arg0, row9 - 0x22d8);
+                AppendCurveSampleRef(arg0, row9 - 0x22b0);
+                AppendCurveSampleRef(arg0, row9 - 0x2288);
+                AppendCurveSampleRef(arg0, row9 - 0x2260);
+                AppendCurveSampleRef(arg0, row9 - 0x2238);
+                AppendCurveSampleRef(arg0, row9 - 0x2210);
+                AppendCurveSampleRef(arg0, row9 - 0x21e8);
+                AppendCurveSampleRef(arg0, row9 - 0x21c0);
+                AppendCurveSampleRef(arg0, row9 - 0x2198);
                 break;
             case 2:                                 /* switch 9 */
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x34d4);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x34ac);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x34fc);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x3524);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x354c);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x3574);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x359c);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x35c4);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x35ec);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x3614);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x363c);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x3664);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x368c);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x36b4);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x36dc);
+                AppendCurveSampleRef(arg0, row9 + 0x34d4);
+                AppendCurveSampleRef(arg0, row9 + 0x34ac);
+                AppendCurveSampleRef(arg0, row9 + 0x34fc);
+                AppendCurveSampleRef(arg0, row9 + 0x3524);
+                AppendCurveSampleRef(arg0, row9 + 0x354c);
+                AppendCurveSampleRef(arg0, row9 + 0x3574);
+                AppendCurveSampleRef(arg0, row9 + 0x359c);
+                AppendCurveSampleRef(arg0, row9 + 0x35c4);
+                AppendCurveSampleRef(arg0, row9 + 0x35ec);
+                AppendCurveSampleRef(arg0, row9 + 0x3614);
+                AppendCurveSampleRef(arg0, row9 + 0x363c);
+                AppendCurveSampleRef(arg0, row9 + 0x3664);
+                AppendCurveSampleRef(arg0, row9 + 0x368c);
+                AppendCurveSampleRef(arg0, row9 + 0x36b4);
+                AppendCurveSampleRef(arg0, row9 + 0x36dc);
                 break;
             case 3:                                 /* switch 9 */
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x6934);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x695c);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x6984);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x69ac);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x69d4);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x69fc);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x6a24);
-                MaybeAppendCurveSampleRef(arg0, row9 + 0x6a4c);
+                AppendCurveSampleRef(arg0, row9 + 0x6934);
+                AppendCurveSampleRef(arg0, row9 + 0x695c);
+                AppendCurveSampleRef(arg0, row9 + 0x6984);
+                AppendCurveSampleRef(arg0, row9 + 0x69ac);
+                AppendCurveSampleRef(arg0, row9 + 0x69d4);
+                AppendCurveSampleRef(arg0, row9 + 0x69fc);
+                AppendCurveSampleRef(arg0, row9 + 0x6a24);
+                AppendCurveSampleRef(arg0, row9 + 0x6a4c);
                 break;
             case 5:                                 /* switch 9 */
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3e08);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3e30);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3de0);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3db8);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3d90);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3d68);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3d40);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3f70);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3f48);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3f20);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3ef8);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3ed0);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3ea8);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3e80);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x3e58);
+                AppendCurveSampleRef(arg0, row10 - 0x3e08);
+                AppendCurveSampleRef(arg0, row10 - 0x3e30);
+                AppendCurveSampleRef(arg0, row10 - 0x3de0);
+                AppendCurveSampleRef(arg0, row10 - 0x3db8);
+                AppendCurveSampleRef(arg0, row10 - 0x3d90);
+                AppendCurveSampleRef(arg0, row10 - 0x3d68);
+                AppendCurveSampleRef(arg0, row10 - 0x3d40);
+                AppendCurveSampleRef(arg0, row10 - 0x3f70);
+                AppendCurveSampleRef(arg0, row10 - 0x3f48);
+                AppendCurveSampleRef(arg0, row10 - 0x3f20);
+                AppendCurveSampleRef(arg0, row10 - 0x3ef8);
+                AppendCurveSampleRef(arg0, row10 - 0x3ed0);
+                AppendCurveSampleRef(arg0, row10 - 0x3ea8);
+                AppendCurveSampleRef(arg0, row10 - 0x3e80);
+                AppendCurveSampleRef(arg0, row10 - 0x3e58);
                 break;
             }
             break;
         case 14:                                    /* switch 6 */
             switch (language) {                     /* switch 10; irregular */
             case 0:                                 /* switch 10 */
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x1430);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x1408);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x13e0);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x13b8);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x1390);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x1368);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x1340);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x1318);
-                MaybeAppendCurveSampleRef(arg0, row10 - 0x12f0);
+                AppendCurveSampleRef(arg0, row10 - 0x1430);
+                AppendCurveSampleRef(arg0, row10 - 0x1408);
+                AppendCurveSampleRef(arg0, row10 - 0x13e0);
+                AppendCurveSampleRef(arg0, row10 - 0x13b8);
+                AppendCurveSampleRef(arg0, row10 - 0x1390);
+                AppendCurveSampleRef(arg0, row10 - 0x1368);
+                AppendCurveSampleRef(arg0, row10 - 0x1340);
+                AppendCurveSampleRef(arg0, row10 - 0x1318);
+                AppendCurveSampleRef(arg0, row10 - 0x12f0);
                 break;
             default:                                /* switch 10 */
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x2618);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x25f0);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x2640);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x2668);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x2690);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x26b8);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x26e0);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x2708);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x2730);
+                AppendCurveSampleRef(arg0, row10 + 0x2618);
+                AppendCurveSampleRef(arg0, row10 + 0x25f0);
+                AppendCurveSampleRef(arg0, row10 + 0x2640);
+                AppendCurveSampleRef(arg0, row10 + 0x2668);
+                AppendCurveSampleRef(arg0, row10 + 0x2690);
+                AppendCurveSampleRef(arg0, row10 + 0x26b8);
+                AppendCurveSampleRef(arg0, row10 + 0x26e0);
+                AppendCurveSampleRef(arg0, row10 + 0x2708);
+                AppendCurveSampleRef(arg0, row10 + 0x2730);
                 break;
             case 5:                                 /* switch 10 */
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x5988);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x59b0);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x59d8);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x5a00);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x5a28);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x5a50);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x5a78);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x5aa0);
+                AppendCurveSampleRef(arg0, row10 + 0x5988);
+                AppendCurveSampleRef(arg0, row10 + 0x59b0);
+                AppendCurveSampleRef(arg0, row10 + 0x59d8);
+                AppendCurveSampleRef(arg0, row10 + 0x5a00);
+                AppendCurveSampleRef(arg0, row10 + 0x5a28);
+                AppendCurveSampleRef(arg0, row10 + 0x5a50);
+                AppendCurveSampleRef(arg0, row10 + 0x5a78);
+                AppendCurveSampleRef(arg0, row10 + 0x5aa0);
                 break;
             }
             break;
@@ -1072,7 +1072,7 @@ block_54:
         arg0->capacity = 0x19;
         arg0->scaleY = 1.0f;
         arg0->scaleX = 1.0f;
-        MaybeAppendCurveSampleRef(arg0, row10 + 0x5d30);
+        AppendCurveSampleRef(arg0, row10 + 0x5d30);
         arg0->scaleX = 168.0f;
         arg0->scaleY = 72.0f;
         arg0->unk10 = 0.0f;
@@ -1083,7 +1083,7 @@ block_54:
         arg0->capacity = 0x19;
         arg0->scaleY = 1.0f;
         arg0->scaleX = 1.0f;
-        MaybeAppendCurveSampleRef(arg0, row10 + 0x6070);
+        AppendCurveSampleRef(arg0, row10 + 0x6070);
         arg0->scaleX = 216.0f;
         arg0->scaleY = 72.0f;
         arg0->unk10 = 0.0f;
@@ -1094,7 +1094,7 @@ block_54:
         arg0->capacity = 0x19;
         arg0->scaleY = 1.0f;
         arg0->scaleX = 1.0f;
-        MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
+        AppendCurveSampleRef(arg0, row10 + 0x63dc);
         arg0->scaleX = 120.0f;
         arg0->scaleY = 72.0f;
         arg0->unk10 = 0.0f;
@@ -1105,7 +1105,7 @@ block_54:
         arg0->capacity = 0x19;
         arg0->scaleY = 1.0f;
         arg0->scaleX = 1.0f;
-        MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
+        AppendCurveSampleRef(arg0, row10 + 0x63dc);
         arg0->scaleX = 150.0f;
         arg0->scaleY = 72.0f;
         arg0->unk10 = 0.0f;
@@ -1116,7 +1116,7 @@ block_54:
         arg0->capacity = 0x19;
         arg0->scaleY = 1.0f;
         arg0->scaleX = 1.0f;
-        MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
+        AppendCurveSampleRef(arg0, row10 + 0x63dc);
         arg0->scaleX = 136.0f;
         arg0->scaleY = 72.0f;
         arg0->unk10 = 0.0f;
@@ -1127,7 +1127,7 @@ block_54:
         arg0->capacity = 0x19;
         arg0->scaleY = 1.0f;
         arg0->scaleX = 1.0f;
-        MaybeAppendCurveSampleRef(arg0, row10 + 0x63dc);
+        AppendCurveSampleRef(arg0, row10 + 0x63dc);
         arg0->scaleX = 136.0f;
         arg0->scaleY = 72.0f;
         arg0->unk10 = 0.0f;
@@ -1146,298 +1146,298 @@ block_54:
         case 21:                                    /* switch 11 */
             switch (language) {                     /* switch 12; irregular */
             case 0:                                 /* switch 12 */
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x32bc);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x3294);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x326c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x3244);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x321c);
+                AppendCurveSampleRef(arg0, row11 - 0x32bc);
+                AppendCurveSampleRef(arg0, row11 - 0x3294);
+                AppendCurveSampleRef(arg0, row11 - 0x326c);
+                AppendCurveSampleRef(arg0, row11 - 0x3244);
+                AppendCurveSampleRef(arg0, row11 - 0x321c);
                 break;
             default:                                /* switch 12 */
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x14bc);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x1494);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x146c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x1444);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x141c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x13f4);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x13cc);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x13a4);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x137c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x1354);
+                AppendCurveSampleRef(arg0, row11 - 0x14bc);
+                AppendCurveSampleRef(arg0, row11 - 0x1494);
+                AppendCurveSampleRef(arg0, row11 - 0x146c);
+                AppendCurveSampleRef(arg0, row11 - 0x1444);
+                AppendCurveSampleRef(arg0, row11 - 0x141c);
+                AppendCurveSampleRef(arg0, row11 - 0x13f4);
+                AppendCurveSampleRef(arg0, row11 - 0x13cc);
+                AppendCurveSampleRef(arg0, row11 - 0x13a4);
+                AppendCurveSampleRef(arg0, row11 - 0x137c);
+                AppendCurveSampleRef(arg0, row11 - 0x1354);
                 break;
             case 5:                                 /* switch 12 */
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x14bc);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x1494);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x146c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x1444);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x141c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x13f4);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x13cc);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x13a4);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x137c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x1354);
+                AppendCurveSampleRef(arg0, row11 - 0x14bc);
+                AppendCurveSampleRef(arg0, row11 - 0x1494);
+                AppendCurveSampleRef(arg0, row11 - 0x146c);
+                AppendCurveSampleRef(arg0, row11 - 0x1444);
+                AppendCurveSampleRef(arg0, row11 - 0x141c);
+                AppendCurveSampleRef(arg0, row11 - 0x13f4);
+                AppendCurveSampleRef(arg0, row11 - 0x13cc);
+                AppendCurveSampleRef(arg0, row11 - 0x13a4);
+                AppendCurveSampleRef(arg0, row11 - 0x137c);
+                AppendCurveSampleRef(arg0, row11 - 0x1354);
                 break;
             }
             break;
         case 22:                                    /* switch 11 */
             switch (language) {                     /* switch 13; irregular */
             case 0:                                 /* switch 13 */
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x4220);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x41f8);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x41d0);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x41a8);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x4180);
+                AppendCurveSampleRef(arg0, row11 - 0x4220);
+                AppendCurveSampleRef(arg0, row11 - 0x41f8);
+                AppendCurveSampleRef(arg0, row11 - 0x41d0);
+                AppendCurveSampleRef(arg0, row11 - 0x41a8);
+                AppendCurveSampleRef(arg0, row11 - 0x4180);
                 break;
             case 4:                                 /* switch 13 */
             case 1:                                 /* switch 13 */
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x174c);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x17c4);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x15bc);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x15e4);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x160c);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x1634);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x165c);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x1684);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x16ac);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x16d4);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x16fc);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x1724);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x1774);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x179c);
+                AppendCurveSampleRef(arg0, row11 + 0x174c);
+                AppendCurveSampleRef(arg0, row11 + 0x17c4);
+                AppendCurveSampleRef(arg0, row11 + 0x15bc);
+                AppendCurveSampleRef(arg0, row11 + 0x15e4);
+                AppendCurveSampleRef(arg0, row11 + 0x160c);
+                AppendCurveSampleRef(arg0, row11 + 0x1634);
+                AppendCurveSampleRef(arg0, row11 + 0x165c);
+                AppendCurveSampleRef(arg0, row11 + 0x1684);
+                AppendCurveSampleRef(arg0, row11 + 0x16ac);
+                AppendCurveSampleRef(arg0, row11 + 0x16d4);
+                AppendCurveSampleRef(arg0, row11 + 0x16fc);
+                AppendCurveSampleRef(arg0, row11 + 0x1724);
+                AppendCurveSampleRef(arg0, row11 + 0x1774);
+                AppendCurveSampleRef(arg0, row11 + 0x179c);
                 break;
             case 2:                                 /* switch 13 */
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x45b8);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4590);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4518);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4748);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4720);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x46f8);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4680);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x46a8);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4630);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4658);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x46d0);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4608);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x45e0);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4568);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x4540);
+                AppendCurveSampleRef(arg0, row12 - 0x45b8);
+                AppendCurveSampleRef(arg0, row12 - 0x4590);
+                AppendCurveSampleRef(arg0, row12 - 0x4518);
+                AppendCurveSampleRef(arg0, row12 - 0x4748);
+                AppendCurveSampleRef(arg0, row12 - 0x4720);
+                AppendCurveSampleRef(arg0, row12 - 0x46f8);
+                AppendCurveSampleRef(arg0, row12 - 0x4680);
+                AppendCurveSampleRef(arg0, row12 - 0x46a8);
+                AppendCurveSampleRef(arg0, row12 - 0x4630);
+                AppendCurveSampleRef(arg0, row12 - 0x4658);
+                AppendCurveSampleRef(arg0, row12 - 0x46d0);
+                AppendCurveSampleRef(arg0, row12 - 0x4608);
+                AppendCurveSampleRef(arg0, row12 - 0x45e0);
+                AppendCurveSampleRef(arg0, row12 - 0x4568);
+                AppendCurveSampleRef(arg0, row12 - 0x4540);
                 break;
             case 3:                                 /* switch 13 */
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x31dc);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x3204);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x322c);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x3254);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x327c);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x32a4);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x32cc);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x32f4);
+                AppendCurveSampleRef(arg0, row12 + 0x31dc);
+                AppendCurveSampleRef(arg0, row12 + 0x3204);
+                AppendCurveSampleRef(arg0, row12 + 0x322c);
+                AppendCurveSampleRef(arg0, row12 + 0x3254);
+                AppendCurveSampleRef(arg0, row12 + 0x327c);
+                AppendCurveSampleRef(arg0, row12 + 0x32a4);
+                AppendCurveSampleRef(arg0, row12 + 0x32cc);
+                AppendCurveSampleRef(arg0, row12 + 0x32f4);
                 break;
             case 5:                                 /* switch 13 */
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6b00);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6ad8);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6a60);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6c90);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6c68);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6c40);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6bc8);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6bf0);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6b78);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6ba0);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6c18);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6b50);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6b28);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6ab0);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x6a88);
+                AppendCurveSampleRef(arg0, row13 - 0x6b00);
+                AppendCurveSampleRef(arg0, row13 - 0x6ad8);
+                AppendCurveSampleRef(arg0, row13 - 0x6a60);
+                AppendCurveSampleRef(arg0, row13 - 0x6c90);
+                AppendCurveSampleRef(arg0, row13 - 0x6c68);
+                AppendCurveSampleRef(arg0, row13 - 0x6c40);
+                AppendCurveSampleRef(arg0, row13 - 0x6bc8);
+                AppendCurveSampleRef(arg0, row13 - 0x6bf0);
+                AppendCurveSampleRef(arg0, row13 - 0x6b78);
+                AppendCurveSampleRef(arg0, row13 - 0x6ba0);
+                AppendCurveSampleRef(arg0, row13 - 0x6c18);
+                AppendCurveSampleRef(arg0, row13 - 0x6b50);
+                AppendCurveSampleRef(arg0, row13 - 0x6b28);
+                AppendCurveSampleRef(arg0, row13 - 0x6ab0);
+                AppendCurveSampleRef(arg0, row13 - 0x6a88);
                 break;
             }
             break;
         case 23:                                    /* switch 11 */
             switch (language) {                     /* switch 14; irregular */
             case 0:                                 /* switch 14 */
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6db0);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6d88);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6d60);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6d38);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6d10);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6ce8);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6cc0);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x6c98);
+                AppendCurveSampleRef(arg0, row11 - 0x6db0);
+                AppendCurveSampleRef(arg0, row11 - 0x6d88);
+                AppendCurveSampleRef(arg0, row11 - 0x6d60);
+                AppendCurveSampleRef(arg0, row11 - 0x6d38);
+                AppendCurveSampleRef(arg0, row11 - 0x6d10);
+                AppendCurveSampleRef(arg0, row11 - 0x6ce8);
+                AppendCurveSampleRef(arg0, row11 - 0x6cc0);
+                AppendCurveSampleRef(arg0, row11 - 0x6c98);
                 break;
             case 4:                                 /* switch 14 */
             case 1:                                 /* switch 14 */
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x73bc);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x7344);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x754c);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x7524);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x74fc);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x74d4);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x74ac);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x7484);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x745c);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x7434);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x740c);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x73e4);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x7394);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x736c);
+                AppendCurveSampleRef(arg0, row12 - 0x73bc);
+                AppendCurveSampleRef(arg0, row12 - 0x7344);
+                AppendCurveSampleRef(arg0, row12 - 0x754c);
+                AppendCurveSampleRef(arg0, row12 - 0x7524);
+                AppendCurveSampleRef(arg0, row12 - 0x74fc);
+                AppendCurveSampleRef(arg0, row12 - 0x74d4);
+                AppendCurveSampleRef(arg0, row12 - 0x74ac);
+                AppendCurveSampleRef(arg0, row12 - 0x7484);
+                AppendCurveSampleRef(arg0, row12 - 0x745c);
+                AppendCurveSampleRef(arg0, row12 - 0x7434);
+                AppendCurveSampleRef(arg0, row12 - 0x740c);
+                AppendCurveSampleRef(arg0, row12 - 0x73e4);
+                AppendCurveSampleRef(arg0, row12 - 0x7394);
+                AppendCurveSampleRef(arg0, row12 - 0x736c);
                 break;
             case 2:                                 /* switch 14 */
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x19b4);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x19dc);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x1a54);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x1824);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x184c);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x1874);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x189c);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x18c4);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x18ec);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x1914);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x193c);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x1964);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x198c);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x1a04);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x1a2c);
+                AppendCurveSampleRef(arg0, row12 + 0x19b4);
+                AppendCurveSampleRef(arg0, row12 + 0x19dc);
+                AppendCurveSampleRef(arg0, row12 + 0x1a54);
+                AppendCurveSampleRef(arg0, row12 + 0x1824);
+                AppendCurveSampleRef(arg0, row12 + 0x184c);
+                AppendCurveSampleRef(arg0, row12 + 0x1874);
+                AppendCurveSampleRef(arg0, row12 + 0x189c);
+                AppendCurveSampleRef(arg0, row12 + 0x18c4);
+                AppendCurveSampleRef(arg0, row12 + 0x18ec);
+                AppendCurveSampleRef(arg0, row12 + 0x1914);
+                AppendCurveSampleRef(arg0, row12 + 0x193c);
+                AppendCurveSampleRef(arg0, row12 + 0x1964);
+                AppendCurveSampleRef(arg0, row12 + 0x198c);
+                AppendCurveSampleRef(arg0, row12 + 0x1a04);
+                AppendCurveSampleRef(arg0, row12 + 0x1a2c);
                 break;
             case 3:                                 /* switch 14 */
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x6630);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x6658);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x6680);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x66a8);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x66d0);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x66f8);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x6720);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x6748);
+                AppendCurveSampleRef(arg0, row12 + 0x6630);
+                AppendCurveSampleRef(arg0, row12 + 0x6658);
+                AppendCurveSampleRef(arg0, row12 + 0x6680);
+                AppendCurveSampleRef(arg0, row12 + 0x66a8);
+                AppendCurveSampleRef(arg0, row12 + 0x66d0);
+                AppendCurveSampleRef(arg0, row12 + 0x66f8);
+                AppendCurveSampleRef(arg0, row12 + 0x6720);
+                AppendCurveSampleRef(arg0, row12 + 0x6748);
                 break;
             case 5:                                 /* switch 14 */
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3ca8);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3c80);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3c08);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3e38);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3e10);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3de8);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3dc0);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3d98);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3d70);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3d48);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3d20);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3cf8);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3cd0);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3c58);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3c30);
+                AppendCurveSampleRef(arg0, row13 - 0x3ca8);
+                AppendCurveSampleRef(arg0, row13 - 0x3c80);
+                AppendCurveSampleRef(arg0, row13 - 0x3c08);
+                AppendCurveSampleRef(arg0, row13 - 0x3e38);
+                AppendCurveSampleRef(arg0, row13 - 0x3e10);
+                AppendCurveSampleRef(arg0, row13 - 0x3de8);
+                AppendCurveSampleRef(arg0, row13 - 0x3dc0);
+                AppendCurveSampleRef(arg0, row13 - 0x3d98);
+                AppendCurveSampleRef(arg0, row13 - 0x3d70);
+                AppendCurveSampleRef(arg0, row13 - 0x3d48);
+                AppendCurveSampleRef(arg0, row13 - 0x3d20);
+                AppendCurveSampleRef(arg0, row13 - 0x3cf8);
+                AppendCurveSampleRef(arg0, row13 - 0x3cd0);
+                AppendCurveSampleRef(arg0, row13 - 0x3c58);
+                AppendCurveSampleRef(arg0, row13 - 0x3c30);
                 break;
             }
             break;
         case 24:                                    /* switch 11 */
             switch (language) {                     /* switch 15; irregular */
             case 0:                                 /* switch 15 */
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x7a00);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x7a28);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x7a50);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x7a78);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x7aa0);
-                MaybeAppendCurveSampleRef(arg0, row10 + 0x7ac8);
+                AppendCurveSampleRef(arg0, row10 + 0x7a00);
+                AppendCurveSampleRef(arg0, row10 + 0x7a28);
+                AppendCurveSampleRef(arg0, row10 + 0x7a50);
+                AppendCurveSampleRef(arg0, row10 + 0x7a78);
+                AppendCurveSampleRef(arg0, row10 + 0x7aa0);
+                AppendCurveSampleRef(arg0, row10 + 0x7ac8);
                 break;
             case 4:                                 /* switch 15 */
             case 1:                                 /* switch 15 */
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4550);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4578);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x45f0);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x43c0);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x43e8);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4410);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4438);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4460);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4488);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x44b0);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x44d8);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4500);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x4528);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x45a0);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x45c8);
+                AppendCurveSampleRef(arg0, row11 + 0x4550);
+                AppendCurveSampleRef(arg0, row11 + 0x4578);
+                AppendCurveSampleRef(arg0, row11 + 0x45f0);
+                AppendCurveSampleRef(arg0, row11 + 0x43c0);
+                AppendCurveSampleRef(arg0, row11 + 0x43e8);
+                AppendCurveSampleRef(arg0, row11 + 0x4410);
+                AppendCurveSampleRef(arg0, row11 + 0x4438);
+                AppendCurveSampleRef(arg0, row11 + 0x4460);
+                AppendCurveSampleRef(arg0, row11 + 0x4488);
+                AppendCurveSampleRef(arg0, row11 + 0x44b0);
+                AppendCurveSampleRef(arg0, row11 + 0x44d8);
+                AppendCurveSampleRef(arg0, row11 + 0x4500);
+                AppendCurveSampleRef(arg0, row11 + 0x4528);
+                AppendCurveSampleRef(arg0, row11 + 0x45a0);
+                AppendCurveSampleRef(arg0, row11 + 0x45c8);
                 break;
             case 2:                                 /* switch 15 */
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x14a0);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1478);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1400);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1630);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1608);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x15e0);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x15b8);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1590);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1568);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1540);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1518);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x14f0);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x14c8);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1450);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x1428);
-                MaybeAppendCurveSampleRef(arg0, row12 - 0x13d8);
+                AppendCurveSampleRef(arg0, row12 - 0x14a0);
+                AppendCurveSampleRef(arg0, row12 - 0x1478);
+                AppendCurveSampleRef(arg0, row12 - 0x1400);
+                AppendCurveSampleRef(arg0, row12 - 0x1630);
+                AppendCurveSampleRef(arg0, row12 - 0x1608);
+                AppendCurveSampleRef(arg0, row12 - 0x15e0);
+                AppendCurveSampleRef(arg0, row12 - 0x15b8);
+                AppendCurveSampleRef(arg0, row12 - 0x1590);
+                AppendCurveSampleRef(arg0, row12 - 0x1568);
+                AppendCurveSampleRef(arg0, row12 - 0x1540);
+                AppendCurveSampleRef(arg0, row12 - 0x1518);
+                AppendCurveSampleRef(arg0, row12 - 0x14f0);
+                AppendCurveSampleRef(arg0, row12 - 0x14c8);
+                AppendCurveSampleRef(arg0, row12 - 0x1450);
+                AppendCurveSampleRef(arg0, row12 - 0x1428);
+                AppendCurveSampleRef(arg0, row12 - 0x13d8);
                 break;
             case 3:                                 /* switch 15 */
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4d68);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4d90);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4db8);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4de0);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4e08);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4e30);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4e58);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4e80);
-                MaybeAppendCurveSampleRef(arg0, row12 + 0x4ea8);
+                AppendCurveSampleRef(arg0, row12 + 0x4d68);
+                AppendCurveSampleRef(arg0, row12 + 0x4d90);
+                AppendCurveSampleRef(arg0, row12 + 0x4db8);
+                AppendCurveSampleRef(arg0, row12 + 0x4de0);
+                AppendCurveSampleRef(arg0, row12 + 0x4e08);
+                AppendCurveSampleRef(arg0, row12 + 0x4e30);
+                AppendCurveSampleRef(arg0, row12 + 0x4e58);
+                AppendCurveSampleRef(arg0, row12 + 0x4e80);
+                AppendCurveSampleRef(arg0, row12 + 0x4ea8);
                 break;
             case 5:                                 /* switch 15 */
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x2cc);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x2a4);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x22c);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x45c);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x434);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x40c);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3e4);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x3bc);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x394);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x36c);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x344);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x31c);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x2f4);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x27c);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x254);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x204);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x1dc);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x1b4);
-                MaybeAppendCurveSampleRef(arg0, row13 - 0x18c);
+                AppendCurveSampleRef(arg0, row13 - 0x2cc);
+                AppendCurveSampleRef(arg0, row13 - 0x2a4);
+                AppendCurveSampleRef(arg0, row13 - 0x22c);
+                AppendCurveSampleRef(arg0, row13 - 0x45c);
+                AppendCurveSampleRef(arg0, row13 - 0x434);
+                AppendCurveSampleRef(arg0, row13 - 0x40c);
+                AppendCurveSampleRef(arg0, row13 - 0x3e4);
+                AppendCurveSampleRef(arg0, row13 - 0x3bc);
+                AppendCurveSampleRef(arg0, row13 - 0x394);
+                AppendCurveSampleRef(arg0, row13 - 0x36c);
+                AppendCurveSampleRef(arg0, row13 - 0x344);
+                AppendCurveSampleRef(arg0, row13 - 0x31c);
+                AppendCurveSampleRef(arg0, row13 - 0x2f4);
+                AppendCurveSampleRef(arg0, row13 - 0x27c);
+                AppendCurveSampleRef(arg0, row13 - 0x254);
+                AppendCurveSampleRef(arg0, row13 - 0x204);
+                AppendCurveSampleRef(arg0, row13 - 0x1dc);
+                AppendCurveSampleRef(arg0, row13 - 0x1b4);
+                AppendCurveSampleRef(arg0, row13 - 0x18c);
                 break;
             }
             break;
         case 25:                                    /* switch 11 */
             switch (language) {                     /* switch 16; irregular */
             case 0:                                 /* switch 16 */
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x5224);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x51fc);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x51d4);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x51ac);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x5184);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x515c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x5134);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x510c);
-                MaybeAppendCurveSampleRef(arg0, row11 - 0x50e4);
+                AppendCurveSampleRef(arg0, row11 - 0x5224);
+                AppendCurveSampleRef(arg0, row11 - 0x51fc);
+                AppendCurveSampleRef(arg0, row11 - 0x51d4);
+                AppendCurveSampleRef(arg0, row11 - 0x51ac);
+                AppendCurveSampleRef(arg0, row11 - 0x5184);
+                AppendCurveSampleRef(arg0, row11 - 0x515c);
+                AppendCurveSampleRef(arg0, row11 - 0x5134);
+                AppendCurveSampleRef(arg0, row11 - 0x510c);
+                AppendCurveSampleRef(arg0, row11 - 0x50e4);
                 break;
             default:                                /* switch 16 */
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x6064);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x608c);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x60b4);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x60dc);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x6104);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x612c);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x6154);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x617c);
-                MaybeAppendCurveSampleRef(arg0, row11 + 0x61a4);
+                AppendCurveSampleRef(arg0, row11 + 0x6064);
+                AppendCurveSampleRef(arg0, row11 + 0x608c);
+                AppendCurveSampleRef(arg0, row11 + 0x60b4);
+                AppendCurveSampleRef(arg0, row11 + 0x60dc);
+                AppendCurveSampleRef(arg0, row11 + 0x6104);
+                AppendCurveSampleRef(arg0, row11 + 0x612c);
+                AppendCurveSampleRef(arg0, row11 + 0x6154);
+                AppendCurveSampleRef(arg0, row11 + 0x617c);
+                AppendCurveSampleRef(arg0, row11 + 0x61a4);
                 break;
             case 5:                                 /* switch 16 */
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x15fc);
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x1624);
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x164c);
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x1674);
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x169c);
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x16c4);
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x16ec);
-                MaybeAppendCurveSampleRef(arg0, row13 + 0x1714);
+                AppendCurveSampleRef(arg0, row13 + 0x15fc);
+                AppendCurveSampleRef(arg0, row13 + 0x1624);
+                AppendCurveSampleRef(arg0, row13 + 0x164c);
+                AppendCurveSampleRef(arg0, row13 + 0x1674);
+                AppendCurveSampleRef(arg0, row13 + 0x169c);
+                AppendCurveSampleRef(arg0, row13 + 0x16c4);
+                AppendCurveSampleRef(arg0, row13 + 0x16ec);
+                AppendCurveSampleRef(arg0, row13 + 0x1714);
                 break;
             }
             break;
@@ -1459,7 +1459,7 @@ block_54:
  * Byte-for-byte identical shape to DestroyTypewriterText
  * (game/TypewriterText.c), just at a different address.
  */
-void MaybeConditionalHeapFree2(void *ptr) {
+void ConditionalHeapFree2(void *ptr) {
     if (ptr != 0) {
         GameHeapFree(ptr);
     }

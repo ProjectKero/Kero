@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeDrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom);
+void DrawFullscreenGradientQuad(s32 colorTop, s32 colorBottom);
 
 #endif

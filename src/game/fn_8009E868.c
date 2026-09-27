@@ -4,7 +4,7 @@
 #include "game/fn_8009D334.h"
 #include "game/AccessBitfieldFlagRecord.h"
 #include "game/ReleasePadTriggerPopupRecord.h"
-#include "game/MaybeShowSaveScreenMessage.h"
+#include "game/ShowSaveScreenMessage.h"
 #include "game/fn_80099F2C.h"
 
 /**
@@ -13,13 +13,13 @@
  * @note Match: 100% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c),
+ * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
  * entry 8 of its own 15-entry `g_saveScreenStateHandlers`
  * function-pointer dispatch table (indexed by `state->unk0`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here).
  *
  * One-time init (guarded by the byte flag at `state->unk2`): calls
- * `MaybeShowSaveScreenMessage(state, 0x11)`, opens/starts something via
+ * `ShowSaveScreenMessage(state, 0x11)`, opens/starts something via
  * `fn_80099F2C(0x1B3, 0x154, 0)` caching its handle into `state->unk14`.
  *
  * Every tick: polls `fn_8009D334(state, 0)` - result 3 also sets
@@ -39,7 +39,7 @@ s32 fn_8009E868(void *state, PadSlot *pad, f32 dt) {
     result = -1;
 
     if (*(u8 *) ((u8 *) state + 2) == 0) {
-        MaybeShowSaveScreenMessage(state, 0x11);
+        ShowSaveScreenMessage(state, 0x11);
         *(s32 *) ((u8 *) state + 0x14) = fn_80099F2C(0x1B3, 0x154, 0);
         *(u8 *) ((u8 *) state + 2) = 1;
     }

@@ -2,7 +2,7 @@
 #include "game/Scene.h"
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
-#include "game/MaybeSetUnlockFlag.h"
+#include "game/SetUnlockFlag.h"
 #include "game/SharedConstants.h"
 
 
@@ -28,7 +28,7 @@ extern void *g_currentSaveSlot;
  * the "not yet at the last hole" path (`ctx->778 = 2`) AND the current save
  * slot's own mode byte (`g_levelTransitionParams[0] == 1`) matches, bumps a
  * per-save-slot counter (`g_currentSaveSlot->0xF6`, capped at 10) and, once
- * it reaches 10, fires a real unlock (`MaybeSetUnlockFlag(3)`) - a genuine
+ * it reaches 10, fires a real unlock (`SetUnlockFlag(3)`) - a genuine
  * "do this N times" achievement gate.
  *
  * `rec`'s own sub-struct shape (case 0) and `player`'s own sub-struct shape
@@ -80,7 +80,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
                     *(u16 *) ((u8 *) save + 0xF6) =
                         (u16) (*(u16 *) ((u8 *) save + 0xF6) + 1);
                     if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) >= 0xA) {
-                        MaybeSetUnlockFlag(3);
+                        SetUnlockFlag(3);
                     }
                 }
             }

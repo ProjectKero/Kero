@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *MaybeAllocCounted128ByteArray(s32 count);
+void *AllocCounted128ByteArray(s32 count);
 
 #endif

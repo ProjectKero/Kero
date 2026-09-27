@@ -13,12 +13,12 @@
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */
-void MaybeSetActorExtraDataByteField0x25(Actor *actor, s32 value);
+void SetActorExtraDataByteField0x25(Actor *actor, s32 value);
 
 /* 3rd param confirmed genuinely dead - the function's sole real caller
  * (game/ActorEventHandlerCluster_8002E2AC.c's OpForwardParams3_2) sets
  * it up as a real (if unread) float argument, the widest available
  * evidence for this function's true historical signature. */
-void MaybeSetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused);
+void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused);
 
 #endif

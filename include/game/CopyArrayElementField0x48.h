@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeCopyArrayElementField0x48(void *base, s32 index);
+void CopyArrayElementField0x48(void *base, s32 index);
 
 #endif

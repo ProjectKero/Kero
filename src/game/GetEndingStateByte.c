@@ -31,16 +31,16 @@ s32 GetEndingStateByte(void) {
  * `bl` caller found (0x8000C9C0), reached from a per-substate dispatch (a
  * byte at ctx+0 compared against 8/9/... selecting between several draw
  * paths) inside an unidentified larger function - `ctx`'s real type is
- * unconfirmed, but MaybeInitEndingState (0x800A0044) sits immediately before
+ * unconfirmed, but InitEndingState (0x800A0044) sits immediately before
  * this in the binary, suggesting an ending-screen context.
  */
-void MaybeDrawBoundTextureQuad(void *ctx) {
+void DrawBoundTextureQuad(void *ctx) {
     void *sub = *(void **) ((u8 *) ctx + 0x5EC);
 
     BindTextTexture(*(s32 *) ((u8 *) sub + 8));
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
     DrawQuad(&lbl_80173380, 1);
 }

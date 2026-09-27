@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* The Bottle Cap gallery state's own private blob pointer: a 0x1F90-byte
- * GameHeapAlloc'd blob, zeroed and filled by MaybeInitBottleCapState,
+ * GameHeapAlloc'd blob, zeroed and filled by InitBottleCapState,
  * freed and NULLed by ExitBottleCapState. */
 extern void *g_bottleCapState;
 

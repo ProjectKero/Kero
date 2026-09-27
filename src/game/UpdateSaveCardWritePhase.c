@@ -4,13 +4,13 @@
 #include "game/GetCardWorkerResult.h"
 
 #include "game/CardWorkerJobs.h"
-s32 MaybeGetConfigField0x38(void);
-s32 MaybeGetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
+s32 GetConfigField0x38(void);
+s32 GetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
                                                   * but THIS call site's own `>= 4` comparison needs a signed
                                                   * cmpwi to match retail - same per-call-site divergence
                                                   * src/game/sweep/sweep_8009CCE8.c's own fn_8009CCE8 already
                                                   * documents, kept local instead of using the shared header. */
-s32 MaybeGetConfigField0x64(void);
+s32 GetConfigField0x64(void);
 
 /**
  * @note Address: 0x8009EBB4
@@ -18,7 +18,7 @@ s32 MaybeGetConfigField0x64(void);
  * @note Match: 100% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
- * real caller: MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c),
+ * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
  * entry 6 of its own 15-entry `g_saveScreenStateHandlers`
  * function-pointer dispatch table (indexed by `state->unk0`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
@@ -44,13 +44,13 @@ s32 UpdateSaveCardWritePhase(void *state, PadSlot *pad, f32 dt) {
         return 1;
 
     case 0:
-        cfg64 = MaybeGetConfigField0x64();
+        cfg64 = GetConfigField0x64();
         if (cfg64 > 0) {
             *(s8 *) ((u8 *) state + 0x6B) = cfg64;
             return 7;
         }
-        if (MaybeGetConfigField0x38() >= 2) {
-            if (MaybeGetConfigFieldRatio0x34Over0x3C() >= 4) {
+        if (GetConfigField0x38() >= 2) {
+            if (GetConfigFieldRatio0x34Over0x3C() >= 4) {
                 return 8;
             }
             *(s16 *) ((u8 *) state + 0x72) = 7;

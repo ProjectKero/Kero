@@ -31,7 +31,7 @@ s32 fn_8009ED88(void *arg0, void *arg1) {
         a[2] = 1;
     }
     if (*(s32 *) (b + 8) & 0x200) {
-        MaybePlayUISound(0x17b);
+        PlayUISound(0x17b);
         a[0x71] = 0;
         return 0;
     }

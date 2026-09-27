@@ -14,7 +14,7 @@
 #include "game/fn_8012D7E0.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 
 extern TexturedRect lbl_8016BE78; /* real TexturedRect, but also the base of a larger unclaimed data blob this function indexes past with raw offsets - see this file's own comment */
 extern const f32 lbl_8029DECC, lbl_8029DEE8;
@@ -42,7 +42,7 @@ typedef struct {
  * @note Match: 91.54% (fuzzy)
  *
  * Attract Mode's own per-frame "throw marker board" draw helper - called
- * from game/LevelStateUpdateAttractMode.c's own MaybeUpdateLevelStateAttractMode
+ * from game/LevelStateUpdateAttractMode.c's own UpdateLevelStateAttractMode
  * only while the active player's sub-state is 7 (`ctx[0] == 7`), i.e.
  * while the throw-result caption/animation this file's sibling
  * fn_80069BE0 drives is on screen. Draws:
@@ -155,12 +155,12 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
-    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 0);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 0);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
     SetTevOrder(0, 0xFF, 0xFF, 4);
@@ -171,23 +171,23 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    MaybeFlushChannelState();
-    MaybeSetTexturedBlendState();
+    FlushChannelState();
+    SetTexturedBlendState();
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    MaybeSetTevPresetA(1);
+    SetTevPresetA(1);
     DrawColoredQuad((TexturedRect *) atlas, 1, ((u32) (s32) (lbl_8029DEE8 * (lbl_8029DECC * *(f32 *) (c + 0x92C))) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
-    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
-    MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-    MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 0);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_ALPHA_APREV, 0);
+    SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+    SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
     /* Retail calls fn_800B9B10(4) ONCE and caches the result across all
      * 3 uses here (confirmed via ground-truth disasm: cached in r28,
@@ -198,7 +198,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         if (*(s32 *) (slot4 + 4) == -1) {
             fn_8012D7E0(slot4, 1, 0x430);
         }
-        MaybeEnableBlendingA();
+        EnableBlendingA();
         BindTextTexture(*(s32 *) (slot4 + 8));
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
@@ -211,11 +211,11 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    MaybeFlushChannelState();
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 4, 0);
+    FlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xB, 1, 1, 5, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 4, 0);
 
     table = (ThrowMarkerEntry *) (atlas + 0x420);
     for (i = 0; i < 8; i++) {
@@ -230,7 +230,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         if (*(s32 *) (slot3 + 4) == -1) {
             fn_8012D7E0(slot3, 1, 0x430);
         }
-        MaybeEnableBlendingA();
+        EnableBlendingA();
         BindTextTexture(*(s32 *) (slot3 + 8));
     }
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
@@ -243,7 +243,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    MaybeFlushChannelState();
+    FlushChannelState();
 
     for (i = 0; i < 8; i++) {
         ThrowMarkerDrawFn f = table[i].fn;
@@ -269,11 +269,11 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
             if (code != 0) {
                 s32 x, y;
 
-                MaybeEnableBlendingA();
+                EnableBlendingA();
                 BindTextTexture(*(s32 *) (slot6 + 8));
                 x = (s32) *(f32 *) (c + 0x898) + i * 0x43;
                 y = (s32) *(f32 *) (c + 0x888);
-                MaybeSetTevPresetB(1);
+                SetTevPresetB(1);
                 DrawQuadAtCorners((TexturedRect *) (atlas + 0x2E0) + (code - 1), 1,
                     x + 0x17, y + 0x10, x + 0x47, y + 0x40);
             }
@@ -299,7 +299,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        MaybeFlushChannelState();
+        FlushChannelState();
 
         /* A second, differently-indexed throw-outcome-style array
          * (+0x73..). Retail re-derives `g_levelData + ctx[0xE]*0xA0 +
@@ -318,11 +318,11 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
                     s32 x = (s32) *(f32 *) (c + 0x8A8) + dx;
                     s32 y = (s32) *(f32 *) (c + 0x8B8);
 
-                    MaybeEnableBlendingA();
+                    EnableBlendingA();
                     BindTextTexture(*(s32 *) (lvl2 + 0x4A8));
-                    MaybeEnableBlendingA();
+                    EnableBlendingA();
                     BindTextTexture(*(s32 *) (texSlot + 8));
-                    MaybeSetTevPresetB(1);
+                    SetTevPresetB(1);
                     DrawQuadAtCorners((TexturedRect *) (atlas + 0x400), 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }
             }
@@ -409,7 +409,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     }
 
     item = fn_800B9B10(3);
-    MaybeEnableBlendingA();
+    EnableBlendingA();
     BindTextTexture(*(s32 *) (item + 8));
     SetChannelParams(0, 0xF, 0, 0, 0, 1);
     SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -421,8 +421,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    MaybeFlushChannelState();
-    MaybeSetTevPresetB(1);
+    FlushChannelState();
+    SetTevPresetB(1);
 
     {
         f32 fc;

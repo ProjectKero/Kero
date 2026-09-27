@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybePlayUISound(s32 soundId);
+void PlayUISound(s32 soundId);
 
 #endif

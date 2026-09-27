@@ -14,6 +14,6 @@
  * nothing while letting that caller use this header directly instead
  * of a local s32-typed override. Verified both ends stay 100%/100%
  * fuzzy-matched after this change. */
-void MaybeSetActorExtraDataByteField0x27(Actor *actor, s32 value);
+void SetActorExtraDataByteField0x27(Actor *actor, s32 value);
 
 #endif

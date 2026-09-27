@@ -43,7 +43,7 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/fn_80026D7C.h"
 #include "game/TransformAndNormalizeVectors.h"
-#include "game/MaybeFinishHitReaction.h"
+#include "game/FinishHitReaction.h"
 #include "game/fn_8004D4B8.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 
@@ -2272,7 +2272,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
  *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
  *   found, ticks a marker record (fn_8012B7E4/ComputeNormalizedDelta) and - once
  *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
- *   `+4` hit node (PlaySfxAtPositionB/MaybeFinishHitReaction),
+ *   `+4` hit node (PlaySfxAtPositionB/FinishHitReaction),
  *   bumping the current save slot's own hit-reaction counter
  *   (`+0x8E`, capped at 0x32) and firing `fn_80026D7C(0x12)` once it
  *   saturates.
@@ -2757,7 +2757,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         finish_hit_reaction:
                             hitNode = *(void **) (obj + 4);
                             PlaySfxAtPositionB(0x159, (u8 *) hitNode + 0x38, 100.0f);
-                            MaybeFinishHitReaction((Actor *) hitNode);
+                            FinishHitReaction((Actor *) hitNode);
                             {
                                 u16 count4 = *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E);
                                 if (count4 < 0x32U) {

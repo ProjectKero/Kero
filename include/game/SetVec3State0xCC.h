@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetVec3State0xCC(f32 x, f32 y, f32 z);
+void SetVec3State0xCC(f32 x, f32 y, f32 z);
 
 #endif

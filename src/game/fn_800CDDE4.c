@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SoundBankState.h"
-#include "game/MaybeStartDoubleVoiceFadeSafe.h"
+#include "game/StartDoubleVoiceFadeSafe.h"
 
 /**
  * @note Address: 0x800CDDE4

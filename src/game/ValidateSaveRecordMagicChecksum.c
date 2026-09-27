@@ -10,13 +10,13 @@ extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h - this fu
                                      * 0x18-byte shared header region (+4/+8/+0xC/+0x13), not the 4 per-slot
                                      * SaveSlotData records that start at +0x18. */
 
-s32 MaybeGetConfigField0x38(void); /* real def src/game/sweep/*.c reference only, no shared header project-wide */
-s32 MaybeGetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
+s32 GetConfigField0x38(void); /* real def src/game/sweep/*.c reference only, no shared header project-wide */
+s32 GetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
                                                   * but THIS call site's own `< 2` comparison needs a signed
                                                   * cmpwi to match retail - same per-call-site divergence
                                                   * src/game/sweep/sweep_8009CCE8.c's own fn_8009CCE8 already
                                                   * documents, kept local instead of using the shared header. */
-s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shared header project-wide yet */
+s32 GetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shared header project-wide yet */
 
 #include "game/fn_800A1200.h" /* called with (state+0x8C, 0, state+0x2E3224, 0x414), its u32 return
                                 * compared against a stored checksum-like field - likely a CRC/checksum
@@ -33,7 +33,7 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
  * @note Match: 100.00% (fuzzy)
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
- * MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c), entry 7 of its own
+ * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 7 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
  * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries per
@@ -53,14 +53,14 @@ s32 MaybeGetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no
  * next sub-state (`state->unk72`) and a return status code, the same table
  * shape every sibling handler in this cluster uses - EXCEPT case 0, which
  * here does real extra work instead of just falling through: compares
- * `state->unk74` against `MaybeGetConfigField0x44()`, and if they match,
+ * `state->unk74` against `GetConfigField0x44()`, and if they match,
  * runs a checksum check (`fn_800A1200(state+0x8C, 0, state+0x2E3224, 0x414)`
  * against the stored `state->0x2E3220` value) gated behind
- * `MaybeGetConfigField0x38()`/`MaybeGetConfigFieldRatio0x34Over0x3C()`
+ * `GetConfigField0x38()`/`GetConfigFieldRatio0x34Over0x3C()`
  * threshold checks, then cross-checks `state->0x2E3224..0x2E322C`
  * against `g_saveDataBuffer`'s +4 word and +8 u64 header fields (return 0xE on
  * mismatch, 8 on match). If `state->unk74` does NOT match
- * `MaybeGetConfigField0x44()`, returns a real branchless
+ * `GetConfigField0x44()`, returns a real branchless
  * `(g_saveDataBuffer[0x13] != 0) ? 8 : 9` (the exact `neg|or,srawi,+9` bit
  * trick retail uses, reproduced verbatim to match its real codegen).
  *
@@ -106,16 +106,16 @@ s32 ValidateSaveRecordMagicChecksum(void *state, PadSlot *pad, f32 dt) {
     result = GetCardWorkerResult();
     switch (result) {
     case 0:
-        if (*(u32 *) ((u8 *) state + 0x74) == MaybeGetConfigField0x44()) {
+        if (*(u32 *) ((u8 *) state + 0x74) == GetConfigField0x44()) {
             u8 *cfg = (u8 *) state + 0x2E0000;
 
             if (*(u32 *) (cfg + 0x3220) ==
                 fn_800A1200((u8 *) state + 0x8C, 0, cfg + 0x3224, 0x414)) {
-                if (MaybeGetConfigField0x38() < 1) {
+                if (GetConfigField0x38() < 1) {
                     *(s16 *) ((u8 *) state + 0x72) = 6;
                     return 0xC;
                 }
-                if (MaybeGetConfigFieldRatio0x34Over0x3C() < 2) {
+                if (GetConfigFieldRatio0x34Over0x3C() < 2) {
                     *(s16 *) ((u8 *) state + 0x72) = 7;
                     return 0xC;
                 }

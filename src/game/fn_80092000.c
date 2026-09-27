@@ -14,7 +14,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActivateSceneView.h"
-#include "game/MaybeSetSlotModeFlag.h"
+#include "game/SetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800907C0.h"
 #include "game/GetSceneVec3Field.h"
@@ -24,7 +24,7 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
-#include "game/MaybeSetTargetIdAndFlag.h"
+#include "game/SetTargetIdAndFlag.h"
 #include "game/SetupAimTrailMarker.h"
 #include "game/StateByte8029C142Cluster.h"
 
@@ -139,7 +139,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
             PlaceAimTurnChildActors(rec, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-            MaybeSetTargetIdAndFlag(childB, 0);
+            SetTargetIdAndFlag(childB, 0);
             fn_800224DC(childA, 1);
         } else {
             PlaceAimTurnChildActors(rec, childA, NULL);
@@ -150,7 +150,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
         M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0xC0000000);
         M2C_FIELD(ctx, f32 *, 0x468) = (f32) kStateFieldC150Zero;
-        MaybeSetSlotModeFlag(ctx + 0x460, 1);
+        SetSlotModeFlag(ctx + 0x460, 1);
 
         {
             void *aimSlot = ActivateSceneView(scene, 0);
@@ -349,7 +349,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                             PlaceAimTurnChildActors(rec, childA, childB);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                            MaybeSetTargetIdAndFlag(childB, 0);
+                            SetTargetIdAndFlag(childB, 0);
                             fn_800224DC(childA, 1);
                         } else {
                             PlaceAimTurnChildActors(rec, childA, NULL);
@@ -367,7 +367,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                         PlaceAimTurnChildActors(rec, childA, childB);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                        MaybeSetTargetIdAndFlag(childB, 0);
+                        SetTargetIdAndFlag(childB, 0);
                         fn_800224DC(childA, 1);
                     } else {
                         PlaceAimTurnChildActors(rec, childA, NULL);
@@ -428,7 +428,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     }
                     actor = ActivateSceneView(scene, 1);
                     SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
-                    MaybePlayUISound(0x185);
+                    PlayUISound(0x185);
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
                 } else {
                     goto resolve_hover;
@@ -439,13 +439,13 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     actor = ActivateSceneView(scene, 0);
                     OrbitSceneViewCamera((SceneView *) actor, (Vec *) (ctx + 0x324), 0);
                     memcpy((u8 *) scene + 0x7B0, actor, 0x3A0);
-                    MaybeSetSlotModeFlag(ctx + 0x460, 1);
+                    SetSlotModeFlag(ctx + 0x460, 1);
                     M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) | 0x80000000);
                     goto resolve_done;
                 }
                 return 2;
             } else if (mask & 0x400) {
-                MaybePlayUISound(0x17C);
+                PlayUISound(0x17C);
             }
         resolve_done:
 
@@ -454,7 +454,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 actor = ActivateSceneView(scene, 2);
                 fn_800BD73C(ctx + 0x300, 0);
                 fn_800BD6A8(actor, ctx + 0x300);
-                MaybeSetSlotModeFlag(ctx + 0x460, 0);
+                SetSlotModeFlag(ctx + 0x460, 0);
             }
 
             if (M2C_FIELD(actor, u8 *, 0x2F0) == 3) {
@@ -640,7 +640,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                             PlaceAimTurnChildActors(rec, childA, childB);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                            MaybeSetTargetIdAndFlag(childB, 0);
+                            SetTargetIdAndFlag(childB, 0);
                             fn_800224DC(childA, 1);
                         } else {
                             PlaceAimTurnChildActors(rec, childA, NULL);
@@ -658,7 +658,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
                         PlaceAimTurnChildActors(rec, childA, childB);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                        MaybeSetTargetIdAndFlag(childB, 0);
+                        SetTargetIdAndFlag(childB, 0);
                         fn_800224DC(childA, 1);
                     } else {
                         PlaceAimTurnChildActors(rec, childA, NULL);

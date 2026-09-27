@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeResetIndexedArraySlot(void *ctx);
+void ResetIndexedArraySlot(void *ctx);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeInitSoundEngineState(void);
+void InitSoundEngineState(void);
 
 #endif

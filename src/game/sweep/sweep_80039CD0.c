@@ -14,7 +14,7 @@
  * CALLBACK FIELD INITIALIZER on a freshly-allocated actor (some
  * per-actor function-pointer slot, defaulted to "do nothing" for this
  * particular actor type). The allocating function is now decompiled -
- * see game/MaybeSpawnMeshParticleBurstActor.c - but the +0x78 callback's
+ * see game/SpawnMeshParticleBurstActor.c - but the +0x78 callback's
  * real role (update hook? event hook?) is still unconfirmed, so this
  * stays un-graduated. */
 #include <dolphin/types.h>

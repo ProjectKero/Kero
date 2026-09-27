@@ -30,13 +30,13 @@ extern const f32 lbl_8029EB48;
  *
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own per-frame UI/text-crawl draw helper -
  * called directly (NOT through the `g_saveScreenStateHandlers` dispatch table)
- * from MaybeUpdateSaveScreenState (game/MaybeUpdateSaveScreenState.c) once per elapsed
+ * from UpdateSaveScreenState (game/UpdateSaveScreenState.c) once per elapsed
  * tick as `DrawSaveScreenTextCrawl(state)` - see that file's own extern comment.
  *
  * Sets up the text render state (SetFontAtlas/BindTextTexture/
- * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/MaybeResetTevStage/
- * 2x MaybeSetTevStageParam/MaybeFlushChannelState - the same Tev-stage prep
- * shape game/BindTextRenderState.c's own MaybeBindTextRenderState uses, just
+ * SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0,1)/ResetTevStage/
+ * 2x SetTevStageParam/FlushChannelState - the same Tev-stage prep
+ * shape game/BindTextRenderState.c's own BindTextRenderState uses, just
  * different literal Tev values), then draws a fixed sequence of quads from
  * `lbl_80172BFC`'s own raw offsets. `BindTextTexture` here is bound from
  * `g_saveSlotSelectState`'s own dereferenced `+0x28` field (re-fetched directly from
@@ -50,7 +50,7 @@ extern const f32 lbl_8029EB48;
  * quad" pattern - exact visual purpose unconfirmed).
  * `state->unk4` bit 1 (0x2) gates 1 more quad; bit 0 (0x1) gates 2 more
  * quads, and (bit 0 again) gates the whole trailing text block: calls
- * `MaybeBindTextRenderState()` (confirmed via disasm to be the real 0-arg
+ * `BindTextRenderState()` (confirmed via disasm to be the real 0-arg
  * function game/BindTextRenderState.c documents, NOT `g_gameSettings`-
  * argument as m2c's own raw guess mis-attributed), then draws 2 lines of
  * text from `lbl_8016A028[g_gameSettings.language]`'s own 2-pointer record,
@@ -62,7 +62,7 @@ extern const f32 lbl_8029EB48;
  * (every quad offset, field write, and call argument cross-checked against
  * ground-truth disasm - the whole function matches byte-for-byte except
  * one small residual, see below). m2c's raw guess mis-attributed
- * `MaybeBindTextRenderState`'s call as taking a `&g_gameSettings` argument
+ * `BindTextRenderState`'s call as taking a `&g_gameSettings` argument
  * (its real signature is 0-arg, confirmed via game/BindTextRenderState.c's
  * own header) and modeled 2 of the `DrawQuad` calls as taking 6 scalar
  * args instead of 1 `TexturedRect *` (DrawQuad's real 2-arg signature,
@@ -82,10 +82,10 @@ void DrawSaveScreenTextCrawl(void *state) {
     SetFontAtlas(0);
     BindTextTexture(*(s32 *) ((u8 *) g_saveSlotSelectState + 0x28));
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 3, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 3, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
 
     DrawQuad((TexturedRect *) (lbl_80172BFC + 0x00), 1);
     DrawQuad((TexturedRect *) (lbl_80172BFC + 0x10), 1);
@@ -120,7 +120,7 @@ void DrawSaveScreenTextCrawl(void *state) {
     if (*(u32 *) ((u8 *) state + 4) & 1) {
         s32 language = g_gameSettings.language;
 
-        MaybeBindTextRenderState();
+        BindTextRenderState();
 
         if (*(u8 *) ((u8 *) state + 3) != 0) {
             DrawText(lbl_8016A028[language].line0, 0xFFFF,

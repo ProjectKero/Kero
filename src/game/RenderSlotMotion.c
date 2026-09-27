@@ -7,7 +7,7 @@
  * @note Size: 0xF0
  * @note Match: 100% (fuzzy)
  *
- * Same ctx+0x74 nested render-slot pattern as MaybeConfigureRenderSlot
+ * Same ctx+0x74 nested render-slot pattern as ConfigureRenderSlot
  * (game/RenderSlotFlags.c) - see include/game/RenderSlot.h. Calls
  * InitCtxSubtypeAndAllocExtraData(ctx, 4), then writes 4 caller-supplied floats into the slot's
  * own motionA/motionC/motionD/motionB fields (+0x38/+0x3C/+0x40/ +0x44 =
@@ -18,10 +18,10 @@
  * mirrors this block of ctx but shifted 4 bytes later in its own layout (NOT
  * a same-buffer history/ring shift, since source and destination are 2
  * different objects; this just syncs ctx's current block into the slot's
- * copy). motionSync[0]/[1..3] are the same memory MaybeLinkRenderSlot writes
+ * copy). motionSync[0]/[1..3] are the same memory LinkRenderSlot writes
  * as scale/target-position - one real f32[9] array, not two competing fields.
  */
-void MaybeInitRenderSlotMotion(void *ctx, f32 a, f32 b, f32 c, f32 d) {
+void InitRenderSlotMotion(void *ctx, f32 a, f32 b, f32 c, f32 d) {
     RenderSlot *slot;
 
     InitCtxSubtypeAndAllocExtraData(ctx, 4);

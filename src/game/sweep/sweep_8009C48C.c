@@ -33,7 +33,7 @@
  * signatures - confirmed via disasm that the apparent "arguments" m2c
  * inferred are just live registers left over from prior unrelated code,
  * not real call arguments (same class of m2c misread documented in
- * sweep_8009B8C4.c for MaybeGetConfigField0x38).
+ * sweep_8009B8C4.c for GetConfigField0x38).
  *
  * 2026-09 second follow-up (closed to TRUE 100%): two real bugs, not
  * tie-breaks:
@@ -88,7 +88,7 @@
 #include <dolphin/os.h>
 #include <dolphin/card.h>
 
-void MaybePlayUISound(s32 soundId);
+void PlayUISound(s32 soundId);
 s64 __div2i(s64 a, s64 b);
 extern u8 g_saveDataBuffer[0x418];
 extern SaveSlotData *lbl_8029C03C;
@@ -152,7 +152,7 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
             var_r4 = 0;
         }
         arg0->selectedSlot = (u8) var_r4;
-        MaybePlayUISound(0x177);
+        PlayUISound(0x177);
     }
     temp_r3 = CARDProbeEx(0, &sp8, &spC);
     switch (temp_r3) {
@@ -197,10 +197,10 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
         }
         if (arg0->unk60 != 0) {
             if ((arg0->firstTouch == 0) && (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << arg0->selectedSlot))) {
-                MaybePlayUISound(0x179);
+                PlayUISound(0x179);
                 return 0xC;
             }
-            MaybePlayUISound(0x17C);
+            PlayUISound(0x17C);
             return -1;
         }
         if (arg0->firstTouch != 0) {
@@ -227,7 +227,7 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
         } else {
             arg0->firstTouch = 0U;
         }
-        MaybePlayUISound(0x179);
+        PlayUISound(0x179);
         if (OSGetSoundMode() != 0U) {
             M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) | 1;
         } else {

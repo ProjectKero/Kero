@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
 #include "game/TevStageSetters.h"
@@ -27,14 +27,14 @@
  * (unbinds any previously-bound message texture), fn_80130614(0, ctx+4)
  * (purpose not confirmed - takes the same texture-id field), 2
  * channel-param calls, a TEV/texcoordgen setup identical in shape to
- * MaybeSetTexturedBlendState's own tail, then 3 SetRenderOption/
- * MaybeSetSlotOption preset installs and a run of further SetRenderOption
+ * SetTexturedBlendState's own tail, then 3 SetRenderOption/
+ * SetSlotOption preset installs and a run of further SetRenderOption
  * calls (codes 0x1B/0x13/0x14/0xE/0xF/0x19/0x18 - the 0xE case reads a bit
  * out of ctx's own +0x18 field). `GetRenderOption(0x1C, &tmp)` at the top
  * looks like a "read the current value of RenderOptionCode 0x1C" query
  * (conditionally resets it to 0 if nonzero) - not independently confirmed.
  */
-s32 MaybeSetActorTexturedBlendState(void *ctx) {
+s32 SetActorTexturedBlendState(void *ctx) {
     s32 tmp;
 
     GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &tmp);
@@ -54,7 +54,7 @@ s32 MaybeSetActorTexturedBlendState(void *ctx) {
     DisableTexCoordGen(0, 0, 4, 0x3C);
     SetTevOrder(0, 0, 0, 4);
     SetTexCoordGenCount(1);
-    MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 5);
+    SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 5);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 1);

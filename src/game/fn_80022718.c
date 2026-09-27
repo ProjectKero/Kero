@@ -29,7 +29,7 @@ extern const CollisionNodeCallback lbl_801665A8[13]; /* owned by this TU's real 
                                                         * fn_80022B8C, fn_8002299C,
                                                         * fn_80022934, NULL, fn_8002F8D8,
                                                         * NULL, fn_80052798,
-                                                        * MaybeCheckObjectTrigger,
+                                                        * CheckObjectTrigger,
                                                         * fn_8003E518, fn_800CC2D4. */
 
 /**

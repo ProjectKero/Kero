@@ -5,7 +5,7 @@
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * One of MaybeResetScene's own batch of per-field sub-object releasers
+ * One of ResetScene's own batch of per-field sub-object releasers
  * (see that file's own doc comment) - zeroes its target's own `+4` field. `a`
  * stays the project's established "opaque s32 handle" convention for this
  * whole releaser cluster (see fn_8012A53C.h/fn_8012DC34.h/fn_80135088.h, real

@@ -11,7 +11,7 @@
  * is OpForwardTwoValues14 (game/ActorEventHandlerCluster_8002D9D4.c),
  * reached only through g_actorEventOpcodeTable.
  */
-void MaybeSetActorExtraDataIntField0x74(Actor *actor, s32 value) {
+void SetActorExtraDataIntField0x74(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
     *(s32 *) ((u8 *) extraData + 0x74) = value;
 }

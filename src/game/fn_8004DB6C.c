@@ -16,7 +16,7 @@
  * state's own +0x2c compare-actor, then flag the owner and advance"
  * check shared by states 0/1 (retail duplicates this inline both
  * times; factored here for clarity, not chased for a byte match). */
-static s32 MaybeTriggerOnApproach(u8 *sub) {
+static s32 TriggerOnApproach(u8 *sub) {
     Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
 
     if (target == NULL) {
@@ -56,7 +56,7 @@ static s32 MaybeTriggerOnApproach(u8 *sub) {
  *
  * States 0/1: wait for the active target (`g_levelData+0x294`) to
  * come within 6.0 units of the state's own `+0x2c` compare-actor
- * (`MaybeTriggerOnApproach` above); on success, flags the owner
+ * (`TriggerOnApproach` above); on success, flags the owner
  * actor's (`+0x28`) own extraData bit 0x4000, sets the compare
  * actor's own extraData `+0x7a` to 8, advances to state 2, and
  * dispatches event 1.
@@ -110,7 +110,7 @@ void fn_8004DB6C(void *a, Actor *self) {
     switch (state) {
     case 0:
     case 1:
-        if (MaybeTriggerOnApproach(sub)) {
+        if (TriggerOnApproach(sub)) {
             Actor *owner = *(Actor **) (sub + 0x28);
             Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
             u8 *ownerExtra = (u8 *) owner->extraData;

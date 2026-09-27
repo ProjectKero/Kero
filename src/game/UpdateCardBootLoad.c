@@ -8,7 +8,7 @@
 #include "game/GetCardWorkerResult.h"
 #include "game/GetConfigFields0x38To0x64.h"
 
-extern s32 lbl_8029C05C; /* real type is s32 (not the still-unconfirmed void* placeholder game/MaybeRunHubTransitionLoadSequence.c's own extern comment uses) - set to 1 here once this boot-time RibbitKing-save read finishes; that other file only ever tests it `!= NULL`, i.e. `!= 0`, which still holds either way. */
+extern s32 lbl_8029C05C; /* real type is s32 (not the still-unconfirmed void* placeholder game/RunHubTransitionLoadSequence.c's own extern comment uses) - set to 1 here once this boot-time RibbitKing-save read finishes; that other file only ever tests it `!= NULL`, i.e. `!= 0`, which still holds either way. */
 extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the same literal-pool string as game/sweep_data/sweep_data_80143640.c's own kRibbitKingSaveMagic (0x8014C8D8) and lbl_8014C88C (0x8014C88C) */
 
 /**
@@ -46,7 +46,7 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  * into each iteration's field offset. `workArea` (u8[CARD_WORKAREA_SIZE]) -
  * the CARD work area SubmitCardMountJob hands to CARDMount. an anonymous
  * union of the 2 real, genuinely-overlapping uses of this tail region:
- * `worker.stack` is MaybeStartCardWorkerThread's own stack early on;
+ * `worker.stack` is StartCardWorkerThread's own stack early on;
  * `save.data` is the found RibbitKing file's read destination once the thread
  * is idle (real retail overlap, not a transcription error - the thread is
  * parked on its own condvar with shallow stack usage by the time this read
@@ -77,7 +77,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
 
     switch (cardState->phase) {
     case 0:
-        MaybeStartCardWorkerThread(cardState->worker.stack, 0x1000, 0x12);
+        StartCardWorkerThread(cardState->worker.stack, 0x1000, 0x12);
         cardState->started = 1;
         cardState->phase++;
         break;
@@ -121,7 +121,7 @@ void UpdateCardBootLoad(BootCardState *cardState) {
         result = GetCardWorkerResult();
         switch (result) {
         case 0:
-            cardState->recordCount = MaybeGetConfigField0x64();
+            cardState->recordCount = GetConfigField0x64();
             if (cardState->recordCount <= 0) {
                 cardState->done = 1;
             }

@@ -5,6 +5,6 @@
 
 void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code);
 
-void *MaybeConfigureRenderSlot(void *ctx, s32 value);
+void *ConfigureRenderSlot(void *ctx, s32 value);
 
 #endif

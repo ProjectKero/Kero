@@ -67,7 +67,7 @@ void fn_80140120(register void *outMtx, register void *scale) {
  * fn_80140120 above; called by game/BuildNodeWorldToLocalMtx.c (with an
  * inverse-scale vector, to undo a CollisionNode's own per-axis scale
  * when building its world-to-local transform) and game/
- * MaybeUpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
+ * UpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
  * same convention as fn_80140120 above.
  */
 void fn_80140174(register void *outMtx, register void *scale) {

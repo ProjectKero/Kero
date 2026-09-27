@@ -31,7 +31,7 @@ extern u8 lbl_8016C378[0x48]; /* .data, shared UI record used here both as a tex
  * @note Match: 66.70% (fuzzy)
  *
  * Real 2-argument signature confirmed via its sole real caller,
- * game/MaybeReleaseObjectPoolNodes.c's own `InitObjectPoolNodes`
+ * game/ReleaseObjectPoolNodes.c's own `InitObjectPoolNodes`
  * (TRUE 100% Matching) - `count` there is really this function's own
  * `mode` selector (checked against 0/1/2/3/4, not used as a loop
  * bound), kept as-is for header consistency with that caller.

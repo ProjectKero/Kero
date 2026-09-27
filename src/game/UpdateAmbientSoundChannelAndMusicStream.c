@@ -2,8 +2,8 @@
 #include "game/AmbientSoundChannelState.h"
 #include "game/AcquireSoundChannel.h"
 #include "game/ReleaseSoundChannel.h"
-#include "game/MaybeSetSoundChannelVolume.h"
-#include "game/MaybeUpdateMusicStreamState.h"
+#include "game/SetSoundChannelVolume.h"
+#include "game/UpdateMusicStreamState.h"
 
 extern u8 g_ambientSoundFadeTimer[1];
 
@@ -14,12 +14,12 @@ extern u8 g_ambientSoundFadeTimer[1];
  *
  * Called once per frame from MainLoop.c. Drives the SAME single
  * persistent ambient-channel crossfade state machine as the standalone
- * game/AmbientSoundChannel.c:MaybeUpdateAmbientSoundChannel (identical
+ * game/AmbientSoundChannel.c:UpdateAmbientSoundChannel (identical
  * acquire -> fade-out -> release -> re-acquire logic against the same
  * g_ambientSoundChannelState[0] state) - retail keeps this as a
  * separate, textually-duplicated copy rather than sharing one function,
- * and additionally kicks off MaybeUpdateMusicStreamState every frame
- * right after. This resolves MaybeUpdateAmbientSoundChannel's own open
+ * and additionally kicks off UpdateMusicStreamState every frame
+ * right after. This resolves UpdateAmbientSoundChannel's own open
  * question ("likely also driven per-frame through a callback table
  * elsewhere, not yet found") - this function is that per-frame driver,
  * just a separate compiled copy, not a call to it. `elapsed` (the
@@ -41,7 +41,7 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
         break;
     case 1:
         if (state->activeChannelPlus1 != state->requestedChannelPlus1) {
-            MaybeSetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 0x3E8);
+            SetSoundChannelVolume(state->activeChannelPlus1 - 1, 0, 0x3E8);
             g_ambientSoundFadeTimer[0] = 0x1E;
             state->phase = 2;
         }
@@ -57,5 +57,5 @@ void UpdateAmbientSoundChannelAndMusicStream(s32 elapsed) {
         break;
     }
 
-    MaybeUpdateMusicStreamState();
+    UpdateMusicStreamState();
 }

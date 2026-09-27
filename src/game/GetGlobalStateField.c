@@ -26,11 +26,11 @@ extern M2C_UNK *lbl_80167B98[32];
  * @note Match: 100.00% (fuzzy)
  *
  * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
- * NULL. Sole caller is MaybeCheckObjectTrigger (game/ObjectTriggerCheck.c),
+ * NULL. Sole caller is CheckObjectTrigger (game/ObjectTriggerCheck.c),
  * which uses the result as a target object pointer when g_gameStateIndex is
  * GAME_STATE_COURSE_SELECT (3).
  */
-void *MaybeGetGlobalStateField(void) {
+void *GetGlobalStateField(void) {
     if (g_selectScreenState.courseSelect != NULL) {
         return g_selectScreenState.courseSelect->field0x1C;
     }
@@ -45,7 +45,7 @@ void *MaybeGetGlobalStateField(void) {
  * Auto-integrated by tools/m2c_sweep.py, NOT yet graduated/narrowed -
  * names, types, and locals below are m2c's raw guesses, treat every
  * "fn_"/"lbl_" as an unconfirmed placeholder. Address-contiguous with
- * MaybeGetGlobalStateField above and shares its g_selectScreenState
+ * GetGlobalStateField above and shares its g_selectScreenState
  * global, moved here from game/sweep/sweep_80043D68.c on that basis.
  *
  * @note Match: 99.04% (fuzzy) - NOT byte-exact (a stale doc claim
@@ -58,7 +58,7 @@ void *MaybeGetGlobalStateField(void) {
  * plateau, not chased further this pass.
  */
 void fn_80043D68(s32 arg0) {
-    void *MaybeAllocViewportState();                    /* extern */
+    void *AllocViewportState();                    /* extern */
 
     M2C_UNK MarkSlotType2(void *);                 /* extern */
 
@@ -95,7 +95,7 @@ void fn_80043D68(s32 arg0) {
 
     M2C_FIELD(temp_r31, s32 *, 0x1B4) = 0;
 
-    if (((M2C_UNK *) *temp_r30 != NULL) && (temp_r3 = MaybeAllocViewportState(), ((temp_r3 == NULL) == 0))) {
+    if (((M2C_UNK *) *temp_r30 != NULL) && (temp_r3 = AllocViewportState(), ((temp_r3 == NULL) == 0))) {
 
         SetAmbientSoundChannel(0, 0);
 

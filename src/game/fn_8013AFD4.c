@@ -14,7 +14,7 @@
  * @note Match: 100% (fuzzy)
  *
  * The `TrackedObj` destructor (game/TrackedObj.h; see
- * game/MaybeResetScene.c's `fn_8013AFD4(base->trackedObj)` call site).
+ * game/ResetScene.c's `fn_8013AFD4(base->trackedObj)` call site).
  * Frees `a`'s own 2 heap buffers if set (clearing each afterward), resets
  * `texCacheSlots[0..4]` to -1, then loops over those SAME 5 (now already -1)
  * slots calling GetTextureCacheSlot(RenderState.texBindingCache, slot)

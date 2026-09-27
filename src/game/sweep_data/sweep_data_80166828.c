@@ -28,8 +28,8 @@
 
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
-#include "game/MaybeRunHubTransitionLoadSequence.h"
-#include "game/MaybeUpdateLoadingScreenState.h"
+#include "game/RunHubTransitionLoadSequence.h"
+#include "game/UpdateLoadingScreenState.h"
 #include "game/sweep_data/sweep_data_80166828.h"
 
 #pragma force_active on
@@ -115,33 +115,33 @@ s16 lbl_80166828_tail[6] = {
 };
 
 void *jumptable_80166BF4[15] = {
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x60),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x104),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x1a4),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x220),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x254),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0xec),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x154),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x1a4),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x220),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x254),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0xec),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x154),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x1a4),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x220),
-    (void*)((u8*)MaybeRunHubTransitionLoadSequence + 0x254),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x60),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x104),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x1a4),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x220),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x254),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0xec),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x154),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x1a4),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x220),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x254),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0xec),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x154),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x1a4),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x220),
+    (void*)((u8*)RunHubTransitionLoadSequence + 0x254),
 };
 
 void *jumptable_80166C30[9] = {
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0x200),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0xaa8),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0x2b0),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0x410),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0x690),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0x830),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0xaa8),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0xaa8),
-    (void*)((u8*)MaybeUpdateLoadingScreenState + 0x820),
+    (void*)((u8*)UpdateLoadingScreenState + 0x200),
+    (void*)((u8*)UpdateLoadingScreenState + 0xaa8),
+    (void*)((u8*)UpdateLoadingScreenState + 0x2b0),
+    (void*)((u8*)UpdateLoadingScreenState + 0x410),
+    (void*)((u8*)UpdateLoadingScreenState + 0x690),
+    (void*)((u8*)UpdateLoadingScreenState + 0x830),
+    (void*)((u8*)UpdateLoadingScreenState + 0xaa8),
+    (void*)((u8*)UpdateLoadingScreenState + 0xaa8),
+    (void*)((u8*)UpdateLoadingScreenState + 0x820),
 };
 
 u32 gap_05_80166C54_data[1] = {

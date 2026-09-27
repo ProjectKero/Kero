@@ -3,10 +3,10 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetTevPresetA(s32 flush);
-void MaybeSetTevPresetB(s32 flush);
-void MaybeSetTexturedBlendState(void);
-void MaybeEnableBlendingA(void);
-void MaybeEnableBlendingB(void);
+void SetTevPresetA(s32 flush);
+void SetTevPresetB(s32 flush);
+void SetTexturedBlendState(void);
+void EnableBlendingA(void);
+void EnableBlendingB(void);
 
 #endif

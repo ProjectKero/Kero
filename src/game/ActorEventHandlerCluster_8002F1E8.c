@@ -5,7 +5,7 @@
 
 #include "game/GetActorExtraDataShortField0x20.h"
 #include "game/fn_8008647C.h"
-#include "game/MaybeInitActorCollisionShapeAndLevelExitCallback.h"
+#include "game/InitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpForwardTwoValues29.h"
 #include "game/OpForwardValueToDestField0x10_6.h"
 #include "game/DolphinRuntimeState.h"
@@ -38,7 +38,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_renderSlotHandleTable[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c)
- * and stack[-2]/stack[-1] (as floats) to MaybeInitActorCollisionShapeAndLevelExitCallback - whose real
+ * and stack[-2]/stack[-1] (as floats) to InitActorCollisionShapeAndLevelExitCallback - whose real
  * (actor, f32, f32) signature is independently confirmed via
  * game/SetActorField0x17AndExtraDataShortField0x56.c's own disasm. No
  * result stored.
@@ -46,25 +46,25 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    MaybeInitActorCollisionShapeAndLevelExitCallback((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    InitActorCollisionShapeAndLevelExitCallback((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
  * @note Address: 0x8002F250
  * @note Size: 0x34
  *
- * Part of the large batch-mined MaybeForwardValueToDestField0x10_N
+ * Part of the large batch-mined ForwardValueToDestField0x10_N
  * cluster sharing one exact shape: call a 1-arg getter with `stack[-1]`,
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. This
  * variant's getter is now landed as
  * game/GetActorExtraDataShortField0x20.c's
- * MaybeGetActorExtraDataShortField0x20 (formerly fn_8004D99C).
+ * GetActorExtraDataShortField0x20 (formerly fn_8004D99C).
  */
 void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = MaybeGetActorExtraDataShortField0x20((Actor *) stack[-1]);
+    dest->result = GetActorExtraDataShortField0x20((Actor *) stack[-1]);
 }
 
 /**
@@ -92,10 +92,10 @@ void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
  *
  * Forwards stack[-2] and stack[-1]-as-float to
  * game/SetActorExtraDataAngle0x14FromDegrees.c's
- * MaybeSetActorExtraDataAngle0x14FromDegrees, now landed. No result stored.
+ * SetActorExtraDataAngle0x14FromDegrees, now landed. No result stored.
  */
 void OpForwardActorExtraDataAngle0x14FromDegrees(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    MaybeSetActorExtraDataAngle0x14FromDegrees((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetActorExtraDataAngle0x14FromDegrees((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }

@@ -18,7 +18,7 @@ extern const f32 lbl_8029D080; /* real .sdata2 constant, 180.0f */
  * (u8) fields, and stores the radians result at +0x14. Real field
  * names/meaning beyond the offsets unconfirmed.
  */
-void MaybeSetActorExtraDataAngle0x14FromDegrees(Actor *actor, f32 degrees) {
+void SetActorExtraDataAngle0x14FromDegrees(Actor *actor, f32 degrees) {
     f32 radians = lbl_8029D07C * degrees / lbl_8029D080;
     void *extraData = actor->extraData;
 

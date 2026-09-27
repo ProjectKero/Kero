@@ -36,9 +36,9 @@ typedef struct {
 } FaceIdx;
 extern FaceIdx lbl_8024FE18[6];
 
-/* delta.xz = b - a (paired-single, x/y then z/pad - same MaybeComputeVec4Delta
+/* delta.xz = b - a (paired-single, x/y then z/pad - same ComputeVec4Delta
  * idiom used throughout this cluster, see game/fn_80025F50.c). */
-static void MaybeComputeVtxDeltaXZ(register f32 *dst, register void *a, register void *b) {
+static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void *b) {
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    f3, 0(b), 1, 0
@@ -131,7 +131,7 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
             f32 lenSq;
             f32 distSq;
 
-            MaybeComputeVtxDeltaXZ(delta, vtxA, vtxB);
+            ComputeVtxDeltaXZ(delta, vtxA, vtxB);
             lenSq = delta[0] * delta[0];
             lenSq = delta[2] * delta[2] + lenSq;
 

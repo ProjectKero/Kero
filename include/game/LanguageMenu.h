@@ -6,7 +6,7 @@
 
 /* Real per-instance state for the 2-way language-toggle widget, shared
  * between UpdateLanguageSelectMenu (game/LanguageSelectMenu.c) and its
- * matching draw routine MaybeDrawLanguageSelectMenu (real address
+ * matching draw routine DrawLanguageSelectMenu (real address
  * 0x80023504, game/LanguageSelectMenuDraw.c) - both confirmed via m2c to
  * read/write the exact same offsets. */
 typedef struct LanguageMenuState {
@@ -17,7 +17,7 @@ typedef struct LanguageMenuState {
                               * retail's `li r0,-1` write + a matching `extsb` at the
                               * read site). Making this field s8 costs a few points of
                               * fuzzy match in UpdateLanguageSelectMenu/
-                              * MaybeDrawLanguageSelectMenu (67.6%/67.1% -> 63.7%/65.7%)
+                              * DrawLanguageSelectMenu (67.6%/67.1% -> 63.7%/65.7%)
                               * - both already far from matching for unrelated reasons
                               * (see their own top comments) - but s8 is the real type:
                               * a u8 field can't represent this sentinel without a
@@ -26,7 +26,7 @@ typedef struct LanguageMenuState {
     f32 scale0;              /* 0x04 - choice 0's animated highlight scale */
     f32 scale1;              /* 0x08 - choice 1's animated highlight scale */
     u8 unk_0C[0xC];         /* 0x0C - unconfirmed */
-    f32 highlightScale;      /* 0x18 - set once to g_menuCursorScaleMax; read by MaybeDrawLanguageSelectMenu for the selected choice's alpha animation */
+    f32 highlightScale;      /* 0x18 - set once to g_menuCursorScaleMax; read by DrawLanguageSelectMenu for the selected choice's alpha animation */
 } LanguageMenuState;
 
 /* Real interactive 2-way language-toggle widget (game/LanguageSelectMenu.c)

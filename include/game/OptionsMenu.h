@@ -10,7 +10,7 @@
  * handler reuses for its own private scratch - only the fields this
  * function itself touches are named here, following the same
  * per-phase-reinterpretation convention as LanguageMenuState/
- * MaybeRunHubTransitionLoadSequence's own item-blob usage. See
+ * RunHubTransitionLoadSequence's own item-blob usage. See
  * game/HubItem.h for the full, confirmed shape of that shared blob (real
  * 0x500-byte GameHeapAlloc size, and the cross-phase/dispatcher-owned
  * fields - e.g. `scrollPhase` below is the exact same offset/field as
@@ -45,17 +45,17 @@ typedef struct OptionsMenuState {
     f32 toggle28Scale[2];   /* 0x3C/0x40 - per-choice highlight scale for row 3's own 2 buttons */
     u8 unk44[4];            /* 0x44-0x47 - real gap, same as unk38 above */
     f32 controllerTypeScale[3]; /* 0x48/0x4C/0x50 - per-choice highlight scale for the Controller Type row's own 3 buttons */
-    u8 unk54[0x44]; /* 0x54-0x97 - unconfirmed/unused by either MaybeUpdateSoundOptionsMenu or MaybeDrawSoundOptionsMenu; likely other fields of the same shared hub `item` blob (see game/HubTransitionEntry.c) unrelated to the Options screen specifically. */
-    s32 bgTextureCacheIndex; /* 0x98 - texture-cache slot index for a shared background/decoration texture, read straight into BindTextTexture by game/SoundOptionsMenuDraw.c. Lines up exactly with the 5th texture-cache "entry" MaybeHubTransitionEntry populates at item+0x90 (this is that same entry's own +8 "texture-cache index" sub-field, per game/FlushMessageTextureCacheEntry.c's struct writeup) - real evidence the hub's shared texture-cache entries (loaded once from title%s.cat) are reused by more than one hub-phase screen, not exclusive to a single "title screen". */
+    u8 unk54[0x44]; /* 0x54-0x97 - unconfirmed/unused by either UpdateSoundOptionsMenu or DrawSoundOptionsMenu; likely other fields of the same shared hub `item` blob (see game/HubTransitionEntry.c) unrelated to the Options screen specifically. */
+    s32 bgTextureCacheIndex; /* 0x98 - texture-cache slot index for a shared background/decoration texture, read straight into BindTextTexture by game/SoundOptionsMenuDraw.c. Lines up exactly with the 5th texture-cache "entry" HubTransitionEntry populates at item+0x90 (this is that same entry's own +8 "texture-cache index" sub-field, per game/FlushMessageTextureCacheEntry.c's struct writeup) - real evidence the hub's shared texture-cache entries (loaded once from title%s.cat) are reused by more than one hub-phase screen, not exclusive to a single "title screen". */
 } OptionsMenuState;
 
 /* Real Options-menu update handler (phase 4 of g_hubTransitionHandlers,
  * .text:0x80023A8C, size 0x780) - paired with the already-landed draw
- * routine MaybeDrawSoundOptionsMenu (game/SoundOptionsMenuDraw.c-to-be,
+ * routine DrawSoundOptionsMenu (game/SoundOptionsMenuDraw.c-to-be,
  * currently still fn_-named at .text:0x80022DEC). Reachable 2 ways,
  * both confirmed by this function's own exit logic: (1) from the real
  * main menu (UpdateMainMenuState, phase 3) pressing the back button with
- * "Options" selected, and (2) directly from MaybeHubTransitionEntry
+ * "Options" selected, and (2) directly from HubTransitionEntry
  * (phase 7) when resuming the hub from a paused Hole Preview (state 19) -
  * exiting via the confirm button (PAD_BUTTON_A, always -> phase 3/main
  * menu) or the back button (PAD_BUTTON_B, checks g_prevGameStateIndex:
@@ -63,6 +63,6 @@ typedef struct OptionsMenuState {
  * paused round instead of falling through to the main menu) both save
  * every row back into the real g_gameSettings fields first. NOT a title
  * screen - this is the real, already-screenshotted retail Options menu. */
-s32 MaybeUpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapsedSeconds);
+s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapsedSeconds);
 
 #endif

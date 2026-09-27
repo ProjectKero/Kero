@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void MaybeDecrementActorCounterByte0x1E_2(Actor *actor);
-void MaybeIncrementActorCounterByte0x1E_2(Actor *actor);
-s32 MaybeResetActorCounterByte0x1EToOne_2(Actor *actor);
+void DecrementActorCounterByte0x1E_2(Actor *actor);
+void IncrementActorCounterByte0x1E_2(Actor *actor);
+s32 ResetActorCounterByte0x1EToOne_2(Actor *actor);
 
 #endif

@@ -7,7 +7,7 @@
 #include <dolphin/gx.h>
 #include <dolphin/gx.h>
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/DrawEngineFlush.h"
 #include "game/GetTexCacheEntryPtr.h"
 #include "game/RenderPipelineState.h"
@@ -34,13 +34,13 @@
 #include <dolphin/os.h>
 #include "game/GameHeap.h"
 
-/* MaybeFlushChannelState (the real "apply everything SetRenderOption
+/* FlushChannelState (the real "apply everything SetRenderOption
  * queued up" pass, called right before real GX draw calls throughout the
  * message/UI rendering path - see its own top comment) plus its setters:
- * MaybeResetTevStage/MaybeSetTevStageParam (vtxDescs), fn_801305D8/
+ * ResetTevStage/SetTevStageParam (vtxDescs), fn_801305D8/
  * fn_80130614 (texObjHandles) and fn_8013069C (drawItemList). */
 
-/* Fog-off defaults, confirmed via MaybeFlushChannelState's own real
+/* Fog-off defaults, confirmed via FlushChannelState's own real
  * GXSetFog fallback call. */
 
 /**
@@ -60,11 +60,11 @@ void fn_8012F710(Vec *src) {
  * @note Match: 100% (fuzzy)
  *
  * Clears one vertex-descriptor slot record (the table
- * MaybeSetTevStageParam writes into, consumed by MaybeFlushChannelState's
+ * SetTevStageParam writes into, consumed by FlushChannelState's
  * own vtx-desc flush loop) and marks the slot dirty so that flush
  * re-runs GXClearVtxDesc for it.
  */
-void MaybeResetTevStage(s32 slot) {
+void ResetTevStage(s32 slot) {
     VtxDescRecord *record = &g_renderState.vtxDescs[slot];
 
     record->enableMask = 0;
@@ -80,12 +80,12 @@ void MaybeResetTevStage(s32 slot) {
  * Sets one vertex attribute's real GXSetVtxDesc/GXSetVtxAttrFmt
  * parameters for the given slot (real attr id range 9-20, i.e.
  * GX_VA_PTNMTXIDX..GX_VA_NBT - the 12-entry attr sub-table
- * MaybeResetTevStage's memset clears) - deduped like every
+ * ResetTevStage's memset clears) - deduped like every
  * SetRenderOption case, only marks the slot dirty (bit `slot` of
  * vtxDescDirtyMask) if any of the 4 values actually changed. Remaining
  * gap is register allocation in the dirtyMask/enableMask half.
  */
-void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac) {
+void SetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType, u8 frac) {
     VtxAttrRecord *attrRecord = &g_renderState.vtxDescs[slot].attrs[attr - 9];
 
     if (attrRecord->type != type || attrRecord->compCnt != compCnt || attrRecord->compType != compType || attrRecord->frac != frac) {
@@ -109,7 +109,7 @@ void MaybeSetTevStageParam(s32 slot, s32 attr, u8 type, u8 compCnt, u8 compType,
  * @note Address: 0x801305D8
  * @note Match: 100% (fuzzy)
  *
- * Sets texObjHandles[slot] directly (the table MaybeFlushChannelState's
+ * Sets texObjHandles[slot] directly (the table FlushChannelState's
  * own GXLoadTexObj loop reads), marking it dirty (texObjDirtyMask bit
  * `slot`) only if it actually changed.
  */
@@ -155,7 +155,7 @@ u16 fn_80130614(s32 slot, s32 texCacheIndex) {
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.
  * Walks every dirty mask SetRenderOption/SetChannelParams/
- * MaybeSetTevStageParam/MaybeResetTevStage queue up and issues the
+ * SetTevStageParam/ResetTevStage queue up and issues the
  * matching real GX call, clearing each dirty bit as it's consumed:
  *
  *  - dirtyChannelMask: bits 1-2 -> position/normal matrix reload (with a
@@ -184,7 +184,7 @@ u16 fn_80130614(s32 slot, s32 texCacheIndex) {
  *
  * Takes no arguments, confirmed via every real call site.
  */
-void MaybeFlushChannelState(void) {
+void FlushChannelState(void) {
     RenderState *rs = &g_renderState;
     s32 dirty;
     s32 flags;
@@ -677,7 +677,7 @@ void MaybeFlushChannelState(void) {
  * actually changes, invalidates the cached bound text-texture ID
  * (cachedTextureId = 0xFFFF) and either re-runs the draw-item-list setup
  * (fn_80130930) for a non-NULL list, or resets a fixed default slot
- * configuration (11 MaybeSetSlotOption calls) when cleared to NULL.
+ * configuration (11 SetSlotOption calls) when cleared to NULL.
  */
 void fn_8013069C(void *list) {
     if (g_renderState.drawItemList != list) {
@@ -687,17 +687,17 @@ void fn_8013069C(void *list) {
             fn_80130930(&g_renderState, list);
             return;
         }
-        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
-        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-        MaybeSetSlotOption(0, SLOT_OPTION_RESET_OUTPUT_REGS, 1);
-        MaybeSetSlotOption(0, 0xD, 0);
-        MaybeSetSlotOption(0, 0xE, 0);
-        MaybeSetSlotOption(0, SLOT_OPTION_TEX_COORD, 0);
-        MaybeSetSlotOption(0, 0x18, 0);
-        MaybeSetSlotOption(0, 0x10, 1);
-        MaybeSetSlotOption(0, 0x11, 1);
-        MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-        MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+        SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+        SetSlotOption(0, SLOT_OPTION_RESET_OUTPUT_REGS, 1);
+        SetSlotOption(0, 0xD, 0);
+        SetSlotOption(0, 0xE, 0);
+        SetSlotOption(0, SLOT_OPTION_TEX_COORD, 0);
+        SetSlotOption(0, 0x18, 0);
+        SetSlotOption(0, 0x10, 1);
+        SetSlotOption(0, 0x11, 1);
+        SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+        SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
         if (g_renderState.tevStages[0].indMaskB != 0) {
             g_renderState.tevStages[0].indMaskA = g_renderState.tevStages[0].indMaskB;
             g_renderState.tevStages[0].indMaskB = 0;
@@ -747,7 +747,7 @@ void fn_8013069C(void *list) {
  * Text-message texture-ID cache: no-ops if texId already matches the
  * cached ID (+0x1CE of the shared RenderState blob, g_renderState). A
  * negative texId unbinds - resets the cached ID/draw-item-list pointer
- * and 11 slot render options via MaybeSetSlotOption (color/alpha preset,
+ * and 11 slot render options via SetSlotOption (color/alpha preset,
  * output-reg reset, tex-coord, and 2 indirect-stage fields), and also
  * clears the shared indMaskA/indMaskB byte pair (TevStageRecord[0]'s
  * indirect-mask fields at RenderState+0x6F4+0x18/0x19) and the indirect-
@@ -765,17 +765,17 @@ void BindTextTexture(s32 texId) {
         g_renderState.cachedTextureId = (u16) -1;
         g_renderState.drawItemList = NULL;
 
-        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
-        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
-        MaybeSetSlotOption(0, SLOT_OPTION_RESET_OUTPUT_REGS, 1);
-        MaybeSetSlotOption(0, 0xD, 0);
-        MaybeSetSlotOption(0, 0xE, 0);
-        MaybeSetSlotOption(0, SLOT_OPTION_TEX_COORD, 0);
-        MaybeSetSlotOption(0, 0x18, 0);
-        MaybeSetSlotOption(0, 0x10, 1);
-        MaybeSetSlotOption(0, 0x11, 1);
-        MaybeSetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
-        MaybeSetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
+        SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
+        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 4);
+        SetSlotOption(0, SLOT_OPTION_RESET_OUTPUT_REGS, 1);
+        SetSlotOption(0, 0xD, 0);
+        SetSlotOption(0, 0xE, 0);
+        SetSlotOption(0, SLOT_OPTION_TEX_COORD, 0);
+        SetSlotOption(0, 0x18, 0);
+        SetSlotOption(0, 0x10, 1);
+        SetSlotOption(0, 0x11, 1);
+        SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
+        SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
         if (g_renderState.tevStages[0].indMaskB != 0) {
             g_renderState.tevStages[0].indMaskA = g_renderState.tevStages[0].indMaskB;
@@ -797,7 +797,7 @@ void BindTextTexture(s32 texId) {
 /* Shared render/message-channel state blob - see game/RenderPipelineState.c's
  * own comment on g_renderState (the same object, g_renderState). This
  * file is the OTHER "fn_80130930" (real address 0x80130930) - NOT to be
- * confused with game/RenderPipeline.c's MaybeFlushChannelState, which
+ * confused with game/RenderPipeline.c's FlushChannelState, which
  * sits at a similar-looking but different address (0x8012F734). Found
  * while tracing what calls fn_80130930 (game/RenderPipeline.c's own
  * fn_8013069C, which passes &g_renderState as arg0 - confirmed via raw
@@ -947,7 +947,7 @@ typedef struct DrawItemList {
  *
  * Per-item texture-object setup (GXInitTexObjWrapMode/GXInitTexObjLOD,
  * then texObjHandles[itemIndex] + its texObjDirtyMask bit when either
- * changed - the table MaybeFlushChannelState's own GXLoadTexObj loop
+ * changed - the table FlushChannelState's own GXLoadTexObj loop
  * reads) plus a texGen-mode dispatch on item->texGenMode's high nibble:
  * 0x20 is a real no-op; 0 writes a static texGens[] entry (value=0x3C,
  * mode=0xFF disabled, shapeCode=lo-nibble+4) and clears the item's
@@ -1089,10 +1089,10 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGen
  * MessageTextureCache.c's BindTextTexture whenever the active draw-item
  * list changes (rs is &g_renderState at every real call site). Iterates a
  * DrawItemList (up to 8 real items): items of type 0x16 get an indMtx[]
- * record (consumed by MaybeFlushChannelState's GXSetIndTexMtx loop via
+ * record (consumed by FlushChannelState's GXSetIndTexMtx loop via
  * indMtxDirtyMask) built from their unk18/1C/20/24 floats plus a TEV
  * indirect record and indTexOrder[] entry; all other items get
- * MaybeSetSlotOption color/alpha calls plus a tevStages[] texCoord/
+ * SetSlotOption color/alpha calls plus a tevStages[] texCoord/
  * texMap/channel update. Both paths run fn_8013148C for the item's
  * texture object/texgen. Afterwards clears unused texObjHandles[], seeds
  * each unk6EB-pending slot with an identity texture matrix and a default
@@ -1218,8 +1218,8 @@ void fn_80130930(RenderState *rs, DrawItemList *list) {
             g_renderState.pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
         }
         rs->texObjHandles[0] = 0;
-        MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3U);
-        MaybeSetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3U);
+        SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 3U);
+        SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 3U);
         if (g_renderState.tevStages[0].indMaskB != 0) {
             g_renderState.tevStages[0].indMaskA = g_renderState.tevStages[0].indMaskB;
             g_renderState.tevStages[0].indMaskB = 0;
@@ -1317,9 +1317,9 @@ handle_item:
                     g_renderState.tevStages[var_r25].indMaskB = 0;
                 }
                 if (var_r22->type == 0) {
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 4U);
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2U);
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 1U);
+                    SetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 4U);
+                    SetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2U);
+                    SetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, 1U);
                     if (var_r25 == 0) {
                         var_r21 = 4;
                         if (!(list->unk1C & 0x1800)) {
@@ -1327,9 +1327,9 @@ handle_item:
                         }
                     }
                 } else {
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 0U);
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, var_r22->unk1);
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, var_r22->unk2);
+                    SetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 0U);
+                    SetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, var_r22->unk1);
+                    SetSlotOption(var_r25, SLOT_OPTION_REMAP_COLOR_CPREV_APREV, var_r22->unk2);
                     temp_r3_4 = var_r22->unk1;
                     temp_r0_4 = var_r22->unk2;
                     if (temp_r3_4 == 0 || temp_r0_4 == 0 || (var_r25 == 0 && (temp_r3_4 == 1 || temp_r0_4 == 1))) {
@@ -1343,12 +1343,12 @@ handle_item:
                     }
                 }
                 if (var_r22->unk4 == 0) {
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 2U);
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_TEXA, 2U);
+                    SetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 2U);
+                    SetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_TEXA, 2U);
                 } else {
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 0U);
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_TEXA, var_r22->unk5);
-                    MaybeSetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_APREV, var_r22->unk6);
+                    SetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 0U);
+                    SetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_TEXA, var_r22->unk5);
+                    SetSlotOption(var_r25, SLOT_OPTION_REMAP_ALPHA_APREV, var_r22->unk6);
                     temp_r3_5 = var_r22->unk5;
                     temp_r0_5 = var_r22->unk6;
                     if (temp_r3_5 == 0 || temp_r0_5 == 0 || (var_r25 == 0 && (temp_r3_5 == 1 || temp_r0_5 == 1))) {
@@ -1395,8 +1395,8 @@ handle_item:
         rs->drawListNumTexGens = (u8) (var_r20 + 1);
     }
     if (var_r25 < 0x10) {
-        MaybeSetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 1U);
-        MaybeSetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 1U);
+        SetSlotOption(var_r25, SLOT_OPTION_COLOR_PRESET, 1U);
+        SetSlotOption(var_r25, SLOT_OPTION_ALPHA_PRESET, 1U);
     }
     var_r21_2 = var_r24;
     var_r20_2 = g_renderState.unk6EB;
@@ -1766,7 +1766,7 @@ s32 SetChannelMtxMirrored(s32 chan, Mtx44 mtx, s32 mirrored) {
  * @note Match: 100.00% (fuzzy)
  *
  * Stores `mtx` into channel `chan` if it differs from the current matrix,
- * marks the channel in dirtyChannelMask for MaybeFlushChannelState, and
+ * marks the channel in dirtyChannelMask for FlushChannelState, and
  * returns whether it changed. Channels: 0 position (also clears
  * mirrorReflection), 1 normal, 2 projection (caches mtx[2][2] in unk1C4
  * for the depth bias), 3 chanMtx[4], 6-15 texMtx, 0x10-0x23 dttMtx (which
@@ -1846,7 +1846,7 @@ void SetTexBindingCacheBase(void *base) {
  * @note Match: 100.00% (fuzzy)
  *
  * Sets the active TexCoordGen count (numTexGens, fed to GXSetNumTexGens by
- * MaybeFlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
+ * FlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
  * value actually changes. Called from game/DrawGradientQuad.c,
  * game/thp/ThpDraw.c, and game/SetTexturedBlendState.c.
  */
@@ -1930,7 +1930,7 @@ void SetTevSwapMode(s32 stage, s32 rasSwap, s32 texSwap) {
  * SetTevOrder's 4th argument writes), dirtying tevStageDirtyMask bit `1<<stage` plus
  * the record's own `dirty` bit 0x10 (same dirty bit as SetTevOrder) only when
  * the value actually changes. A single-field fast path, always called
- * immediately before MaybeFlushChannelState in its 3 real call sites.
+ * immediately before FlushChannelState in its 3 real call sites.
  */
 void SetTevOrderChannel(s32 stage, s32 channel) {
     RenderState *rs = &g_renderState;
@@ -2074,8 +2074,8 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
     }
 }
 
-extern u8 lbl_8025EC80[4 * 11]; /* see game/TevStagePresets.c/MaybeApplyTevColorPreset */
-extern u8 lbl_8025ECEC[4 * 11]; /* see game/TevStagePresets.c/MaybeApplyTevAlphaPreset */
+extern u8 lbl_8025EC80[4 * 11]; /* see game/TevStagePresets.c/ApplyTevColorPreset */
+extern u8 lbl_8025ECEC[4 * 11]; /* see game/TevStagePresets.c/ApplyTevAlphaPreset */
 /* Both real sda21 scalars (single-instruction `li rN, sym@sda21` at every
  * real use site) - declared as bare scalars rather than their real backing
  * array size so MWCC's sda21-eligibility check (based on this TU's own
@@ -2179,7 +2179,7 @@ extern u8 lbl_8029BF98;
  * of the undersized `-j8`, genetic mode, ~50,000+ iterations) found a
  * REAL improvement: raw_bytes_match length 2148 -> 2072, `report.json`
  * fuzzy_match_percent 74.30316 -> 78.25053 (verified via a real
- * `ninja build/GKREB2/src/game/MaybeSetSlotOption.o` +
+ * `ninja build/GKREB2/src/game/SetSlotOption.o` +
  * `ninja build/GKREB2/report.json` rebuild, not the permuter's own
  * score). The winning candidate wraps every `== 0` comparison that feeds
  * a `stageIndex == 0 && lookup == 0` guard or a loop's `rascMask == 0`
@@ -2193,7 +2193,7 @@ extern u8 lbl_8029BF98;
  * can't affect iteration count or overflow for this domain; the chained
  * assignment writes both fields to the same value in the same order) -
  * this is a register-allocation perturbation, same technique already
- * landed on `MaybeUpdateHolePreviewState` (a real function-call boundary
+ * landed on `UpdateHolePreviewState` (a real function-call boundary
  * changes MWCC's register/scheduling choices even when the C source is
  * logically a no-op change), not a literal claim about retail's own
  * source text. `SLOT_OPTION_REMAP_COLOR_CPREV_APREV`'s loop (only) now
@@ -2224,7 +2224,7 @@ static inline BOOL IsZero(s32 val) {
     return val == 0;
 }
 
-s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
+s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     RenderState *rs = &g_renderState;
     TevStageRecord *stage = &rs->tevStages[stageIndex];
     u8 chanMask = 1 << stageIndex;
@@ -2236,7 +2236,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if (stage->terminator != param) {
             stage->terminator = param;
             stage->dirty |= 0x13;
-            MaybeApplyTevColorPreset(stage, param, stageIndex);
+            ApplyTevColorPreset(stage, param, stageIndex);
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -2313,7 +2313,7 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
         if (stage->alphaPreset != param) {
             stage->alphaPreset = param;
             stage->dirty |= 0xC;
-            MaybeApplyTevAlphaPreset(stage, param, stageIndex);
+            ApplyTevAlphaPreset(stage, param, stageIndex);
             rs->tevStageDirtyMask |= chanMask;
         }
         break;
@@ -2448,16 +2448,16 @@ s32 MaybeSetSlotOption(s32 stageIndex, s32 code, u32 param) {
     return 0;
 }
 
-extern u8 lbl_8025EC80[4 * 11]; /* 11 presets, 4 bytes each - see MaybeApplyTevColorPreset */
-extern u8 lbl_8025ECEC[4 * 11]; /* 11 presets, 4 bytes each - see MaybeApplyTevAlphaPreset */
+extern u8 lbl_8025EC80[4 * 11]; /* 11 presets, 4 bytes each - see ApplyTevColorPreset */
+extern u8 lbl_8025ECEC[4 * 11]; /* 11 presets, 4 bytes each - see ApplyTevAlphaPreset */
 
 /**
  * @note Address: 0x80133018
  * @note Size: 0x114
  * @note Match: 100% (fuzzy)
  *
- * The alpha-stage sibling of MaybeApplyTevColorPreset immediately
- * above it in retail (called from the same MaybeSetSlotOption, right
+ * The alpha-stage sibling of ApplyTevColorPreset immediately
+ * above it in retail (called from the same SetSlotOption, right
  * after the color-preset call, same `stage`/`presetId`/`stageIndex`
  * args) - writes alphaInA-D from `lbl_8025ECEC`'s own 4-byte table
  * entry, alphaOp/alphaBias/alphaScale (same presetId-driven table as
@@ -2466,11 +2466,11 @@ extern u8 lbl_8025ECEC[4 * 11]; /* 11 presets, 4 bytes each - see MaybeApplyTevA
  * is substituted with 5 instead of copied raw - real behavior, not
  * guessed. Does not touch texCoord/texMap/channel (those are the
  * color preset's job). Same "no dirty bits, no old-value check" shape
- * as MaybeApplyTevColorPreset - confirmed via m2c + ground-truth
+ * as ApplyTevColorPreset - confirmed via m2c + ground-truth
  * disasm; table contents (`lbl_8025ECEC`) not independently decoded.
  * Not yet independently byte-diffed against retail.
  */
-void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
+void ApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     u8 *entry = lbl_8025ECEC + presetId * 4;
     s8 alphaInFlag, alphaBias, alphaScale;
     s32 val;
@@ -2533,7 +2533,7 @@ void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageInde
  * @note Match: 100% (fuzzy)
  *
  * A canned "TEV color-stage preset" installer, called from
- * game/sweep's still-unclaimed MaybeSetSlotOption (0x801328AC, its own
+ * game/sweep's still-unclaimed SetSlotOption (0x801328AC, its own
  * caller-computed `stage` pointer already includes the stage-index
  * offset - see that function's own disasm, `r31 = &g_renderState`,
  * `r3 = r31 + (stageIndex<<6) + 0x6F4`, matching
@@ -2541,7 +2541,7 @@ void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageInde
  * Unlike every SetTev* setter in game/TevStageSetters.c, writes
  * unconditionally (no old-value check) and does NOT touch `unk6E4`/
  * the record's own `dirty` field itself - confirmed via disasm that
- * MaybeSetSlotOption's caller does that uniformly after every case,
+ * SetSlotOption's caller does that uniformly after every case,
  * for every preset it installs.
  *
  * `presetId` (0-10) indexes a 4-byte `lbl_8025EC80` table entry
@@ -2558,7 +2558,7 @@ void MaybeApplyTevAlphaPreset(TevStageRecord *stage, s32 presetId, s32 stageInde
  * (`lbl_8025EC80`) not independently decoded. Not yet independently
  * byte-diffed against retail.
  */
-void MaybeApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
+void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
     u8 *entry = lbl_8025EC80 + presetId * 4;
     s8 colorInFlag, colorBias, colorScale;
     u8 val;
@@ -3299,10 +3299,10 @@ s32 ResetRenderState(void) {
         TevStageRecord *stage;
         u8 flag;
 
-        MaybeSetSlotOption(i, SLOT_OPTION_COLOR_PRESET, 1);
-        MaybeSetSlotOption(i, SLOT_OPTION_ALPHA_PRESET, 1);
-        MaybeSetSlotOption(i, SLOT_OPTION_K_COLOR_SEL, 0xC);
-        MaybeSetSlotOption(i, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
+        SetSlotOption(i, SLOT_OPTION_COLOR_PRESET, 1);
+        SetSlotOption(i, SLOT_OPTION_ALPHA_PRESET, 1);
+        SetSlotOption(i, SLOT_OPTION_K_COLOR_SEL, 0xC);
+        SetSlotOption(i, SLOT_OPTION_K_ALPHA_SEL, 0x1C);
 
         stage = &g_renderState.tevStages[i];
         flag = stage->indMaskB;

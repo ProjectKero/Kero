@@ -12,7 +12,7 @@
  * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed
  * via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -53,7 +53,7 @@ void *MaybeDrawTripledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16) confirmed
  * via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
@@ -84,13 +84,13 @@ void *MaybeDrawAlternatingTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * @note Size: 0xC4
  * @note Match: 100% (fuzzy)
  *
- * Same shape as MaybeDrawTripledTriStream/MaybeDrawAlternatingTriStream
+ * Same shape as DrawTripledTriStream/DrawAlternatingTriStream
  * (game/DrawTripledTriStream.c/DrawAlternatingTriStream.c), but writes each
  * of the 6 u16 fields an alternating 3/1/3/1/3/1 number of times. Real
  * purpose and Field/attribute order (POS/NRM/CLR0/TEX0-TEX4, all GX_INDEX16)
  * confirmed via game/DrawTripledQuadStream.c's vtxfmt trace.
  */
-void *MaybeDrawSparseTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
+void *DrawSparseTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);

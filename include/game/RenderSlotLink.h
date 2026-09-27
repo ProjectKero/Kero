@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeLinkRenderSlot(void *ctx, void *link, f32 scale);
+void LinkRenderSlot(void *ctx, void *link, f32 scale);
 
 #endif

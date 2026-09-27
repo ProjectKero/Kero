@@ -10,7 +10,7 @@
  * Zeroes a 0x28-byte struct then sets a handful of small flag/counter fields
  * to their initial values.
  */
-void MaybeInitCounterState(void *ctx) {
+void InitCounterState(void *ctx) {
     memset(ctx, 0, 0x28);
     *(s8 *) ((u8 *) ctx + 0xE) = 0;
     *(s8 *) ((u8 *) ctx + 0xD) = 0;

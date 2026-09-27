@@ -14,8 +14,8 @@
  * forwards a raw un-narrowed argSlot word) use this header directly
  * instead of a local s32-typed override. Verified both ends stay
  * 100%/100% fuzzy-matched after this change. */
-void MaybeSetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue);
+void SetActorExtraDataFields0x22And0x60(Actor *actor, s32 shortValue, f32 floatValue);
 
-void MaybeSetActorExtraDataFlag0x2At0x21(Actor *actor);
+void SetActorExtraDataFlag0x2At0x21(Actor *actor);
 
 #endif

@@ -9,8 +9,8 @@
  * UpdatePicwickScreenFrame (game/UpdatePicwickScreenFrame.c, now decompiled - game/PicwickState_2.c's
  * UpdatePicwickState forwards to this via UpdatePicwickScreenFrame, the outer
  * pad-polling loop) as `fn_8005B898(state, state->pad0)`, i.e.
- * `MaybeUpdatePicwickMenuGrid(state, state's own cached PadSlot *)`. See
+ * `UpdatePicwickMenuGrid(state, state's own cached PadSlot *)`. See
  * src/game/PicwickMenuGrid.c for the full writeup. */
-void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad);
+void UpdatePicwickMenuGrid(void *state, PadSlot *pad);
 
 #endif

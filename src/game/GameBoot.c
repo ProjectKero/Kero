@@ -44,12 +44,12 @@
  * g_menuCursorScaleMax/g_menuCursorScaleMin - the same ones UpdateMainMenuState's own
  * highlight animation uses). Confirmed via full m2c decompile: on first
  * call (state 0) seeds the cursor from those codes[g_gameSettings.language]
- * (the same byte MaybeHubTransitionFirstBoot, game/HubTransition.c, also
+ * (the same byte HubTransitionFirstBoot, game/HubTransition.c, also
  * touches - the two subsystems coordinate through it) and advances to
  * state 1 (the interactive toggle loop); returns 0 while running, 1 once
  * confirmed (state 2). Runs once here in the boot sequence's own case 3,
  * and again later via g_hubTransitionHandlers' phase 8
- * (MaybeUpdateLanguageSettingScreen) - confirmed via its own disasm to
+ * (UpdateLanguageSettingScreen) - confirmed via its own disasm to
  * embed ANOTHER UpdateLanguageSelectMenu instance, and on confirm map the
  * 0/1 cursor through a separate local {1, 2} array into the real active-language byte
  * (g_gameSettings.language, falls back to 1 if the mapped value isn't 1 or 2),
@@ -168,7 +168,7 @@ void RunBootSequence(void) {
     BOOL done;
     BootCardState* cardState;
     PadSlot* pad;
-    TextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/TextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time MaybeDrawBootSplashBackground/MaybeDrawLanguageSelectMenu read it */
+    TextureCacheEntry languageMenuTextureCache; /* real type confirmed via include/game/TextureCacheEntry.h's own cross-reference to game/LanguageSelectMenuDraw.c - passed here uninitialized (never memset, and FlushTextRingSegment1/2 below ignore their own dead argument), so its own +8 boundIndex is genuinely garbage the very first time DrawBootSplashBackground/DrawLanguageSelectMenu read it */
     TextureCacheEntry splashTextureCache;
     LanguageCodePair languageCode;
     f32 elapsedSeconds;
@@ -274,11 +274,11 @@ void RunBootSequence(void) {
                 }
                 break;
             case BOOT_STAGE_AMBIENT_TRACK_A:
-                MaybePlayAmbientTrack(0, 0x14);
+                PlayAmbientTrack(0, 0x14);
                 tableOffset++;
                 break;
             case BOOT_STAGE_AMBIENT_TRACK_B:
-                MaybePlayAmbientTrack(1, 0);
+                PlayAmbientTrack(1, 0);
                 tableOffset++;
                 break;
             case BOOT_STAGE_SONG_BANK_LOAD:
@@ -310,9 +310,9 @@ void RunBootSequence(void) {
             ResetRenderState();
             SetTextRenderState();
             if (tableOffset == BOOT_STAGE_SPLASH) {
-                MaybeDrawBootSplashBackground(&splashTextureCache);
+                DrawBootSplashBackground(&splashTextureCache);
             } else {
-                MaybeDrawLanguageSelectMenu(&languageMenuTextureCache, &cardState->languageMenu);
+                DrawLanguageSelectMenu(&languageMenuTextureCache, &cardState->languageMenu);
             }
             if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
                 DrawScreenFadeOverlay(&g_screenFadeOverlay);
@@ -325,7 +325,7 @@ void RunBootSequence(void) {
             SwapFrameBuffer();
             g_retraceCount = VIGetRetraceCount();
         } else {
-            MaybeShowDiscErrorMessage(-1);
+            ShowDiscErrorMessage(-1);
             do {
                 g_retraceCount = VIGetRetraceCount();
             } while (g_retraceCount == g_frameStartRetraceCount);

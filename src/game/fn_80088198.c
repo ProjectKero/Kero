@@ -4,7 +4,7 @@
 #include "game/fn_80140244.h"
 #include "game/SetChannelMtx.h"
 #include "game/game.h"
-#include "game/MaybeSetSlotOption.h"
+#include "game/SetSlotOption.h"
 #include "game/RenderPipelineState.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
@@ -69,16 +69,16 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     SetChannelMtx(0, mtx.m);
 
     BindTextTexture(*(s32 *) ((u8 *) ctx + 0x4CC));
-    MaybeSetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
-    MaybeSetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
+    SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 2);
+    SetSlotOption(0, SLOT_OPTION_REMAP_COLOR_TEXC_TEXA, 2);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5U);
     SetTevOrder(0, 0, 0, 0xFF);
-    MaybeResetTevStage(0);
-    MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
-    MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
-    MaybeFlushChannelState();
+    ResetTevStage(0);
+    SetTevStageParam(0, 9, 1, 1, 4, 0);
+    SetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
+    FlushChannelState();
 
     DrawFloatUvRectQuad(&lbl_8016D930[0], 0.0f);
     DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], 0.0f);

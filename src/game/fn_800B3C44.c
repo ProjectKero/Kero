@@ -25,10 +25,10 @@ typedef struct {
 } TableEntry8;
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
- * ResolveCircleOverlapXZ.c's own MaybeComputeDeltaXZ). Register load order matches
+ * ResolveCircleOverlapXZ.c's own ComputeDeltaXZ). Register load order matches
  * retail's own inlined sequence exactly (f3/f1 for the xy pair, f2/f0
  * for the z pair). */
-static void MaybeComputeDelta(register f32 *dst, register void *a, register void *b) {
+static void ComputeDelta(register f32 *dst, register void *a, register void *b) {
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l    f3, 0(a), 0, 0
@@ -106,7 +106,7 @@ s32 fn_800B3C44(SweepQueryContext *ctx, void *b, void *entryIn) {
     BuildNodeWorldToLocalMtx(mtx.m, b1);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
 
-    MaybeComputeDelta((f32 *) &ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
+    ComputeDelta((f32 *) &ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
 
     arrBase = entry + 0x30;
     {

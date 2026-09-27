@@ -22,16 +22,16 @@ void fn_8006E2F4(s32 a, s32 b) {
 
     switch (b) {
     case 3:
-        MaybePlayUISound(0x138);
+        PlayUISound(0x138);
         break;
     case 2:
-        MaybePlayUISound(0x139);
+        PlayUISound(0x139);
         break;
     case 1:
-        MaybePlayUISound(0x13A);
+        PlayUISound(0x13A);
         break;
     case 0:
-        MaybePlayUISound(0x13B);
+        PlayUISound(0x13B);
         break;
     }
 }

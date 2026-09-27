@@ -15,7 +15,7 @@
 #endif
 
 /* Real names/values confirmed via direct retail .sdata2 byte reads (same
- * method as game/MaybeInitActorCollisionShapeAndLevelExitCallback.c's own
+ * method as game/InitActorCollisionShapeAndLevelExitCallback.c's own
  * pooled-constant block). Referencing these instead of bare literals
  * closes the relocation-name gap against retail's own real symbols with
  * no byte/instruction change - see kero-register-tiebreak's
@@ -129,7 +129,7 @@ typedef struct {
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature confirmed via both real argument registers (r3=texId, f1=
  * scale) and result register (r3) - matches
- * game/MaybeInitActorCollisionShapeAndLevelExitCallback.c's own
+ * game/InitActorCollisionShapeAndLevelExitCallback.c's own
  * placeholder `extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);`, now
  * backed by this real definition.
  *
@@ -164,7 +164,7 @@ typedef struct {
  *    to `g_scene->shapeTable` via game/AppendTableEntry8.c,
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
- *    game/MaybeInitActorCollisionShapeAndLevelExitCallback.c caches into
+ *    game/InitActorCollisionShapeAndLevelExitCallback.c caches into
  *    lbl_8029BD60/lbl_8029BD64 and writes back into `actor->shapeIndex`.
  *
  * NonMatching, 79.54% fuzzy - every struct write/loop bound/constant

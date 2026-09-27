@@ -33,7 +33,7 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero - the matrix's own
  * No branches, no calls - straight-line paired-scalar arithmetic in retail
  * (this reproduces the same result via plain scalar math, not proven
  * byte-identical). Called unconditionally from
- * game/MaybeEvaluateAnimChannel.c as `QuatToMtx44(trackData+0x10, rot)`,
+ * game/EvaluateAnimChannel.c as `QuatToMtx44(trackData+0x10, rot)`,
  * where `rot` is either the raw (un-interpolated) keyframe quaternion - the
  * hold-past-the-end and no-keyframe-data cases - or QuatSlerp's own blended
  * output - the normal interpolation case.
@@ -88,7 +88,7 @@ extern f32 lbl_8029BFD8; /* 0.5f - the half-angle scale for a sin/cos pair */
  * quaternion formula. Was previously unclaimed, address-contiguous
  * right after this file's own QuatToMtx44 - confirmed 2 real callers
  * (game/ActorEventHandlerCluster_80029198.c/game/
- * MaybeUpdateCourseSelectPlanetTilt.c) both pass a 4-float axis+angle
+ * UpdateCourseSelectPlanetTilt.c) both pass a 4-float axis+angle
  * vector as `axisAngle`, and both destinations are read back elsewhere
  * as quaternion-shaped data. Real struct/field names unconfirmed - kept
  * as raw offsets (only this function's own generic "4th component is

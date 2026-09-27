@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void MaybeSetSharedFloatField0x4(f32 value);
+void SetSharedFloatField0x4(f32 value);
 
 #endif

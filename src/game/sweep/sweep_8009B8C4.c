@@ -4,7 +4,7 @@
  *     popup as fn_8009BC80's case 0;
  *  1: polls CARDProbeEx and AccessBitfieldFlagRecord, checking the record's
  *     page count ((byteSize + 0x1FFF) >> 13) against 4 minus the pages in use
- *     (MaybeGetConfigFieldRatio0x34Over0x3C);
+ *     (GetConfigFieldRatio0x34Over0x3C);
  *  2: finds the record again and submits SubmitCardDeleteJob;
  *  3: dispatches on GetCardWorkerResult. */
 #include <dolphin/types.h>
@@ -27,10 +27,10 @@
  * see game/GetConfigFields0x38To0x64.c / dolphin/card/CARDMount.c for
  * the real definitions this now correctly links against. */
 s32 GetCardWorkerResult(void);
-s32 MaybeGetConfigField0x38(void);
-u32 MaybeGetConfigFieldRatio0x34Over0x3C(void);
+s32 GetConfigField0x38(void);
+u32 GetConfigFieldRatio0x34Over0x3C(void);
 s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
-M2C_UNK MaybeStoreDualSlotValue(void *, s32);
+M2C_UNK StoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 s32 AccessBitfieldFlagRecord(void *, s32 *);
 M2C_UNK fn_800BC148(void *, s32, s32, s32);
@@ -78,7 +78,7 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
             return 0;
         }
         fn_800BA768(arg0->ptr10);
-        MaybeStoreDualSlotValue(arg0->ptr10,
+        StoreDualSlotValue(arg0->ptr10,
                                  M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 8));
         temp_r5 = arg0->ptr10;
         temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
@@ -136,8 +136,8 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
                 pageCount = (u32) (temp_r4_2 + 0x1FFF) >> 13;
                 arg0->unk70 = 0;
                 pagesLeft = 4 - pageCount;
-                if (MaybeGetConfigField0x38() >= 1) {
-                    if (MaybeGetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
+                if (GetConfigField0x38() >= 1) {
+                    if (GetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
                         arg0->subState = 0;
                     } else {
                         arg0->subState = 7;

@@ -9,6 +9,6 @@
  * `index`'th element. 2 direct bl callers found (both nearby,
  * 0x8012B4B0/0x8012B53C), neither yet identified.
  */
-s32 MaybeGetIndirectArrayWord(void *ctx, s32 index) {
+s32 GetIndirectArrayWord(void *ctx, s32 index) {
     return (*(s32 **) ((u8 *) ctx + 8))[index];
 }

@@ -6,8 +6,8 @@
  * This file's 3 functions confirm the real meaning of the manager's own
  * +0x20..+0x3C fields (previously flagged "unconfirmed" in
  * AllocTaskManager.c's own comment): 8 fixed "current task" slots,
- * indexed 0-7, set by MaybeSetTaskManagerSlot and read by
- * MaybeGetTaskManagerSlotId - a completely separate mechanism from the
+ * indexed 0-7, set by SetTaskManagerSlot and read by
+ * GetTaskManagerSlotId - a completely separate mechanism from the
  * manager's own variable-length pooled task array at +0x40 (count)/
  * +0x44+ (pointers), which FreeTaskFromPool below searches.
  * Modeled as an `s32[]` (word-indexed) rather than raw byte-offset
@@ -27,17 +27,17 @@ extern void *lbl_8029C888;
  * Stores `task` into the task manager's fixed slot `slot` (one of 8 - see
  * this file's own top comment). A no-op if the manager hasn't been allocated
  * yet. 4 `bl` callers: 0x8000D2BC inside game/LevelState.c's InitLevelState
- * (`MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`), plus
+ * (`SetTaskManagerSlot(0, fn_800B9B10(1))`), plus
  * 0x80047048/0x80094628/0x80098058, all 3 still-unclaimed raw blobs that
- * repeat the EXACT same idiom: MaybeResetScene, then
- * `MaybeSetTaskManagerSlot(0, fn_800B9B10(1))`, then
+ * repeat the EXACT same idiom: ResetScene, then
+ * `SetTaskManagerSlot(0, fn_800B9B10(1))`, then
  * ResetFontAtlases/FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - almost certainly 3 more
  * "top-level game state init" functions sharing this same generic per-state
  * setup sequence. Every known caller passes a constant slot of 0 and the SAME
  * fn_800B9B10(1) value, suggesting slot 0 holds one shared "current
  * level/gameplay task" handle, not a per-state-specific one.
  */
-void MaybeSetTaskManagerSlot(s32 slot, void *task) {
+void SetTaskManagerSlot(s32 slot, void *task) {
     s32 *manager = (s32 *) lbl_8029C888;
 
     if (manager != NULL) {
@@ -50,7 +50,7 @@ void MaybeSetTaskManagerSlot(s32 slot, void *task) {
  * @note Size: 0x6C
  * @note Match: 100% (fuzzy)
  *
- * Reads the task manager's fixed slot `slot` (see MaybeSetTaskManagerSlot
+ * Reads the task manager's fixed slot `slot` (see SetTaskManagerSlot
  * above) and returns that task's own +0x4 field - a fresh AllocTask object's
  * +0x4 starts at the sentinel -1 (see game/AllocTask.c's own comment), and
  * this function lazily resolves that sentinel the first time it's queried by
@@ -63,12 +63,12 @@ void MaybeSetTaskManagerSlot(s32 slot, void *task) {
  * seen elsewhere in this project), re-indexing `manager[slot + 8]` again in
  * the final expression instead of reusing `task`. Its `bl` caller at
  * 0x8000D640, a still-unclaimed function right after game/LevelState.c's own
- * object, calls `MaybeGetTaskManagerSlotId(0)` and feeds the result into
+ * object, calls `GetTaskManagerSlotId(0)` and feeds the result into
  * fn_80130614, part of the game/RenderPipeline.c draw-resource-lookup
  * cluster - likely that same still-unclaimed function is game state 2's own
  * per-frame draw.
  */
-s32 MaybeGetTaskManagerSlotId(s32 slot) {
+s32 GetTaskManagerSlotId(s32 slot) {
     s32 *manager = (s32 *) lbl_8029C888;
     s32 *task;
     s32 result;
