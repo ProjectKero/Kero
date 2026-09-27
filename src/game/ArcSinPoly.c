@@ -4,7 +4,7 @@ extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same share
                            * game/GetReflectionAngle.c's own GetReflectionAngle uses. */
 extern const f32 lbl_802A003C; /* .sdata2 float, real value 1.0f - domain-edge |x|>=1 threshold */
 extern const f32 lbl_802A0040; /* .sdata2 float, real value 0.0f - sign-of-x compare at the domain edge */
-extern const f32 lbl_802A0018; /* .sdata2, 9 packed floats (0x24 bytes) - the real minimax
+__declspec(section ".sdata2") extern const f32 g_arcSinPolyCoeffs[9]; /* the minimax
                                  * polynomial coefficient table for the non-edge path: indices
                                  * 0-6 are c0..c6 (Estrin-scheme, 2-lane paired-single chain),
                                  * index 7 is a 2nd copy of kHalfPi (folded into the "odd" lane's
@@ -33,7 +33,7 @@ extern const f32 kRsqrtNRCoeffs; /* .sdata {3.0f, 0.5f} pair - same shared Newto
  * NaN from the polynomial's own `sqrt(1-|x|)` term going negative).
  * Otherwise evaluates `asin(x) = sign(x) * (kHalfPi - sqrt(1-|x|) *
  * Q(|x|))` where `Q` is a degree-6 polynomial in `|x|` (coefficients
- * `lbl_802A0018[0..6]`, `kHalfPi` folded in as `Q`'s own constant term)
+ * `g_arcSinPolyCoeffs[0..6]`, `kHalfPi` folded in as `Q`'s own constant term)
  * evaluated via Estrin's method across 2 paired-single lanes at once,
  * and `1/sqrt(1-|x|)` via the same `ps_rsqrte` + one Newton-Raphson step
  * idiom (`kRsqrtNRCoeffs`) as the normalize helpers - real Gekko
@@ -64,7 +64,7 @@ extern const f32 kRsqrtNRCoeffs; /* .sdata {3.0f, 0.5f} pair - same shared Newto
  * Called from game/GetReflectionAngle.c's own `GetReflectionAngle`, which is
  * exactly `kHalfPi - ArcSinPoly(x) == kHalfPi - asin(x) == acos(x)` -
  * see that file's own updated doc comment. This coefficient table
- * (`lbl_802A0018`) does not match any known value set in the
+ * (`g_arcSinPolyCoeffs`) does not match any known value set in the
  * tww/ac-decomp/pikmin2/smstrikers reference decomps' own math libraries
  * (grepped directly, no hit) - a genuinely project-local (or at least
  * not-yet-cross-referenced) minimax fit, not ported from a shared SDK
@@ -90,7 +90,7 @@ positive_domain:
     lfs        f1, kHalfPi(r0)
     b          done
 poly_path:
-    la         r3, lbl_802A0018(r0)
+    la         r3, g_arcSinPolyCoeffs(r0)
     fmuls      f3, f2, f2
     psq_l      f4, 0x20(r3), 1, 0
     psq_l      f6, 0(r3), 0, 0

@@ -50,11 +50,11 @@ extern f32 g_sinCosRangeReduction;
 extern f32 g_sinCosPolyTable;
 /* Single-function counterparts of g_sinCosPolyTable: five cos(x) and five
  * sin(x)/x coefficients (x^10 down to x^2, the same values as
- * g_sinCosPolyTable's lanes) followed by 1.0. Each is really f32[6];
- * declaring only the first element keeps it small data, so the asm's
- * `la rN, sym(r0)` assembles to retail's `li rN, sym@sda21`. */
-extern const f32 g_cosPolyCoeffs;
-extern const f32 g_sinPolyCoeffs;
+ * g_sinCosPolyTable's lanes) followed by 1.0. Declared in .sdata2 so the
+ * asm's `la rN, sym(r0)` assembles to retail's `li rN, sym@sda21`; an
+ * array this size isn't small data by default. */
+__declspec(section ".sdata2") extern const f32 g_cosPolyCoeffs[6];
+__declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
 
 /**
  * @note Address: 0x801408F4
