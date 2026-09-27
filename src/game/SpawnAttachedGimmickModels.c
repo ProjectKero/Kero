@@ -41,7 +41,7 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
     }
     actor = owner->parts[slot] = (Actor *) fn_800ABFE0(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
     if (actor != NULL) {
-        *(Vec *) &actor->posX = *(Vec *) &owner->actor->posX;
+        actor->pos = owner->actor->pos;
         actor->flags |= owner->actor->flags;
         actor->flags &= ~0x20000;
         actor->subtype = 0xE;

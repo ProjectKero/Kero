@@ -80,9 +80,9 @@ Actor *MaybeSpawnLinkedChildActor(Actor *parent) {
     InitCtxSubtypeAndAllocExtraData(child, 0x39);
     sub = child->extraData;
     *(void **) ((u8 *) sub + 0x58) = parent;
-    *(f32 *) ((u8 *) sub + 0x5C) = parent->posX;
-    *(f32 *) ((u8 *) sub + 0x60) = parent->posY;
-    *(f32 *) ((u8 *) sub + 0x64) = parent->posZ;
+    *(f32 *) ((u8 *) sub + 0x5C) = parent->pos.x;
+    *(f32 *) ((u8 *) sub + 0x60) = parent->pos.y;
+    *(f32 *) ((u8 *) sub + 0x64) = parent->pos.z;
     *(f32 *) ((u8 *) sub + 0x68) = parent->rot[2][0];
     *(f32 *) ((u8 *) sub + 0x6C) = parent->rot[2][1];
     *(f32 *) ((u8 *) sub + 0x70) = parent->rot[2][2];

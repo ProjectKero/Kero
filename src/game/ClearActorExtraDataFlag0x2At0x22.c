@@ -2,8 +2,6 @@
 #include "game/Actor.h"
 #include "game/SharedConstants.h"
 
-typedef struct { u32 a, b; } WordPair;
-
 /**
  * @note Address: 0x8005B340
  * @note Size: 0x14
@@ -26,11 +24,6 @@ void MaybeClearActorExtraDataFlag0x2At0x22(Actor *actor) {
  * @note Size: 0x68
  * @note Match: 100% (TRUE)
  *
- * Register-tiebreak note: a named WordPair struct-copy for the
- * scaleX/scaleY pair (forcing retail's own load-load-store-store
- * batching) was required to close a 14/34-insn r6-vs-r7 residual -
- * same fix as game/fn_8005B3BC.c's own identical pattern.
- *
  * Resets `a`'s own extraData substruct: clears its own +0x20 byte,
  * copies its own +0x30/+0x34/+0x38 cached-scale words into `a`'s own
  * scaleX/scaleY/scaleZ (+0x68/+0x6C/+0x70), resets its own +0x24 timer
@@ -51,8 +44,7 @@ void fn_8005B354(void *a) {
 
     extraData[0x20] = 0;
 
-    *(WordPair *) &actor->scaleX = *(WordPair *) (extraData + 0x30);
-    *(s32 *) &actor->scaleZ = *(s32 *) (extraData + 0x38);
+    actor->scale = *(Vec *) (extraData + 0x30);
 
     *(f32 *) (extraData + 0x24) = timerZero;
     *(u16 *) (extraData + 0x22) = 0;

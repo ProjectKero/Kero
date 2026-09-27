@@ -41,5 +41,5 @@ void MaybeNotifyActorSoundEvent(Actor *ctx) {
     extraData = ctx->extraData;
     *(s8 *) ((u8 *) extraData + 0x24) = 4;
     *(s8 *) ((u8 *) extraData + 0x27) = 0;
-    MaybeSpawnMarkerDecalSlot((void *) g_scene->field0x1C, ctx, ctx->scaleX);
+    MaybeSpawnMarkerDecalSlot((void *) g_scene->field0x1C, ctx, ctx->scale.x);
 }

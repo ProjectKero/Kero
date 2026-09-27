@@ -190,7 +190,7 @@ void fn_800128F8(Actor *actor, void *obj) {
 
 sel2_no_ground:
             if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
-                PlaySfxAtPositionB(0x118, &actor->posX, lbl_8029CB0C);
+                PlaySfxAtPositionB(0x118, &actor->pos.x, lbl_8029CB0C);
                 *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
             }
             fn_800224DC(actor, 6);

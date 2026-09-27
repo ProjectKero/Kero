@@ -31,7 +31,7 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
     CrossVec(&g_unitAxes[1], &dir, &target);
     AxisAngleToMtx44(rot.m, &target.x, -view->unk334);
     RotatePoint(&dir, &dir, rot.m);
-    AddVec(&target, (Vec *) &view->followTarget->posX, &view->targetOffset);
+    AddVec(&target, &view->followTarget->pos, &view->targetOffset);
     if (zoomed) {
         view->unk340 = lbl_8029EE60 * view->unk33C;
     } else {

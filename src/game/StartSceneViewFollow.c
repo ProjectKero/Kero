@@ -34,7 +34,7 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
         view->targetOffset.x = kZeroInitDefault;
         view->targetOffset.y = lbl_8029EE18;
         view->targetOffset.z = kZeroInitDefault;
-        AddVec(&view->lookTarget, (Vec *) &target->posX, &view->targetOffset);
+        AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
         view->lookTargetStart.x = view->lookTarget.x;
         view->lookTargetStart.y = view->lookTarget.y;
         view->lookTargetStart.z = view->lookTarget.z;
@@ -43,7 +43,7 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
         view->targetOffset.x = kZeroInitDefault;
         view->targetOffset.y = kZeroInitDefault;
         view->targetOffset.z = kZeroInitDefault;
-        AddVec(&view->lookTarget, (Vec *) &target->posX, &view->targetOffset);
+        AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
         view->lookTargetStart.x = view->lookTarget.x;
         view->lookTargetStart.y = view->lookTarget.y;
         view->lookTargetStart.z = view->lookTarget.z;

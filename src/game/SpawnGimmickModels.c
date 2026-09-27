@@ -34,9 +34,9 @@ void fn_8007D358(void) {
         Actor *actor = AllocActor(3, 0, *(u16 *) ((u8 *) sub + 0x14));
 
         lbl_80263EC8[i] = (u32) actor;
-        ((Actor *) lbl_80263EC8[i])->scaleX = lbl_8029E3C0;
-        ((Actor *) lbl_80263EC8[i])->scaleY = lbl_8029E3C0;
-        ((Actor *) lbl_80263EC8[i])->scaleZ = lbl_8029E3C0;
+        ((Actor *) lbl_80263EC8[i])->scale.x = lbl_8029E3C0;
+        ((Actor *) lbl_80263EC8[i])->scale.y = lbl_8029E3C0;
+        ((Actor *) lbl_80263EC8[i])->scale.z = lbl_8029E3C0;
         ((Actor *) lbl_80263EC8[i])->flags |= 0x30000040;
     }
 }
@@ -72,14 +72,14 @@ void fn_8007D40C(s32 a, s32 b, f32 c) {
     extra[0x23] = 0;
     extra[0x21] = 0;
     *(u32 *) (extra + 0x24) = lbl_80263EC8[0];
-    *(u32 *) (extra + 0x34) = *(u32 *) &ctx->posX;
-    *(u32 *) (extra + 0x38) = *(u32 *) &ctx->posY;
-    *(u32 *) (extra + 0x3c) = *(u32 *) &ctx->posZ;
+    *(u32 *) (extra + 0x34) = *(u32 *) &ctx->pos.x;
+    *(u32 *) (extra + 0x38) = *(u32 *) &ctx->pos.y;
+    *(u32 *) (extra + 0x3c) = *(u32 *) &ctx->pos.z;
 
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->posX, (f32 *) (extra + 0x40));
+    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));
 
     outDist = *(f32 *) (extra + 0x40);
-    ctx->vecAY = -(ctx->posY - outDist);
+    ctx->vecA.y = -(ctx->pos.y - outDist);
     *(s32 *) ((u8 *) ctx->extraData + 0x48) = b;
 
     MaybeSpawnMarkerDecalSlot(g_scene->field0x1C, (void *) b, lbl_8029E3C4 * c);
@@ -108,11 +108,11 @@ void fn_8007D4F0(s32 a, f32 b) {
     extra[0x23] = 0;
     extra[0x21] = 0;
     *(u32 *) (extra + 0x24) = lbl_80263EC8[0];
-    *(u32 *) (extra + 0x34) = *(u32 *) &ctx->posX;
-    *(u32 *) (extra + 0x38) = *(u32 *) &ctx->posY;
-    *(u32 *) (extra + 0x3c) = *(u32 *) &ctx->posZ;
+    *(u32 *) (extra + 0x34) = *(u32 *) &ctx->pos.x;
+    *(u32 *) (extra + 0x38) = *(u32 *) &ctx->pos.y;
+    *(u32 *) (extra + 0x3c) = *(u32 *) &ctx->pos.z;
 
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->posX, (f32 *) (extra + 0x40));
+    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));
 
-    ctx->vecAY = ctx->posY - *(f32 *) (extra + 0x40);
+    ctx->vecA.y = ctx->pos.y - *(f32 *) (extra + 0x40);
 }

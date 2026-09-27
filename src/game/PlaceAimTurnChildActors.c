@@ -108,17 +108,17 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
         *(u32 *) &childB->rot[2][1] = *(u32 *) &child->rot[2][1];
         *(u32 *) &childB->rot[2][2] = *(u32 *) &child->rot[2][2];
 
-        childB->posX = child->posX + lbl_8029C984 * child->rot[2][0];
-        childB->posY = child->posY + lbl_8029C984 * child->rot[2][1];
-        childB->posZ = child->posZ + lbl_8029C984 * child->rot[2][2];
+        childB->pos.x = child->pos.x + lbl_8029C984 * child->rot[2][0];
+        childB->pos.y = child->pos.y + lbl_8029C984 * child->rot[2][1];
+        childB->pos.z = child->pos.z + lbl_8029C984 * child->rot[2][2];
 
-        candX = child->posX + lbl_8029C988 * child->rot[2][0];
-        candY = child->posY + lbl_8029C988 * child->rot[2][1];
-        candZ = child->posZ + lbl_8029C988 * child->rot[2][2];
+        candX = child->pos.x + lbl_8029C988 * child->rot[2][0];
+        candY = child->pos.y + lbl_8029C988 * child->rot[2][1];
+        candZ = child->pos.z + lbl_8029C988 * child->rot[2][2];
     } else {
-        candX = child->posX;
-        candY = child->posY;
-        candZ = child->posZ;
+        candX = child->pos.x;
+        candY = child->pos.y;
+        candZ = child->pos.z;
     }
 
     /* Real retail clears this "adjusted position pending" flag on all 3
@@ -159,7 +159,7 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
         nearZ = nearBuf[2];
     }
 
-    if (fabsf(nearY - child->posY) > lbl_8029C990) {
+    if (fabsf(nearY - child->pos.y) > lbl_8029C990) {
         f32 farX, farY, farZ;
 
         farX = candX + lbl_8029C998 * child->rot[0][0];
@@ -183,17 +183,17 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
             farZ = farBuf[2];
         }
 
-        if (fabsf(nearY - child->posY) <= fabsf(farY - child->posY)) {
-            primary->posX = nearX;
-            primary->posY = nearY;
-            primary->posZ = nearZ;
+        if (fabsf(nearY - child->pos.y) <= fabsf(farY - child->pos.y)) {
+            primary->pos.x = nearX;
+            primary->pos.y = nearY;
+            primary->pos.z = nearZ;
         } else {
             Actor *rec8 = *(Actor **) (rec + 8);
             Actor *rec0xc = *(Actor **) (rec + 0xC);
 
-            primary->posX = farX;
-            primary->posY = farY;
-            primary->posZ = farZ;
+            primary->pos.x = farX;
+            primary->pos.y = farY;
+            primary->pos.z = farZ;
 
             *(u32 *) ((u8 *) primary->extraData) |= 0x01000000;
             if (rec8 != NULL) {
@@ -204,21 +204,21 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
             }
         }
     } else {
-        primary->posX = nearX;
-        primary->posY = nearY;
-        primary->posZ = nearZ;
+        primary->pos.x = nearX;
+        primary->pos.y = nearY;
+        primary->pos.z = nearZ;
     }
 
     primary = *(Actor **) (rec + 4);
-    fn_80010C58(primary, &primary->posX);
+    fn_80010C58(primary, &primary->pos.x);
 
     {
         Actor *rec8 = *(Actor **) (rec + 8);
 
         if (rec8 != NULL) {
-            *(u32 *) &rec8->posX = *(u32 *) &primary->posX;
-            *(u32 *) &rec8->posY = *(u32 *) &primary->posY;
-            *(u32 *) &rec8->posZ = *(u32 *) &primary->posZ;
+            *(u32 *) &rec8->pos.x = *(u32 *) &primary->pos.x;
+            *(u32 *) &rec8->pos.y = *(u32 *) &primary->pos.y;
+            *(u32 *) &rec8->pos.z = *(u32 *) &primary->pos.z;
             *(u32 *) &rec8->rot[0][0] = *(u32 *) &primary->rot[0][0];
             *(u32 *) &rec8->rot[0][1] = *(u32 *) &primary->rot[0][1];
             *(u32 *) &rec8->rot[0][2] = *(u32 *) &primary->rot[0][2];
@@ -235,9 +235,9 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
         Actor *rec0xc = *(Actor **) (rec + 0xC);
 
         if (rec0xc != NULL) {
-            *(u32 *) &rec0xc->posX = *(u32 *) &primary->posX;
-            *(u32 *) &rec0xc->posY = *(u32 *) &primary->posY;
-            *(u32 *) &rec0xc->posZ = *(u32 *) &primary->posZ;
+            *(u32 *) &rec0xc->pos.x = *(u32 *) &primary->pos.x;
+            *(u32 *) &rec0xc->pos.y = *(u32 *) &primary->pos.y;
+            *(u32 *) &rec0xc->pos.z = *(u32 *) &primary->pos.z;
             *(u32 *) &rec0xc->rot[0][0] = *(u32 *) &primary->rot[0][0];
             *(u32 *) &rec0xc->rot[0][1] = *(u32 *) &primary->rot[0][1];
             *(u32 *) &rec0xc->rot[0][2] = *(u32 *) &primary->rot[0][2];

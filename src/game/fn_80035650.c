@@ -245,8 +245,8 @@ s32 fn_80035650(void *tick, Actor *actor) {
                 } else if (actor == NULL) {
                     var_r0 = 0;
                 } else {
-                    temp_f1 = M2C_FIELD(temp_r3, f32 *, 0x40) - actor->posZ;
-                    temp_f4 = M2C_FIELD(temp_r3, f32 *, 0x38) - actor->posX;
+                    temp_f1 = M2C_FIELD(temp_r3, f32 *, 0x40) - actor->pos.z;
+                    temp_f4 = M2C_FIELD(temp_r3, f32 *, 0x38) - actor->pos.x;
                     temp_r3_3 = actor->extraData;
                     temp_f6 = (temp_f4 * temp_f4) + (temp_f1 * temp_f1);
                     M2C_FIELD(temp_r3_3, f32 *, 0x7C) = 0.2f;
@@ -254,7 +254,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
                         M2C_FIELD(temp_r3_3, f32 *, 0x7C) = 0.0f;
                     }
                     var_r3 = 0;
-                    if (((M2C_FIELD(temp_r3, f32 *, 0x3C) - actor->posY) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
+                    if (((M2C_FIELD(temp_r3, f32 *, 0x3C) - actor->pos.y) < 0.2f) && (RefineSqrt3(temp_f6) < 2.3f)) {
                         var_r3 = 1;
                     }
                     var_r0 = var_r3 != 0;
@@ -361,7 +361,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
                 M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(tick, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
-                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->posY) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(3.1415927f * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
+                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(3.1415927f * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
                 if (M2C_FIELD(temp_r30, f32 *, 0x40) <= 0.0f) {
                     M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
                     if (temp_r31_5 == NULL) {
@@ -369,10 +369,10 @@ s32 fn_80035650(void *tick, Actor *actor) {
                     } else if (actor == NULL) {
                         var_r0_3 = 0;
                     } else {
-                        temp_f1_4 = M2C_FIELD(temp_r31_5, f32 *, 0x40) - actor->posZ;
-                        temp_f5_2 = M2C_FIELD(temp_r31_5, f32 *, 0x38) - actor->posX;
+                        temp_f1_4 = M2C_FIELD(temp_r31_5, f32 *, 0x40) - actor->pos.z;
+                        temp_f5_2 = M2C_FIELD(temp_r31_5, f32 *, 0x38) - actor->pos.x;
                         temp_f30 = (temp_f5_2 * temp_f5_2) + (temp_f1_4 * temp_f1_4);
-                        temp_f2_2 = M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->posY;
+                        temp_f2_2 = M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y;
                         if (temp_f2_2 > 5.8f) {
                             var_f0 = -0.0f;
                         } else if (temp_f2_2 < 0.0f) {
@@ -437,10 +437,10 @@ s32 fn_80035650(void *tick, Actor *actor) {
                 } else if (actor == NULL) {
                     var_r0_4 = 0;
                 } else {
-                    temp_f1_8 = M2C_FIELD(temp_r3_6, f32 *, 0x40) - actor->posZ;
-                    temp_f4_2 = M2C_FIELD(temp_r3_6, f32 *, 0x38) - actor->posX;
+                    temp_f1_8 = M2C_FIELD(temp_r3_6, f32 *, 0x40) - actor->pos.z;
+                    temp_f4_2 = M2C_FIELD(temp_r3_6, f32 *, 0x38) - actor->pos.x;
                     temp_f6_3 = (temp_f4_2 * temp_f4_2) + (temp_f1_8 * temp_f1_8);
-                    temp_f3_5 = M2C_FIELD(temp_r3_6, f32 *, 0x3C) - actor->posY;
+                    temp_f3_5 = M2C_FIELD(temp_r3_6, f32 *, 0x3C) - actor->pos.y;
                     if (temp_f3_5 > 0.6f) {
                         var_f0_2 = -0.0f;
                     } else if (temp_f3_5 < 0.0f) {
@@ -492,7 +492,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
         case 19:
             temp_r31_7 = M2C_FIELD(g_levelData, void **, 0x294);
             M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x14U;
-            M2C_FIELD(temp_r31_7, f32 *, 0x3C) = (f32) (6.8f + actor->posY);
+            M2C_FIELD(temp_r31_7, f32 *, 0x3C) = (f32) (6.8f + actor->pos.y);
             M2C_FIELD(temp_r31_7, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r31_7, s32 *, 0x10) & 0xFFFFFFBF);
             var_f30 = M2C_FIELD(temp_r30, f32 *, 0x10);
             var_f31 = M2C_FIELD(temp_r30, f32 *, 0xC);

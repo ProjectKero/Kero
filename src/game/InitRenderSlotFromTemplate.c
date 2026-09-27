@@ -130,8 +130,8 @@ Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
     }
 
     actor = AllocActorSlot(mgr->actorPool);
-    *(RawWords3 *) &actor->vecAX = vecA;
-    *(RawWords3 *) &actor->vecBX = vecB;
+    *(RawWords3 *) &actor->vecA.x = vecA;
+    *(RawWords3 *) &actor->vecB.x = vecB;
     actor->param2 = 0;
     actor->type = 4;
 

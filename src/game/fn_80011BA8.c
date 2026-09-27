@@ -58,7 +58,7 @@ extern const f32 lbl_8029CAF0; /* 0.25f */
  * (build/GKREB2/asm/game/fn_80011BA8.s / the retail DOL directly).
  */
 s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
-    Vec *actorPos = (Vec *) &((Actor *) actor)->posX;
+    Vec *actorPos = &((Actor *) actor)->pos;
     Vec localPos = *actorPos;
     f32 best = lbl_8029CAE0;
     s32 code = -1;

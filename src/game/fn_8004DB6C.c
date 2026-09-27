@@ -35,8 +35,8 @@ static s32 MaybeTriggerOnApproach(u8 *sub) {
         if (cmp == NULL) {
             return 0;
         }
-        dz = target->posZ - cmp->posZ;
-        dx = target->posX - cmp->posX;
+        dz = target->pos.z - cmp->pos.z;
+        dx = target->pos.x - cmp->pos.x;
         distSq = dz * dz + dx * dx;
         return FastSqrt(distSq) < 6.0f;
     }
@@ -124,7 +124,7 @@ void fn_8004DB6C(void *a, Actor *self) {
         break;
     case 2:
         sub[0x1c] = 3;
-        PlaySfxAtPositionB(0x126, &self->posX, 50.0f);
+        PlaySfxAtPositionB(0x126, &self->pos.x, 50.0f);
         fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 2);
         break;
     case 3: {
@@ -144,7 +144,7 @@ void fn_8004DB6C(void *a, Actor *self) {
 
         if (sub[0x1f] == 0 && *(u32 *) (ownerExtra + 0xb8) > 0x14a) {
             sub[0x1f] = 1;
-            PlaySfxAtPositionB(0x127, &self->posX, 50.0f);
+            PlaySfxAtPositionB(0x127, &self->pos.x, 50.0f);
         }
         if (*(u32 *) (ownerExtra + 0xb8) >= 0x3e8) {
             sub[0x1c] = 5;
@@ -167,7 +167,7 @@ void fn_8004DB6C(void *a, Actor *self) {
         u8 *ownerExtra = (u8 *) owner->extraData;
 
         if (*(u32 *) (ownerExtra + 0xb8) >= 0xbb8) {
-            PlaySfxAtPositionB(0x160, &self->posX, 50.0f);
+            PlaySfxAtPositionB(0x160, &self->pos.x, 50.0f);
             *(f32 *) (sub + 0x24) = 0.5f;
             sub[0x1c] = 7;
             fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 6);
@@ -189,8 +189,8 @@ void fn_8004DB6C(void *a, Actor *self) {
         Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
         u8 *ownerExtra = (u8 *) owner->extraData;
         void *ctx = *(void **) (ownerExtra + 0x110);
-        f32 dz = target->posZ - owner->posZ;
-        f32 dx = target->posX - owner->posX;
+        f32 dz = target->pos.z - owner->pos.z;
+        f32 dx = target->pos.x - owner->pos.x;
         f32 distSq = dz * dz + dx * dx;
 
         if (distSq != 0.0f) {

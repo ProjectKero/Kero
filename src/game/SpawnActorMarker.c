@@ -99,9 +99,9 @@ Actor *SpawnActorMarker(s32 arg0, void *arg1, f32 farg0) {
             psq_st f2, 0x8(dst), 1, 0
         }
     } else {
-        vec[0] = actor->posX;
-        vec[1] = actor->posY;
-        vec[2] = actor->posZ;
+        vec[0] = actor->pos.x;
+        vec[1] = actor->pos.y;
+        vec[2] = actor->pos.z;
     }
 
     marker->priority = 0x7F;

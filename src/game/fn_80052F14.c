@@ -86,7 +86,7 @@ s32 fn_80052F14(Actor *target, Actor *mover, void *moverPos) {
         return 0;
     }
 
-    result = fn_80085980(target, &mover->posX);
+    result = fn_80085980(target, &mover->pos.x);
     if (result < 0) {
         return 2;
     }
@@ -107,8 +107,8 @@ s32 fn_80052F14(Actor *target, Actor *mover, void *moverPos) {
 
     half = *(f32 *) (targetExtra + 0x28) / lbl_8029D998;
     radiusSq = half * half;
-    dx = target->posX - mover->posX;
-    dz = target->posZ - mover->posZ;
+    dx = target->pos.x - mover->pos.x;
+    dz = target->pos.z - mover->pos.z;
     distSq = dx * dx + dz * dz;
 
     if (distSq >= radiusSq) {
@@ -116,13 +116,13 @@ s32 fn_80052F14(Actor *target, Actor *mover, void *moverPos) {
         if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
             fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
         }
-        PlaySfxAtPositionB(0x105, &mover->posX, lbl_8029D9A0);
+        PlaySfxAtPositionB(0x105, &mover->pos.x, lbl_8029D9A0);
     } else {
         *(u16 *) (targetExtra + 0x2c) |= 2;
         if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
             fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
         }
-        PlaySfxAtPositionB(0x106, &mover->posX, lbl_8029D9A0);
+        PlaySfxAtPositionB(0x106, &mover->pos.x, lbl_8029D9A0);
     }
 
     *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;

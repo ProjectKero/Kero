@@ -99,7 +99,7 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
             f32 blended = fn_800851B8(b, *(s16 *) (sub + 0x54));
 
             blended = *(f32 *) (b + 0x6c) * blended + *(f32 *) (b + 0x3c);
-            attached->posY = blended;
+            attached->pos.y = blended;
             *(f32 *) (sub + 0x4c) = blended;
         } else if (!(*(u32 *) ((u8 *) b + 0x10) & 4)) {
             f32 t = (*(f32 *) (sub + 0x24) += delta);
@@ -136,7 +136,7 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
 
             fn_80022108(attached, 0, speed1, angle);
             *(void **) (sub + 0x1c) = NULL;
-            PlaySfxAtPositionB(0x107, &b->posX, lbl_8029D9C0);
+            PlaySfxAtPositionB(0x107, &b->pos.x, lbl_8029D9C0);
 
             if (b->flags & 0x800000) {
                 if (*(u16 *) (sub + 0x2c) & 1) {

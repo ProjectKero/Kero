@@ -158,9 +158,9 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
             actor->subtype = 0;
         } else if (type == 5 || type == 6) {
             f32 scale = lbl_8029ED48;
-            actor->scaleX = scale;
-            actor->scaleY = scale;
-            actor->scaleZ = scale;
+            actor->scale.x = scale;
+            actor->scale.y = scale;
+            actor->scale.z = scale;
             actor->flags |= 0x80000000;
             actor->subtype = 0;
         }

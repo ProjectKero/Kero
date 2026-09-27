@@ -122,8 +122,8 @@ void fn_80066F40(void *a, Actor *self) {
             if (!(*(u32 *) targetExtra & 0x80)
                 && !(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)
                 && targetExtra[0x7a] == 6) {
-                f32 dx = target->posX - *(f32 *) (extra + 0x54);
-                f32 dz = target->posZ - *(f32 *) (extra + 0x5c);
+                f32 dx = target->pos.x - *(f32 *) (extra + 0x54);
+                f32 dz = target->pos.z - *(f32 *) (extra + 0x5c);
 
                 if (dx * dx + dz * dz <= lbl_8029DDD8) {
                     MaybePlayUISound(0xea);

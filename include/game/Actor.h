@@ -2,6 +2,7 @@
 #define _GAME_ACTOR
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
 /**
  * Real fixed-size actor slot (0x80 bytes, confirmed ground truth via
@@ -53,11 +54,11 @@ typedef struct Actor {
     s16 unk18;                    /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
     u16 renderSlotBits;             /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
     void *freeListNext;              /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
-    f32 vecAX, vecAY, vecAZ;          /* 0x20/0x24/0x28 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store); also independently read pairwise as unk24/unk30 (`unk30 - unk24`) to feed a per-type extraData field elsewhere - semantic meaning/name still unconfirmed */
-    f32 vecBX, vecBY, vecBZ;          /* 0x2C/0x30/0x34 - real Vec3, same confirmation source as vecA above; semantic meaning still unconfirmed */
-    f32 posX, posY, posZ;                  /* 0x38/0x3C/0x40 - world-space position Vec3 */
+    Vec vecA;                         /* 0x20 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store); also independently read pairwise as unk24/unk30 (`unk30 - unk24`) to feed a per-type extraData field elsewhere - semantic meaning/name still unconfirmed */
+    Vec vecB;                         /* 0x2C - real Vec3, same confirmation source as vecA above; semantic meaning still unconfirmed */
+    Vec pos;                               /* 0x38 - world-space position Vec3 */
     f32 rot[3][3];                           /* 0x44..0x64 - 3x3 rotation matrix, row-major; AllocActorSlot defaults it to identity */
-    f32 scaleX, scaleY, scaleZ;                /* 0x68/0x6C/0x70 - scale Vec3, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6 */
+    Vec scale;                                 /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6 */
     void *extraData;                             /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
     void *callback;                                /* 0x78 - per-actor callback function pointer */
     u8 pad7c[4];                                    /* 0x7C - real total size is 0x80, no confirmed accessor for this tail yet */

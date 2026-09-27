@@ -79,7 +79,7 @@ void fn_800530D8(void *a, Actor *b) {
         fn_800851E0(sub, tableEntry, cosVal);
         blended = fn_800851B8(b, *(s16 *) (sub + 0x54));
         blended = *(f32 *) (b + 0x6c) * blended + *(f32 *) (b + 0x3c);
-        attached->posY = blended;
+        attached->pos.y = blended;
         *(f32 *) (sub + 0x4c) = blended;
 
         if (t >= lbl_8029D9A4) {
@@ -105,12 +105,12 @@ void fn_800530D8(void *a, Actor *b) {
         f32 p;
 
         p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, lbl_8029D9AC);
-        attached->posX = *(f32 *) (sub + 0x48) + lbl_8029D9A8 * p;
+        attached->pos.x = *(f32 *) (sub + 0x48) + lbl_8029D9A8 * p;
 
         p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, lbl_8029D9AC);
-        attached->posY = *(f32 *) (sub + 0x4c) + lbl_8029D9A8 * p;
+        attached->pos.y = *(f32 *) (sub + 0x4c) + lbl_8029D9A8 * p;
 
         p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, lbl_8029D9AC);
-        attached->posZ = *(f32 *) (sub + 0x50) + lbl_8029D9A8 * p;
+        attached->pos.z = *(f32 *) (sub + 0x50) + lbl_8029D9A8 * p;
     }
 }

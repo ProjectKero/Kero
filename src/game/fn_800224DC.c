@@ -59,7 +59,7 @@ void fn_800224DC(Actor *actor, s32 b) {
         newPhase = 0;
         break;
     case 9:
-        PlaySfxAtPositionB(0x14A, &actor->posX, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->pos.x, lbl_8029CB0C);
         newPhase = 4;
         flags |= 0x40000004;
         break;
@@ -95,7 +95,7 @@ void fn_800224DC(Actor *actor, s32 b) {
     case 0xA:
         SeekAnimChannel(actor, 4, 0x50C);
         flags |= 0x40000004;
-        PlaySfxAtPositionB(0x14A, &actor->posX, lbl_8029CB0C);
+        PlaySfxAtPositionB(0x14A, &actor->pos.x, lbl_8029CB0C);
         break;
     case 0x19:
         *(f32 *) (sub + 0x11C) = lbl_8029CAD4;

@@ -5,11 +5,10 @@
 #include "game/SharedConstants.h"
 #include "game/fn_8005B3BC.h"
 
-typedef struct { u32 a, b; } WordPair;
-
 /**
  * @note Address: 0x8005B3BC
  * @note Size: 0xA0
+ * @note Match: 100.00% (fuzzy)
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
  * this file's own siblings (game/ClearActorExtraDataFlag0x2At0x22.c's
@@ -24,11 +23,6 @@ typedef struct { u32 a, b; } WordPair;
  *
  * Only confirmed caller: game/ActorEventHandlers_8002C040.c (forwards
  * an actor-event's stack[-2]/stack[-1]-as-float pair).
- *
- * @note Match: 100% (TRUE) - retail batches the scaleX/scaleY copy as
- * a single load-load-store-store (register-tiebreak lever: a named
- * WordPair struct-copy forces the same shape; plain 2 separate u32
- * copies left a 14/41-insn r5-vs-r6 register-allocation residual).
  */
 void fn_8005B3BC(s32 a, f32 b) {
     Actor *ctx = (Actor *) a;
@@ -43,8 +37,7 @@ void fn_8005B3BC(s32 a, f32 b) {
     *(f32 *) (extraData + 0x24) = kHitReactionTimerZero;
     *(u16 *) (extraData + 0x22) |= 0x2;
 
-    *(WordPair *) (extraData + 0x30) = *(WordPair *) &ctx->scaleX;
-    *(u32 *) (extraData + 0x38) = *(u32 *) &ctx->scaleZ;
+    *(Vec *) (extraData + 0x30) = ctx->scale;
     extraData[0x3E] = 0;
 
     ctx->callback = SetActorExtraDataByteAsTevColor0;

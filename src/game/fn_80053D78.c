@@ -126,17 +126,17 @@ s32 fn_80053D78(void *a, Actor *self, void *extra) {
 
             Mtx44Identity(negTranslate.m);
             Mtx44Identity(posTranslate.m);
-            negTranslate.m[3][0] = -self->posX;
-            negTranslate.m[3][1] = -self->posY;
-            negTranslate.m[3][2] = -self->posZ;
-            posTranslate.m[3][0] = self->posX;
-            posTranslate.m[3][1] = self->posY;
-            posTranslate.m[3][2] = self->posZ;
+            negTranslate.m[3][0] = -self->pos.x;
+            negTranslate.m[3][1] = -self->pos.y;
+            negTranslate.m[3][2] = -self->pos.z;
+            posTranslate.m[3][0] = self->pos.x;
+            posTranslate.m[3][1] = self->pos.y;
+            posTranslate.m[3][2] = self->pos.z;
 
             fn_801402A8(combined.m, negTranslate.m, axisMtx.m);
             fn_801402A8(negTranslate.m, combined.m, posTranslate.m);
 
-            TransformPoint(&linked->posX, rec + 0xb4, negTranslate.m);
+            TransformPoint(&linked->pos.x, rec + 0xb4, negTranslate.m);
             RotateVectors(negTranslate.m, (u8 *) linked + 0x44, rec + 0x90, 3);
             linked->flags |= 0x800;
         }

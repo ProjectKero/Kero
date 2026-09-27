@@ -16,7 +16,7 @@
  */
 void fn_800BDF60(SceneView *view) {
     if (view->followTarget != NULL) {
-        AddVec(&view->lookTarget, (Vec *) &view->followTarget->posX, &view->targetOffset);
+        AddVec(&view->lookTarget, &view->followTarget->pos, &view->targetOffset);
         SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
     }
 }

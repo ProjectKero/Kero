@@ -17,8 +17,6 @@
 
 extern const f32 lbl_8029E258;
 
-typedef struct { u32 a, b; } WordPair;
-
 /**
  * @note Address: 0x80076994
  * @note Size: 0x1B4
@@ -70,8 +68,7 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
             f32 delta2[3];
 
             *(void **) (linkedExtra + 0x1c) = mover;
-            *(WordPair *) (linkedExtra + 0x34) = *(WordPair *) ((u8 *) mover + 0x38);
-            *(u32 *) (linkedExtra + 0x3c) = *(u32 *) ((u8 *) mover + 0x40);
+            *(Vec *) (linkedExtra + 0x34) = ((Actor *) mover)->pos;
 
             fn_800224DC((Actor *) mover, 8);
             SwitchAnimChannel((Actor *) *(void **) (linkedExtra + 0x1c), 0x10);

@@ -116,7 +116,7 @@ s32 fn_80062350(void *a) {
             sub[0x1f] = (u8) ((x & 1) | (((x >> 1) | 0x20) << 1));
         }
 
-        PlaySfxAtPositionB(0x168, &actor->posX, lbl_8029DC4C);
+        PlaySfxAtPositionB(0x168, &actor->pos.x, lbl_8029DC4C);
 
         sub[0x1e] = 1;
         *(f32 *) (sub + 0x2c) = kExtraDataField0x2CZero;

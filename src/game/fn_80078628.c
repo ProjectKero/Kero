@@ -23,7 +23,7 @@ Actor *fn_80078628(Actor *actor, Actor *target, f32 value) {
     *(Actor **) (ext + 0x24) = actor;
     *(Actor **) (ext + 0x28) = target;
     *(f32 *) (ext + 0x2C) = value;
-    *(Vec *) (ext + 0x3C) = *(Vec *) &actor->posX;
+    *(Vec *) (ext + 0x3C) = actor->pos;
     ext[0x20] = 4;
     *(s16 *) (ext + 0x34) = -1;
     *(f32 *) (ext + 0x38) = lbl_8029E2C0;

@@ -43,9 +43,9 @@ Actor *AllocActorSlot(void *pool) {
     if (slot != NULL) {
         memset(slot, 0, 0x80);
         slot->subtype = 0xFF;
-        slot->scaleX = 1.0f;
-        slot->scaleY = 1.0f;
-        slot->scaleZ = 1.0f;
+        slot->scale.x = 1.0f;
+        slot->scale.y = 1.0f;
+        slot->scale.z = 1.0f;
         slot->rot[0][0] = 1.0f;
         slot->rot[0][1] = 0.0f;
         slot->rot[0][2] = 0.0f;
