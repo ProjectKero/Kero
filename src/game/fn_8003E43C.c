@@ -10,20 +10,17 @@
 #include "game/SetLevelSlotStateByteAndFlag.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/fn_80052F14.h"
-
-/* Not yet decompiled elsewhere. Each is a hit handler taking the same
- * (target, mover, moverPos) that fn_8003E43C forwards to it untouched. */
-extern s32 fn_80085AD4(void *target, void *mover, void *moverPos);
-extern s32 fn_80053664(void *target, void *mover, void *moverPos);
-extern s32 fn_8004ED54(void *target, void *mover, void *moverPos);
-extern s32 fn_8004EAE8(void *target, void *mover, void *moverPos);
-extern s32 fn_800676A8(void *target, void *mover, void *moverPos);
-extern s32 fn_80078C4C(void *target, void *mover, void *moverPos);
-extern s32 fn_80076B48(void);
-extern s32 fn_80076994(void *target, void *mover, void *moverPos);
-extern s32 fn_800867B0(void *target, void *mover, void *moverPos);
-extern s32 fn_80087B0C(void *target, void *mover, void *moverPos);
-extern s32 fn_8008EBF0(void *target, void *mover, void *moverPos);
+#include "game/fn_80053664.h"
+#include "game/fn_8004ED54.h"
+#include "game/fn_8004EAE8.h"
+#include "game/fn_800676A8.h"
+#include "game/fn_80078C4C.h"
+#include "game/fn_80076B48.h"
+#include "game/fn_80076994.h"
+#include "game/fn_800867B0.h"
+#include "game/fn_80085AD4.h"
+#include "game/fn_80087B0C.h"
+#include "game/fn_8008EBF0.h"
 
 /**
  * @note Address: 0x8003E43C

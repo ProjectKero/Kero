@@ -1,0 +1,21 @@
+#ifndef GAME_FN_80076994_H
+#define GAME_FN_80076994_H
+
+#include <dolphin/types.h>
+
+/* Not yet landed - still a fully unclaimed asm blob (real address
+ * 0x80076994, size 0x1B4, address-contiguous right after the also-
+ * unclaimed fn_800767B8 in this same 0x800767B8-0x80076B48 gap). Real
+ * call shape confirmed at its sole known caller, game/fn_8003E43C.c's
+ * subtype-0x2F dispatch: `fn_80076994(target, mover, moverPos)`, same
+ * (target, mover, moverPos) triple every other subtype handler in that
+ * dispatcher takes. Links `mover` into target's linked-extraData
+ * +0x1c, copies mover's position into +0x34/38/3c, calls
+ * fn_800224DC(mover,8)+SwitchAnimChannel(mover,0x10), then does 3
+ * fn_80140E6C(Vec3) direction-vector/blend calls (same idiom as
+ * game/fn_80053664.c/game/fn_80066F40.c's own AxisAngleToMtx44-
+ * adjacent code) - see kero_undecompiled_leads memory for the full
+ * per-instruction derivation attempted so far. */
+s32 fn_80076994(void *target, void *mover, void *moverPos);
+
+#endif
