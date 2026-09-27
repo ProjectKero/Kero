@@ -1413,6 +1413,7 @@ game/SetActorExtraDataFloats0x1C0x200x24.c:
 
 game/MaybeInitActorSubStateType3.c:
 	.text       start:0x80087844 end:0x8008787C
+	.sdata2     start:0x8029E608 end:0x8029E610
 
 game/fn_8008787C.c:
 	.text       start:0x8008787C end:0x80087910
@@ -1425,6 +1426,7 @@ game/fn_80087968.c:
 
 game/fn_80088198.c:
 	.text       start:0x80088198 end:0x80088388
+	.sdata2     start:0x8029E628 end:0x8029E630
 
 game/fn_80088680.c:
 	.text       start:0x80088680 end:0x800886E0
@@ -3937,6 +3939,7 @@ game/fn_80142950.c:
 
 game/QuatSlerp.c:
 	.text       start:0x80142A94 end:0x80142C0C
+	.sdata2     start:0x802A0098 end:0x802A00A0
 
 game/QuatToMtx44.c:
 	.text       start:0x8014323C end:0x801433B4

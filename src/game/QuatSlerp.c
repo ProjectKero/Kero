@@ -7,9 +7,6 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anyw
                            * this project) - used here as the "dot < 0" shortest-arc-flip
                            * threshold, same shared zero-compare idiom as game/AxisAngleToMtx44.c's
                            * neighboring fn_80142768's own vector-normalize guard. */
-extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed via direct
-                           * DOL read) - slerp epsilon: below this, sin(angle) would be too
-                           * close to a divide-by-zero, so the lerp fallback is used instead. */
 #include "game/GetReflectionAngle.h"
 
 /**
@@ -31,7 +28,7 @@ extern f32 lbl_802A0098; /* .sdata2 float constant, real value 0.001 (confirmed 
  * `dot = fromQuat . toQuat` (all 4 components). If negative, negate it and
  * remember to take the shorter arc (by flipping `toQuat`'s own blend
  * coefficient at the very end, rather than negating `toQuat` itself). If
- * `1 - dot` is small enough (`<= lbl_802A0098`, 0.001 - i.e. the two
+ * `1 - dot` is small enough (`<= 0.001f`, 0.001 - i.e. the two
  * quaternions are nearly identical and `sin(angle)` would be close to 0),
  * skip the trig path and fall back to a plain lerp
  * (`coeffFrom = 1-ratio`, `coeffTo = ratio` - the standard slerp
@@ -59,7 +56,7 @@ f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
         negate = 1;
     }
 
-    if (kFloatOne - dot > lbl_802A0098) {
+    if (kFloatOne - dot > 0.001f) {
         f32 angle = GetReflectionAngle(dot);
         f32 invSinAngle = kFloatOne / SinPoly(angle);
 

@@ -20,7 +20,6 @@
  * them opaque bytes - its initializer values are implausible as f32s,
  * consistent with s16 UVs). */
 extern FloatUvRect lbl_8016D930[5];
-extern f32 lbl_8029E628;
 
 struct fn_80088300_TableEntry {
     void (*callback)(void);  /* called with no explicit args via ctr */
@@ -40,7 +39,7 @@ extern struct fn_80088300_TableEntry lbl_8016D9A8[];
  * set.
  *
  * Builds a channel matrix (`GetChannelMtx(1, mtx)`/`fn_80140244(mtx)`):
- * row 3 (mtx[3][0..2]) is set to `lbl_8029E628` before `fn_80140244`,
+ * row 3 (mtx[3][0..2]) is set to `0.0f` before `fn_80140244`,
  * then OVERWRITTEN with `actorObj`'s own +0x38/+0x3C/+0x40 float triple
  * (a Vec3, almost certainly that player's position) afterward - i.e.
  * the matrix's translation row ends up holding the target player's
@@ -49,7 +48,7 @@ extern struct fn_80088300_TableEntry lbl_8016D9A8[];
  * `DrawFloatUvRectQuad` twice against `lbl_8016D930`'s own
  * 5-entry, 0x18-stride record array - once at index 0 unconditionally,
  * once at index `playerIndex+1` (this function's own 3rd arg) - both
- * times passing the same `lbl_8029E628` value as the 2nd (f32)
+ * times passing the same `0.0f` value as the 2nd (f32)
  * argument. Reading this as "draw an other-player indicator/marker
  * quad positioned at that player, using a per-player-slot styling
  * record" is the leading guess, not confirmed, so the fn_ name is
@@ -60,9 +59,9 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     u8 *a = (u8 *) actorObj;
 
     GetChannelMtx(1, mtx.m);
-    mtx.m[3][0] = lbl_8029E628;
-    mtx.m[3][1] = lbl_8029E628;
-    mtx.m[3][2] = lbl_8029E628;
+    mtx.m[3][0] = 0.0f;
+    mtx.m[3][1] = 0.0f;
+    mtx.m[3][2] = 0.0f;
     fn_80140244(mtx.m);
     mtx.m[3][0] = *(f32 *) (a + 0x38);
     mtx.m[3][1] = *(f32 *) (a + 0x3C);
@@ -81,8 +80,8 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
     MaybeFlushChannelState();
 
-    DrawFloatUvRectQuad(&lbl_8016D930[0], lbl_8029E628);
-    DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], lbl_8029E628);
+    DrawFloatUvRectQuad(&lbl_8016D930[0], 0.0f);
+    DrawFloatUvRectQuad(&lbl_8016D930[playerIndex + 1], 0.0f);
 }
 
 /**
