@@ -239,7 +239,7 @@ BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 f
  *
  * Appends an item and returns its index, or -1 when all 16 are in use.
  */
-s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s16 id, char *text, u8 flags) {
+s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, u8 flags) {
     u32 count = record->itemCount;
     PadTriggerPopupItem *item;
 

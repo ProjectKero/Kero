@@ -212,9 +212,8 @@ typedef struct SaveSlotData {
                     * field, just bit-tested instead of compared as a
                     * level. */
     u8 seVolume; /* +0xB7 - see include/game/GameSettings.h. */
-    u32 hintSeenHi; /* +0xB8 - hi word of the 64-bit "hint/tutorial line
-                      * already shown" bitmask; see game/SetupHelpPopupWidget.c. */
-    u32 hintSeenLo; /* +0xBC - lo word of the same bitmask. */
+    s64 hintSeen; /* +0xB8 - one bit per hint/tutorial line already shown;
+                    * see game/SetupHelpPopupWidget.c. */
     u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
                            * game/UpdateCourseSelectHintCategoryBrowser.c's
                            * ToggleFuvObject. */
