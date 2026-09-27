@@ -1053,7 +1053,7 @@ config.libs = [
             Object(NonMatching, "game/LoadAndPlayAmbientTrackFromDvd.c"),  # fn_800CC770 (0x800CC770, size 0x94): first-time decompile of a previously fully-unclaimed gap, address-contiguous sibling of PlayAmbientTrack above. Loads/starts a track via LoadDvdAssetEntry instead of that sibling's own streaming-decode path. See file's own top comment.
             Object(Matching, "game/StopAmbientTrack.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
-            Object(NonMatching, "game/SpawnSfxEmitterActor.c"),  # fn_800CC190: allocates a type-0xD actor and spawns a marker on it - `arg1` is a real but unused ABI parameter forwarded straight through as AllocActor's own initData argument. Marker position is the actor's own position optionally summed with a linked node's (actor->next) same fields. Sole residual is a whole-function f0-vs-f4 scalar-float register-class tie-break, not chased further - see file's own comment.
+            Object(Matching, "game/SpawnSfxEmitterActor.c"),
             Object(Matching, "game/InvokeMarkerCallbackA.c"),
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
             Object(Matching, "game/InvokeMarkerCallbackD.c"),  # PlaySfxPanned's real canonical params are (s32,s32), not (u16,u8) - the narrower types cost spurious masks at both this file's own ForwardToSndFXStartEx call AND its sole external caller (OpForwardTwoValues6). rawdiff IDENTICAL.
