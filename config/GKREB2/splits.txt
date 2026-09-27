@@ -953,6 +953,9 @@ game/fn_8006E3AC.c:
 game/fn_8006E3DC.c:
 	.text       start:0x8006E3DC end:0x8006E440
 
+game/fn_8006E440.c:
+	.text       start:0x8006E440 end:0x8006E8FC
+
 game/StoreFontAtlasFieldGlobal.c:
 	.text       start:0x8006E8FC end:0x8006E930
 
