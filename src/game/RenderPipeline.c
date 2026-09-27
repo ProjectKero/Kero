@@ -746,75 +746,6 @@ void BindTextTexture(s32 texId) {
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
 extern Mtx44 lbl_8025EC40;
 
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
-
-/* Real span 0x801317B4-0x801317D8. Computes a dot-product-style gate
- * value from a normalized 3-float direction (dir[0..1] paired, dir[2]
- * scalar - the output of TransformPoint+NormalizeVec3) against one row of a
- * camera-relative matrix (mtxRow[0..1] paired, mtxRow[2] scalar) -
- * ps_mul + ps_madd + ps_sum0 chain, real Gekko paired-single SIMD m2c
- * can't decode. Hand-transcribed directly from disasm (not derived) -
- * `register f32 ps_N` locals let MWCC's own allocator pick the physical
- * f-regs, matching the project's existing asm-block idiom (see
- * dolphin/gx/GXTransform.c's WriteProjPS and neighbors). Caller compares
- * the f32 result against 1.0f in plain C. */
-static f32 ComputeReflectionGate(register f32 *dir, register f32 *mtxRow) {
-    register f32 ps_1, ps_2, ps_3, ps_4;
-
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l   ps_1, 0(dir), 0, 0
-        psq_l   ps_4, 8(dir), 1, 0
-        psq_l   ps_3, 0(mtxRow), 0, 0
-        psq_l   ps_2, 8(mtxRow), 1, 0
-        ps_mul  ps_1, ps_1, ps_3
-        ps_madd ps_4, ps_4, ps_2, ps_1
-        ps_sum0 ps_1, ps_4, ps_1, ps_1
-    }
-#endif // clang-format on
-    return ps_1;
-}
-
-/* Real span 0x801317E0-0x80131810 (the RENDER_OPTION_..gated body,
- * entered only when ComputeReflectionGate's result compares below
- * 1.0f). Computes a 3-float reflection-style output (out[0]
- * single, out[1..2] paired - AxisAngleToMtx44's own real input shape) from
- * the same direction vector and matrix row as the gate check - reloads
- * mtxRow itself (f3 in the real disasm is NOT live across the real
- * function-call boundary between the gate check and this body in
- * retail's own single-function version; safe to reload here since
- * that's the exact same source data, unchanged in between). Real Gekko
- * paired-single SIMD (ps_merge10/ps_muls0/ps_msub/ps_merge11/
- * ps_merge01/ps_neg), hand-transcribed directly from disasm. */
-static void ComputeReflectionVectors(register f32 *dir, register f32 *mtxRow, register f32 *out) {
-    register f32 ps_0, ps_2, ps_3, ps_4, ps_30, ps_31;
-
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        lfs        ps_30, 8(dir)
-        psq_l      ps_3, 0(mtxRow), 0, 0
-        ps_merge10 ps_0, ps_3, ps_3
-        psq_l      ps_4, 0(dir), 0, 0
-        ps_mul     ps_30, ps_3, ps_30
-        lfs        ps_31, 8(mtxRow)
-        ps_muls0   ps_2, ps_3, ps_4
-        ps_msub    ps_30, ps_4, ps_31, ps_30
-        ps_msub    ps_4, ps_4, ps_0, ps_2
-        ps_merge11 ps_2, ps_30, ps_30
-        ps_merge01 ps_4, ps_30, ps_4
-        psq_st     ps_2, 0(out), 1, 0
-        ps_neg     ps_4, ps_4
-        psq_st     ps_4, 4(out), 0, 0
-    }
-#endif // clang-format on
-}
-
-
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
@@ -1216,9 +1147,8 @@ handle_item:
  * 0x20 is a real no-op; 0 writes a static texGens[] entry (value=0x3C,
  * mode=0xFF disabled, shapeCode=lo-nibble+4) and clears the item's
  * unk6EB pending bit; 0x10/0x30 compute a reflection-based texture
- * matrix (real Gekko paired-single math, hand-transcribed from disasm -
- * see ComputeReflectionGate/ComputeReflectionVectors's own comments) and
- * a dynamic texGens[] entry (shapeCode=1, value/mode packed from
+ * matrix (the view direction rotated onto lbl_8025EC40's third row via
+ * DotVec, CrossVec and AxisAngleToMtx44) and a dynamic texGens[] entry (shapeCode=1, value/mode packed from
  * itemIndex). Called from fn_80130930 once per draw-item.
  *
  * Retail addresses texObjCache and texGens/texGenDirtyMask through
@@ -1297,20 +1227,20 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s16 texGen
         color[13] = 0.0f;
         color[14] = 0.0f;
         if (list->unk1C & 0x2000) {
-            f32 dir[3];
+            Vec dir;
             f32 gate;
 
-            TransformPoint(dir, &rs->unk1410, rs->chanMtx[2]);
-            NormalizeVec3(dir);
-            gate = ComputeReflectionGate(dir, lbl_8025EC40[2]);
+            TransformPoint(&dir, &rs->unk1410, rs->chanMtx[2]);
+            NormalizeVec3(&dir);
+            gate = DotVec(&dir, (Vec *) lbl_8025EC40[2]);
             if (gate < 1.0f) {
-                f32 reflectRaw[3];
+                Vec axis;
                 Mtx44 reflected;
                 f32 angle;
 
-                ComputeReflectionVectors(dir, lbl_8025EC40[2], reflectRaw);
+                CrossVec(&dir, (Vec *) lbl_8025EC40[2], &axis);
                 angle = GetReflectionAngle(gate);
-                AxisAngleToMtx44(reflected, reflectRaw, angle);
+                AxisAngleToMtx44(reflected, &axis.x, angle);
                 fn_801402A8(color, color, reflected);
             }
         }
