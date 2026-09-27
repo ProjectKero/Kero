@@ -68,11 +68,22 @@ void SetWindingFlipped(s32 flipped) {
 /**
  * @note Address: 0x8013340C
  * @note Size: 0x350
- * @note Match: 98.82% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Reads back the value SetRenderOption last stored for `code` into
  * `value`. Returns TRUE for a code SetRenderOption accepts (some of
  * which have nothing to read back), FALSE otherwise.
+ *
+ * TRUE 100% Matching. The tevColorCache/tevKColorCache reads needed a
+ * raw `(u8 *) rs + index*4 + offset` cast instead of a real
+ * `rs->tevColorCache[index]` array subscript - retail computes
+ * `index*4 + fieldOffset` as one combined value THEN indexes off the
+ * base (`addi`+`lwzx`), where the struct subscript form computes
+ * `rs + fieldOffset` as a pointer first and loads with an immediate
+ * offset off THAT (`add`+`lwz`) - same final address, different
+ * instruction shape. The struct-typed writes in SetRenderOption
+ * (this file's own sibling) already match using the normal subscript
+ * form, so only these 2 read sites needed it.
  */
 BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
     RenderState *rs = &g_renderState;
@@ -178,14 +189,14 @@ BOOL GetRenderOption(RenderOptionCode code, s32 *value) {
     case RENDER_OPTION_TEV_COLOR2:
     case RENDER_OPTION_TEV_COLOR3:
         tevColorIndex = code - RENDER_OPTION_TEV_COLOR0;
-        *value = rs->tevColorCache[tevColorIndex];
+        *value = *(u32 *) ((u8 *) rs + tevColorIndex * 4 + 0xaf4);
         break;
     case RENDER_OPTION_TEV_KCOLOR0:
     case RENDER_OPTION_TEV_KCOLOR1:
     case RENDER_OPTION_TEV_KCOLOR2:
     case RENDER_OPTION_TEV_KCOLOR3:
         tevKColorIndex = code - RENDER_OPTION_TEV_KCOLOR0;
-        *value = rs->tevKColorCache[tevKColorIndex];
+        *value = *(u32 *) ((u8 *) rs + tevKColorIndex * 4 + 0xb04);
         break;
     case RENDER_OPTION_SCISSOR_OFFSET:
         *value = (rs->scissorOffsetY << 16) | (rs->scissorOffsetX & 0xFFFF);
