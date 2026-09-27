@@ -78,7 +78,7 @@
 #include "game/fn_80135088.h"
 #include "game/fn_80136408.h"
 #include "game/fn_8013AFD4.h"
-#include "game/ResetRenderSlotLookupTable.h"
+#include "game/RenderSlotKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/ResetIndexedArraySlot.h"
 #include "game/GameHeap.h"

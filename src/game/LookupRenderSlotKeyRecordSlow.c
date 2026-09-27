@@ -1,23 +1,12 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotKeyTable.h"
 #include <string.h>
 
-/* Singly-linked hash-bucket node for the table at `mgrSub+0x48` (a
- * different, smaller table than game/LookupRenderSlotKeyRecordFast.c's own `mgrSub+8`
- * table, despite sharing the same {next, ???, key} header shape and hash
- * function). Only offsets 0x0/0x8/0xc are ever read here; the record
- * data returned to the caller starts at +0x10, real total size
- * unconfirmed. */
-typedef struct KeyRecordNode {
-    struct KeyRecordNode *next; /* 0x00 */
-    u32 unk04;                  /* 0x04, unconfirmed - never read by this function */
-    u32 value;                  /* 0x08 */
-    const char *key;            /* 0x0c */
-} KeyRecordNode;
 
 /**
  * @note Address: 0x8013B410
  * @note Size: 0xC0
- * @note Match: 60.98% (fuzzy)
+ * @note Match: 69.21% (fuzzy)
  *
  * Hash-bucket lookup: hashes `key` (a 4-char string/FourCC-shaped key,
  * confirmed to be dereferenced as `const char *` here and fed straight
@@ -58,15 +47,14 @@ typedef struct KeyRecordNode {
  * effect either way (MWCC folded back to the same codegen); not chased
  * further, real logic is 100% confirmed correct.
  */
-void *LookupRenderSlotKeyRecordSlow(void *mgrSub, const char *key, u32 *outValue) {
-    s32 hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;
-    u32 bucketOffset = ((u32) hash >> 1) & 0x3C;
-    KeyRecordNode *node = *(KeyRecordNode **) ((u8 *) mgrSub + bucketOffset + 0x48);
+void *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, u32 *outValue) {
+    s32 hash = RENDER_SLOT_KEY_HASH(key);
+    RenderSlotKeyNode *node = table->recordBuckets[((u32) hash >> 3) & 0xF];
 
     for (; node != NULL; node = node->next) {
         if (node->key != NULL && strcmp(node->key, key) == 0) {
-            *outValue = node->value;
-            return (u8 *) node + 0x10;
+            *outValue = (u32) node->data;
+            return node->body.record;
         }
     }
     return NULL;

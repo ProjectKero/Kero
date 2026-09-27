@@ -2,6 +2,7 @@
 #define GAME_ACTORMANAGER_H
 
 #include <dolphin/types.h>
+#include "game/RenderSlotKeyTable.h"
 #include <dolphin/mtx.h>
 #include "game/ActorEventRecord.h"
 #include "game/AlignedMtx44.h"
@@ -272,7 +273,7 @@ typedef struct Scene {
      * in game/InitScene.c, released via ResetRenderSlotLookupTable in
      * game/ResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/
      * LookupRenderSlotKeyRecordSlow/InsertRenderSlotKeyRecordFast/InsertRenderSlotKeyRecordSlow in game/AllocRenderSlotFromKey.c. */
-    void *renderSlotLookupTable;
+    RenderSlotKeyTable *renderSlotLookupTable;
     /* +0x64: the per-slot descriptor/config block - fn_800AE208(0x40) in
      * game/InitScene.c (a stamped-constants block, see that file's
      * own comment), reset via ResetIndexedArraySlot in

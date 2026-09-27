@@ -1,24 +1,9 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotKeyTable.h"
 #include <string.h>
 #include <game/GameHeap.h>
 #include "game/fn_8012A628.h"
 
-/* Same node layout/hash table as game/LookupRenderSlotKeyRecordSlow.c's own KeyRecordNode
- * (mgrSub+0x48 bucket array), but now with its full real size (0x30
- * bytes: a 0x10-byte header + a 0x20-byte payload record) and 2 more
- * confirmed header fields: `type` (a small tag, this function always
- * writes 2) and `bucketIndex` (the raw 0-15 hash bucket index, cached in
- * the node itself - NOT pre-scaled by 4 like game/LookupRenderSlotKeyRecordSlow.c's own
- * local bucket-offset variable). */
-typedef struct KeyRecordNode {
-    struct KeyRecordNode *next; /* 0x00 */
-    u8 type;                    /* 0x04 */
-    u8 bucketIndex;              /* 0x05 */
-    u16 pad06;                   /* 0x06 */
-    u32 value;                   /* 0x08 */
-    const char *key;             /* 0x0c */
-    u8 record[0x20];             /* 0x10 */
-} KeyRecordNode; /* size 0x30 */
 
 /**
  * @note Address: 0x8013B860
@@ -27,7 +12,7 @@ typedef struct KeyRecordNode {
  *
  * Inserts a new entry into the same string-keyed hash table game/
  * LookupRenderSlotKeyRecordSlow.c looks up. `mgrSub` embeds a fixed-capacity bump-allocated
- * pool of `KeyRecordNode`s starting at `mgrSub+0x88` (indexed by a
+ * pool of `RenderSlotKeyNode`s starting at `table->nodes` (indexed by a
  * running count at `mgrSub+4`, never freed/reused) - unlike the classic
  * free-list allocator elsewhere in this project (game/GameHeapAlloc.c),
  * this table only ever grows.
@@ -71,13 +56,12 @@ typedef struct KeyRecordNode {
  * statement first (matching retail's apparent add order), regressed
  * (69 instructions, worse); reverted. Not chased further.
  */
-void *InsertRenderSlotKeyRecordSlow(void *mgrSub, const char *key, void *data, s32 dataSize, u32 *outValue) {
-    u8 *mgr = (u8 *) mgrSub;
+void *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, u32 *outValue) {
     void *copy = GameHeapAlloc(dataSize);
-    KeyRecordNode *node;
+    RenderSlotKeyNode *node;
     void *result;
     s32 hash;
-    KeyRecordNode **bucket;
+    RenderSlotKeyNode **bucket;
     u32 count;
 
     if (copy == NULL) {
@@ -85,26 +69,26 @@ void *InsertRenderSlotKeyRecordSlow(void *mgrSub, const char *key, void *data, s
     }
     memcpy(copy, data, dataSize);
 
-    count = *(u32 *) (mgr + 4);
-    node = (KeyRecordNode *) (mgr + count * 0x30 + 0x88);
-    *(u32 *) (mgr + 4) = count + 1;
+    count = table->count;
+    node = &table->nodes[count];
+    table->count = count + 1;
 
-    result = fn_8012A628(node->record, copy);
-    node->value = (u32) result;
+    result = fn_8012A628(node->body.record, copy);
+    node->data = result;
     if (result == NULL) {
         goto fail;
     }
 
     node->type = 2;
-    hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;
+    hash = RENDER_SLOT_KEY_HASH(key);
     node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
     node->key = key;
 
-    bucket = (KeyRecordNode **) (mgr + node->bucketIndex * 4 + 0x48);
+    bucket = &table->recordBuckets[node->bucketIndex];
     node->next = *bucket;
     *bucket = node;
 
-    *outValue = node->value;
+    *outValue = (u32) node->data;
     return result;
 
 fail:

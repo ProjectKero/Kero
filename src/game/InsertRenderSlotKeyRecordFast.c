@@ -1,29 +1,8 @@
 #include <dolphin/types.h>
+#include "game/RenderSlotKeyTable.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
-/* raw bulk-copy chunk - see game/AllocRenderSlotFromKey.c's own comment
- * for why a whole-struct assignment (not per-field stores) is needed to
- * get retail's real 2-register load/store pairing here. */
-typedef struct {
-    u32 w[3];
-} RawWords3;
 
-/* Same node layout/hash table as game/LookupRenderSlotKeyRecordFast.c's own KeyLinkNode
- * (mgrSub+8 bucket array), with the same extra `type`/`bucketIndex`
- * header fields game/InsertRenderSlotKeyRecordSlow.c's own KeyRecordNode has (confirmed
- * shared bump-allocated pool: both node kinds live in the very same
- * fixed-size 0x30-byte slot array at mgrSub+0x88/mgrSub+4, distinguished
- * only by this `type` tag - 1 here vs 2 for InsertRenderSlotKeyRecordSlow.c's kind). */
-typedef struct KeyLinkNode {
-    struct KeyLinkNode *next; /* 0x00 */
-    u8 type;                   /* 0x04 */
-    u8 bucketIndex;             /* 0x05 */
-    u16 pad06;                   /* 0x06 */
-    void *link;                   /* 0x08 */
-    const char *key;               /* 0x0c */
-    RawWords3 vecA;                 /* 0x10 */
-    RawWords3 vecB;                  /* 0x1c */
-} KeyLinkNode; /* size 0x30 */
 
 /**
  * @note Address: 0x8013B968
@@ -55,10 +34,10 @@ typedef struct KeyLinkNode {
  * RE-VERIFIED 2026-09-03's "38/77 raw diffs" corrected-NonMatching flag:
  * found a real bug. The single `if (result == NULL) return NULL;` early
  * return skipped the whole hash/link/output-copy tail on failure AND
- * bypassed retail's actual shape: retail stores `node->link = result`
+ * bypassed retail's actual shape: retail stores `node->data = result`
  * unconditionally, RELOADS it from memory for the NULL test, and wraps
- * the entire hash/link/copy section in `if (node->link != NULL) { ... }`
- * with ONE unconditional `return node->link;` at the very end (the
+ * the entire hash/link/copy section in `if (node->data != NULL) { ... }`
+ * with ONE unconditional `return node->data;` at the very end (the
  * failure path just branches past the whole guarded block straight to
  * that same final reload) - rewritten to match. Also matched
  * InsertRenderSlotKeyRecordSlow.c's own `node->bucketIndex` double-reload fix. Branch
@@ -69,35 +48,32 @@ typedef struct KeyLinkNode {
  * from 77 to 74), same hash-preamble/bucket-address residual class as
  * game/InsertRenderSlotKeyRecordSlow.c/LookupRenderSlotKeyRecordSlow.c - not chased further.
  */
-void *InsertRenderSlotKeyRecordFast(void *mgrSub, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
- /* still undecompiled */
-
-    u8 *mgr = (u8 *) mgrSub;
-    KeyLinkNode *node;
+void *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB) {
+    RenderSlotKeyNode *node;
     void *result;
     s32 hash;
-    KeyLinkNode **bucket;
+    RenderSlotKeyNode **bucket;
     u32 count;
 
-    count = *(u32 *) (mgr + 4);
-    node = (KeyLinkNode *) (mgr + count * 0x30 + 0x88);
-    *(u32 *) (mgr + 4) = count + 1;
+    count = table->count;
+    node = &table->nodes[count];
+    table->count = count + 1;
 
-    result = ParseResourceBlobAndComputeBounds(data, dataSize, &node->vecA, &node->vecB);
-    node->link = result;
-    if (node->link != NULL) {
+    result = ParseResourceBlobAndComputeBounds(data, dataSize, &node->body.bounds.vecA, &node->body.bounds.vecB);
+    node->data = result;
+    if (node->data != NULL) {
         node->type = 1;
-        hash = key[0] * 2 + (key[1] >> 1) + key[2] + key[3] + 0xD;
+        hash = RENDER_SLOT_KEY_HASH(key);
         node->bucketIndex = (u8) (((u32) hash >> 3) & 0xF);
         node->key = key;
 
-        bucket = (KeyLinkNode **) (mgr + node->bucketIndex * 4 + 8);
+        bucket = &table->linkBuckets[node->bucketIndex];
         node->next = *bucket;
         *bucket = node;
 
-        *(RawWords3 *) outVecA = node->vecA;
-        *(RawWords3 *) outVecB = node->vecB;
+        *(RawWords3 *) outVecA = node->body.bounds.vecA;
+        *(RawWords3 *) outVecB = node->body.bounds.vecB;
     }
 
-    return node->link;
+    return node->data;
 }

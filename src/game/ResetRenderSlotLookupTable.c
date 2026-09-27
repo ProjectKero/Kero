@@ -2,12 +2,12 @@
 #include <string.h>
 #include "game/GameHeap.h"
 #include "game/ResetVariableArrayAndSecondaryBuffer.h"
-#include "game/ResetRenderSlotLookupTable.h"
+#include "game/RenderSlotKeyTable.h"
 
 /**
  * @note Address: 0x8013BA7C
  * @note Size: 0xDC
- * @note Match: 98.36% (fuzzy) (NonMatching)
+ * @note Match: 100.00% (fuzzy)
  *
  * Teardown/reset counterpart of game/AllocCounted48ByteArray.c's own
  * `AllocCounted48ByteArray(count)` - that allocator builds a single
@@ -59,33 +59,30 @@
  * never beat the base score - not chased further, treated as a real
  * -O4 register-coloring tie for this compiler/flag combination.
  */
-void ResetRenderSlotLookupTable(void *table) {
-    u8 *bucket = (u8 *) table;
+void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
     s32 i;
-    s32 count;
+    RenderSlotKeyNode *node;
 
-    *(s32 *) ((u8 *) table + 4) = 0;
+    table->count = 0;
 
-    for (i = 0; i < 16; i++, bucket += 4) {
-        u8 *node;
+    for (i = 0; i < 16; i++) {
 
-        for (node = *(u8 **) (bucket + 8); node != NULL; node = *(u8 **) node) {
-            if (*(void **) (node + 8) != NULL) {
-                GameHeapFree(*(void **) (node + 8));
+        for (node = table->linkBuckets[i]; node != NULL; node = node->next) {
+            if (node->data != NULL) {
+                GameHeapFree(node->data);
             }
         }
-        *(s32 *) (bucket + 8) = 0;
+        table->linkBuckets[i] = NULL;
 
-        for (node = *(u8 **) (bucket + 0x48); node != NULL; node = *(u8 **) node) {
-            ResetVariableArrayAndSecondaryBuffer(node + 0x10);
-            if (*(void **) (node + 8) != NULL) {
-                GameHeapFree(*(void **) (node + 8));
+        for (node = table->recordBuckets[i]; node != NULL; node = node->next) {
+            ResetVariableArrayAndSecondaryBuffer(node->body.record);
+            if (node->data != NULL) {
+                GameHeapFree(node->data);
             }
         }
-        *(s32 *) (bucket + 0x48) = 0;
+        table->recordBuckets[i] = NULL;
     }
 
-    count = *(s32 *) table;
-    memset((u8 *) table + 0x88, 0, count * 0x30);
-    *(s32 *) ((u8 *) table + 4) = 0;
+    memset(table->nodes, 0, table->capacity * sizeof(RenderSlotKeyNode));
+    table->count = 0;
 }
