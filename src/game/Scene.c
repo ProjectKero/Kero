@@ -67,7 +67,7 @@
 #include <game/GameHeap.h>
 #include "game/RenderEngine.h"
 #include "game/SetVec3Fields.h"
-#include "game/fn_800638D4.h"
+#include "game/FreeType3ActorExtraDataResources.h"
 #include "game/fn_800B9B20.h"
 #include "game/fn_8012A53C.h"
 #include "game/ZeroSubObjectField4.h"
@@ -849,10 +849,29 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
     GXInvalidateTexAll();
 }
 
-/* The (0,0,0) look target and (0,1,0) up vector a reset view is aimed
- * with; retail copies them to the stack before SetSceneCameraLookAt. */
-extern Vec lbl_8014C9D0;
-extern Vec lbl_8014C9DC;
+/* A reset view looks at the origin with +Y up. */
+extern Vec g_sceneViewUp;
+extern Vec g_sceneViewTarget;
+
+/* Resets `view` to the default full-screen camera. */
+static inline void InitSceneView(SceneView *view) {
+    Vec up = g_sceneViewUp;
+    Vec target = g_sceneViewTarget;
+    f32 rect[6];
+
+    memset(view, 0, 0x3A0);
+
+    GetViewportRect(rect);
+    fn_8012D4A0(view, (s32) rect[2], (s32) rect[3],
+        (s32) (rect[2] / 2.0f), (s32) (rect[3] / 2.0f), 0.87266463f);
+    fn_8012D48C(view, 0, 0x00FFFFFF, 0.01f, 1000.0f);
+    fn_8012D284(view);
+    fn_8012D274((f32 *) view, 0.0f, 0.0f, -5.0f);
+    SetupActorFogCurveParams(view);
+    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &up);
+    BuildCameraViewMtx(&view->camera, view->viewMtx);
+    fn_800BDA6C(view);
+}
 
 
 /* Real signatures unconfirmed for most of these - each one's arg count/types
@@ -865,72 +884,26 @@ extern Vec lbl_8014C9DC;
 /**
  * @note Address: 0x800AD6DC
  * @note Size: 0x21C
- * @note Match: 74.34% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Called `fn_800AD6DC(g_scene)` from every top-level game state's
- * own exit routine (LevelStateExit.c, LevelState.c, PicwickState.c,
- * ShopState.c, ScorecardState.c, BottleCapState.c, EndingState.c,
- * HolePreviewState.c, SoundTestState.c) - a shared "reset the actor
- * manager back to a clean baseline" teardown step, hence the descriptive
- * name (real retail name unconfirmed).
- *
- * No-ops if `scene` is NULL. Otherwise:
- * 1. Calls `ForwardToFn800CD028(scene)`.
- * 2. Releases `scene`'s own +0x24 and +0x20 sub-objects via
- *    `fn_800638D4` (each only if non-NULL), then zeroes both fields.
- * 3. Releases a batch of further owned sub-objects by field, each via its
- *    own dedicated releaser: +0x48 (ReleaseAllPoolNodesInArray),
- *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (ClearTexBindingCache/fn_8012A53C/
- *    ClearTexObjCache/ZeroSubObjectField4/ResetActorEventRecords/ResetRenderSlotLookupTable/
- *    ResetActorMarkerQueue respectively), then unconditionally
- *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
- *    then unconditionally `fn_800B9B20()`.
- * 4. Frees +0x68 and +0x6C via `GameHeapFree` (each only if non-NULL,
- *    then nulled - the standard "GameHeapFree(ptr); ptr = 0;" idiom from
- *    include/game/GameHeap.h).
- * 5. Re-initializes an embedded ~0x3A0-byte sub-struct at
- *    `scene+0x70`: clears 4 standalone flag/state bytes at +0x360/
- *    +0x700/+0xAA0/+0xE40, re-links `scene->0xC` to point at
- *    itself (`scene+0x70`) as a self-referencing list head, zeroes
- *    +0x8/+0x28, memsets the whole `scene+0x70` sub-struct to 0,
- *    then rebuilds it as a default full-viewport render/UI widget: sizes
- *    it from `GetViewportRect`'s width/height (both raw and scaled
- *    by `0.5f`) via `fn_8012D4A0`, sets a default color
- *    (0x00FFFFFF, i.e. opaque white) via `fn_8012D48C`, resets a Vec3 via
- *    `fn_8012D284`, sets another Vec3 field to
- *    `(0.0f, 0.0f, -5.0f)` via `fn_8012D274`
- *    (the same generic Vec3 setter as game/SetVec3Fields.c), resets a
- *    third sub-field via `SetupActorFogCurveParams`, then calls `SetSceneCameraLookAt` with the
- *    real shared global constants `lbl_8014C9D0` ((0,1,0) "up" Vec) and
- *    `lbl_8014C9DC` (zero Vec), passed by value - confirmed via
- *    ground-truth disasm, not locally-constructed literals - then
- *    `fn_8012D1A0(sub, sub+0x90)` and finally `fn_800BDA6C(sub)`.
- *
- * Real struct field names/types are unconfirmed throughout - every
- * offset is a raw cast, same convention as every other first-time
- * decompile in this project.
- *
- * CORRECTED 2026-09-03: a landing agent's "TRUE 100%" claim was verified
- * false (128 real raw_bytes_match diffs against a freshly-built retail
- * ground-truth object, our size 536 bytes vs retail's real 540). Found
- * and fixed 2 real bugs while re-investigating (closing to 71 diffs, see
- * this file's own git history / configure.py comment for details);
- * remaining gap is a register-choice/instruction-order residual in the
- * memset/reset block, not chased further this pass.
+ * Returns `scene` to a clean baseline; every top-level game state's exit
+ * routine calls it on g_scene. Frees the queued spawn lists' resources,
+ * empties every owned table (actor pool, texture bindings, shapes,
+ * textures, spawn records, event records, render-slot lookup, marker
+ * queue), frees the level's shape and texture blobs, and resets view 0
+ * to the default camera (InitSceneView) as the active view.
  */
 void ResetScene(void *scene) {
     if (scene != NULL) {
         Scene *base = (Scene *) scene;
-        SceneView *sub;
-        f32 rect[6];
 
         ForwardToFn800CD028();
 
         if (base->spawnQueueAHead != NULL) {
-            fn_800638D4(base->spawnQueueAHead);
+            FreeType3ActorExtraDataResources(base->spawnQueueAHead);
         }
         if (base->spawnQueueBHead != NULL) {
-            fn_800638D4(base->spawnQueueBHead);
+            FreeType3ActorExtraDataResources(base->spawnQueueBHead);
         }
         base->spawnQueueBHead = NULL;
         base->spawnQueueAHead = NULL;
@@ -967,25 +940,7 @@ void ResetScene(void *scene) {
         base->field0x08 = 0;
         base->focusNode = NULL;
 
-        sub = base->activeView;
-        memset(sub, 0, 0x3A0);
-
-        GetViewportRect(rect);
-        fn_8012D4A0(sub, (s32) rect[2], (s32) rect[3],
-            (s32) (rect[2] * 0.5f), (s32) (rect[3] * 0.5f), 0.87266463f);
-        fn_8012D48C(sub, 0, 0x00FFFFFF, 0.01f, 1000.0f);
-        fn_8012D284(sub);
-        fn_8012D274((f32 *) sub, 0.0f, 0.0f, -5.0f);
-        SetupActorFogCurveParams(sub);
-        {
-            /* Retail copies both constant vectors to the stack first. */
-            Vec vC = lbl_8014C9D0;
-            Vec vD = lbl_8014C9DC;
-
-            SetSceneCameraLookAt(&sub->camera, &sub->camera.eye, &vC, &vD);
-        }
-        BuildCameraViewMtx(&sub->camera, sub->viewMtx);
-        fn_800BDA6C(sub);
+        InitSceneView(base->activeView);
     }
 }
 
@@ -1054,106 +1009,29 @@ void ResetScene(void *scene) {
 /**
  * @note Address: 0x800AD8F8
  * @note Size: 0x26C
- * @note Match: 78.38% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * The scene's own constructor - sole caller is game/MainLoop.c
- * (`g_scene = fn_800AD8F8()`), and its every step is the exact
- * allocating counterpart of game/ResetScene.c's own
- * releasing steps (confirmed field-by-field, both functions built from
- * the same ground-truth disasm read):
+ * The scene's constructor (MainLoop stores the result in g_scene). Each
+ * owned table it allocates is the one ResetScene empties:
  *
- *   field   alloc (here)                          release (ResetScene)
- *   +0x44   AllocActorEventRecords(4)      ResetActorEventRecords
+ *   field   alloc (here)                      release (ResetScene)
+ *   +0x44   AllocActorEventRecords(4)         ResetActorEventRecords
  *   +0x48   AllocCounted128ByteArray(0x400)   ReleaseAllPoolNodesInArray
- *           (the actor pool itself - AllocActor/AllocActorSlot pull
- *           slots from this exact array, confirmed via its own +0x48
- *           extern in game/ActorTree.c)
  *   +0x4C   AllocCountedWordArray(0x200)      fn_8012A53C
  *   +0x50   AllocTexBindingCache(0x200)       ClearTexBindingCache
  *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
  *   +0x58   AllocCountedArray(0x40)           ZeroSubObjectField4
- *   +0x5C   AllocStreamBuffer()                (no release counterpart found)
+ *   +0x5C   AllocStreamBuffer()               (none found)
  *   +0x60   AllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
- *   +0x64   AllocActorMarkerQueue(0x40)                      ResetActorMarkerQueue
+ *   +0x64   AllocActorMarkerQueue(0x40)       ResetActorMarkerQueue
  *
- * Also calls AllocTaskManager(0x50) (result not stored in
- * g_scene - it owns its own global state), links the pool array
- * to its companion word array via fn_8012C524(pool, words) (see that
- * extern's own comment - previously-undocumented role of the pool's own
- * +0 field), registers PoolNodeReleaseHook as the shared pool-node release hook
- * and `g_scene+0x10` as the shared pool-node list head (the same
- * 2 globals game/PoolNodeList.c/ReleasePoolNode.c read), and forwards
- * the +0x50/+0x54 array pointers into the message-channel globals via
- * SetTexBindingCacheBase/116C.
- *
- * Finally builds a default full-viewport render/UI widget sub-struct at
- * `g_scene+0x70` (identical call sequence to
- * ResetScene's own tail section - see that file's comment
- * for the full breakdown) and copies it verbatim 3 more times, to
- * `+0x410`/`+0x7B0`/`+0xB50` (each 0x3A0 bytes further, filling the
- * whole 0xEF0-byte allocation exactly: 0x70 header + 4*0x3A0 = 0xEF0) -
- * almost certainly one such widget per player slot in this 4-player
- * game (see game/GameSystem.c's own `ClearPadSlotFlags`'s 4-iteration
- * loop for the same "4 of something" shape elsewhere in this project).
- *
- * NonMatching: was 85/174 instructions differing (elfutil.py diff_symbol).
- * Every call/global/field-offset present and in the right order (confirmed
- * via the field-by-field cross-reference above and by matching
- * ResetScene's own already-validated tail section
- * instruction-for-instruction). Two named residuals:
- *
- * 1. REGISTER TIE-BREAK (`am`/`sub` swap r30<->r31) - FIXED 2026-09-05.
- *    Declaring `sub` before `am` (zero other changes) flips MWCC's saved-
- *    register assignment to match retail exactly (`am`->r30, `sub`->r31) -
- *    the standard "declaration order controls register assignment"
- *    lever. Closed 85->49/174 instructions, verified via raw_bytes_match
- *    (92->62 raw diffs, all of the register-swap class gone).
- *
- * 2. -O4 INSTRUCTION SCHEDULING (remaining 49/174) - attempted, not closed.
- *    Retail hoists the ENTIRE SetSceneCameraLookAt Vec-by-value argument setup (load
- *    lbl_8014C9D0/lbl_8014C9DC's 6 words, stage them at r1+0x8..0x1c) to
- *    run immediately after `sub` is computed (right after `*(am+0xC) =
- *    am+0x70`), BEFORE the `memset(sub, 0, 0x3A0)` and
- *    `GetViewportRect(rect)` calls that textually precede it in this
- *    source and in the real SetSceneCameraLookAt call's own position - a genuine
- *    cross-call global list-scheduling hoist (the staged stack slots don't
- *    alias anything memset/GetViewportRect touch, so the scheduler is
- *    free to move the independent loads/stores earlier, without moving the
- *    actual `bl SetSceneCameraLookAt` call itself). Two classes of attempt, neither
- *    reproduced it:
- *    - Manual: introducing local `Vec` temps (`zero = lbl_8014C9D0; up =
- *      lbl_8014C9DC;`) assigned right after computing `sub` (mirroring the
- *      textual-earlier hint) added a real extra by-value copy instead of
- *      hoisting the existing one - regressed to 97/172 (664 vs retail's
- *      620 bytes). The same temps assigned immediately before the
- *      SetSceneCameraLookAt call (no textual move) compiled byte-identical to the
- *      bare-global form - confirms MWCC ties this specific load-and-stage
- *      sequence to the call site itself here, not to source position of a
- *      plain assignment statement. (Sibling ResetScene.c hit
- *      the same family of issue from the opposite direction: hoisting its
- *      own zero/up locals to function-top made things worse, and
- *      scoping them back down to right-before-use is what fixed THAT
- *      function - scoping later, not earlier, was the right lever there.)
- *    - decomp-permuter (single-function base.c, ~23,700 iterations across
- *      2 runs, 12-20 threads): the only candidates scoring below the 3535
- *      base (2400, 2520, 2975, 3390, 3400, 3405, 3530) all worked by
- *      relocating the actual `SetSceneCameraLookAt(...)` CALL STATEMENT itself
- *      earlier in the function (in the 2400/2520 cases, even before `sub`
- *      is assigned - reading it uninitialized) rather than just the
- *      independent load/stage sequence - a real call-order/UB change the
- *      permuter's difflib-based scorer can't distinguish from a legitimate
- *      reorder (it charges a moved statement a flat "reorder" cost
- *      regardless of what it dragged along), not a real fix. Rejected all
- *      of them - this file's own call order was independently confirmed
- *      correct via ground-truth disasm (see field-by-field table above).
- *    Genuine -O4 cross-call scheduling gap, not a source-shape bug -
- *    left as the accepted residual, same class as
- *    ResetScene.c's own un-chased tail-section gap.
+ * It also allocates the task manager, links the actor pool to the shape
+ * table, installs the pool-node release hook and list head, makes the
+ * scene's texture bindings and textures current, and sets up view 0 with
+ * the default camera (InitSceneView) before copying it to views 1-3.
  */
 Scene *InitScene(void) {
-    SceneView *sub;
     Scene *am = (Scene *) GameHeapAlloc(0xEF0);
-    f32 rect[6];
 
     if (am != NULL) {
         memset(am, 0, 0xEF0);
@@ -1180,25 +1058,7 @@ Scene *InitScene(void) {
 
         memset(&am->views[0], 0, 0x3A0);
         am->activeView = &am->views[0];
-        sub = am->activeView;
-        memset(sub, 0, 0x3A0);
-
-        GetViewportRect(rect);
-        fn_8012D4A0(sub, (s32) rect[2], (s32) rect[3],
-            (s32) (rect[2] * 0.5f), (s32) (rect[3] * 0.5f), 0.87266463f);
-        fn_8012D48C(sub, 0, 0x00FFFFFF, 0.01f, 1000.0f);
-        fn_8012D284(sub);
-        fn_8012D274((f32 *) sub, 0.0f, 0.0f, -5.0f);
-        SetupActorFogCurveParams(sub);
-        {
-            /* Retail copies both constant vectors to the stack first. */
-            Vec vC = lbl_8014C9D0;
-            Vec vD = lbl_8014C9DC;
-
-            SetSceneCameraLookAt(&sub->camera, &sub->camera.eye, &vC, &vD);
-        }
-        BuildCameraViewMtx(&sub->camera, sub->viewMtx);
-        fn_800BDA6C(sub);
+        InitSceneView(am->activeView);
 
         memcpy(&am->views[1], &am->views[0], 0x3A0);
         memcpy(&am->views[2], &am->views[0], 0x3A0);

@@ -189,12 +189,12 @@ typedef struct Scene {
      * `node->4 = head; head = node` after UnlinkPoolNode (see
      * game/ActorEventHandlerCluster_80028B24.c's OpQueueActorSpawnB).
      * DISTINCT from spawnQueueAHead below (same push shape, different
-     * offset/queue). Released (fn_800638D4) and zeroed by
+     * offset/queue). Released (FreeType3ActorExtraDataResources) and zeroed by
      * game/ResetScene.c. */
     void *spawnQueueBHead;
     /* +0x24: singly-linked spawn-queue list head ("A") - see
      * OpQueueActorSpawnA in the same file as spawnQueueBHead above.
-     * Released (fn_800638D4) and zeroed by game/ResetScene.c. */
+     * Released (FreeType3ActorExtraDataResources) and zeroed by game/ResetScene.c. */
     void *spawnQueueAHead;
     /* +0x28: the current player's actor while the player-state update runs
      * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame

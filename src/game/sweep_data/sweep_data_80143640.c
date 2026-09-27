@@ -60,9 +60,9 @@
          * lbl_80144568/lbl_80144574 (Vec, game/ActorEventHandlerCluster_8002AE94.c)
            - CONFIRMED via direct DOL byte read to both be the zero vector
              {0,0,0}
-         * lbl_8014C9D0/lbl_8014C9DC (Vec, game/InitScene.c,
+         * g_sceneViewUp/g_sceneViewTarget (Vec, game/InitScene.c,
            game/ResetScene.c) - CONFIRMED via direct DOL byte
-           read: lbl_8014C9D0 = {0,1,0} ("up"), lbl_8014C9DC = {0,0,0}
+           read: g_sceneViewUp = {0,1,0} ("up"), g_sceneViewTarget = {0,0,0}
            (zero) - the OPPOSITE assignment from what
            game/ResetScene.c's own existing comment claimed
            (fixed there in the same pass as this file, see that file's own
@@ -5433,6 +5433,6 @@ f32 lbl_8014C9A0[12] = {
     50.39999771118164f, 50.39999771118164f,
 };
 
-Vec lbl_8014C9D0 = {0.0f, 1.0f, 0.0f};
+Vec g_sceneViewUp = {0.0f, 1.0f, 0.0f};
 
-Vec lbl_8014C9DC = {0.0f, 0.0f, 0.0f};
+Vec g_sceneViewTarget = {0.0f, 0.0f, 0.0f};

@@ -2,6 +2,7 @@
 #include "game/GameHeap.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/AllocSpawnRangesFromTemplate.h"
+#include "game/FreeType3ActorExtraDataResources.h"
 
 /* NOT a transform matrix, despite the old m2c-derived name this function
  * still carries: the destination's 12 floats are written in min,max
