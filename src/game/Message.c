@@ -7,7 +7,6 @@
 #include "game/LayoutText.h"
 #include "game/ResetFontAtlas.h"
 
-extern f32 lbl_8029F3E0;
 extern FontAtlasContext* g_activeFontAtlas;
 extern FontAtlasContext g_fontAtlas1; /* real storage in game/DolphinRuntimeState.c */
 extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeState.c */
@@ -49,19 +48,19 @@ void MaybeDrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params
     for (i = 0; i < count; i++, glyphs++) {
         f32 nextX = curX + (f32) glyphs->advance;
 
-        GXPosition3f32(curX, fy, lbl_8029F3E0);
+        GXPosition3f32(curX, fy, 1.0f);
         GXColor4u8(r, g, b, a);
         GXTexCoord2s16(glyphs->unk0, glyphs->unk2);
 
-        GXPosition3f32(nextX, fy, lbl_8029F3E0);
+        GXPosition3f32(nextX, fy, 1.0f);
         GXColor4u8(r, g, b, a);
         GXTexCoord2s16(glyphs->unk0 + glyphs->advance * params->unk8, glyphs->unk2);
 
-        GXPosition3f32(nextX, fy + params->unk4, lbl_8029F3E0);
+        GXPosition3f32(nextX, fy + params->unk4, 1.0f);
         GXColor4u8(r, g, b, a);
         GXTexCoord2s16(glyphs->unk0 + glyphs->advance * params->unk8, glyphs->unk2 + params->unkA);
 
-        GXPosition3f32(curX, fy + params->unk4, lbl_8029F3E0);
+        GXPosition3f32(curX, fy + params->unk4, 1.0f);
         GXColor4u8(r, g, b, a);
         GXTexCoord2s16(glyphs->unk0, glyphs->unk2 + params->unkA);
 

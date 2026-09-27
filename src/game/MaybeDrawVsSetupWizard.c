@@ -48,40 +48,11 @@ extern TexturedRect lbl_8016D150[0x51];
 
 extern f32 lbl_8029E3C8;
 extern f32 lbl_8029E3CC;
-extern f32 lbl_8029E3D0;
-extern f32 lbl_8029E3D4;
-extern f32 lbl_8029E3D8;
-extern f32 lbl_8029E3DC;
-extern f32 lbl_8029E3E0;
-extern f32 lbl_8029E3E4;
-extern f32 lbl_8029E3E8;
-extern f32 lbl_8029E3EC;
-extern f32 lbl_8029E3F0;
 extern f32 lbl_8029E3F4;
 extern f32 lbl_8029E3F8;
 extern f32 lbl_8029E3FC;
 extern f32 lbl_8029E400;
-extern f32 lbl_8029E404;
-extern f32 lbl_8029E408;
-extern f32 lbl_8029E40C;
-extern f32 lbl_8029E410;
-extern f32 lbl_8029E414;
-extern f32 lbl_8029E418;
-extern f32 lbl_8029E41C;
-extern f32 lbl_8029E420;
-extern f32 lbl_8029E424;
-extern f32 lbl_8029E428;
-extern f32 lbl_8029E42C;
-extern f32 lbl_8029E430;
-extern f32 lbl_8029E434;
-extern f32 lbl_8029E438;
-extern f32 lbl_8029E43C;
-extern f32 lbl_8029E440;
-extern f32 lbl_8029E444;
-extern f32 lbl_8029E448;
 extern f32 lbl_8029E44C;
-extern f32 lbl_8029E450;
-extern f32 lbl_8029E454;
 
 /* Same "resolve a render-slot handle's own message/font texture id, then
  * BindTextTexture it" idiom as game/fn_80006AA4.c's own documented
@@ -190,31 +161,31 @@ void MaybeDrawVsSetupWizard(u8 *w) {
     if (*(f32 *) (w + 0x984) < lbl_8029E3C8 && *(f32 *) (w + 0x984) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x984);
 
-        DrawQuadOffsetXY(&lbl_8016D150[1], 1, (s32) (lbl_8029E3D0 + base), 0x45);
+        DrawQuadOffsetXY(&lbl_8016D150[1], 1, (s32) (159.0f + base), 0x45);
         {
-            f32 dy = lbl_8029E3D8 + base;
-            s32 dx = (s32) (lbl_8029E3D4 * *(f32 *) (w + 0xa04));
+            f32 dy = 214.0f + base;
+            s32 dx = (s32) (24.0f * *(f32 *) (w + 0xa04));
 
             DrawQuadAtCorners(&lbl_8016D150[2], 1, (s32) dy, 0xb9 - dx,
-                               (s32) (dy + (f32) (s32) (lbl_8029E3DC * *(f32 *) (w + 0xa04))), dx + 0xb9);
+                               (s32) (dy + (f32) (s32) (184.0f * *(f32 *) (w + 0xa04))), dx + 0xb9);
         }
         {
-            f32 dy = lbl_8029E3E0 + base;
-            s32 dx = (s32) (lbl_8029E3D4 * *(f32 *) (w + 0xa24));
+            f32 dy = 215.0f + base;
+            s32 dx = (s32) (24.0f * *(f32 *) (w + 0xa24));
 
             DrawQuadAtCorners(&lbl_8016D150[3], 1, (s32) dy, 0xfc - dx,
-                               (s32) (dy + (f32) (s32) (lbl_8029E3E4 * *(f32 *) (w + 0xa24))), dx + 0xfc);
+                               (s32) (dy + (f32) (s32) (216.0f * *(f32 *) (w + 0xa24))), dx + 0xfc);
         }
         {
-            f32 dy = lbl_8029E3E8 + base;
-            s32 dxA = (s32) (lbl_8029E3D4 * *(f32 *) (w + 0xa04));
-            s32 dxB = (s32) (lbl_8029E3D4 * *(f32 *) (w + 0xa24));
+            f32 dy = 217.0f + base;
+            s32 dxA = (s32) (24.0f * *(f32 *) (w + 0xa04));
+            s32 dxB = (s32) (24.0f * *(f32 *) (w + 0xa24));
             s32 x = (s32) dy;
 
             DrawQuadAtCorners(&lbl_8016D150[4], 1, x, 0xb5 - dxA,
-                               (s32) (dy + (f32) (s32) (lbl_8029E3EC * *(f32 *) (w + 0xa04))), dxA + 0xb5);
+                               (s32) (dy + (f32) (s32) (176.0f * *(f32 *) (w + 0xa04))), dxA + 0xb5);
             DrawQuadAtCorners(&lbl_8016D150[5], 1, x, 0xf7 - dxB,
-                               (s32) (dy + (f32) (s32) (lbl_8029E3F0 * *(f32 *) (w + 0xa24))), dxB + 0xf7);
+                               (s32) (dy + (f32) (s32) (208.0f * *(f32 *) (w + 0xa24))), dxB + 0xf7);
         }
         {
             s32 left = (s32) (lbl_8029E3F4 + base);
@@ -237,16 +208,16 @@ void MaybeDrawVsSetupWizard(u8 *w) {
     /* "VS SETTINGS" ruleset picker page 2. */
     if (*(f32 *) (w + 0x994) < lbl_8029E3C8 && *(f32 *) (w + 0x994) > lbl_8029E3CC) {
         f32 base = *(f32 *) (w + 0x994);
-        f32 titleY = lbl_8029E408 + base;
+        f32 titleY = 65.0f + base;
         s32 titleX = (s32) titleY;
-        s32 col2X = (s32) (lbl_8029E414 + base);
+        s32 col2X = (s32) (104.0f + base);
         s32 i;
-        f32 iconBaseY = lbl_8029E418 + base;
+        f32 iconBaseY = 83.0f + base;
         u8 counter; /* real but observably-dead loop counter, see below */
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x11], 1, (s32) (lbl_8029E404 + base), 0x1d);
-        DrawQuadAtCorners(&lbl_8016D150[2], 1, titleX, 0x11, (s32) (lbl_8029E40C + titleY), 0x39);
-        DrawQuadAtCorners(&lbl_8016D150[4], 1, titleX, 0x11, (s32) (lbl_8029E410 + titleY), 0x39);
+        DrawQuadOffsetXY(&lbl_8016D150[0x11], 1, (s32) (231.0f + base), 0x1d);
+        DrawQuadAtCorners(&lbl_8016D150[2], 1, titleX, 0x11, (s32) (156.0f + titleY), 0x39);
+        DrawQuadAtCorners(&lbl_8016D150[4], 1, titleX, 0x11, (s32) (149.0f + titleY), 0x39);
         DrawQuadOffsetXY(&lbl_8016D150[0x12], 1, col2X, 0x86);
         DrawQuadOffsetXY(&lbl_8016D150[0x13], 1, col2X, 0xd6);
         DrawQuadOffsetXY(&lbl_8016D150[0x14], 1, col2X, 0x126);
@@ -254,8 +225,8 @@ void MaybeDrawVsSetupWizard(u8 *w) {
 
         for (i = 0; i < 4; i++) {
             f32 scale = *(f32 *) (w + 0xa44 + i * 0x10);
-            s32 dx = (s32) (lbl_8029E41C * scale);
-            s32 dy = (s32) (lbl_8029E3D4 * scale);
+            s32 dx = (s32) (20.0f * scale);
+            s32 dy = (s32) (24.0f * scale);
             s32 y = 0x94 + i * 0x50;
 
             DrawQuadAtCorners(&lbl_8016D150[0x16 + i], 1, (s32) (iconBaseY - (f32) dx), y - dy,
@@ -294,50 +265,50 @@ void MaybeDrawVsSetupWizard(u8 *w) {
         f32 base = *(f32 *) (w + 0x9b4);
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x28], 1, (s32) (lbl_8029E420 + base), 0x29);
+        DrawQuadOffsetXY(&lbl_8016D150[0x28], 1, (s32) (75.0f + base), 0x29);
         for (i = 0; i < *(u8 *) (w + 0x34) + 1; i++) {
             u8 pageChoice = *(u8 *) (w + 0x3c + i);
             f32 panelY;
 
             switch (i) {
             case 0:
-                panelY = lbl_8029E424 + base;
+                panelY = 34.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x21], 1,
                                   (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
                 break;
             case 1:
-                panelY = lbl_8029E428 + base;
+                panelY = 186.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x22], 1,
                                   (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
                 break;
             case 2:
-                panelY = lbl_8029E42C + base;
+                panelY = 338.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x23], 1,
                                   (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
                 break;
             default:
-                panelY = lbl_8029E430 + base;
+                panelY = 490.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x24], 1,
                                   (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
                 break;
             }
 
             {
-                f32 rowY = (lbl_8029E434 + base) + (f32) (i * 0x98);
+                f32 rowY = (22.0f + base) + (f32) (i * 0x98);
                 u16 slotOff = *(u16 *) (lbl_8016CF90 + 0x3c + (*(u8 *) (w + 0x34) * 8) + i * 2);
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x29], 1, (s32) (rowY + (f32) slotOff), 0x9d);
-                rowY = (lbl_8029E438 + base) + (f32) (i * 0x98);
+                rowY = (17.0f + base) + (f32) (i * 0x98);
                 DrawQuadOffsetXY(&lbl_8016D150[0x2a], 1, (s32) (rowY + (f32) slotOff), 0x98);
             }
 
             {
                 s32 fixedWidth = ((s32) *(u8 *) (w + 0x3c + i) > 3) ? 0x50 : 0x40;
-                f32 panelX = (lbl_8029E43C + base) + (f32) (i * 0x98) +
+                f32 panelX = (89.0f + base) + (f32) (i * 0x98) +
                              (f32) *(u16 *) (lbl_8016CF90 + 0x3c + (*(u8 *) (w + 0x34) * 8) + i * 2);
 
                 DrawQuadAtCorners(&lbl_8016D150[0x2b + *(u8 *) (w + 0x3c + i)], 1, (s32) panelX, 0x5a,
-                                   (s32) ((f32) (s32) (lbl_8029E440 * (f32) fixedWidth) + panelX), 0x8d);
+                                   (s32) ((f32) (s32) (0.8f * (f32) fixedWidth) + panelX), 0x8d);
             }
         }
     }
@@ -350,16 +321,16 @@ void MaybeDrawVsSetupWizard(u8 *w) {
         f32 base = *(f32 *) (w + 0x9c4);
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (lbl_8029E444 + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (lbl_8029E404 + base), 0x54);
+        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
         {
-            s32 x = (s32) (lbl_8029E448 + base);
+            s32 x = (s32) (29.0f + base);
 
             DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
         }
         DrawQuadOffsetXY(&lbl_8016D150[0x21], 1, (s32) (lbl_8029E44C + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (lbl_8029E450 + base), 0x1a4);
+        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = *(u8 *) (w + 0x48 + i);
@@ -369,7 +340,7 @@ void MaybeDrawVsSetupWizard(u8 *w) {
                 u16 gy = lbl_8016CFEC[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
-                                  (s32) (lbl_8029E454 + (base + (f32) (gx + 0x20))), gy - 4);
+                                  (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
     }
@@ -377,16 +348,16 @@ void MaybeDrawVsSetupWizard(u8 *w) {
         f32 base = *(f32 *) (w + 0x9d4);
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (lbl_8029E444 + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (lbl_8029E404 + base), 0x54);
+        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
         {
-            s32 x = (s32) (lbl_8029E448 + base);
+            s32 x = (s32) (29.0f + base);
 
             DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
         }
         DrawQuadOffsetXY(&lbl_8016D150[0x22], 1, (s32) (lbl_8029E44C + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (lbl_8029E450 + base), 0x1a4);
+        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = *(u8 *) (w + 0x48 + i);
@@ -396,7 +367,7 @@ void MaybeDrawVsSetupWizard(u8 *w) {
                 u16 gy = lbl_8016CFEC[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
-                                  (s32) (lbl_8029E454 + (base + (f32) (gx + 0x20))), gy - 4);
+                                  (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
     }
@@ -404,16 +375,16 @@ void MaybeDrawVsSetupWizard(u8 *w) {
         f32 base = *(f32 *) (w + 0x9e4);
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (lbl_8029E444 + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (lbl_8029E404 + base), 0x54);
+        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
         {
-            s32 x = (s32) (lbl_8029E448 + base);
+            s32 x = (s32) (29.0f + base);
 
             DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
         }
         DrawQuadOffsetXY(&lbl_8016D150[0x23], 1, (s32) (lbl_8029E44C + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (lbl_8029E450 + base), 0x1a4);
+        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = *(u8 *) (w + 0x48 + i);
@@ -423,7 +394,7 @@ void MaybeDrawVsSetupWizard(u8 *w) {
                 u16 gy = lbl_8016CFEC[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
-                                  (s32) (lbl_8029E454 + (base + (f32) (gx + 0x20))), gy - 4);
+                                  (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
     }
@@ -431,16 +402,16 @@ void MaybeDrawVsSetupWizard(u8 *w) {
         f32 base = *(f32 *) (w + 0x9f4);
         s32 i;
 
-        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (lbl_8029E444 + base), 0x31);
-        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (lbl_8029E404 + base), 0x54);
+        DrawQuadOffsetXY(&lbl_8016D150[0x30], 1, (s32) (267.0f + base), 0x31);
+        DrawQuadOffsetXY(&lbl_8016D150[0x31], 1, (s32) (231.0f + base), 0x54);
         {
-            s32 x = (s32) (lbl_8029E448 + base);
+            s32 x = (s32) (29.0f + base);
 
             DrawQuadOffsetXY(&lbl_8016D150[0x32], 1, x, 0xad);
             DrawQuadOffsetXY(&lbl_8016D150[0x33], 1, x, 0x17f);
         }
         DrawQuadOffsetXY(&lbl_8016D150[0x24], 1, (s32) (lbl_8029E44C + base), 0x30);
-        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (lbl_8029E450 + base), 0x1a4);
+        DrawQuadOffsetXY(&lbl_8016D150[0x34], 1, (s32) (221.0f + base), 0x1a4);
 
         for (i = 0; i < 0x11; i++) {
             u8 itemId = *(u8 *) (w + 0x48 + i);
@@ -450,7 +421,7 @@ void MaybeDrawVsSetupWizard(u8 *w) {
                 u16 gy = lbl_8016CFEC[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
-                                  (s32) (lbl_8029E454 + (base + (f32) (gx + 0x20))), gy - 4);
+                                  (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
             }
         }
     }

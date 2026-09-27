@@ -48,20 +48,7 @@ extern void *fn_8002F588(void *ctx);
 
 extern void *g_levelData;
 extern MotionTrailBuffer g_motionTrailBuffer;
-extern f32 lbl_8029D500;
 extern f32 lbl_8029D504; /* 0.0f */
-extern f32 lbl_8029D508;
-extern f32 lbl_8029D50C;
-extern f32 lbl_8029D510;
-extern f32 lbl_8029D514;
-extern f32 lbl_8029D518;
-extern f32 lbl_8029D51C;
-extern f32 lbl_8029D520;
-extern f32 lbl_8029D524;
-extern f32 lbl_8029D528;
-extern f32 lbl_8029D52C;
-extern f32 lbl_8029D530;
-extern f32 lbl_8029D534;
 static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };
 
 /**
@@ -84,7 +71,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * NonMatching, 544 real diffs. Real struct shapes for `temp_r30`/the
  * actor record kept as raw M2C_FIELD offset casts, not independently
  * confirmed; not chased to byte parity given this function's size.
- * `Fmodf(MTRandomFloat(), lbl_8029D534)` - the 1st argument is
+ * `Fmodf(MTRandomFloat(), 0.2f)` - the 1st argument is
  * `MTRandomFloat()`'s return value, not dropped; Fmodf's real signature
  * is 2-arg (game/FloatSplitUtil.c). Case 0's `doTransition` block and
  * case 7's loop both index `g_motionTrailBuffer`'s (include/game/
@@ -152,7 +139,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             if (M2C_FIELD(anim, s32 *, 0) & 0x80) {
                 doTransition = 0;
             } else if ((u8) M2C_FIELD(anim, u8 *, 0x7A) == 6) {
-                if (M2C_FIELD(anim, f32 *, 0x10) < lbl_8029D508) {
+                if (M2C_FIELD(anim, f32 *, 0x10) < 0.03f) {
                     doTransition = 0;
                 } else {
                     f32 pt[3];
@@ -161,12 +148,12 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
 
                     pt[0] = lbl_8029D504;
                     pt[1] = lbl_8029D504;
-                    pt[2] = lbl_8029D50C;
+                    pt[2] = 3.2f;
                     BuildNodeLocalToWorldMtx(mtx, M2C_FIELD(temp_r30, void **, 0x44));
                     TransformPoint(pt, pt, mtx);
                     dx = pt[0] - M2C_FIELD(actor, f32 *, 0x38);
                     dz = pt[2] - M2C_FIELD(actor, f32 *, 0x40);
-                    if (((dz * dz) + (dx * dx)) < lbl_8029D510) {
+                    if (((dz * dz) + (dx * dx)) < 2.25f) {
                         M2C_FIELD(temp_r30, void **, 0x1C) = actor;
                         doTransition = 1;
                     } else {
@@ -194,8 +181,8 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
                     MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), g_motionTrailBuffer.entryKinds[i], 0, g_motionTrailBuffer.entryTimes[i]);
                 }
             }
-            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindA, 0, lbl_8029D500);
-            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindB, 0, lbl_8029D500);
+            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindA, 0, 0.5f);
+            MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindB, 0, 0.5f);
             MaybeAppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindADup, 0, lbl_8029D504);
             MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), 1);
             MaybeSetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x3C), 1);
@@ -237,14 +224,14 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
             }
-            PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, lbl_8029D514);
+            PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, 100.0f);
             return NULL; /* real: falls through to shared epilogue, exact return value unconfirmed */
         }
         return arg0;
     }
     case 1: {
         void *anim = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x3C), void **, 0x74);
-        M2C_FIELD(anim, f32 *, 0x18) = (f32) lbl_8029D518;
+        M2C_FIELD(anim, f32 *, 0x18) = (f32) 1e-05f;
         if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[1]) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 2U;
             return lbl_80168888;
@@ -266,7 +253,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             }
             return arg0;
         }
-        result = EvaluateEasingCurve(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), lbl_8029D51C);
+        result = EvaluateEasingCurve(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), 1.0f);
         M2C_FIELD(anim, f32 *, 0x18) = (f32) (result * M2C_FIELD(temp_r30, f32 *, 0x34));
         return (f32 *) M2C_BITWISE(s32, result);
     }
@@ -286,7 +273,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 4U;
             return result;
         }
-        M2C_FIELD(anim, f32 *, 0x18) = (f32) (EvaluateEasingCurve(1, lbl_8029D51C - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), lbl_8029D51C) * M2C_FIELD(temp_r30, f32 *, 0x34));
+        M2C_FIELD(anim, f32 *, 0x18) = (f32) (EvaluateEasingCurve(1, 1.0f - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), 1.0f) * M2C_FIELD(temp_r30, f32 *, 0x34));
         return M2C_FIELD(temp_r30, f32 **, 0x1C);
     }
     case 4: {
@@ -303,7 +290,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(slot1C, f32 *, 0x3C) = (f32) M2C_FIELD(slot48, f32 *, 0x3C);
             M2C_FIELD(slot1C, f32 *, 0x40) = (f32) M2C_FIELD(slot48, f32 *, 0x40);
             M2C_FIELD(temp_r30, u16 *, 0x20) = 5U;
-            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, lbl_8029D514);
+            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, 100.0f);
             result = arg0;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
@@ -313,7 +300,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
         }
 
         flags40 = M2C_FIELD(temp_r30, u16 *, 0x40);
-        if (!(flags40 & 0x100) && (t == lbl_8029D51C)) {
+        if (!(flags40 & 0x100) && (t == 1.0f)) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (flags40 | 0x100);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
@@ -321,7 +308,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             }
             return (f32 *) (s32) flags40;
         }
-        if (!(flags40 & 0x80) && (t == lbl_8029D520)) {
+        if (!(flags40 & 0x80) && (t == 2.0f)) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x80);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
@@ -329,7 +316,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             }
             return (f32 *) (s32) flags40;
         }
-        if (!(flags40 & 0x40) && (t == lbl_8029D524)) {
+        if (!(flags40 & 0x40) && (t == 3.0f)) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x40);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
@@ -340,7 +327,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
     }
     case 5: {
         if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[5]) {
-            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, lbl_8029D528);
+            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, 20.0f);
             M2C_FIELD(temp_r30, u16 *, 0x20) = 6U;
             return arg0;
         }
@@ -349,7 +336,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
     case 6: {
         f32 *result = lbl_80168888;
 
-        if ((M2C_FIELD(temp_r30, u16 *, 0x40) & 1) && (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_8029D52C)) {
+        if ((M2C_FIELD(temp_r30, u16 *, 0x40) & 1) && (M2C_FIELD(temp_r30, f32 *, 0x24) > 4.4f)) {
             void *slot1C = M2C_FIELD(temp_r30, void **, 0x1C);
             void *anim = M2C_FIELD(slot1C, void **, 0x74);
             void *markerRec = M2C_FIELD(anim, void **, 0x110);
@@ -419,10 +406,10 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
                  * game/SetupLevelStateTurn.c) means f1 carries a genuinely
                  * dead/unconfirmed leftover value here; 0.0f is a
                  * placeholder, a known non-byte-exact residual. */
-                f32 speed = CalcProjectileSpeed(0.0f, lbl_8029D530, M2C_FIELD(anim, f32 *, 0x18));
+                f32 speed = CalcProjectileSpeed(0.0f, -0.7853982f, M2C_FIELD(anim, f32 *, 0x18));
                 f32 rand = (f32) fn_80042AE8();
                 (void) dist;
-                fn_80022108(slot1C, 0, (Fmodf(MTRandomFloat(), lbl_8029D534) * rand) + speed, lbl_8029D530);
+                fn_80022108(slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -0.7853982f);
             }
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);

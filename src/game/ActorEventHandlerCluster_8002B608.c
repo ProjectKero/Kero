@@ -34,7 +34,6 @@
 #include "game/OpForwardTwoValuesAndArrayPtr.h"
 #include "game/OpForwardTwoValuesResult2.h"
 
-extern f32 kDegToRad;
 
 /**
  * @note Address: 0x8002B608
@@ -249,10 +248,10 @@ void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
  * Real logic 100% correct (confirmed via ground-truth disasm). Forwards
  * 1 argSlots value plus 2 float argSlots values to a 3-arg target - the
  * last float is converted from degrees to radians first (multiplied by
- * kDegToRad, matching include/dolphin/mtx.h's MTXDegToRad constant).
- * `kDegToRad * x` (not `x * kDegToRad`) gets the fmuls operand order
+ * 0.01745323f, matching include/dolphin/mtx.h's MTXDegToRad constant).
+ * `0.01745323f * x` (not `x * 0.01745323f`) gets the fmuls operand order
  * right, but 2 bytes still differ: the prologue's LR-save `stw` and the
- * kDegToRad constant load swap order versus retail. Confirmed resistant
+ * 0.01745323f constant load swap order versus retail. Confirmed resistant
  * to source-level fixes: ~20 manual rewrites (hoisted/volatile/register
  * locals, a helper-function extraction MWCC fully inlined back to the
  * same bytes, argument/declaration reordering, pointer-alias access,
@@ -266,7 +265,7 @@ void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardScaledAngleParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    MaybeSetActorExtraDataFloatFields0x3CAnd0x40((Actor *) stack[-3], *(f32 *) &stack[-2], kDegToRad * *(f32 *) &stack[-1]);
+    MaybeSetActorExtraDataFloatFields0x3CAnd0x40((Actor *) stack[-3], *(f32 *) &stack[-2], 0.01745323f * *(f32 *) &stack[-1]);
 }
 
 /**

@@ -13,12 +13,6 @@
 #include "game/MaybeStartVoiceFadeSafe.h"
 #include "game/sweep/fn_8011F248.h"
 
-extern const f32 lbl_8029F154;
-extern const f32 lbl_8029F158;
-extern const f32 lbl_8029F15C;
-extern const f32 lbl_8029F160;
-extern const f32 lbl_8029F164;
-extern const f32 lbl_8029F168;
 
 extern void sndAuxCallbackChorus(u8 op, void *chunks, SoundResampleEngine *engine);
 
@@ -130,21 +124,21 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
 
     g_songBankState.flagA = 0;
     g_songBankState.field290 = 0;
-    g_songBankState.field29C = lbl_8029F154;
-    g_songBankState.field2A4 = lbl_8029F158;
-    g_songBankState.field2A0 = lbl_8029F15C;
-    g_songBankState.field294 = lbl_8029F15C;
-    g_songBankState.field298 = lbl_8029F160;
+    g_songBankState.field29C = 3.0f;
+    g_songBankState.field2A4 = 0.1f;
+    g_songBankState.field2A0 = 0.5f;
+    g_songBankState.field294 = 0.5f;
+    g_songBankState.field298 = 0.8f;
 
     g_songBankState.engine.unk90 = 15;
     g_songBankState.engine.unk94 = 0;
     g_songBankState.engine.unk98 = 500;
 
     g_songBankState.fieldA4 = 0;
-    g_songBankState.fieldB4 = lbl_8029F164;
-    g_songBankState.fieldB8 = lbl_8029F168;
-    g_songBankState.fieldBC = lbl_8029F154;
-    g_songBankState.fieldC4 = lbl_8029F15C;
+    g_songBankState.fieldB4 = 80.0f;
+    g_songBankState.fieldB8 = 70.0f;
+    g_songBankState.fieldBC = 3.0f;
+    g_songBankState.fieldC4 = 0.5f;
 
     sndAuxCallbackPrepareReverbSTD(g_songBankState.region154);
 

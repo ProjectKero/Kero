@@ -54,14 +54,7 @@
 /* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern f32 lbl_8029E540; /* 0.5 */
-extern f32 lbl_8029E544; /* 8.0 */
-extern f32 lbl_8029E548; /* 255.0 */
 extern f32 lbl_8029E54C; /* 1.0 */
-extern f32 lbl_8029E558; /* 0.1 */
-extern f32 lbl_8029E55C; /* 0.0 - MaybeCharacterSelectPickPhase's own transitionBlend "idle" midpoint */
-extern f32 lbl_8029E560; /* -1.0 */
-extern f32 lbl_8029E564; /* 0.033333335, 1/30 */
-extern f32 lbl_8029E568; /* 37.699112, 12*pi - highlightPulsePhase wrap bound */
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
@@ -119,7 +112,7 @@ s32 MaybeCharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32
 
         colorStart.c = lbl_8014A9C0;
         colorEnd.c = lbl_8014A9D0;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, lbl_8029E54C, lbl_8029E558);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, lbl_8029E54C, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
     }
@@ -254,14 +247,14 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
     state->unk154 = 0;
 
     if (state->selectedIndex != state->targetIndex) {
-        if (state->transitionBlend > lbl_8029E55C) {
+        if (state->transitionBlend > 0.0f) {
             state->transitionBlend += dt;
             fn_8004588C((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
             if (state->transitionBlend >= lbl_8029E54C) {
-                state->slots[state->selectedIndex].highlight = lbl_8029E55C;
+                state->slots[state->selectedIndex].highlight = 0.0f;
                 state->slots[state->targetIndex].highlight = lbl_8029E54C;
                 state->selectedIndex = state->targetIndex;
-                state->transitionBlend = lbl_8029E55C;
+                state->transitionBlend = 0.0f;
 
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
@@ -272,14 +265,14 @@ s32 MaybeCharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 he
                 state->slots[state->selectedIndex].highlight -= dt;
                 state->slots[state->targetIndex].highlight += dt;
             }
-        } else if (state->transitionBlend < lbl_8029E55C) {
+        } else if (state->transitionBlend < 0.0f) {
             state->transitionBlend -= dt;
             fn_8004588C((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
-            if (state->transitionBlend <= lbl_8029E560) {
-                state->slots[state->selectedIndex].highlight = lbl_8029E55C;
+            if (state->transitionBlend <= -1.0f) {
+                state->slots[state->selectedIndex].highlight = 0.0f;
                 state->slots[state->targetIndex].highlight = lbl_8029E54C;
                 state->selectedIndex = state->targetIndex;
-                state->transitionBlend = lbl_8029E55C;
+                state->transitionBlend = 0.0f;
 
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
@@ -443,16 +436,16 @@ void InitCharacterSelectState(void) {
         u8 *slot0 = (u8 *) g_renderSlotHandleTable[0];
         u8 *slot2 = (u8 *) g_renderSlotHandleTable[2];
         *(s32 *) (slot0 + 0x10) |= (s32) (0x20000000 | 0x40);
-        *(f32 *) (slot2 + 0x44) = lbl_8029E560;
-        *(f32 *) (slot2 + 0x48) = lbl_8029E55C;
-        *(f32 *) (slot2 + 0x4C) = lbl_8029E55C;
-        *(f32 *) (slot2 + 0x50) = lbl_8029E55C;
+        *(f32 *) (slot2 + 0x44) = -1.0f;
+        *(f32 *) (slot2 + 0x48) = 0.0f;
+        *(f32 *) (slot2 + 0x4C) = 0.0f;
+        *(f32 *) (slot2 + 0x50) = 0.0f;
         *(f32 *) (slot2 + 0x54) = lbl_8029E54C;
-        *(f32 *) (slot2 + 0x58) = lbl_8029E55C;
-        *(f32 *) (slot2 + 0x5C) = lbl_8029E55C;
-        *(f32 *) (slot2 + 0x60) = lbl_8029E55C;
-        *(f32 *) (slot2 + 0x64) = lbl_8029E560;
-        fn_80043F9C(state, scene, slot2, lbl_8029E55C, lbl_8029E560);
+        *(f32 *) (slot2 + 0x58) = 0.0f;
+        *(f32 *) (slot2 + 0x5C) = 0.0f;
+        *(f32 *) (slot2 + 0x60) = 0.0f;
+        *(f32 *) (slot2 + 0x64) = -1.0f;
+        fn_80043F9C(state, scene, slot2, 0.0f, -1.0f);
     }
 
     SetSyncDvdRead();
@@ -486,9 +479,9 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     s32 tick;
     s32 newPhase;
 
-    state->highlightPulsePhase += (f32) elapsedFrames * lbl_8029E564;
-    if (state->highlightPulsePhase > lbl_8029E568) {
-        state->highlightPulsePhase -= lbl_8029E568;
+    state->highlightPulsePhase += (f32) elapsedFrames * 0.033333335f;
+    if (state->highlightPulsePhase > 37.699112f) {
+        state->highlightPulsePhase -= 37.699112f;
     }
 
     for (tick = 0; tick < elapsedFrames; tick++) {
@@ -532,7 +525,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
          * directly for PAD_BUTTON_X (help overlay) and the synthesized-
          * stick-or-dpad left/right move bits. MaybeCharacterSelectConfirmPhase
          * (phase 1) ignores both trg and held entirely. */
-        newPhase = lbl_8029BD58[state->phase](state, input, heldOr, lbl_8029E564);
+        newPhase = lbl_8029BD58[state->phase](state, input, heldOr, 0.033333335f);
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
             state->phase = (u8) newPhase;
@@ -549,24 +542,24 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
             state->helpOverlayHandle = 0;
         }
 
-        TickChampionSceneFrame(scene, lbl_8029E564);
-        fn_800BB594(input, lbl_8029E564);
-        UpdateActivePadTriggerPopupRecords(input, lbl_8029E564);
+        TickChampionSceneFrame(scene, 0.033333335f);
+        fn_800BB594(input, 0.033333335f);
+        UpdateActivePadTriggerPopupRecords(input, 0.033333335f);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E564);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, lbl_8029E564);
+            UpdateFadeState(&g_fadeState, 0.033333335f);
         }
     }
 
     ResetRenderState();
-    fn_80083E94(state, scene, lbl_8029E564);
+    fn_80083E94(state, scene, 0.033333335f);
     SetTextRenderState();
 
     {
-        f32 blend = (lbl_8029E540 * SinPoly(lbl_8029E544 * state->highlightPulsePhase)) + lbl_8029E540;
-        u32 tint = ((u32) (s32) (lbl_8029E548 * blend) & 0xFF) | 0xFFFF0000;
+        f32 blend = (lbl_8029E540 * SinPoly(8.0f * state->highlightPulsePhase)) + lbl_8029E540;
+        u32 tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
 
         BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
         MaybeResetTevStage(0);

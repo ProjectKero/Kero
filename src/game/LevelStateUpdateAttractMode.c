@@ -59,12 +59,6 @@ extern f32 lbl_8029E9F4;   /* 1.0f, matches LevelStateUpdate.c's own lbl_8029C8D
 extern f32 lbl_8029E9FC;   /* per-frame accumulator step for lbl_8029C158, loop-hoisted into a local (accumStep) below */
 extern f32 lbl_8029EA6C;   /* "state 6" countdown cap, matches LevelStateUpdate.c's own lbl_8029C90C */
 extern f32 lbl_8029EA74;   /* per-level-timer decrement, matches LevelStateUpdate.c's own lbl_8029C9A4 */
-extern f32 lbl_8029EA78;   /* fixed per-frame delta-time, matches LevelStateUpdate.c's own lbl_8029C9A0 */
-extern f32 lbl_8029EA7C;   /* loop-hoisted into a local (shakeScale) below, feeds the lbl_8029BD84/lbl_8029BD88 "shake"-style pair */
-extern f32 lbl_8029EA80;
-extern f32 lbl_8029EA84;
-extern f32 lbl_8029EA88;
-extern f32 lbl_8029EA8C;
 extern f32 lbl_8029C158;   /* running elapsed-time accumulator, fed to SinPoly every elapsed frame */
 extern f32 lbl_8029BD84;   /* a 2nd copy of the same value stored into lbl_8029BD88 below - real purpose (2 mirrored globals) unconfirmed */
 extern f32 lbl_8029BD88;
@@ -215,7 +209,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * Champion's own code and game/ShopMenuGrid.c already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
  * then draws a screen-space quad at corners derived from
- * `lbl_8029EA80..8029EA8C` and the "shake"-style `lbl_8029BD84`/
+ * its 32/128/150/370 constants and the "shake"-style `lbl_8029BD84`/
  * `lbl_8029BD88` pair). Real struct shape of the render-slot's own
  * pointed-to record (the `+0x14`/`+8`/`+0x2E` fields read here) is NOT
  * independently confirmed - kept as raw offset casts rather than a
@@ -230,9 +224,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * every frame, exactly the `base + constant*abs(sin(timer))` pulse shape
  * the user independently described BEFORE being told this formula; and its
  * fixed screen position, reconstructed from the real retail float
- * constants (`lbl_8029EA88`=150.0/`lbl_8029EA8C`=370.0 center,
- * `lbl_8029EA80`=32.0/`lbl_8029EA84`=128.0 max pulse half-extents, all 4
- * read directly from orig/GKREB2's DOL), works out to screen X~22-278 and
+ * constants (150/370 center, 32/128 max pulse half-extents), works out to screen X~22-278 and
  * Y~338-402 (assuming 640x480 - roughly the left 3-43% across, 70-84% down)
  * - the user independently confirmed (before being told these numbers)
  * that the watermark sits "on the left side of the screen near the
@@ -247,7 +239,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via m2c + ground-truth disasm
  * cross-check, not guessed.
  *
- * `lbl_8029E9FC`/`lbl_8029EA7C`/`lbl_8029E9F4` are hoisted into local
+ * `lbl_8029E9FC`/`0.3f`/`lbl_8029E9F4` are hoisted into local
  * variables (`accumStep`/`shakeScale`/`kOne`) read once at function
  * entry: ground-truth disasm of retail's own prologue shows all 3
  * pre-loaded into callee-saved float registers (f28/f29/f30) before the
@@ -266,7 +258,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
     LevelSubStateFnSD *table = (LevelSubStateFnSD *) &lbl_8016E77C;
     s32 i;
     f32 accumStep = lbl_8029E9FC;
-    f32 shakeScale = lbl_8029EA7C;
+    f32 shakeScale = 0.3f;
     f32 kOne = lbl_8029E9F4;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -288,7 +280,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             PadSlot *activePad = (activeSlot == -1) ? NULL
                 : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-            s32 newState = table[ctx[0]](ctx, activePad, lbl_8029EA78);
+            s32 newState = table[ctx[0]](ctx, activePad, 0.033333335f);
 
             if (newState >= 0 && newState != ctx[0]) {
                 ctx[1] = ctx[0];
@@ -298,7 +290,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         }
 
-        UpdateSlotModeIntegrator(ctx + 0x460, lbl_8029EA78);
+        UpdateSlotModeIntegrator(ctx + 0x460, 0.033333335f);
 
         if (*(u32 *) (ctx + 4) & 0x40000000) {
             f32 t = *(f32 *) (ctx + 0x384) - lbl_8029EA74;
@@ -309,28 +301,28 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
 
         if (ctx[0x778] == 6) {
-            *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + lbl_8029EA78;
+            *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + 0.033333335f;
             if (*(f32 *) (ctx + 0x8604) >= lbl_8029EA6C) {
                 ctx[0x778] = 0;
             }
         }
 
-        TickChampionSceneFrame(g_scene, lbl_8029EA78);
-        TickChannelApproachValues(ctx + 0x808, lbl_8029EA78);
+        TickChampionSceneFrame(g_scene, 0.033333335f);
+        TickChannelApproachValues(ctx + 0x808, 0.033333335f);
 
         {
             /* Real disasm: BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
              * game/LevelStateUpdate.c's own equivalent block. */
             s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
-            fn_800BB594(trg0, lbl_8029EA78);
-            UpdateActivePadTriggerPopupRecords(trg0, lbl_8029EA78);
+            fn_800BB594(trg0, 0.033333335f);
+            UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
         }
 
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029EA78);
-        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029EA78);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), 0.033333335f);
         CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
-        fn_8013F894(g_padRumbleChannels, lbl_8029EA78);
+        fn_8013F894(g_padRumbleChannels, 0.033333335f);
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
 
@@ -343,8 +335,8 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
          * This SAME pair directly drives the pulsing quad drawn near the
          * end of this function (CONFIRMED 2026-09-10 to be the "DEMO"
          * watermark - see this file's own top comment) via
-         * `dx = lbl_8029EA80 * lbl_8029BD88;
-         * dy = lbl_8029EA84 * lbl_8029BD84;` - i.e. `shake` here is the
+         * `dx = 32.0f * lbl_8029BD88;
+         * dy = 128.0f * lbl_8029BD84;` - i.e. `shake` here is the
          * literal per-frame pulse scale, `base - constant*abs(sin(timer))`
          * shaped, matching the user's own independently-observed pulse
          * formula. Kept the name "shake" (matches the disasm idiom and an
@@ -410,7 +402,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         if (*(u32 *) (ctx + 4) & 3) {
             t = *(f32 *) (ctx + 0x450);
             if (t < kOne) {
-                t = t + lbl_8029EA78;
+                t = t + 0.033333335f;
                 if (t > kOne) {
                     t = kOne;
                 }
@@ -431,7 +423,7 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
         } else {
             t = *(f32 *) (ctx + 0x450);
             if (t > kRoundDataField0x3CZero) {
-                t = t - lbl_8029EA78;
+                t = t - 0.033333335f;
                 if (t < kRoundDataField0x3CZero) {
                     t = kRoundDataField0x3CZero;
                 }
@@ -512,11 +504,11 @@ void MaybeUpdateLevelStateAttractMode(s32 elapsedFrames) {
             BindTextTexture(*(u16 *) (sub + 0x2E));
             MaybeSetTevPresetB(1);
 
-            dx = lbl_8029EA80 * lbl_8029BD88;
-            dy = lbl_8029EA84 * lbl_8029BD84;
+            dx = 32.0f * lbl_8029BD88;
+            dy = 128.0f * lbl_8029BD84;
             DrawQuadAtCorners(&lbl_8016E76C, 1,
-                (s32) (lbl_8029EA88 - dy), (s32) (lbl_8029EA8C - dx),
-                (s32) (lbl_8029EA88 + dy), (s32) (lbl_8029EA8C + dx));
+                (s32) (150.0f - dy), (s32) (370.0f - dx),
+                (s32) (150.0f + dy), (s32) (370.0f + dx));
         }
     }
 

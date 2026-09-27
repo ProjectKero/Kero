@@ -23,11 +23,6 @@
 /* Shared f32 constant pool - same "small pool of statics reused across
  * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
  * top comment already documents for this exact state block. */
-extern f32 lbl_8029DB88; /* crossfade/highlight fade-IN rate (paired with FadeUpPicwickOverlay) */
-extern f32 lbl_8029DB8C; /* crossfade/highlight fade-OUT rate (paired with FadeDownPicwickOverlay) */
-extern f32 lbl_8029DB90; /* the state+0x4C "OPTIONS-hide" widget's own shared rate (both directions) */
-extern f32 lbl_8029DB94; /* per-catch-up-frame delta/timestep - also AdvanceScreenFadeOverlay's own tick rate */
-extern f32 lbl_8029DB98; /* row-change flash: state 1->2 threshold */
 extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own "highlight-move animation rate" - here reused as the row-change flash's state 2->0 threshold */
 
 /**
@@ -69,8 +64,8 @@ extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own
  *     each a {accumulator, derived byte} pair via FadeUpPicwickOverlay/
  *     FadeDownPicwickOverlay - see that file's own comment): whichever tab is
  *     committed (state+0x7DD, 0=FROGS/1=ITEMS/2=OPTIONS) fades UP toward
- *     `lbl_8029DB88`'s rate, the other two fade DOWN toward
- *     `lbl_8029DB8C`'s rate. The derived byte 4 bytes after each
+ *     `0.23333335f`'s rate, the other two fade DOWN toward
+ *     `0.13333334f`'s rate. The derived byte 4 bytes after each
  *     accumulator (+0x20/+0x28/+0x30) is exactly the gate byte game/
  *     DrawPicwickScreenFrame.c's own real draw dispatcher reads to decide whether to
  *     call MaybeDrawPicwickFrogsTab/its own still-unclaimed ITEMS/OPTIONS
@@ -101,13 +96,13 @@ extern f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own
  *  8. Ticks the "row just changed" highlight-flash state machine at
  *     state+0x7E4/+0x7F0 (set to 1/`lbl_8029DBB0` by game/
  *     PicwickMenuGrid.c's own OPTIONS-row LEFT/RIGHT handlers): state 1
- *     counts +0x7F0 up by `lbl_8029DB94` until it exceeds `lbl_8029DB98`,
+ *     counts +0x7F0 up by `0.033333335f` until it exceeds `0.2f`,
  *     then advances to state 2; state 2 keeps counting until it exceeds
  *     `lbl_8029DB9C`, then resets to state 0 (idle); any other value
  *     resets straight to 0.
  *  9. Unconditionally ticks the shared screen-fade overlay
  *     (`g_screenFadeOverlay`, see game/SetScreenFadeOverlayEasingType.c) via
- *     AdvanceScreenFadeOverlay, reusing the SAME `lbl_8029DB94` per-frame
+ *     AdvanceScreenFadeOverlay, reusing the SAME `0.033333335f` per-frame
  *     delta as every widget above.
  *
  * Found via ground-truth disasm (build/GKREB2/asm/auto_01_8005B4A8_text.s)
@@ -148,98 +143,98 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
 
         tab = M2C_FIELD(state, u8 *, 0x7DD);
         if (tab == 0) {
-            FadeUpPicwickOverlay((u8 *) state + 0x1C, lbl_8029DB88);
+            FadeUpPicwickOverlay((u8 *) state + 0x1C, 0.23333335f);
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x1C, lbl_8029DB8C);
+            FadeDownPicwickOverlay((u8 *) state + 0x1C, 0.13333334f);
         }
         if (tab == 1) {
-            FadeUpPicwickOverlay((u8 *) state + 0x24, lbl_8029DB88);
+            FadeUpPicwickOverlay((u8 *) state + 0x24, 0.23333335f);
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x24, lbl_8029DB8C);
+            FadeDownPicwickOverlay((u8 *) state + 0x24, 0.13333334f);
         }
         if (tab == 2) {
-            FadeUpPicwickOverlay((u8 *) state + 0x2C, lbl_8029DB88);
+            FadeUpPicwickOverlay((u8 *) state + 0x2C, 0.23333335f);
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x2C, lbl_8029DB8C);
+            FadeDownPicwickOverlay((u8 *) state + 0x2C, 0.13333334f);
         }
 
         mode = M2C_FIELD(state, u8 *, 0x7DF);
         if (mode != 6) {
-            FadeUpPicwickOverlay((u8 *) state + 0x4C, lbl_8029DB90);
+            FadeUpPicwickOverlay((u8 *) state + 0x4C, 0.16666667f);
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x4C, lbl_8029DB90);
+            FadeDownPicwickOverlay((u8 *) state + 0x4C, 0.16666667f);
         }
 
         if (mode == 1) {
             cursor = M2C_FIELD(state, u8 *, 0x7DE);
             if (cursor == 0) {
-                FadeUpPicwickOverlay((u8 *) state + 0x34, lbl_8029DB88);
+                FadeUpPicwickOverlay((u8 *) state + 0x34, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + 0x34, lbl_8029DB8C);
+                FadeDownPicwickOverlay((u8 *) state + 0x34, 0.13333334f);
             }
             if (cursor == 1) {
-                FadeUpPicwickOverlay((u8 *) state + 0x3C, lbl_8029DB88);
+                FadeUpPicwickOverlay((u8 *) state + 0x3C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + 0x3C, lbl_8029DB8C);
+                FadeDownPicwickOverlay((u8 *) state + 0x3C, 0.13333334f);
             }
             if (cursor == 2) {
-                FadeUpPicwickOverlay((u8 *) state + 0x44, lbl_8029DB88);
+                FadeUpPicwickOverlay((u8 *) state + 0x44, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + 0x44, lbl_8029DB8C);
+                FadeDownPicwickOverlay((u8 *) state + 0x44, 0.13333334f);
             }
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x34, lbl_8029DB8C);
-            FadeDownPicwickOverlay((u8 *) state + 0x3C, lbl_8029DB8C);
-            FadeDownPicwickOverlay((u8 *) state + 0x44, lbl_8029DB8C);
+            FadeDownPicwickOverlay((u8 *) state + 0x34, 0.13333334f);
+            FadeDownPicwickOverlay((u8 *) state + 0x3C, 0.13333334f);
+            FadeDownPicwickOverlay((u8 *) state + 0x44, 0.13333334f);
         }
 
         if (M2C_FIELD(saveSlot, u16 *, 0x3E) & 1) {
-            FadeUpPicwickOverlay((u8 *) state + 0x54, lbl_8029DB90);
-            FadeDownPicwickOverlay((u8 *) state + 0x5C, lbl_8029DB8C);
+            FadeUpPicwickOverlay((u8 *) state + 0x54, 0.16666667f);
+            FadeDownPicwickOverlay((u8 *) state + 0x5C, 0.13333334f);
         } else {
-            FadeUpPicwickOverlay((u8 *) state + 0x5C, lbl_8029DB90);
-            FadeDownPicwickOverlay((u8 *) state + 0x54, lbl_8029DB8C);
+            FadeUpPicwickOverlay((u8 *) state + 0x5C, 0.16666667f);
+            FadeDownPicwickOverlay((u8 *) state + 0x54, 0.13333334f);
         }
 
         for (i = 0; i < 4; i++) {
             if ((s32) M2C_FIELD(saveSlot, u8 *, 0xB6) == i) {
-                FadeUpPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, lbl_8029DB88);
+                FadeUpPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, lbl_8029DB8C);
+                FadeDownPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, 0.13333334f);
             }
             if ((s32) M2C_FIELD(saveSlot, u8 *, 0xB7) == i) {
-                FadeUpPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, lbl_8029DB88);
+                FadeUpPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, lbl_8029DB8C);
+                FadeDownPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, 0.13333334f);
             }
         }
 
         if (M2C_FIELD(saveSlot, u16 *, 0x3E) & 4) {
-            FadeUpPicwickOverlay((u8 *) state + 0xA4, lbl_8029DB90);
-            FadeDownPicwickOverlay((u8 *) state + 0xAC, lbl_8029DB8C);
+            FadeUpPicwickOverlay((u8 *) state + 0xA4, 0.16666667f);
+            FadeDownPicwickOverlay((u8 *) state + 0xAC, 0.13333334f);
         } else {
-            FadeUpPicwickOverlay((u8 *) state + 0xAC, lbl_8029DB90);
-            FadeDownPicwickOverlay((u8 *) state + 0xA4, lbl_8029DB8C);
+            FadeUpPicwickOverlay((u8 *) state + 0xAC, 0.16666667f);
+            FadeDownPicwickOverlay((u8 *) state + 0xA4, 0.13333334f);
         }
 
         for (i = 0; i < 3; i++) {
             if ((s32) M2C_FIELD(saveSlot, u8 *, 0xC8) == i) {
-                FadeUpPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, lbl_8029DB88);
+                FadeUpPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, lbl_8029DB8C);
+                FadeDownPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, 0.13333334f);
             }
         }
 
         flashState = M2C_FIELD(state, u8 *, 0x7E4);
         switch (flashState) {
         case 1:
-            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + lbl_8029DB94);
-            if (M2C_FIELD(state, f32 *, 0x7F0) > lbl_8029DB98) {
+            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + 0.033333335f);
+            if (M2C_FIELD(state, f32 *, 0x7F0) > 0.2f) {
                 M2C_FIELD(state, u8 *, 0x7E4) = 2;
             }
             break;
         case 2:
-            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + lbl_8029DB94);
+            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + 0.033333335f);
             if (M2C_FIELD(state, f32 *, 0x7F0) > lbl_8029DB9C) {
                 M2C_FIELD(state, u8 *, 0x7E4) = 0;
             }
@@ -249,6 +244,6 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
             break;
         }
 
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029DB94);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
     }
 }

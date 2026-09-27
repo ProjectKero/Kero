@@ -6,11 +6,6 @@
 #include "game/SharedConstants.h"
 
 extern f32 lbl_8029FEBC;
-extern f32 lbl_8029FEC8;
-extern f32 lbl_8029FECC;
-extern f32 lbl_8029FED0;
-extern f32 lbl_8029FED8;
-extern f32 lbl_8029FEDC;
 
 /**
  * @note Address: 0x8013A8BC
@@ -70,18 +65,18 @@ s32 GenerateDomeConeMesh(void *arg0) {
     M2C_FIELD(arg0, u16 *, 0x72) = (M2C_FIELD(arg0, u16 *, 0x1C) + 1) * M2C_FIELD(arg0, u16 *, 0x1E);
     M2C_FIELD(arg0, u16 *, 0x74) = (M2C_FIELD(arg0, u16 *, 0x72) * 4) & 0xFFFC;
 
-    M2C_FIELD(arg0, f32 *, 0x84) = lbl_8029FEC8;
-    M2C_FIELD(arg0, f32 *, 0x88) = lbl_8029FEC8;
-    M2C_FIELD(arg0, f32 *, 0x8C) = lbl_8029FEC8;
-    M2C_FIELD(arg0, f32 *, 0x90) = lbl_8029FECC;
-    M2C_FIELD(arg0, f32 *, 0x94) = lbl_8029FECC;
-    M2C_FIELD(arg0, f32 *, 0x98) = lbl_8029FECC;
-    M2C_FIELD(arg0, f32 *, 0x9C) = lbl_8029FEC8;
-    M2C_FIELD(arg0, f32 *, 0xA0) = lbl_8029FEC8;
-    M2C_FIELD(arg0, f32 *, 0xA4) = lbl_8029FEC8;
-    M2C_FIELD(arg0, f32 *, 0xA8) = lbl_8029FECC;
-    M2C_FIELD(arg0, f32 *, 0xAC) = lbl_8029FECC;
-    M2C_FIELD(arg0, f32 *, 0xB0) = lbl_8029FECC;
+    M2C_FIELD(arg0, f32 *, 0x84) = 3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0x88) = 3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0x8C) = 3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0x90) = -3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0x94) = -3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0x98) = -3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0x9C) = 3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0xA0) = 3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0xA4) = 3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0xA8) = -3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0xAC) = -3.4028235e+38f;
+    M2C_FIELD(arg0, f32 *, 0xB0) = -3.4028235e+38f;
 
     if (M2C_FIELD(arg0, void **, 0xB4) != NULL) {
         GameHeapFree(M2C_FIELD(arg0, void **, 0xB4));
@@ -109,7 +104,7 @@ s32 GenerateDomeConeMesh(void *arg0) {
     }
 
     vp = vtxBuf;
-    ringStep = lbl_8029FED0 / (f32) M2C_FIELD(arg0, u16 *, 0x1E);
+    ringStep = 1.5707964f / (f32) M2C_FIELD(arg0, u16 *, 0x1E);
     {
         f32 sinV, cosV;
         f32 radiusScaled, yOffset;
@@ -120,7 +115,7 @@ s32 GenerateDomeConeMesh(void *arg0) {
         yOffset = (M2C_FIELD(arg0, f32 *, 0x8) * cosV) + M2C_FIELD(arg0, f32 *, 0x14);
         (void) radiusScaled;
 
-        angleHi = lbl_8029FED8 - ringStep;
+        angleHi = 6.2831855f - ringStep;
         angleLo = lbl_8029FED4;
 
         while (angleLo < angleHi) {
@@ -179,7 +174,7 @@ s32 GenerateDomeConeMesh(void *arg0) {
         f32 s, c;
         f32 ringY, ringR;
         f32 baseAngle = M2C_FIELD(arg0, f32 *, 0xC);
-        f32 topAngle = lbl_8029FED0;
+        f32 topAngle = 1.5707964f;
         f32 ringAngle = baseAngle + (((f32) ring * (topAngle - baseAngle)) / (f32) M2C_FIELD(arg0, u16 *, 0x1C));
 
         SinCosPoly(&s, &c, ringAngle);

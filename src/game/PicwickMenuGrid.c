@@ -37,10 +37,7 @@ extern u16 lbl_8016A868[0x62];
  * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
  * of f32 statics reused across many widgets' rate/threshold fields). */
 extern f32 lbl_8029DB9C;  /* highlight-move animation rate */
-extern f32 lbl_8029DBA0;  /* "reset to origin" target x */
-extern f32 lbl_8029DBA4;  /* "reset to origin" rate */
 extern f32 lbl_8029DBA8;  /* "reset to origin" target (single-field arrays) */
-extern f32 lbl_8029DBAC;  /* idle-flash target */
 extern f32 lbl_8029DBB0;  /* idle timer reset value */
 /* NOT confirmed to be a "timer reset value" (an earlier pass's guess) -
  * real disasm shows this loaded via `lfd` immediately before an
@@ -205,10 +202,10 @@ extern const f64 lbl_8029DBB8;
  * loads it ONCE per block and reuses the same FPR for every store in that
  * block (e.g. both the D4 and E4 highlight-cursor fields, or all 2-3
  * per-record fields inside a loop iteration); this was NOT the same
- * "13 vs 5 lbl_8029DBA0 gap" the previous pass's comment described -
+ * "13 vs 5 1.2f gap" the previous pass's comment described -
  * re-counting via a clean rawdiff (not contaminated by objdiff's own
  * trailing relocation-summary section, which a naive grep can double-count
- * against) shows `lbl_8029DBA0`/`lbl_8029DBA4` were ALREADY 13-for-13 before
+ * against) shows `1.2f`/`0.3f` were ALREADY 13-for-13 before
  * this pass; the STALE "13 vs 5" claim was corrected. The REAL, previously
  * uncounted gap was `lbl_8029DB9C` itself: retail references it 40 times,
  * this file's own compiled output referenced it 110 times (each site
@@ -412,8 +409,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 switch (tab) {
                 case 0: { /* FROGS */
                     f32 rate = lbl_8029DB9C;
-                    f32 resetX = lbl_8029DBA0;
-                    f32 resetY = lbl_8029DBA4;
+                    f32 resetX = 1.2f;
+                    f32 resetY = 0.3f;
                     M2C_FIELD(state, u8 *, 0x7E2) = (u8) (M2C_FIELD(state, u8 *, 0x7E7) - 1);
                     M2C_FIELD(state, u8 *, 0x7DF) = 4;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E2) * 4 + 0x68) + 0x1A);
@@ -440,8 +437,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         M2C_FIELD(state, f32 *, 0xD4) = rate;
                         M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                         M2C_FIELD(state, f32 *, 0xE4) = rate;
-                        M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                        M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                        M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
+                        M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
                     }
                     break;
                 case 2: /* OPTIONS */
@@ -524,8 +521,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
                 M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, idx * 4 + 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
-                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F0) = 1.2f;
+                M2C_FIELD((u8 *) state + idx * 0x10, f32 *, 0x5F4) = 0.3f;
                 MaybePlayUISound(0x184);
                 return;
             }
@@ -606,8 +603,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
                     M2C_FIELD(state, f32 *, 0xE4) = rate;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
                     MaybePlayUISound(0x184);
                 } else if (M2C_FIELD(state, u8 *, 0x7E0) >= M2C_FIELD(state, u8 *, 0x7E6)) {
                     f32 rate = lbl_8029DB9C;
@@ -777,9 +774,9 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
              * moves also resets the widget being navigated AWAY FROM back
              * to lbl_8029DBA8/lbl_8029DB9C (the same "neutral origin" pair
              * the bulk reset above uses) before setting the new position's
-             * own widget to lbl_8029DBA0/lbl_8029DBA4 (a distinct "reset to
+             * own widget to 1.2f/0.3f (a distinct "reset to
              * origin, about to animate in" pair) - this is the real source
-             * of the previously-documented "13 total lbl_8029DBA0
+             * of the previously-documented "13 total 1.2f
              * references vs 5 modeled" gap, split across this handler,
              * PAD_BUTTON_DOWN below (also previously entirely missing),
              * and case 5's mirror-image FROGS list. */
@@ -789,8 +786,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA8;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = rate;
                     M2C_FIELD(state, u8 *, 0x7E1) = (M2C_FIELD(state, u8 *, 0x7E1) < 0x11) ? (u8) (M2C_FIELD(state, u8 *, 0x7E1) - 5) : 0xE;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
@@ -816,8 +813,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     } else {
                         M2C_FIELD(state, u8 *, 0x7E1) = 0x11;
                     }
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
@@ -839,8 +836,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA8;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = rate;
                     M2C_FIELD(state, u8 *, 0x7E1) = (u8) (M2C_FIELD(state, u8 *, 0x7E1) - 1);
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
@@ -856,8 +853,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA8;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = rate;
                     M2C_FIELD(state, u8 *, 0x7E1) = (u8) (M2C_FIELD(state, u8 *, 0x7E1) + 1);
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F0) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E1) * 0x10, f32 *, 0x5F4) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E1) * 4 + 2) + 0x10);
@@ -990,8 +987,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, f32 *, 0xD4) = rate;
                 M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
-                M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
-                M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
+                M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
                 MaybePlayUISound(0x184);
                 return;
             }
@@ -1108,8 +1105,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) - 5);
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
@@ -1129,8 +1126,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) + 5);
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
@@ -1146,8 +1143,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) - 1);
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
@@ -1163,8 +1160,8 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA8;
                     M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = rate;
                     M2C_FIELD(state, u8 *, 0x7E3) = (u8) (M2C_FIELD(state, u8 *, 0x7E3) + 1);
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = lbl_8029DBA0;
-                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = lbl_8029DBA4;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x710) = 1.2f;
+                    M2C_FIELD((u8 *) state + M2C_FIELD(state, u8 *, 0x7E3) * 0x10, f32 *, 0x714) = 0.3f;
                     M2C_FIELD(state, f32 *, 0xD0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x74) + 0x1A);
                     M2C_FIELD(state, f32 *, 0xD4) = rate;
                     M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, M2C_FIELD(state, u8 *, 0x7E3) * 4 + 0x76) + 0x10);
@@ -1215,7 +1212,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         f32 rate = lbl_8029DB9C;
                         M2C_FIELD(state, u8 *, 0x7E5) = (u8) (M2C_FIELD(state, u8 *, 0x7E5) - 1);
                         MaybePlayUISound(0x184);
-                        M2C_FIELD(state, f32 *, 0xF0) = lbl_8029DBAC;
+                        M2C_FIELD(state, f32 *, 0xF0) = 92.0f;
                         M2C_FIELD(state, f32 *, 0xF4) = rate;
                         M2C_FIELD(state, f32 *, 0x100) = (f32) ((M2C_FIELD(state, u8 *, 0x7E5) << 5) + 0xB9);
                         M2C_FIELD(state, f32 *, 0x104) = rate;
@@ -1230,7 +1227,7 @@ void MaybeUpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                         f32 rate = lbl_8029DB9C;
                         M2C_FIELD(state, u8 *, 0x7E5) = (u8) (M2C_FIELD(state, u8 *, 0x7E5) + 1);
                         MaybePlayUISound(0x184);
-                        M2C_FIELD(state, f32 *, 0xF0) = lbl_8029DBAC;
+                        M2C_FIELD(state, f32 *, 0xF0) = 92.0f;
                         M2C_FIELD(state, f32 *, 0xF4) = rate;
                         M2C_FIELD(state, f32 *, 0x100) = (f32) ((M2C_FIELD(state, u8 *, 0x7E5) << 5) + 0xB9);
                         M2C_FIELD(state, f32 *, 0x104) = rate;

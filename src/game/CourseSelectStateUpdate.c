@@ -31,8 +31,6 @@
 #include "game/DrawRenderTree.h"
 
 extern s32 g_frameUpdateSuspended;
-extern f32 lbl_8029D3F0; /* 0.033333335 = 1/30 - fixed per-catch-up-tick dt, same convention as CharacterSelectState's own lbl_8029E564 */
-extern f32 lbl_8029D3F4; /* 37.699112 = 12*pi - pulsePhase wrap bound, same shape as CharacterSelectState's own (ruled-out-as-3D) highlightPulsePhase wrap */
 extern f32 lbl_8029D390; /* 0.0 */
 extern f32 lbl_8029D394; /* -1.0 */
 extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168500[3]` (3 pooled floats, unrelated to the substep table which lives right after it at lbl_8016850C) - used here only as a byte-arithmetic base to reach 2 embedded TexturedRect literals inside the neighboring still-opaque `lbl_80168594[0x1D4]` data blob, matching retail's own real (unusual) addressing exactly. */
@@ -80,7 +78,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  *
  * 3 real structural bugs found+fixed 2026-09-06 (44.3% -> 54.5% fuzzy),
  * confirmed via ground-truth disasm cross-check, NOT register tie-breaks:
- * 1) `(f32) elapsedFrames * lbl_8029D3F0` was recomputed a 2nd time at the
+ * 1) `(f32) elapsedFrames * 0.033333335f` was recomputed a 2nd time at the
  *    phase==7 draw call site - retail computes it ONCE at function entry
  *    and holds it alive in a callee-saved FP register (f31, confirmed via
  *    the prologue's own `stfd f31`/`psq_st f31` save and a later
@@ -149,11 +147,11 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
      * code recomputed the full int-to-float conversion + multiply a SECOND
      * time at that call site instead of reusing the value, a real
      * structural difference (extra code, not just a register tie-break). */
-    f32 elapsedDt = (f32) elapsedFrames * lbl_8029D3F0;
+    f32 elapsedDt = (f32) elapsedFrames * 0.033333335f;
 
     state->pulsePhase += elapsedDt;
-    if (state->pulsePhase > lbl_8029D3F4) {
-        state->pulsePhase -= lbl_8029D3F4;
+    if (state->pulsePhase > 37.699112f) {
+        state->pulsePhase -= 37.699112f;
     }
 
     for (tick = 0; tick < elapsedFrames; tick++) {
@@ -173,7 +171,7 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
              * reproduce via portable C (same class as
              * CharacterSelectState.c's own documented `heldOr` argument) -
              * always dispatching is the honest simplification. */
-            s32 newPhase = ((CourseSelectSubstepFn *) (table + 0x18))[state->phase](state, state->pads[0], lbl_8029D3F0);
+            s32 newPhase = ((CourseSelectSubstepFn *) (table + 0x18))[state->phase](state, state->pads[0], 0.033333335f);
             if (newPhase >= 0 && newPhase != state->phase) {
                 state->prevPhase = state->phase;
                 state->phase = (u8) newPhase;
@@ -190,19 +188,19 @@ void MaybeUpdateCourseSelectState(s32 elapsedFrames) {
                 state->helpOverlayHandle = 0;
             }
 
-            TickChampionSceneFrame(scene, lbl_8029D3F0);
-            fn_800BB594((s32) state->pads[0]->trg, lbl_8029D3F0);
+            TickChampionSceneFrame(scene, 0.033333335f);
+            fn_800BB594((s32) state->pads[0]->trg, 0.033333335f);
         } else {
-            fn_80043A74(state, state->pads[0], lbl_8029D3F0);
+            fn_80043A74(state, state->pads[0], 0.033333335f);
         }
 
-        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, lbl_8029D3F0);
+        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, 0.033333335f);
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029D3F0);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, lbl_8029D3F0);
+            UpdateFadeState(&g_fadeState, 0.033333335f);
         }
     }
 

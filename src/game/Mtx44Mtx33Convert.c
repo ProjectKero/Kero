@@ -51,8 +51,6 @@ void Mtx44ToMtx33(void *src, void *dst) {
     M2C_FIELD(dst, u32 *, 0x20) = M2C_FIELD(src, u32 *, 0x28);
 }
 
-extern f32 lbl_8029DE80; /* 0.0f - local copy of the shared 0.0f pooled constant (different .sdata2 address than kMtxZero, same value) */
-extern f32 lbl_8029DE84; /* 1.0f - local copy of the shared 1.0f pooled constant (different .sdata2 address than kMtxOne, same value) */
 
 /**
  * @note Address: 0x80069B6C
@@ -64,7 +62,7 @@ extern f32 lbl_8029DE84; /* 1.0f - local copy of the shared 1.0f pooled constant
  * first 3 columns of rows 0-2, then fills the 4th column of rows 0-2
  * and the whole 4th row with the standard affine identity padding
  * (`[0,0,0,1]` - confirmed byte values 0x00000000/0x3f800000 read
- * directly from retail's .sdata2 at lbl_8029DE80/lbl_8029DE84). Exact
+ * directly from retail's .sdata2 at 0.0f/1.0f). Exact
  * inverse of `Mtx44ToMtx33` above; same "plain word copy, not float
  * math" shape confirmed via disasm.
  *
@@ -72,7 +70,7 @@ extern f32 lbl_8029DE84; /* 1.0f - local copy of the shared 1.0f pooled constant
  * already owns that name for a DIFFERENT real function at 0x80042724 -
  * same logical operation, different address, different padding
  * constants (kMtxExpandZero/kMtxExpandOne there vs
- * lbl_8029DE80/lbl_8029DE84 here) - retail genuinely has 2 separate
+ * 0.0f/1.0f here) - retail genuinely has 2 separate
  * copies of this expansion.
  *
  * Called from game/ShopMenuGrid.c's mode-6 camera-pan animation to
@@ -81,8 +79,8 @@ extern f32 lbl_8029DE84; /* 1.0f - local copy of the shared 1.0f pooled constant
  * rotation via `fn_801402A8`.
  */
 void Mtx33ToMtx44Alt(void *dst, void *src) {
-    f32 one = lbl_8029DE84;
-    f32 zero = lbl_8029DE80;
+    f32 one = 1.0f;
+    f32 zero = 0.0f;
 
     M2C_FIELD(dst, u32 *, 0x0) = M2C_FIELD(src, u32 *, 0x0);
     M2C_FIELD(dst, u32 *, 0x4) = M2C_FIELD(src, u32 *, 0x4);

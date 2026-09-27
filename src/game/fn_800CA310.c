@@ -14,8 +14,6 @@
 #endif
 
 extern const f32 lbl_8029F130; /* 1e-7f - near-parallel/edge-cross-product epsilon, see game/fn_800C99F0.c's own extern comment */
-extern const f32 lbl_8029F134; /* -1e-7f - segment parameter `t`'s own lower bound (~0.0f with slack) */
-extern const f32 lbl_8029F138; /* ~1.0000001f - segment parameter `t`'s own upper bound (~1.0f with slack) */
 extern const u8 lbl_8029BDE0[8]; /* see game/fn_800C99F0.c's own extern comment */
 
 
@@ -46,7 +44,7 @@ static f32 *GetVertexPos(u8 *vertexTable, u8 idx) {
  * GroundProbeAsm.h), rejecting near-parallel segments
  * (`|dot(normal,delta)| < lbl_8029F130`), backfacing planes
  * (`dot(normal,delta) > 0.0f`), and out-of-segment-range hits
- * (`t` outside `[lbl_8029F134, lbl_8029F138]`, i.e. `[0,1]` with a small
+ * (`t` outside `[-1e-07f, 1.0000001f]`, i.e. `[0,1]` with a small
  * epsilon slack) before ever computing the actual hit point or testing
  * it against the record's own shape. Accepts the FIRST candidate whose
  * hit point (`ptA + t*delta`) lands inside its shape - no running-best
@@ -171,10 +169,10 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                     GROUND_PROBE_RAY_PLANE_T_FINISH(pPtA, pRecord, dotND, tt, normXY, normZW, s1, s2)
                 }
 
-                if (tt < lbl_8029F134) {
+                if (tt < -1e-07f) {
                     continue;
                 }
-                if (tt > lbl_8029F138) {
+                if (tt > 1.0000001f) {
                     continue;
                 }
                 t = tt;
@@ -264,10 +262,10 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                     GROUND_PROBE_RAY_PLANE_T_FINISH(pPtA, pRecord, dotND, tt, normXY, normZW, s1, s2)
                 }
 
-                if (tt < lbl_8029F134) {
+                if (tt < -1e-07f) {
                     continue;
                 }
-                if (tt > lbl_8029F138) {
+                if (tt > 1.0000001f) {
                     continue;
                 }
                 t = tt;
@@ -364,7 +362,7 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                         GROUND_PROBE_RAY_TRI_T_FINISH(pPtA, pV1, dotND, tt, bufXY, bufZW, ra, rb, rc, rd)
                     }
 
-                    if (tt >= lbl_8029F134 && tt <= lbl_8029F138) {
+                    if (tt >= -1e-07f && tt <= 1.0000001f) {
                         projVec.x = ptA->x + tt * delta->x;
                         projVec.y = ptA->y + tt * delta->y;
                         projVec.z = ptA->z + tt * delta->z;
@@ -420,7 +418,7 @@ GroundProbePlaneRecord *fn_800CA310(void *node, Vec *ptA, Vec *delta, Vec *outHi
                             GROUND_PROBE_RAY_TRI_T_FINISH(pPtA, pV0, dotND, tt, bufXY, bufZW, ra, rb, rc, rd)
                         }
 
-                        if (tt >= lbl_8029F134 && tt <= lbl_8029F138) {
+                        if (tt >= -1e-07f && tt <= 1.0000001f) {
                             projVec.x = ptA->x + tt * delta->x;
                             projVec.y = ptA->y + tt * delta->y;
                             projVec.z = ptA->z + tt * delta->z;

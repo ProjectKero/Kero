@@ -19,8 +19,6 @@ extern f32 lbl_8029EC08;
 extern f32 lbl_8029EC0C;
 extern f32 lbl_8029EC20;
 extern f32 lbl_8029EC28;
-extern f32 lbl_8029EC48;
-extern f32 lbl_8029EC4C;
 
 /**
  * @note Address: 0x800A0870
@@ -58,7 +56,7 @@ extern f32 lbl_8029EC4C;
  * - State 4: polls `IsScaleRecordFinished(ctx->85F4)` every call; once it returns
  *   non-zero, advances to state 5.
  * - State 6: a 3rd, simpler `+0x70C` timer variant - once it crosses
- *   `lbl_8029EC4C`, advances to state 7.
+ *   `1.5f`, advances to state 7.
  * - State 7: the SAME worker-thread teardown shape as
  *   game/TeardownChampionMessageTextureCache.c's own state 1, plus one extra `fn_800A2114`
  *   call (2nd arg literal 0, not the state-3 computation) before
@@ -156,14 +154,14 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
         *(f32 *) (scratch + 0x60) = v;
         if (v >= lbl_8029EC20) {
             ctx[2] = 6;
-            *(f32 *) (ctx + 0x70C) = lbl_8029EC48;
+            *(f32 *) (ctx + 0x70C) = 0.0f;
         }
         break;
     }
 
     case 6:
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) >= lbl_8029EC4C) {
+        if (*(f32 *) (ctx + 0x70C) >= 1.5f) {
             ctx[2] = 7;
         }
         break;

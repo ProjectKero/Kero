@@ -70,11 +70,6 @@ extern f32 g_menuCursorScaleMax;
  * call sites below already establish. Byte offsets from the blob's base
  * kept as the addressing scheme, matching real disasm. */
 
-extern f32 lbl_8029CBE8;
-extern f32 lbl_8029CBEC;
-extern f32 lbl_8029CBF0;
-extern f32 lbl_8029CBF4;
-extern f32 lbl_8029CBF8;
 
 /**
  * @note Address: 0x80023504
@@ -114,7 +109,7 @@ extern f32 lbl_8029CBF8;
  * build/GKREB2/asm/game/LanguageSelectMenuDraw.s, not just register
  * tie-breaks:
  * 1) The 3 constants used inside the 2-iteration highlight loop
- *    (lbl_8029CBE8/lbl_8029CBF0/lbl_8029CBEC) were re-loaded from their
+ *    (255.0f/127.0f/128.0f) were re-loaded from their
  *    `.sdata2` addresses fresh on every use - retail loads each ONCE before
  *    the loop and keeps them alive in 3 callee-saved FP registers (f29/f30/
  *    f31, confirmed via the prologue's own stfd/psq_st triple) for the
@@ -172,9 +167,9 @@ void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *me
     choiceRects = (TexturedRect *) (g_hubTransitionHandlers + 0x170);
 
     {
-        f32 kBgAlphaScale = lbl_8029CBE8;
-        f32 kChoiceAlphaScale = lbl_8029CBF0;
-        f32 kChoiceAlphaBias = lbl_8029CBEC;
+        f32 kBgAlphaScale = 255.0f;
+        f32 kChoiceAlphaScale = 127.0f;
+        f32 kChoiceAlphaBias = 128.0f;
 
         for (i = 0; i < 2; i++) {
             DrawColoredQuad(&bgRects[i], 0x64, 0xFFFFFF00u | (u8) (s32) (kBgAlphaScale * (&menuState->scale0)[i]));
@@ -199,6 +194,6 @@ void MaybeDrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *me
     if (cursor != -1) {
         SetFontAtlas(0);
         MaybeBindTextRenderState();
-        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, lbl_8029CBF4, lbl_8029CBF8);
+        DrawText(g_languagePreviewStrings[cursor], 0xFFFF, g_languagePreviewStrings, g_menuCursorScaleMax, 320.0f, 400.0f);
     }
 }

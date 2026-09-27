@@ -84,26 +84,8 @@ extern s16 g_gameStateIndex;
 extern f32 lbl_8029C9B8;
 extern f32 lbl_8029C9C0;
 extern f32 lbl_8029C9CC;
-extern f32 lbl_8029C9DC;
-extern f32 lbl_8029C9E0;
-extern f32 lbl_8029CA18;
 extern f32 lbl_8029CA1C;
-extern f32 lbl_8029CA24;
-extern f32 lbl_8029CA28;
-extern f32 lbl_8029CA2C;
-extern f32 lbl_8029CA30;
-extern f32 lbl_8029CA34;
-extern f32 lbl_8029CA38;
-extern f32 lbl_8029CA3C;
-extern f32 lbl_8029CA40;
-extern f32 lbl_8029CA44;
-extern f32 lbl_8029CA48;
-extern f32 lbl_8029CA4C;
-extern f32 lbl_8029CA50;
-extern f32 lbl_8029CA54;
-extern f32 lbl_8029CA58;
 extern f32 lbl_8029CA5C;
-extern f32 lbl_8029CA60;
 
 /**
  * @note Address: 0x8000E3A4
@@ -572,9 +554,9 @@ void fn_8000E3A4(void *ctx) {
     if ((temp_r4 != 0xA) && (temp_r4 != 8)) {
         temp_r3 = M2C_FIELD(ctx, s32 *, 4);
         if (temp_r3 & 0x80000000) {
-            var_f31 = SinPoly(lbl_8029CA18 * M2C_FIELD(ctx, f32 *, 0x474) * lbl_8029CA1C);
+            var_f31 = SinPoly(3.1415927f * M2C_FIELD(ctx, f32 *, 0x474) * lbl_8029CA1C);
         } else if (temp_r3 & 0x200) {
-            var_f31 = SinPoly(lbl_8029CA18 * M2C_FIELD(ctx, f32 *, 0x8610) * lbl_8029CA1C);
+            var_f31 = SinPoly(3.1415927f * M2C_FIELD(ctx, f32 *, 0x8610) * lbl_8029CA1C);
         } else {
             var_f31 = lbl_8029CA20;
         }
@@ -608,8 +590,8 @@ void fn_8000E3A4(void *ctx) {
                 rec234.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x2C);
                 rec234.y0 = M2C_FIELD(widgetBase, f32 *, 0x1C);
                 rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x24);
-                rec234.x1 = (lbl_8029CA24 * temp_f4) + rec234.x0;
-                rec234.uv.words[1] = (s16) ((lbl_8029CA28 * (lbl_8029CA24 * temp_f4) * lbl_8029CA2C) + (f32) (s16) rec234.uv.words[0]);
+                rec234.x1 = (464.0f * temp_f4) + rec234.x0;
+                rec234.uv.words[1] = (s16) ((16384.0f * (464.0f * temp_f4) * 0.001953125f) + (f32) (s16) rec234.uv.words[0]);
                 if (lbl_8029C9AC == var_f31) {
                     DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {
@@ -632,7 +614,7 @@ void fn_8000E3A4(void *ctx) {
             rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x3C);
             rec234.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x40);
             rec234.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x44);
-            temp_f3_3 = lbl_8029CA30 * M2C_FIELD(ctx, f32 *, 0x468);
+            temp_f3_3 = 446.0f * M2C_FIELD(ctx, f32 *, 0x468);
             rec234.x0 += temp_f3_3;
             rec234.x1 += temp_f3_3;
             if (lbl_8029C9AC == var_f31) {
@@ -668,10 +650,10 @@ void fn_8000E3A4(void *ctx) {
                 DrawFloatUvRectQuad(&rec1BC, temp_f3_5);
             }
             if (M2C_FIELD(ctx, s32 *, 4) & 0x40000000) {
-                var_f1 = lbl_8029CA34 + M2C_FIELD(ctx, f32 *, 0x484);
+                var_f1 = 0.05f + M2C_FIELD(ctx, f32 *, 0x484);
                 /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
                 if (var_f1 >= lbl_8029C9B8) {
-                    var_f1 = lbl_8029CA38;
+                    var_f1 = 99.99f;
                 }
                 temp_f28 = MaybeSplitFloatToInt(&sp8, var_f1);
                 if (sp8 >= 0xA) {
@@ -741,7 +723,7 @@ void fn_8000E3A4(void *ctx) {
                 temp_r8_2 = M2C_FIELD(temp_r4_4, f32 *, 0x1C8);
                 temp_r7_3 = M2C_FIELD(temp_r4_4, f32 *, 0x1CC);
                 temp_r6_3 = M2C_FIELD(temp_r4_4, f32 *, 0x1D0);
-                temp_r9 = (s32) (lbl_8029CA3C * temp_f28);
+                temp_r9 = (s32) (10.0f * temp_f28);
                 temp_r5_5 = M2C_FIELD(temp_r4_4, f32 *, 0x1D4);
                 temp_r4_5 = (s32) (temp_r9 << 0x12) / 256;
                 sp8 = temp_r9;
@@ -797,10 +779,10 @@ void fn_8000E3A4(void *ctx) {
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x90, lbl_8029C9AC);
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x120, lbl_8029C9AC);
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x108, lbl_8029C9AC);
-        var_f1_2 = lbl_8029CA34 + M2C_FIELD(temp_r30, f32 *, 0x6C);
+        var_f1_2 = 0.05f + M2C_FIELD(temp_r30, f32 *, 0x6C);
         /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
-        if (var_f1_2 >= lbl_8029CA44) {
-            var_f1_2 = lbl_8029CA40;
+        if (var_f1_2 >= 1000.0f) {
+            var_f1_2 = 999.99f;
         }
         temp_f28_2 = MaybeSplitFloatToInt(&sp8, var_f1_2);
         if (sp8 >= 0x64) {
@@ -865,7 +847,7 @@ block_45:
         temp_r7_8 = M2C_FIELD(temp_r5_12, f32 *, 0xF4);
         temp_r6_8 = M2C_FIELD(temp_r5_12, f32 *, 0xF8);
         temp_r5_13 = M2C_FIELD(temp_r5_12, f32 *, 0xFC);
-        temp_r10 = (s32) (lbl_8029CA3C * temp_f28_2);
+        temp_r10 = (s32) (10.0f * temp_f28_2);
         sp8 = temp_r10;
         temp_r9_4 = (s32) (temp_r10 << 0x12) / 256;
         recFC.x0 = temp_r8_5;
@@ -878,7 +860,7 @@ block_45:
         DrawFloatUvRectQuad(&recFC, lbl_8029C9AC);
         DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + 0x168, lbl_8029C9AC);
         temp_f1 = M2C_FIELD(ctx, f32 *, 0x2F4);
-        if (temp_f1 < lbl_8029CA48) {
+        if (temp_f1 < 0.1f) {
             sp8 = 0;
         } else {
             temp_r0_2 = (s32) temp_f1 * 2;
@@ -906,7 +888,7 @@ block_45:
             DrawFloatUvRectQuad(&recE4, lbl_8029C9AC);
         }
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
-            temp_f29 = lbl_8029CA4C;
+            temp_f29 = 11.0f;
             var_r26 = ctx;
             temp_r25 = (f32 *) (widgetBase + 0x60);
             var_r24 = 0;
@@ -948,7 +930,7 @@ loop_55:
             } while (var_r24 < 2);
         } else {
             var_r24_2 = 0;
-            temp_f29_2 = lbl_8029CA3C;
+            temp_f29_2 = 10.0f;
             var_r25 = 0;
             var_r26_2 = ctx;
             temp_r28 = (f32 *) (widgetBase + 0x60);
@@ -1011,7 +993,7 @@ loop_62:
             DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), lbl_8029C9AC);
         }
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > lbl_8029CA20)) {
-            fn_8000D4C4(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, lbl_8029CA50, var_f31);
+            fn_8000D4C4(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, 1.1f, var_f31);
         }
         BindTextTexture(M2C_FIELD(ctx, s32 *, 0x4A8));
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
@@ -1020,9 +1002,9 @@ loop_62:
         MaybeSetTevStageParam(0, 0xB, 1, 1, 5, 0);
         MaybeFlushChannelState();
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
-            temp_f28_3 = lbl_8029CA54;
+            temp_f28_3 = 88.0f;
             var_r25_2 = ctx;
-            temp_f29_3 = lbl_8029CA58;
+            temp_f29_3 = 12.0f;
             var_r26_3 = 0;
             do {
                 temp_r4_19 = widgetBase + 0x390 + (M2C_FIELD(M2C_FIELD(M2C_FIELD(var_r25_2, void **, 0x18), void **, 0x74), u16 *, 0x78) * 0x18);
@@ -1047,7 +1029,7 @@ loop_62:
                     spA4 = sp224;
                     temp_f5_2 = spA8 + temp_f5;
                     temp_f9 = spA4;
-                    temp_f8 = (lbl_8029CA60 * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C;
+                    temp_f8 = (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C;
                     temp_f10 = sp9C;
                     spA0 = temp_f6;
                     spA8 = temp_f5_2;
@@ -1073,7 +1055,7 @@ loop_62:
                     temp_f7_2 = sp88 + temp_f5;
                     temp_f6_3 = sp90 + temp_f5;
                     sp8C = sp224;
-                    temp_f9_2 = -((lbl_8029CA60 * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC);
+                    temp_f9_2 = -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC);
                     temp_f10_2 = sp8C;
                     temp_f11 = sp84;
                     sp90 = temp_f6_3;
@@ -1137,7 +1119,7 @@ loop_90:
                     temp_f6_7 = sp58 + temp_f5_7;
                     sp5C = M2C_FIELD(temp_r5_17, f32 *, 8);
                     temp_f5_8 = sp60 + temp_f5_7;
-                    temp_f8_4 = (lbl_8029CA60 * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C;
+                    temp_f8_4 = (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C;
                     temp_f10_3 = sp54;
                     sp58 = temp_f6_7;
                     temp_r6_11 = M2C_FIELD(temp_r5_17, f32 *, 0x10);
@@ -1165,7 +1147,7 @@ loop_90:
                     temp_f7_5 = sp40 + temp_f5_7;
                     temp_f6_9 = sp48 + temp_f5_7;
                     sp44 = M2C_FIELD(temp_r5_17, f32 *, 8);
-                    temp_f9_4 = -((lbl_8029CA60 * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC);
+                    temp_f9_4 = -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC);
                     temp_f10_4 = sp44;
                     temp_f11_2 = sp3C;
                     sp40 = temp_f7_5;
@@ -1261,16 +1243,16 @@ loop_90:
             MaybeSetTevStageParam(0, 9, 1, 1, 4, 0);
             MaybeSetTevStageParam(0, 0xD, 1, 1, 3, 0xE);
             MaybeFlushChannelState();
-            fn_800A5B20(widgetBase + 0x19A0, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x18, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x30, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x48, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x60, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
+            fn_800A5B20(widgetBase + 0x19A0, lbl_8029C9AC, 522.0f, 185.0f);
+            fn_800A5B20(widgetBase + 0x19A0 + 0x18, lbl_8029C9AC, 522.0f, 185.0f);
+            fn_800A5B20(widgetBase + 0x19A0 + 0x30, lbl_8029C9AC, 522.0f, 185.0f);
+            fn_800A5B20(widgetBase + 0x19A0 + 0x48, lbl_8029C9AC, 522.0f, 185.0f);
+            fn_800A5B20(widgetBase + 0x19A0 + 0x60, lbl_8029C9AC, 522.0f, 185.0f);
             if (temp_r22 & 1) {
-                fn_800A5B20(widgetBase + 0x19A0 + 0x78, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
-                fn_800A5B20(widgetBase + 0x19A0 + 0x90, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
-                fn_800A5B20(widgetBase + 0x19A0 + 0xA8, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
-                fn_800A5B20(widgetBase + 0x19A0 + 0xC0, lbl_8029C9AC, lbl_8029C9DC, lbl_8029C9E0);
+                fn_800A5B20(widgetBase + 0x19A0 + 0x78, lbl_8029C9AC, 522.0f, 185.0f);
+                fn_800A5B20(widgetBase + 0x19A0 + 0x90, lbl_8029C9AC, 522.0f, 185.0f);
+                fn_800A5B20(widgetBase + 0x19A0 + 0xA8, lbl_8029C9AC, 522.0f, 185.0f);
+                fn_800A5B20(widgetBase + 0x19A0 + 0xC0, lbl_8029C9AC, 522.0f, 185.0f);
             }
         }
     }

@@ -19,7 +19,6 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
  * {Xaxis, Yaxis, Zaxis} = {1,0,0},{0,1,0},{0,0,1}. Confirmed via direct
  * byte read of orig/GKREB2/sys/main.dol @ 0x80166450:
  * 3f800000 00000000 00000000 | 00000000 3f800000 00000000 | 00000000 00000000 3f800000. */
-extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL byte read @ 0x8029ED7C */
 
 /**
  * @note Address: 0x800B4620
@@ -55,13 +54,12 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
  * `g_unitAxes[1]` (the shared axis table's Y-axis unit vector, `{0,1,0}`
  * - NOT the `{0,0,0}` this file previously claimed; re-verified via a
  * direct byte read of the real retail DOL, see the table's own comment
- * above) scaled by `kSweepCandidateOffsetScale` (1.53f, also independently
- * confirmed via direct DOL byte read) added to the position before
+ * above) scaled by 1.53 added to the position before
  * dotting. The two results are compared against `threshold` independently
  * (a 2-bit pass/fail mask, not an AND/OR of one shared condition), and
  * BOTH candidates that pass get their own full run through the
  * point-in-polygon edge loop below (using a per-candidate position -
- * `posB` for the plain candidate, `posB + {0, kSweepCandidateOffsetScale,
+ * `posB` for the plain candidate, `posB + {0, 1.53f,
  * 0}` for the 2nd - substituted everywhere the loop reads `posB[axisA]`/
  * `posB[axisB]`), independently clearing that candidate's mask bit on the
  * first edge it fails (not aborting the whole function). If the function
@@ -76,7 +74,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
  * this port previously dropped entirely - a genuine gameplay-affecting
  * bug, not a redundant no-op. The dot-product math for the 2nd candidate
  * also carries one more confirmed real quirk: retail's compiled
- * paired-single code additionally leaks a stray `+kSweepCandidateOffsetScale`
+ * paired-single code additionally leaks a stray `+1.53f`
  * constant into the 2nd dot value (traced instruction-by-instruction: the
  * corner-offset vector's own homogeneous-w=1.0 SIMD load filler, normally
  * cancelled out when subtracting two matching position deltas, has no
@@ -116,7 +114,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f, confirmed via direct DOL 
  * candidate's math is scalar C here instead of asm, both because it's a
  * genuinely different (non-shared) instruction sequence per-candidate (see
  * the dual-candidate finding above) and because its own quirk (the leaked
- * `+kSweepCandidateOffsetScale` constant) is far clearer written out
+ * `+1.53f` constant) is far clearer written out
  * explicitly than hand-transcribed as another bespoke asm island.
  *
  * NonMatching: real logic and control flow confirmed correct via full
@@ -196,11 +194,11 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     }
 
     /* Candidate 1: posB raised along g_unitAxes[1] (the shared axis
-     * table's Y-axis unit vector) by kSweepCandidateOffsetScale, plus the
+     * table's Y-axis unit vector) by 1.53f, plus the
      * confirmed leaked constant term - see doc comment above. */
     dotCorner = dotPlain
-              + g_unitAxes[1].y * kSweepCandidateOffsetScale * normal[1]
-              + kSweepCandidateOffsetScale;
+              + g_unitAxes[1].y * 1.53f * normal[1]
+              + 1.53f;
 
     mask = 0;
     if (dotPlain < threshold) {
@@ -239,9 +237,9 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     candPos[0][0] = posB[0];
     candPos[0][1] = posB[1];
     candPos[0][2] = posB[2];
-    candPos[1][0] = posB[0] + g_unitAxes[1].x * kSweepCandidateOffsetScale;
-    candPos[1][1] = posB[1] + g_unitAxes[1].y * kSweepCandidateOffsetScale;
-    candPos[1][2] = posB[2] + g_unitAxes[1].z * kSweepCandidateOffsetScale;
+    candPos[1][0] = posB[0] + g_unitAxes[1].x * 1.53f;
+    candPos[1][1] = posB[1] + g_unitAxes[1].y * 1.53f;
+    candPos[1][2] = posB[2] + g_unitAxes[1].z * 1.53f;
 
     for (i = 0; i < 2; i++) {
         f32 lastB, lastA;

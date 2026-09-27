@@ -12,8 +12,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
-extern f32 lbl_8029DA70;
-extern f32 lbl_8029DA74;
 
 /* Real siblings, see game/RenderSlotItems.c's own doc comment - no shared
  * header exists yet for either (this is their first real caller). */
@@ -49,7 +47,7 @@ extern f32 lbl_8029DA74;
  * sequence as game/RenderSlotItems.c's own identical block (hand-
  * transcribed from disasm, not derived), transforms it in place via
  * `TransformPoint`, then overwrites `b`'s own `+0x20..+0x34` (6 floats)
- * with 2 shared constants (`lbl_8029DA70` x3, `lbl_8029DA74` x3).
+ * with 2 shared constants (`3.4028235e+38f` x3, `-3.4028235e+38f` x3).
  *
  * Dispatches on `fn_8012C874(aabbCorners, 6, ctx+0x30)`'s 2-way result:
  * `1` calls `MaybeFlushRenderSlotItemsStatic` for each of the 3 nodes in
@@ -185,12 +183,12 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
     }
     TransformPoint(mid, mid, ctx + 0x110);
 
-    *(f32 *) ((u8 *) b + 0x20) = lbl_8029DA70;
-    *(f32 *) ((u8 *) b + 0x24) = lbl_8029DA70;
-    *(f32 *) ((u8 *) b + 0x28) = lbl_8029DA70;
-    *(f32 *) ((u8 *) b + 0x2C) = lbl_8029DA74;
-    *(f32 *) ((u8 *) b + 0x30) = lbl_8029DA74;
-    *(f32 *) ((u8 *) b + 0x34) = lbl_8029DA74;
+    *(f32 *) ((u8 *) b + 0x20) = 3.4028235e+38f;
+    *(f32 *) ((u8 *) b + 0x24) = 3.4028235e+38f;
+    *(f32 *) ((u8 *) b + 0x28) = 3.4028235e+38f;
+    *(f32 *) ((u8 *) b + 0x2C) = -3.4028235e+38f;
+    *(f32 *) ((u8 *) b + 0x30) = -3.4028235e+38f;
+    *(f32 *) ((u8 *) b + 0x34) = -3.4028235e+38f;
 
     result = fn_8012C874(aabbCorners, 6, (Plane *) (ctx + 0x30));
 

@@ -25,7 +25,6 @@ extern s32 g_textClearColor;
 extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
 
 extern f32 lbl_8029C900;
-extern f32 lbl_8029C914;
 extern f32 lbl_8029C918;
 extern f32 lbl_8029C91C;
 
@@ -90,7 +89,7 @@ extern f32 lbl_8029C91C;
  *    `ctx->85FC` and advancing to state 2; otherwise advances directly
  *    to state 3. Resets the timer either way.
  *  - 2: accumulates the SAME `ctx->70C` timer, scales it by
- *    `lbl_8029C914` into a frame, wraps the keyframe table at `ctx->85FC`
+ *    `30.0f` into a frame, wraps the keyframe table at `ctx->85FC`
  *    (a word count, 11 words per key, then the keys) in a CurveChannel on
  *    the stack and evaluates it with `EvaluateCurveChannel` into a 6-float
  *    position+angle output, writing the position into the active
@@ -246,7 +245,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
         s32 truncated;
 
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        scaledTimer = lbl_8029C914 * *(f32 *) (ctx + 0x70C);
+        scaledTimer = 30.0f * *(f32 *) (ctx + 0x70C);
 
         /* table: a word count (11 words per key), then the keys */
         channel.keys = (CurveKey *) (table + 1);
