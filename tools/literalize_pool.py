@@ -177,7 +177,7 @@ def main():
         sys.exit('%s: range %#x-%#x also holds %s' % (unit, start, end, extra))
     for a in range(start, end, 4):
         o = owner(splits, '.sdata2', a)
-        if o:
+        if o and o != unit + '.c':
             sys.exit('%s: %#x already owned by %s' % (unit, a, o))
 
     def strip_decl(m):
@@ -208,6 +208,9 @@ def main():
         new_block = block.replace(old.group(0), '\t.sdata2     start:0x%08X end:0x%s' % (start, old.group(2)))
     elif old and int(old.group(2), 16) == start:
         new_block = block.replace(old.group(0), '\t.sdata2     start:0x%s end:0x%08X' % (old.group(1), end))
+    elif old and start <= int(old.group(1), 16) and int(old.group(2), 16) <= end:
+        # the unit already owns part of its pool; widen to the whole of it
+        new_block = block.replace(old.group(0), '\t.sdata2     start:0x%08X end:0x%08X' % (start, end))
     elif old:
         sys.exit('%s: already owns .sdata2 %s-%s, not adjacent' % (unit, old.group(1), old.group(2)))
     else:
