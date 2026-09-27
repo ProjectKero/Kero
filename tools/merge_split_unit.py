@@ -81,6 +81,10 @@ def main():
     psrc, usrc = 'src/' + prev, 'src/' + unit
     pc, uc = read(psrc), read(usrc)
     snl = '\r\n' if '\r\n' in pc else '\n'
+    # this merge works line by line, so a comment trailing an #include that
+    # wraps onto further lines would be split from its include; drop it
+    uc = re.sub(r'^([ \t]*#include[^\r\n]*?)[ \t]*/\*(?:(?!\*/)[^\r\n])*\r?\n.*?\*/',
+                r'\1', uc, flags=re.M | re.S)
     # includes go into prev's include block; externs prev already declares are dropped
     plines = pc.splitlines()
     have = set(l.strip() for l in plines)
