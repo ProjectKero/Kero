@@ -759,7 +759,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  *    per-scene sub-struct `fn_80134D70`/`fn_80134C74`'s own dispatch
  *    shape already reads elsewhere (see game/FinishHitReaction.c/
  *    game/UpdateWobbleSpring.c), allocated via
- *    game/AllocCounted1068ByteArray.c's own 0x530-byte header + N*0x42C
+ *    game/AllocActorEventRecords.c's own 0x530-byte header + N*0x42C
  *    per-actor records - so this writes into a small fixed slot table
  *    inside that sub-struct's OWN header (index 0 of a `+0x4EC` array,
  *    well before the per-actor records start at `+0x530`). Real semantic

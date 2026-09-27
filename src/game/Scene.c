@@ -72,13 +72,12 @@
 #include "game/fn_8012A53C.h"
 #include "game/fn_8012DC34.h"
 #include "game/ZeroSubObjectField4.h"
-#include "game/fn_80135088.h"
+#include "game/ActorEventRecord.h"
 #include "game/fn_80136408.h"
 #include "game/fn_8013AFD4.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/GameHeap.h"
-#include "game/AllocCounted1068ByteArray.h"
 #include "game/AllocCounted128ByteArray.h"
 #include "game/AllocCounted48ByteArray.h"
 #include "game/AllocCounted64ByteArray.h"
@@ -884,7 +883,7 @@ extern Vec lbl_8014C9DC;
  * 3. Releases a batch of further owned sub-objects by field, each via its
  *    own dedicated releaser: +0x48 (ReleaseAllPoolNodesInArray),
  *    +0x50/+0x4C/+0x54/+0x58/+0x44/+0x60/+0x64 (fn_8012D744/fn_8012A53C/
- *    fn_8012DC34/ZeroSubObjectField4/fn_80135088/ResetRenderSlotLookupTable/
+ *    fn_8012DC34/ZeroSubObjectField4/ResetActorEventRecords/ResetRenderSlotLookupTable/
  *    ResetActorMarkerQueue respectively), then unconditionally
  *    `fn_80136408()`, then +0x40 via `fn_8013AFD4` (only if non-NULL),
  *    then unconditionally `fn_800B9B20()`.
@@ -943,7 +942,7 @@ void ResetScene(void *scene) {
         fn_8012A53C((s32) base->shapeTable);
         fn_8012DC34((s32) base->field0x54);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
-        fn_80135088((s32) base->eventRecords);
+        ResetActorEventRecords(base->eventRecords);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
         ResetActorMarkerQueue(base->markerQueue);
         fn_80136408();
@@ -1066,7 +1065,7 @@ void ResetScene(void *scene) {
  * the same ground-truth disasm read):
  *
  *   field   alloc (here)                          release (ResetScene)
- *   +0x44   AllocCounted1068ByteArray(4)      fn_80135088
+ *   +0x44   AllocActorEventRecords(4)      ResetActorEventRecords
  *   +0x48   AllocCounted128ByteArray(0x400)   ReleaseAllPoolNodesInArray
  *           (the actor pool itself - AllocActor/AllocActorSlot pull
  *           slots from this exact array, confirmed via its own +0x48
@@ -1167,7 +1166,7 @@ Scene *InitScene(void) {
         am->spawnRecordTable = AllocCountedArray(0x40);
         am->field0x54 = (void *) AllocCounted64ByteArray(0x200);
         am->streamBuffer = AllocStreamBuffer();
-        am->eventRecords = (ActorEventRecord *) AllocCounted1068ByteArray(4);
+        am->eventRecords = AllocActorEventRecords(4);
         am->renderSlotLookupTable = (void *) AllocCounted48ByteArray(0x80);
         am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocTaskManager(0x50);

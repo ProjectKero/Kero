@@ -152,4 +152,35 @@ typedef struct ActorEventRecord {
                            * sized here only to fill out the record's real 0x42C stride. */
 } ActorEventRecord;
 
+typedef struct ActorEventHandlePair {
+    void *a;
+    void *b;
+} ActorEventHandlePair;
+
+/* The scene's event record set (Scene.eventRecords): a header, then
+ * `recordCount` records. Only the fields ResetActorEventRecords and
+ * AllocActorEventRecords touch are named so far. */
+typedef struct ActorEventRecordManager {
+    void *heapBlock;           /* 0x000 - freed on reset */
+    s32 unk4;                  /* 0x004 */
+    s32 unk8;                  /* 0x008 */
+    s32 unkC;                  /* 0x00C */
+    s32 unk10;                 /* 0x010 */
+    u8 pad14[0x4D4 - 0x14];
+    s32 unk4D4;                /* 0x4D4 */
+    ActorEventHandlePair handles[2]; /* 0x4D8 */
+    s32 unk4E8;                /* 0x4E8 */
+    s16 unk4EC;                /* 0x4EC - 0x40 after reset */
+    s16 unk4EE;                /* 0x4EE - 0x140 after reset */
+    s16 unk4F0;                /* 0x4F0 - 0x1A after reset */
+    s16 unk4F2;                /* 0x4F2 - 4 after reset */
+    u8 pad4F4[0x52C - 0x4F4];
+    s16 unk52C;                /* 0x52C */
+    u16 recordCount;           /* 0x52E */
+    ActorEventRecord records[1]; /* 0x530 - really `recordCount` records */
+} ActorEventRecordManager;
+
+ActorEventRecordManager *AllocActorEventRecords(s32 count);
+void ResetActorEventRecords(ActorEventRecordManager *manager);
+
 #endif

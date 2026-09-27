@@ -228,13 +228,13 @@ typedef struct Scene {
      * actor/trigger in the game shares this SAME 4-slot record pool" per
      * include/game/ActorEventRecord.h's own top comment. Confirmed exact
      * size via game/InitScene.c's own
-     * `AllocCounted1068ByteArray(4)` call (4 * sizeof(ActorEventRecord)
-     * == 4 * 0x42C == 0x10B0 bytes, released via fn_80135088 in
+     * `AllocActorEventRecords(4)` call (4 * sizeof(ActorEventRecord)
+     * == 4 * 0x42C == 0x10B0 bytes, released via ResetActorEventRecords in
      * game/ResetScene.c). Read via
      * `fn_80134D70(g_scene->eventRecords, trigger->0x18, ...)` at
      * ~240 combined call sites (e.g. game/FinishHitReaction.c,
      * game/DispatchChampionBallMarker.c). */
-    ActorEventRecord *eventRecords;
+    ActorEventRecordManager *eventRecords;
     /* +0x48: the global actor pool array - 0x400 slots, 0x80-byte stride
      * (AllocCounted128ByteArray(0x400) in game/InitScene.c,
      * released via ReleaseAllPoolNodesInArray in

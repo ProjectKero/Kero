@@ -5432,7 +5432,7 @@ void OpBuildCenteredResolvedArrayDisplayObject(ActorEventRecord *record, void *s
  * @note Match: 100% (fuzzy)
  *
  * Base = dest->ownerPtr (+0x28), element = base + stack[-1]*0x42C (the same
- * 0x42C stride ActorEventRecord/ AllocCounted1068ByteArray's elements use
+ * 0x42C stride ActorEventRecord/ AllocActorEventRecords's elements use
  * elsewhere in this project - real relationship, if any, between this array
  * and either of those NOT confirmed), and dest->result is set to 1 if
  * element's own +0x530 field is zero, else 0 (a cntlzw/srwi

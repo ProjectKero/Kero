@@ -1,0 +1,51 @@
+#include <dolphin/types.h>
+#include <string.h>
+#include "game/ActorEventRecord.h"
+#include "game/GameHeap.h"
+
+/**
+ * @note Address: 0x80135088
+ * @note Size: 0xFC
+ * @note Match: 99.94% (fuzzy)
+ *
+ * Frees the record set's heap block, drops its handles, clears every
+ * record's code list and restores the header's defaults.
+ */
+void ResetActorEventRecords(ActorEventRecordManager *manager) {
+    s32 i;
+
+    if (manager->heapBlock != NULL) {
+        GameHeapFree(manager->heapBlock);
+    }
+    manager->unk4D4 = 0;
+    manager->heapBlock = NULL;
+    manager->unk4 = 0;
+    manager->unk8 = 0;
+    manager->unkC = 0;
+    manager->unk10 = 0;
+
+    {
+        ActorEventHandlePair *pair = manager->handles;
+
+        for (i = 0; i < 2; i++, pair++) {
+            if (pair->a != NULL) {
+                pair->a = NULL;
+            }
+            if (pair->b != NULL) {
+                pair->b = NULL;
+            }
+        }
+    }
+
+    for (i = 0; i < manager->recordCount; i++) {
+        manager->records[i].codes = NULL;
+    }
+
+    memset(&manager->unk4EC, 0, 0x40);
+    manager->unk52C = 0;
+    manager->unk4EC = 0x40;
+    manager->unk4EE = 0x140;
+    manager->unk4F0 = 0x1A;
+    manager->unk4F2 = 4;
+    manager->unk4E8 = 0;
+}
