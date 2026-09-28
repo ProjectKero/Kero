@@ -53,6 +53,9 @@ static void BuildPerspectiveMtx44(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f) {
     f32 cot;
     f32 depthScale;
 
+    /* Retail calls SinPoly here and never reads the result (f1 is
+     * overwritten by the next call). Whatever used the sine was compiled
+     * out of the release build, most likely a debug check. */
     SinPoly(halfFov);
     memset(m, 0, sizeof(Mtx44));
     cot = 1.0f / TanPoly(halfFov);

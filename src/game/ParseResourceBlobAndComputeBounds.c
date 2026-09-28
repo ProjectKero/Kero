@@ -9,130 +9,33 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
 
-/* g_renderState - see include/game/RenderPipelineState.h's own RenderState
- * definition. This function only touches 2 confirmed fields:
- * texObjCache (+0x116C, 0x40-byte-stride entries, see
- * game/GetTexCacheEntryPtr.c) and texBindingCache (+0x1168, 0x24-byte-
- * stride entries, see game/GetTextureCacheSlot.c) - both real, already-
- * named fields confirmed elsewhere in this project, not a fresh guess. */
-
-/* FLT_MAX / -FLT_MAX - identity elements for the elementwise min/max
- * (bounding-box) accumulation loop below. Confirmed by reading these two
- * raw words directly from the retail DOL's own .sdata2 (0x7F7FFFFF /
- * 0xFF7FFFFF, i.e. +FLT_MAX / -FLT_MAX). This file's own local copies,
- * separate addresses from the shared kFltMax/kNegFltMax pair used
- * elsewhere (out of this TU's SDA reach). */
+/* This unit's own FLT_MAX / -FLT_MAX: the empty box the shapes fold into. */
 const f32 kBoundsResetPlusFltMax = 3.4028235e+38f;
 const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
-
-/* Still-undecompiled callees, both immediate text-cache-cluster neighbors
- * of already-confirmed helpers: AddTexObjCacheEntry starts exactly where
- * GetTexCacheEntryPtr.c's GetTexCacheEntryPtr (0x8012DA30, size 0x14)
- * ends, and AppendTextureCacheEntry sits in the same run as GetTextureCacheSlot.c's
- * GetTextureCacheSlot (0x8012D54C) - strongly suggesting these are the
- * real "register/find an entry in that cache array" helpers those small
- * pure-offset-math getters serve, though neither body is decompiled yet.
- * Arg counts/types below are confirmed via disasm (m2c's own naive
- * guesses agreed with all 3 signatures). */
 
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 94.19% (fuzzy)
  *
- * first-time decompile. Sibling of game/InsertRenderSlotKeyRecordSlow.c/game/InsertRenderSlotKeyRecordFast.c
- * (same string-keyed hash-table cluster feeding game/AllocRenderSlotFromKey.c),
- * but with a very different shape: instead of hashing a `key` into a
- * bucket, this one parses a whole raw resource `data` blob (almost
- * certainly a message/text-layout resource, given it exclusively drives
- * `g_renderState`'s 2 texture-cache arrays - see below) into one fresh
- * combined allocation, and computes an axis-aligned bounding box
- * (`*outVecA`/`*outVecB`, elementwise min/max) over a table of records
- * inside it - very plausibly the on-screen box size for a piece of UI
- * text, feeding the same hint/message-widget family as
- * game/FrontEnd.c's `SetupHelpPopupWidget`.
+ * Loads a model resource: allocates a ParsedBlobHeader with a copy of
+ * `data` (a ResourceBlob) right after it, registers the resource's
+ * textures in g_renderState's texture cache and its texture bindings
+ * (rebasing their texture indices past the ones just added), fixes the
+ * shape table's offsets up to pointers in place, and folds every enabled
+ * shape's box into `outVecA`/`outVecB` (min/max) after rebasing its
+ * primitives' binding ids. A disabled shape gets flags 6 and sets bit 0 of
+ * the header's flags instead. Returns the header, or NULL when the
+ * allocation fails.
  *
- * Allocates `(dataSize + 0x60 + 0xF) & ~0xF` bytes (own 0x60-byte header
- * rounded-up-to-16 combined with the caller's data, one allocation, not
- * game/InsertRenderSlotKeyRecordSlow.c's separate bump-pool-node + heap-copy split); on
- * failure returns NULL immediately (no side effects). Reads
- * `g_renderState.texObjCache`/`g_renderState.texBindingCache`
- * (`g_renderState`'s own confirmed +0x116C/+0x1168 fields - see
- * include/game/RenderPipelineState.h), zero-fills its own header, memcpy's the
- * caller's blob in right after it, and caches each cache array's own +4
- * word (truncated to u16) into the header's own +0x58/+0x5A.
- *
- * The copied blob's own header (raw offsets, real field names/layout
- * unconfirmed) drives 3 separate passes: (1) `blob[0]` entries starting at
- * `blob+blob[1]`, each a variable-size record (`+0x20` header, sized by
- * its own `+8` field) forwarded whole to the still-undecompiled
- * `AddTexObjCacheEntry(texObjCache, image + 1, image)` - presumably
- * registering each one into the texture cache; (2) `blob[3]` entries
- * starting at `blob+blob[4]`, each looked up via the still-undecompiled
- * `AppendTextureCacheEntry(texBindingCache, record)`, which - if its result's own
- * `+0x1E` byte (a count) is nonzero - adds the cached `firstTexIndex`
- * into every one of that many signed 16-bit slots (`0x28`-byte stride,
- * `+8` sub-offset) of the result's own `+0x20` sub-array, but only when a
- * slot's current value isn't already negative (plausibly relocating
- * glyph/texture-page indices to point past the entries pass 1 just
- * registered); (3) `blob[6]` ShapeRecords via a `blob[7]`-based offset
- * table (fixed up from blob-relative to absolute IN PLACE, first use only -
- * this is why the table can't be walked twice). A shape without
- * SHAPE_RECORD_DISABLED gets its primitives' texture ids rebased by
- * `firstTexBindingIndex` (fn_8012C4F0) and its min/max folded into the
- * running bounding box at `*outVecA`/`*outVecB`; a disabled one instead
- * gets flags 0x6 and sets bit 0 of the header's own `flags`, contributing
- * nothing to the bounding box.
- *
- * Finishes by writing the header's own `type` (3), `recordCount` (copied
- * from `blob[6]`), `recordTable` (the now-fixed-up absolute pointer table
- * from pass 3), and `extraCount` (copied from `blob[10]`) - and, only if
- * `extraCount != 0`, `extraTable = recordTable + recordCount` (the very
- * next table packed right after the record table in the same blob).
- * Returns the header pointer (never NULL past the initial alloc check).
- *
- * NonMatching, verified via `elfutil.py diff --full` on a freshly rebuilt
- * object (87/170 raw instruction mismatches; raw_bytes_match confirms 86
- * real byte differences, not a display artifact) - but the compiled size
- * is byte-EXACT at 0x29C (668 bytes), and every mismatch is a pure
- * register-number/addressing-mode substitution (e.g. retail's `r24`/`r25`/
- * `r28`/`r30` vs this compile's `r25`/`r24`/`r30`/`r31` for the same 4
- * cross-call-surviving values, and retail computing the memcpy dest as a
- * fresh `node+0x60` at the call site vs this compile hoisting a `blob`
- * local first) - no control-flow, call-argument, or field-offset
- * differences at all; every `bl` target/branch/table lookup lines up
- * 1:1 with retail in the same relative order. Single-exit-point
- * restructuring (originally had an early `return NULL`, which retail
- * doesn't - it falls through to the same tail with `node` already NULL)
- * fixed the earlier 8-byte oversize down to an exact match; re-reading
- * (never caching) `blob`'s own count fields at the 3rd-pass loop bound
- * and the tail's header-field writes (matching retail's own repeated
- * reloads) fixed the earlier mtctr-vs-plain-loop shape mismatch in pass
- * 2's inner loop. Tried a real decomp-permuter run (tools/permuter_work,
- * GC/2.7 + `-use_lmw_stmw on`, matching this file's own `ninja -t
- * commands` flags) twice now: an initial ~14000-iteration run found a
- * score 1185 vs 1600 candidate previously (incorrectly) noted here as
- * "genuine, not fake." UPDATE 2026-09-06: a longer ~26000-iteration
- * re-run reconfirmed 1185 as the ceiling (never improved further), and
- * this time the candidate was actually applied to real source, rebuilt,
- * and checked against report.json - fuzzy_match_percent did NOT move at
- * all (92.29% before and after), despite the permuter's own score
- * improving and the compiled object genuinely differing byte-for-byte.
- * A real instance of this project's documented scorer-vs-ground-truth
- * gap (see kero_permuter_playbook's "never trust the printed score
- * alone" rule) - reverted, not landed. Not chased further.
- * Real struct/field names beyond `g_renderState`'s 2 already-confirmed
- * fields are unconfirmed, and `AddTexObjCacheEntry`/`AppendTextureCacheEntry`'s own bodies
- * are still opaque `extern` calls (`fn_8012C4F0` now landed, see its
- * own file). Sole confirmed caller:
- * game/InsertRenderSlotKeyRecordFast.c (as `ParseResourceBlobAndComputeBounds(data, dataSize, &node->vecA,
- * &node->vecB)`).
+ * NonMatching: register numbering, and retail starts the binding
+ * rebase loop's offset from a copy of its counter where this build loads
+ * a second zero.
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;
     TexBindingCache *texBindingCache;
     ParsedBlobHeader *node = (ParsedBlobHeader *) Z_Malloc((dataSize + 0x6F) & ~0xF);
-    u8 *blob;
+    ResourceBlob *blob;
     s32 count;
     ShapeRecord **table;
     s32 i;
@@ -141,15 +44,15 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     texObjCache = g_renderState.texObjCache;
     texBindingCache = g_renderState.texBindingCache;
 
-    memset(node, 0, 0x60);
-    memcpy((u8 *) node + 0x60, data, dataSize);
+    memset(node, 0, sizeof(ParsedBlobHeader));
+    memcpy(node + 1, data, dataSize);
     node->firstTexIndex = texObjCache->count;
-    blob = (u8 *) node + 0x60;
+    blob = (ResourceBlob *) (node + 1);
     node->firstTexBindingIndex = texBindingCache->count;
 
-    count = *(s32 *) ((u8 *) node + 0x60);
-    if (count != 0) {
-        TexImageDesc *image = (TexImageDesc *) (blob + *(s32 *) (blob + 0x4));
+    count = ((ResourceBlob *) (node + 1))->texCount;
+    if (((ResourceBlob *) (node + 1))->texCount != 0) {
+        TexImageDesc *image = (TexImageDesc *) ((u8 *) blob + blob->texOffset);
 
         for (i = 0; i < count; i++) {
             AddTexObjCacheEntry(texObjCache, image + 1, image);
@@ -157,9 +60,9 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         }
     }
 
-    count = *(s32 *) (blob + 0xC);
-    if (count != 0) {
-        DrawItemListDesc *desc = (DrawItemListDesc *) (blob + *(s32 *) (blob + 0x10));
+    count = blob->bindingCount;
+    if (blob->bindingCount != 0) {
+        DrawItemListDesc *desc = (DrawItemListDesc *) ((u8 *) blob + blob->bindingOffset);
         u16 firstTexIndex = node->firstTexIndex;
 
         for (i = 0; i < count; i++) {
@@ -182,17 +85,13 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         Vec *min = (Vec *) outVecA;
         Vec *max = (Vec *) outVecB;
 
-        min->x = min->y = min->z = kBoundsResetPlusFltMax;
-        max->x = max->y = max->z = kBoundsResetNegFltMax;
+        min->z = min->y = min->x = kBoundsResetPlusFltMax;
+        max->z = max->y = max->x = kBoundsResetNegFltMax;
     }
 
-    /* Fixed-up-in-place absolute pointer table, computed once up front and
-     * kept live in a register for the whole loop below (unlike the loop's
-     * OWN bound, `blob`+0x18, which retail re-reads fresh every iteration
-     * - see the loop condition). */
-    table = (ShapeRecord **) (blob + *(s32 *) (blob + 0x1C));
+    table = (ShapeRecord **) ((u8 *) blob + blob->shapeTableOffset);
 
-    for (i = 0; i < *(s32 *) (blob + 0x18); i++) {
+    for (i = 0; i < blob->shapeCount; i++) {
         u32 *slotAsWord = (u32 *) (table + i);
         ShapeRecord *record;
         u8 recFlags;
@@ -221,18 +120,12 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         }
     }
 
-    /* Every field below is re-read fresh from `blob`/`node` right here,
-     * not reused from any local computed earlier (retail's own disasm
-     * re-loads `blob`+0x18 AND `blob`+0x28 twice each, plus reloads
-     * `node->recordTable` itself rather than keeping the `table` local
-     * alive this far - only `table` survives as a register for the loop
-     * above, none of these tail fields do). */
     node->type = 3;
-    node->recordCount = (u16) *(s32 *) (blob + 0x18);
+    node->recordCount = blob->shapeCount;
     node->recordTable = table;
-    node->extraCount = *(u32 *) (blob + 0x28);
-    if (*(u32 *) (blob + 0x28) != 0) {
-        node->extraTable = (void **) node->recordTable + *(s32 *) (blob + 0x18);
+    node->extraCount = blob->extraCount;
+    if (blob->extraCount != 0) {
+        node->extraTable = (void **) node->recordTable + blob->shapeCount;
     }
     }
 
