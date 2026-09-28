@@ -2,6 +2,7 @@
 #define GAME_SAVESLOTSELECTSTATE_H
 
 #include <dolphin/types.h>
+#include <stddef.h>
 #include <dolphin/card.h>
 #include "game/CardFileRecordScan.h"
 #include "game/PadTriggerPopup.h"
@@ -13,7 +14,7 @@
 /* The Memory Card save file as written to the card: CARDStat.commentAddr is
  * 0 and iconAddr SAVE_CARD_FILE_ICON_ADDR (see PrepareSaveCardFile), and the
  * whole image is SaveSlotSelectState.fileLength (0x4000) bytes. */
-#define SAVE_CARD_FILE_ICON_ADDR 0x40 /* file offset of bannerIcons */
+#define SAVE_CARD_FILE_ICON_ADDR offsetof(SaveCardFile, bannerIcons)
 
 typedef struct SaveCardFile {
     char comment[0x40];      /* +0x0000 - game name + file comment, per language */
