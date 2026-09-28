@@ -127,7 +127,7 @@
 #include "game/fn_800AA5C4.h"
 #include "game/fn_800AA610.h"
 #include "game/fn_800AA65C.h"
-#include "game/sweep_data/fn_800AAB1C.h"
+#include "game/DrawShapePrimitive.h"
 #include "game/sweep_data/fn_800AB21C.h"
 #include "game/sweep_data/fn_800AB738.h"
 #include "game/CardWorkerThread.h"
@@ -1356,7 +1356,6 @@ extern void fn_800A2114(void);
 #include "game/fn_800343F8.h"
 #include "game/fn_800343F0.h"
 #include "game/DrawWeightBlendedRenderSlot.h"
-#include "game/fn_800AA834.h"
 #include "game/Nop_800AA830.h"
 #include "game/fn_8008C654.h"
 #include "game/DepthSortedDrawList.h"
@@ -2507,7 +2506,7 @@ u8 lbl_8024FAA0[0x130] = {
  * variant. Kinds 1 and 2's handlers return 0 (retail mixed return types
  * in this table), hence their casts. */
 NodeItemDrawFn lbl_8024FBD0[32] = {
-    fn_800AAB1C, Nop_800AAB18,
+    DrawShapePrimitive, Nop_800AAB18,
     (NodeItemDrawFn) fn_80033380, (NodeItemDrawFn) fn_80033378,
     (NodeItemDrawFn) fn_800343F8, (NodeItemDrawFn) fn_800343F0,
     fn_8004D2A0, NULL,
@@ -2554,7 +2553,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
 /* lbl_8024FBD0's counterpart for nodes with flags bit 0x04000000, which
  * also pass the draw handle. */
 NodeHandleDrawFn lbl_8024FCA0[6] = {
-    fn_800AA834, Nop_800AA830,
+    DrawShapePrimitiveWithVertices, Nop_800AA830,
     fn_8005FBEC, NULL,
     fn_8008C654, NULL,
 };

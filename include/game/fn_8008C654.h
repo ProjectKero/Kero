@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/CollisionNode.h"
 
-void fn_8008C654(CollisionNode *node, void *item, u32 drawHandle);
+void fn_8008C654(CollisionNode *node, void *item, void *vertices);
 
 #endif

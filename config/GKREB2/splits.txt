@@ -338,7 +338,7 @@ game/ActorEventForwarders2.c:
 game/ActorEventHandlerCluster_8002F1E8.c:
 	.text       start:0x8002F1E8 end:0x8002F2F0
 
-game/fn_8002F2F0.c:
+game/BlendShapePrimitiveVertices.c:
 	.text       start:0x8002F2F0 end:0x8002F4A4
 
 game/ReleasePoolNodeFromScene.c:
@@ -708,6 +708,9 @@ game/SetLevelSlotStateByteAndFlag.c:
 game/ActorCounterByte0x1E_2.c:
 	.text       start:0x80051DCC end:0x80051DF4
 
+game/QueueCallbackNodeDraw.c:
+	.text       start:0x80051F3C end:0x80052168
+
 game/sweep_data/fn_80052798.c:
 	.text       start:0x80052798 end:0x800527D4
 
@@ -844,6 +847,9 @@ game/fn_80060EC8.c:
 game/fn_80060EFC.c:
 	.text       start:0x80060EFC end:0x80060F38
 
+game/DrawBillboardNode.c:
+	.text       start:0x80062174 end:0x80062300
+
 game/fn_80062300.c:
 	.text       start:0x80062300 end:0x80062460
 
@@ -856,6 +862,9 @@ game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 
 game/SetActorExtraDataByteField0x25.c:
 	.text       start:0x80063114 end:0x8006312C
+
+game/DrawTimedShapeNode.c:
+	.text       start:0x80063760 end:0x800638D4
 
 game/FreeType3ActorExtraDataResources.c:
 	.text       start:0x800638D4 end:0x80063A08
@@ -1537,6 +1546,9 @@ game/CollectOctreeLeavesInFrustum.c:
 game/PrecomputeWeightBlendSlots.c:
 	.text       start:0x800A8390 end:0x800A8E64
 
+game/BuildOctree.c:
+	.text       start:0x800A9A04 end:0x800A9E1C
+
 game/fn_800AA430.c:
 	.text       start:0x800AA430 end:0x800AA6A8
 
@@ -1549,8 +1561,14 @@ game/AllocAndInitAabbObject.c:
 game/Nop_800AA830.c:
 	.text       start:0x800AA830 end:0x800AA834
 
+game/DrawShapePrimitiveWithVertices.c:
+	.text       start:0x800AA834 end:0x800AAB18
+
 game/Nop_800AAB18.c:
 	.text       start:0x800AAB18 end:0x800AAB1C
+
+game/DrawShapePrimitive.c:
+	.text       start:0x800AAB1C end:0x800AAF18
 
 game/Nop_800AB218.c:
 	.text       start:0x800AB218 end:0x800AB21C
@@ -2977,7 +2995,7 @@ game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 
 game/AnimChannelEvaluate.c:
-	.text       start:0x8012A628 end:0x8012ABA0
+	.text       start:0x8012A628 end:0x8012AC68
 
 game/FreeAnimSkeleton.c:
 	.text       start:0x8012AC68 end:0x8012AD28
@@ -3219,7 +3237,7 @@ game/IntegrateClampedValue.c:
 	.text       start:0x80137018 end:0x801370B8
 
 game/Noise2D.c:
-	.text       start:0x801373C4 end:0x80137734
+	.text       start:0x801370B8 end:0x80137734
 	.data       start:0x8025EED0 end:0x802608F8
 
 game/GetGlyphTableEntry.c:

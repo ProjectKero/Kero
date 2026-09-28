@@ -33,7 +33,8 @@ def load_fn_table(report_path='build/GKREB2/report.json'):
     fn_pct = {}
     for u in d['units']:
         for f in u.get('functions', []):
-            fn_pct[f['name']] = (f.get('fuzzy_match_percent'), u['name'], f.get('size'))
+            # objdiff omits zero-valued fields, so a 0% function has no key.
+            fn_pct[f['name']] = (f.get('fuzzy_match_percent', 0.0), u['name'], f.get('size'))
     return fn_pct
 
 

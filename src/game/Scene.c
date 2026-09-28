@@ -18,8 +18,8 @@
 #include "game/DrawRenderTree.h"
 #include "game/MtxRowConcat.h"
 #include "game/SetChannelMtx.h"
-#include "game/fn_80051F3C.h"
-#include "game/fn_80062174.h"
+#include "game/QueueCallbackNodeDraw.h"
+#include "game/DrawBillboardNode.h"
 #include "game/DrawModelNodes.h"
 #include "game/fn_800A7970.h"
 #include "game/ClearStreamBuffer.h"
@@ -27,7 +27,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/SceneViewHelpers.h"
 #include "game/SetWindingFlipped.h"
-#include "game/fn_80063760.h"
+#include "game/DrawTimedShapeNode.h"
 #include "game/fn_8012DD0C.h"
 #include "game/SkyDome.h"
 #include "game/BuildReflectionMtx.h"
@@ -52,7 +52,7 @@
 #include "game/AllocAndInitAabbObject.h"
 #include "game/fn_800B2058.h"
 #include "game/ResolveCourseHandle.h"
-#include "game/fn_800A9A04.h"
+#include "game/BuildOctree.h"
 #include "game/fn_800A9E1C.h"
 #include <game/GameHeap.h>
 #include "game/RenderEngine.h"
@@ -287,7 +287,7 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                         break;
                     }
                     if (kind == 0x1F && (node->unk18[3] & 0x3F) == 9U) {
-                        fn_80062174(mgr->activeView, node, mgr->shapeTable);
+                        DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
                         break;
                     }
                 }
@@ -313,7 +313,7 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                 DrawParticleNode(mgr->activeView, node, 0);
                 break;
             case 10:
-                fn_80051F3C(mgr->activeView, node);
+                QueueCallbackNodeDraw(mgr->activeView, node);
                 break;
             }
         }
@@ -415,7 +415,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                             goto drawn_special;
                         }
                         if ((kind == 0x1F || kind == 0x42) && (node->unk18[3] & 0x3F) == 9U) {
-                            fn_80062174(mgr->activeView, node, mgr->shapeTable);
+                            DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
                             goto drawn_special;
                         }
                     }
@@ -472,7 +472,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                 break;
             case 10:
                 if (!(node->flags & 0x40)) {
-                    fn_80051F3C(mgr->activeView, node);
+                    QueueCallbackNodeDraw(mgr->activeView, node);
                 }
                 if (node->child != NULL) {
                     DrawRenderTree(mgr, node->child);
@@ -531,7 +531,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
             if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                fn_80063760(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
         } while (node != NULL);
@@ -544,7 +544,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
             if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                fn_80063760(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
         } while (node != NULL);
@@ -638,7 +638,7 @@ void DrawChampionSceneFrame(Scene *scene) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
             if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                fn_80063760(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
         } while (node != NULL);
@@ -651,7 +651,7 @@ void DrawChampionSceneFrame(Scene *scene) {
         SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1U);
         do {
             if (node->treeState == 3 && !(node->flags & 0xC0)) {
-                fn_80063760(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
+                DrawTimedShapeNode(scene->activeView, node, scene->shapeTable, scene->elapsedTime);
             }
             node = node->next;
         } while (node != NULL);
@@ -816,7 +816,7 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
             node = nextNode;
         }
         if (owner != NULL) {
-            fn_800A9A04(owner);
+            BuildOctree(owner);
         }
         scene->field0x1C = owner;
     } else {

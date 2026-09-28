@@ -354,7 +354,7 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
             temp_r29 = temp_r24 + (var_r26->vertexCount * 0x14);
             if (temp_r3_3 != 0) {
                 var_r20 = 0;
-                temp_r19 = temp_r29 + (var_r26->unk28 * 4);
+                temp_r19 = temp_r29 + (var_r26->uvCount * 4);
                 temp_r22 = M2C_FIELD(temp_r19, u16 *, 0);
                 temp_r23 = M2C_FIELD(temp_r19, u16 *, 2);
                 var_r19 = temp_r19 + 4;

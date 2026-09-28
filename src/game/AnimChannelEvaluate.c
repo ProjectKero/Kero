@@ -7,6 +7,7 @@
 #include "game/GetAnimChannelDuration.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
+#include "game/PsVec.h"
 #include "game/QuatSlerp.h"
 #include "game/QuatToMtx44.h"
 
@@ -356,4 +357,40 @@ haveFound:
     }
 
     return (f32 *) lbl_802975A8;
+}
+
+/**
+ * @note Address: 0x8012ABA0
+ * @note Size: 0xC8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Poses `skeleton`'s bones for animation `anim` at frame `time`, unless
+ * that pose is the cached one. Sets up the GQRs the keyframe loads
+ * dequantize through.
+ */
+void PoseAnimSkeleton(AnimSkeleton *skeleton, s32 anim, u32 time) {
+    u32 duration;
+    u32 flags;
+
+    SetGQR7(PSVEC_GQR7_FIXED10);
+    SetGQR6(PSVEC_GQR6_FIXED14);
+    if (skeleton->cachedAnim != anim || skeleton->cachedTime != time) {
+        if (anim < 0 || anim >= skeleton->animCount) {
+            duration = 0;
+        } else {
+            duration = skeleton->anims[anim].duration;
+        }
+        skeleton->cachedAnim = anim;
+        skeleton->cachedTime = time;
+        if (anim < 0 || anim >= skeleton->animCount) {
+            flags = 0;
+        } else {
+            flags = skeleton->anims[anim].flags;
+        }
+        if (flags & 1) {
+            PoseAnimBoneTree(skeleton->root, anim, time, duration, NULL);
+        } else {
+            SampleAnimBoneTree(skeleton->root, anim, time, duration);
+        }
+    }
 }

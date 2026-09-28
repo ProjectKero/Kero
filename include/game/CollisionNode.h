@@ -37,7 +37,7 @@
  * out-of-scope pass - not independently re-verified/fixed there.
  */
 typedef struct CollisionNode {
-    /* +0x00 */ u8 unk00[4]; /* unconfirmed - never read by this cluster's own functions */
+    /* +0x00 */ struct CollisionNode *anchor; /* its position offsets this node's own (QueueCallbackNodeDraw); may be NULL */
     /* +0x04 */ struct CollisionNode *next; /* sibling/walk-next link - CollectAabbNodesAlongClippedSegment (walks arg1 via +4),
                                               * QueryCollisionTreeRange (octree sibling chain) */
     /* +0x08 */ struct CollisionNode *child; /* first-child link for a "branch" tree node -

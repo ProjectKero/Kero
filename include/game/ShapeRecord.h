@@ -12,10 +12,14 @@
                                       * ResetShapeTable frees it */
 
 /* ShapePrimitive.flags */
+#define SHAPE_PRIMITIVE_HAS_COLOR 0x2 /* each vertex carries an RGBA8 color at +0x14, making it 0x18 bytes, not 0x14 */
 #define SHAPE_PRIMITIVE_TRANSLUCENT 0x4 /* drawn depth-sorted */
 #define SHAPE_PRIMITIVE_ALT_HANDLER 0x8 /* picks the second draw handler of its kind's pair */
 #define SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER 0x40 /* skinned: AllocShapeVertexBuffer reserves a 0x14-byte entry per vertex */
+#define SHAPE_PRIMITIVE_SEPARATE_UVS 0x80 /* texture coordinates follow the vertices as `uvCount` rows of
+                                           * `uvSetCount` s16 pairs instead of trailing each vertex */
 #define SHAPE_PRIMITIVE_FADED 0x800 /* hides the view's focus node, so drawn depth-sorted (see-through) */
+#define SHAPE_PRIMITIVE_REFLECTION_CENTERED 0x1000 /* DrawShapePrimitive centers the reflection texgen on its bounding box */
 #define SHAPE_PRIMITIVE_HIDDEN 0x2000 /* not drawn */
 
 /* One vertex of a primitive, as CreateActorRingShapeRecord builds them. */
@@ -39,7 +43,10 @@ typedef struct ShapeSkinVertex {
 
 /* One variable-size primitive of a shape: a bounding box, the texture it is
  * drawn with, and its vertices. `size` is its whole byte size, so the next
- * primitive starts `size` bytes after this one. */
+ * primitive starts `size` bytes after this one. The vertices are followed
+ * by the separate texture coordinates (SHAPE_PRIMITIVE_SEPARATE_UVS), then
+ * a u16 triangle count, a u16 quad count and the index streams drawn
+ * through g_shapeTriangleStreamFns/g_shapeQuadStreamFns. */
 typedef struct ShapePrimitive {
     Vec min;            /* 0x00 */
     u16 flags;          /* 0x0C: SHAPE_PRIMITIVE_* */
@@ -50,10 +57,10 @@ typedef struct ShapePrimitive {
     u16 unk1E;
     u32 size;           /* 0x20 */
     u32 unk24;
-    u16 unk28;          /* 0x28: a count of 4-byte entries after the vertices */
+    u16 uvCount;        /* 0x28: rows of separate texture coordinates (SHAPE_PRIMITIVE_SEPARATE_UVS) */
     u16 unk2A;
     u8 unk2C;
-    u8 unk2D;
+    u8 uvSetCount;      /* 0x2D: texture coordinate sets per vertex (GX_VA_TEX0 onwards) */
     u16 unk2E;
     ShapeVertex vertices[1]; /* 0x30: really `vertexCount` */
 } ShapePrimitive;

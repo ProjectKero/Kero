@@ -48,11 +48,12 @@
  * @note Size: 0x24
  * @note Match: 100.00% (fuzzy)
  *
- * Copies a Vec into RenderState.unk1410 (the point DrawItemListSetup's
- * reflection texgen transforms by chanMtx[2]). No landed caller yet.
+ * Sets the point DrawItemListSetup's reflection texgen transforms by
+ * chanMtx[2] (RenderState.unk1410); DrawShapePrimitive centers it on a
+ * primitive's bounding box.
  */
-void fn_8012F710(Vec *src) {
-    g_renderState.unk1410 = *src;
+void SetReflectionCenter(Vec *center) {
+    g_renderState.unk1410 = *center;
 }
 
 /**

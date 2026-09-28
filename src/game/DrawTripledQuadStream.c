@@ -11,7 +11,7 @@
  * attributes (POS, NRM, CLR0, TEX0-TEX4, all GX_INDEX16) to the GX
  * FIFO 3 times in a row each before advancing to the next record.
  * Returns the advanced source pointer. Only reachable via the shared
- * per-type callback table at lbl_8024FF60 (36 function-pointer slots).
+ * per-type callback table at g_shapeQuadStreamFns (36 function-pointer slots).
  */
 void *DrawTripledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
     s32 i;

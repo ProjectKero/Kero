@@ -414,7 +414,7 @@ typedef struct RenderState {
     TexObjCache *texObjCache;       /* +0x116C: the loaded textures */
     TexObjCacheEntry *texObjs[8];  /* +0x1170: bound to GX_TEXMAP0-7 by GXLoadTexObj when texObjDirtyMask says so */
     Mtx44 texMtx[10];      /* +0x1190: GX_TEXMTX0-9 (SetChannelMtx chan 6-15) */
-    Vec unk1410;           /* +0x1410: copied in by fn_8012F710; transformed by chanMtx[2] in DrawItemListSetup */
+    Vec unk1410;           /* +0x1410: copied in by SetReflectionCenter; transformed by chanMtx[2] in DrawItemListSetup */
     u8 pad141C[4];
 } RenderState;
 
@@ -468,6 +468,7 @@ typedef enum RenderOptionCode {
     RENDER_OPTION_LIGHTING_ENABLED = 0x89,  /* gates the light-mask flush cluster - see lightEnableMask/lightRequestMask/lightMaskDirty/appliedLightMask */
     RENDER_OPTION_0x8B = 0x8B,              /* the only code besides 0x1D that sets no pendingRenderFlags dirty bit */
     RENDER_OPTION_FOG_TYPE_ALIAS = 0x8C,    /* direct shorthand for RENDER_OPTION_FOG_TYPE - writes fogType; confirmed identical body to 0x23's case in SetRenderOption's own switch */
+    RENDER_OPTION_0x8F = 0x8F,              /* no case in SetRenderOption; DrawBillboardNode resets it to 0 */
     RENDER_OPTION_NOP = 0x98,              /* real, but genuinely empty - a no-op retail still distinguishes from default */
     RENDER_OPTION_COLOR_ALPHA_UPDATE = 0xA8, /* changed bits 0-2 call GXSetColorUpdate, bit 3 calls GXSetAlphaUpdate */
     RENDER_OPTION_BLEND_TYPE = 0xAB,        /* GXSetBlendMode's type param (primary byte); when set to 2, also writes blendLogicOp from arg1's high byte */

@@ -495,6 +495,31 @@ PSVEC_INLINE void S16VecToVec(register Vec *dst, register S16Vec *src) {
 #endif
 }
 
+/* A GQR value quantizing both loads and stores as s16 with `scale`
+ * fractional bits. */
+#define PSVEC_GQR_S16(scale) (((scale) << 24) | (OS_GQR_S16 << 16) | ((scale) << 8) | OS_GQR_S16)
+
+/* GQR6/GQR7 as the model code sets them: 1/16384 (rotations, normals) and
+ * 1/1024 (positions) fixed point. */
+#define PSVEC_GQR6_FIXED14 PSVEC_GQR_S16(14)
+#define PSVEC_GQR7_FIXED10 PSVEC_GQR_S16(10)
+
+PSVEC_INLINE void SetGQR6(register u32 value) {
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        mtspr GQR6, value
+    }
+#endif // clang-format on
+}
+
+PSVEC_INLINE void SetGQR7(register u32 value) {
+#ifdef __MWERKS__ // clang-format off
+    asm {
+        mtspr GQR7, value
+    }
+#endif // clang-format on
+}
+
 /* dst = a + (b - a) * t, with a and b dequantized through the
  * OS_FASTCAST_S16 GQR */
 PSVEC_INLINE void LerpS16Vec(register Vec *dst, register S16Vec *a, register S16Vec *b, register f32 t) {

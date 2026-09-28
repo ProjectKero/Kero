@@ -12,7 +12,7 @@ typedef struct DepthSortedDraw {
     f32 depth;
     CollisionNode *owner;
     void *item;
-    u32 drawHandle;
+    void *vertices; /* the primitive's blended vertex buffer, or NULL */
 } DepthSortedDraw;
 
 typedef struct DepthSortedDrawList {
@@ -21,9 +21,9 @@ typedef struct DepthSortedDrawList {
     DepthSortedDraw entries[1];
 } DepthSortedDrawList;
 
-void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, s32 drawHandle);
-void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, s32 drawHandle, f32 depth);
-void AddDepthSortedDrawNoHandle(DepthSortedDrawList *list, f32 depth, void *owner, void *item);
+void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, void *vertices);
+void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void *vertices, f32 depth);
+void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *owner, void *item);
 void InsertDepthSortedDraw(DepthSortedDraw *root, DepthSortedDraw *draw);
 
 /* The part of a queued draw item this file reads: its kind/flags halfword. */
@@ -50,8 +50,8 @@ typedef struct ParticleItem {
 /* Per-render-kind draw handlers, indexed by (render kind * 2 + item
  * flag bit 3); see DrawDepthSortedDraws. */
 typedef void (*NodeItemDrawFn)(CollisionNode *node, void *item);
-typedef void (*NodeHandleDrawFn)(CollisionNode *node, void *item, u32 drawHandle);
-typedef void (*ExtraDrawFn)(void *extra, void *item, u32 drawHandle);
+typedef void (*NodeHandleDrawFn)(CollisionNode *node, void *item, void *vertices);
+typedef void (*ExtraDrawFn)(void *extra, void *item, void *vertices);
 
 /* Per-item-kind draw handlers for the items of a particle node (tree
  * state 5), indexed by DrawItemHeader.kind. */

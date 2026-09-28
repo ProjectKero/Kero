@@ -15,7 +15,8 @@ typedef struct AnimKeyframe {
 
 /* One animation of a skeleton; GetAnimChannelDuration reads its length. */
 typedef struct AnimChannelDesc {
-    u8 unk0[4];
+    u32 flags;    /* 0x00: bit 0 poses the bones through PoseAnimBoneTree
+                   * rather than SampleAnimBoneTree */
     s32 duration; /* 0x04: compared against the running frame timer */
     u8 unk8[0x18];
 } AnimChannelDesc; /* size 0x20 */
@@ -50,7 +51,7 @@ typedef struct AnimSkeleton {
     AnimBone *bones;        /* 0x0C: heap-owned */
     AnimChannelDesc *anims; /* 0x10: into the skeleton data */
     AnimBoneTrack *tracks;  /* 0x14: heap-owned, boneCount * animCount */
-    s32 cachedAnim;         /* 0x18: the (anim, time) EvaluateAnimChannel last */
+    u32 cachedAnim;         /* 0x18: the (anim, time) last evaluated or posed; */
     u32 cachedTime;         /* 0x1C: evaluated; -1 forces a re-evaluation */
 } AnimSkeleton; /* size 0x20 */
 
@@ -82,6 +83,8 @@ typedef struct AnimTrackDesc {
 
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data);
 void FreeAnimSkeleton(AnimSkeleton *skeleton);
+void PoseAnimSkeleton(AnimSkeleton *skeleton, s32 anim, u32 time);
+void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr parentMtx);
 void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot);
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration);
 

@@ -123,7 +123,7 @@
 #include "game/fn_800AA5C4.h"
 #include "game/fn_800AA610.h"
 #include "game/fn_800AA65C.h"
-#include "game/sweep_data/fn_800AAB1C.h"
+#include "game/DrawShapePrimitive.h"
 #include "game/sweep_data/fn_800AB21C.h"
 #include "game/sweep_data/fn_800AB738.h"
 #include "game/CardWorkerThread.h"
@@ -1339,7 +1339,6 @@ extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
 extern void DrawWeightBlendedRenderSlot(void);
-#include "game/fn_800AA834.h" /* real 3-arg signature - only ever address-taken here for dispatch-table storage */
 #include "game/Nop_800AA830.h"
 #include "game/Message.h"
 extern void fn_8008C654(void);

@@ -8,8 +8,8 @@
  *
  * Real no-op stub. Confirmed caller is game/RenderSlotItems.c, which
  * calls this (with 3 arguments, all discarded) when a record's flags
- * bit 3 is set, instead of the sibling fn_800AA834 handler used
+ * bit 3 is set, instead of the sibling DrawShapePrimitiveWithVertices handler used
  * otherwise.
  */
-void Nop_800AA830(CollisionNode *node, void *item, u32 drawHandle) {
+void Nop_800AA830(CollisionNode *node, void *item, void *vertices) {
 }

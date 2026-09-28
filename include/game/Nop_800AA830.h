@@ -8,6 +8,6 @@
  * regardless, but its sole real caller (game/RenderSlotItems.c)
  * genuinely sets up 3 real (non-garbage) arguments before calling it,
  * the widest available evidence for its true historical signature. */
-void Nop_800AA830(CollisionNode *node, void *item, u32 drawHandle);
+void Nop_800AA830(CollisionNode *node, void *item, void *vertices);
 
 #endif

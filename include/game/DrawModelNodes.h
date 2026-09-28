@@ -13,7 +13,7 @@ typedef struct MorphShapeData {
     u16 toShape;      /* +0x02 */
     f32 weight;       /* +0x04: 0 = `from`, 1 = `to` */
     u8 unk08[4];
-    s32 vertexBuffer; /* +0x0C: the blended vertices' buffer (fn_8002F2F0's `a`) */
+    u8 *vertexBuffer;  /* +0x0C: the blended vertices' buffer */
     s32 vertexStride; /* +0x10: bytes per blended vertex */
 } MorphShapeData;
 

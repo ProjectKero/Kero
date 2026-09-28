@@ -17,7 +17,7 @@ extern Mtx44 lbl_802975C0[64]; /* the posed bone matrices */
  * fraction bits; 0x14 bytes each) into the render slot's vertex buffer at
  * its cursor, which it advances: each vertex is the sum of its influences,
  * a bone matrix of lbl_802975C0 applied with a weight, read from the
- * stream after the vertices (and after `unk28` more words when flag 0x1
+ * stream after the vertices (and after `uvCount` more words when flag 0x1
  * is set) as a count and then (bone, weight) pairs. `bounds` gets the
  * skinned positions' min and max. Returns where the vertices went.
  * `model` is not read (DrawRenderSlotNode passes the slot's model).
@@ -40,7 +40,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     start = slot->vertexCursor;
     slot->vertexCursor = start + prim->vertexCount;
     if (prim->flags & 1) {
-        stream = (u16 *) ((u8 *) (src + prim->vertexCount) + prim->unk28 * 4);
+        stream = (u16 *) ((u8 *) (src + prim->vertexCount) + prim->uvCount * 4);
     } else {
         stream = (u16 *) (src + prim->vertexCount);
     }

@@ -11,6 +11,7 @@
 void ClearVtxDesc(s32 fmt);
 void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXCompType compType, u8 frac);
 void FlushChannelState(void);
+void SetReflectionCenter(Vec *center);
 
 TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj);
 TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex);

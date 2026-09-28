@@ -7,13 +7,13 @@
  *
  * AddDepthSortedDraw with the depth passed first. No caller found.
  */
-void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, s32 drawHandle) {
+void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, void *vertices) {
     DepthSortedDraw *draw = &list->entries[list->count++];
 
     draw->depth = depth;
     draw->owner = owner;
     draw->item = item;
-    draw->drawHandle = drawHandle;
+    draw->vertices = vertices;
     draw->farther = NULL;
     draw->nearer = NULL;
     if (list->root == NULL) {
@@ -29,13 +29,13 @@ void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *ow
  *
  * Appends a draw to `list`'s entry array and links it into the depth tree.
  */
-void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, s32 drawHandle, f32 depth) {
+void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void *vertices, f32 depth) {
     DepthSortedDraw *draw = &list->entries[list->count++];
 
     draw->depth = depth;
     draw->owner = owner;
     draw->item = item;
-    draw->drawHandle = drawHandle;
+    draw->vertices = vertices;
     draw->farther = NULL;
     draw->nearer = NULL;
     if (list->root == NULL) {
@@ -49,15 +49,15 @@ void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, s32 
  * @note Address: 0x8012E088
  * @note Size: 0x70
  *
- * AddDepthSortedDrawDepthFirst with no draw handle. No caller found.
+ * AddDepthSortedDrawDepthFirst with no vertex buffer.
  */
-void AddDepthSortedDrawNoHandle(DepthSortedDrawList *list, f32 depth, void *owner, void *item) {
+void AddDepthSortedDrawNoVertices(DepthSortedDrawList *list, f32 depth, void *owner, void *item) {
     DepthSortedDraw *draw = &list->entries[list->count++];
 
     draw->depth = depth;
     draw->owner = owner;
     draw->item = item;
-    draw->drawHandle = 0;
+    draw->vertices = NULL;
     draw->farther = NULL;
     draw->nearer = NULL;
     if (list->root == NULL) {

@@ -3,6 +3,7 @@
 #include "game/MTRandom.h"
 #include "game/MTRandomFloat.h"
 #include "game/NormalizeVec2InPlace.h"
+#include "game/PsVec.h"
 #include "game/Vec3NormalizeH.h"
 
 typedef struct NoiseGradient2 {
@@ -12,9 +13,7 @@ typedef struct NoiseGradient2 {
 
 /* A 3D unit gradient, plus Noise1D's gradient in `w`. */
 typedef struct NoiseGradient3 {
-    f32 x;
-    f32 y;
-    f32 z;
+    Vec dir;
     f32 w;
 } NoiseGradient3;
 
@@ -33,6 +32,68 @@ extern const f32 lbl_8029FE4C; /* 1.0f */
 #define NOISE_CURVE(t) ((t) * (t) * (lbl_8029FE44 - lbl_8029FE48 * (t)))
 #define NOISE_LERP(t, a, b) ((a) + (t) * ((b) - (a)))
 #define NOISE_AT(q, rx, ry) ((rx) * (q)->x + (ry) * (q)->y)
+
+/**
+ * @note Address: 0x801370B8
+ * @note Size: 0x30C
+ * @note Match: 32.65% (fuzzy)
+ *
+ * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
+ * game's permutation and gradient tables.
+ */
+f32 Noise3D(f32 x, f32 y, f32 z) {
+    f32 tx = lbl_8029FE40 + x;
+    f32 ty = lbl_8029FE40 + y;
+    f32 tz = lbl_8029FE40 + z;
+    s32 ix = (s32) tx;
+    s32 iy = (s32) ty;
+    s32 iz = (s32) tz;
+    u16 *p = g_noisePermutation;
+    s32 bx0 = ix & 0xFF;
+    s32 i = p[bx0];
+    s32 j = p[bx0 + 1];
+    s32 by0 = (iy + i) & 0xFF;
+    s32 by1 = (iy + j) & 0xFF;
+    s32 b00 = (iz + p[by0]) & 0xFF;
+    s32 b10 = (iz + p[by1]) & 0xFF;
+    s32 b01 = (iz + p[by0 + 1]) & 0xFF;
+    s32 b11 = (iz + p[by1 + 1]) & 0xFF;
+    f32 rx0 = tx - (f32) ix;
+    f32 ry0 = ty - (f32) iy;
+    f32 rz0 = tz - (f32) iz;
+    f32 rx1 = rx0 - lbl_8029FE4C;
+    f32 ry1 = ry0 - lbl_8029FE4C;
+    f32 rz1 = rz0 - lbl_8029FE4C;
+    f32 sx = NOISE_CURVE(rx0);
+    f32 sy = NOISE_CURVE(ry0);
+    f32 sz = NOISE_CURVE(rz0);
+    f32 a, b, c, d;
+    Vec r0;
+    Vec r1;
+
+    /* r0/r1: offsets from the x0/x1 corners of the current cell edge */
+    r0.x = rx0;
+    r0.y = ry0;
+    r0.z = rz0;
+    r1.x = rx1;
+    r1.y = ry0;
+    r1.z = rz0;
+    a = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b00].dir, &r0), DotVec(&g_noiseGradient3[b10].dir, &r1));
+    r0.y = ry1;
+    r1.y = ry1;
+    b = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b01].dir, &r0), DotVec(&g_noiseGradient3[b11].dir, &r1));
+    c = NOISE_LERP(sy, a, b);
+    r0.y = ry0;
+    r1.y = ry0;
+    r0.z = rz1;
+    r1.z = rz1;
+    a = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b00 + 1].dir, &r0), DotVec(&g_noiseGradient3[b10 + 1].dir, &r1));
+    r0.y = ry1;
+    r1.y = ry1;
+    b = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b01 + 1].dir, &r0), DotVec(&g_noiseGradient3[b11 + 1].dir, &r1));
+    d = NOISE_LERP(sy, a, b);
+    return NOISE_LERP(sz, c, d);
+}
 
 /**
  * @note Address: 0x801373C4
@@ -145,10 +206,10 @@ void InitNoiseTables(void) {
         g2->y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
         NormalizeVec2InPlace(&g2->x);
         g2++;
-        g3->x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
-        g3->y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
-        g3->z = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
-        NormalizeVec3(g3);
+        g3->dir.x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g3->dir.y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g3->dir.z = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        NormalizeVec3(&g3->dir);
         g3->w = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
         g3++;
     }

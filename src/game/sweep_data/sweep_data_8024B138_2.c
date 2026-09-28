@@ -173,7 +173,7 @@
 #include "game/fn_800AA5C4.h"
 #include "game/fn_800AA610.h"
 #include "game/fn_800AA65C.h"
-#include "game/sweep_data/fn_800AAB1C.h"
+#include "game/DrawShapePrimitive.h"
 #include "game/sweep_data/fn_800AB21C.h"
 #include "game/sweep_data/fn_800AB738.h"
 #include "game/CardWorkerThread.h"
@@ -1402,7 +1402,6 @@ extern void fn_80033378(void);
 extern void fn_800343F8(void);
 extern void fn_800343F0(void);
 extern void DrawWeightBlendedRenderSlot(void);
-#include "game/fn_800AA834.h" /* real 3-arg signature - only ever address-taken here for dispatch-table storage */
 #include "game/Nop_800AA830.h"
 #include "game/Message.h"
 extern void fn_8008C654(void);
@@ -1458,133 +1457,85 @@ u8 lbl_8024FE70[0x60] = {
     0x00,0x00,0x00,0x00,0xBF,0x80,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
-/* Real dispatch table (all 36 entries point at already-decompiled, real-
-   named project functions - not fn_/Nop_ placeholders): the Draw*Tri-
-   Stream vertex-format family interleaved with the ReturnThirdArg(2-40)
-   forwarder family, by real switch-case index. Declared confidence: HIGH
-   that this is a genuine function-pointer dispatch table (not a jump table
-   into one function's internal labels, unlike this file's `jumptable_*`-
-   named siblings) - every entry is a distinct whole-function address with
-   no `+0x..` offset. The two real declared C signatures among the target
-   functions are NOT identical: `Draw*TriStream(GXVtxFmt, s32, u8*) ->
-   void*` (the vertex-format variants) vs `ReturnThirdArg*(s32, s32,
-   void*) -> void*` (the forwarder family) - both are 3 word-sized-argument/
-   pointer-returning shapes (GXVtxFmt is an int-sized enum, u8* and void* share
-   representation), so they're ABI-compatible for one shared table, but this
-   is a genuine signature-mismatch finding, not force-unified: the table's
-   own pointer type below uses the plurality shape (s32, s32, void*) rather
-   than claiming every entry is truly a GXVtxFmt taker. This table's own
-   real index formula is not independently re-derived here (see this file's
-   sibling lbl_8024FF60 - the Quad-stream table right after it - for one
-   concretely traced indexing example via game/DrawTripledQuadStream.c);
-   "Maybe" naming on the table itself reflects that remaining gap, not doubt
-   that this is a genuine dispatch table. */
-typedef void* (*TriStreamDispatchFn)(s32, s32, void*);
+#include "game/ShapeStreamFns.h"
 
-TriStreamDispatchFn lbl_8024FED0[36] = {
-    (TriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
-    (TriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream2,
-    (TriStreamDispatchFn)&DrawQuadrupledTriStream2,
-    (TriStreamDispatchFn)&DrawQuintupledTriStream2,
-    (TriStreamDispatchFn)&ReturnThirdArg40,
-    (TriStreamDispatchFn)&ReturnThirdArg39,
-    (TriStreamDispatchFn)&ReturnThirdArg38,
-    (TriStreamDispatchFn)&ReturnThirdArg37,
-    (TriStreamDispatchFn)&ReturnThirdArg36,
-    (TriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
-    (TriStreamDispatchFn)&DrawQuadrupledTriStream,
-    (TriStreamDispatchFn)&DrawQuintupledTriStream,
-    (TriStreamDispatchFn)&DrawSextupledTriStream,
-    (TriStreamDispatchFn)&ReturnThirdArg30,
-    (TriStreamDispatchFn)&ReturnThirdArg29,
-    (TriStreamDispatchFn)&ReturnThirdArg28,
-    (TriStreamDispatchFn)&ReturnThirdArg27,
-    (TriStreamDispatchFn)&ReturnThirdArg26,
-    (TriStreamDispatchFn)&DrawUnrolledDoubledTriStream,
-    (TriStreamDispatchFn)&DrawUnrolledDescendingTriStream,
-    (TriStreamDispatchFn)&DrawDoubledTriStream,
-    (TriStreamDispatchFn)&DrawAscendingTriStream,
-    (TriStreamDispatchFn)&ReturnThirdArg20,
-    (TriStreamDispatchFn)&ReturnThirdArg19,
-    (TriStreamDispatchFn)&ReturnThirdArg18,
-    (TriStreamDispatchFn)&ReturnThirdArg17,
-    (TriStreamDispatchFn)&ReturnThirdArg16,
-    (TriStreamDispatchFn)&DrawUnrolledTripledSmallTriStream,
-    (TriStreamDispatchFn)&DrawSparseTriStream,
-    (TriStreamDispatchFn)&DrawAlternatingTriStream,
-    (TriStreamDispatchFn)&DrawTripledTriStream,
-    (TriStreamDispatchFn)&ReturnThirdArg10,
-    (TriStreamDispatchFn)&ReturnThirdArg9,
-    (TriStreamDispatchFn)&ReturnThirdArg8,
-    (TriStreamDispatchFn)&ReturnThirdArg7,
-    (TriStreamDispatchFn)&ReturnThirdArg6
+/* The shape index-stream tables. */
+ShapeStreamFn g_shapeTriangleStreamFns[36] = {
+    (ShapeStreamFn)&DrawUnrolledDoubledTriStream,
+    (ShapeStreamFn)&DrawUnrolledTripledSmallTriStream2,
+    (ShapeStreamFn)&DrawQuadrupledTriStream2,
+    (ShapeStreamFn)&DrawQuintupledTriStream2,
+    (ShapeStreamFn)&ReturnThirdArg40,
+    (ShapeStreamFn)&ReturnThirdArg39,
+    (ShapeStreamFn)&ReturnThirdArg38,
+    (ShapeStreamFn)&ReturnThirdArg37,
+    (ShapeStreamFn)&ReturnThirdArg36,
+    (ShapeStreamFn)&DrawUnrolledTripledSmallTriStream,
+    (ShapeStreamFn)&DrawQuadrupledTriStream,
+    (ShapeStreamFn)&DrawQuintupledTriStream,
+    (ShapeStreamFn)&DrawSextupledTriStream,
+    (ShapeStreamFn)&ReturnThirdArg30,
+    (ShapeStreamFn)&ReturnThirdArg29,
+    (ShapeStreamFn)&ReturnThirdArg28,
+    (ShapeStreamFn)&ReturnThirdArg27,
+    (ShapeStreamFn)&ReturnThirdArg26,
+    (ShapeStreamFn)&DrawUnrolledDoubledTriStream,
+    (ShapeStreamFn)&DrawUnrolledDescendingTriStream,
+    (ShapeStreamFn)&DrawDoubledTriStream,
+    (ShapeStreamFn)&DrawAscendingTriStream,
+    (ShapeStreamFn)&ReturnThirdArg20,
+    (ShapeStreamFn)&ReturnThirdArg19,
+    (ShapeStreamFn)&ReturnThirdArg18,
+    (ShapeStreamFn)&ReturnThirdArg17,
+    (ShapeStreamFn)&ReturnThirdArg16,
+    (ShapeStreamFn)&DrawUnrolledTripledSmallTriStream,
+    (ShapeStreamFn)&DrawSparseTriStream,
+    (ShapeStreamFn)&DrawAlternatingTriStream,
+    (ShapeStreamFn)&DrawTripledTriStream,
+    (ShapeStreamFn)&ReturnThirdArg10,
+    (ShapeStreamFn)&ReturnThirdArg9,
+    (ShapeStreamFn)&ReturnThirdArg8,
+    (ShapeStreamFn)&ReturnThirdArg7,
+    (ShapeStreamFn)&ReturnThirdArg6
 };
 
-/* Real dispatch table (all 36 entries point at already-decompiled, real-
-   named project functions - not fn_/Nop_ placeholders): the Draw*Quad-
-   Stream vertex-format family interleaved with the ReturnThirdArg(2-40)
-   forwarder family, by real switch-case index. Declared
-   confidence: HIGH that this is a genuine function-pointer dispatch table
-   (not a jump table into one function's internal labels, unlike this
-   file's `jumptable_*`-named siblings) - every entry is a distinct whole-
-   function address with no `+0x..` offset. The two real declared C
-   signatures among the target functions are NOT identical:
-   `Draw*QuadStream(GXVtxFmt, s32, u8*) -> void*` (the vertex-format
-   variants) vs `ReturnThirdArg*(s32, s32, void*) -> void*` (the
-   forwarder family) - both are 3 word-sized-argument/pointer-returning
-   shapes (GXVtxFmt is an int-sized enum, u8* and void* share representation),
-   so they're ABI-compatible for one shared table, but this is a genuine
-   signature-mismatch finding, not force-unified: the table's own pointer
-   type below uses the plurality shape (s32, s32, void*) rather than
-   claiming every entry is truly a GXVtxFmt taker. Indexing IS independently
-   confirmed for at least one real caller: game/DrawTripledQuadStream.c's own
-   top comment traces an as-yet-unnamed function at 0x80059f58 doing
-   `lwzx r12, r6, r0` with r6 based on this table's address and
-   `r0 = (mulli(r31,9) + r30 + 0x12) << 2` - i.e. a real 2D (r31,r30)-keyed
-   index into this exact table, confirmed reachable to this table's own
-   DrawTripledQuadStream slot (offset 0x78 = index 30). Other slots'
-   real index values are not yet independently re-derived; "Maybe" naming on
-   the table itself reflects that remaining gap, not doubt that this is a
-   genuine dispatch table. */
-typedef void* (*QuadStreamDispatchFn)(s32, s32, void*);
-
-QuadStreamDispatchFn lbl_8024FF60[36] = {
-    (QuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
-    (QuadStreamDispatchFn)&DrawTripledSmallQuadStream2,
-    (QuadStreamDispatchFn)&DrawQuadrupledQuadStream2,
-    (QuadStreamDispatchFn)&DrawQuintupledQuadStream2,
-    (QuadStreamDispatchFn)&ReturnThirdArg35,
-    (QuadStreamDispatchFn)&ReturnThirdArg34,
-    (QuadStreamDispatchFn)&ReturnThirdArg33,
-    (QuadStreamDispatchFn)&ReturnThirdArg32,
-    (QuadStreamDispatchFn)&ReturnThirdArg31,
-    (QuadStreamDispatchFn)&DrawTripledSmallQuadStream,
-    (QuadStreamDispatchFn)&DrawQuadrupledQuadStream,
-    (QuadStreamDispatchFn)&DrawQuintupledQuadStream,
-    (QuadStreamDispatchFn)&DrawSextupledQuadStream,
-    (QuadStreamDispatchFn)&ReturnThirdArg25,
-    (QuadStreamDispatchFn)&ReturnThirdArg24,
-    (QuadStreamDispatchFn)&ReturnThirdArg23,
-    (QuadStreamDispatchFn)&ReturnThirdArg22,
-    (QuadStreamDispatchFn)&ReturnThirdArg21,
-    (QuadStreamDispatchFn)&DrawUnrolledDoubledQuadStream,
-    (QuadStreamDispatchFn)&DrawDescendingQuadStream,
-    (QuadStreamDispatchFn)&DrawDoubledQuadStream,
-    (QuadStreamDispatchFn)&DrawAscendingQuadStream,
-    (QuadStreamDispatchFn)&ReturnThirdArg15,
-    (QuadStreamDispatchFn)&ReturnThirdArg14,
-    (QuadStreamDispatchFn)&ReturnThirdArg13,
-    (QuadStreamDispatchFn)&ReturnThirdArg12,
-    (QuadStreamDispatchFn)&ReturnThirdArg11,
-    (QuadStreamDispatchFn)&DrawTripledSmallQuadStream,
-    (QuadStreamDispatchFn)&DrawSparseQuadStream,
-    (QuadStreamDispatchFn)&DrawAlternatingQuadStream,
-    (QuadStreamDispatchFn)&DrawTripledQuadStream,
-    (QuadStreamDispatchFn)&ReturnThirdArg5,
-    (QuadStreamDispatchFn)&ReturnThirdArg4,
-    (QuadStreamDispatchFn)&ReturnThirdArg3,
-    (QuadStreamDispatchFn)&ReturnThirdArg2,
-    (QuadStreamDispatchFn)&ReturnThirdArg
+ShapeStreamFn g_shapeQuadStreamFns[36] = {
+    (ShapeStreamFn)&DrawUnrolledDoubledQuadStream,
+    (ShapeStreamFn)&DrawTripledSmallQuadStream2,
+    (ShapeStreamFn)&DrawQuadrupledQuadStream2,
+    (ShapeStreamFn)&DrawQuintupledQuadStream2,
+    (ShapeStreamFn)&ReturnThirdArg35,
+    (ShapeStreamFn)&ReturnThirdArg34,
+    (ShapeStreamFn)&ReturnThirdArg33,
+    (ShapeStreamFn)&ReturnThirdArg32,
+    (ShapeStreamFn)&ReturnThirdArg31,
+    (ShapeStreamFn)&DrawTripledSmallQuadStream,
+    (ShapeStreamFn)&DrawQuadrupledQuadStream,
+    (ShapeStreamFn)&DrawQuintupledQuadStream,
+    (ShapeStreamFn)&DrawSextupledQuadStream,
+    (ShapeStreamFn)&ReturnThirdArg25,
+    (ShapeStreamFn)&ReturnThirdArg24,
+    (ShapeStreamFn)&ReturnThirdArg23,
+    (ShapeStreamFn)&ReturnThirdArg22,
+    (ShapeStreamFn)&ReturnThirdArg21,
+    (ShapeStreamFn)&DrawUnrolledDoubledQuadStream,
+    (ShapeStreamFn)&DrawDescendingQuadStream,
+    (ShapeStreamFn)&DrawDoubledQuadStream,
+    (ShapeStreamFn)&DrawAscendingQuadStream,
+    (ShapeStreamFn)&ReturnThirdArg15,
+    (ShapeStreamFn)&ReturnThirdArg14,
+    (ShapeStreamFn)&ReturnThirdArg13,
+    (ShapeStreamFn)&ReturnThirdArg12,
+    (ShapeStreamFn)&ReturnThirdArg11,
+    (ShapeStreamFn)&DrawTripledSmallQuadStream,
+    (ShapeStreamFn)&DrawSparseQuadStream,
+    (ShapeStreamFn)&DrawAlternatingQuadStream,
+    (ShapeStreamFn)&DrawTripledQuadStream,
+    (ShapeStreamFn)&ReturnThirdArg5,
+    (ShapeStreamFn)&ReturnThirdArg4,
+    (ShapeStreamFn)&ReturnThirdArg3,
+    (ShapeStreamFn)&ReturnThirdArg2,
+    (ShapeStreamFn)&ReturnThirdArg
 };
 
 /* game/WidgetRecords.c's glyph draw modes and 9-slice box cells. */

@@ -3,19 +3,12 @@
 #include "game/BuildAabbCorners.h"
 #include "game/SetChannelMtx.h"
 #include "game/TransformPoint.h"
-#include "game/fn_8002F2F0.h"
-#include "game/fn_800AA834.h"
+#include "game/BlendShapePrimitiveVertices.h"
+#include "game/DrawShapePrimitive.h"
 #include "game/fn_8012C874.h"
 #include "game/DepthSortedDrawList.h"
-
-/* Nop_800AA830's real signature is void(void) (game/Nop_800AA830.c) -
- * this file's own call forwards 3 dead args, the same historical
- * mismatch pattern documented on several sibling files; kept local
- * rather than switching to the shared header. */
 #include "game/Nop_800AA830.h"
 #include "game/SharedConstants.h"
-
- /* was fn_801404E0, now landed - see game/TransformPoint.c */
 
 
 /**
@@ -35,8 +28,8 @@
  * record's own +0x20 field) alongside a parallel array at `arg4+0x20`.
  * Per record (unless `count==1`, which skips the reposition call and
  * just marks it "not culled"): repositions via `BuildAabbCorners`/
- * `fn_8012C874`, and if not culled (`!= -1`), calls `fn_8002F2F0` to get
- * a texture/draw handle, then dispatches on the record's own flag word
+ * `fn_8012C874`, and if not culled (`!= -1`), calls `BlendShapePrimitiveVertices` to get
+ * its blended vertex buffer, then dispatches on the record's own flag word
  * (`+0xC`): bit 2 -> computes the midpoint of the record's 2 stored
  * 3-float points (`+0x0..+0x8` and `+0x10..+0x18`, confirmed via the
  * `psq_l`/`ps_add`/`ps_mul`/`kHalf`(=0.5) sequence - a genuine
@@ -44,7 +37,7 @@
  * paired-single instructions exactly) then a direction vector from that midpoint to
  * `ctx+0x110` via `TransformPoint` (3-arg, same fix as `SetChannelMtxMirrored`
  * above) before calling `AddDepthSortedDraw`; bit 3 -> `Nop_800AA830`; else ->
- * `fn_800AA834`. Every processed record's own min/max corners (fields
+ * `DrawShapePrimitiveWithVertices`. Every processed record's own min/max corners (fields
  * +0x0/+0x4/+0x8 vs +0x10/+0x14/+0x18) are folded into a running
  * axis-aligned bounding box at `arg1+0x20..+0x34`. Real logic/call-order/
  * field-offsets 100% confirmed via m2c + direct disasm; the paired-single
@@ -53,7 +46,7 @@
  * `-use_lmw_stmw on` (see its `configure.py` Object() line) to get
  * retail's inline `stmw`/`lmw` prologue/epilogue instead of a
  * `bl _savegpr_17`/`_restgpr_17` runtime-helper call, and `flags` must be
- * read AFTER the `fn_8002F2F0` call (not before) to match retail's real
+ * read AFTER the `BlendShapePrimitiveVertices` call (not before) to match retail's real
  * evaluation order - reading it first forces it into a callee-saved
  * register to survive the call, where retail's disasm shows the `lhz`
  * coming after the `bl`, letting it live in a caller-saved one instead.
@@ -71,7 +64,7 @@
 void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 *corners, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
     u8 *item = (u8 *) arg3 + 0x20;
-    s32 arg28 = *(s32 *) ((u8 *) record + 0xC);
+    u8 *vertexBuffer = *(u8 **) ((u8 *) record + 0xC);
     u8 *item2 = (u8 *) arg4 + 0x20;
     s32 strideMul = *(s32 *) ((u8 *) record + 0x10);
     s32 i;
@@ -101,7 +94,7 @@ void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *a
         }
 
         if (handle != -1) {
-            s32 drawHandle = fn_8002F2F0(arg28, item, item2, posScale);
+            void *vertices = BlendShapePrimitiveVertices(vertexBuffer, item, item2, posScale);
             u16 flags = *(u16 *) (item + 0xC);
 
             if (flags & 4) {
@@ -132,11 +125,11 @@ void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *a
                     }
                 }
                 TransformPoint(mid, mid, (u8 *) ctx + 0x110);
-                AddDepthSortedDraw(*(DepthSortedDrawList **) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
+                AddDepthSortedDraw(*(DepthSortedDrawList **) ((u8 *) ctx + 0x154), arg2, item, vertices, farg0);
             } else if (flags & 8) {
-                Nop_800AA830(arg2, item, drawHandle);
+                Nop_800AA830(arg2, item, vertices);
             } else {
-                fn_800AA834(arg2, item, drawHandle);
+                DrawShapePrimitiveWithVertices(arg2, item, vertices);
             }
 
             if (*(f32 *) ((u8 *) bbox + 0x20) > *(f32 *) (item + 0x0)) {
@@ -159,7 +152,7 @@ void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *a
             }
         }
 
-        arg28 += strideMul * *(u16 *) (item + 0x1C);
+        vertexBuffer += strideMul * *(u16 *) (item + 0x1C);
         item += *(s32 *) (item + 0x20);
         item2 += *(s32 *) (item2 + 0x20);
     }
@@ -181,7 +174,7 @@ void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *a
  * universal per-item requirement. The ps_ midpoint math section matches
  * byte-identically again (same asm block reused verbatim). Same 2 fixes
  * as its twin above (`-use_lmw_stmw on` in configure.py, `flags` read
- * after the `fn_8002F2F0` call not before); remaining gap is the same
+ * after the `BlendShapePrimitiveVertices` call not before); remaining gap is the same
  * CSE/LICM class - `ctx+0x110` (used once inside the loop) still gets
  * hoisted into a persistent register by our compile where retail
  * recomputes it fresh at the use site - not chased further.
@@ -189,7 +182,7 @@ void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *a
 void FlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
     u8 *item = (u8 *) arg3 + 0x20;
-    s32 arg28 = *(s32 *) ((u8 *) record + 0xC);
+    u8 *vertexBuffer = *(u8 **) ((u8 *) record + 0xC);
     u8 *item2 = (u8 *) arg4 + 0x20;
     s32 strideMul = *(s32 *) ((u8 *) record + 0x10);
     s32 i;
@@ -204,7 +197,7 @@ void FlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, v
     SetChannelMtxMirrored(0, (f32 (*)[4]) ((u8 *) ctx + 0xD0), *(s32 *) ((u8 *) arg2 + 0x10) & 0x10000000);
 
     for (i = 0; i < *(u16 *) ((u8 *) arg3 + 0xE); i++) {
-        s32 drawHandle = fn_8002F2F0(arg28, item, item2, posScale);
+        void *vertices = BlendShapePrimitiveVertices(vertexBuffer, item, item2, posScale);
         u16 flags = *(u16 *) (item + 0xC);
 
         if (flags & 4) {
@@ -230,11 +223,11 @@ void FlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, v
                 }
             }
             TransformPoint(mid, mid, (u8 *) ctx + 0x110);
-            AddDepthSortedDraw(*(DepthSortedDrawList **) ((u8 *) ctx + 0x154), arg2, item, drawHandle, farg0);
+            AddDepthSortedDraw(*(DepthSortedDrawList **) ((u8 *) ctx + 0x154), arg2, item, vertices, farg0);
         } else if (flags & 8) {
-            Nop_800AA830(arg2, item, drawHandle);
+            Nop_800AA830(arg2, item, vertices);
         } else {
-            fn_800AA834(arg2, item, drawHandle);
+            DrawShapePrimitiveWithVertices(arg2, item, vertices);
         }
 
         if (*(f32 *) ((u8 *) bbox + 0x20) > *(f32 *) (item + 0x0)) {
@@ -256,7 +249,7 @@ void FlushRenderSlotItemsStatic(void *ctx, void *bbox, void *arg2, void *arg3, v
             *(f32 *) ((u8 *) bbox + 0x34) = *(f32 *) (item + 0x18);
         }
 
-        arg28 += strideMul * *(u16 *) (item + 0x1C);
+        vertexBuffer += strideMul * *(u16 *) (item + 0x1C);
         item += *(s32 *) (item + 0x20);
         item2 += *(s32 *) (item2 + 0x20);
     }

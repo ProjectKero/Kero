@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/BuildAabbCorners.h"
+#include "game/BlendShapePrimitiveVertices.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ClipFocusSegmentToBox.h"
 #include "game/CollisionNode.h"
@@ -19,12 +20,10 @@
 #include "game/ShapeRecord.h"
 #include "game/SkinShapePrimitive.h"
 #include "game/TransformPoint.h"
-#include "game/fn_8002F2F0.h"
-#include "game/fn_800AA834.h"
 #include "game/fn_8012BDC0.h"
 #include "game/fn_8012C5C4.h"
 #include "game/fn_8012C874.h"
-#include "game/sweep_data/fn_800AAB1C.h"
+#include "game/DrawShapePrimitive.h"
 
 /* Retail inlines BuildNodeViewCorners into both particle draws, past the
  * default inline size limit. */
@@ -114,16 +113,16 @@ static inline void QueueParticleItem(SceneView *view, CollisionNode *node, Parti
                 if (kNodeBoundsEmptyMin == boundsMin->z) {
                     fn_8012C5C4(node, boundsMin, boundsMax);
                 }
-                AddDepthSortedDrawNoHandle(view->drawStream, boundsMin->z, node, item);
+                AddDepthSortedDrawNoVertices(view->drawStream, boundsMin->z, node, item);
             }
             if (item->drawFlags & PARTICLE_ITEM_AT_MAX_Z) {
                 if (kNodeBoundsEmptyMax == boundsMax->z) {
                     fn_8012C5C4(node, boundsMin, boundsMax);
                 }
-                AddDepthSortedDrawNoHandle(view->drawStream, boundsMax->z, node, item);
+                AddDepthSortedDrawNoVertices(view->drawStream, boundsMax->z, node, item);
             }
         } else {
-            AddDepthSortedDrawNoHandle(view->drawStream, centre->z, node, item);
+            AddDepthSortedDrawNoVertices(view->drawStream, centre->z, node, item);
         }
     }
 }
@@ -188,23 +187,23 @@ static inline BOOL BoxInView(SceneView *view, Vec *min, Vec *max, Vec *corners) 
  * other drawn straight away (loading the node's matrix first if
  * `*mtxLoaded` is not yet set). */
 static inline void DrawMorphPrimitive(SceneView *view, CollisionNode *node, ShapePrimitive *prim,
-                                      ShapePrimitive *target, s32 vertexBuffer, f32 weight, BOOL *mtxLoaded,
+                                      ShapePrimitive *target, void *vertexBuffer, f32 weight, BOOL *mtxLoaded,
                                       Vec *centre) {
-    s32 handle = fn_8002F2F0(vertexBuffer, prim, target, weight);
+    void *vertices = BlendShapePrimitiveVertices(vertexBuffer, prim, target, weight);
 
     if (prim->flags & (SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_FADED)) {
         MidpointVec(centre, &prim->min, &prim->max);
         TransformPoint(centre, centre, view->modelViewMtx);
-        AddDepthSortedDraw(view->drawStream, node, prim, handle, centre->z);
+        AddDepthSortedDraw(view->drawStream, node, prim, vertices, centre->z);
     } else {
         if (!*mtxLoaded) {
             SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
             *mtxLoaded = TRUE;
         }
         if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-            Nop_800AA830(node, prim, handle);
+            Nop_800AA830(node, prim, vertices);
         } else {
-            fn_800AA834(node, prim, handle);
+            DrawShapePrimitiveWithVertices(node, prim, vertices);
         }
     }
 }
@@ -227,7 +226,7 @@ s32 DrawMorphShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTa
     ShapePrimitive *prim = &shape->firstPrimitive;
     ShapePrimitive *target = &shapeTable->entries[morph->toShape].shape->firstPrimitive;
     s32 drawn;
-    s32 vertexBuffer = morph->vertexBuffer;
+    u8 *vertexBuffer = morph->vertexBuffer;
     s32 vertexStride = morph->vertexStride;
     BOOL mtxLoaded = FALSE;
     Vec centre;
@@ -300,7 +299,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
     s32 visibility;
     BOOL mvLoaded;
     BOOL mtxLoaded;
-    u32 handle;
+    void *vertices;
     Vec centre;
     Vec plainCentre;
     Vec bounds[2];
@@ -338,7 +337,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
             shape->max.z = shape->max.y = shape->max.x = kNodeBoundsEmptyMax;
             for (j = 0, prim = &shape->firstPrimitive; j < shape->primitiveCount; j++, prim = NextShapePrimitive(prim)) {
                 if (prim->flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
-                    handle = (u32) SkinShapePrimitive(model, slot, prim, bounds);
+                    vertices = SkinShapePrimitive(model, slot, prim, bounds);
                     prim->min.x = bounds[0].x;
                     prim->min.y = bounds[0].y;
                     prim->min.z = bounds[0].z;
@@ -356,13 +355,13 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
                                 mvLoaded = TRUE;
                             }
                             TransformPoint(&centre, &centre, view->modelViewMtx);
-                            AddDepthSortedDrawDepthFirst(view->drawStream, centre.z, node, prim, handle);
+                            AddDepthSortedDrawDepthFirst(view->drawStream, centre.z, node, prim, vertices);
                         } else {
                             if (!mtxLoaded) {
                                 SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
                                 mtxLoaded = TRUE;
                             }
-                            lbl_8029BDB0[((node->unk18[3] & 0x3F) << 1) + ((prim->flags >> 3) & 1)](model, prim, handle);
+                            lbl_8029BDB0[((node->unk18[3] & 0x3F) << 1) + ((prim->flags >> 3) & 1)](model, prim, vertices);
                         }
                         drawn++;
                     }
@@ -377,7 +376,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
                                 mvLoaded = TRUE;
                             }
                             TransformPoint(&plainCentre, &plainCentre, view->modelViewMtx);
-                            AddDepthSortedDrawNoHandle(view->drawStream, plainCentre.z, node, prim);
+                            AddDepthSortedDrawNoVertices(view->drawStream, plainCentre.z, node, prim);
                         } else {
                             if (!mtxLoaded) {
                                 SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
@@ -386,7 +385,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
                             if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
                                 Nop_800AAB18(node, prim);
                             } else {
-                                fn_800AAB1C(node, prim);
+                                DrawShapePrimitive(node, prim);
                             }
                         }
                         drawn++;
@@ -415,12 +414,12 @@ static inline BOOL FaceMeshHidesFocus(CollisionNode *node, ShapeRecord *mesh, s3
  * queued depth-sorted at its centre, any other drawn straight away through
  * the node's lbl_8024FBD0 handler (loading the node's matrix first if
  * `*mtxLoaded` is not yet set). */
-static inline void DrawShapePrimitive(SceneView *view, CollisionNode *node, ShapePrimitive *prim,
-                                      BOOL *mtxLoaded, Vec *centre) {
+static inline void SubmitShapePrimitive(SceneView *view, CollisionNode *node, ShapePrimitive *prim,
+                                        BOOL *mtxLoaded, Vec *centre) {
     if (prim->flags & (SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_FADED)) {
         MidpointVec(centre, &prim->min, &prim->max);
         TransformPoint(centre, centre, view->modelViewMtx);
-        AddDepthSortedDrawNoHandle(view->drawStream, centre->z, node, prim);
+        AddDepthSortedDrawNoVertices(view->drawStream, centre->z, node, prim);
     } else {
         if (!*mtxLoaded) {
             SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
@@ -486,7 +485,7 @@ s32 DrawShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, 
                         prim->flags |= SHAPE_PRIMITIVE_FADED;
                     }
                 }
-                DrawShapePrimitive(view, node, prim, &mtxLoaded, &centre);
+                SubmitShapePrimitive(view, node, prim, &mtxLoaded, &centre);
                 drawn++;
             }
         }
@@ -509,7 +508,7 @@ s32 DrawShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, 
                         prim->flags |= SHAPE_PRIMITIVE_FADED;
                     }
                 }
-                DrawShapePrimitive(view, node, prim, &mtxLoaded, &centre);
+                SubmitShapePrimitive(view, node, prim, &mtxLoaded, &centre);
                 drawn++;
             }
         }
