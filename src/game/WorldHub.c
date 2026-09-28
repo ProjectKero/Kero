@@ -1747,7 +1747,6 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8004484C
  * @note Size: 0x328
- * @note Match: 98.15% (fuzzy)
  *
  * Draws the displayed world's course list (switching to the target world
  * halfway through a carousel turn), slid in from the right as the planet
@@ -1766,8 +1765,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 
     slideX = 322.0f * (1.0f - GetHermiteWeight01(state->orientationBlend));
     world = &state->worldSlots[state->currentWorldIndex];
-    blend = state->worldTransitionBlend;
-    if (0.0f != blend) {
+    if (0.0f != (blend = state->worldTransitionBlend)) {
         f32 progress = fabsf(blend);
 
         if (progress >= 0.5f) {
@@ -1785,8 +1783,10 @@ void DrawWorldHubCourseList(WorldHubState *state) {
         SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
         FlushChannelState();
 
-        for (i = 0, y = 0; i < world->courseCount; y += 0x38, i++) {
+        for (i = 0; i < world->courseCount; i++) {
             s32 character = world->courses[i].characterId;
+
+            y = i * 0x38;
 
             DrawQuadOffsetXY(&g_worldHubCourseListRects[0], 1, slideX, y);
             if (character > 1 &&
@@ -1805,8 +1805,8 @@ void DrawWorldHubCourseList(WorldHubState *state) {
         }
 
         SetFontAtlas(0);
-        for (i = 0, y = 0x3E; i < world->courseCount; y += 0x38, i++) {
-            DrawTextLine(slideX + 0x1BF, y, 0x12, ((char **) g_characterNameTable[GetLanguage()])[world->courses[i].characterId], -1);
+        for (i = 0; i < world->courseCount; i++) {
+            DrawTextLine(slideX + 0x1BF, i * 0x38 + 0x3E, 0x12, ((char **) g_characterNameTable[GetLanguage()])[world->courses[i].characterId], -1);
         }
     }
 
