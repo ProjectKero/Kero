@@ -179,8 +179,10 @@ typedef struct {
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c/
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
  *    `list[-2]` pair) and by game/fn_80085054.c (from a `lbl_80169560`
- *    lookup table indexed by a save-slot-derived value); reset to 0xFF/0xFF
- *    by game/WorldHubStateInit.c. No confirmed reader.
+ *    lookup table indexed by a save-slot-derived value); reset to -1/-1
+ *    (none) by game/WorldHubStateInit.c and game/CharacterSelectState.c.
+ *    Read by PickAttractModeKinds (game/AttractMode.c), which treats a
+ *    negative value as unset.
  *  - flags: a big-endian u16 flags field; bit 0 is a "started"/cursor-state
  *    flag toggled by game/CharacterSelectState.c's own D-pad up/down
  *    handling; bit 0x4 is OR'd in by
@@ -216,8 +218,8 @@ typedef struct LevelTransitionParams {
     u8 playerCount;                       /* +0x02 */
     u8 field3;                            /* +0x03 */
     LevelTransitionPlayerRecord players[4]; /* +0x04 */
-    u8 mode0;                             /* +0x94 */
-    u8 mode1;                             /* +0x95 */
+    s8 mode0;                             /* +0x94 */
+    s8 mode1;                             /* +0x95 */
     u16 flags;                            /* +0x96 */
     s32 time[4];                          /* +0x98 */
     s8 rank[4];                           /* +0xA8 - -1 means no rank */

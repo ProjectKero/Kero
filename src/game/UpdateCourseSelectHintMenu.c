@@ -28,7 +28,7 @@
  * @note Size: 0x114
  * @note Match: 84.99% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-1 handler (lbl_8016850C[3+1]) -
+ * GAME_STATE_WORLD_HUB (3)'s substep-1 handler (phase 1) -
  * was fn_800463D4. One-time phase-entry setup opens a 4-line hint/message
  * box widget via `SetupHelpPopupWidget(7, 0, GetResourceSlot(9))` (kind 7: see
  * game/SetupHelpPopupWidget.c's own already-decompiled kind switch - box position

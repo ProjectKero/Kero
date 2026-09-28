@@ -2,7 +2,8 @@
 #define GAME_GETTEXTURECACHESLOT_H
 
 #include <dolphin/types.h>
+#include "game/DrawItemListSetup.h"
 
-void *GetTextureCacheSlot(void *base, s32 index);
+DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index);
 
 #endif

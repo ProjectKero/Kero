@@ -47,7 +47,6 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/CharacterSelectState.h"
 
-/* still-unclaimed neighbor - real 5-arg signature confirmed via this call site only */
 extern const f32 lbl_8029E540; /* 0.5 */
 extern const f32 lbl_8029E54C; /* 1.0 */
 
@@ -384,7 +383,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 80.10% (fuzzy)
+ * @note Match: 80.11% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -440,8 +439,8 @@ void InitCharacterSelectState(void) {
     }
 
     SetSyncDvdRead();
-    g_levelTransitionParams.mode0 = 0xFF; /* real store is a byte -1, not a word - see game/ActorEventHandlerCluster_8002A358.c's own +0x94/+0x95 field notes */
-    g_levelTransitionParams.mode1 = 0xFF;
+    g_levelTransitionParams.mode0 = -1;
+    g_levelTransitionParams.mode1 = -1;
     g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {

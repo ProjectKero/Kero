@@ -35,88 +35,59 @@
 #include "game/GetNodePrimitiveTextureId.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/ResolvedCourseHandle.h"
-
+#include "game/RenderSlotExtraData.h"
 #include "game/ScreenFadeOverlay.h"
-extern const f32 lbl_8029D390; /* 0.0 */
-extern const f32 lbl_8029D384; /* 1.0 */
-extern const f32 lbl_8029D3AC; /* 3.14159274 = pi - fixed initial Y-axis rotation angle for the primary spawned planet actor (the SAME angle as lbl_80168548[0], carousel slot 0's own position - see game/UpdateCourseSelectSelection.c's own struct-level writeup) */
-extern const f32 lbl_8029D3A0;
-extern const f32 lbl_8029D3DC;
-extern const f32 lbl_8029D380; /* 1.5 */
-extern const f32 lbl_8029D400; /* 0.01 */
-extern const f32 lbl_8029D3E0; /* 2.5 */
-extern const f32 lbl_8029D3F8; /* 1.2 */
-extern const f32 lbl_8029D3FC; /* -4.5 */
-
-/* real 5-arg signature confirmed via game/CharacterSelectState.c's own direct call site */
-/* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local/* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via SwitchAnimChannel on success */
-/* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/CharacterSelectState.h"
 #include "game/Actor.h"
 
+extern const f32 lbl_8029D390; /* 0.0 */
+extern const f32 lbl_8029D384; /* 1.0 */
+extern const f32 lbl_8029D3AC; /* pi: the first model's Y rotation, carousel slot 0's angle */
+extern const f32 lbl_8029D3A0; /* 0.1 */
+extern const f32 lbl_8029D3DC; /* 255.0 */
+extern const f32 lbl_8029D3E4; /* 20.0 */
+extern const f32 lbl_8029D380; /* 1.5 */
+extern const f32 lbl_8029D400; /* 0.01 */
+extern const f32 lbl_8029D3E0; /* 2.5 */
+extern const f32 lbl_8029D3F8; /* 1.2 */
+extern const f32 lbl_8029D3FC; /* -4.5 */
+
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 81.36% (fuzzy)
+ * @note Match: 99.72% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s real init. Allocates+zeroes the 0x230-byte
- * WorldHubState blob, resets the scene/font atlases (same
- * shell as game/CharacterSelectState.c's own Init), preloads this screen's
- * asset tables via fn_800AD458, then does the REAL 3D CAROUSEL SETUP:
+ * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
+ * resets the scene and font atlases, preloads the state's asset table
+ * (fn_800AD458), then spawns the hub's model nodes:
  *
- * 1) Spawns/configures a PRIMARY planet actor via
- *    fn_800ABFE0(scene, g_courseSelectModels, g_courseSelectModels[1]) and builds
- *    its own Y-axis rotation submatrix by calling
- *    game/BuildRotationMatrices.c's own `RotYToMtx44(mtx, pi)` - a REAL
- *    Mtx44 rotation-matrix build (Mtx44Identity + SinCosPoly), copying the
- *    resulting 9-float 3x3 submatrix into the actor's own render-transform
- *    fields (+0x44..+0x64). This is concrete evidence this screen's
- *    rotating carousel is a genuine 3D transform, not a 2D color/sprite
- *    effect (contrast with GAME_STATE_CHARACTER_SELECT's own ruled-out
- *    "carousel" field, see include/game/CharacterSelectState.h).
- * 2) Spawns one further planet actor per entry in `g_resolvedCourseHandle`'s
- *    own per-course template array (`templates`, bounded by its own
- *    `courseCount` field - see include/game/ResolvedCourseHandle.h), again
- *    via fn_800ABFE0 - each one gets its OWN fixed
- *    (x,y,z) position (template +8/+0xc/+0x10) AND its own fixed Y-axis
- *    rotation submatrix built the SAME way from the template's own +0x14
- *    angle. This is the real per-planet carousel placement: every visible
- *    planet actor independently carries a real Mtx-based world position +
- *    orientation, not a shared 2D sprite sheet. See
- *    game/UpdateCourseSelectSelection.c for how ONE specific render
- *    slot (`g_renderSlotHandleTable[2]`, the current-selection highlight slot) later
- *    gets its own rotation submatrix smoothly re-blended between
- *    `lbl_80168548`'s 5 real 72-degree-apart carousel-slot angles as the
- *    player switches worlds.
- * 3) Loads this screen's own DVD asset table entry, unpacking 5 of its 6
- *    message-texture-cache slots (same FlushTextureCacheEntry
- *    shell as game/CharacterSelectState.c's own Init), then 2 more
- *    GetTextureCacheSlot lookups (gated on g_renderSlotHandleTable[1]/[0x1D] being
- *    non-NULL) that reset/cache a couple of message-channel slot fields -
- *    real call shape confirmed via disasm, exact field semantics kept as
- *    raw offset casts (flagged, not guessed).
- * 4) Shows every FUV object the save slot has switched on (the same
- *    per-object rule as ToggleFuvObject).
- * 5) The usual level-transition-params reset, ambient-sound-channel/BGM/SE
- *    volume restore, and grow/fade-state task registration tail shared
- *    with several other menu-screen Init functions in this project.
+ * 1) g_courseSelectModels[0] at the origin, turned pi around Y
+ *    (RotYToMtx44), kept in state->field0x1C and render slot 0x18F.
+ * 2) One node per g_resolvedCourseHandle.templates entry, placed and
+ *    turned by its template (subtype, flags, event index, render slot,
+ *    position, Y angle).
  *
- * NonMatching: real control flow, the real RotYToMtx44 rotation-matrix
- * calls and their confirmed field mapping/per-template-entry data, and
- * every call target/global reference confirmed via full disasm cross-
- * check; a handful of sub-object (`actor->0x74`) fields and the savedata
- * scan's own array identity are raw offset casts, flagged honestly rather
- * than guessed. Not byte-tuned against retail (honest first-cut landing,
- * same bar as game/UpdateVsArenaSetupState.c).
+ * It then fades in render slot 1's texture, caches render slot 0x1D's
+ * texture slot, unpacks the map-select asset into 5 of the 6 texCache
+ * entries (texCache[1] is left alone), places the camera, shows every FUV
+ * object the save slot has switched on (the same per-object rule as
+ * ToggleFuvObject), and starts the fade-in.
+ *
+ * NonMatching: register numbering only (the FUV loop's counter and table
+ * cursor swap r26/r27; the fade tail's temporaries differ).
  */
 void InitWorldHubState(void) {
     Scene *scene = g_scene;
     WorldHubState *state;
-    void *primaryActor;
     s32 i;
+    s32 sizeOut;
+    AlignedMtx44 firstMtx;
+    AlignedMtx44 rotMtx;
+    u8 *asset;
+    CourseTemplateEntry *tmpl;
 
     ResetScene(scene);
     SetTaskManagerSlot(0, GetResourceSlot(1));
@@ -124,187 +95,146 @@ void InitWorldHubState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    state = (WorldHubState *) Z_Malloc(sizeof(WorldHubState));
-    g_selectScreenState.courseSelect = state;
+    g_selectScreenState.courseSelect = Z_Malloc(sizeof(WorldHubState));
+    state = g_selectScreenState.courseSelect;
     memset(state, 0, sizeof(WorldHubState));
     state->phase = 0;
     SetDvdReadMode(1);
 
     fn_800AD458(scene, g_stateAssetTable, FALSE, NULL);
 
-    primaryActor = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name);
-    state->field0x1C = primaryActor;
-    if (primaryActor != NULL) {
-        u8 *a = (u8 *) primaryActor;
-        Mtx44 rotMtx;
-        u8 *sub;
+    if ((state->field0x1C = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
+        CollisionNode *node = state->field0x1C;
 
-        *(f32 *) (a + 0x38) = lbl_8029D390;
-        *(f32 *) (a + 0x3c) = lbl_8029D390;
-        *(f32 *) (a + 0x40) = lbl_8029D390;
+        g_renderSlotHandleTable[0x18F] = (s32) node;
+        node->pos.x = lbl_8029D390;
+        node->pos.y = lbl_8029D390;
+        node->pos.z = lbl_8029D390;
 
-        RotYToMtx44(rotMtx, lbl_8029D3AC);
-        *(f32 *) (a + 0x44) = rotMtx[0][0];
-        *(f32 *) (a + 0x48) = rotMtx[0][1];
-        *(f32 *) (a + 0x4c) = rotMtx[0][2];
-        *(f32 *) (a + 0x50) = rotMtx[1][0];
-        *(f32 *) (a + 0x54) = rotMtx[1][1];
-        *(f32 *) (a + 0x58) = rotMtx[1][2];
-        *(f32 *) (a + 0x5c) = rotMtx[2][0];
-        *(f32 *) (a + 0x60) = rotMtx[2][1];
-        *(f32 *) (a + 0x64) = rotMtx[2][2];
+        RotYToMtx44(firstMtx.m, lbl_8029D3AC);
+        node->basisRow0.x = firstMtx.m[0][0];
+        node->basisRow0.y = firstMtx.m[0][1];
+        node->basisRow0.z = firstMtx.m[0][2];
+        node->basisRow1.x = firstMtx.m[1][0];
+        node->basisRow1.y = firstMtx.m[1][1];
+        node->basisRow1.z = firstMtx.m[1][2];
+        node->basisRow2.x = firstMtx.m[2][0];
+        node->basisRow2.y = firstMtx.m[2][1];
+        node->basisRow2.z = firstMtx.m[2][2];
 
-        *(u32 *) (a + 0x10) |= 0x08000000;
-        a[0x17] = 8;
-        sub = *(u8 **) (a + 0x74);
-        *(f32 *) (sub + 0x18) = lbl_8029D390;
-        *(f32 *) (sub + 0x80) = g_courseSelectModels[0].scale;
-        *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
+        node->flags |= COLLISION_NODE_FLAG_ROTATED;
+        node->unk17 = 8;
+        ((RenderSlotExtraData *) node->extraData)->scale = lbl_8029D3E4;
+        ((RenderSlotExtraData *) node->extraData)->modelScale = g_courseSelectModels[0].scale;
+        ((RenderSlotExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
-        SnapActorToGroundHeight(a);
-        SetAnimChannelNodeFlag((Actor *) a, 0, FALSE);
+        SnapActorToGroundHeight(node);
+        SetAnimChannelNodeFlag((Actor *) node, 0, FALSE);
         state->planetActorCount = 1;
     }
 
-    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
-        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
-        ScaledModelAsset *kind = &g_courseSelectModels[tmpl[0]];
-        void *actor = fn_800ABFE0(scene, &kind->msfPath, kind->name);
+    for (i = 0, tmpl = g_resolvedCourseHandle.templates; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
+        CollisionNode *node;
 
-        state->planetActors[i] = actor;
-        if (actor == NULL) {
-            continue;
-        }
-
-        {
-            u8 *a = (u8 *) actor;
-            u8 *sub;
-            Mtx44 rotMtx;
-            u16 slotIndex;
-
-            a[0x17] = tmpl[1];
-            *(u32 *) (a + 0x10) |= *(u16 *) (tmpl + 4);
-            *(s16 *) (a + 0x18) = *(s16 *) (tmpl + 6);
-            if (*(s16 *) (a + 0x18) >= 0) {
-                *(u32 *) (a + 0x10) |= 0x00800000;
+        state->planetActors[i] = node = fn_800ABFE0(scene, &g_courseSelectModels[tmpl->kind].msfPath, g_courseSelectModels[tmpl->kind].name);
+        if (node != NULL) {
+            node->unk17 = tmpl->actorField0x17;
+            node->flags |= tmpl->actorFlags;
+            node->eventIndex = tmpl->actorField0x18;
+            if (node->eventIndex >= 0) {
+                node->flags |= COLLISION_NODE_FLAG_HAS_EVENT;
             }
-
-            slotIndex = *(u16 *) (tmpl + 2);
-            if (slotIndex != 0) {
-                *(u16 *) (a + 0x1a) = (u16) ((*(u16 *) (a + 0x1a) & ~0x3fc0) | ((slotIndex << 6) & 0x3fc0));
-                if (slotIndex <= 0x280) {
-                    g_renderSlotHandleTable[slotIndex - 1] = (s32) a;
+            if (tmpl->packedSlot != 0) {
+                node->renderSlot = tmpl->packedSlot;
+                if (tmpl->packedSlot <= 0x280) {
+                    g_renderSlotHandleTable[tmpl->packedSlot - 1] = (s32) node;
                 }
             }
 
-            sub = *(u8 **) (a + 0x74);
-            *(f32 *) (sub + 0x18) = lbl_8029D384;
-            *(u16 *) (sub + 0x78) = tmpl[0];
-            *(f32 *) (sub + 0x80) = kind->scale;
-            *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
+            ((RenderSlotExtraData *) node->extraData)->scale = lbl_8029D384;
+            ((RenderSlotExtraData *) node->extraData)->modelKind = tmpl->kind;
+            ((RenderSlotExtraData *) node->extraData)->modelScale = g_courseSelectModels[tmpl->kind].scale;
+            ((RenderSlotExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
 
-            RotYToMtx44(rotMtx, *(f32 *) (tmpl + 0x14));
-            *(f32 *) (a + 0x44) = rotMtx[0][0];
-            *(f32 *) (a + 0x48) = rotMtx[0][1];
-            *(f32 *) (a + 0x4c) = rotMtx[0][2];
-            *(f32 *) (a + 0x50) = rotMtx[1][0];
-            *(f32 *) (a + 0x54) = rotMtx[1][1];
-            *(f32 *) (a + 0x58) = rotMtx[1][2];
-            *(f32 *) (a + 0x5c) = rotMtx[2][0];
-            *(f32 *) (a + 0x60) = rotMtx[2][1];
-            *(f32 *) (a + 0x64) = rotMtx[2][2];
+            RotYToMtx44(rotMtx.m, tmpl->yRotation);
+            node->basisRow0.x = rotMtx.m[0][0];
+            node->basisRow0.y = rotMtx.m[0][1];
+            node->basisRow0.z = rotMtx.m[0][2];
+            node->basisRow1.x = rotMtx.m[1][0];
+            node->basisRow1.y = rotMtx.m[1][1];
+            node->basisRow1.z = rotMtx.m[1][2];
+            node->basisRow2.x = rotMtx.m[2][0];
+            node->basisRow2.y = rotMtx.m[2][1];
+            node->basisRow2.z = rotMtx.m[2][2];
 
-            *(f32 *) (a + 0x38) = *(f32 *) (tmpl + 8);
-            *(f32 *) (a + 0x3c) = *(f32 *) (tmpl + 0xc);
-            *(f32 *) (a + 0x40) = *(f32 *) (tmpl + 0x10);
+            node->pos.x = tmpl->x;
+            node->pos.y = tmpl->y;
+            node->pos.z = tmpl->z;
 
-            SnapActorToGroundHeight(a);
-            state->planetActorCount += 1;
+            SnapActorToGroundHeight(node);
+            state->planetActorCount++;
         }
     }
 
-    /* 2 message-texture-cache slot resets gated on 2 specific
-     * g_renderSlotHandleTable handles being non-NULL - real call shape confirmed via
-     * disasm, exact field semantics on the returned slot kept as raw
-     * offset casts (flagged, not guessed). */
-    if (g_renderSlotHandleTable[1] != 0) {
-        s32 idx = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[1], 0);
-        if (idx >= 0) {
-            u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, idx);
-            f32 blend = lbl_8029D384 - lbl_8029D3A0;
-            u8 byteVal = (u8) (s32) (lbl_8029D3DC * blend);
-            *(f32 *) (slot + 0x14) = lbl_8029D3A0;
-            slot[3] = byteVal;
-            slot[0xf] = byteVal;
-            *(u16 *) (slot + 0x1c) |= 0x10;
-            (*(u8 **) (slot + 0x20))[4] = 3;
+    /* The texture cache slot layout is not typed yet: +0x14 is a blend
+     * level, +0x3/+0xF colour bytes, +0x1C flags, +0x20 a sub-record. */
+    if ((CollisionNode *) g_renderSlotHandleTable[1] != NULL) {
+        s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[1], 0);
+
+        if (tex >= 0) {
+            DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
+            s8 shade;
+
+            slot->transparency = lbl_8029D3A0;
+            shade = lbl_8029D3DC * (lbl_8029D384 - slot->transparency);
+            slot->defaultChanColor.rgba.a = shade;
+            slot->color0C.rgba.a = shade;
+            slot->unk1C |= 0x10;
+            slot->items->unk4 = 3;
         }
     }
-    if (g_renderSlotHandleTable[0x1D] != 0) {
-        s32 idx = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x1D], 0);
-        if (idx >= 0) {
-            u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, idx);
+    if ((CollisionNode *) g_renderSlotHandleTable[0x1D] != NULL) {
+        s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x1D], 0);
+
+        if (tex >= 0) {
+            DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
+
             state->msgTexCacheSlot = slot;
-            state->field0x1BC = *(s16 *) (*(u8 **) (slot + 0x20) + 8);
+            state->field0x1BC = slot->items->unk8;
         }
     }
 
-    /* fresh course DVD asset entry, unpack 5 of the 6 message-texture-
-     * cache slots (skipping texCache[1]'s own [off1,off2) byte range
-     * entirely - real, not a bug) -
-     * same shell as game/CharacterSelectState.c's own Init. `g_mapSelCatPath`
-     * is the SAME real address CharacterSelectState.c's own Init loads its
-     * asset table entry from - either a genuinely shared "current menu
-     * screen's own DVD asset slot" global reused across several one-
-     * screen-at-a-time UI states, or a naming collision worth revisiting;
-     * not chased further here since both states are never live at once
-     * regardless. */
-    {
-        s32 sizeOut;
-        u8 *asset;
-        s32 off0, off1, off2, off3, off4, off5;
+    /* The asset starts with a table of section offsets; section N runs up
+     * to section N+1. */
+    lbl_8029C040 = 0;
+    asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
+    if (asset != NULL) {
+        s32 *offsets = (s32 *) asset;
 
-        lbl_8029C040 = 0;
-        asset = (u8 *) LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
-
-        if (asset != NULL) {
-            off0 = *(s32 *) (asset + 4);
-            off1 = *(s32 *) (asset + 8);
-            off2 = *(s32 *) (asset + 0xc);
-            off3 = *(s32 *) (asset + 0x10);
-            off4 = *(s32 *) (asset + 0x14);
-            off5 = *(s32 *) (asset + 0x18);
-            FlushTextureCacheEntry(&state->texCache[0], asset + off0, off1 - off0, 0x530);
-            FlushTextureCacheEntry(&state->texCache[2], asset + off2, off3 - off2, 0x530);
-            FlushTextureCacheEntry(&state->texCache[3], asset + off3, off4 - off3, 0x530);
-            FlushTextureCacheEntry(&state->texCache[4], asset + off4, off5 - off4, 0x530);
-            FlushTextureCacheEntry(&state->texCache[5], asset + off5, *(s32 *) (asset + 0x1c) - off5, 0x530);
-        }
-        state->dvdAssetEntry = asset;
+        FlushTextureCacheEntry(&state->texCache[0], asset + offsets[1], offsets[2] - offsets[1], 0x530);
+        FlushTextureCacheEntry(&state->texCache[2], asset + offsets[3], offsets[4] - offsets[3], 0x530);
+        FlushTextureCacheEntry(&state->texCache[3], asset + offsets[4], offsets[5] - offsets[4], 0x530);
+        FlushTextureCacheEntry(&state->texCache[4], asset + offsets[5], offsets[6] - offsets[5], 0x530);
+        FlushTextureCacheEntry(&state->texCache[5], asset + offsets[6], offsets[7] - offsets[6], 0x530);
     }
+    state->dvdAssetEntry = asset;
     SetSyncDvdRead();
 
-    /* scene->0xC is the same real player/render sub-object
-     * game/fn_800AD458.c's own comment already documents at that offset -
-     * fed here to SetVec3/SetupVec3AddPairedSingle as an f32* / actor pointer. */
-    {
-        u8 *playerObj = (u8 *) scene->activeView;
-        playerObj[0x2f0] = 5;
-        SetVec3((f32 *) playerObj, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
-        SetupVec3AddPairedSingle(playerObj, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
-        SetupWorldHubScene(state, scene);
-    }
+    scene->activeView->status = 5;
+    SetVec3(&scene->activeView->camera.eye.x, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
+    SetupVec3AddPairedSingle(scene->activeView, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
+    SetupWorldHubScene(state, scene);
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {
-        Actor *obj = (Actor *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + i];
+        CollisionNode *obj = (CollisionNode *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + i];
 
         if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << i)) {
             if (i >= 0x1A && i < 0x1D) {
                 s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], i - 0x1A);
 
                 if (tex >= 0 && state->msgTexCacheSlot != NULL) {
-                    *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
-                        *(s16 *) (*(u8 **) ((u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, tex) + 0x20) + 8);
+                    state->msgTexCacheSlot->items->unk8 =
+                        GetTextureCacheSlot(g_renderState.texBindingCache, tex)->items->unk8;
                 }
             } else if (obj != NULL) {
                 obj->flags &= ~FUV_OBJECT_HIDDEN;
@@ -312,8 +242,9 @@ void InitWorldHubState(void) {
         }
     }
 
-    g_levelTransitionParams.mode0 = 0xff;
-    g_levelTransitionParams.mode1 = 0xff;
+    scene->skyDome->depthTest = TRUE;
+    g_levelTransitionParams.mode0 = -1;
+    g_levelTransitionParams.mode1 = -1;
     g_levelTransitionParams.flags = 0;
 
     if (!IsResourceSlotLoaded(8)) {

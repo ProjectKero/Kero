@@ -6,6 +6,7 @@
 #include "game/Movie.h"
 #include "game/GameSystem.h"
 #include "game/TextureCacheEntry.h"
+#include "game/DrawItemListSetup.h"
 #include "game/WidgetRecord.h"
 #include <dolphin/mtx.h>
 #include "game/PadTriggerPopup.h"
@@ -27,6 +28,8 @@ typedef struct WorldHubWorld {
     u8 pad11;
     WorldHubCourseSlot courses[7]; /* 0x12 */
 } WorldHubWorld; /* 0x20 bytes */
+#include "game/CollisionNode.h"
+#include "game/DrawQuad.h"
 
 /* Real per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a
  * planet" world-select screen, confirmed via a real screenshot (a rotating
@@ -60,9 +63,9 @@ typedef struct WorldHubWorld {
  * RE-BUILDS that same 3x3 submatrix every frame during a world-switch
  * transition by hand (inlined SinCosPoly + paired-single ps_merge/ps_neg,
  * matching RotYToMtx44's exact cos/0/-sin / 0/1/0 / sin/0/cos cell layout),
- * blending the Y-axis angle between 2 entries of `lbl_80168548` via
+ * blending the Y-axis angle between 2 entries of `g_worldHubCarouselAngles` via
  * GetHermiteWeight01 - and those angle entries are REAL evenly-spaced
- * carousel positions: `lbl_80168548[0..5]` = {pi, 1.885, 0.6283, -0.6283,
+ * carousel positions: `g_worldHubCarouselAngles[0..5]` = {pi, 1.885, 0.6283, -0.6283,
  * -1.885, -pi} radians, i.e. {180, 108, 36, -36, -108, -180} degrees - 5
  * positions exactly 72 degrees apart around a full circle (the +-180
  * degree entries are the same physical spot mod 2*pi). This IS the real
@@ -72,17 +75,17 @@ typedef struct WorldHubWorld {
  * its new one via a real Hermite-eased Mtx44 rotation, not a 2D sprite
  * swap. */
 typedef struct WorldHubState {
-    u8 phase;         /* 0x00: dispatch index into lbl_8016850C+0xC (3 leading floats at lbl_80168500/lbl_8016850C-0xC are unrelated pooled constants, not part of the table itself). All 8 of substeps 0-7 are now landed (see UpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c); substep 0 (game/UpdateCourseSelectIdle.c, was fn_800464E8) has a CONFIRMED real `return 0xb` path (ground-truth disasm) - since lbl_8016850C[15] has 2 more real entries past index 12 (fn_80044F3C/fn_80044B74 at table indices 13/14 = phase 10/11), this table is a real 12-entry (phase 0-11) dispatch, not the 10-entry (0-9) previously assumed - phases 10/11 are still unclaimed. */
+    u8 phase;         /* 0x00: index into UpdateWorldHubState's substep table (0-11); substep 0 can return 11 */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
     u8 phaseEntered;  /* 0x02: reset to 0 on every phase change; UpdateCourseSelectSelection (substep 7) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
     u8 pendingTransitionKind; /* 0x03: read by UpdateCourseSelectTransitionOut (substep 4) to pick which real GAME_STATE g_nextGameStateIndex becomes once the shared fade-state struct (g_fadeState) finishes fading out: 0->GAME_STATE_LOGO, 1->GAME_STATE_SAVE_SLOT_SELECT, 2->GAME_STATE_SAVE_SCREEN, 4->GAME_STATE_FRONT_END, 5->GAME_STATE_BOTTLE_CAP (value 3 is a real no-op: skips the whole dispatch that call). UPDATED 2026-09-10: rawdiff confirms value 4 is its own explicit `case 4:`, NOT a generic `default:` catch-all - any value >5 falls out of the switch doing nothing (retail's real compiled binary comparison tree has an explicit `bge <exit>` after the `case 5` test that a true `default:` label could never produce). Only value CONFIRMED set within substeps 0-6 is 4, by UpdateCourseSelectHintSubmenu (substep 2)'s own "line 1" choice. UPDATED 2026-09-11: found the real external trigger, game/RequestCourseSelectTransitionOut.c (address 0x80045D9C) - sets pendingTransitionKind to its own `kind` parameter (0-5, whichever the caller passes) and forces phase to 4/phaseEntered to 0, genuinely entering this flow from outside substeps 0-7. UPDATED 2026-09-18: TRUE 100%, real caller found - OpForwardTwoValues23 (game/ActorEventHandlerCluster_80027300.c, 0x80027378), a g_actorEventOpcodeTable 2-value forwarder, so the real values 0/1/2/5 actually get passed in practice remain unconfirmed (depends on that opcode's own argSlots at runtime). */
     u8 pad04[8 - 4];  /* 0x04: unconfirmed */
-    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*lbl_8029D3F0 each Update call and wraps at lbl_8029D3F4 - same accumulator shape as CharacterSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by UpdateCourseSelectPlanetTilt (substep 5/6, was fn_800459BC) as a local 0..lbl_8029D3C8 flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
+    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as CharacterSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by UpdateCourseSelectPlanetTilt (substep 5/6, was fn_800459BC) as a local 0..lbl_8029D3C8 flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
     WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateCourseSelectSelection's phase-entry setup, closed via fn_800BAF34/ToggleRecordFlagAndTeardown/fn_800BA768 */
     PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
     u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
     s32 planetActorCount; /* 0x18: count of successfully-spawned planet actors, incremented once per successful entry in Init's own per-course spawn loop */
-    void *field0x1C;  /* 0x1C: scratch actor pointer used transiently while spawning the primary/first planet actor in Init; real persistent meaning past that point unconfirmed */
+    CollisionNode *field0x1C; /* 0x1C: the first model node Init spawns (g_courseSelectModels[0], also stored at g_renderSlotHandleTable[0x18F]); handed to SetupVec3AddPairedSingle with the active view by Init, ticked via fn_80010F90 by substeps 0-3 */
     void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per g_resolvedCourseHandle.templates entry (bounded by g_resolvedCourseHandle.courseCount, empirically <=6 here since state->pads immediately follows at 0x38) - see include/game/ResolvedCourseHandle.h */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
     s32 overrideTextureId; /* 0x48: when not -1, the texture binding render slot 3's first primitive draws with (SetupWorldHubScene); starts at -1 */
@@ -109,8 +112,8 @@ typedef struct WorldHubState {
     Movie *movie; /* 0x1AC: the video playing, if any; drawn by Update */
     s32 movieIndex; /* 0x1B0: which movie (g_moviePaths index) and subtitle set is playing */
     TextWindowState *textWindow; /* 0x1B4: the video's subtitles, drawn by Update */
-    void *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */
-    s32 field0x1BC;   /* 0x1BC: a small id (sign-extended halfword) copied from msgTexCacheSlot's own +8 field */
+    DrawItemList *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init */
+    s32 field0x1BC;   /* 0x1BC: msgTexCacheSlot->items[0].unk8 (its texture index) as loaded */
     /* 0x1C0-0x1EC: 3 identical 0x10-byte "pulse animation" records (u8
      * phase; pad[3]; f32 timer; f32 threshold; void *actorHandle) -
      * CONFIRMED real shape via substep 0 (game/UpdateCourseSelectIdle.c,
@@ -156,7 +159,7 @@ void InitWorldHubState(void);
 void UpdateWorldHubState(s32 elapsedFrames);
 void ExitWorldHubState(void);
 
-/* Real substep-0 handler (lbl_8016850C[3+0], was fn_800464E8) - the
+/* Real substep-0 handler (phase 0, was fn_800464E8) - the
  * confirmed "idle/browse" phase (see game/UpdateCourseSelectHintMenu.c's
  * own extern comment, which already names substep 0 this way from the
  * hint-menu family's own return-to-idle dispatch). See this function's own
@@ -169,15 +172,12 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
 /* Real substep-7 handler (was fn_800451D4) - the confirmed "look up this
  * world's localized name" AND "pad-driven world/course cursor + smoothed
  * carousel rotation" step. See this file's own struct-level comment and
- * this function's own file for the full writeup. Real signature confirmed
- * via disasm: `pad` is state->planetActors-adjacent PadSlot* coincidentally
- * still live in r4 at the substep dispatch call site (same "coincidentally
- * live argument" class as CharacterSelectState's own phase-handler `heldOr`
- * argument), `dt` is a small pooled elapsed-time constant (lbl_8029D3F0),
- * NOT the real elapsedFrames value. */
+ * this function's own file for the full writeup. Like every substep it is
+ * called with state->pads[0] and one fixed 1/30 s tick (kWorldHubTickSeconds),
+ * once per elapsed frame. */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt);
 
-/* Real substep 1/2/3 handlers (lbl_8016850C[3+1..3]) - a 3-tier hint/
+/* Real substep 1/2/3 handlers (phases 1-3) - a 3-tier hint/
  * tutorial menu tree reachable from this screen (exact real trigger/on-
  * screen text not identified - only the widget plumbing, dispatch values,
  * and shared state fields are confirmed via ground-truth disasm). See
@@ -189,16 +189,16 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt);
 
-/* Real substep-4 handler (lbl_8016850C[3+4]) - the transition-out step
+/* Real substep-4 handler (phase 4) - the transition-out step
  * this hint-menu family funnels into: fades the shared g_fadeState
  * widget, then jumps to a real GAME_STATE based on
  * state->pendingTransitionKind. See this function's own file for the full
  * writeup. */
 s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt);
 
-/* Real substep 5 AND 6 handler (lbl_8016850C[3+5] AND [3+6] both point
- * here) - the confirm ("5") / cancel ("6") planet-tilt animation. See this
- * function's own file for the full writeup, including the real
+/* Real substep 5 AND 6 handler (phases 5 and 6 both point here) - the
+ * confirm ("5") / cancel ("6") planet-tilt animation. See this function's
+ * own file for the full writeup, including the real
  * `orientationBlend` field (+0x5C) and quaternion scratch buffers
  * (+0x60/+0x70/+0x80/+0x90) it introduces. */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt);
@@ -209,6 +209,43 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt);
 void SetupWorldHubScene(WorldHubState *state, struct Scene *scene);
 void DrawWorldHubScene(WorldHubState *state, struct Scene *scene, f32 dt);
 void DrawWorldHubCourseList(WorldHubState *state);
+
+/* Phase 8's substep: always returns -1 (stay in phase 8). */
+s32 fn_800451CC(WorldHubState *state, PadSlot *pad, f32 dt);
+
+/* Phases 9-11's substeps, not decompiled yet. */
+s32 fn_80043EB4(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 fn_80044F3C(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 fn_80044B74(WorldHubState *state, PadSlot *pad, f32 dt);
+
+/* The hub's substep signature; UpdateWorldHubState's table holds one per
+ * phase (0-11). A substep returns the next phase, or a negative value to
+ * stay. */
+typedef s32 (*WorldHubSubstepFn)(WorldHubState *state, PadSlot *pad, f32 dt);
+
+extern const f32 kWorldHubTickSeconds; /* 1/30: the dt every substep is ticked with */
+extern const f32 kWorldHubPulsePeriod; /* 12*pi: pulsePhase wraps here */
+
+/* The camera eye positions UpdateCourseSelectPlanetTilt blends between;
+ * the rest position is also where InitWorldHubState puts the eye. */
+extern Vec g_worldHubCameraRestPos;
+extern Vec g_worldHubCameraTiltPos;
+
+/* The 5 carousel slots' Y angles, 72 degrees apart (pi, 3pi/5, pi/5,
+ * -pi/5, -3pi/5), plus -pi so a blend from the last slot can wrap. */
+extern f32 g_worldHubCarouselAngles[6];
+
+/* Each carousel planet's tilt, radians, about the horizontal axis
+ * perpendicular to its position. */
+extern f32 g_worldHubPlanetTilts[5];
+
+/* The course list's frame behind the prompt, drawn from resource slot 9. */
+extern TexturedRect g_worldHubCourseListPromptRect;
+
+/* The course list's row pieces: [0] the row, [1] the not-yet-cleared
+ * mark, [2]/[3] the character icon strip (characters 0-8, then 9 on),
+ * [4] the cursor. */
+extern TexturedRect g_worldHubCourseListRects[5];
 
 /* The FUV's switchable objects: bit `id` of the save slot's
  * fuvObjectsShown, render slot g_renderSlotHandleTable[0x32 + id]. */

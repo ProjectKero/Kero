@@ -21,7 +21,6 @@
  * disasm") was wrong - fixed to match. */
 /* real 1-arg "notify widget the underlying selection changed" call, confirmed via this file's own disasm */
 
-extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168548[10]` (raw bit patterns - only the first 6 elements are real floats, the last 4 are packed byte pairs used elsewhere) - reinterpreted as f32 here to match this file's own real usage (indexed float loads only ever touch elements 0/4/5, per the wrap-remap logic below). Real values (decoded from the DOL): {pi, 1.885, 0.6283, -0.6283, -1.885, -pi} radians = {180, 108, 36, -36, -108, -180} degrees - 5 REAL carousel positions exactly 72 degrees apart (the +-180 entries are the same physical spot mod 2*pi), confirming a genuine 5-slot circular carousel layout. */
 
 
 /**
@@ -29,7 +28,7 @@ extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_da
  * @note Size: 0x6B8
  * @note Match: 54.54% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-7 handler (lbl_8016850C[3+7], one
+ * GAME_STATE_WORLD_HUB (3)'s substep-7 handler (phase 7, one
  * of the real 10-entry per-frame substep table UpdateWorldHubState
  * dispatches through) - was fn_800451D4. Confirmed real 2 jobs:
  *
@@ -56,13 +55,13 @@ extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_da
  *    (offsets +0x44..+0x64, the SAME 9-float range game/BuildRotationMatrices.c's
  *    own `RotYToMtx44` fills - see that file for the exact cos/0/-sin /
  *    0/1/0 / sin/0/cos cell shape) for the CURRENT eased angle: an angle
- *    blended between `lbl_80168548[kindA]` (currentWorldIndex's own
- *    carousel slot angle) and `lbl_80168548[kindB]` (targetWorldIndex's)
+ *    blended between `g_worldHubCarouselAngles[kindA]` (currentWorldIndex's own
+ *    carousel slot angle) and `g_worldHubCarouselAngles[kindB]` (targetWorldIndex's)
  *    via `GetHermiteWeight01(clamp(fabsf(worldTransitionBlend), 0, 1))`.
  *    kindA/kindB are normally just currentWorldIndex/targetWorldIndex,
  *    with one real special case: transitioning between slot 0 and slot 4
  *    (the 2 ends of the 5-slot circular list) substitutes index 5
- *    (lbl_80168548[5] == -pi, the SAME physical angle as index 0's +pi,
+ *    (g_worldHubCarouselAngles[5] == -pi, the SAME physical angle as index 0's +pi,
  *    just on the other side of the wrap) so the eased blend always turns
  *    the SHORT way around instead of spinning backward through the whole
  *    circle - this is real, deliberate carousel-wrap logic, not a bug.
@@ -113,7 +112,7 @@ extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_da
  *
  * NonMatching: real control flow, every field offset, every pad-bit mask
  * (PAD_BUTTON_A/UP/DOWN/LEFT/RIGHT plus their PAD_SYNTH_STICK_* siblings),
- * and the lbl_80168548 5-slot-carousel-angle table confirmed via full
+ * and the g_worldHubCarouselAngles 5-slot-carousel-angle table confirmed via full
  * ground-truth disasm cross-check; not byte-tuned against retail (honest
  * first-cut landing, same bar as game/UpdateVsArenaSetupState.c).
  *
@@ -211,7 +210,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
                 progress = 1.0f;
             }
             ease = GetHermiteWeight01(progress);
-            angle = lbl_80168548[kindA] + (lbl_80168548[kindB] - lbl_80168548[kindA]) * ease;
+            angle = g_worldHubCarouselAngles[kindA] + (g_worldHubCarouselAngles[kindB] - g_worldHubCarouselAngles[kindA]) * ease;
             SinCosPoly(&outSin, &outCos, angle);
 
             /* real cos/0/-sin / 0/1/0 / sin/0/cos Y-axis rotation submatrix -
@@ -275,7 +274,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
                 progress = 1.0f;
             }
             ease = GetHermiteWeight01(progress);
-            angle = lbl_80168548[kindA] + (lbl_80168548[kindB] - lbl_80168548[kindA]) * ease;
+            angle = g_worldHubCarouselAngles[kindA] + (g_worldHubCarouselAngles[kindB] - g_worldHubCarouselAngles[kindA]) * ease;
             SinCosPoly(&outSin, &outCos, angle);
 
             *(f32 *) (renderSlot + 0x44) = outCos;

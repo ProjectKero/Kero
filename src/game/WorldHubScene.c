@@ -61,18 +61,6 @@ extern const f32 lbl_8029D3D4; /* 322.0f */
 extern const f32 lbl_8029D3D8; /* 2.0f */
 
 
-/* Each carousel planet's tilt, radians, about the horizontal axis
- * perpendicular to its position. */
-extern f32 g_worldHubPlanetTilts[5];
-
-/* The course list's frame behind the prompt, drawn from resource slot 9. */
-extern TexturedRect g_worldHubCourseListPromptRect;
-
-/* The course list's row pieces: [0] the row, [1] the not-yet-cleared
- * mark, [2]/[3] the character icon strip (characters 0-8, then 9 on),
- * [4] the cursor. */
-extern TexturedRect g_worldHubCourseListRects[5];
-
 /* The world hub's render slots: 2 the centre model, 3 and 4 models whose
  * textures it rebinds, 10 the background, and the carousel planets at
  * WORLD_HUB_PLANET_SLOT + world. */

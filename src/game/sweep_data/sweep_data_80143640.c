@@ -143,7 +143,7 @@
       human-player-entered name slots for local multiplayer). REAL
       CONNECTING CODE found (both still undecompiled asm, not yet ported):
       `fn_80043EB4` (0x80043EB4, one of UpdateWorldHubState's own
-      per-frame substep handlers, `lbl_8016850C[12]` - see this file's own
+      per-frame substep handlers, `sWorldHubSubsteps[9]` - see this file's own
       "COURSE-SELECT" writeup below) reads `g_characterNameTable[GetLanguage()]
       [charIndex]` per roster row to build on-screen tournament-bracket
       entries; `DrawScrollingNameBannerPair` (0x800A0318, already extern-declared and called
@@ -252,8 +252,8 @@
        (two back-to-back asset-preload calls via fn_800AD458, second one
        passing g_courseSelectModels = g_stateAssetTable+0x100).
      - UpdateWorldHubState (0x80046A8C) dispatches per-frame via a
-       function-pointer table lbl_8016850C[3..14] (sweep_data_80167448.c
-       lines 1545-1561), indexed by a byte field at the state struct's
+       function-pointer table sWorldHubSubsteps[0..11] (WorldHubStateUpdate.c),
+       indexed by a byte field at the state struct's
        offset 0.
      - UpdateCourseSelectSelection (0x800451D4, size 0x6B8, one of those 12 substep
        handlers) is the real per-language planet name/description lookup -
@@ -267,20 +267,20 @@
        .text:0x84418/0x84558/0x8466c). Its own caller table IS
        lbl_8029BD58 (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler
        table, a completely different dispatch mechanism from this file's own
-       course-select lbl_8016850C table - not one of the sweep files'
+       course-select sWorldHubSubsteps table - not one of the sweep files'
        not-yet-typed dispatch tables as originally guessed here).
      UPDATE 2026-09-05: all of these now have real C source - Init/
      Update/ExitWorldHubState + UpdateCourseSelectSelection landed
      in game/WorldHubStateInit.c/Update.c/Exit.c/UpdateCourseSelectSelection.c,
      and CharacterSelectPickPhase/CharacterSelectConfirmPhase
      landed in game/CharacterSelectState.c - none raw asm any more. 5 of
-     this screen's own remaining lbl_8016850C substep handlers (indices
+     this screen's own remaining sWorldHubSubsteps handlers (indices
      1-6, substeps 5/6 sharing one function) also landed
      (UpdateCourseSelectHintMenu/HintSubmenu/HintCategoryBrowser/
      TransitionOut/PlanetTilt.c). UPDATE 2026-09-05: the last remaining
      substep, 0 (genuine inlined paired-single math), also landed as
      game/UpdateCourseSelectIdle.c (was fn_800464E8) - all 12
-     lbl_8016850C[3..14] table slots now have a real C-source identity
+     sWorldHubSubsteps[0..11] table slots now have a real C-source identity
      (phases 8-11 still just an `extern` name, not independently
      decompiled). */
 

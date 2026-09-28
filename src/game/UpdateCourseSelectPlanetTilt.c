@@ -18,8 +18,6 @@
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 
-extern u32 lbl_80168500[3]; /* see game/WorldHubStateUpdate.c's own extern comment - passed here only as a base pointer to LerpVec3, byte contents not otherwise used in this file */
-extern void *lbl_8016850C[15]; /* see game/WorldHubStateUpdate.c's own extern comment (real backing storage/typedef there) - passed here only as a base pointer to LerpVec3 */
 extern const f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */
 extern const f32 lbl_8029D390; /* 0.0 */
 extern const f32 lbl_8029D39C;
@@ -31,15 +29,14 @@ extern const f32 lbl_8029D3DC;
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
 /* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's RotYToMtx44 and game/UpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
-/* called every frame with (g_scene+0x70, &lbl_80168500, &lbl_8016850C) - real purpose unconfirmed */
 
 /**
  * @note Address: 0x800459BC
  * @note Size: 0x3E0
  * @note Match: 75.00% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep 5 AND 6 handler (lbl_8016850C[3+5]
- * AND [3+6] both point here) - was fn_800459BC. Distinguishes its own 2
+ * GAME_STATE_WORLD_HUB (3)'s substep 5 AND 6 handler (phases 5
+ * and 6 both point here) - was fn_800459BC. Distinguishes its own 2
  * roles by reading `state->phase` directly (not `state->phaseEntered`,
  * which instead drives a LOCAL 0/1/2 sub-state machine within the
  * phase-5 role): phase 5 is the "confirm" tilt-in, phase 6 is the
@@ -200,7 +197,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     QuatSlerp(quat, (f32 *) ((u8 *) state + 0x60), (f32 *) ((u8 *) state + 0x70),
         GetHermiteWeight01(state->orientationBlend));
     fn_80143168((u8 *) actorAmbient + 0xC, quat);
-    LerpVec3(actorAmbient, (void *) lbl_80168500, (void *) lbl_8016850C,
+    LerpVec3(actorAmbient, &g_worldHubCameraRestPos, &g_worldHubCameraTiltPos,
         GetHermiteWeight01(state->orientationBlend));
 
     if (state->field0x4C >= 0 && state->orientationBlend >= lbl_8029D3C8) {

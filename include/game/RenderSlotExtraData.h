@@ -17,7 +17,11 @@ typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
     u8 pad04[0x14];
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
-    u8 pad1C[0x88 - 0x1C];
+    u8 pad1C[0x78 - 0x1C];
+    u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
+    u8 pad7A[0x80 - 0x7A];
+    f32 modelScale;  /* 0x80: the spawning model table row's scale */
+    u8 pad84[0x88 - 0x84];
     Vec prevRootPos; /* 0x88: rootPos when the animation last changed */
     Vec rootPos;     /* 0x94: the skeleton root's translation when last sampled */
     Vec rootDelta;   /* 0xA0: how far the root moved this frame (scaled by the node) */
@@ -37,7 +41,9 @@ typedef struct RenderSlotExtraData {
     u16 unkE2;       /* 0xE2: copied from link->firstTexBindingIndex */
     u8 padE4[0x4];
     f32 unkE8;       /* 0xE8: while positive, every primitive is drawn depth-sorted */
-    u8 padEC[0x94];
+    u8 padEC[0x128 - 0xEC];
+    f32 height;      /* 0x128: the node's extentMax.y - extentMin.y (ResolveCircleOverlapXZ's vertical band) */
+    u8 pad12C[0x180 - 0x12C];
 } RenderSlotExtraData;
 
 /* RenderSlotExtraData.flags */

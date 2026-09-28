@@ -40,9 +40,6 @@
 #include "game/sweep_data/fn_8002F8D8.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80041CD4.h"
-#include "game/sweep_data/fn_80043EB4.h"
-#include "game/sweep_data/fn_80044B74.h"
-#include "game/sweep_data/fn_80044F3C.h"
 #include "game/sweep_data/fn_80047750.h"
 #include "game/sweep_data/fn_8004869C.h"
 #include "game/sweep_data/fn_8004DB6C.h"
@@ -58,14 +55,6 @@
 
 extern void fn_80035650(void);
 extern void InitCtxSubtypeAndAllocExtraData(void);
-extern void fn_800451CC(void);
-extern void UpdateCourseSelectSelection(void);
-extern void UpdateCourseSelectPlanetTilt(void);
-extern void UpdateCourseSelectTransitionOut(void);
-extern void UpdateCourseSelectHintCategoryBrowser(void);
-extern void UpdateCourseSelectHintSubmenu(void);
-extern void UpdateCourseSelectHintMenu(void);
-extern void UpdateCourseSelectIdle(void);
 extern void fn_8004ADBC(void);
 extern void DispatchChampionBallMarker(void);
 extern u8 lbl_8029CC20[];

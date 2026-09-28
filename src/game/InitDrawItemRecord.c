@@ -35,6 +35,6 @@ void InitDrawItemRecord(DrawItemRecord *record) {
  * ground-truth disasm (build/GKREB2/asm/auto_01_8012D4A0_text.s) and
  * byte-diffed IDENTICAL against retail (rawdiff, 2026-09-22).
  */
-void *GetTextureCacheSlot(void *base, s32 index) {
-    return (u8 *) base + index * 0x24 + 0x14;
+DrawItemList *GetTextureCacheSlot(TexBindingCache *cache, s32 index) {
+    return &cache->entries[index];
 }

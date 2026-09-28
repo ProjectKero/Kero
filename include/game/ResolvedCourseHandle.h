@@ -20,9 +20,9 @@
  *    when non-zero AND <= 0x280, ALSO used directly as a 1-based render-
  *    slot index into `g_renderSlotHandleTable` (`g_renderSlotHandleTable[packedSlot - 1] = actor`).
  *  - actorFlags: OR'd into the spawned actor's own +0x10 flags word.
- *  - actorField0x18: copied (as a signed halfword) into the spawned actor's
- *    own +0x18 field; a further +0x800000/+0x00800000 actor flags bit gets
- *    set when this value is >= 0.
+ *  - actorField0x18: copied into the spawned node's own s16 eventIndex
+ *    (+0x18); COLLISION_NODE_FLAG_HAS_EVENT gets set when that is >= 0.
+ *    Stored unsigned here (WorldHubStateInit loads it with lhz).
  *  - x/y/z: the actor's fixed carousel/scene position, copied into the
  *    actor's own +0x38/+0x3c/+0x40 fields.
  *  - yRotation: this entry's fixed Y-axis carousel rotation angle, fed to
@@ -36,7 +36,7 @@ typedef struct CourseTemplateEntry {
     u8 actorField0x17;   /* +0x01 */
     u16 packedSlot;      /* +0x02 */
     u16 actorFlags;      /* +0x04 */
-    s16 actorField0x18;  /* +0x06 */
+    u16 actorField0x18;  /* +0x06 */
     f32 x;               /* +0x08 */
     f32 y;                /* +0x0C */
     f32 z;                /* +0x10 */

@@ -4,10 +4,10 @@
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include "game/WorldHubState.h"
 
-s32 fn_800451CC(void) {
+s32 fn_800451CC(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     return -1;
 
 }
-

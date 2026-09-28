@@ -16,7 +16,7 @@
  * @note Size: 0x124
  * @note Match: 100% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-2 handler (lbl_8016850C[3+2]).
+ * GAME_STATE_WORLD_HUB (3)'s substep-2 handler (phase 2).
  * Near-identical shape to this file's own sibling
  * game/UpdateCourseSelectHintMenu.c (substep 1), reached from THAT
  * substep's own "line 3" choice. One-time phase-entry setup opens a 3-line

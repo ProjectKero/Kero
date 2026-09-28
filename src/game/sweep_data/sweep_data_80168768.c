@@ -1,0 +1,1927 @@
+/* Real relocation-resolved claim of a sub-range of the former
+ * auto_05_80164714_data unclaimed .data span (see
+ * src/game/ActorInitValueHandlers.c / FrontEnd.c /
+ * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
+ * structures independently identified elsewhere in this same
+ * original span - this file covers what's left AROUND those).
+ * Every relocation entry here (`void*` array elements pointing at a
+ * real named function or data symbol, with a real byte addend where
+ * the target is a switch-statement jump table landing mid-function)
+ * is a CONFIRMED real R_PPC_ADDR32 relocation extracted directly
+ * from decomp-toolkit's own auto-generated reference object for this
+ * span (tools/elfutil.py's read_relocations()) - not guessed. Several
+ * `jumptable_*` entries are real switch-jump-tables for functions
+ * not yet ported to C (their case count/targets are a genuine new
+ * data point about those functions' real control flow). Words with
+ * NO relocation are plain data (verified: not a pointer at that
+ * word) - represented as `u32` (portable 32-bit words, correct for
+ * any target endianness) since individual field-level semantics for
+ * this non-pointer data were not recoverable in the time available
+ * (checked for a consistent record stride and for embedded text;
+ * found one real string table - see lbl_80164714 below - but
+ * nothing else - see the per-symbol names/sizes below, which ARE
+ * decomp-toolkit's own real confirmed symbol boundaries, not
+ * arbitrary chunking). Also cross-referenced every symbol name
+ * against the whole existing codebase for an already-known real
+ * type/accessor before finalizing - see individual symbol comments
+ * below where one was found and retyped accordingly.
+ *
+ * Every local `extern void Name(void);` below is a pure address-taking
+ * placeholder for a `(void*)Name` (or `(void*)((u8*)Name + offset)`)
+ * relocation-table entry, never actually called through this
+ * declaration - so it doesn't matter that several of these targets'
+ * real, independently-decompiled signatures elsewhere take real
+ * arguments; only the address is ever used here. Same convention as
+ * game/ActorInitValueHandlers.c's own top comment for the same
+ * pattern. */
+
+#include <dolphin/types.h>
+#include "game/SongBank.h"
+#include "game/WorldHubCourse.h"
+#include "game/DrawQuad.h"
+#include "game/sweep_data/fn_8002F8D8.h"
+#include "game/sweep_data/fn_8003E518.h"
+#include "game/sweep_data/fn_80041CD4.h"
+#include "game/sweep_data/fn_80047750.h"
+#include "game/sweep_data/fn_8004869C.h"
+#include "game/sweep_data/fn_8004DB6C.h"
+#include "game/OpDispatchLevelDataField.h"
+#include "game/OpStartChampionOrStrokePlayPreset.h"
+#include "game/fn_800478EC.h"
+#include "game/fn_8003E43C.h"
+#include "game/LanguageStringTables.h"
+#include "game/MusicTrackTable.h"
+#include "game/sweep_data/sweep_data_80143640.h"
+#include "game/ComboScoreTable.h"
+#include "game/GameState.h"
+#include "game/MovementKindParams.h"
+#include "game/AimReactionTable.h"
+#include "game/LevelTransitionParams.h"
+#include "game/TextLinePair.h"
+#include "game/SetupHelpPopupWidget.h"
+#include "game/DrawFormattedLevelMessage.h"
+#include "game/SaveSlotSelectDraw.h"
+
+#pragma force_active on
+
+extern void fn_80035650(void);
+extern void InitCtxSubtypeAndAllocExtraData(void);
+extern void fn_8004ADBC(void);
+extern void DispatchChampionBallMarker(void);
+extern u8 lbl_8029CC20[];
+extern u8 lbl_8029CC28[];
+extern u8 lbl_8029CC30[];
+extern u8 lbl_8029CC38[];
+extern u8 lbl_8029CC40[];
+extern u8 lbl_8029CC48[];
+extern u8 lbl_8029CC50[];
+extern u8 lbl_8029CC58[];
+extern u8 lbl_8029CC60[];
+extern u8 lbl_8029CC68[];
+extern u8 lbl_8029CC70[];
+extern u8 lbl_8029CC78[];
+extern u8 lbl_8029CC80[];
+extern u8 lbl_8029CC88[];
+extern u8 lbl_8029CC90[];
+extern u8 lbl_8029CC98[];
+extern u8 lbl_8029CCA0[];
+extern u8 lbl_8029CCA8[];
+extern u8 lbl_8029CCB0[];
+extern u8 lbl_8029CCB8[];
+extern u8 lbl_8029CCC0[];
+extern u8 lbl_8029CCC8[];
+extern u8 lbl_8029CCD0[];
+extern u8 lbl_8029CCD8[];
+extern u8 lbl_8029CCE0[];
+extern u8 lbl_8029CCE8[];
+extern u8 lbl_8029CCF0[];
+extern u8 lbl_8029CCF8[];
+extern u8 lbl_8029CD00[];
+extern u8 lbl_8029CD08[];
+extern u8 lbl_8029CD10[];
+extern u8 lbl_8029CD18[];
+extern u8 lbl_8029CD20[];
+extern u8 lbl_8029CD28[];
+extern u8 lbl_8029CD30[];
+extern u8 lbl_8029CD38[];
+extern u8 lbl_8029CD40[];
+extern u8 lbl_8029CD48[];
+extern u8 lbl_8029CD50[];
+extern u8 lbl_8029CD58[];
+extern u8 lbl_8029CD60[];
+extern u8 lbl_8029CD68[];
+extern u8 lbl_8029CD70[];
+extern u8 lbl_8029CD78[];
+extern u8 lbl_8029CD80[];
+extern u8 lbl_8029CD88[];
+extern u8 lbl_8029CD90[];
+extern u8 lbl_8029CD98[];
+extern u8 lbl_8029CDA0[];
+extern u8 lbl_8029CDA8[];
+extern u8 lbl_8029CDB0[];
+extern u8 lbl_8029CDB8[];
+extern u8 lbl_8029CDC0[];
+extern u8 lbl_8029CDC8[];
+extern u8 lbl_8029CDD0[];
+extern u8 lbl_8029CDD8[];
+extern u8 lbl_8029CDE0[];
+extern u8 lbl_8029CDE8[];
+extern u8 lbl_8029CDF0[];
+extern u8 lbl_8029CDF8[];
+extern u8 lbl_8029CE00[];
+extern u8 lbl_8029CE08[];
+extern u8 lbl_8029CE10[];
+extern u8 lbl_8029CE18[];
+extern u8 lbl_8029CE20[];
+extern u8 lbl_8029CE28[];
+extern u8 lbl_8029CE30[];
+extern u8 lbl_8029CE38[];
+extern u8 lbl_8029CE40[];
+extern u8 lbl_8029CE48[];
+extern u8 lbl_8029CE50[];
+extern u8 lbl_8029CE58[];
+extern u8 lbl_8029CE60[];
+extern u8 lbl_8029CE68[];
+extern u8 lbl_8029CE70[];
+extern u8 lbl_8029CE78[];
+extern u8 lbl_8029CE80[];
+extern u8 lbl_8029CE88[];
+extern u8 lbl_8029CE90[];
+extern u8 lbl_8029CE98[];
+extern u8 lbl_8029CEA0[];
+extern u8 lbl_8029CEA8[];
+extern u8 lbl_8029CEB0[];
+extern u8 lbl_8029CEB8[];
+extern u8 lbl_8029CEC0[];
+extern u8 lbl_8029CEC8[];
+extern u8 lbl_8029CED0[];
+extern u8 lbl_8029CED8[];
+extern u8 lbl_8029CEE0[];
+extern u8 lbl_8029CEE8[];
+extern u8 lbl_8029CEF0[];
+extern u8 lbl_8029CEF8[];
+extern u8 lbl_8029CF00[];
+extern u8 lbl_8029CF08[];
+extern u8 lbl_8029CF10[];
+extern u8 lbl_8029CF18[];
+extern u8 lbl_8029CF20[];
+extern u8 lbl_8029CF28[];
+extern u8 lbl_8029CF30[];
+extern u8 lbl_8029CF38[];
+extern u8 lbl_8029CF40[];
+extern u8 lbl_8029CF48[];
+extern u8 lbl_8029CF50[];
+extern u8 lbl_8029CF58[];
+extern u8 lbl_8029CF60[];
+extern u8 lbl_8029CF68[];
+extern u8 lbl_8029CF70[];
+
+
+/* Physically split out of game/sweep_data/sweep_data_80167448.c
+ * (2026-09-24) so game/ActorEventHandlerCluster_8002A358.c could
+ * claim its own jumptable_80167D18 sub-range - see
+ * kero_switch_jumptable_ceiling_is_fixable memory for the general
+ * recipe. Full preamble (#includes/externs) duplicated verbatim
+ * from the original file rather than hand-pruned, since this file
+ * has zero 'static' symbols (confirmed) so there's no
+ * cross-TU-visibility risk from the duplication. */
+
+/* Physically split out of game/sweep_data/sweep_data_80167448_2.c
+ * (2026-09-24, further split) so game/InitCtxSubtypeAndAllocExtraData.c could claim its
+ * own jumptable_801680D8 sub-range - see
+ * kero_switch_jumptable_ceiling_is_fixable memory. Full preamble
+ * duplicated (again) verbatim, same zero-static-symbols reasoning
+ * as the prior split. */
+
+/* Physically split out of game/sweep_data/sweep_data_80167448_3.c so
+ * game/WorldHubStateUpdate.c could own the hub data at
+ * 0x80168500-0x80168768. Preamble duplicated from that file. */
+
+void *jumptable_80168768[16] = {
+    (void*)((u8*)fn_80047750 + 0x174),
+    (void*)((u8*)fn_80047750 + 0x188),
+    (void*)((u8*)fn_80047750 + 0x188),
+    (void*)((u8*)fn_80047750 + 0x188),
+    (void*)((u8*)fn_80047750 + 0x188),
+    (void*)((u8*)fn_80047750 + 0x188),
+    (void*)((u8*)fn_80047750 + 0x188),
+    (void*)((u8*)fn_80047750 + 0x188),
+    (void*)((u8*)fn_80047750 + 0x3c),
+    (void*)((u8*)fn_80047750 + 0x90),
+    (void*)((u8*)fn_80047750 + 0x9c),
+    (void*)((u8*)fn_80047750 + 0xa8),
+    (void*)((u8*)fn_80047750 + 0xfc),
+    (void*)((u8*)fn_80047750 + 0x108),
+    (void*)((u8*)fn_80047750 + 0x114),
+    (void*)((u8*)fn_80047750 + 0x168),
+};
+
+void *jumptable_801687A8[12] = {
+    (void*)((u8*)fn_800478EC + 0x54),
+    (void*)((u8*)fn_800478EC + 0xe4),
+    (void*)((u8*)fn_800478EC + 0xe4),
+    (void*)((u8*)fn_800478EC + 0xe4),
+    (void*)((u8*)fn_800478EC + 0xe4),
+    (void*)((u8*)fn_800478EC + 0xe4),
+    (void*)((u8*)fn_800478EC + 0x60),
+    (void*)((u8*)fn_800478EC + 0x7c),
+    (void*)((u8*)fn_800478EC + 0x88),
+    (void*)((u8*)fn_800478EC + 0xa4),
+    (void*)((u8*)fn_800478EC + 0xc0),
+    (void*)((u8*)fn_800478EC + 0xd4),
+};
+
+void *jumptable_801687D8[7] = {
+    (void*)((u8*)fn_8004869C + 0x78),
+    (void*)((u8*)fn_8004869C + 0x90),
+    (void*)((u8*)fn_8004869C + 0xb4),
+    (void*)((u8*)fn_8004869C + 0xd0),
+    (void*)((u8*)fn_8004869C + 0x358),
+    (void*)((u8*)fn_8004869C + 0xec),
+    (void*)((u8*)fn_8004869C + 0x104),
+};
+
+u32 gap_05_801687F4_data[3] = {
+    0x00000000, 0x00000000, 0x00000000,
+};
+
+u32 lbl_80168800[16] = {
+    0x3f74d068, 0xbe95b1c8, 0x00000000, 0x00000000, 0x3e936b90, 0x3f71183b,
+    0xbe31d0c8, 0x00000000, 0x3d4ff434, 0x3e2a0be5, 0x3f7c1c61, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x3f800000,
+};
+
+void *jumptable_80168840[18] = {
+    (void*)((u8*)fn_8004ADBC + 0x58),
+    (void*)((u8*)fn_8004ADBC + 0xd8),
+    (void*)((u8*)fn_8004ADBC + 0x180),
+    (void*)((u8*)fn_8004ADBC + 0x1cc),
+    (void*)((u8*)fn_8004ADBC + 0x2d0),
+    (void*)((u8*)fn_8004ADBC + 0x3c8),
+    (void*)((u8*)fn_8004ADBC + 0x468),
+    (void*)((u8*)fn_8004ADBC + 0xa88),
+    (void*)((u8*)fn_8004ADBC + 0xa88),
+    (void*)((u8*)fn_8004ADBC + 0x59c),
+    (void*)((u8*)fn_8004ADBC + 0x6c0),
+    (void*)((u8*)fn_8004ADBC + 0x744),
+    (void*)((u8*)fn_8004ADBC + 0x7ac),
+    (void*)((u8*)fn_8004ADBC + 0x7b8),
+    (void*)((u8*)fn_8004ADBC + 0x858),
+    (void*)((u8*)fn_8004ADBC + 0x8ec),
+    (void*)((u8*)fn_8004ADBC + 0x9ec),
+    (void*)((u8*)fn_8004ADBC + 0x174),
+};
+
+u32 lbl_80168888[7] = {
+    0x3dccccce, 0x3e4cccce, 0x3e99999a, 0x3f19999a, 0x40800000, 0x40822223,
+    0x4099999a,
+};
+
+void *jumptable_801688A4[9] = {
+    (void*)((u8*)DispatchChampionBallMarker + 0x114),
+    (void*)((u8*)DispatchChampionBallMarker + 0x3a0),
+    (void*)((u8*)DispatchChampionBallMarker + 0x3d4),
+    (void*)((u8*)DispatchChampionBallMarker + 0x45c),
+    (void*)((u8*)DispatchChampionBallMarker + 0x51c),
+    (void*)((u8*)DispatchChampionBallMarker + 0x68c),
+    (void*)((u8*)DispatchChampionBallMarker + 0x6c4),
+    (void*)((u8*)DispatchChampionBallMarker + 0x5c),
+    (void*)((u8*)DispatchChampionBallMarker + 0xe4),
+};
+
+u32 lbl_801688C8[4] = {
+    0x00010203, 0x04050607, 0x07060504, 0x03020100,
+};
+
+u32 lbl_801688D8[32] = {
+    0x00000000, 0x00000100, 0x00800000, 0x00800100, 0x00800000, 0x00800100,
+    0x01000000, 0x01000100, 0x01000000, 0x01000100, 0x01800000, 0x01800100,
+    0x01800000, 0x01800100, 0x02000000, 0x02000100, 0x02000000, 0x02000100,
+    0x02800000, 0x02800100, 0x02800000, 0x02800100, 0x03000000, 0x03000100,
+    0x03000000, 0x03000100, 0x03800000, 0x03800100, 0x03800000, 0x03800100,
+    0x04000000, 0x04000100,
+};
+
+u32 lbl_80168958[4] = {
+    0x00000000, 0x00000100, 0x00000200, 0x00000000,
+};
+
+void *jumptable_80168968[10] = {
+    (void*)((u8*)fn_8004DB6C + 0x4c),
+    (void*)((u8*)fn_8004DB6C + 0x168),
+    (void*)((u8*)fn_8004DB6C + 0x29c),
+    (void*)((u8*)fn_8004DB6C + 0x2d0),
+    (void*)((u8*)fn_8004DB6C + 0x318),
+    (void*)((u8*)fn_8004DB6C + 0x380),
+    (void*)((u8*)fn_8004DB6C + 0x3b8),
+    (void*)((u8*)fn_8004DB6C + 0x408),
+    (void*)((u8*)fn_8004DB6C + 0x44c),
+    (void*)((u8*)fn_8004DB6C + 0x514),
+};
+
+PlayerKindPreset lbl_80168990[15] = {
+    {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 3, 0, 0},
+    {{0.2f, 1.1f, 1.0f, 1.05f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    {{0.2f, 0.9f, 1.0f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 1, 0},
+    {{0.2f, 1.0f, 1.0f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 2, 0},
+    {{0.2f, 1.1f, 1.0f, 1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 4, 0, 0},
+    {{0.2f, 1.0f, 1.0f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 1, 0},
+    {{0.2f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 2, 0},
+    {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    {{0.2f, 1.1f, 1.0f, 1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+    {{0.2f, 1.1f, 1.0f, 1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 3, 0},
+    {{0.2f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 2, 0},
+    {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 1, 0},
+    {{0.2f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, 0, 2, 0, 0},
+};
+
+u32 lbl_80168BE8[140] = {
+    0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000,
+    0x00000000, 0x3f7ae148, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000,
+    0x00000000, 0x00000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000,
+    0x00000000, 0x00000000, 0x00000000, 0x3f800000, 0x3f800000, 0x3f800000,
+    0x3f800000, 0x00000000, 0x00000000, 0x00000000, 0x3f800000, 0x3f800000,
+    0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000, 0x3f7d70a4,
+    0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000,
+    0x3f7d70a4, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000,
+    0x00000000, 0x3f828f5c, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000,
+    0x00000000, 0x00000000, 0x3f828f5c, 0x3f800000, 0x3f800000, 0x3f800000,
+    0x00000000, 0x00000000, 0x00000000, 0x3f7ae148, 0x3f800000, 0x3f800000,
+    0x3f800000, 0x00000000, 0x00000000, 0x00000000, 0x3f7ae148, 0x3f800000,
+    0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000, 0x3f800000,
+    0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000,
+    0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000,
+    0x00000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000,
+    0x00000000, 0x00000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000,
+    0x00000000, 0x00000000, 0x00000000, 0x3f800000, 0x3f800000, 0x3f800000,
+    0x3f800000, 0x00000000, 0x00000000, 0x00000000, 0x3f800000, 0x3f800000,
+    0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000, 0x3f800000,
+    0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000, 0x00000000,
+    0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000, 0x00000000,
+    0x00000000, 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000, 0x00000000,
+    0x00000000, 0x00000000,
+};
+
+u32 lbl_80168E18[50] = {
+    0x07c707f3, 0x07d3051e, 0x034502cc, 0x07ba0514, 0x02cc051f, 0x03ea066a,
+    0x07fa0573, 0x032e06a0, 0x07f60838, 0x05120343, 0x06a007f6, 0x08380512,
+    0x034307d7, 0x07b907de, 0x058b02d0, 0x07d707b9, 0x07de058b, 0x02d005d0,
+    0x05cd07d3, 0x04110064, 0x05d005cd, 0x07d30411, 0x006404a1, 0x04a104a1,
+    0x04600064, 0x04880480, 0x07d4045f, 0x006405f4, 0x072907ed, 0x07d90064,
+    0x06020756, 0x07ef07da, 0x006407d6, 0x07da0771, 0x05050064, 0x07d607da,
+    0x07710505, 0x00640809, 0x0827085b, 0x06100064, 0x07de07e3, 0x07c30623,
+    0x00640778, 0x07c907d0, 0x04fd0064, 0x070a071e, 0x0a0c05db, 0x012c0565,
+    0x050507ac, 0x04fd015d,
+};
+
+MovementKindParams lbl_80168EE0[15] = {
+    {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
+    {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
+    {1.28f, 1.252f, 0.7f, 0x0295, 0xFFFF, 0x0258, 0x0279},
+    {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
+    {1.716f, 1.535f, 0.709f, 0x00FA, 0x03F8, 0x0279, 0x0279},
+    {1.318f, 1.29f, 0.711f, 0x0320, 0xFFFF, 0x0258, 0x0279},
+    {1.033f, 1.252f, 0.709f, 0x0146, 0xFFFF, 0x0258, 0x00F1},
+    {1.033f, 1.389f, 0.709f, 0x0141, 0xFFFF, 0x0258, 0x00F1},
+    {1.033f, 1.252f, 0.716f, 0x010A, 0xFFFF, 0x0258, 0x00F1},
+    {1.033f, 1.898f, 0.709f, 0x0406, 0xFFFF, 0x0258, 0x00F1},
+    {1.033f, 1.252f, 0.709f, 0x012C, 0xFFFF, 0x0258, 0x00F1},
+    {1.716f, 1.535f, 0.709f, 0x00FA, 0x03F8, 0x0279, 0x0279},
+    {1.033f, 1.389f, 0.709f, 0x0141, 0xFFFF, 0x0258, 0x00F1},
+    {1.716f, 1.535f, 0.709f, 0x00FA, 0x03F8, 0x0279, 0x0279},
+    {1.278f, 1.252f, 0.709f, 0x0320, 0xFFFF, 0x0258, 0x0279},
+};
+
+u32 lbl_8016900C[8] = {
+    0x3f99999a, 0x3f8ccccd, 0x3f866666, 0x3f800000, 0x3f666666, 0x3f4ccccd,
+    0x3f400000, 0x3f333333,
+};
+
+ComboScoreEntry g_comboScoreTable[48] = {
+    {0x00, 0x00, {0, 0, 0, 0, 0, 0}},
+    {0x07, 0x00, {30, 50, 10, 0, 0, 0}},
+    {0x00, 0x00, {100, 50, 10, 0, 0, 0}},
+    {0x03, 0x00, {30, 60, 0, 0, 0, 0}},
+    {0x01, 0x00, {30, 0, 0, 0, 0, 0}},
+    {0x03, 0x00, {30, 10, 0, 0, 0, 0}},
+    {0x03, 0x00, {30, 30, 0, 0, 0, 0}},
+    {0x00, 0x00, {5, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {5, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {5, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {1, 0, 0, 0, 0, 0}},
+    {0x01, 0x00, {30, 0, 0, 0, 0, 0}},
+    {0x01, 0x00, {30, 0, 0, 0, 0, 0}},
+    {0x01, 0x00, {30, 0, 0, 0, 0, 0}},
+    {0x01, 0x00, {50, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {2, -5, 0, 0, 0, 0}},
+    {0x18, 0x07, {-50, -30, -10, 5, 10, 0}},
+    {0x0C, 0x03, {-30, -10, 5, 10, 0, 0}},
+    {0x1C, 0x03, {-10, -5, 10, 30, 50, 0}},
+    {0x00, 0x01, {-30, 0, 0, 0, 0, 0}},
+    {0x00, 0x01, {-30, 0, 0, 0, 0, 0}},
+    {0x01, 0x00, {30, 0, 0, 0, 0, 0}},
+    {0x01, 0x00, {50, 0, 0, 0, 0, 0}},
+    {0x01, 0x00, {30, 0, 0, 0, 0, 0}},
+    {0x3C, 0x03, {-30, -10, 10, 30, 50, 70}},
+    {0x01, 0x00, {0, 0, 0, 0, 0, 0}},
+    {0x00, 0x01, {-30, 0, 0, 0, 0, 0}},
+    {0x00, 0x02, {50, -30, 0, 0, 0, 0}},
+    {0x1E, 0x01, {-30, 30, 50, 70, 100, 0}},
+    {0x00, 0x01, {-30, 0, 0, 0, 0, 0}},
+    {0x03, 0x00, {50, 100, 0, 0, 0, 0}},
+    {0x00, 0x01, {-50, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {5, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {5, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {5, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {5, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {-5, -10, 0, 0, 0, 0}},
+    {0x00, 0x00, {10, 30, 50, 0, 0, 0}},
+    {0x03, 0x00, {70, 30, 0, 0, 0, 0}},
+    {0x00, 0x01, {-30, 0, 0, 0, 0, 0}},
+    {0x1F, 0x00, {10, 30, 50, 100, 200, 0}},
+    {0x00, 0x00, {1, 20, 0, 0, 0, 0}},
+    {0x00, 0x00, {1, 0, 0, 0, 0, 0}},
+    {0x00, 0x01, {-5, 0, 0, 0, 0, 0}},
+    {0x3E, 0x01, {-30, 30, 50, 70, 100, 150}},
+    {0x00, 0x00, {10, 0, 0, 0, 0, 0}},
+    {0x00, 0x00, {10, 50, 100, 0, 0, 0}},
+    {0x00, 0x01, {-50, 0, 0, 0, 0, 0}},
+};
+
+WorldHubCourse g_worldHubCourses[WORLD_HUB_COURSE_COUNT] = {
+    {3, 0x03, 0, 0, 0, {0x08, 0x00, 0x0A, 0x02, 0x09, 0x01, 0x0B, 0x02}},
+    {5, 0x05, 1, 3, 1, {0x15, 0x04, 0x16, 0x02, 0x14, 0x04, 0x17, 0x03}},
+    {7, 0x07, 1, 1, 2, {0x0C, 0x01, 0x0E, 0x00, 0x0D, 0x03, 0x0F, 0x03}},
+    {9, 0x09, 2, 0, 3, {0x0B, 0x05, 0x08, 0x04, 0x0A, 0x03, 0x09, 0x00}},
+    {11, 0x0B, 3, 2, 4, {0x10, 0x05, 0x13, 0x00, 0x11, 0x02, 0x12, 0x02}},
+    {4, 0x04, 5, 4, 5, {0x19, 0x00, 0x18, 0x00, 0x1A, 0x00, 0x1B, 0x03}},
+    {13, 0x0D, 6, 3, 6, {0x14, 0x05, 0x17, 0x01, 0x16, 0x01, 0x15, 0x00}},
+    {10, 0x0A, 6, 1, 7, {0x0F, 0x00, 0x0D, 0x01, 0x0E, 0x04, 0x0C, 0x02}},
+    {8, 0x08, 6, 0, 8, {0x0A, 0x01, 0x09, 0x04, 0x0B, 0x03, 0x08, 0x05}},
+    {15, 0x0F, 7, 4, 9, {0x19, 0x03, 0x18, 0x04, 0x1A, 0x01, 0x1B, 0x02}},
+    {6, 0x06, 10, 2, 10, {0x13, 0x05, 0x12, 0x04, 0x11, 0x01, 0x10, 0x03}},
+    {12, 0x0C, 11, 3, 11, {0x17, 0x04, 0x14, 0x00, 0x15, 0x05, 0x16, 0x05}},
+    {14, 0x0E, 11, 1, 12, {0x0D, 0x00, 0x0F, 0x02, 0x0C, 0x05, 0x0E, 0x03}},
+    {16, 0x10, 11, 2, 13, {0x13, 0x03, 0x12, 0x03, 0x10, 0x01, 0x11, 0x05}},
+    {17, 0xFF, 14, 4, 14, {0x19, 0x05, 0x18, 0x03, 0x1A, 0x05, 0x1B, 0x01}},
+    {4, 0xFF, 15, 1, 15, {0x0F, 0x05, 0x0E, 0x01, 0x0C, 0x00, 0x0D, 0x04}},
+    {10, 0xFF, 16, 3, 16, {0x14, 0x02, 0x15, 0x03, 0x16, 0x00, 0x17, 0x00}},
+    {12, 0xFF, 16, 4, 17, {0x18, 0x00, 0x1B, 0x05, 0x1A, 0x02, 0x19, 0x04}},
+    {17, 0xFF, 18, 2, 18, {0x13, 0x02, 0x10, 0x04, 0x11, 0x00, 0x12, 0x01}},
+    {16, 0xFF, 19, 1, 19, {0x0D, 0x02, 0x0F, 0x04, 0x0E, 0x05, 0x0C, 0x04}},
+    {6, 0xFF, 19, 4, 20, {0x1B, 0x04, 0x18, 0x02, 0x19, 0x02, 0x1A, 0x04}},
+    {8, 0xFF, 19, 3, 21, {0x16, 0x04, 0x14, 0x03, 0x17, 0x05, 0x15, 0x01}},
+    {14, 0xFF, 22, 0, 22, {0x0B, 0x04, 0x0A, 0x05, 0x09, 0x03, 0x08, 0x01}},
+};
+
+u32 lbl_801693E0[5] = {
+    0x00010203, 0x03040405, 0x05060607, 0x07080809, 0x090a0d0e,
+};
+
+s16 lbl_801693F4[20][8] = {
+    {0x00C0, 0x0000, 0x00C1, 0x0000, 0x00C2, 0x0000, 0x00C3, 0x0000},
+    {0x00B2, 0x0000, 0x00B3, 0x0000, 0x00B4, 0x0000, 0x00B5, 0x0000},
+    {0x0050, 0x0000, 0x0051, 0x0000, 0x0052, 0x0000, 0x0053, 0x0000},
+    {0x00A9, 0x0003, 0x00AA, 0x0009, 0x00AB, 0x00FA, 0x00AC, 0x0005},
+    {0x00A9, 0x0003, 0x00AA, 0x0009, 0x00AB, 0x00FA, 0x00AC, 0x0005},
+    {0x009F, 0x0258, 0x00A0, 0x0002, 0x00A1, 0x0007, 0x00A2, 0x0514},
+    {0x009F, 0x0258, 0x00A0, 0x0002, 0x00A1, 0x0007, 0x00A2, 0x0514},
+    {0x0083, 0x0001, 0x0084, 0x0009, 0x0085, 0x0258, 0x0086, 0x03E8},
+    {0x0083, 0x0001, 0x0084, 0x0009, 0x0085, 0x0258, 0x0086, 0x03E8},
+    {0x0096, 0x0006, 0x0097, 0x0008, 0x0098, 0x0190, 0x0099, 0x044C},
+    {0x008D, 0x0007, 0x008E, 0x0000, 0x008F, 0x0028, 0x0090, 0x04B0},
+    {0x0070, 0x001E, 0x0071, 0x0000, 0x0072, 0x055A, 0x0079, 0x0000},
+    {0x0070, 0x001E, 0x0071, 0x0000, 0x0072, 0x055A, 0x0079, 0x0000},
+    {0x0063, 0x0000, 0x0064, 0x0000, 0x0065, 0x0000, 0x0066, 0x0000},
+    {0x0063, 0x0000, 0x0064, 0x0000, 0x0065, 0x0000, 0x0066, 0x0000},
+    {0x007A, 0x0000, 0x007B, 0x0000, 0x007C, 0x0000, 0x007D, 0x0000},
+    {0x007A, 0x0000, 0x007B, 0x0000, 0x007C, 0x0000, 0x007D, 0x0000},
+    {0x0059, 0x0000, 0x005A, 0x0010, 0x005B, 0x0000, 0x005C, 0x0000},
+    {0x0008, 0x0000, 0x0009, 0x0010, 0x000A, 0x0000, 0x000B, 0x0000},
+    {0x0000, 0x0000, 0x0001, 0x0010, 0x0002, 0x0000, 0x0003, 0x0000},
+};
+
+u32 lbl_80169534[8] = {
+    0x011600f2, 0x010100e1, 0x00ca0117, 0x00f20101, 0x00e100ca, 0x011800f3,
+    0x0103017c, 0x017c0000,
+};
+
+u32 lbl_80169554[3] = {
+    0x01190100, 0x010800e3, 0x00db0000,
+};
+
+u8 lbl_80169560[6][2] = {
+    {0, 1}, {0, 2}, {1, 0}, {1, 2}, {2, 0}, {2, 1},
+};
+
+/* ---- formerly game/BannerLocalizedText.c (same retail translation unit) ---- */
+
+/* Real localized 2-line text table, 6 records of 64 bytes each
+ * (.data:0x8016956C-0x801696EC), found via a raw ASCII-string scan of the
+ * former unclaimed auto_05_80164714_data span (no existing decompiled code
+ * references it yet, so the exact runtime consumer is unconfirmed - named
+ * descriptively from its own content). Each record is a real fixed-width
+ * pair: a 32-byte space-padded game-name line followed by a 32-byte
+ * space-padded tagline, both real localized text - CONFIRMED not guessed,
+ * this is the literal retail byte content:
+ *   0: Japanese (Shift-JIS - the string literal below is written as plain
+ *      sequential \xNN byte escapes rather than mixed literal/escaped
+ *      characters, and decoded here verbatim rather than paraphrased):
+ *      "ケロケロキングＤＸ　　　　　　　カエルとばしてカエルイン！　　　"
+ *      - "Kero Kero King DX" (the DX spelled with full-width Latin "ＤＸ",
+ *      not katakana) is the game's real Japanese title and the origin of
+ *      this whole project's own "Kero" nickname; the tagline is "kaeru
+ *      tobashite kaeru in!" ("flick the frog, Frog-in!")
+ *   1: English "Ribbit King" / "Did you Frolf today?"
+ *   2: Spanish "Ribbit King" / "¿Has jugado hoy al Frolf?" (the leading
+ *      "¿" is Latin-1 0xBF, written as \xbf in the string below)
+ *   3-5: "Ribbit King" / "Shot a frog to Frog-In!" - CONFIRMED byte-for-
+ *      byte identical retail content for all 3 remaining language slots
+ *      (French/German/Italian by this project's own established EFIGS
+ *      language order), i.e. these 3 locales genuinely ship an
+ *      untranslated English fallback string here in the real retail ROM -
+ *      not a gap in this port.
+ * Referenced by game/sweep_data/sweep_data_801696EC.c's own
+ * `lbl_801696EC[6]` pointer array (a real relocation-confirmed table of
+ * pointers to these exact 6 records, found the same way). */
+
+
+/* ケロケロキングＤＸ　　　　　　　カエルとばしてカエルイン！　　　 */
+char lbl_8016956C[64] =
+    "\x83P\x83\x8D\x83P\x83\x8D\x83L\x83\x93\x83O\x82" "c\x82w\x81@\x81@\x81@\x81@\x81@"
+    "\x81@\x81@\x83J\x83G\x83\x8B\x82\xC6\x82\xCE\x82\xB5\x82\xC4\x83J\x83G\x83\x8B\x83" "C\x83\x93"
+    "\x81I\x81@\x81@\x81@";
+
+char lbl_801695AC[64] =
+    "Ribbit King                     Did you Frolf today?            ";
+
+char lbl_801695EC[64] =
+    "Ribbit King                     \xbfHas jugado hoy al Frolf?       ";
+
+char lbl_8016962C[64] =
+    "Ribbit King                     Shot a frog to Frog-In!         ";
+
+char lbl_8016966C[64] =
+    "Ribbit King                     Shot a frog to Frog-In!         ";
+
+char lbl_801696AC[64] =
+    "Ribbit King                     Shot a frog to Frog-In!         ";
+
+/* ---- formerly game/sweep_data/sweep_data_801696EC.c (same retail translation unit) ---- */
+
+/* Real relocation-resolved claim of a sub-range of the former
+ * auto_05_80164714_data unclaimed .data span (see
+ * src/game/ActorInitValueHandlers.c / FrontEnd.c /
+ * BannerLocalizedText.c / LanguagePreviewStrings.c for the real
+ * structures independently identified elsewhere in this same
+ * original span - this file covers what's left AROUND those).
+ * Every relocation entry here (`void*` array elements pointing at a
+ * real named function or data symbol, with a real byte addend where
+ * the target is a switch-statement jump table landing mid-function)
+ * is a CONFIRMED real R_PPC_ADDR32 relocation extracted directly
+ * from decomp-toolkit's own auto-generated reference object for this
+ * span (tools/elfutil.py's read_relocations()) - not guessed. Several
+ * `jumptable_*` entries are real switch-jump-tables for functions
+ * not yet ported to C (their case count/targets are a genuine new
+ * data point about those functions' real control flow). Words with
+ * NO relocation are plain data (verified: not a pointer at that
+ * word) - represented as `u32` (portable 32-bit words, correct for
+ * any target endianness) since individual field-level semantics for
+ * this non-pointer data were not recoverable in the time available
+ * (checked for a consistent record stride and for embedded text;
+ * found one real string table - see lbl_80164714 below - but
+ * nothing else - see the per-symbol names/sizes below, which ARE
+ * decomp-toolkit's own real confirmed symbol boundaries, not
+ * arbitrary chunking). Also cross-referenced every symbol name
+ * against the whole existing codebase for an already-known real
+ * type/accessor before finalizing - see individual symbol comments
+ * below where one was found and retyped accordingly. */
+
+
+extern char kOptionsStereoMonoDescJp[];
+extern char kOptionsRumbleDescJp[];
+extern char kOptionsStereoMonoDescEn[];
+extern char kOptionsStereoMonoDescEs[];
+extern char kOptionsRumbleDescEs[];
+extern char kOptionsStereoMonoDescFr[];
+extern char kOptionsRumbleDescFr[];
+extern char kOptionsStereoMonoDescDe[];
+extern char kOptionsRumbleDescDe[];
+extern char kOptionsStereoMonoDescIt[];
+extern char kShopPromptJp[];
+extern char kOptionsBgmVolumeDescJp[];
+extern char kOptionsSfxVolumeDescJp[];
+extern char kChangeReturnPromptJp[];
+extern char kVsRuleTotalScoreDescJp[];
+extern char kVsRuleMostHolesDescJp[];
+extern char kSelectOkReturnPromptJp[];
+extern char kSelectAddRemoveDonePromptJp[];
+extern char kNeedMoreCoinsMsgJp[];
+extern char kInventoryFullMsgJp[];
+extern char kItemGalleryHeaderPromptJp[];
+extern char kItemActionFeedFrogsJp[];
+extern char kItemActionUseItemsJp[];
+extern char kItemActionRemoveFromListJp[];
+extern char kItemActionSwapItemsJp[];
+extern char kItemActionNoItemJp[];
+extern char kFrogActionInUseJp[];
+extern char kFrogActionSwapFrogsJp[];
+extern char kModeDescChampionJp[];
+extern char kModeDescVsArenaJp[];
+extern char kModeDescSuddenDeathJp[];
+extern char kShopPromptEn[];
+extern char kOptionsBgmVolumeDescEn[];
+extern char kOptionsSfxVolumeDescEn[];
+extern char kOptionsRumbleDescEn[];
+extern char kChangeReturnPromptEn[];
+extern char kVsRuleTotalScoreDescEn[];
+extern char kVsRuleMostHolesDescEn[];
+extern char kSelectOkReturnPromptEn[];
+extern char kSelectAddRemoveDonePromptEn[];
+extern char kNeedMoreCoinsMsgEn[];
+extern char kInventoryFullMsgEn[];
+extern char kItemActionFeedFrogsEn[];
+extern char kItemActionUseItemsEn[];
+extern char kItemActionRemoveFromListEn[];
+extern char kItemActionSwapItemsEn[];
+extern char kFrogActionSwapFrogsEn[];
+extern char kModeDescChampionEn[];
+extern char kModeDescVsArenaEn[];
+extern char kModeDescSuddenDeathEn[];
+extern char kShopPromptEs[];
+extern char kOptionsBgmVolumeDescEs[];
+extern char kOptionsSfxVolumeDescEs[];
+extern char kChangeReturnPromptEs[];
+extern char kVsRuleTotalScoreDescEs[];
+extern char kVsRuleMostHolesDescEs[];
+extern char kSelectOkReturnPromptEs[];
+extern char kSelectAddRemoveDonePromptEs[];
+extern char kNeedMoreCoinsMsgEs[];
+extern char kInventoryFullMsgEs[];
+extern char kItemActionFeedFrogsEs[];
+extern char kItemActionUseItemsEs[];
+extern char kItemActionRemoveFromListEs[];
+extern char kItemActionSwapItemsEs[];
+extern char kItemActionNoItemEs[];
+extern char kFrogActionSwapFrogsEs[];
+extern char kModeDescChampionEs[];
+extern char kModeDescVsArenaEs[];
+extern char kModeDescSuddenDeathEs[];
+extern char kShopPromptFr[];
+extern char kOptionsBgmVolumeDescFr[];
+extern char kOptionsSfxVolumeDescFr[];
+extern char kChangeReturnPromptFr[];
+extern char kVsRuleTotalScoreDescFr[];
+extern char kVsRuleMostHolesDescFr[];
+extern char kSelectOkReturnPromptFr[];
+extern char kSelectAddRemoveDonePromptFr[];
+extern char kNeedMoreCoinsMsgFr[];
+extern char kInventoryFullMsgFr[];
+extern char kItemActionFeedFrogsFr[];
+extern char kItemActionUseItemsFr[];
+extern char kItemActionRemoveFromListFr[];
+extern char kItemActionSwapItemsFr[];
+extern char kFrogActionInUseFr[];
+extern char kFrogActionSwapFrogsFr[];
+extern char kModeDescChampionFr[];
+extern char kModeDescVsArenaFr[];
+extern char kModeDescSuddenDeathFr[];
+extern char kShopPromptDe[];
+extern char kOptionsBgmVolumeDescDe[];
+extern char kOptionsSfxVolumeDescDe[];
+extern char kChangeReturnPromptDe[];
+extern char kVsRuleTotalScoreDescDe[];
+extern char kVsRuleMostHolesDescDe[];
+extern char kSelectOkReturnPromptDe[];
+extern char kSelectAddRemoveDonePromptDe[];
+extern char kNeedMoreCoinsMsgDe[];
+extern char kInventoryFullMsgDe[];
+extern char kItemActionFeedFrogsDe[];
+extern char kItemActionUseItemsDe[];
+extern char kItemActionRemoveFromListDe[];
+extern char kItemActionSwapItemsDe[];
+extern char kItemActionNoItemDe[];
+extern char kFrogActionInUseDe[];
+extern char kModeDescChampionDe[];
+extern char kModeDescVsArenaDe[];
+extern char kModeDescSuddenDeathDe[];
+extern char kShopPromptIt[];
+extern char kOptionsBgmVolumeDescIt[];
+extern char kOptionsSfxVolumeDescIt[];
+extern char kOptionsRumbleDescIt[];
+extern char kChangeReturnPromptIt[];
+extern char kVsRuleTotalScoreDescIt[];
+extern char kVsRuleMostHolesDescIt[];
+extern char kSelectOkReturnPromptIt[];
+extern char kSelectAddRemoveDonePromptIt[];
+extern char kNeedMoreCoinsMsgIt[];
+extern char kInventoryFullMsgIt[];
+extern char kItemActionFeedFrogsIt[];
+extern char kItemActionUseItemsIt[];
+extern char kItemActionRemoveFromListIt[];
+extern char kItemActionSwapItemsIt[];
+extern char kItemActionNoItemIt[];
+extern char kFrogActionSwapFrogsIt[];
+extern char kModeDescChampionIt[];
+extern char kModeDescVsArenaIt[];
+extern char kModeDescSuddenDeathIt[];
+extern u8 lbl_8029BC90[];
+extern u8 lbl_8029BC98[];
+extern u8 lbl_8029BCA0[];
+extern u8 lbl_8029BCA8[];
+extern u8 lbl_8029BCB0[];
+extern u8 lbl_8029BCB8[];
+extern u8 lbl_8029D5F0[];
+extern u8 lbl_8029D5F8[];
+extern u8 lbl_8029D600[];
+extern u8 lbl_8029D608[];
+extern u8 lbl_8029D610[];
+extern u8 lbl_8029D618[];
+extern u8 lbl_8029D620[];
+extern u8 lbl_8029D628[];
+extern u8 lbl_8029D630[];
+extern u8 lbl_8029D638[];
+extern u8 lbl_8029D640[];
+extern char lbl_8029D648[];
+extern u8 lbl_8029D64C[];
+extern u8 lbl_8029D654[];
+extern u8 lbl_8029D65C[];
+extern u8 lbl_8029D664[];
+extern u8 lbl_8029D668[];
+extern u8 lbl_8029D670[];
+extern u8 lbl_8029D678[];
+extern u8 lbl_8029D680[];
+extern u8 lbl_8029D688[];
+extern u8 lbl_8029D690[];
+extern u8 lbl_8029D698[];
+extern u8 lbl_8029D6A0[];
+extern u8 lbl_8029D6A8[];
+extern u8 lbl_8029D6B0[];
+extern u8 lbl_8029D6B8[];
+extern u8 lbl_8029D6C0[];
+extern u8 lbl_8029D6C8[];
+extern u8 lbl_8029D6D0[];
+extern u8 lbl_8029D6D8[];
+extern u8 lbl_8029D6E0[];
+extern u8 lbl_8029D6E8[];
+extern u8 lbl_8029D6F0[];
+extern u8 lbl_8029D6F8[];
+extern u8 lbl_8029D700[];
+extern u8 lbl_8029D708[];
+extern u8 lbl_8029D710[];
+extern char lbl_8029D718[];
+extern char lbl_8029D720[];
+extern char lbl_8029D728[];
+extern char lbl_8029D730[];
+extern char lbl_8029D734[];
+extern char lbl_8029D738[];
+extern char lbl_8029D740[];
+extern char lbl_8029D744[];
+extern char lbl_8029D748[];
+extern char lbl_8029D74C[];
+extern char lbl_8029D754[];
+extern u8 lbl_8029D75C[];
+extern u8 lbl_8029D764[];
+extern u8 lbl_8029D76C[];
+extern u8 lbl_8029D774[];
+extern u8 lbl_8029D77C[];
+extern u8 lbl_8029D784[];
+extern u8 lbl_8029D78C[];
+extern u8 lbl_8029D794[];
+extern u8 lbl_8029D79C[];
+extern u8 lbl_8029D7A4[];
+extern u8 lbl_8029D7AC[];
+extern u8 lbl_8029D7BC[];
+extern char kItemActionNoItemEn[];
+extern char kFrogActionInUseEn[];
+extern char kFrogActionInUseEs[];
+extern char kItemActionNoItemFr[];
+extern char kFrogActionInUseIt[];
+extern u8 lbl_8029D7E8[];
+extern u8 lbl_8029D7F0[];
+extern u8 lbl_8029D7F8[];
+
+void *lbl_801696EC[6] = {
+    (void*)lbl_8016956C,
+    (void*)lbl_801695AC,
+    (void*)lbl_801695EC,
+    (void*)lbl_8016962C,
+    (void*)lbl_8016966C,
+    (void*)lbl_801696AC,
+};
+
+/* Real localized "pick a planet" world name+description table:
+ * `lbl_8016977C[6]` (defined further below) is 6 language-slot pointers,
+ * each into one of the 6 five-entry sub-arrays immediately below
+ * (`lbl_80169704`/`80169718`/`8016972C`/`80169740`/`80169754`/`80169768`),
+ * in the same JP/EN/ES/FR/DE/IT order already established by this same
+ * file's own `lbl_801696EC[6]` banner-text table (see
+ * game/BannerLocalizedText.c's doc comment) - CONFIRMED by literal string
+ * content, not guessed. Each 5-entry sub-array is one pointer per WORLD
+ * (not per individual course/hole) - confirmed both by there being
+ * exactly 5 entries per language here, AND independently by
+ * game/NewGameSetup.c's `SeedNewGameRandomOrder`, whose real formula
+ * `lbl_8029C15C[i] = (seed % 5) * 8 + slot` proves the game has EXACTLY
+ * 5 worlds of 8 courses each (5*8=40, matching `g_levelTable`'s own
+ * real 40-entry size exactly).
+ *
+ * Each string is `<name>\r\r<2-3 line flavor text>\0`. The 5 real English
+ * (`lbl_80169718`) world names/blurbs, byte-exact from the retail DOL:
+ *   0: "Ribbetopia" - "A planet covered with a forest of palms. Home to
+ *      many animal species." (thematically the "green" world - see
+ *      game/sweep_data/sweep_data_80167448.c's own `green1..4.db` DVD
+ *      filenames at g_stateAssetTable[8..11])
+ *   1: "Planet Lavatron" - "A rocky planet with lots of hot lava. It can
+ *      be scary. You might run into a ghost." ("fire" world,
+ *      `fire1..4.db` at g_stateAssetTable[12..15])
+ *   2: "Planet Techtron" - "A planet run by machines. It's full of
+ *      buildings and factories." ("city" world, `city1/5/3/4.db` at
+ *      g_stateAssetTable[16..19])
+ *   3: "Planet Frosticle" - "A snowy, icy planet. It's very slippery - a
+ *      tough place to get around." (the "ice" world implied by
+ *      `ic_award.db` at g_stateAssetTable[35] alongside `fr_award.db`
+ *      (fire)/`ct_award.db` (city)/`sp_award.db` (space) - but its
+ *      per-course `.db` DVD filenames were NOT found at the expected
+ *      g_stateAssetTable[20..23] slot: those 4 relocation targets
+ *      (lbl_8029CC30/38/40/48) are addresses PAST the end of every static
+ *      DOL section (checked against the real DOL header's own bss
+ *      address+size field, 0x80190FE0+0x3DBD4 = end 0x801CEBB4, well
+ *      below 0x8029CC30) - i.e. not compile-time string data at all,
+ *      most likely dynamically-allocated runtime/heap addresses; also
+ *      independently confirmed as a
+ *      real in-game planet by the bestiary text in this same source
+ *      file, e.g. "A giant from Planet Frosticle." and "Have you been to
+ *      top of Planet Frosticle's mountain?")
+ *   4: "Hypnotron" - "A galaxy of stars. You may encounter something
+ *      amazing here." ("space" world, `space1..4.db` at
+ *      g_stateAssetTable[24..27])
+ * The Japanese slot 0 (`lbl_80169704[0]` = `lbl_80144580`) is this
+ * project's own earlier-decoded Shift-JIS palm-forest/animal-species
+ * planet description - this table confirms it is world index 0
+ * (Ribbetopia), matching the English text above almost word-for-word.
+ *
+ * Real shape: a genuine JAGGED array-of-pointers-to-arrays, NOT a flat
+ * `[6][5]` - each of the 6 rows below (`lbl_80169704`..`lbl_80169768`)
+ * is its own separately-linked object, and `lbl_8016977C[6]` is a
+ * DISTINCT, separately-linked outer object whose 6 elements are real
+ * stored addresses of those rows (confirmed via dtk's own relocations
+ * against these exact symbols) - collapsing this into one flat `[6][5]`
+ * declaration would drop that real outer indirection object and change
+ * retail's actual byte layout (see this file's own `g_vsSetupStringTableJapanese`
+ * comment below for a real example of a table that LOOKED similarly
+ * mergeable by address alone but turned out to need 6 separate symbols
+ * for a real reason - always verify, don't assume from shape alone). */
+
+char *lbl_80169704[5] = {
+    lbl_80144580,
+    lbl_801445C4,
+    lbl_80144608,
+    lbl_80144650,
+    lbl_80144694,
+};
+
+char *lbl_80169718[5] = {
+    lbl_801446E0,
+    lbl_80144734,
+    lbl_8014479C,
+    lbl_801447F0,
+    lbl_8014484C,
+};
+
+char *lbl_8016972C[5] = {
+    lbl_80144894,
+    lbl_801448E0,
+    lbl_80144944,
+    lbl_80144990,
+    lbl_801449EC,
+};
+
+char *lbl_80169740[5] = {
+    lbl_80144A38,
+    lbl_80144A94,
+    lbl_80144AF0,
+    lbl_80144B4C,
+    lbl_80144B94,
+};
+
+char *lbl_80169754[5] = {
+    lbl_80144BF0,
+    lbl_80144C48,
+    lbl_80144CAC,
+    lbl_80144CFC,
+    lbl_80144D64,
+};
+
+char *lbl_80169768[5] = {
+    lbl_80144DC4,
+    lbl_80144E14,
+    lbl_80144E7C,
+    lbl_80144ED0,
+    lbl_80144F30,
+};
+
+char **lbl_8016977C[6] = {
+    lbl_80169704,
+    lbl_80169718,
+    lbl_8016972C,
+    lbl_80169740,
+    lbl_80169754,
+    lbl_80169768,
+};
+
+/* NPC/opponent roster name table (investigated 2026-09-05, following up a
+ * survey-pass flag on sweep_data_80143640.c's own lbl_80145094 string data -
+ * see that file's own top comment, item 2, for the full string-content
+ * writeup and Japanese-name decode). `g_characterNameTable[6]` below (one entry per
+ * language, JP/EN/ES/FR/DE/IT - the SAME 6-language order as the
+ * neighboring `lbl_8016977C` planet-name table above) is the real "table of
+ * tables": each points at one of these six 20-entry `void*[20]` rows
+ * (g_characterNameTableJapanese JP, g_characterNameTableEnglish EN, g_characterNameTableSpanish ES, g_characterNameTableFrench FR,
+ * g_characterNameTableGerman DE, g_characterNameTableItalian IT). Every row has the IDENTICAL slot
+ * shape: 9 slots (10 in the FR row, which substitutes lbl_8029D640 for
+ * lbl_8029D628 at slot 9) are runtime .bss buffer pointers
+ * (lbl_8029D5F8..lbl_8029D640, 8 bytes apart, past-DOL/no static content -
+ * plausible human-player-entered name buffers for local multiplayer
+ * Champion-mode slots), and the other 11 slots are static localized-name
+ * strings identifying a specific character - some shared byte-for-byte
+ * across every language (proper nouns never translated: "Sparky&Whoosh"/
+ * "Sparky&Whoosh 2"/"Gumbah-Goo" always point at the same English-language
+ * bytes even in the JP/ES/FR/DE/IT rows), others genuinely localized per
+ * row (e.g. "Princess Tippi"/"Prinzessin Tippi"/"Principessa Tippi").
+ * 4 of the 8 confirmed-playable characters' own names reappear here with a
+ * bare " 2" suffix (Pan-Pan 2, Princess Tippi 2, Sir Waddlelot 2,
+ * Sparky&Whoosh 2), alongside wholly NPC-only identities (Pepe Pappy Papoo,
+ * Gumbah-Goo, King Hippity-Hop, Captain Oinka) not present in either
+ * confirmed roster (kero_character_roster_and_trophy_list's 8 playables or
+ * the 15-frog roster). This is a THIRD, distinct roster: NPC/rival
+ * opponent identities layered on top of the playable cast, not a
+ * duplicate of it. CORRECTED 2026-09-18 (was: "a recolor/alternate-
+ * costume convention"): both real confirmed consumers below are
+ * Champion-mode/course-select ONLY (never Character Select, never the
+ * World/Planet-select screen - that's the separate, unrelated
+ * `lbl_8016977C` table) - `ChampionLevelState.c`'s own doc comment
+ * explicitly calls the banner draw "a tournament-bracket 'vs' style
+ * display." **User-confirmed 2026-09-18: the " 2" suffix is a REMATCH
+ * slot** - the same named rival appearing a second time later in the
+ * Champion-mode bracket - **and that rematch appearance also uses a
+ * different costume/model than the rival's first appearance** (so the
+ * earlier "recolor/alternate-costume" guess wasn't wrong about there
+ * being a costume difference, just wrong about WHY: the costume change is
+ * a side effect of it being a rematch encounter, not an independent
+ * palette-swap roster entry in its own right). Still not independently
+ * traced against `fn_80043EB4`'s own full bracket-population logic (still
+ * raw asm) - a good next check if this table is revisited.
+ *
+ * REAL CONNECTING CODE (both sites still raw asm, not yet ported to C):
+ *   - `fn_80043EB4` (0x80043EB4, phase 9 of UpdateWorldHubState's
+ *     per-frame substep table `sWorldHubSubsteps` - see
+ *     sweep_data_80143640.c's own "COURSE-SELECT" writeup) reads
+ *     `g_characterNameTable[GetLanguage()][charIndex]` (confirmed via
+ *     tools/elfutil.py find_address_taken_refs against the whole retail
+ *     .text section - real `lis/addi` pair at 0x80044a90/0x80044a98) once
+ *     per tournament-bracket entry to fetch that entry's localized name.
+ *   - `DrawScrollingNameBannerPair` (0x800A0318, already extern-declared and dispatched from
+ *     game/LevelStateUpdate.c's own state-byte==8 draw case - see that
+ *     file's own comment) does the identical GetLanguage() ->
+ *     g_characterNameTable[lang][idx] lookup TWICE per call (2 real hit addresses,
+ *     0x800a05f4 and 0x800a068c, at 2 different struct-relative indices),
+ *     each result fed into a scrolling-text draw call (0x8009a59c) with its
+ *     own independent float scroll-offset animation - i.e. this draws 2
+ *     simultaneous animated per-language name banners, consistent with a
+ *     Champion-mode "vs" or bracket-progression screen. Neither function
+ *     was ported to C in this pass (DrawScrollingNameBannerPair alone is ~1092 bytes/273
+ *     instructions of scroll-animation float math plus 2 draw-call sites -
+ *     a real future decompile target); this pass's contribution is finding
+ *     the real table shape and both real consumers via a genuine
+ *     project-wide reference scan, not guessing at either.
+ *
+ * `u32 lbl_8016998C[6]` immediately below `g_characterNameTable` is a real,
+ * still-unexplained per-language 4-byte sequence (raw bytes 00 00 06 00 /
+ * 00 06 06 07 / 07 05 05 08 / 00 07 07 04 / 00 05 05 06 / 05 05 ff 00 for
+ * JP/EN/ES/FR/DE/IT respectively) - no accessing code or confirmed
+ * data-relationship was found for it in this pass, so it keeps its generic
+ * name rather than a guessed one. */
+void *g_characterNameTableJapanese[20] = {
+    (void*)lbl_80144F80,
+    (void*)lbl_80144F8C,
+    (void*)lbl_80144F9C,
+    (void*)lbl_80144FA8,
+    (void*)lbl_80144FB4,
+    (void*)lbl_80144FC0,
+    (void*)lbl_80144FCC,
+    (void*)lbl_80144FD8,
+    (void*)lbl_80144FE8,
+    (void*)lbl_8029D5F0,
+    (void*)lbl_80144FFC,
+    (void*)lbl_80145010,
+    (void*)lbl_80145020,
+    (void*)lbl_80145030,
+    (void*)lbl_8014503C,
+    (void*)lbl_8014504C,
+    (void*)lbl_80145058,
+    (void*)lbl_80145068,
+    (void*)lbl_8014507C,
+    (void*)lbl_80145088,
+};
+
+void *g_characterNameTableEnglish[20] = {
+    (void*)lbl_8029D5F8,
+    (void*)lbl_8029D600,
+    (void*)lbl_8029D608,
+    (void*)lbl_8029D610,
+    (void*)lbl_80145094,
+    (void*)lbl_801450A0,
+    (void*)lbl_801450B0,
+    (void*)lbl_8029D618,
+    (void*)lbl_8029D620,
+    (void*)lbl_8029D628,
+    (void*)lbl_801450C4,
+    (void*)lbl_801450D8,
+    (void*)lbl_801450E8,
+    (void*)lbl_801450F8,
+    (void*)lbl_80145108,
+    (void*)lbl_8029D630,
+    (void*)lbl_8029D638,
+    (void*)lbl_80145118,
+    (void*)lbl_80145124,
+    (void*)lbl_80145138,
+};
+
+void *g_characterNameTableSpanish[20] = {
+    (void*)lbl_8029D5F8,
+    (void*)lbl_8029D600,
+    (void*)lbl_8029D608,
+    (void*)lbl_8029D610,
+    (void*)lbl_80145094,
+    (void*)lbl_80145148,
+    (void*)lbl_80145158,
+    (void*)lbl_8029D618,
+    (void*)lbl_8029D620,
+    (void*)lbl_8029D628,
+    (void*)lbl_801450C4,
+    (void*)lbl_801450D8,
+    (void*)lbl_801450E8,
+    (void*)lbl_801450F8,
+    (void*)lbl_80145108,
+    (void*)lbl_8029D630,
+    (void*)lbl_8029D638,
+    (void*)lbl_80145118,
+    (void*)lbl_8014516C,
+    (void*)lbl_8014517C,
+};
+
+void *g_characterNameTableFrench[20] = {
+    (void*)lbl_8029D5F8,
+    (void*)lbl_8029D600,
+    (void*)lbl_8029D608,
+    (void*)lbl_8029D610,
+    (void*)lbl_80145094,
+    (void*)lbl_8014518C,
+    (void*)lbl_8014519C,
+    (void*)lbl_8029D618,
+    (void*)lbl_8029D620,
+    (void*)lbl_8029D640,
+    (void*)lbl_801451B0,
+    (void*)lbl_801451C0,
+    (void*)lbl_801451D0,
+    (void*)lbl_801450F8,
+    (void*)lbl_80145108,
+    (void*)lbl_8029D630,
+    (void*)lbl_8029D638,
+    (void*)lbl_80145118,
+    (void*)lbl_801451E0,
+    (void*)lbl_801451F0,
+};
+
+void *g_characterNameTableGerman[20] = {
+    (void*)lbl_8029D5F8,
+    (void*)lbl_8029D600,
+    (void*)lbl_8029D608,
+    (void*)lbl_8029D610,
+    (void*)lbl_80145094,
+    (void*)lbl_80145200,
+    (void*)lbl_80145214,
+    (void*)lbl_8029D618,
+    (void*)lbl_8029D620,
+    (void*)lbl_8029D628,
+    (void*)lbl_801450C4,
+    (void*)lbl_80145228,
+    (void*)lbl_80145238,
+    (void*)lbl_801450F8,
+    (void*)lbl_80145108,
+    (void*)lbl_8029D630,
+    (void*)lbl_8029D638,
+    (void*)lbl_80145118,
+    (void*)lbl_8014524C,
+    (void*)lbl_80145260,
+};
+
+void *g_characterNameTableItalian[20] = {
+    (void*)lbl_8029D5F8,
+    (void*)lbl_8029D600,
+    (void*)lbl_8029D608,
+    (void*)lbl_8029D610,
+    (void*)lbl_80145094,
+    (void*)lbl_80145270,
+    (void*)lbl_80145280,
+    (void*)lbl_8029D618,
+    (void*)lbl_8029D620,
+    (void*)lbl_8029D628,
+    (void*)lbl_801450C4,
+    (void*)lbl_801450D8,
+    (void*)lbl_801450E8,
+    (void*)lbl_801450F8,
+    (void*)lbl_80145108,
+    (void*)lbl_8029D630,
+    (void*)lbl_8029D638,
+    (void*)lbl_80145118,
+    (void*)lbl_80145294,
+    (void*)lbl_801452A0,
+};
+
+void *g_characterNameTable[6] = {
+    (void*)g_characterNameTableJapanese,
+    (void*)g_characterNameTableEnglish,
+    (void*)g_characterNameTableSpanish,
+    (void*)g_characterNameTableFrench,
+    (void*)g_characterNameTableGerman,
+    (void*)g_characterNameTableItalian,
+};
+
+u32 lbl_8016998C[6] = {
+    0x00000600, 0x00060607, 0x07050508, 0x00070704, 0x00050506, 0x0505ff00,
+};
+
+char *lbl_801699A4[17] = {
+    lbl_801452B0,
+    lbl_80145304,
+    lbl_80145368,
+    lbl_801453D0,
+    lbl_8014540C,
+    lbl_80145444,
+    lbl_80145444,
+    lbl_801454E4,
+    lbl_80145514,
+    lbl_80145554,
+    lbl_801455A0,
+    lbl_801455C0,
+    lbl_80145600,
+    lbl_80145620,
+    lbl_80145654,
+    lbl_801456C0,
+    lbl_80145718,
+};
+
+char *lbl_801699E8[19] = {
+    lbl_80145770,
+    lbl_801457AC,
+    lbl_80145810,
+    lbl_80145898,
+    lbl_80145904,
+    lbl_80145960,
+    lbl_80145960,
+    lbl_80145A8C,
+    lbl_80145AB0,
+    lbl_80145AE4,
+    lbl_80145B34,
+    lbl_80145B64,
+    lbl_80145B84,
+    lbl_80145B94,
+    lbl_80145BD8,
+    lbl_80145C38,
+    lbl_80145C8C,
+    lbl_8029D648,
+    lbl_80145CDC,
+};
+
+char *lbl_80169A34[19] = {
+    lbl_80145D30,
+    lbl_80145D9C,
+    lbl_80145E14,
+    lbl_80145E90,
+    lbl_80145EE8,
+    lbl_80145F48,
+    lbl_80145F48,
+    lbl_80146060,
+    lbl_8014609C,
+    lbl_801460D0,
+    lbl_80146134,
+    lbl_80146148,
+    lbl_80146170,
+    lbl_80146184,
+    lbl_801461BC,
+    lbl_80146238,
+    lbl_801460D0,
+    lbl_8029D648,
+    lbl_80146238,
+};
+
+char *lbl_80169A80[17] = {
+    lbl_801462A8,
+    lbl_80146300,
+    lbl_80146384,
+    lbl_801463F4,
+    lbl_80146450,
+    lbl_801464B4,
+    lbl_801464B4,
+    lbl_801465C0,
+    lbl_80146608,
+    lbl_80146648,
+    lbl_801466B0,
+    lbl_801466C8,
+    lbl_801466FC,
+    lbl_80146714,
+    lbl_8014675C,
+    lbl_801467B0,
+    lbl_80146824,
+};
+
+char *lbl_80169AC4[17] = {
+    lbl_80146888,
+    lbl_801468F4,
+    lbl_8014695C,
+    lbl_801469F0,
+    lbl_80146A50,
+    lbl_80146AD8,
+    lbl_80146AD8,
+    lbl_80146BE8,
+    lbl_80146C2C,
+    lbl_80146C68,
+    lbl_80146CD4,
+    lbl_80146CEC,
+    lbl_80146D0C,
+    lbl_80146D24,
+    lbl_80146D74,
+    lbl_80146DEC,
+    lbl_80146E80,
+};
+
+char *lbl_80169B08[17] = {
+    lbl_80146EE8,
+    lbl_80146F2C,
+    lbl_80146FA0,
+    lbl_80147030,
+    lbl_80147084,
+    lbl_801470DC,
+    lbl_801470DC,
+    lbl_801471B0,
+    lbl_801471F0,
+    lbl_8014721C,
+    lbl_80147278,
+    lbl_80147290,
+    lbl_801472C0,
+    lbl_801472D8,
+    lbl_80147320,
+    lbl_801473A0,
+    lbl_80147404,
+};
+
+char **lbl_80169B4C[6] = {
+    lbl_801699A4,
+    lbl_801699E8,
+    lbl_80169A34,
+    lbl_80169A80,
+    lbl_80169AC4,
+    lbl_80169B08,
+};
+
+char *lbl_80169B64[3] = {
+    (void*)lbl_80147458,
+    (void*)lbl_80147464,
+    (void*)lbl_8029D64C,
+};
+
+char *lbl_80169B70[3] = {
+    (void*)lbl_80147458,
+    (void*)lbl_80147470,
+    (void*)lbl_8029D64C,
+};
+
+char *lbl_80169B7C[3] = {
+    (void*)lbl_80147458,
+    (void*)lbl_8029D654,
+    (void*)lbl_8029D64C,
+};
+
+char *lbl_80169B88[3] = {
+    (void*)lbl_80147498,
+    (void*)lbl_801474A4,
+    (void*)lbl_8029D64C,
+};
+
+char *lbl_80169B94[5] = {
+    (void*)lbl_801474B4,
+    (void*)lbl_801474C8,
+    (void*)lbl_801474E8,
+    (void*)lbl_801474FC,
+    (void*)lbl_8014750C,
+};
+
+char *lbl_80169BA8[3] = {
+    (void*)lbl_80147524,
+    (void*)lbl_80147538,
+    (void*)lbl_8029D64C,
+};
+
+char *lbl_80169BB4[3] = {
+    (void*)lbl_8029D65C,
+    (void*)lbl_8029D664,
+    (void*)lbl_8029D668,
+};
+
+char *lbl_80169BC0[3] = {
+    (void*)lbl_8029D65C,
+    (void*)lbl_8029D670,
+    (void*)lbl_8029D668,
+};
+
+char *lbl_80169BCC[3] = {
+    (void*)lbl_8029D65C,
+    (void*)lbl_8029D678,
+    (void*)lbl_8029D668,
+};
+
+char *lbl_80169BD8[3] = {
+    (void*)lbl_8029D65C,
+    (void*)lbl_8029D680,
+    (void*)lbl_8029D668,
+};
+
+char *lbl_80169BE4[4] = {
+    (void*)lbl_80147568,
+    (void*)lbl_8014757C,
+    (void*)lbl_8014759C,
+    (void*)lbl_801475AC,
+};
+
+char *lbl_80169BF4[3] = {
+    (void*)lbl_801475B8,
+    (void*)lbl_801475C8,
+    (void*)lbl_8029D668,
+};
+
+char *lbl_80169C00[3] = {
+    (void*)lbl_8029D688,
+    (void*)lbl_8029D690,
+    (void*)lbl_8029D698,
+};
+
+char *lbl_80169C0C[3] = {
+    (void*)lbl_8029D688,
+    (void*)lbl_801475DC,
+    (void*)lbl_8029D698,
+};
+
+char *lbl_80169C18[3] = {
+    (void*)lbl_8029D688,
+    (void*)lbl_8029D6A0,
+    (void*)lbl_8029D698,
+};
+
+char *lbl_80169C24[3] = {
+    (void*)lbl_8029D688,
+    (void*)lbl_8029D6A8,
+    (void*)lbl_8029D698,
+};
+
+char *lbl_80169C30[4] = {
+    (void*)lbl_80147604,
+    (void*)lbl_8014761C,
+    (void*)lbl_80147634,
+    (void*)lbl_80147640,
+};
+
+char *lbl_80169C40[3] = {
+    (void*)lbl_8014764C,
+    (void*)lbl_8014765C,
+    (void*)lbl_8029D698,
+};
+
+char *lbl_80169C4C[3] = {
+    (void*)lbl_8029D6B0,
+    (void*)lbl_8029D664,
+    (void*)lbl_8029D6B8,
+};
+
+char *lbl_80169C58[3] = {
+    (void*)lbl_8029D6B0,
+    (void*)lbl_80147670,
+    (void*)lbl_8029D6B8,
+};
+
+char *lbl_80169C64[3] = {
+    (void*)lbl_8029D6B0,
+    (void*)lbl_8029D6C0,
+    (void*)lbl_8029D6B8,
+};
+
+char *lbl_80169C70[3] = {
+    (void*)lbl_8029D6B0,
+    (void*)lbl_80147694,
+    (void*)lbl_8029D6B8,
+};
+
+char *lbl_80169C7C[4] = {
+    (void*)lbl_801476A0,
+    (void*)lbl_801476BC,
+    (void*)lbl_8029D6C8,
+    (void*)lbl_801476D4,
+};
+
+char *lbl_80169C8C[3] = {
+    (void*)lbl_801476E4,
+    (void*)lbl_801476F4,
+    (void*)lbl_8029D6B8,
+};
+
+char *lbl_80169C98[3] = {
+    (void*)lbl_8029D6D0,
+    (void*)lbl_8029D664,
+    (void*)lbl_8029D6D8,
+};
+
+char *lbl_80169CA4[3] = {
+    (void*)lbl_8029D6D0,
+    (void*)lbl_8029D670,
+    (void*)lbl_8029D6D8,
+};
+
+char *lbl_80169CB0[3] = {
+    (void*)lbl_8029D6D0,
+    (void*)lbl_8029D6E0,
+    (void*)lbl_8029D6D8,
+};
+
+char *lbl_80169CBC[3] = {
+    (void*)lbl_8029D6D0,
+    (void*)lbl_8029D6E8,
+    (void*)lbl_8029D6D8,
+};
+
+char *lbl_80169CC8[4] = {
+    (void*)lbl_80147724,
+    (void*)lbl_8014773C,
+    (void*)lbl_80147760,
+    (void*)lbl_80147770,
+};
+
+char *lbl_80169CD8[3] = {
+    (void*)lbl_80147780,
+    (void*)lbl_80147794,
+    (void*)lbl_8029D6D8,
+};
+
+char *lbl_80169CE4[3] = {
+    (void*)lbl_8029D6F0,
+    (void*)lbl_8029D664,
+    (void*)lbl_801477A4,
+};
+
+char *lbl_80169CF0[3] = {
+    (void*)lbl_8029D6F0,
+    (void*)lbl_8029D6F8,
+    (void*)lbl_801477A4,
+};
+
+char *lbl_80169CFC[3] = {
+    (void*)lbl_8029D6F0,
+    (void*)lbl_8029D700,
+    (void*)lbl_801477A4,
+};
+
+char *lbl_80169D08[3] = {
+    (void*)lbl_8029D6F0,
+    (void*)lbl_8029D708,
+    (void*)lbl_801477A4,
+};
+
+char *lbl_80169D14[4] = {
+    (void*)lbl_801477CC,
+    (void*)lbl_801477E4,
+    (void*)lbl_801477FC,
+    (void*)lbl_8029D710,
+};
+
+char *lbl_80169D24[3] = {
+    (void*)lbl_80147808,
+    (void*)lbl_80147818,
+    (void*)lbl_801477A4,
+};
+
+char *lbl_80169D30[4] = {
+    (void*)lbl_8014782C,
+    (void*)lbl_80147838,
+    (void*)lbl_80147844,
+    (void*)lbl_80147850,
+};
+
+char *lbl_80169D40[10] = {
+    (void*)lbl_8014785C,
+    (void*)lbl_80147870,
+    (void*)lbl_80147884,
+    (void*)lbl_80147898,
+    (void*)lbl_801478AC,
+    (void*)lbl_801478C0,
+    (void*)lbl_801478D4,
+    (void*)lbl_801478EC,
+    (void*)lbl_80147908,
+    (void*)lbl_8014791C,
+};
+
+char *lbl_80169D68[10] = {
+    (void*)lbl_80147930,
+    (void*)lbl_80147944,
+    (void*)lbl_80147958,
+    (void*)lbl_8014796C,
+    (void*)lbl_80147984,
+    (void*)lbl_80147998,
+    (void*)lbl_801479B0,
+    (void*)lbl_801479BC,
+    (void*)lbl_801479D0,
+    (void*)lbl_801479E4,
+};
+
+char *lbl_80169D90[6] = {
+    (void*)lbl_801479FC,
+    (void*)lbl_80147A1C,
+    (void*)lbl_80147A30,
+    (void*)lbl_80147A50,
+    (void*)lbl_80147A70,
+    (void*)lbl_80147A7C,
+};
+
+char *lbl_80169DA8[8] = {
+    (void*)lbl_80147A8C,
+    (void*)lbl_80147AA4,
+    (void*)lbl_80147ABC,
+    (void*)lbl_80147AD8,
+    (void*)lbl_80147AF0,
+    (void*)lbl_80147B04,
+    (void*)lbl_80147B14,
+    (void*)lbl_80147B2C,
+};
+
+char **lbl_80169DC8[6] = {
+    (void*)lbl_80169B64,
+    (void*)lbl_80169BB4,
+    (void*)lbl_80169C00,
+    (void*)lbl_80169C4C,
+    (void*)lbl_80169C98,
+    (void*)lbl_80169CE4,
+};
+
+char **lbl_80169DE0[6] = {
+    (void*)lbl_80169B70,
+    (void*)lbl_80169BC0,
+    (void*)lbl_80169C0C,
+    (void*)lbl_80169C58,
+    (void*)lbl_80169CA4,
+    (void*)lbl_80169CF0,
+};
+
+char **lbl_80169DF8[6] = {
+    (void*)lbl_80169B7C,
+    (void*)lbl_80169BCC,
+    (void*)lbl_80169C18,
+    (void*)lbl_80169C64,
+    (void*)lbl_80169CB0,
+    (void*)lbl_80169CFC,
+};
+
+char **lbl_80169E10[6] = {
+    (void*)lbl_8029BC90,
+    (void*)lbl_8029BC98,
+    (void*)lbl_8029BCA0,
+    (void*)lbl_8029BCA8,
+    (void*)lbl_8029BCB0,
+    (void*)lbl_8029BCB8,
+};
+
+char **lbl_80169E28[6] = {
+    (void*)lbl_80169B88,
+    (void*)lbl_80169BD8,
+    (void*)lbl_80169C24,
+    (void*)lbl_80169C70,
+    (void*)lbl_80169CBC,
+    (void*)lbl_80169D08,
+};
+
+char **lbl_80169E40[6] = {
+    (void*)lbl_80169B94,
+    (void*)lbl_80169BE4,
+    (void*)lbl_80169C30,
+    (void*)lbl_80169C7C,
+    (void*)lbl_80169CC8,
+    (void*)lbl_80169D14,
+};
+
+char **lbl_80169E58[6] = {
+    (void*)lbl_80169BA8,
+    (void*)lbl_80169BF4,
+    (void*)lbl_80169C40,
+    (void*)lbl_80169C8C,
+    (void*)lbl_80169CD8,
+    (void*)lbl_80169D24,
+};
+
+char *g_optionsHelpTextEn[4][2] = {
+    {kOptionsStereoMonoDescEn, NULL},
+    {lbl_80147BC8, lbl_80147BDC},
+    {lbl_80147BF0, lbl_80147BDC},
+    {lbl_80147C0C, NULL},
+};
+
+char *g_optionsHelpTextEs[4][2] = {
+    {kOptionsStereoMonoDescEs, NULL},
+    {lbl_80147C38, lbl_80147C50},
+    {lbl_80147C64, lbl_80147C50},
+    {kOptionsRumbleDescEs, NULL},
+};
+
+char *g_optionsHelpTextFr[4][2] = {
+    {kOptionsStereoMonoDescFr, NULL},
+    {lbl_80147CB0, lbl_80147CC4},
+    {lbl_80147CD8, lbl_80147CC4},
+    {kOptionsRumbleDescFr, NULL},
+};
+
+char *g_optionsHelpTextDe[4][2] = {
+    {kOptionsStereoMonoDescDe, NULL},
+    {lbl_80147D20, lbl_80147D3C},
+    {lbl_80147D54, lbl_80147D3C},
+    {kOptionsRumbleDescDe, NULL},
+};
+
+char *g_optionsHelpTextIt[4][2] = {
+    {kOptionsStereoMonoDescIt, NULL},
+    {lbl_80147D98, lbl_80147DB8},
+    {lbl_80147DCC, lbl_80147DB8},
+    {lbl_80147DEC, NULL},
+};
+
+u32 lbl_80169F10[34] = {
+    0x35370000, 0x36380000, 0x33370000, 0x34380000, 0x33350000, 0x34360000,
+    0x00000000, 0x00000000, 0x3c000000, 0x3b000000, 0x3e3f0000, 0x3d3f0000,
+    0x3d3e0000, 0x00000000, 0x00000000, 0x43440000, 0x42440000, 0x42430000,
+    0x46000000, 0x45000000, 0x48000000, 0x47000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x4e4f0000, 0x4d4f0000, 0x4d4e0000, 0x51525354,
+    0x50525354, 0x50515354, 0x50515254, 0x50515253,
+};
+
+char *lbl_80169F98[6] = {
+    (void*)lbl_80147E10,
+    (void*)lbl_80147E28,
+    (void*)lbl_80147E38,
+    (void*)lbl_80147E48,
+    (void*)lbl_80147E5C,
+    (void*)lbl_80147E70,
+};
+
+char *lbl_80169FB0[6] = {
+    (void*)lbl_80147E10,
+    (void*)lbl_80147E80,
+    (void*)lbl_80147E90,
+    (void*)lbl_80147EA8,
+    (void*)lbl_80147EB8,
+    (void*)lbl_80147EC8,
+};
+
+TextLinePair lbl_80169FC8[6] = {
+    {lbl_80147ED8, lbl_8029D718},
+    {lbl_80147EE4, lbl_80147EF4},
+    {lbl_80147F04, lbl_80147F14},
+    {lbl_80147F24, lbl_80147F34},
+    {lbl_80147F44, lbl_80147F54},
+    {lbl_80147F64, lbl_80147F74},
+};
+
+TextLinePair lbl_80169FF8[6] = {
+    {lbl_8029D720, lbl_8029D728},
+    {lbl_80147F84, lbl_80147F94},
+    {lbl_80147FA4, lbl_80147FB8},
+    {lbl_80147FC8, lbl_80147FD8},
+    {lbl_80147FE8, lbl_80147FF8},
+    {lbl_8014800C, lbl_80147FB8},
+};
+
+TextLinePair lbl_8016A028[6] = {
+    {lbl_8029D720, lbl_8029D728},
+    {lbl_8029D730, lbl_8029D734},
+    {lbl_8029D738, lbl_8029D734},
+    {lbl_8029D740, lbl_8029D744},
+    {lbl_8029D748, lbl_8029D74C},
+    {lbl_8029D754, lbl_8029D734},
+};
+
+/* CONFIRMED (2026-09-05, user screenshot of the real "PLAY WHICH GAME?"
+ * save-slot select screen, showing "Play Time"/elapsed-time + "Money"
+ * per slot): this "Play Time" stat-label table's real consumer IS
+ * decompiled-adjacent, not orphaned - a source-level grep across
+ * decompiled C found nothing because the consuming code is still raw
+ * asm. Ground-truth address-taken scan (tools/elfutil.py addrtaken)
+ * confirms 2 real lis/addi reference pairs at 0x8009b3c4/0x8009b444,
+ * both landing inside the still-fully-unclaimed fn_8009AFFC
+ * (0x8009AFFC, size 0x510) - almost certainly this save-slot screen's
+ * own draw/update code. */
+char *lbl_8016A058[12] = {
+    (void*)lbl_80148020,
+    (void*)lbl_8029D75C,
+    (void*)lbl_80148030,
+    (void*)lbl_8029D764,
+    (void*)lbl_8014803C,
+    (void*)lbl_8029D76C,
+    (void*)lbl_80148048,
+    (void*)lbl_8029D774,
+    (void*)lbl_80148058,
+    (void*)lbl_8029D77C,
+    (void*)lbl_80148064,
+    (void*)lbl_8029D784,
+};
+
+char *lbl_8016A088[6] = {
+    (void*)lbl_80148070,
+    (void*)lbl_8029D78C,
+    (void*)lbl_8029D794,
+    (void*)lbl_8029D79C,
+    (void*)lbl_8029D7A4,
+    (void*)lbl_8029D7AC,
+};
+
+char *lbl_8016A0A0[18] = {
+    (void*)lbl_8029D7BC,
+    (void*)lbl_8029D7BC,
+    (void*)lbl_8029D7BC,
+    (void*)lbl_8014807C,
+    (void*)lbl_801480AC,
+    (void*)lbl_801480E0,
+    (void*)lbl_80148108,
+    (void*)lbl_8014813C,
+    (void*)lbl_80148170,
+    (void*)lbl_80148180,
+    (void*)lbl_801481B8,
+    (void*)lbl_8029D7BC,
+    (void*)lbl_801481F4,
+    (void*)lbl_80148230,
+    (void*)lbl_8014826C,
+    (void*)lbl_80148280,
+    (void*)lbl_801482BC,
+    (void*)lbl_8029D7BC,
+};
+
+/* Real per-language VS-setup UI string table, 24 entries: 6 top-level
+ * globals below (`g_vsSetupStringTableJapanese` JP / `g_vsSetupStringTableEnglish` EN / `g_vsSetupStringTableSpanish`
+ * ES / `g_vsSetupStringTableFrench` FR / `g_vsSetupStringTableGerman` DE / `g_vsSetupStringTableItalian` IT), each
+ * independently selected by the real per-language switch
+ * SetLanguageStringTables (0x800CE0F0, game/sweep_data/
+ * sweep_data_8024B138.c's own Bottle-Cap top comment has the full
+ * writeup) - confirmed via that function's own real disasm
+ * (build/GKREB2/asm/auto_01_800CDE34_text.s, 0x800CE130-0x800CE244):
+ * each of the 6 cases does an independent `lis`/`addi` pair loading
+ * ONE of these 6 symbol addresses by name into r0, then
+ * `stw r0, g_activeVsSetupStringTable@sda21(r0)`.
+ *
+ * IMPORTANT: even though these 6 arrays happen to sit byte-contiguous
+ * in this file (each exactly 24*sizeof(void*)=0x60 bytes apart, zero
+ * gaps, 0x8016A0E8..0x8016A328) - do NOT collapse them into one flat
+ * `[6][24]` 2D array. A first attempt at exactly that merge was tried
+ * and reverted this session: it built fine at the C level but FAILED
+ * TO LINK, because SetLanguageStringTables' real compiled code
+ * references each of the 6 row addresses by its own separate symbol
+ * name (proven above), not via a computed `table[lang]` index -
+ * collapsing them removes those 5 non-slot-0 symbols entirely.
+ * Contiguity in this file is a source-order accident (this whole file
+ * is a mechanical claim of one giant unclaimed .data span), NOT
+ * evidence of a real flat 2D declaration - always check real accessing
+ * code (or a real link failure, as here) before merging tables that
+ * merely look adjacent. Sibling of the 3 other parallel per-language
+ * families this same switch drives - see sweep_data_8024B138.c. */
+VsSetupStringTable g_vsSetupStringTableJapanese = {
+    kShopPromptJp, /* shopPrompt */
+    kOptionsStereoMonoDescJp, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescJp, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescJp, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescJp, /* optionsRumbleDesc */
+    kChangeReturnPromptJp, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescJp, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescJp, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptJp, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptJp, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgJp, /* needMoreCoinsMsg */
+    kInventoryFullMsgJp, /* inventoryFullMsg */
+    kItemGalleryHeaderPromptJp, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsJp, kItemActionUseItemsJp, kItemActionRemoveFromListJp, kItemActionSwapItemsJp, kItemActionNoItemJp }, /* itemActionPrompt */
+    { kFrogActionInUseJp, kFrogActionSwapFrogsJp }, /* frogActionPrompt */
+    { kModeDescChampionJp, kModeDescVsArenaJp, kModeDescSuddenDeathJp }, /* modeDescription */
+    kItemGalleryHeaderPromptJp, /* holePreviewPrompt */
+};
+
+VsSetupStringTable g_vsSetupStringTableEnglish = {
+    kShopPromptEn, /* shopPrompt */
+    kOptionsStereoMonoDescEn, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescEn, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescEn, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescEn, /* optionsRumbleDesc */
+    kChangeReturnPromptEn, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescEn, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescEn, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptEn, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptEn, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgEn, /* needMoreCoinsMsg */
+    kInventoryFullMsgEn, /* inventoryFullMsg */
+    kSelectOkReturnPromptEn, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsEn, kItemActionUseItemsEn, kItemActionRemoveFromListEn, kItemActionSwapItemsEn, kItemActionNoItemEn }, /* itemActionPrompt */
+    { kFrogActionInUseEn, kFrogActionSwapFrogsEn }, /* frogActionPrompt */
+    { kModeDescChampionEn, kModeDescVsArenaEn, kModeDescSuddenDeathEn }, /* modeDescription */
+    kSelectOkReturnPromptEn, /* holePreviewPrompt */
+};
+
+VsSetupStringTable g_vsSetupStringTableSpanish = {
+    kShopPromptEs, /* shopPrompt */
+    kOptionsStereoMonoDescEs, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescEs, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescEs, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescEs, /* optionsRumbleDesc */
+    kChangeReturnPromptEs, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescEs, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescEs, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptEs, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptEs, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgEs, /* needMoreCoinsMsg */
+    kInventoryFullMsgEs, /* inventoryFullMsg */
+    kSelectOkReturnPromptEs, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsEs, kItemActionUseItemsEs, kItemActionRemoveFromListEs, kItemActionSwapItemsEs, kItemActionNoItemEs }, /* itemActionPrompt */
+    { kFrogActionInUseEs, kFrogActionSwapFrogsEs }, /* frogActionPrompt */
+    { kModeDescChampionEs, kModeDescVsArenaEs, kModeDescSuddenDeathEs }, /* modeDescription */
+    kSelectOkReturnPromptEs, /* holePreviewPrompt */
+};
+
+VsSetupStringTable g_vsSetupStringTableFrench = {
+    kShopPromptFr, /* shopPrompt */
+    kOptionsStereoMonoDescFr, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescFr, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescFr, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescFr, /* optionsRumbleDesc */
+    kChangeReturnPromptFr, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescFr, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescFr, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptFr, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptFr, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgFr, /* needMoreCoinsMsg */
+    kInventoryFullMsgFr, /* inventoryFullMsg */
+    kSelectOkReturnPromptFr, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsFr, kItemActionUseItemsFr, kItemActionRemoveFromListFr, kItemActionSwapItemsFr, kItemActionNoItemFr }, /* itemActionPrompt */
+    { kFrogActionInUseFr, kFrogActionSwapFrogsFr }, /* frogActionPrompt */
+    { kModeDescChampionFr, kModeDescVsArenaFr, kModeDescSuddenDeathFr }, /* modeDescription */
+    kSelectOkReturnPromptFr, /* holePreviewPrompt */
+};
+
+VsSetupStringTable g_vsSetupStringTableGerman = {
+    kShopPromptDe, /* shopPrompt */
+    kOptionsStereoMonoDescDe, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescDe, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescDe, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescDe, /* optionsRumbleDesc */
+    kChangeReturnPromptDe, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescDe, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescDe, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptDe, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptDe, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgDe, /* needMoreCoinsMsg */
+    kInventoryFullMsgDe, /* inventoryFullMsg */
+    kSelectOkReturnPromptDe, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsDe, kItemActionUseItemsDe, kItemActionRemoveFromListDe, kItemActionSwapItemsDe, kItemActionNoItemDe }, /* itemActionPrompt */
+    { kFrogActionInUseDe, kItemActionSwapItemsDe }, /* frogActionPrompt */
+    { kModeDescChampionDe, kModeDescVsArenaDe, kModeDescSuddenDeathDe }, /* modeDescription */
+    kSelectOkReturnPromptDe, /* holePreviewPrompt */
+};
+
+VsSetupStringTable g_vsSetupStringTableItalian = {
+    kShopPromptIt, /* shopPrompt */
+    kOptionsStereoMonoDescIt, /* optionsStereoMonoDesc */
+    kOptionsBgmVolumeDescIt, /* optionsBgmVolumeDesc */
+    kOptionsSfxVolumeDescIt, /* optionsSfxVolumeDesc */
+    kOptionsRumbleDescIt, /* optionsRumbleDesc */
+    kChangeReturnPromptIt, /* changeReturnPrompt */
+    kVsRuleTotalScoreDescIt, /* vsRuleTotalScoreDesc */
+    kVsRuleMostHolesDescIt, /* vsRuleMostHolesDesc */
+    kSelectOkReturnPromptIt, /* selectOkReturnPrompt */
+    kSelectAddRemoveDonePromptIt, /* selectAddRemoveDonePrompt */
+    kNeedMoreCoinsMsgIt, /* needMoreCoinsMsg */
+    kInventoryFullMsgIt, /* inventoryFullMsg */
+    kSelectOkReturnPromptIt, /* itemGalleryHeaderPrompt */
+    { kItemActionFeedFrogsIt, kItemActionUseItemsIt, kItemActionRemoveFromListIt, kItemActionSwapItemsIt, kItemActionNoItemIt }, /* itemActionPrompt */
+    { kFrogActionInUseIt, kFrogActionSwapFrogsIt }, /* frogActionPrompt */
+    { kModeDescChampionIt, kModeDescVsArenaIt, kModeDescSuddenDeathIt }, /* modeDescription */
+    kSelectOkReturnPromptIt, /* holePreviewPrompt */
+};
+
+void *lbl_8016A328[6] = {
+    (void*)lbl_80149530,
+    (void*)lbl_8029D7E8,
+    (void*)lbl_8029D7F0,
+    (void*)lbl_8029D7E8,
+    (void*)lbl_8029D7F8,
+    (void*)lbl_8029D7E8,
+};

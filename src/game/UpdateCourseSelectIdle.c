@@ -267,7 +267,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * @note Size: 0x30C
  * @note Match: 83.16% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-0 handler (lbl_8016850C[3]) - was
+ * GAME_STATE_WORLD_HUB (3)'s substep-0 handler (phase 0) - was
  * fn_800464E8. Confirmed real "idle/browse" phase (see game/
  * UpdateCourseSelectHintMenu.c's own extern comment, which already
  * names substep 0 this way from the hint-menu family's own return-to-idle

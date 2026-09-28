@@ -2278,15 +2278,15 @@ void InitVsSetupState(void) {
         s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
         ShapeRecord *shape = scene->shapeTable->entries[iconId].shape;
         s32 texIndex = shape->firstPrimitive.textureId;
-        u8 *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);
+        DrawItemList *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);
         u8 alpha;
 
-        *(f32 *) (msgSlot + 0x14) = 0.1f;
-        alpha = (u8) ((1.0f - *(f32 *) (msgSlot + 0x14)) * 255.0f);
-        *(u8 *) (msgSlot + 3) = alpha;
-        *(u8 *) (msgSlot + 0xF) = alpha;
-        *(u16 *) (msgSlot + 0x1C) = (u16) (*(u16 *) (msgSlot + 0x1C) | 0x10);
-        *(u8 *) ((u8 *) *(void **) (msgSlot + 0x20) + 4) = 3;
+        msgSlot->transparency = 0.1f;
+        alpha = (u8) ((1.0f - msgSlot->transparency) * 255.0f);
+        msgSlot->defaultChanColor.rgba.a = alpha;
+        msgSlot->color0C.rgba.a = alpha;
+        msgSlot->unk1C = (u16) (msgSlot->unk1C | 0x10);
+        msgSlot->items->unk4 = 3;
     }
 
     M2C_FIELD(w, u8 *, 0x30) = 1;

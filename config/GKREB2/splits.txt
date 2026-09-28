@@ -467,16 +467,7 @@ game/InitCtxSubtypeAndAllocExtraData.c:
 	.data       start:0x801680D8 end:0x801684D8
 
 game/sweep_data/sweep_data_80167448_3.c:
-	.data       start:0x801684D8 end:0x8016A340
-
-game/LanguagePreviewStrings.c:
-	.data       start:0x8016A340 end:0x8016A39C
-
-game/MessageStrings.c:
-	.data       start:0x8016A39C end:0x8016A5F8
-
-game/sweep_data/sweep_data_8016A5F8.c:
-	.data       start:0x8016A5F8 end:0x8016B3E0
+	.data       start:0x801684D8 end:0x80168500
 
 game/DrawChampionAimRibbon.c:
 	.text       start:0x8003E8FC end:0x8003ED64
@@ -547,6 +538,19 @@ game/UpdateCourseSelectIdle.c:
 
 game/WorldHubStateUpdate.c:
 	.text       start:0x80046A8C end:0x80046F3C
+	.data       start:0x80168500 end:0x80168768
+
+game/sweep_data/sweep_data_80168768.c:
+	.data       start:0x80168768 end:0x8016A340
+
+game/LanguagePreviewStrings.c:
+	.data       start:0x8016A340 end:0x8016A39C
+
+game/MessageStrings.c:
+	.data       start:0x8016A39C end:0x8016A5F8
+
+game/sweep_data/sweep_data_8016A5F8.c:
+	.data       start:0x8016A5F8 end:0x8016B3E0
 
 game/WorldHubStateExit.c:
 	.text       start:0x80046F3C end:0x80047010
