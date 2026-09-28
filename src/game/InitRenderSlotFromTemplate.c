@@ -96,7 +96,7 @@ Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
 
     link = LookupRenderSlotKeyRecordFast(mgr->renderSlotLookupTable, key, &vecA, &vecB);
     if (link != NULL) {
-        void *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u32 *) ((u8 *) link + 0x50));
+        AnimSkeleton *rec = LookupRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, (u32 *) ((u8 *) link + 0x50));
         *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
     } else {
         s32 size;
@@ -110,7 +110,7 @@ Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
             if (link != NULL) {
                 s32 off2b = *(s32 *) (blob + 8);
                 s32 off3 = *(s32 *) (blob + 0xc);
-                void *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
+                AnimSkeleton *rec = InsertRenderSlotKeyRecordSlow(mgr->renderSlotLookupTable, key, blob + off2b, off3 - off2b, (u32 *) ((u8 *) link + 0x50));
                 *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
             }
 

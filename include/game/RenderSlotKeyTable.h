@@ -41,12 +41,12 @@ typedef struct RenderSlotKeyTable {
 } RenderSlotKeyTable;
 
 /* A key's bucket: sums of its first four characters. */
-#define RENDER_SLOT_KEY_HASH(key) ((key)[0] * 2 + ((key)[1] >> 1) + (key)[2] + (key)[3] + 0xD)
+#define RENDER_SLOT_KEY_HASH(key) (0xD + ((key)[0] << 1) + ((key)[1] >> 1) + (key)[2] + (key)[3])
 
 void ResetRenderSlotLookupTable(RenderSlotKeyTable *table);
 void *LookupRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *outVecA, void *outVecB);
-void *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, u32 *outValue);
+AnimSkeleton *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, u32 *outValue);
 void *InsertRenderSlotKeyRecordFast(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, void *outVecA, void *outVecB);
-void *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, u32 *outValue);
+AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, u32 *outValue);
 
 #endif
