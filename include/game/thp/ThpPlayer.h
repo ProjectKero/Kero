@@ -121,7 +121,7 @@ typedef struct ThpPlayer {
     s16 soundBuffer[2][0x140];  /* +0x1C0 */
     OSMessageQueue prepareReadyQueue;      /* +0x6C0 */
     OSMessageQueue usedTextureSetQueue;    /* +0x6E0 */
-    void *prepareReadyMessage;             /* +0x700 */
+    OSMessage prepareReadyMessage;         /* +0x700 */
     OSMessage usedTextureSetMessage[3];    /* +0x704 */
     /* THPRead.c: */
     BOOL readThreadCreated;                /* +0x710 */

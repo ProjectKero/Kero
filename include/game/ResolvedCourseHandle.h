@@ -160,7 +160,7 @@ typedef struct CourseZoneRecord {
  *    SAME call shape game/ParseResourceBlobAndComputeBounds.c's own pass
  *    1 uses - result cached at scene->field0x6C.
  *  - eventScriptBlob{Offset,Size}: passed whole (no per-record loop here)
- *    to the still-undecompiled fn_80134BC4(scene->eventRecords,
+ *    to the still-undecompiled LoadActorEventScripts(scene->eventRecords,
  *    blob) - per include/game/ActorEventRecord.h's own doc comment, THIS
  *    is the real actor-event bytecode container format
  *    (`u32 entryCount; u32 offsetTable[entryCount]; u32 codeWordCount;

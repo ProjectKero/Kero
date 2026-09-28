@@ -14,15 +14,15 @@
 void ResetActorEventRecords(ActorEventRecordManager *manager) {
     s32 i;
 
-    if (manager->heapBlock != NULL) {
-        GameHeapFree(manager->heapBlock);
+    if (manager->scripts != NULL) {
+        GameHeapFree(manager->scripts);
     }
     manager->unk4D4 = 0;
-    manager->heapBlock = NULL;
-    manager->unk4 = 0;
-    manager->unk8 = 0;
-    manager->unkC = 0;
-    manager->unk10 = 0;
+    manager->scripts = NULL;
+    manager->codes = NULL;
+    manager->stringTable = NULL;
+    manager->entryOffsets = NULL;
+    manager->entryCount = 0;
 
     {
         ActorEventHandlePair *pair = manager->handles;

@@ -10,7 +10,7 @@
 #include "game/DrawItemListSetup.h"
 #include "game/TexObjCache.h"
 #include "game/LoadPoolNodeTree.h"
-#include "game/fn_80134BC4.h"
+#include "game/LoadActorEventScripts.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/DolphinRuntimeState.h"
@@ -106,7 +106,7 @@
  *    e) eventScriptBlob{Offset,Size}: allocates+copies the whole blob
  *       (gated on `Size != 0`, no separate count - no per-record loop
  *       here) and passes it whole to the still-undecompiled
- *       fn_80134BC4(scene->eventRecords, blob) - per
+ *       LoadActorEventScripts(scene->eventRecords, blob) - per
  *       include/game/ActorEventRecord.h's own doc comment (found by
  *       tracing that function's only real writer), THIS is the real
  *       actor-event bytecode container format.
@@ -289,10 +289,10 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     if (ch->eventScriptBlobSize != 0) {
         u32 size = ch->eventScriptBlobSize;
         u8 *eventBlobRaw = (u8 *) raw + ch->eventScriptBlobOffset;
-        void *eventBlob = GameHeapAlloc(size);
+        u32 *eventBlob = GameHeapAlloc(size);
 
         memcpy(eventBlob, eventBlobRaw, size);
-        fn_80134BC4((u8 *) scene->eventRecords, (u8 *) eventBlob);
+        LoadActorEventScripts(scene->eventRecords, eventBlob);
     }
 
     GameHeapFree(raw);

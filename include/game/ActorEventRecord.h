@@ -56,13 +56,13 @@
  * placement data, not a hardcoded constant).
  *
  * THE REAL CONTAINER FORMAT (found by tracing `owner+4`/`owner+0xC`'s
- * only real writer, `fn_80134BC4(owner, blob)` - called from
+ * only real writer, `LoadActorEventScripts(owner, blob)` - called from
  * ResolveCourseHandle, the real per-course/state actor-data loader invoked by
  * the already-landed game/fn_800AD458.c via LoadDvdAssetEntry's LZ+zlib
  * DVD-asset pipeline): `blob` is `u32 entryCount; u32
  * offsetTable[entryCount]; u32 codeWordCount; s16 codes[codeWordCount]
  * (4-byte padded); ...a 3rd resolved-offset table right after, used for
- * strings (see game/OpStringEquals.c)`. fn_80134BC4 stores
+ * strings (see game/OpStringEquals.c)`. LoadActorEventScripts stores
  * `owner->4 = &codes[0]` (the ENTIRE course/state's actor scripts share
  * ONE codes stream) and `owner->0xC = &offsetTable[0]` (so
  * `fn_80134D70`'s `eventIndex` is just an index into this same table).
@@ -169,11 +169,11 @@ typedef struct ActorEventHandlePair {
  * `recordCount` records. Only the fields ResetActorEventRecords and
  * AllocActorEventRecords touch are named so far. */
 typedef struct ActorEventRecordManager {
-    void *heapBlock;           /* 0x000 - freed on reset */
-    s32 unk4;                  /* 0x004 */
-    s32 unk8;                  /* 0x008 */
-    s32 unkC;                  /* 0x00C */
-    s32 unk10;                 /* 0x010 */
+    u32 *scripts;              /* 0x000 - the loaded script blob (LoadActorEventScripts); freed on reset */
+    s16 *codes;                /* 0x004 - the code stream every record's script runs from */
+    void *stringTable;         /* 0x008 - the table after the codes (see OpStringEquals) */
+    u32 *entryOffsets;         /* 0x00C - where each event index's script starts in `codes` */
+    u32 entryCount;            /* 0x010 */
     u8 pad14[0x4D4 - 0x14];
     s32 unk4D4;                /* 0x4D4 */
     ActorEventHandlePair handles[2]; /* 0x4D8 */
