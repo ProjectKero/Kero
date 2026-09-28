@@ -595,38 +595,78 @@ s32 FrontEndAwaitSaveSlotSelectLoad(void *item) {
  * (ForwardOneArgToSetSoundModeByte itself is now landed, game/StereoMonoModeThunk.c)
  * at this call site instead of the header's real void(void) signature. */
 
+/* Moves an options row's highlight `*scale` up toward 1 by `step`. */
+static inline void GrowHighlight(f32 *scale, f32 step) {
+    f32 v = *scale;
+
+    if (v < 1.0f) {
+        v += step;
+        if (v > 1.0f) {
+            v = 1.0f;
+        }
+        *scale = v;
+    }
+}
+
+/* Moves an options row's highlight `*scale` down toward 0 by `step`. */
+static inline void ShrinkHighlight(f32 *scale, f32 step) {
+    f32 v = *scale;
+
+    if (v > 0.0f) {
+        v -= step;
+        if (v < 0.0f) {
+            v = 0.0f;
+        }
+        *scale = v;
+    }
+}
+
+/* Moves an options row's highlight `*scale` toward 1 if `on`, else toward 0. */
+static inline void StepHighlight(f32 *scale, BOOL on, f32 step) {
+    f32 v = *scale;
+
+    if (on) {
+        if (v < 1.0f) {
+            v += step;
+            if (v > 1.0f) {
+                v = 1.0f;
+            }
+            *scale = v;
+        }
+    } else if (v > 0.0f) {
+        v -= step;
+        if (v < 0.0f) {
+            v = 0.0f;
+        }
+        *scale = v;
+    }
+}
+
 /**
  * @note Address: 0x80023A8C
  * @note Size: 0x780
- * @note Match: 77.48% (fuzzy)
  *
- * Real Options-menu update handler - see this function's own declaration
- * in game/OptionsMenu.h for the full reachability/identification writeup.
- * NOT byte-matched yet (NonMatching) - ported from a clean m2c decompile
- * with 2 real fixes applied past its raw guess: PlayUISound is called with
- * exactly 1 argument at every site (m2c guessed a stray 2nd `&g_gameSettings`
- * arg at the 0x179 call site and dropped the argument entirely at the
- * switch's own trailing call site - both from the same dead/leftover-
- * register class of bug this project has hit before, e.g.
- * game/RenderPipeline.c's SetDrawItemList).
+ * The sound options menu: B restores the saved settings and leaves (back
+ * to Hole Preview when it came from there), A saves the edited ones, up
+ * and down move the row cursor, left and right edit the cursor's row
+ * (stereo/mono, BGM and SE volume, row 3's toggle, controller type) with
+ * live previews. Every frame the rows' and choices' highlights ease
+ * toward their targets and the cursor blink advances.
+ *
+ * NonMatching: register numbering only (the highlight loop's index and
+ * row pointer swap r3/r4).
  */
 s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
     s32 rowDelta;
-    s32 newCursor;
     s32 playSound;
     s32 i;
-    f32 step;
-    u16 soundMode;
 
     rowDelta = 0;
 
     if (menuState->initialized == 0) {
         menuState->xHeld = 0;
         menuState->rowScale[0] = 1.0f;
-        menuState->rowScale[1] = 0.0f;
-        menuState->rowScale[2] = 0.0f;
-        menuState->rowScale[3] = 0.0f;
-        menuState->rowScale[4] = 0.0f;
+        menuState->rowScale[1] = menuState->rowScale[2] = menuState->rowScale[3] = menuState->rowScale[4] = 0.0f;
         menuState->stereoMono = (u8) (g_gameSettings.soundModeOffset & 1);
         menuState->toggle28 = (u8) ((g_gameSettings.soundModeOffset >> 2) & 1);
         menuState->bgmVolume = g_gameSettings.bgmVolume;
@@ -634,8 +674,8 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
         menuState->controllerType = g_gameSettings.controllerType;
 
         memset(&menuState->stereoMonoScale, 0, 0x24);
-        menuState->stereoMonoScale[1 - menuState->stereoMono] = 1.0f;
-        menuState->toggle28Scale[1 - menuState->toggle28] = 1.0f;
+        menuState->stereoMonoScale[!menuState->stereoMono] = 1.0f;
+        menuState->toggle28Scale[!menuState->toggle28] = 1.0f;
         menuState->controllerTypeScale[menuState->controllerType] = 1.0f;
 
         menuState->cursor = 0;
@@ -660,8 +700,8 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
         SetSeVolume(g_gameSettings.seVolume);
         PlayUISound(0x17B);
         if (g_prevGameStateIndex == GAME_STATE_HOLE_PREVIEW) {
-            g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+            g_nextGameStateIndex = GAME_STATE_HOLE_PREVIEW;
             return -1;
         }
         return FRONT_END_PHASE_MAIN_MENU;
@@ -669,16 +709,16 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
 
     if (pad->trg & PAD_BUTTON_A) {
         /* confirm: commit every edited row into the real settings blob. */
-        soundMode = g_gameSettings.soundModeOffset & ~1;
         if (menuState->stereoMono != 0) {
-            soundMode |= 1;
+            g_gameSettings.soundModeOffset |= 1;
+        } else {
+            g_gameSettings.soundModeOffset &= ~1;
         }
-        g_gameSettings.soundModeOffset = soundMode;
-        soundMode &= ~4;
         if (menuState->toggle28 != 0) {
-            soundMode |= 4;
+            g_gameSettings.soundModeOffset |= 4;
+        } else {
+            g_gameSettings.soundModeOffset &= ~4;
         }
-        g_gameSettings.soundModeOffset = soundMode;
         g_gameSettings.bgmVolume = menuState->bgmVolume;
         g_gameSettings.seVolume = menuState->seVolume;
         g_gameSettings.controllerType = menuState->controllerType;
@@ -694,11 +734,11 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
     }
 
     if (rowDelta != 0) {
-        newCursor = rowDelta + menuState->cursor;
-        if (newCursor >= 0 && newCursor < 5) {
+        rowDelta += menuState->cursor;
+        if (rowDelta >= 0 && rowDelta < 5) {
             menuState->blinkPhase = 1;
             menuState->blinkTimer = 0x14;
-            menuState->cursor = (u8) newCursor;
+            menuState->cursor = rowDelta;
             PlayUISound(0x177);
         }
     } else {
@@ -780,102 +820,28 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
         }
     }
 
-    step = elapsedSeconds * 2.0f;
+    elapsedSeconds *= 2.0f;
 
     for (i = 0; i < 5; i++) {
         if (menuState->cursor == i) {
-            if (menuState->rowScale[i] < 1.0f) {
-                menuState->rowScale[i] += step;
-                if (menuState->rowScale[i] > 1.0f) {
-                    menuState->rowScale[i] = 1.0f;
-                }
-            }
-        } else if (menuState->rowScale[i] > 0.0f) {
-            menuState->rowScale[i] -= step;
-            if (menuState->rowScale[i] < 0.0f) {
-                menuState->rowScale[i] = 0.0f;
-            }
+            GrowHighlight(&menuState->rowScale[i], elapsedSeconds);
+        }
+        if (menuState->cursor != i) {
+            ShrinkHighlight(&menuState->rowScale[i], elapsedSeconds);
         }
     }
 
-    /* Stereo/Mono row's own 2-button highlight animation. */
-    if (menuState->stereoMono == 1) {
-        if (menuState->stereoMonoScale[0] < 1.0f) {
-            menuState->stereoMonoScale[0] += step;
-            if (menuState->stereoMonoScale[0] > 1.0f) {
-                menuState->stereoMonoScale[0] = 1.0f;
-            }
-        }
-    } else if (menuState->stereoMonoScale[0] > 0.0f) {
-        menuState->stereoMonoScale[0] -= step;
-        if (menuState->stereoMonoScale[0] < 0.0f) {
-            menuState->stereoMonoScale[0] = 0.0f;
-        }
-    }
-    if (menuState->stereoMono == 0) {
-        if (menuState->stereoMonoScale[1] < 1.0f) {
-            menuState->stereoMonoScale[1] += step;
-            if (menuState->stereoMonoScale[1] > 1.0f) {
-                menuState->stereoMonoScale[1] = 1.0f;
-            }
-        }
-    } else if (menuState->stereoMonoScale[1] > 0.0f) {
-        menuState->stereoMonoScale[1] -= step;
-        if (menuState->stereoMonoScale[1] < 0.0f) {
-            menuState->stereoMonoScale[1] = 0.0f;
-        }
-    }
-
-    /* row 3's own 2-button highlight animation. */
-    if (menuState->toggle28 == 1) {
-        if (menuState->toggle28Scale[0] < 1.0f) {
-            menuState->toggle28Scale[0] += step;
-            if (menuState->toggle28Scale[0] > 1.0f) {
-                menuState->toggle28Scale[0] = 1.0f;
-            }
-        }
-    } else if (menuState->toggle28Scale[0] > 0.0f) {
-        menuState->toggle28Scale[0] -= step;
-        if (menuState->toggle28Scale[0] < 0.0f) {
-            menuState->toggle28Scale[0] = 0.0f;
-        }
-    }
-    if (menuState->toggle28 == 0) {
-        if (menuState->toggle28Scale[1] < 1.0f) {
-            menuState->toggle28Scale[1] += step;
-            if (menuState->toggle28Scale[1] > 1.0f) {
-                menuState->toggle28Scale[1] = 1.0f;
-            }
-        }
-    } else if (menuState->toggle28Scale[1] > 0.0f) {
-        menuState->toggle28Scale[1] -= step;
-        if (menuState->toggle28Scale[1] < 0.0f) {
-            menuState->toggle28Scale[1] = 0.0f;
-        }
-    }
-
-    /* Controller Type row's own 3-button highlight animation. */
-    for (i = 0; i < 3; i++) {
-        if (menuState->controllerType == i) {
-            if (menuState->controllerTypeScale[i] < 1.0f) {
-                menuState->controllerTypeScale[i] += step;
-                if (menuState->controllerTypeScale[i] > 1.0f) {
-                    menuState->controllerTypeScale[i] = 1.0f;
-                }
-            }
-        } else if (menuState->controllerTypeScale[i] > 0.0f) {
-            menuState->controllerTypeScale[i] -= step;
-            if (menuState->controllerTypeScale[i] < 0.0f) {
-                menuState->controllerTypeScale[i] = 0.0f;
-            }
-        }
-    }
+    StepHighlight(&menuState->stereoMonoScale[0], menuState->stereoMono == 1, elapsedSeconds);
+    StepHighlight(&menuState->stereoMonoScale[1], menuState->stereoMono == 0, elapsedSeconds);
+    StepHighlight(&menuState->toggle28Scale[0], menuState->toggle28 == 1, elapsedSeconds);
+    StepHighlight(&menuState->toggle28Scale[1], menuState->toggle28 == 0, elapsedSeconds);
+    StepHighlight(&menuState->controllerTypeScale[0], menuState->controllerType == 0, elapsedSeconds);
+    StepHighlight(&menuState->controllerTypeScale[1], menuState->controllerType == 1, elapsedSeconds);
+    StepHighlight(&menuState->controllerTypeScale[2], menuState->controllerType == 2, elapsedSeconds);
 
     if (menuState->blinkTimer != 0) {
-        menuState->blinkTimer -= 1;
-        if (menuState->blinkTimer == 0) {
-            menuState->blinkPhase += 1;
-            if (menuState->blinkPhase > 2) {
+        if (--menuState->blinkTimer == 0) {
+            if (++menuState->blinkPhase > 2) {
                 menuState->blinkPhase = 0;
             } else {
                 menuState->blinkTimer = 0xF;
