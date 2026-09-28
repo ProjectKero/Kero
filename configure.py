@@ -755,7 +755,7 @@ config.libs = [
             Object(NonMatching, "game/UpdateChampionAimPhase.c"),  # fn_8000AC44 (0x8000AC44-0x8000B678, size 0xA34): lbl_80164760+0x14's own state 1 - Champion mode's real "AIM" phase, the state that resets the throw-power meter to 0.0 (g_levelData+0x468) and fades the meter widget in via the already-landed SetSlotModeFlag before the player steers a paired-single tilt-blended aim reticle (hand-transcribed ps_madds0/ps_add/ps_sub, m2c can't decode) and presses a button to advance to state 2 (fn_8000AB0C) - see include/game/GameState.h's own GAME_STATE_ATTRACT_MODE enum comment for the full power-bar mechanic writeup. First-time decompile via m2c + full ground-truth disasm cross-check. See file's own top comment.
             Object(NonMatching, "game/ChampionLevelState.c"),
             Object(Matching, "game/SetLevelSubState.c"),
-            Object(NonMatching, "game/SaveSlotSelectDraw.c"),    # DrawSaveSlotSelectScreen (was fn_8009AA44)/DrawSaveSlotBox (was fn_8009AFFC, static): the real PLAY WHICH GAME? 4-save-slot picker (confirmed via user screenshot) - reads g_saveDataBuffer 4 slot records, draws each slot localized Play-Time/Money/NEW labels. Sole caller of DrawSaveSlotSelectScreen is UpdateMovieState2 (.text:0x8009D3E4), called once per elapsed-frame batch unconditionally (see SaveSlotSelectState.h for the UpdateMovieState2/GAME_STATE_MOVIE2/MOVIE2_ALIAS relationship writeup - both states share one implementation, gated by a mode field). Added SaveSlotData.kdMagic/playSeconds as real named fields. NonMatching: 67.6%/71.1% fuzzy after inlining the opening gradient-quad block real per-call sequence by hand (retail own source has its own literal copy of DrawGradientQuad.c whole body here, not a bl - same per-TU-duplicate class as SoundOptionsMenuDraw.c/FrontEnd.c; was 40.1%/71.1% before). Remaining gap not yet chased further - a register-allocation/scheduling class, same as most other NonMatching landings this session.
+            Object(NonMatching, "game/SaveSlotSelect.c"),
             Object(Matching, "game/fn_80008A8C.c"),
             Object(Matching, "game/UpdateChampionDialogPhase.c"),
             Object(NonMatching, "game/AdvanceChampionTurn.c"),  # fn_80009F24 (0x80009F24-0x8000A10C, size 0x1E8): lbl_80164760+0x14's own state 4 - Champion mode's per-turn "advance to next turn" gate. Advances only on real input (an all-pads-OR'd trg mask, or the active pad's own trg with a real assigned player), a forced-advance flag on ctx->4, or an idle-counter timeout; on advance, resolves+clears the active player's own throw-outcome "kind" byte (retail compiles a small 4-byte shift-compact loop as an 8-way-unrolled Duff's device, not hand-reproduced here - kept as a plain loop) and bumps a per-round turn counter, returning 0xB (round complete) or 0 (continue). First-time decompile via m2c (clean output, no M2C_ERROR spots) + full ground-truth disasm cross-check. See file's own top comment.
@@ -916,11 +916,6 @@ config.libs = [
             Object(Matching, "game/fn_800988C4.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
             Object(NonMatching, "game/StrokePlayHud.c"),  # its .sdata2 pool is shared with the still-asm fn_80099170
-            Object(Matching, "game/sweep/sweep_8009B50C.c"),
-            Object(Matching, "game/sweep/sweep_8009B8AC.c"),
-            Object(Matching, "game/fn_8009D238.c"),
-            Object(Matching, "game/ProbeCardStatus.c"),
-            Object(NonMatching, "game/SaveSlotSelectState.c"),
             Object(Matching, "game/ForwardActorResultFromGameStateSaveScreen.c"),
             Object(NonMatching, "game/DrawSaveScreenTextCrawl.c"),  # fn_8009DBB0 (0x8009DBB0, size 0x2C4): Save-screen state's own per-frame UI/text-crawl draw helper, called directly (not through g_saveScreenStateHandlers) from UpdateSaveScreenState as fn_8009DBB0(state). Sets up the same Tev-stage text render prep game/BindTextRenderState.c's own BindTextRenderState uses, draws a fixed sequence of quads from lbl_80172BFC (2 built from a local TexturedRect copy with x1 shifted +0x1D0/+0x1E0), then draws a 2-line lbl_8016A028[g_gameSettings.language] text pair with the draw scale swapped per state->unk3 (likely a "selected line draws larger" confirm/cancel prompt effect). m2c's raw guess mis-attributed BindTextRenderState's call as taking a &g_gameSettings arg (real signature is 0-arg) and modeled 2 DrawQuad calls as 6 scalar args instead of 1 TexturedRect* (DrawQuad's real 2-arg signature) - both re-derived from ground-truth disasm. NonMatching: real logic 100% confirmed; remaining 44/183 real word diffs are ALL one single confirmed register tie (lwzx vs materialize+lwz for a per-language table lookup) repeated twice, same class already documented in game/fn_8009E96C.c/game/fn_8009E0C4.c - not chased further. See file's own top comment.
             Object(Matching, "game/fn_8009DE74.c"),
@@ -1340,23 +1335,6 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataIntField0x28.c"),
             Object(Matching, "game/RenderSlotFlags.c"),
             Object(Matching, "game/DrawTiledScrollBackground.c"),
-            Object(Matching, "game/MemoryCardConfirmPopup.c"),
-            Object(NonMatching, "game/DrawText.c"),  # its .sdata2 constants belong to a pool this split doesn't own
-            Object(Matching, "game/BindTextRenderState.c"),
-            Object(Matching, "game/InitSoundEngineState.c"),
-            Object(Matching, "game/sweep/sweep_8009AA3C.c"),
-            Object(Matching, "game/sweep/sweep_8009B51C.c"),
-            Object(Matching, "game/sweep/sweep_8009B638.c"),
-            Object(NonMatching, "game/sweep/sweep_8009B8C4.c"),  # 13-entry table entry 4 (0-based): twin of sweep_8009BC80's config+completion-poll shape, plus a search+registration substate - see the file's own comment.
-            Object(Matching, "game/sweep/sweep_8009BC80.c"),
-            Object(Matching, "game/sweep/sweep_8009BF64.c"),
-            Object(Matching, "game/sweep/sweep_8009C1A4.c"),
-            Object(Matching, "game/ShowSaveScreenMessage.c"),
-            Object(Matching, "game/sweep/sweep_8009C48C.c"),
-            Object(NonMatching, "game/sweep/sweep_8009C960.c"),  # 13-entry table entry 2 (0-based): scans candidate save-file records for "RibbitKing", validates via CRC32, checks save-slot "KD" magic words - see the file's own comment.
-            Object(Matching, "game/sweep/sweep_8009CCE8.c"),
-            Object(Matching, "game/sweep/sweep_8009CDCC.c"),
-            Object(Matching, "game/WaitAndFadeSaveSlotSelectTransition.c"),
             Object(Matching, "game/EvaluatePackedCurve.c"),
             Object(NonMatching, "game/DrawMultilineText.c"),
             Object(Matching, "game/SceneLight.c"),

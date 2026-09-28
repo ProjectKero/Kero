@@ -67,7 +67,6 @@
 #include "game/sweep_data/fn_80092EF0.h"
 #include "game/sweep_data/fn_80093C88.h"
 #include "game/sweep_data/fn_80094BFC.h"
-#include "game/WaitAndFadeSaveSlotSelectTransition.h"
 #include "game/fn_80075838.h"
 #include "game/sweep_80060BAC.h"
 #include "game/sweep_data/sweep_data_80143640.h"
@@ -319,21 +318,6 @@ extern void DispatchAttractModeAimReaction(void);
 extern void UpdateAttractModeRetryPhase(void);
 extern void UpdateAttractModeDialogPhase(void);
 extern void fn_80094F40(void);
-extern void fn_8009D238(void);
-extern void fn_8009CDCC(void);
-extern void fn_8009CCE8(void);
-extern void fn_8009C960(void);
-extern void fn_8009C48C(void);
-extern void fn_8009B8C4(void);
-extern void fn_8009BC80(void);
-extern void fn_8009B8AC(void);
-extern void fn_8009AA3C(void);
-extern void fn_8009B638(void);
-extern void fn_8009B51C(void);
-extern void fn_8009C1A4(void);
-extern void fn_8009BF64(void);
-extern void fn_8009B514(void);
-extern void fn_8009B50C(void);
 
 struct {
     void* p1;
@@ -2714,112 +2698,3 @@ TexturedRect g_strokePlayHudRects[0xc] = {
     { 0, 0, 8, 48, 9216, 12288, 9472, 13824 },
 };
 
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-} lbl_8016EFF0 = {
-    (void*)((u8*)fn_8009D238),
-    (void*)((u8*)ProbeSaveSlotSelectCard),
-    (void*)((u8*)WaitAndFadeSaveSlotSelectTransition),
-    (void*)((u8*)WaitAndFadeSaveSlotSelectTransition),
-    (void*)((u8*)fn_8009CDCC),
-    (void*)((u8*)fn_8009CCE8),
-    (void*)((u8*)fn_8009C960),
-    (void*)((u8*)fn_8009C48C),
-    (void*)((u8*)fn_8009B8C4),
-    (void*)((u8*)fn_8009BC80),
-    (void*)((u8*)fn_8009B8AC),
-    (void*)((u8*)fn_8009AA3C),
-    (void*)((u8*)fn_8009B638),
-    (void*)((u8*)fn_8009B51C),
-    (void*)((u8*)fn_8009C1A4),
-    (void*)((u8*)fn_8009BF64),
-    (void*)((u8*)fn_8009B514),
-    (void*)((u8*)fn_8009B50C)
-};
-
-/* The save slot select screen's layout (see SaveSlotSelectLayout). */
-SaveSlotSelectLayout g_saveSlotSelectLayout = {
-    {
-        {{15.0f, 113.0f, 167.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-         {55.0f, 17.0f, 95.0f, 65.0f, {{5632, 3072, 6912, 4608}}}},
-        {{167.0f, 113.0f, 319.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-         {55.0f, 17.0f, 95.0f, 65.0f, {{6912, 3072, 8192, 4608}}}},
-        {{319.0f, 113.0f, 471.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-         {55.0f, 17.0f, 95.0f, 65.0f, {{8192, 3072, 9472, 4608}}}},
-        {{471.0f, 113.0f, 623.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-         {55.0f, 17.0f, 95.0f, 65.0f, {{9472, 3072, 10752, 4608}}}},
-    },
-    {0.0f, 0.0f, 160.0f, 208.0f, {{4864, 7680, 9984, 14336}}},
-    {
-        {92, 43, 548, 91, 0, 0, 14592, 1536},
-        {92, 43, 548, 91, 0, 1536, 14592, 3072},
-        {442, 345, 482, 385, 14592, 0, 15872, 1280},
-        {442, 345, 482, 385, 9984, 12288, 11264, 13568},
-        {486, 346, 598, 386, 0, 6400, 3584, 7680},
-        {484, 344, 604, 392, 9984, 7680, 13824, 9216},
-        {478, 393, 518, 433, 14592, 1280, 15872, 2560},
-        {478, 393, 518, 433, 9984, 12288, 11264, 13568},
-        {486, 346, 598, 386, 7168, 6400, 10752, 7680},
-        {484, 344, 604, 392, 9984, 10752, 13824, 12288},
-        {74, 344, 314, 368, 0, 4608, 7680, 5376},
-        {46, 340, 346, 444, 16128, 0, 16384, 3328},
-        {0, 0, 128, 128, 27648, 1280, 31744, 5376},
-        {477, 345, 549, 393, 0, 3072, 2304, 4608},
-        {461, 392, 565, 440, 2304, 3072, 5632, 4608},
-        {46, 340, 346, 438, 15360, 9216, 15616, 9472},
-        {522, 394, 634, 434, 3584, 6400, 7168, 7680},
-        {520, 392, 630, 440, 9984, 9216, 13504, 10752},
-    },
-    {
-        {0, 0, 40, 32, 0, 5376, 1280, 6400},
-        {0, 0, 40, 32, 10752, 3072, 12032, 4096},
-        {0, 0, 40, 32, 0, 5376, 1280, 6400},
-        {0, 0, 40, 32, 0, 5376, 1280, 6400},
-        {0, 0, 40, 32, 1280, 5376, 2560, 6400},
-        {0, 0, 40, 32, 2560, 5376, 3840, 6400},
-        {0, 0, 40, 32, 3840, 5376, 5120, 6400},
-        {0, 0, 40, 32, 5120, 5376, 6400, 6400},
-        {0, 0, 40, 32, 6400, 5376, 7680, 6400},
-        {0, 0, 40, 32, 7680, 5376, 8960, 6400},
-        {0, 0, 40, 32, 8960, 5376, 10240, 6400},
-        {0, 0, 40, 32, 10240, 5376, 11520, 6400},
-        {0, 0, 40, 32, 12032, 3072, 13312, 4096},
-        {0, 0, 40, 32, 13312, 3072, 14592, 4096},
-        {0, 0, 40, 32, 14592, 3072, 15872, 4096},
-        {0, 0, 40, 32, 12032, 4096, 13312, 5120},
-        {0, 0, 40, 32, 13312, 4096, 14592, 5120},
-        {0, 0, 40, 32, 14592, 4096, 15872, 5120},
-    },
-    {0, 0, 128, 64, 11776, 5376, 15872, 7424},
-};
-
-/* TexturedRect[6]: disasm at 0x8009A08C-0x8009A1D0 loads this table with a
- * clean 0x10-byte stride (0,0x10,0x20,0x30,0x40,0x50) and passes each entry
- * to DrawQuadOffsetXY.
- */
-TexturedRect kConfirmPopupRowRects[0x6] = {
-    { 0, 0, 64, 48, 0, 0, 4096, 6144 },
-    { 64, 0, 136, 48, 4096, 0, 4608, 6144 },
-    { 136, 0, 160, 48, 4608, 0, 6144, 6144 },
-    { 0, 0, 64, 48, 6144, 0, 10240, 6144 },
-    { 64, 0, 136, 48, 10240, 0, 10752, 6144 },
-    { 136, 0, 160, 48, 10752, 0, 12288, 6144 },
-};

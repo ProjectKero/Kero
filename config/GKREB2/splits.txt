@@ -773,61 +773,7 @@ game/DrawBillboardNumber.c:
 	.data       start:0x8016B3E0 end:0x8016B678
 
 game/sweep_data/sweep_data_8016B678.c:
-	.data       start:0x8016B678 end:0x8016F3C0
-
-game/sweep_data/sweep_data_8016F3C0.c:
-	.data       start:0x8016F3C0 end:0x801733B0
-
-game/sweep_data/sweep_data_801733B0.c:
-	.data       start:0x801733B0 end:0x80183BB8
-
-game/sweep_data/sweep_data_80183BB8.c:
-	.data       start:0x80183BB8 end:0x8018BB38
-
-game/sweep_data/sweep_data_8018BB38.c:
-	.data       start:0x8018BB38 end:0x8019BA38
-
-game/sweep_data/sweep_data_8019BA38.c:
-	.data       start:0x8019BA38 end:0x801A3A18
-
-game/sweep_data/sweep_data_801A3A18.c:
-	.data       start:0x801A3A18 end:0x801B3810
-
-game/sweep_data/sweep_data_801B3810.c:
-	.data       start:0x801B3810 end:0x801D36D0
-
-game/sweep_data/sweep_data_801D36D0.c:
-	.data       start:0x801D36D0 end:0x801DB6D0
-
-game/sweep_data/sweep_data_801DB6D0.c:
-	.data       start:0x801DB6D0 end:0x801EB5C8
-
-game/sweep_data/sweep_data_801EB5C8.c:
-	.data       start:0x801EB5C8 end:0x801F35C0
-
-game/sweep_data/sweep_data_801F35C0.c:
-	.data       start:0x801F35C0 end:0x802034E0
-
-game/sweep_data/sweep_data_802034E0.c:
-	.data       start:0x802034E0 end:0x802133C0
-
-game/sweep_data/sweep_data_802133C0.c:
-	.data       start:0x802133C0 end:0x8021B318
-
-game/sweep_data/sweep_data_8021B318.c:
-	.data       start:0x8021B318 end:0x8022B260
-
-game/sweep_data/sweep_data_8022B260.c:
-	.data       start:0x8022B260 end:0x802331D0
-
-game/sweep_data/sweep_data_802331D0.c:
-	.data       start:0x802331D0 end:0x8023B1C8
-
-game/sweep_data/sweep_data_8023B1C8.c:
-	.data       start:0x8023B1C8 end:0x8024B138
-
-game/sweep_data/sweep_data_8024B138.c:
-	.data       start:0x8024B138 end:0x8024FCB8
+	.data       start:0x8016B678 end:0x8016EFF0
 
 game/DrawBillboardNode.c:
 	.text       start:0x80062174 end:0x80062300
@@ -1328,74 +1274,64 @@ game/RenderSlotFlags.c:
 game/DrawTiledScrollBackground.c:
 	.text       start:0x80099CA0 end:0x80099F2C
 
-game/MemoryCardConfirmPopup.c:
-	.text       start:0x80099F2C end:0x8009A1F4
+game/SaveSlotSelect.c:
+	.text       start:0x80099F2C end:0x8009DB04
+	.data       start:0x8016EFF0 end:0x8016F3C0
+	.sdata2     start:0x8029EAF0 end:0x8029EB28
 
-game/DrawText.c:
-	.text       start:0x8009A1F4 end:0x8009A8D8
+game/sweep_data/sweep_data_8016F3C0.c:
+	.data       start:0x8016F3C0 end:0x801733B0
 
-game/BindTextRenderState.c:
-	.text       start:0x8009A8D8 end:0x8009A9A8
+game/sweep_data/sweep_data_801733B0.c:
+	.data       start:0x801733B0 end:0x80183BB8
 
-game/InitSoundEngineState.c:
-	.text       start:0x8009A9A8 end:0x8009AA3C
+game/sweep_data/sweep_data_80183BB8.c:
+	.data       start:0x80183BB8 end:0x8018BB38
 
-game/sweep/sweep_8009AA3C.c:
-	.text       start:0x8009AA3C end:0x8009AA44
+game/sweep_data/sweep_data_8018BB38.c:
+	.data       start:0x8018BB38 end:0x8019BA38
 
-game/SaveSlotSelectDraw.c:
-	.text       start:0x8009AA44 end:0x8009B50C
+game/sweep_data/sweep_data_8019BA38.c:
+	.data       start:0x8019BA38 end:0x801A3A18
 
-game/sweep/sweep_8009B50C.c:
-	.text       start:0x8009B50C end:0x8009B51C
+game/sweep_data/sweep_data_801A3A18.c:
+	.data       start:0x801A3A18 end:0x801B3810
 
-game/sweep/sweep_8009B51C.c:
-	.text       start:0x8009B51C end:0x8009B638
+game/sweep_data/sweep_data_801B3810.c:
+	.data       start:0x801B3810 end:0x801D36D0
 
-game/sweep/sweep_8009B638.c:
-	.text       start:0x8009B638 end:0x8009B8AC
+game/sweep_data/sweep_data_801D36D0.c:
+	.data       start:0x801D36D0 end:0x801DB6D0
 
-game/sweep/sweep_8009B8AC.c:
-	.text       start:0x8009B8AC end:0x8009B8C4
+game/sweep_data/sweep_data_801DB6D0.c:
+	.data       start:0x801DB6D0 end:0x801EB5C8
 
-game/sweep/sweep_8009B8C4.c:
-	.text       start:0x8009B8C4 end:0x8009BC80
+game/sweep_data/sweep_data_801EB5C8.c:
+	.data       start:0x801EB5C8 end:0x801F35C0
 
-game/sweep/sweep_8009BC80.c:
-	.text       start:0x8009BC80 end:0x8009BF64
+game/sweep_data/sweep_data_801F35C0.c:
+	.data       start:0x801F35C0 end:0x802034E0
 
-game/sweep/sweep_8009BF64.c:
-	.text       start:0x8009BF64 end:0x8009C1A4
+game/sweep_data/sweep_data_802034E0.c:
+	.data       start:0x802034E0 end:0x802133C0
 
-game/sweep/sweep_8009C1A4.c:
-	.text       start:0x8009C1A4 end:0x8009C40C
+game/sweep_data/sweep_data_802133C0.c:
+	.data       start:0x802133C0 end:0x8021B318
 
-game/ShowSaveScreenMessage.c:
-	.text       start:0x8009C40C end:0x8009C48C
+game/sweep_data/sweep_data_8021B318.c:
+	.data       start:0x8021B318 end:0x8022B260
 
-game/sweep/sweep_8009C48C.c:
-	.text       start:0x8009C48C end:0x8009C960
+game/sweep_data/sweep_data_8022B260.c:
+	.data       start:0x8022B260 end:0x802331D0
 
-game/sweep/sweep_8009C960.c:
-	.text       start:0x8009C960 end:0x8009CCE8
+game/sweep_data/sweep_data_802331D0.c:
+	.data       start:0x802331D0 end:0x8023B1C8
 
-game/sweep/sweep_8009CCE8.c:
-	.text       start:0x8009CCE8 end:0x8009CDCC
+game/sweep_data/sweep_data_8023B1C8.c:
+	.data       start:0x8023B1C8 end:0x8024B138
 
-game/sweep/sweep_8009CDCC.c:
-	.text       start:0x8009CDCC end:0x8009CEDC
-
-game/WaitAndFadeSaveSlotSelectTransition.c:
-	.text       start:0x8009CEDC end:0x8009D238
-
-game/fn_8009D238.c:
-	.text       start:0x8009D238 end:0x8009D334
-
-game/ProbeCardStatus.c:
-	.text       start:0x8009D334 end:0x8009D3E4
-
-game/SaveSlotSelectState.c:
-	.text       start:0x8009D3E4 end:0x8009DB04
+game/sweep_data/sweep_data_8024B138.c:
+	.data       start:0x8024B138 end:0x8024FCB8
 
 game/ForwardActorResultFromGameStateSaveScreen.c:
 	.text       start:0x8009DB04 end:0x8009DBB0

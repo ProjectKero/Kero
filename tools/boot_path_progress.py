@@ -43,7 +43,7 @@ STATE_TABLES = {'g_gameStates'}
 # `bl`: its entries are part of the stage even without --tables.
 PHASE_TABLES = [
     ('title', ['g_frontEndPhaseHandlers']),
-    ('menus', ['lbl_8016EFF0']),
+    ('menus', ['g_saveSlotSelectPhaseHandlers']),
     ('hub', ['g_saveScreenStateHandlers', 'sWorldHubSubsteps']),
     ('level', []),
 ]

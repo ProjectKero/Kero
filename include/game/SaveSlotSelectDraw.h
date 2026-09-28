@@ -15,7 +15,6 @@ typedef struct SaveSlotSelectLayout {
     TexturedRect bgTile;         /* 0x318: the scrolling background tile */
 } SaveSlotSelectLayout;
 
-extern SaveSlotSelectLayout g_saveSlotSelectLayout;
 
 void DrawSaveSlotSelectScreen(SaveSlotSelectState *state);
 
