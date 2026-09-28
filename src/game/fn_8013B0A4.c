@@ -15,9 +15,9 @@ extern const f32 lbl_8029FEEC;
  * @note Size: 0x1A8
  * @note Match: 100% (fuzzy)
  *
- * The 2nd `TrackedObj` setup function (game/TrackedObj.h; see
- * game/fn_800AD458.c's own `fn_8013B0A4(scene->trackedObj, 6, 8...)`
- * call). Genuinely near-identical reset+init logic to game/fn_8013B24C.c's
+ * The 2nd `SkyDome` setup function (game/SkyDome.h; see
+ * game/fn_800AD458.c's own `ResetSkyDome(scene->skyDome, 6, 8...)`
+ * call). Genuinely near-identical reset+init logic to game/CreateSkyDome.c's
  * own constructor body (same field writes, same default constants, same dead
  * buffer-free-then-memset-again shape, same dead texCacheSlots scan loop),
  * just operating on an ALREADY-ALLOCATED `a` instead of allocating a fresh
@@ -26,15 +26,15 @@ extern const f32 lbl_8029FEEC;
  * between them either direction), reproduced faithfully rather than
  * refactored into a shared call.
  *
- * Same as game/fn_8013AFD4.c's own destructor: the scan loop's own walking
+ * Same as game/ReleaseSkyDome.c's own destructor: the scan loop's own walking
  * pointer starts at `a` itself and applies `texCacheSlots`'s own offset at
  * each load via `offsetof` (include/stddef.h) rather than via
  * `a->texCacheSlots` field syntax - matches retail's real compiled shape
  * while still naming the real field/type. Needed declaring `i` before
- * `base`/`p` (matching game/fn_8013AFD4.c's own declaration order) to close a
+ * `base`/`p` (matching game/ReleaseSkyDome.c's own declaration order) to close a
  * real register tie-break beyond the offset-fold issue itself.
  */
-void fn_8013B0A4(TrackedObj *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h) {
+void ResetSkyDome(SkyDome *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h) {
     s32 i;
     void *base;
     u8 *p;
@@ -71,7 +71,7 @@ void fn_8013B0A4(TrackedObj *a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h)
     base = g_renderState.texBindingCache;
     p = (u8 *) a;
     for (i = 0; i < 5; i++, p += 4) {
-        s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));
+        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
         if (slot >= 0) {
             s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
             *entry = -1;

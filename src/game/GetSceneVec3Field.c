@@ -25,7 +25,7 @@
  */
 s32 GetSceneVec3Field(void *out) {
     Scene *mgr = g_scene;
-    u8 *obj = (u8 *) mgr->trackedObj;
+    u8 *obj = (u8 *) mgr->skyDome;
 
     if (obj != NULL) {
         s32 x = *(s32 *) (obj + 0x78);

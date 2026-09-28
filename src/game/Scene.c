@@ -525,8 +525,8 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
-    if (scene->trackedObj != NULL) {
-        fn_8013A5B8(scene->activeView, scene->trackedObj);
+    if (scene->skyDome != NULL) {
+        DrawSkyDome(scene->activeView, scene->skyDome);
     }
     if (g_resolvedCourseHandle.fogEndZ > 0.0f) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
@@ -632,8 +632,8 @@ void DrawChampionSceneFrame(Scene *scene) {
     ClearActorMarkerQueue(scene->markerQueue);
     scene->deferredNodes = NULL;
     SetRenderOption(RENDER_OPTION_0x8B, scene->field0x08);
-    if (scene->trackedObj != NULL) {
-        fn_8013A5B8(scene->activeView, scene->trackedObj);
+    if (scene->skyDome != NULL) {
+        DrawSkyDome(scene->activeView, scene->skyDome);
     }
     if (g_resolvedCourseHandle.fogEndZ > 0.0f) {
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 1U);
@@ -752,7 +752,7 @@ void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
  *    g_resolvedCourseHandle (ResolveCourseHandle).
  * 2) Copies each active theme record into a new spawnRecordTable entry,
  *    marking the copy with flag 0x8000.
- * 3) Sets up the tracked object's label slots (fn_8013B0A4/fn_8013A4D4)
+ * 3) Sets up the tracked object's label slots (ResetSkyDome/SetSkyDomeTexture)
  *    and flags it with whether there are any.
  * 4) Fires the course's start event (field50) if it has one, then
  *    `onLoaded`.
@@ -789,15 +789,15 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
     }
     scene->field0x08 = g_resolvedCourseHandle.field6C;
 
-    if (scene->trackedObj != NULL) {
-        fn_8013B0A4(scene->trackedObj, 6, 8, 128.0f, 128.0f, -8.0f,
+    if (scene->skyDome != NULL) {
+        ResetSkyDome(scene->skyDome, 6, 8, 128.0f, 128.0f, -8.0f,
                     -32.0f, 0.7853982f);
 
         for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
-            fn_8013A4D4(scene->trackedObj, scene->texBindingCache, i,
+            SetSkyDomeTexture(scene->skyDome, scene->texBindingCache, i,
                         g_resolvedCourseHandle.slotIds[i]);
         }
-        fn_8013AFCC(scene->trackedObj, g_resolvedCourseHandle.slotCount != 0);
+        SetSkyDomeVisible(scene->skyDome, g_resolvedCourseHandle.slotCount != 0);
     }
 
     if (g_resolvedCourseHandle.field50 >= 0) {
@@ -918,8 +918,8 @@ void ResetScene(void *scene) {
         ResetActorMarkerQueue(base->markerQueue);
         ResetTaskManager();
 
-        if (base->trackedObj != NULL) {
-            fn_8013AFD4(base->trackedObj);
+        if (base->skyDome != NULL) {
+            ReleaseSkyDome(base->skyDome);
         }
         ResetResourceSlots();
 
@@ -996,9 +996,9 @@ void ResetScene(void *scene) {
  * `sub` instead of a reset one). */
 
 /* 4 more real f32 globals, only referenced by this function's own
- * fn_8013B24C call - now confirmed via game/fn_8013B24C.c's own body
- * as that function's real c/d/e/f/g default params (TrackedObj's own
- * paramC/D/E/F/G fields, game/TrackedObj.h) - individual values not
+ * CreateSkyDome call - now confirmed via game/CreateSkyDome.c's own body
+ * as that function's real c/d/e/f/g default params (SkyDome's own
+ * paramC/D/E/F/G fields, game/SkyDome.h) - individual values not
  * independently read from the DOL this pass, just declared with the
  * correct type/register-load shape. */
 
@@ -1047,7 +1047,7 @@ Scene *InitScene(void) {
         am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocTaskManager(0x50);
 
-        am->trackedObj = fn_8013B24C(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, 0.7853982f);
+        am->skyDome = CreateSkyDome(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, 0.7853982f);
 
         fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
 

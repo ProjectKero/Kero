@@ -472,7 +472,7 @@ void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
  * +0x78/+0x7C/+0x80 fields. Real struct/field names unconfirmed.
  */
 void OpSetSceneVec3Field(ActorEventRecord *record, void *stack) {
-    u8 *obj = (u8 *) g_scene->trackedObj;
+    u8 *obj = (u8 *) g_scene->skyDome;
 
     if (obj != NULL) {
         *(f32 *) (obj + 0x78) = ((f32 *) stack)[-3];

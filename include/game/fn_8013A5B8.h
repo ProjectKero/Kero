@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-void fn_8013A5B8(SceneView *view, TrackedObj *obj);
+void DrawSkyDome(SceneView *view, SkyDome *obj);
 
 #endif

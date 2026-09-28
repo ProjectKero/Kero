@@ -6,7 +6,7 @@
 #include "m2c_macros.h"
 #include "game/fn_8013AFCC.h"
 
-void fn_8013AFCC(TrackedObj *obj, BOOL flag) {
+void SetSkyDomeVisible(SkyDome *obj, BOOL flag) {
     obj->unk24 = flag;
 }
 

@@ -96,9 +96,9 @@ typedef struct CourseThemeRecord {
  *    bound EVERY `templates` consumer uses (richly confirmed, the
  *    project's original documented field for this blob).
  *  - slotCount: a SEPARATE small count (<=5), paired with `slotIds` -
- *    bounds a per-slot `fn_8013A4D4` setup loop in game/fn_800AD458.c,
- *    also fed as a bool into the matching `fn_8013AFCC` finalize call.
- *  - slotIds: 5 raw u16 ids, one per `fn_8013A4D4` slot (game/fn_800AD458.c
+ *    bounds a per-slot `SetSkyDomeTexture` setup loop in game/fn_800AD458.c,
+ *    also fed as a bool into the matching `SetSkyDomeVisible` finalize call.
+ *  - slotIds: 5 raw u16 ids, one per `SetSkyDomeTexture` slot (game/fn_800AD458.c
  *    only) - real per-id meaning unconfirmed.
  *  - hazardSoundSlot: an `s16` id, gated `!= 0`, forwarded verbatim as
  *    `fn_80134D70`'s own `b` argument at 12 confirmed call sites across

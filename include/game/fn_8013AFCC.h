@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/TrackedObj.h"
 
-void fn_8013AFCC(TrackedObj *obj, BOOL flag);
+void SetSkyDomeVisible(SkyDome *obj, BOOL flag);
 
 #endif

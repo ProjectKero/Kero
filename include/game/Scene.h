@@ -226,18 +226,18 @@ typedef struct Scene {
                      * (unknown) length up to the next confirmed field */
     CollisionNode *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through resultNext */
     /* +0x40: pointer to a separate 0xC0-byte heap object (see
-     * game/TrackedObj.h - real name still unconfirmed, working name
+     * game/SkyDome.h - real name still unconfirmed, working name
      * only) - more than just a Vec3 holder (renamed from
      * trackedVec3Obj, which overclaimed its whole identity). Its
-     * destructor (game/fn_8013AFD4.c) is now decoded; the constructor
-     * (game/fn_8013B24C.c) and 2 setup functions (game/fn_8013B0A4.c/
-     * game/fn_8013A4D4.c) are not yet, so the struct's own unconfirmed
+     * destructor (game/ReleaseSkyDome.c) is now decoded; the constructor
+     * (game/CreateSkyDome.c) and 2 setup functions (game/ResetSkyDome.c/
+     * game/SetSkyDomeTexture.c) are not yet, so the struct's own unconfirmed
      * fields may still be incomplete. game/InitScene.c stores
-     * this SAME field via an `s32` cast (`fn_8013B24C(...)`'s return) -
+     * this SAME field via an `s32` cast (`CreateSkyDome(...)`'s return) -
      * same "s32 that's really a pointer" legacy convention documented
      * elsewhere in this project (e.g. game/DrawChampionTrailMarkerDecal.c's
      * own comment), not a real type conflict. */
-    TrackedObj *trackedObj;
+    SkyDome *skyDome;
     /* +0x44: the shared, global 4-slot ActorEventRecord pool - "every
      * actor/trigger in the game shares this SAME 4-slot record pool" per
      * include/game/ActorEventRecord.h's own top comment. Confirmed exact

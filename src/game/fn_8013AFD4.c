@@ -13,8 +13,8 @@
  * @note Size: 0xD0
  * @note Match: 100% (fuzzy)
  *
- * The `TrackedObj` destructor (game/TrackedObj.h; see
- * game/ResetScene.c's `fn_8013AFD4(base->trackedObj)` call site).
+ * The `SkyDome` destructor (game/SkyDome.h; see
+ * game/ResetScene.c's `ReleaseSkyDome(base->skyDome)` call site).
  * Frees `a`'s own 2 heap buffers if set (clearing each afterward), resets
  * `texCacheSlots[0..4]` to -1, then loops over those SAME 5 (now already -1)
  * slots calling GetTextureCacheSlot(RenderState.texBindingCache, slot)
@@ -32,7 +32,7 @@
  * shape (offset applied per-load, not folded into the loop pointer's own
  * init) while still naming the real field/type, not a bare magic-number cast.
  */
-void fn_8013AFD4(TrackedObj *a) {
+void ReleaseSkyDome(SkyDome *a) {
     s32 i;
     void *base;
     u8 *p;
@@ -55,7 +55,7 @@ void fn_8013AFD4(TrackedObj *a) {
     base = g_renderState.texBindingCache;
     p = (u8 *) a;
     for (i = 0; i < 5; i++, p += 4) {
-        s32 slot = *(s32 *) (p + offsetof(TrackedObj, texCacheSlots));
+        s32 slot = *(s32 *) (p + offsetof(SkyDome, texCacheSlots));
         if (slot >= 0) {
             s32 *entry = (s32 *) GetTextureCacheSlot(base, slot);
             *entry = -1;

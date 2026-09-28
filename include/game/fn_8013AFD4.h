@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/TrackedObj.h"
 
-void fn_8013AFD4(TrackedObj *a);
+void ReleaseSkyDome(SkyDome *a);
 
 #endif
