@@ -16,50 +16,14 @@
 /**
  * @note Address: 0x800463D4
  * @note Size: 0x114
- * @note Match: 84.99% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-1 handler (phase 1) -
- * was fn_800463D4. One-time phase-entry setup opens a 4-line hint/message
- * box widget via `SetupHelpPopupWidget(7, 0, GetResourceSlot(9))` (kind 7: see
- * game/SetupHelpPopupWidget.c's own already-decompiled kind switch - box position
- * (0x62,0x7C), 4-line per-language `lbl_80169E40` hint table) into
- * `state->activePopupWidget`, matching this same file's 2 siblings
- * (game/UpdateCourseSelectHintSubmenu.c uses kind 8,
- * game/UpdateCourseSelectHintCategoryBrowser.c uses kind 9/dynamic) -
- * together these 3 substeps form one hint/tutorial menu tree reachable
- * from GAME_STATE_WORLD_HUB (exact real trigger/entry point and
- * on-screen text not identified - only the widget plumbing is confirmed
- * via ground-truth disasm).
- *
- * Every frame, keeps the player standing (SteerActorWithStick with a centred
- * stick), then polls the popup widget via
- * `GetPadTriggerPopupResult` for a chosen line index. Once chosen: closes the widget,
- * clears the pointer, releases the pad lock (`ClearPadSlotFlags(1)`), and
- * dispatches by the chosen line:
- * - line 3 -> substep 2 (game/UpdateCourseSelectHintSubmenu.c)
- * - line 2 -> substep 3 (game/UpdateCourseSelectHintCategoryBrowser.c)
- * - any other line -> substep 0 (back to the idle/browse phase), first
- *   notifying `fn_80134D70(g_scene->0x44, hazardSoundSlot, NULL, ...)`
- *   IF `g_resolvedCourseHandle`'s own `hazardSoundSlot` field (see
- *   include/game/ResolvedCourseHandle.h - a file-local guess of "hint seen
- *   flag" here was superseded by the richer name game/DispatchActorMovementState.c's own
- *   doc comment independently confirms for this same field) is nonzero
- *   (real 4-arg signature per game/fn_80134D70.h - `a`/`b`/`c` are all
- *   confirmed real values at this call site; `d` is a genuinely
- *   coincidentally-live register here - retail never reloads r6 between
- *   this function's own entry-time `g_scene->0xC` load and this
- *   call, so reusing that same local is the most plausible real value,
- *   but it isn't source-visible - flagged simplification, same class as
- *   game/UpdateCourseSelectSelection.c's own documented `soundId`/
- *   return-value cases).
- *
- * NonMatching, 84.99% fuzzy: every field offset, widget kind, and
- * dispatch value confirmed via full ground-truth disasm cross-check;
- * not byte-tuned against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c). See
- * game/UpdateCourseSelectHintSubmenu.c for the `lbl_80262718`
- * extern-type bug this file shares with several siblings. Remaining
- * diffs are elsewhere in the function, not chased further.
+ * World hub phase 1, the hint menu: the first frame opens help popup
+ * kind 7 (four lines) with pad repeat. Every frame the player stands
+ * still. Once a line is chosen the popup closes and the pad lock is
+ * released: line 3 opens phase 2 (UpdateCourseSelectHintSubmenu), line 4
+ * phase 3 (UpdateCourseSelectHintCategoryBrowser), and any other line
+ * returns to phase 0, first starting the course's hazard sound event
+ * with the chosen line.
  */
 s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -79,17 +43,17 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         ClearPadSlotFlags(1);
 
         switch (result) {
-        case 4:
-            return 3;
-        case 3:
-            return 2;
         default: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, (s32) view);
+                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, result);
             }
             return 0;
         }
+        case 3:
+            return 2;
+        case 4:
+            return 3;
         }
     }
     return -1;
