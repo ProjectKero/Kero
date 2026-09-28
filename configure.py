@@ -1623,8 +1623,8 @@ config.libs = [
             Object(Matching, "thp/THPAudioDecode.c"),
             Object(Matching, "thp/THPDraw.c"),
             Object(Matching, "thp/THPRead.c"),
-            Object(NonMatching, "thp/THPPlayer.c"),
-            Object(NonMatching, "thp/THPVideoDecode.c"),
+            Object(Matching, "thp/THPPlayer.c"),
+            Object(Matching, "thp/THPVideoDecode.c"),
         ],
     },
     {

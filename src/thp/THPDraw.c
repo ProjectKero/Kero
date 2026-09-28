@@ -8,46 +8,24 @@
 #include "game/RenderPipelineState.h"
 
 /* The THP player's drawing: the sample's THPDraw.c on the game's render
- * state. */
+ * state.
+ *
+ * Deferred code generation emits the functions in reverse definition
+ * order; they are defined here in the sample's order. */
+#pragma defer_codegen on
 
-static const GXColorS10 yuvToRgbColor = {-90, 0, -114, 135};
 
 /**
- * @note Address: 0x8007A70C
- * @note Size: 0x1D0
+ * @note Address: 0x8007ACA0
+ * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Draws a decoded frame's Y, U and V textures as one quad.
+ * Puts back the TEV color register THPGXYuv2RgbSetup overwrote. The
+ * sample resets the whole GX state it changed; the game only restores
+ * its cached TEV color 0.
  */
-void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s32 textureWidth,
-                      s32 textureHeight, s32 polygonWidth, s32 polygonHeight) {
-    GXTexObj yTexObj;
-    GXTexObj uTexObj;
-    GXTexObj vTexObj;
-
-    FlushChannelState();
-    GXInitTexObj(&yTexObj, yTexture, textureWidth, textureHeight, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GXInitTexObjLOD(&yTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&yTexObj, GX_TEXMAP0);
-    GXInitTexObj(&uTexObj, uTexture, textureWidth >> 1, textureHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP,
-                 GX_FALSE);
-    GXInitTexObjLOD(&uTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&uTexObj, GX_TEXMAP1);
-    GXInitTexObj(&vTexObj, vTexture, textureWidth >> 1, textureHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP,
-                 GX_FALSE);
-    GXInitTexObjLOD(&vTexObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXLoadTexObj(&vTexObj, GX_TEXMAP2);
-
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3s16(x, y, 0);
-    GXTexCoord2u16(0, 0);
-    GXPosition3s16(x + polygonWidth, y, 0);
-    GXTexCoord2u16(1, 0);
-    GXPosition3s16(x + polygonWidth, y + polygonHeight, 0);
-    GXTexCoord2u16(1, 1);
-    GXPosition3s16(x, y + polygonHeight, 0);
-    GXTexCoord2u16(0, 1);
-    GXEnd();
+void THPGXRestore(void) {
+    GXSetTevColor(GX_TEVREG0, g_renderState.tevColorCache[0]);
 }
 
 /**
@@ -55,9 +33,12 @@ void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s3
  * @note Size: 0x3C4
  * @note Match: 100.00% (fuzzy)
  *
- * Sets up the TEV to combine the Y, U and V textures into RGB.
+ * Sets up the TEV to combine the Y, U and V textures into RGB. The game
+ * goes through its own render-state setters (with vertex format 0)
+ * rather than the sample's direct GX calls and leaves the projection,
+ * viewport and blend state to its caller.
  */
-void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
+void THPGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     SetTexCoordGenCount(2);
     DisableTexCoordGen(0, 1, 4, 0x3C);
     DisableTexCoordGen(1, 1, 4, 0x3C);
@@ -101,7 +82,7 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
     SetSlotOption(4, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(4, SLOT_OPTION_ALPHA_PRESET, 1);
 
-    GXSetTevColorS10(GX_TEVREG0, yuvToRgbColor);
+    GXSetTevColorS10(GX_TEVREG0, (GXColorS10) {-90, 0, -114, 135});
 
     SetRenderOption(RENDER_OPTION_TEV_KCOLOR0, 0xE258);
     SetRenderOption(RENDER_OPTION_TEV_KCOLOR1, 0xB30000B6);
@@ -114,12 +95,40 @@ void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode) {
 }
 
 /**
- * @note Address: 0x8007ACA0
- * @note Size: 0x38
+ * @note Address: 0x8007A70C
+ * @note Size: 0x1D0
  * @note Match: 100.00% (fuzzy)
  *
- * Puts back the TEV color register ThpGXYuv2RgbSetup overwrote.
+ * Draws a decoded frame's Y, U and V textures as one quad. The game
+ * flushes its channel state first and draws with vertex format 0.
  */
-void ThpGXRestore(void) {
-    GXSetTevColor(GX_TEVREG0, g_renderState.tevColorCache[0]);
+void THPGXYuv2RgbDraw(u8 *yImage, u8 *uImage, u8 *vImage, s32 x, s32 y, s32 texWidth, s32 texHeight,
+                      s32 polyWidth, s32 polyHeight) {
+    GXTexObj texY;
+    GXTexObj texU;
+    GXTexObj texV;
+
+    FlushChannelState();
+    GXInitTexObj(&texY, yImage, texWidth, texHeight, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&texY, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&texY, GX_TEXMAP0);
+    GXInitTexObj(&texU, uImage, texWidth >> 1, texHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP,
+                 GX_FALSE);
+    GXInitTexObjLOD(&texU, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&texU, GX_TEXMAP1);
+    GXInitTexObj(&texV, vImage, texWidth >> 1, texHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP,
+                 GX_FALSE);
+    GXInitTexObjLOD(&texV, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&texV, GX_TEXMAP2);
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3s16(x, y, 0);
+    GXTexCoord2u16(0, 0);
+    GXPosition3s16(x + polyWidth, y, 0);
+    GXTexCoord2u16(1, 0);
+    GXPosition3s16(x + polyWidth, y + polyHeight, 0);
+    GXTexCoord2u16(1, 1);
+    GXPosition3s16(x, y + polyHeight, 0);
+    GXTexCoord2u16(0, 1);
+    GXEnd();
 }

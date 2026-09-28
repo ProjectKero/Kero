@@ -111,7 +111,7 @@ void PlayMovie(Movie *movie) {
  * @note Size: 0x198
  * @note Match: 99.02% (fuzzy)
  *
- * Retail loads player->isOpen twice in a row before the one compare that
+ * Retail loads player->open twice in a row before the one compare that
  * picks audioInfo; this source loads it once. Only a discarded volatile
  * read reproduces the extra load, and no source shape for it is known.
  */
@@ -119,7 +119,7 @@ BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
     THPAudioInfo *audioInfo;
 
     if (movie->player != NULL) {
-        if (movie->player->isOpen) {
+        if (movie->player->open) {
             CloseMovie(movie);
         }
         g_useAsyncDvdRead = TRUE;

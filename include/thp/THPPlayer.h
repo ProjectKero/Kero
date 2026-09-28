@@ -15,7 +15,7 @@
 typedef struct THPHeader {
     char magic[4];
     u32 version;
-    u32 bufSize;
+    u32 bufsize;
     u32 audioMaxSamples;
     f32 frameRate;
     u32 numFrames;
@@ -52,9 +52,9 @@ typedef struct THPReadBuffer {
 } THPReadBuffer;
 
 typedef struct THPTextureSet {
-    u8 *yTexture;
-    u8 *uTexture;
-    u8 *vTexture;
+    u8 *ytexture;
+    u8 *utexture;
+    u8 *vtexture;
     s32 frameNumber;
 } THPTextureSet;
 
@@ -80,21 +80,21 @@ typedef struct THPPlayer {
     THPFrameCompInfo compInfo;  /* +0x34 */
     THPVideoInfo videoInfo;     /* +0x48 */
     THPAudioInfo audioInfo;     /* +0x54 */
-    void *thpWorkArea;          /* +0x64 */
-    BOOL isOpen;                /* +0x68 */
+    void *thpWork;              /* +0x64 */
+    BOOL open;                  /* +0x68 */
     volatile u8 state;          /* +0x6C: also changed by PlayControl in the VI callback */
     u8 internalState;           /* +0x6D */
     u8 playFlag;                /* +0x6E */
     u8 audioExist;              /* +0x6F */
     s32 dvdError;               /* +0x70 */
     s32 videoError;             /* +0x74 */
-    BOOL isOnMemory;            /* +0x78 */
+    BOOL onMemory;              /* +0x78 */
     u8 *movieData;              /* +0x7C */
     s32 initOffset;             /* +0x80 */
     s32 initReadSize;           /* +0x84 */
     s32 initReadFrame;          /* +0x88 */
     u32 curField;               /* +0x8C */
-    s64 retraceCount;           /* +0x90 */
+    s64 retaceCount;            /* +0x90: the sample's spelling */
     s32 prevCount;              /* +0x98 */
     s32 curCount;               /* +0x9C */
     s32 videoDecodeCount;       /* +0xA0 */
@@ -154,65 +154,63 @@ typedef struct THPPlayer {
     BOOL first;                            /* +0x41FC */
 } THPPlayer;
 
+/* The game's replacement for the sample's static ActivePlayer: the player
+ * THPPlayerInit allocated, for the AI and VI callbacks. */
 extern THPPlayer *g_thpPlayer;
-extern u16 ThpVolumeTable[0x80];
 
-void ReadThreadCancel(THPPlayer *player);
-void ReadThreadStart(THPPlayer *player);
-BOOL CreateReadThread(THPPlayer *player, OSPriority priority);
-void AudioDecodeThreadCancel(THPPlayer *player);
-void AudioDecodeThreadStart(THPPlayer *player);
-void VideoDecodeThreadCancel(THPPlayer *player);
-void VideoDecodeThreadStart(THPPlayer *player);
-BOOL CreateAudioDecodeThread(THPPlayer *player, OSPriority priority, void *task);
-BOOL CreateVideoDecodeThread(THPPlayer *player, OSPriority priority, void *task);
+/* The sample's static VolumeTable, left in the game's data. */
+extern u16 VolumeTable[128];
 
-void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s32 textureWidth,
-                      s32 textureHeight, s32 polygonWidth, s32 polygonHeight);
-void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode);
-void ThpGXRestore(void);
-BOOL THPPlayerSetVolume(THPPlayer *player, s32 volume, s32 time);
-void ThpMixAudio(THPPlayer *player, s16 *destination, s16 *source, u32 sampleCount);
-void ThpAudioMixCallback(void);
-s32 THPPlayerDrawCurrentFrame(THPPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
-                              s32 polygonHeight);
-
-OSMessage PopDecodedAudioBuffer(THPPlayer *player, s32 flags);
-OSMessage PopDecodedTextureSet(THPPlayer *player, s32 flags);
-void PushFreeTextureSet(THPPlayer *player, OSMessage textureSet);
-void PushFreeAudioBuffer(THPPlayer *player, OSMessage audioBuffer);
-void PushReadedBuffer2(THPPlayer *player, OSMessage readBuffer);
-OSMessage PopReadedBuffer2(THPPlayer *player);
-void PushFreeReadBuffer(THPPlayer *player, OSMessage readBuffer);
-OSMessage PopReadedBuffer(THPPlayer *player);
-void THPPlayerDrawDone(THPPlayer *player);
-void ThpPlayControl(u32 retraceCount);
-void THPPlayerStop(THPPlayer *player);
-BOOL THPPlayerPlay(THPPlayer *player);
-void PrepareReady(THPPlayer *player, BOOL ready);
-
-void THPPlayerQuit(THPPlayer *player);
+/* THPPlayer.c */
 THPPlayer *THPPlayerInit(s32 audioSystem);
-BOOL THPPlayerPrepare(THPPlayer *player, s32 frame, u8 flag, s32 audioTrack);
-BOOL THPPlayerSetBuffer(THPPlayer *player, u8 *data);
-u32 THPPlayerCalcNeedMemory(THPPlayer *player);
-BOOL THPPlayerClose(THPPlayer *player);
+void THPPlayerQuit(THPPlayer *player);
 BOOL THPPlayerOpen(THPPlayer *player, char **path, BOOL onMemory);
+BOOL THPPlayerClose(THPPlayer *player);
+u32 THPPlayerCalcNeedMemory(THPPlayer *player);
+BOOL THPPlayerSetBuffer(THPPlayer *player, u8 *data);
+void PrepareReady(THPPlayer *player, BOOL flag);
+BOOL THPPlayerPrepare(THPPlayer *player, s32 frame, u8 flag, s32 audioTrack);
+BOOL THPPlayerPlay(THPPlayer *player);
+void THPPlayerStop(THPPlayer *player);
+s32 THPPlayerDrawCurrentFrame(THPPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polyWidth,
+                              s32 polyHeight);
+void THPPlayerDrawDone(THPPlayer *player);
+BOOL THPPlayerSetVolume(THPPlayer *player, s32 vol, s32 duration);
+
+/* THPRead.c */
+BOOL CreateReadThread(THPPlayer *player, OSPriority priority);
+void ReadThreadStart(THPPlayer *player);
+void ReadThreadCancel(THPPlayer *player);
+OSMessage PopReadedBuffer(THPPlayer *player);
+void PushFreeReadBuffer(THPPlayer *player, OSMessage buffer);
+OSMessage PopReadedBuffer2(THPPlayer *player);
+void PushReadedBuffer2(THPPlayer *player, OSMessage buffer);
+
+/* THPAudioDecode.c */
+BOOL CreateAudioDecodeThread(THPPlayer *player, OSPriority priority, void *ptr);
+void AudioDecodeThreadStart(THPPlayer *player);
+void AudioDecodeThreadCancel(THPPlayer *player);
+void PushFreeAudioBuffer(THPPlayer *player, OSMessage buf);
+OSMessage PopDecodedAudioBuffer(THPPlayer *player, s32 flag);
+
+/* THPVideoDecode.c */
+BOOL CreateVideoDecodeThread(THPPlayer *player, OSPriority priority, void *ptr);
+void VideoDecodeThreadStart(THPPlayer *player);
+void VideoDecodeThreadCancel(THPPlayer *player);
+void PushFreeTextureSet(THPPlayer *player, OSMessage buffer);
+OSMessage PopDecodedTextureSet(THPPlayer *player, s32 flag);
+
+/* THPDraw.c */
+void THPGXRestore(void);
+void THPGXYuv2RgbSetup(GXRenderModeObj *rmode);
+void THPGXYuv2RgbDraw(u8 *yImage, u8 *uImage, u8 *vImage, s32 x, s32 y, s32 texWidth, s32 texHeight,
+                      s32 polyWidth, s32 polyHeight);
 
 /* THPPlayerGetAudioInfo, returning the player's own audio info rather than
  * copying it: NULL unless the player is open. */
 static inline THPAudioInfo *THPPlayerGetAudioInfo(THPPlayer *player) {
-    if (player->isOpen) {
+    if (player->open) {
         return &player->audioInfo;
-    }
-    return NULL;
-}
-
-static inline OSMessage PopUsedTextureSet(THPPlayer *player) {
-    OSMessage msg;
-
-    if (OSReceiveMessage(&player->usedTextureSetQueue, &msg, OS_MESSAGE_NOBLOCK) == TRUE) {
-        return msg;
     }
     return NULL;
 }
