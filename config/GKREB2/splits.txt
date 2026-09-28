@@ -1332,7 +1332,7 @@ game/MemoryCardConfirmPopup.c:
 	.text       start:0x80099F2C end:0x8009A1F4
 
 game/DrawText.c:
-	.text       start:0x8009A1F4 end:0x8009A59C
+	.text       start:0x8009A1F4 end:0x8009A8D8
 
 game/BindTextRenderState.c:
 	.text       start:0x8009A8D8 end:0x8009A9A8

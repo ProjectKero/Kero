@@ -9,7 +9,7 @@
 #include "game/GetLanguage.h"
 #include "game/fn_800063B4.h"
 #include "game/sweep/IsScaleRecordActive.h"
-#include "game/fn_8009A59C.h"
+#include "game/DrawText.h"
 #include "game/fn_800A5C34.h"
 #include "game/CurveKey.h"
 #include "game/ScaleRecord.h"
@@ -68,7 +68,7 @@ extern CurveChannel lbl_8029BDA0;
  * sweep_data_80143640.c's own top comment: this draws an animated,
  * per-language SCROLLING NAME BANNER for 2 on-screen entities at once
  * (2 separate `GetLanguage()` -> `g_characterNameTable[lang][idx]` lookups,
- * each feeding its own `fn_8009A59C` scrolling-text draw call) - consistent
+ * each feeding its own `DrawTextScaledAbout` scrolling-text draw call) - consistent
  * with a Champion-mode "vs"/tournament-bracket name display. Kept as
  * `Maybe`-prefixed rather than a bare `fn_` given that existing
  * cross-referenced evidence, but not fully confirmed end-to-end.
@@ -219,7 +219,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
     progress = 30.0f * *(f32 *) (widget + 0x60);
     if (progress > 20.0f) {
         /* pair[0]/pair[1] is a SEPARATE local 2-float struct (real value,
-         * real constant) passed BY POINTER as fn_8009A59C's own 1st arg -
+         * real constant) passed BY POINTER as DrawTextScaledAbout's own 1st arg -
          * NOT the `weights` output of EvaluateCurveChannel (a first-cut bug, fixed;
          * `weights[0]` is only read as a plain scalar into arg5 below). The
          * `aHalf` field is deliberately NOT cached across the
@@ -243,7 +243,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
         pair[1] = 428.0f;
         lang = GetLanguage();
         aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank1 * 4);
-        fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1, lang,
+        DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank1 * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
 
         aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank2 * 4);
@@ -253,7 +253,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
         pair[1] = 428.0f;
         lang = GetLanguage();
         aHalf = *(s16 *) (lbl_80173230 + 0x108 + rank2 * 4);
-        fn_8009A59C(pair, *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1, lang,
+        DrawTextScaledAbout(pair, (char *) *(s32 *) ((u8 *) g_characterNameTable[lang] + rank2 * 4), -1,
                     1.2f * weights[0], (f32) aHalf, 418.0f, 18.0f);
     }
 
