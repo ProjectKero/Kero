@@ -1,162 +1,147 @@
-/* Memory Card Manager: entry 4 of the 13-entry state table at
- * .data:0x8016F000 (see sweep_8009AA3C.c), a 4-state sub-machine:
- *  0: finds the "RibbitKing" save record (lbl_8014C88C) and builds the same
- *     popup as fn_8009BC80's case 0;
- *  1: polls CARDProbeEx and GetPadTriggerPopupResult, checking the record's
- *     page count ((byteSize + 0x1FFF) >> 13) against 4 minus the pages in use
- *     (GetConfigFieldRatio0x34Over0x3C);
- *  2: finds the record again and submits SubmitCardDeleteJob;
- *  3: dispatches on GetCardWorkerResult. */
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
 #include "game/TextLinePair.h"
-#include "m2c_macros.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/LanguageStringTables.h"
 #include "game/MemoryCardConfirmPopup.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GameSettings.h"
 #include "game/GetLanguage.h"
-
-/* Kept as local declarations rather than the real shared headers
- * (dolphin/card.h / game/GetConfigFields0x38To0x64.h) - this file's own
- * TRUE 100% match was hand-tuned against a fragile register-allocation
- * plateau (see this file's own top comment); including the real headers
- * pulls enough extra declared-type scope into this TU to shift register
- * allocation elsewhere in the function (confirmed via rawdiff regression:
- * 956 -> 968 bytes). Only the symbol NAMES were stale, not the types -
- * see game/GetConfigFields0x38To0x64.c / dolphin/card/CARDMount.c for
- * the real definitions this now correctly links against. */
-s32 GetCardWorkerResult(void);
-s32 GetConfigField0x38(void);
-u32 GetConfigFieldRatio0x34Over0x3C(void);
-s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
-M2C_UNK fn_800BA768(void *);
-int strcmp(const char *s1, const char *s2);
-extern char lbl_8014C88C[0xB];
-
-s32 fn_8009B8C4(SaveSlotSelectState *arg0) {
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
-    s32 temp_r28_2;
-    s32 temp_r3_2;
-    s32 temp_r3_5;
-    s32 temp_r4_2;
-    u32 pageCount;
-    u32 pagesLeft;
-    s32 var_r27;
-    s32 var_r31;
-    s32 var_r3;
-    s32 temp_r4;
-    WidgetRecord *temp_r3_4;
-    WidgetRecord *temp_r5;
+#include "game/GetCardWorkerResult.h"
+#include "game/GetConfigFields0x38To0x64.h"
+#include "game/sweep/fn_800BA768.h"
+#include "game/sweep_data/sweep_data_80143640.h"
+#include <dolphin/card.h>
+#include <string.h>
 
 
-    var_r31 = -1;
-    switch ((s32) arg0->subStep) {
+/**
+ * @note Address: 0x8009B8C4
+ * @note Size: 0x3BC
+ *
+ * Save slot select phase 4: asks whether to delete the card's
+ * "RibbitKing" save file. Step 0 finds the file (phase 0 if it's gone),
+ * shows message 3 and opens the yes/no popup. Step 1 watches the card
+ * (a missing or broken card returns phase 0) and, once answered, either
+ * goes on to delete it (step 2) or starts a new save file in memory:
+ * phase 7 with message 6 (no card space config), 7 (not enough free
+ * pages for the file) or none. Step 2 submits the delete job; step 3
+ * waits for it: phase 0 when done or failed, phase 10 with message 13
+ * on error -5.
+ *
+ * NonMatching: register numbering only (the widget pointer and the loop
+ * index).
+ */
+s32 fn_8009B8C4(SaveSlotSelectState *state) {
+    s32 answer;
+    s32 sectorSize;
+    s32 memSize;
+    s32 i;
+    s32 result;
+    s32 cardStatus;
+
+    result = -1;
+    switch ((s32) state->subStep) {
     case 0:
-        for (var_r27 = 0; var_r27 < (s32) arg0->recordCount; var_r27++) {
-            if (strcmp(arg0->records[var_r27].stat.fileName, lbl_8014C88C) == 0) {
+        for (i = 0; i < (s32) state->recordCount; i++) {
+            if (strcmp(state->records[i].stat.fileName, lbl_8014C88C) == 0) {
                 break;
             }
         }
-        if (var_r27 >= (s32) arg0->recordCount) {
+        if (i >= (s32) state->recordCount) {
             return 0;
         }
-        fn_800BA768(arg0->widget);
-        SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][2]);
-        temp_r5 = arg0->widget;
-        temp_r4 = temp_r5->flags & ~4;
-        temp_r5->flags = (u16) temp_r4;
-        arg0->prevMessageKind = 0;
-        arg0->messageKind = 0;
-        arg0->flags = arg0->flags & ~7;
-        arg0->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
-        arg0->subStep = 1;
-    default:
-        return var_r31;
+        fn_800BA768(state->widget);
+        SetWidgetRecordText(state->widget, lbl_80169B4C[GetLanguage()][2]);
+        state->widget->flags = (u16) (state->widget->flags & ~4);
+        state->prevMessageKind = 0;
+        state->messageKind = 0;
+        state->flags = state->flags & ~7;
+        state->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
+        state->subStep = 1;
+        break;
     case 1:
-        temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
-        switch (temp_r3_2) {
+        switch (CARDProbeEx(0, &memSize, &sectorSize)) {
         case -1:
-            var_r3 = 0;
+            cardStatus = 0;
             break;
         case -128:
         case -3:
-            var_r3 = 3;
+            cardStatus = 3;
             break;
         case -2:
-            var_r3 = 2;
+            cardStatus = 2;
             break;
         case 0:
-            var_r3 = 1;
-            arg0->cardMemSize[0] = sp8;
-            arg0->cardSectorSize[0] = spC;
+            cardStatus = 1;
+            state->cardMemSize[0] = memSize;
+            state->cardSectorSize[0] = sectorSize;
             break;
         default:
-            var_r3 = 0;
+            cardStatus = 0;
             break;
         }
-        if ((var_r3 >= 2) || (var_r3 < 0)) {
-            var_r31 = 0;
+        if (cardStatus >= 2 || cardStatus < 0) {
+            result = 0;
         }
-        if ((var_r31 == -1) && (GetPadTriggerPopupResult(arg0->popup, &sp10) != 0)) {
-            if (sp10 == 0) {
-                arg0->subStep = arg0->subStep + 1;
+        if (result == -1 && GetPadTriggerPopupResult(state->popup, &answer) != 0) {
+            if (answer == 0) {
+                state->subStep = state->subStep + 1;
             } else {
-                temp_r4_2 = arg0->foundFileLength;
-                var_r31 = 7;
-                arg0->newSaveFile = 1;
-                pageCount = (u32) (temp_r4_2 + 0x1FFF) >> 13;
-                arg0->savedSlotCount = 0;
-                pagesLeft = 4 - pageCount;
+                u32 length = state->foundFileLength;
+                u32 pages;
+                u32 pagesLeft;
+
+                result = 7;
+                state->newSaveFile = 1;
+                pages = (length + 0x1FFF) >> 13;
+                state->savedSlotCount = 0;
+                pagesLeft = 4 - pages;
                 if (GetConfigField0x38() >= 1) {
                     if (GetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
-                        arg0->messageKind = 0;
+                        state->messageKind = 0;
                     } else {
-                        arg0->messageKind = 7;
+                        state->messageKind = 7;
                     }
                 } else {
-                    arg0->messageKind = 6;
+                    state->messageKind = 6;
                 }
             }
         }
-        if ((var_r31 != -1) || (arg0->subStep != 1)) {
-            temp_r3_4 = arg0->widget;
-            temp_r3_4->flags = temp_r3_4->flags | 4;
-            ReleasePadTriggerPopupRecord(arg0->popup);
-            arg0->popup = NULL;
+        if (result != -1 || state->subStep != 1) {
+            state->widget->flags = state->widget->flags | 4;
+            ReleasePadTriggerPopupRecord(state->popup);
+            state->popup = NULL;
         }
-        return var_r31;
+        break;
     case 2:
-        for (var_r27 = 0; var_r27 < (s32) arg0->recordCount; var_r27++) {
-            if (strcmp(arg0->records[var_r27].stat.fileName, lbl_8014C88C) == 0) {
+        for (i = 0; i < (s32) state->recordCount; i++) {
+            if (strcmp(state->records[i].stat.fileName, lbl_8014C88C) == 0) {
                 break;
             }
         }
-        if (var_r27 >= (s32) arg0->recordCount) {
-            var_r31 = 0;
+        if (i >= (s32) state->recordCount) {
+            result = 0;
         } else {
-            SubmitCardDeleteJob(0, arg0->records[var_r27].fileNo);
-            arg0->subStep = arg0->subStep + 1;
+            SubmitCardDeleteJob(0, state->records[i].fileNo);
+            state->subStep = state->subStep + 1;
         }
-        return var_r31;
+        break;
     case 3:
-        temp_r3_5 = GetCardWorkerResult();
-        switch (temp_r3_5) {
+        switch (GetCardWorkerResult()) {
         case -1:
             break;
         case 0:
-            arg0->messageKind = 0;
+            state->messageKind = 0;
         default:
-            var_r31 = 0;
+            result = 0;
             break;
         case -5:
-            var_r31 = 0xA;
-            arg0->messageKind = 0xD;
+            result = 0xA;
+            state->messageKind = 0xD;
             break;
         }
-        return var_r31;
+        break;
     }
+    return result;
 }
