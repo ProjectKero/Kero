@@ -70,6 +70,19 @@ typedef struct PadTriggerPopupManager {
 
 extern PadTriggerPopupManager *g_padTriggerPopupManager;
 
+/* A popup style's row frame (indexed by PadTriggerPopupRecord.style): the
+ * row's size and the texture rectangle drawn behind each item's text. */
+typedef struct PadTriggerPopupFrame {
+    f32 width;  /* 0x0 */
+    f32 height; /* 0x4 */
+    s16 u0;     /* 0x8 */
+    s16 v0;     /* 0xA */
+    s16 u1;     /* 0xC */
+    s16 v1;     /* 0xE */
+} PadTriggerPopupFrame;
+
+extern PadTriggerPopupFrame lbl_802500B0[1];
+
 BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result);
 void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);
 void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);
@@ -83,5 +96,6 @@ void ReleaseAllPadTriggerPopupRecords(void);
 void DrawActivePadTriggerPopupRecords(void);
 void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt);
 PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count);
+void DrawPadTriggerPopup(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 
 #endif

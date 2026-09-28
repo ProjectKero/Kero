@@ -50,6 +50,7 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/AllocActor.h"
+#include "game/PadTriggerPopup.h"
 #include "game/LanguageStringTables.h"
 #include "game/DrawAlternatingQuadStream.h"
 #include "game/DrawAlternatingTriStream.h"
@@ -1674,8 +1675,8 @@ struct {
     (void*)((u8*)AdvanceMessageTypewriter + 0x358)
 };
 
-u8 lbl_802500B0[0x10] = {
-    0x43,0x80,0x00,0x00,0x42,0x00,0x00,0x00,0x00,0x00,0x30,0x00,0x40,0x00,0x40,0x00,
+PadTriggerPopupFrame lbl_802500B0[1] = {
+    { 256.0f, 32.0f, 0x0000, 0x3000, 0x4000, 0x4000 },
 };
 
 /* Real function-pointer dispatch table, confirmed via a genuine indirect

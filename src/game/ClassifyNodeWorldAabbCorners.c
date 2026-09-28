@@ -22,8 +22,7 @@
  * register-allocation/scheduling tie on the accumulator/counter/
  * corners-pointer registers (same class as game/fn_8012C874.c's own
  * documented residual, worse here since an extra BuildNodeWorldAabbCorners
- * call changes register pressure); (2) MWCC's branchless peephole (see
- * game/fn_8009D334.c's own comment on this same quirk) converts the
+ * call changes register pressure); (2) MWCC's branchless peephole converts the
  * trailing `(allOutside != 0) ? -1 : 0` into a `neg`/`or`/`srawi` bit
  * trick here, whereas the byte-identical expression in the sibling
  * fn_8012C874.c compiles to a real branch - tried an if-chain

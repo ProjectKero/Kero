@@ -915,7 +915,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_8009B50C.c"),
             Object(Matching, "game/sweep/sweep_8009B8AC.c"),
             Object(Matching, "game/fn_8009D238.c"),
-            Object(NonMatching, "game/fn_8009D334.c"),  # 32/44 real word diffs, MWCC -O4 branchless peephole on the final constant-return comparison - see file's own doc comment for what was tried.
+            Object(Matching, "game/ProbeCardStatus.c"),
             Object(NonMatching, "game/SaveSlotSelectState.c"),
             Object(Matching, "game/ForwardActorResultFromGameStateSaveScreen.c"),
             Object(NonMatching, "game/DrawSaveScreenTextCrawl.c"),  # fn_8009DBB0 (0x8009DBB0, size 0x2C4): Save-screen state's own per-frame UI/text-crawl draw helper, called directly (not through g_saveScreenStateHandlers) from UpdateSaveScreenState as fn_8009DBB0(state). Sets up the same Tev-stage text render prep game/BindTextRenderState.c's own BindTextRenderState uses, draws a fixed sequence of quads from lbl_80172BFC (2 built from a local TexturedRect copy with x1 shifted +0x1D0/+0x1E0), then draws a 2-line lbl_8016A028[g_gameSettings.language] text pair with the draw scale swapped per state->unk3 (likely a "selected line draws larger" confirm/cancel prompt effect). m2c's raw guess mis-attributed BindTextRenderState's call as taking a &g_gameSettings arg (real signature is 0-arg) and modeled 2 DrawQuad calls as 6 scalar args instead of 1 TexturedRect* (DrawQuad's real 2-arg signature) - both re-derived from ground-truth disasm. NonMatching: real logic 100% confirmed; remaining 44/183 real word diffs are ALL one single confirmed register tie (lwzx vs materialize+lwz for a per-language table lookup) repeated twice, same class already documented in game/fn_8009E96C.c/game/fn_8009E0C4.c - not chased further. See file's own top comment.
@@ -1350,6 +1350,7 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataIntField0x28.c"),
             Object(Matching, "game/RenderSlotFlags.c"),
             Object(Matching, "game/DrawTiledScrollBackground.c"),
+            Object(Matching, "game/MemoryCardConfirmPopup.c"),
             Object(NonMatching, "game/DrawText.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/BindTextRenderState.c"),
             Object(Matching, "game/InitSoundEngineState.c"),
@@ -1365,6 +1366,7 @@ config.libs = [
             Object(NonMatching, "game/sweep/sweep_8009C960.c"),  # 13-entry table entry 2 (0-based): scans candidate save-file records for "RibbitKing", validates via CRC32, checks save-slot "KD" magic words - see the file's own comment.
             Object(Matching, "game/sweep/sweep_8009CCE8.c"),
             Object(Matching, "game/sweep/sweep_8009CDCC.c"),
+            Object(Matching, "game/WaitAndFadeSaveSlotSelectTransition.c"),
             Object(Matching, "game/EvaluatePackedCurve.c"),
             Object(NonMatching, "game/DrawMultilineText.c"),
             Object(Matching, "game/CopyArrayElementField0x48.c"),  # Also lands fn_800A60C0 (0x800A60C0, size 0x58, address-contiguous right after) - initializes a spawn-record element (same stride-0x60/base-0xC layout as CopyArrayElementField0x48 above), including a real GQR2 quantized paired-single fixed-point pack, hand-transcribed as asm. TRUE 100% Matching - see file's own comment for the register-variable-elimination fix.
@@ -1440,7 +1442,7 @@ config.libs = [
             Object(Matching, "game/TextureCacheFade.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
-            Object(NonMatching, "game/DrawTextGlyphs.c"),  # its .sdata2 constants belong to a pool this split doesn't own
+            Object(NonMatching, "game/DrawTextGlyphs.c"),  # DrawPadTriggerPopup: argument-load order of its DrawTextCenteredInBox call
             Object(Matching, "game/SetVec3.c"),
             Object(Matching, "game/SetupVec3AddPairedSingle.c"),
             Object(Matching, "game/RunTypeDispatchTableLoop.c"),

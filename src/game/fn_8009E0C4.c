@@ -4,11 +4,11 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/GetCardWorkerResult.h"
-#include "game/fn_8009D334.h"
+#include "game/ProbeCardStatus.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ShowSaveScreenMessage.h"
 #include "game/CardWorkerJobs.h"
-#include "game/fn_80099F2C.h"
+#include "game/MemoryCardConfirmPopup.h"
 
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment for the
                                          * full identification of this save-record validation magic string. */
@@ -30,11 +30,11 @@ extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSave
  *    whose file name equals `kRibbitKingSaveMagic`
  *    ("RibbitKing\0", see game/ValidateSaveRecordMagicChecksum.c's own top comment) - if none
  *    found, returns 1 immediately; on a match, opens/starts something via
- *    `ShowSaveScreenMessage(state, 3)`/`fn_80099F2C(0x1B3, 0x154, 1)` (the SAME
+ *    `ShowSaveScreenMessage(state, 3)`/`OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1)` (the SAME
  *    "open" pair game/fn_8009E2E8.c/game/fn_8009E868.c already use, just
  *    different trailing constants), caches the handle into `state->popup`,
  *    and advances to phase 1.
- *  - phase 1: polls `fn_8009D334(state, 0)` (same family as
+ *  - phase 1: polls `ProbeCardStatus(state, 0)` (same family as
  *    game/fn_8009ED88.c/game/fn_8009E03C.c/game/fn_8009E2E8.c/
  *    game/fn_8009E868.c); a result outside `[0,2)` sets the return value to
  *    1. If still unset, also polls `GetPadTriggerPopupResult(state->popup, &result)`: a
@@ -79,13 +79,13 @@ s32 fn_8009E0C4(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
         }
 
         ShowSaveScreenMessage(state, 3);
-        state->popup = fn_80099F2C(0x1B3, 0x154, 1);
+        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
         state->subStep = 1;
         break;
     }
 
     case 1:
-        pollResult = fn_8009D334(state, 0);
+        pollResult = ProbeCardStatus(state, 0);
         if (pollResult >= 2 || pollResult < 0) {
             result = 1;
         }

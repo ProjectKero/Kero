@@ -170,8 +170,7 @@
 #include "game/sweep_data/fn_80092EF0.h"
 #include "game/sweep_data/fn_80093C88.h"
 #include "game/sweep_data/fn_80094BFC.h"
-#include "game/sweep_data/fn_8009CEDC.h"
-#include "game/sweep_data/fn_8009D064.h"
+#include "game/WaitAndFadeSaveSlotSelectTransition.h"
 #include "game/fn_80075838.h"
 #include "game/sweep_80060BAC.h"
 #include "game/sweep_data/sweep_data_80143640.h"
@@ -3311,9 +3310,9 @@ struct {
     void* p18;
 } lbl_8016EFF0 = {
     (void*)((u8*)fn_8009D238),
-    (void*)((u8*)fn_8009D064),
-    (void*)((u8*)fn_8009CEDC),
-    (void*)((u8*)fn_8009CEDC),
+    (void*)((u8*)ProbeSaveSlotSelectCard),
+    (void*)((u8*)WaitAndFadeSaveSlotSelectTransition),
+    (void*)((u8*)WaitAndFadeSaveSlotSelectTransition),
     (void*)((u8*)fn_8009CDCC),
     (void*)((u8*)fn_8009CCE8),
     (void*)((u8*)fn_8009C960),
@@ -3411,7 +3410,7 @@ u8 lbl_8016F038[0x328] = {
  * clean 0x10-byte stride (0,0x10,0x20,0x30,0x40,0x50) and passes each entry
  * to DrawQuadOffsetXY.
  */
-TexturedRect lbl_8016F360[0x6] = {
+TexturedRect kConfirmPopupRowRects[0x6] = {
     { 0, 0, 64, 48, 0, 0, 4096, 6144 },
     { 64, 0, 136, 48, 4096, 0, 4608, 6144 },
     { 136, 0, 160, 48, 4608, 0, 6144, 6144 },

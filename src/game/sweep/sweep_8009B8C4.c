@@ -72,7 +72,7 @@ s32 fn_8009B8C4(SaveSlotSelectState *arg0) {
         arg0->prevMessageKind = 0;
         arg0->messageKind = 0;
         arg0->flags = arg0->flags & ~7;
-        arg0->popup = OpenMemoryCardConfirmPopup(0, 8);
+        arg0->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 1);
         arg0->subStep = 1;
     default:
         return var_r31;

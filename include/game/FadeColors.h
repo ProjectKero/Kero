@@ -49,6 +49,8 @@ extern Color4f kFadeColorBlackOpaqueAttractMode;
 extern Color4f kFadeColorBlackTransparentAttractMode;
 extern Color4f lbl_8014C840;
 extern Color4f lbl_8014C850;
+extern Color4f kSaveSlotSelectFadeOutColorStart;
+extern Color4f kSaveSlotSelectFadeOutColorEnd;
 extern Color4f kSaveScreenFadeInColorStart;
 extern Color4f kSaveScreenFadeInColorEnd;
 extern Color4f kSaveScreenFadeColorStart;

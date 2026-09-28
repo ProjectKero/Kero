@@ -58,7 +58,7 @@ typedef struct SaveSlotSelectState {
     u8 showHelpOverlay;     /* +0x63 - X held: open helpPopup; cleared on phase change */
     u16 randTimerA;         /* +0x64 - decorative animation timer, reloads to 180-419 */
     u16 randTimerB;         /* +0x66 - same, paired with randPhaseB */
-    u8 cardStatus;          /* +0x68 - last card probe classification (fn_8009D334):
+    u8 cardStatus;          /* +0x68 - last card probe classification (ProbeCardStatus):
                              * 1 ready, 2 wrong device, 3 no card/error */
     u8 unk69;               /* +0x69 */
     u8 newSaveFile;         /* +0x6A - no valid save file was read from the card, so

@@ -3,8 +3,8 @@
 #include "game/CardWorkerJobs.h"
 #include "game/PadTriggerPopup.h"
 
-#include "game/fn_80099F2C.h"
-#include "game/fn_8009D334.h"
+#include "game/MemoryCardConfirmPopup.h"
+#include "game/ProbeCardStatus.h"
 #include "game/GetCardWorkerResult.h"
 
 /**
@@ -15,8 +15,8 @@
  * A 4-state (`subStep`) start/poll/finish state machine, run once
  * per tick:
  *  - state 0: calls ShowSaveScreenMessage(arg0, 2), opens the confirmation
- *    popup via fn_80099F2C(0x1B3, 0x154, 1) into `popup`, advances to state 1.
- *  - state 1: polls fn_8009D334(arg0, 0) (same family as the already-
+ *    popup via OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1) into `popup`, advances to state 1.
+ *  - state 1: polls ProbeCardStatus(arg0, 0) (same family as the already-
  *    landed game/fn_8009ED88.c/game/fn_8009E03C.c) - a result outside
  *    [0,2) requests an early return of 1. Also polls GetPadTriggerPopupResult(handle,
  *    &result): a 0 result advances the state byte, a nonzero result sets
@@ -40,12 +40,12 @@ s32 fn_8009E2E8(SaveSlotSelectState *arg0) {
     switch (arg0->subStep) {
     case 0:
         ShowSaveScreenMessage(arg0, 2);
-        arg0->popup = fn_80099F2C(0x1B3, 0x154, 1);
+        arg0->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 1);
         arg0->subStep = 1;
         break;
     case 1: {
         s32 outResult;
-        s32 state = fn_8009D334(arg0, 0);
+        s32 state = ProbeCardStatus(arg0, 0);
 
         if (state >= 2 || state < 0) {
             result = 1;

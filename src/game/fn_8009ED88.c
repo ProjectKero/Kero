@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"
 #include "game/PlayUISound.h"
-#include "game/fn_8009D334.h"
+#include "game/ProbeCardStatus.h"
 
 
 /**
@@ -12,7 +12,7 @@
  * One-time-init clears `recordCount`, `unk69` and `cardStatus` (guarded
  * by `subStep`). If `arg1`'s own +0x8 flags word has
  * bit 0x200 set, plays UI sound 0x17B, clears `saveResult`, and
- * returns 0 early. Otherwise calls fn_8009D334(arg0, 0); if the result
+ * returns 0 early. Otherwise calls ProbeCardStatus(arg0, 0); if the result
  * differs from the cached `cardStatus`, updates it and (for result
  * 1/2/3 only) sets `messageKind` to 0/5/1 respectively, returning
  * 5 only for the result==1 case (else -1). `result` must stay
@@ -34,7 +34,7 @@ s32 fn_8009ED88(SaveSlotSelectState *arg0, void *arg1) {
         arg0->saveResult = 0;
         return 0;
     }
-    newState = fn_8009D334(arg0, 0);
+    newState = ProbeCardStatus(arg0, 0);
     if (arg0->cardStatus != newState) {
         arg0->cardStatus = (u8) newState;
         switch (newState) {

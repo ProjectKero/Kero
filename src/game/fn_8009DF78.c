@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_8009D334.h"
+#include "game/ProbeCardStatus.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GetCardWorkerResult.h"
 
@@ -11,7 +11,7 @@
  *
  * First-time-init of arg0's own `subStep` guard byte (calls
  * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
- * clear/re-arm gated by GetCardWorkerResult, then polls fn_8009D334(arg0,
+ * clear/re-arm gated by GetCardWorkerResult, then polls ProbeCardStatus(arg0,
  * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
  * status is 1 or 2. Function name unconfirmed. The
  * 1/2 range check needs the explicit `case 3: default: goto fail;` switch arm
@@ -35,7 +35,7 @@ s32 fn_8009DF78(SaveSlotSelectState *arg0) {
         return -1;
     }
 poll:
-    newState = fn_8009D334(arg0, 0);
+    newState = ProbeCardStatus(arg0, 0);
     if (newState == 0) {
         goto fail;
     }

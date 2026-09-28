@@ -11,7 +11,7 @@ extern const f32 lbl_8029EDE0; /* 1.0f */
 extern const f32 lbl_8029EDE4; /* 0.0f */
 extern const f32 lbl_8029EDFC; /* 2.0f */
 
-/* The popup draw functions, indexed by a record's kind: fn_800BB8B8 and
+/* The popup draw functions, indexed by a record's kind: DrawPadTriggerPopup and
  * Nop_800BB8B4. */
 extern void (*lbl_8029BDC0[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 

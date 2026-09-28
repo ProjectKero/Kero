@@ -1336,6 +1336,9 @@ game/RenderSlotFlags.c:
 game/DrawTiledScrollBackground.c:
 	.text       start:0x80099CA0 end:0x80099F2C
 
+game/MemoryCardConfirmPopup.c:
+	.text       start:0x80099F2C end:0x8009A1F4
+
 game/DrawText.c:
 	.text       start:0x8009A1F4 end:0x8009A59C
 
@@ -1390,10 +1393,13 @@ game/sweep/sweep_8009CCE8.c:
 game/sweep/sweep_8009CDCC.c:
 	.text       start:0x8009CDCC end:0x8009CEDC
 
+game/WaitAndFadeSaveSlotSelectTransition.c:
+	.text       start:0x8009CEDC end:0x8009D238
+
 game/fn_8009D238.c:
 	.text       start:0x8009D238 end:0x8009D334
 
-game/fn_8009D334.c:
+game/ProbeCardStatus.c:
 	.text       start:0x8009D334 end:0x8009D3E4
 
 game/SaveSlotSelectState.c:
@@ -1920,7 +1926,8 @@ game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
 
 game/DrawTextGlyphs.c:
-	.text       start:0x800BBD58 end:0x800BC10C
+	.text       start:0x800BB8B8 end:0x800BC10C
+	.sdata2     start:0x8029EDE0 end:0x8029EDFC
 
 game/PadTriggerPopup.c:
 	.text       start:0x800BC10C end:0x800BCB44

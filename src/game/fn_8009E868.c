@@ -2,10 +2,10 @@
 #include "game/sweep_data/fn_8009E868.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
-#include "game/fn_8009D334.h"
+#include "game/ProbeCardStatus.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ShowSaveScreenMessage.h"
-#include "game/fn_80099F2C.h"
+#include "game/MemoryCardConfirmPopup.h"
 
 /**
  * @note Address: 0x8009E868
@@ -20,9 +20,9 @@
  *
  * One-time init (guarded by the byte flag at `state->subStep`): calls
  * `ShowSaveScreenMessage(state, 0x11)`, opens/starts something via
- * `fn_80099F2C(0x1B3, 0x154, 0)` caching its handle into `state->popup`.
+ * `OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0)` caching its handle into `state->popup`.
  *
- * Every tick: polls `fn_8009D334(state, 0)` - result 3 also sets
+ * Every tick: polls `ProbeCardStatus(state, 0)` - result 3 also sets
  * `state->messageKind` to 1; results 2/3/anything>=4/negative all set the
  * return value to 1, results 0/1 leave it at -1. If still -1,
  * additionally polls `GetPadTriggerPopupResult(state->popup, &result)`: a nonzero
@@ -40,11 +40,11 @@ s32 fn_8009E868(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     if (state->subStep == 0) {
         ShowSaveScreenMessage(state, 0x11);
-        state->popup = fn_80099F2C(0x1B3, 0x154, 0);
+        state->popup = OpenMemoryCardConfirmPopupAt(0x1B3, 0x154, 0);
         state->subStep = 1;
     }
 
-    switch (fn_8009D334(state, 0)) {
+    switch (ProbeCardStatus(state, 0)) {
     case 0:
     case 1:
         break;

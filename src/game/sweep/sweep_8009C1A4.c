@@ -41,7 +41,7 @@ s32 fn_8009C1A4(SaveSlotSelectState *arg0) {
         arg0->prevMessageKind = 0;
         arg0->messageKind = 0;
         arg0->flags = arg0->flags & ~7;
-        arg0->popup = OpenMemoryCardConfirmPopup(8, 0);
+        arg0->popup = OpenMemoryCardConfirmPopup(0x1B3, 0x154, 0);
         arg0->subStep = 1;
     }
     temp_r3_2 = CARDProbeEx(0, &sp8, &spC);

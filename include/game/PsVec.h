@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <dolphin/os/OSFastCast.h>
 #include "game/SharedConstants.h"
 
 /* MWCC's plain `inline` emits an out-of-line copy where one is needed (see
@@ -443,6 +444,53 @@ PSVEC_INLINE void CrossVec(register Vec *a, register Vec *b, register Vec *dst) 
     }
 #else // clang-format on
     C_VECCrossProduct(a, b, dst);
+#endif
+}
+
+/* dst = src, dequantized through the OS_FASTCAST_S16 GQR */
+PSVEC_INLINE void S16VecToVec(register Vec *dst, register S16Vec *src) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 xy;
+    register f32 z;
+
+    asm {
+        psq_l  xy, 0(src), 0, OS_FASTCAST_S16
+        psq_l  z, 4(src), 1, OS_FASTCAST_S16
+        psq_st xy, 0(dst), 0, 0
+        psq_st z, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+#endif
+}
+
+/* dst = a + (b - a) * t, with a and b dequantized through the
+ * OS_FASTCAST_S16 GQR */
+PSVEC_INLINE void LerpS16Vec(register Vec *dst, register S16Vec *a, register S16Vec *b, register f32 t) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+    asm {
+        psq_l     axy, 0(a), 0, OS_FASTCAST_S16
+        psq_l     az, 4(a), 1, OS_FASTCAST_S16
+        psq_l     bxy, 0(b), 0, OS_FASTCAST_S16
+        psq_l     bz, 4(b), 1, OS_FASTCAST_S16
+        ps_sub    bxy, bxy, axy
+        ps_sub    bz, bz, az
+        ps_madds0 bxy, bxy, t, axy
+        ps_madds0 bz, bz, t, az
+        psq_st    bxy, 0(dst), 0, 0
+        psq_st    bz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = a->x + (b->x - a->x) * t;
+    dst->y = a->y + (b->y - a->y) * t;
+    dst->z = a->z + (b->z - a->z) * t;
 #endif
 }
 

@@ -19,7 +19,7 @@ extern void fn_80081D94(void *ctx); /* still-undecompiled */
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 86.35% (fuzzy)
+ * @note Match: 87.22% (fuzzy)
  *
  * Update handler for game state 12 (slideshow) - real 1-arg signature
  * (s32 elapsedFrames), also used directly as this loop's own trip count

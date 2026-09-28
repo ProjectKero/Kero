@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"
-#include "game/fn_8009D334.h"
+#include "game/ProbeCardStatus.h"
 
 
 /**
@@ -10,7 +10,7 @@
  *
  * If `arg1`'s own +0x8 flags word has either of bits 0x200/0x100 set,
  * clears `messageKind`, sets `saveResult` to 2, and
- * returns 0 early. Otherwise calls fn_8009D334(arg0, 0); if the result
+ * returns 0 early. Otherwise calls ProbeCardStatus(arg0, 0); if the result
  * differs from the cached `cardStatus` and is one of 1/2/3, sets
  * `messageKind` to 1 and returns 1 (does NOT update `cardStatus`). Returns
  * -1 otherwise. The 1/2/3 range check needs to be written as a `switch`
@@ -27,7 +27,7 @@ s32 fn_8009E03C(SaveSlotSelectState *arg0, void *arg1) {
         arg0->saveResult = 2;
         return 0;
     }
-    newState = fn_8009D334(arg0, 0);
+    newState = ProbeCardStatus(arg0, 0);
     if (arg0->cardStatus != newState) {
         switch (newState) {
         case 1:

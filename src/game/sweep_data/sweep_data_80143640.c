@@ -5358,11 +5358,9 @@ Color4f lbl_8014C840 = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f lbl_8014C850 = {0.0f, 0.0f, 0.0f, 0.0f};
 
-char lbl_8014C860[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+Color4f kSaveSlotSelectFadeOutColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
-char lbl_8014C870[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
+Color4f kSaveSlotSelectFadeOutColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 char lbl_8014C880[9] = 
     "%3d:%02d\000";

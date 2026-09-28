@@ -2198,10 +2198,6 @@ extern char lbl_8014C800[];
 
 extern char lbl_8014C830[];
 
-extern char lbl_8014C860[];
-
-extern char lbl_8014C870[];
-
 extern char lbl_8014C880[];
 
 extern char lbl_8014C889[];
