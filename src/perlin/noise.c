@@ -34,17 +34,22 @@ extern const f32 lbl_8029FE4C; /* 1.0f */
 #define B 0x100
 #define BM 0xFF
 
-#define s_curve(t) ((t) * (t) * (lbl_8029FE44 - lbl_8029FE48 * (t)))
+/* The game multiplies Perlin's t * t * (3 - 2t) as (3 - 2t) * (t * t). */
+#define s_curve(t) ((lbl_8029FE44 - lbl_8029FE48 * (t)) * ((t) * (t)))
 #define lerp(t, a, b) ((a) + (t) * ((b) - (a)))
 #define at2(q, rx, ry) ((rx) * (q)->x + (ry) * (q)->y)
 
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 32.65% (fuzzy)
+ * @note Match: 43.25% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
- * game's permutation and gradient tables.
+ * game's permutation and gradient tables, each corner's at3 done as a
+ * paired-single dot of a stack offset Vec with the gradient.
+ *
+ * NonMatching: retail needs 4 callee-saved FPRs, this compile 7; the
+ * schedule interleaves the dots differently.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
     f32 tx = lbl_8029FE40 + x;
@@ -64,15 +69,13 @@ f32 noise3(f32 x, f32 y, f32 z) {
     s32 b01 = (iz + p[by0 + 1]) & BM;
     s32 b11 = (iz + p[by1 + 1]) & BM;
     f32 rx0 = tx - (f32) ix;
-    f32 ry0 = ty - (f32) iy;
-    f32 rz0 = tz - (f32) iz;
     f32 rx1 = rx0 - lbl_8029FE4C;
+    f32 ry0 = ty - (f32) iy;
     f32 ry1 = ry0 - lbl_8029FE4C;
+    f32 rz0 = tz - (f32) iz;
     f32 rz1 = rz0 - lbl_8029FE4C;
-    f32 sx = s_curve(rx0);
-    f32 sy = s_curve(ry0);
-    f32 sz = s_curve(rz0);
-    f32 a, b, c, d;
+    NoiseGradient3 *q;
+    f32 sx, sy, sz, a, b, c, d, u, v;
     Vec r0;
     Vec r1;
 
@@ -83,19 +86,30 @@ f32 noise3(f32 x, f32 y, f32 z) {
     r1.x = rx1;
     r1.y = ry0;
     r1.z = rz0;
-    a = lerp(sx, DotVec(&g_noiseGradient3[b00].dir, &r0), DotVec(&g_noiseGradient3[b10].dir, &r1));
+    sx = s_curve(rx0);
+    sy = s_curve(ry0);
+    sz = s_curve(rz0);
+    q = &g_noiseGradient3[b00]; u = DotVec(&r0, &q->dir);
+    q = &g_noiseGradient3[b10]; v = DotVec(&r1, &q->dir);
+    a = lerp(sx, u, v);
     r0.y = ry1;
     r1.y = ry1;
-    b = lerp(sx, DotVec(&g_noiseGradient3[b01].dir, &r0), DotVec(&g_noiseGradient3[b11].dir, &r1));
+    q = &g_noiseGradient3[b01]; u = DotVec(&r0, &q->dir);
+    q = &g_noiseGradient3[b11]; v = DotVec(&r1, &q->dir);
+    b = lerp(sx, u, v);
     c = lerp(sy, a, b);
     r0.y = ry0;
     r1.y = ry0;
     r0.z = rz1;
     r1.z = rz1;
-    a = lerp(sx, DotVec(&g_noiseGradient3[b00 + 1].dir, &r0), DotVec(&g_noiseGradient3[b10 + 1].dir, &r1));
+    q = &g_noiseGradient3[b00 + 1]; u = DotVec(&r0, &q->dir);
+    q = &g_noiseGradient3[b10 + 1]; v = DotVec(&r1, &q->dir);
+    a = lerp(sx, u, v);
     r0.y = ry1;
     r1.y = ry1;
-    b = lerp(sx, DotVec(&g_noiseGradient3[b01 + 1].dir, &r0), DotVec(&g_noiseGradient3[b11 + 1].dir, &r1));
+    q = &g_noiseGradient3[b01 + 1]; u = DotVec(&r0, &q->dir);
+    q = &g_noiseGradient3[b11 + 1]; v = DotVec(&r1, &q->dir);
+    b = lerp(sx, u, v);
     d = lerp(sy, a, b);
     return lerp(sz, c, d);
 }
@@ -107,8 +121,8 @@ f32 noise3(f32 x, f32 y, f32 z) {
  * Perlin gradient noise at (`x`, `y`): Ken Perlin's noise2 over the game's
  * permutation and gradient tables.
  *
- * NonMatching: same instructions, scheduled differently (the lattice
- * conversions and the fade-curve constants come out in another order).
+ * NonMatching: register numbering only (rx0/rx1 and the 2.0/3.0 constants
+ * swap registers).
  */
 f32 noise2(f32 x, f32 y) {
     f32 tx = lbl_8029FE40 + x;
@@ -121,18 +135,23 @@ f32 noise2(f32 x, f32 y) {
     s32 j = p[bx0 + 1];
     s32 b0 = (iy + i) & BM;
     s32 b1 = (iy + j) & BM;
-    f32 ry0 = ty - (f32) iy;
     f32 rx0 = tx - (f32) ix;
-    NoiseGradient2 *q00 = &g_noiseGradient2[p[b0]];
-    NoiseGradient2 *q10 = &g_noiseGradient2[p[b1]];
-    NoiseGradient2 *q01 = &g_noiseGradient2[p[b0 + 1]];
-    NoiseGradient2 *q11 = &g_noiseGradient2[p[b1 + 1]];
-    f32 ry1 = ry0 - lbl_8029FE4C;
     f32 rx1 = rx0 - lbl_8029FE4C;
-    f32 sx = s_curve(rx0);
-    f32 sy = s_curve(ry0);
-    f32 a = lerp(sx, at2(q00, rx0, ry0), at2(q10, rx1, ry0));
-    f32 b = lerp(sx, at2(q01, rx0, ry1), at2(q11, rx1, ry1));
+    f32 ry0 = ty - (f32) iy;
+    f32 ry1 = ry0 - lbl_8029FE4C;
+    NoiseGradient2 *q;
+    f32 sx, sy, a, b, u, v;
+
+    sx = s_curve(rx0);
+    sy = s_curve(ry0);
+
+    q = &g_noiseGradient2[p[b0]]; u = at2(q, rx0, ry0);
+    q = &g_noiseGradient2[p[b1]]; v = at2(q, rx1, ry0);
+    a = lerp(sx, u, v);
+
+    q = &g_noiseGradient2[p[b0 + 1]]; u = at2(q, rx0, ry1);
+    q = &g_noiseGradient2[p[b1 + 1]]; v = at2(q, rx1, ry1);
+    b = lerp(sx, u, v);
 
     return lerp(sy, a, b);
 }
