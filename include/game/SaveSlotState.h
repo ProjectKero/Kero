@@ -50,9 +50,11 @@ typedef struct SaveSlotData {
     u8 courseHole; /* +0x41 - hole of the active course being played */
     u8 pad42[0x44 - 0x42];
     u16 rivalsBeatenMask; /* +0x44 - bit per rival (characterId) beaten */
-    u16 badgeCounts[18]; /* +0x46 - wins per rival (characterId); the save slot
-                          * select screen shows a badge for each nonzero entry
-                          * from index 3 on */
+    u16 rivalWins[18]; /* +0x46 - Champion course wins against each rival
+                        * (characterId), +1 per win. Nonzero means the rival is
+                        * beaten: that character is unlocked for VS mode and
+                        * the save slot select screen shows their badge (from
+                        * index 3 on); nothing shown reads the count itself */
     u8 pad6A[0x6E - 0x6A];
     u8 bottleCapNotice; /* +0x6E - show the world hub's "New BottleCap!" popup */
     u8 unlocksNotice;   /* +0x6F - show it for `pendingUnlocks`, then apply them */

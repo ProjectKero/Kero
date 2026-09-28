@@ -43,8 +43,8 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
  * screen, the scrolling tiled background, the four slots
  * (DrawSaveSlotBox, the cursor's slot highlighted), the fixed decorations
  * with either the play or the delete prompt set, and, when the cursor's
- * slot is in use, a badge for each of its nonzero badgeCounts entries from
- * the fourth on, eight to a row.
+ * slot is in use, a badge for each rival it has beaten (nonzero rivalWins)
+ * from the fourth on, eight to a row.
  *
  * NonMatching: retail addresses the layout through one base pointer shared
  * with the phase handler table at 0x8016EFF0, i.e. both are this screen's
@@ -147,7 +147,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
         s32 shown = 0;
 
         for (i = 0; i < 18; i++) {
-            if (i > 2 && slot->badgeCounts[i] != 0) {
+            if (i > 2 && slot->rivalWins[i] != 0) {
                 DrawQuadOffsetXY(&g_saveSlotSelectLayout.badgeIcons[i], 0x3E8, ((shown << 5) & 0xE0) + 0x3E,
                                  ((shown >> 3) << 5) + 0x173);
                 shown++;

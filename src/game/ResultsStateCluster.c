@@ -423,7 +423,7 @@ void ExitResultsState(void) {
                         g_currentSaveSlot->progress++;
                     }
                 }
-                g_currentSaveSlot->badgeCounts[g_activeCourse->characterId]++;
+                g_currentSaveSlot->rivalWins[g_activeCourse->characterId]++;
                 if (g_currentSaveSlot->worldMask == 0x1F) {
                     SetUnlockFlag(0);
                 }
