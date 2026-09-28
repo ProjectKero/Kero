@@ -167,7 +167,6 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
 /**
  * @note Address: 0x8013A8BC
  * @note Size: 0x710
- * @note Match: 98.67% (fuzzy)
  *
  * Builds the dome's mesh into two fresh heap buffers, tracking an
  * axis-aligned bounding box for each part:
@@ -186,9 +185,11 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
  * s16 with 10 fraction bits; `mtspr` and the quantized `psq_st` are the
  * two instructions with no C spelling.
  *
- * NonMatching: only the index loop's registers differ. Retail keeps a
- * second copy of `idx` that advances alongside it and copies `base`'s
- * zero from `ring`; no natural loop shape found yet reproduces either.
+ * Each ring's quads are written through `quad`, a copy of the running
+ * `idx` taken at the start of the ring; both advance together.
+ *
+ * NonMatching: register numbering, and retail copies `base`'s zero from
+ * `ring` where this build loads its own.
  */
 BOOL GenerateDomeConeMesh(SkyDome *dome) {
     u16 *idx;
@@ -377,12 +378,13 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
         for (ring = base = 0; ring < dome->rings + 1; ring++) {
             s32 next = base + ringVertexCount;
 
-            for (seg = 0; seg < dome->segments; seg++, next++) {
-                idx[0] = base + seg;
-                idx[1] = base + seg + 1;
-                idx[2] = next + 1;
-                idx[3] = next;
-                idx += 4;
+            u16 *quad = idx;
+
+            for (seg = 0; seg < dome->segments; quad += 4, idx += 4, seg++, next++) {
+                quad[0] = base + seg;
+                quad[1] = base + seg + 1;
+                quad[2] = next + 1;
+                quad[3] = next;
             }
             base += ringVertexCount;
         }
