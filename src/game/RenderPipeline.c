@@ -531,14 +531,14 @@ void FlushChannelState(void) {
         u32 slotMask = rs->vtxDescDirtyMask;
         VtxDescRecord *rec = rs->vtxDescs;
 
-        for (i = 0; slotMask != 0 && i < 8; i++) {
+        for (i = 0; slotMask != 0 && i < 8; i++, rec++) {
             if ((slotMask & 1) && rec->dirtyMask != 0) {
                 s32 attrMask = rec->enableMask;
                 VtxAttrRecord *attr = rec->attrs;
                 s32 va;
 
                 GXClearVtxDesc();
-                for (va = 9; attrMask != 0 && va <= 0x14; va++) {
+                for (va = 9; attrMask != 0 && va <= 0x14; va++, attr++) {
                     if (attrMask & 1) {
                         GXSetVtxDesc(va, attr->type);
                         if (attr->type != 0) {
@@ -546,12 +546,10 @@ void FlushChannelState(void) {
                         }
                     }
                     attrMask >>= 1;
-                    attr += 1;
                 }
                 rec->dirtyMask = 0;
             }
             slotMask >>= 1;
-            rec += 1;
         }
         rs->vtxDescDirtyMask = 0;
     }
