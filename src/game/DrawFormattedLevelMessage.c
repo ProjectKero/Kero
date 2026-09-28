@@ -5,7 +5,10 @@
 #include "game/BindTextRenderState.h"
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/SharedConstants.h"
-extern s32 lbl_8029BCC0[2]; /* real type/meaning unconfirmed - a small per-`b` (0/1) sprintf argument table */
+/* A small per-`b` (0/1) sprintf argument table (.sdata). Declared without
+ * a size: retail forms its address with lis/addi, as MWCC does only when it
+ * can't assume the object is small data. */
+extern s32 lbl_8029BCC0[];
 extern const f32 lbl_8029C9E4; /* DrawText centerX, shared */
 extern const f32 lbl_8029C9E8; /* line-1 y */
 extern const f32 lbl_8029C9EC; /* line-2 y */
@@ -14,7 +17,6 @@ extern const f32 lbl_8029C9F0; /* line-3 y */
 /**
  * @note Address: 0x8000D988
  * @note Size: 0xE4
- * @note Match: 90.96% (fuzzy)
  *
  * Real params are `s32 a, s32 b` (not `u8 a, s8 b`): retail's `b < 0`
  * check reads the raw incoming register with no `extsb`, and its
