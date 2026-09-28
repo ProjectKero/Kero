@@ -1,13 +1,9 @@
 #include <dolphin/types.h>
 #include "game/MergeAabbTreeRecursive.h"
+#include "game/Scene.h"
 
  /* still undecompiled, biggest function in this cluster (0x618 bytes) */
 extern const f32 lbl_8029ED50;
-
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
 
 /**
  * @note Address: 0x800B2058
@@ -20,14 +16,12 @@ typedef struct {
  * at +0x16 and a flags word at +0x10.
  *
  * First loop, per record, dispatched on the state byte:
- * - state 3: looks up `a->table[idx*8+8]` (idx = record->0x14, same
- *   8-byte-stride table/indexing trick as TestPointWithinScaledRadiusOfAabb.c's TableEntry8,
- *   generic here rather than g_scene-specific) - if the record's
+ * - state 3: looks up the record's shape in `a->table` (a ShapeTable,
+ *   indexed by record->0x14) - if the record's
  *   own flags has bit 0x10 set AND its low 2 bits are BOTH clear, sets
  *   the record's state to 0xb and clears flags bits 0x800100. Either
- *   way, copies 6 floats from the looked-up entry (offsets 0/4/8/
- *   0x10/0x14/0x18 - non-contiguous, a padded Vec3+Vec3 pair) into the
- *   record's own +0x20..+0x34.
+ *   way, copies the shape's min/max bounds into the record's own
+ *   +0x20..+0x34.
  * - state 2: fills record->0x20..+0x34 with 2 fixed constants (3 copies
  *   of 3.4028235e+38f, then 3 copies of lbl_8029ED50).
  * - any other state: no change.
@@ -82,10 +76,10 @@ void fn_800B2058(void *a) {
 
         switch (state) {
         case 3: {
-            TableEntry8 *table = *(TableEntry8 **) (a1 + 0);
+            ShapeTable *table = *(ShapeTable **) (a1 + 0);
             u16 idx = *(u16 *) (rec + 0x14);
             u32 flags = *(u32 *) (rec + 0x10);
-            u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+            ShapeRecord *shape = table->entries[idx].shape;
 
             if ((flags & 0x10) != 0) {
                 if ((*(u32 *) (rec + 0x10) & 3) == 0) {
@@ -94,12 +88,12 @@ void fn_800B2058(void *a) {
                 }
             }
 
-            *(f32 *) (rec + 0x20) = *(f32 *) (entry + 0);
-            *(f32 *) (rec + 0x24) = *(f32 *) (entry + 4);
-            *(f32 *) (rec + 0x28) = *(f32 *) (entry + 8);
-            *(f32 *) (rec + 0x2c) = *(f32 *) (entry + 0x10);
-            *(f32 *) (rec + 0x30) = *(f32 *) (entry + 0x14);
-            *(f32 *) (rec + 0x34) = *(f32 *) (entry + 0x18);
+            *(f32 *) (rec + 0x20) = shape->min.x;
+            *(f32 *) (rec + 0x24) = shape->min.y;
+            *(f32 *) (rec + 0x28) = shape->min.z;
+            *(f32 *) (rec + 0x2c) = shape->max.x;
+            *(f32 *) (rec + 0x30) = shape->max.y;
+            *(f32 *) (rec + 0x34) = shape->max.z;
             break;
         }
         case 2: {

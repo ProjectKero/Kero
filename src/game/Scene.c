@@ -905,7 +905,7 @@ void ResetScene(void *scene) {
 
         ReleaseAllPoolNodesInArray(base->actorPool);
         ClearTexBindingCache(base->texBindingCache);
-        ResetShapeTable((s32) base->shapeTable);
+        ResetShapeTable(base->shapeTable);
         ClearTexObjCache(base->texObjCache);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
         ResetActorEventRecords(base->eventRecords);

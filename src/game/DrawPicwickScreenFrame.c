@@ -20,18 +20,13 @@
 
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
- * own extern comment for the full identity writeup; same 8-byte-stride
- * TableEntry8 idiom this array's own "resolve slot -> texture id" callers
+ * own extern comment for the full identity writeup; the same
+ * "resolve slot -> shape's texture id" lookup this array's callers
  * all share (see game/DrawPicwickFrogsTab.c's own identical inline
  * pattern, repeated 4 times below the same way retail does - a real
  * shared helper function was checked for and ruled out, ground-truth
  * disasm shows each of the 4 call sites fully inlined, not a `bl` to a
  * common callee). */
-
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
 
 /* Opaque atlas-rect-ish tables - same identity as game/
  * DrawPicwickFrogsTab.c's own identical externs - both real
@@ -146,11 +141,11 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) (entry + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
     }
     for (i = 0; i < 5; i++) {
@@ -167,11 +162,11 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[4];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) (entry + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
     }
     for (i = 0; i < 3; i++) {
@@ -188,11 +183,11 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) (entry + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
     }
     for (i = 0; i < 3; i++) {
@@ -215,11 +210,11 @@ void DrawPicwickScreenFrame(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) (entry + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
     }
     if (M2C_FIELD(state, u8 *, 0x50) < 0xFF) {

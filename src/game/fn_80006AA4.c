@@ -11,10 +11,6 @@
 
 extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style scale table */
 
-/* Register-tiebreak struct-index helper for the `g_scene+0x4C`
- * entry table this function's own trailing block reads - not a claim
- * about the real field semantics (see kero_register_tiebreak_playbook). */
-typedef struct { void *item; void *unused; } SceneEntryPair;
 
 /**
  * @note Address: 0x80006AA4
@@ -52,12 +48,12 @@ typedef struct { void *item; void *unused; } SceneEntryPair;
  * above), then MIRRORS one of 14 consecutive pre-existing render-slot
  * handles (`g_renderSlotHandleTable[kind + 0x12A]`, i.e. slots 302-315, one per
  * outcome code 4-17) onto the caption actor: copies that slot's own
- * actor-index field (`+0x14`) so the live caption actor now points at
- * whichever pre-composed per-outcome message/caption Actor matches
- * `kind`, then copies 6 more floats (position/orientation, presumably)
- * from that mirrored actor's own record. This is the real mechanism
+ * shape index (`+0x14`) so the live caption actor now draws
+ * whichever pre-composed per-outcome message/caption shape matches
+ * `kind`, then copies that shape's min/max bounds into the caption
+ * actor's +0x20..+0x34. This is the real mechanism
  * behind game/LevelStateUpdateAttractMode.c's own caption/texture draw
- * (`BindTextTexture(*(u16*)(sub+0x2E))`) - the ACTUAL text was already
+ * (binding the caption shape's texture) - the ACTUAL text was already
  * composed once (at level-init time, into one of the 14 pre-spawned
  * per-outcome Actors) using this project's normal message/font-atlas
  * pipeline (see game/Message.c); this function only re-points which of
@@ -250,20 +246,14 @@ s32 fn_80006AA4(s32 kind) {
             {
                 void *node = *(void **) (ctx + 0x298);
                 u16 idx = *(u16 *) ((u8 *) node + 0x14);
-                /* Array-of-2-word-struct indexing, not raw pointer
-                 * arithmetic - matches retail's real address shape
-                 * (confirmed via disasm: a register `add` for the
-                 * array-index term, then a separate immediate-offset
-                 * load for the struct's 2nd field, not one folded
-                 * `idx*8+8` index). */
-                SceneEntryPair *entries = (SceneEntryPair *) g_scene->shapeTable;
-                u8 *item = (u8 *) entries[idx + 1].item;
-                *(f32 *) ((u8 *) node + 0x20) = *(f32 *) (item + 0x0);
-                *(f32 *) ((u8 *) node + 0x24) = *(f32 *) (item + 0x4);
-                *(f32 *) ((u8 *) node + 0x28) = *(f32 *) (item + 0x8);
-                *(f32 *) ((u8 *) node + 0x2C) = *(f32 *) (item + 0x10);
-                *(f32 *) ((u8 *) node + 0x30) = *(f32 *) (item + 0x14);
-                *(f32 *) ((u8 *) node + 0x34) = *(f32 *) (item + 0x18);
+                ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
+
+                *(f32 *) ((u8 *) node + 0x20) = shape->min.x;
+                *(f32 *) ((u8 *) node + 0x24) = shape->min.y;
+                *(f32 *) ((u8 *) node + 0x28) = shape->min.z;
+                *(f32 *) ((u8 *) node + 0x2C) = shape->max.x;
+                *(f32 *) ((u8 *) node + 0x30) = shape->max.y;
+                *(f32 *) ((u8 *) node + 0x34) = shape->max.z;
             }
             return 1;
         }

@@ -86,10 +86,9 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
  *   success, writes the interpolated local-space hit point directly into
  *   `*out` via `ps_madds0`+`psq_st`, then:
  *   - type 3: accepts if the hit point's local XZ falls within `node`'s
- *     own shape radius (`g_scene->0x4c[node->shapeIndex]`'s
- *     `+8`-pointed-to shape data's `+0x1c` field) of the local origin - a
- *     circle-footprint containment test, same shape-data lookup idiom as
- *     game/ResolveSweepVsCapsuleNode.c's own `shapeData->0x1c` radius field.
+ *     own shape's radius of the local origin - a circle-footprint
+ *     containment test, same radius as game/ResolveSweepVsCapsuleNode.c
+ *     uses.
  *   - types 0/1: accepts if the hit point's local XZ falls inside
  *     `node`'s own AABB top-face footprint (4 XZ corners built directly
  *     from `node`'s min/max extents at its local top, `node->0x30`) via
@@ -107,8 +106,8 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
  *   top-level dispatch): builds `node`'s AABB center, offsets by `node`'s
  *   own position to get a world-space sphere center, and runs a standard
  *   ray-vs-sphere discriminant test of the probe direction against that
- *   center from `posB_local`, using the same `shapeData->0x1c` radius
- *   field (no `threshold` added, unlike game/ResolveSweepVsCapsuleNode.c's own capsule
+ *   center from `posB_local`, using the same shape radius
+ *   (no `threshold` added, unlike game/ResolveSweepVsCapsuleNode.c's own capsule
  *   test). `disc = lenSq*(radius^2 - distSq) + dot^2` (NOTE: unlike an
  *   earlier pass's claim, `distSq` carries NO extra +1.0 homogeneous-w
  *   bias, and the fraction-solve's plane evaluation carries no extra
@@ -377,10 +376,9 @@ type3:
         }
 
         if (hit) {
-            void *shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) +
-                                (n->shapeIndex * 8);
-            void *shapeData = *(void **) ((u8 *) shapeEntry + 8);
-            f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c);
+            ShapeTableEntry *shapeEntry = &g_scene->shapeTable->entries[n->shapeIndex];
+            ShapeRecord *shape = shapeEntry->shape;
+            f32 radius = shape->radius;
 
             hit = (out[0] * out[0] + out[2] * out[2]) < (radius * radius);
         }
@@ -394,7 +392,8 @@ type2:
         f32 worldCenter[3];
         f32 deltaC[3];
         f32 lenSq, dot, distSq, radius, disc;
-        void *shapeEntry, *shapeData;
+        ShapeTableEntry *shapeEntry;
+        ShapeRecord *shape;
 
         worldCenter[0] = (minX + maxX) * kHalf + n->pos.x;
         worldCenter[1] = (minY + maxY) * kHalf + n->pos.y;
@@ -404,9 +403,9 @@ type2:
         deltaC[1] = worldCenter[1] - probes[0][1];
         deltaC[2] = worldCenter[2] - probes[0][2];
 
-        shapeEntry = (u8 *) ((u8 *) g_scene->shapeTable) + (n->shapeIndex * 8);
-        shapeData = *(void **) ((u8 *) shapeEntry + 8);
-        radius = *(f32 *) ((u8 *) shapeData + 0x1c);
+        shapeEntry = &g_scene->shapeTable->entries[n->shapeIndex];
+        shape = shapeEntry->shape;
+        radius = shape->radius;
 
         {
             register f32 ps_0, ps_1, ps_2, ps_3;

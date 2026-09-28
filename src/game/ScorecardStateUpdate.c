@@ -129,12 +129,12 @@ void UpdateScorecardState(s32 elapsedFrames) {
         if (ctx[0x18] != 0) {
             void *countHolder = (void *) g_renderSlotHandleTable[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
-            void *itemField8 = g_scene->shapeTable->entries[count].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             unsigned int packed = ctx[0x1E];
             s32 row, col;
 
             EnableBlendingB();
-            BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
+            BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
             for (row = 0; row < 9; row++) {
@@ -172,12 +172,12 @@ void UpdateScorecardState(s32 elapsedFrames) {
         } else {
             void *countHolder = (void *) g_renderSlotHandleTable[6];
             u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
-            void *itemField8 = g_scene->shapeTable->entries[count].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             u8 packed;
             s32 row, col;
 
             EnableBlendingB();
-            BindTextTexture((s32) *(u16 *) ((u8 *) itemField8 + 0x2E));
+            BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
             for (row = 0; row < 9; row++) {

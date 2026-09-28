@@ -6,6 +6,10 @@
 
 /* ShapeRecord.flags */
 #define SHAPE_RECORD_DISABLED 0x1 /* left out of a model's bounds and vertex buffer */
+#define SHAPE_RECORD_HIDDEN 0x2   /* SetAnimChannelNodeFlag's `visible` clears it; its
+                                   * callers swap a part between two models with it */
+#define SHAPE_RECORD_HEAP_OWNED 0x40 /* allocated on its own (the ring shape);
+                                      * ResetShapeTable frees it */
 
 /* ShapePrimitive.flags */
 #define SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER 0x40 /* AllocShapeVertexBuffer reserves a 0x14-byte entry per vertex */
@@ -33,20 +37,47 @@ typedef struct ShapePrimitive {
     u16 vertexCount;    /* 0x1C */
     u16 unk1E;
     u32 size;           /* 0x20 */
-    u8 unk24[0xC];
+    u32 unk24;
+    u16 unk28;          /* 0x28: a count of 4-byte entries after the vertices */
+    u16 unk2A;
+    u8 unk2C;
+    u8 unk2D;
+    u16 unk2E;
     ShapeVertex vertices[1]; /* 0x30: really `vertexCount` */
 } ShapePrimitive;
 
+/* The body of a collision face mesh (a shape a CollisionNode with
+ * COLLISION_NODE_FLAG_FACE tests against; its SHAPE_RECORD_DISABLED is
+ * set, keeping it out of rendering): `vertexCount` vertices, then
+ * `normalCount` face normals, then per face a u16 index count followed by
+ * that many u16 vertex indices. */
+typedef struct ShapeFaceMesh {
+    u16 vertexCount;  /* 0x20 */
+    u16 normalCount;  /* 0x22 */
+    u16 faceCount;    /* 0x24 */
+    u16 unk26;
+    u16 unk28;
+    u16 unk2A;        /* 0x2A: zeroed on load */
+    struct ShapeRecord *next; /* 0x2C: NULL on load; TestNodeCollisionCluster
+                               * walks a chain of face meshes through it */
+    Vec vertices[1];  /* 0x30: really `vertexCount`, followed by the normals */
+} ShapeFaceMesh;
+
 /* A shape (a model's mesh node, or a Scene.shapeTable entry): a bounding box
- * over `primitiveCount` variable-size primitives packed from +0x20. */
+ * over `primitiveCount` variable-size primitives packed from +0x20, or, for
+ * a collision face mesh, a ShapeFaceMesh there instead. */
 typedef struct ShapeRecord {
     Vec min;               /* 0x00 */
     u8 flags;              /* 0x0C: SHAPE_RECORD_* */
     u8 unkD;
     u16 primitiveCount;    /* 0x0E */
     Vec max;               /* 0x10 */
-    f32 unk1C;             /* 0x1C: the ring shape's scale */
-    ShapePrimitive firstPrimitive; /* 0x20 */
+    f32 radius;            /* 0x1C: a sphere or capsule collision shape's
+                            * radius; the ring shape's outer radius */
+    union {
+        ShapePrimitive firstPrimitive; /* 0x20 */
+        ShapeFaceMesh faceMesh;        /* 0x20 */
+    };
 } ShapeRecord;
 
 #endif

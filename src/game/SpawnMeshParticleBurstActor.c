@@ -215,7 +215,7 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
     u16 var_r25;
     u8 *temp_r19;
     u8 *temp_r19_2;
-    u8 *temp_r20;
+    ShapeRecord *temp_r20;
     u8 *temp_r21_3;
     u8 *temp_r24;
     u8 *temp_r29;
@@ -262,7 +262,7 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
     u8 *var_r21_2;
     u8 *var_r23;
     u8 *var_r24;
-    u8 *var_r26;
+    ShapePrimitive *var_r26;
     u8 *var_r27;
     u8 *var_r29;
     u8 *var_r30;
@@ -273,7 +273,7 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
         u16 kind = M2C_FIELD(arg0, u16 *, 0x14);
         temp_r20 = g_scene->shapeTable->entries[kind].shape;
     }
-    temp_r21 = M2C_FIELD(temp_r20, u16 *, 0xE);
+    temp_r21 = temp_r20->primitiveCount;
     if ((s32) temp_r21 == 0) {
         return 0;
     }
@@ -284,7 +284,7 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
     M2C_FIELD(temp_r3, s32 (**)(void), 0x78) = fn_80039CD0;
     var_r25 = temp_r21;
     var_r27 = temp_r3_2 + 0x34;
-    var_r26 = temp_r20 + 0x20;
+    var_r26 = &temp_r20->firstPrimitive;
     /* real asm is 6 repetitions of a [load2/store2, load1/store1] rhythm
      * across offsets 0x20-0x64 (18 words total) - not a `bl memcpy` (m2c's
      * own M2C_STRUCT_COPY guess got the total byte count right, 6*0xC=0x48,
@@ -340,7 +340,7 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
             var_r4 += 0x2C0;
             var_ctr -= 1;
         } while (var_ctr != 0);
-        temp_r0 = M2C_FIELD(var_r26, u16 *, 0xC);
+        temp_r0 = var_r26->flags;
         var_r30 = var_r27 + 8;
         var_r31 = 0;
         temp_r3_3 = temp_r0 & 1;
@@ -350,11 +350,11 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
          * coloring perturbation (raw_bytes_match: 1397 -> 1389 diffs). */
         new_var = var_r30;
         if ((temp_r3_3 == 0) || (temp_r0 & 0x80)) {
-            temp_r24 = var_r26 + 0x30;
-            temp_r29 = temp_r24 + (M2C_FIELD(var_r26, u16 *, 0x1C) * 0x14);
+            temp_r24 = (u8 *) var_r26->vertices;
+            temp_r29 = temp_r24 + (var_r26->vertexCount * 0x14);
             if (temp_r3_3 != 0) {
                 var_r20 = 0;
-                temp_r19 = temp_r29 + (M2C_FIELD(var_r26, u16 *, 0x28) * 4);
+                temp_r19 = temp_r29 + (var_r26->unk28 * 4);
                 temp_r22 = M2C_FIELD(temp_r19, u16 *, 0);
                 temp_r23 = M2C_FIELD(temp_r19, u16 *, 2);
                 var_r19 = temp_r19 + 4;
@@ -668,9 +668,9 @@ loop_38:
                 }
             }
         } else {
-            temp_r19_2 = var_r26 + 0x30;
+            temp_r19_2 = (u8 *) var_r26->vertices;
             var_r22 = 0;
-            temp_r21_3 = temp_r19_2 + (M2C_FIELD(var_r26, u16 *, 0x1C) * 0x18);
+            temp_r21_3 = temp_r19_2 + (var_r26->vertexCount * 0x18);
             temp_r29_2 = M2C_FIELD(temp_r21_3, u16 *, 0);
             temp_r23_3 = M2C_FIELD(temp_r21_3, u16 *, 2);
             var_r21_2 = temp_r21_3 + 4;
@@ -824,7 +824,7 @@ loop_54:
         M2C_FIELD(var_r27, s16 *, 2) = var_r0;
         var_r25 -= 1;
         var_r27 += 0x1608;
-        var_r26 += M2C_FIELD(var_r26, s32 *, 0x20);
+        var_r26 = (ShapePrimitive *) ((u8 *) var_r26 + var_r26->size);
     } while ((s32) var_r25 != 0);
     return (Actor *) temp_r3;
 }

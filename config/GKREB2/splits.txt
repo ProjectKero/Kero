@@ -2964,7 +2964,7 @@ game/SetPoolNodeListHead.c:
 game/LinkPoolNodeToChain.c:
 	.text       start:0x8012A4B4 end:0x8012A4F8
 
-game/GetArrayElementField0xC.c:
+game/GetShapeTableFaceMeshes.c:
 	.text       start:0x8012A4F8 end:0x8012A508
 
 game/AppendTableEntry8.c:
@@ -2979,7 +2979,7 @@ game/AllocCountedWordArray.c:
 game/AnimChannelEvaluate.c:
 	.text       start:0x8012A628 end:0x8012ABA0
 
-game/ResetVariableArrayAndSecondaryBuffer.c:
+game/FreeAnimSkeleton.c:
 	.text       start:0x8012AC68 end:0x8012AD28
 
 game/GetAnimChannelDuration.c:

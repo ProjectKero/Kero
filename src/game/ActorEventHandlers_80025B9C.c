@@ -371,7 +371,7 @@ void OpForwardThreeValues(ActorEventRecord *record, void *stack) {
     void *a = (void *) ((s32 *) stack)[-3];
 
     if (a != NULL) {
-        SetAnimChannelNodeFlag(a, ((s32 *) stack)[-2], ((s32 *) stack)[-1]);
+        SetAnimChannelNodeFlag((Actor *) a, ((s32 *) stack)[-2], ((s32 *) stack)[-1]);
     }
 }
 
@@ -2074,7 +2074,7 @@ void OpForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *s
     void *a = arr[listI[-3] + 7];
 
     if (a != NULL) {
-        SetAnimChannelNodeFlag(a, listI[-2], listI[-1]);
+        SetAnimChannelNodeFlag((Actor *) a, listI[-2], listI[-1]);
     }
 }
 
@@ -5131,8 +5131,7 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
  * Entry 141 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record->result =
  * ResolveRelOffsetEntry(record->ownerPtr, stack[-2])[stack[-1] + 1]` -
- * a struct-array-subscript read one slot past the resolved index,
- * same trick as GetArrayElementField0xC.c.
+ * a struct-array-subscript read one slot past the resolved index.
  */
 void OpGetResolvedOffsetArrayElementPlusOne(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;

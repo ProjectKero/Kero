@@ -57,9 +57,8 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  *
  * Lazily computes and caches 2 values (lbl_8029BD60/lbl_8029BD64, reset to -1
  * by fn_80086624/ResetLevelExitGlobalsGroupA) from
- * `CreateActorRingShapeRecord(entry's own texture id, 1.0f)` - `entry` being
- * `g_scene->shapeTable[actor's own original shapeIndex + 1]`, the same
- * table/indexing trick as game/GetSceneTextureId.c. The cached
+ * `CreateActorRingShapeRecord(shape's first texture id, 1.0f)` - `shape` being
+ * `g_scene->shapeTable->entries[actor's own original shapeIndex].shape`. The cached
  * lbl_8029BD60 is then written back into `actor->shapeIndex` itself,
  * repurposing that field (same dual-role ambiguity game/CollisionNode.h's own
  * top comment already documents for this struct).
@@ -96,7 +95,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     ShapeTable *table = g_scene->shapeTable;
     u16 shapeIdx = node->shapeIndex;
     void *extra;
-    u8 *entry = table->entries[shapeIdx].shape;
+    ShapeRecord *shape = table->entries[shapeIdx].shape;
 
     *(void **) ((u8 *) actor + 0x78) = (void *) fn_80086648;
     InitCtxSubtypeAndAllocExtraData(actor, 2);
@@ -111,8 +110,8 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
         s32 cached = lbl_8029BD60;
 
         if (cached == -1) {
-            lbl_8029BD60 = CreateActorRingShapeRecord(*(u16 *) (entry + 0x2e), lbl_8029E594);
-            lbl_8029BD64 = CreateActorRingShapeRecord(*(u16 *) (entry + 0x2e), lbl_8029E594);
+            lbl_8029BD60 = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
+            lbl_8029BD64 = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
             cached = lbl_8029BD60;
         }
 

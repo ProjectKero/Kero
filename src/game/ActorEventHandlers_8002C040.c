@@ -925,9 +925,9 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                void *ptr = g_scene->shapeTable->entries[idx].shape;
+                ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
+                *(u16 *) (task + 8) = shape->firstPrimitive.textureId;
             }
             *(u16 *) (task + 0xC) = 0x10;
         }
@@ -1096,9 +1096,9 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 
             {
                 u16 idx = *(u16 *) (actor + 0x14);
-                void *ptr = g_scene->shapeTable->entries[idx].shape;
+                ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                *(u16 *) (task + 8) = *(u16 *) ((u8 *) ptr + 0x2E);
+                *(u16 *) (task + 8) = shape->firstPrimitive.textureId;
             }
             *(u16 *) (task + 0xC) = 0x10;
         }
@@ -1141,9 +1141,9 @@ void OpAllocTaskAndApplySpawnTemplate(ActorEventRecord *record, void *stack) {
 
             if (task->unk0A == 0) {
                 u16 idx = *(u16 *) (actor + 0x14);
-                void *ptr = g_scene->shapeTable->entries[idx].shape;
+                ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-                task->unk08 = *(u16 *) ((u8 *) ptr + 0x2E);
+                task->unk08 = shape->firstPrimitive.textureId;
             }
             task->unk0C = 0xF;
         }

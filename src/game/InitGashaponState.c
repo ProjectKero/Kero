@@ -75,8 +75,8 @@ extern const f32 lbl_8029E088;
  *
  * Then, only when `g_renderSlotHandleTable[0]` (a render-slot handle) is set, binds
  * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
- * = `g_renderState`'s own +0x1168 field, index = the render-slot's own
- * +0x2E texture-id halfword - the SAME "sub+0x2E" idiom game/
+ * = `g_renderState`'s own +0x1168 field, index = the texture id of the
+ * render slot's shape's first primitive - the same lookup
  * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
  * pair and this cluster's own UpdateGashaponState use) and writes a
  * computed fade-progress byte (`(s8)(255.0f * (lbl_8029E088 -
@@ -165,8 +165,8 @@ void InitGashaponState(void) {
         void *slotRec = (void *) g_renderSlotHandleTable[0];
         u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
         void *base = g_renderState.texBindingCache;
-        void *sub = scene->shapeTable->entries[idx].shape;
-        u16 texId = *(u16 *) ((u8 *) sub + 0x2E);
+        ShapeRecord *shape = scene->shapeTable->entries[idx].shape;
+        u16 texId = shape->firstPrimitive.textureId;
         void *cacheSlot = GetTextureCacheSlot(base, texId);
         f32 progress = 0.1f;
         s8 fadeByte;

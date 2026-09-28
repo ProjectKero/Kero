@@ -163,7 +163,7 @@ void InitWorldHubState(void) {
         *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
 
         SnapActorToGroundHeight(a);
-        SetAnimChannelNodeFlag(a, 0, 0);
+        SetAnimChannelNodeFlag((Actor *) a, 0, FALSE);
         state->planetActorCount = 1;
     }
 

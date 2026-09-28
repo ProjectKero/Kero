@@ -2,7 +2,8 @@
 #define GAME_FN_8012A53C
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void ResetShapeTable(s32 a);
+void ResetShapeTable(ShapeTable *table);
 
 #endif

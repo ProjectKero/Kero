@@ -5,23 +5,12 @@
 
 extern const f32 kSegmentIntersectZero;
 
-/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
- * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick as OpCopySceneLookupFieldsToExtraData.c/GetArrayElementField0xC.c,
- * avoiding the indexed_load_store_plateau codegen. */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /**
  * @note Address: 0x800B5B54
  * @note Size: 0x10C
  * @note Match: 77.67% (fuzzy)
  *
- * `a`'s own `+0x14` u16 indexes g_scene's `+0x4c` table (see
- * OpCopySceneLookupFieldsToExtraData.c for the same table/indexing trick) to find an actor
- * whose own `+0x1c` float scales `a->0x68` into a radius. Computes a
+ * `a`'s shape's radius, scaled by `a->scale.x`, is the test radius. Computes a
  * world position via `TransformPoint(&pos, a+0x38, c)` (`c` forwarded
  * straight through - dead here otherwise, per DrawItemListSetup.c/
  * RenderSlotItems.c's confirmed 3-arg TransformPoint signature), then for
@@ -51,10 +40,10 @@ typedef struct {
 s32 TestPointWithinScaledRadiusOfAabb(void *a, void *b, void *c) {
     CollisionNode *a1 = (CollisionNode *) a;
     f32 *box = (f32 *) b;
-    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
+    ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
-    u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
-    f32 radius = *(f32 *) (entry + 0x1c) * a1->scale.x;
+    ShapeRecord *shape = table->entries[idx].shape;
+    f32 radius = shape->radius * a1->scale.x;
     f32 pos[3];
     f32 sum;
     f32 d;

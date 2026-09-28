@@ -109,8 +109,9 @@ typedef struct SceneView {
  * filled by AppendTableEntry8) of the shape records an actor's `param2`
  * or a CollisionNode's `shapeIndex` selects. */
 typedef struct ShapeTableEntry {
-    void *shape;
-    s32 unk4;
+    ShapeRecord *shape;
+    ShapeRecord *faceMeshes; /* a chain of collision face meshes linked by
+                              * faceMesh.next (TestNodeCollisionCluster) */
 } ShapeTableEntry;
 
 typedef struct ShapeTable {

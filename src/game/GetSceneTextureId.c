@@ -8,12 +8,10 @@
  * @note Size: 0x1C
  * @note Match: 100.00% (fuzzy)
  *
- * Looks up table entry `a+1`'s own texture id (see this file's own top
- * comment for the shared table/field identification, already established by
- * several other landed consumers of the exact same table).
+ * Returns the texture id of the first primitive of scene shape `index`.
  */
-s32 GetSceneTextureId(s32 a) {
-    u8 *entry = g_scene->shapeTable->entries[a].shape;
+s32 GetSceneTextureId(s32 index) {
+    ShapeRecord *shape = g_scene->shapeTable->entries[index].shape;
 
-    return *(u16 *) (entry + 0x2e);
+    return shape->firstPrimitive.textureId;
 }

@@ -277,7 +277,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
     f32 sp8, spC;
     s32 var_r4, var_r5, var_r6, var_r22, var_r28;
     u8 var_r5_2;
-    void *var_r3, *var_r27;
+    void *var_r3;
+    ShapePrimitive *prim;
 
     Scene *scene = g_scene;
 
@@ -442,23 +443,23 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
             if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
                 void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
-                void *base = g_scene->shapeTable->entries[((Actor *) entry)->param2].shape;
+                ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) entry)->param2].shape;
                 s32 slot5 = var_r5_2;
 
-                var_r27 = (u8 *) base + 0x20;
+                prim = &shape->firstPrimitive;
                 if (slot5 > 7) {
                     slot5 = 7;
                 }
                 var_r28 = 0;
                 {
                     u8 *src = (u8 *) lbl_80164830 + (slot5 * 4);
-                    while (var_r28 < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, M2C_FIELD(var_r27, u16 *, 0xE));
+                    while (var_r28 < (s32) shape->primitiveCount) {
+                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
                         var_r28 += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];
                         M2C_FIELD(slotTex, u8 *, 2) = src[2];
-                        var_r27 = (u8 *) var_r27 + M2C_FIELD(var_r27, s32 *, 0x20);
+                        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                     }
                 }
             }
@@ -486,8 +487,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     SetTargetIdAndFlag(childB, 0);
                     fn_800224DC(childA, 1);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 1);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 0);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, TRUE);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, FALSE);
                     }
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
@@ -495,8 +496,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     fn_800224DC(childA, 1);
                     SwitchAnimChannel(childA, 0);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 0);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 1);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, FALSE);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, TRUE);
                     }
                 }
 

@@ -176,8 +176,8 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             SetTargetIdAndFlag(childB, 0);
             fn_800224DC(childA, 1);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 1);
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 0);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, TRUE);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, FALSE);
             }
         } else {
             PlaceAimTurnChildActors(rec2, childA, NULL);
@@ -185,8 +185,8 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             fn_800224DC(childA, 1);
             SwitchAnimChannel(childA, 0);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 4), 5, 0);
-                SetAnimChannelNodeFlag(M2C_FIELD(rec2, void **, 8), 5, 1);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, FALSE);
+                SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, TRUE);
             }
         }
 
@@ -514,8 +514,8 @@ tilt_check : {
                     SetTargetIdAndFlag(childB2, 0);
                     fn_800224DC(childA2, 1);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 4), 5, 1);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 8), 5, 0);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 4), 5, TRUE);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 8), 5, FALSE);
                     }
                 } else {
                     PlaceAimTurnChildActors(rec3, childA2, NULL);
@@ -523,8 +523,8 @@ tilt_check : {
                     fn_800224DC(childA2, 1);
                     SwitchAnimChannel(childA2, 0);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 4), 5, 0);
-                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, void **, 8), 5, 1);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 4), 5, FALSE);
+                        SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 8), 5, TRUE);
                     }
                 }
             }
@@ -541,8 +541,8 @@ tilt_check : {
                 SetTargetIdAndFlag(childB3, 0);
                 fn_800224DC(childA3, 1);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 4), 5, 1);
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 8), 5, 0);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 4), 5, TRUE);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 8), 5, FALSE);
                 }
             } else {
                 PlaceAimTurnChildActors(rec4, childA3, NULL);
@@ -550,8 +550,8 @@ tilt_check : {
                 fn_800224DC(childA3, 1);
                 SwitchAnimChannel(childA3, 0);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 4), 5, 0);
-                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, void **, 8), 5, 1);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 4), 5, FALSE);
+                    SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 8), 5, TRUE);
                 }
             }
         }

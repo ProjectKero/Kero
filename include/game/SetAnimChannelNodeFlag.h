@@ -2,7 +2,9 @@
 #define _GAME_SETANIMCHANNELNODEFLAG
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/ShapeRecord.h"
 
-void *SetAnimChannelNodeFlag(void *a, s32 index, s32 flag);
+ShapeRecord *SetAnimChannelNodeFlag(Actor *actor, s32 index, BOOL visible);
 
 #endif

@@ -257,10 +257,10 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
         if (flags & 0x80) {
             /* face/polygon candidate */
             u16 shapeIdx = node->shapeIndex;
-            u8 *entry = g_scene->shapeTable->entries[shapeIdx].shape;
-            u8 *arrBase = entry + 0x30;
-            u8 *faceNode = arrBase + *(u16 *) (entry + 0x20) * 0xc;
-            u8 *cur = faceNode + *(u16 *) (entry + 0x22) * 0xc;
+            ShapeRecord *shape = g_scene->shapeTable->entries[shapeIdx].shape;
+            Vec *vertices = shape->faceMesh.vertices;
+            Vec *faceNormal = vertices + shape->faceMesh.vertexCount;
+            u16 *face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
             s32 anyFaceHit = 0;
             s32 i;
 
@@ -270,20 +270,20 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
              * unconfirmed. */
             TransformPoints(mtx.m, posA, selfPosPtr, 0xa);
 
-            /* retail re-reads `entry->0x24` (faceCount) fresh from memory
+            /* retail re-reads `faceMesh.faceCount` fresh from memory
              * every iteration of this loop condition rather than caching
              * it into a local before the loop, confirmed via disasm. */
-            for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
+            for (i = 0; i < shape->faceMesh.faceCount; i++) {
                 u16 len;
 
-                if (TestSweepVsFacePlaneAndPolygonWithThreshold(&sweep, arrBase, cur, (f32 *) faceNode, threshold) != 0) {
+                if (TestSweepVsFacePlaneAndPolygonWithThreshold(&sweep, vertices, face, &faceNormal->x, threshold) != 0) {
                     anyFaceHit = 1;
                     sweep.winnerNode = node;
                 }
 
-                len = *(u16 *) cur;
-                faceNode += 0xc;
-                cur += (len + 1) * 2;
+                len = *face;
+                faceNormal++;
+                face += len + 1;
             }
 
             if (anyFaceHit) {

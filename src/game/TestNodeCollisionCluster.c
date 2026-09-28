@@ -4,7 +4,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ClipSegmentAgainstAabbPlanes.h"
 #include "game/CollisionNode.h"
-#include "game/GetArrayElementField0xC.h"
+#include "game/GetShapeTableFaceMeshes.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/TestSegmentVsCapsuleNode.h"
 #include "game/TestSegmentVsFaceNode.h"
@@ -35,11 +35,6 @@ extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - s
  * but kept for parity with the shared "record" scratch layout this whole
  * cluster reuses) - same global, both real uses. */
 extern const f32 lbl_8029ED74; /* half-width scale factor multiplied against `threshold` to pad the octree range query box on every axis - unconfirmed real value. */
-
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
 
 /**
  * @note Address: 0x800B66E0
@@ -138,8 +133,8 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     }
 
     {
-        void *shapeData = g_scene->shapeTable->entries[n->shapeIndex].shape;
-        radiusPlusThresh = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
+        ShapeRecord *shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
+        radiusPlusThresh = shape->radius + threshold;
     }
 
     segDelta[0] = *(f32 *) (rec + 0xc4) - *(f32 *) (rec + 0xb8);
@@ -202,12 +197,10 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  *
  * Tests a segment (`record`'s cached `posA`/`posB`, see
  * game/ResolveActorSweepCollision.c's own doc comment for this shared
- * `record`/`sweep` layout) against `node`'s own face/polygon
- * shape-record list. Dispatched from game/TestPointVsCollisionNode.c
- * both for face-flagged nodes (`entry` passed as NULL, self-derives the
- * table entry from `node`'s own `shapeIndex`, same `table[idx+1].field0`
- * convention as game/TestSphereVsOrientedBoxNode.c/game/TestPointInsideConvexFaceRegion.c)
- * and for individual array-table entries (`entry` passed directly).
+ * `record`/`sweep` layout) against a collision face mesh. Dispatched
+ * from TestPointVsCollisionNode both for face-flagged nodes (`shape`
+ * passed as NULL: uses `node`'s own shape) and for each mesh of a shape
+ * table entry's face mesh chain (`shape` passed directly).
  *
  * Builds `node`'s world-to-local matrix (BuildNodeWorldToLocalMtx), transforms the
  * segment endpoints into `record+0xb8`/`record+0xc4` (posA/posB), caches
@@ -216,8 +209,8 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  * then runs an early-out plane/AABB clip via the already-landed
  * game/ClipSegmentAgainstAabbPlanes.c.
  *
- * Walks every face record in the table entry's variable-length list
- * (same node/entry co-iteration idiom as game/fn_800B3C44.c/
+ * Walks every face of the mesh
+ * (same normal/face co-iteration idiom as game/fn_800B3C44.c/
  * game/AccumulateSweepAgainstFaceRecordList.c). For each face:
  *   - rejects the face if `dot(posA - vtx0, normal) < 0` or
  *     `dot(posB - vtx0, normal) > threshold` (`record`'s own `+0x4`
@@ -256,20 +249,20 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  * per-component form - a genuine follow-up, same class of work flagged
  * on game/CollectAabbNodesAlongClippedSegment.c.
  */
-s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
+s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
     CollisionNode *n = (CollisionNode *) node;
     u8 *rec = (u8 *) record;
     AlignedMtx44 mtx;
     f32 threshold = *(f32 *) (rec + 4);
-    u8 *tableEntry = (u8 *) entry;
-    u8 *arrBase, *faceNode, *cur;
+    Vec *vertices, *faceNormal;
+    u16 *face;
     f32 *posA, *posB;
     u16 faceCount;
     s32 hit = 0;
     s32 i;
 
-    if (tableEntry == NULL) {
-        tableEntry = g_scene->shapeTable->entries[n->shapeIndex].shape;
+    if (shape == NULL) {
+        shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
     }
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
@@ -284,16 +277,16 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
         return 0;
     }
 
-    arrBase = tableEntry + 0x30;
-    faceNode = arrBase + *(u16 *) (tableEntry + 0x20) * 0xc;
-    cur = faceNode + *(u16 *) (tableEntry + 0x22) * 0xc;
-    faceCount = *(u16 *) (tableEntry + 0x24);
+    vertices = shape->faceMesh.vertices;
+    faceNormal = vertices + shape->faceMesh.vertexCount;
+    face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+    faceCount = shape->faceMesh.faceCount;
 
     for (i = 0; i < faceCount; i++) {
-        u16 vtxCount = *(u16 *) cur;
-        u16 *idxArr = (u16 *) (cur + 2);
-        f32 *normal = (f32 *) faceNode;
-        f32 *vtx0 = (f32 *) (arrBase + idxArr[0] * 0xc);
+        u16 vtxCount = face[0];
+        u16 *idxArr = face + 1;
+        f32 *normal = &faceNormal->x;
+        f32 *vtx0 = &vertices[idxArr[0]].x;
         f32 dotA = (posA[0] - vtx0[0]) * normal[0] + (posA[1] - vtx0[1]) * normal[1] + (posA[2] - vtx0[2]) * normal[2];
         s32 faceHit = 0;
 
@@ -332,13 +325,13 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
                 }
 
                 lastIdx = idxArr[vtxCount - 1];
-                lastVtx = (f32 *) (arrBase + lastIdx * 0xc);
+                lastVtx = &vertices[lastIdx].x;
                 lastB = lastVtx[axisB];
                 lastA = lastVtx[axisA];
 
                 faceHit = 1;
                 for (j = 0; j < vtxCount; j++) {
-                    f32 *vtx = (f32 *) (arrBase + idxArr[j] * 0xc);
+                    f32 *vtx = &vertices[idxArr[j]].x;
                     f32 curB = vtx[axisB];
                     f32 curA = vtx[axisA];
                     f32 edgeB = curB - lastB;
@@ -360,18 +353,12 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
             hit = 1;
         }
 
-        faceNode += 0xc;
-        cur += (vtxCount + 1) * 2;
+        faceNormal++;
+        face += vtxCount + 1;
     }
 
     return hit;
 }
-
-/* not independently landed - shape test dispatched for face/polygon
- * candidates (flag bit 0x80, and each 0x20-flagged array-table entry),
- * matching this cluster's usual (record, node, entry) shape-test call
- * shape (entry may be NULL for the "whole node is one face" case). */
-/* not independently landed - shape test for type-3 (capsule) nodes. */
 
 /**
  * @note Address: 0x800B6D94
@@ -382,8 +369,8 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
  * self's position at +0x38 to `pos`) that TestSegmentVsFaceNode and
  * TestSegmentVsCapsuleNode read, then:
  * - flag 0x80 (a face node): `TestSegmentVsFaceNode(record, node, NULL)`.
- * - a shape-table entry chain (`GetArrayElementField0xC`): tests each
- *   entry flagged 0x20 with `TestSegmentVsFaceNode(record, node, entry)`,
+ * - a face mesh chain (`GetShapeTableFaceMeshes`): tests each
+ *   mesh flagged 0x20 with `TestSegmentVsFaceNode(record, node, mesh)`,
  *   returning 1 on the first hit and 0 when none hits. Unlike
  *   fn_800B32D0, a failed walk never falls through to the type tests.
  * - otherwise, by the 2-bit type in `flags`:
@@ -391,7 +378,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, void *entry) {
  *     (BuildNodeWorldToLocalMtx + TransformPoints) and tests `pos`'s
  *     local position against the extents, padded by `threshold`.
  *   - 2 (sphere): `|node->pos - pos|^2 < (radius * node->scale.x +
- *     threshold)^2`, with the radius at the shape table entry's +0x1C.
+ *     threshold)^2`, with `radius` the node's shape's.
  *   - 3 (capsule): `TestSegmentVsCapsuleNode(record, node)`.
  */
 s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
@@ -400,7 +387,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
      * 0x1C0-byte frame only fits that size, though this function touches
      * no more than +0xCF of it. */
     u8 record[0x160] __attribute__((aligned(4)));
-    void *entry;
+    ShapeRecord *mesh;
 
     *(void **) (record + 0x00) = self;
     *(f32 *) (record + 0x04) = threshold;
@@ -418,16 +405,15 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
         return TestSegmentVsFaceNode(record, node, NULL);
     }
 
-    entry = (void *) (s32) GetArrayElementField0xC(
-        g_scene->shapeTable, n->shapeIndex);
-    if (entry != NULL) {
+    mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, n->shapeIndex);
+    if (mesh != NULL) {
         do {
-            if ((*(u8 *) ((u8 *) entry + 0xc) & 0x20) &&
-                TestSegmentVsFaceNode(record, node, entry) != 0) {
+            if ((mesh->flags & 0x20) &&
+                TestSegmentVsFaceNode(record, node, mesh) != 0) {
                 return 1;
             }
-            entry = *(void **) ((u8 *) entry + 0x2c);
-        } while (entry != NULL);
+            mesh = mesh->faceMesh.next;
+        } while (mesh != NULL);
     } else {
         switch (n->flags & 3) {
         case 0:
@@ -453,9 +439,9 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
         case 3:
             return TestSegmentVsCapsuleNode(record, node);
         case 2: {
-            void *shapeData = g_scene->shapeTable->entries[n->shapeIndex].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
             f32 distSq = SquareDistVec(&n->pos, (Vec *) (record + 0x34));
-            f32 radius = *(f32 *) ((u8 *) shapeData + 0x1c) * n->scale.x + *(f32 *) (record + 0x04);
+            f32 radius = shape->radius * n->scale.x + *(f32 *) (record + 0x04);
 
             s32 hit;
 
@@ -507,13 +493,12 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  * world-space point pair `actor->pos`/`*pos`) once up front, then per
  * candidate:
  *   - `COLLISION_NODE_FLAG_FACE` nodes: `TestSegmentVsFaceNode(record,
- *     node, NULL)` (self-derives its own table entry from `node`'s
- *     `shapeIndex`).
- *   - otherwise, looks up `node`'s own array-table entry chain via
- *     `GetArrayElementField0xC(g_scene->shapeTable, node->
- *     shapeIndex)`; if one exists, walks it (`entry+0x2c` next pointer),
- *     testing each entry whose own `+0xc` flag byte has bit `0x20` set via
- *     `TestSegmentVsFaceNode(record, node, entry)`, stopping at the first
+ *     node, NULL)` (uses `node`'s own shape).
+ *   - otherwise, looks up `node`'s face mesh chain via
+ *     `GetShapeTableFaceMeshes(g_scene->shapeTable, node->
+ *     shapeIndex)`; if one exists, walks it (`faceMesh.next`),
+ *     testing each mesh whose flags have bit `0x20` set via
+ *     `TestSegmentVsFaceNode(record, node, mesh)`, stopping at the first
  *     hit.
  *   - otherwise dispatches on `node->flags & 3` (same box/quad(0-1),
  *     sphere(2), capsule(3) convention as `TestVerticalProbeVsCollisionNode`):
@@ -587,26 +572,24 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
             } else if (flags & COLLISION_NODE_FLAG_FACE) {
                 hit = TestSegmentVsFaceNode(record, node, NULL);
             } else {
-                u8 *entry = (u8 *) (void *) (s32) GetArrayElementField0xC(
-                    g_scene->shapeTable, node->shapeIndex);
+                ShapeRecord *mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
 
-                if (entry != NULL) {
-                    while (entry != NULL) {
-                        if (entry[0xc] & 0x20) {
-                            hit = TestSegmentVsFaceNode(record, node, entry);
+                if (mesh != NULL) {
+                    while (mesh != NULL) {
+                        if (mesh->flags & 0x20) {
+                            hit = TestSegmentVsFaceNode(record, node, mesh);
                         }
                         if (hit != 0) {
                             break;
                         }
-                        entry = *(u8 **) (entry + 0x2c);
+                        mesh = mesh->faceMesh.next;
                     }
                 } else {
                     s32 shapeType = flags & COLLISION_NODE_FLAG_SHAPE_KIND_MASK;
 
                     if (shapeType == 2) {
-                        u8 *shapeEntry = (u8 *) g_scene->shapeTable + node->shapeIndex * 8;
-                        u8 *shapeData = *(u8 **) (shapeEntry + 8);
-                        f32 radius = *(f32 *) (shapeData + 0x1c);
+                        ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+                        f32 radius = shape->radius;
                         f32 paddedRadius = radius * node->scale.x + threshold;
                         f32 dx = node->pos.x - pos->x;
                         f32 dz = node->pos.z - pos->z;

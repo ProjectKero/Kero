@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/GameHeap.h"
-#include "game/ResetVariableArrayAndSecondaryBuffer.h"
 #include "game/RenderSlotKeyTable.h"
 
 /**
@@ -28,11 +27,11 @@
  * node+0), freeing each node's own +8 sub-object via GameHeapFree if
  * non-NULL, then nulls that bucket head; then walks the +0x48 (slow)
  * bucket's chain the same way, but ALSO calls
- * `ResetVariableArrayAndSecondaryBuffer(node + 0x10)` on every node
+ * `FreeAnimSkeleton(&node->body.skeleton)` on every node
  * before freeing its own +8 sub-object, then nulls that bucket head too.
  * Note neither loop unlinks/frees the node structs themselves - only
- * their owned +8 sub-object and (slow-list only) the nested +0x10
- * variable-array/secondary-buffer header; the nodes are presumably part
+ * their owned +8 sub-object and (slow-list only) the node's skeleton;
+ * the nodes are presumably part
  * of the fixed `records[count]` array reclaimed below, not individually
  * heap-allocated.
  *
@@ -75,7 +74,7 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
         table->linkBuckets[i] = NULL;
 
         for (node = table->recordBuckets[i]; node != NULL; node = node->next) {
-            ResetVariableArrayAndSecondaryBuffer(&node->body.skeleton);
+            FreeAnimSkeleton(&node->body.skeleton);
             if (node->data != NULL) {
                 GameHeapFree(node->data);
             }

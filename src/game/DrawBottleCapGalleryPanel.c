@@ -51,10 +51,10 @@ extern const f32 lbl_8029E794; /* 255.0f */
  * expected to be codegen-neutral with retail's inlined copies.
  */
 static void BindMessageChannelTexture(s32 slotIdx) {
-    void *shape = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[slotIdx])->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[slotIdx])->param2].shape;
 
     EnableBlendingB();
-    BindTextTexture((s32) M2C_FIELD(shape, u16 *, 0x2E));
+    BindTextTexture(shape->firstPrimitive.textureId);
 }
 
 /**

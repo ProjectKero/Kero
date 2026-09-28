@@ -2,40 +2,28 @@
 #include "game/fn_8012A53C.h"
 #include "game/GameHeap.h"
 
-/* Same 8-byte-stride table convention as game/AppendTableEntry8.c -
- * `list[idx+1]` is the real data slot for logical index `idx`, and
- * `list[0]`'s own `field4` doubles as the table's running count. */
-typedef struct {
-    s32 field0;
-    s32 field4;
-} TableEntry8;
-
 /**
  * @note Address: 0x8012A53C
  * @note Size: 0x88
  * @note Match: 100.00% (fuzzy)
  *
- * Releases every entry of the TableEntry8 array at `a` (the sole
- * confirmed caller, game/ResetScene.c, passes
- * `base->shapeTable`): for each of `list[0].field4` live slots, if the
- * slot's `field0` pointer's own byte at `+0xc` has bit 0x40 set, frees
- * it via GameHeapFree; either way, zeroes the slot's `field0`/`field4`.
- * Finally resets the header count `list[0].field4` to 0.
+ * Empties the scene's shape table (the sole confirmed caller,
+ * game/ResetScene.c, passes `base->shapeTable`): frees every
+ * SHAPE_RECORD_HEAP_OWNED shape, clears every entry, and resets the count.
  */
-void ResetShapeTable(s32 a) {
+void ResetShapeTable(ShapeTable *table) {
     s32 i;
-    TableEntry8 *list = (TableEntry8 *) a;
 
-    for (i = 0; i < list[0].field4; i++) {
-        void *entry = (void *) list[i + 1].field0;
+    for (i = 0; i < table->count; i++) {
+        ShapeRecord *shape = table->entries[i].shape;
 
-        if (*((u8 *) entry + 0xc) & 0x40) {
-            GameHeapFree(entry);
+        if (shape->flags & SHAPE_RECORD_HEAP_OWNED) {
+            GameHeapFree(shape);
         }
 
-        list[i + 1].field0 = 0;
-        list[i + 1].field4 = 0;
+        table->entries[i].shape = NULL;
+        table->entries[i].faceMeshes = NULL;
     }
 
-    list[0].field4 = 0;
+    table->count = 0;
 }

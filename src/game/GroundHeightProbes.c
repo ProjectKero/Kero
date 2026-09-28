@@ -36,16 +36,12 @@
  * (`extentMin`/`extentMax` X and Z only - no Y test, this is a vertical
  * probe).
  *
- * Otherwise looks up `node`'s shape record via `g_scene->
- * shapeTable[node->shapeIndex * 8]`'s own `+8`-pointed-to shape data (same
- * lookup idiom as game/TestVerticalProbeVsCollisionNode.c's own
- * `shapeData->0x1c` radius field), bails if `shapeData->0xc & 1` is clear
- * (no real face data). Otherwise the shape data holds 3 back-to-back
- * embedded sub-arrays starting at `shapeData+0x30`: `shapeData->0x20`
- * vertex positions (Vec3, 0xc-byte stride), then `shapeData->0x22`
- * per-face plane-normal records (Vec3, 0xc-byte stride, one per face),
- * then `shapeData->0x24` faces' worth of variable-length index lists (a
- * `u16` vertex count followed by that many `u16` vertex indices).
+ * Otherwise looks up `node`'s shape, bails unless it is a collision face
+ * mesh (SHAPE_RECORD_DISABLED set). The mesh (ShapeFaceMesh) holds 3
+ * back-to-back arrays: `vertexCount` vertex positions, then
+ * `normalCount` per-face plane normals, then `faceCount` faces' worth of
+ * variable-length index lists (a `u16` vertex count followed by that
+ * many `u16` vertex indices).
  *
  * For each face: walks its vertex index list building a closed polygon (in
  * local XZ) out of the shared vertex-position array, testing the query
@@ -67,7 +63,7 @@
  * fresh), and returns 1 (writing the world Y to `buf+0x24`) if that world
  * Y sits at or below the query point's own world Y, else 2 (writing to
  * `buf+0x1c` instead). A face whose polygon test fails just moves on to
- * the next face; falling off the end (or a `shapeData->0xc` reject, or the
+ * the next face; falling off the end (or a non-face-mesh reject, or the
  * initial AABB reject) returns 0.
  *
  * NonMatching first pass - every field offset, branch, and call argument
@@ -86,11 +82,11 @@ s32 fn_800AFC50(void *buf) {
     Mtx44 mtx;
     s32 faceIdx;
     u16 faceCount;
-    void *shapeEntry;
-    u8 *shapeData;
-    u8 *vtxTable;
-    u8 *planeTable;
-    u8 *faceStream;
+    ShapeTableEntry *shapeEntry;
+    ShapeRecord *shape;
+    Vec *vtxTable;
+    Vec *planeTable;
+    u16 *faceStream;
 
     if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
         BuildNodeWorldToLocalMtx(mtx, node);
@@ -114,20 +110,20 @@ s32 fn_800AFC50(void *buf) {
         return 0;
     }
 
-    shapeEntry = (u8 *) g_scene->shapeTable + (node->shapeIndex * 8);
-    shapeData = *(u8 **) ((u8 *) shapeEntry + 8);
+    shapeEntry = &g_scene->shapeTable->entries[node->shapeIndex];
+    shape = shapeEntry->shape;
 
-    if (!(*(u8 *) (shapeData + 0xc) & 1)) {
+    if (!(shape->flags & SHAPE_RECORD_DISABLED)) {
         return 0;
     }
 
-    vtxTable = shapeData + 0x30;
-    planeTable = vtxTable + (*(u16 *) (shapeData + 0x20)) * 0xc;
-    faceStream = planeTable + (*(u16 *) (shapeData + 0x22)) * 0xc;
+    vtxTable = shape->faceMesh.vertices;
+    planeTable = vtxTable + shape->faceMesh.vertexCount;
+    faceStream = (u16 *) (planeTable + shape->faceMesh.normalCount);
 
-    for (faceIdx = 0; faceIdx < (s32) *(u16 *) (shapeData + 0x24); faceIdx++) {
-        u16 vertCount = *(u16 *) faceStream;
-        u16 *idxArr = (u16 *) (faceStream + 2);
+    for (faceIdx = 0; faceIdx < (s32) shape->faceMesh.faceCount; faceIdx++) {
+        u16 vertCount = faceStream[0];
+        u16 *idxArr = faceStream + 1;
         f32 scratch[64][3];
         s32 bestIdx = 0;
         f32 bestDistSq = 3.4028235e+38f;
@@ -135,24 +131,24 @@ s32 fn_800AFC50(void *buf) {
 
         if (vertCount > 0) {
             u16 lastIdx = idxArr[vertCount - 1];
-            u8 *lastVtx = vtxTable + lastIdx * 0xc;
+            Vec *lastVtx = &vtxTable[lastIdx];
             u8 *prev;
             s32 j;
 
-            scratch[vertCount - 1][0] = *(f32 *) (lastVtx + 0x0);
-            scratch[vertCount - 1][1] = *(f32 *) (lastVtx + 0x4);
-            scratch[vertCount - 1][2] = *(f32 *) (lastVtx + 0x8);
+            scratch[vertCount - 1][0] = lastVtx->x;
+            scratch[vertCount - 1][1] = lastVtx->y;
+            scratch[vertCount - 1][2] = lastVtx->z;
             prev = (u8 *) &scratch[vertCount - 1][0];
 
             for (j = 0; j < (s32) vertCount; j++) {
                 u16 vi = idxArr[j];
-                u8 *vp = vtxTable + vi * 0xc;
+                Vec *vp = &vtxTable[vi];
                 f32 *cur = scratch[j];
                 f32 edgeX, edgeZ, vx, vz, cross, distSq;
 
-                cur[0] = *(f32 *) (vp + 0x0);
-                cur[1] = *(f32 *) (vp + 0x4);
-                cur[2] = *(f32 *) (vp + 0x8);
+                cur[0] = vp->x;
+                cur[1] = vp->y;
+                cur[2] = vp->z;
 
                 edgeX = cur[0] - *(f32 *) (prev + 0x0);
                 edgeZ = cur[2] - *(f32 *) (prev + 0x8);
@@ -177,16 +173,16 @@ s32 fn_800AFC50(void *buf) {
 
         if (accepted) {
             f32 *bestVtx = scratch[bestIdx];
-            f32 planeX = *(f32 *) (planeTable + 0x0);
-            f32 planeY = *(f32 *) (planeTable + 0x4);
-            f32 planeZ = *(f32 *) (planeTable + 0x8);
+            f32 planeX = planeTable->x;
+            f32 planeY = planeTable->y;
+            f32 planeZ = planeTable->z;
             f32 d = planeX * bestVtx[0] + planeY * bestVtx[1] + planeZ * bestVtx[2];
             f32 y = (d - planeX * local[0] - planeZ * local[2]) / planeY;
             f32 worldPt[3];
 
-            *(u32 *) ((u8 *) buf + 0x34) = *(u32 *) (planeTable + 0x0);
-            *(u32 *) ((u8 *) buf + 0x38) = *(u32 *) (planeTable + 0x4);
-            *(u32 *) ((u8 *) buf + 0x3c) = *(u32 *) (planeTable + 0x8);
+            *(u32 *) ((u8 *) buf + 0x34) = *(u32 *) &planeTable->x;
+            *(u32 *) ((u8 *) buf + 0x38) = *(u32 *) &planeTable->y;
+            *(u32 *) ((u8 *) buf + 0x3c) = *(u32 *) &planeTable->z;
             *(s32 *) ((u8 *) buf + 0x40) = faceIdx;
 
             worldPt[0] = local[0];
@@ -211,8 +207,8 @@ s32 fn_800AFC50(void *buf) {
             }
         }
 
-        planeTable += 0xc;
-        faceStream += (vertCount + 1) * 2;
+        planeTable++;
+        faceStream += vertCount + 1;
     }
 
     return 0;
@@ -275,14 +271,10 @@ s32 fn_800AFC50(void *buf) {
  * (`extentMin.x/extentMax.x`, `extentMin.z/extentMax.z` - Y is NOT
  * tested here, unlike game/TestVerticalProbeVsCollisionNode.c's own AABB test).
  *
- * On an AABB hit, looks up the node's own shape-table entry (SAME
- * `g_scene->shapeTable[shapeIndex+1]`-derived pointer as
- * game/TestPointInsideConvexFaceRegion.c's own `entry`) and, if its `+0xc` byte has
- * bit 0 set, walks its `+0x30`-based vertex/plane-normal/polygon-index
- * arrays (same 3-sub-array layout as that file: `arrBase` at `entry+0x30`,
- * a per-FACE plane-normal array at `arrBase + entry->0x20*0xc`, then a
- * variable-length per-face polygon-index-list blob at
- * `normalArray + entry->0x22*0xc`, `entry->0x24` faces total). For each
+ * On an AABB hit, looks up the node's shape and, if it is a collision
+ * face mesh (SHAPE_RECORD_DISABLED set), walks its vertex/plane-normal/
+ * polygon-index arrays (same ShapeFaceMesh layout as
+ * game/TestPointInsideConvexFaceRegion.c). For each
  * face, tests the local (x,z) point against every edge of that face's own
  * polygon via a 2D cross product (same half-plane convention as
  * game/TestPointInsideConvexFaceRegion.c's own dot-product test: the point
@@ -375,18 +367,18 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
 
         if (node->extentMin.x <= pt[0] && node->extentMax.x >= pt[0] &&
             node->extentMin.z <= pt[2] && node->extentMax.z >= pt[2]) {
-            u8 *entry = (u8 *) (void *) (s32) *(s32 *) ((u8 *) g_scene->shapeTable + (node->shapeIndex + 1) * 8);
+            ShapeRecord *shape = *(ShapeRecord **) ((u8 *) g_scene->shapeTable + (node->shapeIndex + 1) * 8);
 
-            if (*(u8 *) (entry + 0xc) & 1) {
-                u8 *arrBase = entry + 0x30;
-                u8 *faceNormal = arrBase + *(u16 *) (entry + 0x20) * 0xc;
-                u8 *poly = faceNormal + *(u16 *) (entry + 0x22) * 0xc;
-                s32 numFaces = *(u16 *) (entry + 0x24);
+            if (shape->flags & SHAPE_RECORD_DISABLED) {
+                Vec *vertices = shape->faceMesh.vertices;
+                Vec *faceNormal = vertices + shape->faceMesh.vertexCount;
+                u16 *poly = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+                s32 numFaces = shape->faceMesh.faceCount;
                 s32 faceIdx;
 
                 for (faceIdx = 0; faceIdx < numFaces; faceIdx++) {
-                    u16 count = *(u16 *) poly;
-                    u16 *idxList = (u16 *) (poly + 2);
+                    u16 count = poly[0];
+                    u16 *idxList = poly + 1;
                     f32 scratch[kMaxFaceVerts][3];
                     s32 bestIdx = 0;
                     f32 bestDistSq = 3.4028235e+38f;
@@ -396,9 +388,9 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
                         u16 lastIdx = idxList[count - 1];
                         s32 k;
 
-                        *(u32 *) &scratch[count - 1][0] = *(u32 *) (arrBase + lastIdx * 0xc + 0);
-                        *(u32 *) &scratch[count - 1][1] = *(u32 *) (arrBase + lastIdx * 0xc + 4);
-                        *(u32 *) &scratch[count - 1][2] = *(u32 *) (arrBase + lastIdx * 0xc + 8);
+                        *(u32 *) &scratch[count - 1][0] = *(u32 *) &vertices[lastIdx].x;
+                        *(u32 *) &scratch[count - 1][1] = *(u32 *) &vertices[lastIdx].y;
+                        *(u32 *) &scratch[count - 1][2] = *(u32 *) &vertices[lastIdx].z;
 
                         for (k = 0; k < (s32) count; k++) {
                             f32 *prev = scratch[(k == 0) ? (count - 1) : (k - 1)];
@@ -406,9 +398,9 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
                             f32 dPX, dPZ, edgeX, edgeZ, cross, distSq;
                             u16 curIdx = idxList[k];
 
-                            *(u32 *) &cur[0] = *(u32 *) (arrBase + curIdx * 0xc + 0);
-                            *(u32 *) &cur[1] = *(u32 *) (arrBase + curIdx * 0xc + 4);
-                            *(u32 *) &cur[2] = *(u32 *) (arrBase + curIdx * 0xc + 8);
+                            *(u32 *) &cur[0] = *(u32 *) &vertices[curIdx].x;
+                            *(u32 *) &cur[1] = *(u32 *) &vertices[curIdx].y;
+                            *(u32 *) &cur[2] = *(u32 *) &vertices[curIdx].z;
 
                             {
                                 register f32 *pTest = pt;
@@ -453,9 +445,9 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
 
                     if (!aborted) {
                         f32 *anchor = scratch[bestIdx];
-                        f32 nx = *(f32 *) (faceNormal + 0);
-                        f32 ny = *(f32 *) (faceNormal + 4);
-                        f32 nz = *(f32 *) (faceNormal + 8);
+                        f32 nx = faceNormal->x;
+                        f32 ny = faceNormal->y;
+                        f32 nz = faceNormal->z;
                         f32 h = anchor[1] - (nx * (pt[0] - anchor[0]) + nz * (pt[2] - anchor[2])) / ny;
                         f32 hitLocal[3];
                         f32 worldY;
@@ -463,9 +455,9 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
                         /* Confirmed verbatim: the face's own plane-normal
                          * Vec3, NOT a hit position - see this file's own
                          * top comment. */
-                        *(u32 *) (o + 0x34) = *(u32 *) (faceNormal + 0);
-                        *(u32 *) (o + 0x38) = *(u32 *) (faceNormal + 4);
-                        *(u32 *) (o + 0x3c) = *(u32 *) (faceNormal + 8);
+                        *(u32 *) (o + 0x34) = *(u32 *) &faceNormal->x;
+                        *(u32 *) (o + 0x38) = *(u32 *) &faceNormal->y;
+                        *(u32 *) (o + 0x3c) = *(u32 *) &faceNormal->z;
 
                         hitLocal[0] = pt[0];
                         hitLocal[1] = h;
@@ -506,8 +498,8 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
                         goto found;
                     }
 
-                    poly += (count + 1) * 2;
-                    faceNormal += 0xc;
+                    poly += count + 1;
+                    faceNormal++;
                 }
             }
         }
@@ -548,16 +540,13 @@ found:
  * top-down XZ containment test, matching `fn_800B6FE0.c`'s own type-0/1
  * box test but without threshold padding).
  *
- * On a footprint hit, looks up `node`'s own shape data - the SAME real
- * 3-sub-array layout `game/fn_800AFC50.c` already confirmed and this
- * function's own body matches field-for-field: `vtxTable` (Vec3 vertex
- * positions, `shapeData+0x30`), then `planeTable` (one Vec3 plane-normal
- * PER FACE, `shapeData->0x20` entries after `vtxTable`, advanced by a
- * flat `+0xc` per face - NOT derived from any per-face index), then
- * `faceStream` (`shapeData->0x22` entries after `planeTable`, a
- * `shapeData->0x24`-count run of variable-length `u16` vertex-count +
- * index-list records). Gated by the same `shapeData->0xc & 1` flag byte
- * check as `game/fn_800AFC50.c`/`fn_800B6FE0.c`'s array-table path.
+ * On a footprint hit, looks up `node`'s shape - the SAME ShapeFaceMesh
+ * layout `game/fn_800AFC50.c` walks: `vtxTable` (the vertex positions),
+ * then `planeTable` (one plane normal PER FACE, advanced by one per face -
+ * NOT derived from any per-face index), then `faceStream` (a
+ * `faceCount`-long run of variable-length `u16` vertex-count +
+ * index-list records). Gated by the same SHAPE_RECORD_DISABLED check as
+ * `game/fn_800AFC50.c`/`fn_800B6FE0.c`'s array-table path.
  *
  * Per face, walks its vertex index list (`idxArr`, wraparound-seeded with
  * the LAST vertex as `prev`) running the same dominant-axis-free XZ
@@ -673,19 +662,18 @@ s32 fn_800B0384(void *outBuf) {
 
             if (node->extentMin.x <= localX && node->extentMax.x >= localX &&
                 node->extentMin.z <= localZ && node->extentMax.z >= localZ) {
-                u8 *shapeEntry = (u8 *) g_scene->shapeTable + node->shapeIndex * 8;
-                u8 *shapeData = *(u8 **) (shapeEntry + 8);
+                ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
 
-                if (*(u8 *) (shapeData + 0xc) & 1) {
-                    u8 *vtxTable = shapeData + 0x30;
-                    u8 *planeTable = vtxTable + *(u16 *) (shapeData + 0x20) * 0xc;
-                    u8 *faceStream = planeTable + *(u16 *) (shapeData + 0x22) * 0xc;
-                    u16 faceCount = *(u16 *) (shapeData + 0x24);
+                if (shape->flags & SHAPE_RECORD_DISABLED) {
+                    Vec *vtxTable = shape->faceMesh.vertices;
+                    Vec *planeTable = vtxTable + shape->faceMesh.vertexCount;
+                    u16 *faceStream = (u16 *) (planeTable + shape->faceMesh.normalCount);
+                    u16 faceCount = shape->faceMesh.faceCount;
                     s32 fi;
 
                     for (fi = 0; fi < faceCount; fi++) {
-                        u16 vtxCount = *(u16 *) faceStream;
-                        u16 *idxArr = (u16 *) (faceStream + 2);
+                        u16 vtxCount = faceStream[0];
+                        u16 *idxArr = faceStream + 1;
                         f32 scratch[64][3];
                         s32 closestIdx = 0;
                         f32 minDistSq = 3.4028235e+38f;
@@ -693,23 +681,23 @@ s32 fn_800B0384(void *outBuf) {
 
                         if (vtxCount > 0) {
                             u16 lastIdx = idxArr[vtxCount - 1];
-                            u8 *lastVtx = vtxTable + lastIdx * 0xc;
+                            Vec *lastVtx = &vtxTable[lastIdx];
                             f32 *prev;
                             s32 j;
 
-                            scratch[vtxCount - 1][0] = *(f32 *) (lastVtx + 0);
-                            scratch[vtxCount - 1][1] = *(f32 *) (lastVtx + 4);
-                            scratch[vtxCount - 1][2] = *(f32 *) (lastVtx + 8);
+                            scratch[vtxCount - 1][0] = lastVtx->x;
+                            scratch[vtxCount - 1][1] = lastVtx->y;
+                            scratch[vtxCount - 1][2] = lastVtx->z;
                             prev = scratch[vtxCount - 1];
 
                             for (j = 0; j < vtxCount; j++) {
-                                u8 *vtx = vtxTable + idxArr[j] * 0xc;
+                                Vec *vtx = &vtxTable[idxArr[j]];
                                 f32 *cur = scratch[j];
                                 f32 edgeX, edgeZ, vx, vz, cross, distSq;
 
-                                cur[0] = *(f32 *) (vtx + 0);
-                                cur[1] = *(f32 *) (vtx + 4);
-                                cur[2] = *(f32 *) (vtx + 8);
+                                cur[0] = vtx->x;
+                                cur[1] = vtx->y;
+                                cur[2] = vtx->z;
 
                                 edgeX = cur[0] - prev[0];
                                 edgeZ = cur[2] - prev[2];
@@ -734,9 +722,9 @@ s32 fn_800B0384(void *outBuf) {
 
                         if (faceHit) {
                             f32 *bestVtx = scratch[closestIdx];
-                            f32 planeX = *(f32 *) (planeTable + 0);
-                            f32 planeY = *(f32 *) (planeTable + 4);
-                            f32 planeZ = *(f32 *) (planeTable + 8);
+                            f32 planeX = planeTable->x;
+                            f32 planeY = planeTable->y;
+                            f32 planeZ = planeTable->z;
                             f32 d = planeX * bestVtx[0] + planeY * bestVtx[1] + planeZ * bestVtx[2];
                             f32 hitY = (d - planeX * localX - planeZ * localZ) / planeY;
                             Vec hitPt;
@@ -806,8 +794,8 @@ s32 fn_800B0384(void *outBuf) {
                             break;
                         }
 
-                        planeTable += 0xc;
-                        faceStream += (vtxCount + 1) * 2;
+                        planeTable++;
+                        faceStream += vtxCount + 1;
                     }
                 }
             }
@@ -851,34 +839,28 @@ s32 fn_800B0384(void *outBuf) {
  * @note Size: 0x60
  * @note Match: 63.33% (fuzzy)
  *
- * Looks up `ctx`'s own +0x14 field (a u16 "shapeIndex", same offset/
- * role as CollisionNode's own confirmed field - game/CollisionNode.h)
- * into `g_scene->shapeTable[shapeIndex + 1]`'s own +0 pointer
- * field (the same "+1" shape-table indexing idiom game/fn_800AFFB4.c's
- * own doc comment documents) to find a list head. If that head exists,
- * walks up to `head->0xe` (u16 count) variable-stride elements starting
- * at `head+0x20` (each element's own +0x20 field is the byte offset to
- * advance to the next element - a real variable-length record chain,
- * not a fixed stride), looking for the `index`-th element (0-based);
- * returns that element's own +0xe field (u16) on a match, -1 if `index`
- * is out of range or the head/list is empty. Was previously unclaimed;
+ * Looks up the shape of `ctx` (its +0x14 u16 is a shape index, same
+ * offset/role as CollisionNode's own confirmed field - game/CollisionNode.h)
+ * and returns the texture id of its `index`-th primitive (0-based), -1 if
+ * `index` is out of range or there is no shape. Was previously unclaimed;
  * confirmed 2 real callers (game/WorldHubStateInit.c, 3 call
  * sites) pass a render-slot-handle-table entry or `&g_resolvedCourseHandle`
- * as `ctx`. Real struct/field names beyond the confirmed shapeIndex
- * offset are unconfirmed - kept as raw offsets.
+ * as `ctx`. Retail indexes the shape table as `(shapeIndex + 1) * 8`
+ * bytes from its start (the entries[] form compiles differently).
  */
 s32 fn_800B0888(void *ctx, s32 index) {
     u16 shapeIndex = *(u16 *) ((u8 *) ctx + 0x14);
-    u8 *entry = *(u8 **) ((u8 *) g_scene->shapeTable + (shapeIndex + 1) * 8);
+    ShapeRecord *shape = *(ShapeRecord **) ((u8 *) g_scene->shapeTable + (shapeIndex + 1) * 8);
+    ShapePrimitive *prim;
     s32 i;
     u16 count;
 
-    if (entry == NULL) {
+    if (shape == NULL) {
         return -1;
     }
 
-    count = *(u16 *) (entry + 0xe);
-    entry += 0x20;
+    count = shape->primitiveCount;
+    prim = &shape->firstPrimitive;
 
     if (count == 0) {
         return -1;
@@ -886,10 +868,10 @@ s32 fn_800B0888(void *ctx, s32 index) {
 
     for (i = 0; i < (s32) count; i++) {
         if (i == index) {
-            return *(u16 *) (entry + 0xe);
+            return prim->textureId;
         }
 
-        entry += *(u32 *) (entry + 0x20);
+        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
 
     return -1;

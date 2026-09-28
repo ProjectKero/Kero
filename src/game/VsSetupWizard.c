@@ -87,17 +87,16 @@ extern struct {
 extern TexturedRect lbl_8016D150[0x51];
 
 
-/* Same "resolve a render-slot handle's own message/font texture id, then
- * BindTextTexture it" idiom as game/fn_80006AA4.c's own documented
- * `BindTextTexture(*(u16*)(sub+0x2E))` - `slotIndex` here is always a
- * literal small constant (4 or 6) into g_renderSlotHandleTable's 640-entry array,
- * real per-index meaning not confirmed. */
+/* Binds the texture of render slot `slotIndex`'s shape (its first
+ * primitive's) - `slotIndex` here is always a literal small constant (4 or
+ * 6) into g_renderSlotHandleTable's 640-entry array, real per-index meaning
+ * not confirmed. */
 static void BindSlotMessageTexture(s32 slotIndex) {
     u8 *slot = (u8 *) g_renderSlotHandleTable[slotIndex];
     u16 idx = *(u16 *) (slot + 0x14);
-    u8 *entry = g_scene->shapeTable->entries[idx].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
-    BindTextTexture(*(u16 *) (entry + 0x2e));
+    BindTextTexture(shape->firstPrimitive.textureId);
 }
 
 /**
@@ -2278,8 +2277,8 @@ void InitVsSetupState(void) {
     if ((u32) g_renderSlotHandleTable[0] != 0) {
         void *slot = (void *) g_renderSlotHandleTable[0];
         s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
-        void *elem = scene->shapeTable->entries[iconId].shape;
-        s32 texIndex = *(u16 *) ((u8 *) elem + 0x2E);
+        ShapeRecord *shape = scene->shapeTable->entries[iconId].shape;
+        s32 texIndex = shape->firstPrimitive.textureId;
         u8 *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);
         u8 alpha;
 

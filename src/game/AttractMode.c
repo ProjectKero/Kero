@@ -2243,9 +2243,9 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 u8 slot8 = M2C_FIELD(arg0, u8 *, 0x803);
                 if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
                     void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
-                    void *base = M2C_FIELD((u8 *) ((Scene *) scene)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), void **, 8);
+                    ShapeRecord *shape = M2C_FIELD((u8 *) ((Scene *) scene)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), ShapeRecord **, 8);
                     s32 slot5 = slot8;
-                    void *cursor = (u8 *) base + 0x20;
+                    ShapePrimitive *prim = &shape->firstPrimitive;
                     s32 j = 0;
                     u8 *src;
 
@@ -2253,13 +2253,13 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                         slot5 = 7;
                     }
                     src = lbl_8016E7B0 + (slot5 * 4);
-                    while (j < (s32) M2C_FIELD(base, u16 *, 0xE)) {
-                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, M2C_FIELD(cursor, u16 *, 0xE));
+                    while (j < (s32) shape->primitiveCount) {
+                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
                         j += 1;
                         M2C_FIELD(slotTex, u8 *, 0) = src[0];
                         M2C_FIELD(slotTex, u8 *, 1) = src[1];
                         M2C_FIELD(slotTex, u8 *, 2) = src[2];
-                        cursor = (u8 *) cursor + M2C_FIELD(cursor, s32 *, 0x20);
+                        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                     }
                 }
             }
@@ -2638,11 +2638,8 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * different fixed index than Champion's own `[7]` "camera target" slot -
  * then draws a screen-space quad at corners derived from
  * its 32/128/150/370 constants and the "shake"-style `lbl_8029BD84`/
- * `lbl_8029BD88` pair). Real struct shape of the render-slot's own
- * pointed-to record (the `+0x14`/`+8`/`+0x2E` fields read here) is NOT
- * independently confirmed - kept as raw offset casts rather than a
- * guessed struct, honestly flagged rather than inventing wrong field
- * names.
+ * `lbl_8029BD88` pair), bound to the texture of the render slot's
+ * shape (its first primitive's).
  *
  * CONFIRMED 2026-09-10: this quad IS the pulsing "DEMO" watermark the user
  * remembers seeing in-game (see include/game/GameState.h's own updated
@@ -2911,11 +2908,11 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         void *slotRec = (void *) g_renderSlotHandleTable[0x958 / 4];
 
         if (slotRec != NULL) {
-            u8 *sub = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
             f32 dx, dy;
 
             EnableBlendingB();
-            BindTextTexture(*(u16 *) (sub + 0x2E));
+            BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
             dx = 32.0f * lbl_8029BD88;

@@ -11,13 +11,12 @@
  * No-op if `a->0` (a CollisionNode*) is NULL. Otherwise stores `b`/`c`
  * into `a`'s own +0x74 extraData substruct's own +0x10/+0x14 float
  * fields, clears its own +0x18/+0x1a/+0x1c/+0x1e u16 fields, then
- * looks up the node's shape record - if that record's own +0xd byte is
- * 0 or 1, stores the entry pointer into extraData->0x20, otherwise
+ * looks up the node's shape record - if that record's unkD byte is
+ * 0 or 1, stores the shape pointer into extraData->0x20, otherwise
  * clears extraData->0x20 to 0. Was previously unclaimed; confirmed 1
  * real caller (game/ActorEventHandlerCluster_80028B24.c's
- * OpForwardIntTwoFloats4). Real struct/field names beyond the
- * confirmed CollisionNode/shapeTable offsets unconfirmed - kept as raw
- * offsets.
+ * OpForwardIntTwoFloats4). The extraData's real struct is unconfirmed -
+ * kept as raw offsets.
  */
 void fn_80032148(s32 a, f32 b, f32 c) {
     u8 *ctx = (u8 *) a;
@@ -25,7 +24,7 @@ void fn_80032148(s32 a, f32 b, f32 c) {
 
     if (node != NULL) {
         u8 *extraData = *(void **) (ctx + 0x74);
-        u8 *entry;
+        ShapeRecord *shape;
 
         *(f32 *) (extraData + 0x10) = b;
         *(f32 *) (extraData + 0x14) = c;
@@ -34,10 +33,10 @@ void fn_80032148(s32 a, f32 b, f32 c) {
         *(u16 *) (extraData + 0x18) = 0;
         *(u16 *) (extraData + 0x1a) = 0;
 
-        entry = g_scene->shapeTable->entries[node->shapeIndex].shape;
+        shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
 
-        if (entry[0xd] == 0 || entry[0xd] == 1) {
-            *(void **) (extraData + 0x20) = entry;
+        if (shape->unkD == 0 || shape->unkD == 1) {
+            *(void **) (extraData + 0x20) = shape;
         } else {
             *(void **) (extraData + 0x20) = NULL;
         }

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-s32 AppendTableEntry8(ShapeTable *table, void *shape);
+s32 AppendTableEntry8(ShapeTable *table, ShapeRecord *shape);
 
 #endif

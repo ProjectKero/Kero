@@ -138,9 +138,9 @@ typedef struct {
  *  - fills a fixed AABB-ish box (extentMin/extentMax, independent of
  *    both arguments - always +-(4/sqrt(2)) on X/Z, +-2/sqrt(2) on Y),
  *    duplicated into a second copy 0x20 bytes later in the record,
- *  - stores `scale` at +0x1c and `texId` at +0x2e (the SAME offset
- *    game/GetSceneTextureId.c's own TableEntry8 indirection reads
- *    back as the shape's texture id),
+ *  - stores `scale` at +0x1c (ShapeRecord.radius) and `texId` at +0x2e
+ *    (its first primitive's textureId, which game/GetSceneTextureId.c
+ *    reads back),
  *  - stamps a run of fixed constant fields (+0xc/0xd/0xe, +0x2c, +0x3c,
  *    +0x3e, +0x40, +0x44/0x48/0x4a, +0x4c/0x4d/0x4e, +0x50-0x58 (zero
  *    Vec), +0x5c-0x66),

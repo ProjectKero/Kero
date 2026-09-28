@@ -80,5 +80,6 @@ typedef struct AnimTrackDesc {
 } AnimTrackDesc; /* size 0x50 */
 
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data);
+void FreeAnimSkeleton(AnimSkeleton *skeleton);
 
 #endif

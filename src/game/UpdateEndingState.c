@@ -58,12 +58,12 @@ void UpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[4];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            void *texRecord = g_scene->shapeTable->entries[index].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[index].shape;
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c) : (lbl_80172D20 + 0x1b8);
             u8 *posTable = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x17c) : (lbl_80172D20 + 0x2d8);
 
             EnableBlendingB();
-            BindTextTexture(*(u16 *) ((u8 *) texRecord + 0x2e));
+            BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
             /* Real fixed-point draw loop (0xe or 0x11 iterations depending on
@@ -79,11 +79,11 @@ void UpdateEndingState(s32 elapsedFrames) {
             u8 *renderSlotBase = (u8 *) &g_renderSlotHandleTable[5];
             u8 *entry = *(u8 **) renderSlotBase;
             s32 index = *(u16 *) (entry + 0x14);
-            void *texRecord = g_scene->shapeTable->entries[index].shape;
+            ShapeRecord *shape = g_scene->shapeTable->entries[index].shape;
             u8 *table = (*(u8 *) blob == 0) ? (lbl_80172D20 + 0x8c + 0xe0) : (lbl_80172D20 + 0x1b8 + 0x110);
 
             EnableBlendingB();
-            BindTextTexture(*(u16 *) ((u8 *) texRecord + 0x2e));
+            BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetA(1);
             DrawColoredQuadAtCorners((TexturedRect *) table, 1, 0xffffff00, 0, 0, 0, 0);
         }

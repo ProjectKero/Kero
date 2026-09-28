@@ -153,7 +153,7 @@
  * the same 2 tie-break classes documented project-wide (see the
  * Register-tiebreak playbook) - none are logic/structure bugs:
  * (a) TWO remaining call sites (the `tab`/`itemTabByte` byte lookup near the
- * top, and the `itemField8`/`BindTextTexture` double-indirection near
+ * top, and the `shape`/`BindTextTexture` double-indirection near
  * `EnableBlendingB`) still derive a pointer as `base + scaledIndex` and then
  * dereference it at a small nonzero constant offset. Retail materializes a
  * real intermediate pointer (`add rX,base,idx`) and does a plain
@@ -196,7 +196,7 @@ void UpdateShopState(s32 arg) {
         u8 tab;
         s32 itemTabByte;
         void *item;
-        void *itemField8;
+        ShapeRecord *shape;
 
         ResetRenderState();
         SetTextRenderState();
@@ -229,9 +229,9 @@ void UpdateShopState(s32 arg) {
         DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
-        itemField8 = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[4])->param2].shape;
+        shape = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[4])->param2].shape;
         EnableBlendingB();
-        BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
 
         SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
         SetTevPresetB(1);
@@ -1265,8 +1265,7 @@ void fn_80065680(void *ctx) {
     f32 rowStep = 64.0f;
     f32 colStep = 128.0f;
     s32 row, col;
-    void *item;
-    void *itemField8;
+    ShapeRecord *shape;
     u32 colorEA;
     s32 amount;
     s32 digitCount;
@@ -1277,11 +1276,10 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
+        shape = g_scene->shapeTable->entries[count].shape;
     }
-    itemField8 = M2C_FIELD(item, void **, 8);
     EnableBlendingB();
-    BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
+    BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
     /* Scrolling 10x6 background grid, same small atlas quad every cell. */
@@ -1299,11 +1297,10 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[5];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
+        shape = g_scene->shapeTable->entries[count].shape;
     }
-    itemField8 = M2C_FIELD(item, void **, 8);
     EnableBlendingB();
-    BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
+    BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
     /* First panel: 4 separate 3-piece bars + 2 standalone quads. */
@@ -1339,11 +1336,12 @@ void fn_80065680(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
+        ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
+
+        shape = entry->shape;
     }
-    itemField8 = M2C_FIELD(item, void **, 8);
     EnableBlendingB();
-    BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
+    BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
     /* Second panel: another bar/frame arrangement, this time from
@@ -1486,10 +1484,10 @@ void DrawShopGridBadges(void *ctx) {
     {
         void *countHolder = (void *) g_renderSlotHandleTable[4];
         u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
-        void *item = (u8 *) (u8 *) g_scene->shapeTable + count * 8;
-        void *itemField8 = M2C_FIELD(item, void **, 8);
+        ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
+        ShapeRecord *shape = entry->shape;
         EnableBlendingB();
-        BindTextTexture((s32) M2C_FIELD(itemField8, u16 *, 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
     }
     SetTevPresetB(1);
 
@@ -1657,10 +1655,10 @@ void InitShopState(void) {
 
     if (g_renderSlotHandleTable[0] != 0) {
         u16 count = M2C_FIELD((void *) g_renderSlotHandleTable[0], u16 *, 0x14);
-        void *item = (u8 *) g_scene->shapeTable + count * 8;
-        void *texIdHolder = M2C_FIELD(item, void **, 8);
+        ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
+        ShapeRecord *shape = entry->shape;
         void *texBindingCache = g_renderState.texBindingCache;
-        void *texCacheEntry = GetTextureCacheSlot(texBindingCache, M2C_FIELD(texIdHolder, u16 *, 0x2E));
+        void *texCacheEntry = GetTextureCacheSlot(texBindingCache, shape->firstPrimitive.textureId);
         u8 alpha;
 
         M2C_FIELD(texCacheEntry, f32 *, 0x14) = 0.1f;

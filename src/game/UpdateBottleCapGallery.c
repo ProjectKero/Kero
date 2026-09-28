@@ -259,7 +259,7 @@ void UpdateBottleCapGallery(void *a) {
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_scene->shapeTable + count * 8;
         EnableBlendingB();
-        BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
+        BindTextTexture(M2C_FIELD(item, ShapeRecord **, 8)->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x67], 1, cursorColor, 0x1E0, 0x120);
 
@@ -267,7 +267,7 @@ void UpdateBottleCapGallery(void *a) {
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_scene->shapeTable + count * 8;
         EnableBlendingB();
-        BindTextTexture((s32) M2C_FIELD(M2C_FIELD(item, void **, 8), u16 *, 0x2E));
+        BindTextTexture(M2C_FIELD(item, ShapeRecord **, 8)->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x68], 1, cursorColor, 0x20, 0x20);
         DrawColoredQuadOffset(&base[0x69], 1, cursorColor, 0x220, 0x20);

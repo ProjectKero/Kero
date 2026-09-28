@@ -108,8 +108,8 @@ extern const f32 lbl_8029EEE4; /* 2.0 */
  * NonMatching, 15/118 real word diffs (elfutil.py raw_bytes_match),
  * same compiled size as retail (464 bytes, 0x1D0). All 15 are a single
  * register-tiebreak class: retail assigns r30/r27/r28/r29 to
- * sub/dyAccum/col/row respectively, this compile assigns r29/r29/r27/r28
- * to the same 4 roles (with `sub` and the loop's dy-accumulator both
+ * shape/dyAccum/col/row respectively, this compile assigns r29/r29/r27/r28
+ * to the same 4 roles (with `shape` and the loop's dy-accumulator both
  * landing on r29, a real 2-way register reuse retail doesn't do) -
  * scoping the render-slot lookup into its own nested block (matching
  * game/UpdateGashaponState.c's own precedent) had zero effect.
@@ -123,7 +123,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
     UpdateVsArenaSetupState(state, catchUpFrames);
 
     if (g_frameUpdateSuspended == 0) {
-        void *sub;
+        ShapeRecord *shape;
         s32 row, col;
         u8 b;
         s32 dx, dy;
@@ -135,11 +135,11 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         {
             Actor *slot = (Actor *) g_renderSlotHandleTable[5];
 
-            sub = g_scene->shapeTable->entries[slot->param2].shape;
+            shape = g_scene->shapeTable->entries[slot->param2].shape;
         }
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) ((u8 *) sub + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
 
         row = 0;

@@ -116,7 +116,7 @@ void UpdateGashaponState(s32 arg) {
     fn_80071E98(state, arg);
 
     if (g_frameUpdateSuspended == 0) {
-        void *sub;
+        ShapeRecord *shape;
         f32 pitchX, pitchY;
         f32 rowStart, colOffset;
         s32 row, col;
@@ -130,11 +130,11 @@ void UpdateGashaponState(s32 arg) {
         {
             Actor *slot = (Actor *) g_renderSlotHandleTable[4];
 
-            sub = g_scene->shapeTable->entries[slot->param2].shape;
+            shape = g_scene->shapeTable->entries[slot->param2].shape;
         }
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) ((u8 *) sub + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetB(1);
 
         {

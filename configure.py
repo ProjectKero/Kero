@@ -1509,12 +1509,12 @@ config.libs = [
             Object(Matching, "game/PoolNodeList.c"),
             Object(Matching, "game/SetPoolNodeListHead.c"),
             Object(NonMatching, "game/LinkPoolNodeToChain.c"),  # fn_8012A4B4 (0x8012A4B4, size 0x44): first-time decompile of a previously fully-unclaimed gap. Real signature (void *base, s32 idx1, s32 idx2) returning void* - m2c's own raw translation showed no explicit return, but the sole real caller (game/ActorEventHandlerCluster_80026630.c's OpForwardFlagsToChain) genuinely dereferences the returned pointer, the same "leftover live register" idiom confirmed elsewhere in this project. Appends a node onto a singly-linked list, returns the appended node. NonMatching, 2/17 real word diffs - a confirmed register/instruction-selection tie, not fixable by the usual separate-pointer-local technique here. See file's own top comment.
-            Object(Matching, "game/GetArrayElementField0xC.c"),
+            Object(Matching, "game/GetShapeTableFaceMeshes.c"),
             Object(Matching, "game/AppendTableEntry8.c"),
-            Object(Matching, "game/fn_8012A53C.c"),  # fn_8012A53C (0x8012A53C, size 0x88): releases every entry of a TableEntry8 array (GameHeapFree if entry's own +0xc bit 0x40 is set), zeroes each slot, resets header count. Was previously unclaimed; real caller confirmed (game/ResetScene.c).
+            Object(Matching, "game/fn_8012A53C.c"),
             Object(Matching, "game/AllocCountedWordArray.c"),
             Object(NonMatching, "game/AnimChannelEvaluate.c"),  # EvaluateAnimChannel is a scalar rewrite of paired-single code
-            Object(Matching, "game/ResetVariableArrayAndSecondaryBuffer.c"),
+            Object(Matching, "game/FreeAnimSkeleton.c"),
             Object(Matching, "game/GetAnimChannelDuration.c"),
             Object(Matching, "game/sweep/sweep_8012B5A8.c"),
             Object(Matching, "game/GetIndirectArrayWord.c"),

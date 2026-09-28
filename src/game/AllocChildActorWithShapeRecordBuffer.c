@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x8002F628
  * @note Size: 0x2B0
- * @note Match: 72.84% (fuzzy)
+ * @note Match: 76.20% (fuzzy)
  *
  * Allocates a new 8-byte actor via AllocActor(8, ctx, -1) (the same
  * "linked helper actor" shape as game/fn_8002F4D0.c/
@@ -34,16 +34,9 @@
  * value can't have changed, see fn_8002F4D0.c's own doc comment) to
  * stamp a second batch of fields (+5/+8/+0xc/+6/+0x28/+0x25/+0x24/+0x14).
  *
- * Looks up g_scene's own 8-byte-stride shape table at ctx's own
- * +0x14 index (table[idx+1].field0 - same idiom as
- * AccumulateSweepAgainstFaceRecordList.c/TestPointWithinScaledRadiusOfAabb.c/
- * fn_800B3C44.c) to find a variable-length record list: a +0xE u16
- * count, and a self-relative-offset-chained array of records starting
- * at +0x20 (each record's own +0x20 u32 is the BYTE OFFSET to the next
- * record, added to the record's own address - not a plain fixed
- * stride). Sums every record's own +0x1C u16 field and ORs every
- * record's own +0xC u16 field (masked to just bit 0x2) across the
- * whole list (retail auto-unrolls this as an 8-wide loop; reproduced
+ * Looks up ctx's shape (its +0x14 index into g_scene->shapeTable), sums
+ * its primitives' vertex counts and ORs their flags (masked to just bit
+ * 0x2) (retail auto-unrolls this as an 8-wide loop; reproduced
  * here as a plain `for`). If the sum is positive, allocates
  * `sum * (24 or 20)` bytes via GameHeapAlloc (24 if the OR'd mask has
  * bit 0x2 set, else 20) and stores the buffer pointer into whichever
@@ -81,8 +74,8 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
     Actor *actor = AllocActor(8, arg, -1);
     u8 kind = *(u8 *) ((u8 *) arg + 0x16);
     ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
-    u8 *entry;
-    u8 *node;
+    ShapeRecord *shape;
+    ShapePrimitive *prim;
     u16 count;
     s32 sum;
     s32 orMask;
@@ -136,16 +129,16 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
         }
     }
 
-    entry = g_scene->shapeTable->entries[*(u16 *) ((u8 *) arg + 0x14)].shape;
-    count = *(u16 *) (entry + 0xe);
-    node = entry + 0x20;
+    shape = g_scene->shapeTable->entries[*(u16 *) ((u8 *) arg + 0x14)].shape;
+    count = shape->primitiveCount;
+    prim = &shape->firstPrimitive;
 
     {
         s32 i;
         for (i = 0; i < (s32) count; i++) {
-            orMask |= *(u16 *) (node + 0xc) & 2;
-            sum += *(u16 *) (node + 0x1c);
-            node += *(u32 *) (node + 0x20);
+            orMask |= prim->flags & 2;
+            sum += prim->vertexCount;
+            prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
         }
     }
 

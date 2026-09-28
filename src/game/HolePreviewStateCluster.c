@@ -96,7 +96,7 @@ extern void *lbl_80167B98[32];
  * teardown tail - presumably a one-shot "not ready yet" bounce/fade
  * before falling back to Course Select. */
 void UpdateHolePreviewState(s32 elapsedFrames) {
-    u8 *sub;
+    ShapeRecord *shape;
     HolePreviewState *state = g_holePreviewState;
     s32 tick;
 
@@ -115,10 +115,10 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                  * game/LevelStateUpdateAttractMode.c also use. */
                 Actor *slot = (Actor *) g_renderSlotHandleTable[7];
 
-                sub = g_scene->shapeTable->entries[slot->param2].shape;
+                shape = g_scene->shapeTable->entries[slot->param2].shape;
 
                 EnableBlendingB();
-                BindTextTexture(*(u16 *) (sub + 0x2E));
+                BindTextTexture(shape->firstPrimitive.textureId);
                 SetTevPresetB(1);
 
                 DrawQuadOffsetXY(&lbl_80250E68[0], 1, 0xC8, 0x96);
@@ -480,16 +480,16 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * untyped hand-rolled offset there used to produce a real byte diff.
  */
 void DrawHolePreviewModeSelector(HolePreviewState *state) {
-    u8 *sub;
+    ShapeRecord *shape;
     s32 dy;
     s32 col;
     Actor *slot;
     s32 row;
 
     slot = (Actor *) g_renderSlotHandleTable[4];
-    sub = g_scene->shapeTable->entries[slot->param2].shape;
+    shape = g_scene->shapeTable->entries[slot->param2].shape;
     EnableBlendingB();
-    BindTextTexture(*(u16 *) (sub + 0x2E));
+    BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
     for (row = 0, dy = 0; row < 9; row++, dy += 0x40) {

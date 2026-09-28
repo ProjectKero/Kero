@@ -5,7 +5,7 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/fn_8012C3E0.h"
-#include "game/ResetVariableArrayAndSecondaryBuffer.h"
+#include "game/AnimSkeleton.h"
 #include "game/Actor.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorType8ExtraData.h"
@@ -38,9 +38,8 @@
  * whatever sub-resources that kind owns, before the generic +0x74 free:
  *  - type 3 or 0xC: if flag bit 0x04000000 of +0x10 is set, frees (and
  *    clears) +0x74's own +0xC sub-buffer.
- *  - type 4: frees +0x74's own +0xD0's own +0x54 sub-buffer (and runs
- *    ResetVariableArrayAndSecondaryBuffer on +0xD0+0x30, its own
- *    variable-length-array-plus-secondary-buffer reset helper), then always
+ *  - type 4: if the slot's model has a second skeleton's data, frees it
+ *    and tears that skeleton down via FreeAnimSkeleton, then always
  *    calls fn_8012C3E0(node) (already-landed: clears +0x74's own +0xD0
  *    and frees its +0xDC if set).
  *  - type 5 or 6: 4 consecutive Task* slots at +0x68/+0x6C/+0x70/+0x74
@@ -96,11 +95,11 @@ void PoolNodeReleaseHook(u8 *node) {
         break;
     case 4: {
         RenderSlotExtraData *extraData = (RenderSlotExtraData *) actor->extraData;
-        u8 *sub = (u8 *) extraData->link;
+        ParsedBlobHeader *model = extraData->link;
 
-        if (*(void **) (sub + 0x54) != NULL) {
-            GameHeapFree(*(void **) (sub + 0x54));
-            ResetVariableArrayAndSecondaryBuffer(sub + 0x30);
+        if (model->skeletonData[1] != NULL) {
+            GameHeapFree(model->skeletonData[1]);
+            FreeAnimSkeleton(&model->skeletons[1]);
         }
         fn_8012C3E0(node);
         break;

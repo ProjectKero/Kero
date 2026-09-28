@@ -44,16 +44,14 @@ static void AccumulateRecordOutput(register void *out, register void *record) {
  * @note Size: 0x12C
  * @note Match: 86.51% (fuzzy)
  *
- * `a`'s own `+0x14` u16 indexes g_scene's `+0x4c` table (see
- * TestPointWithinScaledRadiusOfAabb.c for the same table/indexing trick) to find an entry
- * whose own `+0x20`/`+0x22` u16 pair selects a sub-range of a variable-
- * length-record list at entry+0x30 (same node/entry co-iteration idiom,
- * length-prefixed records, as fn_800B3C44.c - the two are siblings over
- * the same per-level record list). Builds a local query record from `b`
+ * `a`'s shape is a collision face mesh (ShapeFaceMesh): its face normals
+ * follow its vertices, and its length-prefixed face index lists follow
+ * the normals (same normal/face co-iteration idiom as fn_800B3C44.c - the
+ * two are siblings over the same per-level mesh). Builds a local query record from `b`
  * (raw-copies its own +0x38/+0x3c/+0x40 fields), `c` (a Vec3, copied as
  * the record's running "position"), and `e` (a float), then for each of
- * entry->0x24 records calls the still-undecompiled TestSweepVsFacePlaneAndPolygon(record,
- * node, arrBase, entry) - if it returns nonzero, accumulates the
+ * the mesh's faces calls TestSweepVsFacePlaneAndPolygon(record,
+ * normal, vertices, face) - if it returns nonzero, accumulates the
  * record's callee-written output fields into `d` (and refreshes the
  * record's own position copy with the running total, so later
  * iterations query against the accumulated result rather than the
@@ -80,8 +78,10 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     u8 record[0x160] __attribute__((aligned(8)));
     s32 found = 0;
     s32 i;
-    u16 idx, startIdx, spanIdx;
-    u8 *entry, *arrBase, *node, *cur;
+    u16 idx, vertexCount, normalCount;
+    ShapeRecord *shape;
+    Vec *vertices, *normal;
+    u16 *face;
 
     *(void **) (record + 0) = b1;
     *(f32 *) (record + 4) = e;
@@ -94,23 +94,23 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     *(f32 *) (record + 0xc) = lbl_8029ED5C;
 
     idx = a1->shapeIndex;
-    entry = mgr->shapeTable->entries[idx].shape;
-    arrBase = entry + 0x30;
-    startIdx = *(u16 *) (entry + 0x20);
-    spanIdx = *(u16 *) (entry + 0x22);
-    node = arrBase + startIdx * 0xc;
-    cur = node + spanIdx * 0xc;
+    shape = mgr->shapeTable->entries[idx].shape;
+    vertices = shape->faceMesh.vertices;
+    vertexCount = shape->faceMesh.vertexCount;
+    normalCount = shape->faceMesh.normalCount;
+    normal = vertices + vertexCount;
+    face = (u16 *) (normal + normalCount);
 
-    for (i = 0; i < *(u16 *) (entry + 0x24); i++) {
-        if (TestSweepVsFacePlaneAndPolygon(record, node, arrBase, cur) != 0) {
+    for (i = 0; i < shape->faceMesh.faceCount; i++) {
+        if (TestSweepVsFacePlaneAndPolygon(record, normal, vertices, face) != 0) {
             found = 1;
             AccumulateRecordOutput(d, record);
         }
 
         {
-            u16 len = *(u16 *) cur;
-            node += 0xc;
-            cur += (len + 1) * 2;
+            u16 len = *face;
+            normal++;
+            face += len + 1;
         }
     }
 

@@ -12,14 +12,6 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
 extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */
 
-/* not independently landed - real signature/behavior unconfirmed. Called
- * here as (deltaInOut, shapeEntry): `deltaInOut` is pre-filled with the
- * XZ delta from `self`'s position to `other`'s position (Y left 0.0f) and
- * `shapeEntry` is a `g_scene->0x4c[self->0x14]` table entry; the
- * real return value is some distance used against the shape's own radius
- * field (`shapeData->0x1c`). Same "unclear signature" situation already
- * documented for fn_8012C5C4/TestCollisionNodeAabbOverlap in game/QueryCollisionTreeRange.c. */
-
 /* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
  * Vec3 in place, void return - but every caller in this cluster (see also
  * game/OpSpawnActorFromDirectionVector.c) reuses the pre-normalize magnitude retail leaves
@@ -49,14 +41,14 @@ extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, 
  * 1. Early-out unless `other`'s current Y overlaps `self`'s
  *    [heightBot, heightTop] band (plus `farg1` padding) - same style of
  *    band test as ResolveCircleOverlapXZ.c's Y check.
- * 2. Looks up `self`'s shape entry (`g_scene->0x4c[self->
- *    shapeIndex]`, an 8-byte-stride table) and tests the ground-plane
+ * 2. Looks up `self`'s shape (`g_scene->shapeTable->entries[self->
+ *    shapeIndex].shape`) and tests the ground-plane
  *    (Y=0) delta from `self` to `other`'s current position against it via
  *    the now-landed game/ComputeDistanceHelpers.c's ComputeXZDistance,
  *    compared directly against the shape's own radius field
- *    (`shapeData->0x1c`) plus `farg0` (`threshold`) at THIS call site -
+ *    (`shape->radius`) plus `farg0` (`threshold`) at THIS call site -
  *    CORRECTED a real bug found while landing that dependency: an earlier
- *    pass's guess had passed `shapeEntry` as a 2nd argument (as if the
+ *    pass's guess had passed the shape as a 2nd argument (as if the
  *    radius gating happened INSIDE the callee); ground-truth disasm of
  *    ComputeXZDistance's own body proves it's a real 1-arg pure length
  *    function (r4 never read) - the radius comparison has always
@@ -99,7 +91,7 @@ extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, 
  * fresh at every use site instead of cached into locals (3 independent
  * fresh reads each in retail); (2) `self->pos.y`/`rec->0x38` (otherY) are
  * ALSO re-read fresh in the step-up branch rather than reusing the early-
- * cached values from the initial Y-band check; (3) `shapeData` (the
+ * cached values from the initial Y-band check; (3) `shape` (the
  * pointer) is computed before the `ComputeXZDistance` call as retail does,
  * but the actual radius FIELD READ is deferred until after that call,
  * matching retail's real instruction order exactly (`lwz r31,0x8(r4)`
@@ -114,8 +106,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
     f32 otherY = ctx->srcPoints[1].y;
     f32 selfY = nodeSelf->pos.y;
     f32 delta1[3];
-    void *shapeEntry;
-    void *shapeData;
+    ShapeRecord *shape;
     f32 radius;
 
     if ((lbl_8029ED70 + otherY) > (selfY + nodeSelf->extentMax.y) ||
@@ -123,14 +114,14 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         return 0;
     }
 
-    /* shapeEntry/shapeData deliberately computed here, BEFORE the
+    /* shape deliberately computed here, BEFORE the
      * ComputeXZDistance call below, but the actual radius VALUE is
      * deliberately read AFTER that call instead - retail keeps only the
-     * shapeData POINTER (not yet dereferenced) live across the call
+     * shape POINTER (not yet dereferenced) live across the call
      * (confirmed via disasm: `lwz r31, 0x8(r4)` happens before `bl
      * ComputeXZDistance`, but `lfs f0, 0x1c(r31)` - the actual radius
      * field read - happens after it). */
-    shapeData = g_scene->shapeTable->entries[nodeSelf->shapeIndex].shape;
+    shape = g_scene->shapeTable->entries[nodeSelf->shapeIndex].shape;
 
     /* selfX/selfZ deliberately re-read fresh here (not cached) - retail
      * re-loads self->pos.x/pos.z from memory at every use site rather than
@@ -143,7 +134,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
     {
         f32 dist = ComputeXZDistance(delta1);
 
-        radius = *(f32 *) ((u8 *) shapeData + 0x1c) + threshold;
+        radius = shape->radius + threshold;
         if (dist >= radius) {
             return 0;
         }

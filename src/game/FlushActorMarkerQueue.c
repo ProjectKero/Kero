@@ -32,8 +32,8 @@ extern const f32 lbl_8029ED20;
  * 4. Resets the embedded render list via `SetDrawItemList`.
  * 5. Walks the queued node pointers at +0x58, picking a per-node
  *    `scale`:
- *    - kind 3 or 12 with `node->unk10 & 3` of 2 or 3: the scene shape
- *      table entry's +0x1C float.
+ *    - kind 3 or 12 with `node->unk10 & 3` of 2 or 3: the node's
+ *      sphere or capsule shape's radius.
  *    - kind 3 or 12 otherwise: the largest component of the node's
  *      +0x2C minus +0x20 extent, times lbl_8029ED20.
  *    - kind 4: `node->unk74->unk80`.
@@ -81,9 +81,9 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
                 case 2:
                 case 3: {
                     u16 shapeIndex = *(u16 *) (node + 0x14);
-                    void *shape = g_scene->shapeTable->entries[shapeIndex].shape;
+                    ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;
 
-                    scale = *(f32 *) ((u8 *) shape + 0x1C);
+                    scale = shape->radius;
                     break;
                 }
                 default: {

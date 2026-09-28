@@ -93,11 +93,11 @@
  *       variable-length shape records (real per-record size =
  *       offsetTable[i+1]-offsetTable[i]); each record is appended into
  *       scene->shapeTable via the already-landed AppendTableEntry8
- *       (TRUE 100%, see that file), then either zeroed at its own
- *       +0x2A/+0x2C (bit 0 of its own +0xC flags byte set) or, if the
+ *       (TRUE 100%, see that file), then either has its face mesh's
+ *       `next`/`unk2A` cleared (SHAPE_RECORD_DISABLED set) or, if the
  *       texBindingCache-derived bias is positive, has that bias added into
- *       every one of its own variable-count +0x20 sub-array entries' own
- *       +0xE u16 field. Result cached at scene->field0x68.
+ *       every one of its primitives' texture ids. Result cached at
+ *       scene->field0x68.
  *    d) texCacheRecord{Count,Offset,Size}: allocates+copies `count`
  *       variable-size records (each one's own +8 field is its real byte
  *       size, +0x20-byte header), each registered via
@@ -244,27 +244,27 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         ShapeTable *shapeTable = scene->shapeTable;
         u8 *shapeBlob = (u8 *) GameHeapAlloc(size);
         u32 *offsetTable = (u32 *) shapeBlob;
-        u8 *record;
+        ShapeRecord *shape;
 
         memcpy(shapeBlob, shapeBlobRaw, size);
 
-        record = (u8 *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
+        shape = (ShapeRecord *) (((u32) shapeBlob + (count + 1) * 4 + 0xF) & ~0xF);
         for (i = 0; i < (s32) count; i++) {
-            AppendTableEntry8(shapeTable, record);
+            AppendTableEntry8(shapeTable, shape);
 
-            if (M2C_FIELD(record, u8 *, 0xC) & 1) {
-                M2C_FIELD(record, u32 *, 0x2C) = 0;
-                M2C_FIELD(record, u16 *, 0x2A) = 0;
+            if (shape->flags & SHAPE_RECORD_DISABLED) {
+                shape->faceMesh.next = NULL;
+                shape->faceMesh.unk2A = 0;
             } else if ((s32) bindingIndexBias > 0) {
-                u8 *sub = record + 0x20;
+                ShapePrimitive *prim = &shape->firstPrimitive;
                 s32 j;
 
-                for (j = 0; j < (s32) M2C_FIELD(record, u16 *, 0xE); j++) {
-                    M2C_FIELD(sub, u16 *, 0xE) = (u16) (M2C_FIELD(sub, u16 *, 0xE) + bindingIndexBias);
-                    sub += M2C_FIELD(sub, u32 *, 0x20);
+                for (j = 0; j < (s32) shape->primitiveCount; j++) {
+                    prim->textureId = (u16) (prim->textureId + bindingIndexBias);
+                    prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
             }
-            record += offsetTable[i + 1] - offsetTable[i];
+            shape = (ShapeRecord *) ((u8 *) shape + (offsetTable[i + 1] - offsetTable[i]));
         }
         scene->field0x68 = shapeBlob;
     }

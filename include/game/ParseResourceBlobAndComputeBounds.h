@@ -23,8 +23,8 @@ typedef struct ParsedBlobHeader {
     AnimSkeleton skeletons[2];      /* 0x10 - [0] is the key table's skeleton, copied by
                                      * AllocRenderSlotFromKey; SwitchAnimChannel picks [1]
                                      * for channel indices >= 0x8000 */
-    void *skeletonData;             /* 0x50 - the data skeletons[0] points into */
-    u8 unk54[4];
+    void *skeletonData[2];          /* 0x50 - the data skeletons[i] points into;
+                                     * [1] is heap-owned (PoolNodeReleaseHook frees it) */
     u16 firstTexIndex;               /* 0x58 - texObjCache index of this blob's first texture */
     u16 firstTexBindingIndex;        /* 0x5A - texBindingCache index of its first binding */
 } ParsedBlobHeader; /* size 0x60 */

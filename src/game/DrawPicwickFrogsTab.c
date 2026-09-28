@@ -22,15 +22,6 @@ extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad hal
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup. */
 
-/* 8-byte-stride table at g_scene->unk4c; reading `+8` off a given
- * index actually lands on the NEXT slot's own first field - same
- * struct-array-subscript trick used throughout this project (e.g.
- * game/TestPointWithinScaledRadiusOfAabb.c's own identically-named/shaped TableEntry8). */
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /* Opaque atlas-rect-ish tables - real callers/shapes already surveyed in
  * game/sweep_data/sweep_data_8016A5F8.c's own top comments (this
  * function is one of the real callers that survey found: BindTextTexture,
@@ -152,15 +143,15 @@ void DrawPicwickFrogsTab(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[5];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
 
         u8 alpha = (u8) (s32) (kFrogGlowAlphaScale255 * *(f32 *) ((u8 *) state + 0x1C));
         backdropColor = alpha | 0xFFFF0000;
         backdropColor |= 0xFF00;
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) (entry + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuad(&lbl_8016AF8C[4], 1, backdropColor);
         DrawColoredQuad(&lbl_8016AF8C[39], 1, backdropColor);
@@ -169,11 +160,11 @@ void DrawPicwickFrogsTab(void *state) {
     {
         u8 *slot = (u8 *) g_renderSlotHandleTable[4];
         u16 idx = *(u16 *) (slot + 0x14);
-        TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
-        u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
+        ShapeTable *table = g_scene->shapeTable;
+        ShapeRecord *shape = table->entries[idx].shape;
 
         EnableBlendingB();
-        BindTextTexture(*(u16 *) (entry + 0x2E));
+        BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
     }
 

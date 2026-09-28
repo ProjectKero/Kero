@@ -91,11 +91,11 @@ void *SpawnCharacterActor(Character character) {
 
                 animByte = ((u8 *) lbl_8016998C)[partId];
                 if (animByte != 0xff) {
-                    SetAnimChannelNodeFlag(rec, animByte, 0);
+                    SetAnimChannelNodeFlag((Actor *) rec, animByte, FALSE);
                 }
 
                 if (character == CHARACTER_PAPPY || character == CHARACTER_PEPE_PAPPY_PAPOO) {
-                    SetAnimChannelNodeFlag(rec, 6, 0);
+                    SetAnimChannelNodeFlag((Actor *) rec, 6, FALSE);
                 }
 
                 a[0x17] = (u8) ((j == 0) ? 1 : 0xf);

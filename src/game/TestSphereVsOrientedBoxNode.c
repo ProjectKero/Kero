@@ -19,11 +19,6 @@ extern f32 lbl_8029ED60;
 extern f32 lbl_8029ED64;
 extern f32 lbl_8029ED6C;
 
-typedef struct {
-    s32 field0;
-    u8 pad[4];
-} TableEntry8;
-
 /* the 12 edges of a cube, indexing the 8 transformed corners below */
 typedef struct {
     u8 v0, v1;
@@ -60,9 +55,9 @@ static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
- * frame; radius from the SAME `g_scene+0x4c` table lookup as
- * game/TestPointWithinScaledRadiusOfAabb.c: `idx=a->0x14`, `entry=table[idx+1].field0`,
- * `radiusSq=(entry->0x1c)^2`). Builds a matrix from `a` via
+ * frame; radius from the SAME shape lookup as
+ * game/TestPointWithinScaledRadiusOfAabb.c: `radiusSq = shape->radius^2`
+ * for `a`'s shape). Builds a matrix from `a` via
  * BuildNodeWorldToLocalMtx, transforms `b`'s 8 points through it via TransformPoints.
  *
  * Loop 1 (12 iterations, `lbl_8024FE00`'s 12 cube edges): for each edge,
@@ -104,10 +99,10 @@ static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void
  */
 s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
-    TableEntry8 *table = (TableEntry8 *) g_scene->shapeTable;
+    ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
-    u8 *entry = (u8 *) (void *) (s32) table[idx + 1].field0;
-    f32 radiusSq = *(f32 *) (entry + 0x1c) * *(f32 *) (entry + 0x1c);
+    ShapeRecord *shape = table->entries[idx].shape;
+    f32 radiusSq = shape->radius * shape->radius;
     AlignedMtx44 mtx;
     f32 pts[8][3] __attribute__((aligned(8)));
     s32 i;
