@@ -1,7 +1,7 @@
 /* Memory Card Manager: entry 5 of the 13-entry state table at
  * .data:0x8016F000 (see sweep_8009AA3C.c), a 4-state sub-machine with its
  * own state byte at +2: case 0 builds the popup from
- * lbl_80169B4C[language]'s +0x4 message and the lbl_80169FF8 line pair,
+ * message lbl_80169B4C[language][1] and the lbl_80169FF8 line pair,
  * case 1 polls CARDProbeEx and GetPadTriggerPopupResult, cases 2 and 3
  * advance the state. */
 #include <dolphin/types.h>
@@ -10,15 +10,14 @@
 #include <dolphin/card.h>
 #include "m2c_macros.h"
 #include "game/MemoryCardConfigContext.h"
+#include "game/LanguageStringTables.h"
 #include "game/MemoryCardConfirmPopup.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GameSettings.h"
 #include "game/GetLanguage.h"
 
 s32 GetCardWorkerResult(void);
-M2C_UNK StoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
-extern void *lbl_80169B4C[6];
 
 s32 fn_8009BC80(MemoryCardConfigContext *arg0) {
     s32 sp10;
@@ -31,19 +30,18 @@ s32 fn_8009BC80(MemoryCardConfigContext *arg0) {
     s32 var_r3;
     s32 temp_r4;
     u8 temp_r0;
-    void *widget;
-    void *temp_r5;
+    WidgetRecord *widget;
+    WidgetRecord *temp_r5;
 
     var_r31 = -1;
     temp_r0 = arg0->unk02;
     switch ((s32) temp_r0) {
     case 0:
-        fn_800BA768(arg0->ptr10);
-        StoreDualSlotValue(arg0->ptr10,
-                                 M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 4));
-        temp_r5 = arg0->ptr10;
-        temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
-        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
+        fn_800BA768(arg0->widget);
+        SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][1]);
+        temp_r5 = arg0->widget;
+        temp_r4 = temp_r5->flags & ~4;
+        temp_r5->flags = (u16) temp_r4;
         arg0->unk6D = 0;
         arg0->subState = 0;
         arg0->flags = arg0->flags & ~7;
@@ -84,8 +82,8 @@ s32 fn_8009BC80(MemoryCardConfigContext *arg0) {
             }
         }
         if ((var_r31 != -1) || (arg0->unk02 != 1)) {
-            widget = arg0->ptr10;
-            M2C_FIELD(widget, u16 *, 0x20) = M2C_FIELD(widget, u16 *, 0x20) | 4;
+            widget = arg0->widget;
+            widget->flags = widget->flags | 4;
             ReleasePadTriggerPopupRecord(arg0->popup);
             arg0->popup = NULL;
         }

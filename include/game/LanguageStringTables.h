@@ -93,4 +93,12 @@ extern FrogRosterEntry g_frogRosterTableJapanese[15], g_frogRosterTableEnglish[1
 extern VsSetupStringTable g_vsSetupStringTableJapanese, g_vsSetupStringTableEnglish, g_vsSetupStringTableSpanish,
     g_vsSetupStringTableFrench, g_vsSetupStringTableGerman, g_vsSetupStringTableItalian;
 
+/* Per-language planet text, [language][world]: each string is the planet's
+ * name, "\r\r", then its description. */
+extern char **lbl_8016977C[6];
+
+/* Per-language save-screen and memory card messages, [language][message]
+ * (a save screen's 1-based messageKind picks message messageKind - 1). */
+extern char **lbl_80169B4C[6];
+
 #endif

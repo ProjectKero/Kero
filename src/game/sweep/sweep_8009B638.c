@@ -1,7 +1,7 @@
 /* Memory Card Manager: entry 8 of the 13-entry state table at
  * .data:0x8016F000 (see sweep_8009AA3C.c), the "Erase Ribbit King save
- * data?" prompt. Builds the popup from lbl_80169B4C[language]'s +0x2C
- * message and the lbl_80169FF8 line pair, then polls CARDProbeEx and
+ * data?" prompt. Builds the popup from message lbl_80169B4C[language][11]
+ * and the lbl_80169FF8 line pair, then polls CARDProbeEx and
  * GetPadTriggerPopupResult; confirming clears the selected slot's "KD"
  * magic in g_saveDataBuffer. */
 #include <dolphin/types.h>
@@ -10,13 +10,12 @@
 #include <dolphin/card.h>
 #include "m2c_macros.h"
 #include "game/MemoryCardConfigContext.h"
+#include "game/LanguageStringTables.h"
 #include "game/GameSettings.h"
 #include "game/MemoryCardConfirmPopup.h"
 #include "game/GetLanguage.h"
 
-M2C_UNK StoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
-extern void *lbl_80169B4C[6];
 extern u8 g_saveDataBuffer[0x418];
 
 s32 fn_8009B638(MemoryCardConfigContext *arg0) {
@@ -28,17 +27,16 @@ s32 fn_8009B638(MemoryCardConfigContext *arg0) {
     s32 var_r29;
     s32 var_r3;
     u8 temp_r4_2;
-    void *widget;
-    void *temp_r3_3;
+    WidgetRecord *widget;
+    WidgetRecord *temp_r3_3;
     s32 temp_r4;
 
     if (arg0->unk02 == 0) {
-        fn_800BA768(arg0->ptr10);
-        StoreDualSlotValue(arg0->ptr10,
-                                 M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 0x2C));
-        widget = arg0->ptr10;
-        temp_r4 = M2C_FIELD(widget, u16 *, 0x20) & ~4;
-        M2C_FIELD(widget, u16 *, 0x20) = (u16) temp_r4;
+        fn_800BA768(arg0->widget);
+        SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][11]);
+        widget = arg0->widget;
+        temp_r4 = widget->flags & ~4;
+        widget->flags = (u16) temp_r4;
         arg0->unk6D = 0;
         arg0->subState = 0;
         arg0->flags = arg0->flags & ~0xE;
@@ -83,8 +81,8 @@ s32 fn_8009B638(MemoryCardConfigContext *arg0) {
         }
     }
     if (var_r29 != -1) {
-        temp_r3_3 = arg0->ptr10;
-        M2C_FIELD(temp_r3_3, u16 *, 0x20) = M2C_FIELD(temp_r3_3, u16 *, 0x20) | 4;
+        temp_r3_3 = arg0->widget;
+        temp_r3_3->flags = temp_r3_3->flags | 4;
         ReleasePadTriggerPopupRecord(arg0->popup);
         arg0->popup = NULL;
     }

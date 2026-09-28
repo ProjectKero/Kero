@@ -20,7 +20,7 @@
 #include "game/UnitAxes.h"
 #include "game/TextLinePair.h"
 #include "game/GameState.h"
-#include "game/StoreDualSlotValue.h"
+#include "game/sweep_data/sweep_data_80143640.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -459,7 +459,6 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
  * own canonical header. */
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
-extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly as StoreDualSlotValue's own u32 "value" arg (reinterpreted, not dereferenced) */
 
 /**
  * @note Address: 0x80095194
@@ -472,12 +471,8 @@ extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly a
  *
  * On the first call for this sub-state (`ctx->2 == 0`): allocates a UI
  * widget via `AllocWidgetRecord(0, 0, 0x1E, 4)` (stored at `ctx->704`),
- * positions/sizes it (`fn_800BAF1C`/`fn_800BAF28`), registers it via
- * `StoreDualSlotValue` (passed `&lbl_8014C830` reinterpreted as the
- * raw `u32` "value" argument, not dereferenced - a real pointer-as-value
- * store, same class as this callee's own already-documented "can't
- * distinguish pointer vs integer at the codegen level" caveat on
- * `AddPadTriggerPopupItem`), then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
+ * positions/sizes it (`fn_800BAF1C`/`fn_800BAF28`), gives it the Japanese
+ * "Quit?" text `lbl_8014C830` via `SetWidgetRecordText`, then allocates a 2nd widget (`AllocPadTriggerPopupRecord`, stored at
  * `ctx->708`) and - if that succeeded - feeds it 2 fields (offsets +0/+4)
  * out of a per-language table (`lbl_80169FF8`, indexed by
  * `GetLanguage() * 8`) via 2 `AddPadTriggerPopupItem` calls. Finishes the
@@ -501,7 +496,7 @@ extern f32 lbl_8014C830[]; /* real shape unconfirmed - address passed directly a
  * here already has a real, independently-confirmed header elsewhere in
  * this project (`fn_800BAF1C`/`fn_800BAF28`/`ToggleRecordFlagAndTeardown`/`GetPadTriggerPopupResult`/
  * `SetPadTriggerPopupSlidePos`/`SetPadTriggerPopupPos`/`AddPadTriggerPopupItem`/`ReleasePadTriggerPopupRecord`/`ConfigurePadRepeatState`/
- * `StoreDualSlotValue`/`ClearPadSlotFlags`), so every argument count/
+ * `SetWidgetRecordText`/`ClearPadSlotFlags`), so every argument count/
  * type above is a real cross-check against those, not an m2c guess -
  * only `AllocPadTriggerPopupRecord`'s own real arg count needed resolving (0, not m2c's
  * guessed 0-with-unclear-type or either of the project's 2 existing
@@ -515,10 +510,10 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
     s32 language = GetLanguage();
 
     if (ctx[2] == 0) {
-        *(void **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
+        *(WidgetRecord **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
         fn_800BAF1C(*(f32 **) (ctx + 0x704), lbl_8029E9F8, 0.1f);
         fn_800BAF28(*(s16 **) (ctx + 0x704), 0x140, 0x140);
-        StoreDualSlotValue(*(void **) (ctx + 0x704), (u32) lbl_8014C830);
+        SetWidgetRecordText(*(WidgetRecord **) (ctx + 0x704), lbl_8014C830);
 
         *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();
 
@@ -539,8 +534,8 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
         s32 result;
 
         if (GetPadTriggerPopupResult(*(PadTriggerPopupRecord **) (ctx + 0x708), &result) != 0) {
-            ToggleRecordFlagAndTeardown(*(void **) (ctx + 0x704));
-            *(void **) (ctx + 0x704) = NULL;
+            ToggleRecordFlagAndTeardown(*(WidgetRecord **) (ctx + 0x704));
+            *(WidgetRecord **) (ctx + 0x704) = NULL;
             ReleasePadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708));
             *(PadTriggerPopupRecord **) (ctx + 0x708) = NULL;
             ClearPadSlotFlags(1);

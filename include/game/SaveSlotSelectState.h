@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/WidgetRecord.h"
+#include "game/TypewriterText.h"
 
 /* The persistent per-instance state for `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT]`/
  * `g_gameStates[GAME_STATE_SAVE_SLOT_DELETE]` (see include/game/GameState.h) -
@@ -90,17 +91,20 @@ typedef struct SaveSlotSelectState {
     WidgetRecord *widget; /* +0x10 - an AllocWidgetRecord-allocated UI widget/"record"
                     * handle (same allocator/class as CharacterSelectState.
                     * widget), used for the shared hint/message-box text via
-                    * fn_800BA768 + StoreDualSlotValue whenever
+                    * fn_800BA768 + SetWidgetRecordText whenever
                     * `messageKind` changes, and released via
                     * FreeRecordHeapBuffers on exit (NOT the generic
                     * ToggleRecordFlagAndTeardown teardown CharacterSelectState.widget
                     * uses). */
-    u8 pad14[0x28 - 0x14];
+    u8 pad14[0x1C - 0x14];
     /* NOTE: +0x18 is a 2nd real pointer field (the
      * SetupHelpPopupWidget-allocated help-overlay handle, closed via
      * ReleasePadTriggerPopupRecord - same role as FrontEndState.helpOverlayHandle) but is folded
      * into pad14 here rather than double-declared; see game/
      * SaveSlotSelectState.c for the raw-offset access. */
+    TypewriterText *typewriter; /* +0x1C - the save screen's typewriter text,
+                    * ticked and drawn by UpdateSaveScreenState. */
+    u8 pad20[0x28 - 0x20];
     s32 bgTextureCacheIndex; /* +0x28 - message-texture-cache slot index for
                     * the shared background/decoration atlas, same role as
                     * OptionsMenuState.bgTextureCacheIndex/FrontEndState's own
@@ -162,7 +166,7 @@ typedef struct SaveSlotSelectState {
     s16 messageKind; /* +0x72 - 0 = hide the shared hint/message widget;
                     * N>0 = show localized message N of the per-language
                     * table at `lbl_80169B4C[GetLanguage()]` (1-based -
-                    * the stored text is `((s32 *) lbl_80169B4C[lang])[N-1]`). */
+                    * the text is `lbl_80169B4C[lang][N - 1]`). */
 } SaveSlotSelectState;
 
 /* The save screen / save slot select state (both allocate this struct); NULL otherwise. */

@@ -260,9 +260,9 @@
        confirmed at 3 identical call sites (.text:0x452a8/0x45458/0x455fc):
        reads the selected planet index, calls GetLanguage (0x8002391C),
        then indexes lbl_8016977C[language][planetIndex] and passes the
-       result to StoreDualSlotValue (0x800BA818).
+       result to SetWidgetRecordText (0x800BA818).
      - A second caller of the identical
-       GetLanguage -> lbl_8016977C[lang][idx] -> StoreDualSlotValue
+       GetLanguage -> lbl_8016977C[lang][idx] -> SetWidgetRecordText
        pattern exists in CharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
        .text:0x84418/0x84558/0x8466c). Its own caller table IS
        lbl_8029BD58 (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler

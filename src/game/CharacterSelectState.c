@@ -37,7 +37,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/SaveSlotState.h"
 #include "m2c_macros.h"
-#include "game/StoreDualSlotValue.h"
+#include "game/LanguageStringTables.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
 #include "game/fn_80043F9C.h"
@@ -125,8 +125,6 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
 /* see game/DrawableQuadSetters.c's own real definition */
 /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
-/* see game/StoreDualSlotValue.c */
-extern void *lbl_8016977C[6]; /* per-language table of per-index value arrays (`lbl_8016977C[lang][index]`), used by CharacterSelectPickPhase to fetch the selected index's own name/portrait-label payload - real element type/count beyond "at least 5 usable indices, 6 language slots (0x18/4)" unconfirmed */
 extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration - the SAME "who just leveled up an unlock" descriptor game/ResultsStateExit.c's own lbl_8029C040 reads back after the round (that file's own comment already documents +0/+3's real bitfield roles from the READ side; this function is the WRITE side) */
 extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending state param", here set to the same per-opponent character value as g_levelTransitionParams[1] */
 
@@ -146,9 +144,9 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * into here) it one-time-allocates a UI widget (state->widget,
  * AllocWidgetRecord), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
  * game/DrawableQuadSetters.c/game/fn_8006F690.c's own identical widgets use,
- * fetches the current language via GetLanguage and stores index 0's own
- * per-language value (lbl_8016977C[lang][0]) into it via
- * StoreDualSlotValue, resets selectedIndex/targetIndex to 0, and seeds
+ * fetches the current language via GetLanguage and shows planet 0's
+ * name and description (lbl_8016977C[lang][0]) in it via
+ * SetWidgetRecordText, resets selectedIndex/targetIndex to 0, and seeds
  * slots[0].highlight to 1.0 (the other 4 slots stay 0.0 from the state's own
  * Init-time zero-fill).
  *
@@ -166,7 +164,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * gated on `g_currentSaveSlot+0x4E`, index 2 gated on `g_currentSaveSlot+0x5C`
  * (both real u16 fields, not-yet-named save-slot unlock flags - see
  * include/game/SaveSlotState.h's own updated comment) the widget's
- * name/portrait label is refreshed the same way as the initial setup.
+ * planet text is refreshed the same way as the initial setup.
  *
  * If idle (selectedIndex == targetIndex) instead: `trgOr & PAD_BUTTON_A`
  * attempts to CONFIRM the current pick. If the pick is locked (same +0x4E/
@@ -183,9 +181,8 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * `(courseIndex-8)/4` course-group-of-4 layout game/ResultsStateExit.c's own
  * comment already documents from the opposite (reward-time) side. This
  * CONFIRMS selectedIndex doubles as a course-group selector (0-4, one of
- * the 5 groups ResultsStateExit.c already names) alongside whatever
- * character/name identity lbl_8016977C's own per-index value represents -
- * this screen picks BOTH at once, not just a character portrait.
+ * the 5 groups ResultsStateExit.c already names): it is the planet whose
+ * name and description lbl_8016977C holds.
  * lbl_8029C040 is then pointed at this freshly-filled descriptor,
  * several `g_levelTransitionParams` byte/word fields are zeroed, `[1]` and
  * `lbl_8029C070` both get the first opponent's own assigned course index,
@@ -218,17 +215,17 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
     if (state->unk2 == 0) {
         state->widget = AllocWidgetRecord(0x4A, 0x13C, 0xE, 5);
         if (state->widget != NULL) {
-            *(u16 *) ((u8 *) state->widget + 0x20) &= ~0x2000;
-            *(u16 *) ((u8 *) state->widget + 0x20) |= 0x8C20;
-            *(u8 *) ((u8 *) state->widget + 0x1C) = 8;
-            *(u8 *) ((u8 *) state->widget + 0x1D) = 8;
-            *(s32 *) ((u8 *) state->widget + 0x38) = -1;
+            state->widget->flags &= ~0x2000;
+            state->widget->flags |= 0x8C20;
+            state->widget->textOffsetX = 8;
+            state->widget->textOffsetY = 8;
+            state->widget->color = 0xFFFFFFFF;
             fn_800BAF34(state->widget, 0x12, 0x18);
         }
 
         {
             s32 lang = GetLanguage();
-            StoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+            SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
         }
 
         state->selectedIndex = 0;
@@ -256,7 +253,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
-                    StoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+                    SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;
@@ -274,7 +271,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) != 0 || state->selectedIndex != 2) &&
                     (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) != 0 || state->selectedIndex != 4)) {
                     s32 lang = GetLanguage();
-                    StoreDualSlotValue(state->widget, ((u32 *) lbl_8016977C[lang])[state->selectedIndex]);
+                    SetWidgetRecordText(state->widget, lbl_8016977C[lang][state->selectedIndex]);
                 }
             } else {
                 state->slots[state->selectedIndex].highlight -= dt;

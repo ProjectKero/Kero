@@ -12,6 +12,7 @@
 #include "game/TextLinePair.h"
 #include "m2c_macros.h"
 #include "game/MemoryCardConfigContext.h"
+#include "game/LanguageStringTables.h"
 #include "game/MemoryCardConfirmPopup.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GameSettings.h"
@@ -30,11 +31,9 @@ s32 GetCardWorkerResult(void);
 s32 GetConfigField0x38(void);
 u32 GetConfigFieldRatio0x34Over0x3C(void);
 s32 CARDProbeEx(s32 channel, s32 *memSize, s32 *sectorSize);
-M2C_UNK StoreDualSlotValue(void *, s32);
 M2C_UNK fn_800BA768(void *);
 int strcmp(const char *s1, const char *s2);
 extern char lbl_8014C88C[0xB];
-extern void *lbl_80169B4C[6];
 
 s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
     s32 sp10;
@@ -50,8 +49,8 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
     s32 var_r31;
     s32 var_r3;
     s32 temp_r4;
-    void *temp_r3_4;
-    void *temp_r5;
+    WidgetRecord *temp_r3_4;
+    WidgetRecord *temp_r5;
     u8 *var_r28;
 
     var_r31 = -1;
@@ -67,12 +66,11 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
         if (var_r27 >= (s32) arg0->unk6B) {
             return 0;
         }
-        fn_800BA768(arg0->ptr10);
-        StoreDualSlotValue(arg0->ptr10,
-                                 M2C_FIELD(lbl_80169B4C[GetLanguage()], s32 *, 8));
-        temp_r5 = arg0->ptr10;
-        temp_r4 = M2C_FIELD(temp_r5, u16 *, 0x20) & ~4;
-        M2C_FIELD(temp_r5, u16 *, 0x20) = (u16) temp_r4;
+        fn_800BA768(arg0->widget);
+        SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][2]);
+        temp_r5 = arg0->widget;
+        temp_r4 = temp_r5->flags & ~4;
+        temp_r5->flags = (u16) temp_r4;
         arg0->unk6D = 0;
         arg0->subState = 0;
         arg0->flags = arg0->flags & ~7;
@@ -127,8 +125,8 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
             }
         }
         if ((var_r31 != -1) || (arg0->unk02 != 1)) {
-            temp_r3_4 = arg0->ptr10;
-            M2C_FIELD(temp_r3_4, u16 *, 0x20) = M2C_FIELD(temp_r3_4, u16 *, 0x20) | 4;
+            temp_r3_4 = arg0->widget;
+            temp_r3_4->flags = temp_r3_4->flags | 4;
             ReleasePadTriggerPopupRecord(arg0->popup);
             arg0->popup = NULL;
         }

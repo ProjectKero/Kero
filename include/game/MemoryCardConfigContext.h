@@ -18,6 +18,7 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
+#include "game/WidgetRecord.h"
 
 typedef struct MemoryCardConfigContext {
     u8  pad0;              /* +0x00 */
@@ -26,7 +27,7 @@ typedef struct MemoryCardConfigContext {
     u8  selectedSlot;      /* +0x03 - 0-3 slot cursor, cycled by the d-pad */
     s32 flags;             /* +0x04 - bit flags (0xB/4/0x10000/0x40000/0x80000/0x100000) */
     u8  pad08[8];          /* +0x08..0x0F */
-    void *ptr10;           /* +0x10 */
+    WidgetRecord *widget;  /* +0x10 - the shared message box */
     PadTriggerPopupRecord *popup; /* +0x14 */
     u8  pad18[0x48];       /* +0x18..0x5F */
     u8  unk60;             /* +0x60 - "slot already initialized" guard */

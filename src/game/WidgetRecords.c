@@ -375,22 +375,17 @@ void fn_800BA7E8(void *arg0, u32 arg1, s32 arg2) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Writes `value` into whichever of 2 slots (+0x30/+0x34, both u32) is still
- * "empty" (0), and zeroes that slot's own s16 companion field (+0x2C/+0x2E
- * respectively) - a simple "first empty of 2" pending-value store. 19 direct
- * `bl` callers scattered across a wide address range (0x800452C8 onward) - a
- * generic, widely-used utility, not tied to any one subsystem.
+ * Gives `record` new text to reveal. If it is still revealing text, the new
+ * text is queued in `savedText` and follows once the current text ends.
  */
-void StoreDualSlotValue(void *ctx, u32 value) {
-    u32 *slot = (u32 *) ctx;
-
-    if (slot[0xC] != 0) {
-        slot[0xD] = value;
-        *(s16 *) ((u8 *) ctx + 0x2E) = 0;
+void SetWidgetRecordText(WidgetRecord *record, char *text) {
+    if (record->text != NULL) {
+        record->savedText = text;
+        record->savedTextPos = 0;
         return;
     }
-    slot[0xC] = value;
-    *(s16 *) ((u8 *) ctx + 0x2C) = 0;
+    record->text = text;
+    record->textPos = 0;
 }
 
 /* Starts a new line of `record`'s glyph grid at its indent column,

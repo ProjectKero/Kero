@@ -20,7 +20,7 @@
 #include "game/ResetScene.h"
 #include "game/MTRandom.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/StoreDualSlotValue.h"
+#include "game/LanguageStringTables.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/FreeRecordHeapBuffers.h"
@@ -61,13 +61,6 @@ extern u8 lbl_8016EFF0[0x48];
 typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
 
 
-/* Per-language message-pointer-table base array (6 entries: JP/EN/ES/FR/
- * DE/IT), already declared this exact way by every sibling table-entry
- * handler (game/sweep/sweep_8009B638.c and siblings). Indexed here by
- * `GetLanguage()`, then by `state->messageKind - 1` (1-based) to reach
- * one localized message pointer - see include/game/SaveSlotSelectState.h's
- * own `messageKind` comment. */
-extern void *lbl_80169B4C[6];
 
 #include "game/GetLanguage.h"
 static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
@@ -93,7 +86,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
  * 18-entry `lbl_8016EFF0[state->phase]` phase-handler table (exact same
  * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
  * idiom as g_frontEndPhaseHandlers), refreshes the shared hint/message
- * widget whenever `messageKind` changes (fn_800BA768 + StoreDualSlotValue,
+ * widget whenever `messageKind` changes (fn_800BA768 + SetWidgetRecordText,
  * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a
  * SetupHelpPopupWidget-allocated help overlay gated on
@@ -123,8 +116,8 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
  * return-value-as-argument shape (real `void` return, include/game/
  * sweep/fn_800BA768.h - see this file's own GetLanguage extern
  * comment above for how retail's real "no r3 reload between these 2 calls"
- * shape is reproduced), and StoreDualSlotValue's bogus 4-arg guess
- * (real 2-arg signature, include/game/StoreDualSlotValue.h - the extra 2
+ * shape is reproduced), and SetWidgetRecordText's bogus 4-arg guess
+ * (real 2-arg signature, include/game/WidgetRecord.h - the extra 2
  * "arguments" m2c picked up are leftover live registers from the language-
  * table lookup, never actually passed). Also found and fixed 1 real logic
  * bug during instruction-level verification (tools/objdiff_check.py): an
@@ -211,11 +204,10 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             if (item->messageKind > 0) {
                 s32 lang = GetLanguage();
 
-                StoreDualSlotValue(item->widget,
-                                         ((u32 *) lbl_80169B4C[lang])[item->messageKind - 1]);
-                M2C_FIELD(item->widget, u16 *, 0x20) &= ~4;
+                SetWidgetRecordText(item->widget, lbl_80169B4C[lang][item->messageKind - 1]);
+                item->widget->flags &= ~4;
             } else {
-                M2C_FIELD(item->widget, u16 *, 0x20) |= 4;
+                item->widget->flags |= 4;
             }
             item->prevMessageKind = (u8) item->messageKind;
         }

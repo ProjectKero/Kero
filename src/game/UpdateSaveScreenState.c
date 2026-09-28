@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/RenderPipelineState.h"
-#include "game/StoreDualSlotValue.h"
+#include "game/LanguageStringTables.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/TickChampionSceneFrame.h"
@@ -19,7 +19,6 @@
 #include "game/sweep_800BEC50.h"
 
 #include "game/DrawSaveScreenTextCrawl.h"
-extern void *lbl_80169B4C[6]; /* per-language message-pointer-table base array, see game/SaveSlotSelectState.c's own extern comment */
 
 /* 15-entry function-pointer dispatch table indexed by `state->unk0`
  * (14 DISTINCT entries - slots 3/4 both point at WaitAndFadeSaveScreenTransition, a real
@@ -45,7 +44,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 91.67% (fuzzy)
+ * @note Match: 93.45% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is
@@ -77,7 +76,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * both), updates the shared hint/message widget at `state->unk10`
  * whenever `state->unk72` (current message kind) differs from
  * `state->unk6D` (the last-applied one) via fn_800BA768 +
- * StoreDualSlotValue(widget, lbl_80169B4C[GetLanguage()]
+ * SetWidgetRecordText(widget, lbl_80169B4C[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the message box per-frame tick
  * (UpdateTypewriterText(state->unk1C, dt)) and, if `state->unk54`
@@ -125,14 +124,14 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * UpdateSaveSlotSelectState's own documented residuals.
  */
 void UpdateSaveScreenState(s32 elapsedFrames) {
-    void *state = g_saveSlotSelectState;
+    SaveSlotSelectState *state = g_saveSlotSelectState;
     Scene *scene = g_scene;
     SaveScreenStateHandler *handlers;
     s32 i;
 
-    *(f32 *) ((u8 *) state + 8) += (f32) elapsedFrames * (1.0f / 30.0f);
-    if (*(f32 *) ((u8 *) state + 8) > 37.699112f) {
-        *(f32 *) ((u8 *) state + 8) -= 37.699112f;
+    state->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
+    if (state->pulsePhase > 37.699112f) {
+        state->pulsePhase -= 37.699112f;
     }
 
     /* Real disasm computes handlers', g_screenFadeOverlay's and
@@ -146,34 +145,33 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         s32 result;
 
-        *(u32 *) ((u8 *) state + 0xC) += 1;
-        if (*(u32 *) ((u8 *) state + 0xC) >= 0x780) {
-            *(u32 *) ((u8 *) state + 0xC) = 0;
+        state->bgScrollPhase += 1;
+        if (state->bgScrollPhase >= 0x780) {
+            state->bgScrollPhase = 0;
         }
 
         if (i > 0) {
             g_padStatus = UpdatePadSystem(0);
         }
 
-        result = handlers[*(u8 *) ((u8 *) state + 0)](state, g_padStatus, 1.0f / 30.0f);
-        if (result >= 0 && result != *(u8 *) ((u8 *) state + 0)) {
-            *(u8 *) ((u8 *) state + 1) = *(u8 *) ((u8 *) state + 0);
-            *(u8 *) ((u8 *) state + 0) = (u8) result;
-            *(u8 *) ((u8 *) state + 2) = 0;
+        result = handlers[state->phase](state, g_padStatus, 1.0f / 30.0f);
+        if (result >= 0 && result != state->phase) {
+            state->prevPhase = state->phase;
+            state->phase = (u8) result;
+            state->subStep = 0;
         }
 
-        if (*(s16 *) ((u8 *) state + 0x72) != *(u8 *) ((u8 *) state + 0x6D)) {
-            fn_800BA768(*(void **) ((u8 *) state + 0x10));
-            if (*(s16 *) ((u8 *) state + 0x72) > 0) {
+        if (state->messageKind != state->prevMessageKind) {
+            fn_800BA768(state->widget);
+            if (state->messageKind > 0) {
                 s32 lang = GetLanguage();
 
-                StoreDualSlotValue(*(void **) ((u8 *) state + 0x10),
-                    ((u32 *) lbl_80169B4C[lang])[*(s16 *) ((u8 *) state + 0x72) - 1]);
-                *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) &= ~4;
+                SetWidgetRecordText(state->widget, lbl_80169B4C[lang][state->messageKind - 1]);
+                state->widget->flags &= ~4;
             } else {
-                *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) |= 4;
+                state->widget->flags |= 4;
             }
-            *(u8 *) ((u8 *) state + 0x6D) = (u8) *(s16 *) ((u8 *) state + 0x72);
+            state->prevMessageKind = (u8) state->messageKind;
         }
 
         TickChampionSceneFrame(scene, 1.0f / 30.0f);
@@ -187,25 +185,25 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             UpdateFadeState(&g_fadeState, 1.0f / 30.0f);
         }
 
-        if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            AdvanceViewportTextScrollStatus((u32 *) *(void **) ((u8 *) state + 0x54));
+        if (state->frameCopyPendingPtr != NULL) {
+            AdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
         }
 
-        UpdateTypewriterText(*(TypewriterText **) ((u8 *) state + 0x1C), 1.0f / 30.0f);
+        UpdateTypewriterText(state->typewriter, 1.0f / 30.0f);
     }
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
         SetTextRenderState();
 
-        if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            fn_800BEC88(*(void **) ((u8 *) state + 0x54));
+        if (state->frameCopyPendingPtr != NULL) {
+            fn_800BEC88(state->frameCopyPendingPtr);
         }
 
         DrawSaveScreenTextCrawl(state);
 
-        if (*(u8 *) ((u8 *) state + 0) == 0) {
-            DrawTypewriterText(*(TypewriterText **) ((u8 *) state + 0x1C));
+        if (state->phase == 0) {
+            DrawTypewriterText(state->typewriter);
         }
 
         DrawActiveWidgetRecords();
@@ -218,8 +216,8 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         }
         RestoreRenderState();
         FinishFrameCopy();
-        if (*(s32 *) ((u8 *) state + 0x54) != 0) {
-            ForwardToThpPlayerDrawDone((s32 *) *(void **) ((u8 *) state + 0x54));
+        if (state->frameCopyPendingPtr != NULL) {
+            ForwardToThpPlayerDrawDone(state->frameCopyPendingPtr);
         }
     }
 }

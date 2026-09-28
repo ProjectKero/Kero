@@ -809,7 +809,7 @@ extern u8 lbl_8029D628[];
 extern u8 lbl_8029D630[];
 extern u8 lbl_8029D638[];
 extern u8 lbl_8029D640[];
-extern u8 lbl_8029D648[];
+extern char lbl_8029D648[];
 extern u8 lbl_8029D64C[];
 extern u8 lbl_8029D654[];
 extern u8 lbl_8029D65C[];
@@ -937,67 +937,63 @@ void *lbl_801696EC[6] = {
  * retail's actual byte layout (see this file's own `g_vsSetupStringTableJapanese`
  * comment below for a real example of a table that LOOKED similarly
  * mergeable by address alone but turned out to need 6 separate symbols
- * for a real reason - always verify, don't assume from shape alone).
- * `PlanetNameRow` below documents each row's real fixed shape (5 world
- * name+description pointers) without misrepresenting the outer jagged
- * structure or changing a single byte of retail's layout. */
-typedef void* PlanetNameRow[5];
+ * for a real reason - always verify, don't assume from shape alone). */
 
-PlanetNameRow lbl_80169704 = {
-    (void*)lbl_80144580,
-    (void*)lbl_801445C4,
-    (void*)lbl_80144608,
-    (void*)lbl_80144650,
-    (void*)lbl_80144694,
+char *lbl_80169704[5] = {
+    lbl_80144580,
+    lbl_801445C4,
+    lbl_80144608,
+    lbl_80144650,
+    lbl_80144694,
 };
 
-PlanetNameRow lbl_80169718 = {
-    (void*)lbl_801446E0,
-    (void*)lbl_80144734,
-    (void*)lbl_8014479C,
-    (void*)lbl_801447F0,
-    (void*)lbl_8014484C,
+char *lbl_80169718[5] = {
+    lbl_801446E0,
+    lbl_80144734,
+    lbl_8014479C,
+    lbl_801447F0,
+    lbl_8014484C,
 };
 
-PlanetNameRow lbl_8016972C = {
-    (void*)lbl_80144894,
-    (void*)lbl_801448E0,
-    (void*)lbl_80144944,
-    (void*)lbl_80144990,
-    (void*)lbl_801449EC,
+char *lbl_8016972C[5] = {
+    lbl_80144894,
+    lbl_801448E0,
+    lbl_80144944,
+    lbl_80144990,
+    lbl_801449EC,
 };
 
-PlanetNameRow lbl_80169740 = {
-    (void*)lbl_80144A38,
-    (void*)lbl_80144A94,
-    (void*)lbl_80144AF0,
-    (void*)lbl_80144B4C,
-    (void*)lbl_80144B94,
+char *lbl_80169740[5] = {
+    lbl_80144A38,
+    lbl_80144A94,
+    lbl_80144AF0,
+    lbl_80144B4C,
+    lbl_80144B94,
 };
 
-PlanetNameRow lbl_80169754 = {
-    (void*)lbl_80144BF0,
-    (void*)lbl_80144C48,
-    (void*)lbl_80144CAC,
-    (void*)lbl_80144CFC,
-    (void*)lbl_80144D64,
+char *lbl_80169754[5] = {
+    lbl_80144BF0,
+    lbl_80144C48,
+    lbl_80144CAC,
+    lbl_80144CFC,
+    lbl_80144D64,
 };
 
-PlanetNameRow lbl_80169768 = {
-    (void*)lbl_80144DC4,
-    (void*)lbl_80144E14,
-    (void*)lbl_80144E7C,
-    (void*)lbl_80144ED0,
-    (void*)lbl_80144F30,
+char *lbl_80169768[5] = {
+    lbl_80144DC4,
+    lbl_80144E14,
+    lbl_80144E7C,
+    lbl_80144ED0,
+    lbl_80144F30,
 };
 
-void *lbl_8016977C[6] = {
-    (void*)lbl_80169704,
-    (void*)lbl_80169718,
-    (void*)lbl_8016972C,
-    (void*)lbl_80169740,
-    (void*)lbl_80169754,
-    (void*)lbl_80169768,
+char **lbl_8016977C[6] = {
+    lbl_80169704,
+    lbl_80169718,
+    lbl_8016972C,
+    lbl_80169740,
+    lbl_80169754,
+    lbl_80169768,
 };
 
 /* NPC/opponent roster name table (investigated 2026-09-05, following up a
@@ -1223,137 +1219,137 @@ u32 lbl_8016998C[6] = {
     0x00000600, 0x00060607, 0x07050508, 0x00070704, 0x00050506, 0x0505ff00,
 };
 
-void *lbl_801699A4[17] = {
-    (void*)lbl_801452B0,
-    (void*)lbl_80145304,
-    (void*)lbl_80145368,
-    (void*)lbl_801453D0,
-    (void*)lbl_8014540C,
-    (void*)lbl_80145444,
-    (void*)lbl_80145444,
-    (void*)lbl_801454E4,
-    (void*)lbl_80145514,
-    (void*)lbl_80145554,
-    (void*)lbl_801455A0,
-    (void*)lbl_801455C0,
-    (void*)lbl_80145600,
-    (void*)lbl_80145620,
-    (void*)lbl_80145654,
-    (void*)lbl_801456C0,
-    (void*)lbl_80145718,
+char *lbl_801699A4[17] = {
+    lbl_801452B0,
+    lbl_80145304,
+    lbl_80145368,
+    lbl_801453D0,
+    lbl_8014540C,
+    lbl_80145444,
+    lbl_80145444,
+    lbl_801454E4,
+    lbl_80145514,
+    lbl_80145554,
+    lbl_801455A0,
+    lbl_801455C0,
+    lbl_80145600,
+    lbl_80145620,
+    lbl_80145654,
+    lbl_801456C0,
+    lbl_80145718,
 };
 
-void *lbl_801699E8[19] = {
-    (void*)lbl_80145770,
-    (void*)lbl_801457AC,
-    (void*)lbl_80145810,
-    (void*)lbl_80145898,
-    (void*)lbl_80145904,
-    (void*)lbl_80145960,
-    (void*)lbl_80145960,
-    (void*)lbl_80145A8C,
-    (void*)lbl_80145AB0,
-    (void*)lbl_80145AE4,
-    (void*)lbl_80145B34,
-    (void*)lbl_80145B64,
-    (void*)lbl_80145B84,
-    (void*)lbl_80145B94,
-    (void*)lbl_80145BD8,
-    (void*)lbl_80145C38,
-    (void*)lbl_80145C8C,
-    (void*)lbl_8029D648,
-    (void*)lbl_80145CDC,
+char *lbl_801699E8[19] = {
+    lbl_80145770,
+    lbl_801457AC,
+    lbl_80145810,
+    lbl_80145898,
+    lbl_80145904,
+    lbl_80145960,
+    lbl_80145960,
+    lbl_80145A8C,
+    lbl_80145AB0,
+    lbl_80145AE4,
+    lbl_80145B34,
+    lbl_80145B64,
+    lbl_80145B84,
+    lbl_80145B94,
+    lbl_80145BD8,
+    lbl_80145C38,
+    lbl_80145C8C,
+    lbl_8029D648,
+    lbl_80145CDC,
 };
 
-void *lbl_80169A34[19] = {
-    (void*)lbl_80145D30,
-    (void*)lbl_80145D9C,
-    (void*)lbl_80145E14,
-    (void*)lbl_80145E90,
-    (void*)lbl_80145EE8,
-    (void*)lbl_80145F48,
-    (void*)lbl_80145F48,
-    (void*)lbl_80146060,
-    (void*)lbl_8014609C,
-    (void*)lbl_801460D0,
-    (void*)lbl_80146134,
-    (void*)lbl_80146148,
-    (void*)lbl_80146170,
-    (void*)lbl_80146184,
-    (void*)lbl_801461BC,
-    (void*)lbl_80146238,
-    (void*)lbl_801460D0,
-    (void*)lbl_8029D648,
-    (void*)lbl_80146238,
+char *lbl_80169A34[19] = {
+    lbl_80145D30,
+    lbl_80145D9C,
+    lbl_80145E14,
+    lbl_80145E90,
+    lbl_80145EE8,
+    lbl_80145F48,
+    lbl_80145F48,
+    lbl_80146060,
+    lbl_8014609C,
+    lbl_801460D0,
+    lbl_80146134,
+    lbl_80146148,
+    lbl_80146170,
+    lbl_80146184,
+    lbl_801461BC,
+    lbl_80146238,
+    lbl_801460D0,
+    lbl_8029D648,
+    lbl_80146238,
 };
 
-void *lbl_80169A80[17] = {
-    (void*)lbl_801462A8,
-    (void*)lbl_80146300,
-    (void*)lbl_80146384,
-    (void*)lbl_801463F4,
-    (void*)lbl_80146450,
-    (void*)lbl_801464B4,
-    (void*)lbl_801464B4,
-    (void*)lbl_801465C0,
-    (void*)lbl_80146608,
-    (void*)lbl_80146648,
-    (void*)lbl_801466B0,
-    (void*)lbl_801466C8,
-    (void*)lbl_801466FC,
-    (void*)lbl_80146714,
-    (void*)lbl_8014675C,
-    (void*)lbl_801467B0,
-    (void*)lbl_80146824,
+char *lbl_80169A80[17] = {
+    lbl_801462A8,
+    lbl_80146300,
+    lbl_80146384,
+    lbl_801463F4,
+    lbl_80146450,
+    lbl_801464B4,
+    lbl_801464B4,
+    lbl_801465C0,
+    lbl_80146608,
+    lbl_80146648,
+    lbl_801466B0,
+    lbl_801466C8,
+    lbl_801466FC,
+    lbl_80146714,
+    lbl_8014675C,
+    lbl_801467B0,
+    lbl_80146824,
 };
 
-void *lbl_80169AC4[17] = {
-    (void*)lbl_80146888,
-    (void*)lbl_801468F4,
-    (void*)lbl_8014695C,
-    (void*)lbl_801469F0,
-    (void*)lbl_80146A50,
-    (void*)lbl_80146AD8,
-    (void*)lbl_80146AD8,
-    (void*)lbl_80146BE8,
-    (void*)lbl_80146C2C,
-    (void*)lbl_80146C68,
-    (void*)lbl_80146CD4,
-    (void*)lbl_80146CEC,
-    (void*)lbl_80146D0C,
-    (void*)lbl_80146D24,
-    (void*)lbl_80146D74,
-    (void*)lbl_80146DEC,
-    (void*)lbl_80146E80,
+char *lbl_80169AC4[17] = {
+    lbl_80146888,
+    lbl_801468F4,
+    lbl_8014695C,
+    lbl_801469F0,
+    lbl_80146A50,
+    lbl_80146AD8,
+    lbl_80146AD8,
+    lbl_80146BE8,
+    lbl_80146C2C,
+    lbl_80146C68,
+    lbl_80146CD4,
+    lbl_80146CEC,
+    lbl_80146D0C,
+    lbl_80146D24,
+    lbl_80146D74,
+    lbl_80146DEC,
+    lbl_80146E80,
 };
 
-void *lbl_80169B08[17] = {
-    (void*)lbl_80146EE8,
-    (void*)lbl_80146F2C,
-    (void*)lbl_80146FA0,
-    (void*)lbl_80147030,
-    (void*)lbl_80147084,
-    (void*)lbl_801470DC,
-    (void*)lbl_801470DC,
-    (void*)lbl_801471B0,
-    (void*)lbl_801471F0,
-    (void*)lbl_8014721C,
-    (void*)lbl_80147278,
-    (void*)lbl_80147290,
-    (void*)lbl_801472C0,
-    (void*)lbl_801472D8,
-    (void*)lbl_80147320,
-    (void*)lbl_801473A0,
-    (void*)lbl_80147404,
+char *lbl_80169B08[17] = {
+    lbl_80146EE8,
+    lbl_80146F2C,
+    lbl_80146FA0,
+    lbl_80147030,
+    lbl_80147084,
+    lbl_801470DC,
+    lbl_801470DC,
+    lbl_801471B0,
+    lbl_801471F0,
+    lbl_8014721C,
+    lbl_80147278,
+    lbl_80147290,
+    lbl_801472C0,
+    lbl_801472D8,
+    lbl_80147320,
+    lbl_801473A0,
+    lbl_80147404,
 };
 
-void *lbl_80169B4C[6] = {
-    (void*)lbl_801699A4,
-    (void*)lbl_801699E8,
-    (void*)lbl_80169A34,
-    (void*)lbl_80169A80,
-    (void*)lbl_80169AC4,
-    (void*)lbl_80169B08,
+char **lbl_80169B4C[6] = {
+    lbl_801699A4,
+    lbl_801699E8,
+    lbl_80169A34,
+    lbl_80169A80,
+    lbl_80169AC4,
+    lbl_80169B08,
 };
 
 char *lbl_80169B64[3] = {

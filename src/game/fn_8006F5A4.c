@@ -1,5 +1,4 @@
 #include <dolphin/types.h>
-#include "game/fn_800BA818.h"
 #include "m2c_macros.h"
 #include "game/fn_8006F550.h"
 #include "game/WidgetRecord.h"
@@ -10,36 +9,25 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 
-/* The results-screen context blob (game/SetResultsMessageText.h) - this
- * function reads the WidgetRecord* stored at its own +0xc field. */
-
-/* Still fully unclaimed - real signature inferred from this file's own
- * call site (2 args, 2nd forwarded unchanged from this function's own
- * 3rd param). */
-
 /**
  * @note Address: 0x8006F550
  * @note Size: 0x54
- * @note Match: 86.43% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * If the WidgetRecord* stored at g_resultsScreenContext+0xc exists, stores `a`
- * at its own +0x12 byte, `b` at its own +0x13 byte, clears bit 0x200
- * of its own +0x20 flags word (a newly-confirmed bit beyond this
- * struct's own already-documented 0x20/0x1000/0x2000/0x3000/0x4000
- * set), then calls fn_800BA818(record, c). Was previously unclaimed,
- * address-contiguous right before this file's own fn_8006F5A4;
- * confirmed 1 real caller (game/ActorEventHandlerCluster_80026A30.c's
- * OpForwardActorInitValueWithResolvedOffset). Real field/parameter
- * purposes unconfirmed beyond the struct offsets.
+ * If the results screen has a widget, moves its typewriter cursor to
+ * (`col`, `row`), clears flags bit 0x200 and gives it `text`. Called from
+ * OpForwardActorInitValueWithResolvedOffset
+ * (game/ActorEventHandlers_80025B9C.c). Retail re-reads `context->widget`
+ * for every access.
  */
-void fn_8006F550(s32 a, s32 b, void *c) {
-    WidgetRecord *record = g_resultsScreenContext->widget;
+void fn_8006F550(s32 col, s32 row, char *text) {
+    ResultsScreenContext *context = g_resultsScreenContext;
 
-    if (record != NULL) {
-        *((u8 *) record + 0x12) = (u8) a;
-        *((u8 *) record + 0x13) = (u8) b;
-        record->flags &= ~0x200;
-        fn_800BA818(record, c);
+    if (context->widget != NULL) {
+        context->widget->col = col;
+        context->widget->row = row;
+        context->widget->flags &= ~0x200;
+        SetWidgetRecordText(context->widget, text);
     }
 }
 

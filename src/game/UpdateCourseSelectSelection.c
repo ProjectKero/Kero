@@ -3,7 +3,7 @@
 #include "game/WorldHubState.h"
 #include "game/GameSystem.h"
 #include "game/GetLanguage.h"
-#include "game/StoreDualSlotValue.h"
+#include "game/LanguageStringTables.h"
 #include "game/PlayUISound.h"
 #include "game/HermiteBasis.h"
 #include "game/SinCosPoly.h"
@@ -23,13 +23,11 @@
 
 extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168548[10]` (raw bit patterns - only the first 6 elements are real floats, the last 4 are packed byte pairs used elsewhere) - reinterpreted as f32 here to match this file's own real usage (indexed float loads only ever touch elements 0/4/5, per the wrap-remap logic below). Real values (decoded from the DOL): {pi, 1.885, 0.6283, -0.6283, -1.885, -pi} radians = {180, 108, 36, -36, -108, -180} degrees - 5 REAL carousel positions exactly 72 degrees apart (the +-180 entries are the same physical spot mod 2*pi), confirming a genuine 5-slot circular carousel layout. */
 
-typedef void *PlanetNameRow[5]; /* matches game/sweep_data/sweep_data_801696EC.c's own typedef - 5 worlds/planets per language row */
-extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own writeup */
 
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
- * @note Match: 53.73% (fuzzy)
+ * @note Match: 54.33% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-7 handler (lbl_8016850C[3+7], one
  * of the real 10-entry per-frame substep table UpdateWorldHubState
@@ -39,7 +37,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  *    cursor widget (AllocWidgetRecord(0x40, 0x140, 0xe, 5)) and looks up +
  *    stores this world's own localized name/description via
  *    GetLanguage() -> lbl_8016977C[language][currentWorldIndex] ->
- *    StoreDualSlotValue(cursorWidget, name) - the exact "pick a
+ *    SetWidgetRecordText(cursorWidget, name) - the exact "pick a
  *    planet" name/description lookup this session's earlier investigation
  *    had already traced to this function (see
  *    game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT" writeup).
@@ -139,24 +137,20 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->phaseEntered == 0) {
-        void *widget = (void *) AllocWidgetRecord(0x40, 0x140, 0xe, 5);
-        state->cursorWidget = widget;
+        state->cursorWidget = AllocWidgetRecord(0x40, 0x140, 0xe, 5);
 
-        if (widget != NULL) {
-            u16 *flags = (u16 *) ((u8 *) widget + 0x20);
+        if (state->cursorWidget != NULL) {
             s32 lang;
-            s32 world;
 
-            *flags &= ~0x2000;
-            *flags |= 0x8c20;
-            *((u8 *) widget + 0x1c) = 8;
-            *((u8 *) widget + 0x1d) = 8;
-            *(s32 *) ((u8 *) widget + 0x38) = -1;
-            fn_800BAF34(widget, 0x12, 0x18);
+            state->cursorWidget->flags &= ~0x2000;
+            state->cursorWidget->flags |= 0x8c20;
+            state->cursorWidget->textOffsetX = 8;
+            state->cursorWidget->textOffsetY = 8;
+            state->cursorWidget->color = 0xFFFFFFFF;
+            fn_800BAF34(state->cursorWidget, 0x12, 0x18);
 
             lang = GetLanguage();
-            world = state->currentWorldIndex;
-            StoreDualSlotValue(widget, (u32) lbl_8016977C[lang][world]);
+            SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][state->currentWorldIndex]);
         }
         state->phaseEntered = 1;
     }
@@ -250,8 +244,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldTransitionBlend = 0.0f;
 
                 lang = GetLanguage();
-                StoreDualSlotValue(state->cursorWidget,
-                    (u32) lbl_8016977C[lang][(u32) state->currentWorldIndex]);
+                SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][(u32) state->currentWorldIndex]);
             } else {
                 f32 *oldHighlight = (f32 *) (state->worldSlots[state->currentWorldIndex] + 8);
                 f32 *newHighlight = (f32 *) (state->worldSlots[state->targetWorldIndex] + 8);
@@ -303,8 +296,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->worldTransitionBlend = 0.0f;
 
                 lang = GetLanguage();
-                StoreDualSlotValue(state->cursorWidget,
-                    (u32) lbl_8016977C[lang][(u32) state->currentWorldIndex]);
+                SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][(u32) state->currentWorldIndex]);
             } else {
                 f32 *oldHighlight = (f32 *) (state->worldSlots[state->currentWorldIndex] + 8);
                 f32 *newHighlight = (f32 *) (state->worldSlots[state->targetWorldIndex] + 8);

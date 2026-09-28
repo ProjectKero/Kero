@@ -73,6 +73,8 @@ typedef struct WidgetRecordManager {
     WidgetRecord records[1]; /* 0x10 - really `count` records */
 } WidgetRecordManager;
 
+void SetWidgetRecordText(WidgetRecord *record, char *text);
+
 /* Draws a record's glyphs; DrawActiveWidgetRecords picks one of
  * g_widgetGlyphDrawFns by flags bits 3-4. */
 typedef void (*WidgetGlyphDrawFn)(WidgetRecord *record, FontAtlasContext *atlas);
