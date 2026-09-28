@@ -44,12 +44,15 @@ typedef struct SaveSlotData {
                 * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
     u8 worldMask; /* +0x40 - worlds shown on the world hub even without an
                    * unlocked course */
-    u8 pad41[0x70 - 0x41];
+    u8 pad41[0x46 - 0x41];
+    u16 badgeCounts[18]; /* +0x46 - the save slot select screen shows a badge
+                          * for each nonzero entry from index 3 on */
+    u8 pad6A[0x70 - 0x6A];
     s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
                 * fresh-slot creation; see game/ShopMenuGrid.c's own
                 * comment. */
     u8 pad74[0x78 - 0x74];
-    s32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
+    u32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
                 * struct's own top comment); confirmed as the real source of
                 * the save-slot-select screen's "Play Time" HH:MM readout by
                 * game/SaveSlotSelectDraw.c's DrawSaveSlotBox
