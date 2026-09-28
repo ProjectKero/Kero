@@ -1021,51 +1021,14 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 /**
  * @note Address: 0x800245C4
  * @note Size: 0x1C4
- * @note Match: 91.61% (fuzzy)
  *
- * See game/MainMenuState.h's own declaration for the full title-screen/
- * delete-save-reachability investigation writeup.
+ * The main menu: B jumps straight to the title screen, A picks the
+ * highlighted item (the first two load a save slot, the third opens the
+ * options), up and down move the cursor, and each item's highlight eases
+ * toward the cursor. See game/MainMenuState.h for how it is reached.
  *
- * NonMatching, 44/456 raw_bytes_match bytes differ - corrected 2026-09-02
- * from an earlier wrong "TRUE 100%" claim (the original agent's
- * verification method, built around a workaround for a broken shared
- * build environment, was flawed). Real logic 100% confirmed; 2 real
- * bugs found and fixed along the way: the one-time init block was
- * missing `menuState->xHeld = 0;` (retail zeroes it there too, offset
- * 0x24, even though it's also set unconditionally later in the
- * function on non-X-held frames - closed 103->44 diffs together with
- * caching `0.0f` into a local since it's read 3 times
- * in that same block), and the grow/shrink clamp loop needed a
- * `newScale` local instead of reading the struct field back for its
- * own comparison (retail keeps the new value live in a register and
- * stores once; reading the field back for the clamp check cost an
- * extra load/store round-trip).
- *
- * 2026-09 follow-up: closed 1 more diff in the init block. Ground-truth
- * disasm shows retail hoists BOTH `0.0f`/`Max`'s `lfs`
- * loads to the top of the block (right after the `initialized`/`xHeld`
- * flag setup), before either field store - our compile was instead
- * loading the (until-now-anonymous) `1.0f` late, right
- * at its one use site. Moving the `cursorScale[0] = 1.0f;`
- * statement up to right after `minScale`'s own declaration (still no
- * named local for it - adding one, tried both as a second `f32 maxScale`
- * declared alongside `minScale` and as a separately-assigned local,
- * SWAPS which of f0/f1 gets which constant instead of just rescheduling
- * the load, a worse net result) reproduces retail's load order and its
- * exact f0=max/f1=min register assignment; the 2 stores that follow
- * (`promptScale`/`cursorScale[0]`) end up ordered oppositely from
- * retail's, which is the one still-open diff in this block, not
- * chased further this pass.
- *
- * 2026-09-06: permuter closed 1 more diff (94.07% -> 95.77% fuzzy) -
- * retail stores `xHeld = 0` right after `cursorScale[0] = max`, before
- * `promptScale = minScale`, not after. Pure statement-reorder in a
- * straight-line init block, verified via a real rebuild + report
- * regen.
- *
- * KNOWN RESIDUAL: the grow/shrink clamp loop's own register-role swap
- * (f0/f1 and r3/r4 swapped throughout) plus one extra branch, unrelated
- * to the init-block fix above - a good permuter candidate if revisited.
+ * NonMatching: register numbering only (the highlight loop's index and
+ * item pointer swap r3/r4).
  */
 s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
     s32 cursorDelta;
@@ -1076,12 +1039,10 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
     cursorDelta = 0;
 
     if (menuState->initialized == 0) {
-        f32 minScale = 0.0f;
-        menuState->cursorScale[0] = 1.0f;
+        menuState->promptScale = 0.0f;
         menuState->xHeld = 0;
-        menuState->promptScale = minScale;
-        menuState->cursorScale[2] = minScale;
-        menuState->cursorScale[1] = minScale;
+        menuState->cursorScale[0] = 1.0f;
+        menuState->cursorScale[1] = menuState->cursorScale[2] = 0.0f;
         menuState->cursor = 0;
         menuState->initialized = 1;
     }
@@ -1139,19 +1100,10 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
 
     for (i = 0; i < 3; i++) {
         if (menuState->cursor == i) {
-            if (menuState->cursorScale[i] < 1.0f) {
-                f32 newScale = menuState->cursorScale[i] + step;
-                if (newScale > 1.0f) {
-                    newScale = 1.0f;
-                }
-                menuState->cursorScale[i] = newScale;
-            }
-        } else if (menuState->cursorScale[i] > 0.0f) {
-            f32 newScale = menuState->cursorScale[i] - step;
-            if (newScale < 0.0f) {
-                newScale = 0.0f;
-            }
-            menuState->cursorScale[i] = newScale;
+            GrowHighlight(&menuState->cursorScale[i], step);
+        }
+        if (menuState->cursor != i) {
+            ShrinkHighlight(&menuState->cursorScale[i], step);
         }
     }
 
