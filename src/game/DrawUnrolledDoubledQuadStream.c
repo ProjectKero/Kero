@@ -10,13 +10,9 @@
  * TEX0, all GX_INDEX16), each field written twice per record. Despite
  * the "Unrolled" name, this is a plain per-record `for` loop - MWCC's
  * own -O4 auto-unroller doubles the body into retail's mtctr/bdnz
- * main+remainder pair. The `tmp` hoist of the last field's address
- * between its two writes is semantically inert but required to flip
- * the auto-unroller's chosen factor from 8 to the correct 2 - do not
- * remove it as dead code.
+ * main+remainder pair.
  */
 void *DrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
-    u8 *tmp;
     s32 i;
 
     GXBegin(GX_QUADS, vtxfmt, count * 4);
@@ -26,9 +22,8 @@ void *DrawUnrolledDoubledQuadStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
         GXNormal1x16(*(u16 *) (data + 2));
         GXNormal1x16(*(u16 *) (data + 2));
         GXColor1x16(*(u16 *) (data + 4));
-        tmp = data + 6;
         GXColor1x16(*(u16 *) (data + 4));
-        GXTexCoord1x16(*(u16 *) tmp);
+        GXTexCoord1x16(*(u16 *) (data + 6));
         GXTexCoord1x16(*(u16 *) (data + 6));
         data += 8;
     }

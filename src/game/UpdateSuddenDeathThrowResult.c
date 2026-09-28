@@ -810,9 +810,6 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             *(f32 *) (sub + 0x7A0) = (kDEB8 * f2) + kDE90;
             *(f32 *) (sub + 0x7B0) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
             *(f32 *) (sub + 0x7CC) = kDEB4;
-
-            (void) e;
-            (void) i;
         } else if (mask & PAD_BUTTON_A) {
             u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
             u8 slot = sub[0xD];

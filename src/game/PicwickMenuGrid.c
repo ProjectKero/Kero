@@ -977,7 +977,6 @@ void UpdatePicwickMenuGrid(void *state, PadSlot *pad) {
                 M2C_FIELD(state, f32 *, 0xE0) = (f32) (M2C_FIELD(lbl_8016A868, u16 *, 2) + 0x10);
                 M2C_FIELD(state, f32 *, 0xE4) = rate;
                 PlayUISound(0x184);
-                (void) idx;
                 return;
             }
             if (inputBits & PAD_BUTTON_DOWN) {

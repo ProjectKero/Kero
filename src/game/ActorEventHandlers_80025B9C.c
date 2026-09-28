@@ -4885,16 +4885,6 @@ void OpForwardTwoValues3(ActorEventRecord *dest, void *stackRaw) {
  * `obj->unk16` (a byte) equals 2: fills `obj->unk20/24/28` with
  * `3.4028235e+38f` and `obj->unk2c/30/34` with `-3.4028235e+38f`, then calls
  * `MergeAabbTreeRecursive(obj, obj->unk8)`.
- *
- * The `bAlias2 = b; bAlias1 = bAlias2;` chain below is a load-bearing but
- * semantically-empty register-allocation aliasing pattern for the f0/f1
- * tie-break between the 2 constants - each alias is used for exactly one of
- * the 3 identical `= b` stores instead of reusing `b` directly 3 times (which
- * does NOT reproduce retail's bytes). Not a claim that retail's source
- * literally declared 3 separately-named copies of the same constant - more
- * likely a byproduct of how this value flowed through whatever the real
- * source structure was (possibly a small unrolled loop or macro expansion)
- * that isn't reconstructed here.
  */
 void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
@@ -4903,14 +4893,12 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
     if (obj != NULL && obj[0x16] == 2) {
         f32 a = 3.4028235e+38f;
         f32 b = -3.4028235e+38f;
-        f32 bAlias2 = b;
-        f32 bAlias1 = bAlias2;
 
         *(f32 *) (obj + 0x20) = a;
         *(f32 *) (obj + 0x24) = a;
         *(f32 *) (obj + 0x28) = a;
-        *(f32 *) (obj + 0x2c) = bAlias1;
-        *(f32 *) (obj + 0x30) = bAlias2;
+        *(f32 *) (obj + 0x2c) = b;
+        *(f32 *) (obj + 0x30) = b;
         *(f32 *) (obj + 0x34) = b;
         MergeAabbTreeRecursive((CollisionNode *) obj, *(CollisionNode **) (obj + 0x8));
     }

@@ -112,23 +112,17 @@ void *DrawUnrolledTripledSmallTriStream2(GXVtxFmt vtxfmt, s32 count, u8 *data) {
  * CLR0, all GX_INDEX16), each field written twice per record. Despite
  * the "Unrolled" name, this is a plain per-record `for` loop - MWCC's
  * own -O4 auto-unroller doubles the body into retail's mtctr/bdnz
- * main+remainder pair. Both the `tmp` hoist of the middle field's
- * address and the `*(ip = &i) < count` address-taken loop index are
- * semantically inert but required to flip the auto-unroller's chosen
- * factor from 8 to the correct 2 - do not remove them as dead code.
+ * main+remainder pair.
  */
 void *DrawUnrolledDoubledTriStream(GXVtxFmt vtxfmt, s32 count, u8 *data) {
-    s32 *ip;
-    u16 *tmp;
     s32 i;
 
     GXBegin(GX_TRIANGLES, vtxfmt, count * 3);
-    for (i = 0; *(ip = &i) < count; i++) {
+    for (i = 0; i < count; i++) {
         GXPosition1x16(*(u16 *) (data + 0));
         GXPosition1x16(*(u16 *) (data + 0));
-        tmp = (u16 *) (data + 2);
-        GXNormal1x16(*tmp);
-        GXNormal1x16(*tmp);
+        GXNormal1x16(*(u16 *) (data + 2));
+        GXNormal1x16(*(u16 *) (data + 2));
         GXColor1x16(*(u16 *) (data + 4));
         GXColor1x16(*(u16 *) (data + 4));
         data += 6;

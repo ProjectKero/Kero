@@ -145,7 +145,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * differences (640 compiled vs retail's real 644 bytes, fuzzy 96.66%) -
  * LOGIC is fully correct and every instruction from the memset call
  * through all 11 switch cases is byte-identical to retail (confirmed via
- * `elfutil.py diff --full`), closed via 3 real fixes: (1) a `(u32)`
+ * `elfutil.py diff --full`), closed via 2 real fixes: (1) a `(u32)`
  * pointer round-trip cast on the first `g_levelTransitionParams+4`
  * computation to stop MWCC from CSE-ing it with the same expression's
  * later, textually-identical reuse in the tail (which was otherwise
@@ -154,18 +154,9 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * naming every literal reused 2+ times in the shared tail
  * (`stateId`/`one`/`negOne`/`five`/`zero`) as its own local, declared in
  * the same order retail's disasm shows each value first computed, which
- * closed the 11 switch cases' own `flag`-register mismatch outright;
- * (3) PERMUTER-FOUND 2026-09-05 (`tools/permuter_work/
- * OpStartChampionOrStrokePlayPreset`, ~27,500 iterations, `-j 8
- * --better-only --stop-on-zero`): hoisting the `flag * 0x24` product
- * into its own temp (`unusedProduct`) computed right after `active =
- * base + activeOffset` instead of inline at its original use site, plus
- * an inert `if ((stateId && stateId) && stateId) {}` triple-check
- * (semantically empty, no plausible source basis - a register-scheduling
- * perturbation only, same class as this project's other PERMUTER-FOUND
- * no-op checks) closed 4 more words (69->65). Both are load-bearing for
- * the score - removing either regresses back to 69. The switch's own
- * jump table now resolves to retail's real named `jumptable_80167D18`
+ * closed the 11 switch cases' own `flag`-register mismatch outright.
+ * The switch's own jump table now resolves to retail's real named
+ * `jumptable_80167D18`
  * (fixed 2026-09-24 - see kero_switch_jumptable_ceiling_is_fixable
  * memory; this file's own jump table sits in its own claimed splits.txt
  * sub-range, physically split out of
@@ -279,9 +270,6 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
         s32 clearOffset;
         s32 five;
         s32 zero;
-        long unusedProduct; /* PERMUTER-FOUND, register-tiebreak only, no
-                              * plausible source basis - see this function's
-                              * own top comment. */
 
         lbl_8029C070 = (s16) stateId;
         one = 1; /* reused below both as the "active" per-player flag value
@@ -296,17 +284,9 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
         p4[activeOffset] = (u8) one;
         pC = base + 0xC;
         negOne = -1;
-        if ((stateId && stateId) && stateId) {
-            /* PERMUTER-FOUND, semantically-empty perturbation (inert
-             * triple-check, no body) - see this function's own top
-             * comment. Load-bearing for the register-color match;
-             * removing it regresses the tail back to the pre-fix
-             * residual. */
-        }
         active = base + activeOffset;
-        unusedProduct = flag * 0x24;
         p6[activeOffset] = (u8) one;
-        clearOffset = unusedProduct;
+        clearOffset = flag * 0x24;
         pC[activeOffset] = (u8) negOne;
         five = 5;
         active[7] = (u8) one;

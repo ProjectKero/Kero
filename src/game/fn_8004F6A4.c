@@ -45,21 +45,17 @@ void fn_8004F678(void) {
  * unconfirmed.
  */
 
-/* Permuter-found register-allocation perturbations, needed to keep the
- * function above byte-exact - not confirmed to reflect retail's real
- * source shape. */
+/* Permuter-found register-allocation perturbation (the volatile reads of
+ * arg0's first two words, including the dead first `w0` read), needed to
+ * keep the function below byte-exact - not confirmed to reflect retail's
+ * real source shape. */
 static inline volatile u32 PermReadS32(void *arg0) {
     return *(s32 *) arg0;
-}
-
-static inline void *PermReadPtr(void **arg0) {
-    return *arg0;
 }
 
 s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
     void *outer;
     u8 *inner;
-    u16 flags;
     s32 w0, w1, w2;
     u16 *flagsPtr;
     f32 b;
@@ -70,21 +66,18 @@ s32 fn_8004F6A4(void *arg0, s32 arg1, f32 farg0) {
         inner = *(void **) ((u8 *) outer + 0x74);
         w0 = PermReadS32(arg0);
         w1 = PermReadS32((u8 *) arg0 + 4);
-        outer = PermReadPtr((void **) ((u8 *) g_levelData + 0x2A0));
-        w0 = PermReadS32(arg0);
+        w0 = *(s32 *) arg0;
         a = lbl_8029D858;
         *(s32 *) (inner + 0x88) = w0;
         b = lbl_8029D85C;
         *(s32 *) (inner + 0x8C) = w1;
-        w2 = PermReadS32((u8 *) arg0 + 8);
+        w2 = *(s32 *) ((u8 *) arg0 + 8);
         *(s32 *) (inner + 0x90) = w2;
         flagsPtr = (u16 *) (inner + 0x18);
 
         *(f32 *) (inner + 0x44) = farg0;
         *(f32 *) (inner + 0x48) = a;
 
-        flags = *flagsPtr;
-        *flagsPtr = flags;
         *flagsPtr = *flagsPtr & ~4;
 
         *(f32 *) (inner + 0x50) = b;

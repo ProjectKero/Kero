@@ -48,25 +48,12 @@ typedef struct {
  * caching into locals instead of re-referencing the sda21 global per
  * store.
  *
- * The permuter found 4 real, semantically-inert rephrasings (all
- * verified byte-for-byte equivalent - no behavior change, only codegen
- * shape changes) that together close the fuzzy gap: (1) `i`'s
- * declaration reordered before `a1`/`rec`; (2) the state-3 case's
- * `(flags & 3) == 0` check re-reads `*(u32 *)(rec + 0x10)` fresh from
- * memory instead of using the already-cached `flags` local (retail
- * apparently re-loads here even though nothing invalidates the cached
- * value); (3) `rec + 0x30` written as `rec - -0x30` in the state-2
- * block's 5th store - a purely cosmetic arithmetic disguise that
- * nonetheless changes MWCC's own constant-folding/scheduling for that
- * store; (4) the 2nd loop's `!= NULL` guard rewritten as
- * `!= *(u8 *)(rec + 0x16) * 0` (the state byte, already read earlier in
- * the same condition, multiplied by 0 - always exactly 0, functionally
- * identical to `!= NULL`) and the call's 2nd argument split into a
- * named `newTarget` local instead of an inline expression. None of
- * these have a confirmed basis in what retail's real source looked
- * like - they're register-allocator perturbations that happen to
- * nudge MWCC toward retail's real codegen, kept because they verify
- * byte-for-byte safe and measurably close the gap.
+ * The permuter found 2 semantically-inert rephrasings that close part
+ * of the fuzzy gap: (1) `i`'s declaration reordered before `a1`/`rec`;
+ * (2) the state-3 case's `(flags & 3) == 0` check re-reads
+ * `*(u32 *)(rec + 0x10)` fresh from memory instead of using the
+ * already-cached `flags` local (retail apparently re-loads here even
+ * though nothing invalidates the cached value).
  *
  * Remaining residual (confirmed via objdiff-cli - every leftover diff
  * is DIFF_ARG_MISMATCH/DIFF_OP_MISMATCH, no DIFF_INSERT of new logic):
@@ -88,7 +75,6 @@ void fn_800B2058(void *a) {
     s32 i;
     u8 *a1 = (u8 *) a;
     u8 *rec;
-    void *newTarget;
 
     rec = a1 + 0x10;
     for (i = 0; i < *(s32 *) (a1 + 8); i++) {
@@ -123,7 +109,7 @@ void fn_800B2058(void *a) {
             *(f32 *) (rec + 0x24) = v1;
             *(f32 *) (rec + 0x28) = v1;
             *(f32 *) (rec + 0x2c) = v2;
-            *(f32 *) (rec - -0x30) = v2;
+            *(f32 *) (rec + 0x30) = v2;
             *(f32 *) (rec + 0x34) = v2;
             break;
         }
@@ -135,9 +121,8 @@ void fn_800B2058(void *a) {
     rec = a1 + 0x10;
     for (i = 0; i < *(s32 *) (a1 + 8); i++) {
         if (*(u8 *) (rec + 0x16) == 2 && *(void **) (rec + 0) == NULL &&
-            *(void **) (rec + 8) != *(u8 *) (rec + 0x16) * 0) {
-            newTarget = *(void **) (rec + 8);
-            MergeAabbTreeRecursive((CollisionNode *) rec, newTarget);
+            *(void **) (rec + 8) != NULL) {
+            MergeAabbTreeRecursive((CollisionNode *) rec, *(void **) (rec + 8));
         }
 
         rec += 0x80;

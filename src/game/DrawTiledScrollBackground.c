@@ -23,9 +23,9 @@
  * individual tiles. The inner loop starts an extra fixed 0x80 (128px)
  * further left than the phase alone requires, guaranteeing the
  * leftmost column starts off-screen so no gap shows at the left edge.
- * The `tileW++; tileW--;` pair and the `& 0xFFFFFFFFu` mask on `y1`
- * are semantically inert but required to reproduce retail's exact
- * register allocation - do not remove them as dead code.
+ * The `& 0xFFFFFFFFu` mask on `y1` is semantically inert but required
+ * to reproduce retail's exact register allocation - do not remove it as
+ * dead code.
  */
 void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH) {
     TexturedRect rect = *uv;
@@ -37,8 +37,6 @@ void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW,
     for (y = y0; y < 0x1E0; y += tileH) {
         s32 y1 = y + tileH;
 
-        tileW++;
-        tileW--;
         for (x = x0 - 0x80; x < 0x280; x += tileW) {
             rect.x0 = (s16) x;
             rect.y0 = (s16) y;

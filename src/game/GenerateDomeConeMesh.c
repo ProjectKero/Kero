@@ -113,7 +113,6 @@ s32 GenerateDomeConeMesh(void *arg0) {
         radiusScaled = M2C_FIELD(arg0, f32 *, 0x8) * sinV;
         rBase = M2C_FIELD(arg0, f32 *, 0x8) * sinV;
         yOffset = (M2C_FIELD(arg0, f32 *, 0x8) * cosV) + M2C_FIELD(arg0, f32 *, 0x14);
-        (void) radiusScaled;
 
         angleHi = 6.2831855f - ringStep;
         angleLo = lbl_8029FED4;

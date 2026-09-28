@@ -408,7 +408,6 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
                  * placeholder, a known non-byte-exact residual. */
                 f32 speed = CalcProjectileSpeed(0.0f, -0.7853982f, M2C_FIELD(anim, f32 *, 0x18));
                 f32 rand = (f32) fn_80042AE8();
-                (void) dist;
                 fn_80022108(slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -0.7853982f);
             }
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;

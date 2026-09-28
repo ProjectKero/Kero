@@ -2375,24 +2375,14 @@ void InitVsSetupState(void) {
         *(u8 *) ((u8 *) viewport + 0x2F0) = 0;
 
         SetVec3(viewport, 0.0f, 0.5f, -1.4f);
-        /* These 4 constants are ALSO referenced earlier (fn_80142330's
-         * angle3 arg, this same call's arg1/arg2, and the message-tex
-         * alpha calc above) - a plain re-copy here lets MWCC's CSE
-         * treat every use as one value that must survive across all the
-         * intervening calls, forcing extra non-volatile float saves
-         * retail's own prologue doesn't have (confirmed via disasm: real
-         * frame stays 0x90, no f30/f31 spill). The double-negation is a
-         * value-preserving perturbation that blocks that merge, matching
-         * this project's established "semantically-empty perturbation"
-         * technique for forcing a genuinely separate reload. */
-        c494 = -(-1.0f);
-        c4AC = -(-0.0f);
+        c494 = 1.0f;
+        c4AC = 0.0f;
         c3C8 = 640.0f;
-        c4D4 = -(-0.5f);
+        c4D4 = 0.5f;
         c4A8 = 0.2f;
         c49C = 1.25f;
         c4DC = 0.00078125f;
-        c4A4 = -(-255.0f);
+        c4A4 = 255.0f;
         c3F4 = 128.0f;
         c4E0 = 0.015625f;
         *(f32 *) ((u8 *) viewport + 0xC) = c494;
