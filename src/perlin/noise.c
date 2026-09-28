@@ -17,21 +17,26 @@ typedef struct NoiseGradient3 {
     f32 w;
 } NoiseGradient3;
 
-/* Entry 0x100 of each table repeats entry 0 so lookups can wrap. */
+/* Entry B of each table repeats entry 0 so lookups can wrap. */
 #pragma explicit_zero_data on
 u16 g_noisePermutation[0x108] = {0};
 NoiseGradient3 g_noiseGradient3[0x101] = {0};
 NoiseGradient2 g_noiseGradient2[0x101] = {0};
 #pragma explicit_zero_data reset
 
-extern const f32 lbl_8029FE40; /* 4096.0f: keeps the lattice coordinates positive */
+extern const f32 lbl_8029FE40; /* 4096.0f: Perlin's N, keeps the lattice coordinates positive */
 extern const f32 lbl_8029FE44; /* 3.0f */
 extern const f32 lbl_8029FE48; /* 2.0f */
 extern const f32 lbl_8029FE4C; /* 1.0f */
 
-#define NOISE_CURVE(t) ((t) * (t) * (lbl_8029FE44 - lbl_8029FE48 * (t)))
-#define NOISE_LERP(t, a, b) ((a) + (t) * ((b) - (a)))
-#define NOISE_AT(q, rx, ry) ((rx) * (q)->x + (ry) * (q)->y)
+/* Perlin's reference names; the game keeps N, 3, 2 and 1 in a shared
+ * .sdata2 pool rather than as literals. */
+#define B 0x100
+#define BM 0xFF
+
+#define s_curve(t) ((t) * (t) * (lbl_8029FE44 - lbl_8029FE48 * (t)))
+#define lerp(t, a, b) ((a) + (t) * ((b) - (a)))
+#define at2(q, rx, ry) ((rx) * (q)->x + (ry) * (q)->y)
 
 /**
  * @note Address: 0x801370B8
@@ -49,24 +54,24 @@ f32 noise3(f32 x, f32 y, f32 z) {
     s32 iy = (s32) ty;
     s32 iz = (s32) tz;
     u16 *p = g_noisePermutation;
-    s32 bx0 = ix & 0xFF;
+    s32 bx0 = ix & BM;
     s32 i = p[bx0];
     s32 j = p[bx0 + 1];
-    s32 by0 = (iy + i) & 0xFF;
-    s32 by1 = (iy + j) & 0xFF;
-    s32 b00 = (iz + p[by0]) & 0xFF;
-    s32 b10 = (iz + p[by1]) & 0xFF;
-    s32 b01 = (iz + p[by0 + 1]) & 0xFF;
-    s32 b11 = (iz + p[by1 + 1]) & 0xFF;
+    s32 by0 = (iy + i) & BM;
+    s32 by1 = (iy + j) & BM;
+    s32 b00 = (iz + p[by0]) & BM;
+    s32 b10 = (iz + p[by1]) & BM;
+    s32 b01 = (iz + p[by0 + 1]) & BM;
+    s32 b11 = (iz + p[by1 + 1]) & BM;
     f32 rx0 = tx - (f32) ix;
     f32 ry0 = ty - (f32) iy;
     f32 rz0 = tz - (f32) iz;
     f32 rx1 = rx0 - lbl_8029FE4C;
     f32 ry1 = ry0 - lbl_8029FE4C;
     f32 rz1 = rz0 - lbl_8029FE4C;
-    f32 sx = NOISE_CURVE(rx0);
-    f32 sy = NOISE_CURVE(ry0);
-    f32 sz = NOISE_CURVE(rz0);
+    f32 sx = s_curve(rx0);
+    f32 sy = s_curve(ry0);
+    f32 sz = s_curve(rz0);
     f32 a, b, c, d;
     Vec r0;
     Vec r1;
@@ -78,21 +83,21 @@ f32 noise3(f32 x, f32 y, f32 z) {
     r1.x = rx1;
     r1.y = ry0;
     r1.z = rz0;
-    a = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b00].dir, &r0), DotVec(&g_noiseGradient3[b10].dir, &r1));
+    a = lerp(sx, DotVec(&g_noiseGradient3[b00].dir, &r0), DotVec(&g_noiseGradient3[b10].dir, &r1));
     r0.y = ry1;
     r1.y = ry1;
-    b = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b01].dir, &r0), DotVec(&g_noiseGradient3[b11].dir, &r1));
-    c = NOISE_LERP(sy, a, b);
+    b = lerp(sx, DotVec(&g_noiseGradient3[b01].dir, &r0), DotVec(&g_noiseGradient3[b11].dir, &r1));
+    c = lerp(sy, a, b);
     r0.y = ry0;
     r1.y = ry0;
     r0.z = rz1;
     r1.z = rz1;
-    a = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b00 + 1].dir, &r0), DotVec(&g_noiseGradient3[b10 + 1].dir, &r1));
+    a = lerp(sx, DotVec(&g_noiseGradient3[b00 + 1].dir, &r0), DotVec(&g_noiseGradient3[b10 + 1].dir, &r1));
     r0.y = ry1;
     r1.y = ry1;
-    b = NOISE_LERP(sx, DotVec(&g_noiseGradient3[b01 + 1].dir, &r0), DotVec(&g_noiseGradient3[b11 + 1].dir, &r1));
-    d = NOISE_LERP(sy, a, b);
-    return NOISE_LERP(sz, c, d);
+    b = lerp(sx, DotVec(&g_noiseGradient3[b01 + 1].dir, &r0), DotVec(&g_noiseGradient3[b11 + 1].dir, &r1));
+    d = lerp(sy, a, b);
+    return lerp(sz, c, d);
 }
 
 /**
@@ -111,11 +116,11 @@ f32 noise2(f32 x, f32 y) {
     s32 ix = (s32) tx;
     s32 iy = (s32) ty;
     u16 *p = g_noisePermutation;
-    s32 bx0 = ix & 0xFF;
+    s32 bx0 = ix & BM;
     s32 i = p[bx0];
     s32 j = p[bx0 + 1];
-    s32 b0 = (iy + i) & 0xFF;
-    s32 b1 = (iy + j) & 0xFF;
+    s32 b0 = (iy + i) & BM;
+    s32 b1 = (iy + j) & BM;
     f32 ry0 = ty - (f32) iy;
     f32 rx0 = tx - (f32) ix;
     NoiseGradient2 *q00 = &g_noiseGradient2[p[b0]];
@@ -124,12 +129,12 @@ f32 noise2(f32 x, f32 y) {
     NoiseGradient2 *q11 = &g_noiseGradient2[p[b1 + 1]];
     f32 ry1 = ry0 - lbl_8029FE4C;
     f32 rx1 = rx0 - lbl_8029FE4C;
-    f32 sx = NOISE_CURVE(rx0);
-    f32 sy = NOISE_CURVE(ry0);
-    f32 a = NOISE_LERP(sx, NOISE_AT(q00, rx0, ry0), NOISE_AT(q10, rx1, ry0));
-    f32 b = NOISE_LERP(sx, NOISE_AT(q01, rx0, ry1), NOISE_AT(q11, rx1, ry1));
+    f32 sx = s_curve(rx0);
+    f32 sy = s_curve(ry0);
+    f32 a = lerp(sx, at2(q00, rx0, ry0), at2(q10, rx1, ry0));
+    f32 b = lerp(sx, at2(q01, rx0, ry1), at2(q11, rx1, ry1));
 
-    return NOISE_LERP(sy, a, b);
+    return lerp(sy, a, b);
 }
 
 /**
@@ -151,7 +156,7 @@ f32 noise1(f32 x) {
     f32 tx = x + lbl_8029FE40;
     s32 ix = (s32) tx;
     u16 *p = g_noisePermutation;
-    s32 bx0 = ix & 0xFF;
+    s32 bx0 = ix & BM;
     s32 i = p[bx0];
     s32 j = p[bx0 + 1];
     f32 rx0 = tx - (f32) ix;
@@ -163,7 +168,7 @@ f32 noise1(f32 x) {
     f32 b = rx1 * gj;
     f32 sx = rx0 * rx0 * curveLinear;
 
-    return NOISE_LERP(sx, a, b);
+    return lerp(sx, a, b);
 }
 
 /**
@@ -200,7 +205,7 @@ void InitNoiseTables(void) {
     NoiseGradient2 *g2 = g_noiseGradient2;
     NoiseGradient3 *g3 = g_noiseGradient3;
 
-    for (i = 0; i < 0x100; i++) {
+    for (i = 0; i < B; i++) {
         *perm++ = i;
         g2->x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
         g2->y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
@@ -215,15 +220,15 @@ void InitNoiseTables(void) {
     }
 
     perm = g_noisePermutation;
-    for (i = 0; i < 0x100; i++) {
-        s32 j = MTRandomSmall() & 0xFF;
+    for (i = 0; i < B; i++) {
+        s32 j = MTRandomSmall() & BM;
         u16 swap = perm[i];
 
         perm[i] = perm[j];
         perm[j] = swap;
     }
 
-    g_noisePermutation[0x100] = g_noisePermutation[0];
-    g_noiseGradient2[0x100] = g_noiseGradient2[0];
-    g_noiseGradient3[0x100] = g_noiseGradient3[0];
+    g_noisePermutation[B] = g_noisePermutation[0];
+    g_noiseGradient2[B] = g_noiseGradient2[0];
+    g_noiseGradient3[B] = g_noiseGradient3[0];
 }
