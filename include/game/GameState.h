@@ -753,6 +753,13 @@ typedef enum GameStateIndex {
 extern s16 g_gameStateIndex;
 extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
+/* The stage the next level/results state loads, a g_stateAssetTable index;
+ * UpdateLogoState routes on it (0 = the world hub, 7 = the save screen,
+ * 0x20-0x24 = the award screens, 8 and up = a course). */
+extern u16 g_pendingStageIndex;
+/* How UpdateLogoState starts a course: 1 = attract mode, 2 = Stroke Play,
+ * anything else = Champion. */
+extern u8 g_pendingPlayMode;
 extern s16 g_prevGameStateIndex;
 
 #define GAME_STATE_FLAG_TRANSITION_PENDING 0x1000

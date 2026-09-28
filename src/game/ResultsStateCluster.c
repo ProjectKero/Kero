@@ -73,7 +73,6 @@ extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* per-player-count slot position
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/ResolvedCourseHandle.h"
-extern u16 lbl_8029C070;       /* course/table-index selector, see game/GameBoot.c's own use */
 extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
 extern const f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own SetVec3 callers */
 extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect/duration floats */
@@ -557,7 +556,7 @@ void ExitResultsState(void) {
  * fields), resets the scene/font atlases/UI machinery, and opens
  * this state's typewriter message box (`ctx+0x13CC`, via `CreateTypewriterText`)
  * before synchronously streaming the current course's own asset table
- * (`g_stateAssetTable[lbl_8029C070]`, the SAME per-course asset table Champion/
+ * (`g_stateAssetTable[g_pendingStageIndex]`, the SAME per-course asset table Champion/
  * Attract Mode/Stroke Play's own `init` functions stream from) via
  * `fn_800AD458`.
  *
@@ -639,7 +638,7 @@ void InitResultsState(void) {
 
     ctx->messageText = CreateTypewriterText(0x100);
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[lbl_8029C070], TRUE, NULL);
+    fn_800AD458(scene, &g_stateAssetTable[g_pendingStageIndex], TRUE, NULL);
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];

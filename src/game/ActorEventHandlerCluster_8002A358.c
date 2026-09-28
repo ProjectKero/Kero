@@ -92,7 +92,7 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * 0x1D` (29) below is the SAME 29 that indexes `g_stateAssetTable`
  * (g_stateAssetTable, game/sweep_data/sweep_data_80167448.c) to
  * `"tutorial%s.db"` - the game's one and only tutorial DVD asset. Since
- * this function ALWAYS writes 29 into both `lbl_8029C070` and
+ * this function ALWAYS writes 29 into both `g_pendingStageIndex` and
  * `g_levelTransitionParams[1]` regardless of the caller's `lbl_8029C156`
  * preset id (0-10 only pick Champion-vs-Stroke-Play and a couple of
  * per-player defaults - the course index itself never varies), THIS is
@@ -110,11 +110,11 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * whether/how it gates a later skip is unconfirmed). Tutorials are
  * therefore special-cased CONTENT within the normal Champion/Stroke-Play
  * pipeline, not a distinct `g_gameStates` entry - confirmed dead end:
- * `lbl_8029C070` values 1-6 (LogoState.c's own router) are unrelated,
+ * `g_pendingStageIndex` values 1-6 (LogoState.c's own router) are unrelated,
  * this path only ever produces 29. Stores
  * `((s32 *) stack)[-1]` (byte) into `lbl_8029C156`, sets `g_levelTransitionParams`'s
  * own +0x96 flag bit / +0x2 ring-buffer cursor, zeroes its own +0x4..+0x93
- * block via `memset`, then sets `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 :
+ * block via `memset`, then sets `g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 :
  * 0` (LogoState.c's own Attract-Mode/Stroke-Play/Champion selector - 2 =
  * Stroke Play). If `lbl_8029C156 <= 10`, dispatches through an 11-entry
  * jump table (`jumptable_80167D18`, 0..10 - the real named data symbol,
@@ -130,15 +130,15 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  * NOT yet cross-confirmed elsewhere): the `!flag` slot gets marked
  * "active" (+4/+6/+7=1, +8=5, +0xC=-1), the `flag` slot gets cleared
  * (+4/+6/+0xC=0). Then sets several more +0..+0x34/+0xA8..+0xAB header
- * fields (`+0x1`=`lbl_8029C070`=0x1D, `+0x0`=7 - matching
+ * fields (`+0x1`=`g_pendingStageIndex`=0x1D, `+0x0`=7 - matching
  * LevelStateExit.c's own "`g_levelTransitionParams[0] == 7`" exit-reason
  * check), copies `g_currentSaveSlot`'s own +0xC8 byte into 2 places
  * (+0x32/+0xE) and clears its own +0x41 byte, and finally requests the
  * same `g_nextGameStateIndex`/`g_gameStateFlags` transition idiom as
  * OpRequestEndingTransition.c - to `GAME_STATE_LOGO` (1), which reads
- * `lbl_8029C070`/`lbl_8029C090` right back to pick the REAL destination
+ * `g_pendingStageIndex`/`g_pendingPlayMode` right back to pick the REAL destination
  * (Stroke Play or Champion, since 0x1D=29 falls in LogoState's
- * `lbl_8029C090`-switch range - see FrontEndPhases.c's own writeup of this
+ * `g_pendingPlayMode`-switch range - see FrontEndPhases.c's own writeup of this
  * exact routing idiom).
  *
  * NonMatching: raw_bytes_match confirms 65/0xA1 real word-level
@@ -183,8 +183,6 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  */
 void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
     extern u8 lbl_8029C156;
-    extern u8 lbl_8029C090;
-    extern s16 lbl_8029C070; /* shared "pending state param" - see LogoState.c/NewGameSetup.c */
     extern void *g_currentSaveSlot;
     s32 flag;
     u8 soundByte;
@@ -194,7 +192,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
     g_levelTransitionParams.playerCount = 2;
     memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
-    lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0;
+    g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 : 0;
 
     if (lbl_8029C156 <= 10) {
         switch (lbl_8029C156) {
@@ -271,7 +269,7 @@ void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
         s32 five;
         s32 zero;
 
-        lbl_8029C070 = (s16) stateId;
+        g_pendingStageIndex = stateId;
         one = 1; /* reused below both as the "active" per-player flag value
                    * and as GAME_STATE_LOGO (1) for g_nextGameStateIndex -
                    * retail keeps this literal live in one register across

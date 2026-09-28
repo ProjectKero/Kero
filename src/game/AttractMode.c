@@ -1084,7 +1084,6 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
     }
 }
 
-extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending state param" */
 
 /**
  * @note Address: 0x80095B94
@@ -1102,7 +1101,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * 0 - all 4 of its own per-tick stages already ran, nothing left to do),
  * bails all the way back to `GAME_STATE_FRONT_END` by directly setting the
  * real global transition bits (`g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`,
- * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `lbl_8029C070 = 0`) - this
+ * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `g_pendingStageIndex = 0`) - this
  * is the mechanism that lets the attract-mode demo auto-cycle to another
  * random course preview (or give up and return to the loading/hub screen)
  * entirely on its own, with no player input, confirmed in
@@ -1114,7 +1113,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * confirmed via ground-truth disasm, not an m2c guess.
  *
  * NonMatching, 10 real word diffs (our compile 96 bytes vs retail's real
- * 104 bytes) - the first 3 stores (`lbl_8029C070`/`g_gameStateFlags`/
+ * 104 bytes) - the first 3 stores (`g_pendingStageIndex`/`g_gameStateFlags`/
  * `g_nextGameStateIndex`, reordered to match retail exactly - RESOLVED
  * a 12-diff relocation-order mismatch this way) now match byte-for-byte;
  * the remaining gap starts exactly at the `if` block's own closing branch
@@ -1129,7 +1128,7 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
 
     if (StartNewGameSetup() == 0) {
-        lbl_8029C070 = 0;
+        g_pendingStageIndex = 0;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_FRONT_END;
     } else {
@@ -3388,8 +3387,6 @@ void InitLevelStateAttractMode(void) {
     g_frameTimeNeedsReset = 1;
 }
 
-extern s16 lbl_8029C070;           /* shared "pending state param" - see LogoState.c */
-extern s8 lbl_8029C090;            /* shared "pending state param" - see LogoState.c */
 
 /* Real 40-entry course/level table (0x6E0 / 0x2C == 40 exactly), stride
  * 0x2C bytes/entry. Field layout beyond offsets 0,1,2,4,8 (all confirmed
@@ -3532,9 +3529,9 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams.rank[1] = -1;
         g_levelTransitionParams.rank[0] = -1;
         g_levelTransitionParams.exitReason = 6;
-        lbl_8029C070 = (s16) entry[0];
+        g_pendingStageIndex = entry[0];
         g_levelTransitionParams.courseIndex = entry[0];
-        lbl_8029C090 = 1;
+        g_pendingPlayMode = 1;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_LOGO;
     }

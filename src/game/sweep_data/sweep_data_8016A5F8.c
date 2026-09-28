@@ -3213,7 +3213,7 @@ u8 gap_05_8016E84C_data[0x4] = {
  * REAL, independently confirmed via already-decompiled project source -
  * game/NewGameSetup.c declares `extern u8 g_levelTable[40 * 0x2C];` with
  * the comment "Real 40-entry course/level table (0x6E0 / 0x2C == 40
- * exactly)" and reads, per entry: byte 0 into `lbl_8029C070`/
+ * exactly)" and reads, per entry: byte 0 into `g_pendingStageIndex`/
  * `g_levelTransitionParams[1]` (course/state index - named `stateId`
  * here), bytes 1/2 into `g_levelTransitionParams[0x95]`/`[0x94]`, and
  * f32s at 4/8 into a level-data struct's `+0x38`/`+0x40` fields (the

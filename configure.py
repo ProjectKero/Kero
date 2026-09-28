@@ -762,7 +762,7 @@ config.libs = [
             Object(Matching, "game/UpdateChampionCompletionPhase.c"),
             Object(NonMatching, "game/fn_80022718.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x130). Collision-tree sibling-chain walker/callback dispatcher; the self-referential jump table (jumptable_801665DC) is reproduced as a switch+goto into shared basic blocks rather than transcribed as data - see file's own doc comment.
             Object(Matching, "game/ObjectTriggerCheck.c"),
-            Object(NonMatching, "game/LogoState.c"),  # g_gameStates entry 1 (init/update/exit). ExitLogoState/InitLogoState true 100% (raw-byte verified against retail). UpdateLogoState: the prior claim here of "EXACT same opcode/branch-target sequence" was verified FALSE via a fresh diff - real structural/register differences exist, not just sda-relative immediates. Rewriting the `==7`/`<7`/`<0x25` checks as an `else if` chain (was 3 separate top-level `if`s) reproduced retail's real block order (course_select, movie, results) and raised fuzzy 71.61% -> 78.02%; the remaining gap is a redundant condition-register reuse retail has and a r0/r3 register-choice tie, not chased further. Reads as a post-splash timed router keyed on lbl_8029C070/lbl_8029C090, with no button/input logic at all - renamed from "LanguageMenuState" to "LogoState" on that basis (a logo/splash screen shown then auto-advanced, not a menu).
+            Object(Matching, "game/LogoState.c"),
             Object(NonMatching, "game/FrontEnd.c"),  # one retail TU: the front-end menus and hub transition share one .sdata2 pool
             Object(Matching, "game/FrontEndPhases.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002AC68.c"),

@@ -1964,7 +1964,6 @@ void OpForwardLevelTransitionFlagBits0x96(ActorEventRecord *owner, void *stack) 
     g_levelTransitionParams.flags |= value;
 }
 
-extern u16 lbl_8029C070;
 
 /**
  * @note Address: 0x80027300
@@ -1999,7 +1998,7 @@ void OpForwardActorInitValue3(ActorEventRecord *unused, void *ctx) {
  * Entry 136 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: if `g_stateAssetTable[stack[-1]]` is non-NULL,
- * stashes `stack[-1]` into lbl_8029C070, sets g_gameStateFlags' pending-
+ * stashes `stack[-1]` into g_pendingStageIndex, sets g_gameStateFlags' pending-
  * transition bit (0x1000, see include/game/GameState.h), and requests a
  * transition to GAME_STATE_LOGO via g_nextGameStateIndex. Real
  * table/global names unconfirmed.
@@ -2008,7 +2007,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
     s32 idx = ((s32 *) stack)[-1];
 
     if (g_stateAssetTable[idx] != NULL) {
-        lbl_8029C070 = (u16) idx;
+        g_pendingStageIndex = idx;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_LOGO;
     }

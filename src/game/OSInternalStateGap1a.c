@@ -122,7 +122,11 @@ u8 lbl_8029C0A4[0x4];
 u8 lbl_8029C0A0[0x4];
 u8 lbl_8029C09C[0x4];
 FrontEndState *g_frontEndState;
-u8 lbl_8029C090[0x8];
+u8 lbl_8029C094[0x4];
+u8 lbl_8029C093;
+u8 lbl_8029C092;
+u8 lbl_8029C091;
+u8 g_pendingPlayMode;
 u8 lbl_8029C08C[0x4];
 Vec *lbl_8029C088;
 u32 g_frameStartRetraceCount;  /* was lbl_8029C084, size 0x4 */
@@ -132,7 +136,7 @@ u8 lbl_8029C07D;
 u8 lbl_8029C07C;
 u32 g_resetComboHoldCounter;  /* size 0x4 */
 Scene *g_scene;
-u8 lbl_8029C070[0x2];
+u16 g_pendingStageIndex;
 BOOL g_use60HzUpdate;  /* size 0x4 */
 void *g_padRumbleChannels;
 GameSettings g_gameSettings;  /* was lbl_8029C060, real: {soundModeOffset, soundConfigByte0/1/2, language, pad6[2]} - see include/game/GameSettings.h */

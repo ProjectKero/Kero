@@ -126,7 +126,6 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
 /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
 extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration - the SAME "who just leveled up an unlock" descriptor game/ResultsStateExit.c's own lbl_8029C040 reads back after the round (that file's own comment already documents +0/+3's real bitfield roles from the READ side; this function is the WRITE side) */
-extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending state param", here set to the same per-opponent character value as g_levelTransitionParams[1] */
 
 /**
  * @note Address: 0x80084370
@@ -185,7 +184,7 @@ extern s16 lbl_8029C070; /* see game/LogoState.c's own declaration - "pending st
  * name and description lbl_8016977C holds.
  * lbl_8029C040 is then pointed at this freshly-filled descriptor,
  * several `g_levelTransitionParams` byte/word fields are zeroed, `[1]` and
- * `lbl_8029C070` both get the first opponent's own assigned course index,
+ * `g_pendingStageIndex` both get the first opponent's own assigned course index,
  * `[0x94]/[0x95]` get a RANDOM (not selection-derived) pair from
  * `lbl_80169560` (meaning beyond "a distinct byte pair" unconfirmed), a
  * save-slot byte (`+0x41`) is cleared, a confirm sound (0x179) plays, and
@@ -337,7 +336,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 g_levelTransitionParams.players[3].unk9 = 0;
                 g_levelTransitionParams.players[3].unk1 = 0;
                 g_levelTransitionParams.courseIndex = lbl_802625C0[4];
-                lbl_8029C070 = (s16) lbl_802625C0[4];
+                g_pendingStageIndex = lbl_802625C0[4];
                 g_levelTransitionParams.mode0 = lbl_80169560[lbl_802625C0[5]][0];
                 g_levelTransitionParams.mode1 = lbl_80169560[lbl_802625C0[5]][1];
                 ((u8 *) g_currentSaveSlot)[0x41] = 0;

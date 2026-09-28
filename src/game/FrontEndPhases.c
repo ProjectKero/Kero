@@ -46,12 +46,12 @@
  * entry from the 40-entry course/level table (`g_levelTable`, stride
  * 0x2C, index drawn from a 4-slot pre-shuffled buffer `SeedNewGameRandomOrder`
  * sets up), writes the picked entry's fields into `g_levelTransitionParams`
- * (player count HARDCODED to 1, course index = `lbl_8029C070`,
- * `lbl_8029C090` = 1), sets `g_gameStateFlags`'s pending-transition bit,
+ * (player count HARDCODED to 1, course index = `g_pendingStageIndex`,
+ * `g_pendingPlayMode` = 1), sets `g_gameStateFlags`'s pending-transition bit,
  * and sets `g_nextGameStateIndex = 1` - transitioning THROUGH state 1
  * (`LogoState`/the router in game/LogoState.c), which then reads back the
- * exact `lbl_8029C070`/`lbl_8029C090` this function just wrote to pick the
- * real destination. `lbl_8029C090 = 1` is set in EXACTLY this one place in
+ * exact `g_pendingStageIndex`/`g_pendingPlayMode` this function just wrote to pick the
+ * real destination. `g_pendingPlayMode = 1` is set in EXACTLY this one place in
  * the whole game, so `UpdateLogoState`'s own switch routing to state
  * 0x10 (`GAME_STATE_ATTRACT_MODE`) happens ONLY when the idle-timeout/
  * quick-start chain above ran - never from a deliberate "Start a game".

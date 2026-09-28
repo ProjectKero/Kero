@@ -717,11 +717,11 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  * This state is reached as a genuine, DELIBERATE alternative to Champion
  * mode - NOT an accident of course-index arithmetic the way Attract Mode is.
  * `game/LogoState.c`'s own real `UpdateLogoState` switches on
- * `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
+ * `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke Play) to pick
  * `g_nextGameStateIndex`, and `game/ActorEventHandlerCluster_8002A358.c`'s
  * own `fn_8002A3EC` (a real, already-decompiled entry of the
  * `g_actorEventOpcodeTable` 508-entry table) explicitly sets
- * `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0` - i.e. some real, scripted
+ * `g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 : 0` - i.e. some real, scripted
  * in-game trigger (an actor-event record, not yet traced to a specific
  * NPC/menu) deliberately chooses between starting a Champion run or a
  * Stroke Play run via a single parameter. This is the strongest evidence in

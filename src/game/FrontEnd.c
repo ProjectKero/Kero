@@ -1265,7 +1265,7 @@ s32 UpdateMainMenuState(MainMenuState *menuState, PadSlot *pad, f32 elapsedSecon
  *
  * CONFIRMED 2026-09-10: this really is THE attract-mode trigger, not just
  * an analogous mechanism - `StartNewGameSetup` is the ONLY function in the
- * whole game that sets `lbl_8029C090 = 1`, the byte game/LogoState.c's own
+ * whole game that sets `g_pendingPlayMode = 1`, the byte game/LogoState.c's own
  * router switches on to reach `GAME_STATE_ATTRACT_MODE` (formerly named
  * `GAME_STATE_SUDDEN_DEATH`, renamed once the user confirmed from having
  * played retail Ribbit King that this is really its single-player,
