@@ -14,6 +14,7 @@
 #include "game/Scene.h"
 #include "game/CollisionNode.h"
 #include "game/PsVec.h"
+#include "game/DrawModelNodes.h"
 
 /* The extraData of a morphing render-slot node: three child nodes, each
  * drawing a blend between two shapes. */
@@ -24,14 +25,6 @@ typedef struct MorphChildSlots {
         u8 unk04[0xC];
     } children[3]; /* +0x90 */
 } MorphChildSlots;
-
-/* A child node's extraData: the two shapes it blends between and the
- * blend weight (read by FlushRenderSlotItems). */
-typedef struct ShapeMorph {
-    u16 fromShape; /* +0x0: ShapeTable index */
-    u16 toShape;   /* +0x2 */
-    f32 weight;    /* +0x4 */
-} ShapeMorph;
 
 static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedMtx44 *modelView) {
     view->modelMtx = *model;
@@ -59,9 +52,9 @@ s32 BuildAndFlushRenderSlotChildren(SceneView *view, CollisionNode *node, ShapeT
     CollisionNode *child1 = slots->children[0].node;
     CollisionNode *child2 = slots->children[1].node;
     CollisionNode *child3 = slots->children[2].node;
-    ShapeMorph *morph1 = child1->extraData;
-    ShapeMorph *morph2 = child2->extraData;
-    ShapeMorph *morph3 = child3->extraData;
+    MorphShapeData *morph1 = child1->extraData;
+    MorphShapeData *morph2 = child2->extraData;
+    MorphShapeData *morph3 = child3->extraData;
     ShapeRecord *from1;
     ShapeRecord *from2;
     ShapeRecord *from3;

@@ -8,6 +8,7 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/DrawModelNodes.h"
 #include "game/GetShapeTableFaceMeshes.h"
+#include "game/GrowBounds.h"
 #include "game/MtxRowConcat.h"
 #include "game/Nop_800AA830.h"
 #include "game/Nop_800AAB18.h"
@@ -192,28 +193,6 @@ void QueueParticleNodeDraws(SceneView *view, CollisionNode *node, s32 unused) {
         QueueParticleItem(view, node, node->particleItems[1], &boundsMin, &boundsMax, &centre);
         QueueParticleItem(view, node, node->particleItems[2], &boundsMin, &boundsMax, &centre);
         QueueParticleItem(view, node, node->particleItems[3], &boundsMin, &boundsMax, &centre);
-    }
-}
-
-/* Widens the running bounds `boundsMin`/`boundsMax` over the box `min`/`max`. */
-static inline void GrowBounds(Vec *boundsMin, Vec *boundsMax, Vec *min, Vec *max) {
-    if (boundsMin->x > min->x) {
-        boundsMin->x = min->x;
-    }
-    if (boundsMin->y > min->y) {
-        boundsMin->y = min->y;
-    }
-    if (boundsMin->z > min->z) {
-        boundsMin->z = min->z;
-    }
-    if (boundsMax->x < max->x) {
-        boundsMax->x = max->x;
-    }
-    if (boundsMax->y < max->y) {
-        boundsMax->y = max->y;
-    }
-    if (boundsMax->z < max->z) {
-        boundsMax->z = max->z;
     }
 }
 

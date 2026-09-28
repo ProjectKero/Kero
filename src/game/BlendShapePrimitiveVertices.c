@@ -31,8 +31,8 @@ typedef struct BlendVertex {
  * GameCube has no C spelling for. The C below is the portable equivalent.
  */
 #ifdef __MWERKS__
-asm void *BlendShapePrimitiveVertices(register void *dst, register void *from, register void *to,
-                                      register f32 t) {
+asm void *BlendShapePrimitiveVertices(register void *dst, register ShapePrimitive *from,
+                                      register ShapePrimitive *to, register f32 t) {
     // clang-format off
     nofralloc
     fmr        f8, f1
@@ -155,9 +155,7 @@ storeBounds:
     // clang-format on
 }
 #else
-void *BlendShapePrimitiveVertices(void *dst, void *from, void *to, f32 t) {
-    ShapePrimitive *a = from;
-    ShapePrimitive *b = to;
+void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitive *to, f32 t) {
     u8 *out;
     u8 *srcA;
     u8 *srcB;
@@ -167,16 +165,16 @@ void *BlendShapePrimitiveVertices(void *dst, void *from, void *to, f32 t) {
     s32 i;
 
     if (t <= 0.0f) {
-        return a->vertices;
+        return from->vertices;
     }
     if (t >= 1.0f) {
-        return b->vertices;
+        return to->vertices;
     }
 
     out = dst;
-    srcA = (u8 *) a->vertices;
-    srcB = (u8 *) b->vertices;
-    stride = (a->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
+    srcA = (u8 *) from->vertices;
+    srcB = (u8 *) to->vertices;
+    stride = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
     minX = lbl_8029C004[2];
     minY = lbl_8029C004[3];
     minZ = lbl_8029C004[2];
@@ -184,7 +182,7 @@ void *BlendShapePrimitiveVertices(void *dst, void *from, void *to, f32 t) {
     maxY = lbl_8029C004[1];
     maxZ = lbl_8029C004[0];
 
-    for (i = 0; i < a->vertexCount; i++) {
+    for (i = 0; i < from->vertexCount; i++) {
         BlendVertex *va = (BlendVertex *) srcA;
         BlendVertex *vb = (BlendVertex *) srcB;
         BlendVertex *vo = (BlendVertex *) out;
@@ -225,12 +223,12 @@ void *BlendShapePrimitiveVertices(void *dst, void *from, void *to, f32 t) {
         srcB += stride;
     }
 
-    a->min.x = minX;
-    a->min.y = minY;
-    a->min.z = minZ;
-    a->max.x = maxX;
-    a->max.y = maxY;
-    a->max.z = maxZ;
+    from->min.x = minX;
+    from->min.y = minY;
+    from->min.z = minZ;
+    from->max.x = maxX;
+    from->max.y = maxY;
+    from->max.z = maxZ;
     return dst;
 }
 #endif
