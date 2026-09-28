@@ -15,7 +15,6 @@
 /**
  * @note Address: 0x800AAB1C
  * @note Size: 0x3FC
- * @note Match: 95.27% (fuzzy)
  *
  * Draws a shape primitive from its own vertices. With
  * SHAPE_PRIMITIVE_REFLECTION_CENTERED, the reflection texgen is first
@@ -23,8 +22,8 @@
  * the separate arrays after the vertices (SHAPE_PRIMITIVE_SEPARATE_UVS) or
  * from the tail of each vertex.
  *
- * NonMatching: register numbering only (the separate-UV branch's locals
- * and the interleaved loops' i/uvOffset pairing).
+ * NonMatching: register numbering, and in the coloured UV loop retail
+ * starts uvOffset from a copy of i's zero where this build loads its own.
  */
 void DrawShapePrimitive(CollisionNode *node, void *item) {
     ShapePrimitive *prim = item;
@@ -100,17 +99,17 @@ void DrawShapePrimitive(CollisionNode *node, void *item) {
                 GXSetArray(GX_VA_POS, vertices, stride);
                 GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
                 GXSetArray(GX_VA_CLR0, vertices + 0x14, stride);
-                for (uvOffset = i = 0; i < uvSetCount; i++, uvOffset += 4) {
+                for (i = 0, uvOffset = 0; i < uvSetCount; i++, uvOffset += 4) {
                     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                    GXSetArray(i + GX_VA_TEX0, vertices + uvOffset + 0x18, stride);
+                    GXSetArray(i + GX_VA_TEX0, &vertices[uvOffset + 0x18], stride);
                 }
             } else {
                 stride = uvSetCount * 4 + 0x14;
                 GXSetArray(GX_VA_POS, vertices, stride);
                 GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
-                for (i = 0, uvOffset = 0; i < uvSetCount; i++, uvOffset += 4) {
+                for (uvOffset = i = 0; i < uvSetCount; i++, uvOffset += 4) {
                     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                    GXSetArray(i + GX_VA_TEX0, vertices + uvOffset + 0x14, stride);
+                    GXSetArray(i + GX_VA_TEX0, &vertices[uvOffset + 0x14], stride);
                 }
             }
             FlushChannelState();
