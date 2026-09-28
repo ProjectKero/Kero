@@ -1560,7 +1560,6 @@ config.libs = [
             Object(Matching, "game/ResolveTaskManagerTexture.c"),
             Object(Matching, "game/AllocTaskManager.c"),
             Object(Matching, "game/IntegrateClampedValue.c"),
-            Object(NonMatching, "game/PerlinNoise.c"),
             Object(Matching, "game/GetGlyphTableEntry.c"),
             Object(NonMatching, "game/LayoutText.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/ResetFontAtlas.c"),
@@ -1591,6 +1590,16 @@ config.libs = [
             Object(Matching, "game/TanPoly.c"),
             Object(Matching, "game/RandomAndFloatSplitUtils.c"),
             Object(Matching, "game/HsvConversion.c"),
+        ],
+    },
+    {
+        # Ken Perlin's reference coherent noise (noise.c).
+        "lib": "perlin",
+        "mw_version": config.linker_version,
+        "cflags": cflags_game,
+        "progress_category": "game",
+        "objects": [
+            Object(NonMatching, "perlin/noise.c"),
         ],
     },
     {

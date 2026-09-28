@@ -100,7 +100,7 @@ void *g_jpTitleState;
 u8 lbl_8029C104[0x4];
 void *g_vsSetupState;
 u8 lbl_8029C0FC[0x4];
-ThpPlayer *g_thpPlayer;
+THPPlayer *g_thpPlayer;
 u8 lbl_8029C0F0[0x8];
 Actor *lbl_8029C0EC;
 void *lbl_8029C0E8;

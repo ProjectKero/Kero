@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "thp/THPPlayer.h"
 
-/* A THP movie: the game's wrapper around one ThpPlayer. The front end, the
+/* A THP movie: the game's wrapper around one THPPlayer. The front end, the
  * world hub, the hole preview, the JP title state and the save screens use it to
  * play the movie/NN_xx.thp files, and time their subtitles from `frame`.
  * Lifecycle: CreateMovie, SetMovieDrawRect, OpenMovie, PlayMovie; then
@@ -23,7 +23,7 @@ typedef struct Movie {
     u32 state;          /* +0x00: MovieState */
     s32 audioTrack;     /* +0x04: chosen at random by OpenMovie */
     s32 frame;          /* +0x08: last frame drawn, -1 if none */
-    ThpPlayer *player;  /* +0x0C */
+    THPPlayer *player;  /* +0x0C */
     u8 *buffer;         /* +0x10: the player's work memory, sized by THPPlayerCalcNeedMemory */
     BOOL onMemory;      /* +0x14: OpenMovie's onMemory */
     s32 unk18;          /* +0x18 */

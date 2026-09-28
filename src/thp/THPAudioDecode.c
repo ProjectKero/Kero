@@ -11,7 +11,7 @@
  * @note Size: 0x40
  * @note Match: 100.00% (fuzzy)
  */
-OSMessage PopDecodedAudioBuffer(ThpPlayer *player, s32 flags) {
+OSMessage PopDecodedAudioBuffer(THPPlayer *player, s32 flags) {
     OSMessage msg;
 
     if (OSReceiveMessage(&player->decodedAudioBufferQueue, &msg, flags) == TRUE) {
@@ -25,24 +25,24 @@ OSMessage PopDecodedAudioBuffer(ThpPlayer *player, s32 flags) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  */
-void PushFreeAudioBuffer(ThpPlayer *player, OSMessage audioBuffer) {
+void PushFreeAudioBuffer(THPPlayer *player, OSMessage audioBuffer) {
     OSSendMessage(&player->freeAudioBufferQueue, audioBuffer, OS_MESSAGE_NOBLOCK);
 }
 
-static inline THPAudioBuffer *PopFreeAudioBuffer(ThpPlayer *player) {
+static inline THPAudioBuffer *PopFreeAudioBuffer(THPPlayer *player) {
     OSMessage msg;
 
     OSReceiveMessage(&player->freeAudioBufferQueue, &msg, OS_MESSAGE_BLOCK);
     return msg;
 }
 
-static inline void PushDecodedAudioBuffer(ThpPlayer *player, THPAudioBuffer *audioBuffer) {
+static inline void PushDecodedAudioBuffer(THPPlayer *player, THPAudioBuffer *audioBuffer) {
     OSSendMessage(&player->decodedAudioBufferQueue, audioBuffer, OS_MESSAGE_BLOCK);
 }
 
 /* Decodes the current audio track of one movie frame into a free audio
  * buffer. */
-static inline void AudioDecode(ThpPlayer *player, u8 *frame) {
+static inline void AudioDecode(THPPlayer *player, u8 *frame) {
     u32 *offsets = (u32 *) (frame + 8);
     u8 *audioData = frame + player->compInfo.numComponents * 4 + 8;
     THPAudioBuffer *audioBuffer = PopFreeAudioBuffer(player);
@@ -70,7 +70,7 @@ static inline void AudioDecode(ThpPlayer *player, u8 *frame) {
  * starting one, wrapping to the start of the movie when looping and
  * stopping after the last frame otherwise.
  */
-static void *AudioDecoderForOnMemory(ThpPlayer *player) {
+static void *AudioDecoderForOnMemory(THPPlayer *player) {
     u8 *data;
     s32 readSize;
     s32 frame;
@@ -108,7 +108,7 @@ static void *AudioDecoderForOnMemory(ThpPlayer *player) {
  * The audio thread for a streamed movie: decodes each frame the read
  * thread delivers, then passes the buffer on to the video decoder.
  */
-static void *AudioDecoder(ThpPlayer *player) {
+static void *AudioDecoder(THPPlayer *player) {
     THPReadBuffer *readBuffer;
 
     while (TRUE) {
@@ -123,7 +123,7 @@ static void *AudioDecoder(ThpPlayer *player) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  */
-void AudioDecodeThreadCancel(ThpPlayer *player) {
+void AudioDecodeThreadCancel(THPPlayer *player) {
     if (player->audioDecodeThreadCreated) {
         OSCancelThread(&player->audioDecodeThread);
         player->audioDecodeThreadCreated = FALSE;
@@ -135,7 +135,7 @@ void AudioDecodeThreadCancel(ThpPlayer *player) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  */
-void AudioDecodeThreadStart(ThpPlayer *player) {
+void AudioDecodeThreadStart(THPPlayer *player) {
     if (player->audioDecodeThreadCreated) {
         OSResumeThread(&player->audioDecodeThread);
     }
@@ -149,7 +149,7 @@ void AudioDecodeThreadStart(ThpPlayer *player) {
  * The sample's CreateAudioDecodeThread; the thread gets the player and
  * finds `task` (the movie data when playing from memory) in it.
  */
-BOOL CreateAudioDecodeThread(ThpPlayer *player, OSPriority priority, void *task) {
+BOOL CreateAudioDecodeThread(THPPlayer *player, OSPriority priority, void *task) {
     player->audioDecodeTask = task;
     if (!OSCreateThread(&player->audioDecodeThread, task != NULL ? (void *(*)(void *)) AudioDecoderForOnMemory : (void *(*)(void *)) AudioDecoder, player,
                         player->audioDecodeThreadStack + sizeof(player->audioDecodeThreadStack),

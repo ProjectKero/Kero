@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/PerlinNoise.h"
+#include "perlin/noise.h"
 #include "game/MTRandom.h"
 #include "game/MTRandomFloat.h"
 #include "game/NormalizeVec2InPlace.h"

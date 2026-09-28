@@ -48,7 +48,9 @@ void fn_80141024(register f32 *dest, register f32 *src, register f32 scale) {
 
 /* Mersenne Twister MT19937 in Shawn Cokus's version: `left` counts the
  * words still unused in `mt`, and the state reloads (seeding itself with
- * 4357 if it never was) when they run out. */
+ * 4357 if it never was) when they run out. Unlike the game's other
+ * library code it stays in this file: retail compiled it into this
+ * translation unit, sharing one .sdata2 pool with the float helpers. */
 typedef struct MTState {
     u32 *next;
     s32 left;

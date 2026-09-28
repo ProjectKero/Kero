@@ -12,7 +12,7 @@
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  */
-void PushReadedBuffer2(ThpPlayer *player, OSMessage readBuffer) {
+void PushReadedBuffer2(THPPlayer *player, OSMessage readBuffer) {
     OSSendMessage(&player->readedBufferQueue2, readBuffer, OS_MESSAGE_BLOCK);
 }
 
@@ -21,7 +21,7 @@ void PushReadedBuffer2(ThpPlayer *player, OSMessage readBuffer) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  */
-OSMessage PopReadedBuffer2(ThpPlayer *player) {
+OSMessage PopReadedBuffer2(THPPlayer *player) {
     OSMessage msg;
 
     OSReceiveMessage(&player->readedBufferQueue2, &msg, OS_MESSAGE_BLOCK);
@@ -33,7 +33,7 @@ OSMessage PopReadedBuffer2(ThpPlayer *player) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  */
-void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer) {
+void PushFreeReadBuffer(THPPlayer *player, OSMessage readBuffer) {
     OSSendMessage(&player->freeReadBufferQueue, readBuffer, OS_MESSAGE_BLOCK);
 }
 
@@ -42,21 +42,21 @@ void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  */
-OSMessage PopReadedBuffer(ThpPlayer *player) {
+OSMessage PopReadedBuffer(THPPlayer *player) {
     OSMessage msg;
 
     OSReceiveMessage(&player->readedBufferQueue, &msg, OS_MESSAGE_BLOCK);
     return msg;
 }
 
-static inline THPReadBuffer *PopFreeReadBuffer(ThpPlayer *player) {
+static inline THPReadBuffer *PopFreeReadBuffer(THPPlayer *player) {
     OSMessage msg;
 
     OSReceiveMessage(&player->freeReadBufferQueue, &msg, OS_MESSAGE_BLOCK);
     return msg;
 }
 
-static inline void PushReadedBuffer(ThpPlayer *player, THPReadBuffer *readBuffer) {
+static inline void PushReadedBuffer(THPPlayer *player, THPReadBuffer *readBuffer) {
     OSSendMessage(&player->readedBufferQueue, readBuffer, OS_MESSAGE_BLOCK);
 }
 
@@ -69,7 +69,7 @@ static inline void PushReadedBuffer(ThpPlayer *player, THPReadBuffer *readBuffer
  * header giving the size of the next; a looping movie seeks back to its
  * first frame after the last one, a non-looping one stops there.
  */
-static void *Reader(ThpPlayer *player) {
+static void *Reader(THPPlayer *player) {
     THPReadBuffer *readBuffer;
     s32 result;
     u32 remaining;
@@ -111,7 +111,7 @@ static void *Reader(ThpPlayer *player) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  */
-void ReadThreadCancel(ThpPlayer *player) {
+void ReadThreadCancel(THPPlayer *player) {
     if (player->readThreadCreated) {
         OSCancelThread(&player->readThread);
         player->readThreadCreated = FALSE;
@@ -123,7 +123,7 @@ void ReadThreadCancel(ThpPlayer *player) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  */
-void ReadThreadStart(ThpPlayer *player) {
+void ReadThreadStart(THPPlayer *player) {
     if (player->readThreadCreated) {
         OSResumeThread(&player->readThread);
     }
@@ -134,7 +134,7 @@ void ReadThreadStart(ThpPlayer *player) {
  * @note Size: 0x98
  * @note Match: 100.00% (fuzzy)
  */
-BOOL CreateReadThread(ThpPlayer *player, OSPriority priority) {
+BOOL CreateReadThread(THPPlayer *player, OSPriority priority) {
     if (!OSCreateThread(&player->readThread, (void *(*)(void *)) Reader, player,
                         player->readThreadStack + sizeof(player->readThreadStack), sizeof(player->readThreadStack),
                         priority, OS_THREAD_ATTR_DETACH)) {

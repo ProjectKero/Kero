@@ -11,7 +11,7 @@
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/PerlinNoise.h"
+#include "perlin/noise.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
 #include "game/SetChannelMtx.h"

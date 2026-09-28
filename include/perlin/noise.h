@@ -1,5 +1,5 @@
-#ifndef _GAME_PERLINNOISE
-#define _GAME_PERLINNOISE
+#ifndef PERLIN_NOISE_H
+#define PERLIN_NOISE_H
 
 #include <dolphin/types.h>
 

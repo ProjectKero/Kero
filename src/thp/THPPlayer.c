@@ -16,7 +16,7 @@
  * THPPlayerSetVolume: ramps the movie's volume (0-127) to `volume` over
  * `time` milliseconds (at most a minute), or sets it at once for 0.
  */
-BOOL THPPlayerSetVolume(ThpPlayer *player, s32 volume, s32 time) {
+BOOL THPPlayerSetVolume(THPPlayer *player, s32 volume, s32 time) {
     BOOL interrupt;
     s32 samplesPerMs;
 
@@ -61,7 +61,7 @@ BOOL THPPlayerSetVolume(ThpPlayer *player, s32 volume, s32 time) {
  * system's own output) when there is one. Without movie audio to play,
  * `source` is copied through, or silence written.
  */
-void ThpMixAudio(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount) {
+void ThpMixAudio(THPPlayer *player, s16 *destination, s16 *source, u32 sampleCount) {
     u32 requestSample;
 
     if (source != NULL) {
@@ -267,7 +267,7 @@ void ThpMixAudio(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCou
  * of the audio system's own output when there is one.
  */
 void ThpAudioMixCallback(void) {
-    ThpPlayer *player = g_thpPlayer;
+    THPPlayer *player = g_thpPlayer;
     BOOL interrupt;
 
     if (player == NULL) {
@@ -309,7 +309,7 @@ void ThpAudioMixCallback(void) {
  * THPPlayerDrawDone: returns every frame that has been drawn to the
  * decoder's free list.
  */
-void THPPlayerDrawDone(ThpPlayer *player) {
+void THPPlayerDrawDone(THPPlayer *player) {
     OSMessage textureSet;
 
     if (player != NULL) {
@@ -331,7 +331,7 @@ void THPPlayerDrawDone(ThpPlayer *player) {
  * THPPlayerDrawCurrentFrame: draws the displayed frame at (`x`, `y`) and
  * returns its frame number, or -1 when there is nothing to show.
  */
-s32 THPPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
+s32 THPPlayerDrawCurrentFrame(THPPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
                               s32 polygonHeight) {
     s32 frame;
 
@@ -350,7 +350,7 @@ s32 THPPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, 
 
 extern const f32 lbl_8029E368; /* 100.0f */
 
-static inline BOOL ProperTimingForStart(ThpPlayer *player) {
+static inline BOOL ProperTimingForStart(THPPlayer *player) {
     if (player->videoInfo.videoType & 1) {
         if (VIGetNextField() != 0) {
             return FALSE;
@@ -363,7 +363,7 @@ static inline BOOL ProperTimingForStart(ThpPlayer *player) {
     return TRUE;
 }
 
-static inline BOOL ProperTimingForGettingNextFrame(ThpPlayer *player) {
+static inline BOOL ProperTimingForGettingNextFrame(THPPlayer *player) {
     if (player->videoInfo.videoType & 1) {
         if (VIGetNextField() == 0) {
             return TRUE;
@@ -399,7 +399,7 @@ static inline BOOL ProperTimingForGettingNextFrame(ThpPlayer *player) {
  */
 void ThpPlayControl(u32 retraceCount) {
     THPTextureSet *decodedTexture;
-    ThpPlayer *player = g_thpPlayer;
+    THPPlayer *player = g_thpPlayer;
 
     if (player->oldVIPostCallback != NULL) {
         player->oldVIPostCallback(retraceCount);
@@ -479,7 +479,7 @@ void ThpPlayControl(u32 retraceCount) {
  * THPPlayerStop: stops playback, cancelling the stream read and the
  * decode threads and dropping any frames waiting to be drawn.
  */
-void THPPlayerStop(ThpPlayer *player) {
+void THPPlayerStop(THPPlayer *player) {
     if (player != NULL && player->isOpen && player->state != THP_PLAYER_STOP) {
         player->internalState = THP_PLAYER_STOP;
         player->state = THP_PLAYER_STOP;
@@ -508,7 +508,7 @@ void THPPlayerStop(ThpPlayer *player) {
  *
  * THPPlayerPlay: starts a prepared or paused player.
  */
-BOOL THPPlayerPlay(ThpPlayer *player) {
+BOOL THPPlayerPlay(THPPlayer *player) {
     if (player != NULL && player->isOpen && (player->state == THP_PLAYER_PREPARE || player->state == THP_PLAYER_PAUSE)) {
         player->state = THP_PLAYER_PLAY;
         player->prevCount = 0;
@@ -519,7 +519,7 @@ BOOL THPPlayerPlay(ThpPlayer *player) {
     return FALSE;
 }
 
-static inline void InitAllMessageQueue(ThpPlayer *player) {
+static inline void InitAllMessageQueue(THPPlayer *player) {
     s32 i;
 
     if (!player->isOnMemory) {
@@ -538,7 +538,7 @@ static inline void InitAllMessageQueue(ThpPlayer *player) {
     OSInitMessageQueue(&player->prepareReadyQueue, &player->prepareReadyMessage, 1);
 }
 
-static inline BOOL WaitUntilPrepare(ThpPlayer *player) {
+static inline BOOL WaitUntilPrepare(THPPlayer *player) {
     OSMessage msg;
 
     OSReceiveMessage(&player->prepareReadyQueue, &msg, OS_MESSAGE_BLOCK);
@@ -556,7 +556,7 @@ static inline BOOL WaitUntilPrepare(ThpPlayer *player) {
  * THPPlayerPrepare: positions the player at `frame`, starts its decode
  * and read threads and waits until the first frame is ready.
  */
-BOOL THPPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
+BOOL THPPlayerPrepare(THPPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
     u32 frameOffsets[2];
     u8 *threadData;
 
@@ -634,7 +634,7 @@ BOOL THPPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  */
-void PrepareReady(ThpPlayer *player, BOOL ready) {
+void PrepareReady(THPPlayer *player, BOOL ready) {
     OSSendMessage(&player->prepareReadyQueue, (OSMessage) ready, OS_MESSAGE_BLOCK);
 }
 
@@ -648,7 +648,7 @@ void PrepareReady(ThpPlayer *player, BOOL ready) {
  * THPPlayerSetBuffer: carves `data` (THPPlayerCalcNeedMemory bytes) into
  * the player's read, frame and audio buffers and its work area.
  */
-BOOL THPPlayerSetBuffer(ThpPlayer *player, u8 *data) {
+BOOL THPPlayerSetBuffer(THPPlayer *player, u8 *data) {
     u8 *workPtr;
     u32 ySampleSize;
     u32 uvSampleSize;
@@ -702,7 +702,7 @@ BOOL THPPlayerSetBuffer(ThpPlayer *player, u8 *data) {
  * buffers if it has audio, and 0x1000 bytes of work space. 0 if the player
  * isn't open.
  */
-u32 THPPlayerCalcNeedMemory(ThpPlayer *player) {
+u32 THPPlayerCalcNeedMemory(THPPlayer *player) {
     u32 size;
 
     if (player->isOpen) {
@@ -729,7 +729,7 @@ u32 THPPlayerCalcNeedMemory(ThpPlayer *player) {
  *
  * THPPlayerClose: closes the movie file of an open, stopped player.
  */
-BOOL THPPlayerClose(ThpPlayer *player) {
+BOOL THPPlayerClose(THPPlayer *player) {
     if (player->isOpen && player->state == THP_PLAYER_STOP) {
         player->isOpen = FALSE;
         CloseStreamBufferSlot(player->stream);
@@ -746,7 +746,7 @@ BOOL THPPlayerClose(ThpPlayer *player) {
  * THPPlayerOpen: opens the movie file `*path` and reads its header and
  * video/audio info.
  */
-BOOL THPPlayerOpen(ThpPlayer *player, char **path, BOOL onMemory) {
+BOOL THPPlayerOpen(THPPlayer *player, char **path, BOOL onMemory) {
     u32 i;
 
     if (player == NULL) {
@@ -817,7 +817,7 @@ BOOL THPPlayerOpen(ThpPlayer *player, char **path, BOOL onMemory) {
  * THPPlayerQuit: restores the AI DMA callback the player replaced and
  * frees it.
  */
-void THPPlayerQuit(ThpPlayer *player) {
+void THPPlayerQuit(THPPlayer *player) {
     if (player != NULL) {
         BOOL interrupt;
 
@@ -841,14 +841,14 @@ void THPPlayerQuit(ThpPlayer *player) {
  * without an external audio system, starts DMA from its own silent
  * buffers. Returns NULL on failure.
  */
-ThpPlayer *THPPlayerInit(s32 audioSystem) {
+THPPlayer *THPPlayerInit(s32 audioSystem) {
     BOOL interrupt;
-    ThpPlayer *player = Z_Malloc(sizeof(ThpPlayer));
+    THPPlayer *player = Z_Malloc(sizeof(THPPlayer));
 
     if (player == NULL) {
         return NULL;
     }
-    memset(player, 0, sizeof(ThpPlayer));
+    memset(player, 0, sizeof(THPPlayer));
     LCEnable();
     OSInitMessageQueue(&player->usedTextureSetQueue, player->usedTextureSetMessage, 3);
     if (THPInit() == FALSE) {

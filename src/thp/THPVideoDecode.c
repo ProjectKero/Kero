@@ -11,7 +11,7 @@
  * @note Size: 0x40
  * @note Match: 100.00% (fuzzy)
  */
-OSMessage PopDecodedTextureSet(ThpPlayer *player, s32 flags) {
+OSMessage PopDecodedTextureSet(THPPlayer *player, s32 flags) {
     OSMessage msg;
 
     if (OSReceiveMessage(&player->decodedTextureSetQueue, &msg, flags) == TRUE) {
@@ -25,18 +25,18 @@ OSMessage PopDecodedTextureSet(ThpPlayer *player, s32 flags) {
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  */
-void PushFreeTextureSet(ThpPlayer *player, OSMessage textureSet) {
+void PushFreeTextureSet(THPPlayer *player, OSMessage textureSet) {
     OSSendMessage(&player->freeTextureSetQueue, textureSet, OS_MESSAGE_NOBLOCK);
 }
 
-static inline THPTextureSet *PopFreeTextureSet(ThpPlayer *player) {
+static inline THPTextureSet *PopFreeTextureSet(THPPlayer *player) {
     OSMessage msg;
 
     OSReceiveMessage(&player->freeTextureSetQueue, &msg, OS_MESSAGE_BLOCK);
     return msg;
 }
 
-static inline void PushDecodedTextureSet(ThpPlayer *player, THPTextureSet *textureSet) {
+static inline void PushDecodedTextureSet(THPPlayer *player, THPTextureSet *textureSet) {
     OSSendMessage(&player->decodedTextureSetQueue, textureSet, OS_MESSAGE_BLOCK);
 }
 
@@ -48,7 +48,7 @@ static inline void PushDecodedTextureSet(ThpPlayer *player, THPTextureSet *textu
  * `tileOffsets` in each other's registers. Declaration order, assignment
  * order, the reference decomps' spellings and a 33k-iteration permuter
  * run on VideoDecoder all left that swap in place. */
-static inline void VideoDecode(ThpPlayer *player, THPReadBuffer *readBuffer) {
+static inline void VideoDecode(THPPlayer *player, THPReadBuffer *readBuffer) {
     u32 i;
     BOOL interrupt;
     THPTextureSet *textureSet;
@@ -94,7 +94,7 @@ static inline void VideoDecode(ThpPlayer *player, THPReadBuffer *readBuffer) {
  * audio is ahead, then decodes each frame in turn, looping or stopping
  * at the end like AudioDecoderForOnMemory.
  */
-static void *VideoDecoderForOnMemory(ThpPlayer *player) {
+static void *VideoDecoderForOnMemory(THPPlayer *player) {
     THPReadBuffer readBuffer;
     s32 readSize;
     s32 frame;
@@ -157,7 +157,7 @@ static void *VideoDecoderForOnMemory(ThpPlayer *player) {
  * decodes each frame the audio decoder (or, without audio, the read
  * thread) passes on.
  */
-static void *VideoDecoder(ThpPlayer *player) {
+static void *VideoDecoder(THPPlayer *player) {
     THPReadBuffer *readBuffer;
     BOOL interrupt;
 
@@ -192,7 +192,7 @@ static void *VideoDecoder(ThpPlayer *player) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  */
-void VideoDecodeThreadCancel(ThpPlayer *player) {
+void VideoDecodeThreadCancel(THPPlayer *player) {
     if (player->videoDecodeThreadCreated) {
         OSCancelThread(&player->videoDecodeThread);
         player->videoDecodeThreadCreated = FALSE;
@@ -204,7 +204,7 @@ void VideoDecodeThreadCancel(ThpPlayer *player) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  */
-void VideoDecodeThreadStart(ThpPlayer *player) {
+void VideoDecodeThreadStart(THPPlayer *player) {
     if (player->videoDecodeThreadCreated) {
         OSResumeThread(&player->videoDecodeThread);
     }
@@ -218,7 +218,7 @@ void VideoDecodeThreadStart(ThpPlayer *player) {
  * The sample's CreateVideoDecodeThread; the thread gets the player and
  * finds `task` (the movie data when playing from memory) in it.
  */
-BOOL CreateVideoDecodeThread(ThpPlayer *player, OSPriority priority, void *task) {
+BOOL CreateVideoDecodeThread(THPPlayer *player, OSPriority priority, void *task) {
     player->videoDecodeTask = task;
     if (!OSCreateThread(&player->videoDecodeThread,
                         task != NULL ? (void *(*)(void *)) VideoDecoderForOnMemory
