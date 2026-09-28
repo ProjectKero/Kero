@@ -241,7 +241,7 @@
 #include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
 #include "game/fn_80134AE8.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/FadeState.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/ScreenFadeOverlay.h"
@@ -5527,7 +5527,7 @@ void OpGetGrowStateProgressComplete(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * `record` is dead. Clears `g_screenFadeOverlay`'s active flag, calls
- * `AttachMessageTextureCacheEntry(g_fadeState, fn_800B9B10(5))`,
+ * `AttachMessageTextureCacheEntry(g_fadeState, GetResourceSlot(5))`,
  * `InitFadeState(g_fadeState, stack[-1], 1.5f,
  * 0.01f, 0.0f, 2.5f)`, then
  * `SetFadeStateEasing(g_fadeState, 1)`. If `g_fadeState`'s active flag came back
@@ -5537,7 +5537,7 @@ void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
-    AttachMessageTextureCacheEntry(&g_fadeState, fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, argStack[-1], 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
 

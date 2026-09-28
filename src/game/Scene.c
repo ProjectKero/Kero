@@ -68,7 +68,7 @@
 #include "game/RenderEngine.h"
 #include "game/SetVec3Fields.h"
 #include "game/FreeType3ActorExtraDataResources.h"
-#include "game/fn_800B9B20.h"
+#include "game/ResourceSlotTable.h"
 #include "game/fn_8012A53C.h"
 #include "game/ZeroSubObjectField4.h"
 #include "game/ActorEventRecord.h"
@@ -921,7 +921,7 @@ void ResetScene(void *scene) {
         if (base->trackedObj != NULL) {
             fn_8013AFD4(base->trackedObj);
         }
-        fn_800B9B20();
+        ResetResourceSlots();
 
         if (base->field0x68 != NULL) {
             GameHeapFree(base->field0x68);

@@ -17,7 +17,6 @@
 #include "game/LanguageSelectMenuDraw.h"
 #include "game/InitMusicStreamStateThunk.h"
 #include "game/UpdateCardBootLoad.h"
-#include "game/InitResourceSlotTable.h"
 #include "game/SetGameLanguage.h"
 #include "game/GetLanguage.h"
 #include "game/StartBootFinalLoadFade.h"

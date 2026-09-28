@@ -3,7 +3,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/GameHeap.h"
 #include "game/GameState.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/PlayUISound.h"
 #include "game/TextureCacheEntry.h"
 
@@ -346,7 +346,7 @@ PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void) {
                     mgr->records[i].lineHeight = 0x20;
                 }
                 mgr->records[i].font = 0;
-                mgr->records[i].resourceSlot = fn_800B9B10(0);
+                mgr->records[i].resourceSlot = GetResourceSlot(0);
                 return &mgr->records[i];
             }
         }

@@ -1439,12 +1439,7 @@ config.libs = [
             Object(NonMatching, "game/TestPointInsideConvexFaceRegion.c"),  # 7th function landed from the same unclaimed cluster - convex-region point-containment test over the same per-level variable-length-record list as fn_800B2F74.c/fn_800B3C44.c. 66/328 bytes, logic+control-flow confirmed, residual is scalar-vs-auto-vectorized codegen + missing ctr-loop.
             Object(Matching, "game/QueryCollisionTreeRange.c"),
             Object(Matching, "game/TextureCacheFade.c"),
-            Object(Matching, "game/GetIndirectArrayField0x8.c"),
-            Object(Matching, "game/fn_800B9AAC.c"),
-            Object(Matching, "game/fn_800B9AEC.c"),
-            Object(Matching, "game/GetStride0xCArrayElementAddress.c"),
-            Object(Matching, "game/fn_800B9B20.c"),
-            Object(Matching, "game/InitResourceSlotTable.c"),
+            Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
             Object(NonMatching, "game/DrawTextGlyphs.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/SetVec3.c"),

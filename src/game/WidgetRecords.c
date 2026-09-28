@@ -41,7 +41,7 @@
 #include "game/StrokePlayHud.h"
 #include "game/SetSlotOption.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
 
 #if defined(__MWERKS__)
@@ -1143,7 +1143,7 @@ WidgetRecordManager *ResetResourceRecordManager(s32 count) {
     if (result != NULL) {
         memset(result, 0, size);
         result->count = count;
-        result->resourceSlot = fn_800B9B10(0);
+        result->resourceSlot = GetResourceSlot(0);
         g_widgetRecordManager = result;
     }
 

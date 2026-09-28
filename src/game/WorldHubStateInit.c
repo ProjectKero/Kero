@@ -12,7 +12,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/ResetScene.h"
 #include "game/SetTaskManagerSlot.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/GameHeap.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GetTextureCacheSlot.h"
@@ -35,8 +35,6 @@
 #include "game/fn_80043F9C.h"
 #include "game/fn_800B0888.h"
 #include "game/SnapActorToGroundHeight.h"
-#include "game/fn_800B9AAC.h"
-#include "game/fn_800B9AEC.h"
 #include "game/ResolvedCourseHandle.h"
 
 #include "game/ScreenFadeOverlay.h"
@@ -54,7 +52,6 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
 /* real 5-arg signature confirmed via game/CharacterSelectState.c's own direct call site */
 /* game/LevelStateStrokePlay.c/game/LevelStateAttractMode.c's own local/* real signature, game/fn_800ABFE0.c (no shared header) - forwards (b,c) to AllocRenderSlotFromKey, finishes via SwitchAnimChannel on success */
 /* still-unclaimed neighbor, real 2-arg signature confirmed via this file's own 3 call sites */
-/* game/FlushActorMarkerQueue.c's own/* game/FlushActorMarkerQueue.c's own/* GetStride0xCArrayElementAddress */
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
@@ -123,7 +120,7 @@ void InitWorldHubState(void) {
     s32 i;
 
     ResetScene(scene);
-    SetTaskManagerSlot(0, fn_800B9B10(1));
+    SetTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
@@ -327,14 +324,14 @@ void InitWorldHubState(void) {
     g_levelTransitionParams.mode1 = 0xff;
     g_levelTransitionParams.flags = 0;
 
-    if (!fn_800B9AEC(8)) {
-        fn_800B9AAC(8);
+    if (!IsResourceSlotLoaded(8)) {
+        LoadResourceSlot(8);
     }
 
     SetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
     SetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
 
-    AttachMessageTextureCacheEntry(&g_fadeState, fn_800B9B10(5));
+    AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);
     SetFadeStateEasing(&g_fadeState, 1);
     g_frameTimeNeedsReset = 1;

@@ -10,7 +10,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/Message.h"
 #include "game/MessageChannelParams.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/TextureCacheEntry.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
@@ -51,8 +51,8 @@ typedef struct {
  *  2. Up to 8 "recent throw" marker icons (an 8-entry function-pointer
  *     table read from `&lbl_8016BE78+0x420`, called per marker with
  *     `(ctx, ctx+i*0x20+0x828, targetX, targetY, lbl_8029DF10)`) - twice,
- *     with 2 different bound textures (`fn_800B9B10(4)` then
- *     `fn_800B9B10(3)`), presumably a 2-layer icon (background+overlay).
+ *     with 2 different bound textures (`GetResourceSlot(4)` then
+ *     `GetResourceSlot(3)`), presumably a 2-layer icon (background+overlay).
  *  3. Per-throw-slot outcome icons for the active player's own 5-entry
  *     throw-outcome array (`g_levelData + activePlayer*0xA0 + 0x14 +
  *     slot`, the SAME `+0x71` outcome-code array fn_80069BE0 reads/writes
@@ -104,9 +104,9 @@ typedef struct {
  *      reference (+0x2E0/+0x400/+0x410/+0x420/bare), not recomputed
  *      fresh each time - a large-function base-address-hoist case (see
  *      kero_register_tiebreak_playbook).
- *   4) `fn_800B9B10(4)`/`fn_800B9B10(3)`/`fn_800B9B10(6)` are each
+ *   4) `GetResourceSlot(4)`/`GetResourceSlot(3)`/`GetResourceSlot(6)` are each
  *      called ONCE and their result cached across every use (including,
- *      for `fn_800B9B10(6)`, reuse INSIDE a loop rather than one call
+ *      for `GetResourceSlot(6)`, reuse INSIDE a loop rather than one call
  *      per iteration) - the first cut called each 2-3x independently.
  *   5) The "recent throw marker" table at atlas+0x420 is a real
  *      8-byte-stride array-of-struct (`ThrowMarkerEntry`) with the
@@ -190,12 +190,12 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetSlotOption(1, SLOT_OPTION_COLOR_PRESET, 1);
     SetSlotOption(1, SLOT_OPTION_ALPHA_PRESET, 1);
 
-    /* Retail calls fn_800B9B10(4) ONCE and caches the result across all
+    /* Retail calls GetResourceSlot(4) ONCE and caches the result across all
      * 3 uses here (confirmed via ground-truth disasm: cached in r28,
      * reused for the LoadTextureCacheEntry arg and the BindTextTexture arg) - not
      * 3 independent calls. */
     {
-        TextureCacheEntry *slot4 = fn_800B9B10(4);
+        TextureCacheEntry *slot4 = GetResourceSlot(4);
         if (slot4->handle == -1) {
             LoadTextureCacheEntry(slot4, 1, 0x430);
         }
@@ -227,7 +227,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     }
 
     {
-        TextureCacheEntry *slot3 = fn_800B9B10(3);
+        TextureCacheEntry *slot3 = GetResourceSlot(3);
         if (slot3->handle == -1) {
             LoadTextureCacheEntry(slot3, 1, 0x430);
         }
@@ -253,12 +253,12 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         }
     }
 
-    /* Retail calls fn_800B9B10(6) ONCE (cached across the setup check
+    /* Retail calls GetResourceSlot(6) ONCE (cached across the setup check
      * AND every loop-body BindTextTexture below), not once per loop
-     * iteration - same single-cache pattern as the fn_800B9B10(4)/(3)
+     * iteration - same single-cache pattern as the GetResourceSlot(4)/(3)
      * fix above, confirmed via ground-truth disasm. */
     {
-        TextureCacheEntry *slot6 = fn_800B9B10(6);
+        TextureCacheEntry *slot6 = GetResourceSlot(6);
         if (slot6->handle == -1) {
             LoadTextureCacheEntry(slot6, 1, 0x430);
         }
@@ -409,7 +409,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     }
     }
 
-    entry = fn_800B9B10(3);
+    entry = GetResourceSlot(3);
     EnableBlendingA();
     BindTextTexture(entry->boundIndex);
     SetChannelParams(0, 0xF, 0, 0, 0, 1);

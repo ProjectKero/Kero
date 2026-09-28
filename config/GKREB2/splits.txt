@@ -1902,23 +1902,8 @@ game/TextureCacheFade.c:
 	.text       start:0x800B98D8 end:0x800B9A98
 	.sdata2     start:0x8029ED90 end:0x8029EDA0
 
-game/GetIndirectArrayField0x8.c:
-	.text       start:0x800B9A98 end:0x800B9AAC
-
-game/fn_800B9AAC.c:
-	.text       start:0x800B9AAC end:0x800B9AEC
-
-game/fn_800B9AEC.c:
-	.text       start:0x800B9AEC end:0x800B9B10
-
-game/GetStride0xCArrayElementAddress.c:
-	.text       start:0x800B9B10 end:0x800B9B20
-
-game/fn_800B9B20.c:
-	.text       start:0x800B9B20 end:0x800B9B84
-
-game/InitResourceSlotTable.c:
-	.text       start:0x800B9B84 end:0x800B9C20
+game/ResourceSlotTable.c:
+	.text       start:0x800B9A98 end:0x800B9C20
 
 game/NopCluster_800B9C20.c:
 	.text       start:0x800B9C20 end:0x800B9C2C

@@ -16,7 +16,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/ResetScene.h"
 #include "game/MTRandom.h"
 #include "game/SetupHelpPopupWidget.h"
@@ -116,10 +116,10 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
  *
  * NonMatching first-cut, ported via this project's m2c pipeline against
  * ground-truth disasm then hand-cleaned: fixed 3 real m2c call-arg
- * misattributions - fn_800B9B10's bogus 2nd argument (real 1-arg signature,
- * include/game/GetStride0xCArrayElementAddress.h - the 2nd "argument" m2c
+ * misattributions - GetResourceSlot's bogus 2nd argument (real 1-arg signature,
+ * include/game/ResourceSlotTable.h - the 2nd "argument" m2c
  * picked up is really `SetupHelpPopupWidget`'s own literal `-1` 2nd
- * arg, loaded into r4 AFTER the fn_800B9B10 call), fn_800BA768's bogus
+ * arg, loaded into r4 AFTER the GetResourceSlot call), fn_800BA768's bogus
  * return-value-as-argument shape (real `void` return, include/game/
  * sweep/fn_800BA768.h - see this file's own GetLanguage extern
  * comment above for how retail's real "no r3 reload between these 2 calls"
@@ -150,7 +150,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
  * `mr` register copy retail doesn't have; (3) the `kind = mode==0 ? 1 : 2`
  * ternary compiles to a compare+select rather than retail's real
  * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
- * the fn_800B9B10 call; (4) the tail `g_fadeState[0] != 0` check compiles
+ * the GetResourceSlot call; (4) the tail `g_fadeState[0] != 0` check compiles
  * as a plain `lbz` here vs retail's `lbzu` (address-post-increment) form -
  * same documented addressing-mode class already flagged in include/game/
  * DrawScreenFadeOverlay.h. None chased further this pass. Closed one
@@ -223,7 +223,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->showHelpOverlay != 0) {
             if (M2C_FIELD(item, void **, 0x18) == NULL) {
                 s32 kind = (item->mode == 0) ? 1 : 2;
-                TextureCacheEntry *resourceSlot = fn_800B9B10(9);
+                TextureCacheEntry *resourceSlot = GetResourceSlot(9);
 
                 M2C_FIELD(item, void **, 0x18) = SetupHelpPopupWidget(kind, -1, resourceSlot);
             }

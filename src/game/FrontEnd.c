@@ -35,7 +35,6 @@
 #include "game/StereoMonoModeThunk.h"
 #include "game/GameSystem.h"
 #include "game/FrontEndState.h"
-#include "game/InitResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -51,7 +50,6 @@
 #include "game/LanguageSelectMenuDraw.h"
 #include "game/InitTextRenderState.h"
 #include "game/SoundOptionsMenuDraw.h"
-#include "game/GetStride0xCArrayElementAddress.h"
 #include "game/SinPoly.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/DrawActiveWidgetRecords.h"
@@ -1844,7 +1842,7 @@ void UpdateFrontEndState(s32 tickCount) {
             if (item->xHeld != 0) {
                 if (item->helpOverlayHandle == NULL) {
                     s32 mask = (phase == FRONT_END_PHASE_OPTIONS_MENU) ? 6 : 0;
-                    item->helpOverlayHandle = SetupHelpPopupWidget(mask, -1, fn_800B9B10(9));
+                    item->helpOverlayHandle = SetupHelpPopupWidget(mask, -1, GetResourceSlot(9));
                 }
             } else if (item->helpOverlayHandle != NULL) {
                 ReleasePadTriggerPopupRecord(item->helpOverlayHandle);

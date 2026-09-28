@@ -3,7 +3,7 @@
 #include <dolphin/pad.h>
 #include "game/WorldHubState.h"
 #include "game/GameSystem.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -30,7 +30,7 @@
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-1 handler (lbl_8016850C[3+1]) -
  * was fn_800463D4. One-time phase-entry setup opens a 4-line hint/message
- * box widget via `SetupHelpPopupWidget(7, 0, fn_800B9B10(9))` (kind 7: see
+ * box widget via `SetupHelpPopupWidget(7, 0, GetResourceSlot(9))` (kind 7: see
  * game/SetupHelpPopupWidget.c's own already-decompiled kind switch - box position
  * (0x62,0x7C), 4-line per-language `lbl_80169E40` hint table) into
  * `state->activePopupWidget`, matching this same file's 2 siblings
@@ -76,7 +76,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 actorFieldC = (s32) g_scene->activeView;
 
     if (state->phaseEntered == 0) {
-        state->activePopupWidget = SetupHelpPopupWidget(7, 0, fn_800B9B10(9));
+        state->activePopupWidget = SetupHelpPopupWidget(7, 0, GetResourceSlot(9));
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         state->phaseEntered = 1;
     }

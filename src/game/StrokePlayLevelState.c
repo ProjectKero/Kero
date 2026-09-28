@@ -71,7 +71,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/AllocScaleRecord.h"
@@ -870,7 +870,7 @@ void InitLevelStateStrokePlay(void) {
     ctx[0] = 0;
 
     ResetScene(scene);
-    SetTaskManagerSlot(0, fn_800B9B10(1));
+    SetTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

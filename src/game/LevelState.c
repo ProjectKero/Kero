@@ -9,7 +9,7 @@
 #include "game/GameHeap.h"
 #include "game/Message.h"
 #include "game/SaveSlotState.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ScaleRecord.h"
@@ -78,7 +78,7 @@ void InitLevelState(void) {
     AlignedColor4f colorEnd;
 
     ResetScene(g_scene);
-    SetTaskManagerSlot(0, fn_800B9B10(1));
+    SetTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

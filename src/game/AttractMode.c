@@ -145,7 +145,7 @@
 #include "game/AllocActor.h"
 #include "game/fn_800AD458.h"
 #include "game/SetTaskManagerSlot.h"
-#include "game/GetStride0xCArrayElementAddress.h"
+#include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AllocScaleRecord.h"
@@ -3181,7 +3181,7 @@ void InitLevelStateAttractMode(void) {
 
     ResetScene(scene);
     lbl_8029C158 = kRoundDataField0x3CZero;
-    SetTaskManagerSlot(0, fn_800B9B10(1));
+    SetTaskManagerSlot(0, GetResourceSlot(1));
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();

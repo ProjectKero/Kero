@@ -6,9 +6,7 @@
 #include "game/IndexedElementArray.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawActorMarkerGeometry.h"
-#include "game/GetIndirectArrayField0x8.h"
-#include "game/fn_800B9AAC.h"
-#include "game/fn_800B9AEC.h"
+#include "game/ResourceSlotTable.h"
 #include "game/Scene.h"
 
 extern const f32 lbl_8029ED20;
@@ -27,10 +25,10 @@ extern const f32 lbl_8029ED20;
  *    (`CreateIndexedElementArray(4, 0x200, 0x100)`; freed by
  *    ResetActorMarkerQueue).
  * 2. Ensures message-texture resource slot 7 is loaded
- *    (`fn_800B9AEC(7)` / `fn_800B9AAC(7)`).
+ *    (`IsResourceSlotLoaded(7)` / `LoadResourceSlot(7)`).
  * 3. While `record.unk8` still holds the -1 sentinel, caches the
  *    texture-cache slot's item index into it via
- *    `GetTextureCacheSlot(texBindingCache, GetIndirectArrayField0x8(7))`.
+ *    `GetTextureCacheSlot(texBindingCache, GetResourceSlotBinding(7))`.
  * 4. Resets the embedded render list via `fn_8013069C`.
  * 5. Walks the queued node pointers at +0x58, picking a per-node
  *    `scale`:
@@ -56,15 +54,15 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
             queue->vertexArray = CreateIndexedElementArray(4, 0x200, 0x100);
         }
 
-        if (fn_800B9AEC(7) == 0) {
-            fn_800B9AAC(7);
+        if (IsResourceSlotLoaded(7) == 0) {
+            LoadResourceSlot(7);
         }
 
         if (queue->record.unk8 < 0) {
             DrawItemList *list;
 
             base = g_renderState.texBindingCache;
-            list = GetTextureCacheSlot(base, GetIndirectArrayField0x8(7));
+            list = GetTextureCacheSlot(base, GetResourceSlotBinding(7));
 
             queue->record.unk8 = list->items->unk8;
         }
