@@ -27,7 +27,7 @@ static inline s32 GetStrokePlayHudTextureId(void) {
 /**
  * @note Address: 0x80098A78
  * @note Size: 0x148
- * @note Match: 95.67% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * What DrawActiveWidgetRecords draws instead in Stroke Play: every active
  * record with a glyph buffer and without flags bit 0x4 gets the Stroke
@@ -36,17 +36,12 @@ static inline s32 GetStrokePlayHudTextureId(void) {
  * flags bit 0x4000 is set - and then its text (DrawStrokePlayWidgetText).
  * Unlike the normal draw there is no open/close scaling and no per-record
  * position: the panel sits at a fixed place on screen.
- *
- * NonMatching: retail keeps the record cursor in its own register (a
- * `mr` copy of `mgr`); this build reuses `mgr`'s, shifting every saved
- * register. A permuter run reached 100% only with an inert
- * `if ((mgr && mgr) && mgr) {}` ahead of the null check, not landed.
  */
 void DrawStrokePlayWidgetRecords(void) {
     s32 textureId = GetStrokePlayHudTextureId();
-    WidgetRecordManager *mgr = g_widgetRecordManager;
+    WidgetRecordManager *mgr;
 
-    if (mgr != NULL) {
+    if ((mgr = g_widgetRecordManager) != NULL) {
         s32 i;
         s32 mask = mgr->activeMask;
 

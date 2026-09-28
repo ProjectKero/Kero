@@ -389,6 +389,11 @@ void ReleaseAllPadTriggerPopupRecords(void) {
     }
 }
 
+/* `tex`'s text-texture binding, as BindTextTexture takes it. */
+static inline s32 GetTextureCacheBoundIndex(TextureCacheEntry *tex) {
+    return tex->boundIndex;
+}
+
 /**
  * @note Address: 0x800BC8B8
  * @note Size: 0xE0
@@ -398,16 +403,15 @@ void ReleaseAllPadTriggerPopupRecords(void) {
  * 0x10 hands the draw to the callback and it reports it drew. Retail
  * reads the slot's texture even when the slot is NULL.
  *
- * NonMatching: the manager pointer doubles as the record cursor, where
- * retail copies it into a separate register, so the mask, bit and texture
- * land in different callee-saved registers.
+ * The texture read goes through GetTextureCacheBoundIndex; retail's
+ * register use shows the accessor (the texture shares the bit's register).
  */
 void DrawActivePadTriggerPopupRecords(void) {
-    PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
+    PadTriggerPopupManager *mgr;
 
-    if (mgr != NULL) {
-        s32 localMask = mgr->activeMask;
+    if ((mgr = g_padTriggerPopupManager) != NULL) {
         s32 i = 0;
+        s32 localMask = mgr->activeMask;
 
         while (localMask != 0) {
             s32 bit = 1 << i;
@@ -420,7 +424,7 @@ void DrawActivePadTriggerPopupRecords(void) {
                     LoadTextureCacheEntry(slot, 1, 0x430);
                 }
                 localMask &= ~bit;
-                texture = slot->boundIndex;
+                texture = GetTextureCacheBoundIndex(slot);
                 if (!(mgr->records[i].flags2 & 0x10)
                     || mgr->records[i].callback(&mgr->records[i], 3, texture) == 0) {
                     lbl_8029BDC0[mgr->records[i].kind](&mgr->records[i], texture, mgr->records[i].openness);
@@ -437,14 +441,11 @@ void DrawActivePadTriggerPopupRecords(void) {
  *
  * Runs one frame of every active popup and retires each one that has
  * finished closing (flags bit 0x10).
- *
- * NonMatching: the manager pointer and the cleared-bit mask swap r28 and
- * r29.
  */
 void UpdateActivePadTriggerPopupRecords(s32 buttons, f32 dt) {
-    PadTriggerPopupManager *mgr = g_padTriggerPopupManager;
+    PadTriggerPopupManager *mgr;
 
-    if (mgr != NULL) {
+    if ((mgr = g_padTriggerPopupManager) != NULL) {
         s32 i;
         s32 mask = mgr->activeMask;
 

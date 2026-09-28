@@ -1074,7 +1074,7 @@ static inline void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u
 /**
  * @note Address: 0x800BB594
  * @note Size: 0x1F4
- * @note Match: 99.08% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Ticks every active widget record by `dt`:
  *   - with flags2 bit 0x8, `tickFn(record, 2, dt bits)` may take over
@@ -1087,14 +1087,11 @@ static inline void UpdateWidgetRecord(WidgetRecord *record, s32 flags, f32 dt, u
  *     record has text, advances the typewriter (AdvanceMessageTypewriter),
  *     first setting flags bit 0x2 when `flags & 0x240` is set and flags
  *     bit 0x4000 is clear.
- *
- * NonMatching: retail walks the records with a copy of `mgr` (`mr`)
- * instead of `mgr`'s own register.
  */
 void UpdateActiveWidgetRecords(s32 flags, f32 dt) {
-    WidgetRecordManager *mgr = g_widgetRecordManager;
+    WidgetRecordManager *mgr;
 
-    if (mgr != NULL) {
+    if ((mgr = g_widgetRecordManager) != NULL) {
         u32 revealAll = flags & 0x240;
         s32 i;
         s32 mask = mgr->activeMask;
