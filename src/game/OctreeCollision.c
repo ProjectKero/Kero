@@ -469,8 +469,8 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
  * through GQR6, which fn_800C98C0 sets up). Returns the vertex count
  * written to `out`.
  *
- * NonMatching: register numbering, plus retail loading the 0.0 before
- * plane->d at entry.
+ * NonMatching: register numbering, and retail loads the 0.0 before
+ * plane->d at entry (2 instructions).
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
     ClipVertex *cur = &in[count - 1];
@@ -481,10 +481,13 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 
     for (i = 0; i < count; i++, in++) {
         ClipVertex *prev = cur;
-        f32 dist = DotVec(&in->pos, &plane->normal);
-        BOOL inside = plane->d + dist >= lbl_8029F120;
+        f32 dist;
+        BOOL inside;
 
         cur = in;
+        dist = DotVec(&cur->pos, &plane->normal);
+        inside = plane->d + dist >= lbl_8029F120;
+
         if (insidePrev) {
             *out++ = *prev;
             outCount++;
