@@ -6,7 +6,12 @@ each entry a TexImageDesc + pixels) and every .db file's texture section
 + pixels, each record's own +8 field its pixel byte size) are decoded
 to PNG under build/assets/png/<file>/.
 
+Audio: every .adp stream (Nintendo DVD-streaming ADPCM, 32-byte blocks of
+two predictor/shift headers + 28 bytes of 4-bit stereo samples) is decoded
+to a 48 kHz stereo WAV under build/assets/wav/.
+
 usage: python tools/asset_dump.py textures [name ...]
+       python tools/asset_dump.py audio [name ...]
 """
 import os
 import struct
@@ -173,10 +178,56 @@ def textures(names):
         print('%-20s %3d textures%s' % (name, len(tags), '  (%d skipped)' % skipped if skipped else ''))
 
 
+def adp_sample(nibble, header, hist):
+    """One sample of Nintendo's DVD-streaming ADPCM (the GameCube AI stream
+    format), updating `hist` = [hist1, hist2] in place."""
+    filt = header >> 4
+    if filt == 1:
+        pred = hist[0] * 0x3C
+    elif filt == 2:
+        pred = hist[0] * 0x73 - hist[1] * 0x34
+    elif filt == 3:
+        pred = hist[0] * 0x62 - hist[1] * 0x37
+    else:
+        pred = 0
+    pred = max(-0x200000, min(0x1FFFFF, (pred + 0x20) >> 6))
+    signed = nibble - 16 if nibble & 8 else nibble
+    cur = ((signed << 12) >> (header & 0xF) << 6) + pred
+    hist[1], hist[0] = hist[0], cur
+    return max(-0x8000, min(0x7FFF, cur >> 6))
+
+
+def adp_to_wav(src, dst, rate=48000):
+    import wave
+    data = open(src, 'rb').read()
+    left_hist, right_hist = [0, 0], [0, 0]
+    out = bytearray()
+    for off in range(0, len(data) - 31, 32):
+        hl, hr = data[off], data[off + 1]
+        for b in data[off + 4:off + 32]:
+            out += struct.pack('<hh', adp_sample(b & 0xF, hl, left_hist), adp_sample(b >> 4, hr, right_hist))
+    with wave.open(dst, 'wb') as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(out))
+    return len(out) // 4 / rate
+
+
+def audio(names):
+    out_dir = os.path.join(ASSETS, 'wav')
+    os.makedirs(out_dir, exist_ok=True)
+    for f in sorted(os.listdir(ASSETS)):
+        if not f.endswith('.adp') or (names and f[:-4] not in names):
+            continue
+        secs = adp_to_wav(os.path.join(ASSETS, f), os.path.join(out_dir, f[:-4] + '.wav'))
+        print('%-24s %6.1f s' % (f, secs))
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] != 'textures':
+    if len(sys.argv) < 2 or sys.argv[1] not in ('textures', 'audio'):
         sys.exit(__doc__)
-    textures(sys.argv[2:])
+    (textures if sys.argv[1] == 'textures' else audio)(sys.argv[2:])
 
 
 if __name__ == '__main__':
