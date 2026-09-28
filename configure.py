@@ -1350,7 +1350,7 @@ config.libs = [
             Object(NonMatching, "game/sweep/sweep_8009B8C4.c"),  # 13-entry table entry 4 (0-based): twin of sweep_8009BC80's config+completion-poll shape, plus a search+registration substate - see the file's own comment.
             Object(Matching, "game/sweep/sweep_8009BC80.c"),
             Object(Matching, "game/sweep/sweep_8009BF64.c"),
-            Object(NonMatching, "game/sweep/sweep_8009C1A4.c"),  # 13-entry table entry 10 (0-based): sibling of entry 11, larger residual prologue register-allocation gap - see the file's own comment.
+            Object(Matching, "game/sweep/sweep_8009C1A4.c"),
             Object(Matching, "game/ShowSaveScreenMessage.c"),
             Object(Matching, "game/sweep/sweep_8009C48C.c"),
             Object(NonMatching, "game/sweep/sweep_8009C960.c"),  # 13-entry table entry 2 (0-based): scans candidate save-file records for "RibbitKing", validates via CRC32, checks save-slot "KD" magic words - see the file's own comment.

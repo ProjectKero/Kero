@@ -11,7 +11,7 @@
 #include "game/GetConfigFields0x38To0x64.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/sweep_data/sweep_data_80143640.h"
-#include <dolphin/card.h>
+#include "game/ProbeCardStatus.h"
 #include <string.h>
 
 
@@ -34,8 +34,6 @@
  */
 s32 fn_8009B8C4(SaveSlotSelectState *state) {
     s32 answer;
-    s32 sectorSize;
-    s32 memSize;
     s32 i;
     s32 result;
     s32 cardStatus;
@@ -61,26 +59,7 @@ s32 fn_8009B8C4(SaveSlotSelectState *state) {
         state->subStep = 1;
         break;
     case 1:
-        switch (CARDProbeEx(0, &memSize, &sectorSize)) {
-        case -1:
-            cardStatus = 0;
-            break;
-        case -128:
-        case -3:
-            cardStatus = 3;
-            break;
-        case -2:
-            cardStatus = 2;
-            break;
-        case 0:
-            cardStatus = 1;
-            state->cardMemSize[0] = memSize;
-            state->cardSectorSize[0] = sectorSize;
-            break;
-        default:
-            cardStatus = 0;
-            break;
-        }
+        cardStatus = ClassifyCardProbe(state, 0);
         if (cardStatus >= 2 || cardStatus < 0) {
             result = 0;
         }
