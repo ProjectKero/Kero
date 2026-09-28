@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8013B4D0
  * @note Size: 0xF4
- * @note Match: 71.79% (fuzzy)
+ * @note Match: 84.39% (fuzzy)
  *
  * Same hash/bucket-array/chain-walk shape as game/LookupRenderSlotKeyRecordSlow.c (see its
  * own comment for the hash formula and bit-extraction idiom), but over a

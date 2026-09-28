@@ -90,7 +90,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 74.31% (fuzzy)
+ * @note Match: 75.67% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on

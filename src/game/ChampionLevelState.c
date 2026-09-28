@@ -221,7 +221,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 79.07% (fuzzy)
+ * @note Match: 78.83% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -677,7 +677,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 81.04% (fuzzy)
+ * @note Match: 81.01% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in

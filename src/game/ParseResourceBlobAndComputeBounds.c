@@ -39,7 +39,7 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
 /**
  * @note Address: 0x8013B5C4
  * @note Size: 0x29C
- * @note Match: 93.61% (fuzzy)
+ * @note Match: 94.19% (fuzzy)
  *
  * first-time decompile. Sibling of game/InsertRenderSlotKeyRecordSlow.c/game/InsertRenderSlotKeyRecordFast.c
  * (same string-keyed hash-table cluster feeding game/AllocRenderSlotFromKey.c),

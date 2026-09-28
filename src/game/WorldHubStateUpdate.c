@@ -44,7 +44,7 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 56.43% (fuzzy)
+ * @note Match: 55.77% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s real per-frame update. Structurally a
  * close sibling of game/CharacterSelectState.c's own

@@ -20,7 +20,7 @@
 /**
  * @note Address: 0x800A150C
  * @note Size: 0x36C
- * @note Match: 96.50% (fuzzy)
+ * @note Match: 95.48% (fuzzy)
  *
  * NonMatching: hoisting `shapeTable`'s own declaration above its
  * sibling `GameHeapAlloc` call (matching retail's real load-before-

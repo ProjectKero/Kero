@@ -3478,7 +3478,7 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
- * @note Match: 88.15% (fuzzy)
+ * @note Match: 89.66% (fuzzy)
  *
  * Entry 54 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via

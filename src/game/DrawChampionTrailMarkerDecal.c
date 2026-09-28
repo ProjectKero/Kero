@@ -34,7 +34,7 @@ extern const f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2
 /**
  * @note Address: 0x8004E574
  * @note Size: 0x51C
- * @note Match: 55.09% (fuzzy)
+ * @note Match: 55.62% (fuzzy)
  *
  * Champion mode's per-frame "trail marker" decal draw helper - the OTHER
  * paired-single GX callee of game/LevelStateUpdate.c's own UpdateLevelState

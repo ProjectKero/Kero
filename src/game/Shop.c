@@ -1187,7 +1187,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
 /**
  * @note Address: 0x80065680
  * @note Size: 0xC9C
- * @note Match: 88.61% (fuzzy)
+ * @note Match: 98.39% (fuzzy)
  *
  * The Shop screen's (game state 5) second per-frame draw helper - called
  * from UpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`

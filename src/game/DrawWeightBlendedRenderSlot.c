@@ -30,7 +30,7 @@
 /**
  * @note Address: 0x8005435C
  * @note Size: 0xCB4
- * @note Match: 91.17% (fuzzy)
+ * @note Match: 90.74% (fuzzy)
  *
  * Real slot pointer `slot = *(void **) (ctx + 0x74)` (same ctx+0x74
  * pattern as game/RenderSlotMotion.c/game/RenderSlotFlags.c). Binds a

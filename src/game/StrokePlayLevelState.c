@@ -205,7 +205,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
 /**
  * @note Address: 0x80093D60
  * @note Size: 0x690
- * @note Match: 83.04% (fuzzy)
+ * @note Match: 83.06% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `update` - structurally the
  * CLOSEST match anywhere in the project to Champion mode's own real

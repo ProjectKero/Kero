@@ -43,7 +43,7 @@ extern const f32 lbl_8029D4F4;
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 87.82% (fuzzy)
+ * @note Match: 88.96% (fuzzy)
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):

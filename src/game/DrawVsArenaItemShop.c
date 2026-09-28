@@ -53,7 +53,7 @@ static void *GetRenderSlotIcon(void *renderSlot) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 66.19% (fuzzy)
+ * @note Match: 67.07% (fuzzy)
  *
  * Draws the GET READY item-shop screen for one player of
  * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,

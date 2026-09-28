@@ -85,7 +85,7 @@ extern const f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 73.89% (fuzzy)
+ * @note Match: 73.93% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole

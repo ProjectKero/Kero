@@ -66,7 +66,7 @@ extern f32 lbl_8029DBC8;
 /**
  * @note Address: 0x8005DD34
  * @note Size: 0x3A8
- * @note Match: 84.16% (fuzzy)
+ * @note Match: 90.61% (fuzzy)
  *
  * Picwick's own (game state 4) real top-level per-frame DRAW dispatcher -
  * called once per frame from game/PicwickState_2.c's UpdatePicwickState

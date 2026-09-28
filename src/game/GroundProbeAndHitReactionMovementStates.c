@@ -163,7 +163,7 @@ extern void *g_currentSaveSlot;
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 45.78% (fuzzy)
+ * @note Match: 45.82% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -568,7 +568,7 @@ block_56b:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 80.14% (fuzzy)
+ * @note Match: 80.23% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that

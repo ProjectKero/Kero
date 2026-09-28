@@ -8,7 +8,7 @@
 /**
  * @note Address: 0x8013B860
  * @note Size: 0x108
- * @note Match: 74.26% (fuzzy)
+ * @note Match: 71.30% (fuzzy)
  *
  * Inserts a new entry into the same string-keyed hash table game/
  * LookupRenderSlotKeyRecordSlow.c looks up. `mgrSub` embeds a fixed-capacity bump-allocated

@@ -232,7 +232,7 @@ void UpdateResultsState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
- * @note Match: 99.88% (fuzzy)
+ * @note Match: 99.52% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
  * UNLOCK bookkeeping (course-completion counters, sound-test/gallery
@@ -549,7 +549,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 74.17% (fuzzy)
+ * @note Match: 73.31% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/

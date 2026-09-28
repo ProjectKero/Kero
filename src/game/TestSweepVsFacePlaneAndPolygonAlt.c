@@ -15,7 +15,7 @@ extern const f32 kSegmentIntersectZero; /* 0.0f */
 /**
  * @note Address: 0x800B3D4C
  * @note Size: 0x244
- * @note Match: 90.74% (fuzzy)
+ * @note Match: 89.36% (fuzzy)
  *
  * Called once per face-record by game/fn_800B3C44.c's loop as
  * `TestSweepVsFacePlaneAndPolygonAlt(record, header, arrBase, normalPtr)` (fn_800B3C44's own

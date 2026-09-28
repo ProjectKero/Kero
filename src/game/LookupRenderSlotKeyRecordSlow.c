@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8013B410
  * @note Size: 0xC0
- * @note Match: 69.21% (fuzzy)
+ * @note Match: 80.17% (fuzzy)
  *
  * Hash-bucket lookup: hashes `key` (a 4-char string/FourCC-shaped key,
  * confirmed to be dereferenced as `const char *` here and fed straight

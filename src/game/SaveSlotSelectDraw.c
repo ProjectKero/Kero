@@ -111,7 +111,7 @@ static void DrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
 /**
  * @note Address: 0x8009AA44
  * @note Size: 0x5B8
- * @note Match: 67.46% (fuzzy)
+ * @note Match: 67.61% (fuzzy)
  *
  * The real "PLAY WHICH GAME?" save-slot-select screen's own draw/update
  * routine - CONFIRMED (not just named by convention) via this function's
