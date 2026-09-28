@@ -173,6 +173,9 @@ s32 SubmitCardFormatJob(s32 channel) {
  * read/write jobs it doesn't snapshot GetCardXferred().
  *
  * Residual: the `li` for 0 is scheduled after the one for the opcode.
+ * Retail's order comes out byte-exact when a second local carries the 0
+ * (`zero = result = 0; ...; arg1 = zero;`), but nothing explains why the
+ * source would have that copy, so it isn't used here.
  */
 s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
     s32 result;
