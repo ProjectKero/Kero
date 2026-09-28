@@ -1517,14 +1517,7 @@ config.libs = [
             Object(Matching, "game/AppendTableEntry8.c"),
             Object(Matching, "game/fn_8012A53C.c"),
             Object(Matching, "game/AllocCountedWordArray.c"),
-            Object(NonMatching, "game/AnimChannelEvaluate.c"),  # EvaluateAnimChannel is a scalar rewrite of paired-single code
-            Object(Matching, "game/FreeAnimSkeleton.c"),
-            Object(Matching, "game/GetAnimChannelDuration.c"),
-            Object(NonMatching, "game/SampleAnimBoneTrack.c"),
-            Object(NonMatching, "game/SampleAnimBoneTree.c"),
-            Object(Matching, "game/sweep/sweep_8012B5A8.c"),
-            Object(Matching, "game/GetIndirectArrayWord.c"),
-            Object(NonMatching, "game/FindThresholdBucket.c"),  # fn_8012B5C0 (0x8012B5C0, size 0x44): first-time decompile of a previously fully-unclaimed gap. No caller found yet. Scans arg0+0x44's own 0x10-stride array (count at arg0+0x40) backward, returning the first entry whose own +6 u16 field is <= arg1, falling back to the array's own base entry otherwise. NonMatching, 14/17 real word diffs - retail lowers the loop into a real PowerPC counted loop (mtctr/bdnz) with pointer-decrement array walking that wasn't reproduced. See file's own top comment.
+            Object(NonMatching, "game/AnimSkeleton.c"),  # keyframe sampling registers; inline depth in SampleAnimBoneTree
             Object(NonMatching, "game/BlendVertexSkinningWeights.c"),  # fn_8012B604 - real body now landed: a weighted multi-bone vertex-skinning blend (per-point `sum(weight * (boneMtx * localPos))` over a variable-length blend-weight stream, `boneMtx` from the not-independently-retyped `lbl_802975C0` bone-matrix table) that also folds each skinned point into a running AABB. CONFIRMS `lbl_80268D40`'s real type is `Vec[0x100]` (game/DolphinRuntimeState.c), not the opaque `u8[0xC00]` blob or "shared lookup table" game/fn_800B2928.c/game/fn_800B2DB8.c previously guessed - it's this function's own OUTPUT array. Dense Gekko paired-single SIMD (m2c can't decode ps_*/ps_sel math) reproduced as equivalent plain scalar C, same tradeoff as game/fn_800B2AEC.c - no byte-match attempted. Real algorithm/field-offsets/loop-bounds fully confirmed via full instruction cross-check against ground-truth disasm (build/GKREB2/asm/auto_01_8012B5C0_text.s). Confirmed callers: game/fn_800B2928.c, game/fn_800B2DB8.c.
             Object(Matching, "game/SkinShapePrimitive.c"),
             Object(NonMatching, "game/AdvanceAnimTimerAndEvaluate.c"),  # fn_8012BF64 - real body now landed: advances a keyframe-animation "anim" substruct's (ctx+0x74) running timer, handles segment-end (finish/switch/loop), evaluates the active channel via EvaluateAnimChannel, and writes the resulting frame-to-frame position delta into anim's own +0xA0/+0xA4/+0xA8 (optionally scaled by a per-ctx mirror-flag vector) - a looping, root-motion-style keyframe animation advance. See file's own doc comment for the full field-by-field writeup. Sole confirmed caller is game/ShopMenuGrid.c's UpdateShopMenuGrid.

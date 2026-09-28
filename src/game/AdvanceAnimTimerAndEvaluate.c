@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/GetAnimChannelDuration.h"
-#include "game/EvaluateAnimChannel.h"
-#include "game/CacheAnimChannelOrigin.h"
+#include "game/AnimSkeleton.h"
 #include "game/AdvanceAnimTimerAndEvaluate.h"
 
 /**
@@ -107,13 +105,13 @@ f32 AdvanceAnimTimerAndEvaluate(void *ctx, f32 delta) {
                 }
                 M2C_FIELD(anim, s32 *, 0xC0) = -1;
             } else {
-                f32 *origin;
+                Vec *origin;
 
                 M2C_FIELD(anim, u32 *, 0xB8) = timer - (u32) duration;
                 origin = CacheAnimChannelOrigin(M2C_FIELD(anim, void **, 0xD4), M2C_FIELD(anim, s32 *, 0xBC) & 0x7FFF);
-                M2C_FIELD(anim, f32 *, 0x94) = origin[0];
-                M2C_FIELD(anim, f32 *, 0x98) = origin[1];
-                M2C_FIELD(anim, f32 *, 0x9C) = origin[2];
+                M2C_FIELD(anim, f32 *, 0x94) = origin->x;
+                M2C_FIELD(anim, f32 *, 0x98) = origin->y;
+                M2C_FIELD(anim, f32 *, 0x9C) = origin->z;
             }
         }
     }

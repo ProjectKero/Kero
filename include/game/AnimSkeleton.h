@@ -34,7 +34,9 @@ typedef struct AnimBone {
     s16 trackCount;             /* 0x02: the skeleton's animCount */
     struct AnimBone *parent;    /* 0x04: NULL for a root */
     struct AnimBone **children; /* 0x08: into the skeleton data */
-    u8 unkC[4];
+    Mtx44Ptr adjustMtx;         /* 0x0C: an extra model-space transform
+                                 * PoseAnimBoneTree applies to the bone's
+                                 * local pose; NULL for none */
     Mtx44 mtx;                  /* 0x10 */
     AnimBoneTrack *tracks;      /* 0x50: one per animation */
     u8 unk54[0xC];
@@ -81,11 +83,17 @@ typedef struct AnimTrackDesc {
     Mtx44 mtx;    /* 0x10 */
 } AnimTrackDesc; /* size 0x50 */
 
+/* The root position CacheAnimChannelOrigin last returned. */
+extern Vec g_animChannelOrigin;
+
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data);
-void FreeAnimSkeleton(AnimSkeleton *skeleton);
+void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time);
+Vec *CacheAnimChannelOrigin(AnimSkeleton *skeleton, s32 anim);
 void PoseAnimSkeleton(AnimSkeleton *skeleton, s32 anim, u32 time);
-void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr parentMtx);
+void FreeAnimSkeleton(AnimSkeleton *skeleton);
+s32 GetAnimChannelDuration(AnimSkeleton *skeleton, s32 anim);
 void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot);
+void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr parentMtx);
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration);
 
 /* A quaternion kept 16-byte aligned. */
@@ -96,8 +104,27 @@ typedef Quaternion AlignedQuaternion __attribute__((aligned(16)));
 #define ANIM_GQR_POS 7
 #define ANIM_GQR_ROT 6
 
-/* The last keyframe of `track` at or before `time`, else the first. */
-static inline AnimKeyframe *FindAnimKeyframe(AnimBoneTrack *track, u32 time) {
+/* MWCC's plain `inline` emits a global out-of-line copy where one is
+ * needed; other compilers need `static inline` to link. */
+#ifdef __MWERKS__
+#define ANIM_INLINE inline
+#else
+#define ANIM_INLINE static inline
+#endif
+
+/* Out-of-line copy at 0x8012B5A8. */
+ANIM_INLINE s32 GetAnimBoneChildCount(AnimBone *bone) {
+    return bone->childCount;
+}
+
+/* Out-of-line copy at 0x8012B5B0. */
+ANIM_INLINE AnimBone *GetAnimBoneChild(AnimBone *bone, s32 index) {
+    return bone->children[index];
+}
+
+/* The last keyframe of `track` at or before `time`, else the first.
+ * Out-of-line copy at 0x8012B5C0. */
+ANIM_INLINE AnimKeyframe *FindAnimKeyframe(AnimBoneTrack *track, u32 time) {
     s32 i;
 
     for (i = track->keyCount - 1; i >= 0; i--) {
@@ -114,10 +141,10 @@ static inline AnimKeyframe *FindAnimKeyframe(AnimBoneTrack *track, u32 time) {
 PSVEC_INLINE void LerpAnimKeyPos(register Vec *dst, register AnimKeyframe *a, register AnimKeyframe *b,
                                  register f32 t) {
 #ifdef __MWERKS__ // clang-format off
-    register f32 bz;
-    register f32 bxy;
-    register f32 az;
     register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
 
     asm {
         psq_l     axy, 0(a), 0, ANIM_GQR_POS
@@ -141,8 +168,8 @@ PSVEC_INLINE void LerpAnimKeyPos(register Vec *dst, register AnimKeyframe *a, re
 /* dst = key.pos */
 PSVEC_INLINE void GetAnimKeyPos(register Vec *dst, register AnimKeyframe *key) {
 #ifdef __MWERKS__ // clang-format off
-    register f32 xy;
     register f32 z;
+    register f32 xy;
 
     asm {
         psq_l  xy, 0(key), 0, ANIM_GQR_POS

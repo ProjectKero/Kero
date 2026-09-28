@@ -10,7 +10,8 @@
  * g_pendingStageIndex to the world hub (0), the save screen (7) or the
  * results (0x20-0x24), and for a course (8 and up) by g_pendingPlayMode
  * to attract mode, Stroke Play or Champion. It reads no input.
- */void UpdateLogoState(s32 elapsedFrames) {
+ */
+void UpdateLogoState(s32 elapsedFrames) {
 
     switch (g_pendingStageIndex) {
     case 0:
@@ -68,5 +69,6 @@ void ExitLogoState(void) {
  * Init for game state 1, a no-op. The state draws nothing and waits for
  * nothing: UpdateLogoState routes to the queued destination on its first
  * tick.
- */void InitLogoState(void) {
+ */
+void InitLogoState(void) {
 }

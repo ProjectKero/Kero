@@ -25,7 +25,8 @@
  * 1, 2 and 0 come from the shared .sdata math constants.
  *
  * NonMatching: register numbering only (`one` and `two` swap f8/f9).
- */void QuatToMtx44(Mtx44 dst, f32 *quat) {
+ */
+void QuatToMtx44(Mtx44 dst, f32 *quat) {
     f32 x = quat[0];
     f32 y = quat[1];
     f32 z = quat[2];

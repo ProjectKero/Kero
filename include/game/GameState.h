@@ -838,7 +838,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * pointers is genuinely overloaded across at least 3 unrelated
  * subsystems (DSP/audio "channels" - see game/salActivateVoice.c/
  * include/game/SlotRecord.h; animation "channels" - see
- * game/EvaluateAnimChannel.c; and this generic Actor-object pointer),
+ * game/AnimSkeleton.c; and this generic Actor-object pointer),
  * and whoever wrote fn_80006414.c's comment picked the wrong one (there is
  * nothing audio-related anywhere in that function - it swaps which actor
  * is currently installed as this player's own actor, forwarding some of

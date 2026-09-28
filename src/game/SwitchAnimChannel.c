@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/EvaluateAnimChannel.h"
-#include "game/GetAnimChannelDuration.h"
+#include "game/AnimSkeleton.h"
 
 /**
  * @note Address: 0x8012C2B0

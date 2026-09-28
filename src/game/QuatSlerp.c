@@ -17,13 +17,13 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anyw
  * Spherical linear interpolation (SLERP) between two quaternions `fromQuat`
  * and `toQuat` (real 4-component `{x,y,z,w}` layout confirmed both from this
  * function's own dot-product loop, which reads all 4 floats of each, AND
- * from the real call site in game/EvaluateAnimChannel.c, which packs a
+ * from the keyframe sampling in game/AnimSkeleton.c, which packs a
  * genuine 4-component keyframe quaternion into each - an earlier pass had
  * assumed a 3-float "rot" plus a padding halfword; the real keyframe layout
  * has no padding, the 4th `s16` is the quaternion's own `w`). Writes the
  * blended result into `outQuat`, which is also returned (matches retail's
  * real `mr r3, r28` right before the final store loop - unused by
- * EvaluateAnimChannel's own call site).
+ * the keyframe sampling).
  *
  * `dot = fromQuat . toQuat` (all 4 components). If negative, negate it and
  * remember to take the shorter arc (by flipping `toQuat`'s own blend
@@ -40,7 +40,7 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anyw
  *
  * `sin()` here is SinPoly.
  *
- * Called from game/EvaluateAnimChannel.c's own interpolation path;
+ * Called from game/AnimSkeleton.c's keyframe sampling;
  * its output subsequently feeds game/QuatToMtx44.c.
  */
 f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {

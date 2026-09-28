@@ -2998,29 +2998,9 @@ game/fn_8012A53C.c:
 game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 
-game/AnimChannelEvaluate.c:
-	.text       start:0x8012A628 end:0x8012AC68
-
-game/FreeAnimSkeleton.c:
-	.text       start:0x8012AC68 end:0x8012AD28
-
-game/GetAnimChannelDuration.c:
-	.text       start:0x8012AD28 end:0x8012AD58
-
-game/SampleAnimBoneTrack.c:
-	.text       start:0x8012AD58 end:0x8012AE94
-
-game/SampleAnimBoneTree.c:
-	.text       start:0x8012B138 end:0x8012B5A8
-
-game/sweep/sweep_8012B5A8.c:
-	.text       start:0x8012B5A8 end:0x8012B5B0
-
-game/GetIndirectArrayWord.c:
-	.text       start:0x8012B5B0 end:0x8012B5C0
-
-game/FindThresholdBucket.c:
-	.text       start:0x8012B5C0 end:0x8012B604
+game/AnimSkeleton.c:
+	.text       start:0x8012A628 end:0x8012B604
+	.sdata2     start:0x8029FD50 end:0x8029FD68
 
 game/BlendVertexSkinningWeights.c:
 	.text       start:0x8012B604 end:0x8012B7E4
