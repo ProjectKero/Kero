@@ -218,6 +218,21 @@ def _pin_mwcc_stdarg(base_c_path: str) -> None:
             f.write(new_text)
 
 
+def _pin_mwcc_stdc_version(base_c_path: str) -> None:
+    """Resolve `#if __STDC_VERSION__ <= 199901L` the way MWCC does (C99).
+
+    MWCC takes these branches (musyx.h's `typedef unsigned long bool;`),
+    but decomp-permuter's GNU cpp defines a newer __STDC_VERSION__ and
+    drops them, leaving `bool` undeclared and pycparser failing on base.c.
+    """
+    with open(base_c_path, encoding="utf-8") as f:
+        text = f.read()
+    new_text = re.sub(r"#if __STDC_VERSION__ <= 199901L\b", "#if 1", text)
+    if new_text != text:
+        with open(base_c_path, "w", encoding="utf-8") as f:
+            f.write(new_text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("func_name")
@@ -319,6 +334,7 @@ objdump_command = "{objdump_abs} -dr -EB -mpowerpc -M broadway"
         print(f"generated base.c from {args.base} via decompctx.py (all #includes inlined)")
 
         _pin_mwcc_stdarg(base_c_path)
+        _pin_mwcc_stdc_version(base_c_path)
         n_wrapped = _wrap_asm_blocks_in_perm_ignore(base_c_path)
         if n_wrapped:
             print(f"wrapped {n_wrapped} MWCC asm{{}}/ASM{{}} block(s) in PERM_IGNORE() "
