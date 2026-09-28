@@ -39,6 +39,15 @@ SEEDS = [
 # so --tables doesn't follow these.
 STATE_TABLES = {'g_gameStates'}
 
+# Each state's own phase-handler table, dispatched by index rather than
+# `bl`: its entries are part of the stage even without --tables.
+PHASE_TABLES = [
+    ('title', ['g_frontEndPhaseHandlers']),
+    ('menus', ['lbl_8016EFF0']),
+    ('hub', ['g_saveScreenStateHandlers', 'sWorldHubSubsteps']),
+    ('level', []),
+]
+
 STAGES = [
     ('title', []),
     ('menus', ['UpdateMainMenuState', 'UpdateSoundOptionsMenu', 'FrontEndAwaitSaveSlotSelectLoad',
@@ -51,16 +60,25 @@ STAGES = [
 ]
 
 
+def stage_phase_tables(stage):
+    tables = []
+    for name, extra in PHASE_TABLES:
+        tables += extra
+        if name == stage:
+            return tables
+    return tables
+
+
 def stage_seeds(stage):
     seeds = []
     for name, extra in STAGES:
         seeds += extra
         if name == stage:
-            return seeds
+            return seeds + stage_phase_tables(stage)
     sys.exit('unknown stage %r (choose from %s)' % (stage, ', '.join(n for n, _ in STAGES)))
 
 
-def boot_path_addresses(extra_seeds=(), tables=False):
+def boot_path_addresses(extra_seeds=(), tables=False, phase_tables=()):
     """Addresses of every function reachable from the seeds by `bl`. With
     `tables`, also follow symbol references (@ha/@l/@sda21 and tail-call
     `b`) into data objects and on through the functions and objects those
@@ -87,9 +105,9 @@ def boot_path_addresses(extra_seeds=(), tables=False):
                 cur_obj = None
                 continue
             if cur_obj is not None:
-                if tables:
+                if (tables and cur_obj not in STATE_TABLES) or cur_obj in phase_tables:
                     m = re.search(r'\.4byte\s+([A-Za-z_@$][\w@$.]*)', line)
-                    if m and cur_obj not in STATE_TABLES:
+                    if m:
                         calls[cur_obj].add(m.group(1))
                 continue
             if cur is None:
@@ -145,7 +163,7 @@ def main():
     reports = args or ['build/GKREB2/report.json']
     stage = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--stage=')), 'title')
     tables = '--tables' in sys.argv
-    addresses = boot_path_addresses(stage_seeds(stage), tables)
+    addresses = boot_path_addresses(stage_seeds(stage), tables, set(stage_phase_tables(stage)))
     print('stage: %s%s' % (stage, ' (following function-pointer tables)' if tables else ''))
     first = None
     for path in reports:
