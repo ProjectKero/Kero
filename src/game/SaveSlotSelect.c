@@ -1444,91 +1444,93 @@ s32 fn_8009C48C(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * @note Address: 0x8009C960
  * @note Size: 0x388
  *
- * Save slot select phase 6: reads the "RibbitKing" save file (or starts a
- * new one) and checks its CRC.
+ * Save slot select phase 6: reads the "RibbitKing" save file (by name if
+ * the card scan didn't list it). A file of the right length whose CRC
+ * checks out is copied into g_saveDataBuffer, and slots whose used bit is
+ * clear lose their KD magic; then phase 7 with a message about the free
+ * space. A bad file goes to phase 8 (message 3), a missing one starts a new
+ * save file in phase 7, and card errors go to phases 9, 7 or 0.
+ *
+ * NonMatching: register numbering only.
  */
-s32 fn_8009C960(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
-    s32 temp_r3;
-    s32 var_r28;
-    SaveSlotData *slotPtr;
+s32 fn_8009C960(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+    s32 i;
     s32 j;
+    u8 *data;
 
-    if (arg0->subStep == 0) {
-        for (var_r28 = 0; var_r28 < (s32) arg0->recordCount; var_r28++) {
-            if (strcmp(arg0->records[var_r28].stat.fileName, lbl_8014C88C) == 0) {
+    if (state->subStep == 0) {
+        for (i = 0; i < (s32) state->recordCount; i++) {
+            if (strcmp(state->records[i].stat.fileName, lbl_8014C88C) == 0) {
                 break;
             }
         }
-        if (var_r28 >= (s32) arg0->recordCount) {
-            memset(&arg0->cardStat, 0, sizeof(CARDStat));
-            strcpy(arg0->cardStat.fileName, lbl_8014C88C);
-            arg0->cardStat.length = arg0->fileLength;
-            SubmitCardReadByNameJob(0, &arg0->cardStat, &arg0->cardFile);
+        if (i >= (s32) state->recordCount) {
+            memset(&state->cardStat, 0, sizeof(CARDStat));
+            strcpy(state->cardStat.fileName, lbl_8014C88C);
+            state->cardStat.length = state->fileLength;
+            SubmitCardReadByNameJob(0, &state->cardStat, &state->cardFile);
         } else {
-            SubmitCardReadByIdJob(0, arg0->records[var_r28].fileNo, &arg0->cardFile);
+            SubmitCardReadByIdJob(0, state->records[i].fileNo, &state->cardFile);
         }
-        arg0->subStep = 1U;
+        state->subStep = 1;
     }
-    temp_r3 = GetCardWorkerResult();
-    switch (temp_r3) {                              /* irregular */
+    switch (GetCardWorkerResult()) {
     case 0:
-        arg0->foundFileLength = GetConfigField0x44();
-        if ((arg0->foundFileLength == arg0->fileLength)
-            && (Crc32(arg0->crcTable, 0, arg0->cardFile.saveData + 4, 0x414) == *(u32 *) arg0->cardFile.saveData)) {
-            memcpy(&g_saveDataBuffer, arg0->cardFile.saveData, sizeof(SaveDataBuffer));
-            arg0->savedSlotCount = 0U;
-            slotPtr = g_saveDataBuffer.slots;
+        state->foundFileLength = GetConfigField0x44();
+        if ((state->foundFileLength == state->fileLength)
+            && (Crc32(state->crcTable, 0, (data = state->cardFile.saveData) + 4, 0x414) == *(u32 *) data)) {
+            memcpy(&g_saveDataBuffer, data, sizeof(SaveDataBuffer));
+            state->savedSlotCount = 0;
             for (j = 0; j < 4; j++) {
-                if (slotPtr->kdMagic == 0x4B44) {
+                if (g_saveDataBuffer.slots[j].kdMagic == 0x4B44) {
                     if (g_saveDataBuffer.usedSlotMask & (1 << j)) {
-                        arg0->savedSlotCount = (u8) (arg0->savedSlotCount + 1);
+                        state->savedSlotCount = (u8) (state->savedSlotCount + 1);
                     } else {
-                        slotPtr->kdMagic = 0U;
+                        g_saveDataBuffer.slots[j].kdMagic = 0;
                     }
                 }
-                slotPtr++;
             }
-            arg0->newSaveFile = 0;
+            state->newSaveFile = 0;
             if (GetConfigField0x38() >= 1) {
                 if ((s32) GetConfigFieldRatio0x34Over0x3C() >= 2) {
-                    arg0->messageKind = 0;
+                    state->messageKind = 0;
                     return 7;
                 }
-                arg0->messageKind = 7;
+                state->messageKind = 7;
                 return 7;
             }
-            arg0->messageKind = 6;
+            state->messageKind = 6;
             return 7;
         }
-        arg0->messageKind = 3;
+        state->messageKind = 3;
         return 8;
     case -4:
     case -10:
-        arg0->newSaveFile = 1;
+        state->newSaveFile = 1;
         if (GetConfigField0x38() >= 2) {
             if ((s32) GetConfigFieldRatio0x34Over0x3C() >= 4) {
-                arg0->messageKind = 0;
-                return 7;
+                state->messageKind = 0;
+            } else {
+                state->messageKind = 7;
             }
-            arg0->messageKind = 7;
-            return 7;
+        } else {
+            state->messageKind = 6;
         }
-        arg0->messageKind = 6;
         return 7;
     case -6:
     case -13:
-        arg0->messageKind = 2;
+        state->messageKind = 2;
         return 9;
     case -3:
-        arg0->messageKind = 1;
+        state->messageKind = 1;
     default:
         return 0;
     case -2:
-        arg0->messageKind = 5;
+        state->messageKind = 5;
         return 7;
     case -5:
     case -128:
-        arg0->messageKind = 4;
+        state->messageKind = 4;
         return 7;
     case -1:
         return -1;
