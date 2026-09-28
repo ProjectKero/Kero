@@ -762,7 +762,7 @@ void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
  * 6) Detaches flagged nodes, then resets the active view's fog-style
  *    parameters from the course data and invalidates the GX caches.
  *
- * NonMatching: the fn_8012D48C call builds 0xFFFFFF in r4 instead of r5
+ * NonMatching: the SetSceneViewDepthRange call builds 0xFFFFFF in r4 instead of r5
  * (a register tiebreak, 5 instructions).
  */
 void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
@@ -842,7 +842,7 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
         DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
     }
     fn_800B2058(scene->actorPool);
-    fn_8012D48C(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
+    SetSceneViewDepthRange(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
                 g_resolvedCourseHandle.field14C);
     UpdateSceneViewProjection(scene->activeView);
     GXInvalidateVtxCache();
@@ -862,11 +862,11 @@ static inline void InitSceneView(SceneView *view) {
     memset(view, 0, 0x3A0);
 
     GetViewportRect(rect);
-    fn_8012D4A0(view, (s32) rect[2], (s32) rect[3],
+    SetSceneViewViewport(view, (s32) rect[2], (s32) rect[3],
         (s32) (rect[2] / 2.0f), (s32) (rect[3] / 2.0f), 0.87266463f);
-    fn_8012D48C(view, 0, 0x00FFFFFF, 0.01f, 1000.0f);
-    fn_8012D284(view);
-    fn_8012D274((f32 *) view, 0.0f, 0.0f, -5.0f);
+    SetSceneViewDepthRange(view, 0, 0x00FFFFFF, 0.01f, 1000.0f);
+    ResetSceneViewCameraAxes(view);
+    SetVecXYZ((f32 *) view, 0.0f, 0.0f, -5.0f);
     UpdateSceneViewProjection(view);
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &up);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
@@ -910,7 +910,7 @@ void ResetScene(void *scene) {
 
         ReleaseAllPoolNodesInArray(base->actorPool);
         ClearTexBindingCache(base->texBindingCache);
-        fn_8012A53C((s32) base->shapeTable);
+        ResetShapeTable((s32) base->shapeTable);
         ClearTexObjCache(base->texObjCache);
         ZeroSubObjectField4((s32) base->spawnRecordTable);
         ResetActorEventRecords(base->eventRecords);
@@ -1017,7 +1017,7 @@ void ResetScene(void *scene) {
  *   field   alloc (here)                      release (ResetScene)
  *   +0x44   AllocActorEventRecords(4)         ResetActorEventRecords
  *   +0x48   AllocCounted128ByteArray(0x400)   ReleaseAllPoolNodesInArray
- *   +0x4C   AllocCountedWordArray(0x200)      fn_8012A53C
+ *   +0x4C   AllocCountedWordArray(0x200)      ResetShapeTable
  *   +0x50   AllocTexBindingCache(0x200)       ClearTexBindingCache
  *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
  *   +0x58   AllocCountedArray(0x40)           ZeroSubObjectField4

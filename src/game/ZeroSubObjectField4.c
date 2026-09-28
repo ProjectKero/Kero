@@ -8,7 +8,7 @@
  * One of ResetScene's own batch of per-field sub-object releasers
  * (see that file's own doc comment) - zeroes its target's own `+4` field. `a`
  * stays the project's established "opaque s32 handle" convention for this
- * whole releaser cluster (see fn_8012A53C.h/TexObjCache.h/ResetActorEventRecords.h, real
+ * whole releaser cluster (see ResetShapeTable.h/TexObjCache.h/ResetActorEventRecords.h, real
  * sibling declarations using the same `s32 a` shape - the cluster's other
  * sibling, game/ResetRenderSlotLookupTable.c, takes a real `void *` instead
  * since its own body needs it as a base pointer for indexed array access, not

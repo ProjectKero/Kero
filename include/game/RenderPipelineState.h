@@ -235,7 +235,7 @@ typedef struct RenderState {
      * game/MessageTextureCache.c's own BindTextTexture (which owns this
      * field under the local name `cachedId`: compares texId against it up
      * front and returns early on a hit) cross-referenced against game/
-     * DrawEngineFlush.c's fn_8013069C, which invalidates the SAME offset
+     * DrawEngineFlush.c's SetDrawItemList, which invalidates the SAME offset
      * to 0xFFFF (a u16 -1, matching BindTextTexture's own invalidation
      * value exactly) whenever the active draw-item list pointer
      * (drawItemList, below) changes - i.e. one coherent field ("what

@@ -33,6 +33,7 @@
 #include "game/fn_8006FA00.h"
 #include <string.h>
 #include "game/SceneViewHelpers.h"
+#include "game/SceneCamera.h"
 #include "game/ResourceSlotTable.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/Message.h"
@@ -686,7 +687,7 @@ void InitResultsState(void) {
     ctx->unk03 = g_levelTransitionParams.field3;
     *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
     SetVec3(viewport, kFloatZero, lbl_8029E014, lbl_8029E018);
-    fn_8012D284(viewport);
+    ResetSceneViewCameraAxes(viewport);
 
     {
         s32 entrySize;

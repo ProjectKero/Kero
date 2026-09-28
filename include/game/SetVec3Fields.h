@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8012D274(f32 *arg0, f32 x, f32 y, f32 z);
+void SetVecXYZ(f32 *arg0, f32 x, f32 y, f32 z);
 
 #endif

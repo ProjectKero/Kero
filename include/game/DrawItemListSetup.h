@@ -18,14 +18,14 @@ typedef struct DrawItemRecord {
     u8 unk7;
     s16 unk8;  /* +0x8 - signed, >=0 selects an active-texgen path; ALSO the real 2nd param to GetTexCacheEntryPtr's texture lookup */
     u8 padA;
-    u8 texGenMode; /* +0xB - hi-nibble dispatch (0x20 no-op / 0 static / 0x10,0x30 reflection), confirmed via fn_8013148C */
+    u8 texGenMode; /* +0xB - hi-nibble dispatch (0x20 no-op / 0 static / 0x10,0x30 reflection), confirmed via BindDrawItemTexture */
     u8 padC;
-    u8 wrapS;      /* +0xD - GXInitTexObjWrapMode's own param, confirmed via fn_8013148C */
+    u8 wrapS;      /* +0xD - GXInitTexObjWrapMode's own param, confirmed via BindDrawItemTexture */
     u8 wrapT;      /* +0xE */
-    u8 magFilt;    /* +0xF - GXInitTexObjLOD's own param, confirmed via fn_8013148C */
+    u8 magFilt;    /* +0xF - GXInitTexObjLOD's own param, confirmed via BindDrawItemTexture */
     u8 minFilt;    /* +0x10 */
     u8 unk11;      /* +0x11 - 1 by default */
-    u8 maxAniso;   /* +0x12 - GXInitTexObjLOD's real maxAniso arg. Was mislabeled `lodBias` - fn_8013148C's
+    u8 maxAniso;   /* +0x12 - GXInitTexObjLOD's real maxAniso arg. Was mislabeled `lodBias` - BindDrawItemTexture's
                     * GXInitTexObjLOD call site had swapped this field with `lodBias` below (args 4-6 vs
                     * 7-9 were passed as two whole swapped groups) - a real bug, confirmed and fixed via
                     * ground-truth disasm at the real call site (0x801315a0-0x801315b8): retail loads
@@ -105,6 +105,6 @@ TexBindingCache *AllocTexBindingCache(s32 capacity);
 
 void InitDrawItemRecord(DrawItemRecord *record);
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list);
-s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list);
+s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list);
 
 #endif

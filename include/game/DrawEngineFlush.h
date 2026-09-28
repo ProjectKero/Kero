@@ -14,6 +14,6 @@ void FlushChannelState(void);
 
 TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj);
 TexObjCacheEntry *SetTexObjByIndex(s32 slot, s32 texCacheIndex);
-void fn_8013069C(void *list);
+void SetDrawItemList(void *list);
 
 #endif

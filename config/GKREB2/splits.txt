@@ -3050,15 +3050,8 @@ game/AllocCounted128ByteArray.c:
 	.text       start:0x8012CCFC end:0x8012CD60
 
 game/SceneCamera.c:
-	.text       start:0x8012CD60 end:0x8012D48C
-	.sdata2     start:0x8029FD80 end:0x8029FD98
-
-game/sweep/sweep_8012D48C.c:
-	.text       start:0x8012D48C end:0x8012D4A0
-
-game/fn_8012D4A0.c:
-	.text       start:0x8012D4A0 end:0x8012D4F8
-	.sdata2     start:0x8029FD98 end:0x8029FDA0
+	.text       start:0x8012CD60 end:0x8012D4F8
+	.sdata2     start:0x8029FD80 end:0x8029FDA0
 
 game/InitDrawItemRecord.c:
 	.text       start:0x8012D4F8 end:0x8012D560

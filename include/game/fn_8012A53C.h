@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8012A53C(s32 a);
+void ResetShapeTable(s32 a);
 
 #endif

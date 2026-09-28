@@ -38,7 +38,7 @@
  * queued up" pass, called right before real GX draw calls throughout the
  * message/UI rendering path - see its own top comment) plus its setters:
  * ClearVtxDesc/SetVtxAttr (vtxDescs), SetTexObj/
- * SetTexObjByIndex (texObjs) and fn_8013069C (drawItemList). */
+ * SetTexObjByIndex (texObjs) and SetDrawItemList (drawItemList). */
 
 /* Fog-off defaults, confirmed via FlushChannelState's own real
  * GXSetFog fallback call. */
@@ -859,7 +859,7 @@ static inline void SetUntexturedSlots(void) {
  * (ApplyDrawItemList) for a non-NULL list, or resets a fixed default slot
  * configuration (11 SetSlotOption calls) when cleared to NULL.
  */
-void fn_8013069C(void *list) {
+void SetDrawItemList(void *list) {
     if (g_renderState.drawItemList != list) {
         g_renderState.drawItemList = list;
         g_renderState.cachedTextureId = 0xFFFF;
@@ -914,11 +914,11 @@ extern Mtx44 lbl_8025EC40;
  * @note Match: 99.82% (fuzzy)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
- * for a draw-item list; called from fn_8013069C and BindTextTexture when
+ * for a draw-item list; called from SetDrawItemList and BindTextTexture when
  * the active list changes (rs is &g_renderState at every call site).
  * Lights pick GX_COLOR0/GX_COLOR1 channel masks; each item gets a TEV stage
  * (color/alpha presets from item->type/unk4 plus remaps), and items with a
- * texture a texture slot via fn_8013148C. An item of type 0x16 is an
+ * texture a texture slot via BindDrawItemTexture. An item of type 0x16 is an
  * indirect-texture item: it sets up an indirect stage for the TEV stage the
  * next item uses. Texture maps past the last used slot are unbound.
  *
@@ -1040,7 +1040,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
 
                     UpdateIndTexMtx(GX_ITM_0 + indStage, m00, m01, 0.0f, m10, m11, 0.0f, 0);
                 }
-                usedSlot = fn_8013148C(rs, itemIndex, item, texSlot, list);
+                usedSlot = BindDrawItemTexture(rs, itemIndex, item, texSlot, list);
                 UpdateIndTexOrder(indStage, texSlot, texSlot);
                 UpdateIndTexCoordScale(indStage, GX_ITS_1, GX_ITS_1);
                 if (maxTexSlot < usedSlot) {
@@ -1105,7 +1105,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
                 }
             }
             if (item->unk8 >= 0) {
-                s32 usedSlot = fn_8013148C(rs, itemIndex, item, texSlot, list);
+                s32 usedSlot = BindDrawItemTexture(rs, itemIndex, item, texSlot, list);
 
                 UpdateTevOrder(stage, texSlot, texSlot, channel);
                 if (maxTexSlot < usedSlot) {
@@ -1125,7 +1125,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     }
 
     /* Unbind the texture maps past the last one used, resetting the
-     * texture matrix and texgen of each that fn_8013148C gave one. */
+     * texture matrix and texgen of each that BindDrawItemTexture gave one. */
     pendingTexMtx = g_renderState.unk6EB;
     for (slot = texSlot; slot < 8; slot++) {
         if (g_renderState.texObjs[slot] != NULL) {
@@ -1197,7 +1197,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
  * lbl_8025EC40's third row) with a normal-based texgen. Returns `texSlot`.
  * `itemIndex` is passed by both callers but unused.
  */
-s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list) {
+s32 BindDrawItemTexture(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list) {
     TexObjCacheEntry *tex = GetTexCacheEntryPtr(g_renderState.texObjCache, item->unk8);
     s32 changed = 0;
     u8 mode;
@@ -2381,7 +2381,7 @@ void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
  * DrawItemListSetup.c/RenderEngine.c) and a 10000.0f far-clip
  * constant. Fixing this, combined with `__attribute__((aligned(16)))` on
  * SetTextRenderState's own `Mtx44 box` local (matches retail's real
- * dynamic stack-realignment prologue, same fix as fn_8013148C's/
+ * dynamic stack-realignment prologue, same fix as BindDrawItemTexture's/
  * OpForwardAxisAngleToSceneRotation's `Mtx44`/`color[16]`
  * locals elsewhere in this project), closed SetTextRenderState from
  * 53 raw diffs to TRUE 100%. */

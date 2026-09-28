@@ -121,7 +121,7 @@ typedef struct CourseThemeRecord {
  *    unconfirmed.
  *  - themeRecords: see CourseThemeRecord above.
  *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
- *    the already-landed `fn_8012D48C` (game/sweep/sweep_8012D48C.c) by
+ *    the already-landed `SetSceneViewDepthRange` (game/sweep/sweep_8012D48C.c) by
  *    game/fn_800AD458.c only - real meaning unconfirmed.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
  *    per Champion-mode draw frame (game/DrawChampionSceneFrame.c) via

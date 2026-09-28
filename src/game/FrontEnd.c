@@ -347,10 +347,10 @@ void DrawSoundOptionsMenu(OptionsMenuState *menuState) {
  * whose exact field layout isn't independently confirmed yet: a small
  * struct at +0x1D0 (dereferenced twice more, ending in a single byte
  * write) and a 10-entry array of unidentified purpose passed to
- * fn_8013069C. */
+ * SetDrawItemList. */
 /* real 1-arg signature CONFIRMED via ground-truth disasm of both this
  * function's own 2 call sites (0x80023574/0x8002357C) and the callee's own
- * body (game/RenderPipeline.c's landed fn_8013069C, real address
+ * body (game/RenderPipeline.c's landed SetDrawItemList, real address
  * 0x8013069C): the callee only ever reads r3 (`list`) - internally doing
  * `mr r4,r3` itself for its own use - and neither real call site here
  * loads r4 with anything meaningful before the `bl`; the first call's r4
@@ -404,8 +404,8 @@ void DrawLanguageSelectMenu(TextureCacheEntry *cache, LanguageMenuState *menuSta
     blobPtr = (u8 *) g_renderState.drawItemList;
     sub = *(u8 **) (blobPtr + 0x20);
     sub[5] = 0;
-    fn_8013069C(NULL);
-    fn_8013069C(blobPtr);
+    SetDrawItemList(NULL);
+    SetDrawItemList(blobPtr);
 
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
@@ -609,7 +609,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(void *item) {
  * arg at the 0x179 call site and dropped the argument entirely at the
  * switch's own trailing call site - both from the same dead/leftover-
  * register class of bug this project has hit before, e.g.
- * game/RenderPipeline.c's fn_8013069C).
+ * game/RenderPipeline.c's SetDrawItemList).
  */
 s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapsedSeconds) {
     s32 rowDelta;

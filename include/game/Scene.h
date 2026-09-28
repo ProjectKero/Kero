@@ -53,7 +53,7 @@ typedef struct SceneCamera {
 
 typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
-     * in game/SceneViewHelpers.h; only the fields below
+     * in game/SceneCamera.h; only the fields below
      * are individually confirmed. */
     SceneCamera camera;      /* +0x000 */
     Plane planes[6];         /* +0x030: view clip planes */
@@ -62,14 +62,17 @@ typedef struct SceneView {
     u8 pad110[0x150 - 0x110];
     struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
     void *drawStream;        /* +0x154 */
-    u16 viewportWidth;       /* +0x158: set by fn_8012D4A0 */
+    u16 viewportWidth;       /* +0x158 */
     u16 viewportHeight;      /* +0x15A */
-    u8 pad15C[0x160 - 0x15C];
+    u16 scaledWidth;         /* +0x15C */
+    u16 scaledHeight;        /* +0x15E */
     f32 aspect;              /* +0x160: projection width / height */
     f32 fovY;                /* +0x164: vertical field of view, radians */
     f32 nearZ;               /* +0x168 */
     f32 farZ;                /* +0x16C */
-    u8 pad170[0x180 - 0x170];
+    u32 zMin;                /* +0x170: depth range, 0 to 0xFFFFFF */
+    u32 zMax;                /* +0x174 */
+    u8 pad178[0x180 - 0x178];
     Plane cameraPlanes[6];   /* +0x180: the view frustum in camera space
                               * (left, top, right, bottom, near, far) */
     s32 focusActive;         /* +0x1E0: set once the focus fields below are filled */
@@ -253,7 +256,7 @@ typedef struct Scene {
      * game/AllocActorSlot.c pull slots from this exact array. */
     void *actorPool;
     /* +0x4C: allocated via AllocCountedWordArray(0x200) in
-     * game/InitScene.c, released via fn_8012A53C in
+     * game/InitScene.c, released via ResetShapeTable in
      * game/ResetScene.c. */
     ShapeTable *shapeTable;
     /* +0x50: the scene's texture bindings (see SetTexBindingCacheBase) */

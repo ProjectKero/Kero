@@ -29,7 +29,7 @@ extern const f32 lbl_8029ED20;
  * 3. While `record.unk8` still holds the -1 sentinel, caches the
  *    texture-cache slot's item index into it via
  *    `GetTextureCacheSlot(texBindingCache, GetResourceSlotBinding(7))`.
- * 4. Resets the embedded render list via `fn_8013069C`.
+ * 4. Resets the embedded render list via `SetDrawItemList`.
  * 5. Walks the queued node pointers at +0x58, picking a per-node
  *    `scale`:
  *    - kind 3 or 12 with `node->unk10 & 3` of 2 or 3: the scene shape
@@ -67,7 +67,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
             queue->record.unk8 = list->items->unk8;
         }
 
-        fn_8013069C(&queue->list);
+        SetDrawItemList(&queue->list);
 
         walk = (u8 *) queue;
         for (i = 0; i < queue->count; i++) {

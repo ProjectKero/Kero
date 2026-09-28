@@ -22,7 +22,7 @@ typedef struct {
  * it via GameHeapFree; either way, zeroes the slot's `field0`/`field4`.
  * Finally resets the header count `list[0].field4` to 0.
  */
-void fn_8012A53C(s32 a) {
+void ResetShapeTable(s32 a) {
     s32 i;
     TableEntry8 *list = (TableEntry8 *) a;
 

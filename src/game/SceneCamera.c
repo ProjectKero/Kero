@@ -234,7 +234,7 @@ MtxPtr BuildCameraViewMtx(SceneCamera *camera, Mtx44 out) {
  * own +0xC field as the destination pointer, reached only through
  * g_actorEventOpcodeTable.
  */
-void fn_8012D274(f32 *arg0, f32 x, f32 y, f32 z) {
+void SetVecXYZ(f32 *arg0, f32 x, f32 y, f32 z) {
     arg0[0] = x;
     arg0[1] = y;
     arg0[2] = z;
@@ -258,18 +258,16 @@ void fn_8012D274(f32 *arg0, f32 x, f32 y, f32 z) {
  * compile to anonymous, differently-pooled constants and mismatch the
  * relocation target).
  */
-void fn_8012D284(void *arg0) {
-    u8 *base = (u8 *) arg0;
-
-    *(f32 *) (base + 0xc) = 1.0f;
-    *(f32 *) (base + 0x10) = 0.0f;
-    *(f32 *) (base + 0x14) = 0.0f;
-    *(f32 *) (base + 0x18) = 0.0f;
-    *(f32 *) (base + 0x1c) = 1.0f;
-    *(f32 *) (base + 0x20) = 0.0f;
-    *(f32 *) (base + 0x24) = 0.0f;
-    *(f32 *) (base + 0x28) = 0.0f;
-    *(f32 *) (base + 0x2c) = 1.0f;
+void ResetSceneViewCameraAxes(SceneView *view) {
+    view->camera.right.x = 1.0f;
+    view->camera.right.y = 0.0f;
+    view->camera.right.z = 0.0f;
+    view->camera.up.x = 0.0f;
+    view->camera.up.y = 1.0f;
+    view->camera.up.z = 0.0f;
+    view->camera.forward.x = 0.0f;
+    view->camera.forward.y = 0.0f;
+    view->camera.forward.z = 1.0f;
 }
 
 /**
@@ -322,4 +320,35 @@ void UpdateSceneViewProjection(SceneView *view) {
 
     SetRenderOption(RENDER_OPTION_FOG_NEAR_Z, *(u32 *) &view->nearZ);
     SetRenderOption(RENDER_OPTION_FOG_FAR_Z, *(u32 *) &view->farZ);
+}
+
+/**
+ * @note Address: 0x8012D48C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets `view`'s near/far clip distances and its depth range.
+ */
+void SetSceneViewDepthRange(SceneView *view, u32 zMin, u32 zMax, f32 nearZ, f32 farZ) {
+    view->nearZ = nearZ;
+    view->farZ = farZ;
+    view->zMin = zMin;
+    view->zMax = zMax;
+}
+
+/**
+ * @note Address: 0x8012D4A0
+ * @note Size: 0x58
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets `view`'s viewport size, its scaled size, its aspect ratio
+ * (height / width) and its vertical field of view `fovY`.
+ */
+void SetSceneViewViewport(SceneView *view, s32 width, s32 height, s32 scaledWidth, s32 scaledHeight, f32 fovY) {
+    view->fovY = fovY;
+    view->aspect = (f32) height / (f32) width;
+    view->viewportWidth = width;
+    view->viewportHeight = height;
+    view->scaledWidth = scaledWidth;
+    view->scaledHeight = scaledHeight;
 }

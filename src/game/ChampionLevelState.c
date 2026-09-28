@@ -22,6 +22,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SceneViewHelpers.h"
+#include "game/SceneCamera.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
 #include "game/OrbitSceneViewCamera.h"

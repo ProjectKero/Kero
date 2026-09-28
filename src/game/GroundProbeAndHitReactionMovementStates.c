@@ -1000,7 +1000,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * kero_no_kr_functions memory): `AxisAngleToMtx44(mtx, sp170)` was
  * missing its real 3rd argument entirely (`angle`) - `GetReflectionAngle()`'s
  * own f32 RETURN value IS that argument, the same established pattern
- * already fixed in game/DrawItemListSetup.c's own fn_8013148C. Fixed
+ * already fixed in game/DrawItemListSetup.c's own BindDrawItemTexture. Fixed
  * to capture and forward it explicitly. Real logic correctness fix, not
  * a byte-tuning improvement (this function isn't byte-tuned yet).
  *

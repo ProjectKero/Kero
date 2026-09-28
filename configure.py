@@ -1542,8 +1542,6 @@ config.libs = [
             Object(Matching, "game/ReleaseAllPoolNodesInArray.c"),
             Object(Matching, "game/AllocCounted128ByteArray.c"),
             Object(NonMatching, "game/SceneCamera.c"),
-            Object(Matching, "game/sweep/sweep_8012D48C.c"),
-            Object(Matching, "game/fn_8012D4A0.c"),
             Object(Matching, "game/InitDrawItemRecord.c"),
             Object(Matching, "game/AppendTextureCacheEntryIndex.c"),
             Object(Matching, "game/TexBindingCacheAlloc.c"),

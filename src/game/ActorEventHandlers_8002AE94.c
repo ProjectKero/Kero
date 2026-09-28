@@ -92,7 +92,7 @@ extern Vec lbl_80144568;
  * degrees-to-radians constant) using SinCosPoly, scales the rotated
  * vector by `stack[-2]`, adds it to the base position (Y gets
  * `stack[-1]` added directly, unrotated), and writes the result via
- * fn_8012D274 (Vec3 setter, see game/SetVec3Fields.c) into the
+ * SetVecXYZ (Vec3 setter, see game/SetVec3Fields.c) into the
  * pointer stored at g_scene's own +0xC field.
  *
  * NOT byte-matched (4/51 real instructions differ per raw_bytes_match,
@@ -146,7 +146,7 @@ void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) 
     x += rotX;
     z = rotZ + z;
 
-    fn_8012D274(dest, x, y, z);
+    SetVecXYZ(dest, x, y, z);
 }
 
 /**

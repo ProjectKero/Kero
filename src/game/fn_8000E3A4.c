@@ -192,7 +192,7 @@ extern const f32 lbl_8029CA5C;
  * prologue still saves 2 more GPRs (r22/r23) and 1 more FPR (f28)
  * than this compile does - a real, not-yet-identified extra live
  * value, same open-ended class of gap as game/DrawItemListSetup.c's
- * fn_8013148C).
+ * BindDrawItemTexture).
  *
  * REAL BUG #2 found and fixed 2026-09-06 (fresh full re-disasm pass,
  * function-by-function ground truth, not trusting the earlier "structurally
