@@ -912,7 +912,6 @@ extern Mtx44 lbl_8025EC40;
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 99.82% (fuzzy)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from SetDrawItemList and BindTextTexture when
@@ -925,12 +924,11 @@ extern Mtx44 lbl_8025EC40;
  *
  * The cached-setter inlines above (UpdateTevOrder, UpdateTevIndirect, ...)
  * are what retail inlined here: their int params give the signed compares.
- * The chained zero assignments (`itemIndex = rs->indStageMask = 0`,
+ * The chained zero assignments (`rs->indStageMask = itemIndex = maxTexSlot = 0`,
  * `indStage = regMatChans = 0`, `stage = itemIndex`) hide the loop's start
  * values, so its pointer inductions are set up from those registers.
  *
- * NonMatching: retail stores indStageMask from itemIndex's register, where
- * this loads a separate zero.
+ * NonMatching: register numbering only.
  */
 void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
@@ -1004,8 +1002,7 @@ void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
         }
     }
 
-    itemIndex = rs->indStageMask = 0;
-    maxTexSlot = 0;
+    rs->indStageMask = itemIndex = maxTexSlot = 0;
     indStage = regMatChans = 0;
     texSlot = 0;
     usesTevColor0 = FALSE;
