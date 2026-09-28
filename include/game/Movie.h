@@ -5,7 +5,7 @@
 #include "game/thp/ThpPlayer.h"
 
 /* A THP movie: the game's wrapper around one ThpPlayer. The front end, the
- * world hub, the hole preview, the slideshow and the save screens use it to
+ * world hub, the hole preview, the JP title state and the save screens use it to
  * play the movie/NN_xx.thp files, and time their subtitles from `frame`.
  * Lifecycle: CreateMovie, SetMovieDrawRect, OpenMovie, PlayMovie; then
  * UpdateMovieState each tick and DrawMovieFrame/MovieDrawDone each frame

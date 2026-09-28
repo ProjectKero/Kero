@@ -23,7 +23,7 @@
  * site (DestroyTypewriterText's own return, unconfirmed) may just be
  * leftover, not a deliberate argument. Declared 0-arg here rather than
  * guessing a signature from a coincidental register value - same
- * functions game/ExitSlideshowState.c calls, whose own comment
+ * functions game/ExitJpTitleState.c calls, whose own comment
  * previously (wrongly) asserted a confirmed 1-arg `state` signature for
  * the identical reason; that file needs the same correction. */
 

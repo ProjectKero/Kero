@@ -22,7 +22,7 @@
 #include "game/SetCurrentActorContext.h"
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/InitVsSetupState.h"
-#include "game/InitSlideshowState.h"
+#include "game/InitJpTitleState.h"
 #include "game/fn_80011944.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/thp/ThpPlayer.h"
@@ -96,7 +96,7 @@ u8 lbl_8029C118[0x8];
 s32 lbl_8029C114;
 s32 lbl_8029C110;
 u8 lbl_8029C10C[0x4];
-void *g_slideshowState;
+void *g_jpTitleState;
 u8 lbl_8029C104[0x4];
 void *g_vsSetupState;
 u8 lbl_8029C0FC[0x4];

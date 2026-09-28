@@ -50,9 +50,8 @@ extern GameStateEntry g_gameStates[23];
  * states 11/21's shared function-pointer identity) lives in the
  * kero_mainloop_exoskeleton memory - not repeated here. States 9/13/15/19/20
  * were confirmed 2026-09-05 via real screenshots and/or decompiled scoring
- * logic (see each state's own comment below) - only state 12 (Slideshow)
- * still carries genuine "moderate confidence" framing; revisit if new
- * evidence surfaces. */
+ * logic (see each state's own comment below) - state 12 is the Japanese release's title/mode-select screen, left
+ * unreachable in this build. */
 typedef enum GameStateIndex {
     GAME_STATE_FRONT_END = 0,           /* loading screen / boot screen-fade overlay, shared with GameBoot.c */
     GAME_STATE_LOGO = 1,              /* logo/splash router (game/LogoState.c) - NOT a menu */
@@ -202,7 +201,12 @@ typedef enum GameStateIndex {
                                        * the top-level save/profile picker" exits, a coherent single role, not a
                                        * generic reusable "fade bridge". See GAME_STATE_SAVE_SLOT_DELETE below for
                                        * the shared-implementation "Delete a saved game" sibling. */
-    GAME_STATE_SLIDESHOW = 12,        /* cycling slideshow (same decode cluster as GAME_STATE_SAVE_SCREEN) - moderate confidence */
+    GAME_STATE_JP_TITLE = 12,         /* The Japanese release's title/mode-select screen (user-confirmed).
+                                       * Unreachable here: no code sets the next state to 12. It loads
+                                       * "modesel.cat" (no language suffix; the US disc only has
+                                       * modesel_en.cat), draws the JP menu atlas, plays movies in two of
+                                       * its phases, and can still leave for VS setup (13), which checks
+                                       * for a previous state of 12. */
     GAME_STATE_VS_SETUP = 13,         /* CONFIRMED 2026-09-05 - this IS the real "VS SETTINGS" ruleset-picker
                                        * screen (Stroke vs Match Play), the one screen shown between SELECT MODE's
                                        * "VS Mode" choice and the ENTRY/ASSIGN PLAYERS screens, per a real

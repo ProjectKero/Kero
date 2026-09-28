@@ -2221,7 +2221,7 @@ void ExitVsSetupState(void) {
  *     fade from opaque to transparent black on g_screenFadeOverlay, with
  *     the colors from lbl_8014A740 (see game/VsSetupStateRodata.h).
  * 12) Clears g_fadeState's own fade timer, and - only when the
- *     previous game state wasn't 0xC (GAME_STATE_SLIDESHOW) - cycles
+ *     previous game state wasn't 0xC (GAME_STATE_JP_TITLE) - cycles
  *     the ambient sound channel through SetAmbientSoundChannel/
  *     UpdateAmbientSoundChannel, matching the same
  *     "already-confirmed caller" relationship game/

@@ -1325,9 +1325,9 @@ config.libs = [
             Object(Matching, "game/WeightedRollTable.c"),
             Object(Matching, "game/VsSetupState.c"),
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
-            Object(NonMatching, "game/UpdateSlideshowState.c"),  # first-time decompile (0x80082AB4, size 0x1F8), previously-unclaimed real-named function - GAME_STATE_SLIDESHOW (12)'s own Update handler. Found and fixed a dropped-argument bug in its own header (was void(void), real signature is s32(s32 elapsedFrames)). Advances the blob's own +0xc timer once (real 1/30 rate, ~12*pi wrap threshold, both confirmed via direct DOL float read), then loops elapsedFrames times advancing a wraparound counter, dispatching through a real 6-entry function-pointer table (lbl_8016D680, indexed by the blob's own +0 sub-state byte) with g_padStatus, and advancing the shared g_screenFadeOverlay/g_fadeState fade timers via the already-landed AdvanceGrowState/UpdateFadeState. NonMatching - every confirmed-named callee/global/branch matches disasm; several still-opaque helper functions (fn_800BB594/fn_800BC998/fn_80081D94/fn_800BB32C/fn_800BC8B8) and the sub-state table's own callees not chased further.
-            Object(Matching, "game/ExitSlideshowState.c"),
-            Object(NonMatching, "game/InitSlideshowState.c"),
+            Object(NonMatching, "game/UpdateJpTitleState.c"),
+            Object(Matching, "game/ExitJpTitleState.c"),
+            Object(NonMatching, "game/InitJpTitleState.c"),
             Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.
             Object(Matching, "game/fn_800830CC.c"),
             Object(Matching, "game/SetSharedFloatField0x8.c"),  # Also lands fn_8008319C (0x8008319C, size 0x34, address-contiguous right after) - previously unclaimed: calls fn_8012CEC0(a, a, &scratch, lbl_80166450+0xc); its own b/c/v1/v2 params are genuinely never read. TRUE 0 diff confirmed.

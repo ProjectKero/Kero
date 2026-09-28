@@ -2089,7 +2089,7 @@ void ExitFrontEndState(void) {
  * exit handlers - see game/ExitVsArenaState.c/game/
  * ExitVsSetupState.c's own comments), resets the scene,
  * calls the 2 still-unclaimed 0-arg siblings FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords
- * (same pair game/ExitSaveScreenState.c/game/ExitSlideshowState.c
+ * (same pair game/ExitSaveScreenState.c/game/ExitJpTitleState.c
  * call), then InitSoundEngineState/ResetFontAtlases - the same
  * generic per-level-entry cleanup sequence game/InitGashaponState.c/
  * game/InitVsArenaState.c's own comments already document.

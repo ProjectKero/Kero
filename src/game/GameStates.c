@@ -61,7 +61,7 @@
 #include "game/ExitFrontEndState.h"
 #include "game/ExitSaveScreenState.h"
 #include "game/ExitSaveSlotSelectState.h"
-#include "game/ExitSlideshowState.h"
+#include "game/ExitJpTitleState.h"
 #include "game/ExitVsArenaState.h"
 #include "game/ExitVsSetupState.h"
 #include "game/InitBottleCapState.h"
@@ -71,7 +71,7 @@
 #include "game/InitFrontEndState.h"
 #include "game/InitSaveScreenState.h"
 #include "game/InitSaveSlotSelectState.h"
-#include "game/InitSlideshowState.h"
+#include "game/InitJpTitleState.h"
 #include "game/InitSoundTestState.h"
 #include "game/UpdateEndingState.h"
 #include "game/UpdateGashaponState.h"
@@ -81,7 +81,7 @@
 #include "game/UpdateSaveSlotSelectState.h"
 #include "game/UpdateScorecardState.h"
 #include "game/UpdateShopState.h"
-#include "game/UpdateSlideshowState.h"
+#include "game/UpdateJpTitleState.h"
 #include "game/UpdateSoundTestState.h"
 #include "game/UpdateVsArenaState.h"
 #include "game/UpdateBottleCapState.h"
@@ -141,7 +141,7 @@ GameStateEntry g_gameStates[23] = {
     {InitScorecardState, UpdateScorecardState, ExitScorecardState}, /* 9 GAME_STATE_SCORECARD */
     {InitSaveScreenState, UpdateSaveScreenState, ExitSaveScreenState}, /* 10 GAME_STATE_SAVE_SCREEN */
     {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
-    {InitSlideshowState, UpdateSlideshowState, ExitSlideshowState}, /* 12 GAME_STATE_SLIDESHOW */
+    {InitJpTitleState, UpdateJpTitleState, ExitJpTitleState}, /* 12 GAME_STATE_JP_TITLE */
     {InitVsSetupState, UpdateVsSetupState, ExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
     {InitCharacterSelectState, UpdateCharacterSelectState, ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
     {InitBottleCapState, UpdateBottleCapState, ExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */

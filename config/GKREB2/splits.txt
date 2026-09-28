@@ -1136,13 +1136,13 @@ game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
-game/UpdateSlideshowState.c:
+game/UpdateJpTitleState.c:
 	.text       start:0x80082AB4 end:0x80082CAC
 
-game/ExitSlideshowState.c:
+game/ExitJpTitleState.c:
 	.text       start:0x80082CAC end:0x80082D30
 
-game/InitSlideshowState.c:
+game/InitJpTitleState.c:
 	.text       start:0x80082D30 end:0x80082ECC
 
 game/SetSharedBlobFieldTriple.c:
