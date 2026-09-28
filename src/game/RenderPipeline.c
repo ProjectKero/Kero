@@ -443,10 +443,10 @@ void FlushChannelState(void) {
                 u32 indMask = stage->indMaskA & stage->indMaskB;
 
                 if (indMask != 0) {
-                    for (i = 0; indMask != 0 && i < 4; i++) {
-                        if (indMask & 1) {
-                            TevIndirectRecord *ind = &stage->indirects[i];
+                    TevIndirectRecord *ind = stage->indirects;
 
+                    for (i = 0; indMask != 0 && i < 4; i++, ind++) {
+                        if (indMask & 1) {
                             GXSetTevIndirect(stageCount, i, ind->format, ind->bias, ind->mtxId, ind->sWrap, ind->tWrap, ind->doAddPrev, ind->isIndLOD, ind->alphaSel);
                         }
                         indMask >>= 1U;
@@ -460,12 +460,14 @@ void FlushChannelState(void) {
             }
             stage->indMaskA = 0;
             switch (stage->channel) {
-            case 4:
+            case GX_COLOR0:
+            case GX_ALPHA0:
+            case GX_COLOR0A0:
                 chanTypeMask |= 1;
                 break;
-            case 1:
-            case 3:
-            case 5:
+            case GX_COLOR1:
+            case GX_ALPHA1:
+            case GX_COLOR1A1:
                 chanTypeMask |= 2;
                 break;
             }
