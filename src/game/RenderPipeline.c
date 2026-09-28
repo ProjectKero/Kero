@@ -367,17 +367,21 @@ void FlushChannelState(void) {
         u32 indStageMask = rs->indStageMask;
 
         if (indStageMask != rs->appliedIndStageMask) {
-            s32 count = 0;
-
             rs->appliedIndStageMask = indStageMask;
-            while (indStageMask != 0) {
-                if (indStageMask & 1) {
-                    count += 1;
+            if (indStageMask == 0) {
+                rs->numIndStages = 0;
+            } else {
+                s32 count = 0;
+
+                while (indStageMask != 0) {
+                    if (indStageMask & 1) {
+                        count += 1;
+                    }
+                    indStageMask >>= 1;
                 }
-                indStageMask >>= 1;
+                rs->numIndStages = count;
             }
-            rs->numIndStages = count;
-            GXSetNumIndStages(count);
+            GXSetNumIndStages(rs->numIndStages);
         }
     }
 
@@ -392,7 +396,7 @@ void FlushChannelState(void) {
                     GXLoadTexObj(&texObj->texObj, i);
                 }
             }
-            texObjMask = (u8) (texObjMask >> 1U);
+            texObjMask >>= 1;
         }
     }
 
@@ -528,7 +532,7 @@ void FlushChannelState(void) {
     }
 
     if (rs->vtxDescDirtyMask != 0) {
-        u32 slotMask = rs->vtxDescDirtyMask;
+        s32 slotMask = rs->vtxDescDirtyMask;
         VtxDescRecord *rec = rs->vtxDescs;
 
         for (i = 0; slotMask != 0 && i < 8; i++, rec++) {
