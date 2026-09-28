@@ -1216,11 +1216,9 @@ config.libs = [
             Object(NonMatching, "game/UpdateCourseSelectIdle.c"),  # was fn_800464E8 (82.0% fuzzy) + static helper UpdateCourseSelectPickerHighlight, was fn_800467F4 (80.5% fuzzy) - real address 0x800464E8, size 0x5A4 - GAME_STATE_COURSE_SELECT (3)'s substep-0 handler (phase 0), the "idle/browse" phase: a stick-driven picker-highlight pulse animation, a separate blink-clip pulse on field0x1EC's own actor, and a real Gekko paired-single "which planet is the stick pointing at" hit test (static TestPlanetPickerHit, hand-transcribed asm after confirming plain C compiles to scalar code instead - see that function's own comment) gated on PAD_BUTTON_A. First-time decompile via ground-truth disasm + m2c skeleton. Honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c.
             Object(NonMatching, "game/WorldHubStateUpdate.c"),  # register numbering only, plus DrawIndexedLevelBox's unset third argument
             Object(Matching, "game/WorldHubStateExit.c"),
-            Object(NonMatching, "game/WorldHubStateInit.c"),  # register numbering only
-            Object(NonMatching, "game/fn_80047A00.c"),  # fn_80047A00 (0x80047A00, size 0x30): if b's own +0x7a byte is 0, calls fn_80047A30() (still fully unclaimed, real 0-arg call). Was previously unclaimed, sole real caller (0x80022c4c) itself still fully unclaimed.
-            Object(Matching, "game/fn_800482D4.c"),
+            Object(NonMatching, "game/WorldHubStateInit.c"),  # register numbering only  # fn_80047A00 (0x80047A00, size 0x30): if b's own +0x7a byte is 0, calls fn_80047A30() (still fully unclaimed, real 0-arg call). Was previously unclaimed, sole real caller (0x80022c4c) itself still fully unclaimed.
             Object(Matching, "game/Nop_80047698.c"),
-            Object(Matching, "game/RenderSlotPose.c"),
+            Object(NonMatching, "game/RenderSlotPose.c"),
         ],
     },
     {

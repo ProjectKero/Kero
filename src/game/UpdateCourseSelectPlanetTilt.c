@@ -11,7 +11,6 @@
 #include "game/PlayUISound.h"
 #include "game/fn_80142CB4.h"
 #include "game/fn_80143340.h"
-#include "game/fn_800482D4.h"
 #include "game/LerpVec3.h"
 #include "game/fn_80143168.h"
 #include "game/RenderSlotPose.h"

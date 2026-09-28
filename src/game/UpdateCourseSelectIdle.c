@@ -8,7 +8,6 @@
 #include "game/MTRandom.h"
 #include "game/fn_80134D70.h"
 #include "game/MTRandomFloat.h"
-#include "game/fn_800482D4.h"
 #include "game/RenderSlotPose.h"
 #include "game/fn_80010F90.h"
 

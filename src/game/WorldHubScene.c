@@ -56,7 +56,6 @@
 #include "game/sweep_80043D68.h"
 #include "game/CreateTextWindow.h"
 #include "game/SetTextWindowBuffer.h"
-#include "game/fn_800482D4.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/RenderSlotPose.h"
 

@@ -10,6 +10,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/Scene.h"
+#include "game/ResolveActorSweepCollision.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"

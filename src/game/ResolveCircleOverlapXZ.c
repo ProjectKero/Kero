@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ComputeDistanceHelpers.h"
+#include "game/ResolveCircleOverlapXZ.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
