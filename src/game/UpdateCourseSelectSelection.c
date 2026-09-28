@@ -12,144 +12,98 @@
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/CollisionNode.h"
+#include "game/PsVec.h"
+#include "game/fabsf.h"
 
-/* Real 3-arg signature (game/DrawableQuadSetters.c) - re-verified via
- * ground-truth disasm 2026-09-10: r4/r5 (0x12/0x18) are both genuinely
- * set up well before this call and never touched again, exactly
- * matching game/CharacterSelectState.c's own `fn_800BAF34(state->widget,
- * 0x12, 0x18)` call. The previous 1-arg comment here ("confirmed via
- * disasm") was wrong - fixed to match. */
-/* real 1-arg "notify widget the underlying selection changed" call, confirmed via this file's own disasm */
+extern const f32 lbl_8029D384; /* 1.0f */
+extern const f32 lbl_8029D390; /* 0.0f */
+extern const f32 lbl_8029D394; /* -1.0f */
 
+/* Retail generates this unit's code deferred: functions come out in
+ * reverse definition order, which is how UpdateCourseSelectSelection
+ * (the lower address) inlines RotateWorldCarousel. */
+#pragma defer_codegen on
+#pragma inline_depth(5)
 
+/**
+ * @note Address: 0x8004588C
+ * @note Size: 0x130
+ *
+ * Turns the planet carousel (render slot 2's node) `blend` of the way
+ * from world `from` to world `to`, eased: the node faces
+ * (sin a, 0, cos a) for an angle between the two worlds'
+ * g_worldHubCarouselAngles, taking the short way between the last world
+ * (4) and the first (slot 5 repeats world 0 a full turn on).
+ *
+ * NonMatching: register numbering only (the clamped blend and 1.0 swap
+ * f0/f2).
+ */
+void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
+    CollisionNode *planet = (CollisionNode *) g_renderSlotHandleTable[2];
+    f32 fromAngle;
+    f32 toAngle;
+    f32 sinAngle;
+    f32 cosAngle;
+
+    if (from == 0 && to == 4) {
+        from = 5;
+    }
+    if (from == 4 && to == 0) {
+        to = 5;
+    }
+    blend = fabsf(blend);
+    fromAngle = g_worldHubCarouselAngles[from];
+    toAngle = g_worldHubCarouselAngles[to];
+    if (blend > lbl_8029D384) {
+        blend = lbl_8029D384;
+    }
+    SinCosPoly(&sinAngle, &cosAngle, (toAngle - fromAngle) * GetHermiteWeight01(blend) + fromAngle);
+    planet->basisRow2.x = sinAngle;
+    planet->basisRow2.y = lbl_8029D390;
+    planet->basisRow2.z = cosAngle;
+    CrossVec(&planet->basisRow1, &planet->basisRow2, &planet->basisRow0);
+}
+
+/* Shows the current world's name in the cursor widget. */
+static inline void ShowWorldName(WorldHubState *state) {
+    SetWidgetRecordText(state->cursorWidget, lbl_8016977C[GetLanguage()][state->currentWorldIndex]);
+}
 
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
- * @note Match: 54.54% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep-7 handler (phase 7, one
- * of the real 10-entry per-frame substep table UpdateWorldHubState
- * dispatches through) - was fn_800451D4. Confirmed real 2 jobs:
+ * World hub phase 7, picking a world and course. The first frame opens
+ * the name widget. Holding X only raises the help overlay.
  *
- * 1) ONE-TIME PHASE-ENTRY SETUP (state->phaseEntered == 0): opens a list-
- *    cursor widget (AllocWidgetRecord(0x40, 0x140, 0xe, 5)) and looks up +
- *    stores this world's own localized name/description via
- *    GetLanguage() -> lbl_8016977C[language][currentWorldIndex] ->
- *    SetWidgetRecordText(cursorWidget, name) - the exact "pick a
- *    planet" name/description lookup this session's earlier investigation
- *    had already traced to this function (see
- *    game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT" writeup).
- *    Re-run identically (with the NEW currentWorldIndex) once a world
- *    switch finishes committing, below.
+ * While the carousel turns (target != current world) it advances
+ * worldTransitionBlend by dt in the turn's direction; at +-1 the target
+ * becomes current and its name is shown, otherwise the two worlds'
+ * highlights cross-fade.
  *
- * 2) PAD-DRIVEN CURSOR NAVIGATION + THE REAL 3D CAROUSEL ROTATION: while
- *    PAD_BUTTON_X is held, just latches state->helpOverlayWanted and bails
- *    (no navigation this frame). Otherwise: if a world switch is already
- *    in progress (targetWorldIndex != currentWorldIndex), advances
- *    worldTransitionBlend by +-dt (sign matches the ORIGINAL direction:
- *    the "increasing" and "decreasing" branches below are reached
- *    depending on whether worldTransitionBlend is currently positive or
- *    negative, not by re-reading pad input) and rebuilds the shared
- *    render slot's (`g_renderSlotHandleTable[2]`) own Y-axis rotation submatrix
- *    (offsets +0x44..+0x64, the SAME 9-float range game/BuildRotationMatrices.c's
- *    own `RotYToMtx44` fills - see that file for the exact cos/0/-sin /
- *    0/1/0 / sin/0/cos cell shape) for the CURRENT eased angle: an angle
- *    blended between `g_worldHubCarouselAngles[kindA]` (currentWorldIndex's own
- *    carousel slot angle) and `g_worldHubCarouselAngles[kindB]` (targetWorldIndex's)
- *    via `GetHermiteWeight01(clamp(fabsf(worldTransitionBlend), 0, 1))`.
- *    kindA/kindB are normally just currentWorldIndex/targetWorldIndex,
- *    with one real special case: transitioning between slot 0 and slot 4
- *    (the 2 ends of the 5-slot circular list) substitutes index 5
- *    (g_worldHubCarouselAngles[5] == -pi, the SAME physical angle as index 0's +pi,
- *    just on the other side of the wrap) so the eased blend always turns
- *    the SHORT way around instead of spinning backward through the whole
- *    circle - this is real, deliberate carousel-wrap logic, not a bug.
- *    While a transition is in progress, the old world's `worldSlots[i].highlight`
- *    highlight float fades toward 0 and the new one's fades toward 1 each
- *    frame (`+-dt`); once |worldTransitionBlend| reaches 1.0, the
- *    transition COMMITS: currentWorldIndex snaps to targetWorldIndex,
- *    worldTransitionBlend resets to 0, the 2 highlight floats snap to
- *    their final 0/1 values, and the new world's localized name is looked
- *    up/stored exactly like the one-time phase-entry setup above.
+ * Otherwise: B returns to phase 6 (sound 0x17B); on a world with
+ * courses, A picks the cursor's course (sound 0x179, phase 10) and
+ * up/down move the cursor, wrapping; left/right start turning to the
+ * next/previous world (wrapping over five), which also refreshes the
+ * widget. Moves play 0x177.
  *
- *    When NOT mid-transition (targetWorldIndex == currentWorldIndex),
- *    this instead reads pad input directly: PAD_BUTTON_A (when the
- *    current world has any courses, `worldSlots[cur].courseCount != 0`) confirms
- *    the highlighted course (closes the cursor widget, plays sound 0x179,
- *    copies `worldSlots[cur].courses[cursorCourseIndex]` into
- *    state->field0x14D/field0x14E, clears field0x14F, and returns - the
- *    real retail return value here is whatever ForwardToSndFXStartEx (both it and
- *    its caller PlayUISound are already-confirmed TRUE 100% `void`
- *    functions) happens to leave in r3, a coincidentally-live register
- *    value not reproducible via a plain void call chain in portable C -
- *    same class as game/CharacterSelectState.c's own documented `heldOr`
- *    argument; returning 0 here is a flagged simplification, not a byte-
- *    exact transcription). PAD_BUTTON_UP/PAD_SYNTH_STICK_UP and
- *    PAD_BUTTON_DOWN/PAD_SYNTH_STICK_DOWN move `cursorCourseIndex` within
- *    the current world's own course list (wrapping at 0/courseCount).
- *    PAD_BUTTON_LEFT/PAD_SYNTH_STICK_LEFT and PAD_BUTTON_RIGHT/
- *    PAD_SYNTH_STICK_RIGHT (tested against `held`, not `trg` - held-to-
- *    repeat) begin a new world switch by nudging targetWorldIndex +-1
- *    (wrapping 0..4) and worldTransitionBlend by +-dt to kick off the
- *    transition above; if that changed targetWorldIndex away from
- *    currentWorldIndex, notifies the cursor widget (fn_800BA768) and
- *    queues UI sound 0x177 (also queued by a course-cursor move above -
- *    both share one `soundId` local; real retail instead leaves this as
- *    a genuinely uninitialized-looking leftover register across the
- *    whole block when NEITHER path fires, which plain C cannot express
- *    without introducing real undefined behavior - initializing it to -1
- *    "no sound" here is the honest, safe simplification, not a
- *    byte-exact transcription).
- *
- * The 3x3 rotation-submatrix rebuild itself is written here as plain
- * scalar field assignments matching RotYToMtx44's own confirmed cos/sin
- * cell layout; real retail computes it with a hand/auto-vectorized
- * sequence of paired-single ps_merge/ps_neg instructions instead (visible
- * in build/GKREB2/asm/auto_01_800451D4_text.s) - logically identical, not
- * proven byte-identical, same documented simplification class as
- * game/ShopMenuGrid.c's own paired-single position-blend rewrite.
- *
- * NonMatching: real control flow, every field offset, every pad-bit mask
- * (PAD_BUTTON_A/UP/DOWN/LEFT/RIGHT plus their PAD_SYNTH_STICK_* siblings),
- * and the g_worldHubCarouselAngles 5-slot-carousel-angle table confirmed via full
- * ground-truth disasm cross-check; not byte-tuned against retail (honest
- * first-cut landing, same bar as game/UpdateVsArenaSetupState.c).
- *
- * REAL STRUCTURAL BUG found+fixed 2026-09-06 (50.5% -> 53.9% fuzzy, raw
- * size gap closed from 508 bytes to 136): the increasing/decreasing
- * transition-direction logic was NOT shared through one post-if/else block
- * as originally written - ground-truth disasm shows retail duplicates the
- * ENTIRE kindA/kindB-swap + GetHermiteWeight01/SinCosPoly + rotation-write
- * + commit-check sequence IN FULL, once per direction (2 separate
- * ~150-byte blocks), not one ~100-byte shared block reached via
- * `if (blend>0) blend+=dt; else blend-=dt;` before a single shared
- * continuation. Fixed by duplicating the C accordingly. The exact
- * per-branch completion-check formula could not be independently
- * re-derived byte-for-byte from the remaining disasm (both blocks reuse a
- * leftover FP register whose contents depend on prior paired-single
- * scheduling in a way that wasn't safely untangleable without live
- * compiler experimentation) - kept as the same honest `progress >= 1.0f`
- * check in both copies. Remaining ~136-byte gap is almost entirely the
- * already-documented paired-single vectorization difference above,
- * doubled (once per branch) now that the branches are properly split.
+ * NonMatching: register numbering only (inside the inlined
+ * RotateWorldCarousel, as there).
  */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
+    WorldHubWorld *world;
+    s32 sound;
+
     if (state->phaseEntered == 0) {
-        state->cursorWidget = AllocWidgetRecord(0x40, 0x140, 0xe, 5);
-
+        state->cursorWidget = AllocWidgetRecord(0x40, 0x140, 0xE, 5);
         if (state->cursorWidget != NULL) {
-            s32 lang;
-
             state->cursorWidget->flags &= ~0x2000;
-            state->cursorWidget->flags |= 0x8c20;
-            state->cursorWidget->textOffsetX = 8;
-            state->cursorWidget->textOffsetY = 8;
+            state->cursorWidget->flags |= 0x8C20;
+            SetWidgetTextOrigin(state->cursorWidget, 8, 8);
             state->cursorWidget->color = 0xFFFFFFFF;
             fn_800BAF34(state->cursorWidget, 0x12, 0x18);
-
-            lang = GetLanguage();
-            SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][state->currentWorldIndex]);
+            ShowWorldName(state);
         }
         state->phaseEntered = 1;
     }
@@ -160,208 +114,90 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
     state->helpOverlayWanted = 0;
 
-    if (state->targetWorldIndex != state->currentWorldIndex) {
-        u8 *renderSlot;
-
-        if (state->worldTransitionBlend == 0.0f) {
-            /* real retail: exactly-zero blend freezes here and does
-             * nothing until nudged again by pad input below (this branch
-             * is only reachable on the very first frame after a switch is
-             * requested, since the pad-input path always adds/subtracts a
-             * nonzero dt before setting targetWorldIndex). */
-            return -1;
-        }
-
-        renderSlot = (u8 *) g_renderSlotHandleTable[2];
-
-        /* BUG FIX: retail does NOT share this logic between the
-         * increasing/decreasing directions via a single post-if/else
-         * block - ground-truth disasm shows the ENTIRE kindA/kindB swap +
-         * GetHermiteWeight01/SinCosPoly + rotation-submatrix-write +
-         * commit-check sequence duplicated in full, once per direction
-         * (2 near-identical ~150-byte blocks, not 1 shared ~100-byte
-         * block) - a real, sizable structural difference, not a register
-         * tie-break. Kept the completion check as the same honest
-         * `progress >= 1.0f` formula in both copies (this project's own
-         * documented simplification for this exact family of check - see
-         * this file's own top comment about the `heldOr`-class leftover-
-         * register cases elsewhere in this cluster). */
-        if (state->worldTransitionBlend > 0.0f) {
-            s32 kindA = state->currentWorldIndex;
-            s32 kindB = state->targetWorldIndex;
-            f32 progress;
-            f32 ease;
-            f32 angle;
-            f32 outSin, outCos;
-
-            if (kindA == 0 && kindB == 4) {
-                kindA = 5;
-            } else if (kindA == 4 && kindB == 0) {
-                kindB = 5;
-            }
-
+    if (state->currentWorldIndex != state->targetWorldIndex) {
+        if (state->worldTransitionBlend > lbl_8029D390) {
             state->worldTransitionBlend += dt;
-
-            progress = state->worldTransitionBlend;
-            if (progress < 0.0f) {
-                progress = -progress;
-            }
-            if (progress > 1.0f) {
-                progress = 1.0f;
-            }
-            ease = GetHermiteWeight01(progress);
-            angle = g_worldHubCarouselAngles[kindA] + (g_worldHubCarouselAngles[kindB] - g_worldHubCarouselAngles[kindA]) * ease;
-            SinCosPoly(&outSin, &outCos, angle);
-
-            /* real cos/0/-sin / 0/1/0 / sin/0/cos Y-axis rotation submatrix -
-             * SAME cell layout as game/BuildRotationMatrices.c's own
-             * RotYToMtx44, hand-rebuilt here every frame during a
-             * transition instead of calling it (see this file's own top
-             * comment - retail actually computes this via a
-             * paired-single ps_merge/ps_neg vector sequence instead of
-             * plain scalar stores, kept as scalar here per that same
-             * accepted simplification). */
-            *(f32 *) (renderSlot + 0x44) = outCos;
-            *(f32 *) (renderSlot + 0x48) = 0.0f;
-            *(f32 *) (renderSlot + 0x4c) = -outSin;
-            *(f32 *) (renderSlot + 0x50) = 0.0f;
-            *(f32 *) (renderSlot + 0x54) = 1.0f;
-            *(f32 *) (renderSlot + 0x58) = 0.0f;
-            *(f32 *) (renderSlot + 0x5c) = outSin;
-            *(f32 *) (renderSlot + 0x60) = 0.0f;
-            *(f32 *) (renderSlot + 0x64) = outCos;
-
-            if (progress >= 1.0f) {
-                /* transition complete: snap currentWorldIndex to
-                 * targetWorldIndex, reset the blend, snap both worlds' own
-                 * highlight floats to their final 0/1 values, and re-run
-                 * the name lookup for the newly-committed world. */
-                s32 lang;
-                state->worldSlots[state->currentWorldIndex].highlight = 0.0f;
-                state->worldSlots[state->targetWorldIndex].highlight = 1.0f;
+            RotateWorldCarousel(state->currentWorldIndex, state->targetWorldIndex, state->worldTransitionBlend);
+            if (state->worldTransitionBlend >= lbl_8029D384) {
+                state->worldSlots[state->currentWorldIndex].highlight = lbl_8029D390;
+                state->worldSlots[state->targetWorldIndex].highlight = lbl_8029D384;
                 state->currentWorldIndex = state->targetWorldIndex;
-                state->worldTransitionBlend = 0.0f;
-
-                lang = GetLanguage();
-                SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][(u32) state->currentWorldIndex]);
+                state->worldTransitionBlend = lbl_8029D390;
+                ShowWorldName(state);
             } else {
-                f32 *oldHighlight = &state->worldSlots[state->currentWorldIndex].highlight;
-                f32 *newHighlight = &state->worldSlots[state->targetWorldIndex].highlight;
-                *oldHighlight -= dt;
-                *newHighlight += dt;
+                state->worldSlots[state->currentWorldIndex].highlight -= dt;
+                state->worldSlots[state->targetWorldIndex].highlight += dt;
             }
-        } else {
-            s32 kindA = state->currentWorldIndex;
-            s32 kindB = state->targetWorldIndex;
-            f32 progress;
-            f32 ease;
-            f32 angle;
-            f32 outSin, outCos;
-
-            if (kindA == 0 && kindB == 4) {
-                kindA = 5;
-            } else if (kindA == 4 && kindB == 0) {
-                kindB = 5;
-            }
-
+        } else if (state->worldTransitionBlend < lbl_8029D390) {
             state->worldTransitionBlend -= dt;
-
-            progress = state->worldTransitionBlend;
-            if (progress < 0.0f) {
-                progress = -progress;
-            }
-            if (progress > 1.0f) {
-                progress = 1.0f;
-            }
-            ease = GetHermiteWeight01(progress);
-            angle = g_worldHubCarouselAngles[kindA] + (g_worldHubCarouselAngles[kindB] - g_worldHubCarouselAngles[kindA]) * ease;
-            SinCosPoly(&outSin, &outCos, angle);
-
-            *(f32 *) (renderSlot + 0x44) = outCos;
-            *(f32 *) (renderSlot + 0x48) = 0.0f;
-            *(f32 *) (renderSlot + 0x4c) = -outSin;
-            *(f32 *) (renderSlot + 0x50) = 0.0f;
-            *(f32 *) (renderSlot + 0x54) = 1.0f;
-            *(f32 *) (renderSlot + 0x58) = 0.0f;
-            *(f32 *) (renderSlot + 0x5c) = outSin;
-            *(f32 *) (renderSlot + 0x60) = 0.0f;
-            *(f32 *) (renderSlot + 0x64) = outCos;
-
-            if (progress >= 1.0f) {
-                s32 lang;
-                state->worldSlots[state->currentWorldIndex].highlight = 0.0f;
-                state->worldSlots[state->targetWorldIndex].highlight = 1.0f;
+            RotateWorldCarousel(state->currentWorldIndex, state->targetWorldIndex, state->worldTransitionBlend);
+            if (state->worldTransitionBlend <= lbl_8029D394) {
+                state->worldSlots[state->currentWorldIndex].highlight = lbl_8029D390;
+                state->worldSlots[state->targetWorldIndex].highlight = lbl_8029D384;
                 state->currentWorldIndex = state->targetWorldIndex;
-                state->worldTransitionBlend = 0.0f;
-
-                lang = GetLanguage();
-                SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][(u32) state->currentWorldIndex]);
+                state->worldTransitionBlend = lbl_8029D390;
+                ShowWorldName(state);
             } else {
-                f32 *oldHighlight = &state->worldSlots[state->currentWorldIndex].highlight;
-                f32 *newHighlight = &state->worldSlots[state->targetWorldIndex].highlight;
-                *oldHighlight -= dt;
-                *newHighlight += dt;
+                state->worldSlots[state->currentWorldIndex].highlight -= dt;
+                state->worldSlots[state->targetWorldIndex].highlight += dt;
             }
         }
-        return -1;
+    } else {
+    world = &state->worldSlots[state->targetWorldIndex];
+    sound = -1;
+    if (pad->trg & PAD_BUTTON_B) {
+        PlayUISound(0x17B);
+        if (state->cursorWidget != NULL) {
+            ToggleRecordFlagAndTeardown(state->cursorWidget);
+            state->cursorWidget = NULL;
+        }
+        return 6;
     }
-
-    /* not mid-transition: read pad input for course/world navigation. */
-    {
-        WorldHubWorld *world = &state->worldSlots[(u32) state->currentWorldIndex];
-        s32 soundId = -1;
-
-        if (world->courseCount != 0) {
-            if (pad->trg & PAD_BUTTON_A) {
-                if (state->cursorWidget != NULL) {
-                    ToggleRecordFlagAndTeardown(state->cursorWidget);
-                    state->cursorWidget = NULL;
-                }
-                PlayUISound(0x179);
-                state->field0x14D = world->courses[state->cursorCourseIndex].characterId;
-                state->field0x14E = world->courses[state->cursorCourseIndex].courseIndex;
-                state->field0x14F = 0;
-                return 0; /* see this file's own top comment about the real leftover-register return value here */
+    if (world->courseCount != 0) {
+        if (pad->trg & PAD_BUTTON_A) {
+            if (state->cursorWidget != NULL) {
+                ToggleRecordFlagAndTeardown(state->cursorWidget);
+                state->cursorWidget = NULL;
             }
-
-            if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
-                state->cursorCourseIndex -= 1;
-                if (state->cursorCourseIndex < 0) {
-                    state->cursorCourseIndex = (s8) (world->courseCount - 1);
-                }
-                soundId = 0x177;
+            PlayUISound(0x179);
+            state->field0x14D = world->courses[state->cursorCourseIndex].characterId;
+            state->field0x14E = world->courses[state->cursorCourseIndex].courseIndex;
+            state->field0x14F = 0;
+            return 10;
+        }
+        if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
+            if (--state->cursorCourseIndex < 0) {
+                state->cursorCourseIndex = world->courseCount - 1;
             }
-            if (pad->trg & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
-                state->cursorCourseIndex += 1;
-                if (state->cursorCourseIndex >= world->courseCount) {
-                    state->cursorCourseIndex = 0;
-                }
-                soundId = 0x177;
+            sound = 0x177;
+        }
+        if (pad->trg & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
+            if (++state->cursorCourseIndex >= world->courseCount) {
+                state->cursorCourseIndex = 0;
             }
+            sound = 0x177;
         }
-
-        if (pad->held & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
-            state->worldTransitionBlend += dt;
-            state->targetWorldIndex += 1;
-            if (state->targetWorldIndex >= 5) {
-                state->targetWorldIndex = 0;
-            }
-        }
-        if (pad->held & (PAD_SYNTH_STICK_RIGHT | PAD_BUTTON_RIGHT)) {
-            state->worldTransitionBlend -= dt;
-            state->targetWorldIndex -= 1;
-            if (state->targetWorldIndex < 0) {
-                state->targetWorldIndex = 4;
-            }
-        }
-
-        if (state->targetWorldIndex != state->currentWorldIndex) {
-            fn_800BA768(state->cursorWidget);
-            soundId = 0x177;
-        }
-        if (soundId >= 0) {
-            PlayUISound(soundId);
-        }
-        return -1;
     }
+    if (pad->held & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
+        state->worldTransitionBlend += dt;
+        state->targetWorldIndex = state->currentWorldIndex + 1;
+        if (state->targetWorldIndex >= 5) {
+            state->targetWorldIndex = 0;
+        }
+    } else if (pad->held & (PAD_SYNTH_STICK_RIGHT | PAD_BUTTON_RIGHT)) {
+        state->worldTransitionBlend -= dt;
+        state->targetWorldIndex = state->currentWorldIndex - 1;
+        if (state->targetWorldIndex < 0) {
+            state->targetWorldIndex = 4;
+        }
+    }
+    if (state->currentWorldIndex != state->targetWorldIndex) {
+        fn_800BA768(state->cursorWidget);
+        sound = 0x177;
+    }
+    if (sound >= 0) {
+        PlayUISound(sound);
+    }
+    }
+    return -1;
 }

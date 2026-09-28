@@ -97,23 +97,8 @@ extern const f32 lbl_8029EB60;
  * own `SetAmbientSoundChannel(0, 0)` mutes on exit). Sets
  * `g_frameTimeNeedsReset` to 1.
  *
- * NonMatching: real logic 100% confirmed - every one of the 19 distinct
- * call/global targets this function references appears an equal,
- * matched number of times on both sides of tools/elfutil.py's own
- * rawdiff output (no missing/extra logic). Found and fixed 2 real bugs
- * during landing: the `SetDvdReadMode(1)`/`SetSyncDvdRead()` pair
- * around both DVD-load sections (missing from the first pass entirely -
- * see game/InitBottleCapState.c's own comment for the same
- * established idiom), and `state->widget` being
- * cached into a register across 6 field-setup accesses instead of
- * re-read fresh at each site (same "don't cache" pattern already
- * documented for game/ExitSaveScreenState.c/
- * game/ShowSaveScreenMessage.c). Remaining 125 real word diffs are
- * register-allocation/scheduling ties (register role swaps in the
- * sub-asset copy loop, `scene`/`state` register assignment, and
- * the fade-color array copy's own interleave order) - not chased
- * further given the size of this function, same bar as this cluster's
- * other NonMatching landings.
+ * NonMatching: register numbering only (`scene` and `state` swap r30/r31,
+ * and the sub-asset copy loop's cursors are numbered differently).
  */
 void InitSaveScreenState(void) {
     Scene *scene = g_scene;
@@ -160,8 +145,7 @@ void InitSaveScreenState(void) {
         if (state->widget != NULL) {
             state->widget->flags &= ~0x2000;
             state->widget->flags |= 0x8400;
-            state->widget->textOffsetX = 0x14;
-            state->widget->textOffsetY = 0x10;
+            SetWidgetTextOrigin(state->widget, 0x14, 0x10);
             state->widget->color = 0xC8FF;
             fn_800BAF34(state->widget, 0xA, 0x16);
             state->widget->boxWidth += 0xA;

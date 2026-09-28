@@ -180,6 +180,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
  * called with state->pads[0] and one fixed 1/30 s tick (kWorldHubTickSeconds),
  * once per elapsed frame. */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt);
+void RotateWorldCarousel(s32 from, s32 to, f32 blend);
 
 /* Real substep 1/2/3 handlers (phases 1-3) - a 3-tier hint/
  * tutorial menu tree reachable from this screen (exact real trigger/on-

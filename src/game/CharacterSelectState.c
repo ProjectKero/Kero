@@ -40,7 +40,6 @@
 #include "game/LanguageStringTables.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
-#include "game/fn_8004588C.h"
 #include "game/fn_80083E94.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/FadeColors.h"
@@ -149,7 +148,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * (state->unk154 = 1, early return -1) - otherwise state->unk154 is cleared.
  * If selectedIndex != targetIndex, a move is already in progress: eases
  * transitionBlend by +=/-= dt away from 0.0 toward whichever of +-1.0
- * matches the move's own direction, calls fn_8004588C(selectedIndex,
+ * matches the move's own direction, calls RotateWorldCarousel(selectedIndex,
  * targetIndex, transitionBlend) every tick (real purpose unconfirmed - no
  * other caller yet), and crossfades slots[selectedIndex].highlight down /
  * slots[targetIndex].highlight up by dt each tick. Once transitionBlend
@@ -214,8 +213,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
         if (state->widget != NULL) {
             state->widget->flags &= ~0x2000;
             state->widget->flags |= 0x8C20;
-            state->widget->textOffsetX = 8;
-            state->widget->textOffsetY = 8;
+            SetWidgetTextOrigin(state->widget, 8, 8);
             state->widget->color = 0xFFFFFFFF;
             fn_800BAF34(state->widget, 0x12, 0x18);
         }
@@ -240,7 +238,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
     if (state->selectedIndex != state->targetIndex) {
         if (state->transitionBlend > 0.0f) {
             state->transitionBlend += dt;
-            fn_8004588C((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
+            RotateWorldCarousel((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
             if (state->transitionBlend >= lbl_8029E54C) {
                 state->slots[state->selectedIndex].highlight = 0.0f;
                 state->slots[state->targetIndex].highlight = lbl_8029E54C;
@@ -258,7 +256,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
             }
         } else if (state->transitionBlend < 0.0f) {
             state->transitionBlend -= dt;
-            fn_8004588C((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
+            RotateWorldCarousel((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
             if (state->transitionBlend <= -1.0f) {
                 state->slots[state->selectedIndex].highlight = 0.0f;
                 state->slots[state->targetIndex].highlight = lbl_8029E54C;

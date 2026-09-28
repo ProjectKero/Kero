@@ -62,6 +62,12 @@ typedef struct WidgetRecord {
     char formatBuf[0xD0 - 0x84]; /* 0x84 - sprintf output for the numeric/char format codes */
 } WidgetRecord; /* size 0xD0 */
 
+/* Places the widget's glyph grid at (x, y) inside its box. */
+static inline void SetWidgetTextOrigin(WidgetRecord *widget, s32 x, s32 y) {
+    widget->textOffsetX = x;
+    widget->textOffsetY = y;
+}
+
 /* The fixed pool every WidgetRecord comes from (ResetResourceRecordManager
  * allocates it for `count` records). */
 typedef struct WidgetRecordManager {

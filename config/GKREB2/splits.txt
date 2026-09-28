@@ -514,7 +514,7 @@ game/sweep/sweep_800451CC.c:
 	.text       start:0x800451CC end:0x800451D4
 
 game/UpdateCourseSelectSelection.c:
-	.text       start:0x800451D4 end:0x8004588C
+	.text       start:0x800451D4 end:0x800459BC
 
 game/UpdateCourseSelectPlanetTilt.c:
 	.text       start:0x800459BC end:0x80045D9C

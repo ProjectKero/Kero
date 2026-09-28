@@ -394,8 +394,7 @@ void InitSaveSlotSelectState(void) {
             {
                 WidgetRecord *widget = ctx->widget;
 
-                widget->textOffsetX = 0x14;
-                widget->textOffsetY = 0x10;
+                SetWidgetTextOrigin(widget, 0x14, 0x10);
             }
             ctx->widget->color = 0xC8FF;
             fn_800BAF34(ctx->widget, 0xA, 0x16);
