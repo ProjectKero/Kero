@@ -801,6 +801,7 @@ config.libs = [
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
             Object(NonMatching, "game/fn_8004DB6C.c"),
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
+            Object(Matching, "game/DrawOctreeDecal.c"),
             Object(NonMatching, "game/DrawChampionTrailMarkerDecal.c"),    # fn_8004E574 (0x8004E574-0x8004EA90, size 0x51C): the 2nd of the 2 final deferred paired-single-math callees of LevelStateUpdate.c UpdateLevelState (see sibling fn_8003E8FC.c). Champion mode per-frame trail marker decal draw helper: builds an orthonormal decal-projection basis from a/b/c args (a right axis via Gram-Schmidt orthogonalization against c, an up axis via cross(c,right) - the same real cross-product idiom as ComputeTriangleNormal.c/fn_8003E8FC.c), packs {-right,-up,right,up,-c,c} into a local 24-float struct and forwards it plus g_scene->0x1C and widget to the still-undecompiled fn_800C98C0 (real 4-argument call confirmed via disasm). If widget->8 (a point count) is >0, walks widget->0x14 variable-length record list (kind 3/4 = GX_TRIANGLES/GX_QUADS, no default case, matches retail), emitting each vertex position+uvw plus a decal UV projected onto the right/up basis. m2c fails outright on this function own dynamic stack-realignment prologue (same class as fn_80088198.c/fn_8003E8FC.c) - confirmed via full ground-truth disasm instead. every field/global/call/asm-block instruction verified correct via disasm; remaining gap is register/stack-slot allocation, expected given the size and register pressure (13+ live paired-single values), not chased further.
             Object(Matching, "game/BindTextureFromNestedActorExtraDataField0x32.c"),
             Object(Matching, "game/fn_8004F478.c"),
@@ -1070,6 +1071,7 @@ config.libs = [
             Object(Matching, "game/DvdReadMode.c"),
             Object(Matching, "game/NopCluster_80135218.c"),
             Object(NonMatching, "game/fn_80142950.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
+            Object(NonMatching, "game/BuildReflectionMtx.c"),
             Object(NonMatching, "game/BuildRotationMatrices.c"),  # RotZXYToMtx44/RotYXZToMtx44/AxisAngleToMtx44: register numbering only
             Object(Matching, "game/QuatSlerp.c"),
             Object(NonMatching, "game/QuatToMtx44.c"),  # register numbering only

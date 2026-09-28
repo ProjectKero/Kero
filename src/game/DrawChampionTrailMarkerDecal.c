@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx.h>
@@ -16,7 +17,6 @@
 #include "game/AlignedVec4.h"
 
 extern void *g_levelData;
-extern const f32 lbl_8029D5A8; /* 0.5f - real value confirmed via retail .sdata2 bytes, this TU's own literal-pool copy */
 
 /* Not yet decompiled elsewhere (real address 0x800C98C0) - real 4-argument
  * shape confirmed via direct disasm at this exact call site (only r3/r4/r5/r6
@@ -263,8 +263,8 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         SetVtxAttr(7, 0xD, 1, 1, 4, 0);
         FlushChannelState();
 
-        uvScale = lbl_8029D5A8 / scale;
-        uvHalf = lbl_8029D5A8;
+        uvScale = kDecalHalf / scale;
+        uvHalf = kDecalHalf;
         i = 0;
         while (i < count) {
             s32 kind = *(s32 *) list;

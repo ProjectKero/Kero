@@ -3,6 +3,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
 #include "game/BuildRotationMatrices.h"
+#include "game/MtxConstants.h"
 
 /* FUSED 2026-09-10: absorbed game/AxisAngleToMtx44.c (AxisAngleToMtx44 +
  * InverseAffineMtx44 below) - real address ranges are exactly contiguous
@@ -10,12 +11,6 @@
  * functions, were almost certainly one retail translation unit. Every
  * function individually re-verified raw_bytes_match-identical to its
  * pre-merge baseline. */
-
-/* Shared pooled 0.0f/1.0f constants (same real .sdata2 address, confirmed
- * via disasm's own kMtxZero@sda21/kMtxOne@sda21 symbol names) - used by
- * RotZXYToMtx44/RotYXZToMtx44 above and AxisAngleToMtx44/InverseAffineMtx44 below. */
-extern const f32 kMtxOne;
-extern const f32 kMtxZero;
 
 /**
  * @note Address: 0x80141FA0

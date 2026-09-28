@@ -607,6 +607,9 @@ game/fn_8004DB6C.c:
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
 
+game/DrawOctreeDecal.c:
+	.text       start:0x8004E2DC end:0x8004E574
+
 game/DrawChampionTrailMarkerDecal.c:
 	.text       start:0x8004E574 end:0x8004EA90
 
@@ -3430,6 +3433,9 @@ game/RandomAndFloatSplitUtils.c:
 game/HsvConversion.c:
 	.text       start:0x80141740 end:0x801419A8
 	.sdata2     start:0x802A0070 end:0x802A0088
+
+game/BuildReflectionMtx.c:
+	.text       start:0x801419A8 end:0x80141AB8
 
 game/BuildRotationMatrices.c:
 	.text       start:0x80141FA0 end:0x80142768
