@@ -2,7 +2,9 @@
 #define GAME_SWEEP_DATA_FN_8009EF48
 
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
+#include "game/GameSystem.h"
 
-void WaitAndFadeSaveScreenTransition(void);
+s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 #endif

@@ -8,51 +8,48 @@
  *
  * This is table entry index 0 (0-based) of the 13-entry function-pointer
  * table at .data:0x8016F000-0x8016F034 documented in sweep_8009AA3C.c's
- * comment. Shares the same "one-time init (guarded by the byte flag at
- * +2), then dispatch on GetCardWorkerResult() to pick the next
- * sub-state (+0x72) and a return status code" shape as every other
+ * comment. Shares the same "one-time init (guarded by `subStep`), then dispatch on GetCardWorkerResult() to pick
+ * the next `messageKind` and a return status code" shape as every other
  * decompiled entry in this table (see sweep_8009B51C.c/sweep_8009CCE8.c
  * for the sibling entries). The one-time init call is
- * SubmitCardMountJob(0, arg0+0x2D49E0) (was `fn_800AF118` - see
- * game/CardWorkerJobs.c), mounting the memory card into a work area
- * embedded in this save-screen state (+0x2D49E0 here, +0x520 for entry
- * 1, +0x4A0 for entry 9 - each entry's own work-area slot in the same
- * large per-phase state blob). */
+ * SubmitCardMountJob(0, arg0->workArea) (was `fn_800AF118` - see
+ * game/CardWorkerJobs.c), mounting the memory card into the CARD work
+ * area embedded in the save-screen state. */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include "game/SaveSlotSelectState.h"
 #include "game/CardWorkerJobs.h"
 
 s32 GetCardWorkerResult(void);
 
-s32 fn_8009CDCC(void *arg0) {
+s32 fn_8009CDCC(SaveSlotSelectState *arg0) {
     s32 temp_r3;
 
-    if (M2C_FIELD(arg0, u8 *, 2) == 0) {
-        SubmitCardMountJob(0, ((s8 *) arg0 + 0x2D49E0));
-        M2C_FIELD(arg0, u8 *, 2) = 1;
+    if (arg0->subStep == 0) {
+        SubmitCardMountJob(0, arg0->workArea);
+        arg0->subStep = 1;
     }
     temp_r3 = GetCardWorkerResult();
     switch (temp_r3) {
     case 0:
-        M2C_FIELD(arg0, s16 *, 0x72) = 0;
-        M2C_FIELD(arg0, s8 *, 0x6C) = 1;
+        arg0->messageKind = 0;
+        arg0->cardMounted = 1;
         return 5;
     case -6:
-        M2C_FIELD(arg0, s16 *, 0x72) = 2;
+        arg0->messageKind = 2;
         return 9;
     case -13:
-        M2C_FIELD(arg0, s16 *, 0x72) = 2;
+        arg0->messageKind = 2;
         return 9;
     case -3:
-        M2C_FIELD(arg0, s16 *, 0x72) = 1;
+        arg0->messageKind = 1;
     default:
         return 0;
     case -2:
-        M2C_FIELD(arg0, s16 *, 0x72) = 5;
+        arg0->messageKind = 5;
         return 7;
     case -5:
     case -128:
-        M2C_FIELD(arg0, s16 *, 0x72) = 4;
+        arg0->messageKind = 4;
         return 7;
     case -1:
         return -1;

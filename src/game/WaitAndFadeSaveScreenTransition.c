@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
+#include "game/sweep_data/WaitAndFadeSaveScreenTransition.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -34,7 +36,7 @@ extern const f32 lbl_8029EB4C;
  * then fade to black and transition" sub-state handler - real caller:
  * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entries 3 and 4
  * of its own 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table
- * (indexed by `state->unk0`, called `(state, pad, dt)` - `pad`/`dt`
+ * (indexed by `state->phase`, called `(state, pad, dt)` - `pad`/`dt`
  * unused here, kept for signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency; all 14 distinct entries of
  * the table are now landed, see game/UpdateSaveScreenState.c's own
@@ -45,8 +47,8 @@ extern const f32 lbl_8029EB4C;
  * the full traced SetScreenFadeOverlayThresholds->DrawScreenFadeOverlay->LerpScreenFadeOverlay chain), with
  * real confirmed data kSaveScreenFadeColorStart{0,0,0,0} ->
  * kSaveScreenFadeColorEnd{0,0,0,1.0f}: a fade TO black, the reverse of
- * game/InitFrontEndState.c's own fade FROM black. `state`'s
- * own `+0x6C` byte gates an actual movie-playback wait
+ * game/InitFrontEndState.c's own fade FROM black. `state->cardMounted`
+ * gates a wait for the memory card unmount
  * (GetCardWorkerResult polls completion); the final transition
  * branches on `g_scene->unk44->unk18` (0 vs 1) to pick
  * `g_prevGameStateIndex` vs a fixed `0` as the next state - real
@@ -60,11 +62,11 @@ extern const f32 lbl_8029EB4C;
  * the frame-size gap entirely) but the remainder wasn't chased further
  * given the size of this cluster - see configure.py's own comment.
  */
-s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
+s32 WaitAndFadeSaveScreenTransition(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     void *actor = g_scene->eventRecords;
     ScreenFadeOverlay *overlay = &g_screenFadeOverlay;
 
-    if (*(u8 *) ((u8 *) state + 2) == 0) {
+    if (state->subStep == 0) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
@@ -74,20 +76,20 @@ s32 WaitAndFadeSaveScreenTransition(void *state, PadSlot *pad, f32 dt) {
         SetScreenFadeOverlayThresholds(overlay, 2, &colorStart.c, &colorEnd.c, lbl_8029EB38, lbl_8029EB4C);
         SetScreenFadeOverlayEasingType(overlay, 1);
 
-        if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
+        if (state->cardMounted != 0) {
             SubmitCardUnmountJob(0);
         } else {
             StopCardWorkerThread(0);
         }
 
-        *(u8 *) ((u8 *) state + 2) = 1;
+        state->subStep = 1;
     }
 
-    if (*(u8 *) ((u8 *) state + 0x6C) != 0) {
+    if (state->cardMounted != 0) {
         if (GetCardWorkerResult() != 0) {
             return -1;
         }
-        *(u8 *) ((u8 *) state + 0x6C) = 0;
+        state->cardMounted = 0;
         StopCardWorkerThread(0);
     }
 

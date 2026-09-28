@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/sweep_data/fn_8009E868.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/fn_8009D334.h"
@@ -14,33 +15,33 @@
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
  * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
  * entry 8 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->unk0`, called
+ * function-pointer dispatch table (indexed by `state->phase`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here).
  *
- * One-time init (guarded by the byte flag at `state->unk2`): calls
+ * One-time init (guarded by the byte flag at `state->subStep`): calls
  * `ShowSaveScreenMessage(state, 0x11)`, opens/starts something via
- * `fn_80099F2C(0x1B3, 0x154, 0)` caching its handle into `state->unk14`.
+ * `fn_80099F2C(0x1B3, 0x154, 0)` caching its handle into `state->popup`.
  *
  * Every tick: polls `fn_8009D334(state, 0)` - result 3 also sets
- * `state->unk72` to 1; results 2/3/anything>=4/negative all set the
+ * `state->messageKind` to 1; results 2/3/anything>=4/negative all set the
  * return value to 1, results 0/1 leave it at -1. If still -1,
- * additionally polls `GetPadTriggerPopupResult(state->unk14, &result)`: a nonzero
+ * additionally polls `GetPadTriggerPopupResult(state->popup, &result)`: a nonzero
  * poll result with a zero `result` sets the return value to 0xB, a
- * nonzero `result` sets it to 0 and clears `state->unk71`. Once the
- * return value is no longer -1, sets bit 0x4 on `state->unk10`'s own
- * `+0x20` u16 field, closes the handle via `ReleasePadTriggerPopupRecord(state->unk14)`,
- * and clears `state->unk14`.
+ * nonzero `result` sets it to 0 and clears `state->saveResult`. Once the
+ * return value is no longer -1, sets bit 0x4 on `state->widget`'s
+ * flags, closes the handle via `ReleasePadTriggerPopupRecord(state->popup)`,
+ * and clears `state->popup`.
  */
-s32 fn_8009E868(void *state, PadSlot *pad, f32 dt) {
+s32 fn_8009E868(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 pollResult;
 
     result = -1;
 
-    if (*(u8 *) ((u8 *) state + 2) == 0) {
+    if (state->subStep == 0) {
         ShowSaveScreenMessage(state, 0x11);
-        *(s32 *) ((u8 *) state + 0x14) = fn_80099F2C(0x1B3, 0x154, 0);
-        *(u8 *) ((u8 *) state + 2) = 1;
+        state->popup = fn_80099F2C(0x1B3, 0x154, 0);
+        state->subStep = 1;
     }
 
     switch (fn_8009D334(state, 0)) {
@@ -49,27 +50,26 @@ s32 fn_8009E868(void *state, PadSlot *pad, f32 dt) {
         break;
 
     case 3:
-        *(s16 *) ((u8 *) state + 0x72) = 1;
+        state->messageKind = 1;
         /* fallthrough */
     default:
         result = 1;
         break;
     }
 
-    if (result == -1 && GetPadTriggerPopupResult(*(void **) ((u8 *) state + 0x14), &pollResult) != 0) {
+    if (result == -1 && GetPadTriggerPopupResult(state->popup, &pollResult) != 0) {
         if (pollResult == 0) {
             result = 0xB;
         } else {
             result = 0;
-            *(s8 *) ((u8 *) state + 0x71) = 0;
+            state->saveResult = 0;
         }
     }
 
     if (result != -1) {
-        void *rec = *(void **) ((u8 *) state + 0x10);
-        *(u16 *) ((u8 *) rec + 0x20) |= 4;
-        ReleasePadTriggerPopupRecord(*(void **) ((u8 *) state + 0x14));
-        *(s32 *) ((u8 *) state + 0x14) = 0;
+        state->widget->flags |= 4;
+        ReleasePadTriggerPopupRecord(state->popup);
+        state->popup = NULL;
     }
 
     return result;

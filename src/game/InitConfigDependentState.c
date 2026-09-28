@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
-#include "m2c_macros.h"
+#include "game/SaveSlotSelectState.h"
+#include "game/InitConfigDependentState.h"
 #include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerJobs.h"
 
@@ -8,35 +9,35 @@
  * @note Size: 0xDC
  * @note Match: 100% (fuzzy)
  *
- * First-time init of a state block (arg0+0x2 guard byte): resets
- * several flag/counter bytes and clears bits 16..19 of arg0+0x4, then
- * (if arg0+0x6C is set) calls SubmitCardUnmountJob(0). Afterward,
- * if arg0+0x6C is still set, reads GetCardWorkerResult() and
- * either clears arg0+0x6C (result in [-1,1)) or calls
+ * First-time init of a state block (`subStep` guard): resets
+ * several flag/counter bytes and clears bits 16..19 of `flags`, then
+ * (if `cardMounted` is set) calls SubmitCardUnmountJob(0). Afterward,
+ * if `cardMounted` is still set, reads GetCardWorkerResult() and
+ * either clears `cardMounted` (result in [-1,1)) or calls
  * SubmitCardUnmountJob(0) again (result outside that range, or
- * == -3) - result == -1 does neither. Returns -1 if arg0+0x6C is set,
+ * == -3) - result == -1 does neither. Returns -1 if `cardMounted` is set,
  * else 2.
  */
-s32 InitConfigDependentState(void *arg0) {
+s32 InitConfigDependentState(SaveSlotSelectState *arg0) {
     s32 temp_r3;
     s32 var_r3;
 
-    if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
-        M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFF0FFFF);
-        M2C_FIELD(arg0, s8 *, 0x6B) = 0;
-        M2C_FIELD(arg0, s8 *, 0x69) = 0;
-        M2C_FIELD(arg0, s8 *, 0x68) = 0;
-        M2C_FIELD(arg0, s8 *, 3) = 0;
-        M2C_FIELD(arg0, s8 *, 0x6A) = 1;
-        M2C_FIELD(arg0, s8 *, 0x6E) = 1;
-        M2C_FIELD(arg0, s8 *, 0x70) = 0;
-        M2C_FIELD(arg0, s16 *, 0x72) = 0;
-        if ((u8) M2C_FIELD(arg0, u8 *, 0x6C) != 0) {
+    if (arg0->subStep == 0) {
+        arg0->flags &= 0xFFF0FFFF;
+        arg0->recordCount = 0;
+        arg0->unk69 = 0;
+        arg0->cardStatus = 0;
+        arg0->cursor = 0;
+        arg0->newSaveFile = 1;
+        arg0->unk6E = 1;
+        arg0->savedSlotCount = 0;
+        arg0->messageKind = 0;
+        if (arg0->cardMounted != 0) {
             SubmitCardUnmountJob(0);
         }
-        M2C_FIELD(arg0, u8 *, 2) = 1U;
+        arg0->subStep = 1;
     }
-    if ((u8) M2C_FIELD(arg0, u8 *, 0x6C) != 0) {
+    if (arg0->cardMounted != 0) {
         temp_r3 = GetCardWorkerResult();
         if (temp_r3 != -1) {
             if (temp_r3 < -1) {
@@ -47,7 +48,7 @@ s32 InitConfigDependentState(void *arg0) {
             }
             if (temp_r3 < 1) {
 block_10:
-                M2C_FIELD(arg0, u8 *, 0x6C) = 0U;
+                arg0->cardMounted = 0;
             } else {
 block_11:
                 SubmitCardUnmountJob(0);
@@ -55,7 +56,7 @@ block_11:
         }
     }
     var_r3 = 2;
-    if ((u8) M2C_FIELD(arg0, u8 *, 0x6C) != 0) {
+    if (arg0->cardMounted != 0) {
         var_r3 = -1;
     }
     return var_r3;

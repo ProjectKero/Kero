@@ -2,7 +2,8 @@
 #define _GAME_DRAWSAVESCREENTEXTCRAWL
 
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 
-void DrawSaveScreenTextCrawl(void *state);
+void DrawSaveScreenTextCrawl(SaveSlotSelectState *state);
 
 #endif

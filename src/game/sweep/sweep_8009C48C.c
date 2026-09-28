@@ -8,7 +8,7 @@
  * Real behavior, confirmed via disasm + the already-real
  * game/GameSettings.h / game/SaveSlotState.h headers: arg1's own
  * +8 bitfield carries a D-pad-style left/right (bits 0x400001/0x800002)
- * that cycles arg0's own "selected slot" byte (+3) through 0-3, and a
+ * that cycles `arg0->cursor` through 0-3, and a
  * "confirm" bit (0x100) that - once arg1's +4 "busy" bit (0x400) and a
  * separate "cancel" bit (+8's 0x200) are both clear - repoints the
  * global `g_currentSaveSlot` (game/SaveSlotState.h) at slot N's own
@@ -21,12 +21,12 @@
  * global) and a "KD" magic word (0x4B44) + fixed size fields; either way
  * it also seeds a fresh RTC-based random state (`g_saveDataBuffer+4` via
  * MTRandom(), `+8`/`+0xC` via a 64-bit `OSGetTime() / (hwreg>>2)`
- * conversion through the runtime's own `__div2i` helper) the FIRST time
- * any slot is ever touched (arg0's own +0x6A "first touch" flag). Ends
+ * conversion through the runtime's own `__div2i` helper), after clearing
+ * the whole buffer, when a slot is picked while `arg0->newSaveFile` is set. Ends
  * by publishing the new slot as `lbl_8029C03C` (a second global pointer
  * alias for the same struct - not yet named/homed) and returning one of
- * several sub-state codes (0xE/0xF/2) depending on arg0's own +0x68 mode
- * byte and whether any pending config-write flags are set.
+ * several sub-state codes (0xE/0xF/2) depending on `arg0->cardStatus`
+ * and whether any pending config-write flags are set.
  *
  * MTRandom()/OSGetTime()/OSGetSoundMode() are called with m2c-guessed
  * argument counts that DON'T match their real (already-landed) zero-arg
@@ -81,7 +81,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "m2c_macros.h"
-#include "game/MemoryCardConfigContext.h"
+#include "game/SaveSlotSelectState.h"
 #include "game/GameSettings.h"
 #include "game/SaveSlotState.h"
 #include "game/MTRandom.h"
@@ -93,7 +93,7 @@ s64 __div2i(s64 a, s64 b);
 extern u8 g_saveDataBuffer[0x418];
 extern SaveSlotData *lbl_8029C03C;
 
-s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
+s32 fn_8009C48C(SaveSlotSelectState *arg0, void *arg1) {
     s32 spC;
     s32 sp8;
     s16 temp_r0;
@@ -105,36 +105,36 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
     s64 temp_ret;
     u8 temp_r5_2;
 
-    if (arg0->unk02 == 0) {
-        temp_r0 = arg0->subState;
+    if (arg0->subStep == 0) {
+        temp_r0 = arg0->messageKind;
         switch (temp_r0) {
         case 4:
             arg0->flags = arg0->flags | 0x10000;
-            arg0->firstTouch = 1U;
+            arg0->newSaveFile = 1U;
             break;
         case 1:
-            arg0->firstTouch = 1U;
-            arg0->mode = 3U;
+            arg0->newSaveFile = 1U;
+            arg0->cardStatus = 3U;
             break;
         case 5:
             arg0->flags = arg0->flags | 0x40000;
-            arg0->mode = 2U;
-            arg0->firstTouch = 1U;
+            arg0->cardStatus = 2U;
+            arg0->newSaveFile = 1U;
             break;
         case 6:
             arg0->flags = arg0->flags | 0x80000;
-            arg0->mode = 1U;
+            arg0->cardStatus = 1U;
             break;
         case 7:
             arg0->flags = arg0->flags | 0x100000;
-            arg0->mode = 1U;
+            arg0->cardStatus = 1U;
             break;
         }
         arg0->flags = arg0->flags | 0xB;
-        if ((arg0->firstTouch == 0) && (arg0->unk70 != 0)) {
+        if ((arg0->newSaveFile == 0) && (arg0->savedSlotCount != 0)) {
             arg0->flags = arg0->flags | 4;
         }
-        arg0->unk02 = arg0->unk02 + 1;
+        arg0->subStep = arg0->subStep + 1;
     }
     temp_r5 = M2C_FIELD(arg1, s32 *, 8);
     var_r4 = 0;
@@ -145,13 +145,13 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
         var_r4 = 1;
     }
     if (var_r4 != 0) {
-        var_r4 += arg0->selectedSlot;
+        var_r4 += arg0->cursor;
         if (var_r4 < 0) {
             var_r4 = 3;
         } else if (var_r4 > 3) {
             var_r4 = 0;
         }
-        arg0->selectedSlot = (u8) var_r4;
+        arg0->cursor = (u8) var_r4;
         PlayUISound(0x177);
     }
     temp_r3 = CARDProbeEx(0, &sp8, &spC);
@@ -168,21 +168,21 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
         break;
     case 0:
         var_r3 = 1;
-        arg0->unk7C = sp8;
-        arg0->unk84 = spC;
+        arg0->cardMemSize[0] = sp8;
+        arg0->cardSectorSize[0] = spC;
         break;
     default:
         var_r3 = 0;
         break;
     }
-    if ((var_r3 != 0) && ((s32) arg0->mode != var_r3)) {
+    if ((var_r3 != 0) && ((s32) arg0->cardStatus != var_r3)) {
         return 0;
     }
     if (M2C_FIELD(arg1, s32 *, 4) & 0x400) {
-        arg0->unk63 = 1;
+        arg0->showHelpOverlay = 1;
         return -1;
     }
-    arg0->unk63 = 0;
+    arg0->showHelpOverlay = 0;
     temp_r3_2 = M2C_FIELD(arg1, s32 *, 8);
     if (temp_r3_2 & 0x200) {
         return 3;
@@ -190,20 +190,20 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
     if (temp_r3_2 & 0x100) {
         s32 temp_r29;
 
-        temp_r29 = arg0->selectedSlot;
+        temp_r29 = arg0->cursor;
         g_currentSaveSlot = g_saveDataBuffer + (temp_r29 << 8) + 0x18;
-        if (arg0->mode != 1) {
-            arg0->firstTouch = 1U;
+        if (arg0->cardStatus != 1) {
+            arg0->newSaveFile = 1U;
         }
-        if (arg0->unk60 != 0) {
-            if ((arg0->firstTouch == 0) && (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << arg0->selectedSlot))) {
+        if (arg0->deleteMode != 0) {
+            if ((arg0->newSaveFile == 0) && (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << arg0->cursor))) {
                 PlayUISound(0x179);
                 return 0xC;
             }
             PlayUISound(0x17C);
             return -1;
         }
-        if (arg0->firstTouch != 0) {
+        if (arg0->newSaveFile != 0) {
             memset(g_saveDataBuffer, 0, 0x418);
             temp_ret = __div2i(OSGetTime(), (s64) (*(u32 *) 0x800000F8 >> 2));
             M2C_FIELD(g_saveDataBuffer, u32 *, 0xC) = (u32) temp_ret;
@@ -225,7 +225,7 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
             M2C_FIELD(g_currentSaveSlot, s32 *, 0x78) = 0;
             arg0->unk6E = 1;
         } else {
-            arg0->firstTouch = 0U;
+            arg0->newSaveFile = 0U;
         }
         PlayUISound(0x179);
         if (OSGetSoundMode() != 0U) {
@@ -237,13 +237,13 @@ s32 fn_8009C48C(MemoryCardConfigContext *arg0, void *arg1) {
         M2C_FIELD(g_saveDataBuffer, u8 *, 0x12) = temp_r29;
         M2C_FIELD(g_saveDataBuffer, u8 *, 0x10) = g_gameSettings.language;
         lbl_8029C03C = g_currentSaveSlot;
-        temp_r5_2 = arg0->firstTouch;
-        if ((temp_r5_2 == 0) && (arg0->mode == 1)) {
+        temp_r5_2 = arg0->newSaveFile;
+        if ((temp_r5_2 == 0) && (arg0->cardStatus == 1)) {
             M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = 0U;
             return 2;
         }
         M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = temp_r5_2;
-        if ((arg0->flags & 0x1F0000) || (arg0->mode != 1)) {
+        if ((arg0->flags & 0x1F0000) || (arg0->cardStatus != 1)) {
             return 0xF;
         }
         return 0xE;

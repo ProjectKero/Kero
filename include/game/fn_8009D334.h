@@ -2,7 +2,8 @@
 #define _GAME_FN_8009D334
 
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 
-s32 fn_8009D334(void *a, s32 b);
+s32 fn_8009D334(SaveSlotSelectState *state, s32 channel);
 
 #endif

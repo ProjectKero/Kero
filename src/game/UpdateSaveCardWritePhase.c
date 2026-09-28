@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
+#include "game/sweep_data/UpdateSaveCardWritePhase.h"
 #include "game/GameState.h"
 #include "game/GameSystem.h"
 #include "game/GetCardWorkerResult.h"
@@ -20,43 +22,43 @@ s32 GetConfigField0x64(void);
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler -
  * real caller: UpdateSaveScreenState (game/UpdateSaveScreenState.c),
  * entry 6 of its own 15-entry `g_saveScreenStateHandlers`
- * function-pointer dispatch table (indexed by `state->unk0`, called
+ * function-pointer dispatch table (indexed by `state->phase`, called
  * `(state, pad, dt)` - `pad`/`dt` unused here). One-time init (guarded
- * by the byte flag at `state->unk2`) calls
+ * by the byte flag at `state->subStep`) calls
  * `SubmitCardScanRecordsJob(0, state+0x520)`, then every tick
  * dispatches on `GetCardWorkerResult()`'s result to pick the next
- * sub-state (`state->unk72`) and a return status code.
+ * sub-state (`state->messageKind`) and a return status code.
  */
-s32 UpdateSaveCardWritePhase(void *state, PadSlot *pad, f32 dt) {
+s32 UpdateSaveCardWritePhase(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
     s32 cfg64;
 
-    if (*(u8 *) ((u8 *) state + 2) == 0) {
-        SubmitCardScanRecordsJob(0, (u8 *) state + 0x520);
-        *(u8 *) ((u8 *) state + 2) = 1;
+    if (state->subStep == 0) {
+        SubmitCardScanRecordsJob(0, state->records);
+        state->subStep = 1;
     }
 
     result = GetCardWorkerResult();
     switch (result) {
     case -3:
-        *(s16 *) ((u8 *) state + 0x72) = 1;
+        state->messageKind = 1;
     default:
         return 1;
 
     case 0:
         cfg64 = GetConfigField0x64();
         if (cfg64 > 0) {
-            *(s8 *) ((u8 *) state + 0x6B) = cfg64;
+            state->recordCount = cfg64;
             return 7;
         }
         if (GetConfigField0x38() >= 2) {
             if (GetConfigFieldRatio0x34Over0x3C() >= 4) {
                 return 8;
             }
-            *(s16 *) ((u8 *) state + 0x72) = 7;
+            state->messageKind = 7;
             return 0xC;
         }
-        *(s16 *) ((u8 *) state + 0x72) = 6;
+        state->messageKind = 6;
         return 0xC;
 
     case -1:

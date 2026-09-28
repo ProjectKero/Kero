@@ -15,7 +15,7 @@
 /* Real 2-arg signature confirmed via this call site (called with (0,
  * 0)); not yet independently landed. */
 /* Real 1-arg signature confirmed via this call site (called with the
- * state's own +0x10 field); real name via symbols.txt, not yet
+ * state's widget); real name via symbols.txt, not yet
  * independently landed. */
 /* Real call-site argument NOT confirmed - no explicit register load
  * precedes either of these 2 calls in retail's own disasm (see this
@@ -33,27 +33,27 @@
  * @note Match: 100% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
- * sound channel; conditionally releases the state's own +0x10 field
+ * sound channel; conditionally releases the state's widget
  * via FreeRecordHeapBuffers and its movie via DestroyMovie;
- * conditionally frees the state's own +0x50 field via GameHeapFree
- * (clearing it); calls DestroyTypewriterText(state->0x1c) then
+ * conditionally frees its dvdAssetList via GameHeapFree
+ * (clearing it); calls DestroyTypewriterText(state->typewriter) then
  * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the scene;
  * frees the whole state blob via GameHeapFree; clears the state
  * pointer.
  */
 void ExitSaveScreenState(void) {
     SetAmbientSoundChannel(0, 0);
-    if (*(void **) ((u8 *) g_saveSlotSelectState + 0x10) != NULL) {
-        FreeRecordHeapBuffers(*(void **) ((u8 *) g_saveSlotSelectState + 0x10));
+    if (g_saveSlotSelectState->widget != NULL) {
+        FreeRecordHeapBuffers(g_saveSlotSelectState->widget);
     }
     if (g_saveSlotSelectState->movie != NULL) {
         DestroyMovie(g_saveSlotSelectState->movie);
     }
-    if (*(void **) ((u8 *) g_saveSlotSelectState + 0x50) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) g_saveSlotSelectState + 0x50));
-        *(void **) ((u8 *) g_saveSlotSelectState + 0x50) = NULL;
+    if (g_saveSlotSelectState->dvdAssetList != NULL) {
+        GameHeapFree(g_saveSlotSelectState->dvdAssetList);
+        g_saveSlotSelectState->dvdAssetList = NULL;
     }
-    DestroyTypewriterText(*(TypewriterText **) ((u8 *) g_saveSlotSelectState + 0x1C));
+    DestroyTypewriterText(g_saveSlotSelectState->typewriter);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);

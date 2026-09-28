@@ -7,7 +7,7 @@
 #include "game/TextLinePair.h"
 #include <dolphin/card.h>
 #include "m2c_macros.h"
-#include "game/MemoryCardConfigContext.h"
+#include "game/SaveSlotSelectState.h"
 #include "game/LanguageStringTables.h"
 #include "game/MemoryCardConfirmPopup.h"
 #include "game/GameSettings.h"
@@ -15,7 +15,7 @@
 
 M2C_UNK fn_800BA768(void *);
 
-s32 fn_8009BF64(MemoryCardConfigContext *arg0) {
+s32 fn_8009BF64(SaveSlotSelectState *arg0) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -28,17 +28,17 @@ s32 fn_8009BF64(MemoryCardConfigContext *arg0) {
     WidgetRecord *temp_r5;
 
     var_r31 = -1;
-    if (arg0->unk02 == 0) {
+    if (arg0->subStep == 0) {
         fn_800BA768(arg0->widget);
         SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][8]);
         temp_r5 = arg0->widget;
         temp_r4 = temp_r5->flags & ~4;
         temp_r5->flags = (u16) temp_r4;
-        arg0->unk6D = 0;
-        arg0->subState = 0;
+        arg0->prevMessageKind = 0;
+        arg0->messageKind = 0;
         arg0->flags = arg0->flags & ~7;
         arg0->popup = OpenMemoryCardConfirmPopup(0, 8);
-        arg0->unk02 = 1;
+        arg0->subStep = 1;
     }
     temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
     switch (temp_r3_2) {
@@ -54,14 +54,14 @@ s32 fn_8009BF64(MemoryCardConfigContext *arg0) {
         break;
     case 0:
         var_r3 = 1;
-        arg0->unk7C = sp8;
-        arg0->unk84 = spC;
+        arg0->cardMemSize[0] = sp8;
+        arg0->cardSectorSize[0] = spC;
         break;
     default:
         var_r3 = 0;
         break;
     }
-    if ((var_r3 != 0) && (arg0->mode != var_r3)) {
+    if ((var_r3 != 0) && (arg0->cardStatus != var_r3)) {
         var_r31 = 0;
     }
     if ((var_r31 == -1) && (GetPadTriggerPopupResult(arg0->popup, &sp10) != 0)) {

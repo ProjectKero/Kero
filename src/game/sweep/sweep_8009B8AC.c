@@ -21,8 +21,9 @@
  * role the immediately-following float/int table at 0x8016F038 plays
  * for other entries - not confirmed for this specific slot). */
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 #include "m2c_macros.h"
 
-s32 fn_8009B8AC(void *arg0, void *arg1) {
+s32 fn_8009B8AC(SaveSlotSelectState *arg0, void *arg1) {
     return -(((M2C_FIELD(arg1, s32 *, 8) & 0x300) == 0) & 1);
 }

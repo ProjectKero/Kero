@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
+#include "game/sweep_data/ValidateSaveRecordMagicChecksum.h"
 #include <string.h>
 #include "game/GameState.h"
 #include "game/GameSystem.h"
@@ -19,11 +21,7 @@ s32 GetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/g
 s32 GetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shared header project-wide yet */
 
 #include "game/Crc32.h"
-#include "game/CardWorkerJobs.h" /* SubmitCardReadByIdJob (was fn_800AEDDC) - always called with a
-                                   * constant 0, a per-record s32 field, and a pointer to state+0x2DF9E0 -
-                                   * same "(0, fieldVal, state+bigOffset)" shape as the sibling calls in
-                                   * src/game/sweep/sweep_8009CCE8.c/sweep_8009CDCC.c (there via
-                                   * SubmitCardScanRecordsJob/SubmitCardMountJob instead). */
+#include "game/CardWorkerJobs.h"
 
 /**
  * @note Address: 0x8009E96C
@@ -33,97 +31,82 @@ s32 GetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shar
  * Save-screen state (GAME_STATE_SAVE_SCREEN)'s own sub-state handler - real caller:
  * UpdateSaveScreenState (game/UpdateSaveScreenState.c), entry 7 of its own
  * 15-entry `g_saveScreenStateHandlers` function-pointer dispatch table (indexed by
- * `state->unk0`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
+ * `state->phase`, called `(state, pad, dt)` - `pad`/`dt` unused here, kept for
  * signature consistency with sibling entries per
  * kero_dispatch_table_signature_consistency).
  *
- * One-time init (guarded by the byte flag at `state->unk2`): scans up to
- * `state->unk6B` records (stride 0x5B40, base `state`) looking for one whose
- * own `+0x5F64` string equals `kRibbitKingSaveMagic` ("RibbitKing\0") via
+ * One-time init (guarded by the byte flag at `state->subStep`): scans up to
+ * `state->recordCount` entries of `state->records` looking for one whose
+ * file name equals `kRibbitKingSaveMagic` ("RibbitKing\0") via
  * strcmp; if none match (loop runs out), returns 8 immediately without
  * setting the init flag (so the NEXT tick retries the same scan - the flag
  * is only latched once a match is found). On a match, calls
- * `SubmitCardReadByIdJob(0, *(record+0x5F60), state+0x2DF9E0)` using the matched
- * record's own index (recomputed via `index*0x5B40`, not the scan pointer -
- * matches retail's own real codegen) and latches `state->unk2`.
+ * `SubmitCardReadByIdJob(0, record->fileNo, &state->cardFile)` for the matched
+ * record and latches `state->subStep`.
  *
  * Every tick: dispatches on `GetCardWorkerResult()`'s result to pick the
- * next sub-state (`state->unk72`) and a return status code, the same table
+ * next sub-state (`state->messageKind`) and a return status code, the same table
  * shape every sibling handler in this cluster uses - EXCEPT case 0, which
  * here does real extra work instead of just falling through: compares
- * `state->unk74` against `GetConfigField0x44()`, and if they match,
- * runs a checksum check (`Crc32(state+0x8C, 0, state+0x2E3224, 0x414)`
- * against the stored `state->0x2E3220` value) gated behind
+ * `state->fileLength` against `GetConfigField0x44()`, and if they match,
+ * runs a checksum check (`Crc32(state->crcTable, 0, saveData + 4, 0x414)`
+ * against the checksum word stored at the start of the read file's
+ * `cardFile.saveData`) gated behind
  * `GetConfigField0x38()`/`GetConfigFieldRatio0x34Over0x3C()`
- * threshold checks, then cross-checks `state->0x2E3224..0x2E322C`
- * against `g_saveDataBuffer`'s +4 word and +8 u64 header fields (return 0xE on
- * mismatch, 8 on match). If `state->unk74` does NOT match
+ * threshold checks, then cross-checks the read save data's +4 word and +8
+ * u64 against `g_saveDataBuffer`'s same header fields (return 0xE on
+ * mismatch, 8 on match). If `state->fileLength` does NOT match
  * `GetConfigField0x44()`, returns a real branchless
  * `(g_saveDataBuffer[0x13] != 0) ? 8 : 9` (the exact `neg|or,srawi,+9` bit
  * trick retail uses, reproduced verbatim to match its real codegen).
  *
- * The huge `+0x2D49E0`/`+0x2DF9E0`/`+0x2E3220..0x2E322C` offsets from
- * `state` mirror the same "large, still-undecoded shared per-phase config
- * blob" pattern already flagged by src/game/sweep/sweep_8009CDCC.c's own
- * comment and this cluster's own UpdateSaveCardMountPhase.c/UpdateSaveCardWritePhase.c - real struct
- * not decoded, offsets confirmed via direct disasm only.
- *
- * The buffer's +8..+0xF header is one u64, compared whole. `rec` is
- * computed in two statements (base, then `+ index * 0x5B40`), which is
- * what gives retail's add+lwz.
+ * The buffer's +8..+0xF header is one u64, compared whole. The save data
+ * is raw bytes (g_saveDataBuffer's image), so its header words are read
+ * through casts, as g_saveDataBuffer's are.
  */
-s32 ValidateSaveRecordMagicChecksum(void *state, PadSlot *pad, f32 dt) {
+s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    u8 *entry;
     s32 index;
-    u8 *rec;
-    s32 fieldVal;
 
-    if (*(u8 *) ((u8 *) state + 2) == 0) {
-        entry = (u8 *) state;
+    if (state->subStep == 0) {
         index = 0;
-        while (index < *(u8 *) ((u8 *) state + 0x6B)) {
-            if (strcmp((char *) (entry + 0x5F64), kRibbitKingSaveMagic) == 0) {
+        while (index < state->recordCount) {
+            if (strcmp(state->records[index].stat.fileName, kRibbitKingSaveMagic) == 0) {
                 break;
             }
-            entry += 0x5B40;
             index += 1;
         }
 
-        if (index >= *(u8 *) ((u8 *) state + 0x6B)) {
+        if (index >= state->recordCount) {
             return 8;
         }
 
-        rec = (u8 *) state;
-        rec = rec + index * 0x5B40;
-        fieldVal = *(s32 *) (rec + 0x5F60);
-        SubmitCardReadByIdJob(0, fieldVal, (u8 *) state + 0x2DF9E0);
-        *(u8 *) ((u8 *) state + 2) = 1;
+        SubmitCardReadByIdJob(0, state->records[index].fileNo, &state->cardFile);
+        state->subStep = 1;
     }
 
     result = GetCardWorkerResult();
     switch (result) {
     case 0:
-        if (*(u32 *) ((u8 *) state + 0x74) == GetConfigField0x44()) {
-            u8 *cfg = (u8 *) state + 0x2E0000;
+        if (state->fileLength == GetConfigField0x44()) {
+            u8 *saveData = state->cardFile.saveData;
 
-            if (*(u32 *) (cfg + 0x3220) ==
-                Crc32((u32 *) ((u8 *) state + 0x8C), 0, cfg + 0x3224, 0x414)) {
+            if (*(u32 *) saveData == Crc32(state->crcTable, 0, saveData + 4, 0x414)) {
                 if (GetConfigField0x38() < 1) {
-                    *(s16 *) ((u8 *) state + 0x72) = 6;
+                    state->messageKind = 6;
                     return 0xC;
                 }
                 if (GetConfigFieldRatio0x34Over0x3C() < 2) {
-                    *(s16 *) ((u8 *) state + 0x72) = 7;
+                    state->messageKind = 7;
                     return 0xC;
                 }
-                if (*(u32 *) (g_saveDataBuffer + 4) != *(u32 *) (cfg + 0x3224) ||
-                    *(u64 *) (g_saveDataBuffer + 8) != *(u64 *) (cfg + 0x3228)) {
+                if (*(u32 *) (g_saveDataBuffer + 4) != *(u32 *) (saveData + 4) ||
+                    *(u64 *) (g_saveDataBuffer + 8) != *(u64 *) (saveData + 8)) {
                     return 0xE;
                 }
                 return 8;
             }
-            *(s16 *) ((u8 *) state + 0x72) = 3;
+            state->messageKind = 3;
             return 9;
         }
         return ((s32) (-(s32) *(u8 *) (g_saveDataBuffer + 0x13) | *(u8 *) (g_saveDataBuffer + 0x13)) >> 0x1F) + 9;
@@ -136,16 +119,16 @@ s32 ValidateSaveRecordMagicChecksum(void *state, PadSlot *pad, f32 dt) {
         return 0xA;
 
     case -3:
-        *(s16 *) ((u8 *) state + 0x72) = 1;
+        state->messageKind = 1;
         return 1;
 
     case -2:
-        *(s16 *) ((u8 *) state + 0x72) = 5;
+        state->messageKind = 5;
         return 0xC;
 
     case -5:
     case -128:
-        *(s16 *) ((u8 *) state + 0x72) = 4;
+        state->messageKind = 4;
         return 0xC;
 
     default:

@@ -10,19 +10,13 @@
  *
  * This is table entry index 9 (0-based) of the 13-entry function-pointer
  * table at .data:0x8016F000-0x8016F034 documented in sweep_8009AA3C.c's
- * comment. Shares the same "one-time init (guarded by the byte flag at
- * +2), then dispatch on GetCardWorkerResult() to pick the next
- * sub-state (+0x72) and a return status code" shape as every other
- * decompiled entry in this table. arg0+0x4A0/arg0+0x2DF9E0 passed to
- * SubmitCardWriteByNameJob (was fn_800AEC74) match the same two offsets used by table entries 0 and 1
- * (sweep_8009CDCC.c/sweep_8009CCE8.c use +0x2D49E0 and +0x520
- * respectively for the analogous one-time-init call) - all three are
- * clearly the same per-phase "init sub-state" helper family, called
- * with a small per-entry config blob pointer whose real struct isn't
- * decoded yet. */
+ * comment. Shares the same "one-time init (guarded by `subStep`), then dispatch on GetCardWorkerResult() to pick
+ * the next `messageKind` and a return status code" shape as every other
+ * decompiled entry in this table. It builds the save file with
+ * PrepareSaveCardFile and writes `cardStat`/`cardFile` with
+ * SubmitCardWriteByNameJob (was fn_800AEC74). */
 #include <dolphin/types.h>
-#include "m2c_macros.h"
-#include "game/MemoryCardConfigContext.h"
+#include "game/SaveSlotSelectState.h"
 #include "game/PrepareSaveCardFile.h"
 
 
@@ -30,36 +24,36 @@ s32 GetCardWorkerResult(void);
 #include "game/CardWorkerJobs.h"
 #include "main.h"
 
-s32 fn_8009B51C(MemoryCardConfigContext *arg0) {
+s32 fn_8009B51C(SaveSlotSelectState *arg0) {
     s32 temp_r3_2;
     u8 temp_r3;
 
-    if (arg0->unk02 == 0) {
+    if (arg0->subStep == 0) {
         arg0->flags = arg0->flags & ~0x26;
-        arg0->unk6D = 0;
-        if (arg0->unk60 != 0) {
-            arg0->subState = 0x13;
+        arg0->prevMessageKind = 0;
+        if (arg0->deleteMode != 0) {
+            arg0->messageKind = 0x13;
         } else {
-            arg0->subState = 0x10;
+            arg0->messageKind = 0x10;
         }
         PrepareSaveCardFile(arg0);
         g_resetHandled = TRUE;
         SubmitCardWriteByNameJob(0, &arg0->cardStat, &arg0->cardFile);
-        arg0->unk02 = 1;
+        arg0->subStep = 1;
     }
     temp_r3_2 = GetCardWorkerResult();
     switch (temp_r3_2) {
     case 0:
-        arg0->subState = 0;
+        arg0->messageKind = 0;
         g_resetHandled = FALSE;
-        temp_r3 = arg0->unk01;
+        temp_r3 = arg0->prevPhase;
         return (temp_r3 == 0xC) ? 0 : 2;
     case -3:
         g_resetHandled = FALSE;
-        arg0->subState = 1;
+        arg0->messageKind = 1;
         return 0;
     default:
-        arg0->subState = 0xB;
+        arg0->messageKind = 0xB;
         g_resetHandled = FALSE;
         return 0xA;
     case -1:

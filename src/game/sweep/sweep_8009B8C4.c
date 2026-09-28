@@ -11,7 +11,7 @@
 #include "game/PadTriggerPopup.h"
 #include "game/TextLinePair.h"
 #include "m2c_macros.h"
-#include "game/MemoryCardConfigContext.h"
+#include "game/SaveSlotSelectState.h"
 #include "game/LanguageStringTables.h"
 #include "game/MemoryCardConfirmPopup.h"
 #include "game/CardWorkerJobs.h"
@@ -35,7 +35,7 @@ M2C_UNK fn_800BA768(void *);
 int strcmp(const char *s1, const char *s2);
 extern char lbl_8014C88C[0xB];
 
-s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
+s32 fn_8009B8C4(SaveSlotSelectState *arg0) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -51,19 +51,17 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
     s32 temp_r4;
     WidgetRecord *temp_r3_4;
     WidgetRecord *temp_r5;
-    u8 *var_r28;
+
 
     var_r31 = -1;
-    switch ((s32) arg0->unk02) {
+    switch ((s32) arg0->subStep) {
     case 0:
-        for (var_r28 = (u8 *) arg0, var_r27 = 0;
-             var_r27 < (s32) arg0->unk6B;
-             var_r28 += 0x5B40, var_r27++) {
-            if (strcmp((char *) (var_r28 + 0x5F64), lbl_8014C88C) == 0) {
+        for (var_r27 = 0; var_r27 < (s32) arg0->recordCount; var_r27++) {
+            if (strcmp(arg0->records[var_r27].stat.fileName, lbl_8014C88C) == 0) {
                 break;
             }
         }
-        if (var_r27 >= (s32) arg0->unk6B) {
+        if (var_r27 >= (s32) arg0->recordCount) {
             return 0;
         }
         fn_800BA768(arg0->widget);
@@ -71,11 +69,11 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
         temp_r5 = arg0->widget;
         temp_r4 = temp_r5->flags & ~4;
         temp_r5->flags = (u16) temp_r4;
-        arg0->unk6D = 0;
-        arg0->subState = 0;
+        arg0->prevMessageKind = 0;
+        arg0->messageKind = 0;
         arg0->flags = arg0->flags & ~7;
         arg0->popup = OpenMemoryCardConfirmPopup(0, 8);
-        arg0->unk02 = 1;
+        arg0->subStep = 1;
     default:
         return var_r31;
     case 1:
@@ -93,8 +91,8 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
             break;
         case 0:
             var_r3 = 1;
-            arg0->unk7C = sp8;
-            arg0->unk84 = spC;
+            arg0->cardMemSize[0] = sp8;
+            arg0->cardSectorSize[0] = spC;
             break;
         default:
             var_r3 = 0;
@@ -105,26 +103,26 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
         }
         if ((var_r31 == -1) && (GetPadTriggerPopupResult(arg0->popup, &sp10) != 0)) {
             if (sp10 == 0) {
-                arg0->unk02 = arg0->unk02 + 1;
+                arg0->subStep = arg0->subStep + 1;
             } else {
-                temp_r4_2 = arg0->unk78;
+                temp_r4_2 = arg0->foundFileLength;
                 var_r31 = 7;
-                arg0->firstTouch = 1;
+                arg0->newSaveFile = 1;
                 pageCount = (u32) (temp_r4_2 + 0x1FFF) >> 13;
-                arg0->unk70 = 0;
+                arg0->savedSlotCount = 0;
                 pagesLeft = 4 - pageCount;
                 if (GetConfigField0x38() >= 1) {
                     if (GetConfigFieldRatio0x34Over0x3C() >= pagesLeft) {
-                        arg0->subState = 0;
+                        arg0->messageKind = 0;
                     } else {
-                        arg0->subState = 7;
+                        arg0->messageKind = 7;
                     }
                 } else {
-                    arg0->subState = 6;
+                    arg0->messageKind = 6;
                 }
             }
         }
-        if ((var_r31 != -1) || (arg0->unk02 != 1)) {
+        if ((var_r31 != -1) || (arg0->subStep != 1)) {
             temp_r3_4 = arg0->widget;
             temp_r3_4->flags = temp_r3_4->flags | 4;
             ReleasePadTriggerPopupRecord(arg0->popup);
@@ -132,18 +130,16 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
         }
         return var_r31;
     case 2:
-        for (var_r28 = (u8 *) arg0, var_r27 = 0;
-             var_r27 < (s32) arg0->unk6B;
-             var_r28 += 0x5B40, var_r27++) {
-            if (strcmp((char *) (var_r28 + 0x5F64), lbl_8014C88C) == 0) {
+        for (var_r27 = 0; var_r27 < (s32) arg0->recordCount; var_r27++) {
+            if (strcmp(arg0->records[var_r27].stat.fileName, lbl_8014C88C) == 0) {
                 break;
             }
         }
-        if (var_r27 >= (s32) arg0->unk6B) {
+        if (var_r27 >= (s32) arg0->recordCount) {
             var_r31 = 0;
         } else {
-            SubmitCardDeleteJob(0, M2C_FIELD(arg0, s32 *, var_r27 * 0x5B40 + 0x5F60));
-            arg0->unk02 = arg0->unk02 + 1;
+            SubmitCardDeleteJob(0, arg0->records[var_r27].fileNo);
+            arg0->subStep = arg0->subStep + 1;
         }
         return var_r31;
     case 3:
@@ -152,13 +148,13 @@ s32 fn_8009B8C4(MemoryCardConfigContext *arg0) {
         case -1:
             break;
         case 0:
-            arg0->subState = 0;
+            arg0->messageKind = 0;
         default:
             var_r31 = 0;
             break;
         case -5:
             var_r31 = 0xA;
-            arg0->subState = 0xD;
+            arg0->messageKind = 0xD;
             break;
         }
         return var_r31;

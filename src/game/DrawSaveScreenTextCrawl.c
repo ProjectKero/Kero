@@ -39,23 +39,23 @@ extern const f32 lbl_8029EB48;
  * shape game/BindTextRenderState.c's own BindTextRenderState uses, just
  * different literal Tev values), then draws a fixed sequence of quads from
  * `lbl_80172BFC`'s own raw offsets. `BindTextTexture` here is bound from
- * `g_saveSlotSelectState`'s own dereferenced `+0x28` field (re-fetched directly from
+ * `g_saveSlotSelectState->textures[0].boundIndex` (re-fetched directly from
  * the global rather than through this function's own `state` argument -
  * confirmed via disasm, not a mistake).
  *
- * `state->unk0 == 0` gates 6 extra quads, 2 of which are built from a local
+ * `state->phase == 0` gates 6 extra quads, 2 of which are built from a local
  * copy of a `lbl_80172BFC` record with its own `x1` field shifted by
  * +0x1D0/+0x1E0 respectively (confirmed via disasm - NOT `x0` as first
  * guessed; a real horizontal-offset "second copy of the same template
  * quad" pattern - exact visual purpose unconfirmed).
- * `state->unk4` bit 1 (0x2) gates 1 more quad; bit 0 (0x1) gates 2 more
+ * `state->flags` bit 1 (0x2) gates 1 more quad; bit 0 (0x1) gates 2 more
  * quads, and (bit 0 again) gates the whole trailing text block: calls
  * `BindTextRenderState()` (confirmed via disasm to be the real 0-arg
  * function game/BindTextRenderState.c documents, NOT `g_gameSettings`-
  * argument as m2c's own raw guess mis-attributed), then draws 2 lines of
  * text from `lbl_8016A028[g_gameSettings.language]`'s own 2-pointer record,
  * with the draw scale (1.0f vs 1.5f) for each line SWAPPED depending on
- * `state->unk3` - a real "the currently-selected line draws larger" effect
+ * `state->cursor` - a real "the currently-selected line draws larger" effect
  * for what is very likely a 2-option confirm/cancel prompt.
  *
  * NonMatching: real logic 100% confirmed instruction-for-instruction
@@ -69,18 +69,18 @@ extern const f32 lbl_8029EB48;
  * include/game/DrawQuad.h) built from a local struct copy - both re-derived
  * from ground-truth disasm. Remaining 44/183 real word diffs are ALL one
  * single confirmed register/instruction-selection tie repeated twice (once
- * per `state->unk3` branch): the FIRST of each branch's 2 `DrawText` calls
+ * per `state->cursor` branch): the FIRST of each branch's 2 `DrawText` calls
  * fetches `lbl_8016A028[language*8]` via a plain indexed `lwzx` in retail,
  * but ours materializes `lbl_8016A028+language*8` into its own register
  * first, then does an immediate-offset `lwz` - same class of tie already
  * documented in game/ValidateSaveRecordMagicChecksum.c/game/fn_8009E0C4.c, resistant to the
  * same rephrasing techniques tried there; not chased further.
  */
-void DrawSaveScreenTextCrawl(void *state) {
+void DrawSaveScreenTextCrawl(SaveSlotSelectState *state) {
     TexturedRect rect;
 
     SetFontAtlas(0);
-    BindTextTexture(*(s32 *) ((u8 *) g_saveSlotSelectState + 0x28));
+    BindTextTexture(g_saveSlotSelectState->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
@@ -91,7 +91,7 @@ void DrawSaveScreenTextCrawl(void *state) {
     DrawQuad((TexturedRect *) (lbl_80172BFC + 0x10), 1);
     DrawQuad((TexturedRect *) (lbl_80172BFC + 0x20), 1);
 
-    if (*(u8 *) state == 0) {
+    if (state->phase == 0) {
         DrawQuad((TexturedRect *) (lbl_80172BFC + 0x60), 1);
 
         rect = *(TexturedRect *) (lbl_80172BFC + 0x70);
@@ -108,21 +108,21 @@ void DrawSaveScreenTextCrawl(void *state) {
         DrawQuad((TexturedRect *) (lbl_80172BFC + 0x50), 1);
     }
 
-    if (*(u32 *) ((u8 *) state + 4) & 2) {
+    if (state->flags & 2) {
         DrawQuad((TexturedRect *) (lbl_80172BFC + 0x90), 1);
     }
 
-    if (*(u32 *) ((u8 *) state + 4) & 1) {
+    if (state->flags & 1) {
         DrawQuad((TexturedRect *) (lbl_80172BFC + 0xB0), 1);
         DrawQuad((TexturedRect *) (lbl_80172BFC + 0xA0), 1);
     }
 
-    if (*(u32 *) ((u8 *) state + 4) & 1) {
+    if (state->flags & 1) {
         s32 language = g_gameSettings.language;
 
         BindTextRenderState();
 
-        if (*(u8 *) ((u8 *) state + 3) != 0) {
+        if (state->cursor != 0) {
             DrawText(lbl_8016A028[language].line0, 0xFFFF,
                      lbl_8029EB38, lbl_8029EB3C, lbl_8029EB40);
             DrawText(lbl_8016A028[language].line1, 0xFFFF,

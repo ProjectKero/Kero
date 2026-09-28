@@ -9,27 +9,27 @@
  * @note Size: 0xC4
  * @note Match: 100% (fuzzy)
  *
- * First-time-init of arg0's own +0x2 guard byte (calls
- * SubmitCardUnmountJob(0) if +0x6C is set), then a config-driven +0x6C flag
+ * First-time-init of arg0's own `subStep` guard byte (calls
+ * SubmitCardUnmountJob(0) if `cardMounted` is set), then a `cardMounted` flag
  * clear/re-arm gated by GetCardWorkerResult, then polls fn_8009D334(arg0,
- * 0) and updates a cached +0x68 state byte, returning 1 only when the new
- * state is 1 or 2. Real struct/field names and function name unconfirmed. The
+ * 0) and updates the cached `cardStatus` byte, returning 1 only when the new
+ * status is 1 or 2. Function name unconfirmed. The
  * 1/2 range check needs the explicit `case 3: default: goto fail;` switch arm
  * (not just `case 1: case 2: return 1;` alone) to reproduce retail's real
  * 2-instruction upper-bound check.
  */
-s32 fn_8009DF78(void *arg0) {
+s32 fn_8009DF78(SaveSlotSelectState *arg0) {
     s32 newState;
 
-    if (*(u8 *) ((u8 *) arg0 + 2) == 0) {
-        if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
+    if (arg0->subStep == 0) {
+        if (arg0->cardMounted != 0) {
             SubmitCardUnmountJob(0);
         }
-        *(u8 *) ((u8 *) arg0 + 2) = 1;
+        arg0->subStep = 1;
     }
-    if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
+    if (arg0->cardMounted != 0) {
         if (GetCardWorkerResult() == 0) {
-            *(u8 *) ((u8 *) arg0 + 0x6C) = 0;
+            arg0->cardMounted = 0;
             goto poll;
         }
         return -1;
@@ -39,10 +39,10 @@ poll:
     if (newState == 0) {
         goto fail;
     }
-    if (*(u8 *) ((u8 *) arg0 + 0x68) == newState) {
+    if (arg0->cardStatus == newState) {
         goto fail;
     }
-    *(u8 *) ((u8 *) arg0 + 0x68) = (u8) newState;
+    arg0->cardStatus = (u8) newState;
     switch (newState) {
     case 3:
     default:

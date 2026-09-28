@@ -5,18 +5,17 @@
 /**
  * @note Address: 0x8009D334
  * @note Size: 0xB0
- * @note Match: 38.07% (fuzzy)
+ * @note Match: 38.86% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, already
  * referenced by name from several already-landed callers (this
  * project's own shared include/game/fn_8009D334.h). Polls
  * `CARDProbeEx(channel, &memSize, &sectorSize)` and classifies the
  * result: CARD_RESULT_WRONGDEVICE -> 2; CARD_RESULT_READY -> caches
- * `memSize`/`sectorSize` into `a`'s own `+channel*4+0x7C`/`+0x84`
- * fields and returns 1; CARD_RESULT_FATAL_ERROR/NOCARD/BUSY -> 3;
+ * `memSize`/`sectorSize` into `state->cardMemSize[channel]`/
+ * `cardSectorSize[channel]` and returns 1; CARD_RESULT_FATAL_ERROR/NOCARD/BUSY -> 3;
  * anything else (CARD_RESULT_UNLOCKED, or any other error code) -> 0.
- * Real struct/field names beyond this confirmed shape are
- * unconfirmed.
+ * Callers cache the result in `state->cardStatus`.
  *
  * NonMatching, 32/44 real word diffs (176 vs our 192 bytes) - real
  * logic/control-flow/offsets 100% confirmed via disasm cross-check.
@@ -33,7 +32,7 @@
  * restructuring the way the earlier comparisons in this same function
  * are. Not chased further.
  */
-s32 fn_8009D334(void *a, s32 channel) {
+s32 fn_8009D334(SaveSlotSelectState *state, s32 channel) {
     s32 memSize;
     s32 sectorSize;
     s32 result = CARDProbeEx(channel, &memSize, &sectorSize);
@@ -43,8 +42,8 @@ s32 fn_8009D334(void *a, s32 channel) {
     }
     if (result >= 0) {
         if (result == CARD_RESULT_READY) {
-            *(s32 *) ((u8 *) a + channel * 4 + 0x7C) = memSize;
-            *(s32 *) ((u8 *) a + channel * 4 + 0x84) = sectorSize;
+            state->cardMemSize[channel] = memSize;
+            state->cardSectorSize[channel] = sectorSize;
             return 1;
         }
         return 0;

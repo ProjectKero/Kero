@@ -57,12 +57,12 @@ extern s16 g_nextGameStateIndex;
  * per-entry signature (confirmed via this file's own disasm - args/return
  * match exactly) mirrors. */
 extern u8 lbl_8016EFF0[0x48];
-typedef s32 (*SaveSlotSelectPhaseHandler)(void *item, PadSlot *pad, f32 elapsedSeconds);
+typedef s32 (*SaveSlotSelectPhaseHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds);
 
 
 
 #include "game/GetLanguage.h"
-static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
+static void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx);
 
 /**
  * @note Address: 0x8009D3E4
@@ -89,8 +89,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
  * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
  * via a flags-word bit when `messageKind` is 0), opens/closes a
  * SetupHelpPopupWidget-allocated help overlay gated on
- * `showHelpOverlay` (kind 1 if `mode==0` else kind 2 - the real evidence
- * behind SaveSlotSelectState.mode's own 2-icon-set/2-message-kind role),
+ * `showHelpOverlay` (kind 1 if `deleteMode==0` else kind 2),
  * re-rolls 2 independent decorative random timers (`randTimerA`/
  * `randTimerB`, each reloading to `180 + MTRandomSmall()%240` and a fresh
  * mod-3/mod-2 phase value on reaching 0), feeds the real pad trigger state
@@ -139,7 +138,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
  * reorders one reload relative to its own compare; (2) the language-index
  * computation (`lbl_80169B4C[lang]`) computes `lang*4` at the array-access
  * point instead of immediately after GetLanguage() returns, an extra
- * `mr` register copy retail doesn't have; (3) the `kind = mode==0 ? 1 : 2`
+ * `mr` register copy retail doesn't have; (3) the `kind = deleteMode==0 ? 1 : 2`
  * ternary compiles to a compare+select rather than retail's real
  * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
  * the GetResourceSlot call; (4) the tail `g_fadeState[0] != 0` check compiles
@@ -212,15 +211,15 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         }
 
         if (item->showHelpOverlay != 0) {
-            if (M2C_FIELD(item, void **, 0x18) == NULL) {
-                s32 kind = (item->mode == 0) ? 1 : 2;
+            if (item->helpPopup == NULL) {
+                s32 kind = (item->deleteMode == 0) ? 1 : 2;
                 TextureCacheEntry *resourceSlot = GetResourceSlot(9);
 
-                M2C_FIELD(item, void **, 0x18) = SetupHelpPopupWidget(kind, -1, resourceSlot);
+                item->helpPopup = SetupHelpPopupWidget(kind, -1, resourceSlot);
             }
-        } else if (M2C_FIELD(item, void **, 0x18) != NULL) {
-            ReleasePadTriggerPopupRecord(M2C_FIELD(item, void **, 0x18));
-            M2C_FIELD(item, void **, 0x18) = NULL;
+        } else if (item->helpPopup != NULL) {
+            ReleasePadTriggerPopupRecord(item->helpPopup);
+            item->helpPopup = NULL;
         }
 
         if (item->randTimerA == 0) {
@@ -301,7 +300,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
  * direct confirmation of that struct's layout from an independent caller).
  * Then unconditionally tears down: `widget` (+0x10, via
  * FreeRecordHeapBuffers - NOT the generic ToggleRecordFlagAndTeardown teardown other
- * widgets use), the help-overlay handle (+0x18, ReleasePadTriggerPopupRecord), the
+ * widgets use), `helpPopup` (+0x18, ReleasePadTriggerPopupRecord), the
  * `movie` (+0x54, DestroyMovie), `dvdAssetList`
  * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
  * (FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - same pair InitSaveSlotSelectState opens
@@ -349,8 +348,8 @@ void ExitSaveSlotSelectState(void) {
     if (item->widget != NULL) {
         FreeRecordHeapBuffers(item->widget);
     }
-    if (M2C_FIELD(item, void **, 0x18) != NULL) {
-        ReleasePadTriggerPopupRecord(M2C_FIELD(item, void **, 0x18));
+    if (item->helpPopup != NULL) {
+        ReleasePadTriggerPopupRecord(item->helpPopup);
     }
     if (item->movie != NULL) {
         DestroyMovie(item->movie);
@@ -397,14 +396,11 @@ void ExitSaveSlotSelectState(void) {
  * g_screenFadeOverlay before enabling ambient sound channel 3 and
  * requesting a frame-time reset.
  *
- * `state->mode` (+0x60) is set here to `(g_gameStateIndex ==
- * GAME_STATE_SAVE_SLOT_DELETE)` - the real, disasm-confirmed evidence
- * behind include/game/SaveSlotSelectState.h's own top-comment writeup on
- * how ONE shared init/update/exit triple serves both the "pick a slot to
- * play" and "pick a slot to delete" entry points.
- *
- * The CRC-32 table (+0x8C), StartCardWorkerThread and the widget-setup block's
- * field roles are kept as raw offset casts; their layout is unconfirmed.
+ * `state->deleteMode` is set here to `(g_gameStateIndex ==
+ * GAME_STATE_SAVE_SLOT_DELETE)`: ONE shared init/update/exit triple serves
+ * both the "pick a slot to play" and "pick a slot to delete" entry points.
+ * Also starts the card worker thread on `workerStack` and builds the
+ * save file's CRC-32 table.
  */
 void InitSaveSlotSelectState(void) {
     extern const f32 lbl_8029EAF0; /* 1.0f */
@@ -447,11 +443,11 @@ void InitSaveSlotSelectState(void) {
             ctx->widget->flags |= 4;
         }
 
-        M2C_FIELD(ctx, s32 *, 0x74) = 0x4000;
-        StartCardWorkerThread((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
-        MakeCrc32Table((u32 *) ((u8 *) ctx + 0x8C));
-        ctx->initialized = 1;
-        ctx->mode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
+        ctx->fileLength = 0x4000;
+        StartCardWorkerThread(ctx->workerStack + sizeof(ctx->workerStack), sizeof(ctx->workerStack), 0x12);
+        MakeCrc32Table(ctx->crcTable);
+        ctx->newSaveFile = 1;
+        ctx->deleteMode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
     }
 
     {
@@ -473,7 +469,7 @@ void InitSaveSlotSelectState(void) {
 /**
  * @note Address: 0x8009DA84
  * @note Size: 0x80
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 97.97% (fuzzy)
  *
  * Loads the save-slot-select screen's own small DVD sub-asset group via
  * LoadDvdAssetEntry(&g_loadTexCatPath, &size) - a "LZ"-tagged blob whose own
@@ -481,7 +477,7 @@ void InitSaveSlotSelectState(void) {
  * table (confirmed via disasm: each loop iteration reads TWO consecutive
  * table words as [start,end), 4 bytes apart - not a stride-0xC struct
  * array). For each of the `count` sub-assets, evicts/(re)binds one
- * `TextureCacheEntry` at `ctx+0x20 + i*0xC` via
+ * `ctx->textures[i]` via
  * FlushTextureCacheEntry, pointing it at that sub-asset's own
  * byte range inside the loaded blob. Finally stores the raw loaded-blob
  * pointer into `ctx->dvdAssetList` (+0x50) so ExitSaveSlotSelectState
@@ -489,35 +485,32 @@ void InitSaveSlotSelectState(void) {
  * passed `&g_loadTexCatPath` (a real but still-unclaimed 4-byte .sdata symbol -
  * likely a DVD asset-table id/format-string slot, same role
  * LoadDvdAssetEntry's own header documents for its `tableEntry` argument;
- * not independently confirmed here). `entry 0`'s own `boundIndex` (ctx+0x28)
- * is `state->bgTextureCacheIndex` - see that field's own header comment.
+ * not independently confirmed here).
  *
  * Kept a real out-of-line call (retail's `bl LoadSaveSlotSelectTextureAssets`) with
  * `#pragma dont_inline`, since MWCC's `-inline auto` would otherwise
  * inline this single-caller static helper.
  *
- * Remaining gap: register numbering only (r29 vs r31 through the loop).
+ * Remaining gap: register numbering only through the loop.
  */
 #pragma dont_inline on
-static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx) {
+static void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
+    s32 i;
     s32 size;
     s32 *list = (s32 *) LoadDvdAssetEntry(path, &size);
 
     if (list != NULL) {
-        s32 count = list[0];
         s32 *cursor = list;
-        u8 *dst = (u8 *) ctx;
-        s32 i;
+        s32 count = list[0];
 
         for (i = 0; i < count; i++) {
             s32 start = cursor[1];
             s32 end = cursor[2];
 
-            FlushTextureCacheEntry(dst + 0x20, (u8 *) list + start, end - start, 0x530);
+            FlushTextureCacheEntry(&ctx->textures[i], (u8 *) list + start, end - start, 0x530);
             cursor += 1;
-            dst += 0xC;
         }
     }
-    M2C_FIELD(ctx, s32 **, 0x50) = list;
+    ctx->dvdAssetList = list;
 }
 #pragma dont_inline reset

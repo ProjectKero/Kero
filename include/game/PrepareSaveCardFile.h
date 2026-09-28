@@ -1,8 +1,8 @@
 #ifndef GAME_PREPARESAVECARDFILE_H
 #define GAME_PREPARESAVECARDFILE_H
 
-#include "game/MemoryCardConfigContext.h"
+#include "game/SaveSlotSelectState.h"
 
-void PrepareSaveCardFile(MemoryCardConfigContext *ctx);
+void PrepareSaveCardFile(SaveSlotSelectState *state);
 
 #endif

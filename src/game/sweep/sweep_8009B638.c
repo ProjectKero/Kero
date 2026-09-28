@@ -9,7 +9,7 @@
 #include "game/TextLinePair.h"
 #include <dolphin/card.h>
 #include "m2c_macros.h"
-#include "game/MemoryCardConfigContext.h"
+#include "game/SaveSlotSelectState.h"
 #include "game/LanguageStringTables.h"
 #include "game/GameSettings.h"
 #include "game/MemoryCardConfirmPopup.h"
@@ -18,7 +18,7 @@
 M2C_UNK fn_800BA768(void *);
 extern u8 g_saveDataBuffer[0x418];
 
-s32 fn_8009B638(MemoryCardConfigContext *arg0) {
+s32 fn_8009B638(SaveSlotSelectState *arg0) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -31,19 +31,19 @@ s32 fn_8009B638(MemoryCardConfigContext *arg0) {
     WidgetRecord *temp_r3_3;
     s32 temp_r4;
 
-    if (arg0->unk02 == 0) {
+    if (arg0->subStep == 0) {
         fn_800BA768(arg0->widget);
         SetWidgetRecordText(arg0->widget, lbl_80169B4C[GetLanguage()][11]);
         widget = arg0->widget;
         temp_r4 = widget->flags & ~4;
         widget->flags = (u16) temp_r4;
-        arg0->unk6D = 0;
-        arg0->subState = 0;
+        arg0->prevMessageKind = 0;
+        arg0->messageKind = 0;
         arg0->flags = arg0->flags & ~0xE;
         arg0->flags = arg0->flags | 0x30;
         arg0->popup = OpenMemoryCardConfirmPopup(0, 8);
         arg0->unk6F = 1;
-        arg0->unk02 = 1U;
+        arg0->subStep = 1U;
     }
     var_r29 = -1;
     temp_r3_2 = CARDProbeEx(0, &sp8, &spC);
@@ -60,8 +60,8 @@ s32 fn_8009B638(MemoryCardConfigContext *arg0) {
         break;
     case 0:
         var_r3 = 1;
-        arg0->unk7C = sp8;
-        arg0->unk84 = spC;
+        arg0->cardMemSize[0] = sp8;
+        arg0->cardSectorSize[0] = spC;
         break;
     default:
         var_r3 = 0;
@@ -72,7 +72,7 @@ s32 fn_8009B638(MemoryCardConfigContext *arg0) {
     }
     if ((var_r29 == -1) && (GetPadTriggerPopupResult(arg0->popup, &sp10) != 0)) {
         if (sp10 == 0) {
-            temp_r4_2 = arg0->selectedSlot;
+            temp_r4_2 = arg0->cursor;
             var_r29 = 0xD;
             M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) = M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & ~(1 << temp_r4_2);
             M2C_FIELD((g_saveDataBuffer + (temp_r4_2 << 8)), s16 *, 0x18) = 0;

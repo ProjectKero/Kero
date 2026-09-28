@@ -18,7 +18,7 @@
 
 #include "game/DrawSaveScreenTextCrawl.h"
 
-/* 15-entry function-pointer dispatch table indexed by `state->unk0`
+/* 15-entry function-pointer dispatch table indexed by `state->phase`
  * (14 DISTINCT entries - slots 3/4 both point at WaitAndFadeSaveScreenTransition, a real
  * shared-handler duplication, not a mistake), shared by
  * WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c. All 14 distinct entries are now landed:
@@ -30,7 +30,7 @@
  * src/game/sweep_data/sweep_data_8016F3C0.c for the raw table
  * definition. */
 extern void *g_saveScreenStateHandlers[15];
-typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
+typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 #include "game/GetLanguage.h"
 
@@ -60,25 +60,25 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * game/WorldHubStateUpdate.c, game/FrontEnd.c,
  * game/LevelStateUpdate.c).
  *
- * First advances `state->unk8` (a continuously-running phase
+ * First advances `state->pulsePhase` (a continuously-running phase
  * accumulator, same role/wrap-at-`12*pi` idiom as
  * SaveSlotSelectState.pulsePhase) by `elapsedFrames * (1/30)`. Then runs
- * the elapsed-frame catch-up loop: advances `state->unkC` (a free-
+ * the elapsed-frame catch-up loop: advances `state->bgScrollPhase` (a free-
  * running counter wrapping at 0x780, same role as
  * SaveSlotSelectState.bgScrollPhase), refreshes `g_padStatus` via
  * UpdatePadSystem(0) on every iteration after the first, dispatches
- * through `g_saveScreenStateHandlers[state->unk0](state, g_padStatus, 1/30)`
+ * through `g_saveScreenStateHandlers[state->phase](state, g_padStatus, 1/30)`
  * and applies any non-`-1`/non-same-index result as a phase transition
- * (saving the old index to `state->unk1`, resetting `state->unk2`'s
+ * (saving the old index to `state->prevPhase`, resetting `state->subStep`'s
  * own first-tick flag - see WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c's own use of
- * both), updates the shared hint/message widget at `state->unk10`
- * whenever `state->unk72` (current message kind) differs from
- * `state->unk6D` (the last-applied one) via fn_800BA768 +
+ * both), updates the shared hint/message widget at `state->widget`
+ * whenever `state->messageKind` (current message kind) differs from
+ * `state->prevMessageKind` (the last-applied one) via fn_800BA768 +
  * SetWidgetRecordText(widget, lbl_80169B4C[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the message box per-frame tick
- * (UpdateTypewriterText(state->unk1C, dt)) and, if the movie
- * (`state->unk54`) is set, UpdateMovieState(state->unk54); ticks
+ * (UpdateTypewriterText(state->typewriter, dt)) and, if the movie
+ * (`state->movie`) is set, UpdateMovieState(state->movie); ticks
  * `TickChampionSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/WorldHubState's own
@@ -88,14 +88,14 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (ResetRenderState/
  * SetTextRenderState), draws the movie's current frame via
- * DrawMovieFrame(state->unk54) if set, calls DrawSaveScreenTextCrawl(state) (real per-
+ * DrawMovieFrame(state->movie) if set, calls DrawSaveScreenTextCrawl(state) (real per-
  * frame movie UI work, not independently decompiled), conditionally
- * ticks `DrawTypewriterText(state->unk1C)` when `state->unk0==0`, then runs the
+ * ticks `DrawTypewriterText(state->typewriter)` when `state->phase==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
  * RestoreRenderState(); FinishFrameCopy(); and finally
- * MovieDrawDone(state->unk54) if set.
+ * MovieDrawDone(state->movie) if set.
  *
  * NonMatching: real logic 100% confirmed - every one of the 27 distinct
  * call/global targets this function references appears exactly once on
@@ -111,7 +111,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * fixed 2026-09-18 (91.99% -> 92.02% fuzzy): `DrawMovieFrame()` was called
  * with zero arguments against a stale 0-arg header - real ground-truth
  * disasm shows retail leaves r3 resident from the preceding
- * `state->unk54` NULL-gate load rather than reloading it; fixed to pass
+ * `state->movie` NULL-gate load rather than reloading it; fixed to pass
  * that same pointer, now that DrawMovieFrame's real 1-arg signature is
  * confirmed via its own landed body (game/Movie.c).
  * Remaining gap is plain register-allocation/scheduling - not

@@ -59,7 +59,7 @@ extern void *lbl_80167B98[32];
  * setup (`ResetScene`/`ResetFontAtlases`/2 confirmed-0-arg
  * calls `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords`, also seen in
  * game/ExitSaveScreenState.c), creates a typewriter message box into
- * `state->unk1C` via `CreateTypewriterText(0x100)` (same allocator
+ * `state->typewriter` via `CreateTypewriterText(0x100)` (same allocator
  * game/WaitAndFadeSaveScreenTransition.c's cluster siblings use elsewhere), then
  * synchronously streams `savetex.cat` (`g_stateAssetTable[7]`'s own
  * neighboring `.sdata:0x8029BC50`-family texture-catalog slot, NOT
@@ -68,26 +68,21 @@ extern void *lbl_80167B98[32];
  * `save.db` slot is computed here but passed to `fn_800AD458` which
  * provably never reads it) via `LoadDvdAssetEntry`, binding each of the
  * loaded sub-asset's own `[start,end)` byte ranges into a
- * `TextureCacheEntry` at `state->unk20 + i*0xC` via
+ * `state->textures[i]` via
  * `FlushTextureCacheEntry` (4-arg local shape, same
  * convention as game/FrontEndEntry.c/game/ResultsState.c) and
- * stashing the raw loaded buffer into `state->unk50`
- * (`dvdAssetList`, same role as SaveSlotSelectState.dvdAssetList).
+ * stashing the raw loaded buffer into `state->dvdAssetList`.
  *
  * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
- * 0x14, 8)` into `state->unk10`, and if that succeeds, sets up several
- * of its own fields (a masked `+0x20` flag, `+0x1C`/`+0x1D` bytes,
- * `+0x38` word) via the SAME literal shape `DrawSaveScreenTextCrawl.c`'s own
- * `state->unk3`-gated quad-scale block references, flushes it via
- * `fn_800BAF34`, bumps its own `+4` halfword by 0xA, and ORs its own
- * `+0x20` bit 0x4 (the SAME "message hidden" flag every sibling
- * dispatch handler in this cluster toggles).
+ * 0x14, 8)` into `state->widget`, and if that succeeds, sets up its
+ * flags, text offsets and color, flushes it via `fn_800BAF34`, widens
+ * `boxWidth` by 0xA, and sets flags bit 0x4 (the "message hidden" flag
+ * every sibling dispatch handler in this cluster toggles).
  *
- * Sets `state->unk74` to `0x4000`, calls `StartCardWorkerThread(state->unk2DF9E0,
- * 0x1000, 0x12)` (real role not confirmed), builds the save code's CRC-32
- * table at `state + 0x8C` with `MakeCrc32Table`, latches `state->unk6A` (the "initialized" flag,
- * matching SaveSlotSelectState.initialized's own role), and allocates
- * the save screen's movie (`state->unk54`) via `CreateMovie`. If that
+ * Sets `state->fileLength` to `0x4000`, starts the card worker thread on
+ * `state->workerStack`, builds the save code's CRC-32 table in
+ * `state->crcTable` with `MakeCrc32Table`, sets `state->newSaveFile`, and
+ * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
  * succeeds, sizes it full screen, then opens movie 22 from lbl_80167B98
  * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
  * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
@@ -110,7 +105,7 @@ extern void *lbl_80167B98[32];
  * during landing: the `SetDvdReadMode(1)`/`SetSyncDvdRead()` pair
  * around both DVD-load sections (missing from the first pass entirely -
  * see game/InitBottleCapState.c's own comment for the same
- * established idiom), and `state->unk10`'s own widget pointer being
+ * established idiom), and `state->widget` being
  * cached into a register across 6 field-setup accesses instead of
  * re-read fresh at each site (same "don't cache" pattern already
  * documented for game/ExitSaveScreenState.c/
@@ -123,7 +118,7 @@ extern void *lbl_80167B98[32];
  */
 void InitSaveScreenState(void) {
     Scene *scene = g_scene;
-    void *state;
+    SaveSlotSelectState *state;
     void *buffer;
     s32 sizeOut;
 
@@ -138,7 +133,7 @@ void InitSaveScreenState(void) {
         ResetFontAtlases();
         FreeAllWidgetRecords();
         ReleaseAllPadTriggerPopupRecords();
-        *(TypewriterText **) ((u8 *) state + 0x1C) = CreateTypewriterText(0x100);
+        state->typewriter = CreateTypewriterText(0x100);
 
         SetDvdReadMode(1);
         fn_800AD458(scene, &g_stateAssetTable[7], FALSE, NULL);
@@ -153,38 +148,38 @@ void InitSaveScreenState(void) {
                 u32 end = *(u32 *) ((u8 *) buffer + 8 + i * 4);
 
                 FlushTextureCacheEntry(
-                    (u8 *) state + 0x20 + i * 0xC,
+                    &state->textures[i],
                     (u8 *) buffer + start,
                     end - start,
                     0x530);
             }
         }
-        *(void **) ((u8 *) state + 0x50) = buffer;
+        state->dvdAssetList = buffer;
         SetSyncDvdRead();
 
-        *(void **) ((u8 *) state + 0x10) = (void *) AllocWidgetRecord(0x20, 0xE0, 0x14, 8);
-        if (*(void **) ((u8 *) state + 0x10) != NULL) {
-            *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) &= ~0x2000;
-            *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) |= 0x8400;
-            *(u8 *) (*(u8 **) ((u8 *) state + 0x10) + 0x1C) = 0x14;
-            *(u8 *) (*(u8 **) ((u8 *) state + 0x10) + 0x1D) = 0x10;
-            *(s32 *) (*(u8 **) ((u8 *) state + 0x10) + 0x38) = 0xC8FF;
-            fn_800BAF34(*(void **) ((u8 *) state + 0x10), 0xA, 0x16);
-            *(s16 *) (*(u8 **) ((u8 *) state + 0x10) + 4) += 0xA;
-            *(u16 *) (*(u8 **) ((u8 *) state + 0x10) + 0x20) |= 4;
+        state->widget = AllocWidgetRecord(0x20, 0xE0, 0x14, 8);
+        if (state->widget != NULL) {
+            state->widget->flags &= ~0x2000;
+            state->widget->flags |= 0x8400;
+            state->widget->textOffsetX = 0x14;
+            state->widget->textOffsetY = 0x10;
+            state->widget->color = 0xC8FF;
+            fn_800BAF34(state->widget, 0xA, 0x16);
+            state->widget->boxWidth += 0xA;
+            state->widget->flags |= 4;
         }
 
-        *(s32 *) ((u8 *) state + 0x74) = 0x4000;
-        StartCardWorkerThread((u8 *) state + 0x2DF9E0, 0x1000, 0x12);
-        MakeCrc32Table((u32 *) ((u8 *) state + 0x8C));
-        *(u8 *) ((u8 *) state + 0x6A) = 1;
+        state->fileLength = 0x4000;
+        StartCardWorkerThread(state->workerStack + sizeof(state->workerStack), sizeof(state->workerStack), 0x12);
+        MakeCrc32Table(state->crcTable);
+        state->newSaveFile = 1;
 
-        *(Movie **) ((u8 *) state + 0x54) = CreateMovie();
-        if (*(Movie **) ((u8 *) state + 0x54) != NULL) {
-            SetMovieDrawRect(*(Movie **) ((u8 *) state + 0x54), 0, 0, 0x280, 0x1E0);
+        state->movie = CreateMovie();
+        if (state->movie != NULL) {
+            SetMovieDrawRect(state->movie, 0, 0, 0x280, 0x1E0);
             SetDvdReadMode(1);
-            if (OpenMovie(*(Movie **) ((u8 *) state + 0x54), &lbl_80167B98[22], TRUE, TRUE)) {
-                PlayMovie(*(Movie **) ((u8 *) state + 0x54));
+            if (OpenMovie(state->movie, &lbl_80167B98[22], TRUE, TRUE)) {
+                PlayMovie(state->movie);
             }
             SetSyncDvdRead();
         }

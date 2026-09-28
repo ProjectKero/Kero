@@ -142,7 +142,7 @@ static void DrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
  * DrawTiledScrollBackground elsewhere in this project), all 4 save
  * slots via DrawSaveSlotBox, a row of 4 confirm/decoration quad pairs
  * plus 2 more, one of 2 alternate 3-quad icon sets selected by
- * `state->mode`, and finally - only when the CURRENTLY SELECTED slot is
+ * `state->deleteMode`, and finally - only when the CURRENTLY SELECTED slot is
  * occupied - a grid of up to 15 small unlock-badge icons (8 columns, 32px
  * cells) read from a not-yet-named `u16[18]` array at `SaveSlotData+0x18`
  * (entries 3-17 only, i.e. 15 checked slots - the same count as this
@@ -205,7 +205,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     GXColor4u8(gradBottom[0], gradBottom[1], gradBottom[2], gradBottom[3]);
     GXEnd();
 
-    BindTextTexture(state->bgTextureCacheIndex);
+    BindTextTexture(state->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
@@ -244,7 +244,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
         DrawSaveSlotBox(box1, box2, lbl_8029EB00, 0, state->cursor == i, slot);
     }
 
-    BindTextTexture(state->bgTextureCacheIndex);
+    BindTextTexture(state->textures[0].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
@@ -259,7 +259,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     DrawQuad((TexturedRect *) (lbl_8016F038 + 0x1E8), 0x708);
     DrawQuad((TexturedRect *) (lbl_8016F038 + 0x1D8), 0x4B0);
 
-    if (state->mode == 0) {
+    if (state->deleteMode == 0) {
         DrawQuad((TexturedRect *) (lbl_8016F038 + 0xD8), 0x4B0);
         DrawQuad((TexturedRect *) (lbl_8016F038 + 0x128), 0x708);
         DrawQuad((TexturedRect *) (lbl_8016F038 + 0x118), 0x4B0);
@@ -350,7 +350,7 @@ static void DrawSaveSlotBox(void *box1, void *box2, f32 pulsePhase,
         tintColor = (s32) 0xE6E6FFFFU; /* dimmed light-gray tint */
     }
 
-    BindTextTexture(g_saveSlotSelectState->bgTextureCacheIndex);
+    BindTextTexture(g_saveSlotSelectState->textures[0].boundIndex);
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);

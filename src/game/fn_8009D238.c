@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotSelectState.h"
 #include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerJobs.h"
 
@@ -9,40 +10,40 @@ extern u8 g_saveDataBuffer[0x418];
  * @note Size: 0xFC
  * @note Match: 100% (fuzzy)
  *
- * First-time init of a state block (arg0+0x2 guard byte): clears 0xFFF0FFC0
- * of +0x4, resets +0x68/+0x69/+0x6A/+0x6B/+0x6E/+0x70 flags and a s32 +0x78
- * field, zeros a s16 +0x18 field inside each of g_saveDataBuffer's 4
+ * First-time init (`subStep` guard byte): masks `flags` with 0xFFF0FFC0,
+ * resets the card/slot bookkeeping bytes and `foundFileLength`, zeros a s16
+ * +0x18 field inside each of g_saveDataBuffer's 4
  * save-slot records (+0x18/+0x118/+0x218/+0x318), and calls
- * SubmitCardUnmountJob(0) if +0x6C is set. Afterward, if +0x6C is still set,
- * reads GetCardWorkerResult and either clears +0x6C (result in [-1,1)) or
+ * SubmitCardUnmountJob(0) if `cardMounted` is set. Afterward, if it is still set,
+ * reads GetCardWorkerResult and either clears `cardMounted` (result in [-1,1)) or
  * calls SubmitCardUnmountJob(0) again (result outside that range, or == -3) -
- * result == -1 does neither. Returns -1 if +0x6C is set, else 1. Real
- * struct/field names and function name unconfirmed.
+ * result == -1 does neither. Returns -1 if `cardMounted` is set, else 1.
+ * Function name unconfirmed.
  */
-s32 fn_8009D238(void *arg0) {
+s32 fn_8009D238(SaveSlotSelectState *arg0) {
     s32 temp_r3;
     s32 var_r3;
 
-    if (*(u8 *) ((u8 *) arg0 + 2) == 0) {
-        *(s32 *) ((u8 *) arg0 + 4) &= 0xFFF0FFC0;
-        *(s8 *) ((u8 *) arg0 + 0x6B) = 0;
-        *(s8 *) ((u8 *) arg0 + 0x69) = 0;
-        *(s8 *) ((u8 *) arg0 + 0x68) = 0;
+    if (arg0->subStep == 0) {
+        arg0->flags &= 0xFFF0FFC0;
+        arg0->recordCount = 0;
+        arg0->unk69 = 0;
+        arg0->cardStatus = 0;
         *(s16 *) (g_saveDataBuffer + 0x318) = 0;
         *(s16 *) (g_saveDataBuffer + 0x218) = 0;
         *(s16 *) (g_saveDataBuffer + 0x118) = 0;
         *(s16 *) (g_saveDataBuffer + 0x18) = 0;
-        *(s8 *) ((u8 *) arg0 + 3) = 0;
-        *(s8 *) ((u8 *) arg0 + 0x6A) = 1;
-        *(s8 *) ((u8 *) arg0 + 0x6E) = 1;
-        *(s8 *) ((u8 *) arg0 + 0x70) = 0;
-        *(s32 *) ((u8 *) arg0 + 0x78) = 0;
-        if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
+        arg0->cursor = 0;
+        arg0->newSaveFile = 1;
+        arg0->unk6E = 1;
+        arg0->savedSlotCount = 0;
+        arg0->foundFileLength = 0;
+        if (arg0->cardMounted != 0) {
             SubmitCardUnmountJob(0);
         }
-        *(u8 *) ((u8 *) arg0 + 2) = 1;
+        arg0->subStep = 1;
     }
-    if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
+    if (arg0->cardMounted != 0) {
         temp_r3 = GetCardWorkerResult();
         if (temp_r3 != -1) {
             if (temp_r3 < -1) {
@@ -53,7 +54,7 @@ s32 fn_8009D238(void *arg0) {
             }
             if (temp_r3 < 1) {
 block_10:
-                *(u8 *) ((u8 *) arg0 + 0x6C) = 0;
+                arg0->cardMounted = 0;
             } else {
 block_11:
                 SubmitCardUnmountJob(0);
@@ -61,7 +62,7 @@ block_11:
         }
     }
     var_r3 = 1;
-    if (*(u8 *) ((u8 *) arg0 + 0x6C) != 0) {
+    if (arg0->cardMounted != 0) {
         var_r3 = -1;
     }
     return var_r3;

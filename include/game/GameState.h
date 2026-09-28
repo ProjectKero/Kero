@@ -192,8 +192,7 @@ typedef enum GameStateIndex {
                                        * directly and draws each one's localized "Play Time"/"Money"/"NEW" labels,
                                        * CONFIRMING this is the user-identified "PLAY WHICH GAME?" 4-save-slot
                                        * picker screen. Its own init/update/exit trio (Init/Update/
-                                       * ExitSaveSlotSelectState, still raw asm - see include/game/
-                                       * SaveSlotSelectState.h's own top comment) is reached from at least 3
+                                       * ExitSaveSlotSelectState, game/SaveSlotSelectState.c) is reached from at least 3
                                        * confirmed real call sites: UpdateMainMenuState's "Start a game" confirm
                                        * (via g_frontEndPhaseHandlers phase 5, game/FrontEndAwaitSaveSlotSelectLoad.c),
                                        * UpdateHolePreviewLogic's own B-button "quit this round" path (game/
@@ -721,11 +720,9 @@ typedef enum GameStateIndex {
                                        * via a raw g_gameStates table dump; per UpdateMainMenuState's own reachability
                                        * (see include/game/MainMenuState.h), this is the "Delete a saved game" main-
                                        * menu entry's own destination, reusing the exact same save-slot-select
-                                       * screen/init/update/exit implementation as index 11. `SaveSlotSelectState.
-                                       * mode` (include/game/SaveSlotSelectState.h) is the strongest confirmed
-                                       * candidate for the field selecting which of these 2 flows is active -
-                                       * not yet 100% confirmed since Init/Update/ExitSaveSlotSelectState
-                                       * themselves aren't ported to C yet. */
+                                       * screen/init/update/exit implementation as index 11. InitSaveSlotSelectState
+                                       * sets `SaveSlotSelectState.deleteMode` (include/game/SaveSlotSelectState.h)
+                                       * when entered through this index. */
     GAME_STATE_COUNT = 22             /* g_gameStates' own sentinel/terminator entry - init/update/exit all alias the same no-op function (0x80006238), never a real transition target */
 } GameStateIndex;
 

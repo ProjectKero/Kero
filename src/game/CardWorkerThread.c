@@ -15,8 +15,9 @@
  * and resumes the background card-job worker thread (g_cardWorkerThread,
  * running CardWorkerThreadMain below). Real callers:
  * game/InitSaveScreenState.c and game/SaveSlotSelectState.c both
- * call `StartCardWorkerThread(state+0x2DF9E0, 0x1000, 0x12)` right
- * after the save-screen state's own post-memset block init.
+ * start it on the top of SaveSlotSelectState.workerStack (0x1000 bytes,
+ * priority 0x12) right after the save-screen state's own post-memset
+ * block init.
  */
 s32 StartCardWorkerThread(u8 *stackBase, u32 stackSize, OSPriority priority) {
     OSInitMutex(&g_cardWorkerState.mutex);
