@@ -283,7 +283,9 @@ def read_primitive(data, p):
     vertex index (shared by position, normal, color and texcoords), or with
     PRIM_SEPARATE_UVS a u16 vertex index and a u16 texcoord row, as the
     g_shapeTriangleStreamFns / g_shapeQuadStreamFns entries consume them;
-    PRIM_FACE_TRAILER adds a u16 after each face."""
+    PRIM_FACE_TRAILER adds a u16 after each face. A skinned primitive puts
+    its bone weights (per vertex a u16 count, then that many u16 bone and
+    u16 weight pairs, 14 fraction bits) before the corners, sized by +0x24."""
     flags = struct.unpack_from('>H', data, p + 0x0C)[0]
     vertex_count = struct.unpack_from('>H', data, p + 0x1C)[0]
     uv_count = struct.unpack_from('>H', data, p + 0x28)[0]
@@ -304,6 +306,7 @@ def read_primitive(data, p):
             uvs.append(struct.unpack_from('>hh', data, base + v * stride + vsize) if uv_sets else None)
         stream = base + vertex_count * stride
     positions = [struct.unpack_from('>3f', data, base + v * stride) for v in range(vertex_count)]
+    stream += struct.unpack_from('>I', data, p + 0x24)[0]  # skinned: the bone weight stream
     tris, quads = struct.unpack_from('>HH', data, stream)
     separate = flags & PRIM_SEPARATE_UVS
     pos = stream + 4
@@ -326,13 +329,13 @@ def read_primitive(data, p):
 
 
 def shape_records(data):
-    """(offset, primitive offsets) for every ShapeRecord of a .db file's shape
+    """(index, offset, primitive offsets) for every ShapeRecord of a .db file's shape
     section, skipping collision-only records (whose +0x20 is a face mesh)."""
     count, off, _ = struct.unpack_from('>III', data, 0x0C)
     if not count:
         return
     offsets = struct.unpack_from('>%dI' % (count + 1), data, off)
-    for s in offsets[:-1]:
+    for index, s in enumerate(offsets[:-1]):
         flags, _, prim_count = struct.unpack_from('>BBH', data, s + 0x0C)
         if flags & 1:
             continue
@@ -344,7 +347,36 @@ def shape_records(data):
             if not size:
                 break
             p += size
-        yield s, prims
+        yield index, s, prims
+
+
+def placed_nodes(data):
+    """(node index, shape index, transform) for each PoolNodeInitRecord of a
+    .db file's +0x00/+0x04 section, as LoadPoolNodeTree links them: a u16 of
+    shape index (12 bits) and tree depth (4), flags, event index, render
+    slot, then position, three basis rows and a per-row scale. `transform`
+    maps a model-space point to course space through every ancestor."""
+    count, off = struct.unpack_from('>II', data, 0)
+    stack = []
+    for i in range(count):
+        r = off + i * 0x44
+        packed = struct.unpack_from('>H', data, r)[0]
+        depth = packed & 0xF
+        pos = struct.unpack_from('>3f', data, r + 8)
+        rows = [struct.unpack_from('>3f', data, r + 0x14 + k * 12) for k in range(3)]
+        scale = struct.unpack_from('>3f', data, r + 0x38)
+        local = [[c * scale[k] for c in rows[k]] for k in range(3)] + [list(pos)]
+        del stack[depth:]
+        world = mtx_concat(local, stack[-1]) if stack else local
+        stack.append(world)
+        yield i, packed >> 4, world
+
+
+def mtx_concat(a, b):
+    """The row-vector 4x3 product a * b (apply a, then b)."""
+    out = [[sum(a[r][k] * b[k][c] for k in range(3)) for c in range(3)] for r in range(3)]
+    out.append([sum(a[3][k] * b[k][c] for k in range(3)) + b[3][c] for c in range(3)])
+    return out
 
 
 def texture_bindings(data):
@@ -363,7 +395,7 @@ def texture_bindings(data):
 
 def models(names):
     """Every .db file's course geometry to build/assets/obj/<file>.obj (one
-    object per shape record, texcoord set 0 scaled from 1024 = 1.0), with a
+    object per placed node, its shape moved into course space; texcoord set 0 scaled from 1024 = 1.0), with a
     <file>.mtl pointing each primitive's binding at its texture's PNG."""
     out_dir = os.path.join(ASSETS, 'obj')
     os.makedirs(out_dir, exist_ok=True)
@@ -376,15 +408,20 @@ def models(names):
         pngs = sorted(os.listdir(png_dir)) if os.path.isdir(png_dir) else []
         materials = set()
         lines, vbase, tbase, nfaces = ['mtllib %s.mtl' % f[:-7]], 1, 1, 0
-        for rec, prims in shape_records(data):
-            lines.append('o shape_%06x' % rec)
-            for p in prims:
+        shapes = {index: prims for index, _, prims in shape_records(data)}
+        placed = set()
+        for node, shape, m in placed_nodes(data):
+            if shape not in shapes:
+                continue
+            placed.add(shape)
+            lines.append('o node%d_shape%d' % (node, shape))
+            for p in shapes[shape]:
                 try:
                     positions, uvs, faces = read_primitive(data, p)
                 except struct.error:
                     continue
                 for x, y, z in positions:
-                    lines.append('v %.5f %.5f %.5f' % (x, y, z))
+                    lines.append('v %.5f %.5f %.5f' % tuple(x * m[0][c] + y * m[1][c] + z * m[2][c] + m[3][c] for c in range(3)))
                 for uv in uvs:
                     lines.append('vt %.5f %.5f' % ((uv[0] / 1024.0, 1 - uv[1] / 1024.0) if uv else (0, 0)))
                 binding = struct.unpack_from('>H', data, p + 0x0E)[0]
@@ -404,7 +441,7 @@ def models(names):
                 if 0 <= tex < len(pngs):
                     mtl.append('map_Kd ../png/%s/%s' % (f[:-4], pngs[tex]))
             open(os.path.join(out_dir, f[:-7] + '.mtl'), 'w').write('\n'.join(mtl) + '\n')
-        print('%-20s %6d vertices %6d faces' % (f[:-7], vbase - 1, nfaces))
+        print('%-20s %6d vertices %6d faces  %d of %d shapes placed' % (f[:-7], vbase - 1, nfaces, len(placed), len(shapes)))
 
 
 def main():
