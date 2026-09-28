@@ -26,13 +26,10 @@ extern const f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_8
  * the `lbl_8029ED50` sentinel.
  *
  * Source 2: `fn_800B0384`, a separate floor/ceiling collision-node
- * classification search, run against the SAME query point via a small
- * caller-owned scratch buffer (`probe`, `fn_800B0384`'s own `outBuf` -
- * only the input XYZ at `+4/+8/+0xc` and its 2 real output floats at
- * `+0x1c`/`+0x24` are used here; `+0x34..+0x3c` is dead scratch as far as
- * this caller is concerned). Its low 2 return bits select how `candidate`
- * gets refined: bit 0 means a floor (`probe+0x24`) was found, bit 1 means
- * a ceiling (`probe+0x1c`) was found.
+ * classification search, run against the SAME query point through a
+ * GroundProbe. Its low 2 return bits select how `candidate` gets refined:
+ * bit 0 means a floor (`probe.floorY`) was found, bit 1 means a ceiling
+ * (`probe.ceilY`) was found.
  * - floor only: `candidate` raised to the floor height if higher.
  * - ceiling only: `candidate` replaced by the ceiling height if
  *   `candidate` is still exactly the `lbl_8029ED50` sentinel, or if the
@@ -51,39 +48,39 @@ BOOL SnapActorToGroundHeight(void *entity) {
     u8 *e = (u8 *) entity;
     void *ctx = g_scene->field0x1C;
     f32 candidate;
-    u8 probe[0x40];
+    GroundProbe probe;
     s32 bits;
 
     if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, e + 0x38, &candidate) == 0) {
         candidate = lbl_8029ED50;
     }
 
-    *(Vec *) (probe + 0x4) = *(Vec *) (e + 0x38);
+    probe.pos = *(Vec *) (e + 0x38);
 
-    bits = fn_800B0384(probe) & 3;
+    bits = fn_800B0384(&probe) & 3;
 
     switch (bits) {
     case 0:
         break;
     case 1: {
-        f32 floorY = *(f32 *) (probe + 0x24);
+        f32 floorY = probe.floorY;
         if (floorY > candidate) {
             candidate = floorY;
         }
         break;
     }
     case 2:
-        if (lbl_8029ED50 == candidate || *(f32 *) (probe + 0x1c) < candidate) {
-            candidate = *(f32 *) (probe + 0x1c);
+        if (lbl_8029ED50 == candidate || probe.ceilY < candidate) {
+            candidate = probe.ceilY;
         }
         break;
     case 3: {
-        f32 floorY = *(f32 *) (probe + 0x24);
+        f32 floorY = probe.floorY;
         if (floorY > candidate) {
             candidate = floorY;
         }
         {
-            f32 ceilY = *(f32 *) (probe + 0x1c);
+            f32 ceilY = probe.ceilY;
             if (ceilY < candidate) {
                 candidate = ceilY;
             }

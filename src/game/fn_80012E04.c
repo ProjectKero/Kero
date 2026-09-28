@@ -8,24 +8,7 @@
 extern const f32 lbl_8029CAE0;
 extern const f32 lbl_8029CAE8;
 
-/* A reused named struct type forces a genuine 2-word block copy of
- * pos[0]/pos[1] into dst; an anonymous struct at the cast site is
- * rejected as an illegal implicit conversion. */
-typedef struct {
-    u32 a;
-    u32 b;
-} U32Pair;
-
 #include "game/OctreeCollision.h"
-
-/* Still-undecompiled callee, out of this pass's scope - real disasm at
- * this call site passes only 1 argument: a local 0x3C-byte scratch
- * struct whose own +0x4/+0x8/+0xC fields are pre-filled with `pos`'s
- * own 3 words before the call, and whose own +0x1C/+0x20/+0x24/+0x28
- * fields are read back immediately after (so the callee must fill
- * those in) - kept as an opaque raw-offset scratch buffer, same
- * approach as game/UpdateCorridorFollowVariantMovementState.c's own documented
- * fn_8012B7E4 out-struct. */
 
 /**
  * @note Address: 0x80012E04
@@ -52,9 +35,9 @@ typedef struct {
  * runs fn_800B0384 against it, OR-ing its own low 2 result bits into the
  * same flag word as a 2-bit "which refinement rule" code. Codes 0/1/2
  * each independently nudge the search distance (weighted toward either
- * a fixed constant, fn_800B0384's own `+0x24` output field, or a
- * per-actor `+0x24`/`+0x30`-derived threshold vs its own `+0x1C` output
- * field), caching an intermediate word into `obj->0x1C` (the same
+ * a fixed constant, the probe's floor height, or a
+ * per-actor `+0x24`/`+0x30`-derived threshold vs the probe's ceiling
+ * height), caching an intermediate word into `obj->0x1C` (the same
  * "hitTrack" slot game/fn_800128F8.c's own doc comment also reads) on 2
  * of those 3 paths; code 3 is not a 4th independent rule - it branches
  * into code 2's or code 1's own shared code, picked by which of the 2
@@ -62,9 +45,6 @@ typedef struct {
  * shape to the `obj->0x8` path above) then adjusts `pos[1]` toward the
  * resulting distance and returns a masked combination of the
  * search-found flag and fn_800B0384's own status bits.
- *
- * fn_800B0384's own out-struct is kept as a raw-offset scratch buffer -
- * its true field names/purpose are not independently confirmed.
  */
 s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
     u8 *a = (u8 *) actor;
@@ -88,7 +68,7 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
     {
         s32 flags = 0;
         f32 outDist;
-        u8 dst[0x3C]; /* fn_800B0384 in/out scratch - see extern comment above */
+        GroundProbe probe;
         s32 code;
         s32 found;
 
@@ -100,9 +80,8 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
             flags = 0x10;
         }
 
-        *(U32Pair *) (dst + 0x4) = *(U32Pair *) &pos[0];
-        *(u32 *) (dst + 0xC) = *(u32 *) &pos[2];
-        flags |= fn_800B0384(dst);
+        probe.pos = *(Vec *) pos;
+        flags |= fn_800B0384(&probe);
 
         code = flags & 3;
 
@@ -114,9 +93,9 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
             break;
         case 1:
         doCode1:
-            if (*(f32 *) (dst + 0x24) > outDist) {
-                outDist = *(f32 *) (dst + 0x24) + weight;
-                *(u32 *) (objb + 0x1C) = *(u32 *) (dst + 0x28);
+            if (probe.floorY > outDist) {
+                outDist = probe.floorY + weight;
+                *(CollisionNode **) (objb + 0x1C) = probe.floorNode;
             } else {
                 outDist += weight;
                 flags &= ~3;
@@ -127,14 +106,14 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
             {
                 f32 threshold = pos[1] + *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
 
-                if (*(f32 *) (dst + 0x1C) <= threshold) {
-                    outDist = *(f32 *) (dst + 0x1C) + weight;
-                    *(u32 *) (objb + 0x1C) = *(u32 *) (dst + 0x20);
+                if (probe.ceilY <= threshold) {
+                    outDist = probe.ceilY + weight;
+                    *(CollisionNode **) (objb + 0x1C) = probe.ceilNode;
                 }
             }
             break;
         case 3:
-            if ((*(f32 *) (dst + 0x1C) - pos[1]) < (pos[1] - *(f32 *) (dst + 0x24))) {
+            if ((probe.ceilY - pos[1]) < (pos[1] - probe.floorY)) {
                 goto doThreshold;
             }
             goto doCode1;

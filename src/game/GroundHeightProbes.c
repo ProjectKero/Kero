@@ -9,6 +9,7 @@
 #include "game/fn_800AFFB4.h"
 #include "game/AlignedMtx44.h"
 #include "game/fn_800B0384.h"
+#include "game/PsVec.h"
 #include "game/GetNodePrimitiveTextureId.h"
 
 #if defined(__MWERKS__)
@@ -17,198 +18,119 @@
 #define ASM
 #endif
 
+/*
+ * Whether `point` lies over one face of a collision mesh in XZ: `face` is
+ * the face's vertex count followed by its vertex indices into `vtxTable`,
+ * and `plane` is the face's plane normal. On a hit, stores the height of
+ * the face plane under `point` in `*outY`.
+ */
+static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *face, f32 *outY) {
+    s32 j;
+    Vec *cur;
+    Vec *prev;
+    s32 closestIdx = 0;
+    u16 vtxCount = *face++;
+    f32 minDistSq = 3.4028235e+38f;
+    Vec scratch[32];
+    f32 d;
+
+    cur = scratch;
+    prev = &cur[vtxCount - 1];
+    *prev = vtxTable[face[vtxCount - 1]];
+    for (j = 0; j < vtxCount; j++) {
+        Vec edge;
+        Vec v;
+        f32 distSq;
+
+        *cur = vtxTable[*face++];
+        SubVecXZ(&edge, cur, prev);
+        SubVecXZ(&v, point, prev);
+        if (-edge.z * v.x + edge.x * v.z > 0.0f) {
+            return FALSE;
+        }
+        distSq = v.z * v.z + v.x * v.x;
+        if (distSq < minDistSq) {
+            minDistSq = distSq;
+            closestIdx = j;
+        }
+        prev = cur;
+        cur++;
+    }
+
+    d = -DotVec(plane, &scratch[closestIdx]);
+    *outY = -(plane->x * point->x + plane->z * point->z + d) / plane->y;
+    return TRUE;
+}
+
 /**
  * @note Address: 0x800AFC50
  * @note Size: 0x364
- * @note Match: 34.18% (fuzzy)
- * own comment for the real signature/output-field derivation)
  *
- * A single-node "is this world point over one of `node`'s own mesh faces,
- * and if so what's the ground height there" probe - the still-unclaimed
- * callee `game/fn_8001267C.c` calls once per track node, passing `buf+0`
- * a `CollisionNode *` and `buf+4/8/c` a world-space query point.
+ * Probes one collision node (`probe->node`) straight down/up through
+ * `probe->pos`. Converts the point to node-local space into `probe->local`,
+ * rejects it outside the node's XZ footprint, then tests it against each
+ * face of the node's collision mesh. The first face hit stores its normal
+ * and index; its height, back in world space, goes to `probe->floorY` and
+ * returns 1 when at or below the point, else to `probe->ceilY` and
+ * returns 2. Returns 0 when nothing is hit.
  *
- * Transforms the query point into `node`'s own local space (via
- * `BuildNodeWorldToLocalMtx`/`TransformPoint` when `node->flags &
- * COLLISION_NODE_FLAG_ROTATED`, otherwise a plain translate by `node->pos`
- * - re-tested fresh both here and again below, never cached), rejects
- * immediately if the local point falls outside `node`'s own XZ footprint
- * (`extentMin`/`extentMax` X and Z only - no Y test, this is a vertical
- * probe).
- *
- * Otherwise looks up `node`'s shape, bails unless it is a collision face
- * mesh (SHAPE_RECORD_DISABLED set). The mesh (ShapeFaceMesh) holds 3
- * back-to-back arrays: `vertexCount` vertex positions, then
- * `normalCount` per-face plane normals, then `faceCount` faces' worth of
- * variable-length index lists (a `u16` vertex count followed by that
- * many `u16` vertex indices).
- *
- * For each face: walks its vertex index list building a closed polygon (in
- * local XZ) out of the shared vertex-position array, testing the query
- * point against every edge via a 2D cross product (same "signed area"
- * idiom as game/TestVerticalProbeVsCollisionNode.c's own box-footprint
- * test, generalized here to an arbitrary N-gon) - any edge failing the
- * `cross <= 0.0f` tolerance rejects the WHOLE face immediately.
- * While walking, also tracks whichever vertex sits closest (squared XZ
- * distance from ITS OWN preceding edge's start vertex, not from the query
- * point directly) within `3.4028235e+38f`, to use as the shared point for
- * the face's own plane equation.
- *
- * On a face that passes every edge, solves for the local-space ground
- * height `y` where the query point's local XZ crosses the face's own
- * plane (`plane.x*x + plane.y*y + plane.z*z == plane . bestVertex`, solved
- * for `y`), writes the plane-normal + face index to `buf+0x34/0x38/0x3c/
- * 0x40`, transforms `(local.x, y, local.z)` back to world space (same
- * flag-gated transform as the initial local-space conversion, re-tested
- * fresh), and returns 1 (writing the world Y to `buf+0x24`) if that world
- * Y sits at or below the query point's own world Y, else 2 (writing to
- * `buf+0x1c` instead). A face whose polygon test fails just moves on to
- * the next face; falling off the end (or a non-face-mesh reject, or the
- * initial AABB reject) returns 0.
- *
- * NonMatching first pass - every field offset, branch, and call argument
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800AFC50_text.s / the retail DOL directly).
- * The per-face vertex scratch array below is declared at a generous fixed
- * size since the real shape data's max per-face vertex count isn't
- * independently confirmed (retail reserves stack space sized to its own
- * ~0x230-byte frame, not chased here); this caps the achievable byte match
- * on this pass.
+ * NonMatching: register numbering only (inside ProjectOntoFace).
  */
-s32 fn_800AFC50(void *buf) {
-    CollisionNode *node = *(CollisionNode **) buf;
-    f32 *vecIn = (f32 *) ((u8 *) buf + 0x4);
-    f32 *local = (f32 *) ((u8 *) buf + 0x10);
-    Mtx44 mtx;
-    s32 faceIdx;
-    u16 faceCount;
-    ShapeTableEntry *shapeEntry;
+s32 fn_800AFC50(GroundProbe *probe) {
+    CollisionNode *node = probe->node;
+    AlignedMtx44 mtx;
     ShapeRecord *shape;
-    Vec *vtxTable;
     Vec *planeTable;
     u16 *faceStream;
+    s32 fi;
+    Vec *vtxTable;
 
     if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
-        BuildNodeWorldToLocalMtx(mtx, node);
-        TransformPoint(local, vecIn, mtx);
+        BuildNodeWorldToLocalMtx(mtx.m, node);
+        TransformPoint(&probe->local, &probe->pos, mtx.m);
     } else {
-        local[0] = vecIn[0] - node->pos.x;
-        local[1] = vecIn[1] - node->pos.y;
-        local[2] = vecIn[2] - node->pos.z;
+        SubVec(&probe->local, &probe->pos, &node->pos);
     }
 
-    if (node->extentMin.x > local[0]) {
-        return 0;
-    }
-    if (node->extentMax.x < local[0]) {
-        return 0;
-    }
-    if (node->extentMin.z > local[2]) {
-        return 0;
-    }
-    if (node->extentMax.z < local[2]) {
+    if (node->extentMin.x > probe->local.x || node->extentMax.x < probe->local.x ||
+        node->extentMin.z > probe->local.z || node->extentMax.z < probe->local.z) {
         return 0;
     }
 
-    shapeEntry = &g_scene->shapeTable->entries[node->shapeIndex];
-    shape = shapeEntry->shape;
+    shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+    if (shape->flags & SHAPE_RECORD_DISABLED) {
+        vtxTable = shape->faceMesh.vertices;
+        planeTable = vtxTable + shape->faceMesh.vertexCount;
+        faceStream = (u16 *) (planeTable + shape->faceMesh.normalCount);
 
-    if (!(shape->flags & SHAPE_RECORD_DISABLED)) {
-        return 0;
-    }
+        for (fi = 0; fi < shape->faceMesh.faceCount;
+             fi++, planeTable++, faceStream += faceStream[0] + 1) {
+            f32 hitY;
 
-    vtxTable = shape->faceMesh.vertices;
-    planeTable = vtxTable + shape->faceMesh.vertexCount;
-    faceStream = (u16 *) (planeTable + shape->faceMesh.normalCount);
+            if (ProjectOntoFace(&probe->local, vtxTable, planeTable, faceStream, &hitY)) {
+                Vec hitPt;
 
-    for (faceIdx = 0; faceIdx < (s32) shape->faceMesh.faceCount; faceIdx++) {
-        u16 vertCount = faceStream[0];
-        u16 *idxArr = faceStream + 1;
-        f32 scratch[64][3];
-        s32 bestIdx = 0;
-        f32 bestDistSq = 3.4028235e+38f;
-        s32 accepted = 1;
+                probe->normal = *planeTable;
+                probe->faceIndex = fi;
+                hitPt.x = probe->local.x;
+                hitPt.y = hitY;
+                hitPt.z = probe->local.z;
 
-        if (vertCount > 0) {
-            u16 lastIdx = idxArr[vertCount - 1];
-            Vec *lastVtx = &vtxTable[lastIdx];
-            u8 *prev;
-            s32 j;
-
-            scratch[vertCount - 1][0] = lastVtx->x;
-            scratch[vertCount - 1][1] = lastVtx->y;
-            scratch[vertCount - 1][2] = lastVtx->z;
-            prev = (u8 *) &scratch[vertCount - 1][0];
-
-            for (j = 0; j < (s32) vertCount; j++) {
-                u16 vi = idxArr[j];
-                Vec *vp = &vtxTable[vi];
-                f32 *cur = scratch[j];
-                f32 edgeX, edgeZ, vx, vz, cross, distSq;
-
-                cur[0] = vp->x;
-                cur[1] = vp->y;
-                cur[2] = vp->z;
-
-                edgeX = cur[0] - *(f32 *) (prev + 0x0);
-                edgeZ = cur[2] - *(f32 *) (prev + 0x8);
-                vx = local[0] - *(f32 *) (prev + 0x0);
-                vz = local[2] - *(f32 *) (prev + 0x8);
-
-                cross = edgeX * vz - edgeZ * vx;
-                if (cross > 0.0f) {
-                    accepted = 0;
-                    break;
+                if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+                    BuildNodeLocalToWorldMtx(mtx.m, node);
+                    TransformPoint(&hitPt, &hitPt, mtx.m);
+                } else {
+                    AddVecInPlace(&hitPt, &node->pos);
                 }
 
-                distSq = vx * vx + vz * vz;
-                if (distSq < bestDistSq) {
-                    bestDistSq = distSq;
-                    bestIdx = j;
+                if (hitPt.y <= probe->pos.y) {
+                    probe->floorY = hitPt.y;
+                    return 1;
                 }
-
-                prev = (u8 *) cur;
-            }
-        }
-
-        if (accepted) {
-            f32 *bestVtx = scratch[bestIdx];
-            f32 planeX = planeTable->x;
-            f32 planeY = planeTable->y;
-            f32 planeZ = planeTable->z;
-            f32 d = planeX * bestVtx[0] + planeY * bestVtx[1] + planeZ * bestVtx[2];
-            f32 y = (d - planeX * local[0] - planeZ * local[2]) / planeY;
-            f32 worldPt[3];
-
-            *(u32 *) ((u8 *) buf + 0x34) = *(u32 *) &planeTable->x;
-            *(u32 *) ((u8 *) buf + 0x38) = *(u32 *) &planeTable->y;
-            *(u32 *) ((u8 *) buf + 0x3c) = *(u32 *) &planeTable->z;
-            *(s32 *) ((u8 *) buf + 0x40) = faceIdx;
-
-            worldPt[0] = local[0];
-            worldPt[1] = y;
-            worldPt[2] = local[2];
-
-            if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
-                BuildNodeLocalToWorldMtx(mtx, node);
-                TransformPoint(worldPt, worldPt, mtx);
-            } else {
-                worldPt[0] += node->pos.x;
-                worldPt[1] += node->pos.y;
-                worldPt[2] += node->pos.z;
-            }
-
-            if (worldPt[1] <= vecIn[1]) {
-                *(f32 *) ((u8 *) buf + 0x24) = worldPt[1];
-                return 1;
-            } else {
-                *(f32 *) ((u8 *) buf + 0x1c) = worldPt[1];
+                probe->ceilY = hitPt.y;
                 return 2;
             }
         }
-
-        planeTable++;
-        faceStream += vertCount + 1;
     }
 
     return 0;
@@ -521,281 +443,117 @@ found:
 /**
  * @note Address: 0x800B0384
  * @note Size: 0x504
- * @note Match: 57.83% (fuzzy)
  *
- * Ground/ceiling classification search - part of the same cluster as
- * game/fn_800B6FE0.c/game/TestVerticalProbeVsCollisionNode.c. Walks BOTH
- * of `g_scene`'s own secondary `CollisionNode` list heads in turn
- * (`field0x18` first, then `field0x14` - see include/game/Scene.h's
- * own comment on both fields, `field0x14` retyped from a stale `s32` to
- * `void *` while landing this function), each via the node's own `next`
- * field (+0x4, same as `CollisionNode::next`).
+ * Finds the surfaces above and below `probe->pos` across both of g_scene's
+ * detached collision-node lists (field0x18, then field0x14). For each node
+ * whose XZ footprint contains the node-local query point, it tests the
+ * point against each face of the node's collision mesh, and the first face
+ * hit gives a height. Flag-0x800 nodes feed the platform tracker (nearest
+ * above, else nearest below), flag-0x400 nodes and plain nodes feed the
+ * floor and ceiling trackers. Returns bit 0 for a floor, bit 1 for a
+ * ceiling and bit 2 for a platform, writing each height into `probe`.
  *
- * Per node: computes the probe point (`outBuf+4`, a `Vec` - see this
- * file's own struct-layout note below) in `node`-local space - either a
- * genuine `BuildNodeWorldToLocalMtx`+`TransformPoint` when
- * `COLLISION_NODE_FLAG_ROTATED` is set, or a plain `probe - node->pos`
- * otherwise - and early-outs unless the LOCAL x/z falls within `node`'s
- * own `extentMin`/`extentMax` footprint (Y is ignored at this stage - a
- * top-down XZ containment test, matching `fn_800B6FE0.c`'s own type-0/1
- * box test but without threshold padding).
- *
- * On a footprint hit, looks up `node`'s shape - the SAME ShapeFaceMesh
- * layout `game/fn_800AFC50.c` walks: `vtxTable` (the vertex positions),
- * then `planeTable` (one plane normal PER FACE, advanced by one per face -
- * NOT derived from any per-face index), then `faceStream` (a
- * `faceCount`-long run of variable-length `u16` vertex-count +
- * index-list records). Gated by the same SHAPE_RECORD_DISABLED check as
- * `game/fn_800AFC50.c`/`fn_800B6FE0.c`'s array-table path.
- *
- * Per face, walks its vertex index list (`idxArr`, wraparound-seeded with
- * the LAST vertex as `prev`) running the same dominant-axis-free XZ
- * cross-product edge test as `game/fn_800AFC50.c`/`TestSegmentVsFaceNode.c`/
- * `TestVerticalProbeVsCollisionNode.c` against the probe's own LOCAL-space
- * XZ point (`localX`/`localZ` - NOT the raw input point; a real bug in an
- * earlier draft of this port used the untransformed point here and in the
- * plane-solve below, caught by cross-referencing `game/fn_800AFC50.c`'s
- * own already-landed, near-identical algorithm), SHORT-CIRCUITING on the
- * first failing edge (a plain point-in-polygon test, not the sweep/
- * threshold variant those other functions run) - while also tracking,
- * across all PASSING edges, which vertex is closest (smallest XZ distance
- * to the probe, measured from ITS OWN preceding edge's start vertex) within
- * `3.4028235e+38f`.
- *
- * If every edge passes, solves the face's own local-space Y at the local
- * XZ point via the current face's own `planeTable` normal and the
- * CLOSEST vertex found during the loop as a point on that plane -
- * `hitY = (dot(plane, closestVertex) - plane.x*localX - plane.z*localZ) /
- * plane.y` (same formula/derivation as `game/fn_800AFC50.c`'s own
- * confirmed plane-solve; cross-checked here via an independent m2c pass
- * of the real paired-single `ps_sum0`/`ps_madd` fold). A successful face
- * hit skips every REMAINING face of this node's own shape and moves
- * straight to the next NODE (not the next face) - confirmed via both
- * ground-truth disasm and m2c.
- *
- * Writes the winning plane's own raw normal into `outBuf+0x34/0x38/0x3c`
- * (scratch, overwritten on every hit across the whole search - dead as
- * far as this function's own known caller, game/fn_80011BA8.c, is
- * concerned) and builds the local-space hit point `(localX, hitY,
- * localZ)`, transforming it back to world space the same way
- * `game/fn_800AFC50.c`/`TestVerticalProbeVsCollisionNode.c`'s own hit
- * paths do (world-to-local inverse via `BuildNodeLocalToWorldMtx`+
- * `TransformPoint` if `COLLISION_NODE_FLAG_ROTATED`, else a plain
- * `+= node->pos`).
- *
- * Classifies the resulting world-space hit Y into one of 4 running
- * trackers (`f27`/`f28`/`f29`/`f30`, matching real register names 1:1
- * since their exact per-branch update polarity is confirmed via disasm
- * but their real semantic identity beyond "running best" is not) based
- * on 2 still-unnamed `node->flags` bits (`0x800`/`0x400`) plus a default
- * case, each comparing the hit Y against `outBuf+8` (the probe's own Y).
- * The `0x400` branch has 2 extra chained fallback conditions beyond its
- * primary compare - reproduced exactly, not simplified, since the exact
- * fallback trigger conditions materially affect behavior. Whichever node
- * wins a tracker update is stored into `outBuf+0x20/0x28/0x30`.
- *
- * After both lists are exhausted, builds the return bitmask: bit 0 if
- * `f30` was ever updated past `-3.4028235e+38f` (writing its value to
- * `outBuf+0x24` unconditionally first), bit 1 if `f29` was ever updated
- * past `3.4028235e+38f` (writing to `outBuf+0x1c` unconditionally first),
- * and bit 2 (with `outBuf+0x2c` set to whichever of `f27`/`f28` actually
- * updated, else the `f28` sentinel `-3.4028235e+38f` itself) if either `f27`
- * or `f28` moved from their own init sentinel.
- *
- * `outBuf` is a caller-owned scratch struct, real full layout unconfirmed
- * beyond the offsets this function itself touches: +4 (`Vec`, the query
- * point - CONFIRMED to alias `+8` as the Vec's own Y component, i.e.
- * `outBuf+8` is NOT a separate field, it's `((Vec*)(outBuf+4))->y`),
- * +0x1c/+0x20/+0x24/+0x28/+0x2c/+0x30 (outputs, see above), +0x34/
- * +0x38/+0x3c (dead scratch per the only known caller). REAL BUG FOUND in
- * this function's only known caller (game/fn_80011BA8.c): its own local
- * `sp24`/`outBuf` scratch buffer never initializes `+4..+0x10` (the query
- * point) before calling this function - retail's real stack layout there
- * places `sp24` immediately before `localPos` (this function's own
- * `+4`..`+0x10` reads land exactly on `localPos.x/y/z`), so retail reads
- * a real, intentional value there; our own decompiled `fn_80011BA8.c`
- * doesn't reproduce that adjacency and currently passes this function
- * uninitialized stack content instead. NOT fixed here - doing so means
- * editing `fn_80011BA8.c`'s own logic, which would change that file's
- * already-baselined compiled bytes (out of this pass's scope; flagging
- * for a follow-up pass instead).
- *
- * `node` is now a real `CollisionNode *` per this cluster's established
- * conventions. NonMatching first pass, written as scalar C rather than
- * retail's real paired-single instruction selection (same class of gap
- * already documented on game/TestSegmentVsFaceNode.c/
- * game/TestSegmentVsCapsuleNode.c/game/fn_800B6FE0.c in this exact
- * cluster) - control flow, every field offset, and the plane-fit formula
- * cross-checked against both ground-truth disasm
- * (build/GKREB2/asm/auto_01_800AFFB4_text.s) and an independent m2c pass.
+ * NonMatching: register numbering only (inside ProjectOntoFace).
  */
-s32 fn_800B0384(void *outBuf) {
-    u8 *ob = (u8 *) outBuf;
-    f32 probeX = *(f32 *) (ob + 0x4);
-    f32 probeY = *(f32 *) (ob + 0x8);
-    f32 probeZ = *(f32 *) (ob + 0xc);
-    f32 f27 = 3.4028235e+38f;
-    f32 f28 = -3.4028235e+38f;
-    f32 f29 = 3.4028235e+38f;
-    f32 f30 = -3.4028235e+38f;
-    s32 listPhase = 0;
-    CollisionNode *node = (CollisionNode *) g_scene->field0x18;
+s32 fn_800B0384(GroundProbe *probe) {
+    f32 hitY;
+    f32 floorY;
+    f32 ceilY;
+    f32 platformBelowY;
+    f32 platformAboveY;
+    CollisionNode *node;
+    s32 listPhase;
     s32 bits;
+
+    platformBelowY = -3.4028235e+38f;
+    platformAboveY = 3.4028235e+38f;
+    floorY = platformBelowY;
+    ceilY = platformAboveY;
+    listPhase = 0;
+    node = g_scene->field0x18;
 
     for (;;) {
         while (node != NULL) {
-            u32 flags = node->flags;
-            f32 localX, localZ;
+            Vec hitPt;
+            Vec local;
+            AlignedMtx44 mtx;
 
-            if (flags & COLLISION_NODE_FLAG_ROTATED) {
-                AlignedMtx44 mtx;
-                Vec local;
-
+            if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
                 BuildNodeWorldToLocalMtx(mtx.m, node);
-                TransformPoint(&local, ob + 4, mtx.m);
-                localX = local.x;
-                localZ = local.z;
+                TransformPoint(&local, &probe->pos, mtx.m);
             } else {
-                localX = probeX - node->pos.x;
-                localZ = probeZ - node->pos.z;
+                SubVec(&local, &probe->pos, &node->pos);
             }
 
-            if (node->extentMin.x <= localX && node->extentMax.x >= localX &&
-                node->extentMin.z <= localZ && node->extentMax.z >= localZ) {
+            if (!(node->extentMin.x > local.x || node->extentMax.x < local.x ||
+                  node->extentMin.z > local.z || node->extentMax.z < local.z)) {
                 ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
 
                 if (shape->flags & SHAPE_RECORD_DISABLED) {
-                    Vec *vtxTable = shape->faceMesh.vertices;
-                    Vec *planeTable = vtxTable + shape->faceMesh.vertexCount;
-                    u16 *faceStream = (u16 *) (planeTable + shape->faceMesh.normalCount);
-                    u16 faceCount = shape->faceMesh.faceCount;
+                    u16 *faceStream;
                     s32 fi;
+                    Vec *vtxTable;
+                    Vec *planeTable;
 
-                    for (fi = 0; fi < faceCount; fi++) {
-                        u16 vtxCount = faceStream[0];
-                        u16 *idxArr = faceStream + 1;
-                        f32 scratch[64][3];
-                        s32 closestIdx = 0;
-                        f32 minDistSq = 3.4028235e+38f;
-                        s32 faceHit = 1;
+                    vtxTable = shape->faceMesh.vertices;
+                    planeTable = vtxTable + shape->faceMesh.vertexCount;
+                    faceStream = (u16 *) (planeTable + shape->faceMesh.normalCount);
 
-                        if (vtxCount > 0) {
-                            u16 lastIdx = idxArr[vtxCount - 1];
-                            Vec *lastVtx = &vtxTable[lastIdx];
-                            f32 *prev;
-                            s32 j;
-
-                            scratch[vtxCount - 1][0] = lastVtx->x;
-                            scratch[vtxCount - 1][1] = lastVtx->y;
-                            scratch[vtxCount - 1][2] = lastVtx->z;
-                            prev = scratch[vtxCount - 1];
-
-                            for (j = 0; j < vtxCount; j++) {
-                                Vec *vtx = &vtxTable[idxArr[j]];
-                                f32 *cur = scratch[j];
-                                f32 edgeX, edgeZ, vx, vz, cross, distSq;
-
-                                cur[0] = vtx->x;
-                                cur[1] = vtx->y;
-                                cur[2] = vtx->z;
-
-                                edgeX = cur[0] - prev[0];
-                                edgeZ = cur[2] - prev[2];
-                                vx = localX - prev[0];
-                                vz = localZ - prev[2];
-                                cross = edgeX * vz - edgeZ * vx;
-
-                                if (cross > 0.0f) {
-                                    faceHit = 0;
-                                    break;
-                                }
-
-                                distSq = vx * vx + vz * vz;
-                                if (distSq < minDistSq) {
-                                    minDistSq = distSq;
-                                    closestIdx = j;
-                                }
-
-                                prev = cur;
-                            }
-                        }
-
-                        if (faceHit) {
-                            f32 *bestVtx = scratch[closestIdx];
-                            f32 planeX = planeTable->x;
-                            f32 planeY = planeTable->y;
-                            f32 planeZ = planeTable->z;
-                            f32 d = planeX * bestVtx[0] + planeY * bestVtx[1] + planeZ * bestVtx[2];
-                            f32 hitY = (d - planeX * localX - planeZ * localZ) / planeY;
-                            Vec hitPt;
-
-                            *(f32 *) (ob + 0x34) = planeX;
-                            *(f32 *) (ob + 0x38) = planeY;
-                            *(f32 *) (ob + 0x3c) = planeZ;
-
-                            hitPt.x = localX;
+                    for (fi = 0; fi < shape->faceMesh.faceCount;
+                         fi++, planeTable++, faceStream += faceStream[0] + 1) {
+                        if (ProjectOntoFace(&local, vtxTable, planeTable, faceStream, &hitY)) {
+                            probe->normal = *planeTable;
+                            hitPt.x = local.x;
                             hitPt.y = hitY;
-                            hitPt.z = localZ;
+                            hitPt.z = local.z;
 
-                            if (flags & COLLISION_NODE_FLAG_ROTATED) {
-                                AlignedMtx44 mtx2;
-
-                                BuildNodeLocalToWorldMtx(mtx2.m, node);
-                                TransformPoint(&hitPt, &hitPt, mtx2.m);
+                            if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+                                BuildNodeLocalToWorldMtx(mtx.m, node);
+                                TransformPoint(&hitPt, &hitPt, mtx.m);
                             } else {
-                                hitPt.x += node->pos.x;
-                                hitPt.y += node->pos.y;
-                                hitPt.z += node->pos.z;
+                                AddVecInPlace(&hitPt, &node->pos);
                             }
 
-                            if (flags & 0x800) {
-                                if (hitPt.y <= probeY) {
-                                    if (f28 < hitPt.y) {
-                                        f28 = hitPt.y;
-                                        *(void **) (ob + 0x30) = node;
+                            if (node->flags & 0x800) {
+                                if (hitPt.y <= probe->pos.y) {
+                                    if (platformBelowY < hitPt.y) {
+                                        platformBelowY = hitPt.y;
+                                        probe->platformNode = node;
                                     }
-                                } else if (f27 > hitPt.y) {
-                                    f27 = hitPt.y;
-                                    *(void **) (ob + 0x30) = node;
+                                } else if (platformAboveY > hitPt.y) {
+                                    platformAboveY = hitPt.y;
+                                    probe->platformNode = node;
                                 }
-                            } else if (flags & 0x400) {
-                                if (hitPt.y > probeY) {
-                                    if (f29 > hitPt.y) {
-                                        f29 = hitPt.y;
-                                        *(void **) (ob + 0x20) = node;
+                            } else if (node->flags & 0x400) {
+                                if (hitPt.y > probe->pos.y) {
+                                    if (ceilY > hitPt.y) {
+                                        ceilY = hitPt.y;
+                                        probe->ceilNode = node;
                                     }
-                                } else if (f30 > hitPt.y) {
-                                    f30 = hitPt.y;
-                                    *(void **) (ob + 0x28) = node;
-                                } else if (f29 < 3.4028235e+38f) {
-                                    f29 = 3.4028235e+38f;
-                                    *(void **) (ob + 0x28) = node;
-                                    f30 = hitPt.y;
-                                } else if (f30 == -3.4028235e+38f) {
-                                    f30 = hitPt.y;
-                                    *(void **) (ob + 0x28) = node;
+                                } else if (floorY > hitPt.y) {
+                                    floorY = hitPt.y;
+                                    probe->floorNode = node;
+                                } else if (ceilY < 3.4028235e+38f) {
+                                    ceilY = 3.4028235e+38f;
+                                    floorY = hitPt.y;
+                                    probe->floorNode = node;
+                                } else if (floorY == -3.4028235e+38f) {
+                                    floorY = hitPt.y;
+                                    probe->floorNode = node;
                                 }
                             } else {
-                                if (hitPt.y <= probeY) {
-                                    if (f30 < hitPt.y) {
-                                        f30 = hitPt.y;
-                                        *(void **) (ob + 0x28) = node;
+                                if (hitPt.y <= probe->pos.y) {
+                                    if (floorY < hitPt.y) {
+                                        floorY = hitPt.y;
+                                        probe->floorNode = node;
                                     }
-                                } else if (f29 > hitPt.y) {
-                                    f29 = hitPt.y;
-                                    *(void **) (ob + 0x20) = node;
+                                } else if (ceilY > hitPt.y) {
+                                    ceilY = hitPt.y;
+                                    probe->ceilNode = node;
                                 }
                             }
-
-                            /* a successful face hit skips every remaining face of this
-                             * node's own shape entirely and moves straight on to the next
-                             * NODE (not the next face) - confirmed via both ground-truth
-                             * disasm and an independent m2c cross-check. */
                             break;
                         }
-
-                        planeTable++;
-                        faceStream += vtxCount + 1;
                     }
                 }
             }
@@ -805,7 +563,7 @@ s32 fn_800B0384(void *outBuf) {
 
         if (listPhase == 0) {
             listPhase = 1;
-            node = (CollisionNode *) g_scene->field0x14;
+            node = g_scene->field0x14;
             if (node != NULL) {
                 continue;
             }
@@ -814,23 +572,23 @@ s32 fn_800B0384(void *outBuf) {
     }
 
     bits = 0;
-    *(f32 *) (ob + 0x24) = f30;
-    if (f30 > -3.4028235e+38f) {
+    probe->floorY = floorY;
+    if (floorY > -3.4028235e+38f) {
         bits |= 1;
     }
-    *(f32 *) (ob + 0x1c) = f29;
-    if (f29 < 3.4028235e+38f) {
+    probe->ceilY = ceilY;
+    if (ceilY < 3.4028235e+38f) {
         bits |= 2;
     }
-    if (f27 < 3.4028235e+38f) {
-        *(f32 *) (ob + 0x2c) = f27;
+    if (platformAboveY < 3.4028235e+38f) {
+        probe->platformY = platformAboveY;
         return bits | 4;
     }
-    if (f28 > -3.4028235e+38f) {
-        *(f32 *) (ob + 0x2c) = f28;
+    if (platformBelowY > -3.4028235e+38f) {
+        probe->platformY = platformBelowY;
         return bits | 4;
     }
-    *(f32 *) (ob + 0x2c) = -3.4028235e+38f;
+    probe->platformY = -3.4028235e+38f;
     return bits;
 }
 

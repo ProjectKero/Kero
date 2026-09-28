@@ -13,21 +13,6 @@
 extern const f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
 extern const f32 lbl_8029CAF0; /* 0.25f */
 
-/* fn_800B6FE0/fn_800B0384 are now landed in game/fn_800B6FE0.c/
- * game/fn_800B0384.c - see those files' own doc comments for their real
- * behavior. NOTE: an earlier pass's claim here that both take
- * `g_scene->field0x1C` as their first argument was WRONG -
- * ground-truth disasm at both functions' own bodies confirms fn_800B6FE0's
- * first argument really is `actor` (this file's own first parameter, a
- * real struct sharing CollisionNode's own extentMin@0x20/extentMax@0x2c/
- * pos@0x38 layout) and fn_800B0384 takes only `outBuf` (it reads
- * g_scene directly itself); neither reads g_scene->
- * field0x1C at all. KNOWN BUG (not fixed here, see fn_800B0384.c's own
- * doc comment): this file's own `sp24` local passed to fn_800B0384 below
- * never initializes its `+4..+0x10` field (the query point fn_800B0384
- * actually reads) - retail's real stack layout places it adjacent to
- * `localPos` so it picks up a real value there; this port currently
- * passes uninitialized stack content instead. */
 /**
  * @note Address: 0x80011BA8
  * @note Size: 0x228
@@ -55,18 +40,21 @@ extern const f32 lbl_8029CAF0; /* 0.25f */
  * (build/GKREB2/asm/game/fn_80011BA8.s / the retail DOL directly).
  */
 s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
-    Vec *actorPos = &((Actor *) actor)->pos;
-    Vec localPos = *actorPos;
+    Actor *self = actor;
+    GroundProbe probe;
     f32 best = lbl_8029CAE0;
     s32 code = -1;
     void *candidate;
     CollisionNode *node;
-    u8 sp24[0x34];
     s32 bits;
+    void *ctx;
 
-    candidate = fn_800CA24C(g_scene->field0x1C, (Vec *) ((u8 *) obj + 0xec), actorPos);
+    probe.pos = self->pos;
+    ctx = g_scene->field0x1C;
+
+    candidate = fn_800CA24C(ctx, (Vec *) ((u8 *) obj + 0xec), &self->pos);
     if (candidate != NULL) {
-        void *hit = fn_800C98EC(g_scene->field0x1C, candidate, actorPos, NULL);
+        void *hit = fn_800C98EC(ctx, candidate, &self->pos, NULL);
         if (hit != NULL && *(f32 *) ((u8 *) hit + 4) < lbl_8029CAD4) {
             code = 5;
         } else {
@@ -77,21 +65,21 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
              * fn_800CA310 (game/OctreeCollision.c) writes a segment hit
              * point (a Vec), not a distance, into this pointer. */
             Vec tmp;
-            if (fn_800CAEE0(g_scene->field0x1C, candidate, (Vec *) ((u8 *) obj + 0xec), actorPos, &tmp) != 0) {
+            if (fn_800CAEE0(ctx, candidate, (Vec *) ((u8 *) obj + 0xec), &self->pos, &tmp) != 0) {
                 best = tmp.y;
                 code = 0;
-            } else if (fn_800CB750(g_scene->field0x1C, candidate, actorPos, &best) != 0) {
+            } else if (fn_800CB750(ctx, candidate, &self->pos, &best) != 0) {
                 code = 0;
             }
         }
     }
 
-    node = fn_800B6FE0(actor, &localPos, *(f32 *) ((u8 *) obj + 0x80));
+    node = fn_800B6FE0(actor, &probe.pos, *(f32 *) ((u8 *) obj + 0x80));
 
     for (; node != NULL; node = node->resultNext) {
         if (node->flags & COLLISION_NODE_FLAG_STEPPABLE) {
             f32 out[3];
-            if (TestVerticalProbeVsCollisionNode(node, actor, (f32 *) &localPos, out, lbl_8029CAE4) != 0) {
+            if (TestVerticalProbeVsCollisionNode(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0) {
                 if (best < out[1]) {
                     if (hitOut != NULL) {
                         *hitOut = node;
@@ -103,40 +91,33 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
         }
     }
 
-    bits = fn_800B0384(sp24);
+    bits = fn_800B0384(&probe);
 
     if (bits & 1) {
-        f32 v = *(f32 *) (sp24 + 0x24);
-        if (best < v) {
-            best = v;
+        if (best < probe.floorY) {
+            best = probe.floorY;
             code = 1;
         }
     }
 
     if (bits & 2) {
-        f32 a = *(f32 *) ((u8 *) obj + 0xf0);
-        f32 b = *(f32 *) (sp24 + 0x1c);
-        if (a >= b) {
+        if (*(f32 *) ((u8 *) obj + 0xf0) >= probe.ceilY) {
             return 1;
         }
     }
 
     if (bits & 4) {
-        f32 v = *(f32 *) (sp24 + 0x2c);
-        if (best < v) {
-            best = v;
-            {
-                void *ptr = *(void **) (sp24 + 0x30);
-                if (*(u32 *) ((u8 *) ptr + 0x10) & 0x1000) {
-                    code = 4;
-                } else {
-                    code = 2;
-                }
+        if (best < probe.platformY) {
+            best = probe.platformY;
+            if (probe.platformNode->flags & 0x1000) {
+                code = 4;
+            } else {
+                code = 2;
             }
         }
     }
 
-    if (actorPos->y <= best && actorPos->y + lbl_8029CAF0 > best) {
+    if (self->pos.y <= best && self->pos.y + lbl_8029CAF0 > best) {
         return code;
     }
 

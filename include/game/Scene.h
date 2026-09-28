@@ -170,14 +170,11 @@ typedef struct Scene {
      * itself (who links onto it) still unconfirmed - only the shape of
      * its own nodes is. */
     CollisionNode *field0x14;
-    /* +0x18: head of a second, DISTINCT linked list (own node fields:
-     * +0x4 next, +0x24/+0x3C both f32) - see game/ScanMaxActorHeight.c/
-     * game/fn_800B0384.c, both real readers (fn_800B0384.c treats it as a
-     * full CollisionNode list, same shape as field0x14 above); zeroed by
-     * game/fn_800AD458.c at course load (alongside field0x14/
-     * spawnQueueBHead/spawnQueueAHead). Real node struct/list purpose
-     * beyond that unconfirmed. */
-    void *field0x18;
+    /* +0x18: head of a second `CollisionNode *` list: DetachFlaggedSceneNodes
+     * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
+     * field0x14. Read by ScanMaxActorHeight and fn_800B0384; zeroed by
+     * game/fn_800AD458.c at course load. */
+    CollisionNode *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
      * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/fn_800C98C0 across ~16 files

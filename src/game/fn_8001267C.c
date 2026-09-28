@@ -46,14 +46,11 @@ extern const f32 lbl_8029CAF8; /* 0.75f */
  * chain those other copies use), combines `obj->0x104` (the just-built
  * transformed Vec3) with `*pos` into a local Vec3, then loops
  * `track->0x94` fixed-stride (0x14-byte) elements starting at `track`
- * itself, calling the still-unclaimed `fn_800AFC50` per element with a
- * 0x10-byte packed struct (the element's own `+0xa8` word plus the local
- * Vec3's 3 words) and dispatching on its return: 1 or 2 each overwrite
- * `*pos` from 2 of `fn_800AFC50`'s own scratch-buffer output fields (bias
- * by `obj->0x80`, a float distinct from `track->0x80`'s u16 count) and
- * return a small classification derived from the winning element's own
- * `+0x10` flags word; any other outcome continues the loop; falling off
- * the end returns 0.
+ * itself, probing each element's `+0xa8` collision node at that point
+ * with `fn_800AFC50`. A floor (1) or ceiling (2) hit moves `*pos` onto the
+ * hit height less `obj->0x80` and returns a classification from the hit
+ * node's flags; anything else continues the loop; falling off the end
+ * returns 0.
  *
  * NonMatching first pass - every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
@@ -109,69 +106,56 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
     }
 
     {
-        f32 vec[3];
-        s32 vecWords[3];
+        Vec vec;
         u8 *elem;
         s32 i;
-        u8 buf[0x28];
+        GroundProbe probe;
 
         {
             register void *a = (u8 *) obj + 0x104;
             register void *b = pos;
-            register void *out = vec;
+            register void *out = &vec;
             ASM { psq_l f3, 0x0(a), 0, 0 ; psq_l f1, 0x0(b), 0, 0 ; psq_l f2, 0x8(a), 1, 0 ; \
                   psq_l f0, 0x8(b), 1, 0 ; ps_add f3, f3, f1 ; ps_add f2, f2, f0 ; \
                   psq_st f3, 0x0(out), 0, 0 ; psq_st f2, 0x8(out), 1, 0 }
         }
 
-        vecWords[0] = *(s32 *) &vec[0];
-        vecWords[1] = *(s32 *) &vec[1];
-        vecWords[2] = *(s32 *) &vec[2];
-
         elem = track;
         for (i = 0; i < *(s32 *) (track + 0x94); i++, elem += 0x14) {
-            *(s32 *) (buf + 0x0) = *(s32 *) (elem + 0xa8);
-            *(s32 *) (buf + 0x4) = vecWords[0];
-            *(s32 *) (buf + 0x8) = vecWords[1];
-            *(s32 *) (buf + 0xc) = vecWords[2];
+            probe.node = *(CollisionNode **) (elem + 0xa8);
+            probe.pos = vec;
 
-            switch (fn_800AFC50(buf)) {
+            switch (fn_800AFC50(&probe)) {
             case 1: {
-                void *ptr;
-
                 if (hitOut != NULL) {
-                    *hitOut = *(void **) (buf + 0x0);
+                    *hitOut = probe.node;
                 }
 
-                *(f32 *) &pos[0] = *(f32 *) (buf + 0x4);
-                *(f32 *) &pos[1] = *(f32 *) (buf + 0x24) - *(f32 *) ((u8 *) obj + 0x80);
-                *(f32 *) &pos[2] = *(f32 *) (buf + 0xc);
+                *(f32 *) &pos[0] = probe.pos.x;
+                *(f32 *) &pos[1] = probe.floorY - *(f32 *) ((u8 *) obj + 0x80);
+                *(f32 *) &pos[2] = probe.pos.z;
 
-                if (!(vec[1] - *(f32 *) (buf + 0x24) <= *(f32 *) ((u8 *) obj + 0x80))) {
+                if (!(vec.y - probe.floorY <= *(f32 *) ((u8 *) obj + 0x80))) {
                     continue;
                 }
 
-                ptr = *(void **) (buf + 0x0);
-                return ((*(u32 *) ((u8 *) ptr + 0x10) & 0x00200000) != 0) + 1;
+                return ((probe.node->flags & 0x00200000) != 0) + 1;
             }
             case 2: {
-                void *ptr;
-
                 if (hitOut != NULL) {
-                    *hitOut = *(void **) (buf + 0x0);
+                    *hitOut = probe.node;
                 }
 
-                *(f32 *) &pos[0] = *(f32 *) (buf + 0x4);
-                *(f32 *) &pos[1] = *(f32 *) (buf + 0x1c) - *(f32 *) ((u8 *) obj + 0x80);
-                *(f32 *) &pos[2] = *(f32 *) (buf + 0xc);
+                *(f32 *) &pos[0] = probe.pos.x;
+                *(f32 *) &pos[1] = probe.ceilY - *(f32 *) ((u8 *) obj + 0x80);
+                *(f32 *) &pos[2] = probe.pos.z;
 
-                ptr = *(void **) (buf + 0x0);
-                if (*(u32 *) ((u8 *) ptr + 0x10) & 0x800) {
-                    if (*(f32 *) (buf + 0x1c) - vec[1] <= lbl_8029CAF8) {
+                if (probe.node->flags & 0x800) {
+                    if (probe.ceilY - vec.y <= lbl_8029CAF8) {
                         return 2;
                     }
                 } else {
-                    if (*(f32 *) (buf + 0x1c) - vec[1] <= lbl_8029CAE8) {
+                    if (probe.ceilY - vec.y <= lbl_8029CAE8) {
                         return 1;
                     }
                 }
