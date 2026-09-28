@@ -265,18 +265,17 @@ void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 98.33% (fuzzy)
+ * @note Match: 99.24% (fuzzy)
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
  *
- * NonMatching: the axis components and sine land in different float
- * registers than retail's.
+ * NonMatching: axis->x and the sine swap f5 and f8.
  */
 Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     f32 c, s, t;
-    f32 xx, xy, zx, zs, ys, yz, xs;
     f32 txy, tzx, tyz;
+    f32 xx, xy, zx, ys, zs, yz, xs;
 
     SinCosPoly(&s, &c, angle);
     xx = axis->x * axis->x;
