@@ -1630,14 +1630,14 @@ extern u16 lbl_8029C15C[6];
 extern u8 g_levelTable[40 * 0x2C];
 
 /* The course for attract-mode step `step`, or NULL outside steps 0-3. */
-static inline u8 *GetAttractCourseEntry(u8 step) {
-    if ((s8) step < 0) {
+static inline u8 *GetAttractCourseEntry(s8 step) {
+    if (step < 0) {
         return NULL;
     }
-    if ((s8) step >= 4) {
+    if (step >= 4) {
         return NULL;
     }
-    return &g_levelTable[lbl_8029C15C[(s8) step] * 0x2C];
+    return &g_levelTable[lbl_8029C15C[step] * 0x2C];
 }
 
 
@@ -3471,7 +3471,7 @@ void SeedNewGameRandomOrder(void) {
 /**
  * @note Address: 0x800985CC
  * @note Size: 0x1EC
- * @note Match: 91.01% (fuzzy)
+ * @note Match: 96.02% (fuzzy)
  *
  * Starts attract mode, one step per call; returns 0 once all four steps
  * are done. Step 0 sets up g_levelTransitionParams for a one-player game
@@ -3480,19 +3480,20 @@ void SeedNewGameRandomOrder(void) {
  * logo/router state. Steps 1-3 aim the current round at the next course's
  * target and snap its height to the ground.
  *
- * NonMatching: retail re-extends the step byte at each use; ours extends
- * it once in place, which shifts the later register numbering.
+ * NonMatching: in step 0, lbl_8016E758's base, the -1 and the 0
+ * constants land in r10/r8/r7 where ours uses r7/r10/r8.
  */
 s32 StartNewGameSetup(void) {
-    u8 step;
+    s8 step;
     u8 *entry;
 
     if (lbl_8029BD80 + 1 >= 4) {
         return 0;
     }
-    step = ++lbl_8029BD80;
+    lbl_8029BD80++;
+    step = lbl_8029BD80;
 
-    if ((s8) step != 0) {
+    if (step != 0) {
         void *levelData = g_levelData;
         void *roundData;
 
@@ -3517,7 +3518,7 @@ s32 StartNewGameSetup(void) {
         u8 startHole;
         u32 randomValue;
 
-        entry = &g_levelTable[lbl_8029C15C[(s8) step] * 0x2C];
+        entry = &g_levelTable[lbl_8029C15C[step] * 0x2C];
 
         g_levelTransitionParams.flags = 1;
         g_levelTransitionParams.mode1 = entry[1];
