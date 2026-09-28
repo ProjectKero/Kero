@@ -322,52 +322,39 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
  */
 void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {
     f32 zero, one;
-    f32 temp_f1, temp_f2, temp_f3, temp_f3_2, temp_f4, temp_f5, temp_f5_2, temp_f6, temp_f7;
-    f32 *row1;
-    f32 (*rows)[4];
+    f32 m12, negInvDet, m20, invDet, m22, m11, cof00, m21, m10;
 
-    temp_f3 = src[2][0];
-    temp_f1 = src[1][2];
-    temp_f6 = src[2][1];
-    temp_f7 = src[1][0];
-    temp_f4 = src[2][2];
-    temp_f5 = src[1][1];
-    temp_f5_2 = (temp_f5 * temp_f4) - (temp_f1 * temp_f6);
+    m20 = src[2][0];
+    m12 = src[1][2];
+    m21 = src[2][1];
+    m10 = src[1][0];
+    m22 = src[2][2];
+    m11 = src[1][1];
+    cof00 = (m11 * m22) - (m12 * m21);
     one = kMtxOne;
     zero = kMtxZero;
-    /* no-op, but needed to reproduce retail's exact -O4 register allocation
-     * for the constants above (found via decomp-permuter, see
-     * kero_ps_math_asm_blocks memory) */
-    if ((src && src) && src) {
-    }
-    temp_f3_2 = one
-        / ((src[0][2] * ((temp_f7 * temp_f6) - (temp_f5 * temp_f3)))
-           + ((src[0][0] * temp_f5_2) - (src[0][1] * ((temp_f7 * temp_f4) - (temp_f1 * temp_f3)))));
-    temp_f2 = -temp_f3_2;
+    invDet = one
+        / ((src[0][2] * ((m10 * m21) - (m11 * m20)))
+           + ((src[0][0] * cof00) - (src[0][1] * ((m10 * m22) - (m12 * m20)))));
+    negInvDet = -invDet;
 
-    dst[0][0] = temp_f3_2 * temp_f5_2;
-    dst[0][1] = temp_f2 * ((src[0][1] * src[2][2]) - (src[0][2] * src[2][1]));
-    dst[0][2] = temp_f3_2 * ((src[0][1] * src[1][2]) - (src[0][2] * src[1][1]));
+    dst[0][0] = invDet * cof00;
+    dst[0][1] = negInvDet * ((src[0][1] * src[2][2]) - (src[0][2] * src[2][1]));
+    dst[0][2] = invDet * ((src[0][1] * src[1][2]) - (src[0][2] * src[1][1]));
     dst[0][3] = zero;
 
-    dst[1][0] = temp_f2 * ((src[1][0] * src[2][2]) - (src[1][2] * src[2][0]));
-    dst[1][1] = temp_f3_2 * ((src[0][0] * src[2][2]) - (src[0][2] * src[2][0]));
-    dst[1][2] = temp_f2 * ((src[0][0] * src[1][2]) - (src[0][2] * src[1][0]));
+    dst[1][0] = negInvDet * ((src[1][0] * src[2][2]) - (src[1][2] * src[2][0]));
+    dst[1][1] = invDet * ((src[0][0] * src[2][2]) - (src[0][2] * src[2][0]));
+    dst[1][2] = negInvDet * ((src[0][0] * src[1][2]) - (src[0][2] * src[1][0]));
     dst[1][3] = zero;
 
-    dst[2][0] = temp_f3_2 * ((src[1][0] * src[2][1]) - (src[1][1] * src[2][0]));
-    dst[2][1] = temp_f2 * ((src[0][0] * src[2][1]) - (src[0][1] * src[2][0]));
-    dst[2][2] = temp_f3_2 * ((src[0][0] * src[1][1]) - (src[0][1] * src[1][0]));
+    dst[2][0] = invDet * ((src[1][0] * src[2][1]) - (src[1][1] * src[2][0]));
+    dst[2][1] = negInvDet * ((src[0][0] * src[2][1]) - (src[0][1] * src[2][0]));
+    dst[2][2] = invDet * ((src[0][0] * src[1][1]) - (src[0][1] * src[1][0]));
     dst[2][3] = zero;
 
-    /* row1/rows are plain aliases of dst re-reading the rows just written
-     * above (row 1 and the whole matrix) - the specific pointer indirection
-     * (rather than dst[1][0]/dst[i][2] directly) is required to reproduce
-     * retail's exact register allocation here, also found via the permuter */
-    row1 = dst[1];
-    dst[3][0] = -((src[3][2] * dst[2][0]) + ((src[3][0] * dst[0][0]) + (src[3][1] * row1[0])));
-    dst[3][1] = -((src[3][2] * dst[2][1]) + ((src[3][0] * dst[0][1]) + (src[3][1] * row1[1])));
-    rows = dst;
-    dst[3][2] = -((src[3][2] * rows[2][2]) + ((src[3][0] * rows[0][2]) + (src[3][1] * rows[1][2])));
+    dst[3][0] = -((src[3][2] * dst[2][0]) + ((src[3][0] * dst[0][0]) + (src[3][1] * dst[1][0])));
+    dst[3][1] = -((src[3][2] * dst[2][1]) + ((src[3][0] * dst[0][1]) + (src[3][1] * dst[1][1])));
+    dst[3][2] = -((src[3][2] * dst[2][2]) + ((src[3][0] * dst[0][2]) + (src[3][1] * dst[1][2])));
     dst[3][3] = one;
 }
