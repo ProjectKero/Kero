@@ -188,7 +188,7 @@
 #include "game/ForwardVoidCallToFn80060EFC.h"
 #include "game/ForwardVoidCallToFn8005ADB8.h"
 #include "game/OpSetScreenFadeOverlayColors.h"
-#include "game/Nop_8013615C.h"
+#include "game/OpNop.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/ForwardArraySlotField0x9C.h"
@@ -699,7 +699,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardScaledAngleParams1, /* 0x199 */
     OpForwardValueToDestField0x10_3, /* 0x19A */
     OpForwardConditionalCall4, /* 0x19B */
-    Nop_8013615C, /* 0x19C */
+    OpNop, /* 0x19C */
     OpForwardActorInitValue36, /* 0x19D */
     OpForwardActorInitValue12, /* 0x19E */
     OpForwardTwoValues5, /* 0x19F */
@@ -713,7 +713,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetSfxReverb, /* 0x1A7 */
     OpSetSfxChorus, /* 0x1A8 */
     OpForwardActorField0x17AndExtraDataShortField0x56, /* 0x1A9 */
-    Nop_8013615C, /* 0x1AA */
+    OpNop, /* 0x1AA */
     OpAllocTaskAndApplyExtendedSpawnFields2, /* 0x1AB */
     OpAllocTaskAndApplyExtendedSpawnFields1, /* 0x1AC */
     OpSetChannelBitField0x102, /* 0x1AD */
@@ -785,7 +785,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardIndexToHelper, /* 0x1EF */
     OpToggleGameSystemFlag0x400, /* 0x1F0 */
     OpAllocTaskWithRateBlockAndSpawnTemplate, /* 0x1F1 */
-    Nop_8013615C, /* 0x1F2 */
+    OpNop, /* 0x1F2 */
     OpForwardSpawnEffectParams, /* 0x1F3 */
     OpForwardTwoValues16, /* 0x1F4 */
     OpForwardIntFloatPair1, /* 0x1F5 */
@@ -862,7 +862,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardSoundParams4, /* 0x23C */
     OpSpawnActorExtended1, /* 0x23D */
     RotateAndNormalizeBaseVectorsAndSetFlag1, /* 0x23E */
-    Nop_8013615C, /* 0x23F */
+    OpNop, /* 0x23F */
     OpForwardIntIntFloatInt1, /* 0x240 */
     RequestGashaponTransition, /* 0x241 */
     OpForwardActorSoundEventFromSlot, /* 0x242 */
@@ -871,7 +871,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardLookupToSetCurrentActorContext, /* 0x245 */
     OpDispatchActorExtraDataField0x1C, /* 0x246 */
     OpForwardSlotGroundPosition, /* 0x247 */
-    Nop_8013615C, /* 0x248 */
+    OpNop, /* 0x248 */
     OpDispatchOneArgByFlag1, /* 0x249 */
     AlsoForwardToSetDebugFlagByte0x4, /* 0x24A */
     OpForwardFourLookupsWithResult1, /* 0x24B */
@@ -905,7 +905,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardActorInitValue32, /* 0x267 */
     OpForwardValueToDestField0x10_14, /* 0x268 */
     OpForwardParams3_5, /* 0x269 */
-    Nop_8013615C, /* 0x26A */
+    OpNop, /* 0x26A */
     OpForwardSceneFieldValueAndVec3_1, /* 0x26B */
     OpGetSceneElementField0x70Component, /* 0x26C */
     OpForwardActorInitValue3, /* 0x26D */
@@ -969,7 +969,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorExtraDataFlagBit0x40000000, /* 0x2A7 */
     OpForwardGlobalThreeValues2, /* 0x2A8 */
     OpForwardGlobalThreeValues1, /* 0x2A9 */
-    Nop_8013615C, /* 0x2AA */
+    OpNop, /* 0x2AA */
     OpUnlockBottleCapAndAdvanceMilestone, /* 0x2AB */
     OpClearBottleCapUnlocked, /* 0x2AC */
     OpTestBottleCapUnlocked, /* 0x2AD */
@@ -978,7 +978,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetMessageTexCacheSlotField0x8, /* 0x2B0 */
     OpForwardIntTwoFloats2, /* 0x2B1 */
     OpForwardIntThreeFloats2, /* 0x2B2 */
-    Nop_8013615C, /* 0x2B3 */
+    OpNop, /* 0x2B3 */
     OpForwardValueToDestField0x10_19, /* 0x2B4 */
     OpForwardFourValues1, /* 0x2B5 */
     OpForwardActorInitValueWithResolvedOffsetAlt, /* 0x2B6 */

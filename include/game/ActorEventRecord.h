@@ -90,7 +90,7 @@
  * `field0x1c`(=owner+0x14)/`bitFieldArray`(=owner+0x414) to
  * owner-relative pointers. Note the magic byte itself is never actually
  * "skipped" afterward - low-table entry 42 (opcode value 0x2a) is simply
- * a NOP (`Nop_8013615C`, the same function as entry 0), so the
+ * a NOP (`OpNop`, the same function as entry 0), so the
  * dispatcher's normal per-frame loop harmlessly re-reads and no-ops past
  * it the first time it runs. Every SUBSEQUENT opcode has its own
  * hardcoded, fixed arity (known only inside that opcode's own handler

@@ -1578,7 +1578,7 @@ config.libs = [
             Object(Matching, "game/ActorEventLowOpCluster_80135768.c"),
             Object(Matching, "game/OpDecrementActorEventArgSlotIndex.c"),
             Object(NonMatching, "game/ActorEventLowOpCluster_80135B2C.c"),  # 27 functions covering address range 0x80135B2C-0x8013615C, all real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpPushLocalRef, OpPushImmediateWord, OpPushImmediate16, OpJumpOrTerminate, OpCall, OpJumpRelative, OpJumpRelativeIfNonZero, OpJumpRelativeIfZero, OpJumpRelative2, OpNotEqual, OpEqual, OpCompareWiden1, OpLessThan, OpCompareWiden2, OpGreaterThan, OpXor, OpLogicalAnd, OpLogicalOr, OpSetHighBit, OpLogicalNot, OpBitwiseAnd, OpBitwiseOr, OpModulo, OpDivide, OpSubtract, OpMultiply, OpAddAlt - a real control-flow (call/jump/return) + comparison + arithmetic instruction family for this stack VM. 19/27 TRUE 100% (OpModulo joined by writing the real `%` operator instead of a manual `a-(a/b)*b` expansion - let MWCC pick its own natural divw/mullw/subf sequence). 8/27 NonMatching: 6 are documented pure register/scheduling ties (real logic 100% confirmed - see each function's own comment for what was tried), OpCompareWiden1/OpCompareWiden2 are honest not-independently-confirmed guesses at a mixed-signedness 64-bit-widened-subtract's real purpose (written to match the instructions read, not chased to byte-parity).
-            Object(Matching, "game/Nop_8013615C.c"),
+            Object(Matching, "game/OpNop.c"),
             Object(Matching, "game/SetTaskManagerSlot.c"),
             Object(NonMatching, "game/AllocTask.c"),  # AllocTask: saved-register permutation
             Object(Matching, "game/ResolveTaskManagerTexture.c"),

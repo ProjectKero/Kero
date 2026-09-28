@@ -3243,7 +3243,7 @@ game/OpDecrementActorEventArgSlotIndex.c:
 game/ActorEventLowOpCluster_80135B2C.c:
 	.text       start:0x80135B2C end:0x8013615C
 
-game/Nop_8013615C.c:
+game/OpNop.c:
 	.text       start:0x8013615C end:0x80136160
 
 game/SetTaskManagerSlot.c:

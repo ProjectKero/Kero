@@ -168,7 +168,7 @@
 153 OpForwardScaledAngleParams1
 154 OpForwardValueToDestField0x10_3
 155 OpForwardConditionalCall4
-156 Nop_8013615C
+156 OpNop
 157 OpForwardActorInitValue36
 158 OpForwardActorInitValue12
 159 OpForwardTwoValues5
@@ -182,7 +182,7 @@
 167 OpSetSfxReverb
 168 OpSetSfxChorus
 169 OpForwardActorField0x17AndExtraDataShortField0x56
-170 Nop_8013615C
+170 OpNop
 171 OpAllocTaskAndApplyExtendedSpawnFields2
 172 OpAllocTaskAndApplyExtendedSpawnFields1
 173 OpSetChannelBitField0x102
@@ -254,7 +254,7 @@
 239 OpForwardIndexToHelper
 240 OpToggleGameSystemFlag0x400
 241 OpAllocTaskWithRateBlockAndSpawnTemplate
-242 Nop_8013615C
+242 OpNop
 243 OpForwardSpawnEffectParams
 244 OpForwardTwoValues16
 245 OpForwardIntFloatPair1
@@ -331,7 +331,7 @@
 316 OpForwardSoundParams4
 317 OpSpawnActorExtended1
 318 RotateAndNormalizeBaseVectorsAndSetFlag1
-319 Nop_8013615C
+319 OpNop
 320 OpForwardIntIntFloatInt1
 321 RequestGashaponTransition
 322 OpForwardActorSoundEventFromSlot
@@ -340,7 +340,7 @@
 325 OpForwardLookupToSetCurrentActorContext
 326 OpDispatchActorExtraDataField0x1C
 327 OpForwardSlotGroundPosition
-328 Nop_8013615C
+328 OpNop
 329 OpDispatchOneArgByFlag1
 330 AlsoForwardToSetDebugFlagByte0x4
 331 OpForwardFourLookupsWithResult1
@@ -374,7 +374,7 @@
 359 OpForwardActorInitValue32
 360 OpForwardValueToDestField0x10_14
 361 OpForwardParams3_5
-362 Nop_8013615C
+362 OpNop
 363 OpForwardSceneFieldValueAndVec3_1
 364 OpGetSceneElementField0x70Component
 365 OpForwardActorInitValue3
@@ -438,7 +438,7 @@
 423 OpSetActorExtraDataFlagBit0x40000000
 424 OpForwardGlobalThreeValues2
 425 OpForwardGlobalThreeValues1
-426 Nop_8013615C
+426 OpNop
 427 OpUnlockBottleCapAndAdvanceMilestone
 428 OpClearBottleCapUnlocked
 429 OpTestBottleCapUnlocked
@@ -447,7 +447,7 @@
 432 OpSetMessageTexCacheSlotField0x8
 433 OpForwardIntTwoFloats2
 434 OpForwardIntThreeFloats2
-435 Nop_8013615C
+435 OpNop
 436 OpForwardValueToDestField0x10_19
 437 OpForwardFourValues1
 438 OpForwardActorInitValueWithResolvedOffsetAlt

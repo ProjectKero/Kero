@@ -59,7 +59,7 @@ from collections import deque
 # game/OpDecrementActorEventArgSlotIndex.c, game/OpSetActorEventFlag0x80.c,
 # game/MaybeCopyIndexedField0x2C.c, game/OpStringEquals's own file, etc).
 LOW_OPS = {
-    0: ('lin', 0, 'Nop_8013615C'),
+    0: ('lin', 0, 'OpNop'),
     1: ('lin', 0, 'OpAddAlt'),
     2: ('lin', 0, 'OpMultiply'),
     3: ('lin', 0, 'OpSubtract'),
@@ -101,7 +101,7 @@ LOW_OPS = {
     39: ('lin', 0, 'OpOrAssignIndirect'),
     40: ('lin', 0, 'OpXorAssignIndirect'),
     41: ('lin', 0, 'OpAdd'),
-    42: ('lin', 0, 'Nop_8013615C'),
+    42: ('lin', 0, 'OpNop'),
     43: ('lin', 0, 'MaybeCopyIndexedField0x2C'),
     44: ('lin', 0, 'OpPushResult'),
     45: ('lin', 0, 'OpStringEquals'),

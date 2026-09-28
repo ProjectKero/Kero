@@ -31,9 +31,9 @@
  * summaries); 3 more (OpDecrementActorEventArgSlotIndex, index 28;
  * OpSetActorEventFlag0x80, index 46; CopyIndexedField0x2C, index 43)
  * were landed as standalone single-function files; and entries 0 and 42
- * both point at the same shared Nop_8013615C no-op stub also used as a
+ * both point at the same shared OpNop no-op stub also used as a
  * handler INSIDE g_actorEventOpcodeTable itself (see
- * game/Nop_8013615C.c and game/ActorInitValueHandlers.c) - a real
+ * game/OpNop.c and game/ActorInitValueHandlers.c) - a real
  * cross-table-shared function, not a naming collision.
  *
  * Each entry gets its own local `extern void Name(ActorEventRecord
@@ -70,7 +70,7 @@
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/Nop_8013615C.h"
+#include "game/OpNop.h"
 #include "game/CopyIndexedField0x2C.h"
 #include "game/OpAdd.h"
 #include "game/OpAddAlt.h"
@@ -127,7 +127,7 @@
 
 
 ActorEventHandler g_actorEventLowOpcodeTable[56] = {
-    Nop_8013615C,                                     /* 0 */
+    OpNop,                                            /* 0 */
     OpAddAlt,                                         /* 1 */
     OpMultiply,                                       /* 2 */
     OpSubtract,                                       /* 3 */
@@ -169,7 +169,7 @@ ActorEventHandler g_actorEventLowOpcodeTable[56] = {
     OpOrAssignIndirect,                               /* 39 */
     OpXorAssignIndirect,                              /* 40 */
     OpAdd,                                            /* 41 */
-    Nop_8013615C,                                     /* 42 */
+    OpNop,                                            /* 42 */
     CopyIndexedField0x2C,                        /* 43 */
     OpPushResult,                                     /* 44 */
     OpStringEquals,                                   /* 45 */
