@@ -10,7 +10,7 @@
  * stackBase/stackSize
  * (`OSCreateThread(&block->thread, ..., &block->thread, 0x4000, ...)`)
  * confirms: the stack occupies exactly `block->stack`, growing down
- * from `&block->thread`. Retail's real GameHeapAlloc/memset size is
+ * from `&block->thread`. Retail's real Z_Malloc/memset size is
  * 0x4340, 0x28 bytes past stack+thread (0x4318) - confirmed via disasm
  * to be real trailing margin, not padding the compiler would insert on
  * its own, so it's declared explicitly as `pad` below (sizeof(this

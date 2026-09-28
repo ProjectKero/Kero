@@ -6,11 +6,11 @@
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Real body has exactly ONE bl to GameHeapFree (a raw m2c `M2C_UNK
- * GameHeapFree;` K&R-declaration artifact in the original sweep-file output
+ * Real body has exactly ONE bl to Z_Free (a raw m2c `M2C_UNK
+ * Z_Free;` K&R-declaration artifact in the original sweep-file output
  * looked like a second call but wasn't). That one real call passes its own
  * incoming argument straight through with no r3 setup at all (unlike
- * GameHeapFree's other 8 real call sites, all "GameHeapFree(ptr); ptr=0;") -
+ * Z_Free's other 8 real call sites, all "Z_Free(ptr); ptr=0;") -
  * genuinely takes a dead pass-through parameter, same class as
  * game/AmbientSoundChannel.c's SetAmbientSoundChannelVolume and
  * game/GameBoot.c's FlushTextRingSegment1/2 elsewhere in this project. Real
@@ -19,5 +19,5 @@
  * game/sweep/sweep_800CEBF4.c once named.
  */
 void HeapFreeThunk(void *ptr) {
-    GameHeapFree(ptr);
+    Z_Free(ptr);
 }

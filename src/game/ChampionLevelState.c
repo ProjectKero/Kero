@@ -285,7 +285,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
         void *tmp = M2C_FIELD(arg0, void **, 0x7B0);
         if (tmp != NULL) {
-            GameHeapFree(tmp);
+            Z_Free(tmp);
             M2C_FIELD(arg0, void **, 0x7B0) = NULL;
         }
         if ((u8) M2C_FIELD(arg0, u8 *, 0xD) == (u8) M2C_FIELD(arg0, u8 *, 0xC)) {
@@ -1227,14 +1227,14 @@ void UpdateLevelState(s32 elapsedFrames) {
  * handle (`g_levelData+0x85F4`) via `ConditionalHeapFree2` (real
  * confirmed 1-arg signature - `include/... ConditionalHeapFree2.c`),
  * `fn_8006D49C(g_levelData+0x808)`, then conditionally frees 3 more
- * sub-allocations (`+0x7B0`, `+0x480`, `+0x378`) via `GameHeapFree`/
+ * sub-allocations (`+0x7B0`, `+0x480`, `+0x378`) via `Z_Free`/
  * `FreeIndexedElementArray` (only when each pointer is non-NULL -
  * m2c mis-rendered these 3 calls as 0-arg due to the same "wrong call
  * argument" class this project has hit before: the pointer is loaded
  * once for the `cmplwi`/`beq` guard and stays live in r3 across the
  * branch, so it IS the real argument, not a dropped one - confirmed via
  * direct disasm), `fn_800101E4(g_levelData)`, one more conditional
- * `GameHeapFree` (`+0x5F0`), `fn_8013FC1C(g_padRumbleChannels)`,
+ * `Z_Free` (`+0x5F0`), `fn_8013FC1C(g_padRumbleChannels)`,
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords` (the same pair `InitLevelState` calls
  * at entry), `ReleaseObjectPoolNodes(g_scene,
  * g_levelData+0x1164)`, `ResetScene(g_scene)` (also mirrors
@@ -1368,7 +1368,7 @@ void ExitLevelState(void) {
     fn_8006D49C(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
-        GameHeapFree(*(void **) (ctx + 0x7B0));
+        Z_Free(*(void **) (ctx + 0x7B0));
     }
     if (*(void **) (ctx + 0x480) != NULL) {
         FreeIndexedElementArray(*(void **) (ctx + 0x480));
@@ -1380,7 +1380,7 @@ void ExitLevelState(void) {
     fn_800101E4(ctx);
 
     if (*(void **) (ctx + 0x5F0) != NULL) {
-        GameHeapFree(*(void **) (ctx + 0x5F0));
+        Z_Free(*(void **) (ctx + 0x5F0));
     }
 
     fn_8013FC1C(g_padRumbleChannels);
@@ -1393,7 +1393,7 @@ void ExitLevelState(void) {
         StopAmbientTrack(j);
     }
 
-    GameHeapFree(ctx);
+    Z_Free(ctx);
     g_levelData = NULL;
     g_textClearColor = 0;
 }

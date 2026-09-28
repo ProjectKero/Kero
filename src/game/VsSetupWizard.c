@@ -2079,7 +2079,7 @@ void UpdateVsWizardCursorWidgetPos(void *wizard) {
  * has closed wholesale register swaps elsewhere in this project).
  *
  * Then: ClearPadSlotFlags(1), ReleaseObjectPoolNodes(g_scene,
- * state+0x1ce4), ResetScene(g_scene), GameHeapFree(state),
+ * state+0x1ce4), ResetScene(g_scene), Z_Free(state),
  * state = NULL - the identical teardown sequence game/ExitGashaponState.c
  * already established (this state's own object-pool-chain offset is
  * +0x1ce4 here vs Gashapon's +0x400 - a real, much larger state blob).
@@ -2117,7 +2117,7 @@ void ExitVsSetupState(void) {
     ClearPadSlotFlags(1);
     ReleaseObjectPoolNodes(g_scene, (u8 *) g_vsSetupState + 0x1ce4);
     ResetScene(g_scene);
-    GameHeapFree(g_vsSetupState);
+    Z_Free(g_vsSetupState);
     g_vsSetupState = NULL;
 }
 
@@ -2150,12 +2150,12 @@ void ExitVsSetupState(void) {
  * offset via M2C_FIELD, not yet promoted to named struct fields.
  *
  * Real logic, in order:
- * 1) GameHeapAlloc(0x9170), stored into g_vsSetupState, zeroed, plus a
+ * 1) Z_Malloc(0x9170), stored into g_vsSetupState, zeroed, plus a
  *    separate zero of g_levelTransitionParams (0xAC bytes).
  * 2) Common state-transition housekeeping shared with several other
  *    Init*State functions (ResetScene, ResetFontAtlases,
  *    SetDvdReadMode(1), fn_800AD458(g_scene, g_stateAssetTable+0x14,
- *    0, 0)) plus one call to fn_80142330 building a rotation matrix
+ *    0, 0)) plus one call to RotYXZToMtx44 building a rotation matrix
  *    (-0.2, pi, 0.0) into a local Mtx44 that's never read afterward -
  *    confirmed dead output via disasm (r3 is not read again before the
  *    next call clobbers it), kept anyway since it's genuinely what
@@ -2261,7 +2261,7 @@ void InitVsSetupState(void) {
     u8 saveFlags33;
     f32 c494, c4AC, c3C8, c4D4, c4A8, c49C, c4DC, c4A4, c3F4, c4E0;
 
-    w = GameHeapAlloc(0x9170);
+    w = Z_Malloc(0x9170);
     g_vsSetupState = w;
     memset(w, 0, 0x9170);
     memset(&g_levelTransitionParams, 0, 0xAC);
@@ -2270,7 +2270,7 @@ void InitVsSetupState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(scene, &g_stateAssetTable[5], FALSE, NULL);
-    fn_80142330(unusedMtx.m, -0.2f, 3.1415927f, 0.0f);
+    RotYXZToMtx44(unusedMtx.m, -0.2f, 3.1415927f, 0.0f);
     InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 
     if ((u32) g_renderSlotHandleTable[0] != 0) {

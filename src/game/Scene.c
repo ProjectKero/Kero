@@ -908,11 +908,11 @@ void ResetScene(void *scene) {
         ResetResourceSlots();
 
         if (base->field0x68 != NULL) {
-            GameHeapFree(base->field0x68);
+            Z_Free(base->field0x68);
             base->field0x68 = NULL;
         }
         if (base->field0x6C != NULL) {
-            GameHeapFree(base->field0x6C);
+            Z_Free(base->field0x6C);
             base->field0x6C = NULL;
         }
 
@@ -1008,7 +1008,7 @@ void ResetScene(void *scene) {
  * the default camera (InitSceneView) before copying it to views 1-3.
  */
 Scene *InitScene(void) {
-    Scene *am = (Scene *) GameHeapAlloc(0xEF0);
+    Scene *am = (Scene *) Z_Malloc(0xEF0);
 
     if (am != NULL) {
         memset(am, 0, 0xEF0);

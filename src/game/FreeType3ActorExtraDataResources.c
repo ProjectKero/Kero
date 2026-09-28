@@ -33,7 +33,7 @@ typedef struct SpawnRanges {
  * sibling, +0x10 flags, +0x16 type byte). For each node whose type is
  * 3 and whose flags word has neither of bits 0x40/0x80 set, frees its
  * extra-data buffer's (+0x74) own +0x34 resource pointer via
- * GameHeapFree if non-NULL, then zeroes it.
+ * Z_Free if non-NULL, then zeroes it.
  */
 void FreeType3ActorExtraDataResources(void *actor) {
     void *node = actor;
@@ -42,7 +42,7 @@ void FreeType3ActorExtraDataResources(void *actor) {
         if (*(u8 *) ((u8 *) node + 0x16) == 3 && !(*(s32 *) ((u8 *) node + 0x10) & 0xC0)) {
             void *extraData = *(void **) ((u8 *) node + 0x74);
             if (*(u32 *) ((u8 *) extraData + 0x34) != 0) {
-                GameHeapFree(*(void **) ((u8 *) extraData + 0x34));
+                Z_Free(*(void **) ((u8 *) extraData + 0x34));
                 *(u32 *) ((u8 *) extraData + 0x34) = 0;
             }
         }

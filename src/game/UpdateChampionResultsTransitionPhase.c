@@ -94,7 +94,7 @@ extern const f32 lbl_8029C91C;
  *    the stack and evaluates it with `EvaluateCurveChannel` into a 6-float
  *    position+angle output, writing the position into the active
  *    actor's own `+0x0/0x4/0x8` fields and the angles through
- *    `fn_801421E8` (game/BuildRotationMatrices.h's own established
+ *    `RotZXYToMtx44` (game/BuildRotationMatrices.h's own established
  *    4-arg signature) into the actor's own `+0xC..+0x2C` 3x3 rotation
  *    submatrix (row-major scatter, skipping each row's own 4th/
  *    translation column - see this file's own top comment). Once the
@@ -258,7 +258,7 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
         *(f32 *) ((u8 *) actor + 0x4) = out[1];
         *(f32 *) ((u8 *) actor + 0x8) = out[2];
 
-        fn_801421E8(mtx, out[3], out[4], out[5]);
+        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
 
         /* BUG FIX: retail copies these 9 rotation-submatrix words as raw
          * u32 (lwz/stw), not f32 (lfs/stfs) - confirmed via disasm (no

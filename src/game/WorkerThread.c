@@ -17,7 +17,7 @@
  * IsWorkerThreadRunning/ResumeWorkerThread/CreateWorkerThread
  * cluster (game/*.c, all ctx+0x2B8 handle-based) - busy-spins on
  * OSIsThreadTerminated(&block->thread) until the worker thread has actually
- * terminated, then frees the combined stack+OSThread block via GameHeapFree
+ * terminated, then frees the combined stack+OSThread block via Z_Free
  * and clears ctx+0x2B8. Only runs the wait/free at all if ctx+0x2B8 is
  * already non-NULL (a live handle to destroy).
  */
@@ -34,7 +34,7 @@ void DestroyWorkerThread(void *ctx) {
                 notTerminated = 0;
             }
         } while (notTerminated != 0);
-        GameHeapFree(M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8));
+        Z_Free(M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8));
         M2C_FIELD(ctx, WorkerThreadBlock **, 0x2B8) = NULL;
     }
 }
@@ -96,13 +96,13 @@ s32 ResumeWorkerThread(void *ctx) {
 WorkerThreadBlock *CreateWorkerThread(s32 arg) {
     WorkerThreadBlock *block;
 
-    block = (WorkerThreadBlock *) GameHeapAlloc(sizeof(WorkerThreadBlock));
+    block = (WorkerThreadBlock *) Z_Malloc(sizeof(WorkerThreadBlock));
     if (block != NULL) {
         memset(block, 0, sizeof(WorkerThreadBlock));
         if (OSCreateThread(&block->thread, fn_800A0CBC, (void *) arg, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {
             return block;
         }
-        GameHeapFree(block);
+        Z_Free(block);
         block = NULL;
     }
     return block;

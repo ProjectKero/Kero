@@ -15,7 +15,7 @@ void ResetActorEventRecords(ActorEventRecordManager *manager) {
     s32 i;
 
     if (manager->scripts != NULL) {
-        GameHeapFree(manager->scripts);
+        Z_Free(manager->scripts);
     }
     manager->unk4D4 = 0;
     manager->scripts = NULL;

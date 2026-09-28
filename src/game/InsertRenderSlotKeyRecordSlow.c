@@ -19,7 +19,7 @@
  * r27/r31; r0/r4 in the key hash sum).
  */
 AnimSkeleton *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, void *data, s32 dataSize, u32 *outValue) {
-    void *copy = GameHeapAlloc(dataSize);
+    void *copy = Z_Malloc(dataSize);
     RenderSlotKeyNode *node;
     void *result;
     s32 hash;

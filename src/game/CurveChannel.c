@@ -161,7 +161,7 @@ void LoadCurveChannel(CurveChannel *channel, CurveResource *resource) {
     CurveKey *dst;
 
     if (channel->keys != NULL) {
-        GameHeapFree(channel->keys);
+        Z_Free(channel->keys);
     }
     if (resource == NULL) {
     empty:
@@ -172,7 +172,7 @@ void LoadCurveChannel(CurveChannel *channel, CurveResource *resource) {
     }
     channel->keyCount = resource->keyCount;
     channel->lastFrame = 0;
-    dst = GameHeapAlloc(channel->keyCount * sizeof(CurveKey));
+    dst = Z_Malloc(channel->keyCount * sizeof(CurveKey));
     channel->keys = dst;
     if (dst == NULL) {
         goto empty;

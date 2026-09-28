@@ -3,7 +3,7 @@
  * calloc()-based zcalloc/zcfree - upstream zlib's documented extension
  * point for platforms with their own heap). Minimum substitution a
  * platform port requires: calloc(items,size) ->
- * GameHeapAlloc(items*size)+memset, since this project has no libc
+ * Z_Malloc(items*size)+memset, since this project has no libc
  * calloc. Confirmed via disasm: this exact function materializes at
  * 0x8013F0A0 as `z->zalloc`'s fallback in inflateInit2_ (see inflate.c).
  * `opaque` is real zlib's per-stream user-data pointer - genuinely dead
@@ -28,7 +28,7 @@ voidpf zcalloc (opaque, items, size)
     unsigned size;
 {
     unsigned total = size * items;
-    voidpf buf = GameHeapAlloc(total);
+    voidpf buf = Z_Malloc(total);
 
     if (buf != Z_NULL) memset(buf, 0, total);
     return buf;

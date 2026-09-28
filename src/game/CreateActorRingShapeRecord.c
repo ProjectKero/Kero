@@ -133,7 +133,7 @@ typedef struct {
  * placeholder `extern s32 CreateActorRingShapeRecord(s32 texId, f32 scale);`, now
  * backed by this real definition.
  *
- * Allocates a fresh 0x45C-byte "shape" record (GameHeapAlloc, memset to
+ * Allocates a fresh 0x45C-byte "shape" record (Z_Malloc, memset to
  * 0xFF first), then:
  *  - fills a fixed AABB-ish box (extentMin/extentMax, independent of
  *    both arguments - always +-(4/sqrt(2)) on X/Z, +-2/sqrt(2) on Y),
@@ -187,7 +187,7 @@ typedef struct {
  * kero-register-tiebreak's own note on this exact byte pattern.
  */
 s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
-    void *raw = GameHeapAlloc(0x45C);
+    void *raw = Z_Malloc(0x45C);
     u8 *entry = (u8 *) raw;
     Vec *extentMin = (Vec *) (entry + 0x0);
     Vec *extentMax = (Vec *) (entry + 0x10);

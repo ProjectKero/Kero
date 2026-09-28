@@ -3065,7 +3065,7 @@ void SetCopyClearParams(u32 clearMode, s32 color, f32 depth) {
  * kero_message_channel_params memory: also holds SetChannelParams'
  * per-channel records far past the offsets used here). Layout confirmed by
  * this function's own disasm:
- *   0x140  void*  gpFifoBuffer          (GameHeapAlloc'd, 0x40000 bytes)
+ *   0x140  void*  gpFifoBuffer          (Z_Malloc'd, 0x40000 bytes)
  *   0x144  s32    gxFifoObj             (GXInit's return value)
  *   0x148  GXRenderModeObj          (real render-mode data, adjusted
  *                                        for overscan - 0x3C bytes)
@@ -3152,7 +3152,7 @@ static inline void FreeFrameBuffers(void) {
 
     for (i = 0; i < rs->xfbCount; i++) {
         if (rs->xfbList[i] != NULL) {
-            GameHeapFree(rs->xfbList[i]);
+            Z_Free(rs->xfbList[i]);
         }
         rs->xfbList[i] = NULL;
     }
@@ -3200,7 +3200,7 @@ void RenderEngine_init(void) {
     }
 
     memset(&g_renderState, 0, sizeof(g_renderState));
-    g_renderState.gpFifoBuffer = GameHeapAlloc(0x40000);
+    g_renderState.gpFifoBuffer = Z_Malloc(0x40000);
     g_renderState.gxFifo = GXInit(g_renderState.gpFifoBuffer, 0x40000);
 
     switch (VIGetTvFormat()) {
@@ -3230,7 +3230,7 @@ void RenderEngine_init(void) {
 
     fbSize = ((rs->renderMode.fbWidth + 0xF) & 0xFFF0) * rs->renderMode.xfbHeight * 2;
     for (i = 0; i < rs->xfbCount; i++) {
-        rs->xfbList[i] = GameHeapAlloc(fbSize);
+        rs->xfbList[i] = Z_Malloc(fbSize);
     }
     rs->xfbIndex = 1;
     rs->curXfb = rs->xfbList[1];

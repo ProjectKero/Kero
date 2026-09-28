@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* The scheduler's generic task object - the body AllocTask returns
- * (game/AllocTask.c: GameHeapAlloc(count*stride + 0x110)). Only the fixed
+ * (game/AllocTask.c: Z_Malloc(count*stride + 0x110)). Only the fixed
  * 0x110-byte header is modeled here; the per-element data (count elements of
  * the caller's own stride, e.g. 0x70/0x5C) follows at +0x110 and varies per
  * call site, so it is not part of this struct. AllocTask's own documented

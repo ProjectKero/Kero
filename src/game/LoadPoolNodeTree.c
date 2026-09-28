@@ -38,7 +38,7 @@ CollisionNode *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count
     if (stream == NULL) {
         buf = records;
     } else {
-        buf = GameHeapAlloc(size);
+        buf = Z_Malloc(size);
         SeekStreamBufferSlot(stream, (s32) records, 0);
         ServiceLargeStreamBuffer(buf, size, 1, stream);
     }
@@ -119,7 +119,7 @@ CollisionNode *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count
     }
 
     if (stream != NULL) {
-        GameHeapFree(buf);
+        Z_Free(buf);
     }
 
     root->flags |= 4;

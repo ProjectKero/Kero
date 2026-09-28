@@ -50,7 +50,7 @@ extern const f32 lbl_8029EB60;
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real `init` handler - see
  * game/GameStates.c's own dispatch table. Allocates the state's own
- * 0x2E39E0-byte blob via `GameHeapAlloc`, zeroes its first 0x2DF9E0
+ * 0x2E39E0-byte blob via `Z_Malloc`, zeroes its first 0x2DF9E0
  * bytes via `memset` (leaving the trailing ~0x4A00 bytes, including the
  * save-record scratch area `BuildOrRepairSaveRecord.c`/`ValidateSaveRecordMagicChecksum.c` already
  * established, uninitialized on purpose), and stores it into the
@@ -122,7 +122,7 @@ void InitSaveScreenState(void) {
     s32 sizeOut;
 
     g_resetHandled = FALSE;
-    state = GameHeapAlloc(0x2E39E0);
+    state = Z_Malloc(0x2E39E0);
     g_saveSlotSelectState = state;
     if (state != NULL) {
         void *actor;

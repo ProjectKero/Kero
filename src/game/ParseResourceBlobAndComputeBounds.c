@@ -132,7 +132,7 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;
     TexBindingCache *texBindingCache;
-    ParsedBlobHeader *node = (ParsedBlobHeader *) GameHeapAlloc((dataSize + 0x6F) & ~0xF);
+    ParsedBlobHeader *node = (ParsedBlobHeader *) Z_Malloc((dataSize + 0x6F) & ~0xF);
     u8 *blob;
     s32 count;
     ShapeRecord **table;

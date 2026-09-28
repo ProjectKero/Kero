@@ -23,7 +23,7 @@
  * @note Match: 95.48% (fuzzy)
  *
  * NonMatching: hoisting `shapeTable`'s own declaration above its
- * sibling `GameHeapAlloc` call (matching retail's real load-before-
+ * sibling `Z_Malloc` call (matching retail's real load-before-
  * call scheduling for that one field) closed 1 real diff (95.58%->
  * 96.50%). The remaining ~110-instruction gap is a pervasive register-
  * rotation tiebreak across the whole function (same locals, different
@@ -53,7 +53,7 @@
  * Real logic, in order:
  * 1) Frees scene's own +0x68/+0x6C fields if set (stale tables
  *    from a previously-loaded course), nulling each - the same
- *    "GameHeapFree(ptr); ptr = 0;" idiom game/ResetScene.c's
+ *    "Z_Free(ptr); ptr = 0;" idiom game/ResetScene.c's
  *    own teardown uses for the SAME 2 fields (this is the load-time
  *    counterpart, not a duplicate of that teardown).
  * 2) Zeroes the whole 640-entry g_renderSlotHandleTable.
@@ -110,7 +110,7 @@
  *       include/game/ActorEventRecord.h's own doc comment (found by
  *       tracing that function's only real writer), THIS is the real
  *       actor-event bytecode container format.
- * 6) Frees the raw blob (GameHeapFree).
+ * 6) Frees the raw blob (Z_Free).
  * 7) Adds the texObjCache-derived bias into every one of
  *    g_resolvedCourseHandle's own `slotCount` `slotIds` entries - the
  *    SAME bias value used in step 5b above, confirmed via the same
@@ -188,11 +188,11 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     s32 i;
 
     if (scene->field0x68 != NULL) {
-        GameHeapFree(scene->field0x68);
+        Z_Free(scene->field0x68);
         scene->field0x68 = NULL;
     }
     if (scene->field0x6C != NULL) {
-        GameHeapFree(scene->field0x6C);
+        Z_Free(scene->field0x6C);
         scene->field0x6C = NULL;
     }
 
@@ -241,7 +241,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 size = ch->shapeRecordSize;
         u8 *shapeBlobRaw = (u8 *) raw + ch->shapeRecordOffset;
         ShapeTable *shapeTable = scene->shapeTable;
-        u8 *shapeBlob = (u8 *) GameHeapAlloc(size);
+        u8 *shapeBlob = (u8 *) Z_Malloc(size);
         u32 *offsetTable = (u32 *) shapeBlob;
         ShapeRecord *shape;
 
@@ -273,7 +273,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         u32 size = ch->texCacheRecordSize;
         TexObjCache *texObjCache = scene->texObjCache;
         u8 *texCacheBlobRaw = (u8 *) raw + ch->texCacheRecordOffset;
-        u8 *texCacheBlob = (u8 *) GameHeapAlloc(size);
+        u8 *texCacheBlob = (u8 *) Z_Malloc(size);
         TexImageDesc *image;
 
         memcpy(texCacheBlob, texCacheBlobRaw, size);
@@ -289,13 +289,13 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     if (ch->eventScriptBlobSize != 0) {
         u32 size = ch->eventScriptBlobSize;
         u8 *eventBlobRaw = (u8 *) raw + ch->eventScriptBlobOffset;
-        u32 *eventBlob = GameHeapAlloc(size);
+        u32 *eventBlob = Z_Malloc(size);
 
         memcpy(eventBlob, eventBlobRaw, size);
         LoadActorEventScripts(scene->eventRecords, eventBlob);
     }
 
-    GameHeapFree(raw);
+    Z_Free(raw);
 
     for (i = 0; i < (s32) ch->slotCount; i++) {
         ch->slotIds[i] += indexBias;

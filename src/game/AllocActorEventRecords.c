@@ -11,7 +11,7 @@
  * Allocates a zeroed event record set with room for `count` records.
  */
 static inline void *AllocFromGameHeap(s32 size) {
-    return GameHeapAlloc(size);
+    return Z_Malloc(size);
 }
 
 ActorEventRecordManager *AllocActorEventRecords(s32 count) {

@@ -114,7 +114,7 @@ Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
                 *(RawWords8 *) ((u8 *) link + 0x10) = *(RawWords8 *) rec;
             }
 
-            GameHeapFree(blob);
+            Z_Free(blob);
         }
     }
 

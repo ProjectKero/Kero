@@ -39,7 +39,7 @@ void *AllocShapeVertexBuffer(ParsedBlobHeader *model) {
     if (vertexCount > 0) {
         s32 size = vertexCount * 0x14;
 
-        buffer = GameHeapAlloc(size);
+        buffer = Z_Malloc(size);
         if (buffer != NULL) {
             memset(buffer, 0, size);
         }

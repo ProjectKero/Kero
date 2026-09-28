@@ -316,13 +316,13 @@ void ExitSaveSlotSelectState(void) {
         DestroyMovie(g_saveSlotSelectState->movie);
     }
     if (g_saveSlotSelectState->dvdAssetList != NULL) {
-        GameHeapFree(g_saveSlotSelectState->dvdAssetList);
+        Z_Free(g_saveSlotSelectState->dvdAssetList);
         g_saveSlotSelectState->dvdAssetList = NULL;
     }
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
-    GameHeapFree(g_saveSlotSelectState);
+    Z_Free(g_saveSlotSelectState);
     g_saveSlotSelectState = NULL;
 }
 
@@ -371,7 +371,7 @@ void InitSaveSlotSelectState(void) {
     SaveSlotSelectState *ctx;
 
     g_currentSaveSlot = NULL;
-    ctx = g_saveSlotSelectState = (SaveSlotSelectState *) GameHeapAlloc(0x2E39E0);
+    ctx = g_saveSlotSelectState = (SaveSlotSelectState *) Z_Malloc(0x2E39E0);
 
     if (ctx != NULL) {
         memset(ctx, 0, 0x2DF9E0);

@@ -34,7 +34,7 @@ extern char kRibbitKingSaveMagic2[11]; /* "RibbitKing\0" - a 3rd copy of the sam
  *
  * Takes a real `BootCardState*` (game/GameBoot.h), now a real struct all the
  * way through its full sizeof (== 0x2E39A0, confirmed via a real compile-time
- * check - see game/GameBoot.c's own GameHeapAlloc call): `records`
+ * check - see game/GameBoot.c's own Z_Malloc call): `records`
  * (CardFileRecord[CARD_MAX_FILE] at +0xC0) - the scanned directory
  * (game/CardFileRecordScan.c). Case 4's own
  * `cardState->records[i].fileNo`/`.stat` access is what closed this

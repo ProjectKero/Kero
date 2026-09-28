@@ -1972,7 +1972,7 @@ void UpdateFrontEndState(s32 tickCount) {
  * The raw decompressed buffer pointer is stashed at `item->titleCatBuffer`
  * either way (even on a failed load, where it's just NULL) - not read back by
  * any currently-decompiled code, but confirmed (via the front end's own
- * not-yet-ported exit function) to be GameHeapFree'd on teardown.
+ * not-yet-ported exit function) to be Z_Free'd on teardown.
  *
  * There is no separate g_gameStates entry or front-end phase that itself
  * IS a "title screen" - instead, this one-time entry phase preloads a shared
@@ -2055,9 +2055,9 @@ s32 FrontEndEntry(FrontEndState *item) {
  * GAME_STATE_FRONT_END (0)'s real exit handler: clears pad slot 1's
  * flags, mutes the ambient sound channel, conditionally releases the
  * state's own +0xa4 field via ReleasePadTriggerPopupRecord, conditionally frees the
- * state's own +0x9c and +0xa0 fields via GameHeapFree (clearing
+ * state's own +0x9c and +0xa0 fields via Z_Free (clearing
  * each), then unconditionally frees the whole state blob via
- * GameHeapFree (no null check on `state` itself here, unlike sibling
+ * Z_Free (no null check on `state` itself here, unlike sibling
  * exit handlers) and clears the state pointer.
  */
 void ExitFrontEndState(void) {
@@ -2067,14 +2067,14 @@ void ExitFrontEndState(void) {
         ReleasePadTriggerPopupRecord(*(void **) ((u8 *) g_frontEndState + 0xa4));
     }
     if (*(void **) ((u8 *) g_frontEndState + 0x9c) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) g_frontEndState + 0x9c));
+        Z_Free(*(void **) ((u8 *) g_frontEndState + 0x9c));
         *(void **) ((u8 *) g_frontEndState + 0x9c) = NULL;
     }
     if (*(void **) ((u8 *) g_frontEndState + 0xa0) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) g_frontEndState + 0xa0));
+        Z_Free(*(void **) ((u8 *) g_frontEndState + 0xa0));
         *(void **) ((u8 *) g_frontEndState + 0xa0) = NULL;
     }
-    GameHeapFree(g_frontEndState);
+    Z_Free(g_frontEndState);
     g_frontEndState = NULL;
 }
 
@@ -2094,9 +2094,9 @@ void ExitFrontEndState(void) {
  * generic per-level-entry cleanup sequence game/InitGashaponState.c/
  * game/InitVsArenaState.c's own comments already document.
  *
- * Allocates a 0x500-byte state blob (GameHeapAlloc, zeroed) - this IS the
+ * Allocates a 0x500-byte state blob (Z_Malloc, zeroed) - this IS the
  * real FrontEndState (include/game/FrontEndState.h), confirmed via
- * game/FrontEnd.c's own identical GameHeapAlloc(0x500) callee
+ * game/FrontEnd.c's own identical Z_Malloc(0x500) callee
  * - and seeds its own byte 0 (FrontEndState.phase) to FRONT_END_PHASE_ENTRY, the front end's
  * dispatcher's real first phase (see include/game/FrontEndPhase.h), then
  * stores it into g_frontEndState (this screen's own private blob pointer,
@@ -2125,7 +2125,7 @@ void InitFrontEndState(void) {
     InitSoundEngineState();
     ResetFontAtlases();
 
-    state = GameHeapAlloc(0x500);
+    state = Z_Malloc(0x500);
     memset(state, 0, 0x500);
 
     colorStart = kFadeColorOpaqueBlack;

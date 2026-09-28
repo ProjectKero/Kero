@@ -35,10 +35,10 @@
  * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
  * sound channel; conditionally releases the state's widget
  * via FreeRecordHeapBuffers and its movie via DestroyMovie;
- * conditionally frees its dvdAssetList via GameHeapFree
+ * conditionally frees its dvdAssetList via Z_Free
  * (clearing it); calls DestroyTypewriterText(state->typewriter) then
  * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the scene;
- * frees the whole state blob via GameHeapFree; clears the state
+ * frees the whole state blob via Z_Free; clears the state
  * pointer.
  */
 void ExitSaveScreenState(void) {
@@ -50,13 +50,13 @@ void ExitSaveScreenState(void) {
         DestroyMovie(g_saveSlotSelectState->movie);
     }
     if (g_saveSlotSelectState->dvdAssetList != NULL) {
-        GameHeapFree(g_saveSlotSelectState->dvdAssetList);
+        Z_Free(g_saveSlotSelectState->dvdAssetList);
         g_saveSlotSelectState->dvdAssetList = NULL;
     }
     DestroyTypewriterText(g_saveSlotSelectState->typewriter);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    GameHeapFree(g_saveSlotSelectState);
+    Z_Free(g_saveSlotSelectState);
     g_saveSlotSelectState = NULL;
 }

@@ -10,7 +10,7 @@ An "object" is identified by where the pointer comes from:
     nothing identifiable).
 For each object the doc lists every (offset, access type) with use counts,
 width conflicts, and an example site, plus the allocation size when a
-`G = GameHeapAlloc(N)` is visible. Objects already covered by
+`G = Z_Malloc(N)` is visible. Objects already covered by
 docs/param_type_list.md (an existing struct fits) are excluded.
 
     python tools/build_struct_list.py
@@ -135,7 +135,7 @@ def main():
         for m in re.finditer(r'\b(\w+)\s*=\s*(?:\((?:void|u8)\s*\*\)\s*)?(\w+)\s*;', body):
             if m.group(2) in names and m.group(1) not in names:
                 names[m.group(1)] = names[m.group(2)]
-        for m in re.finditer(r'\b(\w+)\s*=\s*(?:\([\w ]*\*\)\s*)?GameHeapAlloc\((0x[0-9A-Fa-f]+|\d+)\)', body):
+        for m in re.finditer(r'\b(\w+)\s*=\s*(?:\([\w ]*\*\)\s*)?Z_Malloc\((0x[0-9A-Fa-f]+|\d+)\)', body):
             if m.group(1) in untyped_globals:
                 alloc[m.group(1)] = int(m.group(2), 0)
         for b, ty, off in accesses(body):
@@ -301,7 +301,7 @@ def write_markdown(rows, sites, alloc, gtypes, rel, stored_in):
         else:
             out.append(f'- **Object:** parameter {obj}')
         if obj in alloc:
-            out.append(f'- **Size:** 0x{alloc[obj]:X} (`GameHeapAlloc`)')
+            out.append(f'- **Size:** 0x{alloc[obj]:X} (`Z_Malloc`)')
         best, score, total, sib = rel.get(obj, (None, 0, 0, []))
         if stored_in.get(obj):
             g = stored_in[obj].most_common(1)[0][0]

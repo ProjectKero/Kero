@@ -123,7 +123,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  */
 void InitScorecardState(void) {
     void *scene = g_scene;
-    u8 *ctx = (u8 *) GameHeapAlloc(0x204);
+    u8 *ctx = (u8 *) Z_Malloc(0x204);
     s32 planet;
     f32 zeroFloat;
     s32 i;
@@ -299,7 +299,7 @@ void InitScorecardState(void) {
      * panel record is 36 floats (0x90/4), not 18 - the previous pass
      * only initialized the first HALF of each panel, a genuine
      * completeness bug (the other 18 fields were left uninitialized
-     * GameHeapAlloc garbage), not just a register-alloc gap. The real
+     * Z_Malloc garbage), not just a register-alloc gap. The real
      * pattern is 9 identical 4-float groups (3 groups of 3 repeated):
      * 3 floats of zeroFloat followed by a 4th that's lbl_8029E210
      * except every 3rd group's 4th float, which is lbl_8029E238 -

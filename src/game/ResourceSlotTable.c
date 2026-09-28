@@ -100,9 +100,9 @@ void InitResourceSlotTable(void) {
     count = *(s32 *) blob;
     g_resourceSlotCount = count;
 
-    slot = GameHeapAlloc(count * sizeof(TextureCacheEntry));
+    slot = Z_Malloc(count * sizeof(TextureCacheEntry));
     if (slot == NULL) {
-        GameHeapFree(blob);
+        Z_Free(blob);
         return;
     }
 

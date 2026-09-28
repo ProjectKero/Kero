@@ -23,7 +23,7 @@ typedef struct SongBankSourceEntry {
 
 /* Lazily allocates (via the function pointer at g_songBankState+0x0, called
  * with `count * sizeof(SongBankEntry)` as its own single argument -
- * presumably GameHeapAlloc or an equivalent wrapper, real target not
+ * presumably Z_Malloc or an equivalent wrapper, real target not
  * independently confirmed) and zero-initializes a `count`-entry
  * SongBankEntry table if g_songBankState+0x464 (the cached table pointer)
  * isn't already set, then sets every entry's own `handle` field to -1.

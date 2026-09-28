@@ -33,7 +33,7 @@
  * before the per-hole loop.
  *
  * Finishes with ClearPadSlotFlags(0x1f), ResetScene,
- * GameHeapFree(state), state = NULL - the same teardown shape as the 5
+ * Z_Free(state), state = NULL - the same teardown shape as the 5
  * sibling state-exit handlers landed earlier this session, though this
  * one clears ALL pad slots (mask 0x1f) rather than just slot 1.
  *
@@ -106,6 +106,6 @@ void ExitVsArenaState(void) {
 
     ClearPadSlotFlags(0x1f);
     ResetScene(g_scene);
-    GameHeapFree(state);
+    Z_Free(state);
     g_vsArenaSetupState = NULL;
 }

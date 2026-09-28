@@ -30,7 +30,7 @@
  * @note Match: 90.63% (fuzzy)
  *
  * Init handler for game state 12 (the JP title screen) - allocates+zeroes a
- * 0x38-byte context (GameHeapAlloc, stored to g_jpTitleState, freed by
+ * 0x38-byte context (Z_Malloc, stored to g_jpTitleState, freed by
  * game/ExitJpTitleState.c's own ExitJpTitleState above),
  * resets the scene/font atlases, unconditionally calls the same
  * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
@@ -52,7 +52,7 @@
  * elsewhere) - not chased further.
  */
 void InitJpTitleState(void) {
-    void *blob = GameHeapAlloc(0x38);
+    void *blob = Z_Malloc(0x38);
     s32 assetSize;
     u8 *asset;
 

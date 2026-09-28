@@ -38,7 +38,7 @@
  * its primitives' vertex counts and ORs their flags (masked to just bit
  * 0x2) (retail auto-unrolls this as an 8-wide loop; reproduced
  * here as a plain `for`). If the sum is positive, allocates
- * `sum * (24 or 20)` bytes via GameHeapAlloc (24 if the OR'd mask has
+ * `sum * (24 or 20)` bytes via Z_Malloc (24 if the OR'd mask has
  * bit 0x2 set, else 20) and stores the buffer pointer into whichever
  * sub-struct is NOW at ctx's own +0x74 (re-read fresh, so this targets
  * the redirected sub-struct in the "else" branch above) at +0xC, plus
@@ -144,7 +144,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
 
     if (sum > 0) {
         s32 elemSize = (orMask & 2) ? 0x18 : 0x14;
-        void *buf = GameHeapAlloc(sum * elemSize);
+        void *buf = Z_Malloc(sum * elemSize);
         u8 *dstExtra = *(void **) ((u8 *) arg + 0x74);
         *(void **) (dstExtra + 0xc) = buf;
         if (buf != NULL) {

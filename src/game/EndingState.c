@@ -28,7 +28,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * @note Match: 89.82% (fuzzy)
  *
  * Init handler for game state 18 (ending) - allocates+zeroes a 0x70-byte
- * context (GameHeapAlloc, stored to lbl_8029C170, freed by
+ * context (Z_Malloc, stored to lbl_8029C170, freed by
  * ExitEndingState below), fills most of it with a fixed 480.0f
  * default value (offsets 0x10-0x6c) plus 2 exceptions (offset 4 = -2.0f,
  * offsets 8/0xc = 0.0f) and a variant-selector byte (from lbl_8029C174)
@@ -51,7 +51,7 @@ extern u8 lbl_8029C174; /* real meaning unconfirmed - a small per-ending-variant
  * Init*State functions) - not chased further.
  */
 void InitEndingState(void) {
-    void *blob = GameHeapAlloc(0x70);
+    void *blob = Z_Malloc(0x70);
     void *sub;
 
     memset(blob, 0, 0x70);
@@ -138,7 +138,7 @@ void ExitEndingState(void) {
 
     ResetScene(g_scene);
 
-    GameHeapFree(lbl_8029C170);
+    Z_Free(lbl_8029C170);
 
     lbl_8029C170 = 0;
 

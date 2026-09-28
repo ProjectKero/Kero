@@ -95,7 +95,7 @@ void InitBottleCapState(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    state = GameHeapAlloc(0x1F90);
+    state = Z_Malloc(0x1F90);
     g_bottleCapState = state;
     memset(state, 0, 0x1F90);
     *(u8 *) ((u8 *) state + 0x18) = 1;

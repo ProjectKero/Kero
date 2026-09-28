@@ -260,14 +260,14 @@ static inline void SetFacePlaneDistance(OctreeFace *face, OctreeVertex *v0) {
  */
 BOOL BuildOctree(OctreeRoot *root) {
     root->vertexRemapCount = root->buildVertices->count;
-    root->vertexRemap = GameHeapAlloc(root->vertexRemapCount * 4);
+    root->vertexRemap = Z_Malloc(root->vertexRemapCount * 4);
     root->slotTriPool = CreateIndexedElementArray(4, 0x1000, 0x400);
     root->slotQuadPool = CreateIndexedElementArray(4, 0x1000, 0x400);
     root->vertexPool = CreateIndexedElementArray(sizeof(OctreeVertex), 0x1000, 0x400);
     root->facePool = CreateIndexedElementArray(sizeof(OctreeFace), 0x1000, 0x400);
     BuildOctreeNode(root, &root->node, root->buildTris->count, GetIndexedElementData(root->buildTris),
                     root->buildQuads->count, GetIndexedElementData(root->buildQuads));
-    GameHeapFree(root->vertexRemap);
+    Z_Free(root->vertexRemap);
     if (root->buildVertices != NULL) {
         FreeIndexedElementArray(root->buildVertices);
         root->buildVertices = NULL;

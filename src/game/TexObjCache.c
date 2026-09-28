@@ -130,14 +130,14 @@ void ClearTexObjCache(TexObjCache *cache) {
 
     for (i = 0; i < cache->count; i++) {
         if (cache->entries[i].flags & 0x80) {
-            GameHeapFree(cache->entries[i].data);
+            Z_Free(cache->entries[i].data);
         }
     }
     cache->count = 0;
 }
 
 static inline TexObjCache *HeapAllocTexObjCache(s32 size) {
-    return GameHeapAlloc(size);
+    return Z_Malloc(size);
 }
 
 /**

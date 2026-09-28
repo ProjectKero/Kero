@@ -42,7 +42,7 @@ extern const f32 lbl_8029E088;
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
- * heap blob (`GameHeapAlloc`, zeroed via `memset`, stored to `g_gashaponState`
+ * heap blob (`Z_Malloc`, zeroed via `memset`, stored to `g_gashaponState`
  * - see game/ExitGashaponState.c's own extern comment for the shared
  * global), then runs the SAME generic per-level-entry setup sequence every
  * other Init*State function in this cluster uses (`ResetScene`,
@@ -131,7 +131,7 @@ void InitGashaponState(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    state = (u8 *) GameHeapAlloc(0x788C);
+    state = (u8 *) Z_Malloc(0x788C);
     g_gashaponState = state;
     memset(state, 0, 0x788C);
 

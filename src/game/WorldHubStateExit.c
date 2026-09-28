@@ -29,7 +29,7 @@ void ExitWorldHubState(void) {
 
     for (i = 0; i < 5; i++) {
         if (state->iconSlots[i].handle != NULL) {
-            GameHeapFree(state->iconSlots[i].handle);
+            Z_Free(state->iconSlots[i].handle);
         }
         state->iconSlots[i].handle = NULL;
     }
@@ -38,13 +38,13 @@ void ExitWorldHubState(void) {
         ReleasePadTriggerPopupRecord((void *) state->helpOverlayHandle);
     }
     if (state->dvdAssetEntry != NULL) {
-        GameHeapFree(state->dvdAssetEntry);
+        Z_Free(state->dvdAssetEntry);
         state->dvdAssetEntry = NULL;
     }
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    GameHeapFree(g_selectScreenState.courseSelect);
+    Z_Free(g_selectScreenState.courseSelect);
     g_selectScreenState.courseSelect = NULL;
 }

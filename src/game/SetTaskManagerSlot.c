@@ -65,7 +65,7 @@ BOOL FreeTaskFromPool(void *task) {
         count = manager->taskCount;
         for (i = 0; i < count; i++) {
             if (task == manager->tasks[i]) {
-                GameHeapFree(task);
+                Z_Free(task);
                 manager->tasks[i] = NULL;
                 return TRUE;
             }

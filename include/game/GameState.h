@@ -780,7 +780,7 @@ extern PlayerKindPreset lbl_80168990[15];
 
 /* Level/gameplay session data (state 2's own state, InitLevelState /
  * UpdateLevelState / ExitLevelState in game/LevelState.c): a
- * GameHeapAlloc'd 0x86B0-byte blob holding per-player records (0xA0 bytes
+ * Z_Malloc'd 0x86B0-byte blob holding per-player records (0xA0 bytes
  * each, up to the count at g_levelData[0xC]) plus camera/render/audio
  * scratch fields - allocated in InitLevelState, freed in
  * ExitLevelState. Confirmed via MWCC's addressing-mode codegen (a

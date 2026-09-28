@@ -16,7 +16,7 @@ TaskManager *g_taskManager;
  */
 TaskManager *AllocTaskManager(s32 count) {
     s32 size = count * sizeof(void *) + sizeof(TaskManager);
-    TaskManager *mgr = GameHeapAlloc(size);
+    TaskManager *mgr = Z_Malloc(size);
 
     if (mgr != NULL) {
         memset(mgr, 0, size);

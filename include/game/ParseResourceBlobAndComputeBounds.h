@@ -9,7 +9,7 @@
  * and returned directly as the whole handle (unlike game/InsertRenderSlotKeyRecordSlow.c's/
  * game/InsertRenderSlotKeyRecordFast.c's separate bump-pool-node + heap-copy split): the
  * caller's raw `data` blob is copied in immediately after this header, in
- * the SAME GameHeapAlloc allocation - the returned pointer IS both the
+ * the SAME Z_Malloc allocation - the returned pointer IS both the
  * header and (at +0x60) the copied blob. Field names beyond the confirmed
  * offsets/roles below are unconfirmed; no real struct name found anywhere
  * else in this project. */

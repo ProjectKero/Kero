@@ -319,7 +319,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * NonMatching, 91.4% fuzzy match (280 bytes vs retail's real 276) -
  * fixed a real register-caching gap (retail re-reads `ctx->5EC` fresh
  * from memory after the allocation store instead of keeping the
- * `GameHeapAlloc` result live across it). Remaining gap: state 0's own
+ * `Z_Malloc` result live across it). Remaining gap: state 0's own
  * fallthrough into the shared "stay" (`-1`) return materializes that
  * value redundantly right after state 0's own body instead of deferring
  * to the one shared return point case 1 also uses - tried an if/else
@@ -336,11 +336,11 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
         void *entry;
 
         ctx[0xE] = 0;
-        *(void **) (ctx + 0x5EC) = GameHeapAlloc(0x68);
+        *(void **) (ctx + 0x5EC) = Z_Malloc(0x68);
         entry = *(void **) (ctx + 0x5EC);
 
         if (entry == NULL) {
-            GameHeapFree(*(void **) (ctx + 0x5F0));
+            Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;
             return 0xA;
         }
@@ -360,8 +360,8 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
         if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
             fn_8000D050(ctx);
-            GameHeapFree(*(void **) (ctx + 0x5EC));
-            GameHeapFree(*(void **) (ctx + 0x5F0));
+            Z_Free(*(void **) (ctx + 0x5EC));
+            Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;
             g_frameTimeNeedsReset = 1;
             return 0xA;
@@ -440,9 +440,9 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
         ctx[0xE] = 0;
         fn_800063B4();
 
-        *(void **) (ctx + 0x5EC) = GameHeapAlloc(0x68);
+        *(void **) (ctx + 0x5EC) = Z_Malloc(0x68);
         if (*(void **) (ctx + 0x5EC) == NULL) {
-            GameHeapFree(*(void **) (ctx + 0x5F0));
+            Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;
             return 0xA;
         }
@@ -521,8 +521,8 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
             DestroyWorkerThread(ctx);
             fn_8000D050(ctx);
             fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
-            GameHeapFree(*(void **) (ctx + 0x5EC));
-            GameHeapFree(*(void **) (ctx + 0x5F0));
+            Z_Free(*(void **) (ctx + 0x5EC));
+            Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;
             g_frameTimeNeedsReset = 1;
             return 0xA;

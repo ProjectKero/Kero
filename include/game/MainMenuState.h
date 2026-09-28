@@ -10,7 +10,7 @@
  * carved out of the same front-end state blob every other phase handler
  * reuses for its own private scratch - same convention as
  * OptionsMenu.h's OptionsMenuState. See game/FrontEndState.h for the full,
- * confirmed shape of that shared blob (real 0x500-byte GameHeapAlloc size,
+ * confirmed shape of that shared blob (real 0x500-byte Z_Malloc size,
  * the cross-phase/dispatcher-owned fields this struct doesn't itself touch
  * like the growth-widget handle at +0xA4 and the shared scroll-phase
  * counter at +0x2A, and the full evidence that this is ONE linear struct,

@@ -182,7 +182,7 @@ typedef struct RenderState {
     /* SetChannelMtxMirrored targets: chan 0 -> [0], chan 1 -> [1],
      * chan 2 -> [3], chan 3 -> [4]; [2] is read by the camera helpers. */
     Mtx44 chanMtx[5];
-    void *gpFifoBuffer;         /* +0x140: GameHeapAlloc(0x40000) in RenderEngine_init */
+    void *gpFifoBuffer;         /* +0x140: Z_Malloc(0x40000) in RenderEngine_init */
     GXFifoObj *gxFifo;          /* +0x144: GXInit's return value */
     GXRenderModeObj renderMode; /* +0x148 */
     /* Small XFB address table (4 entries) SwapFrameBuffer cycles

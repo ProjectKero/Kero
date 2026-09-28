@@ -5,7 +5,7 @@
 #include "game/ResetResourceSlotToUnloaded.h"
 
 static inline TexBindingCache *HeapAllocTexBindingCache(s32 size) {
-    return GameHeapAlloc(size);
+    return Z_Malloc(size);
 }
 
 /**

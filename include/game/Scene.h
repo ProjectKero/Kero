@@ -20,7 +20,7 @@
  * comments are this struct's primary evidence source, cross-checked
  * against every one of the 160+ other src/game/ files that touch this
  * global via a raw offset cast). Total size 0xEF0 bytes, confirmed
- * exactly by InitScene's own `GameHeapAlloc(0xEF0)` call AND by
+ * exactly by InitScene's own `Z_Malloc(0xEF0)` call AND by
  * the header (0x70 bytes) + 4*sizeof(SceneView) (4*0x3A0 =
  * 0xE80) arithmetic both landing on the same total.
  *
@@ -263,7 +263,7 @@ typedef struct Scene {
     RenderSlotKeyTable *renderSlotLookupTable;
     ActorMarkerQueue *markerQueue;   /* +0x64 */
     /* +0x68 / +0x6C: both lazily-allocated pointers, freed via
-     * GameHeapFree (each only if non-NULL, then nulled) by
+     * Z_Free (each only if non-NULL, then nulled) by
      * game/ResetScene.c's own teardown step 4. No allocation
      * site found in game/InitScene.c itself (both still NULL right
      * after the initial memset) - genuinely set somewhere else,

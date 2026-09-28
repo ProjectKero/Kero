@@ -34,7 +34,7 @@ extern MessageBankTable lbl_802572A0;
  * allocation fails).
  */
 TextWindowState *CreateTextWindow(s32 msgSet, s32 language, s32 line1Y, s32 line1Width, s32 line2Y, s32 line2Width) {
-    TextWindowState *window = GameHeapAlloc(sizeof(TextWindowState));
+    TextWindowState *window = Z_Malloc(sizeof(TextWindowState));
 
     if (window != NULL) {
         memset(window, 0, sizeof(TextWindowState));

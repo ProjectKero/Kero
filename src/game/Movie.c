@@ -89,7 +89,7 @@ void CloseMovie(Movie *movie) {
         break;
     }
     if (movie->buffer != NULL) {
-        GameHeapFree(movie->buffer);
+        Z_Free(movie->buffer);
         movie->buffer = NULL;
     }
     movie->state = MOVIE_CLOSED;
@@ -129,7 +129,7 @@ BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
         g_useAsyncDvdRead = FALSE;
         movie->onMemory = onMemory;
         audioInfo = ThpPlayerGetAudioInfo(movie->player);
-        movie->buffer = GameHeapAlloc(ThpPlayerCalcNeedMemory(movie->player));
+        movie->buffer = Z_Malloc(ThpPlayerCalcNeedMemory(movie->player));
         if (movie->buffer == NULL) {
             return FALSE;
         }
@@ -162,7 +162,7 @@ void DestroyMovie(Movie *movie) {
         CloseMovie(movie);
         CloseMovie(movie);
         ThpPlayerQuit(movie->player);
-        GameHeapFree(movie);
+        Z_Free(movie);
         Nop_800AE5AC();
     }
 }
@@ -175,7 +175,7 @@ void DestroyMovie(Movie *movie) {
  * Allocates a closed movie with its own player, drawn full screen.
  */
 Movie *CreateMovie(void) {
-    Movie *movie = GameHeapAlloc(sizeof(Movie));
+    Movie *movie = Z_Malloc(sizeof(Movie));
 
     if (movie != NULL) {
         memset(movie, 0, sizeof(Movie));

@@ -13,10 +13,10 @@ static inline void *DecompressLz(u8 *src, s32 srcSize, s32 *sizeOut) {
     if (src[0] == 'L' && src[1] == 'Z') {
         s32 size = src[2] + (src[3] << 8) + (src[4] << 16) + (src[5] << 24);
 
-        decompressed = GameHeapAlloc(size);
+        decompressed = Z_Malloc(size);
         if (decompressed != NULL) {
             if (InflateBuffer(decompressed, &size, src + 6, srcSize - 6) != 0) {
-                GameHeapFree(decompressed);
+                Z_Free(decompressed);
                 decompressed = NULL;
             }
             if (sizeOut != NULL) {
@@ -49,7 +49,7 @@ static inline void *DecompressLz(u8 *src, s32 srcSize, s32 *sizeOut) {
  * from bytes 2-5 (NOT big-endian, unlike virtually everything else in
  * this project - confirmed via the raw per-byte shift-and-add sequence in
  * the disasm: byte[2] | byte[3]<<8 | byte[4]<<16 | byte[5]<<24), allocates
- * a buffer of that size via GameHeapAlloc, and decompresses the payload
+ * a buffer of that size via Z_Malloc, and decompresses the payload
  * (everything past the 6-byte header) into it via `InflateBuffer` - a
  * single-shot zlib 1.1.3 `inflate` wrapper (see game/InflateBuffer.c/
  * game/zlib.h for the confirmed evidence this is real zlib, not a bespoke
@@ -72,7 +72,7 @@ void *LoadDvdAssetEntry(char **path, s32 *sizeOut) {
     if (raw != NULL) {
         void *decompressed = DecompressLz(raw, *sizeOut, sizeOut);
 
-        GameHeapFree(raw);
+        Z_Free(raw);
         raw = (u8 *) decompressed;
     }
 

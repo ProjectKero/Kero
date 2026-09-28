@@ -17,7 +17,7 @@ void LoadActorEventScripts(ActorEventRecordManager *manager, u32 *scripts) {
     s32 i;
 
     if (manager->scripts != NULL) {
-        GameHeapFree(manager->scripts);
+        Z_Free(manager->scripts);
     }
     manager->scripts = scripts;
     manager->entryOffsets = scripts + 1;

@@ -396,7 +396,7 @@ void InitCharacterSelectState(void) {
     s32 sizeOut;
     void *asset;
 
-    state = (CharacterSelectState *) GameHeapAlloc(sizeof(CharacterSelectState));
+    state = (CharacterSelectState *) Z_Malloc(sizeof(CharacterSelectState));
     g_selectScreenState.characterSelect = state;
     memset(state, 0, sizeof(CharacterSelectState));
     state->phase = 0;
@@ -618,7 +618,7 @@ void ExitCharacterSelectState(void) {
         ReleasePadTriggerPopupRecord((void *) (g_selectScreenState.characterSelect)->helpOverlayHandle);
     }
     if ((g_selectScreenState.characterSelect)->dvdAssetEntry != NULL) {
-        GameHeapFree((g_selectScreenState.characterSelect)->dvdAssetEntry);
+        Z_Free((g_selectScreenState.characterSelect)->dvdAssetEntry);
         (g_selectScreenState.characterSelect)->dvdAssetEntry = NULL;
     }
 
@@ -626,6 +626,6 @@ void ExitCharacterSelectState(void) {
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
 
-    GameHeapFree(g_selectScreenState.characterSelect);
+    Z_Free(g_selectScreenState.characterSelect);
     g_selectScreenState.characterSelect = NULL;
 }

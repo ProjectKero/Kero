@@ -73,8 +73,8 @@ void InitMusicStreamState(void) {
  * @note Address: 0x800CDEB8
  * @note Size: 0x238
  *
- * Starts the sound system, called once at boot with (GameHeapAlloc,
- * GameHeapFree): initializes AR/ARQ/AI and MusyX, applies the console's
+ * Starts the sound system, called once at boot with (Z_Malloc,
+ * Z_Free): initializes AR/ARQ/AI and MusyX, applies the console's
  * sound mode, silences then fades up both master volumes, and installs
  * the standard reverb and chorus as studio 0's aux effects. The sound
  * mode and volume setters above are inlined here, each rematerializing

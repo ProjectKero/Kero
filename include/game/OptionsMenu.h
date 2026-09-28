@@ -12,7 +12,7 @@
  * per-phase-reinterpretation convention as LanguageMenuState/
  * RunFrontEndLoadSequence's own item-blob usage. See
  * game/FrontEndState.h for the full, confirmed shape of that shared blob (real
- * 0x500-byte GameHeapAlloc size, and the cross-phase/dispatcher-owned
+ * 0x500-byte Z_Malloc size, and the cross-phase/dispatcher-owned
  * fields - e.g. `scrollPhase` below is the exact same offset/field as
  * FrontEndState.scrollPhase, advanced generically every tick regardless of which
  * phase is active, not an Options-exclusive counter). 5 selectable

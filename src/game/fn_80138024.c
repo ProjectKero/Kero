@@ -14,7 +14,7 @@ extern const f32 lbl_8029FE60;
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`
- * elements, allocates (via GameHeapAlloc) and fills a NEW array whose
+ * elements, allocates (via Z_Malloc) and fills a NEW array whose
  * per-element layout depends on `arg1` (a "kind" selector, 1-6), copying
  * fields from each source element into the new element - sometimes
  * straight positional copies (case 1: identical 0x10-byte layout), other
@@ -49,7 +49,7 @@ extern const f32 lbl_8029FE60;
 void *fn_80138024(s32 count, s32 kind, void *src) {
     switch (kind) {
     case 1: {
-        void *dst = GameHeapAlloc(count * 0x10);
+        void *dst = Z_Malloc(count * 0x10);
         s32 done = 0;
         if (dst == NULL) {
             return dst;
@@ -96,7 +96,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
 
     case 4:
     case 5: {
-        void *dst = GameHeapAlloc(count * 0x14);
+        void *dst = Z_Malloc(count * 0x14);
         s32 done = 0;
         if (dst == NULL) {
             return dst;
@@ -144,7 +144,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
     }
 
     case 2: {
-        void *dst = GameHeapAlloc(count * 0x2C);
+        void *dst = Z_Malloc(count * 0x2C);
         if (dst != NULL) {
             u8 *d = dst;
             s32 remCount = count;
@@ -206,7 +206,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
     }
 
     case 3: {
-        void *dst = GameHeapAlloc(count * 0x24);
+        void *dst = Z_Malloc(count * 0x24);
         if (dst != NULL) {
             u8 *d = dst;
             s32 remCount = count;
@@ -260,7 +260,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
     }
 
     case 6: {
-        u8 *dst = GameHeapAlloc(count * 0x60);
+        u8 *dst = Z_Malloc(count * 0x60);
         if (dst != NULL) {
             u8 *d = dst;
             s32 remCount = count;

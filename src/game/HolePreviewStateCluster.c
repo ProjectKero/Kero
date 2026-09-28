@@ -527,7 +527,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * @note Match: 89.11% (fuzzy)
  *
  * Init handler for game state 19 (hole preview) - allocates+zeroes this
- * state's own 0x40-byte context (GameHeapAlloc, stored to g_holePreviewState,
+ * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
  * freed by ExitHolePreviewState below), resets scene/font
  * atlases, sets a computed float into its own +0x1c field, forces
  * synchronous DVD reads (SetDvdReadMode(1)/fn_800AD458(g_scene,
@@ -550,7 +550,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  */
 void InitHolePreviewState(void) {
     SaveSlotData *saveSlot;
-    void *ctx = GameHeapAlloc(0x40);
+    void *ctx = Z_Malloc(0x40);
 
     memset(ctx, 0, 0x40);
     g_holePreviewState = ctx;
@@ -596,7 +596,7 @@ void ExitHolePreviewState(void) {
 
     ResetScene(g_scene);
 
-    GameHeapFree(g_holePreviewState);
+    Z_Free(g_holePreviewState);
 
     g_holePreviewState = 0;
 

@@ -166,7 +166,7 @@ void RemoveAllSceneLights(SceneLightTable *table) {
 }
 
 static inline SceneLightTable *HeapAllocSceneLightTable(s32 size) {
-    return GameHeapAlloc(size);
+    return Z_Malloc(size);
 }
 
 /**

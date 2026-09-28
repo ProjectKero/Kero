@@ -12,7 +12,7 @@
  * at `+0x13BC..+0x13C8` - a 4-entry array, one per player - in
  * `ResultsState*.c`). Allocated via `AllocScaleRecord`
  * (game/ConditionalHeapFree2.c), freed via `ConditionalHeapFree2`
- * (a plain `GameHeapFree` wrapper).
+ * (a plain `Z_Free` wrapper).
  *
  * Built/rebuilt by `fn_800A2114` (game/fn_800A2114.c), which - for every
  * "record type" it actually recognizes (its own switch on `type`, NOT

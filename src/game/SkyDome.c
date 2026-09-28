@@ -222,15 +222,15 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
     dome->quarterBoundsMax.z = -3.4028235e+38f;
 
     if (dome->vertices != NULL) {
-        GameHeapFree(dome->vertices);
+        Z_Free(dome->vertices);
         dome->vertices = NULL;
     }
     if (dome->indices != NULL) {
-        GameHeapFree(dome->indices);
+        Z_Free(dome->indices);
         dome->indices = NULL;
     }
-    dome->vertices = GameHeapAlloc((dome->quarterVertexCount + dome->capVertexCount) * sizeof(SkyDomeVertex));
-    dome->indices = GameHeapAlloc((dome->indexCount + dome->unk6E) * sizeof(u16));
+    dome->vertices = Z_Malloc((dome->quarterVertexCount + dome->capVertexCount) * sizeof(SkyDomeVertex));
+    dome->indices = Z_Malloc((dome->indexCount + dome->unk6E) * sizeof(u16));
 
     if (dome->vertices == NULL || (idx = dome->indices) == NULL) {
         return FALSE;
@@ -418,11 +418,11 @@ void ReleaseSkyDome(SkyDome *dome) {
     u8 *p;
 
     if (dome->vertices != NULL) {
-        GameHeapFree(dome->vertices);
+        Z_Free(dome->vertices);
         dome->vertices = NULL;
     }
     if (dome->indices != NULL) {
-        GameHeapFree(dome->indices);
+        Z_Free(dome->indices);
         dome->indices = NULL;
     }
 
@@ -466,11 +466,11 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10,
     u8 *p;
 
     if (dome->vertices != NULL) {
-        GameHeapFree(dome->vertices);
+        Z_Free(dome->vertices);
         dome->vertices = NULL;
     }
     if (dome->indices != NULL) {
-        GameHeapFree(dome->indices);
+        Z_Free(dome->indices);
         dome->indices = NULL;
     }
 
@@ -480,11 +480,11 @@ void ResetSkyDome(SkyDome *dome, s32 rings, s32 segments, f32 radius, f32 unk10,
     dome->unk04 = 0.25f;
 
     if (dome->vertices != NULL) {
-        GameHeapFree(dome->vertices);
+        Z_Free(dome->vertices);
         dome->vertices = NULL;
     }
     if (dome->indices != NULL) {
-        GameHeapFree(dome->indices);
+        Z_Free(dome->indices);
         dome->indices = NULL;
     }
 
@@ -533,17 +533,17 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 cente
     s32 i;
     void *base;
     u8 *p;
-    SkyDome *dome = GameHeapAlloc(sizeof(SkyDome));
+    SkyDome *dome = Z_Malloc(sizeof(SkyDome));
 
     if (dome != NULL) {
         memset(dome, 0, sizeof(SkyDome));
 
         if (dome->vertices != NULL) {
-            GameHeapFree(dome->vertices);
+            Z_Free(dome->vertices);
             dome->vertices = NULL;
         }
         if (dome->indices != NULL) {
-            GameHeapFree(dome->indices);
+            Z_Free(dome->indices);
             dome->indices = NULL;
         }
 
@@ -553,11 +553,11 @@ SkyDome *CreateSkyDome(s32 rings, s32 segments, f32 radius, f32 unk10, f32 cente
         dome->unk04 = 0.25f;
 
         if (dome->vertices != NULL) {
-            GameHeapFree(dome->vertices);
+            Z_Free(dome->vertices);
             dome->vertices = NULL;
         }
         if (dome->indices != NULL) {
-            GameHeapFree(dome->indices);
+            Z_Free(dome->indices);
             dome->indices = NULL;
         }
 

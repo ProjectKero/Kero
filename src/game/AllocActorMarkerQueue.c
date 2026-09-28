@@ -4,7 +4,7 @@
 #include "game/GameHeap.h"
 
 static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
-    return GameHeapAlloc(size);
+    return Z_Malloc(size);
 }
 
 /**

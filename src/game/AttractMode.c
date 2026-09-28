@@ -248,7 +248,7 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
         *(f32 *) ((u8 *) actor + 0x4) = out[1];
         *(f32 *) ((u8 *) actor + 0x8) = out[2];
 
-        fn_801421E8(mtx, out[3], out[4], out[5]);
+        RotZXYToMtx44(mtx, out[3], out[4], out[5]);
 
         *(u32 *) ((u8 *) actor + 0xC) = *(u32 *) &mtx[0][0];
         *(u32 *) ((u8 *) actor + 0x10) = *(u32 *) &mtx[0][1];
@@ -1433,7 +1433,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                     switch (animState) {
                     case 1:
                         if (fn_80010B8C(child1) == 1) {
-                            M2C_FIELD(arg0, void **, 0x7B0) = GameHeapAlloc(0x1000U);
+                            M2C_FIELD(arg0, void **, 0x7B0) = Z_Malloc(0x1000U);
                             M2C_FIELD(arg0, u8 *, 0x802) = 0;
                             M2C_FIELD(arg0, u8 *, 0x800) = 0;
                             M2C_FIELD(arg0, void **, 0x294) = anim;
@@ -2130,7 +2130,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
 
         tmp = M2C_FIELD(arg0, void **, 0x7B0);
         if (tmp != NULL) {
-            GameHeapFree(tmp);
+            Z_Free(tmp);
             M2C_FIELD(arg0, void **, 0x7B0) = NULL;
         }
 
@@ -2952,7 +2952,7 @@ extern s32 g_textClearColor;
  *    fallback loop" copy shape Champion only uses for every OTHER exit
  *    reason (this function never reads `g_levelTransitionParams[0]` at
  *    all).
- *  - No conditional `GameHeapFree` on `g_levelData+0x5F0`: Attract Mode's
+ *  - No conditional `Z_Free` on `g_levelData+0x5F0`: Attract Mode's
  *    own init (game/LevelStateAttractMode.c) never allocates anything at
  *    that offset (it never calls `LoadDvdAssetEntry`/streams a DVD asset
  *    the way Champion's init does - see that file's own top comment), so
@@ -3054,7 +3054,7 @@ void ExitLevelStateAttractMode(void) {
     fn_8006D49C(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
-        GameHeapFree(*(void **) (ctx + 0x7B0));
+        Z_Free(*(void **) (ctx + 0x7B0));
     }
     if (*(void **) (ctx + 0x480) != NULL) {
         FreeIndexedElementArray(*(void **) (ctx + 0x480));
@@ -3075,7 +3075,7 @@ void ExitLevelStateAttractMode(void) {
         StopAmbientTrack(j);
     }
 
-    GameHeapFree(ctx);
+    Z_Free(ctx);
     g_levelData = NULL;
     g_textClearColor = 0;
 }
@@ -3177,7 +3177,7 @@ void InitLevelStateAttractMode(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx = (u8 *) GameHeapAlloc(0x86B0);
+    ctx = (u8 *) Z_Malloc(0x86B0);
     g_levelData = ctx;
     memset(ctx, 0, 0x86B0);
 

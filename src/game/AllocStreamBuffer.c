@@ -8,13 +8,13 @@
  * @note Size: 0x44
  * @note Match: 100% (fuzzy)
  *
- * Allocates and zeroes a 0x3008-byte buffer via GameHeapAlloc+memset,
+ * Allocates and zeroes a 0x3008-byte buffer via Z_Malloc+memset,
  * returning NULL on allocation failure without touching memset.
  */
 void *AllocStreamBuffer(void) {
     void *buffer;
 
-    buffer = GameHeapAlloc(0x3008);
+    buffer = Z_Malloc(0x3008);
     if (buffer != NULL) {
         memset(buffer, 0, 0x3008);
     }

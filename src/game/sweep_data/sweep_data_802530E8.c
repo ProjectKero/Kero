@@ -6863,7 +6863,7 @@ struct {
    shifts the sum back by exactly one slot - algebraically this can only
    land on a `langSlotPtr[k]` word when `arg1 == k+2`) and stores the raw
    pointer, undereferenced, into offset 0x8 of a freshly
-   GameHeapAlloc'd 0x334-byte buffer (further consumer not chased - out of
+   Z_Malloc'd 0x334-byte buffer (further consumer not chased - out of
    scope here). All 3 real call sites of CreateTextWindow
    (game/GetGlobalStateField.c:219, and two not-yet-decompiled sites at
    0x80045100 and 0x800C5F58) pass `GetLanguage()` as that `arg1` -

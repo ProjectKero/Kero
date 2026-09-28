@@ -66,6 +66,6 @@ void FreeOctreeRoot(OctreeRoot *root) {
             root->node.max.y = negMax;
             root->node.max.z = negMax;
         }
-        GameHeapFree(root);
+        Z_Free(root);
     }
 }

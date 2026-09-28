@@ -11,7 +11,7 @@
  * Generic "(re)allocate ctx's extra data buffer" helper: frees any
  * existing buffer at ctx+0x74 first (unless ctx+0x10's top bit
  * 0x80000000 is set, a "borrowed, don't free" flag), then allocates a
- * fresh `size`-byte buffer via GameHeapAlloc, zeroes it, stores it
+ * fresh `size`-byte buffer via Z_Malloc, zeroes it, stores it
  * back at ctx+0x74, and updates ctx+0x10's low 31 bits to `flags`
  * (clearing the borrowed-flag bit in the process). Returns the new
  * buffer.
@@ -20,10 +20,10 @@ void *AllocExtraBuffer(void *ctx, s32 size, s32 flags) {
     void *old = *(void **) ((u8 *) ctx + 0x74);
 
     if (old != NULL && (*(u32 *) ((u8 *) ctx + 0x10) & 0x80000000) == 0) {
-        GameHeapFree(old);
+        Z_Free(old);
     }
 
-    *(void **) ((u8 *) ctx + 0x74) = GameHeapAlloc(size);
+    *(void **) ((u8 *) ctx + 0x74) = Z_Malloc(size);
     memset(*(void **) ((u8 *) ctx + 0x74), 0, size);
 
     *(u32 *) ((u8 *) ctx + 0x10) = (*(u32 *) ((u8 *) ctx + 0x10) & 0x7FFFFFFF) | (u32) flags;

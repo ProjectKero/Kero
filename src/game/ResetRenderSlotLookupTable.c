@@ -24,7 +24,7 @@
  *
  * Clears `table`'s own +4 field, then for each of the 16 bucket indices:
  * walks the +8 (fast) bucket's singly-linked node chain (next pointer at
- * node+0), freeing each node's own +8 sub-object via GameHeapFree if
+ * node+0), freeing each node's own +8 sub-object via Z_Free if
  * non-NULL, then nulls that bucket head; then walks the +0x48 (slow)
  * bucket's chain the same way, but ALSO calls
  * `FreeAnimSkeleton(&node->body.skeleton)` on every node
@@ -68,7 +68,7 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
 
         for (node = table->linkBuckets[i]; node != NULL; node = node->next) {
             if (node->data != NULL) {
-                GameHeapFree(node->data);
+                Z_Free(node->data);
             }
         }
         table->linkBuckets[i] = NULL;
@@ -76,7 +76,7 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
         for (node = table->recordBuckets[i]; node != NULL; node = node->next) {
             FreeAnimSkeleton(&node->body.skeleton);
             if (node->data != NULL) {
-                GameHeapFree(node->data);
+                Z_Free(node->data);
             }
         }
         table->recordBuckets[i] = NULL;

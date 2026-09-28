@@ -6,7 +6,7 @@
 void DrawBoundTextureQuad(void *ctx);
 s32 GetEndingStateByte(void);
 
-/* The ending-state blob pointer: a 0x70-byte GameHeapAlloc'd blob zeroed
+/* The ending-state blob pointer: a 0x70-byte Z_Malloc'd blob zeroed
  * by InitEndingState, freed and NULLed by ExitEndingState. */
 extern void *lbl_8029C170;
 

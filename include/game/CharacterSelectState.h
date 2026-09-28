@@ -24,7 +24,7 @@ typedef struct CharacterSelectSlot {
 
 /* Real per-frame state for GAME_STATE_CHARACTER_SELECT (14) - see
  * include/game/GameState.h's own enum comment for the full 13->14->19->20
- * VS-mode chain evidence. Allocated (GameHeapAlloc(0x230), zeroed) by
+ * VS-mode chain evidence. Allocated (Z_Malloc(0x230), zeroed) by
  * InitCharacterSelectState and pointed to by `g_selectScreenState`
  * (include/game/SelectScreenState.h).
  * Only fields touched by Init/Update/Exit are named here; most of the
@@ -53,7 +53,7 @@ typedef struct CharacterSelectState {
     TextureCacheEntry texCacheEntry178; /* 0x178: the confirm-panel texture, also the help popup's resourceSlot */
     u8 pad184[0x1A8 - 0x184]; /* 0x184: unconfirmed */
     void *dvdAssetEntry; /* 0x1A8: LoadDvdAssetEntry's own returned decompressed-asset pointer, cached for later use/teardown */
-    u8 pad1AC[0x230 - 0x1AC]; /* 0x1AC: unconfirmed - real struct is confirmed 0x230 bytes total via InitCharacterSelectState's own GameHeapAlloc(0x230) call */
+    u8 pad1AC[0x230 - 0x1AC]; /* 0x1AC: unconfirmed - real struct is confirmed 0x230 bytes total via InitCharacterSelectState's own Z_Malloc(0x230) call */
 } CharacterSelectState;
 
 /* GAME_STATE_CHARACTER_SELECT (14)'s real init/update/exit - see

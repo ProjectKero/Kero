@@ -13,7 +13,7 @@
 
 /* Shared pooled 0.0f/1.0f constants (same real .sdata2 address, confirmed
  * via disasm's own kMtxZero@sda21/kMtxOne@sda21 symbol names) - used by
- * fn_801421E8/fn_80142330 above and AxisAngleToMtx44/InverseAffineMtx44 below. */
+ * RotZXYToMtx44/RotYXZToMtx44 above and AxisAngleToMtx44/InverseAffineMtx44 below. */
 extern const f32 kMtxOne;
 extern const f32 kMtxZero;
 
@@ -124,49 +124,22 @@ void *RotXToMtx44(Mtx44 dst, f32 angle) {
 /**
  * @note Address: 0x801421E8
  * @note Size: 0x148
- * @note Match: 95.35% (fuzzy)
  *
- * A full 3-angle combined-rotation matrix builder: computes sin/cos of
- * all 3 angles via SinCosPoly, then fills all 9 cells of the rotation
- * submatrix from products of those 6 values (a standard 3-axis Euler
- * composition), padding the 4th row/column with the affine identity
- * ([0,0,0,1], via kMtxZero/kMtxOne - the same shared pooled constants
- * AxisAngleToMtx44.c already uses, confirmed via disasm's own
- * `kMtxZero@sda21`/`kMtxOne@sda21` symbol names). Does NOT start from
- * Mtx44Identity like its single/2-angle siblings above - every cell is
- * written directly. Retail-contiguous with fn_80142330 immediately
- * below (a twin with a different sign/rotation-order convention - both
- * found while chasing game/ShopMenuGrid.c's own undecompiled callees).
- * Called from game/ActorEventHandlerCluster_80028138.c.
+ * Builds the rotation matrix that turns by `zAngle` about Z, then
+ * `xAngle` about X, then `yAngle` about Y (row vectors: RotZ * RotX *
+ * RotY), with a zero translation.
  *
- * NonMatching: real formula/signature/field mapping confirmed (every
- * cell's value matches retail's operand order once shared products are
- * named to match retail's own reuse - see the s2s3/c2s3/c2c3/s2c3/
- * negC2s3/negS2c3 temps below).
- *
- * 2026-09-10: 56 -> 49 real diffs. Retail's real SinCosPoly stack-slot
- * order is COS-then-SIN per angle (`&cN` gets the lower address, `&sN`
- * the higher one) even though the call itself is still `SinCosPoly(&sN,
- * &cN, angleN)` - declaring the locals as `f32 c1, s1, c2, s2, c3, s3;`
- * instead of `s1, c1, ...` reproduces retail's exact stack layout with
- * zero logic change, closing the whole SinCosPoly-call block and most
- * of the downstream multiply chain. Remaining gap is the mult/load
- * scheduling in the 9-cell fill: tried matching retail's exact
- * statement order for the zero/one loads interleaved among the product
- * temps (see disasm) - zero effect, MWCC's own scheduler doesn't follow
- * source statement order here once there's no data dependency forcing
- * it. A register/stack-slot tie-break in that section, not chased
- * further this pass.
+ * NonMatching: register numbering only (float registers in the 9-cell fill).
  */
-void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
+void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     f32 c1, s1, c2, s2, c3, s3;
     f32 s2s3, c2s3, c2c3, s2c3;
     f32 negC2s3, negS2c3;
     f32 zero, one;
 
-    SinCosPoly(&s1, &c1, angle1);
-    SinCosPoly(&s2, &c2, angle2);
-    SinCosPoly(&s3, &c3, angle3);
+    SinCosPoly(&s1, &c1, xAngle);
+    SinCosPoly(&s2, &c2, yAngle);
+    SinCosPoly(&s3, &c3, zAngle);
 
     s2s3 = s2 * s3;
     c2s3 = c2 * s3;
@@ -201,36 +174,21 @@ void *fn_801421E8(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
 /**
  * @note Address: 0x80142330
  * @note Size: 0x144
- * @note Match: 95.42% (fuzzy)
  *
- * Sibling of fn_801421E8 above (retail-contiguous, immediately
- * following it): the same 3-angle combined-rotation matrix shape, but
- * with a different sign/axis-order convention in 4 of the 9 rotation
- * cells (dst[0][0]/[0][1]/[2][0]/[2][1] use the opposite sign
- * combination - a different Euler rotation-order convention than
- * fn_801421E8, not yet identified as a named convention). Confirmed
- * via its own disasm (build/GKREB2/asm/auto_01_801421E8_text.s) -
- * m2c can't attribute the 3rd float parameter correctly since it's
- * read directly from the incoming `f3` register with no store to the
- * stack first; the real signature is `(dst, angle1, angle2, angle3)`
- * matching game/ShopMenuGrid.c's own call site
- * `fn_80142330(tmp2, lbl_8029DD4C, lbl_8029DCE4, lbl_8029DCE4)`.
+ * Builds the rotation matrix that turns by `yAngle` about Y, then
+ * `xAngle` about X, then `zAngle` about Z (row vectors: RotY * RotX *
+ * RotZ), with a zero translation.
  *
- * NonMatching. 2026-09-10: 55 -> 48 real diffs via the same
- * cos-before-sin local-declaration-order fix as fn_801421E8 above (same
- * real SinCosPoly stack-slot layout, same call-argument order) - see
- * that function's own comment for the full account. Remaining gap is
- * the same class of mult/load scheduling tie in the 9-cell fill, not
- * chased further this pass.
+ * NonMatching: register numbering only (float registers in the 9-cell fill).
  */
-void *fn_80142330(Mtx44 dst, f32 angle1, f32 angle2, f32 angle3) {
+void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     f32 c1, s1, c2, s2, c3, s3;
     f32 s2s3, c2s3, c2c3, s2c3;
     f32 zero, one;
 
-    SinCosPoly(&s1, &c1, angle1);
-    SinCosPoly(&s2, &c2, angle2);
-    SinCosPoly(&s3, &c3, angle3);
+    SinCosPoly(&s1, &c1, xAngle);
+    SinCosPoly(&s2, &c2, yAngle);
+    SinCosPoly(&s3, &c3, zAngle);
 
     s2s3 = s2 * s3;
     c2s3 = c2 * s3;

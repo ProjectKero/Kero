@@ -717,7 +717,7 @@ void fn_800BAF78(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(s32 *) ((u8 *) arg0 + 0x74) = arg1;
     *(s32 *) ((u8 *) arg0 + 0x6C) = arg2;
     if (arg2 & 2) {
-        *(s32 *) ((u8 *) arg0 + 0x70) = (s32) GameHeapAlloc(arg3);
+        *(s32 *) ((u8 *) arg0 + 0x70) = (s32) Z_Malloc(arg3);
     } else {
         *(s32 *) ((u8 *) arg0 + 0x70) = arg3;
     }
@@ -728,12 +728,12 @@ void fn_800BAF78(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 static inline void ReleaseWidgetRecord(WidgetRecord *record) {
     g_widgetRecordManager->activeMask &= ~(1 << record->slotIndex);
     if (record->glyphs != NULL) {
-        GameHeapFree(record->glyphs);
+        Z_Free(record->glyphs);
         record->glyphs = NULL;
     }
     if (record->buffer2 != NULL) {
         if (record->flags2 & 1) {
-            GameHeapFree(record->buffer2);
+            Z_Free(record->buffer2);
         }
         record->buffer2 = NULL;
     }
@@ -788,7 +788,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  *
  * NonMatching, 8/92 insns: a pure register-renaming tiebreak around
  * `maskedCols`/`cols2`/`cellCount`/`bufSize` (retail keeps a different
- * subset live across the `GetFontAtlas`/`GameHeapAlloc` calls). Tried
+ * subset live across the `GetFontAtlas`/`Z_Malloc` calls). Tried
  * moving the `y`-field store earlier (right after `x`, before the
  * `maskedCols`/`cols2` computations) - zero effect on the compiled
  * bytes either way, so not landed (kept the more readable field-order-
@@ -866,7 +866,7 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             record->slotIndex = i;
             record->z = 1.0f;
 
-            record->glyphs = GameHeapAlloc(bufSize);
+            record->glyphs = Z_Malloc(bufSize);
             memset(record->glyphs, 0, bufSize);
 
             record->cellCount = cellCount;
@@ -1108,7 +1108,7 @@ static inline void FreeWidgetRecordManager(void) {
 
     if (mgr != NULL) {
         FreeAllWidgetRecords();
-        GameHeapFree(mgr);
+        Z_Free(mgr);
         g_widgetRecordManager = NULL;
     }
 }
@@ -1131,7 +1131,7 @@ WidgetRecordManager *ResetResourceRecordManager(s32 count) {
         FreeWidgetRecordManager();
     }
 
-    result = GameHeapAlloc(size = count * sizeof(WidgetRecord) + offsetof(WidgetRecordManager, records));
+    result = Z_Malloc(size = count * sizeof(WidgetRecord) + offsetof(WidgetRecordManager, records));
     if (result != NULL) {
         memset(result, 0, size);
         result->count = count;

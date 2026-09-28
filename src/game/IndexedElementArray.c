@@ -38,7 +38,7 @@ s32 ShrinkIndexedElementArray(IndexedElementArray *array) {
     count = array->count;
     if (count < array->capacity) {
         if (count == 0) {
-            GameHeapFree(array->data);
+            Z_Free(array->data);
             array->data = NULL;
             return 1;
         }
@@ -74,7 +74,7 @@ s32 GrowIndexedElementArray(IndexedElementArray *array, u32 count) {
             if (array->data != NULL) {
                 data = Z_Realloc(array->data, newCapacity * array->stride);
             } else {
-                data = GameHeapAlloc(newCapacity * array->stride);
+                data = Z_Malloc(newCapacity * array->stride);
             }
             if (data == NULL) {
                 return 0;
@@ -120,7 +120,7 @@ void *PushIndexedElement(IndexedElementArray *array) {
         if (array->data != NULL) {
             data = Z_Realloc(array->data, capacity * array->stride);
         } else {
-            data = GameHeapAlloc(capacity * array->stride);
+            data = Z_Malloc(capacity * array->stride);
         }
         if (data == NULL) {
             return NULL;
@@ -153,9 +153,9 @@ void *GetIndexedElement(IndexedElementArray *array, u32 index) {
  */
 void FreeIndexedElementArray(IndexedElementArray *array) {
     if (array->data != NULL) {
-        GameHeapFree(array->data);
+        Z_Free(array->data);
     }
-    GameHeapFree(array);
+    Z_Free(array);
 }
 
 /* Replaces `data` with room for exactly `initialCapacity` elements. */
@@ -164,11 +164,11 @@ inline BOOL ResetIndexedElementCapacity(IndexedElementArray *array) {
         return TRUE;
     }
     if (array->data != NULL) {
-        GameHeapFree(array->data);
+        Z_Free(array->data);
     }
     array->capacity = 0;
     if (array->initialCapacity != 0) {
-        array->data = GameHeapAlloc(array->stride * array->initialCapacity);
+        array->data = Z_Malloc(array->stride * array->initialCapacity);
         if (array->data == NULL) {
             return FALSE;
         }
@@ -189,7 +189,7 @@ inline BOOL ResetIndexedElementCapacity(IndexedElementArray *array) {
  * fails.
  */
 IndexedElementArray *CreateIndexedElementArray(u32 stride, u32 initialCapacity, u32 growBy) {
-    IndexedElementArray *array = GameHeapAlloc(sizeof(IndexedElementArray));
+    IndexedElementArray *array = Z_Malloc(sizeof(IndexedElementArray));
 
     if (array != NULL) {
         memset(array, 0, sizeof(IndexedElementArray));
@@ -198,7 +198,7 @@ IndexedElementArray *CreateIndexedElementArray(u32 stride, u32 initialCapacity, 
         array->growBy = growBy;
         array->count = 0;
         if (!ResetIndexedElementCapacity(array)) {
-            GameHeapFree(array);
+            Z_Free(array);
             array = NULL;
         }
     }

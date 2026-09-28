@@ -36,7 +36,7 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
  * 1) `ctx+0x3e4` (a Vec6-ish sub-object): `SetVec3` to a fixed
  *    (0.0, 0.5, -1.4) position, then 9 more floats forming what looks
  *    like 3 "no skew" default rows (1,0,0,0 / 1,0,0,0 / 1,...), then
- *    `fn_80142330` (game/BuildRotationMatrices.c's own combined-
+ *    `RotYXZToMtx44` (game/BuildRotationMatrices.c's own combined-
  *    rotation builder) into a local Mtx44, with a fixed 0/pi angle
  *    pair - real purpose of the local matrix (never stored back into
  *    `ctx`) unconfirmed.
@@ -112,7 +112,7 @@ void fn_8006E440(void *node, s32 mode) {
     *(f32 *) (a + 0x28) = 0.0f;
     *(f32 *) (a + 0x2c) = 1.0f;
     *(u8 *) (a + 0x2f0) = 0;
-    fn_80142330(rotate, -0.5f, 3.1415927f, 0.0f);
+    RotYXZToMtx44(rotate, -0.5f, 3.1415927f, 0.0f);
 
     for (i = 0; i < 15; i++) {
         u8 *rec = ctx + 0x3e4 + i * 0x338;

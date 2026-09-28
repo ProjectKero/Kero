@@ -38,15 +38,15 @@ s32 PlayAmbientTrack(s32 channel, s32 trackIndex) {
     g_ambientSoundChannelState[channel].loadedTrackId = track->id;
 
     /* Holds 4MB of heap free for the duration of the read. */
-    scratch = GameHeapAlloc(0x400000);
+    scratch = Z_Malloc(0x400000);
     data = OpenAndReadDvdAudioStream(&track->path, &loadedSize);
-    GameHeapFree(scratch);
+    Z_Free(scratch);
 
     if (data != NULL) {
         u8 *compressed = data;
 
         data = DecompressLzBuffer(compressed, loadedSize, &loadedSize);
-        GameHeapFree(compressed);
+        Z_Free(compressed);
     }
 
     if (data != NULL) {

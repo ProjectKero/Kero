@@ -45,7 +45,7 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     skeleton->boneCount = data->boneCount;
 
     count = skeleton->boneCount;
-    bones = GameHeapAlloc(count * sizeof(AnimBone));
+    bones = Z_Malloc(count * sizeof(AnimBone));
     if (bones != NULL) {
         AnimBone *bone;
 
@@ -58,7 +58,7 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     skeleton->bones = bones;
 
     count = skeleton->boneCount * skeleton->animCount;
-    tracks = GameHeapAlloc(count * sizeof(AnimBoneTrack));
+    tracks = Z_Malloc(count * sizeof(AnimBoneTrack));
     if (tracks != NULL) {
         AnimBoneTrack *track;
 
@@ -269,11 +269,11 @@ void FreeAnimSkeleton(AnimSkeleton *skeleton) {
             bone->children = NULL;
             bone->tracks = NULL;
         }
-        GameHeapFree(skeleton->bones);
+        Z_Free(skeleton->bones);
     }
 
     if (skeleton->tracks != NULL) {
-        GameHeapFree(skeleton->tracks);
+        Z_Free(skeleton->tracks);
         skeleton->tracks = NULL;
     }
 

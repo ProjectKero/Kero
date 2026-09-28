@@ -115,7 +115,7 @@ void DrawTimedShapePrimitive(CollisionNode *node, ShapePrimitive *prim, f32 time
         s32 k;
 
         if (anim->noisyUVs == NULL) {
-            anim->noisyUVs = GameHeapAlloc(size);
+            anim->noisyUVs = Z_Malloc(size);
         }
         dst = anim->noisyUVs;
         if (dst == NULL) {

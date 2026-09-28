@@ -275,7 +275,7 @@ void SetTypewriterTextString(TypewriterText *tw, const char *text) {
  */
 void DestroyTypewriterText(TypewriterText *tw) {
     if (tw != NULL) {
-        GameHeapFree(tw);
+        Z_Free(tw);
     }
 }
 
@@ -292,7 +292,7 @@ TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
     TypewriterText *tw;
 
     size = maxGlyphs * 0x14 + 0x30;
-    tw = GameHeapAlloc(size);
+    tw = Z_Malloc(size);
     if (tw != NULL) {
         memset(tw, 0, size);
         *(u32 *) &tw->color = 0xFFFFFF00;

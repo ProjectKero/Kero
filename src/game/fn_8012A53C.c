@@ -18,7 +18,7 @@ void ResetShapeTable(ShapeTable *table) {
         ShapeRecord *shape = table->entries[i].shape;
 
         if (shape->flags & SHAPE_RECORD_HEAP_OWNED) {
-            GameHeapFree(shape);
+            Z_Free(shape);
         }
 
         table->entries[i].shape = NULL;

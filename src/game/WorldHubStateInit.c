@@ -125,7 +125,7 @@ void InitWorldHubState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    state = (WorldHubState *) GameHeapAlloc(sizeof(WorldHubState));
+    state = (WorldHubState *) Z_Malloc(sizeof(WorldHubState));
     g_selectScreenState.courseSelect = state;
     memset(state, 0, sizeof(WorldHubState));
     state->phase = 0;

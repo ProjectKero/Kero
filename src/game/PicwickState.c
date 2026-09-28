@@ -45,7 +45,7 @@ void ExitPicwickState(void) {
 
     fn_8013FC14(g_padRumbleChannels, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
-    GameHeapFree(g_picwickState);
+    Z_Free(g_picwickState);
 
     g_picwickState = 0;
 
@@ -160,7 +160,7 @@ void ExitPicwickState(void) {
  * loop's own real blocker (already known not to respond to the same
  * lever) was not re-tried. fuzzy_match_percent 63.61% -> 65.86% this
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
- * alone. All function calls (GameHeapAlloc/memset/FadeUpPicwickOverlay x3/
+ * alone. All function calls (Z_Malloc/memset/FadeUpPicwickOverlay x3/
  * ResetScene/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
  * SetSyncDvdRead/SetVec3/UpdateSceneViewProjection/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/SetAmbientSoundChannel) cross-checked call-count-exact
@@ -313,7 +313,7 @@ void InitPicwickState(void) {
     scene = g_scene;
     saveSlot = g_currentSaveSlot;
 
-    state = GameHeapAlloc(0x7F4);
+    state = Z_Malloc(0x7F4);
     g_picwickState = state;
     memset(state, 0, 0x7F4);
 

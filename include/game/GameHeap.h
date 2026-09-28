@@ -5,8 +5,8 @@
 #include <dolphin/os.h>
 
 /* Free-block header for the game's custom heap allocator. size/flag/magic/
- * prev/next offsets confirmed via disasm of both GameHeapAlloc and
- * InitGameHeap; the struct's total size (0x20) and the padding past `next`
+ * prev/next offsets confirmed via disasm of both Z_Malloc and
+ * Z_Init; the struct's total size (0x20) and the padding past `next`
  * are inferred from neither function touching bytes past offset 0xc in
  * either embedded block, not independently confirmed byte-by-byte. */
 typedef struct GameHeapBlock {
@@ -27,7 +27,7 @@ typedef struct GameHeap {
     /* 0x40 */ GameHeapBlock firstBlock;
 } GameHeap;
 
-/* Fixed OSMutex instance shared by InitGameHeap and GameHeapAlloc - real
+/* Fixed OSMutex instance shared by Z_Init and Z_Malloc - real
  * address 0x80297590, size 0x18 (matches OSMutex exactly), confirmed via
  * disasm of both functions. Retail's own compiled reference to this global
  * is a bare lis/addi literal with no relocation at all (confirmed via
@@ -44,9 +44,9 @@ extern OSMutex g_gameHeapMutex;
  * unconfirmed). Holds the one live GameHeap instance. */
 extern GameHeap *g_gameHeap;
 
-void InitGameHeap(void);
-void *GameHeapAlloc(u32 size);
-void GameHeapFree(void *ptr); /* real: 8 real call sites all match the "GameHeapFree(ptr); ptr = 0;" idiom */
+void Z_Init(void);
+void *Z_Malloc(u32 size);
+void Z_Free(void *ptr); /* real: 8 real call sites all match the "Z_Free(ptr); ptr = 0;" idiom */
 void *Z_Realloc(void *ptr, s32 newSize); /* was fn_80127D5C, see game/Z_Realloc.c */
 
 #endif

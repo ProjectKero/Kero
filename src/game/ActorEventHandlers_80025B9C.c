@@ -2984,7 +2984,7 @@ void OpForwardIntAdd(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 441 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a
- * 3-Euler-angle rotation matrix via fn_801421E8 from
+ * 3-Euler-angle rotation matrix via RotZXYToMtx44 from
  * `stack[-3]`/`stack[-2]`/`stack[-1]` (Euler angles in degrees,
  * converted to radians), then scatters the resulting 3x3 rotation
  * submatrix into g_scene's own +0xC nested struct's own
@@ -2995,7 +2995,7 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
     AlignedMtx44 mtx;
     u8 *rot = (u8 *) g_scene->activeView;
 
-    fn_801421E8(mtx.m, 3.1415927f * listF[-3] / 180.0f, 3.1415927f * listF[-2] / 180.0f,
+    RotZXYToMtx44(mtx.m, 3.1415927f * listF[-3] / 180.0f, 3.1415927f * listF[-2] / 180.0f,
                 3.1415927f * listF[-1] / 180.0f);
 
     *(f32 *) (rot + 0xC) = mtx.m[0][0];

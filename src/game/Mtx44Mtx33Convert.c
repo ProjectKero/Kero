@@ -27,7 +27,7 @@ const f32 lbl_8029DE84 = 1.0f;
  *
  * Called from game/ShopMenuGrid.c's mode-6 camera-pan animation to
  * write a freshly-composed Mtx44 (built via `ConcatMtx44` from a
- * `Mtx33ToMtx44`-expanded base plus a `fn_80142330`-built rotation)
+ * `Mtx33ToMtx44`-expanded base plus a `RotYXZToMtx44`-built rotation)
  * back into the per-player ctx's own compact Mtx33 rotation cache
  * (`ctx+0x38`).
  *

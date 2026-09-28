@@ -553,7 +553,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * `g_levelData` - same teardown sequence (`ForwardToSetDebugFlagByte0x4`,
  * `ConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
  * `fn_800101E4`, `fn_8013FC1C`, `ReleaseObjectPoolNodes`,
- * `ResetScene`, the ambient-channel-7..4 sweep, `GameHeapFree`)
+ * `ResetScene`, the ambient-channel-7..4 sweep, `Z_Free`)
  * as Champion's own `ExitLevelState` and Attract Mode's own
  * `ExitLevelStateAttractMode`.
  *
@@ -668,7 +668,7 @@ void ExitLevelStateStrokePlay(void) {
     fn_8006D49C(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
-        GameHeapFree(*(void **) (ctx + 0x7B0));
+        Z_Free(*(void **) (ctx + 0x7B0));
     }
     if (*(void **) (ctx + 0x480) != NULL) {
         FreeIndexedElementArray(*(void **) (ctx + 0x480));
@@ -689,7 +689,7 @@ void ExitLevelStateStrokePlay(void) {
         StopAmbientTrack(j);
     }
 
-    GameHeapFree(ctx);
+    Z_Free(ctx);
     g_levelData = NULL;
 }
 
@@ -839,7 +839,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
  * the 2 `->0x44` field reads (WriteS16RecordFields/fn_80134D70's args) - reproduced
  * here via a local `scene` variable read at the same early point in
- * the function (before `GameHeapAlloc`), used at the same call sites,
+ * the function (before `Z_Malloc`), used at the same call sites,
  * leaving the 2 `->0x44` reads as raw `g_scene` reads. This closed
  * the large majority of the gap, but our compile still uses 1 more
  * callee-saved register than retail (r23-r31 vs r24-r31) and a bigger stack
@@ -864,7 +864,7 @@ void InitLevelStateStrokePlay(void) {
     lbl_8029C142 = 0;
     scene = g_scene;
 
-    ctx = (u8 *) GameHeapAlloc(0x86B0);
+    ctx = (u8 *) Z_Malloc(0x86B0);
     g_levelData = ctx;
     memset(ctx, 0, 0x86B0);
     ctx[0] = 0;

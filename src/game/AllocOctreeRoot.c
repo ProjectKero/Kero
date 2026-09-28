@@ -23,7 +23,7 @@ static inline void SplatVec(Vec *v, f32 value) {
  * when the heap is out of memory.
  */
 OctreeRoot *AllocOctreeRoot(void) {
-    OctreeRoot *root = GameHeapAlloc(sizeof(OctreeRoot));
+    OctreeRoot *root = Z_Malloc(sizeof(OctreeRoot));
 
     if (root != NULL) {
         memset(root, 0, sizeof(OctreeRoot));

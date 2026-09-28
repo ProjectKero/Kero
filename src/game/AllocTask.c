@@ -38,7 +38,7 @@ void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData
 
         for (index = 0; index < maxSlots; index++) {
             if (manager->tasks[index] == NULL) {
-                void *body = GameHeapAlloc(count * stride + 0x110);
+                void *body = Z_Malloc(count * stride + 0x110);
 
                 if (body != NULL) {
                     memset(body, 0, count * stride + 0x110);
@@ -89,7 +89,7 @@ void ResetTaskManager(void) {
 
         for (i = 0; i < manager->taskCount; i++) {
             if (manager->tasks[i] != NULL) {
-                GameHeapFree(manager->tasks[i]);
+                Z_Free(manager->tasks[i]);
                 manager->tasks[i] = NULL;
             }
         }

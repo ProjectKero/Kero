@@ -28,8 +28,8 @@
  * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
  * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
  * resets the scene; frees the state's own +0x34 field via
- * GameHeapFree if non-NULL (clearing it); frees the whole state blob
- * via GameHeapFree if non-NULL; clears the state pointer.
+ * Z_Free if non-NULL (clearing it); frees the whole state blob
+ * via Z_Free if non-NULL; clears the state pointer.
  */
 void ExitJpTitleState(void) {
     if (*(void **) ((u8 *) g_jpTitleState + 0x10) != NULL) {
@@ -40,11 +40,11 @@ void ExitJpTitleState(void) {
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
     if (*(void **) ((u8 *) g_jpTitleState + 0x34) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) g_jpTitleState + 0x34));
+        Z_Free(*(void **) ((u8 *) g_jpTitleState + 0x34));
         *(void **) ((u8 *) g_jpTitleState + 0x34) = NULL;
     }
     if (g_jpTitleState != NULL) {
-        GameHeapFree(g_jpTitleState);
+        Z_Free(g_jpTitleState);
     }
     g_jpTitleState = NULL;
 }

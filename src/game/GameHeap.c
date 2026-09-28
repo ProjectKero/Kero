@@ -158,7 +158,7 @@ void *Z_Realloc(void *ptr, s32 newSize) {
     }
 }
 
-/* ---- formerly game/GameHeapAlloc.c (same retail translation unit) ---- */
+/* ---- formerly game/Z_Malloc.c (same retail translation unit) ---- */
 
 /**
  * @note Address: 0x80128028
@@ -169,7 +169,7 @@ void *Z_Realloc(void *ptr, s32 newSize) {
  * 0x3A94): allocates `size` bytes rounded up to 32. Like ZMalloc, which
  * Z_Realloc inlines, it returns NULL without unlocking the heap when full.
  */
-void *GameHeapAlloc(u32 size) {
+void *Z_Malloc(u32 size) {
     s32 extra;
     GameHeapBlock *start;
     GameHeapBlock *rover;
@@ -214,14 +214,14 @@ void *GameHeapAlloc(u32 size) {
     return (u8 *) base + sizeof(GameHeapBlock);
 }
 
-/* ---- formerly game/GameHeapFree.c (same retail translation unit) ---- */
+/* ---- formerly game/Z_Free.c (same retail translation unit) ---- */
 
 /**
  * @note Address: 0x80128134
  * @note Size: 0xF8
  * @note Match: 100% (fuzzy)
  *
- * Real name: GameHeapFree, though real retail source calls it Z_Free
+ * Real name: Z_Free, though real retail source calls it Z_Free
  * (per the embedded corruption string "Z_Free: freed a pointer (%08X)
  * without ZONEID\n"). `ptr` is an existing live allocation's data
  * pointer, so `block = ptr - 0x20` is its GameHeapBlock header. If
@@ -233,7 +233,7 @@ void *GameHeapAlloc(u32 size) {
  * `next->flag == 0`, fixing up g_gameHeap->firstFreeBlock in either
  * case if the removed block used to be the free-list head.
  */
-void GameHeapFree(void *ptr) {
+void Z_Free(void *ptr) {
     ZFree(ptr);
 }
 
@@ -256,7 +256,7 @@ GameHeap *g_gameHeap;
  * non-negative byte count - this affects MWCC's compare-instruction
  * choice and must not be "corrected" to unsigned.
  */
-void InitGameHeap(void) {
+void Z_Init(void) {
     GameHeap *heap = (GameHeap *)OSGetArenaLo();
     void *arenaHi = OSGetArenaHi();
     s32 size = (u32)arenaHi - (u32)heap;

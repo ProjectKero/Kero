@@ -88,7 +88,7 @@ void PoolNodeReleaseHook(u8 *node) {
     case 0xC:
         if (actor->flags & 0x04000000) {
             if (*(void **) ((u8 *) actor->extraData + 0xC) != NULL) {
-                GameHeapFree(*(void **) ((u8 *) actor->extraData + 0xC));
+                Z_Free(*(void **) ((u8 *) actor->extraData + 0xC));
                 *(void **) ((u8 *) actor->extraData + 0xC) = NULL;
             }
         }
@@ -98,7 +98,7 @@ void PoolNodeReleaseHook(u8 *node) {
         ParsedBlobHeader *model = extraData->link;
 
         if (model->skeletonData[1] != NULL) {
-            GameHeapFree(model->skeletonData[1]);
+            Z_Free(model->skeletonData[1]);
             FreeAnimSkeleton(&model->skeletons[1]);
         }
         fn_8012C3E0(node);
@@ -129,7 +129,7 @@ void PoolNodeReleaseHook(u8 *node) {
 
         if (kind == 0x12 || kind == 0x13) {
             if (sub->subBuffer != NULL) {
-                GameHeapFree(sub->subBuffer);
+                Z_Free(sub->subBuffer);
             }
         }
         break;

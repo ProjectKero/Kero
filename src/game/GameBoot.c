@@ -187,9 +187,9 @@ void RunBootSequence(void) {
     FlushTextRingSegment1(&languageMenuTextureCache);
     FlushTextRingSegment2(&splashTextureCache);
 
-    saveBlob = GameHeapAlloc(0x800000);
-    cardState = GameHeapAlloc(sizeof(BootCardState));
-    GameHeapFree(saveBlob);
+    saveBlob = Z_Malloc(0x800000);
+    cardState = Z_Malloc(sizeof(BootCardState));
+    Z_Free(saveBlob);
     memset(cardState, 0, sizeof(BootCardState));
     ConfigurePadRepeatState(1, 0xF, 0x14, 0xF);
     cardState->languageMenu.cursor = -1;
@@ -332,7 +332,7 @@ void RunBootSequence(void) {
         }
     }
 
-    GameHeapFree(cardState);
+    Z_Free(cardState);
 }
 
 extern SaveSlotData* lbl_8029C03C;

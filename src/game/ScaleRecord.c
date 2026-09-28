@@ -1461,7 +1461,7 @@ block_54:
  */
 void ConditionalHeapFree2(void *ptr) {
     if (ptr != 0) {
-        GameHeapFree(ptr);
+        Z_Free(ptr);
     }
 }
 
@@ -1479,7 +1479,7 @@ void ConditionalHeapFree2(void *ptr) {
  * (game/LevelStateAttractMode.c/LevelStateStrokePlay.c/ResultsState.c).
  */
 ScaleRecord *AllocScaleRecord(void) {
-    ScaleRecord *record = (ScaleRecord *) GameHeapAlloc(sizeof(ScaleRecord));
+    ScaleRecord *record = (ScaleRecord *) Z_Malloc(sizeof(ScaleRecord));
 
     if (record != NULL) {
         memset(record, 0, sizeof(ScaleRecord));

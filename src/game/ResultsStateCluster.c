@@ -83,7 +83,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * @note Match: 92.39% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `update`. `ctx` is the results
- * screen's own GameHeapAlloc'd 0x14D8-byte context blob (see
+ * screen's own Z_Malloc'd 0x14D8-byte context blob (see
  * game/ResultsState.c's own `InitResultsState` for the allocation and
  * most of this struct's other confirmed fields) - held in the file-scope
  * global `g_resultsScreenContext` (already referenced by name, as a raw `void*`, by
@@ -525,11 +525,11 @@ void ExitResultsState(void) {
     ResetScene(g_scene);
 
     if (g_resultsScreenContext->awardTexBuffer != NULL) {
-        GameHeapFree(g_resultsScreenContext->awardTexBuffer);
+        Z_Free(g_resultsScreenContext->awardTexBuffer);
         g_resultsScreenContext->awardTexBuffer = NULL;
     }
 
-    GameHeapFree(g_resultsScreenContext);
+    Z_Free(g_resultsScreenContext);
     g_resultsScreenContext = NULL;
 }
 
@@ -625,7 +625,7 @@ void InitResultsState(void) {
     s32 layoutBase;
     s32 i;
 
-    g_resultsScreenContext = GameHeapAlloc(0x14D8);
+    g_resultsScreenContext = Z_Malloc(0x14D8);
     ctx = g_resultsScreenContext;
     memset(ctx, 0, sizeof(ResultsScreenContext));
     ctx->phase = 0;

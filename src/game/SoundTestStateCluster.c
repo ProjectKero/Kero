@@ -360,7 +360,7 @@ void ExitSoundTestState(void) {
 
     ResetScene(g_scene);
 
-    GameHeapFree(g_soundTestState);
+    Z_Free(g_soundTestState);
 
     g_soundTestState = NULL;
 
@@ -372,7 +372,7 @@ void ExitSoundTestState(void) {
  * @note Match: 92.18% (fuzzy)
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
- * zeroes this state's own 0x24-byte context (GameHeapAlloc, stored to
+ * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
  * g_soundTestState, freed by ExitSoundTestState above), resets the actor
  * manager/font atlases (same shared per-state-entry cleanup every other
  * landed Init*State function in this project does), then sets up a
@@ -393,7 +393,7 @@ void ExitSoundTestState(void) {
  * render-setup clusters) - not chased further.
  */
 void InitSoundTestState(void) {
-    SoundTestState *ctx = GameHeapAlloc(sizeof(SoundTestState));
+    SoundTestState *ctx = Z_Malloc(sizeof(SoundTestState));
     void *sub;
 
     memset(ctx, 0, sizeof(SoundTestState));

@@ -827,7 +827,7 @@ void ThpPlayerQuit(ThpPlayer *player) {
             AIRegisterDMACallback(player->oldAIDCallback);
         }
         OSRestoreInterrupts(interrupt);
-        GameHeapFree(player);
+        Z_Free(player);
         g_thpPlayer = NULL;
     }
 }
@@ -843,7 +843,7 @@ void ThpPlayerQuit(ThpPlayer *player) {
  */
 ThpPlayer *ThpPlayerInit(s32 audioSystem) {
     BOOL interrupt;
-    ThpPlayer *player = GameHeapAlloc(sizeof(ThpPlayer));
+    ThpPlayer *player = Z_Malloc(sizeof(ThpPlayer));
 
     if (player == NULL) {
         return NULL;
@@ -852,7 +852,7 @@ ThpPlayer *ThpPlayerInit(s32 audioSystem) {
     LCEnable();
     OSInitMessageQueue(&player->usedTextureSetQueue, player->usedTextureSetMessage, 3);
     if (THPInit() == FALSE) {
-        GameHeapFree(player);
+        Z_Free(player);
         return NULL;
     }
     interrupt = OSDisableInterrupts();
@@ -865,7 +865,7 @@ ThpPlayer *ThpPlayerInit(s32 audioSystem) {
     if (player->oldAIDCallback == NULL && player->audioSystem != 0) {
         AIRegisterDMACallback(NULL);
         OSRestoreInterrupts(interrupt);
-        GameHeapFree(player);
+        Z_Free(player);
         g_thpPlayer = NULL;
         return NULL;
     }

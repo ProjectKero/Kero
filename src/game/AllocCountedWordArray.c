@@ -8,11 +8,11 @@
  * @note Size: 0x64
  * @note Match: 100% (fuzzy)
  *
- * Allocates a `count*8+8`-byte buffer via GameHeapAlloc, zeroes it,
+ * Allocates a `count*8+8`-byte buffer via Z_Malloc, zeroes it,
  * and on success stores `count` at offset 0.
  */
 static inline s32 *AllocFromGameHeap(s32 size) {
-    return GameHeapAlloc(size);
+    return Z_Malloc(size);
 }
 
 s32 *AllocCountedWordArray(s32 count) {

@@ -115,7 +115,7 @@ void *fn_80137EA4(void *a) {
  * @note Match: 100.00% (fuzzy)
  *
  * Given a record `a` (halfword fields at +0/+2, a word at +4), frees
- * `a`'s own +4 pointer if set (GameHeapFree). If `b` is NULL, clears
+ * `a`'s own +4 pointer if set (Z_Free). If `b` is NULL, clears
  * `a`'s own +0/+2/+4 fields to 0. Otherwise, copies `b`'s own +4 word
  * (truncated to a halfword) into `a`'s own +0, and `b`'s own +0 word
  * (truncated to a halfword) into `a`'s own +2, then calls
@@ -129,7 +129,7 @@ void fn_80137F1C(void *a, void *b) {
     u8 *aB = (u8 *) a;
 
     if (*(u32 *) (aB + 4) != 0) {
-        GameHeapFree(*(void **) (aB + 4));
+        Z_Free(*(void **) (aB + 4));
     }
 
     if (b == NULL) {
@@ -161,7 +161,7 @@ void fn_80137FA0(void *a, void *b) {
     u8 *aB = (u8 *) a;
 
     if (*(u32 *) (aB + 0xc) != 0) {
-        GameHeapFree(*(void **) (aB + 0xc));
+        Z_Free(*(void **) (aB + 0xc));
     }
 
     if (b == NULL) {

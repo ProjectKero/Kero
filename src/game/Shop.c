@@ -363,8 +363,8 @@ void UpdateShopState(s32 arg) {
  * `fn_80069B20`/`fn_80069B6C` are now `Mtx44ToMtx33`/`Mtx33ToMtx44Alt`
  * (`Alt` because game/Mtx33ToMtx44.c already owns the plain name for a
  * different real function at a different address - see
- * game/Mtx44Mtx33Convert.c); `fn_80142330` is now decompiled alongside
- * its retail-contiguous twin `fn_801421E8` in game/BuildRotationMatrices.c;
+ * game/Mtx44Mtx33Convert.c); `RotYXZToMtx44` is now decompiled alongside
+ * its retail-contiguous twin `RotZXYToMtx44` in game/BuildRotationMatrices.c;
  * `TickChampionSceneFrame`/`fn_8006E3DC`/`fn_80026D7C`/`SwitchAnimChannel` all have real,
  * project-wide-confirmed signatures via their own shared headers.
  * `AdvanceAnimTimerAndEvaluate` remains only signature-confirmed (its own body depends on
@@ -777,7 +777,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             break;
         case SHOP_GRID_MODE_CAMERA_PAN:
             Mtx33ToMtx44Alt(tmp3.m, (u8 *) arg0 + 0x38);
-            fn_80142330(tmp2.m, -0.83775806f, 0.0f, 0.0f);
+            RotYXZToMtx44(tmp2.m, -0.83775806f, 0.0f, 0.0f);
             ConcatMtx44(tmp1.m, tmp3.m, tmp2.m);
             Mtx44ToMtx33(tmp1.m, (u8 *) arg0 + 0x38);
             M2C_FIELD(arg0, f32 *, 0x2F4) = M2C_FIELD(arg0, f32 *, 0x2F4) + 3.5f;
@@ -1624,7 +1624,7 @@ void InitShopState(void) {
     s32 i;
     u8 unlockStreak;
 
-    ctx = GameHeapAlloc(0x77C0);
+    ctx = Z_Malloc(0x77C0);
     lbl_8029C0D0 = ctx;
     memset(ctx, 0, 0x77C0);
 
@@ -1851,6 +1851,6 @@ void ExitShopState(void) {
     ClearPadSlotFlags(1U);
     ReleaseObjectPoolNodes(g_scene, (u8 *) lbl_8029C0D0 + 0x334);
     ResetScene(g_scene);
-    GameHeapFree(lbl_8029C0D0);
+    Z_Free(lbl_8029C0D0);
     lbl_8029C0D0 = 0;
 }

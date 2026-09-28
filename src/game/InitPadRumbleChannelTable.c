@@ -22,7 +22,7 @@
  * rumble motors - real boot-time pad-rumble subsystem init.
  */
 void *InitPadRumbleChannelTable(void) {
-    void *buf = GameHeapAlloc(0x250);
+    void *buf = Z_Malloc(0x250);
     u32 command[4];
 
     if (buf != NULL) {

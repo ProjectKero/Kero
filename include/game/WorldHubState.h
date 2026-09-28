@@ -11,7 +11,7 @@
 /* Real per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a
  * planet" world-select screen, confirmed via a real screenshot (a rotating
  * 3D "Ribbetopia" planet model with its name/description). Allocated
- * (GameHeapAlloc(0x230), zeroed) by InitWorldHubState and pointed
+ * (Z_Malloc(0x230), zeroed) by InitWorldHubState and pointed
  * to by the real global `g_selectScreenState` - the SAME global
  * GAME_STATE_CHARACTER_SELECT's own CharacterSelectState uses (the 2
  * states are never live at once, so they share one allocation slot).
@@ -116,7 +116,7 @@ typedef struct WorldHubState {
     u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; real semantic meaning (a digit string? a hole-count readout?) unconfirmed */
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */
     struct {
-        void *handle; /* freed via GameHeapFree if non-NULL, then cleared - Exit's own per-slot teardown loop */
+        void *handle; /* freed via Z_Free if non-NULL, then cleared - Exit's own per-slot teardown loop */
         u32 unk4;     /* companion word, real meaning unconfirmed - never independently read in Init/Update/Exit */
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
     s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTextTexture/MTRandomSmall/DrawTiledScrollBackground block) */

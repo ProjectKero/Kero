@@ -355,7 +355,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 switch (animState) {
                 case 1:
                     if (fn_80010B8C(child1) == 1) {
-                        M2C_FIELD(ctx, void **, 0x7B0) = GameHeapAlloc(0x1000U);
+                        M2C_FIELD(ctx, void **, 0x7B0) = Z_Malloc(0x1000U);
                         M2C_FIELD(ctx, u8 *, 0x802) = 0;
                         M2C_FIELD(ctx, u8 *, 0x800) = 0;
                         M2C_FIELD(ctx, void **, 0x294) = anim;

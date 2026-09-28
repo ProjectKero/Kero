@@ -15,7 +15,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * Every caller passes the scene's actor pool as `actorPool`, which is
  * never read: the node's own +0xC back-link names its pool. Unlinks `node` via UnlinkPoolNode, and if
  * its "in use" flag (+0x16) was set: calls the optional
- * g_poolNodeReleaseHook, frees `node`'s own +0x74 sub-object via GameHeapFree
+ * g_poolNodeReleaseHook, frees `node`'s own +0x74 sub-object via Z_Free
  * unless `node`'s +0x10 flags word has its top bit set, clears the +0x16
  * flag, then pushes `node` onto `node`'s own +0xC pool's freelist (head at
  * the pool's own +0xC, next-link at the freed node's own +0x1C) - a
@@ -45,7 +45,7 @@ void ReleasePoolNode(void *actorPool, void *node) {
         }
         if (*(void **) (n + 0x74) != NULL) {
             if ((*(u32 *) (n + 0x10) & 0x80000000) == 0) {
-                GameHeapFree(*(void **) (n + 0x74));
+                Z_Free(*(void **) (n + 0x74));
                 *(void **) (n + 0x74) = NULL;
             }
         }

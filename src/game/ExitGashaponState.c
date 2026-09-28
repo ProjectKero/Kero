@@ -20,7 +20,7 @@
  * +0x14 pool-node child (if any) via ReleasePoolNode, releases
  * the state's own +0x400 object-pool chain via
  * ReleaseObjectPoolNodes, resets the scene, frees the
- * whole state blob via GameHeapFree, and clears the state pointer.
+ * whole state blob via Z_Free, and clears the state pointer.
  */
 void ExitGashaponState(void) {
     void *child;
@@ -33,6 +33,6 @@ void ExitGashaponState(void) {
     }
     ReleaseObjectPoolNodes(g_scene, (u8 *) g_gashaponState + 0x400);
     ResetScene(g_scene);
-    GameHeapFree(g_gashaponState);
+    Z_Free(g_gashaponState);
     g_gashaponState = NULL;
 }

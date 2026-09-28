@@ -279,7 +279,7 @@ void InitPadTriggerPopupRecord(PadTriggerPopupRecord *record, PadTriggerPopupCal
     record->flags2 = flags2;
 
     if (flags2 & 2) {
-        record->data = GameHeapAlloc(dataSize);
+        record->data = Z_Malloc(dataSize);
         if (record->data != NULL) {
             memset(record->data, 0, dataSize);
             record->flags2 |= 1;
@@ -307,7 +307,7 @@ void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record) {
                 record->callback(record, 1, 0);
             }
             if (record->flags2 & 1) {
-                GameHeapFree(record->data);
+                Z_Free(record->data);
             }
             record->flags2 = 0;
             record->data = NULL;
@@ -380,7 +380,7 @@ void ReleaseAllPadTriggerPopupRecords(void) {
                     mgr->records[i].callback(&mgr->records[i], 1, 0);
                 }
                 if (mgr->records[i].flags2 & 1) {
-                    GameHeapFree(mgr->records[i].data);
+                    Z_Free(mgr->records[i].data);
                 }
                 mgr->records[i].flags2 = 0;
                 mgr->records[i].data = NULL;
@@ -482,7 +482,7 @@ static inline void ReleasePopupManagerRecords(PadTriggerPopupManager *mgr) {
                         record->callback(record, 1, 0);
                     }
                     if (record->flags2 & 1) {
-                        GameHeapFree(record->data);
+                        Z_Free(record->data);
                     }
                     record->flags2 = 0;
                     record->data = NULL;
@@ -496,7 +496,7 @@ static inline void ReleasePopupManagerRecords(PadTriggerPopupManager *mgr) {
 static inline void FreePopupManager(PadTriggerPopupManager *mgr) {
     if (mgr != NULL) {
         ReleasePopupManagerRecords(g_padTriggerPopupManager);
-        GameHeapFree(mgr);
+        Z_Free(mgr);
         g_padTriggerPopupManager = NULL;
     }
 }
@@ -518,7 +518,7 @@ PadTriggerPopupManager *ResetPadTriggerRecordManager(s32 count) {
     }
 
     size = count * sizeof(PadTriggerPopupRecord) + 4;
-    mgr = GameHeapAlloc(size);
+    mgr = Z_Malloc(size);
     if (mgr != NULL) {
         memset(mgr, 0, size);
         mgr->count = count;

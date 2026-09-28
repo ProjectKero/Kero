@@ -23,7 +23,7 @@ void ExitScorecardState(void) {
 
     ResetScene(g_scene);
 
-    GameHeapFree(lbl_8029C0F0);
+    Z_Free(lbl_8029C0F0);
 
     lbl_8029C0F0 = 0;
 

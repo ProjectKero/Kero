@@ -83,7 +83,7 @@ void InitLevelState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx = (u8 *) GameHeapAlloc(0x86B0);
+    ctx = (u8 *) Z_Malloc(0x86B0);
     g_levelData = ctx;
     memset(ctx, 0, 0x86B0);
 

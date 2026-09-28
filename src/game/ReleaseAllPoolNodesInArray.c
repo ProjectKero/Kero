@@ -13,7 +13,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * count at ctx+8) and, for each node whose +0x16 "in use" flag is set, runs
  * the same release logic as ReleasePoolNode's inner branch (see
  * game/ReleasePoolNode.c): calls the optional g_poolNodeReleaseHook, frees
- * the node's own +0x74 sub-object via GameHeapFree unless the node's +0x10
+ * the node's own +0x74 sub-object via Z_Free unless the node's +0x10
  * flags word has its top bit set, clears +0x16, pushes the node onto its own
  * +0xC pool's freelist - but WITHOUT UnlinkPoolNode's list-removal step and
  * WITHOUT ReleasePoolNode's "node has children" (+8) skip-check, since
@@ -61,7 +61,7 @@ void ReleaseAllPoolNodesInArray(void *ctx) {
             }
             if (*(void **) (node + 0x74) != NULL) {
                 if ((*(u32 *) (node + 0x10) & 0x80000000) == 0) {
-                    GameHeapFree(*(void **) (node + 0x74));
+                    Z_Free(*(void **) (node + 0x74));
                     *(void **) (node + 0x74) = NULL;
                 }
             }

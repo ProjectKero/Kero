@@ -16,7 +16,7 @@
  *
  * REAL ALLOCATION (ground truth, not inferred): game/FrontEndPhases.c's
  * `InitFrontEndState` (.text:0x80025A30, not yet ported to C)
- * calls `GameHeapAlloc(0x500)` (`li r3,0x500` / `bl GameHeapAlloc` at
+ * calls `Z_Malloc(0x500)` (`li r3,0x500` / `bl Z_Malloc` at
  * 0x80025A70/0x80025A74), stores the result into r31, sets `phase = 7`
  * (`li r0,7` / `stb r0,0(r31)`), then stores the pointer itself into
  * `g_frontEndState` (`stw r31,-0x7ba8(r13)`, i.e. r13-relative SDA addressing
@@ -27,8 +27,8 @@
  * (+0xA4) is non-NULL, calls `ReleasePadTriggerPopupRecord` on it (the SAME free function
  * game/FrontEnd.c's own dispatcher uses for the identical field);
  * if `titleCatBuffer` (+0x9C) or `unkA0Buffer` (+0xA0) are non-NULL, each is
- * passed to `GameHeapFree` and cleared to NULL; finally the whole block
- * itself is `GameHeapFree`'d and `g_frontEndState` is reset to NULL.
+ * passed to `Z_Free` and cleared to NULL; finally the whole block
+ * itself is `Z_Free`'d and `g_frontEndState` is reset to NULL.
  *
  * REAL SHAPE - one linear struct, NOT a tagged union: every offset checked
  * below was cross-referenced against every file that touches the shared
@@ -160,14 +160,14 @@ typedef struct FrontEndState {
                             * both times. */
     void *titleCatBuffer; /* 0x9C - the raw decompressed title%s.cat buffer
                             * pointer, stashed by FrontEndEntry
-                            * (NULL on a failed load) - freed via GameHeapFree
+                            * (NULL on a failed load) - freed via Z_Free
                             * and cleared to NULL by the front end's own exit
                             * function (.text:0x8002599C) if non-NULL. Not
                             * read back anywhere in currently-decompiled
                             * code. */
     void *unkA0Buffer;     /* 0xA0 - CONFIRMED (via the exit function's own
                             * disasm) to be a second independently
-                            * GameHeapAlloc'd/GameHeapFree'd buffer pointer,
+                            * Z_Malloc'd/Z_Free'd buffer pointer,
                             * freed identically to titleCatBuffer - but no
                             * currently-decompiled code writes it, so its
                             * real purpose/populator is still unconfirmed. */
@@ -199,8 +199,8 @@ typedef struct FrontEndState {
                             * that file's own `scratch` local). */
     u8 padEnd[0xC];       /* 0x4F4-0x4FF - trailing unclaimed bytes rounding
                             * this struct out to the CONFIRMED real
-                            * 0x500-byte GameHeapAlloc size above. */
-} FrontEndState; /* 0x500 bytes total - confirmed via the real GameHeapAlloc(0x500) call site, not inferred from field layout alone. */
+                            * 0x500-byte Z_Malloc size above. */
+} FrontEndState; /* 0x500 bytes total - confirmed via the real Z_Malloc(0x500) call site, not inferred from field layout alone. */
 
 /* The front-end state, allocated by InitFrontEndState and freed by ExitFrontEndState; NULL otherwise. */
 extern FrontEndState *g_frontEndState;

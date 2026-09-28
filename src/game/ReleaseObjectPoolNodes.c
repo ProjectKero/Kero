@@ -15,7 +15,7 @@
  * If `node`'s own +0x3C0 field (a pool node chain head) is non-NULL,
  * releases the whole chain via ReleasePoolNodeTree(g_scene's
  * own +0x48 field, ...) and clears it. `node`'s own +0x3C4/+0x3C8
- * fields, if non-NULL, are each freed directly via GameHeapFree and
+ * fields, if non-NULL, are each freed directly via Z_Free and
  * cleared. `scene` is a genuine dead argument - the real chain
  * owner is loaded fresh from the g_scene global instead.
  */
@@ -27,11 +27,11 @@ void ReleaseObjectPoolNodes(Scene *scene, void *node) {
         *(void **) (n + 0x3C0) = NULL;
     }
     if (*(void **) (n + 0x3C4) != NULL) {
-        GameHeapFree(*(void **) (n + 0x3C4));
+        Z_Free(*(void **) (n + 0x3C4));
         *(void **) (n + 0x3C4) = NULL;
     }
     if (*(void **) (n + 0x3C8) != NULL) {
-        GameHeapFree(*(void **) (n + 0x3C8));
+        Z_Free(*(void **) (n + 0x3C8));
         *(void **) (n + 0x3C8) = NULL;
     }
 }

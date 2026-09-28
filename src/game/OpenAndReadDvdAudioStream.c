@@ -59,7 +59,7 @@ void *OpenAndReadDvdAudioStream(char **path, s32 *out) {
     if (slot != NULL) {
         u32 limit = slot->limit;
 
-        buf = GameHeapAlloc(limit);
+        buf = Z_Malloc(limit);
         if (buf != NULL) {
             *out = ServiceLargeStreamBuffer(buf, 1, limit, slot);
         }
