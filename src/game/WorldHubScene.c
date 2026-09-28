@@ -74,12 +74,13 @@ extern const f32 lbl_8029D3D8; /* 2.0f */
  * @note Address: 0x80043EB4
  * @note Size: 0xE8
  *
- * World hub phase 9: plays movie `movieIndex` with its subtitles. When it
- * stops playing, or START is pressed on a movie already watched, closes
- * it, frees the subtitles, marks the movie watched in the save slot and
- * returns to the phase the hub came from.
+ * World hub phase 9, entered by PlayWorldHubMovie: plays movie
+ * `movieIndex` with its subtitles. When it stops playing, or START is
+ * pressed on a movie already watched, closes it, frees the subtitles,
+ * marks the movie watched in the save slot and returns to the phase the
+ * hub came from.
  */
-s32 UpdateCourseSelectMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
+s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
     UpdateMovieState(state->movie, dt);
     if (state->textWindow != NULL) {
         UpdateTextScrollTimer(state->textWindow, state->movie);
