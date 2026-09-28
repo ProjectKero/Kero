@@ -32,6 +32,8 @@
  * (retail uses plain lhz/addi, this compile lhzu), and one `li r3,7`
  * return site is tail-merged differently. */
 #include <dolphin/types.h>
+#include "game/GetCardWorkerResult.h"
+#include "game/GetConfigField0x44.h"
 #include "game/SaveSlotState.h"
 #include "game/SaveSlotSelectState.h"
 #include <string.h>
@@ -40,9 +42,6 @@
 #include "game/GetConfigFields0x38To0x64.h"
 #include "game/Crc32.h"
 
-s32 GetCardWorkerResult(void);
-s32 GetConfigField0x38(void);
-s32 GetConfigField0x44(void);
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
 extern char lbl_8014C88C[0xB];

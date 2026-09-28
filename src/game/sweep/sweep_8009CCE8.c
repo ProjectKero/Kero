@@ -26,13 +26,11 @@
  * All 3 config getters declared locally here (not via the shared header)
  * to avoid a redeclaration conflict with this one's own divergent type. */
 #include <dolphin/types.h>
+#include "game/GetCardWorkerResult.h"
+#include "game/GetConfigFields0x38To0x64.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/CardWorkerJobs.h"
 
-s32 GetCardWorkerResult(void);
-s32 GetConfigField0x38(void);
-s32 GetConfigFieldRatio0x34Over0x3C(void);
-s32 GetConfigField0x64(void);
 
 s32 fn_8009CCE8(SaveSlotSelectState *arg0) {
     s32 temp_r3;

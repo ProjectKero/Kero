@@ -32,7 +32,7 @@ s32 GetConfigField0x38(void) {
  * returning 0 instead of dividing by zero. No direct bl callers found -
  * likely function-pointer-table referenced, same as its siblings.
  */
-u32 GetConfigFieldRatio0x34Over0x3C(void) {
+s32 GetConfigFieldRatio0x34Over0x3C(void) {
     u32 divisor = g_cardWorkerState.sectorSize;
     if (divisor != 0) {
         return (u32) g_cardWorkerState.freeBytes / divisor;

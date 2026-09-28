@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GetConfigFields0x38To0x64.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/sweep_data/UpdateSaveCardWritePhase.h"
 #include "game/GameState.h"
@@ -6,13 +7,6 @@
 #include "game/GetCardWorkerResult.h"
 
 #include "game/CardWorkerJobs.h"
-s32 GetConfigField0x38(void);
-s32 GetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
-                                                  * but THIS call site's own `>= 4` comparison needs a signed
-                                                  * cmpwi to match retail - same per-call-site divergence
-                                                  * src/game/sweep/sweep_8009CCE8.c's own fn_8009CCE8 already
-                                                  * documents, kept local instead of using the shared header. */
-s32 GetConfigField0x64(void);
 
 /**
  * @note Address: 0x8009EBB4

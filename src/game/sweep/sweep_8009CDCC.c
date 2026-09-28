@@ -16,10 +16,10 @@
  * game/CardWorkerJobs.c), mounting the memory card into the CARD work
  * area embedded in the save-screen state. */
 #include <dolphin/types.h>
+#include "game/GetCardWorkerResult.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/CardWorkerJobs.h"
 
-s32 GetCardWorkerResult(void);
 
 s32 fn_8009CDCC(SaveSlotSelectState *arg0) {
     s32 temp_r3;

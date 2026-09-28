@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/GetConfigFields0x38To0x64.h"
+#include "game/GetConfigField0x44.h"
 #include "game/SaveSlotState.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/sweep_data/ValidateSaveRecordMagicChecksum.h"
@@ -10,13 +12,6 @@
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - the game's own title, used here as a save-record
                                          * validation magic string (see this file's own top comment). */
 
-s32 GetConfigField0x38(void); /* real def src/game/sweep/*.c reference only, no shared header project-wide */
-s32 GetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
-                                                  * but THIS call site's own `< 2` comparison needs a signed
-                                                  * cmpwi to match retail - same per-call-site divergence
-                                                  * src/game/sweep/sweep_8009CCE8.c's own fn_8009CCE8 already
-                                                  * documents, kept local instead of using the shared header. */
-s32 GetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shared header project-wide yet */
 
 #include "game/Crc32.h"
 #include "game/CardWorkerJobs.h"

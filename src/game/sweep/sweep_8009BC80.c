@@ -5,6 +5,7 @@
  * case 1 polls CARDProbeEx and GetPadTriggerPopupResult, cases 2 and 3
  * advance the state. */
 #include <dolphin/types.h>
+#include "game/GetCardWorkerResult.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextLinePair.h"
 #include <dolphin/card.h>
@@ -16,7 +17,6 @@
 #include "game/GameSettings.h"
 #include "game/GetLanguage.h"
 
-s32 GetCardWorkerResult(void);
 M2C_UNK fn_800BA768(void *);
 
 s32 fn_8009BC80(SaveSlotSelectState *arg0) {

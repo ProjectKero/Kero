@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 s32 GetConfigField0x38(void);
-u32 GetConfigFieldRatio0x34Over0x3C(void);
+s32 GetConfigFieldRatio0x34Over0x3C(void);
 s32 GetConfigField0x64(void);
 
 #endif

@@ -16,11 +16,11 @@
  * PrepareSaveCardFile and writes `cardStat`/`cardFile` with
  * SubmitCardWriteByNameJob (was fn_800AEC74). */
 #include <dolphin/types.h>
+#include "game/GetCardWorkerResult.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/PrepareSaveCardFile.h"
 
 
-s32 GetCardWorkerResult(void);
 #include "game/CardWorkerJobs.h"
 #include "main.h"
 
