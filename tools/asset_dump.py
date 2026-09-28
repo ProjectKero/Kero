@@ -328,14 +328,13 @@ def read_primitive(data, p):
     return positions, uvs, faces
 
 
-def shape_records(data):
-    """(index, offset, primitive offsets) for every ShapeRecord of a .db file's shape
-    section, skipping collision-only records (whose +0x20 is a face mesh)."""
-    count, off, _ = struct.unpack_from('>III', data, 0x0C)
-    if not count:
-        return
-    offsets = struct.unpack_from('>%dI' % (count + 1), data, off)
-    for index, s in enumerate(offsets[:-1]):
+def shape_records(data, count, offsets_at, base=0):
+    """(index, offset, primitive offsets) for each of `count` ShapeRecords
+    whose u32 offsets (from `base`) are at `offsets_at`, skipping
+    collision-only records (whose +0x20 is a face mesh)."""
+    offsets = struct.unpack_from('>%dI' % count, data, offsets_at)
+    for index, o in enumerate(offsets):
+        s = base + o
         flags, _, prim_count = struct.unpack_from('>BBH', data, s + 0x0C)
         if flags & 1:
             continue
@@ -379,12 +378,14 @@ def mtx_concat(a, b):
     return out
 
 
-def texture_bindings(data):
-    """Each texture binding's first texture index (-1 for none): the
-    DrawItemListDesc records of a .db file's +0x18/+0x1C section, a 0x20-byte
-    header with a u8 item count at +0x1E, then 0x28-byte DrawItemRecords
-    whose s16 +8 is a texture index. A ShapePrimitive's textureId picks one."""
-    count, off = struct.unpack_from('>II', data, 0x18)
+IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]]
+
+
+def texture_bindings(data, count, off):
+    """Each texture binding's first texture index (-1 for none): `count`
+    DrawItemListDesc records at `off`, a 0x20-byte header with a u8 item
+    count at +0x1E, then 0x28-byte DrawItemRecords whose s16 +8 is a texture
+    index. A ShapePrimitive's textureId picks one."""
     first = []
     for _ in range(count):
         n = data[off + 0x1E]
@@ -393,55 +394,82 @@ def texture_bindings(data):
     return first
 
 
-def models(names):
-    """Every .db file's course geometry to build/assets/obj/<file>.obj (one
-    object per placed node, its shape moved into course space; texcoord set 0 scaled from 1024 = 1.0), with a
-    <file>.mtl pointing each primitive's binding at its texture's PNG."""
+def course_model(data):
+    """A .db file's texture bindings and (object name, primitives, transform)
+    for every placed node. The bindings are at +0x18/+0x1C, the shape offset
+    table at +0x10 (+0x0C shapes)."""
+    bindings = texture_bindings(data, *struct.unpack_from('>II', data, 0x18))
+    count, off = struct.unpack_from('>II', data, 0x0C)
+    shapes = {index: prims for index, _, prims in shape_records(data, count, off)} if count else {}
+    parts = [('node%d_shape%d' % (node, shape), shapes[shape], m)
+             for node, shape, m in placed_nodes(data) if shape in shapes]
+    return bindings, parts
+
+
+def character_model(data):
+    """A .msf file's texture bindings and (object name, primitives, identity)
+    for every shape of its model blob (entry 0), in bind pose: the blob has
+    textures at +0/+4, bindings at +0xC/+0x10 and shapes at +0x18/+0x1C, all
+    offsets from the blob, as ParseResourceBlobAndComputeBounds reads it."""
+    base = struct.unpack_from('>I', data, 4)[0]
+    count, off = struct.unpack_from('>II', data, base + 0x0C)
+    bindings = texture_bindings(data, count, base + off)
+    count, off = struct.unpack_from('>II', data, base + 0x18)
+    parts = [('shape%d' % index, prims, IDENTITY)
+             for index, _, prims in shape_records(data, count, base + off, base)]
+    return bindings, parts
+
+
+def write_obj(name, data, bindings, parts, png_dir):
+    """build/assets/obj/<name>.obj and .mtl: one object per part, texcoord
+    set 0 scaled from 1024 = 1.0, each primitive's binding mapped to its
+    texture's PNG."""
     out_dir = os.path.join(ASSETS, 'obj')
     os.makedirs(out_dir, exist_ok=True)
+    pngs = sorted(os.listdir(os.path.join(PNG_DIR, png_dir))) if os.path.isdir(os.path.join(PNG_DIR, png_dir)) else []
+    materials = set()
+    lines, vbase, tbase, nfaces = ['mtllib %s.mtl' % name], 1, 1, 0
+    for obj, prims, m in parts:
+        lines.append('o ' + obj)
+        for p in prims:
+            try:
+                positions, uvs, faces = read_primitive(data, p)
+            except struct.error:
+                continue
+            for x, y, z in positions:
+                lines.append('v %.5f %.5f %.5f' % tuple(x * m[0][c] + y * m[1][c] + z * m[2][c] + m[3][c] for c in range(3)))
+            for uv in uvs:
+                lines.append('vt %.5f %.5f' % ((uv[0] / 1024.0, 1 - uv[1] / 1024.0) if uv else (0, 0)))
+            binding = struct.unpack_from('>H', data, p + 0x0E)[0]
+            tex = bindings[binding] if binding < len(bindings) else -1
+            materials.add(tex)
+            lines.append('usemtl tex%d' % tex)
+            for face in faces:
+                lines.append('f ' + ' '.join('%d/%d' % (vbase + v, tbase + (t if t is not None else 0)) for v, t in face))
+            vbase += len(positions)
+            tbase += len(uvs)
+            nfaces += len(faces)
+    if nfaces:
+        open(os.path.join(out_dir, name + '.obj'), 'w').write('\n'.join(lines) + '\n')
+        mtl = []
+        for tex in sorted(materials):
+            mtl.append('newmtl tex%d' % tex)
+            if 0 <= tex < len(pngs):
+                mtl.append('map_Kd ../png/%s/%s' % (png_dir, pngs[tex]))
+        open(os.path.join(out_dir, name + '.mtl'), 'w').write('\n'.join(mtl) + '\n')
+    print('%-20s %6d vertices %6d faces %4d objects' % (name, vbase - 1, nfaces, len(parts)))
+
+
+def models(names):
+    """Course geometry (.db, every node placed in course space) and
+    character models (.msf, bind pose) to build/assets/obj/<file>.obj."""
     for f in sorted(os.listdir(ASSETS)):
-        if not f.endswith('.db.bin') or (names and f[:-7] not in names):
+        name = f[:-7] if f.endswith('.db.bin') else f[:-8] if f.endswith('.msf.bin') else None
+        if name is None or (names and name not in names):
             continue
         data = open(os.path.join(ASSETS, f), 'rb').read()
-        bindings = texture_bindings(data)
-        png_dir = os.path.join(PNG_DIR, f[:-4])
-        pngs = sorted(os.listdir(png_dir)) if os.path.isdir(png_dir) else []
-        materials = set()
-        lines, vbase, tbase, nfaces = ['mtllib %s.mtl' % f[:-7]], 1, 1, 0
-        shapes = {index: prims for index, _, prims in shape_records(data)}
-        placed = set()
-        for node, shape, m in placed_nodes(data):
-            if shape not in shapes:
-                continue
-            placed.add(shape)
-            lines.append('o node%d_shape%d' % (node, shape))
-            for p in shapes[shape]:
-                try:
-                    positions, uvs, faces = read_primitive(data, p)
-                except struct.error:
-                    continue
-                for x, y, z in positions:
-                    lines.append('v %.5f %.5f %.5f' % tuple(x * m[0][c] + y * m[1][c] + z * m[2][c] + m[3][c] for c in range(3)))
-                for uv in uvs:
-                    lines.append('vt %.5f %.5f' % ((uv[0] / 1024.0, 1 - uv[1] / 1024.0) if uv else (0, 0)))
-                binding = struct.unpack_from('>H', data, p + 0x0E)[0]
-                tex = bindings[binding] if binding < len(bindings) else -1
-                materials.add(tex)
-                lines.append('usemtl tex%d' % tex)
-                for face in faces:
-                    lines.append('f ' + ' '.join('%d/%d' % (vbase + v, tbase + (t if t is not None else 0)) for v, t in face))
-                vbase += len(positions)
-                tbase += len(uvs)
-                nfaces += len(faces)
-        if nfaces:
-            open(os.path.join(out_dir, f[:-7] + '.obj'), 'w').write('\n'.join(lines) + '\n')
-            mtl = []
-            for tex in sorted(materials):
-                mtl.append('newmtl tex%d' % tex)
-                if 0 <= tex < len(pngs):
-                    mtl.append('map_Kd ../png/%s/%s' % (f[:-4], pngs[tex]))
-            open(os.path.join(out_dir, f[:-7] + '.mtl'), 'w').write('\n'.join(mtl) + '\n')
-        print('%-20s %6d vertices %6d faces  %d of %d shapes placed' % (f[:-7], vbase - 1, nfaces, len(placed), len(shapes)))
+        bindings, parts = (course_model if f.endswith('.db.bin') else character_model)(data)
+        write_obj(name, data, bindings, parts, f[:-4])
 
 
 def main():
