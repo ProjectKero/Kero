@@ -22,8 +22,8 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/BottleCapState.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 
 
 /* Real pooled .sdata2 float constants (each a real named symbol retail

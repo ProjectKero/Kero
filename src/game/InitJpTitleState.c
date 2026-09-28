@@ -52,7 +52,6 @@
  * elsewhere) - not chased further.
  */
 void InitJpTitleState(void) {
-    extern void *g_currentSaveSlot;
     void *blob = GameHeapAlloc(0x38);
     s32 assetSize;
     u8 *asset;

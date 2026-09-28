@@ -19,8 +19,8 @@
 #include "game/FadeState.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 
 extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */

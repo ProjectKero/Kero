@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 #include <dolphin/dvd.h>
 #include <dolphin/mtx.h>
 #include "game/GameState.h"
@@ -62,7 +63,7 @@ Vec lbl_80268D40[0x100]; /* real type confirmed via game/BlendVertexSkinningWeig
 OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (sizeof matches exactly), the background card-job worker started by StartCardWorkerThread */
 CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
 u32 g_maybeDvdDriverState[0x10CA];
-u8 g_saveDataBuffer[0x418];
+SaveDataBuffer g_saveDataBuffer;
 u8 lbl_802641D8[0xA8];
 u8 lbl_802641C0[0x18];
 u8 lbl_80264148[0x78];

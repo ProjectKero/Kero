@@ -156,9 +156,9 @@ extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 th
 
 
 #include "game/UnitAxes.h"
+#include "game/SaveSlotState.h"
 
 
-extern void *g_currentSaveSlot;
 
 /**
  * @note Address: 0x8001C7C8

@@ -43,7 +43,6 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
-extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
 extern s16 g_nextGameStateIndex;
 #include "game/StereoMonoModeThunk.h"
@@ -286,77 +285,39 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
 /**
  * @note Address: 0x8009D74C
  * @note Size: 0x118
- * @note Match: 86.64% (fuzzy)
  *
- * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].exit`
- * - takes NO real arguments (confirmed via disasm). When no real state
- * transition is pending (`g_nextGameStateIndex == 0`), just silences
- * ambient sound channel 0; otherwise pushes the active save slot's own
- * sound settings (+0x3E flags word / +0xB6 bgmVolume / +0xB7 seVolume /
- * +0xC8 controllerType - all real GameSettings-shaped fields, see include/
- * game/SaveSlotState.h) live via ForwardOneArgToSetSoundModeByte/SetBgmVolume/
- * SetSeVolume and copies them into `g_gameSettings` (the SAME 4 fields
- * at the SAME 0x0/0x2/0x3/0x4 offsets GameSettings.h already models - a
- * direct confirmation of that struct's layout from an independent caller).
- * Then unconditionally tears down: `widget` (+0x10, via
- * FreeRecordHeapBuffers - NOT the generic ToggleRecordFlagAndTeardown teardown other
- * widgets use), `helpPopup` (+0x18, ReleasePadTriggerPopupRecord), the
- * `movie` (+0x54, DestroyMovie), `dvdAssetList`
- * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
- * (FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - same pair InitSaveSlotSelectState opens
- * with), and finally the whole `g_saveSlotSelectState` block itself.
- *
- * NonMatching first-cut, ported via this project's m2c pipeline against
- * ground-truth disasm then hand-cleaned: fixed FreeRecordHeapBuffers'
- * dropped-argument m2c guess (real 1-arg signature, include/game/
- * FreeRecordHeapBuffers.h) and GameHeapFree's dropped-argument m2c guess
- * for the `dvdAssetList` free.
- *
- * Verified via tools/objdiff_check.py: 86.64% instruction match (73 real
- * instructions, 13 flagged). One real structural gap, not a logic bug:
- * retail caches `g_saveSlotSelectState` into a saved register (an extra
- * `stw r31, 0xc(r1)` in its own prologue) and reuses that ONE register for
- * all 4 of the `widget`/help-overlay-handle/`movie`/
- * `dvdAssetList` field accesses in the teardown block below; this compile
- * instead reloads `g_saveSlotSelectState` fresh via SDA before each access (the same
- * computed addresses/values either way - confirmed via full instruction-by-
- * instruction comparison, no DIFF_INSERT/DELETE beyond this one caching
- * choice). A genuine register-allocation-strategy residual, not chased
- * further this pass.
+ * Exit for the save-slot select state. Leaving for the front end (state 0)
+ * silences the ambient channel; otherwise, if the chosen slot has a BGM
+ * volume, applies its sound settings and copies them into g_gameSettings.
+ * Then frees the state's widget, help popup, movie and DVD asset list, the
+ * shared widget/popup records, and the state block itself.
  */
 void ExitSaveSlotSelectState(void) {
-    SaveSlotSelectState *item = g_saveSlotSelectState;
-
     if (g_nextGameStateIndex == 0) {
         SetAmbientSoundChannel(0, 0);
-    } else if (M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6) != 0) {
-        /* Real disasm re-reads every one of these 4 fields fresh a 2nd time
-         * below for the g_gameSettings copy, rather than reusing the values
-         * already loaded for ForwardOneArgToSetSoundModeByte/SetBgmVolume/
-         * SetSeVolume - kept as literal re-reads (not cached locals)
-         * to match. */
-        ForwardOneArgToSetSoundModeByte((M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & 1) ^ 1);
-        SetBgmVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6));
-        SetSeVolume(M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7));
+    } else if (g_currentSaveSlot->bgmVolume != 0) {
+        ForwardOneArgToSetSoundModeByte((g_currentSaveSlot->flags & 1) ^ 1);
+        SetBgmVolume(g_currentSaveSlot->bgmVolume);
+        SetSeVolume(g_currentSaveSlot->seVolume);
         SetAmbientSoundChannel(0, 3);
-        g_gameSettings.soundModeOffset = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E);
-        g_gameSettings.bgmVolume = M2C_FIELD(g_currentSaveSlot, u8 *, 0xB6);
-        g_gameSettings.seVolume = M2C_FIELD(g_currentSaveSlot, u8 *, 0xB7);
-        g_gameSettings.controllerType = M2C_FIELD(g_currentSaveSlot, u8 *, 0xC8);
+        g_gameSettings.soundModeOffset = g_currentSaveSlot->flags;
+        g_gameSettings.bgmVolume = g_currentSaveSlot->bgmVolume;
+        g_gameSettings.seVolume = g_currentSaveSlot->seVolume;
+        g_gameSettings.controllerType = g_currentSaveSlot->controllerType;
     }
 
-    if (item->widget != NULL) {
-        FreeRecordHeapBuffers(item->widget);
+    if (g_saveSlotSelectState->widget != NULL) {
+        FreeRecordHeapBuffers(g_saveSlotSelectState->widget);
     }
-    if (item->helpPopup != NULL) {
-        ReleasePadTriggerPopupRecord(item->helpPopup);
+    if (g_saveSlotSelectState->helpPopup != NULL) {
+        ReleasePadTriggerPopupRecord(g_saveSlotSelectState->helpPopup);
     }
-    if (item->movie != NULL) {
-        DestroyMovie(item->movie);
+    if (g_saveSlotSelectState->movie != NULL) {
+        DestroyMovie(g_saveSlotSelectState->movie);
     }
-    if (item->dvdAssetList != NULL) {
-        GameHeapFree(item->dvdAssetList);
-        item->dvdAssetList = NULL;
+    if (g_saveSlotSelectState->dvdAssetList != NULL) {
+        GameHeapFree(g_saveSlotSelectState->dvdAssetList);
+        g_saveSlotSelectState->dvdAssetList = NULL;
     }
 
     FreeAllWidgetRecords();

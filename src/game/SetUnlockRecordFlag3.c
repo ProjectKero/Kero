@@ -2,8 +2,8 @@
 #include "game/ActorEventRecord.h"
 #include "game/OpSetUnlockRecordFlag1.h"
 #include "game/OpSetUnlockRecordFlag3.h"
+#include "game/SaveSlotState.h"
 
-extern u8 *g_currentSaveSlot;
 
 /**
  * @note Address: 0x8002A984
@@ -21,7 +21,7 @@ extern u8 *g_currentSaveSlot;
  */
 void OpSetUnlockRecordFlag3(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_currentSaveSlot[*(s32 *) (end - 4) + 9] = 3;
+    g_currentSaveSlot->keyProgress[*(s32 *) (end - 4)] = 3;
 }
 
 /**
@@ -36,5 +36,5 @@ void OpSetUnlockRecordFlag3(ActorEventRecord *unused, void *endRaw) {
  */
 void OpSetUnlockRecordFlag1(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    g_currentSaveSlot[*(s32 *) (end - 4) + 9] = 1;
+    g_currentSaveSlot->keyProgress[*(s32 *) (end - 4)] = 1;
 }

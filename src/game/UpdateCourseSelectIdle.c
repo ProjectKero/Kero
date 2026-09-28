@@ -18,7 +18,6 @@
 #define ASM
 #endif
 
-extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s32 g_gameStateFlags;
 
 /* All 9 pooled float constants below are confirmed via a direct read of
@@ -47,6 +46,7 @@ extern const f32 lbl_8029D3EC; /* 7.5 */
 
 
 #include "game/Vec3NormalizeH.h"
+#include "game/SaveSlotState.h"
 
 /**
  * @note Address: 0x800467F4

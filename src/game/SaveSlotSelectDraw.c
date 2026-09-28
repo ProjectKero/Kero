@@ -18,7 +18,6 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/SaveSlotSelectDraw.h"
 
-extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern FontAtlasContext *g_activeFontAtlas;
 
 
@@ -239,7 +238,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     for (i = 0; i < 4; i++) {
         void *box1 = lbl_8016F038 + i * 0x30;
         void *box2 = lbl_8016F038 + i * 0x30 + 0x18;
-        SaveSlotData *slot = (SaveSlotData *) (g_saveDataBuffer + i * 0x100 + 0x18);
+        SaveSlotData *slot = &g_saveDataBuffer.slots[i];
 
         DrawSaveSlotBox(box1, box2, lbl_8029EB00, 0, state->cursor == i, slot);
     }
@@ -271,7 +270,7 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     FlushChannelState();
 
     {
-        SaveSlotData *selected = (SaveSlotData *) (g_saveDataBuffer + state->cursor * 0x100 + 0x18);
+        SaveSlotData *selected = &g_saveDataBuffer.slots[state->cursor];
 
         if (selected->kdMagic == 0x4B44) {
             s32 shown = 0;

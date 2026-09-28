@@ -90,7 +90,6 @@
 
 void PlayUISound(s32 soundId);
 s64 __div2i(s64 a, s64 b);
-extern u8 g_saveDataBuffer[0x418];
 extern SaveSlotData *lbl_8029C03C;
 
 s32 fn_8009C48C(SaveSlotSelectState *arg0, void *arg1) {
@@ -191,12 +190,12 @@ s32 fn_8009C48C(SaveSlotSelectState *arg0, void *arg1) {
         s32 temp_r29;
 
         temp_r29 = arg0->cursor;
-        g_currentSaveSlot = g_saveDataBuffer + (temp_r29 << 8) + 0x18;
+        g_currentSaveSlot = &g_saveDataBuffer.slots[temp_r29];
         if (arg0->cardStatus != 1) {
             arg0->newSaveFile = 1U;
         }
         if (arg0->deleteMode != 0) {
-            if ((arg0->newSaveFile == 0) && (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << arg0->cursor))) {
+            if ((arg0->newSaveFile == 0) && (g_saveDataBuffer.usedSlotMask & (1 << arg0->cursor))) {
                 PlayUISound(0x179);
                 return 0xC;
             }
@@ -204,13 +203,12 @@ s32 fn_8009C48C(SaveSlotSelectState *arg0, void *arg1) {
             return -1;
         }
         if (arg0->newSaveFile != 0) {
-            memset(g_saveDataBuffer, 0, 0x418);
+            memset(&g_saveDataBuffer, 0, sizeof(SaveDataBuffer));
             temp_ret = __div2i(OSGetTime(), (s64) (*(u32 *) 0x800000F8 >> 2));
-            M2C_FIELD(g_saveDataBuffer, u32 *, 0xC) = (u32) temp_ret;
-            M2C_FIELD(g_saveDataBuffer, u32 *, 8) = (u32) (temp_ret >> 32);
-            M2C_FIELD(g_saveDataBuffer, s32 *, 4) = MTRandom();
+            g_saveDataBuffer.createdTime = temp_ret;
+            g_saveDataBuffer.saveId = MTRandom();
         }
-        if (!(M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << temp_r29))) {
+        if (!(g_saveDataBuffer.usedSlotMask & (1 << temp_r29))) {
             memset(g_currentSaveSlot, 0, 0x100);
             M2C_FIELD(g_currentSaveSlot, s8 *, 4) = 0;
             M2C_FIELD(g_currentSaveSlot, s8 *, 6) = 1;
@@ -233,16 +231,16 @@ s32 fn_8009C48C(SaveSlotSelectState *arg0, void *arg1) {
         } else {
             M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) & ~1;
         }
-        M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) = M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) | (1 << temp_r29);
-        M2C_FIELD(g_saveDataBuffer, u8 *, 0x12) = temp_r29;
-        M2C_FIELD(g_saveDataBuffer, u8 *, 0x10) = g_gameSettings.language;
+        g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask | (1 << temp_r29);
+        g_saveDataBuffer.selectedSlot = temp_r29;
+        g_saveDataBuffer.language = g_gameSettings.language;
         lbl_8029C03C = g_currentSaveSlot;
         temp_r5_2 = arg0->newSaveFile;
         if ((temp_r5_2 == 0) && (arg0->cardStatus == 1)) {
-            M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = 0U;
+            g_saveDataBuffer.isNewFile = 0U;
             return 2;
         }
-        M2C_FIELD(g_saveDataBuffer, u8 *, 0x13) = temp_r5_2;
+        g_saveDataBuffer.isNewFile = temp_r5_2;
         if ((arg0->flags & 0x1F0000) || (arg0->cardStatus != 1)) {
             return 0xF;
         }

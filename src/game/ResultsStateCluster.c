@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 #include "game/SfxBank.h"
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
@@ -56,7 +57,6 @@ extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
                                   it can be indexed by ctx->phase */
 
 
-extern void *g_currentSaveSlot;
 
 /* returns the locally-active player's index into g_levelTransitionParams' rank array */
 

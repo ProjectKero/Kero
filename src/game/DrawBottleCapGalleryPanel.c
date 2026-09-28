@@ -12,8 +12,8 @@
 #include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 
 /* The Bottle Cap gallery screen's own private 0x7C0-byte (0x7C-entry)
  * TexturedRect layout table - confirmed size via symbols.txt, confirmed

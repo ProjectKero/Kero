@@ -183,7 +183,6 @@ void OpForwardUnlockByte0x156(ActorEventRecord *dest, void *stack) {
  */
 void OpStartChampionOrStrokePlayPreset(ActorEventRecord *record, void *stack) {
     extern u8 lbl_8029C156;
-    extern void *g_currentSaveSlot;
     s32 flag;
     u8 soundByte;
 

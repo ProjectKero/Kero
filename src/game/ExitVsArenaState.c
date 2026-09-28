@@ -6,8 +6,8 @@
 #include "game/GameHeap.h"
 #include "game/UpdateVsArenaSetupState.h"
 
-extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 #include "game/LevelTransitionParams.h"
+#include "game/SaveSlotState.h"
 
 /**
  * @note Address: 0x800C4CA4

@@ -3,8 +3,8 @@
 #include <game/GameState.h>
 #include "game/fn_8006E3DC.h"
 #include "game/OpGetSlotByteField0x84.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 
 /**
  * @note Address: 0x8002A9B4

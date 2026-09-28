@@ -32,6 +32,7 @@
  * (retail uses plain lhz/addi, this compile lhzu), and one `li r3,7`
  * return site is tail-merged differently. */
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 #include "game/SaveSlotSelectState.h"
 #include <string.h>
 #include "m2c_macros.h"
@@ -45,12 +46,11 @@ s32 GetConfigField0x44(void);
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
 extern char lbl_8014C88C[0xB];
-extern u8 g_saveDataBuffer[0x418];
 
 s32 fn_8009C960(SaveSlotSelectState *arg0) {
     s32 temp_r3;
     s32 var_r28;
-    u8 *slotPtr;
+    SaveSlotData *slotPtr;
     s32 j;
 
     if (arg0->subStep == 0) {
@@ -75,18 +75,18 @@ s32 fn_8009C960(SaveSlotSelectState *arg0) {
         arg0->foundFileLength = GetConfigField0x44();
         if ((arg0->foundFileLength == arg0->fileLength)
             && (Crc32(arg0->crcTable, 0, arg0->cardFile.saveData + 4, 0x414) == *(u32 *) arg0->cardFile.saveData)) {
-            memcpy(g_saveDataBuffer, arg0->cardFile.saveData, 0x418);
+            memcpy(&g_saveDataBuffer, arg0->cardFile.saveData, sizeof(SaveDataBuffer));
             arg0->savedSlotCount = 0U;
-            slotPtr = g_saveDataBuffer + 0x18;
+            slotPtr = g_saveDataBuffer.slots;
             for (j = 0; j < 4; j++) {
-                if (M2C_FIELD(slotPtr, u16 *, 0) == 0x4B44) {
-                    if (M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & (1 << j)) {
+                if (slotPtr->kdMagic == 0x4B44) {
+                    if (g_saveDataBuffer.usedSlotMask & (1 << j)) {
                         arg0->savedSlotCount = (u8) (arg0->savedSlotCount + 1);
                     } else {
-                        M2C_FIELD(slotPtr, u16 *, 0) = 0U;
+                        slotPtr->kdMagic = 0U;
                     }
                 }
-                slotPtr += 0x100;
+                slotPtr++;
             }
             arg0->newSaveFile = 0;
             if (GetConfigField0x38() >= 1) {

@@ -1985,7 +1985,6 @@ s32 fn_80081290(void *wizard, s32 slot) {
     return input;
 }
 
-extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/

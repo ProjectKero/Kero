@@ -3,8 +3,102 @@
 
 #include <dolphin/types.h>
 
-/* RENAMED 2026-09 from the historical "g_currentSaveSlot" - that name was
- * a genuine misnomer, not just an imprecise placeholder. This pointer is
+
+/* Shared struct for the subset of the above fields that are BOTH confirmed
+ * AND touched by more than one call site with a single, unambiguous
+ * meaning - deliberately NOT the same type as game/InitSoundEngineState.c's
+ * own local SaveSlotInitFields (that file's own top comment explains why:
+ * this struct didn't exist yet when it was written, and that file is
+ * already a delicate byte-exact match not worth touching just to switch
+ * struct types). Every other confirmed-but-sparser/dynamically-indexed/
+ * still-unconfirmed field documented above (the +0x1D..0x22 category
+ * counters, the +0x32 Bottle Cap bitmask, +0x41/+0x46/+0x6E/+0x78/+0x8A/
+ * +0x94, the +6/+7/+8 key cache, the +9..0x17 per-key table) is left as a
+ * raw offset cast at each call site on purpose - either genuinely
+ * array-shaped (an index, not a fixed field), or the offset's semantics
+ * are contested/only partially pinned down, per this header's own comment
+ * above. As with SaveSlotInitFields, callers must keep re-casting
+ * `g_currentSaveSlot` fresh at each use (`((SaveSlotData*)g_currentSaveSlot)->field`)
+ * rather than caching a typed pointer in a local - see
+ * SaveSlotState.h/game/LevelState.c's own "always re-fetch a nested
+ * pointer field" convention note; caching one has been shown to regress
+ * an otherwise-Matching function's codegen elsewhere in this codebase. */
+typedef struct SaveSlotData {
+    u16 kdMagic; /* +0x0 - "KD" (0x4B44) tag written only at fresh-slot
+                   * creation (game/sweep/sweep_8009C48C.c); the real
+                   * per-slot "this slot is populated" test, confirmed by
+                   * both fn_8009C960's own slot-scan loop and the save-
+                   * slot-select screen's own occupied/empty check (game/
+                   * SaveSlotSelectDraw.c's DrawSaveSlotBox). */
+    u8 pad02[0x9 - 0x2];
+    u8 keyProgress[0xF]; /* +0x09 - a per-key byte table, set to 1/3 by
+                          * OpSetUnlockRecordFlag1/3 and counted past 2 by
+                          * OpAdvanceSoundEngineByteCountersAndNotify */
+    u8 pad18[0x3E - 0x18];
+    u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
+                * game/LevelStateUpdate.c and its StrokePlay/AttractMode
+                * siblings); seeded from GameSettings.soundModeOffset at
+                * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
+    u8 pad40[0x70 - 0x40];
+    s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
+                * fresh-slot creation; see game/ShopMenuGrid.c's own
+                * comment. */
+    u8 pad74[0x78 - 0x74];
+    s32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
+                * struct's own top comment); confirmed as the real source of
+                * the save-slot-select screen's "Play Time" HH:MM readout by
+                * game/SaveSlotSelectDraw.c's DrawSaveSlotBox
+                * (`playSeconds/3600 : (playSeconds/60)%60`, sprintf format
+                * "%3d:%02d", lbl_8014C880). */
+    s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
+                      * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
+                      * Bits 0x10/0x20 also fire
+                      * SetUnlockFlag(8)/(7). */
+    u8 pad80[0xB6 - 0x80];
+    u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
+                    * a bitmask/nonzero-boolean by a couple of actor-event
+                    * handlers (game/ActorEventHandlerCluster_80029FFC.c's
+                    * OpForwardAmbientSoundChannelIfEnabled,
+                    * game/ActorEventHandlerCluster_8002A358.c's
+                    * OpCheckMusicEnabled) - same physical
+                    * field, just bit-tested instead of compared as a
+                    * level. */
+    u8 seVolume; /* +0xB7 - see include/game/GameSettings.h. */
+    s64 hintSeen; /* +0xB8 - one bit per hint/tutorial line already shown;
+                    * see game/SetupHelpPopupWidget.c. */
+    u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
+                           * game/UpdateCourseSelectHintCategoryBrowser.c's
+                           * ToggleFuvObject. */
+    u8 controllerType; /* +0xC8 - see include/game/GameSettings.h. */
+    u8 padC9[0xF6 - 0xC9];
+    u16 unlock3Progress; /* +0xF6 - bumped (up to 10) by fn_80008A8C when a Champion
+                          * hole ends with exit reason 1 short of the last hole;
+                          * reaching 10 sets unlock flag 3 */
+    u16 bottleCapMilestoneCount; /* +0xF8 - "how many Bottle Caps unlocked
+                                   * so far" milestone counter, capped at
+                                   * 30; crossing 10/20/30 fires
+                                   * SetUnlockFlag(1)/(4)/(6). See
+                                   * game/ActorEventHandlerCluster_80026A30.c. */
+    u8 padFA[0x100 - 0xFA];
+} SaveSlotData;
+
+/* The whole save file (0x418 bytes, copied to and from the memory card):
+ * a header, then the four save slots. */
+typedef struct SaveDataBuffer {
+    u32 crc;          /* +0x00 - Crc32 of everything after it */
+    u32 saveId;       /* +0x04 - MTRandom() when the file was created */
+    u64 createdTime;  /* +0x08 - OSGetTime() / timer clock at creation */
+    u8 language;      /* +0x10 */
+    u8 usedSlotMask;  /* +0x11 - bit n: slot n holds a save */
+    u8 selectedSlot;  /* +0x12 */
+    u8 isNewFile;     /* +0x13 */
+    u8 pad14[4];
+    SaveSlotData slots[4]; /* +0x18 */
+} SaveDataBuffer;
+
+extern SaveDataBuffer g_saveDataBuffer;
+
+/* The active save slot: this pointer is
  * `&g_saveDataBuffer + N*0x100 + 0x18` (N = the selected Memory Card save
  * slot, 0-3; defaults to slot 0 at boot before any slot is explicitly
  * picked) - see game/InitSoundEngineState.c's own InitSoundEngineState
@@ -32,9 +126,8 @@
  * unlocked" milestone counter (+0xF8) and a separate flag byte-array
  * (+0xF0/+0xF1), a small "recently used key" cache + per-key byte table
  * (+6/+7/+8, +9..+0x17), and more (see below) - none of that is sound
- * engine state. Real field layout still only partially confirmed overall
- * (not enough to model as one fully-named struct yet), left as an opaque
- * pointer with raw-offset access at each site:
+ * engine state. Fields confirmed so far are named in SaveSlotData above;
+ * the rest, still reached by raw offset at their sites:
  *   +0x0/+0x2: u16 "KD" magic (0x4B44) / u16 record size (0x104), written
  *     only at fresh-slot creation (game/sweep/sweep_8009C48C.c) - the
  *     real per-slot "this slot is populated" tag validated by
@@ -154,77 +247,6 @@
  * SetUnlockFlag(1)/(4)/(6)) - do not conflate the two bit arrays
  * despite the identical bit-test/set shape.
  */
-extern void *g_currentSaveSlot;
-
-/* Shared struct for the subset of the above fields that are BOTH confirmed
- * AND touched by more than one call site with a single, unambiguous
- * meaning - deliberately NOT the same type as game/InitSoundEngineState.c's
- * own local SaveSlotInitFields (that file's own top comment explains why:
- * this struct didn't exist yet when it was written, and that file is
- * already a delicate byte-exact match not worth touching just to switch
- * struct types). Every other confirmed-but-sparser/dynamically-indexed/
- * still-unconfirmed field documented above (the +0x1D..0x22 category
- * counters, the +0x32 Bottle Cap bitmask, +0x41/+0x46/+0x6E/+0x78/+0x8A/
- * +0x94, the +6/+7/+8 key cache, the +9..0x17 per-key table) is left as a
- * raw offset cast at each call site on purpose - either genuinely
- * array-shaped (an index, not a fixed field), or the offset's semantics
- * are contested/only partially pinned down, per this header's own comment
- * above. As with SaveSlotInitFields, callers must keep re-casting
- * `g_currentSaveSlot` fresh at each use (`((SaveSlotData*)g_currentSaveSlot)->field`)
- * rather than caching a typed pointer in a local - see
- * SaveSlotState.h/game/LevelState.c's own "always re-fetch a nested
- * pointer field" convention note; caching one has been shown to regress
- * an otherwise-Matching function's codegen elsewhere in this codebase. */
-typedef struct SaveSlotData {
-    u16 kdMagic; /* +0x0 - "KD" (0x4B44) tag written only at fresh-slot
-                   * creation (game/sweep/sweep_8009C48C.c); the real
-                   * per-slot "this slot is populated" test, confirmed by
-                   * both fn_8009C960's own slot-scan loop and the save-
-                   * slot-select screen's own occupied/empty check (game/
-                   * SaveSlotSelectDraw.c's DrawSaveSlotBox). */
-    u8 pad02[0x3E - 0x2];
-    u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
-                * game/LevelStateUpdate.c and its StrokePlay/AttractMode
-                * siblings); seeded from GameSettings.soundModeOffset at
-                * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
-    u8 pad40[0x70 - 0x40];
-    s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
-                * fresh-slot creation; see game/ShopMenuGrid.c's own
-                * comment. */
-    u8 pad74[0x78 - 0x74];
-    s32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
-                * struct's own top comment); confirmed as the real source of
-                * the save-slot-select screen's "Play Time" HH:MM readout by
-                * game/SaveSlotSelectDraw.c's DrawSaveSlotBox
-                * (`playSeconds/3600 : (playSeconds/60)%60`, sprintf format
-                * "%3d:%02d", lbl_8014C880). */
-    s32 unlockMask; /* +0x7C - OR-accumulated unlock-mask; see
-                      * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
-                      * Bits 0x10/0x20 also fire
-                      * SetUnlockFlag(8)/(7). */
-    u8 pad80[0xB6 - 0x80];
-    u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
-                    * a bitmask/nonzero-boolean by a couple of actor-event
-                    * handlers (game/ActorEventHandlerCluster_80029FFC.c's
-                    * OpForwardAmbientSoundChannelIfEnabled,
-                    * game/ActorEventHandlerCluster_8002A358.c's
-                    * OpCheckMusicEnabled) - same physical
-                    * field, just bit-tested instead of compared as a
-                    * level. */
-    u8 seVolume; /* +0xB7 - see include/game/GameSettings.h. */
-    s64 hintSeen; /* +0xB8 - one bit per hint/tutorial line already shown;
-                    * see game/SetupHelpPopupWidget.c. */
-    u64 fuvObjectsShown; /* +0xC0 - one bit per FUV object; see
-                           * game/UpdateCourseSelectHintCategoryBrowser.c's
-                           * ToggleFuvObject. */
-    u8 controllerType; /* +0xC8 - see include/game/GameSettings.h. */
-    u8 padC9[0xF8 - 0xC9];
-    u16 bottleCapMilestoneCount; /* +0xF8 - "how many Bottle Caps unlocked
-                                   * so far" milestone counter, capped at
-                                   * 30; crossing 10/20/30 fires
-                                   * SetUnlockFlag(1)/(4)/(6). See
-                                   * game/ActorEventHandlerCluster_80026A30.c. */
-    u8 padFA[0x100 - 0xFA];
-} SaveSlotData;
+extern SaveSlotData *g_currentSaveSlot;
 
 #endif

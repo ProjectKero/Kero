@@ -960,7 +960,6 @@ void ForwardArraySlotField0x9C(ActorEventRecord *owner, void *stack) {
     records[index].field0x9C = value;
 }
 
-extern void *g_currentSaveSlot;
 
 /**
  * @note Address: 0x80026630

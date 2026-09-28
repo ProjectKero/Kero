@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/sweep_data/ValidateSaveRecordMagicChecksum.h"
 #include <string.h>
@@ -8,9 +9,6 @@
 
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - the game's own title, used here as a save-record
                                          * validation magic string (see this file's own top comment). */
-extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h - this function only touches its
-                                     * 0x18-byte shared header region (+4/+8/+0xC/+0x13), not the 4 per-slot
-                                     * SaveSlotData records that start at +0x18. */
 
 s32 GetConfigField0x38(void); /* real def src/game/sweep/*.c reference only, no shared header project-wide */
 s32 GetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/game/GetConfigFields0x38To0x64.h),
@@ -100,8 +98,8 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
                     state->messageKind = 7;
                     return 0xC;
                 }
-                if (*(u32 *) (g_saveDataBuffer + 4) != *(u32 *) (saveData + 4) ||
-                    *(u64 *) (g_saveDataBuffer + 8) != *(u64 *) (saveData + 8)) {
+                if (g_saveDataBuffer.saveId != *(u32 *) (saveData + 4) ||
+                    g_saveDataBuffer.createdTime != *(u64 *) (saveData + 8)) {
                     return 0xE;
                 }
                 return 8;
@@ -109,7 +107,7 @@ s32 ValidateSaveRecordMagicChecksum(SaveSlotSelectState *state, PadSlot *pad, f3
             state->messageKind = 3;
             return 9;
         }
-        return ((s32) (-(s32) *(u8 *) (g_saveDataBuffer + 0x13) | *(u8 *) (g_saveDataBuffer + 0x13)) >> 0x1F) + 9;
+        return ((s32) (-(s32) g_saveDataBuffer.isNewFile | g_saveDataBuffer.isNewFile) >> 0x1F) + 9;
 
     case -4:
         return 8;

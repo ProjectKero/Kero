@@ -5,6 +5,7 @@
  * GetPadTriggerPopupResult; confirming clears the selected slot's "KD"
  * magic in g_saveDataBuffer. */
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TextLinePair.h"
 #include <dolphin/card.h>
@@ -16,7 +17,6 @@
 #include "game/GetLanguage.h"
 
 M2C_UNK fn_800BA768(void *);
-extern u8 g_saveDataBuffer[0x418];
 
 s32 fn_8009B638(SaveSlotSelectState *arg0) {
     s32 sp10;
@@ -26,7 +26,7 @@ s32 fn_8009B638(SaveSlotSelectState *arg0) {
     s32 temp_r3_2;
     s32 var_r29;
     s32 var_r3;
-    u8 temp_r4_2;
+    s32 temp_r4_2;
     WidgetRecord *widget;
     WidgetRecord *temp_r3_3;
     s32 temp_r4;
@@ -74,8 +74,8 @@ s32 fn_8009B638(SaveSlotSelectState *arg0) {
         if (sp10 == 0) {
             temp_r4_2 = arg0->cursor;
             var_r29 = 0xD;
-            M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) = M2C_FIELD(g_saveDataBuffer, u8 *, 0x11) & ~(1 << temp_r4_2);
-            M2C_FIELD((g_saveDataBuffer + (temp_r4_2 << 8)), s16 *, 0x18) = 0;
+            g_saveDataBuffer.usedSlotMask = g_saveDataBuffer.usedSlotMask & ~(1 << temp_r4_2);
+            g_saveDataBuffer.slots[temp_r4_2].kdMagic = 0;
         } else {
             var_r29 = 0;
         }

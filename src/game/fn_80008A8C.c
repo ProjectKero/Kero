@@ -6,9 +6,9 @@
 #include "game/SharedConstants.h"
 
 
-extern void *g_currentSaveSlot;
 #include "game/LevelTransitionParams.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/SaveSlotState.h"
 
 
 
@@ -27,7 +27,7 @@ extern void *g_currentSaveSlot;
  * The real Champion-mode-only addition: when the hole-count comparison picks
  * the "not yet at the last hole" path (`ctx->778 = 2`) AND the current save
  * slot's own mode byte (`g_levelTransitionParams[0] == 1`) matches, bumps a
- * per-save-slot counter (`g_currentSaveSlot->0xF6`, capped at 10) and, once
+ * per-save-slot counter (SaveSlotData.unlock3Progress, capped at 10) and, once
  * it reaches 10, fires a real unlock (`SetUnlockFlag(3)`) - a genuine
  * "do this N times" achievement gate.
  *
@@ -75,11 +75,10 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
             ctx[0x778] = 2;
 
             if (g_levelTransitionParams.exitReason == 1) {
-                void *save = g_currentSaveSlot;
-                if (*(u16 *) ((u8 *) save + 0xF6) < 0xA) {
-                    *(u16 *) ((u8 *) save + 0xF6) =
-                        (u16) (*(u16 *) ((u8 *) save + 0xF6) + 1);
-                    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0xF6) >= 0xA) {
+                SaveSlotData *save = g_currentSaveSlot;
+                if (save->unlock3Progress < 10) {
+                    save->unlock3Progress++;
+                    if (g_currentSaveSlot->unlock3Progress >= 10) {
                         SetUnlockFlag(3);
                     }
                 }

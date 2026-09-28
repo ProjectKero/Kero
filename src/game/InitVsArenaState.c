@@ -20,8 +20,8 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 #include "game/SharedConstants.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 
 
 /* Real {stocked[17]{x,y}; picked[5]{x,y};} on-screen slot-position grid

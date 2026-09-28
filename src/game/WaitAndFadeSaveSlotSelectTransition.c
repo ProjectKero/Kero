@@ -16,7 +16,6 @@
 #include "game/SaveSlotState.h"
 #include "game/ProbeCardStatus.h"
 
-extern u8 g_saveDataBuffer[0x418];
 
 extern const f32 lbl_8029EAF0; /* 1.0f */
 extern const f32 lbl_8029EB1C; /* 0.1f */
@@ -98,10 +97,10 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
         state->recordCount = 0;
         state->unk69 = 0;
         state->cardStatus = 0;
-        ((SaveSlotData *) (g_saveDataBuffer + 0x18))[3].kdMagic = 0;
-        ((SaveSlotData *) (g_saveDataBuffer + 0x18))[2].kdMagic = 0;
-        ((SaveSlotData *) (g_saveDataBuffer + 0x18))[1].kdMagic = 0;
-        ((SaveSlotData *) (g_saveDataBuffer + 0x18))[0].kdMagic = 0;
+        g_saveDataBuffer.slots[3].kdMagic = 0;
+        g_saveDataBuffer.slots[2].kdMagic = 0;
+        g_saveDataBuffer.slots[1].kdMagic = 0;
+        g_saveDataBuffer.slots[0].kdMagic = 0;
         state->subStep = 1;
     }
 

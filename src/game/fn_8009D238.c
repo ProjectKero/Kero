@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/GetCardWorkerResult.h"
 #include "game/CardWorkerJobs.h"
 
-extern u8 g_saveDataBuffer[0x418];
 
 /**
  * @note Address: 0x8009D238
@@ -29,10 +29,10 @@ s32 fn_8009D238(SaveSlotSelectState *arg0) {
         arg0->recordCount = 0;
         arg0->unk69 = 0;
         arg0->cardStatus = 0;
-        *(s16 *) (g_saveDataBuffer + 0x318) = 0;
-        *(s16 *) (g_saveDataBuffer + 0x218) = 0;
-        *(s16 *) (g_saveDataBuffer + 0x118) = 0;
-        *(s16 *) (g_saveDataBuffer + 0x18) = 0;
+        g_saveDataBuffer.slots[3].kdMagic = 0;
+        g_saveDataBuffer.slots[2].kdMagic = 0;
+        g_saveDataBuffer.slots[1].kdMagic = 0;
+        g_saveDataBuffer.slots[0].kdMagic = 0;
         arg0->cursor = 0;
         arg0->newSaveFile = 1;
         arg0->unk6E = 1;

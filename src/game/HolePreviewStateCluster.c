@@ -55,7 +55,6 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 
-extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
 
@@ -551,7 +550,6 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * InitSoundTestState) - not chased further.
  */
 void InitHolePreviewState(void) {
-    extern void *g_currentSaveSlot;
     SaveSlotData *saveSlot;
     void *ctx = GameHeapAlloc(0x40);
 

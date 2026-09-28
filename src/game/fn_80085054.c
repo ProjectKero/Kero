@@ -3,8 +3,8 @@
 #include "game/GameState.h"
 #include "game/CompareLevelTransitionParamRecords.h"
 #include "game/CharacterSelectState.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 
 /**
  * @note Address: 0x80085054

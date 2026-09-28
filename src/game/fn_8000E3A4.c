@@ -20,6 +20,7 @@
 #include "game/fn_800A5B20.h"
 #include "game/GameStates_3.h"
 #include "game/SharedConstants.h"
+#include "game/SaveSlotState.h"
 
 /* real body TBD - shares this TU (`fn_8000E3A4` never calls it, but the
  * dispatch-table caller `fn_801212F4`-adjacent code and this whole
@@ -64,7 +65,6 @@
  * (even at the one call site, the "no active player" loop variant, where
  * an unrelated dead register - `sp21C` - briefly sits ahead of it). */
 
-extern void *g_currentSaveSlot;
 extern s16 g_gameStateIndex;
 
 /* shared HUD-widget scratch blob this whole function reads/writes -

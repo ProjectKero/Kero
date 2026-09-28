@@ -29,8 +29,8 @@
 
 #include "game/OctreeCollision.h"
 #include "game/fn_80134C74.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 extern void *g_levelData;
 extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 extern u8 lbl_8029BD28;

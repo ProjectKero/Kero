@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SaveSlotState.h"
 #include "game/sweep_data/BuildOrRepairSaveRecord.h"
 #include <string.h>
 #include "game/GameState.h"
@@ -9,7 +10,6 @@
 #include "game/Crc32.h"
 #include "game/PrepareSaveCardFile.h"
 
-extern u8 g_saveDataBuffer[0x418]; /* see include/game/SaveSlotState.h */
 extern char kRibbitKingSaveMagic[0xB]; /* "RibbitKing\0" - see game/ValidateSaveRecordMagicChecksum.c's own top comment. */
 extern void *lbl_801696EC[6]; /* real .data object, size 0x18 = 6 pointers - a per-language table indexed by
                                 * GetLanguage()'s return value, same convention as the already-confirmed
@@ -60,13 +60,13 @@ void PrepareSaveCardFile(SaveSlotSelectState *state) {
     CARDSetIconSpeed(&state->cardStat, 4, CARD_STAT_SPEED_END);
     CARDSetIconAnim(&state->cardStat, CARD_STAT_ANIM_LOOP);
 
-    g_saveDataBuffer[0x10] = g_gameSettings.language;
-    *(u32 *) g_saveDataBuffer = Crc32(state->crcTable, 0, g_saveDataBuffer + 4, 0x414);
+    g_saveDataBuffer.language = g_gameSettings.language;
+    g_saveDataBuffer.crc = Crc32(state->crcTable, 0, (u8 *) &g_saveDataBuffer.saveId, sizeof(SaveDataBuffer) - 4);
 
     memset(&state->cardFile, 0, state->fileLength);
     memcpy(state->cardFile.comment, lbl_801696EC[GetLanguage()], 0x40);
     memcpy((u8 *) &state->cardFile + offsetof(SaveCardFile, bannerIcons), lbl_8016F3C0, sizeof(state->cardFile.bannerIcons));
-    memcpy(state->cardFile.saveData, g_saveDataBuffer, 0x418);
+    memcpy(state->cardFile.saveData, &g_saveDataBuffer, sizeof(SaveDataBuffer));
 }
 
 /**

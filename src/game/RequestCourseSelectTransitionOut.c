@@ -2,8 +2,8 @@
 #include "game/SelectScreenState.h"
 #include "game/GameState.h"
 #include "game/WorldHubState.h"
+#include "game/SaveSlotState.h"
 
-extern void *g_currentSaveSlot;
 
 /**
  * @note Address: 0x80045D9C
