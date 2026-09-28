@@ -2,10 +2,6 @@
 #include "game/fn_80142950.h"
 #include "game/SharedConstants.h"
 
-extern f32 lbl_8029C898; /* real .sbss global, always 0.0f at runtime -
-                           * same "divide by zero" guard sentinel as
-                           * game/ComputeNormalizedDelta.c's own use. */
-
 /**
  * @note Address: 0x80142950
  * @note Size: 0x7C

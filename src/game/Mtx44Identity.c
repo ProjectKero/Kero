@@ -9,8 +9,6 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029C898; /* 0.0f */
-
 /**
  * @note Address: 0x80140570
  * @note Size: 0x34

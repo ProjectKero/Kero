@@ -2,11 +2,6 @@
 #include "game/SinPoly.h"
 #include "game/QuatSlerp.h"
 #include "game/SharedConstants.h"
-
-extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anywhere in
-                           * this project) - used here as the "dot < 0" shortest-arc-flip
-                           * threshold, same shared zero-compare idiom as game/AxisAngleToMtx44.c's
-                           * neighboring fn_80142768's own vector-normalize guard. */
 #include "game/GetReflectionAngle.h"
 
 /**
