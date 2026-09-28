@@ -3,7 +3,7 @@
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
-#include "game/AdvanceAnimTimerAndEvaluate.h"
+#include "game/RenderSlotAnim.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/Vec3NormalizeH.h"

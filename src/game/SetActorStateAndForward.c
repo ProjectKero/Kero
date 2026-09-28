@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/SharedConstants.h"
 
 

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/fn_800482D4.h"
 
 extern const f32 lbl_8029D424;

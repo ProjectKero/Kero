@@ -2,6 +2,8 @@
 #define GAME_RENDERSLOTEXTRADATA_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/AnimSkeleton.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 
 /* Actor.extraData's real shape for Actor.type == 4 ("render slot"),
@@ -15,12 +17,19 @@ typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
     u8 pad04[0x14];
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
-    u8 pad1C[0xA4];
-    s32 sentinel;    /* 0xC0: always -1 */
-    f32 scaleMirror; /* 0xC4: same value as 0x18 */
-    u8 padC8[0x8];
+    u8 pad1C[0x88 - 0x1C];
+    Vec prevRootPos; /* 0x88: rootPos when the animation last changed */
+    Vec rootPos;     /* 0x94: the skeleton root's translation when last sampled */
+    Vec rootDelta;   /* 0xA0: how far the root moved this frame (scaled by the node) */
+    u8 padAC[0xB8 - 0xAC];
+    u32 animTime;    /* 0xB8 */
+    s32 animIndex;   /* 0xBC: bit 0x8000 picks link->skeletons[1] */
+    s32 pendingAnim; /* 0xC0: started when the current one ends; -1 for none */
+    f32 animSpeed;   /* 0xC4: initialised to `scale` */
+    s32 animDuration; /* 0xC8 */
+    u8 padCC[0x4];
     ParsedBlobHeader *link; /* 0xD0: the slot's model */
-    u8 padD4[0x4];
+    AnimSkeleton *skeleton; /* 0xD4: &link->skeletons[animIndex >= 0x8000] */
     ShapeSkinVertex *vertexCursor; /* 0xD8: where SkinShapePrimitive writes the
                                     * next primitive's skinned vertices */
     void *vertexBuffer; /* 0xDC: AllocShapeVertexBuffer(link), only set when link != NULL */
@@ -32,6 +41,8 @@ typedef struct RenderSlotExtraData {
 } RenderSlotExtraData;
 
 /* RenderSlotExtraData.flags */
+#define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
+#define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
 #define RENDER_SLOT_MIRRORED 0x01000000   /* drawn with the node's first basis row negated */
 #define RENDER_SLOT_SKIP_CULL 0x04000000  /* drawn once without the view-cull test, then cleared */
 

@@ -2,7 +2,7 @@
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocShapeVertexBuffer.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/Scene.h"
 #include "game/RenderSlotExtraData.h"
 #include "doom/z_zone.h"
@@ -39,8 +39,8 @@ void InitRenderSlotFromTemplate(void *ctx, void *link) {
     extraData = (RenderSlotExtraData *) AllocExtraBuffer(ctx, 0x180, 0);
     scale = kRenderSlotDefaultScale;
     extraData->scale = scale;
-    extraData->sentinel = -1;
-    extraData->scaleMirror = scale;
+    extraData->pendingAnim = -1;
+    extraData->animSpeed = scale;
     extraData->link = link;
     extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);
     extraData->unkE2 = *(u16 *) ((u8 *) link + 0x5A);
@@ -130,8 +130,8 @@ Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
     {
         f32 scale = kRenderSlotDefaultScale;
         extraData->scale = scale;
-        extraData->sentinel = -1;
-        extraData->scaleMirror = scale;
+        extraData->pendingAnim = -1;
+        extraData->animSpeed = scale;
     }
     extraData->link = link;
     extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);

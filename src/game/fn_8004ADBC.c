@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include "m2c_macros.h"
-#include "game/SwitchAnimChannel.h"
-#include "game/AdvanceAnimTimerAndEvaluate.h"
+#include "game/RenderSlotAnim.h"
 #include "game/fn_80026D7C.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SetConfigStateWord.h"

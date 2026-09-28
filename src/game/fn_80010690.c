@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/SetTargetIdAndFlag.h"
 
 #include "game/fn_80012E04.h"
-#include "game/AdvanceAnimTimerAndEvaluate.h"
 
 /**
  * @note Address: 0x80010690
@@ -31,7 +30,7 @@ void fn_80010690(void *a, void *b, f32 delta) {
         fn_80012E04(a1, b1, (f32 *) (a1 + 0x38), *(f32 *) (b1 + 0x9C));
         break;
     case 1:
-        AdvanceAnimTimerAndEvaluate(a1, delta);
+        AdvanceAnimTimerAndEvaluate(a, delta);
         break;
     }
 }

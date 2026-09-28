@@ -3021,14 +3021,8 @@ game/BlendVertexSkinningWeights.c:
 game/SkinShapePrimitive.c:
 	.text       start:0x8012BAD4 end:0x8012BDC0
 
-game/AdvanceAnimTimerAndEvaluate.c:
-	.text       start:0x8012BF64 end:0x8012C180
-
-game/SeekAnimChannel.c:
-	.text       start:0x8012C180 end:0x8012C2B0
-
-game/SwitchAnimChannel.c:
-	.text       start:0x8012C2B0 end:0x8012C390
+game/RenderSlotAnim.c:
+	.text       start:0x8012BF64 end:0x8012C390
 
 game/SetAnimChannelNodeFlag.c:
 	.text       start:0x8012C390 end:0x8012C3E0

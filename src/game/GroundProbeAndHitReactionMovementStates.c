@@ -4,7 +4,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
 #include "game/UpdateGroundLedgeProbeMovementState.h"
-#include "game/AdvanceAnimTimerAndEvaluate.h"
+#include "game/RenderSlotAnim.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
 #include "game/MTRandomFloat.h"
@@ -32,7 +32,6 @@
 #include "game/UpdateCorridorFallbackSearchMovementState.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/UpdateHitReactionMovementState.h"
-#include "game/SwitchAnimChannel.h"
 #include "game/fn_80026D7C.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/FinishHitReaction.h"

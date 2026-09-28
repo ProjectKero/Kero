@@ -4,8 +4,7 @@
 #include "game/fn_8004D4B8.h"
 #include "game/InvokeMarker.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/SwitchAnimChannel.h"
-#include "game/SeekAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/SharedConstants.h"
 
 

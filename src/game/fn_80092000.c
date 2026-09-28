@@ -21,7 +21,7 @@
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/OrbitSceneViewCamera.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SetTargetIdAndFlag.h"

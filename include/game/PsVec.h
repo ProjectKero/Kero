@@ -110,6 +110,31 @@ PSVEC_INLINE void SubVec(register Vec *dst, register Vec *a, register Vec *b) {
 #endif
 }
 
+/* dst = a * b, component by component */
+PSVEC_INLINE void MulVec(register Vec *dst, register Vec *a, register Vec *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+    asm {
+        psq_l  axy, 0(a), 0, 0
+        psq_l  bxy, 0(b), 0, 0
+        psq_l  az, 8(a), 1, 0
+        psq_l  bz, 8(b), 1, 0
+        ps_mul axy, axy, bxy
+        ps_mul az, az, bz
+        psq_st axy, 0(dst), 0, 0
+        psq_st az, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = a->x * b->x;
+    dst->y = a->y * b->y;
+    dst->z = a->z * b->z;
+#endif
+}
+
 /* dst = (a - b) * k */
 PSVEC_INLINE void SubScaleVec(register Vec *dst, register Vec *a, register Vec *b, register f32 k) {
 #ifdef __MWERKS__ // clang-format off

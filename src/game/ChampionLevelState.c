@@ -15,7 +15,7 @@
 #include "game/fn_800A2114.h"
 #include "game/ActivateSceneView.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/IndexedElementArray.h"
 #include "game/fn_80134D70.h"

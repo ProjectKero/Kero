@@ -3,7 +3,7 @@
 #include "game/fn_800AFFB4.h"
 #include "game/fn_80012E04.h"
 #include "game/Scene.h"
-#include "game/AdvanceAnimTimerAndEvaluate.h"
+#include "game/RenderSlotAnim.h"
 #include "game/fn_800224DC.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"

@@ -199,7 +199,7 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/CollisionTree.h"
 #include "game/fn_80141AB8.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/OpForwardActorField0x16.h"
 #include "game/OpForwardActorField0x17.h"

@@ -11,7 +11,7 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80011418.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/IndexedElementArray.h"
 #include "game/fn_80040FEC.h"

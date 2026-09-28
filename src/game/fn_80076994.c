@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_80076994.h"

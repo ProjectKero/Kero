@@ -10,7 +10,7 @@
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActivateSceneView.h"
 #include "game/AllocRenderSlotFromKey.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include <dolphin/mtx.h>
 #include "game/BuildAndFlushRenderSlotChildren.h"
 #include "game/BuildNodeLocalToWorldMtx.h"

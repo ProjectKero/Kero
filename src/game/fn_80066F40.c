@@ -10,8 +10,7 @@
 #include "game/CalcProjectileRange.h"
 #include "game/fn_80022108.h"
 #include "game/SetActorStateAndForward.h"
-#include "game/SwitchAnimChannel.h"
-#include "game/AdvanceAnimTimerAndEvaluate.h"
+#include "game/RenderSlotAnim.h"
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
 

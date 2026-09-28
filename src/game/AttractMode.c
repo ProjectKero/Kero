@@ -81,7 +81,7 @@
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/CalcProjectileRange.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_80006AA4.h"

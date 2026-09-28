@@ -24,11 +24,10 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/fn_8006E3DC.h"
-#include "game/SwitchAnimChannel.h"
+#include "game/RenderSlotAnim.h"
 #include "game/Mtx44ToMtx33.h"
 #include "game/Mtx33ToMtx44Alt.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/AdvanceAnimTimerAndEvaluate.h"
 #include "game/fn_80026D7C.h"
 #include <dolphin/pad.h>
 #include "game/PlayUISound.h"
