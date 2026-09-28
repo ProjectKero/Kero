@@ -9,7 +9,7 @@
 #include "game/fn_80134D70.h"
 #include "game/MTRandomFloat.h"
 #include "game/RenderSlotPose.h"
-#include "game/fn_80010F90.h"
+#include "game/SteerActorWithStick.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -102,7 +102,7 @@ extern const f32 lbl_8029D3EC; /* 7.5 */
  * retail (honest first-cut landing, same bar as
  * game/UpdateVsArenaSetupState.c).
  */
-static void UpdateCourseSelectPickerHighlight(WorldHubState *state, void *localBase, s32 actorMgrField0xC, PadSlot *pad, f32 dt) {
+static void UpdateCourseSelectPickerHighlight(WorldHubState *state, void *localBase, SceneView *view, PadSlot *pad, f32 dt) {
     s32 stickX = pad->prevStickX;
     s32 stickY = pad->prevStickY;
     s32 deltaX = (stickX < 0 ? -stickX : stickX) - 4;
@@ -184,7 +184,7 @@ static void UpdateCourseSelectPickerHighlight(WorldHubState *state, void *localB
         }
     }
 
-    fn_80010F90(pickerActor, deltaX, deltaY, actorMgrField0xC);
+    SteerActorWithStick(pickerActor, deltaX, deltaY, view);
 }
 
 /**
@@ -340,7 +340,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * bar as game/UpdateVsArenaSetupState.c).
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
-    s32 actorMgrField0xC = (s32) g_scene->activeView;
+    SceneView *view = g_scene->activeView;
     RenderSlotExtraData *pose;
 
     if (state->phaseEntered == 0) {
@@ -360,7 +360,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
 
     if (*(s32 *) ((u8 *) g_scene->eventRecords + 0x4D4) != 0) {
-        fn_80010F90(state->field0x1C, 0, 0, actorMgrField0xC);
+        SteerActorWithStick(state->field0x1C, 0, 0, view);
         return -1;
     }
 
@@ -370,7 +370,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         return 0xB;
     }
 
-    UpdateCourseSelectPickerHighlight(state, &state->pickerPhase, actorMgrField0xC, pad, dt);
+    UpdateCourseSelectPickerHighlight(state, &state->pickerPhase, view, pad, dt);
 
     pose = state->posedActor->extraData;
     switch (state->blinkPhase) {

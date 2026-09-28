@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/FloatEpsilon.h"
 #include <dolphin/mtx.h>
 #include "game/CurveKey.h"
 #include "game/Scene.h"
@@ -91,7 +92,7 @@
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"
 #include "game/RunTypeDispatchTableLoop.h"
-#include "game/fn_80010F90.h"
+#include "game/SteerActorWithStick.h"
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
 #include "game/ScreenFadeOverlay.h"
@@ -608,7 +609,6 @@ extern void *g_levelData;
 
 extern const f32 lbl_8029E9E4;            /* see game/SetupAimTurnState.c's own extern comment */
 extern const f32 lbl_8029EA0C;            /* see game/SetupAimTurnState.c's own extern comment - stick-byte normalize divisor */
-extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via fabsf against 3 separate deltas below */
 
 /**
  * @note Address: 0x80095534
@@ -668,7 +668,7 @@ extern f32 lbl_8029BFE8; /* real "did this actually change" epsilon, tested via 
  *     the SAME "pending level event id" field
  *     `game/AddPlayerSlotFloatDelta.c`'s own `CancelPendingLevelEventId`
  *     already documents, with a special-case cap when that id is 5).
- *  3) If ANY of the 3 deltas above exceeded `lbl_8029BFE8` (tested via
+ *  3) If ANY of the 3 deltas above exceeded `g_floatEpsilon` (tested via
  *     `fabsf`), snapshots the WHOLE `ctx+0x300..0x460` region (0x160
  *     bytes - power/angle/direction/spline state) into a local stack copy,
  *     applies the power/angle deltas to that copy (NOT to `ctx` directly
@@ -767,7 +767,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
 
             stickDelta = lbl_8029E9E4 * (3.1415927f * (scaledCharge * stick[0]) * 0.125f);
 
-            if (fabsf(powerDelta) > lbl_8029BFE8 || fabsf(stickDelta) > lbl_8029BFE8) {
+            if (fabsf(powerDelta) > g_floatEpsilon || fabsf(stickDelta) > g_floatEpsilon) {
                 anyDelta = TRUE;
             }
         } else {
@@ -791,7 +791,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
             if (newAngle < -1.4835298f || newAngle > -0.17453294f) {
                 angleDelta = kRoundDataField0x3CZero;
             }
-            if (fabsf(angleDelta) > lbl_8029BFE8) {
+            if (fabsf(angleDelta) > g_floatEpsilon) {
                 anyDelta = TRUE;
             }
         }
@@ -862,7 +862,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
             memcpy(ctx + 0x300, snap, 0x160);
             fn_8003ED64(ctx + 0x300);
 
-            if (fabsf(stickDelta) > lbl_8029BFE8) {
+            if (fabsf(stickDelta) > g_floatEpsilon) {
                 s32 playerIndex = M2C_FIELD(ctx, u8 *, 0xE);
                 u8 *rec = ctx + playerIndex * 0xA0 + 0x14;
                 void *sub = M2C_FIELD(rec, void **, 0x10);
@@ -2463,7 +2463,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 magY = -magY;
             }
         }
-        fn_80010F90(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x18), magX, magY, (s32) g_scene->activeView);
+        SteerActorWithStick(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x18), magX, magY, g_scene->activeView);
     }
     return -1;
 }

@@ -9,7 +9,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/fn_80010F90.h"
+#include "game/SteerActorWithStick.h"
 
 
 /* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
@@ -73,7 +73,7 @@
  */
 s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = (s32) g_scene->activeView;
+    SceneView *view = g_scene->activeView;
 
     if (state->phaseEntered == 0) {
         state->activePopupWidget = SetupHelpPopupWidget(7, 0, GetResourceSlot(9));
@@ -81,7 +81,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->phaseEntered = 1;
     }
 
-    fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
+    SteerActorWithStick(state->field0x1C, 0, 0, view);
 
     if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
         ReleasePadTriggerPopupRecord(state->activePopupWidget);
@@ -96,7 +96,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         default: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, actorFieldC);
+                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, (s32) view);
             }
             return 0;
         }

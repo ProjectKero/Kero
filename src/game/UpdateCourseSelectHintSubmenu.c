@@ -9,7 +9,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/fn_80010F90.h"
+#include "game/SteerActorWithStick.h"
 
 /**
  * @note Address: 0x800462B0
@@ -43,7 +43,7 @@
  */
 s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = (s32) g_scene->activeView;
+    SceneView *view = g_scene->activeView;
 
     if (state->phaseEntered == 0) {
         state->activePopupWidget = SetupHelpPopupWidget(8, 0, GetResourceSlot(9));
@@ -51,7 +51,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->phaseEntered = 1;
     }
 
-    fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
+    SteerActorWithStick(state->field0x1C, 0, 0, view);
 
     if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
         ReleasePadTriggerPopupRecord(state->activePopupWidget);

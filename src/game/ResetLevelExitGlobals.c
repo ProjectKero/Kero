@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/FloatEpsilon.h"
 #include <dolphin/mtx.h>
 #include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
@@ -150,8 +151,6 @@ void *BuildBasisFromDirection(void *dir, void *out) {
     return out;
 }
 
-extern f32 lbl_8029BFE8;   /* smallest usable duration */
-
 /**
  * @note Address: 0x8004298C
  * @note Size: 0xFC
@@ -170,7 +169,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
             t -= period;
         }
     }
-    if (fabsf(duration) > lbl_8029BFE8) {
+    if (fabsf(duration) > g_floatEpsilon) {
         t = t / duration;
     } else {
         t = 0.0f;

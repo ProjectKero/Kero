@@ -1108,6 +1108,7 @@ config.libs = [
             Object(Matching, "game/fn_800101E4.c"),
             Object(Matching, "game/fn_80010690.c"),
             Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),
+            Object(NonMatching, "game/SteerActorWithStick.c"),
             Object(Matching, "game/fn_80011418.c"),  # fn_80011418 (0x80011418, size 0x84): a is dead. If b's own +0x118 pointer is non-NULL, looks up a texture cache slot via GetTextureCacheSlot(lbl_8029A810->0x1168, texId) (same helper game/ActorEventHandlerCluster_80026A30.c uses) and conditionally writes into slot->0x20->0x8. Was previously unclaimed - TRUE 0 diff confirmed, no real caller found via static analysis, the pre-existing header's real 2-arg signature already correct.
             Object(Matching, "game/SetActorReactionKindAndSwitchAnim.c"),
             Object(Matching, "game/fn_8001149C.c"),

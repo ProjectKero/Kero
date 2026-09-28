@@ -139,6 +139,10 @@ game/fn_80010690.c:
 game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
 
+game/SteerActorWithStick.c:
+	.text       start:0x80010F90 end:0x800111F4
+	.sdata2     start:0x8029CAA4 end:0x8029CAC8
+
 game/SetActorReactionKindAndSwitchAnim.c:
 	.text       start:0x800111F4 end:0x800112CC
 	.data       start:0x80166478 end:0x80166494

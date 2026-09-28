@@ -7,7 +7,7 @@
 #include "game/SetupHelpPopupWidget.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/fn_80010F90.h"
+#include "game/SteerActorWithStick.h"
 #include "game/Actor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetTextureCacheSlot.h"
@@ -108,9 +108,9 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  */
 s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
-    s32 actorFieldC = (s32) g_scene->activeView;
+    SceneView *view = g_scene->activeView;
 
-    fn_80010F90(state->field0x1C, 0, 0, actorFieldC);
+    SteerActorWithStick(state->field0x1C, 0, 0, view);
 
     switch (state->phaseEntered) {
     case 0:
