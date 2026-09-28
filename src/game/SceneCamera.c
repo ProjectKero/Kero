@@ -21,12 +21,14 @@
 /**
  * @note Address: 0x8012CD60
  * @note Size: 0x10C
- * @note Match: 99.10% (fuzzy)
  *
  * The game's own orthographic projection builder (not SDK code: it
  * shares a constant pool with its neighbours, and it clears the matrix
  * with memset first). The z row uses 1 / (n - f) where the SDK negates
  * 1 / (f - n).
+ *
+ * NonMatching: only the order of the prologue's parameter copies differs
+ * (retail saves n and f before t, b, l and r; same registers).
  */
 void BuildOrthoMtx44(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f) {
     f32 invDepth;

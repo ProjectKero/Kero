@@ -10,11 +10,14 @@
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
 #include "game/QuatMath.h"
-#include "game/fn_80143340.h"
+#include "game/QuatToMtx44.h"
 #include "game/LerpVec3.h"
 #include "game/RenderSlotPose.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
+#include "game/AlignedQuaternion.h"
+#include "game/AlignedVec4.h"
+#include "game/CollisionNode.h"
 
 extern const f32 lbl_8029D384; /* the real "orientationBlend reached its target" duration constant - SAME pooled value used as a target/limit in several sibling fields across this cluster */
 extern const f32 lbl_8029D390; /* 0.0 */
@@ -31,132 +34,76 @@ extern const f32 lbl_8029D3DC;
 /**
  * @note Address: 0x800459BC
  * @note Size: 0x3E0
- * @note Match: 75.00% (fuzzy)
  *
- * GAME_STATE_WORLD_HUB (3)'s substep 5 AND 6 handler (phases 5
- * and 6 both point here) - was fn_800459BC. Distinguishes its own 2
- * roles by reading `state->phase` directly (not `state->phaseEntered`,
- * which instead drives a LOCAL 0/1/2 sub-state machine within the
- * phase-5 role): phase 5 is the "confirm" tilt-in, phase 6 is the
- * "cancel" tilt-out - both blend `state->orientationBlend` (a real,
- * newly-confirmed field at +0x5C, distinct from `worldTransitionBlend`)
- * via `GetHermiteWeight01` into a `QuatSlerp` between 2 quaternion pairs
- * (real 0x10-byte scratch buffers at +0x60/+0x70 and +0x80/+0x90 -
- * confirmed via `Mtx33ToQuat`/`fn_80143340`'s own call shapes, not yet
- * promoted to named struct fields since only this one function touches
- * them) and applies the result to 2 real transform targets via
- * `QuatToMtx33`: `g_scene+0x70+0xC` (an ambient/camera-adjacent
- * quat, tilted every frame regardless of phase) and, phase-5-only,
- * `g_renderSlotHandleTable[2]+0x44` (the SAME planet render-slot rotation range
- * game/UpdateCourseSelectSelection.c's own carousel rotation and
- * game/BuildRotationMatrices.c's `RotYToMtx44` both write).
+ * World hub phases 5 (pick a world: tilt in) and 6 (cancel: tilt back).
+ * `orientationBlend` runs 0..1 and, Hermite-eased, slerps the camera
+ * basis from cameraFrom to cameraTo and moves the camera eye from its
+ * rest to its tilt position.
  *
- * Phase 5's own sub-state 0 (one-time setup) captures the CURRENT
- * orientation of both transform targets into the scratch quat pairs,
- * builds each pair's own TARGET quat from axis/angle pooled constants via
- * `fn_80143340`, resets `state->targetWorldIndex`/`currentWorldIndex` to 0
- * and `state->cursorCourseIndex` to 0 (the world/course navigation is
- * finished by this point - real, deliberate cleanup, not a bug), plays UI
- * sound 0x4D, and calls `SetRenderSlotPose`/`fn_800482D4` on `state`'s own
- * +0x1EC/+0x1CC fields (posedActor/field0x1CC - see game/
- * UpdateCourseSelectIdle.c, phase 0, for their real one-time setup:
- * `field0x1CC = field0x1C`, `posedActor = planetActors[1]`). Sub-state 1
- * advances `orientationBlend` toward `lbl_8029D384` each frame, fading
- * `worldSlots[currentWorldIndex].highlight` (the SAME field
- * game/UpdateCourseSelectSelection.c uses during a world-switch) up
- * to match; once the blend completes, kicks off a "flash" cadence
- * (`state->field0x224`, already named via that field's own Update-side
- * consumer) and calls `ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(0x4F, 0x32)`, advancing
- * to sub-state 2. Sub-state 2 just keeps re-arming that same flash
- * cadence; once `state->pulsePhase` (REUSED here as a local flash timer -
- * see that field's own header comment) exceeds `lbl_8029D3C8`, ORs bit
- * 0x40 into `state->posedActor`'s own +0x10 flags word and returns the
- * next real phase: 7 normally, 8 if `state->field0x150` is set (both
- * already-named fields).
+ * Phase 5, first frame: captures the camera and planet (render slot 2)
+ * bases, builds their target rotations (50 degrees and pi about Y),
+ * resets the world and course cursors, plays sound 0x4D and poses the
+ * hub characters. Then it raises the blend, the planet slerping along
+ * with the camera and the world's highlight fading in; once done it
+ * plays 0x4F and waits half a second before flagging posedActor (0x40)
+ * and returning phase 7 (8 with field0x150 set).
  *
- * Phase 6 (`state->phase != 5`) is the mirror "cancel" path: one-time
- * setup clears that same 0x40 flag bit, plays UI sound 0x4E, calls
- * `SetRenderSlotPose(state->posedActor, 0xB)`. Every frame subtracts `dt` from
- * `orientationBlend` (fading the highlight back down); once it reaches 0,
- * returns phase 0 (back to idle) and resets the highlight float to 0.
+ * Phase 6 clears that flag, plays 0x4E, poses posedActor 11 and lowers
+ * the blend back to 0, then returns phase 0.
  *
- * After either branch, if `state->field0x4C >= 0` (an index into the
- * shared message-texture-cache base `g_renderState+0x1168`, same
- * `GetTextureCacheSlot` pattern game/WorldHubStateInit.c already
- * uses) AND `orientationBlend` has reached `lbl_8029D3C8`, computes a
- * fade-in alpha/color-scale pair for that texture slot's own +0x14/+3/+0xF
- * fields via a second, independent `GetHermiteWeight01` ease - a
- * "planet-name label fades in once the tilt settles" effect.
+ * Past half-way, the texture binding field0x4C fades in.
  *
- * NonMatching: every field offset, quat-scratch pair, flag bit, and
- * phase-5-vs-6 branch confirmed via full ground-truth disasm cross-check
- * (the function's own `psq_l`/`psq_st` prologue/epilogue instructions are
- * a plain f31 GQR0 register-pair spill, NOT real paired-single math - no
- * inline asm needed here, unlike this project's other `ps_*` clusters);
- * not byte-tuned against retail (honest first-cut landing, same bar as
- * game/UpdateVsArenaSetupState.c).
- *
- * FIXED 2026-09-13: the call into LerpVec3 (now landed, a real
- * paired-single Vec3 lerp) was missing its own real 4th argument - the
- * immediately preceding `GetHermiteWeight01(state->orientationBlend)`
- * call was a separate, orphaned statement discarding its own result,
- * an m2c-era dropped-argument bug. Now plumbed through as the real 4th
- * arg, matching LerpVec3's own confirmed real signature.
+ * NonMatching: this file is part of the world hub TU, whose pooled
+ * .sdata2 constants retail uses as literals (reloaded after calls); as
+ * externs they stay in saved registers here, which shifts allocation.
  */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
-    void *actorAmbient = (void *) &g_scene->views[0];
-    void *renderSlot2 = (void *) g_renderSlotHandleTable[2];
+    SceneView *view = &g_scene->views[0];
     s32 newPhase = -1;
-    f32 quat[4];
-    f32 *highlight;
+    AlignedQuaternion quat;
+    AlignedVec4 axisAngle;
 
     if (state->phase == 5) {
+        CollisionNode *planet = (CollisionNode *) g_renderSlotHandleTable[2];
+
         switch (state->phaseEntered) {
         case 0:
-            Mtx33ToQuat((Quaternion *) ((u8 *) state + 0x60), *(Mtx33 *) ((u8 *) actorAmbient + 0xC));
-            {
-                f32 axis[4];
-                axis[0] = lbl_8029D390;
-                axis[1] = lbl_8029D384;
-                axis[2] = lbl_8029D390;
-                axis[3] = lbl_8029D39C;
-                fn_80143340((u8 *) state + 0x70, axis);
-            }
-            *(s8 *) ((u8 *) actorAmbient + 0x2F0) = 0;
-            Mtx33ToQuat((Quaternion *) ((u8 *) state + 0x80), *(Mtx33 *) ((u8 *) renderSlot2 + 0x44));
-            {
-                f32 axis[4];
-                axis[0] = lbl_8029D390;
-                axis[1] = lbl_8029D384;
-                axis[2] = lbl_8029D390;
-                axis[3] = lbl_8029D3AC;
-                fn_80143340((u8 *) state + 0x90, axis);
-            }
+            Mtx33ToQuat(&state->cameraFrom, *(Mtx33 *) &view->camera.right);
+            axisAngle.v[0] = lbl_8029D390;
+            axisAngle.v[1] = lbl_8029D384;
+            axisAngle.v[2] = lbl_8029D390;
+            axisAngle.v[3] = lbl_8029D39C;
+            AxisAngleToQuat(&state->cameraTo, axisAngle.v);
+            view->status = 0;
+            Mtx33ToQuat(&state->planetFrom, *(Mtx33 *) &planet->basisRow0);
+            axisAngle.v[0] = lbl_8029D390;
+            axisAngle.v[1] = lbl_8029D384;
+            axisAngle.v[2] = lbl_8029D390;
+            axisAngle.v[3] = lbl_8029D3AC;
+            AxisAngleToQuat(&state->planetTo, axisAngle.v);
             state->currentWorldIndex = 0;
             state->targetWorldIndex = 0;
             state->cursorCourseIndex = 0;
             PlayUISound(0x4D);
             SetRenderSlotPose(state->posedActor, 0xA);
-            fn_800482D4((void *) state->field0x1CC, 0);
+            fn_800482D4(state->field0x1CC, 0);
             state->phaseEntered += 1;
             /* fallthrough */
         case 1:
-            highlight = &state->worldSlots[(u32) state->currentWorldIndex].highlight;
             state->orientationBlend += dt;
             if (state->orientationBlend >= lbl_8029D384) {
                 state->orientationBlend = lbl_8029D384;
-                *(f32 *) ((u8 *) state + 0xA0) = lbl_8029D390;
-                *highlight = lbl_8029D384;
+                state->worldTransitionBlend = lbl_8029D390;
+                state->worldSlots[state->currentWorldIndex].highlight = lbl_8029D384;
                 state->pulsePhase = lbl_8029D390;
                 state->field0x224 = (MTRandomSmall() & 7) + 2;
                 ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(0x4F, 0x32);
                 state->phaseEntered += 1;
             } else {
-                *highlight += dt;
+                state->worldSlots[state->currentWorldIndex].highlight += dt;
             }
-            QuatSlerp(quat, (f32 *) ((u8 *) state + 0x80), (f32 *) ((u8 *) state + 0x90),
-                GetHermiteWeight01(state->orientationBlend));
-            QuatToMtx33(*(Mtx33 *) ((u8 *) renderSlot2 + 0x44), (Quaternion *) quat);
+            QuatSlerp(&quat.x, &state->planetFrom.x, &state->planetTo.x, GetHermiteWeight01(state->orientationBlend));
+            QuatToMtx33(*(Mtx33 *) &planet->basisRow0, &quat);
             break;
 
         case 2:
@@ -173,8 +120,6 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             break;
         }
     } else {
-        highlight = &state->worldSlots[(u32) state->currentWorldIndex].highlight;
-
         if (state->phaseEntered == 0) {
             state->posedActor->flags &= ~0x40;
             PlayUISound(0x4E);
@@ -185,27 +130,30 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         if (state->orientationBlend <= lbl_8029D390) {
             state->orientationBlend = lbl_8029D390;
             newPhase = 0;
-            *(s8 *) ((u8 *) actorAmbient + 0x2F0) = 5;
-            *highlight = lbl_8029D390;
+            view->status = 5;
+            state->worldSlots[state->currentWorldIndex].highlight = lbl_8029D390;
         } else {
-            *highlight -= dt;
+            state->worldSlots[state->currentWorldIndex].highlight -= dt;
         }
     }
 
-    QuatSlerp(quat, (f32 *) ((u8 *) state + 0x60), (f32 *) ((u8 *) state + 0x70),
-        GetHermiteWeight01(state->orientationBlend));
-    QuatToMtx33(*(Mtx33 *) ((u8 *) actorAmbient + 0xC), (Quaternion *) quat);
-    LerpVec3(actorAmbient, &g_worldHubCameraRestPos, &g_worldHubCameraTiltPos,
+    QuatSlerp(&quat.x, &state->cameraFrom.x, &state->cameraTo.x, GetHermiteWeight01(state->orientationBlend));
+    QuatToMtx33(*(Mtx33 *) &view->camera.right, &quat);
+    LerpVec3(&view->camera.eye, &g_worldHubCameraRestPos, &g_worldHubCameraTiltPos,
         GetHermiteWeight01(state->orientationBlend));
 
-    if (state->field0x4C >= 0 && state->orientationBlend >= lbl_8029D3C8) {
-        void *slot = GetTextureCacheSlot(g_renderState.texBindingCache, state->field0x4C);
-        f32 alpha = lbl_8029D3C8 * GetHermiteWeight01(lbl_8029D3D8 * (state->orientationBlend - lbl_8029D3C8)) + lbl_8029D3C8;
-        s8 colorScale = (s8) (lbl_8029D3DC * (lbl_8029D384 - alpha));
+    if (state->field0x4C >= 0) {
+        f32 blend = state->orientationBlend;
 
-        *(f32 *) ((u8 *) slot + 0x14) = alpha;
-        *(s8 *) ((u8 *) slot + 3) = colorScale;
-        *(s8 *) ((u8 *) slot + 0xF) = colorScale;
+        if (blend >= lbl_8029D3C8) {
+            DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, state->field0x4C);
+            u8 alpha;
+
+            slot->transparency = lbl_8029D3C8 * GetHermiteWeight01(lbl_8029D3D8 * (blend - lbl_8029D3C8)) + lbl_8029D3C8;
+            alpha = lbl_8029D3DC * (lbl_8029D384 - slot->transparency);
+            slot->defaultChanColor.rgba.a = alpha;
+            slot->color0C.rgba.a = alpha;
+        }
     }
 
     return newPhase;

@@ -61,7 +61,6 @@ typedef s32 (*SaveSlotSelectPhaseHandler)(SaveSlotSelectState *state, PadSlot *p
 
 
 #include "game/GetLanguage.h"
-static void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx);
 
 /**
  * @note Address: 0x8009D3E4
@@ -448,14 +447,9 @@ void InitSaveSlotSelectState(void) {
  * LoadDvdAssetEntry's own header documents for its `tableEntry` argument;
  * not independently confirmed here).
  *
- * Kept a real out-of-line call (retail's `bl LoadSaveSlotSelectTextureAssets`) with
- * `#pragma dont_inline`, since MWCC's `-inline auto` would otherwise
- * inline this single-caller static helper.
- *
- * Remaining gap: register numbering only through the loop.
+ * NonMatching: register numbering only through the loop.
  */
-#pragma dont_inline on
-static void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
+void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     s32 i;
     s32 size;
     s32 *list = (s32 *) LoadDvdAssetEntry(path, &size);
@@ -474,4 +468,3 @@ static void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ct
     }
     ctx->dvdAssetList = list;
 }
-#pragma dont_inline reset

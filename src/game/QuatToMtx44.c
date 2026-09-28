@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/QuatToMtx44.h"
-#include "game/fn_80143340.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -87,7 +86,7 @@ extern void fn_801408F4(f32 halfAngle, f32 *outSin, f32 *outCos);
  * rather than derived scalar C, since m2c can't decode the paired-single
  * merge/store tail either.
  */
-void fn_80143340(register void *dest, register f32 *axisAngle) {
+void AxisAngleToQuat(register Quaternion *dest, register f32 *axisAngle) {
     f32 halfAngle = *(f32 *) ((u8 *) axisAngle + 0xc) * kHalf;
     f32 sinHalf, cosHalf;
     register f32 *pSinHalf = &sinHalf;

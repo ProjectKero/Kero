@@ -90,4 +90,6 @@ typedef struct SaveSlotSelectState {
 /* The save screen / save slot select state (both allocate this struct); NULL otherwise. */
 extern SaveSlotSelectState *g_saveSlotSelectState;
 
+void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx);
+
 #endif

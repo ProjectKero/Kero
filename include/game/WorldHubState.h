@@ -93,7 +93,10 @@ typedef struct WorldHubState {
     s32 field0x4C; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); substep 5/6 (game/UpdateCourseSelectPlanetTilt.c) fades it in, and a negative value skips that. */
     Vec spinRate; /* 0x50: per-axis spin of render slot 2's model, radians per second, randomized by SetupWorldHubScene and applied by DrawWorldHubScene while phase < 5 */
     f32 orientationBlend; /* 0x5C: substep 5/6's own (game/UpdateCourseSelectPlanetTilt.c, was fn_800459BC) 0..lbl_8029D384 progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation - see that file's own writeup. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
-    u8 pad60[0xA0 - 0x60]; /* 0x60: 4 real 0x10-byte quaternion scratch buffers (+0x60/+0x70 "ambient" from/to, +0x80/+0x90 "render-slot" from/to) confirmed via game/UpdateCourseSelectPlanetTilt.c's own Mtx33ToQuat/fn_80143340/QuatSlerp call shapes - kept as one raw block rather than 4 named f32[4] fields since only that one function touches them so far. */
+    Quaternion cameraFrom; /* 0x60: the camera basis when the planet tilt starts (UpdateCourseSelectPlanetTilt) */
+    Quaternion cameraTo;   /* 0x70: the camera basis the tilt turns to */
+    Quaternion planetFrom; /* 0x80: render slot 2's planet basis when the tilt starts */
+    Quaternion planetTo;   /* 0x90: the planet basis the tilt turns to */
     f32 worldTransitionBlend; /* 0xA0: 0..1-ish progress accumulator (advances by elapsed deltaTime while targetWorldIndex != currentWorldIndex) driving the Hermite-eased Y-axis rotation blend between the old and new world's carousel angle */
     s8 targetWorldIndex;  /* 0xA4: world slot the pad is currently steering toward (wraps 0..4 - 5 visible carousel slots) */
     s8 currentWorldIndex; /* 0xA5: world slot actually displayed/committed; snapped to targetWorldIndex once worldTransitionBlend crosses its threshold */

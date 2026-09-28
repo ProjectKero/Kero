@@ -183,7 +183,7 @@
 #include "game/Actor.h"
 #include "game/RotateVectors.h"
 #include "game/QuatMath.h"
-#include "game/fn_80143340.h"
+#include "game/QuatToMtx44.h"
 #include "game/OpForwardExtraDataField0x0.h"
 #include "game/OpInitActorExtraDataPositionFields.h"
 #include "game/OpRelinkActorPoolNode.h"
@@ -4225,7 +4225,7 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) 
  * `record` is dead. `base = stack[-6]`, `hdr = base->unk0`, `inner =
  * base->unk74`. If `hdr` is non-NULL: calls `Mtx33ToQuat(inner+0x30,
  * hdr+0x44)`, copies `inner+0x30..0x3c` to `inner+0x60..0x6c`, forwards
- * `{stack[-4],stack[-3],stack[-2]}` as a Vec3 to `fn_80143340(inner+0x40,
+ * `{stack[-4],stack[-3],stack[-2]}` as a Vec3 to `AxisAngleToQuat(inner+0x40,
  * vec)`, then writes `stack[-5]` into `inner->unkc` and zeroes `inner->unk8`.
  *
  * `inner->unkc` (v5) is stored before `inner->unk8` (zero), and the zero
@@ -4251,7 +4251,7 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
         vec[0] = *(f32 *) &argStack[-4];
         vec[1] = *(f32 *) &argStack[-3];
         vec[2] = *(f32 *) &argStack[-2];
-        fn_80143340(inner + 0x40, vec);
+        AxisAngleToQuat((Quaternion *) (inner + 0x40), vec);
 
         {
             f32 v5 = *(f32 *) &argStack[-5];
