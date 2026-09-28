@@ -35,6 +35,7 @@
 #include "game/StereoMonoModeThunk.h"
 #include "game/GameSystem.h"
 #include "game/FrontEndState.h"
+#include "game/ResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"

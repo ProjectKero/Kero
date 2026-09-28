@@ -26,6 +26,7 @@
 #include "game/fn_80011944.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/thp/ThpPlayer.h"
+#include "game/ResourceSlotTable.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in
  * reverse address order: MWCC emits unreferenced .bss/.sbss in reverse. */
