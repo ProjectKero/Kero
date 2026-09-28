@@ -1,124 +1,72 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/Scene.h"
-
- /* still undecompiled, biggest function in this cluster (0x618 bytes) */
-extern const f32 lbl_8029ED50;
+#include "game/SceneFltMax.h"
 
 /**
  * @note Address: 0x800B2058
  * @note Size: 0x15C
- * @note Match: 97.77% (fuzzy)
  *
- * `a` is `{void *table; u8 pad[4]; s32 count; u8 pad2[4]; Record records[count];}`
- * (records start at a+0x10, each 0x80 bytes - stride confirmed via both
- * loops' own `addi r7/r30, r7/r30, 0x80`). Each Record has a state byte
- * at +0x16 and a flags word at +0x10.
+ * Recomputes the bounds of every node in the actor pool `pool` (the node
+ * count at +8, the 0x80-byte nodes from +0x10, the shape table at +0).
+ * A shape node (treeState 3) takes its shape's box; one flagged 0x10 with
+ * shape kind 0 also becomes treeState 11 and drops flags 0x800100. A
+ * branch (treeState 2) starts empty, then every root branch with a child
+ * is merged up from its subtree (MergeAabbTreeRecursive).
  *
- * First loop, per record, dispatched on the state byte:
- * - state 3: looks up the record's shape in `a->table` (a ShapeTable,
- *   indexed by record->0x14) - if the record's
- *   own flags has bit 0x10 set AND its low 2 bits are BOTH clear, sets
- *   the record's state to 0xb and clears flags bits 0x800100. Either
- *   way, copies the shape's min/max bounds into the record's own
- *   +0x20..+0x34.
- * - state 2: fills record->0x20..+0x34 with 2 fixed constants (3 copies
- *   of 3.4028235e+38f, then 3 copies of lbl_8029ED50).
- * - any other state: no change.
- *
- * Second loop: for every record still in state 2 whose `+0` field IS
- * NULL and `+8` field is NOT NULL, calls the still-undecompiled
- * MergeAabbTreeRecursive(record, record->8).
- *
- * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching, 96.39% -> 97.77% fuzzy (2026-09-06, permuter-assisted):
- * switch dispatch shape, both loop bodies, and every field offset
- * confirmed correct via full instruction diff. Several real bugs found
- * and fixed while chasing this - most notably the second loop's
- * `record->0` check was inverted (must be NULL to proceed, not
- * non-NULL, a genuine functional bug not just a register tie-break);
- * the state-3 table lookup needed to stay inside the switch case rather
- * than hoisted to function entry; and the state-2 constants needed
- * caching into locals instead of re-referencing the sda21 global per
- * store.
- *
- * The permuter found 2 semantically-inert rephrasings that close part
- * of the fuzzy gap: (1) `i`'s declaration reordered before `a1`/`rec`;
- * (2) the state-3 case's `(flags & 3) == 0` check re-reads
- * `*(u32 *)(rec + 0x10)` fresh from memory instead of using the
- * already-cached `flags` local (retail apparently re-loads here even
- * though nothing invalidates the cached value).
- *
- * Remaining residual (confirmed via objdiff-cli - every leftover diff
- * is DIFF_ARG_MISMATCH/DIFF_OP_MISMATCH, no DIFF_INSERT of new logic):
- * mostly loop-increment/prologue register-allocation noise, plus one
- * real branch-duplication-pattern instance (see
- * kero_branch_duplication_pattern memory) - after the state-3 flags
- * check, retail duplicates the "set state 0xb, clear flags 0x800100"
- * 4-instruction block inline at the branch-not-taken fallthrough
- * (`bne` skip-forward), while this version shares ONE copy of that
- * block and reaches it via a backward `beq` from both the true and
- * (fallthrough-skip) false paths - same logic, same values, different
- * code layout; not chased further, this project's established gotcha
- * is that a "cleaner" shared-block port stays capped below 100% match
- * against retail's real per-case duplication. Tried reordering the
- * trip-count/pointer increment via a comma-operator for-loop clause;
- * made the diff worse, reverted (still true, kept from a prior pass).
+ * NonMatching: register numbering only (the node pointer and its flags
+ * swap r5/r7).
  */
-void fn_800B2058(void *a) {
+void fn_800B2058(void *pool) {
+    u8 *base = pool;
+    CollisionNode *node;
     s32 i;
-    u8 *a1 = (u8 *) a;
-    u8 *rec;
 
-    rec = a1 + 0x10;
-    for (i = 0; i < *(s32 *) (a1 + 8); i++) {
-        u8 state = *(u8 *) (rec + 0x16);
-
-        switch (state) {
+    node = (CollisionNode *) (base + 0x10);
+    for (i = 0; i < *(s32 *) (base + 8); i++) {
+        switch (node->treeState) {
         case 3: {
-            ShapeTable *table = *(ShapeTable **) (a1 + 0);
-            u16 idx = *(u16 *) (rec + 0x14);
-            u32 flags = *(u32 *) (rec + 0x10);
-            ShapeRecord *shape = table->entries[idx].shape;
+            u32 flags = node->flags;
+            ShapeRecord *shape = (*(ShapeTable **) base)->entries[node->shapeIndex].shape;
 
-            if ((flags & 0x10) != 0) {
-                if ((*(u32 *) (rec + 0x10) & 3) == 0) {
-                    *(u8 *) (rec + 0x16) = 0xb;
-                    *(u32 *) (rec + 0x10) = *(u32 *) (rec + 0x10) & ~0x800100;
+            if (flags & 0x10) {
+                switch (flags & 3) {
+                case 0:
+                    node->treeState = 0xB;
+                    node->flags &= ~0x800100;
+                    break;
                 }
             }
-
-            *(f32 *) (rec + 0x20) = shape->min.x;
-            *(f32 *) (rec + 0x24) = shape->min.y;
-            *(f32 *) (rec + 0x28) = shape->min.z;
-            *(f32 *) (rec + 0x2c) = shape->max.x;
-            *(f32 *) (rec + 0x30) = shape->max.y;
-            *(f32 *) (rec + 0x34) = shape->max.z;
+            node->extentMin.x = shape->min.x;
+            node->extentMin.y = shape->min.y;
+            node->extentMin.z = shape->min.z;
+            node->extentMax.x = shape->max.x;
+            node->extentMax.y = shape->max.y;
+            node->extentMax.z = shape->max.z;
             break;
         }
         case 2: {
-            f32 v1 = 3.4028235e+38f;
-            f32 v2 = lbl_8029ED50;
-            *(f32 *) (rec + 0x20) = v1;
-            *(f32 *) (rec + 0x24) = v1;
-            *(f32 *) (rec + 0x28) = v1;
-            *(f32 *) (rec + 0x2c) = v2;
-            *(f32 *) (rec + 0x30) = v2;
-            *(f32 *) (rec + 0x34) = v2;
+            f32 emptyMin = kSceneFltMax;
+            f32 emptyMax = kSceneNegFltMax;
+
+            node->extentMin.x = emptyMin;
+            node->extentMin.y = emptyMin;
+            node->extentMin.z = emptyMin;
+            node->extentMax.x = emptyMax;
+            node->extentMax.y = emptyMax;
+            node->extentMax.z = emptyMax;
             break;
         }
         }
-
-        rec += 0x80;
+        node = (CollisionNode *) ((u8 *) node + 0x80);
     }
 
-    rec = a1 + 0x10;
-    for (i = 0; i < *(s32 *) (a1 + 8); i++) {
-        if (*(u8 *) (rec + 0x16) == 2 && *(void **) (rec + 0) == NULL &&
-            *(void **) (rec + 8) != NULL) {
-            MergeAabbTreeRecursive((CollisionNode *) rec, *(void **) (rec + 8));
+    node = (CollisionNode *) (base + 0x10);
+    for (i = 0; i < *(s32 *) (base + 8); i++) {
+        if (node->treeState == 2 && node->parent == NULL && node->child != NULL) {
+            MergeAabbTreeRecursive(node, node->child);
         }
-
-        rec += 0x80;
+        node = (CollisionNode *) ((u8 *) node + 0x80);
     }
 }

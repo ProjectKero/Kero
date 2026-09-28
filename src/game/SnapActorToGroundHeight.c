@@ -2,8 +2,8 @@
 #include "game/Scene.h"
 #include "game/fn_800B0384.h"
 #include "game/OctreeCollision.h"
+#include "game/SceneFltMax.h"
 
-extern const f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B2058.c's own extern */
 
 /**
  * @note Address: 0x800B1B38
@@ -23,7 +23,7 @@ extern const f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_8
  * `FindNearestNodeAndStoreResult(ctx, entity+0x38, &candidate)` using the
  * actor's own XYZ position as the query point. On failure (no context, or
  * the search itself reports nothing found), `candidate` instead starts at
- * the `lbl_8029ED50` sentinel.
+ * the `kSceneNegFltMax` sentinel.
  *
  * Source 2: `fn_800B0384`, a separate floor/ceiling collision-node
  * classification search, run against the SAME query point through a
@@ -32,14 +32,14 @@ extern const f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_8
  * (`probe.ceilY`) was found.
  * - floor only: `candidate` raised to the floor height if higher.
  * - ceiling only: `candidate` replaced by the ceiling height if
- *   `candidate` is still exactly the `lbl_8029ED50` sentinel, or if the
+ *   `candidate` is still exactly the `kSceneNegFltMax` sentinel, or if the
  *   ceiling is lower than `candidate`.
  * - both: `candidate` raised to the floor height if higher, THEN clamped
  *   down to the ceiling height if the ceiling is lower - i.e. squeezed
  *   into the found floor/ceiling gap.
  * - neither: `candidate` is left exactly as source 1 produced it.
  *
- * Finally, if `candidate` clears the `lbl_8029ED50` sentinel, it's written
+ * Finally, if `candidate` clears the `kSceneNegFltMax` sentinel, it's written
  * into `entity+0x3c` (position Y); otherwise the actor's existing Y (0,
  * already zeroed by every known caller before this call) is left alone.
  * Always returns TRUE - every known caller discards the result.
@@ -52,7 +52,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
     s32 bits;
 
     if (ctx == NULL || FindNearestNodeAndStoreResult(ctx, e + 0x38, &candidate) == 0) {
-        candidate = lbl_8029ED50;
+        candidate = kSceneNegFltMax;
     }
 
     probe.pos = *(Vec *) (e + 0x38);
@@ -70,7 +70,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
         break;
     }
     case 2:
-        if (lbl_8029ED50 == candidate || probe.ceilY < candidate) {
+        if (kSceneNegFltMax == candidate || probe.ceilY < candidate) {
             candidate = probe.ceilY;
         }
         break;
@@ -91,7 +91,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
         break;
     }
 
-    if (candidate > lbl_8029ED50) {
+    if (candidate > kSceneNegFltMax) {
         *(f32 *) (e + 0x3c) = candidate;
     }
 
