@@ -16,8 +16,7 @@
  * one-item draw list, and recomputes the atlas's cell UV scales. Returns
  * whether the texture fit in the cache.
  */
-BOOL ResetFontAtlas(void *a) {
-    FontAtlasContext *atlas = (FontAtlasContext *) a;
+BOOL ResetFontAtlas(FontAtlasContext *atlas) {
     RenderState *renderState = &g_renderState;
     DrawItemListDesc desc;
 
@@ -45,4 +44,45 @@ BOOL ResetFontAtlas(void *a) {
     atlas->atlasCellHeight = (s16) (0x4000 / atlas->textureHeight);
 
     return atlas->fontTexIndex >= 0;
+}
+
+/**
+ * @note Address: 0x80137D7C
+ * @note Size: 0x10
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets `atlas`'s glyph table and the two words after it.
+ */
+void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable, s32 unk10, s32 unk14) {
+    atlas->glyphTable = glyphTable;
+    atlas->unk10 = unk10;
+    atlas->unk14 = unk14;
+}
+
+/**
+ * @note Address: 0x80137D8C
+ * @note Size: 0xA0
+ * @note Match: 100% (fuzzy)
+ *
+ * Clears `atlas` and sets it up for the font texture `image` (`size`
+ * bytes) with `cellWidth` x `cellHeight` glyph cells; sizingMode gets bit
+ * 0x2000. With an image, also records the texture's size and how many
+ * cells fit in a row. Returns whether there was an image.
+ */
+BOOL InitFontAtlas(FontAtlasContext *atlas, TexImageDesc *image, s32 size, s32 cellWidth, s32 cellHeight, s32 sizingMode) {
+    memset(atlas, 0, sizeof(FontAtlasContext));
+
+    atlas->measureCellWidth = cellWidth;
+    atlas->measureCellHeight = cellHeight;
+    atlas->sizingMode = (u16) sizingMode | 0x2000;
+    atlas->imageSize = size;
+    atlas->image = image;
+
+    if (atlas->image != NULL) {
+        atlas->textureWidth = atlas->image->width;
+        atlas->textureHeight = atlas->image->height;
+        atlas->cellsPerRow = atlas->textureWidth / cellWidth;
+    }
+
+    return atlas->image != NULL;
 }

@@ -2,14 +2,12 @@
 #define _GAME_RESETFONTATLAS
 
 #include <dolphin/types.h>
+#include "game/Message.h"
 
-/* Real return type is BOOL, not void - the previously-existing local
- * extern dropped it entirely (a real bug, found and fixed while landing
- * this function: real disasm computes and returns `(s32) atlas->fontTexHandle
- * >= 0` right before blr). Every existing call site (game/Message.c's
- * own ResetFontAtlases) already discards the result, so this doesn't
- * change any caller's own behavior/codegen - just corrects the
- * signature. */
-BOOL ResetFontAtlas(void *atlas);
+/* The font atlases: ResetFontAtlas loads and binds the texture and
+ * returns whether it fit in the texture cache. */
+BOOL ResetFontAtlas(FontAtlasContext *atlas);
+void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable, s32 unk10, s32 unk14);
+BOOL InitFontAtlas(FontAtlasContext *atlas, TexImageDesc *image, s32 size, s32 cellWidth, s32 cellHeight, s32 sizingMode);
 
 #endif

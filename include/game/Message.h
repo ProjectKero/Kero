@@ -48,11 +48,13 @@ typedef struct DrawGlyphParams {
 typedef struct FontAtlasContext {
     u16 measureCellWidth;   /* +0x0: copied into DrawGlyphParams.cellWidth as a float, LayoutTextLine's per-string measurement pass; also ResetFontAtlas's own atlasCellWidth-fixed-point-ratio numerator */
     u16 measureCellHeight;  /* +0x2: copied into DrawGlyphParams.cellHeight as a float; also ResetFontAtlas's own atlasCellHeight numerator */
-    u8 pad4[0x6 - 0x4];     /* +0x4: unconfirmed */
+    u8 unk4;                /* +0x4 */
+    u8 cellsPerRow;         /* +0x5: textureWidth / measureCellWidth (InitFontAtlas) */
     u16 sizingMode;         /* +0x6: ResetFontAtlas tests bit 0x80 of this field to pick between measureCellWidth/Height-scaled vs a fixed 1.0-in-2.14-fixed-point default when computing atlasCellWidth/unk2A/atlasCellHeight below - real meaning of the bit beyond that branch unconfirmed */
-    u8 pad8[0xC - 0x8];     /* +0x8: unconfirmed */
+    s32 imageSize;          /* +0x8: bytes of `image`, as InitFontAtlas was given */
     GlyphTableEntry *glyphTable; /* +0xC: indexed by charCode - base, base = 0x20 or 0x40 depending on range */
-    u8 pad10[0x18 - 0x10];  /* +0x10: unconfirmed */
+    s32 unk10;              /* +0x10: set by SetFontAtlasGlyphTable */
+    s32 unk14;              /* +0x14: set by SetFontAtlasGlyphTable */
     s32 fontTexIndex;       /* +0x18: the font texture's AddTexObjCacheEntry index, -1 if the cache was full */
     s32 textureId;          /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTextTexture */
     TexImageDesc *image;    /* +0x20: the font texture, a TexImageDesc followed by its pixels */
@@ -63,6 +65,10 @@ typedef struct FontAtlasContext {
     s16 atlasCellHeight;     /* +0x2C: also used to scale each glyph's UV, NOT copied into DrawGlyphParams (unlike atlasCellWidth). Computed by ResetFontAtlas (see textureHeight's own comment). */
     u8 pad2E[0x30 - 0x2E];   /* +0x2E: unconfirmed, fills out the real 0x30-byte size */
 } FontAtlasContext;
+
+/* The two fonts' glyph tables, indexed from the first printable code. */
+extern GlyphTableEntry g_fontGlyphTable0[0xC0];
+extern GlyphTableEntry g_fontGlyphTable1[0xC0];
 
 /* Real shared "decompressed asset directory" header: word0 unread by every
  * confirmed reader so far, unk4/unk8/unkC are byte offsets (from the start

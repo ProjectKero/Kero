@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "game/InitTextStringData.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/fn_80137D7C.h"
-#include "game/fn_80137D8C.h"
+#include "game/ResetFontAtlas.h"
 #include "game/Message.h"
 #include "game/sweep_data/sweep_data_801733B0.h"
 
@@ -14,8 +13,6 @@ extern s32 lbl_8029BDAC;
 
 /* Real glyph-table spans, already claimed in
  * game/sweep_data/sweep_data_8024B138.c. */
-extern u8 lbl_80252260[];
-extern u8 lbl_80252560[];
 
 /* Real storage: game/DolphinRuntimeState.c (not exposed via a header - same
  * local-extern convention game/Message.c itself already uses for these). */
@@ -59,11 +56,11 @@ void InitTextStringData(void) {
         buf = DecompressLzBuffer(lbl_801733B0, lbl_8029BDA8, &size);
         g_fontAtlasData = buf;
 
-        fn_80137D8C(&g_fontAtlas0, (u8 *) buf + buf->unk4, buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
-        fn_80137D8C(&g_fontAtlas1, (u8 *) buf + buf->unk8, buf->unkC - buf->unk8, 0x14, 0x20, 0x9f);
+        InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->unk4), buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
+        InitFontAtlas(&g_fontAtlas1, (TexImageDesc *) ((u8 *) buf + buf->unk8), buf->unkC - buf->unk8, 0x14, 0x20, 0x9f);
 
-        fn_80137D7C((s32 *) &g_fontAtlas0, (s32) lbl_80252260, 0, 0);
-        fn_80137D7C((s32 *) &g_fontAtlas1, (s32) lbl_80252560, 0, 0);
+        SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, 0, 0);
+        SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, 0, 0);
     }
 
     if (g_textStringData == NULL) {
