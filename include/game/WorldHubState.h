@@ -75,6 +75,15 @@ typedef struct WorldHubWorld {
  * rotates the shared render slot's transform from its old slot angle to
  * its new one via a real Hermite-eased Mtx44 rotation, not a 2D sprite
  * swap. */
+/* An idle timer for one hub character: after a random wait the character
+ * plays an idle animation (UpdateCourseSelectIdle). */
+typedef struct WorldHubIdleTimer {
+    s8 phase;        /* 0x0: the character's idle state */
+    f32 timer;       /* 0x4: counts up by dt */
+    f32 threshold;   /* 0x8: randomized wait before the next idle */
+    Actor *actor;    /* 0xC */
+} WorldHubIdleTimer;
+
 typedef struct WorldHubState {
     u8 phase;         /* 0x00: index into UpdateWorldHubState's substep table (0-11); substep 0 can return 11 */
     u8 prevPhase;     /* 0x01: previous phase, latched whenever phase changes */
@@ -85,9 +94,10 @@ typedef struct WorldHubState {
     WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateCourseSelectSelection's phase-entry setup, closed via fn_800BAF34/ToggleRecordFlagAndTeardown/fn_800BA768 */
     PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
     u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
-    s32 planetActorCount; /* 0x18: count of successfully-spawned planet actors, incremented once per successful entry in Init's own per-course spawn loop */
-    CollisionNode *field0x1C; /* 0x1C: the first model node Init spawns (g_courseSelectModels[0], also stored at g_renderSlotHandleTable[0x18F]); handed to SetupVec3AddPairedSingle with the active view by Init, the player character, steered by SteerActorWithStick in substeps 0-3 */
-    void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per g_resolvedCourseHandle.templates entry (bounded by g_resolvedCourseHandle.courseCount, empirically <=6 here since state->pads immediately follows at 0x38) - see include/game/ResolvedCourseHandle.h */
+    s32 modelCount;          /* 0x18: models spawned so far (Init) */
+    CollisionNode *models[7]; /* 0x1C: [0] the player (g_courseSelectModels[0]), then one per
+                               * g_resolvedCourseHandle template; the characters and planets
+                               * UpdateCourseSelectIdle's A button can point at */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
     s32 overrideTextureId; /* 0x48: when not -1, the texture binding render slot 3's first primitive draws with (SetupWorldHubScene); starts at -1 */
     s32 field0x4C; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); substep 5/6 (game/UpdateCourseSelectPlanetTilt.c) fades it in, and a negative value skips that. */
@@ -118,29 +128,12 @@ typedef struct WorldHubState {
     TextWindowState *textWindow; /* 0x1B4: the video's subtitles, drawn by Update */
     DrawItemList *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init */
     s32 field0x1BC;   /* 0x1BC: msgTexCacheSlot->items[0].unk8 (its texture index) as loaded */
-    /* 0x1C0-0x1EC: 3 identical 0x10-byte "pulse animation" records (u8
-     * phase; pad[3]; f32 timer; f32 threshold; void *actorHandle) -
-     * CONFIRMED real shape via substep 0 (game/UpdateCourseSelectIdle.c,
-     * was fn_800464E8/fn_800467F4)'s own ground-truth disasm: only the
-     * FIRST (pickerXxx, @0x1C0) and THIRD (blinkXxx, @0x1E0) records are
-     * touched by that substep; the middle one (@0x1D0) is initialized
-     * identically but never read back by it - real consumer, if any, not
-     * found yet. */
-    u8 pickerPhase;    /* 0x1C0: substep 0's own local sub-state machine (0/1/4/5) for the stick-driven "planet picker" highlight-ring actor (field0x1CC) - advanced by that substep's own static helper from analog-stick deadzone input. */
-    u8 pad1C1[0x1C4 - 0x1C1]; /* 0x1C1: unconfirmed */
-    f32 pickerTimer;     /* 0x1C4: counts up by dt while pickerPhase==0/4, compared against pickerThreshold */
-    f32 pickerThreshold; /* 0x1C8: randomized (10*rand()+5 or 15*rand()+7.5, per substep 0's own ground-truth disasm) re-arm interval for pickerTimer */
-    void *field0x1CC; /* 0x1CC: CONFIRMED set from field0x1C at substep 0's own phase-entry (game/UpdateCourseSelectIdle.c) - the "planet picker" highlight-ring actor handle, also read by substep 5/6 (game/UpdateCourseSelectPlanetTilt.c) as a handle argument to fn_800482D4 during its own phase-5 one-time setup. */
-    u8 field0x1D0;     /* 0x1D0: set to 0 at substep 0's own phase-entry, same shape as pickerPhase/blinkPhase - real consumer not found yet */
-    u8 pad1D1[0x1D4 - 0x1D1]; /* 0x1D1: unconfirmed */
-    f32 field0x1D4;    /* 0x1D4: set to 0.0 at substep 0's own phase-entry, same shape as pickerTimer/blinkTimer - real consumer not found yet */
-    f32 field0x1D8;    /* 0x1D8: set to 10.0 (lbl_8029D3E8) at substep 0's own phase-entry, same shape as pickerThreshold/blinkThreshold - real consumer not found yet */
-    void *field0x1DC;  /* 0x1DC: set from planetActors[0] at substep 0's own phase-entry, same shape as field0x1CC/posedActor - real consumer not found yet */
-    u8 blinkPhase;     /* 0x1E0: substep 0's own local sub-state machine (0/1/2) driving posedActor's random idle pose (SetRenderSlotPose, poses 6-9) */
-    u8 pad1E1[0x1E4 - 0x1E1]; /* 0x1E1: unconfirmed */
-    f32 blinkTimer;    /* 0x1E4: counts up by dt while blinkPhase==0, compared against blinkThreshold */
-    f32 blinkThreshold; /* 0x1E8: randomized (10*rand()+10, per substep 0's own ground-truth disasm) re-arm interval for blinkTimer */
-    Actor *posedActor; /* 0x1EC: planetActors[1], the hub character whose pose (SetRenderSlotPose) substep 0 varies with a random idle every blinkThreshold seconds and the planet tilt sets to 10/11; substeps 5/6 toggle its flag 0x40 */
+    WorldHubIdleTimer player; /* 0x1C0: the stick-steered player (models[0]): walks, and idles with
+                               * a random pose after a while (UpdateCourseSelectPickerHighlight) */
+    WorldHubIdleTimer spare;  /* 0x1D0: models[1]; set up like the others but never read */
+    WorldHubIdleTimer posed;  /* 0x1E0: models[2], varied with random idle poses
+                               * (SetRenderSlotPose 6-9); the planet tilt poses it 10/11
+                               * and toggles its flag 0x40 */
     u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; real semantic meaning (a digit string? a hole-count readout?) unconfirmed */
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */
     struct {
@@ -167,9 +160,8 @@ void ExitWorldHubState(void);
  * confirmed "idle/browse" phase (see game/UpdateCourseSelectHintMenu.c's
  * own extern comment, which already names substep 0 this way from the
  * hint-menu family's own return-to-idle dispatch). See this function's own
- * file for the full writeup, including the stick-direction "which planet
- * is the player pointing at" hit-test loop and the pickerPhase/blinkPhase
- * pulse-animation sub-state machines it introduces. Shares
+ * file for the full writeup, including the "which model is the player
+ * pointing at" test and the idle timers it runs. Shares
  * UpdateCourseSelectSelection's own real 3-arg substep signature. */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
 
@@ -180,6 +172,8 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt);
  * called with state->pads[0] and one fixed 1/30 s tick (kWorldHubTickSeconds),
  * once per elapsed frame. */
 s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt);
+void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *player, struct SceneView *view, PadSlot *pad,
+                                       f32 dt);
 void RotateWorldCarousel(s32 from, s32 to, f32 blend);
 
 /* Real substep 1/2/3 handlers (phases 1-3) - a 3-tier hint/

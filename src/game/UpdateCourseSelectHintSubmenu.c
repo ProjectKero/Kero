@@ -51,7 +51,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->phaseEntered = 1;
     }
 
-    SteerActorWithStick(state->field0x1C, 0, 0, view);
+    SteerActorWithStick(state->models[0], 0, 0, view);
 
     if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
         ReleasePadTriggerPopupRecord(state->activePopupWidget);

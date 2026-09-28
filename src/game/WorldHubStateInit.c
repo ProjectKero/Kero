@@ -65,7 +65,7 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  * (fn_800AD458), then spawns the hub's model nodes:
  *
  * 1) g_courseSelectModels[0] at the origin, turned pi around Y
- *    (RotYToMtx44), kept in state->field0x1C and render slot 0x18F.
+ *    (RotYToMtx44), kept in state->models[0] and render slot 0x18F.
  * 2) One node per g_resolvedCourseHandle.templates entry, placed and
  *    turned by its template (subtype, flags, event index, render slot,
  *    position, Y angle).
@@ -103,8 +103,8 @@ void InitWorldHubState(void) {
 
     fn_800AD458(scene, g_stateAssetTable, FALSE, NULL);
 
-    if ((state->field0x1C = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
-        CollisionNode *node = state->field0x1C;
+    if ((state->models[0] = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
+        CollisionNode *node = state->models[0];
 
         g_renderSlotHandleTable[0x18F] = (s32) node;
         node->pos.x = lbl_8029D390;
@@ -130,13 +130,13 @@ void InitWorldHubState(void) {
 
         SnapActorToGroundHeight(node);
         SetAnimChannelNodeFlag((Actor *) node, 0, FALSE);
-        state->planetActorCount = 1;
+        state->modelCount = 1;
     }
 
     for (i = 0, tmpl = g_resolvedCourseHandle.templates; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
         CollisionNode *node;
 
-        state->planetActors[i] = node = fn_800ABFE0(scene, &g_courseSelectModels[tmpl->kind].msfPath, g_courseSelectModels[tmpl->kind].name);
+        state->models[i + 1] = node = fn_800ABFE0(scene, &g_courseSelectModels[tmpl->kind].msfPath, g_courseSelectModels[tmpl->kind].name);
         if (node != NULL) {
             node->unk17 = tmpl->actorField0x17;
             node->flags |= tmpl->actorFlags;
@@ -172,7 +172,7 @@ void InitWorldHubState(void) {
             node->pos.z = tmpl->z;
 
             SnapActorToGroundHeight(node);
-            state->planetActorCount++;
+            state->modelCount++;
         }
     }
 
@@ -222,7 +222,7 @@ void InitWorldHubState(void) {
 
     scene->activeView->status = 5;
     SetVec3(&scene->activeView->camera.eye.x, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
-    SetupVec3AddPairedSingle(scene->activeView, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
+    SetupVec3AddPairedSingle(scene->activeView, state->models[0], lbl_8029D390, lbl_8029D384, lbl_8029D390);
     SetupWorldHubScene(state, scene);
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {

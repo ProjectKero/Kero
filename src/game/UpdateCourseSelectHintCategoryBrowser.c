@@ -103,14 +103,14 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  *   ToggleFuvObject and clears bit 0x8000 of the widget's own +0x28
  *   flags halfword, staying on the detail widget.
  *
- * Every frame (regardless of sub-state), keeps `state->field0x1C`'s actor
- * ticking via `fn_80010F90`, same as this cluster's 2 sibling substeps.
+ * Every frame (regardless of sub-state), keeps the player standing
+ * (SteerActorWithStick with a centred stick), as its two sibling phases do.
  */
 s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
     SceneView *view = g_scene->activeView;
 
-    SteerActorWithStick(state->field0x1C, 0, 0, view);
+    SteerActorWithStick(state->models[0], 0, 0, view);
 
     switch (state->phaseEntered) {
     case 0:

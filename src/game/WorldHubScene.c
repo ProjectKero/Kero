@@ -97,7 +97,7 @@ extern const f32 lbl_8029D3D8; /* 2.0f */
  */
 void *GetGlobalStateField(void) {
     if (g_selectScreenState.courseSelect != NULL) {
-        return g_selectScreenState.courseSelect->field0x1C;
+        return g_selectScreenState.courseSelect->models[0];
     }
     return NULL;
 }
@@ -137,8 +137,8 @@ void PlayWorldHubMovie(s32 movieIndex) {
             state->prevPhase = state->phase;
             state->phase = 9;
             state->phaseEntered = 0;
-            fn_800482D4(state->field0x1CC, 0);
-            SetRenderSlotPose(state->posedActor, 0);
+            fn_800482D4(state->player.actor, 0);
+            SetRenderSlotPose(state->posed.actor, 0);
             return;
         }
         DestroyMovie(movie);

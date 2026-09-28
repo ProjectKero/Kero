@@ -194,7 +194,7 @@ static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
         hub = g_selectScreenState.courseSelect;
         /* Retail stores the actor here; fn_800B0384 never reads `node`. */
         probe.node = (CollisionNode *) actor;
-        ResolveCircleOverlapXZ(hub->planetActorCount, &hub->field0x1C, extra->modelScale, extra->height, actor,
+        ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->modelScale, extra->height, actor,
                                &probe.pos);
         ResolveActorSweepCollision(actor, &probe.pos, 0, extra->modelScale, extra->height);
         switch (fn_800B0384(&probe) & 3) {
@@ -246,7 +246,7 @@ void fn_80047A00(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * @note Address: 0x80047A30
  * @note Size: 0x378
  *
- * Walks after the course select's first model (WorldHubState.field0x1C):
+ * Walks after the course select's first model (WorldHubState.models[0]):
  * idle (animation 0) until it is 1.5 away, then starts walking
  * (animation 1, then the walk loop 2 at speed 1.25), and ends the walk
  * (animation 3) once within 1.0. The walk plays footstep sounds 0x4A and
@@ -258,7 +258,7 @@ void fn_80047A00(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  */
 void fn_80047A30(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec toLeader;
-    CollisionNode *leader = g_selectScreenState.courseSelect->field0x1C;
+    CollisionNode *leader = g_selectScreenState.courseSelect->models[0];
     RenderSlotExtraData *self = actor->extraData;
     s32 sfx = -1;
 

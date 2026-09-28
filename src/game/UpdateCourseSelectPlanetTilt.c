@@ -45,10 +45,10 @@ extern const f32 lbl_8029D3DC;
  * resets the world and course cursors, plays sound 0x4D and poses the
  * hub characters. Then it raises the blend, the planet slerping along
  * with the camera and the world's highlight fading in; once done it
- * plays 0x4F and waits half a second before flagging posedActor (0x40)
+ * plays 0x4F and waits half a second before flagging the posed character (0x40)
  * and returning phase 7 (8 with field0x150 set).
  *
- * Phase 6 clears that flag, plays 0x4E, poses posedActor 11 and lowers
+ * Phase 6 clears that flag, plays 0x4E, poses that character 11 and lowers
  * the blend back to 0, then returns phase 0.
  *
  * Past half-way, the texture binding field0x4C fades in.
@@ -85,8 +85,8 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->targetWorldIndex = 0;
             state->cursorCourseIndex = 0;
             PlayUISound(0x4D);
-            SetRenderSlotPose(state->posedActor, 0xA);
-            fn_800482D4(state->field0x1CC, 0);
+            SetRenderSlotPose(state->posed.actor, 0xA);
+            fn_800482D4(state->player.actor, 0);
             state->phaseEntered += 1;
             /* fallthrough */
         case 1:
@@ -109,7 +109,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 2:
             state->pulsePhase += dt;
             if (state->pulsePhase > lbl_8029D3C8) {
-                state->posedActor->flags |= 0x40;
+                state->posed.actor->flags |= 0x40;
                 newPhase = (state->field0x150 != 0) + 7;
             }
             if (state->field0x224 == 0) {
@@ -121,9 +121,9 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         }
     } else {
         if (state->phaseEntered == 0) {
-            state->posedActor->flags &= ~0x40;
+            state->posed.actor->flags &= ~0x40;
             PlayUISound(0x4E);
-            SetRenderSlotPose(state->posedActor, 0xB);
+            SetRenderSlotPose(state->posed.actor, 0xB);
             state->phaseEntered = 1;
         }
         state->orientationBlend -= dt;

@@ -12,16 +12,6 @@
 #include "game/SteerActorWithStick.h"
 
 
-/* Still-unclaimed neighbor - real 4-arg call shape confirmed here AND in
- * this same file's 2 siblings (game/UpdateCourseSelectHintSubmenu.c,
- * game/UpdateCourseSelectHintCategoryBrowser.c): called every frame
- * with (state->field0x1C, 0, 0, g_scene->0xC) regardless of
- * phaseEntered/widget state - since this runs across substeps 0-3
- * unconditionally, field0x1C is likely a persistent "currently displayed
- * planet actor" handle kept ticking while any of this hint-menu family is
- * open, not just CourseSelectStateInit's own one-time spawn-loop scratch
- * value (see that field's own header comment). Real callee body not
- * decompiled yet. */
 
 /**
  * @note Address: 0x800463D4
@@ -41,8 +31,8 @@
  * on-screen text not identified - only the widget plumbing is confirmed
  * via ground-truth disasm).
  *
- * Every frame, keeps `state->field0x1C`'s actor ticking via `fn_80010F90`
- * (see this file's own extern comment), then polls the popup widget via
+ * Every frame, keeps the player standing (SteerActorWithStick with a centred
+ * stick), then polls the popup widget via
  * `GetPadTriggerPopupResult` for a chosen line index. Once chosen: closes the widget,
  * clears the pointer, releases the pad lock (`ClearPadSlotFlags(1)`), and
  * dispatches by the chosen line:
@@ -81,7 +71,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->phaseEntered = 1;
     }
 
-    SteerActorWithStick(state->field0x1C, 0, 0, view);
+    SteerActorWithStick(state->models[0], 0, 0, view);
 
     if (GetPadTriggerPopupResult(state->activePopupWidget, &result) != 0) {
         ReleasePadTriggerPopupRecord(state->activePopupWidget);
