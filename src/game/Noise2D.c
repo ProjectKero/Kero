@@ -128,7 +128,7 @@ void SeedRandomState(u32 seed) {
 /**
  * @note Address: 0x801375E4
  * @note Size: 0x150
- * @note Match: 99.82% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Fills the noise tables: a shuffled permutation of 0-255 and random unit
  * gradients, with entry 256 repeating entry 0 so lookups can wrap.
@@ -153,12 +153,13 @@ void InitNoiseTables(void) {
         g3++;
     }
 
+    perm = g_noisePermutation;
     for (i = 0; i < 0x100; i++) {
         s32 j = MTRandomSmall() & 0xFF;
-        u16 swap = g_noisePermutation[i];
+        u16 swap = perm[i];
 
-        g_noisePermutation[i] = g_noisePermutation[j];
-        g_noisePermutation[j] = swap;
+        perm[i] = perm[j];
+        perm[j] = swap;
     }
 
     g_noisePermutation[0x100] = g_noisePermutation[0];
