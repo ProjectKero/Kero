@@ -3022,7 +3022,7 @@ game/SkinShapePrimitive.c:
 	.text       start:0x8012BAD4 end:0x8012BDC0
 
 game/RenderSlotAnim.c:
-	.text       start:0x8012BF64 end:0x8012C390
+	.text       start:0x8012BDC0 end:0x8012C390
 
 game/SetAnimChannelNodeFlag.c:
 	.text       start:0x8012C390 end:0x8012C3E0

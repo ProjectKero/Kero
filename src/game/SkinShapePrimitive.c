@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AnimSkeleton.h"
 #include <dolphin/mtx.h>
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderSlotExtraData.h"
@@ -6,7 +7,6 @@
 #include "game/SkinShapePrimitive.h"
 
 extern f32 lbl_8029C004[2];    /* {-FLT_MAX, -FLT_MAX}, then {FLT_MAX, FLT_MAX} */
-extern Mtx44 lbl_802975C0[64]; /* the posed bone matrices */
 
 /**
  * @note Address: 0x8012BAD4
@@ -16,7 +16,7 @@ extern Mtx44 lbl_802975C0[64]; /* the posed bone matrices */
  * Skins the vertices of `prim` (position, then a normal as s16 with 14
  * fraction bits; 0x14 bytes each) into the render slot's vertex buffer at
  * its cursor, which it advances: each vertex is the sum of its influences,
- * a bone matrix of lbl_802975C0 applied with a weight, read from the
+ * a bone matrix of g_boneMatrices applied with a weight, read from the
  * stream after the vertices (and after `uvCount` more words when flag 0x1
  * is set) as a count and then (bone, weight) pairs. `bounds` gets the
  * skinned positions' min and max. Returns where the vertices went.
@@ -71,7 +71,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
             ps_sub nrmZ, nrmZ, nrmZ
         }
         for (j = 0; j < count; j++) {
-            register f32 *m = lbl_802975C0[stream[0]][0];
+            register f32 *m = g_boneMatrices[stream[0]][0];
             register f32 v;
             register f32 n;
             register f32 pXY;

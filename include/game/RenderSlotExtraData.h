@@ -27,7 +27,7 @@ typedef struct RenderSlotExtraData {
     s32 pendingAnim; /* 0xC0: started when the current one ends; -1 for none */
     f32 animSpeed;   /* 0xC4: initialised to `scale` */
     s32 animDuration; /* 0xC8 */
-    u8 padCC[0x4];
+    f32 rootZOffset;  /* 0xCC: subtracted from rootPos.z when anchoring the root */
     ParsedBlobHeader *link; /* 0xD0: the slot's model */
     AnimSkeleton *skeleton; /* 0xD4: &link->skeletons[animIndex >= 0x8000] */
     ShapeSkinVertex *vertexCursor; /* 0xD8: where SkinShapePrimitive writes the
@@ -43,6 +43,10 @@ typedef struct RenderSlotExtraData {
 /* RenderSlotExtraData.flags */
 #define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
+/* How PoseRenderSlotSkeleton keeps the animated root in place: */
+#define RENDER_SLOT_CANCEL_ROOT_POSE 0x08000000 /* undo the root bone's whole pose */
+#define RENDER_SLOT_PIN_ROOT 0x10000000         /* undo its position (with CANCEL_ROOT_POSE: keep its translation cancelled too) */
+#define RENDER_SLOT_PIN_ROOT_HEIGHT 0x20000000  /* hold its height at rootZOffset */
 #define RENDER_SLOT_MIRRORED 0x01000000   /* drawn with the node's first basis row negated */
 #define RENDER_SLOT_SKIP_CULL 0x04000000  /* drawn once without the view-cull test, then cleared */
 

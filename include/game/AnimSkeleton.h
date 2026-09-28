@@ -89,6 +89,9 @@ extern Vec g_animChannelOrigin;
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data);
 void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time);
 Vec *CacheAnimChannelOrigin(AnimSkeleton *skeleton, s32 anim);
+/* The posed bone matrices of the skeleton being drawn (PoseRenderSlotSkeleton). */
+extern Mtx44 g_boneMatrices[64];
+
 void PoseAnimSkeleton(AnimSkeleton *skeleton, s32 anim, u32 time);
 void FreeAnimSkeleton(AnimSkeleton *skeleton);
 s32 GetAnimChannelDuration(AnimSkeleton *skeleton, s32 anim);

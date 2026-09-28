@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/AnimSkeleton.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
 #include "game/BlendVertexSkinningWeights.h"
@@ -17,7 +18,6 @@ extern f32 lbl_8029C004[4];
  * row-vector transform inline, offsets 0x0/0x30/0x8/0x38/0x10/0x18/0x20/
  * 0x28). RETYPED (was u8[0x1000]) in game/PersistentGameState.c - 0x40 =
  * sizeof(Mtx44), 0x1000/0x40 = 64 entries exactly. */
-extern Mtx44 lbl_802975C0[64];
 
 /**
  * @note Address: 0x8012B604
@@ -41,7 +41,7 @@ extern Mtx44 lbl_802975C0[64];
  * own comment already documents).
  *
  * For each of the N points: sums `weight * (boneMtx * localPos)` over all
- * of that point's influences (boneMtx = `lbl_802975C0[boneIndex]`, applied
+ * of that point's influences (boneMtx = `g_boneMatrices[boneIndex]`, applied
  * via the exact same row-vector formula game/TransformPoints.c's own
  * per-point transform uses - a real vertex-skinning blend, not a plain
  * single-matrix transform, which is why this doesn't just call
@@ -90,7 +90,7 @@ void BlendVertexSkinningWeights(SkinnedMeshEntry *self, f32 *outBounds, Vec *pos
 
         for (j = 0; j < influenceCount; j++) {
             u16 boneIndex = *(u16 *) blend;
-            f32 *m = (f32 *) lbl_802975C0[boneIndex];
+            f32 *m = (f32 *) g_boneMatrices[boneIndex];
             s16 rawWeight = *(s16 *) (blend + 2);
             f32 weight = (f32) rawWeight / 16384.0f;
             f32 tx = m[0] * lx + m[4] * ly + m[8] * lz + m[12];

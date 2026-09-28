@@ -20,7 +20,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SkinShapePrimitive.h"
 #include "game/TransformPoint.h"
-#include "game/fn_8012BDC0.h"
+#include "game/RenderSlotAnim.h"
 #include "game/fn_8012C5C4.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/DrawShapePrimitive.h"
@@ -369,7 +369,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
     if (visibility >= 0) {
         node->extentMin.z = node->extentMin.y = node->extentMin.x = kNodeBoundsEmptyMin;
         node->extentMax.z = node->extentMax.y = node->extentMax.x = kNodeBoundsEmptyMax;
-        fn_8012BDC0(node, skipNodeCull);
+        PoseRenderSlotSkeleton(node, skipNodeCull);
         for (i = 0; i < model->recordCount; i++) {
             shape = model->recordTable[i];
             if (shape->flags & SHAPE_RECORD_HIDDEN) {

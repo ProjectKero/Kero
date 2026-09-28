@@ -13,7 +13,7 @@
 RenderState g_renderState;
 PadSlot PadSlotTable[4];
 StreamBuffer g_streamBuffers[4];
-Mtx44 lbl_802975C0[64]; /* CONFIRMED via game/BlendVertexSkinningWeights.c's own boneIndex*0x40 stride (0x40 = sizeof(Mtx44)) - 64 bone matrices, same TransformPoints-style 8-psq_l/16-float row layout. 0x1000/0x40 = 64 entries exactly. */
+Mtx44 g_boneMatrices[64]; /* CONFIRMED via game/BlendVertexSkinningWeights.c's own boneIndex*0x40 stride (0x40 = sizeof(Mtx44)) - 64 bone matrices, same TransformPoints-style 8-psq_l/16-float row layout. 0x1000/0x40 = 64 entries exactly. */
 u8 lbl_802975B4[0xC];
 Vec g_animChannelOrigin;
 OSMutex zoneMutex;

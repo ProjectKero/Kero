@@ -1,11 +1,18 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/Mtx44Identity.h"
+#include "game/MtxRowConcat.h"
 #include "game/CollisionNode.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RenderSlotExtraData.h"
 
+extern const f32 lbl_8029FD68; /* 0.0f */
+extern const f32 lbl_8029FD6C; /* 1.0f */
+extern const f32 lbl_8029FD70; /* -1.0f */
 extern const f32 lbl_8029FD74; /* 1000.0f: animation time is in milliseconds */
 
 /* Deferred code generation emits this file's functions in reverse
@@ -96,4 +103,60 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
     if (actor->flags & COLLISION_NODE_FLAG_SCALED) {
         MulVec(&slot->rootDelta, &actor->scale, &slot->rootDelta);
     }
+}
+
+/**
+ * @note Address: 0x8012BDC0
+ * @note Size: 0x1A4
+ *
+ * Poses a render slot's skeleton at its current animation time and fills
+ * g_boneMatrices: each bone's track matrix times its pose, times a
+ * correction that swaps the model's Y and Z axes and, unless
+ * `skipRootAdjust`, keeps the root in place per the slot's
+ * RENDER_SLOT_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
+ * rewinds the slot's skinned-vertex cursor for SkinShapePrimitive.
+ */
+void PoseRenderSlotSkeleton(CollisionNode *node, BOOL skipRootAdjust) {
+    RenderSlotExtraData *slot = node->extraData;
+    AnimSkeleton *skeleton = slot->skeleton;
+    s32 anim = slot->animIndex & 0x7FFF;
+    AlignedMtx44 adjust;
+    AlignedMtx44 rootInv;
+    s32 i;
+    f32 (*dst)[4][4];
+    AnimBone *bone;
+
+    PoseAnimSkeleton(skeleton, anim, slot->animTime);
+    Mtx44Identity(adjust.m);
+    adjust.m[1][1] = adjust.m[2][2] = lbl_8029FD68;
+    adjust.m[1][2] = adjust.m[2][1] = lbl_8029FD6C;
+    if (!skipRootAdjust) {
+        if (slot->flags & RENDER_SLOT_CANCEL_ROOT_POSE) {
+            InverseAffineMtx44(rootInv.m, skeleton->root->mtx);
+            if (!(slot->flags & RENDER_SLOT_PIN_ROOT)) {
+                rootInv.m[3][0] = rootInv.m[3][1] = rootInv.m[3][2] = lbl_8029FD68;
+            }
+            Mtx44Identity(adjust.m);
+            adjust.m[0][0] = adjust.m[1][1] = lbl_8029FD68;
+            adjust.m[1][0] = adjust.m[0][1] = lbl_8029FD70;
+            ConcatMtx44(adjust.m, rootInv.m, adjust.m);
+        } else if (slot->flags & RENDER_SLOT_PIN_ROOT) {
+            adjust.m[3][0] = -slot->rootPos.x;
+            adjust.m[3][1] = -slot->rootPos.z;
+            adjust.m[3][2] = -slot->rootPos.y;
+        } else {
+            adjust.m[3][2] = -slot->rootPos.y;
+            if (slot->flags & RENDER_SLOT_PIN_ROOT_HEIGHT) {
+                adjust.m[3][1] = -(slot->rootPos.z - slot->rootZOffset);
+            }
+        }
+    }
+
+    bone = skeleton->bones;
+    dst = g_boneMatrices;
+    for (i = 0; i < skeleton->boneCount; dst++, i++, bone++) {
+        ConcatMtx44(*dst, bone->tracks[anim].mtx, bone->mtx);
+        ConcatMtx44(*dst, *dst, adjust.m);
+    }
+    slot->vertexCursor = slot->vertexBuffer;
 }

@@ -3,7 +3,7 @@
 #include "game/TransformPoints.h"
 #include "game/TestSweepVsFaceWithComputedNormal.h"
 #include "game/BlendVertexSkinningWeights.h"
-#include "game/fn_8012BDC0.h"
+#include "game/RenderSlotAnim.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
@@ -28,7 +28,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  * byte-for-byte structural detail, uses the straightforward version.
  *
  * NonMatching (raw_bytes_match: retail 444 bytes vs our 440, 67/118
- * instructions differ): TestSweepVsFaceWithComputedNormal and fn_8012BDC0 are not independently
+ * instructions differ): TestSweepVsFaceWithComputedNormal and PoseRenderSlotSkeleton are not independently
  * landed, and BlendVertexSkinningWeights (now landed, see game/BlendVertexSkinningWeights.c) is a
  * plain-scalar-C rewrite of dense paired-single SIMD rather than a
  * byte-match, so no byte-match was attempted here either. Real logic and
@@ -57,7 +57,7 @@ s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
 
     BuildNodeWorldToLocalMtx(mtx.m, b);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
-    fn_8012BDC0(b, 0);
+    PoseRenderSlotSkeleton(b, FALSE);
 
     count = *(u16 *) (e + 2);
     rec = (void **) (e + 4);
