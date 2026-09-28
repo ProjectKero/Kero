@@ -25,8 +25,8 @@
 #include "game/OpBitwiseNot.h"
 #include "game/OpBitwiseOr.h"
 #include "game/OpCall.h"
-#include "game/OpCompareWiden1.h"
-#include "game/OpCompareWiden2.h"
+#include "game/OpLessOrEqual.h"
+#include "game/OpGreaterOrEqual.h"
 #include "game/OpDeallocateArgSlots.h"
 #include "game/OpDecrementActorEventArgSlotIndex.h"
 #include "game/OpDereferenceTop.h"
@@ -86,9 +86,9 @@ ActorEventInstruction g_actorEventLowOpcodeTable[56] = {
     OpLogicalAnd,                                     /* 11 */
     OpXor,                                            /* 12 */
     OpGreaterThan,                                    /* 13 */
-    OpCompareWiden2,                                  /* 14 */
+    OpGreaterOrEqual,                                  /* 14 */
     OpLessThan,                                       /* 15 */
-    OpCompareWiden1,                                  /* 16 */
+    OpLessOrEqual,                                  /* 16 */
     OpEqual,                                          /* 17 */
     OpNotEqual,                                       /* 18 */
     OpJumpRelative2,                                  /* 19 */

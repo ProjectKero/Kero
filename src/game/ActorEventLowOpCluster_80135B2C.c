@@ -4,8 +4,8 @@
 #include "game/OpBitwiseAnd.h"
 #include "game/OpBitwiseOr.h"
 #include "game/OpCall.h"
-#include "game/OpCompareWiden1.h"
-#include "game/OpCompareWiden2.h"
+#include "game/OpLessOrEqual.h"
+#include "game/OpGreaterOrEqual.h"
 #include "game/OpDivide.h"
 #include "game/OpEqual.h"
 #include "game/OpGreaterThan.h"
@@ -238,138 +238,90 @@ void OpJumpRelative2(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135D74
  * @note Size: 0x38
- * @note Match: 96.43% (fuzzy)
  *
- * Binary "not-equal" comparison: pops 2 argSlots values (`a` = one
- * below top, `b` = top), computes `a != b` via the branchless
- * `((b-a) | (a-b)) >> 31` idiom, and stores 1/0 in place of the new
- * top (same 2-pop/1-result convention as OpAdd in
- * game/ActorEventLowOpCluster_80135768.c). NonMatching: 6 raw bytes
- * differ, a pure base-register tiebreak (retail keeps the record-
- * relative base in one register across both loads; ours re-derives
- * it) - real logic 100% confirmed, several equivalent orderings
- * tried.
+ * Pops `b` and replaces `a` below it with `a != b`.
  */
 void OpNotEqual(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
-    u32 result = ((u32) (b - a) | (u32) (a - b)) >> 31;
 
-    dest->argSlots[idx - 1] = (s32) result;
+    dest->argSlots[idx - 1] = a != b;
     dest->argSlotIndex -= 1;
 }
 
 /**
  * @note Address: 0x80135DAC
  * @note Size: 0x34
- * @note Match: 100% (fuzzy)
  *
- * Binary "equal" comparison: pops 2 argSlots values (`a` = one below
- * top, `b` = top), computes `a == b` via the branchless
- * `cntlzw(b-a) >> 5` idiom (32 leading zeros only when b-a==0),
- * stores 1/0 in place of the new top.
+ * Pops `b` and replaces `a` below it with `a == b`.
  */
 void OpEqual(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
-    u32 result = (u32) __cntlzw(b - a) >> 5;
 
-    dest->argSlots[idx - 1] = (s32) result;
+    dest->argSlots[idx - 1] = a == b;
     dest->argSlotIndex -= 1;
 }
 
 /**
  * @note Address: 0x80135DE0
  * @note Size: 0x38
- * @note Match: 79.64% (fuzzy)
  *
- * Pops 2 argSlots values (`a` = one below top, `b` = top) and stores
- * the HIGH 32 bits of a 64-bit `(s64)b - (u32)a` in place of the new
- * top (real instructions: `srawi`/`srwi` build each operand's mixed-
- * signedness 64-bit high word, `subfc`/`adde` do the widened
- * subtract). Real end purpose (this raw high-word value, not reduced
- * to a 0/1 boolean like OpNotEqual/OpEqual/OpLessThan/OpGreaterThan
- * above/below) is not independently confirmed - written to match the
- * instructions read, not chased further to byte-parity. NonMatching (8 bytes) - not
- * pursued further given the semantic uncertainty above.
+ * Pops `b` and replaces `a` below it with `a <= b` (signed).
  */
-void OpCompareWiden1(ActorEventRecord *dest) {
+void OpLessOrEqual(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
-    s64 diff = (s64) b - (u32) a;
 
-    dest->argSlots[idx - 1] = (s32) (diff >> 32);
+    dest->argSlots[idx - 1] = a <= b;
     dest->argSlotIndex -= 1;
 }
 
 /**
  * @note Address: 0x80135E18
  * @note Size: 0x3C
- * @note Match: 82.87% (fuzzy)
  *
- * Binary signed "less-than" comparison: pops 2 argSlots values (`a` =
- * one below top, `b` = top), computes `a < b` via the classic
- * branchless XOR idiom (`(((a^b)>>1) - ((a^b)&b)) >> 31`), stores 1/0
- * in place of the new top. NonMatching: 8 raw bytes differ, a pure
- * base-register tiebreak (same class as OpNotEqual above) - real
- * logic 100% confirmed, tried reordering the shift/mask sub-
- * expressions with no change.
+ * Pops `b` and replaces `a` below it with `a < b` (signed).
  */
 void OpLessThan(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
-    s32 x = a ^ b;
-    s32 shifted = x >> 1;
-    u32 result = ((u32) shifted - (u32) (x & b)) >> 31;
 
-    dest->argSlots[idx - 1] = (s32) result;
+    dest->argSlots[idx - 1] = a < b;
     dest->argSlotIndex -= 1;
 }
 
 /**
  * @note Address: 0x80135E54
  * @note Size: 0x38
- * @note Match: 81.43% (fuzzy)
  *
- * Same 64-bit-widened-subtract shape as OpCompareWiden1 above, but
- * with `a`/`b`'s roles in which operand gets the full sign-extend
- * swapped (mirrors OpLessThan/OpGreaterThan's own `a`/`b` swap):
- * `(s64)a - (u32)b` instead of `(s64)b - (u32)a`. NonMatching (7
- * bytes) - same semantic-uncertainty/not-pursued-further status as
- * OpCompareWiden1.
+ * Pops `b` and replaces `a` below it with `a >= b` (signed).
  */
-void OpCompareWiden2(ActorEventRecord *dest) {
+void OpGreaterOrEqual(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
-    s64 diff = (s64) a - (u32) b;
 
-    dest->argSlots[idx - 1] = (s32) (diff >> 32);
+    dest->argSlots[idx - 1] = a >= b;
     dest->argSlotIndex -= 1;
 }
 
 /**
  * @note Address: 0x80135E8C
  * @note Size: 0x3C
- * @note Match: 83.67% (fuzzy)
  *
- * Byte-for-byte identical trick to OpLessThan above but with `a`/`b`'s
- * roles in the `&` step swapped (`(a^b)&a` instead of `(a^b)&b`),
- * computing `b < a` (i.e. `a > b`). NonMatching: 8 raw bytes differ,
- * same base-register-tiebreak class as OpLessThan above.
+ * Pops `b` and replaces `a` below it with `a > b` (signed).
  */
 void OpGreaterThan(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
-    s32 x = a ^ b;
-    u32 result = ((u32) (x >> 1) - (u32) (x & a)) >> 31;
 
-    dest->argSlots[idx - 1] = (s32) result;
+    dest->argSlots[idx - 1] = a > b;
     dest->argSlotIndex -= 1;
 }
 
@@ -449,16 +401,13 @@ void OpSetHighBit(ActorEventRecord *dest) {
 /**
  * @note Address: 0x80135F90
  * @note Size: 0x20
- * @note Match: 100% (fuzzy)
  *
- * Unary "logical not" opcode: replaces the current top with 1 if it was
- * 0, else 0 (the classic `cntlzw(x) >> 5` idiom). argSlotIndex
- * unchanged.
+ * Replaces the top of the stack with its logical not.
  */
 void OpLogicalNot(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
 
-    dest->argSlots[idx] = (s32) ((u32) __cntlzw(dest->argSlots[idx]) >> 5);
+    dest->argSlots[idx] = !dest->argSlots[idx];
 }
 
 /**
