@@ -328,8 +328,10 @@ void FlushChannelState(void) {
                 orderMask >>= 0x16;
                 for (i = 0; i < 4 && orderMask != 0; i++) {
                     if (orderMask & 1) {
-                        GXSetIndTexOrder(i, rs->indTexOrder[i].texCoord, rs->indTexOrder[i].texMap);
-                        GXSetIndTexCoordScale(i, rs->indTexOrder[i].sScale, rs->indTexOrder[i].tScale);
+                        IndTexOrderRecord *order = &rs->indTexOrder[i];
+
+                        GXSetIndTexOrder(i, order->texCoord, order->texMap);
+                        GXSetIndTexCoordScale(i, order->sScale, order->tScale);
                     }
                     orderMask >>= 1;
                 }
@@ -540,10 +542,11 @@ void FlushChannelState(void) {
         for (i = 0; slotMask != 0 && i < 8; i++, rec++) {
             if ((slotMask & 1) && rec->dirtyMask != 0) {
                 s32 attrMask = rec->enableMask;
-                VtxAttrRecord *attr = rec->attrs;
+                VtxAttrRecord *attr;
                 s32 va;
 
                 GXClearVtxDesc();
+                attr = rec->attrs;
                 for (va = 9; attrMask != 0 && va <= 0x14; va++, attr++) {
                     if (attrMask & 1) {
                         GXSetVtxDesc(va, attr->type);
