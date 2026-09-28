@@ -42,4 +42,12 @@ How it works
 Alternative (after the US title instead of replacing it): 04023A44 3800000C
 makes the US main menu's start option queue state 12 instead of 11.
 
-Untested on hardware/Dolphin as of 2026-09-28.
+Tested in Dolphin 2606a (2026-09-28): with both codes, state 12 runs in
+place of the US title. It shows a SELECT MODE screen (Story Mode / VS Mode)
+over a tiled scrolling background, with a Japanese help line printed through
+the Latin font (Shift-JIS such as "...モードです。"
+rendered as Latin-1). The art is cut from modesel_en.cat at the JP layout's
+coordinates, so it is sliced and tiled: the JP disc's modesel.cat has a
+different layout. State 12 is therefore the JP release's combined title and
+mode select, not only a title screen. The PS2 and GameCube JP menus reportedly
+differ as well (under investigation).
