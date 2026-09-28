@@ -97,35 +97,14 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
  * RestoreRenderState(); FinishFrameCopy(); and finally
  * MovieDrawDone(state->movie) if set.
  *
- * NonMatching: real logic 100% confirmed - every one of the 27 distinct
- * call/global targets this function references appears exactly once on
- * each side of tools/elfutil.py's own diff_symbol output (no missing or
- * extra calls), including hand-mapping all 3 shared sda2 float-pool
- * constants used throughout (the 0x4330000080000000 int-to-float magic
- * double, 1.0f/30.0f the fixed per-tick delta, 37.699112f/12*pi the
- * phase-wrap threshold) via a direct DOL byte dump. One real structural
- * fix landed: caching `g_scene` and computing `handlers` right
- * before the loop (not at function entry) to match retail's own real
- * instruction placement - same technique game/SaveSlotSelectState.c's
- * own comment documents for its near-identical shape. A 2nd real bug
- * fixed 2026-09-18 (91.99% -> 92.02% fuzzy): `DrawMovieFrame()` was called
- * with zero arguments against a stale 0-arg header - real ground-truth
- * disasm shows retail leaves r3 resident from the preceding
- * `state->movie` NULL-gate load rather than reloading it; fixed to pass
- * that same pointer, now that DrawMovieFrame's real 1-arg signature is
- * confirmed via its own landed body (game/Movie.c).
- * Remaining gap is plain register-allocation/scheduling - not
- * chased further given the size of this cluster (7 of
- * g_saveScreenStateHandlers' 14 distinct entries remain unclaimed `fn_`-named
- * functions - see this file's own extern comment above for the full
- * list), same bar as WaitAndFadeSaveScreenTransition.c/UpdateSaveScreenActorState.c above and
- * UpdateSaveSlotSelectState's own documented residuals.
+ * NonMatching: register numbering only (the int-to-float constant and
+ * 1/30 swap f2/f3 in the pulse update).
  */
 void UpdateSaveScreenState(s32 elapsedFrames) {
-    SaveSlotSelectState *state = g_saveSlotSelectState;
-    Scene *scene = g_scene;
     SaveScreenStateHandler *handlers;
     s32 i;
+    SaveSlotSelectState *state = g_saveSlotSelectState;
+    Scene *scene = g_scene;
 
     state->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
     if (state->pulsePhase > 37.699112f) {
@@ -143,8 +122,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     for (i = 0; i < elapsedFrames; i++) {
         s32 result;
 
-        state->bgScrollPhase += 1;
-        if (state->bgScrollPhase >= 0x780) {
+        if (++state->bgScrollPhase >= 0x780) {
             state->bgScrollPhase = 0;
         }
 
@@ -162,9 +140,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         if (state->messageKind != state->prevMessageKind) {
             fn_800BA768(state->widget);
             if (state->messageKind > 0) {
-                s32 lang = GetLanguage();
-
-                SetWidgetRecordText(state->widget, lbl_80169B4C[lang][state->messageKind - 1]);
+                SetWidgetRecordText(state->widget, lbl_80169B4C[GetLanguage()][state->messageKind - 1]);
                 state->widget->flags &= ~4;
             } else {
                 state->widget->flags |= 4;
