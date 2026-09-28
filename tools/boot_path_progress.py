@@ -1,7 +1,7 @@
 """Progress toward the boot-to-title goal: how much of the code that runs
 between power-on and the title screen's first frame matches retail.
 
-usage: python tools/boot_path_progress.py [report.json ...] [--list] [--stage=title|menus|hub|level]
+usage: python tools/boot_path_progress.py [report.json ...] [--list] [--stage=title|menus|hub|level] [--tables]
 
 The function set is everything reachable by direct calls (`bl`) in
 retail's disassembly (build/GKREB2/asm) from main, the front end's init
@@ -18,6 +18,10 @@ report is scored by function address, so renames don't matter:
           save-slot select, logo)
   hub   - plus the save screen and the world hub
   level - plus the Champion level state
+
+--tables also follows symbol references into data objects and the
+function pointers they hold (state tables, the actor-opcode table,
+callbacks), which is closer to "everything that can run" at that stage.
 """
 import collections
 import glob
@@ -30,6 +34,10 @@ SEEDS = [
     'RunFrontEndLoadSequence', 'UpdateTitleScreenState', 'PollForResetOrDiscError',
     'DvdDriveStatusThreadMain', 'CardWorkerThreadMain',
 ]
+
+# Tables of whole game states: the stage's seeds pick which states count,
+# so --tables doesn't follow these.
+STATE_TABLES = {'g_gameStates'}
 
 STAGES = [
     ('title', []),
@@ -52,18 +60,37 @@ def stage_seeds(stage):
     sys.exit('unknown stage %r (choose from %s)' % (stage, ', '.join(n for n, _ in STAGES)))
 
 
-def boot_path_addresses(extra_seeds=()):
+def boot_path_addresses(extra_seeds=(), tables=False):
+    """Addresses of every function reachable from the seeds by `bl`. With
+    `tables`, also follow symbol references (@ha/@l/@sda21 and tail-call
+    `b`) into data objects and on through the functions and objects those
+    list (`.4byte Name`): function-pointer tables such as the game-state
+    and actor-opcode tables."""
     calls = collections.defaultdict(set)
     addr = {}
     cur = None
+    cur_obj = None
     for path in glob.glob('build/GKREB2/asm/**/*.s', recursive=True):
         for line in open(path, errors='replace'):
             m = re.match(r'\.fn (\S+),', line)
             if m:
                 cur = m.group(1)
                 continue
+            m = re.match(r'\.obj (\S+),', line)
+            if m:
+                cur_obj = m.group(1)
+                continue
             if line.startswith('.endfn'):
                 cur = None
+                continue
+            if line.startswith('.endobj'):
+                cur_obj = None
+                continue
+            if cur_obj is not None:
+                if tables:
+                    m = re.search(r'\.4byte\s+([A-Za-z_@$][\w@$.]*)', line)
+                    if m and cur_obj not in STATE_TABLES:
+                        calls[cur_obj].add(m.group(1))
                 continue
             if cur is None:
                 continue
@@ -74,6 +101,12 @@ def boot_path_addresses(extra_seeds=()):
             m = re.search(r'\bbl\s+(\w+)', line)
             if m:
                 calls[cur].add(m.group(1))
+            elif tables:
+                for m in re.finditer(r'([A-Za-z_][\w$]*)@(?:ha|l|sda21)', line):
+                    calls[cur].add(m.group(1))
+                m = re.search(r'\bb\s+([A-Za-z_]\w*)\s*$', line)
+                if m and not m.group(1).startswith('.L'):
+                    calls[cur].add(m.group(1))
     seen = set()
     stack = list(SEEDS) + list(extra_seeds)
     while stack:
@@ -111,8 +144,9 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     reports = args or ['build/GKREB2/report.json']
     stage = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--stage=')), 'title')
-    addresses = boot_path_addresses(stage_seeds(stage))
-    print('stage: %s' % stage)
+    tables = '--tables' in sys.argv
+    addresses = boot_path_addresses(stage_seeds(stage), tables)
+    print('stage: %s%s' % (stage, ' (following function-pointer tables)' if tables else ''))
     first = None
     for path in reports:
         total, matched, fuzzy, n100, n, rows = score(path, addresses)

@@ -110,6 +110,14 @@ comment for any one reason is the cue to check it against every item.
   NonMatching. A NonMatching entry may keep a short residual explanation;
   the number lives only in the `.c` file's `@note Match:` line.
 
+**Scripted edits**
+- [ ] Wrote or edited files from a script? Scan them for control
+  characters, which escape sequences in non-raw Python strings leave
+  behind (a regex `\b` becomes a backspace):
+  `python tools/find_control_chars.py` (changed files; `--all` for the
+  whole tree) must exit 0. Don't use `grep -P` for this: it errors out in
+  this shell's locale.
+
 **Commit message**
 - [ ] Subject: a plain verb-first summary for code work ("Land
   DrawSkyDome; the sky dome is one typed SkyDome.c", "Type the shape
