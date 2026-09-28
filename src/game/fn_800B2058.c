@@ -24,7 +24,7 @@ void fn_800B2058(void *pool) {
     s32 i;
 
     node = (CollisionNode *) (base + 0x10);
-    for (i = 0; i < *(s32 *) (base + 8); i++) {
+    for (i = 0; i < *(s32 *) (base + 8); i++, node = (CollisionNode *) ((u8 *) node + 0x80)) {
         switch (node->treeState) {
         case 3: {
             u32 flags = node->flags;
@@ -59,14 +59,12 @@ void fn_800B2058(void *pool) {
             break;
         }
         }
-        node = (CollisionNode *) ((u8 *) node + 0x80);
     }
 
     node = (CollisionNode *) (base + 0x10);
-    for (i = 0; i < *(s32 *) (base + 8); i++) {
+    for (i = 0; i < *(s32 *) (base + 8); i++, node = (CollisionNode *) ((u8 *) node + 0x80)) {
         if (node->treeState == 2 && node->parent == NULL && node->child != NULL) {
             MergeAabbTreeRecursive(node, node->child);
         }
-        node = (CollisionNode *) ((u8 *) node + 0x80);
     }
 }
