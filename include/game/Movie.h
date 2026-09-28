@@ -42,7 +42,10 @@ void PlayMovie(Movie *movie);
 /* Opens the movie file `desc` names (closing any movie still open),
  * allocates the player's work memory and prepares playback from frame 0 on
  * a randomly chosen audio track, leaving the movie MOVIE_PREPARED. */
-BOOL OpenMovie(Movie *movie, void *desc, BOOL onMemory, BOOL loop);
+BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop);
+
+/* The movie files, by movie index. */
+extern char *g_moviePaths[32];
 /* Closes the movie, quits its player and frees it. */
 void DestroyMovie(Movie *movie);
 Movie *CreateMovie(void);

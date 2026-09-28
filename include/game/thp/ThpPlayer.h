@@ -197,7 +197,7 @@ BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack);
 BOOL ThpPlayerSetBuffer(ThpPlayer *player, u8 *data);
 u32 ThpPlayerCalcNeedMemory(ThpPlayer *player);
 BOOL ThpPlayerClose(ThpPlayer *player);
-BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory);
+BOOL ThpPlayerOpen(ThpPlayer *player, char **path, BOOL onMemory);
 
 /* THPPlayerGetAudioInfo, returning the player's own audio info rather than
  * copying it: NULL unless the player is open. */

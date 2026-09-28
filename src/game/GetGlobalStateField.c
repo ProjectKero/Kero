@@ -14,7 +14,6 @@
 
 
 /* The movie file names, defined in game/sweep_data/sweep_data_80167448.c. */
-extern void *lbl_80167B98[32];
 
 /**
  * @note Address: 0x80043D4C
@@ -45,17 +44,17 @@ void *GetGlobalStateField(void) {
  */
 void PlayWorldHubMovie(s32 movieIndex) {
     WorldHubState *state = g_selectScreenState.courseSelect;
-    void **desc;
+    char **path;
     Movie *movie;
     TextWindowState *textWindow;
 
     state->movie = NULL;
-    desc = &lbl_80167B98[movieIndex];
+    path = &g_moviePaths[movieIndex];
     state->textWindow = NULL;
-    if (*desc != NULL && (movie = CreateMovie()) != NULL) {
+    if (*path != NULL && (movie = CreateMovie()) != NULL) {
         SetAmbientSoundChannel(0, 0);
         SetMovieDrawRect(movie, 0, 0, 640, 480);
-        if (OpenMovie(movie, desc, FALSE, FALSE)) {
+        if (OpenMovie(movie, path, FALSE, FALSE)) {
             ThpPlayerSetVolume(movie->player, 100, 0);
             PlayMovie(movie);
             textWindow = CreateTextWindow(movieIndex, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);

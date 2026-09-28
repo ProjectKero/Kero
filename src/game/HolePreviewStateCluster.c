@@ -63,7 +63,6 @@ extern s32 g_gameStateFlags;
  * PlayWorldHubMovie indexes it by a caller-supplied movie number; here the
  * index comes from state->pendingAction (0 for "no course cleared yet",
  * 0x12 for "tutorial not yet done"). The same index picks the subtitles. */
-extern void *lbl_80167B98[32];
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/StereoMonoModeThunk.h"
@@ -193,7 +192,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
  *   phase 1: creates the prompt movie (state->movie) and, if that
  *     succeeds, mutes the ambient sound, sizes it full screen and opens
  *     movie 0 (pendingAction==1, "no course cleared yet") or movie 0x12
- *     (pendingAction==2, "tutorial not yet done") from lbl_80167B98,
+ *     (pendingAction==2, "tutorial not yet done") from g_moviePaths,
  *     playing it once it opens; then creates the matching subtitle text
  *     window (CreateTextWindow) into state->textWindow, wiring its
  *     scroll buffer if created. Advances to phase 2 regardless of
@@ -239,7 +238,7 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
             SetMovieDrawRect(state->movie, 0, 0, 0x280, 0x1E0);
 
             msgSet = (state->pendingAction == 1) ? 0 : 0x12;
-            if (OpenMovie(state->movie, &lbl_80167B98[msgSet], FALSE, FALSE)) {
+            if (OpenMovie(state->movie, &g_moviePaths[msgSet], FALSE, FALSE)) {
                 PlayMovie(state->movie);
             }
         }

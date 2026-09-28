@@ -32,7 +32,7 @@ typedef struct StreamBuffer {
 extern StreamBuffer g_streamBuffers[4];
 extern u8 g_streamBufferMask;
 
-StreamBuffer *OpenDvdAudioStream(void *desc, char *mode);
+StreamBuffer *OpenDvdAudioStream(char **path, char *mode);
 s32 SeekStreamBufferSlot(StreamBuffer *slot, s32 offset, s32 whence);
 void CloseStreamBufferSlot(StreamBuffer *slot);
 s32 CancelStreamBufferRead(DVDCommandBlock *block);

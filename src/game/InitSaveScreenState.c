@@ -40,9 +40,8 @@ extern const f32 lbl_8029EB60;
 
 /* Real .data object, size 0x80 (32 pointers) - see game/GetGlobalStateField.c's
  * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
- * `void *lbl_80167B98[32] = {...}`), the movie file names. Index 22 is
+ * `void *g_moviePaths[32] = {...}`), the movie file names. Index 22 is
  * the save screen's movie. */
-extern void *lbl_80167B98[32];
 
 /**
  * @note Address: 0x8009F668
@@ -83,7 +82,7 @@ extern void *lbl_80167B98[32];
  * `state->workerStack`, builds the save code's CRC-32 table in
  * `state->crcTable` with `MakeCrc32Table`, sets `state->newSaveFile`, and
  * allocates the save screen's movie (`state->movie`) via `CreateMovie`. If that
- * succeeds, sizes it full screen, then opens movie 22 from lbl_80167B98
+ * succeeds, sizes it full screen, then opens movie 22 from g_moviePaths
  * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
  * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
  * established) back to 0.
@@ -178,7 +177,7 @@ void InitSaveScreenState(void) {
         if (state->movie != NULL) {
             SetMovieDrawRect(state->movie, 0, 0, 0x280, 0x1E0);
             SetDvdReadMode(1);
-            if (OpenMovie(state->movie, &lbl_80167B98[22], TRUE, TRUE)) {
+            if (OpenMovie(state->movie, &g_moviePaths[22], TRUE, TRUE)) {
                 PlayMovie(state->movie);
             }
             SetSyncDvdRead();

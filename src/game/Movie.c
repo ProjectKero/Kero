@@ -115,7 +115,7 @@ void PlayMovie(Movie *movie) {
  * picks audioInfo; this source loads it once. Only a discarded volatile
  * read reproduces the extra load, and no source shape for it is known.
  */
-BOOL OpenMovie(Movie *movie, void *desc, BOOL onMemory, BOOL loop) {
+BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
     THPAudioInfo *audioInfo;
 
     if (movie->player != NULL) {
@@ -123,7 +123,7 @@ BOOL OpenMovie(Movie *movie, void *desc, BOOL onMemory, BOOL loop) {
             CloseMovie(movie);
         }
         g_useAsyncDvdRead = TRUE;
-        if (!ThpPlayerOpen(movie->player, desc, onMemory)) {
+        if (!ThpPlayerOpen(movie->player, path, onMemory)) {
             return FALSE;
         }
         g_useAsyncDvdRead = FALSE;

@@ -743,10 +743,10 @@ BOOL ThpPlayerClose(ThpPlayer *player) {
  * @note Size: 0x22C
  * @note Match: 100.00% (fuzzy)
  *
- * THPPlayerOpen: opens the movie `desc` names and reads its header and
+ * THPPlayerOpen: opens the movie file `*path` and reads its header and
  * video/audio info.
  */
-BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory) {
+BOOL ThpPlayerOpen(ThpPlayer *player, char **path, BOOL onMemory) {
     u32 i;
 
     if (player == NULL) {
@@ -757,7 +757,7 @@ BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory) {
     }
     memset(&player->videoInfo, 0, sizeof(THPVideoInfo));
     memset(&player->audioInfo, 0, sizeof(THPAudioInfo));
-    player->stream = OpenDvdAudioStream(desc, "rb");
+    player->stream = OpenDvdAudioStream(path, "rb");
     if (player->stream == NULL) {
         return FALSE;
     }

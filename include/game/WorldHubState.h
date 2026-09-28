@@ -86,7 +86,7 @@ typedef struct WorldHubState {
     TextureCacheEntry texCache[6]; /* 0x160: filled from the map-select asset by Init, except [1] */
     void *dvdAssetEntry; /* 0x1A8: SAME offset/role as CharacterSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
     Movie *movie; /* 0x1AC: the video playing, if any; drawn by Update */
-    s32 movieIndex; /* 0x1B0: which movie (lbl_80167B98 index) and subtitle set is playing */
+    s32 movieIndex; /* 0x1B0: which movie (g_moviePaths index) and subtitle set is playing */
     TextWindowState *textWindow; /* 0x1B4: the video's subtitles, drawn by Update */
     void *msgTexCacheSlot; /* 0x1B8: a GetTextureCacheSlot() result cached during Init, read back for its own +8 field into field0x1BC */
     s32 field0x1BC;   /* 0x1BC: a small id (sign-extended halfword) copied from msgTexCacheSlot's own +8 field */

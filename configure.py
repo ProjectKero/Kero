@@ -689,7 +689,7 @@ config.libs = [
             Object(Matching, "game/OpenAndReadDvdAudioStream.c"),
             Object(Matching, "game/CloseStreamBufferSlot.c"),
             Object(Matching, "game/SeekStreamBufferSlot.c"),
-            Object(NonMatching, "game/OpenDvdAudioStream.c"),  # fn_8012EBD4: first-time decompile. Opens a DVD audio stream slot (same logic as fn_8012E70C.c's own opening half, a real separate duplicate in retail) without reading it - presumably the "streamed" counterpart. CORRECTED 2026-09-03: a landing agent's "TRUE 100%" claim was verified false (75/91 raw diffs). RE-INVESTIGATED 2026-09-10: same real if/else-vs-loop bug as fn_8012E70C.c plus a real r30/r31 register-choice swap fixed by reordering 2 local declarations - closed 75/91->34/60 real diffs (see file's own comment). Real logic 100% confirmed, small frame-size/scheduling residual remains.
+            Object(Matching, "game/OpenDvdAudioStream.c"),
             Object(Matching, "game/FormatLangSuffixedFilename.c"),
             Object(Matching, "game/UpdateCardBootLoad.c"),
             Object(NonMatching, "game/GameBoot.c"),
