@@ -16,10 +16,11 @@
  * count, multiply the rounded count by PI/2 and subtract to reduce the
  * angle into [-PI/4, PI/4]). Corrects an earlier wrong guess ("2*pi-ish
  * range unit") that was never checked against the real ROM bytes. */
-extern const f32 g_sinCosRangeReduction;
+__declspec(section ".sdata2") extern const f32 g_sinCosRangeReduction[2];
 /* CONFIRMED (same direct-DOL-read method as g_sinCosRangeReduction) to be
- * 2 interleaved minimax polynomials plus a quadrant sign table, laid out
- * as 18 f32s (indices 0-17, byte offset = index*4):
+ * 2 interleaved minimax polynomials plus a quadrant sign table: 9 f32
+ * pairs, one paired-single load each. Flat f32 index i below is pair i/2,
+ * lane i%2 (byte offset = index*4):
  *   idx 0,2,4,6,8  = sin(x)/x coefficients for x^10,x^8,x^6,x^4,x^2 (Horner
  *                    order): -2.39e-8, 2.7526e-6, -1.98409e-4, 8.33333e-3,
  *                    -0.166667 - matches sin(x)=x*(1+c8*x^2+c6*x^4+c4*x^6+
@@ -41,18 +42,13 @@ extern const f32 g_sinCosRangeReduction;
  *                    slot as quadrant 0's sign pair since both are
  *                    already positive there) = (+1,+1); quadrant
  *                    1->idx12,13=(+1,-1); quadrant 2->idx14,15=(-1,-1);
- *                    quadrant 3->idx16,17=(-1,+1).
- * Declared as a bare scalar (not its real 0x48-byte array size) so
- * MWCC's sda21-eligibility check (based on the DECLARED type's size in
- * this TU, not the real linked object) still picks single-instruction
- * @sda21 addressing - the established convention in this project for
- * any oversized sdata2 blob accessed via manual offsets. */
-extern const f32 g_sinCosPolyTable;
+ *                    quadrant 3->idx16,17=(-1,+1). */
+__declspec(section ".sdata2") extern const f32 g_sinCosPolyTable[9][2];
 /* Single-function counterparts of g_sinCosPolyTable: five cos(x) and five
  * sin(x)/x coefficients (x^10 down to x^2, the same values as
- * g_sinCosPolyTable's lanes) followed by 1.0. Declared in .sdata2 so the
- * asm's `la rN, sym(r0)` assembles to retail's `li rN, sym@sda21`; an
- * array this size isn't small data by default. */
+ * g_sinCosPolyTable's lanes) followed by 1.0. These tables are declared in
+ * .sdata2 so their addresses are retail's `li rN, sym@sda21` (C or the
+ * asm's `la rN, sym(r0)`); arrays this size aren't small data by default. */
 __declspec(section ".sdata2") extern const f32 g_cosPolyCoeffs[6];
 __declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
 
@@ -91,7 +87,7 @@ __declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
  */
 void SinCosPoly(register f32 *outA, register f32 *outB, register f32 angle) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
-    register const f32 *pRange = &g_sinCosRangeReduction;
+    register const f32 *pRange = g_sinCosRangeReduction;
     f32 slot;
     register const f32 *pSlot = &slot;
     register s32 gA, gB;
@@ -115,7 +111,7 @@ skip_reflect:
 #endif // clang-format on
 
     {
-        register const f32 *pTable = &g_sinCosPolyTable;
+        register const f32 *pTable = g_sinCosPolyTable[0];
 
 #ifdef __MWERKS__ // clang-format off
         ASM {
