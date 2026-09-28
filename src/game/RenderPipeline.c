@@ -1855,14 +1855,8 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 
 extern u8 lbl_8025EC80[4 * 11]; /* see game/TevStagePresets.c/ApplyTevColorPreset */
 extern u8 lbl_8025ECEC[4 * 11]; /* see game/TevStagePresets.c/ApplyTevAlphaPreset */
-/* Both real sda21 scalars (single-instruction `li rN, sym@sda21` at every
- * real use site) - declared as bare scalars rather than their real backing
- * array size so MWCC's sda21-eligibility check (based on this TU's own
- * declared type size, not the real linked object) keeps picking @sda21
- * addressing, same convention as game/SinCosPoly.c's own oversized-sdata2
- * table. Indexed by `param & 0xF` below, so at least 16 bytes each. */
-extern u8 lbl_8029BF90;
-extern u8 lbl_8029BF98;
+extern u8 lbl_8029BF90[8];
+extern u8 lbl_8029BF98[8];
 
 /**
  * @note Address: 0x801328AC
@@ -1929,7 +1923,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        s32 lookup = (&lbl_8029BF90)[param & 0xF];
+        s32 lookup = lbl_8029BF90[param & 0xF];
         s32 rascMask;
         s32 i;
 
@@ -1963,7 +1957,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        s32 lookup = (&lbl_8029BF90)[param & 0xF];
+        s32 lookup = lbl_8029BF90[param & 0xF];
         s32 rascMask;
         s32 i;
 
@@ -2006,7 +2000,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_ALPHA_TEXA: {
         u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
-        s32 lookup = (&lbl_8029BF98)[param & 0xF];
+        s32 lookup = lbl_8029BF98[param & 0xF];
 
         changed = FALSE;
         if (stageIndex == 0 && lookup == 0) lookup = 5;
@@ -2026,7 +2020,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_ALPHA_APREV: {
         u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
-        s32 lookup = (&lbl_8029BF98)[param & 0xF];
+        s32 lookup = lbl_8029BF98[param & 0xF];
 
         changed = FALSE;
         if (stageIndex == 0 && lookup == 0) lookup = 5;
@@ -2046,7 +2040,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_COLOR_C0_A0: {
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        s32 lookup = (&lbl_8029BF90)[param & 0xF];
+        s32 lookup = lbl_8029BF90[param & 0xF];
         s32 rascMask;
         s32 i;
 
@@ -2080,7 +2074,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_ALPHA_A0: {
         u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
-        s32 lookup = (&lbl_8029BF98)[param & 0xF];
+        s32 lookup = lbl_8029BF98[param & 0xF];
 
         changed = FALSE;
         if (stageIndex == 0 && lookup == 0) lookup = 5;
@@ -2134,8 +2128,6 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     return 0;
 }
 
-extern u8 lbl_8025EC80[4 * 11]; /* 11 presets, 4 bytes each - see ApplyTevColorPreset */
-extern u8 lbl_8025ECEC[4 * 11]; /* 11 presets, 4 bytes each - see ApplyTevAlphaPreset */
 
 /**
  * @note Address: 0x80133018
