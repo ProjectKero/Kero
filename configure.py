@@ -1041,7 +1041,7 @@ config.libs = [
             Object(Matching, "game/AmbientSoundChannel.c"),
             Object(Matching, "game/LoadSongBank.c"),
             Object(Matching, "game/AmbientSoundChannel_2.c"),
-            Object(NonMatching, "game/LoadAndPlayAmbientTrackFromDvd.c"),  # fn_800CC770 (0x800CC770, size 0x94): first-time decompile of a previously fully-unclaimed gap, address-contiguous sibling of PlayAmbientTrack above. Loads/starts a track via LoadDvdAssetEntry instead of that sibling's own streaming-decode path. See file's own top comment.
+            Object(Matching, "game/LoadAndPlayAmbientTrackFromDvd.c"),
             Object(Matching, "game/StopAmbientTrack.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
             Object(Matching, "game/SpawnSfxEmitterActor.c"),
