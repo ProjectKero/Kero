@@ -71,7 +71,7 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  * 1) Spawns/configures a PRIMARY planet actor via
  *    fn_800ABFE0(scene, g_courseSelectModels, g_courseSelectModels[1]) and builds
  *    its own Y-axis rotation submatrix by calling
- *    game/BuildRotationMatrices.c's own `fn_801420F8(mtx, pi)` - a REAL
+ *    game/BuildRotationMatrices.c's own `RotYToMtx44(mtx, pi)` - a REAL
  *    Mtx44 rotation-matrix build (Mtx44Identity + SinCosPoly), copying the
  *    resulting 9-float 3x3 submatrix into the actor's own render-transform
  *    fields (+0x44..+0x64). This is concrete evidence this screen's
@@ -105,7 +105,7 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
  *    volume restore, and grow/fade-state task registration tail shared
  *    with several other menu-screen Init functions in this project.
  *
- * NonMatching: real control flow, the real fn_801420F8 rotation-matrix
+ * NonMatching: real control flow, the real RotYToMtx44 rotation-matrix
  * calls and their confirmed field mapping/per-template-entry data, and
  * every call target/global reference confirmed via full disasm cross-
  * check; a handful of sub-object (`actor->0x74`) fields and the savedata
@@ -144,7 +144,7 @@ void InitWorldHubState(void) {
         *(f32 *) (a + 0x3c) = lbl_8029D390;
         *(f32 *) (a + 0x40) = lbl_8029D390;
 
-        fn_801420F8(rotMtx, lbl_8029D3AC);
+        RotYToMtx44(rotMtx, lbl_8029D3AC);
         *(f32 *) (a + 0x44) = rotMtx[0][0];
         *(f32 *) (a + 0x48) = rotMtx[0][1];
         *(f32 *) (a + 0x4c) = rotMtx[0][2];
@@ -204,7 +204,7 @@ void InitWorldHubState(void) {
             *(f32 *) (sub + 0x80) = kind->scale;
             *(f32 *) (sub + 0x128) = *(f32 *) (a + 0x30) - *(f32 *) (a + 0x24);
 
-            fn_801420F8(rotMtx, *(f32 *) (tmpl + 0x14));
+            RotYToMtx44(rotMtx, *(f32 *) (tmpl + 0x14));
             *(f32 *) (a + 0x44) = rotMtx[0][0];
             *(f32 *) (a + 0x48) = rotMtx[0][1];
             *(f32 *) (a + 0x4c) = rotMtx[0][2];

@@ -56,7 +56,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  *    negative, not by re-reading pad input) and rebuilds the shared
  *    render slot's (`g_renderSlotHandleTable[2]`) own Y-axis rotation submatrix
  *    (offsets +0x44..+0x64, the SAME 9-float range game/BuildRotationMatrices.c's
- *    own `fn_801420F8` fills - see that file for the exact cos/0/-sin /
+ *    own `RotYToMtx44` fills - see that file for the exact cos/0/-sin /
  *    0/1/0 / sin/0/cos cell shape) for the CURRENT eased angle: an angle
  *    blended between `lbl_80168548[kindA]` (currentWorldIndex's own
  *    carousel slot angle) and `lbl_80168548[kindB]` (targetWorldIndex's)
@@ -106,7 +106,7 @@ extern PlanetNameRow lbl_8016977C[6]; /* 6 language rows, see that file's own wr
  *    byte-exact transcription).
  *
  * The 3x3 rotation-submatrix rebuild itself is written here as plain
- * scalar field assignments matching fn_801420F8's own confirmed cos/sin
+ * scalar field assignments matching RotYToMtx44's own confirmed cos/sin
  * cell layout; real retail computes it with a hand/auto-vectorized
  * sequence of paired-single ps_merge/ps_neg instructions instead (visible
  * in build/GKREB2/asm/auto_01_800451D4_text.s) - logically identical, not
@@ -222,7 +222,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
 
             /* real cos/0/-sin / 0/1/0 / sin/0/cos Y-axis rotation submatrix -
              * SAME cell layout as game/BuildRotationMatrices.c's own
-             * fn_801420F8, hand-rebuilt here every frame during a
+             * RotYToMtx44, hand-rebuilt here every frame during a
              * transition instead of calling it (see this file's own top
              * comment - retail actually computes this via a
              * paired-single ps_merge/ps_neg vector sequence instead of

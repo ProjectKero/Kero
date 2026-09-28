@@ -12,7 +12,7 @@
  * @note Size: 0x64
  * @note Match: 100% (fuzzy)
  *
- * In-place sibling of game/MtxTranspose44.c (fn_801401E0) - the exact same
+ * In-place sibling of game/MtxTranspose44.c (TransposeMtx44) - the exact same
  * paired-single 4x4 transpose shuffle, just with a single `mtx` argument used
  * as both the read source and write destination instead of separate
  * `dst`/`src`. Real name unconfirmed.

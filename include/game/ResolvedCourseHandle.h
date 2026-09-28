@@ -25,7 +25,7 @@
  *  - x/y/z: the actor's fixed carousel/scene position, copied into the
  *    actor's own +0x38/+0x3c/+0x40 fields.
  *  - yRotation: this entry's fixed Y-axis carousel rotation angle, fed to
- *    game/BuildRotationMatrices.c's own `fn_801420F8` (Mtx44Identity +
+ *    game/BuildRotationMatrices.c's own `RotYToMtx44` (Mtx44Identity +
  *    SinCosPoly) to build the actor's own render-transform submatrix.
  *
  * 0x18 (24) bytes/entry - confirmed via every consumer's own `i * 0x18`

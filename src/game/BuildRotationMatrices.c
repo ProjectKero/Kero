@@ -5,7 +5,7 @@
 #include "game/BuildRotationMatrices.h"
 
 /* FUSED 2026-09-10: absorbed game/AxisAngleToMtx44.c (AxisAngleToMtx44 +
- * fn_8014257C below) - real address ranges are exactly contiguous
+ * InverseAffineMtx44 below) - real address ranges are exactly contiguous
  * (0x80141FA0-0x80142474-0x80142768), so this whole file, plus those 2
  * functions, were almost certainly one retail translation unit. Every
  * function individually re-verified raw_bytes_match-identical to its
@@ -13,7 +13,7 @@
 
 /* Shared pooled 0.0f/1.0f constants (same real .sdata2 address, confirmed
  * via disasm's own kMtxZero@sda21/kMtxOne@sda21 symbol names) - used by
- * fn_801421E8/fn_80142330 above and AxisAngleToMtx44/fn_8014257C below. */
+ * fn_801421E8/fn_80142330 above and AxisAngleToMtx44/InverseAffineMtx44 below. */
 extern const f32 kMtxOne;
 extern const f32 kMtxZero;
 
@@ -22,29 +22,27 @@ extern const f32 kMtxZero;
  * @note Size: 0xE0
  * @note Match: 100% (fuzzy)
  *
- * Builds a combined 2-angle rotation matrix: starts from
- * Mtx44Identity, computes sin/cos of both `farg0` and `farg1` via
- * SinCosPoly, then fills 8 of the matrix's 16 cells with products of
- * those 4 values.
+ * Builds the rotation about X by `xAngle` followed by the rotation about
+ * Y by `yAngle` (RotXToMtx44 times RotYToMtx44, row vectors).
  */
-void *fn_80141FA0(Mtx44 dst, f32 farg0, f32 farg1) {
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
-    f32 sp8;
+void *RotXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle) {
+    f32 sx;
+    f32 cx;
+    f32 sy;
+    f32 cy;
 
     Mtx44Identity(dst);
-    SinCosPoly(&sp14, &sp10, farg0);
-    SinCosPoly(&spC, &sp8, farg1);
+    SinCosPoly(&sx, &cx, xAngle);
+    SinCosPoly(&sy, &cy, yAngle);
 
-    dst[0][0] = sp8;
-    dst[0][2] = -spC;
-    dst[1][0] = sp14 * spC;
-    dst[1][1] = sp10;
-    dst[1][2] = sp14 * sp8;
-    dst[2][0] = sp10 * spC;
-    dst[2][1] = -sp14;
-    dst[2][2] = sp10 * sp8;
+    dst[0][0] = cy;
+    dst[0][2] = -sy;
+    dst[1][0] = sx * sy;
+    dst[1][1] = cx;
+    dst[1][2] = sx * cy;
+    dst[2][0] = cx * sy;
+    dst[2][1] = -sx;
+    dst[2][2] = cx * cy;
 
     return dst;
 }
@@ -58,17 +56,17 @@ void *fn_80141FA0(Mtx44 dst, f32 farg0, f32 farg1) {
  * (XY-plane) rotation submatrix (`dst[0][0]=cos, dst[0][1]=sin,
  * dst[1][0]=-sin, dst[1][1]=cos`) on top of an identity matrix.
  */
-void *fn_80142080(Mtx44 dst, f32 farg0) {
-    f32 spC;
-    f32 sp8;
+void *RotZToMtx44(Mtx44 dst, f32 angle) {
+    f32 s;
+    f32 c;
 
     Mtx44Identity(dst);
-    SinCosPoly(&spC, &sp8, farg0);
+    SinCosPoly(&s, &c, angle);
 
-    dst[0][0] = sp8;
-    dst[0][1] = spC;
-    dst[1][0] = -spC;
-    dst[1][1] = sp8;
+    dst[0][0] = c;
+    dst[0][1] = s;
+    dst[1][0] = -s;
+    dst[1][1] = c;
 
     return dst;
 }
@@ -78,22 +76,22 @@ void *fn_80142080(Mtx44 dst, f32 farg0) {
  * @note Size: 0x78
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_80142080 above (retail-contiguous, immediately
+ * Sibling of RotZToMtx44 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
  * Y-axis (XZ-plane) rotation submatrix (`dst[0][0]=cos,
  * dst[0][2]=-sin, dst[2][0]=sin, dst[2][2]=cos`).
  */
-void *fn_801420F8(Mtx44 dst, f32 farg0) {
-    f32 spC;
-    f32 sp8;
+void *RotYToMtx44(Mtx44 dst, f32 angle) {
+    f32 s;
+    f32 c;
 
     Mtx44Identity(dst);
-    SinCosPoly(&spC, &sp8, farg0);
+    SinCosPoly(&s, &c, angle);
 
-    dst[0][0] = sp8;
-    dst[0][2] = -spC;
-    dst[2][0] = spC;
-    dst[2][2] = sp8;
+    dst[0][0] = c;
+    dst[0][2] = -s;
+    dst[2][0] = s;
+    dst[2][2] = c;
 
     return dst;
 }
@@ -103,22 +101,22 @@ void *fn_801420F8(Mtx44 dst, f32 farg0) {
  * @note Size: 0x78
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_801420F8 above (retail-contiguous, immediately
+ * Sibling of RotYToMtx44 above (retail-contiguous, immediately
  * following it): single-axis rotation matrix builder for the standard
  * X-axis (YZ-plane) rotation submatrix (`dst[1][1]=cos,
  * dst[1][2]=sin, dst[2][1]=-sin, dst[2][2]=cos`).
  */
-void *fn_80142170(Mtx44 dst, f32 farg0) {
-    f32 spC;
-    f32 sp8;
+void *RotXToMtx44(Mtx44 dst, f32 angle) {
+    f32 s;
+    f32 c;
 
     Mtx44Identity(dst);
-    SinCosPoly(&spC, &sp8, farg0);
+    SinCosPoly(&s, &c, angle);
 
-    dst[1][1] = sp8;
-    dst[1][2] = spC;
-    dst[2][1] = -spC;
-    dst[2][2] = sp8;
+    dst[1][1] = c;
+    dst[1][2] = s;
+    dst[2][1] = -s;
+    dst[2][2] = c;
 
     return dst;
 }
@@ -322,7 +320,7 @@ Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
  * view matrix, and from game/LevelStateUpdate.c's UpdateLevelState for
  * its billboard-camera-rect block.
  */
-void fn_8014257C(Mtx44 dst, Mtx44 src) {
+void InverseAffineMtx44(Mtx44 dst, Mtx44 src) {
     f32 zero, one;
     f32 temp_f1, temp_f2, temp_f3, temp_f3_2, temp_f4, temp_f5, temp_f5_2, temp_f6, temp_f7;
     f32 *row1;

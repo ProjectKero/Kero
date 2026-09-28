@@ -31,7 +31,7 @@ extern const f32 lbl_8029C904;
  *
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
- * `GetChannelMtx`/`fn_8014257C`/`TransformPoint`/`DrawDebugHighlightRect`/
+ * `GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/`DrawDebugHighlightRect`/
  * `fn_80128568`/`SetViewportRect`). `actorObj`, `f` and `g` are
  * dead - never read in real retail.
  *
@@ -39,8 +39,8 @@ extern const f32 lbl_8029C904;
  * `GetChannelMtx(1, viewMtx)` write 2 camera matrices, a fresh identity
  * channel matrix is bound via `SetChannelMtx`, `fn_80140244` post-
  * processes `camMtx`, then both `camMtx` and `viewMtx` are affine-
- * inverted (`fn_8014257C`) - `invCam`'s own 3rd column (row-wise +0x8/
- * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `fn_801402A8`
+ * inverted (`InverseAffineMtx44`) - `invCam`'s own 3rd column (row-wise +0x8/
+ * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `ConcatMtx44`
  * concatenates `invCam`/`invView` into the channel matrix.
  *
  * Computes a scale from `rect6` (a real `{x, y, w, h}` rect, `e` scaled
@@ -73,15 +73,15 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     Mtx44Identity(channelMtx.m);
     SetChannelMtx(0, channelMtx.m);
     fn_80140244(camMtx.m);
-    fn_8014257C(invCam.m, camMtx.m);
+    InverseAffineMtx44(invCam.m, camMtx.m);
 
     invCam.m[0][2] = -invCam.m[0][2];
     invCam.m[1][2] = -invCam.m[1][2];
     invCam.m[2][2] = -invCam.m[2][2];
     invCam.m[3][2] = -invCam.m[3][2];
 
-    fn_8014257C(invView.m, viewMtx.m);
-    fn_801402A8(channelMtx.m, invCam.m, invView.m);
+    InverseAffineMtx44(invView.m, viewMtx.m);
+    ConcatMtx44(channelMtx.m, invCam.m, invView.m);
 
     scaleX = (lbl_8029C900 * e) / rect6[2];
     scaleY = (lbl_8029C900 * e) / rect6[3];

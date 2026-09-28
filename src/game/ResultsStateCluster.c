@@ -566,7 +566,7 @@ void ExitResultsState(void) {
  * from), spawns that template's character model actors via
  * `SpawnCharacterActor` and, if the primary part was created, copies that
  * template's own position (`+0x8/+0xC/+0x10`) and a kind byte
- * (`+0x14`, fed through `fn_801420F8`) into the record's own transform
+ * (`+0x14`, fed through `RotYToMtx44`) into the record's own transform
  * fields - i.e. this builds the results screen's 3D character scene from
  * the course's own scenery data, not a gameplay computation.
  *

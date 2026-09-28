@@ -30,7 +30,7 @@ extern const f32 lbl_8029D3DC;
 
 /* Still-unclaimed neighbors - real arities confirmed via this file's own
  * call sites only; none independently decompiled yet. */
-/* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's fn_801420F8 and game/UpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
+/* applies a slerped quaternion to a render-slot/actor rotation field - called here on the SAME +0x44 3x3-submatrix range game/BuildRotationMatrices.c's RotYToMtx44 and game/UpdateCourseSelectSelection.c's own hand-rebuilt cos/sin matrix both already touch, strongly suggesting a real "QuatToMtx44-and-store" helper */
 /* called every frame with (g_scene+0x70, &lbl_80168500, &lbl_8016850C) - real purpose unconfirmed */
 
 /**
@@ -54,7 +54,7 @@ extern const f32 lbl_8029D3DC;
  * quat, tilted every frame regardless of phase) and, phase-5-only,
  * `g_renderSlotHandleTable[2]+0x44` (the SAME planet render-slot rotation range
  * game/UpdateCourseSelectSelection.c's own carousel rotation and
- * game/BuildRotationMatrices.c's `fn_801420F8` both write).
+ * game/BuildRotationMatrices.c's `RotYToMtx44` both write).
  *
  * Phase 5's own sub-state 0 (one-time setup) captures the CURRENT
  * orientation of both transform targets into the scratch quat pairs,

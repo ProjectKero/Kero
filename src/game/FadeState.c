@@ -91,7 +91,7 @@ void DrawFadeState(FadeState *fadeState) {
     SinCosPoly(&sinA, &cosA, fadeState->posAccum);
     cx = radius * cosA + 0.5f;
     cy = 0.5f - radius * sinA;
-    fn_80142080(rotate.m, -fadeState->posAccum);
+    RotZToMtx44(rotate.m, -fadeState->posAccum);
 
     Mtx44Identity(translate.m);
     translate.m[3][0] = -(cx - 0.5f);
@@ -100,8 +100,8 @@ void DrawFadeState(FadeState *fadeState) {
 
     Mtx44Identity(mtx.m);
     mtx.m[0][0] = mtx.m[1][1] = 1.0f / scale;
-    fn_801402A8(mtx.m, mtx.m, translate.m);
-    fn_801402A8(mtx.m, mtx.m, rotate.m);
+    ConcatMtx44(mtx.m, mtx.m, translate.m);
+    ConcatMtx44(mtx.m, mtx.m, rotate.m);
 
     uv[0][0] = -0.5f;
     uv[0][1] = -0.5f;

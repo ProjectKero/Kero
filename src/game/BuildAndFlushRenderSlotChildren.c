@@ -33,7 +33,7 @@ const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
  * field is a pointer forwarded as the flush call's `arg3`/`arg4`.
  *
  * Builds each node's local-to-world matrix (BuildNodeLocalToWorldMtx),
- * optionally re-parents all 3 through `d` (fn_801402A8, when non-NULL),
+ * optionally re-parents all 3 through `d` (ConcatMtx44, when non-NULL),
  * then a 2nd "relative to ctx+0x90" copy of each via the same helper.
  * Builds the AABB corners of `b+0x20..+0x2C` transformed by the first
  * node's world matrix, then (per branch below) copies each node's world
@@ -110,14 +110,14 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
     BuildNodeLocalToWorldMtx(mtx3.m, node3);
 
     if (heldMtx != NULL) {
-        fn_801402A8(mtx1.m, mtx1.m, heldMtx);
-        fn_801402A8(mtx2.m, mtx2.m, heldMtx);
-        fn_801402A8(mtx3.m, mtx3.m, heldMtx);
+        ConcatMtx44(mtx1.m, mtx1.m, heldMtx);
+        ConcatMtx44(mtx2.m, mtx2.m, heldMtx);
+        ConcatMtx44(mtx3.m, mtx3.m, heldMtx);
     }
 
-    fn_801402A8(local1.m, mtx1.m, ctx + 0x90);
-    fn_801402A8(local2.m, mtx2.m, ctx + 0x90);
-    fn_801402A8(local3.m, mtx3.m, ctx + 0x90);
+    ConcatMtx44(local1.m, mtx1.m, ctx + 0x90);
+    ConcatMtx44(local2.m, mtx2.m, ctx + 0x90);
+    ConcatMtx44(local3.m, mtx3.m, ctx + 0x90);
 
     BuildAabbCorners(aabbCorners, (f32 *) ((u8 *) b + 0x20), (f32 *) ((u8 *) b + 0x2C), mtx1.m);
 

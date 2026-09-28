@@ -1467,7 +1467,7 @@ void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
  * rotation matrices (X/Y/Z, from axisBase's own +0x44/+0x50/+0x5C axes
  * and stack[-3]/stack[-2]/stack[-1] angles in degrees, DEG2RAD-converted
  * via 3.1415927f/180.0f) and concatenates each into the task's
- * own +0xA0 matrix (fn_801402A8, applied in-place 3 times), then sets
+ * own +0xA0 matrix (ConcatMtx44, applied in-place 3 times), then sets
  * the task's own +0x18 bit 0x10. This whole loop is duplicated
  * byte-for-byte for stack[-5]!=0 and stack[-5]==0 (both branches use
  * stack[-5] identically regardless) - retail's own real code shape, not
@@ -1475,7 +1475,7 @@ void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
  *
  * Otherwise (stack[-4] is a plain index): looks up iterBase's own +0x68
  * array at that index; if non-NULL, builds a combined X*Y*Z rotation
- * (fn_80142170/fn_801420F8/fn_80142080, each a single-axis rotation
+ * (RotXToMtx44/RotYToMtx44/RotZToMtx44, each a single-axis rotation
  * builder - see game/BuildRotationMatrices.c) from stack[-3]/stack[-2]/
  * stack[-1] (DEG2RAD-converted the same way) and concatenates it into
  * the task's own +0xA0 matrix, then sets +0x18 bit 0x10. Again
@@ -1526,11 +1526,11 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
 
                 if (task != NULL) {
                     AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }
                 iter += 4;
@@ -1542,11 +1542,11 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
 
                 if (task != NULL) {
                     AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
-                    fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+                    ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }
                 iter += 4;
@@ -1560,10 +1560,10 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
         u8 *task = tasks[selector + 0x1A];
 
         if (task != NULL) {
-            fn_80142170(mtx.m, 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
-            fn_801420F8(mtx.m, 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
-            fn_80142080(mtx.m, 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
-            fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+            RotXToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
+            RotYToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
+            RotZToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+            ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
             *(u16 *) (task + 0x18) |= 0x10;
         }
     } else {
@@ -1571,10 +1571,10 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
         u8 *task = tasks[selector + 0x1A];
 
         if (task != NULL) {
-            fn_80142170(mtx.m, 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
-            fn_801420F8(mtx.m, 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
-            fn_80142080(mtx.m, 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
-            fn_801402A8(task + 0xA0, task + 0xA0, mtx.m);
+            RotXToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
+            RotYToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
+            RotZToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+            ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
             *(u16 *) (task + 0x18) |= 0x10;
         }
     }

@@ -762,11 +762,11 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * in this function, presumably preconfigured elsewhere) into 4 packed
  * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
  * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
- * glue (`GetViewportRect`/`GetChannelMtx`/`fn_8014257C`/`TransformPoint`/
+ * glue (`GetViewportRect`/`GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/
  * `DrawDebugHighlightRect`/`fn_80128568`/`SetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the scene `+0xC`/`+0x4C` fields it
- * reads) is not. Of that group, `fn_8014257C` is now confirmed (via real
+ * reads) is not. Of that group, `InverseAffineMtx44` is now confirmed (via real
  * retail disasm at this exact call site, not just the name) to be the
  * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
  * - `GetChannelMtx` writes a camera Mtx44 (not a 6-float rect, see the
@@ -1110,11 +1110,11 @@ void UpdateLevelState(s32 elapsedFrames) {
                      * re-verified until now) reads this dst buffer as its
                      * `mtx` argument. So: GetChannelMtx writes some kind of
                      * camera Mtx44 (mode 1, itself still unnamed/unclaimed),
-                     * fn_8014257C inverts it, and TransformPoint uses the
+                     * InverseAffineMtx44 inverts it, and TransformPoint uses the
                      * inverse to move cameraOffset into camera space. */
                     f32 savedViewport[6];      /* full-screen viewport, saved here and restored at the end */
                     Mtx44 cameraMtx;            /* GetChannelMtx's raw output camera matrix */
-                    Mtx44 invCameraMtx;         /* cameraMtx after fn_8014257C's affine invert */
+                    Mtx44 invCameraMtx;         /* cameraMtx after InverseAffineMtx44's affine invert */
                     f32 cameraOffset[3];        /* billboard position offset applied to cameraTarget's +0x38/+0x3C/+0x40 (x/y/z) */
                     f32 billboardViewport[6];   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
                     void *actorObj;
@@ -1122,7 +1122,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
                     GetViewportRect(savedViewport);
                     GetChannelMtx(1, cameraMtx);
-                    fn_8014257C(invCameraMtx, cameraMtx);
+                    InverseAffineMtx44(invCameraMtx, cameraMtx);
 
                     cameraOffset[0] = lbl_8029C8D8;
                     cameraOffset[1] = lbl_8029C8F0;

@@ -956,7 +956,7 @@ static inline void DrawWidgetRecord(WidgetRecord *record, s32 texId) {
     translation.m[3][0] = record->x;
     translation.m[3][1] = record->y;
     translation.m[3][2] = record->z;
-    fn_801402A8(mtx.m, mtx.m, translation.m);
+    ConcatMtx44(mtx.m, mtx.m, translation.m);
     SetChannelMtx(0, mtx.m);
 
     if (record->flags2 & 0x10) {

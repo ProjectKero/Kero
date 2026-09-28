@@ -28,7 +28,7 @@
  * CharacterSelectState's own "carousel" field (highlightPulsePhase, later
  * found to only feed a 2D color-tint blend), this screen's rotation is a
  * REAL Mtx44-based transform - InitWorldHubState calls
- * game/BuildRotationMatrices.c's own `fn_801420F8` (a real Y-axis
+ * game/BuildRotationMatrices.c's own `RotYToMtx44` (a real Y-axis
  * rotation-matrix builder: Mtx44Identity + SinCosPoly) once per spawned
  * planet actor and copies the resulting 3x3 rotation submatrix into that
  * actor's own render-slot transform fields (+0x44..+0x64 on the shared
@@ -37,7 +37,7 @@
  * transform slot, not 2D UI state). UpdateCourseSelectSelection then
  * RE-BUILDS that same 3x3 submatrix every frame during a world-switch
  * transition by hand (inlined SinCosPoly + paired-single ps_merge/ps_neg,
- * matching fn_801420F8's exact cos/0/-sin / 0/1/0 / sin/0/cos cell layout),
+ * matching RotYToMtx44's exact cos/0/-sin / 0/1/0 / sin/0/cos cell layout),
  * blending the Y-axis angle between 2 entries of `lbl_80168548` via
  * GetHermiteWeight01 - and those angle entries are REAL evenly-spaced
  * carousel positions: `lbl_80168548[0..5]` = {pi, 1.885, 0.6283, -0.6283,

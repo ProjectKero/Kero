@@ -19,7 +19,7 @@
  * each of the 4 row-pairs). Real dst buffer is a full 4x4 (0x40 bytes,
  * Mtx44), NOT a 3x4 Mtx (0x30 bytes) - confirmed via disasm (writes 16
  * floats at offsets 0x0/0x8/../0x38). Called from game/RenderPipeline.c
- * as `fn_801401E0(dst, src)` to build camera/texture matrices from
+ * as `TransposeMtx44(dst, src)` to build camera/texture matrices from
  * g_renderState+0x80/+0x1190/+0xB40-relative source data (itself not yet
  * modeled). Hand-transcribed directly from disasm (real Gekko
  * paired-single SIMD, m2c can't decode it - see kero_ps_math_asm_blocks
@@ -27,7 +27,7 @@
  * allocator pick the physical f-regs, matching the project's existing
  * asm-block idiom (dolphin/gx/GXTransform.c).
  */
-void fn_801401E0(register Mtx44 dst, register void *src) {
+void TransposeMtx44(register Mtx44 dst, register void *src) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9;
 
 #ifdef __MWERKS__ // clang-format off

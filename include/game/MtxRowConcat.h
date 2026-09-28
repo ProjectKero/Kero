@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_801402A8(void *dst, void *rowSrc, void *heldMtx);
+void ConcatMtx44(void *dst, void *rowSrc, void *heldMtx);
 
 #endif

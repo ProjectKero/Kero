@@ -81,7 +81,7 @@ extern const f32 lbl_8029CB80;
  * (`obj->0x7e`) toward a give-up bailout (event 0xe, once it exceeds
  * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
  * re-aim (`fn_8004F6A4`/`fn_80006F3C`, falling back to a fixed-angle
- * `fn_801420F8`/`RotatePoint` re-aim when that fails) before
+ * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
  * re-deriving a swing-duration bound (fn_800AFFB4's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
  * game/UpdateYWindowMovementState.c's own sibling block) and spawning
@@ -225,7 +225,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                         *(s32 *) (companion + 0x100) = aim[2];
                     } else {
                         Mtx44 mtx;
-                        fn_801420F8(mtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
+                        RotYToMtx44(mtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                         RotatePoint(companion + 0xf8, companion + 0xf8, mtx);
                     }
                 }

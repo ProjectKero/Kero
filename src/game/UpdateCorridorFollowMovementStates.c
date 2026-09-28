@@ -213,7 +213,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
              * path's fn_800224DC(0xE) is immediately followed by an
              * unconditional branch INTO the MTRandomFloat/marker-build
              * code, not a separate exit) - only the extra 0x14D/0xF4
-             * events and the fn_80006F3C-vs-fn_801420F8 reflect step are
+             * events and the fn_80006F3C-vs-RotYToMtx44 reflect step are
              * skipped when the counter overflows. */
             u8 counter = *(u8 *) (obj + 0x7e) + 1;
             Mtx44 rotMtx;
@@ -240,7 +240,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(s32 *) (obj + 0xfc) = vecOut[1];
                     *(s32 *) (obj + 0x100) = vecOut[2];
                 } else {
-                    fn_801420F8(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
+                    RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
                 }
             }

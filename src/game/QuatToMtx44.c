@@ -23,7 +23,7 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero - the matrix's own
  * reads/writes) into a 4x4 pure-rotation matrix `dst`, using the standard
  * quaternion-to-matrix formula (row-vector convention, same as
  * game/AxisAngleToMtx44.c's own Rodrigues-formula matrix and
- * game/MtxRowConcat.c's fn_801402A8):
+ * game/MtxRowConcat.c's ConcatMtx44):
  *
  *   dst[0] = { 1-2(y^2+z^2),  2(xy+wz),     2(zx-wy),     0 }
  *   dst[1] = { 2(xy-wz),      1-2(x^2+z^2), 2(yz+wx),     0 }

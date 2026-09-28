@@ -327,7 +327,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
 
             randAngle = (MTRandomSmall() & 1) ? -0.5235988f : 0.5235988f;
 
-            fn_801420F8(mtx.m, randAngle);
+            RotYToMtx44(mtx.m, randAngle);
             RotatePoint(dir, dir, mtx.m);
 
             pDst = newActor;
@@ -622,7 +622,7 @@ void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
  *   - case 3/6 was calling `fn_8014223c`/`fn_80140670`/`fn_80140fb0`
  *     (none ever really called here) instead of the real sequence: build
  *     a Y-axis rotation matrix (already-landed game/BuildRotationMatrices.c,
- *     fn_801420F8), apply it in place via the already-landed
+ *     RotYToMtx44), apply it in place via the already-landed
  *     game/RotatePoint.c, then re-normalize via NormalizeVec3.
  *
  * Two of the above (cases 0 and 23) are still real, multi-step Gekko
@@ -730,14 +730,14 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * fn_80140fb0 - none of which retail actually calls here, a real
          * bug not a tie-break, confirmed via ground-truth disasm): builds
          * a real Y-axis rotation matrix via the already-landed
-         * game/BuildRotationMatrices.c (fn_801420F8) for the converted
+         * game/BuildRotationMatrices.c (RotYToMtx44) for the converted
          * angle, applies it to `ctx+0x24` in place via the already-landed
          * game/RotatePoint.c, then re-normalizes it via
          * game/Vec3NormalizeH.c (NormalizeVec3) - the same "rotate then
          * re-normalize a direction vector" idiom used all over this
          * codebase's course/actor-facing code. */
         Mtx44 rotMtx;
-        fn_801420F8(rotMtx, (3.1415927f * ((f32 *) stack)[-1]) / 180.0f);
+        RotYToMtx44(rotMtx, (3.1415927f * ((f32 *) stack)[-1]) / 180.0f);
         RotatePoint(ctx + 0x24, ctx + 0x24, rotMtx);
         NormalizeVec3(ctx + 0x24);
         fn_8000942C(level, ctx);

@@ -813,23 +813,23 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  *    call even though the 0x20-byte callee body never reads r9; the real
  *    signature takes 7 args.
  * 3) The entity-spawn loop's rotation-matrix setup was calling
- *    `fn_801420F8` with a bogus m2c-guessed 3-arg signature
+ *    `RotYToMtx44` with a bogus m2c-guessed 3-arg signature
  *    (`(spawn, sub, s32)`) and then `memcpy`-ing 8 floats straight out of
  *    the per-entity TEMPLATE record into the spawned object's own rotation
  *    field - reading uninitialized/wrong template bytes instead of a real
  *    computed rotation, a genuine gameplay-visible spawn-orientation bug.
- *    `fn_801420F8`'s real, project-wide-confirmed signature is `void *
- *    fn_801420F8(Mtx44 dst, f32 farg0)` (a Y-axis rotation-matrix builder,
+ *    `RotYToMtx44`'s real, project-wide-confirmed signature is `void *
+ *    RotYToMtx44(Mtx44 dst, f32 farg0)` (a Y-axis rotation-matrix builder,
  *    see game/BuildRotationMatrices.h) - the real call builds a LOCAL Mtx44
  *    from the per-course carousel angle at `tmpl+0x14`, then copies its 3x3
  *    upper-left submatrix into the object's own `+0x44` field, exactly
  *    matching the already-confirmed sibling spawn loop in
  *    game/WorldHubStateInit.c. `sub` (obj->0x74) is NOT one of
- *    fn_801420F8's arguments at all - the 2 `sub->` stores right before the
+ *    RotYToMtx44's arguments at all - the 2 `sub->` stores right before the
  *    call are unrelated, separate field writes.
  *
  * LevelStateAttractMode.c's own entity-spawn loop has the textually
- * IDENTICAL memcpy-based bug (same wrong fn_801420F8 signature/call shape)
+ * IDENTICAL memcpy-based bug (same wrong RotYToMtx44 signature/call shape)
  * - fix there too, not just here.
  *
  * Remaining gap after these 3 fixes is a real, chased-but-unresolved
@@ -951,13 +951,13 @@ void InitLevelStateStrokePlay(void) {
             *(f32 *) ((u8 *) sub + 0x18) = lbl_8029E8B4;
             *(s16 *) ((u8 *) sub + 0x78) = (s16) tmpl[0];
 
-            /* BUG FIX: this was previously calling fn_801420F8 with the
-             * wrong signature/args (`fn_801420F8(spawn, sub, *(s32*)(tmpl+
+            /* BUG FIX: this was previously calling RotYToMtx44 with the
+             * wrong signature/args (`RotYToMtx44(spawn, sub, *(s32*)(tmpl+
              * 0x14))`, a bogus 3-arg m2c guess) and then memcpy'ing 8 floats
              * straight out of the template record (tmpl+0x18) into obj's own
              * rotation-matrix field - reading uninitialized/wrong template
-             * bytes instead of a real rotation matrix. fn_801420F8's real,
-             * confirmed signature is `void *fn_801420F8(Mtx44 dst, f32
+             * bytes instead of a real rotation matrix. RotYToMtx44's real,
+             * confirmed signature is `void *RotYToMtx44(Mtx44 dst, f32
              * farg0)` (see game/BuildRotationMatrices.h) - a Y-axis
              * rotation-matrix builder. Ground-truth disasm confirms `sub` is
              * NOT one of its arguments (the 2 sub-> stores just above are
@@ -968,7 +968,7 @@ void InitLevelStateStrokePlay(void) {
              * upper-left submatrix (skipping each row's own 4th column) is
              * then copied into obj's own +0x44 rotation field - real
              * gameplay-visible spawn-rotation bug, not a register tie-break. */
-            fn_801420F8(rotMtx, *(f32 *) (tmpl + 0x14));
+            RotYToMtx44(rotMtx, *(f32 *) (tmpl + 0x14));
             *(f32 *) ((u8 *) obj + 0x44) = rotMtx[0][0];
             *(f32 *) ((u8 *) obj + 0x48) = rotMtx[0][1];
             *(f32 *) ((u8 *) obj + 0x4C) = rotMtx[0][2];

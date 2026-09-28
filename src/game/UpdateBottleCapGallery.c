@@ -123,12 +123,12 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     offset between the focus actor (`g_scene->0xC`) and the
  *     slot, normalizes it with a 3x-refined reciprocal-sqrt (see
  *     `RsqrtNewtonRaphson3` above), builds a small orientation matrix
- *     from it (`Mtx44Identity`/fn_801402A8/fn_80140174/`Mtx44ToMtx33`),
+ *     from it (`Mtx44Identity`/ConcatMtx44/fn_80140174/`Mtx44ToMtx33`),
  *     and applies it to both the slot's own actor (if spawned, `slot->0`)
  *     and a fixed "spotlight" actor (`g_renderSlotHandleTable[0x13]`) via
  *     fn_80129A10 - reads as "tilt the hovered/nearby icons and a
  *     spotlight to face the camera". Real semantic meaning of
- *     fn_801402A8/fn_80140174/fn_80129A10 themselves is NOT independently
+ *     ConcatMtx44/fn_80140174/fn_80129A10 themselves is NOT independently
  *     confirmed; only their call shape here is.
  *  4. Restores render state, then if `ctx->0x20` (a byte-range value) is
  *     nonzero, draws a cursor/selection-pulse highlight (3 quads tinted
@@ -219,8 +219,8 @@ void UpdateBottleCapGallery(void *a) {
                 axisVec[1] = M2C_FIELD(slot, f32 *, 0x10);
                 axisVec[2] = lbl_8029E730;
 
-                fn_801402A8(rowMtx, (u8 *) slot + 0x60, identB);
-                fn_801402A8(identB, rowMtx, (u8 *) slot + 0x20);
+                ConcatMtx44(rowMtx, (u8 *) slot + 0x60, identB);
+                ConcatMtx44(identB, rowMtx, (u8 *) slot + 0x20);
                 fn_80140174(identB, axisVec);
 
                 targetActor = M2C_FIELD(slot, void **, 0x0);

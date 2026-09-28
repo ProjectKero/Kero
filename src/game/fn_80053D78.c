@@ -133,8 +133,8 @@ s32 fn_80053D78(void *a, Actor *self, void *extra) {
             posTranslate.m[3][1] = self->pos.y;
             posTranslate.m[3][2] = self->pos.z;
 
-            fn_801402A8(combined.m, negTranslate.m, axisMtx.m);
-            fn_801402A8(negTranslate.m, combined.m, posTranslate.m);
+            ConcatMtx44(combined.m, negTranslate.m, axisMtx.m);
+            ConcatMtx44(negTranslate.m, combined.m, posTranslate.m);
 
             TransformPoint(&linked->pos.x, rec + 0xb4, negTranslate.m);
             RotateVectors(negTranslate.m, (u8 *) linked + 0x44, rec + 0x90, 3);

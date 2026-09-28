@@ -23,7 +23,7 @@
  * operates on 4x4 (0x40-byte) matrices, e.g. Mtx44) - likely a
  * game-specific utility, real name unconfirmed. Called from game/
  * DrawEngineFlush.c and game/DrawItemListSetup.c as
- * `fn_801402A8(dst, rowSrc, heldMtx)` (their own `base`/`src` parameter
+ * `ConcatMtx44(dst, rowSrc, heldMtx)` (their own `base`/`src` parameter
  * names refer to rowSrc/heldMtx respectively - kept for call-site
  * consistency, not renamed here). Hand-transcribed directly from disasm
  * (real Gekko paired-single SIMD, m2c can't decode it - see
@@ -31,7 +31,7 @@
  * locals let MWCC's own allocator pick the physical f-regs, matching the
  * project's existing asm-block idiom (dolphin/gx/GXTransform.c).
  */
-void fn_801402A8(register void *dst, register void *rowSrc, register void *heldMtx) {
+void ConcatMtx44(register void *dst, register void *rowSrc, register void *heldMtx) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7, ps_8, ps_9, ps_10, ps_11;
 
 #ifdef __MWERKS__ // clang-format off

@@ -367,7 +367,7 @@ void DrawTransformedSubtree(Scene *mgr, CollisionNode *parent, AlignedMtx44 *par
                 ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1) {
                 AlignedMtx44 childMtx;
 
-                fn_801402A8(&childMtx, &mgr->activeView->modelMtx, &mtx);
+                ConcatMtx44(&childMtx, &mgr->activeView->modelMtx, &mtx);
                 DrawTransformedSubtree(mgr, node, &childMtx);
             }
             break;
@@ -517,7 +517,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     BuildReflectionMtx(&reflect, plane);
     savedCamera = view->camera;
     BuildCameraViewMtx(&view->camera, view->viewMtx);
-    fn_801402A8(view->viewMtx, &reflect, view->viewMtx);
+    ConcatMtx44(view->viewMtx, &reflect, view->viewMtx);
     SetChannelMtx(1, view->viewMtx);
     SetWindingFlipped(1);
     scene->activeView->drawStream = scene->streamBuffer;

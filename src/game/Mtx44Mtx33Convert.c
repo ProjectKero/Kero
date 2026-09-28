@@ -26,7 +26,7 @@ const f32 lbl_8029DE84 = 1.0f;
  * Mtx44/Mtx33; the copy itself is type-agnostic).
  *
  * Called from game/ShopMenuGrid.c's mode-6 camera-pan animation to
- * write a freshly-composed Mtx44 (built via `fn_801402A8` from a
+ * write a freshly-composed Mtx44 (built via `ConcatMtx44` from a
  * `Mtx33ToMtx44`-expanded base plus a `fn_80142330`-built rotation)
  * back into the per-player ctx's own compact Mtx33 rotation cache
  * (`ctx+0x38`).
@@ -81,7 +81,7 @@ void Mtx44ToMtx33(void *src, void *dst) {
  * Called from game/ShopMenuGrid.c's mode-6 camera-pan animation to
  * re-expand the per-player ctx's cached Mtx33 rotation (`ctx+0x38`)
  * into a scratch Mtx44 before recomposing it with a new incremental
- * rotation via `fn_801402A8`.
+ * rotation via `ConcatMtx44`.
  *
  * This file now owns and defines `lbl_8029DE80`/`lbl_8029DE84`
  * (0.0f/1.0f, confirmed via tools/elfutil.py dolval) instead of using

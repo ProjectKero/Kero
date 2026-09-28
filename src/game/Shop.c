@@ -350,7 +350,7 @@ void UpdateShopState(s32 arg) {
  * call arguments cross-checked against direct disasm
  * (build/GKREB2/asm/auto_01_80063A08_text.s) and 2 established real
  * signatures already confirmed elsewhere in this codebase
- * (fn_801402A8/Mtx44Identity - see game/RenderPipeline.c/game/AllocTask.c),
+ * (ConcatMtx44/Mtx44Identity - see game/RenderPipeline.c/game/AllocTask.c),
  * PLUS several more m2c argument-count misattributions found and fixed by
  * hand: fn_8006E3DC's 2 single-arg-looking call sites are both missing
  * their real 1st arg, `g_currentSaveSlot`, silently reused from far
@@ -779,7 +779,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
         case SHOP_GRID_MODE_CAMERA_PAN:
             Mtx33ToMtx44Alt(tmp3.m, (u8 *) arg0 + 0x38);
             fn_80142330(tmp2.m, -0.83775806f, 0.0f, 0.0f);
-            fn_801402A8(tmp1.m, tmp3.m, tmp2.m);
+            ConcatMtx44(tmp1.m, tmp3.m, tmp2.m);
             Mtx44ToMtx33(tmp1.m, (u8 *) arg0 + 0x38);
             M2C_FIELD(arg0, f32 *, 0x2F4) = M2C_FIELD(arg0, f32 *, 0x2F4) + 3.5f;
             M2C_FIELD(arg0, f32 *, 0x2F8) = M2C_FIELD(arg0, f32 *, 0x2F8) - 0.0009f;

@@ -102,15 +102,15 @@ void FlushChannelState(void) {
     dirty = rs->dirtyChannelMask;
     if (dirty != 0) {
         if (dirty & 3) {
-            fn_801402A8(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
-            fn_801401E0(mtx.m, rs->chanMtx[2]);
+            ConcatMtx44(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
+            TransposeMtx44(mtx.m, rs->chanMtx[2]);
             mtx.m[2][0] = -mtx.m[2][0];
             mtx.m[2][1] = -mtx.m[2][1];
             mtx.m[2][2] = -mtx.m[2][2];
             mtx.m[2][3] = -mtx.m[2][3];
             GXLoadPosMtxImm(mtx.m, 0);
             if (rs->mirrorReflection != 0) {
-                fn_8014257C(mtx.m, rs->chanMtx[2]);
+                InverseAffineMtx44(mtx.m, rs->chanMtx[2]);
                 mtx.m[2][0] = -mtx.m[2][0];
                 mtx.m[2][1] = -mtx.m[2][1];
                 mtx.m[2][2] = -mtx.m[2][2];
@@ -138,7 +138,7 @@ void FlushChannelState(void) {
                 u32 bit = 1 << (i + 6);
 
                 if (flags & bit) {
-                    fn_801401E0(mtx.m, rs->texMtx[i]);
+                    TransposeMtx44(mtx.m, rs->texMtx[i]);
                     GXLoadTexMtxImm(mtx.m, mtxId, 0);
                     flags &= ~bit;
                 }
@@ -153,7 +153,7 @@ void FlushChannelState(void) {
             rs->dttMtxDirtyMask = 0;
             for (i = 0; dttFlags != 0 && i < 0x14; i++) {
                 if (dttFlags & 1) {
-                    fn_801401E0(mtx.m, rs->dttMtx[i]);
+                    TransposeMtx44(mtx.m, rs->dttMtx[i]);
                     GXLoadTexMtxImm(mtx.m, mtxId, 0);
                 }
                 dttFlags >>= 1U;
@@ -1224,7 +1224,7 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlo
 
         rs->unk6EB |= bit;
         if (rs->dirtyChannelMask & 3) {
-            fn_801402A8(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
+            ConcatMtx44(rs->chanMtx[2], rs->chanMtx[0], rs->chanMtx[1]);
         }
         texMtx = *(AlignedMtx44 *) rs->chanMtx[2];
         texMtx.m[3][0] = 0.0f;
@@ -1245,7 +1245,7 @@ s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlo
                 CrossVec(&dir, (Vec *) lbl_8025EC40[2], &axis);
                 angle = GetReflectionAngle(gate);
                 AxisAngleToMtx44(reflected.m, &axis, angle);
-                fn_801402A8(texMtx.m, texMtx.m, reflected.m);
+                ConcatMtx44(texMtx.m, texMtx.m, reflected.m);
             }
         }
         SetChannelMtx(texSlot + 6, texMtx.m);
