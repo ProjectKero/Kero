@@ -11,6 +11,7 @@
 #include "game/FlushRenderSlotItemsStatic.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
+#include "game/Scene.h"
 
 /* +FLT_MAX, this file's own local pooled copy (a separate address from
  * the shared kFltMax/kNegFltMax pair - out of this TU's SDA reach) used
@@ -23,7 +24,7 @@ const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
 /**
  * @note Address: 0x8005731C
  * @note Size: 0xBD4
- * @note Match: 49.36% (fuzzy)
+ * @note Match: 50.07% (fuzzy)
  *
  * Real caller of game/RenderSlotItems.c's FlushRenderSlotItems/
  * FlushRenderSlotItemsStatic (see that file's own header comment).
@@ -71,7 +72,7 @@ const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
  * unconfirmed, and the large local-matrix stack frame is not expected to
  * land register/layout-exact on a first pass.
  */
-void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
+void BuildAndFlushRenderSlotChildren(void *a, void *b, ShapeTable *shapeTable, s32 d) {
     u8 *ctx = (u8 *) a;
     u8 *slot = *(u8 **) (ctx + 0x74);
     u8 *node1 = *(u8 **) (slot + 0x90);
@@ -80,18 +81,12 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d) {
     u8 *rec1 = *(u8 **) (node1 + 0x74);
     u8 *rec2 = *(u8 **) (node2 + 0x74);
     u8 *rec3 = *(u8 **) (node3 + 0x74);
-    u8 *e1a = (u8 *) c + *(u16 *) (rec1 + 0) * 8;
-    u8 *e1b = (u8 *) c + *(u16 *) (rec1 + 2) * 8;
-    u8 *e2b = (u8 *) c + *(u16 *) (rec2 + 0) * 8;
-    u8 *e2a = (u8 *) c + *(u16 *) (rec2 + 2) * 8;
-    u8 *e3a = (u8 *) c + *(u16 *) (rec3 + 0) * 8;
-    u8 *e3b = (u8 *) c + *(u16 *) (rec3 + 2) * 8;
-    void *sub1a = *(void **) (e1a + 8);
-    void *sub1b = *(void **) (e1b + 8);
-    void *sub2b = *(void **) (e2b + 8);
-    void *sub2a = *(void **) (e2a + 8);
-    void *sub3a = *(void **) (e3a + 8);
-    void *sub3b = *(void **) (e3b + 8);
+    ShapeRecord *sub1a = shapeTable->entries[*(u16 *) (rec1 + 0)].shape;
+    ShapeRecord *sub1b = shapeTable->entries[*(u16 *) (rec1 + 2)].shape;
+    ShapeRecord *sub2b = shapeTable->entries[*(u16 *) (rec2 + 0)].shape;
+    ShapeRecord *sub2a = shapeTable->entries[*(u16 *) (rec2 + 2)].shape;
+    ShapeRecord *sub3a = shapeTable->entries[*(u16 *) (rec3 + 0)].shape;
+    ShapeRecord *sub3b = shapeTable->entries[*(u16 *) (rec3 + 2)].shape;
     void *heldMtx = (void *) d;
 
     AlignedMtx44 mtx1;

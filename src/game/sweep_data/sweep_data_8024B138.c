@@ -2525,60 +2525,30 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     fn_80077818, NULL,
 };
 
-/* Real function-pointer dispatch table, confirmed via 4 genuine indirect
-   calls in DispatchPlayerSubObjectsByKind (not yet independently landed/named,
-   0x8008A650-0x8008A6E8-ish): for each of 4 sub-object slots
-   (`@+0x68`/`@+0x6C`/likely `@+0x70`/`@+0x74` on a parent object), it reads
-   a real `u16 @+0xC` "kind" field from the sub-object, computes
-   `index = kind*4` (0x8008A684 `slwi r0,r0,2`, no masking/bit-games this
-   time - a plain kind-indexed lookup), does
-   `lwzx r12, &lbl_8024FC50, index` (0x8008A688), then `mtctr r12; bctrl`
-   (0x8008A690-0x8008A694) with args from 2 other live objects. Also
-   referenced from fn_80128750 and DrawDepthSortedDraws (both still un-landed) via
-   the same shape. None of the callee functions are independently landed
-   yet, so real per-slot names aren't available - kept generic. */
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    u8 b4[4];
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-    void* p13;
-    void* p14;
-    void* p15;
-    void* p16;
-    void* p17;
-    void* p18;
-    void* p19;
-    void* p20;
-} lbl_8024FC50 = {
-    (void*)((u8*)fn_800AB738),
-    (void*)((u8*)fn_80037D54),
-    (void*)((u8*)fn_800AB21C),
-    {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_8003DC4C),
-    (void*)((u8*)fn_8003CEA4),
-    (void*)((u8*)fn_8003C4A0),
-    (void*)((u8*)fn_8004FEB8),
-    (void*)((u8*)Nop_800AB218),
-    (void*)((u8*)fn_80055D38),
-    (void*)((u8*)fn_800556EC),
-    (void*)((u8*)fn_800690F0),
-    (void*)((u8*)fn_8004FA60),
-    (void*)((u8*)fn_80050B00),
-    (void*)((u8*)fn_80032EF8),
-    (void*)((u8*)fn_800391DC),
-    (void*)((u8*)fn_8003851C),
-    (void*)((u8*)fn_8008F4C8),
-    (void*)((u8*)fn_8003BC88),
-    (void*)((u8*)fn_80055290)
+/* Per-item-kind draw handlers for particle node items (DrawParticleNode,
+ * DrawDepthSortedDraws, DrawPlayerParticleItems). The handlers' own
+ * declarations are not yet unified onto ParticleItemDrawFn. */
+ParticleItemDrawFn lbl_8024FC50[20] = {
+    (ParticleItemDrawFn) fn_800AB738,
+    (ParticleItemDrawFn) fn_80037D54,
+    (ParticleItemDrawFn) fn_800AB21C,
+    NULL,
+    (ParticleItemDrawFn) fn_8003DC4C,
+    (ParticleItemDrawFn) fn_8003CEA4,
+    (ParticleItemDrawFn) fn_8003C4A0,
+    (ParticleItemDrawFn) fn_8004FEB8,
+    (ParticleItemDrawFn) Nop_800AB218,
+    (ParticleItemDrawFn) fn_80055D38,
+    (ParticleItemDrawFn) fn_800556EC,
+    (ParticleItemDrawFn) fn_800690F0,
+    (ParticleItemDrawFn) fn_8004FA60,
+    (ParticleItemDrawFn) fn_80050B00,
+    (ParticleItemDrawFn) fn_80032EF8,
+    (ParticleItemDrawFn) fn_800391DC,
+    (ParticleItemDrawFn) fn_8003851C,
+    (ParticleItemDrawFn) fn_8008F4C8,
+    (ParticleItemDrawFn) fn_8003BC88,
+    (ParticleItemDrawFn) fn_80055290
 };
 
 /* lbl_8024FBD0's counterpart for nodes with flags bit 0x04000000, which

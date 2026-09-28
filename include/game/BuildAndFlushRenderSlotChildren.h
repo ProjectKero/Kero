@@ -2,7 +2,8 @@
 #define _GAME_BUILDANDFLUSHRENDERSLOTCHILDREN
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void BuildAndFlushRenderSlotChildren(void *a, void *b, void *c, s32 d);
+void BuildAndFlushRenderSlotChildren(void *a, void *b, ShapeTable *shapeTable, s32 d);
 
 #endif

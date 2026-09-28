@@ -12,7 +12,11 @@
                                       * ResetShapeTable frees it */
 
 /* ShapePrimitive.flags */
-#define SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER 0x40 /* AllocShapeVertexBuffer reserves a 0x14-byte entry per vertex */
+#define SHAPE_PRIMITIVE_TRANSLUCENT 0x4 /* drawn depth-sorted */
+#define SHAPE_PRIMITIVE_ALT_HANDLER 0x8 /* picks the second draw handler of its kind's pair */
+#define SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER 0x40 /* skinned: AllocShapeVertexBuffer reserves a 0x14-byte entry per vertex */
+#define SHAPE_PRIMITIVE_FADED 0x800 /* hides the view's focus node, so drawn depth-sorted (see-through) */
+#define SHAPE_PRIMITIVE_HIDDEN 0x2000 /* not drawn */
 
 /* One vertex of a primitive, as CreateActorRingShapeRecord builds them. */
 typedef struct ShapeVertex {
@@ -24,6 +28,14 @@ typedef struct ShapeVertex {
     s16 u;      /* 0x14: texture coordinates, 1024 = 1.0 */
     s16 v;      /* 0x16 */
 } ShapeVertex; /* size 0x18 */
+
+/* One vertex of a skinned primitive (SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER),
+ * and of the skinned copy SkinShapePrimitive writes. */
+typedef struct ShapeSkinVertex {
+    Vec pos;       /* 0x00 */
+    S16Vec normal; /* 0x0C: 14 fraction bits */
+    u16 pad12;
+} ShapeSkinVertex; /* size 0x14 */
 
 /* One variable-size primitive of a shape: a bounding box, the texture it is
  * drawn with, and its vertices. `size` is its whole byte size, so the next
@@ -79,5 +91,20 @@ typedef struct ShapeRecord {
         ShapeFaceMesh faceMesh;        /* 0x20 */
     };
 } ShapeRecord;
+
+/* Sets GQR6 to the quantization of a skinned vertex's normal: s16 with 14
+ * fraction bits. */
+static inline void SetShapeNormalGQR(void) {
+#ifdef __MWERKS__ // clang-format off
+    register u32 gqr = 0x0E070E07;
+
+    asm { mtspr GQR6, gqr }
+#endif // clang-format on
+}
+
+/* The primitive packed after `prim`. */
+static inline ShapePrimitive *NextShapePrimitive(ShapePrimitive *prim) {
+    return (ShapePrimitive *) ((u8 *) prim + prim->size);
+}
 
 #endif

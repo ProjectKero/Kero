@@ -1238,7 +1238,7 @@ game/fn_8008A130.c:
 game/fn_8008A4CC.c:
 	.text       start:0x8008A4CC end:0x8008A4F8
 
-game/DispatchPlayerSubObjectsByKind.c:
+game/DrawPlayerParticleItems.c:
 	.text       start:0x8008A5BC end:0x8008A758
 
 game/CallPerEligiblePlayerSlot.c:
@@ -2941,6 +2941,13 @@ game/GameHeap.c:
 	.rodata     start:0x801640A8 end:0x80164108
 	.sbss       start:0x8029C858 end:0x8029C860
 
+game/ClipFocusSegmentToBox.c:
+	.text       start:0x801282E4 end:0x80128568
+	.data       start:0x8025EC10 end:0x8025EC28
+
+game/DrawModelNodes.c:
+	.text       start:0x80128750 end:0x8012A03C
+
 game/BuildNodeWorldToLocalMtx.c:
 	.text       start:0x8012A03C end:0x8012A2EC
 
@@ -2978,6 +2985,12 @@ game/FreeAnimSkeleton.c:
 game/GetAnimChannelDuration.c:
 	.text       start:0x8012AD28 end:0x8012AD58
 
+game/SampleAnimBoneTrack.c:
+	.text       start:0x8012AD58 end:0x8012AE94
+
+game/SampleAnimBoneTree.c:
+	.text       start:0x8012B138 end:0x8012B5A8
+
 game/sweep/sweep_8012B5A8.c:
 	.text       start:0x8012B5A8 end:0x8012B5B0
 
@@ -2989,6 +3002,9 @@ game/FindThresholdBucket.c:
 
 game/BlendVertexSkinningWeights.c:
 	.text       start:0x8012B604 end:0x8012B7E4
+
+game/SkinShapePrimitive.c:
+	.text       start:0x8012BAD4 end:0x8012BDC0
 
 game/AdvanceAnimTimerAndEvaluate.c:
 	.text       start:0x8012BF64 end:0x8012C180

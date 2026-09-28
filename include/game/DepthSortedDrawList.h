@@ -32,13 +32,33 @@ typedef struct DrawItemHeader {
     u16 kind; /* +0x0C */
 } DrawItemHeader;
 
+/* One of a particle node's items (CollisionNode.particleItems). */
+typedef struct ParticleItem {
+    u8 unk00[0xC];
+    u16 kind;      /* +0x0C: lbl_8024FC50 index, as DrawItemHeader.kind */
+    u8 unk0E[0xA];
+    u16 drawFlags; /* +0x18: PARTICLE_ITEM_* */
+    u8 unk1A[0x1E];
+    s32 unk38;     /* +0x38: an item of kind 0 is only drawn while this is set */
+} ParticleItem;
+
+/* ParticleItem.drawFlags: draw the item at the depth of the node's
+ * world-bounds min z, max z, or both (without either, at its centre). */
+#define PARTICLE_ITEM_AT_MIN_Z 0x80
+#define PARTICLE_ITEM_AT_MAX_Z 0x100
+
 /* Per-render-kind draw handlers, indexed by (render kind * 2 + item
  * flag bit 3); see DrawDepthSortedDraws. */
 typedef void (*NodeItemDrawFn)(CollisionNode *node, void *item);
 typedef void (*NodeHandleDrawFn)(CollisionNode *node, void *item, u32 drawHandle);
 typedef void (*ExtraDrawFn)(void *extra, void *item, u32 drawHandle);
 
+/* Per-item-kind draw handlers for the items of a particle node (tree
+ * state 5), indexed by DrawItemHeader.kind. */
+typedef void (*ParticleItemDrawFn)(struct SceneView *view, CollisionNode *node, void *item);
+
 extern NodeItemDrawFn lbl_8024FBD0[32];
+extern ParticleItemDrawFn lbl_8024FC50[20];
 extern NodeHandleDrawFn lbl_8024FCA0[6];
 extern ExtraDrawFn lbl_8029BDB0[];
 

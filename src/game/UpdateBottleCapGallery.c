@@ -10,7 +10,7 @@
 #include "game/MtxRowConcat.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/SetVec3.h"
-#include "game/fn_80129A10.h"
+#include "game/DrawModelNodes.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "game/DrawMultilineText.h"
@@ -126,9 +126,9 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     from it (`Mtx44Identity`/ConcatMtx44/fn_80140174/`Mtx44ToMtx33`),
  *     and applies it to both the slot's own actor (if spawned, `slot->0`)
  *     and a fixed "spotlight" actor (`g_renderSlotHandleTable[0x13]`) via
- *     fn_80129A10 - reads as "tilt the hovered/nearby icons and a
+ *     DrawShapeNode - reads as "tilt the hovered/nearby icons and a
  *     spotlight to face the camera". Real semantic meaning of
- *     ConcatMtx44/fn_80140174/fn_80129A10 themselves is NOT independently
+ *     ConcatMtx44/fn_80140174/DrawShapeNode themselves is NOT independently
  *     confirmed; only their call shape here is.
  *  4. Restores render state, then if `ctx->0x20` (a byte-range value) is
  *     nonzero, draws a cursor/selection-pulse highlight (3 quads tinted
@@ -180,7 +180,7 @@ void UpdateBottleCapGallery(void *a) {
 
     if (M2C_FIELD(ctx, f32 *, 0x38) > lbl_8029E760) {
         SceneView *view = g_scene->activeView;
-        Mtx44 identA; /* built once, never mutated - passed as every fn_80129A10 call's constant 4th arg below */
+        Mtx44 identA; /* built once, never mutated - passed as every DrawShapeNode call's constant 4th arg below */
 
         SetVec3(&view->camera.eye.x, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
         UpdateSceneViewPlanes(view);
@@ -229,7 +229,7 @@ void UpdateBottleCapGallery(void *a) {
                     M2C_FIELD(targetActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(targetActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) targetActor + 0x44);
-                    fn_80129A10(view, targetActor, g_scene->shapeTable, identA);
+                    DrawShapeNode(view, targetActor, g_scene->shapeTable, identA);
                 }
 
                 {
@@ -239,7 +239,7 @@ void UpdateBottleCapGallery(void *a) {
                     M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
                     M2C_FIELD(spotlightActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
                     Mtx44ToMtx33(identB, (u8 *) spotlightActor + 0x44);
-                    fn_80129A10(g_scene->activeView, spotlightActor, g_scene->shapeTable, identA);
+                    DrawShapeNode(g_scene->activeView, spotlightActor, g_scene->shapeTable, identA);
                 }
             }
         }

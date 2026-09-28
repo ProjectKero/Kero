@@ -67,9 +67,16 @@ typedef struct CollisionNode {
                                  * matrix as this basis's TRANSPOSE, gated by flags&0x08000000) */
     /* +0x50 */ Vec basisRow1; /* orientation basis, row 1 */
     /* +0x5c */ Vec basisRow2; /* orientation basis, row 2 */
-    /* +0x68 */ Vec scale; /* per-axis scale, only applied by BuildNodeWorldToLocalMtx when flags&0x10000000 -
-                             * TestPointVsCollisionNode reads just the X component as a uniform "scale factor"
-                             * multiplied against a shape radius */
+    union {
+        struct {
+            /* +0x68 */ Vec scale; /* per-axis scale, only applied by BuildNodeWorldToLocalMtx when flags&0x10000000 -
+                                     * TestPointVsCollisionNode reads just the X component as a uniform "scale factor"
+                                     * multiplied against a shape radius */
+            /* +0x74 */ void *extraData; /* Actor.extraData */
+        };
+        /* +0x68 */ struct ParticleItem *particleItems[4]; /* a particle node's (treeState 5) items,
+                                                             * in place of scale and extraData */
+    };
 } CollisionNode;
 
 /* Confirmed CollisionNode::flags bits (grep-confirmed across this cluster's own files -

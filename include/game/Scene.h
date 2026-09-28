@@ -53,6 +53,16 @@ typedef struct SceneCamera {
     Vec forward; /* +0x24 */
 } SceneCamera;
 
+/* The segment from the eye to the scene's focus node (the player); model
+ * shapes in the way of it are drawn see-through (ClipFocusSegmentToBox). */
+typedef struct SceneViewFocus {
+    Vec dir;     /* +0x00: eye -> focus node's box centre */
+    u8 pad0C[4];
+    Vec eye;     /* +0x10: the eye position `dir` was taken from */
+    u8 pad1C[4];
+    Plane plane; /* +0x20: faces the eye just past the box centre */
+} SceneViewFocus;
+
 typedef struct SceneView {
     /* 0x3A0-byte render/UI viewport widget, set up by the shared sequence
      * in game/SceneCamera.h; only the fields below
@@ -61,9 +71,9 @@ typedef struct SceneView {
     Plane planes[6];         /* +0x030: view clip planes */
     Mtx44 viewMtx;           /* +0x090: built from `camera` (BuildCameraViewMtx) */
     AlignedMtx44 modelMtx;   /* +0x0D0: node matrices are built here before drawing */
-    u8 pad110[0x150 - 0x110];
+    Mtx44 modelViewMtx;      /* +0x110: modelMtx concatenated with viewMtx */
     struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
-    void *drawStream;        /* +0x154 */
+    struct DepthSortedDrawList *drawStream; /* +0x154: this frame's depth-sorted draws */
     u16 viewportWidth;       /* +0x158 */
     u16 viewportHeight;      /* +0x15A */
     u16 scaledWidth;         /* +0x15C */
@@ -77,14 +87,11 @@ typedef struct SceneView {
     u8 pad178[0x180 - 0x178];
     Plane cameraPlanes[6];   /* +0x180: the view frustum in camera space
                               * (left, top, right, bottom, near, far) */
-    s32 focusActive;         /* +0x1E0: set once the focus fields below are filled */
-    u8 pad1E4[0x1F0 - 0x1E4];
-    Vec focusDir;            /* +0x1F0: eye -> focus node's box centre, normalized */
-    u8 pad1FC[0x200 - 0x1FC];
-    Vec focusEye;            /* +0x200: the eye position focusDir was taken from */
-    u8 pad20C[0x210 - 0x20C];
-    Vec focusNormal;         /* +0x210: -focusDir */
-    f32 focusPlaneD;         /* +0x21C */
+    s32 focusActive;         /* +0x1E0: set once `focus` is filled */
+    u32 unk1E4;              /* +0x1E4: bit 0 set: translucent primitives of
+                              * render slots draw straight away, unsorted */
+    u8 pad1E8[0x1F0 - 0x1E8];
+    SceneViewFocus focus;    /* +0x1F0 */
     u8 pad220[0x270 - 0x220];
     Mtx44 projMtx;           /* +0x270 */
     u8 pad2B0[0x2F0 - 0x2B0];

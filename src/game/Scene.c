@@ -20,12 +20,8 @@
 #include "game/SetChannelMtx.h"
 #include "game/fn_80051F3C.h"
 #include "game/fn_80062174.h"
-#include "game/fn_80128750.h"
+#include "game/DrawModelNodes.h"
 #include "game/fn_800A7970.h"
-#include "game/fn_80128990.h"
-#include "game/fn_80128E40.h"
-#include "game/fn_80129364.h"
-#include "game/fn_80129A10.h"
 #include "game/ClearStreamBuffer.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResolvedCourseHandle.h"
@@ -299,9 +295,9 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                     s32 drawn;
 
                     if (flags & 0x04000000) {
-                        drawn = fn_80128E40(mgr->activeView, node, mgr->shapeTable, NULL);
+                        drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                     } else {
-                        drawn = fn_80129A10(mgr->activeView, node, mgr->shapeTable, NULL);
+                        drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                     }
                     if (drawn > 0 && (node->flags & 0x20000)) {
                         QueueActorMarkerNode(mgr->markerQueue, node);
@@ -309,12 +305,12 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                 }
                 break;
             case 4:
-                if (fn_80129364(mgr->activeView, node, node->unk17 == 6) > 0 && (node->flags & 0x20000)) {
+                if (DrawRenderSlotNode(mgr->activeView, node, node->unk17 == 6) > 0 && (node->flags & 0x20000)) {
                     QueueActorMarkerNode(mgr->markerQueue, node);
                 }
                 break;
             case 5:
-                fn_80128750(mgr->activeView, node, 0);
+                DrawParticleNode(mgr->activeView, node, 0);
                 break;
             case 10:
                 fn_80051F3C(mgr->activeView, node);
@@ -346,9 +342,9 @@ void DrawTransformedSubtree(Scene *mgr, CollisionNode *parent, AlignedMtx44 *par
         case 12:
             if (!(node->flags & 0xC0)) {
                 if (!(node->flags & 0x04000000)) {
-                    fn_80129A10(mgr->activeView, node, mgr->shapeTable, mtx.m);
+                    DrawShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
                 } else {
-                    fn_80128E40(mgr->activeView, node, mgr->shapeTable, mtx.m);
+                    DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
                 }
             }
             break;
@@ -427,9 +423,9 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                         s32 drawn;
 
                         if (node->flags & 0x04000000) {
-                            drawn = fn_80128E40(mgr->activeView, node, mgr->shapeTable, NULL);
+                            drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                         } else {
-                            drawn = fn_80129A10(mgr->activeView, node, mgr->shapeTable, NULL);
+                            drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                         }
                         if (drawn > 0 && (node->flags & 0x20000)) {
                             QueueActorMarkerNode(mgr->markerQueue, node);
@@ -452,7 +448,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                 break;
             case 4:
                 if (!(node->flags & 0x40)) {
-                    if (fn_80129364(mgr->activeView, node,
+                    if (DrawRenderSlotNode(mgr->activeView, node,
                                     node->unk17 == 6 || node->unk17 == 0xE || node->unk17 == 0xF) > 0 &&
                         (node->flags & 0x20000)) {
                         QueueActorMarkerNode(mgr->markerQueue, node);
@@ -467,7 +463,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                     if (node->flags & 0x40000) {
                         DeferNode(mgr, node);
                     } else {
-                        fn_80128990(mgr->activeView, node, 0);
+                        QueueParticleNodeDraws(mgr->activeView, node, 0);
                     }
                 }
                 if (node->child != NULL) {
@@ -600,20 +596,20 @@ void DrawChampionSceneFrame(Scene *scene) {
             }
             ScaleVec(&centre, &centre, 0.125f);
             SubVec(&dir, &centre, &view->camera.eye);
-            view->focusDir.x = dir.x;
-            view->focusDir.y = dir.y;
-            view->focusDir.z = dir.z;
-            view->focusEye.x = view->camera.eye.x;
-            view->focusEye.y = view->camera.eye.y;
-            view->focusEye.z = view->camera.eye.z;
+            view->focus.dir.x = dir.x;
+            view->focus.dir.y = dir.y;
+            view->focus.dir.z = dir.z;
+            view->focus.eye.x = view->camera.eye.x;
+            view->focus.eye.y = view->camera.eye.y;
+            view->focus.eye.z = view->camera.eye.z;
             view->focusActive = 1;
             NormalizeVec3(&dir);
             planeOffset = 0.1f;
-            view->focusNormal.x = -dir.x;
-            view->focusNormal.y = -dir.y;
-            view->focusNormal.z = -dir.z;
+            view->focus.plane.normal.x = -dir.x;
+            view->focus.plane.normal.y = -dir.y;
+            view->focus.plane.normal.z = -dir.z;
             ScaleAddVec(&centre, &dir, planeOffset, &centre);
-            view->focusPlaneD = DotVec(&dir, &centre);
+            view->focus.plane.d = DotVec(&dir, &centre);
         }
     }
     SubmitSceneLights(scene->lights, scene->activeView);

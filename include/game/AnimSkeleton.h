@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/PsVec.h"
 
 /* One keyframe of a bone's animation track: a position (1024 = 1.0), the
  * frame it applies from, and a rotation quaternion (16384 = 1.0). */
@@ -81,5 +82,96 @@ typedef struct AnimTrackDesc {
 
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data);
 void FreeAnimSkeleton(AnimSkeleton *skeleton);
+void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot);
+void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration);
+
+/* A quaternion kept 16-byte aligned. */
+typedef Quaternion AlignedQuaternion __attribute__((aligned(16)));
+
+/* The GQRs keyframes are dequantized through: positions as s16 with 10
+ * fraction bits, rotations as s16 with 14. */
+#define ANIM_GQR_POS 7
+#define ANIM_GQR_ROT 6
+
+/* The last keyframe of `track` at or before `time`, else the first. */
+static inline AnimKeyframe *FindAnimKeyframe(AnimBoneTrack *track, u32 time) {
+    s32 i;
+
+    for (i = track->keyCount - 1; i >= 0; i--) {
+        AnimKeyframe *key = &track->keys[i];
+
+        if (time >= key->time) {
+            return key;
+        }
+    }
+    return track->keys;
+}
+
+/* dst = a.pos + (b.pos - a.pos) * t */
+PSVEC_INLINE void LerpAnimKeyPos(register Vec *dst, register AnimKeyframe *a, register AnimKeyframe *b,
+                                 register f32 t) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 bz;
+    register f32 bxy;
+    register f32 az;
+    register f32 axy;
+
+    asm {
+        psq_l     axy, 0(a), 0, ANIM_GQR_POS
+        psq_l     az, 4(a), 1, ANIM_GQR_POS
+        psq_l     bxy, 0(b), 0, ANIM_GQR_POS
+        psq_l     bz, 4(b), 1, ANIM_GQR_POS
+        ps_sub    bxy, bxy, axy
+        ps_sub    bz, bz, az
+        ps_madds0 bxy, bxy, t, axy
+        ps_madds0 bz, bz, t, az
+        psq_st    bxy, 0(dst), 0, 0
+        psq_st    bz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = (a->pos[0] + (b->pos[0] - a->pos[0]) * t) / 1024.0f;
+    dst->y = (a->pos[1] + (b->pos[1] - a->pos[1]) * t) / 1024.0f;
+    dst->z = (a->pos[2] + (b->pos[2] - a->pos[2]) * t) / 1024.0f;
+#endif
+}
+
+/* dst = key.pos */
+PSVEC_INLINE void GetAnimKeyPos(register Vec *dst, register AnimKeyframe *key) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 xy;
+    register f32 z;
+
+    asm {
+        psq_l  xy, 0(key), 0, ANIM_GQR_POS
+        psq_l  z, 4(key), 1, ANIM_GQR_POS
+        psq_st xy, 0(dst), 0, 0
+        psq_st z, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = key->pos[0] / 1024.0f;
+    dst->y = key->pos[1] / 1024.0f;
+    dst->z = key->pos[2] / 1024.0f;
+#endif
+}
+
+/* dst = key.rot */
+PSVEC_INLINE void GetAnimKeyRot(register Quaternion *dst, register AnimKeyframe *key) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 zw;
+    register f32 xy;
+
+    asm {
+        psq_l  xy, 8(key), 0, ANIM_GQR_ROT
+        psq_l  zw, 12(key), 0, ANIM_GQR_ROT
+        psq_st xy, 0(dst), 0, 0
+        psq_st zw, 8(dst), 0, 0
+    }
+#else // clang-format on
+    dst->x = key->rot[0] / 16384.0f;
+    dst->y = key->rot[1] / 16384.0f;
+    dst->z = key->rot[2] / 16384.0f;
+    dst->w = key->rot[3] / 16384.0f;
+#endif
+}
 
 #endif

@@ -9,10 +9,10 @@
  * @note Match: 100.00% (fuzzy)
  *
  * Called from LevelStateUpdate.c right alongside its own sibling
- * DispatchPlayerSubObjectsByKind (same `g_levelData+0x2A8` 4-slot per-player pointer array
+ * DrawPlayerParticleItems (same `g_levelData+0x2A8` 4-slot per-player pointer array
  * loop shape). `ctx` is unused. `scene` is really a pointer value
  * (forwarded as-is to fn_8002299C), but kept as the existing `s32` per
- * project convention - see DispatchPlayerSubObjectsByKind's own identical
+ * project convention - see DrawPlayerParticleItems's own identical
  * note on why (the scattered `g_scene` extern is `s32` project-wide).
  *
  * For each of the 4 player slots, if non-NULL and that player's own +0x10

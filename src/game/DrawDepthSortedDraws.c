@@ -10,13 +10,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/sweep_data/fn_800AAB1C.h"
 
-typedef void (*TypedDrawFn)(SceneView *view, CollisionNode *node, void *item);
 typedef void (*CallbackDrawFn)(SceneView *view, CollisionNode *node);
-
-/* Per-item-kind draw handlers for particle nodes (type 5). */
-extern TypedDrawFn lbl_8024FC50[];
-
-void fn_8012A190(void *outMtx, CollisionNode *node);
 
 /**
  * @note Address: 0x8012DD44
@@ -52,7 +46,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         if (view->lastDrawnNode != node) {
             view->lastDrawnNode = node;
             if (*(u32 *) extra & 0x01000000) {
-                fn_8012A190(view->modelMtx.m, draw->owner);
+                BuildNodeMirroredLocalToWorldMtx(view->modelMtx.m, draw->owner);
                 SetRenderOption(RENDER_OPTION_CULL_MODE, 1);
             } else {
                 BuildNodeLocalToWorldMtx(view->modelMtx.m, draw->owner);

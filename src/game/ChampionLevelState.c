@@ -67,7 +67,7 @@
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006E1CC.h"
 #include "game/fn_80088198.h"
-#include "game/DispatchPlayerSubObjectsByKind.h"
+#include "game/DrawPlayerParticleItems.h"
 #include "game/CallPerEligiblePlayerSlot.h"
 #include "game/DrawScrollingNameBannerPair.h"
 #include "game/DrawChampionSceneFrame.h"
@@ -1004,7 +1004,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             s32 j;
 
             DrawChampionSceneFrame(g_scene);
-            DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);
+            DrawPlayerParticleItems(ctx, g_scene);
 
             player = (PlayerRecord *) ctx;
             for (j = 0; j < (s32) ctx[0xC]; j++) {

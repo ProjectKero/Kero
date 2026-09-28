@@ -112,7 +112,7 @@
 #include "game/DrawAttractModeThrowMarkerBoard.h"
 #include "game/fn_8006DEA4.h"
 #include "game/fn_8006E1CC.h"
-#include "game/DispatchPlayerSubObjectsByKind.h"
+#include "game/DrawPlayerParticleItems.h"
 #include "game/CallPerEligiblePlayerSlot.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"
@@ -2810,7 +2810,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     UpdateRotatingTexMatrix();
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
-    DispatchPlayerSubObjectsByKind(ctx, (s32) g_scene);
+    DrawPlayerParticleItems(ctx, g_scene);
     fn_80007B88(ctx, (s32) g_scene);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
