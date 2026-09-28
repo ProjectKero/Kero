@@ -64,13 +64,9 @@ void ExitLogoState(void) {
 /**
  * @note Address: 0x80022DAC
  * @note Size: 0x4
- * @note Match: 100% (fuzzy)
  *
- * Real g_gameStates entry 1 trio (init/update/exit) - the state right after
- * the loading screen. init is a genuine no-op (confirmed via g_gameStates'
- * own table, .data:0x8016460C). Renamed from "LanguageMenuState": the
- * update tick above has no menu/input-handling logic at all, just a timed
- * auto-transition - this is a logo/splash screen, not a menu.
- */
-void InitLogoState(void) {
+ * Init for game state 1, a no-op. The state draws nothing and waits for
+ * nothing: UpdateLogoState routes to the queued destination on its first
+ * tick.
+ */void InitLogoState(void) {
 }
