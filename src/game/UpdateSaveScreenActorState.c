@@ -60,7 +60,7 @@
  * from the retail DOL's raw bytes instead.
  */
 s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
-    void *actor = g_scene->eventRecords;
+    ActorEventRecordManager *events = g_scene->eventRecords;
     s32 result;
     u32 bits;
 
@@ -73,10 +73,10 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         }
 
         if (state->prevPhase != 0) {
-            *(s32 *) ((u8 *) actor + 0x14) = 0xA;
-            *(s32 *) ((u8 *) actor + 0x18) = state->saveResult;
+            events->dialogStep = 0xA;
+            events->dialogChoice = state->saveResult;
         } else {
-            *(s32 *) ((u8 *) actor + 0x14) = 0;
+            events->dialogStep = 0;
         }
 
         if (state->cardMounted != 0) {
@@ -97,7 +97,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
         }
     }
 
-    switch (*(s32 *) ((u8 *) actor + 0x14)) {
+    switch (events->dialogStep) {
     case 0:
         state->cursor = 0;
         break;
@@ -119,13 +119,13 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 
         if (bits & PAD_BUTTON_B) {
             PlayUISound(0x17B);
-            *(s32 *) ((u8 *) actor + 0x18) = -1;
+            events->dialogChoice = -1;
         } else if (bits & PAD_BUTTON_A) {
-            *(s32 *) ((u8 *) actor + 0x18) = (state->cursor == 0);
+            events->dialogChoice = (state->cursor == 0);
             PlayUISound(0x178);
         }
 
-        *(s32 *) ((u8 *) actor + 0x14) += 1;
+        events->dialogStep += 1;
         state->flags &= ~1;
         break;
 

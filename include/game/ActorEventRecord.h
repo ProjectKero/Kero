@@ -174,7 +174,10 @@ typedef struct ActorEventRecordManager {
     void *stringTable;         /* 0x008 - the table after the codes (see OpStringEquals) */
     u32 *entryOffsets;         /* 0x00C - where each event index's script starts in `codes` */
     u32 entryCount;            /* 0x010 */
-    u8 pad14[0x4D4 - 0x14];
+    s32 dialogStep;            /* 0x014: a dialogue's step, shared with the scripts; the save
+                                * screen asks yes/no at steps 1 and 3 and advances it */
+    s32 dialogChoice;          /* 0x018: the answer: 1 yes, 0 no, -1 cancelled (B), or the save result */
+    u8 pad1C[0x4D4 - 0x1C];
     s32 unk4D4;                /* 0x4D4 */
     ActorEventHandlePair handles[2]; /* 0x4D8 */
     s32 unk4E8;                /* 0x4E8 */
