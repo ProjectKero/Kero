@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "main.h"
-#include "game/InitSlideshowState.h"
-#include "game/UpdateSlideshowState.h"
+#include "game/InitJpTitleState.h"
+#include "game/UpdateJpTitleState.h"
 #include "game/GameSystem.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
@@ -12,8 +12,8 @@
 
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/Movie.h"
-typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
-extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
+typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad);
+extern JpTitlePhaseFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
 
 /**
@@ -21,9 +21,9 @@ extern void fn_80081D94(void *ctx); /* still-undecompiled */
  * @note Size: 0x1F8
  * @note Match: 87.22% (fuzzy)
  *
- * Update handler for game state 12 (slideshow) - real 1-arg signature
+ * Update handler for game state 12 (the JP title screen) - real 1-arg signature
  * (s32 elapsedFrames), also used directly as this loop's own trip count
- * (once per elapsed frame): advances the slideshow blob's own +0xc timer
+ * (once per elapsed frame): advances the state blob's own +0xc timer
  * by a fixed per-frame rate, wrapping it past a threshold; then, once per
  * loop iteration, advances a wraparound counter (+8, wraps at 0x780),
  * refreshes the pad status (UpdatePadSystem/g_padStatus) on the first
@@ -64,8 +64,8 @@ extern void fn_80081D94(void *ctx); /* still-undecompiled */
  * (same class of gap this project already accepts for adjacent
  * state-machine clusters) - not chased further.
  */
-void UpdateSlideshowState(s32 elapsedFrames) {
-    void *blob = g_slideshowState;
+void UpdateJpTitleState(s32 elapsedFrames) {
+    void *blob = g_jpTitleState;
     f32 *timer = (f32 *) ((u8 *) blob + 0xc);
     s32 i;
 

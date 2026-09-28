@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
-#include "game/InitSlideshowState.h"
+#include "game/InitJpTitleState.h"
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -29,12 +29,12 @@
  * @note Size: 0x19C
  * @note Match: 90.63% (fuzzy)
  *
- * Init handler for game state 12 (slideshow) - allocates+zeroes a
- * 0x38-byte context (GameHeapAlloc, stored to g_slideshowState, freed by
- * game/ExitSlideshowState.c's own ExitSlideshowState above),
+ * Init handler for game state 12 (the JP title screen) - allocates+zeroes a
+ * 0x38-byte context (GameHeapAlloc, stored to g_jpTitleState, freed by
+ * game/ExitJpTitleState.c's own ExitJpTitleState above),
  * resets the scene/font atlases, unconditionally calls the same
  * 0-arg FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords pair that function's own exit path also
- * calls, forces synchronous DVD reads while loading the slideshow's own
+ * calls, forces synchronous DVD reads while loading the state's own
  * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
  * message texture cache via FlushTextureCacheEntry if the
  * load succeeded), applies a sound-mode flag (from the current save
@@ -43,7 +43,7 @@
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * InitSoundTestState/InitHolePreviewState, this time with
  * e=1.0/f=0.5), and resets the ambient sound channel; finally marks a
- * global "slideshow active" byte.
+ * global "JP title active" byte.
  *
  * NonMatching: every confirmed-named callee/global matches disasm
  * exactly; the DVD-asset blob's own +4/+8/+0xc field layout forwarded to
@@ -51,13 +51,13 @@
  * class of opaque-cluster-internal gap this project already accepts
  * elsewhere) - not chased further.
  */
-void InitSlideshowState(void) {
+void InitJpTitleState(void) {
     extern void *g_currentSaveSlot;
     void *blob = GameHeapAlloc(0x38);
     s32 assetSize;
     u8 *asset;
 
-    g_slideshowState = blob;
+    g_jpTitleState = blob;
 
     ResetScene(g_scene);
     ResetFontAtlases();

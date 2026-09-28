@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
-#include "game/InitSlideshowState.h"
+#include "game/InitJpTitleState.h"
 #include "game/Scene.h"
-#include "game/ExitSlideshowState.h"
+#include "game/ExitJpTitleState.h"
 #include "game/ResetScene.h"
 #include "game/GameHeap.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
@@ -24,27 +24,27 @@
  * @note Size: 0x84
  * @note Match: 100% (fuzzy)
  *
- * GAME_STATE_SLIDESHOW (12)'s real exit handler: if the state's own
+ * GAME_STATE_JP_TITLE (12)'s real exit handler: if the state's own
  * +0x10 field is non-NULL, releases it via ToggleRecordFlagAndTeardown and clears it;
  * unconditionally calls FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg);
  * resets the scene; frees the state's own +0x34 field via
  * GameHeapFree if non-NULL (clearing it); frees the whole state blob
  * via GameHeapFree if non-NULL; clears the state pointer.
  */
-void ExitSlideshowState(void) {
-    if (*(void **) ((u8 *) g_slideshowState + 0x10) != NULL) {
-        ToggleRecordFlagAndTeardown(*(void **) ((u8 *) g_slideshowState + 0x10));
-        *(void **) ((u8 *) g_slideshowState + 0x10) = NULL;
+void ExitJpTitleState(void) {
+    if (*(void **) ((u8 *) g_jpTitleState + 0x10) != NULL) {
+        ToggleRecordFlagAndTeardown(*(void **) ((u8 *) g_jpTitleState + 0x10));
+        *(void **) ((u8 *) g_jpTitleState + 0x10) = NULL;
     }
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    if (*(void **) ((u8 *) g_slideshowState + 0x34) != NULL) {
-        GameHeapFree(*(void **) ((u8 *) g_slideshowState + 0x34));
-        *(void **) ((u8 *) g_slideshowState + 0x34) = NULL;
+    if (*(void **) ((u8 *) g_jpTitleState + 0x34) != NULL) {
+        GameHeapFree(*(void **) ((u8 *) g_jpTitleState + 0x34));
+        *(void **) ((u8 *) g_jpTitleState + 0x34) = NULL;
     }
-    if (g_slideshowState != NULL) {
-        GameHeapFree(g_slideshowState);
+    if (g_jpTitleState != NULL) {
+        GameHeapFree(g_jpTitleState);
     }
-    g_slideshowState = NULL;
+    g_jpTitleState = NULL;
 }
