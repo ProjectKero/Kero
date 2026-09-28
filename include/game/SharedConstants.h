@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 
+extern u8 kQuatNextAxis[3]; /* {1, 2, 0}: the axis after each, for matrix-to-quaternion */
 extern f32 kFloatOne;
 extern f32 kMathTwo; /* 2.0f, in the .sdata math table after kFloatOne */
 extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt step */
@@ -29,8 +30,6 @@ extern const f32 lbl_8029CFE0;
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
 extern const f32 lbl_8029D858;
-
-#endif
 extern const f32 lbl_8029D85C;
 extern const f32 lbl_8029E4A0;
 extern const f32 lbl_8029ED58;
@@ -40,3 +39,5 @@ extern const f32 lbl_8029EED0;
 extern const f32 lbl_8029EEE8;
 extern const f32 lbl_8029F120;
 extern const f32 lbl_8029FD90;
+
+#endif

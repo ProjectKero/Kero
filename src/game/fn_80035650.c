@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "m2c_macros.h"
@@ -20,7 +21,6 @@
 #define ASM
 #endif
 
-extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
 #include "game/ReleaseActorPoolNode.h" /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
                                          file's own m2c guess kept a spurious 2nd arg from a field still

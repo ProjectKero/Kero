@@ -12,9 +12,6 @@
 #include "game/LerpScreenFadeOverlay.h"
 
 
-extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, the classic paired-single Newton-Raphson rsqrt refinement coefficients */
-extern f32 lbl_8029C898;         /* a real .sbss global, always 0.0f at runtime since nothing decompiled writes it, not a compiled literal - a "skip if already zero" magnitude gate */
-extern const f32 kNormalizeEpsilon; /* 1.0e-7f, a near-zero magnitude floor */
 
 /**
  * @note Address: 0x80140DE4

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/InitActorVec6AndAngleFields.h"
 #include "game/fn_80141AB8.h"
-#include "game/fn_80142CB4.h"
+#include "game/QuatMath.h"
 #include "game/UnitAxes.h"
 
 extern const f32 kZeroInitDefault;
@@ -20,8 +20,8 @@ extern const f32 kZeroInitDefault;
  * Copies `vec6`'s own 3 words into `actor`'s own +0x350/+0x354/+0x358,
  * then self-copies `actor`'s own +0x0/+0x4/+0x8 into its own
  * +0x35c/+0x360/+0x364. Calls fn_80141AB8(stack-local 0x30-byte buffer,
- * vec6, vec3, &g_unitAxes[1]), then fn_80142CB4(actor+0x380, that
- * stack-local buffer) and fn_80142CB4(actor+0x370, actor+0xc). Finally
+ * vec6, vec3, &g_unitAxes[1]), then Mtx33ToQuat(actor+0x380, that
+ * stack-local buffer) and Mtx33ToQuat(actor+0x370, actor+0xc). Finally
  * sets actor's own +0x390=0.0f, +0x394=`angle`, +0x2f0=0xe, +0x2f1=0 -
  * the same large "actor init" struct game/fn_800BCBF8.c's own sibling
  * setter touches (a different +0x2f0 mode value, 0x11 there vs 0xe here).
@@ -43,8 +43,8 @@ void InitActorVec6AndAngleFields(void *actor, f32 *vec6, f32 angle, f32 *vec3) {
     *(s32 *) (a + 0x364) = *(s32 *) (a + 8);
 
     fn_80141AB8(stack, vec6, vec3, yAxis);
-    fn_80142CB4(a + 0x380, stack);
-    fn_80142CB4(a + 0x370, a + 0xC);
+    Mtx33ToQuat((Quaternion *) (a + 0x380), *(Mtx33 *) stack);
+    Mtx33ToQuat((Quaternion *) (a + 0x370), *(Mtx33 *) (a + 0xC));
 
     *(f32 *) (a + 0x390) = kZeroInitDefault;
     *(f32 *) (a + 0x394) = angle;

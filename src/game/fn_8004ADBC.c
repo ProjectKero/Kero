@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/RenderSlotAnim.h"
@@ -31,7 +32,6 @@
 #include "game/SaveSlotState.h"
 
 extern void *g_levelData;
-extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 extern u8 lbl_8029BD28;
 extern const f32 lbl_8029D4B4;
 extern const f32 lbl_8029D4C4; /* 0.0f */

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -6,7 +7,6 @@
 #define ASM
 #endif
 
-extern const f32 kRsqrtNRCoeffs;
 extern const f32 kDegToRadAngle0x58;
 
 /**

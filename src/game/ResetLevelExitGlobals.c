@@ -169,7 +169,7 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
             t -= period;
         }
     }
-    if (fabsf(duration) > g_floatEpsilon) {
+    if (fabsf(duration) > kFloatEpsilon) {
         t = t / duration;
     } else {
         t = 0.0f;

@@ -668,7 +668,7 @@ extern const f32 lbl_8029EA0C;            /* see game/SetupAimTurnState.c's own 
  *     the SAME "pending level event id" field
  *     `game/AddPlayerSlotFloatDelta.c`'s own `CancelPendingLevelEventId`
  *     already documents, with a special-case cap when that id is 5).
- *  3) If ANY of the 3 deltas above exceeded `g_floatEpsilon` (tested via
+ *  3) If ANY of the 3 deltas above exceeded `kFloatEpsilon` (tested via
  *     `fabsf`), snapshots the WHOLE `ctx+0x300..0x460` region (0x160
  *     bytes - power/angle/direction/spline state) into a local stack copy,
  *     applies the power/angle deltas to that copy (NOT to `ctx` directly
@@ -767,7 +767,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
 
             stickDelta = lbl_8029E9E4 * (3.1415927f * (scaledCharge * stick[0]) * 0.125f);
 
-            if (fabsf(powerDelta) > g_floatEpsilon || fabsf(stickDelta) > g_floatEpsilon) {
+            if (fabsf(powerDelta) > kFloatEpsilon || fabsf(stickDelta) > kFloatEpsilon) {
                 anyDelta = TRUE;
             }
         } else {
@@ -791,7 +791,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
             if (newAngle < -1.4835298f || newAngle > -0.17453294f) {
                 angleDelta = kRoundDataField0x3CZero;
             }
-            if (fabsf(angleDelta) > g_floatEpsilon) {
+            if (fabsf(angleDelta) > kFloatEpsilon) {
                 anyDelta = TRUE;
             }
         }
@@ -862,7 +862,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
             memcpy(ctx + 0x300, snap, 0x160);
             fn_8003ED64(ctx + 0x300);
 
-            if (fabsf(stickDelta) > g_floatEpsilon) {
+            if (fabsf(stickDelta) > kFloatEpsilon) {
                 s32 playerIndex = M2C_FIELD(ctx, u8 *, 0xE);
                 u8 *rec = ctx + playerIndex * 0xA0 + 0x14;
                 void *sub = M2C_FIELD(rec, void **, 0x10);
@@ -2075,7 +2075,6 @@ block_40:
 #define ASM
 #endif
 
-extern const f32 kRsqrtNRCoeffs;
 
 extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 

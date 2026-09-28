@@ -1073,6 +1073,7 @@ config.libs = [
             Object(NonMatching, "game/BuildReflectionMtx.c"),
             Object(NonMatching, "game/BuildRotationMatrices.c"),  # RotZXYToMtx44/RotYXZToMtx44/AxisAngleToMtx44: register numbering only
             Object(Matching, "game/QuatSlerp.c"),
+            Object(NonMatching, "game/QuatMath.c"),
             Object(NonMatching, "game/QuatToMtx44.c"),  # register numbering only
             Object(NonMatching, "game/EvaluateLoopingCatmullRomSpline.c"),
             Object(Matching, "game/HermiteBasis.c"),

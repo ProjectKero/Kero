@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/UpdateBottleCapGallery.h"
@@ -44,7 +45,6 @@ extern TexturedRect lbl_8016DA20[0x7C];
 void ClearStreamBuffer(void *buffer); /* game/ClearStreamBuffer.c */
 void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
 
-extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
 /* Real values confirmed via direct retail .sdata2 byte reads (see this
  * file's own landing notes) - left as anonymous pooled constants, same

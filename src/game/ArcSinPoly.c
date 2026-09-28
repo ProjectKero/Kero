@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
 extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
                            * game/GetReflectionAngle.c's own GetReflectionAngle uses. */
@@ -9,9 +10,6 @@ __declspec(section ".sdata2") extern const f32 g_arcSinPolyCoeffs[9]; /* the min
                                  * 0-6 are c0..c6 (Estrin-scheme, 2-lane paired-single chain),
                                  * index 7 is a 2nd copy of kHalfPi (folded into the "odd" lane's
                                  * own constant term), index 8 is a 2nd copy of 1.0f. */
-extern const f32 kRsqrtNRCoeffs; /* .sdata {3.0f, 0.5f} pair - same shared Newton-Raphson rsqrt
-                                  * refinement coefficients as game/Vec3NormalizeH.c/
-                                  * game/ComputeNormalizedXZDelta.c/game/ComputeNormalizedDelta.c. */
 
 /**
  * @note Address: 0x801405CC

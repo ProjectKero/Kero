@@ -182,7 +182,7 @@
 #include "game/OpSetActorSubStateByte0x5.h"
 #include "game/Actor.h"
 #include "game/RotateVectors.h"
-#include "game/fn_80142CB4.h"
+#include "game/QuatMath.h"
 #include "game/fn_80143340.h"
 #include "game/OpForwardExtraDataField0x0.h"
 #include "game/OpInitActorExtraDataPositionFields.h"
@@ -4223,7 +4223,7 @@ void OpSetActorExtraDataShortTriple0x10(ActorEventRecord *dest, void *stackRaw) 
  * @note Match: 100% (fuzzy)
  *
  * `record` is dead. `base = stack[-6]`, `hdr = base->unk0`, `inner =
- * base->unk74`. If `hdr` is non-NULL: calls `fn_80142CB4(inner+0x30,
+ * base->unk74`. If `hdr` is non-NULL: calls `Mtx33ToQuat(inner+0x30,
  * hdr+0x44)`, copies `inner+0x30..0x3c` to `inner+0x60..0x6c`, forwards
  * `{stack[-4],stack[-3],stack[-2]}` as a Vec3 to `fn_80143340(inner+0x40,
  * vec)`, then writes `stack[-5]` into `inner->unkc` and zeroes `inner->unk8`.
@@ -4243,7 +4243,7 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
     if (hdr != NULL) {
         f32 vec[3] __attribute__((aligned(16)));
 
-        fn_80142CB4(inner + 0x30, (u8 *) hdr + 0x44);
+        Mtx33ToQuat((Quaternion *) (inner + 0x30), *(Mtx33 *) ((u8 *) hdr + 0x44));
 
         *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
@@ -4270,13 +4270,13 @@ void OpSetActorExtraDataOrientationVectorFields(ActorEventRecord *record, void *
  * Entry 35 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `base = stack[-4]`, `hdr = base->unk0`, `inner = base->unk74`. If
- * `hdr` is non-NULL: calls `fn_80142CB4(inner+0x30, hdr+0x44)`, copies
+ * `hdr` is non-NULL: calls `Mtx33ToQuat(inner+0x30, hdr+0x44)`, copies
  * `inner+0x30/0x38` pairs to `inner+0x60/0x68`, builds a rotation matrix
  * via AxisAngleToMtx44 (axis table `g_unitAxes[stack[-2]]`, angle
  * `(3.1415927f * stack[-1]) / 180.0f`), passes that matrix plus
  * `hdr+0x44` and a constant `3` into `RotateVectors` (writing a 3-Vec3
  * buffer - `RotateVectors`' own `count` contract, not a full Mtx44),
- * forwards that buffer to `fn_80142CB4(inner+0x40, buf)`, then writes
+ * forwards that buffer to `Mtx33ToQuat(inner+0x40, buf)`, then writes
  * `stack[-3]` into `inner->unkc` and zeroes `inner->unk8`.
  */
 void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, void *stack) {
@@ -4290,7 +4290,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
         AlignedMtx44 mtx;
         f32 angle;
 
-        fn_80142CB4(inner + 0x30, hdr + 0x44);
+        Mtx33ToQuat((Quaternion *) (inner + 0x30), *(Mtx33 *) (hdr + 0x44));
 
         *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
@@ -4299,7 +4299,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
         AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]], angle);
 
         RotateVectors(mtx.m, buf2, hdr + 0x44, 3);
-        fn_80142CB4(inner + 0x40, buf2);
+        Mtx33ToQuat((Quaternion *) (inner + 0x40), *(Mtx33 *) buf2);
 
         {
             f32 v3 = *(f32 *) &argStack[-3];

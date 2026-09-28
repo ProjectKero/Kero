@@ -47,7 +47,7 @@ void SteerActorWithStick(CollisionNode *node, s32 stickX, s32 stickY, SceneView 
     stick.y = lbl_8029CA84;
     stick.z = stickY / 74.0f;
     deflection = ComputeDistance3D(&stick.x);
-    if (deflection > g_floatEpsilon) {
+    if (deflection > kFloatEpsilon) {
         mtx.m[0][0] = view->camera.right.x;
         mtx.m[0][1] = view->camera.right.y;
         mtx.m[0][2] = view->camera.right.z;

@@ -2,7 +2,7 @@
 #include "m2c_macros.h"
 #include "doom/z_zone.h"
 #include "game/fn_80138B30.h"
-#include "game/fn_80142C0C.h"
+#include "game/QuatMath.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/fn_80143340.h"
 extern const f32 lbl_8029FE60;
@@ -33,7 +33,7 @@ extern const f32 lbl_8029FE60;
  * (lbl_8029FE60), negates +0x10/+0x14/+0x18/+0x1C in place (a "flip
  * winding/normal" step), then computes 2 derived per-element blocks via
  * NormalizeVec3Into+fn_80143340 (a local basis/normal from +0x10..+0x1C into
- * +0x20..), and fn_80142C0C(prevElem+0x20, curElem+0x20, curElem+0x20)
+ * +0x20..), and QuatMultiply(prevElem+0x20, curElem+0x20, curElem+0x20)
  * to fold in the previous element's own basis (a running tangent-frame
  * accumulation, consistent with a terrain/track spline being converted
  * into per-segment collision or rendering data). Finally links every
@@ -347,7 +347,7 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                     quat2[3] = M2C_FIELD(cur, f32 *, 0x1C);
                     fn_80143340(cur + 0x20, quat2);
                     if (prev != NULL) {
-                        fn_80142C0C(cur + 0x20, prev + 0x20, cur + 0x20);
+                        QuatMultiply((Quaternion *) (cur + 0x20), (Quaternion *) (prev + 0x20), (Quaternion *) (cur + 0x20));
                     }
                     cur += 0x60;
                 }

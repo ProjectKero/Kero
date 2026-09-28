@@ -9,10 +9,9 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
-#include "game/fn_80142CB4.h"
+#include "game/QuatMath.h"
 #include "game/fn_80143340.h"
 #include "game/LerpVec3.h"
-#include "game/fn_80143168.h"
 #include "game/RenderSlotPose.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
@@ -43,10 +42,10 @@ extern const f32 lbl_8029D3DC;
  * newly-confirmed field at +0x5C, distinct from `worldTransitionBlend`)
  * via `GetHermiteWeight01` into a `QuatSlerp` between 2 quaternion pairs
  * (real 0x10-byte scratch buffers at +0x60/+0x70 and +0x80/+0x90 -
- * confirmed via `fn_80142CB4`/`fn_80143340`'s own call shapes, not yet
+ * confirmed via `Mtx33ToQuat`/`fn_80143340`'s own call shapes, not yet
  * promoted to named struct fields since only this one function touches
  * them) and applies the result to 2 real transform targets via
- * `fn_80143168`: `g_scene+0x70+0xC` (an ambient/camera-adjacent
+ * `QuatToMtx33`: `g_scene+0x70+0xC` (an ambient/camera-adjacent
  * quat, tilted every frame regardless of phase) and, phase-5-only,
  * `g_renderSlotHandleTable[2]+0x44` (the SAME planet render-slot rotation range
  * game/UpdateCourseSelectSelection.c's own carousel rotation and
@@ -114,7 +113,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->phase == 5) {
         switch (state->phaseEntered) {
         case 0:
-            fn_80142CB4((u8 *) state + 0x60, (u8 *) actorAmbient + 0xC);
+            Mtx33ToQuat((Quaternion *) ((u8 *) state + 0x60), *(Mtx33 *) ((u8 *) actorAmbient + 0xC));
             {
                 f32 axis[4];
                 axis[0] = lbl_8029D390;
@@ -124,7 +123,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
                 fn_80143340((u8 *) state + 0x70, axis);
             }
             *(s8 *) ((u8 *) actorAmbient + 0x2F0) = 0;
-            fn_80142CB4((u8 *) state + 0x80, (u8 *) renderSlot2 + 0x44);
+            Mtx33ToQuat((Quaternion *) ((u8 *) state + 0x80), *(Mtx33 *) ((u8 *) renderSlot2 + 0x44));
             {
                 f32 axis[4];
                 axis[0] = lbl_8029D390;
@@ -157,7 +156,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             }
             QuatSlerp(quat, (f32 *) ((u8 *) state + 0x80), (f32 *) ((u8 *) state + 0x90),
                 GetHermiteWeight01(state->orientationBlend));
-            fn_80143168((u8 *) renderSlot2 + 0x44, quat);
+            QuatToMtx33(*(Mtx33 *) ((u8 *) renderSlot2 + 0x44), (Quaternion *) quat);
             break;
 
         case 2:
@@ -195,7 +194,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     QuatSlerp(quat, (f32 *) ((u8 *) state + 0x60), (f32 *) ((u8 *) state + 0x70),
         GetHermiteWeight01(state->orientationBlend));
-    fn_80143168((u8 *) actorAmbient + 0xC, quat);
+    QuatToMtx33(*(Mtx33 *) ((u8 *) actorAmbient + 0xC), (Quaternion *) quat);
     LerpVec3(actorAmbient, &g_worldHubCameraRestPos, &g_worldHubCameraTiltPos,
         GetHermiteWeight01(state->orientationBlend));
 

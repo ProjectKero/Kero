@@ -120,7 +120,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
  * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
  * 0x11/0x13/0x18/0x1E, accumulates farg0 into `obj->0x11C` and fires
  * `fn_80134D70` once it crosses a threshold; if `obj->0x7A>=7`, checks
- * `ComputeXZDistance` against `g_floatEpsilon` for `AddPlayerSlotFloatDelta`;
+ * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
  * if this actor owns the level's "active" slot, re-derives the same
  * course-state cross-product axes as the entry block and checks
  * `g_levelData->0x85F0` against several difficulty-scaled Y thresholds

@@ -22,7 +22,6 @@ extern const f32 kSegmentIntersectOne; /* 1.0f - see game/ResolveSweepVsQuadFoot
                                          * confirmed to be a genuine 1.0f used both as the lower
                                          * probe's Y offset and as a plane-normal/fraction-bound
                                          * constant. */
-extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3NormalizeH.c */
 
 /* not independently landed - real signature/behavior unconfirmed. Called
  * here a 2nd time right before the final world-space commit, mirroring

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/Scene.h"
@@ -28,10 +29,6 @@ extern const f32 lbl_8029E588; /* 0.25f */
 extern const f32 lbl_8029E58C; /* pi/4 (0.7853981853f) */
 extern const f32 lbl_8029E590; /* 1024.0f */
 extern const f32 lbl_8029E594; /* 1.0f */
-
-/* Real {3.0f, 0.5f} pair - the classic Gekko paired-single Newton-Raphson
- * rsqrt refinement coefficient, see game/Vec3NormalizeH.c. */
-extern const f32 kRsqrtNRCoeffs;
 
 /* Computes 4.0f / sqrtf(2.0f) (a fixed constant, independent of both of
  * this file's own arguments) using the real Gekko paired-single

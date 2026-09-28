@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
+#include "game/AlignedQuaternion.h"
 
 /* One keyframe of a bone's animation track: a position (1024 = 1.0), the
  * frame it applies from, and a rotation quaternion (16384 = 1.0). */
@@ -98,9 +99,6 @@ s32 GetAnimChannelDuration(AnimSkeleton *skeleton, s32 anim);
 void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternion *rot);
 void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr parentMtx);
 void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration);
-
-/* A quaternion kept 16-byte aligned. */
-typedef Quaternion AlignedQuaternion __attribute__((aligned(16)));
 
 /* The GQRs keyframes are dequantized through: positions as s16 with 10
  * fraction bits, rotations as s16 with 14. */

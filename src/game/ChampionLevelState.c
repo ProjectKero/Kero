@@ -120,7 +120,6 @@ extern s32 g_gameStateFlags;
 extern s16 g_nextGameStateIndex;
 
 
-extern const f32 kRsqrtNRCoeffs;
 
 
 extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
