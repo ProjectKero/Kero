@@ -213,10 +213,11 @@ void DrawWorldHubCourseList(WorldHubState *state);
 /* Phase 8's substep: always returns -1 (stay in phase 8). */
 s32 fn_800451CC(WorldHubState *state, PadSlot *pad, f32 dt);
 
-/* Phases 9-11's substeps, not decompiled yet. */
+/* Phases 9-11: the Champion mode cutscene, course start and unlock notices. */
 s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 fn_80044F3C(WorldHubState *state, PadSlot *pad, f32 dt);
-s32 fn_80044B74(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt);
+void ToggleFuvObject(WorldHubState *state, s32 id);
 
 /* The hub's substep signature; UpdateWorldHubState's table holds one per
  * phase (0-11). A substep returns the next phase, or a negative value to

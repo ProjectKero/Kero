@@ -206,7 +206,7 @@ void InitWorldHubState(void) {
 
     /* The asset starts with a table of section offsets; section N runs up
      * to section N+1. */
-    lbl_8029C040 = 0;
+    g_activeCourse = NULL;
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
         s32 *offsets = (s32 *) asset;

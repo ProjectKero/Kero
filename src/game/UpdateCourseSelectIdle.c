@@ -369,9 +369,8 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
 
     if (!(g_gameStateFlags & GAME_STATE_FLAG_TRANSITION_PENDING) &&
-        (*(u8 *) ((u8 *) g_currentSaveSlot + 0x6E) != 0 ||
-         *(u8 *) ((u8 *) g_currentSaveSlot + 0x6F) != 0 ||
-         *(u8 *) ((u8 *) g_currentSaveSlot + 0xF0) != 0)) {
+        (g_currentSaveSlot->bottleCapNotice != 0 || g_currentSaveSlot->unlocksNotice != 0 ||
+         g_currentSaveSlot->clipNotice != 0)) {
         return 0xB;
     }
 

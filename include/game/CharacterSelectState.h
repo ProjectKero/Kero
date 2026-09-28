@@ -2,6 +2,7 @@
 #define _GAME_CHARACTERSELECTSTATE
 
 #include <dolphin/types.h>
+#include "game/WorldHubCourse.h"
 #include "game/GameSystem.h"
 #include "game/TextureCacheEntry.h"
 #include "game/WidgetRecord.h"
@@ -78,10 +79,5 @@ void ExitCharacterSelectState(void);
 s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-/* The "who just leveled up an unlock" descriptor pointer: pointed at the
- * 0xC-byte lbl_802625C0 descriptor block by the character-select results,
- * read back (and NULL-checked) by the results screen, and cleared to NULL
- * on course-select init. */
-extern u8 *lbl_8029C040;
 
 #endif

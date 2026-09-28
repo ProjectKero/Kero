@@ -254,12 +254,12 @@ void UpdateResultsState(s32 elapsedFrames) {
  *    points delta (`g_resultsScreenContext+0x13E0` - see
  *    `game/ActorEventHandlerCluster_80026A30.c`'s own comment for how that
  *    delta itself is computed) into the persistent points/money total at
- *    `g_currentSaveSlot+0x70`, clamped to 999999. If `lbl_8029C040` is
+ *    `g_currentSaveSlot+0x70`, clamped to 999999. If `g_activeCourse` is
  *    non-NULL and the exit reason is exactly 1, ORs a per-group unlock bit
  *    into `+0x40`/`+0x44`, bumps a per-item-kind "seen" counter at
- *    `g_currentSaveSlot + ((lbl_8029C040[3]>>3)&3)` (+0x3B bitfield,
+ *    `g_currentSaveSlot + ((g_activeCourse[3]>>3)&3)` (+0x3B bitfield,
  *    +0x3A running count) and a per-kind play counter at
- *    `+0x46 + lbl_8029C040[0]*2`, firing `SetUnlockFlag(0)` once
+ *    `+0x46 + g_activeCourse[0]*2`, firing `SetUnlockFlag(0)` once
  *    `+0x40` reaches 0x1F. Also, ONLY when reason is 1: walks the finisher
  *    list in `g_levelTransitionParams` looking for the FIRST one whose own
  *    `+4` byte reads 1, and for that finisher only, sets a bit of a
@@ -351,8 +351,8 @@ void UpdateResultsState(s32 elapsedFrames) {
  * candidate for 480s - residual confirmed still open, not chased further.
  *
  * Real struct/field names for `g_currentSaveSlot`/`g_resultsScreenContext`/
- * `lbl_8029C040` beyond the raw offsets cited above are unconfirmed;
- * `fn_8006FA00`/`lbl_8029C040`'s own real shape and 2 called-but-unresolved
+ * `g_activeCourse` beyond the raw offsets cited above are unconfirmed;
+ * `fn_8006FA00`/`g_activeCourse`'s own real shape and 2 called-but-unresolved
  * achievement helpers (`SetUnlockFlag`/`fn_80026D7C`) are still
  * undecompiled.
  */
@@ -360,8 +360,8 @@ void ExitResultsState(void) {
     s32 j;
     u8 *reasonPtr;
 
-    if (SAVE[0xC9] != 0) {
-        SAVE[0x6F] = 1;
+    if (g_currentSaveSlot->pendingUnlocks[0] != 0) {
+        g_currentSaveSlot->unlocksNotice = 1;
     }
 
     reasonPtr = &g_levelTransitionParams.exitReason;
@@ -409,25 +409,22 @@ void ExitResultsState(void) {
             }
             *(s32 *) (SAVE + 0x70) = total;
 
-            if (lbl_8029C040 != NULL && g_levelTransitionParams.exitReason == 1) {
-                s32 kindMaskBits;
+            if (g_activeCourse != NULL && g_levelTransitionParams.exitReason == 1) {
+                g_currentSaveSlot->worldMask |= 1 << g_activeCourse->world;
+                g_currentSaveSlot->rivalsBeatenMask |= 1 << g_activeCourse->characterId;
+                if (g_activeCourse->characterId != 1) {
+                    u8 number = g_activeCourse->number;
+                    s32 bit = 1 << (number & 7);
+                    SaveSlotData *slot = g_currentSaveSlot;
+                    u8 cleared = slot->clearedCourses[number >> 3];
 
-                SAVE[0x40] = (u8) (SAVE[0x40] | (1 << ((lbl_8029C040[3] >> 5) & 7)));
-                kindMaskBits = 7;
-                *(u16 *) (SAVE + 0x44) = (u16) (*(u16 *) (SAVE + 0x44) | (1 << lbl_8029C040[0]));
-                if (lbl_8029C040[0] != 1) {
-                    u8 kind = lbl_8029C040[3];
-                    s32 bit = 1 << (kind & kindMaskBits);
-                    u8 *countState = SAVE + ((kind >> 3) & 3);
-                    u8 seenMask = countState[0x3B];
-
-                    if (!(seenMask & bit)) {
-                        countState[0x3B] = (u8) (seenMask | bit);
-                        SAVE[0x3A] = (u8) (SAVE[0x3A] + 1);
+                    if (!(cleared & bit)) {
+                        slot->clearedCourses[number >> 3] = cleared | bit;
+                        g_currentSaveSlot->progress++;
                     }
                 }
-                ((u16 *) (SAVE + 0x46))[lbl_8029C040[0]] += 1;
-                if (SAVE[0x40] == 0x1F) {
+                g_currentSaveSlot->badgeCounts[g_activeCourse->characterId]++;
+                if (g_currentSaveSlot->worldMask == 0x1F) {
                     SetUnlockFlag(0);
                 }
             }

@@ -45,7 +45,7 @@ static WorldHubSubstepFn sWorldHubSubsteps[12] = {
     fn_800451CC,
     UpdateWorldHubMovie,
     fn_80044F3C,
-    fn_80044B74,
+    UpdateWorldHubUnlockNotices,
 };
 
 f32 g_worldHubCarouselAngles[6] = {

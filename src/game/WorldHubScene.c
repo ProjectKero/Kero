@@ -41,6 +41,10 @@
 #include "game/ResourceSlotTable.h"
 #include "game/GetLanguage.h"
 #include "game/UpdateTextScrollTimer.h"
+#include "game/SetupHelpPopupWidget.h"
+#include "game/PadTriggerPopup.h"
+#include "game/PlayUISound.h"
+#include "game/macros.h"
 #include "game/Movie.h"
 #include "game/HeapFreeThunk.h"
 
@@ -75,7 +79,8 @@ extern const f32 lbl_8029D3D8; /* 2.0f */
  * @note Size: 0xE8
  *
  * World hub phase 9, entered by PlayWorldHubMovie: plays movie
- * `movieIndex` with its subtitles. When it stops playing, or START is
+ * `movieIndex` (one of Champion mode's cutscenes, started by the hub's
+ * event scripts) with its subtitles. When it stops playing, or START is
  * pressed on a movie already watched, closes it, frees the subtitles,
  * marks the movie watched in the save slot and returns to the phase the
  * hub came from.
@@ -407,4 +412,123 @@ void DrawWorldHubCourseList(WorldHubState *state) {
     SetVtxAttr(0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
     FlushChannelState();
     DrawQuad(&g_worldHubCourseListPromptRect, 100);
+}
+
+/**
+ * @note Address: 0x80044B74
+ * @note Size: 0x3C8
+ *
+ * World hub phase 11, entered from the idle phase while the save slot has
+ * a notice pending: shows the "New BottleCap!" popup for
+ * `bottleCapNotice`, the same popup for `unlocksNotice` and then applies
+ * `pendingUnlocks`, and "Got a new clip!" for `clipNotice`, one popup at a
+ * time; confirming one clears its flag. Returns to the idle phase once
+ * none is left.
+ *
+ * NonMatching: register numbering, and retail keeps the unlock loop's
+ * counter in the register it also stores the cleared popup pointer and
+ * flag from.
+ */
+s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
+    s32 result;
+    u32 i;
+
+    switch (state->phaseEntered) {
+    case 0:
+        if (g_currentSaveSlot->bottleCapNotice != 0) {
+            state->phaseEntered = 1;
+        } else if (g_currentSaveSlot->unlocksNotice != 0) {
+            state->phaseEntered = 2;
+        } else if (g_currentSaveSlot->clipNotice != 0) {
+            state->phaseEntered = 3;
+        } else {
+            return 0;
+        }
+        break;
+    case 1:
+        if (state->activePopupWidget == NULL) {
+            state->activePopupWidget = SetupHelpPopupWidget(14, 0, GetResourceSlot(9));
+            PlayUISound(0x182);
+            state->activePopupWidget->flags &= ~0x4000;
+        } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
+            if (result == 0) {
+                ReleasePadTriggerPopupRecord(state->activePopupWidget);
+                PlayUISound(0x181);
+                state->activePopupWidget = NULL;
+                g_currentSaveSlot->bottleCapNotice = 0;
+                if (g_currentSaveSlot->unlocksNotice != 0) {
+                    state->phaseEntered = 2;
+                } else {
+                    return 0;
+                }
+            } else {
+                state->activePopupWidget->flags &= ~0x8000;
+            }
+        }
+        break;
+    case 2:
+        if (state->activePopupWidget == NULL) {
+            state->activePopupWidget = SetupHelpPopupWidget(15, 0, GetResourceSlot(9));
+            PlayUISound(0x182);
+            state->activePopupWidget->flags &= ~0x4000;
+        } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
+            if (result == 0) {
+                ReleasePadTriggerPopupRecord(state->activePopupWidget);
+                PlayUISound(0x181);
+                state->activePopupWidget = NULL;
+                g_currentSaveSlot->unlocksNotice = 0;
+                for (i = 0; i < ARRAY_COUNT(g_currentSaveSlot->pendingUnlocks); i++) {
+                    SaveSlotData *slot = g_currentSaveSlot;
+                    u8 id = slot->pendingUnlocks[i];
+                    s32 n;
+                    s64 bit;
+
+                    if (id == 0) {
+                        break;
+                    }
+                    n = id - 0x33;
+                    if (n >= 0x22) {
+                        bit = (s64) 1 << n;
+                        if ((slot->hintSeen & bit) == 0) {
+                            slot->hintSeen |= bit;
+                            if (g_currentSaveSlot->keyProgress[n - 0x17] == 0) {
+                                g_currentSaveSlot->keyProgress[n - 0x17] = 1;
+                            }
+                        }
+                    } else {
+                        bit = (s64) 1 << n;
+                        slot->hintSeen |= bit;
+                        g_currentSaveSlot->fuvObjectsShown &= ~bit;
+                        ToggleFuvObject(state, n);
+                    }
+                }
+                memset(g_currentSaveSlot->pendingUnlocks, 0, sizeof(g_currentSaveSlot->pendingUnlocks));
+                if (g_currentSaveSlot->clipNotice != 0) {
+                    state->phaseEntered = 3;
+                } else {
+                    return 0;
+                }
+            } else {
+                state->activePopupWidget->flags &= ~0x8000;
+            }
+        }
+        break;
+    case 3:
+        if (state->activePopupWidget == NULL) {
+            state->activePopupWidget = SetupHelpPopupWidget(16, 0, GetResourceSlot(9));
+            PlayUISound(0x182);
+            state->activePopupWidget->flags &= ~0x4000;
+        } else if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
+            if (result == 0) {
+                ReleasePadTriggerPopupRecord(state->activePopupWidget);
+                PlayUISound(0x181);
+                state->activePopupWidget = NULL;
+                g_currentSaveSlot->clipNotice = 0;
+                return 0;
+            }
+            state->activePopupWidget->flags &= ~0x8000;
+        }
+        break;
+    }
+    return -1;
 }

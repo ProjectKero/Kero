@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SaveSlotState.h"
+#include "game/WorldHubCourse.h"
 #include <dolphin/dvd.h>
 #include <dolphin/mtx.h>
 #include "game/GameState.h"
@@ -92,6 +93,6 @@ FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
 FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */
 s32 lbl_80262678[16];
 LevelTransitionParams g_levelTransitionParams; /* was u8 g_levelTransitionParams[0xAC] - see include/game/LevelTransitionParams.h */
-u8 lbl_802625C0[0xC];
+WorldHubCourse g_generatedCourse;
 ScreenFadeOverlay g_screenFadeOverlay;
 FadeState g_fadeState; /* was u8 g_fadeState[0x40] - see include/game/FadeState.h */

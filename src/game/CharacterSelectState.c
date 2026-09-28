@@ -122,7 +122,6 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
 /* see game/DrawableQuadSetters.c's own real definition */
 /* see game/sweep/sweep_800BA768.c - return type unconfirmed (M2C_UNK there), used here as void */
 /* real 3-arg signature confirmed via this call site only - no other known caller yet */
-extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration - the SAME "who just leveled up an unlock" descriptor game/ResultsStateExit.c's own lbl_8029C040 reads back after the round (that file's own comment already documents +0/+3's real bitfield roles from the READ side; this function is the WRITE side) */
 
 /**
  * @note Address: 0x80084370
@@ -166,8 +165,8 @@ extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration
  * attempts to CONFIRM the current pick. If the pick is locked (same +0x4E/
  * +0x5C gate as above), plays an error sound (0x17C) and returns -1
  * (stays). Otherwise: frees state->widget, then builds a real "pending
- * round setup" descriptor at the shared `lbl_802625C0` blob (the exact same
- * one game/ResultsStateExit.c's own lbl_8029C040 alias reads back after the
+ * round setup" descriptor at the shared `g_generatedCourse` blob (the exact same
+ * one game/ResultsStateExit.c's own g_activeCourse alias reads back after the
  * round to grant rewards) - byte 3's top 3 bits latch selectedIndex itself
  * (the "unlock group" ResultsStateExit.c's comment already documents from
  * the read side), then 4 loop iterations assign each of up to 4
@@ -179,7 +178,7 @@ extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration
  * CONFIRMS selectedIndex doubles as a course-group selector (0-4, one of
  * the 5 groups ResultsStateExit.c already names): it is the planet whose
  * name and description lbl_8016977C holds.
- * lbl_8029C040 is then pointed at this freshly-filled descriptor,
+ * g_activeCourse is then pointed at this freshly-filled descriptor,
  * several `g_levelTransitionParams` byte/word fields are zeroed, `[1]` and
  * `g_pendingStageIndex` both get the first opponent's own assigned course index,
  * `[0x94]/[0x95]` get a RANDOM (not selection-derived) pair from
@@ -208,6 +207,8 @@ extern u8 lbl_802625C0[0xC]; /* see game/DolphinRuntimeState.c's own declaration
  * NonMatching, not yet byte-diffed against retail.
  */
 s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
+    WorldHubCourse *course = &g_generatedCourse;
+
     if (state->unk2 == 0) {
         state->widget = AllocWidgetRecord(0x4A, 0x13C, 0xE, 5);
         if (state->widget != NULL) {
@@ -297,10 +298,10 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 s32 usedMask = 0;
                 s32 i;
 
-                lbl_802625C0[0] = g_levelTransitionParams.players[0].id;
-                lbl_802625C0[1] = (u8) -1;
-                lbl_802625C0[2] = 0;
-                lbl_802625C0[3] = (u8) ((lbl_802625C0[3] & ~0xE0) | ((state->targetIndex << 5) & 0xE0));
+                course->characterId = g_levelTransitionParams.players[0].id;
+                course->introMovie = -1;
+                course->requiredProgress = 0;
+                course->world = state->targetIndex;
 
                 /* CONFIRMED via real disasm: `draw` is reused BOTH as the
                  * bit-exclusion test AND as the assigned course offset -
@@ -315,11 +316,11 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                         bit = 1 << draw;
                     } while (usedMask & bit);
                     usedMask |= bit;
-                    lbl_802625C0[4 + i * 2] = (u8) (draw + ((s8) state->targetIndex * 4 + 8));
-                    lbl_802625C0[5 + i * 2] = (u8) (MTRandomSmall() % 6);
+                    course->holes[i].stage = draw + ((s8) state->targetIndex * 4 + 8);
+                    course->holes[i].mode = MTRandomSmall() % 6;
                 }
 
-                lbl_8029C040 = lbl_802625C0;
+                g_activeCourse = course;
                 g_levelTransitionParams.players[0].score = 0;
                 g_levelTransitionParams.players[0].unk9 = 0;
                 g_levelTransitionParams.players[0].unk1 = 0;
@@ -332,11 +333,11 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                 g_levelTransitionParams.players[3].score = 0;
                 g_levelTransitionParams.players[3].unk9 = 0;
                 g_levelTransitionParams.players[3].unk1 = 0;
-                g_levelTransitionParams.courseIndex = lbl_802625C0[4];
-                g_pendingStageIndex = lbl_802625C0[4];
-                g_levelTransitionParams.mode0 = lbl_80169560[lbl_802625C0[5]][0];
-                g_levelTransitionParams.mode1 = lbl_80169560[lbl_802625C0[5]][1];
-                ((u8 *) g_currentSaveSlot)[0x41] = 0;
+                g_levelTransitionParams.courseIndex = course->holes[0].stage;
+                g_pendingStageIndex = course->holes[0].stage;
+                g_levelTransitionParams.mode0 = lbl_80169560[course->holes[0].mode][0];
+                g_levelTransitionParams.mode1 = lbl_80169560[course->holes[0].mode][1];
+                g_currentSaveSlot->courseHole = 0;
             }
 
             PlayUISound(0x179);
