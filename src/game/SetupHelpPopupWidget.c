@@ -25,16 +25,17 @@
  * `resourceSlot` when given. A kind above 16 skips the switch and uses
  * whatever the locals hold; retail has no default case.
  *
- * NonMatching: the hint-list loops (kinds 10-13) keep their counters in
- * different registers, and retail computes the first-item flag with an
- * explicit `li 8; and` that ours folds into one rlwinm.
+ * NonMatching: in the hint-list loops (kinds 10-13) retail copies `i`'s
+ * starting 0 from `matched` and builds the table pointer straight into
+ * its loop register, so the loop registers are numbered differently.
  */
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
+    s32 matched;
     s32 boxX, boxY;
+    s32 lineCount;
     s32 recordCursor;
     u32 lineStateMask;
-    s32 lineCount;
     char **table;
     s32 i;
 
@@ -115,73 +116,65 @@ shared_b:
         recordCursor = 0;
         goto shared_loop;
     }
-    case 10: {
-        s32 matched = 0;
-
+    case 10:
+        matched = 0;
         table = lbl_80169D40;
         boxX = 0x7C;
         boxY = 0x50;
         for (i = 0; i < 0xA; i++) {
             if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << i)) {
-                AddPadTriggerPopupItem(node, i, *table, 8 & -(matched == 0));
+                AddPadTriggerPopupItem(node, i, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }
             table += 1;
         }
         node->style = 6;
         goto tail;
-    }
-    case 11: {
-        s32 matched = 0;
-
+    case 11:
+        matched = 0;
         table = lbl_80169D68;
         boxX = 0x7C;
         boxY = 0x50;
         for (i = 0; i < 0xA; i++) {
             s32 bit = i + 0xA;
             if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << bit)) {
-                AddPadTriggerPopupItem(node, bit, *table, 8 & -(matched == 0));
+                AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }
             table += 1;
         }
         node->style = 7;
         goto tail;
-    }
-    case 12: {
-        s32 matched = 0;
-
+    case 12:
+        matched = 0;
         table = lbl_80169D90;
         boxX = 0x7C;
         boxY = 0x80;
         for (i = 0; i < 6; i++) {
             s32 bit = i + 0x14;
             if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << bit)) {
-                AddPadTriggerPopupItem(node, bit, *table, 8 & -(matched == 0));
+                AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }
             table += 1;
         }
         node->style = 8;
         goto tail;
-    }
-    case 13: {
-        s32 matched = 0;
-
+    case 13:
+        matched = 0;
         table = lbl_80169DA8;
         boxX = 0x7C;
         boxY = 0x68;
         for (i = 0; i < 8; i++) {
             s32 bit = i + 0x1A;
             if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << bit)) {
-                AddPadTriggerPopupItem(node, bit, *table, 8 & -(matched == 0));
+                AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }
             table += 1;
         }
         node->style = 9;
         goto tail;
-    }
     case 14:
         boxX = 0x9C;
         boxY = 0xD0;

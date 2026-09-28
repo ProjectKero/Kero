@@ -75,7 +75,7 @@ void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s16 x, s16 y, s16
 void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);
 void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt);
 BOOL SetPadTriggerPopupItemFlags(PadTriggerPopupRecord *record, s32 index, u32 flagBits);
-s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, u8 flags);
+s32 AddPadTriggerPopupItem(PadTriggerPopupRecord *record, s32 id, char *text, s32 flags);
 void InitPadTriggerPopupRecord(PadTriggerPopupRecord *record, PadTriggerPopupCallback callback, s32 flags2, s32 dataSize);
 void ReleasePadTriggerPopupRecord(PadTriggerPopupRecord *record);
 PadTriggerPopupRecord *AllocPadTriggerPopupRecord(void);
