@@ -158,6 +158,11 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
     SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
 }
 
+/* The texture cache slot of `font`'s text texture. */
+static inline DrawItemList *GetFontTextureSlot(FontAtlasContext *font) {
+    return GetTextureCacheSlot(g_renderState.texBindingCache, font->textureId);
+}
+
 /* Scales `rect` about `pivot` by `k`. */
 static inline void ScaleFloatUvRect(FloatUvRect *rect, f32 *pivot, f32 k) {
     ScalePointAboutPivot(&rect->x0, pivot, k);
@@ -183,6 +188,9 @@ static inline void PlaceFloatUvRect(FloatUvRect *dst, FloatUvRect *src, f32 x, f
  * tinted. An occupied slot then shows its localized "Play Time" label
  * with an H:MM readout and its "Money" label with the amount; an empty one
  * shows the localized "NEW" label. `unused0` is never read.
+ *
+ * NonMatching: register numbering and scheduling only (the pivot's float
+ * registers, and the order of two loads before the DrawText calls).
  */
 static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s32 unused0, BOOL isSelected,
                             SaveSlotData *slot) {
@@ -238,7 +246,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
         s32 language = g_gameSettings.language;
         f32 labelY;
 
-        GetTextureCacheSlot(g_renderState.texBindingCache, font->textureId)->defaultChanColor.packed = 0xFFFFFFFF;
+        GetFontTextureSlot(font)->defaultChanColor.packed = 0xFFFFFFFF;
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         SetVtxAttr(0, 0xB, 1, 0, 1, 0);
