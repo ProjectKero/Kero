@@ -61,8 +61,12 @@ no include is needed.
   (e.g. several locals' initializations) makes the permuter try their
   orderings. With N ≤ ~5 it covers all N! orderings in about a minute and
   gives a definitive yes/no instead of hand-checking a few orderings.
-- **`PERM_LITERAL(...)`** targets an axis random mutation rarely hits,
-  such as a literal vs a named constant.
+- **`PERM_GENERAL(a, b, ...)`** tries each listed spelling in place, and
+  several in one expression multiply out: e.g. a hash's term order and
+  `* 2` vs `<< 1`, a literal vs a named constant, `-1` vs `0xFFFF`. Reach
+  for it whenever you'd otherwise script "compile every variant" by hand.
+  `PERM_INT(lo, hi)` tries an integer range; `PERM_RANDOMIZE(...)` limits
+  random mutation to one region. (There is no `PERM_LITERAL`.)
 
 ## Run sizing
 
