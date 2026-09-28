@@ -107,7 +107,8 @@ static inline void ZFree(void *ptr) {
  * The inlined ZMalloc gets the already-aligned size and aligns it again.
  *
  * NonMatching: the block pointer and ZMalloc's result trade registers
- * (r30/r31).
+ * (r30/r31), and retail builds the result in r3 and copies it where this
+ * build computes it in place (3 instructions).
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
     memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
@@ -124,11 +125,10 @@ void *Z_Realloc(void *ptr, s32 newSize) {
         if (result != NULL) {
             memcpy(result, ptr, block->size);
             ZFree(ptr);
-            return result;
+        } else {
+            OSReport("Z_Realloc: can't reallocate %dbytes to %dbytes\n", block->size, newAligned);
         }
-
-        OSReport("Z_Realloc: can't reallocate %dbytes to %dbytes\n", block->size, newAligned);
-        return NULL;
+        return result;
     } else {
         u32 needed;
         memblock_t *newBlock;
@@ -140,8 +140,8 @@ void *Z_Realloc(void *ptr, s32 newSize) {
         newBlock = (memblock_t *) ((u8 *) ptr + newAligned);
         newBlock->size = block->size - needed;
         block->size = needed;
-        newBlock->flag = 0;
         newBlock->id = 0;
+        newBlock->flag = 0;
         newBlock->prev = block;
         oldNext = block->next;
         newBlock->next = oldNext;
