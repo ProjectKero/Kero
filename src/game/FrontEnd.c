@@ -862,7 +862,6 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
 /**
  * @note Address: 0x8002420C
  * @note Size: 0x1E0
- * @note Match: 96.38% (fuzzy)
  *
  * Phase 8: the Options-menu-reachable "change language" screen - confirmed
  * via disasm to embed ANOTHER instance of the exact same
@@ -877,15 +876,7 @@ s32 UpdateSoundOptionsMenu(OptionsMenuState *menuState, PadSlot *pad, f32 elapse
  * transition (phase 2), then waits for it to finish before returning to
  * phase 7 (the shared idle/entry phase). The `initialized` field doubles as
  * the phase-8-local sub-state (0=first entry, 1=selecting, 2=applying);
- * dispatch on it is a 2-way `if (initialized==1) {...} if (initialized==2)
- * {...}`, not a `switch` - retail's own compiled form uses a single
- * `cmplwi`+`bne` to fall through into the hot case-1 body rather than a
- * 3-way branch chain.
- *
- * Remaining gap: the `mapped == GAME_LANGUAGE_ENGLISH || mapped ==
- * GAME_LANGUAGE_SPANISH` check and the phase tests compile with signed
- * `cmpwi` in retail vs unsigned `cmplwi` here (`s8 mapped` made it worse),
- * with matching differences in branch layout. */
+ * dispatch on it is an if/else-if chain with one shared `return -1`. */
 s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSeconds) {
     u8 codes[2] = {1, 2};
 
@@ -898,7 +889,7 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
 
     if (item->initialized == 1) {
         if (UpdateLanguageSelectMenu(pad, &item->languageMenu, elapsedSeconds) != 0) {
-            u8 mapped = codes[item->languageMenu.cursor];
+            s32 mapped = codes[item->languageMenu.cursor];
             if (mapped == GAME_LANGUAGE_ENGLISH || mapped == GAME_LANGUAGE_SPANISH) {
                 g_gameSettings.language = mapped;
             } else {
@@ -924,14 +915,11 @@ s32 UpdateLanguageSettingScreen(FrontEndState *item, PadSlot *pad, f32 elapsedSe
             SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
             item->initialized += 1;
         }
-        return -1;
-    }
-    if (item->initialized == 2) {
+    } else if (item->initialized == 2) {
         ConfigurePadRepeatState(1, 0xF, 0xA, 5);
         if (g_screenFadeOverlay.elapsed >= g_screenFadeOverlay.duration) {
             return FRONT_END_PHASE_ENTRY;
         }
-        return -1;
     }
     return -1;
 }
