@@ -142,7 +142,7 @@
       (lbl_8029D5F8..lbl_8029D640, 8 bytes apart - almost certainly
       human-player-entered name slots for local multiplayer). REAL
       CONNECTING CODE found (both still undecompiled asm, not yet ported):
-      `fn_80043EB4` (0x80043EB4, one of UpdateWorldHubState's own
+      `UpdateCourseSelectMovie` (0x80043EB4, one of UpdateWorldHubState's own
       per-frame substep handlers, `sWorldHubSubsteps[9]` - see this file's own
       "COURSE-SELECT" writeup below) reads `g_characterNameTable[GetLanguage()]
       [charIndex]` per roster row to build on-screen tournament-bracket

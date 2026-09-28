@@ -214,7 +214,7 @@ void DrawWorldHubCourseList(WorldHubState *state);
 s32 fn_800451CC(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Phases 9-11's substeps, not decompiled yet. */
-s32 fn_80043EB4(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 UpdateCourseSelectMovie(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 fn_80044F3C(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 fn_80044B74(WorldHubState *state, PadSlot *pad, f32 dt);
 

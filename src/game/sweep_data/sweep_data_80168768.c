@@ -971,11 +971,11 @@ char **lbl_8016977C[6] = {
  * being a costume difference, just wrong about WHY: the costume change is
  * a side effect of it being a rematch encounter, not an independent
  * palette-swap roster entry in its own right). Still not independently
- * traced against `fn_80043EB4`'s own full bracket-population logic (still
+ * traced against `UpdateCourseSelectMovie`'s own full bracket-population logic (still
  * raw asm) - a good next check if this table is revisited.
  *
  * REAL CONNECTING CODE (both sites still raw asm, not yet ported to C):
- *   - `fn_80043EB4` (0x80043EB4, phase 9 of UpdateWorldHubState's
+ *   - `UpdateCourseSelectMovie` (0x80043EB4, phase 9 of UpdateWorldHubState's
  *     per-frame substep table `sWorldHubSubsteps` - see
  *     sweep_data_80143640.c's own "COURSE-SELECT" writeup) reads
  *     `g_characterNameTable[GetLanguage()][charIndex]` (confirmed via

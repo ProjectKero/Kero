@@ -51,7 +51,9 @@ typedef struct SaveSlotData {
     s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
                 * fresh-slot creation; see game/ShopMenuGrid.c's own
                 * comment. */
-    u8 pad74[0x78 - 0x74];
+    u32 unk74 : 8;
+    u32 moviesSeen : 24; /* +0x74 - bit per world hub movie (WorldHubState.movieIndex)
+                          * already watched; START skips a watched one */
     u32 playSeconds; /* +0x78 - "seconds played"-style counter (see this
                 * struct's own top comment); confirmed as the real source of
                 * the save-slot-select screen's "Play Time" HH:MM readout by

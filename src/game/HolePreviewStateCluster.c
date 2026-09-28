@@ -253,12 +253,12 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         state->promptPhase += 1;
         break;
     case 2:
-        UpdateMovieState(state->movie);
+        UpdateMovieState(state->movie, dt);
         if (state->textWindow != NULL) {
             UpdateTextScrollTimer(state->textWindow, state->movie);
         }
 
-        if (state->movie->state != MOVIE_PLAYING) {
+        if (GetMovieState(state->movie) != MOVIE_PLAYING) {
             CloseMovie(state->movie);
             DestroyMovie(state->movie);
             if (state->textWindow != NULL) {

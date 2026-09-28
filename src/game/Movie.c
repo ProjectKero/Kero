@@ -49,9 +49,10 @@ void DrawMovieFrame(Movie *movie) {
  * While the movie is playing, follows the player: back to MOVIE_PREPARED
  * when it is preparing again, MOVIE_ENDED once it has played to the end,
  * paused or failed. Callers poll this once per frame and tear the movie
- * down as soon as it stops reporting MOVIE_PLAYING.
+ * down as soon as it stops reporting MOVIE_PLAYING. `dt` (the frame time
+ * every caller passes) is unused.
  */
-void UpdateMovieState(Movie *movie) {
+void UpdateMovieState(Movie *movie, f32 dt) {
     if (movie->state != MOVIE_PLAYING) {
         return;
     }

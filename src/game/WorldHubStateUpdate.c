@@ -43,7 +43,7 @@ static WorldHubSubstepFn sWorldHubSubsteps[12] = {
     UpdateCourseSelectPlanetTilt,
     UpdateCourseSelectSelection,
     fn_800451CC,
-    fn_80043EB4,
+    UpdateCourseSelectMovie,
     fn_80044F3C,
     fn_80044B74,
 };

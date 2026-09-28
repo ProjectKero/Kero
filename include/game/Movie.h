@@ -36,7 +36,12 @@ typedef struct Movie {
 void SetMovieDrawRect(Movie *movie, s32 x, s32 y, s32 width, s32 height);
 void MovieDrawDone(Movie *movie);
 void DrawMovieFrame(Movie *movie);
-void UpdateMovieState(Movie *movie);
+/* `movie`'s state, as the callers polling it read it. */
+static inline MovieState GetMovieState(Movie *movie) {
+    return movie->state;
+}
+
+void UpdateMovieState(Movie *movie, f32 dt);
 void CloseMovie(Movie *movie);
 void PlayMovie(Movie *movie);
 /* Opens the movie file `desc` names (closing any movie still open),

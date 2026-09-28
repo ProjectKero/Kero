@@ -184,7 +184,7 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         }
 
         if (state->movie != NULL) {
-            UpdateMovieState(state->movie);
+            UpdateMovieState(state->movie, 1.0f / 30.0f);
         }
 
         UpdateTypewriterText(state->typewriter, 1.0f / 30.0f);

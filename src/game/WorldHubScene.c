@@ -40,6 +40,9 @@
 #include "game/Message.h"
 #include "game/ResourceSlotTable.h"
 #include "game/GetLanguage.h"
+#include "game/UpdateTextScrollTimer.h"
+#include "game/Movie.h"
+#include "game/HeapFreeThunk.h"
 
 extern const f32 lbl_8029D384; /* 1.0f */
 extern const f32 lbl_8029D390; /* 0.0f */
@@ -66,6 +69,36 @@ extern const f32 lbl_8029D3D8; /* 2.0f */
  * WORLD_HUB_PLANET_SLOT + world. */
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
+
+/**
+ * @note Address: 0x80043EB4
+ * @note Size: 0xE8
+ *
+ * World hub phase 9: plays movie `movieIndex` with its subtitles. When it
+ * stops playing, or START is pressed on a movie already watched, closes
+ * it, frees the subtitles, marks the movie watched in the save slot and
+ * returns to the phase the hub came from.
+ */
+s32 UpdateCourseSelectMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
+    UpdateMovieState(state->movie, dt);
+    if (state->textWindow != NULL) {
+        UpdateTextScrollTimer(state->textWindow, state->movie);
+    }
+    if (((g_padStatus->trg & PAD_BUTTON_START) && (g_currentSaveSlot->moviesSeen & (1 << state->movieIndex))) ||
+        GetMovieState(state->movie) != MOVIE_PLAYING) {
+        CloseMovie(state->movie);
+        DestroyMovie(state->movie);
+        if (state->textWindow != NULL) {
+            HeapFreeThunk(state->textWindow);
+            state->textWindow = NULL;
+        }
+        g_currentSaveSlot->moviesSeen |= 1 << state->movieIndex;
+        state->field0x14F = 1;
+        state->movie = NULL;
+        return state->prevPhase;
+    }
+    return -1;
+}
 
 /**
  * @note Address: 0x80043F9C
