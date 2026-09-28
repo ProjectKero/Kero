@@ -11,7 +11,7 @@ import glob
 import os
 import re
 
-KEEP = {"ActorEventOpcode.h"}
+KEEP = set()
 
 
 def main():
