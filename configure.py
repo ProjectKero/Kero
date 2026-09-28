@@ -1594,7 +1594,7 @@ config.libs = [
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
             Object(Matching, "zlib/zcalloc.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
-            Object(NonMatching, "game/FadeState.c"),
+            Object(Matching, "game/FadeState.c"),
             Object(NonMatching, "game/InitRumbleChannelPattern.c"),  # m2c_sweep gap scan: rumble-channel hardcoded-pattern init - see file's own top comment. CORRECTED 2026-09-10: the "TRUE 100%" claim was never actually rawdiff-verified and was false (18 real diffs) - same false-claim class as fn_8013F718.c, found via a report.json audit of the whole cluster.
             Object(NonMatching, "game/DriveRumbleMotor.c"),  # m2c_sweep gap scan: per-frame pad-rumble motor driver (calls PADControlMotor) - see file's own top comment. CORRECTED 2026-09-10: false "TRUE 100%" claim (40 real diffs) - see fn_8013F764.c's own comment for the audit that found this whole cluster.
             Object(Matching, "game/fn_8013F894.c"),

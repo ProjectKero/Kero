@@ -20,11 +20,13 @@
 /**
  * @note Address: 0x8013F0F0
  * @note Size: 0x528
- * @note Match: 98.23% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Draws g_fadeState's textured wipe: a full-screen quad whose texture
  * coordinates are scaled, rotated by posAccum and offset along a circle,
- * so the texture zooms/spins in or out as the fade progresses.
+ * so the texture zooms/spins in or out as the fade progresses. Both
+ * coordinates take the matrix's x translation (m[3][0]); retail never
+ * reads m[3][1].
  */
 void DrawFadeState(FadeState *fadeState) {
     f32 t = fadeState->elapsed / fadeState->duration;
@@ -92,9 +94,9 @@ void DrawFadeState(FadeState *fadeState) {
     fn_80142080(rotate.m, -fadeState->posAccum);
 
     Mtx44Identity(translate.m);
-    translate.m[3][2] = 0.0f;
-    translate.m[3][1] = cy - 0.5f;
     translate.m[3][0] = -(cx - 0.5f);
+    translate.m[3][1] = cy - 0.5f;
+    translate.m[3][2] = 0.0f;
 
     Mtx44Identity(mtx.m);
     mtx.m[0][0] = mtx.m[1][1] = 1.0f / scale;
@@ -110,10 +112,11 @@ void DrawFadeState(FadeState *fadeState) {
     uv[3][0] = -0.5f;
     uv[3][1] = 0.5f;
     for (i = 0; i < 4; i++) {
-        f32 x = uv[i][0];
-        f32 y = uv[i][1];
-        uv[i][0] = 0.5f + (mtx.m[3][0] + (x * mtx.m[0][0] + y * mtx.m[1][0]));
-        uv[i][1] = 0.5f + (mtx.m[3][0] + (x * mtx.m[0][1] + y * mtx.m[1][1]));
+        f32 *p = uv[i];
+        f32 x = p[0];
+        f32 y = p[1];
+        p[0] = 0.5f + (mtx.m[3][0] + (x * mtx.m[0][0] + y * mtx.m[1][0]));
+        p[1] = 0.5f + (mtx.m[3][0] + (x * mtx.m[0][1] + y * mtx.m[1][1]));
     }
 
     GetViewportRect(viewportRect);
