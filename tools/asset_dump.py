@@ -10,8 +10,12 @@ Audio: every .adp stream (Nintendo DVD-streaming ADPCM, 32-byte blocks of
 two predictor/shift headers + 28 bytes of 4-bit stereo samples) is decoded
 to a 48 kHz stereo WAV under build/assets/wav/.
 
+Text: every .db file's script-section strings (ASCII and Shift-JIS) to
+build/assets/text/<file>.txt.
+
 usage: python tools/asset_dump.py textures [name ...]
        python tools/asset_dump.py audio [name ...]
+       python tools/asset_dump.py text [name ...]
 """
 import os
 import struct
@@ -224,10 +228,52 @@ def audio(names):
         print('%-24s %6.1f s' % (f, secs))
 
 
+def text_runs(data, min_len=4):
+    """(offset, text) for every NUL-terminated run that decodes as cp932
+    (Shift-JIS, which includes ASCII) and holds at least one letter."""
+    runs = []
+    start = 0
+    while start < len(data):
+        end = data.find(b'\0', start)
+        if end < 0:
+            end = len(data)
+        chunk = data[start:end]
+        if len(chunk) >= min_len:
+            try:
+                s = chunk.decode('cp932')
+            except UnicodeDecodeError:
+                s = None
+            # Half-width katakana (U+FF61-FF9F) is what float bytes decode
+            # as; the game's text uses ASCII and full-width Japanese.
+            if s and s.isprintable() and not any(0xFF61 <= ord(c) <= 0xFF9F for c in s) and \
+                    sum(1 for c in s if c.isalpha()) >= 3 and \
+                    sum(1 for c in s if c.isalnum() or c in " .,!?'-:%" or ord(c) > 0x7F) >= len(s) * 3 // 4:
+                runs.append((start, s.replace('\r', '\\r').replace('\n', '\\n')))
+        start = end + 1
+    return runs
+
+
+def text(names):
+    """Every .db file's script-section strings (dialogue, labels) to build/assets/text/."""
+    out_dir = os.path.join(ASSETS, 'text')
+    os.makedirs(out_dir, exist_ok=True)
+    for f in sorted(os.listdir(ASSETS)):
+        if not f.endswith('.db.bin') or (names and f[:-7] not in names):
+            continue
+        data = open(os.path.join(ASSETS, f), 'rb').read()
+        off, size = struct.unpack_from('>II', data, 0x30)
+        runs = text_runs(data[off:off + size])
+        with open(os.path.join(out_dir, f[:-7] + '.txt'), 'w', encoding='utf-8') as out:
+            for pos, s in runs:
+                out.write('%06x  %s\n' % (off + pos, s))
+        print('%-20s %5d strings' % (f[:-7], len(runs)))
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('textures', 'audio'):
+    commands = {'textures': textures, 'audio': audio, 'text': text}
+    if len(sys.argv) < 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
-    (textures if sys.argv[1] == 'textures' else audio)(sys.argv[2:])
+    commands[sys.argv[1]](sys.argv[2:])
 
 
 if __name__ == '__main__':
