@@ -95,7 +95,7 @@ void FlushChannelState(void) {
     RenderState *rs = &g_renderState;
     u32 dirty;
     AlignedMtx44 mtx;
-    s32 flags;
+    u32 flags;
     u32 chanFlags;
     s32 i;
 
@@ -308,31 +308,32 @@ void FlushChannelState(void) {
         if (flags & RENDER_DIRTY_Z_TEXTURE) {
             GXSetZTexture(rs->zTexFmt, rs->zTexOp, rs->zTexBias);
         }
-        flags = rs->pendingRenderFlags & 0x3C000000;
-        if (flags != 0) {
-            TevSwapModeRecord *p = rs->tevSwapTables;
+        {
+            u32 swapMask = flags & 0x3C000000;
 
-            for (i = 0; flags != 0 && i < 4; i++) {
-                u32 bit = RENDER_DIRTY_TEV_SWAP0 << i;
+            if (swapMask != 0) {
+                for (i = 0; i < 4 && swapMask != 0; i++) {
+                    u32 bit = RENDER_DIRTY_TEV_SWAP0 << i;
 
-                if (flags & bit) {
-                    GXSetTevSwapModeTable(i, p->red, p->green, p->blue, p->alpha);
-                    flags &= ~bit;
+                    if (swapMask & bit) {
+                        GXSetTevSwapModeTable(i, rs->tevSwapTables[i].red, rs->tevSwapTables[i].green,
+                                              rs->tevSwapTables[i].blue, rs->tevSwapTables[i].alpha);
+                        swapMask &= ~bit;
+                    }
                 }
-                p += 1;
             }
         }
-        flags = (rs->pendingRenderFlags & 0x03C00000) >> 0x16;
-        if (flags != 0) {
-            IndTexOrderRecord *p = rs->indTexOrder;
+        {
+            u32 orderMask = (flags & 0x03C00000) >> 0x16;
 
-            for (i = 0; flags != 0 && i < 4; i++) {
-                if (flags & 1) {
-                    GXSetIndTexOrder(i, p->texCoord, p->texMap);
-                    GXSetIndTexCoordScale(i, p->sScale, p->tScale);
+            if (orderMask != 0) {
+                for (i = 0; i < 4 && orderMask != 0; i++) {
+                    if (orderMask & 1) {
+                        GXSetIndTexOrder(i, rs->indTexOrder[i].texCoord, rs->indTexOrder[i].texMap);
+                        GXSetIndTexCoordScale(i, rs->indTexOrder[i].sScale, rs->indTexOrder[i].tScale);
+                    }
+                    orderMask >>= 1;
                 }
-                flags >>= 1U;
-                p += 1;
             }
         }
         rs->pendingRenderFlags = 0;
@@ -348,7 +349,7 @@ void FlushChannelState(void) {
             TexCoordGenRecord *p = rs->texGens;
             s32 count = rs->numTexGens;
 
-            for (i = 0; texGenMask != 0 && i < count; i++) {
+            for (i = 0; i < count && texGenMask != 0; i++) {
                 u32 bit = 1 << i;
 
                 if (texGenMask & bit) {
