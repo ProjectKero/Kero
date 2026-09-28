@@ -1602,7 +1602,7 @@ config.libs = [
             Object(Matching, "game/SetIndirectWord.c"),
             Object(Matching, "game/fn_8013FC1C.c"),
             Object(Matching, "game/InitPadRumbleChannelTable.c"),
-            Object(NonMatching, "game/ScreenFade.c"),  # one retail TU: the screen-fade overlay functions share one .sdata2 pool
+            Object(Matching, "game/ScreenFade.c"),
             Object(Matching, "game/GetReflectionAngle.c"),
             Object(Matching, "game/ArcSinPoly.c"),
             Object(NonMatching, "game/Atan2Poly.c"),
