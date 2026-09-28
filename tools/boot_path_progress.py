@@ -1,7 +1,7 @@
 """Progress toward the boot-to-title goal: how much of the code that runs
 between power-on and the title screen's first frame matches retail.
 
-usage: python tools/boot_path_progress.py [report.json ...] [--list]
+usage: python tools/boot_path_progress.py [report.json ...] [--list] [--stage=title|menus|hub|level]
 
 The function set is everything reachable by direct calls (`bl`) in
 retail's disassembly (build/GKREB2/asm) from main, the front end's init
@@ -11,6 +11,13 @@ runs, but it is fixed, so scores from different commits compare. Each
 report is scored by function address, so renames don't matter:
   matched  - bytes in functions at 100%
   fuzzy    - size-weighted fuzzy match
+
+--stage widens the seed set step by step (each includes the previous):
+  title - boot to the title screen (the default)
+  menus - plus the rest of the front end (main menu, options, language,
+          save-slot select, logo)
+  hub   - plus the save screen and the world hub
+  level - plus the Champion level state
 """
 import collections
 import glob
@@ -24,8 +31,28 @@ SEEDS = [
     'DvdDriveStatusThreadMain', 'CardWorkerThreadMain',
 ]
 
+STAGES = [
+    ('title', []),
+    ('menus', ['UpdateMainMenuState', 'UpdateSoundOptionsMenu', 'FrontEndAwaitSaveSlotSelectLoad',
+               'UpdateLanguageSettingScreen', 'FrontEndIdle', 'ExitFrontEndState',
+               'InitSaveSlotSelectState', 'UpdateSaveSlotSelectState', 'ExitSaveSlotSelectState',
+               'InitLogoState', 'UpdateLogoState', 'ExitLogoState']),
+    ('hub', ['InitSaveScreenState', 'UpdateSaveScreenState', 'ExitSaveScreenState',
+             'InitWorldHubState', 'UpdateWorldHubState', 'ExitWorldHubState']),
+    ('level', ['InitLevelState', 'UpdateLevelState', 'ExitLevelState']),
+]
 
-def boot_path_addresses():
+
+def stage_seeds(stage):
+    seeds = []
+    for name, extra in STAGES:
+        seeds += extra
+        if name == stage:
+            return seeds
+    sys.exit('unknown stage %r (choose from %s)' % (stage, ', '.join(n for n, _ in STAGES)))
+
+
+def boot_path_addresses(extra_seeds=()):
     calls = collections.defaultdict(set)
     addr = {}
     cur = None
@@ -48,7 +75,7 @@ def boot_path_addresses():
             if m:
                 calls[cur].add(m.group(1))
     seen = set()
-    stack = list(SEEDS)
+    stack = list(SEEDS) + list(extra_seeds)
     while stack:
         f = stack.pop()
         if f in seen:
@@ -83,7 +110,9 @@ def score(report_path, addresses):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     reports = args or ['build/GKREB2/report.json']
-    addresses = boot_path_addresses()
+    stage = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--stage=')), 'title')
+    addresses = boot_path_addresses(stage_seeds(stage))
+    print('stage: %s' % stage)
     first = None
     for path in reports:
         total, matched, fuzzy, n100, n, rows = score(path, addresses)
