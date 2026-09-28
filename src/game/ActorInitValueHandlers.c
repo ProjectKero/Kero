@@ -540,7 +540,7 @@
 #include "game/OpClearWeightedRollTables.h"
 
 
-void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack) = {
+ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpInitOwnerHandleAndForwardResolvedOffset, /* 0 */
     SetResultToSmallRandom, /* 1 */
     OpTestBitFlagInRecordArray1, /* 2 */

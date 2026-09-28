@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
+#include "game/ActorEventOpcode.h"
 
 /* Real struct confirmed via ground-truth disasm of the dispatch function
  * UpdateActorEventRecords (0x80134E70, now landed as real C - see
@@ -152,6 +153,12 @@ typedef struct ActorEventRecord {
                            * per-call base at argSlots[argSlotIndex]); real length unconfirmed,
                            * sized here only to fill out the record's real 0x42C stride. */
 } ActorEventRecord;
+
+/* An event-code handler; `stack` points at the record's current argSlot. */
+typedef void (*ActorEventHandler)(ActorEventRecord *record, void *stack);
+
+extern ActorEventHandler g_actorEventLowOpcodeTable[56];          /* codes below ACTOR_OP_BASE */
+extern ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT]; /* code - ACTOR_OP_BASE */
 
 typedef struct ActorEventHandlePair {
     void *a;

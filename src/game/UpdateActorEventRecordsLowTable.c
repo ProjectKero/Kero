@@ -126,7 +126,7 @@
 #include "game/OpXorAssignIndirect.h"
 
 
-void (*g_actorEventLowOpcodeTable[56])(ActorEventRecord *record, void *stack) = {
+ActorEventHandler g_actorEventLowOpcodeTable[56] = {
     Nop_8013615C,                                     /* 0 */
     OpAddAlt,                                         /* 1 */
     OpMultiply,                                       /* 2 */

@@ -11,6 +11,9 @@
  * enumerates). Only entries currently tracked in the mapping file appear
  * here (508 of the table's real 508 slots as of generation
  * time) - still-unclaimed slots simply don't have a constant yet. */
+#define ACTOR_OP_BASE 0x100 /* codes below this use the 56-entry low table */
+#define ACTOR_OP_COUNT 508  /* entries in g_actorEventOpcodeTable */
+
 typedef enum ActorEventOpcode {
     ACTOR_OP_INIT_OWNER_HANDLE_AND_FORWARD_RESOLVED_OFFSET = 0x100 + 0,
     ACTOR_OP_SET_RESULT_TO_SMALL_RANDOM = 0x100 + 1,

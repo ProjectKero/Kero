@@ -88,6 +88,9 @@ def render_header(entries: dict, configure_text: str) -> str:
     lines.append(" * enumerates). Only entries currently tracked in the mapping file appear")
     lines.append(f" * here ({len(entries)} of the table's real 508 slots as of generation")
     lines.append(" * time) - still-unclaimed slots simply don't have a constant yet. */")
+    lines.append("#define ACTOR_OP_BASE 0x100 /* codes below this use the 56-entry low table */")
+    lines.append("#define ACTOR_OP_COUNT 508  /* entries in g_actorEventOpcodeTable */")
+    lines.append("")
     lines.append("typedef enum ActorEventOpcode {")
     # Collisions can happen two ways: the literal same handler installed at
     # multiple table indices (e.g. a shared no-op stub), OR two DIFFERENT

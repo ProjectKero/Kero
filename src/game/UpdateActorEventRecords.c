@@ -3,8 +3,6 @@
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/PadTriggerPopup.h"
 
-extern void (*g_actorEventLowOpcodeTable[])(ActorEventRecord *record, void *stack);
-extern void (*g_actorEventOpcodeTable[])(ActorEventRecord *record, void *stack);
 
 
 /**
@@ -95,11 +93,11 @@ s32 UpdateActorEventRecords(void *owner) {
         while (record->flags1 == 0) {
             s16 code = record->codes[record->codeIndex];
 
-            if (code < 0x100) {
-                void (*handler)(ActorEventRecord *, void *) = g_actorEventLowOpcodeTable[code];
+            if (code < ACTOR_OP_BASE) {
+                ActorEventHandler handler = g_actorEventLowOpcodeTable[code];
                 handler(record, g_actorEventLowOpcodeTable);
             } else {
-                g_actorEventOpcodeTable[code - 0x100](record, &record->argSlots[record->argSlotIndex]);
+                g_actorEventOpcodeTable[code - ACTOR_OP_BASE](record, &record->argSlots[record->argSlotIndex]);
             }
             record->codeIndex += 1;
         }
