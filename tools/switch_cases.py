@@ -8,7 +8,9 @@ disassembly and compared with ours.
 
 usage: python tools/switch_cases.py <asm.s> <function> [lo] [hi] [reg]
   asm.s  a dtk .s file (build/GKREB2/asm/...)
-  lo/hi  value range to try (default 0..0x200), reg default r3
+  lo/hi  value range to try (default 0..0x200)
+  reg    the switched register (default: the one the function's first
+         cmpwi/cmplwi compares)
 """
 import re
 import sys
@@ -81,8 +83,15 @@ def main():
     path, func = sys.argv[1], sys.argv[2]
     lo = int(sys.argv[3], 0) if len(sys.argv) > 3 else 0
     hi = int(sys.argv[4], 0) if len(sys.argv) > 4 else 0x200
-    reg = sys.argv[5] if len(sys.argv) > 5 else 'r3'
     ins, labels = load(path, func)
+    if not ins:
+        sys.exit('%s not found in %s' % (func, path))
+    compares = [ops.split(',')[0].strip() for _, mn, ops in ins if mn in ('cmpwi', 'cmplwi')]
+    if not compares:
+        sys.exit('%s has no cmpwi/cmplwi compare tree' % func)
+    reg = sys.argv[5] if len(sys.argv) > 5 else compares[0]
+    if reg not in compares:
+        sys.exit('%s never compares %s (it compares %s)' % (func, reg, ', '.join(sorted(set(compares)))))
     groups = {}
     for v in range(lo, hi):
         groups.setdefault(run(ins, labels, v, reg), []).append(v)
@@ -91,7 +100,7 @@ def main():
         if target == default:
             continue
         print(target, ' '.join(hex(v) for v in vals))
-    print('default ->', default)
+    print('default ->', default, '(switch on %s)' % reg)
 
 
 if __name__ == '__main__':
