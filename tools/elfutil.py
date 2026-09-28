@@ -871,6 +871,45 @@ def raw_bytes_match(target_path: str, base_path: str, symbol: str):
     return len(diffs) == 0 and len(t) == len(b), diffs
 
 
+def register_only_diff(target_path: str, base_path: str, symbol: str):
+    """Classifies how `symbol` differs between two objects, for the "register
+    numbering only" NonMatching note. Disassembles both copies with capstone
+    and compares them instruction by instruction with every GPR/FPR number
+    replaced by `R`. Relocated immediates are zero in both .o files, so they
+    compare equal; use rawdiff to check the relocation targets.
+    Returns (verdict, mismatches) where verdict is "identical",
+    "register-only", "size" (different instruction counts) or "structural",
+    and mismatches is [(offset, target_text, base_text), ...] for the
+    normalized lines that differ."""
+    import re
+    import capstone
+
+    md = capstone.Cs(
+        capstone.CS_ARCH_PPC,
+        capstone.CS_MODE_BIG_ENDIAN | capstone.CS_MODE_32 | capstone.CS_MODE_PS | capstone.CS_MODE_BOOKE,
+    )
+
+    def lines(path):
+        chunk = raw_symbol_bytes(path, symbol)[0]
+        out = []
+        for i in range(0, len(chunk) - 3, 4):
+            insns = list(md.disasm(chunk[i : i + 4], i))
+            out.append(f"{insns[0].mnemonic} {insns[0].op_str}" if insns else chunk[i : i + 4].hex())
+        return chunk, out
+
+    t_bytes, t_lines = lines(target_path)
+    b_bytes, b_lines = lines(base_path)
+    if t_bytes == b_bytes:
+        return "identical", []
+    norm = lambda text: re.sub(r"\b[rf]\d+\b", "R", text)
+    mismatches = [
+        (i * 4, t, b) for i, (t, b) in enumerate(zip(t_lines, b_lines)) if norm(t) != norm(b)
+    ]
+    if len(t_lines) != len(b_lines):
+        return "size", mismatches
+    return ("structural" if mismatches else "register-only"), mismatches
+
+
 def diff_symbol(target_path: str, base_path: str, symbol: str, full: bool = False):
     """Diffs `symbol` between target_path (real game object) and base_path (our
     compiled object) using objdiff-cli. Prints a side-by-side instruction diff
@@ -1636,6 +1675,7 @@ def _print_help():
         ("diff",       "<target.o> <base.o> <symbol> [--full]", "objdiff-cli instruction diff + rawdiff cross-check note"),
         ("rawdiff",    "<target.o> <base.o> <symbol>",      "ground-truth byte comparison, bypasses objdiff-cli"),
         ("objcmp",     "<unit> | <target.o> <base.o>",      "rawdiff every function in an object, code vs relocation-name-only"),
+        ("regonly",    "<unit> [symbol...] | <target.o> <base.o> [symbol...]", "is a function's diff register numbering only? (capstone, registers normalized)"),
         ("disasm",     "<path.dol> <text_addr> <text_off> <addr> <size>", "capstone-v6 word-by-word PPC disasm of a DOL region"),
         ("callers",    "<path.dol> <text_addr> <text_off> <text_size> <target>", "every 'bl' targeting <target> in a .text region"),
         ("refs",       "<path.dol> <text_addr> <text_off> <text_size> <target>", "D-form small-data loads/stores of <target> (who reads/writes this global)"),
@@ -1697,6 +1737,29 @@ if __name__ == "__main__":
         target_path, base_path, symbol = args
         target_path, base_path = _fix_target_base_order(target_path, base_path)
         diff_symbol(target_path, base_path, symbol, full=full)
+    elif cmd == "regonly":
+        # regonly game/Foo [symbol]  (or: regonly <target.o> <base.o> [symbol])
+        args = sys.argv[2:]
+        if args and args[0].endswith(".o"):
+            target_path, base_path = _fix_target_base_order(args[0], args[1])
+            args = args[2:]
+        else:
+            unit = args[0].removesuffix(".c").removeprefix("src/")
+            target_path = f"build/GKREB2/obj/{unit}.o"
+            base_path = f"build/GKREB2/src/{unit}.o"
+            args = args[1:]
+        if args:
+            names = args
+        else:
+            names = [n for n, v, size, info, shndx, sec in list_symbols(target_path) if info & 0xF == 2 and size]
+        for name in names:
+            verdict, mismatches = register_only_diff(target_path, base_path, name)
+            if verdict == "identical" and not args:
+                continue
+            print(f"{name}: {verdict}" + (f" ({len(mismatches)} lines)" if mismatches else ""))
+            if args:
+                for off, t, b in mismatches[:40]:
+                    print(f"  +0x{off:x}: {t:<32} | {b}")
     elif cmd == "rawdiff":
         target_path, base_path, symbol = sys.argv[2:5]
         target_path, base_path = _fix_target_base_order(target_path, base_path)
