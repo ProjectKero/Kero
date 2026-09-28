@@ -324,9 +324,10 @@ void FlushChannelState(void) {
             }
         }
         {
-            u32 orderMask = (flags & 0x03C00000) >> 0x16;
+            u32 orderMask = flags & 0x03C00000;
 
             if (orderMask != 0) {
+                orderMask >>= 0x16;
                 for (i = 0; i < 4 && orderMask != 0; i++) {
                     if (orderMask & 1) {
                         GXSetIndTexOrder(i, rs->indTexOrder[i].texCoord, rs->indTexOrder[i].texMap);
@@ -370,14 +371,14 @@ void FlushChannelState(void) {
         u32 indStageMask = rs->indStageMask;
 
         if (indStageMask != rs->appliedIndStageMask) {
-            u8 count = 0;
+            s32 count = 0;
 
             rs->appliedIndStageMask = indStageMask;
             while (indStageMask != 0) {
                 if (indStageMask & 1) {
                     count += 1;
                 }
-                indStageMask = (u8) (indStageMask >> 1U);
+                indStageMask >>= 1;
             }
             rs->numIndStages = count;
             GXSetNumIndStages(count);
@@ -536,24 +537,24 @@ void FlushChannelState(void) {
 
         for (i = 0; slotMask != 0 && i < 8; i++) {
             if ((slotMask & 1) && rec->dirtyMask != 0) {
-                u32 attrMask = rec->enableMask;
+                s32 attrMask = rec->enableMask;
+                VtxAttrRecord *attr = rec->attrs;
                 s32 va;
 
                 GXClearVtxDesc();
                 for (va = 9; attrMask != 0 && va <= 0x14; va++) {
-                    VtxAttrRecord *attr = &rec->attrs[va - 9];
-
                     if (attrMask & 1) {
                         GXSetVtxDesc(va, attr->type);
                         if (attr->type != 0) {
                             GXSetVtxAttrFmt(i, va, attr->compCnt, attr->compType, attr->frac);
                         }
                     }
-                    attrMask = (u16) (attrMask >> 1);
+                    attrMask >>= 1;
+                    attr += 1;
                 }
                 rec->dirtyMask = 0;
             }
-            slotMask = (u8) (slotMask >> 1);
+            slotMask >>= 1;
             rec += 1;
         }
         rs->vtxDescDirtyMask = 0;
