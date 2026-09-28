@@ -37,7 +37,7 @@
  * out-of-scope pass - not independently re-verified/fixed there.
  */
 typedef struct CollisionNode {
-    /* +0x00 */ struct CollisionNode *anchor; /* its position offsets this node's own (QueueCallbackNodeDraw); may be NULL */
+    /* +0x00 */ struct CollisionNode *parent; /* owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
     /* +0x04 */ struct CollisionNode *next; /* sibling/walk-next link - CollectAabbNodesAlongClippedSegment (walks arg1 via +4),
                                               * QueryCollisionTreeRange (octree sibling chain) */
     /* +0x08 */ struct CollisionNode *child; /* first-child link for a "branch" tree node -
@@ -53,7 +53,9 @@ typedef struct CollisionNode {
                                 * `== 2` for "branch" (child list is valid); MergeAabbTreeRecursive
                                 * dispatches the fuller {2,3,8} set */
     /* +0x17 */ u8 unk17; /* unconfirmed pad */
-    /* +0x18 */ u8 unk18[4]; /* unconfirmed */
+    /* +0x18 */ s16 eventIndex; /* actor-event script index, negative for none (COLLISION_NODE_FLAG_HAS_EVENT) */
+    /* +0x1a */ u16 renderSlot : 10; /* 1-based g_renderSlotHandleTable slot (LoadPoolNodeTree) */
+    /* +0x1a */ u16 drawKind : 6; /* selects the node's draw callbacks (DrawModelNodes, DrawDepthSortedDraws) */
     /* +0x1c */ struct CollisionNode *resultNext; /* result-list splice link, DISTINCT from `next` above -
                                                     * FindNearestSteppableNodeY/ResolveActorSweepCollision/CollectAabbNodesAlongClippedSegment/QueryCollisionTreeRange all
                                                     * walk/write a query RESULT list through this field
@@ -90,6 +92,7 @@ typedef struct CollisionNode {
 #define COLLISION_NODE_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
 #define COLLISION_NODE_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
                                                   * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
+#define COLLISION_NODE_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in FinishHitReaction */
 #define COLLISION_NODE_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
 
 #endif

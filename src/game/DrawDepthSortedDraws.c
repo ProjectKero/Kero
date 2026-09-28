@@ -54,7 +54,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             SetChannelMtx(0, view->modelMtx.m);
         }
         if (draw->vertices != NULL) {
-            lbl_8029BDB0[(draw->owner->unk18[3] & 0x3F) * 2 + ((((DrawItemHeader *) draw->item)->kind >> 3) & 1)](
+            lbl_8029BDB0[draw->owner->drawKind * 2 + ((((DrawItemHeader *) draw->item)->kind >> 3) & 1)](
                 *(void **) (extra + 0xD0), draw->item, draw->vertices);
         } else if (!(((DrawItemHeader *) draw->item)->kind & 8)) {
             DrawShapePrimitive(draw->owner, draw->item);
@@ -75,10 +75,10 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         }
         node = draw->owner;
         if (node->flags & 0x04000000) {
-            lbl_8024FCA0[(node->unk18[3] & 0x3F) * 2 + ((((DrawItemHeader *) draw->item)->kind >> 3) & 1)](
+            lbl_8024FCA0[node->drawKind * 2 + ((((DrawItemHeader *) draw->item)->kind >> 3) & 1)](
                 node, draw->item, draw->vertices);
         } else {
-            lbl_8024FBD0[(node->unk18[3] & 0x3F) * 2 + ((((DrawItemHeader *) draw->item)->kind >> 3) & 1)](node,
+            lbl_8024FBD0[node->drawKind * 2 + ((((DrawItemHeader *) draw->item)->kind >> 3) & 1)](node,
                                                                                                        draw->item);
         }
         break;

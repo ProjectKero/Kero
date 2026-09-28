@@ -9,7 +9,7 @@
 #include "game/AppendTableEntry8.h"
 #include "game/DrawItemListSetup.h"
 #include "game/TexObjCache.h"
-#include "game/fn_800A1878.h"
+#include "game/LoadPoolNodeTree.h"
 #include "game/fn_80134BC4.h"
 #include "game/StopAmbientTrack.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
@@ -76,10 +76,9 @@
  *    for the full breakdown of each one (poolNodeInitRecord/shapeRecord/
  *    indexFixupRecord/texCacheRecord/eventScriptBlob). This function
  *    parses every one of them:
- *    a) poolNodeInitRecord{Count,Offset,Extra}, plus the shapeTable
- *       generation bias, forwarded to the still-undecompiled
- *       fn_800A1878 to build scene->poolNodeListHead (or NULL if
- *       the count is 0).
+ *    a) poolNodeInitRecord{Count,Offset,Size}, plus the shapeTable
+ *       count as the shape-index bias, forwarded to LoadPoolNodeTree to
+ *       build scene->poolNodeListHead (or NULL if the count is 0).
  *    b) indexFixupRecord{Count,Offset}: walks `count` raw records via the
  *       AppendTextureCacheEntry(scene->texBindingCache, record) -
  *       the EXACT same call shape game/ParseResourceBlobAndComputeBounds.c's
@@ -135,7 +134,7 @@
  * assumes a leaf-of-the-gap function takes 0 args when nothing ELSE in
  * the same .s file defines them - not evidence of a real 0-arg call, see
  * this project's own repeatedly-confirmed "dead-argument-forwarding"
- * gotcha), and it under-counted fn_800A1878's own real call to 5
+ * gotcha), and it under-counted LoadPoolNodeTree's own real call to 5
  * arguments (dropping the `count` value, since m2c's window for "still
  * live before this call" heuristic didn't credit a register loaded
  * several instructions earlier for an unrelated null-check and then
@@ -208,10 +207,10 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
     memcpy(ch, raw, 0x3C0);
 
     if (ch->poolNodeInitRecordCount != 0) {
-        scene->poolNodeListHead = fn_800A1878(scene->actorPool, 0,
+        scene->poolNodeListHead = LoadPoolNodeTree(scene->actorPool, NULL,
             ch->poolNodeInitRecordCount,
-            (u8 *) raw + ch->poolNodeInitRecordOffset,
-            ch->poolNodeInitRecordExtra, shapeTableGeneration);
+            (PoolNodeInitRecord *) ((u8 *) raw + ch->poolNodeInitRecordOffset),
+            ch->poolNodeInitRecordSize, shapeTableGeneration);
     } else {
         scene->poolNodeListHead = NULL;
     }

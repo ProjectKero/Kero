@@ -74,7 +74,7 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/PadTriggerPopup.h"
-#include "game/fn_80128568.h"
+#include "game/DrawModelNodes.h"
 #include "game/SetChannelMtx.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/fn_8013F894.h"
@@ -765,7 +765,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * bytes read back as one `s32` and passed to `DrawChampionTrailMarkerDecal` (else -1 is
  * passed when `ctx+0x450` isn't past 0). The viewport/camera-billboard
  * glue (`GetViewportRect`/`GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/
- * `DrawDebugHighlightRect`/`fn_80128568`/`SetViewportRect`) is real-call-order
+ * `DrawDebugHighlightRect`/`DrawShapeNodeUnculled`/`SetViewportRect`) is real-call-order
  * confirmed but its exact geometric purpose (a camera-relative UI
  * billboard rect, going by the scene `+0xC`/`+0x4C` fields it
  * reads) is not. Of that group, `InverseAffineMtx44` is now confirmed (via real
@@ -1146,8 +1146,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
                     SetViewportRect(billboardViewport, 0);
-                    fn_80128568(g_scene->activeView, cameraTarget,
-                        (s32) g_scene->shapeTable, 0);
+                    DrawShapeNodeUnculled(g_scene->activeView, cameraTarget, g_scene->shapeTable, NULL);
                     SetViewportRect(savedViewport, 0);
                 }
             }

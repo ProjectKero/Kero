@@ -11,11 +11,11 @@
  * @note Match: 100.00% (fuzzy)
  *
  * For a callback-drawn node (treeState 10): if its box, placed at its
- * position (plus its anchor's), is at least partly in view, queues
+ * position (plus its parent's), is at least partly in view, queues
  * fn_80052168 as its depth-sorted draw at the view depth of its position.
  */
 void QueueCallbackNodeDraw(SceneView *view, CollisionNode *node) {
-    CollisionNode *anchor = node->anchor;
+    CollisionNode *parent = node->parent;
     Vec viewPos;
     Vec corners[8];
     s32 i;
@@ -50,9 +50,9 @@ void QueueCallbackNodeDraw(SceneView *view, CollisionNode *node) {
     for (i = 0; i < 8; i++) {
         AddVecInPlace(&corners[i], &node->pos);
     }
-    if (anchor != NULL) {
+    if (parent != NULL) {
         for (i = 0; i < 8; i++) {
-            AddVecInPlace(&corners[i], &anchor->pos);
+            AddVecInPlace(&corners[i], &parent->pos);
         }
     }
     if (fn_8012C874(&corners[0].x, 6, view->planes) != -1) {

@@ -133,10 +133,10 @@ typedef struct CourseZoneRecord {
  * general idea as game/ParseResourceBlobAndComputeBounds.c's `blob`
  * parameter, which shares several of the exact same helper calls -
  * AppendTextureCacheEntry/AddTexObjCacheEntry - and per-record stride idioms):
- *  - poolNodeInitRecord{Count,Offset,Extra}: fed straight into the still-
- *    undecompiled fn_800A1878 (count/data-pointer/extra, plus a 4th,
- *    unrelated bias value from scene->shapeTable's own +4 field)
- *    to build scene->poolNodeListHead.
+ *  - poolNodeInitRecord{Count,Offset,Size}: `count` 0x44-byte
+ *    PoolNodeInitRecords (game/LoadPoolNodeTree.h), fed to
+ *    LoadPoolNodeTree with scene->shapeTable's count as the shape-index
+ *    bias to build scene->poolNodeListHead.
  *  - shapeRecord{Count,Offset,Size}: a `u32 offsetTable[count+1]` (16-
  *    byte aligned) followed immediately by `count` variable-length shape
  *    records (per-record real size = offsetTable[i+1]-offsetTable[i]);
@@ -174,7 +174,7 @@ typedef struct CourseZoneRecord {
 typedef struct ResolvedCourseHandle {
     u32 poolNodeInitRecordCount;       /* +0x00 */
     u32 poolNodeInitRecordOffset;      /* +0x04 */
-    u32 poolNodeInitRecordExtra;       /* +0x08 */
+    u32 poolNodeInitRecordSize;        /* +0x08 */
     u32 shapeRecordCount;              /* +0x0C */
     u32 shapeRecordOffset;             /* +0x10 */
     u32 shapeRecordSize;               /* +0x14 */

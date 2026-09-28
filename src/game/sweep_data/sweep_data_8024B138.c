@@ -2501,7 +2501,7 @@ u8 lbl_8024FAA0[0x130] = {
 };
 
 /* DrawDepthSortedDraws' default handlers for render-kind nodes (kind in
- * the node's unk18[3]): [kind * 2 + 0] draws an item, [kind * 2 + 1]
+ * the node's drawKind): [kind * 2 + 0] draws an item, [kind * 2 + 1]
  * draws it with item flag bit 3 set; NULL means the kind has no flagged
  * variant. Kinds 1 and 2's handlers return 0 (retail mixed return types
  * in this table), hence their casts. */

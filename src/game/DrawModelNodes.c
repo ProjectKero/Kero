@@ -32,6 +32,48 @@
 extern const f32 kNodeBoundsEmptyMin; /* FLT_MAX: seeds a running minimum */
 extern const f32 kNodeBoundsEmptyMax; /* -FLT_MAX: seeds a running maximum */
 
+/**
+ * @note Address: 0x80128568
+ * @note Size: 0x1E8
+ *
+ * DrawShapeNode without the view culling or the focus-node fading: draws
+ * every primitive of the shape node `node` not hidden, with `parentMtx`
+ * (NULL at the top level) applied after the node's own matrix, a
+ * translucent one queued depth-sorted at its centre. Returns the number of
+ * primitives drawn.
+ */
+s32 DrawShapeNodeUnculled(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+    ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
+    ShapePrimitive *prim = &shape->firstPrimitive;
+    s32 i;
+    s32 drawn = 0;
+    BOOL mtxLoaded = FALSE;
+    Vec centre;
+
+    NodeLocalToWorldMtx(view->modelMtx.m, node);
+    if (parentMtx != NULL) {
+        ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
+    }
+    ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
+    for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
+        if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
+            if (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) {
+                MidpointVec(&centre, &prim->min, &prim->max);
+                TransformPoint(&centre, &centre, view->modelViewMtx);
+                AddDepthSortedDrawNoVertices(view->drawStream, centre.z, node, prim);
+            } else {
+                if (!mtxLoaded) {
+                    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+                    mtxLoaded = TRUE;
+                }
+                lbl_8024FBD0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
+            }
+            drawn++;
+        }
+    }
+    return drawn;
+}
+
 /* The 8 world-space corners of `node`'s box: a particle node's extents are
  * already in world space; any other node's go through its matrix, which is
  * left in the view's modelMtx. */
@@ -361,7 +403,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
                                 SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
                                 mtxLoaded = TRUE;
                             }
-                            lbl_8029BDB0[((node->unk18[3] & 0x3F) << 1) + ((prim->flags >> 3) & 1)](model, prim, vertices);
+                            lbl_8029BDB0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](model, prim, vertices);
                         }
                         drawn++;
                     }
@@ -425,7 +467,7 @@ static inline void SubmitShapePrimitive(SceneView *view, CollisionNode *node, Sh
             SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
             *mtxLoaded = TRUE;
         }
-        lbl_8024FBD0[((node->unk18[3] & 0x3F) << 1) + ((prim->flags >> 3) & 1)](node, prim);
+        lbl_8024FBD0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
     }
 }
 

@@ -286,7 +286,7 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                         BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, 0);
                         break;
                     }
-                    if (kind == 0x1F && (node->unk18[3] & 0x3F) == 9U) {
+                    if (kind == 0x1F && node->drawKind == 9) {
                         DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
                         break;
                     }
@@ -414,7 +414,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                             BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, 0);
                             goto drawn_special;
                         }
-                        if ((kind == 0x1F || kind == 0x42) && (node->unk18[3] & 0x3F) == 9U) {
+                        if ((kind == 0x1F || kind == 0x42) && node->drawKind == 9) {
                             DrawBillboardNode(mgr->activeView, node, mgr->shapeTable);
                             goto drawn_special;
                         }

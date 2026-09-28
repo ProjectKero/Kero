@@ -32,7 +32,7 @@ extern const f32 lbl_8029C904;
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
  * `GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/`DrawDebugHighlightRect`/
- * `fn_80128568`/`SetViewportRect`). `actorObj`, `f` and `g` are
+ * `DrawShapeNodeUnculled`/`SetViewportRect`). `actorObj`, `f` and `g` are
  * dead - never read in real retail.
  *
  * Builds a camera-relative transform: `GetChannelMtx(2, camMtx)` /
