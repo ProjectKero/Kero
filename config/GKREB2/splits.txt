@@ -507,48 +507,10 @@ game/ActorCounterByte0x1E_1.c:
 game/WorldHubPauseMenu.c:
 	.text       start:0x80043A74 end:0x80043D4C
 
-game/WorldHubScene.c:
-	.text       start:0x80043D4C end:0x800451CC
-
-game/sweep/sweep_800451CC.c:
-	.text       start:0x800451CC end:0x800451D4
-
-game/UpdateCourseSelectSelection.c:
-	.text       start:0x800451D4 end:0x800459BC
-
-game/UpdateCourseSelectPlanetTilt.c:
-	.text       start:0x800459BC end:0x80045D9C
-
-game/RequestCourseSelectTransitionOut.c:
-	.text       start:0x80045D9C end:0x80045E18
-
-game/UpdateCourseSelectTransitionOut.c:
-	.text       start:0x80045E18 end:0x80045F50
-
-game/UpdateCourseSelectHintCategoryBrowser.c:
-	.text       start:0x80045F50 end:0x800462B0
-
-game/UpdateCourseSelectHintSubmenu.c:
-	.text       start:0x800462B0 end:0x800463D4
-
-game/UpdateCourseSelectHintMenu.c:
-	.text       start:0x800463D4 end:0x800464E8
-
-game/UpdateCourseSelectIdle.c:
-	.text       start:0x800464E8 end:0x80046A8C
-
-game/WorldHubStateUpdate.c:
-	.text       start:0x80046A8C end:0x80046F3C
+game/WorldHub.c:
+	.text       start:0x80043D4C end:0x8004769C
 	.data       start:0x80168500 end:0x80168768
-
-game/WorldHubStateExit.c:
-	.text       start:0x80046F3C end:0x80047010
-
-game/WorldHubStateInit.c:
-	.text       start:0x80047010 end:0x80047698
-
-game/Nop_80047698.c:
-	.text       start:0x80047698 end:0x8004769C
+	.sdata2     start:0x8029D380 end:0x8029D408
 
 game/RenderSlotPose.c:
 	.text       start:0x8004769C end:0x8004838C

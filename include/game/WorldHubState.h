@@ -210,7 +210,7 @@ void DrawWorldHubScene(WorldHubState *state, struct Scene *scene, f32 dt);
 void DrawWorldHubCourseList(WorldHubState *state);
 
 /* Phase 8's substep: always returns -1 (stay in phase 8). */
-s32 fn_800451CC(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 HoldWorldHubPhase(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Phases 9-11: the Champion mode cutscene, course start and unlock notices. */
 s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt);

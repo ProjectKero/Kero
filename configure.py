@@ -793,7 +793,7 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_2.c"),
             Object(Matching, "game/ActorCounterByte0x1E_1.c"),
             Object(Matching, "game/WorldHubPauseMenu.c"),
-            Object(NonMatching, "game/WorldHubScene.c"),  # register allocation
+            Object(NonMatching, "game/WorldHub.c"),
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/fn_8004C2B4.c"),
             Object(NonMatching, "game/DispatchChampionBallMarker.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8004281C/fn_80041A14) and for the g_motionTrailBuffer struct conversion + 2 real stride bugs it fixed against AppendActorHistoryEntry (formerly fn_8002F544).
@@ -1207,19 +1207,6 @@ config.libs = [
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),
-            Object(Matching, "game/sweep/sweep_800451CC.c"),
-            Object(NonMatching, "game/UpdateCourseSelectSelection.c"),  # was fn_800451D4 (real address 0x800451D4, size 0x6B8) - GAME_STATE_COURSE_SELECT (3)'s real substep-7 handler (phase 7): one-time phase-entry setup (opens a cursor widget, looks up + stores the current world's localized name via GetLanguage()->lbl_8016977C[lang][idx]->SetWidgetRecordText - the exact chain game/sweep_data/sweep_data_80143640.c's own "COURSE-SELECT" writeup had already traced here), THE REAL 3D CAROUSEL ROTATION (rebuilds the shared render slot lbl_80262AD8[2]'s own Y-axis rotation submatrix every frame during a world-switch transition, blending between 2 of g_worldHubCarouselAngles's 5 real 72-degree-apart carousel-slot angles via GetHermiteWeight01 - see include/game/WorldHubState.h's own struct-level writeup for the full evidence), and pad-driven course-cursor/world-switch navigation. First-time decompile via ground-truth disasm; real control flow/field offsets/pad-bit masks confirmed, the paired-single matrix rebuild reproduced as equivalent plain scalar C (not proven byte-identical) - honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c.
-            Object(NonMatching, "game/UpdateCourseSelectPlanetTilt.c"),  # was fn_800459BC (real address 0x800459BC, size 0x3E0) - GAME_STATE_COURSE_SELECT (3)'s substep-5 AND substep-6 handler (phases 5 and 6 both point here): a real confirm ("5")/cancel ("6") planet-tilt animation driven by a new `orientationBlend` field (+0x5C) and 4 quaternion scratch buffers, blended via GetHermiteWeight01+QuatSlerp and applied to both an ambient (g_scene+0x70+0xC) and the planet render-slot (lbl_80262AD8[2]+0x44) rotation. First-time decompile via ground-truth disasm. Honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c.
-            Object(Matching, "game/RequestCourseSelectTransitionOut.c"),
-            Object(Matching, "game/UpdateCourseSelectTransitionOut.c"),
-            Object(Matching, "game/UpdateCourseSelectHintCategoryBrowser.c"),
-            Object(Matching, "game/UpdateCourseSelectHintSubmenu.c"),
-            Object(Matching, "game/UpdateCourseSelectHintMenu.c"),
-            Object(NonMatching, "game/UpdateCourseSelectIdle.c"),  # was fn_800464E8 (82.0% fuzzy) + static helper UpdateCourseSelectPickerHighlight, was fn_800467F4 (80.5% fuzzy) - real address 0x800464E8, size 0x5A4 - GAME_STATE_COURSE_SELECT (3)'s substep-0 handler (phase 0), the "idle/browse" phase: a stick-driven picker-highlight pulse animation, a separate blink-clip pulse on field0x1EC's own actor, and a real Gekko paired-single "which planet is the stick pointing at" hit test (static TestPlanetPickerHit, hand-transcribed asm after confirming plain C compiles to scalar code instead - see that function's own comment) gated on PAD_BUTTON_A. First-time decompile via ground-truth disasm + m2c skeleton. Honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c.
-            Object(NonMatching, "game/WorldHubStateUpdate.c"),  # register numbering only, plus DrawIndexedLevelBox's unset third argument
-            Object(Matching, "game/WorldHubStateExit.c"),
-            Object(NonMatching, "game/WorldHubStateInit.c"),  # register numbering only  # fn_80047A00 (0x80047A00, size 0x30): if b's own +0x7a byte is 0, calls fn_80047A30() (still fully unclaimed, real 0-arg call). Was previously unclaimed, sole real caller (0x80022c4c) itself still fully unclaimed.
-            Object(Matching, "game/Nop_80047698.c"),
             Object(NonMatching, "game/RenderSlotPose.c"),
         ],
     },
