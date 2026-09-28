@@ -1,0 +1,45 @@
+Ribbit King (GKREB2, USA) - replace the US title screen with the unused
+Japanese title screen (game state 12)
+
+$JP title screen replaces the US title (state 12)
+C2024850 00000004
+806D83E4 3800000C
+B00D83E8 60601000
+900D83E4 3860FFFF
+60000000 00000000
+
+$JP title screen loads its graphics (modesel_en.cat)
+0429BC5C 80163A00
+04163A00 6D6F6465
+04163A04 73656C25
+04163A08 732E6361
+04163A0C 74000000
+
+How it works
+- FrontEndForwardToTitleScreen (0x80024850) is `li r3, 2; blr`: after the boot
+  load sequence it returns FRONT_END_PHASE_TITLE_SCREEN. The C2 code inserts,
+  in its place:
+      lwz  r3, g_gameStateFlags@sda21(r13)     806D83E4
+      li   r0, 12                              3800000C
+      sth  r0, g_nextGameStateIndex@sda21(r13) B00D83E8
+      ori  r0, r3, 0x1000                      60601000
+      stw  r0, g_gameStateFlags@sda21(r13)     900D83E4
+      li   r3, -1                              3860FFFF
+  i.e. the game's own transition request (GAME_STATE_FLAG_TRANSITION_PENDING
+  plus the next state) for state 12, returning -1 ("stay in this phase") until
+  MainLoop switches states at the end of the frame, then execution continues
+  at the original blr. The US title phase is never entered. Nothing in the
+  retail game ever queues state 12.
+- State 12 (InitJpTitleState) loads g_modeSelCatPath (0x8029BC5C), which points
+  at "modesel.cat". That name has no %s, so it isn't localized, and the US disc
+  only has modesel_en.cat, so without the second code the state runs with its
+  two textures missing.
+- The second code writes "modesel%s.cat" over the Metrowerks runtime's
+  "GCN_Mem_Alloc.c : InitDefaultHeap. No Heap Available" message at 0x80163A00
+  (printed only if heap setup fails) and points g_modeSelCatPath at it; the
+  loader's FormatLangSuffixedFilename turns %s into the language suffix.
+
+Alternative (after the US title instead of replacing it): 04023A44 3800000C
+makes the US main menu's start option queue state 12 instead of 11.
+
+Untested on hardware/Dolphin as of 2026-09-28.
