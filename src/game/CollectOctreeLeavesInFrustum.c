@@ -171,7 +171,7 @@ void DrawOctreeMesh(OctreeRoot *root, SceneView *view) {
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_INDEX8, GX_POS_XYZ, GX_F32, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_NRM, GX_INDEX8, GX_NRM_XYZ, GX_S16, 0);
             texGenCount = -1;
-            for (slot = 0, bit = 1; slot < 64 && slotMask != 0; slot++, bit <<= 1) {
+            for (bit = 1, slot = 0; slot < 64 && slotMask != 0; slot++, bit <<= 1) {
                 if (slotMask & bit) {
                     BOOL needFlush;
                     s32 hasColor;

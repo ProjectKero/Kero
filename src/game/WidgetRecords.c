@@ -776,15 +776,6 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
 /**
  * @note Address: 0x800BB0F4
  * @note Size: 0x16C
- * @note Match: 97.36% (fuzzy)
- *
- * NonMatching, 8/92 insns: a pure register-renaming tiebreak around
- * `maskedCols`/`cols2`/`cellCount`/`bufSize` (retail keeps a different
- * subset live across the `GetFontAtlas`/`Z_Malloc` calls). Tried
- * moving the `y`-field store earlier (right after `x`, before the
- * `maskedCols`/`cols2` computations) - zero effect on the compiled
- * bytes either way, so not landed (kept the more readable field-order-
- * matching original). Not chased further.
  *
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager` - the real callee behind every
@@ -806,6 +797,8 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
  * semantically-empty register-allocation perturbation - removing it regresses
  * the match; no real basis for it in retail's own source is claimed.
+ *
+ * NonMatching: register numbering only.
  */
 WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
     WidgetRecordManager *mgr = g_widgetRecordManager;
@@ -825,9 +818,9 @@ WidgetRecord *AllocWidgetRecord(s32 x, s32 y, s32 cols, s32 rows) {
             mgr->activeMask |= (1 << i);
             memset(record, 0, sizeof(WidgetRecord));
 
+            cols2 = cols << 1;
             record->x = x;
             maskedCols = (cols & 0x7f) << 1;
-            cols2 = cols << 1;
             record->y = y;
             record->cols = maskedCols;
             record->rows = rows;
