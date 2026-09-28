@@ -7,9 +7,35 @@
 #include "game/game.h"
 #include "game/SetSlotOption.h"
 #include "game/LayoutText.h"
+#include "game/LayoutTextLine.h"
 #include "game/DrawTextGlyphs.h"
 
 extern FontAtlasContext *g_activeFontAtlas;
+
+/**
+ * @note Address: 0x800BBD58
+ * @note Size: 0x11C
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws `text` as one line centred in a `boxWidth` x `boxHeight` box whose
+ * top-left corner is (`x`, `y`): lays it out with LayoutTextLine, then
+ * emits it with DrawGlyphQuadsForAtlas. The horizontal offset is the
+ * integer half of the spare width. `unused` is never read; the only caller
+ * passes -1.
+ */
+void DrawTextCenteredInBox(u32 colorInt, char *text, s32 boxWidth, s32 boxHeight, s32 unused, f32 x, f32 y, f32 depth) {
+    GlyphMetric glyphs[256];
+    DrawGlyphParams params;
+    s32 width;
+    FontAtlasContext *atlas = g_activeFontAtlas;
+    s32 count = LayoutTextLine(text, glyphs, &params, &width);
+
+    if (count != 0) {
+        y += ((f32) boxHeight - params.cellHeight) / 2;
+        x += (boxWidth - width) / 2;
+        DrawGlyphQuadsForAtlas(atlas, &params, colorInt, glyphs, count, x, y, depth);
+    }
+}
 
 /**
  * @note Address: 0x800BBE74
@@ -38,7 +64,7 @@ void DrawTextGlyphs(u32 colorInt, char *text, s32 styleId, f32 x, f32 y, f32 sca
  * @note Match: 100% (fuzzy)
  *
  * The explicit-atlas sibling of game/Message.c's DrawGlyphQuads (called
- * by DrawTextGlyphs above and by the not-yet-decompiled fn_800BBD58): the
+ * by DrawTextGlyphs and DrawTextCenteredInBox above): the
  * same per-glyph POS3f32 + COLOR4u8 + TEXCOORD2s16 quad loop, advancing
  * `x` by each glyph's `advance`, but it binds `atlas`'s texture and sets up
  * its own slot/channel/TEV state first instead of relying on the caller.

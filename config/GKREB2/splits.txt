@@ -1920,7 +1920,7 @@ game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
 
 game/DrawTextGlyphs.c:
-	.text       start:0x800BBE74 end:0x800BC10C
+	.text       start:0x800BBD58 end:0x800BC10C
 
 game/PadTriggerPopup.c:
 	.text       start:0x800BC10C end:0x800BCB44
@@ -1971,7 +1971,7 @@ game/fn_800BF0A8.c:
 	.text       start:0x800BF0A8 end:0x800BF0FC
 
 game/DrawScoreboardMessageText.c:
-	.text       start:0x800BF0FC end:0x800BF94C
+	.text       start:0x800BF0FC end:0x800BFC14
 
 game/SetupHelpPopupWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
@@ -2977,7 +2977,7 @@ game/AllocCountedWordArray.c:
 	.text       start:0x8012A5C4 end:0x8012A628
 
 game/AnimChannelEvaluate.c:
-	.text       start:0x8012A8F0 end:0x8012ABA0
+	.text       start:0x8012A628 end:0x8012ABA0
 
 game/ResetVariableArrayAndSecondaryBuffer.c:
 	.text       start:0x8012AC68 end:0x8012AD28
@@ -3011,6 +3011,9 @@ game/SetAnimChannelNodeFlag.c:
 
 game/fn_8012C3E0.c:
 	.text       start:0x8012C3E0 end:0x8012C428
+
+game/AllocShapeVertexBuffer.c:
+	.text       start:0x8012C428 end:0x8012C4F0
 
 game/fn_8012C4F0.c:
 	.text       start:0x8012C4F0 end:0x8012C524

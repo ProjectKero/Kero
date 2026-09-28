@@ -2,6 +2,7 @@
 #define _GAME_RENDERSLOTKEYTABLE
 
 #include <dolphin/types.h>
+#include "game/AnimSkeleton.h"
 
 /* Three raw words copied as one unit (retail loads and stores them in
  * pairs, which per-field copies don't reproduce). */
@@ -11,7 +12,8 @@ typedef struct RawWords3 {
 
 /* One key's entry. Type 1 (the link chains) holds a parsed resource and
  * the bounds ParseResourceBlobAndComputeBounds computed; type 2 (the
- * record chains) holds a heap copy and the record fn_8012A628 built. */
+ * record chains) holds a heap copy of skeleton data and the skeleton
+ * BuildAnimSkeleton built from it. */
 typedef struct RenderSlotKeyNode {
     struct RenderSlotKeyNode *next; /* 0x00 */
     u8 type;                        /* 0x04 */
@@ -24,7 +26,7 @@ typedef struct RenderSlotKeyNode {
             RawWords3 vecA;
             RawWords3 vecB;
         } bounds;                   /* type 1 */
-        u8 record[0x20];            /* type 2 */
+        AnimSkeleton skeleton;      /* type 2 */
     } body;                         /* 0x10 */
 } RenderSlotKeyNode;
 

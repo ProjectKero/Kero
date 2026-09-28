@@ -75,7 +75,7 @@ void ResetRenderSlotLookupTable(RenderSlotKeyTable *table) {
         table->linkBuckets[i] = NULL;
 
         for (node = table->recordBuckets[i]; node != NULL; node = node->next) {
-            ResetVariableArrayAndSecondaryBuffer(node->body.record);
+            ResetVariableArrayAndSecondaryBuffer(&node->body.skeleton);
             if (node->data != NULL) {
                 GameHeapFree(node->data);
             }

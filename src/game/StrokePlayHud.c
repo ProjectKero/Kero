@@ -21,7 +21,7 @@ static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cu
 static inline s32 GetStrokePlayHudTextureId(void) {
     ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[0x126])->param2].shape;
 
-    return shape->textureId;
+    return shape->firstPrimitive.textureId;
 }
 
 /**

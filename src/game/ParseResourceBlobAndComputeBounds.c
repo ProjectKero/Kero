@@ -76,20 +76,14 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
  * `+8` sub-offset) of the result's own `+0x20` sub-array, but only when a
  * slot's current value isn't already negative (plausibly relocating
  * glyph/texture-page indices to point past the entries pass 1 just
- * registered); (3) `blob[6]` records via a `blob[7]`-based offset table
- * (fixed up from blob-relative to absolute IN PLACE, first use only - this
- * is why the table can't be walked twice) - each record's own `+0xC`
- * byte's bit 0 gates whether it participates in the bounding box (bit
- * clear: calls `fn_8012C4F0(record, firstTexBindingIndex)`, now
- * landed TRUE 100% - real behavior is NOT computing min/max (the earlier
- * guess here was wrong): it adds `firstTexBindingIndex` into each
- * of `record`'s own variable-size sub-entries' `+0xE` u16 field, the
- * same class of index-fixup pass 2 above does for its own record type -
- * then folds `record`'s `Vec` at +0x0 into a running
- * elementwise MIN at `*outVecA` and its `Vec` at +0x10 into a running
- * elementwise MAX at `*outVecB`; bit set: instead ORs `6` into the
- * record's own `+0xC` byte and `1` into the header's own `+0x0` byte,
- * contributing nothing to the bounding box).
+ * registered); (3) `blob[6]` ShapeRecords via a `blob[7]`-based offset
+ * table (fixed up from blob-relative to absolute IN PLACE, first use only -
+ * this is why the table can't be walked twice). A shape without
+ * SHAPE_RECORD_DISABLED gets its primitives' texture ids rebased by
+ * `firstTexBindingIndex` (fn_8012C4F0) and its min/max folded into the
+ * running bounding box at `*outVecA`/`*outVecB`; a disabled one instead
+ * gets flags 0x6 and sets bit 0 of the header's own `flags`, contributing
+ * nothing to the bounding box.
  *
  * Finishes by writing the header's own `type` (3), `recordCount` (copied
  * from `blob[6]`), `recordTable` (the now-fixed-up absolute pointer table
@@ -141,7 +135,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     ParsedBlobHeader *node = (ParsedBlobHeader *) GameHeapAlloc((dataSize + 0x6F) & ~0xF);
     u8 *blob;
     s32 count;
-    void **table;
+    ShapeRecord **table;
     s32 i;
 
     if (node != NULL) {
@@ -197,22 +191,22 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
      * kept live in a register for the whole loop below (unlike the loop's
      * OWN bound, `blob`+0x18, which retail re-reads fresh every iteration
      * - see the loop condition). */
-    table = (void **) (blob + *(s32 *) (blob + 0x1C));
+    table = (ShapeRecord **) (blob + *(s32 *) (blob + 0x1C));
 
     for (i = 0; i < *(s32 *) (blob + 0x18); i++) {
         u32 *slotAsWord = (u32 *) (table + i);
-        u8 *record;
+        ShapeRecord *record;
         u8 recFlags;
 
         *slotAsWord += (u32) blob;
-        record = (u8 *) table[i];
-        recFlags = *(record + 0xC);
+        record = table[i];
+        recFlags = record->flags;
 
-        if (!(recFlags & 1)) {
+        if (!(recFlags & SHAPE_RECORD_DISABLED)) {
             Vec *min = (Vec *) outVecA;
             Vec *max = (Vec *) outVecB;
-            Vec *recMin = (Vec *) record;
-            Vec *recMax = (Vec *) (record + 0x10);
+            Vec *recMin = &record->min;
+            Vec *recMax = &record->max;
 
             fn_8012C4F0(record, node->firstTexBindingIndex);
 
@@ -223,7 +217,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
             if (max->y < recMax->y) max->y = recMax->y;
             if (max->z < recMax->z) max->z = recMax->z;
         } else {
-            *(record + 0xC) = recFlags | 6;
+            record->flags = recFlags | 6;
             node->flags |= 1;
         }
     }

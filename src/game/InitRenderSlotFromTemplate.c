@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
-#include "game/fn_8012C428.h"
+#include "game/AllocShapeVertexBuffer.h"
 #include "game/SwitchAnimChannel.h"
 #include "game/Scene.h"
 #include "game/RenderSlotExtraData.h"
@@ -25,7 +25,7 @@ extern const f32 kRenderSlotDefaultScale;
  * (kRenderSlotDefaultScale, cached in a local so retail's single load is
  * reused for both scale/scaleMirror), a sentinel (-1), the `link` argument, 2
  * fields copied from `link`'s own +0x58/+0x5A, and (only if `link` is
- * non-NULL) a computed value from fn_8012C428(link). Finishes with
+ * non-NULL) the vertex buffer from AllocShapeVertexBuffer(link). Finishes with
  * SwitchAnimChannel(ctx, 0).
  */
 void InitRenderSlotFromTemplate(void *ctx, void *link) {
@@ -45,7 +45,7 @@ void InitRenderSlotFromTemplate(void *ctx, void *link) {
     extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);
     extraData->unkE2 = *(u16 *) ((u8 *) link + 0x5A);
     if (link != NULL) {
-        extraData->unkDC = fn_8012C428(link);
+        extraData->vertexBuffer = AllocShapeVertexBuffer(link);
     }
     SwitchAnimChannel(ctx, 0);
 }
@@ -83,7 +83,7 @@ typedef struct {
  * RenderSlotExtraData.h): scale from kRenderSlotDefaultScale
  * (mirrored into both its own fields), sentinel -1, `link` stored
  * directly, `link`'s own +0x58/+0x5a copied into 2 fields (read
- * unconditionally, even when `link` is NULL), fn_8012C428(link) if
+ * unconditionally, even when `link` is NULL), AllocShapeVertexBuffer(link) if
  * `link` is non-NULL, finishing with SwitchAnimChannel(actor, 0).
  */
 Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
@@ -137,7 +137,7 @@ Actor *AllocRenderSlotFromKey(char **msfPath, char *key) {
     extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);
     extraData->unkE2 = *(u16 *) ((u8 *) link + 0x5a);
     if (link != NULL) {
-        extraData->unkDC = fn_8012C428(link);
+        extraData->vertexBuffer = AllocShapeVertexBuffer(link);
     }
     SwitchAnimChannel(actor, 0);
 

@@ -5,6 +5,6 @@
 #include "game/PadTriggerPopup.h"
 
 s32 fn_800BF0A8(PadTriggerPopupRecord *record, s32 op, s32 arg);
-s32 fn_800BF94C(PadTriggerPopupRecord *record, s32 buttons);
+s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons);
 
 #endif

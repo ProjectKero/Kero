@@ -1,5 +1,12 @@
 #include <dolphin/types.h>
+#include <stddef.h>
+#include <string.h>
+#include "game/AlignedMtx44.h"
+#include "game/AnimSkeleton.h"
+#include "game/GameHeap.h"
 #include "game/GetAnimChannelDuration.h"
+#include "game/Mtx44Identity.h"
+#include "game/MtxRowConcat.h"
 #include "game/QuatSlerp.h"
 #include "game/QuatToMtx44.h"
 
@@ -10,13 +17,122 @@
 #endif
 
 
-extern const f32 lbl_8029FD50; /* .sdata2 float constant - default/identity fallback value used when a channel has no keyframe data at all */
+extern const f32 lbl_8029FD50; /* 0.0f */
+extern const f32 lbl_8029FD54; /* 1.0f */
 
 /* Real backing storage for this global is game/PersistentGameState.c's own
  * `u8 lbl_802975A8[0x18]` (a generic, structurally-unconfirmed .bss scratch
  * blob) - only this function's own 0xC-byte use of its first 3 floats is
  * confirmed here. */
 extern u8 lbl_802975A8[0x18];
+
+/**
+ * @note Address: 0x8012A628
+ * @note Size: 0x2C8
+ * @note Match: 98.96% (fuzzy)
+ *
+ * Builds `skeleton` from the skeleton data `data`: allocates its bones and
+ * a track per bone per animation (each matrix starting as identity), links
+ * each bone to its parent and children (turning the data's child indices
+ * into bone pointers in place), gives each track its keyframes and its base
+ * matrix with the Y and Z axes swapped, and counts the root bones, keeping
+ * the last one as `root`. Returns `data`, which the skeleton points into.
+ *
+ * NonMatching: register numbering only. Retail keeps the track count and
+ * the track array in the same registers as the bone count and bone array,
+ * and numbers the bone and track loop counters the other way round.
+ */
+void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
+    AlignedMtx44 axisSwap;
+    AnimBone *bones;
+    AnimBoneTrack *tracks;
+    u8 *cursor;
+    s32 count;
+    s32 j;
+    s32 i;
+
+    Mtx44Identity(axisSwap.m);
+    axisSwap.m[1][1] = axisSwap.m[2][2] = lbl_8029FD50;
+    axisSwap.m[1][2] = axisSwap.m[2][1] = lbl_8029FD54;
+
+    skeleton->animCount = data->animCount;
+    skeleton->anims = data->anims;
+    skeleton->boneCount = data->boneCount;
+
+    count = skeleton->boneCount;
+    bones = GameHeapAlloc(count * sizeof(AnimBone));
+    if (bones != NULL) {
+        AnimBone *bone;
+
+        memset(bones, 0, count * sizeof(AnimBone));
+        for (bone = bones, i = 0; i < count; i++) {
+            Mtx44Identity(bone->mtx);
+            bone++;
+        }
+    }
+    skeleton->bones = bones;
+
+    count = skeleton->boneCount * skeleton->animCount;
+    tracks = GameHeapAlloc(count * sizeof(AnimBoneTrack));
+    if (tracks != NULL) {
+        AnimBoneTrack *track;
+
+        memset(tracks, 0, count * sizeof(AnimBoneTrack));
+        for (track = tracks, i = 0; i < count; i++) {
+            Mtx44Identity(track->mtx);
+            track++;
+        }
+    }
+    skeleton->tracks = tracks;
+
+    skeleton->rootCount = 0;
+    cursor = (u8 *) &skeleton->anims[skeleton->animCount];
+    for (i = 0; i < skeleton->boneCount; i++) {
+        AnimBone *bone = &skeleton->bones[i];
+        AnimBoneDesc *boneDesc = (AnimBoneDesc *) cursor;
+
+        bone->childCount = boneDesc->childCount;
+        if (boneDesc->parentIndex >= 0 && boneDesc->parentIndex < skeleton->boneCount) {
+            bone->parent = &skeleton->bones[boneDesc->parentIndex];
+        } else {
+            bone->parent = NULL;
+            skeleton->rootCount++;
+        }
+        if (bone->childCount > 0) {
+            bone->children = boneDesc->children;
+        }
+        cursor += (offsetof(AnimBoneDesc, children) + bone->childCount * sizeof(AnimBone *) + 0xF) & ~0xF;
+
+        for (j = 0; j < bone->childCount; j++) {
+            bone->children[j] = &skeleton->bones[(s32) bone->children[j]];
+        }
+
+        bone->tracks = &skeleton->tracks[i * skeleton->animCount];
+        bone->trackCount = skeleton->animCount;
+        for (j = 0; j < skeleton->animCount; j++) {
+            AnimBoneTrack *track = &bone->tracks[j];
+            AnimTrackDesc *trackDesc = (AnimTrackDesc *) cursor;
+
+            ConcatMtx44(track->mtx, axisSwap.m, trackDesc->mtx);
+            if ((track->keyCount = trackDesc->keyCount) > 0) {
+                track->keys = (AnimKeyframe *) (trackDesc + 1);
+            }
+            cursor += trackDesc->keyCount * sizeof(AnimKeyframe);
+            cursor += sizeof(AnimTrackDesc);
+        }
+    }
+
+    for (i = 0; i < skeleton->boneCount; i++) {
+        if (skeleton->bones[i].parent == NULL) {
+            skeleton->root = &skeleton->bones[i];
+        }
+    }
+
+    skeleton->cachedTime = -1;
+    skeleton->cachedAnim = -1;
+    skeleton->unk8 = 1;
+    return data;
+}
 
 /**
  * @note Address: 0x8012A8F0

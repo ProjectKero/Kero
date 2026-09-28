@@ -2,7 +2,7 @@
 #include "game/RenderSlotKeyTable.h"
 #include <string.h>
 #include <game/GameHeap.h>
-#include "game/fn_8012A628.h"
+#include "game/AnimSkeleton.h"
 
 
 /**
@@ -17,14 +17,10 @@
  * free-list allocator elsewhere in this project (game/GameHeapAlloc.c),
  * this table only ever grows.
  *
- * Heap-copies `data`/`dataSize` (via GameHeapAlloc+memcpy) and forwards
- * the copy plus the new node's own payload area (+0x10) to the still-
- * undecompiled `fn_8012A628(dest, src)` (m2c/naive signature guessing
- * would have dropped this real 2nd argument - confirmed live via disasm,
- * `r4` is never clobbered between the memcpy and this call), which
- * presumably parses/installs the copied data into the record and returns
- * a handle stored at both the node's own `value` field and `*outValue`.
- * If that parse fails (NULL), returns 0 without linking the node into
+ * Heap-copies `data`/`dataSize` (via GameHeapAlloc+memcpy) as skeleton
+ * data and builds the new node's own skeleton from it with
+ * BuildAnimSkeleton, whose result (the copy) is stored at both the node's
+ * own `data` field and `*outValue`. If that is NULL, returns 0 without linking the node into
  * the table at all (the bump-allocated slot itself is never reclaimed
  * either way - a real, harmless "allocated but abandoned" case, not
  * chased further). On success: tags the node `type=2`, hashes `key`
@@ -41,7 +37,7 @@
  *
  * RE-VERIFIED 2026-09-03's "45/76 raw diffs" corrected-NonMatching flag:
  * found 2 real bugs. (1) the 2 separate `return NULL;` statements (the
- * GameHeapAlloc failure and the fn_8012A628 failure) each compiled to
+ * GameHeapAlloc failure and the BuildAnimSkeleton failure) each compiled to
  * their OWN "li r3,0; b <exit>" block instead of retail's single shared
  * tail - rewritten as `goto fail;`/one `fail: return NULL;` block,
  * matching retail's real single-fail-path shape and dropping the
@@ -73,7 +69,7 @@ void *InsertRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, 
     node = &table->nodes[count];
     table->count = count + 1;
 
-    result = fn_8012A628(node->body.record, copy);
+    result = BuildAnimSkeleton(&node->body.skeleton, copy);
     node->data = result;
     if (result == NULL) {
         goto fail;

@@ -11,6 +11,7 @@
 #include "game/CollisionNode.h"
 #include "game/PlaneOutcode.h"
 #include "game/SkyDome.h"
+#include "game/ShapeRecord.h"
 
 /* The global scene singleton (`g_scene`, allocated once by
  * game/InitScene.c and torn down/reset by
@@ -117,20 +118,6 @@ typedef struct ShapeTable {
     s32 count;
     ShapeTableEntry entries[];
 } ShapeTable;
-
-/* The record a ShapeTableEntry points at; only its texture id and its
- * 0x18-byte element array (fn_800851B8) are mapped so far. */
-typedef struct ShapeElement {
-    f32 value;
-    u8 pad4[0x14];
-} ShapeElement;
-
-typedef struct ShapeRecord {
-    u8 pad0[0x2E];
-    u16 textureId;           /* +0x2E: its BindTextTexture id */
-    u8 pad30[0x54 - 0x30];
-    ShapeElement elements[];
-} ShapeRecord;
 
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */

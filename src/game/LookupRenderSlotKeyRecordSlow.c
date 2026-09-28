@@ -54,7 +54,7 @@ void *LookupRenderSlotKeyRecordSlow(RenderSlotKeyTable *table, const char *key, 
     for (; node != NULL; node = node->next) {
         if (node->key != NULL && strcmp(node->key, key) == 0) {
             *outValue = (u32) node->data;
-            return node->body.record;
+            return &node->body.skeleton;
         }
     }
     return NULL;

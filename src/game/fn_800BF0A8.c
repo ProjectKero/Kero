@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * The help popup's callback: op 3 draws it with DrawScoreboardMessageText,
- * and op 2 forwards the pad buttons to fn_800BF94C unless flags bits
+ * and op 2 forwards the pad buttons to HandleHelpPopupInput unless flags bits
  * 0x1800 are set. Every other op returns 0.
  */
 s32 fn_800BF0A8(PadTriggerPopupRecord *record, s32 op, s32 arg) {
@@ -16,7 +16,7 @@ s32 fn_800BF0A8(PadTriggerPopupRecord *record, s32 op, s32 arg) {
         return DrawScoreboardMessageText(record, arg);
     }
     if (op == 2 && (record->flags & 0x1800) == 0) {
-        return fn_800BF94C(record, arg);
+        return HandleHelpPopupInput(record, arg);
     }
     return 0;
 }

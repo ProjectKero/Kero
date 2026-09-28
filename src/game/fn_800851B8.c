@@ -7,10 +7,11 @@
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Returns the first float of element `index` of `actor`'s shape record.
+ * Returns the height of vertex `index` of the first primitive of `actor`'s
+ * shape.
  */
 f32 fn_800851B8(Actor *actor, s32 index) {
     ShapeRecord *shape = g_scene->shapeTable->entries[actor->param2].shape;
 
-    return shape->elements[index].value;
+    return shape->firstPrimitive.vertices[index].pos.y;
 }

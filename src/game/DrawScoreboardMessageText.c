@@ -13,6 +13,8 @@
 #include "game/TextureCacheEntry.h"
 #include "game/DrawNineSliceFrame.h"
 #include "game/DrawScoreboardMessageText.h"
+#include "game/PlayUISound.h"
+#include "game/fn_800BF0A8.h"
 #include "game/SaveSlotState.h"
 
 
@@ -24,6 +26,7 @@ extern const f32 lbl_8029EE90;
 extern const f32 lbl_8029EE94;
 extern const f32 lbl_8029EE98;
 extern const f32 lbl_8029EE9C;
+extern const f32 lbl_8029EEA8; /* 2 * pi */
 /* Real .data blob (font-atlas glyph/quad layout table) - shape not
  * independently confirmed, kept as raw offset casts from its own base
  * address like the rest of this function. */
@@ -203,5 +206,124 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
 
     Mtx44Identity(mtx);
     SetChannelMtx(0, mtx);
+    return 1;
+}
+
+/* How many of a help popup's items are shown at once; the rest are
+ * PAD_TRIGGER_POPUP_ITEM_HIDDEN until the cursor scrolls to them. */
+#define HELP_POPUP_VISIBLE_ROWS 6
+
+/**
+ * @note Address: 0x800BF94C
+ * @note Size: 0x2C8
+ * @note Match: 98.09% (fuzzy)
+ *
+ * The help popup's pad handler (its callback's op 2), in place of
+ * UpdatePadTriggerPopupRecord's own handling. Wraps `elapsed` into
+ * [0, 2pi), then, once the popup is fully open and not yet answered, moves
+ * the highlight like UpdatePadTriggerPopupRecord does, except that moving
+ * onto a hidden neighbour scrolls the list: the neighbour is shown and
+ * the row HELP_POPUP_VISIBLE_ROWS away is hidden. Plays the cursor sound
+ * when the highlight moved. B cancels a cancellable popup; A answers with
+ * the highlighted item's id, playing sound 0x178 if the popup closes once
+ * answered and 0x179 otherwise. Always returns 1, so the default handling never runs.
+ *
+ * NonMatching: register numbering only. Retail holds the item count in r5
+ * and the highlighted index in r7, and keeps `index + 1` in its own
+ * register through the scroll step.
+ */
+s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
+    PadTriggerPopupItem *entry;
+    u8 count;
+    s32 index;
+    s32 i;
+
+    if (record->elapsed > lbl_8029EEA8) {
+        record->elapsed = record->elapsed - lbl_8029EEA8;
+    }
+
+    count = record->itemCount;
+    entry = record->items;
+    index = 0;
+    for (i = count; i > 0; i--) {
+        if (entry->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+            break;
+        }
+        entry++;
+        index++;
+    }
+    if (index >= count) {
+        return 1;
+    }
+    if (record->openness < lbl_8029EE90 || (record->flags & 0x9000)) {
+        return 1;
+    }
+
+    if (buttons & 0x200004) {
+        if (index + 1 < count && (record->items[index + 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
+            record->items[index - (HELP_POPUP_VISIBLE_ROWS - 1)].flags |= PAD_TRIGGER_POPUP_ITEM_HIDDEN;
+            record->items[index + 1].flags &= ~PAD_TRIGGER_POPUP_ITEM_HIDDEN;
+            index++;
+        } else {
+            for (index++; index < count
+                          && (record->items[index].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));
+                 index++) {
+            }
+        }
+        if (index < record->itemCount) {
+            entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+            record->items[index].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+        }
+    } else if (buttons & 0x100008) {
+        s32 prev;
+
+        if (index > 0 && (record->items[index - 1].flags & PAD_TRIGGER_POPUP_ITEM_HIDDEN)) {
+            record->items[index + (HELP_POPUP_VISIBLE_ROWS - 1)].flags |= PAD_TRIGGER_POPUP_ITEM_HIDDEN;
+            prev = index - 1;
+            record->items[index - 1].flags &= ~PAD_TRIGGER_POPUP_ITEM_HIDDEN;
+        } else {
+            for (prev = index - 1; prev >= 0
+                                   && (record->items[prev].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN));
+                 prev--) {
+            }
+        }
+        if (prev >= 0) {
+            entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+            record->items[prev].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+        }
+    }
+
+    if (!(entry->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED)) {
+        PlayUISound(0x177);
+    }
+
+    if (buttons & 0x200) {
+        if (record->flags & 0x2000) {
+            record->result = -1;
+            record->flags |= 0x8000;
+            PlayUISound(0x17B);
+        }
+    } else if (buttons & 0x100) {
+        u8 c2 = record->itemCount;
+        PadTriggerPopupItem *e2 = record->items;
+
+        for (i = c2; i > 0; i--) {
+            if (e2->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+                break;
+            }
+            e2++;
+        }
+        record->result = e2->id;
+        record->flags |= 0x8000;
+        if (record->flags & 0x4000) {
+            PlayUISound(0x178);
+        } else {
+            PlayUISound(0x179);
+        }
+    }
+
+    if ((record->flags & 0xC000) == 0xC000) {
+        record->flags |= 2;
+    }
     return 1;
 }
