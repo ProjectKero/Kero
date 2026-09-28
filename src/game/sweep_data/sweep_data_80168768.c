@@ -1692,19 +1692,13 @@ TextLinePair lbl_8016A028[6] = {
  * both landing inside the still-fully-unclaimed fn_8009AFFC
  * (0x8009AFFC, size 0x510) - almost certainly this save-slot screen's
  * own draw/update code. */
-char *lbl_8016A058[12] = {
-    (void*)lbl_80148020,
-    (void*)lbl_8029D75C,
-    (void*)lbl_80148030,
-    (void*)lbl_8029D764,
-    (void*)lbl_8014803C,
-    (void*)lbl_8029D76C,
-    (void*)lbl_80148048,
-    (void*)lbl_8029D774,
-    (void*)lbl_80148058,
-    (void*)lbl_8029D77C,
-    (void*)lbl_80148064,
-    (void*)lbl_8029D784,
+char *lbl_8016A058[6][2] = {
+    {(void*)lbl_80148020, (void*)lbl_8029D75C},
+    {(void*)lbl_80148030, (void*)lbl_8029D764},
+    {(void*)lbl_8014803C, (void*)lbl_8029D76C},
+    {(void*)lbl_80148048, (void*)lbl_8029D774},
+    {(void*)lbl_80148058, (void*)lbl_8029D77C},
+    {(void*)lbl_80148064, (void*)lbl_8029D784},
 };
 
 char *lbl_8016A088[6] = {

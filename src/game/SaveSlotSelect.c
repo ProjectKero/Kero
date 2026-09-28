@@ -119,20 +119,23 @@ static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
     fn_8009B50C,
 };
 
-/* Each slot's frame, and a rect placed relative to it. */
-static FloatUvRect kSaveSlotBoxRects[4][2] = {
-    {{15.0f, 113.0f, 167.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-     {55.0f, 17.0f, 95.0f, 65.0f, {{5632, 3072, 6912, 4608}}}},
-    {{167.0f, 113.0f, 319.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-     {55.0f, 17.0f, 95.0f, 65.0f, {{6912, 3072, 8192, 4608}}}},
-    {{319.0f, 113.0f, 471.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-     {55.0f, 17.0f, 95.0f, 65.0f, {{8192, 3072, 9472, 4608}}}},
-    {{471.0f, 113.0f, 623.0f, 313.0f, {{0, 7680, 4864, 14080}}},
-     {55.0f, 17.0f, 95.0f, 65.0f, {{9472, 3072, 10752, 4608}}}},
+/* The save slot frames and the backdrop drawn behind each. */
+static struct {
+    FloatUvRect boxes[4][2]; /* each slot's frame, and a rect placed relative to it */
+    FloatUvRect backdrop;    /* drawn behind each slot, placed relative to its frame */
+} kSaveSlotRects = {
+    {
+        {{15.0f, 113.0f, 167.0f, 313.0f, {{0, 7680, 4864, 14080}}},
+         {55.0f, 17.0f, 95.0f, 65.0f, {{5632, 3072, 6912, 4608}}}},
+        {{167.0f, 113.0f, 319.0f, 313.0f, {{0, 7680, 4864, 14080}}},
+         {55.0f, 17.0f, 95.0f, 65.0f, {{6912, 3072, 8192, 4608}}}},
+        {{319.0f, 113.0f, 471.0f, 313.0f, {{0, 7680, 4864, 14080}}},
+         {55.0f, 17.0f, 95.0f, 65.0f, {{8192, 3072, 9472, 4608}}}},
+        {{471.0f, 113.0f, 623.0f, 313.0f, {{0, 7680, 4864, 14080}}},
+         {55.0f, 17.0f, 95.0f, 65.0f, {{9472, 3072, 10752, 4608}}}},
+    },
+    {0.0f, 0.0f, 160.0f, 208.0f, {{4864, 7680, 9984, 14336}}},
 };
-
-/* Drawn behind each slot, placed relative to its frame. */
-static FloatUvRect kSaveSlotBackdropRect = {0.0f, 0.0f, 160.0f, 208.0f, {{4864, 7680, 9984, 14336}}};
 
 /* The screen's fixed decorations and prompts. */
 static TexturedRect kSaveSlotSelectDecor[18] = {
@@ -605,13 +608,13 @@ void DrawSaveSlotSelectScreen(SaveSlotSelectState *state) {
         }
     }
 
-    DrawSaveSlotBox(&kSaveSlotBoxRects[0][0], &kSaveSlotBoxRects[0][1], 1.9e+03f, 0, state->cursor == 0,
+    DrawSaveSlotBox(&kSaveSlotRects.boxes[0][0], &kSaveSlotRects.boxes[0][1], 1.9e+03f, 0, state->cursor == 0,
                     &g_saveDataBuffer.slots[0]);
-    DrawSaveSlotBox(&kSaveSlotBoxRects[1][0], &kSaveSlotBoxRects[1][1], 1.9e+03f, 0, state->cursor == 1,
+    DrawSaveSlotBox(&kSaveSlotRects.boxes[1][0], &kSaveSlotRects.boxes[1][1], 1.9e+03f, 0, state->cursor == 1,
                     &g_saveDataBuffer.slots[1]);
-    DrawSaveSlotBox(&kSaveSlotBoxRects[2][0], &kSaveSlotBoxRects[2][1], 1.9e+03f, 0, state->cursor == 2,
+    DrawSaveSlotBox(&kSaveSlotRects.boxes[2][0], &kSaveSlotRects.boxes[2][1], 1.9e+03f, 0, state->cursor == 2,
                     &g_saveDataBuffer.slots[2]);
-    DrawSaveSlotBox(&kSaveSlotBoxRects[3][0], &kSaveSlotBoxRects[3][1], 1.9e+03f, 0, state->cursor == 3,
+    DrawSaveSlotBox(&kSaveSlotRects.boxes[3][0], &kSaveSlotRects.boxes[3][1], 1.9e+03f, 0, state->cursor == 3,
                     &g_saveDataBuffer.slots[3]);
 
     BindTextTexture(state->textures[0].boundIndex);
@@ -698,7 +701,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
     SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     FlushChannelState();
 
-    PlaceFloatUvRect(&backdrop, &kSaveSlotBackdropRect, frame->x0, frame->y0);
+    PlaceFloatUvRect(&backdrop, &kSaveSlotRects.backdrop, frame->x0, frame->y0);
     if (1.0f != scale) {
         ScaleFloatUvRect(&backdrop, pivot, scale);
     }
@@ -735,12 +738,12 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
             u32 minutes = slot->playSeconds / 60;
 
             labelY = 75.0f + frame->y0;
-            DrawText(lbl_8016A058[language * 2], 0x7DFFFF, scale, pivot[0], labelY);
+            DrawText(lbl_8016A058[language][0], 0x7DFFFF, scale, pivot[0], labelY);
             sprintf(buf, lbl_8014C880, minutes / 60, minutes % 60);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
 
             labelY = 1.3e+02f + frame->y0;
-            DrawText(lbl_8016A058[language * 2 + 1], 0x7DFFFF, scale, pivot[0], labelY);
+            DrawText(lbl_8016A058[language][1], 0x7DFFFF, scale, pivot[0], labelY);
             sprintf(buf, lbl_8029EB18, slot->money);
             DrawText(buf, 0x7DFFFF, scale, pivot[0], 25.0f + labelY);
         } else {

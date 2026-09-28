@@ -209,8 +209,8 @@
       between them and are consumed independently.
    7. lbl_8016A0A0[18], sweep_data_801696EC.c:1457-1476 (HIGH): "analog
       controller disconnected" system warning, 3-line message x languages.
-   8. lbl_8016A058[12], sweep_data_801696EC.c:1433-1446 (HIGH): "Play Time"
-      stat label, [text-ptr, runtime-buffer-ptr] pairs x 6 languages.
+   8. lbl_8016A058[6][2], sweep_data_80168768.c (HIGH): per language, the
+      "Play Time" and "Money" labels of a save slot.
    9. lbl_8016A088[6], sweep_data_801696EC.c:1448-1455 (MEDIUM): likely a
       sibling stat label to #8; only the Japanese slot is a static string,
       others are runtime-buffer placeholders - needs translation to confirm.
