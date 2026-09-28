@@ -33,7 +33,7 @@
 #include "game/Message.h"
 #include "game/fn_800ABFE0.h"
 #include "game/fn_80043F9C.h"
-#include "game/fn_800B0888.h"
+#include "game/GetNodePrimitiveTextureId.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/ResolvedCourseHandle.h"
 
@@ -229,7 +229,7 @@ void InitWorldHubState(void) {
      * disasm, exact field semantics on the returned slot kept as raw
      * offset casts (flagged, not guessed). */
     if (g_renderSlotHandleTable[1] != 0) {
-        s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[1], 0);
+        s32 idx = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[1], 0);
         if (idx >= 0) {
             u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, idx);
             f32 blend = lbl_8029D384 - lbl_8029D3A0;
@@ -242,7 +242,7 @@ void InitWorldHubState(void) {
         }
     }
     if (g_renderSlotHandleTable[0x1D] != 0) {
-        s32 idx = fn_800B0888((void *) g_renderSlotHandleTable[0x1D], 0);
+        s32 idx = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x1D], 0);
         if (idx >= 0) {
             u8 *slot = (u8 *) GetTextureCacheSlot(g_renderState.texBindingCache, idx);
             state->msgTexCacheSlot = slot;
@@ -308,7 +308,7 @@ void InitWorldHubState(void) {
 
         if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & ((u64) 1 << i)) {
             if (i >= 0x1A && i < 0x1D) {
-                s32 tex = fn_800B0888((void *) g_renderSlotHandleTable[0x4C], i - 0x1A);
+                s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], i - 0x1A);
 
                 if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                     *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =

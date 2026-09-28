@@ -13,7 +13,7 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/SaveSlotState.h"
-#include "game/fn_800B0888.h"
+#include "game/GetNodePrimitiveTextureId.h"
 
 /* Per FUV object, the render slots (1-based, 0 = none) of up to four
  * objects that are switched off when it is switched on. */
@@ -40,7 +40,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
     obj = (Actor *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + id];
     if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & bit) {
         if (id >= 0x1A && id < 0x1D) {
-            s32 tex = fn_800B0888((void *) g_renderSlotHandleTable[0x4C], id - 0x1A);
+            s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], id - 0x1A);
 
             if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                 *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =

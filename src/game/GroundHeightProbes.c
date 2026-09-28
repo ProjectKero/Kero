@@ -9,7 +9,7 @@
 #include "game/fn_800AFFB4.h"
 #include "game/AlignedMtx44.h"
 #include "game/fn_800B0384.h"
-#include "game/fn_800B0888.h"
+#include "game/GetNodePrimitiveTextureId.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -837,42 +837,24 @@ s32 fn_800B0384(void *outBuf) {
 /**
  * @note Address: 0x800B0888
  * @note Size: 0x60
- * @note Match: 63.33% (fuzzy)
  *
- * Looks up the shape of `ctx` (its +0x14 u16 is a shape index, same
- * offset/role as CollisionNode's own confirmed field - game/CollisionNode.h)
- * and returns the texture id of its `index`-th primitive (0-based), -1 if
- * `index` is out of range or there is no shape. Was previously unclaimed;
- * confirmed 2 real callers (game/WorldHubStateInit.c, 3 call
- * sites) pass a render-slot-handle-table entry or `&g_resolvedCourseHandle`
- * as `ctx`. Retail indexes the shape table as `(shapeIndex + 1) * 8`
- * bytes from its start (the entries[] form compiles differently).
+ * The texture binding of the `index`-th primitive of `node`'s shape, or -1
+ * if the node has no shape or the shape has fewer primitives. The world hub
+ * uses it to find which texture a placed hub object's primitive shows.
  */
-s32 fn_800B0888(void *ctx, s32 index) {
-    u16 shapeIndex = *(u16 *) ((u8 *) ctx + 0x14);
-    ShapeRecord *shape = *(ShapeRecord **) ((u8 *) g_scene->shapeTable + (shapeIndex + 1) * 8);
-    ShapePrimitive *prim;
-    s32 i;
-    u16 count;
+s32 GetNodePrimitiveTextureId(CollisionNode *node, s32 index) {
+    ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
 
-    if (shape == NULL) {
-        return -1;
-    }
+    if (shape != NULL) {
+        ShapePrimitive *prim = &shape->firstPrimitive;
+        s32 i;
 
-    count = shape->primitiveCount;
-    prim = &shape->firstPrimitive;
-
-    if (count == 0) {
-        return -1;
-    }
-
-    for (i = 0; i < (s32) count; i++) {
-        if (i == index) {
-            return prim->textureId;
+        for (i = 0; i < shape->primitiveCount; i++) {
+            if (i == index) {
+                return prim->textureId;
+            }
+            prim = NextShapePrimitive(prim);
         }
-
-        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
     }
-
     return -1;
 }
