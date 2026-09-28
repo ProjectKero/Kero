@@ -234,8 +234,7 @@ void DrawOctreeMesh(OctreeRoot *root, SceneView *view) {
  * nodePool built recursively, and the node's box shrinks to its children's
  * and its slotMask gathers theirs. Returns FALSE when the pool runs out.
  *
- * NonMatching: register numbering in the octant sort, and MidpointVec's
- * two ps_mul are scheduled around the slotMask stores differently.
+ * NonMatching: register numbering only (the octant sort).
  */
 BOOL BuildOctreeNode(OctreeRoot *root, OctreeNode *node, s32 triCount, OctreeBuildTri *tris, s32 quadCount,
                      OctreeBuildQuad *quads) {

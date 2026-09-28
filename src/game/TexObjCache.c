@@ -77,8 +77,8 @@ static inline s32 AddRenderTexImage(void *data, TexImageDesc *desc) {
  * Loads `tex`'s image into the loaded-texture table and, if `bind` is set,
  * also creates a text-texture binding for it with the given flags.
  *
- * NonMatching: the inlined AddTexImage's cache and data pointers swap r31
- * and r29.
+ * NonMatching: register numbering only (the inlined AddTexImage's cache
+ * and data pointers swap r31 and r29).
  */
 void LoadTextureCacheEntry(TextureCacheEntry *tex, s32 bind, s32 bindFlags) {
     tex->handle = AddRenderTexImage(tex->image + 1, tex->image);

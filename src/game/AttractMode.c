@@ -3459,8 +3459,8 @@ void SeedNewGameRandomOrder(void) {
  * logo/router state. Steps 1-3 aim the current round at the next course's
  * target and snap its height to the ground.
  *
- * NonMatching: in step 0, lbl_8016E758's base, the -1 and the 0
- * constants land in r10/r8/r7 where ours uses r7/r10/r8.
+ * NonMatching: register numbering only (in step 0, lbl_8016E758's base,
+ * the -1 and the 0 constants land in r10/r8/r7 where ours uses r7/r10/r8).
  */
 s32 StartNewGameSetup(void) {
     s8 step;
