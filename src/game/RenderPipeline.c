@@ -92,12 +92,12 @@ void fn_8012F710(Vec *src) {
  * Takes no arguments, confirmed via every real call site.
  */
 void FlushChannelState(void) {
+    u32 chanFlags;
     RenderState *rs = &g_renderState;
+    s32 i;
+    u32 flags;
     u32 dirty;
     AlignedMtx44 mtx;
-    u32 flags;
-    u32 chanFlags;
-    s32 i;
 
     dirty = rs->dirtyChannelMask;
     if (dirty != 0) {
