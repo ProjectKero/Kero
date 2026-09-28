@@ -13,9 +13,8 @@
  * @note Size: 0xB4
  * @note Match: 100% (fuzzy)
  *
- * Called once per frame from `UpdateLevelState` (with the message
- * pending-flag byte and value from `ctx[0x861A]`, plus a computed 3rd
- * arg - `b`/`c` are both dead here, real retail never reads them).
+ * Every caller passes `b` (the level states a byte of their context, the
+ * world hub -1), but it is never read.
  * Lazily kicks a resource load (`GetResourceSlot(8)` -> `LoadTextureCacheEntry`) the
  * first time `IsResourceSlotLoaded(8)` reports not-yet-loaded, then always sets
  * up a fixed TEV/texture render state and draws the `a`'th
@@ -27,7 +26,7 @@
  * as the second's argument) - not 2 independent calls, confirmed via
  * disasm.
  */
-void DrawIndexedLevelBox(u32 a, s8 b, u8 c) {
+void DrawIndexedLevelBox(u32 a, s8 b) {
     if (IsResourceSlotLoaded(8) == 0) {
         LoadTextureCacheEntry(GetResourceSlot(8), 1, 0x430);
     }

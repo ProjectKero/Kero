@@ -531,7 +531,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         DrawFormattedLevelMessage(ctx[0x861B], (s8) ctx[0x861A]);
         {
             u8 v = ctx[0x8619];
-            DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A], v);
+            DrawIndexedLevelBox((u32) ((v | ~3) - ((u32) (v - 3) >> 1)) >> 31, (s8) ctx[0x861A]);
         }
     }
 

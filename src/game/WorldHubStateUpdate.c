@@ -141,8 +141,8 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
  * Yes/No) and both fades.
  *
  * NonMatching: register numbering only in the pulsePhase float math and
- * the glyph loop's dx counter (li instead of mr), plus DrawIndexedLevelBox's
- * third argument, which retail leaves unset (the callee never reads it).
+ * the glyph loop's dx counter (retail copies i's zero instead of loading
+ * its own).
  */
 void UpdateWorldHubState(s32 elapsedFrames) {
     s32 tick;
@@ -278,10 +278,10 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         if (state->paused != 0) {
             if (state->pauseMenuStep == 0) {
-                DrawIndexedLevelBox(0, -1, 0);
+                DrawIndexedLevelBox(0, -1);
             }
             if (state->pauseMenuStep > 2) {
-                DrawIndexedLevelBox(1, -1, 0);
+                DrawIndexedLevelBox(1, -1);
             }
         }
 
