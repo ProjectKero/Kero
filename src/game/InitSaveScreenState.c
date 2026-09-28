@@ -124,8 +124,8 @@ void InitSaveScreenState(void) {
 
         buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
         if (buffer != NULL) {
-            u32 count = *(u32 *) buffer;
-            u32 i;
+            s32 count = *(s32 *) buffer;
+            s32 i;
 
             for (i = 0; i < count; i++) {
                 u32 start = *(u32 *) ((u8 *) buffer + 4 + i * 4);
