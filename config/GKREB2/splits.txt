@@ -537,8 +537,21 @@ game/WorldHubStateUpdate.c:
 	.text       start:0x80046A8C end:0x80046F3C
 	.data       start:0x80168500 end:0x80168768
 
+game/WorldHubStateExit.c:
+	.text       start:0x80046F3C end:0x80047010
+
+game/WorldHubStateInit.c:
+	.text       start:0x80047010 end:0x80047698
+
+game/Nop_80047698.c:
+	.text       start:0x80047698 end:0x8004769C
+
+game/RenderSlotPose.c:
+	.text       start:0x8004769C end:0x80047A00
+	.data       start:0x80168768 end:0x801687D8
+
 game/sweep_data/sweep_data_80168768.c:
-	.data       start:0x80168768 end:0x8016A340
+	.data       start:0x801687D8 end:0x8016A340
 
 game/LanguagePreviewStrings.c:
 	.data       start:0x8016A340 end:0x8016A39C
@@ -548,15 +561,6 @@ game/MessageStrings.c:
 
 game/sweep_data/sweep_data_8016A5F8.c:
 	.data       start:0x8016A5F8 end:0x8016B3E0
-
-game/WorldHubStateExit.c:
-	.text       start:0x80046F3C end:0x80047010
-
-game/WorldHubStateInit.c:
-	.text       start:0x80047010 end:0x80047698
-
-game/Nop_80047698.c:
-	.text       start:0x80047698 end:0x8004769C
 
 game/fn_80047A00.c:
 	.text       start:0x80047A00 end:0x80047A30

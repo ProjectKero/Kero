@@ -58,7 +58,7 @@
 #include "game/SetTextWindowBuffer.h"
 #include "game/fn_800482D4.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/fn_800478EC.h"
+#include "game/RenderSlotPose.h"
 
 extern const f32 lbl_8029D384; /* 1.0f */
 extern const f32 lbl_8029D390; /* 0.0f */
@@ -139,7 +139,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
             state->phase = 9;
             state->phaseEntered = 0;
             fn_800482D4(state->field0x1CC, 0);
-            fn_800478EC(state->field0x1EC, 0);
+            SetRenderSlotPose(state->posedActor, 0);
             return;
         }
         DestroyMovie(movie);

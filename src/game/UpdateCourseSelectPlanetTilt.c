@@ -14,7 +14,7 @@
 #include "game/fn_800482D4.h"
 #include "game/LerpVec3.h"
 #include "game/fn_80143168.h"
-#include "game/fn_800478EC.h"
+#include "game/RenderSlotPose.h"
 #include "game/RenderPipelineState.h"
 #include "game/DolphinRuntimeState.h"
 
@@ -59,10 +59,10 @@ extern const f32 lbl_8029D3DC;
  * `fn_80143340`, resets `state->targetWorldIndex`/`currentWorldIndex` to 0
  * and `state->cursorCourseIndex` to 0 (the world/course navigation is
  * finished by this point - real, deliberate cleanup, not a bug), plays UI
- * sound 0x4D, and calls `fn_800478EC`/`fn_800482D4` on `state`'s own
- * +0x1EC/+0x1CC fields (field0x1EC/field0x1CC - see game/
+ * sound 0x4D, and calls `SetRenderSlotPose`/`fn_800482D4` on `state`'s own
+ * +0x1EC/+0x1CC fields (posedActor/field0x1CC - see game/
  * UpdateCourseSelectIdle.c, phase 0, for their real one-time setup:
- * `field0x1CC = field0x1C`, `field0x1EC = planetActors[1]`). Sub-state 1
+ * `field0x1CC = field0x1C`, `posedActor = planetActors[1]`). Sub-state 1
  * advances `orientationBlend` toward `lbl_8029D384` each frame, fading
  * `worldSlots[currentWorldIndex].highlight` (the SAME field
  * game/UpdateCourseSelectSelection.c uses during a world-switch) up
@@ -72,13 +72,13 @@ extern const f32 lbl_8029D3DC;
  * to sub-state 2. Sub-state 2 just keeps re-arming that same flash
  * cadence; once `state->pulsePhase` (REUSED here as a local flash timer -
  * see that field's own header comment) exceeds `lbl_8029D3C8`, ORs bit
- * 0x40 into `state->field0x1EC`'s own +0x10 flags word and returns the
+ * 0x40 into `state->posedActor`'s own +0x10 flags word and returns the
  * next real phase: 7 normally, 8 if `state->field0x150` is set (both
  * already-named fields).
  *
  * Phase 6 (`state->phase != 5`) is the mirror "cancel" path: one-time
  * setup clears that same 0x40 flag bit, plays UI sound 0x4E, calls
- * `fn_800478EC(state->field0x1EC, 0xB)`. Every frame subtracts `dt` from
+ * `SetRenderSlotPose(state->posedActor, 0xB)`. Every frame subtracts `dt` from
  * `orientationBlend` (fading the highlight back down); once it reaches 0,
  * returns phase 0 (back to idle) and resets the highlight float to 0.
  *
@@ -138,7 +138,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->targetWorldIndex = 0;
             state->cursorCourseIndex = 0;
             PlayUISound(0x4D);
-            fn_800478EC(state->field0x1EC, 0xA);
+            SetRenderSlotPose(state->posedActor, 0xA);
             fn_800482D4((void *) state->field0x1CC, 0);
             state->phaseEntered += 1;
             /* fallthrough */
@@ -164,7 +164,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 2:
             state->pulsePhase += dt;
             if (state->pulsePhase > lbl_8029D3C8) {
-                *(u32 *) ((u8 *) state->field0x1EC + 0x10) |= 0x40;
+                state->posedActor->flags |= 0x40;
                 newPhase = (state->field0x150 != 0) + 7;
             }
             if (state->field0x224 == 0) {
@@ -178,9 +178,9 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         highlight = &state->worldSlots[(u32) state->currentWorldIndex].highlight;
 
         if (state->phaseEntered == 0) {
-            *(u32 *) ((u8 *) state->field0x1EC + 0x10) &= ~0x40;
+            state->posedActor->flags &= ~0x40;
             PlayUISound(0x4E);
-            fn_800478EC(state->field0x1EC, 0xB);
+            SetRenderSlotPose(state->posedActor, 0xB);
             state->phaseEntered = 1;
         }
         state->orientationBlend -= dt;

@@ -9,7 +9,7 @@
 #include "game/fn_80134D70.h"
 #include "game/MTRandomFloat.h"
 #include "game/fn_800482D4.h"
-#include "game/fn_800478EC.h"
+#include "game/RenderSlotPose.h"
 #include "game/fn_80010F90.h"
 
 #if defined(__MWERKS__)
@@ -280,7 +280,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  * field0x1D4/blinkTimer and pickerPhase/field0x1D0/blinkPhase, seeds
  * pickerThreshold/blinkThreshold/field0x1D8 to 20.0/15.0/10.0
  * respectively, latches `field0x1CC = field0x1C` and
- * `field0x1DC = planetActors[0]`/`field0x1EC = planetActors[1]` (all 3
+ * `field0x1DC = planetActors[0]`/`posedActor = planetActors[1]` (all 3
  * newly-CONFIRMED via this disasm - see include/game/WorldHubState.h's
  * own writeup), then increments `phaseEntered` (NOT reset to a fixed
  * nonzero sentinel - a real, deliberate difference from substep 7's own
@@ -304,14 +304,11 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  *
  * Otherwise, calls `UpdateCourseSelectPickerHighlight` (see that helper's
  * own writeup) to advance the stick-driven picker-highlight animation,
- * then runs a SEPARATE `blinkPhase`/`blinkTimer`/`blinkThreshold` pulse on
- * `field0x1EC`'s own actor: case 0 counts `blinkTimer` up to
- * `blinkThreshold`, then moves to case 2 and calls
- * `fn_800478EC(field0x1EC, (MTRandomSmall() & 3) + 6)` (a random bob/blink
- * clip index 6-9); case 2 waits for that actor's own `+0x7A busy flag ==
- * 0` AND `+0xC0 == -1` sentinel, then resets `blinkTimer`, re-arms
- * `blinkThreshold` to `10*rand()+10`, returns to case 0, and clears
- * `+0xC0` to 0.
+ * then varies `posedActor`'s idle: case 0 counts `blinkTimer` up to
+ * `blinkThreshold`, then moves to case 2 and sets a random idle pose (6-9)
+ * with SetRenderSlotPose; case 2 waits until the actor is back in pose 0
+ * with no pending animation, then re-arms `blinkThreshold` to
+ * `10*rand()+10`, returns to case 0, and sets `pendingAnim` to 0.
  *
  * Finally, if `pad->trg & PAD_BUTTON_A` (the A button was just pressed),
  * runs the REAL "which planet is the player pointing the stick at" hit
@@ -345,7 +342,7 @@ static s32 TestPlanetPickerHit(register void *candidate, register void *center) 
  */
 s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 actorMgrField0xC = (s32) g_scene->activeView;
-    void *blinkAnim;
+    RenderSlotExtraData *pose;
 
     if (state->phaseEntered == 0) {
         state->blinkTimer = lbl_8029D390;
@@ -359,7 +356,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         state->field0x1D8 = lbl_8029D3E8;
         state->field0x1CC = state->field0x1C;
         state->field0x1DC = state->planetActors[0];
-        state->field0x1EC = state->planetActors[1];
+        state->posedActor = state->planetActors[1];
         state->phaseEntered += 1;
     }
 
@@ -376,21 +373,21 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     UpdateCourseSelectPickerHighlight(state, &state->pickerPhase, actorMgrField0xC, pad, dt);
 
-    blinkAnim = *(void **) ((u8 *) state->field0x1EC + 0x74);
+    pose = state->posedActor->extraData;
     switch (state->blinkPhase) {
     case 0:
         state->blinkTimer += dt;
         if (state->blinkTimer >= state->blinkThreshold) {
             state->blinkPhase = 2;
-            fn_800478EC(state->field0x1EC, (MTRandomSmall() & 3) + 6);
+            SetRenderSlotPose(state->posedActor, (MTRandomSmall() & 3) + 6);
         }
         break;
     case 2:
-        if (*(u8 *) ((u8 *) blinkAnim + 0x7A) == 0 && *(s32 *) ((u8 *) blinkAnim + 0xC0) == -1) {
+        if (pose->pose == 0 && pose->pendingAnim == -1) {
             state->blinkTimer = lbl_8029D390;
             state->blinkThreshold = (lbl_8029D3E8 * MTRandomFloat()) + lbl_8029D3E8;
             state->blinkPhase = 0;
-            *(s32 *) ((u8 *) blinkAnim + 0xC0) = 0;
+            pose->pendingAnim = 0;
         }
         break;
     }
@@ -420,7 +417,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->pickerTimer = lbl_8029D390;
         }
         if (state->blinkPhase != 0) {
-            fn_800478EC(state->field0x1EC, 0);
+            SetRenderSlotPose(state->posedActor, 0);
             state->blinkTimer = lbl_8029D390;
         }
     }

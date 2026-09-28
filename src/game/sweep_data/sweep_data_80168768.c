@@ -42,12 +42,11 @@
 #include "game/sweep_data/fn_8002F8D8.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80041CD4.h"
-#include "game/sweep_data/fn_80047750.h"
 #include "game/sweep_data/fn_8004869C.h"
 #include "game/sweep_data/fn_8004DB6C.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
-#include "game/fn_800478EC.h"
+#include "game/RenderSlotPose.h"
 #include "game/fn_8003E43C.h"
 #include "game/LanguageStringTables.h"
 #include "game/MusicTrackTable.h"
@@ -195,41 +194,8 @@ extern u8 lbl_8029CF70[];
 
 /* Physically split out of game/sweep_data/sweep_data_80167448_3.c so
  * game/WorldHubStateUpdate.c could own the hub data at
- * 0x80168500-0x80168768. Preamble duplicated from that file. */
-
-void *jumptable_80168768[16] = {
-    (void*)((u8*)fn_80047750 + 0x174),
-    (void*)((u8*)fn_80047750 + 0x188),
-    (void*)((u8*)fn_80047750 + 0x188),
-    (void*)((u8*)fn_80047750 + 0x188),
-    (void*)((u8*)fn_80047750 + 0x188),
-    (void*)((u8*)fn_80047750 + 0x188),
-    (void*)((u8*)fn_80047750 + 0x188),
-    (void*)((u8*)fn_80047750 + 0x188),
-    (void*)((u8*)fn_80047750 + 0x3c),
-    (void*)((u8*)fn_80047750 + 0x90),
-    (void*)((u8*)fn_80047750 + 0x9c),
-    (void*)((u8*)fn_80047750 + 0xa8),
-    (void*)((u8*)fn_80047750 + 0xfc),
-    (void*)((u8*)fn_80047750 + 0x108),
-    (void*)((u8*)fn_80047750 + 0x114),
-    (void*)((u8*)fn_80047750 + 0x168),
-};
-
-void *jumptable_801687A8[12] = {
-    (void*)((u8*)fn_800478EC + 0x54),
-    (void*)((u8*)fn_800478EC + 0xe4),
-    (void*)((u8*)fn_800478EC + 0xe4),
-    (void*)((u8*)fn_800478EC + 0xe4),
-    (void*)((u8*)fn_800478EC + 0xe4),
-    (void*)((u8*)fn_800478EC + 0xe4),
-    (void*)((u8*)fn_800478EC + 0x60),
-    (void*)((u8*)fn_800478EC + 0x7c),
-    (void*)((u8*)fn_800478EC + 0x88),
-    (void*)((u8*)fn_800478EC + 0xa4),
-    (void*)((u8*)fn_800478EC + 0xc0),
-    (void*)((u8*)fn_800478EC + 0xd4),
-};
+ * 0x80168500-0x80168768, and game/RenderSlotPose.c its jump tables at
+ * 0x80168768-0x801687D8. Preamble duplicated from that file. */
 
 void *jumptable_801687D8[7] = {
     (void*)((u8*)fn_8004869C + 0x78),

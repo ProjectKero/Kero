@@ -11,6 +11,7 @@
 #include <dolphin/mtx.h>
 #include "game/PadTriggerPopup.h"
 #include "game/WorldHubCourse.h"
+#include "game/Actor.h"
 
 /* One row of a world's course list. */
 typedef struct WorldHubCourseSlot {
@@ -131,12 +132,12 @@ typedef struct WorldHubState {
     u8 pad1D1[0x1D4 - 0x1D1]; /* 0x1D1: unconfirmed */
     f32 field0x1D4;    /* 0x1D4: set to 0.0 at substep 0's own phase-entry, same shape as pickerTimer/blinkTimer - real consumer not found yet */
     f32 field0x1D8;    /* 0x1D8: set to 10.0 (lbl_8029D3E8) at substep 0's own phase-entry, same shape as pickerThreshold/blinkThreshold - real consumer not found yet */
-    void *field0x1DC;  /* 0x1DC: set from planetActors[0] at substep 0's own phase-entry, same shape as field0x1CC/field0x1EC - real consumer not found yet */
-    u8 blinkPhase;     /* 0x1E0: substep 0's own local sub-state machine (0/1/2) driving field0x1EC's own periodic "bob/blink" animation clip (fn_800478EC, random clip index 6-9) */
+    void *field0x1DC;  /* 0x1DC: set from planetActors[0] at substep 0's own phase-entry, same shape as field0x1CC/posedActor - real consumer not found yet */
+    u8 blinkPhase;     /* 0x1E0: substep 0's own local sub-state machine (0/1/2) driving posedActor's random idle pose (SetRenderSlotPose, poses 6-9) */
     u8 pad1E1[0x1E4 - 0x1E1]; /* 0x1E1: unconfirmed */
     f32 blinkTimer;    /* 0x1E4: counts up by dt while blinkPhase==0, compared against blinkThreshold */
     f32 blinkThreshold; /* 0x1E8: randomized (10*rand()+10, per substep 0's own ground-truth disasm) re-arm interval for blinkTimer */
-    void *field0x1EC; /* 0x1EC: CONFIRMED set from planetActors[1] at substep 0's own phase-entry (game/UpdateCourseSelectIdle.c) - a cached actor/UI-element handle whose own +0x10 is a bitflag word (bit 0x40 toggled by substep 5/6's own confirm/cancel transition) and which is passed directly to fn_800478EC. */
+    Actor *posedActor; /* 0x1EC: planetActors[1], the hub character whose pose (SetRenderSlotPose) substep 0 varies with a random idle every blinkThreshold seconds and the planet tilt sets to 10/11; substeps 5/6 toggle its flag 0x40 */
     u8 digitGlyphIndices[8]; /* 0x1F0: per-slot glyph/sub-rect selector (0 = no glyph drawn) consumed by Update's own phase-8 draw loop - draws up to 8 glyphs from a shared texture, each a 16-byte-stride DrawQuadOffsetX variant of the same base rect, 42px apart; real semantic meaning (a digit string? a hole-count readout?) unconfirmed */
     u8 pad1F8[0x1FC - 0x1F8]; /* 0x1F8: unconfirmed */
     struct {

@@ -1220,6 +1220,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80047A00.c"),  # fn_80047A00 (0x80047A00, size 0x30): if b's own +0x7a byte is 0, calls fn_80047A30() (still fully unclaimed, real 0-arg call). Was previously unclaimed, sole real caller (0x80022c4c) itself still fully unclaimed.
             Object(Matching, "game/fn_800482D4.c"),
             Object(Matching, "game/Nop_80047698.c"),
+            Object(Matching, "game/RenderSlotPose.c"),
         ],
     },
     {

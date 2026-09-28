@@ -17,9 +17,12 @@ typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
     u8 pad04[0x14];
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
-    u8 pad1C[0x78 - 0x1C];
+    u8 pad1C[0x44 - 0x1C];
+    u8 poseRepeats;  /* 0x44: idle poses: loops left of the current idle animation */
+    u8 pad45[0x78 - 0x45];
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
-    u8 pad7A[0x80 - 0x7A];
+    u8 pose;         /* 0x7A: SetRenderSlotPose's pose */
+    u8 pad7B[0x80 - 0x7B];
     f32 modelScale;  /* 0x80: the spawning model table row's scale */
     u8 pad84[0x88 - 0x84];
     Vec prevRootPos; /* 0x88: rootPos when the animation last changed */
@@ -47,6 +50,7 @@ typedef struct RenderSlotExtraData {
 } RenderSlotExtraData;
 
 /* RenderSlotExtraData.flags */
+#define RENDER_SLOT_POSE_SET 0x00000800  /* set whenever the pose changes */
 #define RENDER_SLOT_ANIM_DONE 0x80000000 /* the animation reached its end */
 #define RENDER_SLOT_ANIM_HOLD 0x40000000 /* stop at the end instead of looping */
 /* How PoseRenderSlotSkeleton keeps the animated root in place: */
