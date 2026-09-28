@@ -6,10 +6,13 @@
 /**
  * @note Address: 0x80135088
  * @note Size: 0xFC
- * @note Match: 99.94% (fuzzy)
  *
  * Frees the record set's heap block, drops its handles, clears every
  * record's code list and restores the header's defaults.
+ *
+ * NonMatching: addressing only - retail reaches the second handle pair
+ * through manager + 8 with the 0x4D8 displacement, ours through one
+ * pointer to it (indexing handles[i] folds both pairs to constants).
  */
 void ResetActorEventRecords(ActorEventRecordManager *manager) {
     s32 i;
