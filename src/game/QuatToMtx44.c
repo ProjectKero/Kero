@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/QuatToMtx44.h"
 #include "game/fn_80143340.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -9,36 +10,22 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029C898; /* .sbss float, always runtime-zero - the matrix's own
-                           * column-3/row-3 "no translation" fill value, same
-                           * shared symbol game/QuatSlerp.c uses as its own
-                           * zero-compare threshold. */
-
 /**
  * @note Address: 0x8014323C
  * @note Size: 0x104
- * @note Match: 65.06% (fuzzy)
  *
- * Converts a unit quaternion `quat` (`{x,y,z,w}`, same layout QuatSlerp
- * reads/writes) into a 4x4 pure-rotation matrix `dst`, using the standard
- * quaternion-to-matrix formula (row-vector convention, same as
- * game/AxisAngleToMtx44.c's own Rodrigues-formula matrix and
- * game/MtxRowConcat.c's ConcatMtx44):
+ * Converts the unit quaternion `quat` ({x, y, z, w}) into the rotation
+ * matrix `dst` (row-vector convention, as ConcatMtx44):
  *
  *   dst[0] = { 1-2(y^2+z^2),  2(xy+wz),     2(zx-wy),     0 }
  *   dst[1] = { 2(xy-wz),      1-2(x^2+z^2), 2(yz+wx),     0 }
  *   dst[2] = { 2(zx+wy),      2(yz-wx),     1-2(x^2+y^2), 0 }
  *   dst[3] = { 0,             0,            0,            1 }
  *
- * No branches, no calls - straight-line paired-scalar arithmetic in retail
- * (this reproduces the same result via plain scalar math, not proven
- * byte-identical). Called unconditionally from
- * game/EvaluateAnimChannel.c as `QuatToMtx44(trackData+0x10, rot)`,
- * where `rot` is either the raw (un-interpolated) keyframe quaternion - the
- * hold-past-the-end and no-keyframe-data cases - or QuatSlerp's own blended
- * output - the normal interpolation case.
- */
-void QuatToMtx44(Mtx44 dst, f32 *quat) {
+ * 1, 2 and 0 come from the shared .sdata math constants.
+ *
+ * NonMatching: register numbering only (`one` and `two` swap f8/f9).
+ */void QuatToMtx44(Mtx44 dst, f32 *quat) {
     f32 x = quat[0];
     f32 y = quat[1];
     f32 z = quat[2];
@@ -46,26 +33,25 @@ void QuatToMtx44(Mtx44 dst, f32 *quat) {
     f32 xx = x * x, yy = y * y, zz = z * z;
     f32 xy = x * y, zx = z * x, yz = y * z;
     f32 wx = w * x, wy = w * y, wz = w * z;
+    f32 one = kFloatOne;
+    f32 two = kMathTwo;
+    f32 zero = lbl_8029C898;
 
-    dst[0][0] = 1.0f - 2.0f * (yy + zz);
-    dst[0][1] = 2.0f * (xy + wz);
-    dst[0][2] = 2.0f * (zx - wy);
-    dst[0][3] = lbl_8029C898;
+    dst[0][0] = one - two * (yy + zz);
+    dst[0][1] = two * (xy + wz);
+    dst[0][2] = two * (zx - wy);
 
-    dst[1][0] = 2.0f * (xy - wz);
-    dst[1][1] = 1.0f - 2.0f * (xx + zz);
-    dst[1][2] = 2.0f * (yz + wx);
-    dst[1][3] = lbl_8029C898;
+    dst[1][0] = two * (xy - wz);
+    dst[1][1] = one - two * (xx + zz);
+    dst[1][2] = two * (yz + wx);
 
-    dst[2][0] = 2.0f * (zx + wy);
-    dst[2][1] = 2.0f * (yz - wx);
-    dst[2][2] = 1.0f - 2.0f * (xx + yy);
-    dst[2][3] = lbl_8029C898;
+    dst[2][0] = two * (zx + wy);
+    dst[2][1] = two * (yz - wx);
+    dst[2][2] = one - two * (xx + yy);
 
-    dst[3][0] = lbl_8029C898;
-    dst[3][1] = lbl_8029C898;
-    dst[3][2] = lbl_8029C898;
-    dst[3][3] = 1.0f;
+    dst[0][3] = dst[1][3] = dst[2][3] = zero;
+    dst[3][0] = dst[3][1] = dst[3][2] = zero;
+    dst[3][3] = one;
 }
 
 /* Still-undecompiled callee - real signature confirmed via ground-truth
@@ -75,7 +61,6 @@ void QuatToMtx44(Mtx44 dst, f32 *quat) {
  * input angle into *outA/*outB" (sincos-style) helper. */
 extern void fn_801408F4(f32 halfAngle, f32 *outSin, f32 *outCos);
 
-extern f32 lbl_8029BFD8; /* 0.5f - the half-angle scale for a sin/cos pair */
 
 /**
  * @note Address: 0x80143340
@@ -102,7 +87,7 @@ extern f32 lbl_8029BFD8; /* 0.5f - the half-angle scale for a sin/cos pair */
  * merge/store tail either.
  */
 void fn_80143340(register void *dest, register f32 *axisAngle) {
-    f32 halfAngle = *(f32 *) ((u8 *) axisAngle + 0xc) * lbl_8029BFD8;
+    f32 halfAngle = *(f32 *) ((u8 *) axisAngle + 0xc) * kHalf;
     f32 sinHalf, cosHalf;
     register f32 *pSinHalf = &sinHalf;
     register f32 *pCosHalf = &cosHalf;
