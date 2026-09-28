@@ -1070,7 +1070,7 @@ config.libs = [
             Object(Matching, "game/NopCluster_80135218.c"),
             Object(NonMatching, "game/fn_80142950.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
             Object(NonMatching, "game/BuildRotationMatrices.c"),  # RotZXYToMtx44/RotYXZToMtx44/AxisAngleToMtx44: register numbering only
-            Object(NonMatching, "game/QuatSlerp.c"),  # QuatSlerp (was fn_80142A94) - the 2nd of EvaluateAnimChannel's own 2 previously-unclaimed helpers (see that file's own comment). Real spherical linear interpolation between two 4-component quaternions, confirmed via direct disasm of its own body (a real dot-product-of-4/acos/sin/lerp-fallback/shorter-arc-flip sequence, textbook slerp) AND the real call site in game/EvaluateAnimChannel.c (a genuine 4-float quaternion pointer on each side, not the earlier pass's guessed 3-float "rot"). Calls fn_801405CC directly (a local extern, not that function's own `(void)` header - see this file's own top comment for why) for arccos, and fn_80140A30 (existing header) for sin. NonMatching first pass - the acos/sin polynomials aren't independently byte-matched, only their real call-site behavior.
+            Object(Matching, "game/QuatSlerp.c"),
             Object(NonMatching, "game/QuatToMtx44.c"),  # register numbering only
             Object(NonMatching, "game/EvaluateLoopingCatmullRomSpline.c"),
             Object(Matching, "game/HermiteBasis.c"),

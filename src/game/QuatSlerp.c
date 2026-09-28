@@ -12,43 +12,18 @@ extern f32 lbl_8029C898; /* .sbss float, always runtime-zero (never written anyw
 /**
  * @note Address: 0x80142A94
  * @note Size: 0x178
- * @note Match: 91.01% (fuzzy)
  *
- * Spherical linear interpolation (SLERP) between two quaternions `fromQuat`
- * and `toQuat` (real 4-component `{x,y,z,w}` layout confirmed both from this
- * function's own dot-product loop, which reads all 4 floats of each, AND
- * from the keyframe sampling in game/AnimSkeleton.c, which packs a
- * genuine 4-component keyframe quaternion into each - an earlier pass had
- * assumed a 3-float "rot" plus a padding halfword; the real keyframe layout
- * has no padding, the 4th `s16` is the quaternion's own `w`). Writes the
- * blended result into `outQuat`, which is also returned (matches retail's
- * real `mr r3, r28` right before the final store loop - unused by
- * the keyframe sampling).
- *
- * `dot = fromQuat . toQuat` (all 4 components). If negative, negate it and
- * remember to take the shorter arc (by flipping `toQuat`'s own blend
- * coefficient at the very end, rather than negating `toQuat` itself). If
- * `1 - dot` is small enough (`<= 0.001f`, 0.001 - i.e. the two
- * quaternions are nearly identical and `sin(angle)` would be close to 0),
- * skip the trig path and fall back to a plain lerp
- * (`coeffFrom = 1-ratio`, `coeffTo = ratio` - the standard slerp
- * near-parallel special case). Otherwise: `angle = acos(dot)`,
- * `coeffFrom = sin(angle*(1-ratio)) / sin(angle)`,
- * `coeffTo = sin(angle*ratio) / sin(angle)` (the textbook slerp formula).
- * Finally `outQuat[i] = coeffFrom*fromQuat[i] + coeffTo*toQuat[i]` for all 4
- * components.
- *
- * `sin()` here is SinPoly.
- *
- * Called from game/AnimSkeleton.c's keyframe sampling;
- * its output subsequently feeds game/QuatToMtx44.c.
+ * Spherical linear interpolation from `fromQuat` to `toQuat` ({x, y, z, w})
+ * by `ratio`, into `outQuat` (returned). A negative dot product takes the
+ * shorter arc by negating `toQuat`'s weight; nearly equal quaternions
+ * (1 - dot <= 0.001) blend linearly instead of dividing by a sine near 0.
+ * `ratio` itself becomes `toQuat`'s weight.
  */
 f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
     f32 dot = fromQuat[0] * toQuat[0] + fromQuat[1] * toQuat[1] +
         fromQuat[2] * toQuat[2] + fromQuat[3] * toQuat[3];
     s32 negate = 0;
-    f32 coeffFrom = kFloatOne - ratio;
-    f32 coeffTo = ratio;
+    f32 coeffFrom;
     s32 i;
 
     if (dot < lbl_8029C898) {
@@ -56,20 +31,21 @@ f32 *QuatSlerp(f32 *outQuat, f32 *fromQuat, f32 *toQuat, f32 ratio) {
         negate = 1;
     }
 
+    coeffFrom = kFloatOne - ratio;
     if (kFloatOne - dot > 0.001f) {
         f32 angle = GetReflectionAngle(dot);
         f32 invSinAngle = kFloatOne / SinPoly(angle);
 
         coeffFrom = SinPoly(angle * coeffFrom) * invSinAngle;
-        coeffTo = SinPoly(angle * ratio) * invSinAngle;
+        ratio = SinPoly(angle * ratio) * invSinAngle;
     }
 
     if (negate) {
-        coeffTo = -coeffTo;
+        ratio = -ratio;
     }
 
     for (i = 0; i < 4; i++) {
-        outQuat[i] = coeffFrom * fromQuat[i] + coeffTo * toQuat[i];
+        outQuat[i] = coeffFrom * fromQuat[i] + ratio * toQuat[i];
     }
     return outQuat;
 }
