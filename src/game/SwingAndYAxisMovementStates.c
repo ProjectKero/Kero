@@ -23,7 +23,7 @@
 #include "game/fn_800B7328.h"
 #include "game/fn_800224DC.h"
 #include "game/ComputeNormalizedDelta.h"
-#include "game/FindNearestNodeAndCacheResult.h"
+#include "game/OctreeCollision.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
@@ -84,7 +84,6 @@ extern const f32 lbl_8029CB84;
 
 
 #include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
-#include "game/FindNearestNodeAndStoreResult.h"
 extern const f32 lbl_8029CADC;
 extern const f32 lbl_8029CB18;
 /* fn_80011DD0/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's

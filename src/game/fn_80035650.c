@@ -27,7 +27,7 @@ extern const f32 kRsqrtNRCoeffs; /* real {3.0f, 0.5f} pair, see game/Vec3Normali
                                          register-resident right before both call sites, same bug class as
                                          this file's own already-fixed fn_80022108/PlaySfxAtPositionB
                                          calls. */
-#include "game/FindNearestNodeAndStoreResult.h"
+#include "game/OctreeCollision.h"
 #include "game/fn_80134C74.h"
 extern void *g_levelData;
 

@@ -15,7 +15,7 @@
 #include "game/ActivateSceneView.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800224DC.h"
-#include "game/FindNearestNodeAndCacheResult.h"
+#include "game/OctreeCollision.h"
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
@@ -62,16 +62,6 @@ extern const f32 lbl_8029CB74;
  * real bug this uncovered). */
 #include "game/SetVec3.h"
 #include "game/SetupVec3AddPairedSingle.h"
-/* fn_800C98EC.h/fn_800CA24C.h - real headers, used directly. Both are
- * confirmed TRUE/fully decompiled; this file's own local externs
- * disagreed on return/arg type only (u32 vs void*, s32 vs void* for the
- * value fn_800CA24C returns and fn_800C98EC's arg1 - ground-truth disasm
- * at 0x800170d0/0x800170e8 confirms retail really does forward that exact
- * s32 return value into fn_800C98EC's arg1 unchanged, matching this
- * file's own call chain; the type-only mismatch is harmless on this
- * platform (raw register copy either way) but fixed for correctness). */
-#include "game/fn_800C98EC.h"
-#include "game/fn_800CA24C.h"
 #include "game/SceneCamera.h"
 /* fn_80134D70.h - real header (confirmed via other real callers
  * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
@@ -324,7 +314,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (!atEnd) {
             void *tree = g_scene->field0x1C;
-            GroundProbeTreeNode *list = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
+            OctreeNode *list = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
             if (list != NULL) {
                 f32 planeY;
                 if (fn_800C98EC(tree, list, pos0, &planeY) != 0 && planeY < lbl_8029CAD4) {

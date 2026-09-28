@@ -27,7 +27,7 @@
 /* Not yet decompiled (still an auto blob) - real sub-state handler for
  * state 12. */
 
-#include "game/FindNearestNodeAndStoreResult.h"
+#include "game/OctreeCollision.h"
 #include "game/fn_80134C74.h"
 
 extern void *g_currentSaveSlot;

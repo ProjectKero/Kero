@@ -18,6 +18,7 @@
 #include "game/TimedEventPhaseLogs.h"
 #include "game/PairedTimedEventLogs.h"
 #include "game/fn_8004EA90.h"
+#include "game/PlaneOutcode.h"
 #include "game/WeightedRollTable.h"
 
 /* Real backing storage for a 0x7D20-byte .bss region (0x802624E0-
@@ -56,7 +57,7 @@
 SoundBankState g_songBankState;
 MusicStreamState g_musicStreamState; /* was u8 g_musicStreamState[0x70] - see include/game/MusicStreamState.h */
 AmbientSoundChannelState g_ambientSoundChannelState[8];
-u8 lbl_80269940[0x10];
+Plane lbl_80269940;
 Vec lbl_80268D40[0x100]; /* real type confirmed via game/BlendVertexSkinningWeights.c - a skinned-vertex scratch output buffer (256 * sizeof(Vec) == 0xC00), not an opaque byte blob or "lookup table" */
 OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (sizeof matches exactly), the background card-job worker started by StartCardWorkerThread */
 CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */

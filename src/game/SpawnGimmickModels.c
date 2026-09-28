@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/FindNearestNodeAndStoreResult.h"
+#include "game/OctreeCollision.h"
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/RenderSlotFlags.h"
 #include "game/Scene.h"

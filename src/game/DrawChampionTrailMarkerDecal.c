@@ -12,7 +12,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/RenderPipelineState.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_800C98C0.h"
+#include "game/OctreeCollision.h"
 #include "game/AlignedVec4.h"
 
 extern void *g_levelData;

@@ -2030,44 +2030,10 @@ game/SoundTestStateCluster.c:
 game/SpawnMarkerDecalSlot.c:
 	.text       start:0x800C6F68 end:0x800C711C
 
-game/QueryOctreeNodeForRayHits.c:
-	.text       start:0x800C711C end:0x800C74C8
-
-game/CullOctreeMeshFaces.c:
-	.text       start:0x800C7AFC end:0x800C98C0
-
-game/sweep/sweep_800C98C0.c:
-	.text       start:0x800C98C0 end:0x800C98EC
-
-game/fn_800C98EC.c:
-	.text       start:0x800C98EC end:0x800C99F0
-
-game/fn_800C99F0.c:
-	.text       start:0x800C99F0 end:0x800C9F34
-
-game/CollectGroundProbeLeavesInBox.c:
-	.text       start:0x800C9F34 end:0x800CA310
-
-game/fn_800CA310.c:
-	.text       start:0x800CA310 end:0x800CAEE0
-
-game/fn_800CAEE0.c:
-	.text       start:0x800CAEE0 end:0x800CAFAC
-
-game/FindNearestOctreeNode.c:
-	.text       start:0x800CAFAC end:0x800CB3FC
-
-game/FindLeafGroundHeight.c:
-	.text       start:0x800CB3FC end:0x800CB750
-
-game/fn_800CB750.c:
-	.text       start:0x800CB750 end:0x800CB860
-
-game/FindNearestNodeAndCacheResult.c:
-	.text       start:0x800CB860 end:0x800CB8D8
-
-game/FindNearestNodeAndStoreResult.c:
-	.text       start:0x800CB8D8 end:0x800CB970
+game/OctreeCollision.c:
+	.text       start:0x800C711C end:0x800CB970
+	.sdata      start:0x8029BDE0 end:0x8029BDE8
+	.sdata2     start:0x8029F120 end:0x8029F140
 
 game/ForwardTwoValuesHandlerCluster_800CB970.c:
 	.text       start:0x800CB970 end:0x800CBA54

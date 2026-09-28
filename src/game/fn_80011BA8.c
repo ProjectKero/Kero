@@ -3,10 +3,7 @@
 #include "game/CollisionNode.h"
 #include "game/Scene.h"
 #include "game/fn_80011BA8.h"
-#include "game/fn_800CA24C.h"
-#include "game/fn_800C98EC.h"
-#include "game/fn_800CAEE0.h"
-#include "game/fn_800CB750.h"
+#include "game/OctreeCollision.h"
 #include "game/fn_800B6FE0.h"
 #include "game/fn_800B0384.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
@@ -76,11 +73,9 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
             /* Real 3-float buffer, not a single f32 - confirmed via this
              * file's own disasm (0x80011C50/0x80011C60: `addi r7,r1,0x18`
              * passes a 0xc-byte stack slot, and only `lfs f0,0x1c(r1)`
-             * (offset+4, the Y component) is read back afterward) now that
-             * game/fn_800CA310.c is independently landed and confirmed to
-             * write a real ray/segment hit point (a Vec), not a distance,
-             * into this pointer - see that file's own header comment. The
-             * previous `f32 tmp` was undersized. */
+             * (offset+4, the Y component) is read back afterward):
+             * fn_800CA310 (game/OctreeCollision.c) writes a segment hit
+             * point (a Vec), not a distance, into this pointer. */
             Vec tmp;
             if (fn_800CAEE0(g_scene->field0x1C, candidate, (Vec *) ((u8 *) obj + 0xec), actorPos, &tmp) != 0) {
                 best = tmp.y;

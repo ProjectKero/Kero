@@ -13,9 +13,8 @@
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
-#include "game/fn_800C7A3C.h"
+#include "game/OctreeCollision.h"
 #include "game/fn_800224DC.h"
-#include "game/FindNearestNodeAndCacheResult.h"
 #include "game/StartSceneViewFollow.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
@@ -52,7 +51,7 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 38.40% (fuzzy)
+ * @note Match: 44.30% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -64,10 +63,10 @@ extern void fn_801420F8(Mtx44 mtx, f32 angle, f32 pivot);
  * `lbl_8029CAD0 * dt` into a scratch (`velAccum`, NOT written back to
  * `obj->0x2C` yet). If bit 0x2000 isn't set, computes the midpoint of
  * the current track node into `obj->0x104...` and rotates it to world
- * space. Probes twice via fn_800C7A3C (once at `obj->0x108` height,
- * once at `obj->0x80`) around `posAccum = obj->0x104... + self->0x38...`,
- * each hit accumulating fn_800C7A3C's own out-param into `velAccum` and
- * subtracting its own threshold from `velAccum`'s Y. Recomputes
+ * space. Pushes a sphere moving by `velAccum` from `posAccum =
+ * obj->0x104... + self->0x38...` out of the ground octree twice
+ * (PushSphereOutOfOctree, radius `obj->0x108`, then `obj->0x80`), each
+ * hit adding the push to `velAccum` and subtracting the radius from its Y. Recomputes
  * `posAccum = self->0x38... + velAccum`, then updates
  * `obj->0x2C... += velAccum * ((lbl_8029CAD0*dt) / obj->0x18)` (against
  * `obj->0x2C`'s own ORIGINAL, still-unscaled value) - and if `obj->0x0`
@@ -143,23 +142,17 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
     {
         Vec posAccum;
-        f32 normalOut[3];
+        Vec push;
 
         AddVec(&posAccum, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
 
-        if (fn_800C7A3C(g_scene->field0x1C, &posAccum.x, &velAccum.x, normalOut,
-                         *(f32 *) (obj + 0x108), posAccum.y, posAccum.x) != 0) {
-            velAccum.x += normalOut[0];
-            velAccum.y += normalOut[1];
-            velAccum.z += normalOut[2];
+        if (PushSphereOutOfOctree(g_scene->field0x1C, &posAccum, &velAccum, &push, *(f32 *) (obj + 0x108)) != 0) {
+            AddVec(&velAccum, &velAccum, &push);
             velAccum.y -= *(f32 *) (obj + 0x108);
         }
 
-        if (fn_800C7A3C(g_scene->field0x1C, &posAccum.x, &velAccum.x, normalOut,
-                         *(f32 *) (obj + 0x80), posAccum.y, posAccum.x) != 0) {
-            velAccum.x += normalOut[0];
-            velAccum.y += normalOut[1];
-            velAccum.z += normalOut[2];
+        if (PushSphereOutOfOctree(g_scene->field0x1C, &posAccum, &velAccum, &push, *(f32 *) (obj + 0x80)) != 0) {
+            AddVec(&velAccum, &velAccum, &push);
             velAccum.y -= *(f32 *) (obj + 0x80);
         }
 
@@ -171,9 +164,9 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             ScaleVec((Vec *) (obj + 0x2c), (Vec *) (obj + 0x2c), lbl_8029BC48);
         }
 
-        normalOut[0] = lbl_8029CAD4;
-        normalOut[1] = lbl_8029CAD4;
-        normalOut[2] = lbl_8029CAD4;
+        push.x = lbl_8029CAD4;
+        push.y = lbl_8029CAD4;
+        push.z = lbl_8029CAD4;
 
         {
             u8 *pool = (u8 *) g_scene->field0x2C[0];
@@ -199,9 +192,9 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     f32 hitPos[3];
 
                     if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum.x, hitPos, *(f32 *) (obj + 0x80)) != 0) {
-                        normalOut[0] += hitPos[0] - posAccum.x;
-                        normalOut[1] += hitPos[1] - posAccum.y;
-                        normalOut[2] += hitPos[2] - posAccum.z;
+                        push.x += hitPos[0] - posAccum.x;
+                        push.y += hitPos[1] - posAccum.y;
+                        push.z += hitPos[2] - posAccum.z;
                         posAccum.x = hitPos[0];
                         posAccum.y = hitPos[1];
                         posAccum.z = hitPos[2];

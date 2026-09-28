@@ -86,7 +86,7 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_80006AA4.h"
 #include "game/fn_800A2114.h"
-#include "game/FindNearestNodeAndStoreResult.h"
+#include "game/OctreeCollision.h"
 #include "game/SceneViewHelpers.h"
 #include "game/fn_80008FAC.h"
 #include "game/fn_80041610.h"

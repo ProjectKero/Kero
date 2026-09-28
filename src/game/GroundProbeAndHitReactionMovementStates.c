@@ -15,9 +15,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/fn_8003ED64.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/FindNearestNodeAndCacheResult.h"
-#include "game/fn_800CA24C.h"
-#include "game/fn_800C98EC.h"
+#include "game/OctreeCollision.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/fn_8004F858.h"
 #include "game/fn_8004F884.h"
@@ -149,7 +147,6 @@ extern const f32 lbl_8029CB74;
 #include "game/IndexedElementArray.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
-#include "game/fn_800C98EC.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
@@ -158,7 +155,6 @@ extern const f32 lbl_8029CB74;
 extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
 
 
-#include "game/FindNearestNodeAndStoreResult.h"
 #include "game/UnitAxes.h"
 
 
@@ -384,7 +380,7 @@ block_19:
 
         {
             void *actorNode = g_scene->field0x1C;
-            GroundProbeTreeNode *boxList = fn_800CA24C(actorNode, &sp64, &sp70);
+            OctreeNode *boxList = fn_800CA24C(actorNode, &sp64, &sp70);
             if (boxList != NULL) {
                 f32 spC;
                 found = fn_800C98EC(actorNode, boxList, self + 0x38, &spC);
@@ -1463,7 +1459,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                         if (!(haveBest && best < *(f32 *) (self + 0x3C))) {
                             void *actorNode = g_scene->field0x1C;
                             void *found = NULL;
-                            GroundProbeTreeNode *list = fn_800CA24C(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
+                            OctreeNode *list = fn_800CA24C(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
 
                             if (list != NULL) {
                                 found = fn_800C98EC(actorNode, list, &sp64, NULL);

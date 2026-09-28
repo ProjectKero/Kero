@@ -1,16 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include "game/fn_800B0384.h"
-
-/* Real 3-arg/s32-return signature confirmed via ground-truth disasm (only
- * r3/r4/r5 are read - ctx/point/outDist). Matches the local extern
- * game/UpdateSwingCorridorMovementState.c's own call site already uses;
- * the shared include/game/FindNearestNodeAndStoreResult.h prototype is
- * stale (4 args, void return) - several OTHER already-landed callers pass
- * extra, genuinely-dead trailing float args via their own K&R-style local
- * externs instead (see game/FindNearestNodeAndStoreResult.c's own extern
- * comment), so that shared header isn't safe to include here either. */
-#include "game/FindNearestNodeAndStoreResult.h"
+#include "game/OctreeCollision.h"
 
 extern const f32 lbl_8029ED50; /* real meaning/value unconfirmed - see game/fn_800B2058.c's own extern */
 

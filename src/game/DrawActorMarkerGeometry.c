@@ -5,7 +5,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/Mtx44Identity.h"
 #include "game/DrawEngineFlush.h"
-#include "game/fn_800C98C0.h"
+#include "game/OctreeCollision.h"
 
 extern const f32 lbl_8029ED18;
 extern const f32 lbl_8029ED1C;

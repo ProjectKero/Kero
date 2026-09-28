@@ -12,7 +12,7 @@
  * 8-corner array (stride 3 floats, presumably from one of those 2
  * sibling functions) against `planeCount` clip planes via
  * ComputePointPlaneOutcode, same shape as the already-landed
- * game/ClassifyBoxVsPlanes.c but taking pre-built corners directly
+ * ClassifyBoxVsPlanes (game/OctreeCollision.c) but taking pre-built corners directly
  * instead of building them from a box, and folding "fully outside"
  * from a 6-bit seed (0x3F) instead of that function's own 4-bit
  * (0xF) seed - consistent with a real 6-plane view-frustum test

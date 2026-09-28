@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/IndexedElementArray.h"
-#include "game/fn_800C98C0.h"
+#include "game/OctreeCollision.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -51,16 +51,14 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
  * and returns 0 (also the return value whenever the slot array is
  * already full).
  *
- * Part of the same previously fully-unclaimed 0x800C6F68-0x800C97C8 gap
- * as game/ClipPolygonAgainstPlane.c/game/AppendVisibleMeshFaces.c/
- * game/QueryOctreeNodeForRayHits.c - unlike those 3 (a box/mesh
- * clip+ray-query subsystem), this one is its own thing, sharing only
+ * Sits right before game/OctreeCollision.c (the mesh octree's clip,
+ * sphere-push and ground-probe queries) - unlike that unit, this one is
+ * its own thing, sharing only
  * fn_800C98C0/the "kind + 0x14-byte vertex records" convention with the
  * project's separate Champion-mode actor-marker-decal cluster
  * (game/DrawActorMarkerGeometry.c and neighbors) - reinforcing
  * that this whole gap is NOT related to the neighboring sound-test menu
- * cluster it happens to sit next to in address space (see
- * game/ClipPolygonAgainstPlane.c's own doc comment for that finding).
+ * cluster it happens to sit next to in address space.
  *
  * `arg0`/`arg1`'s real struct names beyond the confirmed offsets are
  * unconfirmed - kept as raw offsets, same convention as every other

@@ -16,7 +16,7 @@ typedef struct {
     u32 b;
 } U32Pair;
 
-#include "game/FindNearestNodeAndStoreResult.h"
+#include "game/OctreeCollision.h"
 
 /* Still-undecompiled callee, out of this pass's scope - real disasm at
  * this call site passes only 1 argument: a local 0x3C-byte scratch
