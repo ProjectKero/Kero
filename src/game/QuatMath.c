@@ -73,8 +73,9 @@ void QuatMultiply(Quaternion *dst, Quaternion *a, Quaternion *b) {
  *
  * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows).
  *
- * NonMatching: register allocation, and retail loads the zero before
- * the matrix (as in Mtx44ToQuat).
+ * NonMatching: retail recomputes the stack matrix's address at each
+ * element access in the inlined conversion, where this build keeps it
+ * in a register (2 instructions longer in retail).
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     AlignedMtx44 full;
@@ -104,8 +105,7 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
  *
  * The quaternion of the rotation in `m`.
  *
- * NonMatching: register allocation, and retail loads the zero before
- * the matrix.
+ * NonMatching: register numbering only.
  */
 void Mtx44ToQuat(Quaternion *dst, Mtx44 m) {
     Mtx44ToQuatInline(dst, m);

@@ -7,7 +7,7 @@ extern u8 kQuatNextAxis[3]; /* {1, 2, 0}: the axis after each, for matrix-to-qua
 extern f32 kFloatOne;
 extern f32 kMathTwo; /* 2.0f, in the .sdata math table after kFloatOne */
 extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt step */
-extern f32 lbl_8029C898;           /* 0.0f: a squared length of exactly this skips the rsqrt */
+extern const f32 lbl_8029C898; /* 0.0f (.sbss, never written): a squared length of exactly this skips the rsqrt */
 extern const f32 kNormalizeEpsilon; /* 1e-7f: shorter vectors are not normalized */
 extern const f32 kHalf;
 extern const f32 kDecalHalf; /* 0.5f: the decal drawers' UV half scale */

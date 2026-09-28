@@ -23,7 +23,7 @@
 void Mtx44Identity(register Mtx44 dst) {
     register f32 ps_0, ps_1, ps_2;
     register const f32 *pOne = &kFloatOne;
-    register f32 *pZero = &lbl_8029C898;
+    register const f32 *pZero = &lbl_8029C898;
 
 #ifdef __MWERKS__ // clang-format off
     ASM {

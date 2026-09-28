@@ -78,7 +78,7 @@ f32 ComputeXZInverseDistance(register f32 *delta) {
         fmadds   ps_1, ps_0, ps_0, ps_1
     }
     {
-        register f32 *pZero = &lbl_8029C898;
+        register const f32 *pZero = &lbl_8029C898;
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -138,7 +138,7 @@ f32 ComputeXZDistance(register f32 *delta) {
         fmadds   ps_1, ps_0, ps_0, ps_1
     }
     {
-        register f32 *pZero = &lbl_8029C898;
+        register const f32 *pZero = &lbl_8029C898;
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
@@ -190,7 +190,7 @@ f32 ComputeDistance3D(register f32 *delta) {
         ps_sum0. ps_1, ps_0, ps_1, ps_1
     }
     {
-        register f32 *pZero = &lbl_8029C898;
+        register const f32 *pZero = &lbl_8029C898;
         ASM {
             lfs      ps_0, 0(pZero)
             ps_cmpo0 cr0, ps_0, ps_1
