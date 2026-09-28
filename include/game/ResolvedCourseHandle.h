@@ -95,11 +95,10 @@ typedef struct CourseThemeRecord {
  *  - courseCount: per-currently-selected-world course count - the loop
  *    bound EVERY `templates` consumer uses (richly confirmed, the
  *    project's original documented field for this blob).
- *  - slotCount: a SEPARATE small count (<=5), paired with `slotIds` -
- *    bounds a per-slot `SetSkyDomeTexture` setup loop in game/fn_800AD458.c,
- *    also fed as a bool into the matching `SetSkyDomeVisible` finalize call.
- *  - slotIds: 5 raw u16 ids, one per `SetSkyDomeTexture` slot (game/fn_800AD458.c
- *    only) - real per-id meaning unconfirmed.
+ *  - slotCount: how many sky dome textures `slotIds` holds (<=5); the sky
+ *    dome is shown only if it's nonzero (fn_800AD458, game/Scene.c).
+ *  - slotIds: the sky dome's texture ids, one per SetSkyDomeTexture slot
+ *    (four quarters, then the top cap).
  *  - hazardSoundSlot: an `s16` id, gated `!= 0`, forwarded verbatim as
  *    `fn_80134D70`'s own `b` argument at 12 confirmed call sites across
  *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,

@@ -1559,7 +1559,7 @@ game/Nop_800AB218.c:
 game/SetActorTexturedBlendState.c:
 	.text       start:0x800ABC10 end:0x800ABDD4
 
-game/GetSceneVec3Field.c:
+game/GetSkyDomePosition.c:
 	.text       start:0x800ABDD4 end:0x800ABE0C
 
 game/Scene.c:
@@ -3223,23 +3223,9 @@ game/CurveChannel.c:
 game/JitteredWaves.c:
 	.text       start:0x80139C24 end:0x8013A4D4
 
-game/fn_8013A4D4.c:
-	.text       start:0x8013A4D4 end:0x8013A5B8
-
-game/GenerateDomeConeMesh.c:
-	.text       start:0x8013A8BC end:0x8013AFCC
-
-game/sweep/sweep_8013AFCC.c:
-	.text       start:0x8013AFCC end:0x8013AFD4
-
-game/fn_8013AFD4.c:
-	.text       start:0x8013AFD4 end:0x8013B0A4
-
-game/fn_8013B0A4.c:
-	.text       start:0x8013B0A4 end:0x8013B24C
-
-game/fn_8013B24C.c:
-	.text       start:0x8013B24C end:0x8013B410
+game/SkyDome.c:
+	.text       start:0x8013A4D4 end:0x8013B410
+	.sdata2     start:0x8029FEB8 end:0x8029FEF0
 
 game/LookupRenderSlotKeyRecordSlow.c:
 	.text       start:0x8013B410 end:0x8013B4D0

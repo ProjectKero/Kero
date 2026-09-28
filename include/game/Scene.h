@@ -10,7 +10,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/CollisionNode.h"
 #include "game/PlaneOutcode.h"
-#include "game/TrackedObj.h"
+#include "game/SkyDome.h"
 
 /* The global scene singleton (`g_scene`, allocated once by
  * game/InitScene.c and torn down/reset by
@@ -225,19 +225,7 @@ typedef struct Scene {
     u8 pad30[0xC]; /* unconfirmed - covers the rest of field0x2C's real
                      * (unknown) length up to the next confirmed field */
     CollisionNode *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through resultNext */
-    /* +0x40: pointer to a separate 0xC0-byte heap object (see
-     * game/SkyDome.h - real name still unconfirmed, working name
-     * only) - more than just a Vec3 holder (renamed from
-     * trackedVec3Obj, which overclaimed its whole identity). Its
-     * destructor (game/ReleaseSkyDome.c) is now decoded; the constructor
-     * (game/CreateSkyDome.c) and 2 setup functions (game/ResetSkyDome.c/
-     * game/SetSkyDomeTexture.c) are not yet, so the struct's own unconfirmed
-     * fields may still be incomplete. game/InitScene.c stores
-     * this SAME field via an `s32` cast (`CreateSkyDome(...)`'s return) -
-     * same "s32 that's really a pointer" legacy convention documented
-     * elsewhere in this project (e.g. game/DrawChampionTrailMarkerDecal.c's
-     * own comment), not a real type conflict. */
-    SkyDome *skyDome;
+    SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
     /* +0x44: the shared, global 4-slot ActorEventRecord pool - "every
      * actor/trigger in the game shares this SAME 4-slot record pool" per
      * include/game/ActorEventRecord.h's own top comment. Confirmed exact

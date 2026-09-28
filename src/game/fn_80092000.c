@@ -17,7 +17,7 @@
 #include "game/SetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800907C0.h"
-#include "game/GetSceneVec3Field.h"
+#include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/OrbitSceneViewCamera.h"
@@ -548,13 +548,13 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 }
 
                 if (anyTilt) {
-                    u8 out2[0xC];
+                    Vec out2;
 
-                    if (GetSceneVec3Field(out2) != 0) {
+                    if (GetSkyDomePosition(&out2) != 0) {
                         f32 delta2[4];
                         register f32 ps_a0, ps_a1, ps_b0, ps_b1;
                         register f32 *pA = vec;
-                        register f32 *pB = (f32 *) out2;
+                        register f32 *pB = &out2.x;
                         register f32 *pDst = delta2;
 #ifdef __MWERKS__ // clang-format off
                         ASM {
@@ -571,7 +571,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         {
                             register f32 ps_c0, ps_c1, ps_d0, ps_d1;
                             register f32 *pC = vec;
-                            register f32 *pD = (f32 *) out2;
+                            register f32 *pD = &out2.x;
                             register f32 *pDst2 = delta2;
 #ifdef __MWERKS__ // clang-format off
                             ASM {

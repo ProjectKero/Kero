@@ -168,7 +168,7 @@
 #include "game/OpSetScenePositionFromRotatedOffset.h"
 #include "game/OpSetSceneRotationFromEulerAngles.h"
 #include "game/OpSetSceneSlotAndMaskField0x10.h"
-#include "game/OpSetSceneVec3Field.h"
+#include "game/OpSetSkyDomePosition.h"
 #include "game/OpSetInnerRecordCallbacksAndClearField0x8.h"
 #include "game/OpSetLevelTransitionByte.h"
 #include "game/OpSetMessageTexCacheSlotField0x8.h"
@@ -1028,7 +1028,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSelectLevelTransitionCandidates, /* 0x2E2 */
     OpReadSoundEngineField, /* 0x2E3 */
     OpCheckSoundEngineKeyCache, /* 0x2E4 */
-    OpSetSceneVec3Field, /* 0x2E5 */
+    OpSetSkyDomePosition, /* 0x2E5 */
     OpForwardIntThreeFloats3, /* 0x2E6 */
     OpForwardZeroTwoValues1, /* 0x2E7 */
     OpApplyUnlockMask, /* 0x2E8 */

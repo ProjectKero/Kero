@@ -497,7 +497,7 @@
 482 OpSelectLevelTransitionCandidates
 483 OpReadSoundEngineField
 484 OpCheckSoundEngineKeyCache
-485 OpSetSceneVec3Field
+485 OpSetSkyDomePosition
 486 OpForwardIntThreeFloats3
 487 OpForwardZeroTwoValues1
 488 OpApplyUnlockMask

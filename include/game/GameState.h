@@ -447,7 +447,7 @@ typedef enum GameStateIndex {
                                        * player steer a real paired-single tilt-blended aim reticle (D-pad/stick
                                        * tilt -> a `ps_madds0` blend toward the marker's own waypoint fields,
                                        * clamped so the new position can't cross a real hole/target reference
-                                       * point via `GetSceneVec3Field` + a `ComputeDistance3D` threshold gate) before a
+                                       * point via `GetSkyDomePosition` + a `ComputeDistance3D` threshold gate) before a
                                        * confirm press advances to state 2. Also has a "pause requested" early-out
                                        * (any pad's `trg` bit 0x1000 while `g_levelTransitionParams[0] != 7`
                                        * advances to state 5) not present in any sibling state. State 2

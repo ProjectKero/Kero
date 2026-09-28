@@ -466,18 +466,16 @@ void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Entry 485 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: if g_scene's own +0x40 pointer field is
- * non-NULL, writes a Vec3 (`stack[-3]`/`stack[-2]`/`stack[-1]`) into its own
- * +0x78/+0x7C/+0x80 fields. Real struct/field names unconfirmed.
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Moves the scene's sky
+ * dome, if it has one, to the Vec3 at `stack[-3..-1]`.
  */
-void OpSetSceneVec3Field(ActorEventRecord *record, void *stack) {
-    u8 *obj = (u8 *) g_scene->skyDome;
+void OpSetSkyDomePosition(ActorEventRecord *record, void *stack) {
+    SkyDome *dome = g_scene->skyDome;
 
-    if (obj != NULL) {
-        *(f32 *) (obj + 0x78) = ((f32 *) stack)[-3];
-        *(f32 *) (obj + 0x7C) = ((f32 *) stack)[-2];
-        *(f32 *) (obj + 0x80) = ((f32 *) stack)[-1];
+    if (dome != NULL) {
+        dome->pos.x = ((f32 *) stack)[-3];
+        dome->pos.y = ((f32 *) stack)[-2];
+        dome->pos.z = ((f32 *) stack)[-1];
     }
 }
 

@@ -19,7 +19,7 @@
 #include "game/SetSlotModeFlag.h"
 #include "game/fn_80009664.h"
 #include "game/fn_8006CCF0.h"
-#include "game/GetSceneVec3Field.h"
+#include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/SetupAimTrailMarker.h"
@@ -109,7 +109,7 @@ extern const f32 lbl_8029C980;
  * m2c cannot decode `ps_madds0`/`ps_add`/`ps_sub`) toward the marker's
  * own 0x18/0x20 and 0xC/0x14 waypoint fields, then adds the marker's
  * CURRENT position and - if a real hole/target reference point exists
- * (`GetSceneVec3Field`) - only commits the new position when its distance
+ * (`GetSkyDomePosition`) - only commits the new position when its distance
  * from that reference point stays under a threshold (`lbl_8029C948`);
  * with no reference point, the new position always commits. This
  * distance gate (clamping the steered position against the real
@@ -413,7 +413,7 @@ tilt_check : {
         }
 
         if (anyTilt) {
-            f32 refPoint[3];
+            Vec refPoint;
 
             /* candidate = marker's own current position + the tilt
              * blend above - hand-transcribed real Gekko ps_add (m2c
@@ -437,11 +437,11 @@ tilt_check : {
 #endif // clang-format on
             }
 
-            if (GetSceneVec3Field(refPoint) != 0) {
+            if (GetSkyDomePosition(&refPoint) != 0) {
                 f32 delta[3];
                 register f32 ps_a0, ps_a1, ps_b0, ps_b1;
                 register f32 *pA = candidate;
-                register f32 *pB = refPoint;
+                register f32 *pB = &refPoint.x;
                 register f32 *pDst = delta;
 #ifdef __MWERKS__ // clang-format off
                 ASM {

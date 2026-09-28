@@ -1388,7 +1388,7 @@ config.libs = [
             Object(Matching, "game/Nop_800AAB18.c"),
             Object(Matching, "game/Nop_800AB218.c"),
             Object(Matching, "game/SetActorTexturedBlendState.c"),
-            Object(NonMatching, "game/GetSceneVec3Field.c"),  # fn_800ABDD4 (0x800ABDD4, size 0x38): first-time decompile of a previously fully-unclaimed gap. Getter counterpart to game/OpSetSceneVec3Field.c's own setter. See file's own top comment.
+            Object(Matching, "game/GetSkyDomePosition.c"),
             Object(NonMatching, "game/Scene.c"),  # one retail TU: the scene functions share one .sdata2 pool
             Object(Matching, "game/DrawActorMarkerGeometry.c"),
             Object(Matching, "game/FlushActorMarkerQueue.c"),
@@ -1570,12 +1570,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80138024.c"),  # fn_80138024 (0x80138024-0x80138B30, size 0xB0C): first-time decompile - a 6-kind struct-repacking allocator. See file's own top comment.
             Object(NonMatching, "game/CurveChannel.c"),
             Object(NonMatching, "game/JitteredWaves.c"),
-            Object(NonMatching, "game/fn_8013A4D4.c"),  # TrackedObj setup function (game/fn_800AD458.c's own fn_8013A4D4(actorManager->trackedObj, ...) loop) - first-time decompile of a previously fully-unclaimed gap. See file's own top comment.
-            Object(NonMatching, "game/GenerateDomeConeMesh.c"),  # fn_8013A8BC (0x8013A8BC-0x8013AFCC, size 0x710): first-time decompile - a procedural dome/cone mesh generator. See file's own top comment.
-            Object(Matching, "game/sweep/sweep_8013AFCC.c"),
-            Object(Matching, "game/fn_8013AFD4.c"),
-            Object(Matching, "game/fn_8013B0A4.c"),
-            Object(Matching, "game/fn_8013B24C.c"),
+            Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh's index loop registers differ
             Object(Matching, "game/AllocCounted48ByteArray.c"),
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),

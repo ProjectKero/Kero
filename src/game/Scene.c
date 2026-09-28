@@ -33,7 +33,7 @@
 #include "game/SetWindingFlipped.h"
 #include "game/fn_80063760.h"
 #include "game/fn_8012DD0C.h"
-#include "game/fn_8013A5B8.h"
+#include "game/SkyDome.h"
 #include "game/BuildReflectionMtx.h"
 #include "game/SceneCamera.h"
 #include "game/BuildNodeWorldAabbCorners.h"
@@ -56,14 +56,11 @@
 #include "game/fn_80134D70.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/fn_800AD458.h"
-#include "game/fn_8013AFCC.h"
 #include "game/AllocAndInitAabbObject.h"
 #include "game/fn_800B2058.h"
 #include "game/ResolveCourseHandle.h"
 #include "game/fn_800A9A04.h"
 #include "game/fn_800A9E1C.h"
-#include "game/fn_8013A4D4.h"
-#include "game/fn_8013B0A4.h"
 #include <game/GameHeap.h>
 #include "game/RenderEngine.h"
 #include "game/SetVec3Fields.h"
@@ -73,7 +70,6 @@
 #include "game/ZeroSubObjectField4.h"
 #include "game/ActorEventRecord.h"
 #include "game/AllocTask.h"
-#include "game/fn_8013AFD4.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
 #include "game/GameHeap.h"
@@ -91,7 +87,6 @@
 #include "game/ActorMarkerQueue.h"
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawItemListSetup.h"
-#include "game/fn_8013B24C.h"
 
 
 /**
@@ -752,8 +747,8 @@ void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
  *    g_resolvedCourseHandle (ResolveCourseHandle).
  * 2) Copies each active theme record into a new spawnRecordTable entry,
  *    marking the copy with flag 0x8000.
- * 3) Sets up the tracked object's label slots (ResetSkyDome/SetSkyDomeTexture)
- *    and flags it with whether there are any.
+ * 3) Resets the sky dome, assigns the course's sky textures and shows it
+ *    only if there are any.
  * 4) Fires the course's start event (field50) if it has one, then
  *    `onLoaded`.
  * 5) With `mergeStaticNodes`, folds every static (tree state 3) root
@@ -994,13 +989,6 @@ void ResetScene(void *scene) {
  * confirmation (this function's own SetSceneCameraLookAt call site is
  * byte-identical to that one, just operating on a freshly allocated
  * `sub` instead of a reset one). */
-
-/* 4 more real f32 globals, only referenced by this function's own
- * CreateSkyDome call - now confirmed via game/CreateSkyDome.c's own body
- * as that function's real c/d/e/f/g default params (SkyDome's own
- * paramC/D/E/F/G fields, game/SkyDome.h) - individual values not
- * independently read from the DOL this pass, just declared with the
- * correct type/register-load shape. */
 
 /* Real signature/purpose unconfirmed - only ever referenced here by its
  * address (never called), to register as a callback via
