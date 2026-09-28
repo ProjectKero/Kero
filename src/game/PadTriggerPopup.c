@@ -66,10 +66,9 @@ void SetPadTriggerPopupPos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z) {
  * fully open, and setting flags bit 0x10 once fully closed), then, once it
  * is fully open and unanswered, moves the highlight to the next or
  * previous enabled item and handles cancel (0x200, if cancellable) and
- * confirm (0x100), playing the matching UI sound.
- *
- * NonMatching: retail reaches the input handling through `beq; b` where
- * this build emits a single inverted branch, 4 bytes shorter.
+ * confirm (0x100), playing the matching UI sound. Input is only taken
+ * while neither flags bit 0x8000 (answered) nor 0x1000 is set; retail's
+ * `beq; b` there is a switch on those bits.
  */
 void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32 dt) {
     s32 sound;
@@ -116,61 +115,64 @@ void UpdatePadTriggerPopupRecord(PadTriggerPopupRecord *record, s32 buttons, f32
             index++;
         }
 
-        if (index < record->itemCount && !(record->openness < lbl_8029EDE0)
-            && !(record->flags & 0x9000)) {
-            if (buttons & 0x220004) {
-                s32 next = index + 1;
+        if (index < record->itemCount && !(record->openness < lbl_8029EDE0)) {
+            switch (record->flags & 0x9000) {
+            case 0:
+                if (buttons & 0x220004) {
+                    s32 next = index + 1;
 
-                while (next < record->itemCount
-                       && (record->items[next].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN))) {
-                    next++;
-                }
-                if (next < record->itemCount) {
-                    sound = 0x177;
-                    entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
-                    record->items[next].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
-                }
-            } else if (buttons & 0x110008) {
-                s32 prev = index - 1;
+                    while (next < record->itemCount
+                           && (record->items[next].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN))) {
+                        next++;
+                    }
+                    if (next < record->itemCount) {
+                        sound = 0x177;
+                        entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+                        record->items[next].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+                    }
+                } else if (buttons & 0x110008) {
+                    s32 prev = index - 1;
 
-                while (prev >= 0
-                       && (record->items[prev].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN))) {
-                    prev--;
+                    while (prev >= 0
+                           && (record->items[prev].flags & (PAD_TRIGGER_POPUP_ITEM_DISABLED | PAD_TRIGGER_POPUP_ITEM_HIDDEN))) {
+                        prev--;
+                    }
+                    if (prev >= 0) {
+                        sound = 0x177;
+                        entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+                        record->items[prev].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
+                    }
                 }
-                if (prev >= 0) {
-                    sound = 0x177;
-                    entry->flags &= ~PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
-                    record->items[prev].flags |= PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED;
-                }
-            }
 
-            if (buttons & 0x200) {
-                if (record->flags & 0x2000) {
-                    sound = 0x17B;
-                    record->result = -1;
+                if (buttons & 0x200) {
+                    if (record->flags & 0x2000) {
+                        sound = 0x17B;
+                        record->result = -1;
+                        record->flags |= 0x8000;
+                    }
+                } else if (buttons & 0x100) {
+                    u8 c2 = record->itemCount;
+                    PadTriggerPopupItem *e2 = record->items;
+
+                    for (i = c2; i > 0; i--) {
+                        if (e2->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
+                            break;
+                        }
+                        e2++;
+                    }
+                    sound = 0x178;
+                    record->result = e2->id;
                     record->flags |= 0x8000;
                 }
-            } else if (buttons & 0x100) {
-                u8 c2 = record->itemCount;
-                PadTriggerPopupItem *e2 = record->items;
 
-                for (i = c2; i > 0; i--) {
-                    if (e2->flags & PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED) {
-                        break;
-                    }
-                    e2++;
+                if ((record->flags & 0xC000) == 0xC000) {
+                    record->flags |= 2;
                 }
-                sound = 0x178;
-                record->result = e2->id;
-                record->flags |= 0x8000;
-            }
 
-            if ((record->flags & 0xC000) == 0xC000) {
-                record->flags |= 2;
-            }
-
-            if (sound >= 0) {
-                PlayUISound(sound);
+                if (sound >= 0) {
+                    PlayUISound(sound);
+                }
+                break;
             }
         }
     }
