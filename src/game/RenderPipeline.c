@@ -3178,8 +3178,9 @@ static inline void FreeFrameBuffers(void) {
  * address once from the global (overscan adjust, the final viTVmode test)
  * and once from `rs` (VIConfigure).
  *
- * Residual: in the XFB allocation loop MWCC swaps the registers of the
- * loop counter and the strength-reduced xfbList pointer (r25/r27).
+ * NonMatching: in the XFB allocation loop retail sets up the xfbList
+ * pointer after `mode`'s address and swaps its register with the loop
+ * counter's (r25/r27).
  */
 void RenderEngine_init(void) {
     RenderState *rs;

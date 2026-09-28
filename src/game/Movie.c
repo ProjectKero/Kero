@@ -110,11 +110,11 @@ void PlayMovie(Movie *movie) {
 /**
  * @note Address: 0x800BEDD8
  * @note Size: 0x198
- * @note Match: 99.02% (fuzzy)
  *
- * Retail loads player->open twice in a row before the one compare that
- * picks audioInfo; this source loads it once. Only a discarded volatile
- * read reproduces the extra load, and no source shape for it is known.
+ * NonMatching: retail loads player->open twice in a row before the one
+ * compare that picks audioInfo; this source loads it once. Only a
+ * discarded volatile read reproduces the extra load, and no source shape
+ * for it is known.
  */
 BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
     THPAudioInfo *audioInfo;

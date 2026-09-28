@@ -23,9 +23,10 @@
  * matrix with the Y and Z axes swapped, and counts the root bones, keeping
  * the last one as `root`. Returns `data`, which the skeleton points into.
  *
- * NonMatching: register numbering only. Retail keeps the track count and
- * the track array in the same registers as the bone count and bone array,
- * and numbers the bone and track loop counters the other way round.
+ * NonMatching: register numbering, and before the bone loop retail loads
+ * separate zeros for the counter and the bone offset (storing rootCount
+ * from the offset's), where this build copies the counter's zero into the
+ * offset.
  */
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     AlignedMtx44 axisSwap;

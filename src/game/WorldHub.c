@@ -537,9 +537,9 @@ void ExitWorldHubState(void) {
  * popups, the pause boxes (box 0 for a plain pause, box 1 for the quit
  * Yes/No) and both fades.
  *
- * NonMatching: register numbering only in the pulsePhase float math and
- * the glyph loop's dx counter (retail copies i's zero instead of loading
- * its own).
+ * NonMatching: register numbering in the pulsePhase float math, and
+ * the glyph loop's dx counter copies i's zero in retail where this build
+ * loads its own.
  */
 void UpdateWorldHubState(s32 elapsedFrames) {
     s32 tick;
