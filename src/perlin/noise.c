@@ -176,12 +176,12 @@ f32 noise1(f32 x) {
  * liveness happened to carry `seed` through in r3 untouched to the first call
  * - the exact class of bug this project's standing no-K&R rule exists to
  * catch). Called once from MainLoop.c with a hardcoded literal seed
- * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/randomMT.c) -
+ * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/MTRandom.c) -
  * `InitNoiseTables` is a separate, unrelated subsystem init not yet investigated.
  */
 void SeedRandomState(u32 seed) {
 
-    seedMT(seed);
+    MTSeed(seed);
 
     InitNoiseTables();
 }

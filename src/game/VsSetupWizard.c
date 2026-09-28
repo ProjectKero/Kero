@@ -1899,11 +1899,11 @@ void fn_800811C8(void *param) {
     s32 second;
 
     do {
-        first = randomMT() % 14 + 4;
+        first = MTRandom() % 14 + 4;
     } while (first == 15);
     do {
         do {
-            second = randomMT() % 14 + 4;
+            second = MTRandom() % 14 + 4;
         } while (second == 15);
     } while (second == first);
 

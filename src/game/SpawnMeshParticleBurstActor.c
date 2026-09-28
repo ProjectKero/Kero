@@ -60,7 +60,7 @@ extern const f32 kMeshParticleJitterRangeScale;  /* 0.0000061035157f - +-10% of 
  * game/fn_8003B5FC.c's own template->0xE lookup already documents) -
  * position/orientation fields copied straight from the vertex table, and
  * 3 more floats (+0x4/+0x8/+0xC) computed as `farg1 * (average of 3
- * summed u16 fields, cast to float) * (a +-10% randomMT() jitter factor)`
+ * summed u16 fields, cast to float) * (a +-10% MTRandom() jitter factor)`
  * per axis - i.e. `farg1` is a spread/scale factor, not a stored
  * position component. Slot index wraps to a random slot (0-63) once 64
  * have been filled in a group. Returns the new actor cast to s32, or 0
@@ -105,9 +105,9 @@ extern const f32 kMeshParticleJitterRangeScale;  /* 0.0000061035157f - +-10% of 
  * a whole-function register-pressure difference that cascades through
  * every line, not a logic gap (call targets/counts, branch conditions,
  * and field offsets have all been checked and match). One concrete,
- * not-yet-closed lead: retail caches the randomMT()-int-to-float "magic
+ * not-yet-closed lead: retail caches the MTRandom()-int-to-float "magic
  * bias" double constant (0x8029D208, compiler-synthesized for the
- * `(f32)((randomMT()&0x7FFF)-0x4000)` conversion trick) in ONE register
+ * `(f32)((MTRandom()&0x7FFF)-0x4000)` conversion trick) in ONE register
  * (f30) per vertex-format branch and reuses it for all 3 axes; this
  * compile still loads a SECOND copy of the same double into an extra
  * register (f26) at every branch entry - likely the direct source of
@@ -392,19 +392,19 @@ loop_13:
                     M2C_FIELD(var_r30, s16 *, 0x56) = (s16) M2C_FIELD(temp_r3_9, s16 *, 2);
                     temp_r4 = M2C_FIELD(var_r30, u16 *, 0x4C);
                     temp_r3_10 = M2C_FIELD(var_r30, u16 *, 0x1C);
-                    temp_f1 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_10 + (M2C_FIELD(var_r30, u16 *, 0x34) + temp_r4))) * temp_f1);
                     temp_r4_2 = M2C_FIELD(var_r30, u16 *, 0x4E);
                     temp_r3_11 = M2C_FIELD(var_r30, u16 *, 0x1E);
-                    temp_f1_2 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_2 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_11 + (M2C_FIELD(var_r30, u16 *, 0x36) + temp_r4_2))) * temp_f1_2);
                     var_r31 += 1;
-                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r30, u16 *, 0x20) + (M2C_FIELD(var_r30, u16 *, 0x38) + M2C_FIELD(var_r30, u16 *, 0x50)))) * temp_f1_19);
                     if (var_r31 < 0x40) {
                         var_r30 += 0x58;
                     } else {
-                        var_r30 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                        var_r30 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                     }
                     var_r19 += 0xC;
                     var_r20 += 1;
@@ -445,7 +445,7 @@ loop_22:
                     M2C_FIELD(var_r30, s16 *, 0x56) = (s16) M2C_FIELD(temp_r3_17, s16 *, 2);
                     temp_r4_3 = M2C_FIELD(var_r30, u16 *, 0x4C);
                     temp_r3_18 = M2C_FIELD(var_r30, u16 *, 0x1C);
-                    temp_f1_3 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_3 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_18 + (M2C_FIELD(var_r30, u16 *, 0x34) + temp_r4_3))) * temp_f1_3);
                     temp_r4_4 = M2C_FIELD(var_r30, u16 *, 0x4E);
                     temp_r3_19 = M2C_FIELD(var_r30, u16 *, 0x1E);
@@ -456,15 +456,15 @@ loop_22:
                      * allocation - no confirmed basis in retail's real
                      * source. */
                     fieldOffsetY36 = 0x36;
-                    temp_f1_4 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_4 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_19 + (M2C_FIELD(var_r30, u16 *, fieldOffsetY36) + temp_r4_4))) * temp_f1_4);
                     temp_r31 = var_r31 + 1;
-                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r30, u16 *, 0x20) + (M2C_FIELD(var_r30, u16 *, 0x38) + M2C_FIELD(var_r30, u16 *, 0x50)))) * temp_f1_19);
                     if (temp_r31 < 0x40) {
                         var_r21 = var_r30 + 0x58;
                     } else {
-                        var_r21 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                        var_r21 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                     }
                     temp_r3_20 = temp_r24 + (M2C_FIELD(var_r19, u16 *, 4) * 0x14);
                     M2C_FIELD(var_r21, f32 *, 0x10) = (f32) M2C_FIELD(temp_r3_20, f32 *, 0);
@@ -498,19 +498,19 @@ loop_22:
                     M2C_FIELD(var_r21, s16 *, 0x56) = (s16) M2C_FIELD(temp_r3_25, s16 *, 2);
                     temp_r4_5 = M2C_FIELD(var_r21, u16 *, 0x4C);
                     temp_r3_26 = M2C_FIELD(var_r21, u16 *, 0x1C);
-                    temp_f1_5 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_5 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r21, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_26 + (M2C_FIELD(var_r21, u16 *, 0x34) + temp_r4_5))) * temp_f1_5);
                     temp_r4_6 = M2C_FIELD(var_r21, u16 *, 0x4E);
                     temp_r3_27 = M2C_FIELD(var_r21, u16 *, 0x1E);
-                    temp_f1_6 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_6 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r21, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_27 + (M2C_FIELD(var_r21, u16 *, fieldOffsetY36) + temp_r4_6))) * temp_f1_6);
                     var_r31 = temp_r31 + 1;
-                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r21, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r21, u16 *, 0x20) + (M2C_FIELD(var_r21, u16 *, 0x38) + M2C_FIELD(var_r21, u16 *, 0x50)))) * temp_f1_19);
                     if (var_r31 < 0x40) {
                         var_r30 = var_r21 + 0x58;
                     } else {
-                        var_r30 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                        var_r30 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                     }
                     var_r19 += 0x10;
                     var_r20_2 += 1;
@@ -553,19 +553,19 @@ loop_29:
                     M2C_FIELD(var_r30, s16 *, 0x54) = 0;
                     temp_r4_10 = M2C_FIELD(var_r30, u16 *, 0x4C);
                     temp_r3_29 = M2C_FIELD(var_r30, u16 *, 0x1C);
-                    temp_f1_7 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_7 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_29 + (M2C_FIELD(var_r30, u16 *, 0x34) + temp_r4_10))) * temp_f1_7);
                     temp_r4_11 = M2C_FIELD(var_r30, u16 *, 0x4E);
                     temp_r3_30 = M2C_FIELD(var_r30, u16 *, 0x1E);
-                    temp_f1_8 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_8 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_30 + (M2C_FIELD(var_r30, u16 *, fieldOffsetY36) + temp_r4_11))) * temp_f1_8);
                     var_r31 += 1;
-                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r30, u16 *, 0x20) + (M2C_FIELD(var_r30, u16 *, 0x38) + M2C_FIELD(var_r30, u16 *, 0x50)))) * temp_f1_19);
                     if (var_r31 < 0x40) {
                         var_r30 += 0x58;
                     } else {
-                        var_r30 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                        var_r30 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                     }
                     var_r29 += 6;
                     var_r20_3 += 1;
@@ -604,19 +604,19 @@ loop_38:
                     M2C_FIELD(var_r30, s16 *, 0x54) = 0;
                     temp_r4_15 = M2C_FIELD(var_r30, u16 *, 0x4C);
                     temp_r3_32 = M2C_FIELD(var_r30, u16 *, 0x1C);
-                    temp_f1_9 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_9 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_32 + (M2C_FIELD(var_r30, u16 *, 0x34) + temp_r4_15))) * temp_f1_9);
                     temp_r4_16 = M2C_FIELD(var_r30, u16 *, 0x4E);
                     temp_r3_33 = M2C_FIELD(var_r30, u16 *, 0x1E);
-                    temp_f1_10 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_10 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_33 + (M2C_FIELD(var_r30, u16 *, fieldOffsetY36) + temp_r4_16))) * temp_f1_10);
                     temp_r31_2 = var_r31 + 1;
-                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r30, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r30, u16 *, 0x20) + (M2C_FIELD(var_r30, u16 *, 0x38) + M2C_FIELD(var_r30, u16 *, 0x50)))) * temp_f1_19);
                     if (temp_r31_2 < 0x40) {
                         var_r23 = var_r30 + 0x58;
                     } else {
-                        var_r23 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                        var_r23 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                     }
                     temp_r4_17 = temp_r24 + (M2C_FIELD(var_r29, u16 *, 2) * 0x14);
                     M2C_FIELD(var_r23, f32 *, 0x10) = (f32) M2C_FIELD(temp_r4_17, f32 *, 0);
@@ -648,19 +648,19 @@ loop_38:
                     M2C_FIELD(var_r23, s16 *, 0x54) = 0;
                     temp_r4_20 = M2C_FIELD(var_r23, u16 *, 0x4C);
                     temp_r3_35 = M2C_FIELD(var_r23, u16 *, 0x1C);
-                    temp_f1_11 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_11 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r23, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_35 + (M2C_FIELD(var_r23, u16 *, 0x34) + temp_r4_20))) * temp_f1_11);
                     temp_r4_21 = M2C_FIELD(var_r23, u16 *, 0x4E);
                     temp_r3_36 = M2C_FIELD(var_r23, u16 *, 0x1E);
-                    temp_f1_12 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_12 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r23, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_36 + (M2C_FIELD(var_r23, u16 *, 0x36) + temp_r4_21))) * temp_f1_12);
                     var_r31 = temp_r31_2 + 1;
-                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                    temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                     M2C_FIELD(var_r23, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r23, u16 *, 0x20) + (M2C_FIELD(var_r23, u16 *, 0x38) + M2C_FIELD(var_r23, u16 *, 0x50)))) * temp_f1_19);
                     if (var_r31 < 0x40) {
                         var_r30 = var_r23 + 0x58;
                     } else {
-                        var_r30 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                        var_r30 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                     }
                     var_r29 += 8;
                     var_r20_4 += 1;
@@ -705,19 +705,19 @@ loop_45:
                 M2C_FIELD(var_r30, s16 *, 0x56) = (s16) M2C_FIELD(temp_r3_39, s16 *, 0x16);
                 temp_r4_22 = M2C_FIELD(var_r30, u16 *, 0x4C);
                 temp_r3_40 = M2C_FIELD(var_r30, u16 *, 0x1C);
-                temp_f1_13 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_13 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r30, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_40 + (M2C_FIELD(var_r30, u16 *, 0x34) + temp_r4_22))) * temp_f1_13);
                 temp_r4_23 = M2C_FIELD(var_r30, u16 *, 0x4E);
                 temp_r3_41 = M2C_FIELD(var_r30, u16 *, 0x1E);
-                temp_f1_14 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_14 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r30, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_41 + (M2C_FIELD(var_r30, u16 *, fieldOffsetY36) + temp_r4_23))) * temp_f1_14);
                 var_r31 += 1;
-                temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r30, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r30, u16 *, 0x20) + (M2C_FIELD(var_r30, u16 *, 0x38) + M2C_FIELD(var_r30, u16 *, 0x50)))) * temp_f1_19);
                 if (var_r31 < 0x40) {
                     var_r30 += 0x58;
                 } else {
-                    var_r30 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                    var_r30 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                 }
                 var_r21_2 += 6;
                 var_r22 += 1;
@@ -755,19 +755,19 @@ loop_54:
                 M2C_FIELD(var_r30, s16 *, 0x56) = (s16) M2C_FIELD(temp_r3_44, s16 *, 0x16);
                 temp_r4_24 = M2C_FIELD(var_r30, u16 *, 0x4C);
                 temp_r3_45 = M2C_FIELD(var_r30, u16 *, 0x1C);
-                temp_f1_15 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_15 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r30, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_45 + (M2C_FIELD(var_r30, u16 *, 0x34) + temp_r4_24))) * temp_f1_15);
                 temp_r4_25 = M2C_FIELD(var_r30, u16 *, 0x4E);
                 temp_r3_46 = M2C_FIELD(var_r30, u16 *, 0x1E);
-                temp_f1_16 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_16 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r30, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_46 + (M2C_FIELD(var_r30, u16 *, fieldOffsetY36) + temp_r4_25))) * temp_f1_16);
                 temp_r31_3 = var_r31 + 1;
-                temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r30, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r30, u16 *, 0x20) + (M2C_FIELD(var_r30, u16 *, 0x38) + M2C_FIELD(var_r30, u16 *, 0x50)))) * temp_f1_19);
                 if (temp_r31_3 < 0x40) {
                     var_r24 = var_r30 + 0x58;
                 } else {
-                    var_r24 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                    var_r24 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                 }
                 temp_r3_47 = temp_r19_2 + (M2C_FIELD(var_r21_2, u16 *, 2) * 0x18);
                 M2C_FIELD(var_r24, f32 *, 0x10) = (f32) M2C_FIELD(temp_r3_47, f32 *, 0);
@@ -798,19 +798,19 @@ loop_54:
                 M2C_FIELD(var_r24, s16 *, 0x56) = (s16) M2C_FIELD(temp_r3_49, s16 *, 0x16);
                 temp_r4_26 = M2C_FIELD(var_r24, u16 *, 0x4C);
                 temp_r3_50 = M2C_FIELD(var_r24, u16 *, 0x1C);
-                temp_f1_17 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_17 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r24, f32 *, 4) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_50 + (M2C_FIELD(var_r24, u16 *, 0x34) + temp_r4_26))) * temp_f1_17);
                 temp_r4_27 = M2C_FIELD(var_r24, u16 *, 0x4E);
                 temp_r3_51 = M2C_FIELD(var_r24, u16 *, 0x1E);
-                temp_f1_18 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_18 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r24, f32 *, 8) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (temp_r3_51 + (M2C_FIELD(var_r24, u16 *, 0x36) + temp_r4_27))) * temp_f1_18);
                 var_r31 = temp_r31_3 + 1;
-                temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((randomMT() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
+                temp_f1_19 = (kMeshParticleJitterRangeScale * (f32) ((MTRandom() & 0x7FFF) - 0x4000)) + kMeshParticleJitterBaseOne;
                 M2C_FIELD(var_r24, f32 *, 0xC) = (f32) (farg1 * (kMeshParticleJitterThirdScale * (f32) (M2C_FIELD(var_r24, u16 *, 0x20) + (M2C_FIELD(var_r24, u16 *, 0x38) + M2C_FIELD(var_r24, u16 *, 0x50)))) * temp_f1_19);
                 if (var_r31 < 0x40) {
                     var_r30 = var_r24 + 0x58;
                 } else {
-                    var_r30 = var_r27 + (((randomMT() & 0x3F) * 0x58) + 8);
+                    var_r30 = var_r27 + (((MTRandom() & 0x3F) * 0x58) + 8);
                 }
                 var_r21_2 += 8;
                 var_r22_2 += 1;

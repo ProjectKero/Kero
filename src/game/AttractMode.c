@@ -3434,20 +3434,20 @@ void SeedNewGameRandomOrder(void) {
     s32 slot;
     s32 worldOffset;
 
-    seed = randomMT();
+    seed = MTRandom();
     worldOffset = ((u32) seed % 5) * 8;
 
     time = OSGetTime();
     discard = (s32) ((((u64) time >> 5) | ((u64) time << (64 - 5))) & 0x3F);
     for (; discard != 0; discard--) {
-        randomMT();
+        MTRandom();
     }
 
     lbl_8029BD80 = -1;
     memset(used, 0, 0x28);
 
     for (i = 0; i < 4; i++) {
-        slot = randomMT() & 7;
+        slot = MTRandom() & 7;
         if (used[slot] != 0) {
             i--;
         } else {

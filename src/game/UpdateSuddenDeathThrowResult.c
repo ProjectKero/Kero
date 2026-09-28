@@ -113,7 +113,7 @@ extern const f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_802
  * function-scope `u8 *c = (u8*)ctx;` local (used for `c[0xE]`-style active-
  * player-index lookups in 9 separate spots throughout the function,
  * including 3 spots reached only after multiple intervening
- * `PlayUISound`/`fn_80006AA4`/`randomMT` calls) forced MWCC to keep it
+ * `PlayUISound`/`fn_80006AA4`/`MTRandom` calls) forced MWCC to keep it
  * alive in a callee-saved GPR for the ENTIRE function just for those late
  * reuses. Retail instead re-reads `g_levelData` (the real global backing
  * this data, per this file's own top comment) FRESH at each of those
@@ -141,7 +141,7 @@ extern const f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_802
  * function's size (0x1494 bytes). `lbl_8029DF00`/`lbl_8029DF08` (real
  * `double`s, exactly 2^52 and 2^52+2^31 - the classic "magic-double
  * integer-to-float" bias constants) are used by retail's own
- * `randomMT() & 0x7FFF` -> float conversions inside the per-slot init
+ * `MTRandom() & 0x7FFF` -> float conversions inside the per-slot init
  * loops and the `sub[0xB]*0x35`/`sub[0xC]*...`-style signed int-to-float
  * conversions - a plain `(f32)(...)` cast already reaches for this same
  * mechanism automatically once the surrounding block's other register
@@ -228,9 +228,9 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             if ((rec[0x14] != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
                 /* Retail caches each 2+-use constant here into a local
                  * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
-                 * implicit randomMT-conversion magic-double bias - stay
+                 * implicit MTRandom-conversion magic-double bias - stay
                  * resident in real callee-saved FP registers across the
-                 * loop's own randomMT() calls) instead of re-reading
+                 * loop's own MTRandom() calls) instead of re-reading
                  * every global fresh at every use, confirmed via
                  * ground-truth disasm - same pattern already fixed on
                  * the sibling ResetThrowResultLayoutPhase1.c. */
@@ -252,7 +252,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                  * stay in plain volatile scratch FP registers instead of
                  * being promoted to callee-saved ones like the 4 constants
                  * above/below that must actually survive the loop's own
-                 * randomMT() calls. */
+                 * MTRandom() calls. */
                 {
                     f32 kDE94 = lbl_8029DE94;
                     f32 kDE9C = lbl_8029DE9C;
@@ -277,8 +277,8 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
                     *(f32 *) (e + 0x24) = kDEB4;
-                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (randomMT() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (randomMT() & 0x7FFF)) + kDE90;
+                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
                     *(f32 *) (e + 0x44) = kDEB4;
                     e += 0x50;
                 }
@@ -396,8 +396,8 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
                     *(f32 *) (e + 0x24) = kDEB4;
-                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (randomMT() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (randomMT() & 0x7FFF)) + kDE90;
+                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
                     *(f32 *) (e + 0x44) = kDEB4;
                     e += 0x50;
                 }
@@ -422,7 +422,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                  * nested scope that closes before the loop begins,
                  * matching retail's real choice of plain volatile scratch
                  * FP registers for them - only kDE90/kDEB0/kDEB4/kDEB8
-                 * (which the loop's own randomMT() calls require to
+                 * (which the loop's own MTRandom() calls require to
                  * survive) stay resident in real callee-saved registers. */
                 f32 kDE90 = lbl_8029DE90;
                 f32 kDEB0 = lbl_8029DEB0;
@@ -463,8 +463,8 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 for (i = 0; i < 5; i++) {
                     *(f32 *) (e + 0x14) = kDEB0;
                     *(f32 *) (e + 0x24) = kDEB4;
-                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (randomMT() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (randomMT() & 0x7FFF)) + kDE90;
+                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
                     *(f32 *) (e + 0x44) = kDEB4;
                     e += 0x50;
                 }
@@ -735,11 +735,11 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
 
             /* Same constant-caching pattern established above. Only
              * kDE90/kDEB4/kDEB8/kDEF8 truly need to survive across this
-             * block's own repeated randomMT() calls below and so stay in
+             * block's own repeated MTRandom() calls below and so stay in
              * real callee-saved registers; kDE9C/kDEC4/kDEAC are only
-             * referenced in the pre-randomMT() setup section, so (same
+             * referenced in the pre-MTRandom() setup section, so (same
              * fix as case 0/case 1 above) they get their own nested scope
-             * that closes before the first randomMT() call. */
+             * that closes before the first MTRandom() call. */
             f32 kDE90;
             f32 kDEB4;
             f32 kDEB8;
@@ -783,10 +783,10 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             *(f32 *) (sub + 0x6FC) = kDEF8;
             *(f32 *) (sub + 0x70C) = kDEB4;
 
-            r = randomMT() & 0x7FFF;
+            r = MTRandom() & 0x7FFF;
             f2 = (f32) r;
             *(f32 *) (sub + 0x700) = (kDEB8 * f2) + kDE90;
-            r = randomMT() & 0x7FFF;
+            r = MTRandom() & 0x7FFF;
             f4 = (f32) r;
             f2 = (kDEB8 * f4) + kDE90;
             *(f32 *) (sub + 0x710) = f2;
@@ -794,10 +794,10 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             *(f32 *) (sub + 0x74C) = kDEF8;
             *(f32 *) (sub + 0x75C) = kDEB4;
 
-            r = randomMT() & 0x7FFF;
+            r = MTRandom() & 0x7FFF;
             f2 = (f32) r;
             *(f32 *) (sub + 0x750) = (kDEB8 * f2) + kDE90;
-            r = randomMT() & 0x7FFF;
+            r = MTRandom() & 0x7FFF;
             f4 = (f32) r;
             f2 = (kDEB8 * f4) + kDE90;
             *(f32 *) (sub + 0x760) = f2;
@@ -805,10 +805,10 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             *(f32 *) (sub + 0x79C) = kDEF8;
             *(f32 *) (sub + 0x7AC) = kDEB4;
 
-            r = randomMT() & 0x7FFF;
+            r = MTRandom() & 0x7FFF;
             f2 = (f32) r;
             *(f32 *) (sub + 0x7A0) = (kDEB8 * f2) + kDE90;
-            *(f32 *) (sub + 0x7B0) = (kDEB8 * (f32) (randomMT() & 0x7FFF)) + kDE90;
+            *(f32 *) (sub + 0x7B0) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
             *(f32 *) (sub + 0x7CC) = kDEB4;
         } else if (mask & PAD_BUTTON_A) {
             u8 *rec = (u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0);
