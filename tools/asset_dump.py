@@ -18,6 +18,7 @@ usage: python tools/asset_dump.py textures [name ...]
        python tools/asset_dump.py text [name ...]
 """
 import os
+import re
 import struct
 import sys
 
@@ -254,15 +255,21 @@ def text_runs(data, min_len=4):
 
 
 def text(names):
-    """Every .db file's script-section strings (dialogue, labels) to build/assets/text/."""
+    """Every .db file's script-section strings (dialogue, labels) to
+    build/assets/text/. The planet courses (green1, fire2, ...) have scripts
+    without text, so they are skipped, as are files with no strings."""
     out_dir = os.path.join(ASSETS, 'text')
     os.makedirs(out_dir, exist_ok=True)
     for f in sorted(os.listdir(ASSETS)):
         if not f.endswith('.db.bin') or (names and f[:-7] not in names):
             continue
+        if re.fullmatch(r'(green|fire|city|ice|space)\d', f[:-7]):
+            continue
         data = open(os.path.join(ASSETS, f), 'rb').read()
         off, size = struct.unpack_from('>II', data, 0x30)
         runs = text_runs(data[off:off + size])
+        if not runs:
+            continue
         with open(os.path.join(out_dir, f[:-7] + '.txt'), 'w', encoding='utf-8') as out:
             for pos, s in runs:
                 out.write('%06x  %s\n' % (off + pos, s))
