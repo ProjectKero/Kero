@@ -54,12 +54,12 @@ s32 DrawShapeNodeUnculled(SceneView *view, CollisionNode *node, ShapeTable *shap
     if (parentMtx != NULL) {
         ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
     }
-    ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
+    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     for (i = 0; i < shape->primitiveCount; i++, prim = NextShapePrimitive(prim)) {
         if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
             if (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT) {
                 MidpointVec(&centre, &prim->min, &prim->max);
-                TransformPoint(&centre, &centre, view->modelViewMtx);
+                TransformPoint(&centre, &centre, view->modelViewMtx.m);
                 AddDepthSortedDrawNoVertices(view->drawStream, centre.z, node, prim);
             } else {
                 if (!mtxLoaded) {
@@ -235,7 +235,7 @@ static inline void DrawMorphPrimitive(SceneView *view, CollisionNode *node, Shap
 
     if (prim->flags & (SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_FADED)) {
         MidpointVec(centre, &prim->min, &prim->max);
-        TransformPoint(centre, centre, view->modelViewMtx);
+        TransformPoint(centre, centre, view->modelViewMtx.m);
         AddDepthSortedDraw(view->drawStream, node, prim, vertices, centre->z);
     } else {
         if (!*mtxLoaded) {
@@ -281,7 +281,7 @@ s32 DrawMorphShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTa
     if (parentMtx != NULL) {
         ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
     }
-    ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
+    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
     SetShapeNormalGQR();
     drawn = 0;
@@ -393,10 +393,10 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
                             slot->unkE8 > kMtxColumnZero) {
                             MidpointVec(&centre, &bounds[0], &bounds[1]);
                             if (!mvLoaded) {
-                                ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
+                                ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
                                 mvLoaded = TRUE;
                             }
-                            TransformPoint(&centre, &centre, view->modelViewMtx);
+                            TransformPoint(&centre, &centre, view->modelViewMtx.m);
                             AddDepthSortedDrawDepthFirst(view->drawStream, centre.z, node, prim, vertices);
                         } else {
                             if (!mtxLoaded) {
@@ -414,10 +414,10 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
                             slot->unkE8 > kMtxColumnZero) {
                             MidpointVec(&plainCentre, &prim->min, &prim->max);
                             if (!mvLoaded) {
-                                ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
+                                ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
                                 mvLoaded = TRUE;
                             }
-                            TransformPoint(&plainCentre, &plainCentre, view->modelViewMtx);
+                            TransformPoint(&plainCentre, &plainCentre, view->modelViewMtx.m);
                             AddDepthSortedDrawNoVertices(view->drawStream, plainCentre.z, node, prim);
                         } else {
                             if (!mtxLoaded) {
@@ -460,7 +460,7 @@ static inline void SubmitShapePrimitive(SceneView *view, CollisionNode *node, Sh
                                         BOOL *mtxLoaded, Vec *centre) {
     if (prim->flags & (SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_FADED)) {
         MidpointVec(centre, &prim->min, &prim->max);
-        TransformPoint(centre, centre, view->modelViewMtx);
+        TransformPoint(centre, centre, view->modelViewMtx.m);
         AddDepthSortedDrawNoVertices(view->drawStream, centre->z, node, prim);
     } else {
         if (!*mtxLoaded) {
@@ -500,7 +500,7 @@ s32 DrawShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, 
     if (parentMtx != NULL) {
         ConcatMtx44(view->modelMtx.m, view->modelMtx.m, parentMtx);
     }
-    ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
+    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:

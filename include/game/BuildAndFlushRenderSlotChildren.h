@@ -2,8 +2,10 @@
 #define _GAME_BUILDANDFLUSHRENDERSLOTCHILDREN
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include "game/Scene.h"
+#include "game/CollisionNode.h"
 
-void BuildAndFlushRenderSlotChildren(void *a, void *b, ShapeTable *shapeTable, s32 d);
+s32 BuildAndFlushRenderSlotChildren(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx);
 
 #endif

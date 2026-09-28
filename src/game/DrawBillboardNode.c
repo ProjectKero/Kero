@@ -41,13 +41,13 @@ void DrawBillboardNode(SceneView *view, CollisionNode *node, ShapeTable *table) 
         return;
     }
     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
-    ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
+    ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 0:
     case 1:
         MidpointVec(&center, &prim->min, &prim->max);
-        TransformPoint(&center, &center, view->modelViewMtx);
+        TransformPoint(&center, &center, view->modelViewMtx.m);
         AddDepthSortedDrawNoVertices(view->drawStream, center.z, node, prim);
         GetChannelMtx(1, mtx.m);
         mtx.m[3][0] = kExtraDataField0x2CZero;

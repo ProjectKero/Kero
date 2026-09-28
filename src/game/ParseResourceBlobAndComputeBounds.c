@@ -21,8 +21,7 @@
  * raw words directly from the retail DOL's own .sdata2 (0x7F7FFFFF /
  * 0xFF7FFFFF, i.e. +FLT_MAX / -FLT_MAX). This file's own local copies,
  * separate addresses from the shared kFltMax/kNegFltMax pair used
- * elsewhere (out of this TU's SDA reach) - same pattern as
- * game/BuildAndFlushRenderSlotChildren.c's own kAabbResetPlusFltMax. */
+ * elsewhere (out of this TU's SDA reach). */
 const f32 kBoundsResetPlusFltMax = 3.4028235e+38f;
 const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
 

@@ -282,7 +282,7 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                     u8 kind = node->unk17;
 
                     if (kind == 0x1C) {
-                        BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, 0);
+                        BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, NULL);
                         break;
                     }
                     if (kind == 0x1F && node->drawKind == 9) {
@@ -410,7 +410,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
                         u8 kind = node->unk17;
 
                         if (kind == 0x1C) {
-                            BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, 0);
+                            BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, NULL);
                             goto drawn_special;
                         }
                         if ((kind == 0x1F || kind == 0x42) && node->drawKind == 9) {

@@ -71,7 +71,7 @@ typedef struct SceneView {
     Plane planes[6];         /* +0x030: view clip planes */
     Mtx44 viewMtx;           /* +0x090: built from `camera` (BuildCameraViewMtx) */
     AlignedMtx44 modelMtx;   /* +0x0D0: node matrices are built here before drawing */
-    Mtx44 modelViewMtx;      /* +0x110: modelMtx concatenated with viewMtx */
+    AlignedMtx44 modelViewMtx; /* +0x110: modelMtx concatenated with viewMtx */
     struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
     struct DepthSortedDrawList *drawStream; /* +0x154: this frame's depth-sorted draws */
     u16 viewportWidth;       /* +0x158 */
