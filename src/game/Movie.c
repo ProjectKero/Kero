@@ -1,7 +1,11 @@
 #include <dolphin/types.h>
+#include <string.h>
 #include "game/Movie.h"
+#include "game/DvdReadMode.h"
 #include "game/GameHeap.h"
+#include "game/MTRandom.h"
 #include "game/RenderPipelineState.h"
+#include "main.h"
 
 /**
  * @note Address: 0x800BEC50
@@ -100,4 +104,85 @@ void PlayMovie(Movie *movie) {
     if (ThpPlayerPlay(movie->player)) {
         movie->state = MOVIE_PLAYING;
     }
+}
+
+/**
+ * @note Address: 0x800BEDD8
+ * @note Size: 0x198
+ * @note Match: 99.02% (fuzzy)
+ *
+ * Retail loads player->isOpen twice in a row before the one compare that
+ * picks audioInfo; this source loads it once. Only a discarded volatile
+ * read reproduces the extra load, and no source shape for it is known.
+ */
+BOOL OpenMovie(Movie *movie, void *desc, BOOL onMemory, BOOL loop) {
+    THPAudioInfo *audioInfo;
+
+    if (movie->player != NULL) {
+        if (movie->player->isOpen) {
+            CloseMovie(movie);
+        }
+        g_useAsyncDvdRead = TRUE;
+        if (!ThpPlayerOpen(movie->player, desc, onMemory)) {
+            return FALSE;
+        }
+        g_useAsyncDvdRead = FALSE;
+        movie->onMemory = onMemory;
+        audioInfo = ThpPlayerGetAudioInfo(movie->player);
+        movie->buffer = GameHeapAlloc(ThpPlayerCalcNeedMemory(movie->player));
+        if (movie->buffer == NULL) {
+            return FALSE;
+        }
+        ThpPlayerSetBuffer(movie->player, movie->buffer);
+        if (audioInfo->sndNumTracks > 1) {
+            movie->audioTrack = MTRandomSmall() % audioInfo->sndNumTracks;
+        } else {
+            movie->audioTrack = 0;
+        }
+        if (!ThpPlayerPrepare(movie->player, 0, loop != FALSE, movie->audioTrack)) {
+            return FALSE;
+        }
+        Nop_800AE5B0();
+        movie->state = MOVIE_PREPARED;
+        movie->frame = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/**
+ * @note Address: 0x800BEF70
+ * @note Size: 0xD0
+ * @note Match: 100% (fuzzy)
+ *
+ * Retail really closes the movie twice before quitting the player.
+ */
+void DestroyMovie(Movie *movie) {
+    if (movie != NULL) {
+        CloseMovie(movie);
+        CloseMovie(movie);
+        ThpPlayerQuit(movie->player);
+        GameHeapFree(movie);
+        Nop_800AE5AC();
+    }
+}
+
+/**
+ * @note Address: 0x800BF040
+ * @note Size: 0x68
+ * @note Match: 100% (fuzzy)
+ *
+ * Allocates a closed movie with its own player, drawn full screen.
+ */
+Movie *CreateMovie(void) {
+    Movie *movie = GameHeapAlloc(sizeof(Movie));
+
+    if (movie != NULL) {
+        memset(movie, 0, sizeof(Movie));
+        movie->state = MOVIE_CLOSED;
+        movie->player = ThpPlayerInit(1);
+        movie->width = 640;
+        movie->height = 480;
+    }
+    return movie;
 }

@@ -13,4 +13,7 @@ extern volatile BOOL g_frameUpdateSuspended;
  * front end's timed waits. */
 extern BOOL g_bootSaveLoaded;
 
+void Nop_800AE5AC(void);
+void Nop_800AE5B0(void);
+
 #endif /* _MAIN_H */

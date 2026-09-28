@@ -1016,8 +1016,7 @@ config.libs = [
             Object(NonMatching, "game/fn_800BD6A8.c"),  # fn_800BD6A8 (0x800BD6A8, size 0x94): ballistic-style trajectory computation, X/Z use velDir*speedFactor+base, Y folds in -0.5*gravity*speedFactor^2. Was previously unclaimed; real caller confirmed. 2/37-instruction residual (pure register-allocation tiebreak on the final position-copy store order).
             Object(Matching, "game/AimTrailMarkerSetup.c"),
             Object(Matching, "game/OrbitSceneViewCamera.c"),
-            Object(Matching, "game/Movie.c"),
-            Object(Matching, "game/CreateMovie.c"),
+            Object(NonMatching, "game/Movie.c"),  # OpenMovie: retail reads player->isOpen twice before one compare
             Object(Matching, "game/fn_800BF0A8.c"),
             Object(NonMatching, "game/DrawScoreboardMessageText.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
             Object(NonMatching, "game/SetupHelpPopupWidget.c"),  # SetupHelpPopupWidget: hint-list loop registers

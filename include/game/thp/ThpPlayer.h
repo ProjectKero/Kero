@@ -199,6 +199,15 @@ u32 ThpPlayerCalcNeedMemory(ThpPlayer *player);
 BOOL ThpPlayerClose(ThpPlayer *player);
 BOOL ThpPlayerOpen(ThpPlayer *player, void *desc, BOOL onMemory);
 
+/* THPPlayerGetAudioInfo, returning the player's own audio info rather than
+ * copying it: NULL unless the player is open. */
+static inline THPAudioInfo *ThpPlayerGetAudioInfo(ThpPlayer *player) {
+    if (player->isOpen) {
+        return &player->audioInfo;
+    }
+    return NULL;
+}
+
 static inline OSMessage PopUsedTextureSet(ThpPlayer *player) {
     OSMessage msg;
 

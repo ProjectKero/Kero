@@ -1961,10 +1961,7 @@ game/Nop_800BEB88.c:
 	.text       start:0x800BEB88 end:0x800BEB8C
 
 game/Movie.c:
-	.text       start:0x800BEC50 end:0x800BEDD8
-
-game/CreateMovie.c:
-	.text       start:0x800BF040 end:0x800BF0A8
+	.text       start:0x800BEC50 end:0x800BF0A8
 
 game/fn_800BF0A8.c:
 	.text       start:0x800BF0A8 end:0x800BF0FC
