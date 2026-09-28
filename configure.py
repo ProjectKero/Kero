@@ -789,7 +789,7 @@ config.libs = [
             Object(Matching, "game/fn_80041C40.c"),
             Object(Matching, "game/ActorCounterByte0x1D_2.c"),
             Object(Matching, "game/ActorCounterByte0x1E_1.c"),
-            Object(NonMatching, "game/GetGlobalStateField.c"),
+            Object(Matching, "game/GetGlobalStateField.c"),
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/fn_8004C2B4.c"),
             Object(NonMatching, "game/DispatchChampionBallMarker.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8004281C/fn_80041A14) and for the g_motionTrailBuffer struct conversion + 2 real stride bugs it fixed against AppendActorHistoryEntry (formerly fn_8002F544).
@@ -1016,12 +1016,8 @@ config.libs = [
             Object(NonMatching, "game/fn_800BD6A8.c"),  # fn_800BD6A8 (0x800BD6A8, size 0x94): ballistic-style trajectory computation, X/Z use velDir*speedFactor+base, Y folds in -0.5*gravity*speedFactor^2. Was previously unclaimed; real caller confirmed. 2/37-instruction residual (pure register-allocation tiebreak on the final position-copy store order).
             Object(Matching, "game/AimTrailMarkerSetup.c"),
             Object(Matching, "game/OrbitSceneViewCamera.c"),
-            Object(Matching, "game/sweep/sweep_800BEC50.c"),
-            Object(Matching, "game/sweep/sweep_800BEC88.c"),
-            Object(Matching, "game/AdvanceViewportTextScrollStatus.c"),
-            Object(Matching, "game/ReleaseGameHeapResourceEntry.c"),
-            Object(Matching, "game/MarkSlotType2.c"),
-            Object(Matching, "game/AllocViewportState.c"),
+            Object(Matching, "game/Movie.c"),
+            Object(Matching, "game/CreateMovie.c"),
             Object(Matching, "game/fn_800BF0A8.c"),
             Object(NonMatching, "game/DrawScoreboardMessageText.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
             Object(NonMatching, "game/SetupHelpPopupWidget.c"),  # SetupHelpPopupWidget: hint-list loop registers
@@ -1326,7 +1322,7 @@ config.libs = [
             Object(Matching, "game/WeightedRollTable.c"),
             Object(Matching, "game/VsSetupState.c"),
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
-            Object(NonMatching, "game/UpdateSlideshowState.c"),  # first-time decompile (0x80082AB4, size 0x1F8), previously-unclaimed real-named function - GAME_STATE_SLIDESHOW (12)'s own Update handler. Found and fixed a dropped-argument bug in its own header (was void(void), real signature is s32(s32 elapsedFrames)). Advances the blob's own +0xc timer once (real 1/30 rate, ~12*pi wrap threshold, both confirmed via direct DOL float read), then loops elapsedFrames times advancing a wraparound counter, dispatching through a real 6-entry function-pointer table (lbl_8016D680, indexed by the blob's own +0 sub-state byte) with g_padStatus, and advancing the shared g_screenFadeOverlay/g_fadeState fade timers via the already-landed AdvanceGrowState/UpdateFadeState. NonMatching - every confirmed-named callee/global/branch matches disasm; several still-opaque helper functions (fn_800BB594/fn_800BC998/fn_800BEC88/fn_80081D94/fn_800BB32C/fn_800BC8B8/Thunk_800BEC64) and the sub-state table's own callees not chased further.
+            Object(NonMatching, "game/UpdateSlideshowState.c"),  # first-time decompile (0x80082AB4, size 0x1F8), previously-unclaimed real-named function - GAME_STATE_SLIDESHOW (12)'s own Update handler. Found and fixed a dropped-argument bug in its own header (was void(void), real signature is s32(s32 elapsedFrames)). Advances the blob's own +0xc timer once (real 1/30 rate, ~12*pi wrap threshold, both confirmed via direct DOL float read), then loops elapsedFrames times advancing a wraparound counter, dispatching through a real 6-entry function-pointer table (lbl_8016D680, indexed by the blob's own +0 sub-state byte) with g_padStatus, and advancing the shared g_screenFadeOverlay/g_fadeState fade timers via the already-landed AdvanceGrowState/UpdateFadeState. NonMatching - every confirmed-named callee/global/branch matches disasm; several still-opaque helper functions (fn_800BB594/fn_800BC998/fn_80081D94/fn_800BB32C/fn_800BC8B8) and the sub-state table's own callees not chased further.
             Object(Matching, "game/ExitSlideshowState.c"),
             Object(NonMatching, "game/InitSlideshowState.c"),
             Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80043D68(s32 arg0);
+void PlayWorldHubMovie(s32 movieIndex);
 
 #endif

@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/TextWindow.h"
+#include "game/Movie.h"
 #include "game/LanguageMenu.h"
 #include "game/TextureCacheEntry.h"
 #include "game/FrontEndPhase.h"
@@ -95,23 +96,9 @@ typedef struct FrontEndState {
                             * float here" slot, not exclusively the title-
                             * screen pulse value (that's just phases 2/3/4's
                             * OWN use of it). */
-    s32 *frameCopyPendingPtr; /* 0x08 - dispatcher-owned (UpdateFrontEndState
-                            * only): non-NULL gates a call to fn_800BEC88(this)
-                            * and, later, ForwardToThpPlayerDrawDone(this) - the SAME
-                            * pointer value forwarded to both, not its address
-                            * (CORRECTS an earlier same-project claim that this
-                            * field was a plain s32 flag passed by address to
-                            * ForwardToThpPlayerDrawDone - real ground-truth disasm at both
-                            * call sites shows a single `lwz` loading this
-                            * field's own VALUE, immediately reused unclobbered
-                            * for the following `bl`, never an `addi` address
-                            * computation; same "pending frame-copy" shape as
-                            * WorldHubState.h/HolePreviewState.h/
-                            * SaveSlotSelectState.h's own frameCopyPendingPtr
-                            * fields). Real purpose still not independently
-                            * understood (see fn_800BEC88/ForwardToThpPlayerDrawDone's own
-                            * files). */
-    TextWindowState *textWindow; /* 0x0C - the video's subtitles, drawn while frameCopyPendingPtr is set */
+    Movie *movie;         /* 0x08 - the video playing behind the menus, if any;
+                            * drawn and released by UpdateFrontEndState */
+    TextWindowState *textWindow; /* 0x0C - the movie's subtitles, drawn while it plays */
     u8 pad10[0x14];       /* 0x10-0x23 - per-phase highlight-scale scratch;
                             * see MainMenuState.cursorScale[3] (phase 3) /
                             * OptionsMenuState.rowScale[5] (phase 4) - same

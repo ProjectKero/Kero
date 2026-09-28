@@ -16,10 +16,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/fn_800BAF34.h"
-#include "game/AllocViewportState.h"
-#include "game/sweep/fn_800BEC50.h"
-#include "game/fn_800BEDD8.h"
-#include "game/MarkSlotType2.h"
+#include "game/Movie.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
@@ -43,8 +40,8 @@ extern const f32 lbl_8029EB60;
 
 /* Real .data object, size 0x80 (32 pointers) - see game/GetGlobalStateField.c's
  * own extern comment for the real definition (game/sweep_data/sweep_data_80167448.c's
- * `void *lbl_80167B98[32] = {...}`). Index 22 (byte offset 0x58) is
- * passed as fn_800BEDD8's own void** 2nd arg below. */
+ * `void *lbl_80167B98[32] = {...}`), the movie file names. Index 22 is
+ * the save screen's movie. */
 extern void *lbl_80167B98[32];
 
 /**
@@ -90,12 +87,9 @@ extern void *lbl_80167B98[32];
  * 0x1000, 0x12)` and `fn_800A132C(state->unk8C)` (both real roles not
  * confirmed), latches `state->unk6A` (the "initialized" flag,
  * matching SaveSlotSelectState.initialized's own role), and allocates
- * `state->unk54` (`frameCopyPendingPtr`) via `AllocViewportState`.
- * If that succeeds, initializes it via `fn_800BEC50(ptr, 0, 0, 0x280,
- * 0x1E0)` and conditionally marks it via `fn_800BEDD8`/
- * `MarkSlotType2` (both gated the same way
- * game/UpdateSaveScreenState.c's own tail already documents for
- * this exact field). Finally clears `scene->unk44->unk14` (the
+ * the save screen's movie (`state->unk54`) via `CreateMovie`. If that
+ * succeeds, sizes it full screen, then opens movie 22 from lbl_80167B98
+ * (from memory, looping) and plays it. Finally clears `scene->unk44->unk14` (the
  * actor's own internal 21-way sub-phase index `UpdateSaveScreenActorState.c` already
  * established) back to 0.
  *
@@ -185,13 +179,12 @@ void InitSaveScreenState(void) {
         fn_800A132C((u8 *) state + 0x8C);
         *(u8 *) ((u8 *) state + 0x6A) = 1;
 
-        *(void **) ((u8 *) state + 0x54) = AllocViewportState();
-        if (*(void **) ((u8 *) state + 0x54) != NULL) {
-            fn_800BEC50((s32 *) *(void **) ((u8 *) state + 0x54), 0, 0, 0x280, 0x1E0);
+        *(Movie **) ((u8 *) state + 0x54) = CreateMovie();
+        if (*(Movie **) ((u8 *) state + 0x54) != NULL) {
+            SetMovieDrawRect(*(Movie **) ((u8 *) state + 0x54), 0, 0, 0x280, 0x1E0);
             SetDvdReadMode(1);
-            if (fn_800BEDD8(*(void **) ((u8 *) state + 0x54),
-                    (void **) &lbl_80167B98[22], 1, 1) != 0) {
-                MarkSlotType2(*(void **) ((u8 *) state + 0x54));
+            if (OpenMovie(*(Movie **) ((u8 *) state + 0x54), &lbl_80167B98[22], TRUE, TRUE)) {
+                PlayMovie(*(Movie **) ((u8 *) state + 0x54));
             }
             SetSyncDvdRead();
         }

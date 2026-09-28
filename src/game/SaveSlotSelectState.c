@@ -33,11 +33,10 @@
 #include "game/PadTriggerPopup.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/UpdateActiveWidgetRecords.h"
-#include "game/fn_800BEF70.h"
+#include "game/Movie.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/sweep/fn_800BA768.h"
-#include "game/sweep_800BEC50.h"
 #include "game/game.h"
 #include "game/SaveSlotSelectDraw.h"
 #include "game/fn_800A132C.h"
@@ -105,7 +104,7 @@ static void LoadSaveSlotSelectTextureAssets(char **path, void *ctx);
  * `lbzu`-style "load flag, use its own post-increment address" idiom, same
  * pattern already documented in include/game/ScreenFadeOverlay.h), restores GX
  * render state and finishes the frame copy, and finally forwards
- * `frameCopyPendingPtr` to ForwardToThpPlayerDrawDone when a copy is pending.
+ * `movie` to MovieDrawDone when one is playing.
  *
  * NonMatching first-cut, ported via this project's m2c pipeline against
  * ground-truth disasm then hand-cleaned: fixed 3 real m2c call-arg
@@ -280,8 +279,8 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     }
     RestoreRenderState();
     FinishFrameCopy();
-    if (item->frameCopyPendingPtr != NULL) {
-        ForwardToThpPlayerDrawDone(item->frameCopyPendingPtr);
+    if (item->movie != NULL) {
+        MovieDrawDone(item->movie);
     }
 }
 
@@ -303,7 +302,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
  * Then unconditionally tears down: `widget` (+0x10, via
  * FreeRecordHeapBuffers - NOT the generic ToggleRecordFlagAndTeardown teardown other
  * widgets use), the help-overlay handle (+0x18, ReleasePadTriggerPopupRecord), the
- * `frameCopyPendingPtr` resource (+0x54, fn_800BEF70), `dvdAssetList`
+ * `movie` (+0x54, DestroyMovie), `dvdAssetList`
  * (+0x50, plain GameHeapFree), the shared grow/fade-state cleanup pair
  * (FreeAllWidgetRecords/ReleaseAllPadTriggerPopupRecords - same pair InitSaveSlotSelectState opens
  * with), and finally the whole `g_saveSlotSelectState` block itself.
@@ -318,7 +317,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
  * instructions, 13 flagged). One real structural gap, not a logic bug:
  * retail caches `g_saveSlotSelectState` into a saved register (an extra
  * `stw r31, 0xc(r1)` in its own prologue) and reuses that ONE register for
- * all 4 of the `widget`/help-overlay-handle/`frameCopyPendingPtr`/
+ * all 4 of the `widget`/help-overlay-handle/`movie`/
  * `dvdAssetList` field accesses in the teardown block below; this compile
  * instead reloads `g_saveSlotSelectState` fresh via SDA before each access (the same
  * computed addresses/values either way - confirmed via full instruction-by-
@@ -353,8 +352,8 @@ void ExitSaveSlotSelectState(void) {
     if (M2C_FIELD(item, void **, 0x18) != NULL) {
         ReleasePadTriggerPopupRecord(M2C_FIELD(item, void **, 0x18));
     }
-    if (item->frameCopyPendingPtr != NULL) {
-        fn_800BEF70(item->frameCopyPendingPtr);
+    if (item->movie != NULL) {
+        DestroyMovie(item->movie);
     }
     if (item->dvdAssetList != NULL) {
         GameHeapFree(item->dvdAssetList);

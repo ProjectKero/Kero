@@ -11,10 +11,9 @@
 #include "game/PadTriggerPopup.h"
 
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/sweep_800BEC50.h"
+#include "game/Movie.h"
 typedef s32 (*SlideshowSubStateFunc)(void *ctx, PadSlot *pad);
 extern SlideshowSubStateFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
-#include "game/fn_800BEC88.h"
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
 
 /**
@@ -44,23 +43,23 @@ extern void fn_80081D94(void *ctx); /* still-undecompiled */
  *
  * After the loop, unless frame updates are globally suspended
  * (g_frameUpdateSuspended): resets text windows/render state, dispatches
- * on the blob's own current state byte (2 or 3: conditionally call
- * fn_800BEC88 via the blob's own +0x18 field; default: fn_80081D94),
+ * on the blob's own current state byte (2 or 3: draw the movie at +0x18,
+ * if any, with DrawMovieFrame; default: fn_80081D94),
  * unconditionally calls DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
  * DrawScreenFadeOverlay pattern this project's own already-landed
  * functions establish), restores render state/finishes the frame copy,
  * and, gated by that same +0x18 field, calls the now-landed
- * ForwardToThpPlayerDrawDone passing that field's own pointer value as its real
+ * MovieDrawDone passing that field's own pointer value as its real
  * arg0 (confirmed via ground-truth disasm - retail leaves r3 resident
  * from the preceding `lwz`/`cmplwi` gate rather than reloading it; a
  * previous pass here dropped this argument entirely, calling
- * ForwardToThpPlayerDrawDone() with zero args against a stale local extern -
- * fixed now that ForwardToThpPlayerDrawDone's real 1-arg signature is confirmed
+ * MovieDrawDone() with zero args against a stale local extern -
+ * fixed now that MovieDrawDone's real 1-arg signature is confirmed
  * via its own landed body, 83.73% -> 85.87%).
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; fn_800BEC88/fn_80081D94/DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords
+ * exactly; fn_80081D94/DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords
  * and the sub-state table's own callee bodies are still opaque externs
  * (same class of gap this project already accepts for adjacent
  * state-machine clusters) - not chased further.
@@ -107,8 +106,8 @@ void UpdateSlideshowState(s32 elapsedFrames) {
         SetTextRenderState();
 
         if (*(u8 *) blob == 2 || *(u8 *) blob == 3) {
-            if (*(void **) ((u8 *) blob + 0x18) != NULL) {
-                fn_800BEC88(blob);
+            if (*(Movie **) ((u8 *) blob + 0x18) != NULL) {
+                DrawMovieFrame(*(Movie **) ((u8 *) blob + 0x18));
             }
         } else {
             fn_80081D94(blob);
@@ -128,9 +127,9 @@ void UpdateSlideshowState(s32 elapsedFrames) {
         FinishFrameCopy();
 
         {
-            s32 *extra = *(s32 **) ((u8 *) blob + 0x18);
-            if (extra != NULL) {
-                ForwardToThpPlayerDrawDone(extra);
+            Movie *movie = *(Movie **) ((u8 *) blob + 0x18);
+            if (movie != NULL) {
+                MovieDrawDone(movie);
             }
         }
     }

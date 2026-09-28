@@ -60,13 +60,12 @@ void InitTextRenderState(TextWindowState *window) {
  * @note Size: 0x188
  * @note Match: 100% (fuzzy)
  *
- * Advances `window`'s subtitle script to the video's tick count
- * (`frameCopyPending[2]`): before the current entry's start (or at the
- * end marker) nothing is shown; past its end the script moves to the
+ * Advances `window`'s subtitle script to `movie`'s last drawn frame:
+ * before the current entry's start (or at the end marker) nothing is shown; past its end the script moves to the
  * next entry; in between, the entry's lines are laid out once, each
  * centered in its line width.
  */
-void UpdateTextScrollTimer(TextWindowState *window, s32 *frameCopyPending) {
+void UpdateTextScrollTimer(TextWindowState *window, Movie *movie) {
     s32 lineWidth;
     TextScrollEntry *entry = window->script;
     s32 width1;
@@ -76,7 +75,7 @@ void UpdateTextScrollTimer(TextWindowState *window, s32 *frameCopyPending) {
         return;
     }
 
-    window->elapsedTicks = frameCopyPending[2];
+    window->elapsedTicks = movie->frame;
 
     if (entry->startTick == 9999) {
         window->line2GlyphCount = 0;

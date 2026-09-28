@@ -12,11 +12,9 @@
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/DrawActiveWidgetRecords.h"
-#include "game/AdvanceViewportTextScrollStatus.h"
+#include "game/Movie.h"
 #include "game/TypewriterText.h"
-#include "game/fn_800BEC88.h"
 #include "game/sweep/fn_800BA768.h"
-#include "game/sweep_800BEC50.h"
 
 #include "game/DrawSaveScreenTextCrawl.h"
 
@@ -54,7 +52,7 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * confirmed for game/SaveSlotSelectState.c's own
  * UpdateSaveSlotSelectState - this function is in fact
  * near-byte-identical in shape to that one (same field offsets for
- * `widget`/+0x10, `frameCopyPendingPtr`/+0x54, `prevMessageKind`/+0x6D,
+ * `widget`/+0x10, `movie`/+0x54, `prevMessageKind`/+0x6D,
  * `messageKind`/+0x72, same shared g_screenFadeOverlay/g_fadeState/
  * lbl_80169B4C globals, same tail housekeeping sequence), strongly
  * suggesting this is a shared "hub state" update idiom reused across
@@ -79,8 +77,8 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * SetWidgetRecordText(widget, lbl_80169B4C[GetLanguage()]
  * [messageKind-1]) - toggling the widget's own `+0x20` bit 2 to hide it
  * when messageKind is 0 - runs the message box per-frame tick
- * (UpdateTypewriterText(state->unk1C, dt)) and, if `state->unk54`
- * (frameCopyPendingPtr) is set, AdvanceViewportTextScrollStatus(state->unk54); ticks
+ * (UpdateTypewriterText(state->unk1C, dt)) and, if the movie
+ * (`state->unk54`) is set, UpdateMovieState(state->unk54); ticks
  * `TickChampionSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
  * SaveSlotSelectState/CharacterSelectState/WorldHubState's own
@@ -89,15 +87,15 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  *
  * After the loop, if `g_frameUpdateSuspended` is 0: runs the shared
  * text-window/render-state reset (ResetRenderState/
- * SetTextRenderState), ticks `state->unk54`'s pending frame-copy
- * via fn_800BEC88(state->unk54) (gated on that same field), calls DrawSaveScreenTextCrawl(state) (real per-
+ * SetTextRenderState), draws the movie's current frame via
+ * DrawMovieFrame(state->unk54) if set, calls DrawSaveScreenTextCrawl(state) (real per-
  * frame movie UI work, not independently decompiled), conditionally
  * ticks `DrawTypewriterText(state->unk1C)` when `state->unk0==0`, then runs the
  * exact same "flush render queue" tail every sibling hub-state update
  * shares: DrawActiveWidgetRecords(); DrawActivePadTriggerPopupRecords(); draw g_screenFadeOverlay/
  * g_fadeState if active (DrawScreenFadeOverlay/DrawFadeState);
  * RestoreRenderState(); FinishFrameCopy(); and finally
- * ForwardToThpPlayerDrawDone(state->unk54) if set.
+ * MovieDrawDone(state->unk54) if set.
  *
  * NonMatching: real logic 100% confirmed - every one of the 27 distinct
  * call/global targets this function references appears exactly once on
@@ -110,12 +108,12 @@ typedef s32 (*SaveScreenStateHandler)(void *state, PadSlot *pad, f32 dt);
  * before the loop (not at function entry) to match retail's own real
  * instruction placement - same technique game/SaveSlotSelectState.c's
  * own comment documents for its near-identical shape. A 2nd real bug
- * fixed 2026-09-18 (91.99% -> 92.02% fuzzy): `fn_800BEC88()` was called
+ * fixed 2026-09-18 (91.99% -> 92.02% fuzzy): `DrawMovieFrame()` was called
  * with zero arguments against a stale 0-arg header - real ground-truth
  * disasm shows retail leaves r3 resident from the preceding
  * `state->unk54` NULL-gate load rather than reloading it; fixed to pass
- * that same pointer, now that fn_800BEC88's real 1-arg signature is
- * confirmed via its own landed body (game/sweep/sweep_800BEC88.c).
+ * that same pointer, now that DrawMovieFrame's real 1-arg signature is
+ * confirmed via its own landed body (game/Movie.c).
  * Remaining gap is plain register-allocation/scheduling - not
  * chased further given the size of this cluster (7 of
  * g_saveScreenStateHandlers' 14 distinct entries remain unclaimed `fn_`-named
@@ -185,8 +183,8 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
             UpdateFadeState(&g_fadeState, 1.0f / 30.0f);
         }
 
-        if (state->frameCopyPendingPtr != NULL) {
-            AdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
+        if (state->movie != NULL) {
+            UpdateMovieState(state->movie);
         }
 
         UpdateTypewriterText(state->typewriter, 1.0f / 30.0f);
@@ -196,8 +194,8 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         ResetRenderState();
         SetTextRenderState();
 
-        if (state->frameCopyPendingPtr != NULL) {
-            fn_800BEC88(state->frameCopyPendingPtr);
+        if (state->movie != NULL) {
+            DrawMovieFrame(state->movie);
         }
 
         DrawSaveScreenTextCrawl(state);
@@ -216,8 +214,8 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
         }
         RestoreRenderState();
         FinishFrameCopy();
-        if (state->frameCopyPendingPtr != NULL) {
-            ForwardToThpPlayerDrawDone(state->frameCopyPendingPtr);
+        if (state->movie != NULL) {
+            MovieDrawDone(state->movie);
         }
     }
 }

@@ -1988,12 +1988,12 @@ void OpIsSelectScreenPhase9(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_80043D68 (same shape as OpForwardActorInitValue,
+ * Forwards to PlayWorldHubMovie (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue3(ActorEventRecord *unused, void *ctx) {
-    fn_80043D68(*(s32 *) ((u8 *) ctx - 4));
+    PlayWorldHubMovie(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

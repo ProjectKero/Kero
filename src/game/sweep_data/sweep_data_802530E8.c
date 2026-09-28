@@ -6886,13 +6886,13 @@ struct {
    ADDENDUM (2026-09-05, follow-up on the survey pass that flagged this
    table): traced `CreateTextWindow`'s `arg0` (the `entries[]` index)
    back one more hop through its 3rd, previously-uninvestigated real call
-   site - game/GetGlobalStateField.c's own `fn_80043D68(arg0)` (called at
+   site - game/GetGlobalStateField.c's own `PlayWorldHubMovie(arg0)` (called at
    line 219 as `CreateTextWindow(arg0, GetLanguage(), ...)`, so
-   `fn_80043D68`'s own parameter IS the entries[] index). `fn_80043D68`
+   `PlayWorldHubMovie`'s own parameter IS the entries[] index). `PlayWorldHubMovie`
    itself is reached from exactly one place:
    game/ActorEventHandlerCluster_80027300.c's `OpForwardActorInitValue3`
    (0x8002731C, `void OpForwardActorInitValue3(s32 unused, void *ctx) {
-   fn_80043D68(*(s32 *) ((u8 *) ctx - 4)); }`), itself only reachable
+   PlayWorldHubMovie(*(s32 *) ((u8 *) ctx - 4)); }`), itself only reachable
    through the project-wide 508-entry `g_actorEventOpcodeTable` dispatch
    table (see kero_update_actor_event_records_dispatcher /
    kero_actor_op_naming_convention memories) - i.e. the index selecting

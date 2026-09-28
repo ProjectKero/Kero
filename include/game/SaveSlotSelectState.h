@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/WidgetRecord.h"
 #include "game/TypewriterText.h"
+#include "game/Movie.h"
 
 /* The persistent per-instance state for `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT]`/
  * `g_gameStates[GAME_STATE_SAVE_SLOT_DELETE]` (see include/game/GameState.h) -
@@ -120,14 +121,8 @@ typedef struct SaveSlotSelectState {
                     * (a small header + N sub-asset offset table, see
                     * LoadSaveSlotSelectTextureAssets), kept only so ExitSaveSlotSelectState
                     * can GameHeapFree it. */
-    s32 *frameCopyPendingPtr; /* +0x54 - nonzero -> UpdateSaveSlotSelectState
-                    * passes this pointer to ForwardToThpPlayerDrawDone once per
-                    * elapsed-frame batch, and ExitSaveSlotSelectState
-                    * separately calls fn_800BEF70(this) on it at exit - same
-                    * "pending frame-copy" shape/name as WorldHubState.
-                    * frameCopyPendingPtr/HolePreviewState.
-                    * frameCopyPendingPtr (real `s32 *` per game/
-                    * sweep_800BEC50.h). */
+    Movie *movie; /* +0x54 - the video playing, if any; destroyed by
+                    * ExitSaveSlotSelectState */
     u8 pad58[0x60 - 0x58];
     u8 mode;      /* +0x60 - 0/nonzero mode flag, see this header's own top
                     * comment; CONFIRMED set at Init time to

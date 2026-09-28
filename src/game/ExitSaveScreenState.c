@@ -9,6 +9,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/PadTriggerPopup.h"
+#include "game/Movie.h"
 
 
 /* Real 2-arg signature confirmed via this call site (called with (0,
@@ -16,9 +17,6 @@
 /* Real 1-arg signature confirmed via this call site (called with the
  * state's own +0x10 field); real name via symbols.txt, not yet
  * independently landed. */
-/* Real 1-arg signature confirmed via this call site (called with the
- * state's own +0x54 field); not yet independently landed. */
-#include "game/fn_800BEF70.h"
 /* Real call-site argument NOT confirmed - no explicit register load
  * precedes either of these 2 calls in retail's own disasm (see this
  * file's own top comment), so whatever value r3 happens to hold at each
@@ -36,7 +34,7 @@
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real exit handler: mutes the ambient
  * sound channel; conditionally releases the state's own +0x10 field
- * via FreeRecordHeapBuffers and its +0x54 field via fn_800BEF70;
+ * via FreeRecordHeapBuffers and its movie via DestroyMovie;
  * conditionally frees the state's own +0x50 field via GameHeapFree
  * (clearing it); calls DestroyTypewriterText(state->0x1c) then
  * FreeAllWidgetRecords()/ReleaseAllPadTriggerPopupRecords() (both 0-arg); resets the scene;
@@ -48,8 +46,8 @@ void ExitSaveScreenState(void) {
     if (*(void **) ((u8 *) g_saveSlotSelectState + 0x10) != NULL) {
         FreeRecordHeapBuffers(*(void **) ((u8 *) g_saveSlotSelectState + 0x10));
     }
-    if (*(void **) ((u8 *) g_saveSlotSelectState + 0x54) != NULL) {
-        fn_800BEF70(*(s32 **) ((u8 *) g_saveSlotSelectState + 0x54));
+    if (g_saveSlotSelectState->movie != NULL) {
+        DestroyMovie(g_saveSlotSelectState->movie);
     }
     if (*(void **) ((u8 *) g_saveSlotSelectState + 0x50) != NULL) {
         GameHeapFree(*(void **) ((u8 *) g_saveSlotSelectState + 0x50));

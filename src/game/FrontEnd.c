@@ -56,9 +56,8 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/UpdateFrontEndState.h"
-#include "game/fn_800BEC88.h"
+#include "game/Movie.h"
 #include "game/SetupHelpPopupWidget.h"
-#include "game/sweep_800BEC50.h"
 #include "game/DvdAssetPaths.h"
 #include "game/DvdReadMode.h"
 #include "game/LoadDvdAssetEntry.h"
@@ -1900,8 +1899,8 @@ void UpdateFrontEndState(s32 tickCount) {
     DrawActivePadTriggerPopupRecords();
 
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
-    if (item->frameCopyPendingPtr != NULL) {
-        fn_800BEC88(item->frameCopyPendingPtr);
+    if (item->movie != NULL) {
+        DrawMovieFrame(item->movie);
         if (item->textWindow != NULL) {
             InitTextRenderState(item->textWindow);
         }
@@ -1918,8 +1917,8 @@ void UpdateFrontEndState(s32 tickCount) {
     RestoreRenderState();
     FinishFrameCopy();
 
-    if (item->frameCopyPendingPtr != NULL) {
-        ForwardToThpPlayerDrawDone(item->frameCopyPendingPtr);
+    if (item->movie != NULL) {
+        MovieDrawDone(item->movie);
     }
 }
 

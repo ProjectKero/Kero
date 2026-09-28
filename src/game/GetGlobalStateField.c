@@ -1,25 +1,20 @@
 #include <dolphin/types.h>
 #include "game/thp/ThpPlayer.h"
 #include "game/SelectScreenState.h"
-#include "m2c_macros.h"
+#include "game/GetGlobalStateField.h"
+#include "game/sweep_80043D68.h"
 #include "game/CreateTextWindow.h"
 #include "game/SetTextWindowBuffer.h"
 #include "game/fn_800482D4.h"
 #include "game/GetLanguage.h"
+#include "game/Movie.h"
+#include "game/AmbientSoundChannel.h"
+#include "game/fn_800478EC.h"
+#include "game/WorldHubState.h"
 
 
-/* Real .data symbol at 0x80167B98, size 0x80 (32 pointers) - genuinely
- * DEFINED in game/sweep_data/sweep_data_80167448.c (that file's own
- * `void *lbl_80167B98[32] = {...}`, the .data range that address falls
- * in), not here. fn_80043D68 below used to carry its OWN block-scope
- * `static` copy of this exact same array (an m2c-raw-output leftover
- * that never actually matched retail's real address - `static` gave it
- * internal linkage, so it silently occupied unrelated local storage
- * instead of resolving to the genuine symbol) - fixed to `extern`
- * against the one real definition, which is also what
- * game/AdvanceHolePreviewPendingAction.c's own sibling use of this same
- * table now references. */
-extern M2C_UNK *lbl_80167B98[32];
+/* The movie file names, defined in game/sweep_data/sweep_data_80167448.c. */
+extern void *lbl_80167B98[32];
 
 /**
  * @note Address: 0x80043D4C
@@ -41,103 +36,42 @@ void *GetGlobalStateField(void) {
 /**
  * @note Address: 0x80043D68
  * @note Size: 0x14C
- * @note Match: 99.04% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * Auto-integrated by tools/m2c_sweep.py, NOT yet graduated/narrowed -
- * names, types, and locals below are m2c's raw guesses, treat every
- * "fn_"/"lbl_" as an unconfirmed placeholder. Address-contiguous with
- * GetGlobalStateField above and shares its g_selectScreenState
- * global, moved here from game/sweep/sweep_80043D68.c on that basis.
- *
- * @note Match: 99.04% (fuzzy) - NOT byte-exact (a stale doc claim
- * corrected here): 16/83 insns, a pure r30-vs-r31 register-allocation
- * tiebreak on the `temp_r31` (g_selectScreenState.courseSelect)
- * pointer, likely introduced by the lbl_80167B98 extern/static fix
- * documented above (which necessarily perturbed register pressure in
- * this m2c-raw, ungraduated body). Tried swapping the temp_r30/
- * temp_r31 initializer statement order (16->20, reverted). Confirmed
- * plateau, not chased further this pass.
+ * Plays movie `movieIndex` (with its subtitles) on the world hub, which
+ * enters phase 9 to show it; does nothing if that movie slot is empty or
+ * the movie can't be opened. Reached from the actor-event opcode
+ * OpForwardActorInitValue3.
  */
-void fn_80043D68(s32 arg0) {
-    void *AllocViewportState();                    /* extern */
+void PlayWorldHubMovie(s32 movieIndex) {
+    WorldHubState *state = g_selectScreenState.courseSelect;
+    void **desc;
+    Movie *movie;
+    TextWindowState *textWindow;
 
-    M2C_UNK MarkSlotType2(void *);                 /* extern */
-
-    M2C_UNK SetAmbientSoundChannel(M2C_UNK, M2C_UNK); /* extern */
-
-    M2C_UNK fn_800478EC(s32, M2C_UNK);                  /* extern */
-
-
-    M2C_UNK fn_800BEC50(void *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-
-    s32 fn_800BEDD8(void *, M2C_UNK **, M2C_UNK, M2C_UNK); /* extern */
-
-    M2C_UNK fn_800BEF70(void *);                        /* extern */
-
-    M2C_UNK **temp_r30;
-
-    TextWindowState *temp_r3_2;
-
-    u8 temp_r5;
-
-    void *temp_r31;
-
-    void *temp_r3;
-
-
-
-    temp_r31 = g_selectScreenState.courseSelect;
-
-    M2C_FIELD(temp_r31, s32 *, 0x1AC) = 0;
-
-    temp_r30 = &lbl_80167B98[arg0];
-
-    M2C_FIELD(temp_r31, s32 *, 0x1B4) = 0;
-
-    if (((M2C_UNK *) *temp_r30 != NULL) && (temp_r3 = AllocViewportState(), ((temp_r3 == NULL) == 0))) {
-
+    state->movie = NULL;
+    desc = &lbl_80167B98[movieIndex];
+    state->textWindow = NULL;
+    if (*desc != NULL && (movie = CreateMovie()) != NULL) {
         SetAmbientSoundChannel(0, 0);
-
-        fn_800BEC50(temp_r3, 0, 0, 0x280, 0x1E0);
-
-        if (fn_800BEDD8(temp_r3, temp_r30, 0, 0) != 0) {
-
-            ThpPlayerSetVolume(M2C_FIELD(temp_r3, ThpPlayer **, 0xC), 100, 0);
-
-            MarkSlotType2(temp_r3);
-
-            temp_r3_2 = CreateTextWindow(arg0, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
-
-            M2C_FIELD(temp_r31, TextWindowState **, 0x1B4) = temp_r3_2;
-
-            if (temp_r3_2 != NULL) {
-
-                SetTextWindowBuffer(M2C_FIELD(temp_r31, TextWindowState **, 0x1B4), 1);
-
+        SetMovieDrawRect(movie, 0, 0, 640, 480);
+        if (OpenMovie(movie, desc, FALSE, FALSE)) {
+            ThpPlayerSetVolume(movie->player, 100, 0);
+            PlayMovie(movie);
+            textWindow = CreateTextWindow(movieIndex, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
+            state->textWindow = textWindow;
+            if (textWindow != NULL) {
+                SetTextWindowBuffer(state->textWindow, 1);
             }
-
-            M2C_FIELD(temp_r31, s32 *, 0x1B0) = arg0;
-
-            M2C_FIELD(temp_r31, void **, 0x1AC) = temp_r3;
-
-            temp_r5 = M2C_FIELD(temp_r31, u8 *, 0);
-
-            M2C_FIELD(temp_r31, u8 *, 1) = temp_r5;
-
-            M2C_FIELD(temp_r31, u8 *, 0) = 9U;
-
-            M2C_FIELD(temp_r31, s8 *, 2) = 0;
-
-            fn_800482D4(M2C_FIELD(temp_r31, Actor **, 0x1CC), 0);
-
-            fn_800478EC(M2C_FIELD(temp_r31, s32 *, 0x1EC), 0);
-
+            state->movieIndex = movieIndex;
+            state->movie = movie;
+            state->prevPhase = state->phase;
+            state->phase = 9;
+            state->phaseEntered = 0;
+            fn_800482D4(state->field0x1CC, 0);
+            fn_800478EC(state->field0x1EC, 0);
             return;
-
         }
-
-        fn_800BEF70(temp_r3);
-
+        DestroyMovie(movie);
     }
-
 }

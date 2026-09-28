@@ -10,9 +10,8 @@
 #include "game/DrawOffsetQuad.h"
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
-#include "game/fn_800BEC88.h"
+#include "game/Movie.h"
 #include "game/InitTextRenderState.h"
-#include "game/sweep_800BEC50.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
 #include "m2c_macros.h"
@@ -26,16 +25,9 @@
 #include "game/GetLanguage.h"
 #include "game/ActorEventRecord.h"
 #include "game/HeapFreeThunk.h"
-#include "game/AllocViewportState.h"
-#include "game/MarkSlotType2.h"
 #include "game/SetTextWindowBuffer.h"
-#include "game/ReleaseGameHeapResourceEntry.h"
-#include "game/sweep/fn_800BEC50.h"
 #include "game/CreateTextWindow.h"
 #include "game/UpdateTextScrollTimer.h"
-#include "game/AdvanceViewportTextScrollStatus.h"
-#include "game/fn_800BEDD8.h"
-#include "game/fn_800BEF70.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include <dolphin/pad.h>
 #include "game/GameSystem.h"
@@ -67,14 +59,11 @@ extern void *g_currentSaveSlot; /* see include/game/SaveSlotState.h */
 extern s16 g_nextGameStateIndex;
 extern s32 g_gameStateFlags;
 
-/* Shared 32-entry "one-shot message prompt" message-set table - the SAME
- * real .data symbol (0x80167B98) game/GetGlobalStateField.c's own
- * fn_80043D68 (an already-landed, byte-exact-but-not-yet-narrowed sibling
- * of this exact idiom) indexes directly by a caller-supplied slot id;
- * here the index is computed from state->pendingAction instead (0 for
- * "no course cleared yet", 0x12 for "tutorial not yet done") - see that
- * file's own top-of-file definition (promoted from a block-scope static
- * to file scope so both real callers can share the one true symbol). */
+/* The 32 movie file names ("movie/01_en.thp", ...), defined in
+ * game/sweep_data/sweep_data_80167448.c. game/GetGlobalStateField.c's
+ * PlayWorldHubMovie indexes it by a caller-supplied movie number; here the
+ * index comes from state->pendingAction (0 for "no course cleared yet",
+ * 0x12 for "tutorial not yet done"). The same index picks the subtitles. */
 extern void *lbl_80167B98[32];
 
 #include "game/SetScreenFadeOverlayEasingType.h"
@@ -175,16 +164,16 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
 
         ResetRenderState();
         SetTextRenderState();
-        if (state->frameCopyPendingPtr != 0) {
-            fn_800BEC88(state->frameCopyPendingPtr);
+        if (state->movie != NULL) {
+            DrawMovieFrame(state->movie);
         }
         if (state->textWindow != NULL) {
             InitTextRenderState(state->textWindow);
         }
         RestoreRenderState();
         FinishFrameCopy();
-        if (state->frameCopyPendingPtr != 0) {
-            ForwardToThpPlayerDrawDone(state->frameCopyPendingPtr);
+        if (state->movie != NULL) {
+            MovieDrawDone(state->movie);
         }
     }
 }
@@ -202,22 +191,18 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
  * A 4-phase sub-state machine keyed on state->promptPhase:
  *   phase 0: arms itself (promptPhase = 1) and returns - a one-tick delay
  *     before doing any real work.
- *   phase 1: allocates a viewport (state->frameCopyPendingPtr) and, if
- *     that succeeds, starts an ambient-sound mute + a 0x280x0x1E0 frame
- *     copy (fn_800BEC50) and creates a fade-in message from
- *     lbl_80167B98's own message-set 0 (pendingAction==1, "no course
- *     cleared yet") or message-set 0x12/18 (pendingAction==2, "tutorial
- *     not yet done") via fn_800BEDD8 - on success, marks the viewport
- *     slot type-2 (MarkSlotType2) and creates the actual text
- *     window (CreateTextWindow) into state->needsInitTextRenderState,
- *     wiring its scroll buffer if created. Advances to phase 2
- *     regardless of whether alloc/create succeeded (a real one-shot
- *     retry is NOT attempted here on failure).
- *   phase 2: ticks AdvanceViewportTextScrollStatus/UpdateTextScrollTimer on the pending
- *     viewport/text window, then waits for the viewport's own +0
- *     status word to stop reporting 2 (still-active) before tearing
- *     everything down: releases the viewport's own game-heap resource
- *     entry, frees the text window if one was created, clears both
+ *   phase 1: creates the prompt movie (state->movie) and, if that
+ *     succeeds, mutes the ambient sound, sizes it full screen and opens
+ *     movie 0 (pendingAction==1, "no course cleared yet") or movie 0x12
+ *     (pendingAction==2, "tutorial not yet done") from lbl_80167B98,
+ *     playing it once it opens; then creates the matching subtitle text
+ *     window (CreateTextWindow) into state->textWindow, wiring its
+ *     scroll buffer if created. Advances to phase 2 regardless of
+ *     whether create/open succeeded (no retry on failure).
+ *   phase 2: ticks UpdateMovieState/UpdateTextScrollTimer on the movie
+ *     and its subtitles, then waits for the movie to stop reporting
+ *     MOVIE_PLAYING before tearing everything down: closes and
+ *     destroys the movie, frees the text window if one was created, clears both
  *     tracking fields, clears g_currentSaveSlot's own +0x41 byte, and
  *     dispatches the real followup per state->pendingAction -
  *     pendingAction==1 auto-starts a default Stroke Play preset via
@@ -227,8 +212,8 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
  *     own +0x42 & 0x40 - see include/game/SaveSlotState.h/
  *     game/UpdateHolePreviewLogic.c's own comment) and requests
  *     GAME_STATE_WORLD_HUB (3). Advances to phase 3 (done) only once
- *     this teardown actually runs (still 2 -> stays at phase 2 forever,
- *     i.e. genuinely waits for the viewport to finish).
+ *     this teardown actually runs (stays at phase 2 while the movie
+ *     plays).
  *   phase 3+: no-op (falls through as an empty switch case - the state
  *     machine has finished and UpdateHolePreviewLogic is expected
  *     to clear pendingAction once it detects this).
@@ -249,18 +234,18 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         state->promptPhase = 1;
         break;
     case 1:
-        state->frameCopyPendingPtr = (s32 *) AllocViewportState();
-        if (state->frameCopyPendingPtr != NULL) {
+        state->movie = CreateMovie();
+        if (state->movie != NULL) {
             SetAmbientSoundChannel(0, 0);
-            fn_800BEC50(state->frameCopyPendingPtr, 0, 0, 0x280, 0x1E0);
+            SetMovieDrawRect(state->movie, 0, 0, 0x280, 0x1E0);
 
             msgSet = (state->pendingAction == 1) ? 0 : 0x12;
-            if (fn_800BEDD8(state->frameCopyPendingPtr, &lbl_80167B98[msgSet], 0, 0) != 0) {
-                MarkSlotType2(state->frameCopyPendingPtr);
+            if (OpenMovie(state->movie, &lbl_80167B98[msgSet], FALSE, FALSE)) {
+                PlayMovie(state->movie);
             }
         }
 
-        if (state->frameCopyPendingPtr != NULL) {
+        if (state->movie != NULL) {
             TextWindowState *textWindow = CreateTextWindow(msgSet, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
             state->textWindow = textWindow;
             if (textWindow != NULL) {
@@ -270,19 +255,19 @@ s32 AdvanceHolePreviewPendingAction(HolePreviewState *state, PadSlot *pad, f32 d
         state->promptPhase += 1;
         break;
     case 2:
-        AdvanceViewportTextScrollStatus((u32 *) state->frameCopyPendingPtr);
+        UpdateMovieState(state->movie);
         if (state->textWindow != NULL) {
-            UpdateTextScrollTimer(state->textWindow, state->frameCopyPendingPtr);
+            UpdateTextScrollTimer(state->textWindow, state->movie);
         }
 
-        if (*state->frameCopyPendingPtr != 2) {
-            ReleaseGameHeapResourceEntry(state->frameCopyPendingPtr);
-            fn_800BEF70(state->frameCopyPendingPtr);
+        if (state->movie->state != MOVIE_PLAYING) {
+            CloseMovie(state->movie);
+            DestroyMovie(state->movie);
             if (state->textWindow != NULL) {
                 HeapFreeThunk(state->textWindow);
                 state->textWindow = NULL;
             }
-            state->frameCopyPendingPtr = NULL;
+            state->movie = NULL;
             *((u8 *) g_currentSaveSlot + 0x41) = 0;
 
             if (state->pendingAction == 1) {

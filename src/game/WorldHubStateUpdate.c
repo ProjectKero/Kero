@@ -18,9 +18,8 @@
 #include "game/DrawIndexedLevelBox.h"
 #include "game/ActivateSceneView.h"
 #include "game/DrawChampionSceneFrame.h"
-#include "game/fn_800BEC88.h"
+#include "game/Movie.h"
 #include "game/InitTextRenderState.h"
-#include "game/sweep_800BEC50.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/TickChampionSceneFrame.h"
@@ -106,12 +105,12 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  *    rejected - MWCC lowers contiguous case labels to the same
  *    range-check shape regardless of source declaration order, only a
  *    literal `||` chain preserves the real evaluation order.
- * 4) `fn_800BEC88()` was called with zero arguments against a stale
+ * 4) `DrawMovieFrame()` was called with zero arguments against a stale
  *    0-arg header - real ground-truth disasm shows retail leaves r3
- *    resident from the preceding `state->frameCopyPendingPtr` NULL-gate
- *    load rather than reloading it; fixed now that fn_800BEC88's real
+ *    resident from the preceding `state->movie` NULL-gate
+ *    load rather than reloading it; fixed now that DrawMovieFrame's real
  *    1-arg signature is confirmed via its own landed body
- *    (game/sweep/sweep_800BEC88.c). Doesn't move this function's overall
+ *    (game/Movie.c). Doesn't move this function's overall
  *    fuzzy% (dwarfed by the larger structural gap below/already-shifted
  *    byte offsets from earlier diffs), but a real correctness fix
  *    nonetheless.
@@ -214,8 +213,8 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         if (state->phase == 9 || state->phase == 8 || state->phase == 10) {
             SetTextRenderState();
             SetRenderOption(RENDER_OPTION_Z_COMPARE_ENABLE, 0);
-            if (state->frameCopyPendingPtr != NULL) {
-                fn_800BEC88(state->frameCopyPendingPtr);
+            if (state->movie != NULL) {
+                DrawMovieFrame(state->movie);
             }
             if (state->textWindow != NULL) {
                 InitTextRenderState(state->textWindow);
@@ -296,7 +295,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         FinishFrameCopy();
 
         if (state->phase == 9) {
-            ForwardToThpPlayerDrawDone(state->frameCopyPendingPtr);
+            MovieDrawDone(state->movie);
         }
     }
 }
