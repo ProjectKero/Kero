@@ -155,12 +155,7 @@ void *RotZXYToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     dst[1][2] = s1 * c2c3 + s2s3;
     dst[2][2] = c1 * c2;
 
-    dst[0][3] = zero;
-    dst[1][3] = zero;
-    dst[2][3] = zero;
-    dst[3][0] = zero;
-    dst[3][1] = zero;
-    dst[3][2] = zero;
+    dst[0][3] = dst[1][3] = dst[2][3] = dst[3][0] = dst[3][1] = dst[3][2] = zero;
     dst[3][3] = one;
 
     return dst;
@@ -202,12 +197,7 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
     dst[2][1] = s2s3 - s1 * c2c3;
     dst[2][2] = c1 * c2;
 
-    dst[0][3] = zero;
-    dst[1][3] = zero;
-    dst[2][3] = zero;
-    dst[3][0] = zero;
-    dst[3][1] = zero;
-    dst[3][2] = zero;
+    dst[0][3] = dst[1][3] = dst[2][3] = dst[3][0] = dst[3][1] = dst[3][2] = zero;
     dst[3][3] = one;
 
     return dst;
@@ -219,8 +209,6 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
- *
- * NonMatching: axis->x and the sine swap f5 and f8.
  *
  * NonMatching: register numbering only (the axis components trade f5/f8).
  */
