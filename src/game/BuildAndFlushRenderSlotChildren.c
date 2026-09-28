@@ -6,7 +6,7 @@
 #include "game/BuildAabbCorners.h"
 #include "game/SetChannelMtx.h"
 #include "game/TransformPoint.h"
-#include "game/fn_8012C874.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/FlushRenderSlotItems.h"
 #include "game/FlushRenderSlotItemsStatic.h"
 #include "game/AlignedMtx44.h"
@@ -54,7 +54,7 @@ const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
  * `TransformPoint`, then overwrites `b`'s own `+0x20..+0x34` (6 floats)
  * with 2 shared constants (`3.4028235e+38f` x3, `-3.4028235e+38f` x3).
  *
- * Dispatches on `fn_8012C874(aabbCorners, 6, ctx+0x30)`'s 2-way result:
+ * Dispatches on `ClassifyAabbCorners(aabbCorners, 6, ctx+0x30)`'s 2-way result:
  * `1` calls `FlushRenderSlotItemsStatic` for each of the 3 nodes in
  * turn, `0` calls `FlushRenderSlotItems` (with the same AABB-corners
  * buffer as its own 7th argument) instead - real per-branch duplicated
@@ -67,7 +67,7 @@ const f32 kAabbResetPlusFltMax = 3.4028235e+38f;
  * Confirmed via full ground-truth disasm - every field offset and call
  * argument checked against build/GKREB2/asm/auto_01_80057210_text.s,
  * fixing several m2c dead-register-argument artifacts (BuildNodeLocalToWorldMtx
- * is really 2-arg, fn_8012C874 really 3-arg, TransformPoint really 3-arg).
+ * is really 2-arg, ClassifyAabbCorners really 3-arg, TransformPoint really 3-arg).
  * NonMatching: real field/struct names beyond the confirmed offsets are
  * unconfirmed, and the large local-matrix stack frame is not expected to
  * land register/layout-exact on a first pass.
@@ -95,7 +95,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, ShapeTable *shapeTable, s
     AlignedMtx44 local1;
     AlignedMtx44 local2;
     AlignedMtx44 local3;
-    f32 aabbCorners[24] __attribute__((aligned(8)));
+    Vec aabbCorners[8];
     f32 mid[4] __attribute__((aligned(8)));
     f32 farg0; /* real uninitialized-stack read in retail, see doc comment above */
     s32 result;
@@ -189,7 +189,7 @@ void BuildAndFlushRenderSlotChildren(void *a, void *b, ShapeTable *shapeTable, s
     *(f32 *) ((u8 *) b + 0x30) = -kAabbResetPlusFltMax;
     *(f32 *) ((u8 *) b + 0x34) = -kAabbResetPlusFltMax;
 
-    result = fn_8012C874(aabbCorners, 6, (Plane *) (ctx + 0x30));
+    result = ClassifyAabbCorners(aabbCorners, 6, (Plane *) (ctx + 0x30));
 
     if (result == 1) {
         FlushRenderSlotItemsStatic(ctx, b, node1, sub1a, sub1b, rec1, farg0);

@@ -3,7 +3,7 @@
 #include "game/PsVec.h"
 #include "game/QueueCallbackNodeDraw.h"
 #include "game/TransformPoint.h"
-#include "game/fn_8012C874.h"
+#include "game/ClassifyAabbCorners.h"
 
 /**
  * @note Address: 0x80051F3C
@@ -55,7 +55,7 @@ void QueueCallbackNodeDraw(SceneView *view, CollisionNode *node) {
             AddVecInPlace(&corners[i], &parent->pos);
         }
     }
-    if (fn_8012C874(&corners[0].x, 6, view->planes) != -1) {
+    if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
         TransformPoint(&viewPos, &node->pos, view->viewMtx);
         AddDepthSortedDrawNoVertices(view->drawStream, viewPos.z, node, (void *) fn_80052168);
     }

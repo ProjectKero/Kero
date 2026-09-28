@@ -1063,9 +1063,7 @@ config.libs = [
             Object(Matching, "game/OSInternalStateGap1a.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
             Object(Matching, "game/OSInternalStateGap1c.c"),
             Object(Matching, "game/OSInternalStateGap6b.c"),
-            Object(Matching, "game/fn_8012C5C4.c"),
-            Object(Matching, "game/BuildAabbCorners.c"),
-            Object(NonMatching, "game/fn_8012C874.c"),  # 14/32 real word diffs, register-allocation tie - see file's own doc comment for what was tried.
+            Object(Matching, "game/ClassifyAabbCorners.c"),
             Object(Matching, "game/BuildNodeWorldAabbCorners.c"),
             Object(Matching, "game/ReleasePoolNode.c"),
             Object(Matching, "game/DvdReadMode.c"),
@@ -1545,7 +1543,6 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "game/sweep/sweep_8012C524.c"),
-            Object(NonMatching, "game/ClassifyNodeWorldAabbCorners.c"),  # first-time decompile of a previously fully-unclaimed gap; builds a CollisionNode's 8 world-space AABB corners via BuildNodeWorldAabbCorners then classifies them the same way game/fn_8012C874.c does. NonMatching, 20/38 word-diffs, 8 bytes shorter - register-allocation tie plus an MWCC branchless-peephole divergence from its sibling, see file's own comment.
             Object(Matching, "game/SetPoolNodeReleaseHook.c"),
             Object(Matching, "game/AllocActorSlot.c"),
             Object(Matching, "game/ReleaseAllPoolNodesInArray.c"),

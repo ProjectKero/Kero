@@ -14,7 +14,7 @@
 #include "game/TransformPoint.h"
 #include "game/fn_80140120.h"
 #include "game/fn_80140244.h"
-#include "game/fn_8012C874.h"
+#include "game/ClassifyAabbCorners.h"
 
 extern const f32 kExtraDataField0x2CZero; /* 0.0f */
 
@@ -42,7 +42,7 @@ void DrawBillboardNode(SceneView *view, CollisionNode *node, ShapeTable *table) 
     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
     ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
-    switch (fn_8012C874(&corners[0].x, 6, view->planes)) {
+    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 0:
     case 1:
         MidpointVec(&center, &prim->min, &prim->max);

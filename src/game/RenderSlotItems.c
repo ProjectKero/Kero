@@ -5,7 +5,7 @@
 #include "game/TransformPoint.h"
 #include "game/BlendShapePrimitiveVertices.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/fn_8012C874.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/Nop_800AA830.h"
 #include "game/SharedConstants.h"
@@ -28,7 +28,7 @@
  * record's own +0x20 field) alongside a parallel array at `arg4+0x20`.
  * Per record (unless `count==1`, which skips the reposition call and
  * just marks it "not culled"): repositions via `BuildAabbCorners`/
- * `fn_8012C874`, and if not culled (`!= -1`), calls `BlendShapePrimitiveVertices` to get
+ * `ClassifyAabbCorners`, and if not culled (`!= -1`), calls `BlendShapePrimitiveVertices` to get
  * its blended vertex buffer, then dispatches on the record's own flag word
  * (`+0xC`): bit 2 -> computes the midpoint of the record's 2 stored
  * 3-float points (`+0x0..+0x8` and `+0x10..+0x18`, confirmed via the
@@ -59,9 +59,9 @@
  * source-controllable, MWCC -O4 CSE/LICM difference; not chased further.
  * `corners` is a 0x60-byte scratch buffer: BuildAabbCorners writes the
  * current item's 8 AABB corners into it (transformed by `ctx+0xD0`, the
- * matrix SetChannelMtxMirrored just filled) for fn_8012C874 to classify.
+ * matrix SetChannelMtxMirrored just filled) for ClassifyAabbCorners to classify.
  */
-void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, f32 *corners, f32 farg0) {
+void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *arg4, void *record, Vec *corners, f32 farg0) {
     f32 posScale = *(f32 *) ((u8 *) record + 4);
     u8 *item = (u8 *) arg3 + 0x20;
     u8 *vertexBuffer = *(u8 **) ((u8 *) record + 0xC);
@@ -90,7 +90,7 @@ void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *a
             handle = 0;
         } else {
             BuildAabbCorners(corners, (f32 *) item, (f32 *) (item + 0x10), (u8 *) ctx + 0xD0);
-            handle = fn_8012C874(corners, 6, (Plane *) ((u8 *) ctx + 0x30));
+            handle = ClassifyAabbCorners(corners, 6, (Plane *) ((u8 *) ctx + 0x30));
         }
 
         if (handle != -1) {
@@ -167,9 +167,9 @@ void FlushRenderSlotItems(void *ctx, void *bbox, void *arg2, void *arg3, void *a
  * `FlushRenderSlotItems`'s near-twin, called from the SAME
  * BuildAndFlushRenderSlotChildren dispatcher for its other branch: identical item-array walk,
  * bounding-box fold, and per-item flag-word draw dispatch, but WITHOUT
- * the `count==1`/`BuildAabbCorners`+`fn_8012C874` reposition step - every item
+ * the `count==1`/`BuildAabbCorners`+`ClassifyAabbCorners` reposition step - every item
  * is drawn using its already-current position outright. Confirms
- * `BuildAabbCorners`/`fn_8012C874` really are a "recompute this item's screen
+ * `BuildAabbCorners`/`ClassifyAabbCorners` really are a "recompute this item's screen
  * position" step specific to the OTHER branch's use case, not a
  * universal per-item requirement. The ps_ midpoint math section matches
  * byte-identically again (same asm block reused verbatim). Same 2 fixes

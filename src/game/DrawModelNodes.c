@@ -22,7 +22,7 @@
 #include "game/TransformPoint.h"
 #include "game/fn_8012BDC0.h"
 #include "game/fn_8012C5C4.h"
-#include "game/fn_8012C874.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/DrawShapePrimitive.h"
 
 /* Retail inlines BuildNodeViewCorners into both particle draws, past the
@@ -124,7 +124,7 @@ void DrawParticleNode(SceneView *view, CollisionNode *node, s32 unused) {
     s32 i;
 
     BuildNodeViewCorners(view, node, corners);
-    if (fn_8012C874(&corners[0].x, 6, view->planes) != -1) {
+    if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
         for (i = 0; i < 4; i++) {
             item = node->particleItems[i];
 
@@ -184,7 +184,7 @@ void QueueParticleNodeDraws(SceneView *view, CollisionNode *node, s32 unused) {
     Vec corners[8];
 
     BuildNodeViewCorners(view, node, corners);
-    if (fn_8012C874(&corners[0].x, 6, view->planes) != -1) {
+    if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
         boundsMin.z = kNodeBoundsEmptyMin;
         boundsMax.z = kNodeBoundsEmptyMax;
         TransformPoint(&centre, &node->pos, view->viewMtx);
@@ -221,7 +221,7 @@ static inline void GrowBounds(Vec *boundsMin, Vec *boundsMax, Vec *min, Vec *max
  * outside the view; `corners` is scratch. */
 static inline BOOL BoxInView(SceneView *view, Vec *min, Vec *max, Vec *corners) {
     BuildAabbCorners(corners, &min->x, &max->x, view->modelMtx.m);
-    return fn_8012C874(&corners[0].x, 6, view->planes) != -1;
+    return ClassifyAabbCorners(corners, 6, view->planes) != -1;
 }
 
 /* Draws one primitive of a morphing shape node, blended into `vertexBuffer`:
@@ -287,7 +287,7 @@ s32 DrawMorphShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTa
     drawn = 0;
     boundsMin.z = boundsMin.y = boundsMin.x = kNodeBoundsEmptyMin;
     boundsMax.z = boundsMax.y = boundsMax.x = kNodeBoundsEmptyMax;
-    switch (fn_8012C874(&corners[0].x, 6, view->planes)) {
+    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
             prim = NextShapePrimitive(prim), target = NextShapePrimitive(target)) {
@@ -363,7 +363,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
         visibility = 0;
     } else {
         BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
-        visibility = fn_8012C874(&corners[0].x, 6, view->planes);
+        visibility = ClassifyAabbCorners(corners, 6, view->planes);
     }
     drawn = 0;
     if (visibility >= 0) {
@@ -502,7 +502,7 @@ s32 DrawShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, 
     }
     ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
-    switch (fn_8012C874(&corners[0].x, 6, view->planes)) {
+    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         if (!(node->flags & 0x20) && view->focusActive > 0) {
             ShapeRecord *faceMesh = GetShapeTableFaceMeshes(shapeTable, node->shapeIndex);

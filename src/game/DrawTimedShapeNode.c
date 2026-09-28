@@ -5,7 +5,7 @@
 #include "game/MtxRowConcat.h"
 #include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
-#include "game/fn_8012C874.h"
+#include "game/ClassifyAabbCorners.h"
 
 /**
  * @note Address: 0x80063760
@@ -29,7 +29,7 @@ s32 DrawTimedShapeNode(SceneView *view, CollisionNode *node, ShapeTable *table, 
     ConcatMtx44(view->modelViewMtx, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
     SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
-    switch (fn_8012C874(&corners[0].x, 6, view->planes)) {
+    switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         for (i = 0; i < shape->primitiveCount; i++) {
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
@@ -44,7 +44,7 @@ s32 DrawTimedShapeNode(SceneView *view, CollisionNode *node, ShapeTable *table, 
             if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)
                 && (shape->primitiveCount == 1
                     || (BuildAabbCorners(corners, &prim->min.x, &prim->max.x, view->modelMtx.m),
-                        fn_8012C874(&corners[0].x, 6, view->planes) != -1))) {
+                        ClassifyAabbCorners(corners, 6, view->planes) != -1))) {
                 fn_80063330(node, prim, time);
                 drawn++;
             }

@@ -14,7 +14,7 @@
 #include <dolphin/mtx.h>
 #include "game/BuildAndFlushRenderSlotChildren.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/ClassifyNodeWorldAabbCorners.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/DrawRenderTree.h"
 #include "game/MtxRowConcat.h"
 #include "game/SetChannelMtx.h"
@@ -41,7 +41,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80022718.h"
 #include "game/fn_800CBD58.h"
-#include "game/fn_8012C874.h"
+#include "game/ClassifyAabbCorners.h"
 #include "game/PoolNodeList.h"
 #include "game/DetachFlaggedSceneNodes.h"
 #include <dolphin/gx.h>
@@ -582,7 +582,7 @@ void DrawChampionSceneFrame(Scene *scene) {
         Mtx44 scratch;
 
         BuildNodeWorldAabbCorners(corners, scene->focusNode, scratch);
-        if (fn_8012C874(&corners[0].x, 6, view->planes) != -1) {
+        if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
             Vec centre;
             Vec dir;
             f32 planeOffset;
