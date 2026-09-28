@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/QuatToMtx44.h"
 #include "game/SharedConstants.h"
+#include "game/SinCosPoly.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -54,57 +55,39 @@ void QuatToMtx44(Mtx44 dst, f32 *quat) {
     dst[3][3] = one;
 }
 
-/* Still-undecompiled callee - real signature confirmed via ground-truth
- * disasm at this file's own call site: 2 output pointers (r3/r4) are set
- * up BEFORE the call and read back immediately after, while a single
- * float (angle*0.5) is passed in f1 - a classic "write sin/cos of the
- * input angle into *outA/*outB" (sincos-style) helper. */
-extern void fn_801408F4(f32 halfAngle, f32 *outSin, f32 *outCos);
-
-
 /**
  * @note Address: 0x80143340
  * @note Size: 0x74
- * @note Match: 68.28% (fuzzy)
  *
- * Builds a quaternion (dest[0..3]) from an axis-angle Vec4 (axisAngle):
- * `dest.xyz = axisAngle.xyz * sin(axisAngle.w * 0.5)`,
- * `dest.w = cos(axisAngle.w * 0.5)` - the standard axis-angle-to-
- * quaternion formula. Was previously unclaimed, address-contiguous
- * right after this file's own QuatToMtx44 - confirmed 2 real callers
- * (game/ActorEventHandlerCluster_80029198.c/game/
- * UpdateCourseSelectPlanetTilt.c) both pass a 4-float axis+angle
- * vector as `axisAngle`, and both destinations are read back elsewhere
- * as quaternion-shaped data. Real struct/field names unconfirmed - kept
- * as raw offsets (only this function's own generic "4th component is
- * the angle" shape is confirmed, not any wider struct).
+ * dst = the rotation by axisAngle[3] radians about the unit axis
+ * axisAngle[0..2]: {axis * sin(angle / 2), cos(angle / 2)}. Returns dst.
+ * The paired-single tail is hand-written: as a PsVec inline, MWCC keeps
+ * the sine and cosine in saved registers.
  *
- * The float multiply (`axisAngle.w * 0.5`) has to happen before the
- * `fn_801408F4` call and use the same physical register order retail's
- * own scheduler picked - hand-transcribed as a real paired-single asm
- * island (matching this project's own ps_math_asm_blocks convention)
- * rather than derived scalar C, since m2c can't decode the paired-single
- * merge/store tail either.
+ * NonMatching: retail loads kHalf first, before saving r31.
  */
-void AxisAngleToQuat(register Quaternion *dest, register f32 *axisAngle) {
-    f32 halfAngle = *(f32 *) ((u8 *) axisAngle + 0xc) * kHalf;
-    f32 sinHalf, cosHalf;
-    register f32 *pSinHalf = &sinHalf;
-    register f32 *pCosHalf = &cosHalf;
+Quaternion *AxisAngleToQuat(register Quaternion *dst, register f32 *axisAngle) {
+    f32 sinHalf;
+    f32 cosHalf;
 
-    fn_801408F4(halfAngle, &sinHalf, &cosHalf);
-
+    SinCosPoly(&sinHalf, &cosHalf, axisAngle[3] * kHalf);
 #ifdef __MWERKS__ // clang-format off
     ASM {
+        lfs     f0, sinHalf
         psq_l   f2, 8(axisAngle), 1, 0
         psq_l   f1, 0(axisAngle), 0, 0
-        lfs     f0, 0(pSinHalf)
         ps_mul  f2, f2, f0
-        lfs     f3, 0(pCosHalf)
+        lfs     f3, cosHalf
         ps_mul  f1, f1, f0
         ps_merge00 f2, f2, f3
-        psq_st  f1, 0(dest), 0, 0
-        psq_st  f2, 8(dest), 0, 0
+        psq_st  f1, 0(dst), 0, 0
+        psq_st  f2, 8(dst), 0, 0
     }
-#endif // clang-format on
+#else // clang-format on
+    dst->x = axisAngle[0] * sinHalf;
+    dst->y = axisAngle[1] * sinHalf;
+    dst->z = axisAngle[2] * sinHalf;
+    dst->w = cosHalf;
+#endif
+    return dst;
 }
