@@ -732,6 +732,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_8023B1C8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8024B138.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8024B138_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8024B138_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_802530E8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/ActorEventHandlers_80025B9C.c"),  # one retail TU: these actor-event handlers share one .sdata2 pool
             Object(Matching, "game/OpRequestScorecardTransition.c"),
@@ -1478,7 +1479,7 @@ config.libs = [
             Object(Matching, "game/Nop_800CDA28.c"),
             Object(Matching, "game/RequestMusicStreamStart.c"),
             Object(Matching, "game/SetDebugFlagByte0x4.c"),
-            Object(NonMatching, "game/UpdateMusicStreamState.c"),  # jump table lives in sweep_data_8024B138_2.c
+            Object(Matching, "game/UpdateMusicStreamState.c"),
             Object(Matching, "game/HandleDvdCancelStreamCallback.c"),
             Object(Matching, "game/fn_800CDD30.c"),
             Object(NonMatching, "game/SoundBankState.c"),  # InitSoundBankState: register assignment

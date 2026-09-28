@@ -26,9 +26,6 @@ static inline u8 GetMusicStreamVolume(void) {
  * setting the AI stream volume from `current` and the music volume each
  * frame, 4 fades out over `pendingRetry` frames, 5 cancels the stream and
  * 6 closes the file and returns to phase 1.
- *
- * NonMatching only as a unit: the switch's jump table (jumptable_80251110)
- * is still inside sweep_data_8024B138_2.c's .data range.
  */
 void UpdateMusicStreamState(void) {
     MusicStreamState *state = &g_musicStreamState;
