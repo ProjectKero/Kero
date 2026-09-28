@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_800BD6A8.h"
 #include "game/SharedConstants.h"
+#include <dolphin/mtx.h>
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -13,11 +14,6 @@ extern const f32 lbl_8029EE3C; /* 9.81f (gravity) */
 /**
  * @note Address: 0x800BD6A8
  * @note Size: 0x94
- * @note Match: 83.38% (fuzzy)
- *
- * NonMatching: pure register-allocation tiebreak on the final
- * position-copy store order (2/37-instruction residual), accepted as
- * honest.
  *
  * Given `ctx`'s own struct: computes a ballistic-style trajectory
  * offset using `ctx`'s own +0x368/+0x36c/+0x370/+0x374 fields (a
@@ -27,8 +23,8 @@ extern const f32 lbl_8029EE3C; /* 9.81f (gravity) */
  * form, while the Y component additionally folds in a
  * `-0.5*gravity*speedFactor^2` term (matching the classic ballistic
  * `p = v*t - 0.5*g*t^2` shape). Stores the result into `ctx`'s own
- * +0x328/+0x32c/+0x330, and copies `pos`'s own +0x54/+0x58/+0x5c
- * position triple into `ctx`'s own +0x31c/+0x320/+0x324. Real caller
+ * +0x328/+0x32c/+0x330, and copies `pos`'s own +0x54 position Vec
+ * into `ctx`'s own +0x31c (a struct copy: two loads, then two stores). Real caller
  * confirmed (game/SetupAimTurnState.c, game/UpdateChampionAimPhase.c,
  * game/fn_80092000.c). Hand-transcribed directly from disasm (real
  * Gekko paired-single SIMD with a deliberate stack-overwrite trick -
@@ -74,11 +70,5 @@ void fn_800BD6A8(register void *ctx, register void *pos) {
     *(s32 *) ((u8 *) ctx + 0x32c) = stack[1];
     *(s32 *) ((u8 *) ctx + 0x330) = stack[2];
 
-    {
-        s32 p0 = *(s32 *) ((u8 *) pos + 0x54);
-
-        *(s32 *) ((u8 *) ctx + 0x320) = *(s32 *) ((u8 *) pos + 0x58);
-        *(s32 *) ((u8 *) ctx + 0x31c) = p0;
-        *(s32 *) ((u8 *) ctx + 0x324) = *(s32 *) ((u8 *) pos + 0x5c);
-    }
+    *(Vec *) ((u8 *) ctx + 0x31c) = *(Vec *) ((u8 *) pos + 0x54);
 }

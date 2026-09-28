@@ -1016,7 +1016,7 @@ config.libs = [
             Object(Matching, "game/StartSceneViewFollow.c"),
             Object(Matching, "game/InitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
-            Object(NonMatching, "game/fn_800BD6A8.c"),  # fn_800BD6A8 (0x800BD6A8, size 0x94): ballistic-style trajectory computation, X/Z use velDir*speedFactor+base, Y folds in -0.5*gravity*speedFactor^2. Was previously unclaimed; real caller confirmed. 2/37-instruction residual (pure register-allocation tiebreak on the final position-copy store order).
+            Object(Matching, "game/fn_800BD6A8.c"),  # fn_800BD6A8 (0x800BD6A8, size 0x94): ballistic-style trajectory computation, X/Z use velDir*speedFactor+base, Y folds in -0.5*gravity*speedFactor^2. Was previously unclaimed; real caller confirmed. The position copy is a Vec struct copy.
             Object(Matching, "game/AimTrailMarkerSetup.c"),
             Object(Matching, "game/OrbitSceneViewCamera.c"),
             Object(NonMatching, "game/Movie.c"),  # OpenMovie: retail reads player->isOpen twice before one compare
