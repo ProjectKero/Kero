@@ -269,8 +269,146 @@ def text(names):
         print('%-20s %5d strings' % (f[:-7], len(runs)))
 
 
+PRIM_HAS_COLOR = 0x2
+PRIM_SEPARATE_UVS = 0x80
+PRIM_FACE_TRAILER = 0x200  # an extra u16 after each face's corners (purpose unknown)
+
+
+def read_primitive(data, p):
+    """Positions, texcoord set 0 (or None) and faces (lists of vertex slots) of
+    one ShapePrimitive, following DrawShapePrimitive: vertices of pos f32x3 +
+    normal s16x3 + pad (+ RGBA8 when PRIM_HAS_COLOR), texcoords trailing each
+    vertex or (PRIM_SEPARATE_UVS) in a `uvCount` x `uvSetCount` table after
+    them, then u16 triangleCount, u16 quadCount and the corners: one u16
+    vertex index (shared by position, normal, color and texcoords), or with
+    PRIM_SEPARATE_UVS a u16 vertex index and a u16 texcoord row, as the
+    g_shapeTriangleStreamFns / g_shapeQuadStreamFns entries consume them;
+    PRIM_FACE_TRAILER adds a u16 after each face."""
+    flags = struct.unpack_from('>H', data, p + 0x0C)[0]
+    vertex_count = struct.unpack_from('>H', data, p + 0x1C)[0]
+    uv_count = struct.unpack_from('>H', data, p + 0x28)[0]
+    uv_sets = data[p + 0x2D]
+    has_color = 1 if flags & PRIM_HAS_COLOR else 0
+    base = p + 0x30
+    vsize = 0x18 if has_color else 0x14
+    uvs = []
+    if flags & PRIM_SEPARATE_UVS:
+        stride = vsize
+        uv_table = base + vertex_count * stride
+        for r in range(uv_count):
+            uvs.append(struct.unpack_from('>hh', data, uv_table + r * uv_sets * 4) if uv_sets else None)
+        stream = uv_table + uv_count * uv_sets * 4
+    else:
+        stride = vsize + uv_sets * 4
+        for v in range(vertex_count):
+            uvs.append(struct.unpack_from('>hh', data, base + v * stride + vsize) if uv_sets else None)
+        stream = base + vertex_count * stride
+    positions = [struct.unpack_from('>3f', data, base + v * stride) for v in range(vertex_count)]
+    tris, quads = struct.unpack_from('>HH', data, stream)
+    separate = flags & PRIM_SEPARATE_UVS
+    pos = stream + 4
+    faces = []
+    for corners, count in ((3, tris), (4, quads)):
+        for _ in range(count):
+            face = []
+            for _ in range(corners):
+                if separate:
+                    vtx, uv = struct.unpack_from('>HH', data, pos)
+                    pos += 4
+                else:
+                    vtx = uv = struct.unpack_from('>H', data, pos)[0]
+                    pos += 2
+                face.append((vtx, uv if uv_sets else None))
+            if flags & PRIM_FACE_TRAILER:
+                pos += 2
+            faces.append(face)
+    return positions, uvs, faces
+
+
+def shape_records(data):
+    """(offset, primitive offsets) for every ShapeRecord of a .db file's shape
+    section, skipping collision-only records (whose +0x20 is a face mesh)."""
+    count, off, _ = struct.unpack_from('>III', data, 0x0C)
+    if not count:
+        return
+    offsets = struct.unpack_from('>%dI' % (count + 1), data, off)
+    for s in offsets[:-1]:
+        flags, _, prim_count = struct.unpack_from('>BBH', data, s + 0x0C)
+        if flags & 1:
+            continue
+        prims = []
+        p = s + 0x20
+        for _ in range(prim_count):
+            prims.append(p)
+            size = struct.unpack_from('>I', data, p + 0x20)[0]
+            if not size:
+                break
+            p += size
+        yield s, prims
+
+
+def texture_bindings(data):
+    """Each texture binding's first texture index (-1 for none): the
+    DrawItemListDesc records of a .db file's +0x18/+0x1C section, a 0x20-byte
+    header with a u8 item count at +0x1E, then 0x28-byte DrawItemRecords
+    whose s16 +8 is a texture index. A ShapePrimitive's textureId picks one."""
+    count, off = struct.unpack_from('>II', data, 0x18)
+    first = []
+    for _ in range(count):
+        n = data[off + 0x1E]
+        first.append(struct.unpack_from('>h', data, off + 0x28)[0] if n else -1)
+        off += 0x20 + n * 0x28
+    return first
+
+
+def models(names):
+    """Every .db file's course geometry to build/assets/obj/<file>.obj (one
+    object per shape record, texcoord set 0 scaled from 1024 = 1.0), with a
+    <file>.mtl pointing each primitive's binding at its texture's PNG."""
+    out_dir = os.path.join(ASSETS, 'obj')
+    os.makedirs(out_dir, exist_ok=True)
+    for f in sorted(os.listdir(ASSETS)):
+        if not f.endswith('.db.bin') or (names and f[:-7] not in names):
+            continue
+        data = open(os.path.join(ASSETS, f), 'rb').read()
+        bindings = texture_bindings(data)
+        png_dir = os.path.join(PNG_DIR, f[:-4])
+        pngs = sorted(os.listdir(png_dir)) if os.path.isdir(png_dir) else []
+        materials = set()
+        lines, vbase, tbase, nfaces = ['mtllib %s.mtl' % f[:-7]], 1, 1, 0
+        for rec, prims in shape_records(data):
+            lines.append('o shape_%06x' % rec)
+            for p in prims:
+                try:
+                    positions, uvs, faces = read_primitive(data, p)
+                except struct.error:
+                    continue
+                for x, y, z in positions:
+                    lines.append('v %.5f %.5f %.5f' % (x, y, z))
+                for uv in uvs:
+                    lines.append('vt %.5f %.5f' % ((uv[0] / 1024.0, 1 - uv[1] / 1024.0) if uv else (0, 0)))
+                binding = struct.unpack_from('>H', data, p + 0x0E)[0]
+                tex = bindings[binding] if binding < len(bindings) else -1
+                materials.add(tex)
+                lines.append('usemtl tex%d' % tex)
+                for face in faces:
+                    lines.append('f ' + ' '.join('%d/%d' % (vbase + v, tbase + (t if t is not None else 0)) for v, t in face))
+                vbase += len(positions)
+                tbase += len(uvs)
+                nfaces += len(faces)
+        if nfaces:
+            open(os.path.join(out_dir, f[:-7] + '.obj'), 'w').write('\n'.join(lines) + '\n')
+            mtl = []
+            for tex in sorted(materials):
+                mtl.append('newmtl tex%d' % tex)
+                if 0 <= tex < len(pngs):
+                    mtl.append('map_Kd ../png/%s/%s' % (f[:-4], pngs[tex]))
+            open(os.path.join(out_dir, f[:-7] + '.mtl'), 'w').write('\n'.join(mtl) + '\n')
+        print('%-20s %6d vertices %6d faces' % (f[:-7], vbase - 1, nfaces))
+
+
 def main():
-    commands = {'textures': textures, 'audio': audio, 'text': text}
+    commands = {'textures': textures, 'audio': audio, 'text': text, 'models': models}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]](sys.argv[2:])
