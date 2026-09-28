@@ -80,7 +80,7 @@
 #include "game/OpApplyActorFlagAndSetExtraDataShortField0x1C.h"
 #include "game/OpApplyAxisAngleRotationToTaskSlots.h"
 #include "game/OpBuildCenteredResolvedArrayDisplayObject.h"
-#include "game/OpBuildQuantizedColorEntry.h"
+#include "game/OpAddSceneLight.h"
 #include "game/OpClearActorExtraDataFlagBit0x40000000.h"
 #include "game/OpClearBottleCapUnlocked.h"
 #include "game/OpConfigurePadRepeatOrClear.h"
@@ -109,7 +109,7 @@
 #include "game/OpForwardLookupPairResultToActorExtraDataVec3Field0x54.h"
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
 #include "game/OpForwardOneLookupWithResult1.h"
-#include "game/OpForwardPoolFieldValueAndThreeFloats1.h"
+#include "game/OpStartSceneLightFade.h"
 #include "game/OpForwardPtrFloat1.h"
 #include "game/OpForwardRenderSlotAndTwoFloats1.h"
 #include "game/OpForwardRenderSlotAndTwoValues1.h"
@@ -344,12 +344,12 @@
 #include "game/OpForwardParams3_4.h"
 #include "game/OpForwardParams3_5.h"
 #include "game/OpForwardParams3_6.h"
-#include "game/OpForwardPoolFieldToArrayCopy.h"
+#include "game/OpRestoreSceneLightColor.h"
 #include "game/OpForwardPoolFieldToReleaseNode.h"
 #include "game/OpForwardPoolFieldToReleaseNodeChain.h"
 #include "game/OpForwardPtrIntFloat1.h"
 #include "game/OpForwardPtrThreeFloats1.h"
-#include "game/OpForwardPtrTwoValues1.h"
+#include "game/OpSetSceneLightEnabled.h"
 #include "game/OpForwardRenderSlotMotionFromSlot.h"
 #include "game/OpForwardResolvedOffsetCall1.h"
 #include "game/OpForwardResolvedOffsetCall2.h"
@@ -367,7 +367,7 @@
 #include "game/OpForwardSoundParams5.h"
 #include "game/OpForwardSoundParams6.h"
 #include "game/OpForwardSoundParams7.h"
-#include "game/OpForwardSpawnActorFromPool.h"
+#include "game/OpGetSceneLight.h"
 #include "game/OpForwardSpawnEffectParams.h"
 #include "game/OpForwardSpawnEffectParams2.h"
 #include "game/OpForwardSpawnParams.h"
@@ -510,7 +510,7 @@
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
 #include "game/OpSetSelectScreenPhase1.h"
-#include "game/OpSpawnActorFromList.h"
+#include "game/OpSetNodeSceneLight.h"
 #include "game/OpSpawnActorWithColor1.h"
 #include "game/OpSpawnTaskWithResolvedOffset.h"
 #include "game/OpStoreEventStateByte.h"
@@ -590,21 +590,21 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorExtraDataFourFloatField0x20, /* 0x12C */
     OpConvertActorColorPairToHsv, /* 0x12D */
     OpSetActorMessageTexCacheSlot, /* 0x12E */
-    OpSpawnActorFromList, /* 0x12F */
+    OpSetNodeSceneLight, /* 0x12F */
     OpSetActorExtraDataFloatField0xC, /* 0x130 */
     OpSetActorExtraDataRotationMatrix3x3Fields, /* 0x131 */
     OpCopySceneLookupFieldsToExtraData, /* 0x132 */
     OpForwardExtraDataField0x6Bit, /* 0x133 */
     OpForwardResolvedOffsetToHelper0x10, /* 0x134 */
-    OpForwardPtrTwoValues1, /* 0x135 */
-    OpBuildQuantizedColorEntry, /* 0x136 */
+    OpSetSceneLightEnabled, /* 0x135 */
+    OpAddSceneLight, /* 0x136 */
     OpStoreQuantizedColorByFlag, /* 0x137 */
     OpSetVec3FieldViaIndirectPtr0x30, /* 0x138 */
     SetIndirectFloatField0x28, /* 0x139 */
     SetIndirectFloatField0x2C, /* 0x13A */
     OpSetVec3FieldViaIndirectPtr0x10, /* 0x13B */
     OpSetVec3FieldViaIndirectPtr0x1C, /* 0x13C */
-    OpForwardSpawnActorFromPool, /* 0x13D */
+    OpGetSceneLight, /* 0x13D */
     OpForwardIntAdd, /* 0x13E */
     OpForwardIntSub, /* 0x13F */
     OpForwardFloatAdd, /* 0x140 */
@@ -692,8 +692,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     ForwardVoidCallToFn800CD028, /* 0x192 */
     OpForwardIntVec3Float3, /* 0x193 */
     OpForwardTwoValues4, /* 0x194 */
-    OpForwardPoolFieldValueAndThreeFloats1, /* 0x195 */
-    OpForwardPoolFieldToArrayCopy, /* 0x196 */
+    OpStartSceneLightFade, /* 0x195 */
+    OpRestoreSceneLightColor, /* 0x196 */
     OpForwardThreeLookupsOneFloatClampNegative2, /* 0x197 */
     OpForwardFiveLookupsTwoFloats1, /* 0x198 */
     OpForwardScaledAngleParams1, /* 0x199 */

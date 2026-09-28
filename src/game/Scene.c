@@ -44,15 +44,12 @@
 #include "game/UpdateActorEventRecords.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80022718.h"
-#include "game/fn_800A6118.h"
-#include "game/fn_800A61D8.h"
 #include "game/fn_800CBD58.h"
 #include "game/fn_8012C874.h"
 #include "game/PoolNodeList.h"
 #include "game/DetachFlaggedSceneNodes.h"
 #include <dolphin/gx.h>
 #include <dolphin/gx.h>
-#include "game/AllocNextZeroedTableEntry.h"
 #include "game/fn_80134D70.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/fn_800AD458.h"
@@ -67,7 +64,6 @@
 #include "game/FreeType3ActorExtraDataResources.h"
 #include "game/ResourceSlotTable.h"
 #include "game/fn_8012A53C.h"
-#include "game/ZeroSubObjectField4.h"
 #include "game/ActorEventRecord.h"
 #include "game/AllocTask.h"
 #include "game/RenderSlotKeyTable.h"
@@ -75,7 +71,6 @@
 #include "game/GameHeap.h"
 #include "game/AllocCounted128ByteArray.h"
 #include "game/AllocCounted48ByteArray.h"
-#include "game/AllocCountedArray.h"
 #include "game/AllocCountedWordArray.h"
 #include "game/AllocStreamBuffer.h"
 #include "game/AllocTaskManager.h"
@@ -621,7 +616,7 @@ void DrawChampionSceneFrame(Scene *scene) {
             view->focusPlaneD = DotVec(&dir, &centre);
         }
     }
-    fn_800A61D8(scene->spawnRecordTable, scene->activeView);
+    SubmitSceneLights(scene->lights, scene->activeView);
     scene->activeView->drawStream = scene->streamBuffer;
     ClearStreamBuffer(scene->streamBuffer);
     ClearActorMarkerQueue(scene->markerQueue);
@@ -691,7 +686,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
         fn_80022718(scene, scene->poolNodeListHead);
     }
     RunPerPlayerTypeDispatchLoop(scene);
-    fn_800A6118(scene->spawnRecordTable, scene->frameDt);
+    UpdateSceneLightFades(scene->lights, scene->frameDt);
 }
 
 /**
@@ -745,8 +740,7 @@ void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
  * Loads a state's scene from `path` (a g_stateAssetTable entry):
  * 1) Clears the scene's spawn queues and resolves the course data into
  *    g_resolvedCourseHandle (ResolveCourseHandle).
- * 2) Copies each active theme record into a new spawnRecordTable entry,
- *    marking the copy with flag 0x8000.
+ * 2) Adds the course's lights to the scene, enabled.
  * 3) Resets the sky dome, assigns the course's sky textures and shows it
  *    only if there are any.
  * 4) Fires the course's start event (field50) if it has one, then
@@ -773,12 +767,12 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
     ResolveCourseHandle(scene, path);
 
     for (i = 0; i < 3; i++) {
-        if (g_resolvedCourseHandle.themeRecords[i].active != 0) {
-            CourseThemeRecord *copy = AllocNextZeroedTableEntry((s32) scene->spawnRecordTable);
+        if (g_resolvedCourseHandle.lights[i].type != 0) {
+            SceneLight *light = AddSceneLight(scene->lights);
 
-            if (copy != NULL) {
-                *copy = g_resolvedCourseHandle.themeRecords[i];
-                copy->flags |= 0x8000;
+            if (light != NULL) {
+                light->desc = g_resolvedCourseHandle.lights[i];
+                light->desc.flags |= SCENE_LIGHT_ENABLED;
             }
         }
     }
@@ -907,7 +901,7 @@ void ResetScene(void *scene) {
         ClearTexBindingCache(base->texBindingCache);
         ResetShapeTable(base->shapeTable);
         ClearTexObjCache(base->texObjCache);
-        ZeroSubObjectField4((s32) base->spawnRecordTable);
+        RemoveAllSceneLights(base->lights);
         ResetActorEventRecords(base->eventRecords);
         ResetRenderSlotLookupTable(base->renderSlotLookupTable);
         ResetActorMarkerQueue(base->markerQueue);
@@ -1008,7 +1002,7 @@ void ResetScene(void *scene) {
  *   +0x4C   AllocCountedWordArray(0x200)      ResetShapeTable
  *   +0x50   AllocTexBindingCache(0x200)       ClearTexBindingCache
  *   +0x54   AllocTexObjCache(0x200)           ClearTexObjCache
- *   +0x58   AllocCountedArray(0x40)           ZeroSubObjectField4
+ *   +0x58   AllocSceneLightTable(0x40)        RemoveAllSceneLights
  *   +0x5C   AllocStreamBuffer()               (none found)
  *   +0x60   AllocCounted48ByteArray(0x80)     ResetRenderSlotLookupTable
  *   +0x64   AllocActorMarkerQueue(0x40)       ResetActorMarkerQueue
@@ -1027,7 +1021,7 @@ Scene *InitScene(void) {
         am->actorPool = AllocCounted128ByteArray(0x400);
         am->shapeTable = (void *) AllocCountedWordArray(0x200);
         am->texBindingCache = AllocTexBindingCache(0x200);
-        am->spawnRecordTable = AllocCountedArray(0x40);
+        am->lights = AllocSceneLightTable(0x40);
         am->texObjCache = AllocTexObjCache(0x200);
         am->streamBuffer = AllocStreamBuffer();
         am->eventRecords = AllocActorEventRecords(4);

@@ -1521,23 +1521,9 @@ game/DrawFloatUvRectQuad.c:
 game/DrawMultilineText.c:
 	.text       start:0x800A5F44 end:0x800A60A8
 
-game/CopyArrayElementField0x48.c:
-	.text       start:0x800A60A8 end:0x800A6118
-
-game/SetActorSpawnRecordFlagBit0x8000.c:
-	.text       start:0x800A62B4 end:0x800A62EC
-
-game/GetBoundsCheckedTableEntry.c:
-	.text       start:0x800A62EC end:0x800A631C
-
-game/AllocNextZeroedTableEntry.c:
-	.text       start:0x800A631C end:0x800A636C
-
-game/ZeroSubObjectField4.c:
-	.text       start:0x800A636C end:0x800A6378
-
-game/AllocCountedArray.c:
-	.text       start:0x800A6378 end:0x800A63DC
+game/SceneLight.c:
+	.text       start:0x800A60A8 end:0x800A63DC
+	.sdata2     start:0x8029ECA8 end:0x8029ECB0
 
 game/DrawWeightBlendedColorAttributes.c:
 	.text       start:0x800A63DC end:0x800A6F08

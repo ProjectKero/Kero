@@ -2,6 +2,7 @@
 #define GAME_RESOLVEDCOURSEHANDLE_H
 
 #include <dolphin/types.h>
+#include "game/RenderPipelineState.h"
 
 /* Per-course "spawn template" record - the shared record type consumed by
  * ResolvedCourseHandle's own `templates` array (+0x180). Confirmed via 3
@@ -56,23 +57,6 @@ typedef struct CourseZoneRecord {
     s32 word2; /* +0x8 - real meaning unconfirmed */
 } CourseZoneRecord;
 
-/* Per-slot environment/theme record - confirmed shape only: a 0x48-byte-
- * stride array of 3 of these at ResolvedCourseHandle's own +0x70 (ending
- * exactly at +0x148 where the post-array f32 pair begins). Confirmed via
- * game/fn_800AD458.c: for each of the first 3 entries whose own `active`
- * flag is set, the ENTIRE 0x48-byte entry (flag included) is bulk-copied
- * onto a resolved object's own +0x70 field and that object's own +0x44
- * flags word gets 0x8000 OR'd in. The bytes past the flag are never
- * independently read/written by name anywhere in the project - kept as
- * plain padding rather than a guessed sub-layout. */
-typedef struct CourseThemeRecord {
-    u32 active;  /* +0x00 - nonzero => this entry is live; also the first
-                  * 4 bytes of the 0x48-byte blob bulk-copied elsewhere */
-    u8 pad04[0x40]; /* +0x04 - unconfirmed; copied wholesale along with
-                      * `active` but never independently accessed */
-    u32 flags;      /* +0x44 - fn_800AD458 sets bit 0x8000 on its copies */
-} CourseThemeRecord;
-
 /**
  * Shared "resolved course handle" blob (real backing storage:
  * game/DolphinRuntimeState.c, .bss, 0x3C0 = 960 bytes; was an opaque
@@ -118,7 +102,8 @@ typedef struct CourseThemeRecord {
  *  - field6C: an `s32`, copied verbatim into `scene->0x8` by
  *    game/fn_800AD458.c only - pointer/handle-shaped, real identity
  *    unconfirmed.
- *  - themeRecords: see CourseThemeRecord above.
+ *  - lights: the course's lights (a zero type marks an unused slot),
+ *    added to the scene enabled by fn_800AD458.
  *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
  *    the already-landed `SetSceneViewDepthRange` (game/sweep/sweep_8012D48C.c) by
  *    game/fn_800AD458.c only - real meaning unconfirmed.
@@ -213,7 +198,7 @@ typedef struct ResolvedCourseHandle {
     u16 ambientTrackSlot3;             /* +0x68 - gated `!= 0xFFFF`, also LoadAndPlayAmbientTrackFromDvd(3, .)'s own 2nd arg */
     s16 hazardSoundSlot;               /* +0x6A */
     s32 field6C;                       /* +0x6C */
-    CourseThemeRecord themeRecords[3]; /* +0x70 */
+    LightDesc lights[3];               /* +0x70 */
     f32 field148;                      /* +0x148 */
     f32 field14C;                      /* +0x14C */
     f32 fogStartZ;                     /* +0x150 */

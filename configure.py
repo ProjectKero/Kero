@@ -1369,12 +1369,7 @@ config.libs = [
             Object(Matching, "game/WaitAndFadeSaveSlotSelectTransition.c"),
             Object(Matching, "game/EvaluatePackedCurve.c"),
             Object(NonMatching, "game/DrawMultilineText.c"),
-            Object(Matching, "game/CopyArrayElementField0x48.c"),  # Also lands fn_800A60C0 (0x800A60C0, size 0x58, address-contiguous right after) - initializes a spawn-record element (same stride-0x60/base-0xC layout as CopyArrayElementField0x48 above), including a real GQR2 quantized paired-single fixed-point pack, hand-transcribed as asm. TRUE 100% Matching - see file's own comment for the register-variable-elimination fix.
-            Object(Matching, "game/SetActorSpawnRecordFlagBit0x8000.c"),
-            Object(Matching, "game/GetBoundsCheckedTableEntry.c"),
-            Object(Matching, "game/AllocNextZeroedTableEntry.c"),
-            Object(Matching, "game/ZeroSubObjectField4.c"),
-            Object(Matching, "game/AllocCountedArray.c"),
+            Object(Matching, "game/SceneLight.c"),
             Object(NonMatching, "game/DrawWeightBlendedColorAttributes.c"),  # fn_800A63DC: real address 0x800A63DC, size 0xB2C. Registers `weightCount` weight-index arrays (GX_ARRAY 9/0xA/0xB) over ctx->0x2D4's own sub-arrays, then draws a triangle batch (ctx[node]->0x54 count, ctx[node*4]->0x94 records) then a quad batch (ctx[node]->0x194 count, ctx[node*4]->0x1D4 records) of per-vertex u8 color attributes straight to the WGPIPE - same real render-slot weight-blend family as game/fn_8005435C.c, but u8 color fields instead of u16 matrix indices, and a 2-vs-3-fixed-copy real branch-duplicated code path selected by `extraColor` (arg3). NonMatching, first cut - every field offset/loop shape confirmed against build/GKREB2/asm/auto_01_800A63DC_text.s.
             Object(Matching, "game/CollectLeafNodesRecursive.c"),
             Object(NonMatching, "game/CollectOctreeLeavesInFrustum.c"),

@@ -12,7 +12,6 @@
 #include "game/DrawItemListSetup.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdAssetPaths.h"
-#include "game/AllocNextZeroedTableEntry.h"
 #include "game/fn_800ABFE0.h"
 
 extern void *g_activeFrogRosterTable[];
@@ -71,10 +70,8 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
  * 5) Loads the "hand" MSF DVD asset (`fn_800ABFE0(g_scene,
  *    &g_handMsfPath, "hand")`) into `ctx+0x3cc`, sets 2 flag words on
  *    the result and 3 float fields on `ctx` itself to fixed values,
- *    then allocates one zeroed entry from `g_scene`'s own +0x58 table
- *    (`AllocNextZeroedTableEntry`) and - if non-NULL - initializes it
- *    with fixed type/flag/mask constants, storing the result into
- *    `ctx+0x3d0`.
+ *    then adds a disabled white camera light to the scene, storing it
+ *    into `ctx+0x3d0`.
  *
  * First-time decompile of a previously fully-unclaimed gap; every
  * callee/branch/offset confirmed against disasm, but the real struct
@@ -213,14 +210,14 @@ void fn_8006E440(void *node, s32 mode) {
     *(f32 *) (ctx + 0x3dc) = 0.0f;
 
     {
-        void *entry = AllocNextZeroedTableEntry(*(s32 *) ((u8 *) g_scene + 0x58));
+        SceneLight *light = AddSceneLight(g_scene->lights);
 
-        if (entry != NULL) {
-            *(s32 *) entry = 4;
-            *(s32 *) ((u8 *) entry + 0xc) = 0xC0C0C0;
-            *(s32 *) ((u8 *) entry + 0x4) = -0x100;
-            *(u32 *) ((u8 *) entry + 0x44) &= ~0x8000;
+        if (light != NULL) {
+            light->desc.type = LIGHT_CAMERA;
+            light->desc.unk0C = 0xC0C0C0;
+            *(u32 *) &light->desc.color = 0xFFFFFF00; /* white */
+            light->desc.flags &= ~SCENE_LIGHT_ENABLED;
         }
-        *(void **) (ctx + 0x3d0) = entry;
+        *(SceneLight **) (ctx + 0x3d0) = light;
     }
 }

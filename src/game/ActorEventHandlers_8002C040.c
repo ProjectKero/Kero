@@ -8,7 +8,6 @@
 #include "game/ActorCounterByte0x32.h"
 #include "game/AllocTask.h"
 #include "game/ApplySpawnTemplateToTask.h"
-#include "game/CopyArrayElementField0x48.h"
 #include "game/InterpolateEasedValue.h"
 #include "game/RenderSlotFlags.h"
 #include "game/BuildRotationMatrices.h"
@@ -45,7 +44,6 @@
 #include "game/fn_8008F370.h"
 #include "game/fn_80099744.h"
 #include "game/fn_8009987C.h"
-#include "game/fn_800A60C0.h"
 #include "game/fn_800ABE98.h"
 #include "game/fn_800ABF1C.h"
 #include "game/fn_800BCBF8.h"
@@ -62,7 +60,7 @@
 #include "game/OpForwardGlobalThreeValues1.h"
 #include "game/OpForwardGlobalThreeValues2.h"
 #include "game/OpForwardParams3_6.h"
-#include "game/OpForwardPoolFieldToArrayCopy.h"
+#include "game/OpRestoreSceneLightColor.h"
 #include "game/OpForwardPtrIntFloat1.h"
 #include "game/OpForwardSpawnParams7.h"
 #include "game/OpForwardTwoValues2.h"
@@ -688,15 +686,11 @@ void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100.00% (fuzzy)
  *
- * Reads g_scene's own +0x58 field (a different field than the
- * +0x48/+0x74 ones read by game/FinishHitReaction.c and
- * game/CheckAndMarkSlotFlag.c) as the array base, forwards it plus 1 argSlots
- * value to the already-named CopyArrayElementField0x48
- * (game/CopyArrayElementField0x48.c), no result stored.
+ * Puts scene light `stack[-1]`'s full-intensity color back.
  */
-void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, void *stackRaw) {
+void OpRestoreSceneLightColor(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    CopyArrayElementField0x48(g_scene->spawnRecordTable, stack[-1]);
+    RestoreSceneLightColor(g_scene->lights, stack[-1]);
 }
 
 /**
@@ -706,15 +700,14 @@ void OpForwardPoolFieldToArrayCopy(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards g_scene's own +0x58 field, stack[-4], and
- * stack[-3..-1] (3 floats) to fn_800A60C0 (target not independently
- * landed - signature a working guess from this call site).
+ * Fades scene light `stack[-4]`'s intensity from `stack[-3]` to
+ * `stack[-2]` over `stack[-1]` (all three floats).
  */
-void OpForwardPoolFieldValueAndThreeFloats1(ActorEventRecord *record, void *stack) {
+void OpStartSceneLightFade(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800A60C0((s32) g_scene->spawnRecordTable, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
-                *(f32 *) &argStack[-1]);
+    StartSceneLightFade(g_scene->lights, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
+                        *(f32 *) &argStack[-1]);
 }
 
 /**

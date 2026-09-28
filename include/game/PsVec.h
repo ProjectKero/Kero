@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <dolphin/os/OSFastCast.h>
+#include <dolphin/gx/GXStruct.h>
 #include "game/SharedConstants.h"
 
 /* MWCC's plain `inline` emits an out-of-line copy where one is needed (see
@@ -347,6 +348,34 @@ PSVEC_INLINE f32 SquareDistVec(register Vec *a, register Vec *b) {
     return axy;
 #else // clang-format on
     return C_VECSquareDistance(a, b);
+#endif
+}
+
+/* dst = src * k per channel, through GQR2 (u8 loads and saturating u8
+ * stores, set up by the game at boot). */
+PSVEC_INLINE void ScaleColor(register GXColor *dst, register GXColor *src, register f32 k) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 rg;
+    register f32 ba;
+
+    asm {
+        psq_l    rg, 0(src), 0, 2
+        psq_l    ba, 2(src), 0, 2
+        ps_muls0 rg, rg, k
+        ps_muls0 ba, ba, k
+        psq_st   rg, 0(dst), 0, 2
+        psq_st   ba, 2(dst), 0, 2
+    }
+#else // clang-format on
+    u8 *in = (u8 *) src;
+    u8 *out = (u8 *) dst;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        f32 v = in[i] * k;
+
+        out[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+    }
 #endif
 }
 

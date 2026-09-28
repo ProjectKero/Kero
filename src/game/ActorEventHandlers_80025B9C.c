@@ -144,16 +144,13 @@
 #include "game/OpForwardIntSub.h"
 #include "game/OpForwardPtrThreeFloats1.h"
 #include "game/OpSetGameContextByte0x2F0.h"
-#include "game/GetBoundsCheckedTableEntry.h"
-#include "game/OpForwardSpawnActorFromPool.h"
+#include "game/OpGetSceneLight.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x10.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x1C.h"
 #include "game/SetIndirectFloatField0x28.h"
 #include "game/SetIndirectFloatField0x2C.h"
 #include "game/fn_80030964.h"
-#include "game/SetActorSpawnRecordFlagBit0x8000.h"
-#include "game/AllocNextZeroedTableEntry.h"
-#include "game/OpForwardPtrTwoValues1.h"
+#include "game/OpSetSceneLightEnabled.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataFloats0x1C0x200x24.h"
@@ -178,7 +175,7 @@
 #include "game/OpSetActorExtraDataNegatedXYAndWord0x10.h"
 #include "game/OpSetActorMessageTexCacheSlot.h"
 #include "game/OpSetActorSubStateVec2AndClearFlags.h"
-#include "game/OpSpawnActorFromList.h"
+#include "game/OpSetNodeSceneLight.h"
 #include "game/OpForwardExtraDataClearFlags0x6.h"
 #include "game/OpForwardExtraDataSetFlags0x6.h"
 #include "game/OpSetActorSubStateByte0x4.h"
@@ -3286,16 +3283,13 @@ void OpSetGameContextByte0x2F0(ActorEventRecord *unused, void *endRaw) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_actorEventOpcodeTable. Forwards
- * g_scene's own +0x58 field (a pool/type id) plus `stack[-1]`
- * to GetBoundsCheckedTableEntry (the same spawn helper used by
- * game/SpawnActorFromList.c), passing g_scene itself as the
- * 3rd arg; stores the returned actor pointer into dest->result.
+ * Stores scene light `stack[-1]` (NULL if there's no such light) as the
+ * result.
  */
-void OpForwardSpawnActorFromPool(ActorEventRecord *dest, void *stackRaw) {
+void OpGetSceneLight(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = GetBoundsCheckedTableEntry((s32) g_scene->spawnRecordTable, stack[-1], g_scene);
+    dest->result = (s32) GetSceneLight(g_scene->lights, stack[-1], g_scene);
 }
 
 /**
@@ -3476,118 +3470,89 @@ void OpStoreQuantizedColorByFlag(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002881C
  * @note Size: 0x238
- * @note Match: 89.66% (fuzzy)
+ * @note Match: 96.97% (fuzzy)
  *
- * Entry 54 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
- * ground-truth disasm.
+ * Adds a scene light built from the event's light resource
+ * `stack[-1]`: its type, three RGB colors (made u8 with alpha 0), then the
+ * type's own parameters. Stores the light (NULL if none) as the result.
  *
- * `res = ResolveRelOffsetEntry(record->ownerPtr, stack[-1])` resolves a
- * source record; `dest = AllocNextZeroedTableEntry(g_scene->unk58)` allocates
- * (or fetches) the destination. If `dest` is non-NULL: copies
- * `res->unk4` (an integer "kind" selector) verbatim to `dest->unk0`,
- * then quantizes 3 separate float triples (`res+0x8`/`res+0x14`/
- * `res+0x20`, each padded with the shared 0.0f alpha constant) to bytes
- * via `g_colorQuantizeScale255` (same Gekko paired-single pack as
- * OpStoreQuantizedColorByFlag - undecodable by m2c, hand-transcribed per the
- * kero_ps_math_asm_blocks pattern) into `dest->unk4/unk8/unkc`. Then
- * switches on the (freshly re-read) `res->unk4` kind selector to copy a
- * kind-specific tail of fields from `res+0x2c..` into `dest`'s upper
- * fields (case 1/2/3 each copy a different field layout, case 2's
- * being the widest - 9 floats + 1 word). Finally stores `dest` itself
- * (possibly NULL) into `record->result`.
- *
- * NonMatching: logic/field layout confirmed correct via disasm.
- * Residual is a deep -O4 scheduling artifact: retail loads the
- * invariant scale pair and the 0.0f alpha constant ONCE before all 3
- * quantize blocks (kept live in f3/f4 the whole time) and additionally
- * hoists each block's "stage the alpha constant at sp+0x2c" store into
- * the TAIL of the PREVIOUS block (since it has no dependency blocking
- * an earlier schedule) rather than the head of its own block. Not
- * reproduced by 3 independently-scoped asm islands (each reloads the
- * constant/scale fresh); not chased further given batch size.
+ * NonMatching: retail loads the quantize scale once, before the first
+ * color; QuantizeColor4f reloads it for each.
  */
-void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
+void OpAddSceneLight(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *res = ResolveRelOffsetEntry(record->ownerPtr, argStack[-1]);
-    u8 *dest = (u8 *) AllocNextZeroedTableEntry((s32) g_scene->spawnRecordTable);
+    SceneLight *light = AddSceneLight(g_scene->lights);
 
-    if (dest != NULL) {
-        u8 *r = (u8 *) res;
+    if (light != NULL) {
+        AlignedVec4 in4;
+        GXColor color;
+        GXColor unk08;
+        s32 unk0C;
 
-        *(s32 *) (dest + 0x0) = *(s32 *) (r + 0x4);
+        light->desc.type = *(s32 *) (res + 0x4);
 
-        {
-            AlignedVec4 in4;
-            s32 packed;
+        in4.v[0] = *(f32 *) (res + 0x8);
+        in4.v[1] = *(f32 *) (res + 0xc);
+        in4.v[2] = *(f32 *) (res + 0x10);
+        in4.v[3] = 0.0f;
+        QuantizeColor4f((u8 *) &color, in4.v);
+        light->desc.color = color;
 
-            in4.v[0] = *(f32 *) (r + 0x8);
-            in4.v[1] = *(f32 *) (r + 0xc);
-            in4.v[2] = *(f32 *) (r + 0x10);
-            in4.v[3] = 0.0f;
-            QuantizeColor4f((u8 *) &packed, in4.v);
-            *(s32 *) (dest + 0x4) = packed;
-        }
+        in4.v[0] = *(f32 *) (res + 0x14);
+        in4.v[1] = *(f32 *) (res + 0x18);
+        in4.v[2] = *(f32 *) (res + 0x1c);
+        in4.v[3] = 0.0f;
+        QuantizeColor4f((u8 *) &unk08, in4.v);
+        light->desc.unk08 = unk08;
 
-        {
-            AlignedVec4 in4;
-            s32 packed;
+        in4.v[0] = *(f32 *) (res + 0x20);
+        in4.v[1] = *(f32 *) (res + 0x24);
+        in4.v[2] = *(f32 *) (res + 0x28);
+        in4.v[3] = 0.0f;
+        QuantizeColor4f((u8 *) &unk0C, in4.v);
+        light->desc.unk0C = unk0C;
 
-            in4.v[0] = *(f32 *) (r + 0x14);
-            in4.v[1] = *(f32 *) (r + 0x18);
-            in4.v[2] = *(f32 *) (r + 0x1c);
-            in4.v[3] = 0.0f;
-            QuantizeColor4f((u8 *) &packed, in4.v);
-            *(s32 *) (dest + 0x8) = packed;
-        }
-
-        {
-            AlignedVec4 in4;
-            s32 packed;
-
-            in4.v[0] = *(f32 *) (r + 0x20);
-            in4.v[1] = *(f32 *) (r + 0x24);
-            in4.v[2] = *(f32 *) (r + 0x28);
-            in4.v[3] = 0.0f;
-            QuantizeColor4f((u8 *) &packed, in4.v);
-            *(s32 *) (dest + 0xc) = packed;
-        }
-
-        switch (*(s32 *) (r + 0x4)) {
-        case 1:
-            *(f32 *) (dest + 0x10) = *(f32 *) (r + 0x2c);
-            *(f32 *) (dest + 0x14) = *(f32 *) (r + 0x30);
-            *(f32 *) (dest + 0x18) = *(f32 *) (r + 0x34);
-            *(f32 *) (dest + 0x28) = *(f32 *) (r + 0x38);
-            *(f32 *) (dest + 0x2c) = *(f32 *) (r + 0x3c);
-            *(f32 *) (dest + 0x30) = *(f32 *) (r + 0x40);
-            *(f32 *) (dest + 0x34) = *(f32 *) (r + 0x44);
-            *(s32 *) (dest + 0x44) = *(s32 *) (r + 0x4c);
+        switch (*(s32 *) (res + 0x4)) {
+        case LIGHT_POINT:
+            light->desc.pos.x = *(f32 *) (res + 0x2c);
+            light->desc.pos.y = *(f32 *) (res + 0x30);
+            light->desc.pos.z = *(f32 *) (res + 0x34);
+            light->desc.range = *(f32 *) (res + 0x38);
+            light->desc.unk2C = *(f32 *) (res + 0x3c);
+            light->desc.attnK[0] = *(f32 *) (res + 0x40);
+            light->desc.attnK[1] = *(f32 *) (res + 0x44);
+            light->desc.attnK[2] = *(f32 *) (res + 0x48);
+            light->desc.flags = *(u32 *) (res + 0x4c);
             break;
-        case 2:
-            *(f32 *) (dest + 0x10) = *(f32 *) (r + 0x2c);
-            *(f32 *) (dest + 0x14) = *(f32 *) (r + 0x30);
-            *(f32 *) (dest + 0x18) = *(f32 *) (r + 0x34);
-            *(f32 *) (dest + 0x1c) = *(f32 *) (r + 0x38);
-            *(f32 *) (dest + 0x20) = *(f32 *) (r + 0x3c);
-            *(f32 *) (dest + 0x24) = *(f32 *) (r + 0x40);
-            *(f32 *) (dest + 0x28) = *(f32 *) (r + 0x44);
-            *(f32 *) (dest + 0x2c) = *(f32 *) (r + 0x48);
-            *(f32 *) (dest + 0x30) = *(f32 *) (r + 0x4c);
-            *(s32 *) (dest + 0x34) = *(s32 *) (r + 0x50);
+        case LIGHT_SPOT:
+            light->desc.pos.x = *(f32 *) (res + 0x2c);
+            light->desc.pos.y = *(f32 *) (res + 0x30);
+            light->desc.pos.z = *(f32 *) (res + 0x34);
+            light->desc.dir.x = *(f32 *) (res + 0x38);
+            light->desc.dir.y = *(f32 *) (res + 0x3c);
+            light->desc.dir.z = *(f32 *) (res + 0x40);
+            light->desc.range = *(f32 *) (res + 0x44);
+            light->desc.unk2C = *(f32 *) (res + 0x48);
+            light->desc.attnK[0] = *(f32 *) (res + 0x4c);
+            light->desc.attnK[1] = *(f32 *) (res + 0x50);
+            light->desc.attnK[2] = *(f32 *) (res + 0x54);
+            light->desc.spotAngle = *(f32 *) (res + 0x58);
+            light->desc.unk40 = *(f32 *) (res + 0x5c);
+            light->desc.flags = *(u32 *) (res + 0x60);
             break;
-        case 3:
-            *(f32 *) (dest + 0x1c) = *(f32 *) (r + 0x2c);
-            *(f32 *) (dest + 0x20) = *(f32 *) (r + 0x30);
-            *(f32 *) (dest + 0x24) = *(f32 *) (r + 0x34);
-            *(s32 *) (dest + 0x44) = *(s32 *) (r + 0x38);
+        case LIGHT_DIRECTIONAL:
+            light->desc.dir.x = *(f32 *) (res + 0x2c);
+            light->desc.dir.y = *(f32 *) (res + 0x30);
+            light->desc.dir.z = *(f32 *) (res + 0x34);
+            light->desc.flags = *(u32 *) (res + 0x38);
             break;
         default:
             break;
         }
     }
 
-    record->result = (s32) dest;
+    record->result = (s32) light;
 }
 
 /**
@@ -3595,14 +3560,11 @@ void OpBuildQuantizedColorEntry(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Reads g_scene's own +0x58 field (same field as
- * game/ForwardPoolFieldToArrayCopy.c) and forwards it plus 2 argSlots values
- * to SetActorSpawnRecordFlagBit0x8000
- * (game/SetActorSpawnRecordFlagBit0x8000.c), no result stored.
+ * Enables (`stack[-1]` nonzero) or disables scene light `stack[-2]`.
  */
-void OpForwardPtrTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+void OpSetSceneLightEnabled(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetActorSpawnRecordFlagBit0x8000((s32) g_scene->spawnRecordTable, stack[-2], stack[-1]);
+    SetSceneLightEnabled(g_scene->lights, stack[-2], stack[-1]);
 }
 
 /**
@@ -4024,19 +3986,18 @@ void OpSetActorExtraDataFloatField0xC(ActorEventRecord *dest, void *stackRaw) {
  * (game/ActorSpawnQueue.c): `node+0x74` is its render-slot/extra-data
  * sub-struct (the SAME ctx+0x74 field AllocExtraBuffer.c manages - genuinely
  * polymorphic across actor types, not modeled as one shared struct here, see
- * AllocExtraBuffer.c/RenderSlotLink.c's own comments). Spawns via
- * GetBoundsCheckedTableEntry(g_scene+0x58, stack[-1], node), stores
- * the result at slot+0, then sets bit 0x4000 (and clears bit 0x200) on a u16
- * at slot+6. `dest` (r3) is a real argument at the call site but is never
+ * AllocExtraBuffer.c/RenderSlotLink.c's own comments). Stores scene light
+ * `stack[-1]` (or NULL) at slot+0, then sets bit 0x4000 (and clears bit
+ * 0x200) on a u16 at slot+6. `dest` (r3) is a real argument at the call site but is never
  * read here - `stack` (the useful argument) arrives in r4, not r3, exactly
  * like OpQueueActorSpawnA/B's own (dest, list) signature.
  */
-void OpSpawnActorFromList(ActorEventRecord *dest, void *stackRaw) {
+void OpSetNodeSceneLight(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     u8 *node = (u8 *) stack[-2];
     u8 *slot = *(u8 **) (node + 0x74);
 
-    *(s32 *) slot = GetBoundsCheckedTableEntry((s32) g_scene->spawnRecordTable, stack[-1], node);
+    *(SceneLight **) slot = GetSceneLight(g_scene->lights, stack[-1], node);
     *(u16 *) (slot + 6) = (*(u16 *) (slot + 6) & ~0x0200) | 0x4000;
 }
 

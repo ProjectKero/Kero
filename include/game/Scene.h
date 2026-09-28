@@ -12,6 +12,7 @@
 #include "game/PlaneOutcode.h"
 #include "game/SkyDome.h"
 #include "game/ShapeRecord.h"
+#include "game/SceneLight.h"
 
 /* The global scene singleton (`g_scene`, allocated once by
  * game/InitScene.c and torn down/reset by
@@ -240,14 +241,8 @@ typedef struct Scene {
     /* +0x54: the scene's loaded textures (g_renderState.texObjCache while
      * it is active) */
     TexObjCache *texObjCache;
-    /* +0x58: the global actor-spawn-record table - header (count at own
-     * +4, `ActorSpawnRecord[]` entries starting at own +0xC, confirmed
-     * via game/AllocNextZeroedTableEntry.c) allocated via AllocCountedArray(0x40)
-     * in game/InitScene.c, released via ZeroSubObjectField4 in
-     * game/ResetScene.c. Forwarded to the shared spawn helper
-     * GetBoundsCheckedTableEntry by game/SetActorSpawnRecordFlagBit0x8000.c and the
-     * OpForwardSpawnActorFromPool actor-event opcode handler. */
-    void *spawnRecordTable;
+    /* +0x58 */
+    SceneLightTable *lights;
     /* +0x5C: the shared stream buffer - AllocStreamBuffer() in
      * game/InitScene.c (no release counterpart found in
      * ResetScene). Read/cleared directly by
