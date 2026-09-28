@@ -346,9 +346,8 @@ void FlushChannelState(void) {
 
         if (texGenMask != 0) {
             TexCoordGenRecord *p = rs->texGens;
-            s32 count = rs->numTexGens;
 
-            for (i = 0; i < count && texGenMask != 0; i++) {
+            for (i = 0; texGenMask != 0 && i < rs->numTexGens; i++, p++) {
                 u32 bit = 1 << i;
 
                 if (texGenMask & bit) {
@@ -359,7 +358,6 @@ void FlushChannelState(void) {
                     }
                     texGenMask &= ~bit;
                 }
-                p += 1;
             }
             rs->texGenDirtyMask = texGenMask;
         }
