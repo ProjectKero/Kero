@@ -21,7 +21,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
-#include "game/fn_800A132C.h"
+#include "game/Crc32.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
@@ -84,8 +84,8 @@ extern void *lbl_80167B98[32];
  * dispatch handler in this cluster toggles).
  *
  * Sets `state->unk74` to `0x4000`, calls `StartCardWorkerThread(state->unk2DF9E0,
- * 0x1000, 0x12)` and `fn_800A132C(state->unk8C)` (both real roles not
- * confirmed), latches `state->unk6A` (the "initialized" flag,
+ * 0x1000, 0x12)` (real role not confirmed), builds the save code's CRC-32
+ * table at `state + 0x8C` with `MakeCrc32Table`, latches `state->unk6A` (the "initialized" flag,
  * matching SaveSlotSelectState.initialized's own role), and allocates
  * the save screen's movie (`state->unk54`) via `CreateMovie`. If that
  * succeeds, sizes it full screen, then opens movie 22 from lbl_80167B98
@@ -176,7 +176,7 @@ void InitSaveScreenState(void) {
 
         *(s32 *) ((u8 *) state + 0x74) = 0x4000;
         StartCardWorkerThread((u8 *) state + 0x2DF9E0, 0x1000, 0x12);
-        fn_800A132C((u8 *) state + 0x8C);
+        MakeCrc32Table((u32 *) ((u8 *) state + 0x8C));
         *(u8 *) ((u8 *) state + 0x6A) = 1;
 
         *(Movie **) ((u8 *) state + 0x54) = CreateMovie();

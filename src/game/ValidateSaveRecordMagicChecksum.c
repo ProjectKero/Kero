@@ -18,9 +18,7 @@ s32 GetConfigFieldRatio0x34Over0x3C(void); /* real return type is u32 (include/g
                                                   * documents, kept local instead of using the shared header. */
 s32 GetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shared header project-wide yet */
 
-#include "game/fn_800A1200.h" /* called with (state+0x8C, 0, state+0x2E3224, 0x414), its u32 return
-                                * compared against a stored checksum-like field - likely a CRC/checksum
-                                * helper, not confirmed further. */
+#include "game/Crc32.h"
 #include "game/CardWorkerJobs.h" /* SubmitCardReadByIdJob (was fn_800AEDDC) - always called with a
                                    * constant 0, a per-record s32 field, and a pointer to state+0x2DF9E0 -
                                    * same "(0, fieldVal, state+bigOffset)" shape as the sibling calls in
@@ -54,7 +52,7 @@ s32 GetConfigField0x44(void); /* real def src/game/GetConfigField0x44.c, no shar
  * shape every sibling handler in this cluster uses - EXCEPT case 0, which
  * here does real extra work instead of just falling through: compares
  * `state->unk74` against `GetConfigField0x44()`, and if they match,
- * runs a checksum check (`fn_800A1200(state+0x8C, 0, state+0x2E3224, 0x414)`
+ * runs a checksum check (`Crc32(state+0x8C, 0, state+0x2E3224, 0x414)`
  * against the stored `state->0x2E3220` value) gated behind
  * `GetConfigField0x38()`/`GetConfigFieldRatio0x34Over0x3C()`
  * threshold checks, then cross-checks `state->0x2E3224..0x2E322C`
@@ -110,7 +108,7 @@ s32 ValidateSaveRecordMagicChecksum(void *state, PadSlot *pad, f32 dt) {
             u8 *cfg = (u8 *) state + 0x2E0000;
 
             if (*(u32 *) (cfg + 0x3220) ==
-                fn_800A1200((u8 *) state + 0x8C, 0, cfg + 0x3224, 0x414)) {
+                Crc32((u32 *) ((u8 *) state + 0x8C), 0, cfg + 0x3224, 0x414)) {
                 if (GetConfigField0x38() < 1) {
                     *(s16 *) ((u8 *) state + 0x72) = 6;
                     return 0xC;

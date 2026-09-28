@@ -13,7 +13,7 @@ typedef struct TexturedRect {
     s16 u0, v0, u1, v1;
 } TexturedRect;
 
-void DrawQuad(TexturedRect *rect, s16 depth);
+void DrawQuad(TexturedRect *rect, s32 depth);
 
 void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color);
 

@@ -18,7 +18,7 @@ game/GameStates.c:
 	.data       start:0x80164600 end:0x8016472C
 
 game/sweep_data/sweep_data_80143640.c:
-	.rodata     start:0x80143640 end:0x8014C9E8
+	.rodata     start:0x80143640 end:0x8014C990
 
 game/FormatLangSuffixedFilename.c:
 	.text       start:0x800056C0 end:0x80005724
@@ -1422,7 +1422,7 @@ game/fn_8009E2E8.c:
 	.text       start:0x8009E2E8 end:0x8009E46C
 
 game/BuildOrRepairSaveRecord.c:
-	.text       start:0x8009E46C end:0x8009E6C8
+	.text       start:0x8009E46C end:0x8009E868
 
 game/fn_8009E868.c:
 	.text       start:0x8009E868 end:0x8009E96C
@@ -1475,6 +1475,13 @@ game/WorkerThread.c:
 
 game/LoadDvdAssetEntry.c:
 	.text       start:0x800A1044 end:0x800A1200
+
+game/Crc32.c:
+	.text       start:0x800A1200 end:0x800A145C
+	.rodata     start:0x8014C990 end:0x8014C9A0
+
+game/sweep_data/sweep_data_8014C9A0.c:
+	.rodata     start:0x8014C9A0 end:0x8014C9E8
 
 game/ReleaseObjectPoolNodes.c:
 	.text       start:0x800A145C end:0x800A150C
@@ -1971,6 +1978,10 @@ game/DrawScoreboardMessageText.c:
 
 game/SetupHelpPopupWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
+
+game/DrawNineSliceFrame.c:
+	.text       start:0x800C0294 end:0x800C07FC
+	.sdata      start:0x8029BDD0 end:0x8029BDD8
 
 game/VsArenaStateCluster.c:
 	.text       start:0x800C07FC end:0x800C2E80

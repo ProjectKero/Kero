@@ -15,13 +15,8 @@
  * record's own id field via SubmitCardReadByIdJob instead (both
  * were fn_800AED28/fn_800AEDDC - now landed, see game/CardWorkerJobs.c).
  *
- * fn_800A1200 (still undecompiled, only its call-site signature nailed
- * down here) was fully read via disasm during this pass and is a classic
- * reflected table-driven CRC32 (index = (crc ^ byte) & 0xFF, crc =
- * table[index] ^ (crc >> 8), both seed and final result XORed with
- * 0xFFFFFFFF) - real signature
- * `u32 fn_800A1200(const u32 *table, u32 seed, const void *data, u32 length)`,
- * with the table itself embedded in arg0 at +0x8C. It validates the
+ * Crc32 (game/Crc32.c, zlib's crc32 with a caller-supplied table) takes
+ * its table from arg0 + 0x8C. This function validates the
  * checksum of a 0x414-byte save-data block at arg0+0x2E3224 against a
  * stored checksum at arg0+0x2E3220 before trusting it (copied into the
  * global g_saveDataBuffer scratch buffer on success). That 0x418-byte buffer
@@ -61,11 +56,11 @@
 #include "m2c_macros.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GetConfigFields0x38To0x64.h"
+#include "game/Crc32.h"
 
 s32 GetCardWorkerResult(void);
 s32 GetConfigField0x38(void);
 s32 GetConfigField0x44(void);
-u32 fn_800A1200(void *table, u32 seed, void *data, u32 length);
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
 extern char lbl_8014C88C[0xB];
@@ -101,7 +96,7 @@ s32 fn_8009C960(void *arg0) {
     case 0:
         M2C_FIELD(arg0, u32 *, 0x78) = GetConfigField0x44();
         if ((M2C_FIELD(arg0, u32 *, 0x78) == M2C_FIELD(arg0, u32 *, 0x74))
-            && (fn_800A1200((u8 *) arg0 + 0x8C, 0, (u8 *) arg0 + 0x2E3224, 0x414) == M2C_FIELD(arg0, u32 *, 0x2E3220))) {
+            && (Crc32((u32 *) ((u8 *) arg0 + 0x8C), 0, (u8 *) arg0 + 0x2E3224, 0x414) == M2C_FIELD(arg0, u32 *, 0x2E3220))) {
             memcpy(g_saveDataBuffer, (u8 *) arg0 + 0x2E3220, 0x418);
             M2C_FIELD(arg0, u8 *, 0x70) = 0U;
             slotPtr = g_saveDataBuffer + 0x18;

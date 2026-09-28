@@ -253,7 +253,7 @@ void DrawColoredQuad(TexturedRect *rect, s16 depth, u32 color) {
  * Same as DrawColoredQuad but with no color output; relies on the
  * caller's channel/material color.
  */
-void DrawQuad(TexturedRect *rect, s16 depth) {
+void DrawQuad(TexturedRect *rect, s32 depth) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s16(rect->x0, rect->y0, depth);
     GXTexCoord2s16(rect->u0, rect->v0);

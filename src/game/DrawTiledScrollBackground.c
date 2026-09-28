@@ -27,7 +27,7 @@
  * to reproduce retail's exact register allocation - do not remove it as
  * dead code.
  */
-void DrawTiledScrollBackground(TexturedRect *uv, s16 depth, s32 span, s32 tileW, s32 tileH) {
+void DrawTiledScrollBackground(TexturedRect *uv, s32 depth, s32 span, s32 tileW, s32 tileH) {
     TexturedRect rect = *uv;
     s32 y0 = -(span % tileH);
     s32 x;

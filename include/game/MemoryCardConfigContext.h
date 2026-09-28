@@ -10,8 +10,9 @@
  * Layout is the union of every raw byte offset those handlers read/write
  * (verified against each handler's retail disasm load/store widths). Fields
  * are named only where the handlers' own code/comments give evidence; the
- * rest keep their offset in the name. Total modeled size 0x88 (largest
- * access is the s32 at +0x84).
+ * rest keep their offset in the name. The whole object is the 0x2E39E0-byte
+ * save-screen blob InitSaveScreenState allocates; it ends with the image of
+ * the Memory Card save file (cardFile).
  */
 #ifndef GAME_MEMORYCARD_CONFIG_CONTEXT_H
 #define GAME_MEMORYCARD_CONFIG_CONTEXT_H
@@ -19,6 +20,19 @@
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"
 #include "game/WidgetRecord.h"
+#include <dolphin/card.h>
+
+/* The Memory Card save file as written to the card: CARDStat.commentAddr is
+ * 0 and iconAddr SAVE_CARD_FILE_ICON_ADDR (see PrepareSaveCardFile), and the
+ * whole image is MemoryCardConfigContext.fileLength (0x4000) bytes. */
+#define SAVE_CARD_FILE_ICON_ADDR 0x40 /* file offset of bannerIcons */
+
+typedef struct SaveCardFile {
+    char comment[0x40];      /* +0x0000 - game name + file comment, per language */
+    u8 bannerIcons[0x3800];  /* +0x0040 - banner and icon images */
+    u8 saveData[0x418];      /* +0x3840 - checksummed copy of g_saveDataBuffer */
+    u8 pad3C58[0x4000 - 0x3C58];
+} SaveCardFile;
 
 typedef struct MemoryCardConfigContext {
     u8  pad0;              /* +0x00 */
@@ -43,13 +57,21 @@ typedef struct MemoryCardConfigContext {
     s8  unk6E;             /* +0x6E */
     s8  unk6F;             /* +0x6F */
     u8  unk70;             /* +0x70 - pending config-write flag */
-    u8  pad71;             /* +0x71 */
+    s8  unk71;             /* +0x71 - card write outcome: 1 done, 2 failed */
     s16 subState;          /* +0x72 - 1/4/5/6/7 sub-state, switched on */
-    u8  pad74[4];          /* +0x74..0x77 */
+    s32 fileLength;        /* +0x74 - save file size (0x4000), CARDStat.length */
     s32 unk78;             /* +0x78 */
     s32 unk7C;             /* +0x7C - CARDProbeEx out[0] */
     u8  pad80[4];          /* +0x80..0x83 */
     s32 unk84;             /* +0x84 - CARDProbeEx out[1] */
-} MemoryCardConfigContext; /* 0x88 bytes */
+    u8  pad88[4];          /* +0x88..0x8B */
+    u32 crcTable[256];     /* +0x8C - CRC-32 table built by MakeCrc32Table */
+    u8  pad48C[0x14];      /* +0x48C..0x49F */
+    CARDStat cardStat;     /* +0x4A0 - the save file's card status */
+    u8  pad50C[0x2DF9E0 - 0x50C]; /* ends with the card worker thread's 0x1000-byte
+                                   * stack, which grows down from cardFile
+                                   * (StartCardWorkerThread) */
+    SaveCardFile cardFile; /* +0x2DF9E0 */
+} MemoryCardConfigContext; /* 0x2E39E0 bytes */
 
 #endif

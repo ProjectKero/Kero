@@ -39,7 +39,7 @@
 #include "game/sweep/fn_800BA768.h"
 #include "game/game.h"
 #include "game/SaveSlotSelectDraw.h"
-#include "game/fn_800A132C.h"
+#include "game/Crc32.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 
@@ -403,7 +403,7 @@ void ExitSaveSlotSelectState(void) {
  * how ONE shared init/update/exit triple serves both the "pick a slot to
  * play" and "pick a slot to delete" entry points.
  *
- * fn_800A132C/StartCardWorkerThread and the widget-setup block's
+ * The CRC-32 table (+0x8C), StartCardWorkerThread and the widget-setup block's
  * field roles are kept as raw offset casts; their layout is unconfirmed.
  */
 void InitSaveSlotSelectState(void) {
@@ -449,7 +449,7 @@ void InitSaveSlotSelectState(void) {
 
         M2C_FIELD(ctx, s32 *, 0x74) = 0x4000;
         StartCardWorkerThread((u8 *) ctx + 0x2DF9E0, 0x1000, 0x12);
-        fn_800A132C((u8 *) ctx + 0x8C);
+        MakeCrc32Table((u32 *) ((u8 *) ctx + 0x8C));
         ctx->initialized = 1;
         ctx->mode = (u8) (g_gameStateIndex == GAME_STATE_SAVE_SLOT_DELETE);
     }

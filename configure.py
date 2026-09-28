@@ -646,6 +646,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/main.c"),
             Object(NonMatching, "game/sweep_data/sweep_data_80143640.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(NonMatching, "game/sweep_data/sweep_data_8014C9A0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8014CA00.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -922,7 +923,7 @@ config.libs = [
             Object(Matching, "game/fn_8009E03C.c"),
             Object(Matching, "game/fn_8009E0C4.c"),
             Object(Matching, "game/fn_8009E2E8.c"),
-            Object(NonMatching, "game/BuildOrRepairSaveRecord.c"),  # fn_8009E46C (0x8009E46C, size 0x25C): Save-screen state's own sub-state handler, entry 11 of g_saveScreenStateHandlers (game/UpdateSaveScreenState.c). A real "build/repair a save record" routine: writes kRibbitKingSaveMagic into a fresh state->unk4A0 record, copies g_gameSettings.language into g_saveDataBuffer's own +0x10 header byte (pins down include/game/SaveSlotState.h's documented-but-unconfirmed "active language" field offset), stores a fresh fn_800A1200 checksum into g_saveDataBuffer's leading field, then bulk-copies a per-language lbl_801696EC[6] block, the big lbl_8016F3C0 sweep_data template, and a full g_saveDataBuffer snapshot into state->unk2E3220 - the EXACT same backing memory game/fn_8009E96C.c's own checksum logic reads back later, confirming this is that verification's real "write" half. m2c's raw guess badly mis-attributed several bulk-copy call args (bogus fn_800A1200 args, bogus memcpy 4th arg, nested memset as GetLanguage's argument) - all re-derived from ground-truth disasm. NonMatching: real logic 100% confirmed instruction-for-instruction; remaining gap is retail recomputing 2 repeated pointer subexpressions fresh at each use site (cheap 2-instruction addis+subi/addi) where ours caches each into an extra non-volatile register (frame -0x10 -> -0x20) - a real -O4 register-allocation cost-model tie, not chased further. See file's own top comment.
+            Object(Matching, "game/BuildOrRepairSaveRecord.c"),
             Object(Matching, "game/fn_8009E868.c"),
             Object(Matching, "game/ValidateSaveRecordMagicChecksum.c"),
             Object(Matching, "game/UpdateSaveCardWritePhase.c"),
@@ -940,6 +941,7 @@ config.libs = [
             Object(NonMatching, "game/ChampionResultsBanner.c"),  # one retail TU: the champion results banner functions share one .sdata2 pool
             Object(Matching, "game/WorkerThread.c"),
             Object(Matching, "game/LoadDvdAssetEntry.c"),
+            Object(Matching, "game/Crc32.c"),
             Object(Matching, "game/ReleaseObjectPoolNodes.c"),
             Object(NonMatching, "game/fn_8006E440.c"),
             Object(NonMatching, "game/ResolveCourseHandle.c"),  # fn_800A150C (0x800A150C, size 0x36C): first-time decompile of a previously fully-unclaimed gap - the real per-course/state "resolve the raw DVD blob into g_resolvedCourseHandle, then build every actorManager-side table derived from it" step, sole caller game/fn_800AD458.c. Real 2-arg signature (actorManager, tableEntry), NOT the previous 0-arg placeholder - both a real dropped-argument-forwarding bug in fn_800AD458.c's own call site (arg1 was wrongly documented as dead) and a genuine dead-arg-forwarding read (actorManager arrives "for free" in r3). Also newly named 15 ResolvedCourseHandle fields (see that header's own top comment) previously all unconfirmed `pad0`/`pad64`. See file's own top comment for the full breakdown.
@@ -1020,6 +1022,7 @@ config.libs = [
             Object(Matching, "game/fn_800BF0A8.c"),
             Object(NonMatching, "game/DrawScoreboardMessageText.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
             Object(NonMatching, "game/SetupHelpPopupWidget.c"),  # SetupHelpPopupWidget: hint-list loop registers
+            Object(Matching, "game/DrawNineSliceFrame.c"),
             Object(NonMatching, "game/VsArenaStateCluster.c"),  # Fused from UpdateVsArenaState.c + UpdateVsArenaSetupState.c: address-contiguous (0x800C07FC-0x800C2E80), GAME_STATE_VS_ARENA (20)'s real update/setup-wizard pair - UpdateVsArenaState forwards (state, catchUpFrames) directly into UpdateVsArenaSetupState every call, unconditionally (see UpdateVsArenaState's own doc comment). No cross-file extern/global conflicts found (each file's own externs already agreed where they overlapped, e.g. g_padStatus). Both functions still NonMatching individually, unaffected by the merge - see each function's own doc comment for its real residual.
             Object(Matching, "game/GetNextPadSlot.c"),
             Object(NonMatching, "game/DrawVsArenaItemShop.c"),  # fn_800C3E7C (real address 0x800C3E7C, size 0xA94) - VS Arena GET READY item-shop draw routine, operates on the same VsArenaSetupState struct as UpdateVsArenaSetupState.c/InitVsArenaState.c. Was 61.6% fuzzy. UPDATED 2026-09-10: extracted the repeated icon-table lookup (10 call sites) into a static array-indexed helper (GetRenderSlotIcon) that matches retail's real addressing mode instead of compiling to a computed-index lwzx - 498->464 real mismatches. UPDATED 2026-09-11: retyping g_activeStockedItemTable as a real StockedItemEntry* and indexing it with `[id].desc` instead of a raw `*(void**)(base+id*8+4)` cast closed 17 more (464->447) - see [[kero_exploded_struct_to_array_pattern]]. UPDATED 2026-09-19: replaced every raw `lbl_802502B0 + N` byte-pointer cast reaching past that symbol's own 0x50-byte bound with real array indices into the actual neighboring .data objects (lbl_80250300/lbl_80250358/lbl_802506E8/lbl_802509C8) - closed 31 more mismatches (65.22%->66.19% fuzzy). Remaining gap is a pre-existing documented color-computation scheduling tie-break plus some base-pointer-caching choices not fully chased - see file's own comment.

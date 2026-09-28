@@ -23,10 +23,10 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/MemoryCardConfigContext.h"
+#include "game/PrepareSaveCardFile.h"
 
 
 s32 GetCardWorkerResult(void);
-M2C_UNK fn_8009E6C8(void *);
 #include "game/CardWorkerJobs.h"
 #include "main.h"
 
@@ -42,9 +42,9 @@ s32 fn_8009B51C(MemoryCardConfigContext *arg0) {
         } else {
             arg0->subState = 0x10;
         }
-        fn_8009E6C8(arg0);
+        PrepareSaveCardFile(arg0);
         g_resetHandled = TRUE;
-        SubmitCardWriteByNameJob(0, (CARDStat *) ((s8 *) arg0 + 0x4A0), (s8 *) arg0 + 0x2DF9E0);
+        SubmitCardWriteByNameJob(0, &arg0->cardStat, &arg0->cardFile);
         arg0->unk02 = 1;
     }
     temp_r3_2 = GetCardWorkerResult();

@@ -11,8 +11,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/SetChannelMtx.h"
 #include "game/TextureCacheEntry.h"
-#include "game/fn_800C0294.h"
-#include "game/fn_800C06AC.h"
+#include "game/DrawNineSliceFrame.h"
 #include "game/DrawScoreboardMessageText.h"
 #include "game/SaveSlotState.h"
 
@@ -33,7 +32,7 @@ extern u8 lbl_80250130[];
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 74.62% (fuzzy)
+ * @note Match: 77.38% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->style` (0-11) to pick which per-style
@@ -67,7 +66,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
-    fn_800C0294(lbl_80250130 + ((arg0->style * 8) & 0x7F8), 2, 3, arg0->style);
+    DrawNineSliceFrame(&((ScreenRect *) lbl_80250130)[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
     var_r27 = arg0->items;
     var_r24 = 0;
@@ -91,7 +90,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         var_r25 = 0x35;
         break;
     case 3:
-        fn_800C06AC(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4);
+        fn_800C06AC(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A328[GetLanguage()], 0x12, lbl_8029EE88, lbl_8029EE8C, lbl_8029EE90);
@@ -99,7 +98,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         var_r25 = 0x38;
         break;
     case 4:
-        fn_800C06AC(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4);
+        fn_800C06AC(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][3], 0x12, (f32) (*(s16 *) (lbl_80250130 + 0xA0 + (GetLanguage() * 2)) + 0x64), lbl_8029EE8C, lbl_8029EE90);
@@ -107,7 +106,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         var_r25 = 0x38;
         break;
     case 5:
-        fn_800C06AC(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4);
+        fn_800C06AC(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][4], 0x12, lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
@@ -117,7 +116,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     case 6:
     case 7:
     case 8:
-        fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4);
+        fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->style - 6], 0x12, lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
@@ -125,7 +124,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         var_r25 = 0x38;
         break;
     case 9:
-        fn_800C06AC(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4);
+        fn_800C06AC(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         DrawTextGlyphs(0x1E6173FF, lbl_80169D30[3], 0x12, lbl_8029EE9C, lbl_8029EE8C, lbl_8029EE90);
@@ -134,7 +133,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         break;
     case 10:
     case 11:
-        fn_800C06AC(0x19, 0xB, 0x30, 4, 0x118, 0xB, 0xFA, 4);
+        fn_800C06AC(0x19, 0xB, 0x30, 4, 0x118, 0xB, 0xFA, 4, 1);
         DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + 0x10), 1, 0x116, 0x2E);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
