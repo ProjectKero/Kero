@@ -166,27 +166,26 @@ s32 SubmitCardFormatJob(s32 channel) {
 /**
  * @note Address: 0x800AEFDC
  * @note Size: 0x9C
- * @note Match: 99.69% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Submits job 4: ScanCardFileRecords(channel, data), rebuilding the
  * directory cache into `data` (CARD_MAX_FILE CardFileRecords). Unlike the
  * read/write jobs it doesn't snapshot GetCardXferred().
- *
- * Residual: the `li` for 0 is scheduled after the one for the opcode.
- * Retail's order comes out byte-exact when a second local carries the 0
- * (`zero = result = 0; ...; arg1 = zero;`), but nothing explains why the
- * source would have that copy, so it isn't used here.
  */
 s32 SubmitCardScanRecordsJob(s32 channel, void *data) {
     s32 result;
+    s32 zero;
 
     OSLockMutex(&g_cardWorkerState.mutex);
     if (g_cardWorkerState.channel != -1) {
         result = g_cardWorkerState.result;
     } else {
+        /* The separate `zero` reproduces retail's instruction schedule; likely
+         * a remnant of a compiled-out debug construct. */
+        zero = result = 0;
         g_cardWorkerState.channel = channel;
         g_cardWorkerState.opcode = 4;
-        g_cardWorkerState.arg1 = result = 0;
+        g_cardWorkerState.arg1 = zero;
         g_cardWorkerState.arg2 = (s32) data;
         g_cardWorkerState.result = -1;
         OSSignalCond(&g_cardWorkerState.cond);

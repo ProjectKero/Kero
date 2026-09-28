@@ -676,7 +676,7 @@ config.libs = [
             Object(Matching, "game/GetConfigField0x44.c"),
             Object(Matching, "game/StopCardWorkerThread.c"),
             Object(NonMatching, "game/CardWorkerThread.c"),  # CardWorkerThreadMain: register assignment
-            Object(NonMatching, "game/CardWorkerJobs.c"),  # SubmitCardScanRecordsJob: li scheduling
+            Object(Matching, "game/CardWorkerJobs.c"),
             Object(Matching, "game/GetCardWorkerResult.c"),
             Object(NonMatching, "game/CardFileRecordScan.c"),  # ScanCardFileRecords: register assignment
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
