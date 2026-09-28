@@ -32,7 +32,7 @@
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
     s32 matched;
-    s32 boxX, boxY;
+    s16 boxX, boxY;
     s32 lineCount;
     s32 recordCursor;
     u32 lineStateMask;
@@ -178,14 +178,14 @@ shared_b:
     case 14:
         boxX = 0x9C;
         boxY = 0xD0;
+        table = &lbl_80169F98[GetLanguage()];
         node->style = 0xA;
         lineCount = 1;
-        table = &lbl_80169F98[GetLanguage()];
         recordCursor = 0;
         goto shared_loop;
     case 15:
-        node->style = 0xB;
         table = &lbl_80169F98[1];
+        node->style = 0xB;
         boxX = 0x9C;
         boxY = 0xD0;
         lineCount = 1;
@@ -194,9 +194,9 @@ shared_b:
     case 16:
         boxX = 0x9C;
         boxY = 0xD0;
+        table = &lbl_80169FB0[GetLanguage()];
         node->style = 0xB;
         lineCount = 1;
-        table = &lbl_80169FB0[GetLanguage()];
         recordCursor = 0;
         goto shared_loop;
     default:
@@ -211,7 +211,7 @@ shared_loop: {
                     focusIndex += 1;
                 }
             } else if (i == focusIndex) {
-                lineFlag = 8;
+                lineFlag |= 8;
             }
             AddPadTriggerPopupItem(node, i, *table, lineFlag);
             if (recordCursor != 0) {
