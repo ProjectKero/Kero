@@ -1,8 +1,0 @@
-#ifndef _GAME_SOUNDCRITICALSECTIONWRAPPERTRIPLE
-#define _GAME_SOUNDCRITICALSECTIONWRAPPERTRIPLE
-
-#include <dolphin/types.h>
-
-s32 sndFXKeyOff(s32 arg0);
-
-#endif
