@@ -110,6 +110,14 @@ comment for any one reason is the cue to check it against every item.
   NonMatching. A NonMatching entry may keep a short residual explanation;
   the number lives only in the `.c` file's `@note Match:` line.
 
+**Commit message**
+- [ ] Subject: a plain verb-first summary for code work ("Land
+  DrawSkyDome; the sky dome is one typed SkyDome.c", "Type the shape
+  table with ShapeRecord"). An area tag only for non-code commits:
+  `Tools:`, `Docs:`, `Build:`, `Rename:`, `Cleanup:`, `Fix:`. No
+  `A:`/`B:`/`C:` track letters unless a round-robin of parallel tracks is
+  explicitly running.
+
 ## Valid comparison pairs
 
 - `obj/` (retail) vs `src/` (your current compile) - the correctness check.
