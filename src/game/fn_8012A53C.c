@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_8012A53C.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 /**
  * @note Address: 0x8012A53C

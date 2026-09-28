@@ -5,7 +5,7 @@
 #include <string.h>
 #include "game/GameSystem.h"
 #include "game/UpdateVsArenaSetupState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"

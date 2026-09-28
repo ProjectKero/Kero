@@ -3,7 +3,7 @@
 #include "game/AllocActorSlot.h"
 #include "game/CollisionNode.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/PsVec.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"

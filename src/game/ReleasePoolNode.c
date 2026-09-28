@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeList.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 /* Real size 0x8 (symbols.txt) despite holding a single function pointer -
  * same double-indirection-looking layout as g_poolNodeListHead, but here

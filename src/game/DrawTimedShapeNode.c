@@ -7,7 +7,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawTimedShapeNode.h"
 #include "game/FloatSplitUtil.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"

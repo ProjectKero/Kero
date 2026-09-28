@@ -53,7 +53,7 @@
 #include "game/fn_800B2058.h"
 #include "game/ResolveCourseHandle.h"
 #include "game/BuildOctree.h"
-#include <game/GameHeap.h>
+#include "doom/z_zone.h"
 #include "game/RenderEngine.h"
 #include "game/SetVec3Fields.h"
 #include "game/FreeType3ActorExtraDataResources.h"
@@ -63,7 +63,7 @@
 #include "game/AllocTask.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/ReleaseAllPoolNodesInArray.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AllocCounted128ByteArray.h"
 #include "game/AllocCounted48ByteArray.h"
 #include "game/AllocCountedWordArray.h"

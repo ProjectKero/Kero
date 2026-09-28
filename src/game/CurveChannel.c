@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/CurveKey.h"
 #include "game/HermiteBasis.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/LerpVec3.h"
 
 /**

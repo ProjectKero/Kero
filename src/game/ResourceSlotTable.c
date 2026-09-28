@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ResourceSlotTable.h"
 #include "game/DvdAssetPaths.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/ResetResourceSlotToUnloaded.h"
 

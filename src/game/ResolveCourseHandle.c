@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AppendTableEntry8.h"
 #include "game/DrawItemListSetup.h"
 #include "game/TexObjCache.h"

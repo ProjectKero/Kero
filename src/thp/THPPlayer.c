@@ -3,9 +3,9 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSCache.h>
 #include <string.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/ServiceLargeStreamBuffer.h"
-#include "game/thp/ThpPlayer.h"
+#include "thp/THPPlayer.h"
 #include <dolphin/thp.h>
 
 /**

@@ -24,7 +24,7 @@
 #include "game/fn_8006F0D4.h"
 #include "game/TypewriterText.h"
 #include "game/GameState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/ResetScene.h"
 #include "game/StopAmbientTrack.h"

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/AllocOctreeRoot.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 extern const f32 kFltMax;
 extern const f32 kNegFltMax;

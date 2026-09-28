@@ -1108,20 +1108,20 @@ game/SetActorExtraDataIntField0x74.c:
 game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
-game/thp/ThpAudioDecode.c:
+thp/THPAudioDecode.c:
 	.text       start:0x80079AA4 end:0x80079E10
 
-game/thp/ThpVideoDecode.c:
+thp/THPVideoDecode.c:
 	.text       start:0x80079E10 end:0x8007A444
 
-game/thp/ThpRead.c:
+thp/THPRead.c:
 	.text       start:0x8007A444 end:0x8007A70C
 
-game/thp/ThpDraw.c:
+thp/THPDraw.c:
 	.text       start:0x8007A70C end:0x8007ACD8
 	.sdata2     start:0x8029E350 end:0x8029E360
 
-game/thp/ThpPlayer.c:
+thp/THPPlayer.c:
 	.text       start:0x8007ACD8 end:0x8007C4D4
 
 game/fn_8007CB70.c:
@@ -2965,7 +2965,7 @@ game/PersistentGameState.c:
 dolphin/thp/THPAudio.c:
 	.text       start:0x8012782C end:0x80127D5C
 
-game/GameHeap.c:
+doom/z_zone.c:
 	.text       start:0x80127D5C end:0x801282E4
 	.rodata     start:0x801640A8 end:0x80164108
 	.sbss       start:0x8029C858 end:0x8029C860

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 
 /**

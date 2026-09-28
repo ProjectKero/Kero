@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/StreamBuffer.h"
-#include "game/thp/ThpPlayer.h"
+#include "thp/THPPlayer.h"
 
 /* The THP player's read thread: the sample's THPRead.c with its state in
  * the player, reading through the game's stream buffer instead of

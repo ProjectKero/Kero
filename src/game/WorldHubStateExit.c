@@ -7,7 +7,7 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ResetScene.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 
 /**

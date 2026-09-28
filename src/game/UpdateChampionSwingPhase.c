@@ -12,7 +12,7 @@
 #include "game/RotatePoint.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PlayUISound.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/fn_800224DC.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/ScaleRecord.h"

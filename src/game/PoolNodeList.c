@@ -5,7 +5,7 @@
  * game/PoolNodeList.h - see that header's own comment for the confirmed
  * address/layout/resource-identity details). A plain 4-byte pointer
  * definition is sufficient to satisfy the file's claimed 0x8-byte .sbss
- * span in splits.txt, same precedent as game/GameHeap.c's g_gameHeap. */
+ * span in splits.txt, same precedent as doom/z_zone.c's mainzone. */
 void **g_poolNodeListHead;
 
 /**

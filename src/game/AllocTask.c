@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <string.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/Mtx44Identity.h"
 #include "game/ResetResourceSlotToUnloaded.h"
 #include "game/AllocTask.h"

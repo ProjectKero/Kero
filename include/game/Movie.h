@@ -2,7 +2,7 @@
 #define _GAME_MOVIE
 
 #include <dolphin/types.h>
-#include "game/thp/ThpPlayer.h"
+#include "thp/THPPlayer.h"
 
 /* A THP movie: the game's wrapper around one ThpPlayer. The front end, the
  * world hub, the hole preview, the JP title state and the save screens use it to

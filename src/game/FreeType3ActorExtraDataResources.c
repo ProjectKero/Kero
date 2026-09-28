@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/AllocSpawnRangesFromTemplate.h"
 #include "game/FreeType3ActorExtraDataResources.h"

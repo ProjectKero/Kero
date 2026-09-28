@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AllocActor.h"
 #include "game/Scene.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/Actor.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/SharedConstants.h"

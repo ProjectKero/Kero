@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/ComputeTriangleNormal.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/IndexedElementArray.h"
 #include "game/BuildOctree.h"
 #include "game/PsVec.h"

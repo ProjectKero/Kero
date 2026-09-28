@@ -25,7 +25,7 @@
 #include "game/InitJpTitleState.h"
 #include "game/fn_80011944.h"
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/thp/ThpPlayer.h"
+#include "thp/THPPlayer.h"
 #include "game/ResourceSlotTable.h"
 
 /* Retail .sbss storage, including real unreferenced gaps. Definitions are in

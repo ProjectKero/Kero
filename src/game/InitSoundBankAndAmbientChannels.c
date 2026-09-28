@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/AmbientSoundChannelState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/InitSoundBankState.h"
 
 /**

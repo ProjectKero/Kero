@@ -107,7 +107,7 @@ void *fn_80137EA4(void *a) {
 }
 
 #include "game/fn_80138024.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 /**
  * @note Address: 0x80137F1C

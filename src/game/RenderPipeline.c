@@ -32,7 +32,7 @@
 #include "game/BuildOrthoMtx44.h"
 #include "game/SetWindingFlipped.h"
 #include <dolphin/os.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 /* FlushChannelState (the real "apply everything SetRenderOption
  * queued up" pass, called right before real GX draw calls throughout the
@@ -1669,7 +1669,7 @@ void SetTexBindingCacheBase(void *base) {
  * Sets the active TexCoordGen count (numTexGens, fed to GXSetNumTexGens by
  * FlushChannelState), dirtying RENDER_DIRTY_TEX_COORD_GEN only when the
  * value actually changes. Called from game/DrawGradientQuad.c,
- * game/thp/ThpDraw.c, and game/SetTexturedBlendState.c.
+ * thp/THPDraw.c, and game/SetTexturedBlendState.c.
  */
 void SetTexCoordGenCount(s32 count) {
     UpdateTexCoordGenCount(count);
@@ -1701,7 +1701,7 @@ void SetTexCoordGenValue(s32 slot, s32 value) {
  * Sets a full TexCoordGenRecord (compCode/shapeCode/value, always
  * forcing `mode = 0xFF` - the struct's own documented "disabled"
  * sentinel), dirtying texGenDirtyMask bit `1<<slot` only when any field
- * actually changes. Called from game/thp/ThpDraw.c (twice, slots
+ * actually changes. Called from thp/THPDraw.c (twice, slots
  * 0/1) and game/SetTexturedBlendState.c.
  */
 void DisableTexCoordGen(s32 slot, s32 compCode, s32 shapeCode, s32 value) {
@@ -1763,7 +1763,7 @@ void SetTevOrderChannel(s32 stage, s32 channel) {
  * sentinel, confirming the match), dirtying tevStageDirtyMask bit
  * `1<<stage` plus the record's own `dirty` bit 0x10 only when a field
  * actually changes. Called from game/DrawGradientQuad.c,
- * game/thp/ThpDraw.c (4x), and game/SetTexturedBlendState.c.
+ * thp/THPDraw.c (4x), and game/SetTexturedBlendState.c.
  */
 void SetTevOrder(s32 stage, s32 texCoord, s32 texMap, s32 channel) {
     UpdateTevOrder(stage, texCoord, texMap, channel);
@@ -2359,7 +2359,7 @@ void ApplyTevColorPreset(TevStageRecord *stage, s32 presetId, s32 stageIndex) {
  * over 4 slots), matches GXSetTevSwapModeTable(index, red, green, blue,
  * alpha)'s own argument shape exactly, dirtying pendingRenderFlags bit
  * `0x4000000 << index` (one of the 4 bits in the documented 0x3C000000 range)
- * only when a field actually changes. Called from game/thp/ThpDraw.c.
+ * only when a field actually changes. Called from thp/THPDraw.c.
  */
 void SetTevSwapModeTable(s32 index, s32 red, s32 green, s32 blue, s32 alpha) {
     TevSwapModeRecord *p = &g_renderState.tevSwapTables[index];

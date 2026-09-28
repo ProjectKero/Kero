@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/thp/ThpPlayer.h"
+#include "thp/THPPlayer.h"
 #include "game/SelectScreenState.h"
 #include "game/GetGlobalStateField.h"
 #include "game/sweep_80043D68.h"

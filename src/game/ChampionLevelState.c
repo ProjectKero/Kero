@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 #include "m2c_macros.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/CalcProjectileRange.h"
 #include "game/SinCosPoly.h"
 #include "game/GetTextureCacheSlot.h"

@@ -21,7 +21,7 @@
  */
 
 #include "game/zlib.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 void  zcfree (opaque, ptr)
     voidpf opaque;

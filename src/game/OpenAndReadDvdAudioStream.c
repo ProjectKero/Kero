@@ -2,7 +2,7 @@
 #include <dolphin/os.h>
 #include <dolphin/dvd.h>
 #include "game/GetLanguage.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/FormatLangSuffixedFilename.h"
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"

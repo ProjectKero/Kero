@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotKeyTable.h"
 #include <string.h>
-#include <game/GameHeap.h>
+#include "doom/z_zone.h"
 #include "game/AnimSkeleton.h"
 
 

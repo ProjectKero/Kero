@@ -4,7 +4,7 @@
 #include "game/ExitSaveScreenState.h"
 #include "game/TypewriterText.h"
 #include "game/ResetScene.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/FreeAllWidgetRecords.h"

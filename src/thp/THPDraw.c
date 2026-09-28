@@ -4,7 +4,7 @@
 #include "game/SetSlotOption.h"
 #include "game/TevStageSetters.h"
 #include "game/DrawEngineFlush.h"
-#include "game/thp/ThpPlayer.h"
+#include "thp/THPPlayer.h"
 #include "game/RenderPipelineState.h"
 
 /* The THP player's drawing: the sample's THPDraw.c on the game's render

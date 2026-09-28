@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <dolphin/thp.h>
-#include "game/thp/ThpPlayer.h"
+#include "thp/THPPlayer.h"
 
 /* The THP player's audio decoding: the sample's THPAudioDecode.c with its
  * state in the player. */

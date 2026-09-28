@@ -13,7 +13,7 @@
  *
  * Same render-state Tev-preset shape as DrawLanguageSelectMenu's
  * own inline setup (game/LanguageSelectMenuDraw.c) and
- * ThpGXYuv2RgbSetup (game/thp/ThpDraw.c) - a 3-stage Tev
+ * ThpGXYuv2RgbSetup (thp/THPDraw.c) - a 3-stage Tev
  * config plus channel 0/2 params, only flushing if `flush` is nonzero.
  */
 void SetTevPresetA(s32 flush) {

@@ -20,8 +20,8 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/Scene.h"
 #include "game/GetGlyphTableEntry.h"
-#include "game/GameHeap.h"
-#include <game/GameHeap.h>
+#include "doom/z_zone.h"
+#include "doom/z_zone.h"
 #include "game/WidgetRecord.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/ResetResourceSlotToUnloaded.h"
@@ -772,14 +772,6 @@ void ToggleRecordFlagAndTeardown(WidgetRecord *record) {
 void FreeRecordHeapBuffers(WidgetRecord *record) {
     ReleaseWidgetRecord(record);
 }
-
-/* Local extern rather than game/GameHeap.h's own `u32`(=`unsigned long`)-
- * typed prototype - real disasm cross-check (decomp-permuter search)
- * confirms this call site needs the `unsigned int` parameter type to
- * reproduce retail's exact register allocation, an identical-width but
- * distinct-typedef tie-break (see kero_mwcc_typedef_register_alloc
- * memory). */
-
 
 /**
  * @note Address: 0x800BB0F4

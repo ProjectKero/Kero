@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/LoadActorEventScripts.h"
 
 /**

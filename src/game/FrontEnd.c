@@ -63,7 +63,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/ExitFrontEndState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/Scene.h"
 #include "game/InitFrontEndState.h"
 #include "game/ResetScene.h"

@@ -11,7 +11,7 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SaveSlotState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"

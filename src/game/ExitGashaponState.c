@@ -6,7 +6,7 @@
 #include "game/PoolNodeList.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/ResetScene.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/game.h"
 

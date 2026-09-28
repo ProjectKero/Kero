@@ -6,7 +6,7 @@
 #include <string.h>
 #include "game/game.h"
 #include "game/GameState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/Message.h"
 #include "game/SaveSlotState.h"
 #include "game/ResourceSlotTable.h"

@@ -19,7 +19,7 @@
  */
 
 #include "game/zlib.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include <string.h>
 
 voidpf zcalloc (opaque, items, size)

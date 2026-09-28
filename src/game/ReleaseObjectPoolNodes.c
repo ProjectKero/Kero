@@ -2,7 +2,7 @@
 #include "game/Scene.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/ReleasePoolNodeTree.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/fn_8006E440.h"
 

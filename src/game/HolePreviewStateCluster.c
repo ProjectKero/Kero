@@ -38,7 +38,7 @@
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/SaveSlotState.h"
 #include "game/DrawQuad.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/ResetScene.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/fn_800AD458.h"

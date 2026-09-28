@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/LoadDvdAssetEntry.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/OpenAndReadDvdAudioStream.h"
 #include "game/InflateBuffer.h"
 

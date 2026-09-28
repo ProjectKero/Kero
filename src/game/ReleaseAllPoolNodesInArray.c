@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ReleaseAllPoolNodesInArray.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 extern void (*g_poolNodeReleaseHook)(void *node);
 

@@ -13,7 +13,7 @@
 #include "game/ResetScene.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ResourceSlotTable.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/BuildRotationMatrices.h"

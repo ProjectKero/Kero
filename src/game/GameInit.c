@@ -6,7 +6,7 @@
 #include <dolphin/gx.h>
 #include "game/GameSystem.h"
 #include "game/GameInit.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/RenderEngine.h"
 
 
@@ -29,27 +29,6 @@
  * GXSetMisc/VIGetTvFormat spurious-arg bugs documented elsewhere this
  * project) - kept as `(int)` here to match the real call site's ABI, not
  * because the value matters. */
-
-/* Z_Init: real address 0x8012822C, size 0xB8, now independently
- * landed (46/47 instructions true byte-identical) - see
- * src/game/GameHeap.c. Calls real OSGetArenaLo/OSGetArenaHi/OSSetArenaLo
- * (clamping the usable arena to 24MB = 0x1800000 if larger), then
- * initializes a custom free-list heap object and calls the real OSInitMutex
- * on a shared mutex (confirmed via Z_Malloc's own lock/unlock pair
- * matching pikmin2's OSMutex.c byte-for-byte; OSInitMutex is now
- * independently landed too, see dolphin/os/OSMutex.c). Declared in
- * game/GameHeap.h. */
-
-/* Z_Malloc: real address 0x80128028, size 0x10C, now independently
- * landed (real logic/struct layout confirmed via disasm, not yet true
- * 100%) - see src/game/Z_Malloc.c and include/game/GameHeap.h. The
- * custom heap's alloc function: rounds the requested size up to 32 bytes,
- * locks/unlocks the shared heap mutex, first-fit-searches the free-block
- * circular list, splits the found block if leftover space exceeds 0x40
- * bytes, and returns the data pointer (blockPtr+0x20) or NULL if no block
- * was big enough. Referenced here by real name/address only - GameInit()
- * doesn't call it directly, RenderEngine_init does. Declared in
- * game/GameHeap.h. */
 
 /* RenderEngine_init: real confirmed name (was the placeholder "InitVideo") -
  * an OSPanic call inside it embeds its own real file+function name verbatim

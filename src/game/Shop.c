@@ -43,7 +43,7 @@
 #include "game/StoreFontAtlasFieldGlobal.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/ResetScene.h"
 #include "game/InitObjectPoolNodes.h"

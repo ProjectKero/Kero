@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/CreateTextWindow.h"
 
 /* Per-message-set, per-language resource-pointer table. Real layout and

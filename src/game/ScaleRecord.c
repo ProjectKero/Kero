@@ -13,7 +13,7 @@
 #include "game/fn_800A2114.h"
 #include "game/sweep_data/sweep_data_801733B0.h"
 #include <string.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 /*
  * Draws a ScaleRecord's animated banner as `quadCount` textured quads.

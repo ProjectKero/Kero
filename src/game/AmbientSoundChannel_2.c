@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SfxBank.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AmbientSoundChannelState.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/SoundGroupStack.h"

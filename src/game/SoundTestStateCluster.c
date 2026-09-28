@@ -20,7 +20,7 @@
 #include "game/Scene.h"
 #include <string.h>
 #include "m2c_macros.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ResetScene.h"
 #include "game/SetScreenFadeOverlayThresholds.h"

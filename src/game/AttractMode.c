@@ -45,7 +45,7 @@
 #include "game/AimReactionTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include <math.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/SinCosPoly.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PlayUISound.h"

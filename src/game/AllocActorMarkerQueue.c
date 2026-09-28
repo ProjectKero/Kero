@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/ActorMarkerQueue.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 static inline ActorMarkerQueue *HeapAllocActorMarkerQueue(s32 size) {
     return Z_Malloc(size);

@@ -16,7 +16,7 @@
 #include "game/GameStates_3.h"
 #include "game/MainLoop.h"
 #include <string.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/WorkerThread.h"
 #include "game/fn_8000D050.h"
 #include "game/AmbientSoundChannel.h"

@@ -2,7 +2,7 @@
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "game/Scene.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/SinCosPoly.h"
 #include "game/AppendTableEntry8.h"
 #include <dolphin/os.h>

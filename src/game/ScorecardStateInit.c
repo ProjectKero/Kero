@@ -6,7 +6,7 @@
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/game.h"

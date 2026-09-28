@@ -6,7 +6,7 @@
 #include "game/DrawItemListSetup.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 /* The LOD state GXGetTexObjLODAll reports for a texture object. */
 typedef struct TexLodParams {

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include <string.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/fn_800A0CBC.h"
 #include "game/WorkerThread.h"
 #include "m2c_macros.h"

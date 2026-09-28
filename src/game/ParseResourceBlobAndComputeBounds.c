@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include <string.h>
-#include <game/GameHeap.h>
+#include "doom/z_zone.h"
 #include <game/RenderPipelineState.h>
 #include "game/fn_8012C4F0.h"
 #include "game/DrawItemListSetup.h"

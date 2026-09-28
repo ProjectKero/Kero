@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/TextureCacheEntry.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/AllocTaskManager.h"

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/PadTriggerPopup.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/GameState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/PlayUISound.h"

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SoundGroupStack.h"
 #include "game/SoundBankState.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "musyx/musyx.h"
 
 /* The header of an ambient track's sound data: the byte offsets of the

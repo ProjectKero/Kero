@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/fn_80138B30.h"
 #include "game/fn_80142C0C.h"
 #include "game/NormalizeVec3Into.h"

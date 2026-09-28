@@ -2,7 +2,7 @@
 #include <string.h>
 #include <dolphin/pad.h>
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 /**
  * @note Address: 0x8013FCA0

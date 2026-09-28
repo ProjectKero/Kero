@@ -8,7 +8,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawItemListSetup.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"

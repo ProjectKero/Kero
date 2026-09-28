@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "game/SceneLight.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/Scene.h"
 #include "game/SetChannelMtx.h"
 #include "game/PsVec.h"

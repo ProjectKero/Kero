@@ -4,7 +4,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/AnimSkeleton.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/PsVec.h"

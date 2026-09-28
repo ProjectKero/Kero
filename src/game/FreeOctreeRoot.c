@@ -2,7 +2,7 @@
 #include <string.h>
 #include "game/FreeOctreeRoot.h"
 #include "game/IndexedElementArray.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 
 extern const f32 kFltMax;
 extern const f32 kNegFltMax;

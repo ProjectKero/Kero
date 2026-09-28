@@ -3,7 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/ExitVsArenaState.h"
 #include "game/ResetScene.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/UpdateVsArenaSetupState.h"
 
 #include "game/LevelTransitionParams.h"

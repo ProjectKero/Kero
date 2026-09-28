@@ -9,7 +9,7 @@
 #include "game/GetGlyphTableEntry.h"
 #include "game/MessageChannelParams.h"
 #include "game/DrawEngineFlush.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/game.h"
 #include "game/SetSlotOption.h"
 

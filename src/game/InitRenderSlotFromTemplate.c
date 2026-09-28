@@ -5,7 +5,7 @@
 #include "game/SwitchAnimChannel.h"
 #include "game/Scene.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/AllocActorSlot.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/RenderSlotKeyTable.h"

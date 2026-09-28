@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeReleaseHook.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/FreeOctreeRoot.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorInitValueSecondHopTargets.h"

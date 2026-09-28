@@ -48,7 +48,7 @@
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
 
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"

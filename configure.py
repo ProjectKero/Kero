@@ -697,7 +697,6 @@ config.libs = [
             Object(Matching, "game/ConfigurePadRepeatState.c"),
             Object(Matching, "game/GameSystem_2.c"),
             Object(Matching, "game/IndexedElementArray.c"),
-            Object(NonMatching, "game/GameHeap.c"),
             Object(Matching, "game/GameInit.c"),
             Object(NonMatching, "game/Message.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/InitTextStringData.c"),
@@ -872,9 +871,6 @@ config.libs = [
             Object(Matching, "game/ScorecardState.c"),
             Object(NonMatching, "game/ScorecardStateInit.c"),
             Object(Matching, "game/SetActorExtraDataFlag0x2At0x21.c"),
-            Object(Matching, "game/thp/ThpAudioDecode.c"),
-            Object(NonMatching, "game/thp/ThpVideoDecode.c"),
-            Object(Matching, "game/thp/ThpRead.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupA.c"),
             Object(Matching, "game/InitActorCollisionShapeAndLevelExitCallback.c"),
             Object(Matching, "game/fn_800867B0.c"),
@@ -1318,9 +1314,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/RefreshDrawItemListField0x18.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
-            Object(Matching, "game/thp/ThpDraw.c"),
             Object(NonMatching, "game/fn_8007CB70.c"),  # fn_8007CB70 (0x8007CB70, size 0x80): if value (an Actor*) is non-NULL, restores its own rotation matrix/position from a 12-word cached snapshot in its own extraData substruct, resets a timer float and a state byte. Was previously unclaimed, sole real caller (game/ActorEventHandlerCluster_8002D488.c) already used the pre-existing header's real signature.
-            Object(NonMatching, "game/thp/ThpPlayer.c"),
             Object(NonMatching, "game/GetActorExtraDataFloatField0x2C.c"),  # Also lands fn_8007D2A0 (0x8007D2A0, size 0x54, address-contiguous right before) - previously unclaimed: if a/b both non-NULL, copies+swaps 3 float fields from a->0x74's extraData into b (with c added to one), via a real float-to-int-bitpattern stack roundtrip (destination fields are s32-typed, not f32). Close but not exact (4/21 instructions, stack-slot-allocation tiebreak) - flipped this whole file to NonMatching for that one function; GetActorExtraDataFloatField0x2C itself individually re-verified TRUE 0 diff, unaffected.
             Object(NonMatching, "game/SetActorExtraDataByteField0x23AndSubState.c"),  # fn_8007D300 (0x8007D300, size 0x24): first-time decompile of a previously fully-unclaimed gap. Stores value into actor+0x74's own extra-data substruct +0x23 field; only when value==1, also merges constant 13 into actor+0x1B's own low 6 bits (same 6-bit-subtype idiom game/fn_8008CAB0.c already uses for the same byte). No caller found yet. NonMatching, 2/9 real word diffs - the exact same confirmed constant-fold tie game/fn_8008CAB0.c's own comment documents for this identical bitfield-merge idiom, not fixable by source rephrasing. See file's own top comment.
             Object(Matching, "game/GetActorSubStateFlagByte.c"),
@@ -1597,6 +1591,31 @@ config.libs = [
             Object(Matching, "game/TanPoly.c"),
             Object(Matching, "game/RandomAndFloatSplitUtils.c"),
             Object(Matching, "game/HsvConversion.c"),
+        ],
+    },
+    {
+        # Doom's zone allocator (z_zone.c).
+        "lib": "doom",
+        "mw_version": config.linker_version,
+        "cflags": cflags_game,
+        "progress_category": "game",
+        "objects": [
+            Object(NonMatching, "doom/z_zone.c"),
+        ],
+    },
+    {
+        # Nintendo's THP player sample, modified by the game (the player is
+        # passed in; movies open through the game's stream buffers).
+        "lib": "thp",
+        "mw_version": config.linker_version,
+        "cflags": cflags_game,
+        "progress_category": "game",
+        "objects": [
+            Object(Matching, "thp/THPAudioDecode.c"),
+            Object(Matching, "thp/THPDraw.c"),
+            Object(Matching, "thp/THPRead.c"),
+            Object(NonMatching, "thp/THPPlayer.c"),
+            Object(NonMatching, "thp/THPVideoDecode.c"),
         ],
     },
     {

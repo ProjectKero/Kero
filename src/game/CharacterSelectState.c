@@ -29,7 +29,7 @@
 #include "game/SetSlotOption.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AllocWidgetRecord.h"
-#include "game/GameHeap.h"
+#include "doom/z_zone.h"
 #include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetLanguage.h"

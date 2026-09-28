@@ -6,7 +6,7 @@
 /* real address 0x8029C860, .sbss, size 0x8 (only the first 4 bytes are
  * confirmed used - the pointer itself; the remaining 4 bytes' purpose is
  * unconfirmed - same "claimed span wider than the one confirmed field"
- * shape as game/GameHeap.h's own g_gameHeap). Genuine double indirection
+ * shape as doom/z_zone.h's own mainzone). Genuine double indirection
  * confirmed via disasm (`lwz r4, g_poolNodeListHead@sda21` followed by a
  * SEPARATE `lwz r4, 0x0(r4)`): the global itself holds the ADDRESS of a
  * location whose contents are the real list-head pointer. That location
