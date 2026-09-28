@@ -86,7 +86,7 @@ typedef struct SaveSlotData {
  * a header, then the four save slots. */
 typedef struct SaveDataBuffer {
     u32 crc;          /* +0x00 - Crc32 of everything after it */
-    u32 saveId;       /* +0x04 - MTRandom() when the file was created */
+    u32 saveId;       /* +0x04 - randomMT() when the file was created */
     u64 createdTime;  /* +0x08 - OSGetTime() / timer clock at creation */
     u8 language;      /* +0x10 */
     u8 usedSlotMask;  /* +0x11 - bit n: slot n holds a save */

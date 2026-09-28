@@ -98,12 +98,12 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * site; fixed and consolidated onto this file's own 4-arg shape via a
  * shared header). 3 call sites (one each for
  * fn_80022108 and PlaySfxAtPositionB, plus - found 2026-09-10 via
- * tools/scan_scattered_externs.py - all 3 real MTRandom() calls) had
+ * tools/scan_scattered_externs.py - all 3 real randomMT() calls) had
  * extra bogus arguments in m2c's raw output (stale live registers from
  * unrelated preceding scratch computations, not real call arguments) -
- * removed after cross-checking the real disassembly. The MTRandom fix
- * confirms this function really does call the genuine 0-arg MTRandom
- * (game/MTRandom.h), masking its own output to [0,0x7FFF) by hand rather
+ * removed after cross-checking the real disassembly. The randomMT fix
+ * confirms this function really does call the genuine 0-arg randomMT
+ * (game/randomMT.h), masking its own output to [0,0x7FFF) by hand rather
  * than calling the dedicated MTRandomSmall.
  *
  * The real jump table (jumptable_80167DC8, game/sweep_data/
@@ -499,15 +499,15 @@ s32 fn_80035650(void *tick, Actor *actor) {
             if ((u8) M2C_FIELD(temp_r30, u8 *, 3) != 0) {
                 temp_r3_7 = M2C_FIELD(temp_r31_7, void **, 0x74);
                 temp_r29 = M2C_FIELD(temp_r3_7, void **, 0x110);
-                SinCosPoly(&spC, &sp8, (M2C_FIELD(temp_r30, f32 *, 0x14) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
+                SinCosPoly(&spC, &sp8, (M2C_FIELD(temp_r30, f32 *, 0x14) / 16384.0f) * (f32) ((randomMT() & 0x7FFF) - 0x4000));
                 temp_f3_6 = M2C_FIELD(temp_r30, f32 *, 8);
                 temp_f4_3 = M2C_FIELD(temp_r30, f32 *, 4);
                 M2C_FIELD(temp_r29, f32 *, 0x24) = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
                 M2C_FIELD(temp_r29, f32 *, 0x28) = 0.0f;
                 M2C_FIELD(temp_r29, f32 *, 0x2C) = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
-                temp_f1_9 = (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+                temp_f1_9 = (f32) ((randomMT() & 0x7FFF) - 0x4000);
                 var_f31 += (M2C_FIELD(temp_r30, f32 *, 0x18) / 16384.0f) * temp_f1_9;
-                var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+                var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((randomMT() & 0x7FFF) - 0x4000);
             }
             fn_80022108(temp_r31_7, 0, var_f31, var_f30);
             M2C_FIELD(temp_r30, u8 *, 2) = 0U;

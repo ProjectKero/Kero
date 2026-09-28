@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/Noise2D.h"
+#include "game/PerlinNoise.h"
 #include "game/MTRandom.h"
 #include "game/MTRandomFloat.h"
 #include "game/NormalizeVec2InPlace.h"
@@ -11,7 +11,7 @@ typedef struct NoiseGradient2 {
     f32 y;
 } NoiseGradient2;
 
-/* A 3D unit gradient, plus Noise1D's gradient in `w`. */
+/* A 3D unit gradient, plus noise1's gradient in `w`. */
 typedef struct NoiseGradient3 {
     Vec dir;
     f32 w;
@@ -41,7 +41,7 @@ extern const f32 lbl_8029FE4C; /* 1.0f */
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables.
  */
-f32 Noise3D(f32 x, f32 y, f32 z) {
+f32 noise3(f32 x, f32 y, f32 z) {
     f32 tx = lbl_8029FE40 + x;
     f32 ty = lbl_8029FE40 + y;
     f32 tz = lbl_8029FE40 + z;
@@ -105,7 +105,7 @@ f32 Noise3D(f32 x, f32 y, f32 z) {
  * NonMatching: same instructions, scheduled differently (the lattice
  * conversions and the fade-curve constants come out in another order).
  */
-f32 Noise2D(f32 x, f32 y) {
+f32 noise2(f32 x, f32 y) {
     f32 tx = lbl_8029FE40 + x;
     f32 ty = lbl_8029FE40 + y;
     s32 ix = (s32) tx;
@@ -136,18 +136,18 @@ f32 Noise2D(f32 x, f32 y) {
  * @note Address: 0x80137520
  * @note Size: 0xA0
  *
- * 1D sibling of Noise2D above: Ken Perlin noise1 over the same
+ * 1D sibling of noise2 above: Ken Perlin noise1 over the same
  * permutation table, but its own separate per-lattice-point gradient
  * table (g_noiseGradient3, only the 4th of its 4 float columns read here).
  *
  * @note Match: 100% (fuzzy) - byte-identical but for one relocation
  * (retail's own lbl_8029FE50 vs this compile's own anonymous local
  * copy of the same int-to-float bias-double constant); same pre-
- * existing, not-yet-claimable gap Noise2D above already has (the pool
+ * existing, not-yet-claimable gap noise2 above already has (the pool
  * still has other undecompiled auto_ blob siblings - see
  * tools/pool_tus.py's own DECOMPILE bucket for @8029FE40).
  */
-f32 Noise1D(f32 x) {
+f32 noise1(f32 x) {
     f32 tx = x + lbl_8029FE40;
     s32 ix = (s32) tx;
     u16 *p = g_noisePermutation;
@@ -176,12 +176,12 @@ f32 Noise1D(f32 x) {
  * liveness happened to carry `seed` through in r3 untouched to the first call
  * - the exact class of bug this project's standing no-K&R rule exists to
  * catch). Called once from MainLoop.c with a hardcoded literal seed
- * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/MTRandom.c) -
+ * (0x12B9B0A1) to seed the game's real MT19937 PRNG (see game/randomMT.c) -
  * `InitNoiseTables` is a separate, unrelated subsystem init not yet investigated.
  */
 void SeedRandomState(u32 seed) {
 
-    MTSeed(seed);
+    seedMT(seed);
 
     InitNoiseTables();
 }

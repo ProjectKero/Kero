@@ -42,7 +42,7 @@ static inline void PushDecodedTextureSet(ThpPlayer *player, THPTextureSet *textu
 
 /* Decodes the video of `readBuffer`'s movie frame into a free
  * texture set; the first frame, or a decode error, releases
- * ThpPlayerPrepare.
+ * THPPlayerPrepare.
  *
  * Both decoder threads inline this with retail's `tile` and
  * `tileOffsets` in each other's registers. Declaration order, assignment

@@ -28,7 +28,7 @@ void SetMovieDrawRect(Movie *movie, s32 x, s32 y, s32 width, s32 height) {
  * frame drew.
  */
 void MovieDrawDone(Movie *movie) {
-    ThpPlayerDrawDone(movie->player);
+    THPPlayerDrawDone(movie->player);
 }
 
 /**
@@ -37,7 +37,7 @@ void MovieDrawDone(Movie *movie) {
  * @note Match: 100% (fuzzy)
  */
 void DrawMovieFrame(Movie *movie) {
-    movie->frame = ThpPlayerDrawCurrentFrame(movie->player, &g_renderState.renderMode, movie->x, movie->y,
+    movie->frame = THPPlayerDrawCurrentFrame(movie->player, &g_renderState.renderMode, movie->x, movie->y,
                                              movie->width, movie->height);
 }
 
@@ -83,9 +83,9 @@ void CloseMovie(Movie *movie) {
     case THP_PLAYER_PLAYED:
     case THP_PLAYER_PAUSE:
     case THP_PLAYER_ERROR:
-        ThpPlayerStop(movie->player);
+        THPPlayerStop(movie->player);
     case THP_PLAYER_STOP:
-        ThpPlayerClose(movie->player);
+        THPPlayerClose(movie->player);
         break;
     }
     if (movie->buffer != NULL) {
@@ -101,7 +101,7 @@ void CloseMovie(Movie *movie) {
  * @note Match: 100% (fuzzy)
  */
 void PlayMovie(Movie *movie) {
-    if (ThpPlayerPlay(movie->player)) {
+    if (THPPlayerPlay(movie->player)) {
         movie->state = MOVIE_PLAYING;
     }
 }
@@ -123,23 +123,23 @@ BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
             CloseMovie(movie);
         }
         g_useAsyncDvdRead = TRUE;
-        if (!ThpPlayerOpen(movie->player, path, onMemory)) {
+        if (!THPPlayerOpen(movie->player, path, onMemory)) {
             return FALSE;
         }
         g_useAsyncDvdRead = FALSE;
         movie->onMemory = onMemory;
-        audioInfo = ThpPlayerGetAudioInfo(movie->player);
-        movie->buffer = Z_Malloc(ThpPlayerCalcNeedMemory(movie->player));
+        audioInfo = THPPlayerGetAudioInfo(movie->player);
+        movie->buffer = Z_Malloc(THPPlayerCalcNeedMemory(movie->player));
         if (movie->buffer == NULL) {
             return FALSE;
         }
-        ThpPlayerSetBuffer(movie->player, movie->buffer);
+        THPPlayerSetBuffer(movie->player, movie->buffer);
         if (audioInfo->sndNumTracks > 1) {
             movie->audioTrack = MTRandomSmall() % audioInfo->sndNumTracks;
         } else {
             movie->audioTrack = 0;
         }
-        if (!ThpPlayerPrepare(movie->player, 0, loop != FALSE, movie->audioTrack)) {
+        if (!THPPlayerPrepare(movie->player, 0, loop != FALSE, movie->audioTrack)) {
             return FALSE;
         }
         Nop_800AE5B0();
@@ -161,7 +161,7 @@ void DestroyMovie(Movie *movie) {
     if (movie != NULL) {
         CloseMovie(movie);
         CloseMovie(movie);
-        ThpPlayerQuit(movie->player);
+        THPPlayerQuit(movie->player);
         Z_Free(movie);
         Nop_800AE5AC();
     }
@@ -180,7 +180,7 @@ Movie *CreateMovie(void) {
     if (movie != NULL) {
         memset(movie, 0, sizeof(Movie));
         movie->state = MOVIE_CLOSED;
-        movie->player = ThpPlayerInit(1);
+        movie->player = THPPlayerInit(1);
         movie->width = 640;
         movie->height = 480;
     }

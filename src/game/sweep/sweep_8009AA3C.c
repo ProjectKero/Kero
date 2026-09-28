@@ -41,7 +41,7 @@
  * a 0-3 slot cursor on d-pad input, and on confirm points the global
  * `g_currentSaveSlot` (game/SaveSlotState.h) at the chosen slot's
  * own sub-block of the shared 4-slot g_saveDataBuffer buffer, seeding a
- * fresh RTC-based random state via MTRandom()/OSGetTime() the first
+ * fresh RTC-based random state via randomMT()/OSGetTime() the first
  * time any slot is touched), fn_8009B8C4 (entry 4, a near-twin of
  * fn_8009BC80/entry 5's own widget-config-plus-completion-poll shape,
  * with an extra second "RibbitKing" search + SubmitCardDeleteJob registration
@@ -68,7 +68,7 @@
  * loop codegen for both the "RibbitKing" search loop AND the 4-slot
  * magic-word validity loop, confirming this project's existing
  * "unrolled loop ctr plateau" precedent generalizes to fixed-trip-count
- * search/scan loops too; (2) `GetConfigField0x38`/`MTRandom`/
+ * search/scan loops too; (2) `GetConfigField0x38`/`randomMT`/
  * `OSGetTime`/`OSGetSoundMode` are all called with 0 real arguments
  * despite m2c's raw guesses inferring 1-2 args from residual live
  * registers at several call sites - a real, repeatable m2c misread

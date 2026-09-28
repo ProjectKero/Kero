@@ -20,7 +20,7 @@
  * seVolume/controllerType copied straight from the live g_gameSettings
  * global) and a "KD" magic word (0x4B44) + fixed size fields; either way
  * it also seeds a fresh RTC-based random state (`g_saveDataBuffer+4` via
- * MTRandom(), `+8`/`+0xC` via a 64-bit `OSGetTime() / (hwreg>>2)`
+ * randomMT(), `+8`/`+0xC` via a 64-bit `OSGetTime() / (hwreg>>2)`
  * conversion through the runtime's own `__div2i` helper), after clearing
  * the whole buffer, when a slot is picked while `arg0->newSaveFile` is set. Ends
  * by publishing the new slot as `lbl_8029C03C` (a second global pointer
@@ -28,7 +28,7 @@
  * several sub-state codes (0xE/0xF/2) depending on `arg0->cardStatus`
  * and whether any pending config-write flags are set.
  *
- * MTRandom()/OSGetTime()/OSGetSoundMode() are called with m2c-guessed
+ * randomMT()/OSGetTime()/OSGetSoundMode() are called with m2c-guessed
  * argument counts that DON'T match their real (already-landed) zero-arg
  * signatures - confirmed via disasm that the apparent "arguments" m2c
  * inferred are just live registers left over from prior unrelated code,
@@ -206,7 +206,7 @@ s32 fn_8009C48C(SaveSlotSelectState *arg0, void *arg1) {
             memset(&g_saveDataBuffer, 0, sizeof(SaveDataBuffer));
             temp_ret = __div2i(OSGetTime(), (s64) (*(u32 *) 0x800000F8 >> 2));
             g_saveDataBuffer.createdTime = temp_ret;
-            g_saveDataBuffer.saveId = MTRandom();
+            g_saveDataBuffer.saveId = randomMT();
         }
         if (!(g_saveDataBuffer.usedSlotMask & (1 << temp_r29))) {
             memset(g_currentSaveSlot, 0, 0x100);

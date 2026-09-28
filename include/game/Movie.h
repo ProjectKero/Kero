@@ -24,7 +24,7 @@ typedef struct Movie {
     s32 audioTrack;     /* +0x04: chosen at random by OpenMovie */
     s32 frame;          /* +0x08: last frame drawn, -1 if none */
     ThpPlayer *player;  /* +0x0C */
-    u8 *buffer;         /* +0x10: the player's work memory, sized by ThpPlayerCalcNeedMemory */
+    u8 *buffer;         /* +0x10: the player's work memory, sized by THPPlayerCalcNeedMemory */
     BOOL onMemory;      /* +0x14: OpenMovie's onMemory */
     s32 unk18;          /* +0x18 */
     s32 x;              /* +0x1C */

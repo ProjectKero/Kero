@@ -55,7 +55,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
         SetAmbientSoundChannel(0, 0);
         SetMovieDrawRect(movie, 0, 0, 640, 480);
         if (OpenMovie(movie, path, FALSE, FALSE)) {
-            ThpPlayerSetVolume(movie->player, 100, 0);
+            THPPlayerSetVolume(movie->player, 100, 0);
             PlayMovie(movie);
             textWindow = CreateTextWindow(movieIndex, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
             state->textWindow = textWindow;

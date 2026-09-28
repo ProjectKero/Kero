@@ -29,7 +29,7 @@ extern const f32 lbl_8029DEF0, lbl_8029DF6C;
  * helper - initializes the caption/board animation-tween fields of the
  * `sub` block (the same `ctx+0x808` working record fn_80069BE0's own
  * dispatch operates on) to their resting positions/colors, and rolls 3
- * pairs of `MTRandom()`-based random offsets (masked to 0x7FFF, scaled by
+ * pairs of `randomMT()`-based random offsets (masked to 0x7FFF, scaled by
  * `lbl_8029DEB8`) for what looks like 3 independently-jittered visual
  * elements (score/streak/combo readouts, exact real-world label
  * unconfirmed). Sets `sub->unk9 = 2` / `sub->unkA = 2` (the "current
@@ -47,11 +47,11 @@ extern const f32 lbl_8029DEF0, lbl_8029DF6C;
  *      (`ctx` is now scoped to each block, matching ResetThrowResultLayoutPhase1's own
  *      identical fix).
  *   2) 8 of this function's own repeated `.sdata2` float constants are
- *      genuinely reused WITHIN the same pre-`MTRandom()`-call batch (no
+ *      genuinely reused WITHIN the same pre-`randomMT()`-call batch (no
  *      intervening call), so retail caches them into locals too - fixed
- *      to match. The constants reused ACROSS separate `MTRandom()` calls
+ *      to match. The constants reused ACROSS separate `randomMT()` calls
  *      (`lbl_8029DF58`/`lbl_8029DF5C`/`lbl_8029DEEC`/`lbl_8029DEE8`/etc)
- *      are genuinely NOT cached by retail either - `MTRandom()` clobbers
+ *      are genuinely NOT cached by retail either - `randomMT()` clobbers
  *      volatile FP registers, so retail reloads those fresh every time
  *      too; this file's plain repeated-literal reads for those were
  *      already correct and needed no change.
@@ -112,9 +112,9 @@ void ResetThrowResultLayoutPhase2(void *sub) {
     *(f32 *) (s + 0x6FC) = lbl_8029DF5C;
     *(f32 *) (s + 0x70C) = lbl_8029DEEC;
 
-    r0 = MTRandom() & 0x7FFF;
+    r0 = randomMT() & 0x7FFF;
     *(f32 *) (s + 0x700) = (lbl_8029DEB8 * (f32) r0) + lbl_8029DEAC;
-    r1 = MTRandom() & 0x7FFF;
+    r1 = randomMT() & 0x7FFF;
     *(f32 *) (s + 0x710) = (lbl_8029DEB8 * (f32) r1) + lbl_8029DEAC;
 
     *(f32 *) (s + 0x72C) = lbl_8029DEE8;
@@ -124,9 +124,9 @@ void ResetThrowResultLayoutPhase2(void *sub) {
     *(f32 *) (s + 0x74C) = lbl_8029DF5C;
     *(f32 *) (s + 0x75C) = lbl_8029DEEC;
 
-    r0 = MTRandom() & 0x7FFF;
+    r0 = randomMT() & 0x7FFF;
     *(f32 *) (s + 0x750) = (lbl_8029DEB8 * (f32) r0) + lbl_8029DEAC;
-    r1 = MTRandom() & 0x7FFF;
+    r1 = randomMT() & 0x7FFF;
     *(f32 *) (s + 0x760) = (lbl_8029DEB8 * (f32) r1) + lbl_8029DEAC;
 
     *(f32 *) (s + 0x77C) = lbl_8029DEE8;
@@ -136,9 +136,9 @@ void ResetThrowResultLayoutPhase2(void *sub) {
     *(f32 *) (s + 0x79C) = lbl_8029DF5C;
     *(f32 *) (s + 0x7AC) = lbl_8029DEEC;
 
-    r0 = MTRandom() & 0x7FFF;
+    r0 = randomMT() & 0x7FFF;
     *(f32 *) (s + 0x7A0) = (lbl_8029DEB8 * (f32) r0) + lbl_8029DEAC;
-    r1 = MTRandom() & 0x7FFF;
+    r1 = randomMT() & 0x7FFF;
     *(f32 *) (s + 0x7B0) = (lbl_8029DEB8 * (f32) r1) + lbl_8029DEAC;
 
     *(f32 *) (s + 0x7CC) = lbl_8029DEE8;
@@ -183,7 +183,7 @@ void ResetThrowResultLayoutPhase2(void *sub) {
  * resting layout, then fills a 5-entry, 0x50-byte-stride record array at
  * `sub+0x558` (the same array shape fn_80069BE0's own sub-state-0
  * initializer fills) with a `0xB4 + i*0x43` ramp position and 2
- * `MTRandom()`-jittered offsets per entry - a 5-item "recent throws"
+ * `randomMT()`-jittered offsets per entry - a 5-item "recent throws"
  * board reset. Real struct shape of `sub` not independently confirmed -
  * kept as raw offset casts, same convention as
  * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via m2c
@@ -285,8 +285,8 @@ void ResetThrowResultLayoutPhase1(void *sub) {
         *(f32 *) (entry + 0x10) = kA10;
         *(f32 *) (entry + 0x14) = kA14;
         *(f32 *) (entry + 0x24) = kA24;
-        *(f32 *) (entry + 0x18) = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
-        *(f32 *) (entry + 0x28) = (kMul * (f32) (MTRandom() & 0x7FFF)) + kJitterAdd;
+        *(f32 *) (entry + 0x18) = (kMul * (f32) (randomMT() & 0x7FFF)) + kJitterAdd;
+        *(f32 *) (entry + 0x28) = (kMul * (f32) (randomMT() & 0x7FFF)) + kJitterAdd;
         *(f32 *) (entry + 0x44) = kA44;
         pos += 0x43;
         entry += 0x50;

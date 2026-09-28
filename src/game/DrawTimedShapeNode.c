@@ -11,7 +11,7 @@
 #include "game/Message.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/Noise2D.h"
+#include "game/PerlinNoise.h"
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
 #include "game/SetChannelMtx.h"
@@ -129,8 +129,8 @@ void DrawTimedShapePrimitive(CollisionNode *node, ShapePrimitive *prim, f32 time
             PsPair p = PsMul(uv, freq);
             PsPair q = PsSwap(p);
 
-            noise[0] = Noise3D(PS_PAIR_FIRST(p), PS_PAIR_FIRST(q), time);
-            noise[1] = Noise3D(PS_PAIR_FIRST(q), PS_PAIR_FIRST(p), time);
+            noise[0] = noise3(PS_PAIR_FIRST(p), PS_PAIR_FIRST(q), time);
+            noise[1] = noise3(PS_PAIR_FIRST(q), PS_PAIR_FIRST(p), time);
             PsStoreS16PairGQR6(dst, PsMadd(PsLoadPair(noise), amp, uv), 10);
         }
         DCFlushRange(anim->noisyUVs, size);

@@ -98,21 +98,6 @@ static inline u32 ReloadMT(void) {
     return s1 ^ (s1 >> 18);
 }
 
-/* The next tempered word. */
-static inline u32 RandomMT(void) {
-    u32 y;
-
-    if (--g_mtState.left < 0) {
-        return ReloadMT();
-    }
-
-    y = *g_mtState.next++;
-    y ^= (y >> 11);
-    y ^= (y << 7) & 0x9D2C5680U;
-    y ^= (y << 15) & 0xEFC60000U;
-    return y ^ (y >> 18);
-}
-
 /**
  * @note Address: 0x80141044
  * @note Size: 0x228
@@ -157,10 +142,20 @@ u32 MTRandomSmall(void) {
  * @note Address: 0x80141454
  * @note Size: 0x1E0
  *
- * A random 32-bit word.
+ * Cokus's randomMT: the next tempered 32-bit word.
  */
-u32 MTRandom(void) {
-    return RandomMT();
+u32 randomMT(void) {
+    u32 y;
+
+    if (--g_mtState.left < 0) {
+        return ReloadMT();
+    }
+
+    y = *g_mtState.next++;
+    y ^= (y >> 11);
+    y ^= (y << 7) & 0x9D2C5680U;
+    y ^= (y << 15) & 0xEFC60000U;
+    return y ^ (y >> 18);
 }
 
 /**
@@ -172,7 +167,7 @@ u32 MTRandom(void) {
  * 0x12B9B0A1 at boot). Retail compiles it as its own copy rather than a
  * call to SeedMT, which reload inlines.
  */
-void MTSeed(u32 seed) {
+void seedMT(u32 seed) {
     u32 value = seed | 1;
     u32 *p = &g_mtState.mt[1];
     s32 count;

@@ -171,10 +171,10 @@ void ThpGXYuv2RgbDraw(u8 *yTexture, u8 *uTexture, u8 *vTexture, s32 x, s32 y, s3
                       s32 textureHeight, s32 polygonWidth, s32 polygonHeight);
 void ThpGXYuv2RgbSetup(GXRenderModeObj *rmode);
 void ThpGXRestore(void);
-BOOL ThpPlayerSetVolume(ThpPlayer *player, s32 volume, s32 time);
+BOOL THPPlayerSetVolume(ThpPlayer *player, s32 volume, s32 time);
 void ThpMixAudio(ThpPlayer *player, s16 *destination, s16 *source, u32 sampleCount);
 void ThpAudioMixCallback(void);
-s32 ThpPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
+s32 THPPlayerDrawCurrentFrame(ThpPlayer *player, GXRenderModeObj *rmode, s32 x, s32 y, s32 polygonWidth,
                               s32 polygonHeight);
 
 OSMessage PopDecodedAudioBuffer(ThpPlayer *player, s32 flags);
@@ -185,23 +185,23 @@ void PushReadedBuffer2(ThpPlayer *player, OSMessage readBuffer);
 OSMessage PopReadedBuffer2(ThpPlayer *player);
 void PushFreeReadBuffer(ThpPlayer *player, OSMessage readBuffer);
 OSMessage PopReadedBuffer(ThpPlayer *player);
-void ThpPlayerDrawDone(ThpPlayer *player);
+void THPPlayerDrawDone(ThpPlayer *player);
 void ThpPlayControl(u32 retraceCount);
-void ThpPlayerStop(ThpPlayer *player);
-BOOL ThpPlayerPlay(ThpPlayer *player);
+void THPPlayerStop(ThpPlayer *player);
+BOOL THPPlayerPlay(ThpPlayer *player);
 void PrepareReady(ThpPlayer *player, BOOL ready);
 
-void ThpPlayerQuit(ThpPlayer *player);
-ThpPlayer *ThpPlayerInit(s32 audioSystem);
-BOOL ThpPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack);
-BOOL ThpPlayerSetBuffer(ThpPlayer *player, u8 *data);
-u32 ThpPlayerCalcNeedMemory(ThpPlayer *player);
-BOOL ThpPlayerClose(ThpPlayer *player);
-BOOL ThpPlayerOpen(ThpPlayer *player, char **path, BOOL onMemory);
+void THPPlayerQuit(ThpPlayer *player);
+ThpPlayer *THPPlayerInit(s32 audioSystem);
+BOOL THPPlayerPrepare(ThpPlayer *player, s32 frame, u8 flag, s32 audioTrack);
+BOOL THPPlayerSetBuffer(ThpPlayer *player, u8 *data);
+u32 THPPlayerCalcNeedMemory(ThpPlayer *player);
+BOOL THPPlayerClose(ThpPlayer *player);
+BOOL THPPlayerOpen(ThpPlayer *player, char **path, BOOL onMemory);
 
 /* THPPlayerGetAudioInfo, returning the player's own audio info rather than
  * copying it: NULL unless the player is open. */
-static inline THPAudioInfo *ThpPlayerGetAudioInfo(ThpPlayer *player) {
+static inline THPAudioInfo *THPPlayerGetAudioInfo(ThpPlayer *player) {
     if (player->isOpen) {
         return &player->audioInfo;
     }
