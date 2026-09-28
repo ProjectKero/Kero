@@ -221,12 +221,13 @@ void *RotYXZToMtx44(Mtx44 dst, f32 xAngle, f32 yAngle, f32 zAngle) {
 /**
  * @note Address: 0x80142474
  * @note Size: 0x108
- * @note Match: 99.24% (fuzzy)
  *
  * Builds the rotation of `angle` radians about the unit `axis` (the
  * standard axis-angle matrix) into `dst` and returns `dst`.
  *
  * NonMatching: axis->x and the sine swap f5 and f8.
+ *
+ * NonMatching: register numbering only (the axis components trade f5/f8).
  */
 Mtx44Ptr AxisAngleToMtx44(Mtx44 dst, Vec *axis, f32 angle) {
     f32 c, s, t;

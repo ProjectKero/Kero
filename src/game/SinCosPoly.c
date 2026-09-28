@@ -55,7 +55,6 @@ __declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
 /**
  * @note Address: 0x801408F4
  * @note Size: 0xBC
- * @note Match: 99.68% (fuzzy)
  *
  * A combined sin+cos computation: range-reduces `angle` into a small
  * interval via a quantized round-to-nearest trick (a paired-single
@@ -84,6 +83,8 @@ __declspec(section ".sdata2") extern const f32 g_sinPolyCoeffs[6];
  * has closed elsewhere in this project, see kero_permuter_setup
  * memory) - the entire polynomial/lookup body from the branch onward
  * is already byte-identical.
+ *
+ * NonMatching: register numbering only (the table pointer and quadrant bit trade r0/r5/r6).
  */
 void SinCosPoly(register f32 *outA, register f32 *outB, register f32 angle) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;

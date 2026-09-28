@@ -152,7 +152,6 @@ s32 WriteCardFileByName(int channel, CARDStat *fileStat, void *data) {
 /**
  * @note Address: 0x800AF6EC
  * @note Size: 0x51C
- * @note Match: 98.65% (fuzzy)
  *
  * Card worker job 4: rebuilds the directory cache in `records` (which
  * becomes g_cardWorkerState.records; NULL just clears the cache) from every
@@ -164,6 +163,8 @@ s32 WriteCardFileByName(int channel, CARDStat *fileStat, void *data) {
  *
  * Residual: callee-saved register assignment only (the loop's hoisted
  * addresses and fileNo/diskId/record trade registers).
+ *
+ * NonMatching: register numbering only (the record cursor and base pointers trade r24/r25/r27).
  */
 s32 ScanCardFileRecords(int channel, CardFileRecord *records) {
     CARDFileInfo fileInfo;
