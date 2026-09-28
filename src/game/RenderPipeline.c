@@ -292,18 +292,16 @@ void FlushChannelState(void) {
         }
         if (flags & RENDER_DIRTY_TEX_COORD_GEN) {
             TexCoordGenRecord *p = rs->texGens;
-            s32 count = rs->numTexGens;
 
-            for (i = 0; i < count; i++) {
+            for (i = 0; i < rs->numTexGens; i++, p++) {
                 if (p->mode == 0xFF) {
                     GXSetTexCoordGen2(i, p->compCode, p->shapeCode, p->value, GX_FALSE, 0x7D);
                 } else {
                     GXSetTexCoordGen2(i, p->compCode, p->shapeCode, p->value, (p->mode >> 7U) & 1, p->mode & 0x7F);
                 }
-                p += 1;
             }
             rs->texGenDirtyMask = 0;
-            GXSetNumTexGens((u8) count);
+            GXSetNumTexGens(rs->numTexGens);
         }
         if (flags & RENDER_DIRTY_Z_TEXTURE) {
             GXSetZTexture(rs->zTexFmt, rs->zTexOp, rs->zTexBias);
