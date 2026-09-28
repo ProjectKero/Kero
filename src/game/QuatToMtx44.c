@@ -63,8 +63,6 @@ void QuatToMtx44(Mtx44 dst, f32 *quat) {
  * axisAngle[0..2]: {axis * sin(angle / 2), cos(angle / 2)}. Returns dst.
  * The paired-single tail is hand-written: as a PsVec inline, MWCC keeps
  * the sine and cosine in saved registers.
- *
- * NonMatching: retail loads kHalf first, before saving r31.
  */
 Quaternion *AxisAngleToQuat(register Quaternion *dst, register f32 *axisAngle) {
     f32 sinHalf;

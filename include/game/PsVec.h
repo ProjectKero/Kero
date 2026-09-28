@@ -194,7 +194,7 @@ PSVEC_INLINE void MidpointVec(register Vec *dst, register Vec *a, register Vec *
     register f32 az;
     register f32 bxy;
     register f32 bz;
-    register f32 *pHalf = &kHalf;
+    register const f32 *pHalf = &kHalf;
 
     asm {
         psq_l  axy, 0(a), 0, 0
