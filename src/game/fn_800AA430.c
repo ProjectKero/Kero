@@ -18,7 +18,7 @@ typedef struct Word2Pair {
  * @note Match: 100% (fuzzy)
  *
  * One of 8 real per-record-shape deserializer handlers reachable only
- * through game/sweep_data/sweep_data_8024B138.c's own `lbl_8024F9C0`
+ * through game/sweep_data/sweep_data_8024B138.c's own `g_octreeVertexDecoders`
  * function-pointer table (see that file's own comment for the confirmed
  * indirect-call dispatch site). Copies 9 leading words (0x24 bytes) from
  * `src` into `dest`, then returns `src` advanced past them.

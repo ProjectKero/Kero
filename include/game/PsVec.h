@@ -190,6 +190,44 @@ PSVEC_INLINE void MidpointVec(register Vec *dst, register Vec *a, register Vec *
 #endif
 }
 
+/* dst = (a + b + c + d) * 0.25; `xy` is reused for the 0.25 */
+PSVEC_INLINE void AverageVec4(register Vec *dst, register Vec *a, register Vec *b, register Vec *c, register Vec *d) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 sumxy;
+    register f32 sumz;
+    register f32 xy;
+    register f32 z;
+    register f32 *pQuarter = &kQuarter;
+
+    asm {
+        psq_l  sumxy, 0(a), 0, 0
+        psq_l  xy, 0(b), 0, 0
+        psq_l  sumz, 8(a), 1, 0
+        ps_add sumxy, sumxy, xy
+        psq_l  z, 8(b), 1, 0
+        psq_l  xy, 0(c), 0, 0
+        ps_add sumz, sumz, z
+        psq_l  z, 8(c), 1, 0
+        ps_add sumxy, sumxy, xy
+        psq_l  xy, 0(d), 0, 0
+        ps_add sumz, sumz, z
+        psq_l  z, 8(d), 1, 0
+        ps_add sumxy, sumxy, xy
+        lfs    xy, 0(pQuarter)
+        ps_add sumz, sumz, z
+        ps_mul sumxy, sumxy, xy
+        ps_mul sumz, sumz, xy
+        psq_st sumxy, 0(dst), 0, 0
+        psq_st sumz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    C_VECAdd(a, b, dst);
+    C_VECAdd(dst, c, dst);
+    C_VECAdd(dst, d, dst);
+    C_VECScale(dst, dst, 0.25f);
+#endif
+}
+
 /* dst = a * k + b */
 PSVEC_INLINE void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k, register Vec *b) {
 #ifdef __MWERKS__ // clang-format off
@@ -518,6 +556,110 @@ PSVEC_INLINE void SetGQR7(register u32 value) {
         mtspr GQR7, value
     }
 #endif // clang-format on
+}
+
+/* A pair of floats in one paired-single register (ps0, ps1). */
+#ifdef __MWERKS__
+typedef f32 PsPair;
+#define PS_PAIR_FIRST(v) (v)
+#else
+typedef struct PsPair {
+    f32 ps0;
+    f32 ps1;
+} PsPair;
+#define PS_PAIR_FIRST(v) ((v).ps0)
+#endif
+
+/* {src[0], src[1]} */
+PSVEC_INLINE PsPair PsLoadPair(register f32 *src) {
+#ifdef __MWERKS__ // clang-format off
+    register PsPair v;
+
+    asm { psq_l v, 0(src), 0, 0 }
+    return v;
+#else // clang-format on
+    PsPair v;
+
+    v.ps0 = src[0];
+    v.ps1 = src[1];
+    return v;
+#endif
+}
+
+/* {src[0], src[1]} dequantized through GQR6, which must be set to
+ * PSVEC_GQR_S16(fracBits) */
+PSVEC_INLINE PsPair PsLoadS16PairGQR6(register s16 *src, s32 fracBits) {
+#ifdef __MWERKS__ // clang-format off
+    register PsPair v;
+
+    asm { psq_l v, 0(src), 0, 6 }
+    return v;
+#else // clang-format on
+    PsPair v;
+
+    v.ps0 = (f32) src[0] / (1 << fracBits);
+    v.ps1 = (f32) src[1] / (1 << fracBits);
+    return v;
+#endif
+}
+
+/* dst[0..1] = v quantized through GQR6, which must be set to
+ * PSVEC_GQR_S16(fracBits) */
+PSVEC_INLINE void PsStoreS16PairGQR6(register s16 *dst, register PsPair v, s32 fracBits) {
+#ifdef __MWERKS__ // clang-format off
+    asm { psq_st v, 0(dst), 0, 6 }
+#else // clang-format on
+    dst[0] = (s16) (v.ps0 * (1 << fracBits));
+    dst[1] = (s16) (v.ps1 * (1 << fracBits));
+#endif
+}
+
+/* a * b per element */
+PSVEC_INLINE PsPair PsMul(register PsPair a, register PsPair b) {
+#ifdef __MWERKS__ // clang-format off
+    register PsPair v;
+
+    asm { ps_mul v, a, b }
+    return v;
+#else // clang-format on
+    PsPair v;
+
+    v.ps0 = a.ps0 * b.ps0;
+    v.ps1 = a.ps1 * b.ps1;
+    return v;
+#endif
+}
+
+/* a * b + c per element */
+PSVEC_INLINE PsPair PsMadd(register PsPair a, register PsPair b, register PsPair c) {
+#ifdef __MWERKS__ // clang-format off
+    register PsPair v;
+
+    asm { ps_madd v, a, b, c }
+    return v;
+#else // clang-format on
+    PsPair v;
+
+    v.ps0 = a.ps0 * b.ps0 + c.ps0;
+    v.ps1 = a.ps1 * b.ps1 + c.ps1;
+    return v;
+#endif
+}
+
+/* {a.ps1, a.ps0} */
+PSVEC_INLINE PsPair PsSwap(register PsPair a) {
+#ifdef __MWERKS__ // clang-format off
+    register PsPair v;
+
+    asm { ps_merge10 v, a, a }
+    return v;
+#else // clang-format on
+    PsPair v;
+
+    v.ps0 = a.ps1;
+    v.ps1 = a.ps0;
+    return v;
+#endif
 }
 
 /* dst = a + (b - a) * t, with a and b dequantized through the

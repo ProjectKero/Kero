@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PoolNodeReleaseHook.h"
 #include "game/GameHeap.h"
-#include "game/FreeRenderSlotWeightBlendData.h"
+#include "game/FreeOctreeRoot.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/fn_8012C3E0.h"
@@ -46,7 +46,7 @@
  *    are each freed via FreeTaskFromPool and cleared if non-NULL (the
  *    SAME task-pool release FreeTaskFromPool's own comment already
  *    names this exact call site as its "sole bl caller").
- *  - type 7: frees +0x74 via FreeRenderSlotWeightBlendData (the render-
+ *  - type 7: frees +0x74 via FreeOctreeRoot (the render-
  *    slot weight-blend struct's own real teardown helper) and clears
  *    +0x74.
  *  - type 8: if +0x74's own +4 byte is 0x12 or 0x13, frees (but does
@@ -105,7 +105,7 @@ void PoolNodeReleaseHook(u8 *node) {
         break;
     }
     case 7:
-        FreeRenderSlotWeightBlendData(actor->extraData);
+        FreeOctreeRoot(actor->extraData);
         actor->extraData = NULL;
         break;
     case 0xD:

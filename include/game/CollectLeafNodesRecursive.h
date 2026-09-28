@@ -2,8 +2,8 @@
 #define _GAME_COLLECTLEAFNODESRECURSIVE
 
 #include <dolphin/types.h>
-#include "game/RenderOctreeNode.h"
+#include "game/OctreeNode.h"
 
-u64 CollectLeafNodesRecursive(RenderOctreeNode *node, RenderOctreeNode **listHead);
+u64 CollectLeafNodesRecursive(OctreeNode *node, OctreeNode **listHead);
 
 #endif

@@ -21,7 +21,7 @@
 #include "game/QueueCallbackNodeDraw.h"
 #include "game/DrawBillboardNode.h"
 #include "game/DrawModelNodes.h"
-#include "game/fn_800A7970.h"
+#include "game/CollectOctreeLeavesInFrustum.h"
 #include "game/ClearStreamBuffer.h"
 #include "game/RenderPipelineState.h"
 #include "game/ResolvedCourseHandle.h"
@@ -49,11 +49,10 @@
 #include "game/fn_80134D70.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/fn_800AD458.h"
-#include "game/AllocAndInitAabbObject.h"
+#include "game/AllocOctreeRoot.h"
 #include "game/fn_800B2058.h"
 #include "game/ResolveCourseHandle.h"
 #include "game/BuildOctree.h"
-#include "game/fn_800A9E1C.h"
 #include <game/GameHeap.h>
 #include "game/RenderEngine.h"
 #include "game/SetVec3Fields.h"
@@ -443,7 +442,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
 
                     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
                     SetChannelMtx(0, view->modelMtx.m);
-                    fn_800A7970(((Actor *) node)->extraData, view);
+                    DrawOctreeMesh(((Actor *) node)->extraData, view);
                 }
                 break;
             case 4:
@@ -754,7 +753,7 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
     s32 i;
     void *nextNode;
     void *node;
-    void *owner;
+    OctreeRoot *owner;
 
     scene->spawnQueueAHead = NULL;
     scene->spawnQueueBHead = NULL;
@@ -802,14 +801,14 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
 
             if (M2C_FIELD(node, u8 *, 0x16) == 3 && !(M2C_FIELD(node, u32 *, 0x10) & 0x20000000)) {
                 if (owner == NULL) {
-                    owner = AllocAndInitAabbObject();
+                    owner = AllocOctreeRoot();
                     M2C_FIELD(node, void **, 0x74) = owner;
-                    M2C_FIELD(owner, s32 *, 0x2D8) = (s32) scene->shapeTable;
+                    owner->shapeTable = scene->shapeTable;
                     M2C_FIELD(node, u32 *, 0x10) |= 0x80000000;
                     M2C_FIELD(node, u8 *, 0x16) = 7;
-                    fn_800A9E1C(owner, node);
+                    AddShapeToOctreeMesh(owner, node);
                 } else {
-                    fn_800A9E1C(owner, node);
+                    AddShapeToOctreeMesh(owner, node);
                     ReleasePoolNode(scene->actorPool, node);
                 }
             }

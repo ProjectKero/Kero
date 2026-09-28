@@ -9,6 +9,7 @@ extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt ste
 extern f32 lbl_8029C898;           /* 0.0f: a squared length of exactly this skips the rsqrt */
 extern const f32 kNormalizeEpsilon; /* 1e-7f: shorter vectors are not normalized */
 extern f32 kHalf;
+extern f32 kQuarter;
 extern const f32 kHitReactionTimerZero;
 extern const f32 kRoundDataField0x3CZero;
 extern const f32 kZeroDuration;

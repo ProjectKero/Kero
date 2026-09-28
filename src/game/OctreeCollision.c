@@ -39,12 +39,12 @@ s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query) {
     for (i = 0; i < 8; i++) {
         OctreeNode *child = node->children[i];
 
-        if (child != NULL && query->end.x + radius >= child->extentMin[0] &&
-            query->end.x - radius <= child->extentMax[0] &&
-            query->end.y + radius >= child->extentMin[1] &&
-            query->end.y - radius <= child->extentMax[1] &&
-            query->end.z + radius >= child->extentMin[2] &&
-            query->end.z - radius <= child->extentMax[2]) {
+        if (child != NULL && query->end.x + radius >= child->min.x &&
+            query->end.x - radius <= child->max.x &&
+            query->end.y + radius >= child->min.y &&
+            query->end.y - radius <= child->max.y &&
+            query->end.z + radius >= child->min.z &&
+            query->end.z - radius <= child->max.z) {
             result |= PushSphereOutOfOctreeNode(child, query);
         }
     }
@@ -196,7 +196,7 @@ s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query) {
  * NonMatching: retail schedules both of `pos`'s AddVec loads before
  * `move`'s.
  */
-BOOL PushSphereOutOfOctree(OctreeNode *root, Vec *pos, Vec *move, Vec *push, f32 radius) {
+BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32 radius) {
     SphereSweep query;
 
     query.start = *pos;
@@ -204,7 +204,7 @@ BOOL PushSphereOutOfOctree(OctreeNode *root, Vec *pos, Vec *move, Vec *push, f32
     AddVec(&query.end, pos, move);
     query.push.x = query.push.y = query.push.z = 0.0f;
     query.radius = radius;
-    if (PushSphereOutOfOctreeNode(root, &query)) {
+    if (PushSphereOutOfOctreeNode(&root->node, &query)) {
         *push = query.push;
         return TRUE;
     }
@@ -233,30 +233,30 @@ inline s32 ClassifyBoxVsPlanes(OctreeNode *node, s32 planeCount, Plane *planes) 
 
     allOutside = 0xF;
     anyOutside = 0;
-    corners[0][0] = node->extentMin[0];
-    corners[0][1] = node->extentMax[1];
-    corners[0][2] = node->extentMax[2];
-    corners[1][0] = node->extentMax[0];
-    corners[1][1] = node->extentMax[1];
-    corners[1][2] = node->extentMax[2];
-    corners[2][0] = node->extentMax[0];
-    corners[2][1] = node->extentMax[1];
-    corners[2][2] = node->extentMin[2];
-    corners[3][0] = node->extentMin[0];
-    corners[3][1] = node->extentMax[1];
-    corners[3][2] = node->extentMin[2];
-    corners[4][0] = node->extentMin[0];
-    corners[4][1] = node->extentMin[1];
-    corners[4][2] = node->extentMax[2];
-    corners[5][0] = node->extentMax[0];
-    corners[5][1] = node->extentMin[1];
-    corners[5][2] = node->extentMax[2];
-    corners[6][0] = node->extentMax[0];
-    corners[6][1] = node->extentMin[1];
-    corners[6][2] = node->extentMin[2];
-    corners[7][0] = node->extentMin[0];
-    corners[7][1] = node->extentMin[1];
-    corners[7][2] = node->extentMin[2];
+    corners[0][0] = node->min.x;
+    corners[0][1] = node->max.y;
+    corners[0][2] = node->max.z;
+    corners[1][0] = node->max.x;
+    corners[1][1] = node->max.y;
+    corners[1][2] = node->max.z;
+    corners[2][0] = node->max.x;
+    corners[2][1] = node->max.y;
+    corners[2][2] = node->min.z;
+    corners[3][0] = node->min.x;
+    corners[3][1] = node->max.y;
+    corners[3][2] = node->min.z;
+    corners[4][0] = node->min.x;
+    corners[4][1] = node->min.y;
+    corners[4][2] = node->max.z;
+    corners[5][0] = node->max.x;
+    corners[5][1] = node->min.y;
+    corners[5][2] = node->max.z;
+    corners[6][0] = node->max.x;
+    corners[6][1] = node->min.y;
+    corners[6][2] = node->min.z;
+    corners[7][0] = node->min.x;
+    corners[7][1] = node->min.y;
+    corners[7][2] = node->min.z;
     for (i = 0; i < 8; i++) {
         s32 code = ComputePointPlaneOutcode(corners[i], planeCount, planes);
 
@@ -504,13 +504,13 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * Sets GQR6, then culls the octree. The asm block names r7 for the scratch
  * value, as retail does.
  */
-void fn_800C98C0(OctreeNode *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
+void fn_800C98C0(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     asm {
         lis r7, 0x0e07
         addi r0, r7, 0x0e07
         mtspr GQR6, r0
     }
-    CullOctreeMeshFaces(root, planeCount, planes, out);
+    CullOctreeMeshFaces(&root->node, planeCount, planes, out);
 }
 
 /**
@@ -523,7 +523,7 @@ void fn_800C98C0(OctreeNode *root, s32 planeCount, Plane *planes, IndexedElement
  * plane and kind in `root` and returns the cached plane, or NULL if no
  * face qualified; `*outDist`, if given, receives the signed distance.
  */
-void *fn_800C98EC(OctreeNode *root, OctreeNode *leaves, void *point, f32 *outDist) {
+void *fn_800C98EC(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
     OctreeNode *node = leaves;
     f32 best = 3.4028235e+38f;
 
@@ -660,13 +660,13 @@ OctreeFace *fn_800C99F0(OctreeNode *leaf, Vec *point, f32 *outDist) {
  * @note Size: 0x70
  * @note Match: 100.00% (fuzzy)
  *
- * AABB overlap test: `box` is 6 floats (min.xyz, max.xyz). Inline, so
+ * AABB overlap test: `box` is a {min, max} pair. Inline, so
  * CollectGroundProbeLeavesInBox inlines it and MWCC emits the out-of-line
  * copy, which the walker's deepest inlined level calls, right after it.
  */
-inline BOOL CheckAabbOverlap(f32 *box, f32 *otherMin, f32 *otherMax) {
-    if (box[0] > otherMax[0] || box[1] > otherMax[1] || box[2] > otherMax[2] || box[3] < otherMin[0] ||
-        box[4] < otherMin[1] || box[5] < otherMin[2]) {
+inline BOOL CheckAabbOverlap(Vec *box, Vec *otherMin, Vec *otherMax) {
+    if (box[0].x > otherMax->x || box[0].y > otherMax->y || box[0].z > otherMax->z || box[1].x < otherMin->x ||
+        box[1].y < otherMin->y || box[1].z < otherMin->z) {
         return FALSE;
     }
     return TRUE;
@@ -686,7 +686,7 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
 
     for (i = 0; i < 8; i++) {
         child = node->children[i];
-        if (child != NULL && CheckAabbOverlap((f32 *) box, child->extentMin, child->extentMax)) {
+        if (child != NULL && CheckAabbOverlap(box, &child->min, &child->max)) {
             if (child->isLeaf != 0) {
                 child->next = *listHead;
                 *listHead = child;
@@ -705,7 +705,7 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
  * Returns the list of leaves below `root` overlapping the box spanned by
  * the two points `ptA` and `ptB`, in either order.
  */
-OctreeNode *fn_800CA24C(OctreeNode *root, Vec *ptA, Vec *ptB) {
+OctreeNode *fn_800CA24C(OctreeRoot *root, Vec *ptA, Vec *ptB) {
     Vec box[2];
     Vec *min = &box[0];
     Vec *max = &box[1];
@@ -725,7 +725,7 @@ OctreeNode *fn_800CA24C(OctreeNode *root, Vec *ptA, Vec *ptB) {
         min->z = ptB->z;
         max->z = ptA->z;
     }
-    CollectGroundProbeLeavesInBox(root, box, &list);
+    CollectGroundProbeLeavesInBox(&root->node, box, &list);
     return list;
 }
 
@@ -854,7 +854,7 @@ OctreeFace *fn_800CA310(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
  * plane and kind in `root` and storing the hit point in `*outHit`;
  * otherwise 0.
  */
-s32 fn_800CAEE0(OctreeNode *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
+s32 fn_800CAEE0(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
     OctreeNode *node = leaves;
     Vec delta;
 
@@ -901,8 +901,8 @@ s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out) {
     for (i = 0; i < 8; i++) {
         OctreeNode *child = node->children[i];
 
-        if (child != NULL && point->x >= child->extentMin[0] && point->x <= child->extentMax[0] &&
-            point->z >= child->extentMin[2] && point->z <= child->extentMax[2] &&
+        if (child != NULL && point->x >= child->min.x && point->x <= child->max.x &&
+            point->z >= child->min.z && point->z <= child->max.z &&
             FindNearestOctreeNode(child, point, &tmp) && fabsf(tmp.dist - point->y) < fabsf(out->dist - point->y)) {
             found = 1;
             *out = tmp;
@@ -1021,7 +1021,7 @@ s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
  * success, stores that height in `*outVal`, caches the plane and kind in
  * `root` and returns 1; otherwise returns 0.
  */
-s32 fn_800CB750(OctreeNode *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
+s32 fn_800CB750(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
     OctreeNode *node = leaves;
     FoundNodeResult winner;
     s32 found = 0;
@@ -1063,12 +1063,12 @@ s32 fn_800CB750(OctreeNode *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
  * success, copies it into the shared `lbl_80269940` plane, caches its kind
  * in `root` and returns that plane; returns NULL on failure.
  */
-void *FindNearestNodeAndCacheResult(OctreeNode *root, void *point) {
+void *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
     FoundNodeResult out;
 
     out.dist = -3.4028235e+38f;
 
-    if (FindNearestOctreeNode(root, point, &out) != 0) {
+    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
         Plane *found = out.found;
 
         lbl_80269940.normal.x = found->normal.x;
@@ -1090,12 +1090,12 @@ void *FindNearestNodeAndCacheResult(OctreeNode *root, void *point) {
  * success, stores its height at `point` in `*outDist`, caches the plane
  * and kind in `root` and returns 1; returns 0 on failure.
  */
-s32 FindNearestNodeAndStoreResult(OctreeNode *root, void *point, f32 *outDist) {
+s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
     FoundNodeResult out;
 
     out.dist = -3.4028235e+38f;
 
-    if (FindNearestOctreeNode(root, point, &out) != 0) {
+    if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
         *outDist = out.dist;
         root->cachedPlane.normal.x = out.found->normal.x;
         root->cachedPlane.normal.y = out.found->normal.y;

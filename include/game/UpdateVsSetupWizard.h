@@ -154,7 +154,7 @@
  * than jumping directly to gameplay - so CHARACTER_SELECT's own confirmed
  * "done picking, continue" edge into LOGO (1) most plausibly ALSO continues
  * on to HOLE_PREVIEW via LOGO's own already-documented
- * `lbl_8029C070`/`lbl_8029C090` dispatch, exactly like the
+ * `g_pendingStageIndex`/`g_pendingPlayMode` dispatch, exactly like the
  * Champion/Stroke-Play/tutorial paths do - but that specific
  * LOGO-router-continuation step for THIS entry path has not been separately
  * traced. Also newly confirmed by decompiling CharacterSelectPickPhase:

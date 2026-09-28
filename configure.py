@@ -713,6 +713,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80134BC4.c"),
             Object(NonMatching, "game/MessageStrings.c"),  # g_sysMessageStringTable: real EN/JP/ES/FR/DE/IT localized strings extracted from build/orig_main.dol; now the real 0x25C size (wrapped in a MessageStringTable struct with a trailing u32 pad - the extra word is genuinely part of this symbol's own span, confirmed via the immediately-following lbl_8016A5F8 symbol in symbols.txt). Remaining diffs are all pooled-string relocation-name gaps (lbl_XXXXXXXX vs anonymous @N), not a size/shape issue. (This file's .data triggers the benign "Alignment expected 8" SPLIT warning - see file-top note.)
             Object(Matching, "game/sweep_data/sweep_data_8016A5F8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8016B678.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016F3C0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_801733B0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80183BB8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -835,12 +836,13 @@ config.libs = [
             Object(Matching, "game/AppendTimedEventCluster_80060DE8.c"),
             Object(Matching, "game/fn_80060EC8.c"),
             Object(Matching, "game/fn_80060EFC.c"),
+            Object(NonMatching, "game/DrawBillboardNumber.c"),
             Object(Matching, "game/DrawBillboardNode.c"),
             Object(NonMatching, "game/fn_80062300.c"),  # fn_80062300 (0x80062300, size 0x50): calls SetChannelMtx(6, lbl_80263D50), marks bit 0 of the shared render-state global's own unk6EB pending-copy bitmask, calls SetTexCoordGenValue(0, 0x1e), always returns 1. Was previously unclaimed - TRUE 0 diff confirmed, no real caller found via static analysis. NOT contiguous with game/UpdateRotatingTexMatrix.c. Also lands fn_80062350 (0x80062350, size 0x110, address-contiguous right after) - previously unclaimed, called from game/CompareAndTriggerHeight.c and game/fn_8003E43C.c (both fixed from a stale void(void) header to the real void*-arg s32-returning signature): a real, complex actor "height trigger" state-transition function involving g_levelData->0x77b, g_scene->eventRecords/fn_80134D70 dispatch, and PlaySfxAtPositionB. 17/69-instruction, 4-byte-size residual - flipped this whole file to NonMatching for that one function; fn_80062300 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/UpdateRotatingTexMatrix.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x25.c"),
-            Object(Matching, "game/DrawTimedShapeNode.c"),
+            Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
             Object(NonMatching, "game/LayoutGlyphCells.c"),
             Object(NonMatching, "game/Mtx44Mtx33Convert.c"),  # Mtx44ToMtx33 (was fn_80069B20) + Mtx33ToMtx44Alt (was fn_80069B6C): a real address-contiguous inverse pair (0x80069B20-0x80069BDC) found while chasing game/ShopMenuGrid.c's own undecompiled callees. Mtx44ToMtx33 extracts a rotation-only 3x3 submatrix from a row-major Mtx44 (drops each row's w column + the whole 4th row); Mtx33ToMtx44Alt does the inverse, padding with the standard affine identity row/columns ([0,0,0,1], confirmed via direct .sdata2 byte read at lbl_8029DE80/lbl_8029DE84). "Alt" because game/Mtx33ToMtx44.c already owns the plain `Mtx33ToMtx44` name for a genuinely different real function at 0x80042724 (same logical operation, different address/constants - a real link-error-caught name collision, not a duplicate). Both confirmed via direct disasm to be plain lwz/stw word copies (no float instructions), reproduced here via M2C_FIELD u32 casts to match. NonMatching first-cut (logic/field-offsets confirmed, exact -O4 instruction scheduling not yet chased).
@@ -1372,14 +1374,14 @@ config.libs = [
             Object(Matching, "game/EvaluatePackedCurve.c"),
             Object(NonMatching, "game/DrawMultilineText.c"),
             Object(Matching, "game/SceneLight.c"),
-            Object(NonMatching, "game/DrawWeightBlendedColorAttributes.c"),  # fn_800A63DC: real address 0x800A63DC, size 0xB2C. Registers `weightCount` weight-index arrays (GX_ARRAY 9/0xA/0xB) over ctx->0x2D4's own sub-arrays, then draws a triangle batch (ctx[node]->0x54 count, ctx[node*4]->0x94 records) then a quad batch (ctx[node]->0x194 count, ctx[node*4]->0x1D4 records) of per-vertex u8 color attributes straight to the WGPIPE - same real render-slot weight-blend family as game/fn_8005435C.c, but u8 color fields instead of u16 matrix indices, and a 2-vs-3-fixed-copy real branch-duplicated code path selected by `extraColor` (arg3). NonMatching, first cut - every field offset/loop shape confirmed against build/GKREB2/asm/auto_01_800A63DC_text.s.
+            Object(NonMatching, "game/DrawOctreeNodeSlot.c"),  # register allocation
             Object(Matching, "game/CollectLeafNodesRecursive.c"),
             Object(NonMatching, "game/CollectOctreeLeavesInFrustum.c"),
-            Object(NonMatching, "game/PrecomputeWeightBlendSlots.c"),  # fn_800A8390: real address 0x800A8390, size 0xAD4. Real setup/precompute pass for the SAME render-slot weight-blend struct game/fn_800A63DC.c draws from - builds a 64-bit "which weight slots are used" bitmask by walking the triangle/quad source records, compacts a per-vertex use-count array into a dense slot index, computes an AABB over used vertices, then for each of the 64 possible weight slots allocates+fills its own triangle/quad weight records. Fixed a real __shl2i (64-bit variable-shift helper) dead-argument m2c artifact (real call is just `1ULL << weightIndex`, not 4 arguments). NonMatching, first cut - every field offset/loop shape matches m2c's own clean (zero-M2C_ERROR) translation; calls out to 2 not-yet-decompiled siblings (fn_8012F47C, fn_800A8E64) as real-signature externs.
-            Object(Matching, "game/BuildOctree.c"),
+            Object(NonMatching, "game/BuildOctreeRenderNode.c"),  # register numbering
+            Object(NonMatching, "game/BuildOctree.c"),
             Object(Matching, "game/fn_800AA430.c"),
-            Object(Matching, "game/FreeRenderSlotWeightBlendData.c"),
-            Object(Matching, "game/AllocAndInitAabbObject.c"),
+            Object(NonMatching, "game/FreeOctreeRoot.c"),
+            Object(Matching, "game/AllocOctreeRoot.c"),
         ],
     },
     {

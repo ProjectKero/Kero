@@ -18,6 +18,7 @@
 #define SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER 0x40 /* skinned: AllocShapeVertexBuffer reserves a 0x14-byte entry per vertex */
 #define SHAPE_PRIMITIVE_SEPARATE_UVS 0x80 /* texture coordinates follow the vertices as `uvCount` rows of
                                            * `uvSetCount` s16 pairs instead of trailing each vertex */
+#define SHAPE_PRIMITIVE_FACE_KINDS 0x200 /* each face's vertex indices are followed by a u16 kind */
 #define SHAPE_PRIMITIVE_FADED 0x800 /* hides the view's focus node, so drawn depth-sorted (see-through) */
 #define SHAPE_PRIMITIVE_REFLECTION_CENTERED 0x1000 /* DrawShapePrimitive centers the reflection texgen on its bounding box */
 #define SHAPE_PRIMITIVE_HIDDEN 0x2000 /* not drawn */

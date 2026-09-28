@@ -22,7 +22,7 @@ void *GetIndexedElement(IndexedElementArray *array, u32 index);
 void FreeIndexedElementArray(IndexedElementArray *array);
 IndexedElementArray *CreateIndexedElementArray(u32 stride, u32 initialCapacity, u32 growBy);
 
-static inline u8 *GetIndexedElementData(IndexedElementArray *array) {
+static inline void *GetIndexedElementData(IndexedElementArray *array) {
     return array->data;
 }
 

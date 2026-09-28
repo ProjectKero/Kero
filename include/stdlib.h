@@ -23,4 +23,13 @@ void qsort(void* table_base, size_t num_members, size_t member_size, _compare_fu
  * is signed. */
 size_t wcstombs(char* s, const wchar_t* pwcs, size_t n);
 
+#ifdef __MWERKS__
+#define abs(x) __abs(x)
+#else
+static inline int abs(int x) {
+    int mask = x >> 31;
+    return (x + mask) ^ mask;
+}
+#endif
+
 #endif

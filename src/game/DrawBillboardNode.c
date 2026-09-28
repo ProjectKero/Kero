@@ -5,6 +5,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DrawBillboardNode.h"
+#include "game/DrawBillboardNumber.h"
 #include "game/GameState.h"
 #include "game/MtxRowConcat.h"
 #include "game/PsVec.h"
@@ -28,7 +29,7 @@ extern const f32 kExtraDataField0x2CZero; /* 0.0f */
  * sorting by the view depth of its box centre, then loads a model matrix
  * that keeps the view's rotation undone (so the node faces the camera),
  * scaled by the node's scale and placed at its position, and draws the
- * node's extra data through fn_80061338.
+ * node's extra data through DrawBillboardNumber.
  */
 void DrawBillboardNode(SceneView *view, CollisionNode *node, ShapeTable *table) {
     ShapePrimitive *prim = &table->entries[node->shapeIndex].shape->firstPrimitive;
@@ -60,7 +61,7 @@ void DrawBillboardNode(SceneView *view, CollisionNode *node, ShapeTable *table) 
         mtx.m[3][1] = node->pos.y;
         mtx.m[3][2] = node->pos.z;
         SetChannelMtxMirrored(0, mtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
-        fn_80061338(((Actor *) node)->extraData);
+        DrawBillboardNumber(((Actor *) node)->extraData);
         SetRenderOption(RENDER_OPTION_0x8F, 0);
         break;
     }

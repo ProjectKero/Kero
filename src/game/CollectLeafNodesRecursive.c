@@ -4,19 +4,20 @@
 /**
  * @note Address: 0x800A6F08
  * @note Size: 0x7F4
+ * @note Match: 100.00% (fuzzy)
  *
  * Links every leaf at or below `node` onto `*listHead` and returns the OR of
  * their masks. A leaf `node` returns its full mask; below that only the low
  * word is accumulated. MWCC inlines the recursion one level, so retail's body
  * checks all 64 grandchildren directly.
  */
-u64 CollectLeafNodesRecursive(RenderOctreeNode *node, RenderOctreeNode **listHead) {
+u64 CollectLeafNodesRecursive(OctreeNode *node, OctreeNode **listHead) {
     u32 mask;
 
-    if (node->isLeaf != 0) {
+    if (node->isRenderLeaf != 0) {
         node->next = *listHead;
         *listHead = node;
-        return node->mask;
+        return node->slotMask;
     }
     mask = 0;
     if (node->children[0] != NULL) {

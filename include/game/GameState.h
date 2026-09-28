@@ -297,7 +297,7 @@ typedef enum GameStateIndex {
                                        * claims now has a concrete mechanism in the decompiled code (see below).
                                        *
                                        * REAL TRIGGER MECHANISM (2026-09-10, was previously unresolved - see the
-                                       * now-corrected game/FrontEndPhases.c top comment): `lbl_8029C090` (the
+                                       * now-corrected game/FrontEndPhases.c top comment): `g_pendingPlayMode` (the
                                        * byte game/LogoState.c's own router switches on to pick this state vs
                                        * GAME_STATE_CHAMPION/GAME_STATE_STROKE_PLAY) is set to 1 in EXACTLY ONE
                                        * place in the whole game - `StartNewGameSetup` (game/NewGameSetup.c). That
@@ -565,7 +565,7 @@ typedef enum GameStateIndex {
                                        * attract-mode auto-start entry point documented above) again from INSIDE
                                        * this state, and on failure directly sets the
                                        * real global transition bits (`g_gameStateFlags |= 0x1000`,
-                                       * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `lbl_8029C070 = 0`) to bail
+                                       * `g_nextGameStateIndex = GAME_STATE_FRONT_END`, `g_pendingStageIndex = 0`) to bail
                                        * back to the loading screen - i.e. this is the mechanism that lets the
                                        * "quick look at your course" scene auto-cycle to another random preview
                                        * (or bail out) entirely on its own, with no player input, reinforcing
@@ -594,12 +594,12 @@ typedef enum GameStateIndex {
                                        * correct, not "Match Play" - real, strong evidence this is a deliberately
                                        * selectable alternate mode, not misassigned/cut content:
                                        * game/LogoState.c's own real `UpdateLogoState` explicitly
-                                       * `switch`es on `lbl_8029C090` (0 = Champion, 1 = Attract Mode, 2 = Stroke
+                                       * `switch`es on `g_pendingPlayMode` (0 = Champion, 1 = Attract Mode, 2 = Stroke
                                        * Play) to pick `g_nextGameStateIndex`, and
                                        * game/ActorEventHandlerCluster_8002A358.c's own already-decompiled
                                        * `fn_8002A3EC` (a real `g_actorEventOpcodeTable` entry, i.e. genuine
                                        * scripted in-game trigger content, not test/debug code) explicitly sets
-                                       * `lbl_8029C090 = (lbl_8029C156 != 0) ? 2 : 0` - choosing between starting a
+                                       * `g_pendingPlayMode = (lbl_8029C156 != 0) ? 2 : 0` - choosing between starting a
                                        * Champion run or a Stroke Play run via one parameter. This is a single
                                        * binary mode selector (Champion vs Stroke Play), not anything requiring a
                                        * 2-player-only comparison - which is one real piece of evidence against

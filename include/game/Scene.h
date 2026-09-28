@@ -186,7 +186,7 @@ typedef struct Scene {
      * game/SetupBallisticPowerTurnState.c); also directly dereferences its own +0x370
      * field in a couple of these. Set by game/fn_800AD458.c (the per-
      * course/state actor-data loader) to a newly-built "owner" node
-     * (AllocAndInitAabbObject()) covering every type-3 pool node from the root Actor
+     * (AllocOctreeRoot()) covering every type-3 pool node from the root Actor
      * list, or NULL if the course has none / `arg2` was 0 - real
      * struct/name still unconfirmed beyond that. */
     void *field0x1C;
