@@ -15,7 +15,7 @@ u32 MTRandom(void);
 /* Same generator, masked to [0, 0x7FFF] (was fn_8014126C, ~71 call sites
  * project-wide) - matches the classic RAND_MAX=0x7FFF convention. Shares
  * state with MTRandom: calling either one advances the same sequence. */
-u32 MTRandomSmall(void);
+s32 MTRandomSmall(void);
 
 /* Real explicit seed-setter (was fn_80141634) - called exactly once, from
  * MainLoop.c, with a hardcoded literal seed. Not time-randomized by

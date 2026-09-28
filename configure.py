@@ -793,7 +793,6 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_2.c"),
             Object(Matching, "game/ActorCounterByte0x1E_1.c"),
             Object(Matching, "game/WorldHubPauseMenu.c"),
-            Object(Matching, "game/GetGlobalStateField.c"),
             Object(NonMatching, "game/WorldHubScene.c"),  # register allocation
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/fn_8004C2B4.c"),
@@ -1339,7 +1338,7 @@ config.libs = [
             Object(NonMatching, "game/CharacterSelectState.c"),    # CharacterSelectConfirmPhase/CharacterSelectPickPhase/UpdateCharacterSelectState/ExitCharacterSelectState/InitCharacterSelectState (0x80084260/0x80084370/0x80084990/0x80084DB4/0x80084E30, contiguous) - GAME_STATE_CHARACTER_SELECT (14)'s real init/update/exit plus both of lbl_8029BD58's phase handlers, first-time decompile via m2c + disasm cross-check. Confirmed via real code to be Champion mode's own single-player character-selection screen, a SEPARATE implementation from VS Mode's own "SELECT A CHARACTER AND FROG" (game/UpdateVsArenaSetupState.c) - different struct shape/size and a different state-machine mechanism (a real 2-entry function-pointer phase table, lbl_8029BD58, dispatching to CharacterSelectPickPhase/CharacterSelectConfirmPhase, vs VS's own inline cursor/exclusion-bitmask switch). Decompiling the phase handlers also confirmed the exact GAME_STATE_LOGO transition site (include/game/UpdateVsSetupWizard.h's own top comment) is CharacterSelectConfirmPhase, and revealed "selectedIndex" doubles as a course-group selector (0-4) matching game/ResultsStateExit.c's own 5-group course layout - this screen picks both a character AND (implicitly) which course group to play. See include/game/CharacterSelectState.h for the full struct writeup. Real logic/call-shape/field-offsets cross-checked against disasm; NOT yet byte-tuned against retail (honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c).
             Object(NonMatching, "game/fn_80085054.c"),  # 14/31 real word diffs, add-then-displacement vs offset-then-indexed register-tiebreak - see file's own doc comment for what was tried.
             Object(Matching, "game/fn_800851B8.c"),
-            Object(Matching, "game/CompareLevelTransitionParamRecords.c"),
+            Object(NonMatching, "game/CompareLevelTransitionParamRecords.c"),
             Object(NonMatching, "game/CreateActorRingShapeRecord.c"),  # fn_800854B0 (0x800854B0, size 0x4D0), 79.54% fuzzy: first-time decompile of a previously fully-unclaimed gap. Builds a 0x45C-byte "shape" record (fixed AABB-ish box, texId/scale, a 32-vertex 4-ring/8-point circular fan with radial UV, 2 trailing index tables) and appends it to g_scene->shapeTable via game/AppendTableEntry8.c - see file's own top comment for the full writeup.
             Object(Matching, "game/GetActorExtraDataShortField0x2E.c"),
             Object(Matching, "game/fn_8008645C.c"),

@@ -503,11 +503,8 @@ game/ActorCounterByte0x1E_1.c:
 game/WorldHubPauseMenu.c:
 	.text       start:0x80043A74 end:0x80043D4C
 
-game/GetGlobalStateField.c:
-	.text       start:0x80043D4C end:0x80043EB4
-
 game/WorldHubScene.c:
-	.text       start:0x80043EB4 end:0x80044F3C
+	.text       start:0x80043D4C end:0x800451CC
 
 game/sweep/sweep_800451CC.c:
 	.text       start:0x800451CC end:0x800451D4
@@ -1198,7 +1195,7 @@ game/fn_80085054.c:
 	.text       start:0x80085054 end:0x800850D0
 
 game/CompareLevelTransitionParamRecords.c:
-	.text       start:0x800850D0 end:0x800850E0
+	.text       start:0x800850D0 end:0x800851B8
 
 game/fn_800851B8.c:
 	.text       start:0x800851B8 end:0x800851E0

@@ -222,7 +222,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         }
 
         if (item->randTimerA == 0) {
-            s32 roll = (s32) MTRandomSmall();
+            s32 roll = MTRandomSmall();
             s32 phaseRoll;
 
             item->randTimerA = (u16) (roll % 240 + 0xB4);
@@ -233,21 +233,21 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
              * single shared roll based on a misreading, re-corrected back
              * to the real 2-call shape). Same 2-independent-rolls pattern
              * as randTimerB/randPhaseB below. */
-            phaseRoll = (s32) MTRandomSmall();
+            phaseRoll = MTRandomSmall();
             item->randPhaseA = (s8) (phaseRoll % 3);
         } else {
             item->randTimerA -= 1;
         }
 
         if (item->randTimerB == 0) {
-            s32 roll = (s32) MTRandomSmall();
+            s32 roll = MTRandomSmall();
             s32 phaseRoll;
 
             item->randTimerB = (u16) (roll % 240 + 0xB4);
             /* 2nd independent MTRandomSmall() for randPhaseB, reduced via
              * `& 1` (not `% 2`) - matches retail's real
              * `clrlwi r0, r3, 31`. */
-            phaseRoll = (s32) MTRandomSmall();
+            phaseRoll = MTRandomSmall();
             item->randPhaseB = (s8) (phaseRoll & 1);
         } else {
             item->randTimerB -= 1;

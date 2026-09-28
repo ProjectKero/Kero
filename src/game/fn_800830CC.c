@@ -16,11 +16,11 @@ extern u8 lbl_8016D8C8[0x18]; /* same shared blob as game/SetSharedFloatField0x8
  */
 void fn_800830CC(s32 a) {
     if (a == -1) {
-        lbl_8016D8C8[0] = (u8) ((s32) MTRandomSmall() % 4);
+        lbl_8016D8C8[0] = (u8) (MTRandomSmall() % 4);
     } else if (a == -2) {
-        lbl_8016D8C8[0] = (u8) (((s32) MTRandomSmall() % 4) + 4);
+        lbl_8016D8C8[0] = (u8) ((MTRandomSmall() % 4) + 4);
     } else if (a == -3) {
-        lbl_8016D8C8[0] = (u8) ((s32) MTRandomSmall() % 8);
+        lbl_8016D8C8[0] = (u8) (MTRandomSmall() % 8);
     } else {
         lbl_8016D8C8[0] = (u8) a;
     }

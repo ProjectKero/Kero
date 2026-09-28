@@ -13,7 +13,7 @@
  * holds the roll, or -1 if none does.
  */
 s32 RollWeightedTable(s32 table) {
-    s32 rand = (s32) MTRandomSmall();
+    s32 rand = MTRandomSmall();
     s32 roll = rand % 100;
     WeightedRollTable *t = &g_weightedRollTables.tables[table];
     s32 i;

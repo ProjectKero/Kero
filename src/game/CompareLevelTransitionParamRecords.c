@@ -1,4 +1,7 @@
 #include <dolphin/types.h>
+#include "game/LevelTransitionParams.h"
+#include "game/SaveSlotState.h"
+#include "game/WorldHubCourse.h"
 
 /**
  * @note Address: 0x800850D0
@@ -12,4 +15,49 @@
  */
 s32 CompareLevelTransitionParamRecords(const void *elem1, const void *elem2) {
     return *(s32 *) ((u8 *) elem1 + 0xC) - *(s32 *) ((u8 *) elem2 + 0xC);
+}
+
+/**
+ * @note Address: 0x800850E0
+ * @note Size: 0xD8
+ *
+ * Sets up the level transition for hole `hole` of Champion mode course
+ * `course`: Scooter as player 0 carrying `score`, and the course's rival
+ * as player 1 with the hole's rules. The stage comes from g_activeCourse.
+ * A course without a rival leaves exitReason 0.
+ *
+ * NonMatching: register numbering only.
+ */
+void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score) {
+    LevelTransitionParams *params = &g_levelTransitionParams;
+    u8 variant;
+    u8 rival;
+
+    params->exitReason = 1;
+    params->courseIndex = g_activeCourse->holes[hole].stage;
+    params->playerCount = 1;
+    params->players[0].id = 0;
+    params->players[0].field2 = 0;
+    variant = g_currentSaveSlot->unk6;
+    if (variant != 0) {
+        params->players[0].field2 = variant - 1;
+    }
+    params->players[0].score = score;
+    params->players[0].unk1 = 0;
+    params->players[0].unk9 = 0;
+    params->players[0].field8 = 0;
+    params->players[0].fieldA = g_currentSaveSlot->controllerType;
+    rival = course->characterId;
+    if (rival != 0) {
+        params->playerCount = 2;
+        params->players[1].id = rival;
+        params->players[1].field2 = lbl_801693E0[rival];
+        params->players[1].unk1 = 0;
+        params->players[1].unk9 = 0;
+        params->players[1].field8 = -1;
+        params->mode0 = lbl_80169560[course->holes[hole].mode][0];
+        params->mode1 = lbl_80169560[course->holes[hole].mode][1];
+        return;
+    }
+    params->exitReason = 0;
 }

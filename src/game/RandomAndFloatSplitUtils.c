@@ -126,7 +126,7 @@ f32 MTRandomFloat(void) {
  *
  * A random number in [0, 0x7FFF].
  */
-u32 MTRandomSmall(void) {
+s32 MTRandomSmall(void) {
     u32 y;
 
     if (--g_mtState.left < 0) {

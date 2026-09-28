@@ -583,9 +583,9 @@ void PickAttractModeKinds(void) {
             level[0x2CE] = (level[0x2CF] + 1) % 3;
         }
     } else {
-        level[0x2CE] = (s32) MTRandomSmall() % 3;
+        level[0x2CE] = MTRandomSmall() % 3;
         do {
-            level[0x2CF] = (s32) MTRandomSmall() % 3;
+            level[0x2CF] = MTRandomSmall() % 3;
         } while (level[0x2CE] == level[0x2CF]);
     }
 

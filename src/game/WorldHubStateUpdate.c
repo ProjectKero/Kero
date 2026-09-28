@@ -44,7 +44,7 @@ static WorldHubSubstepFn sWorldHubSubsteps[12] = {
     UpdateCourseSelectSelection,
     fn_800451CC,
     UpdateWorldHubMovie,
-    fn_80044F3C,
+    StartChampionCourse,
     UpdateWorldHubUnlockNotices,
 };
 

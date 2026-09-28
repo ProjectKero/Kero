@@ -32,4 +32,6 @@ extern WorldHubCourse g_generatedCourse;
 /* The course being played, or NULL. */
 extern WorldHubCourse *g_activeCourse;
 
+void SetupChampionCourseHole(WorldHubCourse *course, s32 hole, s32 score);
+
 #endif

@@ -231,4 +231,8 @@ extern LevelTransitionParams g_levelTransitionParams;
  * random 0-5 roll in character select and by fn_80085054. */
 extern u8 lbl_80169560[6][2];
 
+/* Per character (characterId): the rival's LevelTransitionPlayer.field2 in
+ * a Champion mode course (SetupChampionCourseHole). */
+extern u8 lbl_801693E0[20];
+
 #endif

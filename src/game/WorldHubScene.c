@@ -45,8 +45,20 @@
 #include "game/PadTriggerPopup.h"
 #include "game/PlayUISound.h"
 #include "game/macros.h"
+#include "game/MTRandom.h"
+#include "game/WorldHubCourse.h"
+#include "game/LevelTransitionParams.h"
+#include "game/GameState.h"
 #include "game/Movie.h"
 #include "game/HeapFreeThunk.h"
+#include "thp/THPPlayer.h"
+#include "game/GetGlobalStateField.h"
+#include "game/sweep_80043D68.h"
+#include "game/CreateTextWindow.h"
+#include "game/SetTextWindowBuffer.h"
+#include "game/fn_800482D4.h"
+#include "game/AmbientSoundChannel.h"
+#include "game/fn_800478EC.h"
 
 extern const f32 lbl_8029D384; /* 1.0f */
 extern const f32 lbl_8029D390; /* 0.0f */
@@ -73,6 +85,66 @@ extern const f32 lbl_8029D3D8; /* 2.0f */
  * WORLD_HUB_PLANET_SLOT + world. */
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
+
+/**
+ * @note Address: 0x80043D4C
+ * @note Size: 0x1C
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Returns g_selectScreenState's own +0x1C field if g_selectScreenState is non-NULL, else
+ * NULL. Sole caller is CheckObjectTrigger (game/ObjectTriggerCheck.c),
+ * which uses the result as a target object pointer when g_gameStateIndex is
+ * GAME_STATE_WORLD_HUB (3).
+ */
+void *GetGlobalStateField(void) {
+    if (g_selectScreenState.courseSelect != NULL) {
+        return g_selectScreenState.courseSelect->field0x1C;
+    }
+    return NULL;
+}
+
+/**
+ * @note Address: 0x80043D68
+ * @note Size: 0x14C
+ * @note Match: 100% (fuzzy)
+ *
+ * Plays movie `movieIndex` (with its subtitles) on the world hub, which
+ * enters phase 9 to show it; does nothing if that movie slot is empty or
+ * the movie can't be opened. Reached from the actor-event opcode
+ * OpForwardActorInitValue3.
+ */
+void PlayWorldHubMovie(s32 movieIndex) {
+    WorldHubState *state = g_selectScreenState.courseSelect;
+    char **path;
+    Movie *movie;
+    TextWindowState *textWindow;
+
+    state->movie = NULL;
+    path = &g_moviePaths[movieIndex];
+    state->textWindow = NULL;
+    if (*path != NULL && (movie = CreateMovie()) != NULL) {
+        SetAmbientSoundChannel(0, 0);
+        SetMovieDrawRect(movie, 0, 0, 640, 480);
+        if (OpenMovie(movie, path, FALSE, FALSE)) {
+            THPPlayerSetVolume(movie->player, 100, 0);
+            PlayMovie(movie);
+            textWindow = CreateTextWindow(movieIndex, GetLanguage(), 0x18B, 0x280, 0x1A4, 0x280);
+            state->textWindow = textWindow;
+            if (textWindow != NULL) {
+                SetTextWindowBuffer(state->textWindow, 1);
+            }
+            state->movieIndex = movieIndex;
+            state->movie = movie;
+            state->prevPhase = state->phase;
+            state->phase = 9;
+            state->phaseEntered = 0;
+            fn_800482D4(state->field0x1CC, 0);
+            fn_800478EC(state->field0x1EC, 0);
+            return;
+        }
+        DestroyMovie(movie);
+    }
+}
 
 /**
  * @note Address: 0x80043EB4
@@ -530,5 +602,61 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
         }
         break;
     }
+    return -1;
+}
+
+/**
+ * @note Address: 0x80044F3C
+ * @note Size: 0x290
+ *
+ * World hub phase 10: starts the Champion mode course picked on the hub.
+ * The first time through (field0x14F clear) it makes the course active:
+ * g_worldHubCourses[field0x14E], or for -1 a generated course of four
+ * random holes on the planet the carousel faces. If the course has a
+ * rival intro cutscene it plays that first (phase 9 comes back here with
+ * field0x14F set); otherwise, or once it is over, it sets up the course's
+ * first hole and leaves for the level.
+ *
+ * NonMatching: register numbering only.
+ */
+s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
+    if (state->field0x14F == 0) {
+        if ((s8) state->field0x14E == -1) {
+            WorldHubCourse *course = &g_generatedCourse;
+            s32 usedMask;
+            s32 i;
+
+            course->characterId = state->field0x14D;
+            course->introMovie = -1;
+            course->requiredProgress = 0;
+            course->world = state->targetWorldIndex;
+            course->number = 0;
+            for (i = usedMask = 0; i < 4; i++) {
+                s32 draw;
+                s32 bit;
+
+                do {
+                    draw = MTRandomSmall() & 3;
+                    bit = 1 << draw;
+                } while (usedMask & bit);
+                usedMask |= bit;
+                course->holes[i].stage = draw + state->targetWorldIndex * 4 + 8;
+                course->holes[i].mode = MTRandomSmall() % 6;
+            }
+            g_activeCourse = course;
+        } else {
+            g_activeCourse = &g_worldHubCourses[(s8) state->field0x14E];
+        }
+        if (g_activeCourse->introMovie != -1) {
+            PlayWorldHubMovie(g_activeCourse->introMovie);
+            return -1;
+        }
+    }
+    memset(&g_levelTransitionParams, 0, sizeof(g_levelTransitionParams));
+    g_currentSaveSlot->courseHole = 0;
+    g_pendingStageIndex = g_activeCourse->holes[0].stage;
+    SetupChampionCourseHole(g_activeCourse, 0, 0);
+    g_nextGameStateIndex = GAME_STATE_LOGO;
+    g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
     return -1;
 }

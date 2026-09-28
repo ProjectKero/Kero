@@ -215,7 +215,7 @@ s32 fn_800451CC(WorldHubState *state, PadSlot *pad, f32 dt);
 
 /* Phases 9-11: the Champion mode cutscene, course start and unlock notices. */
 s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt);
-s32 fn_80044F3C(WorldHubState *state, PadSlot *pad, f32 dt);
+s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt);
 s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt);
 void ToggleFuvObject(WorldHubState *state, s32 id);
 
