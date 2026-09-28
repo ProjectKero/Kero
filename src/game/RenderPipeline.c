@@ -58,6 +58,7 @@ void fn_8012F710(Vec *src) {
 /**
  * @note Address: 0x8012F734
  * @note Size: 0xD58 (real ~975-instruction function)
+ * @note Match: 99.80% (fuzzy)
  *
  * The real "apply every pending GX state change" pass - called right
  * before actual draw calls throughout the message/UI rendering path.
@@ -70,7 +71,7 @@ void fn_8012F710(Vec *src) {
  *    GXSetProjection (the SAME bit RenderOptionCode 0x2F/DEPTH_BIAS ORs
  *    in - depth bias is implemented as part of the projection setup);
  *    bits 0x40-0x2000 -> GXLoadTexMtxImm over texMtx[] (GX_TEXMTX0-9);
- *    bit 0x10000 -> GXLoadTexMtxImm over dttMtx[] (GX_DTTMTX0-19) driven
+ *    bit 0x10000 -> GXLoadTexMtxImm over dttMtx[] (GX_PTTEXMTX0-19) driven
  *    by its own dttMtxDirtyMask; bit 0x20 -> viewport (jittered when
  *    renderMode.field_rendering is set).
  *  - indMtxDirtyMask -> GXSetIndTexMtx over indMtx[].
@@ -90,13 +91,21 @@ void fn_8012F710(Vec *src) {
  *  - vtxDescDirtyMask -> the vtxDescs[] table.
  *
  * Takes no arguments, confirmed via every real call site.
+ *
+ * Most loops keep their own block-scoped counter; `i` (texture matrices,
+ * texture objects, vertex formats) and `bits` (the texture-matrix bit, then
+ * pendingRenderFlags) are function-scope, which is what retail's register
+ * assignment shows.
+ *
+ * NonMatching: register allocation only (chanFlags and stageCount swap
+ * registers; orderMask and texObjMask differ).
  */
 void FlushChannelState(void) {
     u32 chanFlags;
     RenderState *rs = &g_renderState;
     s32 i;
-    u32 flags;
     u32 dirty;
+    u32 bits;
     AlignedMtx44 mtx;
 
     dirty = rs->dirtyChannelMask;
@@ -129,35 +138,33 @@ void FlushChannelState(void) {
             }
             dirty &= ~4;
         }
-        flags = dirty & 0x7FC0;
-        if (flags != 0) {
-            s32 mtxId = 0x1E; /* GX_TEXMTX0 */
+        {
+            u32 texMtxFlags = dirty & 0x7FC0;
 
-            dirty ^= flags;
-            for (i = 0; flags != 0 && i < 0xA; i++) {
-                u32 bit = 1 << (i + 6);
-
-                if (flags & bit) {
-                    TransposeMtx44(mtx.m, rs->texMtx[i]);
-                    GXLoadTexMtxImm(mtx.m, mtxId, 0);
-                    flags &= ~bit;
+            if (texMtxFlags != 0) {
+                dirty ^= texMtxFlags;
+                for (i = 0; texMtxFlags != 0 && i < 0xA; i++) {
+                    bits = 1 << (i + 6);
+                    if (texMtxFlags & bits) {
+                        TransposeMtx44(mtx.m, rs->texMtx[i]);
+                        GXLoadTexMtxImm(mtx.m, GX_TEXMTX0 + i * 3, 0);
+                        texMtxFlags &= ~bits;
+                    }
                 }
-                mtxId += 3;
             }
         }
         if (dirty & 0x10000) {
+            s32 dttIdx;
             u32 dttFlags = rs->dttMtxDirtyMask;
-            s32 mtxId = 0x40; /* GX_DTTMTX0 */
 
             dirty &= ~0x10000;
-            rs->dttMtxDirtyMask = 0;
-            for (i = 0; dttFlags != 0 && i < 0x14; i++) {
+            rs->dttMtxDirtyMask = dttIdx = 0;
+            for (; dttFlags != 0 && dttIdx < 0x14; dttIdx++) {
                 if (dttFlags & 1) {
-                    TransposeMtx44(mtx.m, rs->dttMtx[i]);
-                    GXLoadTexMtxImm(mtx.m, mtxId, 0);
+                    TransposeMtx44(mtx.m, rs->dttMtx[dttIdx]);
+                    GXLoadTexMtxImm(mtx.m, GX_PTTEXMTX0 + dttIdx * 3, 0);
                 }
                 dttFlags >>= 1U;
-                mtxId += 3;
             }
         }
         if (dirty & 0x20) {
@@ -174,15 +181,18 @@ void FlushChannelState(void) {
     }
 
     {
+        s32 mtxIdx;
         u32 indMtxFlags = rs->indMtxDirtyMask;
 
         if (indMtxFlags != 0) {
             IndTexMtxRecord *indMtx = rs->indMtx;
-            s32 mtxIdx = 1;
 
+            mtxIdx = 1;
             while (indMtxFlags != 0) {
                 if (indMtxFlags & 1) {
-                    GXSetIndTexMtx(mtxIdx, indMtx->mtx, indMtx->scaleExp);
+                    s32 scaleExp = indMtx->scaleExp;
+
+                    GXSetIndTexMtx(mtxIdx, indMtx->mtx, scaleExp);
                 }
                 if (mtxIdx & 3) {
                     indMtx += 1;
@@ -195,6 +205,8 @@ void FlushChannelState(void) {
     }
 
     if (rs->lightMaskDirty != 0) {
+        s32 light;
+        u32 bit;
         u32 appliedMask;
 
         if (rs->lightingEnabled != 0) {
@@ -205,11 +217,10 @@ void FlushChannelState(void) {
         if (appliedMask != rs->appliedLightMask) {
             rs->appliedLightMask = appliedMask;
             if (appliedMask != 0) {
-                u32 bit = 1;
-
-                for (i = 0; appliedMask != 0 && i < 8; i++) {
+                bit = 1;
+                for (light = 0; appliedMask != 0 && light < 8; light++) {
                     if (appliedMask & bit) {
-                        GXLoadLightObjImm(&rs->lights[i].obj, (GXLightID) bit);
+                        GXLoadLightObjImm(&rs->lights[light].obj, (GXLightID) bit);
                         appliedMask &= ~bit;
                     }
                     bit *= 2;
@@ -219,119 +230,122 @@ void FlushChannelState(void) {
         rs->lightMaskDirty = 0;
     }
 
-    flags = rs->pendingRenderFlags;
-    chanFlags = flags & 0xF0;
-    if (flags & 0xFFFFFF0F) {
-        if (flags & RENDER_DIRTY_Z_MODE) {
+    bits = rs->pendingRenderFlags;
+    chanFlags = bits & 0xF0;
+    if (bits & 0xFFFFFF0F) {
+        if (bits & RENDER_DIRTY_Z_MODE) {
             if (rs->zCompareEnable == 0) {
                 GXSetZMode(GX_FALSE, GX_ALWAYS, rs->zUpdateEnable);
             } else {
                 GXSetZMode(GX_TRUE, rs->zCompareFunc, rs->zUpdateEnable);
             }
         }
-        if (flags & RENDER_DIRTY_CULL_MODE) {
+        if (bits & RENDER_DIRTY_CULL_MODE) {
             GXSetCullMode(rs->cullModeValue);
         }
-        if (flags & RENDER_DIRTY_CLIP_MODE) {
+        if (bits & RENDER_DIRTY_CLIP_MODE) {
             GXSetClipMode(rs->clipModeValue);
         }
-        if (flags & RENDER_DIRTY_ALPHA_COMPARE) {
+        if (bits & RENDER_DIRTY_ALPHA_COMPARE) {
             if (rs->alphaCompareEnable != 0) {
                 GXSetAlphaCompare(rs->alphaCompareComp0, rs->alphaCompareRef0, rs->alphaCompareOp, rs->alphaCompareComp1, rs->alphaCompareRef1);
             } else {
                 GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
             }
         }
-        if (flags & RENDER_DIRTY_BLEND_MODE) {
+        if (bits & RENDER_DIRTY_BLEND_MODE) {
             if (rs->blendEnable == 0) {
                 GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_CLEAR);
             } else {
                 GXSetBlendMode(rs->blendType, rs->blendSrcFactor & 7, rs->blendDstFactor & 7, rs->blendLogicOp);
             }
         }
-        if (flags & RENDER_DIRTY_Z_COMP_LOC) {
+        if (bits & RENDER_DIRTY_Z_COMP_LOC) {
             GXSetZCompLoc(rs->zCompLoc);
         }
-        if (flags & RENDER_DIRTY_FOG) {
+        if (bits & RENDER_DIRTY_FOG) {
             if (rs->fogEnable != 0) {
                 GXSetFog(rs->fogType, rs->fogStartZ, rs->fogEndZ, rs->fogNearZ, rs->fogFarZ, *(GXColor *) &rs->fogColor);
             } else {
                 GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, *(GXColor *) &rs->fogColor);
             }
         }
-        if (flags & 0x1E00) {
-            if (flags & RENDER_DIRTY_TEV_COLOR0) {
+        if (bits & 0x1E00) {
+            if (bits & RENDER_DIRTY_TEV_COLOR0) {
                 GXSetTevColor(GX_TEVREG0, rs->tevColorCache[0]);
             }
-            if (flags & (RENDER_DIRTY_TEV_COLOR0 << 1)) {
+            if (bits & (RENDER_DIRTY_TEV_COLOR0 << 1)) {
                 GXSetTevColor(GX_TEVREG1, rs->tevColorCache[1]);
             }
-            if (flags & (RENDER_DIRTY_TEV_COLOR0 << 2)) {
+            if (bits & (RENDER_DIRTY_TEV_COLOR0 << 2)) {
                 GXSetTevColor(GX_TEVREG2, rs->tevColorCache[2]);
             }
-            if (flags & (RENDER_DIRTY_TEV_COLOR0 << 3)) {
+            if (bits & (RENDER_DIRTY_TEV_COLOR0 << 3)) {
                 GXSetTevColor(GX_TEVPREV, rs->tevColorCache[3]);
             }
         }
-        if (flags & 0x1E000) {
-            if (flags & RENDER_DIRTY_TEV_KCOLOR0) {
+        if (bits & 0x1E000) {
+            if (bits & RENDER_DIRTY_TEV_KCOLOR0) {
                 GXSetTevKColor(GX_KCOLOR0, rs->tevKColorCache[0]);
             }
-            if (flags & (RENDER_DIRTY_TEV_KCOLOR0 << 1)) {
+            if (bits & (RENDER_DIRTY_TEV_KCOLOR0 << 1)) {
                 GXSetTevKColor(GX_KCOLOR1, rs->tevKColorCache[1]);
             }
-            if (flags & (RENDER_DIRTY_TEV_KCOLOR0 << 2)) {
+            if (bits & (RENDER_DIRTY_TEV_KCOLOR0 << 2)) {
                 GXSetTevKColor(GX_KCOLOR2, rs->tevKColorCache[2]);
             }
-            if (flags & (RENDER_DIRTY_TEV_KCOLOR0 << 3)) {
+            if (bits & (RENDER_DIRTY_TEV_KCOLOR0 << 3)) {
                 GXSetTevKColor(GX_KCOLOR3, rs->tevKColorCache[3]);
             }
         }
-        if (flags & RENDER_DIRTY_SCISSOR_OFFSET) {
+        if (bits & RENDER_DIRTY_SCISSOR_OFFSET) {
             GXSetScissorBoxOffset(rs->scissorOffsetX, rs->scissorOffsetY);
         }
-        if (flags & RENDER_DIRTY_TEX_COORD_GEN) {
+        if (bits & RENDER_DIRTY_TEX_COORD_GEN) {
+            s32 gen;
             TexCoordGenRecord *p = rs->texGens;
 
-            for (i = 0; i < rs->numTexGens; i++, p++) {
+            for (gen = 0; gen < rs->numTexGens; gen++, p++) {
                 if (p->mode == 0xFF) {
-                    GXSetTexCoordGen2(i, p->compCode, p->shapeCode, p->value, GX_FALSE, 0x7D);
+                    GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, GX_FALSE, 0x7D);
                 } else {
-                    GXSetTexCoordGen2(i, p->compCode, p->shapeCode, p->value, (p->mode >> 7U) & 1, p->mode & 0x7F);
+                    GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, (p->mode >> 7U) & 1, p->mode & 0x7F);
                 }
             }
             rs->texGenDirtyMask = 0;
             GXSetNumTexGens(rs->numTexGens);
         }
-        if (flags & RENDER_DIRTY_Z_TEXTURE) {
+        if (bits & RENDER_DIRTY_Z_TEXTURE) {
             GXSetZTexture(rs->zTexFmt, rs->zTexOp, rs->zTexBias);
         }
         {
-            u32 swapMask = flags & 0x3C000000;
+            s32 table;
+            u32 swapMask = bits & 0x3C000000;
 
             if (swapMask != 0) {
-                for (i = 0; i < 4 && swapMask != 0; i++) {
-                    u32 bit = RENDER_DIRTY_TEV_SWAP0 << i;
+                for (table = 0; table < 4 && swapMask != 0; table++) {
+                    u32 bit = RENDER_DIRTY_TEV_SWAP0 << table;
 
                     if (swapMask & bit) {
-                        GXSetTevSwapModeTable(i, rs->tevSwapTables[i].red, rs->tevSwapTables[i].green,
-                                              rs->tevSwapTables[i].blue, rs->tevSwapTables[i].alpha);
+                        GXSetTevSwapModeTable(table, rs->tevSwapTables[table].red, rs->tevSwapTables[table].green,
+                                              rs->tevSwapTables[table].blue, rs->tevSwapTables[table].alpha);
                         swapMask &= ~bit;
                     }
                 }
             }
         }
         {
-            u32 orderMask = flags & 0x03C00000;
+            IndTexOrderRecord *order;
+            u32 orderMask = bits & 0x03C00000;
+            s32 indStage;
 
             if (orderMask != 0) {
                 orderMask >>= 0x16;
-                for (i = 0; i < 4 && orderMask != 0; i++) {
+                for (indStage = 0; indStage < 4 && orderMask != 0; indStage++) {
                     if (orderMask & 1) {
-                        IndTexOrderRecord *order = &rs->indTexOrder[i];
-
-                        GXSetIndTexOrder(i, order->texCoord, order->texMap);
-                        GXSetIndTexCoordScale(i, order->sScale, order->tScale);
+                        order = &rs->indTexOrder[indStage];
+                        GXSetIndTexOrder(indStage, order->texCoord, order->texMap);
+                        GXSetIndTexCoordScale(indStage, order->sScale, order->tScale);
                     }
                     orderMask >>= 1;
                 }
@@ -344,19 +358,20 @@ void FlushChannelState(void) {
      * RENDER_DIRTY_TEX_COORD_GEN full reload above, driven by its own
      * persistent texGenDirtyMask rather than a one-shot dirty bit. */
     {
+        TexCoordGenRecord *p;
+        s32 gen;
+        u32 bit;
         u32 texGenMask = rs->texGenDirtyMask;
 
         if (texGenMask != 0) {
-            TexCoordGenRecord *p = rs->texGens;
-
-            for (i = 0; texGenMask != 0 && i < rs->numTexGens; i++, p++) {
-                u32 bit = 1 << i;
-
+            p = rs->texGens;
+            for (gen = 0; texGenMask != 0 && gen < rs->numTexGens; gen++, p++) {
+                bit = 1 << gen;
                 if (texGenMask & bit) {
                     if (p->mode == 0xFF) {
-                        GXSetTexCoordGen2(i, p->compCode, p->shapeCode, p->value, GX_FALSE, 0x7D);
+                        GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, GX_FALSE, 0x7D);
                     } else {
-                        GXSetTexCoordGen2(i, p->compCode, p->shapeCode, p->value, (p->mode >> 7U) & 1, p->mode & 0x7F);
+                        GXSetTexCoordGen2(gen, p->compCode, p->shapeCode, p->value, (p->mode >> 7U) & 1, p->mode & 0x7F);
                     }
                     texGenMask &= ~bit;
                 }
@@ -404,9 +419,9 @@ void FlushChannelState(void) {
 
     {
         u32 stageMask = rs->tevStageDirtyMask;
-        TevStageRecord *stage = rs->tevStages;
-        u32 chanTypeMask = 0;
         s32 stageCount = 0;
+        u32 chanTypeMask = 0;
+        TevStageRecord *stage = rs->tevStages;
 
         for (stageCount = 0; stageCount < 0x10; stageCount++) {
             if (stage->terminator == 1) {
@@ -442,14 +457,16 @@ void FlushChannelState(void) {
                 stage->dirty = 0;
             }
             if (rs->numIndStages != 0) {
+                TevIndirectRecord *ind;
                 u32 indMask = stage->indMaskA & stage->indMaskB;
+                s32 indStage;
 
                 if (indMask != 0) {
-                    TevIndirectRecord *ind = stage->indirects;
+                    ind = stage->indirects;
 
-                    for (i = 0; indMask != 0 && i < 4; i++, ind++) {
+                    for (indStage = 0; indMask != 0 && indStage < 4; indStage++, ind++) {
                         if (indMask & 1) {
-                            GXSetTevIndirect(stageCount, i, ind->format, ind->bias, ind->mtxId, ind->sWrap, ind->tWrap, ind->doAddPrev, ind->isIndLOD, ind->alphaSel);
+                            GXSetTevIndirect(stageCount, indStage, ind->format, ind->bias, ind->mtxId, ind->sWrap, ind->tWrap, ind->doAddPrev, ind->isIndLOD, ind->alphaSel);
                         }
                         indMask >>= 1U;
                     }
@@ -498,17 +515,6 @@ void FlushChannelState(void) {
                     GXSetChanMatColor(GX_COLOR0, rec->matColor);
                 }
             }
-            if (chanFlags & 0x20) {
-                ChannelCtrlRecord *rec = &rs->channelCtrl[1];
-
-                GXSetChanCtrl(GX_COLOR0, rec->enable != 0, rec->ambSrc, rec->matSrc, rec->enable, rec->diffFn, rec->attnFn);
-                if (rec->ambSrc == GX_SRC_REG) {
-                    GXSetChanAmbColor(GX_COLOR1, rec->ambColor);
-                }
-                if (rec->matSrc == GX_SRC_REG) {
-                    GXSetChanMatColor(GX_COLOR1, rec->matColor);
-                }
-            }
             if (chanFlags & 0x40) {
                 ChannelCtrlRecord *rec = &rs->channelCtrl[2];
 
@@ -518,6 +524,17 @@ void FlushChannelState(void) {
                 }
                 if (rec->matSrc == GX_SRC_REG) {
                     GXSetChanMatColor(GX_ALPHA0, rec->matColor);
+                }
+            }
+            if (chanFlags & 0x20) {
+                ChannelCtrlRecord *rec = &rs->channelCtrl[1];
+
+                GXSetChanCtrl(GX_COLOR0, rec->enable != 0, rec->ambSrc, rec->matSrc, rec->enable, rec->diffFn, rec->attnFn);
+                if (rec->ambSrc == GX_SRC_REG) {
+                    GXSetChanAmbColor(GX_COLOR1, rec->ambColor);
+                }
+                if (rec->matSrc == GX_SRC_REG) {
+                    GXSetChanMatColor(GX_COLOR1, rec->matColor);
                 }
             }
             if (chanFlags & 0x80) {
@@ -536,18 +553,18 @@ void FlushChannelState(void) {
     }
 
     if (rs->vtxDescDirtyMask != 0) {
-        s32 slotMask = rs->vtxDescDirtyMask;
         VtxDescRecord *rec = rs->vtxDescs;
+        s32 va;
+        s32 attrMask;
+        s32 slotMask = rs->vtxDescDirtyMask;
+        VtxAttrRecord *attr;
 
         for (i = 0; slotMask != 0 && i < 8; i++, rec++) {
             if ((slotMask & 1) && rec->dirtyMask != 0) {
-                s32 attrMask = rec->enableMask;
-                VtxAttrRecord *attr;
-                s32 va;
-
                 GXClearVtxDesc();
+                attrMask = rec->enableMask;
                 attr = rec->attrs;
-                for (va = 9; attrMask != 0 && va <= 0x14; va++, attr++) {
+                for (va = 9; attrMask != 0 && va <= 0x14; attr++, va++) {
                     if (attrMask & 1) {
                         GXSetVtxDesc(va, attr->type);
                         if (attr->type != 0) {
@@ -616,11 +633,13 @@ void SetVtxAttr(s32 fmt, GXAttr attr, GXAttrType type, GXCompCnt compCnt, GXComp
  * marking the slot dirty if the binding changed.
  */
 TexObjCacheEntry *SetTexObj(s32 slot, TexObjCacheEntry *texObj) {
-    if (g_renderState.texObjs[slot] != texObj) {
-        TexObjCacheEntry **texObjs = g_renderState.texObjs;
+    RenderState *rs = &g_renderState;
+
+    if (rs->texObjs[slot] != texObj) {
+        TexObjCacheEntry **texObjs = rs->texObjs;
 
         texObjs[slot] = texObj;
-        g_renderState.texObjDirtyMask |= 1 << slot;
+        rs->texObjDirtyMask |= 1 << slot;
     }
     return texObj;
 }
@@ -689,9 +708,11 @@ static inline void SetTexCoordGenPostMtx(s32 slot, s32 func, s32 src, s32 mtx, s
 
 /* Caches GXSetNumTexGens(count). */
 static inline void UpdateTexCoordGenCount(s32 count) {
-    if (g_renderState.numTexGens != count) {
-        g_renderState.numTexGens = (u8) count;
-        g_renderState.pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
+    RenderState *rs = &g_renderState;
+
+    if (rs->numTexGens != count) {
+        rs->numTexGens = (u8) count;
+        rs->pendingRenderFlags |= RENDER_DIRTY_TEX_COORD_GEN;
     }
 }
 
@@ -835,7 +856,7 @@ static inline void SetUntexturedSlots(void) {
  * A "draw item list changed" handler: when RenderState.drawItemList
  * actually changes, invalidates the cached bound text-texture ID
  * (cachedTextureId = 0xFFFF) and either re-runs the draw-item-list setup
- * (fn_80130930) for a non-NULL list, or resets a fixed default slot
+ * (ApplyDrawItemList) for a non-NULL list, or resets a fixed default slot
  * configuration (11 SetSlotOption calls) when cleared to NULL.
  */
 void fn_8013069C(void *list) {
@@ -843,7 +864,7 @@ void fn_8013069C(void *list) {
         g_renderState.drawItemList = list;
         g_renderState.cachedTextureId = 0xFFFF;
         if (list != NULL) {
-            fn_80130930(&g_renderState, list);
+            ApplyDrawItemList(&g_renderState, list);
             return;
         }
         SetUntexturedSlots();
@@ -858,7 +879,7 @@ void fn_8013069C(void *list) {
  * Binds text texture `texId` for drawing, unless it's already bound. A
  * negative id unbinds it and restores the untextured slot setup;
  * otherwise the id's draw-item list is looked up in the texture binding
- * cache and, if present, set up with fn_80130930.
+ * cache and, if present, set up with ApplyDrawItemList.
  */
 void BindTextTexture(s32 texId) {
     RenderState *rs = &g_renderState;
@@ -878,19 +899,10 @@ void BindTextTexture(s32 texId) {
         slot = GetTextureCacheSlot(rs->texBindingCache, texId);
         rs->drawItemList = slot;
         if (slot != NULL) {
-            fn_80130930(rs, slot);
+            ApplyDrawItemList(rs, slot);
         }
     }
 }
-
-/* Shared render/message-channel state blob - see game/RenderPipelineState.c's
- * own comment on g_renderState (the same object, g_renderState). This
- * file is the OTHER "fn_80130930" (real address 0x80130930) - NOT to be
- * confused with game/RenderPipeline.c's FlushChannelState, which
- * sits at a similar-looking but different address (0x8012F734). Found
- * while tracing what calls fn_80130930 (game/RenderPipeline.c's own
- * fn_8013069C, which passes &g_renderState as arg0 - confirmed via raw
- * disasm at its own call site, not guessed). */
 
 /* real body at 0x80132290 - see game/SetChannelMtx.c: `colorPtr` is
  * actually a full Mtx44, not a color. Declared in game/SetChannelMtx.h. */
@@ -899,7 +911,7 @@ extern Mtx44 lbl_8025EC40;
 /**
  * @note Address: 0x80130930
  * @note Size: 0xB5C
- * @note Match: 96.30% (fuzzy)
+ * @note Match: 99.82% (fuzzy)
  *
  * Configures the lighting channels, TEV stages, texture maps and blend state
  * for a draw-item list; called from fn_8013069C and BindTextTexture when
@@ -912,29 +924,32 @@ extern Mtx44 lbl_8025EC40;
  *
  * The cached-setter inlines above (UpdateTevOrder, UpdateTevIndirect, ...)
  * are what retail inlined here: their int params give the signed compares.
+ * The chained zero assignments (`itemIndex = rs->indStageMask = 0`,
+ * `indStage = regMatChans = 0`, `stage = itemIndex`) hide the loop's start
+ * values, so its pointer inductions are set up from those registers.
  *
- * NonMatching: register allocation, plus the induction-variable setup at
- * the item loop's entry and SetTexObj's inlined store base.
+ * NonMatching: retail stores indStageMask from itemIndex's register, where
+ * this loads a separate zero.
  */
-void fn_80130930(RenderState *rs, DrawItemList *list) {
-    LightRecord *light;
-    s32 lightMask;
+void ApplyDrawItemList(RenderState *rs, DrawItemList *list) {
     s32 bit;
+    s32 lightMask;
+    LightRecord *light;
     s32 color0Lights;
     s32 color1Lights;
     s32 ambient;
     s32 attnFn;
     u32 matSrc;
     s32 itemIndex;
+    s32 stage;
     s32 regMatChans;
     s32 maxTexSlot;
-    s32 indStage;
     s32 texSlot;
+    s32 indStage;
     s32 usesTevColor0;
-    s32 stage;
     DrawItemRecord *item;
-    s32 slot;
     s32 pendingTexMtx;
+    s32 slot;
 
     attnFn = GX_AF_NONE;
     color0Lights = 0;
@@ -988,11 +1003,9 @@ void fn_80130930(RenderState *rs, DrawItemList *list) {
         }
     }
 
-    itemIndex = 0;
-    regMatChans = 0;
-    rs->indStageMask = 0;
+    itemIndex = rs->indStageMask = 0;
     maxTexSlot = 0;
-    indStage = 0;
+    indStage = regMatChans = 0;
     texSlot = 0;
     usesTevColor0 = FALSE;
     if (list->itemCount == 0) {
@@ -1011,7 +1024,7 @@ void fn_80130930(RenderState *rs, DrawItemList *list) {
         rs->drawListNumTexGens = 0;
     } else {
         item = list->items;
-        for (stage = 0; itemIndex < list->itemCount; stage++, itemIndex++, item++) {
+        for (stage = itemIndex; itemIndex < list->itemCount; stage++, itemIndex++, item++) {
             s32 channel = GX_COLOR_NULL;
 
             if (item->type == 0x16) {
@@ -1019,7 +1032,14 @@ void fn_80130930(RenderState *rs, DrawItemList *list) {
 
                 UpdateTevIndirect(stage, indStage, GX_ITF_8, GX_ITB_STU, GX_ITM_0 + indStage, GX_ITW_OFF, GX_ITW_OFF, FALSE, FALSE,
                                   GX_ITBA_OFF);
-                UpdateIndTexMtx(GX_ITM_0 + indStage, item->unk18, item->unk20, 0.0f, item->unk1C, -item->unk24, 0.0f, 0);
+                {
+                    f32 m00 = item->unk18;
+                    f32 m01 = item->unk20;
+                    f32 m10 = item->unk1C;
+                    f32 m11 = -item->unk24;
+
+                    UpdateIndTexMtx(GX_ITM_0 + indStage, m00, m01, 0.0f, m10, m11, 0.0f, 0);
+                }
                 usedSlot = fn_8013148C(rs, itemIndex, item, texSlot, list);
                 UpdateIndTexOrder(indStage, texSlot, texSlot);
                 UpdateIndTexCoordScale(indStage, GX_ITS_1, GX_ITS_1);
@@ -1027,8 +1047,8 @@ void fn_80130930(RenderState *rs, DrawItemList *list) {
                     maxTexSlot = usedSlot;
                 }
                 itemIndex++;
-                indStage++;
                 texSlot++;
+                indStage++;
                 if (itemIndex >= list->itemCount) {
                     break;
                 }
@@ -1858,10 +1878,19 @@ extern u8 lbl_8025ECEC[4 * 11]; /* see game/TevStagePresets.c/ApplyTevAlphaPrese
 extern u8 lbl_8029BF90[8];
 extern u8 lbl_8029BF98[8];
 
+/* The alpha-input remap value for `param` from lbl_8029BF98; stage 0 maps
+ * a 0 (GX_CA_APREV, which stage 0 has no previous stage for) to 5. */
+static inline s32 RemapAlphaSel(u32 param, s32 stageIndex) {
+    s32 lookup = lbl_8029BF98[param & 0xF];
+
+    if (stageIndex == 0 && lookup == 0) lookup = 5;
+    return lookup;
+}
+
 /**
  * @note Address: 0x801328AC
  * @note Size: 0x76C
- * @note Match: 97.60% (fuzzy)
+ * @note Match: 99.40% (fuzzy)
  *
  * A generic "configure one TEV stage's slot option" dispatcher - `code`
  * (0-0x1E, dispatched via a real compiler-emitted jump table, confirmed
@@ -1899,17 +1928,17 @@ extern u8 lbl_8029BF98[8];
  * value from the unroller, which gives retail's counted ctr loop instead
  * of a 2x unroll.
  *
- * NonMatching: register allocation only. In the loop cases `param & 0xF`
- * and `i` have swapped registers, and so do `rascMask` and the index temp;
- * in the alpha cases `lookup` and `changed` are swapped and `cmpwi` is
- * scheduled a few instructions early. A 29k-iteration permuter run found
- * nothing but semantically wrong or junk candidates.
+ * The alpha cases get their remap value from the RemapAlphaSel inline,
+ * which schedules the stageIndex test after the table loads as retail does.
+ *
+ * NonMatching: register allocation only. In the color loop cases
+ * `param & 0xF` and `i` have swapped registers, and so do `rascMask` and
+ * the index temp.
  */
 s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     RenderState *rs = &g_renderState;
     TevStageRecord *stage = &rs->tevStages[stageIndex];
     s32 chanMask = 1 << stageIndex;
-    BOOL changed;
 
     switch (code) {
     case SLOT_OPTION_COLOR_PRESET:
@@ -1922,12 +1951,12 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
         break;
 
     case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
+        BOOL changed = FALSE;
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
         s32 lookup = lbl_8029BF90[param & 0xF];
         s32 rascMask;
         s32 i;
 
-        changed = FALSE;
         if (stageIndex == 0 && lookup == 0) lookup = 0xA;
 
         for (i = rascMask = 0; i < 4; i++) {
@@ -1956,12 +1985,12 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
+        BOOL changed = FALSE;
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
         s32 lookup = lbl_8029BF90[param & 0xF];
         s32 rascMask;
         s32 i;
 
-        changed = FALSE;
         if (stageIndex == 0 && lookup == 0) lookup = 0xA;
 
         for (i = rascMask = 0; i < 4; i++) {
@@ -2000,10 +2029,8 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_ALPHA_TEXA: {
         u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
-        s32 lookup = lbl_8029BF98[param & 0xF];
-
-        changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 5;
+        BOOL changed = FALSE;
+        s32 lookup = RemapAlphaSel(param, stageIndex);
 
         if ((s32) entry[0] == 4 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
         if ((s32) entry[1] == 4 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
@@ -2020,10 +2047,8 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_ALPHA_APREV: {
         u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
-        s32 lookup = lbl_8029BF98[param & 0xF];
-
-        changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 5;
+        BOOL changed = FALSE;
+        s32 lookup = RemapAlphaSel(param, stageIndex);
 
         if ((s32) entry[0] == 0 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
         if ((s32) entry[1] == 0 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }
@@ -2039,12 +2064,12 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     }
 
     case SLOT_OPTION_REMAP_COLOR_C0_A0: {
+        BOOL changed = FALSE;
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
         s32 lookup = lbl_8029BF90[param & 0xF];
         s32 rascMask;
         s32 i;
 
-        changed = FALSE;
         if (stageIndex == 0 && lookup == 0) lookup = 0xA;
 
         for (i = rascMask = 0; i < 4; i++) {
@@ -2074,10 +2099,8 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
 
     case SLOT_OPTION_REMAP_ALPHA_A0: {
         u8 *entry = lbl_8025ECEC + (stage->alphaPreset & 0x7F) * 4;
-        s32 lookup = lbl_8029BF98[param & 0xF];
-
-        changed = FALSE;
-        if (stageIndex == 0 && lookup == 0) lookup = 5;
+        BOOL changed = FALSE;
+        s32 lookup = RemapAlphaSel(param, stageIndex);
 
         if ((s32) entry[0] == 1 && stage->alphaInA != lookup) { stage->alphaInA = lookup; changed = TRUE; }
         if ((s32) entry[1] == 1 && stage->alphaInB != lookup) { stage->alphaInB = lookup; changed = TRUE; }

@@ -104,7 +104,7 @@ TexBindingCache *AllocTexBindingCache(s32 capacity);
 
 
 void InitDrawItemRecord(DrawItemRecord *record);
-void fn_80130930(RenderState *rs, DrawItemList *list);
+void ApplyDrawItemList(RenderState *rs, DrawItemList *list);
 s32 fn_8013148C(RenderState *rs, s32 itemIndex, DrawItemRecord *item, s32 texSlot, DrawItemList *list);
 
 #endif

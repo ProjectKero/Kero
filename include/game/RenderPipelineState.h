@@ -223,7 +223,7 @@ typedef struct RenderState {
      * as `unk1C4 + (f32) depthBiasRaw` each time code 0x2F fires. */
     f32 unk1C4;
     s32 dirtyChannelMask;
-    u8 unk1CC;           /* set to 1 when a draw list is bound (fn_80130930) */
+    u8 unk1CC;           /* set to 1 when a draw list is bound (ApplyDrawItemList) */
     /* Packed clear-mode byte set by SetCopyClearParams: bit7 = a one-shot
      * "GXSetCopyClear needs reapplying" flag (cleared once consumed by
      * FinishFrameCopy), bit1 = the value RenderOptionCode 0xE
