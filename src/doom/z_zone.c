@@ -5,6 +5,7 @@
 #pragma readonly_strings on
 
 #define ZONEID 0x3A94
+#define MINFRAGMENT 64
 
 /* Doom's Z_Malloc: a first-fit search from the start of the block list
  * that splits off any usable remainder. Fails without unlocking. */
@@ -34,7 +35,7 @@ static inline void *ZMalloc(u32 size) {
     } while (base->flag != 0 || base->size < size);
 
     extra = base->size - size;
-    if (extra > 0x40) {
+    if (extra > MINFRAGMENT) {
         newblock = (memblock_t *) ((u8 *) base + size);
         newblock->size = extra;
         newblock->flag = 0;
@@ -59,7 +60,7 @@ static inline void ZFree(void *ptr) {
     memblock_t *block;
     memblock_t *other;
 
-    block = (memblock_t *) ((u8 *) ptr - 0x20);
+    block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
 
     if (block->id != ZONEID) {
         OSReport("Z_Free: freed a pointer (%08X) without ZONEID\n", (u32) block);
@@ -109,7 +110,7 @@ static inline void ZFree(void *ptr) {
  * (r30/r31).
  */
 void *Z_Realloc(void *ptr, s32 newSize) {
-    memblock_t *block = (memblock_t *) ((u8 *) ptr - 0x20);
+    memblock_t *block = (memblock_t *) ((u8 *) ptr - sizeof(memblock_t));
     u32 newAligned = (newSize + 0x1F) & ~0x1F;
 
     if (block->size < newAligned + 0x80) {
@@ -135,7 +136,7 @@ void *Z_Realloc(void *ptr, s32 newSize) {
 
         OSLockMutex(&zoneMutex);
 
-        needed = newAligned + 0x20;
+        needed = newAligned + sizeof(memblock_t);
         newBlock = (memblock_t *) ((u8 *) ptr + newAligned);
         newBlock->size = block->size - needed;
         block->size = needed;
@@ -196,7 +197,7 @@ void *Z_Malloc(u32 size) {
     } while (base->flag != 0 || base->size < size);
 
     extra = base->size - size;
-    if (extra > 0x40) {
+    if (extra > MINFRAGMENT) {
         newblock = (memblock_t *) ((u8 *) base + size);
         newblock->size = extra;
         newblock->flag = 0;
@@ -224,7 +225,7 @@ void *Z_Malloc(u32 size) {
  * Real name: Z_Free, though real retail source calls it Z_Free
  * (per the embedded corruption string "Z_Free: freed a pointer (%08X)
  * without ZONEID\n"). `ptr` is an existing live allocation's data
- * pointer, so `block = ptr - 0x20` is its memblock_t header. If
+ * pointer, so `block = ptr - sizeof(memblock_t)` is its header. If
  * `block->id` isn't ZONEID, reports corruption via
  * OSReport and returns immediately without locking the mutex or
  * touching the heap. Otherwise locks zoneMutex, marks the block
@@ -239,6 +240,24 @@ void Z_Free(void *ptr) {
 
 
 memzone_t *mainzone;
+
+/* Doom's system hook: the zone's memory, the arena up to 24MB, which it
+ * takes from the OS. */
+static inline u8 *I_ZoneBase(s32 *size) {
+    u8 *base = OSGetArenaLo();
+    void *arenaHi = OSGetArenaHi();
+    void *newLo;
+
+    *size = (u32) arenaHi - (u32) base;
+    if (*size > 0x1800000) {
+        newLo = (void *) ((((u32) base) & 0xFF000000) + 0x1800000);
+        *size = (u32) newLo - (u32) base;
+    } else {
+        newLo = arenaHi;
+    }
+    OSSetArenaLo(newLo);
+    return base;
+}
 
 /**
  * @note Address: 0x8012822C
@@ -256,36 +275,26 @@ memzone_t *mainzone;
  * choice and must not be "corrected" to unsigned.
  */
 void Z_Init(void) {
-    memzone_t *heap = (memzone_t *)OSGetArenaLo();
-    void *arenaHi = OSGetArenaHi();
-    s32 size = (u32)arenaHi - (u32)heap;
-    void *newLo;
+    memzone_t *zone;
+    s32 size;
 
-    if (size > 0x1800000) {
-        newLo = (void *)((((u32)heap) & 0xFF000000) + 0x1800000);
-        size = (u32)newLo - (u32)heap;
-    } else {
-        newLo = arenaHi;
-    }
-    OSSetArenaLo(newLo);
+    mainzone = (memzone_t *) I_ZoneBase(&size);
+    mainzone->size = size;
 
-    mainzone = heap;
-    heap->size = size;
+    zone = mainzone;
+    zone->blocklist.prev = &zone->firstBlock;
+    zone->blocklist.next = &zone->firstBlock;
+    zone->blocklist.flag = 1;
+    zone->blocklist.id = 0;
+    zone->blocklist.size = 0;
 
-    heap = mainzone;
-    heap->blocklist.prev = &heap->firstBlock;
-    heap->blocklist.next = &heap->firstBlock;
-    heap->blocklist.flag = 1;
-    heap->blocklist.id = 0;
-    heap->blocklist.size = 0;
+    zone->rover = &zone->firstBlock;
 
-    heap->rover = &heap->firstBlock;
-
-    heap->firstBlock.next = &heap->blocklist;
-    heap->firstBlock.prev = &heap->blocklist;
-    heap->firstBlock.flag = 0;
-    heap->firstBlock.id = ZONEID;
-    heap->firstBlock.size = heap->size - 0x40;
+    zone->firstBlock.next = &zone->blocklist;
+    zone->firstBlock.prev = &zone->blocklist;
+    zone->firstBlock.flag = 0;
+    zone->firstBlock.id = ZONEID;
+    zone->firstBlock.size = zone->size - 0x40;
 
     OSInitMutex(&zoneMutex);
 }
