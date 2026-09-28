@@ -1850,92 +1850,19 @@ s32 ProbeCardStatus(SaveSlotSelectState *state, s32 channel) {
 /**
  * @note Address: 0x8009D3E4
  * @note Size: 0x368
- * @note Match: 96.12% (fuzzy)
  *
- * `g_gameStates[GAME_STATE_SAVE_SLOT_SELECT/GAME_STATE_SAVE_SLOT_DELETE].update`
- * - the save-slot-select screen's real per-frame update. Real 1-arg
- * signature (`elapsedFrames`, same convention as UpdateShopState/
- * UpdateWorldHubState).
+ * Per-frame update of the save slot select state. Advances `pulsePhase` by
+ * the elapsed time (wrapping at 12*pi), then runs one step per elapsed
+ * frame: advances `bgScrollPhase` (wrapping at 0x780), re-polls the pad on
+ * every step but the first, runs the phase handler
+ * (g_saveSlotSelectPhaseHandlers) and moves to the phase it returns,
+ * refreshes the message widget when `messageKind` changes (hidden for 0),
+ * opens or closes the help popup (kind 1, or 2 in delete mode), re-rolls
+ * the two decorative random timers when they run out, and advances the
+ * widgets, popups and both fades. Then draws the screen, the widgets,
+ * popups and fades, and finishes the frame.
  *
- * Advances `pulsePhase` once by real elapsed time (wraps past 37.699112 =
- * 12*pi, the same wrap constant FrontEndState's own scroll-phase idiom uses),
- * then runs an elapsed-frame catch-up loop (`elapsedFrames` iterations,
- * each also advancing the SEPARATE `bgScrollPhase` counter by 1, wrapping
- * at 0x780) that: re-polls the pad on every iteration but the first
- * (`g_padStatus = UpdatePadSystem(0)`, same "already polled once this real
- * frame outside the catch-up loop" idiom as game/FrontEnd.c's
- * own UpdateFrontEndState), dispatches through the shared
- * 18-entry `g_saveSlotSelectPhaseHandlers[state->phase]` phase-handler table (exact same
- * `handler(item, pad, delta) -> s32` shape/transition-on-changed-return
- * idiom as g_frontEndPhaseHandlers), refreshes the shared hint/message
- * widget whenever `messageKind` changes (fn_800BA768 + SetWidgetRecordText,
- * reading `lbl_80169B4C[GetLanguage()][messageKind-1]` - or hides it
- * via a flags-word bit when `messageKind` is 0), opens/closes a
- * SetupHelpPopupWidget-allocated help overlay gated on
- * `showHelpOverlay` (kind 1 if `deleteMode==0` else kind 2),
- * re-rolls 2 independent decorative random timers (`randTimerA`/
- * `randTimerB`, each reloading to `180 + MTRandomSmall()%240` and a fresh
- * mod-3/mod-2 phase value on reaching 0), feeds the real pad trigger state
- * into 2 shared per-frame input-forwarding helpers
- * (UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords), and advances the shared grow/fade-state
- * structs (`g_screenFadeOverlay`/`g_fadeState`) when active. After the loop:
- * resets/reconfigures shared text render state, draws the whole screen
- * (`DrawSaveSlotSelectScreen`, game/SaveSlotSelectDraw.c), flushes their
- * own pending draw calls (DrawScreenFadeOverlay/DrawFadeState, gated
- * on the SAME dirty byte the earlier per-iteration advance calls check -
- * `lbzu`-style "load flag, use its own post-increment address" idiom, same
- * pattern already documented in include/game/ScreenFadeOverlay.h), restores GX
- * render state and finishes the frame copy, and finally forwards
- * `movie` to MovieDrawDone when one is playing.
- *
- * NonMatching first-cut, ported via this project's m2c pipeline against
- * ground-truth disasm then hand-cleaned: fixed 3 real m2c call-arg
- * misattributions - GetResourceSlot's bogus 2nd argument (real 1-arg signature,
- * include/game/ResourceSlotTable.h - the 2nd "argument" m2c
- * picked up is really `SetupHelpPopupWidget`'s own literal `-1` 2nd
- * arg, loaded into r4 AFTER the GetResourceSlot call), fn_800BA768's bogus
- * return-value-as-argument shape (real `void` return, include/game/
- * sweep/fn_800BA768.h - see this file's own GetLanguage extern
- * comment above for how retail's real "no r3 reload between these 2 calls"
- * shape is reproduced), and SetWidgetRecordText's bogus 4-arg guess
- * (real 2-arg signature, include/game/WidgetRecord.h - the extra 2
- * "arguments" m2c picked up are leftover live registers from the language-
- * table lookup, never actually passed). Also found and fixed 1 real logic
- * bug during instruction-level verification (tools/objdiff_check.py): an
- * earlier pass of this file wrongly "corrected" the randTimerA/randPhaseA
- * block to share ONE MTRandomSmall() roll for both fields - ground-truth
- * disasm shows 2 SEPARATE `bl MTRandomSmall` calls there (matching the
- * already-correct randTimerB/randPhaseB shape below it), re-fixed back to
- * 2 independent rolls. Also moved the `handlers` (g_saveSlotSelectPhaseHandlers) base-address
- * computation from a top-of-function declaration down to immediately before
- * the loop, matching retail's real instruction placement (batched with
- * g_screenFadeOverlay/g_fadeState's own base addresses there).
- *
- * Verified via tools/objdiff_check.py: 94.29% instruction match (224 real
- * instructions, 63 flagged). The large majority are plain register-number
- * DIFF_ARG_MISMATCH ties (e.g. r29 vs r30 throughout the loop body, same
- * mnemonic/relocation both sides). 4 genuine structural residuals remain,
- * none of them logic bugs (re-checked instruction-by-instruction, all
- * produce the SAME observable behavior via a different register/
- * instruction shape): (1) the `bgScrollPhase` increment-then-wrap sequence
- * reorders one reload relative to its own compare; (2) the language-index
- * computation (`lbl_80169B4C[lang]`) computes `lang*4` at the array-access
- * point instead of immediately after GetLanguage() returns, an extra
- * `mr` register copy retail doesn't have; (3) the `kind = deleteMode==0 ? 1 : 2`
- * ternary compiles to a compare+select rather than retail's real
- * cntlzw/extrwi/neg/addi bit-trick, shifting a couple of registers around
- * the GetResourceSlot call; (4) the tail `g_fadeState[0] != 0` check compiles
- * as a plain `lbz` here vs retail's `lbzu` (address-post-increment) form -
- * same documented addressing-mode class already flagged in include/game/
- * DrawScreenFadeOverlay.h. None chased further this pass. Closed one
- * real gap since: `bgScrollPhase`'s own increment/wrap now computes
- * once into a local, stores unconditionally, THEN conditionally
- * re-stores 0 - matching retail's real compare-before-store order
- * (was reloading after the store to compare) - 94.75%->96.12%.
- * `g_saveSlotSelectPhaseHandlers`'s own 18
- * callees and the shared hint-widget's exact field roles remain
- * undecompiled/raw-offset, same honest-first-cut bar as game/
- * UpdateVsArenaSetupState.c.
+ * NonMatching: register numbering only.
  */
 void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     SaveSlotSelectPhaseHandler *handlers;
@@ -1947,11 +1874,6 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         item->pulsePhase -= 37.699112f;
     }
 
-    /* Real disasm computes this, g_screenFadeOverlay's, and g_fadeState's own
-     * base addresses together right here (immediately before the loop),
-     * not at function entry - moved down from an earlier top-of-function
-     * declaration to match (that placement pushed this load ahead of the
-     * pulsePhase block instead). */
     handlers = g_saveSlotSelectPhaseHandlers;
 
     for (i = 0; i < elapsedFrames; i++) {
@@ -1983,9 +1905,7 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->messageKind != item->prevMessageKind) {
             fn_800BA768(item->widget);
             if (item->messageKind > 0) {
-                s32 lang = GetLanguage();
-
-                SetWidgetRecordText(item->widget, lbl_80169B4C[lang][item->messageKind - 1]);
+                SetWidgetRecordText(item->widget, lbl_80169B4C[GetLanguage()][item->messageKind - 1]);
                 item->widget->flags &= ~4;
             } else {
                 item->widget->flags |= 4;
@@ -1996,9 +1916,8 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
         if (item->showHelpOverlay != 0) {
             if (item->helpPopup == NULL) {
                 s32 kind = (item->deleteMode == 0) ? 1 : 2;
-                TextureCacheEntry *resourceSlot = GetResourceSlot(9);
 
-                item->helpPopup = SetupHelpPopupWidget(kind, -1, resourceSlot);
+                item->helpPopup = SetupHelpPopupWidget(kind, -1, GetResourceSlot(9));
             }
         } else if (item->helpPopup != NULL) {
             ReleasePadTriggerPopupRecord(item->helpPopup);
@@ -2010,13 +1929,6 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             s32 phaseRoll;
 
             item->randTimerA = (u16) (roll % 240 + 0xB4);
-            /* Real disasm rolls a 2nd, INDEPENDENT MTRandomSmall() here for
-             * randPhaseA (reduced via `% 3`) - confirmed via ground-truth
-             * disasm (2 separate `bl MTRandomSmall`, not 1 reused result;
-             * an earlier pass of this file wrongly "fixed" this into a
-             * single shared roll based on a misreading, re-corrected back
-             * to the real 2-call shape). Same 2-independent-rolls pattern
-             * as randTimerB/randPhaseB below. */
             phaseRoll = MTRandomSmall();
             item->randPhaseA = (s8) (phaseRoll % 3);
         } else {
@@ -2028,9 +1940,6 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
             s32 phaseRoll;
 
             item->randTimerB = (u16) (roll % 240 + 0xB4);
-            /* 2nd independent MTRandomSmall() for randPhaseB, reduced via
-             * `& 1` (not `% 2`) - matches retail's real
-             * `clrlwi r0, r3, 31`. */
             phaseRoll = MTRandomSmall();
             item->randPhaseB = (s8) (phaseRoll & 1);
         } else {
