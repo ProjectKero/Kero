@@ -573,7 +573,7 @@ void InitHolePreviewState(void) {
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
     g_fadeState.phase = 0;
 
-    saveSlot = (SaveSlotData *) g_currentSaveSlot;
+    saveSlot = g_currentSaveSlot;
     ForwardOneArgToSetSoundModeByte(!(saveSlot->flags & 1));
     SetBgmVolume(saveSlot->bgmVolume);
     SetSeVolume(saveSlot->seVolume);

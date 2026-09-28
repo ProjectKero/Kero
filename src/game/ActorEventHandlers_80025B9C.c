@@ -421,7 +421,7 @@ void OpSetLevelDataFloatField0x8600(ActorEventRecord *unused, void *endRaw) {
  */
 void SetResultToUnlockMask(ActorEventRecord *dest, void *stack) {
     if (g_currentSaveSlot != NULL) {
-        dest->result = ((SaveSlotData *) g_currentSaveSlot)->unlockMask;
+        dest->result = g_currentSaveSlot->unlockMask;
     } else {
         dest->result = 0;
     }
@@ -444,8 +444,8 @@ void SetResultToUnlockMask(ActorEventRecord *dest, void *stack) {
 void OpApplyUnlockMask(ActorEventRecord *ctx, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     if (g_currentSaveSlot != NULL) {
-        ((SaveSlotData *) g_currentSaveSlot)->unlockMask |= *(s32 *) (end - 4);
-        *(s32 *) ((u8 *) ctx + 0x10) = ((SaveSlotData *) g_currentSaveSlot)->unlockMask;
+        g_currentSaveSlot->unlockMask |= *(s32 *) (end - 4);
+        *(s32 *) ((u8 *) ctx + 0x10) = g_currentSaveSlot->unlockMask;
         if (*(s32 *) (end - 4) & 0x10) {
             SetUnlockFlag(8);
         }
@@ -1264,7 +1264,7 @@ void OpForwardActorInitValue(ActorEventRecord *unused, void *ctx) {
  */
 void OpTrySpendClampedCounterField0x13D8(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u32 total = (u32) ((SaveSlotData *) g_currentSaveSlot)->money + g_resultsScreenContext->moneyCounter;
+    u32 total = (u32) g_currentSaveSlot->money + g_resultsScreenContext->moneyCounter;
     u32 arg = (u32) listI[-1];
 
     if (total >= arg) {
@@ -1544,18 +1544,18 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw
 
     *((u8 *) g_currentSaveSlot + 0x6E) = 1;
 
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
         return;
     }
-    (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount)++;
+    (g_currentSaveSlot->bottleCapMilestoneCount)++;
 
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0xA) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0xA) {
         SetUnlockFlag(1);
     }
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x14) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x14) {
         SetUnlockFlag(4);
     }
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
         SetUnlockFlag(6);
     }
 }
@@ -1587,18 +1587,18 @@ void fn_80026D7C(s32 a) {
 
     *((u8 *) g_currentSaveSlot + 0x6E) = 1;
 
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
         return;
     }
-    (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount)++;
+    (g_currentSaveSlot->bottleCapMilestoneCount)++;
 
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0xA) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0xA) {
         SetUnlockFlag(1);
     }
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x14) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x14) {
         SetUnlockFlag(4);
     }
-    if (((SaveSlotData *) g_currentSaveSlot)->bottleCapMilestoneCount >= 0x1E) {
+    if (g_currentSaveSlot->bottleCapMilestoneCount >= 0x1E) {
         SetUnlockFlag(6);
     }
 }
@@ -5671,7 +5671,7 @@ void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardAmbientSoundChannelIfEnabled(ActorEventRecord *owner, void *stack) {
     s32 channelPlusOne;
 
-    if (((SaveSlotData *) g_currentSaveSlot)->bgmVolume & 2) {
+    if (g_currentSaveSlot->bgmVolume & 2) {
         channelPlusOne = ((s32 *) stack)[-1];
     } else {
         channelPlusOne = 0;

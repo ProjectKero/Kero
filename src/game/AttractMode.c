@@ -2797,7 +2797,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         }
     }
 
-    DriveRumbleMotor(g_padRumbleChannels, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);

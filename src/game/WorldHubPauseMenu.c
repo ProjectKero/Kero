@@ -1,0 +1,86 @@
+#include <dolphin/types.h>
+#include <dolphin/pad.h>
+#include "game/WorldHubState.h"
+#include "game/GameState.h"
+#include "game/GameSystem.h"
+#include "game/PadTriggerPopup.h"
+#include "game/ConfigurePadRepeatState.h"
+#include "game/TextLinePair.h"
+#include "game/GetLanguage.h"
+#include "game/fn_80006360.h"
+#include "game/fn_80008E08.h"
+#include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
+
+/**
+ * @note Address: 0x80043A74
+ * @note Size: 0x2D8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * The world hub's pause menu, run instead of the phase handlers while
+ * `state->paused` is set. Step 0 is the plain pause screen, which START
+ * closes. Otherwise it opens a CONTINUE/QUIT popup; QUIT asks Yes/No, and
+ * Yes quits to the front end. Every other answer closes the menu.
+ */
+void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
+    s32 language = GetLanguage();
+    s32 result;
+
+    if (state->pauseMenuStep == 0) {
+        if (pad->trg & PAD_BUTTON_START) {
+            state->paused = FALSE;
+            fn_80006360();
+        }
+    } else if (state->pauseMenuStep == 1) {
+        state->activePopupWidget = AllocPadTriggerPopupRecord();
+        if (state->activePopupWidget != NULL) {
+            AddPadTriggerPopupItem(state->activePopupWidget, 0, lbl_80169FC8[language].line0, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
+            AddPadTriggerPopupItem(state->activePopupWidget, 1, lbl_80169FC8[language].line1, 0);
+        }
+        SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
+        SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
+        state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
+        InitPadTriggerPopupRecord(state->activePopupWidget, fn_80008E08, 0x10, 0);
+        ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
+        state->activePopupWidget->flags |= 5;
+        state->pauseMenuStep++;
+    } else if (state->pauseMenuStep == 2) {
+        if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
+            ReleasePadTriggerPopupRecord(state->activePopupWidget);
+            state->activePopupWidget = NULL;
+            if (result == 1) {
+                state->activePopupWidget = AllocPadTriggerPopupRecord();
+                if (state->activePopupWidget != NULL) {
+                    AddPadTriggerPopupItem(state->activePopupWidget, 0, lbl_80169FF8[language].line0, 0);
+                    AddPadTriggerPopupItem(state->activePopupWidget, 1, lbl_80169FF8[language].line1, PAD_TRIGGER_POPUP_ITEM_HIGHLIGHTED);
+                }
+                SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
+                SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
+                state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
+                InitPadTriggerPopupRecord(state->activePopupWidget, fn_80008E08, 0x10, 0);
+                state->activePopupWidget->flags |= 5;
+                state->pauseMenuStep++;
+            } else {
+                state->paused = FALSE;
+                fn_80006360();
+            }
+        }
+    } else if (state->pauseMenuStep == 3) {
+        if (GetPadTriggerPopupResult(state->activePopupWidget, &result)) {
+            ReleasePadTriggerPopupRecord(state->activePopupWidget);
+            state->activePopupWidget = NULL;
+            ClearPadSlotFlags(1);
+            if (result == 0) {
+                Nop_800CD024(0);
+                g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
+                g_nextGameStateIndex = GAME_STATE_FRONT_END;
+            } else {
+                state->paused = FALSE;
+                fn_80006360();
+            }
+        }
+    }
+
+    if (!state->paused) {
+        Nop_800CD024(0);
+    }
+}

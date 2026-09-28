@@ -83,7 +83,7 @@ shared_b:
         lineCount = 4;
         node->style = 3;
         recordCursor = 0;
-        if (!(((SaveSlotData *) g_currentSaveSlot)->hintSeen & 0x3FFFFFFFFLL)) {
+        if (!(g_currentSaveSlot->hintSeen & 0x3FFFFFFFFLL)) {
             lineStateMask |= 0x10;
         }
         goto shared_loop;
@@ -101,16 +101,16 @@ shared_b:
         boxX = 0x9C;
         boxY = 0x98;
         lineCount = 4;
-        if (!(((SaveSlotData *) g_currentSaveSlot)->hintSeen & 0x3FFLL)) {
+        if (!(g_currentSaveSlot->hintSeen & 0x3FFLL)) {
             lineStateMask |= 1;
         }
-        if (!(((SaveSlotData *) g_currentSaveSlot)->hintSeen & 0xFFC00LL)) {
+        if (!(g_currentSaveSlot->hintSeen & 0xFFC00LL)) {
             lineStateMask |= 2;
         }
-        if (!(((SaveSlotData *) g_currentSaveSlot)->hintSeen & 0x3F00000LL)) {
+        if (!(g_currentSaveSlot->hintSeen & 0x3F00000LL)) {
             lineStateMask |= 4;
         }
-        if (!(((SaveSlotData *) g_currentSaveSlot)->hintSeen & 0x3FC000000LL)) {
+        if (!(g_currentSaveSlot->hintSeen & 0x3FC000000LL)) {
             lineStateMask |= 8;
         }
         recordCursor = 0;
@@ -122,7 +122,7 @@ shared_b:
         boxX = 0x7C;
         boxY = 0x50;
         for (i = 0; i < 0xA; i++) {
-            if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << i)) {
+            if (g_currentSaveSlot->hintSeen & ((s64) 1 << i)) {
                 AddPadTriggerPopupItem(node, i, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }
@@ -137,7 +137,7 @@ shared_b:
         boxY = 0x50;
         for (i = 0; i < 0xA; i++) {
             s32 bit = i + 0xA;
-            if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << bit)) {
+            if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
                 AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }
@@ -152,7 +152,7 @@ shared_b:
         boxY = 0x80;
         for (i = 0; i < 6; i++) {
             s32 bit = i + 0x14;
-            if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << bit)) {
+            if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
                 AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }
@@ -167,7 +167,7 @@ shared_b:
         boxY = 0x68;
         for (i = 0; i < 8; i++) {
             s32 bit = i + 0x1A;
-            if (((SaveSlotData *) g_currentSaveSlot)->hintSeen & ((s64) 1 << bit)) {
+            if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
                 AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
                 matched += 1;
             }

@@ -29,12 +29,12 @@ typedef struct SoundBankState {
     u8 pad00B[1];
     SND_HOOKS hooks;           /* +0x00C - MusyX's allocator */
     SND_LISTENER listener;     /* +0x014 */
-    u32 listenerActive;        /* +0x0A4 - listener has been added to MusyX */
-    u8 pad0A8[0xB4 - 0xA8];
-    f32 fieldB4;                /* +0x0B4 */
-    f32 fieldB8;                /* +0x0B8 */
-    f32 fieldBC;                /* +0x0BC */
-    u8 pad0C0[0xC4 - 0xC0];
+    void *listenerOwner;       /* +0x0A4 - whose view `listener` follows; NULL while not added to MusyX */
+    SND_FVECTOR listenerPos;   /* +0x0A8 - last position, for the listener's velocity */
+    f32 listenerFrontSurround; /* +0x0B4 - sndAddListenerEx front_sur */
+    f32 listenerBackSurround;  /* +0x0B8 - sndAddListenerEx back_sur */
+    f32 listenerSoundSpeed;    /* +0x0BC - sndAddListenerEx soundSpeed */
+    f32 listenerVolPosOffset;  /* +0x0C0 - sndAddListenerEx volPosOffset */
     f32 emitterComp;             /* +0x0C4 - every 3D sound effect's sndAddEmitter comp */
     u8 groupStackDepth;          /* +0x0C8 - entries used in groupStack */
     u8 soundMode;                 /* +0x0C9 */

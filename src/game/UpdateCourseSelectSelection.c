@@ -27,7 +27,7 @@ extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_da
 /**
  * @note Address: 0x800451D4
  * @note Size: 0x6B8
- * @note Match: 54.33% (fuzzy)
+ * @note Match: 54.54% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s substep-7 handler (lbl_8016850C[3+7], one
  * of the real 10-entry per-frame substep table UpdateWorldHubState
@@ -66,7 +66,7 @@ extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_da
  *    just on the other side of the wrap) so the eased blend always turns
  *    the SHORT way around instead of spinning backward through the whole
  *    circle - this is real, deliberate carousel-wrap logic, not a bug.
- *    While a transition is in progress, the old world's `worldSlots[i]+8`
+ *    While a transition is in progress, the old world's `worldSlots[i].highlight`
  *    highlight float fades toward 0 and the new one's fades toward 1 each
  *    frame (`+-dt`); once |worldTransitionBlend| reaches 1.0, the
  *    transition COMMITS: currentWorldIndex snaps to targetWorldIndex,
@@ -76,9 +76,9 @@ extern f32 lbl_80168548[10]; /* real backing storage is game/sweep_data/sweep_da
  *
  *    When NOT mid-transition (targetWorldIndex == currentWorldIndex),
  *    this instead reads pad input directly: PAD_BUTTON_A (when the
- *    current world has any courses, `worldSlots[cur]+0x10 != 0`) confirms
+ *    current world has any courses, `worldSlots[cur].courseCount != 0`) confirms
  *    the highlighted course (closes the cursor widget, plays sound 0x179,
- *    copies `worldSlots[cur][0x12/0x13 + cursorCourseIndex*2]` into
+ *    copies `worldSlots[cur].courses[cursorCourseIndex]` into
  *    state->field0x14D/field0x14E, clears field0x14F, and returns - the
  *    real retail return value here is whatever ForwardToSndFXStartEx (both it and
  *    its caller PlayUISound are already-confirmed TRUE 100% `void`
@@ -238,16 +238,16 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
                  * highlight floats to their final 0/1 values, and re-run
                  * the name lookup for the newly-committed world. */
                 s32 lang;
-                *(f32 *) (state->worldSlots[state->currentWorldIndex] + 8) = 0.0f;
-                *(f32 *) (state->worldSlots[state->targetWorldIndex] + 8) = 1.0f;
+                state->worldSlots[state->currentWorldIndex].highlight = 0.0f;
+                state->worldSlots[state->targetWorldIndex].highlight = 1.0f;
                 state->currentWorldIndex = state->targetWorldIndex;
                 state->worldTransitionBlend = 0.0f;
 
                 lang = GetLanguage();
                 SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][(u32) state->currentWorldIndex]);
             } else {
-                f32 *oldHighlight = (f32 *) (state->worldSlots[state->currentWorldIndex] + 8);
-                f32 *newHighlight = (f32 *) (state->worldSlots[state->targetWorldIndex] + 8);
+                f32 *oldHighlight = &state->worldSlots[state->currentWorldIndex].highlight;
+                f32 *newHighlight = &state->worldSlots[state->targetWorldIndex].highlight;
                 *oldHighlight -= dt;
                 *newHighlight += dt;
             }
@@ -290,16 +290,16 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
 
             if (progress >= 1.0f) {
                 s32 lang;
-                *(f32 *) (state->worldSlots[state->currentWorldIndex] + 8) = 0.0f;
-                *(f32 *) (state->worldSlots[state->targetWorldIndex] + 8) = 1.0f;
+                state->worldSlots[state->currentWorldIndex].highlight = 0.0f;
+                state->worldSlots[state->targetWorldIndex].highlight = 1.0f;
                 state->currentWorldIndex = state->targetWorldIndex;
                 state->worldTransitionBlend = 0.0f;
 
                 lang = GetLanguage();
                 SetWidgetRecordText(state->cursorWidget, lbl_8016977C[lang][(u32) state->currentWorldIndex]);
             } else {
-                f32 *oldHighlight = (f32 *) (state->worldSlots[state->currentWorldIndex] + 8);
-                f32 *newHighlight = (f32 *) (state->worldSlots[state->targetWorldIndex] + 8);
+                f32 *oldHighlight = &state->worldSlots[state->currentWorldIndex].highlight;
+                f32 *newHighlight = &state->worldSlots[state->targetWorldIndex].highlight;
                 *oldHighlight -= dt;
                 *newHighlight += dt;
             }
@@ -309,18 +309,18 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
 
     /* not mid-transition: read pad input for course/world navigation. */
     {
-        u8 *world = state->worldSlots[(u32) state->currentWorldIndex];
+        WorldHubWorld *world = &state->worldSlots[(u32) state->currentWorldIndex];
         s32 soundId = -1;
 
-        if (world[0x10] != 0) {
+        if (world->courseCount != 0) {
             if (pad->trg & PAD_BUTTON_A) {
                 if (state->cursorWidget != NULL) {
                     ToggleRecordFlagAndTeardown(state->cursorWidget);
                     state->cursorWidget = NULL;
                 }
                 PlayUISound(0x179);
-                state->field0x14D = world[0x12 + state->cursorCourseIndex * 2];
-                state->field0x14E = world[0x13 + state->cursorCourseIndex * 2];
+                state->field0x14D = world->courses[state->cursorCourseIndex].characterId;
+                state->field0x14E = world->courses[state->cursorCourseIndex].courseIndex;
                 state->field0x14F = 0;
                 return 0; /* see this file's own top comment about the real leftover-register return value here */
             }
@@ -328,13 +328,13 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
             if (pad->trg & (PAD_SYNTH_STICK_UP | PAD_BUTTON_UP)) {
                 state->cursorCourseIndex -= 1;
                 if (state->cursorCourseIndex < 0) {
-                    state->cursorCourseIndex = (s8) (world[0x10] - 1);
+                    state->cursorCourseIndex = (s8) (world->courseCount - 1);
                 }
                 soundId = 0x177;
             }
             if (pad->trg & (PAD_SYNTH_STICK_DOWN | PAD_BUTTON_DOWN)) {
                 state->cursorCourseIndex += 1;
-                if (state->cursorCourseIndex >= world[0x10]) {
+                if (state->cursorCourseIndex >= world->courseCount) {
                     state->cursorCourseIndex = 0;
                 }
                 soundId = 0x177;

@@ -80,7 +80,7 @@ void InitJpTitleState(void) {
     }
     *(void **) ((u8 *) blob + 0x34) = asset;
 
-    fn_8013FC14(g_padRumbleChannels, ((SaveSlotData *) g_currentSaveSlot)->flags >> 1 & 1);
+    fn_8013FC14(g_padRumbleChannels, g_currentSaveSlot->flags >> 1 & 1);
 
     {
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};

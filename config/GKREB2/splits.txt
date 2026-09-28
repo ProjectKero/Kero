@@ -509,8 +509,14 @@ game/ResetActorCounterByte0x1D.c:
 game/ActorCounterByte0x1E_1.c:
 	.text       start:0x80043884 end:0x800438AC
 
+game/WorldHubPauseMenu.c:
+	.text       start:0x80043A74 end:0x80043D4C
+
 game/GetGlobalStateField.c:
 	.text       start:0x80043D4C end:0x80043EB4
+
+game/WorldHubScene.c:
+	.text       start:0x80043F9C end:0x80044B74
 
 game/sweep/sweep_800451CC.c:
 	.text       start:0x800451CC end:0x800451D4
@@ -2107,8 +2113,8 @@ game/InitSoundBankAndAmbientChannels.c:
 game/ForwardVoidCallToGetSoundModeByte.c:
 	.text       start:0x800CD004 end:0x800CD028
 
-game/RemoveSoundListener.c:
-	.text       start:0x800CD028 end:0x800CD068
+game/SoundListener.c:
+	.text       start:0x800CD028 end:0x800CD200
 
 game/fn_800CD290.c:
 	.text       start:0x800CD290 end:0x800CD31C

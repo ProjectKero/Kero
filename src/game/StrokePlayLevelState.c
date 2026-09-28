@@ -419,7 +419,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         }
     }
 
-    DriveRumbleMotor(g_padRumbleChannels, (((((SaveSlotData *) g_currentSaveSlot)->flags) >> 2) & 1));
+    DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
 
     if (ctx[0] >= 1 && ctx[0] < 5) {
         PlayerRecord *player = (PlayerRecord *) (ctx + (s32) ctx[0xE] * 0xA0);
@@ -905,7 +905,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     {
-        u8 controllerType = ((SaveSlotData *) g_currentSaveSlot)->controllerType;
+        u8 controllerType = g_currentSaveSlot->controllerType;
         g_levelTransitionParams.players[0].fieldA = controllerType;
         g_levelTransitionParams.players[1].fieldA = controllerType;
     }

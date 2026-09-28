@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "game/ForwardToSndFXKeyOff.h"
-#include "game/RemoveSoundListener.h"
-#include "game/fn_800CD068.h"
+#include "game/SoundListener.h"
 #include "game/fn_800CBD58.h"
 
 #include "game/ActorInitValueSecondHopTargets.h"
@@ -33,7 +32,7 @@
  * contiguously between the confirmed ones in retail's own address layout
  * with no gap, so is kept together in this file rather than split
  * further. All 4 forward onward to still-undecompiled functions
- * (RemoveSoundListener, fn_800CD068, ForwardToSndRemoveEmitter, ForwardToSndFXKeyOff) - none of
+ * (RemoveSoundListener, UpdateSoundListener, ForwardToSndRemoveEmitter, ForwardToSndFXKeyOff) - none of
  * those give back any additional field/name context yet.
  */
 void ForwardToFn800CD028(void) {
@@ -43,7 +42,7 @@ void ForwardToFn800CD028(void) {
 void fn_800CBD58(Scene *scene) {
     SceneView *view = scene->activeView;
 
-    fn_800CD068(view, view, &view->camera.forward, &view->camera.up, scene->frameDt);
+    UpdateSoundListener(view, &view->camera.eye, &view->camera.forward, &view->camera.up, scene->frameDt);
 }
 
 void ForwardOffsetToThunk800CD5B4(Actor *actor) {

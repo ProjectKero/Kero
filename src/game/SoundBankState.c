@@ -117,10 +117,10 @@ void InitSoundBankState(void *(*alloc)(u32), void (*free)(void *)) {
     g_songBankState.chorus.variation = 0;
     g_songBankState.chorus.period = 500;
 
-    g_songBankState.listenerActive = 0;
-    g_songBankState.fieldB4 = 80.0f;
-    g_songBankState.fieldB8 = 70.0f;
-    g_songBankState.fieldBC = 3.0f;
+    g_songBankState.listenerOwner = NULL;
+    g_songBankState.listenerFrontSurround = 80.0f;
+    g_songBankState.listenerBackSurround = 70.0f;
+    g_songBankState.listenerSoundSpeed = 3.0f;
     g_songBankState.emitterComp = 0.5f;
 
     sndAuxCallbackPrepareReverbSTD(&g_songBankState.reverb);

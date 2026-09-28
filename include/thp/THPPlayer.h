@@ -65,14 +65,14 @@ typedef struct THPAudioBuffer {
 } THPAudioBuffer;
 
 /* THPPlayer.state and internalState */
-typedef enum ThpPlayerState {
+typedef enum THPPlayerState {
     THP_PLAYER_STOP,
     THP_PLAYER_PREPARE,
     THP_PLAYER_PLAY,
     THP_PLAYER_PLAYED,
     THP_PLAYER_PAUSE,
     THP_PLAYER_ERROR,
-} ThpPlayerState;
+} THPPlayerState;
 
 typedef struct THPPlayer {
     StreamBuffer *stream;       /* +0x00: the open movie file */

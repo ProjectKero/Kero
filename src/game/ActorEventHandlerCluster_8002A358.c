@@ -380,7 +380,7 @@ void OpForwardTwoValues34(ActorEventRecord *dest, void *stackRaw) {
  * different field, +0xB6 vs +0x7C).
  */
 void OpCheckMusicEnabled(ActorEventRecord *dest, void *stack) {
-    dest->result = (((SaveSlotData *) g_currentSaveSlot)->bgmVolume != 0);
+    dest->result = (g_currentSaveSlot->bgmVolume != 0);
 }
 
 /* Real 4-byte zero gap right after OpStartChampionOrStrokePlayPreset's own

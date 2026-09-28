@@ -7,6 +7,26 @@
 #include "game/GameSystem.h"
 #include "game/TextureCacheEntry.h"
 #include "game/WidgetRecord.h"
+#include <dolphin/mtx.h>
+#include "game/PadTriggerPopup.h"
+#include "game/WorldHubCourse.h"
+
+/* One row of a world's course list. */
+typedef struct WorldHubCourseSlot {
+    s8 characterId; /* 0x0 */
+    s8 courseIndex; /* 0x1: g_worldHubCourses index, -1 for the rows every unlocked world adds */
+} WorldHubCourseSlot;
+
+/* A carousel planet (WorldHubState.worldSlots). */
+typedef struct WorldHubWorld {
+    f32 spinAngle;   /* 0x00: Y rotation of the planet's own model, radians */
+    f32 spinSpeed;   /* 0x04: radians per second */
+    f32 highlight;   /* 0x08: 0..1 selection blend; the planet grows with it */
+    u8 pad0C[4];
+    u8 courseCount;  /* 0x10: rows used in `courses` */
+    u8 pad11;
+    WorldHubCourseSlot courses[7]; /* 0x12 */
+} WorldHubWorld; /* 0x20 bytes */
 
 /* Real per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a
  * planet" world-select screen, confirmed via a real screenshot (a rotating
@@ -59,30 +79,31 @@ typedef struct WorldHubState {
     u8 pad04[8 - 4];  /* 0x04: unconfirmed */
     f32 pulsePhase;   /* 0x08: advances by elapsedFrames*lbl_8029D3F0 each Update call and wraps at lbl_8029D3F4 - same accumulator shape as CharacterSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by UpdateCourseSelectPlanetTilt (substep 5/6, was fn_800459BC) as a local 0..lbl_8029D3C8 flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
     WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateCourseSelectSelection's phase-entry setup, closed via fn_800BAF34/ToggleRecordFlagAndTeardown/fn_800BA768 */
-    void *activePopupWidget; /* 0x10: a SECOND, DIFFERENT SetupHelpPopupWidget-allocated hint/message-box widget (own real "kind" argument confirmed per-substep: 7 in substep 1, 8 in substep 2, 9 then dynamically 0xA+choice in substep 3 - see game/SetupHelpPopupWidget.c's own already-decompiled kind switch for what each kind's box position/line table/language table really is) - polled to completion via GetPadTriggerPopupResult(widget,&result), closed via ReleasePadTriggerPopupRecord. Distinct from cursorWidget (0x0C, substep 7's own list-cursor) and helpOverlayHandle (0x14, the X-button help overlay) - all 3 widget slots are independent and can be live at different phases. */
+    PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
     u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
     s32 planetActorCount; /* 0x18: count of successfully-spawned planet actors, incremented once per successful entry in Init's own per-course spawn loop */
     void *field0x1C;  /* 0x1C: scratch actor pointer used transiently while spawning the primary/first planet actor in Init; real persistent meaning past that point unconfirmed */
     void *planetActors[(0x38 - 0x20) / 4]; /* 0x20: one spawned planet-actor pointer per g_resolvedCourseHandle.templates entry (bounded by g_resolvedCourseHandle.courseCount, empirically <=6 here since state->pads immediately follows at 0x38) - see include/game/ResolvedCourseHandle.h */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
-    u8 pad48[0x4C - 0x48]; /* 0x48: unconfirmed */
-    s32 field0x4C; /* 0x4C: an index into the shared message-texture-cache base (g_renderState+0x1168, via GetTextureCacheSlot) - read (never written) by substep 5/6 (game/UpdateCourseSelectPlanetTilt.c); a negative value skips that substep's own label-fade-in effect entirely. Real setter not found yet (likely substep 0's own Init-adjacent setup). */
-    u8 pad50[0x5C - 0x50]; /* 0x50: unconfirmed */
+    s32 overrideTextureId; /* 0x48: when not -1, the texture binding render slot 3's first primitive draws with (SetupWorldHubScene); starts at -1 */
+    s32 field0x4C; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); substep 5/6 (game/UpdateCourseSelectPlanetTilt.c) fades it in, and a negative value skips that. */
+    Vec spinRate; /* 0x50: per-axis spin of render slot 2's model, radians per second, randomized by SetupWorldHubScene and applied by DrawWorldHubScene while phase < 5 */
     f32 orientationBlend; /* 0x5C: substep 5/6's own (game/UpdateCourseSelectPlanetTilt.c, was fn_800459BC) 0..lbl_8029D384 progress accumulator driving a Hermite-eased QuatSlerp planet-tilt animation - see that file's own writeup. Distinct field from worldTransitionBlend (+0xA0) despite the similar role/shape. */
     u8 pad60[0xA0 - 0x60]; /* 0x60: 4 real 0x10-byte quaternion scratch buffers (+0x60/+0x70 "ambient" from/to, +0x80/+0x90 "render-slot" from/to) confirmed via game/UpdateCourseSelectPlanetTilt.c's own fn_80142CB4/fn_80143340/QuatSlerp call shapes - kept as one raw block rather than 4 named f32[4] fields since only that one function touches them so far. */
     f32 worldTransitionBlend; /* 0xA0: 0..1-ish progress accumulator (advances by elapsed deltaTime while targetWorldIndex != currentWorldIndex) driving the Hermite-eased Y-axis rotation blend between the old and new world's carousel angle */
     s8 targetWorldIndex;  /* 0xA4: world slot the pad is currently steering toward (wraps 0..4 - 5 visible carousel slots) */
     s8 currentWorldIndex; /* 0xA5: world slot actually displayed/committed; snapped to targetWorldIndex once worldTransitionBlend crosses its threshold */
     u8 pad_a6[0xA8 - 0xA6]; /* 0xA6: unconfirmed */
-    u8 worldSlots[5][0x20]; /* 0xA8: per-visible-world record, own +0x10 = course count for that world, own +0x12 + courseIndex*2 (byte pair) = per-course name-table indices read by UpdateCourseSelectSelection's cursor nav - real full shape beyond these 3 bytes unconfirmed, kept as raw bytes rather than guessed */
+    WorldHubWorld worldSlots[5]; /* 0xA8: one per carousel planet, render slots 5-9 */
     u8 pad148[0x14C - 0x148]; /* 0x148: unconfirmed */
     s8 cursorCourseIndex; /* 0x14C: which course within worldSlots[currentWorldIndex] the pad cursor currently highlights */
-    u8 field0x14D;    /* 0x14D: copied from worldSlots[cursorCourseIndex]+0x12 on A-button confirm */
-    u8 field0x14E;    /* 0x14E: copied from worldSlots[cursorCourseIndex]+0x13 on A-button confirm */
+    u8 field0x14D;    /* 0x14D: the chosen course's WorldHubCourseSlot.characterId, copied on A-button confirm */
+    u8 field0x14E;    /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
     u8 field0x14F;    /* 0x14F: cleared to 0 on A-button confirm */
-    s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (fn_8004484C) is SKIPPED */
+    s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (DrawWorldHubCourseList) is SKIPPED */
     s32 helpOverlayWanted; /* 0x154: SAME offset/role as CharacterSelectState's own unk154 - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
-    u8 pad158[0x160 - 0x158]; /* 0x158: unconfirmed */
+    u8 pad158[0x15C - 0x158]; /* 0x158: unconfirmed */
+    u32 worldMask; /* 0x15C: bit per world with a course the save slot has unlocked, OR the save slot's own world mask (SetupWorldHubScene) */
     TextureCacheEntry texCache[6]; /* 0x160: filled from the map-select asset by Init, except [1] */
     void *dvdAssetEntry; /* 0x1A8: SAME offset/role as CharacterSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
     Movie *movie; /* 0x1AC: the video playing, if any; drawn by Update */
@@ -120,8 +141,8 @@ typedef struct WorldHubState {
         u32 unk4;     /* companion word, real meaning unconfirmed - never independently read in Init/Update/Exit */
     } iconSlots[5];   /* 0x1FC: 5 heap-allocated per-planet-icon handles (stride 8), all freed by Exit's own loop */
     s32 field0x224;   /* 0x224: nonzero gates one of Update's draw-phase branches (BindTextTexture/MTRandomSmall/DrawTiledScrollBackground block) */
-    u8 field0x228;    /* 0x228: also read by Init's own per-savedata-flag scan loop; 0 vs nonzero selects 2 different Update code paths */
-    u8 field0x229;    /* 0x229: compared against 0/2 to pick DrawIndexedLevelBox's 2nd argument in Update */
+    u8 paused;        /* 0x228: the pause menu is up; UpdateWorldHubPauseMenu runs instead of the phase handlers */
+    u8 pauseMenuStep; /* 0x229: UpdateWorldHubPauseMenu's step: 0 plain pause, 1 open CONTINUE/QUIT, 2 poll it, 3 poll the quit Yes/No */
     u8 pad22A[0x230 - 0x22A]; /* 0x22A: unconfirmed */
 } WorldHubState;
 
@@ -181,6 +202,13 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt);
  * `orientationBlend` field (+0x5C) and quaternion scratch buffers
  * (+0x60/+0x70/+0x80/+0x90) it introduces. */
 s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt);
+
+struct Scene;
+
+void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt);
+void SetupWorldHubScene(WorldHubState *state, struct Scene *scene);
+void DrawWorldHubScene(WorldHubState *state, struct Scene *scene, f32 dt);
+void DrawWorldHubCourseList(WorldHubState *state);
 
 /* The FUV's switchable objects: bit `id` of the save slot's
  * fuvObjectsShown, render slot g_renderSlotHandleTable[0x32 + id]. */

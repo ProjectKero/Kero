@@ -67,7 +67,7 @@ extern const f32 lbl_8029D3DC;
  * UpdateCourseSelectIdle.c, phase 0, for their real one-time setup:
  * `field0x1CC = field0x1C`, `field0x1EC = planetActors[1]`). Sub-state 1
  * advances `orientationBlend` toward `lbl_8029D384` each frame, fading
- * `worldSlots[currentWorldIndex]+8`'s own highlight float (the SAME field
+ * `worldSlots[currentWorldIndex].highlight` (the SAME field
  * game/UpdateCourseSelectSelection.c uses during a world-switch) up
  * to match; once the blend completes, kicks off a "flash" cadence
  * (`state->field0x224`, already named via that field's own Update-side
@@ -146,7 +146,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->phaseEntered += 1;
             /* fallthrough */
         case 1:
-            highlight = (f32 *) (state->worldSlots[(u32) state->currentWorldIndex] + 8);
+            highlight = &state->worldSlots[(u32) state->currentWorldIndex].highlight;
             state->orientationBlend += dt;
             if (state->orientationBlend >= lbl_8029D384) {
                 state->orientationBlend = lbl_8029D384;
@@ -178,7 +178,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             break;
         }
     } else {
-        highlight = (f32 *) (state->worldSlots[(u32) state->currentWorldIndex] + 8);
+        highlight = &state->worldSlots[(u32) state->currentWorldIndex].highlight;
 
         if (state->phaseEntered == 0) {
             *(u32 *) ((u8 *) state->field0x1EC + 0x10) &= ~0x40;

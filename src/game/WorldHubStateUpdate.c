@@ -23,21 +23,15 @@
 #include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/TickChampionSceneFrame.h"
-#include "game/fn_80043A74.h"
-#include "game/fn_8004443C.h"
-#include "game/fn_8004484C.h"
 #include "game/DrawRenderTree.h"
 
 extern const f32 lbl_8029D390; /* 0.0 */
 extern const f32 lbl_8029D394; /* -1.0 */
-extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168500[3]` (3 pooled floats, unrelated to the substep table which lives right after it at lbl_8016850C) - used here only as a byte-arithmetic base to reach 2 embedded TexturedRect literals inside the neighboring still-opaque `lbl_80168594[0x1D4]` data blob, matching retail's own real (unusual) addressing exactly. */
+extern u32 lbl_80168500[3]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `u32 lbl_80168500[3]` (3 pooled floats, unrelated to the substep table which lives right after it at lbl_8016850C) - used here only as a byte-arithmetic base to reach 2 embedded TexturedRect literals inside the neighboring still-opaque `lbl_801685E4` data blob, matching retail's own real (unusual) addressing exactly. */
 
 typedef s32 (*CourseSelectSubstepFn)(WorldHubState *state, PadSlot *pad, f32 dt);
 extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/sweep_data/sweep_data_80167448.c's own `void *lbl_8016850C[15]` - [0..2] are 3 unrelated pooled float constants (NOT part of the substep table), [3..14] are the real 12 array slots (phase 0-11) this function's own per-tick dispatch can reach - all of phase 0-7 are now landed (game/UpdateCourseSelectIdle.c/HintMenu.c/HintSubmenu.c/HintCategoryBrowser.c/TransitionOut.c/PlanetTilt.c/Selection.c), phases 8-11 (fn_800451CC/fn_80043EB4/fn_80044F3C/fn_80044B74) are still unclaimed. Phase 11 is CONFIRMED reachable via substep 0's (game/UpdateCourseSelectIdle.c) own ground-truth-disasm-verified `return 0xb` path; see include/game/WorldHubState.h's own `phase` field comment. */
 
-/* alternate per-tick update path taken instead of the normal substep dispatch when state->field0x228 != 0 - still-unclaimed neighbor, real 3-arg signature confirmed via this call site */
-/* phase-7 idle-draw step - still-unclaimed neighbor */
-/* phase-7 (field0x150==0) draw step - still-unclaimed neighbor */
 /* still-unclaimed neighbor, real 2-arg (scene, f32[4]) signature confirmed via this call site */
 
 /**
@@ -52,9 +46,8 @@ extern CourseSelectSubstepFn lbl_8016850C[15]; /* real backing storage: game/swe
  * grow/fade-state ticks, same RestoreRenderState/FinishFrameCopy
  * tail. Real differences: this screen's own substep table
  * (lbl_8016850C[3..12], 10 entries vs CharacterSelectState's 2) can be
- * bypassed entirely in favor of a separate `fn_80043A74(state, pad, dt)`
- * path when state->field0x228 is set (real purpose of that flag
- * unconfirmed - possibly a "non-interactive" display mode), and the
+ * bypassed entirely in favor of a separate `UpdateWorldHubPauseMenu(state, pad, dt)`
+ * path while the pause menu is up (state->paused), and the
  * post-loop draw dispatch is a real phase-keyed switch (phase 5/7/8 each
  * draw something different - a scrolling background tile, a confirm-panel
  * quad, and up to 8 small glyph quads respectively) instead of
@@ -161,7 +154,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         state->pads[2] = UpdatePadSystem(2);
         state->pads[3] = UpdatePadSystem(3);
 
-        if (state->field0x228 == 0) {
+        if (state->paused == 0) {
             /* Real retail additionally skips this dispatch when
              * (pads[0] != NULL && phase != 0), gated on a coincidentally-
              * live leftover register this project's convention doesn't
@@ -188,7 +181,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             TickChampionSceneFrame(scene, 0.033333335f);
             UpdateActiveWidgetRecords((s32) state->pads[0]->trg, 0.033333335f);
         } else {
-            fn_80043A74(state, state->pads[0], 0.033333335f);
+            UpdateWorldHubPauseMenu(state, state->pads[0], 0.033333335f);
         }
 
         UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, 0.033333335f);
@@ -221,7 +214,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             }
             goto afterDraw;
         } else if (state->phase == 7) {
-            fn_8004443C(state, scene, elapsedDt);
+            DrawWorldHubScene(state, scene, elapsedDt);
         } else {
             ActivateSceneView(scene, 0);
             {
@@ -239,7 +232,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
     afterDraw:
         if (state->phase == 7) {
             if (state->field0x150 == 0) {
-                fn_8004484C(state);
+                DrawWorldHubCourseList(state);
             }
         } else if (state->phase == 8) {
             if (state->phaseEntered >= 3 && state->phaseEntered < 7) {
@@ -276,11 +269,11 @@ void UpdateWorldHubState(s32 elapsedFrames) {
         DrawActiveWidgetRecords();
         DrawActivePadTriggerPopupRecords();
 
-        if (state->field0x228 != 0) {
-            if (state->field0x229 == 0) {
+        if (state->paused != 0) {
+            if (state->pauseMenuStep == 0) {
                 DrawIndexedLevelBox(0, -1, 0); /* real 3rd argument is a leftover register at this call site, not independently confirmed */
             }
-            if (state->field0x229 > 2) {
+            if (state->pauseMenuStep > 2) {
                 DrawIndexedLevelBox(1, -1, 0); /* same leftover-3rd-argument note as above */
             }
         }

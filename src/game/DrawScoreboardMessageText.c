@@ -192,7 +192,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
             var_r25_2 = arg0->items;
             var_r26_2 = 0;
             while (var_r27_2 < (s32) arg0->itemCount) {
-                if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & ((u64) 1 << var_r25_2->id)) {
+                if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << var_r25_2->id)) {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x30), 1, var_r26_2);
                 } else {
                     DrawQuadOffsetY((TexturedRect *) (base + 0x40), 1, var_r26_2);

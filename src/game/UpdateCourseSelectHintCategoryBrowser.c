@@ -36,9 +36,9 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
     s32 i;
     u8 *conflicts;
 
-    ((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown ^= bit;
+    g_currentSaveSlot->fuvObjectsShown ^= bit;
     obj = (Actor *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + id];
-    if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & bit) {
+    if (g_currentSaveSlot->fuvObjectsShown & bit) {
         if (id >= 0x1A && id < 0x1D) {
             s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], id - 0x1A);
 
@@ -61,7 +61,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
                         other->flags |= FUV_OBJECT_HIDDEN;
                     }
                 }
-                ((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown &= ~((u64) 1 << (slot - 1 - FUV_OBJECT_SLOT_BASE));
+                g_currentSaveSlot->fuvObjectsShown &= ~((u64) 1 << (slot - 1 - FUV_OBJECT_SLOT_BASE));
             }
         }
     } else if (id >= 0x1A && id < 0x1D) {
@@ -128,7 +128,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
                 return 1;
             }
             state->activePopupWidget = SetupHelpPopupWidget(result + 0xA, 0, GetResourceSlot(9));
-            *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x4000;
+            state->activePopupWidget->flags &= ~0x4000;
             state->phaseEntered = 2;
         }
         break;
@@ -140,7 +140,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
                 state->phaseEntered = 0;
             } else {
                 ToggleFuvObject(state, result);
-                *(u16 *) ((u8 *) state->activePopupWidget + 0x28) &= ~0x8000;
+                state->activePopupWidget->flags &= ~0x8000;
             }
         }
         break;

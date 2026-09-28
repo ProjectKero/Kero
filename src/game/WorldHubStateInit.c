@@ -32,7 +32,6 @@
 #include "game/game.h"
 #include "game/Message.h"
 #include "game/fn_800ABFE0.h"
-#include "game/fn_80043F9C.h"
 #include "game/GetNodePrimitiveTextureId.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/ResolvedCourseHandle.h"
@@ -61,7 +60,7 @@ extern const f32 lbl_8029D3FC; /* -4.5 */
 /**
  * @note Address: 0x80047010
  * @note Size: 0x688
- * @note Match: 80.35% (fuzzy)
+ * @note Match: 81.36% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s real init. Allocates+zeroes the 0x230-byte
  * WorldHubState blob, resets the scene/font atlases (same
@@ -287,26 +286,19 @@ void InitWorldHubState(void) {
 
     /* scene->0xC is the same real player/render sub-object
      * game/fn_800AD458.c's own comment already documents at that offset -
-     * fed here to SetVec3/SetupVec3AddPairedSingle as an f32* / actor pointer, then
-     * to fn_80043F9C alongside `state`. fn_80043F9C's real 5-arg signature
-     * is already confirmed via game/CharacterSelectState.c's own direct
-     * call site (`fn_80043F9C(state, scene, slot, a, b)`); this
-     * call site doesn't explicitly set the 3rd-5th arguments, so real
-     * retail relies on whatever's coincidentally still live in
-     * r5/f1/f2 - passing NULL/0.0f/1.0f here is a flagged, honest
-     * simplification, not a byte-exact transcription. */
+     * fed here to SetVec3/SetupVec3AddPairedSingle as an f32* / actor pointer. */
     {
         u8 *playerObj = (u8 *) scene->activeView;
         playerObj[0x2f0] = 5;
         SetVec3((f32 *) playerObj, lbl_8029D390, lbl_8029D3F8, lbl_8029D3FC);
         SetupVec3AddPairedSingle(playerObj, state->field0x1C, lbl_8029D390, lbl_8029D384, lbl_8029D390);
-        fn_80043F9C(state, scene, NULL, lbl_8029D390, lbl_8029D384);
+        SetupWorldHubScene(state, scene);
     }
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {
         Actor *obj = (Actor *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + i];
 
-        if (((SaveSlotData *) g_currentSaveSlot)->fuvObjectsShown & ((u64) 1 << i)) {
+        if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << i)) {
             if (i >= 0x1A && i < 0x1D) {
                 s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], i - 0x1A);
 
@@ -328,8 +320,8 @@ void InitWorldHubState(void) {
         LoadResourceSlot(8);
     }
 
-    SetBgmVolume(((SaveSlotData *) g_currentSaveSlot)->bgmVolume);
-    SetSeVolume(((SaveSlotData *) g_currentSaveSlot)->seVolume);
+    SetBgmVolume(g_currentSaveSlot->bgmVolume);
+    SetSeVolume(g_currentSaveSlot->seVolume);
 
     AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, lbl_8029D380, lbl_8029D400, lbl_8029D390, lbl_8029D3E0);

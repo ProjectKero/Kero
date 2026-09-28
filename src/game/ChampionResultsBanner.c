@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CharacterNameTable.h"
 #include "game/GameState.h"
 #include "game/DrawScrollingNameBannerPair.h"
 #include "game/Message.h"
@@ -34,7 +35,6 @@ extern u8 lbl_80173230[0x150]; /* real neighbor .data object immediately after l
 extern void *lbl_801661D0[30]; /* game/GameStates_3.c (rejoined out of the old sweep_data_80164714.c), 5 entries per language x 6 languages */
 
 
-extern void *g_characterNameTable[6]; /* game/sweep_data/sweep_data_801696EC.c: one 20-entry per-language name-roster pointer per language */
 
 
 extern CurveChannel lbl_8029BDA0;

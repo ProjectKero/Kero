@@ -40,7 +40,6 @@
 #include "game/LanguageStringTables.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
-#include "game/fn_80043F9C.h"
 #include "game/fn_8004588C.h"
 #include "game/fn_80083E94.h"
 #include "game/FlushMessageTextureCacheEntry.h"
@@ -385,7 +384,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 75.21% (fuzzy)
+ * @note Match: 80.10% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -437,7 +436,7 @@ void InitCharacterSelectState(void) {
         *(f32 *) (slot2 + 0x5C) = 0.0f;
         *(f32 *) (slot2 + 0x60) = 0.0f;
         *(f32 *) (slot2 + 0x64) = -1.0f;
-        fn_80043F9C(state, scene, slot2, 0.0f, -1.0f);
+        SetupWorldHubScene(g_selectScreenState.courseSelect, scene);
     }
 
     SetSyncDvdRead();

@@ -791,7 +791,9 @@ config.libs = [
             Object(Matching, "game/fn_80041C40.c"),
             Object(Matching, "game/ActorCounterByte0x1D_2.c"),
             Object(Matching, "game/ActorCounterByte0x1E_1.c"),
+            Object(Matching, "game/WorldHubPauseMenu.c"),
             Object(Matching, "game/GetGlobalStateField.c"),
+            Object(NonMatching, "game/WorldHubScene.c"),  # register allocation
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/fn_8004C2B4.c"),
             Object(NonMatching, "game/DispatchChampionBallMarker.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8004281C/fn_80041A14) and for the g_motionTrailBuffer struct conversion + 2 real stride bugs it fixed against AppendActorHistoryEntry (formerly fn_8002F544).
@@ -1049,7 +1051,7 @@ config.libs = [
             Object(NonMatching, "game/InvokeMarkerCallbackE.c"),  # same reason as InvokeMarkerCallbackD.c above.
             Object(Matching, "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c"),  # same fix as InvokeMarkerCallbackD.c above: real canonical params are (s32,s32). rawdiff IDENTICAL.
             Object(Matching, "game/ForwardVoidCallToGetSoundModeByte.c"),
-            Object(Matching, "game/RemoveSoundListener.c"),
+            Object(Matching, "game/SoundListener.c"),
             Object(Matching, "game/fn_800CD290.c"),
             Object(Matching, "game/InvokeMarker.c"),
             Object(Matching, "game/SetTextWindowBuffer.c"),

@@ -34,12 +34,17 @@ typedef struct SaveSlotData {
     u8 keyProgress[0xF]; /* +0x09 - a per-key byte table, set to 1/3 by
                           * OpSetUnlockRecordFlag1/3 and counted past 2 by
                           * OpAdvanceSoundEngineByteCountersAndNotify */
-    u8 pad18[0x3E - 0x18];
+    u8 pad18[0x3A - 0x18];
+    u8 progress; /* +0x3A - courses list on the world hub once this reaches
+                  * their WorldHubCourse.requiredProgress */
+    u8 clearedCourses[3]; /* +0x3B - bit per g_worldHubCourses entry */
     u16 flags; /* +0x3E - bit 2 gates in-level sound-effect playback (see
                 * game/LevelStateUpdate.c and its StrokePlay/AttractMode
                 * siblings); seeded from GameSettings.soundModeOffset at
                 * fresh-slot creation (game/sweep/sweep_8009C48C.c). */
-    u8 pad40[0x70 - 0x40];
+    u8 worldMask; /* +0x40 - worlds shown on the world hub even without an
+                   * unlocked course */
+    u8 pad41[0x70 - 0x41];
     s32 money; /* +0x70 - money/points total, seeded to 0x7D0 (2000) at
                 * fresh-slot creation; see game/ShopMenuGrid.c's own
                 * comment. */
