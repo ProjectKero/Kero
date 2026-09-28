@@ -1373,7 +1373,7 @@ config.libs = [
             Object(Matching, "game/EvaluatePackedCurve.c"),
             Object(NonMatching, "game/DrawMultilineText.c"),
             Object(Matching, "game/SceneLight.c"),
-            Object(NonMatching, "game/DrawOctreeNodeSlot.c"),  # register allocation
+            Object(Matching, "game/DrawOctreeNodeSlot.c"),
             Object(Matching, "game/CollectLeafNodesRecursive.c"),
             Object(NonMatching, "game/CollectOctreeLeavesInFrustum.c"),
             Object(NonMatching, "game/BuildOctreeRenderNode.c"),  # register numbering
