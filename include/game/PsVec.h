@@ -558,6 +558,61 @@ PSVEC_INLINE void S16VecToVec(register Vec *dst, register S16Vec *src) {
 #endif
 }
 
+/* dst = a + (b - a) * t */
+PSVEC_INLINE void LerpVec(register Vec *dst, register Vec *a, register Vec *b, register f32 t) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+    asm {
+        psq_l     axy, 0(a), 0, 0
+        psq_l     bxy, 0(b), 0, 0
+        psq_l     az, 8(a), 1, 0
+        psq_l     bz, 8(b), 1, 0
+        ps_sub    bxy, bxy, axy
+        ps_sub    bz, bz, az
+        ps_madds0 bxy, bxy, t, axy
+        ps_madds0 bz, bz, t, az
+        psq_st    bxy, 0(dst), 0, 0
+        psq_st    bz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = a->x + (b->x - a->x) * t;
+    dst->y = a->y + (b->y - a->y) * t;
+    dst->z = a->z + (b->z - a->z) * t;
+#endif
+}
+
+/* dst = a + (b - a) * t on s16 triples quantized through GQR6 (as
+ * PSVEC_GQR6_FIXED14 sets it), loaded and stored */
+PSVEC_INLINE void LerpS16VecGQR6(register s16 *dst, register s16 *a, register s16 *b, register f32 t) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 az;
+    register f32 bxy;
+    register f32 bz;
+
+    asm {
+        psq_l     axy, 0(a), 0, 6
+        psq_l     az, 4(a), 1, 6
+        psq_l     bxy, 0(b), 0, 6
+        psq_l     bz, 4(b), 1, 6
+        ps_sub    bxy, bxy, axy
+        ps_sub    bz, bz, az
+        ps_madds0 bxy, bxy, t, axy
+        ps_madds0 bz, bz, t, az
+        psq_st    bxy, 0(dst), 0, 6
+        psq_st    bz, 4(dst), 1, 6
+    }
+#else // clang-format on
+    dst[0] = (s16) (a[0] + (b[0] - a[0]) * t);
+    dst[1] = (s16) (a[1] + (b[1] - a[1]) * t);
+    dst[2] = (s16) (a[2] + (b[2] - a[2]) * t);
+#endif
+}
+
 /* A GQR value quantizing both loads and stores as s16 with `scale`
  * fractional bits. */
 #define PSVEC_GQR_S16(scale) (((scale) << 24) | (OS_GQR_S16 << 16) | ((scale) << 8) | OS_GQR_S16)

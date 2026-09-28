@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/OctreeCollision.h"
 #include "game/OctreeNode.h"
@@ -452,27 +453,29 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
 /**
  * @note Address: 0x800C9674
  * @note Size: 0x154
- * @note Match: 11.33% (fuzzy)
  *
  * Sutherland-Hodgman clip of the `count`-vertex polygon `in` against one
  * plane, keeping the side where dot(pos, normal) + d >= 0. Crossing edges
- * emit a lerped vertex. Returns the vertex count written to `out`.
+ * emit a vertex lerped in position and in its s16 normal (quantized
+ * through GQR6, which fn_800C98C0 sets up). Returns the vertex count
+ * written to `out`.
  *
- * NonMatching: retail lerps the position with paired singles and the
- * quantized normal through GQR6 paired-single loads and stores (which
- * fn_800C98C0 sets up); C converts the normal through float.
+ * NonMatching: register numbering, plus retail loading the 0.0 before
+ * plane->d at entry.
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
-    ClipVertex *prev = &in[count - 1];
-    f32 distPrev = DotVec(&prev->pos, &plane->normal);
-    BOOL insidePrev = plane->d + distPrev >= 0.0f;
+    ClipVertex *cur = &in[count - 1];
+    f32 distPrev = DotVec(&cur->pos, &plane->normal);
+    BOOL insidePrev = plane->d + distPrev >= lbl_8029F120;
     s32 outCount = 0;
     s32 i;
 
     for (i = 0; i < count; i++, in++) {
+        ClipVertex *prev = cur;
         f32 dist = DotVec(&in->pos, &plane->normal);
-        BOOL inside = plane->d + dist >= 0.0f;
+        BOOL inside = plane->d + dist >= lbl_8029F120;
 
+        cur = in;
         if (insidePrev) {
             *out++ = *prev;
             outCount++;
@@ -480,18 +483,13 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
         if (insidePrev != inside) {
             f32 t = (plane->d + distPrev) / (distPrev - dist);
 
-            out->pos.x = (in->pos.x - prev->pos.x) * t + prev->pos.x;
-            out->pos.y = (in->pos.y - prev->pos.y) * t + prev->pos.y;
-            out->pos.z = (in->pos.z - prev->pos.z) * t + prev->pos.z;
-            out->normal.x = (in->normal.x - prev->normal.x) * t + prev->normal.x;
-            out->normal.y = (in->normal.y - prev->normal.y) * t + prev->normal.y;
-            out->normal.z = (in->normal.z - prev->normal.z) * t + prev->normal.z;
+            LerpVec(&out->pos, &prev->pos, &in->pos, t);
+            LerpS16VecGQR6(&out->normal.x, &prev->normal.x, &in->normal.x, t);
             out++;
             outCount++;
         }
         distPrev = dist;
         insidePrev = inside;
-        prev = in;
     }
     return outCount;
 }
