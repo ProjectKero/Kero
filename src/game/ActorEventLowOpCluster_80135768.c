@@ -28,7 +28,7 @@
  * OpShiftRightArithmetic/OpShiftLeft in
  * game/ActorEventLowOpCluster_80135394.c.
  */
-void OpAdd(ActorEventRecord *dest, void *stack) {
+void OpAdd(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
 
     dest->argSlots[idx - 1] = dest->argSlots[idx - 1] + dest->argSlots[idx];
@@ -48,7 +48,7 @@ void OpAdd(ActorEventRecord *dest, void *stack) {
  * this opcode XORs `rhs` INTO whatever `target` refers to, in place - no
  * result is pushed, argSlotIndex drops by 2 (both operands consumed).
  */
-void OpXorAssignIndirect(ActorEventRecord *dest, void *stack) {
+void OpXorAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
     if (target < 0x1000) {
@@ -68,7 +68,7 @@ void OpXorAssignIndirect(ActorEventRecord *dest, void *stack) {
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but `or`
  * instead of `xor`.
  */
-void OpOrAssignIndirect(ActorEventRecord *dest, void *stack) {
+void OpOrAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
     if (target < 0x1000) {
@@ -88,7 +88,7 @@ void OpOrAssignIndirect(ActorEventRecord *dest, void *stack) {
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but `and`
  * instead of `xor`.
  */
-void OpAndAssignIndirect(ActorEventRecord *dest, void *stack) {
+void OpAndAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
     if (target < 0x1000) {
@@ -109,7 +109,7 @@ void OpAndAssignIndirect(ActorEventRecord *dest, void *stack) {
  * subtracts `rhs` from the referenced target (`*target -= rhs`) instead
  * of XOR-ing it in.
  */
-void OpSubAssignIndirect(ActorEventRecord *dest, void *stack) {
+void OpSubAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
     if (target < 0x1000) {
@@ -129,7 +129,7 @@ void OpSubAssignIndirect(ActorEventRecord *dest, void *stack) {
  * Byte-for-byte identical shape to OpXorAssignIndirect above, but adds
  * `rhs` into the referenced target (`*target += rhs`).
  */
-void OpAddAssignIndirect(ActorEventRecord *dest, void *stack) {
+void OpAddAssignIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
     if (target < 0x1000) {
@@ -151,7 +151,7 @@ void OpAddAssignIndirect(ActorEventRecord *dest, void *stack) {
  * refers to, with no combine. Same local-vs-global reference split,
  * same argSlotIndex -= 2 (no result pushed).
  */
-void OpStoreTopToIndirect(ActorEventRecord *dest, void *stack) {
+void OpStoreTopToIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex - 1];
 
     if (target < 0x1000) {
@@ -173,7 +173,7 @@ void OpStoreTopToIndirect(ActorEventRecord *dest, void *stack) {
  * opcodes in this file) with the value it refers to, in place.
  * argSlotIndex is unchanged (1 operand in, 1 result out).
  */
-void OpDereferenceTop(ActorEventRecord *dest, void *stack) {
+void OpDereferenceTop(ActorEventRecord *dest) {
     s32 ref = dest->argSlots[dest->argSlotIndex];
     s32 value;
 
@@ -196,7 +196,7 @@ void OpDereferenceTop(ActorEventRecord *dest, void *stack) {
  * through it comes from one-below-top. Same local-vs-global split,
  * same argSlotIndex -= 2.
  */
-void OpStoreBelowToIndirect(ActorEventRecord *dest, void *stack) {
+void OpStoreBelowToIndirect(ActorEventRecord *dest) {
     s32 target = dest->argSlots[dest->argSlotIndex];
 
     if (target < 0x1000) {
@@ -220,7 +220,7 @@ void OpStoreBelowToIndirect(ActorEventRecord *dest, void *stack) {
  * own previously-saved frame link, popped off in turn) - unwinding
  * one level of the field0xC-linked frame chain OpEnterFrame builds.
  */
-void OpRestoreFrame(ActorEventRecord *dest, void *stack) {
+void OpRestoreFrame(ActorEventRecord *dest) {
     s32 old;
 
     dest->argSlotIndex = dest->field0xC;
@@ -242,7 +242,7 @@ void OpRestoreFrame(ActorEventRecord *dest, void *stack) {
  * argSlotIndex - reserving that many additional local slots for the
  * new frame.
  */
-void OpEnterFrame(ActorEventRecord *dest, void *stack) {
+void OpEnterFrame(ActorEventRecord *dest) {
     s32 savedFrame = dest->field0xC;
     s16 *codes;
     s32 newIndex = dest->argSlotIndex + 1;
@@ -268,7 +268,7 @@ void OpEnterFrame(ActorEventRecord *dest, void *stack) {
  * Swaps the top 2 argSlots values in place (argSlots[argSlotIndex] <->
  * argSlots[argSlotIndex-1]). argSlotIndex unchanged.
  */
-void OpSwapTop2(ActorEventRecord *dest, void *stack) {
+void OpSwapTop2(ActorEventRecord *dest) {
     s32 top = dest->argSlots[dest->argSlotIndex];
     s32 below = dest->argSlots[dest->argSlotIndex - 1];
 
@@ -286,7 +286,7 @@ void OpSwapTop2(ActorEventRecord *dest, void *stack) {
  * without touching field0xC (unlike OpRestoreFrame's frame-aware
  * unwind above, this is a plain stack-pointer adjustment).
  */
-void OpDeallocateArgSlots(ActorEventRecord *dest, void *stack) {
+void OpDeallocateArgSlots(ActorEventRecord *dest) {
     s16 *codes = dest->codes;
     s32 newIndex = dest->codeIndex + 1;
 

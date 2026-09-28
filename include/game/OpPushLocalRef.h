@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpPushLocalRef(ActorEventRecord *dest, void *stack);
+void OpPushLocalRef(ActorEventRecord *dest);
 
 #endif

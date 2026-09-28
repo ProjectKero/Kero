@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpCompareWiden1(ActorEventRecord *dest, void *stack);
+void OpCompareWiden1(ActorEventRecord *dest);
 
 #endif

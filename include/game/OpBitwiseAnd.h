@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpBitwiseAnd(ActorEventRecord *dest, void *stack);
+void OpBitwiseAnd(ActorEventRecord *dest);
 
 #endif

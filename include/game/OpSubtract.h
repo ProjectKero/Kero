@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSubtract(ActorEventRecord *dest, void *stack);
+void OpSubtract(ActorEventRecord *dest);
 
 #endif

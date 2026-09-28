@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSwapTop2(ActorEventRecord *dest, void *stack);
+void OpSwapTop2(ActorEventRecord *dest);
 
 #endif

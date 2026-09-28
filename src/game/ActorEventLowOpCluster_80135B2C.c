@@ -39,7 +39,7 @@
  * 16-bit operand and pushes `field0xC + operand` itself (a local-
  * variable REFERENCE/index, not its dereferenced value).
  */
-void OpPushLocalRef(ActorEventRecord *dest, void *stack) {
+void OpPushLocalRef(ActorEventRecord *dest) {
     s32 operand;
 
     dest->argSlotIndex += 1;
@@ -60,7 +60,7 @@ void OpPushLocalRef(ActorEventRecord *dest, void *stack) {
  * tiebreak class already documented on OpPushImmediate32 in
  * game/ActorEventLowOpCluster_80135394.c - real logic 100% confirmed.
  */
-void OpPushImmediateWord(ActorEventRecord *dest, void *stack) {
+void OpPushImmediateWord(ActorEventRecord *dest) {
     s32 lo = dest->codes[dest->codeIndex + 1];
     s32 hi = dest->codes[dest->codeIndex + 2];
     s32 combined;
@@ -81,7 +81,7 @@ void OpPushImmediateWord(ActorEventRecord *dest, void *stack) {
  * directly as a literal - the 1-word-immediate sibling of
  * OpPushImmediateWord above.
  */
-void OpPushImmediate16(ActorEventRecord *dest, void *stack) {
+void OpPushImmediate16(ActorEventRecord *dest) {
     s32 operand;
 
     dest->argSlotIndex += 1;
@@ -106,7 +106,7 @@ void OpPushImmediate16(ActorEventRecord *dest, void *stack) {
  * return to), sets flags1's 0x80 bit instead, ending this record's
  * opcode stream for the frame.
  */
-void OpJumpOrTerminate(ActorEventRecord *dest, void *stack) {
+void OpJumpOrTerminate(ActorEventRecord *dest) {
     if (dest->argSlotIndex > 3) {
         s32 old = dest->argSlotIndex;
         s32 target;
@@ -132,7 +132,7 @@ void OpJumpOrTerminate(ActorEventRecord *dest, void *stack) {
  * the dispatcher's own trailing increment). Counterpart to
  * OpJumpOrTerminate's "return" above.
  */
-void OpCall(ActorEventRecord *dest, void *stack) {
+void OpCall(ActorEventRecord *dest) {
     s32 returnAddr;
     s32 lo;
     s32 hi;
@@ -155,7 +155,7 @@ void OpCall(ActorEventRecord *dest, void *stack) {
  * Unconditional relative jump: reads one inline sign-extended 16-bit
  * offset and adds it directly to codeIndex (no push/pop).
  */
-void OpJumpRelative(ActorEventRecord *dest, void *stack) {
+void OpJumpRelative(ActorEventRecord *dest) {
     s32 offset = dest->codes[dest->codeIndex + 1];
 
     dest->codeIndex += offset;
@@ -171,7 +171,7 @@ void OpJumpRelative(ActorEventRecord *dest, void *stack) {
  * codeIndex (same formula as OpJumpRelative); if zero, just advances
  * codeIndex past the inline operand without jumping.
  */
-void OpJumpRelativeIfNonZero(ActorEventRecord *dest, void *stack) {
+void OpJumpRelativeIfNonZero(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
     s32 cond;
 
@@ -195,7 +195,7 @@ void OpJumpRelativeIfNonZero(ActorEventRecord *dest, void *stack) {
  * The inverse-condition sibling of OpJumpRelativeIfNonZero above: jumps
  * when the popped value is ZERO instead of nonzero.
  */
-void OpJumpRelativeIfZero(ActorEventRecord *dest, void *stack) {
+void OpJumpRelativeIfZero(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
     s32 cond;
 
@@ -229,7 +229,7 @@ void OpJumpRelativeIfZero(ActorEventRecord *dest, void *stack) {
  * folding difference from retail's own real `(codeIndex+offset)-1`
  * instruction order; real logic 100% confirmed.
  */
-void OpJumpRelative2(ActorEventRecord *dest, void *stack) {
+void OpJumpRelative2(ActorEventRecord *dest) {
     s32 offset = dest->codes[dest->codeIndex + 1];
 
     dest->codeIndex = dest->codeIndex + offset - 1;
@@ -250,7 +250,7 @@ void OpJumpRelative2(ActorEventRecord *dest, void *stack) {
  * it) - real logic 100% confirmed, several equivalent orderings
  * tried.
  */
-void OpNotEqual(ActorEventRecord *dest, void *stack) {
+void OpNotEqual(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
@@ -270,7 +270,7 @@ void OpNotEqual(ActorEventRecord *dest, void *stack) {
  * `cntlzw(b-a) >> 5` idiom (32 leading zeros only when b-a==0),
  * stores 1/0 in place of the new top.
  */
-void OpEqual(ActorEventRecord *dest, void *stack) {
+void OpEqual(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
@@ -295,7 +295,7 @@ void OpEqual(ActorEventRecord *dest, void *stack) {
  * instructions read, not chased further to byte-parity. NonMatching (8 bytes) - not
  * pursued further given the semantic uncertainty above.
  */
-void OpCompareWiden1(ActorEventRecord *dest, void *stack) {
+void OpCompareWiden1(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
@@ -318,7 +318,7 @@ void OpCompareWiden1(ActorEventRecord *dest, void *stack) {
  * logic 100% confirmed, tried reordering the shift/mask sub-
  * expressions with no change.
  */
-void OpLessThan(ActorEventRecord *dest, void *stack) {
+void OpLessThan(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
@@ -342,7 +342,7 @@ void OpLessThan(ActorEventRecord *dest, void *stack) {
  * bytes) - same semantic-uncertainty/not-pursued-further status as
  * OpCompareWiden1.
  */
-void OpCompareWiden2(ActorEventRecord *dest, void *stack) {
+void OpCompareWiden2(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
@@ -362,7 +362,7 @@ void OpCompareWiden2(ActorEventRecord *dest, void *stack) {
  * computing `b < a` (i.e. `a > b`). NonMatching: 8 raw bytes differ,
  * same base-register-tiebreak class as OpLessThan above.
  */
-void OpGreaterThan(ActorEventRecord *dest, void *stack) {
+void OpGreaterThan(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 a = dest->argSlots[idx - 1];
     s32 b = dest->argSlots[idx];
@@ -382,7 +382,7 @@ void OpGreaterThan(ActorEventRecord *dest, void *stack) {
  * place of the new top - the plain (non-indirect-reference) sibling of
  * OpXorAssignIndirect in game/ActorEventLowOpCluster_80135768.c.
  */
-void OpXor(ActorEventRecord *dest, void *stack) {
+void OpXor(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
 
     dest->argSlots[idx - 1] = dest->argSlots[idx - 1] ^ dest->argSlots[idx];
@@ -397,7 +397,7 @@ void OpXor(ActorEventRecord *dest, void *stack) {
  * Logical AND (short-circuit-shaped, not bitwise): pops 2 argSlots
  * values, pushes 1 if BOTH are nonzero, else 0.
  */
-void OpLogicalAnd(ActorEventRecord *dest, void *stack) {
+void OpLogicalAnd(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 result = 0;
 
@@ -422,7 +422,7 @@ void OpLogicalAnd(ActorEventRecord *dest, void *stack) {
  * real logic 100% confirmed, an explicit if/else-if restructure was
  * tried and regressed further, reverted.
  */
-void OpLogicalOr(ActorEventRecord *dest, void *stack) {
+void OpLogicalOr(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
     s32 result = 0;
 
@@ -442,7 +442,7 @@ void OpLogicalOr(ActorEventRecord *dest, void *stack) {
  * Unary in-place opcode: sets bit 31 of the current top of argSlots.
  * argSlotIndex unchanged.
  */
-void OpSetHighBit(ActorEventRecord *dest, void *stack) {
+void OpSetHighBit(ActorEventRecord *dest) {
     dest->argSlots[dest->argSlotIndex] |= (s32) 0x80000000u;
 }
 
@@ -455,7 +455,7 @@ void OpSetHighBit(ActorEventRecord *dest, void *stack) {
  * 0, else 0 (the classic `cntlzw(x) >> 5` idiom). argSlotIndex
  * unchanged.
  */
-void OpLogicalNot(ActorEventRecord *dest, void *stack) {
+void OpLogicalNot(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
 
     dest->argSlots[idx] = (s32) ((u32) __cntlzw(dest->argSlots[idx]) >> 5);
@@ -469,7 +469,7 @@ void OpLogicalNot(ActorEventRecord *dest, void *stack) {
  * Binary bitwise AND: pops 2 argSlots values, ANDs them, stores in
  * place of the new top - the plain sibling of OpAndAssignIndirect.
  */
-void OpBitwiseAnd(ActorEventRecord *dest, void *stack) {
+void OpBitwiseAnd(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
 
     dest->argSlots[idx - 1] = dest->argSlots[idx - 1] & dest->argSlots[idx];
@@ -484,7 +484,7 @@ void OpBitwiseAnd(ActorEventRecord *dest, void *stack) {
  * Binary bitwise OR: pops 2 argSlots values, ORs them, stores in place
  * of the new top - the plain sibling of OpOrAssignIndirect.
  */
-void OpBitwiseOr(ActorEventRecord *dest, void *stack) {
+void OpBitwiseOr(ActorEventRecord *dest) {
     s32 idx = dest->argSlotIndex;
 
     dest->argSlots[idx - 1] = dest->argSlots[idx - 1] | dest->argSlots[idx];
@@ -507,7 +507,7 @@ void OpBitwiseOr(ActorEventRecord *dest, void *stack) {
  * tiebreak) let MWCC pick its own natural instruction sequence,
  * matching retail exactly.
  */
-void OpModulo(ActorEventRecord *dest, void *stack) {
+void OpModulo(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
     s32 divisor;
 
@@ -531,7 +531,7 @@ void OpModulo(ActorEventRecord *dest, void *stack) {
  * Binary division, same div-by-zero-sentinel shape as OpModulo above
  * but pushing the plain quotient instead of the remainder.
  */
-void OpDivide(ActorEventRecord *dest, void *stack) {
+void OpDivide(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
     s32 divisor;
 
@@ -559,7 +559,7 @@ void OpDivide(ActorEventRecord *dest, void *stack) {
  * with OpDivide/OpModulo/OpMultiply/OpAddAlt in this same file
  * instead.
  */
-void OpSubtract(ActorEventRecord *dest, void *stack) {
+void OpSubtract(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
     s32 rhs;
 
@@ -580,7 +580,7 @@ void OpSubtract(ActorEventRecord *dest, void *stack) {
  * closed, likely a real per-opcode MWCC latency/scheduling heuristic
  * difference. Real logic 100% confirmed.
  */
-void OpMultiply(ActorEventRecord *dest, void *stack) {
+void OpMultiply(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
     s32 rhs;
 
@@ -604,7 +604,7 @@ void OpMultiply(ActorEventRecord *dest, void *stack) {
  * above (identical C shape to OpSubtract, different codegen from
  * MWCC regardless). Real logic 100% confirmed.
  */
-void OpAddAlt(ActorEventRecord *dest, void *stack) {
+void OpAddAlt(ActorEventRecord *dest) {
     s32 old = dest->argSlotIndex;
     s32 rhs;
 

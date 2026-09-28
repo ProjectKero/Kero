@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpBitwiseNot(ActorEventRecord *dest, void *stack);
+void OpBitwiseNot(ActorEventRecord *dest);
 
 #endif

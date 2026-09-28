@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpShiftLeft(ActorEventRecord *dest, void *stack);
+void OpShiftLeft(ActorEventRecord *dest);
 
 #endif

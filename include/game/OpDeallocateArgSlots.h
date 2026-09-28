@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpDeallocateArgSlots(ActorEventRecord *dest, void *stack);
+void OpDeallocateArgSlots(ActorEventRecord *dest);
 
 #endif

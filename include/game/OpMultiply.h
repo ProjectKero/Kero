@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpMultiply(ActorEventRecord *dest, void *stack);
+void OpMultiply(ActorEventRecord *dest);
 
 #endif

@@ -15,6 +15,6 @@
  * used (dest), no `list` access. Real purpose of a handler backing up its own
  * dispatcher cursor is unconfirmed.
  */
-void OpDecrementActorEventArgSlotIndex(ActorEventRecord *dest, void *stack) {
+void OpDecrementActorEventArgSlotIndex(ActorEventRecord *dest) {
     dest->argSlotIndex -= 1;
 }

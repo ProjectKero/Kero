@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void CopyIndexedField0x2C(ActorEventRecord *self, void *stack);
+void CopyIndexedField0x2C(ActorEventRecord *self);
 
 #endif

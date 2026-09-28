@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpStoreBelowToIndirect(ActorEventRecord *dest, void *stack);
+void OpStoreBelowToIndirect(ActorEventRecord *dest);
 
 #endif

@@ -15,6 +15,6 @@
  * (dest), no `list` access - same shape as
  * game/ForwardSetActorFlagsAndField0x18.c's flags1 OR.
  */
-void OpSetActorEventFlag0x80(ActorEventRecord *dest, void *stack) {
+void OpSetActorEventFlag0x80(ActorEventRecord *dest) {
     dest->flags1 |= 0x80;
 }

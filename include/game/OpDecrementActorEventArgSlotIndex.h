@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpDecrementActorEventArgSlotIndex(ActorEventRecord *dest, void *stack);
+void OpDecrementActorEventArgSlotIndex(ActorEventRecord *dest);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetActorEventFlag0x80(ActorEventRecord *dest, void *stack);
+void OpSetActorEventFlag0x80(ActorEventRecord *dest);
 
 #endif

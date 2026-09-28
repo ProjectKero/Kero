@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpJumpRelativeIfNonZero(ActorEventRecord *dest, void *stack);
+void OpJumpRelativeIfNonZero(ActorEventRecord *dest);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpLogicalNot(ActorEventRecord *dest, void *stack);
+void OpLogicalNot(ActorEventRecord *dest);
 
 #endif

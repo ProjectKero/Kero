@@ -8,7 +8,6 @@
 /**
  * @note Address: 0x80134E70
  * @note Size: 0x204
- * @note Match: 98.1% (fuzzy)
  *
  * The real dispatcher for both g_actorEventOpcodeTable tables (see
  * include/game/ActorEventRecord.h's mechanism writeup - this is the
@@ -30,28 +29,11 @@
  * handle, dereferenced for its own +0x30 field), +0x4D4 (cleared once
  * every active record's flags2 0xC0 bits are all clear).
  *
- * NonMatching: raw_bytes_match 9/130 - real logic 100% confirmed correct
- * (verified instruction-by-instruction against ground-truth disasm; this
- * is the actual function the whole g_actorEventOpcodeTable mechanism
- * writeup in ActorEventRecord.h was reverse-engineered from). Closed
- * from an initial 109/138 raw diffs via 3 real fixes: re-reading
- * owner->recordCount fresh each loop iteration instead of caching it
- * (matches retail's own real memory-load pattern), a genuine dropped-arg
- * bug in the GetPadTriggerPopupResult call (retail writes its out-param to a local
- * stack temp, not directly into record->result), and an unsigned vs
- * signed compare on the pending-message's +0x30 field - plus a permuter-
- * discovered win (caching `(u8 *) owner` into one local instead of
- * repeated inline casts closed a 5-register prologue bloat down to
- * retail's exact 5-register footprint) and an explicit function-pointer
- * local for the small-table dispatch call (fixes its r3-vs-lwzx
- * scheduling order). The remaining 9 diffs are a register-rotation
- * tie-break among activeCount/anyFinished/i specifically inside the
- * "record just finished" branch late in the function - the prologue's
- * assignment of these same 3 variables matches retail exactly, but
- * something about live-range pressure at that specific branch causes
- * MWCC to reassign them to different physical registers there; tried
- * every ordering of their 3 init statements (6 permutations), each
- * only shifts which pair swaps, never resolves all 3 simultaneously.
+ * A code below ACTOR_OP_BASE is a VM instruction, called with the record
+ * alone; a higher one is a native call, also given a pointer to its
+ * arguments on the record's stack.
+ *
+ * NonMatching: register numbering only.
  */
 s32 UpdateActorEventRecords(void *owner) {
     u8 *ownerBytes;
@@ -94,8 +76,7 @@ s32 UpdateActorEventRecords(void *owner) {
             s16 code = record->codes[record->codeIndex];
 
             if (code < ACTOR_OP_BASE) {
-                ActorEventHandler handler = g_actorEventLowOpcodeTable[code];
-                handler(record, g_actorEventLowOpcodeTable);
+                g_actorEventLowOpcodeTable[code](record);
             } else {
                 g_actorEventOpcodeTable[code - ACTOR_OP_BASE](record, &record->argSlots[record->argSlotIndex]);
             }

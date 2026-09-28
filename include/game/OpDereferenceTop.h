@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpDereferenceTop(ActorEventRecord *dest, void *stack);
+void OpDereferenceTop(ActorEventRecord *dest);
 
 #endif

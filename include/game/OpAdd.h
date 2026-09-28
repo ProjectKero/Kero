@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpAdd(ActorEventRecord *dest, void *stack);
+void OpAdd(ActorEventRecord *dest);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetHighBit(ActorEventRecord *dest, void *stack);
+void OpSetHighBit(ActorEventRecord *dest);
 
 #endif

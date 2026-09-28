@@ -1,31 +1,32 @@
-"""Scope the g_actorEventOpcodeTable UB-signature sweep.
+"""Check that every actor-event dispatch-table entry has its table's signature.
 
-g_actorEventOpcodeTable is declared:
-    void (*g_actorEventOpcodeTable[508])(ActorEventRecord *record, void *stack)
+The two tables are called with different shapes:
+    g_actorEventOpcodeTable     (native calls)      void (ActorEventRecord *record, void *stack)
+    g_actorEventLowOpcodeTable  (VM instructions)   void (ActorEventRecord *record)
 
-Calling an entry through this array requires (per ISO C, C11 6.3.2.3p8)
-that the STORED function's own real defined type be compatible with
-`void (ActorEventRecord *, void *)`. Many entries were decompiled with a
-narrower/differently-typed real signature (fewer params, `s32` instead of
-`ActorEventRecord *`, etc.) - harmless on this project's real PowerPC/MWCC
-target (an unread trailing register argument costs zero instructions
-there) but real undefined behavior under the C standard, and not portable
-to a future non-PowerPC target. See kero_dispatch_table_ub_portability
-memory for the full background - this script scopes the fix, it doesn't
-apply it.
+Calling an entry through its table requires (per ISO C, C11 6.3.2.3p8) that
+the stored function's own defined type be compatible with the table's.
+A narrower or differently-typed definition is harmless on this project's
+PowerPC/MWCC target (an unread register argument costs nothing) but is
+undefined behavior and not portable. See the
+kero_dispatch_table_ub_portability memory. This script scopes the fix; it
+doesn't apply it. An entry written with an explicit cast in the table is
+a documented, binary-proven outlier and is reported as CAST.
 
-For every one of the table's 508 entries, finds the function's own real
-top-level definition in src/**/*.c and classifies it:
+For every entry of both tables, finds the function's own top-level
+definition in src/**/*.c and classifies it:
 
-  EXACT_MATCH              - already `(ActorEventRecord *X, void *Y)`
-                              (any param names) - zero work.
+  EXACT_MATCH              - already the table's signature (any param
+                              names) - zero work.
+  CAST                      - stored with an explicit cast in the table.
   RETYPE_ONLY               - exactly 2 params, both pointer-or-4-byte-
                               scalar, second is a `void *`-compatible
                               pointer - safe to retype the declaration
                               only (no body change expected, params
                               already unused or already cast internally).
-  NEEDS_ADDED_PARAMS        - fewer than 2 declared params - the missing
-                              trailing one(s) need to be added (unused).
+  NEEDS_ADDED_PARAMS        - fewer declared params than the table's - the
+                              missing trailing one(s) need to be added.
+  EXTRA_PARAMS              - more declared params than the table passes.
   SECOND_PARAM_TYPED        - real 2nd param is some OTHER pointer type
                               (not `void *`/incompatible), meaning the
                               body dereferences it directly as that type -
@@ -50,9 +51,15 @@ import glob
 import json
 import re
 
-TABLE_FILE = 'src/game/ActorInitValueHandlers.c'
+# (table name, defining file, parameter count of its signature)
+TABLES = [
+    ('g_actorEventOpcodeTable', 'src/game/ActorInitValueHandlers.c', 2),
+    ('g_actorEventLowOpcodeTable', 'src/game/UpdateActorEventRecordsLowTable.c', 1),
+]
+TABLE_FILES = {path for _, path, _ in TABLES}
 
-ENTRY_RE = re.compile(r'^\s*([A-Za-z_]\w*)\s*,\s*/\*\s*(\d+)\s*\*/\s*$', re.MULTILINE)
+ENTRY_RE = re.compile(
+    r'^\s*(\(\s*\w+\s*\)\s*)?([A-Za-z_]\w*)\s*,\s*/\*\s*(0x[0-9A-Fa-f]+|\d+)\s*\*/\s*$', re.MULTILINE)
 
 # Matches a top-level (non-static-local, column-0) function definition:
 # RETTYPE NAME(ARGS) {   -- across possibly multiple lines for ARGS.
@@ -61,16 +68,19 @@ DEF_RE = re.compile(
     re.MULTILINE)
 
 
-def extract_table_entries():
-    with open(TABLE_FILE, encoding='utf-8') as f:
+def extract_table_entries(table, path):
+    """[(index, name, is_cast), ...] for one table's initializer."""
+    with open(path, encoding='utf-8') as f:
         text = f.read()
-    start = text.index('g_actorEventOpcodeTable[508])')
-    start = text.index('{', start)
+    start = text.index(table + '[')
+    start = text.index('= {', start)
     end = text.index('\n};', start)
     body = text[start:end]
     entries = []
     for m in ENTRY_RE.finditer(body):
-        entries.append((int(m.group(2)), m.group(1)))
+        if m.group(2) == 'NULL':
+            continue
+        entries.append((int(m.group(3), 0), m.group(2), m.group(1) is not None))
     entries.sort()
     return entries
 
@@ -148,14 +158,16 @@ def other_callers(name, own_def_path, all_c_files):
     cache = _load_ident_sets(all_c_files)
     hits = []
     for cpath, idents in cache.items():
-        if cpath == own_def_path or cpath == TABLE_FILE:
+        if cpath == own_def_path or cpath in TABLE_FILES:
             continue
         if name in idents:
             hits.append(cpath)
     return hits
 
 
-def classify_entry(name, defs):
+def classify_entry(name, defs, arity, is_cast=False):
+    if is_cast:
+        return 'CAST', None
     hits = defs.get(name)
     if not hits:
         return 'NOT_FOUND', None
@@ -166,20 +178,22 @@ def classify_entry(name, defs):
         return 'AMBIGUOUS', hits
     ret, params = next(iter(sig_set))
     path = hits[0][0]
-    if len(params) == 2:
-        p0, p1 = params
-        # Strip a leading identifier off p0/p1 already done by split; check
-        # the TYPE prefix (everything before the trailing identifier).
-        if is_actor_event_record_ptr(p0) and is_void_ptr(p1):
-            return 'EXACT_MATCH', (path, ret, params)
-        if is_void_ptr(p1):
-            # first param anything else (s32/void*/whatever 4-byte-ish type)
-            return 'RETYPE_ONLY', (path, ret, params)
-        if is_ptr(p1):
-            return 'SECOND_PARAM_TYPED', (path, ret, params)
-        return 'AMBIGUOUS', hits
-    if len(params) < 2:
+    if len(params) < arity:
         return 'NEEDS_ADDED_PARAMS', (path, ret, params)
+    if len(params) > arity:
+        return 'EXTRA_PARAMS', (path, ret, params)
+    if arity == 1:
+        if is_actor_event_record_ptr(params[0]):
+            return 'EXACT_MATCH', (path, ret, params)
+        return 'RETYPE_ONLY', (path, ret, params)
+    p0, p1 = params
+    if is_actor_event_record_ptr(p0) and is_void_ptr(p1):
+        return 'EXACT_MATCH', (path, ret, params)
+    if is_void_ptr(p1):
+        # first param anything else (s32/void*/whatever 4-byte-ish type)
+        return 'RETYPE_ONLY', (path, ret, params)
+    if is_ptr(p1):
+        return 'SECOND_PARAM_TYPED', (path, ret, params)
     return 'AMBIGUOUS', hits
 
 
@@ -189,19 +203,19 @@ def main():
     ap.add_argument('--json')
     args = ap.parse_args()
 
-    entries = extract_table_entries()
     defs = scan_all_definitions()
     all_c_files = [p.replace('\\', '/') for p in glob.glob('src/**/*.c', recursive=True)]
 
     results = []
-    for idx, name in entries:
-        cat, detail = classify_entry(name, defs)
-        own_path = detail[0] if cat != 'NOT_FOUND' and cat != 'AMBIGUOUS' and detail else None
-        others = other_callers(name, own_path, all_c_files) if cat != 'NOT_FOUND' else []
-        results.append({
-            'index': idx, 'name': name, 'category': cat, 'detail': detail,
-            'table_only': len(others) == 0, 'other_callers': others,
-        })
+    for table, path, arity in TABLES:
+        for idx, name, is_cast in extract_table_entries(table, path):
+            cat, detail = classify_entry(name, defs, arity, is_cast)
+            own_path = detail[0] if cat not in ('NOT_FOUND', 'AMBIGUOUS', 'CAST') and detail else None
+            others = other_callers(name, own_path, all_c_files) if cat not in ('NOT_FOUND', 'CAST') else []
+            results.append({
+                'table': table, 'index': idx, 'name': name, 'category': cat, 'detail': detail,
+                'table_only': len(others) == 0, 'other_callers': others,
+            })
 
     if args.category:
         results = [r for r in results if r['category'] == args.category]
@@ -213,20 +227,21 @@ def main():
         return
 
     from collections import Counter
-    counts = Counter(r['category'] for r in results) if args.category else \
-        Counter(classify_entry(n, defs)[0] for _, n in entries)
-    print(f'total table entries: {len(entries)}')
-    for cat in ('EXACT_MATCH', 'RETYPE_ONLY', 'NEEDS_ADDED_PARAMS',
-                'SECOND_PARAM_TYPED', 'NOT_FOUND', 'AMBIGUOUS'):
-        print(f'  {cat}: {counts.get(cat, 0)}')
-    n_table_only = sum(1 for r in results if r['table_only'] and r['category'] != 'EXACT_MATCH')
-    print(f'  (of the non-exact-match entries shown, {n_table_only} are table-only - '
-          f'no other caller found, safe to retype in isolation)')
+    for table, _, _ in TABLES:
+        rows = [r for r in results if r['table'] == table]
+        counts = Counter(r['category'] for r in rows)
+        print(f'{table}: {len(rows)} entries')
+        for cat in ('EXACT_MATCH', 'CAST', 'RETYPE_ONLY', 'NEEDS_ADDED_PARAMS', 'EXTRA_PARAMS',
+                    'SECOND_PARAM_TYPED', 'NOT_FOUND', 'AMBIGUOUS'):
+            if counts.get(cat):
+                print(f'  {cat}: {counts[cat]}')
     print()
 
     for r in results:
+        if r['category'] == 'EXACT_MATCH' and not args.category:
+            continue
         tag = 'TABLE-ONLY' if r['table_only'] else f"ALSO CALLED: {r['other_callers']}"
-        print(f"[{r['index']:>3}] {r['category']:<20} {r['name']:<45} {tag}")
+        print(f"{r['table']}[0x{r['index']:X}] {r['category']:<20} {r['name']:<45} {tag}")
         print(f"        {r['detail']}")
 
 

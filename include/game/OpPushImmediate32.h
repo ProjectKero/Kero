@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpPushImmediate32(ActorEventRecord *dest, void *stack);
+void OpPushImmediate32(ActorEventRecord *dest);
 
 #endif

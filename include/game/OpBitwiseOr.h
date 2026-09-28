@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpBitwiseOr(ActorEventRecord *dest, void *stack);
+void OpBitwiseOr(ActorEventRecord *dest);
 
 #endif

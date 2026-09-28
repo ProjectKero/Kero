@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpNotEqual(ActorEventRecord *dest, void *stack);
+void OpNotEqual(ActorEventRecord *dest);
 
 #endif

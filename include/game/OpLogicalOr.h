@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpLogicalOr(ActorEventRecord *dest, void *stack);
+void OpLogicalOr(ActorEventRecord *dest);
 
 #endif

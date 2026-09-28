@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpLessThan(ActorEventRecord *dest, void *stack);
+void OpLessThan(ActorEventRecord *dest);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpJumpRelative(ActorEventRecord *dest, void *stack);
+void OpJumpRelative(ActorEventRecord *dest);
 
 #endif

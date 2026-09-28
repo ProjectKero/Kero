@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpRestoreFrame(ActorEventRecord *dest, void *stack);
+void OpRestoreFrame(ActorEventRecord *dest);
 
 #endif

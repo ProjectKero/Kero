@@ -154,10 +154,16 @@ typedef struct ActorEventRecord {
                            * sized here only to fill out the record's real 0x42C stride. */
 } ActorEventRecord;
 
-/* An event-code handler; `stack` points at the record's current argSlot. */
+/* A native call from an event script (codes from ACTOR_OP_BASE); `stack`
+ * points at the record's current argSlot, just past its arguments. */
 typedef void (*ActorEventHandler)(ActorEventRecord *record, void *stack);
 
-extern ActorEventHandler g_actorEventLowOpcodeTable[56];          /* codes below ACTOR_OP_BASE */
+/* A VM instruction (codes below ACTOR_OP_BASE): push/pop, arithmetic,
+ * compares, jumps and call frames. It works on the record's own stack
+ * and code cursor, so it takes no argument pointer. */
+typedef void (*ActorEventInstruction)(ActorEventRecord *record);
+
+extern ActorEventInstruction g_actorEventLowOpcodeTable[56];      /* codes below ACTOR_OP_BASE */
 extern ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT]; /* code - ACTOR_OP_BASE */
 
 typedef struct ActorEventHandlePair {

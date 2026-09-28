@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpEnterFrame(ActorEventRecord *dest, void *stack);
+void OpEnterFrame(ActorEventRecord *dest);
 
 #endif
