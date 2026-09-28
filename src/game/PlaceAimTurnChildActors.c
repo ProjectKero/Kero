@@ -87,34 +87,34 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
     f32 candX, candY, candZ;
     f32 nearX, nearY, nearZ;
 
-    *(u32 *) &primary->rot[0][0] = *(u32 *) &child->rot[0][0];
-    *(u32 *) &primary->rot[0][1] = *(u32 *) &child->rot[0][1];
-    *(u32 *) &primary->rot[0][2] = *(u32 *) &child->rot[0][2];
-    *(u32 *) &primary->rot[1][0] = *(u32 *) &child->rot[1][0];
-    *(u32 *) &primary->rot[1][1] = *(u32 *) &child->rot[1][1];
-    *(u32 *) &primary->rot[1][2] = *(u32 *) &child->rot[1][2];
-    *(u32 *) &primary->rot[2][0] = *(u32 *) &child->rot[2][0];
-    *(u32 *) &primary->rot[2][1] = *(u32 *) &child->rot[2][1];
-    *(u32 *) &primary->rot[2][2] = *(u32 *) &child->rot[2][2];
+    *(u32 *) &primary->rot[0].x = *(u32 *) &child->rot[0].x;
+    *(u32 *) &primary->rot[0].y = *(u32 *) &child->rot[0].y;
+    *(u32 *) &primary->rot[0].z = *(u32 *) &child->rot[0].z;
+    *(u32 *) &primary->rot[1].x = *(u32 *) &child->rot[1].x;
+    *(u32 *) &primary->rot[1].y = *(u32 *) &child->rot[1].y;
+    *(u32 *) &primary->rot[1].z = *(u32 *) &child->rot[1].z;
+    *(u32 *) &primary->rot[2].x = *(u32 *) &child->rot[2].x;
+    *(u32 *) &primary->rot[2].y = *(u32 *) &child->rot[2].y;
+    *(u32 *) &primary->rot[2].z = *(u32 *) &child->rot[2].z;
 
     if (childB != NULL) {
-        *(u32 *) &childB->rot[0][0] = *(u32 *) &child->rot[0][0];
-        *(u32 *) &childB->rot[0][1] = *(u32 *) &child->rot[0][1];
-        *(u32 *) &childB->rot[0][2] = *(u32 *) &child->rot[0][2];
-        *(u32 *) &childB->rot[1][0] = *(u32 *) &child->rot[1][0];
-        *(u32 *) &childB->rot[1][1] = *(u32 *) &child->rot[1][1];
-        *(u32 *) &childB->rot[1][2] = *(u32 *) &child->rot[1][2];
-        *(u32 *) &childB->rot[2][0] = *(u32 *) &child->rot[2][0];
-        *(u32 *) &childB->rot[2][1] = *(u32 *) &child->rot[2][1];
-        *(u32 *) &childB->rot[2][2] = *(u32 *) &child->rot[2][2];
+        *(u32 *) &childB->rot[0].x = *(u32 *) &child->rot[0].x;
+        *(u32 *) &childB->rot[0].y = *(u32 *) &child->rot[0].y;
+        *(u32 *) &childB->rot[0].z = *(u32 *) &child->rot[0].z;
+        *(u32 *) &childB->rot[1].x = *(u32 *) &child->rot[1].x;
+        *(u32 *) &childB->rot[1].y = *(u32 *) &child->rot[1].y;
+        *(u32 *) &childB->rot[1].z = *(u32 *) &child->rot[1].z;
+        *(u32 *) &childB->rot[2].x = *(u32 *) &child->rot[2].x;
+        *(u32 *) &childB->rot[2].y = *(u32 *) &child->rot[2].y;
+        *(u32 *) &childB->rot[2].z = *(u32 *) &child->rot[2].z;
 
-        childB->pos.x = child->pos.x + lbl_8029C984 * child->rot[2][0];
-        childB->pos.y = child->pos.y + lbl_8029C984 * child->rot[2][1];
-        childB->pos.z = child->pos.z + lbl_8029C984 * child->rot[2][2];
+        childB->pos.x = child->pos.x + lbl_8029C984 * child->rot[2].x;
+        childB->pos.y = child->pos.y + lbl_8029C984 * child->rot[2].y;
+        childB->pos.z = child->pos.z + lbl_8029C984 * child->rot[2].z;
 
-        candX = child->pos.x + lbl_8029C988 * child->rot[2][0];
-        candY = child->pos.y + lbl_8029C988 * child->rot[2][1];
-        candZ = child->pos.z + lbl_8029C988 * child->rot[2][2];
+        candX = child->pos.x + lbl_8029C988 * child->rot[2].x;
+        candY = child->pos.y + lbl_8029C988 * child->rot[2].y;
+        candZ = child->pos.z + lbl_8029C988 * child->rot[2].z;
     } else {
         candX = child->pos.x;
         candY = child->pos.y;
@@ -138,14 +138,14 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
         }
     }
 
-    nearX = candX + lbl_8029C98C * child->rot[0][0];
-    nearY = candY + lbl_8029C98C * child->rot[0][1];
-    nearZ = candZ + lbl_8029C98C * child->rot[0][2];
+    nearX = candX + lbl_8029C98C * child->rot[0].x;
+    nearY = candY + lbl_8029C98C * child->rot[0].y;
+    nearZ = candZ + lbl_8029C98C * child->rot[0].z;
 
     if (rec[3] == 7 || rec[3] == 8) {
-        nearX += lbl_8029C8C0 * child->rot[2][0];
-        nearY += lbl_8029C8C0 * child->rot[2][1];
-        nearZ += lbl_8029C8C0 * child->rot[2][2];
+        nearX += lbl_8029C8C0 * child->rot[2].x;
+        nearY += lbl_8029C8C0 * child->rot[2].y;
+        nearZ += lbl_8029C8C0 * child->rot[2].z;
     }
 
     {
@@ -162,14 +162,14 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
     if (fabsf(nearY - child->pos.y) > lbl_8029C990) {
         f32 farX, farY, farZ;
 
-        farX = candX + lbl_8029C998 * child->rot[0][0];
-        farY = candY + lbl_8029C998 * child->rot[0][1];
-        farZ = candZ + lbl_8029C998 * child->rot[0][2];
+        farX = candX + lbl_8029C998 * child->rot[0].x;
+        farY = candY + lbl_8029C998 * child->rot[0].y;
+        farZ = candZ + lbl_8029C998 * child->rot[0].z;
 
         if (rec[3] == 7 || rec[3] == 8) {
-            farX += lbl_8029C8C0 * child->rot[2][0];
-            farY += lbl_8029C8C0 * child->rot[2][1];
-            farZ += lbl_8029C8C0 * child->rot[2][2];
+            farX += lbl_8029C8C0 * child->rot[2].x;
+            farY += lbl_8029C8C0 * child->rot[2].y;
+            farZ += lbl_8029C8C0 * child->rot[2].z;
         }
 
         {
@@ -219,15 +219,15 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
             *(u32 *) &rec8->pos.x = *(u32 *) &primary->pos.x;
             *(u32 *) &rec8->pos.y = *(u32 *) &primary->pos.y;
             *(u32 *) &rec8->pos.z = *(u32 *) &primary->pos.z;
-            *(u32 *) &rec8->rot[0][0] = *(u32 *) &primary->rot[0][0];
-            *(u32 *) &rec8->rot[0][1] = *(u32 *) &primary->rot[0][1];
-            *(u32 *) &rec8->rot[0][2] = *(u32 *) &primary->rot[0][2];
-            *(u32 *) &rec8->rot[1][0] = *(u32 *) &primary->rot[1][0];
-            *(u32 *) &rec8->rot[1][1] = *(u32 *) &primary->rot[1][1];
-            *(u32 *) &rec8->rot[1][2] = *(u32 *) &primary->rot[1][2];
-            *(u32 *) &rec8->rot[2][0] = *(u32 *) &primary->rot[2][0];
-            *(u32 *) &rec8->rot[2][1] = *(u32 *) &primary->rot[2][1];
-            *(u32 *) &rec8->rot[2][2] = *(u32 *) &primary->rot[2][2];
+            *(u32 *) &rec8->rot[0].x = *(u32 *) &primary->rot[0].x;
+            *(u32 *) &rec8->rot[0].y = *(u32 *) &primary->rot[0].y;
+            *(u32 *) &rec8->rot[0].z = *(u32 *) &primary->rot[0].z;
+            *(u32 *) &rec8->rot[1].x = *(u32 *) &primary->rot[1].x;
+            *(u32 *) &rec8->rot[1].y = *(u32 *) &primary->rot[1].y;
+            *(u32 *) &rec8->rot[1].z = *(u32 *) &primary->rot[1].z;
+            *(u32 *) &rec8->rot[2].x = *(u32 *) &primary->rot[2].x;
+            *(u32 *) &rec8->rot[2].y = *(u32 *) &primary->rot[2].y;
+            *(u32 *) &rec8->rot[2].z = *(u32 *) &primary->rot[2].z;
         }
     }
 
@@ -238,15 +238,15 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
             *(u32 *) &rec0xc->pos.x = *(u32 *) &primary->pos.x;
             *(u32 *) &rec0xc->pos.y = *(u32 *) &primary->pos.y;
             *(u32 *) &rec0xc->pos.z = *(u32 *) &primary->pos.z;
-            *(u32 *) &rec0xc->rot[0][0] = *(u32 *) &primary->rot[0][0];
-            *(u32 *) &rec0xc->rot[0][1] = *(u32 *) &primary->rot[0][1];
-            *(u32 *) &rec0xc->rot[0][2] = *(u32 *) &primary->rot[0][2];
-            *(u32 *) &rec0xc->rot[1][0] = *(u32 *) &primary->rot[1][0];
-            *(u32 *) &rec0xc->rot[1][1] = *(u32 *) &primary->rot[1][1];
-            *(u32 *) &rec0xc->rot[1][2] = *(u32 *) &primary->rot[1][2];
-            *(u32 *) &rec0xc->rot[2][0] = *(u32 *) &primary->rot[2][0];
-            *(u32 *) &rec0xc->rot[2][1] = *(u32 *) &primary->rot[2][1];
-            *(u32 *) &rec0xc->rot[2][2] = *(u32 *) &primary->rot[2][2];
+            *(u32 *) &rec0xc->rot[0].x = *(u32 *) &primary->rot[0].x;
+            *(u32 *) &rec0xc->rot[0].y = *(u32 *) &primary->rot[0].y;
+            *(u32 *) &rec0xc->rot[0].z = *(u32 *) &primary->rot[0].z;
+            *(u32 *) &rec0xc->rot[1].x = *(u32 *) &primary->rot[1].x;
+            *(u32 *) &rec0xc->rot[1].y = *(u32 *) &primary->rot[1].y;
+            *(u32 *) &rec0xc->rot[1].z = *(u32 *) &primary->rot[1].z;
+            *(u32 *) &rec0xc->rot[2].x = *(u32 *) &primary->rot[2].x;
+            *(u32 *) &rec0xc->rot[2].y = *(u32 *) &primary->rot[2].y;
+            *(u32 *) &rec0xc->rot[2].z = *(u32 *) &primary->rot[2].z;
         }
     }
 }

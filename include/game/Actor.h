@@ -57,7 +57,7 @@ typedef struct Actor {
     Vec vecA;                         /* 0x20 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store); also independently read pairwise as unk24/unk30 (`unk30 - unk24`) to feed a per-type extraData field elsewhere - semantic meaning/name still unconfirmed */
     Vec vecB;                         /* 0x2C - real Vec3, same confirmation source as vecA above; semantic meaning still unconfirmed */
     Vec pos;                               /* 0x38 - world-space position Vec3 */
-    f32 rot[3][3];                           /* 0x44..0x64 - 3x3 rotation matrix, row-major; AllocActorSlot defaults it to identity */
+    Vec rot[3];                              /* 0x44..0x64 - rotation basis rows; rot[2] is the facing direction walkers move along, rot[0] = rot[1] x rot[2]; AllocActorSlot defaults it to identity */
     Vec scale;                                 /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6 */
     void *extraData;                             /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
     void *callback;                                /* 0x78 - per-actor callback function pointer */

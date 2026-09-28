@@ -502,9 +502,9 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 }
 
                 M2C_FIELD(arg0, Vec *, 0x318) = anim->pos;
-                M2C_FIELD(arg0, f32 *, 0x324) = anim->rot[2][0];
+                M2C_FIELD(arg0, f32 *, 0x324) = anim->rot[2].x;
                 M2C_FIELD(arg0, f32 *, 0x328) = lbl_8029C8D8;
-                M2C_FIELD(arg0, f32 *, 0x32C) = anim->rot[2][2];
+                M2C_FIELD(arg0, f32 *, 0x32C) = anim->rot[2].z;
                 NormalizeVec3(&M2C_FIELD(arg0, f32 *, 0x324));
 
                 /* Real Gekko paired-single scale of 2 Vec2-shaped fields

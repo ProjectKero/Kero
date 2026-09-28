@@ -83,9 +83,9 @@ Actor *SpawnLinkedChildActor(Actor *parent) {
     *(f32 *) ((u8 *) sub + 0x5C) = parent->pos.x;
     *(f32 *) ((u8 *) sub + 0x60) = parent->pos.y;
     *(f32 *) ((u8 *) sub + 0x64) = parent->pos.z;
-    *(f32 *) ((u8 *) sub + 0x68) = parent->rot[2][0];
-    *(f32 *) ((u8 *) sub + 0x6C) = parent->rot[2][1];
-    *(f32 *) ((u8 *) sub + 0x70) = parent->rot[2][2];
+    *(f32 *) ((u8 *) sub + 0x68) = parent->rot[2].x;
+    *(f32 *) ((u8 *) sub + 0x6C) = parent->rot[2].y;
+    *(f32 *) ((u8 *) sub + 0x70) = parent->rot[2].z;
     parentSub = parent->extraData;
     *(void **) ((u8 *) parentSub + 4) = child;
     *(s32 *) ((u8 *) parentSub + 0) |= 0x04000000;

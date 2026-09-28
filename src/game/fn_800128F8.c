@@ -132,9 +132,9 @@ void fn_800128F8(Actor *actor, void *obj) {
             }
 
             {
-                register f32 *p1 = (f32 *) actor->rot[2];
+                register f32 *p1 = &actor->rot[2].x;
                 register f32 *p2 = (f32 *) (objb + 0xAC);
-                register f32 *p3 = (f32 *) &actor->rot[2][2];
+                register f32 *p3 = (f32 *) &actor->rot[2].z;
                 register f32 *p4 = (f32 *) (objb + 0xB4);
                 register f32 ps_0, ps_1, ps_2, ps_3;
                 f32 dot1, dot1abs;
@@ -160,8 +160,8 @@ void fn_800128F8(Actor *actor, void *obj) {
 
                 {
                     f32 scale = dot1 * lbl_8029CAE8;
-                    register f32 *pa3 = (f32 *) actor->rot[2];
-                    register f32 *pa4 = (f32 *) &actor->rot[2][2];
+                    register f32 *pa3 = &actor->rot[2].x;
+                    register f32 *pa4 = (f32 *) &actor->rot[2].z;
                     register f32 *dst2C = (f32 *) (objb + 0x2C);
                     register f32 *dst34 = (f32 *) (objb + 0x34);
                     register f32 sc = scale;
@@ -198,7 +198,7 @@ sel2_no_ground:
 
 sel2_unrecognized: {
                 /* True default: no recognized sel2 value. */
-                register f32 *pa = (f32 *) actor->rot[1];
+                register f32 *pa = &actor->rot[1].x;
                 register f32 *ptable = &g_unitAxes[1].x;
                 register f32 ps_0, ps_1, ps_2, ps_3;
                 f32 dot2;
@@ -222,7 +222,7 @@ sel2_unrecognized: {
 
                 {
                     f32 weight = lbl_8029CB14 * *(f32 *) (objb + 0x18);
-                    register f32 *pa2 = (f32 *) actor->rot[1];
+                    register f32 *pa2 = &actor->rot[1].x;
                     register f32 *dst6C = (f32 *) (objb + 0x6C);
                     register f32 *dst74 = (f32 *) (objb + 0x74);
                     register f32 wr = weight;
