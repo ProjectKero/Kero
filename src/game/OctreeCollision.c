@@ -330,7 +330,6 @@ static inline void SetClipVertex(ClipVertex *dst, OctreeVertex *src) {
 /**
  * @note Address: 0x800C91EC
  * @note Size: 0x488
- * @note Match: 95.22% (fuzzy)
  *
  * Appends every face of leaf `node` that is at least partly inside all
  * `planeCount` planes to `out`, as a vertex count followed by the face's
@@ -339,8 +338,12 @@ static inline void SetClipVertex(ClipVertex *dst, OctreeVertex *src) {
  * whose normal is less than 0.5 along `planes[5]`'s normal is culled
  * first; otherwise a face must face up.
  *
- * NonMatching: register allocation (retail keeps `bufB`'s address in a
- * saved register).
+ * A face clipped below 3 vertices goes straight to the next face (the
+ * `goto`s), as retail's branches do. `backBuffer` is set up per face list
+ * because that gives retail's choice of which buffer address stays in a
+ * saved register; it is not otherwise needed.
+ *
+ * NonMatching: register numbering only.
  */
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     ClipVertex bufB[16];
@@ -356,6 +359,8 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
 
     count = node->triCount;
     if (count > 0) {
+        ClipVertex *backBuffer = bufB;
+
         face = node->tris;
         for (i = 0; i < count; i++, face++) {
             vertices = node->vertices;
@@ -371,15 +376,15 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
             }
 
             cur = bufA;
-            next = bufB;
+            next = backBuffer;
             SetClipVertex(&cur[0], v0);
             SetClipVertex(&cur[1], v1);
             SetClipVertex(&cur[2], v2);
             n = 3;
-            for (p = 0, plane = planes; p < planeCount; p++, plane++) {
+            for (p = 0, plane = planes; p < planeCount; plane++, p++) {
                 n = ClipPolygonAgainstPlane(n, cur, plane, next);
                 if (n < 3) {
-                    break;
+                    goto next_tri;
                 }
                 tmp = cur;
                 cur = next;
@@ -397,11 +402,14 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
             SetClipVertex(&rec->verts[0], v0);
             SetClipVertex(&rec->verts[1], v1);
             SetClipVertex(&rec->verts[2], v2);
+        next_tri:;
         }
     }
 
     count = node->quadCount;
     if (count > 0) {
+        ClipVertex *backBuffer = bufB;
+
         face = node->quads;
         for (i = 0; i < count; i++, face++) {
             vertices = node->vertices;
@@ -418,16 +426,16 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
             }
 
             cur = bufA;
-            next = bufB;
+            next = backBuffer;
             SetClipVertex(&cur[0], v0);
             SetClipVertex(&cur[1], v1);
             SetClipVertex(&cur[2], v2);
             SetClipVertex(&cur[3], v3);
             n = 4;
-            for (p = 0, plane = planes; p < planeCount; p++, plane++) {
+            for (p = 0, plane = planes; p < planeCount; plane++, p++) {
                 n = ClipPolygonAgainstPlane(n, cur, plane, next);
                 if (n < 3) {
-                    break;
+                    goto next_quad;
                 }
                 tmp = cur;
                 cur = next;
@@ -446,6 +454,7 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
             SetClipVertex(&rec->verts[1], v1);
             SetClipVertex(&rec->verts[2], v2);
             SetClipVertex(&rec->verts[3], v3);
+        next_quad:;
         }
     }
 }
