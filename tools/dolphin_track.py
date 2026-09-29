@@ -36,7 +36,12 @@ try:
         time.sleep(step)
         sock.sendall(b'\x03'); g.packet(timeout=10)
         while g.packet(timeout=0.5) is not None: pass
-        rd = lambda a, n=4: bytes.fromhex(g.request(f'm{a:x},{n:x}'))
+        def rd(a, n=4):
+            reply = g.request(f'm{a:x},{n:x}')
+            try:
+                return bytes.fromhex(reply)
+            except ValueError:  # the stub answers E.. for an unreadable address
+                return bytes(n)
         w = lambda a: int.from_bytes(rd(a), 'big')
         st = int.from_bytes(rd(0x8029C020, 2), 'big'); nx = int.from_bytes(rd(0x8029C028, 2), 'big', signed=True)
         fl = w(0x8029C024); fe = w(0x8029d2d8)
