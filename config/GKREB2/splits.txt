@@ -1243,6 +1243,9 @@ game/RefreshDrawItemListField0x18.c:
 game/SetActorExtraDataIntField0x74.c:
 	.text       start:0x80078C40 end:0x80078C4C
 
+game/fn_80078C4C.c:
+	.text       start:0x80078C4C end:0x80078E10
+
 game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
