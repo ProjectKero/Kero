@@ -11,6 +11,42 @@
 #include "game/QuatSlerp.h"
 #include "game/QuatToMtx44.h"
 
+/* Allocates `count` zeroed bones with identity matrices (NULL if the heap is
+ * full). */
+static inline AnimBone *AllocAnimBones(s32 count) {
+    AnimBone *bones = Z_Malloc(count * sizeof(AnimBone));
+
+    if (bones != NULL) {
+        AnimBone *bone;
+        s32 i;
+
+        memset(bones, 0, count * sizeof(AnimBone));
+        for (bone = bones, i = 0; i < count; i++) {
+            Mtx44Identity(bone->mtx);
+            bone++;
+        }
+    }
+    return bones;
+}
+
+/* Allocates `count` zeroed tracks with identity matrices (NULL if the heap
+ * is full). */
+static inline AnimBoneTrack *AllocAnimBoneTracks(s32 count) {
+    AnimBoneTrack *tracks = Z_Malloc(count * sizeof(AnimBoneTrack));
+
+    if (tracks != NULL) {
+        AnimBoneTrack *track;
+        s32 i;
+
+        memset(tracks, 0, count * sizeof(AnimBoneTrack));
+        for (track = tracks, i = 0; i < count; i++) {
+            Mtx44Identity(track->mtx);
+            track++;
+        }
+    }
+    return tracks;
+}
+
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
@@ -23,17 +59,13 @@
  * matrix with the Y and Z axes swapped, and counts the root bones, keeping
  * the last one as `root`. Returns `data`, which the skeleton points into.
  *
- * NonMatching: register numbering, and before the bone loop retail loads
- * separate zeros for the counter and the bone offset (storing rootCount
- * from the offset's), where this build copies the counter's zero into the
- * offset.
+ * NonMatching: register numbering only.
  */
 void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     AlignedMtx44 axisSwap;
     AnimBone *bones;
     AnimBoneTrack *tracks;
     u8 *cursor;
-    s32 count;
     s32 j;
     s32 i;
 
@@ -45,30 +77,9 @@ void *BuildAnimSkeleton(AnimSkeleton *skeleton, AnimSkeletonData *data) {
     skeleton->anims = data->anims;
     skeleton->boneCount = data->boneCount;
 
-    count = skeleton->boneCount;
-    bones = Z_Malloc(count * sizeof(AnimBone));
-    if (bones != NULL) {
-        AnimBone *bone;
-
-        memset(bones, 0, count * sizeof(AnimBone));
-        for (bone = bones, i = 0; i < count; i++) {
-            Mtx44Identity(bone->mtx);
-            bone++;
-        }
-    }
+    bones = AllocAnimBones(skeleton->boneCount);
     skeleton->bones = bones;
-
-    count = skeleton->boneCount * skeleton->animCount;
-    tracks = Z_Malloc(count * sizeof(AnimBoneTrack));
-    if (tracks != NULL) {
-        AnimBoneTrack *track;
-
-        memset(tracks, 0, count * sizeof(AnimBoneTrack));
-        for (track = tracks, i = 0; i < count; i++) {
-            Mtx44Identity(track->mtx);
-            track++;
-        }
-    }
+    tracks = AllocAnimBoneTracks(skeleton->boneCount * skeleton->animCount);
     skeleton->tracks = tracks;
 
     skeleton->rootCount = 0;
