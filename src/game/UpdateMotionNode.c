@@ -394,7 +394,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     }
     case 15:
-        fn_80031FD0(node, state, scene->frameDt);
+        UpdateScrollMotion(node, state, scene->frameDt);
         break;
     case 18:
         fn_80031CB4(node, state, scene->frameDt);

@@ -392,6 +392,9 @@ game/GameStates_5.c:
 game/sweep_data/sweep_data_80167448_2.c:
 	.data       start:0x80167DC8 end:0x80167EC0
 
+game/UpdateScrollMotion.c:
+	.text       start:0x80031FD0 end:0x80032148
+
 game/fn_80032148.c:
 	.text       start:0x80032148 end:0x800321B0
 

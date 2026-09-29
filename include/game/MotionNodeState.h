@@ -52,6 +52,23 @@ typedef struct MotionFade {
     void (*onDone)(void *); /* 0x24: called with this block */
 } MotionFade;
 
+/* The animated texture coordinates a scroll motion (kind 15) moves: the
+ * block at +0x20 holds `entryCount` (s16 u, s16 v) pairs for the current
+ * set, at +0x30 + set * 0x14. */
+typedef struct ScrollBlock {
+    u8 pad00[0x1C];
+    u16 set;          /* 0x1C */
+    u8 pad1E[0xA];
+    u16 entryCount;   /* 0x28 */
+} ScrollBlock;
+
+typedef struct ScrollTarget {
+    u8 pad00[0xE];
+    u16 blockCount;   /* 0x0E */
+    u8 pad10[0x10];
+    ScrollBlock block; /* 0x20 */
+} ScrollTarget;
+
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.
  * Every kind but the first few runs on the shared timer (time/duration). */
@@ -118,6 +135,15 @@ typedef struct MotionNodeState {
             f32 durations[1]; /* 0x70, indexed */
         } sequence;
         MotionFade fade;     /* kind 27 */
+        struct {             /* kind 15 */
+            f32 speedU;      /* 0x10: texture units per second, times 1024 */
+            f32 speedV;      /* 0x14 */
+            u8 pad18[2];
+            s16 minU;        /* 0x1A: the smallest u after the last step */
+            u8 pad1C[2];
+            s16 minV;        /* 0x1E */
+            ScrollTarget *target; /* 0x20 */
+        } scroll;
         struct {             /* kind 30 */
             UvAnimTarget *texture; /* 0x10 */
             s32 entry;       /* 0x14 */
@@ -133,7 +159,7 @@ f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);
 
 /* The updaters of the kinds UpdateMotionNode forwards. */
 void UpdateTransitionMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_80031FD0(CollisionNode *node, MotionNodeState *state, f32 dt);
+void UpdateScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80031CB4(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032DE4(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032CA0(CollisionNode *node, MotionNodeState *state, f32 dt);
