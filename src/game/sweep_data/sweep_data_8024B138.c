@@ -96,7 +96,7 @@
 #include "game/sweep_data/fn_8003CEA4.h"
 #include "game/sweep_data/fn_8003DC4C.h"
 #include "game/sweep_data/fn_80042B18.h"
-#include "game/sweep_data/fn_8004838C.h"
+#include "game/UpdateSceneViewPathFollow.h"
 #include "game/sweep_data/fn_8004A6A4.h"
 #include "game/sweep_data/fn_8004D2A0.h"
 #include "game/sweep_data/fn_8004FA60.h"

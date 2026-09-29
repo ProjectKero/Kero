@@ -579,6 +579,9 @@ game/MessageStrings.c:
 game/sweep_data/sweep_data_8016A5F8.c:
 	.data       start:0x8016A5F8 end:0x8016B3E0
 
+game/UpdateSceneViewPathFollow.c:
+	.text       start:0x8004838C end:0x8004869C
+
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049ED0
 
