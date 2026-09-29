@@ -14,7 +14,7 @@
 #include "game/fn_80065680.h"
 #include "game/ShopGridBadgeDraw.h"
 #include "game/SetTevPresetA.h"
-#include "game/fn_800A4DDC.h"
+#include "game/DrawQuadAtCorners.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/DolphinRuntimeState.h"
@@ -89,9 +89,8 @@
  * rebinds a texture via
  * `EnableBlendingB`/
  * `BindTextTexture`, and finally spawns a rotating background quad via
- * the still-unclaimed `fn_800A4DDC` (real 10-arg signature - entry pointer
- * + 8 SinCosPoly-rotated corner coordinates + 1 scale float - see that
- * file's own header for the correction from an earlier "11-arg" guess).
+ * `DrawQuadAtPointsF` (entry pointer + 8 SinCosPoly-rotated corner
+ * coordinates + 1 depth float).
  *
  * NonMatching, control flow/field-offsets/call-args cross-checked against
  * direct disasm (build/GKREB2/asm/auto_01_80063A08_text.s). 2 real m2c
@@ -108,7 +107,7 @@
  *
  * Object size matches retail exactly (632 bytes both sides). 4 real
  * bugs found and fixed via ground-truth disasm, in order of impact:
- * (1) `fn_800A4DDC`'s call site was missing an 8th int corner argument -
+ * (1) `DrawQuadAtPointsF`'s call site was missing an 8th int corner argument -
  * real disasm has exactly 8 `fctiwz` int conversions (the 8th spills to
  * the caller's own outgoing-arg stack slot at r1+0x8, since only 8 GPRs -
  * r3..r10 - cover the entry pointer + first 7), not 7; the missing 8th is
@@ -252,7 +251,7 @@ void UpdateShopState(s32 arg) {
             f32 tiltPlus = tilt + sinRaw;
             void *entry = &lbl_8016B75C[M2C_FIELD(ctx, u8 *, 0xA5) + 0x23]; /* see this file's own comment on lbl_8016B75C */
 
-            fn_800A4DDC(entry,
+            DrawQuadAtPointsF(entry,
                         (s32) (sumB - sinRaw), (s32) (tiltPlus - cosRaw),
                         (s32) (sumA - sinRaw), (s32) (tiltMinus - cosRaw),
                         (s32) (sumB + sinRaw), (s32) (cosRaw + tiltPlus),

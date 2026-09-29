@@ -11,7 +11,7 @@
 #include "game/TevStageSetters.h"
 #include "game/RenderPipelineState.h"
 #include "game/Message.h"
-#include "game/fn_800A4ED8.h"
+#include "game/DrawQuadAtCorners.h"
 
 extern u8 lbl_80263DA8[0x10];
 extern TexturedRect lbl_8016C348[3];
@@ -35,7 +35,7 @@ extern TexturedRect lbl_8016C348[3];
  * (2 texture channels, `SetChannelParams` slots 0/2), then draws 1-5
  * quads from the 3-entry `lbl_8016C348` TexturedRect table (index 0 always,
  * index 2 repeated up to 3 more times, then index 1 once more) via
- * the still-undecompiled `fn_800A4ED8` - the quad count is
+ * `DrawQuadAtPoints` - the quad count is
  * `5 - lbl_80263DA8[1]`, i.e. more of `lbl_80263DA8`'s own state means
  * FEWER quads drawn. Real semantic of `lbl_80263DA8`/what this HUD element
  * represents (a streak/combo meter is the leading guess, given the sibling
@@ -84,18 +84,18 @@ void fn_8006DEA4(void) {
         quadCount = 5 - state[1];
         SetTevPresetB(1);
 
-        fn_800A4ED8(&lbl_8016C348[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
+        DrawQuadAtPoints(&lbl_8016C348[0], 1, 0x248, 0xC8, 0x248, 0x150, 0x208, 0xC8, 0x208, 0x150);
         if (quadCount > 1) {
-            fn_800A4ED8(&lbl_8016C348[2], 1, 0x239, 0xD1, 0x239, 0xF1, 0x219, 0xD1, 0x219, 0xF1);
+            DrawQuadAtPoints(&lbl_8016C348[2], 1, 0x239, 0xD1, 0x239, 0xF1, 0x219, 0xD1, 0x219, 0xF1);
         }
         if (quadCount > 2) {
-            fn_800A4ED8(&lbl_8016C348[2], 1, 0x239, 0xE7, 0x239, 0x107, 0x219, 0xE7, 0x219, 0x107);
+            DrawQuadAtPoints(&lbl_8016C348[2], 1, 0x239, 0xE7, 0x239, 0x107, 0x219, 0xE7, 0x219, 0x107);
         }
         if (quadCount > 3) {
-            fn_800A4ED8(&lbl_8016C348[2], 1, 0x239, 0xFD, 0x239, 0x11D, 0x219, 0xFD, 0x219, 0x11D);
+            DrawQuadAtPoints(&lbl_8016C348[2], 1, 0x239, 0xFD, 0x239, 0x11D, 0x219, 0xFD, 0x219, 0x11D);
         }
         if (quadCount > 4) {
-            fn_800A4ED8(&lbl_8016C348[1], 1, 0x23D, 0x11B, 0x23D, 0x143, 0x215, 0x11B, 0x215, 0x143);
+            DrawQuadAtPoints(&lbl_8016C348[1], 1, 0x23D, 0x11B, 0x23D, 0x143, 0x215, 0x11B, 0x215, 0x143);
         }
     }
 }

@@ -894,7 +894,7 @@ struct {
 
 /* TexturedRect[3]: disasm at 0x8006E070-0x8006E188 loads this table with a
  * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
- * fn_800A4ED8, an undecompiled sibling of DrawQuadAtCorners/
+ * DrawQuadAtPoints, an undecompiled sibling of DrawQuadAtCorners/
  * DrawColoredQuadAtCorners (0x800A4CAC/0x800A4FA8, same TexturedRect*
  * first-arg convention).
  */
