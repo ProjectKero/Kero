@@ -4,11 +4,8 @@
 #include "game/SetChannelMtx.h"
 #include "game/TevStageSetters.h"
 #include "game/RenderPipelineState.h"
+#include "game/RotatingTexMtx.h"
 
-extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c
-                             * (declared u8[0x40] there); game/
-                             * UpdateRotatingTexMatrix.c's own function rebuilds it
-                             * every frame. */
 
 /**
  * @note Address: 0x80062300
