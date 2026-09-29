@@ -1195,6 +1195,9 @@ game/ClassifySlotHeight.c:
 game/fn_80078628.c:
 	.text       start:0x80078628 end:0x800786C8
 
+game/fn_800786C8.c:
+	.text       start:0x800786C8 end:0x80078834
+
 game/RefreshDrawItemListField0x18.c:
 	.text       start:0x80078834 end:0x800788B4
 

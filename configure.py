@@ -1396,6 +1396,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
+            Object(NonMatching, "game/fn_800786C8.c"),
             Object(Matching, "game/RefreshDrawItemListField0x18.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
             Object(NonMatching, "game/TurningActor.c"),
