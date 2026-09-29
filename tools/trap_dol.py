@@ -1,26 +1,36 @@
-"""Builds a copy of the non-matching ELF in which every function we have not
-decompiled starts with a `trap` instruction, so running it in Dolphin shows
-whether our own code is enough to get somewhere.
+"""Builds a copy of the non-matching game in which every function we have
+not decompiled starts with a `trap` instruction, so running it in Dolphin
+shows whether our own code is enough to get somewhere.
 
-usage: python tools/trap_dol.py [--elf build_nm/GKREB2/main.elf] [--out PATH] [--list]
+usage: python tools/trap_dol.py [--elf build_nm/GKREB2/main.elf] [--out PATH]
+                                [--disc DIR] [--also NAME] [--list]
 
-The non-matching build (configure.py --non-matching --build-dir build_nm
---map) links our C for every decompiled unit and dtk's retail assembly
-(`auto_*` objects) for the rest. The linker map says which object each
-function came from; every function from an `auto_*` object gets its first
-word replaced by `trap` (tw 31, 0, 0). Calling one raises a program
-exception, and the SDK's unhandled-exception handler reports it through
-OSReport (SRR0 is the trapped function's address), which Dolphin writes to
-its log. Boot the output ELF rather than a DOL: Dolphin loads the ELF's
-symbol table.
+Build first with `configure.py --non-matching --all-source --build-dir
+build_nm --map` (see the kero-dolphin-trap-run memory for the full recipe):
+that links our C for every decompiled unit, NonMatching ones included, and
+dtk's retail assembly (`auto_*` objects) for the rest. The linker map says
+which object each function came from; every function from an `auto_*`
+object gets its first word replaced by `trap` (tw 31, 0, 0). Calling one
+raises a program exception, and the SDK's unhandled-exception handler
+reports it through OSReport (SRR0 is the trapped function's address),
+which Dolphin writes to its log.
 
---list prints the trapped functions instead of writing the ELF.
+--disc DIR writes the trapped game as an extracted disc Dolphin can boot
+(`Dolphin -e DIR/sys/main.dol`): DIR/sys holds copies of the retail disc's
+system files with our DOL as main.dol, and DIR/files hard-links the retail
+files (created once; removing a link never touches orig/). Boot this rather
+than the loose ELF: without the apploader, Dolphin never loads the disc's
+file table, so every file lookup after the first screen fails.
+--list prints the trapped functions instead of writing anything.
 --also NAME traps a decompiled function too; trapping one that surely runs
 (e.g. MainLoop) checks that a hit really shows up in the log.
 """
 import argparse
+import os
 import re
+import shutil
 import struct
+import subprocess
 import sys
 
 sys.path.insert(0, 'tools')
@@ -69,11 +79,28 @@ def patch(elf, funcs):
     return bytes(data)
 
 
+def make_disc(disc_dir, orig_dir='orig/GKREB2'):
+    """Lays out an extracted disc in disc_dir from the retail one, once."""
+    sys_dir = os.path.join(disc_dir, 'sys')
+    os.makedirs(sys_dir, exist_ok=True)
+    for name in os.listdir(os.path.join(orig_dir, 'sys')):
+        if name != 'main.dol' and not os.path.exists(os.path.join(sys_dir, name)):
+            shutil.copyfile(os.path.join(orig_dir, 'sys', name), os.path.join(sys_dir, name))
+    files = os.path.join(orig_dir, 'files')
+    for root, _, names in os.walk(files):
+        dest = os.path.join(disc_dir, 'files', os.path.relpath(root, files))
+        os.makedirs(dest, exist_ok=True)
+        for name in names:
+            if not os.path.exists(os.path.join(dest, name)):
+                os.link(os.path.join(root, name), os.path.join(dest, name))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--elf', default='build_nm/GKREB2/main.elf')
     ap.add_argument('--map', help='linker map (default: <elf>.MAP)')
     ap.add_argument('--out', default='build_nm/GKREB2/main_trapped.elf')
+    ap.add_argument('--disc', help='also write the trapped game as a bootable extracted disc here')
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--also', action='append', default=[], metavar='NAME')
     args = ap.parse_args()
@@ -88,6 +115,11 @@ def main():
     with open(args.out, 'wb') as f:
         f.write(patch(elf, funcs))
     print(f'trapped {len(funcs)} functions ({sum(s for _, s, _ in funcs)} bytes) -> {args.out}')
+    if args.disc:
+        make_disc(args.disc)
+        dol = os.path.join(args.disc, 'sys', 'main.dol')
+        subprocess.run(['build/tools/dtk.exe', 'elf2dol', args.out, dol], check=True)
+        print(f'boot {dol}')
 
 
 if __name__ == '__main__':
