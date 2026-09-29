@@ -29,7 +29,10 @@ typedef struct ResultsScreenContext {
     ScaleRecord *scaleRecords[4];    /* 0x13BC */
     TypewriterText *messageText;     /* 0x13CC */
     u8 pad13D0[4];                   /* 0x13D0 */
-    s32 unk13D4;                     /* 0x13D4: set to -1 by init */
+    union {
+        s32 unk13D4;                 /* 0x13D4: set to -1 by init */
+        s16 winner;                  /* 0x13D4: the player with the best time, set by fn_8006FA00 */
+    };
     u32 moneyCounter;                /* 0x13D8: spendable amount */
     u8 pad13DC[4];                   /* 0x13DC */
     s32 moneyClamped;                /* 0x13E0: moneyCounter minus the spent amount, at most 999999 */

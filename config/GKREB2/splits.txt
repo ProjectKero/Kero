@@ -1036,6 +1036,9 @@ game/fn_8006F690.c:
 game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
 
+game/fn_8006FA00.c:
+	.text       start:0x8006FA00 end:0x8006FB68
+
 game/SetResultsMessageText.c:
 	.text       start:0x8006FEE4 end:0x8006FF98
 	.sdata2     start:0x8029DFD8 end:0x8029DFE8
