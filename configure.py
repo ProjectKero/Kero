@@ -907,6 +907,7 @@ config.libs = [
             Object(Matching, "game/ScorecardState.c"),
             Object(NonMatching, "game/ScorecardStateInit.c"),
             Object(Matching, "game/SetActorExtraDataFlag0x2At0x21.c"),
+            Object(NonMatching, "game/fn_8008647C.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupA.c"),
             Object(Matching, "game/InitActorCollisionShapeAndLevelExitCallback.c"),
             Object(Matching, "game/fn_800867B0.c"),

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8008647C(s32 a, s32 b);
+void fn_8008647C(s32 firstSlot, s32 count);
 
 #endif

@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/CandidateActors.h"
 #include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/fn_80086648.h"
 
 extern s32 lbl_8029BD60;
 extern s32 lbl_8029BD64;
-extern s32 lbl_8029C130;
 
 /**
  * @note Address: 0x80086624
@@ -22,7 +22,7 @@ void fn_80086624(void) {
     lbl_8029BD60 = -1;
     lbl_8029BD64 = -1;
     lbl_8029C114 = 0;
-    lbl_8029C130 = 0;
+    lbl_8029C130[0] = 0;
     g_pickedCount = 0;
     lbl_8029C110 = 0;
 }
