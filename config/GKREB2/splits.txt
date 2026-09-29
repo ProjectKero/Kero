@@ -803,6 +803,9 @@ game/fn_8005517C.c:
 game/fn_80055CF8.c:
 	.text       start:0x80055CF8 end:0x80055D38
 
+game/fn_80056FC4.c:
+	.text       start:0x80056FC4 end:0x80057150
+
 game/RenderSlotLink.c:
 	.text       start:0x80057150 end:0x80057210
 
