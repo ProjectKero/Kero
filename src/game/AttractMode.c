@@ -3311,7 +3311,7 @@ void InitLevelStateAttractMode(void) {
         }
     }
 
-    *(s32 *) (ctx + 0x2A0) = fn_80050788();
+    *(CollisionNode **) (ctx + 0x2A0) = fn_80050788();
     /* fn_80050788's real return type/shape is unconfirmed - kept as a
      * plain call here, matching m2c's own reconstruction; not
      * independently decompiled. */

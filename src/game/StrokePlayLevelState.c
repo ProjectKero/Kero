@@ -927,7 +927,7 @@ void InitLevelStateStrokePlay(void) {
 
     /* BUG FIX: was a truncating `ctx[0x2A0] = (u8) ...` byte store - real
      * disasm shows `stw r3, 0x2a0(r27)`, a full 32-bit word store. */
-    *(s32 *) (ctx + 0x2A0) = fn_80050788();
+    *(CollisionNode **) (ctx + 0x2A0) = fn_80050788();
     *(void **) (ctx + 0x2A4) = CreateFadeTask();
 
     {

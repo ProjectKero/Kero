@@ -806,6 +806,9 @@ game/fn_8004FE78.c:
 game/fn_80050470.c:
 	.text       start:0x80050470 end:0x800505F4
 
+game/fn_80050788.c:
+	.text       start:0x80050788 end:0x80050B00
+
 game/fn_80050F5C.c:
 	.text       start:0x80050F5C end:0x80050F90
 
