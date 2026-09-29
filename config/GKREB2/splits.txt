@@ -1003,6 +1003,9 @@ game/fn_8006D49C.c:
 game/ResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC78
 
+game/fn_8006DC78.c:
+	.text       start:0x8006DC78 end:0x8006DD84
+
 game/fn_8006DE18.c:
 	.text       start:0x8006DD84 end:0x8006DE64
 

@@ -1325,6 +1325,7 @@ config.libs = [
             Object(NonMatching, "game/ResetThrowResultLayoutPhases.c"),  # Fused from ResetThrowResultLayoutPhase2.c + ResetThrowResultLayoutPhase1.c: address-contiguous (0x8006CE34-0x8006D49C), explicit siblings - each function's own doc comment already names the other as the sibling "reset visual layout" helper for Attract Mode throw-result sub-states 1/2, dispatched from the same fn_80069BE0 switch on the same working record. Both still NonMatching individually - see each function's own doc comment for its real residual.
             Object(Matching, "game/fn_8006D49C.c"),
             Object(Matching, "game/ResetActorExtraDataGroup0x38.c"),
+            Object(Matching, "game/fn_8006DC78.c"),
             Object(Matching, "game/fn_8006DE18.c"),  # Also lands fn_8006DD84 (0x8006DD84, size 0x94, address-contiguous right before) - previously unclaimed: conditional state-reset, copies g_levelData's per-player record byte, forwards a self-indexed halfword to fn_80066EA8. 3/37-instruction residual (D-form-vs-indexed-addressing tiebreak) - flipped this whole file to NonMatching for that one function; fn_8006DE18 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/fn_8006DE64.c"),
             Object(Matching, "game/fn_8006DEA4.c"),
