@@ -2,7 +2,8 @@
 #define _GAME_FN_8005517C
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_8005517C(s32 a, s32 b);
+Actor *fn_8005517C(Actor *owner, s32 kind);
 
 #endif

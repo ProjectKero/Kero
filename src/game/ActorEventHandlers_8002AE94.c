@@ -653,7 +653,7 @@ void ForwardVoidCallToFn800CD028(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8005517C(stack[-2], stack[-1]);
+    dest->result = (s32) fn_8005517C((Actor *) stack[-2], stack[-1]);
 }
 
 /**
