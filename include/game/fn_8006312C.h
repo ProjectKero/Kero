@@ -1,8 +1,10 @@
-#ifndef _GAME_FN_8006312C
-#define _GAME_FN_8006312C
+#ifndef GAME_FN_8006312C
+#define GAME_FN_8006312C
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
-s32 fn_8006312C(s32 a, Vec *b, Vec *c, Vec *d);
+Actor *fn_8006312C(Actor *source, Vec *from, Vec *to, Vec *toEnd);
 
 #endif

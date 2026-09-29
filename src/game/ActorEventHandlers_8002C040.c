@@ -2851,7 +2851,7 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
     v1.y = *(f32 *) &stack[-8];
     v1.z = *(f32 *) &stack[-7];
 
-    dest->result = fn_8006312C(tableVal, &v1, &v2, &v3);
+    dest->result = (s32) fn_8006312C((Actor *) tableVal, &v1, &v2, &v3);
 }
 
 /**
