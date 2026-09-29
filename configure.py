@@ -1417,6 +1417,7 @@ config.libs = [
             Object(Matching, "game/SetSharedFloatField0x8.c"),  # Also lands fn_8008319C (0x8008319C, size 0x34, address-contiguous right after) - previously unclaimed: calls fn_8012CEC0(a, a, &scratch, lbl_80166450+0xc); its own b/c/v1/v2 params are genuinely never read. TRUE 0 diff confirmed.
             Object(NonMatching, "game/UpdateSceneViewDuel.c"),
             Object(NonMatching, "game/UpdateSceneViewBlendOrbit.c"),
+            Object(Matching, "game/fn_80083B50.c"),
             Object(Matching, "game/Nop_80083CBC.c"),
             Object(NonMatching, "game/UpdateSceneViewShake.c"),
             Object(Matching, "game/fn_80083E58.c"),

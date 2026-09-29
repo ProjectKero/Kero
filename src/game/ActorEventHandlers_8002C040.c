@@ -1435,7 +1435,7 @@ void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack
 void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083B50((s32) g_scene->activeView, argStack[-5], argStack[-4], *(f32 *) &argStack[-3],
+    fn_80083B50(g_scene->activeView, (Actor *) argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3],
                 *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 

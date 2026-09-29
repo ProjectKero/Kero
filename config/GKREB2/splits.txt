@@ -1279,6 +1279,9 @@ game/UpdateSceneViewDuel.c:
 game/UpdateSceneViewBlendOrbit.c:
 	.text       start:0x80083794 end:0x80083B50
 
+game/fn_80083B50.c:
+	.text       start:0x80083B50 end:0x80083CBC
+
 game/Nop_80083CBC.c:
 	.text       start:0x80083CBC end:0x80083CC0
 
