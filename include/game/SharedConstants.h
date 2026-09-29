@@ -13,7 +13,6 @@ extern const f32 kHalf;
 extern const f32 kDecalHalf; /* 0.5f: the decal drawers' UV half scale */
 extern f32 kQuarter;
 extern const f32 kHitReactionTimerZero;
-extern const f32 kRoundDataField0x3CZero;
 extern const f32 kZeroDuration;
 extern const f32 lbl_8029C8C8;
 extern const f32 lbl_8029C8CC;
@@ -25,19 +24,21 @@ extern const f32 lbl_8029CA20;
 extern const f32 lbl_8029CAD4;
 extern const f32 lbl_8029CAE4;
 extern const f32 lbl_8029CB0C;
-extern const f32 lbl_8029CFB4;
 extern const f32 lbl_8029CFE0;
 extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
 extern const f32 lbl_8029D858;
 extern const f32 lbl_8029D85C;
-extern const f32 lbl_8029E4A0;
 extern const f32 lbl_8029ED58;
+/* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
+ * TestSphereVsOrientedBoxNode) */
+extern const f32 kSegmentIntersectEpsilon;
+extern const f32 kSegmentIntersectZero;
+extern const f32 kSegmentIntersectOne;
 extern const f32 lbl_8029ED5C;
 extern const f32 lbl_8029EEB0;
 extern const f32 lbl_8029EED0;
 extern const f32 lbl_8029EEE8;
-extern const f32 lbl_8029F120;
 extern const f32 lbl_8029FD90;
 
 #endif

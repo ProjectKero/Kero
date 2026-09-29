@@ -476,7 +476,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
     ClipVertex *cur = &in[count - 1];
     f32 dist = DotVec(&cur->pos, &plane->normal);
     f32 distPrev = dist;
-    BOOL insidePrev = plane->d + dist >= lbl_8029F120;
+    BOOL insidePrev = plane->d + dist >= 0.0f;
     s32 outCount = 0;
     s32 i;
 
@@ -486,7 +486,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
 
         cur = in;
         dist = DotVec(&cur->pos, &plane->normal);
-        inside = plane->d + dist >= lbl_8029F120;
+        inside = plane->d + dist >= 0.0f;
 
         if (insidePrev) {
             *out++ = *prev;

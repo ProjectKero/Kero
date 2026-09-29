@@ -168,8 +168,14 @@
 #include <dolphin/os.h>
 
 extern u8 lbl_8016E7A4[][3];
+/* This unit's shared float constants, defined at the end of the file:
+ * each function compiles against these declarations, loading the constant
+ * from .sdata2 as retail does instead of folding the value in. */
 extern const f32 lbl_8029E9E4;
+extern const f32 kRoundDataField0x3CZero;
 extern const f32 lbl_8029E9EC;
+extern const f32 lbl_8029E9F8;
+extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
 
 /**
  * @note Address: 0x80094BFC
@@ -315,7 +321,6 @@ s32 TryClaimFlaggedSlot2(void *ctx) {
 #endif
 
 
-extern const f32 lbl_8029E9F8;
 
 /**
  * @note Address: 0x80094F40
@@ -607,8 +612,6 @@ void PickAttractModeKinds(void) {
 
 extern void *g_levelData;
 
-extern const f32 lbl_8029E9E4;            /* see game/SetupAimTurnState.c's own extern comment */
-extern const f32 lbl_8029EA0C;            /* see game/SetupAimTurnState.c's own extern comment - stick-byte normalize divisor */
 
 /**
  * @note Address: 0x80095534
@@ -1737,7 +1740,6 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
 #define ASM
 #endif
 
-extern const f32 lbl_8029EA0C;
 
 /**
  * @note Address: 0x800966BC
@@ -3071,7 +3073,6 @@ void ExitLevelStateAttractMode(void) {
 }
 
 extern u8 lbl_8016E728[0x14]; /* character -> g_sfxBanks voice bank index */
-extern const f32 lbl_8029E9F8; /* matches game/LevelState.c's own lbl_8029C8C8 */
 extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStateUpdateAttractMode.c's own use */
 
 /**
@@ -3527,3 +3528,9 @@ s32 StartNewGameSetup(void) {
     }
     return 1;
 }
+
+const f32 lbl_8029E9E4 = 2.0f;
+const f32 kRoundDataField0x3CZero = 0.0f;
+const f32 lbl_8029E9EC = 10.0f;
+const f32 lbl_8029E9F8 = 0.5f;
+const f32 lbl_8029EA0C = 74.0f;

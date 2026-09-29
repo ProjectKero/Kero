@@ -20,8 +20,6 @@ typedef struct {
 } CullPlane;
 
 extern CullPlane lbl_8024FE70[6];
-extern const f32 kSegmentIntersectEpsilon;
-extern const f32 kSegmentIntersectZero;
 
 /**
  * @note Address: 0x800B27CC

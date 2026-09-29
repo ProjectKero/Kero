@@ -34,6 +34,8 @@
 #include "game/fn_80081290.h"
 #include "game/fn_80081D48.h"
 #include "game/SharedConstants.h"
+
+extern const f32 lbl_8029E4A0; /* defined at the end of the file */
 #include "game/LevelTransitionParams.h"
 #include <dolphin/pad.h>
 #include "game/MTRandom.h"
@@ -2569,3 +2571,6 @@ void fn_80081D48(void *wizard, u8 playerIndex) {
         *(f32 *) (entry + 0xb44) = value;
     }
 }
+
+/* Defined after its users, which load it as retail does. */
+const f32 lbl_8029E4A0 = 0.4f;

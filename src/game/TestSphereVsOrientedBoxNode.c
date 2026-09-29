@@ -7,17 +7,13 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Scene.h"
 #include "game/AlignedMtx44.h"
+#include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
 #else
 #define ASM
 #endif
-
-/* still undecompiled: reciprocal XZ-length, 1/sqrt(x^2+z^2) */
-extern f32 lbl_8029ED60;
-extern f32 lbl_8029ED64;
-extern f32 lbl_8029ED6C;
 
 /* the 12 edges of a cube, indexing the 8 transformed corners below */
 typedef struct {
@@ -70,9 +66,9 @@ static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void
  * Loop 2 (6 iterations, `lbl_8024FE18`'s 6 cube faces): for each face,
  * builds its normal via game/ComputeTriangleNormal.c, computes
  * the plane constant, guards against a near-zero Y-extent (skip if
- * `|normal.y * (a->0x30-a->0x24)| < lbl_8029ED60`), computes a
+ * `|normal.y * (a->0x30-a->0x24)| < kSegmentIntersectEpsilon`), computes a
  * parametric Y-clip value and requires it strictly inside
- * `(lbl_8029ED64, lbl_8029ED6C)`, then tests the origin against all 4
+ * `(kSegmentIntersectZero, kSegmentIntersectOne)`, then tests the origin against all 4
  * quad edges via 2D cross products (pure scalar, no radius term - this
  * loop tests exact face containment, complementing loop 1's edge/radius
  * test). Returns 1 if a face passes every check.
@@ -130,7 +126,7 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
             lenSq = delta[0] * delta[0];
             lenSq = delta[2] * delta[2] + lenSq;
 
-            if (lenSq < lbl_8029ED60) {
+            if (lenSq < kSegmentIntersectEpsilon) {
                 f32 ax = *(f32 *) (vtxA + 0);
                 f32 az = *(f32 *) (vtxA + 8);
                 distSq = ax * ax;
@@ -144,7 +140,7 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
                 tNum = delta[2] * az + tNum;
                 tNum = -tNum;
 
-                if (tNum <= lbl_8029ED64) {
+                if (tNum <= kSegmentIntersectZero) {
                     distSq = ax * ax;
                     distSq = az * az + distSq;
                 } else if (tNum >= lenSq) {
@@ -208,12 +204,12 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
             guard = -guard;
         }
 
-        if (guard >= lbl_8029ED60) {
+        if (guard >= kSegmentIntersectEpsilon) {
             f32 maxY = a1->extentMin.y;
             f32 t = -(normalY * maxY + d) / (normalY * boxHeight);
 
-            if (t > lbl_8029ED64) {
-            if (t < lbl_8029ED6C) {
+            if (t > kSegmentIntersectZero) {
+            if (t < kSegmentIntersectOne) {
                 f32 e0z = *(f32 *) (pv0 + 8);
                 f32 e0x = *(f32 *) (pv0 + 0);
                 f32 e1x = *(f32 *) (pv1 + 0);
@@ -225,7 +221,7 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
                 cross = -e0z * dx;
                 cross = e0x * dz + cross;
 
-                if (cross < lbl_8029ED64) {
+                if (cross < kSegmentIntersectZero) {
                     f32 e2x = *(f32 *) (pv2 + 0);
                     f32 e2z = *(f32 *) (pv2 + 8);
 
@@ -234,7 +230,7 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
                     cross = -e1z * dx;
                     cross = e1x * dz + cross;
 
-                    if (cross < lbl_8029ED64) {
+                    if (cross < kSegmentIntersectZero) {
                         f32 e3x = *(f32 *) (pv3 + 0);
                         f32 e3z = *(f32 *) (pv3 + 8);
 
@@ -243,13 +239,13 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
                         cross = -e2z * dx;
                         cross = e2x * dz + cross;
 
-                        if (cross < lbl_8029ED64) {
+                        if (cross < kSegmentIntersectZero) {
                             dx = e0x - e3x;
                             dz = e0z - e3z;
                             cross = -e3z * dx;
                             cross = e3x * dz + cross;
 
-                            if (cross < lbl_8029ED64) {
+                            if (cross < kSegmentIntersectZero) {
                                 return 1;
                             }
                         }

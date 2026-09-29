@@ -88,7 +88,7 @@
 
 
 extern FontAtlasContext *g_activeFontAtlas;
-extern char lbl_8029EB18[4];
+extern const char lbl_8029EB18[4]; /* "%6d", defined at the end of the file */
 extern char lbl_8014C880[9];
 extern SaveSlotData *lbl_8029C03C;
 extern char lbl_8014C88C[0xB];
@@ -2162,3 +2162,6 @@ void LoadSaveSlotSelectTextureAssets(char **path, SaveSlotSelectState *ctx) {
     ctx->dvdAssetList = list;
 }
 
+/* Defined after their users, which load them as retail does: */
+const f32 lbl_8029EAF0 = 1.0f; /* declared in MemoryCardConfirmPopup.h */
+const char lbl_8029EB18[4] = "%6d";

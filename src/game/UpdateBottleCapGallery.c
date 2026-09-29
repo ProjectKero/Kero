@@ -50,11 +50,11 @@ void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
  * file's own landing notes) - left as anonymous pooled constants, same
  * convention as every other undedicated float literal in this project. */
 extern const f32 lbl_8029E760; /* -5.0f: ctx->0x38 must exceed this for the hover-rotation loop below to run at all */
-extern f32 lbl_8029E764; /* -1.4f: SetVec3's z arg */
+extern f32 kBottleCapActorNegZ; /* -1.4f: SetVec3's z arg */
 extern const f32 lbl_8029E768; /* -3.5f: per-slot lower depth gate */
-extern f32 lbl_8029E72C; /*  0.5f: SetVec3's y arg */
-extern f32 lbl_8029E730; /*  1.0f */
-extern f32 lbl_8029E734; /*  0.0f: SetVec3's x arg, also the "already at zero distance" rsqrt skip constant */
+extern f32 kBottleCapActorHalf; /*  0.5f: SetVec3's y arg */
+extern f32 kBottleCapActorOne; /*  1.0f */
+extern f32 kBottleCapActorZero; /*  0.0f: SetVec3's x arg, also the "already at zero distance" rsqrt skip constant */
 extern const f32 lbl_8029E73C; /*  3.5f: per-slot upper depth gate */
 extern const f32 lbl_8029E76C; /*  2.5f: fixed vertical offset combined with the focus actor's own +0x8 field */
 extern const f32 lbl_8029E770; /*  480.0f: ctx->0x3c reveal-progress gate for the sparkle-event loop */
@@ -182,7 +182,7 @@ void UpdateBottleCapGallery(void *a) {
         SceneView *view = g_scene->activeView;
         Mtx44 identA; /* built once, never mutated - passed as every DrawShapeNode call's constant 4th arg below */
 
-        SetVec3(&view->camera.eye.x, lbl_8029E734, lbl_8029E72C, lbl_8029E764);
+        SetVec3(&view->camera.eye.x, kBottleCapActorZero, kBottleCapActorHalf, kBottleCapActorNegZ);
         UpdateSceneViewPlanes(view);
         ClearStreamBuffer(g_scene->streamBuffer);
         Mtx44Identity(identA);
@@ -202,7 +202,7 @@ void UpdateBottleCapGallery(void *a) {
 
                 Mtx44Identity(identB);
 
-                if (distSq != lbl_8029E734) {
+                if (distSq != kBottleCapActorZero) {
                     f32 rsqrt = RsqrtNewtonRaphson3(distSq);
                     dx *= rsqrt;
                     dy *= rsqrt;
@@ -217,7 +217,7 @@ void UpdateBottleCapGallery(void *a) {
 
                 axisVec[0] = M2C_FIELD(slot, f32 *, 0x10);
                 axisVec[1] = M2C_FIELD(slot, f32 *, 0x10);
-                axisVec[2] = lbl_8029E730;
+                axisVec[2] = kBottleCapActorOne;
 
                 ConcatMtx44(rowMtx, (u8 *) slot + 0x60, identB);
                 ConcatMtx44(identB, rowMtx, (u8 *) slot + 0x20);

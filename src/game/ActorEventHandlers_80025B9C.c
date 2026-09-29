@@ -49,6 +49,8 @@
 #include "game/IndexedElementArray.h"
 #include "game/MTRandomFloat.h"
 #include "game/SharedConstants.h"
+
+extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/ArcSinPoly.h"
 #include "game/AlignedVec4.h"
 #include "game/fn_800065CC.h"
@@ -5729,3 +5731,6 @@ void OpIncrementCounterByte0x141(ActorEventRecord *record, void *stack) {
 void OpResetCounterByte0x141(ActorEventRecord *record, void *stack) {
     lbl_8029C141 = 0;
 }
+
+/* Defined after its users, which load it as retail does. */
+const f32 lbl_8029CFB4 = 1.0f;
