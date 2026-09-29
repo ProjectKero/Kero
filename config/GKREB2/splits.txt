@@ -157,6 +157,9 @@ game/fn_80010690.c:
 game/IsModelAnimPastMarker.c:
 	.text       start:0x80010B8C end:0x80010C58
 
+game/fn_80010C58.c:
+	.text       start:0x80010C58 end:0x80010F80
+
 game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
 
