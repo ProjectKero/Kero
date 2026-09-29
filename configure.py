@@ -876,6 +876,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_800603A8.c"),  # fn_800603FC: FOUND A REAL LOGIC BUG (not a tiebreak) - the counter-threshold state assignment was inverted (was `>=4 -> 8, else 9`; retail is really `>=4 -> 9, else 8`, i.e. `< 4 -> 8, else 9`). Fixing the comparison direction (not just swapping the assigned values) closed the residual to rawdiff IDENTICAL.
             Object(Matching, "game/ActorEventHandlerCluster_8002F1E8.c"),
             Object(Matching, "game/OpForwardTwoValues36.c"),
+            Object(NonMatching, "game/TickGadgetPairState.c"),
             Object(Matching, "game/SetSubFieldsAndClampGap.c"),
             Object(NonMatching, "game/fn_80060BEC.c"),
             Object(Matching, "game/AppendTimedEventCluster_80060DE8.c"),

@@ -972,6 +972,9 @@ game/fn_8005FBEC.c:
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x80060490
 
+game/TickGadgetPairState.c:
+	.text       start:0x80060908 end:0x80060B64
+
 game/SetSubFieldsAndClampGap.c:
 	.text       start:0x80060B64 end:0x80060BEC
 
