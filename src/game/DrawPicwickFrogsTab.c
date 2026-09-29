@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
 #include "game/SaveSlotState.h"
@@ -15,7 +16,6 @@
  * MWCC pool label at the exact same instruction position rather than a
  * relocation pointing at these real named symbols (the standing "always
  * fix, never accept" anonymous-vs-named pooled constant rule). */
-extern const f32 kFrogGlowAlphaScale255; /* 255.0f - alpha scale for the translucent backdrop quads */
 extern const f32 kFrogGlowHalfWidth28;   /* 28.0f - per-frog owned-glow quad half-width/x-offset */
 extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad half-height/y-offset */
 

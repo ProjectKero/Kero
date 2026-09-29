@@ -29,6 +29,7 @@ extern const f32 lbl_8029D010;
 extern const f32 lbl_8029D014;
 extern const f32 lbl_8029D858;
 extern const f32 lbl_8029D85C;
+extern const f32 kFrogGlowAlphaScale255; /* 255.0f: alpha scale for the Picwick screen's translucent quads */
 extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/SaveSlotState.h"
@@ -41,7 +42,6 @@ extern TexturedRect lbl_8016AF8C[45];
  * confirmed via disasm to be the exact same constant at both sites, not
  * two different unnamed values. */
 extern const f32 lbl_8029DBA8;
-extern f32 lbl_8029DBC8;
 
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state
@@ -191,13 +191,13 @@ void DrawPicwickScreenFrame(void *state) {
         SetTevPresetA(1);
     }
     for (i = 0; i < 3; i++) {
-        u32 color = ((u8) (s32) (lbl_8029DBC8 * M2C_FIELD(state, f32 *, 0x34 + i * 8))) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (s32) (kFrogGlowAlphaScale255 * M2C_FIELD(state, f32 *, 0x34 + i * 8))) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&lbl_8016AF8C[41], 1, color, 0x17 + i * 0xC4, 0x18);
     }
 
     if (M2C_FIELD(state, u8 *, 0x50) != 0) {
-        u32 color = ((u8) (s32) (lbl_8029DBC8 * M2C_FIELD(state, f32 *, 0x4C))) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (s32) (kFrogGlowAlphaScale255 * M2C_FIELD(state, f32 *, 0x4C))) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&lbl_8016AF8C[10], 1, color,
             (s32) M2C_FIELD(state, f32 *, 0xCC), (s32) M2C_FIELD(state, f32 *, 0xDC));
@@ -218,7 +218,7 @@ void DrawPicwickScreenFrame(void *state) {
         SetTevPresetA(1);
     }
     if (M2C_FIELD(state, u8 *, 0x50) < 0xFF) {
-        u32 color = ((u8) (s32) (lbl_8029DBC8 * (lbl_8029DBA8 - M2C_FIELD(state, f32 *, 0x4C)))) | 0xFFFF0000 | 0xFF00;
+        u32 color = ((u8) (s32) (kFrogGlowAlphaScale255 * (lbl_8029DBA8 - M2C_FIELD(state, f32 *, 0x4C)))) | 0xFFFF0000 | 0xFF00;
 
         DrawColoredQuadOffset(&lbl_8016AF8C[44], 1, color,
             (s32) M2C_FIELD(state, f32 *, 0xEC), (s32) M2C_FIELD(state, f32 *, 0xFC));
