@@ -18,7 +18,7 @@ const f32 lbl_8029DDF0[2] = {2.0f, 0.0f}; /* only [0]=2.0f is read anywhere;
 /**
  * @note Address: 0x80067514
  * @note Size: 0xB8
- * @note Match: 97.28% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Only caller (game/ActorEventHandlers_8002C040.c) passes `a` = an owner
  * Actor pointer (cast to `s32`) and `b` = a value to register - both
@@ -31,13 +31,8 @@ const f32 lbl_8029DDF0[2] = {2.0f, 0.0f}; /* only [0]=2.0f is read anywhere;
  * clobbering the last slot once full" idiom this project's other
  * sibling functions use for small per-owner registries.
  *
- * NonMatching, 97.28% fuzzy: the final store's own address computation
- * (`extra + index*4 + 0x28`) compiles as an indexed store off the
- * unscaled base where retail scales-then-adds-base-then-uses-an-
- * immediate-offset store (3 real instruction differences) - a register/
- * addressing-mode tiebreak, tried the reordered offset expression and a
- * real `u32[]` subscript (both tried and reverted, no improvement or a
- * regression), not chased further.
+ * The slot table is indexed from a base with its offset added,
+ * `((u32 *) (extra + 0x28))[index]`, with `index` declared first.
  *
  * First-time decompile of a previously fully-unclaimed gap; real
  * struct/field names beyond the confirmed `Actor.extraData` field are
@@ -45,8 +40,8 @@ const f32 lbl_8029DDF0[2] = {2.0f, 0.0f}; /* only [0]=2.0f is read anywhere;
  * sibling clusters (game/fn_80052F14.c).
  */
 void fn_80067514(s32 a, s32 b) {
-    u8 *extra = *(u8 **) ((u8 *) a + 0x74);
     s32 index = 0;
+    u8 *extra = *(u8 **) ((u8 *) a + 0x74);
 
     if (*(u32 *) (extra + 0x28) != 0) {
         index = 1;
@@ -79,7 +74,7 @@ void fn_80067514(s32 a, s32 b) {
         }
     }
 
-    *(u32 *) (extra + index * 4 + 0x28) = (u32) b;
+    ((u32 *) (extra + 0x28))[index] = (u32) b;
 }
 
 /**

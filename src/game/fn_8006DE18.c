@@ -9,11 +9,10 @@ extern const f32 kExtraDataGroupZero;
 /**
  * @note Address: 0x8006DD84
  * @note Size: 0x94
- * @note Match: 96.62% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * NonMatching: D-form-vs-indexed-addressing tiebreak on the final
- * self-indexed halfword read (3/37-instruction residual), accepted
- * as honest.
+ * The halfword table is indexed from a base with its offset added,
+ * `((s16 *) (aB + 2))[idx]`.
  *
  * Given `a`'s own struct: if `a[2]` (a signed byte) is not -1 (i.e.
  * was previously initialized to something else), resets it: sets
@@ -49,10 +48,7 @@ void fn_8006DD84(s32 a, s32 b) {
     aB[1] = lvl[0x91];
 
     idx = (s8) aB[0];
-    {
-        u8 *elem = aB + idx * 2;
-        fn_80066EA8(b, *(s16 *) (elem + 2));
-    }
+    fn_80066EA8(b, ((s16 *) (aB + 2))[idx]);
 }
 
 /**
