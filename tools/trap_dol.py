@@ -1,0 +1,94 @@
+"""Builds a copy of the non-matching ELF in which every function we have not
+decompiled starts with a `trap` instruction, so running it in Dolphin shows
+whether our own code is enough to get somewhere.
+
+usage: python tools/trap_dol.py [--elf build_nm/GKREB2/main.elf] [--out PATH] [--list]
+
+The non-matching build (configure.py --non-matching --build-dir build_nm
+--map) links our C for every decompiled unit and dtk's retail assembly
+(`auto_*` objects) for the rest. The linker map says which object each
+function came from; every function from an `auto_*` object gets its first
+word replaced by `trap` (tw 31, 0, 0). Calling one raises a program
+exception, and the SDK's unhandled-exception handler reports it through
+OSReport (SRR0 is the trapped function's address), which Dolphin writes to
+its log. Boot the output ELF rather than a DOL: Dolphin loads the ELF's
+symbol table.
+
+--list prints the trapped functions instead of writing the ELF.
+--also NAME traps a decompiled function too; trapping one that surely runs
+(e.g. MainLoop) checks that a hit really shows up in the log.
+"""
+import argparse
+import re
+import struct
+import sys
+
+sys.path.insert(0, 'tools')
+from elfutil import read_elf_sections  # noqa: E402
+
+TRAP = struct.pack('>I', 0x7FE00008)
+
+# "  00000b78 000004 80006238  4 Nop_80006238 \tNopGameStateSentinel.o "
+MAP_SYMBOL = re.compile(r'^\s+[0-9a-f]{8} ([0-9a-f]{6,8}) ([0-9a-f]{8})\s+4 (\S+)\s+(\S+\.o)\s*$')
+MAP_SECTION = re.compile(r'^(\.\w+) section layout')
+
+
+def untouched_functions(map_path, also=()):
+    """(address, size, name) of every function linked from an auto_* object,
+    plus the functions named in `also`."""
+    funcs = []
+    section = None
+    with open(map_path, encoding='utf-8', errors='replace') as f:
+        for line in f:
+            m = MAP_SECTION.match(line)
+            if m:
+                section = m.group(1)
+                continue
+            if section not in ('.init', '.text'):
+                continue
+            m = MAP_SYMBOL.match(line)
+            if m and (m.group(4).startswith('auto_') or m.group(3) in also):
+                size, addr, name = int(m.group(1), 16), int(m.group(2), 16), m.group(3)
+                if size:
+                    funcs.append((addr, size, name))
+    return funcs
+
+
+def patch(elf, funcs):
+    """Writes TRAP at each function's address in the ELF's code sections."""
+    data = bytearray(elf)
+    sections, _ = read_elf_sections(bytes(data))
+    code = [(addr, offset, size) for (_, typ, offset, size, _, addr) in sections if typ == 1 and addr]
+    for addr, _, name in funcs:
+        for base, offset, size in code:
+            if base <= addr < base + size:
+                data[offset + addr - base : offset + addr - base + 4] = TRAP
+                break
+        else:
+            raise SystemExit(f'{name} at {addr:08X} is in no loaded section')
+    return bytes(data)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--elf', default='build_nm/GKREB2/main.elf')
+    ap.add_argument('--map', help='linker map (default: <elf>.MAP)')
+    ap.add_argument('--out', default='build_nm/GKREB2/main_trapped.elf')
+    ap.add_argument('--list', action='store_true')
+    ap.add_argument('--also', action='append', default=[], metavar='NAME')
+    args = ap.parse_args()
+
+    funcs = untouched_functions(args.map or args.elf + '.MAP', args.also)
+    if args.list:
+        for addr, size, name in funcs:
+            print(f'{addr:08X} {size:6X} {name}')
+        return
+    with open(args.elf, 'rb') as f:
+        elf = f.read()
+    with open(args.out, 'wb') as f:
+        f.write(patch(elf, funcs))
+    print(f'trapped {len(funcs)} functions ({sum(s for _, s, _ in funcs)} bytes) -> {args.out}')
+
+
+if __name__ == '__main__':
+    main()
