@@ -13,5 +13,6 @@ extern const f32 kPresetField48Value512;
 extern const f32 kPresetInitAltScale;
 extern const f32 kPresetInitScale;
 extern const f32 kPresetInitTwo;
+extern const f32 kFive;
 
 #endif

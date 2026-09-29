@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/EffectPresetConstants.h"
 
-extern const f32 kFive;
 
 /**
  * @note Address: 0x8008A4CC
