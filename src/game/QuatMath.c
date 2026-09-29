@@ -128,9 +128,7 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
         k = kQuatNextAxis[j];
         s = FastSqrt(kFloatOne + (full.e[i * 4 + i] - (full.e[j * 4 + j] + full.e[k * 4 + k])));
         q[i] = s * kHalf;
-        if (s != lbl_8029C898) {
-            s = kHalf / s;
-        }
+        s = (s != lbl_8029C898) ? kHalf / s : s;
         q[3] = s * (full.e[j * 4 + k] - full.e[k * 4 + j]);
         q[j] = s * (full.e[i * 4 + j] + full.e[j * 4 + i]);
         q[k] = s * (full.e[i * 4 + k] + full.e[k * 4 + i]);
