@@ -3,6 +3,9 @@
 #include "game/Message.h"
 #include "game/LookupGlyphCell.h"
 
+/* Glyph atlas cells are stored in 0-16384 fixed point; a cell's u and v are
+ * that divided by 16384. */
+#define ATLAS_UNIT (1.0f / 16384.0f)
 
 /**
  * @note Address: 0x80063A08
@@ -39,8 +42,8 @@ s32 LayoutGlyphCellsCrLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
         LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
-        cells->u = 6.1035156e-05f * cell[0];
-        cells->v = 6.1035156e-05f * cell[1];
+        cells->u = ATLAS_UNIT * cell[0];
+        cells->v = ATLAS_UNIT * cell[1];
         cells++;
     }
     return count;
@@ -81,8 +84,8 @@ s32 LayoutGlyphCellsLfLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
         LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
-        cells->u = 6.1035156e-05f * cell[0];
-        cells->v = 6.1035156e-05f * cell[1];
+        cells->u = ATLAS_UNIT * cell[0];
+        cells->v = ATLAS_UNIT * cell[1];
         cells++;
     }
     return count;
@@ -119,8 +122,8 @@ s32 LayoutGlyphCells(GlyphCell *cells, char *text, s32 x, s32 y) {
         LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
-        cells->u = 6.1035156e-05f * cell[0];
-        cells->v = 6.1035156e-05f * cell[1];
+        cells->u = ATLAS_UNIT * cell[0];
+        cells->v = ATLAS_UNIT * cell[1];
         cells++;
     }
     return count;
