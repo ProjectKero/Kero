@@ -71,14 +71,20 @@ void QuatMultiply(Quaternion *dst, Quaternion *a, Quaternion *b) {
  * @note Address: 0x80142CB4
  * @note Size: 0x288
  *
- * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows).
+ * The quaternion of the 3x3 rotation `m` (e.g. an actor's basis rows),
+ * padded to a 4x4 matrix and converted as Mtx44ToQuat does. Retail writes
+ * the conversion out here instead of sharing Mtx44ToQuat's: it indexes the
+ * local matrix directly, recomputing its stack address at each access.
  *
- * NonMatching: retail recomputes the stack matrix's address at each
- * element access in the inlined conversion, where this build keeps it
- * in a register (2 instructions longer in retail).
+ * NonMatching: the scheduling of the float constants (kFloatOne and the
+ * FastSqrt constant pair) in the diagonal-pivot branch.
  */
 void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
-    AlignedMtx44 full;
+    union {
+        Mtx44 m;
+        f32 e[16];
+    } full __attribute__((aligned(16)));
+    f32 trace;
 
     full.m[0][0] = m[0][0];
     full.m[0][1] = m[0][1];
@@ -96,7 +102,43 @@ void Mtx33ToQuat(Quaternion *dst, Mtx33 m) {
     full.m[3][1] = lbl_8029C898;
     full.m[3][2] = lbl_8029C898;
     full.m[3][3] = kFloatOne;
-    Mtx44ToQuatInline(dst, full.m);
+
+    trace = full.m[0][0] + full.m[1][1] + full.m[2][2];
+    if (trace > lbl_8029C898) {
+        f32 t = full.m[3][3] + trace;
+        f32 s = kHalf * FastInvSqrt(t);
+
+        dst->x = s * (full.m[1][2] - full.m[2][1]);
+        dst->y = s * (full.m[2][0] - full.m[0][2]);
+        dst->z = s * (full.m[0][1] - full.m[1][0]);
+        dst->w = s * t;
+    } else {
+        f32 q[4];
+        f32 s;
+        s32 i, j, k;
+
+        i = 0;
+        if (full.e[5] > full.e[0]) {
+            i = 1;
+        }
+        if (full.e[10] > full.e[i * 4 + i]) {
+            i = 2;
+        }
+        j = kQuatNextAxis[i];
+        k = kQuatNextAxis[j];
+        s = FastSqrt(kFloatOne + (full.e[i * 4 + i] - (full.e[j * 4 + j] + full.e[k * 4 + k])));
+        q[i] = s * kHalf;
+        if (s != lbl_8029C898) {
+            s = kHalf / s;
+        }
+        q[3] = s * (full.e[j * 4 + k] - full.e[k * 4 + j]);
+        q[j] = s * (full.e[i * 4 + j] + full.e[j * 4 + i]);
+        q[k] = s * (full.e[i * 4 + k] + full.e[k * 4 + i]);
+        dst->x = q[0];
+        dst->y = q[1];
+        dst->z = q[2];
+        dst->w = q[3];
+    }
 }
 
 /**
