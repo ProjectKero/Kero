@@ -1966,6 +1966,9 @@ game/RunTypeDispatchTableLoop.c:
 game/RunPerPlayerTypeDispatchLoop.c:
 	.text       start:0x800BDD28 end:0x800BDDA4
 
+game/UpdateSceneViewTransition.c:
+	.text       start:0x800BDDA4 end:0x800BDE9C
+
 game/sweep_data/fn_800BDF60.c:
 	.text       start:0x800BDF60 end:0x800BDFC0
 

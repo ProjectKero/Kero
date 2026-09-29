@@ -135,7 +135,6 @@
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"
 #include "game/AdvanceMessageTypewriter.h"
-#include "game/sweep_data/fn_800BDDA4.h"
 #include "game/sweep_data/fn_800BDE9C.h"
 #include "game/sweep_data/fn_800BDF60.h"
 #include "game/sweep_data/fn_800BDFC0.h"

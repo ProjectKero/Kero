@@ -113,7 +113,13 @@ typedef struct SceneView {
     f32 unk348;
     f32 unk34C;
     Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */
-    u8 pad35C[0x3A0 - 0x35C];
+    Vec eyeStart;            /* +0x35C: status 14 (a transition) blends from this eye */
+    u8 pad368[8];
+    Quaternion startRot;     /* +0x370: and from this orientation */
+    Quaternion goalRot;      /* +0x380: to this one, while the eye goes to unk350 */
+    f32 transitionTime;      /* +0x390: seconds into the transition */
+    f32 transitionDuration;  /* +0x394 */
+    u8 pad398[0x3A0 - 0x398];
 } SceneView;
 
 /* g_scene->shapeTable: a counted array (AllocCountedWordArray,
