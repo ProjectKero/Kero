@@ -61,10 +61,10 @@ f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
     }
     value = phase * (phase * ((3.0f - phase) - phase));
     if (levelJitter) {
-        f32 high = 1.0f - 0.5f * (levelJitter * HashNoise(next * 97));
+        f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
         f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));
 
-        value = value * (high - low) + low;
+        value = value * ((1.0f - low) - drop) + low;
     }
     return value;
 }
@@ -115,10 +115,10 @@ f32 SampleJitteredTriangleWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter)
         phase /= skew * phase + (1.0f - skew);
     }
     if (levelJitter) {
-        f32 high = 1.0f - 0.5f * (levelJitter * HashNoise(next * 97));
+        f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
         f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));
 
-        phase = phase * (high - low) + low;
+        phase = phase * ((1.0f - low) - drop) + low;
     }
     return phase;
 }
@@ -162,10 +162,10 @@ f32 SampleJitteredSquareWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
         value = 1.0f;
     }
     if (levelJitter) {
-        f32 high = 1.0f - 0.5f * (levelJitter * HashNoise(next * 97));
+        f32 drop = 0.5f * (levelJitter * HashNoise(next * 97));
         f32 low = 0.5f * (levelJitter * HashNoise(cell * 97));
 
-        value = value * (high - low) + low;
+        value = value * ((1.0f - low) - drop) + low;
     }
     return value;
 }
