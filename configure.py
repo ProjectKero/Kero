@@ -835,6 +835,7 @@ config.libs = [
             Object(Matching, "game/fn_80050F90.c"),
             Object(Matching, "game/sweep_data/fn_80052798.c"),  # fn_80052798 (0x80052798, size 0x3C): if b's own +0x74 substruct's own +0 byte equals 1, forwards to fn_800527D4 (still fully unclaimed) with a, b, that substruct, and a's own +4 float field, always returns 0. Was previously unclaimed; not directly called anywhere - only stored as a function-pointer table entry (game/GameStates_2.c's own lbl_801665A8).
             Object(Matching, "game/ActorCounterByte0x1E_2.c"),
+            Object(NonMatching, "game/fn_80051DF4.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
             Object(NonMatching, "game/fn_80053664.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x30C). One of game/fn_8003E43C.c's own subtype hit handlers (subtype 4). See file's own doc comment. Its own address-contiguous siblings fn_80053970/fn_80053D78/fn_80053FE0 (0x80053970-0x80054270) not landed this pass.

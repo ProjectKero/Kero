@@ -2,7 +2,8 @@
 #define _GAME_FN_80051DF4
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_80051DF4(s32 a, s32 b, s32 c, void *d, f32 e, f32 f);
+Actor *fn_80051DF4(Actor *actor, s32 a, s32 b, f32 c, f32 d);
 
 #endif

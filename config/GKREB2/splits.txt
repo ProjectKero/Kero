@@ -736,6 +736,9 @@ game/SetLevelSlotStateByteAndFlag.c:
 game/ActorCounterByte0x1E_2.c:
 	.text       start:0x80051DCC end:0x80051DF4
 
+game/fn_80051DF4.c:
+	.text       start:0x80051DF4 end:0x80051F3C
+
 game/QueueCallbackNodeDraw.c:
 	.text       start:0x80051F3C end:0x80052168
 

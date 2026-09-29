@@ -772,15 +772,14 @@ void OpForwardActorInitValue14(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x48
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: unpacks 3 int argSlots, the `stack` pointer itself,
- * and 2 float argSlots into fn_80051DF4, storing its return in
+ * Event-forwarder: unpacks 3 int argSlots and 2 float argSlots into fn_80051DF4, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_80051DF4(stack[-5], stack[-4], stack[-3], (void *) stack, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) fn_80051DF4((Actor *) stack[-5], stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
