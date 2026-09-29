@@ -2415,7 +2415,7 @@ void OpSetIndexedChannelFloatField0x4C(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80055B60(stack[-3], stack[-2], stack[-1]);
+    fn_80055B60((void *) stack[-3], stack[-2], (Actor *) stack[-1]);
 }
 
 /**

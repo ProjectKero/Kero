@@ -803,6 +803,9 @@ game/UpdateMatrixSpinMotion.c:
 game/fn_8005517C.c:
 	.text       start:0x8005517C end:0x80055290
 
+game/fn_80055B60.c:
+	.text       start:0x80055B60 end:0x80055CF8
+
 game/fn_80055CF8.c:
 	.text       start:0x80055CF8 end:0x80055D38
 

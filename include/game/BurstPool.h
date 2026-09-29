@@ -1,0 +1,46 @@
+#ifndef GAME_BURSTPOOL_H
+#define GAME_BURSTPOOL_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+
+/* One particle of a BurstPool (0x70 bytes). Only what fn_80055B60 fills in
+ * is named; real names are unconfirmed. */
+typedef struct BurstParticle {
+    f32 age;         /* 0x00 */
+    u8 pad04[4];
+    f32 unk8;        /* 0x08 */
+    u8 padC[0x1C - 0xC];
+    Vec pos;         /* 0x1C: from the shape's point list */
+    u8 pad28[0x40 - 0x28];
+    f32 values[4];   /* 0x40: integrated from the pool's ranges */
+    u8 pad50[0x68 - 0x50];
+    f32 random;      /* 0x68 */
+    u8 unk6C;        /* 0x6C */
+    u8 pad6D[3];
+} BurstParticle;
+
+/* A particle pool an actor's shape can fill with one particle per point
+ * (see fn_80055B60). Only the fields that function touches are named. */
+typedef struct BurstPool {
+    u8 pad00[0xC];
+    u16 state;           /* 0x0C: set to 9 once filled */
+    s16 count;           /* 0x0E: slots in `particles` */
+    void (*callback)(void); /* 0x10 */
+    u8 pad14[4];
+    u16 flags;           /* 0x18: bit 0x20 set once filled */
+    u8 pad1A[2];
+    Vec boundsMin;       /* 0x1C: copied from the shape's first vector */
+    Vec boundsMax;       /* 0x28: and its second (shape +0x10) */
+    s32 unk34;           /* 0x34 */
+    s32 filled;          /* 0x38: how many slots were filled */
+    u8 pad3C[0x68 - 0x3C];
+    f32 unk68;           /* 0x68 */
+    u8 pad6C[0xE0 - 0x6C];
+    f32 rangeStart[4];   /* 0xE0 */
+    f32 rangeEnd[4];     /* 0xF0 */
+    u8 pad100[0x110 - 0x100];
+    BurstParticle particles[1]; /* 0x110: really `count` */
+} BurstPool;
+
+#endif
