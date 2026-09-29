@@ -21,17 +21,13 @@ extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.
  * increments the record's own `+0x0` counter. Sole caller game/
  * ActorEventHandlerCluster_8002DC24.c's own OpForwardSpawnParams8.
  *
- * NonMatching: logic/offsets fully confirmed (raw_bytes_match shows only
- * register-number substitutions), but retail keeps the record base
- * pointer and the b-indexed slot pointer in different registers than
- * this compiles them into (a base-vs-derived-pointer swap) - tried
- * multiple expression orderings, byte-identical either way; the same
- * -O4 register-allocation tie class documented in game/
- * AppendTimedEventCluster_80060DE8.c.
+ * NonMatching: register numbering only (the record and slot pointers swap
+ * registers); writing the slot as `b * 4 + record` got rid of the other
+ * differences.
  */
 void fn_800748C0(s32 a, s32 b, f32 c, f32 d) {
     u8 *record = lbl_80263DC8 + a * 0x24;
-    u8 *slot = record + b * 4;
+    u8 *slot = b * 4 + record;
 
     *(f32 *) (slot + 0x4) = c;
     *(f32 *) (slot + 0x14) = d;
@@ -41,7 +37,7 @@ void fn_800748C0(s32 a, s32 b, f32 c, f32 d) {
 /**
  * @note Address: 0x800748F0
  * @note Size: 0x30
- * @note Match: 89.58% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Confirmed via ground-truth disasm. Category 1 of the shared "append
  * b^2" operation (see this file's own top comment) - own counter+array
@@ -49,21 +45,15 @@ void fn_800748C0(s32 a, s32 b, f32 c, f32 d) {
  * via game/ActorEventHandlerCluster_8002DC24.c's own
  * OpForwardTwoValuesSwitch1 (mode 1).
  *
- * NonMatching: logic/offsets fully confirmed, byte-length identical -
- * retail keeps the entry-address computation and the `+0x4` field store
- * as 2 separate instructions (`add`+`stfs`), this compiles them into one
- * indexed `stfsx` instead; not reproduced from any source variant tried
- * (including hoisting `b*b` into its own local, matching fn_80074920's
- * own TRUE-100% sibling shape exactly otherwise). Same addressing-mode
- * tie-break class as game/AppendTimedEventCluster_8005ACE4.c's own
- * fn_8005AD54.
+ * The array is indexed from a base with its offset added,
+ * `((f32 *) (base + 0x4))[count]`, which is what gives retail's add then
+ * displacement store.
  */
 void fn_800748F0(s32 a, f32 b) {
     f32 sq = b * b;
     u8 *base = lbl_80263DEC + 0x14;
-    u8 *entry = base + *(s32 *) base * 4;
 
-    *(f32 *) (entry + 0x4) = sq;
+    ((f32 *) (base + 0x4))[*(s32 *) base] = sq;
     *(s32 *) base = *(s32 *) base + 1;
 }
 
