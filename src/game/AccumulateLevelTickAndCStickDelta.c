@@ -10,7 +10,7 @@ extern void *g_levelData;
 /**
  * @note Address: 0x80066D40
  * @note Size: 0xD8
- * @note Match: 89.07% (fuzzy)
+ * @note Match: 97.69% (fuzzy)
  *
  * Called once per frame from `UpdateLevelState` as `AccumulateLevelTickAndCStickDelta(0, 1,
  * g_levelData)` whenever no message is pending. `a` (r3) is dead - real
@@ -57,7 +57,7 @@ void AccumulateLevelTickAndCStickDelta(s32 a, s32 b, void *ctx) {
     /* Real retail re-reads the global here rather than reusing `ctx`
      * (both hold the same value at every real call site, but this is
      * confirmed via disasm, not a guess). */
-    pad = *(PadSlot **) ((u8 *) g_levelData + activeSlot * 4 + 0x2BC);
+    pad = ((PadSlot **) ((u8 *) g_levelData + 0x2BC))[activeSlot];
     if (pad == NULL) {
         return;
     }
