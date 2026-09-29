@@ -1313,6 +1313,9 @@ game/fn_80088198.c:
 game/fn_80088680.c:
 	.text       start:0x80088680 end:0x800886E0
 
+game/InitScatterPreset.c:
+	.text       start:0x800886E0 end:0x8008880C
+
 game/fn_80088B04.c:
 	.text       start:0x80088B04 end:0x80088B64
 
