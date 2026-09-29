@@ -3,6 +3,9 @@
 #include "game/ArcTanPoly.h"
 #include "game/fabsf.h"
 
+/* The switch table lives in .sdata, addressed @sda21, as retail's does. */
+#pragma section data_type ".sdata" ".sbss"
+
 extern const f32 kFloatPi; /* .sdata float, 3.14159274 - same shared constant family as kHalfPi/kFloatOne */
 extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/GetReflectionAngle.c/game/ArcSinPoly.c use */
 
@@ -26,14 +29,9 @@ extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/Get
  * `pi-angle`, `angle-pi`, `pi/2-angle`, `angle-pi/2`, `pi/2+angle`,
  * `-pi/2-angle`).
  *
- * NonMatching: two things not yet reproduced. Retail rounds both
- * arguments with frsp on entry, as if they arrived as doubles, while
- * every caller passes floats (lfs) - an f64 parameter list reproduces
- * the frsp but makes callers pass double constants, so the one f32
- * signature stays. And retail's switch table lives in .sdata
- * (jumptable_8029BFA8, `li ...@sda21`) where ours goes to .data; an
- * explicit -sdata 32 didn't move it. The octant bits and the per-branch
- * ArcTanPoly calls follow retail.
+ * NonMatching: retail copies each ArcTanPoly result into f2 (`fmr f2, f1`)
+ * and computes every octant's result from there, where ours keeps the
+ * angle in f1 (4 instructions).
  */
 f32 Atan2Poly(f32 y, f32 x) {
     f32 absY = fabsf(y);
