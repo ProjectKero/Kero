@@ -600,7 +600,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
     s32 sp3C;
     f32 sp40;
     s32 sp44;
-    s32 sp30[2]; /* fn_80012BD4's own trailing out-flags word(s) */
+    s32 sp30[3]; /* fn_80012BD4's surface normal (a Vec) */
 
     {
         s32 flags = *(s32 *) (obj + 0);
@@ -764,7 +764,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             sp44 = *(s32 *) (self + 0x40);
         }
 
-        fn_80012BD4(arg0, arg1, &sp3C, sp30);
+        fn_80012BD4((Actor *) arg0, arg1, (f32 *) &sp3C, (Vec *) sp30);
         if (*(f32 *) (self + 0x3C) < sp40) {
             *(f32 *) (self + 0x3C) = sp40;
         }
@@ -828,7 +828,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         void *hitTrack;
 
         *(s32 *) (obj + 0) &= 0xFFFFBFFF;
-        hitTrack = fn_80012BD4(arg0, arg1, self + 0x38, sp30);
+        hitTrack = fn_80012BD4((Actor *) arg0, arg1, (f32 *) (self + 0x38), (Vec *) sp30);
 
         if (hitTrack != NULL && (*(s32 *) ((u8 *) hitTrack + 0x10) & 8)) {
             *(void **) (obj + 0x1C) = hitTrack;

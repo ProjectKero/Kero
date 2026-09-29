@@ -217,6 +217,9 @@ game/fn_8001267C.c:
 game/fn_800128F8.c:
 	.text       start:0x800128F8 end:0x80012BD4
 
+game/fn_80012BD4.c:
+	.text       start:0x80012BD4 end:0x80012E04
+
 game/fn_80012E04.c:
 	.text       start:0x80012E04 end:0x80013024
 
