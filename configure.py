@@ -956,6 +956,7 @@ config.libs = [
             Object(NonMatching, "game/AttractMode.c", extra_cflags=["-sdata 12", "-sdata2 12"]),  # one retail TU: attract mode and the new-game setup share one .sdata2 pool; the -sdata 12 flags came from NewGameSetup
             Object(Matching, "game/sweep/sweep_8009888C.c"),
             Object(Matching, "game/fn_800988C4.c"),
+            Object(NonMatching, "game/fn_800988F8.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
             Object(NonMatching, "game/StrokePlayHud.c"),  # its .sdata2 pool is shared with the still-asm fn_80099170
             Object(Matching, "game/ForwardActorResultFromGameStateSaveScreen.c"),

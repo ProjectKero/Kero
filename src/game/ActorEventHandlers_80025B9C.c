@@ -524,8 +524,8 @@ void OpForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
 void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = fn_800988F8((s32) g_levelData,
-        ResolveRelOffsetEntry(dest->ownerPtr, stack[-4]),
+    dest->result = fn_800988F8(g_levelData,
+        (u32 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-4]),
         stack[-3],
         (3.1415927f * *(f32 *) &stack[-2]) / 180.0f,
         *(f32 *) &stack[-1]);
