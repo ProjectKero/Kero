@@ -2328,6 +2328,7 @@ game/UpdateSceneViewFacingUp.c:
 
 game/UpdateFollowSceneViewCamera.c:
 	.text       start:0x800BE17C end:0x800BE398
+	.sdata2     start:0x8029EE68 end:0x8029EE70
 
 game/UpdateSceneViewChaseTarget.c:
 	.text       start:0x800BE398 end:0x800BE478

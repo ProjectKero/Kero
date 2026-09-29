@@ -12,8 +12,6 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
 
-extern const f32 lbl_8029EE68; /* cos 15 degrees */
-extern const f32 lbl_8029EE6C; /* -15 degrees */
 
 /**
  * @note Address: 0x800BE17C
@@ -51,10 +49,10 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
         dir.y = goal.y - 1.0f;
         dir.z = goal.z - view->camera.eye.z;
         dist = NormalizeVec3(&dir);
-        if (DotVec(&dir, &g_unitAxes[2]) < lbl_8029EE68) {
+        if (DotVec(&dir, &g_unitAxes[2]) < 0.9659258f) {
             CrossVec(&dir, &g_unitAxes[2], &axis);
             NormalizeVec3(&axis);
-            AxisAngleToMtx44(rot.m, &axis, lbl_8029EE6C);
+            AxisAngleToMtx44(rot.m, &axis, -0.2617994f);
             RotatePoint(&axis, &g_unitAxes[2], rot.m);
             ScaleVec(&axis, &axis, dist);
             goal.x = axis.x + view->camera.eye.x;
