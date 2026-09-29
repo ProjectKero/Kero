@@ -2,7 +2,9 @@
 #define GAME_SWEEP_DATA_FN_8007CD00
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/ActorTick.h"
 
-void fn_8007CD00(void);
+void fn_8007CD00(ActorTick *tick, Actor *actor);
 
 #endif

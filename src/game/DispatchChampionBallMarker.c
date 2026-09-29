@@ -30,6 +30,7 @@
 #endif
 
 #include "game/SetActorExtraDataShortField0x28.h" /* real canonical return type is void* (its own last-computed `extraData` local, TRUE 0 diff confirmed) - this file's own case-7 handler genuinely reads that same value. */
+#include "game/DispatchChampionBallMarker.h"
 /* fn_8002F588's real body (game/ReleaseActorPoolNode.c, True 100%)
  * returns void - same phantom-return-register class as this file's own
  * SetActorExtraDataShortField0x28 (see that extern's own comment
@@ -80,11 +81,11 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * separate byte-stride cursors, matching each array's own real
  * (different) element stride.
  */
-f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
+f32 *DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
     void *temp_r30 = M2C_FIELD(arg1, void **, 0x74);
     u16 phase;
 
-    M2C_FIELD(temp_r30, f32 *, 0x24) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x24) + arg0[1]);
+    M2C_FIELD(temp_r30, f32 *, 0x24) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x24) + arg0->dt);
     phase = M2C_FIELD(temp_r30, u16 *, 0x20);
 
     switch (phase) {
@@ -117,10 +118,10 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 0U;
             return (f32 *) (s32) flags;
         }
-        return arg0;
+        return (f32 *) arg0;
     }
     default:
-        return arg0;
+        return (f32 *) arg0;
     case 0: {
         void *levelData = g_levelData;
         void *actor;
@@ -228,7 +229,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, 100.0f);
             return NULL; /* real: falls through to shared epilogue, exact return value unconfirmed */
         }
-        return arg0;
+        return (f32 *) arg0;
     }
     case 1: {
         void *anim = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x3C), void **, 0x74);
@@ -237,7 +238,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 2U;
             return lbl_80168888;
         }
-        return arg0;
+        return (f32 *) arg0;
     }
     case 2: {
         f32 t = M2C_FIELD(temp_r30, f32 *, 0x24);
@@ -252,7 +253,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
             }
-            return arg0;
+            return (f32 *) arg0;
         }
         result = EvaluateEasingCurve(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), 1.0f);
         M2C_FIELD(anim, f32 *, 0x18) = (f32) (result * M2C_FIELD(temp_r30, f32 *, 0x34));
@@ -292,7 +293,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
             M2C_FIELD(slot1C, f32 *, 0x40) = (f32) M2C_FIELD(slot48, f32 *, 0x40);
             M2C_FIELD(temp_r30, u16 *, 0x20) = 5U;
             PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, 100.0f);
-            result = arg0;
+            result = (f32 *) arg0;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 result = (f32 *) fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
@@ -330,7 +331,7 @@ f32 *DispatchChampionBallMarker(f32 *arg0, void *arg1) {
         if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[5]) {
             PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, 20.0f);
             M2C_FIELD(temp_r30, u16 *, 0x20) = 6U;
-            return arg0;
+            return (f32 *) arg0;
         }
         return lbl_80168888;
     }

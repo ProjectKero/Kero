@@ -64,10 +64,10 @@
 
 #pragma force_active on
 
-extern void fn_80035650(void);
+#include "game/fn_80035650.h"
 extern void InitCtxSubtypeAndAllocExtraData(void);
-extern void fn_8004ADBC(void);
-extern void DispatchChampionBallMarker(void);
+#include "game/fn_8004ADBC.h"
+#include "game/DispatchChampionBallMarker.h"
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];
 extern u8 lbl_8029CC30[];

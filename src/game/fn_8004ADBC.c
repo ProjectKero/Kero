@@ -31,6 +31,8 @@
 #include "game/OctreeCollision.h"
 #include "game/fn_80134C74.h"
 #include "game/SaveSlotState.h"
+#include "game/fn_8004ADBC.h"
+#include "game/ActorTick.h"
 
 extern void *g_levelData;
 extern u8 lbl_8029BD28;
@@ -82,7 +84,7 @@ extern const f32 lbl_8029D4F4;
  * convention as game/UpdateSuddenDeathThrowResult.c), not chased
  * to byte parity given this function's size.
  */
-s32 fn_8004ADBC(void *arg0, void *arg1) {
+s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
     void *sub = M2C_FIELD(arg1, void **, 0x74);
     void *st = (u8 *) sub + 0x1C; /* == &sub[0x1C], real name unconfirmed */
 

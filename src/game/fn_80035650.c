@@ -29,6 +29,8 @@
                                          calls. */
 #include "game/OctreeCollision.h"
 #include "game/fn_80134C74.h"
+#include "game/fn_80035650.h"
+#include "game/ActorTick.h"
 extern void *g_levelData;
 
 /**
@@ -122,7 +124,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * jumptable_80167DC8's real address, since that table is a separately-
  * claimed data symbol in a different source file.
  */
-s32 fn_80035650(void *tick, Actor *actor) {
+s32 fn_80035650(ActorTick *tick, Actor *actor) {
     f32 sp14;
     f32 sp10;
     f32 spC;
