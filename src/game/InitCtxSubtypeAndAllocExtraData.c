@@ -2,13 +2,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/fn_8003B5FC.h"
-
-/* Not yet decompiled elsewhere (real address 0x80062804, size 0xA8). Called
- * only for `code` values 0x1F/0x42 right after this function's own
- * AllocExtraBuffer call succeeds - real 1-argument shape confirmed via
- * this function's own call site (r3 still holds `ctx`, untouched since
- * the preceding `bl`). Looks like a per-code post-allocation init hook. */
-extern void fn_80062804(void *ctx);
+#include "game/InitActorExtraDataForCode1F.h"
 
 /**
  * @note Address: 0x8003E6B8
@@ -44,7 +38,7 @@ extern void fn_80062804(void *ctx);
  * accidental-uninitialized-read quirk, not something to "fix"). If
  * `size != 0`, calls `AllocExtraBuffer(ctx, size, 0)`; if that succeeds,
  * a SECOND `switch(code)` with just `case 0x1F: case 0x42:` also calls
- * the still-undecompiled `fn_80062804(ctx)`.
+ * `InitActorExtraDataForCode1F(ctx)`.
  */
 void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
     u8 *base = (u8 *) ctx;
@@ -223,7 +217,7 @@ void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
             switch (code) {
             case 0x1F:
             case 0x42:
-                fn_80062804(ctx);
+                InitActorExtraDataForCode1F((CollisionNode *) ctx);
                 break;
             }
         }
