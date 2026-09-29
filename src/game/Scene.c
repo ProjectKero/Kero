@@ -75,6 +75,7 @@
 #include "game/SetPoolNodeReleaseHook.h"
 #include "game/fn_8012C524.h"
 #include "game/ActorMarkerQueue.h"
+#include "game/CopySceneViewCamera.h"
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawItemListSetup.h"
 
@@ -123,10 +124,6 @@ f32 ScanMaxActorHeight(void) {
     return maxVal;
 }
 
-extern void fn_800BEB8C(void *a, void *b); /* still fully unclaimed - real
-                                              * 2-arg signature confirmed via
-                                              * this caller's own disasm. */
-
 /**
  * @note Address: 0x800ABE58
  * @note Size: 0x40
@@ -155,7 +152,7 @@ void CopySceneSlotView(void *pool, s32 destSlot, s32 srcSlot) {
  * re-derived directly from the real `rlwinm` bit-rotate/mask via
  * ground-truth disasm), does nothing (returns the CURRENT `a->0xc`
  * unchanged). Otherwise, if `d`
- * is nonzero, calls fn_800BEB8C(a, a->0xc) (still fully unclaimed)
+ * is nonzero, calls CopySceneViewCamera(a, a->0xc)
  * first; either way, refreshes `a->0xc` to `a + c*0x3A0 + 0x70` (the
  * `c`th slot's own widget sub-struct) and returns it. Was previously
  * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002C040.c)
@@ -172,7 +169,7 @@ void *fn_800ABE98(void *a, s32 b, s32 c, s32 d) {
     if (*(u16 *) (cur + 0x2f2) != 0xFFFF &&
         *(u16 *) (cur + 0x2f2) == (u16) ((actor->renderSlotBits >> 6) & 0x3FF)) {
         if (d != 0) {
-            fn_800BEB8C(aB + c * 0x3A0 + 0x70, cur);
+            CopySceneViewCamera((SceneView *) (aB + c * 0x3A0 + 0x70), (SceneView *) cur);
         }
 
         *(void **) (aB + 0xc) = aB + c * 0x3A0 + 0x70;
@@ -180,11 +177,6 @@ void *fn_800ABE98(void *a, s32 b, s32 c, s32 d) {
 
     return *(void **) (aB + 0xc);
 }
-
-/* Still fully unclaimed - real signature inferred from this file's own
- * call site (2 args: an entry pointer and g_scene's own
- * activeView field). */
-extern void fn_800BEB8C(void *entry, void *activeView);
 
 /**
  * @note Address: 0x800ABF1C
@@ -200,7 +192,7 @@ extern void fn_800BEB8C(void *entry, void *activeView);
  * this specific call site, not modeled as a real argument, matching
  * this project's own established convention for this exact function -
  * see game/ActorInitValueSecondHopTargets.c's own top comment).
- * Otherwise calls the still-unclaimed fn_800BEB8C(entry+0x70,
+ * Otherwise calls CopySceneViewCamera(entry+0x70,
  * g_scene->activeView). Always finishes by storing
  * `entry+0x70` into `a`'s own +0xc field. Was previously unclaimed;
  * confirmed 1 real caller (game/ActorEventHandlerCluster_8002C040.c's
@@ -217,7 +209,7 @@ void fn_800ABF1C(void *a, s32 b, s32 c, s32 d) {
     if (d == 0) {
         ForwardToFn800CD028();
     } else {
-        fn_800BEB8C(entry + 0x70, g_scene->activeView);
+        CopySceneViewCamera((SceneView *) (entry + 0x70), g_scene->activeView);
     }
 
     *(void **) (base + 0xc) = entry + 0x70;
