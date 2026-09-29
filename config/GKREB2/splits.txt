@@ -1450,6 +1450,9 @@ game/StrokePlayHud.c:
 game/Nop_8009916C.c:
 	.text       start:0x8009916C end:0x80099170
 
+game/fn_8009987C.c:
+	.text       start:0x8009987C end:0x80099944
+
 game/SetActorExtraDataIntField0x28.c:
 	.text       start:0x80099C44 end:0x80099C50
 

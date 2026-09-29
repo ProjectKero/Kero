@@ -613,7 +613,7 @@ void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *stack) {
     pos.y = y;
     pos.z = *(f32 *) &argStack[-3];
 
-    record->result = (s32) fn_8009987C(argStack[-5], &pos, *(f32 *) &argStack[-2], argStack[-1]);
+    record->result = fn_8009987C((CollisionNode *) argStack[-5], &pos, *(f32 *) &argStack[-2], (Actor *) argStack[-1]);
 }
 
 /**
