@@ -1240,6 +1240,9 @@ game/ExitGashaponState.c:
 game/InitGashaponState.c:
 	.text       start:0x80072D7C end:0x80073070
 
+game/fn_80073AFC.c:
+	.text       start:0x80073AFC end:0x80073D8C
+
 game/RingBufferEntryHelpers.c:
 	.text       start:0x80074144 end:0x80074248
 
