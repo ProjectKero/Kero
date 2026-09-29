@@ -2189,8 +2189,8 @@ void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
 void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800776E8(g_renderSlotHandleTable[argStack[-6] - 1], g_renderSlotHandleTable[argStack[-5] - 1], g_renderSlotHandleTable[argStack[-4] - 1],
-                g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
+    fn_800776E8((Actor *) g_renderSlotHandleTable[argStack[-6] - 1], (Actor *) g_renderSlotHandleTable[argStack[-5] - 1], (Actor *) g_renderSlotHandleTable[argStack[-4] - 1],
+                (Actor *) g_renderSlotHandleTable[argStack[-3] - 1], (Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**

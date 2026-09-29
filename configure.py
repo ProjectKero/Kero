@@ -1361,6 +1361,7 @@ config.libs = [
             Object(Matching, "game/AppendPairedTimedEventCluster_8007764C.c"),
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
+            Object(Matching, "game/fn_800776E8.c"),
             Object(NonMatching, "game/fn_800779CC.c"),
             Object(NonMatching, "game/ApplyOwnerAlphaToDrawList.c"),
             Object(Matching, "game/LinkAlphaFollower.c"),
