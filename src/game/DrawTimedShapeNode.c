@@ -21,8 +21,6 @@
 #include "game/TevStageSetters.h"
 #include "game/ClassifyAabbCorners.h"
 
-extern const f32 lbl_8029DC90; /* 1.0f */
-extern const f32 lbl_8029DC94; /* 0.0f */
 
 /* Built without CSE, like DrawShapePrimitive: retail recomputes each
  * repeated subexpression. */
@@ -61,19 +59,19 @@ void DrawTimedShapePrimitive(CollisionNode *node, ShapePrimitive *prim, f32 time
     BindTextTexture(prim->textureId);
     Mtx44Identity(texMtx.m);
     value = anim->waveAmp[0];
-    if (value != lbl_8029DC94) {
-        texMtx.m[0][0] = value * SinPoly(time * anim->waveFreq[0] + anim->wavePhase[0]) + (lbl_8029DC90 - value);
+    if (value != 0.0f) {
+        texMtx.m[0][0] = value * SinPoly(time * anim->waveFreq[0] + anim->wavePhase[0]) + (1.0f - value);
     }
     value = anim->scrollRate[0];
-    if (value != lbl_8029DC94) {
+    if (value != 0.0f) {
         texMtx.m[2][0] = SplitFloatToInt(&i, time * value);
     }
     value = anim->waveAmp[1];
-    if (value != lbl_8029DC94) {
-        texMtx.m[1][1] = value * SinPoly(time * anim->waveFreq[1] + anim->wavePhase[1]) + (lbl_8029DC90 - value);
+    if (value != 0.0f) {
+        texMtx.m[1][1] = value * SinPoly(time * anim->waveFreq[1] + anim->wavePhase[1]) + (1.0f - value);
     }
     value = anim->scrollRate[1];
-    if (value != lbl_8029DC94) {
+    if (value != 0.0f) {
         texMtx.m[2][1] = SplitFloatToInt(&i, time * value);
     }
     for (i = 0, texGenMask = anim->texGenMask; texGenMask != 0; texGenMask >>= 1, i++) {
@@ -107,7 +105,7 @@ void DrawTimedShapePrimitive(CollisionNode *node, ShapePrimitive *prim, f32 time
     uvs = (s16 *) stream;
     uvCount = prim->uvCount * uvSetCount;
     stream += uvCount * 2;
-    if (anim->noiseAmp[0] != lbl_8029DC94 || anim->noiseAmp[1] != lbl_8029DC94) {
+    if (anim->noiseAmp[0] != 0.0f || anim->noiseAmp[1] != 0.0f) {
         u32 size = uvCount * 4;
         s16 *dst;
         PsPair freq;

@@ -1042,6 +1042,7 @@ game/fn_8006312C.c:
 
 game/DrawTimedShapeNode.c:
 	.text       start:0x80063330 end:0x800638D4
+	.sdata2     start:0x8029DC90 end:0x8029DC98
 
 game/FreeType3ActorExtraDataResources.c:
 	.text       start:0x800638D4 end:0x80063A08
