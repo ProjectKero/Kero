@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80050470(f32 *v);
+BOOL fn_80050470(f32 *v);
 
 #endif
