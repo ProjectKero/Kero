@@ -682,6 +682,9 @@ game/fn_8004A284.c:
 game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4
 
+game/fn_8004A6A4.c:
+	.text       start:0x8004A6A4 end:0x8004A870
+
 game/CheckAndMarkSlotFlag.c:
 	.text       start:0x8004AD78 end:0x8004ADBC
 
