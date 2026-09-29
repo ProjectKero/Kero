@@ -397,7 +397,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         UpdateScrollMotion(node, state, scene->frameDt);
         break;
     case 18:
-        fn_80031CB4(node, state, scene->frameDt);
+        UpdateFrameSequenceMotion(node, state, scene->frameDt);
         break;
     case 19:
         if (state->u.sequence.count != 0 && (state->flags & MOTION_FLAG_DONE)

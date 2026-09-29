@@ -43,6 +43,27 @@ typedef struct MotionFade {
     void (*onDone)(void *); /* 0x24: called with this block */
 } MotionFade;
 
+/* The block of a frame sequence (kind 18) at MotionNodeState + 0x10: a
+ * sequence of frames, each held for its own time. */
+typedef struct MotionFrames {
+    u16 frame;       /* 0x00: the frame being shown */
+    u16 nextFrame;   /* 0x02: the one after it */
+    f32 blend;       /* 0x04: how far it is from frame to nextFrame */
+    f32 hold;        /* 0x08: a fixed blend to show instead, or 0 to animate it */
+    u8 pad0C[8];
+    u8 index;        /* 0x14: the entry that plays next */
+    u8 count;        /* 0x15: entries in the sequence, 0 for none */
+    u8 armed;        /* 0x16: set when an entry starts, cleared once onFrame has been called */
+    u8 pad17;
+    s16 repeatsLeft; /* 0x18: runs of the sequence left after entry 0 comes round again */
+    u8 pad1A[0x16];
+    u16 frames[22];  /* 0x30 */
+    f32 durations[22]; /* 0x5C: seconds each entry is held */
+    f32 pause;       /* 0xB4: seconds to wait before the next entry starts */
+    void (*onFrame)(void *, u32); /* 0xB8: called with this block and onFrameArg */
+    u32 onFrameArg;  /* 0xBC */
+} MotionFrames;
+
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.
  * Every kind but the first few runs on the shared timer (time/duration). */
@@ -109,6 +130,7 @@ typedef struct MotionNodeState {
             f32 durations[1]; /* 0x70, indexed */
         } sequence;
         MotionFade fade;     /* kind 27 */
+        MotionFrames frames; /* kind 18 */
         struct {             /* kinds 15 and 23 */
             f32 speedU;      /* 0x10: texture units per second, times 1024 */
             f32 speedV;      /* 0x14 */
@@ -138,7 +160,7 @@ f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);
 /* The updaters of the kinds UpdateMotionNode forwards. */
 void UpdateTransitionMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void UpdateScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_80031CB4(CollisionNode *node, MotionNodeState *state, f32 dt);
+void UpdateFrameSequenceMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032DE4(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032CA0(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032AC0(CollisionNode *node, MotionNodeState *state, f32 dt);

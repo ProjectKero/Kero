@@ -1199,6 +1199,7 @@ config.libs = [
             Object(NonMatching, "game/InitUvRotateMotion.c"),
             Object(NonMatching, "game/ScatterTreeTextureOffsets.c"),
             Object(NonMatching, "game/UpdateTreeScrollMotion.c"),
+            Object(NonMatching, "game/UpdateFrameSequenceMotion.c"),
             Object(NonMatching, "game/UpdateScrollMotion.c"),
             Object(Matching, "game/fn_80032148.c"),
             Object(NonMatching, "game/UpdateTransitionMotion.c"),

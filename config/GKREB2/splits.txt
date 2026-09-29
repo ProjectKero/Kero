@@ -401,6 +401,9 @@ game/ScatterTreeTextureOffsets.c:
 game/UpdateTreeScrollMotion.c:
 	.text       start:0x80031B24 end:0x80031CB4
 
+game/UpdateFrameSequenceMotion.c:
+	.text       start:0x80031CB4 end:0x80031FD0
+
 game/UpdateScrollMotion.c:
 	.text       start:0x80031FD0 end:0x80032148
 
