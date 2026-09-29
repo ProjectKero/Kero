@@ -81,7 +81,7 @@ typedef struct THPPlayer {
     THPVideoInfo videoInfo;     /* +0x48 */
     THPAudioInfo audioInfo;     /* +0x54 */
     void *thpWork;              /* +0x64 */
-    BOOL open;                  /* +0x68 */
+    volatile BOOL open;         /* +0x68: volatile - see THPPlayerGetAudioInfo */
     volatile u8 state;          /* +0x6C: also changed by PlayControl in the VI callback */
     u8 internalState;           /* +0x6D */
     u8 playFlag;                /* +0x6E */
@@ -207,8 +207,12 @@ void THPGXYuv2RgbDraw(u8 *yImage, u8 *uImage, u8 *vImage, s32 x, s32 y, s32 texW
                       s32 polyWidth, s32 polyHeight);
 
 /* THPPlayerGetAudioInfo, returning the player's own audio info rather than
- * copying it: NULL unless the player is open. */
+ * copying it: NULL unless the player is open. Retail reads `open` once more
+ * and discards it before the test (most likely a release-build assert that
+ * still evaluates its expression); the discarded read of the volatile field
+ * reproduces that load. */
 static inline THPAudioInfo *THPPlayerGetAudioInfo(THPPlayer *player) {
+    (void) player->open;
     if (player->open) {
         return &player->audioInfo;
     }
