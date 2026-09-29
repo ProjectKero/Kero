@@ -3180,7 +3180,7 @@ game/LookupGlyphCell.c:
 game/ResetFontAtlas.c:
 	.text       start:0x80137C70 end:0x80137E2C
 
-game/fn_80137E2C.c:
+game/GetVecTrackLastFrame.c:
 	.text       start:0x80137E2C end:0x80138024
 
 game/fn_80138024.c:

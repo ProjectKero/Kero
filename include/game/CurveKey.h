@@ -67,7 +67,33 @@ typedef struct VecKey3 {
     u8 pad1C[8];
 } VecKey3; /* size 0x24 */
 
+/* A track of rotation keys. `type` selects the key layout (4-6 below); each
+ * key starts with its frame. */
+typedef struct QuatTrack {
+    u16 keyCount;
+    u16 type;
+    void *keys;
+} QuatTrack;
+
+typedef struct QuatKey4 { /* types 4 and 5 */
+    s32 frame;
+    f32 quat[4];
+} QuatKey4; /* size 0x14 */
+
+typedef struct QuatKey6 {
+    s32 frame;
+    u8 pad4[0x5C];
+} QuatKey6; /* size 0x60 */
+
+/* A node's scripted motion: a position track and a rotation track. */
+typedef struct MotionTracks {
+    VecTrack pos;  /* 0x0 */
+    QuatTrack rot; /* 0x8 */
+} MotionTracks;
+
 Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
+u32 GetVecTrackLastFrame(VecTrack *track);
+u32 GetQuatTrackLastFrame(MotionTracks *tracks);
 void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);
 void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 frame);
 f32 EvaluatePackedCurve(PackedCurveKey *keys, s32 keyCount, f32 seconds);

@@ -1556,7 +1556,7 @@ config.libs = [
             Object(Matching, "game/ResetFontAtlas.c"),
             Object(NonMatching, "game/LayoutTextLine.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/ComputeTextLineWidth.c"),
-            Object(NonMatching, "game/fn_80137E2C.c"),  # fn_80137E2C (0x80137E2C, size 0x78): given a tagged-variant record (index/kind/array), returns a pointer to the (index-1)th element of the array with a kind-dependent stride (1->0x10, 2->0x2c, 3->0x24). Was previously unclaimed, sole real caller (0x8002f994) itself still fully unclaimed.
+            Object(Matching, "game/GetVecTrackLastFrame.c"),
             Object(NonMatching, "game/fn_80138024.c"),  # fn_80138024 (0x80138024-0x80138B30, size 0xB0C): first-time decompile - a 6-kind struct-repacking allocator. See file's own top comment.
             Object(NonMatching, "game/CurveChannel.c"),
             Object(NonMatching, "game/JitteredWaves.c"),
