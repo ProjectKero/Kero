@@ -1311,6 +1311,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/fn_8006CAF4.c"),  # fn_8006CAF4 (0x8006CAF4, size 0x88): sibling, draws both rects of lbl_8016BE88 (2-elem array) via DrawQuadOffsetXY. Was previously unclaimed; header stub's void(void) signature was stale, fixed to its real 2-arg shape.
             Object(Matching, "game/DrawAlphaBlendedOffsetQuad.c"),
             Object(Matching, "game/TickChannelApproachValues.c"),
+            Object(NonMatching, "game/fn_8006CCF0.c"),
             Object(NonMatching, "game/ResetThrowResultLayoutPhases.c"),  # Fused from ResetThrowResultLayoutPhase2.c + ResetThrowResultLayoutPhase1.c: address-contiguous (0x8006CE34-0x8006D49C), explicit siblings - each function's own doc comment already names the other as the sibling "reset visual layout" helper for Attract Mode throw-result sub-states 1/2, dispatched from the same fn_80069BE0 switch on the same working record. Both still NonMatching individually - see each function's own doc comment for its real residual.
             Object(Matching, "game/fn_8006D49C.c"),
             Object(Matching, "game/ResetActorExtraDataGroup0x38.c"),
