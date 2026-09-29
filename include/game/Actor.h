@@ -52,7 +52,14 @@ typedef struct Actor {
     u8 type;                    /* 0x16 - actor type (3-13), set by AllocActor */
     u8 subtype;                  /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
     s16 unk18;                    /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
-    u16 renderSlotBits;             /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
+    union {
+        u16 renderSlotBits;         /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
+        struct {
+            u8 unk1A;
+            u8 unk1B_hi : 2;
+            u8 unk1B_lo : 6;        /* 0x1B low six bits - cleared on a copy (fn_8004E184) */
+        };
+    };
     void *freeListNext;              /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
     Vec vecA;                         /* 0x20 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store); also independently read pairwise as unk24/unk30 (`unk30 - unk24`) to feed a per-type extraData field elsewhere - semantic meaning/name still unconfirmed */
     Vec vecB;                         /* 0x2C - real Vec3, same confirmation source as vecA above; semantic meaning still unconfirmed */

@@ -65,7 +65,7 @@ void OpForwardActorInitValue18(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8004E184(stack[-3], stack[-2], stack[-1]);
+    dest->result = (s32) fn_8004E184((Actor *) stack[-3], stack[-2], stack[-1]);
 }
 
 /**
