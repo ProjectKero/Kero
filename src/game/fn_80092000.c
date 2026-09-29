@@ -379,7 +379,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
             {
                 void *slotBuf = M2C_FIELD(rec, void **, 4);
-                fn_80010C58(slotBuf, (u8 *) slotBuf + 0x38);
+                fn_80010C58((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
                 if (M2C_FIELD(rec, void **, 8) != NULL) {
                     memcpy(M2C_FIELD(rec, void **, 8), slotBuf, 0xC);
                 }
@@ -669,7 +669,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
             {
                 void *slotBuf = M2C_FIELD(rec, void **, 4);
-                fn_80010C58(slotBuf, (u8 *) slotBuf + 0x38);
+                fn_80010C58((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
                 if (M2C_FIELD(rec, void **, 8) != NULL) {
                     memcpy(M2C_FIELD(rec, void **, 8), slotBuf, 0xC);
                 }

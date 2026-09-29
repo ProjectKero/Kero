@@ -479,7 +479,7 @@ void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
     void *ctx = (void *) stack[-1];
 
     if (ctx != NULL) {
-        fn_80010C58(ctx, (u8 *) ctx + 0x38);
+        fn_80010C58((Actor *) ctx, &((Actor *) ctx)->pos);
     }
 }
 

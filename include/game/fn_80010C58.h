@@ -2,7 +2,11 @@
 #define _GAME_FN_80010C58
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
-void fn_80010C58(void *a, void *b);
+/* Moves `actor` to `*pos`, adjusted against the level's collision; `pos`
+ * (the actor's own pos, or where it wants to go) receives the result. */
+void fn_80010C58(Actor *actor, Vec *pos);
 
 #endif

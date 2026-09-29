@@ -2053,7 +2053,7 @@ block_40:
 
     {
         void *slotBuf = M2C_FIELD(rec, void **, 4);
-        fn_80010C58(slotBuf, (u8 *) slotBuf + 0x38);
+        fn_80010C58((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
         {
             void *m1 = M2C_FIELD(rec, void **, 8);
             if (m1 != NULL) {

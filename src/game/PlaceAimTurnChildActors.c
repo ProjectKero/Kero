@@ -149,14 +149,14 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
     }
 
     {
-        f32 nearBuf[3];
-        nearBuf[0] = nearX;
-        nearBuf[1] = nearY;
-        nearBuf[2] = nearZ;
-        fn_80010C58(primary, nearBuf);
-        nearX = nearBuf[0];
-        nearY = nearBuf[1];
-        nearZ = nearBuf[2];
+        Vec nearBuf;
+        nearBuf.x = nearX;
+        nearBuf.y = nearY;
+        nearBuf.z = nearZ;
+        fn_80010C58(primary, &nearBuf);
+        nearX = nearBuf.x;
+        nearY = nearBuf.y;
+        nearZ = nearBuf.z;
     }
 
     if (fabsf(nearY - child->pos.y) > lbl_8029C990) {
@@ -173,14 +173,14 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
         }
 
         {
-            f32 farBuf[3];
-            farBuf[0] = farX;
-            farBuf[1] = farY;
-            farBuf[2] = farZ;
-            fn_80010C58(primary, farBuf);
-            farX = farBuf[0];
-            farY = farBuf[1];
-            farZ = farBuf[2];
+            Vec farBuf;
+            farBuf.x = farX;
+            farBuf.y = farY;
+            farBuf.z = farZ;
+            fn_80010C58(primary, &farBuf);
+            farX = farBuf.x;
+            farY = farBuf.y;
+            farZ = farBuf.z;
         }
 
         if (fabsf(nearY - child->pos.y) <= fabsf(farY - child->pos.y)) {
@@ -210,7 +210,7 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
     }
 
     primary = *(Actor **) (rec + 4);
-    fn_80010C58(primary, &primary->pos.x);
+    fn_80010C58(primary, &primary->pos);
 
     {
         Actor *rec8 = *(Actor **) (rec + 8);

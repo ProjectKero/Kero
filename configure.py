@@ -1122,6 +1122,7 @@ config.libs = [
             Object(Matching, "game/sweep/sweep_80010130.c"),
             Object(NonMatching, "game/InitAspectRatioStructAndPlaySound.c"),  # fn_8001013C: initializes an aspect-ratio-derived struct from a 2-float src, then plays UI sound 0x178. 16/46 raw diffs, all in the opening float-register scheduling - see file's own comment.
             Object(Matching, "game/fn_800101E4.c"),
+            Object(Matching, "game/UpdateFollowerRenderSlot.c"),
             Object(Matching, "game/fn_80010690.c"),
             Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),
             Object(NonMatching, "game/SteerActorWithStick.c"),

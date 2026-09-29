@@ -5,7 +5,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/RenderSlotPose.h"
 #include "game/Scene.h"
-#include "game/fn_800104E8.h"
+#include "game/UpdateFollowerRenderSlot.h"
 #include "game/fn_80010690.h"
 #include "game/fn_8001071C.h"
 #include "game/sweep_data/UpdateRenderSlotNode.h"
@@ -17,7 +17,7 @@
  * The per-frame callback of render-slot nodes (treeState 4, entry 3 of the
  * table fn_80022718 dispatches through): the node's pose byte (subtype)
  * picks which updater steps it by the frame time. Poses 1/14 and 13/15
- * share updaters (fn_8001071C, fn_800104E8), 2 is the movement state
+ * share updaters (fn_8001071C, UpdateFollowerRenderSlot), 2 is the movement state
  * machine, 3/5 switch to animation 0 if one is set, 6/7 only advance the
  * animation timer, and 8-12 are the posed slot's own steps. Poses 0 and 4
  * and any outside 0-15 do nothing.
@@ -37,7 +37,7 @@ void UpdateRenderSlotNode(Scene *scene, Actor *actor) {
         break;
     case 13:
     case 15:
-        fn_800104E8(actor, extra, scene->frameDt);
+        UpdateFollowerRenderSlot(actor, extra, scene->frameDt);
         break;
     case 2:
         DispatchActorMovementState(actor, extra, scene->frameDt);
