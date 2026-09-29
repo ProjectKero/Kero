@@ -26,7 +26,7 @@ void CallPerEligiblePlayerSlot(void *ctx, s32 scene) {
     for (i = 0; i < 4; i++) {
         void *player = *(void **) ((u8 *) g_levelData + i * 4 + 0x2A8);
         if (player != NULL && (*(u32 *) ((u8 *) player + 0x10) & 0x20000000) == 0) {
-            fn_8002299C((void *) scene, player);
+            fn_8002299C((Scene *) scene, (Actor *) player);
         }
     }
 }

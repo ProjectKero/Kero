@@ -271,6 +271,9 @@ game/fn_80022718.c:
 game/ObjectTriggerCheck.c:
 	.text       start:0x80022848 end:0x8002299C
 
+game/fn_8002299C.c:
+	.text       start:0x8002299C end:0x80022B8C
+
 game/UpdateRenderSlotNode.c:
 	.text       start:0x80022B8C end:0x80022CBC
 	.data       start:0x80166614 end:0x80166654

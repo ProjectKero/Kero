@@ -662,6 +662,7 @@ config.libs = [
             Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/fn_8002299C.c"),
             Object(NonMatching, "game/UpdateRenderSlotNode.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

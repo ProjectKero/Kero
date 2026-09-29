@@ -28,7 +28,7 @@ typedef struct TrailPool {
     s16 state;             /* 0x0C: 6 once built */
     s16 count;             /* 0x0E */
     u8 pad10[8];
-    s16 unk18;             /* 0x18 */
+    u16 unk18;             /* 0x18 */
     u8 pad1A[0x34 - 0x1A];
     s32 unk34;             /* 0x34 */
     u8 pad38[4];
