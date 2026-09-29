@@ -84,7 +84,7 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
     case 0x35:
         return fn_800867B0(target, mover, moverPos);
     case 0x37:
-        return fn_80087B0C(target, mover, moverPos);
+        return fn_80087B0C((Actor *) target, (Actor *) mover, moverPos);
     case 0x3A:
         return fn_8008EBF0(target, mover, moverPos);
     default:

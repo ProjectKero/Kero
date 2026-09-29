@@ -21,6 +21,8 @@ typedef struct CarriedExtraData {
     u32 flags;               /* 0x00: bit 7 set: cannot be picked up */
     u8 pad04[4];
     struct Actor *carrier;   /* 0x08 */
+    u8 pad0C[0x7A - 0xC];
+    u8 kind;                 /* 0x7A: 6 for the kind fn_80087B0C picks up */
 } CarriedExtraData;
 
 #endif
