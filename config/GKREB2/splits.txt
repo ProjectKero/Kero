@@ -585,6 +585,9 @@ game/fn_8003B5FC.c:
 game/fn_8003B620.c:
 	.text       start:0x8003B620 end:0x8003B7EC
 
+game/fn_8003C208.c:
+	.text       start:0x8003C208 end:0x8003C4A0
+
 game/fn_8003CAE0.c:
 	.text       start:0x8003CAE0 end:0x8003CC90
 

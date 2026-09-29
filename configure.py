@@ -696,6 +696,7 @@ config.libs = [
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
             Object(NonMatching, "game/fn_8003B620.c"),
+            Object(NonMatching, "game/fn_8003C208.c"),
             Object(Matching, "game/fn_8003CAE0.c"),
             Object(NonMatching, "game/fn_8003CC90.c"),
             Object(NonMatching, "game/fn_8003E1BC.c"),
