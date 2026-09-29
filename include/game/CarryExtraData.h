@@ -1,0 +1,26 @@
+#ifndef GAME_CARRYEXTRADATA_H
+#define GAME_CARRYEXTRADATA_H
+
+#include <dolphin/types.h>
+
+struct Actor;
+
+/* Actor.extraData of an actor that can pick another actor up (see
+ * fn_800879C0). Only the fields that function touches are named. */
+typedef struct CarrierExtraData {
+    u8 pad00[0x1C];
+    struct Actor *carried;   /* 0x1C: the actor it holds */
+    u8 pad20[8];
+    u8 holding;              /* 0x28: set once it has picked something up */
+    u8 pad29[3];
+    struct Actor *target;    /* 0x2C: the actor whose position the pickup range is measured from */
+} CarrierExtraData;
+
+/* Actor.extraData of an actor that can be picked up. */
+typedef struct CarriedExtraData {
+    u32 flags;               /* 0x00: bit 7 set: cannot be picked up */
+    u8 pad04[4];
+    struct Actor *carrier;   /* 0x08 */
+} CarriedExtraData;
+
+#endif

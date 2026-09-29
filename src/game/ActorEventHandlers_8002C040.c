@@ -1642,7 +1642,7 @@ void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void 
  */
 void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800879C0(stack[-2], stack[-1]);
+    fn_800879C0((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**

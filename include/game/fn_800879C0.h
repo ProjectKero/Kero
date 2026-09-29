@@ -2,7 +2,8 @@
 #define _GAME_FN_800879C0
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_800879C0(s32 a, s32 b);
+BOOL fn_800879C0(Actor *carrier, Actor *item);
 
 #endif
