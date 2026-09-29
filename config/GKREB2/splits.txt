@@ -1459,6 +1459,7 @@ game/InitActorCollisionShapeAndLevelExitCallback.c:
 
 game/fn_800867B0.c:
 	.text       start:0x800867B0 end:0x8008699C
+	.sdata2     start:0x8029E5D8 end:0x8029E5E8
 
 game/fn_800869F8.c:
 	.text       start:0x8008699C end:0x80086A24

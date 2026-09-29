@@ -6,9 +6,6 @@
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
 
-extern const f32 lbl_8029E5D8; /* 40.0f */
-extern const f32 lbl_8029E5DC; /* 0.0f */
-extern const f32 lbl_8029E5E0; /* 1.5f */
 extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
                                  * doc comment for its other fields ([1]=count,
                                  * [4..0x17]=5 s32 slots); this function only
@@ -31,7 +28,7 @@ extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
  * already non-zero (already triggered). Otherwise stores `mover` into
  * `extraData->0x1c`, sets the state to 1, plays SFX `0xd8` at `mover`'s
  * own position (`+0x38`) with the fixed extra float `40.0f`
- * (`lbl_8029E5D8`), and returns 1. The per-frame follow-up (state 1 -> 2
+ * (`40.0f`), and returns 1. The per-frame follow-up (state 1 -> 2
  * -> 3 -> idle) is game/fn_800867B0.c's own sibling `fn_8008681C`, its
  * only caller not yet found (function-pointer dispatched, same as this
  * project's other per-subtype "Update" siblings, e.g. game/
@@ -51,7 +48,7 @@ s32 fn_800867B0(Actor *target, Actor *mover, void *moverPos) {
     if (extra[0x20] == 0) {
         *(Actor **) (extra + 0x1c) = mover;
         extra[0x20] = 1;
-        PlaySfxAtPositionB(0xd8, (u8 *) mover + 0x38, lbl_8029E5D8);
+        PlaySfxAtPositionB(0xd8, (u8 *) mover + 0x38, 40.0f);
         return 1;
     }
     return 0;
@@ -76,7 +73,7 @@ s32 fn_800867B0(Actor *target, Actor *mover, void *moverPos) {
  * resets `extraData->0x24` to 0.0f and advances to state 2.
  *
  * State 2: clears `self->flags` bit `0x4`, accumulates delta time into
- * `extraData->0x24`; once that reaches `1.5f` (`lbl_8029E5E0`): if the
+ * `extraData->0x24`; once that reaches `1.5f` (`1.5f`): if the
  * same flags bit `0x800000` is set, forwards event 3; resets
  * `extraData->0x24` to 0.0f, sets `self->flags` bit `0x4`, clears
  * `extraData->0x1c`, and advances to state 3.
@@ -124,7 +121,7 @@ void fn_8008681C(void *a, Actor *self) {
             }
         }
 
-        *(f32 *) (extra + 0x24) = lbl_8029E5DC;
+        *(f32 *) (extra + 0x24) = 0.0f;
         extra[0x20] = 2;
         break;
     }
@@ -132,7 +129,7 @@ void fn_8008681C(void *a, Actor *self) {
         self->flags &= ~4;
         *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) + *(f32 *) ((u8 *) a + 0x4);
 
-        if (*(f32 *) (extra + 0x24) >= lbl_8029E5E0) {
+        if (*(f32 *) (extra + 0x24) >= 1.5f) {
             u32 flags;
 
             if (self->flags & 0x800000) {
@@ -140,7 +137,7 @@ void fn_8008681C(void *a, Actor *self) {
             }
             flags = self->flags;
             self->flags = flags | 4;
-            *(f32 *) (extra + 0x24) = lbl_8029E5DC;
+            *(f32 *) (extra + 0x24) = 0.0f;
             *(s32 *) (extra + 0x1c) = 0;
             extra[0x20] = 3;
         }
