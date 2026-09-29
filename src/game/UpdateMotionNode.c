@@ -57,11 +57,11 @@ static inline f32 StepMotionProgress(MotionNodeState *state, f32 dt) {
     }
 
     switch (state->easing) {
-    case 2:
-        progress = SinPoly(3.14159274f * progress * 0.5f);
-        break;
-    case 3:
-        progress = 1.0f - CosPoly(3.14159274f * progress * 0.5f);
+    default:
+    case 0:
+        if (progress > 1.0f) {
+            progress = 2.0f - progress;
+        }
         break;
     case 1:
         if (progress > 1.0f) {
@@ -69,20 +69,18 @@ static inline f32 StepMotionProgress(MotionNodeState *state, f32 dt) {
         }
         progress = (3.0f - 2.0f * progress) * (progress * progress);
         break;
-    default:
-    case 0:
-        if (progress > 1.0f) {
-            progress = 2.0f - progress;
-        }
+    case 2:
+        progress = SinPoly(3.14159274f * progress * 0.5f);
+        break;
+    case 3:
+        progress = 1.0f - CosPoly(3.14159274f * progress * 0.5f);
         break;
     }
     return progress;
 }
 
 /* Whether a timed motion still has anything to do. */
-static inline BOOL MotionIsRunning(MotionNodeState *state) {
-    return state->time < state->duration || (state->flags & MOTION_FLAG_LOOP);
-}
+#define MOTION_IS_RUNNING(state) ((state)->time < (state)->duration || ((state)->flags & MOTION_FLAG_LOOP))
 
 /* The rows of a matrix that maps to a node's frame, the way TransformPoint
  * reads them: its basis rows, then its position. */
@@ -111,7 +109,7 @@ static inline void BuildNodeFrame(f32 m[16], CollisionNode *node) {
  *
  * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
  * the table fn_80022718 dispatches through): the state's kind picks the
- * motion that steps by the frame time (scene->frameDt) and moves the
+ * motion that steps by the frame time (dt) and moves the
  * state's target, or the parent node for kinds that drive it.
  *
  * Kind 0 plays position and rotation tracks (the rotation matrix's rows
@@ -126,9 +124,10 @@ static inline void BuildNodeFrame(f32 m[16], CollisionNode *node) {
  * 1, 15-18, 20, 21, 23, 26, 27 and 29 are stepped by their own updaters,
  * and any other kind does nothing.
  *
- * NonMatching: first cut, written from the disassembly's behaviour; the
- * frame matrices of kinds 9 and 11 share one helper where retail has two
- * copies. Its jump table is this unit's own .data.
+ * NonMatching: register numbering (the node, target and tick swap
+ * callee-saved registers), kind 0's argument setup order around the clamp,
+ * and the frame matrices of kinds 9 and 11, which share one helper where
+ * retail has two copies. Its jump table is this unit's own .data.
  */
 void UpdateMotionNode(Scene *scene, CollisionNode *node) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
@@ -138,15 +137,16 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         fn_800321B0(node, state, scene->frameDt);
         break;
     case 0: {
+        f32 dt = scene->frameDt;
         CollisionNode *target = (CollisionNode *) state->target;
 
         if (target != NULL) {
             u32 tick;
-            Vec pos;
-            Quaternion rot;
             Mtx44 mtx;
+            Quaternion rot;
+            Vec pos;
 
-            state->time += scene->frameDt;
+            state->time += dt;
             tick = (s32) (MOTION_TICKS_PER_SECOND * state->time);
 
             if (state->u.tracks.pos.keys != NULL) {
@@ -158,9 +158,15 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
                 }
                 EvaluateVecTrack(&pos, &state->u.tracks.pos, frame);
                 if (target == MOTION_TARGET_VIEW) {
-                    g_scene->activeView->camera.eye = pos;
+                    Vec *eye = &g_scene->activeView->camera.eye;
+
+                    eye->x = pos.x;
+                    eye->y = pos.y;
+                    eye->z = pos.z;
                 } else {
-                    target->pos = pos;
+                    target->pos.x = pos.x;
+                    target->pos.y = pos.y;
+                    target->pos.z = pos.z;
                 }
             }
 
@@ -201,12 +207,13 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     }
     case 3: {
+        f32 dt = scene->frameDt;
         void *target = state->target;
 
         if (target != NULL) {
             u32 tick;
 
-            state->time += scene->frameDt;
+            state->time += dt;
             tick = (s32) (MOTION_TICKS_PER_SECOND * state->time);
 
             if (target == MOTION_TARGET_VIEW && tick >= state->u.fov.startTick) {
@@ -229,6 +236,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     }
     case 4: {
+        f32 dt = scene->frameDt;
         CollisionNode *parent = node->parent;
 
         if (parent != NULL) {
@@ -237,7 +245,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
             if (slot != NULL) {
                 s32 turns;
 
-                state->u.sway.phase = scene->frameDt * state->u.sway.rate + state->u.sway.phase;
+                state->u.sway.phase = dt * state->u.sway.rate + state->u.sway.phase;
                 turns = (s32) (state->u.sway.phase / 6.28318548f);
                 if (abs(turns) >= 1) {
                     state->u.sway.phase = state->u.sway.phase - 6.28318548f * (f32) turns;
@@ -252,9 +260,11 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         }
         break;
     }
-    case 5:
-        if (node->parent != NULL && MotionIsRunning(state)) {
-            f32 progress = StepMotionProgress(state, scene->frameDt);
+    case 5: {
+        f32 dt = scene->frameDt;
+
+        if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
+            f32 progress = StepMotionProgress(state, dt);
             Vec next;
             Vec delta;
 
@@ -268,9 +278,12 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
             }
         }
         break;
-    case 6:
-        if (node->parent != NULL && MotionIsRunning(state)) {
-            f32 progress = StepMotionProgress(state, scene->frameDt);
+    }
+    case 6: {
+        f32 dt = scene->frameDt;
+
+        if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
+            f32 progress = StepMotionProgress(state, dt);
             Quaternion step;
             Quaternion turned;
             Mtx44 mtx;
@@ -293,8 +306,10 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
             }
         }
         break;
+    }
     case 22: {
-        f32 progress = StepMotionProgress(state, scene->frameDt);
+        f32 dt = scene->frameDt;
+        f32 progress = StepMotionProgress(state, dt);
         f32 axisAngle[4];
         Quaternion quat;
         Mtx44 mtx;
@@ -377,12 +392,13 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     }
     case 14: {
+        f32 dt = scene->frameDt;
         CollisionNode *target = (CollisionNode *) state->target;
 
         if (target != NULL) {
             f32 frame;
 
-            state->time += scene->frameDt;
+            state->time += dt;
             frame = 30.0f * state->time;
             if (state->u.curve.keyCount > 0 && state->u.curve.keys != NULL) {
                 f32 values[6];
@@ -472,7 +488,6 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     case 30: {
         f32 dt = scene->frameDt;
-
         if (state->u.uv.texture != NULL) {
             f32 sinA;
             f32 cosA;
