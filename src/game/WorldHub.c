@@ -269,7 +269,7 @@ static inline BOOL IsWorldHubSubstepHeld(WorldHubState *state) {
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_80047698(void) {
+void Nop_80047698(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
 }
 
  /* -4.5 */

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotAnim.h"
+#include "game/fn_80010690.h"
 #include "game/SetTargetIdAndFlag.h"
 
 #include "game/fn_80012E04.h"
@@ -20,17 +21,14 @@
  * not independently confirmed against a real caller - revisit once one
  * turns up. `b` is genuinely unread in the case-1 path.
  */
-void fn_80010690(void *a, void *b, f32 delta) {
-    u8 *a1 = (u8 *) a;
-    u8 *b1 = (u8 *) b;
-
-    switch (*(u8 *) (b1 + 0x7A)) {
+void fn_80010690(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
+    switch (extra->pose) {
     case 0:
-        *(u32 *) (b1 + 0xB8) = 0;
-        fn_80012E04(a1, b1, (f32 *) (a1 + 0x38), *(f32 *) (b1 + 0x9C));
+        extra->animTime = 0;
+        fn_80012E04(actor, extra, &actor->pos.x, extra->rootPos.z);
         break;
     case 1:
-        AdvanceAnimTimerAndEvaluate(a, delta);
+        AdvanceAnimTimerAndEvaluate(actor, delta);
         break;
     }
 }

@@ -28,6 +28,7 @@
    own typed slot pointer), never called. */
 
 #include <dolphin/types.h>
+#include "game/DispatchActorMovementState.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/GameState.h"
 #include "game/ExitLevelState.h"
@@ -94,7 +95,7 @@
 #include "game/GameBoot.h"
 #include "game/UpdateSuddenDeathThrowResult.h"
 #include "game/sweep_data/fn_80022934.h"
-#include "game/sweep_data/fn_80022B8C.h"
+#include "game/sweep_data/UpdateRenderSlotNode.h"
 #include "game/sweep_data/fn_8002F8D8.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
@@ -145,7 +146,6 @@ extern void UpdateChampionPowerPhase(void);
 extern void UpdateChampionAimPhase(void);
 extern void SetupLevelStateTurn(void);
 extern void fn_8000E3A4(void);
-extern void DispatchActorMovementState(void);
 extern void fn_800224DC(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);

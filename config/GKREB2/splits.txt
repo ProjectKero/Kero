@@ -160,7 +160,7 @@ game/SetActorReactionKindAndSwitchAnim.c:
 	.data       start:0x80166478 end:0x80166494
 
 game/GameStates_2.c:
-	.data       start:0x80166494 end:0x80166658
+	.data       start:0x80166494 end:0x80166614
 
 game/fn_80011418.c:
 	.text       start:0x80011418 end:0x8001149C
@@ -221,6 +221,13 @@ game/fn_80022718.c:
 
 game/ObjectTriggerCheck.c:
 	.text       start:0x80022848 end:0x8002299C
+
+game/UpdateRenderSlotNode.c:
+	.text       start:0x80022B8C end:0x80022CBC
+	.data       start:0x80166614 end:0x80166654
+
+game/GameStates_4.c:
+	.data       start:0x80166654 end:0x80166658
 
 game/LogoState.c:
 	.text       start:0x80022CBC end:0x80022DB0

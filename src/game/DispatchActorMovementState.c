@@ -132,7 +132,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
  * (build/GKREB2/asm/auto_01_800114F4_text.s) and the self-relative
  * `jumptable_80166498` (game/GameStates_2.c).
  */
-void DispatchActorMovementState(void *arg0, void *arg1, f32 farg0) {
+void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 

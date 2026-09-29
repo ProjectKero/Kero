@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
+#include "game/DispatchActorMovementState.h"
 #include "game/sweep_data/fn_80022934.h"
-#include "game/sweep_data/fn_80022B8C.h"
+#include "game/sweep_data/UpdateRenderSlotNode.h"
 #include "game/sweep_data/fn_8002F8D8.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
@@ -21,7 +22,6 @@
  * memory. */
 
 extern void CheckObjectTrigger(void);
-extern void DispatchActorMovementState(void);
 extern void fn_800224DC(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
@@ -108,7 +108,7 @@ void *lbl_801665A8[13] = {
     (void*)0x00000000,
     (void*)fn_80022850,
     (void*)fn_80022848,
-    (void*)fn_80022B8C,
+    (void*)UpdateRenderSlotNode,
     (void*)fn_8002299C,
     (void*)fn_80022934,
     (void*)0x00000000,
@@ -135,27 +135,4 @@ void *jumptable_801665DC[14] = {
     (void*)((u8*)fn_80022718 + 0x5c),
     (void*)((u8*)fn_80022718 + 0x50),
     (void*)((u8*)fn_80022718 + 0x5c),
-};
-
-void *jumptable_80166614[16] = {
-    (void*)((u8*)fn_80022B8C + 0xf4),
-    (void*)((u8*)fn_80022B8C + 0x54),
-    (void*)((u8*)fn_80022B8C + 0x74),
-    (void*)((u8*)fn_80022B8C + 0x84),
-    (void*)((u8*)fn_80022B8C + 0xf4),
-    (void*)((u8*)fn_80022B8C + 0x84),
-    (void*)((u8*)fn_80022B8C + 0xa0),
-    (void*)((u8*)fn_80022B8C + 0xa0),
-    (void*)((u8*)fn_80022B8C + 0xa8),
-    (void*)((u8*)fn_80022B8C + 0xb8),
-    (void*)((u8*)fn_80022B8C + 0xc8),
-    (void*)((u8*)fn_80022B8C + 0xd8),
-    (void*)((u8*)fn_80022B8C + 0xe8),
-    (void*)((u8*)fn_80022B8C + 0x64),
-    (void*)((u8*)fn_80022B8C + 0x54),
-    (void*)((u8*)fn_80022B8C + 0x64),
-};
-
-u32 gap_05_80166654_data[1] = {
-    0x00000000,
 };
