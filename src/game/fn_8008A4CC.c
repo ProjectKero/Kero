@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
+#include "game/EffectPresetConstants.h"
 
 extern const f32 kFive;
-extern const f32 kPresetInitTwo;
-extern const f32 kPresetInitScale;
 
 /**
  * @note Address: 0x8008A4CC

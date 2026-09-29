@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
+#include "game/EffectPresetConstants.h"
 
-extern const f32 kPresetField3COne;
-extern const f32 kPresetField40Zero;
-extern const f32 kPresetField48Value512;
 
 /**
  * @note Address: 0x80089840

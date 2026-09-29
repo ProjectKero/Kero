@@ -903,6 +903,7 @@ config.libs = [
             Object(Matching, "game/fn_80089840.c"),
             Object(Matching, "game/fn_80089CF4.c"),
             Object(Matching, "game/fn_8008A130.c"),
+            Object(NonMatching, "game/InitRandomHeadingPreset.c"),
             Object(Matching, "game/fn_8008A4CC.c"),
             Object(Matching, "game/DrawPlayerParticleItems.c"),
             Object(Matching, "game/CallPerEligiblePlayerSlot.c"),

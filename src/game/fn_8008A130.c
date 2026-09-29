@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
+#include "game/EffectPresetConstants.h"
 
-extern const f32 kPresetField3COne;
 extern const f32 kFive;
-extern const f32 kPresetInitAltScale;
 
 /**
  * @note Address: 0x8008A130
