@@ -126,6 +126,12 @@ parser.add_argument(
     help="builds equivalent (but non-matching) or modded objects",
 )
 parser.add_argument(
+    "--all-source",
+    dest="all_source",
+    action="store_true",
+    help="with --non-matching, also link NonMatching objects from source (runs our own code)",
+)
+parser.add_argument(
     "--warn",
     dest="warn",
     type=str,
@@ -354,6 +360,10 @@ def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 
 Matching = True                   # Object matches and should be linked
 NonMatching = False               # Object does not match and should not be linked
+if args.all_source:
+    if not config.non_matching:
+        sys.exit("--all-source requires --non-matching")
+    NonMatching = True            # ...unless running our own code (tools/trap_dol.py)
 Equivalent = config.non_matching  # Object should be linked when configured with --non-matching
 
 
@@ -1012,7 +1022,7 @@ config.libs = [
             Object(Matching, "game/QuintupledTriStream2.c"),
             Object(Matching, "game/NopCluster_800B9C20.c"),
             Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
-            Object(Matching, "game/PadTriggerPopup.c"),
+            Object(NonMatching, "game/PadTriggerPopup.c"),  # DrawPadTriggerPopup: argument-load order of its DrawTextCenteredInBox call
             Object(Matching, "game/StartSceneViewFollow.c"),
             Object(Matching, "game/InitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
@@ -1303,7 +1313,7 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
             Object(NonMatching, "game/fn_8007CB70.c"),  # fn_8007CB70 (0x8007CB70, size 0x80): if value (an Actor*) is non-NULL, restores its own rotation matrix/position from a 12-word cached snapshot in its own extraData substruct, resets a timer float and a state byte. Was previously unclaimed, sole real caller (game/ActorEventHandlerCluster_8002D488.c) already used the pre-existing header's real signature.
             Object(NonMatching, "game/GetActorExtraDataFloatField0x2C.c"),  # Also lands fn_8007D2A0 (0x8007D2A0, size 0x54, address-contiguous right before) - previously unclaimed: if a/b both non-NULL, copies+swaps 3 float fields from a->0x74's extraData into b (with c added to one), via a real float-to-int-bitpattern stack roundtrip (destination fields are s32-typed, not f32). Close but not exact (4/21 instructions, stack-slot-allocation tiebreak) - flipped this whole file to NonMatching for that one function; GetActorExtraDataFloatField0x2C itself individually re-verified TRUE 0 diff, unaffected.
-            Object(NonMatching, "game/SetActorExtraDataByteField0x23AndSubState.c"),  # fn_8007D300 (0x8007D300, size 0x24): first-time decompile of a previously fully-unclaimed gap. Stores value into actor+0x74's own extra-data substruct +0x23 field; only when value==1, also merges constant 13 into actor+0x1B's own low 6 bits (same 6-bit-subtype idiom game/fn_8008CAB0.c already uses for the same byte). No caller found yet. NonMatching, 2/9 real word diffs - the exact same confirmed constant-fold tie game/fn_8008CAB0.c's own comment documents for this identical bitfield-merge idiom, not fixable by source rephrasing. See file's own top comment.
+            Object(NonMatching, "game/SetActorExtraDataByteField0x23AndSubState.c"),  # fn_8007D300 (0x8007D300, size 0x24): first-time decompile of a previously fully-unclaimed gap. Stores value into actor+0x74's own extra-data substruct +0x23 field; only when value==1, also merges constant 13 into actor+0x1B's own low 6 bits (same 6-bit-subtype idiom game/fn_8008CAB0.c already uses for the same byte). Called by the actor-event VM (ActorEventHandlers_8002C040.c). NonMatching, 2/9 real word diffs - the exact same confirmed constant-fold tie game/fn_8008CAB0.c's own comment documents for this identical bitfield-merge idiom, not fixable by source rephrasing. See file's own top comment.
             Object(Matching, "game/GetActorSubStateFlagByte.c"),
             Object(Matching, "game/LookupAndStoreFieldPair.c"),
             Object(NonMatching, "game/SpawnGimmickModels.c"),
@@ -1408,7 +1418,6 @@ config.libs = [
             Object(Matching, "game/TextureCacheFade.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
-            Object(NonMatching, "game/DrawTextGlyphs.c"),  # DrawPadTriggerPopup: argument-load order of its DrawTextCenteredInBox call
             Object(Matching, "game/SetVec3.c"),
             Object(Matching, "game/SetupVec3AddPairedSingle.c"),
             Object(Matching, "game/RunTypeDispatchTableLoop.c"),

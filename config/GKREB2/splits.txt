@@ -1852,12 +1852,9 @@ game/WidgetRecords.c:
 game/Nop_800BB8B4.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
 
-game/DrawTextGlyphs.c:
-	.text       start:0x800BB8B8 end:0x800BC10C
-	.sdata2     start:0x8029EDE0 end:0x8029EDFC
-
 game/PadTriggerPopup.c:
-	.text       start:0x800BC10C end:0x800BCB44
+	.text       start:0x800BB8B8 end:0x800BCB44
+	.sdata2     start:0x8029EDE0 end:0x8029EE00
 
 game/InitActorVec6AndAngleFields.c:
 	.text       start:0x800BCB44 end:0x800BCBF8

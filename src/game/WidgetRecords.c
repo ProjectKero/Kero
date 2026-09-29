@@ -177,7 +177,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
  *   - TR: pos=(x+advance, y,         z), uv=(u+duU,   v)
  *   - BR: pos=(x+advance, y+rowStep, z), uv=(u+duU,   v+atlas->unk2A)
  *   - BL: pos=(x,         y+rowStep, z), uv=(u,       v+atlas->unk2A)
- * Same shape as game/DrawTextGlyphs.c's DrawGlyphQuadsForAtlas, which
+ * Same shape as game/PadTriggerPopup.c's DrawGlyphQuadsForAtlas, which
  * reads the same atlas values from a precomputed DrawGlyphParams.
  */
 void DrawWidgetGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cursor, s16 u, s16 v) {

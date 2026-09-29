@@ -21,7 +21,7 @@ extern FontAtlasContext g_fontAtlas0; /* real storage in game/DolphinRuntimeStat
  * (fx, fy) and advancing fx by each glyph's `advance`. Called from
  * DrawTextLine/DrawTextLineById below (which bind the texture and set up
  * the TEV state first) and from game/InitTextRenderState.c. `fc` is
- * unused. See game/DrawTextGlyphs.c's DrawGlyphQuadsForAtlas for the
+ * unused. See game/PadTriggerPopup.c's DrawGlyphQuadsForAtlas for the
  * sibling that does its own GX setup.
  */
 void DrawGlyphQuads(s32 count, GlyphMetric* glyphs, DrawGlyphParams* params, s32 colorInt, f32 fx, f32 fy, f32 fc) {
