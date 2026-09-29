@@ -40,7 +40,7 @@ void fn_8008E9C0(s32 a, f32 b) {
 /**
  * @note Address: 0x8008EA04
  * @note Size: 0x68
- * @note Match: 89.54% (fuzzy)
+ * @note Match: 99.15% (fuzzy)
  *
  * Blends `a`'s own extraData substruct's own +0x70/+0x78 paired-float
  * fields with `a`'s own +0x38/+0x40 fields, scaled by `c` and added
@@ -55,6 +55,9 @@ void fn_8008E9C0(s32 a, f32 b) {
  * this file's own function; confirmed 1 real caller (game/
  * ActorEventHandlerCluster_8002C040.c's OpForwardParams3_6). Real
  * struct/field names unconfirmed - kept as raw offsets.
+ *
+ * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
+ * in the ASM block whichever order they are written in.
  */
 void fn_8008EA04(register s32 a, register s32 b, register f32 c) {
     u8 *aBytes = (u8 *) a;
@@ -62,7 +65,7 @@ void fn_8008EA04(register s32 a, register s32 b, register f32 c) {
     s8 idx = (s8) extraData[0x64];
     u8 *bExtraData;
 
-    *(s32 *) (extraData + idx * 4 + 0x20) = b;
+    ((s32 *) (extraData + 0x20))[idx] = b;
 
     bExtraData = *(void **) ((u8 *) b + 0x74);
 
@@ -85,7 +88,7 @@ void fn_8008EA04(register s32 a, register s32 b, register f32 c) {
 #endif // clang-format on
 
     idx = (s8) extraData[0x64];
-    *(s16 *) (extraData + idx * 2 + 0x4c) = *(s16 *) (bExtraData + 0x1c);
+    ((s16 *) (extraData + 0x4c))[idx] = *(s16 *) (bExtraData + 0x1c);
     /* deliberately using the same flat-offset expression shape as the
      * +0x20 store above, matching retail's own D-form addressing */
 
