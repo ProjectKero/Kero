@@ -1,11 +1,12 @@
 #include <dolphin/types.h>
 #include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/Actor.h"
+#include "game/CollisionNode.h"
 
 /**
  * @note Address: 0x8007D300
  * @note Size: 0x24
- * @note Match: 86.67% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, sitting
  * between game/GetActorExtraDataFloatField0x2C.c and
@@ -19,15 +20,7 @@
  * byte (there merging the constant 2 instead). Real struct/field names
  * and this function's own real role/callers unconfirmed.
  *
- * NonMatching: real logic 100% confirmed. Remaining 2/9 real word diffs
- * are the exact same confirmed -O4 constant-fold tie
- * game/fn_8008CAB0.c's own comment already documents for this identical
- * `actor+0x1B` bitfield-merge idiom: retail reuses a real `li r4,0xD` /
- * `rlwimi` register-merge, MWCC here always constant-folds the literal
- * into a `clrrwi`+`ori` immediate sequence instead - tried a named local
- * (both function-scope and block-scope) for the constant, neither moved
- * it - not fixable by source rephrasing (matches that file's own
- * already-tried conclusion).
+ * The low six bits of +0x1B are the node's draw kind (CollisionNode.drawKind).
  */
 void SetActorExtraDataByteField0x23AndSubState(void *actor, s32 value) {
     void *extraData = ((Actor *) actor)->extraData;
@@ -36,5 +29,5 @@ void SetActorExtraDataByteField0x23AndSubState(void *actor, s32 value) {
     if (value != 1) {
         return;
     }
-    *(u8 *) ((u8 *) actor + 0x1B) = (*(u8 *) ((u8 *) actor + 0x1B) & ~0x3F) | 0xD;
+    ((CollisionNode *) actor)->drawKind = 0xD;
 }
