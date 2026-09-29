@@ -1298,6 +1298,9 @@ game/InitRandomHeadingPreset.c:
 game/fn_8008A4CC.c:
 	.text       start:0x8008A4CC end:0x8008A4F8
 
+game/InitRandomHeadingPresetB.c:
+	.text       start:0x8008A4F8 end:0x8008A5BC
+
 game/DrawPlayerParticleItems.c:
 	.text       start:0x8008A5BC end:0x8008A758
 

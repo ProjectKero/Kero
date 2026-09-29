@@ -16,14 +16,15 @@ extern const f32 lbl_8029E6B8; /* -0.4f */
 /**
  * @note Address: 0x8008A15C
  * @note Size: 0xBC
+ * @note Match: 100% (fuzzy)
  *
  * Fills an effect preset record with fixed values (+0x4 to +0x68, in the
  * words below) and a random heading: +0x28 is the cosine and +0x30 the sine
  * of a random angle, +0x2C zero.
  *
- * NonMatching: register numbering only (and the shared .sdata2 pool).
+ * `owner` is not read; the record is the second argument.
  */
-void InitRandomHeadingPreset(f32 *record) {
+void InitRandomHeadingPreset(void *owner, f32 *record) {
     f32 cosine;
     f32 sine;
 
