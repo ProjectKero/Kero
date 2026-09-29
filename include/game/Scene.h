@@ -102,7 +102,7 @@ typedef struct SceneView {
     struct Actor *followTarget; /* +0x300 */
     Vec lookTarget;          /* +0x304: where the camera points */
     Vec lookTargetStart;     /* +0x310: lookTarget when the follow began */
-    u8 pad31C[0x328 - 0x31C];
+    Vec lookGoal;            /* +0x31C: status 3 eases lookTarget toward this */
     Vec eyeGoal;             /* +0x328: where the eye is headed; the aim-input steps put it
                               * on the aim line, at its current distance and height */
     f32 unk334;              /* +0x334..+0x34C: reset by StartSceneViewFollow */

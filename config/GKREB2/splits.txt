@@ -1984,6 +1984,9 @@ game/UpdateFollowSceneViewCamera.c:
 game/UpdateSceneViewChaseTarget.c:
 	.text       start:0x800BE398 end:0x800BE478
 
+game/UpdateSceneViewSpringFollow.c:
+	.text       start:0x800BE478 end:0x800BE6B8
+
 game/Nop_800BE6B8.c:
 	.text       start:0x800BE6B8 end:0x800BE6BC
 
