@@ -230,7 +230,7 @@ typedef struct {
 #include "game/Nop_8002E668.h"
 #include "game/fn_8002E708.h"
 #include "game/fn_80039784.h"
-#include "game/fn_80039BAC.h"
+#include "game/ParticleEmitter.h"
 #include "game/OpSpawnTaskWithResolvedOffset.h"
 #include "game/OpFindNthActorByTypeField0x16.h"
 #include <string.h>
@@ -3035,7 +3035,7 @@ void Nop_8002E668(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Allocates a task via AllocTask(count=stack[-2], initVec=stack[-4]
- * +0x38, tick=fn_80039784, userData=(s32)fn_80039BAC, stride=0x70),
+ * +0x38, tick=fn_80039784, userData=(s32)UpdateEmitterParticles, stride=0x70),
  * stores the result into *(stack[-4]+stack[-3]*4+0x68), and if
  * non-NULL resolves an owner-relative offset via
  * ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) inlined directly
@@ -3049,7 +3049,7 @@ void OpSpawnTaskWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     s32 idx3 = stack[-3];
     void *task;
 
-    task = AllocTask(stack[-2], owner + 0x38, fn_80039784, (s32) fn_80039BAC, 0x70);
+    task = AllocTask(stack[-2], owner + 0x38, fn_80039784, (s32) UpdateEmitterParticles, 0x70);
     *(void **) (owner + idx3 * 4 + 0x68) = task;
 
     if (task != NULL) {

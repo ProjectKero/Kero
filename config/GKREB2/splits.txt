@@ -533,6 +533,9 @@ game/ActorCounterByte0x32.c:
 game/SetMessageBlendState.c:
 	.text       start:0x80039578 end:0x80039784
 
+game/UpdateEmitterParticles.c:
+	.text       start:0x80039BAC end:0x80039CD0
+
 game/sweep/sweep_80039CD0.c:
 	.text       start:0x80039CD0 end:0x80039CD8
 
