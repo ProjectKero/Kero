@@ -61,6 +61,9 @@ game/fn_80006AA4.c:
 game/fn_8000716C.c:
 	.text       start:0x8000716C end:0x800071FC
 
+game/ActorSnapshot.c:
+	.text       start:0x800071FC end:0x80007420
+
 game/RecordPlayerTurn.c:
 	.text       start:0x80007564 end:0x8000759C
 

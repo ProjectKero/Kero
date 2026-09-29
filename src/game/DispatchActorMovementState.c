@@ -64,7 +64,7 @@ extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f3
 #include "game/UpdateCorridorFollowMovementState.h"
 #include "game/UpdateCorridorFollowVariantMovementState.h"
 #include "game/fn_8000716C.h"
-#include "game/fn_800071FC.h"
+#include "game/ActorSnapshot.h"
 #include "game/fn_80007420.h"
 #include "game/fn_80014928.h"
 #include "game/fn_800151E8.h"
@@ -99,7 +99,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
  * UpdateCorridorFollowVariantMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState/UpdateSwingCorridorMovementState/
  * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
  *
- * On entry, if `obj->0x0` bit 0x80 is set, forwards to fn_800071FC
+ * On entry, if `obj->0x0` bit 0x80 is set, forwards to RestoreActorSnapshot
  * (either with `fn_8000716C()`'s own non-null return as the first arg,
  * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
  * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
@@ -140,10 +140,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         s32 slot = (s32) fn_8000716C();
 
         if (slot != 0) {
-            fn_800071FC((void *) slot, arg0, arg1);
+            RestoreActorSnapshot((ActorSnapshot *) slot, (Actor *) arg0, (RenderSlotExtraData *) arg1);
             *(u32 *) (obj + 0) |= 0x80;
         } else {
-            fn_800071FC((u8 *) g_levelData + 0x7C0, arg0, arg1);
+            RestoreActorSnapshot((ActorSnapshot *) ((u8 *) g_levelData + 0x7C0), (Actor *) arg0, (RenderSlotExtraData *) arg1);
         }
 
         {
