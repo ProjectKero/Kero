@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/RebaseDrawItemTextures.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 #include "doom/z_zone.h"
@@ -27,9 +28,7 @@ const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
  * the header's flags instead. Returns the header, or NULL when the
  * allocation fails.
  *
- * NonMatching: register numbering, and retail starts the binding
- * rebase loop's offset from a copy of its counter where this build loads
- * a second zero.
+ * NonMatching: register numbering only.
  */
 ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, void *outVecA, void *outVecB) {
     TexObjCache *texObjCache;
@@ -68,15 +67,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
         for (i = 0; i < count; i++) {
             DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
 
-            if (list->itemCount != 0) {
-                s32 j;
-
-                for (j = 0; j < list->itemCount; j++) {
-                    if (list->items[j].unk8 >= 0) {
-                        list->items[j].unk8 += firstTexIndex;
-                    }
-                }
-            }
+            RebaseDrawItemTextures(list, firstTexIndex);
             desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
         }
     }

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/RebaseDrawItemTextures.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/ResolveCourseHandle.h"
@@ -40,9 +41,7 @@
  * channels 7 down to 2 and starts the course's ambient tracks on channels
  * 2 and 3 (when set). Always returns 1.
  *
- * NonMatching: register numbering, and in the binding rebase loop retail
- * starts the item offset from a copy of the counter's zero where this
- * build loads its own.
+ * NonMatching: register numbering only.
  */
 s32 ResolveCourseHandle(Scene *scene, char **path) {
     /* Kept live in a register across the whole function (same as retail's
@@ -93,15 +92,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         for (i = 0; i < (s32) count; i++) {
             DrawItemList *list = AppendTextureCacheEntry(texBindingCache, desc);
 
-            if (list->itemCount != 0) {
-                s32 j;
-
-                for (j = 0; j < (s32) list->itemCount; j++) {
-                    if (list->items[j].unk8 >= 0) {
-                        list->items[j].unk8 += indexBias;
-                    }
-                }
-            }
+            RebaseDrawItemTextures(list, indexBias);
             desc = (DrawItemListDesc *) ((u8 *) desc + (list->itemCount * sizeof(DrawItemRecord) + DRAW_ITEM_LIST_HEADER_SIZE));
         }
     }
