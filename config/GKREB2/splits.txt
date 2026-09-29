@@ -1484,6 +1484,9 @@ game/InitBottleCapState.c:
 game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
 
+game/fn_8008C890.c:
+	.text       start:0x8008C890 end:0x8008CA48
+
 game/fn_8008CAB0.c:
 	.text       start:0x8008CA48 end:0x8008CB1C
 

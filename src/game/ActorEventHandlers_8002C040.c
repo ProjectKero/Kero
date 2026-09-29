@@ -650,7 +650,7 @@ void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    fn_8008C890(argStack[-5], argStack[-4], &pos);
+    fn_8008C890((Actor *) argStack[-5], (CollisionNode *) argStack[-4], &pos);
 }
 
 /**
