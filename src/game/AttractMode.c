@@ -59,7 +59,7 @@
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
 #include "game/SetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
-#include "game/fn_80010B8C.h"
+#include "game/IsModelAnimPastMarker.h"
 #include "game/fn_800114F4.h"
 #include "game/fn_80021FE8.h"
 #include "game/fn_8002226C.h"
@@ -1426,7 +1426,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                 if (animState <= 0x1E) {
                     switch (animState) {
                     case 1:
-                        if (fn_80010B8C(child1) == 1) {
+                        if (IsModelAnimPastMarker(child1) == 1) {
                             M2C_FIELD(arg0, void **, 0x7B0) = Z_Malloc(0x1000U);
                             M2C_FIELD(arg0, u8 *, 0x802) = 0;
                             M2C_FIELD(arg0, u8 *, 0x800) = 0;

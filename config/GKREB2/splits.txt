@@ -151,6 +151,9 @@ game/UpdateFollowerRenderSlot.c:
 game/fn_80010690.c:
 	.text       start:0x80010690 end:0x8001071C
 
+game/IsModelAnimPastMarker.c:
+	.text       start:0x80010B8C end:0x80010C58
+
 game/SetActorExtraDataFields0x114And0x7E.c:
 	.text       start:0x80010F80 end:0x80010F90
 
