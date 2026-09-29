@@ -422,7 +422,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         fn_80032AC0(node, state, scene->frameDt);
         break;
     case 21:
-        fn_80055010(node, state, scene->frameDt);
+        UpdateMatrixSpinMotion(node, state, scene->frameDt);
         break;
     case 23:
         UpdateTreeScrollMotion(node, state, scene->frameDt);

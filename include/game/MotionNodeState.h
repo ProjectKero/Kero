@@ -149,6 +149,18 @@ typedef struct MotionNodeState {
         MotionFade fade;     /* kind 27 */
         MotionFrames frames; /* kind 18 */
         MotionKeyframes keys; /* kind 17 */
+        struct {             /* kind 21 */
+            u16 *frames;     /* 0x10: four frame numbers, or NULL */
+            u8 running;      /* 0x14: 1 while the matrices are updated */
+            s8 index;        /* 0x15: 0 to 3 */
+            u8 pad16[2];
+            s16 frame;       /* 0x18 */
+            u8 pad1A[2];
+            f32 timer;       /* 0x1C: seconds since the last frame change */
+            u8 pad20[0x40];
+            Mtx44 shown;     /* 0x60: the spin re-centered, for drawing */
+            Mtx44 spin;      /* 0xA0: the spin so far */
+        } spinner;
         struct {             /* kinds 15 and 23 */
             f32 speedU;      /* 0x10: texture units per second, times 1024 */
             f32 speedV;      /* 0x14 */
@@ -182,7 +194,7 @@ void UpdateFrameSequenceMotion(CollisionNode *node, MotionNodeState *state, f32 
 void fn_80032DE4(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032CA0(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032AC0(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_80055010(CollisionNode *node, MotionNodeState *state, f32 dt);
+void UpdateMatrixSpinMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void UpdateTreeScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void UpdateFadeMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_800876C4(CollisionNode *node, MotionNodeState *state, f32 dt);
