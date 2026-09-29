@@ -1203,7 +1203,7 @@ void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8008F370(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    fn_8008F370((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
