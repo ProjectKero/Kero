@@ -114,13 +114,24 @@ typedef struct SceneView {
     f32 unk34C;
     Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */
     union {
-        Vec eyeStart;        /* +0x35C: status 14 (a transition) blends from this eye */
-        Vec sideAxis;        /* status 10 makes the camera's up vector perpendicular to it */
-    };
-    u8 pad368[8];
-    union {
-        Quaternion startRot; /* +0x370: and from this orientation */
-        f32 sideDistance;    /* status 7 puts the eye this far along sideAxis */
+        struct {
+            union {
+                Vec eyeStart;    /* +0x35C: status 14 (a transition) blends from this eye */
+                Vec sideAxis;    /* status 10 makes the camera's up vector perpendicular to it */
+            };
+            u8 pad368[8];
+            union {
+                Quaternion startRot; /* +0x370: and from this orientation */
+                f32 sideDistance;    /* status 7 puts the eye this far along sideAxis */
+            };
+        };
+        struct {                 /* status 12, a camera shake */
+            u8 pad35C[8];
+            f32 shakeRightAmp;   /* +0x364: how far it swings along the camera's right axis */
+            f32 shakeUpAmp;      /* +0x368: and along its up axis */
+            f32 shakeDuration;   /* +0x36C: seconds; negative fades in, positive fades out, 0 is steady */
+            f32 shakeElapsed;    /* +0x370 */
+        };
     };
     Quaternion goalRot;      /* +0x380: to this one, while the eye goes to unk350 */
     f32 transitionTime;      /* +0x390: seconds into the transition */

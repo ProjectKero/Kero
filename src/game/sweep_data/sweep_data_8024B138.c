@@ -118,7 +118,7 @@
 #include "game/sweep_data/fn_80082ECC.h"
 #include "game/sweep_data/fn_800831D0.h"
 #include "game/sweep_data/fn_80083794.h"
-#include "game/sweep_data/fn_80083CC0.h"
+#include "game/UpdateSceneViewShake.h"
 #include "game/sweep_data/fn_8008F4C8.h"
 #include "game/fn_800AA430.h"
 #include "game/fn_800AA480.h"

@@ -47,6 +47,7 @@
    struct's own comment says otherwise - this pass only recovers the ARRAY
    SHAPE, not full field semantics. */
 
+#include "game/UpdateSceneViewShake.h"
 #include "game/UpdateSceneViewSideOrbit.h"
 #include "game/UpdateSceneViewOrbitFollow.h"
 #include "game/UpdateSceneViewSpringFollow.h"
@@ -170,7 +171,6 @@
 #include "game/sweep_data/fn_80082ECC.h"
 #include "game/sweep_data/fn_800831D0.h"
 #include "game/sweep_data/fn_80083794.h"
-#include "game/sweep_data/fn_80083CC0.h"
 #include "game/sweep_data/fn_8008F4C8.h"
 #include "game/fn_800AA430.h"
 #include "game/fn_800AA480.h"
@@ -1674,7 +1674,7 @@ struct {
     (void*)((u8*)UpdateSceneViewLookAtTarget),
     (void*)((u8*)UpdateSceneViewSideLook),
     (void*)((u8*)fn_80082ECC),
-    (void*)((u8*)fn_80083CC0),
+    (void*)((u8*)UpdateSceneViewShake),
     (void*)((u8*)Nop_80083CBC),
     (void*)((u8*)UpdateSceneViewTransition),
     (void*)((u8*)fn_80083794),
