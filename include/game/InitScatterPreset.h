@@ -8,5 +8,6 @@
  * position fields, then has the owner's effect add it. `owner` points at
  * the pointer to the effect. */
 void InitScatterPreset(void **owner, f32 *record);
+void InitScatterPresetCopy(void **owner, f32 *record);
 
 #endif

@@ -1319,6 +1319,9 @@ game/InitScatterPreset.c:
 game/fn_80088B04.c:
 	.text       start:0x80088B04 end:0x80088B64
 
+game/InitScatterPresetCopy.c:
+	.text       start:0x80088B64 end:0x80088C90
+
 game/fn_80088ED8.c:
 	.text       start:0x80088ED8 end:0x80088F08
 

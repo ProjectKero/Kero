@@ -15,7 +15,7 @@ extern const f32 lbl_8029E64C; /* 0.8f */
 
 /**
  * @note Address: 0x800886E0
- * @note Size: 0xD8
+ * @note Size: 0x12C
  * @note Match: 100% (fuzzy)
  *
  * Fills an effect preset record with fixed values (+0x4 to +0xC), a random
