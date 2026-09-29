@@ -806,6 +806,9 @@ game/QueueCallbackNodeDraw.c:
 game/sweep_data/fn_80052798.c:
 	.text       start:0x80052798 end:0x800527D4
 
+game/fn_800527D4.c:
+	.text       start:0x800527D4 end:0x800529E4
+
 game/fn_80052ED0.c:
 	.text       start:0x80052ED0 end:0x80052F14
 

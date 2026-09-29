@@ -1,11 +1,7 @@
 #include <dolphin/types.h>
+#include "game/fn_800527D4.h"
 #include "game/sweep_data/fn_80052798.h"
 
-extern s32 fn_800527D4(void *a, void *b, void *sub, f32 delta); /* still fully
-                                    unclaimed - real signature/leftover-
-                                    register args confirmed via disasm
-                                    (r3/r4 = a/b untouched from this
-                                    caller, r5 = sub, f1 = delta). */
 
 /**
  * @note Address: 0x80052798
@@ -25,12 +21,12 @@ extern s32 fn_800527D4(void *a, void *b, void *sub, f32 delta); /* still fully
  * declare even though the table casts it to `void*`.
  */
 s32 fn_80052798(void *a, void *b) {
-    void *sub = *(void **) ((u8 *) b + 0x74);
+    FadeSequenceExtraData *sub = *(FadeSequenceExtraData **) ((u8 *) b + 0x74);
     f32 delta = *(f32 *) ((u8 *) a + 4);
 
-    switch (*(s8 *) sub) {
+    switch ((s8) sub->kind) {
     case 1:
-        fn_800527D4(a, b, sub, delta);
+        fn_800527D4(a, (Actor *) b, sub, delta);
         break;
     }
 
