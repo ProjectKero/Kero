@@ -262,7 +262,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
                 if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
-                    fn_8003ED64(marker);
+                    fn_8003ED64((MotionSweep *) marker);
                     *(u16 *) (marker + 0x7e) = 0;
 
                     SeekAnimChannel(arg0, 5, 0x64);
@@ -1122,7 +1122,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
 
             if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                fn_8003ED64(marker);
+                fn_8003ED64((MotionSweep *) marker);
                 *(u16 *) ((u8 *) marker + 0x7e) = 0;
 
                 fn_800224DC(arg0, 0xB);
@@ -1461,7 +1461,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
 
                             if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                                fn_8003ED64(marker);
+                                fn_8003ED64((MotionSweep *) marker);
                                 *(u16 *) ((u8 *) marker + 0x7e) = 0;
 
                                 fn_800224DC(arg0, 0xB);

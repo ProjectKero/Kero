@@ -820,7 +820,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
             *(void **) (level + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC(level + 0x300, level + 0x354, 1) != 0) {
-            fn_8003ED64(level + 0x300);
+            fn_8003ED64((MotionSweep *) (level + 0x300));
         }
         return;
     case 22:

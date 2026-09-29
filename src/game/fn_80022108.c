@@ -4,6 +4,7 @@
 #include "game/GameState.h"
 #include "game/IndexedElementArray.h"
 #include "game/MTRandom.h"
+#include "game/MotionSweep.h"
 #include "game/fn_80022108.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_8003ED64.h"
@@ -30,23 +31,23 @@ extern const f32 lbl_8029CAD4; /* 0.0f */
  */
 void fn_80022108(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     u8 *extra = (u8 *) actor->extraData;
-    u8 *rec = *(u8 **) (extra + 0x110);
+    MotionSweep *sweep = *(MotionSweep **) (extra + 0x110);
 
     extra[0x44] = 0;
     extra[0x45] = (u8) (*(u8 *) (*(u8 **) (extra + 0x118) + 0x25) + (MTRandomSmall() & 1));
     *(Vec *) (extra + 0xEC) = actor->pos;
-    *(Vec *) (extra + 0xF8) = *(Vec *) (rec + 0x24);
-    *(Vec *) (rec + 0x18) = actor->pos;
-    *(f32 *) (rec + 0x0) = arg2;
-    *(f32 *) (rec + 0xC) = arg3;
-    *(f32 *) (rec + 0x8C) = lbl_8029CAD4;
-    if (*(void **) (rec + 0x78) == NULL) {
-        *(IndexedElementArray **) (rec + 0x78) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+    *(Vec *) (extra + 0xF8) = sweep->anchor;
+    sweep->origin = actor->pos;
+    sweep->speed = arg2;
+    sweep->angle = arg3;
+    sweep->unk8C = lbl_8029CAD4;
+    if (sweep->path == NULL) {
+        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
-    if (fn_80040FEC(rec, rec + 0x54, 0) != 0) {
-        fn_8003ED64(rec);
+    if (fn_80040FEC(sweep, sweep->state, 0) != 0) {
+        fn_8003ED64(sweep);
     }
-    *(s16 *) (rec + 0x7E) = 0;
+    sweep->unk7E = 0;
     fn_800224DC(actor, ((-flag | flag) >> 31) + 10);
     CancelPendingLevelEventId(9);
     *(u32 *) ((u8 *) g_levelData + 4) &= ~1;

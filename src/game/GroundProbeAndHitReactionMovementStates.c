@@ -361,7 +361,7 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                fn_8003ED64(marker);
+                fn_8003ED64((MotionSweep *) marker);
                 *(u16 *) ((u8 *) marker + 0x7E) = 0;
                 fn_800224DC(arg0, 0xA);
             }
@@ -407,7 +407,7 @@ block_19:
                     *(f32 *) ((u8 *) marker + 0x8C) = lbl_8029CAD4;
 
                     if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                        fn_8003ED64(marker);
+                        fn_8003ED64((MotionSweep *) marker);
                         *(u16 *) ((u8 *) marker + 0x7E) = 0;
                         fn_800224DC(arg0, 0xA);
                         goto block_56;
@@ -1599,7 +1599,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (fn_80040FEC(marker, marker + 0x54, 0) == 0) {
                     SwitchAnimChannel(arg0, 4);
                 } else {
-                    fn_8003ED64(marker);
+                    fn_8003ED64((MotionSweep *) marker);
                 }
             }
             *(u16 *) (marker + 0x7E) = 0;

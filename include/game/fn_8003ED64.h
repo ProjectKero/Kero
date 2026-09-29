@@ -2,7 +2,10 @@
 #define _GAME_FN_8003ED64
 
 #include <dolphin/types.h>
+#include "game/MotionSweep.h"
 
-void fn_8003ED64(void *a);
+/* Collects the contacts of the sweep along `sweep->path` with the scene's
+ * two collision-node lists into `sweep->contacts`, sorted. Always returns 0. */
+s32 fn_8003ED64(MotionSweep *sweep);
 
 #endif

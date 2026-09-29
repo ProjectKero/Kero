@@ -203,7 +203,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             M2C_FIELD(ctx, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC(ctx + 0x300, ctx + 0x354, 1) != 0) {
-            fn_8003ED64(ctx + 0x300);
+            fn_8003ED64((MotionSweep *) (ctx + 0x300));
         }
 
         fn_80011418(channel, M2C_FIELD(channel, void **, 0x74));
@@ -223,7 +223,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
         if ((flags & 0x1000) && (flags & 0x2000)) {
             if (fn_80040FEC(ctx + 0x300, ctx + 0x354, 1) != 0) {
-                fn_8003ED64(ctx + 0x300);
+                fn_8003ED64((MotionSweep *) (ctx + 0x300));
             }
             M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0xFFFFDFFF);
         }

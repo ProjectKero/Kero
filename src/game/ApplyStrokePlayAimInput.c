@@ -272,7 +272,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
         }
         if (fn_80040FEC(&trial, trial.path, 1) != 0) {
             *(ShotParams *) (ctx + 0x300) = trial;
-            fn_8003ED64(ctx + 0x300);
+            fn_8003ED64((MotionSweep *) (ctx + 0x300));
             if (fabsf(turnDelta) > kFloatEpsilon) {
                 u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
                 Actor *actor = *(Actor **) (rec + 0x10);

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/BuildAabbCorners.h"
+#include "game/CollectAabbNodesAlongClippedSegment.h"
 #include "game/CollisionNode.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/AlignedMtx44.h"
@@ -98,7 +99,7 @@ extern f32 lbl_8024FE30[16];
  * a time - a substantial follow-up task, not undertaken this session.
  * `BuildNodeLocalToWorldMtx` dependency also not independently landed.
  */
-s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA, f32 *segB) {
+s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, CollisionNode *listHead, f32 *segA, f32 *segB) {
     u8 *out = (u8 *) outList;
     CollisionNode *node;
     AlignedMtx44 mtx;
@@ -106,7 +107,7 @@ s32 CollectAabbNodesAlongClippedSegment(void *outList, void *listHead, f32 *segA
 
     *(void **) out = NULL;
 
-    for (node = (CollisionNode *) listHead; node != NULL; node = node->next) {
+    for (node = listHead; node != NULL; node = node->next) {
         f32 boxMin[3], boxMax[3];
         s32 axis, i;
 

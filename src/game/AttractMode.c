@@ -863,7 +863,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
 
         if (fn_80040FEC(snap, snap + 0x54, 1) != 0) {
             memcpy(ctx + 0x300, snap, 0x160);
-            fn_8003ED64(ctx + 0x300);
+            fn_8003ED64((MotionSweep *) (ctx + 0x300));
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
                 s32 playerIndex = M2C_FIELD(ctx, u8 *, 0xE);
@@ -1815,7 +1815,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (fn_80040FEC((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, 1) != 0) {
-            fn_8003ED64((u8 *) arg0 + 0x300);
+            fn_8003ED64((MotionSweep *) ((u8 *) arg0 + 0x300));
         }
         CopySceneSlotView(scene, 1, 0);
         M2C_FIELD(arg0, f32 *, 0x388) = (f32) kRoundDataField0x3CZero;
@@ -1832,7 +1832,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         }
         if ((flags & 0x1000) && (flags & 0x2000)) {
             if (fn_80040FEC((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, 1) != 0) {
-                fn_8003ED64((u8 *) arg0 + 0x300);
+                fn_8003ED64((MotionSweep *) ((u8 *) arg0 + 0x300));
             }
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFFFDFFF);
         }

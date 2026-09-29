@@ -576,7 +576,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(Vec *) (obj + 0xec) = *(Vec *) (self + 0x38);
 
                 if (fn_80040FEC(marker, marker + 0x54, 1) != 0) {
-                    fn_8003ED64(marker);
+                    fn_8003ED64((MotionSweep *) marker);
                     *(u16 *) (marker + 0x7e) = 0;
                 } else {
                     fn_800128F8(arg0, arg1);

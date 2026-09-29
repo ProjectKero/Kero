@@ -181,7 +181,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
             return 0;
         }
 
-        fn_8003ED64(track);
+        fn_8003ED64((MotionSweep *) track);
 
         {
             u8 *elem = track;

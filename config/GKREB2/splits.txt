@@ -529,7 +529,10 @@ game/sweep_data/sweep_data_80167448_3.c:
 game/DrawChampionAimRibbon.c:
 	.text       start:0x8003E8FC end:0x8003ED64
 
-game/sweep/sweep_8003F12C.c:
+game/fn_8003ED64.c:
+	.text       start:0x8003ED64 end:0x8003F12C
+
+game/CompareSweepContacts.c:
 	.text       start:0x8003F12C end:0x8003F13C
 
 game/CalcProjectileRange.c:
