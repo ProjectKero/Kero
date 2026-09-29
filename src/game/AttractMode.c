@@ -167,7 +167,7 @@
 #include "game/fn_80007C20.h"
 #include <dolphin/os.h>
 
-extern u8 lbl_8016E7A4[4][3];
+extern u8 lbl_8016E7A4[][3];
 extern const f32 lbl_8029E9E4;
 extern const f32 lbl_8029E9EC;
 

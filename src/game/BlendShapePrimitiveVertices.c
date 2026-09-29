@@ -3,12 +3,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SharedConstants.h"
 
-/* {-FLT_MAX, -FLT_MAX, FLT_MAX, FLT_MAX}: the empty-bounds seed. In .sdata
- * so the asm's `la` is retail's `li rN, sym@sda21`. */
-#ifdef __MWERKS__
-__declspec(section ".sdata")
-#endif
-extern f32 lbl_8029C004[4];
+#include "game/SkinBoundsSeed.h"
 
 /* A primitive vertex without its optional color: position, then a normal
  * quantized to 1/16384 (GQR6). */

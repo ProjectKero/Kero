@@ -5,12 +5,7 @@
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/SkinnedMeshEntry.h"
 
-/* .sdata f32[4]: raw bytes confirmed via orig/GKREB2/sys/main.dol
- * (ff7fffff ff7fffff 7f7fffff 7f7fffff) = {-FLT_MAX,-FLT_MAX,+FLT_MAX,
- * +FLT_MAX}. [0]/[1] seed the running per-axis MAX accumulator (start
- * below any real value), [2]/[3] seed the running MIN accumulator (start
- * above any real value) - standard AABB-accumulation init pair. */
-extern f32 lbl_8029C004[4];
+#include "game/SkinBoundsSeed.h"
 
 /* 64 bone matrices, indexed by the blend stream's u16 boneIndex. Same
  * 8-psq_l/16-float row layout game/TransformPoints.c's own `mtx`

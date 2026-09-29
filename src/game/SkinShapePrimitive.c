@@ -6,7 +6,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SkinShapePrimitive.h"
 
-extern f32 lbl_8029C004[2];    /* {-FLT_MAX, -FLT_MAX}, then {FLT_MAX, FLT_MAX} */
+#include "game/SkinBoundsSeed.h"
 
 /**
  * @note Address: 0x8012BAD4

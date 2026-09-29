@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_8006E440.h"
+#include "game/LanguageStringTables.h"
 #include "game/Scene.h"
 #include "game/SetVec3.h"
 #include "game/BuildRotationMatrices.h"
@@ -14,8 +15,6 @@
 #include "game/DvdAssetPaths.h"
 #include "game/fn_800ABFE0.h"
 
-extern void *g_activeFrogRosterTable[];
-extern void *g_activeStockedItemTable[];
 extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its first 3 words
                                     * are copied to a stack scratch buffer that's never
                                     * read again (genuinely dead in retail's own body too). */
@@ -43,8 +42,8 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
  * 2) 15 "frog roster" records at `ctx+0x3e4`, stride 0x338: for each,
  *    lays out one of 5 text variants (via `LayoutGlyphCells`/
  *    `LayoutGlyphCellsLfLines`/`LayoutGlyphCellsCrLines`, own fixed
- *    x/y/lineHeight per variant) from `g_activeFrogRosterTable[i]`'s
- *    string into the record's own +0x8/+0x188 glyph-cell buffers,
+ *    x/y/lineHeight per variant): the frog's name into the record's
+ *    +0x8 glyph-cell buffer and its bio into +0x188,
  *    selected by `mode` (0/1/3/4 each a distinct layout; `mode==2`
  *    and anything outside 0-4 instead zero both records' own leading
  *    flag byte) - the laid-out cell count is stashed into the
@@ -61,8 +60,8 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
  *    a Mtx33 into the record's own +0x308 field, copies its own
  *    +0x38/+0x3c/+0x40 words into the record's own +0x32c/+0x330/
  *    +0x334, and ORs 2 flag bits into its own +0x10 word. Then lays
- *    out the same 5 layout variants as step 2 from
- *    `g_activeStockedItemTable[i]`, but with a DIFFERENT `mode`
+ *    out the same 5 layout variants as step 2 (the item's name and
+ *    description), but with a DIFFERENT `mode`
  *    mapping (confirmed independently against disasm): `mode==2`
  *    gets a real layout here (step 2 zeroes instead), and the
  *    layout bodies `mode==1`/`mode==2` select are swapped relative
@@ -116,26 +115,25 @@ void fn_8006E440(void *node, s32 mode) {
 
     for (i = 0; i < 15; i++) {
         u8 *rec = ctx + 0x3e4 + i * 0x338;
-        char *text = (char *) g_activeFrogRosterTable[i];
         GlyphCell *cellsA = (GlyphCell *) (rec + 0x8);
         GlyphCell *cellsB = (GlyphCell *) (rec + 0x188);
 
         switch (mode) {
         case 0:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x25, 0x36);
-            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, text, 0x25, 0x4b, 0x15);
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeFrogRosterTable[i].name, 0x25, 0x36);
+            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, g_activeFrogRosterTable[i].bio, 0x25, 0x4b, 0x15);
             break;
         case 1:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x3e, 0x18a);
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, text, 0x40, 0x19f);
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeFrogRosterTable[i].name, 0x3e, 0x18a);
+            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeFrogRosterTable[i].bio, 0x40, 0x19f);
             break;
         case 3:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, -0x45, -0x11);
-            rec[0x5] = (u8) LayoutGlyphCellsCrLines(cellsB, text, -0x45, 0xb, 0x18);
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeFrogRosterTable[i].name, -0x45, -0x11);
+            rec[0x5] = (u8) LayoutGlyphCellsCrLines(cellsB, g_activeFrogRosterTable[i].bio, -0x45, 0xb, 0x18);
             break;
         case 4:
             rec[0x4] = 0;
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, text, 0x40, 0x17c);
+            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeFrogRosterTable[i].bio, 0x40, 0x17c);
             break;
         default:
             rec[0x4] = 0;
@@ -150,7 +148,6 @@ void fn_8006E440(void *node, s32 mode) {
     for (i = 0; i < 20; i++) {
         u8 *rec = ctx + 0x342c + i * 0x338;
         s32 handle = g_renderSlotHandleTable[0x12b + i];
-        char *text = (char *) g_activeStockedItemTable[i];
         GlyphCell *cellsA = (GlyphCell *) (rec + 0x8);
         GlyphCell *cellsB = (GlyphCell *) (rec + 0x188);
 
@@ -170,24 +167,24 @@ void fn_8006E440(void *node, s32 mode) {
 
         switch (mode) {
         case 0:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x25, 0x36);
-            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, text, 0x25, 0x4b, 0x15);
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, 0x25, 0x36);
+            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, g_activeStockedItemTable[i].desc, 0x25, 0x4b, 0x15);
             break;
         case 1:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x3e, 0x18a);
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, text, 0x40, 0x19f);
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, 0x3e, 0x18a);
+            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeStockedItemTable[i].desc, 0x40, 0x19f);
             break;
         case 2:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, 0x36, 0x170);
-            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, text, 0x36, 0x185, 0x15);
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, 0x36, 0x170);
+            rec[0x5] = (u8) LayoutGlyphCellsLfLines(cellsB, g_activeStockedItemTable[i].desc, 0x36, 0x185, 0x15);
             break;
         case 3:
-            rec[0x4] = (u8) LayoutGlyphCells(cellsA, text, -0x45, -0x11);
-            rec[0x5] = (u8) LayoutGlyphCellsCrLines(cellsB, text, -0x45, 0xb, 0x18);
+            rec[0x4] = (u8) LayoutGlyphCells(cellsA, g_activeStockedItemTable[i].name, -0x45, -0x11);
+            rec[0x5] = (u8) LayoutGlyphCellsCrLines(cellsB, g_activeStockedItemTable[i].desc, -0x45, 0xb, 0x18);
             break;
         case 4:
             rec[0x4] = 0;
-            rec[0x5] = (u8) LayoutGlyphCells(cellsB, text, 0x40, 0x17c);
+            rec[0x5] = (u8) LayoutGlyphCells(cellsB, g_activeStockedItemTable[i].desc, 0x40, 0x17c);
             break;
         default:
             rec[0x4] = 0;

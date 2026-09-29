@@ -15,8 +15,8 @@
  * (Sebastian/Slugger) - see game/sweep_data/sweep_data_8024B138.c's own
  * top comment for the full identity list. */
 typedef struct {
-    const char *name;
-    const char *desc;
+    char *name;
+    char *desc;
 } StockedItemEntry;
 
 /* Stride 8 bytes (2 pointers) - confirmed via game/DrawAttractModeThrowMarkerBoard.c's own
@@ -25,8 +25,8 @@ typedef struct {
  * game/sweep_data/sweep_data_8024B138.c's own top comment for the full
  * name+bio list. */
 typedef struct {
-    const char *name;
-    const char *bio;
+    char *name;
+    char *bio;
 } FrogRosterEntry;
 
 /* Stride 0xC bytes (3 pointers) - confirmed via the real Bottle Cap
@@ -36,9 +36,9 @@ typedef struct {
  * game/sweep_data/sweep_data_8024B138.c's own top comment for the full
  * #1-50 identity list. */
 typedef struct {
-    const char *name;
-    const char *tagline;
-    const char *desc;
+    char *name;
+    char *tagline;
+    char *desc;
 } BottleCapEntry;
 
 /* The 4th family SetLanguageStringTables selects, 24 pointers/96
