@@ -7,13 +7,13 @@
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/SceneCamera.h"
+#include "game/SceneViewConstants.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
 
 extern const f32 lbl_8029EE68; /* cos 15 degrees */
 extern const f32 lbl_8029EE6C; /* -15 degrees */
-extern const f32 lbl_8029BDC8; /* 5.0f: how fast the look target catches up, per second */
 
 /**
  * @note Address: 0x800BE17C
@@ -61,7 +61,7 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
             goal.z = axis.z + view->camera.eye.z;
         }
         SubVec(&dir, &goal, &view->lookTarget);
-        speed = lbl_8029BDC8 * NormalizeVec3(&dir);
+        speed = kSceneViewCatchUpRate * NormalizeVec3(&dir);
         step = speed * dt;
         ScaleAddVec(&view->lookTarget, &dir, step, &view->lookTarget);
         SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);

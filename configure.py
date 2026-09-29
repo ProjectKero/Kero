@@ -1456,6 +1456,7 @@ config.libs = [
             Object(Matching, "game/UpdateSceneViewSideLook.c"),
             Object(Matching, "game/UpdateSceneViewLookAtTarget.c"),
             Object(Matching, "game/RunPerPlayerTypeDispatchLoop.c"),
+            Object(Matching, "game/UpdateSceneViewChaseTarget.c"),
             Object(Matching, "game/Nop_800BE6B8.c"),
             Object(Matching, "game/Nop_800BEB88.c"),
             Object(Matching, "game/FadeUpPicwickOverlay.c"),
