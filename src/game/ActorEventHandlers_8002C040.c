@@ -3016,7 +3016,7 @@ void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues15(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80057210(stack[-2], stack[-1]);
+    fn_80057210((CollisionNode *) stack[-2], (CollisionNode *) stack[-1]);
 }
 
 /**
