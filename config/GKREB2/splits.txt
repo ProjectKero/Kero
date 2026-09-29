@@ -398,14 +398,8 @@ game/fn_80032148.c:
 game/AdvanceMotionProgress.c:
 	.text       start:0x8003254C end:0x8003268C
 
-game/UpdateFadeMotion.c:
-	.text       start:0x80032840 end:0x80032930
-
-game/sweep/sweep_80032930.c:
-	.text       start:0x80032930 end:0x80032A60
-
-game/ConfigureActorSubStateEffect.c:
-	.text       start:0x80032A60 end:0x80032AA4
+game/FadeMotion.c:
+	.text       start:0x8003268C end:0x80032AA4
 
 game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
 	.text       start:0x80032AA4 end:0x80032AC0

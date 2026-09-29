@@ -38,7 +38,8 @@ typedef struct UvAnimTarget {
 typedef struct MotionFade {
     u8 pad10[2];
     u8 mode;         /* 0x12: 1 fades out, 2 fades in and shows its target on finishing */
-    u8 pad13[5];
+    u8 pad13[1];
+    void (*prevDraw)(void *, void *); /* 0x14: the target's own draw callback before the fade replaced it */
     f32 amount;      /* 0x18: the eased progress */
     f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
     CollisionNode *target; /* 0x20 */
