@@ -22,6 +22,8 @@ typedef struct ActorSnapshot {
 
 /* Puts the actor back as `snapshot` recorded it. */
 void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra);
+/* Adds the actor's pose to the level's snapshot ring buffer when it is the tracked actor. */
+void PushActorSnapshot(Actor *actor, RenderSlotExtraData *extra);
 /* Records the actor's pose in `snapshot`. */
 void SaveActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtraData *extra);
 

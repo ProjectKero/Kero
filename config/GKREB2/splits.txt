@@ -67,6 +67,9 @@ game/fn_8000716C.c:
 game/ActorSnapshot.c:
 	.text       start:0x800071FC end:0x80007420
 
+game/PushActorSnapshot.c:
+	.text       start:0x80007420 end:0x80007564
+
 game/RecordPlayerTurn.c:
 	.text       start:0x80007564 end:0x8000759C
 
