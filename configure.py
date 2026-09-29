@@ -848,6 +848,7 @@ config.libs = [
             Object(Matching, "game/fn_80050F5C.c"),  # fn_80050F5C (0x80050F5C, size 0x34): accumulates a 2D delta from a's own +0x38/+0x40 against b's own +0x0/+0x8 into out's own +0x0/+0x8. Was previously unclaimed - TRUE 0 diff confirmed, 6 real call sites (0x80089300 and 5 siblings) all themselves still fully unclaimed.
             Object(Matching, "game/fn_80050F90.c"),
             Object(Matching, "game/sweep_data/fn_80052798.c"),  # fn_80052798 (0x80052798, size 0x3C): if b's own +0x74 substruct's own +0 byte equals 1, forwards to fn_800527D4 (still fully unclaimed) with a, b, that substruct, and a's own +4 float field, always returns 0. Was previously unclaimed; not directly called anywhere - only stored as a function-pointer table entry (game/GameStates_2.c's own lbl_801665A8).
+            Object(NonMatching, "game/fn_80051B8C.c"),
             Object(Matching, "game/ActorCounterByte0x1E_2.c"),
             Object(NonMatching, "game/fn_80051DF4.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
