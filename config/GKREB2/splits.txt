@@ -512,6 +512,9 @@ game/fn_80035574.c:
 game/fn_80035650.c:
 	.text       start:0x80035650 end:0x800363A8
 
+game/fn_80036C98.c:
+	.text       start:0x80036C98 end:0x80036DFC
+
 game/fn_80036E50.c:
 	.text       start:0x80036DFC end:0x80036E98
 

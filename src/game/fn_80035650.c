@@ -350,7 +350,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
             fn_8002F588(temp_r28);
             AppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.033333335f);
             AppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.0f);
-            M2C_FIELD(temp_r31_4, void (**)(void *), 0xC8) = fn_80036C98;
+            M2C_FIELD(temp_r31_4, void (**)(s32, Actor *), 0xC8) = fn_80036C98;
             M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
             SetActorExtraDataShortField0x28((Actor *) temp_r28, 1);
             break;

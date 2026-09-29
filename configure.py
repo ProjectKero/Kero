@@ -1263,6 +1263,7 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataFloatField0x78.c"),
             Object(NonMatching, "game/fn_800353D8.c"),  # first-time decompile of a previously fully-unclaimed gap; a sibling of game/SetActorSubStateDirAndAngleAt0x48.c using the same kRsqrtNRCoeffs 3x refinement, isolated into a small RsqrtNR3 asm helper (the surrounding code is plain scalar C, not asm). NonMatching, 25/39 word-diffs, same length as retail - pure register-number swaps, final stores already byte-identical, see file's own comment.
             Object(Matching, "game/fn_80035474.c"),
+            Object(Matching, "game/fn_80036C98.c"),
             Object(NonMatching, "game/fn_80036E50.c"),  # Also lands fn_80036DFC (0x80036DFC, size 0x54, address-contiguous right before) - previously unclaimed sibling: same +0xc8/+0xcc/+0x10 pattern but sets sub->0x1c=0 (not 7), merges 2 into a's own +0x1b low 6 bits, copies sub->0x88 (not 0x8c). 18/22-instruction residual (register-allocation + a rlwimi-vs-2-instruction bit-merge tiebreak) - flipped this whole file to NonMatching for that one function; fn_80036E50 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/fn_80035498.c"),
             Object(Matching, "game/fn_80035574.c"),
