@@ -596,6 +596,9 @@ game/fn_80041C40.c:
 game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
+game/fn_80042580.c:
+	.text       start:0x80042580 end:0x80042700
+
 game/ResetLevelExitGlobals.c:
 	.text       start:0x80042700 end:0x80042A88
 	.sdata2     start:0x8029D320 end:0x8029D338
