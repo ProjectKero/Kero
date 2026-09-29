@@ -1163,6 +1163,9 @@ game/ResetThrowResultLayoutPhases.c:
 game/fn_8006D49C.c:
 	.text       start:0x8006D49C end:0x8006D57C
 
+game/fn_8006D57C.c:
+	.text       start:0x8006D57C end:0x8006D70C
+
 game/ActorExtraDataGroup.c:
 	.text       start:0x8006DC00 end:0x8006DE64
 	.sdata2     start:0x8029DF88 end:0x8029DF90

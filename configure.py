@@ -1396,6 +1396,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8006CCF0.c"),
             Object(NonMatching, "game/ResetThrowResultLayoutPhases.c"),  # Fused from ResetThrowResultLayoutPhase2.c + ResetThrowResultLayoutPhase1.c: address-contiguous (0x8006CE34-0x8006D49C), explicit siblings - each function's own doc comment already names the other as the sibling "reset visual layout" helper for Attract Mode throw-result sub-states 1/2, dispatched from the same fn_80069BE0 switch on the same working record. Both still NonMatching individually - see each function's own doc comment for its real residual.
             Object(Matching, "game/fn_8006D49C.c"),
+            Object(NonMatching, "game/fn_8006D57C.c"),
             Object(NonMatching, "game/ActorExtraDataGroup.c"),  # ActorExtraDataGroup: fused from ResetActorExtraDataGroup0x38.c, fn_8006DC78.c, fn_8006DE18.c (address-contiguous 0x8006DC00-0x8006DE64). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8006DE64.c"),
             Object(Matching, "game/fn_8006DEA4.c"),
