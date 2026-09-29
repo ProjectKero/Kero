@@ -916,6 +916,7 @@ config.libs = [
             Object(Matching, "game/fn_80089840.c"),
             Object(Matching, "game/fn_80089870.c"),
             Object(Matching, "game/fn_80089CF4.c"),
+            Object(Matching, "game/fn_80089D24.c"),
             Object(Matching, "game/fn_8008A130.c"),
             Object(Matching, "game/InitRandomHeadingPreset.c"),
             Object(Matching, "game/fn_8008A4CC.c"),
