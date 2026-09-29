@@ -2,7 +2,8 @@
 #define _GAME_FN_800BD57C
 
 #include <dolphin/types.h>
+#include "game/Scene.h"
 
-void fn_800BD57C(void *actor, f32 a, f32 b, f32 c);
+void fn_800BD57C(SceneView *view, f32 yaw, f32 pitch, f32 distance);
 
 #endif

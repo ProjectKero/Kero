@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
@@ -6,8 +7,6 @@
 #include "game/UnitAxes.h"
 #include "game/UpdateSceneViewFacingUp.h"
 #include "game/Vec3NormalizeH.h"
-
-extern const f32 kZeroInitDefault; /* 0.0f */
 
 /**
  * @note Address: 0x800BE088

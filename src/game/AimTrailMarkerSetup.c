@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/NormalizeVec3Into.h"
 
 #if defined(__MWERKS__)
@@ -7,8 +8,6 @@
 #define ASM
 #endif
 
-
-extern const f32 kZeroInitDefault;          /* 0.0f */
 extern const f32 lbl_8029EE1C;              /* -1.0f */
 extern const f32 kTwoPointFive;             /* 2.5f */
 extern const f32 kZeroPointFiveInitDefault; /* 0.5f */

@@ -3066,7 +3066,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
     f32 mulA = c1 * listF[-3];
     f32 mulB = c1 * listF[-2];
     f32 arg = listF[-1];
-    void *actor = g_scene->activeView;
+    SceneView *actor = g_scene->activeView;
 
     fn_800BD57C(actor, mulA / 180.0f, mulB / c2, arg);
 }

@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/StartSceneViewFollow.h"
 
-extern const f32 kZeroInitDefault;          /* 0.0f */
 extern const f32 kTwoPointFive;             /* 2.5f */
 extern const f32 kZeroPointFiveInitDefault; /* 0.5f */
 extern const f32 lbl_8029EE14;

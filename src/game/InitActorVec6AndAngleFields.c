@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/InitActorVec6AndAngleFields.h"
 #include "game/fn_80141AB8.h"
 #include "game/QuatMath.h"
 #include "game/UnitAxes.h"
-
-extern const f32 kZeroInitDefault;
 
 /**
  * @note Address: 0x800BCB44

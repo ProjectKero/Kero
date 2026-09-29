@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
-extern const f32 kZeroInitDefault;
 extern const f32 kOnePointFive;
 extern const f32 kNegativeThirtyDegreesInRadians;
 extern const f32 kTwoPointFive;

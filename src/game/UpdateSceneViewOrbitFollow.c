@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
@@ -15,7 +16,6 @@
 #include "game/UpdateSceneViewOrbitFollow.h"
 #include "game/Vec3NormalizeH.h"
 
-extern const f32 kZeroInitDefault;
 extern const f32 kZeroPointFiveInitDefault;
 
 /**

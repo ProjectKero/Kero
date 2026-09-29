@@ -13,6 +13,7 @@ extern const f32 kHalf;
 extern const f32 kDecalHalf; /* 0.5f: the decal drawers' UV half scale */
 extern f32 kQuarter;
 extern const f32 kHitReactionTimerZero;
+extern const f32 kZeroInitDefault; /* 0.0f: the camera and effect setup code's zero */
 extern const f32 kZeroDuration;
 extern const f32 lbl_8029C8C8;
 extern const f32 lbl_8029C8CC;
