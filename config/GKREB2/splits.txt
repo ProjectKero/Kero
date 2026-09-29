@@ -3388,6 +3388,9 @@ game/BuildRotationMatrices.c:
 game/fn_80142950.c:
 	.text       start:0x80142950 end:0x801429CC
 
+game/NormalizeQuat.c:
+	.text       start:0x801429CC end:0x80142A94
+
 game/QuatSlerp.c:
 	.text       start:0x80142A94 end:0x80142C0C
 	.sdata2     start:0x802A0098 end:0x802A00A0
