@@ -776,6 +776,9 @@ game/fn_8004FA08.c:
 game/fn_8004FA60.c:
 	.text       start:0x8004FA60 end:0x8004FC60
 
+game/fn_8004FC60.c:
+	.text       start:0x8004FC60 end:0x8004FE78
+
 game/fn_8004FE78.c:
 	.text       start:0x8004FE78 end:0x8004FEB8
 
