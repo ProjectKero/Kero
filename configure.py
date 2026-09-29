@@ -1537,7 +1537,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80138024.c"),  # fn_80138024 (0x80138024-0x80138B30, size 0xB0C): first-time decompile - a 6-kind struct-repacking allocator. See file's own top comment.
             Object(NonMatching, "game/CurveChannel.c"),
             Object(NonMatching, "game/JitteredWaves.c"),
-            Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh's index loop registers differ
+            Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh: register numbering only
             Object(Matching, "game/AllocCounted48ByteArray.c"),
             Object(Matching, "game/InflateBuffer.c", extra_cflags=["-sdata2 8"]),
             Object(Matching, "zlib/zcfree.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),

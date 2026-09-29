@@ -188,8 +188,7 @@ static inline void SetSkyDomeVertex(SkyDomeVertex *vtx, Vec *pos, f32 s, f32 t) 
  * Each ring's quads are written through `quad`, a copy of the running
  * `idx` taken at the start of the ring; both advance together.
  *
- * NonMatching: register numbering, and retail copies `base`'s zero from
- * `ring` where this build loads its own.
+ * NonMatching: register numbering only.
  */
 BOOL GenerateDomeConeMesh(SkyDome *dome) {
     u16 *idx;
@@ -373,9 +372,9 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
 
     {
         s32 ringVertexCount = dome->segments + 1;
-        s32 base;
 
-        for (ring = base = 0; ring < dome->rings + 1; ring++) {
+        for (ring = 0; ring < dome->rings + 1; ring++) {
+            s32 base = ring * ringVertexCount;
             s32 next = base + ringVertexCount;
 
             u16 *quad = idx;
@@ -386,7 +385,6 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
                 quad[2] = next + 1;
                 quad[3] = next;
             }
-            base += ringVertexCount;
         }
     }
 
