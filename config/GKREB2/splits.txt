@@ -3590,6 +3590,7 @@ game/IntegrateClampedValue.c:
 perlin/noise.c:
 	.text       start:0x801370B8 end:0x80137734
 	.data       start:0x8025EED0 end:0x802608F8
+	.sdata2     start:0x8029FE40 end:0x8029FE58
 
 game/GetGlyphTableEntry.c:
 	.text       start:0x80137734 end:0x80137788

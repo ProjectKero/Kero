@@ -24,10 +24,6 @@ NoiseGradient3 g_noiseGradient3[0x101] = {0};
 NoiseGradient2 g_noiseGradient2[0x101] = {0};
 #pragma explicit_zero_data reset
 
-extern const f32 lbl_8029FE40; /* 4096.0f: Perlin's N, keeps the lattice coordinates positive */
-extern const f32 lbl_8029FE44; /* 3.0f */
-extern const f32 lbl_8029FE48; /* 2.0f */
-extern const f32 lbl_8029FE4C; /* 1.0f */
 
 /* Perlin's reference names; the game keeps N, 3, 2 and 1 in a shared
  * .sdata2 pool rather than as literals. */
@@ -35,7 +31,7 @@ extern const f32 lbl_8029FE4C; /* 1.0f */
 #define BM 0xFF
 
 /* The game multiplies Perlin's t * t * (3 - 2t) as (3 - 2t) * (t * t). */
-#define s_curve(t) ((lbl_8029FE44 - lbl_8029FE48 * (t)) * ((t) * (t)))
+#define s_curve(t) ((3.0f - 2.0f * (t)) * ((t) * (t)))
 #define lerp(t, a, b) ((a) + (t) * ((b) - (a)))
 #define at2(q, rx, ry) ((rx) * (q)->x + (ry) * (q)->y)
 
@@ -52,9 +48,9 @@ extern const f32 lbl_8029FE4C; /* 1.0f */
  * schedule interleaves the dots differently.
  */
 f32 noise3(f32 x, f32 y, f32 z) {
-    f32 tx = lbl_8029FE40 + x;
-    f32 ty = lbl_8029FE40 + y;
-    f32 tz = lbl_8029FE40 + z;
+    f32 tx = 4096.0f + x;
+    f32 ty = 4096.0f + y;
+    f32 tz = 4096.0f + z;
     s32 ix = (s32) tx;
     s32 iy = (s32) ty;
     s32 iz = (s32) tz;
@@ -69,11 +65,11 @@ f32 noise3(f32 x, f32 y, f32 z) {
     s32 b01 = (iz + p[by0 + 1]) & BM;
     s32 b11 = (iz + p[by1 + 1]) & BM;
     f32 rx0 = tx - (f32) ix;
-    f32 rx1 = rx0 - lbl_8029FE4C;
+    f32 rx1 = rx0 - 1.0f;
     f32 ry0 = ty - (f32) iy;
-    f32 ry1 = ry0 - lbl_8029FE4C;
+    f32 ry1 = ry0 - 1.0f;
     f32 rz0 = tz - (f32) iz;
-    f32 rz1 = rz0 - lbl_8029FE4C;
+    f32 rz1 = rz0 - 1.0f;
     NoiseGradient3 *q;
     f32 sx, sy, sz, a, b, c, d, u, v;
     Vec r0;
@@ -125,8 +121,8 @@ f32 noise3(f32 x, f32 y, f32 z) {
  * swap registers).
  */
 f32 noise2(f32 x, f32 y) {
-    f32 tx = lbl_8029FE40 + x;
-    f32 ty = lbl_8029FE40 + y;
+    f32 tx = 4096.0f + x;
+    f32 ty = 4096.0f + y;
     s32 ix = (s32) tx;
     s32 iy = (s32) ty;
     u16 *p = g_noisePermutation;
@@ -136,9 +132,9 @@ f32 noise2(f32 x, f32 y) {
     s32 b0 = (iy + i) & BM;
     s32 b1 = (iy + j) & BM;
     f32 rx0 = tx - (f32) ix;
-    f32 rx1 = rx0 - lbl_8029FE4C;
+    f32 rx1 = rx0 - 1.0f;
     f32 ry0 = ty - (f32) iy;
-    f32 ry1 = ry0 - lbl_8029FE4C;
+    f32 ry1 = ry0 - 1.0f;
     NoiseGradient2 *q;
     f32 sx, sy, a, b, u, v;
 
@@ -172,17 +168,17 @@ f32 noise2(f32 x, f32 y) {
  * tools/pool_tus.py's own DECOMPILE bucket for @8029FE40).
  */
 f32 noise1(f32 x) {
-    f32 tx = x + lbl_8029FE40;
+    f32 tx = x + 4096.0f;
     s32 ix = (s32) tx;
     u16 *p = g_noisePermutation;
     s32 bx0 = ix & BM;
     s32 i = p[bx0];
     s32 j = p[bx0 + 1];
     f32 rx0 = tx - (f32) ix;
-    f32 rx1 = rx0 - lbl_8029FE4C;
+    f32 rx1 = rx0 - 1.0f;
     f32 gi = g_noiseGradient3[i].w;
     f32 gj = g_noiseGradient3[j].w;
-    f32 curveLinear = lbl_8029FE44 - lbl_8029FE48 * rx0;
+    f32 curveLinear = 3.0f - 2.0f * rx0;
     f32 a = rx0 * gi;
     f32 b = rx1 * gj;
     f32 sx = rx0 * rx0 * curveLinear;
@@ -226,15 +222,15 @@ void InitNoiseTables(void) {
 
     for (i = 0; i < B; i++) {
         *perm++ = i;
-        g2->x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
-        g2->y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g2->x = 2.0f * MTRandomFloat() - 1.0f;
+        g2->y = 2.0f * MTRandomFloat() - 1.0f;
         NormalizeVec2InPlace(&g2->x);
         g2++;
-        g3->dir.x = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
-        g3->dir.y = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
-        g3->dir.z = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g3->dir.x = 2.0f * MTRandomFloat() - 1.0f;
+        g3->dir.y = 2.0f * MTRandomFloat() - 1.0f;
+        g3->dir.z = 2.0f * MTRandomFloat() - 1.0f;
         NormalizeVec3(&g3->dir);
-        g3->w = lbl_8029FE48 * MTRandomFloat() - lbl_8029FE4C;
+        g3->w = 2.0f * MTRandomFloat() - 1.0f;
         g3++;
     }
 
