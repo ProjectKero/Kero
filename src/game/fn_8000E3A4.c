@@ -20,6 +20,7 @@
 #include "game/GameStates_3.h"
 #include "game/SharedConstants.h"
 #include "game/SaveSlotState.h"
+#include "game/MathConstants.h"
 
 /* real body TBD - shares this TU (`fn_8000E3A4` never calls it, but the
  * dispatch-table caller `fn_801212F4`-adjacent code and this whole
@@ -553,9 +554,9 @@ void fn_8000E3A4(void *ctx) {
     if ((temp_r4 != 0xA) && (temp_r4 != 8)) {
         temp_r3 = M2C_FIELD(ctx, s32 *, 4);
         if (temp_r3 & 0x80000000) {
-            var_f31 = SinPoly(3.1415927f * M2C_FIELD(ctx, f32 *, 0x474) * lbl_8029CA1C);
+            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x474) * lbl_8029CA1C);
         } else if (temp_r3 & 0x200) {
-            var_f31 = SinPoly(3.1415927f * M2C_FIELD(ctx, f32 *, 0x8610) * lbl_8029CA1C);
+            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x8610) * lbl_8029CA1C);
         } else {
             var_f31 = lbl_8029CA20;
         }
@@ -590,7 +591,7 @@ void fn_8000E3A4(void *ctx) {
                 rec234.y0 = M2C_FIELD(widgetBase, f32 *, 0x1C);
                 rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x24);
                 rec234.x1 = (464.0f * temp_f4) + rec234.x0;
-                rec234.uv.words[1] = (s16) ((16384.0f * (464.0f * temp_f4) * 0.001953125f) + (f32) (s16) rec234.uv.words[0]);
+                rec234.uv.words[1] = (s16) ((16384.0f * (464.0f * temp_f4) * (1.0f / 512.0f)) + (f32) (s16) rec234.uv.words[0]);
                 if (lbl_8029C9AC == var_f31) {
                     DrawFloatUvRectQuad(&rec234, lbl_8029C9AC);
                 } else {

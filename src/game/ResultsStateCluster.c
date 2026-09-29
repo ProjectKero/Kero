@@ -155,7 +155,7 @@ void UpdateResultsState(s32 elapsedFrames) {
         ctx->pads[2] = UpdatePadSystem(2);
         ctx->pads[3] = UpdatePadSystem(3);
 
-        newState = ((ResultsSubStateFn) lbl_8016C46C[ctx->phase])(ctx, ctx->pads[0], 0.033333335f);
+        newState = ((ResultsSubStateFn) lbl_8016C46C[ctx->phase])(ctx, ctx->pads[0], (1.0f / 30.0f));
         if (newState >= 0) {
             oldState = ctx->phase;
             if (newState != (s32) oldState) {
@@ -178,21 +178,21 @@ void UpdateResultsState(s32 elapsedFrames) {
         scaleRecords = ctx->scaleRecords;
         for (j = 0; j < 4; j++) {
             if (IsScaleRecordActive(scaleRecords[j]) != 0 && IsScaleRecordFinished(scaleRecords[j]) == 0) {
-                AccumulateOptionalFloat((f32 *) scaleRecords[j], 0.033333335f);
+                AccumulateOptionalFloat((f32 *) scaleRecords[j], (1.0f / 30.0f));
             }
         }
 
-        UpdateTypewriterText(ctx->messageText, 0.033333335f);
+        UpdateTypewriterText(ctx->messageText, (1.0f / 30.0f));
 
         trg = ctx->pads[0]->trg;
-        UpdateActiveWidgetRecords(trg, 0.033333335f);
-        UpdateActivePadTriggerPopupRecords(ctx->popupActive != 0 ? 0U : trg, 0.033333335f);
+        UpdateActiveWidgetRecords(trg, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords(ctx->popupActive != 0 ? 0U : trg, (1.0f / 30.0f));
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 0.033333335f);
+            UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
         }
     }
 

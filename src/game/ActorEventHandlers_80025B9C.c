@@ -257,6 +257,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/Color4f.h"
 #include "game/GetEndingStateByte.h"
 #include "game/PsVec.h"
+#include "game/MathConstants.h"
 
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 
@@ -324,7 +325,7 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
             newActor = ActivateSceneView(pool, 2);
             *(s32 *) ((u8 *) g_levelData + 4) |= 0x400;
 
-            randAngle = (MTRandomSmall() & 1) ? -0.5235988f : 0.5235988f;
+            randAngle = (MTRandomSmall() & 1) ? -DEG_TO_RAD(30.0f) : DEG_TO_RAD(30.0f);
 
             RotYToMtx44(mtx.m, randAngle);
             RotatePoint(dir, dir, mtx.m);
@@ -527,7 +528,7 @@ void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
     dest->result = fn_800988F8(g_levelData,
         (u32 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-4]),
         stack[-3],
-        (3.1415927f * *(f32 *) &stack[-2]) / 180.0f,
+        (PI_F * *(f32 *) &stack[-2]) / 180.0f,
         *(f32 *) &stack[-1]);
 }
 
@@ -734,7 +735,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
          * re-normalize a direction vector" idiom used all over this
          * codebase's course/actor-facing code. */
         Mtx44 rotMtx;
-        RotYToMtx44(rotMtx, (3.1415927f * ((f32 *) stack)[-1]) / 180.0f);
+        RotYToMtx44(rotMtx, (PI_F * ((f32 *) stack)[-1]) / 180.0f);
         RotatePoint(ctx + 0x24, ctx + 0x24, rotMtx);
         NormalizeVec3(ctx + 0x24);
         fn_8000942C(level, ctx);
@@ -858,7 +859,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         NormalizeVec3(deltaXZ.v);
         dot = delta.v[0] * deltaXZ.v[0] + delta.v[2] * deltaXZ.v[2];
         angle = GetReflectionAngle(dot);
-        ratio = (180.0f * angle) / 3.1415927f;
+        ratio = (180.0f * angle) / PI_F;
         if (rawDeltaY > 0.0f) {
             ratio = -ratio;
         }
@@ -2996,8 +2997,8 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
     AlignedMtx44 mtx;
     u8 *rot = (u8 *) g_scene->activeView;
 
-    RotZXYToMtx44(mtx.m, 3.1415927f * listF[-3] / 180.0f, 3.1415927f * listF[-2] / 180.0f,
-                3.1415927f * listF[-1] / 180.0f);
+    RotZXYToMtx44(mtx.m, PI_F * listF[-3] / 180.0f, PI_F * listF[-2] / 180.0f,
+                PI_F * listF[-1] / 180.0f);
 
     *(f32 *) (rot + 0xC) = mtx.m[0][0];
     *(f32 *) (rot + 0x10) = mtx.m[1][0];
@@ -3060,7 +3061,7 @@ void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
-    f32 c1 = 3.1415927f;
+    f32 c1 = PI_F;
     f32 c2 = 180.0f;
     f32 mulA = c1 * listF[-3];
     f32 mulB = c1 * listF[-2];
@@ -3122,7 +3123,7 @@ void OpForwardActorPoolValue(ActorEventRecord *unused, void *arg1) {
  */
 void OpScaleActorField0x160IntoField0x164(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
-    f32 c1 = 3.1415927f;
+    f32 c1 = PI_F;
     f32 c2 = 360.0f;
     Scene *mgr = g_scene;
     f32 arg = listF[-1];
@@ -3148,7 +3149,7 @@ void OpForwardAspectRatio(ActorEventRecord *dest, void *stack) {
     void *renderState = g_scene->activeView;
 
     *(f32 *) &dest->result = (360.0f * *(f32 *) ((u8 *) renderState + 0x164))
-        / (3.1415927f * *(f32 *) ((u8 *) renderState + 0x160));
+        / (PI_F * *(f32 *) ((u8 *) renderState + 0x160));
 }
 
 /**
@@ -3939,7 +3940,7 @@ void OpCopySceneLookupFieldsToExtraData(ActorEventRecord *record, void *stack) {
 void OpSetActorExtraDataRotationMatrix3x3Fields(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec *axis = &g_unitAxes[argStack[-2]];
-    f32 angle = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
+    f32 angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-3] + 0x74);
     AlignedMtx44 mtx;
 
@@ -4296,7 +4297,7 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
         *(Pair8 *) (inner + 0x60) = *(Pair8 *) (inner + 0x30);
         *(Pair8 *) (inner + 0x68) = *(Pair8 *) (inner + 0x38);
 
-        angle = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
+        angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
         AxisAngleToMtx44(mtx.m, &g_unitAxes[argStack[-2]], angle);
 
         RotateVectors(mtx.m, buf2, hdr + 0x44, 3);
@@ -4539,7 +4540,7 @@ void OpForwardActorField0x16(ActorEventRecord *dest, void *stackRaw) {
  */
 void RotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    f32 angle = (3.1415927f * *(f32 *) &argStack[-1]) / 180.0f;
+    f32 angle = (PI_F * *(f32 *) &argStack[-1]) / 180.0f;
     u8 *base = (u8 *) argStack[-3];
     AlignedMtx44 mtx;
 

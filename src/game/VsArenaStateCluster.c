@@ -458,7 +458,7 @@ loop_316:
                     }
                 }
             }
-            state->unk98 -= 0.016666668f;
+            state->unk98 -= (1.0f / 60.0f);
             if (state->unk98 < lbl_8029EEC8) {
                 if (state->unk90 != 0) {
                     state->unk90 = 0;
@@ -552,7 +552,7 @@ loop_316:
                     }
                 }
             }
-            state->unk9C -= 0.016666668f;
+            state->unk9C -= (1.0f / 60.0f);
             if (state->unk9C < lbl_8029EEC8) {
                 if (state->unk91 != 0) {
                     state->unk91 = 0;
@@ -649,7 +649,7 @@ loop_316:
             }
             for (slotIndex = 0; slotIndex < 4; slotIndex++) {
                 if (state->unk92[slotIndex] != 3) {
-                    state->unkA0[slotIndex] -= 0.016666668f;
+                    state->unkA0[slotIndex] -= (1.0f / 60.0f);
                 }
                 if (state->unkA0[slotIndex] < lbl_8029EEC8) {
                     switch (state->unk92[slotIndex]) {
@@ -756,7 +756,7 @@ loop_316:
             }
             break;
         case 5:
-            state->unkB0 -= 0.016666668f;
+            state->unkB0 -= (1.0f / 60.0f);
             if (state->unkB0 <= 0.01f) {
                 memcpy(state->stockedItemCounts, lbl_802502B0 + 0x28, 0x11);
                 state->unk55 = 6;
@@ -874,7 +874,7 @@ loop_316:
                                 }
                             }
                         }
-                        FadeDownPicwickOverlay(&state->unkFC, 0.06666667f);
+                        FadeDownPicwickOverlay(&state->unkFC, (1.0f / 15.0f));
                         break;
                     case 1:
                         if (curInput & 0x100) {
@@ -962,7 +962,7 @@ loop_316:
                                 }
                             }
                         }
-                        FadeDownPicwickOverlay(&state->unkFC, 0.06666667f);
+                        FadeDownPicwickOverlay(&state->unkFC, (1.0f / 15.0f));
                         break;
                     case 2:
                         if (curInput & 0x100) {
@@ -992,7 +992,7 @@ loop_316:
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         }
-                        FadeDownPicwickOverlay(&state->unkFC, 0.06666667f);
+                        FadeDownPicwickOverlay(&state->unkFC, (1.0f / 15.0f));
                         break;
                     case 3:
                         if (curInput & 0x200) {
@@ -1026,8 +1026,8 @@ loop_316:
                         }
                         FadeUpPicwickOverlay(&state->unkFC, 0.116666675f);
                         FadeUpPicwickOverlay(base + ((state->doneMenuCursor[playerIndex] + 9) * 8) + 0xBC, 0.116666675f);
-                        FadeDownPicwickOverlay(base + (((state->doneMenuCursor[playerIndex] + 1) % 3 + 9) * 8) + 0xBC, 0.06666667f);
-                        FadeDownPicwickOverlay(base + (((state->doneMenuCursor[playerIndex] + 2) % 3 + 9) * 8) + 0xBC, 0.06666667f);
+                        FadeDownPicwickOverlay(base + (((state->doneMenuCursor[playerIndex] + 1) % 3 + 9) * 8) + 0xBC, (1.0f / 15.0f));
+                        FadeDownPicwickOverlay(base + (((state->doneMenuCursor[playerIndex] + 2) % 3 + 9) * 8) + 0xBC, (1.0f / 15.0f));
                         break;
                     }
                 }
@@ -1046,22 +1046,22 @@ loop_316:
         if (state->unk55 == 0) {
             FadeUpPicwickOverlay(&state->tabGlow[0].value, 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[0].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[0].value, (1.0f / 15.0f));
         }
         if (state->unk55 == 1) {
             FadeUpPicwickOverlay(&state->tabGlow[1].value, 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[1].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[1].value, (1.0f / 15.0f));
         }
         if (state->unk55 == 2) {
             FadeUpPicwickOverlay(&state->tabGlow[2].value, 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[2].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[2].value, (1.0f / 15.0f));
         }
         if (state->unk55 >= 3 && state->unk55 <= 5) {
             FadeUpPicwickOverlay(&state->tabGlow[3].value, 0.116666675f);
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[3].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[3].value, (1.0f / 15.0f));
         }
         if (state->unk55 == 6) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1072,7 +1072,7 @@ loop_316:
                 FadeUpPicwickOverlay(&state->tabGlow[4].value, 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[4].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[4].value, (1.0f / 15.0f));
         }
         if (state->unk55 == 7) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1083,7 +1083,7 @@ loop_316:
                 FadeUpPicwickOverlay(&state->tabGlow[5].value, 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[5].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[5].value, (1.0f / 15.0f));
         }
         if (state->unk55 == 8) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1094,7 +1094,7 @@ loop_316:
                 FadeUpPicwickOverlay(&state->tabGlow[6].value, 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[6].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[6].value, (1.0f / 15.0f));
         }
         if (state->unk55 == 9) {
             if ((s32) (state->unk55 - 6) > (s32) state->joinedPlayerCount) {
@@ -1105,11 +1105,11 @@ loop_316:
                 FadeUpPicwickOverlay(&state->tabGlow[7].value, 0.116666675f);
             }
         } else {
-            FadeDownPicwickOverlay(&state->tabGlow[7].value, 0.06666667f);
+            FadeDownPicwickOverlay(&state->tabGlow[7].value, (1.0f / 15.0f));
         }
         state->bgScrollCounter += 1;
-        TickChampionSceneFrame(g_scene, 0.016666668f);
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.016666668f);
+        TickChampionSceneFrame(g_scene, (1.0f / 60.0f));
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 60.0f));
         catchUpIndex += 1;
         goto loop_316;
     }

@@ -56,6 +56,7 @@
 #include "game/SetVec3.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x80063D0C
@@ -649,13 +650,13 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             break;
         case SHOP_GRID_MODE_UNKNOWN_1:
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
-                M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - 0.033333335f;
+                M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
             } else {
                 u32 price = M2C_FIELD(g_currentSaveSlot, u32 *, 0x70);
                 if (M2C_FIELD(arg0, u32 *, 4) > price) {
                     PlayUISound(0x42);
                     M2C_FIELD(arg0, u32 *, 4) = M2C_FIELD(arg0, u32 *, 4) - 0x64;
-                    M2C_FIELD(arg0, f32 *, 0x30C) = 0.06666667f;
+                    M2C_FIELD(arg0, f32 *, 0x30C) = (1.0f / 15.0f);
                 } else {
                     M2C_FIELD(arg0, u32 *, 4) = price;
                     M2C_FIELD(arg0, f32 *, 0x30C) = 0.23333335f;
@@ -668,7 +669,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             u8 itemId = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
             void *anchor = (void *) g_renderSlotHandleTable[itemId + 10];
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
-                M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - 0.033333335f;
+                M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x30C) <= 0.0f) {
                     PlayUISound(0x3F);
                 }
@@ -724,7 +725,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
                 anchor = (void *) g_renderSlotHandleTable[itemId + 10];
             }
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
-                M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - 0.033333335f;
+                M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
             } else if (M2C_FIELD(arg0, f32 *, 0x310) > 0.0f) {
                 /* retail loads 0.02f ONCE and reuses the register
                  * for both stores (disasm-confirmed - 1 lfs, not 2). */
@@ -753,7 +754,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0xAC) = M2C_FIELD(arg0, f32 *, 0xAC) + 20.000002f;
             if (M2C_FIELD(arg0, f32 *, 0xAC) >= 356.0f) {
                 M2C_FIELD(arg0, f32 *, 0xAC) = 356.0f;
-                M2C_FIELD(arg0, f32 *, 0x30C) = 0.16666667f;
+                M2C_FIELD(arg0, f32 *, 0x30C) = (1.0f / 6.0f);
                 M2C_FIELD(arg0, u8 *, 0) = SHOP_GRID_MODE_UNKNOWN_5;
             }
             M2C_FIELD(arg0, f32 *, 0x314) = M2C_FIELD(arg0, f32 *, 0x314) + 1.2f;
@@ -766,33 +767,33 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0xB4) = (0.3f * (8400.0f - M2C_FIELD(arg0, f32 *, 0xB4))) + M2C_FIELD(arg0, f32 *, 0xB4);
             M2C_FIELD(arg0, f32 *, 0xB0) = M2C_FIELD(arg0, f32 *, 0xB0) + 0.8000001f;
             M2C_FIELD(arg0, f32 *, 0xAC) = M2C_FIELD(arg0, f32 *, 0xAC) + M2C_FIELD(arg0, f32 *, 0xB0);
-            M2C_FIELD(arg0, f32 *, 0xA8) = -((60.0f * (easeFactor * M2C_FIELD(arg0, f32 *, 0xA8)) * 0.033333335f) - M2C_FIELD(arg0, f32 *, 0xA8));
+            M2C_FIELD(arg0, f32 *, 0xA8) = -((60.0f * (easeFactor * M2C_FIELD(arg0, f32 *, 0xA8)) * (1.0f / 30.0f)) - M2C_FIELD(arg0, f32 *, 0xA8));
             if (M2C_FIELD(arg0, f32 *, 0xAC) >= 424.0f) {
                 M2C_FIELD(arg0, f32 *, 0xAC) = 424.0f;
-                M2C_FIELD(arg0, f32 *, 0x30C) = 0.33333334f;
+                M2C_FIELD(arg0, f32 *, 0x30C) = (1.0f / 3.0f);
                 M2C_FIELD(arg0, u8 *, 0) = SHOP_GRID_MODE_CAMERA_PAN;
             }
             break;
         case SHOP_GRID_MODE_CAMERA_PAN:
             Mtx33ToMtx44Alt(tmp3.m, (u8 *) arg0 + 0x38);
-            RotYXZToMtx44(tmp2.m, -0.83775806f, 0.0f, 0.0f);
+            RotYXZToMtx44(tmp2.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
             ConcatMtx44(tmp1.m, tmp3.m, tmp2.m);
             Mtx44ToMtx33(tmp1.m, (u8 *) arg0 + 0x38);
             M2C_FIELD(arg0, f32 *, 0x2F4) = M2C_FIELD(arg0, f32 *, 0x2F4) + 3.5f;
             M2C_FIELD(arg0, f32 *, 0x2F8) = M2C_FIELD(arg0, f32 *, 0x2F8) - 0.0009f;
             M2C_FIELD(arg0, f32 *, 0x2FC) = M2C_FIELD(arg0, f32 *, 0x2FC) + 0.04f;
-            M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - 0.033333335f;
+            M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
             if (M2C_FIELD(arg0, f32 *, 0x30C) <= 0.0f) {
                 Mtx44Identity(tmp0.m);
                 Mtx44ToMtx33(tmp0.m, (u8 *) arg0 + 0x38);
                 M2C_FIELD(arg0, f32 *, 0x2F4) = 420.0f;
                 M2C_FIELD(arg0, f32 *, 0x2F8) = 0.6f;
-                M2C_FIELD(arg0, f32 *, 0x30C) = 0.33333334f;
+                M2C_FIELD(arg0, f32 *, 0x30C) = (1.0f / 3.0f);
                 M2C_FIELD(arg0, u8 *, 0) = SHOP_GRID_MODE_UNKNOWN_7;
             }
             break;
         case SHOP_GRID_MODE_UNKNOWN_7:
-            M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - 0.033333335f;
+            M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
             if (M2C_FIELD(arg0, f32 *, 0x30C) <= 0.0f) {
                 M2C_FIELD(arg0, f32 *, 0xAC) = -100.0f;
                 if (M2C_FIELD(arg0, u8 *, 2) != 0) {
@@ -939,13 +940,13 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             }
 
             if (selected != 0) {
-                M2C_FIELD(arg0, f32 *, 0x100) = M2C_FIELD(arg0, f32 *, 0x100) + 0.16666667f;
+                M2C_FIELD(arg0, f32 *, 0x100) = M2C_FIELD(arg0, f32 *, 0x100) + (1.0f / 6.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x100) > one) {
                     M2C_FIELD(arg0, f32 *, 0x100) = one;
                 }
                 M2C_FIELD(arg0, s8 *, 0xE8) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x100));
             } else {
-                M2C_FIELD(arg0, f32 *, 0x100) = M2C_FIELD(arg0, f32 *, 0x100) - 0.16666667f;
+                M2C_FIELD(arg0, f32 *, 0x100) = M2C_FIELD(arg0, f32 *, 0x100) - (1.0f / 6.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x100) < 0.0f) {
                     M2C_FIELD(arg0, f32 *, 0x100) = 0.0f;
                 }
@@ -979,23 +980,23 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
                 M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) - 0.10000001f;
                 if (M2C_FIELD(arg0, f32 *, 0x104) < 0.0f) M2C_FIELD(arg0, f32 *, 0x104) = 0.0f;
                 M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x104));
-                M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) + 0.16666667f;
+                M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) + (1.0f / 6.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x108) > one) M2C_FIELD(arg0, f32 *, 0x108) = one;
                 M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x108));
                 M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) - 0.10000001f;
                 if (M2C_FIELD(arg0, f32 *, 0x114) < 0.0f) M2C_FIELD(arg0, f32 *, 0x114) = 0.0f;
                 M2C_FIELD(arg0, s8 *, 0xED) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x114));
-                M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) + 0.16666667f;
+                M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) + (1.0f / 6.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x118) > one) M2C_FIELD(arg0, f32 *, 0x118) = one;
                 M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x118));
             } else {
-                M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) + 0.16666667f;
+                M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) + (1.0f / 6.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x104) > one) M2C_FIELD(arg0, f32 *, 0x104) = one;
                 M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x104));
                 M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) - 0.10000001f;
                 if (M2C_FIELD(arg0, f32 *, 0x108) < 0.0f) M2C_FIELD(arg0, f32 *, 0x108) = 0.0f;
                 M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x108));
-                M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) + 0.16666667f;
+                M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) + (1.0f / 6.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x114) > one) M2C_FIELD(arg0, f32 *, 0x114) = one;
                 M2C_FIELD(arg0, s8 *, 0xED) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x114));
                 M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) - 0.10000001f;
@@ -1014,7 +1015,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) - 0.10000001f;
             if (M2C_FIELD(arg0, f32 *, 0x104) < 0.0f) M2C_FIELD(arg0, f32 *, 0x104) = 0.0f;
             M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x104));
-            M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) + 0.16666667f;
+            M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) + (1.0f / 6.0f);
             if (M2C_FIELD(arg0, f32 *, 0x108) > one) M2C_FIELD(arg0, f32 *, 0x108) = one;
             M2C_FIELD(arg0, s8 *, 0xEA) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x108));
             M2C_FIELD(arg0, f32 *, 0x10C) = M2C_FIELD(arg0, f32 *, 0x10C) + 0.23333335f;
@@ -1026,12 +1027,12 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) - 0.10000001f;
             if (M2C_FIELD(arg0, f32 *, 0x114) < 0.0f) M2C_FIELD(arg0, f32 *, 0x114) = 0.0f;
             M2C_FIELD(arg0, s8 *, 0xED) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x114));
-            M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) + 0.16666667f;
+            M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) + (1.0f / 6.0f);
             if (M2C_FIELD(arg0, f32 *, 0x118) > one) M2C_FIELD(arg0, f32 *, 0x118) = one;
             M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x118));
             break;
         case 2:
-            M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) + 0.16666667f;
+            M2C_FIELD(arg0, f32 *, 0x104) = M2C_FIELD(arg0, f32 *, 0x104) + (1.0f / 6.0f);
             if (M2C_FIELD(arg0, f32 *, 0x104) > one) M2C_FIELD(arg0, f32 *, 0x104) = one;
             M2C_FIELD(arg0, s8 *, 0xE9) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x104));
             M2C_FIELD(arg0, f32 *, 0x108) = M2C_FIELD(arg0, f32 *, 0x108) - 0.10000001f;
@@ -1043,7 +1044,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0x110) = M2C_FIELD(arg0, f32 *, 0x110) + 0.23333335f;
             if (M2C_FIELD(arg0, f32 *, 0x110) > one) M2C_FIELD(arg0, f32 *, 0x110) = one;
             M2C_FIELD(arg0, s8 *, 0xEC) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x110));
-            M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) + 0.16666667f;
+            M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) + (1.0f / 6.0f);
             if (M2C_FIELD(arg0, f32 *, 0x114) > one) M2C_FIELD(arg0, f32 *, 0x114) = one;
             M2C_FIELD(arg0, s8 *, 0xED) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x114));
             M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) - 0.10000001f;
@@ -1063,10 +1064,10 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0x110) = M2C_FIELD(arg0, f32 *, 0x110) + 0.23333335f;
             if (M2C_FIELD(arg0, f32 *, 0x110) > one) M2C_FIELD(arg0, f32 *, 0x110) = one;
             M2C_FIELD(arg0, s8 *, 0xEC) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x110));
-            M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) - 0.06666667f;
+            M2C_FIELD(arg0, f32 *, 0x114) = M2C_FIELD(arg0, f32 *, 0x114) - (1.0f / 15.0f);
             if (M2C_FIELD(arg0, f32 *, 0x114) < 0.0f) M2C_FIELD(arg0, f32 *, 0x114) = 0.0f;
             M2C_FIELD(arg0, s8 *, 0xED) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x114));
-            M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) - 0.06666667f;
+            M2C_FIELD(arg0, f32 *, 0x118) = M2C_FIELD(arg0, f32 *, 0x118) - (1.0f / 15.0f);
             if (M2C_FIELD(arg0, f32 *, 0x118) < 0.0f) M2C_FIELD(arg0, f32 *, 0x118) = 0.0f;
             M2C_FIELD(arg0, s8 *, 0xEE) = (s8) (255.0f * M2C_FIELD(arg0, f32 *, 0x118));
             break;
@@ -1169,8 +1170,8 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             M2C_FIELD(arg0, f32 *, 0xB8) = M2C_FIELD(arg0, f32 *, 0xB8) - one;
         }
 
-        TickChampionSceneFrame(g_scene, 0.033333335f);
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+        TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
     }
 }
 
@@ -1179,7 +1180,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
  * this at every call site; as a macro its constants are pooled where it's
  * used, matching retail's pool order (a helper function pools them where
  * it is defined). */
-#define SHOP_HIGHLIGHT_GLOW_COLOR(raw)     (((u32) (u8) (s32) (255.0f * (0.003921569f * (f32) (raw)))) | 0xFFFFFF00)
+#define SHOP_HIGHLIGHT_GLOW_COLOR(raw)     (((u32) (u8) (s32) (255.0f * ((1.0f / 255.0f) * (f32) (raw)))) | 0xFFFFFF00)
 
 /**
  * @note Address: 0x80065680
@@ -1792,7 +1793,7 @@ void InitShopState(void) {
 
         M2C_FIELD(sub, u8 *, 0x2F0) = 0;
         SetVec3(sub, 0.0f, 0.5f, -1.4f);
-        M2C_FIELD(sub, f32 *, 0x164) = 0.9599311f;
+        M2C_FIELD(sub, f32 *, 0x164) = DEG_TO_RAD(55.0f);
         UpdateSceneViewProjection(sub);
         {
             /* retail reloads 1.0f/0.0f fresh here (the

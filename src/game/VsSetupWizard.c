@@ -64,6 +64,7 @@ extern const f32 lbl_8029E4A0; /* defined at the end of the file */
 #include "game/AlignedMtx44.h"
 #include "game/Color4f.h"
 #include "game/TickApproachIntegratorWidget.h"
+#include "game/MathConstants.h"
 
 
 /* Real ground-truth-disasm-confirmed sibling of this function, living right
@@ -1447,7 +1448,7 @@ loop_116:
             }
             break;
         case 5:                                     /* switch 1 */
-            M2C_FIELD(w, f32 *, 0xB14) = (f32) (M2C_FIELD(w, f32 *, 0xB14) - 0.033333335f);
+            M2C_FIELD(w, f32 *, 0xB14) = (f32) (M2C_FIELD(w, f32 *, 0xB14) - (1.0f / 30.0f));
             if (M2C_FIELD(w, f32 *, 0xB14) < 0.0f) {
                 var_r22 = 0;
                 var_r21 = 0;
@@ -1842,10 +1843,10 @@ loop_167:
             var_r21_4 += 4;
         } while (var_r20_2 < 0x19);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 0.033333335f);
+            UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
         }
         var_r31 += 1;
         goto loop_243;
@@ -2272,7 +2273,7 @@ void InitVsSetupState(void) {
     ResetFontAtlases();
     SetDvdReadMode(1);
     fn_800AD458(scene, &g_stateAssetTable[5], FALSE, NULL);
-    RotYXZToMtx44(unusedMtx.m, -0.2f, 3.1415927f, 0.0f);
+    RotYXZToMtx44(unusedMtx.m, -0.2f, PI_F, 0.0f);
     InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 
     if ((u32) g_renderSlotHandleTable[0] != 0) {

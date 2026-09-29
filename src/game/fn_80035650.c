@@ -31,6 +31,7 @@
 #include "game/fn_80134C74.h"
 #include "game/fn_80035650.h"
 #include "game/ActorTick.h"
+#include "game/MathConstants.h"
 extern void *g_levelData;
 
 /**
@@ -350,7 +351,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             M2C_FIELD(temp_r4_6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_6, s32 *, 0x10) & 0xFFFFFFBF);
             actor->flags = (s32) (actor->flags | 0x40);
             fn_8002F588(temp_r28);
-            AppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.033333335f);
+            AppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, (1.0f / 30.0f));
             AppendActorHistoryEntry(temp_r28, M2C_FIELD(temp_r30, u16 *, 0x70), 3, 0.0f);
             M2C_FIELD(temp_r31_4, void (**)(s32, Actor *), 0xC8) = fn_80036C98;
             M2C_FIELD(temp_r31_4, void **, 0xCC) = actor;
@@ -363,7 +364,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
                 M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(tick, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
-                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(3.1415927f * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
+                M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(PI_F * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
                 if (M2C_FIELD(temp_r30, f32 *, 0x40) <= 0.0f) {
                     M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
                     if (temp_r31_5 == NULL) {

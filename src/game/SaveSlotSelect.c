@@ -85,6 +85,7 @@
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/Movie.h"
 #include "game/StereoMonoModeThunk.h"
+#include "game/MathConstants.h"
 
 
 extern FontAtlasContext *g_activeFontAtlas;
@@ -1872,8 +1873,8 @@ void UpdateSaveSlotSelectState(s32 elapsedFrames) {
     s32 i;
 
     item->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
-    if (item->pulsePhase > 37.699112f) {
-        item->pulsePhase -= 37.699112f;
+    if (item->pulsePhase > (12.0f * PI_F)) {
+        item->pulsePhase -= (12.0f * PI_F);
     }
 
     handlers = g_saveSlotSelectPhaseHandlers;

@@ -10,6 +10,7 @@
 #include "game/fn_80134D70.h"
 #include "game/MTRandom.h"
 #include "game/InvokeMarkerCallbackA.h"
+#include "game/MathConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -140,9 +141,9 @@ s32 fn_80053664(Actor *target, Actor *mover, void *moverPos) {
                 + scratch2[1] * *(f32 *) ((u8 *) target + 0x48)
                 + scratch1[0] * *(f32 *) ((u8 *) target + 0x4c)
             > 0.0f) {
-            baseAngle = -1.5707963705062866f;
+            baseAngle = -(PI_F / 2.0f);
         } else {
-            baseAngle = 1.5707963705062866f;
+            baseAngle = (PI_F / 2.0f);
         }
 
         speed = fn_80042AE8();

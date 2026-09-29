@@ -78,6 +78,7 @@
 #include "game/CopySceneViewCamera.h"
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawItemListSetup.h"
+#include "game/MathConstants.h"
 
 
 /**
@@ -767,7 +768,7 @@ void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoad
 
     if (scene->skyDome != NULL) {
         ResetSkyDome(scene->skyDome, 6, 8, 128.0f, 128.0f, -8.0f,
-                    -32.0f, 0.7853982f);
+                    -32.0f, (PI_F / 4.0f));
 
         for (i = 0; i < 5 && i < g_resolvedCourseHandle.slotCount; i++) {
             SetSkyDomeTexture(scene->skyDome, scene->texBindingCache, i,
@@ -839,7 +840,7 @@ static inline void InitSceneView(SceneView *view) {
 
     GetViewportRect(rect);
     SetSceneViewViewport(view, (s32) rect[2], (s32) rect[3],
-        (s32) (rect[2] / 2.0f), (s32) (rect[3] / 2.0f), 0.87266463f);
+        (s32) (rect[2] / 2.0f), (s32) (rect[3] / 2.0f), DEG_TO_RAD(50.0f));
     SetSceneViewDepthRange(view, 0, 0x00FFFFFF, 0.01f, 1000.0f);
     ResetSceneViewCameraAxes(view);
     SetVecXYZ((f32 *) view, 0.0f, 0.0f, -5.0f);
@@ -1016,7 +1017,7 @@ Scene *InitScene(void) {
         am->markerQueue = AllocActorMarkerQueue(0x40);
         AllocTaskManager(0x50);
 
-        am->skyDome = CreateSkyDome(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, 0.7853982f);
+        am->skyDome = CreateSkyDome(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, (PI_F / 4.0f));
 
         fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
 

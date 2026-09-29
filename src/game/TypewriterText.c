@@ -12,6 +12,7 @@
 #include "doom/z_zone.h"
 #include "game/game.h"
 #include "game/SetSlotOption.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x8008A840
@@ -24,7 +25,7 @@
  */
 s32 InterpolateEasedValue(void *ctx, f32 *out) {
     f32 start = *(f32 *) ((u8 *) ctx + 0x68);
-    f32 eased = SinPoly(1.5707964f * (out[1] / out[0]));
+    f32 eased = SinPoly((PI_F / 2.0f) * (out[1] / out[0]));
     f32 end = *(f32 *) ((u8 *) ctx + 0x70);
 
     f32 delta = end - start;
@@ -43,7 +44,7 @@ s32 InterpolateEasedValue(void *ctx, f32 *out) {
  * into a task's callback slot by OpSetTaskAngleField0x78AndCallbackField0x14.
  */
 s32 fn_8008A8B4(void *owner, f32 *channel, f32 dt) {
-    channel[26] += dt * (1.0471976f * CosPoly(1.5707964f * (channel[0] / channel[1])));
+    channel[26] += dt * (DEG_TO_RAD(60.0f) * CosPoly((PI_F / 2.0f) * (channel[0] / channel[1])));
     return 1;
 }
 
@@ -296,7 +297,7 @@ TypewriterText *CreateTypewriterText(s32 maxGlyphs) {
     if (tw != NULL) {
         memset(tw, 0, size);
         *(u32 *) &tw->color = 0xFFFFFF00;
-        tw->charInterval = 0.033333335f;
+        tw->charInterval = (1.0f / 30.0f);
         tw->fadeSpeed = 1.0f;
     }
     return tw;

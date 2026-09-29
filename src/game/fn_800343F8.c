@@ -92,12 +92,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f0 = -var_f0;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f1 = 3.3333333f * var_f0;
+                        temp_f1 = (10.0f / 3.0f) * var_f0;
                         var_f0 = temp_f7 - temp_f31;
                         if (var_f0 < 0.0f) {
                             var_f0 = -var_f0;
                         }
-                        temp_f8 = 3.3333333f * var_f0;
+                        temp_f8 = (10.0f / 3.0f) * var_f0;
                         var_r0 = 0;
                         if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -119,12 +119,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f0 = -var_f0;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f1 = 3.3333333f * var_f0;
+                        temp_f1 = (10.0f / 3.0f) * var_f0;
                         var_f0 = temp_f7 - temp_f31;
                         if (var_f0 < 0.0f) {
                             var_f0 = -var_f0;
                         }
-                        temp_f8 = 3.3333333f * var_f0;
+                        temp_f8 = (10.0f / 3.0f) * var_f0;
                         var_r0 = 0;
                         if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -146,12 +146,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f0 = -var_f0;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f1 = 3.3333333f * var_f0;
+                        temp_f1 = (10.0f / 3.0f) * var_f0;
                         var_f0 = temp_f7 - temp_f31;
                         if (var_f0 < 0.0f) {
                             var_f0 = -var_f0;
                         }
-                        temp_f8 = 3.3333333f * var_f0;
+                        temp_f8 = (10.0f / 3.0f) * var_f0;
                         var_r0 = 0;
                         if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -185,12 +185,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -212,12 +212,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -239,12 +239,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -266,12 +266,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -309,12 +309,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f0 = -var_f0;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f1 = 3.3333333f * var_f0;
+                        temp_f1 = (10.0f / 3.0f) * var_f0;
                         var_f0 = temp_f7 - temp_f31;
                         if (var_f0 < 0.0f) {
                             var_f0 = -var_f0;
                         }
-                        temp_f8 = 3.3333333f * var_f0;
+                        temp_f8 = (10.0f / 3.0f) * var_f0;
                         var_r0 = 0;
                         if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -335,12 +335,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f0 = -var_f0;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f1 = 3.3333333f * var_f0;
+                        temp_f1 = (10.0f / 3.0f) * var_f0;
                         var_f0 = temp_f7 - temp_f31;
                         if (var_f0 < 0.0f) {
                             var_f0 = -var_f0;
                         }
-                        temp_f8 = 3.3333333f * var_f0;
+                        temp_f8 = (10.0f / 3.0f) * var_f0;
                         var_r0 = 0;
                         if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -361,12 +361,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f0 = -var_f0;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f1 = 3.3333333f * var_f0;
+                        temp_f1 = (10.0f / 3.0f) * var_f0;
                         var_f0 = temp_f7 - temp_f31;
                         if (var_f0 < 0.0f) {
                             var_f0 = -var_f0;
                         }
-                        temp_f8 = 3.3333333f * var_f0;
+                        temp_f8 = (10.0f / 3.0f) * var_f0;
                         var_r0 = 0;
                         if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -399,12 +399,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -425,12 +425,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -451,12 +451,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -477,12 +477,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                             var_f3 = -var_f3;
                         }
                         temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                        temp_f4 = 3.3333333f * var_f3;
+                        temp_f4 = (10.0f / 3.0f) * var_f3;
                         var_f3 = temp_f7 - temp_f31;
                         if (var_f3 < 0.0f) {
                             var_f3 = -var_f3;
                         }
-                        temp_f8 = 3.3333333f * var_f3;
+                        temp_f8 = (10.0f / 3.0f) * var_f3;
                         var_r0 = 0;
                         if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                             var_r0 = 1;
@@ -526,12 +526,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                         var_f0 = -var_f0;
                     }
                     temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = 3.3333333f * var_f0;
+                    temp_f1 = (10.0f / 3.0f) * var_f0;
                     var_f0 = temp_f7 - temp_f31;
                     if (var_f0 < 0.0f) {
                         var_f0 = -var_f0;
                     }
-                    temp_f8 = 3.3333333f * var_f0;
+                    temp_f8 = (10.0f / 3.0f) * var_f0;
                     var_r0 = 0;
                     if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                         var_r0 = 1;
@@ -553,12 +553,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                         var_f0 = -var_f0;
                     }
                     temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = 3.3333333f * var_f0;
+                    temp_f1 = (10.0f / 3.0f) * var_f0;
                     var_f0 = temp_f7 - temp_f31;
                     if (var_f0 < 0.0f) {
                         var_f0 = -var_f0;
                     }
-                    temp_f8 = 3.3333333f * var_f0;
+                    temp_f8 = (10.0f / 3.0f) * var_f0;
                     var_r0 = 0;
                     if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                         var_r0 = 1;
@@ -580,12 +580,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                         var_f0 = -var_f0;
                     }
                     temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f1 = 3.3333333f * var_f0;
+                    temp_f1 = (10.0f / 3.0f) * var_f0;
                     var_f0 = temp_f7 - temp_f31;
                     if (var_f0 < 0.0f) {
                         var_f0 = -var_f0;
                     }
-                    temp_f8 = 3.3333333f * var_f0;
+                    temp_f8 = (10.0f / 3.0f) * var_f0;
                     var_r0 = 0;
                     if ((temp_f1 > 2.3f) || (temp_f8 > 2.3f)) {
                         var_r0 = 1;
@@ -619,12 +619,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                         var_f3 = -var_f3;
                     }
                     temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = 3.3333333f * var_f3;
+                    temp_f4 = (10.0f / 3.0f) * var_f3;
                     var_f3 = temp_f7 - temp_f31;
                     if (var_f3 < 0.0f) {
                         var_f3 = -var_f3;
                     }
-                    temp_f8 = 3.3333333f * var_f3;
+                    temp_f8 = (10.0f / 3.0f) * var_f3;
                     var_r0 = 0;
                     if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                         var_r0 = 1;
@@ -646,12 +646,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                         var_f3 = -var_f3;
                     }
                     temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = 3.3333333f * var_f3;
+                    temp_f4 = (10.0f / 3.0f) * var_f3;
                     var_f3 = temp_f7 - temp_f31;
                     if (var_f3 < 0.0f) {
                         var_f3 = -var_f3;
                     }
-                    temp_f8 = 3.3333333f * var_f3;
+                    temp_f8 = (10.0f / 3.0f) * var_f3;
                     var_r0 = 0;
                     if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                         var_r0 = 1;
@@ -673,12 +673,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                         var_f3 = -var_f3;
                     }
                     temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = 3.3333333f * var_f3;
+                    temp_f4 = (10.0f / 3.0f) * var_f3;
                     var_f3 = temp_f7 - temp_f31;
                     if (var_f3 < 0.0f) {
                         var_f3 = -var_f3;
                     }
-                    temp_f8 = 3.3333333f * var_f3;
+                    temp_f8 = (10.0f / 3.0f) * var_f3;
                     var_r0 = 0;
                     if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                         var_r0 = 1;
@@ -700,12 +700,12 @@ s32 fn_800343F8(CollisionNode *node, void *item) {
                         var_f3 = -var_f3;
                     }
                     temp_f7 = M2C_FIELD(temp_r4, f32 *, 8);
-                    temp_f4 = 3.3333333f * var_f3;
+                    temp_f4 = (10.0f / 3.0f) * var_f3;
                     var_f3 = temp_f7 - temp_f31;
                     if (var_f3 < 0.0f) {
                         var_f3 = -var_f3;
                     }
-                    temp_f8 = 3.3333333f * var_f3;
+                    temp_f8 = (10.0f / 3.0f) * var_f3;
                     var_r0 = 0;
                     if ((temp_f4 > 2.3f) || (temp_f8 > 2.3f)) {
                         var_r0 = 1;

@@ -866,7 +866,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             if (!skipDispatch) {
                 PadSlot *activePad = (activeSlot == -1) ? NULL
                     : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-                s32 newState = table[ctx[0]](ctx, activePad, table, 0.033333335f);
+                s32 newState = table[ctx[0]](ctx, activePad, table, (1.0f / 30.0f));
 
                 if (newState >= 0 && newState != ctx[0]) {
                     ctx[1] = ctx[0];
@@ -878,7 +878,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (ctx[0] != 8 && ctx[0] != 9) {
                     s32 j;
 
-                    UpdateSlotModeIntegrator(ctx + 0x460, 0.033333335f);
+                    UpdateSlotModeIntegrator(ctx + 0x460, (1.0f / 30.0f));
 
                     if (*(u32 *) (ctx + 4) & 0x40000000) {
                         f32 t = *(f32 *) (ctx + 0x384) - 0.02f;
@@ -895,8 +895,8 @@ void UpdateLevelState(s32 elapsedFrames) {
                         }
                     }
 
-                    TickChampionSceneFrame(g_scene, 0.033333335f);
-                    TickChannelApproachValues(ctx + 0x808, 0.033333335f);
+                    TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+                    TickChannelApproachValues(ctx + 0x808, (1.0f / 30.0f));
                     CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
 
                     {
@@ -925,7 +925,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                         if (flags & 0x200) {
                             masked |= 0x200;
                         }
-                        UpdateActivePadTriggerPopupRecords(masked, 0.033333335f);
+                        UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
                     }
                 }
             }
@@ -953,7 +953,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (flags & 0x200) {
                     masked |= 0x200;
                 }
-                UpdateActivePadTriggerPopupRecords(masked, 0.033333335f);
+                UpdateActivePadTriggerPopupRecords(masked, (1.0f / 30.0f));
             }
 
             activeRecord = *(void **) (ctx + (s32) activeSlot * 4 + 0x2BC);
@@ -968,9 +968,9 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
         }
 
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
-        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), 0.033333335f);
-        fn_8013F894(g_padRumbleChannels, 0.033333335f);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
+        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), (1.0f / 30.0f));
+        fn_8013F894(g_padRumbleChannels, (1.0f / 30.0f));
     }
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));
@@ -1023,7 +1023,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 if (*(u32 *) (ctx + 4) & 3) {
                     t = *(f32 *) (ctx + 0x450);
                     if (t < lbl_8029C8DC) {
-                        t = t + 0.033333335f;
+                        t = t + (1.0f / 30.0f);
                         if (t > lbl_8029C8DC) {
                             t = lbl_8029C8DC;
                         }
@@ -1044,7 +1044,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 } else {
                     t = *(f32 *) (ctx + 0x450);
                     if (t > lbl_8029C8D8) {
-                        t = t - 0.033333335f;
+                        t = t - (1.0f / 30.0f);
                         if (t < lbl_8029C8D8) {
                             t = lbl_8029C8D8;
                         }

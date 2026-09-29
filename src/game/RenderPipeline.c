@@ -33,6 +33,7 @@
 #include "game/SetWindingFlipped.h"
 #include <dolphin/os.h>
 #include "doom/z_zone.h"
+#include "game/MathConstants.h"
 
 /* FlushChannelState (the real "apply everything SetRenderOption
  * queued up" pass, called right before real GX draw calls throughout the
@@ -1465,7 +1466,7 @@ void SetLight(s32 index, LightDesc *desc) {
             rec->unk1C = desc->unk0C;
         }
         GXInitLightAttnK(&rec->obj, desc->attnK[0], desc->attnK[1], desc->attnK[2]);
-        GXInitLightSpot(&rec->obj, 180.0f * desc->spotAngle / 3.1415927f, GX_SP_COS2);
+        GXInitLightSpot(&rec->obj, 180.0f * desc->spotAngle / PI_F, GX_SP_COS2);
         rec->flags = desc->flags & 7;
         rec->type = 2;
         break;

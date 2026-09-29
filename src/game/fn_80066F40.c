@@ -13,6 +13,7 @@
 #include "game/RenderSlotAnim.h"
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
+#include "game/MathConstants.h"
 
 extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
                                   * candidate states (mod 3, then the
@@ -292,8 +293,8 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
             }
         }
         NormalizeVec3(sub + 0x24);
-        speed = CalcProjectileSpeed(15.0f, -0.9599311f, *(f32 *) (sub + 0x10));
-        fn_80022108(target, 0, speed, -0.9599311f);
+        speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), *(f32 *) (sub + 0x10));
+        fn_80022108(target, 0, speed, -DEG_TO_RAD(55.0f));
 
         *(s32 *) (rec + 0x1c) = 0;
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {

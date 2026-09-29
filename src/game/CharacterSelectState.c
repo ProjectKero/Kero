@@ -45,6 +45,7 @@
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/CharacterSelectState.h"
+#include "game/MathConstants.h"
 
 extern const f32 lbl_8029E540; /* 0.5 */
 extern const f32 lbl_8029E54C; /* 1.0 */
@@ -468,9 +469,9 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     s32 tick;
     s32 newPhase;
 
-    state->highlightPulsePhase += (f32) elapsedFrames * 0.033333335f;
-    if (state->highlightPulsePhase > 37.699112f) {
-        state->highlightPulsePhase -= 37.699112f;
+    state->highlightPulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
+    if (state->highlightPulsePhase > (12.0f * PI_F)) {
+        state->highlightPulsePhase -= (12.0f * PI_F);
     }
 
     for (tick = 0; tick < elapsedFrames; tick++) {
@@ -514,7 +515,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
          * directly for PAD_BUTTON_X (help overlay) and the synthesized-
          * stick-or-dpad left/right move bits. CharacterSelectConfirmPhase
          * (phase 1) ignores both trg and held entirely. */
-        newPhase = g_characterSelectPhaseHandlers[state->phase](state, input, heldOr, 0.033333335f);
+        newPhase = g_characterSelectPhaseHandlers[state->phase](state, input, heldOr, (1.0f / 30.0f));
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
             state->phase = (u8) newPhase;
@@ -531,19 +532,19 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
             state->helpOverlayHandle = 0;
         }
 
-        TickChampionSceneFrame(scene, 0.033333335f);
-        UpdateActiveWidgetRecords(input, 0.033333335f);
-        UpdateActivePadTriggerPopupRecords(input, 0.033333335f);
+        TickChampionSceneFrame(scene, (1.0f / 30.0f));
+        UpdateActiveWidgetRecords(input, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords(input, (1.0f / 30.0f));
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 0.033333335f);
+            UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
         }
     }
 
     ResetRenderState();
-    fn_80083E94(state, scene, 0.033333335f);
+    fn_80083E94(state, scene, (1.0f / 30.0f));
     SetTextRenderState();
 
     {

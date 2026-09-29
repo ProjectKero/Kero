@@ -12,6 +12,7 @@
 #include "game/SteerActorWithStick.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/fabsf.h"
+#include "game/MathConstants.h"
 
 /* 0.0f, 1.0f and 0.5f, pooled by the rest of this TU (its .sdata2
  * starts at 0x8029CA80 with the unlanded code around 0x80010238 and
@@ -70,24 +71,24 @@ void SteerActorWithStick(CollisionNode *node, s32 stickX, s32 stickY, SceneView 
             if (stick.z > lbl_8029CA84) {
                 heading = lbl_8029CA84;
             } else if (stick.z < lbl_8029CA84) {
-                heading = 3.1415927f;
+                heading = PI_F;
             }
         } else if (lbl_8029CA84 == stick.z) {
             if (stick.x > lbl_8029CA84) {
-                heading = 1.5707964f;
+                heading = (PI_F / 2.0f);
             } else if (stick.x < lbl_8029CA84) {
-                heading = -1.5707964f;
+                heading = -(PI_F / 2.0f);
             }
         } else {
             heading = Atan2Poly(stick.x, stick.z);
         }
         turn = heading - Atan2Poly(node->basisRow2.x, node->basisRow2.z);
-        if (turn > 3.1415927f) {
-            turn -= 6.2831855f;
-        } else if (turn < -3.1415927f) {
-            turn += 6.2831855f;
+        if (turn > PI_F) {
+            turn -= (2.0f * PI_F);
+        } else if (turn < -PI_F) {
+            turn += (2.0f * PI_F);
         }
-        if (fabsf(turn) >= 0.017453292f) {
+        if (fabsf(turn) >= DEG_TO_RAD(1.0f)) {
             if (deflection >= lbl_8029CA8C) {
                 RotYToMtx44(mtx.m, turn);
             } else {

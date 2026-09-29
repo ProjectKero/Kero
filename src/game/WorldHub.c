@@ -115,6 +115,7 @@
 #include "game/fn_800ABFE0.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/FlushMessageTextureCacheEntry.h"
+#include "game/MathConstants.h"
 
 #define WORLD_HUB_PLANET_SLOT 5
 #define WORLD_HUB_WORLD_COUNT 5
@@ -187,7 +188,7 @@ static WorldHubSubstepFn sWorldHubSubsteps[12] = {
 };
 
 f32 g_worldHubCarouselAngles[6] = {
-    3.1415927f, 1.8849556f, 0.62831855f, -0.62831855f, -1.8849556f, -3.1415927f,
+    PI_F, DEG_TO_RAD(108.0f), DEG_TO_RAD(36.0f), -DEG_TO_RAD(36.0f), -DEG_TO_RAD(108.0f), -PI_F,
 };
 
 /* PAD_BUTTON_A, Y, B, X, then the D-pad right, left, down, up; no reader
@@ -198,7 +199,7 @@ u16 lbl_80168560[8] = {
 
 /* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by fn_80083E94. */
 f32 g_worldHubPlanetTilts[5] = {
-    0.2617994f, -0.5235988f, 0.2617994f, -0.34906587f, 0.34906587f,
+    DEG_TO_RAD(15.0f), -DEG_TO_RAD(30.0f), DEG_TO_RAD(15.0f), -0.34906587f, 0.34906587f,
 };
 
 TexturedRect g_worldHubCourseListPromptRect = {0x51, 0x3B, 0xB5, 0x5B, 0x0000, 0x3000, 0x3200, 0x4000};
@@ -330,7 +331,7 @@ void InitWorldHubState(void) {
         node->pos.y = 0.0f;
         node->pos.z = 0.0f;
 
-        RotYToMtx44(firstMtx.m, 3.1415927f);
+        RotYToMtx44(firstMtx.m, PI_F);
         node->basisRow0.x = firstMtx.m[0][0];
         node->basisRow0.y = firstMtx.m[0][1];
         node->basisRow0.z = firstMtx.m[0][2];
@@ -558,11 +559,11 @@ void UpdateWorldHubState(s32 elapsedFrames) {
     s32 tick;
     WorldHubState *state = g_selectScreenState.courseSelect;
     Scene *scene = g_scene;
-    f32 elapsedDt = (f32) elapsedFrames * 0.033333335f;
+    f32 elapsedDt = (f32) elapsedFrames * (1.0f / 30.0f);
 
     state->pulsePhase += elapsedDt;
-    if (state->pulsePhase > 37.699112f) {
-        state->pulsePhase -= 37.699112f;
+    if (state->pulsePhase > (12.0f * PI_F)) {
+        state->pulsePhase -= (12.0f * PI_F);
     }
 
     for (tick = 0; tick < elapsedFrames; tick++) {
@@ -577,7 +578,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
 
         if (state->paused == 0) {
             if (!IsWorldHubSubstepHeld(state)) {
-                s32 newPhase = sWorldHubSubsteps[state->phase](state, state->pads[0], 0.033333335f);
+                s32 newPhase = sWorldHubSubsteps[state->phase](state, state->pads[0], (1.0f / 30.0f));
 
                 if (newPhase >= 0 && newPhase != state->phase) {
                     state->prevPhase = state->phase;
@@ -595,20 +596,20 @@ void UpdateWorldHubState(s32 elapsedFrames) {
                     state->helpOverlayHandle = 0;
                 }
 
-                TickChampionSceneFrame(scene, 0.033333335f);
-                UpdateActiveWidgetRecords((s32) state->pads[0]->trg, 0.033333335f);
+                TickChampionSceneFrame(scene, (1.0f / 30.0f));
+                UpdateActiveWidgetRecords((s32) state->pads[0]->trg, (1.0f / 30.0f));
             }
         } else {
-            UpdateWorldHubPauseMenu(state, state->pads[0], 0.033333335f);
+            UpdateWorldHubPauseMenu(state, state->pads[0], (1.0f / 30.0f));
         }
 
-        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, 0.033333335f);
+        UpdateActivePadTriggerPopupRecords((s32) state->pads[0]->trg, (1.0f / 30.0f));
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 0.033333335f);
+            UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
         }
     }
 
@@ -1307,14 +1308,14 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             axisAngle.v[0] = 0.0f;
             axisAngle.v[1] = 1.0f;
             axisAngle.v[2] = 0.0f;
-            axisAngle.v[3] = 0.87266463f;
+            axisAngle.v[3] = DEG_TO_RAD(50.0f);
             AxisAngleToQuat(&state->cameraTo, axisAngle.v);
             view->status = 0;
             Mtx33ToQuat(&state->planetFrom, *(Mtx33 *) &planet->basisRow0);
             axisAngle.v[0] = 0.0f;
             axisAngle.v[1] = 1.0f;
             axisAngle.v[2] = 0.0f;
-            axisAngle.v[3] = 3.1415927f;
+            axisAngle.v[3] = PI_F;
             AxisAngleToQuat(&state->planetTo, axisAngle.v);
             state->currentWorldIndex = 0;
             state->targetWorldIndex = 0;
@@ -1905,10 +1906,10 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
         if ((slot = (CollisionNode *) g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
             state->worldSlots[i].spinAngle = dt * state->worldSlots[i].spinSpeed + state->worldSlots[i].spinAngle;
-            if (state->worldSlots[i].spinAngle > 6.2831855f) {
-                state->worldSlots[i].spinAngle -= 6.2831855f;
-            } else if (state->worldSlots[i].spinAngle < -6.2831855f) {
-                state->worldSlots[i].spinAngle += 6.2831855f;
+            if (state->worldSlots[i].spinAngle > (2.0f * PI_F)) {
+                state->worldSlots[i].spinAngle -= (2.0f * PI_F);
+            } else if (state->worldSlots[i].spinAngle < -(2.0f * PI_F)) {
+                state->worldSlots[i].spinAngle += (2.0f * PI_F);
             }
             RotYToMtx44(rot.m, state->worldSlots[i].spinAngle);
             NormalizeVec3Into(&dir, &slot->pos);
@@ -1968,7 +1969,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     state->overrideTextureId = -1;
     view = ActivateSceneView(scene, 1);
     memset(view, 0, sizeof(SceneView));
-    SetSceneViewViewport(view, 0x200, 0x200, 0x100, 0x100, 0.87266463f);
+    SetSceneViewViewport(view, 0x200, 0x200, 0x100, 0x100, DEG_TO_RAD(50.0f));
     SetSceneViewDepthRange(view, 0, 0xFFFFFF, 0.1f, 2e+02f);
     ResetSceneViewCameraAxes(view);
     SetVecXYZ(&view->camera.eye.x, 0.0f, 0.0f, -4e+01f);
@@ -1992,7 +1993,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
 
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
         if ((slot = (CollisionNode *) g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
-            SinCosPoly(&sinAngle, &cosAngle, (3.1415927f * (f32) (i * 72)) / 1.8e+02f);
+            SinCosPoly(&sinAngle, &cosAngle, (PI_F * (f32) (i * 72)) / 1.8e+02f);
             slot->pos.x = 15.0f * sinAngle;
             slot->pos.z = 15.0f * cosAngle;
             slot->pos.y = 0.0f;
@@ -2004,14 +2005,14 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         state->field0x4C = GetNodePrimitiveTextureId(slot, 0);
     }
 
-    state->spinRate.x = (3.1415927f * (5.0f * MTRandomFloat())) / 1.8e+02f;
-    state->spinRate.y = (3.1415927f * (5.0f * MTRandomFloat())) / 1.8e+02f;
-    state->spinRate.z = (3.1415927f * (5.0f * MTRandomFloat())) / 1.8e+02f;
+    state->spinRate.x = (PI_F * (5.0f * MTRandomFloat())) / 1.8e+02f;
+    state->spinRate.y = (PI_F * (5.0f * MTRandomFloat())) / 1.8e+02f;
+    state->spinRate.z = (PI_F * (5.0f * MTRandomFloat())) / 1.8e+02f;
 
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
         world = &state->worldSlots[i];
-        world->spinAngle = 1.5707964f * MTRandomFloat();
-        world->spinSpeed = 0.5235988f * MTRandomFloat() - 0.2617994f;
+        world->spinAngle = (PI_F / 2.0f) * MTRandomFloat();
+        world->spinSpeed = DEG_TO_RAD(30.0f) * MTRandomFloat() - DEG_TO_RAD(15.0f);
         world->highlight = 0.0f;
         world->courseCount = 0;
     }

@@ -42,8 +42,8 @@ void UpdateMatrixSpinMotion(CollisionNode *node, MotionNodeState *state, f32 dt)
         if (state->u.spinner.frames != NULL) {
             f32 timer = state->u.spinner.timer;
 
-            if (timer >= 0.06666667f) {
-                state->u.spinner.timer = timer - 0.06666667f;
+            if (timer >= (1.0f / 15.0f)) {
+                state->u.spinner.timer = timer - (1.0f / 15.0f);
                 state->u.spinner.index = (state->u.spinner.index + 1) & 3;
                 state->u.spinner.frame = state->u.spinner.frames[(s8) state->u.spinner.index];
             }

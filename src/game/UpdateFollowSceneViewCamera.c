@@ -11,6 +11,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
+#include "game/MathConstants.h"
 
 
 /**
@@ -52,7 +53,7 @@ void UpdateFollowSceneViewCamera(SceneView *view, f32 dt) {
         if (DotVec(&dir, &g_unitAxes[2]) < 0.9659258f) {
             CrossVec(&dir, &g_unitAxes[2], &axis);
             NormalizeVec3(&axis);
-            AxisAngleToMtx44(rot.m, &axis, -0.2617994f);
+            AxisAngleToMtx44(rot.m, &axis, -DEG_TO_RAD(15.0f));
             RotatePoint(&axis, &g_unitAxes[2], rot.m);
             ScaleVec(&axis, &axis, dist);
             goal.x = axis.x + view->camera.eye.x;

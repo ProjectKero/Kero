@@ -12,6 +12,7 @@
 #include "game/EvaluateEasingCurve.h"
 #include "game/SinPoly.h"
 #include "game/fabsf.h"
+#include "game/MathConstants.h"
 
 
 /* NormalizeVec3's real signature confirmed in
@@ -188,10 +189,10 @@ f32 EvaluateEasingCurve(s32 type, f32 t, f32 duration) {
         t = (3.0f - 2.0f * t) * (t * t);
         break;
     case 2:
-        t = SinPoly(3.1415927f * t / 2.0f);
+        t = SinPoly(PI_F * t / 2.0f);
         break;
     case 3:
-        t = 1.0f - CosPoly(3.1415927f * t / 2.0f);
+        t = 1.0f - CosPoly(PI_F * t / 2.0f);
         break;
     }
     return t;

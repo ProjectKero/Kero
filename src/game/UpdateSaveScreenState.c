@@ -33,6 +33,7 @@ extern void *g_saveScreenStateHandlers[15];
 typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 #include "game/GetLanguage.h"
+#include "game/MathConstants.h"
 
 /* Real 1-arg signature confirmed via this call site (called once per
  * elapsed-frame loop iteration with just `state`, return value unused) -
@@ -107,8 +108,8 @@ void UpdateSaveScreenState(s32 elapsedFrames) {
     Scene *scene = g_scene;
 
     state->pulsePhase += (f32) elapsedFrames * (1.0f / 30.0f);
-    if (state->pulsePhase > 37.699112f) {
-        state->pulsePhase -= 37.699112f;
+    if (state->pulsePhase > (12.0f * PI_F)) {
+        state->pulsePhase -= (12.0f * PI_F);
     }
 
     /* Real disasm computes handlers', g_screenFadeOverlay's and

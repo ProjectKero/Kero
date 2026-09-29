@@ -267,6 +267,7 @@ typedef struct {
 #include "game/OpForwardTwoValues4.h"
 #include "game/OpForwardValueToDestField0x10_15.h"
 #include "game/OpForwardValueToDestField0x10_3.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x8002C040
@@ -895,7 +896,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
             tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
 
             *(s32 *) (task + 0x34) = *(s32 *) (tmpl + 4);
-            k1 = 3.1415927f;
+            k1 = PI_F;
             k2 = 180.0f;
             *(f32 *) (task + 0x5C) = *(f32 *) (tmpl + 8);
             *(f32 *) (task + 0x60) = *(f32 *) (tmpl + 0xC);
@@ -1066,7 +1067,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
             tmpl = ResolveRelOffsetEntry(record->ownerPtr, argStack[-2]);
 
             *(s32 *) (task + 0x34) = *(s32 *) (tmpl + 4);
-            k1 = 3.1415927f;
+            k1 = PI_F;
             k2 = 180.0f;
             *(f32 *) (task + 0x5C) = *(f32 *) (tmpl + 8);
             *(f32 *) (task + 0x60) = *(f32 *) (tmpl + 0xC);
@@ -1515,11 +1516,11 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
                 u8 *task = *(u8 **) (iter + 0x68);
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), PI_F * *(f32 *) &argStack[-3] / 180.0f);
                     ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), PI_F * *(f32 *) &argStack[-2] / 180.0f);
                     ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), PI_F * *(f32 *) &argStack[-1] / 180.0f);
                     ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }
@@ -1531,11 +1532,11 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
                 u8 *task = *(u8 **) (iter + 0x68);
 
                 if (task != NULL) {
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x44), PI_F * *(f32 *) &argStack[-3] / 180.0f);
                     ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x50), PI_F * *(f32 *) &argStack[-2] / 180.0f);
                     ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
-                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+                    AxisAngleToMtx44(mtx.m, (Vec *) (axisBase + 0x5C), PI_F * *(f32 *) &argStack[-1] / 180.0f);
                     ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
                     *(u16 *) (task + 0x18) |= 0x10;
                 }
@@ -1550,9 +1551,9 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
         u8 *task = tasks[selector + 0x1A];
 
         if (task != NULL) {
-            RotXToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
-            RotYToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
-            RotZToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+            RotXToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-3] / 180.0f);
+            RotYToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-2] / 180.0f);
+            RotZToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-1] / 180.0f);
             ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
             *(u16 *) (task + 0x18) |= 0x10;
         }
@@ -1561,9 +1562,9 @@ void OpApplyAxisAngleRotationToTaskSlots(ActorEventRecord *record, void *stack) 
         u8 *task = tasks[selector + 0x1A];
 
         if (task != NULL) {
-            RotXToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-3] / 180.0f);
-            RotYToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-2] / 180.0f);
-            RotZToMtx44(mtx.m, 3.1415927f * *(f32 *) &argStack[-1] / 180.0f);
+            RotXToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-3] / 180.0f);
+            RotYToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-2] / 180.0f);
+            RotZToMtx44(mtx.m, PI_F * *(f32 *) &argStack[-1] / 180.0f);
             ConcatMtx44(task + 0xA0, task + 0xA0, mtx.m);
             *(u16 *) (task + 0x18) |= 0x10;
         }
@@ -2108,7 +2109,7 @@ void OpForwardTwoLookupsScaledFloat2(ActorEventRecord *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
-    fn_8007764C(g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], 0.033333335f * (f32) argStack[-1]);
+    fn_8007764C(g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
 }
 
 /**
@@ -2124,7 +2125,7 @@ void OpForwardTwoLookupsScaledFloat1(ActorEventRecord *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
-    fn_8007767C(g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], 0.033333335f * (f32) argStack[-1]);
+    fn_8007767C(g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], (1.0f / 30.0f) * (f32) argStack[-1]);
 }
 
 /* real body not yet ported */
@@ -2571,8 +2572,8 @@ void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
 void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetFiveFloatGlobalFields(3.1415927f * *(f32 *) &argStack[-5] / 180.0f, *(f32 *) &argStack[-4],
-                3.1415927f * *(f32 *) &argStack[-3] / 180.0f, *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    SetFiveFloatGlobalFields(PI_F * *(f32 *) &argStack[-5] / 180.0f, *(f32 *) &argStack[-4],
+                PI_F * *(f32 *) &argStack[-3] / 180.0f, *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -2718,7 +2719,7 @@ void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060DE8(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_80060DE8(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2733,7 +2734,7 @@ void OpForwardTableLookupScaledFloat1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E20(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_80060E20(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2748,7 +2749,7 @@ void OpForwardTableLookupScaledFloat2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E58(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_80060E58(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2763,7 +2764,7 @@ void OpForwardTableLookupScaledFloat3(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060E90(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_80060E90(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /* real body not yet ported */
@@ -2907,7 +2908,7 @@ void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005ACE4(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_8005ACE4(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2922,7 +2923,7 @@ void OpForwardTableLookupScaledFloat5(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005AD1C(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_8005AD1C(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2937,7 +2938,7 @@ void OpForwardTableLookupScaledFloat6(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005AD54(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_8005AD54(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -2952,7 +2953,7 @@ void OpForwardTableLookupScaledFloat7(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005AD8C(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_8005AD8C(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /* real body not yet ported */
@@ -3564,7 +3565,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
         u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
 
         cur->color = color;
-        cur->time = 0.033333335f * (f32) argStack[-3];
+        cur->time = (1.0f / 30.0f) * (f32) argStack[-3];
         prev->prevCounter = counter;
         *counterPtr = counter + 1;
     }
@@ -3575,7 +3576,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
         u8 *ptr = (u8 *) g_renderSlotHandleTable[argStack[-2] - 1];
 
         g_motionTrailBuffer.entryKinds2[counter2] = *(u16 *) (ptr + 0x14);
-        g_motionTrailBuffer.entryTimes2[counter2] = 0.033333335f * (f32) argStack[-1];
+        g_motionTrailBuffer.entryTimes2[counter2] = (1.0f / 30.0f) * (f32) argStack[-1];
         *counterPtr = counter2 + 1;
     }
 }
@@ -3592,7 +3593,7 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTableLookupScaledFloat9(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8004D254(g_renderSlotHandleTable[stack[-2] - 1], 0.033333335f * (f32) stack[-1]);
+    fn_8004D254(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -3647,7 +3648,7 @@ void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
     u8 *ptr = (u8 *) g_renderSlotHandleTable[argStack[-2] - 1];
 
     g_motionTrailBuffer.entryKinds[*counterPtr] = *(u16 *) (ptr + 0x14);
-    g_motionTrailBuffer.entryTimes[*counterPtr] = 0.033333335f * (f32) argStack[-1];
+    g_motionTrailBuffer.entryTimes[*counterPtr] = (1.0f / 30.0f) * (f32) argStack[-1];
     *counterPtr = *counterPtr + 1;
 }
 
@@ -3704,7 +3705,7 @@ void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *re
  */
 void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    f32 scaled = (3.1415927f * *(f32 *) &stack[-3]) / 180.0f;
+    f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
 
     InitRenderSlotMotion((void *) g_renderSlotHandleTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

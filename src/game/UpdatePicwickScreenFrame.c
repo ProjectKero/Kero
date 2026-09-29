@@ -145,24 +145,24 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
         if (tab == 0) {
             FadeUpPicwickOverlay((u8 *) state + 0x1C, 0.23333335f);
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x1C, 0.13333334f);
+            FadeDownPicwickOverlay((u8 *) state + 0x1C, (2.0f / 15.0f));
         }
         if (tab == 1) {
             FadeUpPicwickOverlay((u8 *) state + 0x24, 0.23333335f);
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x24, 0.13333334f);
+            FadeDownPicwickOverlay((u8 *) state + 0x24, (2.0f / 15.0f));
         }
         if (tab == 2) {
             FadeUpPicwickOverlay((u8 *) state + 0x2C, 0.23333335f);
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x2C, 0.13333334f);
+            FadeDownPicwickOverlay((u8 *) state + 0x2C, (2.0f / 15.0f));
         }
 
         mode = M2C_FIELD(state, u8 *, 0x7DF);
         if (mode != 6) {
-            FadeUpPicwickOverlay((u8 *) state + 0x4C, 0.16666667f);
+            FadeUpPicwickOverlay((u8 *) state + 0x4C, (1.0f / 6.0f));
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x4C, 0.16666667f);
+            FadeDownPicwickOverlay((u8 *) state + 0x4C, (1.0f / 6.0f));
         }
 
         if (mode == 1) {
@@ -170,71 +170,71 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
             if (cursor == 0) {
                 FadeUpPicwickOverlay((u8 *) state + 0x34, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + 0x34, 0.13333334f);
+                FadeDownPicwickOverlay((u8 *) state + 0x34, (2.0f / 15.0f));
             }
             if (cursor == 1) {
                 FadeUpPicwickOverlay((u8 *) state + 0x3C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + 0x3C, 0.13333334f);
+                FadeDownPicwickOverlay((u8 *) state + 0x3C, (2.0f / 15.0f));
             }
             if (cursor == 2) {
                 FadeUpPicwickOverlay((u8 *) state + 0x44, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + 0x44, 0.13333334f);
+                FadeDownPicwickOverlay((u8 *) state + 0x44, (2.0f / 15.0f));
             }
         } else {
-            FadeDownPicwickOverlay((u8 *) state + 0x34, 0.13333334f);
-            FadeDownPicwickOverlay((u8 *) state + 0x3C, 0.13333334f);
-            FadeDownPicwickOverlay((u8 *) state + 0x44, 0.13333334f);
+            FadeDownPicwickOverlay((u8 *) state + 0x34, (2.0f / 15.0f));
+            FadeDownPicwickOverlay((u8 *) state + 0x3C, (2.0f / 15.0f));
+            FadeDownPicwickOverlay((u8 *) state + 0x44, (2.0f / 15.0f));
         }
 
         if (M2C_FIELD(saveSlot, u16 *, 0x3E) & 1) {
-            FadeUpPicwickOverlay((u8 *) state + 0x54, 0.16666667f);
-            FadeDownPicwickOverlay((u8 *) state + 0x5C, 0.13333334f);
+            FadeUpPicwickOverlay((u8 *) state + 0x54, (1.0f / 6.0f));
+            FadeDownPicwickOverlay((u8 *) state + 0x5C, (2.0f / 15.0f));
         } else {
-            FadeUpPicwickOverlay((u8 *) state + 0x5C, 0.16666667f);
-            FadeDownPicwickOverlay((u8 *) state + 0x54, 0.13333334f);
+            FadeUpPicwickOverlay((u8 *) state + 0x5C, (1.0f / 6.0f));
+            FadeDownPicwickOverlay((u8 *) state + 0x54, (2.0f / 15.0f));
         }
 
         for (i = 0; i < 4; i++) {
             if ((s32) M2C_FIELD(saveSlot, u8 *, 0xB6) == i) {
                 FadeUpPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, 0.13333334f);
+                FadeDownPicwickOverlay((u8 *) state + (i + 9) * 8 + 0x1C, (2.0f / 15.0f));
             }
             if ((s32) M2C_FIELD(saveSlot, u8 *, 0xB7) == i) {
                 FadeUpPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, 0.13333334f);
+                FadeDownPicwickOverlay((u8 *) state + (i + 0xD) * 8 + 0x1C, (2.0f / 15.0f));
             }
         }
 
         if (M2C_FIELD(saveSlot, u16 *, 0x3E) & 4) {
-            FadeUpPicwickOverlay((u8 *) state + 0xA4, 0.16666667f);
-            FadeDownPicwickOverlay((u8 *) state + 0xAC, 0.13333334f);
+            FadeUpPicwickOverlay((u8 *) state + 0xA4, (1.0f / 6.0f));
+            FadeDownPicwickOverlay((u8 *) state + 0xAC, (2.0f / 15.0f));
         } else {
-            FadeUpPicwickOverlay((u8 *) state + 0xAC, 0.16666667f);
-            FadeDownPicwickOverlay((u8 *) state + 0xA4, 0.13333334f);
+            FadeUpPicwickOverlay((u8 *) state + 0xAC, (1.0f / 6.0f));
+            FadeDownPicwickOverlay((u8 *) state + 0xA4, (2.0f / 15.0f));
         }
 
         for (i = 0; i < 3; i++) {
             if ((s32) M2C_FIELD(saveSlot, u8 *, 0xC8) == i) {
                 FadeUpPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, 0.23333335f);
             } else {
-                FadeDownPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, 0.13333334f);
+                FadeDownPicwickOverlay((u8 *) state + (i + 0x13) * 8 + 0x1C, (2.0f / 15.0f));
             }
         }
 
         flashState = M2C_FIELD(state, u8 *, 0x7E4);
         switch (flashState) {
         case 1:
-            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + 0.033333335f);
+            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + (1.0f / 30.0f));
             if (M2C_FIELD(state, f32 *, 0x7F0) > 0.2f) {
                 M2C_FIELD(state, u8 *, 0x7E4) = 2;
             }
             break;
         case 2:
-            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + 0.033333335f);
+            M2C_FIELD(state, f32 *, 0x7F0) = (f32) (M2C_FIELD(state, f32 *, 0x7F0) + (1.0f / 30.0f));
             if (M2C_FIELD(state, f32 *, 0x7F0) > lbl_8029DB9C) {
                 M2C_FIELD(state, u8 *, 0x7E4) = 0;
             }
@@ -244,6 +244,6 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
             break;
         }
 
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
     }
 }

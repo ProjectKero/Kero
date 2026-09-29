@@ -166,6 +166,7 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/fn_80007C20.h"
 #include <dolphin/os.h>
+#include "game/MathConstants.h"
 
 extern u8 lbl_8016E7A4[][3];
 /* This unit's shared float constants, defined at the end of the file:
@@ -768,7 +769,7 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
                 powerDelta = powerDelta - power;
             }
 
-            stickDelta = lbl_8029E9E4 * (3.1415927f * (scaledCharge * stick[0]) * 0.125f);
+            stickDelta = lbl_8029E9E4 * (PI_F * (scaledCharge * stick[0]) * 0.125f);
 
             if (fabsf(powerDelta) > kFloatEpsilon || fabsf(stickDelta) > kFloatEpsilon) {
                 anyDelta = TRUE;
@@ -782,16 +783,16 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
         f32 delta = kRoundDataField0x3CZero;
 
         if (padBits & 8) {
-            delta = -((lbl_8029E9E4 * (0.06981317f * dt)) - delta);
+            delta = -((lbl_8029E9E4 * (DEG_TO_RAD(4.0f) * dt)) - delta);
         }
         if (padBits & 4) {
-            delta += lbl_8029E9E4 * (0.06981317f * dt);
+            delta += lbl_8029E9E4 * (DEG_TO_RAD(4.0f) * dt);
         }
         if (kRoundDataField0x3CZero != delta) {
             f32 newAngle = delta + M2C_FIELD(ctx, f32 *, 0x30C);
 
             angleDelta = delta;
-            if (newAngle < -1.4835298f || newAngle > -0.17453294f) {
+            if (newAngle < -DEG_TO_RAD(85.0f) || newAngle > -0.17453294f) {
                 angleDelta = kRoundDataField0x3CZero;
             }
             if (fabsf(angleDelta) > kFloatEpsilon) {
@@ -1489,8 +1490,8 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                                 }
                                 {
                                     f32 trailFade2 = M2C_FIELD(actor, f32 *, 0x334);
-                                    if (trailFade2 > -0.7853982f) {
-                                        M2C_FIELD(actor, f32 *, 0x334) = (f32) (trailFade2 - 0.017453292f);
+                                    if (trailFade2 > -(PI_F / 4.0f)) {
+                                        M2C_FIELD(actor, f32 *, 0x334) = (f32) (trailFade2 - DEG_TO_RAD(1.0f));
                                     }
                                 }
 
@@ -2404,7 +2405,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                                 if (M2C_FIELD(arg0, f32 *, 0x300) > M2C_FIELD(arg0, f32 *, 0x304)) {
                                     M2C_FIELD(arg0, f32 *, 0x300) = M2C_FIELD(arg0, f32 *, 0x304);
                                 } else {
-                                    if (M2C_FIELD(arg0, f32 *, 0x30C) < -1.4835298f) {
+                                    if (M2C_FIELD(arg0, f32 *, 0x30C) < -DEG_TO_RAD(85.0f)) {
                                         u16 rank;
                                         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
                                             M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -2695,7 +2696,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             PadSlot *activePad = (activeSlot == -1) ? NULL
                 : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
-            s32 newState = table[ctx[0]](ctx, activePad, 0.033333335f);
+            s32 newState = table[ctx[0]](ctx, activePad, (1.0f / 30.0f));
 
             if (newState >= 0 && newState != ctx[0]) {
                 ctx[1] = ctx[0];
@@ -2705,7 +2706,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         }
 
-        UpdateSlotModeIntegrator(ctx + 0x460, 0.033333335f);
+        UpdateSlotModeIntegrator(ctx + 0x460, (1.0f / 30.0f));
 
         if (*(u32 *) (ctx + 4) & 0x40000000) {
             f32 t = *(f32 *) (ctx + 0x384) - 0.02f;
@@ -2722,22 +2723,22 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         }
 
-        TickChampionSceneFrame(g_scene, 0.033333335f);
-        TickChannelApproachValues(ctx + 0x808, 0.033333335f);
+        TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+        TickChannelApproachValues(ctx + 0x808, (1.0f / 30.0f));
 
         {
             /* Real disasm: BOTH calls read pad slot 0's own `trg` field
              * directly - NOT an OR across every active player's pad like
              * game/LevelStateUpdate.c's own equivalent block. */
             s32 trg0 = (*(PadSlot **) (ctx + 0x2BC))->trg;
-            UpdateActiveWidgetRecords(trg0, 0.033333335f);
-            UpdateActivePadTriggerPopupRecords(trg0, 0.033333335f);
+            UpdateActiveWidgetRecords(trg0, (1.0f / 30.0f));
+            UpdateActivePadTriggerPopupRecords(trg0, (1.0f / 30.0f));
         }
 
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
-        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), 0.033333335f);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
+        AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), (1.0f / 30.0f));
         CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
-        fn_8013F894(g_padRumbleChannels, 0.033333335f);
+        fn_8013F894(g_padRumbleChannels, (1.0f / 30.0f));
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
 
@@ -2817,7 +2818,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         if (*(u32 *) (ctx + 4) & 3) {
             t = *(f32 *) (ctx + 0x450);
             if (t < kOne) {
-                t = t + 0.033333335f;
+                t = t + (1.0f / 30.0f);
                 if (t > kOne) {
                     t = kOne;
                 }
@@ -2838,7 +2839,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         } else {
             t = *(f32 *) (ctx + 0x450);
             if (t > kRoundDataField0x3CZero) {
-                t = t - 0.033333335f;
+                t = t - (1.0f / 30.0f);
                 if (t < kRoundDataField0x3CZero) {
                     t = kRoundDataField0x3CZero;
                 }

@@ -6,6 +6,7 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 #include "game/SharedConstants.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x80030964
@@ -28,5 +29,5 @@ void InitUvRotateMotion(MotionNodeState *state, CollisionNode *node, s32 entry, 
     state->u.uv.m[2] = texture->items[entry].unk20;
     state->u.uv.m[3] = texture->items[entry].unk24;
     state->u.uv.angle = 0.0f;
-    state->u.uv.rate = 3.14159274f * degreesPerSecond / 180.0f;
+    state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
 }

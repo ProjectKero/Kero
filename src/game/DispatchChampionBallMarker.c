@@ -31,6 +31,7 @@
 
 #include "game/SetActorExtraDataShortField0x28.h" /* real canonical return type is void* (its own last-computed `extraData` local, TRUE 0 diff confirmed) - this file's own case-7 handler genuinely reads that same value. */
 #include "game/DispatchChampionBallMarker.h"
+#include "game/MathConstants.h"
 /* fn_8002F588's real body (game/ReleaseActorPoolNode.c, True 100%)
  * returns void - same phantom-return-register class as this file's own
  * SetActorExtraDataShortField0x28 (see that extern's own comment
@@ -408,9 +409,9 @@ f32 *DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
                  * game/SetupLevelStateTurn.c) means f1 carries a genuinely
                  * dead/unconfirmed leftover value here; 0.0f is a
                  * placeholder, a known non-byte-exact residual. */
-                f32 speed = CalcProjectileSpeed(0.0f, -0.7853982f, M2C_FIELD(anim, f32 *, 0x18));
+                f32 speed = CalcProjectileSpeed(0.0f, -(PI_F / 4.0f), M2C_FIELD(anim, f32 *, 0x18));
                 f32 rand = (f32) fn_80042AE8();
-                fn_80022108((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -0.7853982f);
+                fn_80022108((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
             }
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);

@@ -14,6 +14,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdAssetPaths.h"
 #include "game/fn_800ABFE0.h"
+#include "game/MathConstants.h"
 
 extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its first 3 words
                                     * are copied to a stack scratch buffer that's never
@@ -111,7 +112,7 @@ void fn_8006E440(void *node, s32 mode) {
     *(f32 *) (a + 0x28) = 0.0f;
     *(f32 *) (a + 0x2c) = 1.0f;
     *(u8 *) (a + 0x2f0) = 0;
-    RotYXZToMtx44(rotate, -0.5f, 3.1415927f, 0.0f);
+    RotYXZToMtx44(rotate, -0.5f, PI_F, 0.0f);
 
     for (i = 0; i < 15; i++) {
         u8 *rec = ctx + 0x3e4 + i * 0x338;

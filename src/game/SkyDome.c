@@ -15,6 +15,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/SetChannelMtx.h"
 #include "game/SinCosPoly.h"
+#include "game/MathConstants.h"
 
 /**
  * @note Address: 0x8013A4D4
@@ -103,7 +104,7 @@ void DrawSkyDome(struct SceneView *view, SkyDome *dome) {
         if (dome->texCacheSlots[i] >= 0) {
             u16 *quad;
 
-            RotYToMtx44(mtx.m, 3.1415927f * (f32) i / 2.0f);
+            RotYToMtx44(mtx.m, PI_F * (f32) i / 2.0f);
             mtx.m[3][0] = dome->pos.x;
             mtx.m[3][1] = dome->pos.y;
             mtx.m[3][2] = dome->pos.z;
@@ -243,7 +244,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
         asm { mtspr GQR6, gqr }
     }
 
-    segStep = 1.5707964f / (f32) dome->segments;
+    segStep = (PI_F / 2.0f) / (f32) dome->segments;
     {
         f32 c, s;
         Vec p;
@@ -252,7 +253,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
         capY = dome->radius * c + dome->centerY;
         capRadius = dome->radius * s;
 
-        for (angleLo = 0.0f, angleHi = 6.2831855f - segStep; angleLo < angleHi; angleLo += segStep, angleHi -= segStep) {
+        for (angleLo = 0.0f, angleHi = (2.0f * PI_F) - segStep; angleLo < angleHi; angleLo += segStep, angleHi -= segStep) {
             SinCosPoly(&s, &c, angleLo);
             p.x = capRadius * s;
             p.y = capY;
@@ -324,7 +325,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
         f32 segAngle;
 
         segAngle = 0.0f;
-        SinCosPoly(&s, &c, dome->topAngle + (f32) ring * (1.5707964f - dome->topAngle) / (f32) dome->rings);
+        SinCosPoly(&s, &c, dome->topAngle + (f32) ring * ((PI_F / 2.0f) - dome->topAngle) / (f32) dome->rings);
         if (ring < dome->rings + 1) {
             ringY = dome->radius * c + dome->centerY;
             ringRadius = dome->radius * s;
@@ -346,7 +347,7 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
             f32 z;
 
             SinCosPoly(&s, &c, segAngle);
-            u = segAngle / 1.5707964f;
+            u = segAngle / (PI_F / 2.0f);
             x = ringRadius * s;
             z = ringRadius * c;
             if (dome->quarterBoundsMin.x > x) {

@@ -12,6 +12,7 @@
 
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/Movie.h"
+#include "game/MathConstants.h"
 typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad);
 extern JpTitlePhaseFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
@@ -70,7 +71,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
     s32 i;
 
     *timer += (f32) elapsedFrames * 0.033333335f; /* real 1/30-per-frame rate, confirmed via direct DOL float read */
-    if (*timer > 37.699112f) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */
+    if (*timer > (12.0f * PI_F)) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */
         *timer -= 37.699112f;
     }
 
@@ -90,14 +91,14 @@ void UpdateJpTitleState(s32 elapsedFrames) {
             *(u8 *) blob = (u8) newState;
         }
 
-        UpdateActiveWidgetRecords((s32) g_padStatus->trg, 0.033333335f);
-        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, 0.033333335f);
+        UpdateActiveWidgetRecords((s32) g_padStatus->trg, (1.0f / 30.0f));
+        UpdateActivePadTriggerPopupRecords((s32) g_padStatus->trg, (1.0f / 30.0f));
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
-            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+            AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         }
         if (g_fadeState.phase != 0) {
-            UpdateFadeState(&g_fadeState, 0.033333335f);
+            UpdateFadeState(&g_fadeState, (1.0f / 30.0f));
         }
     }
 

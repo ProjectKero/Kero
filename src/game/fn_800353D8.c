@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/MathConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -80,7 +81,7 @@ void fn_800353D8(s32 outer, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg
     f32 dy = farg1 - *(f32 *) ((u8 *) outer + 0x40);
     f32 dx = farg0 - *(f32 *) ((u8 *) outer + 0x38);
     void *sub = *(void **) ((u8 *) outer + 0x74);
-    f32 scale = 0.017453292f;
+    f32 scale = DEG_TO_RAD(1.0f);
     f32 rsqrt = RsqrtNR3(dx * dx + dy * dy);
 
     *(f32 *) ((u8 *) sub + 0x20) = dx * rsqrt;

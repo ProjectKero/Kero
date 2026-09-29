@@ -157,7 +157,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
             if (tick > 0) {
                 g_padStatus = UpdatePadSystem(0);
             }
-            AdvanceHolePreviewPendingAction(state, g_padStatus, 0.033333335f);
+            AdvanceHolePreviewPendingAction(state, g_padStatus, (1.0f / 30.0f));
         }
 
         ResetRenderState();
@@ -415,15 +415,15 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
         }
 
         if (state->mode != 0) {
-            FadeUpPicwickOverlay(state->fadeB, 0.16666667f);
+            FadeUpPicwickOverlay(state->fadeB, (1.0f / 6.0f));
             FadeDownPicwickOverlay(state->fadeA, 0.10000001f);
         } else {
-            FadeUpPicwickOverlay(state->fadeA, 0.16666667f);
+            FadeUpPicwickOverlay(state->fadeA, (1.0f / 6.0f));
             FadeDownPicwickOverlay(state->fadeB, 0.10000001f);
         }
 
         state->frameCounter += 1;
-        state->timer -= 0.033333335f;
+        state->timer -= (1.0f / 30.0f);
         if (state->timer < 0.0f) {
             if (state->useRandomRetarget != 0) {
                 state->useRandomRetarget = 0;
@@ -434,8 +434,8 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
             }
         }
 
-        TickChampionSceneFrame(g_scene, 0.033333335f);
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
+        TickChampionSceneFrame(g_scene, (1.0f / 30.0f));
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
     }
 }
 

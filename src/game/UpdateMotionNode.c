@@ -28,6 +28,7 @@
 #include "game/fabsf.h"
 #include "game/fn_8012B7E4.h"
 #include "game/sweep_data/UpdateMotionNode.h"
+#include "game/MathConstants.h"
 
 /* Motion time is counted in 4800ths of a second. */
 #define MOTION_TICKS_PER_SECOND 4800.0f
@@ -196,9 +197,9 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
                 s32 turns;
 
                 state->u.sway.phase = dt * state->u.sway.rate + state->u.sway.phase;
-                turns = (s32) (state->u.sway.phase / 6.28318548f);
+                turns = (s32) (state->u.sway.phase / (2.0f * PI_F));
                 if (abs(turns) >= 1) {
-                    state->u.sway.phase = state->u.sway.phase - 6.28318548f * (f32) turns;
+                    state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * (f32) turns;
                 }
                 state->u.sway.offset = state->u.sway.amplitude * SinPoly(state->u.sway.phase);
                 if (parent->unk17 == 6) {
@@ -296,9 +297,9 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
             CrossVec(&target->basisRow0, &target->basisRow1, &target->basisRow2);
             CrossVec(&target->basisRow1, &target->basisRow2, &target->basisRow0);
             target->flags |= COLLISION_NODE_FLAG_ROTATED;
-            target->pos.x = 0.333333343f * (corners[2].x + (corners[0].x + corners[1].x));
-            target->pos.y = 0.333333343f * (corners[2].y + (corners[0].y + corners[1].y));
-            target->pos.z = 0.333333343f * (corners[2].z + (corners[0].z + corners[1].z));
+            target->pos.x = (1.0f / 3.0f) * (corners[2].x + (corners[0].x + corners[1].x));
+            target->pos.y = (1.0f / 3.0f) * (corners[2].y + (corners[0].y + corners[1].y));
+            target->pos.z = (1.0f / 3.0f) * (corners[2].z + (corners[0].z + corners[1].z));
         }
         break;
     }
@@ -358,7 +359,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
                     frame = (f32) state->u.curve.lastFrame;
                 }
                 EvaluateCurveChannel(&state->u.curve, 6, values, frame);
-                RotZXYToMtx44(mtx, 3.14159274f * values[4] / 180.0f, 3.14159274f * values[3] / 180.0f, 3.14159274f * values[5] / 180.0f);
+                RotZXYToMtx44(mtx, PI_F * values[4] / 180.0f, PI_F * values[3] / 180.0f, PI_F * values[5] / 180.0f);
                 if (target == MOTION_TARGET_VIEW) {
                     SceneCamera *camera = &g_scene->activeView->camera;
 
@@ -450,10 +451,10 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
             entry->unk20 = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
             entry->unk24 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
             state->u.uv.angle = state->u.uv.rate * dt + state->u.uv.angle;
-            if (state->u.uv.angle > 6.28318548f) {
-                state->u.uv.angle = state->u.uv.angle - 6.28318548f;
-            } else if (state->u.uv.angle < -6.28318548f) {
-                state->u.uv.angle = state->u.uv.angle + 6.28318548f;
+            if (state->u.uv.angle > (2.0f * PI_F)) {
+                state->u.uv.angle = state->u.uv.angle - (2.0f * PI_F);
+            } else if (state->u.uv.angle < -(2.0f * PI_F)) {
+                state->u.uv.angle = state->u.uv.angle + (2.0f * PI_F);
             }
         }
         break;

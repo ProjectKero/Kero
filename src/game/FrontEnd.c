@@ -70,6 +70,7 @@
 #include "game/LevelTransitionParams.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/InitSoundEngineState.h"
+#include "game/MathConstants.h"
 
 void *g_frontEndPhaseHandlers[10] = {
     (void *) RunFrontEndLoadSequence, /* FRONT_END_PHASE_LOAD_SEQUENCE */
@@ -1708,15 +1709,15 @@ static inline void DrawLanguageSelectBackground(FrontEndState *item) {
  */
 void UpdateFrontEndState(s32 tickCount) {
     s32 i;
-    f32 delta = (g_use60HzUpdate == 0) ? 0.033333335f : 0.016666668f;
+    f32 delta = (g_use60HzUpdate == 0) ? (1.0f / 30.0f) : (1.0f / 60.0f);
     FrontEndState *item = g_frontEndState;
     u8 phase;
     u8 prevPhase;
 
     {
         f32 promptScale = item->promptScale;
-        if (promptScale > 75.398224f) {
-            item->promptScale = promptScale - 75.398224f;
+        if (promptScale > (24.0f * PI_F)) {
+            item->promptScale = promptScale - (24.0f * PI_F);
         }
     }
 

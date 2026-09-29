@@ -16,6 +16,7 @@
 #include "game/PlayUISound.h"
 #include "game/fn_800BF0A8.h"
 #include "game/SaveSlotState.h"
+#include "game/MathConstants.h"
 
 
 extern s32 lbl_8016A328[]; /* per-language string table, real shape unconfirmed */
@@ -231,8 +232,8 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     s32 index;
     s32 i;
 
-    if (record->elapsed > 6.2831855f) {
-        record->elapsed = record->elapsed - 6.2831855f;
+    if (record->elapsed > (2.0f * PI_F)) {
+        record->elapsed = record->elapsed - (2.0f * PI_F);
     }
 
     count = record->itemCount;

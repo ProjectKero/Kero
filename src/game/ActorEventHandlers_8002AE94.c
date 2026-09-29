@@ -70,6 +70,7 @@
 #include "game/OpForwardSpawnParams6.h"
 #include "game/OpForwardTwoValuesAndArrayPtr.h"
 #include "game/OpForwardTwoValuesResult2.h"
+#include "game/MathConstants.h"
 
 
 
@@ -125,7 +126,7 @@ void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) 
     s32 *argStack = (s32 *) stack;
     f32 *dest = (f32 *) g_scene->activeView;
     u8 *base = (u8 *) argStack[-4];
-    f32 angle = 0.017453292f * *(f32 *) &argStack[-3];
+    f32 angle = DEG_TO_RAD(1.0f) * *(f32 *) &argStack[-3];
     f32 dx = *(f32 *) (base + 0x64);
     f32 dz = *(f32 *) (base + 0x5C);
     f32 cosVal, sinVal;
