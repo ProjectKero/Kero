@@ -698,6 +698,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8003B620.c"),
             Object(Matching, "game/fn_8003CAE0.c"),
             Object(NonMatching, "game/fn_8003CC90.c"),
+            Object(NonMatching, "game/fn_8003E1BC.c"),
             Object(Matching, "game/fn_8003E3D4.c"),
             Object(Matching, "game/fn_8003E43C.c"),
             Object(NonMatching, "game/fn_8006E3DC.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
