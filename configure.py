@@ -1739,6 +1739,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
+            Object(NonMatching, "game/fn_800CC2D4.c"),
             Object(Matching, "game/sweep/sweep_800CC44C.c"),  # fn_800CC418 (0x800CC418, size 0x34) was misidentified as reading a separate lbl_8016D930 table - it's really lbl_80167938 (the 76-track MusicTrackTable, already claimed/typed), reading each entry's own `filename` field. Fixing the table reference (not a register tiebreak) closed the gap to rawdiff IDENTICAL.
         ],
     },

@@ -2226,6 +2226,9 @@ game/SpawnSfxEmitterActor.c:
 game/InvokeMarkerCallbackA.c:
 	.text       start:0x800CC28C end:0x800CC2D4
 
+game/fn_800CC2D4.c:
+	.text       start:0x800CC2D4 end:0x800CC418
+
 game/sweep/sweep_800CC44C.c:
 	.text       start:0x800CC418 end:0x800CC500
 

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/ActorTick.h"
 #include "game/PoolNodeList.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
@@ -27,12 +28,12 @@ extern const f32 lbl_8029D478; /* 0.2f */
  * NonMatching: instruction scheduling only (load order of the eased scale
  * and one reload of +0x68 before the +0x70 store).
  */
-s32 fn_8004A284(u8 *tick, Actor *actor) {
+s32 fn_8004A284(ActorTick *tick, Actor *actor) {
     u8 *extra = (u8 *) actor->extraData;
     f32 timer;
     Vec turned;
 
-    *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) - *(f32 *) (tick + 4);
+    *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) - tick->dt;
     timer = *(f32 *) (extra + 0x24);
     if (timer <= lbl_8029D470) {
         ReleasePoolNode(g_scene->actorPool, actor);
