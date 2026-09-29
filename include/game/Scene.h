@@ -113,7 +113,10 @@ typedef struct SceneView {
     f32 unk348;
     f32 unk34C;
     Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */
-    Vec eyeStart;            /* +0x35C: status 14 (a transition) blends from this eye */
+    union {
+        Vec eyeStart;        /* +0x35C: status 14 (a transition) blends from this eye */
+        Vec sideAxis;        /* status 10 makes the camera's up vector perpendicular to it */
+    };
     u8 pad368[8];
     Quaternion startRot;     /* +0x370: and from this orientation */
     Quaternion goalRot;      /* +0x380: to this one, while the eye goes to unk350 */

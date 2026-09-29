@@ -47,6 +47,7 @@
    struct's own comment says otherwise - this pass only recovers the ARRAY
    SHAPE, not full field semantics. */
 
+#include "game/UpdateSceneViewSideLook.h"
 #include "game/UpdateSceneViewTransition.h"
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
@@ -181,7 +182,6 @@
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"
 #include "game/AdvanceMessageTypewriter.h"
-#include "game/sweep_data/fn_800BDE9C.h"
 #include "game/sweep_data/fn_800BDF60.h"
 #include "game/sweep_data/fn_800BDFC0.h"
 #include "game/sweep_data/fn_800BE088.h"
@@ -1672,7 +1672,7 @@ struct {
     (void*)((u8*)fn_800BE088),
     (void*)((u8*)fn_800BDFC0),
     (void*)((u8*)fn_800BDF60),
-    (void*)((u8*)fn_800BDE9C),
+    (void*)((u8*)UpdateSceneViewSideLook),
     (void*)((u8*)fn_80082ECC),
     (void*)((u8*)fn_80083CC0),
     (void*)((u8*)Nop_80083CBC),

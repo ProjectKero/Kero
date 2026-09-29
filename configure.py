@@ -1452,6 +1452,7 @@ config.libs = [
             Object(Matching, "game/SetupVec3AddPairedSingle.c"),
             Object(Matching, "game/RunTypeDispatchTableLoop.c"),
             Object(NonMatching, "game/UpdateSceneViewTransition.c"),
+            Object(Matching, "game/UpdateSceneViewSideLook.c"),
             Object(Matching, "game/sweep_data/fn_800BDF60.c"),
             Object(Matching, "game/RunPerPlayerTypeDispatchLoop.c"),
             Object(Matching, "game/Nop_800BE6B8.c"),
