@@ -167,6 +167,9 @@ game/InitAspectRatioStructAndPlaySound.c:
 game/fn_800101E4.c:
 	.text       start:0x800101E4 end:0x80010238
 
+game/fn_80010238.c:
+	.text       start:0x80010238 end:0x800104E8
+
 game/UpdateFollowerRenderSlot.c:
 	.text       start:0x800104E8 end:0x80010690
 

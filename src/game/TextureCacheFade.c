@@ -2,6 +2,7 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/TextureCacheEntry.h"
+#include "game/UpdateTexBindingCacheFade.h"
 
 
 /* real 4-arg signature confirmed via disasm - r3 (this function's own
@@ -116,7 +117,7 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
  * @note Size: 0xD4
  * @note Match: 100.00% (fuzzy)
  *
- * Stores `progress` into `entry`'s own +0 field, then calls
+ * Stores `image` into `entry`'s own +0 field, then calls
  * LoadTextureCacheEntry(entry, a, b) (m2c's own first-cut guess had dropped this
  * call's leading `entry` argument entirely - a real 3-arg call, confirmed
  * via disasm: r3/`entry` is simply never re-set between function entry and
@@ -137,10 +138,10 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
  * confirmed by the disasm's own r8/r9 source registers for `r`/`g`
  * (which only line up if r5 is consumed by something, here nothing).
  */
-s32 UpdateTexBindingCacheFade(void *entry, s32 progress, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
+s32 UpdateTexBindingCacheFade(TextureCacheEntry *entry, void *image, s32 unused, s32 a, s32 b, s8 r, s8 g, f32 alpha) {
     void *slot;
 
-    *(s32 *) entry = progress;
+    *(void **) entry = image;
     LoadTextureCacheEntry(entry, a, b);
     slot = GetTextureCacheSlot(g_renderState.texBindingCache, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {
