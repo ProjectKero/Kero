@@ -1007,6 +1007,9 @@ game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 game/InitActorExtraDataForCode1F.c:
 	.text       start:0x80062804 end:0x800628AC
 
+game/fn_800628AC.c:
+	.text       start:0x800628AC end:0x80062AE0
+
 game/SetActorExtraDataByteField0x25.c:
 	.text       start:0x80063114 end:0x8006312C
 

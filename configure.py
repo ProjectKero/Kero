@@ -886,6 +886,7 @@ config.libs = [
             Object(Matching, "game/UpdateRotatingTexMatrix.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/InitActorExtraDataForCode1F.c"),
+            Object(NonMatching, "game/fn_800628AC.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x25.c"),
             Object(Matching, "game/fn_8006312C.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
