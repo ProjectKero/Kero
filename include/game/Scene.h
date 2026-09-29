@@ -141,14 +141,24 @@ typedef struct SceneView {
     };
     struct {                 /* status 18, a two-actor framing camera */
         struct Actor *partner;   /* +0x350: the second actor it keeps in frame */
-        u8 pad354[0x378 - 0x354];
-        f32 duelHeight;          /* +0x378: how far above the partner the eye orbits */
-        f32 duelLift;            /* +0x37C: raises the point it looks at */
-        f32 duelBlend;           /* +0x380: where between the two actors it looks (0 = followed, 1 = partner) */
-        f32 duelRadius;          /* +0x384: orbit radius around the partner */
-        f32 duelAngle;           /* +0x388: degrees the orbit is turned from the line between them */
-        u8 pad38C;
-        u8 duelOrbit;            /* +0x38D: nonzero re-places the eye on that orbit */
+        union {
+            struct {
+                u8 pad354[0x378 - 0x354];
+                f32 duelHeight;          /* +0x378: how far above the partner the eye orbits */
+                f32 duelLift;            /* +0x37C: raises the point it looks at */
+                f32 duelBlend;           /* +0x380: where between the two actors it looks (0 = followed, 1 = partner) */
+                f32 duelRadius;          /* +0x384: orbit radius around the partner */
+                f32 duelAngle;           /* +0x388: degrees the orbit is turned from the line between them */
+                u8 pad38C;
+                u8 duelOrbit;            /* +0x38D: nonzero re-places the eye on that orbit */
+            };
+            struct {                 /* status 15, a timed blend between two eyes */
+                f32 blendTime;       /* +0x354: seconds into the blend */
+                f32 blendDuration;   /* +0x358 */
+                Vec blendFrom;       /* +0x35C: the point the blend ends at */
+                Vec blendTo;         /* +0x368: and the one it starts from */
+            };
+        };
     };
     };
     u8 pad398[0x3A0 - 0x398];

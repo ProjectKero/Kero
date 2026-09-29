@@ -112,7 +112,7 @@
 #include "game/sweep_data/fn_8007C4D4.h"
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/UpdateSceneViewDuel.h"
-#include "game/sweep_data/fn_80083794.h"
+#include "game/UpdateSceneViewBlendOrbit.h"
 #include "game/UpdateSceneViewShake.h"
 #include "game/sweep_data/fn_8008F4C8.h"
 #include "game/fn_800AA430.h"
