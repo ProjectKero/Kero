@@ -1145,6 +1145,9 @@ game/ExitJpTitleState.c:
 game/InitJpTitleState.c:
 	.text       start:0x80082D30 end:0x80082ECC
 
+game/UpdateSceneViewCornerShot.c:
+	.text       start:0x80082ECC end:0x800830A8
+
 game/SetSharedBlobFieldTriple.c:
 	.text       start:0x800830A8 end:0x800830CC
 

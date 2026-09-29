@@ -1,17 +1,16 @@
 #include <dolphin/types.h>
-
-extern u8 lbl_8016D8C8[0x18];
+#include "game/CornerShot.h"
 
 /**
  * @note Address: 0x80083178
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Setter for lbl_8016D8C8's own +8 f32 field. Sole bl caller at 0x8002DD3C,
+ * Setter for g_cornerShot.spread. Sole bl caller at 0x8002DD3C,
  * not yet identified.
  */
 void SetSharedFloatField0x8(f32 value) {
-    *(f32 *) (lbl_8016D8C8 + 8) = value;
+    g_cornerShot.spread = value;
 }
 
 /**
@@ -23,7 +22,7 @@ void SetSharedFloatField0x8(f32 value) {
  * instead.
  */
 void SetSharedFloatField0x4(f32 value) {
-    *(f32 *) (lbl_8016D8C8 + 4) = value;
+    g_cornerShot.field4 = value;
 }
 
 /**

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CornerShot.h"
 #include "game/SetSharedBlobFieldTriple.h"
 
 /* Same shared blob as game/SetSharedFloatField0x8.c's own +4/+8 f32
@@ -6,15 +7,13 @@
  * +0xc/+0x10/+0x14 fields. Real struct/field names/types still
  * unconfirmed (a plain word copy, no float instructions involved, so
  * this doesn't independently confirm the target fields are floats). */
-extern u8 lbl_8016D8C8[0x18];
-
 /**
  * @note Address: 0x800830A8
  * @note Size: 0x24
  * @note Match: 94.78% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Copies
- * `a`'s own +0x38/+0x3c/+0x40 fields into the shared lbl_8016D8C8 blob's
+ * `a`'s own +0x38/+0x3c/+0x40 fields into the shared g_cornerShot blob's
  * own +0xc/+0x10/+0x14 fields - see this file's own top comment.
  *
  * NonMatching, real logic 100% confirmed - 94.8% fuzzy. Retail loads
@@ -29,7 +28,7 @@ void SetSharedBlobFieldTriple(s32 a) {
     s32 v1 = *(s32 *) ((u8 *) a + 0x38);
     s32 v2 = *(s32 *) ((u8 *) a + 0x3c);
 
-    *(s32 *) (lbl_8016D8C8 + 0xc) = v1;
-    *(s32 *) (lbl_8016D8C8 + 0x10) = v2;
-    *(s32 *) (lbl_8016D8C8 + 0x14) = *(s32 *) ((u8 *) a + 0x40);
+    *(s32 *) &g_cornerShot.base.x = v1;
+    *(s32 *) &g_cornerShot.base.y = v2;
+    *(s32 *) &g_cornerShot.base.z = *(s32 *) ((u8 *) a + 0x40);
 }

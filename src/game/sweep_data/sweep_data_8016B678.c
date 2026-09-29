@@ -2,6 +2,7 @@
    game/DrawBillboardNumber.c's tables; see sweep_data_8016A5F8.c for how
    these objects were recovered. */
 
+#include "game/CornerShot.h"
 #include "game/DrawItemListSetup.h"
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
@@ -1690,22 +1691,12 @@ struct {
 };
 
 
-/* struct { u8 unk0[4]; f32 field4, field8; u8 rest[0xC]; }: REAL, confirmed
- * via already-decompiled project source - game/SetSharedFloatField0x8.c's
- * SetSharedFloatField0x8/SetSharedFloatField0x4 write this
- * object's own +8/+4 f32 fields directly (`*(f32*)(lbl_8016D8C8+8)` /
- * `+4`). Fields at offset 0 and 12+ have no confirmed reader - left
- * opaque. */
-struct {
-    u8 unk0[4]; /* accessor search done, no confirmed reader found */
-    f32 field4;
-    f32 field8;
-    u8 rest[0xC]; /* accessor search done, no confirmed reader found */
-} lbl_8016D8C8 = {
-    { 0x00, 0x00, 0x00, 0x00 },
+CornerShot g_cornerShot = {
+    0,
+    { 0, 0, 0 },
     8.0f,
     6.0f,
-    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+    { 0.0f, 0.0f, 0.0f },
 };
 
 

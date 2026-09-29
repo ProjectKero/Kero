@@ -1355,6 +1355,7 @@ config.libs = [
             Object(NonMatching, "game/UpdateJpTitleState.c"),
             Object(Matching, "game/ExitJpTitleState.c"),
             Object(NonMatching, "game/InitJpTitleState.c"),
+            Object(Matching, "game/UpdateSceneViewCornerShot.c"),
             Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.
             Object(Matching, "game/fn_800830CC.c"),
             Object(Matching, "game/SetSharedFloatField0x8.c"),  # Also lands fn_8008319C (0x8008319C, size 0x34, address-contiguous right after) - previously unclaimed: calls fn_8012CEC0(a, a, &scratch, lbl_80166450+0xc); its own b/c/v1/v2 params are genuinely never read. TRUE 0 diff confirmed.
