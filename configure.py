@@ -1090,6 +1090,7 @@ config.libs = [
             Object(Matching, "game/ReleasePoolNode.c"),
             Object(Matching, "game/DvdReadMode.c"),
             Object(Matching, "game/NopCluster_80135218.c"),
+            Object(Matching, "game/QuatExpLog.c"),
             Object(NonMatching, "game/fn_80142950.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
             Object(NonMatching, "game/BuildReflectionMtx.c"),
             Object(NonMatching, "game/BuildLookAtMtx44.c"),  # register numbering only

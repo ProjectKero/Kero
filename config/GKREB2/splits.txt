@@ -3487,6 +3487,9 @@ game/BuildLookAtMtx44.c:
 game/BuildRotationMatrices.c:
 	.text       start:0x80141FA0 end:0x80142768
 
+game/QuatExpLog.c:
+	.text       start:0x80142768 end:0x80142950
+
 game/fn_80142950.c:
 	.text       start:0x80142950 end:0x801429CC
 
