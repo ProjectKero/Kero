@@ -1073,6 +1073,9 @@ game/sweep/sweep_800776DC.c:
 game/ApplyOwnerAlphaToDrawList.c:
 	.text       start:0x80077AB8 end:0x80077B4C
 
+game/LinkAlphaFollower.c:
+	.text       start:0x80077EBC end:0x80077F6C
+
 game/ClassifySlotHeight.c:
 	.text       start:0x800785E4 end:0x80078628
 

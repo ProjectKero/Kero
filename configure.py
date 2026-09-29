@@ -1326,6 +1326,7 @@ config.libs = [
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
             Object(NonMatching, "game/ApplyOwnerAlphaToDrawList.c"),
+            Object(Matching, "game/LinkAlphaFollower.c"),
             Object(Matching, "game/ClassifySlotHeight.c"),
             Object(Matching, "game/fn_80078628.c"),
         ],

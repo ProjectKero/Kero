@@ -2,7 +2,10 @@
 splits.txt gets `game/Name.c` with its .text range in address order, and
 configure.py gets its Object line before the unit that follows it.
 
-usage: python tools/add_unit.py game/Name 0xSTART 0xEND [--matching]
+usage: python tools/add_unit.py game/Name SYMBOL [--matching]
+       python tools/add_unit.py game/Name 0xSTART 0xEND [--matching]
+
+SYMBOL is the function's name in symbols.txt, which gives the range.
 
 Write src/game/Name.c first (it is not created here). The new unit is
 NonMatching unless --matching is given. Delete build/GKREB2/config.json and
@@ -11,7 +14,17 @@ rerun configure.py afterwards.
 import re
 import sys
 
-name, start, end = sys.argv[1], int(sys.argv[2], 16), int(sys.argv[3], 16)
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+name = args[0]
+if len(args) == 2:
+    m = re.search(r'^' + re.escape(args[1]) + r' = \.text:0x([0-9A-Fa-f]+); // type:function size:0x([0-9A-Fa-f]+)',
+                  open('config/GKREB2/symbols.txt', encoding='utf-8').read(), re.M)
+    if not m:
+        sys.exit(f'{args[1]} is not a sized .text function in symbols.txt')
+    start = int(m.group(1), 16)
+    end = start + int(m.group(2), 16)
+else:
+    start, end = int(args[1], 16), int(args[2], 16)
 kind = 'Matching' if '--matching' in sys.argv else 'NonMatching'
 
 p = 'config/GKREB2/splits.txt'

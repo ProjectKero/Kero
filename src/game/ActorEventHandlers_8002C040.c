@@ -116,7 +116,7 @@ typedef struct {
 #include "game/GetActorExtraDataIntField0x28.h"
 #include "game/fn_8007764C.h"
 #include "game/fn_8007767C.h"
-#include "game/fn_80077EBC.h"
+#include "game/LinkAlphaFollower.h"
 #include "game/fn_80077F6C.h"
 #include "game/fn_80078628.h"
 #include "game/fn_8007CABC.h"
@@ -1987,7 +1987,7 @@ void OpClearWeightedRollTables(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTwoValues17(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80077EBC(stack[-2], stack[-1]);
+    LinkAlphaFollower((CollisionNode *) stack[-2], (CollisionNode *) stack[-1]);
 }
 
 /**
