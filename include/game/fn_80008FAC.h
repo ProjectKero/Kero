@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80008FAC(void *arg0, u8 slot);
+void fn_80008FAC(void *arg0, s32 playerIndex);
 
 #endif

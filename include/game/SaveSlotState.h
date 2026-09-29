@@ -33,7 +33,9 @@ typedef struct SaveSlotData {
     u8 pad02[0x6 - 0x2];
     u8 unk6; /* +0x6 - when nonzero, one more than the player's
               * LevelTransitionPlayer.field2 in Champion mode */
-    u8 pad07[0x9 - 0x7];
+    u8 companionPresets[2]; /* +0x7 - two more frog presets, each one more than
+                             * its lbl_80168990 index (0 = none); SpawnLevelPlayer
+                             * spawns them beside the player's own frog */
     u8 keyProgress[0xF]; /* +0x09 - a per-key byte table, set to 1/3 by
                           * OpSetUnlockRecordFlag1/3 and counted past 2 by
                           * OpAdvanceSoundEngineByteCountersAndNotify */

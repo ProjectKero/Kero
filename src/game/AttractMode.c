@@ -153,7 +153,7 @@
 #include "game/CreateFadeTask.h"
 #include "game/fn_800063B4.h"
 #include "game/fn_800ABFE0.h"
-#include "game/fn_80008058.h"
+#include "game/SpawnLevelPlayer.h"
 #include "game/fn_80010238.h"
 #include "game/fn_80050788.h"
 #include "game/fn_80066F10.h"
@@ -3197,11 +3197,11 @@ void InitLevelStateAttractMode(void) {
 
     ctx[0xC] = 0;
     {
-        u8 *record = (u8 *) &g_levelTransitionParams;
+        LevelTransitionPlayerRecord *player = g_levelTransitionParams.players;
 
         for (i = 0; i < (s32) g_levelTransitionParams.playerCount; i++) {
-            fn_80008058(ctx, i, record + 4);
-            record += 0x24;
+            SpawnLevelPlayer(ctx, i, player);
+            player++;
             ctx[0xC] = (u8) (ctx[0xC] + 1);
         }
     }
