@@ -961,8 +961,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * pad bytes - left exactly as before, raw offset casts only, no field
  * added. */
 typedef struct PlayerRecord {
-    u8 pad_0x00[0x14];
-    u8 field0x14;   /* nonzero: the throw-result screen (fn_8006CCF0, fn_8006D70C) takes its short path */
+    u8 pad_0x00[0x15];
     u8 field0x15;   /* visibility/active flag, see comment above */
     u8 field0x16;   /* visibility/active flag, see comment above */
     u8 field0x17;   /* placement/rank byte, copied to g_levelTransitionParams on exit */

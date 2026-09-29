@@ -11,14 +11,10 @@ extern const f32 lbl_8029DE90, lbl_8029DE9C, lbl_8029DEAC, lbl_8029DEBC, lbl_802
 extern const f32 lbl_8029DED4, lbl_8029DED8, lbl_8029DEDC, lbl_8029DEE0, lbl_8029DEE4;
 extern const f32 lbl_8029DEE8;
 
-static inline PlayerRecord *GetActivePlayerRecord(void) {
-    return &((PlayerRecord *) g_levelData)[((u8 *) g_levelData)[0xE]];
-}
-
 /**
  * @note Address: 0x8006CCF0
  * @note Size: 0x144
- * @note Match: 98.3% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Starts the throw-result screen on the record `sub` (ctx+0x808 of the
  * attract/level state): clears its +0xB..+0xD bytes, has fn_8006D70C set up
@@ -30,20 +26,22 @@ static inline PlayerRecord *GetActivePlayerRecord(void) {
  * struct shape of `sub` not confirmed - kept as raw offset casts like its
  * siblings in game/ResetThrowResultLayoutPhases.c.
  *
- * NonMatching: retail reaches the active player's byte +0x14 with a plain
- * `add` of the scaled index and a 0x14 displacement, here MWCC folds the
- * 0x14 into an indexed load (every spelling of the record pointer tried
- * gives the same fold); and the int-to-float bias double lives in the
- * pool shared with the neighbouring throw-result functions.
+ * The active player's sub-record (the 0xA0-byte records start at
+ * g_levelData+0x14 in this view) is indexed as an array of 0xA0-byte rows:
+ * that spelling keeps the +0x14 as a displacement like retail. NonMatching
+ * only for the int-to-float bias double, which lives in the pool shared
+ * with the neighbouring throw-result functions.
  */
 void fn_8006CCF0(void *sub) {
     u8 *s = (u8 *) sub;
+    u8 *rec;
 
     s[0xD] = 0;
     s[0xC] = 0;
     s[0xB] = 0;
     fn_8006D70C(sub);
-    if (GetActivePlayerRecord()->field0x14 != 0 ||
+    rec = ((u8 (*)[0xA0]) ((u8 *) g_levelData + 0x14))[*((u8 *) g_levelData + 0xE)];
+    if (rec[0] != 0 ||
         (u8) (g_levelTransitionParams.exitReason - 4) <= 1 || g_levelTransitionParams.exitReason == 2) {
         ResetThrowResultLayoutPhase1(sub);
     } else {
