@@ -21,7 +21,7 @@ extern const f32 kZeroPointFiveInitDefault;
 /**
  * @note Address: 0x800BE6BC
  * @note Size: 0x4CC
- * @note Match: 99.7% (fuzzy)
+ * @note Match: 99.9% (fuzzy)
  *
  * Camera modes 1 and 17 (entries 1 and 17 of the status table): an orbit
  * camera behind the followed actor. Each step it
@@ -37,10 +37,8 @@ extern const f32 kZeroPointFiveInitDefault;
  *  - pushes the step out of the octree, moves the eye, eases the look
  *    target toward the actor and re-aims the camera, Y axis up.
  *
- * NonMatching: register numbering only. Retail keeps the step scale in f31
- * and the inlined cross product's temporaries in f29/f30 (here it is the
- * other way round), and loads two operands of the pull's ScaleAddVec in the
- * opposite order.
+ * NonMatching: only the order of two paired loads inside the pull's inlined
+ * ScaleAddVec differs from retail.
  */
 void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
     AlignedMtx44 rot;
@@ -50,7 +48,6 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
     Vec flat;
     Vec axis;
     Actor *actor = view->followTarget;
-    f32 stepScale;
     f32 pullScale;
     f32 goalScale;
     f32 catchUp;
@@ -87,8 +84,7 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
         ScaleVec(&step, &step, dt);
         dist = NormalizeVec3(&w);
         spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&w, &step) / dist;
-        stepScale = spring * dt;
-        ScaleVec(&step, &w, stepScale);
+        ScaleVec(&step, &w, spring * dt);
         SubVec(&w, &view->camera.eye, &target);
         dist = ComputeDistance3D(&w.x);
         flat.x = w.x;
