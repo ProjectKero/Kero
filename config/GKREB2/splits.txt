@@ -942,6 +942,9 @@ game/sweep/sweep_800603A8.c:
 game/SetSubFieldsAndClampGap.c:
 	.text       start:0x80060B64 end:0x80060BEC
 
+game/fn_80060BEC.c:
+	.text       start:0x80060BEC end:0x80060DE8
+
 game/AppendTimedEventCluster_80060DE8.c:
 	.text       start:0x80060DE8 end:0x80060EC8
 

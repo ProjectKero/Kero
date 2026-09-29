@@ -1,8 +1,9 @@
-#ifndef _GAME_FN_80060BEC
-#define _GAME_FN_80060BEC
+#ifndef GAME_FN_80060BEC
+#define GAME_FN_80060BEC
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_80060BEC(s32 a, s32 b);
+Actor *fn_80060BEC(Actor *actor, Actor *partner);
 
 #endif

@@ -871,6 +871,7 @@ config.libs = [
             Object(Matching, "game/ActorEventHandlerCluster_8002F1E8.c"),
             Object(Matching, "game/OpForwardTwoValues36.c"),
             Object(Matching, "game/SetSubFieldsAndClampGap.c"),
+            Object(NonMatching, "game/fn_80060BEC.c"),
             Object(Matching, "game/AppendTimedEventCluster_80060DE8.c"),
             Object(Matching, "game/fn_80060EC8.c"),
             Object(Matching, "game/fn_80060EFC.c"),

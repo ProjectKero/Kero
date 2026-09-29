@@ -2682,7 +2682,7 @@ void OpForwardThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80060BEC(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) fn_80060BEC((Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
