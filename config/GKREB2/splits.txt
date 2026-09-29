@@ -1401,6 +1401,9 @@ game/fn_80092000.c:
 game/StrokePlayLevelState.c:
 	.text       start:0x80093D60 end:0x80094AD0
 
+game/fn_80094AD0.c:
+	.text       start:0x80094AD0 end:0x80094BD0
+
 game/StateByte8029C142Cluster.c:
 	.text       start:0x80094BD0 end:0x80094BFC
 

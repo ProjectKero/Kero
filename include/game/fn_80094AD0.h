@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80094AD0(s32 arg);
+s32 fn_80094AD0(s32 kind);
 
 #endif
