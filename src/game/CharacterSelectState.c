@@ -51,7 +51,7 @@ extern const f32 lbl_8029E54C; /* 1.0 */
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-extern CharacterSelectPhaseFn lbl_8029BD58[2]; /* real 2-entry phase-handler table: [0]=CharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=CharacterSelectConfirmPhase (the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling CharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
+extern CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2]; /* real 2-entry phase-handler table: [0]=CharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=CharacterSelectConfirmPhase (the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling CharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
 /* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
 extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
 extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
@@ -79,7 +79,7 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
  * @note Size: 0x110
  * @note Match: 100.00% (fuzzy)
  *
- * lbl_8029BD58 phase-handler table entry 1 - runs once
+ * g_characterSelectPhaseHandlers phase-handler table entry 1 - runs once
  * CharacterSelectPickPhase (entry 0, below) confirms a pick and returns
  * 1. Real behavior: the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType
  * ScreenFadeOverlay non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER)
@@ -93,7 +93,7 @@ extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
  * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`) and leaves this whole state entirely via
  * MainLoop's own pending-transition mechanism - NOT via this handler's own
  * return value, which always stays -1 (this phase never advances
- * lbl_8029BD58's own index again). This is the exact GAME_STATE_LOGO
+ * g_characterSelectPhaseHandlers's own index again). This is the exact GAME_STATE_LOGO
  * transition site include/game/UpdateVsSetupWizard.h's own top comment
  * already found via an exhaustive scan and flagged as consistent-with but
  * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
@@ -127,7 +127,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * @note Size: 0x620
  * @note Match: 82.46% (fuzzy)
  *
- * lbl_8029BD58 phase-handler table entry 0 - the real main character-select
+ * g_characterSelectPhaseHandlers phase-handler table entry 0 - the real main character-select
  * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
  * a rotating 3D carousel (the earlier "carousel" naming for this whole
  * state was based only on the unrelated highlightPulsePhase field - see
@@ -183,7 +183,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * `[0x94]/[0x95]` get a RANDOM (not selection-derived) pair from
  * `lbl_80169560` (meaning beyond "a distinct byte pair" unconfirmed), a
  * save-slot byte (`+0x41`) is cleared, a confirm sound (0x179) plays, and
- * the function returns 1 - advancing lbl_8029BD58's own phase index to
+ * the function returns 1 - advancing g_characterSelectPhaseHandlers's own phase index to
  * CharacterSelectConfirmPhase.
  *
  * If NOT confirming: `heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)`
@@ -514,7 +514,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
          * directly for PAD_BUTTON_X (help overlay) and the synthesized-
          * stick-or-dpad left/right move bits. CharacterSelectConfirmPhase
          * (phase 1) ignores both trg and held entirely. */
-        newPhase = lbl_8029BD58[state->phase](state, input, heldOr, 0.033333335f);
+        newPhase = g_characterSelectPhaseHandlers[state->phase](state, input, heldOr, 0.033333335f);
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
             state->phase = (u8) newPhase;
@@ -626,3 +626,9 @@ void ExitCharacterSelectState(void) {
     Z_Free(g_selectScreenState.characterSelect);
     g_selectScreenState.characterSelect = NULL;
 }
+
+/* Defined after its user, which loads it as retail does. */
+CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
+    CharacterSelectPickPhase,
+    CharacterSelectConfirmPhase,
+};

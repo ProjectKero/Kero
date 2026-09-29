@@ -31,7 +31,7 @@ typedef struct CharacterSelectSlot {
  * Only fields touched by Init/Update/Exit are named here; most of the
  * 0x230 bytes remain unconfirmed padding. */
 typedef struct CharacterSelectState {
-    u8 phase;      /* 0x00: dispatch index into the real 2-entry phase-handler table lbl_8029BD58 (CharacterSelectPickPhase = phase 0, the main selection screen; CharacterSelectConfirmPhase = phase 1, the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate - both landed 2026-09-05, see their own comments) */
+    u8 phase;      /* 0x00: dispatch index into the real 2-entry phase-handler table g_characterSelectPhaseHandlers (CharacterSelectPickPhase = phase 0, the main selection screen; CharacterSelectConfirmPhase = phase 1, the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate - both landed 2026-09-05, see their own comments) */
     u8 prevPhase;  /* 0x01: previous phase, latched whenever phase changes */
     u8 unk2;       /* 0x02: "first tick since a phase change" flag, cleared alongside phase/prevPhase on a phase change - each phase handler uses it to gate its own once-per-phase-entry setup (CharacterSelectPickPhase: allocate+configure the name/portrait widget; CharacterSelectConfirmPhase: kick off the shared ScreenFadeOverlay non-visual completion timer) */
     u8 pad3[8 - 3]; /* 0x03: unconfirmed */
@@ -72,7 +72,7 @@ void InitCharacterSelectState(void);
 void UpdateCharacterSelectState(s32 elapsedFrames);
 void ExitCharacterSelectState(void);
 
-/* lbl_8029BD58's own 2-entry phase-handler table - see each function's own
+/* g_characterSelectPhaseHandlers's own 2-entry phase-handler table - see each function's own
  * comment (in game/CharacterSelectState.c) for the full behavior writeup.
  * Both share the CharacterSelectPhaseFn signature (state, trg-OR, held-OR,
  * dt) that game/CharacterSelectState.c's own typedef already documents. */

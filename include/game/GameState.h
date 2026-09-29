@@ -242,7 +242,7 @@ typedef enum GameStateIndex {
                                        * blob) and a completely different state-machine mechanism -
                                        * this screen dispatches every per-catch-up-tick pad update
                                        * through a real, tiny 2-entry function-pointer table
-                                       * (`lbl_8029BD58`: [0]=CharacterSelectPickPhase, the
+                                       * (`g_characterSelectPhaseHandlers`: [0]=CharacterSelectPickPhase, the
                                        * main flat 5-entry selection cursor (NOT a rotating
                                        * carousel - see that function's own comment), 0x620 bytes;
                                        * [1]=CharacterSelectConfirmPhase, the shared loading-

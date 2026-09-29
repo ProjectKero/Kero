@@ -265,7 +265,7 @@
        GetLanguage -> lbl_8016977C[lang][idx] -> SetWidgetRecordText
        pattern exists in CharacterSelectPickPhase (0x80084370, size 0x620, 3 sites at
        .text:0x84418/0x84558/0x8466c). Its own caller table IS
-       lbl_8029BD58 (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler
+       g_characterSelectPhaseHandlers (GAME_STATE_CHARACTER_SELECT's own 2-entry phase-handler
        table, a completely different dispatch mechanism from this file's own
        course-select sWorldHubSubsteps table - not one of the sweep files'
        not-yet-typed dispatch tables as originally guessed here).
