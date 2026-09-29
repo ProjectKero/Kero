@@ -776,6 +776,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80008E08.c"),
             Object(Matching, "game/AimPlayerAtTarget.c"),
             Object(NonMatching, "game/SpawnLevelPlayer.c"),  # register numbering only
+            Object(NonMatching, "game/fn_8000942C.c"),
             Object(NonMatching, "game/ApplyChampionAimInput.c"),
             Object(NonMatching, "game/UpdateChampionAimPhase.c"),  # fn_8000AC44 (0x8000AC44-0x8000B678, size 0xA34): lbl_80164760+0x14's own state 1 - Champion mode's real "AIM" phase, the state that resets the throw-power meter to 0.0 (g_levelData+0x468) and fades the meter widget in via the already-landed SetSlotModeFlag before the player steers a paired-single tilt-blended aim reticle (hand-transcribed ps_madds0/ps_add/ps_sub, m2c can't decode) and presses a button to advance to state 2 (fn_8000AB0C) - see include/game/GameState.h's own GAME_STATE_ATTRACT_MODE enum comment for the full power-bar mechanic writeup. First-time decompile via m2c + full ground-truth disasm cross-check. See file's own top comment.
             Object(NonMatching, "game/ChampionLevelState.c"),
