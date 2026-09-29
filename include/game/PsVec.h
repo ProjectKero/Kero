@@ -442,6 +442,40 @@ PSVEC_INLINE void ScaleColor(register GXColor *dst, register GXColor *src, regis
 #endif
 }
 
+/* dst = a + (b - a) * t per channel, through GQR2 (u8 loads and saturating u8
+ * stores). The multiply is a full ps_madd, so `t` is applied to both halves
+ * of each pair. */
+PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register GXColor *b, register f32 t) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 lo;
+    register f32 hi;
+
+    asm {
+        psq_l    lo, 0(a), 0, 2
+        psq_l    hi, 0(b), 0, 2
+        ps_sub   hi, hi, lo
+        ps_madd  lo, hi, t, lo
+        psq_st   lo, 0(dst), 0, 2
+        psq_l    lo, 2(a), 0, 2
+        psq_l    hi, 2(b), 0, 2
+        ps_sub   hi, hi, lo
+        ps_madd  lo, hi, t, lo
+        psq_st   lo, 2(dst), 0, 2
+    }
+#else // clang-format on
+    u8 *in = (u8 *) a;
+    u8 *to = (u8 *) b;
+    u8 *out = (u8 *) dst;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        f32 v = in[i] + (to[i] - in[i]) * t;
+
+        out[i] = v <= 0.0f ? 0 : v >= 255.0f ? 255 : (u8) v;
+    }
+#endif
+}
+
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} */
 
 /* dst[0..3] = color[0..3] * 255 as u8, through GQR2 (set up for u8 stores

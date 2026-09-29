@@ -39,8 +39,8 @@ void fn_8008C890(Actor *actor, CollisionNode *parent, Vec *offset) {
     actor->flags &= 0xDFFFFFBF;
     extra = (ActorTimedSequenceExtraData *) actor->extraData;
     extra->parent = parent;
-    extra->unk78 = 0;
-    extra->unk7C = kSpawnChildTimerZero;
+    extra->index = 0;
+    extra->timer = kSpawnChildTimerZero;
     extra->parent = parent;
     extra->offset = *offset;
     if (parent != NULL) {
