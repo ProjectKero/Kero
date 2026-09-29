@@ -1677,7 +1677,7 @@ void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardFourValues3(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80088098(argStack[-4], argStack[-3], argStack[-2], argStack[-1]);
+    fn_80088098((CollisionNode *) argStack[-4], (CollisionNode *) argStack[-3], (CollisionNode *) argStack[-2], (CollisionNode *) argStack[-1]);
 }
 
 /* real body not yet ported */

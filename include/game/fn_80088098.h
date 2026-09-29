@@ -1,8 +1,9 @@
-#ifndef _GAME_FN_80088098
-#define _GAME_FN_80088098
+#ifndef GAME_FN_80088098
+#define GAME_FN_80088098
 
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 
-void fn_80088098(s32 a, s32 b, s32 c, s32 d);
+void fn_80088098(CollisionNode *a, CollisionNode *b, CollisionNode *c, CollisionNode *d);
 
 #endif
