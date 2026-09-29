@@ -81,6 +81,19 @@ typedef struct MotionKeyframes {
     s16 table1[6];       /* 0x36: the keys' texture ids */
 } MotionKeyframes;
 
+/* The block of a follow motion (kind 29) at MotionNodeState + 0x10: places
+ * the node at its parent plus an offset, and ends it by callback or timer. */
+typedef struct MotionFollow {
+    u8 status;       /* 0x00: 0 idle, 1 waits for canFinish, 2 and 3 count up to limit */
+    u8 pad01[3];
+    f32 elapsed;     /* 0x04 */
+    f32 limit;       /* 0x08 */
+    void (*onLimit)(CollisionNode *, void *); /* 0x0C: called when the limit is reached */
+    s32 (*canFinish)(CollisionNode *, void *); /* 0x10: status 1 releases the node when this returns nonzero */
+    u8 pad14[4];
+    Vec offset;      /* 0x18: from the parent's position */
+} MotionFollow;
+
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.
  * Every kind but the first few runs on the shared timer (time/duration). */
@@ -149,6 +162,7 @@ typedef struct MotionNodeState {
         MotionFade fade;     /* kind 27 */
         MotionFrames frames; /* kind 18 */
         MotionKeyframes keys; /* kind 17 */
+        MotionFollow follow;  /* kind 29 */
         struct {             /* kind 21 */
             u16 *frames;     /* 0x10: four frame numbers, or NULL */
             u8 running;      /* 0x14: 1 while the matrices are updated */
@@ -197,7 +211,7 @@ void fn_80032AC0(CollisionNode *node, MotionNodeState *state, f32 dt);
 void UpdateMatrixSpinMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void UpdateTreeScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void UpdateFadeMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_800876C4(CollisionNode *node, MotionNodeState *state, f32 dt);
+void UpdateFollowMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void InvokeOptionalFieldCallback(CollisionNode *node, MotionNodeState *state);
 
 #endif

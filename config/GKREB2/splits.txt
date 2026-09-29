@@ -1188,6 +1188,9 @@ game/fn_800869F8.c:
 game/SetActorExtraDataFloats0x1C0x200x24.c:
 	.text       start:0x8008748C end:0x800874A8
 
+game/UpdateFollowMotion.c:
+	.text       start:0x800876C4 end:0x80087844
+
 game/InitActorSubStateType3.c:
 	.text       start:0x80087844 end:0x8008787C
 	.sdata2     start:0x8029E608 end:0x8029E610

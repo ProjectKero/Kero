@@ -434,7 +434,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         UpdateFadeMotion(node, state, scene->frameDt);
         break;
     case 29:
-        fn_800876C4(node, state, scene->frameDt);
+        UpdateFollowMotion(node, state, scene->frameDt);
         break;
     case 30: {
         f32 dt = scene->frameDt;
