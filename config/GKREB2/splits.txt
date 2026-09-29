@@ -685,6 +685,9 @@ game/fn_8004D4B8.c:
 game/FinishHitReaction.c:
 	.text       start:0x8004D908 end:0x8004D9A8
 
+game/fn_8004D9A8.c:
+	.text       start:0x8004D9A8 end:0x8004DB48
+
 game/ResetLevelExitGlobalsGroupB.c:
 	.text       start:0x8004DB48 end:0x8004DB6C
 
