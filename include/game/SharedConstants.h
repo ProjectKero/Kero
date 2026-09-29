@@ -30,6 +30,10 @@ extern const f32 lbl_8029D014;
 extern const f32 lbl_8029D858;
 extern const f32 lbl_8029D85C;
 extern const f32 kFrogGlowAlphaScale255; /* 255.0f: alpha scale for the Picwick screen's translucent quads */
+/* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
+ * UpdateStrokePlayDialogPhase) */
+extern const f32 lbl_8029E8B8;
+extern const f32 lbl_8029E8BC;
 extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */

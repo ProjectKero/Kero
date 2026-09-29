@@ -163,7 +163,7 @@
 #include "game/sweep_data/fn_8008EEF4.h"
 #include "game/sweep_data/fn_8008FE64.h"
 #include "game/sweep_data/fn_800901FC.h"
-#include "game/sweep_data/fn_80090420.h"
+#include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/sweep_data/fn_80091080.h"
 #include "game/sweep_data/fn_80091460.h"
 #include "game/sweep_data/fn_80091E3C.h"

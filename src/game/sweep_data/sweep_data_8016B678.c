@@ -60,7 +60,7 @@
 #include "game/sweep_data/fn_8008EEF4.h"
 #include "game/sweep_data/fn_8008FE64.h"
 #include "game/sweep_data/fn_800901FC.h"
-#include "game/sweep_data/fn_80090420.h"
+#include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/sweep_data/fn_80091080.h"
 #include "game/sweep_data/fn_80091460.h"
 #include "game/sweep_data/fn_80091E3C.h"
@@ -2088,7 +2088,7 @@ struct {
     (void*)((u8*)fn_80091E3C),
     (void*)((u8*)fn_80091460),
     (void*)((u8*)fn_80091080),
-    (void*)((u8*)fn_80090420),
+    (void*)((u8*)UpdateStrokePlayDialogPhase),
     (void*)((u8*)fn_800901FC),
     (void*)((u8*)fn_80093C88),
     (void*)((u8*)TryClaimFlaggedSlot),
