@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CollisionNode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/fn_8008CA48.h"
@@ -6,7 +7,7 @@
 /**
  * @note Address: 0x8008CA48
  * @note Size: 0x68
- * @note Match: 90.38% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Appends a per-slot record into `a`'s own extraData substruct (index
  * from a running u8 counter at extraData+0x20, incremented at the
@@ -23,9 +24,9 @@
 void fn_8008CA48(s32 a, s32 b, s32 c, s32 d) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
 
-    *(s32 *) (extraData + extraData[0x20] * 4 + 0x24) = b;
+    ((s32 *) (extraData + 0x24))[extraData[0x20]] = b;
     extraData[extraData[0x20] + 0x64] = (u8) c;
-    *(s32 *) (extraData + extraData[0x20] * 4 + 0x44) = d;
+    ((s32 *) (extraData + 0x44))[extraData[0x20]] = d;
 
     if (extraData[0x20] != 0) {
         extraData[extraData[0x20] + 0x64] = (u8) (c + extraData[extraData[0x20] + 0x63]);
@@ -38,14 +39,10 @@ void fn_8008CA48(s32 a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x8008CAB0
  * @note Size: 0x6C
- * @note Match: 60.52% (fuzzy) - NOT chased further. Real logic 100% confirmed.
- *       Retail uses 'li r4, 0x40' before stack frame, 'rlwimi' for byte merge,
- *       complex register sequence (r0=r30+0x10 flags, r4=2, r31=base+0x74).
- *       MWCC register allocation produces different instruction sequence.
+ * @note Match: 100% (fuzzy)
  *
  * Calls InitCtxSubtypeAndAllocExtraData(arg0, 0x40), then ORs bits 0x20000040 into arg0's
- * own +0x10 flags word, merges 2 into the low 6 bits of arg0's own
- * +0x1B byte, calls AllocChildActorWithShapeRecordBuffer(arg0) and
+ * own +0x10 flags word, sets its draw kind (the low 6 bits of +0x1B) to 2, calls AllocChildActorWithShapeRecordBuffer(arg0) and
  * caches its result into arg0's own +0x74 substruct's own +0x84
  * field, and returns arg0. Real struct/field names and function name
  * unconfirmed; no caller found yet.
@@ -64,12 +61,13 @@ void fn_8008CA48(s32 a, s32 b, s32 c, s32 d) {
  * fake 2nd argument).
  */
 void *fn_8008CAB0(void *arg0) {
+    CollisionNode *node = (CollisionNode *) arg0;
     void *sub;
 
     InitCtxSubtypeAndAllocExtraData(arg0, 0x40);
-    sub = *(void **) ((u8 *) arg0 + 0x74);
+    sub = node->extraData;
+    node->flags |= 0x20000040;
+    node->drawKind = 2;
     *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer((s32) arg0);
-    *(s32 *) ((u8 *) arg0 + 0x10) |= 0x20000040;
-    *(u8 *) ((u8 *) arg0 + 0x1B) = (*(u8 *) ((u8 *) arg0 + 0x1B) & ~0x3F) | 2;
     return arg0;
 }
