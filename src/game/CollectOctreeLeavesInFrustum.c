@@ -16,6 +16,27 @@
 extern const f32 kFltMax;
 extern const f32 kNegFltMax;
 
+/* Classifies the 8 box corners against the view's 6 planes: 1 if all are
+ * inside, -1 if all are outside one plane, else 0. */
+static inline s32 ClassifyCornersInFrustum(SceneView *view, Vec *corners) {
+    s32 anyOutside = 0;
+    s32 allOutside = 0x3F;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        s32 code = ComputePointPlaneOutcode(&corners[i].x, 6, view->planes);
+
+        allOutside &= code;
+        anyOutside |= code;
+    }
+    if (anyOutside == 0) {
+        return 1;
+    } else if (allOutside != 0) {
+        return -1;
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x800A76FC
  * @note Size: 0x274
@@ -26,19 +47,12 @@ extern const f32 kNegFltMax;
  * recurses into its children. Outside: nothing. Returns the OR of the
  * collected leaves' masks.
  *
- * NonMatching: retail assigns allOutside and the corner pointer the other
- * way round.
+ * NonMatching: register numbering only.
  */
 u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode **listHead) {
     Vec corners[8];
-    s32 anyOutside;
-    s32 i;
-    s32 allOutside;
-    s32 side;
     u64 mask;
 
-    anyOutside = 0;
-    allOutside = 0x3F;
     corners[0].x = node->min.x;
     corners[0].y = node->max.y;
     corners[0].z = node->max.z;
@@ -63,21 +77,7 @@ u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode *
     corners[7].x = node->min.x;
     corners[7].y = node->min.y;
     corners[7].z = node->min.z;
-    for (i = 0; i < 8; i++) {
-        s32 code = ComputePointPlaneOutcode(&corners[i].x, 6, view->planes);
-
-        allOutside &= code;
-        anyOutside |= code;
-    }
-    if (anyOutside == 0) {
-        side = 1;
-    } else if (allOutside != 0) {
-        side = -1;
-    } else {
-        side = 0;
-    }
-
-    switch (side) {
+    switch (ClassifyCornersInFrustum(view, corners)) {
     case 1:
         return CollectLeafNodesRecursive(node, listHead);
     case 0:
