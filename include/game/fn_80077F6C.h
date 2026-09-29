@@ -1,8 +1,12 @@
-#ifndef _GAME_FN_80077F6C
-#define _GAME_FN_80077F6C
+#ifndef GAME_FN_80077F6C
+#define GAME_FN_80077F6C
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
+#include "game/ActorType51ExtraData.h"
+#include "game/CollisionNode.h"
 
-s32 fn_80077F6C(s32 a, s32 b, void *tmpl, Vec *pos);
+Actor *fn_80077F6C(CollisionNode *parent, Actor *actor, Actor51Template *tmpl, Vec *pos);
 
 #endif

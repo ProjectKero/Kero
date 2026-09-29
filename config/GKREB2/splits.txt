@@ -1216,6 +1216,9 @@ game/ApplyOwnerAlphaToDrawList.c:
 game/LinkAlphaFollower.c:
 	.text       start:0x80077EBC end:0x80077F6C
 
+game/fn_80077F6C.c:
+	.text       start:0x80077F6C end:0x80078114
+
 game/ClassifySlotHeight.c:
 	.text       start:0x800785E4 end:0x80078628
 

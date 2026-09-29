@@ -2007,8 +2007,8 @@ void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    record->result = fn_80077F6C(argStack[-6], argStack[-5],
-                                  ResolveRelOffsetEntry(record->ownerPtr, argStack[-4]), &pos);
+    record->result = (s32) fn_80077F6C((CollisionNode *) argStack[-6], (Actor *) argStack[-5],
+                                  (Actor51Template *) ResolveRelOffsetEntry(record->ownerPtr, argStack[-4]), &pos);
 }
 
 /**
