@@ -2052,3 +2052,14 @@ void InitFrontEndState(void) {
     ConfigurePadRepeatState(1, 0xF, 0xA, 5);
     g_frameTimeNeedsReset = 1;
 }
+
+/* This unit's own constant pool (.sdata2 0x8029CBC8-0x8029CC20): the pool
+ * entries DrawLanguageSelectMenu reads by name, defined here so an all-source
+ * build links. Declared extern above so every function compiles against the
+ * declaration. */
+const f32 g_menuCursorScaleMax = 1.0f;
+const f32 lbl_8029CBE8 = 255.0f;
+const f32 lbl_8029CBEC = 128.0f;
+const f32 lbl_8029CBF0 = 127.0f;
+const f32 lbl_8029CBF4 = 320.0f;
+const f32 lbl_8029CBF8 = 400.0f;
