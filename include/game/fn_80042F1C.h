@@ -1,8 +1,9 @@
-#ifndef _GAME_FN_80042F1C
-#define _GAME_FN_80042F1C
+#ifndef GAME_FN_80042F1C
+#define GAME_FN_80042F1C
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_80042F1C(s32 a, void *b);
+Actor *fn_80042F1C(Actor *owner, s32 *handles);
 
 #endif

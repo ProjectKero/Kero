@@ -1266,6 +1266,7 @@ config.libs = [
             Object(Matching, "game/CompareSweepContacts.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
+            Object(NonMatching, "game/fn_80042F1C.c"),
             Object(NonMatching, "game/fn_800431C0.c"),
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),
             Object(NonMatching, "game/RenderSlotPose.c"),
