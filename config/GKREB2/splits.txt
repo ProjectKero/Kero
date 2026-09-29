@@ -1070,6 +1070,9 @@ game/ResetTimedEventLog.c:
 game/sweep/sweep_800776DC.c:
 	.text       start:0x800776DC end:0x800776E8
 
+game/ApplyOwnerAlphaToDrawList.c:
+	.text       start:0x80077AB8 end:0x80077B4C
+
 game/ClassifySlotHeight.c:
 	.text       start:0x800785E4 end:0x80078628
 
