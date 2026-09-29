@@ -16,11 +16,13 @@ reports it through OSReport (SRR0 is the trapped function's address),
 which Dolphin writes to its log.
 
 --disc DIR writes the trapped game as an extracted disc Dolphin can boot
-(`Dolphin -e DIR/sys/main.dol`): DIR/sys holds copies of the retail disc's
-system files with our DOL as main.dol, and DIR/files hard-links the retail
-files (created once; removing a link never touches orig/). Boot this rather
+(`Dolphin -e DIR/sys/main.dol`): copies of the retail disc's files, with
+our DOL as sys/main.dol. Copies, not hard links: orig/ denies deletion,
+and a hard link would carry that ACL. Boot this rather
 than the loose ELF: without the apploader, Dolphin never loads the disc's
 file table, so every file lookup after the first screen fails.
+--short-movies N (with --disc) cuts every THP movie to N frames so runs
+skip the cutscenes (tools/shrink_thp.py).
 --list prints the trapped functions instead of writing anything.
 --also NAME traps a decompiled function too; trapping one that surely runs
 (e.g. MainLoop) checks that a hit really shows up in the log.
@@ -35,6 +37,7 @@ import sys
 
 sys.path.insert(0, 'tools')
 from elfutil import read_elf_sections  # noqa: E402
+import shrink_thp  # noqa: E402
 
 TRAP = struct.pack('>I', 0x7FE00008)
 
@@ -79,8 +82,11 @@ def patch(elf, funcs):
     return bytes(data)
 
 
-def make_disc(disc_dir, orig_dir='orig/GKREB2'):
-    """Lays out an extracted disc in disc_dir from the retail one, once."""
+def make_disc(disc_dir, short_movies=0, orig_dir='orig/GKREB2'):
+    """Lays out an extracted disc in disc_dir from the retail one, copying
+    each file once; with short_movies, every .thp holds only that many
+    frames. Copies, not hard links: a link shares the original's ACL, and
+    orig/ denies deletion, so a linked disc could never be cleaned up."""
     sys_dir = os.path.join(disc_dir, 'sys')
     os.makedirs(sys_dir, exist_ok=True)
     for name in os.listdir(os.path.join(orig_dir, 'sys')):
@@ -91,8 +97,17 @@ def make_disc(disc_dir, orig_dir='orig/GKREB2'):
         dest = os.path.join(disc_dir, 'files', os.path.relpath(root, files))
         os.makedirs(dest, exist_ok=True)
         for name in names:
-            if not os.path.exists(os.path.join(dest, name)):
-                os.link(os.path.join(root, name), os.path.join(dest, name))
+            src, dst = os.path.join(root, name), os.path.join(dest, name)
+            if name.lower().endswith('.thp'):
+                with open(src, 'rb') as f:
+                    movie = f.read()
+                if short_movies:
+                    movie = shrink_thp.shrink(movie, short_movies)
+                if not os.path.exists(dst) or os.path.getsize(dst) != len(movie):
+                    with open(dst, 'wb') as f:
+                        f.write(movie)
+            elif not os.path.exists(dst):
+                shutil.copyfile(src, dst)
 
 
 def main():
@@ -101,6 +116,8 @@ def main():
     ap.add_argument('--map', help='linker map (default: <elf>.MAP)')
     ap.add_argument('--out', default='build_nm/GKREB2/main_trapped.elf')
     ap.add_argument('--disc', help='also write the trapped game as a bootable extracted disc here')
+    ap.add_argument('--short-movies', type=int, default=0, metavar='FRAMES',
+                    help='with --disc, cut every THP movie to this many frames')
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--also', action='append', default=[], metavar='NAME')
     args = ap.parse_args()
@@ -116,7 +133,7 @@ def main():
         f.write(patch(elf, funcs))
     print(f'trapped {len(funcs)} functions ({sum(s for _, s, _ in funcs)} bytes) -> {args.out}')
     if args.disc:
-        make_disc(args.disc)
+        make_disc(args.disc, args.short_movies)
         dol = os.path.join(args.disc, 'sys', 'main.dol')
         subprocess.run([os.path.abspath('build/tools/dtk.exe'), 'elf2dol', args.out, dol], check=True)
         print(f'boot {dol}')
