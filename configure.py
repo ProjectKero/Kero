@@ -1283,6 +1283,7 @@ config.libs = [
         "objects": [
             Object(NonMatching, "game/UpdateSceneViewPathFollow.c"),
             Object(NonMatching, "game/AppendActorExtraDataFields.c"),  # Also lands fn_80049DC0 (0x80049DC0, size 0x88, address-contiguous right after) - previously unclaimed: appends b into a 0xc-stride Vec3 array and c into a 4-stride float array (accumulate-or-set based on a flag byte), then increments the shared counter. 7/34-instruction residual (D-form-vs-indexed-addressing tiebreak) - flipped this whole file to NonMatching for that one function; the other 2 functions individually re-verified TRUE 0 diff, unaffected.
+            Object(NonMatching, "game/fn_8004A284.c"),
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),
             Object(NonMatching, "game/fn_8004ADBC.c"),  # fn_8004ADBC: first-time decompile. Real 18-state sub-state dispatcher (jumptable_80168840, game/sweep_data/sweep_data_80167448.c) - 3 states (3/4/9) use a hand-transcribed 3-iteration paired-single rsqrt idiom m2c can't decode. NonMatching first pass, not chased to byte parity given size - see file's own comment for the full behavior writeup and known residuals (fn_800CB8D8's real signature/arity is unconfirmed, still an auto blob itself).
