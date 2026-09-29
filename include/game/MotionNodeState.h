@@ -1,0 +1,124 @@
+#ifndef GAME_MOTIONNODESTATE_H
+#define GAME_MOTIONNODESTATE_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/CollisionNode.h"
+#include "game/CurveKey.h"
+
+/* MotionNodeState::target of a node that moves the scene's active camera
+ * instead of a node. */
+#define MOTION_TARGET_VIEW ((void *) -1)
+
+/* MotionNodeState::flags */
+#define MOTION_FLAG_DONE 0x2000  /* the timer ran out (a looping motion never sets it) */
+#define MOTION_FLAG_LOCAL 0x4000 /* target is a LocalMotionTarget, not a node */
+#define MOTION_FLAG_LOOP 0x8000  /* the timer runs on and ping-pongs, up to twice the duration */
+
+/* What a MOTION_FLAG_LOCAL motion drives, in place of a node. */
+typedef struct LocalMotionTarget {
+    s32 kind;        /* 0x00: 1 has a position, 3 a direction, 2 neither */
+    u8 pad04[0xC];
+    Vec position;    /* 0x10 */
+    Vec direction;   /* 0x1C */
+} LocalMotionTarget;
+
+/* A texture-matrix entry: a 2x2 rotation the node's motion turns. */
+typedef struct UvAnimEntry {
+    u8 pad00[0x18];
+    f32 m[4];        /* 0x18 */
+} UvAnimEntry;       /* size 0x28 */
+
+typedef struct UvAnimTarget {
+    u8 pad00[0x20];
+    UvAnimEntry *entries; /* 0x20 */
+} UvAnimTarget;
+
+/* A node's extraData when its treeState is 8 (a scripted motion): what the
+ * motion drives, which kind of motion it is, and that kind's own data.
+ * Every kind but the first few runs on the shared timer (time/duration). */
+typedef struct MotionNodeState {
+    void *target;    /* 0x00: the CollisionNode it moves, MOTION_TARGET_VIEW, or a LocalMotionTarget */
+    u8 kind;         /* 0x04: 0 tracks, 3 field of view, 4 sway, 5 slide, 6 turn, 8 snap to a
+                      * triangle, 9/11 place from the parent, 14 curve, 19 next entry, 22 spin,
+                      * 30 texture rotation; the rest go to their own updaters */
+    u8 easing;       /* 0x05: 0 linear, 1 smoothstep, 2 ease out, 3 ease in (ping-pongs at 0 and 1) */
+    u16 flags;       /* 0x06: MOTION_FLAG_* */
+    f32 time;        /* 0x08: seconds */
+    f32 duration;    /* 0x0C: seconds */
+    union {
+        MotionTracks tracks; /* 0x10: kind 0 */
+        struct {             /* kind 3 */
+            u32 startTick;   /* 0x10: 4800 ticks a second */
+            f32 from;        /* 0x14 */
+            u32 endTick;     /* 0x18 */
+            f32 to;          /* 0x1C */
+        } fov;
+        struct {             /* kind 4 */
+            f32 base;        /* 0x10 */
+            f32 phase;       /* 0x14 */
+            f32 rate;        /* 0x18 */
+            f32 amplitude;   /* 0x1C */
+            f32 offset;      /* 0x20 */
+        } sway;
+        struct {             /* kind 5 */
+            Vec from;        /* 0x10 */
+            u8 pad1C[4];
+            Vec to;          /* 0x20 */
+            u8 pad2C[0x24];
+            Vec current;     /* 0x50: where the last step left it */
+        } slide;
+        struct {             /* kind 6 */
+            u8 pad10[0x20];
+            Quaternion from; /* 0x30 */
+            Quaternion to;   /* 0x40 */
+            u8 pad50[0x10];
+            Quaternion last; /* 0x60: where the last step left it */
+        } turn;
+        struct {             /* kind 22 */
+            Vec axis;        /* 0x10 */
+            f32 angle;       /* 0x1C: the full turn, radians */
+        } spin;
+        struct {             /* kind 8 */
+            s32 vertices[3]; /* 0x10: the parent's vertices the node sits between */
+        } snap;
+        struct {             /* kinds 9 and 11 */
+            u8 pad10[8];
+            Vec point;       /* 0x18 */
+            Vec direction;   /* 0x24 */
+            u8 pad30[0xC];
+            Vec localDirection; /* 0x3C */
+        } place;
+        CurveChannel curve;  /* 0x10: kind 14 */
+        struct {             /* kind 19 */
+            u8 pad10[0x18];
+            u8 index;        /* 0x28: the entry that runs next */
+            u8 count;        /* 0x29 */
+            s16 repeatsLeft; /* 0x2A */
+            u8 pad2C[0x44];
+            f32 durations[1]; /* 0x70, indexed */
+        } sequence;
+        struct {             /* kind 30 */
+            UvAnimTarget *texture; /* 0x10 */
+            s32 entry;       /* 0x14 */
+            f32 m[4];        /* 0x18: the rotation to start from */
+            f32 angle;       /* 0x28 */
+            f32 rate;        /* 0x2C */
+        } uv;
+    } u;
+} MotionNodeState;
+
+/* The updaters of the kinds UpdateMotionNode forwards. */
+void fn_800321B0(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80031FD0(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80031CB4(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80032DE4(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80032CA0(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80032AC0(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80055010(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80031B24(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_80032840(CollisionNode *node, MotionNodeState *state, f32 dt);
+void fn_800876C4(CollisionNode *node, MotionNodeState *state, f32 dt);
+void InvokeOptionalFieldCallback(CollisionNode *node, MotionNodeState *state);
+
+#endif

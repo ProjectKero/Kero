@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MotionNodeState.h"
 
 typedef void (*Callback)(void *);
 
@@ -9,8 +10,8 @@ typedef void (*Callback)(void *);
  *
  * Invokes `b+0x10`'s own +0x24 function-pointer field (if set) with
  * `*a` as its sole argument - a generic "call this object's registered
- * callback, if any" pattern. Real struct/field names unconfirmed; no
- * caller found yet.
+ * callback, if any" pattern. Real struct/field names unconfirmed; its only
+ * caller is UpdateMotionNode (kind 26).
  *
  * NonMatching, 12/56 raw diffs, all confined to one thing: MWCC folds
  * `b+0x10` then `+0x24` into a single `lwz r12,0x34(r4)` (constant-
@@ -27,7 +28,7 @@ typedef void (*Callback)(void *);
  * not just an under-tested one. Logic/operands otherwise fully
  * confirmed correct via disasm.
  */
-void InvokeOptionalFieldCallback(void *a, void *b) {
+void InvokeOptionalFieldCallback(CollisionNode *a, MotionNodeState *b) {
     u8 *base = (u8 *) b + 0x10;
     Callback func = *(Callback *) (base + 0x24);
 

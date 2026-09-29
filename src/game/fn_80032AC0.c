@@ -3,13 +3,14 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/AlignedMtx44.h"
+#include "game/MotionNodeState.h"
 
 /**
  * @note Address: 0x80032AC0
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Sole real caller (fn_8002F8D8, still unclaimed - a large
+ * Sole real caller (UpdateMotionNode, still unclaimed - a large
  * opcode-dispatch-shaped function) sits in a run of near-identical
  * 3-instruction case bodies (each: `lfs f1, 4(caseData)`; `bl` one of
  * fn_80032DE4/fn_80032CA0/ this function, passing a fixed actor pointer and a
@@ -21,7 +22,7 @@
  * previously uncalled from any landed function). Real struct/field names,
  * function name, and the opcode this belongs to are unconfirmed.
  */
-void fn_80032AC0(void *arg0, void *arg1, f32 farg0) {
+void fn_80032AC0(CollisionNode *arg0, MotionNodeState *arg1, f32 farg0) {
     AlignedMtx44 mtx;
     void *vectors;
 

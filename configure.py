@@ -665,7 +665,6 @@ config.libs = [
             Object(NonMatching, "game/UpdateRenderSlotNode.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_80167448_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80168768.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -1193,6 +1192,9 @@ config.libs = [
             Object(NonMatching, "game/AppendActorHistoryEntry.c"),  # fn_8002F544 (0x8002F544, size 0x44): first-time decompile of a previously fully-unclaimed gap. Real argument order (void *actor, a, b, f32 c) confirmed via m2c/disasm - declared with wider caller-side types (u16 a, s32 b, not the callee's own narrower s16/s8 storage) since every confirmed call site's real disasm has no sign-extension instruction; see include/game/AppendActorHistoryEntry.h's own comment for why the narrower types regressed a caller from TRUE 100%. Writes a 3-parallel-array circular log entry into actor+0x74's own +0x10 sub-block. NonMatching, 6/17 real word diffs - a confirmed register/instruction-selection tie on the 2 writes sharing a re-read counter field, same class this project's own ShowSaveScreenMessage.c documents. All 4 call sites (game/fn_8004C3F4.c, game/fn_80035650.c, game/ActorEventHandlers_8002C040.c) re-audited against this real signature and fixed - see include/game/AppendActorHistoryEntry.h.
             Object(Matching, "game/ReleaseActorPoolNode.c"),
             Object(NonMatching, "game/AllocChildActorWithShapeRecordBuffer.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x2B0). AllocActor(8, ctx, -1)-based child-actor factory; see file's own doc comment for the confirmed single-argument signature (r4 is a genuine dead trailing arg some callers pass, never read).
+            Object(NonMatching, "game/UpdateMotionNode.c"),
+            Object(Matching, "game/GameStates_5.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_80167448_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/fn_80032148.c"),
             Object(NonMatching, "game/sweep/sweep_80032930.c"),  # fn_80032930: generic event-callback registrar (obj, slotId, callback-fn-ptr) - confirms the calling convention guessed from its two callers. Not yet byte-exact.
             Object(Matching, "game/ConfigureActorSubStateEffect.c"),

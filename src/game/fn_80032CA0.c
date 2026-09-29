@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MotionNodeState.h"
 #include "game/SharedConstants.h"
 
 
@@ -8,7 +9,7 @@
  * @note Match: 25.2% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Sole real
- * caller (fn_8002F8D8, still unclaimed - a large opcode-dispatch-shaped
+ * caller (UpdateMotionNode, still unclaimed - a large opcode-dispatch-shaped
  * function) sits in the same run of near-identical case bodies as
  * game/fn_80032AC0.c's own comment describes (`lfs f1, 4(caseData)`;
  * `bl` one of fn_80032DE4/this function/fn_80032AC0) - `arg1` here is
@@ -55,8 +56,8 @@ typedef struct KeyframeTimer {
     s16 table0[1];      /* +0x2a, indexed */
 } KeyframeTimer;
 
-void fn_80032CA0(void *arg0, u8 *arg1, f32 farg0) {
-    KeyframeTimer *ctx = (KeyframeTimer *) (arg1 + 0x10);
+void fn_80032CA0(CollisionNode *arg0, MotionNodeState *arg1, f32 farg0) {
+    KeyframeTimer *ctx = (KeyframeTimer *) ((u8 *) arg1 + 0x10);
     s16 index;
 
     if (!(ctx->flags & 1)) {

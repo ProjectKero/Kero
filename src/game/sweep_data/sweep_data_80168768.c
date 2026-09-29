@@ -39,7 +39,7 @@
 #include "game/SongBank.h"
 #include "game/WorldHubCourse.h"
 #include "game/DrawQuad.h"
-#include "game/sweep_data/fn_8002F8D8.h"
+#include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80041CD4.h"
 #include "game/sweep_data/fn_8004869C.h"

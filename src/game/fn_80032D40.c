@@ -11,7 +11,7 @@
  * ResetActorSubStateAt0x10 resets before this function is first
  * called for a given actor. Unlike the geographically adjacent
  * fn_80032AC0/fn_80032CA0/fn_80032DE4, this is not itself a case handler
- * of the fn_8002F8D8 opcode dispatcher - its sole caller is a loop in
+ * of the UpdateMotionNode opcode dispatcher - its sole caller is a loop in
  * fn_8004CF58 that runs once per newly-spawned actor, walking a
  * `g_motionTrailBuffer` global table and calling
  * `fn_80032D40(newActor, entry->dataPtr, entry->duration)` once per

@@ -266,9 +266,6 @@ game/ActorEventHandlerCluster_8002A358.c:
 	.text       start:0x8002A358 end:0x8002A718
 	.data       start:0x80167D18 end:0x80167D48
 
-game/sweep_data/sweep_data_80167448_2.c:
-	.data       start:0x80167D48 end:0x80167EC0
-
 game/RequestBottleCapTransition.c:
 	.text       start:0x8002A718 end:0x8002A730
 
@@ -384,6 +381,16 @@ game/ReleaseActorPoolNode.c:
 
 game/AllocChildActorWithShapeRecordBuffer.c:
 	.text       start:0x8002F628 end:0x8002F8D8
+
+game/UpdateMotionNode.c:
+	.text       start:0x8002F8D8 end:0x80030964
+	.data       start:0x80167D48 end:0x80167DC4
+
+game/GameStates_5.c:
+	.data       start:0x80167DC4 end:0x80167DC8
+
+game/sweep_data/sweep_data_80167448_2.c:
+	.data       start:0x80167DC8 end:0x80167EC0
 
 game/fn_80032148.c:
 	.text       start:0x80032148 end:0x800321B0

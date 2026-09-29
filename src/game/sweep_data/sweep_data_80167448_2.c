@@ -37,7 +37,7 @@
 
 #include <dolphin/types.h>
 #include "game/SongBank.h"
-#include "game/sweep_data/fn_8002F8D8.h"
+#include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80041CD4.h"
 #include "game/sweep_data/fn_8004869C.h"
@@ -173,44 +173,6 @@ extern u8 lbl_8029CF70[];
  * from the original file rather than hand-pruned, since this file
  * has zero 'static' symbols (confirmed) so there's no
  * cross-TU-visibility risk from the duplication. */
-
-void *jumptable_80167D48[31] = {
-    (void*)((u8*)fn_8002F8D8 + 0x78),
-    (void*)((u8*)fn_8002F8D8 + 0x64),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0x238),
-    (void*)((u8*)fn_8002F8D8 + 0x304),
-    (void*)((u8*)fn_8002F8D8 + 0x3c0),
-    (void*)((u8*)fn_8002F8D8 + 0x5a0),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0x954),
-    (void*)((u8*)fn_8002F8D8 + 0xa80),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0xb24),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0xc44),
-    (void*)((u8*)fn_8002F8D8 + 0xde8),
-    (void*)((u8*)fn_8002F8D8 + 0xec0),
-    (void*)((u8*)fn_8002F8D8 + 0xed4),
-    (void*)((u8*)fn_8002F8D8 + 0xdfc),
-    (void*)((u8*)fn_8002F8D8 + 0xe10),
-    (void*)((u8*)fn_8002F8D8 + 0xee8),
-    (void*)((u8*)fn_8002F8D8 + 0xefc),
-    (void*)((u8*)fn_8002F8D8 + 0x79c),
-    (void*)((u8*)fn_8002F8D8 + 0xf10),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0xf24),
-    (void*)((u8*)fn_8002F8D8 + 0xf38),
-    (void*)((u8*)fn_8002F8D8 + 0x104c),
-    (void*)((u8*)fn_8002F8D8 + 0xf4c),
-    (void*)((u8*)fn_8002F8D8 + 0xf60),
-};
-
-u32 gap_05_80167DC4_data[1] = {
-    0x00000000,
-};
 
 void *jumptable_80167DC8[22] = {
     (void*)((u8*)fn_80035650 + 0x68),

@@ -2,7 +2,7 @@
 #include "game/DispatchActorMovementState.h"
 #include "game/sweep_data/fn_80022934.h"
 #include "game/sweep_data/UpdateRenderSlotNode.h"
-#include "game/sweep_data/fn_8002F8D8.h"
+#include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
 #include "game/sweep_data/fn_800CC2D4.h"
@@ -112,7 +112,7 @@ void *lbl_801665A8[13] = {
     (void*)fn_8002299C,
     (void*)fn_80022934,
     (void*)0x00000000,
-    (void*)fn_8002F8D8,
+    (void*)UpdateMotionNode,
     (void*)0x00000000,
     (void*)fn_80052798,
     (void*)CheckObjectTrigger,

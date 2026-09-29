@@ -46,7 +46,7 @@ extern const f32 lbl_8029D08C; /* 1.0f */
  * call whose owning dispatch site isn't yet located. Unlike its
  * geographic siblings game/fn_80032AC0.c/fn_80032CA0.c/fn_80032DE4.c
  * (all `void fn(void *actor, void *sharedContext, f32 operand)` case
- * handlers of the still-unclaimed fn_8002F8D8 opcode dispatcher), this
+ * handlers of the still-unclaimed UpdateMotionNode opcode dispatcher), this
  * function takes 3 POINTER arguments and its own first argument (`r3`)
  * is entirely dead - never read anywhere in the body (confirmed via
  * disasm: every `bl` site sets `r3` itself beforehand). Real signature:

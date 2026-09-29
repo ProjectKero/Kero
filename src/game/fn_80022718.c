@@ -13,7 +13,7 @@ typedef void (*CollisionNodeCallback)(void *scene, void *node);
  * dispatch path per jumptable_801665DC but would read 1 past the
  * table's own end, an existing retail quirk transcribed as-is, not
  * fixed here). NULL slots mean "no callback for this treeState".
- * Several of these (UpdateRenderSlotNode/fn_8002F8D8/fn_8003E518/fn_800CC2D4)
+ * Several of these (UpdateRenderSlotNode/UpdateMotionNode/fn_8003E518/fn_800CC2D4)
  * have their own independently-verified 0-arg real signatures - cast
  * through this table's generic 2-arg type the same way this project's
  * other dispatch tables (e.g. game/GameStates.c's own) call through a
@@ -27,7 +27,7 @@ extern const CollisionNodeCallback lbl_801665A8[13]; /* owned by this TU's real 
                                                         * dolval) in address order: NULL,
                                                         * fn_80022850, fn_80022848,
                                                         * UpdateRenderSlotNode, fn_8002299C,
-                                                        * fn_80022934, NULL, fn_8002F8D8,
+                                                        * fn_80022934, NULL, UpdateMotionNode,
                                                         * NULL, fn_80052798,
                                                         * CheckObjectTrigger,
                                                         * fn_8003E518, fn_800CC2D4. */

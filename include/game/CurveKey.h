@@ -94,6 +94,7 @@ typedef struct MotionTracks {
 Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
 u32 GetVecTrackLastFrame(VecTrack *track);
 u32 GetQuatTrackLastFrame(MotionTracks *tracks);
+void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, u32 frame);
 void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);
 void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 frame);
 f32 EvaluatePackedCurve(PackedCurveKey *keys, s32 keyCount, f32 seconds);

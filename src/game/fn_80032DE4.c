@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/MotionNodeState.h"
 #include "game/SharedConstants.h"
 
 
@@ -9,7 +10,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Sibling of game/fn_80032AC0.c's/game/fn_80032CA0.c's own opcode-dispatch
- * case-body family (fn_8002F8D8, still unclaimed) - `arg1` is that shared
+ * case-body family (UpdateMotionNode, still unclaimed) - `arg1` is that shared
  * context, `farg0` is a per-case operand float from the dispatcher's own
  * case data. Shares fn_80032CA0's own `ctx = arg1+0x10` sub-object (same
  * `timer`/`thresholds[]` fields at +0x0/+0x4) and fn_80032D40's
@@ -54,7 +55,7 @@ typedef struct EntryWalkTimer {
     u16 flags2;               /* +0x46, bit0: paused, bit1: loop */
 } EntryWalkTimer;
 
-void fn_80032DE4(void *arg0, void *arg1, f32 farg0) {
+void fn_80032DE4(CollisionNode *arg0, MotionNodeState *arg1, f32 farg0) {
     EntryWalkTimer *ctx = (EntryWalkTimer *) ((u8 *) arg1 + 0x10);
     u8 index;
 

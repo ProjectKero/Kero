@@ -96,7 +96,7 @@
 #include "game/UpdateSuddenDeathThrowResult.h"
 #include "game/sweep_data/fn_80022934.h"
 #include "game/sweep_data/UpdateRenderSlotNode.h"
-#include "game/sweep_data/fn_8002F8D8.h"
+#include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
 #include "game/sweep_data/fn_800CC2D4.h"
