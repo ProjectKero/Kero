@@ -204,7 +204,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
                 if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31 + 0x38, &sp14) != 0) {
                     M2C_FIELD(temp_r31, f32 *, 0x3C) = sp14;
                 }
-                fn_80022108(temp_r31, 0, 2.0f, -1.0f);
+                fn_80022108((Actor *) temp_r31, 0, 2.0f, -1.0f);
                 temp_r31_2 = M2C_FIELD(temp_r30, void **, 0x68);
                 temp_r4 = M2C_FIELD(temp_r30, void **, 0x64);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x15U;
@@ -298,7 +298,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
                 if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31_3 + 0x38, &sp10) != 0) {
                     M2C_FIELD(temp_r31_3, f32 *, 0x3C) = sp10;
                 }
-                fn_80022108(temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);
+                fn_80022108((Actor *) temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 5U;
@@ -415,7 +415,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
                 M2C_FIELD(temp_r5_3, f32 *, 0x24) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x24);
                 M2C_FIELD(temp_r5_3, f32 *, 0x2C) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x2C);
-                fn_80022108(temp_r31_6, 0, 2.0f, -0.7f);
+                fn_80022108((Actor *) temp_r31_6, 0, 2.0f, -0.7f);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 9U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
                 PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
@@ -509,7 +509,7 @@ s32 fn_80035650(void *tick, Actor *actor) {
                 var_f31 += (M2C_FIELD(temp_r30, f32 *, 0x18) / 16384.0f) * temp_f1_9;
                 var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
             }
-            fn_80022108(temp_r31_7, 0, var_f31, var_f30);
+            fn_80022108((Actor *) temp_r31_7, 0, var_f31, var_f30);
             M2C_FIELD(temp_r30, u8 *, 2) = 0U;
             break;
         case 20:

@@ -98,7 +98,7 @@ s32 fn_80053D78(void *a, Actor *self, void *extra) {
             *(f32 *) (sub + 0x24) = *(f32 *) ((u8 *) linked + 0x5c);
             *(f32 *) (sub + 0x28) = lbl_8029D9D0;
             *(f32 *) (sub + 0x2c) = *(f32 *) ((u8 *) linked + 0x64);
-            fn_80022108(linked, 0, *(f32 *) (rec + 0x38), lbl_8029D9E8);
+            fn_80022108((Actor *) linked, 0, *(f32 *) (rec + 0x38), lbl_8029D9E8);
             *(u16 *) (rec + 0x36) &= ~1;
             *(s32 *) (rec + 0x1c) = 0;
         }

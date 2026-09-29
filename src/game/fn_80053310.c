@@ -134,7 +134,7 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
                 speed1 = speed2;
             }
 
-            fn_80022108(attached, 0, speed1, angle);
+            fn_80022108((Actor *) attached, 0, speed1, angle);
             *(void **) (sub + 0x1c) = NULL;
             PlaySfxAtPositionB(0x107, &b->pos.x, lbl_8029D9C0);
 

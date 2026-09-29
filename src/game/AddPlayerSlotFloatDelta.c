@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <game/GameState.h>
+#include "game/AddPlayerSlotFloatDelta.h"
 
 /**
  * @note Address: 0x800069F4

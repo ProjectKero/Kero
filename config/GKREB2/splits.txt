@@ -213,6 +213,9 @@ game/UpdateCorridorFollowMovementStates.c:
 game/fn_80021620.c:
 	.text       start:0x80021620 end:0x80021A18
 
+game/fn_80022108.c:
+	.text       start:0x80022108 end:0x8002226C
+
 game/SetActorStateAndForward.c:
 	.text       start:0x80022460 end:0x800224DC
 

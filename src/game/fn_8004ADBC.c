@@ -1,3 +1,4 @@
+#include "game/Actor.h"
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
@@ -396,7 +397,7 @@ s32 fn_8004ADBC(void *arg0, void *arg1) {
                 M2C_FIELD(dst, f32 *, 0x24) = dxN;
                 M2C_FIELD(dst, f32 *, 0x28) = (f32) lbl_8029D4B4;
                 M2C_FIELD(dst, f32 *, 0x2C) = dzN;
-                fn_80022108(actor, 0, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
+                fn_80022108((Actor *) actor, 0, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
                 M2C_FIELD(st, u8 *, 5) = 0U;
                 {
                     u16 count = M2C_FIELD(g_currentSaveSlot, u16 *, 0x90);

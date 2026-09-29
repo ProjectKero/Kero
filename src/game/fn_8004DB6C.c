@@ -199,7 +199,7 @@ void fn_8004DB6C(void *a, Actor *self) {
             *(f32 *) ((u8 *) ctx + 0x28) = 0.0f;
             *(f32 *) ((u8 *) ctx + 0x2c) = dz / dist;
         }
-        fn_80022108(ctx, 0, 4.5f, -1.3f);
+        fn_80022108((Actor *) ctx, 0, 4.5f, -1.3f);
         sub[0x1c] = 0;
         *(f32 *) (sub + 0x34) = 0.0f;
         sub[0x20] = 0;
