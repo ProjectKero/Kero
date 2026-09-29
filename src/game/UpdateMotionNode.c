@@ -434,7 +434,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         InvokeOptionalFieldCallback(node, state);
         break;
     case 27:
-        fn_80032840(node, state, scene->frameDt);
+        UpdateFadeMotion(node, state, scene->frameDt);
         break;
     case 29:
         fn_800876C4(node, state, scene->frameDt);

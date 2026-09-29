@@ -34,6 +34,17 @@ typedef struct UvAnimTarget {
     UvAnimEntry *entries; /* 0x20 */
 } UvAnimTarget;
 
+/* The block of a fade (kind 27) motion at MotionNodeState + 0x10. */
+typedef struct MotionFade {
+    u8 pad10[2];
+    u8 mode;         /* 0x12: 1 fades out, 2 fades in and shows its target on finishing */
+    u8 pad13[5];
+    f32 amount;      /* 0x18: the eased progress */
+    f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
+    CollisionNode *target; /* 0x20 */
+    void (*onDone)(void *); /* 0x24: called with this block */
+} MotionFade;
+
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.
  * Every kind but the first few runs on the shared timer (time/duration). */
@@ -41,7 +52,7 @@ typedef struct MotionNodeState {
     void *target;    /* 0x00: the CollisionNode it moves, MOTION_TARGET_VIEW, or a LocalMotionTarget */
     u8 kind;         /* 0x04: 0 tracks, 3 field of view, 4 sway, 5 slide, 6 turn, 8 snap to a
                       * triangle, 9/11 place from the parent, 14 curve, 19 next entry, 22 spin,
-                      * 30 texture rotation; the rest go to their own updaters */
+                      * 27 fade, 30 texture rotation; the rest go to their own updaters */
     u8 easing;       /* 0x05: 0 linear, 1 smoothstep, 2 ease out, 3 ease in (ping-pongs at 0 and 1) */
     u16 flags;       /* 0x06: MOTION_FLAG_* */
     f32 time;        /* 0x08: seconds */
@@ -98,6 +109,7 @@ typedef struct MotionNodeState {
             u8 pad2C[0x44];
             f32 durations[1]; /* 0x70, indexed */
         } sequence;
+        MotionFade fade;     /* kind 27 */
         struct {             /* kind 30 */
             UvAnimTarget *texture; /* 0x10 */
             s32 entry;       /* 0x14 */
@@ -120,7 +132,7 @@ void fn_80032CA0(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032AC0(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80055010(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80031B24(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_80032840(CollisionNode *node, MotionNodeState *state, f32 dt);
+void UpdateFadeMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_800876C4(CollisionNode *node, MotionNodeState *state, f32 dt);
 void InvokeOptionalFieldCallback(CollisionNode *node, MotionNodeState *state);
 
