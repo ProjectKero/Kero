@@ -39,7 +39,10 @@ typedef struct SaveSlotData {
     u8 keyProgress[0xF]; /* +0x09 - a per-key byte table, set to 1/3 by
                           * OpSetUnlockRecordFlag1/3 and counted past 2 by
                           * OpAdvanceSoundEngineByteCountersAndNotify */
-    u8 pad18[0x3A - 0x18];
+    u8 pad18;
+    u8 look[5]; /* +0x19 - the player's customization bytes, copied from its
+                 * LevelTransitionPlayer record (+0x71..+0x75) on leaving a level (fn_8006D49C) */
+    u8 pad1E[0x3A - 0x1E];
     u8 progress; /* +0x3A - courses list on the world hub once this reaches
                   * their WorldHubCourse.requiredProgress */
     u8 clearedCourses[3]; /* +0x3B - bit per g_worldHubCourses entry */

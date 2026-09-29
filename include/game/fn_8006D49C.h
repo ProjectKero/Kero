@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 
+/* `ctx` is not read; every caller passes its record at +0x808. */
 void fn_8006D49C(void *ctx);
 
 #endif

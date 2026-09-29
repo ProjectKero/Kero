@@ -976,6 +976,9 @@ game/TickChannelApproachValues.c:
 game/ResetThrowResultLayoutPhases.c:
 	.text       start:0x8006CE34 end:0x8006D49C
 
+game/fn_8006D49C.c:
+	.text       start:0x8006D49C end:0x8006D57C
+
 game/ResetActorExtraDataGroup0x38.c:
 	.text       start:0x8006DC00 end:0x8006DC78
 
