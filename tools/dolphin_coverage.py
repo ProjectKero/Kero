@@ -95,11 +95,11 @@ def set_gdb_port(profile, port):
     open(path, 'w', encoding='utf-8', newline='').write(text)
 
 
-def read_regs(gdb):
-    """(pc, lr) from a 'g' reply: 32 GPRs, 32 doubles, then pc, msr, cr, lr."""
-    reply = gdb.request('g')
-    words = reply[32 * 8 + 32 * 16:]
-    return int(words[0:8], 16), int(words[24:32], 16)
+def read_regs(gdb, stop_reply):
+    """(pc, lr): the stop packet carries the PC as register 0x40; LR is 0x43."""
+    pc = int(re.search(r'(?:^|;|T..)40:([0-9a-f]{8})', stop_reply).group(1), 16)
+    lr = int(gdb.request('p43'), 16)
+    return pc, lr
 
 
 def main():
@@ -110,12 +110,19 @@ def main():
     ap.add_argument('--seconds', type=int, default=300)
     ap.add_argument('--port', type=int, default=2345)
     ap.add_argument('--out')
+    ap.add_argument('--also', action='append', default=[], metavar='NAME',
+                    help='also break on this decompiled function (a sanity check: MainLoop always runs)')
+    ap.add_argument('--only-also', action='store_true', help='break on the --also functions only')
     args = ap.parse_args()
 
-    funcs = untouched_functions(MAP)
+    funcs = [] if args.only_also else untouched_functions(MAP)
+    funcs += untouched_functions(MAP, args.also) if args.also and not args.only_also else []
+    if args.only_also:
+        funcs = [f for f in untouched_functions(MAP, args.also) if f[2] in args.also]
     syms = load_symbols()
     set_gdb_port(args.profile, args.port)
-    cmd = [DOLPHIN, '-u', args.profile, '-b', '-e', os.path.abspath(args.dol)]
+    # -d: Dolphin's JIT only honours breakpoints in debugging mode.
+    cmd = [DOLPHIN, '-u', args.profile, '-d', '-b', '-e', os.path.abspath(args.dol)]
     if args.movie:
         cmd += ['-m', args.movie]
     proc = subprocess.Popen(cmd)
@@ -147,7 +154,7 @@ def main():
                 continue
             if not reply.startswith(('T', 'S')):
                 continue
-            pc, lr = read_regs(gdb)
+            pc, lr = read_regs(gdb, reply)
             name = pending.pop(pc, None)
             if name is None:
                 print(f'  stopped at {pc:08X}, not one of ours; continuing')
