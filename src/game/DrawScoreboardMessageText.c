@@ -20,13 +20,6 @@
 
 extern s32 lbl_8016A328[]; /* per-language string table, real shape unconfirmed */
 extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
-extern const f32 lbl_8029EE88;
-extern const f32 lbl_8029EE8C;
-extern const f32 lbl_8029EE90;
-extern const f32 lbl_8029EE94;
-extern const f32 lbl_8029EE98;
-extern const f32 lbl_8029EE9C;
-extern const f32 lbl_8029EEA8; /* 2 * pi */
 /* Real .data blob (font-atlas glyph/quad layout table) - shape not
  * independently confirmed, kept as raw offset casts from its own base
  * address like the rest of this function. */
@@ -96,7 +89,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0x7C, 0xB, 0x93, 4, 0x128, 0xB, 0x10B, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A328[GetLanguage()], 0x12, lbl_8029EE88, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A328[GetLanguage()], 0x12, 196.0f, 11.0f, 1.0f);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -104,7 +97,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][3], 0x12, (f32) (*(s16 *) (lbl_80250130 + 0xA0 + (GetLanguage() * 2)) + 0x64), lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][3], 0x12, (f32) (*(s16 *) (lbl_80250130 + 0xA0 + (GetLanguage() * 2)) + 0x64), 11.0f, 1.0f);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -112,7 +105,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0xF, 0xB, 0x26, 4, 0x120, 0xB, 0x103, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][4], 0x12, lbl_8029EE94, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][4], 0x12, 75.0f, 11.0f, 1.0f);
         var_r24_2 = 0x80;
         var_r25 = 0x38;
         break;
@@ -122,7 +115,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0x62, 0xB, 0x79, 4, 0x10E, 0xB, 0xF1, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->style - 6], 0x12, lbl_8029EE98, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[arg0->style - 6], 0x12, 161.0f, 11.0f, 1.0f);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
@@ -130,7 +123,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         fn_800C06AC(0x59, 0xB, 0x70, 4, 0x117, 0xB, 0xFA, 4, 1);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[3], 0x12, lbl_8029EE9C, lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169D30[3], 0x12, 152.0f, 11.0f, 1.0f);
         var_r24_2 = 0x64;
         var_r25 = 0x38;
         break;
@@ -140,7 +133,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + 0x10), 1, 0x116, 0x2E);
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[GetLanguage()], 0x12, (f32) (*(s16 *) (lbl_80250130 + 0xAC + (GetLanguage() * 2)) + 0x80), lbl_8029EE8C, lbl_8029EE90);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[GetLanguage()], 0x12, (f32) (*(s16 *) (lbl_80250130 + 0xAC + (GetLanguage() * 2)) + 0x80), 11.0f, 1.0f);
         var_r24_2 = 0x1F;
         var_r25 = 0x30;
         break;
@@ -161,7 +154,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         } else {
             var_r3 = arg0->textColor;
         }
-        DrawTextGlyphs((u32) var_r3, var_r26->text, 0x12, (f32) var_r24_2, (f32) var_r25, lbl_8029EE90);
+        DrawTextGlyphs((u32) var_r3, var_r26->text, 0x12, (f32) var_r24_2, (f32) var_r25, 1.0f);
         if (var_r26->flags & 8) {
             var_r30 = var_r24_3;
         }
@@ -238,8 +231,8 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     s32 index;
     s32 i;
 
-    if (record->elapsed > lbl_8029EEA8) {
-        record->elapsed = record->elapsed - lbl_8029EEA8;
+    if (record->elapsed > 6.2831855f) {
+        record->elapsed = record->elapsed - 6.2831855f;
     }
 
     count = record->itemCount;
@@ -255,7 +248,7 @@ s32 HandleHelpPopupInput(PadTriggerPopupRecord *record, s32 buttons) {
     if (index >= count) {
         return 1;
     }
-    if (record->openness < lbl_8029EE90 || (record->flags & 0x9000)) {
+    if (record->openness < 1.0f || (record->flags & 0x9000)) {
         return 1;
     }
 

@@ -2352,6 +2352,7 @@ game/fn_800BF0A8.c:
 
 game/DrawScoreboardMessageText.c:
 	.text       start:0x800BF0FC end:0x800BFC14
+	.sdata2     start:0x8029EE88 end:0x8029EEB0
 
 game/SetupHelpPopupWidget.c:
 	.text       start:0x800BFC14 end:0x800C0294
