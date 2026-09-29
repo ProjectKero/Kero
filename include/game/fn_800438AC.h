@@ -1,8 +1,9 @@
-#ifndef _GAME_FN_800438AC
-#define _GAME_FN_800438AC
+#ifndef GAME_FN_800438AC
+#define GAME_FN_800438AC
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_800438AC(s32 a, s32 b, s32 c, u16 d, u16 e, u16 f);
+Actor *fn_800438AC(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third);
 
 #endif

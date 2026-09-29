@@ -138,7 +138,7 @@ void OpForwardActorInitValue20(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_800438AC(stack[-6], stack[-5], stack[-4],
+    dest->result = (s32) fn_800438AC((Actor *) stack[-6], stack[-5], stack[-4],
         *(u16 *) ((u8 *) (void *) stack[-3] + 0x14),
         *(u16 *) ((u8 *) (void *) stack[-2] + 0x14),
         *(u16 *) ((u8 *) (void *) stack[-1] + 0x14));
