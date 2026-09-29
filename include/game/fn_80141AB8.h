@@ -1,8 +1,13 @@
-#ifndef _GAME_FN_80141AB8
-#define _GAME_FN_80141AB8
+#ifndef GAME_FN_80141AB8
+#define GAME_FN_80141AB8
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/BuildSideBasisFromDirection.h"
 
-void fn_80141AB8(void *a, void *b, f32 *vec3, f32 *axis);
+/* SetSceneCameraLookAt for a DirectionBasis: aims `basis` from `eye` at
+ * `target` with `up` as the up hint. Returns FALSE (leaving it alone) when
+ * they coincide or `up` cannot be made perpendicular. */
+BOOL fn_80141AB8(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up);
 
 #endif

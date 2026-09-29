@@ -3756,6 +3756,9 @@ game/HsvConversion.c:
 game/BuildReflectionMtx.c:
 	.text       start:0x801419A8 end:0x80141AB8
 
+game/fn_80141AB8.c:
+	.text       start:0x80141AB8 end:0x80141CD0
+
 game/BuildLookAtMtx44.c:
 	.text       start:0x80141CD0 end:0x80141FA0
 

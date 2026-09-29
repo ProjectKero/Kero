@@ -4622,7 +4622,7 @@ void OpApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *stack)
     vec3[0] = *(f32 *) &argStack[-3];
     vec3[1] = *(f32 *) &argStack[-2];
     vec3[2] = *(f32 *) &argStack[-1];
-    fn_80141AB8(base + 0x44, base + 0x38, vec3, &g_unitAxes[1].x);
+    fn_80141AB8((DirectionBasis *) (base + 0x44), (Vec *) (base + 0x38), (Vec *) vec3, &g_unitAxes[1]);
 }
 
 /**

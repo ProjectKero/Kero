@@ -41,7 +41,7 @@ void InitActorVec6AndAngleFields(void *actor, f32 *vec6, f32 angle, f32 *vec3) {
     *(Word2 *) (a + 0x35C) = *(Word2 *) a;
     *(s32 *) (a + 0x364) = *(s32 *) (a + 8);
 
-    fn_80141AB8(stack, vec6, vec3, yAxis);
+    fn_80141AB8((DirectionBasis *) stack, (Vec *) vec6, (Vec *) vec3, (Vec *) yAxis);
     Mtx33ToQuat((Quaternion *) (a + 0x380), *(Mtx33 *) stack);
     Mtx33ToQuat((Quaternion *) (a + 0x370), *(Mtx33 *) (a + 0xC));
 
