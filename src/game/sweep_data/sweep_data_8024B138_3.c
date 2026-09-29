@@ -131,7 +131,7 @@
 #include "game/DrawWidgetGlyphGrid.h"
 #include "game/AdvanceMessageTypewriter.h"
 #include "game/UpdateSceneViewLookAtTarget.h"
-#include "game/sweep_data/fn_800BDFC0.h"
+#include "game/UpdateSceneViewSideOrbit.h"
 #include "game/UpdateSceneViewFacingUp.h"
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
 #include "game/UpdateSceneViewChaseTarget.h"

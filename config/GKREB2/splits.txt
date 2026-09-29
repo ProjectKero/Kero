@@ -1646,6 +1646,9 @@ game/GroundHeightProbes.c:
 	.text       start:0x800AFC50 end:0x800B08E8
 	.sdata2     start:0x8029ED38 end:0x8029ED48
 
+game/BuildFacingBasisMtx44.c:
+	.text       start:0x800B08E8 end:0x800B09FC
+
 game/CheckRenderSlotState.c:
 	.text       start:0x800B09FC end:0x800B0A70
 
@@ -1974,6 +1977,9 @@ game/UpdateSceneViewSideLook.c:
 
 game/UpdateSceneViewLookAtTarget.c:
 	.text       start:0x800BDF60 end:0x800BDFC0
+
+game/UpdateSceneViewSideOrbit.c:
+	.text       start:0x800BDFC0 end:0x800BE088
 
 game/UpdateSceneViewFacingUp.c:
 	.text       start:0x800BE088 end:0x800BE17C

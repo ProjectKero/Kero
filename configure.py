@@ -683,6 +683,7 @@ config.libs = [
             Object(Matching, "game/ComputeNormalizedXZDelta.c"),
             Object(Matching, "game/ComputeNormalizedDelta.c"),
             Object(NonMatching, "game/RenderPipeline.c"),
+            Object(Matching, "game/BuildFacingBasisMtx44.c"),
             Object(NonMatching, "game/CheckRenderSlotState.c"),  # Also lands fn_800B0A2C (0x800B0A2C, size 0x44, address-contiguous right after) - previously unclaimed: walks a linked list stopping the first time a node's state isn't 2/9 or already has every requested flag bit set, else ORs the mask in and advances. 8/17-instruction residual (register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; CheckRenderSlotState itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/StartDvdDriveStatusThread.c"),
             Object(Matching, "game/GetConfigField0x44.c"),
@@ -761,6 +762,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/NopCluster_8000B678.c"),
             Object(NonMatching, "game/DrawShapePrimitiveIndexed.c"),  # DrawIndexedTriangles: register numbering
+            Object(NonMatching, "game/UpdateSceneViewSideOrbit.c"),
             Object(NonMatching, "game/UpdateSceneViewFacingUp.c"),
             Object(NonMatching, "game/UpdateFollowSceneViewCamera.c"),
             Object(NonMatching, "game/PlaceAimTurnChildActors.c"),  # previously fully-unclaimed, first-time decompile. ~29 real call sites project-wide (champion aim/turn-state child-actor placement helper). Real logic 100% derived from ground-truth disasm; first pass is plain scalar C (not yet the real Gekko paired-single asm), not yet byte-verified. See file's own top comment.
