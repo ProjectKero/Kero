@@ -1068,6 +1068,7 @@ config.libs = [
             Object(Matching, "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.c"),  # same fix as InvokeMarkerCallbackD.c above: real canonical params are (s32,s32). rawdiff IDENTICAL.
             Object(Matching, "game/ForwardVoidCallToGetSoundModeByte.c"),
             Object(Matching, "game/SoundListener.c"),
+            Object(NonMatching, "game/AddEmitterWithParams.c"),
             Object(Matching, "game/fn_800CD290.c"),
             Object(Matching, "game/InvokeMarker.c"),
             Object(Matching, "game/SetTextWindowBuffer.c"),

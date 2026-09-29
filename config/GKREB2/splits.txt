@@ -2090,6 +2090,9 @@ game/ForwardVoidCallToGetSoundModeByte.c:
 game/SoundListener.c:
 	.text       start:0x800CD028 end:0x800CD200
 
+game/AddEmitterWithParams.c:
+	.text       start:0x800CD200 end:0x800CD290
+
 game/fn_800CD290.c:
 	.text       start:0x800CD290 end:0x800CD31C
 
