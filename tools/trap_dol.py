@@ -23,6 +23,8 @@ than the loose ELF: without the apploader, Dolphin never loads the disc's
 file table, so every file lookup after the first screen fails.
 --short-movies N (with --disc) cuts every THP movie to N frames so runs
 skip the cutscenes (tools/shrink_thp.py).
+--no-trap leaves every function alone (a coverage run logs the calls
+instead: tools/dolphin_coverage.py).
 --list prints the trapped functions instead of writing anything.
 --also NAME traps a decompiled function too; trapping one that surely runs
 (e.g. MainLoop) checks that a hit really shows up in the log.
@@ -119,10 +121,14 @@ def main():
     ap.add_argument('--short-movies', type=int, default=0, metavar='FRAMES',
                     help='with --disc, cut every THP movie to this many frames')
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--no-trap', action='store_true',
+                    help='trap nothing: the disc gets the all-source game as built (for tools/dolphin_coverage.py)')
     ap.add_argument('--also', action='append', default=[], metavar='NAME')
     args = ap.parse_args()
 
     funcs = untouched_functions(args.map or args.elf + '.MAP', args.also)
+    if args.no_trap:
+        funcs = []
     if args.list:
         for addr, size, name in funcs:
             print(f'{addr:08X} {size:6X} {name}')
