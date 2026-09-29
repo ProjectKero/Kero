@@ -61,6 +61,15 @@ typedef struct DrawItemList {
     DrawItemRecord *items;        /* 0x20 */
 } DrawItemList;
 
+/* The scratch copy of a draw item list that callbacks such as fn_800779CC
+ * modify before selecting it. */
+typedef struct ScratchDrawItemList {
+    DrawItemList list;
+    u8 pad24[4];
+} ScratchDrawItemList;
+
+extern ScratchDrawItemList g_scratchDrawItemList;
+
 /* A DrawItemList without its items pointer: the part a DrawItemListDesc
  * shares with it. */
 #define DRAW_ITEM_LIST_HEADER_SIZE 0x20

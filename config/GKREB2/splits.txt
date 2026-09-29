@@ -1121,6 +1121,9 @@ game/ResetTimedEventLog.c:
 game/sweep/sweep_800776DC.c:
 	.text       start:0x800776DC end:0x800776E8
 
+game/fn_800779CC.c:
+	.text       start:0x800779CC end:0x80077AB8
+
 game/ApplyOwnerAlphaToDrawList.c:
 	.text       start:0x80077AB8 end:0x80077B4C
 

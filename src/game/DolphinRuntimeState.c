@@ -19,6 +19,7 @@
 #include "game/SweepQuery.h"
 #include "game/CandidateActors.h"
 #include "game/LinkedActorList.h"
+#include "game/DrawItemListSetup.h"
 #include "game/TimedEventLogSet.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/PairedTimedEventLogs.h"
@@ -73,7 +74,7 @@ u8 lbl_802641C0[0x18];
 Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;
 u32 lbl_80263EC8[18];
-u8 lbl_80263EA0[0x28];
+ScratchDrawItemList g_scratchDrawItemList;
 PairedTimedEventLogs g_pairedTimedEventLogs;
 u8 lbl_80263DEC[0x2C];
 u8 lbl_80263DC8[0x24];
