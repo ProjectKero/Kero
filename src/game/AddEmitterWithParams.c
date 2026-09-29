@@ -14,12 +14,12 @@ extern const SND_FVECTOR lbl_8014CC20;
  * Adds the 3D sound `fxid` to `emitter` at `pos`, with its y negated, no
  * facing (an all-zero direction), all flags set (0xF), volume `maxVol`, the
  * game's emitter compensation and the parameters `para`; `maxDis` is its
- * range. Returns the voice id. Nothing calls it.
+ * range. Returns the voice id.
  *
  * NonMatching: first cut; retail interleaves the two vectors' stores and the
  * argument setup differently.
  */
-SND_VOICEID AddEmitterWithParams(u16 fxid, SND_EMITTER *emitter, Vec *pos, u8 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {
+SND_VOICEID AddEmitterWithParams(s32 fxid, SND_EMITTER *emitter, Vec *pos, s32 maxVol, SND_PARAMETER_INFO *para, f32 maxDis) {
     SND_FVECTOR position;
     SND_FVECTOR direction;
 

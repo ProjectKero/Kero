@@ -203,7 +203,7 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
 void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    s32 result = fn_800CBF34(stack[-6], stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
+    s32 result = (s32) fn_800CBF34(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
     Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
@@ -274,7 +274,7 @@ void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
 void OpSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_800CBF34(argStack[-5], argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
+    record->result = (s32) fn_800CBF34(argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
 /**

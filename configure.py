@@ -1073,6 +1073,7 @@ config.libs = [
             Object(Matching, "game/LoadAndPlayAmbientTrackFromDvd.c"),
             Object(Matching, "game/StopAmbientTrack.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
+            Object(Matching, "game/fn_800CBF34.c"),
             Object(Matching, "game/SpawnSfxEmitterActor.c"),
             Object(Matching, "game/InvokeMarkerCallbackA.c"),
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
