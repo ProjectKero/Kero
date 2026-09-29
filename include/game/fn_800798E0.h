@@ -1,8 +1,9 @@
-#ifndef _GAME_FN_800798E0
-#define _GAME_FN_800798E0
+#ifndef GAME_FN_800798E0
+#define GAME_FN_800798E0
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_800798E0(s32 a, s32 b, s32 c, s32 d);
+Actor *fn_800798E0(Actor *button, Actor *partA, Actor *partB, Actor *partC);
 
 #endif

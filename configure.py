@@ -1722,6 +1722,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
+            Object(Matching, "game/fn_800798E0.c"),
             Object(Matching, "thp/THPAudioDecode.c"),
             Object(Matching, "thp/THPDraw.c"),
             Object(Matching, "thp/THPRead.c"),

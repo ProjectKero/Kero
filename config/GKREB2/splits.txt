@@ -1249,6 +1249,9 @@ game/fn_80078C4C.c:
 game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
+game/fn_800798E0.c:
+	.text       start:0x800798E0 end:0x80079AA4
+
 thp/THPAudioDecode.c:
 	.text       start:0x80079AA4 end:0x80079E10
 

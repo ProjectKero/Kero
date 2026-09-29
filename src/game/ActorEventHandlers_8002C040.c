@@ -2258,8 +2258,8 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_800798E0(g_renderSlotHandleTable[argStack[-4] - 1], g_renderSlotHandleTable[argStack[-3] - 1],
-                                  g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) fn_800798E0((Actor *) g_renderSlotHandleTable[argStack[-4] - 1], (Actor *) g_renderSlotHandleTable[argStack[-3] - 1],
+                                  (Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
