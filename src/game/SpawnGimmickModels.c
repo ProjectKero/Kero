@@ -11,8 +11,6 @@
 #include "game/fn_8007D4F0.h"
 
 /* Scale applied to every gimmick-model actor spawned by fn_8007D358 below. */
-extern const f32 lbl_8029E3C0; /* 9.0f */
-extern const f32 lbl_8029E3C4; /* 1.05f */
 
 /**
  * @note Address: 0x8007D358
@@ -34,9 +32,9 @@ void fn_8007D358(void) {
         Actor *actor = AllocActor(3, 0, *(u16 *) ((u8 *) sub + 0x14));
 
         lbl_80263EC8[i] = (u32) actor;
-        ((Actor *) lbl_80263EC8[i])->scale.x = lbl_8029E3C0;
-        ((Actor *) lbl_80263EC8[i])->scale.y = lbl_8029E3C0;
-        ((Actor *) lbl_80263EC8[i])->scale.z = lbl_8029E3C0;
+        ((Actor *) lbl_80263EC8[i])->scale.x = 9.0f;
+        ((Actor *) lbl_80263EC8[i])->scale.y = 9.0f;
+        ((Actor *) lbl_80263EC8[i])->scale.z = 9.0f;
         ((Actor *) lbl_80263EC8[i])->flags |= 0x30000040;
     }
 }
@@ -77,7 +75,7 @@ void fn_8007D40C(s32 a, s32 b, f32 c) {
     ctx->vecA.y = -(ctx->pos.y - outDist);
     *(s32 *) ((u8 *) ctx->extraData + 0x48) = b;
 
-    SpawnMarkerDecalSlot(g_scene->field0x1C, (void *) b, lbl_8029E3C4 * c);
+    SpawnMarkerDecalSlot(g_scene->field0x1C, (void *) b, 1.05f * c);
 }
 
 /**
