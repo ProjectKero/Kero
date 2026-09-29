@@ -2,7 +2,9 @@
 #define GAME_FN_8002226C
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/MotionSweep.h"
 
-void fn_8002226C(void *anim, void *pos, void *slotMode);
+void fn_8002226C(Actor *actor, MotionSweep *sweep, void *power);
 
 #endif

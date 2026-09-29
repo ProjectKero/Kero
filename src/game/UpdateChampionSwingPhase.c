@@ -210,7 +210,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
             }
             kind = 6;
-            fn_8002226C(anim, ctx + 0x300, ctx + 0x460);
+            fn_8002226C((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
             soundEvent = 0x12E;
         } else if (M2C_FIELD(ctx, f32 *, 0x468) < lbl_8029C92C) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
@@ -223,7 +223,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
             }
             kind = 4;
-            fn_80021FE8(anim, ctx + 0x300);
+            fn_80021FE8((Actor *) anim, (MotionSweep *) (ctx + 0x300));
             soundEvent = 0x12F;
         } else {
             f32 threshold = lbl_8029C940;
@@ -261,7 +261,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            fn_80022368(anim, ctx + 0x300, ctx + 0x460);
+            fn_80022368((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
         }
 
         {

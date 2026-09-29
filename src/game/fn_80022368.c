@@ -1,0 +1,34 @@
+#include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/IndexedElementArray.h"
+#include "game/MTRandom.h"
+#include "game/MotionSweep.h"
+#include "game/fn_80022368.h"
+#include "game/fn_8003ED64.h"
+#include "game/fn_80040FEC.h"
+
+/**
+ * @note Address: 0x80022368
+ * @note Size: 0xF8
+ * @note Match: 100% (fuzzy)
+ *
+ * fn_8002226C without the final speed scaling, and with +0x45 set to the
+ * byte at +0x25 of the record at extraData+0x118 plus a random bit.
+ */
+void fn_80022368(Actor *actor, MotionSweep *sweep, void *power) {
+    u8 *extra = (u8 *) actor->extraData;
+
+    extra[0x44] = 0;
+    extra[0x45] = (u8) (*(u8 *) (*(u8 **) (extra + 0x118) + 0x25) + (MTRandomSmall() & 1));
+    *(MotionSweep **) (extra + 0x110) = sweep;
+    *(Vec *) (extra + 0xEC) = actor->pos;
+    *(Vec *) (extra + 0xF8) = sweep->anchor;
+    sweep->speed = sweep->speed * *(f32 *) ((u8 *) power + 8);
+    if (sweep->path == NULL) {
+        sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
+    }
+    if (fn_80040FEC(sweep, sweep->state, 1) != 0) {
+        fn_8003ED64(sweep);
+    }
+    sweep->unk7E = 0;
+}

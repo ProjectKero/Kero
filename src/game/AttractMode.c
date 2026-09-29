@@ -1288,7 +1288,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
             }
             kind = 6;
-            fn_8002226C(anim, (u8 *) arg0 + 0x300, (u8 *) arg0 + 0x460);
+            fn_8002226C((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
             soundEvent = 0x12E;
         } else if (M2C_FIELD(arg0, f32 *, 0x468) < 0.25f) {
             M2C_FIELD(arg0, s32 *, 4) |= 0x80;
@@ -1300,7 +1300,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
             }
             kind = 4;
-            fn_80021FE8(anim, (u8 *) arg0 + 0x300);
+            fn_80021FE8((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300));
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
@@ -1335,7 +1335,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            fn_80022368(anim, (u8 *) arg0 + 0x300, (u8 *) arg0 + 0x460);
+            fn_80022368((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
         }
 
         {

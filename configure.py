@@ -1153,7 +1153,10 @@ config.libs = [
             Object(NonMatching, "game/UpdateCorridorFollowMovementStates.c"),  # Fused from UpdateCorridorFollowMovementState.c + UpdateCorridorFollowVariantMovementState.c: address-contiguous (0x80020134-0x80020F78), explicit siblings in the same "follow a corridor of waypoint nodes" MovementState cluster filling the whole 0x800114F4-0x80021000 span - each function's own doc comment already names the other as its sibling and both share the exact collision-dispatch tail verbatim. Both still NonMatching individually - see each function's own doc comment for its real residual.
             Object(NonMatching, "game/fn_80021620.c"),  # fn_80021620 (0x80021620-0x80021A18, size 0x3F8): called from game/UpdateCorridorGroundNormalMovementState.c as `fn_80021620(arg0, arg1, *(u16 *)(obj + 0x114))`. See file's own top comment for the full writeup.
             Object(NonMatching, "game/fn_80021A18.c"),
+            Object(Matching, "game/fn_80021FE8.c"),
             Object(Matching, "game/fn_80022108.c"),
+            Object(Matching, "game/fn_8002226C.c"),
+            Object(Matching, "game/fn_80022368.c"),
             Object(Matching, "game/SetActorStateAndForward.c"),
             Object(NonMatching, "game/fn_800224DC.c"),  # fn_800224DC (0x800224DC-0x80022718, size 0x23C): the movement-state cluster's shared "fire event b on actor a" dispatcher, reached from 70+ already-landed call sites project-wide. See file's own top comment for the full writeup.
             Object(Matching, "game/ForwardExtraDataStateByte0x7A.c"),
