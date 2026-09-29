@@ -476,6 +476,36 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 #endif
 }
 
+/* The pair every u8 -> float color dequantize multiplies by (game/fn_8003B620.c and
+ * the level-state color blend). */
+extern f32 lbl_8029BFFC[2];
+
+/* dst[0..3] = the four bytes at `src` as floats times `scale` (a pair), through
+ * GQR2 (u8 loads). */
+PSVEC_INLINE void UnpackColor4f(register f32 *dst, register u8 *src, register f32 *scale) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 rg;
+    register f32 ba;
+    register f32 k;
+
+    asm {
+        psq_l    rg, 0(src), 0, 2
+        psq_l    ba, 2(src), 0, 2
+        psq_l    k, 0(scale), 0, 0
+        ps_mul   rg, rg, k
+        ps_mul   ba, ba, k
+        psq_st   rg, 0(dst), 0, 0
+        psq_st   ba, 8(dst), 0, 0
+    }
+#else // clang-format on
+    dst[0] = src[0] * scale[0];
+    dst[1] = src[1] * scale[1];
+    dst[2] = src[2] * scale[0];
+    dst[3] = src[3] * scale[1];
+#endif
+}
+
+
 extern f32 g_colorQuantizeScale255[2]; /* {255.0f, 255.0f} */
 
 /* dst[0..3] = color[0..3] * 255 as u8, through GQR2 (set up for u8 stores

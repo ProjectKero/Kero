@@ -2313,7 +2313,6 @@ void ForwardVoidCallToRecordPlayerTurn(ActorEventRecord *record, void *stack) {
 #define ASM
 #endif
 
-extern f32 lbl_8029BFFC[2];
 
 /* The "channel" ops act on the four Tasks an event-script owner keeps at
  * +0x68 (TaskOwner.tasks): index -1 means all four, any other index one.
@@ -2433,7 +2432,7 @@ void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stac
     void *b = (void *) listI[-3];
     u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, listI[-1]);
 
-    fn_8003B620(a, b, (void *) listI[-2], resolved + 4);
+    fn_8003B620((Actor *) a, (s32) b, listI[-2], resolved + 4);
 }
 
 /**
@@ -5492,7 +5491,6 @@ void OpInitSecondGrowState(ActorEventRecord *record, void *stack) {
     }
 }
 
-extern f32 lbl_8029BFFC[2]; /* real {scale,scale} float pair, GQR2 byte-dequantize scale factor */
 
 #if defined(__MWERKS__)
 #define ASM asm

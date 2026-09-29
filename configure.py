@@ -694,6 +694,7 @@ config.libs = [
             Object(NonMatching, "game/CardFileRecordScan.c"),  # ScanCardFileRecords: register assignment
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
+            Object(NonMatching, "game/fn_8003B620.c"),
             Object(Matching, "game/fn_8003CAE0.c"),
             Object(Matching, "game/fn_8003E3D4.c"),
             Object(Matching, "game/fn_8003E43C.c"),

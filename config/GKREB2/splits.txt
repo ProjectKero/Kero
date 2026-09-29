@@ -567,6 +567,9 @@ game/SpawnMeshParticleBurstActor.c:
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
+game/fn_8003B620.c:
+	.text       start:0x8003B620 end:0x8003B7EC
+
 game/fn_8003CAE0.c:
 	.text       start:0x8003CAE0 end:0x8003CC90
 
