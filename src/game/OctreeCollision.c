@@ -474,14 +474,14 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
  */
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out) {
     ClipVertex *cur = &in[count - 1];
-    f32 distPrev = DotVec(&cur->pos, &plane->normal);
-    BOOL insidePrev = plane->d + distPrev >= lbl_8029F120;
+    f32 dist = DotVec(&cur->pos, &plane->normal);
+    f32 distPrev = dist;
+    BOOL insidePrev = plane->d + dist >= lbl_8029F120;
     s32 outCount = 0;
     s32 i;
 
     for (i = 0; i < count; i++, in++) {
         ClipVertex *prev = cur;
-        f32 dist;
         BOOL inside;
 
         cur = in;
