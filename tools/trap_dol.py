@@ -118,7 +118,7 @@ def main():
     if args.disc:
         make_disc(args.disc)
         dol = os.path.join(args.disc, 'sys', 'main.dol')
-        subprocess.run(['build/tools/dtk.exe', 'elf2dol', args.out, dol], check=True)
+        subprocess.run([os.path.abspath('build/tools/dtk.exe'), 'elf2dol', args.out, dol], check=True)
         print(f'boot {dol}')
 
 
