@@ -8,7 +8,6 @@
 #include "game/UpdateSceneViewSpringFollow.h"
 #include "game/Vec3NormalizeH.h"
 
-extern const f32 lbl_8029EE70; /* smallest eye distance the spring acts on */
 extern const f32 kZeroPointFiveInitDefault;
 
 /**
@@ -43,7 +42,7 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
         SubVec(&step, &view->lookTargetStart, &goal);
         ScaleVec(&step, &step, dt);
         dist = NormalizeVec3(&dir);
-        if (dist > lbl_8029EE70) {
+        if (dist > kSceneViewSpringMinDistance) {
             spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&dir, &step) / dist;
             stepScale = spring * dt;
             ScaleVec(&step, &dir, stepScale);

@@ -136,7 +136,7 @@
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
 #include "game/UpdateSceneViewChaseTarget.h"
 #include "game/UpdateSceneViewSpringFollow.h"
-#include "game/sweep_data/fn_800BE6BC.h"
+#include "game/UpdateSceneViewOrbitFollow.h"
 #include "game/DrawScoreboardMessageText.h"
 #include "game/fn_800BCF70.h"
 #include "game/CurveKey.h"

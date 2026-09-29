@@ -1459,6 +1459,7 @@ config.libs = [
             Object(Matching, "game/UpdateSceneViewChaseTarget.c"),
             Object(Matching, "game/UpdateSceneViewSpringFollow.c"),
             Object(Matching, "game/Nop_800BE6B8.c"),
+            Object(NonMatching, "game/UpdateSceneViewOrbitFollow.c"),
             Object(Matching, "game/Nop_800BEB88.c"),
             Object(Matching, "game/FadeUpPicwickOverlay.c"),
             Object(NonMatching, "game/HolePreviewStateCluster.c"),

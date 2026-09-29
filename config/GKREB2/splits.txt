@@ -1990,6 +1990,9 @@ game/UpdateSceneViewSpringFollow.c:
 game/Nop_800BE6B8.c:
 	.text       start:0x800BE6B8 end:0x800BE6BC
 
+game/UpdateSceneViewOrbitFollow.c:
+	.text       start:0x800BE6BC end:0x800BEB88
+
 game/Nop_800BEB88.c:
 	.text       start:0x800BEB88 end:0x800BEB8C
 
