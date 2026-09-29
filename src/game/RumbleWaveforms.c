@@ -15,7 +15,7 @@
 /**
  * @note Address: 0x8013F924
  * @note Size: 0xC4
- * @note Match: 96.33% (fuzzy)
+ * @note Match: 97.55% (fuzzy)
  *
  * Vibration-waveform table entry 3 of 4 (lbl_80261AE8[3]). Advances the
  * channel's own smoothed level (+0x4, rate +0x14) and a 2nd tracked
@@ -26,21 +26,19 @@
  * via a fixed 255.0f scale to produce the final quantized output byte
  * (+0x3).
  *
- * Residual: a 16-byte stack-frame gap (retail 0x20, this compile 0x30)
- * from an extra saved f31 + `psq_st`, likely tied to how `0.5f` survives
- * across the `SinPoly` call - not root-caused.
+ * NonMatching: register numbering only (the 0.0f and 0.5f constants and the
+ * level take other float registers). The sine is taken of the stored level,
+ * `SinPoly(arg0->level)`.
  */
 void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
-    f32 level;
     f32 result;
 
-    level = arg0->level + arg0->rateUp * farg0;
-    arg0->level = level;
+    arg0->level = arg0->level + arg0->rateUp * farg0;
     arg0->value = arg0->value - arg0->rateDown * farg0;
     if (arg0->value <= 0.0f) {
         arg0->flags.reserved = 0;
     } else {
-        result = 0.5f * SinPoly(level) + 0.5f;
+        result = 0.5f * SinPoly(arg0->level) + 0.5f;
         if (result < arg0->bound) {
             result = 0.0f;
         } else if (result > arg0->max) {
@@ -103,7 +101,7 @@ void fn_8013F9E8(VibrationWaveformChannel *arg0, f32 farg0) {
 /**
  * @note Address: 0x8013FAC8
  * @note Size: 0xAC
- * @note Match: 94.19% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Vibration-waveform table entry 1 of 4 (lbl_80261AE8[1]). Ramps +0x10
  * down by rate +0x18 each call; once it drops to/below zero, clears
@@ -136,8 +134,8 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
             arg0->direction = (u8) (arg0->direction == 0);
             /* Variable-offset loads (arg0 + direction*4 + 8 / +0x1C) - not fixed
              * fields, so they stay raw. */
-            arg0->level = M2C_FIELD((u8 *) arg0 + arg0->direction * 4, f32 *, 8);
-            arg0->rateUp = M2C_FIELD((u8 *) arg0 + arg0->direction * 4, f32 *, 0x1C);
+            arg0->level = ((f32 *) ((u8 *) arg0 + 8))[arg0->direction];
+            arg0->rateUp = ((f32 *) ((u8 *) arg0 + 0x1C))[arg0->direction];
         }
     }
     arg0->output = (s8) arg0->rateUp;
