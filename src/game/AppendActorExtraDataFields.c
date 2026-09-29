@@ -49,7 +49,7 @@ void SetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
 /**
  * @note Address: 0x80049DC0
  * @note Size: 0x88
- * @note Match: 90.88% (fuzzy)
+ * @note Match: 98.24% (fuzzy)
  *
  * Appends `b` (a Vec3) into a 0xc-byte-stride array at `a`'s own
  * extra-data buffer +0xEC, indexed by the byte counter at +0x21. Then,
@@ -61,34 +61,24 @@ void SetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
  * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002E934.c)
  * already used the pre-existing header's real signature.
  *
- * NonMatching: D-form-vs-indexed-addressing tiebreak on 2 of the 5
- * writes (after fixing a real inverted flag-check branch caught via
- * disasm re-check, and matching retail's own if/else placement order)
- * - 7/34-instruction residual, accepted as an honest tiebreak.
+ * NonMatching: one instruction. The else arm's index is `(u8) idx << 2`
+ * (`clrlslwi`) in retail; this build drops the mask. The tables are indexed
+ * from bases with their offsets added, `((f32 *) (extraData + 0x17C))[idx]`,
+ * as retail's add then displacement accesses need.
  */
 void fn_80049DC0(s32 a, Vec *b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
-    u8 idx = extraData[0x21];
-    u8 *entry = extraData + idx * 0xc;
+    u8 idx;
 
-    *(f32 *) (entry + 0xec) = b->x;
-
-    idx = extraData[0x21];
-    entry = extraData + idx * 0xc;
-    *(f32 *) (entry + 0xf0) = b->y;
-
-    idx = extraData[0x21];
-    entry = extraData + idx * 0xc;
-    *(f32 *) (entry + 0xf4) = b->z;
+    ((Vec *) (extraData + 0xec))[extraData[0x21]].x = b->x;
+    ((Vec *) (extraData + 0xec))[extraData[0x21]].y = b->y;
+    ((Vec *) (extraData + 0xec))[extraData[0x21]].z = b->z;
 
     if (extraData[0x22] == 0) {
-        idx = extraData[0x21];
-        entry = extraData + idx * 4;
-        *(f32 *) (entry + 0x17c) = c;
+        ((f32 *) (extraData + 0x17c))[extraData[0x21]] = c;
     } else {
         idx = extraData[0x21];
-        entry = extraData + idx * 4;
-        *(f32 *) (entry + 0x17c) = c + *(f32 *) (entry + 0x178);
+        ((f32 *) (extraData + 0x17c))[idx] = c + ((f32 *) (extraData + 0x178))[idx];
     }
 
     extraData[0x21] = extraData[0x21] + 1;
@@ -99,13 +89,9 @@ void fn_80049DC0(s32 a, Vec *b, f32 c) {
 /**
  * @note Address: 0x80049E48
  * @note Size: 0x88
- * @note Match: 92.65% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * NonMatching: D-form-vs-indexed-addressing tiebreak on 2 of the 5
- * writes (after computing the per-branch entry pointer separately in
- * each if/else arm, matching retail's own duplicated computation
- * instead of a shared hoisted one) - 6/34-instruction residual,
- * accepted as an honest tiebreak.
+ * Tables are indexed from bases with their offsets added, as in fn_80049DC0.
  *
  * Byte-shape-related twin of this file's own fn_80049DC0, but uses a
  * single shared counter at +0x22 for both arrays: appends `b` (a Vec3)
@@ -120,27 +106,18 @@ void fn_80049DC0(s32 a, Vec *b, f32 c) {
  */
 void fn_80049E48(s32 a, Vec *b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
-    u8 idx = extraData[0x22];
-    u8 *entry = extraData + idx * 0xc;
+    u8 idx;
 
-    *(f32 *) (entry + 0x2c) = b->x;
-
-    idx = extraData[0x22];
-    entry = extraData + idx * 0xc;
-    *(f32 *) (entry + 0x30) = b->y;
-
-    idx = extraData[0x22];
-    entry = extraData + idx * 0xc;
-    *(f32 *) (entry + 0x34) = b->z;
+    ((Vec *) (extraData + 0x2c))[extraData[0x22]].x = b->x;
+    ((Vec *) (extraData + 0x2c))[extraData[0x22]].y = b->y;
+    ((Vec *) (extraData + 0x2c))[extraData[0x22]].z = b->z;
 
     idx = extraData[0x22];
     if (idx != 0) {
         if (idx == 1) {
-            entry = extraData + idx * 4;
-            *(f32 *) (entry + 0xb8) = c;
+            ((f32 *) (extraData + 0xb8))[idx] = c;
         } else {
-            entry = extraData + idx * 4;
-            *(f32 *) (entry + 0xb8) = c + *(f32 *) (entry + 0xb4);
+            ((f32 *) (extraData + 0xb8))[idx] = c + ((f32 *) (extraData + 0xb4))[idx];
         }
     }
 
