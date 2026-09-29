@@ -2,7 +2,8 @@
 #define _GAME_FN_800CBDD4
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void *fn_800CBDD4(s32 a, s32 b, f32 c, f32 d, f32 e, f32 f, s32 g, s32 h);
+Actor *fn_800CBDD4(s32 fxid, Actor *parent, f32 x, f32 y, f32 z, f32 range, s32 maxVol, s32 tag);
 
 #endif

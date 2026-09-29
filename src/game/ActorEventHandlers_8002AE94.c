@@ -162,7 +162,7 @@ void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) 
  */
 void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    void *obj = fn_800CBDD4(argStack[-9], argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+    Actor *obj = fn_800CBDD4(argStack[-9], (Actor *) argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
                              *(f32 *) &argStack[-4], argStack[-3], argStack[-2]);
 
     Nop_800CBA50(obj, *(f32 *) &argStack[-1]);
@@ -241,7 +241,7 @@ void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
 void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800CBDD4(argStack[-8], argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+    record->result = (s32) fn_800CBDD4(argStack[-8], (Actor *) argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
                                         *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 

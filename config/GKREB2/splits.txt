@@ -2241,6 +2241,9 @@ game/UpdateAmbientSoundChannelAndMusicStream.c:
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
+game/fn_800CBDD4.c:
+	.text       start:0x800CBDD4 end:0x800CBF34
+
 game/fn_800CBF34.c:
 	.text       start:0x800CBF34 end:0x800CC04C
 
