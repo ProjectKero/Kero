@@ -584,6 +584,9 @@ game/ResetLevelExitGlobals.c:
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042B18
 
+game/fn_800431C0.c:
+	.text       start:0x800431C0 end:0x800432D0
+
 game/ResetActorCounterByte0x1D.c:
 	.text       start:0x800432D0 end:0x800432E4
 
