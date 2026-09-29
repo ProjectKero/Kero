@@ -364,7 +364,7 @@ struct {
 };
 
 /* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
- * Mtx44Identity, SetChannelMtx, fn_80069678, EvaluatePackedCurve - the exact same
+ * Mtx44Identity, SetChannelMtx, DrawFadingRing, EvaluatePackedCurve - the exact same
  * call signature as this file's own lbl_8016A5F8 (a likely second instance
  * of the same struct type, used for a different channel/slot), but no
  * clean fixed-offset field access pattern was found for either instance.

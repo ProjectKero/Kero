@@ -167,7 +167,7 @@
 #include "game/fn_8005FBEC.h"
 #include "game/sweep_data/fn_800619FC.h"
 #include "game/sweep_data/fn_80062008.h"
-#include "game/sweep_data/fn_800690F0.h"
+#include "game/fn_800690F0.h"
 #include "game/sweep_data/fn_80077818.h"
 #include "game/sweep_data/fn_800786C8.h"
 #include "game/sweep_data/fn_8007C4D4.h"

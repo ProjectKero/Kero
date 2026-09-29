@@ -2,6 +2,7 @@
 #define _GAME_DEPTHSORTEDDRAWLIST
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
 
 /* Draws queued with a depth, kept in a binary tree (nearer-or-equal depths
@@ -40,6 +41,10 @@ typedef struct ParticleItem {
     u16 drawFlags; /* +0x18: PARTICLE_ITEM_* */
     u8 unk1A[0x1E];
     s32 unk38;     /* +0x38: an item of kind 0 is only drawn while this is set */
+    u8 unk3C[8];
+    f32 timer;     /* +0x44: fn_800690F0 draws only while this is above zero */
+    u8 unk48[0x40];
+    Vec pos;       /* +0x88 */
 } ParticleItem;
 
 /* ParticleItem.drawFlags: draw the item at the depth of the node's
