@@ -12,6 +12,18 @@
  * stream-table index) at each use: this code was built without CSE. */
 #pragma opt_common_subs off
 
+/* Points texture coordinate set i's array at offset 0x18 + i * 4 of each
+ * `stride`-byte coloured vertex (after its position, normal and color). */
+static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 stride) {
+    s32 i;
+    s32 uvOffset;
+
+    for (i = 0, uvOffset = 0; i < uvSetCount; i++, uvOffset += 4) {
+        SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
+        GXSetArray(i + GX_VA_TEX0, &vertices[uvOffset + 0x18], stride);
+    }
+}
+
 /**
  * @note Address: 0x800AAB1C
  * @note Size: 0x3FC
@@ -22,8 +34,7 @@
  * the separate arrays after the vertices (SHAPE_PRIMITIVE_SEPARATE_UVS) or
  * from the tail of each vertex.
  *
- * NonMatching: register numbering, and in the coloured UV loop retail
- * starts uvOffset from a copy of i's zero where this build loads its own.
+ * NonMatching: register numbering only.
  */
 void DrawShapePrimitive(CollisionNode *node, void *item) {
     ShapePrimitive *prim = item;
@@ -99,10 +110,7 @@ void DrawShapePrimitive(CollisionNode *node, void *item) {
                 GXSetArray(GX_VA_POS, vertices, stride);
                 GXSetArray(GX_VA_NRM, vertices + 0xC, stride);
                 GXSetArray(GX_VA_CLR0, vertices + 0x14, stride);
-                for (i = 0, uvOffset = 0; i < uvSetCount; i++, uvOffset += 4) {
-                    SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0 + i, GX_INDEX16, GX_TEX_ST, GX_S16, 10);
-                    GXSetArray(i + GX_VA_TEX0, &vertices[uvOffset + 0x18], stride);
-                }
+                SetColoredVertexUvArrays(vertices, uvSetCount, stride);
             } else {
                 stride = uvSetCount * 4 + 0x14;
                 GXSetArray(GX_VA_POS, vertices, stride);
