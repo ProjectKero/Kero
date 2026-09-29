@@ -49,13 +49,19 @@ extern const f32 kExtraDataField0x2CZero; /* 0.0f - see game/fn_80050F90.c's
                                              * own family for the same
                                              * "+0x2C" extra-data field. */
 
+/* The byte at +0x1f: bit 0 is one flag, the upper seven bits another set. */
+typedef struct Fn62350Flags {
+    u8 upper : 7;
+    u8 first : 1;
+} Fn62350Flags;
+
 /**
  * @note Address: 0x80062350
  * @note Size: 0x110
- * @note Match: 97.13% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
- * If `a`'s own extraData substruct's own +0x1E byte is 0, does nothing.
- * Otherwise: if its own +0x1F bit 0 is set, advances the shared
+ * If `a`'s own extraData substruct's own +0x1E byte is already set, does
+ * nothing (it runs once). Otherwise: if its own +0x1F bit 0 is set, advances the shared
  * `g_levelData+0x77B` counter by `(counter+1) * stride - 1` (stride
  * being the substruct's own +0x1C halfword), clamped to at most 3, and
  * a leftover value of 0 is later forwarded to fn_80134D70. If bit 0 is
@@ -79,7 +85,7 @@ s32 fn_80062350(void *a) {
     u8 *sub = (u8 *) ((Actor *) a)->extraData;
     Actor *actor = (Actor *) a;
 
-    if (sub[0x1e] != 0) {
+    if (sub[0x1e] == 0) {
         s32 leftover;
 
         if (sub[0x1f] & 1) {
@@ -111,10 +117,7 @@ s32 fn_80062350(void *a) {
             fn_80134D70((s32) g_scene->eventRecords, actor->unk18, actor, leftover);
         }
 
-        {
-            u8 x = sub[0x1f];
-            sub[0x1f] = (u8) ((x & 1) | (((x >> 1) | 0x20) << 1));
-        }
+        ((Fn62350Flags *) (sub + 0x1f))->upper |= 0x20;
 
         PlaySfxAtPositionB(0x168, &actor->pos.x, lbl_8029DC4C);
 
