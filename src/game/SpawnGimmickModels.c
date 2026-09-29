@@ -54,10 +54,7 @@ void fn_8007D358(void) {
  * negated) into ctx->0x24, links `b` into extra->0x48, and finally spawns
  * a marker decal slot on the scene.
  *
- * @note Match: 96.40% (fuzzy) - 3/58 insns differ: retail defers both
- * the ctx->posX and ctx->posY loads before storing either into extra's
- * own copy (load/load/store/store); this compile stores posX immediately
- * after loading it. Confirmed register-tiebreak, not a behavior bug.
+ * @note Match: 100% (fuzzy)
  */
 void fn_8007D40C(s32 a, s32 b, f32 c) {
     Actor *ctx = (Actor *) a;
@@ -72,9 +69,7 @@ void fn_8007D40C(s32 a, s32 b, f32 c) {
     extra[0x23] = 0;
     extra[0x21] = 0;
     *(u32 *) (extra + 0x24) = lbl_80263EC8[0];
-    *(u32 *) (extra + 0x34) = *(u32 *) &ctx->pos.x;
-    *(u32 *) (extra + 0x38) = *(u32 *) &ctx->pos.y;
-    *(u32 *) (extra + 0x3c) = *(u32 *) &ctx->pos.z;
+    *(Vec *) (extra + 0x34) = ctx->pos;
 
     FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));
 
@@ -93,8 +88,7 @@ void fn_8007D40C(s32 a, s32 b, f32 c) {
  * lbl_80263EC8[0] template link and the trailing decal spawn - just sets
  * ctx->vecAY (0x24) to the negated y-vs-nearest-node facing delta.
  *
- * @note Match: 93.37% (fuzzy) - same posX/posY load-ordering tiebreak as
- * fn_8007D40C above.
+ * @note Match: 100% (fuzzy)
  */
 void fn_8007D4F0(s32 a, f32 b) {
     Actor *ctx = (Actor *) a;
@@ -108,11 +102,9 @@ void fn_8007D4F0(s32 a, f32 b) {
     extra[0x23] = 0;
     extra[0x21] = 0;
     *(u32 *) (extra + 0x24) = lbl_80263EC8[0];
-    *(u32 *) (extra + 0x34) = *(u32 *) &ctx->pos.x;
-    *(u32 *) (extra + 0x38) = *(u32 *) &ctx->pos.y;
-    *(u32 *) (extra + 0x3c) = *(u32 *) &ctx->pos.z;
+    *(Vec *) (extra + 0x34) = ctx->pos;
 
     FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));
 
-    ctx->vecA.y = ctx->pos.y - *(f32 *) (extra + 0x40);
+    ctx->vecA.y = -(ctx->pos.y - *(f32 *) (extra + 0x40));
 }
