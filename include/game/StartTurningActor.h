@@ -13,6 +13,10 @@ void StartTurningActor(CollisionNode *node);
  * turn (mode 0). Does nothing for NULL. */
 void ResetTurningActor(CollisionNode *node);
 
+/* Gives `node` the extra data of a turning node (code 0x32) and saves its
+ * orientation and position in it, then resets it to them. */
+void InitTurningActor(CollisionNode *node);
+
 /* The per-frame update of a turning node: while turning, the saved
  * orientation is rotated by an eased quarter turn over two seconds; at the
  * end it stops (state 2) and plays another sound. */

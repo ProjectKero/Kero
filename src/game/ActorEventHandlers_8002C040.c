@@ -120,7 +120,6 @@ typedef struct {
 #include "game/fn_80077F6C.h"
 #include "game/fn_80078628.h"
 #include "game/StartTurningActor.h"
-#include "game/fn_8007CBF0.h"
 #include "game/fn_8007D2A0.h"
 #include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/LookupAndStoreFieldPair.h"
@@ -1789,12 +1788,12 @@ void OpForwardActorInitValue33(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_8007CBF0 (same shape as OpForwardActorInitValue,
+ * Forwards to InitTurningActor (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue34(ActorEventRecord *unused, void *ctx) {
-    fn_8007CBF0(*(s32 *) ((u8 *) ctx - 4));
+    InitTurningActor(*(CollisionNode **) ((u8 *) ctx - 4));
 }
 
 /**

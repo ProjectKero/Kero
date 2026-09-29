@@ -1109,7 +1109,7 @@ thp/THPPlayer.c:
 	.sdata2     start:0x8029E360 end:0x8029E378
 
 game/TurningActor.c:
-	.text       start:0x8007CA00 end:0x8007CBF0
+	.text       start:0x8007CA00 end:0x8007CD00
 
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2A0 end:0x8007D300

@@ -3,12 +3,13 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/InvokeMarkerCallbackA.h"
+#include "game/RenderSlotFlags.h"
 #include "game/RotateVectors.h"
 #include "game/StartTurningActor.h"
 
-/* The nodes that turn: this unit is part of one translation unit with the
- * function after it (0x8007CBF0), which shares its .sdata2 constants, so it
- * stays NonMatching until that is landed too. */
+/* This unit is part of one translation unit with the functions after it
+ * (fn_8007CD00 and the gimmick spawners), which share its .sdata2 constants,
+ * so it stays NonMatching until they are landed and fused too. */
 
 /* A turning node's extra data. */
 typedef struct TurningActorState {
@@ -100,5 +101,25 @@ void StartTurningActor(CollisionNode *node) {
  * its turn (mode 0). Does nothing for NULL. StartTurningActor inlines it.
  */
 void ResetTurningActor(CollisionNode *node) {
+    RestoreSavedTransform(node);
+}
+
+/**
+ * @note Address: 0x8007CBF0
+ * @note Size: 0x110
+ *
+ * Gives `node` the extra data of a turning node (code 0x32), saves its
+ * orientation and position in it, and resets it to them (which also clears
+ * the elapsed time and the mode).
+ */
+void InitTurningActor(CollisionNode *node) {
+    TurningActorState *state;
+
+    InitCtxSubtypeAndAllocExtraData(node, 0x32);
+    state = (TurningActorState *) node->extraData;
+    state->savedBasis[0] = node->basisRow0;
+    state->savedBasis[1] = node->basisRow1;
+    state->savedBasis[2] = node->basisRow2;
+    state->savedPos = node->pos;
     RestoreSavedTransform(node);
 }
