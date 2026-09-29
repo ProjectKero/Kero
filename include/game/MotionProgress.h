@@ -1,0 +1,59 @@
+#ifndef GAME_MOTIONPROGRESS_H
+#define GAME_MOTIONPROGRESS_H
+
+#include <dolphin/types.h>
+#include "game/CosPoly.h"
+#include "game/FloatEpsilon.h"
+#include "game/MotionNodeState.h"
+#include "game/SinPoly.h"
+#include "game/fabsf.h"
+
+/* Steps the shared timer by dt: a motion that is not looping stops at its
+ * duration and is flagged done, one that is looping runs on and wraps at
+ * twice the duration. Returns how far along it is, eased by its curve. */
+static inline f32 StepMotionProgress(MotionNodeState *state, f32 dt) {
+    f32 progress;
+
+    state->time += dt;
+    if (state->time > state->duration) {
+        if (!(state->flags & MOTION_FLAG_LOOP)) {
+            state->time = state->duration;
+            state->flags |= MOTION_FLAG_DONE;
+        } else {
+            f32 wrap = 2.0f * state->duration;
+            if (state->time >= wrap) {
+                state->time -= wrap;
+            }
+        }
+    }
+
+    if (fabsf(state->duration) > kFloatEpsilon) {
+        progress = state->time / state->duration;
+    } else {
+        progress = 0.0f;
+    }
+
+    switch (state->easing) {
+    default:
+    case 0:
+        if (progress > 1.0f) {
+            progress = 2.0f - progress;
+        }
+        break;
+    case 1:
+        if (progress > 1.0f) {
+            progress = 2.0f - progress;
+        }
+        progress = (3.0f - 2.0f * progress) * (progress * progress);
+        break;
+    case 2:
+        progress = SinPoly(3.14159274f * progress * 0.5f);
+        break;
+    case 3:
+        progress = 1.0f - CosPoly(3.14159274f * progress * 0.5f);
+        break;
+    }
+    return progress;
+}
+
+#endif

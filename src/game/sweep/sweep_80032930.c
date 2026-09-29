@@ -17,14 +17,14 @@
  * is set - i.e. `arg0`'s real `+0x74` field is a nested per-object
  * "timer/animation" record (further offset by +0x10 for its own
  * sub-block) shared with at least 2 OTHER already-identified small
- * helpers (fn_8003254C, a getter/interpolator taking the record and a
+ * helpers (AdvanceMotionProgress, a getter/interpolator taking the record and a
  * float; the 3 float globals read here - lbl_8029D070, kZeroDuration
  * (0x8029D074, a shared 0.0f also used by game/ResetActorSubStateAt0x10.c,
  * game/SetRenderSlotFlags2.c and game/sweep/sweep_80032C34.c), and
  * lbl_8029D078 - are very likely that same interpolator's own
  * duration/curve constants).
  * `arg1` selects between two setup modes (1 = snap to
- * `fn_8003254C(record, lbl_8029D078)`, 2 = its complement against
+ * `AdvanceMotionProgress(record, lbl_8029D078)`, 2 = its complement against
  * `lbl_8029D070`) before immediately re-checking the SAME "armed" bit to
  * decide whether to fire the record's own completion callback right
  * away.
@@ -49,7 +49,7 @@
 #include "game/fn_8003268C.h"
 #include "game/fn_80032930.h"
 
-f32 fn_8003254C(void *, f32);
+f32 AdvanceMotionProgress(void *, f32);
 extern const f32 lbl_8029D070;
 extern const f32 lbl_8029D078;
 
@@ -70,11 +70,11 @@ s32 fn_80032930(void *arg0, u8 arg1, s32 (*arg2)(void *)) {
     temp_r0 = M2C_FIELD(temp_r30, u8 *, 0x12);
     switch (temp_r0) {
     case 1:
-        M2C_FIELD(temp_r6, f32 *, 8) = fn_8003254C(temp_r30, lbl_8029D078);
+        M2C_FIELD(temp_r6, f32 *, 8) = AdvanceMotionProgress(temp_r30, lbl_8029D078);
         M2C_FIELD(temp_r6, f32 *, 0xC) = M2C_FIELD(temp_r6, f32 *, 8);
         break;
     case 2:
-        M2C_FIELD(temp_r6, f32 *, 8) = fn_8003254C(temp_r30, lbl_8029D078);
+        M2C_FIELD(temp_r6, f32 *, 8) = AdvanceMotionProgress(temp_r30, lbl_8029D078);
         M2C_FIELD(temp_r6, f32 *, 0xC) = lbl_8029D070 - M2C_FIELD(temp_r6, f32 *, 8);
         break;
     }

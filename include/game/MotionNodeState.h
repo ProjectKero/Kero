@@ -108,6 +108,9 @@ typedef struct MotionNodeState {
     } u;
 } MotionNodeState;
 
+/* The out-of-line copy of the timed motions' shared timer step; see MotionProgress.h. */
+f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);
+
 /* The updaters of the kinds UpdateMotionNode forwards. */
 void fn_800321B0(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80031FD0(CollisionNode *node, MotionNodeState *state, f32 dt);
