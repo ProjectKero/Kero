@@ -52,11 +52,7 @@
 extern void *g_levelData;
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
 extern const f32 lbl_8029C8C4; /* 0.1f */
-extern const f32 lbl_8029C8DC; /* 1.0f, see game/LevelStateUpdate.c's own extern comment - also the meter's own confirmed max bound (lbl_8029C9AC per include/game/GameState.h) */
 extern const f32 lbl_8029C8E0; /* 1e-7f, near-zero-magnitude epsilon */
-extern const f32 lbl_8029C900; /* 2.0f */
-extern const f32 lbl_8029C92C; /* 0.25f - CONFIRMED real "weak/tripping" power threshold, see this function's own top comment */
-extern const f32 lbl_8029C930; /* 0.125f */
 extern const f32 lbl_8029C940; /* 0.98f - CONFIRMED real "powered-up" power threshold (normal costume) */
 extern const f32 lbl_8029C944; /* 0.95f - CONFIRMED real "powered-up" power threshold (ctx->29C == 8 costume variant) */
 extern const f32 lbl_8029C948; /* 100.0f */

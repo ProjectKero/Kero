@@ -88,6 +88,9 @@ game/fn_80008A8C.c:
 game/UpdateChampionDialogPhase.c:
 	.text       start:0x80008C5C end:0x80008E08
 
+game/ApplyChampionAimInput.c:
+	.text       start:0x80009664 end:0x80009F24
+
 game/AdvanceChampionTurn.c:
 	.text       start:0x80009F24 end:0x8000A10C
 

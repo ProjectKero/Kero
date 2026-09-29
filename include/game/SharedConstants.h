@@ -37,6 +37,18 @@ extern const f32 lbl_8029E8B8;
 extern const f32 kStateFieldC150Zero;
 extern const f32 lbl_8029E8B4;
 extern const f32 lbl_8029E8BC;
+/* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
+extern const f32 lbl_8029C8C0; /* 0.2f */
+extern const f32 lbl_8029C8D4; /* 74.0f: stick deflection for full input */
+extern const f32 lbl_8029C8DC; /* 1.0f */
+extern const f32 lbl_8029C900; /* 2.0f */
+extern const f32 lbl_8029C924; /* -85 degrees: lowest pitch */
+extern const f32 lbl_8029C92C; /* 0.25f */
+extern const f32 lbl_8029C930; /* 0.125f */
+extern const f32 lbl_8029C908; /* pi */
+extern const f32 lbl_8029C934; /* 4 degrees per second of pitch */
+extern const f32 lbl_8029C938; /* -10 degrees: highest pitch */
+extern const f32 lbl_8029C93C; /* 1.5f */
 extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */

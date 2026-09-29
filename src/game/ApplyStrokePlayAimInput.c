@@ -51,7 +51,7 @@ extern const f32 lbl_8029E8EC; /* 1.5f: curve limit during event 5 */
  * shot setup and kept only if the trace succeeds; a turn also re-aims the
  * player's actor, its aim markers and the camera.
  *
- * The same code as Champion mode's fn_80009664 with stroke play's own
+ * The same code as Champion mode's ApplyChampionAimInput with stroke play's own
  * constants.
  *
  * NonMatching: a first cut; the control flow and every call follow

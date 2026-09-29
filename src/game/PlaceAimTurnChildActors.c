@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <math.h>
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/fn_80010C58.h"
@@ -11,7 +12,6 @@ extern const f32 lbl_8029C984; /* 0.334f - childB "near" blend distance along ch
 extern const f32 lbl_8029C988; /* 0.636f - "far-from-childB" blend distance along child's own rot row 2 */
 extern const f32 lbl_8029C98C; /* -0.6f  - "near" candidate blend distance along child's own rot row 0 */
 extern const f32 lbl_8029C998; /* 0.6f   - "far" candidate blend distance along child's own rot row 0 */
-extern const f32 lbl_8029C8C0; /* 0.2f   - kind 7/8 extra adjustment blend along child's own rot row 2 */
 extern const f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance threshold; a real retail DOUBLE constant (loaded via lfd, not lfs) */
 
 /**

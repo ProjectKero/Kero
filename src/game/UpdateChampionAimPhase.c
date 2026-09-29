@@ -17,7 +17,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SetSlotModeFlag.h"
-#include "game/fn_80009664.h"
+#include "game/ApplyChampionAimInput.h"
 #include "game/fn_8006CCF0.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
@@ -47,9 +47,6 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SetTargetIdAndFlag.h"
 #include "game/OrbitSceneViewCamera.h"
-extern const f32 lbl_8029C8D4;
-extern const f32 lbl_8029C8DC;
-extern const f32 lbl_8029C900;
 extern const f32 lbl_8029C91C;
 extern const f32 lbl_8029C948;
 extern const f32 lbl_8029C94C;
@@ -119,7 +116,7 @@ extern const f32 lbl_8029C980;
  * position candidate against it) - not reconciled with that file,
  * kept as this function's own real confirmed shape.
  *
- * Finishes by delegating to `fn_80009664` (this cluster's own "hold to
+ * Finishes by delegating to `ApplyChampionAimInput` (this cluster's own "hold to
  * steer" resolve-tail delegate, structural sibling of the already-
  * landed `fn_80095534`/`ApplyStrokePlayAimInput`), recomputing the marker's own
  * distance from its resolved-course target (`ComputeDistance3D`,
@@ -467,7 +464,7 @@ tilt_check : {
         }
     }
 
-    fn_80009664(ctx, marker, pad, dt);
+    ApplyChampionAimInput(ctx, marker, pad, dt);
 
     {
         f32 delta[3];

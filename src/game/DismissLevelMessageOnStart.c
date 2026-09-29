@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/pad.h>
 #include "main.h"
 #include "game/GameState.h"
@@ -23,7 +24,6 @@
  * NonMatching: retail leaves the early return through a separate `b`.
  */
 void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
-    extern const f32 lbl_8029C8C0;
     extern const f32 lbl_8029C8C4;
 
     u8 *ctx = (u8 *) ctx_;

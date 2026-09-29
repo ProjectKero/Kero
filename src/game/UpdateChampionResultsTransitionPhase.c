@@ -24,7 +24,6 @@ extern void *g_levelData;
 extern s32 g_textClearColor;
 extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
 
-extern const f32 lbl_8029C900;
 extern const f32 lbl_8029C918;
 extern const f32 lbl_8029C91C;
 

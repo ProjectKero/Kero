@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/GameState.h"
 #include "game/fn_80006360.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -8,7 +9,6 @@
 extern ScreenFadeOverlay g_screenFadeOverlay;
 extern Color4f lbl_80164850;
 extern Color4f lbl_80164860;
-extern const f32 lbl_8029C8C0;
 extern const f32 lbl_8029C8C4;
 
 /**
