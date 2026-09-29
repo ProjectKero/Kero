@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x8002F544
  * @note Size: 0x44
- * @note Match: 85.29% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * argument order `(void *actor, a, b, f32 c)` confirmed via m2c/
@@ -26,16 +26,10 @@
  * end) - a 3-parallel-array circular log/history buffer whose real
  * field names, counter roles, and array capacities are unconfirmed.
  *
- * NonMatching: real logic 100% confirmed (every field/offset/counter
- * matches ground-truth disasm - the first array write, +0x25-indexed,
- * is byte-identical). Remaining 6/17 real word diffs are the same
- * add-then-displacement-store vs offset-then-indexed-store register/
- * instruction-selection tie this project's own ShowSaveScreenMessage.c/
- * ValidateSaveRecordMagicChecksum.c already document for a table lookup, here on the 2
- * writes sharing the +0x15 counter (read more than once in the
- * function) - tried a shared pointer local, 3 separately-named pointer
- * locals, and block-scoped index locals; none closed it. Not chased
- * further.
+ * Each array is indexed from a base that already has its offset added,
+ * `((s16 *) (block + 0x30))[index]`; that gives retail's `add` then
+ * displacement store where `*(T *) (block + index * size + off)` gives an
+ * offset-then-indexed store.
  *
  * Declared here with wider `u16`/`s32` parameter types (not the `s16`/
  * `s8` these values are semantically truncated to) - see include/game/
@@ -47,16 +41,11 @@
 void AppendActorHistoryEntry(void *actor, u16 a, s32 b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) actor + 0x74);
     u8 *block = extraData + 0x10;
-    u8 *p;
 
-    p = block + extraData[0x25] * 2;
-    *(s16 *) (p + 0x30) = a;
+    ((s16 *) (block + 0x30))[extraData[0x25]] = a;
 
-    p = block + block[0x15] * 4;
-    *(f32 *) (p + 0x5C) = c;
-
-    p = block + block[0x15];
-    *(s8 *) (p + 0x1A) = b;
+    ((f32 *) (block + 0x5C))[block[0x15]] = c;
+    ((s8 *) (block + 0x1A))[block[0x15]] = b;
 
     block[0x15] = block[0x15] + 1;
 }
