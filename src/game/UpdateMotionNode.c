@@ -441,14 +441,14 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         if (state->u.uv.texture != NULL) {
             f32 sinA;
             f32 cosA;
-            UvAnimEntry *entry;
+            DrawItemRecord *entry;
 
             SinCosPoly(&sinA, &cosA, state->u.uv.angle);
-            entry = &state->u.uv.texture->entries[state->u.uv.entry];
-            entry->m[0] = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;
-            entry->m[1] = -state->u.uv.m[0] * sinA + state->u.uv.m[1] * cosA;
-            entry->m[2] = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
-            entry->m[3] = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
+            entry = &state->u.uv.texture->items[state->u.uv.entry];
+            entry->unk18 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;
+            entry->unk1C = -state->u.uv.m[0] * sinA + state->u.uv.m[1] * cosA;
+            entry->unk20 = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
+            entry->unk24 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
             state->u.uv.angle = state->u.uv.rate * dt + state->u.uv.angle;
             if (state->u.uv.angle > 6.28318548f) {
                 state->u.uv.angle = state->u.uv.angle - 6.28318548f;

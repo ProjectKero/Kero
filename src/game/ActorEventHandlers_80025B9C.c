@@ -1,3 +1,4 @@
+#include "game/MotionNodeState.h"
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
@@ -151,7 +152,6 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpSetVec3FieldViaIndirectPtr0x1C.h"
 #include "game/SetIndirectFloatField0x28.h"
 #include "game/SetIndirectFloatField0x2C.h"
-#include "game/fn_80030964.h"
 #include "game/OpSetSceneLightEnabled.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
 #include "game/RenderSlotFlags.h"
@@ -3575,15 +3575,15 @@ void OpSetSceneLightEnabled(ActorEventRecord *dest, void *stackRaw) {
  * Entry 399 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record`
  * (dispatcher's first arg) is dead - the classic K&R shape. Forwards
- * `stack[-4]->unk74` (a pointer field one more indirection out),
- * `stack[-3]`, `stack[-2]` and `stack[-1]` (as a float) straight through
- * to fn_80030964.
+ * the motion state of the node `stack[-4]`, the node `stack[-3]`, the item
+ * index `stack[-2]` and the degrees per second `stack[-1]` (a float) to
+ * InitUvRotateMotion.
  */
-void OpForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *stack) {
+void OpInitUvRotateMotion(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     void *base = (void *) argStack[-4];
 
-    fn_80030964(*(void **) ((u8 *) base + 0x74), argStack[-3], argStack[-2], *(f32 *) &argStack[-1]);
+    InitUvRotateMotion((MotionNodeState *) ((CollisionNode *) base)->extraData, (CollisionNode *) argStack[-3], argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**

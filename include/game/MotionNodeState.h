@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
 #include "game/CurveKey.h"
+#include "game/DrawItemListSetup.h"
 
 /* MotionNodeState::target of a node that moves the scene's active camera
  * instead of a node. */
@@ -29,29 +30,6 @@ typedef struct LocalMotionTarget {
     f32 scalar;      /* 0x28: kind 1's field of view */
 } LocalMotionTarget;
 
-/* A texture-matrix entry: a 2x2 rotation the node's motion turns. */
-typedef struct UvAnimEntry {
-    u8 pad00[0x18];
-    f32 m[4];        /* 0x18 */
-} UvAnimEntry;       /* size 0x28 */
-
-typedef struct UvAnimTarget {
-    u8 pad00[0x20];
-    UvAnimEntry *entries; /* 0x20 */
-} UvAnimTarget;
-
-/* The block of a fade (kind 27) motion at MotionNodeState + 0x10. */
-typedef struct MotionFade {
-    u8 pad10[2];
-    u8 mode;         /* 0x12: 1 fades out, 2 fades in and shows its target on finishing */
-    u8 pad13[1];
-    void (*prevDraw)(void *, void *); /* 0x14: the target's own draw callback before the fade replaced it */
-    f32 amount;      /* 0x18: the eased progress */
-    f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
-    CollisionNode *target; /* 0x20 */
-    void (*onDone)(void *); /* 0x24: called with this block */
-} MotionFade;
-
 /* The animated texture coordinates a scroll motion (kind 15) moves: the
  * block at +0x20 holds `entryCount` (s16 u, s16 v) pairs for the current
  * set, at +0x30 + set * 0x14. */
@@ -68,6 +46,18 @@ typedef struct ScrollTarget {
     u8 pad10[0x10];
     ScrollBlock block; /* 0x20 */
 } ScrollTarget;
+
+/* The block of a fade (kind 27) motion at MotionNodeState + 0x10. */
+typedef struct MotionFade {
+    u8 pad10[2];
+    u8 mode;         /* 0x12: 1 fades out, 2 fades in and shows its target on finishing */
+    u8 pad13[1];
+    void (*prevDraw)(void *, void *); /* 0x14: the target's own draw callback before the fade replaced it */
+    f32 amount;      /* 0x18: the eased progress */
+    f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
+    CollisionNode *target; /* 0x20 */
+    void (*onDone)(void *); /* 0x24: called with this block */
+} MotionFade;
 
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.
@@ -145,7 +135,7 @@ typedef struct MotionNodeState {
             ScrollTarget *target; /* 0x20 */
         } scroll;
         struct {             /* kind 30 */
-            UvAnimTarget *texture; /* 0x10 */
+            DrawItemList *texture; /* 0x10: whose item `entry` has its texture matrix turned */
             s32 entry;       /* 0x14 */
             f32 m[4];        /* 0x18: the rotation to start from */
             f32 angle;       /* 0x28 */
@@ -153,6 +143,10 @@ typedef struct MotionNodeState {
         } uv;
     } u;
 } MotionNodeState;
+
+/* Sets up a texture-matrix rotation (kind 30) on `state`: the texture `node`'s shape
+ * uses, its item `entry`, turning at `degreesPerSecond`. */
+void InitUvRotateMotion(MotionNodeState *state, CollisionNode *node, s32 entry, f32 degreesPerSecond);
 
 /* The out-of-line copy of the timed motions' shared timer step; see MotionProgress.h. */
 f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);

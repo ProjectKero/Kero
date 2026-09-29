@@ -43,7 +43,7 @@
 #include "game/OpDispatchOneArgByFlag1.h"
 #include "game/OpForwardActorExtraDataAngle0x14FromDegrees.h"
 #include "game/OpForwardSceneFieldValueAndVec3_1.h"
-#include "game/OpForwardIndirectFieldTwoValuesAndFloat1.h"
+#include "game/OpInitUvRotateMotion.h"
 #include "game/OpForwardIntFloatPair1.h"
 #include "game/OpForwardResolvedOffsetToHelper0x10.h"
 #include "game/OpForwardTableIndexedPointerAndTwoValues1.h"
@@ -942,7 +942,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardTwoValues31, /* 0x28C */
     OpForwardFourValues3, /* 0x28D */
     OpForwardTwoValues32, /* 0x28E */
-    OpForwardIndirectFieldTwoValuesAndFloat1, /* 0x28F */
+    OpInitUvRotateMotion, /* 0x28F */
     OpSetTaskAngleField0x78AndCallbackField0x14, /* 0x290 */
     OpApplyAxisAngleRotationToTaskSlots, /* 0x291 */
     OpForwardPtrFloat1, /* 0x292 */

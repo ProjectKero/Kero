@@ -411,7 +411,7 @@
 396 OpForwardTwoValues31
 397 OpForwardFourValues3
 398 OpForwardTwoValues32
-399 OpForwardIndirectFieldTwoValuesAndFloat1
+399 OpInitUvRotateMotion
 400 OpSetTaskAngleField0x78AndCallbackField0x14
 401 OpApplyAxisAngleRotationToTaskSlots
 402 OpForwardPtrFloat1

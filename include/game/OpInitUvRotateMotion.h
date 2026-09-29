@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardIndirectFieldTwoValuesAndFloat1(ActorEventRecord *record, void *stack);
+void OpInitUvRotateMotion(ActorEventRecord *record, void *stack);
 
 #endif
