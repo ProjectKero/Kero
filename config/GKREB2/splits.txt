@@ -211,6 +211,9 @@ game/fn_80011624.c:
 game/fn_800117AC.c:
 	.text       start:0x800117AC end:0x80011944
 
+game/fn_80011944.c:
+	.text       start:0x80011944 end:0x80011BA8
+
 game/fn_80011BA8.c:
 	.text       start:0x80011BA8 end:0x80011DD0
 

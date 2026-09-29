@@ -518,7 +518,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
             s32 result;
 
             fn_800224DC((Actor *) self, 0xc);
-            result = fn_80011944(self, obj, hit, 0);
+            result = fn_80011944(self, obj, hit, NULL);
 
             if (result == 5) {
                 *(Vec *) (obj + 0x60) = *lbl_8029C088;
