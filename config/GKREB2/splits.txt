@@ -593,6 +593,9 @@ game/fn_8003ED64.c:
 game/CompareSweepContacts.c:
 	.text       start:0x8003F12C end:0x8003F13C
 
+game/fn_800401F4.c:
+	.text       start:0x800401F4 end:0x800403BC
+
 game/CalcProjectileRange.c:
 	.text       start:0x80041998 end:0x80041B08
 
