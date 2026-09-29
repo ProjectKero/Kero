@@ -43,47 +43,6 @@
 #include "game/InitSoundBankAndAmbientChannels.h"
 #include "game/MTRandom.h"
 
-
-/* real global pad-state cache, mirrored right after every UpdatePadSystem
- * call - see game/MainLoop.c's own `g_padStatus = padStatus;` for the
- * confirmed twin pattern this one follows. */
-
-/* Real interactive language-select menu (found via user recollection that
- * one exists right after the boot splash, before the main menu) - a 2-way
- * D-pad toggle between exactly 2 language codes (a local array in
- * UpdateLanguageSelectMenu), with a confirm button and a smooth highlight-scale
- * animation between the 2 choices (shared animation-target constants
- * g_menuCursorScaleMax/g_menuCursorScaleMin - the same ones UpdateMainMenuState's own
- * highlight animation uses). Confirmed via full m2c decompile: on first
- * call (state 0) seeds the cursor from those codes[g_gameSettings.language]
- * (the same byte FrontEndFirstBoot, game/FrontEndPhases.c, also
- * touches - the two subsystems coordinate through it) and advances to
- * state 1 (the interactive toggle loop); returns 0 while running, 1 once
- * confirmed (state 2). Runs once here in the boot sequence's own case 3,
- * and again later via g_frontEndPhaseHandlers' phase 8
- * (UpdateLanguageSettingScreen) - confirmed via its own disasm to
- * embed ANOTHER UpdateLanguageSelectMenu instance, and on confirm map the
- * 0/1 cursor through a separate local {1, 2} array into the real active-language byte
- * (g_gameSettings.language, falls back to 1 if the mapped value isn't 1 or 2),
- * applying it via the already-confirmed SetLanguageStringTables, then
- * showing a brief "applying" transition before returning to phase 7. So
- * the same interactive widget IS genuinely reused somewhere beyond the
- * one-time boot prompt - but NOT confirmed to be the real Options menu:
- * the user checked the actual retail Options screen (Sound/BGM/SE/
- * Vibration/Controller Type) and found no path back to a language picker
- * from it. This phase's real trigger is still unconfirmed - could be
- * region-specific, debug-only, or reached through some other screen not
- * yet found. Named descriptively based on confirmed BEHAVIOR only, not a
- * confirmed reachability claim. See game/LanguageMenu.h for
- * UpdateLanguageSelectMenu's real declaration. */
- /* formerly fn_8014003C, now landed - game/AdvanceGrowState.c */
-
-/* Real shared fade-overlay struct - see include/game/ScreenFadeOverlay.h
- * for the full confirmed field map (kind/easingType/elapsed/duration/etc). */
-
-/* Result cache for InitPadRumbleChannelTable (a separate global from
- * g_frameUpdateSuspended). */
-
 /* The language each boot language-select choice sets (cursor 0 -> 1,
  * cursor 1 -> 2). Wrapped in a struct so the local copy is one
  * assignment, as in retail. */
