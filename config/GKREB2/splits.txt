@@ -658,6 +658,9 @@ game/UpdateSceneViewPathFollow.c:
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049ED0
 
+game/fn_80049ED0.c:
+	.text       start:0x80049ED0 end:0x8004A074
+
 game/fn_8004A284.c:
 	.text       start:0x8004A284 end:0x8004A3CC
 

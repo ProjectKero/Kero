@@ -1,8 +1,9 @@
-#ifndef _GAME_FN_80049ED0
-#define _GAME_FN_80049ED0
+#ifndef GAME_FN_80049ED0
+#define GAME_FN_80049ED0
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_80049ED0(s32 a, s32 b);
+Actor *fn_80049ED0(Actor *source, s32 b);
 
 #endif

@@ -3522,7 +3522,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
 void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80049ED0(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) fn_80049ED0((Actor *) g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
