@@ -1521,8 +1521,7 @@ config.libs = [
             Object(Matching, "game/SetActorTexturedBlendState.c"),
             Object(Matching, "game/GetSkyDomePosition.c"),
             Object(NonMatching, "game/Scene.c"),  # one retail TU: the scene functions share one .sdata2 pool
-            Object(Matching, "game/DrawActorMarkerGeometry.c"),
-            Object(Matching, "game/FlushActorMarkerQueue.c"),
+            Object(NonMatching, "game/ActorMarkerQueue.c"),  # ActorMarkerQueue: fused from DrawActorMarkerGeometry.c, FlushActorMarkerQueue.c (address-contiguous 0x800ADB64-0x800AE184). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/QueueActorMarkerNode.c"),
             Object(Matching, "game/ClearActorMarkerQueue.c"),
             Object(Matching, "game/ResetActorMarkerQueue.c"),

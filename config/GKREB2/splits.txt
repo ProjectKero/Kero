@@ -1927,11 +1927,8 @@ game/Scene.c:
 	.data       start:0x8024FCB8 end:0x8024FD18
 	.sdata2     start:0x8029ECE0 end:0x8029ED18
 
-game/DrawActorMarkerGeometry.c:
-	.text       start:0x800ADB64 end:0x800ADFC4
-
-game/FlushActorMarkerQueue.c:
-	.text       start:0x800ADFC4 end:0x800AE184
+game/ActorMarkerQueue.c:
+	.text       start:0x800ADB64 end:0x800AE184
 
 game/QueueActorMarkerNode.c:
 	.text       start:0x800AE184 end:0x800AE1AC
