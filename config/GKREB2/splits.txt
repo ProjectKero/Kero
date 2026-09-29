@@ -1401,6 +1401,9 @@ game/BuildSideBasisFromDirection.c:
 game/fn_8008E9C0.c:
 	.text       start:0x8008E9C0 end:0x8008EA6C
 
+game/fn_8008EA6C.c:
+	.text       start:0x8008EA6C end:0x8008EBAC
+
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
 

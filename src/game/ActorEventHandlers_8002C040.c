@@ -1282,7 +1282,7 @@ void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_8008EA6C(argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
+    record->result = (s32) fn_8008EA6C((Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
 /**
