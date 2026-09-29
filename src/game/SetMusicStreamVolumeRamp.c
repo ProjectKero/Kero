@@ -24,19 +24,9 @@
  * comment for the correction). Real struct/field names beyond what's
  * cited above are unconfirmed.
  *
- * NonMatching: real logic/control-flow/offsets confirmed via disasm
- * cross-check (instruction-for-instruction shape matches after fixing
- * 2 real bugs: the division needed to be unsigned - retail uses
- * mulhwu/divwu, not the signed mulhw/divw a plain `s32`/1000 division
- * produces - and `targetVolume << 8` needed to be re-derived
- * independently at each of its 3 use sites rather than cached into one
- * shared local, matching this project's well-documented "don't cache,
- * re-derive fresh" pattern). Remaining 15/26 real word diffs are a
- * pure register-allocation tie (which register holds the cached
- * `g_musicStreamState` base pointer, and which holds `frames - 1`) -
- * tried reordering the `framesMinus1` local's own declaration to match
- * retail's exact instruction position, closed one real ordering gap
- * but the register CHOICE itself didn't follow. Not chased further.
+ * NonMatching: register numbering only (which register holds the cached
+ * `g_musicStreamState` base and which `frames`). The step's delta uses
+ * `targetVolume << 8` unmasked, unlike the two stores of the Q8 value.
  */
 void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
     MusicStreamState *base = &g_musicStreamState;
@@ -47,7 +37,7 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
         base->step = 0;
     } else {
         u32 framesMinus1 = frames - 1;
-        s32 delta = (s32) (((u8) targetVolume) << 8) - (s32) base->current;
+        s32 delta = (targetVolume << 8) - (s32) base->current;
         s32 absDelta = (delta < 0) ? -delta : delta;
 
         base->step = (u16) (((u32) absDelta + framesMinus1) / frames);
