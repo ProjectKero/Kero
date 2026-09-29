@@ -520,6 +520,21 @@ void ExitWorldHubState(void) {
     g_selectScreenState.courseSelect = NULL;
 }
 
+/* Draws the eight digit glyphs of phase 8's panel, 42 pixels apart;
+ * glyph 0 is a blank. */
+static inline void DrawDigitGlyphs(WorldHubState *state) {
+    s32 i;
+    s32 dx;
+
+    for (i = 0, dx = 0; i < 8; i++, dx += 42) {
+        s32 glyph = state->digitGlyphIndices[i];
+
+        if (glyph != 0) {
+            DrawQuadOffsetX(&sGlyphRects[glyph], 1, dx);
+        }
+    }
+}
+
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
@@ -537,9 +552,7 @@ void ExitWorldHubState(void) {
  * popups, the pause boxes (box 0 for a plain pause, box 1 for the quit
  * Yes/No) and both fades.
  *
- * NonMatching: register numbering in the pulsePhase float math, and
- * the glyph loop's dx counter copies i's zero in retail where this build
- * loads its own.
+ * NonMatching: register numbering only (the pulsePhase float math).
  */
 void UpdateWorldHubState(s32 elapsedFrames) {
     s32 tick;
@@ -649,23 +662,12 @@ void UpdateWorldHubState(s32 elapsedFrames) {
             case 3:
             case 4:
             case 5:
-            case 6: {
-                s32 i;
-                s32 dx;
-
+            case 6:
                 BindTextTexture(state->texCache[4].boundIndex);
                 FlushChannelState();
                 DrawQuad(&sGlyphRects[0], 1);
-
-                for (i = 0, dx = 0; i < 8; i++, dx += 42) {
-                    s32 glyph = state->digitGlyphIndices[i];
-
-                    if (glyph != 0) {
-                        DrawQuadOffsetX(&sGlyphRects[glyph], 1, dx);
-                    }
-                }
+                DrawDigitGlyphs(state);
                 break;
-            }
             }
             break;
         }
@@ -1625,6 +1627,39 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
     return -1;
 }
 
+/* Applies the save slot's pending unlocks (ids from 0x33, until a 0): ids
+ * from 0x55 mark a hint seen and, the first time, set that key's progress;
+ * the others mark their hint seen and show their FUV object. */
+static inline void ApplyPendingUnlocks(WorldHubState *state) {
+    s32 i;
+
+    for (i = 0; i < ARRAY_COUNT(g_currentSaveSlot->pendingUnlocks); i++) {
+        SaveSlotData *slot = g_currentSaveSlot;
+        u8 id = slot->pendingUnlocks[i];
+        s32 n;
+        s64 bit;
+
+        if (id == 0) {
+            break;
+        }
+        n = id - 0x33;
+        if (n >= 0x22) {
+            bit = (s64) 1 << n;
+            if ((slot->hintSeen & bit) == 0) {
+                slot->hintSeen |= bit;
+                if (g_currentSaveSlot->keyProgress[n - 0x17] == 0) {
+                    g_currentSaveSlot->keyProgress[n - 0x17] = 1;
+                }
+            }
+        } else {
+            bit = (s64) 1 << n;
+            slot->hintSeen |= bit;
+            g_currentSaveSlot->fuvObjectsShown &= ~bit;
+            ToggleFuvObject(state, n);
+        }
+    }
+}
+
 /**
  * @note Address: 0x80044B74
  * @note Size: 0x3C8
@@ -1635,10 +1670,6 @@ s32 StartChampionCourse(WorldHubState *state, PadSlot *pad, f32 dt) {
  * `pendingUnlocks`, and "Got a new clip!" for `clipNotice`, one popup at a
  * time; confirming one clears its flag. Returns to the idle phase once
  * none is left.
- *
- * NonMatching: register numbering, and retail keeps the unlock loop's
- * counter in the register it also stores the cleared popup pointer and
- * flag from.
  */
 s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
     s32 result;
@@ -1688,31 +1719,7 @@ s32 UpdateWorldHubUnlockNotices(WorldHubState *state, PadSlot *pad, f32 dt) {
                 PlayUISound(0x181);
                 state->activePopupWidget = NULL;
                 g_currentSaveSlot->unlocksNotice = 0;
-                for (i = 0; i < ARRAY_COUNT(g_currentSaveSlot->pendingUnlocks); i++) {
-                    SaveSlotData *slot = g_currentSaveSlot;
-                    u8 id = slot->pendingUnlocks[i];
-                    s32 n;
-                    s64 bit;
-
-                    if (id == 0) {
-                        break;
-                    }
-                    n = id - 0x33;
-                    if (n >= 0x22) {
-                        bit = (s64) 1 << n;
-                        if ((slot->hintSeen & bit) == 0) {
-                            slot->hintSeen |= bit;
-                            if (g_currentSaveSlot->keyProgress[n - 0x17] == 0) {
-                                g_currentSaveSlot->keyProgress[n - 0x17] = 1;
-                            }
-                        }
-                    } else {
-                        bit = (s64) 1 << n;
-                        slot->hintSeen |= bit;
-                        g_currentSaveSlot->fuvObjectsShown &= ~bit;
-                        ToggleFuvObject(state, n);
-                    }
-                }
+                ApplyPendingUnlocks(state);
                 memset(g_currentSaveSlot->pendingUnlocks, 0, sizeof(g_currentSaveSlot->pendingUnlocks));
                 if (g_currentSaveSlot->clipNotice != 0) {
                     state->phaseEntered = 3;
