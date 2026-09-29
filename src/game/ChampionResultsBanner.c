@@ -10,7 +10,7 @@
 #include "game/fn_800063B4.h"
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/DrawText.h"
-#include "game/fn_800A5C34.h"
+#include "game/DrawFloatUvRectQuad.h"
 #include "game/CurveKey.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
@@ -79,7 +79,7 @@ extern CurveChannel lbl_8029BDA0;
  * template table) via TWO separate TEV setups, then eases 2 "rank" widget
  * positions (`g_levelTransitionParams[4]`/`[0x28]`, the 1st/2nd place
  * player indices) toward `lbl_80173040+0x10`'s own per-slot position
- * fields via `fn_800A5C34`/`DrawFloatUvRectQuad` depending on whether the +0x40
+ * fields via `DrawFloatUvRectQuadOffsetX`/`DrawFloatUvRectQuad` depending on whether the +0x40
  * phase progress is still ramping. A 2nd phase (+0x50 progress) blends a
  * quad's rect (`lbl_80173040+0x1C0..0x1D4`) via 2 hermite-eased weights
  * from the still-undecompiled `EvaluateCurveChannel` (see game/HermiteBasis.c's own
@@ -164,8 +164,8 @@ void DrawScrollingNameBannerPair(void *ctx) {
     progress = 30.0f * *(f32 *) (widget + 0x40);
     if (progress < 5.0f) {
         ratio = 1.0f - (progress / 5.0f);
-        fn_800A5C34(lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18), 1.0f, -225.0f * ratio);
-        fn_800A5C34(lbl_80173040 + 0x10 + (rank2 * 0x18), 1.0f, 225.0f * ratio);
+        DrawFloatUvRectQuadOffsetX((FloatUvRect *) (lbl_80173040 + 0x10 + (g_levelTransitionParams.players[0].id * 0x18)), 1.0f, -225.0f * ratio);
+        DrawFloatUvRectQuadOffsetX((FloatUvRect *) (lbl_80173040 + 0x10 + (rank2 * 0x18)), 1.0f, 225.0f * ratio);
     } else {
         DrawFloatUvRectQuad((FloatUvRect *) (lbl_80173040 + 0x10) + g_levelTransitionParams.players[0].id, 1.0f);
         DrawFloatUvRectQuad((FloatUvRect *) (lbl_80173040 + 0x10) + rank2, 1.0f);

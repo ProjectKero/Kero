@@ -3,6 +3,59 @@
 #include "game/DrawFloatUvRectQuad.h"
 
 /**
+ * @note Address: 0x800A5B20
+ * @note Size: 0x114
+ * @note Match: 100% (fuzzy)
+ *
+ * DrawFloatUvRectQuad with the corners shifted by (dx, dy); u/v are
+ * untouched. Works on a stack copy of the rect.
+ */
+void DrawFloatUvRectQuadOffsetXY(FloatUvRect *rect, f32 depth, f32 dx, f32 dy) {
+    FloatUvRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+    r.y0 += dy;
+    r.y1 += dy;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v0);
+    GXPosition3f32(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v0);
+    GXPosition3f32(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v1);
+    GXPosition3f32(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v1);
+    GXEnd();
+}
+
+/**
+ * @note Address: 0x800A5C34
+ * @note Size: 0xFC
+ * @note Match: 100% (fuzzy)
+ *
+ * DrawFloatUvRectQuad with the corners shifted by dx along x only.
+ */
+void DrawFloatUvRectQuadOffsetX(FloatUvRect *rect, f32 depth, f32 dx) {
+    FloatUvRect r = *rect;
+
+    r.x0 += dx;
+    r.x1 += dx;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(r.x0, r.y0, depth);
+    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v0);
+    GXPosition3f32(r.x1, r.y0, depth);
+    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v0);
+    GXPosition3f32(r.x1, r.y1, depth);
+    GXTexCoord2s16(r.uv.corners.u1, r.uv.corners.v1);
+    GXPosition3f32(r.x0, r.y1, depth);
+    GXTexCoord2s16(r.uv.corners.u0, r.uv.corners.v1);
+    GXEnd();
+}
+
+/**
  * @note Address: 0x800A5D30
  * @note Size: 0x134
  * @note Match: 100% (fuzzy)

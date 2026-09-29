@@ -1546,7 +1546,7 @@ game/DrawQuad.c:
 	.text       start:0x800A5300 end:0x800A5B20
 
 game/DrawFloatUvRectQuad.c:
-	.text       start:0x800A5D30 end:0x800A5F44
+	.text       start:0x800A5B20 end:0x800A5F44
 
 game/DrawMultilineText.c:
 	.text       start:0x800A5F44 end:0x800A60A8

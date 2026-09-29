@@ -17,7 +17,6 @@
 #include "game/fn_800A1BE0.h"
 #include "game/fn_800A2114.h"
 #include "game/GetScaleRecordType.h"
-#include "game/fn_800A5B20.h"
 #include "game/GameStates_3.h"
 #include "game/SharedConstants.h"
 #include "game/SaveSlotState.h"
@@ -110,7 +109,7 @@ extern const f32 lbl_8029CA5C;
  *    each sub-widget of the counter).
  *  - `ctx+4` bit 0x80000200 (again): a small icon/portrait swap.
  *  - `ctx+4` bit 0x04000000: a 5..9-dot progress-icon row via
- *    `fn_800A5B20`.
+ *    `DrawFloatUvRectQuadOffsetXY`.
  *  - The unconditional tail block: 2 more digit-style readouts (mod-10/
  *    mod-100 digit extraction feeding `DrawFloatUvRectQuad`, matching
  *    `game/LevelStateUpdate.c`'s own similar digit-extraction idiom) and,
@@ -155,7 +154,7 @@ extern const f32 lbl_8029CA5C;
  * declared above (this project's usual "local extern per real call shape"
  * situation) - not reconciled further this pass. Several callees
  * (`fn_8000D4C4`, `fn_8000DB20`, `fn_8000E18C`, `fn_800A1BE0`,
- * `fn_800A5B20`, `DrawColoredFloatUvRectQuad`) remain raw-asm `fn_` placeholders - real
+ * `DrawFloatUvRectQuadOffsetXY`, `DrawColoredFloatUvRectQuad`) remain raw-asm `fn_` placeholders - real
  * signatures above are all confirmed via direct disasm at these exact
  * call sites, not guessed. `fn_800A2114` and `GetScaleRecordType` (was
  * `fn_800A210C`) are now real, landed functions with real headers.
@@ -1243,16 +1242,16 @@ loop_90:
             SetVtxAttr(0, 9, 1, 1, 4, 0);
             SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
             FlushChannelState();
-            fn_800A5B20(widgetBase + 0x19A0, lbl_8029C9AC, 522.0f, 185.0f);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x18, lbl_8029C9AC, 522.0f, 185.0f);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x30, lbl_8029C9AC, 522.0f, 185.0f);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x48, lbl_8029C9AC, 522.0f, 185.0f);
-            fn_800A5B20(widgetBase + 0x19A0 + 0x60, lbl_8029C9AC, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0), lbl_8029C9AC, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x18), lbl_8029C9AC, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x30), lbl_8029C9AC, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x48), lbl_8029C9AC, 522.0f, 185.0f);
+            DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x60), lbl_8029C9AC, 522.0f, 185.0f);
             if (temp_r22 & 1) {
-                fn_800A5B20(widgetBase + 0x19A0 + 0x78, lbl_8029C9AC, 522.0f, 185.0f);
-                fn_800A5B20(widgetBase + 0x19A0 + 0x90, lbl_8029C9AC, 522.0f, 185.0f);
-                fn_800A5B20(widgetBase + 0x19A0 + 0xA8, lbl_8029C9AC, 522.0f, 185.0f);
-                fn_800A5B20(widgetBase + 0x19A0 + 0xC0, lbl_8029C9AC, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x78), lbl_8029C9AC, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0x90), lbl_8029C9AC, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0xA8), lbl_8029C9AC, 522.0f, 185.0f);
+                DrawFloatUvRectQuadOffsetXY((FloatUvRect *) (widgetBase + 0x19A0 + 0xC0), lbl_8029C9AC, 522.0f, 185.0f);
             }
         }
     }
