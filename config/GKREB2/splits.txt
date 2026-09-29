@@ -3356,6 +3356,9 @@ game/HsvConversion.c:
 game/BuildReflectionMtx.c:
 	.text       start:0x801419A8 end:0x80141AB8
 
+game/BuildLookAtMtx44.c:
+	.text       start:0x80141CD0 end:0x80141FA0
+
 game/BuildRotationMatrices.c:
 	.text       start:0x80141FA0 end:0x80142768
 
