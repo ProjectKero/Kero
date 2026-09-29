@@ -82,7 +82,9 @@ typedef struct QuatKey4 { /* types 4 and 5 */
 
 typedef struct QuatKey6 {
     s32 frame;
-    u8 pad4[0x5C];
+    u8 pad4[0x1C];
+    Quaternion quat; /* 0x20 */
+    u8 pad30[0x30];
 } QuatKey6; /* size 0x60 */
 
 /* A node's scripted motion: a position track and a rotation track. */
@@ -94,7 +96,7 @@ typedef struct MotionTracks {
 Vec *EvaluateVecTrack(Vec *out, VecTrack *track, s32 frame);
 u32 GetVecTrackLastFrame(VecTrack *track);
 u32 GetQuatTrackLastFrame(MotionTracks *tracks);
-void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, u32 frame);
+void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame);
 void LoadCurveChannel(CurveChannel *channel, CurveResource *resource);
 void EvaluateCurveChannel(CurveChannel *channel, s32 valueCount, f32 *out, f32 frame);
 f32 EvaluatePackedCurve(PackedCurveKey *keys, s32 keyCount, f32 seconds);

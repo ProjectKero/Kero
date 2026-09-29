@@ -1570,6 +1570,7 @@ config.libs = [
             Object(Matching, "game/ComputeTextLineWidth.c"),
             Object(Matching, "game/GetVecTrackLastFrame.c"),
             Object(NonMatching, "game/fn_80138024.c"),  # fn_80138024 (0x80138024-0x80138B30, size 0xB0C): first-time decompile - a 6-kind struct-repacking allocator. See file's own top comment.
+            Object(NonMatching, "game/EvaluateQuatTrack.c"),
             Object(NonMatching, "game/CurveChannel.c"),
             Object(NonMatching, "game/JitteredWaves.c"),
             Object(NonMatching, "game/SkyDome.c"),  # GenerateDomeConeMesh: register numbering only
