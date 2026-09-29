@@ -70,7 +70,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
 
     view->unk2F1 &= ~2;
 
-    switch (((PlayerRecord *) (ctx + ctx[0xE] * 0xA0))->controlScheme) {
+    switch (((PlayerRecord *) ctx)[ctx[0xE]].controlScheme) {
     case 0:
         if (buttons & 0x40) {
             if (held & 0x100000) {
@@ -214,7 +214,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             delta += lbl_8029E8E8 * dt;
         }
         if (kStateFieldC150Zero != delta) {
-            f32 limit = ((PlayerRecord *) (ctx + ctx[0xE] * 0xA0))->field0x3C;
+            f32 limit = ((PlayerRecord *) ctx)[ctx[0xE]].field0x3C;
             s32 pendingEvent;
             f32 curve;
             f32 newCurve;
