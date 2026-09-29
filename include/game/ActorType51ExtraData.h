@@ -5,6 +5,7 @@
 #include <dolphin/mtx.h>
 
 struct Actor;
+struct CollisionNode;
 
 /* The template fn_80077F6C copies into the actor's extra data (0x30 bytes). */
 typedef struct Actor51Template {
@@ -33,9 +34,11 @@ typedef struct ActorType51ExtraData {
     u8 padA4[0xB0 - 0xA4];
     Vec home;              /* 0xB0: where it was placed */
     u8 padBC[4];
-    s32 unkC0;             /* 0xC0 */
-    u8 padC4[8];
+    struct CollisionNode *linked; /* 0xC0: the second node fn_80077818 draws */
+    u8 padC4[4];
+    f32 unkC8;             /* 0xC8: set on the linked node's scale */
     f32 unkCC;             /* 0xCC */
+    s32 unkD0;             /* 0xD0: texture id of the linked node's shape */
 } ActorType51ExtraData;
 
 #endif

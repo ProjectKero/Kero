@@ -63,7 +63,7 @@ Actor *fn_80077F6C(CollisionNode *parent, Actor *actor, Actor51Template *tmpl, V
     extra->unk24 = 0;
     extra->texture = g_scene->shapeTable->entries[actor->param2].shape->firstPrimitive.textureId;
     GetTextureCacheSlot(g_renderState.texBindingCache, extra->texture);
-    extra->unkC0 = 0;
+    extra->linked = NULL;
     extra->unkCC = lbl_8029E290;
     return actor;
 }
