@@ -326,7 +326,7 @@
 #include "game/OpForwardIntThreeFloats4.h"
 #include "game/OpForwardIntTwoFloats1.h"
 #include "game/OpForwardIntTwoFloats2.h"
-#include "game/OpForwardIntTwoFloats3.h"
+#include "game/OpScatterTreeTextureOffsets.h"
 #include "game/OpForwardIntTwoFloats4.h"
 #include "game/OpForwardLevelDataParams1.h"
 #include "game/OpForwardLevelDataParams2.h"
@@ -765,7 +765,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSpawnActorWithColor2, /* 0x1DB */
     OpForwardIntTwoFloats4, /* 0x1DC */
     OpSetActorSubStateVec2AndClearFlags, /* 0x1DD */
-    OpForwardIntTwoFloats3, /* 0x1DE */
+    OpScatterTreeTextureOffsets, /* 0x1DE */
     OpSetActorExtraDataNegatedXYAndWord0x10, /* 0x1DF */
     OpForwardActorExtraDataPtrEvent, /* 0x1E0 */
     OpForwardThreeLookupsOneFloatClampNegative1, /* 0x1E1 */
