@@ -2,7 +2,8 @@
 #define GAME_FN_8005A3CC
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_8005A3CC(void *a, s32 b);
+Actor *fn_8005A3CC(Actor *a, void *callback);
 
 #endif

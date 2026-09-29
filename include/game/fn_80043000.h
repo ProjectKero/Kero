@@ -1,8 +1,9 @@
-#ifndef _GAME_FN_80043000
-#define _GAME_FN_80043000
+#ifndef GAME_FN_80043000
+#define GAME_FN_80043000
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_80043000(s32 a, s32 b, void *c);
+Actor *fn_80043000(Actor *source, Actor *b, s32 *slotIds);
 
 #endif

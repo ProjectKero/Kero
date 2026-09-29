@@ -1295,6 +1295,7 @@ config.libs = [
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
             Object(NonMatching, "game/fn_80042F1C.c"),
+            Object(Matching, "game/fn_80043000.c"),
             Object(NonMatching, "game/fn_800431C0.c"),
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),
             Object(NonMatching, "game/RenderSlotPose.c"),
@@ -1331,7 +1332,7 @@ config.libs = [
             Object(NonMatching, "game/InvokeOptionalFieldCallback.c"),  # fn_8005A32C: invokes b+0x10's own +0x24 function pointer (if set) with *a. 12/56 raw diffs, all one MWCC constant-offset-folding artifact - see file's own comment.
             Object(Matching, "game/CopyTexBindingCacheEntry.c"),
             Object(Matching, "game/GetSceneTextureId.c"),
-            Object(NonMatching, "game/fn_8005A3CC.c"),  # fn_8005A3CC (0x8005A3CC-0x8005A46C, size 0xA0): first-time decompile of a previously unclaimed function; no static caller found (likely indirect). See file's own comment.
+            Object(Matching, "game/fn_8005A3CC.c"),
             Object(Matching, "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.c"),
             Object(Matching, "game/InitActorExtraDataDefaults.c"),  # InitActorExtraDataDefaults (was fn_8005AC24): TRUE 100% Matching - see file's own comment for the WordPair struct-copy fix that closed the final scheduling gap.
             Object(Matching, "game/AppendTimedEventCluster_8005ACE4.c"),
