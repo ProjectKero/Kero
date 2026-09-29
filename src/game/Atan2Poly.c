@@ -12,7 +12,7 @@ extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/Get
 /**
  * @note Address: 0x80140690
  * @note Size: 0x100
- * @note Match: 65.14% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * A real 2-argument `atan2(y, x)` (confirmed: the sole non-fog-curve
  * caller, game/ActorEventHandlers_8002C040.c's own
@@ -29,9 +29,8 @@ extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/Get
  * `pi-angle`, `angle-pi`, `pi/2-angle`, `angle-pi/2`, `pi/2+angle`,
  * `-pi/2-angle`).
  *
- * NonMatching: retail copies each ArcTanPoly result into f2 (`fmr f2, f1`)
- * and computes every octant's result from there, where ours keeps the
- * angle in f1 (4 instructions).
+ * The octant is always 0-7, so every path returns from inside the switch;
+ * retail has no return after it.
  */
 f32 Atan2Poly(f32 y, f32 x) {
     f32 absY = fabsf(y);
@@ -66,5 +65,4 @@ f32 Atan2Poly(f32 y, f32 x) {
     case 7:
         return -kHalfPi - angle;
     }
-    return angle;
 }

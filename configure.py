@@ -1553,7 +1553,7 @@ config.libs = [
             Object(Matching, "game/ScreenFade.c"),
             Object(Matching, "game/GetReflectionAngle.c"),
             Object(Matching, "game/ArcSinPoly.c"),
-            Object(NonMatching, "game/Atan2Poly.c"),
+            Object(Matching, "game/Atan2Poly.c"),
             Object(Matching, "game/ArcTanPoly.c"),
             Object(Matching, "game/TanPoly.c"),
             Object(Matching, "game/RandomAndFloatSplitUtils.c"),
