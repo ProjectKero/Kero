@@ -1417,6 +1417,7 @@ config.libs = [
             Object(Matching, "game/fn_80088098.c"),
             Object(NonMatching, "game/fn_80088198.c"),  # Also lands fn_80088300 (0x80088300, size 0x88, address-contiguous right after) - previously unclaimed: looks up lbl_8016D9A8[b], calls AllocTask(c,d,tick,userData,0x70), stores e into task->0, invokes entry->callback() if set. 3/35-instruction residual (pure register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; fn_80088198 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/Nop_8009916C.c"),
+            Object(NonMatching, "game/fn_80099744.c"),
             Object(Matching, "game/fn_8009987C.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x28.c"),
             Object(Matching, "game/RenderSlotFlags.c"),

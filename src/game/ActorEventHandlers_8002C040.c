@@ -584,7 +584,7 @@ void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
     pos.y = 0.0f;
     pos.z = *(f32 *) &argStack[-6];
 
-    record->result = (s32) fn_80099744(argStack[-8], &pos, b, c, d, e, argStack[-1]);
+    record->result = fn_80099744((CollisionNode *) argStack[-8], &pos, b, c, d, e, (Actor *) argStack[-1]);
 }
 
 /**
