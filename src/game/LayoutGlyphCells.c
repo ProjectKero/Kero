@@ -3,7 +3,6 @@
 #include "game/Message.h"
 #include "game/LookupGlyphCell.h"
 
-extern const f32 lbl_8029DCC0; /* texels to texture coordinates */
 
 /**
  * @note Address: 0x80063A08
@@ -40,8 +39,8 @@ s32 LayoutGlyphCellsCrLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
         LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
-        cells->u = lbl_8029DCC0 * cell[0];
-        cells->v = lbl_8029DCC0 * cell[1];
+        cells->u = 6.1035156e-05f * cell[0];
+        cells->v = 6.1035156e-05f * cell[1];
         cells++;
     }
     return count;
@@ -82,8 +81,8 @@ s32 LayoutGlyphCellsLfLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
         LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
-        cells->u = lbl_8029DCC0 * cell[0];
-        cells->v = lbl_8029DCC0 * cell[1];
+        cells->u = 6.1035156e-05f * cell[0];
+        cells->v = 6.1035156e-05f * cell[1];
         cells++;
     }
     return count;
@@ -120,8 +119,8 @@ s32 LayoutGlyphCells(GlyphCell *cells, char *text, s32 x, s32 y) {
         LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
-        cells->u = lbl_8029DCC0 * cell[0];
-        cells->v = lbl_8029DCC0 * cell[1];
+        cells->u = 6.1035156e-05f * cell[0];
+        cells->v = 6.1035156e-05f * cell[1];
         cells++;
     }
     return count;
