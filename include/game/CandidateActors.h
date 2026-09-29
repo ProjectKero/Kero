@@ -1,0 +1,18 @@
+#ifndef GAME_CANDIDATEACTORS_H
+#define GAME_CANDIDATEACTORS_H
+
+#include <dolphin/types.h>
+#include "game/Actor.h"
+
+/* A pool of up to 30 candidate actors (fn_8008645C pushes one, fn_8008647C
+ * resets it) from which PlaceActorsAtRandomCandidates draws distinct random ones. */
+extern Actor *g_candidateActors[30];
+extern s32 g_candidateCount;
+
+/* What PlaceActorsAtRandomCandidates has drawn so far: the pool indices, and the actors it
+ * moved onto the candidates' positions. */
+extern s32 g_pickedIndex[2];
+extern Actor *g_pickedActors[2];
+extern s32 g_pickedCount;
+
+#endif

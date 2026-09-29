@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/fn_80086384.h"
+#include "game/PlaceActorsAtRandomCandidates.h"
 #include "game/fn_8008645C.h"
 #include "game/OpForwardIntEvent5.h"
 #include "game/OpForwardIntEvent6.h"
@@ -12,10 +12,10 @@
  * @note Match: 100% (fuzzy)
  *
  * `owner` is a real argument at the call site but never read here; forwards
- * `stack`'s own field -4 to fn_80086384.
+ * `stack`'s own field -4 to PlaceActorsAtRandomCandidates.
  */
 void OpForwardIntEvent5(ActorEventRecord *owner, void *stack) {
-    fn_80086384(*(s32 *) ((u8 *) stack - 4));
+    PlaceActorsAtRandomCandidates(*(s32 *) ((u8 *) stack - 4));
 }
 
 /**
@@ -27,5 +27,5 @@ void OpForwardIntEvent5(ActorEventRecord *owner, void *stack) {
  * `stack`'s own field -4 to fn_8008645C.
  */
 void OpForwardIntEvent6(ActorEventRecord *owner, void *stack) {
-    fn_8008645C(*(s32 *) ((u8 *) stack - 4));
+    fn_8008645C(*(Actor **) ((u8 *) stack - 4));
 }

@@ -17,6 +17,7 @@
 #include "game/ConfigState.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SweepQuery.h"
+#include "game/CandidateActors.h"
 #include "game/TimedEventLogSet.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/PairedTimedEventLogs.h"
@@ -68,7 +69,7 @@ u32 g_maybeDvdDriverState[0x10CA];
 SaveDataBuffer g_saveDataBuffer;
 u8 lbl_802641D8[0xA8];
 u8 lbl_802641C0[0x18];
-u8 lbl_80264148[0x78];
+Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;
 u32 lbl_80263EC8[18];
 u8 lbl_80263EA0[0x28];

@@ -1389,6 +1389,7 @@ config.libs = [
             Object(NonMatching, "game/CompareLevelTransitionParamRecords.c"),
             Object(NonMatching, "game/CreateActorRingShapeRecord.c"),  # fn_800854B0 (0x800854B0, size 0x4D0), 79.54% fuzzy: first-time decompile of a previously fully-unclaimed gap. Builds a 0x45C-byte "shape" record (fixed AABB-ish box, texId/scale, a 32-vertex 4-ring/8-point circular fan with radial UV, 2 trailing index tables) and appends it to g_scene->shapeTable via game/AppendTableEntry8.c - see file's own top comment for the full writeup.
             Object(Matching, "game/GetActorExtraDataShortField0x2E.c"),
+            Object(Matching, "game/PlaceActorsAtRandomCandidates.c"),
             Object(Matching, "game/fn_8008645C.c"),
             Object(Matching, "game/SetActorExtraDataFloats0x1C0x200x24.c"),
             Object(Matching, "game/UpdateFollowMotion.c"),

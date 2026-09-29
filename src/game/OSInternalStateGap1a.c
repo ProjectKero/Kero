@@ -1,3 +1,4 @@
+#include "game/CandidateActors.h"
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/GameSettings.h"
@@ -89,10 +90,10 @@ u8 lbl_8029C140;
 u8 lbl_8029C13C[0x4];
 void *g_bottleCapState;
 u8 lbl_8029C130[0x8];
-s32 lbl_8029C12C;
-u8 lbl_8029C124[0x8];
-u8 lbl_8029C120[0x4];
-u8 lbl_8029C118[0x8];
+s32 g_pickedCount;
+Actor *g_pickedActors[2];
+s32 g_candidateCount;
+s32 g_pickedIndex[2];
 s32 lbl_8029C114;
 s32 lbl_8029C110;
 u8 lbl_8029C10C[0x4];

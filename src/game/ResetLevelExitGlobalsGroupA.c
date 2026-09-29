@@ -12,7 +12,7 @@ extern s32 lbl_8029C130;
  * @note Match: 100% (fuzzy)
  *
  * Resets 6 s32 globals: lbl_8029BD60/lbl_8029BD64 to -1,
- * lbl_8029C110/lbl_8029C114/lbl_8029C12C/lbl_8029C130 to 0. Confirmed
+ * lbl_8029C110/lbl_8029C114/g_pickedCount/lbl_8029C130 to 0. Confirmed
  * caller is fn_80042700 (game/ResetLevelExitGlobals.c), called
  * unconditionally as the first step of ExitLevelState
  * (game/LevelStateExit.c). Real per-global meaning unconfirmed. True
@@ -23,7 +23,7 @@ void fn_80086624(void) {
     lbl_8029BD64 = -1;
     lbl_8029C114 = 0;
     lbl_8029C130 = 0;
-    lbl_8029C12C = 0;
+    g_pickedCount = 0;
     lbl_8029C110 = 0;
 }
 

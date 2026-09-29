@@ -5,7 +5,7 @@
 
 extern s32 lbl_8029C110;
 extern s32 lbl_8029C114;
-extern s32 lbl_8029C12C;
+extern s32 g_pickedCount;
 
 void fn_80086624(void);
 

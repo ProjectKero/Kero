@@ -2,7 +2,8 @@
 #define _GAME_FN_8008645C
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_8008645C(s32 a);
+void fn_8008645C(Actor *actor);
 
 #endif
