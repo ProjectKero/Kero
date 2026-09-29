@@ -23,6 +23,7 @@ import struct
 import subprocess
 import sys
 
+NEWLINE = chr(10)
 LITERAL = re.compile(r'(?<![\w.])(\d+\.\d+(?:e[+-]?\d+)?)f\b')
 
 
@@ -81,6 +82,11 @@ def build_table():
         for m in range(2, 4 * n):
             if math.gcd(m, n) == 1:
                 add(m / n, f32(m / n), f'({m}.0f / {n}.0f)')
+    # Second tier: right to the bit only when the compiler folds in double, so
+    # the build check decides whether they stay.
+    table.setdefault(f32(3.4028235e38), 'FLT_MAX')
+    for k in range(1, 361):
+        table.setdefault(f32(k * math.pi / 180), f'DEG_TO_RAD({k}.0f)')
     return table
 
 
@@ -114,14 +120,19 @@ def rewrite(path, table, dry):
     if not changed:
         return []
     new = '\n'.join(out)
+    wanted = []
     if 'PI_F' in new or 'DEG_TO_RAD' in new:
-        if '#include "game/MathConstants.h"' not in new:
+        wanted.append('#include "game/MathConstants.h"')
+    if 'FLT_MAX' in new:
+        wanted.append('#include <float.h>')
+    for inc in wanted:
+        if inc not in new:
             includes = [m for m in re.finditer(r'^#include .*$', new, re.M)]
             if includes:
                 last = includes[-1]
-                new = new[:last.end()] + '\n#include "game/MathConstants.h"' + new[last.end():]
+                new = new[:last.end()] + NEWLINE + inc + new[last.end():]
             else:
-                new = '#include "game/MathConstants.h"\n' + new
+                new = inc + NEWLINE + new
     if not dry:
         open(path, 'w', encoding='utf-8', errors='surrogateescape', newline='').write(new)
     return changed
@@ -156,7 +167,14 @@ def main():
     if dry or not edits:
         return
     for attempt in range(3):
-        subprocess.run(['ninja'], capture_output=True)
+        built = subprocess.run(['ninja'], capture_output=True, text=True)
+        if built.returncode != 0:
+            print('build failed:')
+            print(NEWLINE.join(l for l in built.stdout.splitlines() if 'Error' in l or 'undefined' in l or 'File:' in l)[:2000])
+            for path in edits:
+                open(path, 'w', encoding='utf-8', errors='surrogateescape', newline='').write(originals[path])
+            print('restored every rewritten file')
+            sys.exit(1)
         after = fuzzy_by_function()
         bad = set()
         for (unit, fn), pct in after.items():

@@ -258,6 +258,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/GetEndingStateByte.h"
 #include "game/PsVec.h"
 #include "game/MathConstants.h"
+#include <float.h>
 
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 
@@ -4850,8 +4851,8 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
     u8 *obj = *(u8 **) ((u8 *) (void *) stack[-1] + 0x0);
 
     if (obj != NULL && obj[0x16] == 2) {
-        f32 a = 3.4028235e+38f;
-        f32 b = -3.4028235e+38f;
+        f32 a = FLT_MAX;
+        f32 b = -FLT_MAX;
 
         *(f32 *) (obj + 0x20) = a;
         *(f32 *) (obj + 0x24) = a;

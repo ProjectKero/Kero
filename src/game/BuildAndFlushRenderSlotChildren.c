@@ -15,6 +15,7 @@
 #include "game/CollisionNode.h"
 #include "game/PsVec.h"
 #include "game/DrawModelNodes.h"
+#include <float.h>
 
 /* The extraData of a morphing render-slot node: three child nodes, each
  * drawing a blend between two shapes. */
@@ -99,12 +100,12 @@ s32 BuildAndFlushRenderSlotChildren(SceneView *view, CollisionNode *node, ShapeT
     MidpointVec(&centre, &node->extentMin, &node->extentMax);
     TransformPoint(&centre, &centre, view->modelViewMtx.m);
 
-    node->extentMin.x = 3.4028235e+38f;
-    node->extentMin.y = 3.4028235e+38f;
-    node->extentMin.z = 3.4028235e+38f;
-    node->extentMax.x = -3.4028235e+38f;
-    node->extentMax.y = -3.4028235e+38f;
-    node->extentMax.z = -3.4028235e+38f;
+    node->extentMin.x = FLT_MAX;
+    node->extentMin.y = FLT_MAX;
+    node->extentMin.z = FLT_MAX;
+    node->extentMax.x = -FLT_MAX;
+    node->extentMax.y = -FLT_MAX;
+    node->extentMax.z = -FLT_MAX;
 
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:

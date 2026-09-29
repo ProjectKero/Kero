@@ -11,6 +11,7 @@
 #include "game/fn_800B0384.h"
 #include "game/PsVec.h"
 #include "game/GetNodePrimitiveTextureId.h"
+#include <float.h>
 
 /*
  * Whether `point` lies over one face of a collision mesh in XZ: `face` is
@@ -24,7 +25,7 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
     Vec *prev;
     s32 closestIdx = 0;
     u16 vtxCount = *face++;
-    f32 minDistSq = 3.4028235e+38f;
+    f32 minDistSq = FLT_MAX;
     Vec scratch[32];
     f32 d;
 
@@ -152,9 +153,9 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
     CollisionNode *node;
     s32 bits;
 
-    floorY = -3.4028235e+38f;
+    floorY = -FLT_MAX;
     node = g_scene->field0x14;
-    ceilY = 3.4028235e+38f;
+    ceilY = FLT_MAX;
 
     for (; node != NULL; node = node->next) {
         Vec hitPt;
@@ -198,10 +199,10 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
                         }
 
                         if (hitPt.y <= probe->pos.y) {
-                            if (-3.4028235e+38f < hitPt.y) {
+                            if (-FLT_MAX < hitPt.y) {
                                 floorY = hitPt.y;
                             }
-                        } else if (3.4028235e+38f > hitPt.y) {
+                        } else if (FLT_MAX > hitPt.y) {
                             ceilY = hitPt.y;
                         }
 
@@ -216,11 +217,11 @@ s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
 found:
     bits = 0;
     probe->floorY = floorY;
-    if (floorY > -3.4028235e+38f) {
+    if (floorY > -FLT_MAX) {
         bits |= 1;
     }
     probe->ceilY = ceilY;
-    if (ceilY < 3.4028235e+38f) {
+    if (ceilY < FLT_MAX) {
         bits |= 2;
     }
     return bits;
@@ -251,8 +252,8 @@ s32 fn_800B0384(GroundProbe *probe) {
     s32 listPhase;
     s32 bits;
 
-    platformBelowY = -3.4028235e+38f;
-    platformAboveY = 3.4028235e+38f;
+    platformBelowY = -FLT_MAX;
+    platformAboveY = FLT_MAX;
     floorY = platformBelowY;
     ceilY = platformAboveY;
     listPhase = 0;
@@ -319,11 +320,11 @@ s32 fn_800B0384(GroundProbe *probe) {
                                 } else if (floorY > hitPt.y) {
                                     floorY = hitPt.y;
                                     probe->floorNode = node;
-                                } else if (ceilY < 3.4028235e+38f) {
-                                    ceilY = 3.4028235e+38f;
+                                } else if (ceilY < FLT_MAX) {
+                                    ceilY = FLT_MAX;
                                     floorY = hitPt.y;
                                     probe->floorNode = node;
-                                } else if (floorY == -3.4028235e+38f) {
+                                } else if (floorY == -FLT_MAX) {
                                     floorY = hitPt.y;
                                     probe->floorNode = node;
                                 }
@@ -359,22 +360,22 @@ s32 fn_800B0384(GroundProbe *probe) {
 
     bits = 0;
     probe->floorY = floorY;
-    if (floorY > -3.4028235e+38f) {
+    if (floorY > -FLT_MAX) {
         bits |= 1;
     }
     probe->ceilY = ceilY;
-    if (ceilY < 3.4028235e+38f) {
+    if (ceilY < FLT_MAX) {
         bits |= 2;
     }
-    if (platformAboveY < 3.4028235e+38f) {
+    if (platformAboveY < FLT_MAX) {
         probe->platformY = platformAboveY;
         return bits | 4;
     }
-    if (platformBelowY > -3.4028235e+38f) {
+    if (platformBelowY > -FLT_MAX) {
         probe->platformY = platformBelowY;
         return bits | 4;
     }
-    probe->platformY = -3.4028235e+38f;
+    probe->platformY = -FLT_MAX;
     return bits;
 }
 

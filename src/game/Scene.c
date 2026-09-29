@@ -79,6 +79,7 @@
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawItemListSetup.h"
 #include "game/MathConstants.h"
+#include <float.h>
 
 
 /**
@@ -102,7 +103,7 @@
  */
 f32 ScanMaxActorHeight(void) {
     void *node = g_scene->field0x18;
-    f32 maxVal = 3.4028235e+38f;
+    f32 maxVal = FLT_MAX;
     void *treeRoot;
 
     while (node != NULL) {

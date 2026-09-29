@@ -8,6 +8,7 @@
 #include "game/ComputeTriangleNormal.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
+#include <float.h>
 
 /* The two axes a face is projected onto when its normal's largest
  * component is along axis i: sAxisPairs[i]. A face whose normal points
@@ -535,7 +536,7 @@ void fn_800C98C0(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElement
  */
 void *fn_800C98EC(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
     OctreeNode *node = leaves;
-    f32 best = 3.4028235e+38f;
+    f32 best = FLT_MAX;
 
     while (node != NULL) {
         f32 dist = best;
@@ -553,7 +554,7 @@ void *fn_800C98EC(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDis
         node = node->next;
     }
 
-    if (best < 3.4028235e+38f) {
+    if (best < FLT_MAX) {
         if (outDist != NULL) {
             *outDist = best;
         }
@@ -1036,7 +1037,7 @@ s32 fn_800CB750(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
     FoundNodeResult winner;
     s32 found = 0;
 
-    winner.dist = -3.4028235e+38f;
+    winner.dist = -FLT_MAX;
 
     while (node != NULL) {
         FoundNodeResult scratch;
@@ -1076,7 +1077,7 @@ s32 fn_800CB750(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
 void *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
     FoundNodeResult out;
 
-    out.dist = -3.4028235e+38f;
+    out.dist = -FLT_MAX;
 
     if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
         Plane *found = out.found;
@@ -1103,7 +1104,7 @@ void *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
 s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist) {
     FoundNodeResult out;
 
-    out.dist = -3.4028235e+38f;
+    out.dist = -FLT_MAX;
 
     if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
         *outDist = out.dist;

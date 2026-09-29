@@ -9,10 +9,11 @@
 #include "game/TexObjCache.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
+#include <float.h>
 
 /* This unit's own FLT_MAX / -FLT_MAX: the empty box the shapes fold into. */
-const f32 kBoundsResetPlusFltMax = 3.4028235e+38f;
-const f32 kBoundsResetNegFltMax = -3.4028235e+38f;
+const f32 kBoundsResetPlusFltMax = FLT_MAX;
+const f32 kBoundsResetNegFltMax = -FLT_MAX;
 
 /**
  * @note Address: 0x8013B5C4

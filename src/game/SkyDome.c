@@ -16,6 +16,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/SinCosPoly.h"
 #include "game/MathConstants.h"
+#include <float.h>
 
 /**
  * @note Address: 0x8013A4D4
@@ -209,18 +210,18 @@ BOOL GenerateDomeConeMesh(SkyDome *dome) {
     dome->quadCount = (dome->rings + 1) * dome->segments;
     dome->indexCount = dome->quadCount * 4;
 
-    dome->capBoundsMin.x = 3.4028235e+38f;
-    dome->capBoundsMin.y = 3.4028235e+38f;
-    dome->capBoundsMin.z = 3.4028235e+38f;
-    dome->capBoundsMax.x = -3.4028235e+38f;
-    dome->capBoundsMax.y = -3.4028235e+38f;
-    dome->capBoundsMax.z = -3.4028235e+38f;
-    dome->quarterBoundsMin.x = 3.4028235e+38f;
-    dome->quarterBoundsMin.y = 3.4028235e+38f;
-    dome->quarterBoundsMin.z = 3.4028235e+38f;
-    dome->quarterBoundsMax.x = -3.4028235e+38f;
-    dome->quarterBoundsMax.y = -3.4028235e+38f;
-    dome->quarterBoundsMax.z = -3.4028235e+38f;
+    dome->capBoundsMin.x = FLT_MAX;
+    dome->capBoundsMin.y = FLT_MAX;
+    dome->capBoundsMin.z = FLT_MAX;
+    dome->capBoundsMax.x = -FLT_MAX;
+    dome->capBoundsMax.y = -FLT_MAX;
+    dome->capBoundsMax.z = -FLT_MAX;
+    dome->quarterBoundsMin.x = FLT_MAX;
+    dome->quarterBoundsMin.y = FLT_MAX;
+    dome->quarterBoundsMin.z = FLT_MAX;
+    dome->quarterBoundsMax.x = -FLT_MAX;
+    dome->quarterBoundsMax.y = -FLT_MAX;
+    dome->quarterBoundsMax.z = -FLT_MAX;
 
     if (dome->vertices != NULL) {
         Z_Free(dome->vertices);
