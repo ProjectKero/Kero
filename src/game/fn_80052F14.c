@@ -6,6 +6,7 @@
 #include "game/fn_800224DC.h"
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
+#include "game/fn_80085980.h"
 
 extern const f32 lbl_8029D990; /* -0.5f */
 extern const f32 lbl_8029D994; /* 0.0f */
@@ -15,12 +16,6 @@ extern const f32 lbl_8029D9A0; /* 20.0f */
 extern const u16 lbl_8029BD64; /* 0xFFFF sentinel, same "no animation/sub-state" value
                           * used throughout this file's own sibling functions */
 
-/* Still-undecompiled - real signature inferred from this call site only:
- * reads r3 unchanged from this function's own entry (the `target`
- * argument, never reassigned before the call) and r4 (a Vec3 position,
- * `mover`'s own position field), returns a signed s32 (a negative value
- * means failure). */
-extern s32 fn_80085980(Actor *target, f32 *pos);
 
 /**
  * @note Address: 0x80052F14
@@ -34,7 +29,7 @@ extern s32 fn_80085980(Actor *target, f32 *pos);
  * Fails (returns 2) if `g_levelData`'s own `+0x4` word has either of
  * bits 0x800/0x20 set, or if `mover` is NULL. Otherwise reads `mover`'s
  * own `extraData`; if its own `+0x0` byte has bit 0x80 set, returns 0
- * (a no-op skip). Otherwise calls the still-unclaimed `fn_80085980`
+ * (a no-op skip). Otherwise calls fn_80085980
  * (target, mover's own position) - fails (returns 2) if it returns
  * negative. On success: `fn_800224DC(mover, 8)`, then initializes
  * `target`'s own `extraData` as an "attached projectile" record: caches
@@ -86,7 +81,7 @@ s32 fn_80052F14(Actor *target, Actor *mover, void *moverPos) {
         return 0;
     }
 
-    result = fn_80085980(target, &mover->pos.x);
+    result = fn_80085980(target, &mover->pos);
     if (result < 0) {
         return 2;
     }

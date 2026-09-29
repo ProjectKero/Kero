@@ -1285,6 +1285,9 @@ game/fn_800851B8.c:
 game/CreateActorRingShapeRecord.c:
 	.text       start:0x800854B0 end:0x80085980
 
+game/fn_80085980.c:
+	.text       start:0x80085980 end:0x80085AD4
+
 game/GetActorExtraDataShortField0x2E.c:
 	.text       start:0x80086378 end:0x80086384
 
