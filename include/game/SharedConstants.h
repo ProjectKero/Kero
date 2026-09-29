@@ -33,6 +33,9 @@ extern const f32 kFrogGlowAlphaScale255; /* 255.0f: alpha scale for the Picwick 
 /* stroke play's copies of attract mode's 0.5f and 0.1f (StrokePlayLevelState,
  * UpdateStrokePlayDialogPhase) */
 extern const f32 lbl_8029E8B8;
+/* stroke play's own 0.0f and 1.0f (StrokePlayLevelState, ApplyStrokePlayAimInput) */
+extern const f32 kStateFieldC150Zero;
+extern const f32 lbl_8029E8B4;
 extern const f32 lbl_8029E8BC;
 extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,

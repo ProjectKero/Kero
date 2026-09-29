@@ -102,7 +102,9 @@ typedef struct SceneView {
     struct Actor *followTarget; /* +0x300 */
     Vec lookTarget;          /* +0x304: where the camera points */
     Vec lookTargetStart;     /* +0x310: lookTarget when the follow began */
-    u8 pad31C[0x334 - 0x31C];
+    u8 pad31C[0x328 - 0x31C];
+    Vec eyeGoal;             /* +0x328: where the eye is headed; the aim-input steps put it
+                              * on the aim line, at its current distance and height */
     f32 unk334;              /* +0x334..+0x34C: reset by StartSceneViewFollow */
     f32 unk338;
     f32 unk33C;
@@ -110,7 +112,8 @@ typedef struct SceneView {
     f32 unk344;
     f32 unk348;
     f32 unk34C;
-    u8 pad350[0x3A0 - 0x350];
+    Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */
+    u8 pad35C[0x3A0 - 0x35C];
 } SceneView;
 
 /* g_scene->shapeTable: a counted array (AllocCountedWordArray,

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/StateByte8029C142Cluster.h"
 
 /**
@@ -31,7 +32,6 @@ void fn_80094BD8(s32 arg0) {
     extern f32 lbl_8029C150;
     extern s8 lbl_8029C154;
     extern s8 lbl_8029C155;
-    extern const f32 kStateFieldC150Zero;
 
     lbl_8029C142 = arg0;
     lbl_8029C155 = 0;

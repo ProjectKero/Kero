@@ -16,7 +16,7 @@
 #include "game/ActivateSceneView.h"
 #include "game/SetSlotModeFlag.h"
 #include "game/fn_8006CCF0.h"
-#include "game/fn_800907C0.h"
+#include "game/ApplyStrokePlayAimInput.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
@@ -189,7 +189,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         /* fallthrough - pad != NULL joins the shared resolve tail below */
     default: {
         void *actor = ((Scene *) scene)->activeView;
-        u8 buf[0x34];
+        PadSlot buf;
         BOOL didResolve = FALSE;
 
         switch ((s32) lbl_8029C142) {
@@ -207,22 +207,22 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             break;
 
         case 4:
-            memset(buf, 0, 0x34);
+            memset(&buf, 0, sizeof(buf));
             didResolve = TRUE;
             if (((PlayerRecord *) player)->controlScheme == 1) {
                 switch ((s32) lbl_8029C155) {
-                case 0: buf[0xC] = 0x1E; break;
-                case 1: buf[0xD] = (u8) (s8) -0x1E; break;
-                case 2: buf[0xC] = (u8) (s8) -0x28; break;
-                case 3: buf[0xD] = 0x28; break;
+                case 0: buf.prevSubstickX = 0x1E; break;
+                case 1: buf.prevSubstickY = -0x1E; break;
+                case 2: buf.prevSubstickX = -0x28; break;
+                case 3: buf.prevSubstickY = 0x28; break;
                 default: lbl_8029C142 = 0; break;
                 }
             } else {
                 switch ((s32) lbl_8029C155) {
-                case 0: buf[0xE] = 0x1E; break;
-                case 1: buf[0xF] = (u8) (s8) -0x1E; break;
-                case 2: buf[0xE] = (u8) (s8) -0x28; break;
-                case 3: buf[0xF] = 0x28; break;
+                case 0: buf.prevStickX = 0x1E; break;
+                case 1: buf.prevStickY = -0x1E; break;
+                case 2: buf.prevStickX = -0x28; break;
+                case 3: buf.prevStickY = 0x28; break;
                 default: lbl_8029C142 = 0; break;
                 }
             }
@@ -245,9 +245,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
         case 10: {
             f32 t = lbl_8029C150 + dt;
-            memset(buf, 0, 0x34);
+            memset(&buf, 0, sizeof(buf));
             didResolve = TRUE;
-            *(s32 *) (buf + 4) = 8;
+            buf.held = 8;
             lbl_8029C150 = t;
             if (t >= lbl_8029E950) {
                 lbl_8029C142 = 0;
@@ -257,9 +257,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
         case 11: {
             f32 t = lbl_8029C150 + dt;
-            memset(buf, 0, 0x34);
+            memset(&buf, 0, sizeof(buf));
             didResolve = TRUE;
-            *(s32 *) (buf + 4) = 4;
+            buf.held = 4;
             lbl_8029C150 = t;
             if (t >= lbl_8029E950) {
                 lbl_8029C142 = 0;
@@ -269,9 +269,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
         case 12: {
             f32 t = lbl_8029C150 + dt;
-            memset(buf, 0, 0x34);
+            memset(&buf, 0, sizeof(buf));
             didResolve = TRUE;
-            *(s32 *) (buf + 4) = 2;
+            buf.held = 2;
             lbl_8029C150 = t;
             if (t >= lbl_8029E950) {
                 lbl_8029C142 = 0;
@@ -281,9 +281,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
         case 18: {
             f32 t = lbl_8029C150 + dt;
-            memset(buf, 0, 0x34);
+            memset(&buf, 0, sizeof(buf));
             didResolve = TRUE;
-            *(s32 *) (buf + 4) = 2;
+            buf.held = 2;
             lbl_8029C150 = t;
             if (t >= lbl_8029E954) {
                 lbl_8029C142 = 0;
@@ -293,9 +293,9 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
         case 13: {
             f32 t = lbl_8029C150 + dt;
-            memset(buf, 0, 0x34);
+            memset(&buf, 0, sizeof(buf));
             didResolve = TRUE;
-            *(s32 *) (buf + 4) = 1;
+            buf.held = 1;
             lbl_8029C150 = t;
             if (t >= lbl_8029E954) {
                 lbl_8029C142 = 0;
@@ -308,7 +308,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         if (didResolve) {
             f32 delta[4];
 
-            fn_800907C0(ctx, actor, buf, dt);
+            ApplyStrokePlayAimInput(ctx, actor, &buf, dt);
 
             {
                 register f32 ps_a0, ps_a1, ps_b0, ps_b1;
@@ -597,7 +597,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 }
             }
 
-            fn_800907C0(ctx, actor, pad, dt);
+            ApplyStrokePlayAimInput(ctx, actor, pad, dt);
 
             {
                 f32 delta[4];

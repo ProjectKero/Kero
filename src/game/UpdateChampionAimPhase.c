@@ -121,7 +121,7 @@ extern const f32 lbl_8029C980;
  *
  * Finishes by delegating to `fn_80009664` (this cluster's own "hold to
  * steer" resolve-tail delegate, structural sibling of the already-
- * landed `fn_80095534`/`fn_800907C0`), recomputing the marker's own
+ * landed `fn_80095534`/`ApplyStrokePlayAimInput`), recomputing the marker's own
  * distance from its resolved-course target (`ComputeDistance3D`,
  * stored to `ctx->484`), and the same claim/dismiss target-lock toggle
  * block (with the `rec->3 == 0xA` extra reticle-kind step) run once

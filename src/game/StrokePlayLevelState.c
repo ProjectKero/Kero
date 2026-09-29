@@ -101,8 +101,6 @@
 extern u8 lbl_8029C140; /* "use the shared per-actor-event tick instead of TickChampionSceneFrame" gate byte, see this function's own comment */
 extern u8 lbl_8029C148; /* a 2nd, unrelated gate byte selecting the lbl_8029C144 ramp direction below */
 extern f32 lbl_8029C144; /* a ramp value, incremented toward 1.0 or decremented toward 0.0 depending on lbl_8029C148 */
-extern const f32 kStateFieldC150Zero; /* 0.0f, this mode's own zero constant (parallels Attract Mode's kRoundDataField0x3CZero) */
-extern const f32 lbl_8029E8B4; /* 1.0f, this mode's own copy of Champion/Attract-Mode's own 1.0f constant */
 extern const f32 lbl_8029E8BC; /* per-frame ramp-up step for lbl_8029C144 */
 extern const f32 lbl_8029E904; /* per-frame ramp-down step for lbl_8029C144 */
 extern const f32 lbl_8029E934; /* "state 6" countdown cap, matches game/LevelStateUpdate.c's own lbl_8029C90C */
