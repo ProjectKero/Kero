@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ForwardToSndFXKeyOff.h"
 #include "game/SetDebugFlagByte0x4.h"
 #include "game/LevelExitSoundCategoryThunks.h"

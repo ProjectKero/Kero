@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetSubFieldsAndClampGap.h"
 #include "m2c_macros.h"
 #include "game/sweep_80060BAC.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
@@ -29,7 +30,7 @@ extern const f32 kMinGapValue;
  * this file's byte-exact match as accurate for section bytes, not as a
  * verified claim about retail's real source text.
  */
-void SetSubFieldsAndClampGap(void *a, u16 c, u16 d, f32 x, f32 y) {
+void SetSubFieldsAndClampGap(void *a, s32 c, s32 d, f32 x, f32 y) {
     u8 *sub = *(u8 **) ((u8 *) a + 0x74);
     f32 threshold = kGapEpsilon;
     f32 gap = y - x;

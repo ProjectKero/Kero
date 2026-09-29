@@ -122,7 +122,7 @@ typedef struct {
 #include "game/fn_8007CB70.h"
 #include "game/fn_8007CBF0.h"
 #include "game/fn_8007D2A0.h"
-#include "game/fn_8007D300.h"
+#include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/LookupAndStoreFieldPair.h"
 #include "game/fn_8007D358.h"
 #include "game/fn_8007D40C.h"
@@ -166,7 +166,7 @@ typedef struct {
 #include "game/SetSharedFloatField0x8.h"
 #include "game/SetVec3State0xCC.h"
 #include "game/fn_800603FC.h"
-#include "game/fn_80060B64.h"
+#include "game/SetSubFieldsAndClampGap.h"
 #include "game/fn_80060BEC.h"
 #include "game/fn_80060DE8.h"
 #include "game/fn_80060E20.h"
@@ -204,7 +204,7 @@ typedef struct {
 #include "game/OpForwardTwoValues31.h"
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
 #include "game/fn_80060EFC.h"
-#include "game/fn_8005AC24.h"
+#include "game/InitActorExtraDataDefaults.h"
 #include "game/fn_8005ACE4.h"
 #include "game/fn_8005AD1C.h"
 #include "game/fn_8005AD54.h"
@@ -1840,7 +1840,7 @@ void OpForwardParams3_4(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues30(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8007D300(stack[-2], stack[-1]);
+    SetActorExtraDataByteField0x23AndSubState((void *) stack[-2], stack[-1]);
 }
 
 /**
@@ -2651,12 +2651,12 @@ void OpForwardIntEvent4(ActorEventRecord *owner, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-5], stack[-4], stack[-3] (raw) and stack[-2], stack[-1]
- * (reinterpreted as floats) to fn_80060B64. No result stored.
+ * (reinterpreted as floats) to SetSubFieldsAndClampGap. No result stored.
  */
 void OpForwardThreeValuesTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80060B64(argStack[-5], argStack[-4], argStack[-3], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    SetSubFieldsAndClampGap((void *) argStack[-5], argStack[-4], argStack[-3], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -2889,13 +2889,13 @@ void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Forwards g_renderSlotHandleTable[stack[-1]-1] to fn_8005AC24, storing its
+ * Forwards g_renderSlotHandleTable[stack[-1]-1] to InitActorExtraDataDefaults, storing its
  * return into record->result.
  */
 void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_8005AC24(g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) InitActorExtraDataDefaults((void *) g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**

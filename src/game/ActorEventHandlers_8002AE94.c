@@ -5,7 +5,7 @@
 #include "game/SetVec3Fields.h"
 #include "game/fn_800CBDD4.h"
 #include "game/PlayUISound.h"
-#include "game/fn_800CC540.h"
+#include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/Scene.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/OpForwardActorInitValue12.h"
@@ -558,13 +558,13 @@ void OpSetSfxVolume(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Target's real purpose unconfirmed. Forwards 3 argSlots values (see
- * game/ActorEventRecord.h) to fn_800CC540 - same 0x800CCxxx address region as
+ * game/ActorEventRecord.h) to ForwardSwappedToInvokeSoundFnWithCriticalSection - same 0x800CCxxx address region as
  * the earlier-landed sound-param forwarders (game/ForwardSoundParams1-6),
  * likely a sibling of the same subsystem.
  */
 void OpForwardSoundParams7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800CC540(stack[-3], stack[-2], stack[-1]);
+    ForwardSwappedToInvokeSoundFnWithCriticalSection(stack[-3], stack[-2], stack[-1]);
 }
 
 /**

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/Actor.h"
 
 /**

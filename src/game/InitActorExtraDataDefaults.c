@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitActorExtraDataDefaults.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 
