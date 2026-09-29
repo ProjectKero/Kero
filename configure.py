@@ -1300,6 +1300,7 @@ config.libs = [
             Object(Matching, "game/fn_80037138.c"),
             Object(Matching, "game/UpdateEmitterParticles.c"),
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
+            Object(NonMatching, "game/fn_80039CD8.c"),
             Object(NonMatching, "game/SpawnMeshParticleBurstActor.c"),  # SpawnMeshParticleBurstActor (was fn_80039F0C): allocates a type-3 actor and fills a per-vertex particle-burst array from a mesh template with random jitter; called from game/ActorEventHandlerCluster_8002BCB4.c's ForwardSpawnParams4 (real (s32,f32,f32,f32,f32) signature confirmed from that caller before this function was decompiled). NonMatching (up from ~69.75%): fixed a real u16/s16 double-cast bug, a struct-copy shape mismatch, and 4 anonymous-vs-named pooled float constants this session - see file's own comment for details and the remaining register-pressure gap (2 extra GPRs, 1 extra FPR cascading through the whole 5872-byte body, not a logic gap). UPDATED 2026-09-10: fixed a real bug in the main per-shape-entry loop - an m2c-reconstructed upfront `if (count != 0)` zero-check that retail's disasm doesn't have (unconditional entry into the loop body on the first iteration, safe since count is already known nonzero from an earlier bail-out check); rewritten as a real do-while. 76.68% -> 76.92% fuzzy.
             Object(Matching, "game/fn_8003B5FC.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
