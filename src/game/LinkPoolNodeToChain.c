@@ -3,7 +3,7 @@
 /**
  * @note Address: 0x8012A4B4
  * @note Size: 0x44
- * @note Match: 92.94% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Real
  * signature `(void *base, s32 idx1, s32 idx2)` returning `void *` -
@@ -21,18 +21,13 @@
  * either way. Real struct/field names and array-entry stride beyond
  * this confirmed shape are unconfirmed.
  *
- * NonMatching: real logic 100% confirmed (the sole real caller's own
- * function stays byte-identical after this landing). Remaining 2/17
- * real word diffs are the same confirmed add-then-displacement-load vs
- * offset-then-indexed-load register/instruction-selection tie this
- * project documents elsewhere (e.g. game/ShowSaveScreenMessage.c)
- * for the `node` pointer computation - tried extracting it into its
- * own separately-named local (the technique that closed the identical
- * tie there), no effect here. Not chased further.
+ * The node table is indexed from a base with its offset added,
+ * `((u8 **) (base + 8))[idx2 * 2]`, which gives retail's add then
+ * displacement load; the node is read before `dest` is formed.
  */
 void *LinkPoolNodeToChain(void *base, s32 idx1, s32 idx2) {
+    u8 *node = ((u8 **) ((u8 *) base + 8))[idx2 * 2];
     u8 *dest = (u8 *) base + idx1 * 8;
-    u8 *node = *(u8 **) ((u8 *) base + idx2 * 8 + 8);
     u8 *cur = *(u8 **) (dest + 0xC);
 
     if (cur == NULL) {
