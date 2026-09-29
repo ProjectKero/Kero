@@ -500,6 +500,12 @@ game/fn_800353D8.c:
 game/fn_80035474.c:
 	.text       start:0x80035474 end:0x80035498
 
+game/fn_80035498.c:
+	.text       start:0x80035498 end:0x80035574
+
+game/fn_80035574.c:
+	.text       start:0x80035574 end:0x80035650
+
 game/fn_80035650.c:
 	.text       start:0x80035650 end:0x800363A8
 

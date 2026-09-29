@@ -43,7 +43,7 @@ void OpForwardValueToDestField0x10_13(ActorEventRecord *dest, void *stackRaw) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue25(ActorEventRecord *unused, void *ctx) {
-    fn_80035574(*(s32 *) ((u8 *) ctx - 4));
+    fn_80035574(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -56,7 +56,7 @@ void OpForwardActorInitValue25(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue26(ActorEventRecord *unused, void *ctx) {
-    fn_80035498(*(s32 *) ((u8 *) ctx - 4));
+    fn_80035498(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
