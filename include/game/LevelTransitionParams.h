@@ -110,11 +110,11 @@ typedef struct {
                * PlayerRecord's own +0xA8 field at level-exit; also written
                * by OpSelectLevelTransitionCandidates from an unrelated
                * "candidate" source float. No confirmed reader. */
-    s16 shortA; /* +0x1C (record-relative) - CONFIRMED copied from the live
+    u16 shortA; /* +0x1C (record-relative) - CONFIRMED copied from the live
                * PlayerRecord's own +0xAC field at level-exit; also written
                * by OpSelectLevelTransitionCandidates from an unrelated
                * "candidate" source. No confirmed reader. */
-    s16 shortB; /* +0x1E (record-relative) - CONFIRMED copied from the live
+    u16 shortB; /* +0x1E (record-relative) - CONFIRMED copied from the live
                * PlayerRecord's own +0xAE field at level-exit; also written
                * by OpSelectLevelTransitionCandidates. No confirmed reader. */
     u16 shortC; /* +0x20 (record-relative) - CONFIRMED copied from the live

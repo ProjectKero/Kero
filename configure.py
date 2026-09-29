@@ -1351,6 +1351,7 @@ config.libs = [
             Object(Matching, "game/fn_8006F650.c"),
             Object(Matching, "game/fn_8006F690.c", extra_cflags=["-use_lmw_stmw on"]),
             Object(Matching, "game/ForwardActorResultFromGameStateResults.c"),
+            Object(NonMatching, "game/fn_8006F794.c"),
             Object(NonMatching, "game/fn_8006FA00.c"),
             Object(Matching, "game/fn_8006FB68.c"),
             Object(Matching, "game/sweep_data/sweep_data_8016C628.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

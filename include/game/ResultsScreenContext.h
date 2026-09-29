@@ -40,7 +40,9 @@ typedef struct ResultsScreenContext {
     u8 pad13DC[4];                   /* 0x13DC */
     s32 moneyClamped;                /* 0x13E0: moneyCounter minus the spent amount, at most 999999 */
     u8 popupActive;                  /* 0x13E4: pad input goes to the popup while set */
-    u8 pad13E5[0x14D8 - 0x13E5];     /* 0x13E5 */
+    u8 pad13E5;                      /* 0x13E5 */
+    u8 bonusDigits[4][6];            /* 0x13E6: each player's score-bonus total as reversed decimal digits, 0xFF-terminated */
+    u8 pad13FE[0x14D8 - 0x13FE];     /* 0x13FE */
 } ResultsScreenContext;
 
 extern ResultsScreenContext *g_resultsScreenContext;
