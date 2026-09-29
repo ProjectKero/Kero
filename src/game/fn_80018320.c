@@ -219,7 +219,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
 
                 {
                     s32 aim[3];
-                    if (fn_80006F3C(aim) != 0) {
+                    if (fn_80006F3C((Vec *) aim) != 0) {
                         *(s32 *) (companion + 0xf8) = aim[0];
                         *(s32 *) (companion + 0xfc) = aim[1];
                         *(s32 *) (companion + 0x100) = aim[2];

@@ -1118,6 +1118,7 @@ config.libs = [
             Object(Matching, "game/IncrementStickyErrorCounter.c"),
             Object(Matching, "game/AddPlayerSlotFloatDelta.c"),
             Object(NonMatching, "game/fn_80006AA4.c"),
+            Object(NonMatching, "game/fn_80006F3C.c"),
             Object(Matching, "game/fn_8000716C.c"),
             Object(Matching, "game/ActorSnapshot.c"),
             Object(Matching, "game/RecordPlayerTurn.c"),
