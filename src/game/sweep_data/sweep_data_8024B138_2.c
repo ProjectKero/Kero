@@ -182,7 +182,7 @@
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"
 #include "game/AdvanceMessageTypewriter.h"
-#include "game/sweep_data/fn_800BDF60.h"
+#include "game/UpdateSceneViewLookAtTarget.h"
 #include "game/sweep_data/fn_800BDFC0.h"
 #include "game/sweep_data/fn_800BE088.h"
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
@@ -1671,7 +1671,7 @@ struct {
     (void*)((u8*)fn_8004838C),
     (void*)((u8*)fn_800BE088),
     (void*)((u8*)fn_800BDFC0),
-    (void*)((u8*)fn_800BDF60),
+    (void*)((u8*)UpdateSceneViewLookAtTarget),
     (void*)((u8*)UpdateSceneViewSideLook),
     (void*)((u8*)fn_80082ECC),
     (void*)((u8*)fn_80083CC0),

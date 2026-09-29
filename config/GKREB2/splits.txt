@@ -1972,7 +1972,7 @@ game/UpdateSceneViewTransition.c:
 game/UpdateSceneViewSideLook.c:
 	.text       start:0x800BDE9C end:0x800BDF60
 
-game/sweep_data/fn_800BDF60.c:
+game/UpdateSceneViewLookAtTarget.c:
 	.text       start:0x800BDF60 end:0x800BDFC0
 
 game/UpdateFollowSceneViewCamera.c:

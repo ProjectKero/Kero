@@ -130,7 +130,7 @@
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"
 #include "game/AdvanceMessageTypewriter.h"
-#include "game/sweep_data/fn_800BDF60.h"
+#include "game/UpdateSceneViewLookAtTarget.h"
 #include "game/sweep_data/fn_800BDFC0.h"
 #include "game/sweep_data/fn_800BE088.h"
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
