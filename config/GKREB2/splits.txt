@@ -1240,6 +1240,9 @@ game/InitTargetLockState.c:
 game/TryClaimFlaggedSlot.c:
 	.text       start:0x800901D0 end:0x800901FC
 
+game/PickStrokePlayKinds.c:
+	.text       start:0x800905C0 end:0x800907C0
+
 game/fn_80092000.c:
 	.text       start:0x80092000 end:0x80092EF0
 

@@ -85,7 +85,7 @@
 #include "game/fn_80066F10.h"
 #include "game/fn_8006D57C.h"
 #include "game/fn_8006E3AC.h"
-#include "game/fn_800905C0.h"
+#include "game/PickStrokePlayKinds.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/WriteS16RecordFields.h"
@@ -729,7 +729,7 @@ extern const f32 lbl_8029E8B8; /* this mode's own copy of Attract Mode's lbl_802
  * 1) `fn_800AD458`'s 4th arg (asset-load completion callback) was the WRONG
  *    function - `PickAttractModeKinds` (Attract Mode's own distinct callback,
  *    copy-pasted from that sibling file) instead of the real
- *    `fn_800905C0` (confirmed via the real relocation at this call site's
+ *    `PickStrokePlayKinds` (confirmed via the real relocation at this call site's
  *    own `lis`/`addi` pair).
  * 2) `WriteS16RecordFields`'s call was missing a genuine (if dead-in-the-callee) 7th
  *    argument - ground-truth disasm shows `li r9,0` immediately before the
@@ -808,7 +808,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, fn_800905C0);
+    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
     InitObjectPoolNodes(scene, ctx + 0x1164, 0);
 
     {
