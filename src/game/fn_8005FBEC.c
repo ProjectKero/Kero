@@ -1,0 +1,47 @@
+#include <dolphin/types.h>
+#include "game/AlignedMtx44.h"
+#include "game/Message.h"
+#include "game/CollisionNode.h"
+#include "game/DrawShapePrimitive.h"
+#include "game/RenderPipelineState.h"
+#include "game/Scene.h"
+#include "game/SetChannelMtx.h"
+#include "game/ShapeRecord.h"
+#include "game/fn_8005FBEC.h"
+#include "game/fn_800619FC.h"
+
+/**
+ * @note Address: 0x8005FBEC
+ * @note Size: 0xEC
+ * @note Match: 100% (fuzzy)
+ *
+ * A NodeHandleDrawFn (entry 0 of lbl_8024FCA0): before the node's own
+ * primitive is drawn, an extra-data kind other than 0 or 5 whose flag bits 0
+ * and 2 (extraData+0x24) are clear first draws the shape of the node it
+ * points at (+0x40) through fn_800619FC with Z updates off, once, and marks
+ * that with bit 0. Channel 0's matrix is restored around it. Real struct
+ * names past the offsets used here are unconfirmed - kept as raw offset
+ * casts.
+ */
+void fn_8005FBEC(CollisionNode *node, void *item, void *vertices) {
+    u8 *extra = (u8 *) node->extraData;
+    AlignedMtx44 mtx;
+
+    GetChannelMtx(0, mtx.m);
+    if (extra[0x26] != 0 && extra[0x26] != 5) {
+        u16 flags = *(u16 *) (extra + 0x24);
+
+        if (!(flags & 1) && !(flags & 4)) {
+            CollisionNode *model = *(CollisionNode **) (extra + 0x40);
+            ShapePrimitive *primitive = &g_scene->shapeTable->entries[model->shapeIndex].shape->firstPrimitive;
+
+            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
+            BindTextTexture(primitive->textureId);
+            fn_800619FC(model, primitive);
+            *(u16 *) (extra + 0x24) |= 1;
+            SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 1);
+        }
+    }
+    SetChannelMtx(0, mtx.m);
+    DrawShapePrimitiveWithVertices(node, item, vertices);
+}

@@ -845,6 +845,9 @@ game/DrawPicwickFrogsTab.c:
 game/PicwickState.c:
 	.text       start:0x8005F1A0 end:0x8005FBEC
 
+game/fn_8005FBEC.c:
+	.text       start:0x8005FBEC end:0x8005FCD8
+
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x80060490
 

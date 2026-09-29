@@ -103,7 +103,7 @@
 #include "game/sweep_data/fn_800561B0.h"
 #include "game/sweep_data/fn_800566CC.h"
 #include "game/sweep_data/fn_80059F58.h"
-#include "game/sweep_data/fn_8005FBEC.h"
+#include "game/fn_8005FBEC.h"
 #include "game/sweep_data/fn_800619FC.h"
 #include "game/sweep_data/fn_80062008.h"
 #include "game/sweep_data/fn_800690F0.h"

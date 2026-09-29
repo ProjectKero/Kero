@@ -851,6 +851,7 @@ config.libs = [
             Object(NonMatching, "game/RotatePositionVelocityByFixedAngle.c"),  # fn_800583DC (0x800583DC, size 0x64): first-time decompile of a previously fully-unclaimed gap. Rotates a position+velocity pair by a shared fixed angle. See file's own top comment.
             Object(Matching, "game/ActorCounterByte0x1D_5.c"),
             Object(NonMatching, "game/PicwickState.c"),
+            Object(Matching, "game/fn_8005FBEC.c"),
             Object(Matching, "game/sweep/sweep_800603A8.c"),  # fn_800603FC: FOUND A REAL LOGIC BUG (not a tiebreak) - the counter-threshold state assignment was inverted (was `>=4 -> 8, else 9`; retail is really `>=4 -> 9, else 8`, i.e. `< 4 -> 8, else 9`). Fixing the comparison direction (not just swapping the assigned values) closed the residual to rawdiff IDENTICAL.
             Object(Matching, "game/ActorEventHandlerCluster_8002F1E8.c"),
             Object(Matching, "game/OpForwardTwoValues36.c"),
