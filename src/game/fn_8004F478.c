@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotFlags.h"
-#include "game/fn_80032B50.h"
+#include "game/AppendTextureKeyframe.h"
 #include "game/fn_80032C58.h"
 #include "game/fn_8004F478.h"
 #include "game/fn_8004EA90.h"
@@ -37,7 +37,7 @@ extern const f32 kThree;
  *  - Allocates 2 new type-8 actors via AllocActorWithBytes (one parented
  *    to `b`, one to `c`), runs each through fn_80032C34, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
- *    fn_80032B50(actor, kind, scale, 0) calls whose `kind`/`scale` args
+ *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
  *    come from lbl_80263AF0 (each actor's param2, with the shared
  *    scale - unscaled for the first of each pair, times 2.0/3.0 for
  *    the rest). The 2 new actor
@@ -81,17 +81,17 @@ s32 fn_8004F478(s32 a, s32 b, s32 c, f32 d) {
 
     newActor1 = (void *) AllocActorWithBytes(b, 0x11, 0);
     fn_80032C34(newActor1);
-    fn_80032B50(newActor1, lbl_80263AF0.actors[0]->param2, lbl_80263AF0.scale, 0);
-    fn_80032B50(newActor1, lbl_80263AF0.actors[1]->param2,
+    AppendTextureKeyframe(newActor1, lbl_80263AF0.actors[0]->param2, lbl_80263AF0.scale, 0);
+    AppendTextureKeyframe(newActor1, lbl_80263AF0.actors[1]->param2,
                 kTwo2 * lbl_80263AF0.scale, 0);
     *(void **) (extraData + 0x90) = newActor1;
 
     c = (s32) AllocActorWithBytes(c, 0x11, 0);
     fn_80032C34((void *) c);
-    fn_80032B50((void *) c, lbl_80263AF0.actors[2]->param2, lbl_80263AF0.scale, 0);
-    fn_80032B50((void *) c, lbl_80263AF0.actors[3]->param2,
+    AppendTextureKeyframe((void *) c, lbl_80263AF0.actors[2]->param2, lbl_80263AF0.scale, 0);
+    AppendTextureKeyframe((void *) c, lbl_80263AF0.actors[3]->param2,
                 kTwo2 * lbl_80263AF0.scale, 0);
-    fn_80032B50((void *) c, lbl_80263AF0.actors[4]->param2,
+    AppendTextureKeyframe((void *) c, lbl_80263AF0.actors[4]->param2,
                 kThree * lbl_80263AF0.scale, 0);
     *(void **) (extraData + 0x94) = (void *) c;
 

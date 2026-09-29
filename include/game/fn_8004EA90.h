@@ -13,7 +13,7 @@ typedef struct fn_8004EA90_Params {
     f32 unk18;        /* 0x18 */
     Actor *actors[5]; /* 0x1C: each actor's param2 is a marker kind for fn_8004F478 */
     f32 unk30;        /* 0x30 */
-    f32 scale;        /* 0x34: base scale fn_8004F478 passes to fn_80032B50 */
+    f32 scale;        /* 0x34: base scale fn_8004F478 passes to AppendTextureKeyframe */
 } fn_8004EA90_Params;
 
 extern fn_8004EA90_Params lbl_80263AF0;

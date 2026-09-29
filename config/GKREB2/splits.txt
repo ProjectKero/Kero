@@ -428,6 +428,9 @@ game/fn_80032AC0.c:
 game/SetActorExtraDataAngle0x14FromDegrees.c:
 	.text       start:0x80032B20 end:0x80032B50
 
+game/AppendTextureKeyframe.c:
+	.text       start:0x80032B50 end:0x80032C34
+
 game/sweep/sweep_80032C34.c:
 	.text       start:0x80032C34 end:0x80032C58
 

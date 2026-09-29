@@ -64,6 +64,23 @@ typedef struct MotionFrames {
     u32 onFrameArg;  /* 0xBC */
 } MotionFrames;
 
+/* The block of the texture keyframes (kind 17) at MotionNodeState + 0x10: the
+ * timer walks through the keys, each held until its threshold. */
+typedef struct MotionKeyframes {
+    f32 timer;           /* 0x00 */
+    f32 thresholds[6];   /* 0x04: when each key ends, seconds */
+    u8 keyCount;         /* 0x1C */
+    u8 pad1D;
+    u16 flags;           /* 0x1E: bit 0 pauses, bit 1 loops */
+    u8 pad20[2];
+    s16 out0;            /* 0x22: the current key's item texture */
+    s16 out1;            /* 0x24: the current key's texture id */
+    s16 index;           /* 0x26 */
+    u16 changed;         /* 0x28 */
+    s16 table0[6];       /* 0x2A: the keys' item textures */
+    s16 table1[6];       /* 0x36: the keys' texture ids */
+} MotionKeyframes;
+
 /* A node's extraData when its treeState is 8 (a scripted motion): what the
  * motion drives, which kind of motion it is, and that kind's own data.
  * Every kind but the first few runs on the shared timer (time/duration). */
@@ -131,6 +148,7 @@ typedef struct MotionNodeState {
         } sequence;
         MotionFade fade;     /* kind 27 */
         MotionFrames frames; /* kind 18 */
+        MotionKeyframes keys; /* kind 17 */
         struct {             /* kinds 15 and 23 */
             f32 speedU;      /* 0x10: texture units per second, times 1024 */
             f32 speedV;      /* 0x14 */
