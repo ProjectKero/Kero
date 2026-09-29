@@ -183,7 +183,7 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
 void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    s32 result = fn_800CC04C(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
+    s32 result = (s32) fn_800CC04C(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
     Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
@@ -259,7 +259,7 @@ void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
 void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = fn_800CC04C(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) fn_800CC04C(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
