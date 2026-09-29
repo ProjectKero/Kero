@@ -910,6 +910,52 @@ def register_only_diff(target_path: str, base_path: str, symbol: str):
     return ("structural" if mismatches else "register-only"), mismatches
 
 
+def small_data_addressing_mismatches(report_path="build/GKREB2/report.json"):
+    """For every unit with a non-matching function, compares how each symbol
+    is addressed in retail (build/GKREB2/obj) and in our build
+    (build/GKREB2/src): full `lis`/`addi` (@ha) or small-data (@sda21). A
+    symbol addressed differently usually has the wrong declared size (an
+    extern of at most 8 bytes is addressed as small data; an unsized or
+    larger one is not) or the wrong type (a pointer re-declared as an
+    array). Returns [(unit, retail_ha_ours_sda, retail_sda_ours_ha), ...]."""
+    import json
+    import os
+    import re
+    import subprocess
+    import tempfile
+
+    dtk = os.path.abspath("build/tools/dtk.exe")
+    report = json.load(open(report_path))
+
+    def addressing(path):
+        ha, sda = set(), set()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "o.s")
+            subprocess.run([dtk, "elf", "disasm", path, out], capture_output=True)
+            if not os.path.exists(out):
+                return ha, sda
+            for m in re.finditer(r"([A-Za-z_][\w.$]*)@(ha|sda21)", open(out, encoding="utf-8").read()):
+                (ha if m.group(2) == "ha" else sda).add(m.group(1))
+        return ha, sda
+
+    results = []
+    for unit in report["units"]:
+        fuzzy = [f.get("fuzzy_match_percent", 0) for f in unit.get("functions", [])]
+        if not fuzzy or min(fuzzy) == 100:
+            continue
+        name = unit["name"].split("/", 1)[1]
+        target = f"build/GKREB2/obj/{name}.o"
+        base = f"build/GKREB2/src/{name}.o"
+        if not (os.path.exists(target) and os.path.exists(base)):
+            continue
+        t_ha, t_sda = addressing(target)
+        b_ha, b_sda = addressing(base)
+        a, b = sorted(t_ha & b_sda), sorted(t_sda & b_ha)
+        if a or b:
+            results.append((name, a, b))
+    return results
+
+
 def diff_symbol(target_path: str, base_path: str, symbol: str, full: bool = False):
     """Diffs `symbol` between target_path (real game object) and base_path (our
     compiled object) using objdiff-cli. Prints a side-by-side instruction diff
@@ -1675,6 +1721,7 @@ def _print_help():
         ("diff",       "<target.o> <base.o> <symbol> [--full]", "objdiff-cli instruction diff + rawdiff cross-check note"),
         ("rawdiff",    "<target.o> <base.o> <symbol>",      "ground-truth byte comparison, bypasses objdiff-cli"),
         ("objcmp",     "<unit> | <target.o> <base.o>",      "rawdiff every function in an object, code vs relocation-name-only"),
+        ("sdascan",    "",                                  "units whose symbols are addressed @ha in one build and @sda21 in the other (declared-size/type bugs)"),
         ("regonly",    "<unit> [symbol...] | <target.o> <base.o> [symbol...]", "is a function's diff register numbering only? (capstone, registers normalized)"),
         ("disasm",     "<path.dol> <text_addr> <text_off> <addr> <size>", "capstone-v6 word-by-word PPC disasm of a DOL region"),
         ("callers",    "<path.dol> <text_addr> <text_off> <text_size> <target>", "every 'bl' targeting <target> in a .text region"),
@@ -1760,6 +1807,9 @@ if __name__ == "__main__":
             if args:
                 for off, t, b in mismatches[:40]:
                     print(f"  +0x{off:x}: {t:<32} | {b}")
+    elif cmd == "sdascan":
+        for name, a, b in small_data_addressing_mismatches():
+            print(f"{name}: retail lis/addi, ours sda: {a}; retail sda, ours lis/addi: {b}")
     elif cmd == "rawdiff":
         target_path, base_path, symbol = sys.argv[2:5]
         target_path, base_path = _fix_target_base_order(target_path, base_path)
