@@ -2,7 +2,8 @@
 #define _GAME_FN_80087FC0
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_80087FC0(s32 a, s32 b);
+Actor *fn_80087FC0(Actor *owner, Actor *partner);
 
 #endif

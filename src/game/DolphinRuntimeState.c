@@ -18,6 +18,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/SweepQuery.h"
 #include "game/CandidateActors.h"
+#include "game/LinkedActorList.h"
 #include "game/TimedEventLogSet.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/PairedTimedEventLogs.h"
@@ -67,7 +68,7 @@ OSThread g_cardWorkerThread; /* was lbl_80268A28[0x318] - real OSThread struct (
 CardWorkerState g_cardWorkerState; /* was lbl_802689C0[0x68] - real type include/game/CardWorkerState.h, see game/CardWorkerThread.c's own comment */
 u32 g_maybeDvdDriverState[0x10CA];
 SaveDataBuffer g_saveDataBuffer;
-u8 lbl_802641D8[0xA8];
+LinkedActorList g_linkedActorList;
 u8 lbl_802641C0[0x18];
 Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;

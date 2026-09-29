@@ -1660,7 +1660,7 @@ void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80087FC0(stack[-2], stack[-1]);
+    fn_80087FC0((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
