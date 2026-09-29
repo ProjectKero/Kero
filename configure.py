@@ -1154,8 +1154,7 @@ config.libs = [
             Object(Matching, "game/QuatSlerp.c"),
             Object(NonMatching, "game/QuatMath.c"),
             Object(NonMatching, "game/QuatToMtx44.c"),  # register numbering only
-            Object(NonMatching, "game/EvaluateLoopingCatmullRomSpline.c"),
-            Object(Matching, "game/HermiteBasis.c"),
+            Object(NonMatching, "game/CatmullRomSpline.c"),  # CatmullRomSpline: fused from EvaluateLoopingCatmullRomSpline.c, HermiteBasis.c (address-contiguous 0x801433B4-0x801435AC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "amcstubs/AmcExi2Stubs.c"),
         ],
     },

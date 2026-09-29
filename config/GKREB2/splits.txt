@@ -3837,11 +3837,9 @@ game/QuatMath.c:
 game/QuatToMtx44.c:
 	.text       start:0x8014323C end:0x801433B4
 
-game/EvaluateLoopingCatmullRomSpline.c:
-	.text       start:0x801433B4 end:0x80143558
-
-game/HermiteBasis.c:
-	.text       start:0x80143558 end:0x801435AC
+game/CatmullRomSpline.c:
+	.text       start:0x801433B4 end:0x801435AC
+	.sdata2     start:0x802A00A0 end:0x802A00BC
 
 amcstubs/AmcExi2Stubs.c:
 	.text       start:0x801435AC end:0x801435DC
