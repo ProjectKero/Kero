@@ -1851,15 +1851,14 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             if (varR30 != (u8 *) scene + 0x410) {
                 if (varR30 == (u8 *) scene + 0x70) {
                     CopySceneSlotView(scene, 2, 0);
-                    ActivateSceneView(scene, 2);
-                    fn_800BD73C((u8 *) arg0 + 0x300, 0);
+                    fn_800BD73C(ActivateSceneView(scene, 2), (u8 *) arg0 + 0x300, 0);
                 }
                 varR30 = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(varR30, (u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0x7FFFFFFF);
             } else {
                 varR30 = ActivateSceneView(scene, 2);
-                fn_800BD73C((u8 *) arg0 + 0x300, 1);
+                fn_800BD73C(varR30, (u8 *) arg0 + 0x300, 1);
                 fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
             }
             goto block_40;
@@ -1888,7 +1887,7 @@ block_40:
     if ((varR30 == (u8 *) scene + 0x70) && (((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) || ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0))) {
         memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
         varR30 = ActivateSceneView(scene, 2);
-        fn_800BD73C((u8 *) arg0 + 0x300, 0);
+        fn_800BD73C(varR30, (u8 *) arg0 + 0x300, 0);
         fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
         SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
     }

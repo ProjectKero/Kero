@@ -264,8 +264,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             if (marker != (u8 *) scene + 0x410) {
                 if (marker == (u8 *) scene + 0x70) {
                     CopySceneSlotView(scene, 2, 0);
-                    ActivateSceneView(scene, 2);
-                    fn_800BD73C(ctx + 0x300, 0);
+                    fn_800BD73C(ActivateSceneView(scene, 2), ctx + 0x300, 0);
                 }
                 marker = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
@@ -314,7 +313,7 @@ tilt_check : {
     if ((marker == (u8 *) scene + 0x70) && (((f32) tiltX != lbl_8029C8D8) || ((f32) tiltY != lbl_8029C8D8))) {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
-        fn_800BD73C(ctx + 0x300, 0);
+        fn_800BD73C(marker, ctx + 0x300, 0);
         fn_800BD6A8(marker, ctx + 0x300);
         SetSlotModeFlag(ctx + 0x460, 0);
     }
