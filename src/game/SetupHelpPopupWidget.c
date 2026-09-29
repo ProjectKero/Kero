@@ -6,6 +6,24 @@
 #include "game/GetLanguage.h"
 #include "game/SaveSlotState.h"
 
+/* Adds a popup item for each of the `count` hints from `first` on that the
+ * current save slot has seen, texts from `table`; the first one added is
+ * the default selection (flag 8). */
+static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s32 first, s32 count) {
+    s32 matched = 0;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        s32 bit = i + first;
+
+        if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
+            AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
+            matched += 1;
+        }
+        table += 1;
+    }
+}
+
 /**
  * @note Address: 0x800BFC14
  * @note Size: 0x680
@@ -25,13 +43,13 @@
  * `resourceSlot` when given. A kind above 16 skips the switch and uses
  * whatever the locals hold; retail has no default case.
  *
- * NonMatching: in the hint-list loops (kinds 10-13) retail copies `i`'s
- * starting 0 from `matched` and builds the table pointer straight into
- * its loop register, so the loop registers are numbered differently.
+ * Kinds 10-13 list the seen hints of one range each through
+ * AddHintListItems.
+ *
+ * NonMatching: register numbering only.
  */
 PadTriggerPopupRecord *SetupHelpPopupWidget(u32 flags, s32 focusIndex, TextureCacheEntry *resourceSlot) {
     PadTriggerPopupRecord *node = AllocPadTriggerPopupRecord();
-    s32 matched;
     s16 boxX, boxY;
     s32 lineCount;
     s32 recordCursor;
@@ -117,62 +135,27 @@ shared_b:
         goto shared_loop;
     }
     case 10:
-        matched = 0;
-        table = lbl_80169D40;
         boxX = 0x7C;
         boxY = 0x50;
-        for (i = 0; i < 0xA; i++) {
-            if (g_currentSaveSlot->hintSeen & ((s64) 1 << i)) {
-                AddPadTriggerPopupItem(node, i, *table, matched == 0 ? 8 : 0);
-                matched += 1;
-            }
-            table += 1;
-        }
+        AddHintListItems(node, lbl_80169D40, 0, 0xA);
         node->style = 6;
         goto tail;
     case 11:
-        matched = 0;
-        table = lbl_80169D68;
         boxX = 0x7C;
         boxY = 0x50;
-        for (i = 0; i < 0xA; i++) {
-            s32 bit = i + 0xA;
-            if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
-                AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
-                matched += 1;
-            }
-            table += 1;
-        }
+        AddHintListItems(node, lbl_80169D68, 0xA, 0xA);
         node->style = 7;
         goto tail;
     case 12:
-        matched = 0;
-        table = lbl_80169D90;
         boxX = 0x7C;
         boxY = 0x80;
-        for (i = 0; i < 6; i++) {
-            s32 bit = i + 0x14;
-            if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
-                AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
-                matched += 1;
-            }
-            table += 1;
-        }
+        AddHintListItems(node, lbl_80169D90, 0x14, 6);
         node->style = 8;
         goto tail;
     case 13:
-        matched = 0;
-        table = lbl_80169DA8;
         boxX = 0x7C;
         boxY = 0x68;
-        for (i = 0; i < 8; i++) {
-            s32 bit = i + 0x1A;
-            if (g_currentSaveSlot->hintSeen & ((s64) 1 << bit)) {
-                AddPadTriggerPopupItem(node, bit, *table, matched == 0 ? 8 : 0);
-                matched += 1;
-            }
-            table += 1;
-        }
+        AddHintListItems(node, lbl_80169DA8, 0x1A, 8);
         node->style = 9;
         goto tail;
     case 14:
