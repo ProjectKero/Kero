@@ -1139,6 +1139,8 @@ config.libs = [
             Object(NonMatching, "game/SetCurrentSlotFlag0x92.c"),  # SetCurrentSlotFlag0x92 (was fn_800063F8): real logic 100% correct, but unusually retail ITSELF uses indexed stbx here (opposite direction of the usual indexed_load_store_plateau) - not fixable via the struct-array-subscript technique that fixed its siblings, not chased. No incoming args - reads current player index at g_levelData+0xE, sets that player record's +0x92 flag (stride 0xA0).
             Object(Matching, "game/fn_80006414.c"),
             Object(Matching, "game/IncrementStickyErrorCounter.c"),
+            Object(Matching, "game/fn_80006888.c"),
+            Object(Matching, "game/GameStates_3_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/AddPlayerSlotFloatDelta.c"),
             Object(NonMatching, "game/fn_80006AA4.c"),
             Object(NonMatching, "game/fn_80006F3C.c"),

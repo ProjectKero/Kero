@@ -32,7 +32,7 @@ game/GameBoot.c:
 	.sdata2     start:0x8029C8A0 end:0x8029C8C0
 
 game/GameStates_3.c:
-	.data       start:0x80164758 end:0x80166478
+	.data       start:0x80164758 end:0x80164870
 
 game/NopGameStateSentinel.c:
 	.text       start:0x80006238 end:0x8000623C
@@ -51,6 +51,13 @@ game/fn_80006414.c:
 
 game/IncrementStickyErrorCounter.c:
 	.text       start:0x8000684C end:0x80006888
+
+game/fn_80006888.c:
+	.text       start:0x80006888 end:0x800069F4
+	.data       start:0x80164870 end:0x801648C0
+
+game/GameStates_3_2.c:
+	.data       start:0x801648C0 end:0x80166478
 
 game/AddPlayerSlotFloatDelta.c:
 	.text       start:0x800069F4 end:0x80006AA4
