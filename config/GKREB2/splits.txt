@@ -37,6 +37,9 @@ game/GameStates_3.c:
 game/NopGameStateSentinel.c:
 	.text       start:0x80006238 end:0x8000623C
 
+game/DismissLevelMessageOnStart.c:
+	.text       start:0x8000623C end:0x80006360
+
 game/fn_800063B4.c:
 	.text       start:0x80006360 end:0x800063F8
 

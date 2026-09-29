@@ -18,6 +18,7 @@
 #include "game/AccumulateOptionalFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "game/GetLanguage.h"
+#include "game/DismissLevelMessageOnStart.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/UpdateActiveWidgetRecords.h"
@@ -109,76 +110,6 @@ extern const f32 lbl_8029E9D4; /* fixed per-frame delta-time, matches game/Level
 
 extern u8 lbl_8016E4BC[]; /* the SAME shared "per-kind claim/aim/resolve" 10-entry dispatch table game/LevelStateUpdateAttractMode.c's own lbl_8016E77C is a sibling of - see this function's own top comment */
 
-/* Real, shared "should this frame's per-substate dispatch run" helper -
- * confirmed via ground-truth disasm (build/GKREB2/asm/auto_01_8000623C_text.s,
- * 0x800062DC, size 0x84). Re-derives the current active player's pad slot
- * from `ctx[0xE]`/`PlayerRecord.padSlotIndex` itself (independent of the
- * caller's own copy): returns 0 (run dispatch) if there is no active
- * player, or if that player's pad holds the reset combo (START|X|B, mask
- * 0x1600 - the SAME combo game/LevelStateUpdate.c's own inlined check uses,
- * setting the SAME `g_resetButtonPressed` global), or if the current
- * substate (`ctx[0]`) is one of the SAME 5 terminal states
- * (5/7/8/9/0xA) game/LevelStateUpdate.c's own `skipDispatch` logic already
- * lists; otherwise returns `ctx[0x8618]` (the "message pending" byte)
- * verbatim. Note: at THIS call site the caller has already branched on
- * `ctx[0x8618]==0`, so the final `return ctx[0x8618]` arm is always 0 here -
- * this helper is written to match its own real, general body regardless
- * (it may be a shared routine with other, not-yet-traced call sites that
- * don't pre-filter on that flag - game/LevelStateUpdate.c's own current
- * decompile inlines equivalent logic rather than calling this address, an
- * open discrepancy not chased further here). Real name/struct-field name
- * (`pad->held`) unconfirmed beyond the mask shape; kept as a raw offset
- * read like the other pad-flag accesses in this file.
- */
-#pragma dont_inline on
-s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
-    u8 *ctx = (u8 *) ctx_;
-    PlayerRecord *player = (PlayerRecord *) (ctx + ctx[0xE] * 0xA0);
-    s8 activeSlot = player->padSlotIndex;
-    u8 state;
-
-    if (activeSlot == -1) {
-        return 0;
-    }
-    if ((pad->held & (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B))
-            == (PAD_BUTTON_START | PAD_BUTTON_X | PAD_BUTTON_B)) {
-        g_resetButtonPressed = TRUE;
-        return 0;
-    }
-    state = ctx[0];
-    if (state == 9 || state == 0xA || state == 5 || state == 7 || state == 8) {
-        return 0;
-    }
-    return ctx[0x8618];
-}
-
-/**
- * @note Address: 0x8000623C
- * @note Size: 0xA0
- *
- * If the level message hasn't been shown yet (`ctx[0x8619]` clear) and
- * START was just pressed, clears the message-pending flag `ctx[0x8618]` and
- * fades g_screenFadeOverlay with Champion mode's fade colors
- * (`lbl_80164850` -> `lbl_80164860`, kind 2, easing type 2). Not yet split
- * out of its auto_ blob, so it has no match score.
- */
-void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
-    extern const f32 lbl_8029C8C0;
-    extern const f32 lbl_8029C8C4;
-
-    u8 *ctx = (u8 *) ctx_;
-
-    GetLanguage();
-
-    if (ctx[0x8619] == 0 && (activePad->trg & PAD_BUTTON_START)) {
-        ctx[0x8618] = 0;
-        Nop_800CD024(0);
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860, lbl_8029C8C0, lbl_8029C8C4);
-        SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
-    }
-}
-#pragma dont_inline reset
-
 /* Attract Mode's own 10-entry per-state dispatch (game/
  * LevelStateUpdateAttractMode.c's `LevelSubStateFnSD`) is a SEPARATE,
  * smaller table (`lbl_8016E77C`) sharing the SAME generic "claim a lily-pad
@@ -219,7 +150,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
  *    inlined reset-combo/terminal-state check) is factored out into a real
- *    shared helper, `fn_800062DC` (decompiled above, in this same file) -
+ *    shared helper, `fn_800062DC` (game/DismissLevelMessageOnStart.c) -
  *    same reset-combo mask (0x1600), same 5 terminal states (5/7/8/9/0xA).
  *
  * 3) Dispatches through `lbl_8016E4BC`, the SAME generic per-"kind"
@@ -275,16 +206,8 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * shapes above are all confirmed via ground-truth disasm
  * (build/GKREB2/asm/auto_01_800901FC_text.s), not guessed.
  *
- * NonMatching, 81.34% fuzzy. `fn_800062DC`/`DismissLevelMessageOnStart` (both
- * decompiled as real, separate functions earlier in this same file)
- * are bracketed with `#pragma dont_inline on`/`reset` (matching this
- * project's existing convention, e.g. dolphin/os/OSCacheInit.c) -
- * without it, `-inline auto` silently auto-inlines both into this
- * function instead of compiling to real `bl` calls the way retail's
- * own build does, merging their entire bodies (and every global/callee
- * THEY reference) into this function's own code instead of 2 clean
- * call instructions. Remaining residual: a 24-byte size difference
- * right at the function's very end, not a missing/wrong call.
+ * NonMatching: a 24-byte size difference right at the function's very
+ * end, not a missing/wrong call.
  */
 void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     /* Nop_8000B67C/Nop_8000B678's own real confirmed definitions
