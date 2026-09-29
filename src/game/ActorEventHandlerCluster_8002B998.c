@@ -182,7 +182,7 @@ void OpForwardIntTwoFloats2(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardSoundParams6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_80041B44(stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) fn_80041B44(stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

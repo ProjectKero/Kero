@@ -571,6 +571,9 @@ game/CalcProjectileRange.c:
 game/SetActorSubStateAnglesAt0x44.c:
 	.text       start:0x80041B08 end:0x80041B44
 
+game/fn_80041B44.c:
+	.text       start:0x80041B44 end:0x80041C40
+
 game/fn_80041C40.c:
 	.text       start:0x80041C40 end:0x80041CD4
 
