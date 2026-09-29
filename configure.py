@@ -898,7 +898,7 @@ config.libs = [
             Object(Matching, "game/fn_8006312C.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
-            Object(NonMatching, "game/LayoutGlyphCells.c"),
+            Object(Matching, "game/LayoutGlyphCells.c"),
             Object(NonMatching, "game/Mtx44Mtx33Convert.c"),  # Mtx44ToMtx33 (was fn_80069B20) + Mtx33ToMtx44Alt (was fn_80069B6C): a real address-contiguous inverse pair (0x80069B20-0x80069BDC) found while chasing game/ShopMenuGrid.c's own undecompiled callees. Mtx44ToMtx33 extracts a rotation-only 3x3 submatrix from a row-major Mtx44 (drops each row's w column + the whole 4th row); Mtx33ToMtx44Alt does the inverse, padding with the standard affine identity row/columns ([0,0,0,1], confirmed via direct .sdata2 byte read at lbl_8029DE80/lbl_8029DE84). "Alt" because game/Mtx33ToMtx44.c already owns the plain `Mtx33ToMtx44` name for a genuinely different real function at 0x80042724 (same logical operation, different address/constants - a real link-error-caught name collision, not a duplicate). Both confirmed via direct disasm to be plain lwz/stw word copies (no float instructions), reproduced here via M2C_FIELD u32 casts to match. NonMatching first-cut (logic/field-offsets confirmed, exact -O4 instruction scheduling not yet chased).
             Object(NonMatching, "game/Shop.c"),  # one retail TU: the shop screens share one .sdata2 pool
             Object(Matching, "game/DrawLevelTickQuad.c"),
