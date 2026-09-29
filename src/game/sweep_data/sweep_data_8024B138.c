@@ -140,7 +140,7 @@
 #include "game/sweep_data/fn_800BDF60.h"
 #include "game/sweep_data/fn_800BDFC0.h"
 #include "game/sweep_data/fn_800BE088.h"
-#include "game/sweep_data/fn_800BE17C.h"
+#include "game/sweep_data/UpdateFollowSceneViewCamera.h"
 #include "game/sweep_data/fn_800BE398.h"
 #include "game/sweep_data/fn_800BE478.h"
 #include "game/sweep_data/fn_800BE6BC.h"

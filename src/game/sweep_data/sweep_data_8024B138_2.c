@@ -185,7 +185,7 @@
 #include "game/sweep_data/fn_800BDF60.h"
 #include "game/sweep_data/fn_800BDFC0.h"
 #include "game/sweep_data/fn_800BE088.h"
-#include "game/sweep_data/fn_800BE17C.h"
+#include "game/sweep_data/UpdateFollowSceneViewCamera.h"
 #include "game/sweep_data/fn_800BE398.h"
 #include "game/sweep_data/fn_800BE478.h"
 #include "game/sweep_data/fn_800BE6BC.h"
@@ -1667,7 +1667,7 @@ struct {
     (void*)((u8*)Nop_800BE6B8),
     (void*)((u8*)fn_800BE478),
     (void*)((u8*)fn_800BE398),
-    (void*)((u8*)fn_800BE17C),
+    (void*)((u8*)UpdateFollowSceneViewCamera),
     (void*)((u8*)fn_8004838C),
     (void*)((u8*)fn_800BE088),
     (void*)((u8*)fn_800BDFC0),
