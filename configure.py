@@ -1197,6 +1197,7 @@ config.libs = [
             Object(Matching, "game/GameStates_5.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/fn_80032148.c"),
+            Object(NonMatching, "game/UpdateTransitionMotion.c"),
             Object(NonMatching, "game/AdvanceMotionProgress.c"),
             Object(NonMatching, "game/FadeMotion.c"),
             Object(Matching, "game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c"),

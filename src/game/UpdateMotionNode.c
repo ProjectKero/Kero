@@ -32,9 +32,6 @@
 /* Motion time is counted in 4800ths of a second. */
 #define MOTION_TICKS_PER_SECOND 4800.0f
 
-/* Whether a timed motion still has anything to do. */
-#define MOTION_IS_RUNNING(state) ((state)->time < (state)->duration || ((state)->flags & MOTION_FLAG_LOOP))
-
 /* The rows of a matrix that maps to a node's frame, the way TransformPoint
  * reads them: its basis rows, then its position. */
 static inline void BuildNodeFrame(f32 m[16], CollisionNode *node) {
@@ -87,7 +84,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
 
     switch (state->kind) {
     case 1:
-        fn_800321B0(node, state, scene->frameDt);
+        UpdateTransitionMotion(node, state, scene->frameDt);
         break;
     case 0: {
         f32 dt = scene->frameDt;

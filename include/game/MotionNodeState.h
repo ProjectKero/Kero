@@ -11,6 +11,11 @@
 #define MOTION_TARGET_VIEW ((void *) -1)
 
 /* MotionNodeState::flags */
+/* Which of kind 1's motions run together. */
+#define MOTION_FLAG_SLIDE 0x1
+#define MOTION_FLAG_TURN 0x2
+#define MOTION_FLAG_FOV 0x4
+
 #define MOTION_FLAG_DONE 0x2000  /* the timer ran out (a looping motion never sets it) */
 #define MOTION_FLAG_LOCAL 0x4000 /* target is a LocalMotionTarget, not a node */
 #define MOTION_FLAG_LOOP 0x8000  /* the timer runs on and ping-pongs, up to twice the duration */
@@ -21,6 +26,7 @@ typedef struct LocalMotionTarget {
     u8 pad04[0xC];
     Vec position;    /* 0x10 */
     Vec direction;   /* 0x1C */
+    f32 scalar;      /* 0x28: kind 1's field of view */
 } LocalMotionTarget;
 
 /* A texture-matrix entry: a 2x2 rotation the node's motion turns. */
@@ -73,11 +79,12 @@ typedef struct MotionNodeState {
             f32 amplitude;   /* 0x1C */
             f32 offset;      /* 0x20 */
         } sway;
-        struct {             /* kind 5 */
+        struct {             /* kind 5, and the slide of kind 1 */
             Vec from;        /* 0x10 */
-            u8 pad1C[4];
+            f32 fovFrom;     /* 0x1C: kind 1's field of view at the start */
             Vec to;          /* 0x20 */
-            u8 pad2C[0x24];
+            f32 fovTo;       /* 0x2C: kind 1's field of view at the end */
+            u8 pad30[0x20];
             Vec current;     /* 0x50: where the last step left it */
         } slide;
         struct {             /* kind 6 */
@@ -125,7 +132,7 @@ typedef struct MotionNodeState {
 f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);
 
 /* The updaters of the kinds UpdateMotionNode forwards. */
-void fn_800321B0(CollisionNode *node, MotionNodeState *state, f32 dt);
+void UpdateTransitionMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80031FD0(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80031CB4(CollisionNode *node, MotionNodeState *state, f32 dt);
 void fn_80032DE4(CollisionNode *node, MotionNodeState *state, f32 dt);

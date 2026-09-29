@@ -8,6 +8,9 @@
 #include "game/SinPoly.h"
 #include "game/fabsf.h"
 
+/* Whether a timed motion still has anything to do. */
+#define MOTION_IS_RUNNING(state) ((state)->time < (state)->duration || ((state)->flags & MOTION_FLAG_LOOP))
+
 /* Steps the shared timer by dt: a motion that is not looping stops at its
  * duration and is flagged done, one that is looping runs on and wraps at
  * twice the duration. Returns how far along it is, eased by its curve. */
