@@ -14,12 +14,6 @@
 #include "game/MTRandom.h"
 #include "game/PlayUISound.h"
 
-extern const f32 lbl_8029DDD8; /* 56.25f (7.5^2, a squared-distance threshold) */
-extern const f32 lbl_8029DDDC; /* 1.0f */
-extern const f32 lbl_8029DDE0; /* 0.0f */
-extern const f32 lbl_8029DDE4; /* 8.0f */
-extern const f32 lbl_8029DDE8; /* 15.0f */
-extern const f32 lbl_8029DDEC; /* -0.9599310755729675f */
 extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
                                   * candidate states (mod 3, then the
                                   * remaining slots are padding/unused)"
@@ -37,13 +31,13 @@ extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * only used to fetch `extra` at the very top, never read again directly.
  *
  * State 0 (idle/wait): accumulates `extra->0x20` by delta time; once it
- * passes `lbl_8029DDDC` (1.0f), sets bit `0x4` on the owner's
+ * passes `1.0f` (1.0f), sets bit `0x4` on the owner's
  * (`extra->0x50`) own flags if not already set, then - if a global
  * "current target" (`g_levelData->0x294`) exists and is in state 6
  * (`extraData->0x7a`) and its own `extraData->0x0` bit `0x80000000` is
  * clear and `g_levelData->0x4` doesn't have bits `0x820` set and the
  * squared XZ distance between the target and `extra->0x54/0x5c` (a
- * cached position) is at most `lbl_8029DDD8` (56.25, i.e. within 7.5
+ * cached position) is at most `56.25f` (56.25, i.e. within 7.5
  * units) - plays SFX `0xea`, switches the owner's anim channel to 4,
  * caches the target into `extra->0x1c`, and advances to state 2. ONLY
  * on that successful-hit path: forwards event 1 to the owner (if its
@@ -109,7 +103,7 @@ void fn_80066F40(void *a, Actor *self) {
         u8 *targetExtra;
 
         *(f32 *) (extra + 0x20) += *(f32 *) ((u8 *) a + 0x4);
-        if (*(f32 *) (extra + 0x20) > lbl_8029DDDC) {
+        if (*(f32 *) (extra + 0x20) > 1.0f) {
             owner->flags |= 4;
         }
 
@@ -124,7 +118,7 @@ void fn_80066F40(void *a, Actor *self) {
                 f32 dx = target->pos.x - *(f32 *) (extra + 0x54);
                 f32 dz = target->pos.z - *(f32 *) (extra + 0x5c);
 
-                if (dx * dx + dz * dz <= lbl_8029DDD8) {
+                if (dx * dx + dz * dz <= 56.25f) {
                     PlayUISound(0xea);
                     SwitchAnimChannel(owner, 4);
                     *(Actor **) (extra + 0x1c) = target;
@@ -138,9 +132,9 @@ void fn_80066F40(void *a, Actor *self) {
                     fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 1);
                 }
                 SetActorStateAndForward((s32) target, -1, 1);
-                *(f32 *) (extra + 0x20) = lbl_8029DDE0;
+                *(f32 *) (extra + 0x20) = 0.0f;
             }
-        } else if (*(f32 *) (extra + 0x20) > lbl_8029DDE4) {
+        } else if (*(f32 *) (extra + 0x20) > 8.0f) {
             if (*(u32 *) extra & 0x80000000U) {
                 u32 r = MTRandomSmall() % 3;
 
@@ -160,7 +154,7 @@ void fn_80066F40(void *a, Actor *self) {
         *(u32 *) ownerExtra &= ~3U;
         owner->flags |= 4;
         *(u16 *) (extra + 0x26) = 0;
-        *(f32 *) (extra + 0x20) = lbl_8029DDE0;
+        *(f32 *) (extra + 0x20) = 0.0f;
         extra[0x24] = 0;
         break;
     }
@@ -205,7 +199,7 @@ void fn_80066F40(void *a, Actor *self) {
         *(u32 *) ownerExtra = msb;
 
         if (msb != 0) {
-            *(f32 *) (extra + 0x20) = lbl_8029DDE0;
+            *(f32 *) (extra + 0x20) = 0.0f;
             *(u32 *) ownerExtra &= ~3U;
             *(s32 *) (ownerExtra + 0xc0) = 0;
             extra[0x24] = 0;
@@ -213,7 +207,7 @@ void fn_80066F40(void *a, Actor *self) {
             *(u32 *) ownerExtra |= 0x40000000;
         } else {
             SwitchAnimChannel(owner, 0);
-            *(f32 *) (extra + 0x20) = lbl_8029DDE0;
+            *(f32 *) (extra + 0x20) = 0.0f;
             *(u32 *) ownerExtra &= ~3U;
             extra[0x24] = 0;
         }
@@ -298,8 +292,8 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
             }
         }
         NormalizeVec3(sub + 0x24);
-        speed = CalcProjectileSpeed(lbl_8029DDE8, lbl_8029DDEC, *(f32 *) (sub + 0x10));
-        fn_80022108(target, 0, speed, lbl_8029DDEC);
+        speed = CalcProjectileSpeed(15.0f, -0.9599311f, *(f32 *) (sub + 0x10));
+        fn_80022108(target, 0, speed, -0.9599311f);
 
         *(s32 *) (rec + 0x1c) = 0;
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
