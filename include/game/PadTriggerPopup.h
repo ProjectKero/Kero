@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/DrawQuad.h"
 #include "game/TextureCacheEntry.h"
 
 /* PadTriggerPopupItem.flags */
@@ -82,6 +83,9 @@ typedef struct PadTriggerPopupFrame {
 } PadTriggerPopupFrame;
 
 extern PadTriggerPopupFrame lbl_802500B0[1];
+
+/* The three backdrop pieces of a popup row, highlighted first, then plain (fn_80008E08). */
+extern TexturedRect lbl_801647C4[6];
 
 BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result);
 void SetPadTriggerPopupSlidePos(PadTriggerPopupRecord *record, s16 x, s16 y, s16 z);

@@ -128,6 +128,9 @@ void FlushTextRingSegment2(void *entry);
  * color? "use default") are unconfirmed guesses, not verified. */
 void DrawTextLine(s32 x, s32 y, s32 size, const char *line, s32 colorInt);
 
+/* Draws the message text `textId` selects at (x, y). */
+void DrawTextLineById(s32 x, s32 y, void *textId, s32 colorInt);
+
 /* Real per-glyph-quad GX emission shared by DrawTextLine/DrawTextLineById
  * AND game/InitTextRenderState.c's own InitTextRenderState -
  * CONFIRMED cross-TU (not just an internal Message.c helper) via that

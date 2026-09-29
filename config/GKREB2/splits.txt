@@ -107,6 +107,9 @@ game/fn_80008A8C.c:
 game/UpdateChampionDialogPhase.c:
 	.text       start:0x80008C5C end:0x80008E08
 
+game/fn_80008E08.c:
+	.text       start:0x80008E08 end:0x80008FAC
+
 game/AimPlayerAtTarget.c:
 	.text       start:0x80008FAC end:0x8000922C
 
