@@ -9,7 +9,6 @@
 #define ASM
 #endif
 
-extern void fn_8012F170(s32 flag); /* still undecompiled */
 extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - shared scratch
                                * "corners" buffer for fn_800C98C0, same convention as the local
                                * stack arrays DrawActorMarkerGeometry.c/DrawChampionTrailMarkerDecal.c build */
@@ -141,7 +140,7 @@ s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
             fn_800C98C0(arg0, 5, (Plane *) lbl_802510C0, list);
 
             if (*(s32 *) ((u8 *) list + 8) > 0) {
-                fn_8012F170(1);
+                SealIndexedElementArray(list, TRUE);
                 *(f32 *) (ctx + 0x0) = *(f32 *) (a1 + 0x38);
                 *(f32 *) (ctx + 0x4) = *(f32 *) (a1 + 0x3c);
                 *(f32 *) (ctx + 0x8) = *(f32 *) (a1 + 0x40);

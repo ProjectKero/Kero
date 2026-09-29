@@ -1,7 +1,48 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "doom/z_zone.h"
+#include <dolphin/os.h>
 #include "game/IndexedElementArray.h"
+
+/**
+ * @note Address: 0x8012F170
+ * @note Size: 0xCC
+ * @note Match: 100% (fuzzy)
+ *
+ * Seals `array` once it is filled: an empty array is freed altogether and
+ * 0 returned; otherwise its storage is trimmed to `count` elements (as
+ * ShrinkIndexedElementArray does; a failed reallocation leaves it as it
+ * was) and, when `flush` is set, written back from the data cache so the
+ * GPU can read it. Returns 1.
+ */
+s32 SealIndexedElementArray(IndexedElementArray *array, BOOL flush) {
+    u32 count = array->count;
+    u8 *data;
+
+    if (count == 0) {
+        if (array->data != NULL) {
+            Z_Free(array->data);
+        }
+        Z_Free(array);
+        return 0;
+    }
+    if (count < array->capacity) {
+        if (count == 0) {
+            Z_Free(array->data);
+            array->data = NULL;
+        } else {
+            data = Z_Realloc(array->data, count * array->stride);
+            if (data != NULL) {
+                array->capacity = array->count;
+                array->data = data;
+            }
+        }
+    }
+    if (flush != 0) {
+        DCFlushRange(array->data, array->stride * array->count);
+    }
+    return 1;
+}
 
 /**
  * @note Address: 0x8012F23C

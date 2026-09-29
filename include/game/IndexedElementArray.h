@@ -13,6 +13,7 @@ typedef struct IndexedElementArray {
     u8 *data;            /* +0x14 */
 } IndexedElementArray;
 
+s32 SealIndexedElementArray(IndexedElementArray *array, BOOL flush);
 s32 GetIndexedElementIndex(IndexedElementArray *array, void *element);
 s32 ShrinkIndexedElementArray(IndexedElementArray *array);
 s32 GrowIndexedElementArray(IndexedElementArray *array, u32 count);
