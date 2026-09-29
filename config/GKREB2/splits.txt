@@ -1381,6 +1381,9 @@ game/SetSharedFloatField0x8.c:
 game/UpdateSceneViewDuel.c:
 	.text       start:0x800831D0 end:0x80083540
 
+game/StartSceneViewDuel.c:
+	.text       start:0x80083540 end:0x80083794
+
 game/UpdateSceneViewBlendOrbit.c:
 	.text       start:0x80083794 end:0x80083B50
 

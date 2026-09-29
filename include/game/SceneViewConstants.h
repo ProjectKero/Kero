@@ -21,4 +21,10 @@ extern const f32 kSceneViewGoalCatchUp;
 /* Smallest eye distance the spring camera acts on. */
 extern const f32 kSceneViewSpringMinDistance;
 
+/* pi and 180.0: degrees to radians for the duel camera's orbit angle. */
+extern const f32 lbl_8029E510;
+extern const f32 lbl_8029E514;
+/* 0.1: the eye distance a duel camera starts out easing toward. */
+extern const f32 lbl_8029E51C;
+
 #endif

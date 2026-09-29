@@ -28,7 +28,7 @@
 #include "game/fn_80038910.h"
 #include "game/fn_80038DF8.h"
 #include "game/fn_8008319C.h"
-#include "game/fn_80083540.h"
+#include "game/StartSceneViewDuel.h"
 #include "game/fn_80083B50.h"
 #include "game/fn_800879C0.h"
 #include "game/fn_80087FC0.h"
@@ -1410,15 +1410,13 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards g_scene's own +0xC field, stack[-8], stack[-7],
- * stack[-6..-2] (5 floats), and stack[-1] to fn_80083540 (target not
- * independently landed - signature a working guess from this call
- * site).
+ * stack[-6..-2] (5 floats), and stack[-1] to StartSceneViewDuel.
  */
 void OpForwardTwoValuesFiveFloatsAndValue1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083540((s32) g_scene->activeView, argStack[-8], argStack[-7], *(f32 *) &argStack[-6],
-                *(f32 *) &argStack[-5], *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2], argStack[-1]);
+    StartSceneViewDuel(g_scene->activeView, (Actor *) argStack[-8], (Actor *) argStack[-7], argStack[-1],
+                *(f32 *) &argStack[-6], *(f32 *) &argStack[-5], *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2]);
 }
 
 /**
