@@ -10,7 +10,7 @@
 #include "game/SharedConstants.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/SpawnAttachedGimmickModels.h"
-#include "game/fn_80008FAC.h"
+#include "game/AimPlayerAtTarget.h"
 #include "game/fn_800ABFE0.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 #include "game/SpawnLevelPlayer.h"
@@ -167,5 +167,5 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
         SnapActorToGroundHeight(actor);
     }
 
-    fn_80008FAC(ctx, playerIndex);
+    AimPlayerAtTarget(ctx, playerIndex);
 }

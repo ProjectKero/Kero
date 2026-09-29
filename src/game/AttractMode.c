@@ -89,7 +89,7 @@
 #include "game/fn_800A2114.h"
 #include "game/OctreeCollision.h"
 #include "game/SceneViewHelpers.h"
-#include "game/fn_80008FAC.h"
+#include "game/AimPlayerAtTarget.h"
 #include "game/fn_80041610.h"
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/SteerActorWithStick.h"

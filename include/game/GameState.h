@@ -999,7 +999,8 @@ typedef struct PlayerRecord {
      * player's actor is swapped. */
     PlayerKindPreset preset; /* +0x54..+0x7B */
     s32 field0x7C;  /* score/time value copied to g_levelTransitionParams on exit, real meaning unconfirmed */
-    u8 pad_0x80[0x85 - 0x80];
+    f32 targetDistance; /* +0x80: to the level's target (AimPlayerAtTarget) */
+    u8 pad_0x84[0x85 - 0x84];
     /* Per-throw outcome/item code, one byte per throw this round (index =
      * "slot", 0-4; see below) - values 0 (empty/not thrown yet) or 1-17.
      * CONFIRMED via cross-referencing 4 already-decompiled functions:

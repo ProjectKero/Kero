@@ -89,8 +89,8 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             stick.y = kStateFieldC150Zero;
             stick.z = kStateFieldC150Zero;
         } else {
-            stick.y = pitchDelta;
             stick.x = (f32) pad->prevStickX / lbl_8029E8D0;
+            stick.y = pitchDelta;
             stick.z = (f32) pad->prevStickY / lbl_8029E8D0;
         }
         break;
@@ -112,14 +112,14 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
             stick.y = kStateFieldC150Zero;
             stick.z = kStateFieldC150Zero;
         } else {
-            stick.y = pitchDelta;
             stick.x = (f32) pad->prevSubstickX / lbl_8029E8D0;
+            stick.y = pitchDelta;
             stick.z = (f32) pad->prevSubstickY / lbl_8029E8D0;
         }
         break;
     case 2:
-        stick.y = pitchDelta;
         stick.x = (f32) pad->prevStickX / lbl_8029E8D0;
+        stick.y = pitchDelta;
         stick.z = (f32) pad->prevStickY / lbl_8029E8D0;
         break;
     }
@@ -130,7 +130,6 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
         f32 rate;
         f32 power;
         f32 maxPower;
-        f32 newPower;
 
         if (*(f32 *) (ctx + 0x388) < lbl_8029E8B4) {
             *(f32 *) (ctx + 0x388) = lbl_8029E8A4 * (lbl_8029E8D4 * tilt * dt) + *(f32 *) (ctx + 0x388);
@@ -141,20 +140,20 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
         rate = *(f32 *) (ctx + 0x388) * dt;
         power = shot->power;
         maxPower = shot->maxPower;
-        newPower = lbl_8029E8A4 * (lbl_8029E8B8 * (rate * stick.z)) + power;
-        if (newPower >= maxPower) {
+        powerDelta = lbl_8029E8A4 * (lbl_8029E8B8 * (rate * stick.z)) + power;
+        if (powerDelta >= maxPower) {
             if (power <= maxPower) {
                 shot->power = maxPower;
                 powerDelta = kStateFieldC150Zero;
-            } else if (newPower >= power) {
+            } else if (powerDelta >= power) {
                 powerDelta = kStateFieldC150Zero;
             } else {
-                powerDelta = newPower - power;
+                powerDelta = powerDelta - power;
             }
-        } else if (newPower < lbl_8029E8B4) {
+        } else if (powerDelta < lbl_8029E8B4) {
             powerDelta = lbl_8029E8B4 - power;
         } else {
-            powerDelta = newPower - power;
+            powerDelta = powerDelta - power;
         }
         turnDelta = lbl_8029E8A4 * (lbl_8029E8D8 * (rate * stick.x) * lbl_8029E8DC);
         if (fabsf(powerDelta) > kFloatEpsilon || fabsf(turnDelta) > kFloatEpsilon) {

@@ -23,7 +23,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SceneViewHelpers.h"
 #include "game/SceneCamera.h"
-#include "game/fn_80008FAC.h"
+#include "game/AimPlayerAtTarget.h"
 #include "game/fn_80041610.h"
 #include "game/OrbitSceneViewCamera.h"
 #include "game/RunTypeDispatchTableLoop.h"
@@ -192,7 +192,6 @@ extern const f32 lbl_8029C96C;
 
 
 extern const f32 lbl_8029C8C4;
-extern const f32 lbl_8029C8F0;
 extern const f32 lbl_8029C8F4;
 extern const f32 lbl_8029C8F8;
 extern const f32 lbl_8029C8FC;
@@ -310,7 +309,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 M2C_FIELD(dst, s32 *, 0x60) = (s32) M2C_FIELD(arg0, s32 *, 0x7A8);
                 M2C_FIELD(dst, s32 *, 0x64) = (s32) M2C_FIELD(arg0, s32 *, 0x7AC);
             }
-            fn_80008FAC(arg0, M2C_FIELD(arg0, u8 *, 0xE));
+            AimPlayerAtTarget(arg0, M2C_FIELD(arg0, u8 *, 0xE));
             if (!(M2C_FIELD(arg0, s32 *, 4) & 0x400000)) {
                 M2C_FIELD(arg0, u8 *, 0xF) = (u8) (M2C_FIELD(arg0, u8 *, 0xF) + 1);
                 if ((u8) M2C_FIELD(arg0, u8 *, 0xC) > 1U) {
@@ -379,7 +378,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 M2C_FIELD(slotRec, s8 *, 0x67) = 3;
             }
         } else {
-            fn_80008FAC(arg0, M2C_FIELD(arg0, u8 *, 0xE));
+            AimPlayerAtTarget(arg0, M2C_FIELD(arg0, u8 *, 0xE));
         }
 
         var_r3 = (u8 *) arg0 + 0x14;

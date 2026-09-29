@@ -49,6 +49,7 @@ extern const f32 lbl_8029C908; /* pi */
 extern const f32 lbl_8029C934; /* 4 degrees per second of pitch */
 extern const f32 lbl_8029C938; /* -10 degrees: highest pitch */
 extern const f32 lbl_8029C93C; /* 1.5f */
+extern const f32 lbl_8029C8F0; /* -0.5f */
 extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */
