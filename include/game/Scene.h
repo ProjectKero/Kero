@@ -118,7 +118,10 @@ typedef struct SceneView {
         Vec sideAxis;        /* status 10 makes the camera's up vector perpendicular to it */
     };
     u8 pad368[8];
-    Quaternion startRot;     /* +0x370: and from this orientation */
+    union {
+        Quaternion startRot; /* +0x370: and from this orientation */
+        f32 sideDistance;    /* status 7 puts the eye this far along sideAxis */
+    };
     Quaternion goalRot;      /* +0x380: to this one, while the eye goes to unk350 */
     f32 transitionTime;      /* +0x390: seconds into the transition */
     f32 transitionDuration;  /* +0x394 */

@@ -137,7 +137,7 @@
 #include "game/AdvanceMessageTypewriter.h"
 #include "game/UpdateSceneViewLookAtTarget.h"
 #include "game/sweep_data/fn_800BDFC0.h"
-#include "game/sweep_data/fn_800BE088.h"
+#include "game/UpdateSceneViewFacingUp.h"
 #include "game/sweep_data/UpdateFollowSceneViewCamera.h"
 #include "game/sweep_data/fn_800BE398.h"
 #include "game/sweep_data/fn_800BE478.h"
