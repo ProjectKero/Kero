@@ -1157,6 +1157,9 @@ game/fn_800830CC.c:
 game/SetSharedFloatField0x8.c:
 	.text       start:0x80083178 end:0x800831D0
 
+game/UpdateSceneViewDuel.c:
+	.text       start:0x800831D0 end:0x80083540
+
 game/Nop_80083CBC.c:
 	.text       start:0x80083CBC end:0x80083CC0
 

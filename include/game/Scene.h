@@ -112,30 +112,45 @@ typedef struct SceneView {
     f32 unk344;
     f32 unk348;
     f32 unk34C;
-    Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */
     union {
-        struct {
-            union {
-                Vec eyeStart;    /* +0x35C: status 14 (a transition) blends from this eye */
-                Vec sideAxis;    /* status 10 makes the camera's up vector perpendicular to it */
+    struct {
+        Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */
+        union {
+            struct {
+                union {
+                    Vec eyeStart;    /* +0x35C: status 14 (a transition) blends from this eye */
+                    Vec sideAxis;    /* status 10 makes the camera's up vector perpendicular to it */
+                };
+                u8 pad368[8];
+                union {
+                    Quaternion startRot; /* +0x370: and from this orientation */
+                    f32 sideDistance;    /* status 7 puts the eye this far along sideAxis */
+                };
             };
-            u8 pad368[8];
-            union {
-                Quaternion startRot; /* +0x370: and from this orientation */
-                f32 sideDistance;    /* status 7 puts the eye this far along sideAxis */
+            struct {                 /* status 12, a camera shake */
+                u8 pad35C[8];
+                f32 shakeRightAmp;   /* +0x364: how far it swings along the camera's right axis */
+                f32 shakeUpAmp;      /* +0x368: and along its up axis */
+                f32 shakeDuration;   /* +0x36C: seconds; negative fades in, positive fades out, 0 is steady */
+                f32 shakeElapsed;    /* +0x370 */
             };
         };
-        struct {                 /* status 12, a camera shake */
-            u8 pad35C[8];
-            f32 shakeRightAmp;   /* +0x364: how far it swings along the camera's right axis */
-            f32 shakeUpAmp;      /* +0x368: and along its up axis */
-            f32 shakeDuration;   /* +0x36C: seconds; negative fades in, positive fades out, 0 is steady */
-            f32 shakeElapsed;    /* +0x370 */
-        };
+        Quaternion goalRot;      /* +0x380: to this one, while the eye goes to unk350 */
+        f32 transitionTime;      /* +0x390: seconds into the transition */
+        f32 transitionDuration;  /* +0x394 */
     };
-    Quaternion goalRot;      /* +0x380: to this one, while the eye goes to unk350 */
-    f32 transitionTime;      /* +0x390: seconds into the transition */
-    f32 transitionDuration;  /* +0x394 */
+    struct {                 /* status 18, a two-actor framing camera */
+        struct Actor *partner;   /* +0x350: the second actor it keeps in frame */
+        u8 pad354[0x378 - 0x354];
+        f32 duelHeight;          /* +0x378: how far above the partner the eye orbits */
+        f32 duelLift;            /* +0x37C: raises the point it looks at */
+        f32 duelBlend;           /* +0x380: where between the two actors it looks (0 = followed, 1 = partner) */
+        f32 duelRadius;          /* +0x384: orbit radius around the partner */
+        f32 duelAngle;           /* +0x388: degrees the orbit is turned from the line between them */
+        u8 pad38C;
+        u8 duelOrbit;            /* +0x38D: nonzero re-places the eye on that orbit */
+    };
+    };
     u8 pad398[0x3A0 - 0x398];
 } SceneView;
 
