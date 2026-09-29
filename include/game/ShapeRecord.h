@@ -12,6 +12,8 @@
                                       * ResetShapeTable frees it */
 
 /* ShapePrimitive.flags */
+#define SHAPE_PRIMITIVE_INDEXED_UVS 0x1 /* DrawShapePrimitiveIndexed: texture coordinates come from `uvCount` s16 pairs
+                                         * after the vertices, indexed per triangle corner */
 #define SHAPE_PRIMITIVE_HAS_COLOR 0x2 /* each vertex carries an RGBA8 color at +0x14, making it 0x18 bytes, not 0x14 */
 #define SHAPE_PRIMITIVE_TRANSLUCENT 0x4 /* drawn depth-sorted */
 #define SHAPE_PRIMITIVE_ALT_HANDLER 0x8 /* picks the second draw handler of its kind's pair */
@@ -59,7 +61,7 @@ typedef struct ShapePrimitive {
     u32 size;           /* 0x20 */
     u32 unk24;
     u16 uvCount;        /* 0x28: rows of separate texture coordinates (SHAPE_PRIMITIVE_SEPARATE_UVS) */
-    u16 unk2A;
+    u16 triangleCount;  /* 0x2A: the triangles DrawShapePrimitiveIndexed draws */
     u8 unk2C;
     u8 uvSetCount;      /* 0x2D: texture coordinate sets per vertex (GX_VA_TEX0 onwards) */
     u16 unk2E;

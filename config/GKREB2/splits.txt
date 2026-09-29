@@ -1524,6 +1524,9 @@ game/Nop_800AAB18.c:
 game/DrawShapePrimitive.c:
 	.text       start:0x800AAB1C end:0x800AAF18
 
+game/DrawShapePrimitiveIndexed.c:
+	.text       start:0x800AAF18 end:0x800AB218
+
 game/Nop_800AB218.c:
 	.text       start:0x800AB218 end:0x800AB21C
 
