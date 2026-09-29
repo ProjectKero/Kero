@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
 #include "game/LayoutGlyphCells.h"
 #include "game/Message.h"
-
-/* Looks up `code`'s cell in `atlas`, writing its texel x/y to `cell`. */
-void fn_80137A50(void *atlas, s32 code, s16 *cell);
+#include "game/LookupGlyphCell.h"
 
 extern const f32 lbl_8029DCC0; /* texels to texture coordinates */
 
@@ -39,7 +37,7 @@ s32 LayoutGlyphCellsCrLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
         }
         cells->x = x;
         cells->y = y;
-        fn_80137A50(atlas, code, cell);
+        LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
         cells->u = lbl_8029DCC0 * cell[0];
@@ -81,7 +79,7 @@ s32 LayoutGlyphCellsLfLines(GlyphCell *cells, char *text, s32 x, s32 y, s32 line
         }
         cells->x = x;
         cells->y = y;
-        fn_80137A50(atlas, code, cell);
+        LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
         cells->u = lbl_8029DCC0 * cell[0];
@@ -119,7 +117,7 @@ s32 LayoutGlyphCells(GlyphCell *cells, char *text, s32 x, s32 y) {
         }
         cells->x = x;
         cells->y = y;
-        fn_80137A50(atlas, code, cell);
+        LookupGlyphCell(atlas, code, cell);
         x += 0x12;
         count++;
         cells->u = lbl_8029DCC0 * cell[0];

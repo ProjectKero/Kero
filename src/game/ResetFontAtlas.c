@@ -53,10 +53,10 @@ BOOL ResetFontAtlas(FontAtlasContext *atlas) {
  *
  * Sets `atlas`'s glyph table and the two words after it.
  */
-void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable, s32 unk10, s32 unk14) {
+void SetFontAtlasGlyphTable(FontAtlasContext *atlas, GlyphTableEntry *glyphTable, u16 *sjisGlyphs, u16 *sjisExtGlyphs) {
     atlas->glyphTable = glyphTable;
-    atlas->unk10 = unk10;
-    atlas->unk14 = unk14;
+    atlas->sjisGlyphs = sjisGlyphs;
+    atlas->sjisExtGlyphs = sjisExtGlyphs;
 }
 
 /**

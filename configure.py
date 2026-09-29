@@ -1542,6 +1542,7 @@ config.libs = [
             Object(Matching, "game/IntegrateClampedValue.c"),
             Object(Matching, "game/GetGlyphTableEntry.c"),
             Object(NonMatching, "game/LayoutText.c"),  # its .sdata2 constants belong to a pool this split doesn't own
+            Object(Matching, "game/LookupGlyphCell.c"),
             Object(Matching, "game/ResetFontAtlas.c"),
             Object(NonMatching, "game/LayoutTextLine.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/ComputeTextLineWidth.c"),

@@ -53,8 +53,8 @@ typedef struct FontAtlasContext {
     u16 sizingMode;         /* +0x6: ResetFontAtlas tests bit 0x80 of this field to pick between measureCellWidth/Height-scaled vs a fixed 1.0-in-2.14-fixed-point default when computing atlasCellWidth/unk2A/atlasCellHeight below - real meaning of the bit beyond that branch unconfirmed */
     s32 imageSize;          /* +0x8: bytes of `image`, as InitFontAtlas was given */
     GlyphTableEntry *glyphTable; /* +0xC: indexed by charCode - base, base = 0x20 or 0x40 depending on range */
-    s32 unk10;              /* +0x10: set by SetFontAtlasGlyphTable */
-    s32 unk14;              /* +0x14: set by SetFontAtlasGlyphTable */
+    u16 *sjisGlyphs;        /* +0x10: glyph numbers (+0x100, 0 = none) for Shift-JIS 0x8140-0x987F; see LookupGlyphCell */
+    u16 *sjisExtGlyphs;     /* +0x14: the same for 0xE040-0xEAAF, numbered on from sjisGlyphs */
     s32 fontTexIndex;       /* +0x18: the font texture's AddTexObjCacheEntry index, -1 if the cache was full */
     s32 textureId;          /* +0x1C: its text-texture binding (AppendTextureCacheEntryIndex); passed to BindTextTexture */
     TexImageDesc *image;    /* +0x20: the font texture, a TexImageDesc followed by its pixels */

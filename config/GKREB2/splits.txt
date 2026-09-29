@@ -3146,6 +3146,9 @@ game/ComputeTextLineWidth.c:
 game/LayoutText.c:
 	.text       start:0x80137938 end:0x80137A50
 
+game/LookupGlyphCell.c:
+	.text       start:0x80137A50 end:0x80137C70
+
 game/ResetFontAtlas.c:
 	.text       start:0x80137C70 end:0x80137E2C
 

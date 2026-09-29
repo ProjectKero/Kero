@@ -59,8 +59,8 @@ void InitTextStringData(void) {
         InitFontAtlas(&g_fontAtlas0, (TexImageDesc *) ((u8 *) buf + buf->unk4), buf->unk8 - buf->unk4, 0xa, 0x18, 0x8f);
         InitFontAtlas(&g_fontAtlas1, (TexImageDesc *) ((u8 *) buf + buf->unk8), buf->unkC - buf->unk8, 0x14, 0x20, 0x9f);
 
-        SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, 0, 0);
-        SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, 0, 0);
+        SetFontAtlasGlyphTable(&g_fontAtlas0, g_fontGlyphTable0, NULL, NULL);
+        SetFontAtlasGlyphTable(&g_fontAtlas1, g_fontGlyphTable1, NULL, NULL);
     }
 
     if (g_textStringData == NULL) {
