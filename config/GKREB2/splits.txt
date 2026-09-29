@@ -1362,6 +1362,9 @@ game/fn_80088ED8.c:
 game/fn_80089390.c:
 	.text       start:0x80089390 end:0x800893C0
 
+game/fn_800893C0.c:
+	.text       start:0x800893C0 end:0x8008951C
+
 game/fn_80089840.c:
 	.text       start:0x80089840 end:0x80089870
 

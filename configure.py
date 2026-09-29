@@ -911,6 +911,7 @@ config.libs = [
             Object(Matching, "game/InitScatterPresetCopy.c"),
             Object(Matching, "game/fn_80088ED8.c"),
             Object(Matching, "game/fn_80089390.c"),
+            Object(Matching, "game/fn_800893C0.c"),
             Object(Matching, "game/fn_80089840.c"),
             Object(Matching, "game/fn_80089870.c"),
             Object(Matching, "game/fn_80089CF4.c"),
