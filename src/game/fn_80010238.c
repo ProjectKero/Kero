@@ -16,6 +16,17 @@ extern const f32 lbl_8029CA20;
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) ((TextureCacheEntry *) (level + 0x488 + (k) * sizeof(TextureCacheEntry)))
 
+/* Copies the variant's slice `index` (its offset word and the next) over the
+ * default slice: the bytes go where the default slice starts, and the
+ * default slice's end offset follows them. Returns the slice's length. */
+static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
+    s32 length = variantSlice[index + 1] - variantSlice[index];
+
+    memcpy((u8 *) catalog + catalog[index], (u8 *) catalog + variantSlice[index], length);
+    catalog[index + 1] = catalog[index] + length;
+    return length;
+}
+
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
@@ -32,9 +43,11 @@ extern const f32 lbl_8029CA20;
  * catalog (kept at +0x5E8) gives entry 28. Finally the fade values (+0x470
  * to +0x47F) are reset.
  *
- * NonMatching: register allocation - retail keeps the two trimmed slice
- * lengths in separate saved registers (five saved in all, one more than this
- * compile).
+ * NonMatching, and not just register numbering: retail's prologue saves five
+ * registers (stmw r27) where this compile saves four, so retail keeps one
+ * more value live across a call. Not found yet; keeping the two trimmed slice
+ * lengths apart, holding the running total in a register and an inline slice
+ * copy did not change the count.
  */
 void fn_80010238(void *ctx) {
     u8 *level = ctx;
@@ -51,13 +64,9 @@ void fn_80010238(void *ctx) {
     if (catalog != NULL) {
         if (variant > 0) {
             variantSlice = catalog + variant * 2;
-            keepFirst = variantSlice[0x70 / 4] - variantSlice[0x6C / 4];
-            memcpy((u8 *) catalog + catalog[0x6C / 4], (u8 *) catalog + variantSlice[0x6C / 4], keepFirst);
-            catalog[0x70 / 4] = catalog[0x6C / 4] + keepFirst;
+            keepFirst = CopyVariantSlice(catalog, variantSlice, 0x6C / 4);
             size = catalog[0x6C / 4] + keepFirst;
-            keepSecond = variantSlice[0x74 / 4] - variantSlice[0x70 / 4];
-            memcpy((u8 *) catalog + catalog[0x70 / 4], (u8 *) catalog + variantSlice[0x70 / 4], keepSecond);
-            catalog[0x74 / 4] = catalog[0x70 / 4] + keepSecond;
+            keepSecond = CopyVariantSlice(catalog, variantSlice, 0x70 / 4);
             size += keepSecond;
         } else {
             size = catalog[0x74 / 4];
