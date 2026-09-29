@@ -234,7 +234,7 @@
 219 OpSpawnActorWithColor2
 220 OpForwardIntTwoFloats4
 221 OpSetActorSubStateVec2AndClearFlags
-222 OpForwardIntTwoFloats3
+222 OpScatterTreeTextureOffsets
 223 OpSetActorExtraDataNegatedXYAndWord0x10
 224 OpForwardActorExtraDataPtrEvent
 225 OpForwardThreeLookupsOneFloatClampNegative1

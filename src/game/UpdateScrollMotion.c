@@ -6,31 +6,33 @@
  * @note Address: 0x80031FD0
  * @note Size: 0x178
  *
- * Kind 15 of UpdateMotionNode: scrolls a texture's coordinates. Each step
- * shifts every (u, v) pair of the target's current set by the speed times
- * the frame time (in 1024ths), less the multiples of 1024 already at the
- * smallest u and v of the last step, keeps those new smallest values in the
- * state and flushes the pairs from the data cache.
+ * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
+ * Each step shifts every (u, v) pair of the shape's first primitive by the
+ * speed times the frame time (in 1024ths), less the multiples of 1024
+ * already at the smallest u and v of the last step, keeps those new
+ * smallest values in the state and flushes the pairs from the data cache.
+ * It repeats that once per primitive the shape has, always on the first
+ * one (retail never steps on to the next).
  *
- * NonMatching: first cut; the loads and stores of the state's smallest
- * coordinates schedule differently from retail's.
+ * NonMatching: retail converts the shifts to s16 after the two stores that
+ * reset the smallest coordinates; this converts them before.
  */
 void UpdateScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
-    ScrollTarget *target = state->u.scroll.target;
+    ShapeRecord *shape = state->u.scroll.target;
 
-    if (target != NULL) {
-        u16 blockCount = target->blockCount;
-        ScrollBlock *block = &target->block;
+    if (shape != NULL) {
+        u16 primitiveCount = shape->primitiveCount;
+        ShapePrimitive *primitive = &shape->firstPrimitive;
         f32 scale = 1024.0f;
         s32 i;
 
-        for (i = 0; i < blockCount; i++) {
+        for (i = 0; i < primitiveCount; i++) {
             f32 stepU = scale * (state->u.scroll.speedU * dt);
             f32 stepV = scale * (state->u.scroll.speedV * dt);
             s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
             s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
-            s16 *pair = (s16 *) ((u8 *) block + block->set * 0x14 + 0x30);
-            u16 count = block->entryCount;
+            s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+            u16 count = primitive->uvCount;
             s16 shiftU;
             s16 shiftV;
             s32 k;
@@ -53,7 +55,7 @@ void UpdateScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
                 pair[1] = v;
                 pair += 2;
             }
-            DCFlushRange((u8 *) block + block->set * 0x14 + 0x30, block->entryCount * 4);
+            DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
         }
     }
 }

@@ -160,14 +160,14 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpConfigureRenderSlotFromCtx.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocSpawnRangesFromTemplate.h"
-#include "game/fn_80031980.h"
+#include "game/ScatterTreeTextureOffsets.h"
 #include "game/fn_80032148.h"
 #include "game/CurveKey.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/FloatSplitUtil.h"
 #include "game/OpForwardActorExtraDataPtrEvent.h"
 #include "game/OpForwardExtraDataField0x6Bit.h"
-#include "game/OpForwardIntTwoFloats3.h"
+#include "game/OpScatterTreeTextureOffsets.h"
 #include "game/OpForwardIntTwoFloats4.h"
 #include "game/OpQueueActorSpawnA.h"
 #include "game/OpQueueActorSpawnB.h"
@@ -3762,12 +3762,12 @@ void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, void *stack
  * @note Size: 0x2C
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to fn_80031980 (same shape as
+ * Forwards to ScatterTreeTextureOffsets (same shape as
  * game/ActorEventHandlerCluster_8002B608.c/2.c).
  */
-void OpForwardIntTwoFloats3(ActorEventRecord *dest, void *stackRaw) {
+void OpScatterTreeTextureOffsets(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80031980(stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    ScatterTreeTextureOffsets((CollisionNode *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

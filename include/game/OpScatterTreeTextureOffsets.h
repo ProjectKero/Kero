@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardIntTwoFloats3(ActorEventRecord *dest, void *stackRaw);
+void OpScatterTreeTextureOffsets(ActorEventRecord *dest, void *stackRaw);
 
 #endif

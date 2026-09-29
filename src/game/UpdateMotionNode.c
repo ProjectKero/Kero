@@ -425,7 +425,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         fn_80055010(node, state, scene->frameDt);
         break;
     case 23:
-        fn_80031B24(node, state, scene->frameDt);
+        UpdateTreeScrollMotion(node, state, scene->frameDt);
         break;
     case 26:
         InvokeOptionalFieldCallback(node, state);

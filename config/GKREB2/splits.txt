@@ -395,6 +395,12 @@ game/sweep_data/sweep_data_80167448_2.c:
 game/InitUvRotateMotion.c:
 	.text       start:0x80030964 end:0x80030A40
 
+game/ScatterTreeTextureOffsets.c:
+	.text       start:0x80031980 end:0x80031B24
+
+game/UpdateTreeScrollMotion.c:
+	.text       start:0x80031B24 end:0x80031CB4
+
 game/UpdateScrollMotion.c:
 	.text       start:0x80031FD0 end:0x80032148
 
