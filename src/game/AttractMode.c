@@ -185,7 +185,7 @@ extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
 /**
  * @note Address: 0x80094BFC
  * @note Size: 0x318
- * @note Match: 86.11% (fuzzy)
+ * @note Match: 91.26% (fuzzy)
  *
  * Attract mode's twin of UpdateChampionResultsTransitionPhase: aims the
  * camera at the landed throw, waits, then plays the camera curve picked by
@@ -262,15 +262,9 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
 
         RotZXYToMtx44(mtx, out[3], out[4], out[5]);
 
-        *(u32 *) ((u8 *) actor + 0xC) = *(u32 *) &mtx[0][0];
-        *(u32 *) ((u8 *) actor + 0x10) = *(u32 *) &mtx[0][1];
-        *(u32 *) ((u8 *) actor + 0x14) = *(u32 *) &mtx[0][2];
-        *(u32 *) ((u8 *) actor + 0x18) = *(u32 *) &mtx[1][0];
-        *(u32 *) ((u8 *) actor + 0x1C) = *(u32 *) &mtx[1][1];
-        *(u32 *) ((u8 *) actor + 0x20) = *(u32 *) &mtx[1][2];
-        *(u32 *) ((u8 *) actor + 0x24) = *(u32 *) &mtx[2][0];
-        *(u32 *) ((u8 *) actor + 0x28) = *(u32 *) &mtx[2][1];
-        *(u32 *) ((u8 *) actor + 0x2C) = *(u32 *) &mtx[2][2];
+        *(Vec *) ((u8 *) actor + 0xC) = *(Vec *) mtx[0];
+        *(Vec *) ((u8 *) actor + 0x18) = *(Vec *) mtx[1];
+        *(Vec *) ((u8 *) actor + 0x24) = *(Vec *) mtx[2];
 
         if ((s32) scaledTimer > channel.lastFrame) {
             *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
