@@ -43,46 +43,33 @@ s32 TestPointWithinScaledRadiusOfAabb(void *a, void *b, void *c) {
     ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;
-    f32 radius = shape->radius * a1->scale.x;
+    f32 radius = shape->radius;
     f32 pos[3];
     f32 sum;
     f32 d;
 
+    radius *= a1->scale.x;
     TransformPoint(pos, &a1->pos, c);
 
     sum = kSegmentIntersectZero;
+
     d = pos[0] - box[0];
-    if (d < sum) {
+    if (d < kSegmentIntersectZero || (d = pos[0] - box[3], d > kSegmentIntersectZero)) {
         sum = d * d + sum;
-    } else {
-        d = pos[0] - box[3];
-        if (d > sum) {
-            sum = d * d + sum;
-        }
     }
 
     d = pos[1] - box[1];
-    if (d < kSegmentIntersectZero) {
+    if (d < kSegmentIntersectZero || (d = pos[1] - box[4], d > kSegmentIntersectZero)) {
         sum = d * d + sum;
-    } else {
-        d = pos[1] - box[4];
-        if (d > kSegmentIntersectZero) {
-            sum = d * d + sum;
-        }
     }
 
     d = pos[2] - box[2];
-    if (d < kSegmentIntersectZero) {
+    if (d < kSegmentIntersectZero || (d = pos[2] - box[5], d > kSegmentIntersectZero)) {
         sum = d * d + sum;
-    } else {
-        d = pos[2] - box[5];
-        if (d > kSegmentIntersectZero) {
-            sum = d * d + sum;
-        }
     }
 
-    if (sum < radius * radius) {
-        return 1;
+    if (sum >= radius * radius) {
+        return 0;
     }
-    return 0;
+    return 1;
 }
