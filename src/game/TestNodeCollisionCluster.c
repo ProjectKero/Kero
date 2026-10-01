@@ -14,6 +14,7 @@
 #include "game/SharedConstants.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
+#include "game/PlaneOutcode.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -39,22 +40,22 @@ extern const f32 lbl_8029ED74; /* half-width scale factor multiplied against `th
 /* Where the segment `delta` from `start` crosses the horizontal plane
  * {0, ny, 0, d}, if it does so heading into the plane's front face. */
 static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
-    f32 plane[4];
+    Plane plane;
     f32 denom;
     f32 t;
 
-    plane[0] = kSegmentIntersectZero;
-    plane[1] = ny;
-    plane[2] = kSegmentIntersectZero;
-    plane[3] = d;
-    denom = DotVec(delta, (Vec *) plane);
+    plane.normal.x = kSegmentIntersectZero;
+    plane.normal.y = ny;
+    plane.normal.z = kSegmentIntersectZero;
+    plane.d = d;
+    denom = DotVec(delta, &plane.normal);
     if (fabsf(denom) < kSegmentIntersectEpsilon) {
         return 0;
     }
     if (denom > kSegmentIntersectZero) {
         return 0;
     }
-    t = -(plane[3] + DotVec(start, (Vec *) plane)) / denom;
+    t = -(plane.d + DotVec(start, &plane.normal)) / denom;
     if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
         return 0;
     }

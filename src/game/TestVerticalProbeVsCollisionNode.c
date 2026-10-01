@@ -6,6 +6,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/FastSqrt.h"
 #include "game/PsVec.h"
+#include "game/PlaneOutcode.h"
 #include "game/Scene.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
@@ -58,22 +59,22 @@ extern const f32 kSegmentIntersectOne; /* 1.0f - see game/ResolveSweepVsQuadFoot
  * crossing point in `out`. Retail has this inlined in both the box and the
  * capsule cases. */
 static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *posB, f32 *out) {
-    f32 plane[4];
+    Plane plane;
     f32 denom;
     f32 t;
 
-    plane[0] = kSegmentIntersectZero;
-    plane[1] = kSegmentIntersectOne;
-    plane[2] = kSegmentIntersectZero;
-    plane[3] = -top;
-    denom = DotVec(delta, (Vec *) plane);
+    plane.normal.x = kSegmentIntersectZero;
+    plane.normal.y = kSegmentIntersectOne;
+    plane.normal.z = kSegmentIntersectZero;
+    plane.d = -top;
+    denom = DotVec(delta, &plane.normal);
     if (fabsf(denom) < kSegmentIntersectEpsilon) {
         return 0;
     }
     if (denom > kSegmentIntersectZero) {
         return 0;
     }
-    t = -(plane[3] + DotVec(posB, (Vec *) plane)) / denom;
+    t = -(plane.d + DotVec(posB, &plane.normal)) / denom;
     if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
         return 0;
     }
