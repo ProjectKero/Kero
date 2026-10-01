@@ -20,6 +20,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
+#include "game/fabsf.h"
 #include "game/ActorGroundFrame.h"
 #include "game/AdvanceTrackCursor.h"
 
@@ -459,7 +460,14 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 f32 nudge[3];
                 u8 *marker;
 
-                dot = *(f32 *) (obj + 0xf8) * *(f32 *) (self + 0x5c) + *(f32 *) (obj + 0x100) * *(f32 *) (self + 0x64);
+                {
+                    Vec *tangent = (Vec *) (self + 0x5c);
+
+                    if (fabsf(*(f32 *) (self + 0x60)) > lbl_8029CB70) {
+                        tangent = (Vec *) (self + 0x50);
+                    }
+                    dot = DotVec((Vec *) (obj + 0xf8), tangent);
+                }
                 if (dot < lbl_8029CAD4) {
                     nudge[0] = *(f32 *) (obj + 0xf8);
                     nudge[1] = lbl_8029CAD4;
