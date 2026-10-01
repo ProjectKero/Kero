@@ -214,7 +214,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 81.47% (fuzzy)
+ * @note Match: 83.19% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -401,12 +401,9 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 if (c3 != NULL) c3->flags |= 0x20000000 | 0x40;
                 c4->flags |= 0x20000000 | 0x40;
             }
+            /* The fifth child is flagged for every slot, the current one too. */
             c5 = M2C_FIELD(var_r3, Actor **, 0x14);
-            if (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) {
-                c5->flags &= ~(0x20000000 | 0x40);
-            } else {
-                c5->flags |= 0x20000000 | 0x40;
-            }
+            c5->flags |= 0x20000000 | 0x40;
             var_r4 += 1;
             var_r3 = (u8 *) var_r3 + 0xA0;
         }
