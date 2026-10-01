@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -38,7 +39,7 @@ extern const f32 kDegToRadAngle0x80;
  * the exact retail schedule can't be forced from source. Logic/values
  * fully correct (all 46 target instructions present in matching order).
  */
-void fn_80058320(register s32 a, register f32 b, register f32 c, register f32 d, register f32 e) {
+void fn_80058320(register Actor *a, register f32 b, register f32 c, register f32 d, register f32 e) {
     register f32 angle, y, coefLo, tmp, dirA, dirB, magSq;
     register const f32 *pCoef = &kRsqrtNRCoeffs;
     register u8 *mgr, *entry, *ring;

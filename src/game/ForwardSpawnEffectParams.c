@@ -17,5 +17,5 @@
  */
 void OpForwardSpawnEffectParams(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    fn_80058320(*(s32 *) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
+    fn_80058320(*(Actor **) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
 }
