@@ -32,11 +32,7 @@
 #include "game/sweep_data/DrawSmallFrame.h"
 #include "game/sweep_data/fn_8006CA88.h"
 #include "game/sweep_data/fn_8006CAF4.h"
-#include "game/sweep_data/fn_80070068.h"
-#include "game/sweep_data/fn_80070340.h"
-#include "game/sweep_data/fn_80070740.h"
-#include "game/sweep_data/fn_80070978.h"
-#include "game/sweep_data/fn_80070D68.h"
+#include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
 #include "game/sweep_data/fn_80071E98.h"
 #include "game/sweep_data/fn_80076B50.h"
@@ -461,7 +457,7 @@ TexturedRect g_iconFrameRects[0x3] = {
 /* TexturedRect[2]: disasm at 0x8006C97C-0x8006C9A4 selects between entry 0 and
  * entry 1 (offset 0 or 0x20) via a boolean flag byte, then passes the
  * selected entry to DrawQuadOffsetXY - same flag-selects-template idiom as
- * this file's lbl_8016C4D8.
+ * this file's g_resultsRects.
  */
 TexturedRect g_frameIconsWhenSet[2] = {
     { 1, 1, 87, 23, 32, 10304, 2784, 11712 },
@@ -472,7 +468,7 @@ TexturedRect g_frameIconsWhenSet[2] = {
 /* TexturedRect[2]: disasm at 0x8006C880-0x8006C8AC selects between entry 0 and
  * entry 1 (offset 0 or 0x20) via a boolean flag byte, then passes the
  * selected entry to DrawQuadOffsetXY - same flag-selects-template idiom as
- * this file's lbl_8016C4D8.
+ * this file's g_resultsRects.
  */
 TexturedRect g_frameIconsUnlessOne[2] = {
     { 1, 1, 87, 23, 32, 13376, 2784, 14784 },
@@ -788,11 +784,11 @@ struct {
 } g_resultsPhaseHandlers = {
     (void*)((u8*)fn_80071020),
     (void*)((u8*)fn_80070E3C),
-    (void*)((u8*)fn_80070D68),
-    (void*)((u8*)fn_80070978),
-    (void*)((u8*)fn_80070740),
-    (void*)((u8*)fn_80070340),
-    (void*)((u8*)fn_80070068),
+    (void*)((u8*)UpdateResultsFadeOutPhase),
+    (void*)((u8*)UpdateResultsDigitRevealPhase),
+    (void*)((u8*)UpdateResultsDigitRollPhase),
+    (void*)((u8*)UpdateResultsTallyPhase),
+    (void*)((u8*)UpdateResultsPopupPhase),
     (void*)((u8*)fn_8006FFB4)
 };
 
@@ -814,11 +810,11 @@ u8 g_characterModelParts[0x4C] = {
 
 /* TexturedRect[0x13]: REAL, independently confirmed via already-decompiled
  * project source - game/fn_8006F5A4.c declares
- * `extern u8 lbl_8016C4D8[0x130];` and passes `lbl_8016C4D8 + 0x50` (entry
+ * `extern u8 g_resultsRects[0x130];` and passes `g_resultsRects + 0x50` (entry
  * 5) directly to DrawQuad; disasm at 0x8006EFF4-0x8006F008 additionally
  * confirms entries 3 and 4 (offsets 0x30/0x40) feed DrawQuadOffsetY.
  */
-TexturedRect lbl_8016C4D8[0x13] = {
+TexturedRect g_resultsRects[0x13] = {
     { 70, 40, 570, 80, 0, 9557, 16000, 11264 },
     { 409, 382, 601, 438, 4096, 11264, 10240, 13653 },
     { 494, 401, 510, 421, 10240, 11264, 10752, 12117 },

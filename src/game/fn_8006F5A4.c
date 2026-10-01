@@ -55,7 +55,7 @@ s32 fn_8006F5A4(void *arg0, s32 arg1) {
         SetVtxAttr(0, 9, 1, 1, 3, 0);
         SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
         FlushChannelState();
-        DrawQuad(&lbl_8016C4D8[5], 1);
+        DrawQuad(&g_resultsRects[5], 1);
         break;
     }
     return 0;

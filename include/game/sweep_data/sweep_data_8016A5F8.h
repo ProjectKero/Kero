@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
 
-extern TexturedRect lbl_8016C4D8[];
+extern TexturedRect g_resultsRects[];
 
 #endif /* _GAME_SWEEP_DATA_SWEEP_DATA_8016A5F8 */

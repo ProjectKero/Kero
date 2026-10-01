@@ -1251,6 +1251,9 @@ game/fn_8006E440.c:
 game/StoreFontAtlasFieldGlobal.c:
 	.text       start:0x8006E8FC end:0x8006E930
 
+game/DrawResultsPromptPopup.c:
+	.text       start:0x8006EF64 end:0x8006F0D4
+
 game/fn_8006F5A4.c:
 	.text       start:0x8006F550 end:0x8006F650
 
@@ -1285,6 +1288,9 @@ game/ShiftAndStoreHistoryByte.c:
 
 game/sweep/sweep_8006FFB4.c:
 	.text       start:0x8006FFB4 end:0x80070068
+
+game/ResultsPhases.c:
+	.text       start:0x80070068 end:0x80070E3C
 
 game/sweep/sweep_80070E3C.c:
 	.text       start:0x80070E3C end:0x80070E44

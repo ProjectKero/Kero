@@ -1433,6 +1433,8 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_8016C628.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/SetResultsMessageText.c"),
             Object(Matching, "game/ShiftAndStoreHistoryByte.c"),
+            Object(NonMatching, "game/DrawResultsPromptPopup.c"),  # DrawResultsPromptPopup (0x8006EF64, size 0x170): the results prompt popup's draw hook. First decompile.
+            Object(NonMatching, "game/ResultsPhases.c"),  # 0x80070068-0x80070E3C: the results screen's five substate handlers (prompt popup, score tally, digit roll, digit reveal, fade out). First decompile.
             Object(Matching, "game/sweep/sweep_80070E3C.c"),
             Object(NonMatching, "game/SpawnCharacterActor.c"),  # fn_80070E44: first-time decompile of a previously fully-unclaimed 0x1DC-byte gap. Spawns the up-to-3-part costume/trophy actor group for a rank/costume-kind index (lbl_8016C48C part-id rows -> lbl_80167648 template rows -> fn_800ABFE0), registers each part into the results context blob's (lbl_8029C0D8) own growing per-slot record array, and returns the group's first part. 98.91% - one real register-allocation tie left on the loop-top part-id load. See file's own comment.
             Object(NonMatching, "game/sweep/sweep_8006FFB4.c"),
