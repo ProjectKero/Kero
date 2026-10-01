@@ -157,7 +157,7 @@ extern const f32 lbl_8029CB74;
 #include "game/fn_800B7328.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_8003E43C.h"
-extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 threshold);
+#include "game/TestPointVsCollisionNode.h"
 
 
 #include "game/UnitAxes.h"
