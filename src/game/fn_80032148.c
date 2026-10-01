@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_80032148.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/Scene.h"
 
 /**
@@ -8,7 +8,7 @@
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * No-op if `a->0` (a CollisionNode*) is NULL. Otherwise stores `b`/`c`
+ * No-op if `a->0` (a Actor*) is NULL. Otherwise stores `b`/`c`
  * into `a`'s own +0x74 extraData substruct's own +0x10/+0x14 float
  * fields, clears its own +0x18/+0x1a/+0x1c/+0x1e u16 fields, then
  * looks up the node's shape record - if that record's unkD byte is
@@ -20,7 +20,7 @@
  */
 void fn_80032148(s32 a, f32 b, f32 c) {
     u8 *ctx = (u8 *) a;
-    CollisionNode *node = *(CollisionNode **) ctx;
+    Actor *node = *(Actor **) ctx;
 
     if (node != NULL) {
         u8 *extraData = *(void **) (ctx + 0x74);

@@ -15,7 +15,7 @@
  * releases the node's tree when it agrees; statuses 2 and 3 count `elapsed`
  * up to `limit`, then call `onLimit` and go idle (2), or go to status 1 (3).
  */
-void UpdateFollowMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
+void UpdateFollowMotion(Actor *node, MotionNodeState *state, f32 dt) {
     MotionFollow *follow = &state->u.follow;
 
     if (node->parent != NULL) {

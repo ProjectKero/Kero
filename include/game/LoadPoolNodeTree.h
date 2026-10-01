@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/StreamBuffer.h"
 
 /* PoolNodeInitRecord::flags bit: the node is a branch (its treeState becomes
@@ -19,14 +19,14 @@
 typedef struct PoolNodeInitRecord {
     /* +0x00 */ u16 shapeIndex : 12; /* shape-table index, before the loaded-course bias */
     /* +0x00 */ u16 depth : 4;
-    /* +0x02 */ u16 flags;           /* CollisionNode::flags, plus POOL_NODE_INIT_BRANCH */
-    /* +0x04 */ s16 eventIndex;      /* CollisionNode::eventIndex; negative for none */
+    /* +0x02 */ u16 flags;           /* Actor::flags, plus POOL_NODE_INIT_BRANCH */
+    /* +0x04 */ s16 eventIndex;      /* Actor::eventIndex; negative for none */
     /* +0x06 */ u16 renderSlot;      /* 1-based g_renderSlotHandleTable slot, 0 for none */
     /* +0x08 */ Vec pos;
     /* +0x14 */ Vec basis[3];        /* orientation basis rows */
     /* +0x38 */ Vec scale;
 } PoolNodeInitRecord; /* size 0x44 */
 
-CollisionNode *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias);
+Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias);
 
 #endif

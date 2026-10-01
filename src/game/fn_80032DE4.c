@@ -55,7 +55,7 @@ typedef struct EntryWalkTimer {
     u16 flags2;               /* +0x46, bit0: paused, bit1: loop */
 } EntryWalkTimer;
 
-void fn_80032DE4(CollisionNode *arg0, MotionNodeState *arg1, f32 farg0) {
+void fn_80032DE4(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     EntryWalkTimer *ctx = (EntryWalkTimer *) ((u8 *) arg1 + 0x10);
     u8 index;
 

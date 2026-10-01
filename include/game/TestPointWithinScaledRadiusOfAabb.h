@@ -3,10 +3,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /* Whether the node's position, taken through `toLocal`, is within the node's
  * scaled shape radius of the box `box` (its minimum, then its maximum). */
-s32 TestPointWithinScaledRadiusOfAabb(CollisionNode *node, Vec *box, Mtx44 toLocal);
+s32 TestPointWithinScaledRadiusOfAabb(Actor *node, Vec *box, Mtx44 toLocal);
 
 #endif

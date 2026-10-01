@@ -58,12 +58,12 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
     {
         Vec sp3C;
         Vec sp30;
-        CollisionNode *swept;
+        Actor *swept;
 
         AddVec(&sp30, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
         AddVec(&sp3C, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-        if (FindNodeHitBySweep((CollisionNode *) arg0, &swept, &sp3C, &sp30, *(f32 *) (obj + 0x80)) != 0) {
+        if (FindNodeHitBySweep((Actor *) arg0, &swept, &sp3C, &sp30, *(f32 *) (obj + 0x80)) != 0) {
             switch (*(u8 *) ((u8 *) swept + 0x16)) {
             case 12: {
                 s32 r = fn_8003E43C((Actor *) swept, self, &pos);

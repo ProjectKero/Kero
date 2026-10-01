@@ -3,7 +3,7 @@
 #include "game/PlaneOutcode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/AlignedMtx44.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/TestAabbAgainstFrustum.h"
 
 
@@ -39,7 +39,7 @@ extern CullPlane lbl_8024FDA0[6];
  * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
  * produces.
  */
-s32 TestAabbAgainstFrustum(CollisionNode *a, Vec *b) {
+s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
     AlignedMtx44 mtx;
     f32 pts[8][3];
     s32 i;

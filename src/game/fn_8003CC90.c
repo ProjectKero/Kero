@@ -38,7 +38,7 @@ void fn_8003CC90(Actor *owner, s32 index, void *params) {
     pool = AllocTask(p->taskCount, NULL, fn_8003D300, 0, 0x80);
     if (pool != NULL) {
         ((RibbonPool **) ((u8 *) owner + 0x68))[index] = pool;
-        pool->bounds = (CollisionNode *) owner;
+        pool->bounds = (Actor *) owner;
         pool->unk18 = 0;
         pool->unk34 = p->unk4;
         pool->unk40 = p->unk8;

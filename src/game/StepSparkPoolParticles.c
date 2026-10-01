@@ -21,7 +21,7 @@ s32 StepSparkPoolParticles(void *task, f32 dt) {
     f32 zero;
     SparkParticle *p;
     s32 i;
-    CollisionNode *bounds = pool->bounds;
+    Actor *bounds = pool->bounds;
 
     zero = lbl_8029D858;
     p = pool->particles;

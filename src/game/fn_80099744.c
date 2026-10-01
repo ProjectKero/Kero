@@ -3,7 +3,6 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
-#include "game/CollisionNode.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/TransformPoint.h"
@@ -19,7 +18,7 @@
  * minZ <= z < maxZ (y is ignored). 0 while the level's flags word has bit
  * 0x20 or 0x800 set.
  */
-BOOL fn_80099744(CollisionNode *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 maxZ, Actor *target) {
+BOOL fn_80099744(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 maxZ, Actor *target) {
     AlignedMtx44 toLocal;
     Vec local;
     BOOL inside;

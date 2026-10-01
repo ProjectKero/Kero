@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-s32 BuildAndFlushRenderSlotChildren(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx);
+s32 BuildAndFlushRenderSlotChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx);
 
 #endif

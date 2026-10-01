@@ -35,7 +35,7 @@
 
 /* The rows of a matrix that maps to a node's frame, the way TransformPoint
  * reads them: its basis rows, then its position. */
-static inline void BuildNodeFrame(f32 m[16], CollisionNode *node) {
+static inline void BuildNodeFrame(f32 m[16], Actor *node) {
     m[0] = node->basisRow0.x;
     m[1] = node->basisRow0.y;
     m[2] = node->basisRow0.z;
@@ -80,7 +80,7 @@ static inline void BuildNodeFrame(f32 m[16], CollisionNode *node) {
  * and the frame matrices of kinds 9 and 11, which share one helper where
  * retail has two copies. Its jump table is this unit's own .data.
  */
-void UpdateMotionNode(Scene *scene, CollisionNode *node) {
+void UpdateMotionNode(Scene *scene, Actor *node) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
 
     switch (state->kind) {
@@ -89,7 +89,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     case 0: {
         f32 dt = scene->frameDt;
-        CollisionNode *target = (CollisionNode *) state->target;
+        Actor *target = (Actor *) state->target;
 
         if (target != NULL) {
             u32 tick;
@@ -188,7 +188,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
     }
     case 4: {
         f32 dt = scene->frameDt;
-        CollisionNode *parent = node->parent;
+        Actor *parent = node->parent;
 
         if (parent != NULL) {
             RenderSlotExtraData *slot = (RenderSlotExtraData *) parent->extraData;
@@ -202,7 +202,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
                     state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * (f32) turns;
                 }
                 state->u.sway.offset = state->u.sway.amplitude * SinPoly(state->u.sway.phase);
-                if (parent->unk17 == 6) {
+                if (parent->subtype == 6) {
                     slot->verticalOffset = state->u.sway.offset;
                 } else {
                     slot->verticalOffset = state->u.sway.offset + state->u.sway.base;
@@ -276,7 +276,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
 
             RotatePoint(direction, direction, mtx);
         } else {
-            CollisionNode *parent = node->parent;
+            Actor *parent = node->parent;
 
             if (parent != NULL) {
                 TransformAndNormalizeVectors(mtx, &parent->basisRow0, &parent->basisRow0, 3);
@@ -286,7 +286,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     }
     case 8: {
-        CollisionNode *target = (CollisionNode *) state->target;
+        Actor *target = (Actor *) state->target;
 
         if (target != NULL && node->parent != NULL) {
             Vec corners[3];
@@ -304,7 +304,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     }
     case 9: {
-        CollisionNode *target = (CollisionNode *) state->target;
+        Actor *target = (Actor *) state->target;
 
         if (target != NULL && node->parent != NULL) {
             f32 frame[16];
@@ -315,7 +315,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         break;
     }
     case 11: {
-        CollisionNode *target = (CollisionNode *) state->target;
+        Actor *target = (Actor *) state->target;
 
         if (target != NULL && node->parent != NULL) {
             f32 frame[16];
@@ -344,7 +344,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
     }
     case 14: {
         f32 dt = scene->frameDt;
-        CollisionNode *target = (CollisionNode *) state->target;
+        Actor *target = (Actor *) state->target;
 
         if (target != NULL) {
             f32 frame;

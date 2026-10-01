@@ -52,7 +52,7 @@ void fn_80010C58(Actor *actor, Vec *pos) {
     hasGround = 0;
     extra = (RenderSlotExtraData *) actor->extraData;
     probe.pos = *pos;
-    probe.node = (CollisionNode *) actor;
+    probe.node = (Actor *) actor;
     posY = pos->y;
     if (g_scene->field0x1C != NULL && FindNearestNodeAndStoreResult(g_scene->field0x1C, &probe.pos, &groundY) != 0 &&
         fabsf(posY - groundY) < lbl_8029CA88) {

@@ -4,7 +4,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/Atan2Poly.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/FloatEpsilon.h"
 #include "game/RenderSlotExtraData.h"
@@ -35,7 +35,7 @@ extern const f32 lbl_8029CA8C;
  * becomes its walkRequest (0 with the stick centred), which is
  * what walks the world hub's player (fn_80047FB8).
  */
-void SteerActorWithStick(CollisionNode *node, s32 stickX, s32 stickY, SceneView *view) {
+void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     Vec stick;
     AlignedMtx44 mtx;
     f32 deflection;

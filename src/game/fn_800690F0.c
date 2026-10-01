@@ -37,7 +37,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * pointer plus a copy of it (`mr r5,r4; addi r5,r5,0x10`) where this
  * compile computes both from the data pointer.
  */
-void fn_800690F0(SceneView *view, CollisionNode *node, ParticleItem *item) {
+void fn_800690F0(SceneView *view, Actor *node, ParticleItem *item) {
     RingEffectData *data = &lbl_8016BC58;
     AlignedMtx44 mtx;
     f32 age;

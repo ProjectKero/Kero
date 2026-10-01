@@ -54,7 +54,7 @@ Actor *fn_8004F478(Actor *a, Actor *b, Actor *c, f32 d) {
     extraData = (u8 *) b->extraData;
     InitCtxSubtypeAndAllocExtraData(c, 0x16);
 
-    c->next = b;
+    c->parent = b;
 
     *(u8 *) (extraData + 0x20) = 0;
     *(u16 *) (extraData + 0x22) = 0;

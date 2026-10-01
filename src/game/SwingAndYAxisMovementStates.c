@@ -436,7 +436,7 @@ tail:
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
 
-        if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+        if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
             u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
             switch (kind) {
@@ -721,7 +721,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
 
-        if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+        if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
             u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
             switch (kind) {
@@ -974,7 +974,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st2 + 0x20);
                 vecB[2] = *(f32 *) (st2 + 0x24);
 
-                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st2 + 0x8), (Vec *) (st2 + 0x1c), (Vec *) (st2 + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st2 + 0x8), (Vec *) (st2 + 0x1c), (Vec *) (st2 + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                     u8 kind = *(u8 *) ((u8 *) *(void **) (st2 + 0x8) + 0x16);
 
                     switch (kind) {
@@ -1385,7 +1385,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
 
-                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                     u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
                     switch (kind) {

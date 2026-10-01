@@ -3,12 +3,12 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/DrawModelNodes.h"
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 
-void FlushRenderSlotItems(SceneView *view, CollisionNode *node, CollisionNode *child, ShapeRecord *from,
+void FlushRenderSlotItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                           ShapeRecord *to, MorphShapeData *morph, Vec *corners, f32 depth);
 
 #endif

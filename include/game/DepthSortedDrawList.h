@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /* Draws queued with a depth, kept in a binary tree (nearer-or-equal depths
  * to the left) built in place over the list's entry array. */
@@ -11,7 +11,7 @@ typedef struct DepthSortedDraw {
     struct DepthSortedDraw *nearer;  /* 0x00: depth <= this one */
     struct DepthSortedDraw *farther; /* 0x04 */
     f32 depth;
-    CollisionNode *owner;
+    Actor *owner;
     void *item;
     void *vertices; /* the primitive's blended vertex buffer, or NULL */
 } DepthSortedDraw;
@@ -33,7 +33,7 @@ typedef struct DrawItemHeader {
     u16 kind; /* +0x0C */
 } DrawItemHeader;
 
-/* One of a particle node's items (CollisionNode.particleItems). */
+/* One of a particle node's items (Actor.particleItems). */
 typedef struct ParticleItem {
     u8 unk00[0xC];
     u16 kind;      /* +0x0C: lbl_8024FC50 index, as DrawItemHeader.kind */
@@ -54,13 +54,13 @@ typedef struct ParticleItem {
 
 /* Per-render-kind draw handlers, indexed by (render kind * 2 + item
  * flag bit 3); see DrawDepthSortedDraws. */
-typedef void (*NodeItemDrawFn)(CollisionNode *node, void *item);
-typedef void (*NodeHandleDrawFn)(CollisionNode *node, void *item, void *vertices);
+typedef void (*NodeItemDrawFn)(Actor *node, void *item);
+typedef void (*NodeHandleDrawFn)(Actor *node, void *item, void *vertices);
 typedef void (*ExtraDrawFn)(void *extra, void *item, void *vertices);
 
 /* Per-item-kind draw handlers for the items of a particle node (tree
  * state 5), indexed by DrawItemHeader.kind. */
-typedef void (*ParticleItemDrawFn)(struct SceneView *view, CollisionNode *node, void *item);
+typedef void (*ParticleItemDrawFn)(struct SceneView *view, Actor *node, void *item);
 
 extern NodeItemDrawFn lbl_8024FBD0[32];
 extern ParticleItemDrawFn lbl_8024FC50[20];

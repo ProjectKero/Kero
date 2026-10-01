@@ -3,22 +3,22 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/fn_80140120.h"
 
 extern const f32 kMtxColumnZero;     /* 0.0f */
 extern const f32 kMtxHomogeneousOne; /* 1.0f */
 
-/* Builds a CollisionNode's own local-to-world (forward) transform Mtx44 -
+/* Builds a Actor's own local-to-world (forward) transform Mtx44 -
  * see game/BuildNodeWorldToLocalMtx.c's doc comment. */
 void BuildNodeLocalToWorldMtx(void *outMtx, void *node);
 
 /* BuildNodeLocalToWorldMtx with the node's first basis row negated. */
-void BuildNodeMirroredLocalToWorldMtx(void *outMtx, CollisionNode *node);
+void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node);
 
 /* The bodies of the two builders above, which the model draw functions
  * (game/DrawModelNodes.c) have inlined. */
-static inline void NodeLocalToWorldMtx(Mtx44 m, CollisionNode *node) {
+static inline void NodeLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[0][0] = node->basisRow0.x;
     m[0][1] = node->basisRow0.y;
     m[0][2] = node->basisRow0.z;
@@ -41,7 +41,7 @@ static inline void NodeLocalToWorldMtx(Mtx44 m, CollisionNode *node) {
     }
 }
 
-static inline void NodeMirroredLocalToWorldMtx(Mtx44 m, CollisionNode *node) {
+static inline void NodeMirroredLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[0][0] = -node->basisRow0.x;
     m[0][1] = -node->basisRow0.y;
     m[0][2] = -node->basisRow0.z;

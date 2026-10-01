@@ -34,7 +34,7 @@ Actor *SpawnSfxEmitterActor(s32 arg0, void *arg1, f32 farg0) {
         return NULL;
     }
 
-    node = (Actor *) actor->next;
+    node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
     marker->unk0 = (s32) (lbl_8029F140 * farg0);
 

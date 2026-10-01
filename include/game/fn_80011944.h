@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-s32 fn_80011944(void *actor, void *obj, f32 *heightOut, CollisionNode **hitOut);
+s32 fn_80011944(void *actor, void *obj, f32 *heightOut, Actor **hitOut);
 
 /* The hit position fn_80011944 found when it returns 5. */
 extern Vec *lbl_8029C088;

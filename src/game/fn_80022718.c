@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/fn_80022718.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
 
 
 typedef void (*CollisionNodeCallback)(void *scene, void *node);
 
-/* Indexed by CollisionNode::treeState (0-12; retail's own table is
+/* Indexed by Actor::treeState (0-12; retail's own table is
  * only sized for that range - treeState==13 falls into this same
  * dispatch path per jumptable_801665DC but would read 1 past the
  * table's own end, an existing retail quirk transcribed as-is, not
@@ -64,11 +64,11 @@ extern const CollisionNodeCallback lbl_801665A8[13]; /* owned by this TU's real 
  * dispatchCallback;` inside a `do {} while` loop, with `type` an `s32`
  * (the `treeState == 2` re-checks are signed compares).
  *
- * Bit flags 0x200 and 0x01000000 are not yet in game/CollisionNode.h's
+ * Bit flags 0x200 and 0x01000000 are not yet in game/Actor.h's
  * own confirmed-flags list - kept as raw hex pending a confirming
  * caller elsewhere.
  */
-void fn_80022718(Scene *scene, CollisionNode *node) {
+void fn_80022718(Scene *scene, Actor *node) {
     do {
         s32 type = node->treeState;
 
@@ -101,7 +101,7 @@ void fn_80022718(Scene *scene, CollisionNode *node) {
         }
 
     dispatchCallback:
-        if (node->unk17 == 0xff) {
+        if (node->subtype == 0xff) {
             goto afterCallback;
         }
 

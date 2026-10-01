@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
@@ -25,10 +25,10 @@
  * pos[1], gives the node the result came from to `hitOut` (if not NULL) and
  * returns the kind of surface found.
  */
-s32 fn_80011624(void *actor, void *obj, f32 *pos, CollisionNode **hitOut) {
+s32 fn_80011624(void *actor, void *obj, f32 *pos, Actor **hitOut) {
     s32 code;
-    CollisionNode *node;
-    CollisionNode *hit;
+    Actor *node;
+    Actor *hit;
     GroundProbe probe;
     f32 best;
     f32 out[3];

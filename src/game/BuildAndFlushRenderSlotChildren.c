@@ -12,7 +12,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/DrawModelNodes.h"
 #include <float.h>
@@ -22,7 +22,7 @@
 typedef struct MorphChildSlots {
     u8 unk00[0x90];
     struct {
-        CollisionNode *node;
+        Actor *node;
         u8 unk04[0xC];
     } children[3]; /* +0x90 */
 } MorphChildSlots;
@@ -48,11 +48,11 @@ static inline void SetViewNodeMtx(SceneView *view, AlignedMtx44 *model, AlignedM
  * refit it. The depth passed to the draws is the view-space depth of the
  * box centre.
  */
-s32 BuildAndFlushRenderSlotChildren(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
+s32 BuildAndFlushRenderSlotChildren(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44Ptr parentMtx) {
     MorphChildSlots *slots = node->extraData;
-    CollisionNode *child1 = slots->children[0].node;
-    CollisionNode *child2 = slots->children[1].node;
-    CollisionNode *child3 = slots->children[2].node;
+    Actor *child1 = slots->children[0].node;
+    Actor *child2 = slots->children[1].node;
+    Actor *child3 = slots->children[2].node;
     MorphShapeData *morph1 = child1->extraData;
     MorphShapeData *morph2 = child2->extraData;
     MorphShapeData *morph3 = child3->extraData;

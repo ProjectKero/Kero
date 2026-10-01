@@ -5,7 +5,6 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
-#include "game/CollisionNode.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RenderSlotExtraData.h"
@@ -113,7 +112,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
  * RENDER_SLOT_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
  * rewinds the slot's skinned-vertex cursor for SkinShapePrimitive.
  */
-void PoseRenderSlotSkeleton(CollisionNode *node, BOOL skipRootAdjust) {
+void PoseRenderSlotSkeleton(Actor *node, BOOL skipRootAdjust) {
     RenderSlotExtraData *slot = node->extraData;
     AnimSkeleton *skeleton = slot->skeleton;
     s32 anim = slot->animIndex & 0x7FFF;

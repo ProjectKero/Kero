@@ -73,7 +73,7 @@ s32 fn_8002299C(Scene *scene, Actor *actor) {
             }
         }
     }
-    for (sibling = (Actor *) actor->next; sibling != NULL; sibling = (Actor *) sibling->next) {
+    for (sibling = actor->parent; sibling != NULL; sibling = sibling->parent) {
         if (sibling->type == 2) {
             if ((void *) sibling != scene->poolNodeListHead) {
                 sibling->flags |= 0x01000000;

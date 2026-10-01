@@ -35,7 +35,7 @@ Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
  */
 s32 StepParticleTask(void *arg0, f32 dt) {
     ParticleTask *task = (ParticleTask *) arg0;
-    register CollisionNode *bounds;
+    register Actor *bounds;
     f32 zero;
     f32 pull;
     register f32 minXY;
@@ -145,7 +145,7 @@ s32 StepParticleTask(void *arg0, f32 dt) {
     }
 
     {
-        register CollisionNode *out = task->bounds;
+        register Actor *out = task->bounds;
 
         if (out != NULL) {
             asm {

@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include <math.h>
 #include "game/FastSqrt.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Scene.h"
 #include "game/SweepQueryContext.h"
@@ -74,7 +74,7 @@
  * register numbering of the temporaries.
  */
 s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
-    CollisionNode *nodeSelf = (CollisionNode *) self;
+    Actor *nodeSelf = (Actor *) self;
     SweepQueryContext *ctx = (SweepQueryContext *) other;
     f32 otherY = ctx->srcPoints[1].y;
     f32 selfY = nodeSelf->pos.y;
@@ -103,7 +103,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
 
         if (overlap < lbl_8029ED80) {
             ctx->srcPoints[1].y = freshOtherY + overlap;
-            SubVec(&ctx->delta0, &ctx->srcPoints[1], &((CollisionNode *) ctx->self)->pos);
+            SubVec(&ctx->delta0, &ctx->srcPoints[1], &((Actor *) ctx->self)->pos);
             return 0;
         }
     }

@@ -6,14 +6,14 @@
 #include <dolphin/gx/GXStruct.h>
 
 struct Actor;
-struct CollisionNode;
+struct Actor;
 
 /* Actor.extraData set up by fn_8008C890: a list of actors and the time
  * (in some unit, one byte each) each one is shown for. Only the fields that
  * function touches are named. */
 typedef struct ActorTimedSequenceExtraData {
     u8 pad00[0x1C];
-    struct CollisionNode *parent; /* 0x1C: what the sequence is placed relative to */
+    struct Actor *parent; /* 0x1C: what the sequence is placed relative to */
     u8 count;                     /* 0x20: entries in use */
     u8 pad21[3];
     struct Actor *items[8];       /* 0x24 */

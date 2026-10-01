@@ -531,7 +531,7 @@ void ExitResultsState(void) {
 }
 
 #include "game/SpawnCharacterActor.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
@@ -641,7 +641,7 @@ void InitResultsState(void) {
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         CourseTemplateEntry *tmpl = &g_resolvedCourseHandle.templates[i];
-        CollisionNode *rec = SpawnCharacterActor(tmpl->kind);
+        Actor *rec = SpawnCharacterActor(tmpl->kind);
 
         if (rec != NULL) {
             Mtx44 rotMtx;

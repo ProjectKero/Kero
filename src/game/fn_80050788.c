@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include "game/AllocActor.h"
 #include "game/AllocTask.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/SparkleNodePools.h"
 #include "game/fn_8004F704.h"
@@ -50,8 +50,8 @@ extern const f32 lbl_8029D8F0;
  * in the register that already holds the zero stored to its flags, where this
  * compile loads a second zero (one instruction more).
  */
-CollisionNode *fn_80050788(void) {
-    CollisionNode *node = (CollisionNode *) AllocActor(5, 0, -1);
+Actor *fn_80050788(void) {
+    Actor *node = (Actor *) AllocActor(5, 0, -1);
     SparkleLightPool *light;
     SparkleGlowPool *glow;
     f32 (*particle)[0x50 / 4];

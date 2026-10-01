@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 #include "game/DrawEngineFlush.h"
 #include "game/Message.h"
 #include "game/QuadBatchExtraData.h"
@@ -20,7 +19,7 @@
  * 64 quads as 6 vertices each: three corners with the front normal, then the
  * same corners in the other winding with the back normal.
  */
-void fn_8004A6A4(CollisionNode *node, void *item) {
+void fn_8004A6A4(Actor *node, void *item) {
     QuadBatchExtraData *extra = (QuadBatchExtraData *) ((Actor *) node)->extraData;
     QuadBatch *batch = &extra->batch;
     QuadBatchBlock *quad;

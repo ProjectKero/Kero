@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/CurveKey.h"
 #include "game/DrawItemListSetup.h"
 #include "game/ShapeRecord.h"
@@ -39,7 +39,7 @@ typedef struct MotionFade {
     void (*prevDraw)(void *, void *); /* 0x14: the target's own draw callback before the fade replaced it */
     f32 amount;      /* 0x18: the eased progress */
     f32 remaining;   /* 0x1C: amount, or 1 - amount for mode 2 */
-    CollisionNode *target; /* 0x20 */
+    Actor *target; /* 0x20 */
     void (*onDone)(void *); /* 0x24: called with this block */
 } MotionFade;
 
@@ -88,8 +88,8 @@ typedef struct MotionFollow {
     u8 pad01[3];
     f32 elapsed;     /* 0x04 */
     f32 limit;       /* 0x08 */
-    void (*onLimit)(CollisionNode *, void *); /* 0x0C: called when the limit is reached */
-    s32 (*canFinish)(CollisionNode *, void *); /* 0x10: status 1 releases the node when this returns nonzero */
+    void (*onLimit)(Actor *, void *); /* 0x0C: called when the limit is reached */
+    s32 (*canFinish)(Actor *, void *); /* 0x10: status 1 releases the node when this returns nonzero */
     u8 pad14[4];
     Vec offset;      /* 0x18: from the parent's position */
 } MotionFollow;
@@ -98,7 +98,7 @@ typedef struct MotionFollow {
  * motion drives, which kind of motion it is, and that kind's own data.
  * Every kind but the first few runs on the shared timer (time/duration). */
 typedef struct MotionNodeState {
-    void *target;    /* 0x00: the CollisionNode it moves, MOTION_TARGET_VIEW, or a LocalMotionTarget */
+    void *target;    /* 0x00: the Actor it moves, MOTION_TARGET_VIEW, or a LocalMotionTarget */
     u8 kind;         /* 0x04: 0 tracks, 3 field of view, 4 sway, 5 slide, 6 turn, 8 snap to a
                       * triangle, 9/11 place from the parent, 14 curve, 19 next entry, 22 spin,
                       * 27 fade, 30 texture rotation; the rest go to their own updaters */
@@ -196,22 +196,22 @@ typedef struct MotionNodeState {
 
 /* Sets up a texture-matrix rotation (kind 30) on `state`: the texture `node`'s shape
  * uses, its item `entry`, turning at `degreesPerSecond`. */
-void InitUvRotateMotion(MotionNodeState *state, CollisionNode *node, s32 entry, f32 degreesPerSecond);
+void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond);
 
 /* The out-of-line copy of the timed motions' shared timer step; see MotionProgress.h. */
 f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt);
 
 /* The updaters of the kinds UpdateMotionNode forwards. */
-void UpdateTransitionMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void UpdateScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void UpdateFrameSequenceMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_80032DE4(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_80032CA0(CollisionNode *node, MotionNodeState *state, f32 dt);
-void fn_80032AC0(CollisionNode *node, MotionNodeState *state, f32 dt);
-void UpdateMatrixSpinMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void UpdateTreeScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void UpdateFadeMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void UpdateFollowMotion(CollisionNode *node, MotionNodeState *state, f32 dt);
-void InvokeOptionalFieldCallback(CollisionNode *node, MotionNodeState *state);
+void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt);
+void fn_80032DE4(Actor *node, MotionNodeState *state, f32 dt);
+void fn_80032CA0(Actor *node, MotionNodeState *state, f32 dt);
+void fn_80032AC0(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt);
+void UpdateFollowMotion(Actor *node, MotionNodeState *state, f32 dt);
+void InvokeOptionalFieldCallback(Actor *node, MotionNodeState *state);
 
 #endif

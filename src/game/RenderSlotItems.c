@@ -25,7 +25,7 @@
  * primitive is queued depth-sorted at `depth`, any other drawn straight
  * away. Every drawn primitive's box widens `node`'s bounds.
  */
-void FlushRenderSlotItems(SceneView *view, CollisionNode *node, CollisionNode *child, ShapeRecord *from,
+void FlushRenderSlotItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                           ShapeRecord *to, MorphShapeData *morph, Vec *corners, f32 depth) {
     f32 weight;
     ShapePrimitive *prim;
@@ -84,7 +84,7 @@ void FlushRenderSlotItems(SceneView *view, CollisionNode *node, CollisionNode *c
  * FlushRenderSlotItems for a child whose box is wholly inside the view:
  * the same blended draw of every primitive, without per-primitive culling.
  */
-void FlushRenderSlotItemsStatic(SceneView *view, CollisionNode *node, CollisionNode *child, ShapeRecord *from,
+void FlushRenderSlotItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeRecord *from,
                                 ShapeRecord *to, MorphShapeData *morph, f32 depth) {
     f32 weight;
     ShapePrimitive *prim;

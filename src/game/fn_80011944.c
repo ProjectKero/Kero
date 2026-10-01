@@ -2,7 +2,6 @@
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
@@ -35,12 +34,12 @@ extern const f32 lbl_8029CAEC;
  * holds obj+0xEC in one; and retail's absolute value is a paired-single
  * ps_abs where fabsf compiles to an fabs.
  */
-s32 fn_80011944(void *actor, void *obj, f32 *heightOut, CollisionNode **hitOut) {
+s32 fn_80011944(void *actor, void *obj, f32 *heightOut, Actor **hitOut) {
     s32 code;
     OctreeNode *leaves;
     OctreeRoot *root;
-    CollisionNode *node;
-    CollisionNode *hit;
+    Actor *node;
+    Actor *hit;
     Vec *surface;
     GroundProbe probe;
     Vec hitPos;

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/fn_8012C5C4.h"
 
@@ -14,7 +14,7 @@
  * child pointer first. MWCC inlines the recursion two levels deep, so
  * retail's body holds seven copies of the loop and eight real calls.
  */
-void MergeAabbTreeRecursive(CollisionNode *parent, CollisionNode *node) {
+void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
     u32 flags;
 
     do {

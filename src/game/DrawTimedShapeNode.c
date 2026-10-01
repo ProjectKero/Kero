@@ -40,7 +40,7 @@
  *
  * NonMatching: register numbering only.
  */
-void DrawTimedShapePrimitive(CollisionNode *node, ShapePrimitive *prim, f32 time) {
+void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time) {
     s16 *uvs;
     s32 triangleCount;
     AlignedMtx44 texMtx;
@@ -164,7 +164,7 @@ void DrawTimedShapePrimitive(CollisionNode *node, ShapePrimitive *prim, f32 time
  * (unless it is the only one); one outside draws nothing. Returns the
  * number of primitives drawn.
  */
-s32 DrawTimedShapeNode(SceneView *view, CollisionNode *node, ShapeTable *table, f32 time) {
+s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time) {
     Vec corners[8];
     ShapeRecord *shape = table->entries[node->shapeIndex].shape;
     ShapePrimitive *prim = &shape->firstPrimitive;

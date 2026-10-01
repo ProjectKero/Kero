@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
@@ -31,7 +31,7 @@ extern const f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) *
  * `*outValue`, the node itself to `*outNode`, and returns 1; returns 0 if
  * QueryCollisionTreeRange found nothing or no candidate had the required flag.
  *
- * `node` is now a real `CollisionNode *` (see include/game/CollisionNode.h)
+ * `node` is now a real `Actor *` (see include/game/Actor.h)
  * rather than a raw offset-cast pointer.
  *
  * `self` (r3) is a genuinely dead leading parameter - ground-truth disasm
@@ -78,8 +78,8 @@ s32 FindNearestSteppableNodeY(void *self, void *arg1, f32 *outValue, void **outN
     *outNode = NULL;
     best = lbl_8029ED5C;
 
-    for (; list != NULL; list = (void *) ((CollisionNode *) list)->resultNext) {
-        CollisionNode *node = (CollisionNode *) list;
+    for (; list != NULL; list = (void *) ((Actor *) list)->resultNext) {
+        Actor *node = (Actor *) list;
         s32 flags = node->flags;
         s32 valid = 0;
         f32 value = 0.0f;

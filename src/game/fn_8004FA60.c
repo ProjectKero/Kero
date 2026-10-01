@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/CurveKey.h"
 #include "game/Mtx44Identity.h"
 #include "game/RenderPipelineState.h"
@@ -36,7 +36,7 @@ extern const f32 lbl_8029D8C4;
  * keeps them in f30/f31 in a different order and reloads the shared
  * constants).
  */
-void fn_8004FA60(SceneView *view, CollisionNode *node, void *item) {
+void fn_8004FA60(SceneView *view, Actor *node, void *item) {
     u8 *itemBytes = (u8 *) item;
     AlignedMtx44 mtx;
     u8 *curves = lbl_8016A5F8;

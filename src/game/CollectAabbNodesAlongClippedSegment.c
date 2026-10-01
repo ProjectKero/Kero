@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/BuildAabbCorners.h"
 #include "game/CollectAabbNodesAlongClippedSegment.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/AlignedMtx44.h"
 #include "game/AccumulateCornerExtents.h"
@@ -61,9 +61,9 @@ extern f32 lbl_8024FE30[16];
  * NonMatching: the corner offsets, extents and plane dots use the PsVec
  * helpers; the remaining gap is register allocation and stack slots.
  */
-s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, CollisionNode *listHead, f32 *segA, f32 *segB) {
+s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f32 *segA, f32 *segB) {
     u8 *out = (u8 *) outList;
-    CollisionNode *node;
+    Actor *node;
     AlignedMtx44 mtx;
     f32 corners[8][3];
 
@@ -141,7 +141,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, CollisionNode *list
             }
 
             if (count >= 4) {
-                node->resultNext = *(CollisionNode **) out;
+                node->resultNext = *(Actor **) out;
                 *(void **) out = node;
             }
         }

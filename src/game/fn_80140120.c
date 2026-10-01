@@ -22,7 +22,7 @@
  * auto-vectorizer did not reproduce retail's exact paired-single form
  * from a straightforward scalar rewrite (0xC4 vs retail's 0x54 bytes).
  * Was previously unclaimed; called by game/BuildNodeWorldToLocalMtx.c's
- * own 3 functions whenever a CollisionNode's own
+ * own 3 functions whenever a Actor's own
  * COLLISION_NODE_FLAG_SCALED bit is set.
  */
 void fn_80140120(register void *outMtx, register void *scale) {
@@ -65,7 +65,7 @@ void fn_80140120(register void *outMtx, register void *scale) {
  * paired-single ps_mul sequence applied identically to all 4 rows, no
  * branches). Was previously unclaimed, address-contiguous right after
  * fn_80140120 above; called by game/BuildNodeWorldToLocalMtx.c (with an
- * inverse-scale vector, to undo a CollisionNode's own per-axis scale
+ * inverse-scale vector, to undo a Actor's own per-axis scale
  * when building its world-to-local transform) and game/
  * UpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
  * same convention as fn_80140120 above.

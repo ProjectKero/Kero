@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/CheckRenderSlotState.h"
 #include "game/CreateActorRingShapeRecord.h"
@@ -27,7 +27,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * Real signature (see
  * include/game/InitActorCollisionShapeAndLevelExitCallback.h and the
  * arity-discrepancy note below): `actor` (r3), `b` (f1), `c` (f2). `actor` is
- * treated as a `CollisionNode *` for its own
+ * treated as a `Actor *` for its own
  * `flags`/`shapeIndex`/`extentMin`/`extentMax` fields (same convention as
  * game/ResolveActorSweepCollision.c's own `self`), and separately as a
  * generic actor for its `+0x74` extraData pointer / `+0x78` callback slot
@@ -56,7 +56,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * `CreateActorRingShapeRecord(shape's first texture id, 1.0f)` - `shape` being
  * `g_scene->shapeTable->entries[actor's own original shapeIndex].shape`. The cached
  * lbl_8029BD60 is then written back into `actor->shapeIndex` itself,
- * repurposing that field (same dual-role ambiguity game/CollisionNode.h's own
+ * repurposing that field (same dual-role ambiguity game/Actor.h's own
  * top comment already documents for this struct).
  *
  * Resets `actor`'s own collision extents to a fixed box
@@ -87,7 +87,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * fmuls/fmadds chain.
  */
 void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
-    CollisionNode *node = (CollisionNode *) actor;
+    Actor *node = (Actor *) actor;
     ShapeTable *table = g_scene->shapeTable;
     u16 shapeIdx = node->shapeIndex;
     void *extra;

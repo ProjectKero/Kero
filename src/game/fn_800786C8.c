@@ -4,7 +4,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/CollisionNode.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/RotateVectors.h"
@@ -32,7 +31,7 @@ extern const f32 lbl_8029E2E0;
  * NonMatching: scheduling only - retail loads the cull-mode option id (0x16)
  * before choosing the mode value.
  */
-void fn_800786C8(CollisionNode *node, void *item) {
+void fn_800786C8(Actor *node, void *item) {
     s32 pass;
     u8 *extra = (u8 *) ((Actor *) node)->extraData;
     AlignedMtx44 mtx;

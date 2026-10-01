@@ -73,7 +73,7 @@
  * many spill/reload round-trips through this many inlined vertex writes
  * are not expected to land register-exact on a first pass.
  */
-void DrawWeightBlendedRenderSlot(CollisionNode *node, void *item) {
+void DrawWeightBlendedRenderSlot(Actor *node, void *item) {
     u8 *slot = *(u8 **) ((u8 *) node + 0x74);
     u8 *w = (u8 *) item;
     s32 (*cb)(void *, void *) = *(s32 (**)(void *, void *)) ((u8 *) node + 0x78);

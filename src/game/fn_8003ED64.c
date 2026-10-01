@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include <stdlib.h>
 #include "game/CollectAabbNodesAlongClippedSegment.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/SweepContact.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
@@ -14,10 +14,10 @@
 
 /* Appends the contacts of the sweep with the nodes of `list` that its path
  * passes to the sweep's contact list. */
-static inline void CollectSweepContacts(MotionSweep *sweep, CollisionNode *list, Vec *points) {
+static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *points) {
     s16 apexStep = sweep->apexStep;
     u16 count = sweep->pathCount;
-    CollisionNode *node;
+    Actor *node;
 
     if (CollectAabbNodesAlongClippedSegment(&g_sweepQuery, list, &points[0].x, &(points + count)[-1].x)) {
         BuildSweepQueryToLocal(&g_sweepQuery);
@@ -48,7 +48,7 @@ static inline void CollectSweepContacts(MotionSweep *sweep, CollisionNode *list,
  */
 s32 fn_8003ED64(MotionSweep *sweep) {
     u8 *pool;
-    CollisionNode *node;
+    Actor *node;
     s32 i;
     Vec *points;
 
@@ -58,12 +58,12 @@ s32 fn_8003ED64(MotionSweep *sweep) {
         return 0;
     }
     pool = (u8 *) g_scene->actorPool;
-    node = (CollisionNode *) pool;
+    node = (Actor *) pool;
     for (i = 0; i < ((s32 *) pool)[2]; i++) {
         if (*(u8 *) ((u8 *) node + 0x26) > 2) {
             *(u32 *) ((u8 *) node + 0x20) &= ~SWEEP_NODE_FLAG_CONTACT;
         }
-        node = (CollisionNode *) ((u8 *) node + 0x80);
+        node = (Actor *) ((u8 *) node + 0x80);
     }
     points = GetIndexedElementData(sweep->path);
     CollectSweepPathNodes(sweep, points, 0, sweep->pathCount);

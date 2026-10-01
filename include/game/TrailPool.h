@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /* One particle of a TrailPool (0x50 bytes). A negative age means unused. */
 typedef struct TrailParticle {
@@ -22,7 +22,7 @@ typedef struct TrailParticle {
 /* The pool fn_8003CAE0 steps (built by fn_8003B620): `count` particles from
  * +0x110. Only the fields those functions touch are named. */
 typedef struct TrailPool {
-    CollisionNode *bounds; /* 0x00: its extents grow to hold every live particle */
+    Actor *bounds; /* 0x00: its extents grow to hold every live particle */
     u8 pad04[6];
     s16 unkA;              /* 0x0A */
     s16 state;             /* 0x0C: 6 once built */

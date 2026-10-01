@@ -6,7 +6,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/AppendActorHistoryEntry.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/CollisionNode.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/TransformPoint.h"
@@ -29,7 +28,7 @@
  * of the int-to-float bias constant (retail's shared lbl_8029E7A8 vs this
  * compile's own local copy).
  */
-void fn_8008C890(Actor *actor, CollisionNode *parent, Vec *offset) {
+void fn_8008C890(Actor *actor, Actor *parent, Vec *offset) {
     ActorTimedSequenceExtraData *extra;
     AlignedMtx44 mtx;
     f32 scale;

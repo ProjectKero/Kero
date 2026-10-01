@@ -29,7 +29,6 @@ typedef struct WorldHubWorld {
     u8 pad11;
     WorldHubCourseSlot courses[7]; /* 0x12 */
 } WorldHubWorld; /* 0x20 bytes */
-#include "game/CollisionNode.h"
 #include "game/DrawQuad.h"
 
 /* Real per-frame state for GAME_STATE_WORLD_HUB (3) - the "pick a
@@ -95,7 +94,7 @@ typedef struct WorldHubState {
     PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
     u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
     s32 modelCount;          /* 0x18: models spawned so far (Init) */
-    CollisionNode *models[7]; /* 0x1C: [0] the player (g_courseSelectModels[0]), then one per
+    Actor *models[7]; /* 0x1C: [0] the player (g_courseSelectModels[0]), then one per
                                * g_resolvedCourseHandle template; the characters and planets
                                * UpdateCourseSelectIdle's A button can point at */
     PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */

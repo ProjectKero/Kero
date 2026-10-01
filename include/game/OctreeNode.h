@@ -107,7 +107,7 @@ typedef struct OctreeNode {
 typedef struct OctreeDecal {
     /* +0x00 */ Vec pos;
     /* +0x0C */ f32 radius;
-    /* +0x10 */ struct CollisionNode *node;
+    /* +0x10 */ struct Actor *node;
     /* +0x14 */ u16 textureId;
     /* +0x16 */ u16 pad16;
     /* +0x18 */ struct IndexedElementArray *vertices;

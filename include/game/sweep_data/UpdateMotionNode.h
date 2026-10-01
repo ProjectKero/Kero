@@ -2,9 +2,9 @@
 #define GAME_SWEEP_DATA_UPDATEMOTIONNODE
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/Scene.h"
 
-void UpdateMotionNode(Scene *scene, CollisionNode *node);
+void UpdateMotionNode(Scene *scene, Actor *node);
 
 #endif

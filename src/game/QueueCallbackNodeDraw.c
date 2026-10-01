@@ -14,8 +14,8 @@
  * position (plus its parent's), is at least partly in view, queues
  * fn_80052168 as its depth-sorted draw at the view depth of its position.
  */
-void QueueCallbackNodeDraw(SceneView *view, CollisionNode *node) {
-    CollisionNode *parent = node->parent;
+void QueueCallbackNodeDraw(SceneView *view, Actor *node) {
+    Actor *parent = node->parent;
     Vec viewPos;
     Vec corners[8];
     s32 i;

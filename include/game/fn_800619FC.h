@@ -2,10 +2,10 @@
 #define GAME_FN_800619FC
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/ShapeRecord.h"
 
 /* Not yet landed: draws `node`'s shape primitive as the decal pre-pass fn_8005FBEC runs. */
-void fn_800619FC(CollisionNode *node, ShapePrimitive *primitive);
+void fn_800619FC(Actor *node, ShapePrimitive *primitive);
 
 #endif

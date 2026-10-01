@@ -32,7 +32,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
     vecB[1] = *(f32 *) (st + 0x1c);
     vecB[2] = *(f32 *) (st + 0x20);
 
-    if (FindNodeHitBySweep((CollisionNode *) actor, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x18), (Vec *) (st + 0xc), *(f32 *) (obj + 0x80)) != 0) {
+    if (FindNodeHitBySweep((Actor *) actor, (Actor **) (st + 0x8), (Vec *) (st + 0x18), (Vec *) (st + 0xc), *(f32 *) (obj + 0x80)) != 0) {
         u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
         switch (kind) {

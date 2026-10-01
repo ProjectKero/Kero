@@ -23,7 +23,7 @@ extern const f32 lbl_8029CA80; /* 1e-7: smallest root motion worth applying */
  * and, if that moved its root vertically, applies the root motion.
  */
 void UpdateFollowerRenderSlot(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
-    Actor *leader = (Actor *) actor->next;
+    Actor *leader = actor->parent;
     RenderSlotExtraData *leaderExtra;
     Vec target;
 

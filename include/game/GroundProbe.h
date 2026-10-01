@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /**
  * The in/out block of the vertical ground probes in
@@ -12,15 +12,15 @@
  * and below that point.
  */
 typedef struct GroundProbe {
-    CollisionNode *node;         /* 0x00: the node the single-node probe tests */
+    Actor *node;         /* 0x00: the node the single-node probe tests */
     Vec pos;                     /* 0x04: the world-space query point */
     Vec local;                   /* 0x10: pos in node-local space (single-node probe) */
     f32 ceilY;                   /* 0x1C: lowest surface above pos */
-    CollisionNode *ceilNode;     /* 0x20 */
+    Actor *ceilNode;     /* 0x20 */
     f32 floorY;                  /* 0x24: highest surface at or below pos */
-    CollisionNode *floorNode;    /* 0x28 */
+    Actor *floorNode;    /* 0x28 */
     f32 platformY;               /* 0x2C: nearest flag-0x800 surface */
-    CollisionNode *platformNode; /* 0x30 */
+    Actor *platformNode; /* 0x30 */
     Vec normal;                  /* 0x34: the plane normal of the last face hit */
     s32 faceIndex;               /* 0x40: the face hit (single-node probe) */
 } GroundProbe;

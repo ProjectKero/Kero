@@ -47,7 +47,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  * reaching an exact match - a real, not-yet-closed residual, not
  * confirmed unfixable given the run length.
  */
-s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, CollisionNode *b, ParsedBlobHeader *entry) {
+s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
     u8 *e = (u8 *) entry;
     AlignedMtx44 mtx;
     f32 bounds[6];

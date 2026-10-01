@@ -36,7 +36,7 @@ Actor *fn_800CC04C(s32 fxid, s32 parent, f32 x, f32 y, f32 z, f32 range) {
         return NULL;
     }
 
-    node = (Actor *) actor->next;
+    node = actor->parent;
     marker = (ActorType13ExtraData *) actor->extraData;
     marker->unk0 = (s32) (lbl_8029F140 * range);
     actor->pos.x = x;

@@ -2,7 +2,7 @@
 #define GAME_BUILDOCTREE_H
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/OctreeNode.h"
 
 /* Decodes one shape primitive vertex from `src` into the OctreeVertex at
@@ -49,6 +49,6 @@ void BuildOctreeCollisionLeaf(OctreeRoot *root, OctreeNode *node, s32 triCount, 
                               OctreeBuildQuad *quads, OctreeVertex *vertices);
 BOOL BuildOctree(OctreeRoot *root);
 void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices);
-BOOL AddShapeToOctreeMesh(OctreeRoot *root, CollisionNode *node);
+BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node);
 
 #endif

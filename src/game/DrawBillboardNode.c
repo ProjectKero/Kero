@@ -31,7 +31,7 @@
  * scaled by the node's scale and placed at its position, and draws the
  * node's extra data through DrawBillboardNumber.
  */
-void DrawBillboardNode(SceneView *view, CollisionNode *node, ShapeTable *table) {
+void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
     ShapePrimitive *prim = &table->entries[node->shapeIndex].shape->firstPrimitive;
     Vec center;
     AlignedMtx44 mtx;

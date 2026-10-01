@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/LoadPoolNodeTree.h"
 #include "game/AllocActorSlot.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/DolphinRuntimeState.h"
 #include "doom/z_zone.h"
 #include "game/PsVec.h"
@@ -23,16 +23,16 @@
  * marked rotated, one with a non-unit scale is marked scaled, and one with
  * a render slot is published in g_renderSlotHandleTable.
  */
-CollisionNode *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias) {
+Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias) {
     PoolNodeInitRecord *rec;
     s32 i;
     s32 depth;
-    CollisionNode *parent;
-    CollisionNode *sibling;
+    Actor *parent;
+    Actor *sibling;
     PoolNodeInitRecord *buf;
-    CollisionNode *root = NULL;
-    CollisionNode *prev;
-    CollisionNode *node;
+    Actor *root = NULL;
+    Actor *prev;
+    Actor *node;
     s32 renderSlot;
 
     if (stream == NULL) {
@@ -49,7 +49,7 @@ CollisionNode *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count
     parent = NULL;
     depth = 0;
     for (i = 0; i < count; i++) {
-        node = (CollisionNode *) AllocActorSlot(actorPool);
+        node = (Actor *) AllocActorSlot(actorPool);
         if (root == NULL) {
             root = node;
         }

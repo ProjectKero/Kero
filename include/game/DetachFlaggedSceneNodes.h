@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node);
+void DetachFlaggedSceneNodes(Scene *scene, Actor *node);
 
 #endif

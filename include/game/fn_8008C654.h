@@ -2,8 +2,8 @@
 #define _GAME_FN_8008C654
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-void fn_8008C654(CollisionNode *node, void *item, void *vertices);
+void fn_8008C654(Actor *node, void *item, void *vertices);
 
 #endif

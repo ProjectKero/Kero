@@ -11,5 +11,5 @@
  * bit 3 is set, instead of the sibling DrawShapePrimitiveWithVertices handler used
  * otherwise.
  */
-void Nop_800AA830(CollisionNode *node, void *item, void *vertices) {
+void Nop_800AA830(Actor *node, void *item, void *vertices) {
 }

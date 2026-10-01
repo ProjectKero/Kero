@@ -585,7 +585,7 @@ void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
     pos.y = 0.0f;
     pos.z = *(f32 *) &argStack[-6];
 
-    record->result = fn_80099744((CollisionNode *) argStack[-8], &pos, b, c, d, e, (Actor *) argStack[-1]);
+    record->result = fn_80099744((Actor *) argStack[-8], &pos, b, c, d, e, (Actor *) argStack[-1]);
 }
 
 /**
@@ -614,7 +614,7 @@ void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *stack) {
     pos.y = y;
     pos.z = *(f32 *) &argStack[-3];
 
-    record->result = fn_8009987C((CollisionNode *) argStack[-5], &pos, *(f32 *) &argStack[-2], (Actor *) argStack[-1]);
+    record->result = fn_8009987C((Actor *) argStack[-5], &pos, *(f32 *) &argStack[-2], (Actor *) argStack[-1]);
 }
 
 /**
@@ -651,7 +651,7 @@ void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    fn_8008C890((Actor *) argStack[-5], (CollisionNode *) argStack[-4], &pos);
+    fn_8008C890((Actor *) argStack[-5], (Actor *) argStack[-4], &pos);
 }
 
 /**
@@ -1676,7 +1676,7 @@ void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardFourValues3(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80088098((CollisionNode *) argStack[-4], (CollisionNode *) argStack[-3], (CollisionNode *) argStack[-2], (CollisionNode *) argStack[-1]);
+    fn_80088098((Actor *) argStack[-4], (Actor *) argStack[-3], (Actor *) argStack[-2], (Actor *) argStack[-1]);
 }
 
 /* real body not yet ported */
@@ -1766,7 +1766,7 @@ void OpForwardSceneFieldValueAndVec3_1(ActorEventRecord *record, void *stack) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue32(ActorEventRecord *unused, void *ctx) {
-    StartTurningActor(*(CollisionNode **) ((u8 *) ctx - 4));
+    StartTurningActor(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -1779,7 +1779,7 @@ void OpForwardActorInitValue32(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue33(ActorEventRecord *unused, void *ctx) {
-    ResetTurningActor(*(CollisionNode **) ((u8 *) ctx - 4));
+    ResetTurningActor(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -1792,7 +1792,7 @@ void OpForwardActorInitValue33(ActorEventRecord *unused, void *ctx) {
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue34(ActorEventRecord *unused, void *ctx) {
-    InitTurningActor(*(CollisionNode **) ((u8 *) ctx - 4));
+    InitTurningActor(*(Actor **) ((u8 *) ctx - 4));
 }
 
 /**
@@ -1984,7 +1984,7 @@ void OpClearWeightedRollTables(ActorEventRecord *record, void *stack) {
  */
 void OpForwardTwoValues17(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    LinkAlphaFollower((CollisionNode *) stack[-2], (CollisionNode *) stack[-1]);
+    LinkAlphaFollower((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -2006,7 +2006,7 @@ void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    record->result = (s32) fn_80077F6C((CollisionNode *) argStack[-6], (Actor *) argStack[-5],
+    record->result = (s32) fn_80077F6C((Actor *) argStack[-6], (Actor *) argStack[-5],
                                   (Actor51Template *) ResolveRelOffsetEntry(record->ownerPtr, argStack[-4]), &pos);
 }
 
@@ -3015,7 +3015,7 @@ void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues15(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80057210((CollisionNode *) stack[-2], (CollisionNode *) stack[-1]);
+    fn_80057210((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -3183,8 +3183,8 @@ found:
  * `wantedIndex`'th (0-indexed) node whose treeState equals
  * `treeState`. Returns the matching node, or NULL if the list runs out first.
  */
-CollisionNode *FindNthChildByTreeState(CollisionNode *parent, s32 treeState, s32 wantedIndex) {
-    CollisionNode *node = parent->child;
+Actor *FindNthChildByTreeState(Actor *parent, s32 treeState, s32 wantedIndex) {
+    Actor *node = parent->child;
     s32 count = 0;
 
     while (node != NULL) {

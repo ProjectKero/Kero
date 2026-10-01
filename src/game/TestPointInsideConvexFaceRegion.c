@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/TransformPoint.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/Scene.h"
@@ -30,8 +30,8 @@
  * register allocation and the counted loop retail uses for the face walk.
  */
 s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
-    CollisionNode *a1 = (CollisionNode *) a;
-    CollisionNode *b1 = (CollisionNode *) b;
+    Actor *a1 = (Actor *) a;
+    Actor *b1 = (Actor *) b;
     ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;

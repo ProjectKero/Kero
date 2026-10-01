@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/gx.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 #include "game/DrawEngineFlush.h"
 #include "game/Message.h"
 #include "game/PsVec.h"
@@ -34,7 +33,7 @@ extern const f32 lbl_8029DC48; /* the squared distance inside which the back fac
  *
  * NonMatching: register numbering only.
  */
-void fn_80061DAC(CollisionNode *node, void *item) {
+void fn_80061DAC(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     u8 *vertices;
     u8 *uv;

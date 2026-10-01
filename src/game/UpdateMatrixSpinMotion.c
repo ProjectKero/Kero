@@ -22,7 +22,7 @@ typedef struct Mtx44Block {
  * NonMatching: retail loads the frame table pointer after working out the
  * index; this loads it once for the null test and the read.
  */
-void UpdateMatrixSpinMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
+void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
     Mtx44 combined;
     Mtx44 turn;
 

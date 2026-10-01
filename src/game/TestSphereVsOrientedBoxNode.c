@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/PsVec.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/TransformPoints.h"
 #include "game/PSMathAsm.h"
@@ -95,7 +95,7 @@ static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void
  * residual is register-numbering/scheduling noise, not further logic
  * bugs, confirmed via a full instruction-level diff pass.
  */
-s32 TestSphereVsOrientedBoxNode(CollisionNode *a1, Vec *b) {
+s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
     ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;

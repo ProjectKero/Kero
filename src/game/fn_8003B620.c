@@ -51,7 +51,7 @@ void fn_8003B620(Actor *owner, s32 index, s32 mode, void *params) {
         pool = AllocTask(p->taskCount, NULL, fn_8003C7E0, 0, 0x50);
         if (pool != NULL) {
             ((TrailPool **) ((u8 *) owner + 0x68))[index] = pool;
-            pool->bounds = (CollisionNode *) owner;
+            pool->bounds = (Actor *) owner;
             pool->unk18 = 0;
             pool->unk34 = p->unk4;
             pool->unk54 = p->unk8;

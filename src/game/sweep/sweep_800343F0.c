@@ -6,7 +6,7 @@
 #include "game/fn_800343F0.h"
 #include "m2c_macros.h"
 
-s32 fn_800343F0(CollisionNode *node, void *item) {
+s32 fn_800343F0(Actor *node, void *item) {
 
     return 0;
 

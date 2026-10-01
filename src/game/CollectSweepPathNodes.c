@@ -33,7 +33,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     Vec rel;
     f32 length;
     s32 i;
-    CollisionNode *node;
+    Actor *node;
 
     length = ComputeNormalizedXZDelta(dir, start, &(path + count)[-1]);
     if (length < lbl_8029D2A8) {
@@ -95,7 +95,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
         node = g_sweepQuery.hits;
         while (node != NULL) {
             if (NodeTouchesSweepPath(&g_sweepQuery, node, start, count)) {
-                CollisionNode *next = node->resultNext;
+                Actor *next = node->resultNext;
 
                 node->resultNext = sweep->touchedNodes;
                 sweep->touchedNodes = node;

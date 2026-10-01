@@ -387,7 +387,7 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
  * NonMatching: register numbering, and retail loads the vertex count into
  * r4 and copies it to firstVertex where this build loads it directly.
  */
-BOOL AddShapeToOctreeMesh(OctreeRoot *root, CollisionNode *node) {
+BOOL AddShapeToOctreeMesh(OctreeRoot *root, Actor *node) {
     ShapeRecord *shape = root->shapeTable->entries[node->shapeIndex].shape;
     ShapePrimitive *prim;
     OctreeVertexDecoder decode;

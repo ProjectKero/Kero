@@ -2,8 +2,8 @@
 #define GAME_SWEEP_DATA_FN_80077818
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-void fn_80077818(CollisionNode *node, void *item);
+void fn_80077818(Actor *node, void *item);
 
 #endif

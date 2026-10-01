@@ -17,7 +17,7 @@
  * NonMatching: retail converts the shifts to s16 after the two stores that
  * reset the smallest coordinates; this converts them before.
  */
-void UpdateScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
+void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
     ShapeRecord *shape = state->u.scroll.target;
 
     if (shape != NULL) {

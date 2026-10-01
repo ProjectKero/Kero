@@ -262,7 +262,7 @@ void *fn_800ABFE0(void *unused, char **msfPath, char *name) {
  * Draws the nodes DrawRenderTree deferred (the list starting at `node`,
  * linked through resultNext).
  */
-void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
+void DrawDeferredNodes(Scene *mgr, Actor *node) {
     s32 state;
 
     do {
@@ -273,7 +273,7 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
             case 3:
             case 12:
                 if (state == 12) {
-                    u8 kind = node->unk17;
+                    u8 kind = node->subtype;
 
                     if (kind == 0x1C) {
                         BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, NULL);
@@ -298,7 +298,7 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
                 }
                 break;
             case 4:
-                if (DrawRenderSlotNode(mgr->activeView, node, node->unk17 == 6) > 0 && (node->flags & 0x20000)) {
+                if (DrawRenderSlotNode(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & 0x20000)) {
                     QueueActorMarkerNode(mgr->markerQueue, node);
                 }
                 break;
@@ -322,9 +322,9 @@ void DrawDeferredNodes(Scene *mgr, CollisionNode *node) {
  * branch nodes with their matrices concatenated onto it. MWCC inlines the
  * recursion three levels deep.
  */
-void DrawTransformedSubtree(Scene *mgr, CollisionNode *parent, AlignedMtx44 *parentMtx) {
+void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) {
     AlignedMtx44 mtx = *parentMtx;
-    CollisionNode *node;
+    Actor *node;
 
     for (node = parent->child; node != NULL; node = node->next) {
         if (node->flags & 0x40000040) {
@@ -355,7 +355,7 @@ void DrawTransformedSubtree(Scene *mgr, CollisionNode *parent, AlignedMtx44 *par
 }
 
 /* Queues a type-5 node on the manager's deferred list. */
-static inline void DeferNode(Scene *mgr, CollisionNode *node) {
+static inline void DeferNode(Scene *mgr, Actor *node) {
     if (!(node->flags & 0x40)) {
         node->resultNext = mgr->deferredNodes;
         mgr->deferredNodes = node;
@@ -371,7 +371,7 @@ static inline void DeferNode(Scene *mgr, CollisionNode *node) {
  * (the root never is), type-9 branches draw through
  * DrawTransformedSubtree, and type-5 nodes flagged 0x40000 are deferred.
  */
-void DrawRenderTree(Scene *mgr, CollisionNode *node) {
+void DrawRenderTree(Scene *mgr, Actor *node) {
     s32 state;
 
     do {
@@ -401,7 +401,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
             case 12:
                 if (!(node->flags & 0xC0)) {
                     if (state == 12) {
-                        u8 kind = node->unk17;
+                        u8 kind = node->subtype;
 
                         if (kind == 0x1C) {
                             BuildAndFlushRenderSlotChildren(mgr->activeView, node, mgr->shapeTable, NULL);
@@ -442,7 +442,7 @@ void DrawRenderTree(Scene *mgr, CollisionNode *node) {
             case 4:
                 if (!(node->flags & 0x40)) {
                     if (DrawRenderSlotNode(mgr->activeView, node,
-                                    node->unk17 == 6 || node->unk17 == 0xE || node->unk17 == 0xF) > 0 &&
+                                    node->subtype == 6 || node->subtype == 0xE || node->subtype == 0xF) > 0 &&
                         (node->flags & 0x20000)) {
                         QueueActorMarkerNode(mgr->markerQueue, node);
                     }
@@ -490,7 +490,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
     SceneView *view = scene->activeView;
     AlignedMtx44 reflect;
     SceneCamera savedCamera;
-    CollisionNode *node;
+    Actor *node;
 
     SetChannelMtx(2, view->projMtx);
     BuildReflectionMtx(&reflect, plane);
@@ -564,7 +564,7 @@ void DrawReflectedSceneFrame(Scene *scene, f32 *plane) {
  */
 void DrawChampionSceneFrame(Scene *scene) {
     SceneView *view = scene->activeView;
-    CollisionNode *node;
+    Actor *node;
 
     SetChannelMtx(2, view->projMtx);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
@@ -687,7 +687,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
  * flagged 0x8 onto its field0x18 list. MWCC inlines the recursion three
  * levels deep.
  */
-void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
+void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
     do {
         switch (node->treeState) {
         case 2:
@@ -697,7 +697,7 @@ void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
             break;
         case 3:
             if (node->flags & 0x800) {
-                CollisionNode *next = node->next;
+                Actor *next = node->next;
 
                 UnlinkPoolNode(node);
                 node->next = scene->field0x14;
@@ -706,7 +706,7 @@ void DetachFlaggedSceneNodes(Scene *scene, CollisionNode *node) {
                 continue;
             }
             if (node->flags & 8) {
-                CollisionNode *next = node->next;
+                Actor *next = node->next;
 
                 UnlinkPoolNode(node);
                 node->next = scene->field0x18;

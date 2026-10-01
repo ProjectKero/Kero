@@ -164,7 +164,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
         {
             u8 *pool = (u8 *) g_scene->field0x2C[0];
-            CollisionNode *face = NULL;
+            Actor *face = NULL;
 
             if (pool != NULL && *(u32 *) (pool + 8) != 0) {
                 f32 dvec[3];

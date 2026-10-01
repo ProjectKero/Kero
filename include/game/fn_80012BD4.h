@@ -4,7 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 
 /* Finds the surface under `pos` for `actor` (whose ground movement state is
  * `obj`): the node it is tracking, else the octree's nearest surface, else

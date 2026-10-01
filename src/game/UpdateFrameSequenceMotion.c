@@ -20,7 +20,7 @@
  * NonMatching only in its constants, which share the motion system's .sdata2
  * pool.
  */
-void UpdateFrameSequenceMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
+void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
     MotionFrames *seq = &state->u.frames;
 
     if (seq->count != 0) {

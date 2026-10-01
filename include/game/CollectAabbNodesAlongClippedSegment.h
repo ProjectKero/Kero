@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/SweepQuery.h"
 
-s32 CollectAabbNodesAlongClippedSegment(SweepQuery *query, CollisionNode *listHead, f32 *segA, f32 *segB);
+s32 CollectAabbNodesAlongClippedSegment(SweepQuery *query, Actor *listHead, f32 *segA, f32 *segB);
 
 #endif

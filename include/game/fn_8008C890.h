@@ -4,8 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 
-void fn_8008C890(Actor *actor, CollisionNode *parent, Vec *offset);
+void fn_8008C890(Actor *actor, Actor *parent, Vec *offset);
 
 #endif

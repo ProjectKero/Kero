@@ -15,7 +15,7 @@
  * then gives the node draw kind 9, flags 0x10200020 and the callback
  * fn_80062300.
  */
-void InitActorExtraDataForCode1F(CollisionNode *node) {
+void InitActorExtraDataForCode1F(Actor *node) {
     u8 *extra = (u8 *) node->extraData;
 
     *(s16 *) (extra + 0x1C) = (MTRandomSmall() & 7) * 10;

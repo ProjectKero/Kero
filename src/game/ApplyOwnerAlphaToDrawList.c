@@ -17,8 +17,8 @@
  *
  * NonMatching only in the 255.0f, which sits in the shared .sdata2 pool.
  */
-s32 ApplyOwnerAlphaToDrawList(CollisionNode *node, ShapePrimitive *primitive) {
-    CollisionNode *owner = *(CollisionNode **) ((u8 *) node->extraData + 0x1C);
+s32 ApplyOwnerAlphaToDrawList(Actor *node, ShapePrimitive *primitive) {
+    Actor *owner = *(Actor **) ((u8 *) node->extraData + 0x1C);
     RenderSlotExtraData *ownerState = (RenderSlotExtraData *) owner->extraData;
     DrawItemList *list = GetTextureCacheSlot(g_renderState.texBindingCache, primitive->textureId);
     u8 *color = (u8 *) &list->unk18;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/fn_800AFC50.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -72,7 +72,7 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
  * NonMatching: register numbering only (inside ProjectOntoFace).
  */
 s32 fn_800AFC50(GroundProbe *probe) {
-    CollisionNode *node = probe->node;
+    Actor *node = probe->node;
     AlignedMtx44 mtx;
     ShapeRecord *shape;
     Vec *planeTable;
@@ -149,7 +149,7 @@ s32 fn_800AFFB4(GroundProbe *probe) {
     f32 hitY;
     f32 floorY;
     f32 ceilY;
-    CollisionNode *node;
+    Actor *node;
     s32 bits;
 
     floorY = -FLT_MAX;
@@ -247,7 +247,7 @@ s32 fn_800B0384(GroundProbe *probe) {
     f32 ceilY;
     f32 platformBelowY;
     f32 platformAboveY;
-    CollisionNode *node;
+    Actor *node;
     s32 listPhase;
     s32 bits;
 
@@ -386,7 +386,7 @@ s32 fn_800B0384(GroundProbe *probe) {
  * if the node has no shape or the shape has fewer primitives. The world hub
  * uses it to find which texture a placed hub object's primitive shows.
  */
-s32 GetNodePrimitiveTextureId(CollisionNode *node, s32 index) {
+s32 GetNodePrimitiveTextureId(Actor *node, s32 index) {
     ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
 
     if (shape != NULL) {

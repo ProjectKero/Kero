@@ -4,7 +4,7 @@
 #include "game/BlendShapePrimitiveVertices.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/ClipFocusSegmentToBox.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DrawModelNodes.h"
 #include "game/GetShapeTableFaceMeshes.h"
@@ -43,7 +43,7 @@ extern const f32 kNodeBoundsEmptyMax; /* -FLT_MAX: seeds a running maximum */
  * translucent one queued depth-sorted at its centre. Returns the number of
  * primitives drawn.
  */
-s32 DrawShapeNodeUnculled(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
     ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
     ShapePrimitive *prim = &shape->firstPrimitive;
     s32 i;
@@ -78,7 +78,7 @@ s32 DrawShapeNodeUnculled(SceneView *view, CollisionNode *node, ShapeTable *shap
 /* The 8 world-space corners of `node`'s box: a particle node's extents are
  * already in world space; any other node's go through its matrix, which is
  * left in the view's modelMtx. */
-static inline void BuildNodeViewCorners(SceneView *view, CollisionNode *node, Vec *corners) {
+static inline void BuildNodeViewCorners(SceneView *view, Actor *node, Vec *corners) {
     if (node->treeState == 5) {
         corners[0].x = node->extentMin.x;
         corners[0].y = node->extentMax.y;
@@ -119,7 +119,7 @@ static inline void BuildNodeViewCorners(SceneView *view, CollisionNode *node, Ve
  * is not wholly outside the view: each live item through its kind's
  * lbl_8024FC50 handler, twice when it is flagged for both depths.
  */
-void DrawParticleNode(SceneView *view, CollisionNode *node, s32 unused) {
+void DrawParticleNode(SceneView *view, Actor *node, s32 unused) {
     Vec corners[8];
     ParticleItem *item;
     s32 i;
@@ -148,7 +148,7 @@ void DrawParticleNode(SceneView *view, CollisionNode *node, s32 unused) {
 /* Queues `item` on the view's depth-sorted draws: at the depth its flags
  * pick from the node's world bounds (computed once, on first use), or at
  * the node's centre. */
-static inline void QueueParticleItem(SceneView *view, CollisionNode *node, ParticleItem *item, Vec *boundsMin,
+static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleItem *item, Vec *boundsMin,
                                      Vec *boundsMax, Vec *centre) {
     if (item != NULL && (item->kind != 0 || item->unk38 > 0)) {
         if (item->drawFlags & (PARTICLE_ITEM_AT_MIN_Z | PARTICLE_ITEM_AT_MAX_Z)) {
@@ -178,7 +178,7 @@ static inline void QueueParticleItem(SceneView *view, CollisionNode *node, Parti
  * DrawParticleNode's deferred form: queues the node's items on the view's
  * depth-sorted draws instead of drawing them.
  */
-void QueueParticleNodeDraws(SceneView *view, CollisionNode *node, s32 unused) {
+void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
     Vec centre;
     Vec boundsMin;
     Vec boundsMax;
@@ -207,7 +207,7 @@ static inline BOOL BoxInView(SceneView *view, Vec *min, Vec *max, Vec *corners) 
  * a translucent or faded one is queued depth-sorted at its centre, any
  * other drawn straight away (loading the node's matrix first if
  * `*mtxLoaded` is not yet set). */
-static inline void DrawMorphPrimitive(SceneView *view, CollisionNode *node, ShapePrimitive *prim,
+static inline void DrawMorphPrimitive(SceneView *view, Actor *node, ShapePrimitive *prim,
                                       ShapePrimitive *target, void *vertexBuffer, f32 weight, BOOL *mtxLoaded,
                                       Vec *centre) {
     void *vertices = BlendShapePrimitiveVertices(vertexBuffer, prim, target, weight);
@@ -240,7 +240,7 @@ static inline void DrawMorphPrimitive(SceneView *view, CollisionNode *node, Shap
  * then shrinks the node's extents to the drawn primitives' bounds.
  * Returns the number drawn.
  */
-s32 DrawMorphShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
     MorphShapeData *morph = node->extraData;
     f32 weight = morph->weight;
     ShapeRecord *shape = shapeTable->entries[morph->fromShape].shape;
@@ -309,7 +309,7 @@ s32 DrawMorphShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTa
  * bounds of the node and of its shapes from their primitives as it goes.
  * Returns the number of primitives drawn.
  */
-s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) {
+s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
     RenderSlotExtraData *slot;
     ParsedBlobHeader *model;
     ShapeRecord *shape;
@@ -421,7 +421,7 @@ s32 DrawRenderSlotNode(SceneView *view, CollisionNode *node, BOOL skipNodeCull) 
 }
 
 /* Whether the face mesh `mesh` of `node` hides the view's focus node. */
-static inline BOOL FaceMeshHidesFocus(CollisionNode *node, ShapeRecord *mesh, s32 focusActive,
+static inline BOOL FaceMeshHidesFocus(Actor *node, ShapeRecord *mesh, s32 focusActive,
                                       SceneViewFocus *focus) {
     Mtx44 mtx;
     Vec corners[8];
@@ -435,7 +435,7 @@ static inline BOOL FaceMeshHidesFocus(CollisionNode *node, ShapeRecord *mesh, s3
  * queued depth-sorted at its centre, any other drawn straight away through
  * the node's lbl_8024FBD0 handler (loading the node's matrix first if
  * `*mtxLoaded` is not yet set). */
-static inline void SubmitShapePrimitive(SceneView *view, CollisionNode *node, ShapePrimitive *prim,
+static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimitive *prim,
                                         BOOL *mtxLoaded, Vec *centre) {
     if (prim->flags & (SHAPE_PRIMITIVE_TRANSLUCENT | SHAPE_PRIMITIVE_FADED)) {
         MidpointVec(centre, &prim->min, &prim->max);
@@ -463,7 +463,7 @@ static inline void SubmitShapePrimitive(SceneView *view, CollisionNode *node, Sh
  * SHAPE_PRIMITIVE_FADED, and so drawn see-through. Returns the number of
  * primitives drawn.
  */
-s32 DrawShapeNode(SceneView *view, CollisionNode *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
+s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 parentMtx) {
     ShapeRecord *mesh;
     ShapeRecord *shape = shapeTable->entries[node->shapeIndex].shape;
     ShapePrimitive *prim = &shape->firstPrimitive;

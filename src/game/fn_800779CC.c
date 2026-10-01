@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawItemListSetup.h"
 #include "game/GetTextureCacheSlot.h"
@@ -27,7 +27,7 @@ extern const f32 lbl_8029E294; /* 255.0f */
  *
  * NonMatching: register numbering only.
  */
-s32 fn_800779CC(CollisionNode *node) {
+s32 fn_800779CC(Actor *node) {
     u8 *extra = (u8 *) node->extraData;
 
     SetChannelMtx(6, (f32 (*)[4]) (extra + 0x60));

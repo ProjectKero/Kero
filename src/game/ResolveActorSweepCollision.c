@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/TestSweepVsFacePlaneAndPolygonWithThreshold.h"
 #include "game/ResolveSweepVsCapsuleNode.h"
 #include "game/ResolveSweepVsQuadFootprint.h"
@@ -120,7 +120,7 @@
  * latched to 1 (sticky across retries - once any pass commits a hit, the
  * final return is 1 even if a later retry pass finds nothing further).
  *
- * `self`/`node` are now real `CollisionNode *` (see include/game/CollisionNode.h),
+ * `self`/`node` are now real `Actor *` (see include/game/Actor.h),
  * and the local `sweep` record is now a real `SweepQueryContext` (see
  * include/game/SweepQueryContext.h - this file's own per-field derivation
  * above is what confirmed that struct) instead of a raw offset-cast byte
@@ -133,7 +133,7 @@
  */
 s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     f32 sentinel;
-    CollisionNode *selfRec = (CollisionNode *) self;
+    Actor *selfRec = (Actor *) self;
     u8 *otherRec = (u8 *) other;
     f32 qMin[3], qMax[3];
     SweepQueryContext sweep;
@@ -209,8 +209,8 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
      * real source address, confirmed via ground-truth disasm. */
     SubVec(&sweep.delta0, (Vec *) otherRec, &selfRec->pos);
 
-    for (; list != NULL; list = ((CollisionNode *) list)->resultNext) {
-        CollisionNode *node = (CollisionNode *) list;
+    for (; list != NULL; list = ((Actor *) list)->resultNext) {
+        Actor *node = (Actor *) list;
         u32 flags = node->flags;
 
         /* CORRECTED - a real logic-inversion bug, not a tie-break: ground-
@@ -320,7 +320,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     }
 
     if (sweep.bestFraction < sentinel) {
-        CollisionNode *winner = (CollisionNode *) sweep.winnerNode;
+        Actor *winner = (Actor *) sweep.winnerNode;
 
         result = 1;
         winner->flags |= 0x400000;

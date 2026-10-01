@@ -42,33 +42,117 @@
  * on an implicit `void *` -> `Actor *` conversion (whether via a bare
  * `(void *)` cast or no cast at all).
  */
+/*
+ * Collision-tree view of the same record:
+ *
+ * Seen as a node in the level's spatial collision tree (BSP/octree-style),
+ * shared by every point-vs-node / sweep-vs-node collision test in the
+ * cluster around 0x800B2000-0x800B7900 - the terrain/landing collision
+ * system for the game's core bottle-cap-throw mechanic. One struct
+ * services two roles this cluster's own functions exercise:
+ *
+ *  (a) tree-traversal node - walked by the octree range query
+ *      (QueryCollisionTreeRange) and the AABB-merge walk (MergeAabbTreeRecursive, just outside
+ *      this cluster's own scope) via `next`/`child`/`treeState`.
+ *  (b) leaf "shape" descriptor - tested by every point/sweep-vs-node
+ *      function in this cluster via `flags`/`shapeIndex`/the AABB
+ *      extents/`pos`/the orientation basis/`scale`.
+ *
+ * Field offsets are confirmed via full instruction cross-check against
+ * ground-truth disasm across many call sites (see each field's own
+ * comment for the confirming function(s)); real field NAMES beyond
+ * these offsets are unconfirmed (no source leak available for this
+ * game-specific struct), matching this project's "Maybe"-naming
+ * standard for descriptive-but-unproven names.
+ *
+ * NOTE on a real apparent conflict: MergeAabbTreeRecursive.c/fn_8012C5C4.c (just
+ * outside this cluster's own assigned scope) label the extentMin/
+ * extentMax pair the OPPOSITE way (calling +0x20 "max" and +0x2c "min")
+ * from the convention used below. The convention below (min=+0x20...,
+ * max=+0x2c...) is the one actually exercised by the majority of this
+ * cluster's own math - e.g. ResolveSweepVsCapsuleNode's heightBot/heightTop directly
+ * alias +0x24/+0x30 as the node's own vertical min/max band, and
+ * CollectAabbNodesAlongClippedSegment/TestPointVsActor/TestVerticalProbeVsActor all build "top face"/AABB corners
+ * the same way. Most likely just a doc-comment mixup in that earlier,
+ * out-of-scope pass - not independently re-verified/fixed there.
+ */
 typedef struct Actor {
-    void *next;         /* 0x00 - singly-linked actor-list next pointer (a different list than the pool free-list at +0xC) */
-    u8 pad04[4];         /* 0x04 */
-    s32 unk08;             /* 0x08 - forwarded as an opaque VM result word at its one confirmed read site (game/ActorEventHandlerCluster_800295B8.c's OpForwardExtraDataField0x8) - that site does no arithmetic/comparison on it, so it does NOT rule out a pointer interpretation; real type still open, see BindTextureFromNestedActorExtraDataField0x32_1's own actor+8 dereference */
-    void *poolBackLink;      /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
-    u32 flags;                /* 0x10 - flags word, OR/AND-masked project-wide */
-    u16 param2;                /* 0x14 - AllocActor's own `param2` argument, stored verbatim */
-    u8 type;                    /* 0x16 - actor type (3-13), set by AllocActor */
-    u8 subtype;                  /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
-    s16 unk18;                    /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
+    struct Actor *parent;     /* 0x00 - owning node, NULL at the root (LoadPoolNodeTree); a child's position is offset by it (QueueCallbackNodeDraw) */
+    struct Actor *next;       /* 0x04 - sibling/walk-next link: CollectAabbNodesAlongClippedSegment walks it, QueryCollisionTreeRange follows the octree sibling chain */
     union {
-        u16 renderSlotBits;         /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
+        struct Actor *child;  /* 0x08 - first-child link of a "branch" tree node (QueryCollisionTreeRange, treeState == 2) */
+        s32 unk08;            /* 0x08 - forwarded as an opaque VM result word at its one confirmed read site (game/ActorEventHandlerCluster_800295B8.c's OpForwardExtraDataField0x8) - that site does no arithmetic/comparison on it, so it does NOT rule out a pointer interpretation; real type still open, see BindTextureFromNestedActorExtraDataField0x32_1's own actor+8 dereference */
+    };
+    void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
+    u32 flags;                /* 0x10 - flag bits, see COLLISION_NODE_FLAG_*; low 2 bits ALSO double as a per-node shape-kind selector (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) wherever a function masks flags&3 */
+    union {
+        u16 param2;           /* 0x14 - AllocActor's own `param2` argument, stored verbatim */
+        u16 shapeIndex;       /* 0x14 - index into g_scene->0x4c's 8-byte-stride shape table (TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/TestPointVsCollisionNode and others agree on this convention) */
+    };
+    union {
+        u8 type;              /* 0x16 - actor type (3-13), set by AllocActor */
+        u8 treeState;         /* 0x16 - octree/BSP traversal state byte: QueryCollisionTreeRange tests `== 2` for "branch" (child list is valid); MergeAabbTreeRecursive dispatches {2,3,8} */
+    };
+    u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
+    union {
+        s16 unk18;            /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
+        s16 eventIndex;       /* 0x18 - actor-event script index, negative for none (COLLISION_NODE_FLAG_HAS_EVENT) */
+    };
+    union {
+        u16 renderSlotBits;     /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
         struct {
             u8 unk1A;
             u8 unk1B_hi : 2;
-            u8 unk1B_lo : 6;        /* 0x1B low six bits - cleared on a copy (fn_8004E184) */
+            u8 unk1B_lo : 6;    /* 0x1B low six bits - cleared on a copy (fn_8004E184) */
+        };
+        struct {
+            u16 renderSlot : 10; /* 0x1A - 1-based g_renderSlotHandleTable slot (LoadPoolNodeTree) */
+            u16 drawKind : 6;    /* selects the node's draw callbacks (DrawModelNodes, DrawDepthSortedDraws) */
         };
     };
-    void *freeListNext;              /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
-    Vec vecA;                         /* 0x20 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store); also independently read pairwise as unk24/unk30 (`unk30 - unk24`) to feed a per-type extraData field elsewhere - semantic meaning/name still unconfirmed */
-    Vec vecB;                         /* 0x2C - real Vec3, same confirmation source as vecA above; semantic meaning still unconfirmed */
-    Vec pos;                               /* 0x38 - world-space position Vec3 */
-    Vec rot[3];                              /* 0x44..0x64 - rotation basis rows; rot[2] is the facing direction walkers move along, rot[0] = rot[1] x rot[2]; AllocActorSlot defaults it to identity */
-    Vec scale;                                 /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6 */
-    void *extraData;                             /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
-    void *callback;                                /* 0x78 - per-actor callback function pointer */
-    u8 pad7c[4];                                    /* 0x7C - real total size is 0x80, no confirmed accessor for this tail yet */
+    union {
+        void *freeListNext;     /* 0x1C - while freed, links to the next free slot (pool's own +0xC head walks this chain); meaning while allocated unconfirmed */
+        struct Actor *resultNext; /* 0x1C - result-list splice link, DISTINCT from `next`: FindNearestSteppableNodeY/ResolveActorSweepCollision/CollectAabbNodesAlongClippedSegment/QueryCollisionTreeRange walk and write a query RESULT list through it while `next` stays the tree's own sibling link */
+    };
+    union {
+        Vec vecA;               /* 0x20 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store) */
+        Vec extentMin;          /* 0x20 - local-space AABB min (TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsCollisionNode) */
+    };
+    union {
+        Vec vecB;               /* 0x2C - real Vec3, same confirmation source as vecA */
+        Vec extentMax;          /* 0x2C - local-space AABB max */
+    };
+    Vec pos;                    /* 0x38 - world-space position Vec3 */
+    union {
+        Vec rot[3];             /* 0x44..0x64 - rotation basis rows; rot[2] is the facing direction walkers move along, rot[0] = rot[1] x rot[2]; AllocActorSlot defaults it to identity */
+        struct {
+            Vec basisRow0;      /* 0x44 - orientation basis, row 0 (BuildNodeWorldToLocalMtx builds a world-to-local matrix as its TRANSPOSE, gated by flags&0x08000000) */
+            Vec basisRow1;      /* 0x50 */
+            Vec basisRow2;      /* 0x5C */
+        };
+    };
+    union {
+        struct {
+            Vec scale;          /* 0x68 - scale, AllocActorSlot defaults to (1,1,1), AllocActor overrides for types 5/6; BuildNodeWorldToLocalMtx applies it when flags&0x10000000 */
+            void *extraData;    /* 0x74 - per-type-sized polymorphic sub-object, see the struct-level comment above */
+        };
+        struct ParticleItem *particleItems[4]; /* 0x68 - a particle node's (treeState 5) items, in place of scale and extraData */
+    };
+    void *callback;             /* 0x78 - per-actor callback function pointer */
+    u8 pad7c[4];                /* 0x7C - real total size is 0x80, no confirmed accessor for this tail yet */
 } Actor;
+
+/* Flag bits of Actor.flags (grep-confirmed; see each bearer function's own doc comment for the confirming disasm) */
+#define COLLISION_NODE_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsCollisionNode etc.) */
+#define COLLISION_NODE_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
+#define COLLISION_NODE_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsCollisionNode) */
+#define COLLISION_NODE_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsCollisionNode) */
+#define COLLISION_NODE_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
+#define COLLISION_NODE_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
+#define COLLISION_NODE_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
+#define COLLISION_NODE_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
+                                                  * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
+#define COLLISION_NODE_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in FinishHitReaction */
+#define COLLISION_NODE_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
 
 #endif

@@ -30,7 +30,7 @@
  * unconfirmed - m2c-derived control flow and field offsets are verified
  * against the real disassembly, but local names are still raw placeholders.
  */
-s32 fn_80033380(CollisionNode *node, void *item) {
+s32 fn_80033380(Actor *node, void *item) {
     f32 temp_f1;
     f32 temp_f28;
     f32 temp_f29;

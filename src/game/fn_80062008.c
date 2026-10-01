@@ -4,7 +4,6 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/CollisionNode.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/GetTextureCacheSlot.h"
@@ -32,12 +31,12 @@
  * by the block's roll (+0x48) about Z. Real struct names are unconfirmed -
  * kept as raw offsets.
  */
-void fn_80062008(CollisionNode *node, void *item) {
+void fn_80062008(Actor *node, void *item) {
     u8 *extra = (u8 *) ((Actor *) node)->extraData;
     AlignedMtx44 mtx;
     AlignedMtx44 roll;
     ShapeRecord *shape;
-    CollisionNode *slot;
+    Actor *slot;
 
     GetChannelMtx(1, mtx.m);
     mtx.m[3][0] = kExtraDataField0x2CZero;
@@ -54,7 +53,7 @@ void fn_80062008(CollisionNode *node, void *item) {
     if (extra[0x1E] != 1) {
         fn_80061DAC(node, item);
         if (node->flags & 0x80000) {
-            slot = (CollisionNode *) g_renderSlotHandleTable[47];
+            slot = g_renderSlotHandleTable[47];
             if (slot != NULL && (*(u32 *) (extra + 0x14) & 1)) {
                 shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
                 GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);

@@ -3,7 +3,6 @@
 #include <dolphin/gx.h>
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
-#include "game/CollisionNode.h"
 #include "game/DrawEngineFlush.h"
 #include "game/Message.h"
 #include "game/SetChannelMtx.h"
@@ -46,7 +45,7 @@ extern SpriteFrameOffset lbl_80168958[4];
  * NonMatching: scheduling only - retail looks up the frame offset before the
  * sprite row.
  */
-void fn_8004D2A0(CollisionNode *node, void *item) {
+void fn_8004D2A0(Actor *node, void *item) {
     u8 *extra = (u8 *) ((Actor *) node)->extraData;
     ShapePrimitive *prim = (ShapePrimitive *) item;
     AlignedMtx44 mtx;

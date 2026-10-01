@@ -4,7 +4,6 @@
 #include "game/AllocActor.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/CheckRenderSlotState.h"
-#include "game/CollisionNode.h"
 #include "game/CreateFadeTask.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/FinishChampionLevelLoad.h"
@@ -48,7 +47,7 @@ void FinishChampionLevelLoad(void *ctx_) {
     Mtx44 rotation;
     Actor *slot;
 
-    *(CollisionNode **) (ctx + 0x2A0) = fn_80050788();
+    *(Actor **) (ctx + 0x2A0) = fn_80050788();
     *(void **) (ctx + 0x2A4) = CreateFadeTask();
     *(Actor **) (ctx + 0x298) = AllocActor(3, 0, -1);
     (*(Actor **) (ctx + 0x298))->flags |= 0x20000000 | 0x60;

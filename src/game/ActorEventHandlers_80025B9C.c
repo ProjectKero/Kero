@@ -3567,7 +3567,7 @@ void OpInitUvRotateMotion(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     void *base = (void *) argStack[-4];
 
-    InitUvRotateMotion((MotionNodeState *) ((CollisionNode *) base)->extraData, (CollisionNode *) argStack[-3], argStack[-2], *(f32 *) &argStack[-1]);
+    InitUvRotateMotion((MotionNodeState *) ((Actor *) base)->extraData, (Actor *) argStack[-3], argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3751,7 +3751,7 @@ void OpSetActorExtraDataNegatedXYAndWord0x10(ActorEventRecord *dest, void *stack
  */
 void OpScatterTreeTextureOffsets(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    ScatterTreeTextureOffsets((CollisionNode *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    ScatterTreeTextureOffsets((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -4546,7 +4546,7 @@ void RotateAndNormalizeBaseVectorsAndSetFlag1(ActorEventRecord *record, void *st
 void OpClearCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
-        ClearCollisionTreeFlags((CollisionNode *) stack[-2], stack[-1], FALSE);
+        ClearCollisionTreeFlags((Actor *) stack[-2], stack[-1], FALSE);
     }
 }
 
@@ -4561,7 +4561,7 @@ void OpClearCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw) {
 void OpSetCollisionTreeFlags(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-2] != 0) {
-        SetCollisionTreeFlags((CollisionNode *) stack[-2], stack[-1], FALSE);
+        SetCollisionTreeFlags((Actor *) stack[-2], stack[-1], FALSE);
     }
 }
 
@@ -4843,7 +4843,7 @@ void OpSetActorFieldsIfType2(ActorEventRecord *dest, void *stackRaw) {
         *(f32 *) (obj + 0x2c) = b;
         *(f32 *) (obj + 0x30) = b;
         *(f32 *) (obj + 0x34) = b;
-        MergeAabbTreeRecursive((CollisionNode *) obj, *(CollisionNode **) (obj + 0x8));
+        MergeAabbTreeRecursive((Actor *) obj, *(Actor **) (obj + 0x8));
     }
 }
 

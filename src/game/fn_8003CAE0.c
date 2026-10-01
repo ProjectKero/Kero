@@ -22,7 +22,7 @@ s32 fn_8003CAE0(TrailPool *pool, f32 dt) {
     TrailParticle *p;
     s32 i;
     s32 live;
-    CollisionNode *bounds = pool->bounds;
+    Actor *bounds = pool->bounds;
     Vec pos;
     f32 age;
     f32 t;

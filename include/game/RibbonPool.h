@@ -2,7 +2,7 @@
 #define GAME_RIBBONPOOL_H
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /* One particle of a RibbonPool (0x80 bytes); only its age is written here. A
  * negative age means unused. */
@@ -14,7 +14,7 @@ typedef struct RibbonParticle {
 /* The pool fn_8003CC90 builds (a task; fn_8003D300 is its callback): `count`
  * particles from +0x110. Only the fields that function writes are named. */
 typedef struct RibbonPool {
-    CollisionNode *bounds; /* 0x00: the actor that owns it */
+    Actor *bounds; /* 0x00: the actor that owns it */
     u8 pad04[6];
     s16 unkA;              /* 0x0A */
     s16 state;             /* 0x0C: 5 once built */

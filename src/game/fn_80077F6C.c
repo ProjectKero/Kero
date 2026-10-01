@@ -5,7 +5,6 @@
 #include "game/ActorType51ExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/CollisionNode.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderSlotFlags.h"
@@ -28,7 +27,7 @@
  * and copies `tmpl` into its extra data. Then starts its fade values and
  * looks up the texture of its shape. Returns `actor`.
  */
-Actor *fn_80077F6C(CollisionNode *parent, Actor *actor, Actor51Template *tmpl, Vec *pos) {
+Actor *fn_80077F6C(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *pos) {
     ActorType51ExtraData *extra;
     AlignedMtx44 mtx;
 

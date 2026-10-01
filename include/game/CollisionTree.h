@@ -3,14 +3,14 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-void ClearCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings);
-void SetCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings);
-void RotateCollisionTree(CollisionNode *node, Mtx rot, BOOL withSiblings);
-void TranslateCollisionTree(CollisionNode *node, Vec *offset, BOOL withSiblings);
+void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings);
+void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings);
+void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings);
+void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings);
 
 /* The `n`th (from 0) child of `parent` whose treeState is `treeState`, or NULL. */
-CollisionNode *FindNthChildByTreeState(CollisionNode *parent, s32 treeState, s32 n);
+Actor *FindNthChildByTreeState(Actor *parent, s32 treeState, s32 n);
 
 #endif

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/fn_80057210.h"
 
@@ -18,7 +18,7 @@
  * its extraData back at `owner`'s. Real struct names past the offsets used
  * here are unconfirmed - kept as raw offset casts.
  */
-void fn_80057210(CollisionNode *owner, CollisionNode *other) {
+void fn_80057210(Actor *owner, Actor *other) {
     u8 *extra;
 
     InitCtxSubtypeAndAllocExtraData(owner, 0x18);
@@ -26,17 +26,17 @@ void fn_80057210(CollisionNode *owner, CollisionNode *other) {
     owner->drawKind = 5;
     owner->flags |= 0x20000040;
     other->flags |= 0x20000040;
-    *(CollisionNode **) (extra + 0x20) = owner;
-    *(CollisionNode **) (extra + 0x24) = other;
+    *(Actor **) (extra + 0x20) = owner;
+    *(Actor **) (extra + 0x24) = other;
     *(f32 *) (extra + 0x28) = lbl_8029DA38;
     extra[0x2E] = 0;
     *(u16 *) (extra + 0x2C) = 0;
-    (*(CollisionNode **) (extra + 0x24))->flags |= 0x10000000;
-    *(Vec *) (extra + 0x30) = (*(CollisionNode **) (extra + 0x24))->scale;
-    (*(CollisionNode **) (extra + 0x24))->flags |= 0x80000000;
-    (*(CollisionNode **) (extra + 0x24))->extraData = extra;
-    (*(CollisionNode **) (extra + 0x20))->flags |= 0x20000040;
-    (*(CollisionNode **) (extra + 0x24))->flags |= 0x20000040;
+    (*(Actor **) (extra + 0x24))->flags |= 0x10000000;
+    *(Vec *) (extra + 0x30) = (*(Actor **) (extra + 0x24))->scale;
+    (*(Actor **) (extra + 0x24))->flags |= 0x80000000;
+    (*(Actor **) (extra + 0x24))->extraData = extra;
+    (*(Actor **) (extra + 0x20))->flags |= 0x20000040;
+    (*(Actor **) (extra + 0x24))->flags |= 0x20000040;
     *(f32 *) (extra + 0x44) = lbl_8029DA38;
     *(f32 *) (extra + 0x40) = lbl_8029DA38;
     *(f32 *) (extra + 0x3C) = lbl_8029DA38;

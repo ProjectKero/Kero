@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/TransformPoint.h"
 #include "game/Scene.h"
 #include "game/TestPointWithinScaledRadiusOfAabb.h"
@@ -35,10 +35,10 @@
  * same false-positive mechanism), so none are safe to port back. Real
  * logic/operand roles fully confirmed via disasm cross-check. Re-ran
  * longer (~3200 iterations, -j 8, GC/2.7 + `-use_lmw_stmw on`) after the
- * CollisionNode struct conversion - same pattern held, best score 1855
+ * Actor struct conversion - same pattern held, best score 1855
  * vs base 2140, still no zero-score/safe candidate found.
  */
-s32 TestPointWithinScaledRadiusOfAabb(CollisionNode *a1, Vec *b, Mtx44 c) {
+s32 TestPointWithinScaledRadiusOfAabb(Actor *a1, Vec *b, Mtx44 c) {
     f32 *box = &b->x;
     ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;

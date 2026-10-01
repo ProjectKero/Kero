@@ -11,7 +11,7 @@
  * Draws `item` through DrawShapePrimitiveWithVertices with depth writes off and blending
  * on, then turns depth writes back on.
  */
-void fn_8008C654(CollisionNode *node, void *item, void *vertices) {
+void fn_8008C654(Actor *node, void *item, void *vertices) {
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     DrawShapePrimitiveWithVertices(node, item, vertices);

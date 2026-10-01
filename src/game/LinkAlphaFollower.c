@@ -15,18 +15,18 @@
  * ApplyOwnerAlphaToDrawList its callback, keeping the owner at +0x1C of its
  * extra data. Does nothing if either is NULL.
  */
-void LinkAlphaFollower(CollisionNode *owner, CollisionNode *follower) {
+void LinkAlphaFollower(Actor *owner, Actor *follower) {
     if (owner != NULL && follower != NULL) {
         if (follower->extraData == NULL) {
             InitCtxSubtypeAndAllocExtraData(follower, 0x3F);
         }
         if (follower->extraData != NULL) {
-            *(CollisionNode **) ((u8 *) owner->extraData + 0xC0) = follower;
+            *(Actor **) ((u8 *) owner->extraData + 0xC0) = follower;
             follower->pos = owner->pos;
             follower->flags &= ~0x20000000;
             follower->flags |= 0x40;
             ((Actor *) follower)->callback = (void *) ApplyOwnerAlphaToDrawList;
-            *(CollisionNode **) ((u8 *) follower->extraData + 0x1C) = owner;
+            *(Actor **) ((u8 *) follower->extraData + 0x1C) = owner;
         }
     }
 }

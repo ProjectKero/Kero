@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/TransformPoints.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 
@@ -14,7 +14,7 @@
  * @note Size: 0x1BC
  * @note Match: 100% (fuzzy)
  *
- * Produces the 8 world-space corners of a `CollisionNode`'s own local
+ * Produces the 8 world-space corners of a `Actor`'s own local
  * AABB (`extentMin`/`extentMax`) into a 0x60-byte output buffer (8 *
  * vec3), always building the node's local-to-world matrix first via
  * BuildNodeLocalToWorldMtx (`scratch`).
@@ -44,7 +44,7 @@
  * disasm; not yet chased to byte parity.
  */
 void BuildNodeWorldAabbCorners(register void *out, register void *node, register void *scratch) {
-    CollisionNode *n = (CollisionNode *) node;
+    Actor *n = (Actor *) node;
 
     BuildNodeLocalToWorldMtx(scratch, node);
 

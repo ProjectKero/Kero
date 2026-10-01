@@ -2,8 +2,8 @@
 #define GAME_NOP_800AAB18
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-void Nop_800AAB18(CollisionNode *node, void *item);
+void Nop_800AAB18(Actor *node, void *item);
 
 #endif

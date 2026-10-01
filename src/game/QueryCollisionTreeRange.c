@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/SharedConstants.h"
 #include "game/fn_8012C5C4.h"
@@ -17,7 +17,7 @@
  * Whether `node`'s bounds, as resolved by fn_8012C5C4, overlap the box
  * [boxMin, boxMax].
  */
-BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *boxMax) {
+BOOL TestCollisionNodeAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
     f32 minSeed = lbl_8029ED5C;
     f32 maxSeed = lbl_8029ED58;
     Vec min;
@@ -35,7 +35,7 @@ BOOL TestCollisionNodeAabbOverlap(CollisionNode *node, f32 *boxMin, f32 *boxMax)
  * @note Size: 0x10
  * @note Match: 100.00% (fuzzy)
  */
-BOOL IsCollisionNodeEnabled(CollisionNode *node) {
+BOOL IsCollisionNodeEnabled(Actor *node) {
     return (node->flags & COLLISION_NODE_FLAG_DISABLED) == 0;
 }
 
@@ -50,23 +50,23 @@ BOOL IsCollisionNodeEnabled(CollisionNode *node) {
  * themselves (with COLLISION_NODE_FLAG_HIT_MARK cleared). Returns the result
  * list, linked through resultNext.
  */
-CollisionNode *QueryCollisionTreeRange(CollisionNode *node, f32 *boxMin, f32 *boxMax, s32 mask) {
-    CollisionNode *result = NULL;
+Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) {
+    Actor *result = NULL;
 
     while (node != NULL) {
         if (IsCollisionNodeEnabled(node) && (!mask || (node->flags & mask)) &&
             TestCollisionNodeAabbOverlap(node, boxMin, boxMax)) {
             if (node->treeState == 2) {
-                CollisionNode *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
-                CollisionNode *head;
-                CollisionNode *tail;
+                Actor *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
+                Actor *head;
+                Actor *tail;
 
                 /* Permuter-found: the head/tail copies only steer register
                  * allocation (retail keeps the head in its own register and
                  * walks the tail in another); no confirmed basis in source. */
                 tail = head = sub;
                 if (sub != NULL) {
-                    CollisionNode *last = tail;
+                    Actor *last = tail;
 
                     while (last->resultNext != NULL) {
                         last = last->resultNext;

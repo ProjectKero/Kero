@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /* Four floats, copied as a block. */
 typedef struct Float4 {
@@ -29,7 +29,7 @@ typedef struct SparkParticle {
 /* The particle pool at (level data +0x2A0)->0x68: spawn ranges and the slots.
  * Only the fields fn_80050470 reads are named. */
 typedef struct SparkPool {
-    CollisionNode *bounds; /* 0x00: its extents grow to hold every live particle */
+    Actor *bounds; /* 0x00: its extents grow to hold every live particle */
     u8 pad04[0x0E - 0x04];
     s16 count;           /* 0x0E: slots in `particles` */
     u8 pad10[0x34 - 0x10];

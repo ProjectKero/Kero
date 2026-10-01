@@ -8,5 +8,5 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800AAB18(CollisionNode *node, void *item) {
+void Nop_800AAB18(Actor *node, void *item) {
 }

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/IndexedElementArray.h"
 #include "game/SweepContact.h"
 
@@ -35,7 +35,7 @@ typedef struct MotionSweep {
     u8 pad82 : 7;
     u8 pad83[0x8C - 0x83];
     f32 sideAccel;             /* +0x8C: sideways acceleration (perpendicular to the heading) */
-    CollisionNode *touchedNodes; /* +0x90: the nodes the path was found to touch, linked through resultNext */
+    Actor *touchedNodes; /* +0x90: the nodes the path was found to touch, linked through resultNext */
     s32 contactCount;          /* +0x94 */
     SweepContact contacts[10]; /* +0x98 */
 } MotionSweep;

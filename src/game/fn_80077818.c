@@ -3,7 +3,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorType51ExtraData.h"
-#include "game/CollisionNode.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -25,11 +24,11 @@
  * and draws it the same way with its shape's first primitive. Depth writes
  * and blending are turned back on/off afterwards.
  */
-void fn_80077818(CollisionNode *node, void *item) {
+void fn_80077818(Actor *node, void *item) {
     ActorType51ExtraData *extra = (ActorType51ExtraData *) ((Actor *) node)->extraData;
     Mtx44 mtx;
     Mtx44 linkedMtx;
-    CollisionNode *linked;
+    Actor *linked;
     ShapePrimitive *prim;
     f32 size;
 

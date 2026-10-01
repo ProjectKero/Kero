@@ -1,6 +1,5 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 #include "game/AllocActor.h"
 #include "game/Mtx44Identity.h"
 #include "game/fn_8005517C.h"
@@ -33,7 +32,7 @@ Actor *fn_8005517C(Actor *owner, s32 kind) {
     owned = extra + 0x10;
     extra[0x14] = (u8) kind;
     *(f32 *) (extra + 0x1C) = lbl_8029DA18;
-    ((CollisionNode *) owner)->drawKind = 4;
+    ((Actor *) owner)->drawKind = 4;
     owner->flags |= 0x80000000;
     owner->extraData = owned;
     *(f32 *) (extra + 0x20) = lbl_8029DA10;

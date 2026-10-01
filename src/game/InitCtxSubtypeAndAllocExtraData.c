@@ -217,7 +217,7 @@ void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
             switch (code) {
             case 0x1F:
             case 0x42:
-                InitActorExtraDataForCode1F((CollisionNode *) ctx);
+                InitActorExtraDataForCode1F((Actor *) ctx);
                 break;
             }
         }

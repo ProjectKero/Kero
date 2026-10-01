@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/ShapeRecord.h"
 
-/* The texture animation of a timed shape node (its CollisionNode
+/* The texture animation of a timed shape node (its Actor
  * extraData). Index 0 is the u axis, 1 the v axis. */
 typedef struct ShapeTexAnim {
     /* +0x00 */ f32 waveFreq[2];  /* the scale wave's rate */
@@ -18,7 +18,7 @@ typedef struct ShapeTexAnim {
     /* +0x34 */ s16 *noisyUVs;    /* the jittered texture coordinates, allocated on first draw */
 } ShapeTexAnim;
 
-void DrawTimedShapePrimitive(CollisionNode *node, ShapePrimitive *prim, f32 time);
-s32 DrawTimedShapeNode(SceneView *view, CollisionNode *node, ShapeTable *table, f32 time);
+void DrawTimedShapePrimitive(Actor *node, ShapePrimitive *prim, f32 time);
+s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time);
 
 #endif

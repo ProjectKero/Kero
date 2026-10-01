@@ -6,7 +6,7 @@
 /* Real signature confirmed via ground-truth disasm; landed TRUE 100%
  * (see game/InitActorCollisionShapeAndLevelExitCallback.c's own top
  * comment for the full writeup). r3 is an actor pointer treated as a
- * CollisionNode* for its own flags/shapeIndex/extentMin/extentMax
+ * Actor* for its own flags/shapeIndex/extentMin/extentMax
  * fields, f1/f2 are the 2 float args. See game/
  * SetActorField0x17AndExtraDataShortField0x56.c for a verified-matching
  * caller that legitimately declares this 0-arg instead - its own single

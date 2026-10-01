@@ -29,7 +29,7 @@
  * control flow and field offsets are verified against the real
  * disassembly, but local names are still raw placeholders.
  */
-s32 fn_800343F8(CollisionNode *node, void *item) {
+s32 fn_800343F8(Actor *node, void *item) {
     f32 temp_f1;
     f32 temp_f29;
     f32 temp_f30;

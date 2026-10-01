@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/PSMathAsm.h"
 #include "game/fn_80140174.h"
 #include "game/fn_80140120.h"
@@ -24,7 +24,7 @@
  * @note Size: 0x154
  * @note Match: 100% (fuzzy)
  *
- * Builds a `CollisionNode`'s own world-to-local INVERSE-transform Mtx44:
+ * Builds a `Actor`'s own world-to-local INVERSE-transform Mtx44:
  * the upper-left 3x3 is the TRANSPOSE of the node's own orientation basis
  * (`basisRow0`/`basisRow1`/`basisRow2` become columns instead of rows -
  * the inverse of an orthonormal rotation matrix is its transpose), with
@@ -60,7 +60,7 @@
  * byte parity.
  */
 void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
-    CollisionNode *n = (CollisionNode *) node;
+    Actor *n = (Actor *) node;
     Mtx44 *m = (Mtx44 *) outMtx;
 
     (*m)[0][0] = n->basisRow0.x;
@@ -134,7 +134,7 @@ void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
  * node drawn mirrored (DrawDepthSortedDraws uses it for render slots
  * flagged mirrored, with the cull mode flipped).
  */
-void BuildNodeMirroredLocalToWorldMtx(void *outMtx, CollisionNode *node) {
+void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
     NodeMirroredLocalToWorldMtx(outMtx, node);
 }
 
@@ -143,7 +143,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, CollisionNode *node) {
  * @note Size: 0xA8
  * @note Match: 100.00% (fuzzy)
  *
- * Builds the forward (local-to-world) Mtx44 of a CollisionNode: the
+ * Builds the forward (local-to-world) Mtx44 of a Actor: the
  * orientation basis rows copied straight across, the translation row the
  * node's `pos`, then scaled by fn_80140120 when COLLISION_NODE_FLAG_SCALED
  * is set (the inverse direction divides by it instead - see

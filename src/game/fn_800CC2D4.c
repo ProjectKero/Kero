@@ -36,7 +36,7 @@ void fn_800CC2D4(ActorTick *tick, Actor *actor) {
     pos.x = actor->pos.x;
     pos.y = actor->pos.y;
     pos.z = actor->pos.z;
-    for (node = (Actor *) actor->next; node != NULL; node = (Actor *) node->next) {
+    for (node = actor->parent; node != NULL; node = node->parent) {
         AddVecInPlace(&pos, &node->pos);
     }
     SubVec(&extra->velocity, &pos, &extra->lastPos);

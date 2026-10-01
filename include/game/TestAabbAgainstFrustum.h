@@ -3,10 +3,10 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /* Whether any of the 8 world-space `corners` (a BuildAabbCorners result) is
  * inside the node's own box: 0 when all of them lie outside one face of it. */
-s32 TestAabbAgainstFrustum(CollisionNode *node, Vec *corners);
+s32 TestAabbAgainstFrustum(Actor *node, Vec *corners);
 
 #endif

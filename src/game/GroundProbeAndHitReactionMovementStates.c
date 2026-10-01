@@ -424,7 +424,7 @@ collision_tail:
             AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
             AddVec(&sp1CVec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-            if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &sp8Vec, &sp1CVec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
+            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp1CVec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                 void *hit = *(void **) &sp8Vec;
                 u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -599,7 +599,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                     AddVec(&sp18Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                    if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &sp8Vec, &sp18Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
+                    if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp18Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                         void *hit = *(void **) &sp8Vec;
                         u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -1036,7 +1036,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                 AddVec(&sp40Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 AddVec(&spCVec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &spCVec, &spCVec, &sp40Vec, *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &spCVec, &spCVec, &sp40Vec, *(f32 *) (obj + 0x80)) != 0) {
                     void *hit = *(void **) &spCVec;
                     u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -1388,7 +1388,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 AddVec(&sp48Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &sp8Vec, &sp48Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp48Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                     void *hit = *(void **) &sp8Vec;
                     u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 

@@ -74,9 +74,9 @@ s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *ext
         if (extra->unk20 >= g_timedEventLogSet.vec.x) {
             extra->unk20 = lbl_8029DBF8;
             extra->unk26 = 3;
-            StartFadeMotion((CollisionNode *) extra->effectA, 1, NULL);
+            StartFadeMotion((Actor *) extra->effectA, 1, NULL);
             actor->flags &= ~0x40;
-            StartFadeMotion((CollisionNode *) extra->effectB, 2, fn_800603A8);
+            StartFadeMotion((Actor *) extra->effectB, 2, fn_800603A8);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
             extra->unk26 = 3;
@@ -95,9 +95,9 @@ s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *ext
     near = IsPlayerInRange(player, actor);
     if (near) {
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, kMinGapValue);
-        StartFadeMotion((CollisionNode *) extra->effectA, 2, NULL);
+        StartFadeMotion((Actor *) extra->effectA, 2, NULL);
         ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, kMinGapValue);
-        StartFadeMotion((CollisionNode *) extra->effectB, 2, fn_800603A8);
+        StartFadeMotion((Actor *) extra->effectB, 2, fn_800603A8);
         extra->flags &= ~4;
         extra->unk26 = 8;
         return 1;

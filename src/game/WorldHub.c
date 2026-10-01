@@ -7,7 +7,7 @@
 #include "game/WorldHubState.h"
 #include "game/SelectScreenState.h"
 #include "game/Scene.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/SaveSlotState.h"
 #include "game/RenderPipelineState.h"
 #include "game/DrawItemListSetup.h"
@@ -78,7 +78,6 @@
 #include "game/FadeState.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SteerActorWithStick.h"
-#include "game/Actor.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/CharacterSelectState.h"
@@ -130,7 +129,7 @@ extern u8 lbl_80169F10[][4];
 
 /* Scales carousel planet `world` up by its selection highlight. */
 static inline void GrowPlanet(WorldHubState *state, s32 world) {
-    CollisionNode *planet = (CollisionNode *) g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + world];
+    Actor *planet = g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + world];
     f32 scale;
 
     planet->flags |= 0x10000000;
@@ -147,11 +146,11 @@ static inline void ShowWorldName(WorldHubState *state) {
 
 /* The model (other than the player) the player is pointing at: within
  * 1.5 on the ground and within 30 degrees of the player's facing. */
-static inline CollisionNode *FindPointedModel(CollisionNode *player) {
+static inline Actor *FindPointedModel(Actor *player) {
     s32 i;
 
     for (i = 0; i < g_selectScreenState.courseSelect->modelCount; i++) {
-        CollisionNode *model = g_selectScreenState.courseSelect->models[i];
+        Actor *model = g_selectScreenState.courseSelect->models[i];
         Vec toModel;
 
         if (model != NULL && model != player && !(model->flags & 0x20000000)) {
@@ -324,7 +323,7 @@ void InitWorldHubState(void) {
     fn_800AD458(scene, g_stateAssetTable, FALSE, NULL);
 
     if ((state->models[0] = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
-        CollisionNode *node = state->models[0];
+        Actor *node = state->models[0];
 
         g_renderSlotHandleTable[0x18F] = (Actor *) node;
         node->pos.x = 0.0f;
@@ -343,7 +342,7 @@ void InitWorldHubState(void) {
         node->basisRow2.z = firstMtx.m[2][2];
 
         node->flags |= COLLISION_NODE_FLAG_ROTATED;
-        node->unk17 = 8;
+        node->subtype = 8;
         ((RenderSlotExtraData *) node->extraData)->scale = 2e+01f;
         ((RenderSlotExtraData *) node->extraData)->modelScale = g_courseSelectModels[0].scale;
         ((RenderSlotExtraData *) node->extraData)->height = node->extentMax.y - node->extentMin.y;
@@ -354,11 +353,11 @@ void InitWorldHubState(void) {
     }
 
     for (i = 0, tmpl = g_resolvedCourseHandle.templates; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
-        CollisionNode *node;
+        Actor *node;
 
         state->models[i + 1] = node = fn_800ABFE0(scene, &g_courseSelectModels[tmpl->kind].msfPath, g_courseSelectModels[tmpl->kind].name);
         if (node != NULL) {
-            node->unk17 = tmpl->actorField0x17;
+            node->subtype = tmpl->actorField0x17;
             node->flags |= tmpl->actorFlags;
             node->eventIndex = tmpl->actorField0x18;
             if (node->eventIndex >= 0) {
@@ -398,8 +397,8 @@ void InitWorldHubState(void) {
 
     /* The texture cache slot layout is not typed yet: +0x14 is a blend
      * level, +0x3/+0xF colour bytes, +0x1C flags, +0x20 a sub-record. */
-    if ((CollisionNode *) g_renderSlotHandleTable[1] != NULL) {
-        s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[1], 0);
+    if (g_renderSlotHandleTable[1] != NULL) {
+        s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[1], 0);
 
         if (tex >= 0) {
             DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
@@ -413,8 +412,8 @@ void InitWorldHubState(void) {
             slot->items->unk4 = 3;
         }
     }
-    if ((CollisionNode *) g_renderSlotHandleTable[0x1D] != NULL) {
-        s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x1D], 0);
+    if (g_renderSlotHandleTable[0x1D] != NULL) {
+        s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[0x1D], 0);
 
         if (tex >= 0) {
             DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
@@ -446,11 +445,11 @@ void InitWorldHubState(void) {
     SetupWorldHubScene(state, scene);
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {
-        CollisionNode *obj = (CollisionNode *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + i];
+        Actor *obj = g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + i];
 
         if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << i)) {
             if (i >= 0x1A && i < 0x1D) {
-                s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], i - 0x1A);
+                s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[0x4C], i - 0x1A);
 
                 if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                     state->msgTexCacheSlot->items->unk8 =
@@ -801,7 +800,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
         }
     }
 
-    SteerActorWithStick((CollisionNode *) player->actor, stickX, stickY, view);
+    SteerActorWithStick((Actor *) player->actor, stickX, stickY, view);
 }
 
 /**
@@ -880,7 +879,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
 
     if (pad->trg & PAD_BUTTON_A) {
-        CollisionNode *pointed = FindPointedModel((CollisionNode *) state->player.actor);
+        Actor *pointed = FindPointedModel((Actor *) state->player.actor);
 
         if (pointed != NULL && (pointed->flags & COLLISION_NODE_FLAG_HAS_EVENT)) {
             fn_80134D70((s32) g_scene->eventRecords, pointed->eventIndex, NULL, 0);
@@ -1105,7 +1104,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
     obj = g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + id];
     if (g_currentSaveSlot->fuvObjectsShown & bit) {
         if (id >= 0x1A && id < 0x1D) {
-            s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], id - 0x1A);
+            s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[0x4C], id - 0x1A);
 
             if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                 *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
@@ -1300,7 +1299,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     AlignedVec4 axisAngle;
 
     if (state->phase == 5) {
-        CollisionNode *planet = (CollisionNode *) g_renderSlotHandleTable[2];
+        Actor *planet = g_renderSlotHandleTable[2];
 
         switch (state->phaseEntered) {
         case 0:
@@ -1408,7 +1407,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
  * (4) and the first (slot 5 repeats world 0 a full turn on).
  */
 void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
-    CollisionNode *planet = (CollisionNode *) g_renderSlotHandleTable[2];
+    Actor *planet = g_renderSlotHandleTable[2];
     f32 fromAngle;
     f32 toAngle;
     f32 sinAngle;
@@ -1847,7 +1846,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SceneView *view;
     s32 current;
     s32 i;
-    CollisionNode *slot;
+    Actor *slot;
     Vec axis;
     Vec dir;
     AlignedMtx44 spin;
@@ -1873,18 +1872,18 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     ClearStreamBuffer(scene->streamBuffer);
     SetRenderOption(RENDER_OPTION_0x8B, 0);
 
-    if ((slot = (CollisionNode *) g_renderSlotHandleTable[10]) != NULL) {
-        CollisionNode *next = slot->next;
+    if ((slot = g_renderSlotHandleTable[10]) != NULL) {
+        Actor *next = slot->next;
 
         slot->next = NULL;
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
         slot->flags &= ~0x40;
-        DrawRenderTree(scene, (CollisionNode *) g_renderSlotHandleTable[10]);
+        DrawRenderTree(scene, g_renderSlotHandleTable[10]);
         slot->next = next;
         slot->flags |= 0x40;
     }
 
-    if ((slot = (CollisionNode *) g_renderSlotHandleTable[2]) != NULL) {
+    if ((slot = g_renderSlotHandleTable[2]) != NULL) {
         slot->flags &= ~0x40;
         if (state->phase < 5) {
             RotZXYToMtx44(spin.m, state->spinRate.x * dt, state->spinRate.y * dt, state->spinRate.z * dt);
@@ -1904,7 +1903,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SetSceneLightEnabled(scene->lights, 3, FALSE);
 
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
-        if ((slot = (CollisionNode *) g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
+        if ((slot = g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
             state->worldSlots[i].spinAngle = dt * state->worldSlots[i].spinSpeed + state->worldSlots[i].spinAngle;
             if (state->worldSlots[i].spinAngle > (2.0f * PI_F)) {
                 state->worldSlots[i].spinAngle -= (2.0f * PI_F);
@@ -1944,7 +1943,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
  */
 void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     SceneView *view;
-    CollisionNode *slot;
+    Actor *slot;
     SceneLight *light;
     WorldHubCourse *course;
     WorldHubWorld *world;
@@ -1952,12 +1951,12 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     f32 cosAngle;
     s32 i;
 
-    if ((slot = (CollisionNode *) g_renderSlotHandleTable[2]) != NULL) {
+    if ((slot = g_renderSlotHandleTable[2]) != NULL) {
         slot->flags |= 0x40;
         slot->treeState = 9;
     }
-    if ((slot = (CollisionNode *) g_renderSlotHandleTable[9]) != NULL) {
-        CollisionNode *source = (CollisionNode *) g_renderSlotHandleTable[19];
+    if ((slot = g_renderSlotHandleTable[9]) != NULL) {
+        Actor *source = g_renderSlotHandleTable[19];
 
         slot->pos = source->pos;
         source->pos.x = 0.0f;
@@ -1977,7 +1976,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     BuildCameraViewMtx(&view->camera, view->viewMtx);
     fn_800BDA6C(view);
 
-    if (state->overrideTextureId != -1 && (slot = (CollisionNode *) g_renderSlotHandleTable[3]) != NULL) {
+    if (state->overrideTextureId != -1 && (slot = g_renderSlotHandleTable[3]) != NULL) {
         DrawItemList *binding = GetTextureCacheSlot(
             g_renderState.texBindingCache, g_scene->shapeTable->entries[slot->shapeIndex].shape->firstPrimitive.textureId);
 
@@ -1992,7 +1991,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     }
 
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
-        if ((slot = (CollisionNode *) g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
+        if ((slot = g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
             SinCosPoly(&sinAngle, &cosAngle, (PI_F * (f32) (i * 72)) / 1.8e+02f);
             slot->pos.x = 15.0f * sinAngle;
             slot->pos.z = 15.0f * cosAngle;
@@ -2001,7 +2000,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         }
     }
 
-    if ((slot = (CollisionNode *) g_renderSlotHandleTable[4]) != NULL) {
+    if ((slot = g_renderSlotHandleTable[4]) != NULL) {
         state->field0x4C = GetNodePrimitiveTextureId(slot, 0);
     }
 

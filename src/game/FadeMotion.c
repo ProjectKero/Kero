@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 #include "game/CollisionTree.h"
 #include "game/ConfigureActorSubStateEffect.h"
 #include "game/DrawEngineFlush.h"
@@ -29,7 +28,7 @@ extern u8 lbl_802634D8[0x28];
  * NonMatching: the two color repacks load and convert the alpha byte in a
  * different order than retail.
  */
-s32 FadeTargetDrawCallback(CollisionNode *root, void *arg) {
+s32 FadeTargetDrawCallback(Actor *root, void *arg) {
     MotionNodeState *state;
     DrawItemList *list;
     DrawItemList *copy;
@@ -37,7 +36,7 @@ s32 FadeTargetDrawCallback(CollisionNode *root, void *arg) {
     s32 mode;
 
     for (;; i++) {
-        CollisionNode *node = FindNthChildByTreeState(root, 8, i);
+        Actor *node = FindNthChildByTreeState(root, 8, i);
 
         if (node != NULL) {
             state = (MotionNodeState *) node->extraData;
@@ -89,7 +88,7 @@ s32 FadeTargetDrawCallback(CollisionNode *root, void *arg) {
  *
  * The empty `case 0` is what gives retail's dispatch tree.
  */
-void UpdateFadeMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
+void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
     MotionFade *fade = &state->u.fade;
 
     switch (fade->mode) {
@@ -130,7 +129,7 @@ void UpdateFadeMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
  * of the fade with a zero frame time (finishing it at once if the timer is
  * already up). Always returns 1.
  */
-s32 StartFadeMotion(CollisionNode *node, u8 mode, s32 (*onDone)(void *)) {
+s32 StartFadeMotion(Actor *node, u8 mode, s32 (*onDone)(void *)) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
     MotionFade *fade = &state->u.fade;
 

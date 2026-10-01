@@ -193,7 +193,7 @@ static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
         ScaleAddVec(&probe.pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
         hub = g_selectScreenState.courseSelect;
         /* Retail stores the actor here; fn_800B0384 never reads `node`. */
-        probe.node = (CollisionNode *) actor;
+        probe.node = (Actor *) actor;
         ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->modelScale, extra->height, actor,
                                &probe.pos);
         ResolveActorSweepCollision(actor, &probe.pos, 0, extra->modelScale, extra->height);
@@ -258,7 +258,7 @@ void fn_80047A00(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  */
 void fn_80047A30(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec toLeader;
-    CollisionNode *leader = g_selectScreenState.courseSelect->models[0];
+    Actor *leader = g_selectScreenState.courseSelect->models[0];
     RenderSlotExtraData *self = actor->extraData;
     s32 sfx = -1;
 

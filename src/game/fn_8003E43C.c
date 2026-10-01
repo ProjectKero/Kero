@@ -3,7 +3,6 @@
 #include "game/fn_8003E43C.h"
 #include "game/ActorTick.h"
 #include "game/Scene.h"
-#include "game/CollisionNode.h"
 #include "game/fn_80039CD8.h"
 #include "game/fn_80085D84.h"
 #include "game/fn_800530D8.h"
@@ -254,7 +253,7 @@ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
         fn_8007CD00(tick, actor);
         break;
     case 0x32:
-        UpdateTurningActor((Scene *) tick, (CollisionNode *) actor);
+        UpdateTurningActor((Scene *) tick, (Actor *) actor);
         break;
     case 0x35:
         fn_8008681C(tick, actor);

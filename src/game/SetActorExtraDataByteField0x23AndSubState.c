@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 
 /**
  * @note Address: 0x8007D300
@@ -20,7 +19,7 @@
  * byte (there merging the constant 2 instead). Real struct/field names
  * and this function's own real role/callers unconfirmed.
  *
- * The low six bits of +0x1B are the node's draw kind (CollisionNode.drawKind).
+ * The low six bits of +0x1B are the node's draw kind (Actor.drawKind).
  */
 void SetActorExtraDataByteField0x23AndSubState(void *actor, s32 value) {
     void *extraData = ((Actor *) actor)->extraData;
@@ -29,5 +28,5 @@ void SetActorExtraDataByteField0x23AndSubState(void *actor, s32 value) {
     if (value != 1) {
         return;
     }
-    ((CollisionNode *) actor)->drawKind = 0xD;
+    ((Actor *) actor)->drawKind = 0xD;
 }

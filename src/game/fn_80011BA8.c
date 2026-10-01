@@ -1,13 +1,12 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/fn_80011BA8.h"
 #include "game/OctreeCollision.h"
 #include "game/fn_800B6FE0.h"
 #include "game/fn_800B0384.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
-#include "game/Actor.h"
 #include "game/SharedConstants.h"
 
 
@@ -21,7 +20,7 @@
  *
  * A ground/ledge-probe classifier: tries a handful of already-existing
  * (still-unclaimed) search helpers against `g_scene->field0x1C`'s
- * collision context, then walks the `CollisionNode` result list returned
+ * collision context, then walks the `Actor` result list returned
  * by `fn_800B6FE0` looking for the highest-Y steppable node
  * (`TestVerticalProbeVsCollisionNode`'s own `out[1]`), then runs one more
  * search (`fn_800B0384`) whose 3-bit result mask can either return `1`
@@ -43,7 +42,7 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
     f32 best = lbl_8029CAE0;
     s32 code = -1;
     void *candidate;
-    CollisionNode *node;
+    Actor *node;
     s32 bits;
     void *ctx;
 

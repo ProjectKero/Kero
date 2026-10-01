@@ -2,7 +2,6 @@
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/CollisionNode.h"
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
@@ -36,9 +35,9 @@
  */
 void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
     u8 *state = (u8 *) obj;
-    CollisionNode *tracked = *(CollisionNode **) (state + 8);
+    Actor *tracked = *(Actor **) (state + 8);
     u8 *entries = *(u8 **) (state + 0x110);
-    CollisionNode *found;
+    Actor *found;
     f32 out[3];
     f32 best;
     GroundProbe probe;
@@ -52,7 +51,7 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
             pos->y = out[1] + *(f32 *) (state + 0x9C);
             return tracked;
         }
-        *(CollisionNode **) (state + 8) = NULL;
+        *(Actor **) (state + 8) = NULL;
     }
     found = NULL;
     if (FindNearestNodeAndStoreResult(g_scene->field0x1C, pos, &best) == 0) {
@@ -61,7 +60,7 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
     }
     entry = entries;
     for (i = 0; i < *(s32 *) (entries + 0x94); i++) {
-        probe.node = *(CollisionNode **) (entry + 0xA8);
+        probe.node = *(Actor **) (entry + 0xA8);
         probe.pos = *pos;
         switch (fn_800AFC50(&probe)) {
         case 1:

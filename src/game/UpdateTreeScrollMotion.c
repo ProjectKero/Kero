@@ -16,8 +16,8 @@
  *
  * NonMatching: register numbering only (and the shared .sdata2 pool).
  */
-void UpdateTreeScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
-    CollisionNode *target = (CollisionNode *) state->target;
+void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    Actor *target = (Actor *) state->target;
 
     if (target != NULL) {
         f32 scale = 1024.0f;
@@ -28,7 +28,7 @@ void UpdateTreeScrollMotion(CollisionNode *node, MotionNodeState *state, f32 dt)
         s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
         s16 shiftU;
         s16 shiftV;
-        CollisionNode *child;
+        Actor *child;
 
         state->u.scroll.minV = 0x7FFF;
         state->u.scroll.minU = 0x7FFF;

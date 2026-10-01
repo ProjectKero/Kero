@@ -2,7 +2,7 @@
 #include "game/AlignedMtx44.h"
 #include "game/BuildAabbCorners.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/MtxRowConcat.h"
 #include "game/NodeTouchesSweepPath.h"
 #include "game/PsVec.h"
@@ -33,7 +33,7 @@
  * NonMatching: register numbering (retail's saved registers run query, node,
  * path, count from r28; this has count in r28).
  */
-s32 NodeTouchesSweepPath(SweepQuery *query, CollisionNode *node, Vec *path, s32 count) {
+s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     Vec corners[8];
     AlignedMtx44 mtx;
     Vec box[2];

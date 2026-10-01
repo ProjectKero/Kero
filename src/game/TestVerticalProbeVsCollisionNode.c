@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
@@ -78,7 +78,7 @@ static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *posB, f32 *out) {
 }
 
 s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
-    CollisionNode *n = (CollisionNode *) node;
+    Actor *n = (Actor *) node;
     Vec probes[2];
     Vec delta;
     AlignedMtx44 mtx;

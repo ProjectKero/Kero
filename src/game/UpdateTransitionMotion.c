@@ -28,8 +28,8 @@
  * ops; this writes it per component. The unit's constants also come from the
  * shared .sdata2 pool of the whole motion system.
  */
-void UpdateTransitionMotion(CollisionNode *node, MotionNodeState *state, f32 dt) {
-    CollisionNode *target = (CollisionNode *) state->target;
+void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    Actor *target = (Actor *) state->target;
 
     if (target != NULL && MOTION_IS_RUNNING(state)) {
         f32 progress = StepMotionProgress(state, dt);

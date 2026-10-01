@@ -3,7 +3,6 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
-#include "game/CollisionNode.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/TransformPoint.h"
@@ -19,7 +18,7 @@
  * 0x800 set; otherwise the target's position is taken into `node`'s space
  * and its squared distance from `center` compared with `radius` squared.
  */
-BOOL fn_8009987C(CollisionNode *node, Vec *center, f32 radius, Actor *target) {
+BOOL fn_8009987C(Actor *node, Vec *center, f32 radius, Actor *target) {
     AlignedMtx44 toLocal;
     Vec local;
 

@@ -297,7 +297,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
 
-                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
                         fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
@@ -333,7 +333,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
 
-                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
                         s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
@@ -426,7 +426,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             vecB[1] = *(f32 *) (st + 0x20);
             vecB[2] = *(f32 *) (st + 0x24);
 
-            if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+            if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                 u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                 s32 skip = 0;
                 if (hkind == 12) {
@@ -548,7 +548,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     vecB[1] = *(f32 *) (st + 0x20);
                     vecB[2] = *(f32 *) (st + 0x24);
 
-                    if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
+                    if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                         u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                         if (hkind == 12) {
                             s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);

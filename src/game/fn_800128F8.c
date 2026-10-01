@@ -61,7 +61,7 @@
  * the pre-retype baseline. `obj+0x1C`'s own hit-node chain fields
  * (`+0x74`/`+0x16`/`+0x74`/`+0x4`) are left as raw offset casts - no
  * confirmed struct exists yet for that chain (it is NOT
- * game/CollisionNode.h's own `CollisionNode`, whose own layout has no
+ * game/Actor.h's own `Actor`, whose own layout has no
  * `+0x74` field).
  */
 void fn_800128F8(Actor *actor, void *obj) {

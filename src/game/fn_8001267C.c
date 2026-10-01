@@ -114,7 +114,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, Vec *pos, void **hitOut) {
 
         elem = track;
         for (i = 0; i < *(s32 *) (track + 0x94); i++, elem += 0x14) {
-            probe.node = *(CollisionNode **) (elem + 0xa8);
+            probe.node = *(Actor **) (elem + 0xa8);
             probe.pos = vec;
 
             switch (fn_800AFC50(&probe)) {

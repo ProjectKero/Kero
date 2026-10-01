@@ -2,8 +2,8 @@
 #define _GAME_DRAWWEIGHTBLENDEDRENDERSLOT
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-void DrawWeightBlendedRenderSlot(CollisionNode *node, void *item);
+void DrawWeightBlendedRenderSlot(Actor *node, void *item);
 
 #endif

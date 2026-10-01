@@ -22,7 +22,7 @@
  * previously uncalled from any landed function). Real struct/field names,
  * function name, and the opcode this belongs to are unconfirmed.
  */
-void fn_80032AC0(CollisionNode *arg0, MotionNodeState *arg1, f32 farg0) {
+void fn_80032AC0(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     AlignedMtx44 mtx;
     void *vectors;
 

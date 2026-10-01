@@ -2,8 +2,8 @@
 #define GAME_FN_80057210
 
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-void fn_80057210(CollisionNode *owner, CollisionNode *other);
+void fn_80057210(Actor *owner, Actor *other);
 
 #endif

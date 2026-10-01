@@ -55,11 +55,11 @@ void fn_8008A5BC(void *ctx, s32 scene) {
  */
 void DrawPlayerParticleItems(void *ctx, Scene *scene) {
     s32 i;
-    CollisionNode *player;
+    Actor *player;
     ParticleItem *item;
 
     for (i = 0; i < 4; i++) {
-        player = *(CollisionNode **) ((u8 *) g_levelData + 0x2A8 + i * 4);
+        player = *(Actor **) ((u8 *) g_levelData + 0x2A8 + i * 4);
         if (player != NULL && (player->flags & 0x40) == 0) {
             item = player->particleItems[0];
             if (item != NULL) {

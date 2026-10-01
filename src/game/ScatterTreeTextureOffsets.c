@@ -17,12 +17,12 @@
  *
  * NonMatching: register numbering only (and the shared .sdata2 pool).
  */
-void ScatterTreeTextureOffsets(CollisionNode *motionNode, f32 rangeU, f32 rangeV) {
+void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
     MotionNodeState *state = (MotionNodeState *) motionNode->extraData;
-    CollisionNode *target = (CollisionNode *) state->target;
+    Actor *target = (Actor *) state->target;
 
     if (target != NULL) {
-        CollisionNode *child = target->child;
+        Actor *child = target->child;
         ShapeTable *shapes = g_scene->shapeTable;
 
         for (; child != NULL; child = child->next) {

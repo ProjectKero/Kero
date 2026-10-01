@@ -10,7 +10,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/DrawShapePrimitive.h"
 
-typedef void (*CallbackDrawFn)(SceneView *view, CollisionNode *node);
+typedef void (*CallbackDrawFn)(SceneView *view, Actor *node);
 
 /**
  * @note Address: 0x8012DD44
@@ -25,7 +25,7 @@ typedef void (*CallbackDrawFn)(SceneView *view, CollisionNode *node);
  * NonMatching: register numbering only.
  */
 void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
-    CollisionNode *node;
+    Actor *node;
 
     if (draw->farther != NULL) {
         DrawDepthSortedDraws(view, draw->farther);

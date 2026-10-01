@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/AlignedMtx44.h"
 #include "game/Message.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
@@ -23,7 +23,7 @@
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts.
  */
-void fn_8005FBEC(CollisionNode *node, void *item, void *vertices) {
+void fn_8005FBEC(Actor *node, void *item, void *vertices) {
     u8 *extra = (u8 *) node->extraData;
     AlignedMtx44 mtx;
 
@@ -32,7 +32,7 @@ void fn_8005FBEC(CollisionNode *node, void *item, void *vertices) {
         u16 flags = *(u16 *) (extra + 0x24);
 
         if (!(flags & 1) && !(flags & 4)) {
-            CollisionNode *model = *(CollisionNode **) (extra + 0x40);
+            Actor *model = *(Actor **) (extra + 0x40);
             ShapePrimitive *primitive = &g_scene->shapeTable->entries[model->shapeIndex].shape->firstPrimitive;
 
             SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);

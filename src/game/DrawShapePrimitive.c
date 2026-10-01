@@ -36,7 +36,7 @@ static inline void SetColoredVertexUvArrays(u8 *vertices, s32 uvSetCount, s32 st
  *
  * NonMatching: register numbering only.
  */
-void DrawShapePrimitive(CollisionNode *node, void *item) {
+void DrawShapePrimitive(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     ShapePrimitiveDrawHook hook;
     s32 hasColor;

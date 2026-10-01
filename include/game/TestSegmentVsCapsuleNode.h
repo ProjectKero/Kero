@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Tests a segment vs a CollisionNode's own capsule shape - see
+/* Tests a segment vs a Actor's own capsule shape - see
  * game/TestSegmentVsCapsuleNode.c's own doc comment. */
 s32 TestSegmentVsCapsuleNode(void *record, void *node);
 

@@ -28,7 +28,7 @@ typedef void (*Callback)(void *);
  * not just an under-tested one. Logic/operands otherwise fully
  * confirmed correct via disasm.
  */
-void InvokeOptionalFieldCallback(CollisionNode *a, MotionNodeState *b) {
+void InvokeOptionalFieldCallback(Actor *a, MotionNodeState *b) {
     u8 *base = (u8 *) b + 0x10;
     Callback func = *(Callback *) (base + 0x24);
 

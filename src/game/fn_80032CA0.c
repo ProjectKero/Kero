@@ -16,7 +16,7 @@
  * flag cleared. One of the case bodies UpdateMotionNode dispatches to (see
  * game/fn_80032AC0.c); `arg0` is unused.
  */
-void fn_80032CA0(CollisionNode *arg0, MotionNodeState *arg1, f32 farg0) {
+void fn_80032CA0(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     MotionKeyframes *keys = &arg1->u.keys;
 
     if (!(keys->flags & 1)) {

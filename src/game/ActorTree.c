@@ -21,7 +21,7 @@
  * @note Address: 0x800B0A70
  * @note Size: 0x314
  */
-void ClearCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings) {
+void ClearCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags &= ~flags;
     if (node->child != NULL) {
         ClearCollisionTreeFlags(node->child, flags, TRUE);
@@ -35,7 +35,7 @@ void ClearCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings) 
  * @note Address: 0x800B0D84
  * @note Size: 0x310
  */
-void SetCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings) {
+void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
     node->flags |= flags;
     if (node->child != NULL) {
         SetCollisionTreeFlags(node->child, flags, TRUE);
@@ -52,7 +52,7 @@ void SetCollisionTreeFlags(CollisionNode *node, u32 flags, BOOL withSiblings) {
  * Rotates each node's basis by `rot` and marks it rotated. Does not
  * descend below nodes in tree state 9.
  */
-void RotateCollisionTree(CollisionNode *node, Mtx rot, BOOL withSiblings) {
+void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
     node->flags |= COLLISION_NODE_FLAG_ROTATED;
     if (node->treeState != 9 && node->child != NULL) {
@@ -70,7 +70,7 @@ void RotateCollisionTree(CollisionNode *node, Mtx rot, BOOL withSiblings) {
  * Moves each node's position by `offset`. Does not descend below nodes in
  * tree state 9.
  */
-void TranslateCollisionTree(CollisionNode *node, Vec *offset, BOOL withSiblings) {
+void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
     AddVecInPlace(&node->pos, offset);
     if (node->treeState != 9 && node->child != NULL) {
         TranslateCollisionTree(node->child, offset, TRUE);

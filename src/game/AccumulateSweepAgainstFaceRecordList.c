@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PsVec.h"
 #include "game/SweepQueryContext.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/TestSweepVsFacePlaneAndPolygon.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
@@ -35,14 +35,14 @@
  * real bug found and fixed while chasing this: `c`'s Vec3 copy uses raw
  * 32-bit word loads/stores, not float loads, matching `b`'s own copy
  * style - same "bulk verbatim copy" idiom). Re-ran longer after the
- * CollisionNode struct conversion (~5800 iterations, -j 8, GC/2.7 +
+ * Actor struct conversion (~5800 iterations, -j 8, GC/2.7 +
  * `-use_lmw_stmw on`): best score improved to 2115 vs base 2460, still
  * did not reach 0 - a real, not-yet-closed residual, not confirmed
  * unfixable given the run length.
  */
 s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32 e) {
-    CollisionNode *a1 = (CollisionNode *) a;
-    CollisionNode *b1 = (CollisionNode *) b;
+    Actor *a1 = (Actor *) a;
+    Actor *b1 = (Actor *) b;
     f32 *c1 = (f32 *) c;
     Scene *mgr = g_scene;
     SweepQueryContext record;

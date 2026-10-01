@@ -6,7 +6,6 @@
 #include "game/ActorTimedSequenceExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/CollisionNode.h"
 #include "game/PsVec.h"
 #include "game/TransformPoint.h"
 #include "game/fn_8008C6C8.h"

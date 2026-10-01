@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/Scene.h"
 #include "game/SceneFltMax.h"
@@ -20,11 +20,11 @@
  */
 void fn_800B2058(void *pool) {
     u8 *base = pool;
-    CollisionNode *node;
+    Actor *node;
     s32 i;
 
-    node = (CollisionNode *) (base + 0x10);
-    for (i = 0; i < *(s32 *) (base + 8); i++, node = (CollisionNode *) ((u8 *) node + 0x80)) {
+    node = (Actor *) (base + 0x10);
+    for (i = 0; i < *(s32 *) (base + 8); i++, node = (Actor *) ((u8 *) node + 0x80)) {
         switch (node->treeState) {
         case 3: {
             u32 flags = node->flags;
@@ -61,8 +61,8 @@ void fn_800B2058(void *pool) {
         }
     }
 
-    node = (CollisionNode *) (base + 0x10);
-    for (i = 0; i < *(s32 *) (base + 8); i++, node = (CollisionNode *) ((u8 *) node + 0x80)) {
+    node = (Actor *) (base + 0x10);
+    for (i = 0; i < *(s32 *) (base + 8); i++, node = (Actor *) ((u8 *) node + 0x80)) {
         if (node->treeState == 2 && node->parent == NULL && node->child != NULL) {
             MergeAabbTreeRecursive(node, node->child);
         }

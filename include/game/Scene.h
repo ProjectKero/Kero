@@ -8,7 +8,7 @@
 #include <dolphin/mtx.h>
 #include "game/ActorEventRecord.h"
 #include "game/AlignedMtx44.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/PlaneOutcode.h"
 #include "game/SkyDome.h"
 #include "game/ShapeRecord.h"
@@ -72,7 +72,7 @@ typedef struct SceneView {
     Mtx44 viewMtx;           /* +0x090: built from `camera` (BuildCameraViewMtx) */
     AlignedMtx44 modelMtx;   /* +0x0D0: node matrices are built here before drawing */
     AlignedMtx44 modelViewMtx; /* +0x110: modelMtx concatenated with viewMtx */
-    struct CollisionNode *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
+    struct Actor *lastDrawnNode; /* +0x150: whose matrix is loaded in `modelMtx` */
     struct DepthSortedDrawList *drawStream; /* +0x154: this frame's depth-sorted draws */
     u16 viewportWidth;       /* +0x158 */
     u16 viewportHeight;      /* +0x15A */
@@ -166,7 +166,7 @@ typedef struct SceneView {
 
 /* g_scene->shapeTable: a counted array (AllocCountedWordArray,
  * filled by AppendTableEntry8) of the shape records an actor's `param2`
- * or a CollisionNode's `shapeIndex` selects. */
+ * or a Actor's `shapeIndex` selects. */
 typedef struct ShapeTableEntry {
     ShapeRecord *shape;
     ShapeRecord *faceMeshes; /* a chain of collision face meshes linked by
@@ -207,7 +207,7 @@ typedef struct Scene {
      * poolNodeListHead, actor) call site (e.g.
      * game/AllocRenderSlotFromKey.c). */
     void *poolNodeListHead;
-    /* +0x14: head of a THIRD, DISTINCT `CollisionNode *` linked list (own
+    /* +0x14: head of a THIRD, DISTINCT `Actor *` linked list (own
      * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
      * confirmed via full instruction cross-check), separate from field0x18
      * below - walked by both game/fn_800B0384.c (landed 2026-09-17, once
@@ -220,12 +220,12 @@ typedef struct Scene {
      * distinction never showed up there. Real purpose of the node LIST
      * itself (who links onto it) still unconfirmed - only the shape of
      * its own nodes is. */
-    CollisionNode *field0x14;
-    /* +0x18: head of a second `CollisionNode *` list: DetachFlaggedSceneNodes
+    Actor *field0x14;
+    /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
      * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
      * field0x14. Read by ScanMaxActorHeight and fn_800B0384; zeroed by
      * game/fn_800AD458.c at course load. */
-    CollisionNode *field0x18;
+    Actor *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
      * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/fn_800C98C0 across ~16 files
@@ -252,7 +252,7 @@ typedef struct Scene {
     /* +0x28: the current player's actor while the player-state update runs
      * (LevelStateUpdate and siblings set and clear it). DrawChampionSceneFrame
      * aims the active view's focus data at its bounds. */
-    CollisionNode *focusNode;
+    Actor *focusNode;
     /* +0x2C: base of an inline pointer array (NOT a separate allocation -
      * game/ActorEventHandlerCluster_80028B24.c's
      * OpSetSceneSlotAndMaskField0x10 indexes this FIELD LOCATION
@@ -268,7 +268,7 @@ typedef struct Scene {
     void *field0x2C[1];
     u8 pad30[0xC]; /* unconfirmed - covers the rest of field0x2C's real
                      * (unknown) length up to the next confirmed field */
-    CollisionNode *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through resultNext */
+    Actor *deferredNodes; /* +0x3C: type-5 nodes DrawRenderTree defers, linked through resultNext */
     SkyDome *skyDome; /* +0x40: game/SkyDome.c; created by InitScene */
     /* +0x44: the shared, global 4-slot ActorEventRecord pool - "every
      * actor/trigger in the game shares this SAME 4-slot record pool" per

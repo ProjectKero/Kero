@@ -28,7 +28,7 @@ extern const f32 lbl_8029E3A0;
 extern const f32 lbl_8029E378; /* 0.0f */
 
 /* Puts `node` back to the orientation and position it saved and stops its turn. */
-static inline void RestoreSavedTransform(CollisionNode *node) {
+static inline void RestoreSavedTransform(Actor *node) {
     if (node != NULL) {
         TurningActorState *state = (TurningActorState *) node->extraData;
 
@@ -51,7 +51,7 @@ static inline void RestoreSavedTransform(CollisionNode *node) {
  * rotated about the first saved vector by the eased fraction of a
  * quarter turn.
  */
-void UpdateTurningActor(Scene *scene, CollisionNode *node) {
+void UpdateTurningActor(Scene *scene, Actor *node) {
     TurningActorState *state = (TurningActorState *) node->extraData;
 
     switch (state->mode) {
@@ -83,7 +83,7 @@ void UpdateTurningActor(Scene *scene, CollisionNode *node) {
  * Restores the saved orientation and position, starts `node` turning
  * (mode 1) and plays its sound. Does nothing for NULL.
  */
-void StartTurningActor(CollisionNode *node) {
+void StartTurningActor(Actor *node) {
     if (node != NULL) {
         TurningActorState *state = (TurningActorState *) node->extraData;
 
@@ -100,7 +100,7 @@ void StartTurningActor(CollisionNode *node) {
  * Puts `node` back to the orientation and position it saved and stops
  * its turn (mode 0). Does nothing for NULL. StartTurningActor inlines it.
  */
-void ResetTurningActor(CollisionNode *node) {
+void ResetTurningActor(Actor *node) {
     RestoreSavedTransform(node);
 }
 
@@ -112,7 +112,7 @@ void ResetTurningActor(CollisionNode *node) {
  * orientation and position in it, and resets it to them (which also clears
  * the elapsed time and the mode).
  */
-void InitTurningActor(CollisionNode *node) {
+void InitTurningActor(Actor *node) {
     TurningActorState *state;
 
     InitCtxSubtypeAndAllocExtraData(node, 0x32);

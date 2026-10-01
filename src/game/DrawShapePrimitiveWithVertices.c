@@ -26,7 +26,7 @@
  * NonMatching: register numbering only (the texture-coordinate loop's
  * i/uv/stride registers).
  */
-void DrawShapePrimitiveWithVertices(CollisionNode *node, void *item, void *vertices) {
+void DrawShapePrimitiveWithVertices(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
     ShapePrimitiveVerticesDrawHook hook;
     s32 hasColor;

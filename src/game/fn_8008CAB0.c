@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/fn_8008CA48.h"
@@ -61,7 +61,7 @@ void fn_8008CA48(s32 a, s32 b, s32 c, s32 d) {
  * fake 2nd argument).
  */
 void *fn_8008CAB0(void *arg0) {
-    CollisionNode *node = (CollisionNode *) arg0;
+    Actor *node = (Actor *) arg0;
     void *sub;
 
     InitCtxSubtypeAndAllocExtraData(arg0, 0x40);

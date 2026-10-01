@@ -93,7 +93,7 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
         doCode1:
             if (probe.floorY > outDist) {
                 outDist = probe.floorY + weight;
-                *(CollisionNode **) (objb + 0x1C) = probe.floorNode;
+                *(Actor **) (objb + 0x1C) = probe.floorNode;
             } else {
                 outDist += weight;
                 flags &= ~3;
@@ -106,7 +106,7 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
 
                 if (probe.ceilY <= threshold) {
                     outDist = probe.ceilY + weight;
-                    *(CollisionNode **) (objb + 0x1C) = probe.ceilNode;
+                    *(Actor **) (objb + 0x1C) = probe.ceilNode;
                 }
             }
             break;

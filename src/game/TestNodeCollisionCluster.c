@@ -3,7 +3,7 @@
 #include "game/Scene.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/ClipSegmentAgainstAabbPlanes.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 #include "game/GetShapeTableFaceMeshes.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/TestSegmentVsCapsuleNode.h"
@@ -120,7 +120,7 @@ static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hi
  * this function actually writes into it (posA/posB at +0xb8..+0xcf).
  */
 s32 TestSegmentVsCapsuleNode(void *record, void *node) {
-    CollisionNode *n = (CollisionNode *) node;
+    Actor *n = (Actor *) node;
     u8 *rec = (u8 *) record;
     AlignedMtx44 mtx;
     f32 threshold;
@@ -216,7 +216,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  * spills the last-vertex coordinates through the stack inside the edge loop.
  */
 s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
-    CollisionNode *n = (CollisionNode *) node;
+    Actor *n = (Actor *) node;
     u8 *rec = (u8 *) record;
     AlignedMtx44 mtx;
     Vec *vertices, *faceNormal;
@@ -347,7 +347,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
  *   - 3 (capsule): `TestSegmentVsCapsuleNode(record, node)`.
  */
 s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
-    CollisionNode *n = (CollisionNode *) node;
+    Actor *n = (Actor *) node;
     /* The full 0x160-byte record ResolveActorSweepCollision uses; retail's
      * 0x1C0-byte frame only fits that size, though this function touches
      * no more than +0xCF of it. */
@@ -436,9 +436,9 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  * cascading through the whole function - already far from a close match,
  * not chased further.
  *
- * Collects every `CollisionNode` within `threshold` of the segment from
+ * Collects every `Actor` within `threshold` of the segment from
  * `actor`'s own cached position (`actor+0x38`, the same AABB-shaped
- * record layout as `CollisionNode` itself - `extentMin`@0x20/`extentMax`@0x2c/
+ * record layout as `Actor` itself - `extentMin`@0x20/`extentMax`@0x2c/
  * `pos`@0x38) to `*pos`, returning them spliced into a singly-linked
  * result list via each node's own `resultNext` field (same convention as
  * every other search in this cluster).
@@ -483,20 +483,20 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  * `resultNext`) and continues to the next candidate (no early return -
  * every matching candidate in the queried box is collected).
  *
- * `node`/`actor` are now real `CollisionNode *`/offset-cast pointers per
- * this cluster's established conventions (see include/game/CollisionNode.h).
+ * `node`/`actor` are now real `Actor *`/offset-cast pointers per
+ * this cluster's established conventions (see include/game/Actor.h).
  * The record's +0x10 delta (`*pos - actor->pos`) is cached up front, as the
  * sibling tests expect. NonMatching: the shape-kind switch follows retail's
  * block order (box, capsule, sphere); the remaining gap is register
  * allocation and the order of the box-overlap compares.
  */
-CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
+Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     u8 *a = (u8 *) actor;
     f32 pad = lbl_8029ED74 * threshold;
     f32 boxMax[3];
     f32 boxMin[3];
-    CollisionNode *node;
-    CollisionNode *result = NULL;
+    Actor *node;
+    Actor *result = NULL;
     Mtx44 mtx;
     u8 record[0xd0];
 
@@ -524,7 +524,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     *(f32 *) (record + 0x3c) = pos->z;
 
     while (node != NULL) {
-        CollisionNode *next = node->resultNext;
+        Actor *next = node->resultNext;
         s32 hit = 0;
 
         if ((void *) node != actor) {
@@ -614,12 +614,12 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
  * NonMatching: register numbering (retail keeps self, hitNode, from and to in
  * r25-r28 in that order).
  */
-s32 FindNodeHitBySweep(CollisionNode *self, CollisionNode **hitNode, Vec *from, Vec *to, f32 radius) {
+s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 radius) {
     SweepQueryContext sweep;
     Mtx44 mtx;
     f32 boxMax[3];
     f32 boxMin[3];
-    CollisionNode *node;
+    Actor *node;
     ShapeRecord *mesh;
 
     boxMin[0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;

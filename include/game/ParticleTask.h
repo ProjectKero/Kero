@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
 /* One particle of a ParticleTask (0x70 bytes). A negative age means the slot is free. */
 typedef struct TaskParticle {
@@ -29,7 +29,7 @@ typedef struct TaskParticle {
  * PARTICLE_TASK_FIXED_POS flag is set) and the ranges they are given: each
  * "x / xSpread" pair is a value and how far a random draw may move it. */
 typedef struct ParticleTask {
-    CollisionNode *bounds;  /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
+    Actor *bounds;  /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
     u8 pad04[0x0E - 0x04];
     s16 count;              /* 0x0E */
     s32 (*tick)(void *task, f32 dt); /* 0x10 */

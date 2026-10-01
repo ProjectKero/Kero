@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Scene.h"
-#include "game/CollisionNode.h"
+#include "game/Actor.h"
 
-void fn_80022718(Scene *scene, CollisionNode *node);
+void fn_80022718(Scene *scene, Actor *node);
 
 #endif

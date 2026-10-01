@@ -21,7 +21,7 @@
  * centered on the bounding box, then the vertices are flushed and the
  * texture bound.
  */
-void DrawShapePrimitiveIndexed(CollisionNode *node, void *item, void *vertices) {
+void DrawShapePrimitiveIndexed(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
 
     if (prim->flags & SHAPE_PRIMITIVE_REFLECTION_CENTERED) {
@@ -50,7 +50,7 @@ void DrawShapePrimitiveIndexed(CollisionNode *node, void *item, void *vertices) 
  * NonMatching: register numbering (retail keeps `vertices` and the
  * texture-coordinate pointer in r29/r28, the reverse of this build).
  */
-void DrawIndexedTriangles(CollisionNode *node, void *item, void *vertices) {
+void DrawIndexedTriangles(Actor *node, void *item, void *vertices) {
     ShapePrimitive *prim = item;
     u8 *data;
     u16 *uvs;
