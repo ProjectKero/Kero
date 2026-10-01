@@ -93,6 +93,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
     u8 *p = (u8 *) pos;
     f32 posY = *(f32 *) (p + 4);
     f32 radiusSq = radius * radius;
+    f32 *cur;
     s32 i;
 
     BuildNodeWorldAabbCorners(quad, node, scratch);
@@ -102,9 +103,9 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
         return 0;
     }
 
-    for (i = 0; i < 4; i++) {
-        f32 *cur = (f32 *) (quad + i * 0xc);
-        f32 *next = (i < 3) ? (f32 *) (quad + (i + 1) * 0xc) : (f32 *) quad;
+    cur = (f32 *) quad;
+    for (i = 0; i < 4; i++, cur += 3) {
+        f32 *next = (i < 3) ? cur + 3 : (f32 *) quad;
         f32 edgeX = next[0] - cur[0];
         f32 edgeZ = next[2] - cur[2];
         f32 refOffX, refOffZ;
@@ -117,12 +118,12 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
         }
 
         {
-            f32 refX = *(f32 *) (ref + 0x38);
             f32 refZ = *(f32 *) (ref + 0x40);
+            f32 refX = *(f32 *) (ref + 0x38);
             f32 cross;
 
-            refOffX = refX - cur[0];
             refOffZ = refZ - cur[2];
+            refOffX = refX - cur[0];
             cross = edgeX * refOffZ + (-edgeZ) * refOffX;
             if (cross < kSegmentIntersectZero) {
                 continue;
@@ -136,7 +137,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
 
         if (proj >= kSegmentIntersectZero && proj <= edgeLenSq) {
             /* interior: closest feature is the edge's own line, use its unit normal */
-            f32 invLen = 1.0f / FastSqrt(edgeLenSq);
+            f32 invLen = FastInvSqrt(edgeLenSq);
             f32 nX = -edgeZ * invLen;
             f32 nZ = edgeX * invLen;
             f32 dist = nX * posOffX + nZ * posOffZ;
@@ -181,8 +182,8 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
             f32 distSq = dX * dX + dZ * dZ;
 
             if (distSq < radiusSq) {
-                f32 invLen = 1.0f / FastSqrt(edgeLenSq);
-                f32 invDist = 1.0f / FastSqrt(distSq);
+                f32 invLen = FastInvSqrt(edgeLenSq);
+                f32 invDist = FastInvSqrt(distSq);
                 f32 nX = -edgeZ * invLen;
                 f32 nZ = edgeX * invLen;
                 f32 pushScale = radius * invDist - kSegmentIntersectOne;
