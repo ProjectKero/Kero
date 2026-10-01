@@ -262,10 +262,16 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 
  /* was fn_8014052C, now landed - see game/RotatePoint.c */
 
+extern const f32 kActorEventFloatZero; /* 0.0f */
+extern const f32 lbl_8029CF9C; /* 1e-7f */
+extern const f32 lbl_8029CFA0; /* -30 degrees in radians */
+extern const f32 lbl_8029CFA4; /* 30 degrees in radians */
+extern const f32 lbl_8029CFA8; /* 0.5f */
+
 /**
  * @note Address: 0x80025B9C
  * @note Size: 0x19C
- * @note Match: 72.15% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Entry 501 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic reversed
@@ -285,17 +291,15 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
  * +0x4, and finally forwards the new actor via SetupVec3AddPairedSingle/SetSceneCameraLookAt
  * (same forwarding shape as game/ForwardActorPoolValue-style siblings,
  * e.g. OpForwardActorPair below). Field/struct names not independently
- * confirmed. NonMatching: correct control flow/calls (both branches'
- * globals/callees verified byte-exact through the null-check and most
- * of the alloc path), but a residual register-allocation gap remains
- * around the dir[]-vector build and the ps_madds0 block - not chased
- * further given 37 other functions in this batch.
+ * confirmed.
  */
 void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
-    u8 *obj1 = (u8 *) listI[-2];
+    Actor *obj1 = (Actor *) listI[-2];
+    Actor *obj2;
     Scene *pool = g_scene;
-    u8 *obj2 = (u8 *) listI[-1];
+
+    obj2 = (Actor *) listI[-1];
 
     if (obj1 == NULL || obj2 == NULL) {
         ActivateSceneView(pool, 0);
@@ -304,53 +308,32 @@ void OpSpawnActorFromDirectionVector(ActorEventRecord *record, void *stack) {
     }
 
     {
-        f32 dir[3];
+        Vec dir = obj1->rot[2];
 
-        dir[0] = *(f32 *) (obj1 + 0x5C);
-        dir[1] = *(f32 *) (obj1 + 0x60);
-        dir[2] = *(f32 *) (obj1 + 0x64);
-        dir[1] = 0.0f;
+        dir.y = kActorEventFloatZero;
 
-        if (NormalizeVec3(dir) > 1e-07f) {
+        if (NormalizeVec3(&dir.x) > lbl_8029CF9C) {
             SceneView *newActor;
             f32 randAngle;
             AlignedMtx44 mtx;
             f32 diff;
-            register f32 ps_const = 0.5f;
-            register void *pDir = dir;
-            register void *pObj1_38 = obj1 + 0x38;
-            register void *pObj1_40 = obj1 + 0x40;
-            register void *pDst;
 
             CopySceneSlotView(pool, 2, 0);
             newActor = ActivateSceneView(pool, 2);
             *(s32 *) ((u8 *) g_levelData + 4) |= 0x400;
 
-            randAngle = (MTRandomSmall() & 1) ? -DEG_TO_RAD(30.0f) : DEG_TO_RAD(30.0f);
+            randAngle = (MTRandomSmall() & 1) ? lbl_8029CFA0 : lbl_8029CFA4;
 
             RotYToMtx44(mtx.m, randAngle);
-            RotatePoint(dir, dir, mtx.m);
+            RotatePoint(&dir.x, &dir.x, mtx.m);
 
-            pDst = newActor;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                psq_l     f4, 0(pDir), 0, 0
-                psq_l     f0, 0(pObj1_38), 0, 0
-                psq_l     f3, 8(pDir), 1, 0
-                psq_l     f1, 0(pObj1_40), 1, 0
-                ps_madds0 f4, f4, ps_const, f0
-                ps_madds0 f3, f3, ps_const, f1
-                psq_st    f4, 0(pDst), 0, 0
-                psq_st    f3, 8(pDst), 1, 0
-            }
-#endif // clang-format on
+            diff = obj1->pos.y - obj2->pos.y;
+            ScaleAddVec(&newActor->camera.eye, &dir, lbl_8029CFA8, &obj1->pos);
+            newActor->camera.eye.y += diff;
 
-            diff = *(f32 *) (obj1 + 0x3C) - *(f32 *) (obj2 + 0x3C);
-            *(f32 *) ((u8 *) newActor + 0x4) += diff;
+            SetupVec3AddPairedSingle(newActor, obj2, kActorEventFloatZero, kActorEventFloatZero, kActorEventFloatZero);
 
-            SetupVec3AddPairedSingle(newActor, obj2, 0.0f, 0.0f, 0.0f);
-
-            *(u8 *) ((u8 *) newActor + 0x2F0) = 0;
+            newActor->status = 0;
             SetSceneCameraLookAt(&newActor->camera, &newActor->camera.eye, &newActor->lookTarget, &g_unitAxes[1]);
         }
     }
