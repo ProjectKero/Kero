@@ -79,7 +79,8 @@ typedef struct SaveSlotData {
                       * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
                       * Bits 0x10/0x20 also fire
                       * SetUnlockFlag(8)/(7). */
-    u8 pad80[0x84 - 0x80];
+    u16 prizeCount; /* +0x80 - Gashapon prizes won, counted up to 50; the 50th unlocks fn_80026D7C(0x30) */
+    u8 pad82[0x84 - 0x82];
     u16 saveCount; /* +0x84 - saves made, counted up to 50; the 50th unlocks King
                     * Hippity-Hop (UpdateSaveScreenActorState) */
     u8 pad86[0xB6 - 0x86];

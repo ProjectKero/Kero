@@ -34,7 +34,7 @@
 #include "game/sweep_data/fn_8006CAF4.h"
 #include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
-#include "game/sweep_data/fn_80071E98.h"
+#include "game/fn_80071E98.h"
 #include "game/sweep_data/fn_80076B50.h"
 #include "game/sweep_data/fn_80078E10.h"
 #include "game/sweep_data/fn_800794F0.h"

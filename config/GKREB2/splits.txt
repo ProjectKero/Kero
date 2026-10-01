@@ -1343,6 +1343,9 @@ game/ResultsStateCluster.c:
 game/UpdateGashaponState.c:
 	.text       start:0x80071B94 end:0x80071E98
 
+game/fn_80071E98.c:
+	.text       start:0x80071E98 end:0x80072690
+
 game/fn_80072690.c:
 	.text       start:0x80072690 end:0x80072974
 
