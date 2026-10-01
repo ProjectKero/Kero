@@ -23,6 +23,7 @@
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
+#include "game/BuildRotationMatrices.h"
 
 extern f32 lbl_8029BC48;
 extern const f32 lbl_8029CAD0;
@@ -48,7 +49,6 @@ extern const f32 lbl_8029CB3C;
  * either way). Kept the narrower, more accurate local type. */
 extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
 #include "game/fn_80012E04.h"
-extern void RotYToMtx44(Mtx44 mtx, f32 angle, f32 pivot);
 
 /**
  * @note Address: 0x80013E44
@@ -307,7 +307,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
              * lbl_8029CAD4), so this jitter never fires. */
             if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
                 Mtx44 mtx;
-                RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8), lbl_8029CAE8);
+                RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8));
                 RotatePoint(obj + 0xf8, obj + 0xf8, mtx);
             }
             {

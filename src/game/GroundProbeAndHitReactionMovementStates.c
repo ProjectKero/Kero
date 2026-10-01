@@ -29,6 +29,8 @@
 
 #include "game/UpdateCorridorGroundNormalMovementState.h"
 #include "game/PsVec.h"
+#include "game/fabsf.h"
+#include "game/TryCollectMotionSweep.h"
 #include "game/UpdateCorridorFallbackSearchMovementState.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/UpdateHitReactionMovementState.h"
@@ -159,10 +161,31 @@ extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 th
 
 
 
+/* Launches the actor's trail marker along obj's direction (+0xF8) from the
+ * actor's position; returns whether the marker was accepted and the event
+ * fired. */
+static inline s32 LaunchLedgeMarker(void *actor, u8 *obj, f32 range) {
+    MotionSweep *marker;
+    f32 angle = MTRandomFloat();
+
+    marker = *(MotionSweep **) (obj + 0x110);
+    marker->angle = range;
+    marker->speed = CalcProjectileSpeed((lbl_8029CAE8 * angle) + lbl_8029CAE8, range, *(f32 *) (obj + 0x18));
+    marker->anchor = *(Vec *) (obj + 0xF8);
+    marker->origin = *(Vec *) ((u8 *) actor + 0x38);
+    marker->unk8C = lbl_8029CAD4;
+
+    if (TryCollectMotionSweep(marker)) {
+        fn_800224DC(actor, 0xA);
+        return 1;
+    }
+    return 0;
+}
+
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 45.82% (fuzzy)
+ * @note Match: 87.76% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -207,25 +230,18 @@ extern s32 TestPointVsCollisionNode(void *self, void *node, void *outPos, f32 th
  * spawns a "type 0x14F" companion actor via SpawnSfxEmitterActor the first time
  * `+0x120` is still zero.
  *
- * NonMatching first pass, 45.7% fuzzy: every field offset, branch, and
- * call argument cross-checked against ground-truth disasm
- * (build/GKREB2/asm/game/UpdateGroundLedgeProbeMovementState.s). The
- * retail int-to-float magic-constant conversions (the classic
- * `0x43300000`-bias double trick MWCC emits for any genuine int->float
- * cast, also seen in game/ActorEventHandlerCluster_80029A40.c's own
- * comment) are re-derived as plain C casts rather than hand-transcribed,
- * since they are ordinary compiler output - real disasm confirms retail
- * keeps the "no ground found" `+0x114=0x8000` path as a separate out-of-line block reached from 2
- * different sites, while this port's own natural if/else-if chain
- * inlines it once; that single control-flow-shape difference (not a
- * logic error - every reachable path and field write matches) accounts
- * for a large share of the current byte gap along with the usual
- * register/instruction-scheduling residuals seen throughout this
- * cluster. Not chased further this pass.
+ * NonMatching: every field offset, branch and call argument is
+ * cross-checked against ground-truth disasm. The control flow follows
+ * retail's block order: the ledge search sits right after the drop test
+ * and is also entered directly when the found node is too steep; the
+ * "no ground found" 0x8000 assignment is the else of the found test. The
+ * retail int-to-float magic-constant conversions are plain C casts.
+ * Remaining gap: retail keeps three saved GPRs (actor, record, node) and
+ * reads the conversion bias from a shared pool symbol.
  */
 f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
+    u8 *self = (u8 *) arg0;
     f32 scale;
     Vec spProbe; /* candidate probe position, projected ahead along obj's own direction */
     void *found; /* FindNearestNodeAndCacheResult's own result: nearest ground/ledge node cache */
@@ -246,17 +262,15 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
     scale = scale / *(f32 *) (obj + 0x18);
     ScaleAddVec((Vec *) (obj + 0x2C), (Vec *) (obj + 0x6C), scale, (Vec *) (obj + 0x2C));
 
-    {
-        u16 flags114 = *(u16 *) (obj + 0x114);
-        s32 sel = flags114 & 0xFF00;
-        s8 blend = (s8) (u8) flags114;
-        f32 t = (f32) (-(s32) blend) * lbl_8029CB44;
-
-        if (sel == 0x800 || sel == 0x200 || sel == 0xA00) {
-            scale = lbl_8029CB90 * t + lbl_8029CADC;
-        } else {
-            scale = lbl_8029CB40 * t + lbl_8029CB1C;
-        }
+    switch (*(u16 *) (obj + 0x114) & 0xFF00) {
+    case 0x200:
+    case 0x800:
+    case 0xA00:
+        scale = lbl_8029CB90 * ((f32) (-(s32) (s8) (u8) *(u16 *) (obj + 0x114)) * lbl_8029CB44) + lbl_8029CADC;
+        break;
+    default:
+        scale = lbl_8029CB40 * ((f32) (-(s32) (s8) (u8) *(u16 *) (obj + 0x114)) * lbl_8029CB44) + lbl_8029CB1C;
+        break;
     }
     ScaleVec((Vec *) (obj + 0x2C), (Vec *) (obj + 0x2C), scale);
 
@@ -265,162 +279,135 @@ f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
 
-    if (found == NULL) {
-        *(u16 *) (obj + 0x114) = 0x8000;
-    } else if (((*(u16 *) (obj + 0x114) & 0xFF00) == 0xB00) || !(*(f32 *) ((u8 *) found + 4) < lbl_8029CB94)) {
-        f32 nx = *(f32 *) ((u8 *) found + 0);
-        f32 ny = *(f32 *) ((u8 *) found + 4);
-        f32 nz = *(f32 *) ((u8 *) found + 8);
-        f32 nd = *(f32 *) ((u8 *) found + 0xC);
-        s32 band;
-
-        spProbe.y = -(nd + (nx * spProbe.x) + (nz * spProbe.z)) / ny;
-        band = fn_80012E04(arg0, arg1, &spProbe.x, *(f32 *) (obj + 0x9C));
-
-        if (band == 0x10) {
-            *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
-        } else {
-            *(u16 *) (obj + 0x114) = 0;
+    if (found != NULL) {
+        if (((*(u16 *) (obj + 0x114) & 0xFF00) != 0xB00) && (*(f32 *) ((u8 *) found + 4) < lbl_8029CB94)) {
+            goto ledge_search;
         }
 
-        if (*(u32 *) (obj + 0x1C) != 0) {
-            *(f32 *) (self + 0x38) = spProbe.x;
-            *(f32 *) (self + 0x3C) = spProbe.y;
-            *(f32 *) (self + 0x40) = spProbe.z;
-            fn_800128F8(arg0, arg1);
-            goto block_56;
-        }
+        {
+            f32 nx = *(f32 *) ((u8 *) found + 0);
+            f32 ny = *(f32 *) ((u8 *) found + 4);
+            f32 nz = *(f32 *) ((u8 *) found + 8);
+            f32 nd = *(f32 *) ((u8 *) found + 0xC);
+            s32 band;
 
-        if ((*(f32 *) (self + 0x3C) - spProbe.y) > lbl_8029CAE8) {
-            goto block_19;
-        }
+            spProbe.y = -(nd + ((nx * spProbe.x) + (nz * spProbe.z))) / ny;
+            band = fn_80012E04(arg0, arg1, &spProbe.x, *(f32 *) (obj + 0x9C));
 
-        *(f32 *) (self + 0x38) = spProbe.x;
-        *(f32 *) (self + 0x3C) = spProbe.y;
-        *(f32 *) (self + 0x40) = spProbe.z;
+            if (band == 0x10) {
+                *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
+            } else {
+                *(u16 *) (obj + 0x114) = 0;
+            }
 
-        if (!(band & 4) || fn_80018320(arg0, arg1, farg0) <= 0) {
-            void *marker;
-            Vec sp40;
+            if (*(u32 *) (obj + 0x1C) != 0) {
+                *(Vec *) (self + 0x38) = spProbe;
+                fn_800128F8(arg0, arg1);
+                goto collision_tail;
+            }
 
-            *(f32 *) (self + 0x50) = nx;
-            *(f32 *) (self + 0x54) = ny;
-            *(f32 *) (self + 0x58) = nz;
+            if ((*(f32 *) (self + 0x3C) - spProbe.y) > lbl_8029CAE8) {
+ledge_search:
+                {
+                    Vec sp64, sp70;
 
-            /* Two identical-shaped "rotate a local tangent through the
-             * marker's own basis" blocks - same instruction sequence
-             * (verified byte-identical) as game/UpdateYWindowMovementState.c's own
-             * `pRow`/`pSelf` idiom, just with different field bases:
-             * block 1 combines self's own +0x5c/+0x64 with the marker's
-             * (obj->0x110) own +0x0/+0x8; block 2 feeds block 1's own
-             * output (+0x44/+0x4c) back in against self's own copied
-             * +0x50/+0x58. */
-            marker = *(void **) (obj + 0x110);
-            *(s32 *) (self + 0x50) = *(s32 *) marker;
-            CrossVec((Vec *) marker, (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
+                    AddVec(&sp64, (Vec *) (self + 0x38), (Vec *) (self + 0x20));
+                    AddVec(&sp70, (Vec *) (self + 0x38), (Vec *) (self + 0x2C));
+
+                    {
+                        void *actorNode = g_scene->field0x1C;
+                        OctreeNode *boxList = fn_800CA24C(actorNode, &sp64, &sp70);
+                        if (boxList != NULL) {
+                            f32 spC;
+                            u8 *ledge = fn_800C98EC(actorNode, boxList, self + 0x38, &spC);
+                            if (ledge != NULL
+                                && *(f32 *) (ledge + 4) <= lbl_8029CB98
+                                && spC < lbl_8029CAE8) {
+                                *(f32 *) (obj + 0xF8) = *(f32 *) (ledge + 0);
+                                *(f32 *) (obj + 0xFC) = lbl_8029CAD4;
+                                *(f32 *) (obj + 0x100) = *(f32 *) (ledge + 8);
+                                NormalizeVec3(obj + 0xF8);
+
+                                if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4)) {
+                                    return result;
+                                }
+                            }
+                        }
+                    }
+
+                    /* Retail tests the absolute value of the 0.0 constant here, so
+                     * this jitter never fires. */
+                    if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
+                        Mtx44 mtx;
+
+                        RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8));
+                        RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
+                    }
+
+                    if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38)) {
+                        fn_800128F8(arg0, arg1);
+                    }
+                    return result;
+                }
+            }
+
+            *(Vec *) (self + 0x38) = spProbe;
+
+            if ((band & 4) && fn_80018320(arg0, arg1, farg0) > 0) {
+                return result;
+            }
+
+            *(Vec *) (self + 0x50) = *(Vec *) found;
+
+            /* Re-derive the tangent frame from the new ground normal. */
+            CrossVec((Vec *) found, (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
             NormalizeVec3(self + 0x44);
             CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
             NormalizeVec3(self + 0x5C);
 
-            {
-                f32 dot = DotVec((Vec *) (self + 0x50), &g_unitAxes[1]);
-                if (dot <= lbl_8029CB10) {
-                    u16 sel = *(u16 *) (obj + 0x114) & 0xFF00;
-                    f32 var_f27;
+            if (DotVec((Vec *) (self + 0x50), &g_unitAxes[1]) <= lbl_8029CB10) {
+                u16 sel = *(u16 *) (obj + 0x114) & 0xFF00;
+                f32 var_f27;
 
-                    if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
-                        var_f27 = lbl_8029CADC * (lbl_8029CB14 * *(f32 *) (obj + 0x18));
-                    } else {
-                        var_f27 = lbl_8029CB14 * *(f32 *) (obj + 0x18);
-                    }
-
-                    spProbe.y = var_f27;
-                    spProbe.x = lbl_8029CAD4;
-                    spProbe.z = lbl_8029CAD4;
-                    {
-                        /* Dead scratch - retail stores the projection
-                         * but this function never reads it back. */
-                        Vec proj;
-
-                        RejectVec((Vec *) (obj + 0x6C), &proj, &spProbe, (Vec *) (self + 0x50));
-                    }
-                }
-            }
-
-            SubVecXZ(&sp40, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
-            if (NormalizeVec3(&sp40) > lbl_8029CB08) {
-                if (sp40.x < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
-                    *(f32 *) (obj + 0xF8) = -sp40.x;
-                    *(f32 *) (obj + 0xFC) = -sp40.y;
-                    *(f32 *) (obj + 0x100) = -sp40.z;
+                if (sel == 0x200 || sel == 0x800 || sel == 0xA00) {
+                    var_f27 = lbl_8029CADC * (lbl_8029CB14 * *(f32 *) (obj + 0x18));
                 } else {
-                    *(f32 *) (obj + 0xF8) = sp40.x;
-                    *(f32 *) (obj + 0xFC) = sp40.y;
-                    *(f32 *) (obj + 0x100) = sp40.z;
+                    var_f27 = lbl_8029CB14 * *(f32 *) (obj + 0x18);
+                }
+
+                spProbe.y = var_f27;
+                spProbe.x = lbl_8029CAD4;
+                spProbe.z = lbl_8029CAD4;
+                {
+                    /* Dead scratch - retail stores the projection
+                     * but this function never reads it back. */
+                    Vec proj;
+
+                    RejectVec((Vec *) (obj + 0x6C), &proj, &spProbe, (Vec *) (self + 0x50));
                 }
             }
 
-            if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                fn_8003ED64((MotionSweep *) marker);
-                *(u16 *) ((u8 *) marker + 0x7E) = 0;
-                fn_800224DC(arg0, 0xA);
-            }
-            goto block_56;
-        }
-        return result;
-    }
+            {
+                Vec dir;
 
-block_19:
-    {
-        Vec sp64, sp70;
-
-        AddVec(&sp64, (Vec *) (self + 0x38), (Vec *) (self + 0x20));
-        AddVec(&sp70, (Vec *) (self + 0x38), (Vec *) (self + 0x2C));
-
-        {
-            void *actorNode = g_scene->field0x1C;
-            OctreeNode *boxList = fn_800CA24C(actorNode, &sp64, &sp70);
-            if (boxList != NULL) {
-                f32 spC;
-                found = fn_800C98EC(actorNode, boxList, self + 0x38, &spC);
-                if (found != NULL
-                    && *(f32 *) ((u8 *) found + 4) <= lbl_8029CB98
-                    && spC < lbl_8029CAE8) {
-                    void *marker;
-                    f32 angle;
-
-                    *(f32 *) (obj + 0xF8) = *(f32 *) ((u8 *) found + 0);
-                    *(f32 *) (obj + 0xFC) = lbl_8029CAD4;
-                    *(f32 *) (obj + 0x100) = *(f32 *) ((u8 *) found + 8);
-                    NormalizeVec3(obj + 0xF8);
-
-                    angle = MTRandomFloat();
-                    marker = *(void **) (obj + 0x110);
-                    *(f32 *) ((u8 *) marker + 0xC) = lbl_8029CAD4;
-                    *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed((lbl_8029CAE8 * angle) + lbl_8029CAE8, lbl_8029CAD4, *(f32 *) (obj + 0x18));
-                    *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xF8);
-                    *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xFC);
-                    *(s32 *) ((u8 *) marker + 0x2C) = *(s32 *) (obj + 0x100);
-                    *(s32 *) ((u8 *) marker + 0x18) = *(s32 *) (self + 0x38);
-                    *(s32 *) ((u8 *) marker + 0x1C) = *(s32 *) (self + 0x3C);
-                    *(s32 *) ((u8 *) marker + 0x20) = *(s32 *) (self + 0x40);
-                    *(f32 *) ((u8 *) marker + 0x8C) = lbl_8029CAD4;
-
-                    if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                        fn_8003ED64((MotionSweep *) marker);
-                        *(u16 *) ((u8 *) marker + 0x7E) = 0;
-                        fn_800224DC(arg0, 0xA);
-                        goto block_56;
+                SubVecXZ(&dir, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
+                if (NormalizeVec3(&dir) > lbl_8029CB08) {
+                    if (DotVec(&dir, (Vec *) (self + 0x5C)) < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
+                        *(f32 *) (obj + 0xF8) = -dir.x;
+                        *(f32 *) (obj + 0xFC) = -dir.y;
+                        *(f32 *) (obj + 0x100) = -dir.z;
+                    } else {
+                        *(Vec *) (obj + 0xF8) = dir;
                     }
                 }
             }
+            goto state_switch;
         }
+    } else {
+        *(u16 *) (obj + 0x114) = 0x8000;
     }
-    goto block_56b;
 
-block_56:
-    /* fallthrough */
-block_56b:
+state_switch:
     {
         u16 sel = *(u16 *) (obj + 0x114) & 0xFF00;
         switch (sel) {
@@ -455,6 +442,7 @@ block_56b:
         }
     }
 
+collision_tail:
     /* Shared collision-dispatch tail, byte-identical in shape to
      * game/UpdateCorridorFollowMovementState.c's own copy (kept independent here rather than
      * shared - see [[kero_branch_duplication_pattern]]). */
@@ -538,9 +526,7 @@ block_56b:
                         AddVec(&sp24Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         AddVec(&sp30Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                        if (fn_800B32D0(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80), sp30Vec.z, sp30Vec.x) != 0) {
-                            *(s32 *) &result = *(s32 *) &sp8Vec; /* unused placeholder read, matches m2c's own psq_l-unimplemented residual */
-                        }
+                        fn_800B32D0(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80), sp30Vec.z, sp30Vec.x);
                     }
                 }
             }
