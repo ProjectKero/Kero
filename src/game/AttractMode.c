@@ -41,6 +41,10 @@
 #include "game/fn_80040FEC.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/PlaceAimTurnChildActors.h"
+#include "game/ShotParams.h"
+#include "game/AlignedMtx44.h"
+#include "game/fn_800BD6A8.h"
+#include "game/fn_800BD73C.h"
 #include "game/fabsf.h"
 #include "game/NewGameSetup.h"
 #include "game/AimReactionTable.h"
@@ -617,106 +621,26 @@ extern void *g_levelData;
 /**
  * @note Address: 0x80095534
  * @note Size: 0x660
- * @note Match: 77.72% (fuzzy)
+ * @note Match: 91.18% (fuzzy)
  *
- * Real "aim/power refine + throw-direction resolve" delegate for the
- * Attract Mode aim/turn subsystem - called as `(ctx, actor, padEvent, dt)`
- * from `game/SetupAimTurnState.c`'s own tail (`lbl_8016E77C[1]`'s per-frame
- * handler), after that caller's own D-pad tilt-blend has already run.
+ * Attract Mode's per-frame aim input, the same code as ApplyChampionAimInput
+ * and ApplyStrokePlayAimInput (without the click sounds); called from
+ * SetupAimTurnState after its own D-pad tilt blend. The pad's stick bytes
+ * (prevStickX/Y) turn the aim and change the power (ramping up through
+ * ctx+0x388 the longer the stick is held), held bits 8/4 lower/raise the
+ * pitch within -85 to -10 degrees, and bits 1/2 change the curve
+ * (ctx+0x38C, capped by the player's limit, or 1.5 when the pending level
+ * event id is 5). If anything changed, the shot is traced on a copy of the
+ * shot setup and committed only if the trace succeeds; a turn also re-aims
+ * the player's actor, its aim markers and the camera view.
  *
- * First-time decompile via m2c (build/GKREB2/asm/auto_01_80094F40_text.s)
- * plus ground-truth disasm of every paired-single/`cror`-combined-compare
- * block m2c could not decode - see this file's own inline comments for the
- * real semantics recovered at each spot. `rec`/`sub`'s own sub-struct
- * shapes are kept as raw offset casts (real field layout not independently
- * confirmed), matching this project's convention for this whole cluster
- * (game/SetupAimTurnState.c/game/fn_80092000.c's own identical caveat).
+ * Not the shot-power meter: real power comes from a bar that moves on its
+ * own and is stopped with a button (see GAME_STATE_ATTRACT_MODE in
+ * GameState.h).
  *
- * Real structure:
- *  1) Computes a magnitude from `padEvent->0xE`/`0xF` (2 signed bytes,
- *     normalized by `lbl_8029EA0C` - the SAME normalize divisor
- *     game/SetupAimTurnState.c's own D-pad tilt code uses) via
- *     `ComputeDistance3D`. If that magnitude is positive, ramps `ctx->388`
- *     (the SAME field game/SetupAimTurnState.c's own first-frame setup resets to
- *     0.0) toward `1.0f`, clamped; then derives a delta from it
- *     against `ctx->300`/`ctx->304` and a 2nd delta (`stickDelta`) from the
- *     same bytes.
- *
- *     CORRECTED 2026-09-10: an earlier pass of this comment characterized
- *     this as a "hold the stick to charge power" mechanic and connected it
- *     to Attract Mode's "unmotivated shots" - the USER, who has actually
- *     played retail Ribbit King, corrected this: real shot power comes
- *     from a bar that moves left-to-right on its own, stopped by a button
- *     press (position at the stop = power; stopping at the far right gives
- *     a special powered-up animation, the far left a weak "tripping"
- *     animation) - NOT from holding an analog stick. That auto-moving-bar/
- *     stop-button mechanic is NOT this function - it's been LOCATED
- *     elsewhere (2026-09-10, confirmed via disasm + raw retail DOL byte
- *     reads): Champion mode's own per-turn state 2 (`UpdateChampionPowerPhase`) arms a
- *     real oscillating meter at `g_levelData+0x468`, ping-ponged every
- *     frame between confirmed bounds 0.0/1.0 by the already-landed
- *     `UpdateSlotModeIntegrator`'s own `case 3`, frozen on a button press by the
- *     already-landed `fn_80010130` - see include/game/GameState.h's own
- *     `GAME_STATE_ATTRACT_MODE` enum comment for the full writeup. This
- *     function (`fn_80095534`) is Attract-Mode-specific and genuinely
- *     unrelated to that real mechanic; `padEvent->0xE`/`0xF` here remain
- *     unconfirmed raw offset casts (not re-guessed as analog-stick bytes),
- *     and `ctx->388`'s own real purpose in THIS function is still open -
- *     flagged honestly rather than re-guessed.
- *  2) 2 more small deltas are derived from `padEvent->4`'s own bit pairs
- *     (0x8/0x4 and 0x1/0x2 - a 2-axis signed-direction bitmask, same idiom
- *     as this cluster's D-pad tilt bytes elsewhere) and folded into
- *     `ctx->30C` (an aim angle, clamped against `-1.4835298f`/
- *     `-0.17453294f`) and `ctx->38C` (a 2nd axis, clamped against a
- *     per-mode cap read from `g_levelData->4`/`g_levelData->29C` - reuses
- *     the SAME "pending level event id" field
- *     `game/AddPlayerSlotFloatDelta.c`'s own `CancelPendingLevelEventId`
- *     already documents, with a special-case cap when that id is 5).
- *  3) If ANY of the 3 deltas above exceeded `kFloatEpsilon` (tested via
- *     `fabsf`), snapshots the WHOLE `ctx+0x300..0x460` region (0x160
- *     bytes - power/angle/direction/spline state) into a local stack copy,
- *     applies the power/angle deltas to that copy (NOT to `ctx` directly
- *     yet), optionally re-derives the copy's own direction vector
- *     (`+0x24`, i.e. the `ctx->324` equivalent) via `AxisAngleToMtx44`/
- *     `RotatePoint`/`NormalizeVec3` when the rotation delta is non-zero, and
- *     only COMMITS the modified copy back into `ctx` if a speculative
- *     `fn_80040FEC` spline re-evaluation against the copy succeeds - a
- *     real "evaluate speculatively, commit on success" pattern, not a
- *     retail bug (an earlier pass of this investigation mistook the
- *     copy's own later re-reads, at their natural byte offsets within the
- *     0x160-byte block, for reads of uninitialized stack memory before
- *     tracing the snapshot copy's own exact byte range).
- *  4) On a successful commit, if the rotation delta was non-trivial,
- *     rebuilds the active throw-record's own `+0x44`/`+0x50` 3-float
- *     direction vectors via 2 real Gekko paired-single blocks (hand-
- *     transcribed from disasm, m2c cannot decode `ps_merge*`/`ps_msub`/
- *     `ps_muls0`/`ps_neg`) and normalizes each via the already-landed,
- *     TRUE-100%-confirmed `NormalizeVec3` (game/Vec3NormalizeH.c) - NOT the
- *     bogus 4-arg call shape m2c's own raw output guessed (that function's
- *     real, confirmed signature is a single in-place-normalize pointer
- *     arg). Finally re-derives the active camera-preview actor's own
- *     position/orientation via `PlaceAimTurnChildActors` and, depending on its own
- *     `->0x2F0` state byte (2/3/1, matching this cluster's already-
- *     established camera-state values), blends a 3-float delta back into
- *     the actor's own position fields via 2 more hand-transcribed
- *     `ps_madds0` blocks (same idiom as game/fn_80092000.c's own tilt-
- *     blend code, cases kept as raw asm islands rather than re-derived
- *     scalar math given their density).
- *
- * 3 `cror`-combined float comparisons (m2c renders these as `==`/`<`,
- * which is WRONG - ground-truth disasm confirms `cror eq,gt,eq`/
- * `cror eq,lt,eq` combine the `fcmpo` EQ bit with GT/LT to synthesize a
- * `>=`/`<=` test, an idiom this project has hit many times before): the
- * `ctx->300`-vs-`ctx->304` power-clamp block below is real `>=`/`<=`
- * logic, not equality.
- *
- * NOT YET raw_bytes_match-verified byte-exact (large function, several
- * hand-transcribed paired-single blocks) - real control flow/field
- * offsets/call shapes above are confirmed via m2c + ground-truth disasm
- * cross-check, not guessed; not chased to byte parity given size, matching
- * this cluster's own established "honest first cut" convention.
+ * NonMatching: the scheduling around the stick reads does not yet match.
  */
-void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
+void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 padBits;
     BOOL anyDelta = FALSE;
@@ -724,17 +648,17 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
     f32 stickDelta = kRoundDataField0x3CZero;
     f32 powerDelta = kRoundDataField0x3CZero;
 
-    M2C_FIELD(actor, u8 *, 0x2F1) = (u8) (M2C_FIELD(actor, u8 *, 0x2F1) & ~0x2);
+    view->unk2F1 &= ~2;
 
-    padBits = M2C_FIELD(padEvent, s32 *, 4);
+    padBits = pad->held;
 
     {
         f32 stick[3];
         f32 mag;
 
-        stick[0] = (f32) (s8) M2C_FIELD(padEvent, s8 *, 0xE) / lbl_8029EA0C;
+        stick[0] = (f32) pad->prevStickX / lbl_8029EA0C;
         stick[1] = kRoundDataField0x3CZero;
-        stick[2] = (f32) (s8) M2C_FIELD(padEvent, s8 *, 0xF) / lbl_8029EA0C;
+        stick[2] = (f32) pad->prevStickY / lbl_8029EA0C;
         mag = ComputeDistance3D(stick);
 
         if (mag > kRoundDataField0x3CZero) {
@@ -844,241 +768,76 @@ void fn_80095534(void *ctx_, void *actor, void *padEvent, f32 dt) {
     }
 
     {
-        /* Real ground-truth: a 0x160-byte snapshot of ctx+0x300..+0x460
-         * (power/angle/direction/spline state), modified below, and
-         * conditionally committed back once the speculative spline
-         * re-evaluation succeeds - see this function's own top comment. */
-        u8 snap[0x160];
-        Mtx44 mtx;
+        /* Trial copy of the shot setup (ctx+0x300), modified below and
+         * committed only if the trace over it succeeds. */
+        ShotParams trial = *(ShotParams *) (ctx + 0x300);
+        AlignedMtx44 turn;
 
-        memcpy(snap, ctx + 0x300, 0x160);
-
-        *(f32 *) (snap + 0xC) += angleDelta; /* snap->0x30C-equivalent */
-        *(f32 *) (snap + 0) += powerDelta;   /* snap->0x300-equivalent */
-
+        trial.pitch += angleDelta;
+        trial.power += powerDelta;
         if (stickDelta != kRoundDataField0x3CZero) {
-            AxisAngleToMtx44(mtx, &g_unitAxes[1], stickDelta);
-            RotatePoint(snap + 0x24, snap + 0x24, mtx); /* snap->0x324-equivalent */
-            NormalizeVec3(snap + 0x24);
+            AxisAngleToMtx44(turn.m, &g_unitAxes[1], stickDelta);
+            RotatePoint(&trial.direction, &trial.direction, turn.m);
+            NormalizeVec3(&trial.direction);
         }
 
-        if (fn_80040FEC(snap, snap + 0x54, 1) != 0) {
-            memcpy(ctx + 0x300, snap, 0x160);
+        if (fn_80040FEC(&trial, trial.path, 1) != 0) {
+            *(ShotParams *) (ctx + 0x300) = trial;
             fn_8003ED64((MotionSweep *) (ctx + 0x300));
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
-                s32 playerIndex = M2C_FIELD(ctx, u8 *, 0xE);
-                u8 *rec = ctx + playerIndex * 0xA0 + 0x14;
-                void *sub = M2C_FIELD(rec, void **, 0x10);
-                f32 *dir = (f32 *) (ctx + 0x324);
+                u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
+                Actor *actor = *(Actor **) (rec + 0x10);
 
-                M2C_FIELD(sub, f32 *, 0x5C) = dir[0];
-                M2C_FIELD(sub, f32 *, 0x60) = dir[1];
-                M2C_FIELD(sub, f32 *, 0x64) = dir[2];
+                actor->rot[2] = trial.direction;
+                CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
+                NormalizeVec3(&actor->rot[0]);
+                CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
+                NormalizeVec3(&actor->rot[1]);
 
-                /* Real Gekko paired-single spin-decay basis rebuild, hand-
-                 * transcribed from disasm (m2c cannot decode
-                 * ps_merge10/ps_muls0/ps_msub/ps_merge11/ps_merge01/
-                 * ps_neg): builds a 3-float direction at `sub+0x44` from
-                 * `sub`'s own +0x50/+0x58/+0x5C/+0x64 fields, then
-                 * normalizes it in place via the already-confirmed
-                 * `NormalizeVec3`. */
-                {
-                    register f32 ps0, ps1, ps2, ps30, ps31;
-                    register f32 *p5C = (f32 *) ((u8 *) sub + 0x5C);
-                    register f32 *p58 = (f32 *) ((u8 *) sub + 0x58);
-                    register f32 *p50 = (f32 *) ((u8 *) sub + 0x50);
-                    register f32 *p64 = (f32 *) ((u8 *) sub + 0x64);
-                    register f32 *dst44 = (f32 *) ((u8 *) sub + 0x44);
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        psq_l      ps1, 0(p5C), 0, 0
-                        lfs        ps30, 0(p58)
-                        psq_l      ps2, 0(p50), 0, 0
-                        ps_merge10 ps0, ps1, ps1
-                        ps_mul     ps30, ps1, ps30
-                        lfs        ps31, 0(p64)
-                        ps_muls0   ps1, ps1, ps2
-                        ps_msub    ps30, ps2, ps31, ps30
-                        ps_msub    ps2, ps2, ps0, ps1
-                        ps_merge11 ps1, ps30, ps30
-                        ps_merge01 ps2, ps30, ps2
-                        psq_st     ps1, 0(dst44), 1, 0
-                        ps_neg     ps2, ps2
-                        psq_st     ps2, 4(dst44), 0, 0
-                    }
-#endif // clang-format on
-                    NormalizeVec3(dst44);
-                }
-
-                /* Same shape, 2nd basis vector at `sub+0x50` built from
-                 * `sub`'s own +0x44/+0x4C/+0x5C/+0x64 fields (note this
-                 * reads the +0x44 vector THIS block's own sibling above
-                 * just wrote and normalized). */
-                {
-                    register f32 ps0, ps1, ps2, ps28, ps29;
-                    register f32 *p44 = (f32 *) ((u8 *) sub + 0x44);
-                    register f32 *p64_2 = (f32 *) ((u8 *) sub + 0x64);
-                    register f32 *p5C_2 = (f32 *) ((u8 *) sub + 0x5C);
-                    register f32 *p4C = (f32 *) ((u8 *) sub + 0x4C);
-                    register f32 *dst50 = (f32 *) ((u8 *) sub + 0x50);
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        psq_l      ps1, 0(p44), 0, 0
-                        lfs        ps28, 0(p64_2)
-                        psq_l      ps2, 0(p5C_2), 0, 0
-                        ps_merge10 ps0, ps1, ps1
-                        ps_mul     ps28, ps1, ps28
-                        lfs        ps29, 0(p4C)
-                        ps_muls0   ps1, ps1, ps2
-                        ps_msub    ps28, ps2, ps29, ps28
-                        ps_msub    ps2, ps2, ps0, ps1
-                        ps_merge11 ps1, ps28, ps28
-                        ps_merge01 ps2, ps28, ps2
-                        psq_st     ps1, 0(dst50), 1, 0
-                        ps_neg     ps2, ps2
-                        psq_st     ps2, 4(dst50), 0, 0
-                    }
-#endif // clang-format on
-                    NormalizeVec3(dst50);
-                }
-
-                if (!(M2C_FIELD(ctx, s32 *, 4) & 1)) {
-                    PlaceAimTurnChildActors(rec, M2C_FIELD(rec, Actor **, 0x10), M2C_FIELD(rec, void **, 0x14));
+                if (!(*(u32 *) (ctx + 4) & 1)) {
+                    PlaceAimTurnChildActors(rec, actor, *(void **) (rec + 0x14));
                 } else {
-                    PlaceAimTurnChildActors(rec, M2C_FIELD(rec, Actor **, 0x10), NULL);
+                    PlaceAimTurnChildActors(rec, actor, NULL);
                 }
 
-                switch ((s32) M2C_FIELD(actor, u8 *, 0x2F0)) {
+                /* Keep the camera's point on the aim line: same distance
+                 * from the actor, same height. */
+                switch (view->status) {
                 case 2:
                     break;
-
                 case 3: {
-                    /* Real Gekko paired-single position-blend, hand-
-                     * transcribed from disasm (ps_sub/ps_madds0): blends
-                     * `actor`'s own [0x350,0x354]/[0x358] fields toward
-                     * `sub`'s own [0x38,0x3C]/[0x40] by a scale derived
-                     * from their current distance apart. `actor->354`
-                     * itself is written mid-block then restored to its
-                     * pre-block value at the end (confirmed real retail
-                     * behavior via disasm, not a transcription slip - the
-                     * distance is computed against a MOMENTARY 0x354
-                     * value equal to `sub->3C`; the final paired store to
-                     * `actor+0x350` also touches +0x354 with the newly
-                     * blended value, but a trailing `stfs` then restores
-                     * +0x354 back to `saved354` ANYWAY, so the net real
-                     * effect leaves +0x354 unchanged from function entry -
-                     * confirmed via disasm, not a transcription slip). */
-                    f32 saved354 = M2C_FIELD(actor, f32 *, 0x354);
-                    f32 delta4[3];
-                    f32 mag;
+                    f32 height = view->unk350.y;
+                    Vec away;
+                    f32 dist;
 
-                    M2C_FIELD(actor, f32 *, 0x354) = M2C_FIELD(sub, f32 *, 0x3C);
-                    {
-                        register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                        register f32 *pActor350 = (f32 *) ((u8 *) actor + 0x350);
-                        register f32 *pSub38 = (f32 *) ((u8 *) sub + 0x38);
-                        register f32 *pActor358 = (f32 *) ((u8 *) actor + 0x358);
-                        register f32 *pSub40 = (f32 *) ((u8 *) sub + 0x40);
-                        register f32 *pDelta = delta4;
-#ifdef __MWERKS__ // clang-format off
-                        ASM {
-                            psq_l    ps_a0, 0(pActor350), 0, 0
-                            psq_l    ps_b0, 0(pSub38), 0, 0
-                            psq_l    ps_a1, 0(pActor358), 1, 0
-                            psq_l    ps_b1, 0(pSub40), 1, 0
-                            ps_sub   ps_a0, ps_a0, ps_b0
-                            ps_sub   ps_a1, ps_a1, ps_b1
-                            psq_st   ps_a0, 0(pDelta), 0, 0
-                            psq_st   ps_a1, 8(pDelta), 1, 0
-                        }
-#endif // clang-format on
-                    }
-                    M2C_FIELD(actor, f32 *, 0x354) = saved354;
-                    mag = -ComputeDistance3D(delta4);
-                    {
-                        register f32 ps_a0, ps_a1, ps_b0, ps_b1, ps_k;
-                        register f32 *pSub5C = (f32 *) ((u8 *) sub + 0x5C);
-                        register f32 *pSub38b = (f32 *) ((u8 *) sub + 0x38);
-                        register f32 *pSub64 = (f32 *) ((u8 *) sub + 0x64);
-                        register f32 *pSub40b = (f32 *) ((u8 *) sub + 0x40);
-                        register f32 *pActor350b = (f32 *) ((u8 *) actor + 0x350);
-                        register f32 *pActor358b = (f32 *) ((u8 *) actor + 0x358);
-                        ps_k = mag;
-#ifdef __MWERKS__ // clang-format off
-                        ASM {
-                            psq_l      ps_a0, 0(pSub5C), 0, 0
-                            psq_l      ps_b0, 0(pSub38b), 0, 0
-                            psq_l      ps_a1, 0(pSub64), 1, 0
-                            psq_l      ps_b1, 0(pSub40b), 1, 0
-                            ps_madds0  ps_a0, ps_a0, ps_k, ps_b0
-                            ps_madds0  ps_a1, ps_a1, ps_k, ps_b1
-                            psq_st     ps_a0, 0(pActor350b), 0, 0
-                            psq_st     ps_a1, 0(pActor358b), 1, 0
-                        }
-#endif // clang-format on
-                    }
-                    M2C_FIELD(actor, f32 *, 0x354) = saved354;
+                    view->unk350.y = actor->pos.y;
+                    SubVec(&away, &view->unk350, &actor->pos);
+                    dist = -ComputeDistance3D(&away.x);
+                    ScaleAddVec(&view->unk350, &actor->rot[2], dist, &actor->pos);
+                    view->unk350.y = height;
                     break;
                 }
-
                 case 1: {
-                    /* Same shape as case 3, `actor+0/+8` -> `actor+0x328/
-                     * 0x330` instead of `+0x350/+0x358`, no 0x354 save/
-                     * restore, and `actor->32C` is overwritten with
-                     * `actor->4` afterward (clobbering the paired store's
-                     * own +0x32C component - confirmed real retail
-                     * behavior via disasm, not a transcription slip); also
-                     * sets `actor->2F1 |= 2`. */
-                    f32 delta4b[3];
-                    f32 mag;
-                    register f32 ps_a0, ps_a1, ps_b0, ps_b1, ps_k;
-                    register f32 *pActor0 = (f32 *) ((u8 *) actor + 0);
-                    register f32 *pSub38b = (f32 *) ((u8 *) sub + 0x38);
-                    register f32 *pActor8 = (f32 *) ((u8 *) actor + 0x8);
-                    register f32 *pSub40b = (f32 *) ((u8 *) sub + 0x40);
-                    register f32 *pDeltaB = delta4b;
-                    register f32 *pSub5Cb = (f32 *) ((u8 *) sub + 0x5C);
-                    register f32 *pSub64b = (f32 *) ((u8 *) sub + 0x64);
-                    register f32 *pActor328 = (f32 *) ((u8 *) actor + 0x328);
-                    register f32 *pActor330 = (f32 *) ((u8 *) actor + 0x330);
+                    Vec away;
+                    f32 dist;
 
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        psq_l    ps_a0, 0(pActor0), 0, 0
-                        psq_l    ps_b0, 0(pSub38b), 0, 0
-                        psq_l    ps_a1, 0(pActor8), 1, 0
-                        psq_l    ps_b1, 0(pSub40b), 1, 0
-                        ps_sub   ps_a0, ps_a0, ps_b0
-                        ps_sub   ps_a1, ps_a1, ps_b1
-                        psq_st   ps_a0, 0(pDeltaB), 0, 0
-                        psq_st   ps_a1, 8(pDeltaB), 1, 0
-                    }
-#endif // clang-format on
-                    mag = -ComputeDistance3D(delta4b);
-                    ps_k = mag;
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        psq_l      ps_a0, 0(pSub5Cb), 0, 0
-                        psq_l      ps_b0, 0(pSub38b), 0, 0
-                        psq_l      ps_a1, 0(pSub64b), 1, 0
-                        psq_l      ps_b1, 0(pSub40b), 1, 0
-                        ps_madds0  ps_a0, ps_a0, ps_k, ps_b0
-                        ps_madds0  ps_a1, ps_a1, ps_k, ps_b1
-                        psq_st     ps_a0, 0(pActor328), 0, 0
-                        psq_st     ps_a1, 0(pActor330), 1, 0
-                    }
-#endif // clang-format on
-                    M2C_FIELD(actor, f32 *, 0x32C) = M2C_FIELD(actor, f32 *, 4);
-                    M2C_FIELD(actor, u8 *, 0x2F1) = (u8) (M2C_FIELD(actor, u8 *, 0x2F1) | 2);
+                    SubVec(&away, &view->camera.eye, &actor->pos);
+                    dist = -ComputeDistance3D(&away.x);
+                    ScaleAddVec(&view->eyeGoal, &actor->rot[2], dist, &actor->pos);
+                    view->eyeGoal.y = view->camera.eye.y;
+                    view->unk2F1 |= 2;
                     break;
                 }
                 }
             }
+            if (view->status == 3) {
+                fn_800BD73C(view, ctx + 0x300, 1);
+                fn_800BD6A8(view, ctx + 0x300);
+            }
         }
     }
 }
-
 
 /**
  * @note Address: 0x80095B94
@@ -1778,7 +1537,7 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
 s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
     void *scene = g_scene;
     void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-    void *varR30;
+    SceneView *varR30;
 
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
         void *dst2;
@@ -1849,8 +1608,8 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             return 0;
         }
         if (mask & 0x800) {
-            if (varR30 != (u8 *) scene + 0x410) {
-                if (varR30 == (u8 *) scene + 0x70) {
+            if (varR30 != &((Scene *) scene)->views[1]) {
+                if (varR30 == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
                     fn_800BD73C(ActivateSceneView(scene, 2), (u8 *) arg0 + 0x300, 0);
                 }
@@ -1865,9 +1624,9 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             goto block_40;
         }
         if (mask & 0x100) {
-            if (varR30 != (u8 *) scene + 0x70) {
+            if (varR30 != &((Scene *) scene)->views[0]) {
                 varR30 = ActivateSceneView(scene, 0);
-                OrbitSceneViewCamera((SceneView *) varR30, (Vec *) ((u8 *) arg0 + 0x324), 0);
+                OrbitSceneViewCamera(varR30, (Vec *) ((u8 *) arg0 + 0x324), 0);
                 memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
                 SetSlotModeFlag((u8 *) arg0 + 0x460, 1);
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0x80000000);
@@ -1885,7 +1644,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         }
     }
 block_40:
-    if ((varR30 == (u8 *) scene + 0x70) && (((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) || ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0))) {
+    if ((varR30 == &((Scene *) scene)->views[0]) && (((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) || ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0))) {
         memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
         varR30 = ActivateSceneView(scene, 2);
         fn_800BD73C(varR30, (u8 *) arg0 + 0x300, 0);
