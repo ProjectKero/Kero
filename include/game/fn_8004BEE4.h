@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void fn_8004BEE4(void *sub);
+/* Called with the caller's own two arguments untouched, plus the movement sub-record
+ * (`sub + 0x1C`) in the third register. */
+void fn_8004BEE4(void *tick, void *actor, void *sub);
 
 #endif

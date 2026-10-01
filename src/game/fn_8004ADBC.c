@@ -129,7 +129,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
             break;
         }
         case 17:
-            fn_8004BEE4(st);
+            fn_8004BEE4(arg0, arg1, st);
             break;
         case 2: {
             s32 *flags = M2C_FIELD(M2C_FIELD(st, void **, 8), s32 **, 0x74);
@@ -444,7 +444,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
             break;
         }
         case 12:
-            fn_8004B898(st);
+            fn_8004B898(arg0, arg1, st);
             break;
         case 13: {
             void *rec = M2C_FIELD(st, void **, 8);

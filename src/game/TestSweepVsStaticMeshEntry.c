@@ -14,7 +14,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
 /**
  * @note Address: 0x800B2DB8
  * @note Size: 0x1BC
- * @note Match: 83.62% (fuzzy)
+ * @note Match: 86.30% (fuzzy)
  *
  * Part of the same previously-unclaimed 33-function cluster. Exact
  * structural twin of game/TestSweepVsSkinnedMeshEntry.c - same `a`/`b`/`entry` signature,
@@ -51,19 +51,14 @@ s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
     u8 *e = (u8 *) entry;
     AlignedMtx44 mtx;
     f32 bounds[6];
-    void **rec;
-    u16 count;
     s32 i;
 
     BuildNodeWorldToLocalMtx(mtx.m, b);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
     PoseRenderSlotSkeleton(b, FALSE);
 
-    count = *(u16 *) (e + 2);
-    rec = (void **) (e + 4);
-
-    for (i = 0; i < count; i++, rec++) {
-        u8 *record = (u8 *) *rec;
+    for (i = 0; i < *(u16 *) (e + 2); i++) {
+        u8 *record = ((u8 **) (e + 4))[i];
 
         if (*(u8 *) (record + 0xc) & 1) {
             u8 *self = record + 0x20;

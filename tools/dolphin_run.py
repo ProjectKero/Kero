@@ -22,6 +22,8 @@ usage: python tools/dolphin_run.py --dol PATH --tag NAME
 --keep     keep one dumped frame in K (the rest are deleted as they appear);
            1 keeps everything. Default 60.
 --speed    1 = real time, 0 = unlimited (default 0).
+--no-frames  skip frame dumping and render with the Null backend (log-only runs,
+           e.g. counting invalid memory accesses); the run lasts --seconds.
 
 Output goes to build_nm/dolphin/NAME/: Dump/Frames (the kept frames),
 Logs/dolphin.log (OSReport and warnings), movie.dtm. The summary printed at
@@ -57,7 +59,7 @@ CORE = True
 '''
 
 
-def write_profile(tag, speed, card):
+def write_profile(tag, speed, card, frames=True):
     profile = os.path.abspath(os.path.join(ROOT, tag))
     if os.path.isdir(profile):
         shutil.rmtree(profile)
@@ -67,6 +69,7 @@ def write_profile(tag, speed, card):
     with open(os.path.join(profile, 'Config', 'Dolphin.ini'), 'w') as f:
         f.write(f'''[Core]
 CPUCore = 1
+{'' if frames else 'GFXBackend = Null'}
 EmulationSpeed = {'0.000000' if speed == 0 else '1.000000'}
 [Interface]
 ConfirmStop = False
@@ -78,7 +81,7 @@ PermissionAsked = True
 [DSP]
 DSPThread = True
 [Movie]
-DumpFrames = True
+DumpFrames = {frames}
 DumpFramesSilent = True
 ''')
     with open(os.path.join(profile, 'Config', 'GFX.ini'), 'w') as f:
@@ -114,8 +117,8 @@ def prune(frames, keep, newest):
                 pass
 
 
-def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0):
-    profile = write_profile(tag, speed, card)
+def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, dump=True):
+    profile = write_profile(tag, speed, card, dump)
     frames_dir = os.path.join(profile, 'Dump', 'Frames')
     log = os.path.join(profile, 'Logs', 'dolphin.log')
     args = [DOLPHIN, '-u', profile, '-b', '-e', os.path.abspath(dol)]
@@ -176,6 +179,7 @@ def main():
     ap.add_argument('--card')
     ap.add_argument('--speed', type=int, default=0)
     ap.add_argument('--game-id', default='GKREB2')
+    ap.add_argument('--no-frames', action='store_true', help='no frame dumping and the Null video backend: much faster; stops on --seconds, not --frames')
     args = ap.parse_args()
     movie = args.movie
     if args.script:
@@ -183,7 +187,7 @@ def main():
         movie = os.path.join(ROOT, args.tag + '_in', 'movie.dtm')
         polls = make_dtm.write_movie(movie, args.script, args.game_id)
         print(f'{polls} polls -> {movie}')
-    result = run(args.dol, args.tag, movie, args.frames, args.seconds, args.keep, args.card, args.speed)
+    result = run(args.dol, args.tag, movie, args.frames, args.seconds, args.keep, args.card, args.speed, not args.no_frames)
     exc = exception_summary(result['log'])
     kept = sorted(frame_numbers(result['frames']))
     print(f"{args.tag}: ended by {result['ended']} after {result['seconds']} s, "
