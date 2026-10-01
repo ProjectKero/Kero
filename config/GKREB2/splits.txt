@@ -1008,6 +1008,9 @@ game/fn_8005E0DC.c:
 game/DrawPicwickFrogsTab.c:
 	.text       start:0x8005E73C end:0x8005EA24
 
+game/fn_8005EA24.c:
+	.text       start:0x8005EA24 end:0x8005EE90
+
 game/fn_8005EE90.c:
 	.text       start:0x8005EE90 end:0x8005F1A0
 

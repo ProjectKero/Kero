@@ -876,6 +876,7 @@ config.libs = [
             Object(Matching, "game/SetPositionVelocityRotateCallbackField.c"),  # fn_800583C0 (0x800583C0, size 0x1C): first-time decompile of a previously fully-unclaimed gap. Stores &fn_800583DC into a table entry's own +0x14 callback field. NonMatching - real logic 100% confirmed, remaining gap is a pure add+lwz vs addi+lwzx addressing-mode tie-break (same instruction count) - see file's own top comment.
             Object(NonMatching, "game/RotatePositionVelocityByFixedAngle.c"),  # fn_800583DC (0x800583DC, size 0x64): first-time decompile of a previously fully-unclaimed gap. Rotates a position+velocity pair by a shared fixed angle. See file's own top comment.
             Object(Matching, "game/ActorCounterByte0x1D_5.c"),
+            Object(NonMatching, "game/fn_8005EA24.c"),  # fn_8005EA24 (0x8005EA24, size 0x46C): the Picwick screen's OPTIONS tab draw. First decompile.
             Object(Matching, "game/fn_8005EE90.c"),  # fn_8005EE90 (0x8005EE90, size 0x310): the Picwick screen's small selection window. First decompile.
             Object(NonMatching, "game/PicwickState.c"),
             Object(Matching, "game/fn_8005FBEC.c"),
