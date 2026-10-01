@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80033380
  * @note Size: 0x1070
- * @note Match: 82.01% (fuzzy)
+ * @note Match: 81.79% (fuzzy)
  *
  * Binds a text atlas texture and TEV state from `actor`'s extra-data block
  * (offsets 0x48/0x4C/0x58/0x60 - 4 blend-range floats), then draws one of
