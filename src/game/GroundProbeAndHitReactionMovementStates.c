@@ -1333,7 +1333,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 78.36% (fuzzy)
+ * @note Match: 89.09% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -1511,7 +1511,29 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (!skip && hitNode == *(void **) (obj + 4)
                     && *(u8 *) ((u8 *) hitNode + 0x16) == 0xC
                     && *(u8 *) ((u8 *) hitNode + 0x17) == 3) {
-                    goto finish_hit_reaction;
+finish_hit_reaction:
+                    hitNode = *(void **) (obj + 4);
+                    PlaySfxAtPositionB(0x159, (u8 *) hitNode + 0x38, 100.0f);
+                    FinishHitReaction((Actor *) hitNode);
+                    {
+                        u16 count4 = *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E);
+                        if (count4 < 0x32U) {
+                            *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) = (u16) (count4 + 1);
+                            if (*(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) >= 0x32U) {
+                                fn_80026D7C(0x12);
+                            }
+                        }
+                    }
+                    *(void **) (obj + 4) = NULL;
+                    if (*(f32 *) (self + 0x3C) > *(f32 *) (obj + 0xF0)) {
+                        *(s32 *) (obj + 0) |= 4;
+                        *(u8 *) (obj + 0x7A) = 0xC;
+                    } else {
+                        *(s32 *) (obj + 0) |= 1;
+                        *(u8 *) (obj + 0x7A) = 0xD;
+                    }
+                    *(s32 *) (obj + 0) |= 0x10;
+                    *(s32 *) (obj + 0xBC) = 5;
                 }
             } else {
                 u8 *track2 = *(u8 **) (obj + 0x110);
@@ -1616,29 +1638,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                     if (*(f32 *) (self + 0x3C) < *(f32 *) (obj + 0xF0)) {
                         hitNode = *(void **) (obj + 4);
                         if (hitNode != NULL) {
-                        finish_hit_reaction:
-                            hitNode = *(void **) (obj + 4);
-                            PlaySfxAtPositionB(0x159, (u8 *) hitNode + 0x38, 100.0f);
-                            FinishHitReaction((Actor *) hitNode);
-                            {
-                                u16 count4 = *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E);
-                                if (count4 < 0x32U) {
-                                    *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) = (u16) (count4 + 1);
-                                    if (*(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) >= 0x32U) {
-                                        fn_80026D7C(0x12);
-                                    }
-                                }
-                            }
-                            *(void **) (obj + 4) = NULL;
-                            if (*(f32 *) (self + 0x3C) > *(f32 *) (obj + 0xF0)) {
-                                *(s32 *) (obj + 0) |= 4;
-                                *(u8 *) (obj + 0x7A) = 0xC;
-                            } else {
-                                *(s32 *) (obj + 0) |= 1;
-                                *(u8 *) (obj + 0x7A) = 0xD;
-                            }
-                            *(s32 *) (obj + 0) |= 0x10;
-                            *(s32 *) (obj + 0xBC) = 5;
+                            goto finish_hit_reaction;
                         }
                     }
                 }
