@@ -61,7 +61,7 @@ extern const f32 lbl_8029CB30;
 #include "game/fn_8000716C.h"
 #include "game/ActorSnapshot.h"
 #include "game/UpdateGroundSlideMovementState.h"
-#include "game/fn_800151E8.h"
+#include "game/UpdateSurfaceSlideMovementState.h"
 #include "game/fn_80015C70.h"
 #include "game/UpdateCorridorFollowDelayedMovementState.h"
 #include "game/UpdateCorridorLandingSearchMovementState.h"
@@ -325,7 +325,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
     case 26:
     case 29:
-        fn_800151E8(arg0, arg1, farg0);
+        UpdateSurfaceSlideMovementState(arg0, arg1, farg0);
         break;
     case 7:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);

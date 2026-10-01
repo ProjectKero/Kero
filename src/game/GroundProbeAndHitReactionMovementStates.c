@@ -295,7 +295,7 @@ ledge_search:
                                 *(f32 *) (obj + 0x100) = *(f32 *) (ledge + 8);
                                 NormalizeVec3(obj + 0xF8);
 
-                                if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4, lbl_8029CAE8)) {
+                                if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4, lbl_8029CAE8, lbl_8029CAE8)) {
                                     return;
                                 }
                             }
@@ -311,7 +311,7 @@ ledge_search:
                         RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
                     }
 
-                    if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8)) {
+                    if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE8)) {
                         fn_800128F8(arg0, arg1);
                     }
                     return;

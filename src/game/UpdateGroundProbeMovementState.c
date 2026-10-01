@@ -32,8 +32,6 @@
 #include "game/BuildRotationMatrices.h"
 
 extern f32 lbl_8029BC48;
-extern const f32 lbl_8029CB34;
-extern const f32 lbl_8029CB3C;
 
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call

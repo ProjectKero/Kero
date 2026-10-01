@@ -137,7 +137,7 @@ void UpdateGroundSlideMovementState(void *arg0, void *arg1, f32 dt) {
             RotYToMtx44(mtx, lbl_8029CB48 * (MTRandomFloat() - lbl_8029CAE8));
             RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
         }
-        if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE4)) {
+        if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE4)) {
             fn_800128F8(arg0, arg1);
         }
     } else {
