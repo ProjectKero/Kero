@@ -1223,7 +1223,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
 
                 if (r == 2) {
-                    fn_800224DC(arg0, 0x10); return 0.0f;
+                    goto event_10;
                 }
                 if (r < 2) {
                     if (r == 0) {
@@ -1323,6 +1323,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                         }
                     }
                 }
+            event_10:
                 fn_800224DC(arg0, 0x10); return 0.0f;
             }
         }
