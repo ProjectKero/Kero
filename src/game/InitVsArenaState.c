@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/VsArenaSlotGrid.h"
 #include "game/StateAssetTable.h"
 #include "game/Scene.h"
 #include "game/DvdReadMode.h"
@@ -24,16 +25,6 @@
 
 
 
-/* Real {stocked[17]{x,y}; picked[5]{x,y};} on-screen slot-position grid
- * for THIS wizard's own GET READY screen (a separate table from the
- * UpdateVsSetupWizard cluster's own lbl_8016CFEC/lbl_802502B0+0x50 -
- * confirmed real size 0x58 = 22 {s16 x, y} pairs = 17 STOCKED items +
- * 5 picked-item review slots, matching DrawVsArenaItemShop's own widget-index
- * math (+0x15/+0x6D for the 17 stocked slots, +0x59/+0xB1 for the 5
- * picked slots) exactly. */
-extern struct {
-    s16 x, y;
-} lbl_80250300[22];
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 extern const f32 lbl_8029EF58; /* 15.0 */
@@ -42,7 +33,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 62.18% (fuzzy)
+ * @note Match: 65.30% (fuzzy)
  *
  * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
  * 0xD6C-byte VsArenaSetupState record (Z_Malloc(0xD6C), matching

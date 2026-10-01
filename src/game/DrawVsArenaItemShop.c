@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/VsArenaSlotGrid.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawOffsetQuad.h"
@@ -18,12 +19,6 @@
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 extern const f32 lbl_8029EF18; /* 255.0 */
 
-/* Real generic per-player-slot {x,y} on-screen position grid (17 STOCKED
- * item slots + 5 picked-item review slots), same object game/
- * InitVsArenaState.c already declares this way. */
-extern struct {
-    s16 x, y;
-} lbl_80250300[22];
 
 /* Real TexturedRect UV-crop tables, all 3 real separate .data objects
  * immediately following lbl_802502B0/lbl_80250300 in memory (dtk's own
@@ -53,7 +48,7 @@ static ShapeRecord *GetRenderSlotIcon(void *renderSlot) {
 /**
  * @note Address: 0x800C3E7C
  * @note Size: 0xA94
- * @note Match: 67.07% (fuzzy)
+ * @note Match: 67.41% (fuzzy)
  *
  * Draws the GET READY item-shop screen for one player of
  * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
