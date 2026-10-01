@@ -56,7 +56,7 @@
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/sweep_data/fn_80091080.h"
 #include "game/sweep_data/fn_80091460.h"
-#include "game/sweep_data/fn_80091E3C.h"
+#include "game/UpdateStrokePlayPowerPhase.h"
 #include "game/sweep_data/fn_80092EF0.h"
 #include "game/sweep_data/fn_80093C88.h"
 #include "game/sweep_data/fn_80094BFC.h"

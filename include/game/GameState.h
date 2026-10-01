@@ -417,8 +417,8 @@ typedef enum GameStateIndex {
                                        *    surface while chasing the real power-bar code. `UpdateAttractModeRetryPhase` (slot 4)
                                        *    is now landed too (game/UpdateAttractModeRetryPhase.c, 84.4% fuzzy match) - confirms
                                        *    the "auto-cycle to another random preview" mechanism cited above, no
-                                       *    new leads on the power bar. `fn_80096540` (slot 2) is landed too
-                                       *    (game/fn_80096540.c, 87.2% fuzzy match) - a generic sub-state advance
+                                       *    new leads on the power bar. `UpdateAttractModePowerPhase` (slot 2) is landed too
+                                       *    (game/UpdateAttractModePowerPhase.c, 87.2% fuzzy match) - a generic sub-state advance
                                        *    gate, also no new power-bar lead. `UpdateAttractModeDialogPhase` (slot 5) is landed too
                                        *    (game/UpdateAttractModeDialogPhase.c, 94.0% fuzzy match) - a UI dialog setup/poll/
                                        *    teardown state, no new power-bar lead. `fn_80094F40` (slot 6) is

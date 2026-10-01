@@ -158,7 +158,7 @@
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/sweep_data/fn_80091080.h"
 #include "game/sweep_data/fn_80091460.h"
-#include "game/sweep_data/fn_80091E3C.h"
+#include "game/UpdateStrokePlayPowerPhase.h"
 #include "game/sweep_data/fn_80092EF0.h"
 #include "game/sweep_data/fn_80093C88.h"
 #include "game/sweep_data/fn_80094BFC.h"
@@ -409,7 +409,7 @@ extern void fn_80088680(void);
 extern void fn_80092000(void);
 extern void SetupBallisticPowerTurnState(void);
 extern void SetupAimTurnState(void);
-extern void fn_80096540(void);
+extern void UpdateAttractModePowerPhase(void);
 extern void DispatchAttractModeAimReaction(void);
 extern void UpdateAttractModeRetryPhase(void);
 extern void UpdateAttractModeDialogPhase(void);

@@ -2,9 +2,9 @@
 #include "game/SharedConstants.h"
 #include "game/GameState.h"
 #include "game/fn_80094AD0.h"
+#include "game/StateByte8029C142Cluster.h"
 
 extern u8 lbl_8029C141;
-extern f32 lbl_8029C14C;
 extern u8 lbl_8029C154;
 
 /**

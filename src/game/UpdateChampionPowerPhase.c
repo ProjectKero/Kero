@@ -22,13 +22,13 @@
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * aim-preview render-state setup this whole aim/turn subsystem shares
- * (`ActivateSceneView`/`OrbitSceneViewCamera`, matching game/fn_80096540.c's own
+ * (`ActivateSceneView`/`OrbitSceneViewCamera`, matching game/UpdateAttractModePowerPhase.c's own
  * identical call shape - `ActivateSceneView`'s own return value is passed
  * straight through as `OrbitSceneViewCamera`'s 1st arg, never stored), sets a flag
  * bit on `ctx->4`, frees/clears `ctx->378` if allocated, copies the
  * active player's own `+0x58` field into `ctx->470`, and - the real "arm
  * the meter" call - `InitAspectRatioStructAndPlaySound(ctx->460, ctx->300)` (the same already-
- * landed helper game/fn_80096540.c's own first-frame block also calls;
+ * landed helper game/UpdateAttractModePowerPhase.c's own first-frame block also calls;
  * see include/game/GameState.h's own `GAME_STATE_ATTRACT_MODE` enum
  * comment for the full writeup on how this arms the real oscillating
  * meter at `g_levelData+0x468`, driven every frame by the already-landed

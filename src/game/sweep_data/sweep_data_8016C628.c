@@ -56,7 +56,7 @@
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/sweep_data/fn_80091080.h"
 #include "game/sweep_data/fn_80091460.h"
-#include "game/sweep_data/fn_80091E3C.h"
+#include "game/UpdateStrokePlayPowerPhase.h"
 #include "game/sweep_data/fn_80092EF0.h"
 #include "game/sweep_data/fn_80093C88.h"
 #include "game/sweep_data/fn_80094BFC.h"
@@ -261,7 +261,7 @@ extern void fn_80088680(void);
 extern void fn_80092000(void);
 extern void SetupBallisticPowerTurnState(void);
 extern void SetupAimTurnState(void);
-extern void fn_80096540(void);
+extern void UpdateAttractModePowerPhase(void);
 extern void DispatchAttractModeAimReaction(void);
 extern void UpdateAttractModeRetryPhase(void);
 extern void UpdateAttractModeDialogPhase(void);
@@ -1276,7 +1276,7 @@ struct {
 } lbl_8016E4BC = {
     (void*)((u8*)fn_80092EF0),
     (void*)((u8*)fn_80092000),
-    (void*)((u8*)fn_80091E3C),
+    (void*)((u8*)UpdateStrokePlayPowerPhase),
     (void*)((u8*)fn_80091460),
     (void*)((u8*)fn_80091080),
     (void*)((u8*)UpdateStrokePlayDialogPhase),
@@ -1407,28 +1407,28 @@ struct {
     void* p21;
     void* p22;
 } jumptable_8016E58C = {
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0xDC),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0xE4),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0x104),
-    (void*)((u8*)fn_80091E3C + 0xF4),
-    (void*)((u8*)fn_80091E3C + 0xFC),
-    (void*)((u8*)fn_80091E3C + 0xEC)
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0xDC),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0xE4),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0x104),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0xF4),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0xFC),
+    (void*)((u8*)UpdateStrokePlayPowerPhase + 0xEC)
 };
 
 struct {
@@ -1690,7 +1690,7 @@ struct {
 } lbl_8016E77C = {
     (void*)((u8*)SetupBallisticPowerTurnState),
     (void*)((u8*)SetupAimTurnState),
-    (void*)((u8*)fn_80096540),
+    (void*)((u8*)UpdateAttractModePowerPhase),
     (void*)((u8*)DispatchAttractModeAimReaction),
     (void*)((u8*)UpdateAttractModeRetryPhase),
     (void*)((u8*)UpdateAttractModeDialogPhase),

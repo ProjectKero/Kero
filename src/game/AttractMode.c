@@ -1390,7 +1390,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * A register/branch-scheduling residual on an otherwise logic-confirmed
  * function, not chased further this pass.
  */
-s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
 
     if (ctx[2] == 0) {
@@ -2108,7 +2108,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * No per-player win counter, no "first to N" comparison, and no call into
  * the results/scorecard states was found in any of the 10 entries.
  * UPDATED (stale-claim fix): 7 of the other 8 slots (0/SetupBallisticPowerTurnState,
- * 1/SetupAimTurnState, 2/fn_80096540, 3/DispatchAttractModeAimReaction, 4/UpdateAttractModeRetryPhase,
+ * 1/SetupAimTurnState, 2/UpdateAttractModePowerPhase, 3/DispatchAttractModeAimReaction, 4/UpdateAttractModeRetryPhase,
  * 5/UpdateAttractModeDialogPhase, 6/fn_80094F40) already have real, independently
  * decompiled `.c` files with their own detailed per-function writeups
  * (generic per-"kind" aim/throw-setup mechanics, per this table family's
@@ -2134,7 +2134,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
 typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own lbl_8016E4BC[1] (fn_80092000) */
     ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to fn_80095534 */
-    ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* fn_80096540 - real purpose not confirmed beyond its own file's writeup */
+    ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* UpdateAttractModePowerPhase - real purpose not confirmed beyond its own file's writeup */
     ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction - real purpose not confirmed beyond its own file's writeup */
     ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
     ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */

@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 
 extern u8 lbl_8029C142;
+extern f32 lbl_8029C14C; /* the power meter value the stop press froze */
 
 s32 fn_80094BD0(void);
 

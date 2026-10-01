@@ -38,6 +38,14 @@ extern const f32 lbl_8029E8B8;
 extern const f32 kStateFieldC150Zero;
 extern const f32 lbl_8029E8B4;
 extern const f32 lbl_8029E8BC;
+/* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
+ * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
+extern const f32 lbl_8029E904; /* 0.05f */
+extern const f32 lbl_8029E938; /* 0.93f */
+extern const f32 lbl_8029E93C; /* 0.97088f */
+extern const f32 lbl_8029E940; /* 0.9f */
+extern const f32 lbl_8029E944; /* 0.99f */
+extern const f32 lbl_8029E948; /* 0.02f */
 /* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
 extern const f32 lbl_8029C8C0; /* 0.2f */
 extern const f32 lbl_8029C8D4; /* 74.0f: stick deflection for full input */
