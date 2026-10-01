@@ -265,7 +265,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 *marker = *(u8 **) (obj + 0x110);
 
                 *(f32 *) (marker + 0xc) = dur;
-                *(f32 *) (marker + 0) = CalcProjectileSpeed(lbl_8029CAFC * *(f32 *) (seg + 4), dur, *(f32 *) (obj + 0x18));
+                *(f32 *) (marker + 0) = CalcProjectileSpeed(lbl_8029CAFC * seg->unk04, dur, *(f32 *) (obj + 0x18));
                 *(Vec *) (marker + 0x24) = *(Vec *) (obj + 0xf8);
                 *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
