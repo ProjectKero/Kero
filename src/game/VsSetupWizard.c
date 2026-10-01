@@ -503,7 +503,7 @@ void DrawVsSetupWizard(u8 *w) {
 /**
  * @note Address: 0x8007E94C
  * @note Size: 0xBF8
- * @note Match: 82.11% (fuzzy)
+ * @note Match: 93.32% (fuzzy)
  *
  * Real sibling of game/DrawVsSetupWizard.c's own DrawVsSetupWizard
  * (called there as `DrawVsSetupWizardItemTrackPanel(w)`, same wizard record `w` - see that
@@ -593,8 +593,8 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
             dx = 48.0f * spread;
             dy = 40.0f * spread;
             DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + sel)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (250.0f + progress + (f32) (sel * 0x60)), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (250.0f + progress + (f32) (sel * 0x60)), 0x12D);
+            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (250.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (250.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0x12D);
         }
         return;
     case 2:
@@ -628,8 +628,8 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
             dx = 48.0f * spread;
             dy = 40.0f * spread;
             DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + sel)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (202.0f + progress + (f32) (sel * 0x60)), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (202.0f + progress + (f32) (sel * 0x60)), 0x12D);
+            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (202.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (202.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0x12D);
         }
         return;
     default:
@@ -663,8 +663,8 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
             dx = 48.0f * spread;
             dy = 40.0f * spread;
             DrawQuadAtCorners(&lbl_8016D150[0x1B + *(u8 *) (w + 0x3C + sel)], 1, (s32) (center - dx), (s32) (266.0f - dy), (s32) (center + dx), (s32) (266.0f + dy));
-            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (154.0f + progress + (f32) (sel * 0x60)), 0xC8);
-            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (154.0f + progress + (f32) (sel * 0x60)), 0x12D);
+            DrawQuadOffsetXY(&lbl_8016D150[0x26], 1, (s32) (154.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0xC8);
+            DrawQuadOffsetXY(&lbl_8016D150[0x27], 1, (s32) (154.0f + (progress + (f32) (*(u8 *) (w + 0x35) * 0x60))), 0x12D);
         }
         return;
     }
