@@ -23,7 +23,7 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 67.68% (fuzzy)
+ * @note Match: 83.16% (fuzzy)
  *
  * Real 2-argument signature confirmed via its sole real caller,
  * game/ReleaseObjectPoolNodes.c's own `InitObjectPoolNodes`

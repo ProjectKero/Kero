@@ -40,7 +40,7 @@ static inline s32 ClassifyCornersInFrustum(SceneView *view, Vec *corners) {
 /**
  * @note Address: 0x800A76FC
  * @note Size: 0x274
- * @note Match: 97.19% (fuzzy)
+ * @note Match: 99.59% (fuzzy)
  *
  * Tests `node`'s box against the view's six planes. Fully inside: collects
  * every leaf below it. Partly inside: a leaf is collected directly, a branch
@@ -120,7 +120,7 @@ u64 CollectOctreeLeavesInFrustum(SceneView *view, OctreeNode *node, OctreeNode *
 /**
  * @note Address: 0x800A7970
  * @note Size: 0x388
- * @note Match: 97.49% (fuzzy)
+ * @note Match: 97.50% (fuzzy)
  *
  * Draws the static scene mesh under `root`: collects the render nodes in
  * view, then for each draw slot any of them uses binds the slot's texture,
@@ -224,7 +224,7 @@ void DrawOctreeMesh(OctreeRoot *root, SceneView *view) {
 /**
  * @note Address: 0x800A7CF8
  * @note Size: 0x698
- * @note Match: 97.37% (fuzzy)
+ * @note Match: 97.87% (fuzzy)
  *
  * Builds the render level of the octree below `node` over `triCount`
  * triangles and `quadCount` quads. A node (other than the root) with fewer

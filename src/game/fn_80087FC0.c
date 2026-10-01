@@ -11,7 +11,7 @@ extern const f32 lbl_8029E620;
 /**
  * @note Address: 0x80087FC0
  * @note Size: 0xD8
- * @note Match: 87.1% (fuzzy)
+ * @note Match: 87.07% (fuzzy)
  *
  * Links `partner` (which gets extraData subtype 0x37) to `owner`: the
  * partner's extra data keeps a float, `owner`'s height (+0x24), the value 4

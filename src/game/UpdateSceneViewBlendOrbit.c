@@ -24,7 +24,7 @@ extern const f32 lbl_8029E520; /* pi / 2 */
 /**
  * @note Address: 0x80083794
  * @note Size: 0x3BC
- * @note Match: 99.9% (fuzzy)
+ * @note Match: 99.91% (fuzzy)
  *
  * Camera mode 15 (entry 15 of the status table): for `blendDuration`
  * seconds, an orbit camera like UpdateSceneViewOrbitFollow (with the pitch

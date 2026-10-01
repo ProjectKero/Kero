@@ -87,7 +87,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 92.0% (fuzzy)
+ * @note Match: 92.65% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -401,9 +401,13 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             if (hitNode != NULL) {
                 u8 state = *(u8 *) (obj + 0x7a);
-                s32 skip = (state == 8 || state == 7);
+                s32 skip = 0;
 
-                if (!skip && ((*(s32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
+
+                if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                     *(void **) (obj + 4) = hitNode;
 
                     EnsureProbeOffset((Actor *) arg0, obj);

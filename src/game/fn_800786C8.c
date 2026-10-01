@@ -19,7 +19,7 @@ extern const f32 lbl_8029E2E0;
 /**
  * @note Address: 0x800786C8
  * @note Size: 0x16C
- * @note Match: 97.7% (fuzzy)
+ * @note Match: 97.66% (fuzzy)
  *
  * Draw callback of a node whose extra data holds two spin angles (+0x1C,
  * +0x20) and a draw counter (+0x25, cleared here). Sets the node's scale

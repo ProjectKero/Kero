@@ -13,7 +13,7 @@ extern const f32 lbl_8029CAD4; /* 0.0f */
 /**
  * @note Address: 0x80021A18
  * @note Size: 0x118
- * @note Match: 97.3% (fuzzy)
+ * @note Match: 97.29% (fuzzy)
  *
  * Sets up the walker sweep record at extraData+0x110 for a launch along
  * `dir`: clears its angle and +0x8C, stores the normalised direction in

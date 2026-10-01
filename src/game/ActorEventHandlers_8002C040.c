@@ -1271,7 +1271,7 @@ void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CDD0
  * @note Size: 0x44
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 72.29% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
@@ -1406,7 +1406,7 @@ void OpForwardExtraDataFloatField0x2C(ActorEventRecord *dest, void *stackRaw) {
 /**
  * @note Address: 0x8002CFA8
  * @note Size: 0x4C
- * @note Match: 100.00% (fuzzy)
+ * @note Match: 87.63% (fuzzy)
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.

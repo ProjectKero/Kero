@@ -14,7 +14,7 @@ extern const f32 lbl_8029E614;
 /**
  * @note Address: 0x800879C0
  * @note Size: 0x14C
- * @note Match: 99.6% (fuzzy)
+ * @note Match: 99.64% (fuzzy)
  *
  * Has `carrier` pick `item` up when it is not already holding something,
  * `item` allows it, and `item` is within pickup range of the carrier's

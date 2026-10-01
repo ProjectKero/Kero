@@ -13,7 +13,7 @@
 /**
  * @note Address: 0x80078C4C
  * @note Size: 0x1C4
- * @note Match: 98.7% (fuzzy)
+ * @note Match: 98.72% (fuzzy)
  *
  * Hit handler for a switch (subtypes 0x28 and 0x2C; for 0x2C the switch is
  * the actor it points to). The first touch by `mover` marks it touched, starts

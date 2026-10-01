@@ -59,7 +59,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 87.27% (fuzzy)
+ * @note Match: 88.64% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -

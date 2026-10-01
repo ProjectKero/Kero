@@ -13,7 +13,7 @@ extern const f32 lbl_8029D358;
 /**
  * @note Address: 0x80042F1C
  * @note Size: 0xE4
- * @note Match: 96.0% (fuzzy)
+ * @note Match: 95.96% (fuzzy)
  *
  * Makes the actor fn_8004A3CC(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its

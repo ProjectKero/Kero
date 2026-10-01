@@ -126,7 +126,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 82.46% (fuzzy)
+ * @note Match: 86.35% (fuzzy)
  *
  * g_characterSelectPhaseHandlers phase-handler table entry 0 - the real main character-select
  * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT

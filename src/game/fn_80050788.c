@@ -45,7 +45,7 @@ extern const f32 lbl_8029D8F4;
 /**
  * @note Address: 0x80050788
  * @note Size: 0x378
- * @note Match: 99.5% (fuzzy)
+ * @note Match: 99.48% (fuzzy)
  *
  * Builds the sparkle node: a type-5 actor whose four particle items (its
  * `particleItems`) are pools allocated as tasks. The first is a light pool

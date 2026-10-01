@@ -231,7 +231,7 @@ void UpdateResultsState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800712F0
  * @note Size: 0x48C
- * @note Match: 99.52% (fuzzy)
+ * @note Match: 99.38% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `exit` - real post-round REWARD/
  * UNLOCK bookkeeping (course-completion counters, sound-test/gallery

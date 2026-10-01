@@ -19,7 +19,7 @@ extern const f32 lbl_8029CAA0; /* FLT_MAX */
 /**
  * @note Address: 0x80010C58
  * @note Size: 0x328
- * @note Match: 99.8% (fuzzy)
+ * @note Match: 99.78% (fuzzy)
  *
  * Settles `pos->y` (the actor's own position, or where it wants to go) onto
  * the ground under it. It looks for the ground height under `pos` in the

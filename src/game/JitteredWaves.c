@@ -16,7 +16,7 @@ static inline f32 HashNoise(s32 n) {
 /**
  * @note Address: 0x80139C24
  * @note Size: 0x330
- * @note Match: 92.71% (fuzzy)
+ * @note Match: 94.14% (fuzzy)
  *
  * A wave easing between 0 and 1 each unit along a smoothstep.
  */
@@ -72,7 +72,7 @@ f32 SampleJitteredSmoothWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter) {
 /**
  * @note Address: 0x80139F54
  * @note Size: 0x31C
- * @note Match: 92.52% (fuzzy)
+ * @note Match: 93.99% (fuzzy)
  *
  * A triangle wave rising from 0 to 1 and back each two units.
  */
@@ -126,7 +126,7 @@ f32 SampleJitteredTriangleWave(f32 x, f32 skew, f32 edgeJitter, f32 levelJitter)
 /**
  * @note Address: 0x8013A270
  * @note Size: 0x264
- * @note Match: 90.27% (fuzzy)
+ * @note Match: 92.18% (fuzzy)
  *
  * A square wave alternating between 0 and 1 each unit.
  */

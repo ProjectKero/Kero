@@ -15,7 +15,7 @@ extern const f32 lbl_8029DA24;
 /**
  * @note Address: 0x80055B60
  * @note Size: 0x198
- * @note Match: 96.1% (fuzzy)
+ * @note Match: 96.08% (fuzzy)
  *
  * Fills the pool `table[index]` (a BurstPool) from the shape of `actor` (its
  * shape table entry), when that shape has bit 0 of its flags set: one

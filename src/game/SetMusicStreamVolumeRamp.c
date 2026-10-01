@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x800CD9C0
  * @note Size: 0x68
- * @note Match: 93.08% (fuzzy)
+ * @note Match: 95.19% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap, address-
  * contiguous with the already-landed game/RequestMusicStreamStart.c

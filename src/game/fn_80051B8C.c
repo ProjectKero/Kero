@@ -16,7 +16,7 @@ extern const f32 lbl_8029D954;
 /**
  * @note Address: 0x80051B8C
  * @note Size: 0x240
- * @note Match: 99.8% (fuzzy)
+ * @note Match: 99.76% (fuzzy)
  *
  * One tick of a fade-in orbit effect around `anchor`. Advances the fade's
  * progress (+0x38) by an eased step; when it reaches its limit the effect

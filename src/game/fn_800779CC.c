@@ -14,7 +14,7 @@ extern const f32 lbl_8029E294; /* 255.0f */
 /**
  * @note Address: 0x800779CC
  * @note Size: 0xF4
- * @note Match: 96.9% (fuzzy)
+ * @note Match: 96.95% (fuzzy)
  *
  * A pre-draw callback of the node draw functions: takes the node's matrix at
  * extraData+0x60 as channel 6's, turns on texture coordinate generation,

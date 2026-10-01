@@ -50,7 +50,7 @@ static inline AnimBoneTrack *AllocAnimBoneTracks(s32 count) {
 /**
  * @note Address: 0x8012A628
  * @note Size: 0x2C8
- * @note Match: 98.96% (fuzzy)
+ * @note Match: 98.68% (fuzzy)
  *
  * Builds `skeleton` from the skeleton data `data`: allocates its bones and
  * a track per bone per animation (each matrix starting as identity), links

@@ -7,7 +7,7 @@
 /**
  * @note Address: 0x8006D70C
  * @note Size: 0x4F4
- * @note Match: 93.7% (fuzzy)
+ * @note Match: 93.72% (fuzzy)
  *
  * Sets the throw-result board `sub` (ctx+0x808) to its resting layout: the
  * screen positions, scales and fades of its widgets in pairs of a current

@@ -17,7 +17,7 @@ extern const f32 lbl_8029E0F4;
 /**
  * @note Address: 0x80073AFC
  * @note Size: 0x290
- * @note Match: 99.3% (fuzzy)
+ * @note Match: 99.32% (fuzzy)
  *
  * Moves the owner of a type 0x29 actor along its path for `dt` seconds:
  * copies the owner's position into its data (+0xEC), then, by the flags,

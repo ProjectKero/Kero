@@ -117,7 +117,7 @@ extern const f32 lbl_8029CB80;
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 80.25% (fuzzy)
+ * @note Match: 81.17% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -595,7 +595,11 @@ tail:
 
         if (hitNode != NULL) {
             u8 state = *(u8 *) (obj + 0x7a);
-            s32 skip = (state == 8 || state == 7);
+            s32 skip = 0;
+
+            if (state == 8 || state == 7) {
+                skip = 1;
+            }
 
             if (!skip) {
                 u32 flags = *(u32 *) (hitNode + 0x10);
@@ -668,7 +672,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 84.03% (fuzzy)
+ * @note Match: 85.63% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -876,9 +880,13 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (hitNode != NULL) {
             u8 state = *(u8 *) (obj + 0x7a);
-            s32 skip = (state == 8 || state == 7);
+            s32 skip = 0;
 
-            if (!skip && ((*(s32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+            if (state == 8 || state == 7) {
+                skip = 1;
+            }
+
+            if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                 *(void **) (obj + 4) = hitNode;
 
                 EnsureProbeOffset((Actor *) arg0, obj);
@@ -901,7 +909,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 88.61% (fuzzy)
+ * @note Match: 90.63% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1120,9 +1128,13 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 if (hitNode != NULL) {
                     u8 state = *(u8 *) (obj + 0x7a);
-                    s32 skip = (state == 8 || state == 7);
+                    s32 skip = 0;
 
-                    if (!skip && ((*(s32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+                    if (state == 8 || state == 7) {
+                        skip = 1;
+                    }
+
+                    if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                         *(void **) (obj + 4) = hitNode;
 
                         EnsureProbeOffset((Actor *) arg0, obj);
@@ -1147,7 +1159,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 80.10% (fuzzy)
+ * @note Match: 81.40% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -1550,9 +1562,13 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 if (hitNode != NULL) {
                     u8 state = *(u8 *) (obj + 0x7a);
-                    s32 skip = (state == 8 || state == 7);
+                    s32 skip = 0;
 
-                    if (!skip && ((*(s32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+                    if (state == 8 || state == 7) {
+                        skip = 1;
+                    }
+
+                    if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                         *(void **) (obj + 4) = hitNode;
 
                         EnsureProbeOffset((Actor *) arg0, obj);

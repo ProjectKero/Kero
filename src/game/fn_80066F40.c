@@ -23,7 +23,7 @@ extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
 /**
  * @note Address: 0x80066F40
  * @note Size: 0x398
- * @note Match: 83.04% (fuzzy)
+ * @note Match: 83.83% (fuzzy)
  *
  * Per-frame state machine for the actor kind game/fn_80074248.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/

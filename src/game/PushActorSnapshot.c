@@ -10,7 +10,7 @@ extern const f32 lbl_8029C8DC; /* 1.0f */
 /**
  * @note Address: 0x80007420
  * @note Size: 0x144
- * @note Match: 99.4% (fuzzy)
+ * @note Match: 99.44% (fuzzy)
  *
  * Adds the pose of `actor` to the level's snapshot ring buffer
  * (g_levelData+0x7B0, 64 entries, write cursor +0x800, fill count +0x802)

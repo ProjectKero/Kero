@@ -19,7 +19,7 @@ extern const f32 lbl_8029DC6C;
 /**
  * @note Address: 0x800628AC
  * @note Size: 0x234
- * @note Match: 95.7% (fuzzy)
+ * @note Match: 95.69% (fuzzy)
  *
  * The tick of a gadget state machine, dispatched on extraData+0x24: 0 and 1
  * run fn_80062E58 and fn_80062AE0. 2 runs the trigger's event 0xA (when it

@@ -215,7 +215,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 84.80% (fuzzy)
+ * @note Match: 84.32% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check

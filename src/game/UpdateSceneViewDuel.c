@@ -19,7 +19,7 @@ extern const f32 lbl_8029E518; /* 0.5f */
 /**
  * @note Address: 0x800831D0
  * @note Size: 0x370
- * @note Match: 99.5% (fuzzy)
+ * @note Match: 99.52% (fuzzy)
  *
  * Camera mode 18 (entry 18 of the status table): a camera for two actors
  * facing each other. The follow distance eases toward unk33C, and the eye

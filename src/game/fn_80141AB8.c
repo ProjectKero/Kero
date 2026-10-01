@@ -12,7 +12,7 @@ extern const f32 lbl_802A0094; /* 1e-6f */
 /**
  * @note Address: 0x80141AB8
  * @note Size: 0x218
- * @note Match: 99.6% (fuzzy)
+ * @note Match: 99.59% (fuzzy)
  *
  * SetSceneCameraLookAt's twin for a DirectionBasis: `basis->dir` becomes
  * the unit direction from `eye` to `target`, `basis->up` the part of `up`

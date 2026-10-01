@@ -621,7 +621,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
 /**
  * @note Address: 0x800945BC
  * @note Size: 0x514
- * @note Match: 83.16% (fuzzy)
+ * @note Match: 83.51% (fuzzy)
  *
  * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `init` - a near-verbatim
  * sibling of game/LevelStateAttractMode.c's own InitLevelStateAttractMode

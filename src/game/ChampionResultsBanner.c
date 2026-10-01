@@ -61,7 +61,7 @@ extern CurveChannel lbl_8029BDA0;
 /**
  * @note Address: 0x800A0318
  * @note Size: 0x444
- * @note Match: 66.17% (fuzzy)
+ * @note Match: 69.27% (fuzzy)
  *
  * Called from LevelStateUpdate.c's own `ctx[0] == 8` draw case. Per the
  * data-side investigation already recorded in game/sweep_data/

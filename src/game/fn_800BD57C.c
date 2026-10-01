@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x800BD57C
  * @note Size: 0x12C
- * @note Match: 99.5% (fuzzy)
+ * @note Match: 99.47% (fuzzy)
  *
  * Places the eye of a view that follows an actor at `distance` from the
  * actor's position plus the view's target offset, in the direction given by

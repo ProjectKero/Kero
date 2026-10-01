@@ -38,7 +38,7 @@ NoiseGradient2 g_noiseGradient2[0x101] = {0};
 /**
  * @note Address: 0x801370B8
  * @note Size: 0x30C
- * @note Match: 43.25% (fuzzy)
+ * @note Match: 41.05% (fuzzy)
  *
  * Perlin gradient noise at (`x`, `y`, `z`): Ken Perlin's noise3 over the
  * game's permutation and gradient tables, each corner's at3 done as a
@@ -160,7 +160,7 @@ f32 noise2(f32 x, f32 y) {
  * permutation table, but its own separate per-lattice-point gradient
  * table (g_noiseGradient3, only the 4th of its 4 float columns read here).
  *
- * @note Match: 100% (fuzzy) - byte-identical but for one relocation
+ * @note Match: 99.75% (fuzzy) - byte-identical but for one relocation
  * (retail's own lbl_8029FE50 vs this compile's own anonymous local
  * copy of the same int-to-float bias-double constant); same pre-
  * existing, not-yet-claimable gap noise2 above already has (the pool

@@ -17,7 +17,7 @@ extern const f32 lbl_8029D23C;
 /**
  * @note Address: 0x8003C208
  * @note Size: 0x298
- * @note Match: 96.0% (fuzzy)
+ * @note Match: 96.04% (fuzzy)
  *
  * Steps a wave pool by `dt`: while it is active, advances its noise time and
  * sets each particle's height from the noise at its position on top of a

@@ -14,7 +14,7 @@ extern const f32 lbl_8029D8CC;
 /**
  * @note Address: 0x8004FC60
  * @note Size: 0x218
- * @note Match: 91.1% (fuzzy)
+ * @note Match: 91.13% (fuzzy)
  *
  * Draws a ring as a two-pass (both faces) triangle strip of 17 segments:
  * `a` picks the texture rectangle row of lbl_8024FAA0, `color` is the RGB

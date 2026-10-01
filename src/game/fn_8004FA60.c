@@ -27,7 +27,7 @@ extern const f32 lbl_8029D8C4;
 /**
  * @note Address: 0x8004FA60
  * @note Size: 0x200
- * @note Match: 88.3% (fuzzy)
+ * @note Match: 88.32% (fuzzy)
  *
  * The draw handler of a particle item that fades out over its last
  * moments: while the item's timer (+0x44) is positive, it takes the elapsed

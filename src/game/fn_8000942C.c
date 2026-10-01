@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x8000942C
  * @note Size: 0x238
- * @note Match: 98.8% (fuzzy)
+ * @note Match: 98.75% (fuzzy)
  *
  * Aims the actor of the level's current player along the direction at ctx+0x24: it becomes its
  * third basis row, the first is that crossed with the second and the second

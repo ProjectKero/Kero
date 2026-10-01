@@ -33,7 +33,7 @@ extern const f32 kHitReactionField0x28Zero; /* 0.0f */
 /**
  * @note Address: 0x8004D2A0
  * @note Size: 0x218
- * @note Match: 96.4% (fuzzy)
+ * @note Match: 96.39% (fuzzy)
  *
  * Draw callback of a node whose extra data picks a sprite: positions the
  * node's matrix, binds the texture of `item` and draws one textured quad

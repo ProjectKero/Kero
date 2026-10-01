@@ -88,7 +88,7 @@ extern const f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 73.93% (fuzzy)
+ * @note Match: 90.34% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -282,7 +282,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 78.36% (fuzzy)
+ * @note Match: 84.12% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -534,9 +534,13 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
 
         if (hitNode != NULL) {
             u8 state = *(u8 *) (obj + 0x7a);
-            s32 skip = (state == 8 || state == 7);
+            s32 skip = 0;
 
-            if (!skip && ((*(s32 *) (hitNode + 0x10) & 0x200104) == 4)) {
+            if (state == 8 || state == 7) {
+                skip = 1;
+            }
+
+            if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                 *(void **) (obj + 4) = hitNode;
 
                 EnsureProbeOffset((Actor *) arg0, obj);

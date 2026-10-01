@@ -18,7 +18,7 @@ extern const f32 lbl_8029D8EC;
 /**
  * @note Address: 0x80050470
  * @note Size: 0x184
- * @note Match: 83.2% (fuzzy)
+ * @note Match: 83.25% (fuzzy)
  *
  * Spawns a spark at the position `v` points to: finds the first free slot of
  * the level's particle pool (age below the starting age), starts it there,

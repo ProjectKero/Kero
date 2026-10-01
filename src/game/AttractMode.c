@@ -888,7 +888,7 @@ extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 91.40% (fuzzy)
+ * @note Match: 91.46% (fuzzy)
  *
  * `lbl_8016E77C[3]` - Attract Mode's own dispatch-table slot 3, called as
  * `(ctx, pad, dt)` like every sibling entry (`pad` unused, matching
@@ -1460,7 +1460,7 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 89.95% (fuzzy)
+ * @note Match: 90.06% (fuzzy)
  *
  * Real level-state per-turn setup helper for the same "aim/turn"
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling
@@ -2662,7 +2662,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
 /**
  * @note Address: 0x80098018
  * @note Size: 0x5B4
- * @note Match: 82.81% (fuzzy)
+ * @note Match: 82.89% (fuzzy)
  *
  * Game state 0x10 (GAME_STATE_ATTRACT_MODE)'s `init` - a real sibling of
  * game/LevelState.c's InitLevelState: allocates and zeroes the SAME

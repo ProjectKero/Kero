@@ -16,7 +16,7 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
 /**
  * @note Address: 0x800C6F68
  * @note Size: 0x1B4
- * @note Match: 82.41% (fuzzy)
+ * @note Match: 81.59% (fuzzy)
  *
  * Appends a new "marker decal" slot to `arg0`'s own fixed-capacity
  * (0x40) array at +0x3a0 (stride 0x1c, count at +0x39c) - a NO-OP if

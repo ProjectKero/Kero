@@ -539,7 +539,7 @@ static inline void DrawDigitGlyphs(WorldHubState *state) {
 /**
  * @note Address: 0x80046A8C
  * @note Size: 0x4B0
- * @note Match: 98.23% (fuzzy)
+ * @note Match: 99.75% (fuzzy)
  *
  * GAME_STATE_WORLD_HUB (3)'s per-frame update. Advances pulsePhase, then
  * once per elapsed frame refreshes the 4 pads and either runs the current
@@ -1830,7 +1830,7 @@ void DrawWorldHubCourseList(WorldHubState *state) {
 /**
  * @note Address: 0x8004443C
  * @note Size: 0x410
- * @note Match: 99.04% (fuzzy)
+ * @note Match: 99.25% (fuzzy)
  *
  * Draws the world hub's 3D scene through scene view 1, lit by scene light
  * 3 instead of light 0: the displayed planet (and the one the carousel is

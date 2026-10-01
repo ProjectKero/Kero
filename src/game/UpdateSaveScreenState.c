@@ -43,7 +43,7 @@ typedef s32 (*SaveScreenStateHandler)(SaveSlotSelectState *state, PadSlot *pad, 
 /**
  * @note Address: 0x8009F32C
  * @note Size: 0x2A0
- * @note Match: 93.45% (fuzzy)
+ * @note Match: 99.88% (fuzzy)
  *
  * GAME_STATE_SAVE_SCREEN (10)'s real per-frame update handler - see
  * game/GameStates.c's own dispatch table. Real signature is

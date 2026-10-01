@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x80099744
  * @note Size: 0x134
- * @note Match: 99.6% (fuzzy)
+ * @note Match: 99.62% (fuzzy)
  *
  * fn_8009987C's box sibling: whether `target`, taken into the local space of
  * `node` and made relative to `center`, lies in the box minX <= x < maxX and

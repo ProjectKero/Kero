@@ -187,7 +187,7 @@ static inline s32 LaunchLedgeMarker(void *actor, u8 *obj, f32 range) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 90.40% (fuzzy)
+ * @note Match: 92.50% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -484,7 +484,11 @@ collision_tail:
 
             if (hitNode != NULL) {
                 u8 state = *(u8 *) (obj + 0x7A);
-                s32 skip = (state == 8 || state == 7);
+                s32 skip = 0;
+
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
 
                 if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4)) {
                     *(void **) (obj + 4) = hitNode;
@@ -509,7 +513,11 @@ collision_tail:
 
             if (hitNode != NULL) {
                 u8 state = *(u8 *) (obj + 0x7A);
-                s32 skip = (state == 8 || state == 7);
+                s32 skip = 0;
+
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
 
                 if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4)) {
                     fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C));
@@ -529,7 +537,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 83.80% (fuzzy)
+ * @note Match: 84.35% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -656,7 +664,11 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
                 if (hitNode != NULL) {
                     u8 state = *(u8 *) (obj + 0x7A);
-                    s32 skip = (state == 8 || state == 7);
+                    s32 skip = 0;
+
+                    if (state == 8 || state == 7) {
+                        skip = 1;
+                    }
 
                     if (!skip) {
                         if (hitNode == *(void **) (obj + 4) || (*(s32 *) ((u8 *) hitNode + 0x10) & 0x100)) {
@@ -861,7 +873,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 88.49% (fuzzy)
+ * @note Match: 89.45% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -1083,7 +1095,11 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 
             if (hitNode != NULL) {
                 u8 state = *(u8 *) (obj + 0x7A);
-                s32 skip = (state == 8 || state == 7);
+                s32 skip = 0;
+
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
 
                 if (!skip) {
                     if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x104) {
@@ -1334,7 +1350,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 89.09% (fuzzy)
+ * @note Match: 89.89% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -1507,7 +1523,11 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
             if (hitNode != NULL) {
                 u8 state = *(u8 *) (obj + 0x7A);
-                s32 skip = (state == 8 || state == 7);
+                s32 skip = 0;
+
+                if (state == 8 || state == 7) {
+                    skip = 1;
+                }
 
                 if (!skip && hitNode == *(void **) (obj + 4)
                     && *(u8 *) ((u8 *) hitNode + 0x16) == 0xC

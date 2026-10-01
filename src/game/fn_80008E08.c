@@ -12,7 +12,7 @@
 /**
  * @note Address: 0x80008E08
  * @note Size: 0x1A4
- * @note Match: 98.5% (fuzzy)
+ * @note Match: 98.49% (fuzzy)
  *
  * The callback of the popup kind used by the Champion dialog and the world
  * hub pause menu (InitPadTriggerPopupRecord with kind 0x10). Op 2 (update)

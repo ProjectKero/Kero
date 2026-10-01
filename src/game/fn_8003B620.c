@@ -14,7 +14,7 @@ extern const f32 lbl_8029D218; /* -1.0f: a particle that is not in use */
 /**
  * @note Address: 0x8003B620
  * @note Size: 0x1CC
- * @note Match: 94.0% (fuzzy)
+ * @note Match: 94.03% (fuzzy)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
  * mode 0 runs fn_8003D7C4, 2 fn_8003CC90 and 4 fn_8003B7EC on it with

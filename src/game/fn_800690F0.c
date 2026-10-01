@@ -26,7 +26,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 /**
  * @note Address: 0x800690F0
  * @note Size: 0x250
- * @note Match: 85.1% (fuzzy)
+ * @note Match: 85.11% (fuzzy)
  *
  * Draws a particle item's four glow rings while its timer (+0x44) is above
  * zero: the timer sets how far each ring's animation has run, and each ring
@@ -86,7 +86,7 @@ void fn_800690F0(SceneView *view, CollisionNode *node, ParticleItem *item) {
 /**
  * @note Address: 0x80069340
  * @note Size: 0x338
- * @note Match: 92.6% (fuzzy)
+ * @note Match: 92.62% (fuzzy)
  *
  * Draws a four-sided open tube of quads (both faces) turned 90 degrees per
  * side: `from` and `to` are {top height, outer radius, bottom height, inner
@@ -152,7 +152,7 @@ static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
 /**
  * @note Address: 0x80069678
  * @note Size: 0x264
- * @note Match: 96.2% (fuzzy)
+ * @note Match: 96.22% (fuzzy)
  *
  * Draws a flat ring as a two-pass (both faces) triangle strip of 13 points,
  * with the same arguments as DrawFadingTube: the outer edge sits at the top

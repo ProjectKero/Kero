@@ -15,7 +15,7 @@ extern const f32 lbl_8029E7A0;
 /**
  * @note Address: 0x8008C6C8
  * @note Size: 0x1C8
- * @note Match: 97.2% (fuzzy)
+ * @note Match: 97.23% (fuzzy)
  *
  * Tick of the timed sequence fn_8008C890 starts: counts its timer up and
  * moves on to the next entry each time the timer passes that entry's end time

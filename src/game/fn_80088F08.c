@@ -19,7 +19,7 @@ extern const f32 lbl_8029E67C;
 /**
  * @note Address: 0x80088F08
  * @note Size: 0x160
- * @note Match: 96.5% (fuzzy)
+ * @note Match: 96.53% (fuzzy)
  *
  * Fills an effect preset record with a random size (+0x4, +0x8), an
  * identity-like block of constants (+0x40 to +0x5C), a random spin (+0x60

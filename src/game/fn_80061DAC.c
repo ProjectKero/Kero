@@ -23,7 +23,7 @@ extern const f32 lbl_8029DC48; /* the squared distance inside which the back fac
 /**
  * @note Address: 0x80061DAC
  * @note Size: 0x25C
- * @note Match: 99.0% (fuzzy)
+ * @note Match: 99.04% (fuzzy)
  *
  * Draws the shape primitive `item` of `node` with separate texture
  * coordinate arrays and no vertex colors (the layout of DrawShapePrimitive's

@@ -13,7 +13,7 @@ extern const f32 lbl_8029E850;
 /**
  * @note Address: 0x8008F370
  * @note Size: 0x158
- * @note Match: 97.3% (fuzzy)
+ * @note Match: 97.27% (fuzzy)
  *
  * Sets up a type 0x3A actor: allocates its extra data, makes BindStateTexture
  * its callback and flags it (0x08000000). Stores `c` and `d` and an angle

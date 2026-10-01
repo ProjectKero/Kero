@@ -15,7 +15,7 @@ extern const f32 lbl_8029E618; /* the height band around the target */
 /**
  * @note Address: 0x80087B0C
  * @note Size: 0x174
- * @note Match: 99.8% (fuzzy)
+ * @note Match: 99.78% (fuzzy)
  *
  * Variant of fn_800879C0 for a `mover` of kind 6: `target` picks it up when
  * the level allows (flags 0x820 clear), it is not already carrying, `mover`

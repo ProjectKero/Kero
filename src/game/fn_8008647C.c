@@ -6,7 +6,7 @@
 /**
  * @note Address: 0x8008647C
  * @note Size: 0x1A8
- * @note Match: 65.8% (fuzzy)
+ * @note Match: 65.83% (fuzzy)
  *
  * Empties the candidate pool of fn_8008645C and loads g_pickedActors with the
  * actors of the `count` render slot handles that start at 1-based slot

@@ -18,7 +18,7 @@ extern const f32 lbl_8029E7E8;
 /**
  * @note Address: 0x8008D69C
  * @note Size: 0x218
- * @note Match: 99.7% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * A state handler (returns 1 when the state is over): keeps the owner's
  * state flag 0x40000000 set; once the owner sets 0x80000000, ends the state

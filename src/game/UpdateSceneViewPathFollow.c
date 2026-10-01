@@ -16,7 +16,7 @@ extern const f32 lbl_8029D42C; /* 1e-7 */
 /**
  * @note Address: 0x8004838C
  * @note Size: 0x310
- * @note Match: 96.9% (fuzzy)
+ * @note Match: 96.86% (fuzzy)
  *
  * Camera mode 6 (entry 6 of the status table): the followed actor's +8 is
  * a path actor (see CameraPathExtra). While its segment is below its point

@@ -21,7 +21,7 @@ extern const f32 kZeroPointFiveInitDefault;
 /**
  * @note Address: 0x800BE6BC
  * @note Size: 0x4CC
- * @note Match: 99.9% (fuzzy)
+ * @note Match: 99.93% (fuzzy)
  *
  * Camera modes 1 and 17 (entries 1 and 17 of the status table): an orbit
  * camera behind the followed actor. Each step it

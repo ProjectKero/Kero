@@ -30,7 +30,7 @@ static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
 /**
  * @note Address: 0x80010238
  * @note Size: 0x2B0
- * @note Match: 92.0% (fuzzy)
+ * @note Match: 91.87% (fuzzy)
  *
  * Loads the in-level texture sets for `ctx`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0

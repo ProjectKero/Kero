@@ -10,7 +10,7 @@
 /**
  * @note Address: 0x80083CC0
  * @note Size: 0x198
- * @note Match: 99.1% (fuzzy)
+ * @note Match: 99.08% (fuzzy)
  *
  * Camera mode 12 (entry 12 of the status table): looks at the look target
  * from the fixed eye in unk350, moved along the camera's right and up axes

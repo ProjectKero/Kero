@@ -12,7 +12,7 @@ extern const f32 lbl_8029D42C;
 /**
  * @note Address: 0x8004A074
  * @note Size: 0x210
- * @note Match: 99.1% (fuzzy)
+ * @note Match: 99.05% (fuzzy)
  *
  * Turns `basis` toward the direction from `b` to `a`: does nothing (returns
  * `basis`) when they are closer than lbl_8029D42C. Otherwise `basis->dir`

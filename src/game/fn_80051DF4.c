@@ -15,7 +15,7 @@ extern const f32 lbl_8029D95C;
 /**
  * @note Address: 0x80051DF4
  * @note Size: 0x148
- * @note Match: 87.0% (fuzzy)
+ * @note Match: 87.05% (fuzzy)
  *
  * Sets up a type 0x12 actor: allocates its extra data, clears its counters,
  * stores the two ints and two floats it is given and starts its fade

@@ -16,7 +16,7 @@ extern const f32 lbl_8029F148; /* 0.0f */
 /**
  * @note Address: 0x800CC2D4
  * @note Size: 0x144
- * @note Match: 99.6% (fuzzy)
+ * @note Match: 99.63% (fuzzy)
  *
  * Tick callback of a positioned sound effect actor (the kind
  * fn_800CC04C makes). Works out the emitter's world position (the actor's

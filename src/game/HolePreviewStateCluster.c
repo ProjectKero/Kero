@@ -179,7 +179,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C5E5C
  * @note Size: 0x224
- * @note Match: 98.74% (fuzzy)
+ * @note Match: 99.18% (fuzzy)
  *
  * AdvanceHolePreviewPendingAction (was fn_800C5E5C) - the "not ready yet" one-shot deferred-action
  * state machine UpdateHolePreviewState (game/UpdateHolePreviewState.c)

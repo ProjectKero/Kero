@@ -12,7 +12,7 @@ extern const f32 lbl_8029D364; /* 3.0f */
 /**
  * @note Address: 0x800431C0
  * @note Size: 0xF8
- * @note Match: 96.2% (fuzzy)
+ * @note Match: 96.18% (fuzzy)
  *
  * One step of a flickering texture animation on the record `rec`, whose
  * animation state sits at rec+0x2C: a countdown (+0x14) to the next texture
