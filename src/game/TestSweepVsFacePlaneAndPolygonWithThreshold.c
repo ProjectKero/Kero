@@ -1,15 +1,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/PSMathAsm.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
@@ -26,7 +19,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 50.45% (fuzzy)
+ * @note Match: 65.90% (fuzzy)
  *
  * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
  * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonAlt.c (record+0xb8/+0xc4 posA/posB,
@@ -142,6 +135,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     f32 *posB = (f32 *) (rec + 0xc4);
     f32 dotA, dotB;
     f32 dots[2];
+    Vec deltaA;
     Vec deltaB;
     Vec deltaC;
     f32 ax, ay, az;
@@ -151,28 +145,10 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     s32 mask;
     s32 i;
     f32 t;
-    f32 candPos[2][3];
+    Vec candPos[2];
 
-    {
-        register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
-        register f32 *pa = posA;
-        register f32 *pv = vtx0;
-        register f32 *pn = normal;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_3, 0(pa), 0, 0
-            psq_l    ps_1, 8(pa), 1, 0
-            psq_l    ps_4, 0(pn), 0, 0
-            psq_l    ps_2, 8(pn), 1, 0
-            psq_l    ps_0, 0(pv), 0, 0
-            ps_sub   ps_3, ps_3, ps_0
-            psq_l    ps_0, 8(pv), 1, 0
-            ps_sub   ps_1, ps_1, ps_0
-            PS_DOT_FOLD3(ps_0, ps_1, ps_0, ps_1, ps_2, ps_3, ps_4)
-        }
-#endif // clang-format on
-        dotA = ps_0;
-    }
+    SubVec(&deltaA, (Vec *) posA, (Vec *) vtx0);
+    dotA = DotVec(&deltaA, (Vec *) normal);
     if (dotA < kSegmentIntersectZero) {
         return 0;
     }
@@ -186,13 +162,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     ScaleAddVec(&deltaC, &g_unitAxes[1], kSweepCandidateOffsetScale, &deltaB);
     dots[1] = DotVecBias(&deltaC, (Vec *) normal, kSweepCandidateOffsetScale);
 
-    mask = 0;
-    if (dots[0] < threshold) {
-        mask |= 1;
-    }
-    if (dots[1] < threshold) {
-        mask |= 2;
-    }
+    mask = (dots[0] < threshold) | ((dots[1] < threshold) << 1);
     if (mask == 0) {
         return 0;
     }
@@ -220,12 +190,8 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     lastIdx = idxArr[count - 1];
     lastVtx = (f32 *) (arr + lastIdx * 0xc);
 
-    candPos[0][0] = posB[0];
-    candPos[0][1] = posB[1];
-    candPos[0][2] = posB[2];
-    candPos[1][0] = posB[0] + g_unitAxes[1].x * kSweepCandidateOffsetScale;
-    candPos[1][1] = posB[1] + g_unitAxes[1].y * kSweepCandidateOffsetScale;
-    candPos[1][2] = posB[2] + g_unitAxes[1].z * kSweepCandidateOffsetScale;
+    candPos[0] = *(Vec *) posB;
+    ScaleAddVec(&candPos[1], &g_unitAxes[1], kSweepCandidateOffsetScale, &candPos[0]);
 
     for (i = 0; i < 2; i++) {
         f32 lastB, lastA;
@@ -244,7 +210,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
             f32 curA = vtx[axisA];
             f32 edgeB = curB - lastB;
             f32 edgeA = curA - lastA;
-            f32 cross = edgeB * (candPos[i][axisA] - lastA) + edgeA * -(candPos[i][axisB] - lastB);
+            f32 cross = edgeB * (((f32 *) &candPos[i])[axisA] - lastA) + edgeA * -(((f32 *) &candPos[i])[axisB] - lastB);
 
             if (cross > kSegmentIntersectZero) {
                 s32 ok = 0;
@@ -283,11 +249,13 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
 
     t = (dotA - threshold) / (dotA - dotB);
     if (t < *(f32 *) (rec + 0xc)) {
-        f32 scale = threshold - dotB;
+        Vec push;
+
         *(f32 *) (rec + 0xc) = t;
-        *(f32 *) (rec + 0xa0) = normal[0] * scale;
-        *(f32 *) (rec + 0xa4) = kSegmentIntersectZero * scale; /* Y forced to 0 */
-        *(f32 *) (rec + 0xa8) = normal[2] * scale;
+        push.x = normal[0];
+        push.y = kSegmentIntersectZero; /* Y forced to 0 */
+        push.z = normal[2];
+        ScaleVec((Vec *) (rec + 0xa0), &push, threshold - dotB);
         return 1;
     }
 
