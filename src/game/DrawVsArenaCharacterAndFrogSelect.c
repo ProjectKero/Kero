@@ -24,7 +24,7 @@ extern u8 lbl_802502B0[];
 /**
  * @note Address: 0x800C3A08
  * @note Size: 0x474
- * @note Match: 0%
+ * @note Match: 78.28% (fuzzy)
  *
  * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
  * faded by that tab's glow. The x of each slot comes from a row of the table
@@ -35,6 +35,10 @@ extern u8 lbl_802502B0[];
  * to a sheet) and, up to the one now picking a frog, the frog; the arrows
  * beside the slot being picked in the character (3) and frog (4) states; and
  * the footer. While the menu is locked fn_800C4910 draws over it.
+
+ *
+ * NonMatching: retail adds the rect table's offset to the data base afresh at
+ * every use; MWCC folds it into one register here.
  */
 void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;

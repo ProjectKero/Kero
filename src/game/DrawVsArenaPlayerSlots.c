@@ -24,7 +24,7 @@ extern u8 lbl_802502B0[];
 /**
  * @note Address: 0x800C3668
  * @note Size: 0x3A0
- * @note Match: 0%
+ * @note Match: 76.73% (fuzzy)
  *
  * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
  * glow. The x of each slot comes from a row of the table at lbl_802502B0 +
@@ -34,6 +34,10 @@ extern u8 lbl_802502B0[];
  * that slot's widget, and then in each slot the cell of the controller port
  * its player was given (the same rects as the player rows). While the menu is
  * locked fn_800C4910 draws over it.
+
+ *
+ * NonMatching: retail adds the rect table's offset to the data base afresh at
+ * every use; MWCC folds it into one register here.
  */
 void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     u8 joined = state->joinedPlayerCount;
