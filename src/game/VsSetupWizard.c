@@ -105,7 +105,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
 /**
  * @note Address: 0x8007D718
  * @note Size: 0x1234
- * @note Match: 63.94% (fuzzy)
+ * @note Match: 69.46% (fuzzy)
  *
  * The real "drawing half" of GAME_STATE_VS_SETUP's wizard - see
  * game/VsSetupState.c's own top comment for the full trace confirming this,
@@ -214,26 +214,31 @@ void DrawVsSetupWizard(u8 *w) {
         {
             f32 dy = 217.0f + base;
             s32 dxA = (s32) (24.0f * *(f32 *) (w + 0xa04));
-            s32 dxB = (s32) (24.0f * *(f32 *) (w + 0xa24));
+            s32 dxB;
             s32 x = (s32) dy;
 
             DrawQuadAtCorners(&lbl_8016D150[4], 1, x, 0xb5 - dxA,
                                (s32) (dy + (f32) (s32) (176.0f * *(f32 *) (w + 0xa04))), dxA + 0xb5);
+            dxB = (s32) (24.0f * *(f32 *) (w + 0xa24));
             DrawQuadAtCorners(&lbl_8016D150[5], 1, x, 0xf7 - dxB,
                                (s32) (dy + (f32) (s32) (208.0f * *(f32 *) (w + 0xa24))), dxB + 0xf7);
         }
         {
-            s32 left = (s32) (128.0f + base);
-            s32 right = (s32) (512.0f + base);
-            s32 mid = (s32) (544.0f + base);
-            s32 mid2 = (s32) (96.0f + base);
+            s32 left;
+            s32 right;
+            s32 mid;
+            s32 mid2;
 
+            left = (s32) (128.0f + base);
+            right = (s32) (512.0f + base);
             DrawQuadAtCorners(&lbl_8016D150[6], 1, left, 0x150, right, 0x190);
             DrawQuadAtCorners(&lbl_8016D150[7], 1, left, 0x130, right, 0x150);
+            mid = (s32) (544.0f + base);
             DrawQuadAtCorners(&lbl_8016D150[8], 1, right, 0x130, mid, 0x150);
             DrawQuadAtCorners(&lbl_8016D150[9], 1, right, 0x150, mid, 0x190);
             DrawQuadAtCorners(&lbl_8016D150[10], 1, right, 0x190, mid, 0x1b0);
             DrawQuadAtCorners(&lbl_8016D150[11], 1, left, 0x190, right, 0x1b0);
+            mid2 = (s32) (96.0f + base);
             DrawQuadAtCorners(&lbl_8016D150[12], 1, mid2, 0x190, left, 0x1b0);
             DrawQuadAtCorners(&lbl_8016D150[13], 1, mid2, 0x150, left, 0x190);
             DrawQuadAtCorners(&lbl_8016D150[14], 1, mid2, 0x130, left, 0x150);
@@ -243,20 +248,16 @@ void DrawVsSetupWizard(u8 *w) {
     /* "VS SETTINGS" ruleset picker page 2. */
     if (*(f32 *) (w + 0x994) < 640.0f && *(f32 *) (w + 0x994) > -640.0f) {
         f32 base = *(f32 *) (w + 0x994);
-        f32 titleY = 65.0f + base;
-        s32 titleX = (s32) titleY;
-        s32 col2X = (s32) (104.0f + base);
         s32 i;
-        f32 iconBaseY = 83.0f + base;
         u8 counter; /* real but observably-dead loop counter, see below */
 
         DrawQuadOffsetXY(&lbl_8016D150[0x11], 1, (s32) (231.0f + base), 0x1d);
-        DrawQuadAtCorners(&lbl_8016D150[2], 1, titleX, 0x11, (s32) (156.0f + titleY), 0x39);
-        DrawQuadAtCorners(&lbl_8016D150[4], 1, titleX, 0x11, (s32) (149.0f + titleY), 0x39);
-        DrawQuadOffsetXY(&lbl_8016D150[0x12], 1, col2X, 0x86);
-        DrawQuadOffsetXY(&lbl_8016D150[0x13], 1, col2X, 0xd6);
-        DrawQuadOffsetXY(&lbl_8016D150[0x14], 1, col2X, 0x126);
-        DrawQuadOffsetXY(&lbl_8016D150[0x15], 1, col2X, 0x176);
+        DrawQuadAtCorners(&lbl_8016D150[2], 1, (s32) (65.0f + base), 0x11, (s32) (156.0f + (65.0f + base)), 0x39);
+        DrawQuadAtCorners(&lbl_8016D150[4], 1, (s32) (65.0f + base), 0x11, (s32) (149.0f + (65.0f + base)), 0x39);
+        DrawQuadOffsetXY(&lbl_8016D150[0x12], 1, (s32) (104.0f + base), 0x86);
+        DrawQuadOffsetXY(&lbl_8016D150[0x13], 1, (s32) (104.0f + base), 0xd6);
+        DrawQuadOffsetXY(&lbl_8016D150[0x14], 1, (s32) (104.0f + base), 0x126);
+        DrawQuadOffsetXY(&lbl_8016D150[0x15], 1, (s32) (104.0f + base), 0x176);
 
         for (i = 0; i < 4; i++) {
             f32 scale = *(f32 *) (w + 0xa44 + i * 0x10);
@@ -264,8 +265,8 @@ void DrawVsSetupWizard(u8 *w) {
             s32 dy = (s32) (24.0f * scale);
             s32 y = 0x94 + i * 0x50;
 
-            DrawQuadAtCorners(&lbl_8016D150[0x16 + i], 1, (s32) (iconBaseY - (f32) dx), y - dy,
-                               (s32) (iconBaseY + (f32) dx), dy + y);
+            DrawQuadAtCorners(&lbl_8016D150[0x16 + i], 1, (s32) ((83.0f + base) - (f32) dx), y - dy,
+                               (s32) ((83.0f + base) + (f32) dx), dy + y);
         }
 
         /* Real but observably-dead: recomputes a caller-garbage local
@@ -276,15 +277,12 @@ void DrawVsSetupWizard(u8 *w) {
          * from ground-truth disasm rather than omitted, since it's real
          * compiled retail behavior (just not an observable one). */
         {
-            s32 step;
+            s32 n;
             s32 i2;
 
-            for (step = 2; ; step += 2) {
+            for (n = 1; n < 5; n++) {
                 for (i2 = 0; i2 < (counter >> 1); i2++) {
-                    counter = (u8) step;
-                }
-                if (step >= 8) {
-                    break;
+                    counter = n * 2;
                 }
             }
         }
