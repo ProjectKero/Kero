@@ -1,5 +1,9 @@
 #include <dolphin/types.h>
 #include "game/EnsureProbeOffset.h"
+#include "game/ActorProbeTail.h"
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
+#include "game/FloorBoundAt.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/fn_800AFFB4.h"
 #include "game/fn_80012E04.h"
@@ -149,25 +153,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
         goto fallback;
     }
 
-    floorProbe.pos = *(Vec *) (self + 0x38);
-    band = fn_800AFFB4(&floorProbe);
-    switch (band) {
-    case 1:
-        bound = floorProbe.floorY;
-        break;
-    case 2:
-        bound = floorProbe.ceilY;
-        break;
-    case 3:
-        bound = floorProbe.ceilY;
-        if (!((bound - *(f32 *) (self + 0x3c)) < lbl_8029CAF4)) {
-            bound = floorProbe.floorY;
-        }
-        break;
-    default:
-        bound = *(f32 *) (self + 0x3c);
-        break;
-    }
+    bound = FloorBoundAt(&floorProbe, (Vec *) (self + 0x38));
 
     if (bound < *(f32 *) (self + 0x3c)) {
         goto fallback;
@@ -249,25 +235,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
             }
 
-            landingProbe.pos = *(Vec *) (self + 0x38);
-            band = fn_800AFFB4(&landingProbe);
-            switch (band) {
-            case 1:
-                bound = landingProbe.floorY;
-                break;
-            case 2:
-                bound = landingProbe.ceilY;
-                break;
-            case 3:
-                bound = landingProbe.ceilY;
-                if (!((bound - *(f32 *) (self + 0x3c)) < lbl_8029CAF4)) {
-                    bound = landingProbe.floorY;
-                }
-                break;
-            default:
-                bound = *(f32 *) (self + 0x3c);
-                break;
-            }
+            bound = FloorBoundAt(&landingProbe, (Vec *) (self + 0x38));
             if (*(f32 *) (self + 0x3c) < bound) {
                 *(f32 *) (self + 0x3c) = bound;
             }
@@ -297,63 +265,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
             }
         } else {
-            void *hitNode;
-            f32 vecB[3];
-
-            EnsureProbeOffset((Actor *) arg0, obj);
-
-            AddVec((Vec *) (st + 0xc), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-            AddVec((Vec *) (st + 0x18), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-            vecB[0] = *(f32 *) (st + 0x18);
-            vecB[1] = *(f32 *) (st + 0x1c);
-            vecB[2] = *(f32 *) (st + 0x20);
-
-            hitNode = NULL;
-            if (fn_800B7328(arg0, st + 0x8, st + 0x18, st + 0xc, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
-                u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
-
-                switch (kind) {
-                case 12: {
-                    s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
-                    u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
-                    if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                        hitNode = *(void **) (st + 0x8);
-                    }
-                    break;
-                }
-                case 4:
-                    fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
-                    hitNode = *(void **) (st + 0x8);
-                    break;
-                default:
-                    hitNode = *(void **) (st + 0x8);
-                    break;
-                }
-            }
-
-            if (hitNode != NULL) {
-                u8 state = *(u8 *) (obj + 0x7a);
-                s32 skip = (state == 8 || state == 7);
-
-                if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4)) {
-                    *(void **) (obj + 4) = hitNode;
-
-                    EnsureProbeOffset((Actor *) arg0, obj);
-
-                    AddVec((Vec *) (st + 0x24), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                    AddVec((Vec *) (st + 0x30), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    {
-                        f32 vecC[3];
-                        vecC[0] = *(f32 *) (st + 0x30);
-                        vecC[1] = *(f32 *) (st + 0x34);
-                        vecC[2] = *(f32 *) (st + 0x38);
-
-                        fn_800B32D0(hitNode, arg0, st + 0x30, st + 0x24, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
-                    }
-
-                    fn_800224DC(arg0, 0x17);
-                }
-            }
+            ActorProbeTail((Actor *) arg0, obj);
         }
     }
 

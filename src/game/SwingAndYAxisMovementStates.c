@@ -31,6 +31,11 @@
 
 #include "game/PsVec.h"
 #include "game/ActorGroundFrame.h"
+#include "game/FloorBoundAt.h"
+#include "game/ActorProbeTail.h"
+#include "game/TryCollectMotionSweep.h"
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
 
 #include "game/fn_8012B7E4.h"
 #include "game/GetReflectionAngle.h"
@@ -264,10 +269,9 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
-                if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
-                    fn_8003ED64((MotionSweep *) marker);
-                    *(u16 *) (marker + 0x7e) = 0;
-
+                if (!TryCollectMotionSweep((MotionSweep *) marker)) {
+                    SwitchAnimChannel(arg0, 4);
+                } else {
                     SeekAnimChannel(arg0, 5, 0x64);
 
                     {
@@ -327,9 +331,6 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
                         PlaySfxAtPositionB(0x14C, self + 0x38, 100.0f);
                     }
-                } else {
-                    SwitchAnimChannel(arg0, 4);
-                    goto tail;
                 }
             }
         } else {
@@ -405,7 +406,8 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
         }
 
-        goto tail;
+        ActorProbeTail((Actor *) arg0, obj);
+        return;
     }
 
     case 5: {
@@ -1030,6 +1032,8 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
              * skipped when the counter overflows. */
             u8 counter = *(u8 *) (obj + 0x7e) + 1;
             Mtx44 rotMtx;
+            GroundProbe landingProbe;
+            f32 bound;
             f32 angle;
             void *marker;
 
@@ -1056,6 +1060,11 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
                 }
+            }
+
+            bound = FloorBoundAt(&landingProbe, (Vec *) (self + 0x38));
+            if (*(f32 *) (self + 0x3c) < bound) {
+                *(f32 *) (self + 0x3c) = bound;
             }
 
             angle = MTRandomFloat();
@@ -1353,6 +1362,8 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                              * tail below entirely for this frame. */
                             u8 counter = *(u8 *) (obj + 0x7e) + 1;
                             Mtx44 rotMtx;
+                            GroundProbe landingProbe;
+                            f32 bound;
                             f32 angle;
                             void *marker;
 
@@ -1379,6 +1390,11 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                     RotYToMtx44(rotMtx, lbl_8029CB7C * (MTRandomFloat() - lbl_8029CAE8));
                                     RotatePoint(obj + 0xf8, obj + 0xf8, rotMtx);
                                 }
+                            }
+
+                            bound = FloorBoundAt(&landingProbe, (Vec *) (self + 0x38));
+                            if (*(f32 *) (self + 0x3c) < bound) {
+                                *(f32 *) (self + 0x3c) = bound;
                             }
 
                             angle = MTRandomFloat();
