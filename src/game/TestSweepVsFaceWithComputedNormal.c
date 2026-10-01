@@ -3,6 +3,7 @@
 #include "game/PSMathAsm.h"
 #include "game/SweepQueryContext.h"
 #include "game/fabsf.h"
+#include "game/PsVec.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -22,7 +23,7 @@ extern const f32 lbl_8029ED68;   /* small positive epsilon, front-face cull thre
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 76.93% (fuzzy)
+ * @note Match: 81.36% (fuzzy)
  *
  * Part of the same previously-unclaimed 33-function cluster. Called by
  * game/TestSweepVsSkinnedMeshEntry.c as `TestSweepVsFaceWithComputedNormal(a, cur, arrBase)` per sub-record.
@@ -93,6 +94,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     f32 *p1 = (f32 *) &ctx->transformedPoints[0];
     f32 *p2 = (f32 *) &ctx->transformedPoints[1];
     f32 dot1, dot2;
+    Vec delta;
     f32 hit[4] __attribute__((aligned(8)));
     f32 ax, ay, az;
     s32 axis, axisA, axisB;
@@ -103,73 +105,19 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
 
     ComputeTriangleNormal(normal, v0, v1, v2);
 
-    {
-        register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
-        register f32 *pp = p1;
-        register f32 *pv = v0;
-        register f32 *pn = normal;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_0, 0(pp), 0, 0
-            psq_l    ps_1, 0(pv), 0, 0
-            psq_l    ps_2, 8(pp), 1, 0
-            ps_sub   ps_0, ps_0, ps_1
-            psq_l    ps_3, 8(pv), 1, 0
-            psq_l    ps_4, 0(pn), 0, 0
-            ps_sub   ps_2, ps_2, ps_3
-            psq_l    ps_5, 8(pn), 1, 0
-            PS_DOT_FOLD3(ps_0, ps_2, ps_0, ps_2, ps_5, ps_0, ps_4)
-        }
-#endif // clang-format on
-        dot1 = ps_0;
-    }
+    SubVec(&delta, (Vec *) p1, (Vec *) v0);
+    dot1 = DotVec(&delta, (Vec *) normal);
     if (dot1 < lbl_8029ED68) {
         return 0;
     }
 
-    {
-        register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5;
-        register f32 *pp = p2;
-        register f32 *pv = v0;
-        register f32 *pn = normal;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_0, 0(pp), 0, 0
-            psq_l    ps_1, 0(pv), 0, 0
-            psq_l    ps_2, 8(pp), 1, 0
-            ps_sub   ps_0, ps_0, ps_1
-            psq_l    ps_3, 8(pv), 1, 0
-            psq_l    ps_4, 0(pn), 0, 0
-            ps_sub   ps_2, ps_2, ps_3
-            psq_l    ps_5, 8(pn), 1, 0
-            PS_DOT_FOLD3(ps_0, ps_2, ps_0, ps_2, ps_5, ps_0, ps_4)
-        }
-#endif // clang-format on
-        dot2 = ps_0;
-    }
+    SubVec(&delta, (Vec *) p2, (Vec *) v0);
+    dot2 = DotVec(&delta, (Vec *) normal);
     if (dot2 > ctx->threshold) {
         return 0;
     }
 
-    {
-        register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
-        register f32 *pp = p2;
-        register f32 *pn = normal;
-        register f32 *ph = hit;
-        register f32 negDot2 = -dot2;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_0, 0(pn), 0, 0
-            psq_l    ps_1, 8(pn), 1, 0
-            psq_l    ps_2, 0(pp), 0, 0
-            psq_l    ps_3, 8(pp), 1, 0
-            ps_madds0 ps_2, ps_0, negDot2, ps_2
-            ps_madds0 ps_3, ps_1, negDot2, ps_3
-            psq_st   ps_2, 0(ph), 0, 0
-            psq_st   ps_3, 8(ph), 1, 0
-        }
-#endif // clang-format on
-    }
+    ScaleAddVec((Vec *) hit, (Vec *) normal, -dot2, (Vec *) p2);
 
     ax = fabsf(normal[0]);
     ay = fabsf(normal[1]);
@@ -211,22 +159,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
         prevY = curY;
     }
 
-    {
-        register f32 ps_0, ps_1;
-        register f32 scale = ctx->threshold - dot2;
-        register f32 *pn = normal;
-        register f32 *pa = (f32 *) &ctx->delta;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_0, 0(pn), 0, 0
-            psq_l    ps_1, 8(pn), 1, 0
-            ps_muls0 ps_0, ps_0, scale
-            ps_muls0 ps_1, ps_1, scale
-            psq_st   ps_0, 0(pa), 0, 0
-            psq_st   ps_1, 8(pa), 1, 0
-        }
-#endif // clang-format on
-    }
+    ScaleVec(&ctx->delta, (Vec *) normal, ctx->threshold - dot2);
 
     return 1;
 }
