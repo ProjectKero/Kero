@@ -1084,24 +1084,9 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
          * idiom already established at this cluster's sibling slots
          * (game/SetupAimTurnState.c/game/SetupBallisticPowerTurnState.c/game/fn_80092000.c's own
          * ComputeDistance3D blocks). */
-        f32 delta[4];
-        register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-        register f32 *pA = (f32 *) ((u8 *) arg0 + 0x2DC);
-        register f32 *pB = (f32 *) ((u8 *) anim + 0x38);
-        register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_a0, 0(pA), 0, 0
-            psq_l    ps_b0, 0(pB), 0, 0
-            psq_l    ps_a1, 8(pA), 1, 0
-            psq_l    ps_b1, 8(pB), 1, 0
-            ps_sub   ps_a0, ps_a0, ps_b0
-            ps_sub   ps_a1, ps_a1, ps_b1
-            psq_st   ps_a0, 0(pDst), 0, 0
-            psq_st   ps_a1, 8(pDst), 1, 0
-        }
-#endif // clang-format on
-        *(f32 *) ((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x80) = ComputeDistance3D(delta);
+        Vec delta;
+        SubVec(&delta, (Vec *) ((u8 *) arg0 + 0x2DC), (Vec *) ((u8 *) anim + 0x38));
+        *(f32 *) ((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x80) = ComputeDistance3D(&delta.x);
     }
 
     if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {
@@ -1653,25 +1638,10 @@ block_40:
     fn_80095534(arg0, varR30, arg1, farg0);
 
     {
-        f32 delta[4];
+        Vec delta;
         void *field = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24);
-        register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-        register f32 *pA = (f32 *) ((u8 *) arg0 + 0x354);
-        register f32 *pB = (f32 *) ((u8 *) field + 0x38);
-        register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_a0, 0(pA), 0, 0
-            psq_l    ps_b0, 0(pB), 0, 0
-            psq_l    ps_a1, 8(pA), 1, 0
-            psq_l    ps_b1, 8(pB), 1, 0
-            ps_sub   ps_a0, ps_a0, ps_b0
-            ps_sub   ps_a1, ps_a1, ps_b1
-            psq_st   ps_a0, 0(pDst), 0, 0
-            psq_st   ps_a1, 8(pDst), 1, 0
-        }
-#endif // clang-format on
-        M2C_FIELD(arg0, f32 *, 0x484) = ComputeDistance3D(delta);
+        SubVec(&delta, (Vec *) ((u8 *) arg0 + 0x354), (Vec *) ((u8 *) field + 0x38));
+        M2C_FIELD(arg0, f32 *, 0x484) = ComputeDistance3D(&delta.x);
     }
 
     if (M2C_FIELD(arg0, f32 *, 0x300) > M2C_FIELD(arg0, f32 *, 0x304)) {
@@ -2009,24 +1979,10 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
 
             {
                 register f32 dist;
-                f32 delta[4];
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = (f32 *) ((u8 *) arg0 + 0x318);
-                register f32 *pB = (f32 *) ((u8 *) arg0 + 0x2DC);
-                register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 1, 0
-                    psq_l    ps_b0, 0(pB), 1, 0
-                    psq_l    ps_a1, 8(pA), 1, 0
-                    psq_l    ps_b1, 8(pB), 1, 0
-                    ps_sub   ps_a0, ps_a0, ps_b0
-                    ps_sub   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 1, 0
-                }
-#endif // clang-format on
-                dist = ComputeXZDistance(delta);
+                Vec delta;
+
+                SubVec(&delta, (Vec *) ((u8 *) arg0 + 0x318), (Vec *) ((u8 *) arg0 + 0x2DC));
+                dist = ComputeXZDistance(&delta.x);
 
                 if (dist < lbl_8029E9E4) {
                     M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 1);
