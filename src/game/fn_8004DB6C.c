@@ -11,40 +11,26 @@
 #include "game/FastSqrt.h"
 
 
-/* Common "wait until the active target is within 6.0 units of this
- * state's own +0x2c compare-actor, then flag the owner and advance"
- * check shared by states 0/1 (retail duplicates this inline both
- * times; factored here for clarity, not chased for a byte match). */
-static s32 TriggerOnApproach(u8 *sub) {
-    Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
+/* True when the compare-actor at `sub+0x2c` exists and `target` is within
+ * 6.0 units of it on the ground plane. Retail inlines this into states 0
+ * and 1 separately. */
+static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
+    Actor *cmp = *(Actor **) (sub + 0x2c);
+    f32 dz, dx, distSq;
 
-    if (target == NULL) {
-        return 0;
+    if (target == NULL || cmp == NULL) {
+        return FALSE;
     }
-    if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
-        return 0;
-    }
-    if (*(u8 *) ((u8 *) target->extraData + 0x7a) != 6) {
-        return 0;
-    }
-    {
-        Actor *cmp = *(Actor **) (sub + 0x2c);
-        f32 dz, dx, distSq;
-
-        if (cmp == NULL) {
-            return 0;
-        }
-        dz = target->pos.z - cmp->pos.z;
-        dx = target->pos.x - cmp->pos.x;
-        distSq = dz * dz + dx * dx;
-        return FastSqrt(distSq) < 6.0f;
-    }
+    dz = target->pos.z - cmp->pos.z;
+    dx = target->pos.x - cmp->pos.x;
+    distSq = dz * dz + dx * dx;
+    return FastSqrt(distSq) < 6.0f;
 }
 
 /**
  * @note Address: 0x8004DB6C
  * @note Size: 0x5F0
- * @note Match: 68.21% (fuzzy)
+ * @note Match: 86.15% (fuzzy)
  *
  * A real 2-argument `(a, self)` state machine, dispatched on `self`'s
  * own `extraData->0x1c` state byte (0-9, via `jumptable_80168968` -
@@ -55,12 +41,12 @@ static s32 TriggerOnApproach(u8 *sub) {
  *
  * States 0/1: wait for the active target (`g_levelData+0x294`) to
  * come within 6.0 units of the state's own `+0x2c` compare-actor
- * (`TriggerOnApproach` above); on success, flags the owner
- * actor's (`+0x28`) own extraData bit 0x4000, sets the compare
+ * (`IsNearCompareActor` above); on success, flags the owner
+ * actor's (`+0x28`) own extraData bit 0x40000000, sets the compare
  * actor's own extraData `+0x7a` to 8, advances to state 2, and
  * dispatches event 1.
  * State 2: plays SFX 0x126, advances to state 3, dispatches event 2.
- * State 3: sets the owner's own extraData bit 0x4000 (again),
+ * State 3: sets the owner's own extraData bit 0x40000000 (again),
  * switches the owner's anim channel to 0, advances to state 4,
  * dispatches event 3.
  * State 4: if the owner's own extraData `+0xb8` counter exceeds
@@ -107,20 +93,55 @@ void fn_8004DB6C(void *a, Actor *self) {
     }
 
     switch (state) {
-    case 0:
-    case 1:
-        if (TriggerOnApproach(sub)) {
-            Actor *owner = *(Actor **) (sub + 0x28);
-            Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
-            u8 *ownerExtra = (u8 *) owner->extraData;
+    case 0: {
+        Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
 
-            *(u32 *) ownerExtra |= 0x4000;
+        if (target == NULL) {
+            break;
+        }
+        if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
+            break;
+        }
+        if (*(u8 *) ((u8 *) target->extraData + 0x7a) != 6) {
+            break;
+        }
+        if (IsNearCompareActor(sub, target)) {
+            Actor *owner = *(Actor **) (sub + 0x28);
+
+            *(u32 *) owner->extraData |= 0x40000000;
             *(u8 *) ((u8 *) target->extraData + 0x7a) = 8;
             sub[0x1c] = 2;
             sub[0x20] = 1;
             fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
         }
         break;
+    }
+    case 1: {
+        Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
+
+        if (target == NULL) {
+            break;
+        }
+        if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
+            sub[0x1c] = 0;
+            break;
+        }
+        if (*(u8 *) ((u8 *) target->extraData + 0x7a) != 6) {
+            break;
+        }
+        if (IsNearCompareActor(sub, target)) {
+            Actor *owner = *(Actor **) (sub + 0x28);
+
+            *(u32 *) owner->extraData |= 0x40000000;
+            *(u8 *) ((u8 *) target->extraData + 0x7a) = 8;
+            sub[0x1c] = 2;
+            sub[0x20] = 1;
+            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
+        } else {
+            sub[0x1c] = 0;
+        }
+        break;
+    }
     case 2:
         sub[0x1c] = 3;
         PlaySfxAtPositionB(0x126, &self->pos.x, 50.0f);
@@ -130,7 +151,7 @@ void fn_8004DB6C(void *a, Actor *self) {
         Actor *owner = *(Actor **) (sub + 0x28);
         u8 *ownerExtra = (u8 *) owner->extraData;
 
-        *(u32 *) ownerExtra |= 0x4000;
+        *(u32 *) ownerExtra |= 0x40000000;
         SwitchAnimChannel(owner, 0);
         sub[0x1f] = 0;
         sub[0x1c] = 4;
