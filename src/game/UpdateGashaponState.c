@@ -4,6 +4,7 @@
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/UpdateGashaponState.h"
+#include "game/fn_80072690.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/RenderPipelineState.h"
@@ -29,7 +30,6 @@ extern const f32 lbl_8029E024;
 #include "game/DolphinRuntimeState.h"
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
  * 2 switches below - real bodies not independently decompiled yet. */
-extern void fn_80072690(void *state);
 extern void fn_80072974(void *state);
 
 /**
