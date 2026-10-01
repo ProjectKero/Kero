@@ -142,7 +142,7 @@
 #include "game/OpGetSceneElementField0x70Component.h"
 #include "game/OpGetMappedHeldButtonValue.h"
 #include "game/OpGetMappedPressedButtonValue.h"
-#include "game/OpGetRenderSlotHandle.h"
+#include "game/OpGetActor.h"
 #include "game/OpGetResolvedOffsetArrayElementPlusOne.h"
 #include "game/OpIncrementSoundCategoryCounter.h"
 #include "game/OpOrActorExtraDataFlagBits.h"
@@ -164,7 +164,7 @@
 #include "game/OpSetActorExtraDataFlagBit0x40000000.h"
 #include "game/OpSetActorExtraDataRotationMatrix3x3Fields.h"
 #include "game/OpSetActorExtraDataVec3AndAngleField0x1C.h"
-#include "game/OpSetActorFieldBitsAndRegisterRenderSlotHandle.h"
+#include "game/OpSetActorFieldBitsAndRegisterActor.h"
 #include "game/OpSetScenePositionFromRotatedOffset.h"
 #include "game/OpSetSceneRotationFromEulerAngles.h"
 #include "game/OpSetSceneSlotAndMaskField0x10.h"
@@ -560,7 +560,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpGetMappedHeldButtonValue, /* 0x10E */
     OpForwardThreeValuesWithSelf, /* 0x10F */
     OpCheckOwnerArrayElementFieldZero, /* 0x110 */
-    OpGetRenderSlotHandle, /* 0x111 */
+    OpGetActor, /* 0x111 */
     OpCopyIndirectFieldOrZero1, /* 0x112 */
     OpSetBitFlagOnIndirectPtr1, /* 0x113 */
     OpClearBitFlagOnIndirectPtr1, /* 0x114 */
@@ -570,7 +570,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     SetIndirectFloatField0x40, /* 0x118 */
     OpForwardAllocActor, /* 0x119 */
     OpForwardPoolFieldToReleaseNode, /* 0x11A */
-    OpSetActorFieldBitsAndRegisterRenderSlotHandle, /* 0x11B */
+    OpSetActorFieldBitsAndRegisterActor, /* 0x11B */
     OpForwardActorField0x1ABits, /* 0x11C */
     OpSetActorSubStateByte0x4, /* 0x11D */
     OpSetInnerRecordCallbacksAndClearField0x8, /* 0x11E */

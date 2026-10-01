@@ -4873,7 +4873,7 @@ void OpForwardActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
  * bound), also stores `stack[-2]` (re-read fresh) into
  * `g_actorTable[stack[-1] - 1]`.
  */
-void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *stack) {
+void OpSetActorFieldBitsAndRegisterActor(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     s32 base = argStack[-2];
 
@@ -5054,11 +5054,11 @@ void OpCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
  * Entry 17 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). The
  * read-counterpart of
- * OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
+ * OpSetActorFieldBitsAndRegisterActor.c's write:
  * `record->result = (stack[-1] <= 0x280) ? g_actorTable[stack[-1] - 1]
  * : 0`.
  */
-void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
+void OpGetActor(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if ((u32) argStack[-1] <= 0x280) {

@@ -29,7 +29,7 @@
 14 OpGetMappedHeldButtonValue
 15 OpForwardThreeValuesWithSelf
 16 OpCheckOwnerArrayElementFieldZero
-17 OpGetRenderSlotHandle
+17 OpGetActor
 18 OpCopyIndirectFieldOrZero1
 19 OpSetBitFlagOnIndirectPtr1
 20 OpClearBitFlagOnIndirectPtr1
@@ -39,7 +39,7 @@
 24 SetIndirectFloatField0x40
 25 OpForwardAllocActor
 26 OpForwardPoolFieldToReleaseNode
-27 OpSetActorFieldBitsAndRegisterRenderSlotHandle
+27 OpSetActorFieldBitsAndRegisterActor
 28 OpForwardActorField0x1ABits
 29 OpSetActorSubStateByte0x4
 30 OpSetInnerRecordCallbacksAndClearField0x8
