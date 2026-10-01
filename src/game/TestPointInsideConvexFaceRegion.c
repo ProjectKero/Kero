@@ -4,6 +4,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/Scene.h"
 #include "game/AlignedMtx44.h"
+#include "game/PsVec.h"
 
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
 extern const f32 kSegmentIntersectZero;
@@ -11,32 +12,22 @@ extern const f32 kSegmentIntersectZero;
 /**
  * @note Address: 0x800B76C8
  * @note Size: 0x148
- * @note Match: 70.71% (fuzzy)
+ * @note Match: 83.45% (fuzzy)
  *
- * `b`'s own `+0x3c` field must fall strictly below `a->0x30 + a->0x3c`
- * and strictly below `a->0x24 + a->0x3c` (returns 0 immediately if
- * either bound is violated). Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
- * transforms `b+0x38` through it via the confirmed 3-arg TransformPoint
- * into a local point. `a`'s shape is a collision face mesh (same
- * normal/face co-iteration idiom as
+ * `b`'s own `+0x3c` field (Y) must lie within `a`'s Y band,
+ * `[a->0x24 + a->0x3c, a->0x30 + a->0x3c]` (returns 0 immediately if it is
+ * above the top or below the bottom). Builds a matrix from `a` via
+ * BuildNodeWorldToLocalMtx and transforms `b+0x38` through it via the
+ * 3-arg TransformPoint into a local point. `a`'s shape is a collision face
+ * mesh (same normal/face co-iteration idiom as
  * AccumulateSweepAgainstFaceRecordList.c/fn_800B3C44.c). For each face,
- * computes the delta between the transformed point and the face's first
- * vertex and dot-products it against the face normal - if the result
- * isn't strictly negative for even one face, returns 0 immediately.
- * Returns 1 only if every face passes - a convex-region point-
- * containment test (point must be on the "inside"/negative side of
- * every face's plane). NonMatching, 66/328 bytes: control
- * flow and every field offset confirmed correct via full instruction
- * diff (2 real bugs found and fixed - the first threshold check's field
- * loads were in the wrong order, and `mtx` needed 16-byte alignment to
- * get retail's dynamic stack-realignment prologue, same as
- * TestAabbAgainstFrustum.c). Remaining residual: retail's per-record delta+dot
- * uses plain scalar fsubs/fmuls/fmadds and a mtctr/bdnz counted loop;
- * this rewrite's structurally-identical scalar C still gets auto-
- * vectorized into paired-single ops by -O4 (tried removing every
- * alignment hint on the source array, no effect) and keeps a plain
- * cmpw/blt loop even with the trip count hoisted out - not chased
- * further given the logic is otherwise fully confirmed correct.
+ * dot-products the delta from the face's first vertex to the point against
+ * the face normal (SubVec/DotVec) - if the result is negative for even one
+ * face, returns 0 immediately. Returns 1 only if every face's dot is
+ * non-negative.
+ *
+ * NonMatching: control flow and field offsets match; the remaining gap is
+ * register allocation and the counted loop retail uses for the face walk.
  */
 s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     CollisionNode *a1 = (CollisionNode *) a;
@@ -49,19 +40,19 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
     f32 val = b1->pos.y;
     Vec *vertices, *faceNormal;
     u16 *face;
-    f32 pt[3];
+    Vec pt;
     AlignedMtx44 mtx;
     s32 i, count;
 
     if (val > hiThresh + base) {
         return 0;
     }
-    if (!(val < a1->extentMin.y + base)) {
+    if (val < a1->extentMin.y + base) {
         return 0;
     }
 
     BuildNodeWorldToLocalMtx(mtx.m, a1);
-    TransformPoint(pt, &b1->pos, mtx.m);
+    TransformPoint(&pt, &b1->pos, mtx.m);
 
     vertices = shape->faceMesh.vertices;
     faceNormal = vertices + shape->faceMesh.vertexCount;
@@ -69,14 +60,10 @@ s32 TestPointInsideConvexFaceRegion(void *a, void *b) {
 
     count = shape->faceMesh.faceCount;
     for (i = 0; i < count; i++) {
-        u16 firstVertex = face[1];
-        Vec *vertex = &vertices[firstVertex];
-        f32 dy = pt[1] - vertex->y;
-        f32 dx = pt[0] - vertex->x;
-        f32 dz = pt[2] - vertex->z;
-        f32 dot = dy * faceNormal->y + dx * faceNormal->x + dz * faceNormal->z;
+        Vec delta;
 
-        if (!(dot < kSegmentIntersectZero)) {
+        SubVec(&delta, &pt, &vertices[face[1]]);
+        if (DotVec(&delta, faceNormal) < kSegmentIntersectZero) {
             return 0;
         }
 
