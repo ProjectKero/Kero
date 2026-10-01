@@ -10,7 +10,7 @@ extern const f32 lbl_8029FE60;
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 76.37% (fuzzy)
+ * @note Match: 78.22% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`
@@ -171,54 +171,24 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
 
     case 3: {
         void *dst = Z_Malloc(count * 0x24);
-        if (dst != NULL) {
-            u8 *d = dst;
-            s32 remCount = count;
-            if (count > 0) {
-                u32 half = (u32) count >> 1;
-                if (half != 0) {
-                    u32 iters = half;
-                    do {
-                        M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-                        M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x4);
-                        M2C_FIELD(d, f32 *, 0x14) = M2C_FIELD(src, f32 *, 0x8);
-                        M2C_FIELD(d, f32 *, 0x18) = M2C_FIELD(src, f32 *, 0xC);
-                        M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x10);
-                        M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x14);
-                        M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0x18);
-                        M2C_FIELD(d, f32 *, 0x1C) = M2C_FIELD(src, f32 *, 0x1C);
-                        M2C_FIELD(d, f32 *, 0x20) = M2C_FIELD(src, f32 *, 0x20);
-                        M2C_FIELD(d, s32 *, 0x24) = M2C_FIELD(src, s32 *, 0x24);
-                        M2C_FIELD(d, f32 *, 0x34) = M2C_FIELD(src, f32 *, 0x28);
-                        M2C_FIELD(d, f32 *, 0x38) = M2C_FIELD(src, f32 *, 0x2C);
-                        M2C_FIELD(d, f32 *, 0x3C) = M2C_FIELD(src, f32 *, 0x30);
-                        M2C_FIELD(d, f32 *, 0x28) = M2C_FIELD(src, f32 *, 0x34);
-                        M2C_FIELD(d, f32 *, 0x2C) = M2C_FIELD(src, f32 *, 0x38);
-                        M2C_FIELD(d, f32 *, 0x30) = M2C_FIELD(src, f32 *, 0x3C);
-                        M2C_FIELD(d, f32 *, 0x40) = M2C_FIELD(src, f32 *, 0x40);
-                        src = (u8 *) src + 0x48;
-                        d += 0x48;
-                        iters--;
-                    } while (iters != 0);
-                    remCount &= 1;
-                }
-                {
-                    u32 iters = remCount;
-                    do {
-                        M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
-                        M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x4);
-                        M2C_FIELD(d, f32 *, 0x14) = M2C_FIELD(src, f32 *, 0x8);
-                        M2C_FIELD(d, f32 *, 0x18) = M2C_FIELD(src, f32 *, 0xC);
-                        M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x10);
-                        M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x14);
-                        M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0x18);
-                        M2C_FIELD(d, f32 *, 0x1C) = M2C_FIELD(src, f32 *, 0x1C);
-                        src = (u8 *) src + 0x24;
-                        d += 0x24;
-                        iters--;
-                    } while (iters != 0);
-                }
-            }
+        u8 *d = dst;
+        s32 i;
+
+        if (dst == NULL) {
+            return dst;
+        }
+        for (i = 0; i < count; i++) {
+            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
+            M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x4);
+            M2C_FIELD(d, f32 *, 0x14) = M2C_FIELD(src, f32 *, 0x8);
+            M2C_FIELD(d, f32 *, 0x18) = M2C_FIELD(src, f32 *, 0xC);
+            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x10);
+            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x14);
+            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0x18);
+            M2C_FIELD(d, f32 *, 0x1C) = M2C_FIELD(src, f32 *, 0x1C);
+            M2C_FIELD(d, f32 *, 0x20) = M2C_FIELD(src, f32 *, 0x20);
+            src = (u8 *) src + 0x24;
+            d += 0x24;
         }
         return dst;
     }
