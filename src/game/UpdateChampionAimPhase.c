@@ -297,7 +297,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     }
 
 tilt_check : {
-    s8 tiltX, tiltY;
+    f32 tiltX, tiltY;
 
     if (((PlayerRecord *) ctx)[M2C_FIELD(ctx, u8 *, 0xE)].controlScheme == 1) {
         tiltX = pad->prevStickX;
@@ -307,7 +307,7 @@ tilt_check : {
         tiltY = pad->prevSubstickY;
     }
 
-    if ((marker == (u8 *) scene + 0x70) && (((f32) tiltX != lbl_8029C8D8) || ((f32) tiltY != lbl_8029C8D8))) {
+    if ((marker == (u8 *) scene + 0x70) && ((tiltX != lbl_8029C8D8) || (tiltY != lbl_8029C8D8))) {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
         fn_800BD73C(marker, ctx + 0x300, 0);
@@ -316,8 +316,8 @@ tilt_check : {
     }
 
     if ((u8) M2C_FIELD(marker, u8 *, 0x2F0) == 3) {
-        if ((f32) tiltY != lbl_8029C8D8) {
-            M2C_FIELD(marker, f32 *, 0x374) = (f32) (M2C_FIELD(marker, f32 *, 0x374) + ((lbl_8029C900 * ((f32) tiltY * dt)) / lbl_8029C8D4));
+        if (tiltY != lbl_8029C8D8) {
+            M2C_FIELD(marker, f32 *, 0x374) = (f32) (M2C_FIELD(marker, f32 *, 0x374) + ((lbl_8029C900 * (tiltY * dt)) / lbl_8029C8D4));
             if (M2C_FIELD(marker, f32 *, 0x374) > lbl_8029C8DC) {
                 M2C_FIELD(marker, f32 *, 0x374) = (f32) lbl_8029C8DC;
             }
@@ -343,12 +343,12 @@ tilt_check : {
          * blocks (`lbl_8029C91C`/`lbl_8029C900`/`lbl_8029C8D4` here
          * playing the same roles as that file's own `lbl_8029E9EC`/
          * `lbl_8029E9E4`/`lbl_8029EA0C`). */
-        if ((f32) tiltY != lbl_8029C8D8) {
+        if (tiltY != lbl_8029C8D8) {
             register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
             register const f32 *pC1 = &lbl_8029C91C;
             register const f32 *pC2 = &lbl_8029C900;
             register const f32 *pC3 = &lbl_8029C8D4;
-            register f32 tiltF = (f32) tiltY;
+            register f32 tiltF = tiltY;
             register f32 dtF = dt;
             register f32 *p18 = (f32 *) ((u8 *) marker + 0x18);
             register f32 *p20 = (f32 *) ((u8 *) marker + 0x20);
@@ -375,12 +375,12 @@ tilt_check : {
 #endif // clang-format on
             anyTilt = TRUE;
         }
-        if ((f32) tiltX != lbl_8029C8D8) {
+        if (tiltX != lbl_8029C8D8) {
             register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
             register const f32 *pC1 = &lbl_8029C91C;
             register const f32 *pC2 = &lbl_8029C900;
             register const f32 *pC3 = &lbl_8029C8D4;
-            register f32 tiltF = (f32) tiltX;
+            register f32 tiltF = tiltX;
             register f32 dtF = dt;
             register f32 *pC = (f32 *) ((u8 *) marker + 0xC);
             register f32 *p14 = (f32 *) ((u8 *) marker + 0x14);
