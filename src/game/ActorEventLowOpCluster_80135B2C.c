@@ -520,7 +520,7 @@ void OpSubtract(ActorEventRecord *dest) {
 /**
  * @note Address: 0x801360F4
  * @note Size: 0x34
- * @note Match: 95.77% (fuzzy)
+ * @note Match: 99.23% (fuzzy)
  *
  * Binary multiply, same reload-based instruction shape as OpSubtract
  * above. NonMatching: 7 raw bytes differ - despite identical C shape
@@ -535,13 +535,13 @@ void OpMultiply(ActorEventRecord *dest) {
 
     dest->argSlotIndex = old - 1;
     rhs = dest->argSlots[old];
-    dest->argSlots[dest->argSlotIndex] = dest->argSlots[dest->argSlotIndex] * rhs;
+    dest->argSlots[dest->argSlotIndex] = rhs * dest->argSlots[dest->argSlotIndex];
 }
 
 /**
  * @note Address: 0x80136128
  * @note Size: 0x34
- * @note Match: 95.77% (fuzzy)
+ * @note Match: 99.23% (fuzzy)
  *
  * A second, differently-scheduled real ADD implementation (compare
  * OpAdd in game/ActorEventLowOpCluster_80135768.c): same reload-based
@@ -559,5 +559,5 @@ void OpAddAlt(ActorEventRecord *dest) {
 
     dest->argSlotIndex = old - 1;
     rhs = dest->argSlots[old];
-    dest->argSlots[dest->argSlotIndex] = dest->argSlots[dest->argSlotIndex] + rhs;
+    dest->argSlots[dest->argSlotIndex] = rhs + dest->argSlots[dest->argSlotIndex];
 }
