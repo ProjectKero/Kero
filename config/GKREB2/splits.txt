@@ -3662,6 +3662,10 @@ game/AllocTaskManager.c:
 	.text       start:0x801364B8 end:0x80136544
 	.sbss       start:0x8029C888 end:0x8029C890
 
+game/StepParticleTask.c:
+	.text       start:0x80136544 end:0x8013689C
+	.data       start:0x8025EEB8 end:0x8025EED0
+
 game/ResolveTaskManagerTexture.c:
 	.text       start:0x8013689C end:0x80136918
 

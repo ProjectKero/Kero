@@ -6,8 +6,9 @@
 #include "game/ResetResourceSlotToUnloaded.h"
 #include "game/AllocTask.h"
 #include "game/AllocTaskManager.h"
+#include "game/ParticleTask.h"
 
-extern const f32 lbl_8029FDF8;
+extern const f32 kParticleFreeAge;
 
 /**
  * @note Address: 0x80136270
@@ -23,7 +24,7 @@ extern const f32 lbl_8029FDF8;
  * The zeroed task gets `tick` at +0x10, `userData` at +0x14 and -1 at +0x4;
  * `initVec`, if given, is copied to both +0x88 and +0x7C. `count` and
  * `stride` are stored at +0xE/+0x1A, 0x70-byte elements have their first
- * float set to lbl_8029FDF8, and +0xA0 is set to the identity matrix.
+ * float set to kParticleFreeAge, and +0xA0 is set to the identity matrix.
  *
  * NonMatching: count, the allocation size and the task pointer get a
  * rotation of r27-r29.
@@ -57,7 +58,7 @@ void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData
                     if (stride == 0x70) {
                         s32 i;
                         for (i = 0; i < count; i++) {
-                            *(f32 *) ((u8 *) body + 0x110 + i * 0x70) = lbl_8029FDF8;
+                            *(f32 *) ((u8 *) body + 0x110 + i * 0x70) = kParticleFreeAge;
                         }
                     }
 

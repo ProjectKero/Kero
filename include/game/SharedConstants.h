@@ -117,6 +117,7 @@ extern const f32 lbl_8029CB08;
 extern const f32 lbl_8029CB10;
 extern const f32 lbl_8029CB14;
 extern const f32 lbl_8029CB18;
+extern const f32 kZeroFloat; /* 0.0f in the noise, text and particle code's pool */
 extern const f32 lbl_8029CB34;
 extern const f32 lbl_8029CB38;
 extern const f32 lbl_8029CB3C;
