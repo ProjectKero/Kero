@@ -2,6 +2,7 @@
 #include <dolphin/mtx.h>
 #include "game/PSMathAsm.h"
 #include "game/UnitAxes.h"
+#include "game/fabsf.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -211,9 +212,9 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
         return 0;
     }
 
-    ax = (normal[0] < 0.0f) ? -normal[0] : normal[0];
-    ay = (normal[1] < 0.0f) ? -normal[1] : normal[1];
-    az = (normal[2] < 0.0f) ? -normal[2] : normal[2];
+    ax = fabsf(normal[0]);
+    ay = fabsf(normal[1]);
+    az = fabsf(normal[2]);
 
     if (ax > ay) {
         axis = (ax > az) ? 0 : 2;
@@ -264,8 +265,8 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
                 s32 ok = 0;
 
                 if (axisB == 1 || axisA == 1) {
-                    f32 aEdgeB = (edgeB < 0.0f) ? -edgeB : edgeB;
-                    f32 aEdgeA = (edgeA < 0.0f) ? -edgeA : edgeA;
+                    f32 aEdgeB = fabsf(edgeB);
+                    f32 aEdgeA = fabsf(edgeA);
                     s32 aligned = (axisB == 1) ? (aEdgeB > aEdgeA) : (aEdgeA > aEdgeB);
 
                     if (aligned) {

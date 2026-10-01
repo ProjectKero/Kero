@@ -142,7 +142,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     segDelta[2] = *(f32 *) (rec + 0xcc) - *(f32 *) (rec + 0xc0);
 
     if (!(segDelta[1] > kSegmentIntersectZero) &&
-        !((segDelta[1] < kSegmentIntersectZero ? -segDelta[1] : segDelta[1]) < kSegmentIntersectEpsilon)) {
+        !(fabsf(segDelta[1]) < kSegmentIntersectEpsilon)) {
         f32 t = (n->extentMax.y - *(f32 *) (rec + 0xbc)) / segDelta[1];
 
         if (t > kSegmentIntersectZero && t < kSegmentIntersectOne) {
@@ -156,7 +156,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     }
 
     if (!(segDelta[1] < kSegmentIntersectZero) &&
-        !((segDelta[1] < kSegmentIntersectZero ? -segDelta[1] : segDelta[1]) < kSegmentIntersectEpsilon)) {
+        !(fabsf(segDelta[1]) < kSegmentIntersectEpsilon)) {
         f32 t = (n->extentMin.y - *(f32 *) (rec + 0xbc)) / segDelta[1];
 
         if (t > kSegmentIntersectZero && t < kSegmentIntersectOne) {

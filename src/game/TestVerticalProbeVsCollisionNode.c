@@ -8,6 +8,7 @@
 #include "game/Scene.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
+#include "game/fabsf.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -229,7 +230,7 @@ s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *ou
         }
 
         {
-            f32 denomAbs = (denom < kSegmentIntersectZero) ? -denom : denom;
+            f32 denomAbs = fabsf(denom);
 
             if (denomAbs >= kSegmentIntersectEpsilon && denom <= kSegmentIntersectZero) {
                 f32 negMaxY = -maxY;
@@ -333,7 +334,7 @@ type3:
         }
 
         {
-            f32 denomAbs = (denom < kSegmentIntersectZero) ? -denom : denom;
+            f32 denomAbs = fabsf(denom);
 
             if (denomAbs >= kSegmentIntersectEpsilon && denom <= kSegmentIntersectZero) {
                 f32 negMaxY = -maxY;
