@@ -24,6 +24,7 @@
 #include "game/StartSceneViewFollow.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
+#include "game/TryCollectMotionSweep.h"
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
@@ -303,9 +304,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
-                if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
-                    fn_8003ED64((MotionSweep *) marker);
-                    *(u16 *) (marker + 0x7e) = 0;
+                if (TryCollectMotionSweep((MotionSweep *) marker)) {
                     fn_800224DC(arg0, 0xA);
                 } else {
                     fn_800128F8(arg0, arg1);
