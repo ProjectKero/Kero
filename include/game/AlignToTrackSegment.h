@@ -49,4 +49,25 @@ static inline void AlignActorToTrackSegment(Actor *actor, u8 *obj) {
     }
 }
 
+/* The same turn, but toward the direction the actor has just moved: from
+ * the previous anchor (obj + 0xEC) to the actor's position. */
+static inline void AlignActorToMotion(Actor *actor, u8 *obj) {
+    Vec vecA;
+    Vec vecB;
+    Vec delta;
+
+    fn_8012B7E4(actor, 2, &lbl_8029BC4C, &vecB, 0);
+    ComputeNormalizedDelta(&vecA, &vecB, &delta);
+
+    SubVec(&delta, (Vec *) ((u8 *) actor + 0x38), (Vec *) (obj + 0xEC));
+    if (!(NormalizeVec3(&delta) < lbl_8029CB08)) {
+        Mtx44 rotMtx;
+
+        CrossVec(&vecA, &delta, &vecB);
+        NormalizeVec3(&vecB);
+        AxisAngleToMtx44(rotMtx, &vecB, GetReflectionAngle(DotVec(&vecA, &delta)));
+        TransformAndNormalizeVectors(rotMtx, (u8 *) actor + 0x44, (u8 *) actor + 0x44, 3);
+    }
+}
+
 #endif

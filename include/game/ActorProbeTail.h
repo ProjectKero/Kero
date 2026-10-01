@@ -32,7 +32,6 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
     vecB[1] = *(f32 *) (st + 0x1c);
     vecB[2] = *(f32 *) (st + 0x20);
 
-    hitNode = NULL;
     if (fn_800B7328(actor, st + 0x8, st + 0x18, st + 0xc, *(f32 *) (obj + 0x80)) != 0) {
         u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
@@ -40,7 +39,9 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
         case 12: {
             s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
             u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
-            if (!((sub == 2 || sub == 0x13) && r == 2)) {
+            if ((sub == 2 || sub == 0x13) && r == 2) {
+                hitNode = NULL;
+            } else {
                 hitNode = *(void **) (st + 0x8);
             }
             break;
@@ -53,13 +54,19 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
             hitNode = *(void **) (st + 0x8);
             break;
         }
+    } else {
+        hitNode = NULL;
     }
 
     if (hitNode != NULL) {
         u8 state = *(u8 *) (obj + 0x7a);
-        s32 skip = (state == 8 || state == 7);
+        s32 skip = 0;
 
-        if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4)) {
+        if (state == 8 || state == 7) {
+            skip = 1;
+        }
+
+        if (!skip && ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4)) {
             *(void **) (obj + 4) = hitNode;
 
             EnsureProbeOffset(actor, obj);

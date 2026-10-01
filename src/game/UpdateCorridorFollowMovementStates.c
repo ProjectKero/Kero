@@ -90,7 +90,7 @@ extern const f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 90.63% (fuzzy)
+ * @note Match: 93.75% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -252,7 +252,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 84.23% (fuzzy)
+ * @note Match: 86.69% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -310,33 +310,30 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
         if (*(s32 *) (obj + 0) & 0x800) {
             u8 *track = *(u8 **) (obj + 0x110);
             u8 *trackDesc = *(u8 **) (track + 0x78);
-            u16 idx = *(u16 *) (track + 0x7e);
+            s32 idx = *(u16 *) (track + 0x7e);
             u8 *node = *(u8 **) (trackDesc + 0x14) + idx * 0xC;
             s32 bestIdx = -1;
             f32 bestDist = lbl_8029CAE0;
             f32 y = *(f32 *) (self + 0x3c);
+            f32 bound;
 
             *(s32 *) (obj + 0) &= ~0x800;
 
-            for (;;) {
-                f32 bound = *(f32 *) (node + 4) - y;
-                if (!(bound < lbl_8029CAD4)) {
-                    break;
-                }
+            while ((bound = *(f32 *) (node + 4) - y) < lbl_8029CAD4) {
                 if (bound >= bestDist) {
                     bestIdx = idx;
                     bestDist = bound;
                 }
                 idx += 4;
                 node += 0x30;
-                if ((s32) idx >= (s32) *(u16 *) (track + 0x80)) {
+                if (idx >= (s32) *(u16 *) (track + 0x80)) {
                     if (bestIdx >= 0) {
                         idx = bestIdx;
                     }
                     break;
                 }
             }
-            *(u16 *) (track + 0x7e) = idx;
+            *(u16 *) (track + 0x7e) = (u16) idx;
         }
 
         {
