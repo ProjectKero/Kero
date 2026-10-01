@@ -9,7 +9,7 @@
  * All are tasks that begin with the node that owns them, then the fields
  * below; only what that builder writes is named. */
 
-/* Pool 0: 0x20 particles of 0x50 bytes from +0x110 (ticked by fn_800505F4). */
+/* Pool 0: 0x20 particles of 0x50 bytes from +0x110 (ticked by StepSparkPoolParticles). */
 typedef struct SparkleLightPool {
     Actor *owner;    /* 0x00 */
     u8 pad04[6];

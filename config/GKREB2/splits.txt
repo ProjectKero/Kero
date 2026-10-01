@@ -199,7 +199,7 @@ game/SetActorReactionKindAndSwitchAnim.c:
 game/GameStates_2.c:
 	.data       start:0x80166494 end:0x80166614
 
-game/fn_800112CC.c:
+game/RebuildCourseBasis.c:
 	.text       start:0x800112CC end:0x80011418
 
 game/fn_80011418.c:
@@ -244,7 +244,7 @@ game/DispatchActorMovementState.c:
 game/UpdateGroundProbeMovementState.c:
 	.text       start:0x80013E44 end:0x80014928
 
-game/fn_80016468.c:
+game/UpdateCorridorFollowDelayedMovementState.c:
 	.text       start:0x80016468 end:0x80016ADC
 
 game/UpdateHoleCompletionMovementState.c:
@@ -253,10 +253,10 @@ game/UpdateHoleCompletionMovementState.c:
 game/fn_80018320.c:
 	.text       start:0x80018320 end:0x8001884C
 
-game/fn_8001884C.c:
+game/UpdateCorridorLandingSearchMovementState.c:
 	.text       start:0x8001884C end:0x80018EF0
 
-game/fn_80018EF0.c:
+game/UpdateTexturedSurfaceRollMovementState.c:
 	.text       start:0x80018EF0 end:0x800191D4
 
 game/SwingAndYAxisMovementStates.c:
@@ -265,13 +265,13 @@ game/SwingAndYAxisMovementStates.c:
 game/GroundProbeAndHitReactionMovementStates.c:
 	.text       start:0x8001C7C8 end:0x8001FA6C
 
-game/fn_8001FA6C.c:
+game/UpdateCorridorFollowQuickSoundMovementState.c:
 	.text       start:0x8001FA6C end:0x80020134
 
 game/UpdateCorridorFollowMovementStates.c:
 	.text       start:0x80020134 end:0x80020F78
 
-game/fn_80020F78.c:
+game/UpdateCorridorFollowQuickMovementState.c:
 	.text       start:0x80020F78 end:0x80021620
 
 game/fn_80021620.c:
@@ -827,7 +827,7 @@ game/fn_8004FE78.c:
 game/fn_80050470.c:
 	.text       start:0x80050470 end:0x800505F4
 
-game/fn_800505F4.c:
+game/StepSparkPoolParticles.c:
 	.text       start:0x800505F4 end:0x80050788
 
 game/fn_80050788.c:
@@ -1002,19 +1002,19 @@ game/PicwickMenuGrid.c:
 game/DrawPicwickScreenFrame.c:
 	.text       start:0x8005DD34 end:0x8005E0DC
 
-game/fn_8005E0DC.c:
+game/DrawPicwickScreenBackdrop.c:
 	.text       start:0x8005E0DC end:0x8005E240
 
-game/fn_8005E240.c:
+game/DrawPicwickItemsTab.c:
 	.text       start:0x8005E240 end:0x8005E73C
 
 game/DrawPicwickFrogsTab.c:
 	.text       start:0x8005E73C end:0x8005EA24
 
-game/fn_8005EA24.c:
+game/DrawPicwickOptionsTab.c:
 	.text       start:0x8005EA24 end:0x8005EE90
 
-game/fn_8005EE90.c:
+game/DrawPicwickSelectionWindow.c:
 	.text       start:0x8005EE90 end:0x8005F1A0
 
 game/PicwickState.c:
@@ -1175,22 +1175,22 @@ game/DrawAlphaBlendedOffsetQuad.c:
 game/sweep_data/fn_8006C4F0.c:
 	.text       start:0x8006C4F0 end:0x8006C580
 
-game/sweep_data/fn_8006C580.c:
+game/sweep_data/DrawSplitFrame.c:
 	.text       start:0x8006C580 end:0x8006C68C
 
 game/sweep_data/fn_8006C68C.c:
 	.text       start:0x8006C68C end:0x8006C71C
 
-game/sweep_data/fn_8006C71C.c:
+game/sweep_data/DrawWideFrame.c:
 	.text       start:0x8006C71C end:0x8006C7D4
 
-game/sweep_data/fn_8006C7D4.c:
+game/sweep_data/DrawFrameWithIconUnlessOne.c:
 	.text       start:0x8006C7D4 end:0x8006C8D0
 
-game/sweep_data/fn_8006C8D0.c:
+game/sweep_data/DrawFrameWithIconWhenSet.c:
 	.text       start:0x8006C8D0 end:0x8006C9C8
 
-game/sweep_data/fn_8006C9C8.c:
+game/sweep_data/DrawSmallFrame.c:
 	.text       start:0x8006C9C8 end:0x8006CA88
 
 game/sweep_data/fn_8006CA88.c:

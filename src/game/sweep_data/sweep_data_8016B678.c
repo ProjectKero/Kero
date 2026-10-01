@@ -24,12 +24,12 @@
 #include "game/sweep_data/fn_8006BD98.h"
 #include "game/sweep_data/fn_8006C144.h"
 #include "game/sweep_data/fn_8006C4F0.h"
-#include "game/sweep_data/fn_8006C580.h"
+#include "game/sweep_data/DrawSplitFrame.h"
 #include "game/sweep_data/fn_8006C68C.h"
-#include "game/sweep_data/fn_8006C71C.h"
-#include "game/sweep_data/fn_8006C7D4.h"
-#include "game/sweep_data/fn_8006C8D0.h"
-#include "game/sweep_data/fn_8006C9C8.h"
+#include "game/sweep_data/DrawWideFrame.h"
+#include "game/sweep_data/DrawFrameWithIconUnlessOne.h"
+#include "game/sweep_data/DrawFrameWithIconWhenSet.h"
+#include "game/sweep_data/DrawSmallFrame.h"
 #include "game/sweep_data/fn_8006CA88.h"
 #include "game/sweep_data/fn_8006CAF4.h"
 #include "game/sweep_data/fn_80070068.h"
@@ -607,14 +607,14 @@ struct {
     },
     (void*)((u8*)fn_8006CA88),
     (void*)((u8*)fn_8006CAF4),
-    (void*)((u8*)fn_8006C8D0),
-    (void*)((u8*)fn_8006C9C8),
-    (void*)((u8*)fn_8006C7D4),
-    (void*)((u8*)fn_8006C9C8),
+    (void*)((u8*)DrawFrameWithIconWhenSet),
+    (void*)((u8*)DrawSmallFrame),
+    (void*)((u8*)DrawFrameWithIconUnlessOne),
+    (void*)((u8*)DrawSmallFrame),
     (void*)((u8*)fn_8006C68C),
-    (void*)((u8*)fn_8006C71C),
+    (void*)((u8*)DrawWideFrame),
     (void*)((u8*)fn_8006C4F0),
-    (void*)((u8*)fn_8006C580),
+    (void*)((u8*)DrawSplitFrame),
     (void*)((u8*)fn_8006BD1C),
     {0x00,0x00,0x00,0x00},
     (void*)((u8*)fn_8006BD98),

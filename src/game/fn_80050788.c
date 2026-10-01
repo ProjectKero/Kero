@@ -10,7 +10,7 @@
 #include "game/fn_8004F950.h"
 #include "game/fn_8004F99C.h"
 #include "game/fn_8004FE78.h"
-#include "game/fn_800505F4.h"
+#include "game/StepSparkPoolParticles.h"
 #include "game/fn_80050788.h"
 
 extern const f32 kPointEight;
@@ -48,7 +48,7 @@ extern const f32 lbl_8029D8F0;
  *
  * Builds the sparkle node: a type-5 actor whose four particle items (its
  * `particleItems`) are pools allocated as tasks. The first is a light pool
- * of 0x20 particles (kind 7) ticked by fn_800505F4, each particle starting
+ * of 0x20 particles (kind 7) ticked by StepSparkPoolParticles, each particle starting
  * out unused (its age set to lbl_8029D8F4). The other three are glow pools
  * with 0x80, 0x80 and 0x40 slots (the first is kind 0xC; the last two are
  * drawn by fn_8004F950 and fn_8004F704), ticked by fn_8004FE78, fn_8004F99C
@@ -67,7 +67,7 @@ CollisionNode *fn_80050788(void) {
     s32 i;
 
     if (node != NULL) {
-        light = AllocTask(0x20, NULL, fn_800505F4, 0, 0x50);
+        light = AllocTask(0x20, NULL, StepSparkPoolParticles, 0, 0x50);
         if (light != NULL) {
             light->owner = (Actor *) node;
             light->flags = 0;

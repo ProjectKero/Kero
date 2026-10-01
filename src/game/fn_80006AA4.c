@@ -3,7 +3,7 @@
 #include "game/fn_80006AA4.h"
 #include "game/CalcProjectileRange.h"
 #include "game/fn_80011418.h"
-#include "game/fn_800112CC.h"
+#include "game/RebuildCourseBasis.h"
 #include "game/PoolNodeList.h"
 #include "game/Scene.h"
 #include "game/DolphinRuntimeState.h"
@@ -227,7 +227,7 @@ s32 fn_80006AA4(s32 kind) {
     case 16:
     case 17:
     case4_12:
-        if (fn_800112CC(*(void **) (rec + 0x10), *(void **) (ctx + 0x298)) != 0) {
+        if (RebuildCourseBasis(*(void **) (rec + 0x10), *(void **) (ctx + 0x298)) != 0) {
             /* Same "always re-read fresh" pattern as above - retail
              * reloads `*(ctx+0x298)` independently for each of these
              * uses (confirmed: separate `lwz` at every site, even

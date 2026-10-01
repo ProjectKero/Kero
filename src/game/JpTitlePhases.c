@@ -67,7 +67,7 @@ static inline void OpenJpTitleMenuWidget(JpTitleState *ctx, s32 y) {
  * them (sound mode, ambient channel, rumble). Returns the phase to switch to
  * (0 on closing) or -1 to stay; plays the cursor, toggle or close sound.
  */
-s32 fn_800821B0(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
     JpTitleState *ctx = (JpTitleState *) ctx_;
     s32 sound = -1;
     s32 next;
@@ -153,7 +153,7 @@ s32 fn_800821B0(void *ctx_, PadSlot *pad, f32 dt) {
  * Phase 4: fades the screen out (the shared overlay used as a timer from
  * clear to opaque black) and then switches to the VS setup state.
  */
-s32 fn_80082474(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx_, PadSlot *pad, f32 dt) {
     JpTitleState *ctx = (JpTitleState *) ctx_;
 
     if (ctx->step == 0) {
@@ -187,7 +187,7 @@ s32 fn_80082474(void *ctx_, PadSlot *pad, f32 dt) {
  * event, the other returns to the world hub with the saved hole cleared and
  * bit 0x40 of the slot's byte at +0x42 set. Never changes phase itself.
  */
-s32 fn_80082584(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateJpTitleMoviePhase(void *ctx_, PadSlot *pad, f32 dt) {
     JpTitleState *ctx = (JpTitleState *) ctx_;
 
     switch (ctx->step) {
@@ -237,10 +237,10 @@ s32 fn_80082584(void *ctx_, PadSlot *pad, f32 dt) {
  * @note Size: 0x110
  * @note Match: 100.00% (fuzzy)
  *
- * Phase 1: the same fade-out as phase 4 (fn_80082474), ending in the world
+ * Phase 1: the same fade-out as phase 4 (UpdateJpTitleFadeToVsSetupPhase), ending in the world
  * hub.
  */
-s32 fn_80082730(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateJpTitleFadeToHubPhase(void *ctx_, PadSlot *pad, f32 dt) {
     JpTitleState *ctx = (JpTitleState *) ctx_;
 
     if (ctx->step == 0) {
@@ -274,7 +274,7 @@ s32 fn_80082730(void *ctx_, PadSlot *pad, f32 dt) {
  * loads the options toggles and opens the options menu (phase 5). Phases
  * other than 1 and 4 close the panel first. Returns the chosen phase or -1.
  */
-s32 fn_80082840(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
     JpTitleState *ctx = (JpTitleState *) ctx_;
     s32 sound = -1;
     s32 next;

@@ -2,11 +2,23 @@
 #define GAME_RESULTSSCREENCONTEXT_H
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "game/GameSystem.h"
+#include "game/PadTriggerPopup.h"
 #include "game/ScaleRecord.h"
 #include "game/TextureCacheEntry.h"
 #include "game/TypewriterText.h"
 #include "game/WidgetRecord.h"
+
+/* One digit of a rolling score counter (8 bytes): the digit shows `cur` sliding
+ * into `next` by `roll` (0..1), and rolls from `from` to `to`; 0xFF is a blank. */
+typedef struct ScoreDigit {
+    f32 roll;  /* 0x00 */
+    u8 cur;    /* 0x04 */
+    u8 next;   /* 0x05 */
+    u8 from;   /* 0x06 */
+    u8 to;     /* 0x07 */
+} ScoreDigit;
 
 /* The results screen's state, allocated (and zeroed) by
  * InitResultsState and freed when the results state exits. */
@@ -16,9 +28,9 @@ typedef struct ResultsScreenContext {
     u8 phaseEntered;                 /* 0x02: cleared on every phase change */
     u8 unk03;                        /* 0x03: g_levelTransitionParams.field3 */
     u32 flags;                       /* 0x04: bit 2 set while messageText shows a line */
-    u8 pad08[4];                     /* 0x08 */
+    f32 timer;                       /* 0x08: seconds in the current phase */
     WidgetRecord *widget;            /* 0x0C: from AllocWidgetRecord */
-    u8 pad10[4];                     /* 0x10 */
+    PadTriggerPopupRecord *popup;    /* 0x10: the phase's prompt popup */
     void *popupWidget;               /* 0x14: from SetupHelpPopupWidget */
     s32 characterCount;              /* 0x18: characters spawned by SpawnCharacterActor */
     void *characterParts[7][3];      /* 0x1C: each character's model actors */
@@ -28,7 +40,7 @@ typedef struct ResultsScreenContext {
     u8 pad9C[0x13BC - 0x9C];         /* 0x9C */
     ScaleRecord *scaleRecords[4];    /* 0x13BC */
     TypewriterText *messageText;     /* 0x13CC */
-    u8 pad13D0[4];                   /* 0x13D0 */
+    Actor *sfxEmitter;               /* 0x13D0: the looping tally sound */
     union {
         s32 unk13D4;                 /* 0x13D4: set to -1 by init */
         struct {
@@ -37,12 +49,14 @@ typedef struct ResultsScreenContext {
         };
     };
     u32 moneyCounter;                /* 0x13D8: spendable amount */
-    u8 pad13DC[4];                   /* 0x13DC */
+    s32 moneyStart;                  /* 0x13DC: what the tally counts up from */
     s32 moneyClamped;                /* 0x13E0: moneyCounter minus the spent amount, at most 999999 */
     u8 popupActive;                  /* 0x13E4: pad input goes to the popup while set */
-    u8 pad13E5;                      /* 0x13E5 */
+    u8 rollColumn;                   /* 0x13E5: how many digit columns have settled */
     u8 bonusDigits[4][6];            /* 0x13E6: each player's score-bonus total as reversed decimal digits, 0xFF-terminated */
-    u8 pad13FE[0x14D8 - 0x13FE];     /* 0x13FE */
+    u8 prevBonusDigits[4][6];        /* 0x13FE: the digits the roll starts from */
+    u8 pad1416[2];                   /* 0x1416 */
+    ScoreDigit tally[4][6];          /* 0x1418: each player's six rolling digits */
 } ResultsScreenContext;
 
 extern ResultsScreenContext *g_resultsScreenContext;

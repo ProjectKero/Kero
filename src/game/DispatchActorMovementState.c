@@ -65,11 +65,11 @@ extern const f32 lbl_8029CB30;
 #include "game/fn_80014928.h"
 #include "game/fn_800151E8.h"
 #include "game/fn_80015C70.h"
-#include "game/fn_80016468.h"
-#include "game/fn_8001884C.h"
-#include "game/fn_80018EF0.h"
-#include "game/fn_8001FA6C.h"
-#include "game/fn_80020F78.h"
+#include "game/UpdateCorridorFollowDelayedMovementState.h"
+#include "game/UpdateCorridorLandingSearchMovementState.h"
+#include "game/UpdateTexturedSurfaceRollMovementState.h"
+#include "game/UpdateCorridorFollowQuickSoundMovementState.h"
+#include "game/UpdateCorridorFollowQuickMovementState.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_80050470.h"
 #include "game/fn_800B32D0.h"
@@ -168,7 +168,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 9:
-        fn_80020F78(arg0, arg1, farg0);
+        UpdateCorridorFollowQuickMovementState(arg0, arg1, farg0);
         break;
     case 10:
         UpdateCorridorFollowVariantMovementState(arg0, arg1, farg0);
@@ -177,7 +177,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         UpdateCorridorFollowMovementState(arg0, arg1, farg0);
         break;
     case 3:
-        fn_8001FA6C(arg0, arg1, farg0);
+        UpdateCorridorFollowQuickSoundMovementState(arg0, arg1, farg0);
         break;
     case 12:
     case 13:
@@ -189,7 +189,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
     case 6:
     case 32:
-        fn_80018EF0(arg0, arg1, farg0);
+        UpdateTexturedSurfaceRollMovementState(arg0, arg1, farg0);
         break;
     case 31:
         UpdateHitReactionMovementState(arg0, arg1, farg0);
@@ -268,7 +268,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         UpdateSwingCorridorMovementState(arg0, arg1, farg0);
         break;
     case 22:
-        fn_8001884C(arg0, arg1, farg0);
+        UpdateCorridorLandingSearchMovementState(arg0, arg1, farg0);
         break;
     case 23:
         UpdateHoleCompletionMovementState(arg0, arg1, farg0);
@@ -280,7 +280,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 2:
-        fn_80016468(arg0, arg1, farg0);
+        UpdateCorridorFollowDelayedMovementState(arg0, arg1, farg0);
         break;
 
     case 5: {

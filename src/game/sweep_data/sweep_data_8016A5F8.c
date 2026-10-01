@@ -126,12 +126,12 @@
 #include "game/sweep_data/fn_8006BD98.h"
 #include "game/sweep_data/fn_8006C144.h"
 #include "game/sweep_data/fn_8006C4F0.h"
-#include "game/sweep_data/fn_8006C580.h"
+#include "game/sweep_data/DrawSplitFrame.h"
 #include "game/sweep_data/fn_8006C68C.h"
-#include "game/sweep_data/fn_8006C71C.h"
-#include "game/sweep_data/fn_8006C7D4.h"
-#include "game/sweep_data/fn_8006C8D0.h"
-#include "game/sweep_data/fn_8006C9C8.h"
+#include "game/sweep_data/DrawWideFrame.h"
+#include "game/sweep_data/DrawFrameWithIconUnlessOne.h"
+#include "game/sweep_data/DrawFrameWithIconWhenSet.h"
+#include "game/sweep_data/DrawSmallFrame.h"
 #include "game/sweep_data/fn_8006CA88.h"
 #include "game/sweep_data/fn_8006CAF4.h"
 #include "game/sweep_data/fn_80070068.h"
@@ -720,7 +720,7 @@ TexturedRect lbl_8016A92C[102] = {
  * (predating those 2 files' own decompilation) claimed scattered
  * non-aligned scalar reads at offsets 2/25/30/168/180 via other named
  * callers (BindTextTexture/SetFontAtlas/RestoreRenderState/
- * DrawMultilineText/fn_8005EE90/fn_800A4CAC/DrawFadeState) - none of
+ * DrawMultilineText/DrawPicwickSelectionWindow/fn_800A4CAC/DrawFadeState) - none of
  * those exact offset accesses exist against this symbol in current
  * source (re-checked via grep), so that finding is either stale or was
  * for a different address; not independently re-verified this pass. */

@@ -14,10 +14,10 @@
 #include "game/ScreenFadeOverlay.h"
 #include "game/DrawPicwickScreenFrame.h"
 #include "game/FadeState.h"
-#include "game/fn_8005E0DC.h"
-#include "game/fn_8005E240.h"
-#include "game/fn_8005EA24.h"
-#include "game/fn_8005EE90.h"
+#include "game/DrawPicwickScreenBackdrop.h"
+#include "game/DrawPicwickItemsTab.h"
+#include "game/DrawPicwickOptionsTab.h"
+#include "game/DrawPicwickSelectionWindow.h"
 #include "game/DolphinRuntimeState.h"
 
 
@@ -74,14 +74,14 @@ extern const f32 lbl_8029DBA8;
  *     overlay quad (DrawFullscreenGradientQuad, the SAME color for
  *     both arguments as game/ShopStateUpdate.c's own identical "not
  *     really a gradient" idiom).
- *  2. Draws the tab bar itself unconditionally (fn_8005E0DC, still
+ *  2. Draws the tab bar itself unconditionally (DrawPicwickScreenBackdrop, still
  *     unclaimed).
  *  3. Draws each of the 3 tab panels only while its own crossfade byte
  *     (state+0x20/+0x28/+0x30 - the SAME 3 derived bytes game/
  *     UpdatePicwickScreenFrame.c's own per-frame tick already drives from its sibling
  *     accumulators at state+0x1C/+0x24/+0x2C) is nonzero: FROGS via
  *     DrawPicwickFrogsTab (game/DrawPicwickFrogsTab.c), ITEMS
- *     via fn_8005E240, OPTIONS via fn_8005EA24 (both still unclaimed).
+ *     via DrawPicwickItemsTab, OPTIONS via DrawPicwickOptionsTab (both still unclaimed).
  *  4. Draws a per-item "recently picked" highlight-glow badge for each of
  *     5 ITEMS-tab list slots whose own `g_currentSaveSlot[i+0x19]` byte is
  *     nonzero (the SAME per-slot byte game/PicwickMenuGrid.c's own mode
@@ -110,7 +110,7 @@ extern const f32 lbl_8029DBA8;
  *     accumulator rises.
  *  8. While `state+0x7DC` (the SAME `xHeld` byte game/PicwickMenuGrid.c's
  *     own per-mode dispatch recomputes every frame) is set, draws an
- *     extra overlay via the still-unclaimed fn_8005EE90.
+ *     extra overlay via the still-unclaimed DrawPicwickSelectionWindow.
  *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
  *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay);
  *     `g_fadeState` gates DrawFadeState(&g_fadeState).
@@ -125,16 +125,16 @@ void DrawPicwickScreenFrame(void *state) {
     SetTextRenderState();
     DrawFullscreenGradientQuad((s32) 0xE8961DFF, (s32) 0xE8961DFF);
 
-    fn_8005E0DC(state);
+    DrawPicwickScreenBackdrop(state);
 
     if (M2C_FIELD(state, u8 *, 0x20) != 0) {
         DrawPicwickFrogsTab(state);
     }
     if (M2C_FIELD(state, u8 *, 0x28) != 0) {
-        fn_8005E240(state);
+        DrawPicwickItemsTab(state);
     }
     if (M2C_FIELD(state, u8 *, 0x30) != 0) {
-        fn_8005EA24(state);
+        DrawPicwickOptionsTab(state);
     }
 
     {
@@ -203,7 +203,7 @@ void DrawPicwickScreenFrame(void *state) {
     }
 
     if (M2C_FIELD(state, u8 *, 0x7DC) != 0) {
-        fn_8005EE90(state);
+        DrawPicwickSelectionWindow(state);
     }
 
     {
