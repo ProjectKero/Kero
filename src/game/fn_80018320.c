@@ -54,7 +54,7 @@ extern const f32 lbl_8029CB80;
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 86.17% (fuzzy)
+ * @note Match: 89.44% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -141,12 +141,8 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
         }
 
         if (NormalizeVec3(delta) >= lbl_8029CB08) {
-            *(s32 *) (self + 0x5c) = *(s32 *) (delta + 0);
-            *(s32 *) (self + 0x60) = *(s32 *) (delta + 1);
-            *(s32 *) (self + 0x64) = *(s32 *) (delta + 2);
-            *(s32 *) (self + 0x50) = *(s32 *) &g_unitAxes[1].x;
-            *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-            *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+            *(Vec *) (self + 0x5c) = *(Vec *) delta;
+            *(Vec *) (self + 0x50) = g_unitAxes[1];
             {
                 register void *pSelf = self + 0x5c;
                 register void *pRow = self + 0x50;
@@ -171,9 +167,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             }
             NormalizeVec3(self + 0x44);
 
-            *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-            *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-            *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+            *(Vec *) (self + 0x50) = g_unitAxes[1];
             {
                 register void *pSelf = &g_unitAxes[1];
                 register void *pRow = self + 0x44;
