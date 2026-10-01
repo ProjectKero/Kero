@@ -19,7 +19,7 @@ extern const f32 lbl_8029D9A0; /* 20.0f */
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
- * @note Match: 82.97% (fuzzy)
+ * @note Match: 98.73% (fuzzy)
  *
  * One of game/fn_8003E43C.c's own subtype-13 hit handlers (real
  * `(target, mover, moverPos)` signature already established by that
@@ -40,20 +40,17 @@ extern const f32 lbl_8029D9A0; /* 20.0f */
  * `+0x48/+0x4c/+0x50`.
  *
  * Then compares the squared XZ distance between `target` and `mover`'s
- * positions against the record's own `+0x28` field (halved, squared):
- * if the distance is >= that radius, ORs bit 1 into the record's own
- * `+0x2c` flags, optionally forwards event `1` via `fn_80134D70`
- * (gated on `target->0x10` bit 0x800000) and plays SFX `0x105`;
- * otherwise ORs bit 2 into `+0x2c`, forwards event `2`, and plays SFX
- * `0x106` - both via `PlaySfxAtPositionB(id, &mover->posX, 20.0f)`.
- * Finally resets `target`'s own `+0x14` sentinel again and clears bit
- * `0x4` of `target`'s own `+0x10` word, then returns 1.
+ * positions against the squared radius 2/3 of the record's own `+0x28`
+ * field: if the distance is inside it, ORs bit 1 into the record's own
+ * `+0x2c` flags, optionally forwards event `1` via `fn_80134D70` (gated on
+ * `target->0x10` bit 0x800000) and plays SFX `0x105`; otherwise ORs bit 2,
+ * forwards event `2` and plays SFX `0x106` - both via
+ * `PlaySfxAtPositionB(id, &target->pos, 20.0f)`. Finally resets `target`'s
+ * own `+0x14` shape index again and clears bit `0x4` of `target`'s own
+ * `+0x10` word, then returns 1.
  *
- * NonMatching, 82.17% fuzzy: the near/far radius compare's own
- * `bge` compiles here via a `cror eq,lt,eq`/`bne` combination instead
- * of retail's direct single-bit `bge` off the `fcmpo` result - tried
- * both `distSq >= radiusSq` and the flipped `radiusSq <= distSq`,
- * same shape either way; left as an honest tiebreak.
+ * NonMatching: the constant loads and the distance math schedule a little
+ * differently.
  *
  * First-time decompile of a previously fully-unclaimed gap; real
  * struct/field names beyond the confirmed `Actor.extraData`/position
@@ -71,56 +68,51 @@ s32 fn_80052F14(Actor *target, Actor *mover, void *moverPos) {
     if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
         return 2;
     }
-    if (mover == NULL) {
-        return 2;
-    }
-
-    extra = (u8 *) mover->extraData;
-    if (*(u32 *) extra & 0x80) {
-        return 0;
-    }
-
-    result = fn_80085980(target, &mover->pos);
-    if (result < 0) {
-        return 2;
-    }
-
-    fn_800224DC(mover, 8);
-
-    targetExtra = (u8 *) target->extraData;
-    *(u16 *) (targetExtra + 0x54) = (u16) result;
-    *(f32 *) (targetExtra + 0x3c) = *(f32 *) ((u8 *) mover->extraData + 0x18);
-    *(f32 *) (targetExtra + 0x34) = lbl_8029D990;
-    *(f32 *) (targetExtra + 0x20) = lbl_8029D994;
-    *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
-    *(u16 *) (targetExtra + 0x56) = 1;
-    *(Actor **) (targetExtra + 0x1c) = mover;
-    *(s32 *) (targetExtra + 0x48) = *(s32 *) ((u8 *) mover + 0x38);
-    *(s32 *) (targetExtra + 0x4c) = *(s32 *) ((u8 *) mover + 0x3c);
-    *(s32 *) (targetExtra + 0x50) = *(s32 *) ((u8 *) mover + 0x40);
-
-    half = *(f32 *) (targetExtra + 0x28) / lbl_8029D998;
-    radiusSq = half * half;
-    dx = target->pos.x - mover->pos.x;
-    dz = target->pos.z - mover->pos.z;
-    distSq = dx * dx + dz * dz;
-
-    if (distSq >= radiusSq) {
-        *(u16 *) (targetExtra + 0x2c) |= 1;
-        if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-            fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
+    if (mover != NULL) {
+        extra = (u8 *) mover->extraData;
+        if (*(u32 *) extra & 0x80) {
+            return 0;
         }
-        PlaySfxAtPositionB(0x105, &mover->pos.x, lbl_8029D9A0);
-    } else {
-        *(u16 *) (targetExtra + 0x2c) |= 2;
-        if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-            fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
+
+        result = fn_80085980(target, &mover->pos);
+        if (result >= 0) {
+            fn_800224DC(mover, 8);
+
+            targetExtra = (u8 *) target->extraData;
+            *(u16 *) (targetExtra + 0x54) = (u16) result;
+            *(f32 *) (targetExtra + 0x3c) = *(f32 *) ((u8 *) mover->extraData + 0x18);
+            *(f32 *) (targetExtra + 0x34) = lbl_8029D990;
+            *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
+            *(f32 *) (targetExtra + 0x20) = lbl_8029D994;
+            *(u16 *) (targetExtra + 0x56) = 1;
+            *(Actor **) (targetExtra + 0x1c) = mover;
+            *(Vec *) (targetExtra + 0x48) = mover->pos;
+
+            half = lbl_8029D998 * (*(f32 *) (targetExtra + 0x28) / lbl_8029D99C);
+            radiusSq = half * half;
+            dx = target->pos.x - mover->pos.x;
+            dz = target->pos.z - mover->pos.z;
+            distSq = dx * dx + dz * dz;
+
+            if (distSq < radiusSq) {
+                *(u16 *) (targetExtra + 0x2c) |= 1;
+                if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
+                    fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
+                }
+                PlaySfxAtPositionB(0x105, &target->pos.x, lbl_8029D9A0);
+            } else {
+                *(u16 *) (targetExtra + 0x2c) |= 2;
+                if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
+                    fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
+                }
+                PlaySfxAtPositionB(0x106, &target->pos.x, lbl_8029D9A0);
+            }
+
+            *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
+            *(u32 *) ((u8 *) target + 0x10) &= ~0x4;
+
+            return 1;
         }
-        PlaySfxAtPositionB(0x106, &mover->pos.x, lbl_8029D9A0);
     }
-
-    *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
-    *(u32 *) ((u8 *) target + 0x10) &= ~0x4;
-
-    return 1;
+    return 2;
 }
