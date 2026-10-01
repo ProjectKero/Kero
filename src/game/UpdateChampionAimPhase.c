@@ -366,25 +366,11 @@ tilt_check : {
     ApplyChampionAimInput(ctx, marker, pad, dt);
 
     {
-        f32 delta[3];
-        void *fieldPtr = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24);
-        register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-        register f32 *pA = (f32 *) (ctx + 0x354);
-        register f32 *pB = (f32 *) ((u8 *) fieldPtr + 0x38);
-        register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_a0, 0(pA), 0, 0
-            psq_l    ps_b0, 0(pB), 0, 0
-            psq_l    ps_a1, 8(pA), 1, 0
-            psq_l    ps_b1, 8(pB), 1, 0
-            ps_sub   ps_a0, ps_a0, ps_b0
-            ps_sub   ps_a1, ps_a1, ps_b1
-            psq_st   ps_a0, 0(pDst), 0, 0
-            psq_st   ps_a1, 8(pDst), 1, 0
-        }
-#endif // clang-format on
-        M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(delta);
+        Vec delta;
+        Actor *field = M2C_FIELD(ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), Actor **, 0x24);
+
+        SubVec(&delta, &M2C_FIELD(ctx, Vec *, 0x354), &field->pos);
+        M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(&delta.x);
     }
 
     if (M2C_FIELD(ctx, f32 *, 0x300) > M2C_FIELD(ctx, f32 *, 0x304)) {
