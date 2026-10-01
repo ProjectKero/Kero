@@ -23,8 +23,8 @@ void DrawSmallFrame(s32 a, f32 *b) {
     y = (s32) b[4] - 1;
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BEB8[0], 1, x, y);
+    DrawQuadOffsetXY(&g_smallFrameRects[0], 1, x, y);
     right = x + 0x80;
-    DrawQuadAtCorners(&lbl_8016BEB8[1], 1, x + 0x18, y + 1, right, y + 0x37);
-    DrawQuadOffsetXY(&lbl_8016BEB8[2], 1, right, y);
+    DrawQuadAtCorners(&g_smallFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x37);
+    DrawQuadOffsetXY(&g_smallFrameRects[2], 1, right, y);
 }

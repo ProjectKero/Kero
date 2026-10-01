@@ -9,13 +9,13 @@
  * frame's origin. */
 extern TexturedRect lbl_8016BE88[2];
 extern TexturedRect lbl_8016BEA8;
-extern TexturedRect lbl_8016BEB8[3];
-extern TexturedRect lbl_8016BEE8[3];
-extern TexturedRect lbl_8016BF18[2];
-extern TexturedRect lbl_8016BF38[2];
-extern TexturedRect lbl_8016BF58[3];
+extern TexturedRect g_smallFrameRects[3];
+extern TexturedRect g_iconFrameRects[3];
+extern TexturedRect g_frameIconsWhenSet[2];
+extern TexturedRect g_frameIconsUnlessOne[2];
+extern TexturedRect g_wideFrameRects[3];
 extern TexturedRect lbl_8016BF88[2];
-extern TexturedRect lbl_8016BFA8[6];
+extern TexturedRect g_splitFrameRects[6];
 extern TexturedRect lbl_8016C008[2];
 
 #endif

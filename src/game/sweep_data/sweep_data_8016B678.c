@@ -440,7 +440,7 @@ TexturedRect lbl_8016BEA8 = { 0, 0, 216, 88, 2816, 10240, 9728, 15872 };
  * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
  * DrawQuadOffsetXY/DrawQuadAtCorners (fn_800A4FA8).
  */
-TexturedRect lbl_8016BEB8[0x3] = {
+TexturedRect g_smallFrameRects[0x3] = {
     { 1, 1, 24, 55, 11808, 128, 12544, 7040 },
     { 0, 1, 8, 55, 12544, 128, 12800, 7040 },
     { 0, 1, 23, 55, 12832, 128, 13568, 7040 },
@@ -451,7 +451,7 @@ TexturedRect lbl_8016BEB8[0x3] = {
  * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
  * DrawQuadOffsetXY/DrawQuadAtCorners (fn_800A4FA8).
  */
-TexturedRect lbl_8016BEE8[0x3] = {
+TexturedRect g_iconFrameRects[0x3] = {
     { 1, 1, 24, 47, 14368, 4672, 15104, 7616 },
     { 0, 1, 8, 47, 15104, 4672, 15360, 7616 },
     { 0, 1, 23, 47, 15392, 4672, 16128, 7616 },
@@ -463,7 +463,7 @@ TexturedRect lbl_8016BEE8[0x3] = {
  * selected entry to DrawQuadOffsetXY - same flag-selects-template idiom as
  * this file's lbl_8016C4D8.
  */
-TexturedRect lbl_8016BF18[2] = {
+TexturedRect g_frameIconsWhenSet[2] = {
     { 1, 1, 87, 23, 32, 10304, 2784, 11712 },
     { 1, 1, 87, 23, 32, 11840, 2784, 13248 },
 };
@@ -474,7 +474,7 @@ TexturedRect lbl_8016BF18[2] = {
  * selected entry to DrawQuadOffsetXY - same flag-selects-template idiom as
  * this file's lbl_8016C4D8.
  */
-TexturedRect lbl_8016BF38[2] = {
+TexturedRect g_frameIconsUnlessOne[2] = {
     { 1, 1, 87, 23, 32, 13376, 2784, 14784 },
     { 1, 1, 87, 23, 32, 14912, 2784, 16320 },
 };
@@ -484,7 +484,7 @@ TexturedRect lbl_8016BF38[2] = {
  * clean 0x10-byte stride (0,0x10,0x20) and passes each entry to
  * DrawQuadOffsetXY/DrawQuadAtCorners (fn_800A4FA8).
  */
-TexturedRect lbl_8016BF58[0x3] = {
+TexturedRect g_wideFrameRects[0x3] = {
     { 0, 0, 368, 32, 0, 0, 11776, 4096 },
     { 0, 0, 368, 8, 0, 4096, 11776, 5120 },
     { 0, 0, 368, 32, 0, 5120, 11776, 9216 },
@@ -505,7 +505,7 @@ TexturedRect lbl_8016BF88[0x2] = {
  * clean 0x10-byte stride (0,0x10,...0x50) and passes each entry to
  * DrawQuadOffsetXY/DrawQuadAtCorners (fn_800A4FA8).
  */
-TexturedRect lbl_8016BFA8[0x6] = {
+TexturedRect g_splitFrameRects[0x6] = {
     { 0, 0, 200, 32, 0, 0, 6400, 4096 },
     { 0, 0, 200, 8, 0, 4096, 6400, 5120 },
     { 0, 0, 200, 32, 0, 5120, 6400, 9216 },

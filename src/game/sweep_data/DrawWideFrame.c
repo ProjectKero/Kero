@@ -20,8 +20,8 @@ void DrawWideFrame(s32 a, f32 *b) {
     s32 y = (s32) b[4];
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BF58[0], 1, x, y);
+    DrawQuadOffsetXY(&g_wideFrameRects[0], 1, x, y);
     bottom = y + 0x38;
-    DrawQuadAtCorners(&lbl_8016BF58[1], 1, x, y + 0x20, x + 0x170, bottom);
-    DrawQuadOffsetXY(&lbl_8016BF58[2], 1, x, bottom);
+    DrawQuadAtCorners(&g_wideFrameRects[1], 1, x, y + 0x20, x + 0x170, bottom);
+    DrawQuadOffsetXY(&g_wideFrameRects[2], 1, x, bottom);
 }

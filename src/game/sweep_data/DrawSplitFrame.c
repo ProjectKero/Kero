@@ -26,13 +26,13 @@ void DrawSplitFrame(s32 a, f32 *b) {
     y = (s32) b[4];
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BFA8[0], 1, x, y);
+    DrawQuadOffsetXY(&g_splitFrameRects[0], 1, x, y);
     shelf = y + 0x20;
     /* mid and bottom are first assigned inside the call, which is where retail
      * computes them (after the next quad address is formed). */
-    DrawQuadAtCorners(&lbl_8016BFA8[1], 1, x, shelf, mid = x + 0xC8, bottom = y + 0x38);
-    DrawQuadOffsetXY(&lbl_8016BFA8[2], 1, x, bottom);
-    DrawQuadOffsetXY(&lbl_8016BFA8[3], 1, mid, y);
-    DrawQuadAtCorners(&lbl_8016BFA8[4], 1, mid, shelf, x + 0xE8, bottom);
-    DrawQuadOffsetXY(&lbl_8016BFA8[5], 1, mid, bottom);
+    DrawQuadAtCorners(&g_splitFrameRects[1], 1, x, shelf, mid = x + 0xC8, bottom = y + 0x38);
+    DrawQuadOffsetXY(&g_splitFrameRects[2], 1, x, bottom);
+    DrawQuadOffsetXY(&g_splitFrameRects[3], 1, mid, y);
+    DrawQuadAtCorners(&g_splitFrameRects[4], 1, mid, shelf, x + 0xE8, bottom);
+    DrawQuadOffsetXY(&g_splitFrameRects[5], 1, mid, bottom);
 }

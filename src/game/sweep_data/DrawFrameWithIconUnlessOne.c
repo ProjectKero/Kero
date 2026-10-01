@@ -20,10 +20,10 @@ void DrawFrameWithIconUnlessOne(u8 *a, f32 *b) {
     s32 right;
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BEE8[0], 1, x, y);
+    DrawQuadOffsetXY(&g_iconFrameRects[0], 1, x, y);
     right = x + 0x78;
-    DrawQuadAtCorners(&lbl_8016BEE8[1], 1, x + 0x18, y + 1, right, y + 0x2F);
-    DrawQuadOffsetXY(&lbl_8016BEE8[2], 1, right, y);
+    DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
+    DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016BF38[a[0xB] != 1], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsUnlessOne[a[0xB] != 1], 1, x + 0x1C, y + 0xC);
 }
