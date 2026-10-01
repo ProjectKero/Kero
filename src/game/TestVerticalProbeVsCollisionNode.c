@@ -103,7 +103,8 @@ s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *ou
     SubVec(&delta, &probes[1], &probes[0]);
 
     switch (n->flags & 3) {
-    default:
+    case 0:
+    case 1:
         /* types 0/1: the box's top face, a 4-edge cross-product test */
         if (CrossesTopPlane(n->extentMax.y, &delta, &probes[0], out)) {
             f32 cornerX[4];

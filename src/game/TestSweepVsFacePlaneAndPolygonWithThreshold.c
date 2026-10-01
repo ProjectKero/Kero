@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/PSMathAsm.h"
+#include "game/PsVec.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
 
@@ -25,7 +26,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
 /**
  * @note Address: 0x800B4620
  * @note Size: 0x3E4
- * @note Match: 40.37% (fuzzy)
+ * @note Match: 50.45% (fuzzy)
  *
  * Sweep(posA->posB)-vs-face-plane-and-polygon test, same family as
  * game/TestSweepVsFacePlaneAndPolygon.c/game/TestSweepVsFacePlaneAndPolygonAlt.c (record+0xb8/+0xc4 posA/posB,
@@ -141,6 +142,8 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     f32 *posB = (f32 *) (rec + 0xc4);
     f32 dotA, dotB;
     f32 dots[2];
+    Vec deltaB;
+    Vec deltaC;
     f32 ax, ay, az;
     s32 axis, axisA, axisB;
     u16 lastIdx;
@@ -174,34 +177,14 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
         return 0;
     }
 
-    /* Candidate 0: plain posB. */
-    {
-        register f32 ps_0, ps_1, ps_2, ps_3, ps_4;
-        register f32 *pb = posB;
-        register f32 *pv = vtx0;
-        register f32 *pn = normal;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_3, 0(pb), 0, 0
-            psq_l    ps_1, 8(pb), 1, 0
-            psq_l    ps_4, 0(pn), 0, 0
-            psq_l    ps_2, 8(pn), 1, 0
-            psq_l    ps_0, 0(pv), 0, 0
-            ps_sub   ps_3, ps_3, ps_0
-            psq_l    ps_0, 8(pv), 1, 0
-            ps_sub   ps_1, ps_1, ps_0
-            PS_DOT_FOLD3(ps_0, ps_1, ps_0, ps_1, ps_2, ps_3, ps_4)
-        }
-#endif // clang-format on
-        dots[0] = ps_0;
-    }
-
-    /* Candidate 1: posB raised along g_unitAxes[1] (the shared axis
-     * table's Y-axis unit vector) by 1.53f, plus the
-     * confirmed leaked constant term - see doc comment above. */
-    dots[1] = dots[0]
-            + g_unitAxes[1].y * kSweepCandidateOffsetScale * normal[1]
-            + kSweepCandidateOffsetScale;
+    /* Candidate 0: plain posB. Candidate 1: posB raised along
+     * g_unitAxes[1] (the shared axis table's Y-axis unit vector) by
+     * kSweepCandidateOffsetScale; its dot also carries that scale as the
+     * homogeneous w lane of the offset (see the doc comment above). */
+    SubVec(&deltaB, (Vec *) posB, (Vec *) vtx0);
+    dots[0] = DotVec(&deltaB, (Vec *) normal);
+    ScaleAddVec(&deltaC, &g_unitAxes[1], kSweepCandidateOffsetScale, &deltaB);
+    dots[1] = DotVecBias(&deltaC, (Vec *) normal, kSweepCandidateOffsetScale);
 
     mask = 0;
     if (dots[0] < threshold) {
