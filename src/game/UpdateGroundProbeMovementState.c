@@ -58,7 +58,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 82.83% (fuzzy)
+ * @note Match: 87.27% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -223,6 +223,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 if (posAccum.y > *(f32 *) (self + 0x3c)) {
                     Vec k;
+                    Vec proj;
                     f32 dot;
 
                     *(Vec *) (self + 0x38) = posAccum;
@@ -241,9 +242,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     dot = DotVec(&k, (Vec *) (self + 0x50));
 
                     if (fabsf(dot) > lbl_8029CB08) {
-                        *(f32 *) (obj + 0x6c) = k.x - *(f32 *) (self + 0x50) * dot;
-                        *(f32 *) (obj + 0x70) = k.y - *(f32 *) (self + 0x54) * dot;
-                        *(f32 *) (obj + 0x74) = k.z - *(f32 *) (self + 0x58) * dot;
+                        RejectVec((Vec *) (obj + 0x6c), &proj, &k, (Vec *) (self + 0x50));
 
                         if (*(f32 *) (obj + 0x70) > lbl_8029CAD4) {
                             *(f32 *) (obj + 0x70) *= lbl_8029CAE8;
@@ -300,12 +299,8 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 *(f32 *) (marker + 0xc) = lbl_8029CB38;
                 *(f32 *) (marker + 0) = CalcProjectileSpeed((lbl_8029CAD0 * dist3D * dur) + lbl_8029CAE4, lbl_8029CB38, *(f32 *) (obj + 0x18));
-                *(f32 *) (marker + 0x24) = *(f32 *) (obj + 0xf8);
-                *(f32 *) (marker + 0x28) = *(f32 *) (obj + 0xfc);
-                *(f32 *) (marker + 0x2c) = *(f32 *) (obj + 0x100);
-                *(f32 *) (marker + 0x18) = *(f32 *) (self + 0x38);
-                *(f32 *) (marker + 0x1c) = *(f32 *) (self + 0x3c);
-                *(f32 *) (marker + 0x20) = *(f32 *) (self + 0x40);
+                *(Vec *) (marker + 0x24) = *(Vec *) (obj + 0xf8);
+                *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
                 if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
