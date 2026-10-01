@@ -4,6 +4,7 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/fn_80010C58.h"
 #include "game/fabsf.h"
+#include "game/PsVec.h"
 
 /* Real .sdata2 float constants - referenced by name instead of as C float
  * literals so MWCC emits the SAME existing @sda2-relative loads retail
@@ -17,7 +18,7 @@ extern const f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance thresho
 /**
  * @note Address: 0x8000B680
  * @note Size: 0x47C
- * @note Match: 38.61% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Champion aim/turn-state child-actor placement helper - ~29 real call
  * sites project-wide, always as `PlaceAimTurnChildActors(rec, childA, childB)` where
@@ -38,7 +39,7 @@ extern const f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance thresho
  *
  * From that candidate, offsets AGAIN along `child`'s rotation ROW 0 by
  * -0.6 to get a "near" point (and, only for `rec[3]` kind 7/8, nudges it
- * further along row 2 by +0.2), then calls the still-undecompiled
+ * further along row 2 by +0.2), then calls
  * `fn_80010C58(primary, &near)` (a ground-height/steppable-node snap
  * utility - see game/FindNearestSteppableNodeY.c's own top comment,
  * which documents that function's real internal helper) to snap `near`
@@ -61,192 +62,99 @@ extern const f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance thresho
  * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
  * `rec[8]` and `rec[0xc]` if they're set.
  *
- * NonMatching, first pass - real logic/every field offset/constant/
- * branch condition cross-checked directly against ground-truth disasm
- * (including a genuinely confirmed asymmetry: the "adjusted position"
- * flag is cleared unconditionally early but only re-set when the
- * `far` candidate wins, never on the two `near`-wins paths). Written
- * as plain scalar C rather than the real Gekko paired-single asm this
- * function's own disasm shows (matching the size/effort tradeoff this
- * project applies to other large paired-single-heavy functions, e.g.
- * game/DrawChampionAimRibbon.c) - the u32-cast word-copies for the
- * rotation-matrix/position propagation blocks are a real, confirmed
- * fix (retail copies these f32 fields as raw lwz/stw words, not lfs/
- * stfs), closing roughly a third of the gap; the remaining residual is
- * dominated by a whole-function r29/r30/r31 register-color difference
- * (retail: child/rec/primary; this compile: rec/child/primary) that 2
- * quick declaration-order experiments didn't move - not chased further
- * given the function's size. `rec`'s own struct shape (only
- * +0x3/+0x4/+0x8/+0xC/+0x10/+0x14 confirmed so far) is kept as raw
- * offset casts, matching this cluster's other files.
+ * Retail quirk: in the far candidate's kind 7/8 adjustment, the +0.2 nudge
+ * along row 2 is applied to the near position, not the far one.
  */
-void PlaceAimTurnChildActors(void *ctx, Actor *child, void *arg2) {
+void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
     u8 *rec = (u8 *) ctx;
     Actor *primary = *(Actor **) (rec + 4);
-    Actor *childB = (Actor *) arg2;
-    f32 candX, candY, candZ;
-    f32 nearX, nearY, nearZ;
+    Vec cand;
+    Vec nearPos;
+    Vec farPos;
 
-    *(u32 *) &primary->rot[0].x = *(u32 *) &child->rot[0].x;
-    *(u32 *) &primary->rot[0].y = *(u32 *) &child->rot[0].y;
-    *(u32 *) &primary->rot[0].z = *(u32 *) &child->rot[0].z;
-    *(u32 *) &primary->rot[1].x = *(u32 *) &child->rot[1].x;
-    *(u32 *) &primary->rot[1].y = *(u32 *) &child->rot[1].y;
-    *(u32 *) &primary->rot[1].z = *(u32 *) &child->rot[1].z;
-    *(u32 *) &primary->rot[2].x = *(u32 *) &child->rot[2].x;
-    *(u32 *) &primary->rot[2].y = *(u32 *) &child->rot[2].y;
-    *(u32 *) &primary->rot[2].z = *(u32 *) &child->rot[2].z;
+    primary->rot[0] = child->rot[0];
+    primary->rot[1] = child->rot[1];
+    primary->rot[2] = child->rot[2];
 
     if (childB != NULL) {
-        *(u32 *) &childB->rot[0].x = *(u32 *) &child->rot[0].x;
-        *(u32 *) &childB->rot[0].y = *(u32 *) &child->rot[0].y;
-        *(u32 *) &childB->rot[0].z = *(u32 *) &child->rot[0].z;
-        *(u32 *) &childB->rot[1].x = *(u32 *) &child->rot[1].x;
-        *(u32 *) &childB->rot[1].y = *(u32 *) &child->rot[1].y;
-        *(u32 *) &childB->rot[1].z = *(u32 *) &child->rot[1].z;
-        *(u32 *) &childB->rot[2].x = *(u32 *) &child->rot[2].x;
-        *(u32 *) &childB->rot[2].y = *(u32 *) &child->rot[2].y;
-        *(u32 *) &childB->rot[2].z = *(u32 *) &child->rot[2].z;
+        childB->rot[0] = child->rot[0];
+        childB->rot[1] = child->rot[1];
+        childB->rot[2] = child->rot[2];
 
-        childB->pos.x = child->pos.x + lbl_8029C984 * child->rot[2].x;
-        childB->pos.y = child->pos.y + lbl_8029C984 * child->rot[2].y;
-        childB->pos.z = child->pos.z + lbl_8029C984 * child->rot[2].z;
-
-        candX = child->pos.x + lbl_8029C988 * child->rot[2].x;
-        candY = child->pos.y + lbl_8029C988 * child->rot[2].y;
-        candZ = child->pos.z + lbl_8029C988 * child->rot[2].z;
+        ScaleAddVec(&childB->pos, &child->rot[2], lbl_8029C984, &child->pos);
+        ScaleAddVec(&cand, &child->rot[2], lbl_8029C988, &child->pos);
     } else {
-        candX = child->pos.x;
-        candY = child->pos.y;
-        candZ = child->pos.z;
+        cand = child->pos;
     }
 
-    /* Real retail clears this "adjusted position pending" flag on all 3
-     * possible actor slots HERE (right after the childB/candidate setup
-     * above), well before the near/far height comparison below decides
-     * whether to set it again. */
+    /* Clear the "adjusted position pending" flag on all three actor slots
+     * before the near/far height comparison decides whether to set it
+     * again. */
     *(u32 *) ((u8 *) primary->extraData) &= ~0x01000000;
     {
         Actor *rec8 = *(Actor **) (rec + 8);
-        Actor *rec0xc = *(Actor **) (rec + 0xC);
+        Actor *rec0xc;
 
         if (rec8 != NULL) {
             *(u32 *) ((u8 *) rec8->extraData) &= ~0x01000000;
         }
+        rec0xc = *(Actor **) (rec + 0xC);
         if (rec0xc != NULL) {
             *(u32 *) ((u8 *) rec0xc->extraData) &= ~0x01000000;
         }
     }
 
-    nearX = candX + lbl_8029C98C * child->rot[0].x;
-    nearY = candY + lbl_8029C98C * child->rot[0].y;
-    nearZ = candZ + lbl_8029C98C * child->rot[0].z;
-
+    ScaleAddVec(&nearPos, &child->rot[0], lbl_8029C98C, &cand);
     if (rec[3] == 7 || rec[3] == 8) {
-        nearX += lbl_8029C8C0 * child->rot[2].x;
-        nearY += lbl_8029C8C0 * child->rot[2].y;
-        nearZ += lbl_8029C8C0 * child->rot[2].z;
+        ScaleAddVec(&nearPos, &child->rot[2], lbl_8029C8C0, &nearPos);
     }
+    fn_80010C58(primary, &nearPos);
 
-    {
-        Vec nearBuf;
-        nearBuf.x = nearX;
-        nearBuf.y = nearY;
-        nearBuf.z = nearZ;
-        fn_80010C58(primary, &nearBuf);
-        nearX = nearBuf.x;
-        nearY = nearBuf.y;
-        nearZ = nearBuf.z;
-    }
-
-    if (fabsf(nearY - child->pos.y) > lbl_8029C990) {
-        f32 farX, farY, farZ;
-
-        farX = candX + lbl_8029C998 * child->rot[0].x;
-        farY = candY + lbl_8029C998 * child->rot[0].y;
-        farZ = candZ + lbl_8029C998 * child->rot[0].z;
-
+    if (fabsf(nearPos.y - child->pos.y) > lbl_8029C990) {
+        ScaleAddVec(&farPos, &child->rot[0], lbl_8029C998, &cand);
         if (rec[3] == 7 || rec[3] == 8) {
-            farX += lbl_8029C8C0 * child->rot[2].x;
-            farY += lbl_8029C8C0 * child->rot[2].y;
-            farZ += lbl_8029C8C0 * child->rot[2].z;
+            /* Retail applies this offset to the near position, not the far
+             * one (a copy-paste slip in the original). */
+            ScaleAddVec(&nearPos, &child->rot[2], lbl_8029C8C0, &nearPos);
         }
+        fn_80010C58(primary, &farPos);
 
-        {
-            Vec farBuf;
-            farBuf.x = farX;
-            farBuf.y = farY;
-            farBuf.z = farZ;
-            fn_80010C58(primary, &farBuf);
-            farX = farBuf.x;
-            farY = farBuf.y;
-            farZ = farBuf.z;
-        }
+        if (fabsf(nearPos.y - child->pos.y) > fabsf(farPos.y - child->pos.y)) {
+            Actor *rec8;
+            Actor *rec0xc;
 
-        if (fabsf(nearY - child->pos.y) <= fabsf(farY - child->pos.y)) {
-            primary->pos.x = nearX;
-            primary->pos.y = nearY;
-            primary->pos.z = nearZ;
-        } else {
-            Actor *rec8 = *(Actor **) (rec + 8);
-            Actor *rec0xc = *(Actor **) (rec + 0xC);
-
-            primary->pos.x = farX;
-            primary->pos.y = farY;
-            primary->pos.z = farZ;
+            primary->pos = farPos;
 
             *(u32 *) ((u8 *) primary->extraData) |= 0x01000000;
+            rec8 = *(Actor **) (rec + 8);
             if (rec8 != NULL) {
                 *(u32 *) ((u8 *) rec8->extraData) |= 0x01000000;
             }
+            rec0xc = *(Actor **) (rec + 0xC);
             if (rec0xc != NULL) {
                 *(u32 *) ((u8 *) rec0xc->extraData) |= 0x01000000;
             }
+        } else {
+            primary->pos = nearPos;
         }
     } else {
-        primary->pos.x = nearX;
-        primary->pos.y = nearY;
-        primary->pos.z = nearZ;
+        primary->pos = nearPos;
     }
 
     primary = *(Actor **) (rec + 4);
     fn_80010C58(primary, &primary->pos);
 
-    {
-        Actor *rec8 = *(Actor **) (rec + 8);
-
-        if (rec8 != NULL) {
-            *(u32 *) &rec8->pos.x = *(u32 *) &primary->pos.x;
-            *(u32 *) &rec8->pos.y = *(u32 *) &primary->pos.y;
-            *(u32 *) &rec8->pos.z = *(u32 *) &primary->pos.z;
-            *(u32 *) &rec8->rot[0].x = *(u32 *) &primary->rot[0].x;
-            *(u32 *) &rec8->rot[0].y = *(u32 *) &primary->rot[0].y;
-            *(u32 *) &rec8->rot[0].z = *(u32 *) &primary->rot[0].z;
-            *(u32 *) &rec8->rot[1].x = *(u32 *) &primary->rot[1].x;
-            *(u32 *) &rec8->rot[1].y = *(u32 *) &primary->rot[1].y;
-            *(u32 *) &rec8->rot[1].z = *(u32 *) &primary->rot[1].z;
-            *(u32 *) &rec8->rot[2].x = *(u32 *) &primary->rot[2].x;
-            *(u32 *) &rec8->rot[2].y = *(u32 *) &primary->rot[2].y;
-            *(u32 *) &rec8->rot[2].z = *(u32 *) &primary->rot[2].z;
-        }
+    if (*(Actor **) (rec + 8) != NULL) {
+        (*(Actor **) (rec + 8))->pos = primary->pos;
+        (*(Actor **) (rec + 8))->rot[0] = primary->rot[0];
+        (*(Actor **) (rec + 8))->rot[1] = primary->rot[1];
+        (*(Actor **) (rec + 8))->rot[2] = primary->rot[2];
     }
 
-    {
-        Actor *rec0xc = *(Actor **) (rec + 0xC);
-
-        if (rec0xc != NULL) {
-            *(u32 *) &rec0xc->pos.x = *(u32 *) &primary->pos.x;
-            *(u32 *) &rec0xc->pos.y = *(u32 *) &primary->pos.y;
-            *(u32 *) &rec0xc->pos.z = *(u32 *) &primary->pos.z;
-            *(u32 *) &rec0xc->rot[0].x = *(u32 *) &primary->rot[0].x;
-            *(u32 *) &rec0xc->rot[0].y = *(u32 *) &primary->rot[0].y;
-            *(u32 *) &rec0xc->rot[0].z = *(u32 *) &primary->rot[0].z;
-            *(u32 *) &rec0xc->rot[1].x = *(u32 *) &primary->rot[1].x;
-            *(u32 *) &rec0xc->rot[1].y = *(u32 *) &primary->rot[1].y;
-            *(u32 *) &rec0xc->rot[1].z = *(u32 *) &primary->rot[1].z;
-            *(u32 *) &rec0xc->rot[2].x = *(u32 *) &primary->rot[2].x;
-            *(u32 *) &rec0xc->rot[2].y = *(u32 *) &primary->rot[2].y;
-            *(u32 *) &rec0xc->rot[2].z = *(u32 *) &primary->rot[2].z;
-        }
+    if (*(Actor **) (rec + 0xC) != NULL) {
+        (*(Actor **) (rec + 0xC))->pos = primary->pos;
+        (*(Actor **) (rec + 0xC))->rot[0] = primary->rot[0];
+        (*(Actor **) (rec + 0xC))->rot[1] = primary->rot[1];
+        (*(Actor **) (rec + 0xC))->rot[2] = primary->rot[2];
     }
 }
