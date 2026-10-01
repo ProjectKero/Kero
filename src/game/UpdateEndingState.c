@@ -14,8 +14,6 @@
 #include "game/GetEndingStateByte.h"
 extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
 extern u8 lbl_80172D20[0x338]; /* the ending screen's two variants: banner uv rects, banner sizes, and the two overlay rects */
-extern const f32 lbl_8029EB68; /* alpha below which an overlay is skipped */
-extern const f32 lbl_8029EB6C; /* alpha scale to a 0-255 colour byte */
 
 /* The ending screen's state; the blob's fields are the ones this handler reads. */
 typedef struct EndingState {
@@ -74,7 +72,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             }
         }
 
-        if (!(blob->bannerAlpha < lbl_8029EB68)) {
+        if (!(blob->bannerAlpha < 0.003921569f)) {
             u8 *entry = *(u8 **) &g_renderSlotHandleTable[4];
             ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
             s16 *size = (s16 *) ((blob->variant == 0) ? (lbl_80172D20 + 0x17c + 0x38) : (lbl_80172D20 + 0x2d8 + 0x44));
@@ -84,10 +82,10 @@ void UpdateEndingState(s32 elapsedFrames) {
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetA(1);
             DrawColoredQuadAtCorners((TexturedRect *) ((blob->variant == 0) ? (lbl_80172D20 + 0x8c + 0xe0) : (lbl_80172D20 + 0x1b8 + 0x110)), 1,
-                                     (u8) (s32) (lbl_8029EB6C * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
+                                     (u8) (s32) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
         }
 
-        if (!(blob->overlayAlpha < lbl_8029EB68)) {
+        if (!(blob->overlayAlpha < 0.003921569f)) {
             u8 *entry = *(u8 **) &g_renderSlotHandleTable[5];
             ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
 
@@ -95,7 +93,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetA(1);
             DrawColoredQuadAtCorners((TexturedRect *) (lbl_80172D20 + 0x7c), 1,
-                                     (u8) (s32) (lbl_8029EB6C * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
+                                     (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
         }
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
