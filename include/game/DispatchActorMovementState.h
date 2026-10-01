@@ -9,7 +9,7 @@
  * actor->extraData. */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 
-/* Opaque 4-byte value passed by address to fn_8012B7E4 (its 3rd arg). */
-extern f32 lbl_8029BC4C;
+/* The node-index list {0, 1} fn_8012B7E4 walks (its 3rd arg). */
+extern s16 lbl_8029BC4C[2];
 
 #endif

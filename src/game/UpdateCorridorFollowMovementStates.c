@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/EnsureProbeOffset.h"
 #include "game/ActorProbeTail.h"
+#include "game/AdvanceTrackCursor.h"
+#include "game/AlignToTrackSegment.h"
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 #include "game/FloorBoundAt.h"
@@ -88,7 +90,7 @@ extern const f32 lbl_8029CB04;
 /**
  * @note Address: 0x80020134
  * @note Size: 0x740
- * @note Match: 90.34% (fuzzy)
+ * @note Match: 90.63% (fuzzy)
  *
  * One of a cluster of near-identical per-actor "follow a corridor of
  * waypoint nodes" movement-state handlers occupying this whole
@@ -158,42 +160,10 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     {
-        u8 *track = *(u8 **) (obj + 0x110);
-        u8 *trackDesc = *(u8 **) (track + 0x78);
-        u16 cursor = *(u16 *) (track + 0x7e);
-        s32 count = *(s32 *) (trackDesc + 8);
-        u8 *nodeArr = *(u8 **) (trackDesc + 0x14);
-        s32 atEnd = 0;
-        u8 *node;
+        s32 atEnd;
+        u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
 
-        if ((s32) cursor >= count) {
-            atEnd = 1;
-            node = nodeArr + (count - 1) * 0xC;
-        } else {
-            *(u16 *) (track + 0x7e) = (u16) (cursor + 8);
-            node = nodeArr + cursor * 0xC;
-
-            if (*(s32 *) (obj + 0) & 4) {
-                if (*(f32 *) (node + 4) <= *(f32 *) (self + 0x3c)) {
-                    *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~4) | 1;
-                }
-            }
-
-            {
-                Vec delta;
-
-                SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xec));
-                if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                    *(s32 *) (obj + 0xf8) = *(s32 *) &delta.x;
-                    *(s32 *) (obj + 0xfc) = *(s32 *) &delta.y;
-                    *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
-                }
-            }
-
-            SubScaleVec((Vec *) (obj + 0xac), (Vec *) node, (Vec *) (obj + 0xec), lbl_8029CAE4 / farg0);
-        }
-
-        *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
+        *(Vec *) (self + 0x38) = *(Vec *) node;
 
         if (atEnd) {
             /* Both sub-paths below fall through into the SAME "build and
@@ -282,7 +252,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 84.12% (fuzzy)
+ * @note Match: 84.23% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -342,13 +312,14 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
             u8 *trackDesc = *(u8 **) (track + 0x78);
             u16 idx = *(u16 *) (track + 0x7e);
             u8 *node = *(u8 **) (trackDesc + 0x14) + idx * 0xC;
-            u16 bestIdx = 0xFFFF;
+            s32 bestIdx = -1;
             f32 bestDist = lbl_8029CAE0;
+            f32 y = *(f32 *) (self + 0x3c);
 
             *(s32 *) (obj + 0) &= ~0x800;
 
             for (;;) {
-                f32 bound = *(f32 *) (node + 4) - *(f32 *) (self + 0x3c);
+                f32 bound = *(f32 *) (node + 4) - y;
                 if (!(bound < lbl_8029CAD4)) {
                     break;
                 }
@@ -359,7 +330,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                 idx += 4;
                 node += 0x30;
                 if ((s32) idx >= (s32) *(u16 *) (track + 0x80)) {
-                    if ((s16) bestIdx >= 0) {
+                    if (bestIdx >= 0) {
                         idx = bestIdx;
                     }
                     break;
@@ -369,71 +340,12 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
         }
 
         {
-            u8 *track = *(u8 **) (obj + 0x110);
-            u8 *trackDesc = *(u8 **) (track + 0x78);
-            u16 cursor = *(u16 *) (track + 0x7e);
-            s32 count = *(s32 *) (trackDesc + 8);
-            u8 *arrBase = *(u8 **) (trackDesc + 0x14);
-            u8 *node;
+            s32 atEnd;
+            u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
 
-            if ((s32) cursor >= count) {
-                node = arrBase + (count - 1) * 0xC;
-            } else {
-                *(u16 *) (track + 0x7e) = (u16) (cursor + 8);
-                node = arrBase + cursor * 0xC;
+            *(Vec *) (self + 0x38) = *(Vec *) node;
 
-                if (*(s32 *) (obj + 0) & 4) {
-                    if (*(f32 *) (node + 4) <= *(f32 *) (self + 0x3c)) {
-                        *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~4) | 1;
-                    }
-                }
-
-                {
-                    Vec delta;
-
-                    SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xec));
-                    if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                        *(s32 *) (obj + 0xf8) = *(s32 *) &delta.x;
-                        *(s32 *) (obj + 0xfc) = *(s32 *) &delta.y;
-                        *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
-                    }
-                }
-
-                SubScaleVec((Vec *) (obj + 0xac), (Vec *) node, (Vec *) (obj + 0xec), lbl_8029CAE4 / farg0);
-            }
-
-            *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
-
-            {
-                u8 *track2 = *(u8 **) (obj + 0x110);
-                u8 *arr2 = *(u8 **) (track2 + 0x78);
-                u8 *arrBase2 = *(u8 **) (arr2 + 0x14);
-                u16 cursor2 = *(u16 *) (track2 + 0x7e);
-                Vec vecA; /* fn_8012B7E4's own opaque output */
-                Vec vecB; /* ComputeNormalizedDelta's own opaque output, ALSO reused as the cross-product/axis scratch below */
-                Vec delta2;
-
-                fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
-                ComputeNormalizedDelta(&vecA, &vecB, &delta2);
-
-                if (cursor2 == 0) {
-                    SubVec(&delta2, (Vec *) (arrBase2 + 0xC), (Vec *) arrBase2);
-                } else {
-                    SubVec(&delta2, (Vec *) (arrBase2 + cursor2 * 0xC), (Vec *) (arrBase2 + (cursor2 - 1) * 0xC));
-                }
-
-                if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
-                    Mtx44 axisMtx;
-                    f32 angle;
-
-                    CrossVec(&vecA, &delta2, &vecB);
-                    NormalizeVec3(&vecB);
-
-                    angle = GetReflectionAngle(DotVec(&vecA, &delta2));
-                    AxisAngleToMtx44(axisMtx, &vecB, angle);
-                    TransformAndNormalizeVectors(axisMtx, self + 0x44, self + 0x44, 3);
-                }
-            }
+            AlignActorToTrackSegment((Actor *) arg0, obj);
         }
 
         if (*(u32 *) (obj + 0xB8) >= 0x580U) {
