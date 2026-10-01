@@ -111,6 +111,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
 #include "game/PsVec.h"
+#include "game/FastSqrt.h"
 
 
 
@@ -496,28 +497,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                  * value is actually passed as a call argument - this
                  * store is a genuine side effect the caller relies on
                  * elsewhere, not dead code. */
-                {
-                    register f32 ps_scale, ps_a, ps_b;
-                    register const f32 *pC8C8 = &lbl_8029C8C8;
-                    register f32 *pF2F4 = (f32 *) ((u8 *) arg0 + 0x2F4);
-                    register f32 *pPair1 = (f32 *) ((u8 *) arg0 + 0x2E8);
-                    register f32 *pPair2 = (f32 *) ((u8 *) arg0 + 0x2F0);
-                    register f32 *pOut1 = (f32 *) ((u8 *) arg0 + 0x330);
-                    register f32 *pOut2 = (f32 *) ((u8 *) arg0 + 0x338);
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        lfs      ps_scale, 0(pC8C8)
-                        lfs      ps_a, 0(pF2F4)
-                        fmuls    ps_scale, ps_scale, ps_a
-                        psq_l    ps_a, 0(pPair1), 0, 0
-                        psq_l    ps_b, 0(pPair2), 1, 0
-                        ps_muls0 ps_a, ps_a, ps_scale
-                        ps_muls0 ps_b, ps_b, ps_scale
-                        psq_st   ps_a, 0(pOut1), 0, 0
-                        psq_st   ps_b, 0(pOut2), 1, 0
-                    }
-#endif // clang-format on
-                }
+                ScaleVec((Vec *) ((u8 *) arg0 + 0x330), (Vec *) ((u8 *) arg0 + 0x2E8), lbl_8029C8C8 * M2C_FIELD(arg0, f32 *, 0x2F4));
                 {
                     void *newActor = ActivateSceneView(scene, 0);
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
@@ -572,33 +552,9 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                                 gate = lbl_8029C900 * ((cosVal * (dist * sinVal)) - (cosVal * (dz * cosVal)));
 
                                 if (gate > lbl_8029C8D8) {
-                                    register f32 ps_dz, ps_coef, ps_inv, ps_tmp;
-                                    register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-                                    register f32 num = (9.81f * M2C_FIELD(arg0, f32 *, 0x310));
-                                    register f32 divVal = num / gate;
-                                    register f32 dz2;
+                                    f32 num = (9.81f * M2C_FIELD(arg0, f32 *, 0x310));
+                                    f32 dz2 = dist * FastSqrt(num / gate);
 
-#ifdef __MWERKS__ // clang-format off
-                                    ASM {
-                                        psq_l    ps_coef, 0(pNRCoef), 0, 0
-                                        ps_rsqrte ps_inv, divVal
-                                        fmuls    ps_tmp, ps_inv, ps_inv
-                                        ps_muls1 ps_inv, ps_inv, ps_coef
-                                        fnmsubs  ps_tmp, ps_tmp, divVal, ps_coef
-                                        fmuls    ps_inv, ps_tmp, ps_inv
-                                        fmuls    ps_tmp, ps_inv, ps_inv
-                                        ps_muls1 ps_inv, ps_inv, ps_coef
-                                        fnmsubs  ps_tmp, ps_tmp, divVal, ps_coef
-                                        fmuls    ps_inv, ps_tmp, ps_inv
-                                        fmuls    ps_tmp, ps_inv, ps_inv
-                                        ps_muls1 ps_inv, ps_inv, ps_coef
-                                        fnmsubs  ps_tmp, ps_tmp, divVal, ps_coef
-                                        fmuls    ps_tmp, ps_tmp, ps_inv
-                                        fmuls    ps_tmp, ps_tmp, divVal
-                                        fmuls    ps_dz, dist, ps_tmp
-                                        fmr      dz2, ps_dz
-                                    }
-#endif // clang-format on
                                     M2C_FIELD(arg0, f32 *, 0x300) = dz2;
 
                                     if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
