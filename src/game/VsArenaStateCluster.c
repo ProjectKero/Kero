@@ -203,7 +203,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 83.79% (fuzzy)
+ * @note Match: 84.28% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a
@@ -884,11 +884,21 @@ loop_316:
                             u8 removedItem = state->pickedItems[playerIndex][removeIdx];
                             state->pickedCount[playerIndex] -= 1;
                             for (slotIndex = removeIdx; slotIndex < (s32) state->pickedCount[playerIndex]; slotIndex++) {
+                                f32 slideX;
+                                f32 slideY;
+
                                 state->pickedItems[playerIndex][slotIndex] = state->pickedItems[playerIndex][slotIndex + 1];
-                                state->widgets[89 + playerIndex * 5 + slotIndex].target = state->widgets[89 + playerIndex * 5 + slotIndex + 1].current;
-                                state->widgets[89 + playerIndex * 5 + slotIndex].current = state->widgets[89 + playerIndex * 5 + slotIndex].current;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].target = state->widgets[177 + playerIndex * 5 + slotIndex + 1].current;
-                                state->widgets[177 + playerIndex * 5 + slotIndex].current = state->widgets[177 + playerIndex * 5 + slotIndex].current;
+                                /* The item starts at the next slot's position and slides back to its own. */
+                                slideX = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x48 + slotIndex * 4);
+                                state->widgets[89 + playerIndex * 5 + slotIndex].target = slideX;
+                                state->widgets[89 + playerIndex * 5 + slotIndex].current = slideX;
+                                slideY = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x4A + slotIndex * 4);
+                                state->widgets[177 + playerIndex * 5 + slotIndex].target = slideY;
+                                state->widgets[177 + playerIndex * 5 + slotIndex].current = slideY;
+                                state->widgets[89 + playerIndex * 5 + slotIndex].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + slotIndex * 4);
+                                state->widgets[89 + playerIndex * 5 + slotIndex].rate = 0.3f;
+                                state->widgets[177 + playerIndex * 5 + slotIndex].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + slotIndex * 4);
+                                state->widgets[177 + playerIndex * 5 + slotIndex].rate = 0.3f;
                             }
                             state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = removedItem;
                             if (state->stockedItemCounts[removedItem] == 0) {
@@ -906,6 +916,11 @@ loop_316:
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeY;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeY;
                             }
+                            /* Either way the removed item then slides into the first free picked slot. */
+                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCount[playerIndex] * 4);
+                            state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
+                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCount[playerIndex] * 4);
+                            state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].rate = 0.3f;
                             state->stockedItemCounts[removedItem] += 1;
                             if (state->pickedCount[playerIndex] == 0) {
                                 state->readySubState[playerIndex] = 0;
