@@ -72,7 +72,9 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
                 vecC[1] = *(f32 *) (st + 0x34);
                 vecC[2] = *(f32 *) (st + 0x38);
 
-                fn_800B32D0(hitNode, actor, st + 0x30, st + 0x24, *(f32 *) (obj + 0x80), vecC[2], vecC[0]);
+                if (fn_800B32D0(hitNode, actor, st + 0x30, st + 0x24, *(f32 *) (obj + 0x80), vecC[2], vecC[0]) != 0) {
+                    SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x24), (Vec *) (obj + 0x104));
+                }
             }
 
             fn_800224DC(actor, 0x17);

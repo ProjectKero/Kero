@@ -500,7 +500,9 @@ collision_tail:
                         AddVec(&sp24Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         AddVec(&sp30Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                        fn_800B32D0(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80), sp30Vec.z, sp30Vec.x);
+                        if (fn_800B32D0(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80), sp30Vec.z, sp30Vec.x) != 0) {
+                            SubVec((Vec *) (self + 0x38), &sp24Vec, (Vec *) (obj + 0x104));
+                        }
                     }
                 }
             }
@@ -1097,7 +1099,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                             AddVec(&sp64Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                             AddVec(&sp58Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
                             if (fn_800B32D0(hitNode, arg0, &sp58Vec, &sp64Vec, *(f32 *) (obj + 0x80), sp58Vec.z, sp58Vec.x) != 0) {
-                                SubVec((Vec *) (self + 0x38), &sp58Vec, (Vec *) (obj + 0x104));
+                                SubVec((Vec *) (self + 0x38), &sp64Vec, (Vec *) (obj + 0x104));
                             }
                         }
                         fn_800224DC(arg0, 0x17); return 0.0f;
