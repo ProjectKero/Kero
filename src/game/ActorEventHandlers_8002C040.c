@@ -3249,7 +3249,7 @@ void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002E9E8
  * @note Size: 0x74
- * @note Match: 62.93% (fuzzy)
+ * @note Match: 77.07% (fuzzy)
  *
  * Forwards g_renderSlotHandleTable[stack[-4]-1] (or 0 if stack[-4]<0),
  * g_renderSlotHandleTable[stack[-3]-1], g_renderSlotHandleTable[stack[-2]-1], and stack[-1]
@@ -3264,7 +3264,7 @@ void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 a = (argStack[-4] < 0) ? 0 : g_renderSlotHandleTable[argStack[-4] - 1];
+    s32 a = (argStack[-4] >= 0) ? g_renderSlotHandleTable[argStack[-4] - 1] : 0;
 
     fn_8004F478(a, g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
@@ -3272,7 +3272,7 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
 /**
  * @note Address: 0x8002EA5C
  * @note Size: 0x74
- * @note Match: 62.93% (fuzzy)
+ * @note Match: 77.07% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, same target
  * fn_8004F478 - a different g_actorEventOpcodeTable slot with the
@@ -3281,7 +3281,7 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
  */
 void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 a = (argStack[-4] < 0) ? 0 : g_renderSlotHandleTable[argStack[-4] - 1];
+    s32 a = (argStack[-4] >= 0) ? g_renderSlotHandleTable[argStack[-4] - 1] : 0;
 
     fn_8004F478(a, g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
