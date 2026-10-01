@@ -2168,7 +2168,7 @@ game/TestAabbAgainstFrustum.c:
 	.text       start:0x800B5FF0 end:0x800B60C8
 
 game/TestNodeCollisionCluster.c:
-	.text       start:0x800B66E0 end:0x800B7328
+	.text       start:0x800B66E0 end:0x800B76C8
 
 game/TestPointInsideConvexFaceRegion.c:
 	.text       start:0x800B76C8 end:0x800B7810

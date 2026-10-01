@@ -59,6 +59,7 @@ extern const f32 kSegmentIntersectEpsilon;
 extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectOne;
 extern const f32 lbl_8029ED5C;
+extern const f32 kCollisionQueryPad; /* how far past an actor's box the collision tree is queried */
 extern const f32 lbl_8029EEB0;
 extern const f32 lbl_8029EED0;
 extern const f32 lbl_8029EEE8;

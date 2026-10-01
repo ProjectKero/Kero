@@ -71,7 +71,7 @@ extern const f32 lbl_8029CB30;
 #include "game/fn_8003E3D4.h"
 #include "game/fn_80050470.h"
 #include "game/fn_800B32D0.h"
-#include "game/fn_800B7328.h"
+#include "game/FindNodeHitBySweep.h"
 #include "game/fn_800224DC.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/RefreshCourseBasis.h"
@@ -367,7 +367,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             vecB[1] = *(f32 *) (st + 0x20);
             vecB[2] = *(f32 *) (st + 0x24);
 
-            if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
+            if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                 u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
                 switch (kind) {

@@ -23,7 +23,7 @@
 #include "game/fn_8004F884.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
-#include "game/fn_800B7328.h"
+#include "game/FindNodeHitBySweep.h"
 #include "game/fn_800128F8.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/GroundHeightAbove.h"
@@ -114,7 +114,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8004F7E4.h"
 #include "game/fn_8004F8B4.h"
-#include "game/fn_800B7328.h"
+#include "game/FindNodeHitBySweep.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
@@ -138,7 +138,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
-#include "game/fn_800B7328.h"
+#include "game/FindNodeHitBySweep.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_8003E43C.h"
 #include "game/TestPointVsCollisionNode.h"
@@ -190,7 +190,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * look for a nearby ledge and, if close enough, spawns its own trail
  * marker directly. Both marker-spawn paths converge on the same
  * `+0x114`-keyed event-dispatch switch, then the same
- * BuildNodeLocalToWorldMtx/RotatePoint + fn_800B7328/fn_800B32D0
+ * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/fn_800B32D0
  * collision-probe tail already established in game/UpdateCorridorFollowMovementState.c (this
  * function keeps its own independent copy of that tail rather than
  * sharing one - see [[kero_branch_duplication_pattern]]). Finally lazily
@@ -424,7 +424,7 @@ collision_tail:
             AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
             AddVec(&sp1CVec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-            if (fn_800B7328(arg0, &sp8Vec, &sp1CVec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
+            if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &sp8Vec, &sp1CVec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                 void *hit = *(void **) &sp8Vec;
                 u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -515,7 +515,7 @@ collision_tail:
  * node or by re-querying FindNearestNodeAndCacheResult) via CrossVec.
  * At `+0xB8` >= 0x443 it also
  * clamps `+0x3c` to the corridor node's own Y and runs the same
- * BuildNodeLocalToWorldMtx/RotatePoint + fn_800B7328 collision-probe
+ * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep collision-probe
  * dance as game/UpdateGroundLedgeProbeMovementState.c's own tail (kept as an independent copy,
  * per this cluster's established branch-duplication pattern) before
  * finally dispatching a `+0x114`-state-keyed marker/sound event and a
@@ -599,7 +599,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                     AddVec(&sp18Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                    if (fn_800B7328(arg0, &sp8Vec, &sp18Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
+                    if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &sp8Vec, &sp18Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                         void *hit = *(void **) &sp8Vec;
                         u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -852,7 +852,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
  * marker exceeds a threshold, dispatches on fn_80011BA8's own result,
  * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
- * fn_800B7328/fn_800B32D0 collision-probe dance as this cluster's other
+ * FindNodeHitBySweep/fn_800B32D0 collision-probe dance as this cluster's other
  * members (independent copy, per the established branch-duplication
  * pattern) before falling back to a `GetIndexedElement` search
  * over nearby track nodes (via TestPointVsCollisionNode then
@@ -1036,7 +1036,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                 AddVec(&sp40Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 AddVec(&spCVec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                if (fn_800B7328(arg0, &spCVec, &spCVec, &sp40Vec, *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &spCVec, &spCVec, &sp40Vec, *(f32 *) (obj + 0x80)) != 0) {
                     void *hit = *(void **) &spCVec;
                     u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -1388,7 +1388,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 AddVec(&sp48Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                if (fn_800B7328(arg0, &sp8Vec, &sp48Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep((CollisionNode *) arg0, (CollisionNode **) &sp8Vec, &sp48Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                     void *hit = *(void **) &sp8Vec;
                     u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 

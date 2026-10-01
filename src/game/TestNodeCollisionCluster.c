@@ -15,6 +15,10 @@
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/PlaneOutcode.h"
+#include "game/FindNodeHitBySweep.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/SweepQueryContext.h"
+#include "game/TestSweepVsStaticMeshEntry.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -589,4 +593,126 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     }
 
     return result;
+}
+
+/**
+ * @note Address: 0x800B7328
+ * @note Size: 0x3A0
+ * @note Match: 94.94% (fuzzy)
+ *
+ * Whether a sweep from `from` to `to`, `radius` thick, touches any node near
+ * `self`. The nodes whose bounds overlap `self`'s own box (padded by
+ * kCollisionQueryPad, mask 4) are walked, `self` skipped, and each tested by what
+ * it is: a render slot with static mesh records against the mesh
+ * (TestSweepVsStaticMeshEntry); a face node, or a node with face meshes
+ * flagged 0x20, against its faces (TestSegmentVsFaceNode); otherwise by its
+ * shape kind - a box (the points taken into its frame must be within
+ * `radius` of its extents), a sphere (the node's distance from `to`
+ * within its scaled shape radius plus `radius`) or a capsule
+ * (TestSegmentVsCapsuleNode). The first node touched goes to `hitNode`.
+ *
+ * NonMatching: register numbering (retail keeps self, hitNode, from and to in
+ * r25-r28 in that order).
+ */
+s32 FindNodeHitBySweep(CollisionNode *self, CollisionNode **hitNode, Vec *from, Vec *to, f32 radius) {
+    SweepQueryContext sweep;
+    Mtx44 mtx;
+    f32 boxMax[3];
+    f32 boxMin[3];
+    CollisionNode *node;
+    ShapeRecord *mesh;
+
+    boxMin[0] = self->pos.x + self->extentMin.x - kCollisionQueryPad;
+    boxMin[1] = self->pos.y + self->extentMin.y - kCollisionQueryPad;
+    boxMin[2] = self->pos.z + self->extentMin.z - kCollisionQueryPad;
+    boxMax[0] = self->pos.x + self->extentMax.x + kCollisionQueryPad;
+    boxMax[1] = self->pos.y + self->extentMax.y + kCollisionQueryPad;
+    boxMax[2] = self->pos.z + self->extentMax.z + kCollisionQueryPad;
+
+    node = QueryCollisionTreeRange(g_scene->poolNodeListHead, boxMin, boxMax, 4);
+    if (node == NULL) {
+        return 0;
+    }
+
+    sweep.self = self;
+    sweep.threshold = radius;
+    sweep.srcPoints[0] = *from;
+    sweep.srcPoints[1] = *to;
+    sweep.winnerNode = NULL;
+    sweep.bestFraction = lbl_8029ED5C;
+    SubVec(&sweep.delta0, to, from);
+
+    for (; node != NULL; node = node->resultNext) {
+        if (node == self) {
+            continue;
+        }
+        if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
+            if (TestSweepVsStaticMeshEntry(&sweep, node, ((RenderSlotExtraData *) node->extraData)->link)) {
+                *hitNode = node;
+                return 1;
+            }
+            continue;
+        }
+        if (node->flags & COLLISION_NODE_FLAG_TABLE_ENTRY) {
+            continue;
+        }
+        if (node->flags & COLLISION_NODE_FLAG_FACE) {
+            if (TestSegmentVsFaceNode(&sweep, node, NULL)) {
+                *hitNode = node;
+                return 1;
+            }
+            continue;
+        }
+        mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
+        if (mesh != NULL) {
+            do {
+                if ((mesh->flags & 0x20) && TestSegmentVsFaceNode(&sweep, node, mesh)) {
+                    *hitNode = node;
+                    return 1;
+                }
+                mesh = mesh->faceMesh.next;
+            } while (mesh != NULL);
+            continue;
+        }
+        switch (node->flags & COLLISION_NODE_FLAG_SHAPE_KIND_MASK) {
+        case 0:
+        case 1: {
+            BOOL inside;
+
+            BuildNodeWorldToLocalMtx(mtx, node);
+            TransformPoints(mtx, sweep.transformedPoints, sweep.srcPoints, 2);
+            if (sweep.transformedPoints[1].x + sweep.threshold < node->extentMin.x
+                || sweep.transformedPoints[1].x - sweep.threshold > node->extentMax.x
+                || sweep.transformedPoints[1].y + sweep.threshold < node->extentMin.y
+                || sweep.transformedPoints[1].y - sweep.threshold > node->extentMax.y
+                || sweep.transformedPoints[1].z + sweep.threshold < node->extentMin.z
+                || sweep.transformedPoints[1].z - sweep.threshold > node->extentMax.z) {
+                inside = FALSE;
+            } else {
+                inside = TRUE;
+            }
+            if (inside) {
+                *hitNode = node;
+                return 1;
+            }
+            break;
+        }
+        case 3:
+            if (TestSegmentVsCapsuleNode(&sweep, node)) {
+                *hitNode = node;
+                return 1;
+            }
+            break;
+        case 2: {
+            f32 reach = g_scene->shapeTable->entries[node->shapeIndex].shape->radius * node->scale.x + sweep.threshold;
+
+            if (SquareDistVec(&node->pos, &sweep.srcPoints[1]) < reach * reach) {
+                *hitNode = node;
+                return 1;
+            }
+            break;
+        }
+        }
+    }
+    return 0;
 }

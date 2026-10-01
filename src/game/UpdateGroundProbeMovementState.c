@@ -18,7 +18,7 @@
 #include "game/QueryCollisionTreeRange.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
-#include "game/fn_800B7328.h"
+#include "game/FindNodeHitBySweep.h"
 #include "game/OctreeCollision.h"
 #include "game/fn_800224DC.h"
 #include "game/StartSceneViewFollow.h"

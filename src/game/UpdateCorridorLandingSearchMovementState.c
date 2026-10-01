@@ -15,7 +15,7 @@
 #include "game/fn_800224DC.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8003E43C.h"
-#include "game/fn_800B7328.h"
+#include "game/FindNodeHitBySweep.h"
 #include "game/UpdateCorridorLandingSearchMovementState.h"
 
 
@@ -27,7 +27,7 @@
  * The movement state that walks the corridor towards its last node while
  * looking for a surface to land on. Each frame it steps the track cursor
  * (the shared helper), moves the actor onto the node and sweeps the probe box
- * (fn_800B7328); a hit on a steppable node ends the state with event 0x17.
+ * (FindNodeHitBySweep); a hit on a steppable node ends the state with event 0x17.
  * Without a hit it looks ahead along the next eight track nodes for a node
  * whose box contains the point (TestPointVsCollisionNode). Finding one, it
  * checks the vertical probe on the node the cursor will reach next: when
@@ -58,15 +58,15 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
     {
         Vec sp3C;
         Vec sp30;
-        void *swept;
+        CollisionNode *swept;
 
         AddVec(&sp30, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
         AddVec(&sp3C, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-        if (fn_800B7328(arg0, &swept, &sp3C, &sp30, *(f32 *) (obj + 0x80)) != 0) {
+        if (FindNodeHitBySweep((CollisionNode *) arg0, &swept, &sp3C, &sp30, *(f32 *) (obj + 0x80)) != 0) {
             switch (*(u8 *) ((u8 *) swept + 0x16)) {
             case 12: {
-                s32 r = fn_8003E43C(swept, self, &pos);
+                s32 r = fn_8003E43C((Actor *) swept, self, &pos);
                 u8 sub = *(u8 *) ((u8 *) swept + 0x17);
 
                 if ((sub == 2 || sub == 0x13) && r == 2) {

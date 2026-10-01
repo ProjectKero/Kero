@@ -7,6 +7,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
+#include "game/TestSweepVsStaticMeshEntry.h"
 
 extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
  * type confirmed via game/BlendVertexSkinningWeights.c's own decompilation. */
@@ -46,8 +47,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  * reaching an exact match - a real, not-yet-closed residual, not
  * confirmed unfixable given the run length.
  */
-s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
-    SweepQueryContext *ctx = (SweepQueryContext *) a;
+s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, CollisionNode *b, ParsedBlobHeader *entry) {
     u8 *e = (u8 *) entry;
     AlignedMtx44 mtx;
     f32 bounds[6];
@@ -85,7 +85,7 @@ s32 TestSweepVsStaticMeshEntry(void *a, void *b, void *entry) {
                     !((y + m) < bounds[1]) && !((y - m) > bounds[4]) &&
                     !((z + m) < bounds[2]) && !((z - m) > bounds[5])) {
                     for (j = 0; j < *(u16 *) (self + 4); j++) {
-                        if (TestSweepVsFaceWithComputedNormal(a, cur, arrBase) != 0) {
+                        if (TestSweepVsFaceWithComputedNormal(ctx, cur, arrBase) != 0) {
                             return 1;
                         }
                         cur = &cur[cur[0] + 1];

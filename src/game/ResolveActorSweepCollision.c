@@ -16,7 +16,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
-extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 
 /* This cluster's real paired-single delta idiom (same family as
  * game/OpDispatchLevelDataField.c's own ComputeVec4Delta): the x/y
@@ -46,7 +45,7 @@ extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real va
  * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
  * @0x38/0x3c/0x40 expanded by its own per-axis extents @0x20/0x24/0x28
- * (min) and @0x2c/0x30/0x34 (max), padded outward by `lbl_8029ED88`,
+ * (min) and @0x2c/0x30/0x34 (max), padded outward by `kCollisionQueryPad`,
  * mask 4), then walks the returned node list against a single shared
  * "sweep" record (local, referenced below by offset from its own base)
  * REPEATEDLY - confirmed via ground-truth disasm to be a real do/while
@@ -152,12 +151,12 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
     f32 *contact;
     u32 skipMask;
 
-    qMin[0] = selfRec->pos.x + selfRec->extentMin.x - lbl_8029ED88;
-    qMin[1] = selfRec->pos.y + selfRec->extentMin.y - lbl_8029ED88;
-    qMin[2] = selfRec->pos.z + selfRec->extentMin.z - lbl_8029ED88;
-    qMax[0] = selfRec->pos.x + selfRec->extentMax.x + lbl_8029ED88;
-    qMax[1] = selfRec->pos.y + selfRec->extentMax.y + lbl_8029ED88;
-    qMax[2] = selfRec->pos.z + selfRec->extentMax.z + lbl_8029ED88;
+    qMin[0] = selfRec->pos.x + selfRec->extentMin.x - kCollisionQueryPad;
+    qMin[1] = selfRec->pos.y + selfRec->extentMin.y - kCollisionQueryPad;
+    qMin[2] = selfRec->pos.z + selfRec->extentMin.z - kCollisionQueryPad;
+    qMax[0] = selfRec->pos.x + selfRec->extentMax.x + kCollisionQueryPad;
+    qMax[1] = selfRec->pos.y + selfRec->extentMax.y + kCollisionQueryPad;
+    qMax[2] = selfRec->pos.z + selfRec->extentMax.z + kCollisionQueryPad;
 
     head = QueryCollisionTreeRange(g_scene->poolNodeListHead, qMin, qMax, 4);
     if (head == NULL) {

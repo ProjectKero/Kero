@@ -10,10 +10,10 @@
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800B32D0.h"
-#include "game/fn_800B7328.h"
+#include "game/FindNodeHitBySweep.h"
 
 /* The shared end of the corridor movement states: sweeps the actor's probe
- * box against the world (fn_800B7328); when it hits a track node that is
+ * box against the world (FindNodeHitBySweep); when it hits a track node that is
  * not excluded, the node becomes the record's contact node (obj+4), the
  * box is swept once more (fn_800B32D0) and the actor gets event 0x17.
  * MWCC only inlines a function this large when the including file raises
@@ -32,7 +32,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
     vecB[1] = *(f32 *) (st + 0x1c);
     vecB[2] = *(f32 *) (st + 0x20);
 
-    if (fn_800B7328(actor, st + 0x8, st + 0x18, st + 0xc, *(f32 *) (obj + 0x80)) != 0) {
+    if (FindNodeHitBySweep((CollisionNode *) actor, (CollisionNode **) (st + 0x8), (Vec *) (st + 0x18), (Vec *) (st + 0xc), *(f32 *) (obj + 0x80)) != 0) {
         u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
         switch (kind) {
