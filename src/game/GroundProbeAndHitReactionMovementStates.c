@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/EnsureProbeOffset.h"
 #include "game/fn_800AFFB4.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
@@ -30,6 +31,7 @@
 #include "game/UpdateCorridorGroundNormalMovementState.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
+#include "game/ActorGroundFrame.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/UpdateCorridorFallbackSearchMovementState.h"
 #include "game/ComputeNormalizedDelta.h"
@@ -448,21 +450,7 @@ collision_tail:
      * shared - see [[kero_branch_duplication_pattern]]). */
     {
         s32 flags = *(s32 *) (obj + 0);
-        if (!(flags & 0x2000)) {
-            *(s32 *) (obj + 0) = flags | 0x2000;
-
-            {
-                void *P = *(void **) (obj + 0xD0);
-                void *Q = *(void **) ((u8 *) P + 4);
-                u8 *p = *(u8 **) Q;
-                MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-            }
-            {
-                Mtx44 mtx;
-                BuildNodeLocalToWorldMtx(mtx, arg0);
-                RotatePoint(obj + 0x104, obj + 0x104, mtx);
-            }
-        }
+        EnsureProbeOffset((Actor *) arg0, obj);
 
         {
             Vec sp8Vec, sp1CVec;
@@ -503,21 +491,7 @@ collision_tail:
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
-                        if (!(flags2 & 0x2000)) {
-                            *(s32 *) (obj + 0) = flags2 | 0x2000;
-
-                            {
-                                void *P = *(void **) (obj + 0xD0);
-                                void *Q = *(void **) ((u8 *) P + 4);
-                                u8 *p = *(u8 **) Q;
-                                MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                            }
-                            {
-                                Mtx44 mtx2;
-                                BuildNodeLocalToWorldMtx(mtx2, arg0);
-                                RotatePoint(obj + 0x104, obj + 0x104, mtx2);
-                            }
-                        }
+                        EnsureProbeOffset((Actor *) arg0, obj);
                     }
 
                     {
@@ -645,21 +619,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
                 {
                     s32 flags2 = *(s32 *) (obj + 0);
-                    if (!(flags2 & 0x2000)) {
-                        *(s32 *) (obj + 0) = flags2 | 0x2000;
-
-                        {
-                            void *P = *(void **) (obj + 0xD0);
-                            void *Q = *(void **) ((u8 *) P + 4);
-                            u8 *p = *(u8 **) Q;
-                            MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                        }
-                        {
-                            Mtx44 mtx;
-                            BuildNodeLocalToWorldMtx(mtx, arg0);
-                            RotatePoint(obj + 0x104, obj + 0x104, mtx);
-                        }
-                    }
+                    EnsureProbeOffset((Actor *) arg0, obj);
                 }
 
                 {
@@ -702,21 +662,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
                             {
                                 s32 flags2 = *(s32 *) (obj + 0);
-                                if (!(flags2 & 0x2000)) {
-                                    *(s32 *) (obj + 0) = flags2 | 0x2000;
-
-                                    {
-                                        void *P = *(void **) (obj + 0xD0);
-                                        void *Q = *(void **) ((u8 *) P + 4);
-                                        u8 *p = *(u8 **) Q;
-                                        MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                                    }
-                                    {
-                                        Mtx44 mtx2;
-                                        BuildNodeLocalToWorldMtx(mtx2, arg0);
-                                        RotatePoint(obj + 0x104, obj + 0x104, mtx2);
-                                    }
-                                }
+                                EnsureProbeOffset((Actor *) arg0, obj);
                             }
 
                             /* Y-band check: (obj->0x108 + node.y) must land
@@ -760,29 +706,10 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             if (cached == NULL) {
                 void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (found != NULL) {
-                    CrossVec((Vec *) found, (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
-                    if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                        CrossVec((Vec *) found, (Vec *) (self + 0x50), (Vec *) (self + 0x44));
-                        NormalizeVec3(self + 0x44);
-                    }
-                    CrossVec((Vec *) (self + 0x44), (Vec *) found, (Vec *) (self + 0x5C));
-                    NormalizeVec3(self + 0x5C);
-                    *(s32 *) (self + 0x50) = *(s32 *) found;
-                    *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) found + 4);
-                    *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) found + 8);
+                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
                 }
             } else {
-                *(s32 *) (self + 0x50) = *(s32 *) ((u8 *) cached + 0x50);
-                *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) cached + 0x54);
-                *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) cached + 0x58);
-
-                CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
-                if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                    CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x50), (Vec *) (self + 0x44));
-                    NormalizeVec3(self + 0x44);
-                }
-                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
-                NormalizeVec3(self + 0x5C);
+                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
             }
         }
 
@@ -835,29 +762,10 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             if (cached == NULL) {
                 void *found = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (found != NULL) {
-                    CrossVec((Vec *) found, (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
-                    if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                        CrossVec((Vec *) found, (Vec *) (self + 0x50), (Vec *) (self + 0x44));
-                        NormalizeVec3(self + 0x44);
-                    }
-                    CrossVec((Vec *) (self + 0x44), (Vec *) found, (Vec *) (self + 0x5C));
-                    NormalizeVec3(self + 0x5C);
-                    *(s32 *) (self + 0x50) = *(s32 *) found;
-                    *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) found + 4);
-                    *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) found + 8);
+                    SeatActorOnGroundNode((Actor *) arg0, (Vec *) found);
                 }
             } else {
-                *(s32 *) (self + 0x50) = *(s32 *) ((u8 *) cached + 0x50);
-                *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) cached + 0x54);
-                *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) cached + 0x58);
-
-                CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
-                if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                    CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x50), (Vec *) (self + 0x44));
-                    NormalizeVec3(self + 0x44);
-                }
-                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
-                NormalizeVec3(self + 0x5C);
+                SeatActorOnCachedGround((Actor *) arg0, (Actor *) cached);
             }
         }
 
@@ -1018,8 +926,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
     u8 *obj = (u8 *) arg1;
     s32 atEnd = 0;
     u8 *node;
-    s32 sp64, sp6C;
-    f32 sp68;
+    Vec sp64;
 
     *(s32 *) (obj + 0x1C) = 0;
     *(s32 *) (obj + 8) = 0;
@@ -1058,16 +965,12 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         }
     }
 
-    sp64 = *(s32 *) (node + 0);
-    sp68 = *(f32 *) (node + 4);
-    sp6C = *(s32 *) (node + 8);
+    sp64 = *(Vec *) node;
 
     if (atEnd) {
         f32 dot;
 
-        *(s32 *) (self + 0x38) = sp64;
-        *(f32 *) (self + 0x3C) = sp68;
-        *(s32 *) (self + 0x40) = sp6C;
+        *(Vec *) (self + 0x38) = sp64;
 
         dot = DotVec(&g_unitAxes[1], (Vec *) (self + 0x5C));
         if (dot > lbl_8029CB1C) {
@@ -1101,9 +1004,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         }
     }
 
-    *(s32 *) (self + 0x38) = sp64;
-    *(f32 *) (self + 0x3C) = sp68;
-    *(s32 *) (self + 0x40) = sp6C;
+    *(Vec *) (self + 0x38) = sp64;
 
     {
         Vec sp170; /* fn_8012B7E4's own out-record; reused below as the tangent-rotate's own dst and then as AxisAngleToMtx44's own axis-angle input - genuinely one persistent buffer in retail, not 3 separate locals */
@@ -1146,20 +1047,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
             {
                 s32 flags2 = *(s32 *) (obj + 0);
-                if (!(flags2 & 0x2000)) {
-                    *(s32 *) (obj + 0) = flags2 | 0x2000;
-                    {
-                        void *P = *(void **) (obj + 0xD0);
-                        void *Q = *(void **) ((u8 *) P + 4);
-                        u8 *p = *(u8 **) Q;
-                        MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                    }
-                    {
-                        Mtx44 mtx;
-                        BuildNodeLocalToWorldMtx(mtx, arg0);
-                        RotatePoint(obj + 0x104, obj + 0x104, mtx);
-                    }
-                }
+                EnsureProbeOffset((Actor *) arg0, obj);
             }
             {
                 Vec spCVec, sp40Vec;
@@ -1201,20 +1089,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                         {
                             s32 flags2 = *(s32 *) (obj + 0);
-                            if (!(flags2 & 0x2000)) {
-                                *(s32 *) (obj + 0) = flags2 | 0x2000;
-                                {
-                                    void *P = *(void **) (obj + 0xD0);
-                                    void *Q = *(void **) ((u8 *) P + 4);
-                                    u8 *p = *(u8 **) Q;
-                                    MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                                }
-                                {
-                                    Mtx44 mtx2;
-                                    BuildNodeLocalToWorldMtx(mtx2, arg0);
-                                    RotatePoint(obj + 0x104, obj + 0x104, mtx2);
-                                }
-                            }
+                            EnsureProbeOffset((Actor *) arg0, obj);
                         }
                         {
                             Vec sp58Vec, sp64Vec;
@@ -1248,20 +1123,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
-                        if (!(flags2 & 0x2000)) {
-                            *(s32 *) (obj + 0) = flags2 | 0x2000;
-                            {
-                                void *P = *(void **) (obj + 0xD0);
-                                void *Q = *(void **) ((u8 *) P + 4);
-                                u8 *p = *(u8 **) Q;
-                                MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                            }
-                            {
-                                Mtx44 mtx3;
-                                BuildNodeLocalToWorldMtx(mtx3, arg0);
-                                RotatePoint(obj + 0x104, obj + 0x104, mtx3);
-                            }
-                        }
+                        EnsureProbeOffset((Actor *) arg0, obj);
                     }
                     {
                         Vec sp28Vec;
@@ -1301,20 +1163,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
-                        if (!(flags2 & 0x2000)) {
-                            *(s32 *) (obj + 0) = flags2 | 0x2000;
-                            {
-                                void *P = *(void **) (obj + 0xD0);
-                                void *Q = *(void **) ((u8 *) P + 4);
-                                u8 *p = *(u8 **) Q;
-                                MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                            }
-                            {
-                                Mtx44 mtx4;
-                                BuildNodeLocalToWorldMtx(mtx4, arg0);
-                                RotatePoint(obj + 0x104, obj + 0x104, mtx4);
-                            }
-                        }
+                        EnsureProbeOffset((Actor *) arg0, obj);
                     }
 
                     {
@@ -1387,52 +1236,39 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 }
 
                 if (r >= 1 && r < 4) {
-                    u8 st[0x30]; /* fn_800AFFB4's own caller-owned out-record - see game/UpdateCorridorFollowMovementState.c's own doc comment for this aliasing convention */
-                    /* FLAGGED, NOT RESOLVED: fn_800AFFB4's own real
-                     * canonical definition (game/fn_800AFFB4.c, no header)
-                     * is a 2-arg `s32 fn_800AFFB4(void *out, s32 x)` -
-                     * this call site genuinely passes 3 arguments, the
-                     * same pre-existing disagreement already documented on
-                     * game/SwingAndYAxisMovementStates.c's own
-                     * UpdateSwingCorridorMovementState/UpdateSwingRotationMovementState
-                     * call sites. Not resolved here either - kept
-                     * function-local pending a real ground-truth disasm
-                     * pass at this specific call site. */
-                    
+                    GroundProbe probe;
                     f32 threshold;
                     s32 band;
 
                     if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &sp64, &threshold) == 0) {
                         threshold = lbl_8029CAE0;
                     }
-                    *(s32 *) (st + 4) = sp64;
-                    *(f32 *) (st + 8) = sp68;
-                    *(s32 *) (st + 0xC) = sp6C;
+                    probe.pos = sp64;
 
-                    band = fn_800AFFB4(st, sp68, sp64);
+                    band = fn_800AFFB4(&probe);
                     {
                         f32 best = 0.0f;
                         s32 haveBest = 0;
 
                         switch (band) {
                         case 1:
-                            if (*(f32 *) (st + 0x24) > threshold) {
-                                best = *(f32 *) (st + 0x24);
+                            if (probe.floorY > threshold) {
+                                best = probe.floorY;
                                 haveBest = 1;
                             }
                             break;
                         case 2:
-                            if (*(f32 *) (st + 0x1C) > threshold) {
-                                best = *(f32 *) (st + 0x1C);
+                            if (probe.ceilY > threshold) {
+                                best = probe.ceilY;
                                 haveBest = 1;
                             }
                             break;
                         case 3:
-                            if (*(f32 *) (st + 0x24) > threshold) {
-                                best = *(f32 *) (st + 0x24);
+                            if (probe.floorY > threshold) {
+                                best = probe.floorY;
                                 haveBest = 1;
-                            } else if (*(f32 *) (st + 0x1C) > threshold) {
-                                best = *(f32 *) (st + 0x1C);
+                            } else if (probe.ceilY > threshold) {
+                                best = probe.ceilY;
                                 haveBest = 1;
                             }
                             break;
@@ -1633,20 +1469,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
             {
                 s32 flags2 = *(s32 *) (obj + 0);
-                if (!(flags2 & 0x2000)) {
-                    *(s32 *) (obj + 0) = flags2 | 0x2000;
-                    {
-                        void *P = *(void **) (obj + 0xD0);
-                        void *Q = *(void **) ((u8 *) P + 4);
-                        u8 *p = *(u8 **) Q;
-                        MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                    }
-                    {
-                        Mtx44 mtx;
-                        BuildNodeLocalToWorldMtx(mtx, arg0);
-                        RotatePoint(obj + 0x104, obj + 0x104, mtx);
-                    }
-                }
+                EnsureProbeOffset((Actor *) arg0, obj);
             }
 
             {
@@ -1704,20 +1527,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     {
                         s32 flags2 = *(s32 *) (obj + 0);
-                        if (!(flags2 & 0x2000)) {
-                            *(s32 *) (obj + 0) = flags2 | 0x2000;
-                            {
-                                void *P = *(void **) (obj + 0xD0);
-                                void *Q = *(void **) ((u8 *) P + 4);
-                                u8 *p = *(u8 **) Q;
-                                MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                            }
-                            {
-                                Mtx44 mtx2;
-                                BuildNodeLocalToWorldMtx(mtx2, arg0);
-                                RotatePoint(obj + 0x104, obj + 0x104, mtx2);
-                            }
-                        }
+                        EnsureProbeOffset((Actor *) arg0, obj);
                     }
                     {
                         Vec sp30Vec;
@@ -1753,20 +1563,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                         {
                             s32 flags2 = *(s32 *) (obj + 0);
-                            if (!(flags2 & 0x2000)) {
-                                *(s32 *) (obj + 0) = flags2 | 0x2000;
-                                {
-                                    void *P = *(void **) (obj + 0xD0);
-                                    void *Q = *(void **) ((u8 *) P + 4);
-                                    u8 *p = *(u8 **) Q;
-                                    MidpointVec((Vec *) (obj + 0x104), (Vec *) p, (Vec *) (p + 0x10));
-                                }
-                                {
-                                    Mtx44 mtx3;
-                                    BuildNodeLocalToWorldMtx(mtx3, arg0);
-                                    RotatePoint(obj + 0x104, obj + 0x104, mtx3);
-                                }
-                            }
+                            EnsureProbeOffset((Actor *) arg0, obj);
                         }
                         {
                             Vec sp18Vec, sp24Vec;

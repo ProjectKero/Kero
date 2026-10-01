@@ -145,8 +145,7 @@ s32 fn_800AFC50(GroundProbe *probe) {
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
  */
-s32 fn_800AFFB4(void *out, s32 unused, s32 x) {
-    GroundProbe *probe = out;
+s32 fn_800AFFB4(GroundProbe *probe) {
     f32 hitY;
     f32 floorY;
     f32 ceilY;

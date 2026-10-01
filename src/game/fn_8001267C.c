@@ -29,8 +29,7 @@ extern const f32 lbl_8029CAF8; /* 0.75f */
  * a 2nd, distinct loop-iteration count).
  *
  * 2 early-out paths, both ending in the same "fetch a track Vec3 and copy
- * it into `*pos` (raw word copy, not a float conversion - matches every
- * call site's own `s32 pos[3]` local), return 3" shape: one when the next
+ * it into `*pos` (a Vec copy), return 3" shape: one when the next
  * cursor position (`track->0x7e + kind`) would run past `track->0x80`'s
  * count (fetches the LAST element instead), one when `track->0x94` is
  * <= 0 (returns 0 with no fetch at all).
@@ -56,7 +55,7 @@ extern const f32 lbl_8029CAF8; /* 0.75f */
  * cross-checked against ground-truth disasm
  * (build/GKREB2/asm/game/fn_8001267C.s / the retail DOL directly).
  */
-s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
+s32 fn_8001267C(void *actor, void *obj, s32 kind, Vec *pos, void **hitOut) {
     u8 *track = *(u8 **) ((u8 *) obj + 0x110);
     u16 cursor = *(u16 *) (track + 0x7e);
     u16 count = *(u16 *) (track + 0x80);
@@ -64,10 +63,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
 
     if (nextIdx >= (s32) count) {
         void *ctx = *(void **) (track + 0x78);
-        s32 *elem = (s32 *) GetIndexedElement(ctx, (u32) (count - 1));
-        pos[0] = elem[0];
-        pos[1] = elem[1];
-        pos[2] = elem[2];
+        *pos = *(Vec *) GetIndexedElement(ctx, (u32) (count - 1));
         return 3;
     }
 
@@ -77,10 +73,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
 
     {
         void *ctx = *(void **) (track + 0x78);
-        s32 *elem = (s32 *) GetIndexedElement(ctx, (u32) nextIdx);
-        pos[0] = elem[0];
-        pos[1] = elem[1];
-        pos[2] = elem[2];
+        *pos = *(Vec *) GetIndexedElement(ctx, (u32) nextIdx);
     }
 
     if (!(*(u32 *) obj & 0x2000)) {
@@ -131,9 +124,9 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
                     *hitOut = probe.node;
                 }
 
-                *(f32 *) &pos[0] = probe.pos.x;
-                *(f32 *) &pos[1] = probe.floorY - *(f32 *) ((u8 *) obj + 0x80);
-                *(f32 *) &pos[2] = probe.pos.z;
+                pos->x = probe.pos.x;
+                pos->y = probe.floorY - *(f32 *) ((u8 *) obj + 0x80);
+                pos->z = probe.pos.z;
 
                 if (!(vec.y - probe.floorY <= *(f32 *) ((u8 *) obj + 0x80))) {
                     continue;
@@ -146,9 +139,9 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, s32 *pos, void **hitOut) {
                     *hitOut = probe.node;
                 }
 
-                *(f32 *) &pos[0] = probe.pos.x;
-                *(f32 *) &pos[1] = probe.ceilY - *(f32 *) ((u8 *) obj + 0x80);
-                *(f32 *) &pos[2] = probe.pos.z;
+                pos->x = probe.pos.x;
+                pos->y = probe.ceilY - *(f32 *) ((u8 *) obj + 0x80);
+                pos->z = probe.pos.z;
 
                 if (probe.node->flags & 0x800) {
                     if (probe.ceilY - vec.y <= lbl_8029CAF8) {

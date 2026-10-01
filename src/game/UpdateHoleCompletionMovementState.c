@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/EnsureProbeOffset.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
@@ -353,16 +354,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             *(u32 *) ((u8 *) g_levelData + 4) &= ~0x4000000;
             fn_8004F678();
 
-            if (!(*(u32 *) (obj + 0) & 0x2000)) {
-                u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-                *(u32 *) (obj + 0) |= 0x2000;
-                MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
-                {
-                    Mtx44 mtx;
-                    BuildNodeLocalToWorldMtx(mtx, arg0);
-                    RotatePoint(obj + 0x104, obj + 0x104, mtx);
-                }
-            }
+            EnsureProbeOffset((Actor *) arg0, obj);
             {
                 f32 vecB[3];
                 u8 st[0x30];
@@ -396,16 +388,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
     tail_common:
         if (*(void **) (obj + 4) != NULL) {
-            if (!(*(u32 *) (obj + 0) & 0x2000)) {
-                u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-                *(u32 *) (obj + 0) |= 0x2000;
-                MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
-                {
-                    Mtx44 mtx;
-                    BuildNodeLocalToWorldMtx(mtx, arg0);
-                    RotatePoint(obj + 0x104, obj + 0x104, mtx);
-                }
-            }
+            EnsureProbeOffset((Actor *) arg0, obj);
 
             {
                 u8 *hitNode = NULL;
@@ -459,16 +442,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     *(u32 *) (obj + 0) |= 0x10;
 
-                    if (!(*(u32 *) (obj + 0) & 0x2000)) {
-                        u8 *n3 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-                        *(u32 *) (obj + 0) |= 0x2000;
-                        MidpointVec((Vec *) (obj + 0x104), (Vec *) n3, (Vec *) (n3 + 0x10));
-                        {
-                            Mtx44 mtx2;
-                            BuildNodeLocalToWorldMtx(mtx2, arg0);
-                            RotatePoint(obj + 0x104, obj + 0x104, mtx2);
-                        }
-                    }
+                    EnsureProbeOffset((Actor *) arg0, obj);
 
                     {
                         f32 vecC[3];
@@ -508,16 +482,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
              * derived. */
         }
 
-        if (!(*(u32 *) (obj + 0) & 0x2000)) {
-            u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-            *(u32 *) (obj + 0) |= 0x2000;
-            MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
-            {
-                Mtx44 mtx;
-                BuildNodeLocalToWorldMtx(mtx, arg0);
-                RotatePoint(obj + 0x104, obj + 0x104, mtx);
-            }
-        }
+        EnsureProbeOffset((Actor *) arg0, obj);
 
         {
             f32 vecB[3];
@@ -631,16 +596,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                 }
 
-                if (!(*(u32 *) (obj + 0) & 0x2000)) {
-                    u8 *n2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-                    *(u32 *) (obj + 0) |= 0x2000;
-                    MidpointVec((Vec *) (obj + 0x104), (Vec *) n2, (Vec *) (n2 + 0x10));
-                    {
-                        Mtx44 mtx;
-                        BuildNodeLocalToWorldMtx(mtx, arg0);
-                        RotatePoint(obj + 0x104, obj + 0x104, mtx);
-                    }
-                }
+                EnsureProbeOffset((Actor *) arg0, obj);
 
                 {
                     u8 *hitNode = NULL;
@@ -677,16 +633,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                             return;
                         }
 
-                        if (!(*(u32 *) (obj + 0) & 0x2000)) {
-                            u8 *n3 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-                            *(u32 *) (obj + 0) |= 0x2000;
-                            MidpointVec((Vec *) (obj + 0x104), (Vec *) n3, (Vec *) (n3 + 0x10));
-                            {
-                                Mtx44 mtx2;
-                                BuildNodeLocalToWorldMtx(mtx2, arg0);
-                                RotatePoint(obj + 0x104, obj + 0x104, mtx2);
-                            }
-                        }
+                        EnsureProbeOffset((Actor *) arg0, obj);
                         {
                             f32 vecC[3];
                             u8 st2[0x30];

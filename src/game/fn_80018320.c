@@ -115,12 +115,10 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
     u8 *companion = (u8 *) obj;
     u8 *self = (u8 *) actor;
     s32 flags;
-    u8 hp[0x44];
+    GroundProbe probe;
 
-    *(s32 *) (hp + 4) = *(s32 *) (self + 0x38);
-    *(s32 *) (hp + 8) = *(s32 *) (self + 0x3c);
-    *(s32 *) (hp + 0xc) = *(s32 *) (self + 0x40);
-    flags = fn_800AFFB4(hp, 0, (s32) companion);
+    probe.pos = *(Vec *) (self + 0x38);
+    flags = fn_800AFFB4(&probe);
 
     if (!(flags & 2)) {
         return 0;
@@ -188,7 +186,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
         }
     }
 
-    if ((*(u32 *) (*(u8 **) (hp + 0x30) + 0x10) & 0x1000) && !(*(u8 *) (*(u8 **) (companion + 0x118) + 0x26) & 2)) {
+    if ((*(u32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000) && !(*(u8 *) (*(u8 **) (companion + 0x118) + 0x26) & 2)) {
         s32 dispatch;
 
         if (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) {
@@ -231,21 +229,21 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 }
 
                 {
-                    u8 hp2[0x44];
-                    *(Vec *) (hp2 + 4) = *(Vec *) (self + 0x38);
-                    band = fn_800AFFB4(hp2, 0, *(s32 *) (self + 0x38));
+                    GroundProbe probe2;
+                    probe2.pos = *(Vec *) (self + 0x38);
+                    band = fn_800AFFB4(&probe2);
 
                     switch (band) {
                     case 1:
-                        bound = *(f32 *) (hp2 + 0x24);
+                        bound = probe2.floorY;
                         break;
                     case 2:
-                        bound = *(f32 *) (hp2 + 0x1c);
+                        bound = probe2.ceilY;
                         break;
                     case 3:
-                        bound = *(f32 *) (hp2 + 0x1c);
+                        bound = probe2.ceilY;
                         if (!((bound - *(f32 *) (self + 0x3c)) < lbl_8029CAF4)) {
-                            bound = *(f32 *) (hp2 + 0x24);
+                            bound = probe2.floorY;
                         }
                         break;
                     default:

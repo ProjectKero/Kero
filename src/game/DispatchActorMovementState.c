@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/EnsureProbeOffset.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/RenderSlotAnim.h"
@@ -265,14 +266,12 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         }
 
         {
-            s32 pos[3];
+            Vec pos;
             void *hitOut;
             s32 kind;
 
-            pos[0] = *(s32 *) (self + 0x38);
-            pos[1] = *(s32 *) (self + 0x3c);
-            pos[2] = *(s32 *) (self + 0x40);
-            kind = fn_8001267C(arg0, arg1, 4, pos, &hitOut);
+            pos = *(Vec *) (self + 0x38);
+            kind = fn_8001267C(arg0, arg1, 4, &pos, &hitOut);
             if (kind == 2 || kind == 3) {
                 s32 fireMarker = 1;
 
@@ -418,18 +417,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             fn_800224DC(arg0, *(u8 *) (obj + 0x7b));
         }
 
-        if (!(*(u32 *) (obj + 0) & 0x2000)) {
-            u8 *node = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-
-            *(u32 *) (obj + 0) |= 0x2000;
-
-            MidpointVec((Vec *) (obj + 0x104), (Vec *) node, (Vec *) (node + 0x10));
-            {
-                Mtx44 mtx;
-                BuildNodeLocalToWorldMtx(mtx, arg0);
-                RotatePoint(obj + 0x104, obj + 0x104, mtx);
-            }
-        }
+        EnsureProbeOffset((Actor *) arg0, obj);
 
         {
             u8 *hitNode = NULL;
@@ -471,18 +459,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 if (!skip && ((*(s32 *) (hitNode + 0x10) & 0x200104) == 4)) {
                     *(void **) (obj + 4) = hitNode;
 
-                    if (!(*(u32 *) (obj + 0) & 0x2000)) {
-                        u8 *node2 = *(u8 **) (*(u8 **) (obj + 0xd0) + 4);
-
-                        *(u32 *) (obj + 0) |= 0x2000;
-
-                        MidpointVec((Vec *) (obj + 0x104), (Vec *) node2, (Vec *) (node2 + 0x10));
-                        {
-                            Mtx44 mtx2;
-                            BuildNodeLocalToWorldMtx(mtx2, arg0);
-                            RotatePoint(obj + 0x104, obj + 0x104, mtx2);
-                        }
-                    }
+                    EnsureProbeOffset((Actor *) arg0, obj);
 
                     {
                         f32 vecC[3];
