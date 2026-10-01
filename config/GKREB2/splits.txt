@@ -1157,8 +1157,23 @@ game/DrawAlphaBlendedOffsetQuad.c:
 game/sweep_data/fn_8006C4F0.c:
 	.text       start:0x8006C4F0 end:0x8006C580
 
+game/sweep_data/fn_8006C580.c:
+	.text       start:0x8006C580 end:0x8006C68C
+
 game/sweep_data/fn_8006C68C.c:
 	.text       start:0x8006C68C end:0x8006C71C
+
+game/sweep_data/fn_8006C71C.c:
+	.text       start:0x8006C71C end:0x8006C7D4
+
+game/sweep_data/fn_8006C7D4.c:
+	.text       start:0x8006C7D4 end:0x8006C8D0
+
+game/sweep_data/fn_8006C8D0.c:
+	.text       start:0x8006C8D0 end:0x8006C9C8
+
+game/sweep_data/fn_8006C9C8.c:
+	.text       start:0x8006C9C8 end:0x8006CA88
 
 game/sweep_data/fn_8006CA88.c:
 	.text       start:0x8006CA88 end:0x8006CAF4
