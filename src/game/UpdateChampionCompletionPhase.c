@@ -3,7 +3,7 @@
 #include "game/GameSystem.h"
 #include "game/PlayUISound.h"
 #include "game/ScaleRecord.h"
-#include "game/fn_800A2114.h"
+#include "game/SetScaleRecordType.h"
 #include "game/IsScaleRecordFinished.h"
 #include "game/SharedConstants.h"
 
@@ -36,7 +36,7 @@
  * while sub-state 6 is active). Rebuilds record-type 4's ~0x88-byte
  * curve/range descriptor into this level's already-allocated "resolved
  * course handle" (`*(ScaleRecord**)(ctx+0x85F4)`, see game/ScaleRecord.h)
- * via `fn_800A2114`, resets the sub-state's own `+0x70C` float timer to
+ * via `SetScaleRecordType`, resets the sub-state's own `+0x70C` float timer to
  * 0.0f, then advances the phase to 1.
  *
  * Phase 1 (every subsequent frame): accumulates the per-frame delta time
@@ -61,7 +61,7 @@ s32 UpdateChampionCompletionPhase(void *arg0, PadSlot *pad, void *table, f32 dt)
         (ld + ld[0xE] * sizeof(PlayerRecord))[0x16] = 1;
         ld[0xD] = ld[0xD] + 1;
         ctx[0x778] = 4;
-        fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), 4, 0);
+        SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 4, 0);
         *(f32 *) (ctx + 0x70C) = lbl_8029C8D8;
         ctx[2] = ctx[2] + 1;
     } else if (ctx[2] == 1) {

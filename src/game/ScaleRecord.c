@@ -10,7 +10,7 @@
 #include "game/GetScaleRecordType.h"
 #include "m2c_macros.h"
 #include "game/GetLanguage.h"
-#include "game/fn_800A2114.h"
+#include "game/SetScaleRecordType.h"
 #include "game/sweep_data/sweep_data_801733B0.h"
 #include <string.h>
 #include "doom/z_zone.h"
@@ -107,13 +107,13 @@ s32 IsScaleRecordActive(ScaleRecord *arg0) {
  * it re-derives `arg0[i]->+0x20` from scratch for checks 2-5 instead
  * of reusing the pointer from check 1 - do not hoist that read.
  *
- * The "has this fn_800A2114/AppendCurveSampleRef descriptor's
+ * The "has this SetScaleRecordType/AppendCurveSampleRef descriptor's
  * pointer-list schedule finished?" check - the only consumer that reads
  * the contents of the records that descriptor family points at (both
- * fn_800A2114 and AppendCurveSampleRef only ever collect/store the
+ * SetScaleRecordType and AppendCurveSampleRef only ever collect/store the
  * raw pointers, never dereference them). Called from 6 sites project-wide
  * (game/UpdateChampionCompletionPhase.c among them), all passing the same
- * kind of "resolved course handle" pointer fn_800A2114 fills.
+ * kind of "resolved course handle" pointer SetScaleRecordType fills.
  *
  * `arg0` NULL is treated as an automatic pass (returns TRUE). Otherwise:
  * reads the descriptor's own u16 "count" field (+0x1A, the same field
@@ -224,11 +224,11 @@ void AccumulateOptionalFloat(f32 *arg0, f32 farg0) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Stores farg0/farg1 into arg0[4] and arg0[5].
+ * Sets the record's anchor point (its two +0x10 / +0x14 floats).
  */
-void fn_800A20CC(f32 *arg0, f32 farg0, f32 farg1) {
-    arg0[4] = farg0;
-    arg0[5] = farg1;
+void SetScaleRecordAnchor(ScaleRecord *record, f32 x, f32 y) {
+    record->unk10 = x;
+    record->unk14 = y;
 }
 
 /**
@@ -238,7 +238,7 @@ void fn_800A20CC(f32 *arg0, f32 farg0, f32 farg1) {
  *
  * Appends a channel set (5 CurveChannels) to a ScaleRecord's list: returns
  * FALSE if the list is full (count == capacity), otherwise stores the
- * pointer, increments count and returns TRUE. fn_800A2114 is the only
+ * pointer, increments count and returns TRUE. SetScaleRecordType is the only
  * caller and ignores the result.
  */
 
@@ -259,13 +259,13 @@ BOOL AppendCurveSampleRef(ScaleRecord *dest, void *src) {
  * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  *
- * Reads back the `type` tag fn_800A2114 stores after (re)building a
- * ScaleRecord's curve-sample-reference list (see fn_800A2114.c's own header
+ * Reads back the `type` tag SetScaleRecordType stores after (re)building a
+ * ScaleRecord's curve-sample-reference list (see SetScaleRecordType.c's own header
  * for the full writeup, and game/ScaleRecord.h for the real struct) - lets
  * callers cheaply check "is this ScaleRecord already built as type N" before
  * paying to rebuild it (see the 4 real call sites in game/fn_8000E3A4.c, all
  * `GetScaleRecordType(record) != <type>` guards immediately followed by
- * `fn_800A2114(record, <type>...)` on failure). `record` is the pointer this
+ * `SetScaleRecordType(record, <type>...)` on failure). `record` is the pointer this
  * project already calls a "ScaleRecord" (see game/ConditionalHeapFree2.c's
  * AllocScaleRecord) - NOT a plain integer id, correcting a stale caller-side
  * declaration that had mis-typed this same pointer as `s32 bannerId`.
@@ -333,7 +333,7 @@ u16 GetScaleRecordType(ScaleRecord *record) {
 extern f32 lbl_8014C9A0[12];
 
 
-void fn_800A2114(ScaleRecord *arg0, u16 arg1, s32 arg2) {
+void SetScaleRecordType(ScaleRecord *arg0, u16 arg1, s32 arg2) {
     /* real ground-truth disasm: one lis/addi pair materializes row0's
      * address once, then 13 more `addis` off that SAME register reach
      * row1..row13 (each exactly 0x10000 further than the last) - genuine

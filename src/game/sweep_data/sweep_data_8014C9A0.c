@@ -7,7 +7,7 @@
 
 #pragma force_active on
 
-/* Real shape confirmed via fn_800A2114 (game/fn_800A2114.c): 6 (x,y) f32
+/* Real shape confirmed via SetScaleRecordType (game/SetScaleRecordType.c): 6 (x,y) f32
    pairs indexed by GetLanguage() (0-5); every pair's two floats are
    always identical (a per-language scalar default, not independently-
    varying data). Retyped from an opaque `char[48]` - every literal below

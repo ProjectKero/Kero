@@ -1349,7 +1349,7 @@ extern u8 lbl_8029F484[];
 extern u8 lbl_8029F48C[];
 extern u8 lbl_8029F494[];
 extern u8 lbl_8029F49C[];
-extern void fn_800A2114(void);
+extern void SetScaleRecordType(void);
 #include "game/fn_80033380.h"
 #include "game/fn_80033378.h"
 #include "game/fn_800343F8.h"
@@ -2393,32 +2393,32 @@ struct {
     void* p25;
     void* p26;
 } jumptable_8024F954 = {
-    (void*)((u8*)fn_800A2114 + 0x2984),
-    (void*)((u8*)fn_800A2114 + 0xE8),
-    (void*)((u8*)fn_800A2114 + 0x37C),
-    (void*)((u8*)fn_800A2114 + 0xAC4),
-    (void*)((u8*)fn_800A2114 + 0x760),
-    (void*)((u8*)fn_800A2114 + 0x2984),
-    (void*)((u8*)fn_800A2114 + 0x2984),
-    (void*)((u8*)fn_800A2114 + 0x2984),
-    (void*)((u8*)fn_800A2114 + 0x2984),
-    (void*)((u8*)fn_800A2114 + 0x2984),
-    (void*)((u8*)fn_800A2114 + 0xB98),
-    (void*)((u8*)fn_800A2114 + 0xB98),
-    (void*)((u8*)fn_800A2114 + 0xB98),
-    (void*)((u8*)fn_800A2114 + 0xB98),
-    (void*)((u8*)fn_800A2114 + 0xB98),
-    (void*)((u8*)fn_800A2114 + 0x1B28),
-    (void*)((u8*)fn_800A2114 + 0x1B78),
-    (void*)((u8*)fn_800A2114 + 0x1BC8),
-    (void*)((u8*)fn_800A2114 + 0x1C18),
-    (void*)((u8*)fn_800A2114 + 0x1C68),
-    (void*)((u8*)fn_800A2114 + 0x1CB8),
-    (void*)((u8*)fn_800A2114 + 0x1D08),
-    (void*)((u8*)fn_800A2114 + 0x1D08),
-    (void*)((u8*)fn_800A2114 + 0x1D08),
-    (void*)((u8*)fn_800A2114 + 0x1D08),
-    (void*)((u8*)fn_800A2114 + 0x1D08)
+    (void*)((u8*)SetScaleRecordType + 0x2984),
+    (void*)((u8*)SetScaleRecordType + 0xE8),
+    (void*)((u8*)SetScaleRecordType + 0x37C),
+    (void*)((u8*)SetScaleRecordType + 0xAC4),
+    (void*)((u8*)SetScaleRecordType + 0x760),
+    (void*)((u8*)SetScaleRecordType + 0x2984),
+    (void*)((u8*)SetScaleRecordType + 0x2984),
+    (void*)((u8*)SetScaleRecordType + 0x2984),
+    (void*)((u8*)SetScaleRecordType + 0x2984),
+    (void*)((u8*)SetScaleRecordType + 0x2984),
+    (void*)((u8*)SetScaleRecordType + 0xB98),
+    (void*)((u8*)SetScaleRecordType + 0xB98),
+    (void*)((u8*)SetScaleRecordType + 0xB98),
+    (void*)((u8*)SetScaleRecordType + 0xB98),
+    (void*)((u8*)SetScaleRecordType + 0xB98),
+    (void*)((u8*)SetScaleRecordType + 0x1B28),
+    (void*)((u8*)SetScaleRecordType + 0x1B78),
+    (void*)((u8*)SetScaleRecordType + 0x1BC8),
+    (void*)((u8*)SetScaleRecordType + 0x1C18),
+    (void*)((u8*)SetScaleRecordType + 0x1C68),
+    (void*)((u8*)SetScaleRecordType + 0x1CB8),
+    (void*)((u8*)SetScaleRecordType + 0x1D08),
+    (void*)((u8*)SetScaleRecordType + 0x1D08),
+    (void*)((u8*)SetScaleRecordType + 0x1D08),
+    (void*)((u8*)SetScaleRecordType + 0x1D08),
+    (void*)((u8*)SetScaleRecordType + 0x1D08)
 };
 
 u8 gap_05_8024F9BC_data[0x4] = {

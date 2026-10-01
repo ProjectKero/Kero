@@ -59,7 +59,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/LinkPoolNodeToChain.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
 #include "game/RenderPipelineState.h"
-#include "game/fn_8006FC38.h"
+#include "game/AssignResultsPlaceScaleRecords.h"
 #include "game/OpForwardActorInitValue.h"
 #include "game/fn_8006F550.h"
 #include "game/fn_8006F650.h"
@@ -1225,13 +1225,13 @@ void OpSelectLevelTransitionCandidates(ActorEventRecord *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * A tiny forwarding wrapper: forwards `*(ctx-4)` to fn_8006FC38. The
+ * A tiny forwarding wrapper: forwards `*(ctx-4)` to AssignResultsPlaceScaleRecords. The
  * first parameter (`unused`) is genuinely dead - retail never touches
  * r3, only reads r4. Reached only through the per-actor-type
  * function-pointer table at g_actorEventOpcodeTable (508 entries).
  */
 void OpForwardActorInitValue(ActorEventRecord *unused, void *ctx) {
-    fn_8006FC38(*(s32 *) ((u8 *) ctx - 4));
+    AssignResultsPlaceScaleRecords(*(s32 *) ((u8 *) ctx - 4));
 }
 
  /* still undecompiled */

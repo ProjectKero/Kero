@@ -16,7 +16,7 @@
 #include "game/fn_8000E18C.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
-#include "game/fn_800A2114.h"
+#include "game/SetScaleRecordType.h"
 #include "game/GetScaleRecordType.h"
 #include "game/GameStates_3.h"
 #include "game/SharedConstants.h"
@@ -42,10 +42,10 @@
  * this function's own switch below for champion-mode "vs" transition
  * states 1/2/3/4. */
 
-/* GetScaleRecordType (0x800A210C) and fn_800A2114 (0x800A2114): real
+/* GetScaleRecordType (0x800A210C) and SetScaleRecordType (0x800A2114): real
  * ScaleRecord "current type" tag reader/writer - see GetScaleRecordType.c's
  * own header for the full writeup. Both now have real headers (was a
- * local `extern s32 fn_800A210C(s32 bannerId);`/`extern void fn_800A2114(s32
+ * local `extern s32 fn_800A210C(s32 bannerId);`/`extern void SetScaleRecordType(s32
  * bannerId, u16 mode, s32 flag);` pair here, mis-typing the shared
  * ScaleRecord pointer as a plain `s32 bannerId` scalar - a stale
  * approximation predating both functions' real decompiles). */
@@ -144,7 +144,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  *    old sweep file), RECONCILED here as this function's own internal switch, not
  *    a separate dispatch table): states 1/2/3/4 (each a champion-mode "vs"
  *    banner sub-phase) restart/refresh a localized rank/name banner via
- *    `GetScaleRecordType`/`fn_800A2114`/`fn_800A1BE0`, state 6 forwards to
+ *    `GetScaleRecordType`/`SetScaleRecordType`/`fn_800A1BE0`, state 6 forwards to
  *    `fn_8000DB20`, and state 10 (match results) computes a save-slot-
  *    relative language-table index and draws the results text via
  *    `fn_8000E18C`. States 0/5/7/8/9 (and anything > 10) fall through with
@@ -177,7 +177,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * (`fn_8000D4C4`, `fn_8000DB20`, `fn_8000E18C`, `fn_800A1BE0`,
  * `DrawFloatUvRectQuadOffsetXY`, `DrawColoredFloatUvRectQuad`) remain raw-asm `fn_` placeholders - real
  * signatures above are all confirmed via direct disasm at these exact
- * call sites, not guessed. `fn_800A2114` and `GetScaleRecordType` (was
+ * call sites, not guessed. `SetScaleRecordType` and `GetScaleRecordType` (was
  * `fn_800A210C`) are now real, landed functions with real headers.
  *
  * REAL BUG found and fixed 2026-09-06 (re-investigated - this function's
@@ -217,10 +217,10 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * REAL BUG #2 found and fixed 2026-09-06 (fresh full re-disasm pass,
  * function-by-function ground truth, not trusting the earlier "structurally
  * verified" claim): the switch's `case 10` (match-results state) restart
- * check called `fn_800A2114` with its 2nd/3rd arguments swapped-and-wrong.
+ * check called `SetScaleRecordType` with its 2nd/3rd arguments swapped-and-wrong.
  * Ground truth at the real call site (func-relative 0x19f8/0x19fc, right
  * before the `bl`) shows r4 (arg2/`mode`) still holding the just-computed
- * `sp8 + 0xA` state index - the SAME convention every other `fn_800A2114`
+ * `sp8 + 0xA` state index - the SAME convention every other `SetScaleRecordType`
  * call site in this switch uses (cases 1/2/3 pass their own literal case
  * number as mode; case 10's is dynamic, `sp8 + 10`) - while r5 (arg3/
  * `flag`) holds the `ctx[0x85F1] == 1` boolean, computed via a
@@ -1118,21 +1118,21 @@ loop_62:
         break;
     case 1:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 1) {
-            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 1, 0);
+            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 1, 0);
         }
         temp_r3_3 = GetLanguage() * 8;
         fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0x7C0 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), lbl_8029C9AC);
         break;
     case 3:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 3) {
-            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 3, 0);
+            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 3, 0);
         }
         temp_r3_4 = GetLanguage() * 8;
         fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4E8, *(FloatUvUvCorners **) (widgetBase + 0x640 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), lbl_8029C9AC);
         break;
     case 2:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 2) {
-            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 2, 0);
+            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 2, 0);
         }
         temp_r3_5 = GetLanguage() * 8;
         fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0xA20 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), lbl_8029C9AC);
@@ -1156,14 +1156,14 @@ loop_62:
              * swapped-and-wrong - ground truth disasm at 0x8000FD9C
              * (func-relative 0x19f8/0x19fc) shows r4 (arg2/mode) still
              * holds the just-computed `sp8 + 0xA` state-index (matching
-             * every OTHER fn_800A2114 call site in this file's own switch,
+             * every OTHER SetScaleRecordType call site in this file's own switch,
              * which all pass their literal case number as mode - case 10's
              * "logical case number" is this dynamic sp8+10), while r5
              * (arg3/flag) holds the `ctx[0x85F1] == 1` boolean via a
              * `subfic/cntlzw/srwi` idiom - NOT a hardcoded 0. The previous
              * version had these reversed (boolean as mode, literal 0 as
              * flag). */
-            fn_800A2114(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
+            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
                 var_r6 = widgetBase + 0xD28 + (GetLanguage() * 8);
             } else {

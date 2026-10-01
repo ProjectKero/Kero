@@ -14,7 +14,7 @@
  * (game/ConditionalHeapFree2.c), freed via `ConditionalHeapFree2`
  * (a plain `Z_Free` wrapper).
  *
- * Built/rebuilt by `fn_800A2114` (game/fn_800A2114.c), which - for every
+ * Built/rebuilt by `SetScaleRecordType` (game/SetScaleRecordType.c), which - for every
  * "record type" it actually recognizes (its own switch on `type`, NOT
  * every value 0-25: type 0 and a handful of other values fall through
  * with NO case, see below) - `memset`s the WHOLE 0x88 bytes to 0 first
@@ -28,23 +28,23 @@
  * last store (read back via `GetScaleRecordType`, game/GetScaleRecordType.c).
  *
  * IMPORTANT lifecycle correction (independently re-verified against
- * `fn_800A2114`'s own disasm-confirmed body, not just AllocScaleRecord's):
+ * `SetScaleRecordType`'s own disasm-confirmed body, not just AllocScaleRecord's):
  * `elapsed` does NOT reliably survive a rebuild. `AllocScaleRecord` zeroes
  * the whole 0x88 bytes once at allocation time (and separately seeds
  * `scaleX`/`scaleY`/`capacity`, matching its own confirmed disasm), but
- * EVERY recognized case inside `fn_800A2114` re-`memset`s the whole record
- * to 0 again before repopulating it - i.e. calling `fn_800A2114` to switch
+ * EVERY recognized case inside `SetScaleRecordType` re-`memset`s the whole record
+ * to 0 again before repopulating it - i.e. calling `SetScaleRecordType` to switch
  * a record to a NEW recognized type also resets its running `elapsed`
  * accumulator back to 0.0f, not just its curve-reference list. Callers that
- * guard a `fn_800A2114` call with `GetScaleRecordType(record) != type`
+ * guard a `SetScaleRecordType` call with `GetScaleRecordType(record) != type`
  * (e.g. game/fn_8000E3A4.c) rely on this: while the type is unchanged, the
  * record (and its `elapsed` accumulator) is left alone. Type 0 (and every
- * other value fn_800A2114's own switch has no case for) is the ONE
+ * other value SetScaleRecordType's own switch has no case for) is the ONE
  * exception: those calls skip the memset/reseed entirely and only stamp
  * `type` - a cheap "mark as type 0 / idle" without disturbing whatever
  * state (including `elapsed` and `records`) was already there.
  *
- * `elapsed` itself is never written by `fn_800A2114` beyond that shared
+ * `elapsed` itself is never written by `SetScaleRecordType` beyond that shared
  * zero-fill; it's incremented by `AccumulateOptionalFloat`
  * (game/AccumulateOptionalFloat.c) every frame from each of this record's
  * real per-frame update call sites (game/LevelStateUpdate.c/
@@ -62,14 +62,14 @@
  *    ResultsStateUpdate.c's `(f32*) scaleRecords[j]`.
  *  - scaleX/scaleY: CONFIRMED "a scale-like x/y pair" (AllocScaleRecord's
  *    own doc comment) - AllocScaleRecord itself always seeds both to
- *    `kScaleOne` (1.0f); `fn_800A2114` does the same at the top of every
+ *    `kScaleOne` (1.0f); `SetScaleRecordType` does the same at the top of every
  *    recognized case, then frequently overwrites them again afterward with
  *    a per-(type,language) constant or fallback pair (`lbl_8029EC70`/
  *    `lbl_8029EC74`/`lbl_8029EC78`/`lbl_8029EC80`/.../`lbl_8014C9A0`-derived
  *    values, or left at 1.0f for several types). No confirmed reader
  *    anywhere in the project - only ever written.
  *  - unk10/unk14: a further f32 pair, ALWAYS written together right after
- *    scaleX/scaleY by every recognized `fn_800A2114` case (usually
+ *    scaleX/scaleY by every recognized `SetScaleRecordType` case (usually
  *    `lbl_8029EC68`/`lbl_8029EC6C`, but e.g. `lbl_8029EC88`/`lbl_8029EC88`
  *    for types 15-20, or `lbl_8029EC7C` for type 3's language-2 branch) -
  *    a real, confirmed-written per-type constant pair, but with NO
@@ -78,12 +78,12 @@
  *    project's `FadeState.unk10`-style convention for "written but never
  *    read" fields).
  *  - capacity: always written as the literal 0x19 (25) by both
- *    AllocScaleRecord and every recognized `fn_800A2114` case; read back
+ *    AllocScaleRecord and every recognized `SetScaleRecordType` case; read back
  *    by `AppendCurveSampleRef` as the bound for `count`.
  *  - count: incremented by `AppendCurveSampleRef` each time it
  *    successfully appends a pointer; read back by `IsScaleRecordFinished` as the
  *    real bound for its own `records` walk.
- *  - type: written by `fn_800A2114`'s own very last store (its `type`
+ *  - type: written by `SetScaleRecordType`'s own very last store (its `type`
  *    argument, unconditionally - even for the type-0-and-friends
  *    "no case" fallthrough); read back by `GetScaleRecordType` and by
  *    `IsScaleRecordActive` (`!= 0` check).
@@ -116,5 +116,8 @@ typedef struct ScaleRecord {
 
 /* 30.0f: converts `elapsed` to a frame number. */
 extern const f32 kScaleRecordFrameRate;
+
+/* Sets the record's anchor point. */
+void SetScaleRecordAnchor(ScaleRecord *record, f32 x, f32 y);
 
 #endif

@@ -1331,7 +1331,7 @@ extern u8 lbl_8029F484[];
 extern u8 lbl_8029F48C[];
 extern u8 lbl_8029F494[];
 extern u8 lbl_8029F49C[];
-extern void fn_800A2114(void);
+extern void SetScaleRecordType(void);
 extern void fn_80033380(void);
 extern void fn_80033378(void);
 extern void fn_800343F8(void);

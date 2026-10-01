@@ -1279,6 +1279,9 @@ game/fn_8006FB68.c:
 game/sweep_data/sweep_data_8016C628.c:
 	.data       start:0x8016C628 end:0x8016EFF0
 
+game/AssignResultsPlaceScaleRecords.c:
+	.text       start:0x8006FC38 end:0x8006FEE4
+
 game/SetResultsMessageText.c:
 	.text       start:0x8006FEE4 end:0x8006FF98
 	.sdata2     start:0x8029DFD8 end:0x8029DFE8

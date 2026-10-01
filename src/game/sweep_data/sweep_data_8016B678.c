@@ -721,7 +721,7 @@ DrawItemListDesc g_fontBindingDesc = {
  * `lfs f0,0(r4)` / `lfs f0,4(r4)` copy both floats out of the indexed
  * record into a destination struct's own fields. Field b reads as 0.0 in
  * every one of the 10 retail records - real content, not a placeholder;
- * evidently unused/reserved for this record set. lbl_8016C410 below is the
+ * evidently unused/reserved for this record set. g_resultsPlacePositions below is the
  * same struct shape via a different accessor. */
 struct {
     f32 a, b;
@@ -740,13 +740,13 @@ struct {
 
 /* struct { f32 a, b; }[9]: same struct shape as lbl_8016C3C0 above (see
  * that table's own comment for the general pattern) - confirmed via real
- * disasm at fn_8006FC38, two independent sites (0x8006fde0-0x8006fe1c and
+ * disasm at AssignResultsPlaceScaleRecords, two independent sites (0x8006fde0-0x8006fe1c and
  * 0x8006fe40-0x8006fe88), both computing `index*8` (`slwi r0,r0,3`) then
  * `lfs f1,0(r4)` / `lfs f2,4(r4)` and forwarding both floats as args to the
  * same still-undecompiled callee (0x800a20cc). */
 struct {
     f32 a, b;
-} lbl_8016C410[9] = {
+} g_resultsPlacePositions[9] = {
     { 148.0f, 118.0f },
     { 480.0f, 118.0f },
     { 88.0f, 118.0f },

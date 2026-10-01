@@ -12,7 +12,7 @@
 #include "game/fn_80006AA4.h"
 #include "game/fn_800224DC.h"
 #include "game/ScaleRecord.h"
-#include "game/fn_800A2114.h"
+#include "game/SetScaleRecordType.h"
 #include "game/ActivateSceneView.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/RenderSlotAnim.h"
@@ -286,7 +286,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
         if (M2C_FIELD(arg0, s32 *, 4) & 0x10400000) {
             void *slotRec;
 
-            fn_800A2114(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
+            SetScaleRecordType(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
             M2C_FIELD(arg0, s8 *, 0x778) = 6;
             M2C_FIELD(arg0, f32 *, 0x8604) = (f32) lbl_8029C8D8;
             if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {

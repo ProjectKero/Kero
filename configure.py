@@ -1431,6 +1431,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8006FA00.c"),
             Object(Matching, "game/fn_8006FB68.c"),
             Object(Matching, "game/sweep_data/sweep_data_8016C628.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(NonMatching, "game/AssignResultsPlaceScaleRecords.c"),  # AssignResultsPlaceScaleRecords (0x8006FC38, size 0x2AC): ranks the players by time and gives each banner record its place type and anchor. First decompile.
             Object(Matching, "game/SetResultsMessageText.c"),
             Object(Matching, "game/ShiftAndStoreHistoryByte.c"),
             Object(NonMatching, "game/DrawResultsPromptPopup.c"),  # DrawResultsPromptPopup (0x8006EF64, size 0x170): the results prompt popup's draw hook. First decompile.

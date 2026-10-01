@@ -61,4 +61,14 @@ typedef struct ResultsScreenContext {
 
 extern ResultsScreenContext *g_resultsScreenContext;
 
+/* Where a place's banner is anchored on screen. */
+typedef struct ResultsPlacePosition {
+    f32 x;
+    f32 y;
+} ResultsPlacePosition;
+
+extern ResultsPlacePosition g_resultsPlacePositions[9];
+/* The row of g_resultsPlacePositions a player count starts at (after the non-level exit reasons). */
+extern u8 kResultsPlaceBase[8];
+
 #endif

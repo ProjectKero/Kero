@@ -86,8 +86,8 @@
    lbl_8016A728 is TexturedRect[0xC] (a 64x72 4-column sprite-atlas grid,
    confirmed via fn_80052168); kGadgetPointTable is s16[2][4] (read by
    SetGadgetPointTier, game/SetSubFieldsAndClampGap.c);
-   lbl_8016C3C0/lbl_8016C410 are struct{f32 a,b;}[] coordinate-pair tables
-   (via InitResultsState/fn_8006FC38); VolumeTable is the THP
+   lbl_8016C3C0/g_resultsPlacePositions are struct{f32 a,b;}[] coordinate-pair tables
+   (via InitResultsState/AssignResultsPlaceScaleRecords); VolumeTable is the THP
    player's u16[0x80] volume curve;
    lbl_8016CFEC is struct{u16 x,y;}[0x59], a real VS-setup slot-position
    grid (via InitVsSetupState, loop-bound-confirmed); lbl_8016D930 got

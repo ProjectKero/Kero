@@ -23,7 +23,7 @@
 #include "game/AmbientSoundChannel.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
 #include "game/IsScaleRecordFinished.h"
-#include "game/fn_800A2114.h"
+#include "game/SetScaleRecordType.h"
 
 
 extern u8 lbl_80173040[0x1F0]; /* real declaration, game/sweep_data/sweep_data_8016F3C0.c */
@@ -399,8 +399,8 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
  *   a per-field threshold), advancing to state 2/3/6 respectively once
  *   its own field settles.
  * - State 3: calls `fn_800063B4()` (0-arg, return value truncated into
- *   `fn_800A2114`'s own `u16` 2nd arg after adding 0x15) then
- *   `fn_800A2114` on the level's own "resolved course handle"
+ *   `SetScaleRecordType`'s own `u16` 2nd arg after adding 0x15) then
+ *   `SetScaleRecordType` on the level's own "resolved course handle"
  *   (`ctx->85F4` - same field game/UpdateChampionCompletionPhase.c's own top comment
  *   already documents), advancing to state 4.
  * - State 4: polls `IsScaleRecordFinished(ctx->85F4)` every call; once it returns
@@ -408,7 +408,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
  * - State 6: a 3rd, simpler `+0x70C` timer variant - once it crosses
  *   `1.5f`, advances to state 7.
  * - State 7: the SAME worker-thread teardown shape as
- *   game/TeardownChampionTexBindingCache.c's own state 1, plus one extra `fn_800A2114`
+ *   game/TeardownChampionTexBindingCache.c's own state 1, plus one extra `SetScaleRecordType`
  *   call (2nd arg literal 0, not the state-3 computation) before
  *   freeing both scratch buffers and returning 0xA.
  *
@@ -489,7 +489,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
     }
 
     case 3:
-        fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), (u16) (fn_800063B4() + 0x15), 0);
+        SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), (u16) (fn_800063B4() + 0x15), 0);
         ctx[2] = (u8) (ctx[2] + 1);
         break;
 
@@ -520,7 +520,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
         if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
             fn_8000D050(ctx);
-            fn_800A2114(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
+            SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
             Z_Free(*(void **) (ctx + 0x5EC));
             Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;
