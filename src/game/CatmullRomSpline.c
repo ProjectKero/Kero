@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/EvaluateLoopingCatmullRomSpline.h"
 #include "game/FloatSplitUtil.h"
+#include "game/PsVec.h"
 
 
 
@@ -17,7 +18,7 @@
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 33.11% (fuzzy)
+ * @note Match: 63.25% (fuzzy)
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
@@ -39,14 +40,14 @@
  *   b1 =  1.5t^3 - 2.5t^2 + 1
  *   b2 = -1.5t^3 +  2t^2 + 0.5t
  *   b3 =  0.5t^3 - 0.5t^2
- * writing `b0*p[i0] + b1*p[i1] + b2*p[i2] + b3*p[i3]` into `out` and
- * returning `out`. Real Gekko paired-single SIMD in retail (one
- * `psq_l`/`ps_muls0`/`ps_madds0` chain per point, xy paired + z
- * single) - written here as plain per-component C for a first cut
- * (index/wraparound correctness matters far more than matching the
- * exact instruction schedule). Was previously unclaimed; no real
- * caller found via static analysis. Real name/field types beyond the
- * confirmed math are unconfirmed - kept as a raw `f32*` array of Vec3s.
+ * writing `b0*p[i0] + b1*p[i1] + b2*p[i2] + b3*p[i3]` into `out` (one
+ * BlendVec4, accumulated in paired-single registers as retail does) and
+ * returning `out`. Was previously unclaimed; no real caller found via static
+ * analysis. Real name/field types beyond the confirmed math are
+ * unconfirmed - `points` is an array of Vec3s.
+ *
+ * NonMatching: the index arithmetic and the weights' constant loads (retail
+ * reads shared named pool constants) schedule differently.
  */
 void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t) {
     s32 whole;
@@ -54,8 +55,7 @@ void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t)
     f32 t2 = local * local;
     f32 t3 = t2 * local;
     s32 i0, i1, i2, i3;
-    f32 *p0, *p1, *p2, *p3;
-    f32 *dst = (f32 *) out;
+    Vec *p0, *p1, *p2, *p3;
     f32 b0, b1, b2, b3;
 
     if (whole > count) {
@@ -67,19 +67,17 @@ void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t)
     i2 = (whole < count) ? (whole + 1) : 0;
     i3 = (whole <= count - 2) ? (whole + 2) : (whole + 2 - count);
 
-    p0 = (f32 *) ((u8 *) points + i0 * 0xc);
-    p1 = (f32 *) ((u8 *) points + i1 * 0xc);
-    p2 = (f32 *) ((u8 *) points + i2 * 0xc);
-    p3 = (f32 *) ((u8 *) points + i3 * 0xc);
+    p0 = (Vec *) ((u8 *) points + i0 * 0xc);
+    p1 = (Vec *) ((u8 *) points + i1 * 0xc);
+    p2 = (Vec *) ((u8 *) points + i2 * 0xc);
+    p3 = (Vec *) ((u8 *) points + i3 * 0xc);
 
-    b0 = (-0.5f * t3) + t2 - (-0.5f * local);
+    b0 = (-0.5f * local + t2) - (0.5f * t3);
     b1 = (1.0f - (2.5f * t2)) + (1.5f * t3);
-    b2 = (0.5f * local) + (2.0f * t2) - (1.5f * t3);
-    b3 = (0.5f * t3) - (0.5f * t2);
+    b2 = (0.5f * local + 2.0f * t2) - (1.5f * t3);
+    b3 = -0.5f * t2 + 0.5f * t3;
 
-    dst[0] = (b0 * p0[0]) + (b1 * p1[0]) + (b2 * p2[0]) + (b3 * p3[0]);
-    dst[1] = (b0 * p0[1]) + (b1 * p1[1]) + (b2 * p2[1]) + (b3 * p3[1]);
-    dst[2] = (b0 * p0[2]) + (b1 * p1[2]) + (b2 * p2[2]) + (b3 * p3[2]);
+    BlendVec4((Vec *) out, p0, b0, p1, b1, p2, b2, p3, b3);
 
     return out;
 }

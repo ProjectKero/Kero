@@ -278,6 +278,42 @@ PSVEC_INLINE void ScaleAddVec(register Vec *dst, register Vec *a, register f32 k
 #endif
 }
 
+/* dst = a * ka + b * kb + c * kc + d * kd, accumulated in registers */
+PSVEC_INLINE void BlendVec4(register Vec *dst, register Vec *a, register f32 ka, register Vec *b, register f32 kb,
+                            register Vec *c, register f32 kc, register Vec *d, register f32 kd) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 pxy;
+    register f32 pz;
+    register f32 accxy;
+    register f32 accz;
+
+    asm {
+        psq_l     pxy, 0(a), 0, 0
+        psq_l     pz, 8(a), 1, 0
+        ps_muls0  accxy, pxy, ka
+        psq_l     pxy, 0(b), 0, 0
+        ps_muls0  accz, pz, ka
+        psq_l     pz, 8(b), 1, 0
+        ps_madds0 accxy, pxy, kb, accxy
+        psq_l     pxy, 0(c), 0, 0
+        ps_madds0 accz, pz, kb, accz
+        psq_l     pz, 8(c), 1, 0
+        ps_madds0 accxy, pxy, kc, accxy
+        psq_l     pxy, 0(d), 0, 0
+        ps_madds0 accz, pz, kc, accz
+        psq_l     pz, 8(d), 1, 0
+        ps_madds0 accxy, pxy, kd, accxy
+        ps_madds0 accz, pz, kd, accz
+        psq_st    accxy, 0(dst), 0, 0
+        psq_st    accz, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = a->x * ka + b->x * kb + c->x * kc + d->x * kd;
+    dst->y = a->y * ka + b->y * kb + c->y * kc + d->y * kd;
+    dst->z = a->z * ka + b->z * kb + c->z * kc + d->z * kd;
+#endif
+}
+
 /* p = (p - pivot) * k + pivot, for one {x, y} pair */
 PSVEC_INLINE void ScalePointAboutPivot(register f32 *p, register f32 *pivot, register f32 k) {
 #ifdef __MWERKS__ // clang-format off
