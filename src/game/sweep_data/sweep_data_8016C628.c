@@ -40,14 +40,7 @@
 #include "game/sweep_data/fn_800794F0.h"
 #include "game/sweep_data/fn_8007CD00.h"
 #include "game/JpTitlePhases.h"
-#include "game/sweep_data/fn_80088388.h"
-#include "game/sweep_data/fn_8008880C.h"
-#include "game/sweep_data/fn_80088C90.h"
-#include "game/sweep_data/fn_80089068.h"
-#include "game/sweep_data/fn_8008951C.h"
-#include "game/sweep_data/fn_800899C8.h"
-#include "game/sweep_data/fn_80089E84.h"
-#include "game/sweep_data/fn_8008A218.h"
+#include "game/ParticleEffectPresets.h"
 #include "game/sweep_data/fn_8008CB1C.h"
 #include "game/sweep_data/fn_8008DF74.h"
 #include "game/sweep_data/fn_8008EEF4.h"
@@ -248,16 +241,6 @@ extern char kTheFrolfCupBcTaglineJp[];
 extern char kTheFrolfCupBcDescJp[];
 #include "game/sweep_data/sweep_data_8016A5F8.h"
 extern void UpdateVsSetupWizard(void);
-extern void fn_8008A4CC(void);
-extern void fn_8008A130(void);
-extern void fn_80089CF4(void);
-extern void fn_80089840(void);
-extern void fn_80089390(void);
-extern void fn_80088ED8(void);
-extern void fn_80088B34(void);
-extern void fn_800886B0(void);
-extern void fn_80088B04(void);
-extern void fn_80088680(void);
 extern void fn_80092000(void);
 extern void SetupBallisticPowerTurnState(void);
 extern void SetupAimTurnState(void);

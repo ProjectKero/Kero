@@ -253,10 +253,9 @@ void SetVecXYZ(f32 *arg0, f32 x, f32 y, f32 z) {
  *
  * Resets a 3x3 float block at +0xC..+0x2C to identity (1.0 on the diagonal at
  * +0xC/+0x1C/+0x2C, 0.0 elsewhere) - likely an orientation or basis-matrix
- * reset. 1.0f/0.0f are this file's own separately-pooled
- * 1.0f/0.0f constants (a different.sdata2 address than game/fn_80088680.c's
- * kPresetField3COne/kPresetField40Zero, which hold the same values but were
- * pooled by a different original translation unit).
+ * reset. 1.0f/0.0f are this file's own separately-pooled 1.0f/0.0f
+ * constants (the particle effect presets in game/ParticleEffectPresets.c pool
+ * their own copies at another .sdata2 address).
  *
  * Found via m2c_sweep automated scan; the only fix needed was referencing the
  * real named float constants instead of m2c's bare 1.0f/0.0f literals (which
