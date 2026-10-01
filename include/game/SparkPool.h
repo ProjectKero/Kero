@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/CollisionNode.h"
 
 /* Four floats, copied as a block. */
 typedef struct Float4 {
@@ -13,9 +14,9 @@ typedef struct Float4 {
  * named; real names are unconfirmed. */
 typedef struct SparkParticle {
     f32 age;         /* 0x00: below the pool's "free" value means the slot is free */
-    f32 unk4;        /* 0x04 */
-    f32 unk8;        /* 0x08 */
-    f32 unkC;        /* 0x0C */
+    f32 lifetime;    /* 0x04 */
+    f32 size;        /* 0x08: grows by growth each second */
+    f32 growth;      /* 0x0C */
     f32 unk10;       /* 0x10 */
     Vec pos;         /* 0x14: where it was spawned */
     Float4 start;    /* 0x20: copied from the pool's start values */
@@ -28,9 +29,11 @@ typedef struct SparkParticle {
 /* The particle pool at (level data +0x2A0)->0x68: spawn ranges and the slots.
  * Only the fields fn_80050470 reads are named. */
 typedef struct SparkPool {
-    u8 pad00[0x0E];
+    CollisionNode *bounds; /* 0x00: its extents grow to hold every live particle */
+    u8 pad04[0x0E - 0x04];
     s16 count;           /* 0x0E: slots in `particles` */
-    u8 pad10[0x38 - 0x10];
+    u8 pad10[0x34 - 0x10];
+    s32 liveCount;       /* 0x34: how many particles the last step kept alive */
     f32 range0Start;     /* 0x38 */
     f32 range0End;       /* 0x3C */
     f32 range1Start;     /* 0x40 */

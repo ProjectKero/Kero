@@ -847,6 +847,7 @@ config.libs = [
             Object(NonMatching, "game/fn_8004FC60.c"),
             Object(NonMatching, "game/fn_8004FE78.c"),  # fn_8004FE78 (0x8004FE78, size 0x40): if a's own +0x44 float field is > lbl_8029D858 (same sub-object family as game/fn_8004FA08.c), subtracts b, clamps+flags if the result drops <= that constant, always returns 1. Was previously unclaimed, no real caller found via static analysis.
             Object(NonMatching, "game/fn_80050470.c"),
+            Object(Matching, "game/fn_800505F4.c"),  # fn_800505F4 (0x800505F4, size 0x194): steps a SparkPool's particles and grows its bounds. First decompile.
             Object(NonMatching, "game/fn_80050788.c"),
             Object(Matching, "game/fn_80050F5C.c"),  # fn_80050F5C (0x80050F5C, size 0x34): accumulates a 2D delta from a's own +0x38/+0x40 against b's own +0x0/+0x8 into out's own +0x0/+0x8. Was previously unclaimed - TRUE 0 diff confirmed, 6 real call sites (0x80089300 and 5 siblings) all themselves still fully unclaimed.
             Object(Matching, "game/fn_80050F90.c"),

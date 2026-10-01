@@ -47,10 +47,10 @@ BOOL fn_80050470(f32 *v) {
             p->age = lbl_8029D858;
             p->pos = *(Vec *) v;
             p->unk10 = lbl_8029D88C * (lbl_8029D890 * MTRandomFloat());
-            p->unk4 = IntegrateClampedValue(pool->range0Start, pool->range0End, lbl_8029D8D4, lbl_8029D8E4);
-            rate = lbl_8029D87C / p->unk4;
-            p->unk8 = IntegrateClampedValue(pool->range1Start, pool->range1End, lbl_8029D8E8, lbl_8029D8EC);
-            p->unkC = rate * (pool->unk48 - p->unk8);
+            p->lifetime = IntegrateClampedValue(pool->range0Start, pool->range0End, lbl_8029D8D4, lbl_8029D8E4);
+            rate = lbl_8029D87C / p->lifetime;
+            p->size = IntegrateClampedValue(pool->range1Start, pool->range1End, lbl_8029D8E8, lbl_8029D8EC);
+            p->growth = rate * (pool->unk48 - p->size);
             p->start = pool->start;
             p->velocity.v[0] = (pool->end.v[0] - p->start.v[0]) * rate;
             p->velocity.v[1] = (pool->end.v[1] - p->start.v[1]) * rate;
