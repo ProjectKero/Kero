@@ -1292,7 +1292,7 @@ config.libs = [
             Object(NonMatching, "game/AppendTextureKeyframe.c"),
             Object(Matching, "game/sweep/sweep_80032C34.c"),
             Object(NonMatching, "game/fn_80032C58.c"),  # fn_80032C58 (0x80032C58, size 0x48): first-time decompile of a previously fully-unclaimed gap. Sibling of SetRenderSlotFlags2. NonMatching: pointer-arithmetic/addressing-mode tie - see file's own top comment.
-            Object(NonMatching, "game/fn_80032CA0.c"),  # fn_80032CA0 (0x80032CA0, size 0xA0): first-time decompile of a previously fully-unclaimed gap, sibling of game/fn_80032AC0.c's own opcode-dispatch case-body family. Keyframe-duration accumulator/index advance - see file's own top comment.
+            Object(Matching, "game/fn_80032CA0.c"),
             Object(Matching, "game/fn_80032D40.c"),
             Object(Matching, "game/ResetActorSubStateAt0x10.c"),
             Object(Matching, "game/fn_80032DE4.c"),
