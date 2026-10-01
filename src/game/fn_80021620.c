@@ -5,7 +5,7 @@
 #include "game/GetTextureCacheSlot.h"
 #include "game/RenderPipelineState.h"
 #include "game/ComputeDistanceHelpers.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/fn_8003ED64.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SharedConstants.h"
@@ -19,7 +19,7 @@
 /**
  * @note Address: 0x80021620
  * @note Size: 0x3F8
- * @note Match: 68.44% (fuzzy)
+ * @note Match: 68.07% (fuzzy)
  *
  * Called from game/UpdateCorridorGroundNormalMovementState.c as
  * `fn_80021620(arg0, arg1, *(u16 *) (obj + 0x114))`. `obj->0x110` owns the
@@ -48,7 +48,7 @@
  * scales `track->0` (a float) by 0.9/0.8/0.5 depending on `g_levelData`'s
  * own flags/course-state, resets `track->0x7e`/`0x8c`, copies `obj->0xf8/
  * 0xfc/0x100` into `track->0x24/0x28/0x2c`, then calls the still-unclaimed
- * `fn_80040FEC(track, track+0x54, 0)`; on success (nonzero), runs an
+ * `SimulateProjectileLanding(track, track+0x54, 0)`; on success (nonzero), runs an
  * XZ-distance check against `lbl_80168EE0[obj->0x78]`'s own threshold
  * field using `track->0x78`'s indexed array (bails if the distance from
  * the array's first to last element is too big), then `fn_8003ED64(track)`,
@@ -65,7 +65,7 @@
  * (build/GKREB2/asm/game/fn_80021620.s / the retail DOL directly).
  */
 s32 fn_80021620(void *actor, void *obj, u16 state114) {
-    u8 *track = *(u8 **) ((u8 *) obj + 0x110);
+    MotionSweep *track = *(MotionSweep **) ((u8 *) obj + 0x110);
 
     {
         u8 *lvl = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xe)) * 0xa0 + 0x14;
@@ -140,25 +140,25 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         break;
     }
 
-    *(Vec *) (track + 0x18) = *(Vec *) ((u8 *) actor + 0x38);
+    track->origin = *(Vec *) ((u8 *) actor + 0x38);
 
     if (*(u32 *) ((u8 *) g_levelData + 4) & 1) {
-        *(f32 *) track = *(f32 *) track * lbl_8029CB1C;
+        track->speed = track->speed * lbl_8029CB1C;
     } else {
         s32 courseState = (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
         if (courseState == 9) {
-            *(f32 *) track = *(f32 *) track * lbl_8029CADC;
+            track->speed = track->speed * lbl_8029CADC;
         } else {
-            *(f32 *) track = *(f32 *) track * lbl_8029CAE8;
+            track->speed = track->speed * lbl_8029CAE8;
         }
     }
 
-    *(u16 *) (track + 0x7e) = 0;
-    *(f32 *) (track + 0x8c) = lbl_8029CAD4;
-    *(Vec *) (track + 0x24) = *(Vec *) ((u8 *) obj + 0xf8);
+    track->unk7E = 0;
+    track->sideAccel = lbl_8029CAD4;
+    track->anchor = *(Vec *) ((u8 *) obj + 0xf8);
 
-    if (fn_80040FEC(track, track + 0x54, 0) != 0) {
-        u16 count = *(u16 *) (track + 0x80);
+    if (SimulateProjectileLanding(track, &track->landing, 0) != 0) {
+        u16 count = track->pathCount;
         void *arrBase;
         f32 *first;
         f32 *last;
@@ -166,7 +166,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         f32 dist;
         MovementKindParams *seg;
 
-        arrBase = *(void **) ((u8 *) *(void **) (track + 0x78) + 0x14);
+        arrBase = track->path->data;
         first = (f32 *) arrBase;
         last = (f32 *) ((u8 *) arrBase + (count - 1) * 0xc);
         delta[0] = last[0] - first[0];
@@ -178,17 +178,17 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
             return 0;
         }
 
-        fn_8003ED64((MotionSweep *) track);
+        fn_8003ED64(track);
 
         {
-            u8 *elem = track;
             s32 i;
 
-            for (i = 0; i < *(s32 *) (track + 0x94); i++, elem += 0x14) {
-                void *ptr = *(void **) (elem + 0xa8);
+            for (i = 0; i < track->contactCount; i++) {
+                SweepContact *contact = &track->contacts[i];
+                void *ptr = contact->node;
 
                 if (*(u32 *) ((u8 *) ptr + 0x10) & 0x800) {
-                    s32 idx = *(s32 *) (elem + 0x98);
+                    s32 idx = contact->key;
                     f32 *elemPos = (f32 *) ((u8 *) arrBase + (idx - 1) * 0xc);
 
                     delta[0] = elemPos[0] - first[0];

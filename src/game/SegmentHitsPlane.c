@@ -1,6 +1,8 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/PSMathAsm.h"
+#include "game/PlaneOutcode.h"
+#include "game/SegmentHitsPlane.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -14,23 +16,14 @@
  * @note Size: 0xC0
  * @note Match: 100% (fuzzy)
  *
- * Real signature is 4 raw pointers: `(a, b, c, out)`, each `a`/`b`/`c`
- * a 2-float (x,z-style) pair. Computes a 2x2 determinant of `a` and
- * `c` (a cross-product/parallel-direction test) and bails (returns 0)
- * if it's outside a `[kSegmentIntersectEpsilon, kSegmentIntersectZero]`-
- * shaped band; otherwise computes a second determinant of `a` and `b`
- * plus a fixed field at `a+0xC`, divides by the first determinant,
- * checks the ratio isn't exactly on either of 2 more threshold
- * constants (`kSegmentIntersectZero`/`kSegmentIntersectOne` again),
- * and - only if the 4th pointer is non-NULL - writes an interpolated
- * 2-float point into it via `c + t*b`-style paired-single multiply-
- * adds. A classic 2D ray/line-segment-vs-line intersection test with
- * an optional output point. Written as several separate scoped asm{}
- * blocks, one per sda21 constant used after a branch, to avoid MWCC
- * hoisting a later constant's address materialization across an
- * earlier branch - keep them separate.
+ * Whether the segment from `start` by `delta` crosses `plane` from its front:
+ * `delta` must head into the plane (its dot with the normal is negative and
+ * not within the epsilon of zero) and reach it before its end. The crossing
+ * point goes to `hit` when that is not NULL. Retail's asm is one block per
+ * constant that is read after a branch, to keep MWCC from hoisting a later
+ * constant's address across an earlier branch - keep them separate.
  */
-s32 SegmentIntersect2D(register void *a, register void *b, register void *c, register void *out) {
+s32 SegmentHitsPlane(register Plane *plane, register Vec *start, register Vec *delta, register Vec *hit) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
     register s32 result;
 
@@ -38,11 +31,11 @@ s32 SegmentIntersect2D(register void *a, register void *b, register void *c, reg
         register const f32 *pThresh1 = &kSegmentIntersectEpsilon;
 #ifdef __MWERKS__ // clang-format off
         ASM {
-            psq_l    ps_4, 0(c), 0, 0
-            psq_l    ps_3, 0(a), 0, 0
-            psq_l    ps_1, 8(c), 1, 0
+            psq_l    ps_4, 0(delta), 0, 0
+            psq_l    ps_3, 0(plane), 0, 0
+            psq_l    ps_1, 8(delta), 1, 0
             ps_mul   ps_4, ps_4, ps_3
-            psq_l    ps_2, 8(a), 1, 0
+            psq_l    ps_2, 8(plane), 1, 0
             lfs      ps_0, 0(pThresh1)
             PS_DOT_MADD_SUM0(ps_4, ps_1, ps_4, ps_1, ps_2)
             ps_abs   ps_1, ps_4
@@ -67,10 +60,10 @@ s32 SegmentIntersect2D(register void *a, register void *b, register void *c, reg
             mr       result, r3
             b        done
         pass_upper_bound:
-            psq_l    ps_6, 0(b), 0, 0
-            psq_l    ps_5, 8(b), 1, 0
+            psq_l    ps_6, 0(start), 0, 0
+            psq_l    ps_5, 8(start), 1, 0
             ps_mul   ps_6, ps_6, ps_3
-            lfs      ps_0, 0xc(a)
+            lfs      ps_0, 0xc(plane)
             PS_DOT_MADD_SUM0(ps_6, ps_5, ps_6, ps_5, ps_2)
             fadds    ps_0, ps_0, ps_6
             fneg     ps_0, ps_0
@@ -95,16 +88,16 @@ s32 SegmentIntersect2D(register void *a, register void *b, register void *c, reg
             mr       result, r3
             b        done
         have_ratio:
-            cmplwi   out, 0
+            cmplwi   hit, 0
             beq      no_output
-            psq_l    ps_3, 0(c), 0, 0
-            psq_l    ps_1, 0(b), 0, 0
-            psq_l    ps_2, 8(c), 1, 0
-            psq_l    ps_0, 8(b), 1, 0
+            psq_l    ps_3, 0(delta), 0, 0
+            psq_l    ps_1, 0(start), 0, 0
+            psq_l    ps_2, 8(delta), 1, 0
+            psq_l    ps_0, 8(start), 1, 0
             ps_madds0 ps_3, ps_3, ps_7, ps_1
             ps_madds0 ps_2, ps_2, ps_7, ps_0
-            psq_st   ps_3, 0(out), 0, 0
-            psq_st   ps_2, 8(out), 1, 0
+            psq_st   ps_3, 0(hit), 0, 0
+            psq_st   ps_2, 8(hit), 1, 0
         no_output:
             li       r3, 1
             mr       result, r3

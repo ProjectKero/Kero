@@ -659,6 +659,9 @@ game/SegmentHitsPolygon.c:
 game/CollectSweepPathNodes.c:
 	.text       start:0x80040644 end:0x80040A14
 
+game/SimulateProjectileLanding.c:
+	.text       start:0x80040FEC end:0x80041610
+
 game/FindProjectileGroundHits.c:
 	.text       start:0x80041610 end:0x80041998
 
@@ -2149,7 +2152,7 @@ game/ResolveActorSweepCollision.c:
 game/CollectAabbNodesAlongClippedSegment.c:
 	.text       start:0x800B5674 end:0x800B5A94
 
-game/SegmentIntersect2D.c:
+game/SegmentHitsPlane.c:
 	.text       start:0x800B5A94 end:0x800B5B54
 
 game/TestPointWithinScaledRadiusOfAabb.c:

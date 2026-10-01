@@ -7,7 +7,7 @@
 #include "game/fn_80021A18.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 
 
 /**
@@ -20,7 +20,7 @@
  * `anchor` (and at extraData+0xF8), the actor's position in `origin` (and at
  * extraData+0xEC) and `speed`, clears extraData+0x44 and sets +0x45 to the
  * byte at +0x25 of the record at +0x118 plus a random bit less one. When
- * fn_80040FEC accepts the sweep it collects the contacts, clears +0x7E,
+ * SimulateProjectileLanding accepts the sweep it collects the contacts, clears +0x7E,
  * fires event 13 on the actor and returns 1; otherwise returns 0. Real
  * struct names past the offsets used here are unconfirmed - kept as raw
  * offset casts like game/fn_80022108.c.
@@ -45,7 +45,7 @@ s32 fn_80021A18(Actor *actor, Vec *dir, f32 speed) {
     bias = (MTRandomSmall() & 1) - 1;
     extra[0x45] = (u8) (*(u8 *) (*(u8 **) (extra + 0x118) + 0x25) + bias);
     *(Vec *) (extra + 0xEC) = actor->pos;
-    if (fn_80040FEC(sweep, sweep->state, 1) != 0) {
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         fn_8003ED64(sweep);
         sweep->unk7E = 0;
         fn_800224DC(actor, 13);

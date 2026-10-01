@@ -18,7 +18,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800224DC.h"
 #include "game/OctreeCollision.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
@@ -99,7 +99,7 @@ extern const f32 lbl_8029CB70;
  * Then branches on `arg1->0xB8` (a frame/phase counter): below 0x425,
  * blends toward the cached target unless bit 0x10 is set, then runs
  * the shared tail; at/above it, if bit 2 isn't set, either (bit 8 clear)
- * spawns a splash/impact hit-reaction node (fn_80040FEC/fn_8003ED64)
+ * spawns a splash/impact hit-reaction node (SimulateProjectileLanding/fn_8003ED64)
  * gated on the delta's dot sign, or (bit 8 set) re-scans the corridor
  * for the next node and runs a SECOND collision-dispatch tail variant,
  * or (bits 0x10/no-hit-node) calls fn_80012E04 and forwards to
@@ -451,7 +451,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             if (*(void **) (obj + 4) == NULL || (*(u32 *) (obj + 0) & 0x10)) {
                 f32 dot;
                 f32 nudge[3];
-                u8 *marker;
+                MotionSweep *marker;
 
                 {
                     Vec *tangent = (Vec *) (self + 0x5c);
@@ -471,18 +471,18 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     nudge[2] = -*(f32 *) (obj + 0x100);
                 }
 
-                marker = *(u8 **) (obj + 0x110);
-                *(f32 *) (marker + 0xc) = lbl_8029CAD4;
-                *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
-                NormalizeVec3Into(marker + 0x24, nudge);
-                *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
-                *(f32 *) (marker + 0) = lbl_8029CAE4;
-                *(Vec *) (obj + 0xf8) = *(Vec *) (marker + 0x24);
+                marker = *(MotionSweep **) (obj + 0x110);
+                marker->angle = lbl_8029CAD4;
+                marker->sideAccel = lbl_8029CAD4;
+                NormalizeVec3Into(&marker->anchor, nudge);
+                marker->origin = *(Vec *) (self + 0x38);
+                marker->speed = lbl_8029CAE4;
+                *(Vec *) (obj + 0xf8) = marker->anchor;
                 *(Vec *) (obj + 0xec) = *(Vec *) (self + 0x38);
 
-                if (fn_80040FEC(marker, marker + 0x54, 1) != 0) {
-                    fn_8003ED64((MotionSweep *) marker);
-                    *(u16 *) (marker + 0x7e) = 0;
+                if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
+                    fn_8003ED64(marker);
+                    marker->unk7E = 0;
                 } else {
                     fn_800128F8(arg0, arg1);
                     return;

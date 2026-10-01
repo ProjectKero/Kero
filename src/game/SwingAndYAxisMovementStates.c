@@ -29,7 +29,7 @@
 #include "game/TestVerticalProbeVsCollisionNode.h"
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/SharedConstants.h"
 
 #include "game/PsVec.h"
@@ -115,7 +115,7 @@ extern const f32 lbl_8029CB84;
  * - case 15: runs a swing-duration sub-state-machine (`obj->0x46/0x47`,
  *   same shape as UpdateSwingRotationMovementState.c's own), and once `obj->0xB8` clears the
  *   segment's own duration threshold, either finishes (spawns a
- *   hit-reaction node via CalcProjectileSpeed/fn_80040FEC/fn_8003ED64,
+ *   hit-reaction node via CalcProjectileSpeed/SimulateProjectileLanding/fn_8003ED64,
  *   SwitchAnimChannel/SeekAnimChannel state transition, advances the corridor
  *   cursor) or blends toward the segment midpoint. Falls through into
  *   the shared collision-dispatch tail.
@@ -164,13 +164,13 @@ extern const f32 lbl_8029CB84;
  * straight side-by-side diff.
  *
  * REAL BUG found and fixed (scattered-extern disagreement audit): the
- * hit-reaction fn_80040FEC call had a spurious 4th argument
+ * hit-reaction SimulateProjectileLanding call had a spurious 4th argument
  * (`*(f32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
  * this exact call site shows only r3/r4/r5 set immediately before the
  * `bl` (marker, marker+0x54, 0); the register a 4th arg would occupy
  * (r6) was already consumed by the preceding `marker->0x18 = self->0x38`
- * store and never reloaded. Matches fn_80040FEC's real 3-arg header
- * (include/game/fn_80040FEC.h) and its other, already-correct 3-arg call
+ * store and never reloaded. Matches SimulateProjectileLanding's real 3-arg header
+ * (include/game/SimulateProjectileLanding.h) and its other, already-correct 3-arg call
  * sites project-wide. 53.89% -> 54.29% fuzzy.
  */
 void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
@@ -247,15 +247,15 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                u8 *marker = *(u8 **) (obj + 0x110);
+                MotionSweep *marker = *(MotionSweep **) (obj + 0x110);
 
-                *(f32 *) (marker + 0xc) = dur;
-                *(f32 *) (marker + 0) = CalcProjectileSpeed(lbl_8029CAFC * lbl_80168EE0[*(u16 *) (obj + 0x78)].unk04, dur, *(f32 *) (obj + 0x18));
-                *(Vec *) (marker + 0x24) = *(Vec *) (obj + 0xf8);
-                *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
-                *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
+                marker->angle = dur;
+                marker->speed = CalcProjectileSpeed(lbl_8029CAFC * lbl_80168EE0[*(u16 *) (obj + 0x78)].unk04, dur, *(f32 *) (obj + 0x18));
+                marker->anchor = *(Vec *) (obj + 0xf8);
+                marker->origin = *(Vec *) (self + 0x38);
+                marker->sideAccel = lbl_8029CAD4;
 
-                if (!TryCollectMotionSweep((MotionSweep *) marker)) {
+                if (!TryCollectMotionSweep(marker)) {
                     SwitchAnimChannel(arg0, 4);
                 } else {
                     SeekAnimChannel(arg0, 5, 0x64);
@@ -774,7 +774,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 93.52% (fuzzy)
+ * @note Match: 93.65% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -865,7 +865,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             GroundProbe landingProbe;
             f32 bound;
             f32 angle;
-            void *marker;
+            MotionSweep *marker;
 
             *(u8 *) (obj + 0x7e) = counter;
 
@@ -898,21 +898,19 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             angle = MTRandomFloat();
-            marker = *(void **) (obj + 0x110);
-            *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
-            *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
-            *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
-            *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
-            *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
-            *(Vec *) ((u8 *) marker + 0x18) = *(Vec *) (self + 0x38);
-            *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
+            marker = *(MotionSweep **) (obj + 0x110);
+            marker->angle = lbl_8029CB38;
+            marker->speed = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
+            marker->anchor = *(Vec *) (obj + 0xf8);
+            marker->origin = *(Vec *) (self + 0x38);
+            marker->sideAccel = lbl_8029CAD4;
 
             {
                 s32 launched = 0;
 
-                if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                    fn_8003ED64((MotionSweep *) marker);
-                    *(u16 *) ((u8 *) marker + 0x7e) = 0;
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                    fn_8003ED64(marker);
+                    marker->unk7E = 0;
                     launched = 1;
                 }
 
@@ -1031,7 +1029,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 94.07% (fuzzy)
+ * @note Match: 93.83% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -1186,7 +1184,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             GroundProbe landingProbe;
                             f32 bound;
                             f32 angle;
-                            void *marker;
+                            MotionSweep *marker;
 
                             *(u8 *) (obj + 0x7e) = counter;
 
@@ -1219,21 +1217,19 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
 
                             angle = MTRandomFloat();
-                            marker = *(void **) (obj + 0x110);
-                            *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
-                            *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
-                            *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
-                            *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
-                            *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
-                            *(Vec *) ((u8 *) marker + 0x18) = pos;
-                            *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
+                            marker = *(MotionSweep **) (obj + 0x110);
+                            marker->angle = lbl_8029CB38;
+                            marker->speed = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
+                            marker->anchor = *(Vec *) (obj + 0xf8);
+                            marker->origin = pos;
+                            marker->sideAccel = lbl_8029CAD4;
 
                             {
                                 s32 launched = 0;
 
-                                if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                                    fn_8003ED64((MotionSweep *) marker);
-                                    *(u16 *) ((u8 *) marker + 0x7e) = 0;
+                                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                                    fn_8003ED64(marker);
+                                    marker->unk7E = 0;
                                     launched = 1;
                                 }
                                 if (launched) {

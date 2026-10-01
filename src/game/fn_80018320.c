@@ -10,7 +10,7 @@
 #include "game/RotatePoint.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/fn_8003ED64.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8004F6A4.h"
@@ -44,7 +44,7 @@
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 89.44% (fuzzy)
+ * @note Match: 89.43% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -76,7 +76,7 @@
  * shaped call, same case-1/2/3/default bound select as
  * game/UpdateYWindowMovementState.c's own sibling block) and spawning
  * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
- * duration, fn_80040FEC probe, fn_8003ED64 spawn, fn_800224DC event
+ * duration, SimulateProjectileLanding probe, fn_8003ED64 spawn, fn_800224DC event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
  * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
  *
@@ -191,7 +191,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             } else {
                 s32 band;
                 f32 bound;
-                u8 *marker;
+                MotionSweep *marker;
                 f32 dur;
 
                 PlaySfxAtPositionB(0x14d, self + 0x38, 100.0f);
@@ -241,18 +241,18 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 }
 
                 dur = CalcProjectileSpeed(lbl_8029CAD0 + MTRandomFloat(), lbl_8029CB38, *(f32 *) (companion + 0x18));
-                marker = *(u8 **) (companion + 0x110);
-                *(f32 *) (marker + 0xc) = lbl_8029CB38;
-                *(f32 *) (marker + 0) = dur;
+                marker = *(MotionSweep **) (companion + 0x110);
+                marker->angle = lbl_8029CB38;
+                marker->speed = dur;
                 *(s32 *) (marker + 0x24) = *(s32 *) (companion + 0xf8);
                 *(s32 *) (marker + 0x28) = *(s32 *) (companion + 0xfc);
                 *(s32 *) (marker + 0x2c) = *(s32 *) (companion + 0x100);
-                *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
-                *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
+                marker->origin = *(Vec *) (self + 0x38);
+                marker->sideAccel = lbl_8029CAD4;
 
-                if (fn_80040FEC(marker, marker + 0x54, 0) != 0) {
-                    fn_8003ED64((MotionSweep *) marker);
-                    *(u16 *) (marker + 0x7e) = 0;
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                    fn_8003ED64(marker);
+                    marker->unk7E = 0;
 
                     fn_800224DC((Actor *) self, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

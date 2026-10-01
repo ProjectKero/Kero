@@ -13,7 +13,7 @@
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/CalcProjectileRange.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/UpdateHitReactionMovementState.h"

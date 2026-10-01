@@ -11,7 +11,7 @@
 #include "game/fn_80012E04.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/UpdateTexturedSurfaceRollMovementState.h"
 
 
@@ -93,21 +93,21 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C)) == 0) {
         u8 *record = *(u8 **) (self + 0x74);
-        u8 *marker = *(u8 **) (record + 0x110);
+        MotionSweep *marker = *(MotionSweep **) (record + 0x110);
 
         *(f32 *) (marker + 0xC) = lbl_8029CAD4;
-        *(f32 *) (marker + 0x8C) = lbl_8029CAD4;
-        NormalizeVec3Into(marker + 0x24, self + 0x5C);
-        *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
-        *(f32 *) (marker + 0) = lbl_8029CAD4;
-        *(Vec *) (record + 0xF8) = *(Vec *) (marker + 0x24);
+        marker->sideAccel = lbl_8029CAD4;
+        NormalizeVec3Into(&marker->anchor, self + 0x5C);
+        marker->origin = *(Vec *) (self + 0x38);
+        marker->speed = lbl_8029CAD4;
+        *(Vec *) (record + 0xF8) = marker->anchor;
         *(u8 *) (record + 0x44) = 0;
         *(u8 *) (record + 0x45) = (u8) (*(u8 *) (*(u8 **) (record + 0x118) + 0x25) + ((MTRandomSmall() & 1) - 1));
         *(Vec *) (record + 0xEC) = *(Vec *) (self + 0x38);
 
-        if (fn_80040FEC(marker, marker + 0x54, 1) != 0) {
-            fn_8003ED64((MotionSweep *) marker);
-            *(u16 *) (marker + 0x7E) = 0;
+        if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
+            fn_8003ED64(marker);
+            marker->unk7E = 0;
             fn_800224DC(arg0, 0xD);
         }
     }

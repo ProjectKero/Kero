@@ -46,7 +46,7 @@
 #include "game/GetReflectionAngle.h"
 #include "game/fn_8000942C.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/IndexedElementArray.h"
 #include "game/MTRandomFloat.h"
 #include "game/SharedConstants.h"
@@ -804,7 +804,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         if (*(u32 *) (level + 0x378) == 0) {
             *(void **) (level + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
-        if (fn_80040FEC(level + 0x300, level + 0x354, 1) != 0) {
+        if (SimulateProjectileLanding((MotionSweep *) (level + 0x300), (Vec *) (level + 0x354), 1) != 0) {
             fn_8003ED64((MotionSweep *) (level + 0x300));
         }
         return;

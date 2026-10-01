@@ -9,7 +9,7 @@
 #include "game/fn_80022108.h"
 #include "game/fn_800224DC.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 
 
 /**
@@ -23,7 +23,7 @@
  * position (+0x24) at +0xF8, then puts the actor's position in the
  * sub-record at +0x110 (+0x18), stores `arg2`/`arg3` in its +0x0/+0xC,
  * clears +0x8C, creates its element array (+0x78) on first use, has it
- * reset by fn_80040FEC (and fn_8003ED64 when that succeeds), clears +0x7E,
+ * reset by SimulateProjectileLanding (and fn_8003ED64 when that succeeds), clears +0x7E,
  * fires event 10 (9 when `flag` is set) on the actor, cancels pending level
  * event 9 and clears bit 0 of g_levelData's flags word (+0x4). Every caller
  * passes 0 for `flag`. Real struct names past the offsets used here are
@@ -44,7 +44,7 @@ void fn_80022108(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
-    if (fn_80040FEC(sweep, sweep->state, 0) != 0) {
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
         fn_8003ED64(sweep);
     }
     sweep->unk7E = 0;

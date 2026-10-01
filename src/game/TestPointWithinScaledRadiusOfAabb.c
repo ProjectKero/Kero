@@ -17,7 +17,7 @@
  * each of pos.x/y/z clamps against `b`'s min corner (+0x0/+0x4/+0x8) and
  * max corner (+0xc/+0x10/+0x14) - classic point-to-AABB clamped squared
  * distance - and returns whether the accumulated squared distance is
- * within radius^2. Sibling of SegmentIntersect2D (same previously-
+ * within radius^2. Sibling of SegmentHitsPlane (same previously-
  * unclaimed 33-function cluster, same kSegmentIntersectZero constant, here reused
  * by retail as both the axis-clamp threshold and the sum accumulator's
  * initial value - kept as the same extern rather than a literal to stay

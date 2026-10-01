@@ -13,12 +13,12 @@
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
-#include "game/ShotParams.h"
+#include "game/MotionSweep.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
 #include "game/ApplyChampionAimInput.h"
@@ -114,7 +114,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 
     tilt = ComputeDistance3D(&stick.x);
     if (tilt > lbl_8029C8D8) {
-        ShotParams *shot = (ShotParams *) (ctx + 0x300);
+        MotionSweep *shot = (MotionSweep *) (ctx + 0x300);
         f32 rate;
         f32 power;
         f32 maxPower;
@@ -126,12 +126,12 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             }
         }
         rate = *(f32 *) (ctx + 0x388) * dt;
-        power = shot->power;
-        maxPower = shot->maxPower;
+        power = shot->speed;
+        maxPower = shot->maxSpeed;
         powerDelta = lbl_8029C900 * (lbl_8029C8C8 * (rate * stick.z)) + power;
         if (powerDelta >= maxPower) {
             if (power <= maxPower) {
-                shot->power = maxPower;
+                shot->speed = maxPower;
                 powerDelta = lbl_8029C8D8;
             } else if (powerDelta >= power) {
                 powerDelta = lbl_8029C8D8;
@@ -164,7 +164,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             f32 pitch;
 
             pitchDelta = delta;
-            pitch = delta + ((ShotParams *) (ctx + 0x300))->pitch;
+            pitch = delta + ((MotionSweep *) (ctx + 0x300))->angle;
             if (pitch < lbl_8029C924 || pitch > lbl_8029C938) {
                 pitchDelta = lbl_8029C8D8;
             }
@@ -248,24 +248,24 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     }
 
     if (changed) {
-        ShotParams trial = *(ShotParams *) (ctx + 0x300);
+        MotionSweep trial = *(MotionSweep *) (ctx + 0x300);
         AlignedMtx44 turn;
 
-        trial.pitch += pitchDelta;
-        trial.power += powerDelta;
+        trial.angle += pitchDelta;
+        trial.speed += powerDelta;
         if (lbl_8029C8D8 != turnDelta) {
             AxisAngleToMtx44(turn.m, &g_unitAxes[1], turnDelta);
-            RotatePoint(&trial.direction, &trial.direction, turn.m);
-            NormalizeVec3(&trial.direction);
+            RotatePoint(&trial.anchor, &trial.anchor, turn.m);
+            NormalizeVec3(&trial.anchor);
         }
-        if (fn_80040FEC(&trial, trial.path, 1) != 0) {
-            *(ShotParams *) (ctx + 0x300) = trial;
+        if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
+            *(MotionSweep *) (ctx + 0x300) = trial;
             fn_8003ED64((MotionSweep *) (ctx + 0x300));
             if (fabsf(turnDelta) > kFloatEpsilon) {
                 u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
                 Actor *actor = *(Actor **) (rec + 0x10);
 
-                actor->rot[2] = trial.direction;
+                actor->rot[2] = trial.anchor;
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);

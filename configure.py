@@ -817,6 +817,7 @@ config.libs = [
             Object(Matching, "game/fn_800401F4.c"),
             Object(NonMatching, "game/SegmentHitsPolygon.c"),  # SegmentHitsPolygon (0x800403BC, size 0x288): a line segment against a convex planar polygon.
             Object(NonMatching, "game/CollectSweepPathNodes.c"),  # CollectSweepPathNodes (0x80040644, size 0x3D0): the nodes a motion sweep path touches.
+            Object(NonMatching, "game/SimulateProjectileLanding.c"),  # SimulateProjectileLanding (0x80040FEC, size 0x624): marches a projectile arc to where it lands.
             Object(NonMatching, "game/FindProjectileGroundHits.c"),  # FindProjectileGroundHits (0x80041610, size 0x388): marches a projectile arc and reports the steps that reach the ground.
             Object(Matching, "game/CalcProjectileRange.c"),
             Object(Matching, "game/SetActorSubStateAnglesAt0x44.c"),
@@ -1583,7 +1584,7 @@ config.libs = [
             Object(NonMatching, "game/ResolveSweepVsQuadFootprint.c"),  # part of the same unclaimed cluster - sweep-vs-quad-footprint collision resolve, the 3rd of fn_800B5268.c's dispatched shape tests: builds a 4-corner footprint via the not-independently-landed BuildNodeWorldAabbCorners, then per-edge tests an interior-vs-corner-nearest case with real (confirmed) differing math for each - see file's own comment.
             Object(NonMatching, "game/ResolveActorSweepCollision.c"),  # part of the same unclaimed cluster - the per-actor collision-resolution driver that dispatches into fn_800B4620/fn_800B4A04/fn_800B4D38 - see file's own comment for details.
             Object(NonMatching, "game/CollectAabbNodesAlongClippedSegment.c"),  # part of the same unclaimed cluster, right after fn_800B5268.c's driver - walks a node list, builds each node's world AABB (BuildAabbCorners for rotation-aware nodes, inlined equivalent math otherwise), overlap-tests against outList's own query box, then clips a segment against it (4-pass plane clip, confirmed to only ever read back ONE fixed plane's data despite stashing 4 - see file's own comment) before prepending survivors onto outList. No byte-match attempted given the unlanded BuildNodeLocalToWorldMtx dependency and this cluster's usual scalar rewrite gap.
-            Object(Matching, "game/SegmentIntersect2D.c"),
+            Object(Matching, "game/SegmentHitsPlane.c"),
             Object(NonMatching, "game/TestPointWithinScaledRadiusOfAabb.c"),  # 2nd function landed from the same unclaimed cluster - point-to-AABB clamped squared-distance-vs-radius test.
             Object(Matching, "game/ComputeTriangleCross.c"),
             Object(Matching, "game/ComputeTriangleNormal.c"),

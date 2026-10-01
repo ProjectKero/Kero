@@ -10,7 +10,7 @@
 #include "game/RotatePoint.h"
 #include "game/fn_80021FE8.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 
 extern const f32 lbl_8029CBAC; /* pi */
 extern const f32 lbl_8029CBB0; /* 45.0f */
@@ -30,7 +30,7 @@ extern const f32 lbl_8029CBBC; /* 10 degrees, in radians */
  * set to a random one between 70 and 80 degrees down and its speed follows
  * from a random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
  * extraData+0x18). Then, as in fn_80022108, the path array is created on
- * first use, fn_80040FEC and fn_8003ED64 collect the contacts and +0x7E is
+ * first use, SimulateProjectileLanding and fn_8003ED64 collect the contacts and +0x7E is
  * cleared. Real struct names past the offsets used here are unconfirmed -
  * kept as raw offset casts like game/fn_80022108.c.
  */
@@ -51,7 +51,7 @@ void fn_80021FE8(Actor *actor, MotionSweep *sweep) {
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
-    if (fn_80040FEC(sweep, sweep->state, 0) != 0) {
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
         fn_8003ED64(sweep);
     }
     sweep->unk7E = 0;

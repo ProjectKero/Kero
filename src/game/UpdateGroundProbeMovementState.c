@@ -25,7 +25,7 @@
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
 #include "game/TryCollectMotionSweep.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
 #include "game/fabsf.h"
@@ -91,7 +91,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
  * ground found) and the leftover velocity is tiny (or the terminal
  * value 0x7F), or bit 0x100 was set and the accumulated slide distance
  * (ComputeDistance3D) exceeds threshold, fires fn_800128F8 or spawns a
- * hit-reaction node (CalcProjectileSpeed duration, fn_80040FEC probe,
+ * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
  * fn_8003ED64 spawn, fn_800224DC event 0xA) exactly like
  * UpdateCorridorFollowMovementState's own corridor-advance block.
  *
@@ -107,13 +107,13 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
  * the order of the sweep-accumulator vector math.
  *
  * REAL BUG found and fixed (scattered-extern disagreement audit): the
- * hit-reaction fn_80040FEC call had a spurious 4th argument
+ * hit-reaction SimulateProjectileLanding call had a spurious 4th argument
  * (`*(f32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
  * this exact call site shows only r3/r4/r5 set immediately before the
  * `bl` (marker, marker+0x54, 0); the register a 4th arg would occupy
  * (r6) was already consumed by the preceding `marker->0x18 = self->0x38`
- * store and never reloaded for the call. Matches fn_80040FEC's real
- * 3-arg header (include/game/fn_80040FEC.h) and its other, already-
+ * store and never reloaded for the call. Matches SimulateProjectileLanding's real
+ * 3-arg header (include/game/SimulateProjectileLanding.h) and its other, already-
  * correct 3-arg call sites project-wide.
  */
 void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {

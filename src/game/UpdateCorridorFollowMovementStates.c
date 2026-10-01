@@ -21,7 +21,7 @@
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/CalcProjectileRange.h"
 #include "game/fn_80006F3C.h"
 #include "game/fn_8003E3D4.h"
@@ -100,7 +100,7 @@
  * to UpdateCorridorFallbackSearchMovementState instead. Otherwise walks `arg1`'s own corridor-node
  * array (via its `+0x78` track descriptor's count/array fields) one
  * step per call, using its own `+0x7e` cursor: at the last node, spawns
- * a fade-out "trail marker" record (fn_80040FEC/fn_8003ED64, same
+ * a fade-out "trail marker" record (SimulateProjectileLanding/fn_8003ED64, same
  * record shape as game/DrawChampionAimRibbon.c's own trail-ribbon spawn) and
  * signals a state advance; otherwise re-derives a "remaining distance"
  * unit vector (NormalizeVec3) and a `lbl_8029CAE4/dt`-scaled delta into
@@ -164,7 +164,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             u8 counter = *(u8 *) (obj + 0x7e) + 1;
             Mtx44 rotMtx;
             f32 angle;
-            void *marker;
+            MotionSweep *marker;
 
             *(u8 *) (obj + 0x7e) = counter;
 
@@ -197,16 +197,16 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             angle = MTRandomFloat();
-            marker = *(void **) (obj + 0x110);
-            *(f32 *) ((u8 *) marker + 0xc) = lbl_8029CB38;
-            *(f32 *) ((u8 *) marker + 0x0) = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
-            *(Vec *) ((u8 *) marker + 0x24) = *(Vec *) (obj + 0xf8);
-            *(Vec *) ((u8 *) marker + 0x18) = *(Vec *) (self + 0x38);
-            *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
+            marker = *(MotionSweep **) (obj + 0x110);
+            marker->angle = lbl_8029CB38;
+            marker->speed = CalcProjectileSpeed(lbl_8029CAD0 + angle, lbl_8029CB38, *(f32 *) (obj + 0x18));
+            marker->anchor = *(Vec *) (obj + 0xf8);
+            marker->origin = *(Vec *) (self + 0x38);
+            marker->sideAccel = lbl_8029CAD4;
 
-            if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                fn_8003ED64((MotionSweep *) marker);
-                *(u16 *) ((u8 *) marker + 0x7e) = 0;
+            if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
+                fn_8003ED64(marker);
+                marker->unk7E = 0;
 
                 fn_800224DC(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

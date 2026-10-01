@@ -14,7 +14,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/RotatePoint.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/fn_8003ED64.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/OctreeCollision.h"
@@ -183,7 +183,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * node's own cached kind, and - unless fully airborne (`+0x1C` set) -
  * either commits the new position directly or (when close enough to the
  * current position) blends a rotated "lean" direction and possibly spawns
- * a fade-out trail marker (same fn_80040FEC/fn_8003ED64 shape as
+ * a fade-out trail marker (same SimulateProjectileLanding/fn_8003ED64 shape as
  * game/DrawChampionAimRibbon.c's own trail-ribbon spawn) before dispatching a state
  * transition event. Otherwise (no usable found node initially), builds
  * an AABB from the candidate probe box via fn_800CA24C/fn_800C98EC to
@@ -1272,7 +1272,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 90.97% (fuzzy)
+ * @note Match: 91.26% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -1281,7 +1281,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
  * - 0: waits for `+0x10` (an accumulated timer) to reach `+0x14`, then
  *   ends the reaction (SwitchAnimChannel(0x17)), clears the corridor-follow
  *   flag bits, and spawns a fade-out trail marker from the corridor's
- *   own `+0x110` marker record (same fn_80040FEC/fn_8003ED64 shape as
+ *   own `+0x110` marker record (same SimulateProjectileLanding/fn_8003ED64 shape as
  *   game/DrawChampionAimRibbon.c's own trail-ribbon spawn).
  * - 5 or 23: once `+0xB8` clears a threshold, advances the corridor
  *   cursor (same `+0x110` track descriptor as this cluster's other
@@ -1347,25 +1347,22 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         *(f32 *) (obj + 0x10) = *(f32 *) (obj + 0x10) + farg0;
         if (*(f32 *) (obj + 0x10) >= *(f32 *) (obj + 0x14)) {
-            u8 *marker;
+            MotionSweep *marker;
 
             SwitchAnimChannel(arg0, 0x17);
             *(s32 *) (obj + 0) &= ~3;
 
-            marker = *(u8 **) (obj + 0x110);
+            marker = *(MotionSweep **) (obj + 0x110);
             {
-                s32 x = *(s32 *) (marker + 0x24);
-                *(s32 *) (obj + 0xF8) = x;
-                *(s32 *) (obj + 0xFC) = *(s32 *) (marker + 0x28);
-                *(s32 *) (obj + 0x100) = *(s32 *) (marker + 0x2C);
+                *(Vec *) (obj + 0xF8) = marker->anchor;
 
-                if (fn_80040FEC(marker, marker + 0x54, 0) == 0) {
+                if (SimulateProjectileLanding(marker, &marker->landing, 0) == 0) {
                     SwitchAnimChannel(arg0, 4);
                 } else {
-                    fn_8003ED64((MotionSweep *) marker);
+                    fn_8003ED64(marker);
                 }
             }
-            *(u16 *) (marker + 0x7E) = 0;
+            marker->unk7E = 0;
             *(s32 *) (obj + 0) |= 0x40000004;
         }
         break;

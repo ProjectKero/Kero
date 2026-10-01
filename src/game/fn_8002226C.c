@@ -6,7 +6,7 @@
 #include "game/MotionSweep.h"
 #include "game/fn_8002226C.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 
 
 /**
@@ -18,7 +18,7 @@
  * extraData+0x110): clears extraData+0x44, sets +0x45 to a random bit, keeps
  * the actor's position at +0xEC and the sweep's direction (`anchor`) at
  * +0xF8, scales the sweep's speed by the float at +8 of `power`, creates the
- * path array on first use, has fn_80040FEC and fn_8003ED64 collect the
+ * path array on first use, has SimulateProjectileLanding and fn_8003ED64 collect the
  * contacts, clears +0x7E, and finally scales the speed by 0.1. Real struct
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts like game/fn_80022108.c.
@@ -35,7 +35,7 @@ void fn_8002226C(Actor *actor, MotionSweep *sweep, void *power) {
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
-    if (fn_80040FEC(sweep, sweep->state, 1) != 0) {
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         fn_8003ED64(sweep);
     }
     sweep->unk7E = 0;

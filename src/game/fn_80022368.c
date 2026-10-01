@@ -5,7 +5,7 @@
 #include "game/MotionSweep.h"
 #include "game/fn_80022368.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 
 /**
  * @note Address: 0x80022368
@@ -27,7 +27,7 @@ void fn_80022368(Actor *actor, MotionSweep *sweep, void *power) {
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
-    if (fn_80040FEC(sweep, sweep->state, 1) != 0) {
+    if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
         fn_8003ED64(sweep);
     }
     sweep->unk7E = 0;

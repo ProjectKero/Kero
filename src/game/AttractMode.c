@@ -39,10 +39,10 @@
 #include "game/RotatePoint.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_8003ED64.h"
-#include "game/fn_80040FEC.h"
+#include "game/SimulateProjectileLanding.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/PlaceAimTurnChildActors.h"
-#include "game/ShotParams.h"
+#include "game/MotionSweep.h"
 #include "game/AlignedMtx44.h"
 #include "game/fn_800BD6A8.h"
 #include "game/fn_800BD73C.h"
@@ -762,26 +762,26 @@ void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     {
         /* Trial copy of the shot setup (ctx+0x300), modified below and
          * committed only if the trace over it succeeds. */
-        ShotParams trial = *(ShotParams *) (ctx + 0x300);
+        MotionSweep trial = *(MotionSweep *) (ctx + 0x300);
         AlignedMtx44 turn;
 
-        trial.pitch += angleDelta;
-        trial.power += powerDelta;
+        trial.angle += angleDelta;
+        trial.speed += powerDelta;
         if (stickDelta != kRoundDataField0x3CZero) {
             AxisAngleToMtx44(turn.m, &g_unitAxes[1], stickDelta);
-            RotatePoint(&trial.direction, &trial.direction, turn.m);
-            NormalizeVec3(&trial.direction);
+            RotatePoint(&trial.anchor, &trial.anchor, turn.m);
+            NormalizeVec3(&trial.anchor);
         }
 
-        if (fn_80040FEC(&trial, trial.path, 1) != 0) {
-            *(ShotParams *) (ctx + 0x300) = trial;
+        if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
+            *(MotionSweep *) (ctx + 0x300) = trial;
             fn_8003ED64((MotionSweep *) (ctx + 0x300));
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
                 u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
                 Actor *actor = *(Actor **) (rec + 0x10);
 
-                actor->rot[2] = trial.direction;
+                actor->rot[2] = trial.anchor;
                 CrossVec(&actor->rot[1], &actor->rot[2], &actor->rot[0]);
                 NormalizeVec3(&actor->rot[0]);
                 CrossVec(&actor->rot[2], &actor->rot[0], &actor->rot[1]);
@@ -1466,7 +1466,7 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
  * (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`fn_800224DC`) and aim
  * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera`),
  * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
- * one spline step (`fn_80040FEC`/`fn_8003ED64`). Then handles the
+ * one spline step (`SimulateProjectileLanding`/`fn_8003ED64`). Then handles the
  * current pad-input event mask (`arg1->8`), an aim-camera state
  * transition (`ActivateSceneView`/`fn_800BD73C`/`fn_800BD6A8`/`SetupAimTrailMarker`),
  * and (when the active camera isn't in "action replay" mode) applies a
@@ -1528,7 +1528,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
             M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
-        if (fn_80040FEC((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, 1) != 0) {
+        if (SimulateProjectileLanding((MotionSweep *) ((u8 *) arg0 + 0x300), (Vec *) ((u8 *) arg0 + 0x354), 1) != 0) {
             fn_8003ED64((MotionSweep *) ((u8 *) arg0 + 0x300));
         }
         CopySceneSlotView(scene, 1, 0);
@@ -1545,7 +1545,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             return 2;
         }
         if ((flags & 0x1000) && (flags & 0x2000)) {
-            if (fn_80040FEC((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, 1) != 0) {
+            if (SimulateProjectileLanding((MotionSweep *) ((u8 *) arg0 + 0x300), (Vec *) ((u8 *) arg0 + 0x354), 1) != 0) {
                 fn_8003ED64((MotionSweep *) ((u8 *) arg0 + 0x300));
             }
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFFFDFFF);

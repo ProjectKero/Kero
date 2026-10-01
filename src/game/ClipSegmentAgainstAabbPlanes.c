@@ -43,7 +43,7 @@ extern CullPlane lbl_8024FE70[6];
  * planes: returns 1 if near >= kSegmentIntersectZero, else returns whether
  * far < lbl_8029ED5C (the disasm's own real final comparison, re-using
  * the same constant `far` was originally seeded from - not a
- * simplification). Sibling of SegmentIntersect2D.c (same cluster,
+ * simplification). Sibling of SegmentHitsPlane.c (same cluster,
  * same paired-single "asm block per sda21 constant" gotcha - see
  * kero_ps_math_asm_blocks memory) but 3D and against a real 6-plane
  * bounding volume rather than a single 2D determinant test.
@@ -69,7 +69,7 @@ extern CullPlane lbl_8024FE70[6];
  * than written, even across separate asm{} blocks (confirmed by
  * splitting each into its own block, which made no difference) - this
  * is NOT the same "hoist across a branch" hazard as
- * SegmentIntersect2D.c (there's no branch between these two loads
+ * SegmentHitsPlane.c (there's no branch between these two loads
  * here) but some other MWCC scheduling heuristic for long-lived
  * register-pinned values; the sibling `kSegmentIntersectEpsilon` seed 2 lines later
  * does NOT get moved, so it isn't a blanket "hoist all loop-invariant
