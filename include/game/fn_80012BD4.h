@@ -11,6 +11,6 @@
  * the probes of the entries under obj+0x110. Sets pos[1] (to the height found
  * plus the state's height offset), gives the surface normal to `outNormal`,
  * and returns the node found (or NULL). */
-void *fn_80012BD4(Actor *actor, void *obj, f32 *pos, Vec *outNormal);
+void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal);
 
 #endif

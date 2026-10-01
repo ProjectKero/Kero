@@ -537,7 +537,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 84.35% (fuzzy)
+ * @note Match: 91.01% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -567,10 +567,8 @@ collision_tail:
 void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
-    s32 sp3C;
-    f32 sp40;
-    s32 sp44;
-    s32 sp30[3]; /* fn_80012BD4's surface normal (a Vec) */
+    Vec spos;
+    Vec normal; /* fn_80012BD4's surface normal */
 
     {
         s32 flags = *(s32 *) (obj + 0);
@@ -620,9 +618,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 SubScaleVec((Vec *) (obj + 0xAC), (Vec *) node, (Vec *) (obj + 0xEC), lbl_8029CAE4 / farg0);
             }
 
-            sp3C = *(s32 *) (node + 0);
-            sp40 = *(f32 *) (node + 4);
-            sp44 = *(s32 *) (node + 8);
+            spos = *(Vec *) node;
 
             if (!atEnd) {
                 void *hitNode = NULL;
@@ -644,7 +640,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
                         switch (kind) {
                         case 12: {
-                            s32 r = fn_8003E43C(hit, self, &sp3C);
+                            s32 r = fn_8003E43C(hit, self, &spos);
                             u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                             if (!((sub == 2 || sub == 0x13) && r == 2)) {
                                 hitNode = hit;
@@ -652,7 +648,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                             break;
                         }
                         case 4:
-                            fn_8003E3D4(hit, self, &sp3C);
+                            fn_8003E3D4(hit, self, &spos);
                             hitNode = hit;
                             break;
                         default:
@@ -685,12 +681,14 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                              * (the Y component) is what's compared, not
                              * the pair as a whole. */
                             {
-                                f32 sumY = *(f32 *) (obj + 0x108) + sp40;
-                                if (sumY >= (combinedH - lbl_8029CAF0) && sumY < (combinedH + lbl_8029CAF0)) {
+                                Vec sum;
+
+                                AddVec(&sum, (Vec *) (obj + 0x104), &spos);
+                                if (sum.y >= (combinedH - lbl_8029CAF0) && sum.y < (combinedH + lbl_8029CAF0)) {
                                     *(void **) (obj + 8) = hitNode;
                                 }
                             }
-                        } else if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200104) {
+                        } else if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4) {
                             *(void **) (obj + 4) = hitNode;
                             fn_800224DC(arg0, 0x17);
                             return;
@@ -700,19 +698,15 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             }
 
             if (atEnd) {
-                *(s32 *) (self + 0x38) = sp3C;
-                *(f32 *) (self + 0x3C) = sp40;
-                *(s32 *) (self + 0x40) = sp44;
+                *(Vec *) (self + 0x38) = spos;
             }
         } else {
-            sp3C = *(s32 *) (self + 0x38);
-            sp40 = *(f32 *) (self + 0x3C);
-            sp44 = *(s32 *) (self + 0x40);
+            spos = *(Vec *) (self + 0x38);
         }
 
-        fn_80012BD4((Actor *) arg0, arg1, (f32 *) &sp3C, (Vec *) sp30);
-        if (*(f32 *) (self + 0x3C) < sp40) {
-            *(f32 *) (self + 0x3C) = sp40;
+        fn_80012BD4((Actor *) arg0, arg1, &spos, &normal);
+        if (*(f32 *) (self + 0x3C) < spos.y) {
+            *(f32 *) (self + 0x3C) = spos.y;
         }
 
         if (*(u32 *) (obj + 0xB8) >= 0x443U) {
@@ -728,13 +722,15 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         }
 
         if (fn_80011BA8(arg0, arg1, 0) == 0) {
-            u16 sel;
+            s32 sel;
 
             *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             sel = *(u16 *) (obj + 0x114) & 0xFF00;
             if (sel == 0x300 || sel == 0x700 || sel == 0x400) {
                 s32 evt;
 
+                /* keep half the stored velocity's component along the facing */
+                ScaleVec((Vec *) (obj + 0x2C), (Vec *) (self + 0x5C), DotVec((Vec *) (self + 0x5C), (Vec *) (obj + 0xAC)) * lbl_8029CAE8);
                 *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
                 *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                 *(f32 *) (obj + 0x74) = lbl_8029CAD4;
@@ -755,20 +751,18 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         void *hitTrack;
 
         *(s32 *) (obj + 0) &= 0xFFFFBFFF;
-        hitTrack = fn_80012BD4((Actor *) arg0, arg1, (f32 *) (self + 0x38), (Vec *) sp30);
+        hitTrack = fn_80012BD4((Actor *) arg0, arg1, (Vec *) (self + 0x38), &normal);
 
         if (hitTrack != NULL && (*(s32 *) ((u8 *) hitTrack + 0x10) & 8)) {
             *(void **) (obj + 0x1C) = hitTrack;
-            NormalizeVec3(sp30);
+            NormalizeVec3(&normal);
 
-            CrossVec((Vec *) sp30, (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
+            CrossVec(&normal, (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
             if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                CrossVec((Vec *) sp30, (Vec *) (self + 0x50), (Vec *) (self + 0x44));
+                CrossVec(&normal, (Vec *) (self + 0x50), (Vec *) (self + 0x44));
                 NormalizeVec3(self + 0x44);
             }
-            *(s32 *) (self + 0x50) = sp30[0];
-            *(s32 *) (self + 0x54) = sp30[1];
-            *(f32 *) (self + 0x58) = *(f32 *) &sp30[2];
+            *(Vec *) (self + 0x50) = normal;
             CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
             NormalizeVec3(self + 0x5C);
         } else {
@@ -844,16 +838,24 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
                     fn_800224DC(arg0, 0x1B);
-                } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 >= 0) {
-                    if (sel2 != 0x300 && sel2 != 0x700 && sel2 != 0x400) {
-                        fn_800128F8(arg0, arg1);
+                } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 < 0) {
+                    s32 evt;
+
+                    /* keep half the stored velocity's component along the facing */
+                    ScaleVec((Vec *) (obj + 0x2C), (Vec *) (self + 0x5C), DotVec((Vec *) (self + 0x5C), (Vec *) (obj + 0xAC)) * lbl_8029CAE8);
+                    *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
+                    *(f32 *) (obj + 0x70) = lbl_8029CAD4;
+                    *(f32 *) (obj + 0x74) = lbl_8029CAD4;
+                    if (sel2 == 0x300) {
+                        evt = 0x1A;
+                    } else if (sel2 == 0x700) {
+                        evt = 0x1D;
+                    } else if (sel2 == 0x400) {
+                        evt = 0x1C;
                     } else {
-                        s32 evt = (sel2 == 0x300) ? 0x1A : (sel2 == 0x700) ? 0x1D : (sel2 == 0x400) ? 0x1C : 0x19;
-                        *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
-                        *(f32 *) (obj + 0x70) = lbl_8029CAD4;
-                        *(f32 *) (obj + 0x74) = lbl_8029CAD4;
-                        fn_800224DC(arg0, evt);
+                        evt = 0x19;
                     }
+                    fn_800224DC(arg0, evt);
                 } else {
                     fn_800128F8(arg0, arg1);
                 }
@@ -861,9 +863,9 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 if (sel2 == 0x200 || sel2 == 0x800) {
                     if (*(u8 *) (obj + 0x7A) == 0x19) {
                         fn_8004F8B4(self + 0x38, arg0, lbl_8029CB78);
-                        return;
+                    } else {
+                        fn_8004F8B4(self + 0x38, arg0, lbl_8029CAE8);
                     }
-                    fn_8004F8B4(self + 0x38, arg0, lbl_8029CAE8);
                 }
             }
         }
