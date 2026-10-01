@@ -8,6 +8,7 @@
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
 #include "game/fn_800C4910.h"
+#include "game/VsArenaIcon.h"
 #include "game/LanguageStringTables.h"
 #include "game/DrawVsArenaItemShop.h"
 #include "game/Scene.h"
@@ -17,7 +18,6 @@
 
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
-extern const f32 lbl_8029EF18; /* 255.0 */
 
 
 /* Real TexturedRect UV-crop tables, all 3 real separate .data objects
@@ -37,13 +37,6 @@ extern TexturedRect lbl_802509C8[0x3B];
 extern u8 lbl_802502B0[0x50];
 
 /* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
-
-/* The shape record of a render slot's actor: the icon texture drawn at
- * each of this function's 10 EnableBlendingB/BindTextTexture
- * sites. */
-static ShapeRecord *GetRenderSlotIcon(void *renderSlot) {
-    return g_scene->shapeTable->entries[((Actor *) renderSlot)->param2].shape;
-}
 
 /**
  * @note Address: 0x800C3E7C

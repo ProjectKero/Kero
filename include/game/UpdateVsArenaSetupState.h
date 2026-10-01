@@ -114,10 +114,10 @@ typedef struct VsArenaSetupState {
                             * during GET READY */
     u8 pickedCursor[4];   /* 0x61: per-player cursor position within their own 5-slot
                             * picked-item list when reviewing (readySubState == 1) */
-    u8 unk65;             /* 0x65: "extra mode" toggle - genuinely unconfirmed; doesn't obviously
-                            * map to anything seen in the real screenshots (all 4 ENTRY rows are
-                            * always shown, not gated behind a toggle) - left as an honest unknown
-                            * rather than guessing, see memory kero_vs_mode_screenshot_walkthrough */
+    u8 ruleset;           /* 0x65: the ruleset picked on the ENTRY screen, up and down choose
+                            * between the two - 0 total score over four holes, 1 most holes won
+                            * (needs two players); the text shown under the list is
+                            * vsRuleTotalScoreDesc or vsRuleMostHolesDesc by this value */
     u8 joinedPlayerCount; /* 0x66: number of joined players (also a widget index, see VsArenaWidget) */
     u8 playerPadSlot[4];  /* 0x67: real controller/pad-slot index assigned to each player
                             * (0-4 = a real controller port, 5 = none/COM), set during ENTRY/

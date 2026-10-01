@@ -28,6 +28,8 @@
 
 
 #include "game/DrawVsArenaItemShop.h"
+#include "game/DrawVsArenaEntry.h"
+#include "game/DrawVsArenaAssignPlayers.h"
 #include "game/DolphinRuntimeState.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/UpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
@@ -36,8 +38,6 @@ extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data
  * field's own comment, include/game/UpdateVsArenaSetupState.h) - i.e.
  * each is "tab N's own per-frame update", for tabs 0/1/2/{3,4,5} (ENTRY /
  * ASSIGN PLAYERS / SELECT A CHARACTER AND FROG's combined 3-state tab). */
-extern void fn_800C2FC0(VsArenaSetupState *state);
-extern void fn_800C3314(VsArenaSetupState *state);
 extern void fn_800C3668(VsArenaSetupState *state);
 extern void fn_800C3A08(VsArenaSetupState *state);
 
@@ -60,8 +60,6 @@ extern u8 lbl_802502B0[0x50];
  * auto_09_8029C8A0_sdata2.s */
 extern const f32 lbl_8029EEB8; /* 1.2 */
 extern const f32 lbl_8029EEC8; /* 0.0 */
-extern const f32 lbl_8029EEE0; /* 0.5 */
-extern const f32 lbl_8029EEE4; /* 2.0 */
 
 /**
  * @note Address: 0x800C07FC
@@ -156,10 +154,10 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         } while (row < 9);
 
         if (state->tabGlow[0].active != 0) {
-            fn_800C2FC0(state);
+            DrawVsArenaEntry(state);
         }
         if (state->tabGlow[1].active != 0) {
-            fn_800C3314(state);
+            DrawVsArenaAssignPlayers(state);
         }
         if (state->tabGlow[2].active != 0) {
             fn_800C3668(state);
@@ -395,7 +393,7 @@ loop_316:
                     g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                     PlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
-                    if (state->unk65 != 0) {
+                    if (state->ruleset != 0) {
                         f32 offTarget = lbl_8029EEB0;
                         f32 offRate = 0.2f;
                         f32 onTarget = lbl_8029EEB8;
@@ -443,15 +441,15 @@ loop_316:
                         PlayUISound(0x178);
                     }
                 } else if (anyInput & 8) {
-                    if (state->unk65 != 0) {
-                        state->unk65 = 0;
+                    if (state->ruleset != 0) {
+                        state->ruleset = 0;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
                     }
                 } else if (anyInput & 4) {
-                    if (state->unk65 == 0) {
-                        state->unk65 = 1;
+                    if (state->ruleset == 0) {
+                        state->ruleset = 1;
                         PlayUISound(0x177);
                     } else {
                         PlayUISound(0x17C);
@@ -588,7 +586,7 @@ loop_316:
             state->menuInputLocked = (u8) ((anyHeld >> 0xA) & 1);
             if (state->menuInputLocked == 0) {
                 if (anyInput & 0x200) {
-                    state->unk55 = (state->unk65 != 0) ? 0 : 1;
+                    state->unk55 = (state->ruleset != 0) ? 0 : 1;
                     PlayUISound(0x17B);
                 } else if (anyInput & 0x100) {
                     if (state->unk41 != 0) {

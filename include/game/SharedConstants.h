@@ -60,7 +60,11 @@ extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectOne;
 extern const f32 lbl_8029ED5C;
 extern const f32 kCollisionQueryPad; /* how far past an actor's box the collision tree is queried */
-extern const f32 lbl_8029EEB0;
+extern const f32 lbl_8029EEB0; /* 1.0f */
+extern const f32 lbl_8029EEE0; /* 0.5f */
+extern const f32 lbl_8029EEE4; /* 2.0f */
+extern const f32 lbl_8029EF18; /* 255.0f: a fade fraction to a color byte */
+extern const f32 lbl_8029EF1C; /* 24.0f */
 extern const f32 lbl_8029EED0;
 extern const f32 lbl_8029EEE8;
 extern const f32 lbl_8029FD90;
