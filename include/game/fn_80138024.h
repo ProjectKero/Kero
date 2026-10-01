@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80138024(u16 a, u16 b, void *c);
+void *fn_80138024(s32 count, s32 kind, void *src);
 
 #endif
