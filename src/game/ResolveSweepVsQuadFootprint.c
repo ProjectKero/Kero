@@ -91,12 +91,14 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
     u8 scratch[0x40] __attribute__((aligned(16)));
     u8 *ref = (u8 *) refPos;
     u8 *p = (u8 *) pos;
-    f32 posY = *(f32 *) (p + 4);
-    f32 radiusSq = radius * radius;
+    f32 posY;
+    f32 radiusSq;
     f32 *cur;
     s32 i;
 
     BuildNodeWorldAabbCorners(quad, node, scratch);
+    posY = *(f32 *) (p + 4);
+    radiusSq = radius * radius;
 
     if ((lbl_8029ED70 + posY) > *(f32 *) (quad + 4) ||
         (posY + yPad) < *(f32 *) (quad + 0x34)) {
@@ -135,7 +137,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
         edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
         proj = edgeX * posOffX + edgeZ * posOffZ;
 
-        if (proj >= kSegmentIntersectZero && proj <= edgeLenSq) {
+        if (!(proj < kSegmentIntersectZero) && !(proj > edgeLenSq)) {
             /* interior: closest feature is the edge's own line, use its unit normal */
             f32 invLen = FastInvSqrt(edgeLenSq);
             f32 nX = -edgeZ * invLen;
