@@ -73,7 +73,7 @@ extern const f32 lbl_8029C97C; /* 5.0f */
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 92.26% (fuzzy)
+ * @note Match: 92.46% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in
@@ -265,28 +265,10 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     }
 
     {
-        /* Real Gekko paired-single delta subtract, hand-transcribed from
-         * disasm (m2c cannot decode psq_l/ps_sub) - the SAME 4-float
-         * delta idiom, SAME field offsets, as game/DispatchAttractModeAimReaction.c's own
-         * identical block. */
-        f32 delta[4];
-        register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-        register f32 *pA = (f32 *) (ctx + 0x2DC);
-        register f32 *pB = (f32 *) ((u8 *) anim + 0x38);
-        register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_a0, 0(pA), 0, 0
-            psq_l    ps_b0, 0(pB), 0, 0
-            psq_l    ps_a1, 8(pA), 1, 0
-            psq_l    ps_b1, 8(pB), 1, 0
-            ps_sub   ps_a0, ps_a0, ps_b0
-            ps_sub   ps_a1, ps_a1, ps_b1
-            psq_st   ps_a0, 0(pDst), 0, 0
-            psq_st   ps_a1, 8(pDst), 1, 0
-        }
-#endif // clang-format on
-        *(f32 *) (ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x80) = ComputeDistance3D(delta);
+        Vec delta;
+
+        SubVec(&delta, &M2C_FIELD(ctx, Vec *, 0x2DC), &((Actor *) anim)->pos);
+        *(f32 *) (ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x80) = ComputeDistance3D(&delta.x);
     }
 
     if (M2C_FIELD(ctx, s32 *, 4) & 0x20) {

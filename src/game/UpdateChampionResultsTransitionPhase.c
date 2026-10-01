@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CurveKey.h"
 #include "game/Scene.h"
+#include "game/PsVec.h"
 #include <dolphin/mtx.h>
 #include "game/GameSystem.h"
 #include "game/BuildRotationMatrices.h"
@@ -30,7 +31,7 @@ extern const f32 lbl_8029C91C;
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 88.80% (fuzzy)
+ * @note Match: 90.66% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed
@@ -180,26 +181,10 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
          * real body confirmed the 3rd GPR argument IS read.) Hand-
          * transcribed from disasm, m2c can't decode ps_sub/psq_l. */
         {
-            f32 sp10[3];
-            register f32 ps_a, ps_b;
-            register f32 *pA = (f32 *) (ctx + 0x2D0);
-            register f32 *pB = (f32 *) (ctx + 0x2DC);
-            register f32 *pC = (f32 *) (ctx + 0x2E4);
-            register f32 *pD = (f32 *) (ctx + 0x2D8);
-            register f32 *pOut = sp10;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                psq_l    ps_a, 0(pB), 0, 0
-                psq_l    ps_b, 0(pA), 0, 0
-                ps_sub   ps_a, ps_a, ps_b
-                psq_st   ps_a, 0(pOut), 0, 0
-                psq_l    ps_a, 0(pC), 1, 0
-                psq_l    ps_b, 0(pD), 1, 0
-                ps_sub   ps_a, ps_a, ps_b
-                psq_st   ps_a, 8(pOut), 1, 0
-            }
-#endif // clang-format on
-            SetupAimTrailMarker(actor, ctx + 0x2D0, sp10, lbl_8029C918);
+            Vec sp10;
+
+            SubVec(&sp10, (Vec *) (ctx + 0x2DC), (Vec *) (ctx + 0x2D0));
+            SetupAimTrailMarker(actor, ctx + 0x2D0, &sp10.x, lbl_8029C918);
         }
 
         ctx[0x778] = 0xA;
