@@ -5,8 +5,15 @@ usage: python tools/make_dtm.py OUT.dtm SCRIPT [GAME_ID]
 
 SCRIPT is comma-separated steps `count:buttons`, where count is a number of
 pad polls (the game polls about 4 times per frame) and buttons is a
-`+`-joined subset of start a b x y z up down left right l r (empty = none):
-    600:,20:a,460:,20:start+a,460:
+`+`-joined subset of start a b x y z up down left right l r (empty = none),
+plus analog values `sxN` `syN` (main stick) and `cxN` `cyN` (C-stick), N in
+0-255 with 128 centred (sy255 is full up, sx0 full left), and `ltN` `rtN`
+(trigger depth):
+    600:,20:a,460:,20:start+a,460:,120:sy255,60:sx255+sy200
+
+A step `@FILE^N` stands for the first N polls of another movie, so a long
+prefix that reaches a screen can be reused:
+    @nav_disc.dtm^5300,600:,240:sy255
 
 GAME_ID must match what Dolphin reports for the booted executable, or it
 cancels playback at boot (logging "The recorded game (X) is not the same as
@@ -24,13 +31,43 @@ BUTTONS = {'start': 0, 'a': 1, 'b': 2, 'x': 3, 'y': 4, 'z': 5,
 IS_CONNECTED = 14
 
 
-def pad_state(buttons):
-    """One ControllerState: button bits, then triggers, main stick and
-    C-stick (both centred)."""
+ANALOG = {'lt': 1, 'rt': 2, 'sx': 3, 'sy': 4, 'cx': 5, 'cy': 6}
+
+
+def pad_state(tokens):
+    """One ControllerState: button bits, then the left and right triggers,
+    main stick and C-stick (centred unless a token sets them)."""
     bits = 1 << IS_CONNECTED
-    for b in buttons:
-        bits |= 1 << BUTTONS[b]
-    return struct.pack('<H6B', bits, 0, 0, 128, 128, 128, 128)
+    analog = [0, 0, 0, 128, 128, 128, 128]
+    for t in tokens:
+        if t[:2] in ANALOG and t[2:].isdigit():
+            analog[ANALOG[t[:2]]] = max(0, min(255, int(t[2:])))
+        else:
+            bits |= 1 << BUTTONS[t]
+    return struct.pack('<H6B', bits, *analog[1:])
+
+
+def parse_script(script):
+    """The list of per-poll ControllerStates a script describes."""
+    polls = []
+    for step in script.split(','):
+        if step.startswith('@'):
+            path, _, count = step[1:].rpartition('^')
+            with open(path, 'rb') as f:
+                data = f.read()[256:]
+            polls += [data[i * 8:(i + 1) * 8] for i in range(int(count))]
+            continue
+        count, _, buttons = step.partition(':')
+        polls += [pad_state([b for b in buttons.split('+') if b])] * int(count)
+    return polls
+
+
+def write_movie(out, script, game_id='ID-mai'):
+    polls = parse_script(script)
+    with open(out, 'wb') as f:
+        f.write(header(len(polls), game_id))
+        f.write(b''.join(polls))
+    return len(polls)
 
 
 def header(poll_count, game_id):
@@ -51,14 +88,7 @@ def main():
         raise SystemExit(__doc__)
     out, script = sys.argv[1], sys.argv[2]
     game_id = sys.argv[3] if len(sys.argv) == 4 else 'ID-mai'
-    polls = []
-    for step in script.split(','):
-        count, _, buttons = step.partition(':')
-        polls += [pad_state([b for b in buttons.split('+') if b])] * int(count)
-    with open(out, 'wb') as f:
-        f.write(header(len(polls), game_id))
-        f.write(b''.join(polls))
-    print(f'{len(polls)} polls -> {out}')
+    print(f'{write_movie(out, script, game_id)} polls -> {out}')
 
 
 if __name__ == '__main__':
