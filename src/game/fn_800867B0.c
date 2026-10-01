@@ -42,7 +42,7 @@ extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
 s32 fn_800867B0(Actor *target, Actor *mover, void *moverPos) {
     u8 *extra = (u8 *) target->extraData;
 
-    if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return 0;
     }
     if (extra[0x20] == 0) {

@@ -19,7 +19,5 @@
  * g_levelData documentation).
  */
 void SetCurrentSlotFlag0x92(void) {
-    u8 *base = g_levelData;
-    s32 index = base[0xE];
-    base[index * 0xA0 + 0x92] = 1;
+    g_levelData->players[g_levelData->activePlayer].field0x92 = 1;
 }

@@ -21,7 +21,7 @@ static inline BOOL IsPlayerInRange(Actor *player, Actor *actor) {
     f32 dz;
 
     if (player != NULL) {
-        if (*(u32 *) ((u8 *) g_levelData + 4) & 0x820) {
+        if (g_levelData->flags & 0x820) {
             return FALSE;
         }
         playerExtra = (CarriedExtraData *) player->extraData;
@@ -91,7 +91,7 @@ s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *ext
         }
         break;
     }
-    player = *(Actor **) ((u8 *) g_levelData + 0x294);
+    player = g_levelData->player;
     near = IsPlayerInRange(player, actor);
     if (near) {
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, kMinGapValue);

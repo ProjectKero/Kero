@@ -63,7 +63,7 @@ s32 fn_80052F14(Actor *target, Actor *mover, void *moverPos) {
     s32 result;
     f32 half, dx, dz, distSq, radiusSq;
 
-    if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return 2;
     }
     if (mover != NULL) {

@@ -40,7 +40,7 @@ BOOL fn_80087B0C(Actor *target, Actor *mover, void *moverPos) {
     if (moverExtra->flags & 0x80) {
         return FALSE;
     }
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return FALSE;
     }
     if (moverExtra->kind == 6) {

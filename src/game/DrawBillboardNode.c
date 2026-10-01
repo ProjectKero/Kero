@@ -37,7 +37,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
     AlignedMtx44 mtx;
     Vec corners[8];
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x800) {
+    if (g_levelData->flags & 0x800) {
         return;
     }
     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);

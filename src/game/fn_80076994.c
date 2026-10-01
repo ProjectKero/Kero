@@ -46,7 +46,7 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
     void *linkedNode = *(void **) (targetExtra + 0x1c);
     u8 *linkedExtra = *(u8 **) ((u8 *) linkedNode + 0x74);
 
-    if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return 0;
     }
 

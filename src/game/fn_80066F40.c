@@ -108,13 +108,13 @@ void fn_80066F40(void *a, Actor *self) {
             owner->flags |= 4;
         }
 
-        target = *(Actor **) ((u8 *) g_levelData + 0x294);
+        target = g_levelData->player;
         if (target != NULL) {
             s32 result = 0;
 
             targetExtra = (u8 *) target->extraData;
             if (!(*(u32 *) targetExtra & 0x80)
-                && !(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)
+                && !(g_levelData->flags & 0x820)
                 && targetExtra[0x7a] == 6) {
                 f32 dx = target->pos.x - *(f32 *) (extra + 0x54);
                 f32 dz = target->pos.z - *(f32 *) (extra + 0x5c);
@@ -180,7 +180,7 @@ void fn_80066F40(void *a, Actor *self) {
         fn_800672D8(a, self, extra);
         break;
     case 4: {
-        if (*(Actor **) ((u8 *) g_levelData + 0x294) == NULL) {
+        if (g_levelData->player == NULL) {
             Actor *owner = *(Actor **) (extra + 0x50);
             u8 *ownerExtra = (u8 *) owner->extraData;
 
@@ -204,7 +204,7 @@ void fn_80066F40(void *a, Actor *self) {
             *(u32 *) ownerExtra &= ~3U;
             *(s32 *) (ownerExtra + 0xc0) = 0;
             extra[0x24] = 0;
-        } else if (*(Actor **) ((u8 *) g_levelData + 0x294) == NULL) {
+        } else if (g_levelData->player == NULL) {
             *(u32 *) ownerExtra |= 0x40000000;
         } else {
             SwitchAnimChannel(owner, 0);
@@ -302,7 +302,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
         }
         owner->flags &= ~4;
         rec[0x24] = 4;
-        *(u32 *) ((u8 *) g_levelData + 4) &= ~0xCU;
+        g_levelData->flags &= ~0xCU;
         return;
     }
 

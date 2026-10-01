@@ -223,9 +223,9 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         if (kind == 1) {
             *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             if (*(u16 *) (obj + 0x114) == 0x8000) {
-                if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
+                if (!(g_levelData->flags & 0x20)) {
                     PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
-                    *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
+                    g_levelData->flags |= 0x20;
                 }
                 fn_800224DC(arg0, 6);
                 return;
@@ -262,7 +262,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         if (*(void **) (obj + 4) == NULL) {
             *(u32 *) (obj + 0) |= 0x10;
 
-            if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
+            if (!(g_levelData->flags & 0x820)) {
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                     fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                 }
@@ -284,7 +284,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
             }
 
-            *(u32 *) ((u8 *) g_levelData + 4) &= ~0x4000000;
+            g_levelData->flags &= ~0x4000000;
             fn_8004F678();
 
             EnsureProbeOffset((Actor *) arg0, obj);
@@ -350,7 +350,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 if (hitNode != NULL) {
-                    if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x820)) {
+                    if (!(g_levelData->flags & 0x820)) {
                         if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                             fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                         }
@@ -397,7 +397,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                             InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB68, lbl_8029CB6C, lbl_8029CAD4);
                         }
                     }
-                    *(u32 *) ((u8 *) g_levelData + 4) &= ~0x4000000;
+                    g_levelData->flags &= ~0x4000000;
                     fn_8004F678();
                 }
             }

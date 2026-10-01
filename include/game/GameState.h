@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include "game/LevelTransitionParams.h"
+#include "game/Actor.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries - one per
  * dispatch slot, each matching the real per-slot calling convention
@@ -1112,7 +1113,36 @@ typedef struct PlayerRecord {
     u8 pad_0xA0[0xA0 - 0x9C - 4];
 } PlayerRecord;
 
-extern void* g_levelData;
+/* The level session (state 2, 0x86B0 bytes, Z_Malloc'd by InitLevelState):
+ * the per-player records at the start (whose first bytes also hold the
+ * session header) followed by the camera, aim and scoring scratch. Only the
+ * fields shared by several files are named; the rest are still read through
+ * raw offsets. */
+typedef struct LevelData {
+    union {
+        PlayerRecord players[4];
+        struct {
+            u8 subState;        /* 0x00: the phase table slot (lbl_8016E4BC etc.) the level is in */
+            u8 pad01;
+            u8 phaseFrames;     /* 0x02: frames in the phase; 0 on its first call */
+            u8 pad03;
+            u32 flags;          /* 0x04: 0x800 force the advance, 0x820 no input, 0x08000000 no pending event */
+            u8 pad08[4];
+            u8 playerCount;     /* 0x0C */
+            u8 finishedCount;   /* 0x0D */
+            u8 activePlayer;    /* 0x0E */
+        };
+    };
+    u8 pad280[0x294 - 0x280];
+    struct Actor *player;       /* 0x294: the level player (the frog everything chases); NULL between turns */
+    u8 pad298[4];
+    s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */
+    u8 pad2A0[0x2DC - 0x2A0];
+    Vec aimTarget;              /* 0x2DC: where the aim looks; the player is turned to face it */
+    u8 pad2E8[0x86B0 - 0x2E8];
+} LevelData;
+
+extern LevelData *g_levelData;
 
 /* Small persistent struct carrying stage-select input into
  * InitLevelState (bytes 0/1) and receiving each player's final

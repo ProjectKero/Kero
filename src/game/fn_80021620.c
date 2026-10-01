@@ -90,12 +90,12 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         }
     }
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x00100000) {
+    if (g_levelData->flags & 0x00100000) {
         return 0;
     }
 
     {
-        s32 courseState = (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
         if (courseState == 0xe) {
             return 0;
         }
@@ -109,7 +109,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
     switch (state114 & 0xff00) {
     case 0x700:
     case 0x300: {
-        s32 courseState = (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
         if (courseState != 0x10) {
             return 0;
         }
@@ -134,7 +134,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
         }
         break;
     case 0x8000:
-        *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
+        g_levelData->flags |= 0x20;
         return 0;
     default:
         break;
@@ -142,10 +142,10 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
 
     track->origin = *(Vec *) ((u8 *) actor + 0x38);
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 1) {
+    if (g_levelData->flags & 1) {
         track->speed = track->speed * lbl_8029CB1C;
     } else {
-        s32 courseState = (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
+        s32 courseState = (g_levelData->flags & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29c);
         if (courseState == 9) {
             track->speed = track->speed * lbl_8029CADC;
         } else {

@@ -13,7 +13,7 @@
  * moverPos) and reads only the target.
  */
 s32 CheckAndMarkSlotFlag(void *ctx, void *mover, void *moverPos) {
-    void *level = *(void **) ((u8 *) g_levelData + 0x294);
+    void *level = g_levelData->player;
 
     if (level == NULL) {
         return 0;

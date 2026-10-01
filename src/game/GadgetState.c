@@ -250,7 +250,7 @@ s32 fn_80062AE0(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
  * NonMatching: float register numbering in the two distance tests.
  */
 s32 fn_80062E58(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
-    Actor *player = *(Actor **) ((u8 *) g_levelData + 0x294);
+    Actor *player = g_levelData->player;
     s32 taken = 0;
 
     if (player != NULL) {

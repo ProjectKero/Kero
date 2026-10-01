@@ -94,12 +94,12 @@ void fn_8004DB6C(void *a, Actor *self) {
 
     switch (state) {
     case 0: {
-        Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
+        Actor *target = g_levelData->player;
 
         if (target == NULL) {
             break;
         }
-        if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
+        if (g_levelData->flags & 0x820) {
             break;
         }
         if (*(u8 *) ((u8 *) target->extraData + 0x7a) != 6) {
@@ -117,12 +117,12 @@ void fn_8004DB6C(void *a, Actor *self) {
         break;
     }
     case 1: {
-        Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
+        Actor *target = g_levelData->player;
 
         if (target == NULL) {
             break;
         }
-        if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x820) {
+        if (g_levelData->flags & 0x820) {
             sub[0x1c] = 0;
             break;
         }
@@ -206,7 +206,7 @@ void fn_8004DB6C(void *a, Actor *self) {
     }
     case 8: {
         Actor *owner = *(Actor **) (sub + 0x28);
-        Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
+        Actor *target = g_levelData->player;
         u8 *ownerExtra = (u8 *) owner->extraData;
         void *ctx = *(void **) (ownerExtra + 0x110);
         f32 dz = target->pos.z - owner->pos.z;
@@ -228,7 +228,7 @@ void fn_8004DB6C(void *a, Actor *self) {
         break;
     }
     case 9: {
-        Actor *target = *(Actor **) ((u8 *) g_levelData + 0x294);
+        Actor *target = g_levelData->player;
         Actor *owner;
         u8 *ownerExtra;
 
@@ -255,6 +255,6 @@ tail:
     AdvanceAnimTimerAndEvaluate(*(void **) (sub + 0x28), delta);
     sub[0x1e] = 0;
     if (sub[0x20] != 0) {
-        *(u8 *) ((u8 *) (*(Actor **) ((u8 *) g_levelData + 0x294))->extraData + 0x7a) = 8;
+        *(u8 *) ((u8 *) (g_levelData->player)->extraData + 0x7a) = 8;
     }
 }

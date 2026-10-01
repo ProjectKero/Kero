@@ -35,7 +35,7 @@
  */
 s32 SetLevelSlotStateByteAndFlag(void *ctx, void *mover, void *moverPos) {
     u8 *ctxSub = *(u8 **) ((u8 *) ctx + 0x74);
-    u8 *levelSub = *(u8 **) (*(u8 **) ((u8 *) g_levelData + 0x294) + 0x74);
+    u8 *levelSub = (u8 *) g_levelData->player->extraData;
 
     ctxSub[0x1D] = 1;
     levelSub[0x7A] = 7;

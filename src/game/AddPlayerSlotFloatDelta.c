@@ -72,8 +72,8 @@ void AddPlayerSlotCounterDelta(s32 index, s32 delta) {
  * it alone and returns 0.
  */
 s32 CancelPendingLevelEventId(s32 id) {
-    if (*(s32 *) ((u8 *) g_levelData + 0x29C) == id) {
-        *(s32 *) ((u8 *) g_levelData + 0x29C) = -1;
+    if (g_levelData->pendingEvent == id) {
+        g_levelData->pendingEvent = -1;
         return 1;
     }
     return 0;

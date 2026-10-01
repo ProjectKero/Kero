@@ -2111,7 +2111,7 @@ void OpUpdateLevelTallySoundAndCounter(ActorEventRecord *record, void *stack) {
             break;
         }
     } else {
-        s32 pendingId = (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29C);
+        s32 pendingId = (g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
 
         if (pendingId == 0xF) {
             level = 0;
@@ -2158,14 +2158,14 @@ void OpSetSlotByteField0x70(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     PlayerRecord *records = (PlayerRecord *) g_levelData;
     u8 idx = *(u8 *) ((u8 *) g_levelData + 0xE);
-    u32 flags = *(u32 *) ((u8 *) g_levelData + 4);
+    u32 flags = g_levelData->flags;
     u8 *slot = (u8 *) &records[idx] + 0x14;
     s32 mode;
 
     if (flags & 0x08000000) {
         mode = -1;
     } else {
-        mode = *(s32 *) ((u8 *) g_levelData + 0x29C);
+        mode = g_levelData->pendingEvent;
     }
 
     if (mode == 0xF) {
@@ -2337,8 +2337,8 @@ void OpForwardExtraDataField0x4WithFallback(ActorEventRecord *dest, void *stackR
  */
 void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *target = (void *) stack[-4];
-    void *state;
+    Actor *target = (Actor *) stack[-4];
+    LevelData *state;
 
     if (target == NULL) {
         return;
@@ -2349,9 +2349,9 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
         return;
     }
 
-    *(f32 *) ((u8 *) target + 0x38) = *(f32 *) ((u8 *) state + 0x2DC) + *(f32 *) &stack[-3];
-    *(f32 *) ((u8 *) target + 0x3C) = *(f32 *) ((u8 *) state + 0x2E0) + *(f32 *) &stack[-2];
-    *(f32 *) ((u8 *) target + 0x40) = *(f32 *) ((u8 *) state + 0x2E4) + *(f32 *) &stack[-1];
+    target->pos.x = state->aimTarget.x + *(f32 *) &stack[-3];
+    target->pos.y = state->aimTarget.y + *(f32 *) &stack[-2];
+    target->pos.z = state->aimTarget.z + *(f32 *) &stack[-1];
 }
 
 /**

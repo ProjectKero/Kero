@@ -173,7 +173,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
     if ((*(u32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000) && !(*(u8 *) (*(u8 **) (companion + 0x118) + 0x26) & 2)) {
         s32 dispatch;
 
-        if (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) {
+        if (g_levelData->flags & 0x08000000) {
             dispatch = -1;
         } else {
             dispatch = *(s32 *) ((u8 *) g_levelData + 0x29c);
@@ -184,8 +184,8 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
             *(u8 *) (companion + 0x7e) = shotCount;
 
             if (shotCount > 4) {
-                *(u32 *) ((u8 *) g_levelData + 4) &= ~0x04000000;
-                *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
+                g_levelData->flags &= ~0x04000000;
+                g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                 fn_800224DC((Actor *) self, 0xe);
             } else {
@@ -196,7 +196,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
 
                 PlaySfxAtPositionB(0x14d, self + 0x38, 100.0f);
                 PlaySfxAtPositionB(0xf4, self + 0x38, 100.0f);
-                *(u32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
+                g_levelData->flags |= 0x04000000;
                 fn_8004F6A4(self + 0x38, self, g_levelData, lbl_8029CB78);
 
                 {

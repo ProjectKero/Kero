@@ -67,14 +67,14 @@
 void fn_800128F8(Actor *actor, void *obj) {
     u8 *objb = (u8 *) obj;
 
-    *(u32 *) ((u8 *) g_levelData + 4) &= ~0x04000000;
+    g_levelData->flags &= ~0x04000000;
     fn_8004F678();
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x400) {
-        *(u32 *) ((u8 *) g_levelData + 4) &= ~0x400;
+    if (g_levelData->flags & 0x400) {
+        g_levelData->flags &= ~0x400;
     }
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x20) {
+    if (g_levelData->flags & 0x20) {
         fn_800224DC(actor, 6);
         return;
     }
@@ -185,9 +185,9 @@ void fn_800128F8(Actor *actor, void *obj) {
             return;
 
 sel2_no_ground:
-            if (!(*(u32 *) ((u8 *) g_levelData + 4) & 0x20)) {
+            if (!(g_levelData->flags & 0x20)) {
                 PlaySfxAtPositionB(0x118, &actor->pos.x, lbl_8029CB0C);
-                *(u32 *) ((u8 *) g_levelData + 4) |= 0x20;
+                g_levelData->flags |= 0x20;
             }
             fn_800224DC(actor, 6);
             return;

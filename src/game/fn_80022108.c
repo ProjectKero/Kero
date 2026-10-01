@@ -50,5 +50,5 @@ void fn_80022108(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     sweep->unk7E = 0;
     fn_800224DC(actor, ((-flag | flag) >> 31) + 10);
     CancelPendingLevelEventId(9);
-    *(u32 *) ((u8 *) g_levelData + 4) &= ~1;
+    g_levelData->flags &= ~1;
 }

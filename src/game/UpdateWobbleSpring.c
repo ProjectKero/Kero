@@ -68,7 +68,7 @@ void UpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
     speed = M2C_FIELD(arg0, f32 *, 4);
     oldPhase1 = M2C_FIELD(arg2, f32 *, 0xBC);
     decay = speed * oldPhase1;
-    level294 = M2C_FIELD(g_levelData, void **, 0x294);
+    level294 = g_levelData->player;
     angleMul = speed * M2C_FIELD(arg2, f32 *, 0xC0);
     M2C_FIELD(arg2, f32 *, 0xBC) = (f32) ((kWobblePhaseRateA * speed) + oldPhase1);
     M2C_FIELD(arg2, f32 *, 0xC0) = (f32) ((kWobblePhaseRateB * speed) + M2C_FIELD(arg2, f32 *, 0xC0));

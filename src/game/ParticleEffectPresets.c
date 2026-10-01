@@ -474,7 +474,7 @@ void fn_80088F08(void **owner, f32 *record) {
     record[0x16] = 0.0f;
     record[0x13] = 1.0f;
     record[0x17] = 0.0f;
-    levelPlayer = *(Actor **) ((u8 *) g_levelData + 0x294);
+    levelPlayer = g_levelData->player;
     effect = (void **) *owner;
     /* An artificial register-allocator perturbation (found with the permuter): it
      * has no meaning, but retail's register assignment for the loads below needs it. */
@@ -536,7 +536,7 @@ void fn_80088ED8(void *a) {
  * the emitter's node on the level's player first.
  */
 s32 fn_80088C90(ParticleTask *task, f32 dt) {
-    task->bounds->pos = (*(Actor **) ((u8 *) g_levelData + 0x294))->pos;
+    task->bounds->pos = (g_levelData->player)->pos;
     return TickPresetEmitter(task, dt, fn_80088F08);
 }
 

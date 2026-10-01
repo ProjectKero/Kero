@@ -40,10 +40,10 @@ void LinkRenderSlot(void *ctx, void *link, f32 scale) {
     }
 
     if (g_levelData != NULL) {
-        if (*(u8 **) ((u8 *) g_levelData + 0x294) != NULL) {
-            slot->motionSync[1] = *(f32 *) (*(u8 **) ((u8 *) g_levelData + 0x294) + 0x38);
-            slot->motionSync[2] = *(f32 *) (*(u8 **) ((u8 *) g_levelData + 0x294) + 0x3C);
-            slot->motionSync[3] = *(f32 *) (*(u8 **) ((u8 *) g_levelData + 0x294) + 0x40);
+        if (g_levelData->player != NULL) {
+            slot->motionSync[1] = g_levelData->player->pos.x;
+            slot->motionSync[2] = g_levelData->player->pos.y;
+            slot->motionSync[3] = g_levelData->player->pos.z;
         }
     }
 }

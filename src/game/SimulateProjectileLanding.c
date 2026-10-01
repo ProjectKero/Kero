@@ -78,10 +78,10 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
     if (useExtraAccel) {
         s32 mode;
 
-        if (*(u32 *) ((u8 *) g_levelData + 0x4) & 0x08000000) {
+        if (g_levelData->flags & 0x08000000) {
             mode = -1;
         } else {
-            mode = *(s32 *) ((u8 *) g_levelData + 0x29C);
+            mode = g_levelData->pendingEvent;
         }
         if (mode != 0x10) {
             ScaleAddVec(&accel, &sweep->extraAccel, sweep->gravityScale * sweep->unk14, &accel);

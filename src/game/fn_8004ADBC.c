@@ -92,7 +92,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         switch ((u8) M2C_FIELD(sub, u8 *, 0x1C)) {
         case 0: {
             void *rec = M2C_FIELD(st, void **, 8);
-            if (M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+            if (g_levelData->player == NULL) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(arg1, f32 *, 0x38);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(arg1, f32 *, 0x3C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(arg1, f32 *, 0x40);
@@ -103,15 +103,15 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
                     }
                 }
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
-            } else if (!(M2C_FIELD(g_levelData, s32 *, 4) & 0x820) && ((u8) M2C_FIELD(st, u8 *, 3) != 0)) {
+            } else if (!(g_levelData->flags & 0x820) && ((u8) M2C_FIELD(st, u8 *, 3) != 0)) {
                 M2C_FIELD(sub, u8 *, 0x1C) = 1U;
             }
             break;
         }
         case 1: {
             void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = M2C_FIELD(g_levelData, void **, 0x294);
-            if ((actor == NULL) || (M2C_FIELD(g_levelData, s32 *, 4) & 0x820)) {
+            void *actor = g_levelData->player;
+            if ((actor == NULL) || (g_levelData->flags & 0x820)) {
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else {
                 void *anim = M2C_FIELD(actor, void **, 0x74);
@@ -144,7 +144,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         case 3: {
             void *rec = M2C_FIELD(st, void **, 8);
             f32 dt = M2C_FIELD(arg0, f32 *, 4);
-            void *actor = M2C_FIELD(g_levelData, void **, 0x294);
+            void *actor = g_levelData->player;
             register f32 dist;
 
             M2C_FIELD(rec, f32 *, 0x38) = (f32) ((M2C_FIELD(rec, f32 *, 0x5C) * dt) + M2C_FIELD(rec, f32 *, 0x38));
@@ -212,7 +212,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 4: {
             void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = M2C_FIELD(g_levelData, void **, 0x294);
+            void *actor = g_levelData->player;
             if ((u32) M2C_FIELD(M2C_FIELD(rec, s32 **, 0x74), u32 *, 0xB8) >= 0x258U) {
                 register f32 dxN, dzN;
 
@@ -288,7 +288,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 5: {
             void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = M2C_FIELD(g_levelData, void **, 0x294);
+            void *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
             GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
@@ -306,7 +306,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 6: {
             void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = M2C_FIELD(g_levelData, void **, 0x294);
+            void *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
             s32 *flags;
@@ -342,7 +342,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 9: {
             void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = M2C_FIELD(g_levelData, void **, 0x294);
+            void *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
             GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
@@ -417,7 +417,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 10: {
             void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = M2C_FIELD(g_levelData, void **, 0x294);
+            void *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
             GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
@@ -433,7 +433,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 11: {
             void *rec = M2C_FIELD(st, void **, 8);
-            if ((M2C_FIELD(g_levelData, void **, 0x294) == NULL) && (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000)) {
+            if ((g_levelData->player == NULL) && (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000)) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
@@ -448,7 +448,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
             break;
         case 13: {
             void *rec = M2C_FIELD(st, void **, 8);
-            if ((M2C_FIELD(g_levelData, void **, 0x294) != NULL) || (M2C_FIELD(g_levelData, s32 *, 4) & 0x800)) {
+            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
@@ -464,7 +464,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 14: {
             void *rec = M2C_FIELD(st, void **, 8);
-            if ((M2C_FIELD(g_levelData, void **, 0x294) != NULL) || (M2C_FIELD(g_levelData, s32 *, 4) & 0x800)) {
+            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
@@ -482,7 +482,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
             void *rec = M2C_FIELD(st, void **, 8);
             s32 *flags = M2C_FIELD(rec, s32 **, 0x74);
             f32 dt = M2C_FIELD(arg0, f32 *, 4);
-            if ((M2C_FIELD(g_levelData, void **, 0x294) != NULL) || (M2C_FIELD(g_levelData, s32 *, 4) & 0x800)) {
+            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
@@ -511,7 +511,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         }
         case 16: {
             void *rec = M2C_FIELD(st, void **, 8);
-            if ((M2C_FIELD(g_levelData, void **, 0x294) != NULL) || (M2C_FIELD(g_levelData, s32 *, 4) & 0x800)) {
+            if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
                 M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
                 M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
@@ -531,7 +531,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
     AdvanceAnimTimerAndEvaluate(M2C_FIELD(st, void **, 8), M2C_FIELD(arg0, f32 *, 4));
     M2C_FIELD(st, u8 *, 3) = 0U;
     if ((u8) M2C_FIELD(st, u8 *, 5) != 0) {
-        M2C_FIELD(M2C_FIELD(M2C_FIELD(g_levelData, void **, 0x294), void **, 0x74), s8 *, 0x7A) = 8;
+        M2C_FIELD(M2C_FIELD(g_levelData->player, void **, 0x74), s8 *, 0x7A) = 8;
     }
     return 0;
 }

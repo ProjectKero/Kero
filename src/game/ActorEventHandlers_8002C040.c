@@ -493,9 +493,9 @@ void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
 void OpToggleGameSystemFlag0x400(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-1] != 0) {
-        *(u32 *) ((u8 *) g_levelData + 4) |= 0x400;
+        g_levelData->flags |= 0x400;
     } else {
-        *(u32 *) ((u8 *) g_levelData + 4) &= ~0x400;
+        g_levelData->flags &= ~0x400;
     }
 }
 

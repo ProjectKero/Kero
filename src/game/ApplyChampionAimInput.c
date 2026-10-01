@@ -207,10 +207,10 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             f32 curve;
             f32 newCurve;
 
-            if (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) {
+            if (g_levelData->flags & 0x08000000) {
                 pendingEvent = -1;
             } else {
-                pendingEvent = *(s32 *) ((u8 *) g_levelData + 0x29C);
+                pendingEvent = g_levelData->pendingEvent;
             }
             if (pendingEvent == 5) {
                 limit = lbl_8029C93C;

@@ -733,10 +733,10 @@ void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
             f32 cur = M2C_FIELD(ctx, f32 *, 0x38C);
             f32 next;
 
-            if (M2C_FIELD(g_levelData, s32 *, 4) & 0x08000000) {
+            if (g_levelData->flags & 0x08000000) {
                 pendingEventId = -1;
             } else {
-                pendingEventId = M2C_FIELD(g_levelData, s32 *, 0x29C);
+                pendingEventId = g_levelData->pendingEvent;
             }
             if (pendingEventId == 5) {
                 cap = 1.5f;
@@ -2750,7 +2750,7 @@ void InitLevelStateAttractMode(void) {
     ReleaseAllPadTriggerPopupRecords();
 
     ctx = (u8 *) Z_Malloc(0x86B0);
-    g_levelData = ctx;
+    g_levelData = (LevelData *) ctx;
     memset(ctx, 0, 0x86B0);
 
     ctx[0] = 0;

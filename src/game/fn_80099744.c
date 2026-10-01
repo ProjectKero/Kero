@@ -25,7 +25,7 @@ BOOL fn_80099744(Actor *node, Vec *center, f32 minX, f32 maxX, f32 minZ, f32 max
     f32 x;
     f32 z;
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return FALSE;
     }
     BuildNodeWorldToLocalMtx(toLocal.m, node);

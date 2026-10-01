@@ -22,7 +22,7 @@ BOOL fn_8009987C(Actor *node, Vec *center, f32 radius, Actor *target) {
     AlignedMtx44 toLocal;
     Vec local;
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return FALSE;
     }
     BuildNodeWorldToLocalMtx(toLocal.m, node);

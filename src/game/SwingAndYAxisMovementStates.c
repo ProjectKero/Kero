@@ -1156,7 +1156,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                     if (*(s32 *) ((u8 *) g_levelData + 4) & 0x08000000) {
                         zone = -1;
                     } else {
-                        zone = *(s32 *) ((u8 *) g_levelData + 0x29C);
+                        zone = g_levelData->pendingEvent;
                     }
 
                     if (zone != 0xA) {

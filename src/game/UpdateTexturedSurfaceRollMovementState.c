@@ -59,10 +59,10 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0 + 0x14;
-        if (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) {
+        if (g_levelData->flags & 0x08000000) {
             courseMode = -1;
         } else {
-            courseMode = *(s32 *) ((u8 *) g_levelData + 0x29C);
+            courseMode = g_levelData->pendingEvent;
         }
         if (courseMode == 0xC) {
             *(u8 *) (slot + 0x70) = 7;

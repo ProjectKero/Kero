@@ -783,7 +783,7 @@ void InitLevelStateStrokePlay(void) {
     scene = g_scene;
 
     ctx = (u8 *) Z_Malloc(0x86B0);
-    g_levelData = ctx;
+    g_levelData = (LevelData *) ctx;
     memset(ctx, 0, 0x86B0);
     ctx[0] = 0;
 

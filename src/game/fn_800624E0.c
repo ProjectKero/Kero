@@ -38,7 +38,7 @@ void fn_800624E0(ActorTick *tick, Actor *actor) {
     Actor *player;
     ActorCode1FExtraData *extra = (ActorCode1FExtraData *) actor->extraData;
 
-    player = *(Actor **) ((u8 *) g_levelData + 0x294);
+    player = g_levelData->player;
     switch (extra->state) {
     case 0:
         if (!(extra->mode & 8)) {

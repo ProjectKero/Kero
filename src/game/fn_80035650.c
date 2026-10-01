@@ -200,7 +200,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             fn_80036A24(temp_r30);
             break;
         case 1:
-            temp_r31 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r31 = (u8 *) g_levelData->player;
             M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
@@ -230,7 +230,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             }
             break;
         case 2:
-            temp_r3 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r3 = (u8 *) g_levelData->player;
             temp_cr0_eq = temp_r3 == NULL;
             if (temp_cr0_eq != 0) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0U;
@@ -285,7 +285,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             break;
         case 4:
             temp_f0_3 = M2C_FIELD(tick, f32 *, 4) * M2C_FIELD(temp_r30, f32 *, 0x60);
-            temp_r31_3 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r31_3 = (u8 *) g_levelData->player;
             sp10 = temp_f0_3;
             temp_f1_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
             temp_f2 = M2C_FIELD(temp_r30, f32 *, 0x60);
@@ -324,7 +324,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             }
             break;
         case 6:
-            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+            if ((void *) g_levelData->player == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0U;
                 temp_r4_4 = M2C_FIELD(temp_r30, void **, 0x64);
                 temp_r3_5 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x68), void **, 0x74);
@@ -341,7 +341,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             fn_800363A8(temp_r30);
             break;
         case 12:
-            temp_r4_5 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r4_5 = (u8 *) g_levelData->player;
             M2C_FIELD(temp_r4_5, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_5, s32 *, 0x10) | 0x40);
             M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
             M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xFU;
@@ -358,7 +358,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             SetActorExtraDataShortField0x28((Actor *) temp_r28, 1);
             break;
         case 13:
-            temp_r31_5 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r31_5 = (u8 *) g_levelData->player;
             if (temp_r31_5 == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
@@ -403,7 +403,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             }
             break;
         case 14:
-            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+            if ((void *) g_levelData->player == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
@@ -411,7 +411,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             }
             break;
         case 8:
-            temp_r31_6 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r31_6 = (u8 *) g_levelData->player;
             M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 temp_r5_3 = M2C_FIELD(M2C_FIELD(temp_r31_6, void **, 0x74), void **, 0x110);
@@ -429,7 +429,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             M2C_FIELD(temp_r31_6, f32 *, 0x3C) = (f32) (M2C_FIELD(temp_r31_6, f32 *, 0x3C) + (M2C_FIELD(temp_r30, f32 *, 0x44) - temp_f3_4));
             break;
         case 9:
-            temp_r3_6 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r3_6 = (u8 *) g_levelData->player;
             temp_cr0_eq_2 = temp_r3_6 == NULL;
             if (temp_cr0_eq_2 != 0) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
@@ -464,7 +464,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             }
             break;
         case 10:
-            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+            if ((void *) g_levelData->player == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
             } else {
@@ -493,7 +493,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             }
             break;
         case 19:
-            temp_r31_7 = M2C_FIELD(g_levelData, void **, 0x294);
+            temp_r31_7 = (u8 *) g_levelData->player;
             M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x14U;
             M2C_FIELD(temp_r31_7, f32 *, 0x3C) = (f32) (6.8f + actor->pos.y);
             M2C_FIELD(temp_r31_7, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r31_7, s32 *, 0x10) & 0xFFFFFFBF);
@@ -516,7 +516,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
             M2C_FIELD(temp_r30, u8 *, 2) = 0U;
             break;
         case 20:
-            if ((void *) M2C_FIELD(g_levelData, void **, 0x294) == NULL) {
+            if ((void *) g_levelData->player == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x11);
             }
@@ -528,7 +528,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
         }
     }
     if ((u8) M2C_FIELD(temp_r30, u8 *, 2) != 0) {
-        M2C_FIELD(M2C_FIELD(M2C_FIELD(g_levelData, void **, 0x294), void **, 0x74), s8 *, 0x7A) = 8;
+        M2C_FIELD(M2C_FIELD(g_levelData->player, void **, 0x74), s8 *, 0x7A) = 8;
     }
     return 0;
 }

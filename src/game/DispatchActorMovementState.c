@@ -160,8 +160,8 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     case 4:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
-        if (*(u32 *) ((u8 *) g_levelData + 4) & 0x400) {
-            *(u32 *) ((u8 *) g_levelData + 4) &= ~0x400;
+        if (g_levelData->flags & 0x400) {
+            g_levelData->flags &= ~0x400;
         }
         break;
 
@@ -236,7 +236,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             kind = fn_8001267C(arg0, arg1, 4, &pos, &hitOut);
             if (kind == 2 || kind == 3) {
-                if (kind == 2 && !(*(u8 *) (*(u8 **) (obj + 0x118) + 0x26) & 2) && (((*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29C)) != 0xA) && hitOut != NULL && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000)) {
+                if (kind == 2 && !(*(u8 *) (*(u8 **) (obj + 0x118) + 0x26) & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent) != 0xA) && hitOut != NULL && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000)) {
                     fn_800224DC(arg0, 0x12);
                 } else {
                     fn_800224DC(arg0, 0x11);
@@ -508,7 +508,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             if (nudge) {
                 u8 *am = (u8 *) g_scene->activeView;
-                *(u32 *) ((u8 *) g_levelData + 4) |= 0x420;
+                g_levelData->flags |= 0x420;
                 if (*(u8 *) (am + 0x2F0) != 4) {
                     *(u8 *) (am + 0x2F0) = 4;
                 }

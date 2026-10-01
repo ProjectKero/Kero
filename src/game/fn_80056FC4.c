@@ -60,7 +60,7 @@ void fn_80056FC4(ActorTick *tick, Actor *actor) {
         ScaleVec(&extra->second->scale, &extra->direction, extra->pulse);
         extra->unk40 = extra->timer;
         CheckRenderSlotState((void **) actor);
-        player = *(Actor **) ((u8 *) g_levelData + 0x294);
+        player = g_levelData->player;
         if (player != NULL) {
             second = extra->second;
             second->pos = player->pos;

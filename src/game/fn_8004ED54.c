@@ -40,7 +40,7 @@ s32 fn_8004ED54(Actor *target, Actor *mover, void *moverPos) {
     f32 dz;
     f32 side;
 
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return 0;
     }
     if (((CarriedExtraData *) mover->extraData)->kind == 0xE) {
@@ -48,7 +48,7 @@ s32 fn_8004ED54(Actor *target, Actor *mover, void *moverPos) {
         dz = target->pos.z - mover->pos.z;
         if (dz * dz + dx * dx < lbl_8029D5C4) {
             fn_800224DC(mover, 8);
-            extra->rider = *(Actor **) ((u8 *) g_levelData + 0x294);
+            extra->rider = g_levelData->player;
             extra->unk24 = lbl_8029D5C8;
             axis.x = target->rot[0].x;
             axis.y = target->rot[0].y;

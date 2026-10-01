@@ -39,7 +39,7 @@ void fn_80036C98(s32 unused, Actor *actor) {
     u8 *secondExtra;
     Actor *second;
 
-    player = *(Actor **) ((u8 *) g_levelData + 0x294);
+    player = g_levelData->player;
     player->pos.y = lbl_8029D128 + actor->pos.y;
     extra[0x1C] = 0x10;
     *(f32 *) (extra + 0x3C) = lbl_8029D12C;

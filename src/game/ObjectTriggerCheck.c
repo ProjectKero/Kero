@@ -61,7 +61,7 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
         if (g_gameStateIndex == GAME_STATE_WORLD_HUB) {
             target = GetGlobalStateField();
         } else {
-            target = *(void **) ((u8 *) g_levelData + 0x294);
+            target = g_levelData->player;
         }
         if (target != NULL) {
             if ((TestPointInsideConvexFaceRegion(trigger, target) != 0) &&

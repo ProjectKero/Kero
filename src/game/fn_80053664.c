@@ -62,7 +62,7 @@ s32 fn_80053664(Actor *target, Actor *mover, void *moverPos) {
         return 0;
     }
     targetExtra = (u8 *) target->extraData;
-    if (*(u32 *) ((u8 *) g_levelData + 4) & 0x820) {
+    if (g_levelData->flags & 0x820) {
         return 0;
     }
     if (*(u16 *) (targetExtra + 0x34) != 0) {

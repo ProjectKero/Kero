@@ -54,8 +54,8 @@ void UpdateSlotModeIntegrator(void *ctx, f32 dt) {
     switch (state) {
     case 3: {
         f32 rate = *(f32 *) (c + 0xC);
-        u32 flags = *(u32 *) ((u8 *) g_levelData + 4);
-        s32 pendingId = (flags & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29C);
+        u32 flags = g_levelData->flags;
+        s32 pendingId = (flags & 0x08000000) ? -1 : g_levelData->pendingEvent;
 
         if (pendingId == 4 || (flags & 0x00200000)) {
             rate = (lbl_8029CA5C * rate)

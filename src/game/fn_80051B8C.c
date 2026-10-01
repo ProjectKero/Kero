@@ -29,7 +29,7 @@ extern const f32 lbl_8029D954;
  * use f2-f4 in a different order).
  */
 void fn_80051B8C(ActorTick *tick, Actor *anchor, FadeOrbitExtraData *fade) {
-    Actor *player = *(Actor **) ((u8 *) g_levelData + 0x294);
+    Actor *player = g_levelData->player;
     f32 cosine;
     f32 sine;
     f32 step;

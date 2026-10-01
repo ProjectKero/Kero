@@ -29,7 +29,7 @@ static inline u8 *LoadRingBufferArray(void) {
 u8 *fn_8000716C(void) {
     u8 *result;
     u8 *arr = LoadRingBufferArray();
-    result = g_levelData;
+    result = (u8 *) g_levelData;
 
     if (arr != NULL) {
         u8 readIdx = *((u8 *) result + 0x800);
