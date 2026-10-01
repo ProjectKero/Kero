@@ -36,7 +36,7 @@ s32 fn_80021A18(Actor *actor, Vec *dir, f32 speed) {
 
 
     sweep->angle = lbl_8029CAD4;
-    sweep->unk8C = lbl_8029CAD4;
+    sweep->sideAccel = lbl_8029CAD4;
     NormalizeVec3Into(&sweep->anchor, dir);
     sweep->origin = actor->pos;
     sweep->speed = speed;

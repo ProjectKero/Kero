@@ -24,7 +24,7 @@
 #include "game/SceneViewHelpers.h"
 #include "game/SceneCamera.h"
 #include "game/AimPlayerAtTarget.h"
-#include "game/fn_80041610.h"
+#include "game/FindProjectileGroundHits.h"
 #include "game/OrbitSceneViewCamera.h"
 #include "game/RunTypeDispatchTableLoop.h"
 #include "game/ResolvedCourseHandle.h"
@@ -238,7 +238,7 @@ extern s32 g_textClearColor;
  * idiom as game/fn_8004ADBC.c) when the unadjusted range overshoots,
  * clamped against a stored max (`arg0->0x304`) unless a "free aim" flag
  * (`arg0->4 & 1`) is set, in which case an alternate power-search loop
- * (`fn_80041610`, capped by `arg0->0x37C`) nudges the aim angle down by
+ * (`FindProjectileGroundHits`, capped by `arg0->0x37C`) nudges the aim angle down by
  * `0.17453294f` per iteration instead.
  *
  * Confirmed via m2c (build/GKREB2/asm/auto_01_8000B680_text.s) plus
@@ -560,7 +560,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                                                 if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
                                                     M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                                 }
-                                                if ((fn_80041610((u8 *) arg0 + 0x300, (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) M2C_FIELD(arg0, s16 *, 0x37C))) {
+                                                if ((FindProjectileGroundHits((MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) M2C_FIELD(arg0, s16 *, 0x37C))) {
                                                     var_r22 = 0;
                                                     M2C_FIELD(arg0, f32 *, 0x30C) = (f32) (M2C_FIELD(arg0, f32 *, 0x30C) - 0.17453294f);
                                                 }

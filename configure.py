@@ -817,6 +817,7 @@ config.libs = [
             Object(Matching, "game/fn_800401F4.c"),
             Object(NonMatching, "game/SegmentHitsPolygon.c"),  # SegmentHitsPolygon (0x800403BC, size 0x288): a line segment against a convex planar polygon.
             Object(NonMatching, "game/CollectSweepPathNodes.c"),  # CollectSweepPathNodes (0x80040644, size 0x3D0): the nodes a motion sweep path touches.
+            Object(NonMatching, "game/FindProjectileGroundHits.c"),  # FindProjectileGroundHits (0x80041610, size 0x388): marches a projectile arc and reports the steps that reach the ground.
             Object(Matching, "game/CalcProjectileRange.c"),
             Object(Matching, "game/SetActorSubStateAnglesAt0x44.c"),
             Object(Matching, "game/fn_80041B44.c"),

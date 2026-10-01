@@ -40,7 +40,7 @@ void fn_80022108(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
     sweep->origin = actor->pos;
     sweep->speed = arg2;
     sweep->angle = arg3;
-    sweep->unk8C = lbl_8029CAD4;
+    sweep->sideAccel = lbl_8029CAD4;
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
