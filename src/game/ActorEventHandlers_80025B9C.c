@@ -5715,5 +5715,10 @@ void OpResetCounterByte0x141(ActorEventRecord *record, void *stack) {
     lbl_8029C141 = 0;
 }
 
-/* Defined after its users, which load it as retail does. */
+/* This unit owns the pool 0x8029CF98-0x8029CFD8; its constants are defined after their users, which load them as retail does. */
+const f32 kActorEventFloatZero = 0.0f;
+const f32 lbl_8029CF9C = 1e-07f;
+const f32 lbl_8029CFA0 = -0.5235988f;
+const f32 lbl_8029CFA4 = 0.5235988f;
+const f32 lbl_8029CFA8 = 0.5f;
 const f32 lbl_8029CFB4 = 1.0f;
