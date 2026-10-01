@@ -1005,6 +1005,9 @@ game/DrawPicwickScreenFrame.c:
 game/fn_8005E0DC.c:
 	.text       start:0x8005E0DC end:0x8005E240
 
+game/fn_8005E240.c:
+	.text       start:0x8005E240 end:0x8005E73C
+
 game/DrawPicwickFrogsTab.c:
 	.text       start:0x8005E73C end:0x8005EA24
 
