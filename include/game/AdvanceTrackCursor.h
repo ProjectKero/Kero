@@ -55,4 +55,19 @@ static inline u8 *AdvanceTrackCursor(Actor *actor, u8 *obj, f32 dt, s32 *atEnd) 
     return node;
 }
 
+/* The direction of the track segment the cursor is on: from the previous
+ * node to the node at the cursor (the first segment while the cursor is
+ * still at the start). */
+static inline void TrackSegmentDirection(u8 *obj, Vec *out) {
+    u8 *track = *(u8 **) (obj + 0x110);
+    u8 *nodes = *(u8 **) (*(u8 **) (track + 0x78) + 0x14);
+    u16 cursor = *(u16 *) (track + 0x7E);
+
+    if (cursor == 0) {
+        SubVec(out, (Vec *) (nodes + 0xC), (Vec *) nodes);
+    } else {
+        SubVec(out, (Vec *) (nodes + cursor * 0xC), (Vec *) (nodes + (cursor - 1) * 0xC));
+    }
+}
+
 #endif

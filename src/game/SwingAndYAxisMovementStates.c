@@ -291,7 +291,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
                             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
-                            SubVec(&delta2, &vecA, &delta2);
+                            TrackSegmentDirection(obj, &delta2);
                             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
                                 Vec axis;
                                 f32 angle;
@@ -632,7 +632,7 @@ tail:
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB2, 0);
             ComputeNormalizedDelta(&vecA, &vecB2, &delta2);
 
-            SubVec(&delta2, &vecA, &delta2);
+            TrackSegmentDirection(obj, &delta2);
             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
                 Vec axis;
                 f32 angle;
