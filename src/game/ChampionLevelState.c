@@ -214,7 +214,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 78.83% (fuzzy)
+ * @note Match: 81.47% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -384,31 +384,28 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
         var_r4 = 0;
         M2C_FIELD(arg0, f32 *, 0x710) = (f32) ((lbl_8029C950 * MTRandomFloat()) + 0.93f);
         while (var_r4 < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
-            s32 mask = (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0xDFFFFFBF : (0x20000000 | 0x40);
-            s32 apply = (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0 : 1;
-            void *c1 = M2C_FIELD(var_r3, void **, 4);
-            void *c2 = M2C_FIELD(var_r3, void **, 8);
-            void *c3 = M2C_FIELD(var_r3, void **, 0xC);
-            void *c4 = M2C_FIELD(var_r3, void **, 0x10);
+            Actor *c1 = M2C_FIELD(var_r3, Actor **, 4);
+            Actor *c2 = M2C_FIELD(var_r3, Actor **, 8);
+            Actor *c3 = M2C_FIELD(var_r3, Actor **, 0xC);
+            Actor *c4 = M2C_FIELD(var_r3, Actor **, 0x10);
+            Actor *c5;
 
-            if (apply) {
-                M2C_FIELD(c1, s32 *, 0x10) = (s32) (M2C_FIELD(c1, s32 *, 0x10) | mask);
-                if (c2 != NULL) M2C_FIELD(c2, s32 *, 0x10) = (s32) (M2C_FIELD(c2, s32 *, 0x10) | mask);
-                if (c3 != NULL) M2C_FIELD(c3, s32 *, 0x10) = (s32) (M2C_FIELD(c3, s32 *, 0x10) | mask);
-                M2C_FIELD(c4, s32 *, 0x10) = (s32) (M2C_FIELD(c4, s32 *, 0x10) | mask);
+            if (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) {
+                c1->flags &= ~(0x20000000 | 0x40);
+                if (c2 != NULL) c2->flags &= ~(0x20000000 | 0x40);
+                if (c3 != NULL) c3->flags &= ~(0x20000000 | 0x40);
+                c4->flags &= ~(0x20000000 | 0x40);
             } else {
-                M2C_FIELD(c1, s32 *, 0x10) = (s32) (M2C_FIELD(c1, s32 *, 0x10) & mask);
-                if (c2 != NULL) M2C_FIELD(c2, s32 *, 0x10) = (s32) (M2C_FIELD(c2, s32 *, 0x10) & mask);
-                if (c3 != NULL) M2C_FIELD(c3, s32 *, 0x10) = (s32) (M2C_FIELD(c3, s32 *, 0x10) & mask);
-                M2C_FIELD(c4, s32 *, 0x10) = (s32) (M2C_FIELD(c4, s32 *, 0x10) & mask);
+                c1->flags |= 0x20000000 | 0x40;
+                if (c2 != NULL) c2->flags |= 0x20000000 | 0x40;
+                if (c3 != NULL) c3->flags |= 0x20000000 | 0x40;
+                c4->flags |= 0x20000000 | 0x40;
             }
-            {
-                void *c5 = M2C_FIELD(var_r3, void **, 0x14);
-                if (apply) {
-                    M2C_FIELD(c5, s32 *, 0x10) = (s32) (M2C_FIELD(c5, s32 *, 0x10) | mask);
-                } else {
-                    M2C_FIELD(c5, s32 *, 0x10) = (s32) (M2C_FIELD(c5, s32 *, 0x10) & mask);
-                }
+            c5 = M2C_FIELD(var_r3, Actor **, 0x14);
+            if (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) {
+                c5->flags &= ~(0x20000000 | 0x40);
+            } else {
+                c5->flags |= 0x20000000 | 0x40;
             }
             var_r4 += 1;
             var_r3 = (u8 *) var_r3 + 0xA0;
