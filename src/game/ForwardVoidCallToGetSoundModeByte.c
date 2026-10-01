@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SoundModeByte.h"
+#include "game/ForwardVoidCallToGetSoundModeByte.h"
 
 /**
  * @note Address: 0x800CD004
@@ -14,7 +15,7 @@
  * the result - a caller that actually reads it just hasn't been decompiled
  * yet.
  */
-u8 ForwardToGetSoundModeByte(void) {
+s32 ForwardToGetSoundModeByte(void) {
     return GetSoundModeByte();
 }
 

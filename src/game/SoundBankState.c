@@ -40,7 +40,7 @@ void FadeBgmMasterVolume(s32 volume, s32 fadeMs) {
  *
  * Returns the applied sound mode (0 stereo, 1 mono).
  */
-u8 GetSoundModeByte(void) {
+s32 GetSoundModeByte(void) {
     return g_songBankState.soundMode;
 }
 

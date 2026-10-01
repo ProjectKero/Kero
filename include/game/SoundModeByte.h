@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-u8 GetSoundModeByte(void);
+s32 GetSoundModeByte(void);
 void SetSoundModeByte(s32 arg0);
 
 #endif

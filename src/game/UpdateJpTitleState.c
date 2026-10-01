@@ -13,14 +13,14 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/Movie.h"
 #include "game/MathConstants.h"
-typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad);
+typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad, f32 dt);
 extern JpTitlePhaseFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
 extern void fn_80081D94(void *ctx); /* still-undecompiled */
 
 /**
  * @note Address: 0x80082AB4
  * @note Size: 0x1F8
- * @note Match: 87.22% (fuzzy)
+ * @note Match: 88.02% (fuzzy)
  *
  * Update handler for game state 12 (the JP title screen) - real 1-arg signature
  * (s32 elapsedFrames), also used directly as this loop's own trip count
@@ -84,7 +84,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
             g_padStatus = UpdatePadSystem(0);
         }
 
-        newState = lbl_8016D680[*(u8 *) blob](blob, g_padStatus);
+        newState = lbl_8016D680[*(u8 *) blob](blob, g_padStatus, 1.0f / 30.0f);
         if (newState >= 0 && newState != *(u8 *) blob) {
             *((u8 *) blob + 1) = *(u8 *) blob;
             *((u8 *) blob + 2) = 0;
