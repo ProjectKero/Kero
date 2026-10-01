@@ -43,14 +43,9 @@ extern const f32 lbl_8029CB30;
  * own codegen is left to decide the reload, matching the fact that
  * UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateYWindowMovementState/UpdateYBlendMovementState/UpdateSwingRotationMovementState (already
  * confirmed 3-arg) are ALSO among the "no reload" call sites here. */
-extern void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0);
+#include "game/UpdateCorridorFallbackSearchMovementState.h"
 /* a DIFFERENT, materially different ground/ledge-probe subsystem per this pass's own scope note - not chased, only called from here */
-/* UpdateGroundLedgeProbeMovementState.h/UpdateCorridorGroundNormalMovementState.h - real definitions both confirmed decompiled;
- * UpdateGroundLedgeProbeMovementState's real return type is f32 (see its own header), discarded
- * here since this dispatch call site uses it as a void statement - headers
- * used directly instead of local externs to keep the real signature (was
- * flagged void by a scattered-extern scan; fixed to match). */
-#include "game/UpdateGroundLedgeProbeMovementState.h" /* same note as UpdateHitReactionMovementState */
+#include "game/UpdateGroundLedgeProbeMovementState.h"
 #include "game/UpdateCorridorGroundNormalMovementState.h"
 
 #include "game/fn_8012B7E4.h"

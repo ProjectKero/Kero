@@ -187,7 +187,7 @@ static inline s32 LaunchLedgeMarker(void *actor, u8 *obj, f32 range) {
 /**
  * @note Address: 0x8001C7C8
  * @note Size: 0xB80
- * @note Match: 87.76% (fuzzy)
+ * @note Match: 90.40% (fuzzy)
  *
  * One of a cluster of "ground/ledge probe" per-actor movement-state
  * handlers sharing the same 0x120+-byte per-actor movement record as
@@ -241,7 +241,7 @@ static inline s32 LaunchLedgeMarker(void *actor, u8 *obj, f32 range) {
  * Remaining gap: retail keeps three saved GPRs (actor, record, node) and
  * reads the conversion bias from a shared pool symbol.
  */
-f32 UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
+void UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *obj = (u8 *) arg1;
     u8 *self = (u8 *) arg0;
     f32 scale;
@@ -331,7 +331,7 @@ ledge_search:
                                 NormalizeVec3(obj + 0xF8);
 
                                 if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4)) {
-                                    return result;
+                                    return;
                                 }
                             }
                         }
@@ -349,14 +349,14 @@ ledge_search:
                     if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38)) {
                         fn_800128F8(arg0, arg1);
                     }
-                    return result;
+                    return;
                 }
             }
 
             *(Vec *) (self + 0x38) = spProbe;
 
             if ((band & 4) && fn_80018320(arg0, arg1, farg0) > 0) {
-                return result;
+                return;
             }
 
             *(Vec *) (self + 0x50) = *(Vec *) found;
@@ -523,7 +523,7 @@ collision_tail:
         }
     }
 
-    return result;
+    return;
 }
 
 /**
@@ -861,7 +861,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 80.47% (fuzzy)
+ * @note Match: 88.49% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -923,7 +923,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
  * port was generating that retail never had.
  */
-f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0) {
+void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     s32 atEnd = 0;
@@ -992,7 +992,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
         NormalizeVec3(self + 0x5C);
 
-        fn_800224DC(arg0, 0xF); return 0.0f;
+        fn_800224DC(arg0, 0xF); return;
     }
 
     {
@@ -1036,13 +1036,13 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
         switch (code) {
         case 4:
             if (*(s32 *) (obj + 0xBC) == 0x14) {
-                fn_800224DC(arg0, 0x12); return 0.0f;
+                fn_800224DC(arg0, 0x12); return;
             }
             /* fallthrough */
         case 2:
-            fn_800224DC(arg0, 0x11); return 0.0f;
+            fn_800224DC(arg0, 0x11); return;
         case 3:
-            fn_800224DC(arg0, 0xF); return 0.0f;
+            fn_800224DC(arg0, 0xF); return;
         default:
         case -1: {
             void *hitNode = NULL;
@@ -1102,7 +1102,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                 SubVec((Vec *) (self + 0x38), &sp64Vec, (Vec *) (obj + 0x104));
                             }
                         }
-                        fn_800224DC(arg0, 0x17); return 0.0f;
+                        fn_800224DC(arg0, 0x17); return;
                     }
                     goto search_nearby;
                 }
@@ -1191,32 +1191,32 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                         NormalizeVec3(self + 0x44);
                         CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                         NormalizeVec3(self + 0x5C);
-                        fn_800224DC(arg0, 0xE); return 0.0f;
+                        fn_800224DC(arg0, 0xE); return;
                     }
 
                     {
                         s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
                         if (r != 2) {
-                            return (f32) r;
+                            return;
                         }
-                        fn_800224DC(arg0, 0x10); return 0.0f;
+                        fn_800224DC(arg0, 0x10); return;
                     }
                 }
 
                 if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) {
                     s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
                     if (r == 2) {
-                        fn_800224DC(arg0, 0x10); return 0.0f;
+                        fn_800224DC(arg0, 0x10); return;
                     }
                     if (r >= 2) {
-                        return (f32) r;
+                        return;
                     }
                     if (r >= 1) {
-                        fn_800224DC(arg0, 0xE); return 0.0f;
+                        fn_800224DC(arg0, 0xE); return;
                     }
-                    return (f32) r;
+                    return;
                 }
-                return 0.0f;
+                return;
             }
 
             {
@@ -1227,10 +1227,10 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 }
                 if (r < 2) {
                     if (r == 0) {
-                        return (f32) r;
+                        return;
                     }
                     if (r < 0) {
-                        return (f32) r;
+                        return;
                     }
                     /* r == 1: fall through to the ground-search fallback below */
                 } else {
@@ -1289,7 +1289,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                             if (found != NULL) {
                                 if ((*(u16 *) ((u8 *) actorNode + 0x370) & 0xFF00) == 0xB00) {
-                                    return 0.0f;
+                                    return;
                                 }
                                 if (*(f32 *) ((u8 *) found + 4) < lbl_8029CB74) {
                                     s32 x = *(s32 *) found;
@@ -1298,7 +1298,7 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                     *(f32 *) (obj + 0x64) = *(f32 *) ((u8 *) found + 4);
                                     *(s32 *) (obj + 0x68) = z;
                                     *(void **) (obj + 4) = NULL;
-                                    fn_800224DC(arg0, 0x17); return 0.0f;
+                                    fn_800224DC(arg0, 0x17); return;
                                 }
                             }
 
@@ -1318,13 +1318,13 @@ f32 UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0)
                                 NormalizeVec3(self + 0x44);
                                 CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                                 NormalizeVec3(self + 0x5C);
-                                fn_800224DC(arg0, 0xE); return 0.0f;
+                                fn_800224DC(arg0, 0xE); return;
                             }
                         }
                     }
                 }
             event_10:
-                fn_800224DC(arg0, 0x10); return 0.0f;
+                fn_800224DC(arg0, 0x10); return;
             }
         }
         }
