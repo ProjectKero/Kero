@@ -214,7 +214,7 @@ extern s32 g_textClearColor;
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 83.19% (fuzzy)
+ * @note Match: 84.80% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check
@@ -294,19 +294,12 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             M2C_FIELD(arg0, s8 *, 0x778) = 6;
             M2C_FIELD(arg0, f32 *, 0x8604) = (f32) lbl_8029C8D8;
             if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {
-                void *dst = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24);
-                M2C_FIELD(dst, s32 *, 0x38) = (s32) M2C_FIELD(arg0, s32 *, 0x780);
-                M2C_FIELD(dst, s32 *, 0x3C) = (s32) M2C_FIELD(arg0, s32 *, 0x784);
-                M2C_FIELD(dst, s32 *, 0x40) = (s32) M2C_FIELD(arg0, s32 *, 0x788);
-                M2C_FIELD(dst, s32 *, 0x44) = (s32) M2C_FIELD(arg0, s32 *, 0x78C);
-                M2C_FIELD(dst, s32 *, 0x48) = (s32) M2C_FIELD(arg0, s32 *, 0x790);
-                M2C_FIELD(dst, s32 *, 0x4C) = (s32) M2C_FIELD(arg0, s32 *, 0x794);
-                M2C_FIELD(dst, s32 *, 0x50) = (s32) M2C_FIELD(arg0, s32 *, 0x798);
-                M2C_FIELD(dst, s32 *, 0x54) = (s32) M2C_FIELD(arg0, s32 *, 0x79C);
-                M2C_FIELD(dst, s32 *, 0x58) = (s32) M2C_FIELD(arg0, s32 *, 0x7A0);
-                M2C_FIELD(dst, s32 *, 0x5C) = (s32) M2C_FIELD(arg0, s32 *, 0x7A4);
-                M2C_FIELD(dst, s32 *, 0x60) = (s32) M2C_FIELD(arg0, s32 *, 0x7A8);
-                M2C_FIELD(dst, s32 *, 0x64) = (s32) M2C_FIELD(arg0, s32 *, 0x7AC);
+                Actor *dst = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), Actor **, 0x24);
+
+                dst->pos = M2C_FIELD(arg0, Vec *, 0x780);
+                dst->rot[0] = M2C_FIELD(arg0, Vec *, 0x78C);
+                dst->rot[1] = M2C_FIELD(arg0, Vec *, 0x798);
+                dst->rot[2] = M2C_FIELD(arg0, Vec *, 0x7A4);
             }
             AimPlayerAtTarget(arg0, M2C_FIELD(arg0, u8 *, 0xE));
             if (!(M2C_FIELD(arg0, s32 *, 4) & 0x400000)) {
