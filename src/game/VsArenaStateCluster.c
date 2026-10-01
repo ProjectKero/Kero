@@ -203,7 +203,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 81.21% (fuzzy)
+ * @note Match: 83.79% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a
@@ -787,15 +787,15 @@ loop_316:
                                 state->stockedItemCounts[(s8) state->stockedCursor[playerIndex]] -= 1;
                                 state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = state->stockedCursor[playerIndex];
                                 widgetIdx = 89 + playerIndex * 5 + state->pickedCount[playerIndex];
-                                x0 = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4);
+                                x0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4);
                                 state->widgets[widgetIdx].target = x0;
                                 state->widgets[widgetIdx].current = x0;
-                                y0 = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2);
+                                y0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2);
                                 state->widgets[widgetIdx + 88].target = y0;
                                 state->widgets[widgetIdx + 88].current = y0;
-                                state->widgets[widgetIdx].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x44 + state->pickedCount[playerIndex] * 4);
+                                state->widgets[widgetIdx].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + state->pickedCount[playerIndex] * 4);
                                 state->widgets[widgetIdx].rate = 0.3f;
-                                state->widgets[widgetIdx + 88].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x46 + state->pickedCount[playerIndex] * 4);
+                                state->widgets[widgetIdx + 88].target = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + state->pickedCount[playerIndex] * 4);
                                 state->widgets[widgetIdx + 88].rate = 0.3f;
                                 state->pickedCount[playerIndex] += 1;
                                 PlayUISound(0x178);
@@ -815,9 +815,9 @@ loop_316:
                                 if (state->pickedCount[playerIndex] != 0) {
                                     state->pickedCursor[playerIndex] = state->pickedCount[playerIndex] - 1;
                                     state->readySubState[playerIndex] = 1;
-                                    state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A;
+                                    state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A);
                                     state->widgets[13 + playerIndex].rate = 0.4f;
-                                    state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12;
+                                    state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12);
                                     state->widgets[17 + playerIndex].rate = 0.4f;
                                     PlayUISound(0x184);
                                 } else {
@@ -827,9 +827,9 @@ loop_316:
                                 if (leftHeld) {
                                     if ((s8) state->stockedCursor[playerIndex] > 4) {
                                         state->stockedCursor[playerIndex] -= 5;
-                                        state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A;
+                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12;
+                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -839,9 +839,9 @@ loop_316:
                                 if (curInput & 4) {
                                     if ((s8) state->stockedCursor[playerIndex] < 0xC) {
                                         state->stockedCursor[playerIndex] += 5;
-                                        state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A;
+                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12;
+                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -851,9 +851,9 @@ loop_316:
                                 if (curInput & 1) {
                                     if ((s8) state->stockedCursor[playerIndex] > 0) {
                                         state->stockedCursor[playerIndex] -= 1;
-                                        state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A;
+                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12;
+                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -863,9 +863,9 @@ loop_316:
                                 if (curInput & 2) {
                                     if ((s8) state->stockedCursor[playerIndex] < 0x10) {
                                         state->stockedCursor[playerIndex] += 1;
-                                        state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A;
+                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12;
+                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -892,15 +892,15 @@ loop_316:
                             }
                             state->pickedItems[playerIndex][state->pickedCount[playerIndex]] = removedItem;
                             if (state->stockedItemCounts[removedItem] == 0) {
-                                x0 = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4);
-                                y0 = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4);
+                                x0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4);
+                                y0 = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4);
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = x0;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = x0;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = y0;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].current = y0;
                             } else {
-                                f32 fadeX = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x48 + state->pickedCount[playerIndex] * 4);
-                                f32 fadeY = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x4A + state->pickedCount[playerIndex] * 4);
+                                f32 fadeX = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x48 + state->pickedCount[playerIndex] * 4);
+                                f32 fadeY = (f32) M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x4A + state->pickedCount[playerIndex] * 4);
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeX;
                                 state->widgets[89 + playerIndex * 5 + state->pickedCount[playerIndex]].current = fadeX;
                                 state->widgets[177 + playerIndex * 5 + state->pickedCount[playerIndex]].target = fadeY;
@@ -909,21 +909,21 @@ loop_316:
                             state->stockedItemCounts[removedItem] += 1;
                             if (state->pickedCount[playerIndex] == 0) {
                                 state->readySubState[playerIndex] = 0;
-                                state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A;
+                                state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A);
                                 state->widgets[13 + playerIndex].rate = 0.4f;
-                                state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12;
+                                state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12);
                                 state->widgets[17 + playerIndex].rate = 0.4f;
                             } else if ((s8) state->pickedCursor[playerIndex] >= (s32) state->pickedCount[playerIndex]) {
                                 state->pickedCursor[playerIndex] = state->pickedCount[playerIndex] - 1;
-                                state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A;
+                                state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A);
                                 state->widgets[13 + playerIndex].rate = 0.4f;
                             }
                             PlayUISound(0x178);
                         } else if (curInput & 4) {
                             state->readySubState[playerIndex] = 0;
-                            state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A;
+                            state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
-                            state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12;
+                            state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12);
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         } else {
@@ -939,9 +939,9 @@ loop_316:
                                 if (upHeld) {
                                     if ((s8) state->pickedCursor[playerIndex] > 0) {
                                         state->pickedCursor[playerIndex] -= 1;
-                                        state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A;
+                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12;
+                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -951,9 +951,9 @@ loop_316:
                                 if (curInput & 2) {
                                     if ((s8) state->pickedCursor[playerIndex] < (s32) (state->pickedCount[playerIndex] - 1)) {
                                         state->pickedCursor[playerIndex] += 1;
-                                        state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A;
+                                        state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A);
                                         state->widgets[13 + playerIndex].rate = 0.4f;
-                                        state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12;
+                                        state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12);
                                         state->widgets[17 + playerIndex].rate = 0.4f;
                                         PlayUISound(0x184);
                                     } else {
@@ -976,9 +976,9 @@ loop_316:
                             if (state->pickedCount[playerIndex] != 0) {
                                 state->pickedCursor[playerIndex] = 0;
                                 state->readySubState[playerIndex] = 1;
-                                state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A;
+                                state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x44 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x1A);
                                 state->widgets[13 + playerIndex].rate = 0.4f;
-                                state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12;
+                                state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + 0x46 + ((s8) state->pickedCursor[playerIndex]) * 4) + 0x12);
                                 state->widgets[17 + playerIndex].rate = 0.4f;
                                 PlayUISound(0x184);
                             } else {
@@ -986,9 +986,9 @@ loop_316:
                             }
                         } else if (curInput & 4) {
                             state->readySubState[playerIndex] = 0;
-                            state->widgets[13 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A;
+                            state->widgets[13 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4) + 0x1A);
                             state->widgets[13 + playerIndex].rate = 0.4f;
-                            state->widgets[17 + playerIndex].target = (f32) M2C_FIELD(lbl_802502B0, s16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12;
+                            state->widgets[17 + playerIndex].target = (f32) (M2C_FIELD(lbl_802502B0, u16 *, 0x50 + ((s8) state->stockedCursor[playerIndex]) * 4 + 2) + 0x12);
                             state->widgets[17 + playerIndex].rate = 0.4f;
                             PlayUISound(0x184);
                         }

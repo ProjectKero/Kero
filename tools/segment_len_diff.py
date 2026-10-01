@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compares instruction counts between consecutive calls, retail vs ours.
 
-usage: python tools/segment_len_diff.py UNIT FUNC [MIN_DIFF]
+usage: python tools/segment_len_diff.py UNIT FUNC [MIN_DIFF | --dump=N]
 
 When both sides make the same calls in the same order, a segment (the code
 before call N) that is much longer in one side is where logic is missing or
@@ -15,7 +15,7 @@ from pathlib import Path
 DTK = str(Path('build/tools/dtk.exe').resolve())
 
 
-def segments(obj, func):
+def segments(obj, func, keep=None):
     out = Path('build/scratch/_seg.s')
     subprocess.run([DTK, 'elf', 'disasm', obj, str(out)], capture_output=True)
     body = []
@@ -32,23 +32,42 @@ def segments(obj, func):
             body.append(line)
     segs = []
     n = 0
+    text = []
     for line in body:
         m = re.match(r'/\*.*?\*/\s*(\w+)\s*(.*)', line)
         if not m:
             continue
         n += 1
+        text.append('%s %s' % (m.group(1), m.group(2).strip()))
         if m.group(1) == 'bl':
             segs.append((m.group(2).strip(), n))
+            if keep is not None:
+                keep.append(text)
+            text = []
             n = 0
     segs.append(('<end>', n))
+    if keep is not None:
+        keep.append(text)
     return segs
 
 
 def main():
     unit, func = sys.argv[1], sys.argv[2]
-    min_diff = int(sys.argv[3]) if len(sys.argv) > 3 else 8
-    r = segments('build/GKREB2/obj/%s.o' % unit, func)
-    o = segments('build/GKREB2/src/%s.o' % unit, func)
+    dump = None
+    if len(sys.argv) > 3 and sys.argv[3].startswith('--dump='):
+        dump = int(sys.argv[3].split('=')[1])
+        min_diff = 10 ** 9
+    else:
+        min_diff = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+    kr, ko = [], []
+    r = segments('build/GKREB2/obj/%s.o' % unit, func, kr)
+    o = segments('build/GKREB2/src/%s.o' % unit, func, ko)
+    if dump is not None:
+        print('--- retail segment %d' % dump)
+        print(chr(10).join('  ' + l for l in kr[dump]))
+        print('--- ours segment %d' % dump)
+        print(chr(10).join('  ' + l for l in ko[dump]))
+        return
     if [x[0] for x in r] != [x[0] for x in o]:
         print('call sequences differ (%d vs %d calls)' % (len(r), len(o)))
     for i, ((tr, nr), (to, no)) in enumerate(zip(r, o)):
