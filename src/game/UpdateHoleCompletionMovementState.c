@@ -21,6 +21,7 @@
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
 #include "game/ActorGroundFrame.h"
+#include "game/AdvanceTrackCursor.h"
 
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
@@ -241,35 +242,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     if (!(*(u32 *) (obj + 0) & 0x1A)) {
-        u8 *track = *(u8 **) (obj + 0x110);
-        u8 *arr = *(u8 **) (track + 0x78);
-        u16 cursor = *(u16 *) (track + 0x7e);
         u8 *node;
-        s32 atEnd = 0;
+        s32 atEnd;
 
-        if ((s32) cursor >= *(s32 *) (arr + 8)) {
-            atEnd = 1;
-            node = *(u8 **) (arr + 0x14) + (*(s32 *) (arr + 8) - 1) * 0xC;
-        } else {
-            *(u16 *) (track + 0x7e) = cursor + 8;
-            node = *(u8 **) (arr + 0x14) + cursor * 0xC;
-
-            if (*(u32 *) (obj + 0) & 4) {
-                if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3c)) {
-                    *(u32 *) (obj + 0) = (*(u32 *) (obj + 0) & ~4) | 1;
-                }
-            }
-
-            {
-                Vec delta;
-                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
-                if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                    *(f32 *) (obj + 0xf8) = delta.x;
-                    *(f32 *) (obj + 0xfc) = delta.y;
-                    *(f32 *) (obj + 0x100) = delta.z;
-                }
-            }
-        }
+        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
 
         pos0[0] = *(f32 *) (node + 0);
         pos0[1] = *(f32 *) (node + 4);
@@ -280,9 +256,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             OctreeNode *list = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
             if (list != NULL) {
                 f32 planeY;
-                if (fn_800C98EC(tree, list, pos0, &planeY) != 0 && planeY < lbl_8029CAD4) {
-                    /* nudge pos0 toward the plane - not independently
-                     * derived, transcribed structurally only. */
+                Vec *plane = fn_800C98EC(tree, list, pos0, &planeY);
+
+                if (plane != NULL && planeY < lbl_8029CAD4) {
+                    ScaleAddVec((Vec *) pos0, plane, -planeY, (Vec *) pos0);
                 }
             }
             goto tail_common;
@@ -441,9 +418,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
         if (!(*(u32 *) (obj + 0) & 0x10)) {
-            /* blend toward obj->0xF8.../0x100, structurally
-             * transcribed only - real weight not independently
-             * derived. */
+            ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x5c), *(f32 *) (obj + 0xa4), (Vec *) (self + 0x38));
         }
 
         EnsureProbeOffset((Actor *) arg0, obj);

@@ -31,6 +31,7 @@
 
 #include "game/PsVec.h"
 #include "game/ActorGroundFrame.h"
+#include "game/AdvanceTrackCursor.h"
 #include "game/FloorBoundAt.h"
 #include "game/ActorProbeTail.h"
 #include "game/TryCollectMotionSweep.h"
@@ -275,35 +276,12 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                     SeekAnimChannel(arg0, 5, 0x64);
 
                     {
-                        u8 *track = *(u8 **) (obj + 0x110);
-                        u8 *arr = *(u8 **) (track + 0x78);
-                        u16 cursor = *(u16 *) (track + 0x7e);
                         u8 *node;
+                        s32 atEnd;
 
-                        if ((s32) cursor >= *(s32 *) (arr + 8)) {
-                            node = *(u8 **) (arr + 0x14) + (*(s32 *) (arr + 8) - 1) * 0xC;
-                        } else {
-                            *(u16 *) (track + 0x7e) = cursor + 8;
-                            node = *(u8 **) (arr + 0x14) + cursor * 0xC;
+                        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
 
-                            if (*(u32 *) (obj + 0) & 4) {
-                                if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3c)) {
-                                    *(u32 *) (obj + 0) = (*(u32 *) (obj + 0) & ~4) | 1;
-                                }
-                            }
-
-                            {
-                                Vec delta;
-                                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
-                                if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                                    *(f32 *) (obj + 0xf8) = delta.x;
-                                    *(f32 *) (obj + 0xfc) = delta.y;
-                                    *(f32 *) (obj + 0x100) = delta.z;
-                                }
-                            }
-                        }
-
-                        *(Vec *) (self + 0x38) = *(Vec *) (node + 0);
+                        *(Vec *) (self + 0x38) = *(Vec *) node;
 
                         {
                             Vec vecA;
@@ -411,42 +389,12 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     case 5: {
-        u8 *track = *(u8 **) (obj + 0x110);
-        u8 *arr = *(u8 **) (track + 0x78);
-        u16 cursor = *(u16 *) (track + 0x7e);
         u8 *node;
-        s32 atEnd = 0;
+        s32 atEnd;
 
-        if ((s32) cursor >= *(s32 *) (arr + 8)) {
-            atEnd = 1;
-            node = *(u8 **) (arr + 0x14) + (*(s32 *) (arr + 8) - 1) * 0xC;
-        } else {
-            *(u16 *) (track + 0x7e) = cursor + 8;
-            node = *(u8 **) (arr + 0x14) + cursor * 0xC;
+        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
 
-            if (*(u32 *) (obj + 0) & 4) {
-                if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3c)) {
-                    *(u32 *) (obj + 0) = (*(u32 *) (obj + 0) & ~4) | 1;
-                }
-            }
-
-            {
-                Vec delta;
-                SubVec(&delta, (Vec *) node, (Vec *) (self + 0x38));
-                if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                    *(f32 *) (obj + 0xf8) = delta.x;
-                    *(f32 *) (obj + 0xfc) = delta.y;
-                    *(f32 *) (obj + 0x100) = delta.z;
-                }
-                delta.x *= *(f32 *) (self + 0x9c);
-                delta.y *= *(f32 *) (self + 0x9c);
-                delta.z *= *(f32 *) (self + 0x9c);
-            }
-        }
-
-        *(s32 *) (self + 0x38) = *(s32 *) (node + 0);
-        *(s32 *) (self + 0x3c) = *(s32 *) (node + 4);
-        *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
+        *(Vec *) (self + 0x38) = *(Vec *) node;
 
         if (!(*(u32 *) (obj + 0) & 8)) {
             f32 fallbackY;
