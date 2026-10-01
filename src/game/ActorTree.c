@@ -54,7 +54,7 @@ void SetCollisionTreeFlags(Actor *node, u32 flags, BOOL withSiblings) {
  */
 void RotateCollisionTree(Actor *node, Mtx rot, BOOL withSiblings) {
     RotateVectors(rot, &node->basisRow0, &node->basisRow0, 3);
-    node->flags |= COLLISION_NODE_FLAG_ROTATED;
+    node->flags |= ACTOR_FLAG_ROTATED;
     if (node->treeState != 9 && node->child != NULL) {
         RotateCollisionTree(node->child, rot, TRUE);
     }

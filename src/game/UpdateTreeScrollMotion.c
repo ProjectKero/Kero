@@ -36,7 +36,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
         shiftV = (s16) ((s32) stepV - baseV);
 
         for (child = target->child; child != NULL; child = child->next) {
-            if (!(child->flags & (COLLISION_NODE_FLAG_DISABLED | COLLISION_NODE_FLAG_FACE | 0x40)) && child->treeState == 3) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 s32 i;

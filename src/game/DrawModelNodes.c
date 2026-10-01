@@ -64,7 +64,7 @@ s32 DrawShapeNodeUnculled(SceneView *view, Actor *node, ShapeTable *shapeTable, 
                 AddDepthSortedDrawNoVertices(view->drawStream, centre.z, node, prim);
             } else {
                 if (!mtxLoaded) {
-                    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+                    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                     mtxLoaded = TRUE;
                 }
                 lbl_8024FBD0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);
@@ -218,7 +218,7 @@ static inline void DrawMorphPrimitive(SceneView *view, Actor *node, ShapePrimiti
         AddDepthSortedDraw(view->drawStream, node, prim, vertices, centre->z);
     } else {
         if (!*mtxLoaded) {
-            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
             *mtxLoaded = TRUE;
         }
         if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
@@ -379,7 +379,7 @@ s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
                             AddDepthSortedDrawDepthFirst(view->drawStream, centre.z, node, prim, vertices);
                         } else {
                             if (!mtxLoaded) {
-                                SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+                                SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                                 mtxLoaded = TRUE;
                             }
                             lbl_8029BDB0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](model, prim, vertices);
@@ -400,7 +400,7 @@ s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
                             AddDepthSortedDrawNoVertices(view->drawStream, plainCentre.z, node, prim);
                         } else {
                             if (!mtxLoaded) {
-                                SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+                                SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                                 mtxLoaded = TRUE;
                             }
                             if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
@@ -443,7 +443,7 @@ static inline void SubmitShapePrimitive(SceneView *view, Actor *node, ShapePrimi
         AddDepthSortedDrawNoVertices(view->drawStream, centre->z, node, prim);
     } else {
         if (!*mtxLoaded) {
-            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+            SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
             *mtxLoaded = TRUE;
         }
         lbl_8024FBD0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](node, prim);

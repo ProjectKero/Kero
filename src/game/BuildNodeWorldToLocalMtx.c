@@ -31,7 +31,7 @@
  * the 4th column zeroed.
  *
  * The translation row (row 3) is built two different ways depending on
- * `COLLISION_NODE_FLAG_ROTATED`:
+ * `ACTOR_FLAG_ROTATED`:
  *   - if clear (identity orientation): row 3 = -pos directly (the trivial
  *     case - a plain axis-aligned node's own inverse translation is just
  *     its negated position).
@@ -41,7 +41,7 @@
  *     game/PSMathAsm.h) - real Gekko SIMD m2c can't decode, hand-
  *     transcribed directly from disasm.
  *
- * When `COLLISION_NODE_FLAG_SCALED` is also set, tail-calls the still-
+ * When `ACTOR_FLAG_SCALED` is also set, tail-calls the still-
  * undecompiled fn_80140174(outMtx, invScale) with a 3-float per-axis
  * RECIPROCAL scale vector (1/scale.x, 1/scale.y, 1/scale.z) - consistent
  * with this being the INVERSE-transform direction (the forward transform,
@@ -76,7 +76,7 @@ void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
     (*m)[2][2] = n->basisRow2.z;
     (*m)[2][3] = kMtxColumnZero;
 
-    if (n->flags & COLLISION_NODE_FLAG_ROTATED) {
+    if (n->flags & ACTOR_FLAG_ROTATED) {
         register f32 ps_0, ps_1, ps_2;
 #ifdef __MWERKS__ // clang-format off
         ASM {
@@ -115,7 +115,7 @@ void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
     }
     (*m)[3][3] = kMtxHomogeneousOne;
 
-    if (n->flags & COLLISION_NODE_FLAG_SCALED) {
+    if (n->flags & ACTOR_FLAG_SCALED) {
         f32 invScale[3];
 
         invScale[0] = kMtxHomogeneousOne / n->scale.x;
@@ -145,7 +145,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  *
  * Builds the forward (local-to-world) Mtx44 of a Actor: the
  * orientation basis rows copied straight across, the translation row the
- * node's `pos`, then scaled by fn_80140120 when COLLISION_NODE_FLAG_SCALED
+ * node's `pos`, then scaled by fn_80140120 when ACTOR_FLAG_SCALED
  * is set (the inverse direction divides by it instead - see
  * BuildNodeWorldToLocalMtx).
  */

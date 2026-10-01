@@ -19,7 +19,7 @@
  * vec3), always building the node's local-to-world matrix first via
  * BuildNodeLocalToWorldMtx (`scratch`).
  *
- * - If `COLLISION_NODE_FLAG_ROTATED` is set: generates the 8 corners as
+ * - If `ACTOR_FLAG_ROTATED` is set: generates the 8 corners as
  *   plain scalar assignments (the same min/max permutation pattern as
  *   the already-landed game/BuildAabbCorners.c, but NOT a call to it -
  *   ground-truth disasm confirms retail inlines this copy directly, no
@@ -48,7 +48,7 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, register
 
     BuildNodeLocalToWorldMtx(scratch, node);
 
-    if (n->flags & COLLISION_NODE_FLAG_ROTATED) {
+    if (n->flags & ACTOR_FLAG_ROTATED) {
         f32 *dst = (f32 *) out;
 
         dst[0] = n->extentMin.x;
@@ -92,7 +92,7 @@ void BuildNodeWorldAabbCorners(register void *out, register void *node, register
         }
 #endif // clang-format on
 
-        if (n->flags & COLLISION_NODE_FLAG_SCALED) {
+        if (n->flags & ACTOR_FLAG_SCALED) {
 #ifdef __MWERKS__ // clang-format off
             ASM {
                 psq_l    ps_0, 0x68(node), 0, 0

@@ -94,7 +94,7 @@ void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
                 RotYToMtx44(mtx.m, turn * deflection);
             }
             TransformAndNormalizeVectors(&mtx, &node->basisRow0, &node->basisRow0, 3);
-            node->flags |= COLLISION_NODE_FLAG_ROTATED;
+            node->flags |= ACTOR_FLAG_ROTATED;
         }
     } else {
         deflection = lbl_8029CA84;

@@ -43,13 +43,13 @@ void fn_80062008(Actor *node, void *item) {
     mtx.m[3][1] = kExtraDataField0x2CZero;
     mtx.m[3][2] = kExtraDataField0x2CZero;
     fn_80140244(mtx.m);
-    if (node->flags & COLLISION_NODE_FLAG_SCALED) {
+    if (node->flags & ACTOR_FLAG_SCALED) {
         fn_80140120(mtx.m, &node->scale);
     }
     mtx.m[3][0] = node->pos.x;
     mtx.m[3][1] = node->pos.y;
     mtx.m[3][2] = node->pos.z;
-    SetChannelMtxMirrored(0, mtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+    SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
     if (extra[0x1E] != 1) {
         fn_80061DAC(node, item);
         if (node->flags & 0x80000) {
@@ -59,7 +59,7 @@ void fn_80062008(Actor *node, void *item) {
                 GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);
                 RotZToMtx44(roll.m, *(f32 *) (extra + 0x48));
                 ConcatMtx44(roll.m, roll.m, mtx.m);
-                SetChannelMtxMirrored(0, roll.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+                SetChannelMtxMirrored(0, roll.m, node->flags & ACTOR_FLAG_SCALED);
                 DrawShapePrimitive(slot, &shape->firstPrimitive);
             }
         }

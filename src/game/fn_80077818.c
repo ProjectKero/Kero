@@ -37,13 +37,13 @@ void fn_80077818(Actor *node, void *item) {
     mtx[3][1] = lbl_8029E290;
     mtx[3][2] = lbl_8029E290;
     fn_80140244(mtx);
-    if (node->flags & COLLISION_NODE_FLAG_SCALED) {
+    if (node->flags & ACTOR_FLAG_SCALED) {
         fn_80140120(mtx, &node->scale);
     }
     mtx[3][0] = node->pos.x;
     mtx[3][1] = node->pos.y;
     mtx[3][2] = node->pos.z;
-    SetChannelMtxMirrored(0, mtx, node->flags & COLLISION_NODE_FLAG_SCALED);
+    SetChannelMtxMirrored(0, mtx, node->flags & ACTOR_FLAG_SCALED);
     SetChannelMtx(0, mtx);
     SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, 0);
     DrawShapePrimitive(node, item);
@@ -60,13 +60,13 @@ void fn_80077818(Actor *node, void *item) {
         linkedMtx[3][1] = lbl_8029E290;
         linkedMtx[3][2] = lbl_8029E290;
         fn_80140244(linkedMtx);
-        if (linked->flags & COLLISION_NODE_FLAG_SCALED) {
+        if (linked->flags & ACTOR_FLAG_SCALED) {
             fn_80140120(linkedMtx, &linked->scale);
         }
         linkedMtx[3][0] = linked->pos.x;
         linkedMtx[3][1] = linked->pos.y;
         linkedMtx[3][2] = linked->pos.z;
-        SetChannelMtxMirrored(0, linkedMtx, linked->flags & COLLISION_NODE_FLAG_SCALED);
+        SetChannelMtxMirrored(0, linkedMtx, linked->flags & ACTOR_FLAG_SCALED);
         SetChannelMtx(0, linkedMtx);
         DrawShapePrimitive(extra->linked, prim);
     }

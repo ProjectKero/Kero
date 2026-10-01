@@ -69,7 +69,7 @@ typedef struct ShapePrimitive {
 } ShapePrimitive;
 
 /* The body of a collision face mesh (a shape a Actor with
- * COLLISION_NODE_FLAG_FACE tests against; its SHAPE_RECORD_DISABLED is
+ * ACTOR_FLAG_FACE tests against; its SHAPE_RECORD_DISABLED is
  * set, keeping it out of rendering): `vertexCount` vertices, then
  * `normalCount` face normals, then per face a u16 index count followed by
  * that many u16 vertex indices. */

@@ -39,7 +39,7 @@ extern const CollisionNodeCallback lbl_801665A8[13]; /* owned by this TU's real 
  * Walks a collision-tree sibling chain (`node`, then `node->next`),
  * dispatching each node's own callback (`lbl_801665A8[treeState - 1]`;
  * type 0 has no entry, gated on `unk17 != 0xff` and the
- * `COLLISION_NODE_FLAG_DISABLED` bit), then recurses into `node->child`
+ * `ACTOR_FLAG_DISABLED` bit), then recurses into `node->child`
  * (skipped for a disabled `treeState == 2` node), then - for a
  * `treeState == 2` node with an unconfirmed flag bit 0x01000000 set -
  * resets the node's own AABB to empty (`+FLT_MAX`/`-FLT_MAX`,
@@ -106,7 +106,7 @@ void fn_80022718(Scene *scene, Actor *node) {
         }
 
     checkDisabled:
-        if (!(node->flags & COLLISION_NODE_FLAG_DISABLED)) {
+        if (!(node->flags & ACTOR_FLAG_DISABLED)) {
             CollisionNodeCallback callback = lbl_801665A8[type - 1];
 
             if (callback != NULL) {
@@ -116,7 +116,7 @@ void fn_80022718(Scene *scene, Actor *node) {
 
     afterCallback:
         if (type == 2) {
-            if (node->flags & COLLISION_NODE_FLAG_DISABLED) {
+            if (node->flags & ACTOR_FLAG_DISABLED) {
                 goto afterMerge;
             }
         }

@@ -96,7 +96,7 @@ void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
     root = (Vec *) skeleton->root->mtx[3];
     SubVec(&slot->rootDelta, root, &slot->rootPos);
     slot->rootPos = *root;
-    if (actor->flags & COLLISION_NODE_FLAG_SCALED) {
+    if (actor->flags & ACTOR_FLAG_SCALED) {
         MulVec(&slot->rootDelta, &actor->scale, &slot->rootDelta);
     }
 }

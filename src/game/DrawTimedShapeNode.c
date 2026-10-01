@@ -174,7 +174,7 @@ s32 DrawTimedShapeNode(SceneView *view, Actor *node, ShapeTable *table, f32 time
     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
     ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
-    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         for (i = 0; i < shape->primitiveCount; i++) {

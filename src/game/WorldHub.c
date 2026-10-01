@@ -341,7 +341,7 @@ void InitWorldHubState(void) {
         node->basisRow2.y = firstMtx.m[2][1];
         node->basisRow2.z = firstMtx.m[2][2];
 
-        node->flags |= COLLISION_NODE_FLAG_ROTATED;
+        node->flags |= ACTOR_FLAG_ROTATED;
         node->subtype = 8;
         ((RenderSlotExtraData *) node->extraData)->scale = 2e+01f;
         ((RenderSlotExtraData *) node->extraData)->modelScale = g_courseSelectModels[0].scale;
@@ -361,7 +361,7 @@ void InitWorldHubState(void) {
             node->flags |= tmpl->actorFlags;
             node->eventIndex = tmpl->actorField0x18;
             if (node->eventIndex >= 0) {
-                node->flags |= COLLISION_NODE_FLAG_HAS_EVENT;
+                node->flags |= ACTOR_FLAG_HAS_EVENT;
             }
             if (tmpl->packedSlot != 0) {
                 node->renderSlot = tmpl->packedSlot;
@@ -881,7 +881,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (pad->trg & PAD_BUTTON_A) {
         Actor *pointed = FindPointedModel((Actor *) state->player.actor);
 
-        if (pointed != NULL && (pointed->flags & COLLISION_NODE_FLAG_HAS_EVENT)) {
+        if (pointed != NULL && (pointed->flags & ACTOR_FLAG_HAS_EVENT)) {
             fn_80134D70((s32) g_scene->eventRecords, pointed->eventIndex, NULL, 0);
         }
         if (state->player.phase != 0) {

@@ -108,7 +108,7 @@ void UpdateFadeMotion(Actor *node, MotionNodeState *state, f32 dt) {
 
     if (state->flags & MOTION_FLAG_DONE) {
         state->time = kZeroDuration;
-        node->flags |= COLLISION_NODE_FLAG_DISABLED;
+        node->flags |= ACTOR_FLAG_DISABLED;
         if (fade->mode == 2) {
             fade->target->flags |= 0x40;
         }
@@ -133,7 +133,7 @@ s32 StartFadeMotion(Actor *node, u8 mode, s32 (*onDone)(void *)) {
     MotionNodeState *state = (MotionNodeState *) node->extraData;
     MotionFade *fade = &state->u.fade;
 
-    node->flags &= ~COLLISION_NODE_FLAG_DISABLED;
+    node->flags &= ~ACTOR_FLAG_DISABLED;
     state->flags &= ~MOTION_FLAG_DONE;
     fade->mode = mode;
     ((Actor *) fade->target)->callback = (void *) FadeTargetDrawCallback;

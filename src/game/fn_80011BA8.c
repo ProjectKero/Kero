@@ -74,7 +74,7 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
     node = fn_800B6FE0(actor, &probe.pos, *(f32 *) ((u8 *) obj + 0x80));
 
     for (; node != NULL; node = node->resultNext) {
-        if (node->flags & COLLISION_NODE_FLAG_STEPPABLE) {
+        if (node->flags & ACTOR_FLAG_STEPPABLE) {
             f32 out[3];
             if (TestVerticalProbeVsCollisionNode(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0) {
                 if (best < out[1]) {

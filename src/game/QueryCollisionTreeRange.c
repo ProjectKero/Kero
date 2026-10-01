@@ -36,7 +36,7 @@ BOOL TestCollisionNodeAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
  * @note Match: 100.00% (fuzzy)
  */
 BOOL IsCollisionNodeEnabled(Actor *node) {
-    return (node->flags & COLLISION_NODE_FLAG_DISABLED) == 0;
+    return (node->flags & ACTOR_FLAG_DISABLED) == 0;
 }
 
 /**
@@ -47,7 +47,7 @@ BOOL IsCollisionNodeEnabled(Actor *node) {
  * Collects every enabled node at or below the sibling chain `node` whose
  * flags share a bit with `mask` (0 = any) and whose bounds overlap the box.
  * Branches (tree state 2) contribute their matching descendants, leaves
- * themselves (with COLLISION_NODE_FLAG_HIT_MARK cleared). Returns the result
+ * themselves (with ACTOR_FLAG_HIT_MARK cleared). Returns the result
  * list, linked through resultNext.
  */
 Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) {
@@ -77,7 +77,7 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
             } else {
                 node->resultNext = result;
                 result = node;
-                node->flags &= ~COLLISION_NODE_FLAG_HIT_MARK;
+                node->flags &= ~ACTOR_FLAG_HIT_MARK;
             }
         }
         node = node->next;

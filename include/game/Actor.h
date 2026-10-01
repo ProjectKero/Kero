@@ -84,7 +84,7 @@ typedef struct Actor {
         s32 unk08;            /* 0x08 - forwarded as an opaque VM result word at its one confirmed read site (game/ActorEventHandlerCluster_800295B8.c's OpForwardExtraDataField0x8) - that site does no arithmetic/comparison on it, so it does NOT rule out a pointer interpretation; real type still open, see BindTextureFromNestedActorExtraDataField0x32_1's own actor+8 dereference */
     };
     void *poolBackLink;       /* 0x0C - owning pool back-link, set to `pool` on alloc (AllocActorSlot.c) - NOT the free-list link, see freeListNext at +0x1C */
-    u32 flags;                /* 0x10 - flag bits, see COLLISION_NODE_FLAG_*; low 2 bits ALSO double as a per-node shape-kind selector (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) wherever a function masks flags&3 */
+    u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits ALSO double as a per-node shape-kind selector (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) wherever a function masks flags&3 */
     union {
         u16 param2;           /* 0x14 - AllocActor's own `param2` argument, stored verbatim */
         u16 shapeIndex;       /* 0x14 - index into g_scene->0x4c's 8-byte-stride shape table (TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/TestPointVsCollisionNode and others agree on this convention) */
@@ -96,7 +96,7 @@ typedef struct Actor {
     u8 subtype;               /* 0x17 - 0xFF sentinel default (AllocActorSlot), cleared/overwritten per-type by AllocActor/CourseSelectStateInit */
     union {
         s16 unk18;            /* 0x18 - template-derived signed value; >=0 sets flag bit 0x00800000 */
-        s16 eventIndex;       /* 0x18 - actor-event script index, negative for none (COLLISION_NODE_FLAG_HAS_EVENT) */
+        s16 eventIndex;       /* 0x18 - actor-event script index, negative for none (ACTOR_FLAG_HAS_EVENT) */
     };
     union {
         u16 renderSlotBits;     /* 0x1A - bits 6-13 pack a render-slot index (`& ~0x3fc0` / `(slot<<6) & 0x3fc0`) */
@@ -143,16 +143,16 @@ typedef struct Actor {
 } Actor;
 
 /* Flag bits of Actor.flags (grep-confirmed; see each bearer function's own doc comment for the confirming disasm) */
-#define COLLISION_NODE_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsCollisionNode etc.) */
-#define COLLISION_NODE_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
-#define COLLISION_NODE_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsCollisionNode) */
-#define COLLISION_NODE_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsCollisionNode) */
-#define COLLISION_NODE_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
-#define COLLISION_NODE_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
-#define COLLISION_NODE_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
-#define COLLISION_NODE_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
+#define ACTOR_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsCollisionNode etc.) */
+#define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
+#define ACTOR_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsCollisionNode) */
+#define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsCollisionNode) */
+#define ACTOR_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
+#define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
+#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
+#define ACTOR_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
                                                   * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
-#define COLLISION_NODE_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in FinishHitReaction */
-#define COLLISION_NODE_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
+#define ACTOR_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in FinishHitReaction */
+#define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
 
 #endif

@@ -80,7 +80,7 @@ s32 fn_800AFC50(GroundProbe *probe) {
     s32 fi;
     Vec *vtxTable;
 
-    if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+    if (node->flags & ACTOR_FLAG_ROTATED) {
         BuildNodeWorldToLocalMtx(mtx.m, node);
         TransformPoint(&probe->local, &probe->pos, mtx.m);
     } else {
@@ -111,7 +111,7 @@ s32 fn_800AFC50(GroundProbe *probe) {
                 hitPt.y = hitY;
                 hitPt.z = probe->local.z;
 
-                if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+                if (node->flags & ACTOR_FLAG_ROTATED) {
                     BuildNodeLocalToWorldMtx(mtx.m, node);
                     TransformPoint(&hitPt, &hitPt, mtx.m);
                 } else {
@@ -161,7 +161,7 @@ s32 fn_800AFFB4(GroundProbe *probe) {
         Vec local;
         AlignedMtx44 mtx;
 
-        if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+        if (node->flags & ACTOR_FLAG_ROTATED) {
             BuildNodeWorldToLocalMtx(mtx.m, node);
             TransformPoint(&local, &probe->pos, mtx.m);
         } else {
@@ -190,7 +190,7 @@ s32 fn_800AFFB4(GroundProbe *probe) {
                         hitPt.y = hitY;
                         hitPt.z = local.z;
 
-                        if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+                        if (node->flags & ACTOR_FLAG_ROTATED) {
                             BuildNodeLocalToWorldMtx(mtx.m, node);
                             TransformPoint(&hitPt, &hitPt, mtx.m);
                         } else {
@@ -264,7 +264,7 @@ s32 fn_800B0384(GroundProbe *probe) {
             Vec local;
             AlignedMtx44 mtx;
 
-            if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+            if (node->flags & ACTOR_FLAG_ROTATED) {
                 BuildNodeWorldToLocalMtx(mtx.m, node);
                 TransformPoint(&local, &probe->pos, mtx.m);
             } else {
@@ -293,7 +293,7 @@ s32 fn_800B0384(GroundProbe *probe) {
                             hitPt.y = hitY;
                             hitPt.z = local.z;
 
-                            if (node->flags & COLLISION_NODE_FLAG_ROTATED) {
+                            if (node->flags & ACTOR_FLAG_ROTATED) {
                                 BuildNodeLocalToWorldMtx(mtx.m, node);
                                 TransformPoint(&hitPt, &hitPt, mtx.m);
                             } else {

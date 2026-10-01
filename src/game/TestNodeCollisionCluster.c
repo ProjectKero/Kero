@@ -450,14 +450,14 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  * returned candidate chain (NOT the octree's own sibling `next` - the
  * `resultNext` field QueryCollisionTreeRange already spliced), skipping
  * `actor`'s own node (pointer-identity self-exclusion) and any node with
- * `COLLISION_NODE_FLAG_TABLE_ENTRY` set.
+ * `ACTOR_FLAG_TABLE_ENTRY` set.
  *
  * Populates a shared "record" scratch (same layout as the sibling
  * `TestSegmentVsFaceNode`/`TestSegmentVsCapsuleNode` callees expect: +0
  * self, +4 threshold, +8 winner-node out slot, +0x28/+0x34 the raw
  * world-space point pair `actor->pos`/`*pos`) once up front, then per
  * candidate:
- *   - `COLLISION_NODE_FLAG_FACE` nodes: `TestSegmentVsFaceNode(record,
+ *   - `ACTOR_FLAG_FACE` nodes: `TestSegmentVsFaceNode(record,
  *     node, NULL)` (uses `node`'s own shape).
  *   - otherwise, looks up `node`'s face mesh chain via
  *     `GetShapeTableFaceMeshes(g_scene->shapeTable, node->
@@ -530,9 +530,9 @@ Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
         if ((void *) node != actor) {
             u32 flags = node->flags;
 
-            if (flags & COLLISION_NODE_FLAG_TABLE_ENTRY) {
+            if (flags & ACTOR_FLAG_TABLE_ENTRY) {
                 /* excluded entirely */
-            } else if (flags & COLLISION_NODE_FLAG_FACE) {
+            } else if (flags & ACTOR_FLAG_FACE) {
                 hit = TestSegmentVsFaceNode(record, node, NULL);
             } else {
                 ShapeRecord *mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
@@ -548,7 +548,7 @@ Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                         mesh = mesh->faceMesh.next;
                     }
                 } else {
-                    switch (flags & COLLISION_NODE_FLAG_SHAPE_KIND_MASK) {
+                    switch (flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
                     case 0:
                     case 1:
                         BuildNodeWorldToLocalMtx(mtx, node);
@@ -653,10 +653,10 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
             }
             continue;
         }
-        if (node->flags & COLLISION_NODE_FLAG_TABLE_ENTRY) {
+        if (node->flags & ACTOR_FLAG_TABLE_ENTRY) {
             continue;
         }
-        if (node->flags & COLLISION_NODE_FLAG_FACE) {
+        if (node->flags & ACTOR_FLAG_FACE) {
             if (TestSegmentVsFaceNode(&sweep, node, NULL)) {
                 *hitNode = node;
                 return 1;
@@ -674,7 +674,7 @@ s32 FindNodeHitBySweep(Actor *self, Actor **hitNode, Vec *from, Vec *to, f32 rad
             } while (mesh != NULL);
             continue;
         }
-        switch (node->flags & COLLISION_NODE_FLAG_SHAPE_KIND_MASK) {
+        switch (node->flags & ACTOR_FLAG_SHAPE_KIND_MASK) {
         case 0:
         case 1: {
             BOOL inside;

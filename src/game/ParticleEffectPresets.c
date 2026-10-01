@@ -426,7 +426,7 @@ void fn_80089390(void *a) {
 /**
  * @note Address: 0x80089068
  * @note Size: 0x328
- * @note Match: 97.42% (fuzzy)
+ * @note Match: 98.39% (fuzzy)
  *
  * The tick of the effect task whose particles fn_800893C0 sets up.
  */
@@ -448,8 +448,8 @@ s32 fn_80089068(ParticleTask *task, f32 dt) {
  * the owner's actor to the level's player (level data +0x294), turned by a
  * random small angle and scaled by a random amount.
  *
- * NonMatching: register numbering, and retail loads the level's player
- * before the owner's actor.
+ * NonMatching: retail loads the level's player before the owner's actor
+ * (two instructions swapped).
  */
 void fn_80088F08(void **owner, f32 *record) {
     f32 cosine;
@@ -487,8 +487,9 @@ void fn_80088F08(void **owner, f32 *record) {
     record[0x1B] = 0.0f;
     speed = 3.0f * MTRandomFloat() + 0.5f;
     SinCosPoly(&sine, &cosine, MTRandomFloat() - 0.5f);
+    reach = player->pos.x - target->pos.x;
     dz = player->pos.z - target->pos.z;
-    dx = player->pos.x - target->pos.x;
+    dx = reach;
     turnedX = cosine * dx - sine * dz;
     turnedZ = sine * dx + cosine * dz;
     record[0xA] = -turnedX * speed;

@@ -35,7 +35,7 @@ void FlushRenderSlotItems(SceneView *view, Actor *node, Actor *child, ShapeRecor
     s32 vertexStride;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
-    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & COLLISION_NODE_FLAG_SCALED);
+    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
 
     weight = morph->weight;
     prim = &from->firstPrimitive;
@@ -94,7 +94,7 @@ void FlushRenderSlotItemsStatic(SceneView *view, Actor *node, Actor *child, Shap
     s32 vertexStride;
 
     SetGQR6(PSVEC_GQR6_FIXED14);
-    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & COLLISION_NODE_FLAG_SCALED);
+    SetChannelMtxMirrored(0, view->modelMtx.m, child->flags & ACTOR_FLAG_SCALED);
 
     weight = morph->weight;
     prim = &from->firstPrimitive;

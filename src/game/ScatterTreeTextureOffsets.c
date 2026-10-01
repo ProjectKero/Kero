@@ -26,7 +26,7 @@ void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
         ShapeTable *shapes = g_scene->shapeTable;
 
         for (; child != NULL; child = child->next) {
-            if (!(child->flags & (COLLISION_NODE_FLAG_DISABLED | COLLISION_NODE_FLAG_FACE | 0x40)) && child->treeState == 3) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
                 ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
                 ShapePrimitive *primitive = &shape->firstPrimitive;
                 f32 scale = 1024.0f;

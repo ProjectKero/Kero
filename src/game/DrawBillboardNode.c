@@ -54,13 +54,13 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
         mtx.m[3][1] = kExtraDataField0x2CZero;
         mtx.m[3][2] = kExtraDataField0x2CZero;
         fn_80140244(mtx.m);
-        if (node->flags & COLLISION_NODE_FLAG_SCALED) {
+        if (node->flags & ACTOR_FLAG_SCALED) {
             fn_80140120(mtx.m, &node->scale);
         }
         mtx.m[3][0] = node->pos.x;
         mtx.m[3][1] = node->pos.y;
         mtx.m[3][2] = node->pos.z;
-        SetChannelMtxMirrored(0, mtx.m, node->flags & COLLISION_NODE_FLAG_SCALED);
+        SetChannelMtxMirrored(0, mtx.m, node->flags & ACTOR_FLAG_SCALED);
         DrawBillboardNumber(((Actor *) node)->extraData);
         SetRenderOption(RENDER_OPTION_0x8F, 0);
         break;

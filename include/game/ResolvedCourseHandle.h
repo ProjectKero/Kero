@@ -21,7 +21,7 @@
  *    slot index into `g_renderSlotHandleTable` (`g_renderSlotHandleTable[packedSlot - 1] = actor`).
  *  - actorFlags: OR'd into the spawned actor's own +0x10 flags word.
  *  - actorField0x18: copied into the spawned node's own s16 eventIndex
- *    (+0x18); COLLISION_NODE_FLAG_HAS_EVENT gets set when that is >= 0.
+ *    (+0x18); ACTOR_FLAG_HAS_EVENT gets set when that is >= 0.
  *    Stored unsigned here (WorldHubStateInit loads it with lhz).
  *  - x/y/z: the actor's fixed carousel/scene position, copied into the
  *    actor's own +0x38/+0x3c/+0x40 fields.

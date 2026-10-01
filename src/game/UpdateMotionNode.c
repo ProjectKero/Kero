@@ -151,7 +151,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
                     target->basisRow2.x = -mtx[0][2];
                     target->basisRow2.y = -mtx[2][2];
                     target->basisRow2.z = -mtx[1][2];
-                    target->flags |= COLLISION_NODE_FLAG_ROTATED;
+                    target->flags |= ACTOR_FLAG_ROTATED;
                 }
             }
         }
@@ -280,7 +280,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
 
             if (parent != NULL) {
                 TransformAndNormalizeVectors(mtx, &parent->basisRow0, &parent->basisRow0, 3);
-                parent->flags |= COLLISION_NODE_FLAG_ROTATED;
+                parent->flags |= ACTOR_FLAG_ROTATED;
             }
         }
         break;
@@ -296,7 +296,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
             ComputeNormalizedDelta(&target->basisRow0, &corners[0], &corners[2]);
             CrossVec(&target->basisRow0, &target->basisRow1, &target->basisRow2);
             CrossVec(&target->basisRow1, &target->basisRow2, &target->basisRow0);
-            target->flags |= COLLISION_NODE_FLAG_ROTATED;
+            target->flags |= ACTOR_FLAG_ROTATED;
             target->pos.x = (1.0f / 3.0f) * (corners[2].x + (corners[0].x + corners[1].x));
             target->pos.y = (1.0f / 3.0f) * (corners[2].y + (corners[0].y + corners[1].y));
             target->pos.z = (1.0f / 3.0f) * (corners[2].z + (corners[0].z + corners[1].z));
@@ -337,7 +337,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
             } else {
                 TransformPoint(&target->pos, &state->u.place.point, frame);
                 RotateVectors(frame, &target->basisRow0, &state->u.place.direction, 3);
-                target->flags |= COLLISION_NODE_FLAG_ROTATED;
+                target->flags |= ACTOR_FLAG_ROTATED;
             }
         }
         break;
@@ -388,7 +388,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
                     target->basisRow2.x = mtx[2][0];
                     target->basisRow2.y = mtx[2][1];
                     target->basisRow2.z = mtx[2][2];
-                    target->flags |= COLLISION_NODE_FLAG_ROTATED;
+                    target->flags |= ACTOR_FLAG_ROTATED;
                 }
             }
         }

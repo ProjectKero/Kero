@@ -36,7 +36,7 @@ static inline void NodeLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[3][2] = node->pos.z;
     m[3][3] = kMtxHomogeneousOne;
 
-    if (node->flags & COLLISION_NODE_FLAG_SCALED) {
+    if (node->flags & ACTOR_FLAG_SCALED) {
         fn_80140120(m, &node->scale);
     }
 }
@@ -59,7 +59,7 @@ static inline void NodeMirroredLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[3][2] = node->pos.z;
     m[3][3] = kMtxHomogeneousOne;
 
-    if (node->flags & COLLISION_NODE_FLAG_SCALED) {
+    if (node->flags & ACTOR_FLAG_SCALED) {
         fn_80140120(m, &node->scale);
     }
 }

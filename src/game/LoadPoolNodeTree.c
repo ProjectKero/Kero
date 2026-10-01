@@ -78,7 +78,7 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         node->flags = rec->flags & ~POOL_NODE_INIT_BRANCH;
         node->eventIndex = rec->eventIndex;
         if (node->eventIndex >= 0) {
-            node->flags |= COLLISION_NODE_FLAG_HAS_EVENT;
+            node->flags |= ACTOR_FLAG_HAS_EVENT;
         }
         node->treeState = (rec->flags & POOL_NODE_INIT_BRANCH) ? 2 : 3;
 
@@ -96,14 +96,14 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         node->basisRow2.z = rec->basis[2].z;
         if (0.9999999f > DotVec(&node->basisRow0, &g_unitAxes[0]) || 0.9999999f > DotVec(&node->basisRow1, &g_unitAxes[1]) ||
             0.9999999f > DotVec(&node->basisRow2, &g_unitAxes[2])) {
-            node->flags |= COLLISION_NODE_FLAG_ROTATED;
+            node->flags |= ACTOR_FLAG_ROTATED;
         }
 
         node->scale.x = rec->scale.x;
         node->scale.y = rec->scale.y;
         node->scale.z = rec->scale.z;
         if (rec->scale.x != 1.0f || rec->scale.y != 1.0f || rec->scale.z != 1.0f) {
-            node->flags |= COLLISION_NODE_FLAG_SCALED;
+            node->flags |= ACTOR_FLAG_SCALED;
         }
 
         renderSlot = rec->renderSlot;
