@@ -146,6 +146,9 @@ game/PlaceAimTurnChildActors.c:
 game/ChampionLevelState.c:
 	.text       start:0x8000BAFC end:0x8000D050
 
+game/FinishChampionLevelLoad.c:
+	.text       start:0x8000D050 end:0x8000D284
+
 game/LevelState.c:
 	.text       start:0x8000D284 end:0x8000D4C4
 

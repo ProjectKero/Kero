@@ -19,7 +19,7 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/WorkerThread.h"
-#include "game/fn_8000D050.h"
+#include "game/FinishChampionLevelLoad.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
 #include "game/IsScaleRecordFinished.h"
@@ -300,7 +300,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  *
  * State 1: polls `IsWorkerThreadRunning(ctx->2B8)` - while still
  * running, stays (-1); once it stops, tears the whole thing down
- * (`DestroyWorkerThread(ctx)`, `fn_8000D050(ctx)`, frees both
+ * (`DestroyWorkerThread(ctx)`, `FinishChampionLevelLoad(ctx)`, frees both
  * `ctx->5EC` and `ctx->5F0`, clears `ctx->5F0`, sets
  * `g_frameTimeNeedsReset`) and returns 0xA.
  *
@@ -359,7 +359,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
     case 1:
         if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
-            fn_8000D050(ctx);
+            FinishChampionLevelLoad(ctx);
             Z_Free(*(void **) (ctx + 0x5EC));
             Z_Free(*(void **) (ctx + 0x5F0));
             *(void **) (ctx + 0x5F0) = NULL;
@@ -519,7 +519,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
     case 7:
         if (IsWorkerThreadRunning((WorkerThreadBlock *) *(s32 *) (ctx + 0x2B8)) == 0) {
             DestroyWorkerThread(ctx);
-            fn_8000D050(ctx);
+            FinishChampionLevelLoad(ctx);
             SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
             Z_Free(*(void **) (ctx + 0x5EC));
             Z_Free(*(void **) (ctx + 0x5F0));

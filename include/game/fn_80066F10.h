@@ -3,6 +3,9 @@
 
 #include <dolphin/types.h>
 
-void fn_80066F10(void *ctx);
+/* Clears the first 0x14 bytes of lbl_80263D90. It reads no argument: the
+ * stroke play and attract mode inits still pass `ctx + 0x10000`, the champion
+ * init passes nothing, so the parameter list is left unspecified. */
+void fn_80066F10();
 
 #endif

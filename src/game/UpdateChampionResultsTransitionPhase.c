@@ -25,7 +25,6 @@
 extern s32 g_textClearColor;
 extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
 
-extern const f32 lbl_8029C918;
 
 /**
  * @note Address: 0x800086E4

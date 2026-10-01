@@ -48,6 +48,7 @@ extern const f32 lbl_8029C92C; /* 0.25f */
 extern const f32 lbl_8029C930; /* 0.125f */
 extern const f32 lbl_8029C908; /* pi */
 extern const f32 lbl_8029C90C; /* 2.5f */
+extern const f32 lbl_8029C918; /* 25.0f */
 extern const f32 lbl_8029C934; /* 4 degrees per second of pitch */
 extern const f32 lbl_8029C938; /* -10 degrees: highest pitch */
 extern const f32 lbl_8029C93C; /* 1.5f */
