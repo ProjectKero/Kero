@@ -12,17 +12,12 @@
 #include "game/Scene.h"
 #include "game/ResolveActorSweepCollision.h"
 #include "game/SweepQueryContext.h"
+#include "game/PsVec.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
 extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
 extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 /* This cluster's real paired-single delta idiom (same family as
  * game/OpDispatchLevelDataField.c's own ComputeVec4Delta): the x/y
@@ -47,7 +42,7 @@ extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real va
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 89.93% (fuzzy)
+ * @note Match: 91.05% (fuzzy)
  *
  * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -214,22 +209,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
      * (the ORIGINAL pointers), not from the sweep+0x34.../0x28... cache
      * words just stored above - same value either way, just a different
      * real source address, confirmed via ground-truth disasm. */
-    {
-        register void *a = otherRec;
-        register void *b = self;
-        register void *dst = &sweep;
-
-        ASM {
-            psq_l f3, 0(a), 0, 0
-            psq_l f1, 0x38(b), 0, 0
-            psq_l f2, 8(a), 1, 0
-            psq_l f0, 0x40(b), 1, 0
-            ps_sub f3, f3, f1
-            ps_sub f2, f2, f0
-            psq_st f3, 0x10(dst), 0, 0
-            psq_st f2, 0x18(dst), 1, 0
-        }
-    }
+    SubVec(&sweep.delta0, (Vec *) otherRec, &selfRec->pos);
 
     for (; list != NULL; list = ((CollisionNode *) list)->resultNext) {
         CollisionNode *node = (CollisionNode *) list;
@@ -292,21 +272,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                  * the same paired-single idiom used elsewhere in this file,
                  * just ps_add instead of ps_sub - confirmed via disasm. */
                 BuildNodeLocalToWorldMtx(mtx.m, node);
-                {
-                    register void *dst = posB;
-                    register void *delta = &sweep.delta;
-
-                    ASM {
-                        psq_l f3, 0(dst), 0, 0
-                        psq_l f1, 0(delta), 0, 0
-                        psq_l f2, 8(dst), 1, 0
-                        psq_l f0, 8(delta), 1, 0
-                        ps_add f3, f3, f1
-                        ps_add f2, f2, f0
-                        psq_st f3, 0(dst), 0, 0
-                        psq_st f2, 8(dst), 1, 0
-                    }
-                }
+                AddVecInPlace((Vec *) posB, &sweep.delta);
                 TransformPoint(contact, posB, mtx.m);
             }
 
@@ -335,21 +301,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
                          * schedules the z lane FIRST here (a different
                          * instruction order than the top-of-retry site,
                          * confirmed via disasm - not a shared helper). */
-                        {
-                            register void *a = &sweep;
-                            register void *b = self;
-
-                            ASM {
-                                psq_l f2, 0x3c(a), 1, 0
-                                psq_l f0, 0x40(b), 1, 0
-                                psq_l f3, 0x34(a), 0, 0
-                                psq_l f1, 0x38(b), 0, 0
-                                ps_sub f2, f2, f0
-                                ps_sub f3, f3, f1
-                                psq_st f2, 0x18(a), 1, 0
-                                psq_st f3, 0x10(a), 0, 0
-                            }
-                        }
+                        SubVec(&sweep.delta0, &sweep.srcPoints[1], &selfRec->pos);
                         continue;
                     }
                 }
