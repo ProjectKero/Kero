@@ -8,7 +8,7 @@ extern const f32 kSegmentIntersectZero;
 /**
  * @note Address: 0x800B5B54
  * @note Size: 0x10C
- * @note Match: 77.67% (fuzzy)
+ * @note Match: 92.96% (fuzzy)
  *
  * `a`'s shape's radius, scaled by `a->scale.x`, is the test radius. Computes a
  * world position via `TransformPoint(&pos, a+0x38, c)` (`c` forwarded
