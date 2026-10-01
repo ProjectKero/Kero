@@ -87,10 +87,32 @@ extern const f32 lbl_8029C9CC;
 extern const f32 lbl_8029CA1C;
 extern const f32 lbl_8029CA5C;
 
+/* Draws a copy of `icon` shifted down by yShift and scaled about its own
+ * centre by `scale`, tinted grey by the same factor (0.8 gives the dim
+ * default 0xCCCCCCFF). */
+static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scale) {
+    FloatUvRect rect = *icon;
+    f32 cx, cy, hx, hy;
+    s32 grey;
+
+    rect.y0 += yShift;
+    rect.y1 += yShift;
+    cx = lbl_8029CA1C * (rect.x0 + rect.x1);
+    cy = lbl_8029CA1C * (rect.y0 + rect.y1);
+    hx = lbl_8029CA1C * (rect.x1 - rect.x0) * scale;
+    hy = lbl_8029CA1C * (rect.y1 - rect.y0) * scale;
+    grey = (s32) (lbl_8029C9C0 * scale);
+    rect.x0 = cx - hx;
+    rect.x1 = cx + hx;
+    rect.y0 = cy - hy;
+    rect.y1 = cy + hy;
+    DrawColoredFloatUvRectQuad(&rect, (grey << 24) | ((grey & 0xFF) << 16) | ((grey & 0xFF) << 8) | 0xFF, lbl_8029C9AC);
+}
+
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 58.14% (fuzzy)
+ * @note Match: 64.53% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`UpdateLevelStateAttractMode`
@@ -1002,203 +1024,38 @@ loop_62:
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         FlushChannelState();
         if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
-            temp_f28_3 = 88.0f;
-            var_r25_2 = ctx;
-            temp_f29_3 = 12.0f;
-            var_r26_3 = 0;
-            do {
-                temp_r4_19 = widgetBase + 0x390 + (M2C_FIELD(M2C_FIELD(M2C_FIELD(var_r25_2, void **, 0x18), void **, 0x74), u16 *, 0x78) * 0x18);
-                sp21C = M2C_FIELD(temp_r4_19, f32 *, 0);
-                temp_f5 = temp_f28_3 * (f32) var_r26_3;
-                temp_r5_16 = M2C_FIELD(temp_r4_19, f32 *, 4);
-                sp224 = M2C_FIELD(temp_r4_19, f32 *, 8);
-                temp_r8_7 = M2C_FIELD(temp_r4_19, f32 *, 0xC);
-                temp_r7_12 = M2C_FIELD(temp_r4_19, s32 *, 0x10);
-                temp_r6_10 = M2C_FIELD(temp_r4_19, s32 *, 0x14);
-                sp220 = temp_r5_16;
-                sp228 = temp_r8_7;
-                sp22C = temp_r7_12;
-                sp230 = temp_r6_10;
-                sp21C += temp_f29_3;
-                sp224 += temp_f29_3;
-                if (var_r26_3 == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
-                    spA0 = temp_r5_16;
-                    spA8 = temp_r8_7;
-                    sp9C = sp21C;
-                    temp_f6 = spA0 + temp_f5;
-                    spA4 = sp224;
-                    temp_f5_2 = spA8 + temp_f5;
-                    temp_f9 = spA4;
-                    temp_f8 = (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C;
-                    temp_f10 = sp9C;
-                    spA0 = temp_f6;
-                    spA8 = temp_f5_2;
-                    spAC = temp_r7_12;
-                    spB0 = temp_r6_10;
-                    temp_f5_3 = lbl_8029CA1C * (temp_f6 + temp_f5_2);
-                    temp_f7 = lbl_8029CA1C * (temp_f5_2 - temp_f6) * temp_f8;
-                    temp_f3_12 = lbl_8029CA1C * (temp_f10 + temp_f9);
-                    temp_f6_2 = lbl_8029CA1C * (temp_f9 - temp_f10) * temp_f8;
-                    temp_f2_11 = temp_f5_3 - temp_f7;
-                    temp_r4_20 = (s32) (lbl_8029C9C0 * temp_f8);
-                    temp_f4_4 = temp_f3_12 - temp_f6_2;
-                    temp_f3_13 = temp_f3_12 + temp_f6_2;
-                    spA0 = temp_f2_11;
-                    sp9C = temp_f4_4;
-                    spA4 = temp_f3_13;
-                    spA8 = temp_f5_3 + temp_f7;
-                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp9C, ((((temp_r4_20 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_20 << 0x18)) & ~0xFF00) | ((temp_r4_20 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
-                } else if (var_r26_3 == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
-                    sp88 = temp_r5_16;
-                    sp90 = temp_r8_7;
-                    sp84 = sp21C;
-                    temp_f7_2 = sp88 + temp_f5;
-                    temp_f6_3 = sp90 + temp_f5;
-                    sp8C = sp224;
-                    temp_f9_2 = -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC);
-                    temp_f10_2 = sp8C;
-                    temp_f11 = sp84;
-                    sp90 = temp_f6_3;
-                    temp_f8_2 = lbl_8029CA1C * (temp_f6_3 - temp_f7_2);
-                    sp88 = temp_f7_2;
-                    temp_f3_14 = lbl_8029CA1C * (temp_f11 + temp_f10_2);
-                    sp94 = temp_r7_12;
-                    temp_f6_4 = lbl_8029CA1C * (temp_f10_2 - temp_f11) * temp_f9_2;
-                    temp_f0_3 = lbl_8029CA1C * (temp_f7_2 + temp_f6_3);
-                    temp_f5_4 = temp_f8_2 * temp_f9_2;
-                    temp_f4_5 = temp_f3_14 - temp_f6_4;
-                    temp_r4_21 = (s32) (lbl_8029C9C0 * temp_f9_2);
-                    temp_f3_15 = temp_f3_14 + temp_f6_4;
-                    sp98 = temp_r6_10;
-                    temp_f2_12 = temp_f0_3 - temp_f5_4;
-                    sp84 = temp_f4_5;
-                    sp8C = temp_f3_15;
-                    sp88 = temp_f2_12;
-                    sp90 = temp_f0_3 + temp_f5_4;
-                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp84, ((((temp_r4_21 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_21 << 0x18)) & ~0xFF00) | ((temp_r4_21 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
+            s32 i;
+
+            for (i = 0; i < 2; i++) {
+                FloatUvRect *icon = (FloatUvRect *) (widgetBase + 0x390 + (M2C_FIELD(M2C_FIELD(M2C_FIELD(ctx, void **, 0x18 + i * 0xA0), void **, 0x74), u16 *, 0x78) * 0x18));
+                f32 yShift = 88.0f * (f32) i;
+                FloatUvRect shifted = *icon;
+
+                shifted.x0 += 12.0f;
+                shifted.x1 += 12.0f;
+
+                if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
+                    DrawScaledColoredQuad(&shifted, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C);
+                } else if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
+                    DrawScaledColoredQuad(&shifted, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC));
                 } else {
-                    sp70 = temp_r5_16;
-                    sp78 = temp_r8_7;
-                    sp6C = sp21C;
-                    temp_f6_5 = sp70 + temp_f5;
-                    temp_f5_5 = sp78 + temp_f5;
-                    sp74 = sp224;
-                    temp_f8_3 = sp6C;
-                    sp70 = temp_f6_5;
-                    sp78 = temp_f5_5;
-                    temp_f5_6 = lbl_8029CA1C * (temp_f6_5 + temp_f5_5);
-                    temp_f7_3 = lbl_8029CA1C * (temp_f5_5 - temp_f6_5) * lbl_8029CA5C;
-                    temp_f6_6 = lbl_8029CA1C * (temp_f8_3 + sp74);
-                    temp_f3_16 = lbl_8029CA1C * (sp74 - temp_f8_3) * lbl_8029CA5C;
-                    sp7C = temp_r7_12;
-                    temp_f2_13 = temp_f5_6 - temp_f7_3;
-                    sp80 = temp_r6_10;
-                    temp_f4_6 = temp_f6_6 - temp_f3_16;
-                    temp_f3_17 = temp_f6_6 + temp_f3_16;
-                    sp70 = temp_f2_13;
-                    sp6C = temp_f4_6;
-                    sp74 = temp_f3_17;
-                    sp78 = temp_f5_6 + temp_f7_3;
-                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp6C, 0xCCCCCCFF, lbl_8029C9AC);
+                    DrawScaledColoredQuad(&shifted, yShift, lbl_8029CA5C);
                 }
-                var_r26_3 += 1;
-                var_r25_2 += 0xA0;
-            } while (var_r26_3 < 2);
+            }
         } else {
-            temp_f29_4 = lbl_8029C9CC;
-            var_r25_3 = ctx;
-            var_r26_4 = 0;
-loop_90:
-            if (var_r26_4 < (s32) M2C_FIELD(ctx, u8 *, 0xC)) {
-                temp_r5_17 = widgetBase + 0x390 + (M2C_FIELD(M2C_FIELD(M2C_FIELD(var_r25_3, void **, 0x18), void **, 0x74), u16 *, 0x78) * 0x18);
-                temp_f5_7 = temp_f29_4 * (f32) var_r26_4;
-                if (var_r26_4 == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
-                    sp58 = M2C_FIELD(temp_r5_17, f32 *, 4);
-                    sp60 = M2C_FIELD(temp_r5_17, f32 *, 0xC);
-                    sp54 = M2C_FIELD(temp_r5_17, f32 *, 0);
-                    temp_f6_7 = sp58 + temp_f5_7;
-                    sp5C = M2C_FIELD(temp_r5_17, f32 *, 8);
-                    temp_f5_8 = sp60 + temp_f5_7;
-                    temp_f8_4 = (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C;
-                    temp_f10_3 = sp54;
-                    sp58 = temp_f6_7;
-                    temp_r6_11 = M2C_FIELD(temp_r5_17, f32 *, 0x10);
-                    temp_r5_18 = M2C_FIELD(temp_r5_17, f32 *, 0x14);
-                    sp60 = temp_f5_8;
-                    sp64 = temp_r6_11;
-                    temp_f6_8 = lbl_8029CA1C * (temp_f6_7 + temp_f5_8);
-                    temp_f9_3 = lbl_8029CA1C * (temp_f5_8 - temp_f6_7) * temp_f8_4;
-                    temp_f7_4 = lbl_8029CA1C * (temp_f10_3 + sp5C);
-                    temp_f3_18 = lbl_8029CA1C * (sp5C - temp_f10_3) * temp_f8_4;
-                    temp_r4_22 = (s32) (lbl_8029C9C0 * temp_f8_4);
-                    temp_f2_14 = temp_f6_8 - temp_f9_3;
-                    sp68 = temp_r5_18;
-                    temp_f4_7 = temp_f7_4 - temp_f3_18;
-                    temp_f3_19 = temp_f7_4 + temp_f3_18;
-                    sp58 = temp_f2_14;
-                    sp54 = temp_f4_7;
-                    sp5C = temp_f3_19;
-                    sp60 = temp_f6_8 + temp_f9_3;
-                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp54, ((((temp_r4_22 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_22 << 0x18)) & ~0xFF00) | ((temp_r4_22 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
-                } else if (var_r26_4 == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
-                    sp40 = M2C_FIELD(temp_r5_17, f32 *, 4);
-                    sp48 = M2C_FIELD(temp_r5_17, f32 *, 0xC);
-                    sp3C = M2C_FIELD(temp_r5_17, f32 *, 0);
-                    temp_f7_5 = sp40 + temp_f5_7;
-                    temp_f6_9 = sp48 + temp_f5_7;
-                    sp44 = M2C_FIELD(temp_r5_17, f32 *, 8);
-                    temp_f9_4 = -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC);
-                    temp_f10_4 = sp44;
-                    temp_f11_2 = sp3C;
-                    sp40 = temp_f7_5;
-                    temp_r6_12 = M2C_FIELD(temp_r5_17, f32 *, 0x10);
-                    temp_f8_5 = lbl_8029CA1C * (temp_f6_9 - temp_f7_5);
-                    temp_r5_19 = M2C_FIELD(temp_r5_17, f32 *, 0x14);
-                    sp48 = temp_f6_9;
-                    temp_f3_20 = lbl_8029CA1C * (temp_f11_2 + temp_f10_4);
-                    temp_f7_6 = lbl_8029CA1C * (temp_f10_4 - temp_f11_2) * temp_f9_4;
-                    sp4C = temp_r6_12;
-                    temp_f0_4 = lbl_8029CA1C * (temp_f7_5 + temp_f6_9);
-                    temp_f4_8 = temp_f3_20 - temp_f7_6;
-                    temp_f5_9 = temp_f8_5 * temp_f9_4;
-                    temp_r4_23 = (s32) (lbl_8029C9C0 * temp_f9_4);
-                    temp_f3_21 = temp_f3_20 + temp_f7_6;
-                    sp50 = temp_r5_19;
-                    temp_f2_15 = temp_f0_4 - temp_f5_9;
-                    sp3C = temp_f4_8;
-                    sp44 = temp_f3_21;
-                    sp40 = temp_f2_15;
-                    sp48 = temp_f0_4 + temp_f5_9;
-                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp3C, ((((temp_r4_23 << 0x10) & 0xFF0000 & ~0xFF000000) | (temp_r4_23 << 0x18)) & ~0xFF00) | ((temp_r4_23 << 8) & 0xFF00) | 0xFF, lbl_8029C9AC);
+            s32 i;
+
+            for (i = 0; i < (s32) M2C_FIELD(ctx, u8 *, 0xC); i++) {
+                FloatUvRect *icon = (FloatUvRect *) (widgetBase + 0x390 + (M2C_FIELD(M2C_FIELD(M2C_FIELD(ctx, void **, 0x18 + i * 0xA0), void **, 0x74), u16 *, 0x78) * 0x18));
+                f32 yShift = lbl_8029C9CC * (f32) i;
+
+                if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
+                    DrawScaledColoredQuad(icon, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + lbl_8029CA5C);
+                } else if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
+                    DrawScaledColoredQuad(icon, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - lbl_8029C9AC));
                 } else {
-                    sp28 = M2C_FIELD(temp_r5_17, f32 *, 4);
-                    sp30 = M2C_FIELD(temp_r5_17, f32 *, 0xC);
-                    sp24 = M2C_FIELD(temp_r5_17, f32 *, 0);
-                    temp_f6_10 = sp28 + temp_f5_7;
-                    temp_f5_10 = sp30 + temp_f5_7;
-                    temp_r6_13 = M2C_FIELD(temp_r5_17, f32 *, 0x10);
-                    sp2C = M2C_FIELD(temp_r5_17, f32 *, 8);
-                    temp_f9_5 = sp24;
-                    temp_f8_6 = lbl_8029CA1C * (temp_f5_10 - temp_f6_10);
-                    temp_f7_7 = lbl_8029CA1C * (temp_f6_10 + temp_f5_10);
-                    sp28 = temp_f6_10;
-                    temp_f6_11 = temp_f8_6 * lbl_8029CA5C;
-                    temp_f2_16 = lbl_8029CA1C * (temp_f9_5 + sp2C);
-                    sp30 = temp_f5_10;
-                    temp_f4_9 = lbl_8029CA1C * (sp2C - temp_f9_5) * lbl_8029CA5C;
-                    sp34 = temp_r6_13;
-                    temp_f3_22 = temp_f2_16 - temp_f4_9;
-                    sp38 = M2C_FIELD(temp_r5_17, f32 *, 0x14);
-                    temp_f2_17 = temp_f2_16 + temp_f4_9;
-                    sp28 = temp_f7_7 - temp_f6_11;
-                    sp24 = temp_f3_22;
-                    sp2C = temp_f2_17;
-                    sp30 = temp_f7_7 + temp_f6_11;
-                    DrawColoredFloatUvRectQuad((FloatUvRect *) &sp24, 0xCCCCCCFF, lbl_8029C9AC);
+                    DrawScaledColoredQuad(icon, yShift, lbl_8029CA5C);
                 }
-                var_r25_3 += 0xA0;
-                var_r26_4 += 1;
-                goto loop_90;
             }
         }
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > lbl_8029CA20)) {
