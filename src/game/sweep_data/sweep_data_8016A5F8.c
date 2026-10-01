@@ -579,12 +579,12 @@ u8 gap_05_8016A864_data[0x4] = {
 
 /* u16[0x62]: REAL, independently confirmed via already-decompiled project
  * source - game/PicwickState.c's InitPicwickState declares
- * `extern u16 lbl_8016A868[0x62];` and reads it as a flat u16 course/item
+ * `extern u16 g_picwickScreenData[0x62];` and reads it as a flat u16 course/item
  * table (fixed-point-ish per-slot float overrides via `(f32)
- * lbl_8016A868[i]`, 3 table rows of 6 u16 pairs at +0/+0x18/+0x30 driving
+ * g_picwickScreenData[i]`, 3 table rows of 6 u16 pairs at +0/+0x18/+0x30 driving
  * parallel record arrays, plus 6 more scalar u16 reads at +0x68..+0x76).
  * Not a disasm re-derivation - this is the real, already-landed type. */
-u16 lbl_8016A868[0x62] = {
+u16 g_picwickScreenData[0x62] = {
     0x0059, 0x00B4, 0x00BF, 0x00B4, 0x0125, 0x00B4, 0x018B, 0x00B4,
     0x01F1, 0x00B4, 0x0059, 0x00DF, 0x00BF, 0x00DF, 0x0125, 0x00DF,
     0x018B, 0x00DF, 0x01F1, 0x00DF, 0x0059, 0x010A, 0x00BF, 0x010A,
@@ -602,12 +602,12 @@ u16 lbl_8016A868[0x62] = {
 
 
 /* CONFIRMED real TexturedRect[102] array (same real type as this file's own
- * lbl_8016B25C, {x0,y0,x1,y1,u0,v0,u1,v1} s16 layout, see include/game/DrawQuad.h):
+ * g_picwickBadgeRects, {x0,y0,x1,y1,u0,v0,u1,v1} s16 layout, see include/game/DrawQuad.h):
  * game/DrawPicwickFrogsTab.c/game/DrawPicwickScreenFrame.c both index it with a
  * clean 0x10-byte stride via DrawColoredQuadAtCorners/DrawQuadOffsetXY -
  * an earlier pass's "no consistent shape, left opaque" note predates those
  * 2 files being decompiled. */
-TexturedRect lbl_8016A92C[102] = {
+TexturedRect g_picwickFrameRects[102] = {
     {28, 79, 540, 167, 0, 0, 16384, 2816},
     {28, 167, 100, 439, 0, 2816, 2304, 11520},
     {0, 0, 7, 272, 2304, 2816, 2528, 11520},
@@ -724,7 +724,7 @@ TexturedRect lbl_8016A92C[102] = {
  * those exact offset accesses exist against this symbol in current
  * source (re-checked via grep), so that finding is either stale or was
  * for a different address; not independently re-verified this pass. */
-TexturedRect lbl_8016AF8C[45] = {
+TexturedRect g_picwickTabRects[45] = {
     {540, 79, 620, 439, 0, 0, 2560, 11520},
     {29, 30, 229, 78, 2560, 0, 8960, 1536},
     {225, 30, 425, 78, 2560, 1536, 8960, 3072},
@@ -779,7 +779,7 @@ TexturedRect lbl_8016AF8C[45] = {
  * (fn_800A4FA8) - the exact calling convention TexturedRect's own
  * {x0,y0,x1,y1,u0,v0,u1,v1} s16 layout requires.
  */
-TexturedRect lbl_8016B25C[0x12] = {
+TexturedRect g_picwickBadgeRects[0x12] = {
     { 0, 0, 32, 56, 0, 0, 4096, 7168 },
     { 0, 0, 32, 8, 0, 7168, 4096, 8192 },
     { 0, 0, 32, 32, 0, 8192, 4096, 12288 },

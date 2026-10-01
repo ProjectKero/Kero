@@ -72,7 +72,7 @@ extern const f32 kFrogGlowHalfWidth28;   /* 28.0f - per-frog owned-glow quad hal
  * here instead of a float timer.
  *
  * Draws, every call:
- *  1. Two translucent white backdrop quads (`lbl_8016AF8C+0x40`/`+0x270`,
+ *  1. Two translucent white backdrop quads (`g_picwickTabRects+0x40`/`+0x270`,
  *     alpha from `state+0x1C`), each preceded by the same
  *     "BindSlotMessageTexture"-style idiom already established in
  *     game/DrawVsSetupWizard.c: resolve `g_renderSlotHandleTable[5]`/`[4]`'s own
@@ -86,7 +86,7 @@ extern const f32 kFrogGlowHalfWidth28;   /* 28.0f - per-frog owned-glow quad hal
  *     the value itself, beyond "nonzero = owned", not confirmed), sized
  *     from that slot's own per-widget position/rate fields (`+0x27C`/
  *     `+0x4EC`/`+0x70C`, same fields game/PicwickMenuGrid.c's own mode
- *     4/5 handlers animate) and picking a style rect from `lbl_8016A92C`
+ *     4/5 handlers animate) and picking a style rect from `g_picwickFrameRects`
  *     via `slot + (count-1)*15 + 3` - real meaning of `count` (read as
  *     the gate itself) beyond "a style-rect selector" not confirmed.
  *  3. While in mode 4 (`state+0x7DF==4`, PicwickMenuGrid.c's own "FROGS:
@@ -151,8 +151,8 @@ void DrawPicwickFrogsTab(void *state) {
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
-        DrawColoredQuad(&lbl_8016AF8C[4], 1, backdropColor);
-        DrawColoredQuad(&lbl_8016AF8C[39], 1, backdropColor);
+        DrawColoredQuad(&g_picwickTabRects[4], 1, backdropColor);
+        DrawColoredQuad(&g_picwickTabRects[39], 1, backdropColor);
     }
 
     {
@@ -180,7 +180,7 @@ void DrawPicwickFrogsTab(void *state) {
             s32 hh = (s32) (kFrogGlowHalfHeight24 * rate);
             s32 rectIdx = i + (count - 1) * 0xF + 3;
 
-            DrawColoredQuadAtCorners(&lbl_8016A92C[rectIdx], 1, backdropColor,
+            DrawColoredQuadAtCorners(&g_picwickFrameRects[rectIdx], 1, backdropColor,
                 cx - hw, cy - hh, cx + hw, cy + hh);
         }
     }

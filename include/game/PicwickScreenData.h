@@ -1,5 +1,5 @@
-#ifndef _GAME_PICKWICKSCREENDATA
-#define _GAME_PICKWICKSCREENDATA
+#ifndef _GAME_PICWICKSCREENDATA
+#define _GAME_PICWICKSCREENDATA
 
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
@@ -14,14 +14,14 @@ typedef struct PicwickScreenData {
     TexturedRect badges[18];    /* 0x9F4 */
 } PicwickScreenData;
 
-extern PicwickScreenData lbl_8016A868;
+extern PicwickScreenData g_picwickScreenData;
 
 /* The same memory by the symbols retail also names, for the draw functions
  * that address the tables separately instead of off the block's base:
- * lbl_8016A92C is lbl_8016A868.frame, lbl_8016AF8C its .tabs, lbl_8016B25C
+ * g_picwickFrameRects is g_picwickScreenData.frame, g_picwickTabRects its .tabs, g_picwickBadgeRects
  * its .badges. */
-extern TexturedRect lbl_8016A92C[102];
-extern TexturedRect lbl_8016AF8C[45];
-extern TexturedRect lbl_8016B25C[18];
+extern TexturedRect g_picwickFrameRects[102];
+extern TexturedRect g_picwickTabRects[45];
+extern TexturedRect g_picwickBadgeRects[18];
 
 #endif

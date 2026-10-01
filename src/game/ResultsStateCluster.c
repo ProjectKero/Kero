@@ -46,13 +46,13 @@
 
 
 /* The 8-entry per-substate dispatch table for GAME_STATE_RESULTS (see
- * game/sweep_data/sweep_data_8016A5F8.c's own `lbl_8016C46C` definition) -
+ * game/sweep_data/sweep_data_8016A5F8.c's own `g_resultsPhaseHandlers` definition) -
  * same "claim a substate handler by a small state-index byte" family as
  * Champion/Attract Mode/Stroke Play's own per-mode dispatch tables
  * (`lbl_80164760+0x14`/`lbl_8016E4BC`/`lbl_8016E77C`), but scoped to the
  * results/ranking screen's own substates (not identified per entry yet). */
 typedef s32 (*ResultsSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
-extern void *lbl_8016C46C[8]; /* real definition is a struct of 8 void* in
+extern void *g_resultsPhaseHandlers[8]; /* real definition is a struct of 8 void* in
                                   game/sweep_data/sweep_data_8016A5F8.c - same
                                   memory layout, declared here as an array so
                                   it can be indexed by ctx->phase */
@@ -95,7 +95,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * pointers at `ctx+0x70..0x7C` (port 0 reuses the already-current-frame
  * `g_padStatus` on the FIRST tick only, exactly the same idiom
  * `UpdateLevelState` uses for `g_levelData+0x2BC`), dispatches to
- * this screen's own current substate handler via `lbl_8016C46C[ctx[0]]`
+ * this screen's own current substate handler via `g_resultsPhaseHandlers[ctx[0]]`
  * (passing `ctx`, the port-0 pad, and this state's own delta-time) and, if
  * that handler returns a new state index different from `ctx[0]`, latches
  * `ctx[1]=oldState`/`ctx[0]=newState` and clears `ctx[2]`/`ctx+0x13E4`
@@ -133,7 +133,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  *
  * NonMatching, not yet built/diffed against retail - real struct/field
  * names for `ctx` beyond the ones cited above are unconfirmed; the 8
- * `lbl_8016C46C` substate handlers themselves are still undecompiled.
+ * `g_resultsPhaseHandlers` substate handlers themselves are still undecompiled.
  */
 void UpdateResultsState(s32 elapsedFrames) {
     ResultsScreenContext *ctx = g_resultsScreenContext;
@@ -155,7 +155,7 @@ void UpdateResultsState(s32 elapsedFrames) {
         ctx->pads[2] = UpdatePadSystem(2);
         ctx->pads[3] = UpdatePadSystem(3);
 
-        newState = ((ResultsSubStateFn) lbl_8016C46C[ctx->phase])(ctx, ctx->pads[0], (1.0f / 30.0f));
+        newState = ((ResultsSubStateFn) g_resultsPhaseHandlers[ctx->phase])(ctx, ctx->pads[0], (1.0f / 30.0f));
         if (newState >= 0) {
             oldState = ctx->phase;
             if (newState != (s32) oldState) {

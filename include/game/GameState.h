@@ -87,7 +87,7 @@ typedef enum GameStateIndex {
                                        * straight out of `g_levelTransitionParams` (`[0xA8+i]`/`+4+i*0x24`) -
                                        * it never computes a ranking itself, only displays one. `update` is a
                                        * pure per-frame UI tick (pad input routed through this screen's own
-                                       * `lbl_8016C46C` substate dispatch table, widget animation, shared
+                                       * `g_resultsPhaseHandlers` substate dispatch table, widget animation, shared
                                        * screen-fade overlay/fade-state ticks) - no score/hole-count field anywhere. `exit`
                                        * is real post-round REWARD/unlock bookkeeping (course-completion
                                        * counters, sound-test/gallery unlock flags, a persistent points/money

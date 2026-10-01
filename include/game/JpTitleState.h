@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
 #include "game/Movie.h"
+#include "game/TextureCacheEntry.h"
 #include "game/WidgetRecord.h"
 
 /* The JP title screen's state (0x38 bytes, allocated by InitJpTitleState and
@@ -16,19 +17,19 @@ typedef struct JpTitleState {
     u8 menuIndex;           /* 0x03 - highlighted entry of the main menu */
     u8 optionIndex;         /* 0x04 - highlighted entry of the options menu */
     u8 option[3];           /* 0x05 - options menu toggles: stereo sound (the sound mode byte reads 0), then bits 1 and 2 of the save slot flags */
-    s32 wrapCounter;        /* 0x08 */
+    u32 wrapCounter;        /* 0x08 - frame counter, wraps at 0x780 */
     f32 timer;              /* 0x0C */
     WidgetRecord *widget;   /* 0x10 - the menu's text panel */
     u8 pad14[4];            /* 0x14 */
     Movie *movie;           /* 0x18 */
-    u8 pad1C[0x34 - 0x1C];  /* 0x1C - texture cache entries */
+    TextureCacheEntry tex[2]; /* 0x1C - the main-menu and options-menu sheets (InitJpTitleState) */
     void *asset;            /* 0x34 - the DVD asset blob */
 } JpTitleState;
 
 /* The JP title screen's rectangle tables (game/sweep_data/sweep_data_8016C628.c): the main menu's,
  * the options menu's, and the options menu's two text pointers per row. */
-extern TexturedRect lbl_8016D6A4[0xB];
-extern TexturedRect lbl_8016D754[0x17];
-extern char *lbl_8016D698[3];
+extern TexturedRect g_jpTitleMenuRects[0xB];
+extern TexturedRect g_jpTitleOptionsRects[0x17];
+extern char *g_jpTitleMenuTexts[3];
 
 #endif

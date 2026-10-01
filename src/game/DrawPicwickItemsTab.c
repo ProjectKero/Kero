@@ -48,10 +48,10 @@ void DrawPicwickItemsTab(void *state_) {
         BindTextTexture(shape->firstPrimitive.textureId);
         SetTevPresetA(1);
     }
-    DrawColoredQuad(&lbl_8016AF8C[5], 1, color);
-    DrawColoredQuad(&lbl_8016AF8C[0x28], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[5], 1, color);
+    DrawColoredQuad(&g_picwickTabRects[0x28], 1, color);
 
-    for (i = 0, rec = state, pos = lbl_8016A868.gridPos; i < 0x12; i++, rec += 0x10, pos += 2) {
+    for (i = 0, rec = state, pos = g_picwickScreenData.gridPos; i < 0x12; i++, rec += 0x10, pos += 2) {
         u8 count = *((u8 *) saveSlot + 0x1E + i);
 
         if (count != 0 && i != state[0x7E1]) {
@@ -61,12 +61,12 @@ void DrawPicwickItemsTab(void *state_) {
             s32 cy = (s32) (kFrogGlowHalfHeight24 + *(f32 *) (rec + 0x37C));
             s32 half = (s32) (kFrogGlowHalfHeight24 * *(f32 *) (rec + 0x5EC));
 
-            DrawColoredQuadAtCorners(&lbl_8016AF8C[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
+            DrawColoredQuadAtCorners(&g_picwickTabRects[i + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if (i < 0x11) {
                 if ((s32) tens != 0) {
-                    DrawColoredQuadOffset(&lbl_8016AF8C[tens + 0x1D], 1, color, pos[0] + 0x37, pos[1] + 0x14);
+                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, pos[0] + 0x37, pos[1] + 0x14);
                 }
-                DrawColoredQuadOffset(&lbl_8016AF8C[ones + 0x1D], 1, color, pos[0] + 0x47, pos[1] + 0x14);
+                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, pos[0] + 0x47, pos[1] + 0x14);
             }
         }
     }
@@ -83,12 +83,12 @@ void DrawPicwickItemsTab(void *state_) {
             u32 tens = count / 10;
             u32 ones = count % 10;
 
-            DrawColoredQuadAtCorners(&lbl_8016AF8C[held + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
+            DrawColoredQuadAtCorners(&g_picwickTabRects[held + 0xB], 1, color, cx - half, cy - half, cx + half, cy + half);
             if ((s32) held < 0x11) {
                 if ((s32) tens != 0) {
-                    DrawColoredQuadOffset(&lbl_8016AF8C[tens + 0x1D], 1, color, lbl_8016A868.gridPos[held * 2] + 0x37, lbl_8016A868.gridPos[held * 2 + 1] + 0x14);
+                    DrawColoredQuadOffset(&g_picwickTabRects[tens + 0x1D], 1, color, g_picwickScreenData.gridPos[held * 2] + 0x37, g_picwickScreenData.gridPos[held * 2 + 1] + 0x14);
                 }
-                DrawColoredQuadOffset(&lbl_8016AF8C[ones + 0x1D], 1, color, lbl_8016A868.gridPos[held * 2] + 0x47, lbl_8016A868.gridPos[held * 2 + 1] + 0x14);
+                DrawColoredQuadOffset(&g_picwickTabRects[ones + 0x1D], 1, color, g_picwickScreenData.gridPos[held * 2] + 0x47, g_picwickScreenData.gridPos[held * 2 + 1] + 0x14);
             }
         }
     }
@@ -97,7 +97,7 @@ void DrawPicwickItemsTab(void *state_) {
         u8 marker = state[0x7E8 + i];
 
         if (marker != 0 && (*(f32 *) (rec + 0x22C) != *(f32 *) (rec + 0x230) || *(f32 *) (rec + 0x49C) != *(f32 *) (rec + 0x4A0))) {
-            DrawColoredQuadOffset(&lbl_8016AF8C[marker + 0xA], 1, color, (s32) *(f32 *) (rec + 0x22C), (s32) *(f32 *) (rec + 0x49C));
+            DrawColoredQuadOffset(&g_picwickTabRects[marker + 0xA], 1, color, (s32) *(f32 *) (rec + 0x22C), (s32) *(f32 *) (rec + 0x49C));
         }
     }
 

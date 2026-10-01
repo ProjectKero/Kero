@@ -23,7 +23,7 @@
  * is not read.
  */
 void DrawPicwickScreenBackdrop(void *state) {
-    PicwickScreenData *data = &lbl_8016A868;
+    PicwickScreenData *data = &g_picwickScreenData;
     TexturedRect *quad;
     s32 i;
 

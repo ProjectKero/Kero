@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x80081D94
  * @note Size: 0x41C
- * @note Match: 86.66% (fuzzy)
+ * @note Match: 86.18% (fuzzy)
  *
  * Draws the JP title screen over the gradient backdrop with the scrolling
  * tiled background. Phases other than 5 show the main menu: the title banner
@@ -29,7 +29,7 @@ void DrawJpTitleState(JpTitleState *ctx) {
     s32 i;
 
     DrawFullscreenGradientQuad(0xA7D7FFFF, 0x12F2D2FF);
-    BindTextTexture(*(s32 *) ((u8 *) ctx + 0x24 + (ctx->phase == 5) * 0xC));
+    BindTextTexture(ctx->tex[ctx->phase == 5].boundIndex);
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
@@ -38,10 +38,10 @@ void DrawJpTitleState(JpTitleState *ctx) {
     if ((s32) ctx->phase != 5) {
         TexturedRect banner;
 
-        DrawTiledScrollBackground(&lbl_8016D6A4[0], 1, ctx->wrapCounter, 0x80, 0x40);
-        DrawQuad(&lbl_8016D6A4[1], 1);
+        DrawTiledScrollBackground(&g_jpTitleMenuRects[0], 1, ctx->wrapCounter, 0x80, 0x40);
+        DrawQuad(&g_jpTitleMenuRects[1], 1);
 
-        for (i = 0, row = &lbl_8016D6A4[0]; i < 3; i++, row++) {
+        for (i = 0, row = &g_jpTitleMenuRects[0]; i < 3; i++, row++) {
             if (i == ctx->menuIndex) {
                 TexturedRect *lit = &row[5];
                 TexturedRect pulsed;
@@ -62,28 +62,28 @@ void DrawJpTitleState(JpTitleState *ctx) {
             }
         }
 
-        DrawQuad(&lbl_8016D6A4[8], 1);
-        banner = lbl_8016D6A4[9];
+        DrawQuad(&g_jpTitleMenuRects[8], 1);
+        banner = g_jpTitleMenuRects[9];
         banner.x1 = banner.x0 + 0x180;
         DrawQuad(&banner, 1);
-        DrawQuad(&lbl_8016D6A4[10], 1);
+        DrawQuad(&g_jpTitleMenuRects[10], 1);
         return;
     }
 
-    DrawTiledScrollBackground(&lbl_8016D754[0], 1, ctx->wrapCounter, 0x70, 0x38);
-    DrawQuad(&lbl_8016D754[1], 1);
+    DrawTiledScrollBackground(&g_jpTitleOptionsRects[0], 1, ctx->wrapCounter, 0x70, 0x38);
+    DrawQuad(&g_jpTitleOptionsRects[1], 1);
 
     for (i = 0; i < 3; i++) {
         s32 lit = ctx->option[i] != 0;
 
-        DrawQuad(&lbl_8016D754[2 + i], 1);
-        DrawQuad(&lbl_8016D754[5 + i * 4 + lit], 1);
-        DrawQuad(&lbl_8016D754[7 + i * 4 + (lit == 0)], 1);
+        DrawQuad(&g_jpTitleOptionsRects[2 + i], 1);
+        DrawQuad(&g_jpTitleOptionsRects[5 + i * 4 + lit], 1);
+        DrawQuad(&g_jpTitleOptionsRects[7 + i * 4 + (lit == 0)], 1);
     }
 
-    DrawQuadOffsetY(&lbl_8016D754[20], 1, ctx->optionIndex * 0x28);
-    DrawQuadOffsetXY(&lbl_8016D754[21], 1, ctx->option[0] != 0 ? 0x11E : 0x1B2, 0xA8);
-    DrawQuadOffsetXY(&lbl_8016D754[21], 1, ctx->option[1] != 0 ? 0x11E : 0x1B2, 0xD0);
-    DrawQuadOffsetXY(&lbl_8016D754[21], 1, ctx->option[2] != 0 ? 0x11E : 0x1B2, 0xF8);
-    DrawQuad(&lbl_8016D754[22], 1);
+    DrawQuadOffsetY(&g_jpTitleOptionsRects[20], 1, ctx->optionIndex * 0x28);
+    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[0] != 0 ? 0x11E : 0x1B2, 0xA8);
+    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[1] != 0 ? 0x11E : 0x1B2, 0xD0);
+    DrawQuadOffsetXY(&g_jpTitleOptionsRects[21], 1, ctx->option[2] != 0 ? 0x11E : 0x1B2, 0xF8);
+    DrawQuad(&g_jpTitleOptionsRects[22], 1);
 }

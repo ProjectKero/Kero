@@ -32,7 +32,7 @@
  */
 void DrawPicwickOptionsTab(void *state_) {
     u8 *state = (u8 *) state_;
-    PicwickScreenData *data = &lbl_8016A868;
+    PicwickScreenData *data = &g_picwickScreenData;
     SaveSlotData *saveSlot = g_currentSaveSlot;
     u32 color;
     s32 i;

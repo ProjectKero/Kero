@@ -87,23 +87,23 @@
  *     2/3 dispatch shifts/reassigns), sized from that slot's own
  *     `state+i*0x10`'s `+0x22C`/`+0x49C` "current position" fields (the
  *     SAME approach-integrator record family game/UpdatePicwickScreenFrame.c ticks)
- *     and picking a style rect from `lbl_8016AF8C` via `slot+(count+0xA)`.
+ *     and picking a style rect from `g_picwickTabRects` via `slot+(count+0xA)`.
  *  5. Draws the same kind of badge for 3 slots keyed off
  *     `g_currentSaveSlot[i+6]` instead (the SAME "anchor"/reorder field
  *     game/PicwickMenuGrid.c's own mode 4 FROGS-pick handler shifts),
- *     using `+0x34C`/`+0x5BC` and a style rect from `lbl_8016A92C` via
+ *     using `+0x34C`/`+0x5BC` and a style rect from `g_picwickFrameRects` via
  *     `slot+0x20`.
  *  6. Draws the 3 tab-bar-icon highlight-glow quads (a single shared rect
- *     at `lbl_8016AF8C+0x290`, offset horizontally by a fixed per-icon
+ *     at `g_picwickTabRects+0x290`, offset horizontally by a fixed per-icon
  *     `dx`), alpha from each icon's own accumulator at
  *     `state+0x34/+0x3C/+0x44` - the SAME 3 fields game/UpdatePicwickScreenFrame.c's
  *     own per-frame tick drives.
  *  7. While `state+0x50` (the derived byte 4 bytes after the
  *     `state+0x4C` "OPTIONS-hide" accumulator game/UpdatePicwickScreenFrame.c also
  *     ticks) is nonzero, draws a fade-in overlay quad at
- *     `lbl_8016AF8C+0xA0` positioned from `state+0xCC`/`+0xDC`; while it's
+ *     `g_picwickTabRects+0xA0` positioned from `state+0xCC`/`+0xDC`; while it's
  *     still below full (`< 0xFF`), ALSO draws a complementary fade-OUT
- *     overlay at `lbl_8016AF8C+0x2C0` (inverse alpha, `lbl_8029DBA8 -
+ *     overlay at `g_picwickTabRects+0x2C0` (inverse alpha, `lbl_8029DBA8 -
  *     accumulator`) positioned from `state+0xEC`/`+0xFC` - a cross-fade
  *     pair between 2 distinct on-screen positions as this widget's own
  *     accumulator rises.
@@ -152,7 +152,7 @@ void DrawPicwickScreenFrame(void *state) {
         if (count != 0) {
             u8 *rec = (u8 *) state + i * 0x10;
 
-            DrawQuadOffsetXY(&lbl_8016AF8C[count + 0xA], 1,
+            DrawQuadOffsetXY(&g_picwickTabRects[count + 0xA], 1,
                 (s32) M2C_FIELD(rec, f32 *, 0x22C), (s32) M2C_FIELD(rec, f32 *, 0x49C));
         }
     }
@@ -173,7 +173,7 @@ void DrawPicwickScreenFrame(void *state) {
         if (count != 0) {
             u8 *rec = (u8 *) state + i * 0x10;
 
-            DrawQuadOffsetXY(&lbl_8016A92C[count + 0x20], 1,
+            DrawQuadOffsetXY(&g_picwickFrameRects[count + 0x20], 1,
                 (s32) M2C_FIELD(rec, f32 *, 0x34C), (s32) M2C_FIELD(rec, f32 *, 0x5BC));
         }
     }
@@ -191,13 +191,13 @@ void DrawPicwickScreenFrame(void *state) {
     for (i = 0; i < 3; i++) {
         u32 color = ((u8) (s32) (kFrogGlowAlphaScale255 * M2C_FIELD(state, f32 *, 0x34 + i * 8))) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset(&lbl_8016AF8C[41], 1, color, 0x17 + i * 0xC4, 0x18);
+        DrawColoredQuadOffset(&g_picwickTabRects[41], 1, color, 0x17 + i * 0xC4, 0x18);
     }
 
     if (M2C_FIELD(state, u8 *, 0x50) != 0) {
         u32 color = ((u8) (s32) (kFrogGlowAlphaScale255 * M2C_FIELD(state, f32 *, 0x4C))) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset(&lbl_8016AF8C[10], 1, color,
+        DrawColoredQuadOffset(&g_picwickTabRects[10], 1, color,
             (s32) M2C_FIELD(state, f32 *, 0xCC), (s32) M2C_FIELD(state, f32 *, 0xDC));
     }
 
@@ -218,7 +218,7 @@ void DrawPicwickScreenFrame(void *state) {
     if (M2C_FIELD(state, u8 *, 0x50) < 0xFF) {
         u32 color = ((u8) (s32) (kFrogGlowAlphaScale255 * (lbl_8029DBA8 - M2C_FIELD(state, f32 *, 0x4C)))) | 0xFFFF0000 | 0xFF00;
 
-        DrawColoredQuadOffset(&lbl_8016AF8C[44], 1, color,
+        DrawColoredQuadOffset(&g_picwickTabRects[44], 1, color,
             (s32) M2C_FIELD(state, f32 *, 0xEC), (s32) M2C_FIELD(state, f32 *, 0xFC));
     }
 

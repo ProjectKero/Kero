@@ -33,28 +33,28 @@ void DrawPicwickSelectionWindow(void *state) {
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
 
-    DrawQuadOffsetXY(&lbl_8016B25C[0], 1, 0x96, 0x96);
-    DrawQuadAtCorners(&lbl_8016B25C[1], 1, 0x96, 0xCE, 0xB6, 0x106);
-    DrawQuadOffsetXY(&lbl_8016B25C[2], 1, 0x96, 0x106);
-    DrawQuadAtCorners(&lbl_8016B25C[3], 1, 0xB6, 0x96, 0x1C2, 0xCE);
-    DrawQuadAtCorners(&lbl_8016B25C[4], 1, 0xB6, 0xCE, 0x1C2, 0x106);
-    DrawQuadAtCorners(&lbl_8016B25C[5], 1, 0xB6, 0x106, 0x1C2, 0x126);
-    DrawQuadOffsetXY(&lbl_8016B25C[6], 1, 0x1C2, 0x96);
-    DrawQuadAtCorners(&lbl_8016B25C[7], 1, 0x1C2, 0xCE, 0x1E2, 0x106);
-    DrawQuadOffsetXY(&lbl_8016B25C[8], 1, 0x1C2, 0x106);
-    DrawQuadOffsetXY(&lbl_8016B25C[9], 1, 0x11E, 0x9C);
-    DrawQuadOffsetXY(&lbl_8016B25C[10], 1, 0xF7, 0x9A);
-    DrawQuadOffsetXY(&lbl_8016B25C[10], 1, 0x164, 0x9A);
-    DrawQuadOffsetXY(&lbl_8016B25C[11], 1, 0xE0, 0xA1);
-    DrawQuadOffsetXY(&lbl_8016B25C[11], 1, 0x181, 0xA1);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[0], 1, 0x96, 0x96);
+    DrawQuadAtCorners(&g_picwickBadgeRects[1], 1, 0x96, 0xCE, 0xB6, 0x106);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[2], 1, 0x96, 0x106);
+    DrawQuadAtCorners(&g_picwickBadgeRects[3], 1, 0xB6, 0x96, 0x1C2, 0xCE);
+    DrawQuadAtCorners(&g_picwickBadgeRects[4], 1, 0xB6, 0xCE, 0x1C2, 0x106);
+    DrawQuadAtCorners(&g_picwickBadgeRects[5], 1, 0xB6, 0x106, 0x1C2, 0x126);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[6], 1, 0x1C2, 0x96);
+    DrawQuadAtCorners(&g_picwickBadgeRects[7], 1, 0x1C2, 0xCE, 0x1E2, 0x106);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[8], 1, 0x1C2, 0x106);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[9], 1, 0x11E, 0x9C);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[10], 1, 0xF7, 0x9A);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[10], 1, 0x164, 0x9A);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0xE0, 0xA1);
+    DrawQuadOffsetXY(&g_picwickBadgeRects[11], 1, 0x181, 0xA1);
 
     if (*(u8 *) ((u8 *) state + 0x7DD) == 2) {
-        DrawQuadOffsetXY(&lbl_8016B25C[12], 1, 0xB9, 0xC9);
-        DrawQuadOffsetXY(&lbl_8016B25C[14], 1, 0xB9, 0xE1);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[12], 1, 0xB9, 0xC9);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[14], 1, 0xB9, 0xE1);
     } else {
-        DrawQuadOffsetXY(&lbl_8016B25C[12], 1, 0xB9, 0xC9);
-        DrawQuadOffsetXY(&lbl_8016B25C[13], 1, 0xB9, 0xE1);
-        DrawQuadOffsetXY(&lbl_8016B25C[14], 1, 0xB9, 0xF9);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[12], 1, 0xB9, 0xC9);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[13], 1, 0xB9, 0xE1);
+        DrawQuadOffsetXY(&g_picwickBadgeRects[14], 1, 0xB9, 0xF9);
     }
 
     SetFontAtlas(0);

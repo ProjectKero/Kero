@@ -816,7 +816,7 @@ struct {
     void* p4;
     void* p5;
     void* p6;
-} lbl_8016D680 = {
+} g_jpTitlePhaseHandlers = {
     (void*)((u8*)UpdateJpTitleMenuPhase),
     (void*)((u8*)UpdateJpTitleFadeToHubPhase),
     (void*)((u8*)UpdateJpTitleMoviePhase),
@@ -829,7 +829,7 @@ struct {
     void* p1;
     void* p2;
     void* p3;
-} lbl_8016D698 = {
+} g_jpTitleMenuTexts = {
     (void*)((u8*)lbl_8014A8D0),
     (void*)((u8*)lbl_8014A908),
     (void*)((u8*)lbl_8014A944)
@@ -840,7 +840,7 @@ struct {
  * DrawQuad / game/DrawTiledScrollBackground.c's DrawTiledScrollBackground
  * (both take a TexturedRect* as their first arg).
  */
-TexturedRect lbl_8016D6A4[0xb] = {
+TexturedRect g_jpTitleMenuRects[0xb] = {
     { 0, 0, 128, 64, 11008, 512, 15104, 4608 },
     { 168, 73, 472, 129, 0, 0, 9728, 3584 },
     { 192, 161, 448, 209, 0, 3584, 8192, 6656 },
@@ -865,7 +865,7 @@ TexturedRect lbl_8016D6A4[0xb] = {
 struct {
     TexturedRect entries[0x17];
     u8 trailer[4]; /* accessor search done, no confirmed reader found */
-} lbl_8016D754 = {
+} g_jpTitleOptionsRects = {
     {
         { 0, 0, 112, 56, 8192, 9898, 15360, 12288 },
         { 208, 65, 432, 129, 0, 0, 14336, 2730 },

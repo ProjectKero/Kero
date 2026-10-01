@@ -15,7 +15,7 @@
 #include "game/Movie.h"
 #include "game/MathConstants.h"
 typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad, f32 dt);
-extern JpTitlePhaseFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
+extern JpTitlePhaseFunc g_jpTitlePhaseHandlers[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
 
 /**
  * @note Address: 0x80082AB4
@@ -29,7 +29,7 @@ extern JpTitlePhaseFunc lbl_8016D680[6]; /* real sub-state dispatch table, index
  * loop iteration, advances a wraparound counter (+8, wraps at 0x780),
  * refreshes the pad status (UpdatePadSystem/g_padStatus) on the first
  * iteration only, and dispatches through a real 6-entry function-pointer
- * table (lbl_8016D680, indexed by the blob's own +0 sub-state byte) -
+ * table (g_jpTitlePhaseHandlers, indexed by the blob's own +0 sub-state byte) -
  * on a real state change, updates +0/+1/+2 (new/old state + a reset
  * byte) and calls UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords with
  * `(g_padStatus->trg, 0.033333335f)` - the same real named 1/30 pooled
@@ -67,28 +67,27 @@ extern JpTitlePhaseFunc lbl_8016D680[6]; /* real sub-state dispatch table, index
  */
 void UpdateJpTitleState(s32 elapsedFrames) {
     JpTitleState *blob = g_jpTitleState;
-    f32 *timer = (f32 *) ((u8 *) blob + 0xc);
     s32 i;
 
-    *timer += (f32) elapsedFrames * 0.033333335f; /* real 1/30-per-frame rate, confirmed via direct DOL float read */
-    if (*timer > (12.0f * PI_F)) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */
-        *timer -= 37.699112f;
+    blob->timer += (f32) elapsedFrames * 0.033333335f; /* real 1/30-per-frame rate, confirmed via direct DOL float read */
+    if (blob->timer > (12.0f * PI_F)) { /* real ~12*pi wrap threshold, confirmed via direct DOL float read */
+        blob->timer -= 37.699112f;
     }
 
     for (i = 0; i < elapsedFrames; i++) {
         s32 newState;
 
-        *(u32 *) ((u8 *) blob + 8) = (*(u32 *) ((u8 *) blob + 8) + 1) % 0x780;
+        blob->wrapCounter = (blob->wrapCounter + 1) % 0x780;
 
         if (i == 0) {
             g_padStatus = UpdatePadSystem(0);
         }
 
-        newState = lbl_8016D680[*(u8 *) blob](blob, g_padStatus, 1.0f / 30.0f);
-        if (newState >= 0 && newState != *(u8 *) blob) {
-            *((u8 *) blob + 1) = *(u8 *) blob;
-            *((u8 *) blob + 2) = 0;
-            *(u8 *) blob = (u8) newState;
+        newState = g_jpTitlePhaseHandlers[blob->phase](blob, g_padStatus, 1.0f / 30.0f);
+        if (newState >= 0 && newState != blob->phase) {
+            blob->prevPhase = blob->phase;
+            blob->step = 0;
+            blob->phase = (u8) newState;
         }
 
         UpdateActiveWidgetRecords((s32) g_padStatus->trg, (1.0f / 30.0f));
@@ -106,9 +105,9 @@ void UpdateJpTitleState(s32 elapsedFrames) {
         ResetRenderState();
         SetTextRenderState();
 
-        if (*(u8 *) blob == 2 || *(u8 *) blob == 3) {
-            if (*(Movie **) ((u8 *) blob + 0x18) != NULL) {
-                DrawMovieFrame(*(Movie **) ((u8 *) blob + 0x18));
+        if (blob->phase == 2 || blob->phase == 3) {
+            if (blob->movie != NULL) {
+                DrawMovieFrame(blob->movie);
             }
         } else {
             DrawJpTitleState(blob);
@@ -128,7 +127,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
         FinishFrameCopy();
 
         {
-            Movie *movie = *(Movie **) ((u8 *) blob + 0x18);
+            Movie *movie = blob->movie;
             if (movie != NULL) {
                 MovieDrawDone(movie);
             }

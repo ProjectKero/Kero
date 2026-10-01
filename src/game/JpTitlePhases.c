@@ -160,8 +160,8 @@ s32 UpdateJpTitleFadeToVsSetupPhase(void *ctx_, PadSlot *pad, f32 dt) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = lbl_8014A980;
-        colorEnd.c = lbl_8014A990;
+        colorStart.c = kJpTitleVsFadeStart;
+        colorEnd.c = kJpTitleVsFadeEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, lbl_8029E4E8, lbl_8029E4F8);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -247,8 +247,8 @@ s32 UpdateJpTitleFadeToHubPhase(void *ctx_, PadSlot *pad, f32 dt) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = lbl_8014A960;
-        colorEnd.c = lbl_8014A970;
+        colorStart.c = kJpTitleHubFadeStart;
+        colorEnd.c = kJpTitleHubFadeEnd;
 
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, SCREEN_FADE_OVERLAY_KIND_TIMER, &colorStart.c, &colorEnd.c, lbl_8029E4E8, lbl_8029E4F8);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
@@ -282,7 +282,7 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
     if (ctx->step == 0) {
         OpenJpTitleMenuWidget(ctx, 0x150);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
-        SetWidgetRecordText(ctx->widget, lbl_8016D698[ctx->menuIndex]);
+        SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[ctx->menuIndex]);
         ctx->step = 1;
     }
 
@@ -305,7 +305,7 @@ s32 UpdateJpTitleMenuPhase(void *ctx_, PadSlot *pad, f32 dt) {
         if (index != old) {
             ctx->menuIndex = index;
             fn_800BA768(ctx->widget);
-            SetWidgetRecordText(ctx->widget, lbl_8016D698[index]);
+            SetWidgetRecordText(ctx->widget, g_jpTitleMenuTexts[index]);
             sound = 0x177;
         }
     }

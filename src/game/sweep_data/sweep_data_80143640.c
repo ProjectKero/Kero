@@ -4635,13 +4635,13 @@ char lbl_8014A908[60] =
 char lbl_8014A944[28] = 
     "\x82\xA2\x82\xEB\x82\xA2\x82\xEB\x82\xC8\x90\xDD\x92\xE8\x82\xF0\x82\xB5\x82\xDC\x82\xB7\x81" "B\000\000\000\000";
 
-Color4f lbl_8014A960 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kJpTitleHubFadeStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Color4f lbl_8014A970 = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kJpTitleHubFadeEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f lbl_8014A980 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kJpTitleVsFadeStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Color4f lbl_8014A990 = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kJpTitleVsFadeEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f lbl_8014A9A0 = {0.0f, 0.0f, 0.0f, 1.0f};
 

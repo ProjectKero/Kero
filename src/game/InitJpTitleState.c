@@ -52,7 +52,7 @@
  * elsewhere) - not chased further.
  */
 void InitJpTitleState(void) {
-    void *blob = Z_Malloc(0x38);
+    JpTitleState *blob = Z_Malloc(sizeof(JpTitleState));
     s32 assetSize;
     u8 *asset;
 
@@ -64,7 +64,7 @@ void InitJpTitleState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    memset(blob, 0, 0x38);
+    memset(blob, 0, sizeof(JpTitleState));
 
     SetDvdReadMode(1);
     asset = (u8 *) LoadDvdAssetEntry(&g_modeSelCatPath, &assetSize);
@@ -75,10 +75,10 @@ void InitJpTitleState(void) {
         u32 off2 = *(u32 *) (asset + 8);
         u32 off3 = *(u32 *) (asset + 0xc);
 
-        FlushTextureCacheEntry((u8 *) blob + 0x1c, asset + off1, off2 - off1, 0x430);
-        FlushTextureCacheEntry((u8 *) blob + 0x28, asset + off2, off3 - off2, 0x430);
+        FlushTextureCacheEntry(&blob->tex[0], asset + off1, off2 - off1, 0x430);
+        FlushTextureCacheEntry(&blob->tex[1], asset + off2, off3 - off2, 0x430);
     }
-    *(void **) ((u8 *) blob + 0x34) = asset;
+    blob->asset = asset;
 
     fn_8013FC14(g_padRumbleChannels, g_currentSaveSlot->flags >> 1 & 1);
 

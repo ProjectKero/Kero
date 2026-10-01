@@ -785,7 +785,7 @@ struct {
     void* p6;
     void* p7;
     void* p8;
-} lbl_8016C46C = {
+} g_resultsPhaseHandlers = {
     (void*)((u8*)fn_80071020),
     (void*)((u8*)fn_80070E3C),
     (void*)((u8*)fn_80070D68),

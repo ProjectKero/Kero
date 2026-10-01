@@ -10,7 +10,7 @@
  * fires on NOT(gt-or-eq)). Rewriting as `if (temp_f2 >= 2.0f)` reproduces
  * it.
  *
- * Slot 8 (last entry) of the 8-entry function-pointer table `lbl_8016C46C`
+ * Slot 8 (last entry) of the 8-entry function-pointer table `g_resultsPhaseHandlers`
  * in game/sweep_data/sweep_data_8016A5F8.c, alongside fn_80071020/
  * fn_80070E3C (game/sweep/sweep_80070E3C.c, already landed as a real
  * no-op stub)/fn_80070D68/fn_80070978/fn_80070740/fn_80070340/
