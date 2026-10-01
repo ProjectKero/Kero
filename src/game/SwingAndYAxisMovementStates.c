@@ -26,7 +26,7 @@
 #include "game/fn_800224DC.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/OctreeCollision.h"
-#include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/TestVerticalProbeVsActor.h"
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
 #include "game/SimulateProjectileLanding.h"
@@ -125,7 +125,7 @@ extern const f32 lbl_8029CB84;
  *   FindNearestNodeAndCacheResult) and dispatches on `obj->0x114`'s high byte to fire a
  *   terminal fn_800224DC event or fn_800128F8; otherwise runs the
  *   shared collision-dispatch tail with a vertical-probe check
- *   (TestVerticalProbeVsCollisionNode) against the cached hit node.
+ *   (TestVerticalProbeVsActor) against the cached hit node.
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
@@ -473,7 +473,7 @@ tail:
                     f32 rangeMin[3];
                     f32 rangeOut[0x30 / 4];
 
-                    if (TestVerticalProbeVsCollisionNode(hitNode, arg0, rangeMin, rangeOut, lbl_8029CAE4) != 0) {
+                    if (TestVerticalProbeVsActor(hitNode, arg0, rangeMin, rangeOut, lbl_8029CAE4) != 0) {
                         f32 span = *(f32 *) (hitNode + 0x30) + *(f32 *) (hitNode + 0x3c);
 
                         if (rangeMin[1] == span - lbl_8029CAF0 && rangeMin[1] < lbl_8029CAF0 + span) {

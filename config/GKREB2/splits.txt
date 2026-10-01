@@ -2108,7 +2108,7 @@ game/fn_800B3C44.c:
 game/TestSweepVsFacePlaneAndPolygonAlt.c:
 	.text       start:0x800B3D4C end:0x800B3F90
 
-game/TestVerticalProbeVsCollisionNode.c:
+game/TestVerticalProbeVsActor.c:
 	.text       start:0x800B3F90 end:0x800B44E8
 
 game/ResolveCircleOverlapXZ.c:

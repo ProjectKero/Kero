@@ -7,8 +7,8 @@
 #include "game/IndexedElementArray.h"
 #include "game/PsVec.h"
 #include "game/RotatePoint.h"
-#include "game/TestPointVsCollisionNode.h"
-#include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/TestPointVsActor.h"
+#include "game/TestVerticalProbeVsActor.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_800128F8.h"
@@ -29,7 +29,7 @@
  * (the shared helper), moves the actor onto the node and sweeps the probe box
  * (FindNodeHitBySweep); a hit on a steppable node ends the state with event 0x17.
  * Without a hit it looks ahead along the next eight track nodes for a node
- * whose box contains the point (TestPointVsCollisionNode). Finding one, it
+ * whose box contains the point (TestPointVsActor). Finding one, it
  * checks the vertical probe on the node the cursor will reach next: when
  * that lands, the node becomes the contact and the actor's basis is turned
  * onto the world up axis (event 0xE); otherwise any node that is neither
@@ -123,7 +123,7 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
             EnsureProbeOffset((Actor *) arg0, obj);
             AddVec(&point, (Vec *) (obj + 0x104), (Vec *) candidate);
             for (list = *(u8 **) (track + 0x90); list != NULL; list = *(u8 **) (list + 0x1C)) {
-                if ((*(u32 *) (list + 0x10) & 4) && TestPointVsCollisionNode(arg0, list, &point, *(f32 *) (obj + 0x80)) != 0) {
+                if ((*(u32 *) (list + 0x10) & 4) && TestPointVsActor(arg0, list, &point, *(f32 *) (obj + 0x80)) != 0) {
                     found = list;
                     break;
                 }
@@ -144,7 +144,7 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
                 EnsureProbeOffset((Actor *) arg0, obj);
                 AddVec(&point, (Vec *) (obj + 0x104), (Vec *) candidate);
 
-                if (TestVerticalProbeVsCollisionNode(found, arg0, &point.x, &out.x, lbl_8029CAE4) != 0) {
+                if (TestVerticalProbeVsActor(found, arg0, &point.x, &out.x, lbl_8029CAE4) != 0) {
                     f32 dot;
 
                     *(void **) (obj + 4) = found;

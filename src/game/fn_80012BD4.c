@@ -5,7 +5,7 @@
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
-#include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/TestVerticalProbeVsActor.h"
 #include "game/fabsf.h"
 #include "game/fn_800AFC50.h"
 #include "game/fn_80012BD4.h"
@@ -46,7 +46,7 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
     f32 distance;
 
     if (tracked != NULL) {
-        if (TestVerticalProbeVsCollisionNode(tracked, actor, &pos->x, out, lbl_8029CAE4) != 0) {
+        if (TestVerticalProbeVsActor(tracked, actor, &pos->x, out, lbl_8029CAE4) != 0) {
             *outNormal = actor->rot[1];
             pos->y = out[1] + *(f32 *) (state + 0x9C);
             return tracked;

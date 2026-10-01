@@ -17,7 +17,7 @@
  * Whether `node`'s bounds, as resolved by fn_8012C5C4, overlap the box
  * [boxMin, boxMax].
  */
-BOOL TestCollisionNodeAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
+BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
     f32 minSeed = lbl_8029ED5C;
     f32 maxSeed = lbl_8029ED58;
     Vec min;
@@ -35,7 +35,7 @@ BOOL TestCollisionNodeAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
  * @note Size: 0x10
  * @note Match: 100.00% (fuzzy)
  */
-BOOL IsCollisionNodeEnabled(Actor *node) {
+BOOL IsActorCollisionEnabled(Actor *node) {
     return (node->flags & ACTOR_FLAG_DISABLED) == 0;
 }
 
@@ -54,8 +54,8 @@ Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask) 
     Actor *result = NULL;
 
     while (node != NULL) {
-        if (IsCollisionNodeEnabled(node) && (!mask || (node->flags & mask)) &&
-            TestCollisionNodeAabbOverlap(node, boxMin, boxMax)) {
+        if (IsActorCollisionEnabled(node) && (!mask || (node->flags & mask)) &&
+            TestActorAabbOverlap(node, boxMin, boxMax)) {
             if (node->treeState == 2) {
                 Actor *sub = QueryCollisionTreeRange(node->child, boxMin, boxMax, mask);
                 Actor *head;

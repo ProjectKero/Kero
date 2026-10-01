@@ -5,7 +5,7 @@
 
 /* Confirmed 4-arg via the function's own ground-truth disasm prologue
  * (only r3/r4/r5/f1 ever read): (actor, obj, pos, weight). `pos` is a
- * real 3-float Vec forwarded verbatim into TestVerticalProbeVsCollisionNode
+ * real 3-float Vec forwarded verbatim into TestVerticalProbeVsActor
  * and FindNearestNodeAndStoreResult's own same-named parameter at both
  * real call sites below - same object every sibling movement-state file
  * passes as `self + 0x38`/`out`. Returns s32 (a small status/event code:

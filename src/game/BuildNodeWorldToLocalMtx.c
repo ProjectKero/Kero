@@ -48,7 +48,7 @@
  * game/BuildNodeLocalToWorldMtx.c, applies `scale` directly instead).
  *
  * 8 real callers project-wide (game/ResolveActorSweepCollision.c,
- * game/TestPointVsCollisionNode.c, game/TestSphereVsOrientedBoxNode.c,
+ * game/TestPointVsActor.c, game/TestSphereVsOrientedBoxNode.c,
  * game/TestPointInsideConvexFaceRegion.c, game/TestSegmentVsCapsuleNode.c,
  * game/TestSegmentVsFaceNode.c, and 2 more), each of which previously
  * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`

@@ -29,7 +29,7 @@
 extern const f32 lbl_8029ED78; /* likely -1.0f - real disasm uses it as a sign-flip multiplier making the bottom-cap plane test algebraically symmetric to the top-cap test (see this file's own comment); not independently confirmed */
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 /* lbl_8029ED5C is read as 2 different roles by 2 different callers in this
- * cluster: TestPointVsCollisionNode's own "large 'no hit yet' sentinel"
+ * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
  * (see game/FindNearestSteppableNodeY.c) and fn_800B6FE0's own "no
  * candidate yet"/init sentinel (same value AccumulateSweepAgainstFaceRecordList.c
  * writes into its own record's +0xc field; unread by fn_800B6FE0's own body
@@ -74,7 +74,7 @@ static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hi
  * capsule shape (a vertical cylinder with 2 flat disk caps at local
  * Y=`extentMax.y` (top) and Y=`extentMin.y` (bottom), radius from the
  * same `g_scene->0x4c` shape table lookup used throughout this
- * cluster). Dispatched from game/TestPointVsCollisionNode.c's own
+ * cluster). Dispatched from game/TestPointVsActor.c's own
  * type-3 (capsule) case.
  *
  * Builds `node`'s world-to-local matrix (BuildNodeWorldToLocalMtx) and transforms the
@@ -107,7 +107,7 @@ static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hi
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
  * NonMatching: the cap-plane crossings go through CrossesCapPlane (the
- * same plane-as-4-floats form as game/TestVerticalProbeVsCollisionNode.c),
+ * same plane-as-4-floats form as game/TestVerticalProbeVsActor.c),
  * with SubVec/ScaleAddVec/DotVec for the delta, hit point and |posB|^2.
  * threshold/topBand are read after the setup calls and posA/posB are
  * addressed off `record` at every use, as retail does. The Y bounds of the
@@ -115,7 +115,7 @@ static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hi
  * (retail overlaps the plane and hit temporaries) and instruction
  * scheduling around the early-out.
  *
- * Found and fixed a real bug while landing this: game/TestPointVsCollisionNode.c's
+ * Found and fixed a real bug while landing this: game/TestPointVsActor.c's
  * own local `record` scratch buffer was undersized (0x1c bytes) for what
  * this function actually writes into it (posA/posB at +0xb8..+0xcf).
  */
@@ -178,7 +178,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  * Tests a segment (`record`'s cached `posA`/`posB`, see
  * game/ResolveActorSweepCollision.c's own doc comment for this shared
  * `record`/`sweep` layout) against a collision face mesh. Dispatched
- * from TestPointVsCollisionNode both for face-flagged nodes (`shape`
+ * from TestPointVsActor both for face-flagged nodes (`shape`
  * passed as NULL: uses `node`'s own shape) and for each mesh of a shape
  * table entry's face mesh chain (`shape` passed directly).
  *
@@ -205,7 +205,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  *     `kSegmentIntersectEpsilon` tolerance) against the PROJECTED point
  *     rather than a moving sweep.
  *   - on a full pass, sets `record->0x08 = node` (the same "winner node"
- *     field game/ResolveActorSweepCollision.c/game/TestPointVsCollisionNode.c
+ *     field game/ResolveActorSweepCollision.c/game/TestPointVsActor.c
  *     both use) and marks a running hit flag - processing continues
  *     through every remaining face rather than returning early.
  *
@@ -346,7 +346,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
  *     threshold)^2`, with `radius` the node's shape's.
  *   - 3 (capsule): `TestSegmentVsCapsuleNode(record, node)`.
  */
-s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
+s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
     Actor *n = (Actor *) node;
     /* The full 0x160-byte record ResolveActorSweepCollision uses; retail's
      * 0x1C0-byte frame only fits that size, though this function touches
@@ -466,7 +466,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  *     `TestSegmentVsFaceNode(record, node, mesh)`, stopping at the first
  *     hit.
  *   - otherwise dispatches on `node->flags & 3` (same box/quad(0-1),
- *     sphere(2), capsule(3) convention as `TestVerticalProbeVsCollisionNode`):
+ *     sphere(2), capsule(3) convention as `TestVerticalProbeVsActor`):
  *     types 0/1 build `node`'s world-to-local matrix and transform the
  *     stashed point pair into `record+0xb8`/`record+0xc4`, then test
  *     whether the local-space `*pos` point (posB, `record+0xc4`) falls
@@ -475,7 +475,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  *     is transformed too but never read back); type 3 forwards straight
  *     to `TestSegmentVsCapsuleNode`; type 2 runs the same inline
  *     `radius*node->scale.x + threshold` XZ-distance sphere test as this
- *     cluster's other type-2 branches (`TestVerticalProbeVsCollisionNode`),
+ *     cluster's other type-2 branches (`TestVerticalProbeVsActor`),
  *     using the node's own world `pos`/point B directly (no local-space
  *     transform needed for a sphere).
  *

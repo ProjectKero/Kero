@@ -77,7 +77,7 @@ static inline s32 CrossesTopPlane(f32 top, Vec *delta, Vec *posB, f32 *out) {
     return 1;
 }
 
-s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
+s32 TestVerticalProbeVsActor(void *node, void *unused, f32 *pos, f32 *out, f32 threshold) {
     Actor *n = (Actor *) node;
     Vec probes[2];
     Vec delta;

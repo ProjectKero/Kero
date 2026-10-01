@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 
 Actor *QueryCollisionTreeRange(Actor *node, f32 *boxMin, f32 *boxMax, s32 mask);
-BOOL IsCollisionNodeEnabled(Actor *node);
-BOOL TestCollisionNodeAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax);
+BOOL IsActorCollisionEnabled(Actor *node);
+BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax);
 
 #endif

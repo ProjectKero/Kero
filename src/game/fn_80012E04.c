@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/fn_80012E04.h"
-#include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/TestVerticalProbeVsActor.h"
 #include "game/fn_800B0384.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
@@ -20,7 +20,7 @@
  * `fn_80012E04(actor, obj, pos, weight)`).
  *
  * If `obj->0x8` (a cached collision-node pointer) is set, runs
- * TestVerticalProbeVsCollisionNode against `pos`; on a hit, blends
+ * TestVerticalProbeVsActor against `pos`; on a hit, blends
  * `pos[1]` (Y) toward the probe's own found height by `weight` whenever
  * the gap exceeds `lbl_8029CAE8` in either direction, and returns 8. On
  * a miss, it clears `obj->0x8` and falls through into the same re-search
@@ -52,7 +52,7 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
     if (node != NULL) {
         f32 out[3];
 
-        if (TestVerticalProbeVsCollisionNode(node, actor, pos, out, lbl_8029CAE4) != 0) {
+        if (TestVerticalProbeVsActor(node, actor, pos, out, lbl_8029CAE4) != 0) {
             if (lbl_8029CAE8 + pos[1] > out[1] && out[1] > pos[1] - lbl_8029CAE8) {
                 pos[1] = out[1] + weight;
             }

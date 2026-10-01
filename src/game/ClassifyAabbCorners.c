@@ -123,7 +123,7 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
  *
  * 3-arg (node, outMin, outMax) signature. Not independently called from any
  * already-landed file - its 3 real callers (game/FindNearestSteppableNodeY.c,
- * game/QueryCollisionTreeRange.c, its TestCollisionNodeAabbOverlap) and
+ * game/QueryCollisionTreeRange.c, its TestActorAabbOverlap) and
  * its own sibling game/MergeAabbTreeRecursive.c all live in the
  * not-yet-decompiled 3D collision/octree cluster (0x800B2928-0x800B7B4C) this
  * pass doesn't touch - kept under its original `fn_` name here specifically

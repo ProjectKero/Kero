@@ -9,7 +9,7 @@
  * cross-confirmed field-by-field across game/fn_800B3C44.c/
  * game/TestSweepVsFaceWithComputedNormal.c/game/TestSweepVsSkinnedMeshEntry.c/
  * game/TestSweepVsStaticMeshEntry.c/game/TestNodeCollisionCluster.c
- * (TestPointVsCollisionNode's own local scratch build of it) and
+ * (TestPointVsActor's own local scratch build of it) and
  * game/ResolveActorSweepCollision.c's own extensively-documented driver
  * (real confirmed total size 0x160, from that file's own doc comment -
  * see it for the full per-field derivation, not repeated here). Real

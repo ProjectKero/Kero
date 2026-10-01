@@ -99,7 +99,7 @@ extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
  * `{posA.x,posA.y}`/`{vtx0.x,vtx0.y}` each loaded as one `psq_l` pair, the
  * z component loaded separately via a single-element `psq_l ..., 1, 0`
  * (which fills ps1 with 1.0 - the same "homogeneous w=1.0" convention as
- * game/TestVerticalProbeVsCollisionNode.c's own confirmed bias terms), the
+ * game/TestVerticalProbeVsActor.c's own confirmed bias terms), the
  * whole {x,y} and {z,1.0} pairs subtracted via 2 `ps_sub`, then dotted
  * with `normal` via `ps_mul`+`ps_madd`+`ps_sum0` (the same fold idiom as
  * game/SegmentHitsPlane.c/game/TestSphereVsOrientedBoxNode.c's own dot

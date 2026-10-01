@@ -6,7 +6,7 @@
 #include "game/OctreeCollision.h"
 #include "game/fn_800B6FE0.h"
 #include "game/fn_800B0384.h"
-#include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/TestVerticalProbeVsActor.h"
 #include "game/SharedConstants.h"
 
 
@@ -22,7 +22,7 @@
  * (still-unclaimed) search helpers against `g_scene->field0x1C`'s
  * collision context, then walks the `Actor` result list returned
  * by `fn_800B6FE0` looking for the highest-Y steppable node
- * (`TestVerticalProbeVsCollisionNode`'s own `out[1]`), then runs one more
+ * (`TestVerticalProbeVsActor`'s own `out[1]`), then runs one more
  * search (`fn_800B0384`) whose 3-bit result mask can either return `1`
  * immediately (a hard "hazard" classification) or feed 2 more
  * best-so-far updates. The whole thing funnels into a single running
@@ -76,7 +76,7 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
     for (; node != NULL; node = node->resultNext) {
         if (node->flags & ACTOR_FLAG_STEPPABLE) {
             f32 out[3];
-            if (TestVerticalProbeVsCollisionNode(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0) {
+            if (TestVerticalProbeVsActor(node, actor, &probe.pos.x, out, lbl_8029CAE4) != 0) {
                 if (best < out[1]) {
                     if (hitOut != NULL) {
                         *hitOut = node;

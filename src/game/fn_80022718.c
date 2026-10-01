@@ -5,7 +5,7 @@
 #include "game/MergeAabbTreeRecursive.h"
 
 
-typedef void (*CollisionNodeCallback)(void *scene, void *node);
+typedef void (*ActorTypeCallback)(void *scene, void *node);
 
 /* Indexed by Actor::treeState (0-12; retail's own table is
  * only sized for that range - treeState==13 falls into this same
@@ -17,7 +17,7 @@ typedef void (*CollisionNodeCallback)(void *scene, void *node);
  * through this table's generic 2-arg type the same way this project's
  * other dispatch tables (e.g. game/GameStates.c's own) call through a
  * wider pointer type than some slots' own real bodies read. */
-extern const CollisionNodeCallback lbl_801665A8[13]; /* owned by this TU's real neighbor
+extern const ActorTypeCallback lbl_801665A8[13]; /* owned by this TU's real neighbor
                                                         * game/GameStates_3.c, whose own
                                                         * huge existing .data claim already
                                                         * covers this address range - see
@@ -107,7 +107,7 @@ void fn_80022718(Scene *scene, Actor *node) {
 
     checkDisabled:
         if (!(node->flags & ACTOR_FLAG_DISABLED)) {
-            CollisionNodeCallback callback = lbl_801665A8[type - 1];
+            ActorTypeCallback callback = lbl_801665A8[type - 1];
 
             if (callback != NULL) {
                 callback(scene, node);

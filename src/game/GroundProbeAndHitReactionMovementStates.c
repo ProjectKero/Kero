@@ -43,7 +43,7 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/FinishHitReaction.h"
 #include "game/fn_8004D4B8.h"
-#include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/TestVerticalProbeVsActor.h"
 
 #include "game/GetAttachPointPositions.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 #include "game/GetReflectionAngle.h"
@@ -139,9 +139,9 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
-#include "game/TestVerticalProbeVsCollisionNode.h"
+#include "game/TestVerticalProbeVsActor.h"
 #include "game/fn_8003E43C.h"
-#include "game/TestPointVsCollisionNode.h"
+#include "game/TestPointVsActor.h"
 
 
 #include "game/UnitAxes.h"
@@ -855,8 +855,8 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * FindNodeHitBySweep/fn_800B32D0 collision-probe dance as this cluster's other
  * members (independent copy, per the established branch-duplication
  * pattern) before falling back to a `GetIndexedElement` search
- * over nearby track nodes (via TestPointVsCollisionNode then
- * TestVerticalProbeVsCollisionNode) and finally the ground/ledge search
+ * over nearby track nodes (via TestPointVsActor then
+ * TestVerticalProbeVsActor) and finally the ground/ledge search
  * helpers (fn_800CA24C/fn_800C98EC) as a last resort.
  *
  * NonMatching first pass, 76.1% fuzzy: every field offset, branch, and call argument
@@ -893,9 +893,9 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  *
  * 2026-09-18: fixed a real dropped-args bug found via
  * tools/scan_scattered_externs.py's sibling-disagreement report: this
- * file's own `TestVerticalProbeVsCollisionNode(...)` call carried 2 extra
+ * file's own `TestVerticalProbeVsActor(...)` call carried 2 extra
  * trailing float args (`sp1CVec.z, sp1CVec.x`) that the real 5-arg
- * function (game/TestVerticalProbeVsCollisionNode.c) never reads -
+ * function (game/TestVerticalProbeVsActor.c) never reads -
  * confirmed dead-weight by ground-truth disasm at this exact call site
  * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
  * game/fn_80011BA8.c's own already-correct 5-arg call/comment. Dropped
@@ -1118,7 +1118,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                             void *n = *(void **) ((u8 *) candidate + 0x90);
                             for (; n != NULL; n = *(void **) ((u8 *) n + 0x1C)) {
                                 if ((*(s32 *) ((u8 *) n + 0x10) & 4) &&
-                                    TestPointVsCollisionNode(arg0, n, &sp28Vec, *(f32 *) (obj + 0x80)) != 0) {
+                                    TestPointVsActor(arg0, n, &sp28Vec, *(f32 *) (obj + 0x80)) != 0) {
                                     matched = n;
                                     goto found_match;
                                 }
@@ -1155,7 +1155,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                         Vec sp10Vec, sp1CVec;
 
                         AddVec(&sp1CVec, (Vec *) (obj + 0x104), (Vec *) candidate);
-                        probeResult = TestVerticalProbeVsCollisionNode(hitNode, arg0, &sp1CVec.x, &sp10Vec.x, lbl_8029CAE4);
+                        probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp1CVec.x, &sp10Vec.x, lbl_8029CAE4);
                     }
 
                     if (probeResult != 0) {
@@ -1286,8 +1286,8 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
  * - 5 or 23: once `+0xB8` clears a threshold, advances the corridor
  *   cursor (same `+0x110` track descriptor as this cluster's other
  *   members) and either searches nearby track nodes for a hit reaction
- *   partner (`GetIndexedElement` + `TestPointVsCollisionNode`/
- *   `TestVerticalProbeVsCollisionNode`, same shape as
+ *   partner (`GetIndexedElement` + `TestPointVsActor`/
+ *   `TestVerticalProbeVsActor`, same shape as
  *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
  *   found, ticks a marker record (GetAttachPointPositions/ComputeNormalizedDelta) and - once
  *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
@@ -1324,7 +1324,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
  * 2026-09-18: fixed the same dropped-args bug as
  * game/UpdateCorridorFallbackSearchMovementState.c's own 2026-09-18 fix
  * (see its comment for the full ground-truth-disasm account): this
- * file's own `TestVerticalProbeVsCollisionNode(...)` call carried 2 dead
+ * file's own `TestVerticalProbeVsActor(...)` call carried 2 dead
  * extra trailing float args the real 5-arg function never reads. Dropped
  * them.
  */
@@ -1472,7 +1472,7 @@ finish_hit_reaction:
                             void *n = *(void **) ((u8 *) candidate + 0x90);
                             for (; n != NULL; n = *(void **) ((u8 *) n + 0x1C)) {
                                 if ((*(s32 *) ((u8 *) n + 0x10) & 4) &&
-                                    TestPointVsCollisionNode(arg0, n, &sp30Vec, *(f32 *) (obj + 0x80)) != 0) {
+                                    TestPointVsActor(arg0, n, &sp30Vec, *(f32 *) (obj + 0x80)) != 0) {
                                     matched = n;
                                     goto found_partner;
                                 }
@@ -1504,7 +1504,7 @@ finish_hit_reaction:
                         {
                             Vec sp18Vec, sp24Vec;
                             AddVec(&sp24Vec, (Vec *) (obj + 0x104), (Vec *) candidate2);
-                            probeResult = TestVerticalProbeVsCollisionNode(hitNode, arg0, &sp24Vec.x, &sp18Vec.x, lbl_8029CAE4);
+                            probeResult = TestVerticalProbeVsActor(hitNode, arg0, &sp24Vec.x, &sp18Vec.x, lbl_8029CAE4);
                         }
 
                         if (probeResult != 0) {

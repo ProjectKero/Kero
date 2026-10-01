@@ -87,7 +87,7 @@ typedef struct Actor {
     u32 flags;                /* 0x10 - flag bits, see ACTOR_FLAG_*; low 2 bits ALSO double as a per-node shape-kind selector (0/1 = box/quad-footprint, 2 = sphere, 3 = capsule) wherever a function masks flags&3 */
     union {
         u16 param2;           /* 0x14 - AllocActor's own `param2` argument, stored verbatim */
-        u16 shapeIndex;       /* 0x14 - index into g_scene->0x4c's 8-byte-stride shape table (TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/TestPointVsCollisionNode and others agree on this convention) */
+        u16 shapeIndex;       /* 0x14 - index into g_scene->0x4c's 8-byte-stride shape table (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/TestPointVsActor and others agree on this convention) */
     };
     union {
         u8 type;              /* 0x16 - actor type (3-13), set by AllocActor */
@@ -116,7 +116,7 @@ typedef struct Actor {
     };
     union {
         Vec vecA;               /* 0x20 - real Vec3 (confirmed via game/AllocRenderSlotFromKey.c's own 3-word block store) */
-        Vec extentMin;          /* 0x20 - local-space AABB min (TestVerticalProbeVsCollisionNode/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsCollisionNode) */
+        Vec extentMin;          /* 0x20 - local-space AABB min (TestVerticalProbeVsActor/ResolveSweepVsCapsuleNode/CollectAabbNodesAlongClippedSegment/TestPointVsActor) */
     };
     union {
         Vec vecB;               /* 0x2C - real Vec3, same confirmation source as vecA */
@@ -143,10 +143,10 @@ typedef struct Actor {
 } Actor;
 
 /* Flag bits of Actor.flags (grep-confirmed; see each bearer function's own doc comment for the confirming disasm) */
-#define ACTOR_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsCollisionNode etc.) */
+#define ACTOR_FLAG_SHAPE_KIND_MASK 0x00000003 /* 0/1=box, 2=sphere, 3=capsule (TestVerticalProbeVsActor etc.) */
 #define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
-#define ACTOR_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsCollisionNode) */
-#define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsCollisionNode) */
+#define ACTOR_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsActor) */
+#define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
 #define ACTOR_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
 #define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
 #define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
