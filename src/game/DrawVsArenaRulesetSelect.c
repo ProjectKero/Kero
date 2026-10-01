@@ -13,7 +13,7 @@
 #include "game/SharedConstants.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/VsArenaIcon.h"
-#include "game/fn_800C4910.h"
+#include "game/DrawVsArenaPromptBar.h"
 
 
 /* The rect tables of the VS arena screens (game/sweep_data/sweep_data_8024B138.c). */
@@ -29,7 +29,7 @@ extern TexturedRect lbl_802509C8[0x3B];
  * glow: the frame of the panel from the first icon sheet, then, from the
  * second, the highlight over the ruleset the player has picked (total score
  * or most holes won) with that ruleset's blurb below it. While the menu is
- * locked, fn_800C4910 draws what is over the frame.
+ * locked, DrawVsArenaPromptBar draws what is over the frame.
  */
 void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[0].value) | 0xFFFF0000 | 0xFF00;
@@ -69,6 +69,6 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     SetFontAtlas(0);
     DrawMultilineText(0x6E, 0x131, 0x12, 0x1A, 1, (&g_activeVsSetupStringTable->vsRuleTotalScoreDesc)[state->ruleset], state->tabGlow[0].active | 0xFFFF0000 | 0xFF00);
     if (state->menuInputLocked != 0) {
-        fn_800C4910(state, 0, &color, state->tabGlow[0].active);
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[0].active);
     }
 }

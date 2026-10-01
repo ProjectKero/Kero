@@ -11,7 +11,7 @@
 #include "game/SharedConstants.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/VsArenaIcon.h"
-#include "game/fn_800C4910.h"
+#include "game/DrawVsArenaPromptBar.h"
 
 /* The VS arena screens' UI data (game/sweep_data/sweep_data_8024B138.c): this
  * tab reaches its tables as byte offsets from lbl_802502B0. */
@@ -34,7 +34,7 @@ extern u8 lbl_802502B0[];
  * player's character portrait (from the sheet the character falls on, nine
  * to a sheet) and, up to the one now picking a frog, the frog; the arrows
  * beside the slot being picked in the character (3) and frog (4) states; and
- * the footer. While the menu is locked fn_800C4910 draws over it.
+ * the footer. While the menu is locked DrawVsArenaPromptBar draws over it.
 
  *
  * NonMatching: retail adds the rect table's offset to the data base afresh at
@@ -120,6 +120,6 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     SetTevPresetA(1);
     DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x113, 0x1A6);
     if (state->menuInputLocked != 0) {
-        fn_800C4910(state, 0, &color, state->tabGlow[3].active);
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[3].active);
     }
 }

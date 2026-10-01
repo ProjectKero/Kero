@@ -7,7 +7,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
-#include "game/fn_800C4910.h"
+#include "game/DrawVsArenaPromptBar.h"
 #include "game/VsArenaIcon.h"
 #include "game/LanguageStringTables.h"
 #include "game/DrawVsArenaItemShop.h"
@@ -95,7 +95,7 @@ extern u8 lbl_802502B0[0x50];
  *    playerIndex]]` - exact cross-player indexing not fully resolved
  *    here) looked up in the shared `g_activeStockedItemTable` name/desc table.
  * 7) If `state->menuInputLocked` (menu-input-locked flag) is set, forwards to
- *    fn_800C4910 (still-unclaimed sibling, real 4-arg call site only).
+ *    DrawVsArenaPromptBar (still-unclaimed sibling, real 4-arg call site only).
  *
  * NonMatching, 427/765 instruction mismatches. The repeated "icon
  * lookup" (10 call sites, one per EnableBlendingB/BindTextTexture/
@@ -320,6 +320,6 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     if (state->menuInputLocked != 0) {
         s32 sp8 = (s32) panelColor;
 
-        fn_800C4910(state, 1, &sp8, *(u8 *) ((u8 *) &state->tabGlow[4 + playerIndex] + 4));
+        DrawVsArenaPromptBar(state, 1, &sp8, *(u8 *) ((u8 *) &state->tabGlow[4 + playerIndex] + 4));
     }
 }

@@ -11,7 +11,7 @@
 #include "game/SharedConstants.h"
 #include "game/UpdateVsArenaSetupState.h"
 #include "game/VsArenaIcon.h"
-#include "game/fn_800C4910.h"
+#include "game/DrawVsArenaPromptBar.h"
 
 /* The VS arena screens' UI data (game/sweep_data/sweep_data_8024B138.c): this
  * tab reaches its rect tables as byte offsets from lbl_802502B0, the first of
@@ -33,7 +33,7 @@ extern u8 lbl_802502B0[];
  * then two highlights over the slot of the active cursor whose size follows
  * that slot's widget, and then in each slot the cell of the controller port
  * its player was given (the same rects as the player rows). While the menu is
- * locked fn_800C4910 draws over it.
+ * locked DrawVsArenaPromptBar draws over it.
 
  *
  * NonMatching: retail adds the rect table's offset to the data base afresh at
@@ -104,6 +104,6 @@ void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
     SetTevPresetA(1);
     DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x201, 0x28);
     if (state->menuInputLocked != 0) {
-        fn_800C4910(state, 0, &color, state->tabGlow[2].active);
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[2].active);
     }
 }
