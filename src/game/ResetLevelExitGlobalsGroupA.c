@@ -2,9 +2,7 @@
 #include "game/CandidateActors.h"
 #include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/fn_80086648.h"
-
-extern s32 lbl_8029BD60;
-extern s32 lbl_8029BD64;
+#include "game/RingShapeIndices.h"
 
 /**
  * @note Address: 0x80086624

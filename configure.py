@@ -1356,7 +1356,7 @@ config.libs = [
             Object(Matching, "game/fn_800527D4.c"),
             Object(Matching, "game/fn_80052ED0.c"),
             Object(NonMatching, "game/fn_80052F14.c"),
-            Object(NonMatching, "game/fn_800530D8.c"),
+            Object(Matching, "game/fn_800530D8.c"),
             Object(NonMatching, "game/fn_80053310.c"),
             Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),
             Object(Matching, "game/UpdateWobbleSpring.c"),

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_80052F14.h"
 #include "game/Actor.h"
+#include "game/RingShapeIndices.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/fn_800224DC.h"
@@ -13,14 +14,12 @@ extern const f32 lbl_8029D994; /* 0.0f */
 extern const f32 lbl_8029D998; /* 2.0f */
 extern const f32 lbl_8029D99C; /* 3.0f */
 extern const f32 lbl_8029D9A0; /* 20.0f */
-extern const u16 lbl_8029BD64; /* 0xFFFF sentinel, same "no animation/sub-state" value
-                          * used throughout this file's own sibling functions */
 
 
 /**
  * @note Address: 0x80052F14
  * @note Size: 0x1C4
- * @note Match: 82.17% (fuzzy)
+ * @note Match: 82.97% (fuzzy)
  *
  * One of game/fn_8003E43C.c's own subtype-13 hit handlers (real
  * `(target, mover, moverPos)` signature already established by that

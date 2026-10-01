@@ -26,7 +26,7 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 82.40% (fuzzy)
+ * @note Match: 82.56% (fuzzy)
  *
  * game/fn_800530D8.c's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
@@ -89,16 +89,15 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
         f32 sqrtRatio = FastSqrt(ratio);
         f32 cosVal = CosPoly(*(f32 *) (sub + 0x3c) * sqrtRatio);
         f32 scaled = *(f32 *) (sub + 0x30) * cosVal * (remaining * lbl_8029D9B0);
-        s32 tableIdx = *(s16 *) ((u8 *) b + 0x14);
-        void *tableEntry = *(void **) ((u8 *) *(void **) ((u8 *) g_scene + 0x4c) + tableIdx * 8 + 8);
+        void *tableEntry = g_scene->shapeTable->entries[b->param2].shape;
         Actor *attached = *(Actor **) (sub + 0x1c);
 
-        fn_800851E0(sub, tableEntry, scaled);
+        fn_800851E0(sub, tableEntry, *(u16 *) (sub + 0x54), scaled);
 
         if (attached != NULL) {
             f32 blended = fn_800851B8(b, *(s16 *) (sub + 0x54));
 
-            blended = *(f32 *) (b + 0x6c) * blended + *(f32 *) (b + 0x3c);
+            blended = b->scale.y * blended + b->pos.y;
             attached->pos.y = blended;
             *(f32 *) (sub + 0x4c) = blended;
         } else if (!(*(u32 *) ((u8 *) b + 0x10) & 4)) {

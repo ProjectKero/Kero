@@ -6,9 +6,7 @@
 #include "game/CheckRenderSlotState.h"
 #include "game/CreateActorRingShapeRecord.h"
 #include "game/fn_80086648.h"
-
-extern s32 lbl_8029BD60;
-extern s32 lbl_8029BD64;
+#include "game/RingShapeIndices.h"
 
 /* Real named pooled-constant globals (not bare literals) - see
  * kero-register-tiebreak skill's "anonymous-vs-named pooled constant"
