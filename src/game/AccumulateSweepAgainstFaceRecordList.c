@@ -1,48 +1,18 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
+#include "game/SweepQueryContext.h"
 #include "game/CollisionNode.h"
 #include "game/TestSweepVsFacePlaneAndPolygon.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
  /* game/TestSweepVsFacePlaneAndPolygon.c, now decompiled */
-
-/* record.pos(+0x34..+0x3c) += calleeOutput(record+0x10..+0x18), written
- * both to `out` and refreshed into the record's own pos copy so the next
- * query iteration accumulates against the running total (paired-single,
- * same overread-into-adjacent-memory idiom as elsewhere in this cluster:
- * the second store legitimately writes 4 bytes past `out`'s own 3 floats,
- * matching retail exactly). */
-static void AccumulateRecordOutput(register void *out, register void *record) {
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l    f3, 0x34(record), 0, 0
-        psq_l    f1, 0x10(record), 0, 0
-        psq_l    f2, 0x3c(record), 1, 0
-        psq_l    f0, 0x18(record), 1, 0
-        ps_add   f3, f3, f1
-        ps_add   f2, f2, f0
-        psq_st   f3, 0(out), 0, 0
-        psq_st   f2, 8(out), 1, 0
-        lwz      r3, 0(out)
-        lwz      r0, 4(out)
-        stw      r3, 0x34(record)
-        stw      r0, 0x38(record)
-        lwz      r0, 8(out)
-        stw      r0, 0x3c(record)
-    }
-#endif // clang-format on
-}
 
 /**
  * @note Address: 0x800B2F74
  * @note Size: 0x12C
- * @note Match: 86.51% (fuzzy)
+ * @note Match: 94.44% (fuzzy)
  *
  * `a`'s shape is a collision face mesh (ShapeFaceMesh): its face normals
  * follow its vertices, and its length-prefixed face index lists follow
@@ -75,7 +45,7 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     CollisionNode *b1 = (CollisionNode *) b;
     f32 *c1 = (f32 *) c;
     Scene *mgr = g_scene;
-    u8 record[0x160] __attribute__((aligned(8)));
+    SweepQueryContext record;
     s32 found = 0;
     s32 i;
     u16 idx, vertexCount, normalCount;
@@ -83,15 +53,11 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     Vec *vertices, *normal;
     u16 *face;
 
-    *(void **) (record + 0) = b1;
-    *(f32 *) (record + 4) = e;
-    *(u32 *) (record + 0x28) = *(u32 *) &b1->pos.x;
-    *(u32 *) (record + 0x2c) = *(u32 *) &b1->pos.y;
-    *(u32 *) (record + 0x30) = *(u32 *) &b1->pos.z;
-    *(u32 *) (record + 0x34) = *(u32 *) (c1 + 0);
-    *(u32 *) (record + 0x38) = *(u32 *) (c1 + 1);
-    *(u32 *) (record + 0x3c) = *(u32 *) (c1 + 2);
-    *(f32 *) (record + 0xc) = lbl_8029ED5C;
+    record.self = b1;
+    record.threshold = e;
+    record.srcPoints[0] = b1->pos;
+    record.srcPoints[1] = *(Vec *) c1;
+    record.bestFraction = lbl_8029ED5C;
 
     idx = a1->shapeIndex;
     shape = mgr->shapeTable->entries[idx].shape;
@@ -102,9 +68,10 @@ s32 AccumulateSweepAgainstFaceRecordList(void *a, void *b, void *c, void *d, f32
     face = (u16 *) (normal + normalCount);
 
     for (i = 0; i < shape->faceMesh.faceCount; i++) {
-        if (TestSweepVsFacePlaneAndPolygon(record, normal, vertices, face) != 0) {
+        if (TestSweepVsFacePlaneAndPolygon(&record, face, vertices, &normal->x) != 0) {
             found = 1;
-            AccumulateRecordOutput(d, record);
+            AddVec((Vec *) d, &record.srcPoints[1], &record.delta0);
+            record.srcPoints[1] = *(Vec *) d;
         }
 
         {
