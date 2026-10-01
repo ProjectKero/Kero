@@ -33,7 +33,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
     vecB[2] = *(f32 *) (st + 0x20);
 
     hitNode = NULL;
-    if (fn_800B7328(actor, st + 0x8, st + 0x18, st + 0xc, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+    if (fn_800B7328(actor, st + 0x8, st + 0x18, st + 0xc, *(f32 *) (obj + 0x80)) != 0) {
         u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
         switch (kind) {
@@ -72,7 +72,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
                 vecC[1] = *(f32 *) (st + 0x34);
                 vecC[2] = *(f32 *) (st + 0x38);
 
-                if (fn_800B32D0(hitNode, actor, st + 0x30, st + 0x24, *(f32 *) (obj + 0x80), vecC[2], vecC[0]) != 0) {
+                if (fn_800B32D0(hitNode, actor, st + 0x30, st + 0x24, *(f32 *) (obj + 0x80)) != 0) {
                     SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x24), (Vec *) (obj + 0x104));
                 }
             }

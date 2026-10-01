@@ -69,13 +69,11 @@ extern const f32 lbl_8029CB04;
  * fn_800AFFB4.h); 2nd param genuinely unread, filled with 0 at these
  * 2-arg-only call sites. */
 
-/* fn_800B7328/fn_800B32D0: both take 4 pointer args (GPR r3-r6) then 3
- * float args (FPR f1-f3) - confirmed via disasm, the trailing 2 floats
- * are register-resident paired-single results (ps0 lanes) reused
- * directly from a just-computed vector sum, never round-tripped through
- * memory, which is why m2c cannot infer them. fn_800B32D0 additionally
- * takes a leading node pointer (the hit result from a prior
- * fn_800B7328 call) ahead of `self`. */
+/* fn_800B7328/fn_800B32D0: both take 4 pointer args (GPR r3-r6) then one
+ * float, the sweep threshold (f1). Neither reads f2/f3 on entry (each
+ * loads them fresh before first use). fn_800B32D0 additionally takes a
+ * leading node pointer (the hit result from a prior fn_800B7328 call)
+ * ahead of `self`. */
 
 #include "game/InitRumbleChannelPattern.h"
 
@@ -512,7 +510,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
 
-        if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+        if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
             u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
             switch (kind) {
@@ -548,7 +546,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     Vec vecC;
 
                     AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x) != 0) {
+                    if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80)) != 0) {
                         SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
                     }
                 }

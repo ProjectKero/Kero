@@ -87,7 +87,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 89.7% (fuzzy)
+ * @note Match: 92.0% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -246,17 +246,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
             kind = fn_8001267C(arg0, arg1, 4, &pos, &hitOut);
             if (kind == 2 || kind == 3) {
-                s32 fireMarker = 1;
-
-                if (kind == 2 && !(*(u32 *) (*(u8 **) (obj + 0x118) + 0x26) & 2)) {
-                    s32 courseState = (*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29C);
-                    fireMarker = !((courseState != 0xA) && (hitOut != NULL) && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000));
-                }
-
-                if (fireMarker) {
-                    fn_800224DC(arg0, 0x11);
-                } else {
+                if (kind == 2 && !(*(u8 *) (*(u8 **) (obj + 0x118) + 0x26) & 2) && (((*(u32 *) ((u8 *) g_levelData + 4) & 0x08000000) ? -1 : *(s32 *) ((u8 *) g_levelData + 0x29C)) != 0xA) && hitOut != NULL && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000)) {
                     fn_800224DC(arg0, 0x12);
+                } else {
+                    fn_800224DC(arg0, 0x11);
                 }
 
                 NormalizeVec3Into(self + 0x5c, obj + 0xf8);
@@ -356,15 +349,16 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
     case 33: {
         f32 wB, wA;
+        Vec moved;
 
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
         wB = *(f32 *) (obj + 0xa8);
         wA = *(f32 *) (obj + 0xa4);
 
-        *(f32 *) (self + 0x38) = *(f32 *) (self + 0x38) + *(f32 *) (self + 0x50) * wB + *(f32 *) (self + 0x5c) * wA;
-        *(f32 *) (self + 0x3c) = *(f32 *) (self + 0x3c) + *(f32 *) (self + 0x54) * wB + *(f32 *) (self + 0x60) * wA;
-        *(f32 *) (self + 0x40) = *(f32 *) (self + 0x40) + *(f32 *) (self + 0x58) * wB + *(f32 *) (self + 0x64) * wA;
+        ScaleAddVec(&moved, (Vec *) (self + 0x50), wB, (Vec *) (self + 0x38));
+        ScaleAddVec(&moved, (Vec *) (self + 0x5c), wA, &moved);
+        *(Vec *) (self + 0x38) = moved;
 
         if (*(u32 *) (obj + 0) & 0x80000000U) {
             fn_800224DC(arg0, *(u8 *) (obj + 0x7b));
@@ -383,7 +377,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             vecB[1] = *(f32 *) (st + 0x20);
             vecB[2] = *(f32 *) (st + 0x24);
 
-            if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+            if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
                 u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
                 switch (kind) {
@@ -422,7 +416,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         vecC[0] = *(f32 *) (st2 + 0x1c);
                         vecC[1] = *(f32 *) (st2 + 0x20);
                         vecC[2] = *(f32 *) (st2 + 0x24);
-                        if (fn_800B32D0(hitNode, arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80), vecC[2], vecC[0]) != 0) {
+                        if (fn_800B32D0(hitNode, arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80)) != 0) {
                             SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
                         }
                     }

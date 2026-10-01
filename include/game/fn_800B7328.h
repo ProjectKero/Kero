@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold, f32 z, f32 x);
+s32 fn_800B7328(void *self, void *outA, void *outB, void *outC, f32 threshold);
 
 #endif

@@ -571,7 +571,7 @@ tail:
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
 
-        if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+        if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
             u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
             switch (kind) {
@@ -852,7 +852,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         vecB[1] = *(f32 *) (st + 0x20);
         vecB[2] = *(f32 *) (st + 0x24);
 
-        if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+        if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
             u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
             switch (kind) {
@@ -887,7 +887,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
                 {
                     Vec vecC;
                     AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x) != 0) {
+                    if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80)) != 0) {
                         SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
                     }
                 }
@@ -1096,7 +1096,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st2 + 0x20);
                 vecB[2] = *(f32 *) (st2 + 0x24);
 
-                if (fn_800B7328(arg0, st2 + 0x8, st2 + 0x1c, st2 + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+                if (fn_800B7328(arg0, st2 + 0x8, st2 + 0x1c, st2 + 0x10, *(f32 *) (obj + 0x80)) != 0) {
                     u8 kind = *(u8 *) ((u8 *) *(void **) (st2 + 0x8) + 0x16);
 
                     switch (kind) {
@@ -1131,7 +1131,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                         {
                             Vec vecC;
                             AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                            if (fn_800B32D0(hitNode, arg0, &vecC, st2 + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x) != 0) {
+                            if (fn_800B32D0(hitNode, arg0, &vecC, st2 + 0x28, *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x28), (Vec *) (obj + 0x104));
                             }
                         }
@@ -1526,7 +1526,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
 
-                if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+                if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
                     u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
 
                     switch (kind) {
@@ -1561,7 +1561,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         {
                             Vec vecC;
                             AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                            if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x) != 0) {
+                            if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
                             }
                         }

@@ -304,7 +304,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
 
-                if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+                if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
                         fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
@@ -340,7 +340,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 vecB[1] = *(f32 *) (st + 0x20);
                 vecB[2] = *(f32 *) (st + 0x24);
 
-                if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+                if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
                         s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
@@ -392,7 +392,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         vecC[0] = *(f32 *) (st2 + 0x1c);
                         vecC[1] = *(f32 *) (st2 + 0x20);
                         vecC[2] = *(f32 *) (st2 + 0x24);
-                        if (fn_800B32D0(*(void **) (obj + 4), arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80), vecC[2], vecC[0]) != 0) {
+                        if (fn_800B32D0(*(void **) (obj + 4), arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80)) != 0) {
                             SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
                         }
                     }
@@ -433,7 +433,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             vecB[1] = *(f32 *) (st + 0x20);
             vecB[2] = *(f32 *) (st + 0x24);
 
-            if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+            if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
                 u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                 s32 skip = 0;
                 if (hkind == 12) {
@@ -555,7 +555,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     vecB[1] = *(f32 *) (st + 0x20);
                     vecB[2] = *(f32 *) (st + 0x24);
 
-                    if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
+                    if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80)) != 0) {
                         u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                         if (hkind == 12) {
                             s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
@@ -589,7 +589,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                             vecC[0] = *(f32 *) (st2 + 0x1c);
                             vecC[1] = *(f32 *) (st2 + 0x20);
                             vecC[2] = *(f32 *) (st2 + 0x24);
-                            if (fn_800B32D0(hitNode, arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80), vecC[2], vecC[0]) != 0) {
+                            if (fn_800B32D0(hitNode, arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
                             }
                         }

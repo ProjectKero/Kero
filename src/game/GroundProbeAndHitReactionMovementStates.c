@@ -459,7 +459,7 @@ collision_tail:
             AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
             AddVec(&sp1CVec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-            if (fn_800B7328(arg0, &sp8Vec, &sp1CVec, &sp8Vec, *(f32 *) (obj + 0x80), sp1CVec.z, sp1CVec.x) != 0) {
+            if (fn_800B7328(arg0, &sp8Vec, &sp1CVec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                 void *hit = *(void **) &sp8Vec;
                 u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -500,7 +500,7 @@ collision_tail:
                         AddVec(&sp24Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         AddVec(&sp30Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                        if (fn_800B32D0(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80), sp30Vec.z, sp30Vec.x) != 0) {
+                        if (fn_800B32D0(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80)) != 0) {
                             SubVec((Vec *) (self + 0x38), &sp24Vec, (Vec *) (obj + 0x104));
                         }
                     }
@@ -630,7 +630,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                     AddVec(&sp18Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                    if (fn_800B7328(arg0, &sp8Vec, &sp18Vec, &sp8Vec, *(f32 *) (obj + 0x80), sp18Vec.z, sp18Vec.x) != 0) {
+                    if (fn_800B7328(arg0, &sp8Vec, &sp18Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                         void *hit = *(void **) &sp8Vec;
                         u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -1057,7 +1057,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                 AddVec(&sp40Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 AddVec(&spCVec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                if (fn_800B7328(arg0, &spCVec, &spCVec, &sp40Vec, *(f32 *) (obj + 0x80), spCVec.z, spCVec.x) != 0) {
+                if (fn_800B7328(arg0, &spCVec, &spCVec, &sp40Vec, *(f32 *) (obj + 0x80)) != 0) {
                     void *hit = *(void **) &spCVec;
                     u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
@@ -1098,7 +1098,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 
                             AddVec(&sp64Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                             AddVec(&sp58Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
-                            if (fn_800B32D0(hitNode, arg0, &sp58Vec, &sp64Vec, *(f32 *) (obj + 0x80), sp58Vec.z, sp58Vec.x) != 0) {
+                            if (fn_800B32D0(hitNode, arg0, &sp58Vec, &sp64Vec, *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), &sp64Vec, (Vec *) (obj + 0x104));
                             }
                         }
@@ -1481,7 +1481,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 AddVec(&sp8Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                 AddVec(&sp48Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                if (fn_800B7328(arg0, &sp8Vec, &sp48Vec, &sp8Vec, *(f32 *) (obj + 0x80), sp48Vec.z, sp48Vec.x) != 0) {
+                if (fn_800B7328(arg0, &sp8Vec, &sp48Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
                     void *hit = *(void **) &sp8Vec;
                     u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
