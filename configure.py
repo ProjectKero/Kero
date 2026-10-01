@@ -922,8 +922,8 @@ config.libs = [
             Object(NonMatching, "game/fn_80066F40.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
             Object(Matching, "game/fn_80067514.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x158, 2 functions). fn_80067514: finds the first empty slot in an 11-slot registry and stores a value. fn_800675CC: spawns a new actor at an owner-relative offset, snaps the owner to ground height. See file's own doc comments.
             Object(Matching, "game/CompareAndTriggerHeight.c"),
+            Object(NonMatching, "game/OrbitRing.c"),
             Object(NonMatching, "game/fn_80069084.c"),  # fn_80069084 (0x80069084, size 0x3C): if g_levelData->0x2A4 is NULL, returns 0. Otherwise copies a's own +0/+4/+8 into its own +0x68 sub-object's +0x88/+0x8c/+0x90, stores a pooled float constant, returns 0. Was previously unclaimed, sole real caller (0x80010948) itself still fully unclaimed.
-            Object(Matching, "game/SetFiveFloatGlobalFields.c"),
             Object(Matching, "game/SetCurrentActorContext.c"),
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
             Object(NonMatching, "game/AppendSquaredValueCluster_800748C0.c"),  # fn_800748C0/fn_800748F0/fn_80074920 (0x800748C0-0x8007494C): first-time decompile of a previously fully-unclaimed gap. fn_800748C0 appends into a 2-array record (lbl_80263DC8); fn_800748F0/fn_80074920 are 2 alternate "append b^2" categories in lbl_80263DEC, selected by a caller-side mode switch. fn_80074920 TRUE 100%; fn_800748C0/fn_800748F0 NonMatching, both pure register/addressing-mode ties - see file's own top comment.

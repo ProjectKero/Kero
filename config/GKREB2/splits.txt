@@ -1162,8 +1162,8 @@ game/fn_80067514.c:
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
-game/SetFiveFloatGlobalFields.c:
-	.text       start:0x80068DA4 end:0x80068DC0
+game/OrbitRing.c:
+	.text       start:0x80068A20 end:0x80069084
 
 game/fn_80069084.c:
 	.text       start:0x80069084 end:0x800690C0
