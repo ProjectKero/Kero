@@ -48,7 +48,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 88.56% (fuzzy)
+ * @note Match: 88.74% (fuzzy)
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
@@ -338,8 +338,8 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             void *markerRec = M2C_FIELD(anim, void **, 0x110);
             void *slot48 = M2C_FIELD(temp_r30, void **, 0x48);
             void *dst2;
-            f32 dirBuf[4];
-            f32 xzBuf[4];
+            Vec dirBuf;
+            Vec xzBuf;
             f32 dirNorm;
 
             M2C_FIELD(arg1, s32 *, 0x10) = (s32) (M2C_FIELD(arg1, s32 *, 0x10) & 0xFFFFFFFB);
@@ -349,54 +349,20 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
              * fields into a local buffer, hand-transcribed via
              * paired-single ps_sub (m2c cannot decode it), then
              * normalize the first 3 floats in place via NormalizeVec3. */
-            {
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = (f32 *) ((u8 *) temp_r30 + 0x54);
-                register f32 *pB = (f32 *) ((u8 *) slot48 + 0x38);
-                register f32 *pDst = dirBuf;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 0, 0
-                    psq_l    ps_b0, 0(pB), 0, 0
-                    psq_l    ps_a1, 8(pA), 1, 0
-                    psq_l    ps_b1, 8(pB), 1, 0
-                    ps_sub   ps_a0, ps_a0, ps_b0
-                    ps_sub   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 1, 0
-                }
-#endif // clang-format on
-            }
-            NormalizeVec3(dirBuf);
-            dirNorm = dirBuf[0];
+            SubVec(&dirBuf, (Vec *) ((u8 *) temp_r30 + 0x54), (Vec *) ((u8 *) slot48 + 0x38));
+            NormalizeVec3(&dirBuf.x);
+            dirNorm = dirBuf.x;
             M2C_FIELD(markerRec, f32 *, 0x24) = dirNorm;
             M2C_FIELD(markerRec, f32 *, 0x28) = (f32) lbl_8029D504;
-            M2C_FIELD(markerRec, f32 *, 0x2C) = dirBuf[2];
-            BuildBasisFromDirection((u8 *) markerRec + 0x24, xzBuf);
-            fn_80042794((u8 *) slot1C + 0x44, xzBuf);
+            M2C_FIELD(markerRec, f32 *, 0x2C) = dirBuf.z;
+            BuildBasisFromDirection((u8 *) markerRec + 0x24, &xzBuf.x);
+            fn_80042794((u8 *) slot1C + 0x44, &xzBuf.x);
 
             /* Same delta pattern feeding ComputeXZDistance instead of
              * NormalizeVec3. */
+            SubVecXZ(&xzBuf, (Vec *) ((u8 *) temp_r30 + 0x54), (Vec *) ((u8 *) slot48 + 0x38));
             {
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = (f32 *) ((u8 *) temp_r30 + 0x54);
-                register f32 *pB = (f32 *) ((u8 *) slot48 + 0x38);
-                register f32 *pDst = xzBuf;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 1, 0
-                    psq_l    ps_b0, 0(pB), 1, 0
-                    psq_l    ps_a1, 8(pA), 1, 0
-                    psq_l    ps_b1, 8(pB), 1, 0
-                    ps_sub   ps_a0, ps_a0, ps_b0
-                    ps_sub   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 1, 0
-                }
-#endif // clang-format on
-            }
-            {
-                f32 dist = ComputeXZDistance(xzBuf);
+                f32 dist = ComputeXZDistance(&xzBuf.x);
                 /* Real disasm only sets f2/f3 for this call (no f1
                  * load) - the confirmed 3-float-arg header (see
                  * game/SetupLevelStateTurn.c) means f1 carries a genuinely
