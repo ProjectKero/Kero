@@ -24,6 +24,7 @@
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/fn_800128F8.h"
+#include "game/AdvanceTrackCursor.h"
 #include "game/GroundHeightAbove.h"
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
@@ -1308,7 +1309,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 89.89% (fuzzy)
+ * @note Match: 90.97% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -1409,40 +1410,12 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
     case 5:
     case 23:
         if (*(u32 *) (obj + 0xB8) >= 0xE9U) {
-            u8 *track = *(u8 **) (obj + 0x110);
-            u8 *trackDesc = *(u8 **) (track + 0x78);
-            u16 cursor = *(u16 *) (track + 0x7E);
-            s32 count = *(s32 *) (trackDesc + 8);
-            u8 *nodeArr = *(u8 **) (trackDesc + 0x14);
-            u8 *node;
+            s32 atEnd;
+            u8 *node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+            Vec nodePos = *(Vec *) node;
             void *hitNode = NULL;
 
-            if ((s32) cursor >= count) {
-                node = nodeArr + (count - 1) * 0xC;
-            } else {
-                *(u16 *) (track + 0x7E) = (u16) (cursor + 8);
-                node = nodeArr + cursor * 0xC;
-
-                if (*(s32 *) (obj + 0) & 4) {
-                    if (*(f32 *) (node + 4) == *(f32 *) (self + 0x3C)) {
-                        *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~4) | 1;
-                    }
-                }
-                {
-                    Vec delta;
-                    SubVecXZ(&delta, (Vec *) node, (Vec *) (obj + 0xEC));
-                    if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                        *(s32 *) (obj + 0xF8) = *(s32 *) &delta.x;
-                        *(s32 *) (obj + 0xFC) = *(s32 *) &delta.y;
-                        *(s32 *) (obj + 0x100) = *(s32 *) &delta.z;
-                    }
-                }
-                SubScaleVec((Vec *) (obj + 0xAC), (Vec *) node, (Vec *) (obj + 0xEC), lbl_8029CAE4 / farg0);
-            }
-
-            *(s32 *) (self + 0x38) = *(s32 *) (node + 0);
-            *(f32 *) (self + 0x3C) = *(f32 *) (node + 4);
-            *(s32 *) (self + 0x40) = *(s32 *) (node + 8);
+            *(Vec *) (self + 0x38) = nodePos;
 
             {
                 s32 flags2 = *(s32 *) (obj + 0);
@@ -1461,7 +1434,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(hit, self, node);
+                        s32 r = fn_8003E43C(hit, self, &nodePos);
                         u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
@@ -1469,7 +1442,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit, self, node);
+                        fn_8003E3D4(hit, self, &nodePos);
                         hitNode = hit;
                         break;
                     default:
