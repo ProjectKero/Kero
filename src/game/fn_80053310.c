@@ -26,7 +26,7 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 82.56% (fuzzy)
+ * @note Match: 95.74% (fuzzy)
  *
  * game/fn_800530D8.c's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
@@ -46,33 +46,28 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
  * actor, blends its own position via `fn_800851B8` (same as state 2);
  * otherwise integrates `sub->0x24` and sets a flag bit on `b` once it
  * crosses 0.5. Then, if there IS an attached actor and the scaled
- * launch value is positive: normalizes a direction vector from
- * `g_scene`'s own `+0xf8/+0xfc/+0x100` into `b`'s own extraData
- * `+0x110` sub-object (`NormalizeVec3`), derives a launch angle from
- * its own resulting `+0xc` component (clamped to a `-1.309` floor,
- * or a fixed `-1.047` fallback near zero), computes a projectile
- * speed (`CalcProjectileSpeed`) both from that angle and a second,
+ * launch value is positive: copies the attached actor's own extraData
+ * direction (`+0xf8`) into its `+0x110` sub-object's `+0x24` and
+ * normalizes it, takes the sub-object's `+0xc` component as a launch angle
+ * (when it is not below ~0 the angle becomes a fixed -1.047 and a
+ * projectile speed is computed from it and discarded; otherwise it is
+ * clamped to a -1.309 floor), computes a projectile speed
+ * (`CalcProjectileSpeed`) from the angle and a second,
  * always-computed `g_levelData->0x468`-scaled variant, takes the
- * larger of the two (retail computes the angle-based one twice - once
- * inside the near-zero fallback branch, discarded, and once more
- * unconditionally - reproduced literally, not simplified), forwards
- * both to `fn_80022108`, clears the attached-actor field, plays SFX
- * 0x107, and dispatches event 4 or 5 depending on `sub->0x2c`'s own
- * near/far flags (gated on `b->0x10` bit 0x800000) before clearing
- * those flags.
+ * larger of the two (retail computes the angle-based one twice, reproduced
+ * literally), forwards it and the angle to `fn_80022108`, clears the
+ * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
+ * depending on `sub->0x2c`'s own near/far flags (gated on `b->0x10` bit
+ * 0x800000) before clearing those flags.
  *
- * First-time decompile of a previously fully-unclaimed gap; real
- * struct/field names beyond the confirmed Actor/Scene fields are
- * unconfirmed - kept as raw offsets, same bar as this cluster's other
- * first cuts. NonMatching, honest first cut: control flow/callees/
- * constants confirmed against disasm, exact register/branch shape
- * not chased given the function's size.
+ * NonMatching: float register allocation around the sqrt/CosPoly part.
  */
 s32 fn_80053310(void *a, Actor *b, void *sub_) {
     u8 *sub = (u8 *) sub_;
-    f32 delta = *(f32 *) ((u8 *) a + 0x4);
-    f32 phase = (*(f32 *) (sub + 0x20) += delta);
-    f32 remaining = lbl_8029D998 - phase;
+    f32 remaining;
+
+    *(f32 *) (sub + 0x20) += *(f32 *) ((u8 *) a + 0x4);
+    remaining = lbl_8029D998 - *(f32 *) (sub + 0x20);
 
     if (remaining < lbl_8029D994) {
         *(f32 *) (sub + 0x20) = lbl_8029D994;
@@ -85,42 +80,42 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
     }
 
     {
+        f32 halfRemaining = remaining * lbl_8029D9B0;
         f32 ratio = lbl_8029D9A0 / *(f32 *) (sub + 0x3c);
         f32 sqrtRatio = FastSqrt(ratio);
         f32 cosVal = CosPoly(*(f32 *) (sub + 0x3c) * sqrtRatio);
-        f32 scaled = *(f32 *) (sub + 0x30) * cosVal * (remaining * lbl_8029D9B0);
+        f32 scaled = *(f32 *) (sub + 0x30) * cosVal * halfRemaining;
         void *tableEntry = g_scene->shapeTable->entries[b->param2].shape;
-        Actor *attached = *(Actor **) (sub + 0x1c);
+        Actor *attached;
 
         fn_800851E0(sub, tableEntry, *(u16 *) (sub + 0x54), scaled);
 
+        attached = *(Actor **) (sub + 0x1c);
         if (attached != NULL) {
-            f32 blended = fn_800851B8(b, *(s16 *) (sub + 0x54));
+            f32 blended = fn_800851B8(b, *(u16 *) (sub + 0x54));
 
             blended = b->scale.y * blended + b->pos.y;
             attached->pos.y = blended;
-            *(f32 *) (sub + 0x4c) = blended;
+            *(f32 *) (sub + 0x4c) = attached->pos.y;
         } else if (!(*(u32 *) ((u8 *) b + 0x10) & 4)) {
-            f32 t = (*(f32 *) (sub + 0x24) += delta);
-
-            if (t >= lbl_8029D9B0) {
+            *(f32 *) (sub + 0x24) += *(f32 *) ((u8 *) a + 0x4);
+            if (*(f32 *) (sub + 0x24) >= lbl_8029D9B0) {
                 *(u32 *) ((u8 *) b + 0x10) |= 4;
             }
         }
 
         if (attached != NULL && scaled > lbl_8029D994) {
-            void *ctx = *(void **) ((u8 *) b->extraData + 0x110);
+            u8 *attachedExtra = (u8 *) attached->extraData;
+            void *ctx = *(void **) (attachedExtra + 0x110);
             f32 angle;
             f32 speed1, speed2;
 
             *(f32 *) ((u8 *) ctx + 0x8c) = lbl_8029D994;
-            *(s32 *) ((u8 *) ctx + 0x24) = *(s32 *) ((u8 *) g_scene + 0xf8);
-            *(s32 *) ((u8 *) ctx + 0x28) = *(s32 *) ((u8 *) g_scene + 0xfc);
-            *(s32 *) ((u8 *) ctx + 0x2c) = *(s32 *) ((u8 *) g_scene + 0x100);
-            NormalizeVec3(ctx);
+            *(Vec *) ((u8 *) ctx + 0x24) = *(Vec *) (attachedExtra + 0xf8);
+            NormalizeVec3((u8 *) ctx + 0x24);
 
             angle = *(f32 *) ((u8 *) ctx + 0xc);
-            if (angle < lbl_8029D9B4) {
+            if (angle >= lbl_8029D9B4) {
                 angle = lbl_8029D9B8;
                 speed1 = CalcProjectileSpeed(lbl_8029D998 * *(f32 *) (sub + 0x28), angle, *(f32 *) (sub + 0x3c));
             } else if (angle < lbl_8029D9BC) {
@@ -129,11 +124,11 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
 
             speed2 = *(f32 *) (sub + 0x44) * *(f32 *) ((u8 *) g_levelData + 0x468);
             speed1 = CalcProjectileSpeed(lbl_8029D998 * *(f32 *) (sub + 0x28), angle, *(f32 *) (sub + 0x3c));
-            if (speed2 >= speed1) {
-                speed1 = speed2;
+            if (speed2 < speed1) {
+                speed2 = speed1;
             }
 
-            fn_80022108((Actor *) attached, 0, speed1, angle);
+            fn_80022108((Actor *) attached, 0, speed2, angle);
             *(void **) (sub + 0x1c) = NULL;
             PlaySfxAtPositionB(0x107, &b->pos.x, lbl_8029D9C0);
 
