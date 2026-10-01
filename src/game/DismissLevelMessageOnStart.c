@@ -61,7 +61,6 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     PlayerRecord *player = (PlayerRecord *) (ctx + ctx[0xE] * 0xA0);
     s8 activeSlot = player->padSlotIndex;
-    u8 state;
 
     if (activeSlot == -1) {
         return 0;
@@ -71,8 +70,7 @@ s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
         g_resetButtonPressed = TRUE;
         return 0;
     }
-    state = ctx[0];
-    if (state == 9 || state == 0xA || state == 5 || state == 7 || state == 8) {
+    if (ctx[0] == 9 || ctx[0] == 0xA || ctx[0] == 5 || ctx[0] == 7 || ctx[0] == 8) {
         return 0;
     }
     return ctx[0x8618];

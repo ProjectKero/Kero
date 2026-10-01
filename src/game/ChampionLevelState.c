@@ -658,7 +658,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 83.43% (fuzzy)
+ * @note Match: 84.22% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -845,9 +845,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                 skipDispatch = FALSE;
                 g_resetButtonPressed = TRUE;
             } else {
-                u8 state = ctx[0];
-
-                if (state == 9 || state == 0xA || state == 5 || state == 7 || state == 8) {
+                if (ctx[0] == 9 || ctx[0] == 0xA || ctx[0] == 5 || ctx[0] == 7 || ctx[0] == 8) {
                     skipDispatch = TRUE;
                 } else {
                     skipDispatch = FALSE;
