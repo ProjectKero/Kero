@@ -6,6 +6,7 @@
 #include "game/fn_8001C3B8.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
+#include "game/fabsf.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -117,7 +118,7 @@ extern const f32 lbl_8029CB80;
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 81.17% (fuzzy)
+ * @note Match: 89.41% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -198,11 +199,9 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
     switch (*(s32 *) (obj + 0xbc)) {
     case 15: {
-        MovementKindParams *seg = &lbl_80168EE0[*(u16 *) (obj + 0x78)];
-
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-        if (*(u8 *) (obj + 0x46) == 0 && (u32) *(u32 *) (obj + 0xb8) >= seg->unk10) {
+        if (*(u8 *) (obj + 0x46) == 0 && (u32) *(u32 *) (obj + 0xb8) >= lbl_80168EE0[*(u16 *) (obj + 0x78)].unk10) {
             *(u8 *) (obj + 0x46) = 1;
             *(u8 *) (obj + 0x47) = 3;
         }
@@ -248,7 +247,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             fn_80050470(&mid.x);
         }
 
-        if ((u32) *(u32 *) (obj + 0xb8) >= seg->unk12) {
+        if ((u32) *(u32 *) (obj + 0xb8) >= lbl_80168EE0[*(u16 *) (obj + 0x78)].unk12) {
             f32 dur;
 
             if (*(u32 *) (obj + 0) & 0x1000) {
@@ -265,7 +264,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 *marker = *(u8 **) (obj + 0x110);
 
                 *(f32 *) (marker + 0xc) = dur;
-                *(f32 *) (marker + 0) = CalcProjectileSpeed(lbl_8029CAFC * seg->unk04, dur, *(f32 *) (obj + 0x18));
+                *(f32 *) (marker + 0) = CalcProjectileSpeed(lbl_8029CAFC * lbl_80168EE0[*(u16 *) (obj + 0x78)].unk04, dur, *(f32 *) (obj + 0x18));
                 *(Vec *) (marker + 0x24) = *(Vec *) (obj + 0xf8);
                 *(Vec *) (marker + 0x18) = *(Vec *) (self + 0x38);
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
@@ -313,29 +312,28 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
         } else {
             Vec delta;
+            f32 stepB = *(f32 *) (obj + 0xA8);
 
-            /* Position blend toward obj->0xF8.../0x100 scaled by farg0,
-             * mirrored if the swing state's own dot test fails -
-             * control flow matches UpdateCorridorFollowMovementState's own corridor-advance
-             * shape (out of independent scope here). */
-            AddVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xf8));
+            ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x50), stepB, (Vec *) (self + 0x38));
+            if (fabsf(*(f32 *) (obj + 0xA4)) > lbl_8029CB08) {
+                f32 stepA = *(f32 *) (obj + 0xA4);
+
+                ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x5c), stepA, (Vec *) (self + 0x38));
+            }
+            SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
             if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
-                if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
+                if (DotVec(&delta, (Vec *) (self + 0x5c)) < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
                     *(f32 *) (obj + 0xF8) = -delta.x;
                     *(f32 *) (obj + 0xFC) = -delta.y;
                     *(f32 *) (obj + 0x100) = -delta.z;
                 } else {
-                    *(f32 *) (obj + 0xF8) = delta.x;
-                    *(f32 *) (obj + 0xFC) = delta.y;
-                    *(f32 *) (obj + 0x100) = delta.z;
+                    *(Vec *) (obj + 0xF8) = delta;
                 }
             }
         }
 
         if (!(*(u32 *) (obj + 0) & 8)) {
             f32 fallbackY;
-            f32 pos[3];
             GroundProbe probe;
             s32 band;
             f32 candidate;
@@ -345,11 +343,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 fallbackY = lbl_8029CAE0;
             }
 
-            pos[0] = *(f32 *) (self + 0x38);
-            pos[1] = *(f32 *) (self + 0x3c);
-            pos[2] = *(f32 *) (self + 0x40);
-
-            probe.pos = *(Vec *) pos;
+            probe.pos = *(Vec *) (self + 0x38);
             band = fn_800AFFB4(&probe);
             haveCandidate = 0;
             candidate = 0.0f;
@@ -398,7 +392,6 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (!(*(u32 *) (obj + 0) & 8)) {
             f32 fallbackY;
-            f32 pos[3];
             GroundProbe probe;
             s32 band;
             f32 candidate;
@@ -408,11 +401,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 fallbackY = lbl_8029CAE0;
             }
 
-            pos[0] = *(f32 *) (self + 0x38);
-            pos[1] = *(f32 *) (self + 0x3c);
-            pos[2] = *(f32 *) (self + 0x40);
-
-            probe.pos = *(Vec *) pos;
+            probe.pos = *(Vec *) (self + 0x38);
             band = fn_800AFFB4(&probe);
             haveCandidate = 0;
             candidate = 0.0f;
@@ -450,7 +439,6 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
 
         {
             f32 fallbackY;
-            f32 pos[3];
             GroundProbe probe;
             s32 band;
             f32 candidate;
@@ -460,11 +448,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 fallbackY = lbl_8029CAE0;
             }
 
-            pos[0] = *(f32 *) (self + 0x38);
-            pos[1] = *(f32 *) (self + 0x3c);
-            pos[2] = *(f32 *) (self + 0x40);
-
-            probe.pos = *(Vec *) pos;
+            probe.pos = *(Vec *) (self + 0x38);
             band = fn_800AFFB4(&probe);
             haveCandidate = 0;
             candidate = 0.0f;
@@ -503,14 +487,23 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
     ground_check:
         if (atEnd) {
             u8 *hit = *(u8 **) (obj + 8);
+            s32 seatKind;
 
             if (hit == NULL) {
                 hit = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                 if (hit != NULL) {
                     SeatActorOnGroundNode((Actor *) arg0, (Vec *) hit);
+                    seatKind = 1;
+                } else {
+                    seatKind = 0;
                 }
             } else {
                 SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
+                seatKind = 2;
+            }
+
+            if (seatKind == 1) {
+                *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             }
 
             {
@@ -643,7 +636,7 @@ tail:
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB2, 0);
             ComputeNormalizedDelta(&vecA, &vecB2, &delta2);
 
-            TrackSegmentDirection(obj, &delta2);
+            SubVec(&delta2, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
                 Vec axis;
                 f32 angle;
