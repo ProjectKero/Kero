@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PsVec.h"
 #include "game/CollisionNode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/TransformPoints.h"
@@ -179,24 +180,8 @@ s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
 
         ComputeTriangleNormal(normal, pv0, pv1, pv2);
 
-        {
-            register f32 ps_0, ps_1, ps_2, ps_3;
-            register f32 *pNormal = normal;
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                psq_l    ps_3, 0(pv0), 0, 0
-                psq_l    ps_0, 0(pNormal), 0, 0
-                psq_l    ps_1, 8(pv0), 1, 0
-                ps_mul   ps_3, ps_3, ps_0
-                psq_l    ps_0, 8(pNormal), 1, 0
-                lfs      ps_2, 4(pNormal)
-                PS_DOT_MADD_SUM0(ps_3, ps_1, ps_3, ps_1, ps_0)
-                fneg     ps_3, ps_3
-            }
-#endif // clang-format on
-            d = ps_3;
-            normalY = ps_2;
-        }
+        d = -DotVec((Vec *) pv0, (Vec *) normal);
+        normalY = normal[1];
 
         boxHeight = a1->extentMax.y - a1->extentMin.y;
         guard = normalY * boxHeight;
