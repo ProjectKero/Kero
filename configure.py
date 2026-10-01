@@ -1466,6 +1466,7 @@ config.libs = [
             Object(Matching, "game/WeightedRollTable.c"),
             Object(Matching, "game/VsSetupState.c"),
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
+            Object(NonMatching, "game/DrawJpTitleState.c"),  # DrawJpTitleState (0x80081D94, size 0x41C): draws the JP title screen (main menu or options menu). First decompile.
             Object(Matching, "game/JpTitlePhases.c"),  # fn_800821B0/fn_80082474/fn_80082584/fn_80082730/fn_80082840 (0x800821B0-0x80082AB4): the JP title screen's five phase handlers (options menu, the two fade-outs, the movie, the main menu). First decompile.
             Object(NonMatching, "game/UpdateJpTitleState.c"),
             Object(Matching, "game/ExitJpTitleState.c"),

@@ -1422,6 +1422,9 @@ game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
+game/DrawJpTitleState.c:
+	.text       start:0x80081D94 end:0x800821B0
+
 game/JpTitlePhases.c:
 	.text       start:0x800821B0 end:0x80082AB4
 

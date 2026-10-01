@@ -32,16 +32,16 @@
  * via Z_Free if non-NULL; clears the state pointer.
  */
 void ExitJpTitleState(void) {
-    if (*(void **) ((u8 *) g_jpTitleState + 0x10) != NULL) {
-        ToggleRecordFlagAndTeardown(*(void **) ((u8 *) g_jpTitleState + 0x10));
-        *(void **) ((u8 *) g_jpTitleState + 0x10) = NULL;
+    if (g_jpTitleState->widget != NULL) {
+        ToggleRecordFlagAndTeardown(g_jpTitleState->widget);
+        g_jpTitleState->widget = NULL;
     }
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
-    if (*(void **) ((u8 *) g_jpTitleState + 0x34) != NULL) {
-        Z_Free(*(void **) ((u8 *) g_jpTitleState + 0x34));
-        *(void **) ((u8 *) g_jpTitleState + 0x34) = NULL;
+    if (g_jpTitleState->asset != NULL) {
+        Z_Free(g_jpTitleState->asset);
+        g_jpTitleState->asset = NULL;
     }
     if (g_jpTitleState != NULL) {
         Z_Free(g_jpTitleState);

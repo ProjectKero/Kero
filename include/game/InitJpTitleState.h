@@ -2,11 +2,12 @@
 #define GAME_INITJPTITLESTATE
 
 #include <dolphin/types.h>
+#include "game/JpTitleState.h"
 
 void InitJpTitleState(void);
 
 /* The JP title state, allocated by InitJpTitleState and freed by
  * ExitJpTitleState; NULL otherwise. */
-extern void *g_jpTitleState;
+extern JpTitleState *g_jpTitleState;
 
 #endif

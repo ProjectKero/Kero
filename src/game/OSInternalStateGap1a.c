@@ -3,6 +3,7 @@
 #include <dolphin/os.h>
 #include "game/GameSettings.h"
 #include "game/SoundTestState.h"
+#include "game/JpTitleState.h"
 #include "game/MainLoop.h"
 #include "game/PicwickState.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
@@ -97,7 +98,7 @@ s32 g_pickedIndex[2];
 s32 lbl_8029C114;
 s32 lbl_8029C110;
 u8 lbl_8029C10C[0x4];
-void *g_jpTitleState;
+JpTitleState *g_jpTitleState;
 u8 lbl_8029C104[0x4];
 void *g_vsSetupState;
 u8 lbl_8029C0FC[0x4];

@@ -2,6 +2,7 @@
 #include "main.h"
 #include "game/InitJpTitleState.h"
 #include "game/UpdateJpTitleState.h"
+#include "game/DrawJpTitleState.h"
 #include "game/GameSystem.h"
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
@@ -15,7 +16,6 @@
 #include "game/MathConstants.h"
 typedef s32 (*JpTitlePhaseFunc)(void *ctx, PadSlot *pad, f32 dt);
 extern JpTitlePhaseFunc lbl_8016D680[6]; /* real sub-state dispatch table, indexed by the state blob's own +0 byte */
-extern void fn_80081D94(void *ctx); /* still-undecompiled */
 
 /**
  * @note Address: 0x80082AB4
@@ -45,7 +45,7 @@ extern void fn_80081D94(void *ctx); /* still-undecompiled */
  * After the loop, unless frame updates are globally suspended
  * (g_frameUpdateSuspended): resets text windows/render state, dispatches
  * on the blob's own current state byte (2 or 3: draw the movie at +0x18,
- * if any, with DrawMovieFrame; default: fn_80081D94),
+ * if any, with DrawMovieFrame; default: DrawJpTitleState),
  * unconditionally calls DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords, draws the shared
  * g_screenFadeOverlay/g_fadeState overlays (same dirty-byte-gated
  * DrawScreenFadeOverlay pattern this project's own already-landed
@@ -60,13 +60,13 @@ extern void fn_80081D94(void *ctx); /* still-undecompiled */
  * via its own landed body, 83.73% -> 85.87%).
  *
  * NonMatching: every confirmed-named callee/global/branch matches disasm
- * exactly; fn_80081D94/DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords
+ * exactly; DrawActiveWidgetRecords/DrawActivePadTriggerPopupRecords
  * and the sub-state table's own callee bodies are still opaque externs
  * (same class of gap this project already accepts for adjacent
  * state-machine clusters) - not chased further.
  */
 void UpdateJpTitleState(s32 elapsedFrames) {
-    void *blob = g_jpTitleState;
+    JpTitleState *blob = g_jpTitleState;
     f32 *timer = (f32 *) ((u8 *) blob + 0xc);
     s32 i;
 
@@ -111,7 +111,7 @@ void UpdateJpTitleState(s32 elapsedFrames) {
                 DrawMovieFrame(*(Movie **) ((u8 *) blob + 0x18));
             }
         } else {
-            fn_80081D94(blob);
+            DrawJpTitleState(blob);
         }
 
         DrawActiveWidgetRecords();
