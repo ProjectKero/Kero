@@ -1474,7 +1474,7 @@ s32 fn_80096540(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 86.77% (fuzzy)
+ * @note Match: 89.95% (fuzzy)
  *
  * Real level-state per-turn setup helper for the same "aim/turn"
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling
@@ -1508,6 +1508,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
     void *scene = g_scene;
     void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
     SceneView *varR30;
+    s8 tiltX, tiltY;
 
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
         void *dst2;
@@ -1614,7 +1615,9 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         }
     }
 block_40:
-    if ((varR30 == &((Scene *) scene)->views[0]) && (((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) || ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0))) {
+    tiltX = ((PadSlot *) arg1)->prevSubstickX;
+    tiltY = ((PadSlot *) arg1)->prevSubstickY;
+    if ((varR30 == &((Scene *) scene)->views[0]) && ((tiltX != 0) || (tiltY != 0))) {
         memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
         varR30 = ActivateSceneView(scene, 2);
         fn_800BD73C(varR30, (u8 *) arg0 + 0x300, 0);
@@ -1623,10 +1626,9 @@ block_40:
     }
 
     if ((u8) M2C_FIELD(varR30, u8 *, 0x2F0) == 3) {
-        if (((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) || ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0)) {
-            s8 tilt = M2C_FIELD(arg1, s8 *, 0xD);
-            if (tilt != 0) {
-                M2C_FIELD(varR30, f32 *, 0x374) = (f32) (M2C_FIELD(varR30, f32 *, 0x374) + ((lbl_8029E9E4 * ((f32) tilt * farg0)) / lbl_8029EA0C));
+        if ((tiltX != 0) || (tiltY != 0)) {
+            if (tiltY != 0) {
+                M2C_FIELD(varR30, f32 *, 0x374) = (f32) (M2C_FIELD(varR30, f32 *, 0x374) + ((lbl_8029E9E4 * ((f32) tiltY * farg0)) / lbl_8029EA0C));
                 if (M2C_FIELD(varR30, f32 *, 0x374) > 1.0f) {
                     M2C_FIELD(varR30, f32 *, 0x374) = (f32) 1.0f;
                 }
@@ -1637,74 +1639,14 @@ block_40:
             }
         }
     } else {
-        /* Real Gekko paired-single madds0 tilt-blend, hand-transcribed
-         * from disasm (m2c cannot decode ps_madds0) - each block
-         * blends varR30's own [0x0,0x4]/[0x8,0xC] float pair toward a
-         * different source pair by a scale factor k derived from the
-         * signed D-pad tilt byte, dt, and 3 shared constants. Applied
-         * in program order (both can run, second reads the first's
-         * own output). */
-        if ((s8) M2C_FIELD(arg1, u8 *, 0xD) != 0) {
-            register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register const f32 *pC1 = &lbl_8029E9EC;
-            register const f32 *pC2 = &lbl_8029E9E4;
-            register const f32 *pC3 = &lbl_8029EA0C;
-            register f32 tiltF = (f32) (s8) M2C_FIELD(arg1, s8 *, 0xD);
-            register f32 dt = farg0;
-            register f32 *p18 = (f32 *) ((u8 *) varR30 + 0x18);
-            register f32 *p0 = (f32 *) ((u8 *) varR30 + 0x0);
-            register f32 *p20 = (f32 *) ((u8 *) varR30 + 0x20);
-            register f32 *p8 = (f32 *) ((u8 *) varR30 + 0x8);
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      ps_c1, 0(pC1)
-                lfs      ps_c2, 0(pC2)
-                lfs      ps_c3, 0(pC3)
-                fmuls    ps_k, tiltF, dt
-                fmuls    ps_k, ps_c1, ps_k
-                fmuls    ps_k, ps_c2, ps_k
-                fdivs    ps_k, ps_k, ps_c3
-                psq_l    ps_tmp1, 0(p18), 0, 0
-                psq_l    ps_c1, 0(p0), 0, 0
-                psq_l    ps_tmp2, 0(p20), 1, 0
-                psq_l    ps_c2, 0(p8), 1, 0
-                ps_madds0 ps_tmp1, ps_tmp1, ps_k, ps_c1
-                ps_madds0 ps_tmp2, ps_tmp2, ps_k, ps_c2
-                psq_st   ps_tmp1, 0(p0), 0, 0
-                psq_st   ps_tmp2, 0(p8), 1, 0
-            }
-#endif // clang-format on
+        /* Pan the camera along its up and right axes by the substick tilt. */
+        if (tiltY != 0) {
+            ScaleAddVec(&varR30->camera.eye, &varR30->camera.up, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) tiltY * farg0))) / lbl_8029EA0C,
+                        &varR30->camera.eye);
         }
-        if ((s8) M2C_FIELD(arg1, u8 *, 0xC) != 0) {
-            register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register const f32 *pC1 = &lbl_8029E9EC;
-            register const f32 *pC2 = &lbl_8029E9E4;
-            register const f32 *pC3 = &lbl_8029EA0C;
-            register f32 tiltF = (f32) (s8) M2C_FIELD(arg1, s8 *, 0xC);
-            register f32 dt = farg0;
-            register f32 *pC = (f32 *) ((u8 *) varR30 + 0xC);
-            register f32 *p0 = (f32 *) ((u8 *) varR30 + 0x0);
-            register f32 *p14 = (f32 *) ((u8 *) varR30 + 0x14);
-            register f32 *p8 = (f32 *) ((u8 *) varR30 + 0x8);
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      ps_c1, 0(pC1)
-                lfs      ps_c2, 0(pC2)
-                lfs      ps_c3, 0(pC3)
-                fmuls    ps_k, tiltF, dt
-                fmuls    ps_k, ps_c1, ps_k
-                fmuls    ps_k, ps_c2, ps_k
-                fdivs    ps_k, ps_k, ps_c3
-                psq_l    ps_tmp1, 0(pC), 0, 0
-                psq_l    ps_c1, 0(p0), 0, 0
-                psq_l    ps_tmp2, 0(p14), 1, 0
-                psq_l    ps_c2, 0(p8), 1, 0
-                ps_madds0 ps_tmp1, ps_tmp1, ps_k, ps_c1
-                ps_madds0 ps_tmp2, ps_tmp2, ps_k, ps_c2
-                psq_st   ps_tmp1, 0(p0), 0, 0
-                psq_st   ps_tmp2, 0(p8), 1, 0
-            }
-#endif // clang-format on
+        if (tiltX != 0) {
+            ScaleAddVec(&varR30->camera.eye, &varR30->camera.right, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) tiltX * farg0))) / lbl_8029EA0C,
+                        &varR30->camera.eye);
         }
     }
 
