@@ -2,7 +2,9 @@
 #define _GAME_FN_80074248
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
-s32 fn_80074248(s32 a, s32 b);
+Actor *fn_80074248(Actor *owner, const Vec *pos);
 
 #endif

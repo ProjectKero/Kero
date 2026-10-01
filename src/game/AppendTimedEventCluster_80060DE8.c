@@ -13,7 +13,7 @@
  * @note Address: 0x80060DE8
  * @note Size: 0x38
  */
-void fn_80060DE8(s32 id, f32 value) {
+void fn_80060DE8(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[3];
 
     g_timedEventLogSet.logs[2].ids[n] = id;
@@ -26,7 +26,7 @@ void fn_80060DE8(s32 id, f32 value) {
  * @note Address: 0x80060E20
  * @note Size: 0x38
  */
-void fn_80060E20(s32 id, f32 value) {
+void fn_80060E20(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[2];
 
     g_timedEventLogSet.logs[1].ids[n] = id;
@@ -39,7 +39,7 @@ void fn_80060E20(s32 id, f32 value) {
  * @note Address: 0x80060E58
  * @note Size: 0x38
  */
-void fn_80060E58(s32 id, f32 value) {
+void fn_80060E58(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[1];
 
     g_timedEventLogSet.logs[0].ids[n] = id;
@@ -52,7 +52,7 @@ void fn_80060E58(s32 id, f32 value) {
  * @note Address: 0x80060E90
  * @note Size: 0x38
  */
-void fn_80060E90(s32 id, f32 value) {
+void fn_80060E90(Actor *id, f32 value) {
     int n = g_timedEventLogSet.counts[0];
 
     g_timedEventLogSet.ids0[n] = id;

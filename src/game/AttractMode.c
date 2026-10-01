@@ -393,7 +393,7 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
         CopySceneSlotView(scene, 1, 0);
         obj = ActivateSceneView(scene, 1);
-        target = (void *) g_renderSlotHandleTable[6];
+        target = g_renderSlotHandleTable[6];
 
         if (target != NULL) {
             u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
@@ -593,10 +593,10 @@ void PickAttractModeKinds(void) {
         } while (level[0x2CE] == level[0x2CF]);
     }
 
-    ((Actor *) g_renderSlotHandleTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
+    (g_renderSlotHandleTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
     for (i = 0; i < 3; i++) {
         if (level[0x2CF] != i) {
-            ((Actor *) g_renderSlotHandleTable[i])->flags |= 0x20000000 | 0x40;
+            (g_renderSlotHandleTable[i])->flags |= 0x20000000 | 0x40;
         }
     }
 }
@@ -2477,7 +2477,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
          * the dereferenced form, since it's unconfirmed whether this is a
          * genuine retail quirk or a latent pre-existing bug - flagged
          * honestly for a future pass rather than silently changed. */
-        void *slotRec = (void *) g_renderSlotHandleTable[0x958 / 4];
+        Actor *slotRec = g_renderSlotHandleTable[0x958 / 4];
 
         if (slotRec != NULL) {
             ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
@@ -2834,7 +2834,7 @@ void InitLevelStateAttractMode(void) {
                 u16 v = *(u16 *) ((u8 *) obj + 0x1A);
                 *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
                 if (field2 <= 0x280) {
-                    g_renderSlotHandleTable[(field2 * 4 & 0x3FFFC) / 4] = (s32) obj;
+                    g_renderSlotHandleTable[(field2 * 4 & 0x3FFFC) / 4] = obj;
                 }
             }
 

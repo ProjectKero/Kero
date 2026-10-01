@@ -43,10 +43,10 @@ void PickStrokePlayKinds(void) {
         } while (level[0x2CE] == level[0x2CF]);
     }
 
-    ((Actor *) g_renderSlotHandleTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
+    (g_renderSlotHandleTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
     for (i = 0; i < 3; i++) {
         if (level[0x2CF] != i) {
-            ((Actor *) g_renderSlotHandleTable[i])->flags |= 0x20000000 | 0x40;
+            (g_renderSlotHandleTable[i])->flags |= 0x20000000 | 0x40;
         }
     }
 }

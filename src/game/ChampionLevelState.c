@@ -1016,7 +1016,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             {
-                void *cameraTarget = (void *) g_renderSlotHandleTable[7];
+                void *cameraTarget = g_renderSlotHandleTable[7];
 
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
                     /* savedViewport/billboardViewport are real 6-float rects

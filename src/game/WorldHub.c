@@ -326,7 +326,7 @@ void InitWorldHubState(void) {
     if ((state->models[0] = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
         CollisionNode *node = state->models[0];
 
-        g_renderSlotHandleTable[0x18F] = (s32) node;
+        g_renderSlotHandleTable[0x18F] = (Actor *) node;
         node->pos.x = 0.0f;
         node->pos.y = 0.0f;
         node->pos.z = 0.0f;
@@ -367,7 +367,7 @@ void InitWorldHubState(void) {
             if (tmpl->packedSlot != 0) {
                 node->renderSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
-                    g_renderSlotHandleTable[tmpl->packedSlot - 1] = (s32) node;
+                    g_renderSlotHandleTable[tmpl->packedSlot - 1] = (Actor *) node;
                 }
             }
 
@@ -1102,7 +1102,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
     u8 *conflicts;
 
     g_currentSaveSlot->fuvObjectsShown ^= bit;
-    obj = (Actor *) g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + id];
+    obj = g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + id];
     if (g_currentSaveSlot->fuvObjectsShown & bit) {
         if (id >= 0x1A && id < 0x1D) {
             s32 tex = GetNodePrimitiveTextureId((CollisionNode *) g_renderSlotHandleTable[0x4C], id - 0x1A);
@@ -1120,7 +1120,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
 
             if (slot > 0) {
                 if (id < 0x1A || id >= 0x1D) {
-                    Actor *other = (Actor *) g_renderSlotHandleTable[slot - 1];
+                    Actor *other = g_renderSlotHandleTable[slot - 1];
 
                     if (other != NULL) {
                         other->flags |= FUV_OBJECT_HIDDEN;

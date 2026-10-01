@@ -47,7 +47,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     ShapeRecord *icon;
     s32 i;
 
-    icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[4]);
+    icon = GetRenderSlotIcon(g_renderSlotHandleTable[4]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
@@ -82,14 +82,14 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
     for (i = 0; i <= (s8) state->charPickTurn; i++) {
         u8 character = state->characterCursor[i];
 
-        icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[character / 9 + 9]);
+        icon = GetRenderSlotIcon(g_renderSlotHandleTable[character / 9 + 9]);
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&PORTRAIT_RECTS[0x12 + character], 1, color, slotX[i] - 0x50, 0xA2);
     }
 
-    icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[11]);
+    icon = GetRenderSlotIcon(g_renderSlotHandleTable[11]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
@@ -97,7 +97,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
         DrawColoredQuadOffset(&PORTRAIT_RECTS[0x26 + state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);
     }
 
-    icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[4]);
+    icon = GetRenderSlotIcon(g_renderSlotHandleTable[4]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
@@ -114,7 +114,7 @@ void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
         DrawColoredQuadOffset(&ENTRY_RECTS[0x2D], 1, color, slotX[turn] + 0x2D, 0x15E);
     }
 
-    icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[5]);
+    icon = GetRenderSlotIcon(g_renderSlotHandleTable[5]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);

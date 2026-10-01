@@ -23,7 +23,7 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
 /**
  * @note Address: 0x8006E440
  * @note Size: 0x4BC
- * @note Match: 83.16% (fuzzy)
+ * @note Match: 82.21% (fuzzy)
  *
  * Real 2-argument signature confirmed via its sole real caller,
  * game/ReleaseObjectPoolNodes.c's own `InitObjectPoolNodes`
@@ -148,7 +148,7 @@ void fn_8006E440(void *node, s32 mode) {
 
     for (i = 0; i < 20; i++) {
         u8 *rec = ctx + 0x342c + i * 0x338;
-        s32 handle = g_renderSlotHandleTable[0x12b + i];
+        Actor *handle = g_renderSlotHandleTable[0x12b + i];
         GlyphCell *cellsA = (GlyphCell *) (rec + 0x8);
         GlyphCell *cellsB = (GlyphCell *) (rec + 0x188);
 
@@ -156,7 +156,7 @@ void fn_8006E440(void *node, s32 mode) {
             u8 *h = (u8 *) handle;
             Mtx44 tmp44;
 
-            *(s32 *) rec = handle;
+            *(Actor **) rec = handle;
             Mtx33ToMtx44Alt(tmp44, h + 0x44);
             fn_80140174(tmp44, rec + 0x10);
             Mtx44ToMtx33(tmp44, rec + 0x308);

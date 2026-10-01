@@ -110,7 +110,7 @@ CollisionNode *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count
         if (renderSlot > 0) {
             node->renderSlot = renderSlot;
             if (renderSlot <= 640) {
-                g_renderSlotHandleTable[renderSlot - 1] = (s32) node;
+                g_renderSlotHandleTable[renderSlot - 1] = (Actor *) node;
             }
         }
 

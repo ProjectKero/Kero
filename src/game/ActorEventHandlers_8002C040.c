@@ -242,7 +242,7 @@ typedef struct {
 #include "game/fn_80049E48.h"
 #include "game/fn_80049ED0.h"
 #include "game/fn_8004CF58.h"
-#include "game/fn_8004D254.h"
+#include "game/AppendMotionTrailActor.h"
 #include "game/fn_8004EA90.h"
 #include "game/fn_8004F478.h"
 #include "game/SetActorField0x17AndExtraDataShortField0x56.h"
@@ -1898,12 +1898,12 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
 
     s32 idx1 = stack[-2];
     f32 dead = *(f32 *) &stack[-1];
-    s32 v1 = g_renderSlotHandleTable[idx1 - 1];
+    Actor *v1 = g_renderSlotHandleTable[idx1 - 1];
 
     if (stack[0] == 2) {
         fn_8007D4F0(v1, dead);
     } else if (stack[0] == 3) {
-        s32 v2 = g_renderSlotHandleTable[stack[-3] - 1];
+        Actor *v2 = g_renderSlotHandleTable[stack[-3] - 1];
 
         fn_8007D40C(v2, v1, dead);
     }
@@ -2085,7 +2085,7 @@ void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *s
 
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80078628((Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
+    record->result = (s32) fn_80078628(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -2188,8 +2188,8 @@ void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
 void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800776E8((Actor *) g_renderSlotHandleTable[argStack[-6] - 1], (Actor *) g_renderSlotHandleTable[argStack[-5] - 1], (Actor *) g_renderSlotHandleTable[argStack[-4] - 1],
-                (Actor *) g_renderSlotHandleTable[argStack[-3] - 1], (Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
+    fn_800776E8(g_renderSlotHandleTable[argStack[-6] - 1], g_renderSlotHandleTable[argStack[-5] - 1], g_renderSlotHandleTable[argStack[-4] - 1],
+                g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2257,8 +2257,8 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800798E0((Actor *) g_renderSlotHandleTable[argStack[-4] - 1], (Actor *) g_renderSlotHandleTable[argStack[-3] - 1],
-                                  (Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) fn_800798E0(g_renderSlotHandleTable[argStack[-4] - 1], g_renderSlotHandleTable[argStack[-3] - 1],
+                                  g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2318,7 +2318,7 @@ void OpDispatchActorExtraDataField0x1C(ActorEventRecord *record, void *stack) {
 void OpForwardLookupToSetCurrentActorContext(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetCurrentActorContext((Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
+    SetCurrentActorContext(g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2392,7 +2392,7 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    NotifyActorSoundEvent((Actor *) g_renderSlotHandleTable[stack[-1] - 1]);
+    NotifyActorSoundEvent(g_renderSlotHandleTable[stack[-1] - 1]);
 }
 
 /**
@@ -2550,7 +2550,7 @@ void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_800675CC(g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) fn_800675CC(g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2681,7 +2681,7 @@ void OpForwardThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80060BEC((Actor *) g_renderSlotHandleTable[argStack[-2] - 1], (Actor *) g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) fn_80060BEC(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2838,7 +2838,7 @@ void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     Vec v1, v3, v2;
-    s32 tableVal = g_renderSlotHandleTable[stack[-10] - 1];
+    Actor *actor = g_renderSlotHandleTable[stack[-10] - 1];
 
     v3.x = *(f32 *) &stack[-3];
     v3.y = *(f32 *) &stack[-2];
@@ -2850,7 +2850,7 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
     v1.y = *(f32 *) &stack[-8];
     v1.z = *(f32 *) &stack[-7];
 
-    dest->result = (s32) fn_8006312C((Actor *) tableVal, &v1, &v2, &v3);
+    dest->result = (s32) fn_8006312C(actor, &v1, &v2, &v3);
 }
 
 /**
@@ -2893,7 +2893,7 @@ void OpForwardThreeValuesOneFloat1(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardTableLookupWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorExtraDataDefaults((void *) g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) InitActorExtraDataDefaults(g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -3213,7 +3213,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
 void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    SetActorField0x17AndExtraDataShortField0x56((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2],
+    SetActorField0x17AndExtraDataShortField0x56(g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2],
                                                       *(f32 *) &argStack[-1]);
 }
 
@@ -3264,7 +3264,7 @@ void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
  */
 void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 a = (argStack[-4] >= 0) ? g_renderSlotHandleTable[argStack[-4] - 1] : 0;
+    Actor *a = (argStack[-4] >= 0) ? g_renderSlotHandleTable[argStack[-4] - 1] : 0;
 
     fn_8004F478(a, g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
@@ -3281,7 +3281,7 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
  */
 void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 a = (argStack[-4] >= 0) ? g_renderSlotHandleTable[argStack[-4] - 1] : 0;
+    Actor *a = (argStack[-4] >= 0) ? g_renderSlotHandleTable[argStack[-4] - 1] : 0;
 
     fn_8004F478(a, g_renderSlotHandleTable[argStack[-3] - 1], g_renderSlotHandleTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
@@ -3430,7 +3430,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
 void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = fn_80074248(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1] + 0x38);
+    record->result = (s32) fn_80074248(g_renderSlotHandleTable[argStack[-2] - 1], &g_renderSlotHandleTable[argStack[-1] - 1]->pos);
 }
 
 /**
@@ -3521,7 +3521,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
 void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80049ED0((Actor *) g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
+    record->result = (s32) fn_80049ED0(g_renderSlotHandleTable[argStack[-2] - 1], g_renderSlotHandleTable[argStack[-1] - 1]);
 }
 
 /**
@@ -3573,9 +3573,9 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
     if (argStack[-1] >= 0) {
         u16 *counterPtr = &g_motionTrailBuffer.entryCount2;
         u16 counter2 = *counterPtr;
-        u8 *ptr = (u8 *) g_renderSlotHandleTable[argStack[-2] - 1];
+        Actor *ptr = g_renderSlotHandleTable[argStack[-2] - 1];
 
-        g_motionTrailBuffer.entryKinds2[counter2] = *(u16 *) (ptr + 0x14);
+        g_motionTrailBuffer.entryKinds2[counter2] = ptr->param2;
         g_motionTrailBuffer.entryTimes2[counter2] = (1.0f / 30.0f) * (f32) argStack[-1];
         *counterPtr = counter2 + 1;
     }
@@ -3589,11 +3589,11 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
  * Real logic 100% correct, confirmed via ground-truth disasm.
  * Byte-for-byte identical shape to game/ForwardTableLookupScaledFloat1.c
  * (see that file for the full write-up and the remaining
- * list-scheduling gap), forwarding to fn_8004D254 instead.
+ * list-scheduling gap), forwarding to AppendMotionTrailActor instead.
  */
 void OpForwardTableLookupScaledFloat9(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8004D254(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
+    AppendMotionTrailActor(g_renderSlotHandleTable[stack[-2] - 1], (1.0f / 30.0f) * (f32) stack[-1]);
 }
 
 /**
@@ -3610,12 +3610,12 @@ void OpForwardTableLookupScaledFloat9(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    u16 kindA = *(u16 *) ((u8 *) g_renderSlotHandleTable[argStack[-2] - 1] + 0x14);
+    u16 kindA = g_renderSlotHandleTable[argStack[-2] - 1]->param2;
 
     g_motionTrailBuffer.pairKindA = kindA;
 
     {
-        u16 kindB = *(u16 *) ((u8 *) g_renderSlotHandleTable[argStack[-1] - 1] + 0x14);
+        u16 kindB = g_renderSlotHandleTable[argStack[-1] - 1]->param2;
 
         g_motionTrailBuffer.pairKindB = kindB;
     }
@@ -3645,9 +3645,9 @@ void OpSetTrailBufferPairKindsAndMode(ActorEventRecord *record, void *stack) {
 void OpAppendTrailBufferEntry(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u16 *counterPtr = &g_motionTrailBuffer.entryCount;
-    u8 *ptr = (u8 *) g_renderSlotHandleTable[argStack[-2] - 1];
+    Actor *ptr = g_renderSlotHandleTable[argStack[-2] - 1];
 
-    g_motionTrailBuffer.entryKinds[*counterPtr] = *(u16 *) (ptr + 0x14);
+    g_motionTrailBuffer.entryKinds[*counterPtr] = ptr->param2;
     g_motionTrailBuffer.entryTimes[*counterPtr] = (1.0f / 30.0f) * (f32) argStack[-1];
     *counterPtr = *counterPtr + 1;
 }
@@ -3682,14 +3682,14 @@ void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
  */
 void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    s32 obj = fn_8004CF58(g_renderSlotHandleTable[argStack[-4] - 1], g_renderSlotHandleTable[argStack[-3] - 1]);
+    Actor *obj = fn_8004CF58(g_renderSlotHandleTable[argStack[-4] - 1], g_renderSlotHandleTable[argStack[-3] - 1]);
     Vec v;
 
     v.x = *(f32 *) &argStack[-2];
     v.y = 0.0f;
     v.z = *(f32 *) &argStack[-1];
 
-    SetActorExtraDataVec3Field0x54((Actor *) obj, (f32 *) &v);
+    SetActorExtraDataVec3Field0x54(obj, (f32 *) &v);
 }
 
 /**
@@ -3707,7 +3707,7 @@ void OpForwardRenderSlotMotionFromSlot(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     f32 scaled = (PI_F * *(f32 *) &stack[-3]) / 180.0f;
 
-    InitRenderSlotMotion((void *) g_renderSlotHandleTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitRenderSlotMotion(g_renderSlotHandleTable[stack[-5] - 1], *(f32 *) &stack[-4], scaled, *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

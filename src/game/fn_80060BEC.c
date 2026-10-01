@@ -59,9 +59,9 @@ Actor *fn_80060BEC(Actor *actor, Actor *partner) {
     extra->unk2E = 0x168;
     extra->unk34 = lbl_8029DC30;
     extra->unk30 = lbl_8029DC34;
-    extra->effectA = (Actor *) AllocActorWithBytes((s32) actor, 0x1B, 2);
+    extra->effectA = AllocActorWithBytes(actor, 0x1B, 2);
     SetActorFlag0x20000000AndClearExtraDataByte0x12(extra->effectA);
-    extra->effectB = (Actor *) AllocActorWithBytes((s32) extra->partner, 0x1B, 2);
+    extra->effectB = AllocActorWithBytes(extra->partner, 0x1B, 2);
     SetActorFlag0x20000000AndClearExtraDataByte0x12(extra->effectB);
     ConfigureActorSubStateEffect(extra->effectA, actor, 2, g_timedEventLogSet.vec.z);
     ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, g_timedEventLogSet.vec.z);

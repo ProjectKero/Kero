@@ -9,19 +9,19 @@
  * @note Size: 0x60
  * @note Match: 100% (fuzzy)
  *
- * Allocates an actor of type 8 with the given initData and param2=-1,
+ * Allocates an actor of type 8 with the given parent and param2=-1,
  * then - on success - writes `a`/`b` into its own +0x74 sub-struct's
  * bytes 4/5. Returns the actor pointer.
  */
-u32 AllocActorWithBytes(s32 initData, s8 a, s8 b) {
-    Actor *actor = AllocActor(8, initData, -1);
+Actor *AllocActorWithBytes(Actor *parent, s8 a, s8 b) {
+    Actor *actor = AllocActor(8, (u32) parent, -1);
 
     if (actor != NULL) {
         ((s8 *) actor->extraData)[4] = a;
         ((s8 *) actor->extraData)[5] = b;
     }
 
-    return (u32) actor;
+    return actor;
 }
 
 /**

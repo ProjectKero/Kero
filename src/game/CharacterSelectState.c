@@ -383,7 +383,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 80.11% (fuzzy)
+ * @note Match: 80.04% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -423,8 +423,8 @@ void InitCharacterSelectState(void) {
      * game/LevelStateUpdateAttractMode.c's own analogous slotRec block). */
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 0;
     {
-        u8 *slot0 = (u8 *) g_renderSlotHandleTable[0];
-        u8 *slot2 = (u8 *) g_renderSlotHandleTable[2];
+        Actor *slot0 = g_renderSlotHandleTable[0];
+        Actor *slot2 = g_renderSlotHandleTable[2];
         *(s32 *) (slot0 + 0x10) |= (s32) (0x20000000 | 0x40);
         *(f32 *) (slot2 + 0x44) = -1.0f;
         *(f32 *) (slot2 + 0x48) = 0.0f;

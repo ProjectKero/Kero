@@ -2,7 +2,8 @@
 #define _GAME_FN_8004CF58
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 fn_8004CF58(s32 a, s32 b);
+Actor *fn_8004CF58(Actor *a, Actor *b);
 
 #endif

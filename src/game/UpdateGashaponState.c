@@ -128,7 +128,7 @@ void UpdateGashaponState(s32 arg) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
 
         {
-            Actor *slot = (Actor *) g_renderSlotHandleTable[4];
+            Actor *slot = g_renderSlotHandleTable[4];
 
             shape = g_scene->shapeTable->entries[slot->param2].shape;
         }

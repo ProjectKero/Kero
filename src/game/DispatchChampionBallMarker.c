@@ -87,8 +87,8 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
 
             fn_8002F588(M2C_FIELD(temp_r30, void **, 0x38));
             for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
-                void *entryPtr = g_motionTrailBuffer.ptrEntries[i];
-                AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), M2C_FIELD(entryPtr, u16 *, 0x14), 0, g_motionTrailBuffer.floatEntries[i]);
+                Actor *entry = g_motionTrailBuffer.actorEntries[i];
+                AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), entry->param2, 0, g_motionTrailBuffer.floatEntries[i]);
             }
             SetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), -1);
             M2C_FIELD(temp_r30, u16 *, 0x20) = 8U;

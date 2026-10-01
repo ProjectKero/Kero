@@ -109,7 +109,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                 /* The active player's portrait: render slot 7, the camera
                  * target slot Champion mode and
                  * game/LevelStateUpdateAttractMode.c also use. */
-                Actor *slot = (Actor *) g_renderSlotHandleTable[7];
+                Actor *slot = g_renderSlotHandleTable[7];
 
                 shape = g_scene->shapeTable->entries[slot->param2].shape;
 
@@ -482,7 +482,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     Actor *slot;
     s32 row;
 
-    slot = (Actor *) g_renderSlotHandleTable[4];
+    slot = g_renderSlotHandleTable[4];
     shape = g_scene->shapeTable->entries[slot->param2].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);

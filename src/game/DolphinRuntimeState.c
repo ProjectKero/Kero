@@ -73,7 +73,7 @@ LinkedActorList g_linkedActorList;
 u8 lbl_802641C0[0x18];
 Actor *g_candidateActors[30];
 WeightedRollTables g_weightedRollTables;
-u32 lbl_80263EC8[18];
+Actor *g_gimmickModelActors[18];
 ScratchDrawItemList g_scratchDrawItemList;
 PairedTimedEventLogs g_pairedTimedEventLogs;
 u8 lbl_80263DEC[0x2C];
@@ -91,7 +91,7 @@ MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see inclu
 SweepQuery g_sweepQuery;
 u8 lbl_80263500[0x300];
 u8 lbl_802634D8[0x28];
-s32 g_renderSlotHandleTable[640]; /* was u8 g_renderSlotHandleTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_renderSlotHandleTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/ActorEventHandlerCluster_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
+Actor *g_renderSlotHandleTable[640]; /* was u8 g_renderSlotHandleTable[0xA00] - real element type is s32 (a render-slot/actor handle), confirmed via every caller's own independently-declared `extern s32 g_renderSlotHandleTable[]`/`[640]` (15+ files, several with an explicit "640-entry render-slot-handle array" comment) and the real ×4-scaled indexing confirmed via disasm at game/ActorEventHandlerCluster_8002E934.c's own call sites (`slwi r0,r0,2` before the array access) - a u8 declaration here was never actually consistent with any real caller. Same total byte size (640*4 == 0xA00), zero layout change. */
 ResolvedCourseHandle g_resolvedCourseHandle; /* was u8 lbl_80262718[0x3C0] - see include/game/ResolvedCourseHandle.h */
 FontAtlasContext g_fontAtlas0; /* was lbl_802626E8[0x30] */
 FontAtlasContext g_fontAtlas1; /* was lbl_802626B8[0x30] - real type include/game/Message.h, see game/Message.c's own comment */

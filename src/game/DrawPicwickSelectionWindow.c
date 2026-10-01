@@ -26,8 +26,8 @@
  * shopPrompt otherwise).
  */
 void DrawPicwickSelectionWindow(void *state) {
-    u8 *slot = (u8 *) g_renderSlotHandleTable[6];
-    ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (slot + 0x14)].shape;
+    Actor *slot = g_renderSlotHandleTable[6];
+    ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);

@@ -85,7 +85,7 @@ void *SpawnCharacterActor(Character character) {
                 g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][j] = rec;
 
                 if (j == 0) {
-                    g_renderSlotHandleTable[g_resultsScreenContext->characterCount] = (s32) rec;
+                    g_renderSlotHandleTable[g_resultsScreenContext->characterCount] = rec;
                 }
 
                 animByte = ((u8 *) lbl_8016998C)[partId];

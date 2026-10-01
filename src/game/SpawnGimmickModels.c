@@ -19,7 +19,7 @@
  * Spawns 17 type-3 actors, one per slot at g_renderSlotHandleTable[0x12B + i]
  * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
  * AllocActor's param2. Stores the new actor pointers into the shared
- * lbl_80263EC8 table (see game/LookupAndStoreFieldPair.c), gives each a
+ * g_gimmickModelActors table (see game/LookupAndStoreFieldPair.c), gives each a
  * (9,9,9) scale, and OR's in flags 0x30000040.
  *
  * @note Match: 100% (TRUE)
@@ -28,14 +28,14 @@ void fn_8007D358(void) {
     s32 i;
 
     for (i = 0; i < 17; i++) {
-        void *sub = *(void **) ((u8 *) g_renderSlotHandleTable + 0x4ac + i * 4);
-        Actor *actor = AllocActor(3, 0, *(u16 *) ((u8 *) sub + 0x14));
+        Actor *model = g_renderSlotHandleTable[0x12B + i];
+        Actor *actor = AllocActor(3, 0, model->param2);
 
-        lbl_80263EC8[i] = (u32) actor;
-        ((Actor *) lbl_80263EC8[i])->scale.x = 9.0f;
-        ((Actor *) lbl_80263EC8[i])->scale.y = 9.0f;
-        ((Actor *) lbl_80263EC8[i])->scale.z = 9.0f;
-        ((Actor *) lbl_80263EC8[i])->flags |= 0x30000040;
+        g_gimmickModelActors[i] = actor;
+        g_gimmickModelActors[i]->scale.x = 9.0f;
+        g_gimmickModelActors[i]->scale.y = 9.0f;
+        g_gimmickModelActors[i]->scale.z = 9.0f;
+        g_gimmickModelActors[i]->flags |= 0x30000040;
     }
 }
 
@@ -45,7 +45,7 @@ void fn_8007D358(void) {
  *
  * Initializes ctx's own subtype-0x31 extra data at ctx->extraData: sets
  * +0x2c to `c`, ORs bit 0x1 into +0x22, clears +0x23/+0x21, records the
- * shared lbl_80263EC8[0] template pointer at +0x24, copies ctx's own
+ * shared g_gimmickModelActors[0] template pointer at +0x24, copies ctx's own
  * position into +0x34/0x38/0x3c, resolves the nearest scene node
  * (FindNearestNodeAndStoreResult), computes a facing-angle delta from
  * ctx's own z minus the resolved node's own +0x40 (scaled by 1.05f,
@@ -54,8 +54,7 @@ void fn_8007D358(void) {
  *
  * @note Match: 100% (fuzzy)
  */
-void fn_8007D40C(s32 a, s32 b, f32 c) {
-    Actor *ctx = (Actor *) a;
+void fn_8007D40C(Actor *ctx, Actor *link, f32 c) {
     u8 *extra;
     f32 outDist;
 
@@ -66,16 +65,16 @@ void fn_8007D40C(s32 a, s32 b, f32 c) {
     extra[0x22] |= 1;
     extra[0x23] = 0;
     extra[0x21] = 0;
-    *(u32 *) (extra + 0x24) = lbl_80263EC8[0];
+    *(Actor **) (extra + 0x24) = g_gimmickModelActors[0];
     *(Vec *) (extra + 0x34) = ctx->pos;
 
     FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));
 
     outDist = *(f32 *) (extra + 0x40);
     ctx->vecA.y = -(ctx->pos.y - outDist);
-    *(s32 *) ((u8 *) ctx->extraData + 0x48) = b;
+    *(Actor **) ((u8 *) ctx->extraData + 0x48) = link;
 
-    SpawnMarkerDecalSlot(g_scene->field0x1C, (void *) b, 1.05f * c);
+    SpawnMarkerDecalSlot(g_scene->field0x1C, link, 1.05f * c);
 }
 
 /**
@@ -83,13 +82,12 @@ void fn_8007D40C(s32 a, s32 b, f32 c) {
  * @note Size: 0xB8
  *
  * Same subtype-0x31 extra-data init as fn_8007D40C above, minus the
- * lbl_80263EC8[0] template link and the trailing decal spawn - just sets
+ * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
  * ctx->vecAY (0x24) to the negated y-vs-nearest-node facing delta.
  *
  * @note Match: 100% (fuzzy)
  */
-void fn_8007D4F0(s32 a, f32 b) {
-    Actor *ctx = (Actor *) a;
+void fn_8007D4F0(Actor *ctx, f32 b) {
     u8 *extra;
 
     InitCtxSubtypeAndAllocExtraData(ctx, 0x31);
@@ -99,7 +97,7 @@ void fn_8007D4F0(s32 a, f32 b) {
     extra[0x22] |= 1;
     extra[0x23] = 0;
     extra[0x21] = 0;
-    *(u32 *) (extra + 0x24) = lbl_80263EC8[0];
+    *(Actor **) (extra + 0x24) = g_gimmickModelActors[0];
     *(Vec *) (extra + 0x34) = ctx->pos;
 
     FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));

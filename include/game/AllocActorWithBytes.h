@@ -2,7 +2,8 @@
 #define GAME_ALLOCACTORWITHBYTES
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-u32 AllocActorWithBytes(s32 initData, s8 a, s8 b);
+Actor *AllocActorWithBytes(Actor *parent, s8 a, s8 b);
 
 #endif

@@ -30,7 +30,7 @@ extern TexturedRect lbl_80250358[0x39];
 void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) {
     ShapeRecord *icon;
 
-    icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[8]);
+    icon = GetRenderSlotIcon(g_renderSlotHandleTable[8]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);

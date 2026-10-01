@@ -139,8 +139,8 @@ void DrawPicwickFrogsTab(void *state) {
     u8 frogId;
 
     {
-        u8 *slot = (u8 *) g_renderSlotHandleTable[5];
-        u16 idx = *(u16 *) (slot + 0x14);
+        Actor *slot = g_renderSlotHandleTable[5];
+        u16 idx = slot->param2;
         ShapeTable *table = g_scene->shapeTable;
         ShapeRecord *shape = table->entries[idx].shape;
 
@@ -156,8 +156,8 @@ void DrawPicwickFrogsTab(void *state) {
     }
 
     {
-        u8 *slot = (u8 *) g_renderSlotHandleTable[4];
-        u16 idx = *(u16 *) (slot + 0x14);
+        Actor *slot = g_renderSlotHandleTable[4];
+        u16 idx = slot->param2;
         ShapeTable *table = g_scene->shapeTable;
         ShapeRecord *shape = table->entries[idx].shape;
 

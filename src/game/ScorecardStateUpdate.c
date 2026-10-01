@@ -127,8 +127,8 @@ void UpdateScorecardState(s32 elapsedFrames) {
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */
         if (ctx[0x18] != 0) {
-            void *countHolder = (void *) g_renderSlotHandleTable[6];
-            u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
+            Actor *countHolder = g_renderSlotHandleTable[6];
+            u16 count = countHolder->param2;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             unsigned int packed = ctx[0x1E];
             s32 row, col;
@@ -170,8 +170,8 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 }
             }
         } else {
-            void *countHolder = (void *) g_renderSlotHandleTable[6];
-            u16 count = *(u16 *) ((u8 *) countHolder + 0x14);
+            Actor *countHolder = g_renderSlotHandleTable[6];
+            u16 count = countHolder->param2;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             u8 packed;
             s32 row, col;

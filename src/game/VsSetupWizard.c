@@ -95,8 +95,8 @@ extern TexturedRect lbl_8016D150[0x51];
  * 6) into g_renderSlotHandleTable's 640-entry array, real per-index meaning
  * not confirmed. */
 static void BindSlotMessageTexture(s32 slotIndex) {
-    u8 *slot = (u8 *) g_renderSlotHandleTable[slotIndex];
-    u16 idx = *(u16 *) (slot + 0x14);
+    Actor *slot = g_renderSlotHandleTable[slotIndex];
+    u16 idx = slot->param2;
     ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
     BindTextTexture(shape->firstPrimitive.textureId);
@@ -2272,9 +2272,9 @@ void InitVsSetupState(void) {
     RotYXZToMtx44(unusedMtx.m, -0.2f, PI_F, 0.0f);
     InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 
-    if ((u32) g_renderSlotHandleTable[0] != 0) {
-        void *slot = (void *) g_renderSlotHandleTable[0];
-        s32 iconId = *(u16 *) ((u8 *) slot + 0x14);
+    if (g_renderSlotHandleTable[0] != NULL) {
+        Actor *slot = g_renderSlotHandleTable[0];
+        s32 iconId = slot->param2;
         ShapeRecord *shape = scene->shapeTable->entries[iconId].shape;
         s32 texIndex = shape->firstPrimitive.textureId;
         DrawItemList *msgSlot = GetTextureCacheSlot(g_renderState.texBindingCache, texIndex);

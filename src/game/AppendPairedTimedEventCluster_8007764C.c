@@ -11,7 +11,7 @@
  * @note Address: 0x8007764C
  * @note Size: 0x30
  */
-void fn_8007764C(s32 idA, s32 idB, f32 time) {
+void fn_8007764C(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[1];
 
     g_pairedTimedEventLogs.log1.idsA[n] = idA;
@@ -24,7 +24,7 @@ void fn_8007764C(s32 idA, s32 idB, f32 time) {
  * @note Address: 0x8007767C
  * @note Size: 0x30
  */
-void fn_8007767C(s32 idA, s32 idB, f32 time) {
+void fn_8007767C(Actor *idA, Actor *idB, f32 time) {
     int n = g_pairedTimedEventLogs.counts[0];
 
     g_pairedTimedEventLogs.log0.idsA[n] = idA;

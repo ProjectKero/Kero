@@ -28,8 +28,8 @@ void DrawPicwickScreenBackdrop(void *state) {
     s32 i;
 
     {
-        u8 *slot = (u8 *) g_renderSlotHandleTable[4];
-        ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (slot + 0x14)].shape;
+        Actor *slot = g_renderSlotHandleTable[4];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
@@ -41,8 +41,8 @@ void DrawPicwickScreenBackdrop(void *state) {
     DrawQuadAtCorners(&data->frame[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
 
     {
-        u8 *slot = (u8 *) g_renderSlotHandleTable[5];
-        ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (slot + 0x14)].shape;
+        Actor *slot = g_renderSlotHandleTable[5];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
@@ -53,8 +53,8 @@ void DrawPicwickScreenBackdrop(void *state) {
     }
 
     {
-        u8 *slot = (u8 *) g_renderSlotHandleTable[6];
-        ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (slot + 0x14)].shape;
+        Actor *slot = g_renderSlotHandleTable[6];
+        ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);

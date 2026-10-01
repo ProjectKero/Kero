@@ -17,7 +17,7 @@
  *
  * NonMatching: register numbering only (and the shared .sdata2 pool).
  */
-u16 AppendTextureKeyframe(CollisionNode *node, s32 shapeIndex, f32 duration, s32 primitiveIndex) {
+u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primitiveIndex) {
     s32 i = 0;
     MotionKeyframes *keys = &((MotionNodeState *) node->extraData)->u.keys;
     ShapeRecord *shape = g_scene->shapeTable->entries[shapeIndex].shape;

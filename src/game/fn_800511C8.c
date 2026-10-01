@@ -31,8 +31,8 @@ void fn_800511C8(void *ctx, void *arg1, s32 *renderSlotIndices) {
     void *found;
 
     for (; i < 4; i++, idx++) {
-        void *target = (void *) g_renderSlotHandleTable[*idx - 1];
-        *(s16 *) (base + 0x10 + i * 2) = GetSceneTextureId(*(u16 *) ((u8 *) target + 0x14));
+        Actor *target = g_renderSlotHandleTable[*idx - 1];
+        *(s16 *) (base + 0x10 + i * 2) = GetSceneTextureId(target->param2);
     }
 
     *(void **) (base + 8) = arg1;

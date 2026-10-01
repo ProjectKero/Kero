@@ -38,7 +38,7 @@ void fn_80007C20(void *ctx, s32 a, s32 flags, void *actorObj) {
     } else {
         *(f32 *) (level + 0x2F4) = lbl_8029C90C * MTRandomFloat();
     }
-    slot = (Actor *) g_renderSlotHandleTable[7];
+    slot = g_renderSlotHandleTable[7];
     if (slot != NULL) {
         slot->flags |= 0x20000000 | 0x40;
         slot->rot[0].x = turn.m[0][0];

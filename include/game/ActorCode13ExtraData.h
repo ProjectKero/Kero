@@ -23,7 +23,7 @@ typedef struct ActorCode13ExtraData {
     u8 padB0[8];
     f32 lengths[11];     /* 0xB8: length of the polyline up to each point */
     u8 padE4[0x224 - 0xE4];
-    s32 unk224;          /* 0x224 */
+    struct Actor *target; /* 0x224: the second actor the line is drawn to */
     struct Actor *source; /* 0x228 */
 } ActorCode13ExtraData;
 

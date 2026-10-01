@@ -131,7 +131,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
         {
-            Actor *slot = (Actor *) g_renderSlotHandleTable[5];
+            Actor *slot = g_renderSlotHandleTable[5];
 
             shape = g_scene->shapeTable->entries[slot->param2].shape;
         }

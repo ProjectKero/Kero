@@ -46,7 +46,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitActorCollisionShapeAndLevelExitCallback((void *) g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    InitActorCollisionShapeAndLevelExitCallback(g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -82,7 +82,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8004D9A8((Actor *) g_renderSlotHandleTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
+    fn_8004D9A8(g_renderSlotHandleTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
 }
 
 /**

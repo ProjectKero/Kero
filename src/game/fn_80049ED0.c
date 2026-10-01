@@ -33,11 +33,11 @@ static inline void AppendPoint(Actor *actor) {
  * @note Match: 100% (fuzzy)
  *
  * Makes a type 3 actor for `source` (flagging `source` 0x08000000) with extra
- * data code 0xD: a polyline that starts with two points, remembering `b`
+ * data code 0xD: a polyline that starts with two points, remembering `target`
  * and `source`. Returns the actor. The points are added by AppendPoint,
  * which leaves their coordinates unset.
  */
-Actor *fn_80049ED0(Actor *source, s32 b) {
+Actor *fn_80049ED0(Actor *source, Actor *target) {
     Actor *actor = AllocActor(3, (u32) source, -1);
     ActorCode13ExtraData *extra;
 
@@ -48,7 +48,7 @@ Actor *fn_80049ED0(Actor *source, s32 b) {
     extra->unk21 = 0;
     extra->unk23 = 0;
     extra->unk1C = 0;
-    extra->unk224 = b;
+    extra->target = target;
     extra->source = source;
     extra->unk24 = 0;
     extra->unk20 = 0;

@@ -27,18 +27,18 @@ extern const f32 lbl_8029D358;
  * to its saved register before loading the call's arguments).
  */
 Actor *fn_80042F1C(Actor *owner, s32 *handles) {
-    s32 *table;
+    Actor **table;
     s32 ownerRef = (s32) owner;
     Actor *actor = fn_8004A3CC(2, ownerRef, ownerRef, lbl_8029D354);
     u8 *extra;
 
     table = g_renderSlotHandleTable - 1;
     extra = (u8 *) actor->extraData;
-    *(s16 *) (extra + 0x30) = GetSceneTextureId(((Actor *) table[handles[0]])->param2);
-    *(s16 *) (extra + 0x32) = GetSceneTextureId(((Actor *) table[handles[1]])->param2);
-    *(s16 *) (extra + 0x34) = GetSceneTextureId(((Actor *) table[handles[2]])->param2);
+    *(s16 *) (extra + 0x30) = GetSceneTextureId(table[handles[0]]->param2);
+    *(s16 *) (extra + 0x32) = GetSceneTextureId(table[handles[1]]->param2);
+    *(s16 *) (extra + 0x34) = GetSceneTextureId(table[handles[2]]->param2);
     extra[0x38] = (u8) (MTRandom() % 3);
-    actor->param2 = ((Actor *) table[handles[0]])->param2;
+    actor->param2 = table[handles[0]]->param2;
     PlaySfxAtPositionB(0x163, &owner->pos, lbl_8029D358);
     return actor;
 }

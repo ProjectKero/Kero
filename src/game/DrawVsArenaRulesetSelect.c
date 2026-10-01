@@ -35,7 +35,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[0].value) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
 
-    icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[4]);
+    icon = GetRenderSlotIcon(g_renderSlotHandleTable[4]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
@@ -55,7 +55,7 @@ void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
         DrawColoredQuadOffset(&lbl_802506E8[11], 1, color, 0xD0, 0xDA);
     }
 
-    icon = GetRenderSlotIcon((void *) g_renderSlotHandleTable[5]);
+    icon = GetRenderSlotIcon(g_renderSlotHandleTable[5]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);

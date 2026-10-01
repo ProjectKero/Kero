@@ -228,7 +228,7 @@ void UpdateShopState(s32 arg) {
         DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
-        shape = g_scene->shapeTable->entries[((Actor *) g_renderSlotHandleTable[4])->param2].shape;
+        shape = g_scene->shapeTable->entries[(g_renderSlotHandleTable[4])->param2].shape;
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
 
@@ -665,7 +665,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             break;
         case SHOP_GRID_MODE_UNKNOWN_2: {
             u8 itemId = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
-            void *anchor = (void *) g_renderSlotHandleTable[itemId + 10];
+            Actor *anchor = g_renderSlotHandleTable[itemId + 10];
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x30C) <= 0.0f) {
@@ -720,7 +720,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             }
             {
                 u8 itemId = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
-                anchor = (void *) g_renderSlotHandleTable[itemId + 10];
+                anchor = g_renderSlotHandleTable[itemId + 10];
             }
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
@@ -1270,8 +1270,8 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #1: the currently-selected item's texture (slot 4) --- */
     {
-        void *countHolder = (void *) g_renderSlotHandleTable[4];
-        u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
+        Actor *countHolder = g_renderSlotHandleTable[4];
+        u16 count = countHolder->param2;
         shape = g_scene->shapeTable->entries[count].shape;
     }
     EnableBlendingB();
@@ -1291,8 +1291,8 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #2: a second, different render-slot handle (slot 5) --- */
     {
-        void *countHolder = (void *) g_renderSlotHandleTable[5];
-        u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
+        Actor *countHolder = g_renderSlotHandleTable[5];
+        u16 count = countHolder->param2;
         shape = g_scene->shapeTable->entries[count].shape;
     }
     EnableBlendingB();
@@ -1330,8 +1330,8 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #3: the item texture again (slot 4, same lookup as #1) --- */
     {
-        void *countHolder = (void *) g_renderSlotHandleTable[4];
-        u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
+        Actor *countHolder = g_renderSlotHandleTable[4];
+        u16 count = countHolder->param2;
         ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
 
         shape = entry->shape;
@@ -1478,8 +1478,8 @@ void DrawShopGridBadges(void *ctx) {
     s32 i;
 
     {
-        void *countHolder = (void *) g_renderSlotHandleTable[4];
-        u16 count = M2C_FIELD(countHolder, u16 *, 0x14);
+        Actor *countHolder = g_renderSlotHandleTable[4];
+        u16 count = countHolder->param2;
         ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
         ShapeRecord *shape = entry->shape;
         EnableBlendingB();
@@ -1519,7 +1519,7 @@ void DrawShopGridBadges(void *ctx) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 76.57% (fuzzy)
+ * @note Match: 75.94% (fuzzy)
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
@@ -1649,7 +1649,7 @@ void InitShopState(void) {
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (g_renderSlotHandleTable[0] != 0) {
-        u16 count = M2C_FIELD((void *) g_renderSlotHandleTable[0], u16 *, 0x14);
+        u16 count = M2C_FIELD(g_renderSlotHandleTable[0], u16 *, 0x14);
         ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
         ShapeRecord *shape = entry->shape;
         void *texBindingCache = g_renderState.texBindingCache;

@@ -8,20 +8,16 @@
  * @note Address: 0x80074248
  * @note Size: 0xA4
  *
- * Only caller (game/ActorEventHandlers_8002C040.c) passes `a` = an owner
- * Actor pointer (cast to `s32`, from `g_renderSlotHandleTable`) and `b` =
- * a position pointer (another render-slot actor's own `+0x38`, i.e. its
- * position) - both kept `s32` per the header's already-established
- * signature (the return value is likewise never dereferenced by the
- * caller, only stored into a record field).
+ * Only caller (game/ActorEventHandlers_8002C040.c) passes an owner Actor
+ * from `g_renderSlotHandleTable` and another render-slot actor's position.
  *
- * Allocates a new 3-byte actor (`AllocActor(3, a, -1)`), sets bit
- * 0x8000000 in `a`'s own `+0x10` flags word (confirmed via the real
+ * Allocates a new 3-byte actor (`AllocActor(3, owner, -1)`), sets bit
+ * 0x8000000 in the owner's flags word (confirmed via the real
  * `oris`, not `ori` - the constant's upper half), and initializes the new
  * actor's own subtype/extraData via
  * `InitCtxSubtypeAndAllocExtraData(newActor, 0x29)`. Stamps the fresh
- * extraData: copies `b`'s own 3 floats (a position) into `+0x28/+0x2c/
- * +0x30`, zeroes `+0x26` (u16) and `+0x22c` (u8), stores `a` itself
+ * extraData: copies `pos`'s 3 floats into `+0x28/+0x2c/
+ * +0x30`, zeroes `+0x26` (u16) and `+0x22c` (u8), stores `owner` itself
  * into `+0x34` (an owner back-pointer, same idiom as game/
  * fn_80052F14.c's own `+0x1c`), sets `+0x24` to 6 (initial state) and
  * `+0x39` to 2. Returns the new actor.
@@ -43,25 +39,25 @@
  * `Actor.extraData` fields are unconfirmed - kept as raw offsets, same
  * bar as this project's other sibling clusters (game/fn_80052F14.c).
  */
-s32 fn_80074248(s32 a, s32 b) {
-    Actor *newActor = AllocActor(3, (u32) a, -1);
+Actor *fn_80074248(Actor *owner, const Vec *pos) {
+    Actor *newActor = AllocActor(3, (u32) owner, -1);
     u8 *extra;
 
-    *(u32 *) ((u8 *) a + 0x10) |= 0x8000000;
+    owner->flags |= 0x8000000;
     InitCtxSubtypeAndAllocExtraData(newActor, 0x29);
 
     extra = (u8 *) newActor->extraData;
     {
         typedef struct { u32 a; u32 b; } U32Pair;
 
-        *(U32Pair *) (extra + 0x28) = *(U32Pair *) ((u8 *) b + 0x0);
+        *(U32Pair *) (extra + 0x28) = *(const U32Pair *) pos;
     }
-    *(u32 *) (extra + 0x30) = *(u32 *) ((u8 *) b + 0x8);
+    *(u32 *) (extra + 0x30) = *(const u32 *) &pos->z;
     *(u16 *) (extra + 0x26) = 0;
     extra[0x22c] = 0;
-    *(s32 *) (extra + 0x34) = a;
+    *(Actor **) (extra + 0x34) = owner;
     extra[0x24] = 6;
     extra[0x39] = 2;
 
-    return (s32) newActor;
+    return newActor;
 }

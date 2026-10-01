@@ -3,19 +3,20 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/Actor.h"
 
 /* Four independent "append (id, value), keep a running sum" logs, each with
  * its own counter. Log 0 holds 5 entries, logs 1-3 hold 6. Appended to by
  * the AppendTimedEventCluster_80060DE8 functions, cleared (except unkD8) by
  * fn_80060EFC. */
 typedef struct TimedEventLog6 {
-    s32 ids[6];
+    Actor *ids[6];
     f32 values[6];
 } TimedEventLog6;
 
 typedef struct TimedEventLogSet {
     u8 counts[4];          /* 0x00 */
-    s32 ids0[5];           /* 0x04 */
+    Actor *ids0[5];         /* 0x04 */
     f32 values0[5];        /* 0x18 */
     TimedEventLog6 logs[3]; /* 0x2C: logs 1-3 */
     f32 sums[4];           /* 0xBC */

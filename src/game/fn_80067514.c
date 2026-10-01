@@ -87,7 +87,7 @@ void fn_80067514(s32 a, s32 b) {
  * twice its +0x5C vector at +0x54. Then snaps the owner to the ground and
  * returns the new actor. Field names past the position are unconfirmed.
  */
-s32 fn_800675CC(s32 a) {
+Actor *fn_800675CC(Actor *a) {
     Actor *newActor = AllocActor(3, (u32) a, -1);
     u8 *owner;
     u8 *extra;
@@ -95,7 +95,7 @@ s32 fn_800675CC(s32 a) {
     InitCtxSubtypeAndAllocExtraData(newActor, 0x26);
     extra = (u8 *) newActor->extraData;
     extra[0x24] = 1;
-    *(s32 *) (extra + 0x50) = a;
+    *(Actor **) (extra + 0x50) = a;
 
     owner = *(u8 **) (extra + 0x50);
     ScaleAddVec((Vec *) (extra + 0x54), (Vec *) (owner + 0x5C), lbl_8029DDF0[0], (Vec *) (owner + 0x38));
@@ -103,5 +103,5 @@ s32 fn_800675CC(s32 a) {
 
     SnapActorToGroundHeight(owner);
 
-    return (s32) newActor;
+    return newActor;
 }

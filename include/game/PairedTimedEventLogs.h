@@ -2,12 +2,13 @@
 #define _GAME_PAIREDTIMEDEVENTLOGS
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
 /* A log of (idA, idB, time) triples: each entry drives two actors at once
  * (fn_80076B50 replays log 0 onto its two actors). */
 typedef struct PairedTimedEventLog {
-    s32 idsA[5];   /* 0x00 */
-    s32 idsB[5];   /* 0x14 */
+    Actor *idsA[5];   /* 0x00 */
+    Actor *idsB[5];   /* 0x14 */
     f32 times[5];  /* 0x28 */
 } PairedTimedEventLog;
 

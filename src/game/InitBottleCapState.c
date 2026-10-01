@@ -36,7 +36,7 @@
 /**
  * @note Address: 0x8008C3C0
  * @note Size: 0x294
- * @note Match: 91.99% (fuzzy)
+ * @note Match: 92.20% (fuzzy)
  *
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
@@ -101,9 +101,8 @@ void InitBottleCapState(void) {
     unlockedCount = 0;
     {
         BottleCapSlot *slot = state->slots;
-        s32 *modelSlot = g_renderSlotHandleTable;
 
-        for (i = 0; i < 0x32; i++, slot++, modelSlot += 1) {
+        for (i = 0; i < 0x32; i++, slot++) {
             void *model;
 
             if (*(u8 *) ((u8 *) saveSlot + (i >> 3) + 0x32) & (1 << (i & 7))) {
@@ -111,7 +110,7 @@ void InitBottleCapState(void) {
                 unlockedCount += 1;
             }
 
-            model = *(void **) ((u8 *) modelSlot + 0x31C);
+            model = g_renderSlotHandleTable[199 + i];
             slot->model = model;
             slot->x = kBottleCapEntryOffsetX;
             slot->y = kBottleCapEntryOffsetY;

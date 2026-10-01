@@ -38,7 +38,7 @@ extern const f32 lbl_8029E088;
 /**
  * @note Address: 0x80072D7C
  * @note Size: 0x2F4
- * @note Match: 97.04% (fuzzy)
+ * @note Match: 97.35% (fuzzy)
  *
  * GAME_STATE_GASHAPON (8)'s real `init` handler - see game/GameStates.c's
  * own dispatch-table entry. Allocates the Gashapon state's own 0x788C-byte
@@ -162,8 +162,8 @@ void InitGashaponState(void) {
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
     if (g_renderSlotHandleTable[0] != 0) {
-        void *slotRec = (void *) g_renderSlotHandleTable[0];
-        u16 idx = *(u16 *) ((u8 *) slotRec + 0x14);
+        Actor *slotRec = g_renderSlotHandleTable[0];
+        u16 idx = slotRec->param2;
         void *base = g_renderState.texBindingCache;
         ShapeRecord *shape = scene->shapeTable->entries[idx].shape;
         u16 texId = shape->firstPrimitive.textureId;
@@ -183,7 +183,7 @@ void InitGashaponState(void) {
     scrollPitch = lbl_8029E034;
     *(f32 *) (state + 0x38) = scrollPitch;
 
-    *(s32 *) ((u8 *) g_renderSlotHandleTable[0x13] + 0x10) |= 0x18000040;
+    g_renderSlotHandleTable[0x13]->flags |= 0x18000040;
 
     *(f32 *) (state + 0x18) = 320.0f;
     *(f32 *) (state + 0x1C) = 160.0f;

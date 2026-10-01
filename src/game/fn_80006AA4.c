@@ -239,8 +239,8 @@ s32 fn_80006AA4(s32 kind) {
             LinkPoolNode(*(void **) (rec + 0x10), *(void **) (ctx + 0x298));
             *(s32 *) (ctx + 0x29C) = kind;
             {
-                void *slot = (void *) g_renderSlotHandleTable[kind + 0x12A];
-                *(u16 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x14) = *(u16 *) ((u8 *) slot + 0x14);
+                Actor *slot = g_renderSlotHandleTable[kind + 0x12A];
+                *(u16 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x14) = slot->param2;
             }
             *(u32 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x10) &= 0xDFFFFFBF;
             {

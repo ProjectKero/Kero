@@ -13,7 +13,7 @@
  * @note Address: 0x8005ACE4
  * @note Size: 0x38
  */
-void fn_8005ACE4(s32 id, f32 time) {
+void fn_8005ACE4(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.counts[2];
 
     g_timedEventPhaseLogs.ids2[n] = id;
@@ -26,7 +26,7 @@ void fn_8005ACE4(s32 id, f32 time) {
  * @note Address: 0x8005AD1C
  * @note Size: 0x38
  */
-void fn_8005AD1C(s32 id, f32 time) {
+void fn_8005AD1C(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.counts[1];
 
     g_timedEventPhaseLogs.ids1[n] = id;
@@ -39,7 +39,7 @@ void fn_8005AD1C(s32 id, f32 time) {
  * @note Address: 0x8005AD54
  * @note Size: 0x38
  */
-void fn_8005AD54(s32 id, f32 time) {
+void fn_8005AD54(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.counts[0];
 
     g_timedEventPhaseLogs.ids0[n] = id;
@@ -52,7 +52,7 @@ void fn_8005AD54(s32 id, f32 time) {
  * @note Address: 0x8005AD8C
  * @note Size: 0x2C
  */
-void fn_8005AD8C(s32 id, f32 time) {
+void fn_8005AD8C(Actor *id, f32 time) {
     int n = g_timedEventPhaseLogs.count3;
 
     g_timedEventPhaseLogs.ids3[n] = id;

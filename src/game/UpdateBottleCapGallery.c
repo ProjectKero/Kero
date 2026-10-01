@@ -250,7 +250,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         u16 count;
         void *item;
 
-        countHolder = (void *) g_renderSlotHandleTable[5];
+        countHolder = g_renderSlotHandleTable[5];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_scene->shapeTable + count * 8;
         EnableBlendingB();
@@ -258,7 +258,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         SetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x67], 1, cursorColor, 0x1E0, 0x120);
 
-        countHolder = (void *) g_renderSlotHandleTable[6];
+        countHolder = g_renderSlotHandleTable[6];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_scene->shapeTable + count * 8;
         EnableBlendingB();

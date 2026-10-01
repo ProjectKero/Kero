@@ -17,17 +17,17 @@ extern const f32 kHalfPi2;
  * scale/unk30. Called by OpForwardFiveLookupsTwoFloats1 with five
  * g_renderSlotHandleTable entries.
  */
-void fn_8004EA90(s32 a, s32 b, s32 c, s32 d, s32 e, f32 f, f32 g) {
+void fn_8004EA90(Actor *a, Actor *b, Actor *c, Actor *d, Actor *e, f32 f, f32 g) {
     lbl_80263AF0.unk00[3] = kOnePointTwo;
     lbl_80263AF0.unk10 = kOne2;
     lbl_80263AF0.unk14 = kPointTwo2;
     lbl_80263AF0.unk18 = kOnePointFive2;
     lbl_80263AF0.unk00[2] = lbl_80263AF0.unk00[1] = lbl_80263AF0.unk00[0] = kHalfPi2;
-    lbl_80263AF0.actors[0] = (Actor *) a;
-    lbl_80263AF0.actors[1] = (Actor *) b;
-    lbl_80263AF0.actors[2] = (Actor *) c;
-    lbl_80263AF0.actors[3] = (Actor *) d;
-    lbl_80263AF0.actors[4] = (Actor *) e;
+    lbl_80263AF0.actors[0] = a;
+    lbl_80263AF0.actors[1] = b;
+    lbl_80263AF0.actors[2] = c;
+    lbl_80263AF0.actors[3] = d;
+    lbl_80263AF0.actors[4] = e;
     lbl_80263AF0.scale = f;
     lbl_80263AF0.unk30 = g;
 }

@@ -10,7 +10,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * @note Match: 100% (fuzzy)
  *
  * Appends to g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
- * writes `value` into `ptrEntries` and `f` into the parallel
+ * writes `actor` into `actorEntries` and `time` into the parallel
  * `floatEntries`, both indexed by the `ptrCount` counter, then
  * increments that counter. Needed both a struct-array-subscript access
  * (see kero_indexed_load_store_plateau) to fix a register tie-break AND
@@ -19,11 +19,11 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * 16-bit-source rlwinm. Address-contiguous with
  * SetActorExtraDataVec3Field0x54 below, fused into this file.
  */
-void fn_8004D254(void *value, f32 f) {
+void AppendMotionTrailActor(Actor *actor, f32 time) {
     s32 count = g_motionTrailBuffer.ptrCount;
 
-    g_motionTrailBuffer.ptrEntries[count] = value;
-    g_motionTrailBuffer.floatEntries[count] = f;
+    g_motionTrailBuffer.actorEntries[count] = actor;
+    g_motionTrailBuffer.floatEntries[count] = time;
 
     count = g_motionTrailBuffer.ptrCount;
     g_motionTrailBuffer.ptrCount = count + 1;

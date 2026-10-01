@@ -4883,7 +4883,7 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
         ((PackedField1A *) ((u8 *) (void *) base + 0x1a))->high10 = (u16) val;
 
         if (val <= 0x280) {
-            g_renderSlotHandleTable[val - 1] = argStack[-2];
+            g_renderSlotHandleTable[val - 1] = (Actor *) argStack[-2];
         }
     }
 }
@@ -5062,7 +5062,7 @@ void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if ((u32) argStack[-1] <= 0x280) {
-        record->result = g_renderSlotHandleTable[argStack[-1] - 1];
+        record->result = (s32) g_renderSlotHandleTable[argStack[-1] - 1];
     } else {
         record->result = 0;
     }

@@ -2,7 +2,8 @@
 #define _GAME_FN_8005AD1C
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_8005AD1C(s32 a, f32 b);
+void fn_8005AD1C(Actor *actor, f32 time);
 
 #endif

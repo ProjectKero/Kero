@@ -116,14 +116,14 @@
  *    capped at 5 by the `entryCount`/`mode` collision above; nothing
  *    requires the f32 array to be equally short, but nothing confirms it
  *    is longer either).
- *  - ptrCount (+0xE6): u16 counter for the `ptrEntries`/`floatEntries`
+ *  - ptrCount (+0xE6): u16 counter for the `actorEntries`/`floatEntries`
  *    pair below (see game/SetActorExtraDataVec3Field0x54.c's
- *    `fn_8004D254`, TRUE 100% matched - treated as ground truth for this
+ *    `AppendMotionTrailActor`, TRUE 100% matched - treated as ground truth for this
  *    pair's shape). No bounds check against the structural 9-entry
- *    capacity confirmed at either writer (`fn_8004D254`) or reader
+ *    capacity confirmed at either writer (`AppendMotionTrailActor`) or reader
  *    (`DispatchChampionBallMarker`'s case 7).
- *  - ptrEntries (+0xE8, 9 entries): raw `void *` pointers, appended by
- *    `fn_8004D254`. Drained by `DispatchChampionBallMarker`'s case 7, which walks BOTH
+ *  - actorEntries (+0xE8, 9 entries): raw `void *` pointers, appended by
+ *    `AppendMotionTrailActor`. Drained by `DispatchChampionBallMarker`'s case 7, which walks BOTH
  *    this array and `floatEntries` with a SINGLE cursor incrementing by
  *    their shared 4-byte natural stride (ground-truth-confirmed at
  *    0x8004C47C-0x8004C498 - `addi r27,r27,0x4` - correcting a real bug
@@ -134,7 +134,7 @@
  *    b=0, time=floatEntries[i])` to `AppendActorHistoryEntry`. Real
  *    9-entry capacity: `(0x10C-0xE8)/4 == (0x130-0x10C)/4 == 9`, ending
  *    exactly at the struct's own end on both sides with zero slack.
- *  - floatEntries (+0x10C, 9 entries): f32, parallel to `ptrEntries`,
+ *  - floatEntries (+0x10C, 9 entries): f32, parallel to `actorEntries`,
  *    same `ptrCount` index - occupies the struct's exact tail (see
  *    game/SetActorExtraDataVec3Field0x54.c's own doc comment for the
  *    original capacity-9 derivation).
@@ -168,7 +168,7 @@ typedef struct MotionTrailBuffer {
     f32 entryTimes2[5];              /* +0xC8 */
     u8 pad_0xDC[10];                 /* +0xDC - unconfirmed */
     u16 ptrCount;                    /* +0xE6 */
-    void *ptrEntries[9];             /* +0xE8 */
+    struct Actor *actorEntries[9];  /* +0xE8 */
     f32 floatEntries[9];             /* +0x10C */
 } MotionTrailBuffer; /* 0x130 bytes */
 
