@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/Scene.h"
+#include "game/PsVec.h"
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
 #include "game/GameState.h"
@@ -147,7 +148,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     void *scene = g_scene;
     void *rec = ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0) + 0x14;
-    void *marker;
+    SceneView *marker;
 
     if ((u8) M2C_FIELD(ctx, u8 *, 2) == 0) {
         void *channel = M2C_FIELD(rec, void **, 0x10);
@@ -251,15 +252,15 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
 
         if (mask & 0x200) {
-            if (marker != (u8 *) scene + 0x410) {
+            if (marker != &((Scene *) scene)->views[1]) {
                 SetSlotModeFlag(ctx + 0x460, 0);
                 return 0;
             }
             goto reset_marker;
         }
         if (mask & 0x800) {
-            if (marker != (u8 *) scene + 0x410) {
-                if (marker == (u8 *) scene + 0x70) {
+            if (marker != &((Scene *) scene)->views[1]) {
+                if (marker == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
                     fn_800BD73C(ActivateSceneView(scene, 2), ctx + 0x300, 0);
                 }
@@ -273,7 +274,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             goto tilt_check;
         }
         if (mask & 0x100) {
-            if (marker != (u8 *) scene + 0x70) {
+            if (marker != &((Scene *) scene)->views[0]) {
             reset_marker : {
                 void *newMarker = ActivateSceneView(scene, 0);
                 marker = newMarker;
@@ -307,7 +308,7 @@ tilt_check : {
         tiltY = pad->prevSubstickY;
     }
 
-    if ((marker == (u8 *) scene + 0x70) && ((tiltX != lbl_8029C8D8) || (tiltY != lbl_8029C8D8))) {
+    if ((marker == &((Scene *) scene)->views[0]) && ((tiltX != lbl_8029C8D8) || (tiltY != lbl_8029C8D8))) {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
         fn_800BD73C(marker, ctx + 0x300, 0);
@@ -327,139 +328,37 @@ tilt_check : {
             fn_800BD6A8(marker, ctx + 0x300);
         }
     } else {
-        f32 candidate[3];
+        Vec candidate;
         BOOL anyTilt = FALSE;
 
-        candidate[0] = lbl_8029C8D8;
-        candidate[1] = lbl_8029C8D8;
-        candidate[2] = lbl_8029C8D8;
+        candidate.x = lbl_8029C8D8;
+        candidate.y = lbl_8029C8D8;
+        candidate.z = lbl_8029C8D8;
 
-        /* Real Gekko paired-single madds0 tilt-blend, hand-transcribed
-         * from disasm (m2c cannot decode ps_madds0) - blends the
-         * marker's own [0x18,0x20]/[0xC,0x14] float pairs into
-         * `candidate` (initially 0,0,0) by a scale factor k derived
-         * from the signed tilt byte, dt, and 3 shared constants -
-         * same k formula as game/SetupAimTurnState.c's own equivalent
-         * blocks (`lbl_8029C91C`/`lbl_8029C900`/`lbl_8029C8D4` here
-         * playing the same roles as that file's own `lbl_8029E9EC`/
-         * `lbl_8029E9E4`/`lbl_8029EA0C`). */
+        /* Pan the camera along its up and right axes by the tilt. */
         if (tiltY != lbl_8029C8D8) {
-            register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register const f32 *pC1 = &lbl_8029C91C;
-            register const f32 *pC2 = &lbl_8029C900;
-            register const f32 *pC3 = &lbl_8029C8D4;
-            register f32 tiltF = tiltY;
-            register f32 dtF = dt;
-            register f32 *p18 = (f32 *) ((u8 *) marker + 0x18);
-            register f32 *p20 = (f32 *) ((u8 *) marker + 0x20);
-            register f32 *p0 = &candidate[0];
-            register f32 *p2 = &candidate[2];
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      ps_c1, 0(pC1)
-                lfs      ps_c2, 0(pC2)
-                lfs      ps_c3, 0(pC3)
-                fmuls    ps_k, tiltF, dtF
-                fmuls    ps_k, ps_c1, ps_k
-                fmuls    ps_k, ps_c2, ps_k
-                fdivs    ps_k, ps_k, ps_c3
-                psq_l    ps_tmp1, 0(p18), 0, 0
-                psq_l    ps_tmp2, 0(p20), 1, 0
-                psq_l    ps_c1, 0(p0), 0, 0
-                psq_l    ps_c2, 0(p2), 1, 0
-                ps_madds0 ps_tmp1, ps_tmp1, ps_k, ps_c1
-                ps_madds0 ps_tmp2, ps_tmp2, ps_k, ps_c2
-                psq_st   ps_tmp1, 0(p0), 0, 0
-                psq_st   ps_tmp2, 0(p2), 1, 0
-            }
-#endif // clang-format on
+            ScaleAddVec(&candidate, &marker->camera.up, (lbl_8029C900 * (lbl_8029C91C * (tiltY * dt))) / lbl_8029C8D4, &candidate);
             anyTilt = TRUE;
         }
         if (tiltX != lbl_8029C8D8) {
-            register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-            register const f32 *pC1 = &lbl_8029C91C;
-            register const f32 *pC2 = &lbl_8029C900;
-            register const f32 *pC3 = &lbl_8029C8D4;
-            register f32 tiltF = tiltX;
-            register f32 dtF = dt;
-            register f32 *pC = (f32 *) ((u8 *) marker + 0xC);
-            register f32 *p14 = (f32 *) ((u8 *) marker + 0x14);
-            register f32 *p0 = &candidate[0];
-            register f32 *p2 = &candidate[2];
-#ifdef __MWERKS__ // clang-format off
-            ASM {
-                lfs      ps_c1, 0(pC1)
-                lfs      ps_c2, 0(pC2)
-                lfs      ps_c3, 0(pC3)
-                fmuls    ps_k, tiltF, dtF
-                fmuls    ps_k, ps_c1, ps_k
-                fmuls    ps_k, ps_c2, ps_k
-                fdivs    ps_k, ps_k, ps_c3
-                psq_l    ps_tmp1, 0(pC), 0, 0
-                psq_l    ps_tmp2, 0(p14), 1, 0
-                psq_l    ps_c1, 0(p0), 0, 0
-                psq_l    ps_c2, 0(p2), 1, 0
-                ps_madds0 ps_tmp1, ps_tmp1, ps_k, ps_c1
-                ps_madds0 ps_tmp2, ps_tmp2, ps_k, ps_c2
-                psq_st   ps_tmp1, 0(p0), 0, 0
-                psq_st   ps_tmp2, 0(p2), 1, 0
-            }
-#endif // clang-format on
+            ScaleAddVec(&candidate, &marker->camera.right, (lbl_8029C900 * (lbl_8029C91C * (tiltX * dt))) / lbl_8029C8D4, &candidate);
             anyTilt = TRUE;
         }
 
         if (anyTilt) {
             Vec refPoint;
 
-            /* candidate = marker's own current position + the tilt
-             * blend above - hand-transcribed real Gekko ps_add (m2c
-             * cannot decode it). */
-            {
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = candidate;
-                register f32 *pB = (f32 *) marker;
-                register f32 *pDst = candidate;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 0, 0
-                    psq_l    ps_b0, 0(pB), 0, 0
-                    psq_l    ps_a1, 8(pA), 1, 0
-                    psq_l    ps_b1, 8(pB), 1, 0
-                    ps_add   ps_a0, ps_a0, ps_b0
-                    ps_add   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 1, 0
-                }
-#endif // clang-format on
-            }
+            AddVecInPlace(&candidate, &marker->camera.eye);
 
             if (GetSkyDomePosition(&refPoint) != 0) {
-                f32 delta[3];
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = candidate;
-                register f32 *pB = &refPoint.x;
-                register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 0, 0
-                    psq_l    ps_b0, 0(pB), 0, 0
-                    psq_l    ps_a1, 8(pA), 1, 0
-                    psq_l    ps_b1, 8(pB), 1, 0
-                    ps_sub   ps_a0, ps_a0, ps_b0
-                    ps_sub   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 1, 0
-                }
-#endif // clang-format on
-                if (ComputeDistance3D(delta) < lbl_8029C948) {
-                    M2C_FIELD(marker, f32 *, 0) = candidate[0];
-                    M2C_FIELD(marker, f32 *, 4) = candidate[1];
-                    M2C_FIELD(marker, f32 *, 8) = candidate[2];
+                Vec delta;
+
+                SubVec(&delta, &candidate, &refPoint);
+                if (ComputeDistance3D(&delta.x) < lbl_8029C948) {
+                    marker->camera.eye = candidate;
                 }
             } else {
-                M2C_FIELD(marker, f32 *, 0) = candidate[0];
-                M2C_FIELD(marker, f32 *, 4) = candidate[1];
-                M2C_FIELD(marker, f32 *, 8) = candidate[2];
+                marker->camera.eye = candidate;
             }
         }
     }
