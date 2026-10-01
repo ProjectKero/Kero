@@ -127,6 +127,13 @@ typedef struct SceneView {
                     f32 sideDistance;    /* status 7 puts the eye this far along sideAxis */
                 };
             };
+            struct {                 /* status 3, the chase of a thrown arc (StartArcChaseCamera) */
+                Vec arcDir;          /* +0x35C: the arc's launch heading */
+                f32 arcApexTime;     /* +0x368: seconds from launch to the arc's apex */
+                f32 arcRise;         /* +0x36C */
+                f32 arcDistance;     /* +0x370: from the eye to where the arc starts */
+                f32 arcProgress;     /* +0x374: how far along the chase is, 0 at the start */
+            };
             struct {                 /* status 12, a camera shake */
                 u8 pad35C[8];
                 f32 shakeRightAmp;   /* +0x364: how far it swings along the camera's right axis */

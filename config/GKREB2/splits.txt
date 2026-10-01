@@ -2401,6 +2401,9 @@ game/fn_800BD57C.c:
 game/fn_800BD6A8.c:
 	.text       start:0x800BD6A8 end:0x800BD73C
 
+game/StartArcChaseCamera.c:
+	.text       start:0x800BD73C end:0x800BD990
+
 game/AimTrailMarkerSetup.c:
 	.text       start:0x800BD990 end:0x800BDAA8
 

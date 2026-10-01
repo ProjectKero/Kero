@@ -10,6 +10,10 @@ extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt ste
 extern const f32 lbl_8029C898; /* 0.0f (.sbss, never written): a squared length of exactly this skips the rsqrt */
 extern const f32 kNormalizeEpsilon; /* 1e-7f: shorter vectors are not normalized */
 extern const f32 kHalf;
+extern const f32 kGravityMagnitude; /* 9.81f */
+extern const f32 lbl_8029EE40; /* 0.625f */
+extern const f32 lbl_8029EE44; /* 1/120: a second copy of kArcStepFine in the camera code's pool */
+extern const f32 lbl_8029EE48; /* 1.2f */
 extern const f32 kDecalHalf; /* 0.5f: the decal drawers' UV half scale */
 extern f32 kQuarter;
 extern const f32 kHitReactionTimerZero;

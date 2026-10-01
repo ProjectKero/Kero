@@ -45,7 +45,7 @@
 #include "game/MotionSweep.h"
 #include "game/AlignedMtx44.h"
 #include "game/fn_800BD6A8.h"
-#include "game/fn_800BD73C.h"
+#include "game/StartArcChaseCamera.h"
 #include "game/fabsf.h"
 #include "game/NewGameSetup.h"
 #include "game/AimReactionTable.h"
@@ -86,7 +86,7 @@
 #include "game/fn_80095534.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800BD6A8.h"
-#include "game/fn_800BD73C.h"
+#include "game/StartArcChaseCamera.h"
 #include "game/RenderSlotAnim.h"
 #include "game/CalcProjectileRange.h"
 #include "game/GetTextureCacheSlot.h"
@@ -824,7 +824,7 @@ void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
                 }
             }
             if (view->status == 3) {
-                fn_800BD73C(view, ctx + 0x300, 1);
+                StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 1);
                 fn_800BD6A8(view, ctx + 0x300);
             }
         }
@@ -1468,7 +1468,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
  * one spline step (`SimulateProjectileLanding`/`fn_8003ED64`). Then handles the
  * current pad-input event mask (`arg1->8`), an aim-camera state
- * transition (`ActivateSceneView`/`fn_800BD73C`/`fn_800BD6A8`/`SetupAimTrailMarker`),
+ * transition (`ActivateSceneView`/`StartArcChaseCamera`/`fn_800BD6A8`/`SetupAimTrailMarker`),
  * and (when the active camera isn't in "action replay" mode) applies a
  * D-pad-shaped power-tilt adjustment to `var_r30`'s own 4-float array
  * fields (0x0/0x8, tilted toward 0x18/0x20 or 0xC/0x14 by
@@ -1565,14 +1565,14 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             if (varR30 != &((Scene *) scene)->views[1]) {
                 if (varR30 == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
-                    fn_800BD73C(ActivateSceneView(scene, 2), (u8 *) arg0 + 0x300, 0);
+                    StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) ((u8 *) arg0 + 0x300), 0);
                 }
                 varR30 = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(varR30, (u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0x7FFFFFFF);
             } else {
                 varR30 = ActivateSceneView(scene, 2);
-                fn_800BD73C(varR30, (u8 *) arg0 + 0x300, 1);
+                StartArcChaseCamera(varR30, (MotionSweep *) ((u8 *) arg0 + 0x300), 1);
                 fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
             }
             goto block_40;
@@ -1603,7 +1603,7 @@ block_40:
     if ((varR30 == &((Scene *) scene)->views[0]) && ((tiltX != 0) || (tiltY != 0))) {
         memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
         varR30 = ActivateSceneView(scene, 2);
-        fn_800BD73C(varR30, (u8 *) arg0 + 0x300, 0);
+        StartArcChaseCamera(varR30, (MotionSweep *) ((u8 *) arg0 + 0x300), 0);
         fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
         SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
     }

@@ -21,7 +21,7 @@
 #include "game/ApplyStrokePlayAimInput.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
-#include "game/fn_800BD73C.h"
+#include "game/StartArcChaseCamera.h"
 #include "game/OrbitSceneViewCamera.h"
 #include "game/RenderSlotAnim.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
@@ -194,7 +194,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             if (actor != &((Scene *) scene)->views[1]) {
                 if (actor == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
-                    fn_800BD73C(ActivateSceneView(scene, 2), ctx + 0x300, 0);
+                    StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                 }
                 actor = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
@@ -235,7 +235,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
         case 5:
             actor = ActivateSceneView(scene, 2);
-            fn_800BD73C(actor, ctx + 0x300, 1);
+            StartArcChaseCamera(actor, (MotionSweep *) (ctx + 0x300), 1);
             fn_800BD6A8(actor, ctx + 0x300);
             lbl_8029C142 = 0;
             break;
@@ -404,7 +404,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 if (actor != &((Scene *) scene)->views[1]) {
                     if (actor == &((Scene *) scene)->views[0]) {
                         CopySceneSlotView(scene, 2, 0);
-                        fn_800BD73C(ActivateSceneView(scene, 2), ctx + 0x300, 0);
+                        StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                     }
                     actor = ActivateSceneView(scene, 1);
                     SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
@@ -432,7 +432,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             if ((actor == &((Scene *) scene)->views[0]) && (dx != 0 || dy != 0)) {
                 memcpy((u8 *) scene + 0x7B0, actor, 0x3A0);
                 actor = ActivateSceneView(scene, 2);
-                fn_800BD73C(actor, ctx + 0x300, 0);
+                StartArcChaseCamera(actor, (MotionSweep *) (ctx + 0x300), 0);
                 fn_800BD6A8(actor, ctx + 0x300);
                 SetSlotModeFlag(ctx + 0x460, 0);
             }

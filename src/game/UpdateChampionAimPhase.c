@@ -22,7 +22,7 @@
 #include "game/fn_8006CCF0.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
-#include "game/fn_800BD73C.h"
+#include "game/StartArcChaseCamera.h"
 #include "game/SetupAimTrailMarker.h"
 #include "game/SharedConstants.h"
 
@@ -259,7 +259,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             if (marker != &((Scene *) scene)->views[1]) {
                 if (marker == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
-                    fn_800BD73C(ActivateSceneView(scene, 2), ctx + 0x300, 0);
+                    StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                 }
                 marker = ActivateSceneView(scene, 1);
                 SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
@@ -308,7 +308,7 @@ tilt_check : {
     if ((marker == &((Scene *) scene)->views[0]) && ((tiltX != lbl_8029C8D8) || (tiltY != lbl_8029C8D8))) {
         memcpy((u8 *) scene + 0x7B0, marker, 0x3A0);
         marker = ActivateSceneView(scene, 2);
-        fn_800BD73C(marker, ctx + 0x300, 0);
+        StartArcChaseCamera(marker, (MotionSweep *) (ctx + 0x300), 0);
         fn_800BD6A8(marker, ctx + 0x300);
         SetSlotModeFlag(ctx + 0x460, 0);
     }

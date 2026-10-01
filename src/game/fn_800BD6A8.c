@@ -9,7 +9,6 @@
 #define ASM
 #endif
 
-extern const f32 lbl_8029EE3C; /* 9.81f (gravity) */
 
 /**
  * @note Address: 0x800BD6A8
@@ -35,7 +34,7 @@ extern const f32 lbl_8029EE3C; /* 9.81f (gravity) */
 void fn_800BD6A8(register void *ctx, register void *pos) {
     register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6;
     register const f32 *pHalf = &kHalf;
-    register const f32 *pGrav = &lbl_8029EE3C;
+    register const f32 *pGrav = &kGravityMagnitude;
     s32 stack[3];
     register s32 *pStack = stack;
 

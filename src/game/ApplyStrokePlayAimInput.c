@@ -20,7 +20,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/fn_800BD6A8.h"
-#include "game/fn_800BD73C.h"
+#include "game/StartArcChaseCamera.h"
 #include "game/ApplyStrokePlayAimInput.h"
 
 /* stroke play's own copies of the aim constants */
@@ -316,7 +316,7 @@ void ApplyStrokePlayAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) 
                 }
             }
             if (view->status == 3) {
-                fn_800BD73C(view, ctx + 0x300, 1);
+                StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 1);
                 fn_800BD6A8(view, ctx + 0x300);
             }
         }
