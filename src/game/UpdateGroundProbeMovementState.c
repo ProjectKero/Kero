@@ -58,7 +58,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 67.99% (fuzzy)
+ * @note Match: 82.83% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -282,15 +282,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (obj + 0xb0) = *(s32 *) (obj + 0x30);
         *(s32 *) (obj + 0xb4) = *(s32 *) (obj + 0x34);
 
-        if ((*(u16 *) (obj + 0x114) & 0xff00) == 0x400) {
-            f32 speedSq = *(f32 *) (obj + 0x2c) * *(f32 *) (obj + 0x2c) + *(f32 *) (obj + 0x34) * *(f32 *) (obj + 0x34);
-            if ((speedSq < lbl_8029CB08) &&
-                (*(f32 *) (obj + 0x2c) * *(f32 *) (obj + 0x2c) + *(f32 *) (obj + 0x30) * *(f32 *) (obj + 0x30) < lbl_8029CB3C)) {
-                fn_800128F8(arg0, arg1);
-            } else if ((s8) (u8) *(u16 *) (obj + 0x114) == 0x7F) {
-                fn_800128F8(arg0, arg1);
-            }
-        } else if (*(u32 *) (obj + 0) & 0x100) {
+        if (*(u32 *) (obj + 0) & 0x100) {
             f32 dist3D = ComputeDistance3D((f32 *) (obj + 0x2c)) / lbl_8029CB34;
             if (dist3D > lbl_8029CAE4) {
                 dist3D = lbl_8029CAE4;
@@ -323,6 +315,13 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 } else {
                     fn_800128F8(arg0, arg1);
                 }
+            }
+        } else if ((*(u16 *) (obj + 0x114) & 0xff00) == 0x400) {
+            f32 speedSq = *(f32 *) (obj + 0x2c) * *(f32 *) (obj + 0x2c) + *(f32 *) (obj + 0x34) * *(f32 *) (obj + 0x34);
+            if (((speedSq < lbl_8029CB08) &&
+                 (*(f32 *) (obj + 0x2c) * *(f32 *) (obj + 0x2c) + *(f32 *) (obj + 0x30) * *(f32 *) (obj + 0x30) < lbl_8029CB3C)) ||
+                ((s8) (u8) *(u16 *) (obj + 0x114) == 0x7F)) {
+                fn_800128F8(arg0, arg1);
             }
         }
     }
