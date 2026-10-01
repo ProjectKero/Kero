@@ -842,7 +842,7 @@ void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80095B94
  * @note Size: 0x68
- * @note Match: 84.42% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * `lbl_8016E77C[4]` - Attract Mode's own dispatch-table slot 4, called as
  * `(ctx, pad, dt)` like every sibling entry (see game/LevelStateUpdateAttractMode.c's
@@ -863,20 +863,8 @@ void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
  * On success, just sets a flag bit (`ctx->4 |= 0x10000000`) - real meaning
  * of that specific bit not independently confirmed.
  *
- * Always returns 0 (both paths converge on the same `li r3, 0`) -
- * confirmed via ground-truth disasm, not an m2c guess.
- *
- * NonMatching, 10 real word diffs (our compile 96 bytes vs retail's real
- * 104 bytes) - the first 3 stores (`g_pendingStageIndex`/`g_gameStateFlags`/
- * `g_nextGameStateIndex`, reordered to match retail exactly - RESOLVED
- * a 12-diff relocation-order mismatch this way) now match byte-for-byte;
- * the remaining gap starts exactly at the `if` block's own closing branch
- * and covers the `else` branch + epilogue. Retail keeps what looks like a
- * genuinely redundant 3rd `li r3, 0` at the branch join point even though
- * r3 is already 0 from the `if` block's own stores - tried an early-
- * return-per-branch restructure (no shared join at all), which regressed
- * to 18 diffs / 100 bytes, reverted. Small residual on an otherwise
- * logic-confirmed function, not chased further.
+ * Always returns 0; the success path returns from inside its else branch,
+ * the bail-out path falls through to the final return.
  */
 s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
@@ -887,6 +875,7 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
         g_nextGameStateIndex = GAME_STATE_FRONT_END;
     } else {
         *(s32 *) (ctx + 4) |= 0x10000000;
+        return 0;
     }
 
     return 0;
