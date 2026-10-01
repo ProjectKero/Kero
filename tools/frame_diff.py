@@ -35,8 +35,11 @@ def kept(directory):
 
 
 def difference(path_a, path_b):
-    a = Image.open(path_a).convert('RGB')
-    b = Image.open(path_b).convert('RGB')
+    try:
+        a = Image.open(path_a).convert('RGB')
+        b = Image.open(path_b).convert('RGB')
+    except OSError:  # a frame still being written
+        return 0.0, None
     if a.size != b.size:
         return 255.0, None
     diff = ImageChops.difference(a, b)

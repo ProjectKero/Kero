@@ -591,10 +591,8 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                         ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
                         f32 radius = shape->radius;
                         f32 paddedRadius = radius * node->scale.x + threshold;
-                        f32 dx = node->pos.x - pos->x;
-                        f32 dz = node->pos.z - pos->z;
 
-                        hit = ((dx * dx + dz * dz) < (paddedRadius * paddedRadius)) ? 1 : 0;
+                        hit = (SquareDistVec(&node->pos, pos) < (paddedRadius * paddedRadius)) ? 1 : 0;
                     } else if (shapeType == 3) {
                         hit = TestSegmentVsCapsuleNode(record, node);
                     } else {
