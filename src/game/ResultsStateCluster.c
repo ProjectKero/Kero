@@ -531,6 +531,8 @@ void ExitResultsState(void) {
 }
 
 #include "game/SpawnCharacterActor.h"
+#include "game/CollisionNode.h"
+#include "game/BuildRotationMatrices.h"
 #include "game/AllocScaleRecord.h"
 #include "game/fn_8006E930.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
@@ -545,7 +547,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 73.31% (fuzzy)
+ * @note Match: 80.02% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -638,14 +640,25 @@ void InitResultsState(void) {
     fn_800AD458(scene, &g_stateAssetTable[g_pendingStageIndex], TRUE, NULL);
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
-        u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
-        void *rec = SpawnCharacterActor(tmpl[0]);
+        CourseTemplateEntry *tmpl = &g_resolvedCourseHandle.templates[i];
+        CollisionNode *rec = SpawnCharacterActor(tmpl->kind);
 
         if (rec != NULL) {
-            *(f32 *) ((u8 *) rec + 0x44) = *(f32 *) (tmpl + 0x14);
-            *(f32 *) ((u8 *) rec + 0x38) = *(f32 *) (tmpl + 8);
-            *(f32 *) ((u8 *) rec + 0x3C) = *(f32 *) (tmpl + 0xC);
-            *(f32 *) ((u8 *) rec + 0x40) = *(f32 *) (tmpl + 0x10);
+            Mtx44 rotMtx;
+
+            RotYToMtx44(rotMtx, tmpl->yRotation);
+            rec->basisRow0.x = rotMtx[0][0];
+            rec->basisRow0.y = rotMtx[0][1];
+            rec->basisRow0.z = rotMtx[0][2];
+            rec->basisRow1.x = rotMtx[1][0];
+            rec->basisRow1.y = rotMtx[1][1];
+            rec->basisRow1.z = rotMtx[1][2];
+            rec->basisRow2.x = rotMtx[2][0];
+            rec->basisRow2.y = rotMtx[2][1];
+            rec->basisRow2.z = rotMtx[2][2];
+            rec->pos.x = tmpl->x;
+            rec->pos.y = tmpl->y;
+            rec->pos.z = tmpl->z;
         }
     }
 
