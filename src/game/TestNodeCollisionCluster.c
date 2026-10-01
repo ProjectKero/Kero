@@ -428,7 +428,7 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
 /**
  * @note Address: 0x800B6FE0
  * @note Size: 0x348
- * @note Match: 27.30% (fuzzy)
+ * @note Match: 73.83% (fuzzy)
  *
  * NonMatching (unchanged by this file's own fusion): prologue shape
  * itself differs (retail uses a plain fixed `stwu` frame, this compile
@@ -485,22 +485,19 @@ s32 TestPointVsCollisionNode(void *self, void *node, f32 *pos, f32 threshold) {
  *
  * `node`/`actor` are now real `CollisionNode *`/offset-cast pointers per
  * this cluster's established conventions (see include/game/CollisionNode.h).
- * NonMatching first pass, written as scalar C rather than retail's real
- * paired-single instruction selection for the delta/box-overlap math (same
- * class of gap already documented on game/TestSegmentVsFaceNode.c/
- * game/TestSegmentVsCapsuleNode.c in this exact cluster) - every field
- * offset, flag bit, and helper call argument confirmed via full
- * instruction cross-check against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800B6FE0_text.s).
+ * The record's +0x10 delta (`*pos - actor->pos`) is cached up front, as the
+ * sibling tests expect. NonMatching: the shape-kind switch follows retail's
+ * block order (box, capsule, sphere); the remaining gap is register
+ * allocation and the order of the box-overlap compares.
  */
 CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     u8 *a = (u8 *) actor;
     f32 pad = lbl_8029ED74 * threshold;
-    f32 boxMin[3];
     f32 boxMax[3];
+    f32 boxMin[3];
     CollisionNode *node;
     CollisionNode *result = NULL;
-    AlignedMtx44 mtx;
+    Mtx44 mtx;
     u8 record[0xd0];
 
     boxMin[0] = *(f32 *) (a + 0x38) + *(f32 *) (a + 0x20) - pad;
@@ -520,6 +517,7 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     *(f32 *) (record + 0x04) = threshold;
     *(void **) (record + 0x08) = NULL;
     *(f32 *) (record + 0x0c) = lbl_8029ED5C;
+    SubVec((Vec *) (record + 0x10), pos, (Vec *) (a + 0x38));
     *(Vec *) (record + 0x28) = *(Vec *) (a + 0x38);
     *(f32 *) (record + 0x34) = pos->x;
     *(f32 *) (record + 0x38) = pos->y;
@@ -550,19 +548,11 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                         mesh = mesh->faceMesh.next;
                     }
                 } else {
-                    s32 shapeType = flags & COLLISION_NODE_FLAG_SHAPE_KIND_MASK;
-
-                    if (shapeType == 2) {
-                        ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
-                        f32 radius = shape->radius;
-                        f32 paddedRadius = radius * node->scale.x + threshold;
-
-                        hit = (SquareDistVec(&node->pos, pos) < (paddedRadius * paddedRadius)) ? 1 : 0;
-                    } else if (shapeType == 3) {
-                        hit = TestSegmentVsCapsuleNode(record, node);
-                    } else {
-                        BuildNodeWorldToLocalMtx(mtx.m, node);
-                        TransformPoints(mtx.m, record + 0xb8, record + 0x28, 2);
+                    switch (flags & COLLISION_NODE_FLAG_SHAPE_KIND_MASK) {
+                    case 0:
+                    case 1:
+                        BuildNodeWorldToLocalMtx(mtx, node);
+                        TransformPoints(mtx, record + 0xb8, record + 0x28, 2);
 
                         hit = 1;
                         if (*(f32 *) (record + 0xc4) + threshold < node->extentMin.x) {
@@ -578,6 +568,18 @@ CollisionNode *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
                         } else if (*(f32 *) (record + 0xcc) - threshold > node->extentMax.z) {
                             hit = 0;
                         }
+                        break;
+                    case 3:
+                        hit = TestSegmentVsCapsuleNode(record, node);
+                        break;
+                    case 2: {
+                        ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+                        f32 radius = shape->radius;
+                        f32 paddedRadius = radius * node->scale.x + threshold;
+
+                        hit = (SquareDistVec(&node->pos, pos) < (paddedRadius * paddedRadius)) ? 1 : 0;
+                        break;
+                    }
                     }
                 }
             }
