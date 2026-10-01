@@ -944,7 +944,7 @@ config.libs = [
             Object(Matching, "game/InitActorCollisionShapeAndLevelExitCallback.c"),
             Object(Matching, "game/fn_800867B0.c"),
             Object(NonMatching, "game/fn_800869F8.c"),  # Also lands fn_8008699C (0x8008699C, size 0x5C, address-contiguous right before) - previously unclaimed: calls InitCtxSubtypeAndAllocExtraData(ctx, 0x35), sets extraData->0x20=3, appends ctx into the SAME lbl_802641C0 registry this file's own fn_800869F8 resets. Exact size match, 8/0x5c instructions differ (register tiebreak) - flipped this whole file to NonMatching for that one function; fn_800869F8 itself individually re-verified TRUE 0 diff, unaffected.
-            Object(NonMatching, "game/ParticleEffectPresets.c"),  # the particle effect presets (0x80088388-0x8008A5BC): each preset, its task init and the tick that inlines it, compiled with deferred code generation
+            Object(Matching, "game/ParticleEffectPresets.c"),  # the particle effect presets (0x80088388-0x8008A5BC): each preset, its task init and the tick that inlines it, compiled with deferred code generation
             Object(Matching, "game/DrawPlayerParticleItems.c"),
             Object(Matching, "game/CallPerEligiblePlayerSlot.c"),
             Object(Matching, "game/fn_8008A7D0.c"),

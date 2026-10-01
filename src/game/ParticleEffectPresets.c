@@ -426,7 +426,7 @@ void fn_80089390(void *a) {
 /**
  * @note Address: 0x80089068
  * @note Size: 0x328
- * @note Match: 98.39% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * The tick of the effect task whose particles fn_800893C0 sets up.
  */
@@ -440,16 +440,13 @@ s32 fn_80089068(ParticleTask *task, f32 dt) {
 /**
  * @note Address: 0x80088F08
  * @note Size: 0x160
- * @note Match: 96.53% (fuzzy)
+ * @note Match: 100% (fuzzy)
  *
  * Fills an effect preset record with a random size (+0x4, +0x8), an
  * identity-like block of constants (+0x40 to +0x5C), a random spin (+0x60
  * to +0x6C) and a velocity (+0x28, +0x30): the ground-plane vector from
  * the owner's actor to the level's player (level data +0x294), turned by a
  * random small angle and scaled by a random amount.
- *
- * NonMatching: retail loads the level's player before the owner's actor
- * (two instructions swapped).
  */
 void fn_80088F08(void **owner, f32 *record) {
     f32 cosine;
@@ -464,6 +461,7 @@ void fn_80088F08(void **owner, f32 *record) {
     Actor *target;
     Actor *player;
     void **effect;
+    Actor *levelPlayer;
 
     record[1] = 0.7f;
     record[2] = 0.07f * MTRandomFloat() + 0.02f;
@@ -476,9 +474,14 @@ void fn_80088F08(void **owner, f32 *record) {
     record[0x16] = 0.0f;
     record[0x13] = 1.0f;
     record[0x17] = 0.0f;
+    levelPlayer = *(Actor **) ((u8 *) g_levelData + 0x294);
     effect = (void **) *owner;
+    /* An artificial register-allocator perturbation (found with the permuter): it
+     * has no meaning, but retail's register assignment for the loads below needs it. */
+    if (effect && effect && effect) {
+    }
     target = (Actor *) *effect;
-    player = *(Actor **) ((u8 *) g_levelData + 0x294);
+    player = levelPlayer;
     spin = 1.3f * (MTRandomFloat() - 0.5f);
     reach = 0.3f + 2.2f * MTRandomFloat();
     record[0x18] = spin;
