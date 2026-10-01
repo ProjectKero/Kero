@@ -553,7 +553,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 80.23% (fuzzy)
+ * @note Match: 83.80% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -776,12 +776,12 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) cached + 0x54);
                 *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) cached + 0x58);
 
-                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x44));
+                CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
                 if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                    CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x44), (Vec *) (self + 0x44));
+                    CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x50), (Vec *) (self + 0x44));
                     NormalizeVec3(self + 0x44);
                 }
-                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x44), (Vec *) (self + 0x5C));
+                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                 NormalizeVec3(self + 0x5C);
             }
         }
@@ -820,15 +820,15 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             *(void **) (obj + 0x1C) = hitTrack;
             NormalizeVec3(sp30);
 
-            CrossVec((Vec *) sp30, (Vec *) sp30, (Vec *) (self + 0x44));
+            CrossVec((Vec *) sp30, (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
             if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x44), (Vec *) (self + 0x44));
+                CrossVec((Vec *) sp30, (Vec *) (self + 0x50), (Vec *) (self + 0x44));
                 NormalizeVec3(self + 0x44);
             }
             *(s32 *) (self + 0x50) = sp30[0];
             *(s32 *) (self + 0x54) = sp30[1];
             *(f32 *) (self + 0x58) = *(f32 *) &sp30[2];
-            CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x44), (Vec *) (self + 0x5C));
+            CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
             NormalizeVec3(self + 0x5C);
         } else {
             void *cached = *(void **) (obj + 8);
@@ -851,12 +851,12 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 *(s32 *) (self + 0x54) = *(s32 *) ((u8 *) cached + 0x54);
                 *(f32 *) (self + 0x58) = *(f32 *) ((u8 *) cached + 0x58);
 
-                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x44));
+                CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
                 if (NormalizeVec3(self + 0x44) < lbl_8029CB08) {
-                    CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x44), (Vec *) (self + 0x44));
+                    CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x50), (Vec *) (self + 0x44));
                     NormalizeVec3(self + 0x44);
                 }
-                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x44), (Vec *) (self + 0x5C));
+                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                 NormalizeVec3(self + 0x5C);
             }
         }
