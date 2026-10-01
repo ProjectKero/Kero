@@ -5,7 +5,7 @@
 #include "game/DrawMultilineText.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/DrawQuad.h"
-#include "game/DrawVsArenaEntry.h"
+#include "game/DrawVsArenaRulesetSelect.h"
 #include "game/LanguageStringTables.h"
 #include "game/Message.h"
 #include "game/Scene.h"
@@ -25,13 +25,13 @@ extern TexturedRect lbl_802509C8[0x3B];
  * @note Size: 0x354
  * @note Match: 100% (fuzzy)
  *
- * Draws the ENTRY screen of the VS arena setup (tab 0), faded by that tab's
+ * Draws the ruleset page of the VS arena setup (tab 0), faded by that tab's
  * glow: the frame of the panel from the first icon sheet, then, from the
  * second, the highlight over the ruleset the player has picked (total score
  * or most holes won) with that ruleset's blurb below it. While the menu is
  * locked, fn_800C4910 draws what is over the frame.
  */
-void DrawVsArenaEntry(VsArenaSetupState *state) {
+void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
     s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[0].value) | 0xFFFF0000 | 0xFF00;
     ShapeRecord *icon;
 

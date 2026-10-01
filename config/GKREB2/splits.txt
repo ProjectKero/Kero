@@ -2467,11 +2467,17 @@ game/VsArenaStateCluster.c:
 game/GetNextPadSlot.c:
 	.text       start:0x800C2E80 end:0x800C2FC0
 
-game/DrawVsArenaEntry.c:
+game/DrawVsArenaRulesetSelect.c:
 	.text       start:0x800C2FC0 end:0x800C3314
 
-game/DrawVsArenaAssignPlayers.c:
+game/DrawVsArenaPlayerRows.c:
 	.text       start:0x800C3314 end:0x800C3668
+
+game/DrawVsArenaPlayerSlots.c:
+	.text       start:0x800C3668 end:0x800C3A08
+
+game/DrawVsArenaCharacterAndFrogSelect.c:
+	.text       start:0x800C3A08 end:0x800C3E7C
 
 game/DrawVsArenaItemShop.c:
 	.text       start:0x800C3E7C end:0x800C4910

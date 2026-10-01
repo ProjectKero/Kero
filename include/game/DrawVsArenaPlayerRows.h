@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/UpdateVsArenaSetupState.h"
 
-/* Draws the ASSIGN PLAYERS tab of the VS arena setup (see VsArenaSetupState.tabGlow[1]). */
-void DrawVsArenaAssignPlayers(VsArenaSetupState *state);
+/* Draws the player rows of the VS arena setup (see VsArenaSetupState.tabGlow[1]). */
+void DrawVsArenaPlayerRows(VsArenaSetupState *state);
 
 #endif

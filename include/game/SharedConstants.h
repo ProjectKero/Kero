@@ -65,6 +65,14 @@ extern const f32 lbl_8029EEE0; /* 0.5f */
 extern const f32 lbl_8029EEE4; /* 2.0f */
 extern const f32 lbl_8029EF18; /* 255.0f: a fade fraction to a color byte */
 extern const f32 lbl_8029EF1C; /* 24.0f */
+extern const f32 lbl_8029EF20; /* 10.0f */
+extern const f32 lbl_8029EF24; /* -52.0f */
+extern const f32 lbl_8029EF28; /* -28.0f */
+extern const f32 lbl_8029EF2C; /* 28.0f */
+extern const f32 lbl_8029EF30; /* 52.0f */
+extern const f32 lbl_8029EF34; /* 44.0f */
+extern const f32 lbl_8029EF38; /* -36.0f */
+extern const f32 lbl_8029EF3C; /* 36.0f */
 extern const f32 lbl_8029EED0;
 extern const f32 lbl_8029EEE8;
 extern const f32 lbl_8029FD90;

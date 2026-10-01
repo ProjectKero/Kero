@@ -28,8 +28,10 @@
 
 
 #include "game/DrawVsArenaItemShop.h"
-#include "game/DrawVsArenaEntry.h"
-#include "game/DrawVsArenaAssignPlayers.h"
+#include "game/DrawVsArenaRulesetSelect.h"
+#include "game/DrawVsArenaPlayerRows.h"
+#include "game/DrawVsArenaPlayerSlots.h"
+#include "game/DrawVsArenaCharacterAndFrogSelect.h"
 #include "game/DolphinRuntimeState.h"
 extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/UpdateGashaponState.c's own lbl_8016C688[0x12]) */
 
@@ -38,8 +40,6 @@ extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data
  * field's own comment, include/game/UpdateVsArenaSetupState.h) - i.e.
  * each is "tab N's own per-frame update", for tabs 0/1/2/{3,4,5} (ENTRY /
  * ASSIGN PLAYERS / SELECT A CHARACTER AND FROG's combined 3-state tab). */
-extern void fn_800C3668(VsArenaSetupState *state);
-extern void fn_800C3A08(VsArenaSetupState *state);
 
 
 /* Real lookup tables for VS Mode's player-setup wizard: lbl_802502B0 (0x50
@@ -154,16 +154,16 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         } while (row < 9);
 
         if (state->tabGlow[0].active != 0) {
-            DrawVsArenaEntry(state);
+            DrawVsArenaRulesetSelect(state);
         }
         if (state->tabGlow[1].active != 0) {
-            DrawVsArenaAssignPlayers(state);
+            DrawVsArenaPlayerRows(state);
         }
         if (state->tabGlow[2].active != 0) {
-            fn_800C3668(state);
+            DrawVsArenaPlayerSlots(state);
         }
         if (state->tabGlow[3].active != 0) {
-            fn_800C3A08(state);
+            DrawVsArenaCharacterAndFrogSelect(state);
         }
         if (state->tabGlow[4].active != 0) {
             DrawVsArenaItemShop(state, 0);
