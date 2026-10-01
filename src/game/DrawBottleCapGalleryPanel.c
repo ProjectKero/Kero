@@ -7,6 +7,8 @@
 #include "game/Message.h"
 #include "game/SetTevPresetA.h"
 #include "game/SinPoly.h"
+#include "game/BottleCapGallery.h"
+#include "game/DrawBottleCapGalleryPanel.h"
 #include "game/DrawMultilineText.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
@@ -111,7 +113,7 @@ static void BindMessageChannelTexture(s32 slotIdx) {
  * gallery's own `ctx` context are still largely unconfirmed beyond the
  * offsets named above.
  */
-void DrawBottleCapGalleryPanel(void *ctx) {
+void DrawBottleCapGalleryPanel(BottleCapGallery *ctx) {
     TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r30) from entry to return */
     f32 easedAngle;
     s32 focusedId;
@@ -119,7 +121,7 @@ void DrawBottleCapGalleryPanel(void *ctx) {
     u8 highlightByte;
     s32 i;
 
-    easedAngle = lbl_8029E790 * SinPoly(M2C_FIELD(ctx, f32 *, 0x34)) + lbl_8029E78C;
+    easedAngle = lbl_8029E790 * SinPoly(ctx->spin) + lbl_8029E78C;
 
     BindMessageChannelTexture(4);
     SetTevPresetB(1);
@@ -134,21 +136,20 @@ void DrawBottleCapGalleryPanel(void *ctx) {
 
     highlightByte = (u8) (s32) (lbl_8029E794 * easedAngle);
     highlightColor = ((u32) highlightByte << 24) | ((u32) highlightByte << 16) | 0xFFU;
-    DrawColoredQuad(&base[0x35 + M2C_FIELD(ctx, s32 *, 0x30)], 1, highlightColor);
+    DrawColoredQuad(&base[0x35 + ctx->previousSelected], 1, highlightColor);
 
     BindMessageChannelTexture(5);
 
-    if (M2C_FIELD(ctx, u8 *, 0x1B) != 0) {
+    if (ctx->unlockedCount != 0) {
         SetTevPresetB(1);
         for (i = 0; i < 0x32; i++) {
-            void *slot = (u8 *) ctx + 0x50 + i * 0xA0;
-            if (M2C_FIELD(slot, u8 *, 5) != 0) {
+            if (ctx->slots[i].unlocked != 0) {
                 DrawQuad(&base[2 + i + 1], 1);
             }
         }
     }
 
-    focusedId = M2C_FIELD(ctx, s32 *, 0x2C);
+    focusedId = ctx->selected;
     SetFontAtlas(0);
     {
         u8 *unlockBits = (u8 *) g_currentSaveSlot;
@@ -163,7 +164,7 @@ void DrawBottleCapGalleryPanel(void *ctx) {
         DrawMultilineText(0x29, 0x18D, 0x12, 0x18, 1, label, 0x362F2DFFU);
     }
 
-    if (M2C_FIELD(ctx, u8 *, 0x1A) != 0) {
+    if (ctx->hideUi != 0) {
         BindMessageChannelTexture(6);
         SetTevPresetB(1);
         DrawQuadOffsetXY(&base[0x6A], 1, 0xC8, 0x96);

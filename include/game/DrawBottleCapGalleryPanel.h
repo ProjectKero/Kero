@@ -2,7 +2,8 @@
 #define GAME_DRAWBOTTLECAPGALLERYPANEL
 
 #include <dolphin/types.h>
+#include "game/BottleCapGallery.h"
 
-void DrawBottleCapGalleryPanel(void *ctx);
+void DrawBottleCapGalleryPanel(BottleCapGallery *ctx);
 
 #endif

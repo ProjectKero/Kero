@@ -2,7 +2,8 @@
 #define _GAME_UPDATEBOTTLECAPGALLERY
 
 #include <dolphin/types.h>
+#include "game/BottleCapGallery.h"
 
-void UpdateBottleCapGallery(void *a);
+void UpdateBottleCapGallery(BottleCapGallery *ctx);
 
 #endif

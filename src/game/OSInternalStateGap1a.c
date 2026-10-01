@@ -1,4 +1,5 @@
 #include "game/CandidateActors.h"
+#include "game/BottleCapGallery.h"
 #include <dolphin/types.h>
 #include <dolphin/os.h>
 #include "game/GameSettings.h"
@@ -89,7 +90,7 @@ u8 lbl_8029C142;
 u8 lbl_8029C141;
 u8 lbl_8029C140;
 u8 lbl_8029C13C[0x4];
-void *g_bottleCapState;
+BottleCapGallery *g_bottleCapState;
 s32 lbl_8029C130[2];
 s32 g_pickedCount;
 Actor *g_pickedActors[2];

@@ -99,7 +99,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
 /**
  * @note Address: 0x8008BA30
  * @note Size: 0x4CC
- * @note Match: 77.61% (fuzzy)
+ * @note Match: 78.02% (fuzzy)
  *
  * The Bottle Cap gallery screen's (game state 15, see game/BottleCapState.c)
  * top-level per-frame update+draw routine - called from
@@ -151,8 +151,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  * gallery's own `ctx` context and its 0xA0-byte grid slot record are
  * still largely unconfirmed beyond the offsets named above.
  */
-void UpdateBottleCapGallery(void *a) {
-    void *ctx = a;
+void UpdateBottleCapGallery(BottleCapGallery *ctx) {
     TexturedRect *base = lbl_8016DA20; /* kept live the whole function - real disasm holds this in one register (r31) from entry to return, same convention as game/DrawBottleCapGalleryPanel.c */
     s32 i;
 
@@ -160,8 +159,8 @@ void UpdateBottleCapGallery(void *a) {
     SetTextRenderState();
     DrawBottleCapGalleryPanel(ctx);
 
-    if ((s16) M2C_FIELD(ctx, s16 *, 0x1E) != 0) {
-        u32 flashColor = 0x28780A00U | (u8) M2C_FIELD(ctx, s16 *, 0x1E);
+    if (ctx->flashAlpha != 0) {
+        u32 flashColor = 0x28780A00U | (u8) ctx->flashAlpha;
 
         SetTexturedBlendState();
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4U);
@@ -174,7 +173,7 @@ void UpdateBottleCapGallery(void *a) {
     DrawChampionSceneFrame(g_scene);
     SetRenderOption(RENDER_OPTION_0x8B, g_scene->field0x08);
 
-    if (M2C_FIELD(ctx, f32 *, 0x38) > lbl_8029E760) {
+    if (ctx->titleX > lbl_8029E760) {
         SceneView *view = g_scene->activeView;
         Mtx44 identA; /* built once, never mutated - passed as every DrawShapeNode call's constant 4th arg below */
 
@@ -184,14 +183,14 @@ void UpdateBottleCapGallery(void *a) {
         Mtx44Identity(identA);
 
         for (i = 0; i < 0x32; i++) {
-            void *slot = (u8 *) ctx + 0x50 + i * 0xA0;
-            f32 slotZ = M2C_FIELD(slot, f32 *, 0x8);
+            BottleCapSlot *slot = &ctx->slots[i];
+            f32 slotX = slot->x;
 
-            if ((slotZ > lbl_8029E768) && (slotZ < kBottleCapSlideInX)) {
+            if ((slotX > lbl_8029E768) && (slotX < kBottleCapSlideInX)) {
                 Mtx44 identB;
                 Mtx44 rowMtx;
                 f32 axisVec[3];
-                f32 dx = view->camera.eye.x - slotZ;
+                f32 dx = view->camera.eye.x - slotX;
                 f32 dy = view->camera.eye.z - lbl_8029E76C;
                 f32 distSq = (dx * dx) + (dy * dy);
                 void *targetActor;
@@ -211,19 +210,19 @@ void UpdateBottleCapGallery(void *a) {
                 M2C_FIELD(identB, f32 *, 0x20) = -dx; /* row2.x */
                 M2C_FIELD(identB, f32 *, 0x28) = -dy; /* row2.z */
 
-                axisVec[0] = M2C_FIELD(slot, f32 *, 0x10);
-                axisVec[1] = M2C_FIELD(slot, f32 *, 0x10);
+                axisVec[0] = slot->scale;
+                axisVec[1] = slot->scale;
                 axisVec[2] = kBottleCapActorOne;
 
-                ConcatMtx44(rowMtx, (u8 *) slot + 0x60, identB);
-                ConcatMtx44(identB, rowMtx, (u8 *) slot + 0x20);
+                ConcatMtx44(rowMtx, slot->modelMtx, identB);
+                ConcatMtx44(identB, rowMtx, slot->spin);
                 fn_80140174(identB, axisVec);
 
-                targetActor = M2C_FIELD(slot, void **, 0x0);
+                targetActor = slot->model;
                 if (targetActor != NULL) {
-                    M2C_FIELD(targetActor, f32 *, 0x38) = slotZ;
+                    M2C_FIELD(targetActor, f32 *, 0x38) = slotX;
                     M2C_FIELD(targetActor, f32 *, 0x40) = lbl_8029E76C;
-                    M2C_FIELD(targetActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
+                    M2C_FIELD(targetActor, f32 *, 0x3C) = ctx->titleX;
                     Mtx44ToMtx33(identB, (u8 *) targetActor + 0x44);
                     DrawShapeNode(view, targetActor, g_scene->shapeTable, identA);
                 }
@@ -231,9 +230,9 @@ void UpdateBottleCapGallery(void *a) {
                 {
                     void *spotlightActor = M2C_FIELD(g_renderSlotHandleTable, void **, 0x4C);
 
-                    M2C_FIELD(spotlightActor, f32 *, 0x38) = slotZ;
+                    M2C_FIELD(spotlightActor, f32 *, 0x38) = slotX;
                     M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
-                    M2C_FIELD(spotlightActor, f32 *, 0x3C) = M2C_FIELD(ctx, f32 *, 0x38);
+                    M2C_FIELD(spotlightActor, f32 *, 0x3C) = ctx->titleX;
                     Mtx44ToMtx33(identB, (u8 *) spotlightActor + 0x44);
                     DrawShapeNode(g_scene->activeView, spotlightActor, g_scene->shapeTable, identA);
                 }
@@ -245,8 +244,8 @@ void UpdateBottleCapGallery(void *a) {
 
     SetTextRenderState();
 
-    if ((s16) M2C_FIELD(ctx, s16 *, 0x20) != 0) {
-        u32 cursorColor = 0xFFFFFF00U | (u8) M2C_FIELD(ctx, s16 *, 0x20);
+    if (ctx->infoAlpha != 0) {
+        u32 cursorColor = 0xFFFFFF00U | (u8) ctx->infoAlpha;
         void *countHolder;
         u16 count;
         void *item;
@@ -269,23 +268,23 @@ void UpdateBottleCapGallery(void *a) {
         DrawColoredQuadOffset(&base[0x69], 1, cursorColor, 0x220, 0x20);
     }
 
-    if ((M2C_FIELD(ctx, f32 *, 0x3C) < lbl_8029E770) &&
-        ((s16) M2C_FIELD(ctx, s16 *, 0x20) != 0) &&
-        !(M2C_FIELD(ctx, f32 *, 0x3C) > lbl_8029E770)) {
+    if ((ctx->titleY < lbl_8029E770) &&
+        (ctx->infoAlpha != 0) &&
+        !(ctx->titleY > lbl_8029E770)) {
         SetFontAtlas(0);
 
         for (i = 0; i < 0x32; i++) {
-            void *slot = (u8 *) ctx + 0x50 + i * 0xA0;
-            f32 growth = M2C_FIELD(slot, f32 *, 0xC);
+            BottleCapSlot *slot = &ctx->slots[i];
+            f32 growth = slot->y;
 
             if ((growth > lbl_8029E774) && (growth < lbl_8029E778)) {
                 BottleCapEntry *entry = &g_activeBottleCapTable[i];
-                s32 x = (s32) (lbl_8029E780 + M2C_FIELD(ctx, f32 *, 0x3C) - lbl_8029E784);
+                s32 x = (s32) (lbl_8029E780 + ctx->titleY - lbl_8029E784);
 
                 DrawMultilineText((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
                                           entry->name, (u32) -1);
 
-                x = (s32) (lbl_8029E788 + M2C_FIELD(ctx, f32 *, 0x3C));
+                x = (s32) (lbl_8029E788 + ctx->titleY);
                 DrawMultilineText((s32) (lbl_8029E77C + growth), x, 0x12, 0x15, 2,
                                           entry->desc, (u32) -1);
             }

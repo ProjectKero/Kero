@@ -16,7 +16,7 @@
  * UpdatePicwickState/UpdateVsSetupState.
  */
 void UpdateBottleCapState(s32 arg) {
-    void *state = g_bottleCapState;
+    BottleCapGallery *state = g_bottleCapState;
 
     StepBottleCapGallery(g_bottleCapState, arg);
     if (g_frameUpdateSuspended == 0) {

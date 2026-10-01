@@ -80,17 +80,17 @@
 void InitBottleCapState(void) {
     Scene *scene = g_scene;
     void *saveSlot = g_currentSaveSlot;
-    void *state;
+    BottleCapGallery *state;
     u8 unlockedCount;
     s32 i;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    state = Z_Malloc(0x1F90);
+    state = Z_Malloc(sizeof(BottleCapGallery));
     g_bottleCapState = state;
-    memset(state, 0, 0x1F90);
-    *(u8 *) ((u8 *) state + 0x18) = 1;
-    *(u16 *) ((u8 *) state + 0x20) = 0xFF;
+    memset(state, 0, sizeof(BottleCapGallery));
+    state->mode = BOTTLE_CAP_GALLERY_BROWSE;
+    state->infoAlpha = 0xFF;
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -100,31 +100,31 @@ void InitBottleCapState(void) {
 
     unlockedCount = 0;
     {
-        u8 *slot = (u8 *) state + 0x50;
+        BottleCapSlot *slot = state->slots;
         s32 *modelSlot = g_renderSlotHandleTable;
 
-        for (i = 0; i < 0x32; i++, slot += 0xA0, modelSlot += 1) {
+        for (i = 0; i < 0x32; i++, slot++, modelSlot += 1) {
             void *model;
 
             if (*(u8 *) ((u8 *) saveSlot + (i >> 3) + 0x32) & (1 << (i & 7))) {
-                slot[5] = 1;
+                slot->unlocked = 1;
                 unlockedCount += 1;
             }
 
             model = *(void **) ((u8 *) modelSlot + 0x31C);
-            *(void **) slot = model;
-            *(f32 *) (slot + 8) = kBottleCapEntryOffsetX;
-            *(f32 *) (slot + 0xC) = kBottleCapEntryOffsetY;
-            *(f32 *) (slot + 0x10) = kBottleCapEntryScale;
-            Mtx33ToMtx44Alt(slot + 0x60, (u8 *) model + 0x44);
+            slot->model = model;
+            slot->x = kBottleCapEntryOffsetX;
+            slot->y = kBottleCapEntryOffsetY;
+            slot->scale = kBottleCapEntryScale;
+            Mtx33ToMtx44Alt(slot->modelMtx, (u8 *) model + 0x44);
             if (model != NULL) {
                 *(u32 *) ((u8 *) model + 0x10) |= 0x60100040;
             }
         }
     }
-    *(u8 *) ((u8 *) state + 0x1B) = unlockedCount;
-    *(f32 *) ((u8 *) state + 0x38) = kBottleCapStateFieldA;
-    *(f32 *) ((u8 *) state + 0x3C) = kBottleCapStateFieldB;
+    state->unlockedCount = unlockedCount;
+    state->titleX = kBottleCapStateFieldA;
+    state->titleY = kBottleCapStateFieldB;
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
