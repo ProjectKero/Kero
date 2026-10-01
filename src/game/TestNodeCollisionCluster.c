@@ -193,7 +193,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
 /**
  * @note Address: 0x800B6A0C
  * @note Size: 0x388
- * @note Match: 51.61% (fuzzy)
+ * @note Match: 73.90% (fuzzy)
  *
  * Tests a segment (`record`'s cached `posA`/`posB`, see
  * game/ResolveActorSweepCollision.c's own doc comment for this shared
@@ -230,33 +230,17 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  *     through every remaining face rather than returning early.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching, improved 42.9% -> 51.6% fuzzy this pass (bonus target
- * beyond this session's original 3, picked because it unblocks
- * game/TestPointVsCollisionNode.c's own real byte-match). Written as
- * scalar C rather than retail's real paired-single instruction
- * selection (m2c can't decode it) - control flow, every field offset,
- * and the shared axis-select/cross-product idiom confirmed via full
- * instruction cross-check against ground-truth disasm. Two register-
- * tiebreak fixes applied: the per-axis normal-component abs (`ax`/`ay`/
- * `az`) is a fabsf (`ps_abs`), not a ternary; and `posA`/`posB` are
- * declared where first genuinely needed (right after
- * `BuildNodeWorldToLocalMtx`/`TransformPoints` respectively), not
- * hoisted to function top - retail computes both addresses fresh at
- * that point rather than caching them across the whole function.
- * Remaining gap is still substantial: retail's `posB - posA` delta and
- * the corner/face math further down are real paired-single
- * (`ps_sub`/`psq_l`/`psq_st`), not yet converted from this pass's scalar
- * per-component form - a genuine follow-up, same class of work flagged
- * on game/CollectAabbNodesAlongClippedSegment.c.
+ * NonMatching: the deltas, dots and the plane projection use the PsVec
+ * helpers (SubVec/DotVec/ScaleAddVec) as retail's paired-single code does.
+ * Remaining gap: retail keeps fewer saved GPRs (stw r29-r31, no stmw) and
+ * spills the last-vertex coordinates through the stack inside the edge loop.
  */
 s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
     CollisionNode *n = (CollisionNode *) node;
     u8 *rec = (u8 *) record;
     AlignedMtx44 mtx;
-    f32 threshold = *(f32 *) (rec + 4);
     Vec *vertices, *faceNormal;
     u16 *face;
-    f32 *posA, *posB;
     u16 faceCount;
     s32 hit = 0;
     s32 i;
@@ -266,14 +250,10 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
     }
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
-    posA = (f32 *) (rec + 0xb8);
-    TransformPoints(mtx.m, posA, rec + 0x28, 2);
-    posB = (f32 *) (rec + 0xc4);
-    *(f32 *) (rec + 0xa0) = posB[0] - posA[0];
-    *(f32 *) (rec + 0xa4) = posB[1] - posA[1];
-    *(f32 *) (rec + 0xa8) = posB[2] - posA[2];
+    TransformPoints(mtx.m, rec + 0xb8, rec + 0x28, 2);
+    SubVec((Vec *) (rec + 0xa0), (Vec *) (rec + 0xc4), (Vec *) (rec + 0xb8));
 
-    if (!ClipSegmentAgainstAabbPlanes(node, posA, posB)) {
+    if (!ClipSegmentAgainstAabbPlanes(node, rec + 0xb8, rec + 0xc4)) {
         return 0;
     }
 
@@ -287,26 +267,31 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
         u16 *idxArr = face + 1;
         f32 *normal = &faceNormal->x;
         f32 *vtx0 = &vertices[idxArr[0]].x;
-        f32 dotA = (posA[0] - vtx0[0]) * normal[0] + (posA[1] - vtx0[1]) * normal[1] + (posA[2] - vtx0[2]) * normal[2];
+        Vec delta;
+        f32 dotA;
         s32 faceHit = 0;
 
-        if (dotA >= kSegmentIntersectZero) {
-            f32 dotB = (posB[0] - vtx0[0]) * normal[0] + (posB[1] - vtx0[1]) * normal[1] + (posB[2] - vtx0[2]) * normal[2];
+        SubVec(&delta, (Vec *) (rec + 0xb8), (Vec *) vtx0);
+        dotA = DotVec(&delta, (Vec *) normal);
 
-            if (dotB <= threshold) {
+        if (!(dotA < kSegmentIntersectZero)) {
+            f32 dotB;
+
+            SubVec(&delta, (Vec *) (rec + 0xc4), (Vec *) vtx0);
+            dotB = DotVec(&delta, (Vec *) normal);
+
+            if (!(dotB > *(f32 *) (rec + 4))) {
                 f32 ax = fabsf(normal[0]);
                 f32 ay = fabsf(normal[1]);
                 f32 az = fabsf(normal[2]);
                 s32 axis, axisA, axisB;
-                f32 proj[3];
+                Vec proj;
                 f32 lastA, lastB;
                 u16 lastIdx;
                 f32 *lastVtx;
                 s32 j;
 
-                proj[0] = posB[0] - normal[0] * dotB;
-                proj[1] = posB[1] - normal[1] * dotB;
-                proj[2] = posB[2] - normal[2] * dotB;
+                ScaleAddVec(&proj, (Vec *) normal, -dotB, (Vec *) (rec + 0xc4));
 
                 if (ax > ay) {
                     axis = (ax > az) ? 0 : 2;
@@ -336,7 +321,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
                     f32 curA = vtx[axisA];
                     f32 edgeB = curB - lastB;
                     f32 edgeA = curA - lastA;
-                    f32 cross = edgeB * (proj[axisA] - lastA) - edgeA * (proj[axisB] - lastB);
+                    f32 cross = edgeB * ((&proj.x)[axisA] - lastA) - edgeA * ((&proj.x)[axisB] - lastB);
 
                     if (cross > kSegmentIntersectEpsilon) {
                         faceHit = 0;
@@ -357,7 +342,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
         face += vtxCount + 1;
     }
 
-    return hit;
+    return hit != 0;
 }
 
 /**
