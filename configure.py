@@ -876,6 +876,7 @@ config.libs = [
             Object(Matching, "game/SetPositionVelocityRotateCallbackField.c"),  # fn_800583C0 (0x800583C0, size 0x1C): first-time decompile of a previously fully-unclaimed gap. Stores &fn_800583DC into a table entry's own +0x14 callback field. NonMatching - real logic 100% confirmed, remaining gap is a pure add+lwz vs addi+lwzx addressing-mode tie-break (same instruction count) - see file's own top comment.
             Object(NonMatching, "game/RotatePositionVelocityByFixedAngle.c"),  # fn_800583DC (0x800583DC, size 0x64): first-time decompile of a previously fully-unclaimed gap. Rotates a position+velocity pair by a shared fixed angle. See file's own top comment.
             Object(Matching, "game/ActorCounterByte0x1D_5.c"),
+            Object(Matching, "game/fn_8005EE90.c"),  # fn_8005EE90 (0x8005EE90, size 0x310): the Picwick screen's small selection window. First decompile.
             Object(NonMatching, "game/PicwickState.c"),
             Object(Matching, "game/fn_8005FBEC.c"),
             Object(Matching, "game/sweep/sweep_800603A8.c"),  # fn_800603FC: FOUND A REAL LOGIC BUG (not a tiebreak) - the counter-threshold state assignment was inverted (was `>=4 -> 8, else 9`; retail is really `>=4 -> 9, else 8`, i.e. `< 4 -> 8, else 9`). Fixing the comparison direction (not just swapping the assigned values) closed the residual to rawdiff IDENTICAL.
