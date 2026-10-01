@@ -5,6 +5,7 @@
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/NormalizeVec3Into.h"
+#include "game/Vec3NormalizeH.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/CalcProjectileRange.h"
 #include "game/fn_8003ED64.h"
@@ -21,6 +22,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
+#include "game/fabsf.h"
 
 extern f32 lbl_8029BC48;
 extern const f32 lbl_8029CAD0;
@@ -51,7 +53,7 @@ extern void RotYToMtx44(Mtx44 mtx, f32 angle, f32 pivot);
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 44.30% (fuzzy)
+ * @note Match: 64.07% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -94,12 +96,16 @@ extern void RotYToMtx44(Mtx44 mtx, f32 angle, f32 pivot);
  * fn_8003ED64 spawn, fn_800224DC event 0xA) exactly like
  * UpdateCorridorFollowMovementState's own corridor-advance block.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_800114F4_text.s). The final reflection-vector
- * magnitude test (abs+compare against `lbl_8029CB08`) is done in plain
- * C rather than a literal `ps_abs` transcription - logically equivalent,
- * not independently confirmed byte-exact.
+ * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
+ * re-derived from the new normal (two cross products, each normalized), and
+ * the slide result is offset by the sweep accumulator. The travel direction
+ * across the ground (self position minus obj+0xec, Y flattened) is stored
+ * at obj+0xf8, flipped when it runs against the tangent. The plane
+ * intersection height is written into posAccum.y before fn_80012E04 sees it.
+ *
+ * NonMatching: control flow/field offsets/call arguments cross-checked
+ * against ground-truth disasm; the remaining gap is register allocation and
+ * the order of the sweep-accumulator vector math.
  *
  * REAL BUG found and fixed (scattered-extern disagreement audit): the
  * hit-reaction fn_80040FEC call had a spurious 4th argument
@@ -213,14 +219,9 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             *(f32 *) (obj + 0x74) = lbl_8029CAD4;
 
             if (hit != NULL) {
-                f32 duration;
+                *(Vec *) (self + 0x38) = posAccum;
 
-                *(f32 *) (self + 0x38) = posAccum.x;
-                *(f32 *) (self + 0x3c) = posAccum.y;
-                *(f32 *) (self + 0x40) = posAccum.z;
-
-                duration = -(*(f32 *) (hit + 0xC) + (*(f32 *) (hit + 0) * posAccum.x) +
-                             (*(f32 *) (hit + 8) * posAccum.z)) / *(f32 *) (hit + 4);
+                posAccum.y = -(*(f32 *) (hit + 0xC) + ((*(f32 *) (hit + 0) * posAccum.x) + (*(f32 *) (hit + 8) * posAccum.z))) / *(f32 *) (hit + 4);
 
                 if (fn_80012E04(arg0, arg1, &posAccum.x, *(f32 *) (obj + 0x9c)) == 0x10) {
                     *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
@@ -228,14 +229,18 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(u16 *) (obj + 0x114) = 0;
                 }
 
-                if (duration > *(f32 *) (self + 0x3c)) {
+                if (posAccum.y > *(f32 *) (self + 0x3c)) {
                     Vec k;
                     f32 dot;
 
-                    *(f32 *) (self + 0x38) = posAccum.x;
-                    *(f32 *) (self + 0x3c) = duration;
-                    *(f32 *) (self + 0x40) = posAccum.z;
+                    *(Vec *) (self + 0x38) = posAccum;
                     *(Vec *) (self + 0x50) = *(Vec *) (hit + 0);
+
+                    /* Re-derive the tangent frame from the new ground normal. */
+                    CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5c), (Vec *) (self + 0x44));
+                    NormalizeVec3(self + 0x44);
+                    CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5c));
+                    NormalizeVec3(self + 0x5c);
 
                     k.x = lbl_8029CAD4;
                     k.y = lbl_8029CB14 * *(f32 *) (obj + 0x18);
@@ -243,7 +248,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     dot = DotVec(&k, (Vec *) (self + 0x50));
 
-                    if ((dot < 0.0f ? -dot : dot) > lbl_8029CB08) {
+                    if (fabsf(dot) > lbl_8029CB08) {
                         *(f32 *) (obj + 0x6c) = k.x - *(f32 *) (self + 0x50) * dot;
                         *(f32 *) (obj + 0x70) = k.y - *(f32 *) (self + 0x54) * dot;
                         *(f32 *) (obj + 0x74) = k.z - *(f32 *) (self + 0x58) * dot;
@@ -257,6 +262,24 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CB14 * *(f32 *) (obj + 0x18);
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
+                }
+
+                AddVecInPlace((Vec *) (obj + 0x6c), &push);
+
+                /* Travel direction across the ground, flipped when it runs against the tangent. */
+                {
+                    Vec dir;
+
+                    SubVecXZ(&dir, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
+                    if (NormalizeVec3(&dir) > lbl_8029CB08) {
+                        if (DotVec(&dir, (Vec *) (self + 0x5c)) < lbl_8029CAD4 && *(f32 *) (obj + 0xa4) < lbl_8029CAD4) {
+                            *(f32 *) (obj + 0xf8) = -dir.x;
+                            *(f32 *) (obj + 0xfc) = -dir.y;
+                            *(f32 *) (obj + 0x100) = -dir.z;
+                        } else {
+                            *(Vec *) (obj + 0xf8) = dir;
+                        }
+                    }
                 }
             } else {
                 *(u16 *) (obj + 0x114) = 0x8000;
@@ -280,7 +303,9 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             if (dist3D > lbl_8029CAE4) {
                 dist3D = lbl_8029CAE4;
             }
-            if ((dist3D < 0.0f ? -dist3D : dist3D) > lbl_8029CB08) {
+            /* Retail tests the absolute value of the 0.0 constant here (f25 is loaded from
+             * lbl_8029CAD4), so this jitter never fires. */
+            if (fabsf(lbl_8029CAD4) > lbl_8029CB08) {
                 Mtx44 mtx;
                 RotYToMtx44(mtx, lbl_8029CAD0 * (MTRandomFloat() - lbl_8029CAE8), lbl_8029CAE8);
                 RotatePoint(obj + 0xf8, obj + 0xf8, mtx);
