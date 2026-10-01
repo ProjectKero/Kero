@@ -22,7 +22,7 @@ extern const f32 lbl_8029ED68;   /* small positive epsilon, front-face cull thre
 /**
  * @note Address: 0x800B2AEC
  * @note Size: 0x2CC
- * @note Match: 72.07% (fuzzy)
+ * @note Match: 76.93% (fuzzy)
  *
  * Part of the same previously-unclaimed 33-function cluster. Called by
  * game/TestSweepVsSkinnedMeshEntry.c as `TestSweepVsFaceWithComputedNormal(a, cur, arrBase)` per sub-record.
@@ -92,7 +92,6 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     f32 normal[4] __attribute__((aligned(8)));
     f32 *p1 = (f32 *) &ctx->transformedPoints[0];
     f32 *p2 = (f32 *) &ctx->transformedPoints[1];
-    f32 margin = ctx->threshold;
     f32 dot1, dot2;
     f32 hit[4] __attribute__((aligned(8)));
     f32 ax, ay, az;
@@ -148,7 +147,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
 #endif // clang-format on
         dot2 = ps_0;
     }
-    if (dot2 > margin) {
+    if (dot2 > ctx->threshold) {
         return 0;
     }
 
@@ -214,7 +213,7 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
 
     {
         register f32 ps_0, ps_1;
-        register f32 scale = margin - dot2;
+        register f32 scale = ctx->threshold - dot2;
         register f32 *pn = normal;
         register f32 *pa = (f32 *) &ctx->delta;
 #ifdef __MWERKS__ // clang-format off
