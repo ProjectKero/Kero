@@ -14,6 +14,7 @@
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 lbl_8029BDB8[8];
 extern const f32 kSegmentIntersectZero; /* 0.0f */
+extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
 
 /* Shared 3x3-identity-style axis table, also used elsewhere (e.g.
  * game/ActorEventHandlerCluster_80028B24.c) for axis-angle rotation as
@@ -138,7 +139,8 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     f32 *vtx0 = (f32 *) (arr + idxArr[0] * 0xc);
     f32 *posA = (f32 *) (rec + 0xb8);
     f32 *posB = (f32 *) (rec + 0xc4);
-    f32 dotA, dotPlain, dotCorner, dotB;
+    f32 dotA, dotB;
+    f32 dots[2];
     f32 ax, ay, az;
     s32 axis, axisA, axisB;
     u16 lastIdx;
@@ -191,21 +193,21 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
             PS_DOT_FOLD3(ps_0, ps_1, ps_0, ps_1, ps_2, ps_3, ps_4)
         }
 #endif // clang-format on
-        dotPlain = ps_0;
+        dots[0] = ps_0;
     }
 
     /* Candidate 1: posB raised along g_unitAxes[1] (the shared axis
      * table's Y-axis unit vector) by 1.53f, plus the
      * confirmed leaked constant term - see doc comment above. */
-    dotCorner = dotPlain
-              + g_unitAxes[1].y * 1.53f * normal[1]
-              + 1.53f;
+    dots[1] = dots[0]
+            + g_unitAxes[1].y * kSweepCandidateOffsetScale * normal[1]
+            + kSweepCandidateOffsetScale;
 
     mask = 0;
-    if (dotPlain < threshold) {
+    if (dots[0] < threshold) {
         mask |= 1;
     }
-    if (dotCorner < threshold) {
+    if (dots[1] < threshold) {
         mask |= 2;
     }
     if (mask == 0) {
@@ -238,9 +240,9 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     candPos[0][0] = posB[0];
     candPos[0][1] = posB[1];
     candPos[0][2] = posB[2];
-    candPos[1][0] = posB[0] + g_unitAxes[1].x * 1.53f;
-    candPos[1][1] = posB[1] + g_unitAxes[1].y * 1.53f;
-    candPos[1][2] = posB[2] + g_unitAxes[1].z * 1.53f;
+    candPos[1][0] = posB[0] + g_unitAxes[1].x * kSweepCandidateOffsetScale;
+    candPos[1][1] = posB[1] + g_unitAxes[1].y * kSweepCandidateOffsetScale;
+    candPos[1][2] = posB[2] + g_unitAxes[1].z * kSweepCandidateOffsetScale;
 
     for (i = 0; i < 2; i++) {
         f32 lastB, lastA;
@@ -259,7 +261,7 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
             f32 curA = vtx[axisA];
             f32 edgeB = curB - lastB;
             f32 edgeA = curA - lastA;
-            f32 cross = edgeB * (candPos[i][axisA] - lastA) - edgeA * (candPos[i][axisB] - lastB);
+            f32 cross = edgeB * (candPos[i][axisA] - lastA) + edgeA * -(candPos[i][axisB] - lastB);
 
             if (cross > kSegmentIntersectZero) {
                 s32 ok = 0;
@@ -290,10 +292,11 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     }
 
     if (mask == 3) {
-        dotB = (dotPlain < dotCorner) ? dotPlain : dotCorner;
+        mask = (dots[0] < dots[1]) ? 0 : 1;
     } else {
-        dotB = (mask == 2) ? dotCorner : dotPlain;
+        mask = mask - 1;
     }
+    dotB = dots[mask];
 
     t = (dotA - threshold) / (dotA - dotB);
     if (t < *(f32 *) (rec + 0xc)) {
