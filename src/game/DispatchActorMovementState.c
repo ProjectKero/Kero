@@ -86,7 +86,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 75.67% (fuzzy)
+ * @note Match: 81.2% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -153,6 +153,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     *(Vec *) (courseState + 0x38) = out[0];
                     ComputeNormalizedDelta((Vec *) (courseState + 0x5c), &out[1], &out[2]);
                     CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
+                    NormalizeVec3(courseState + 0x50);
                     CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
                 }
             }
