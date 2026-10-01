@@ -665,7 +665,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 85.63% (fuzzy)
+ * @note Match: 85.84% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -741,7 +741,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    noRotate = fn_8001C3B8(arg0, arg1, farg0, 0) == 0;
+    noRotate = fn_8001C3B8(arg0, arg1, farg0) == 0;
 
     {
         Vec delta;
@@ -902,7 +902,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 90.63% (fuzzy)
+ * @note Match: 91.36% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1035,19 +1035,26 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
             *(Vec *) ((u8 *) marker + 0x18) = *(Vec *) (self + 0x38);
             *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
 
-            if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                fn_8003ED64((MotionSweep *) marker);
-                *(u16 *) ((u8 *) marker + 0x7e) = 0;
+            {
+                s32 launched = 0;
 
-                fn_800224DC(arg0, 0xB);
-                if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
+                    fn_8003ED64((MotionSweep *) marker);
+                    *(u16 *) ((u8 *) marker + 0x7e) = 0;
+                    launched = 1;
                 }
-                {
-                    u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
-                    s8 idx = *(s8 *) (slot + 0x91);
-                    if (idx >= 0) {
-                        InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+
+                if (launched) {
+                    fn_800224DC(arg0, 0xB);
+                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    }
+                    {
+                        u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
+                        s8 idx = *(s8 *) (slot + 0x91);
+                        if (idx >= 0) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                        }
                     }
                 }
             }
@@ -1152,7 +1159,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 81.40% (fuzzy)
+ * @note Match: 92.69% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -1195,8 +1202,6 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
      * param is genuinely unread by the callee, filled with 0 here since
      * no real 3rd register was confirmed live at these specific call
      * sites. */
-    /* fn_8001C3B8's 4th arg here is the raw bits of the already-updated
-     * (post `posY += obj->0x9c`) new posY. */
     u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
 
@@ -1223,12 +1228,9 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
         *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
 
-        {
-            MovementKindParams *seg = &lbl_80168EE0[*(u16 *) (obj + 0x78)];
-            if (fn_80011DD0(arg0, arg1, obj + 0x10, seg->unk00) != 0 ||
-                fn_8001211C(arg0, seg->unk00) != 0) {
-                *(s32 *) (obj + 0) |= 0x1000;
-            }
+        if (fn_80011DD0(arg0, arg1, obj + 0x10, lbl_80168EE0[*(u16 *) (obj + 0x78)].unk00) != 0 ||
+            fn_8001211C(arg0, lbl_80168EE0[*(u16 *) (obj + 0x78)].unk00) != 0) {
+            *(s32 *) (obj + 0) |= 0x1000;
         }
 
         *(u8 *) (obj + 0x47) = (u8) ((MTRandomSmall() & 3) + 3);
@@ -1242,36 +1244,21 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
     {
-        f32 posX = *(f32 *) (self + 0x38);
-        f32 posY = *(f32 *) (self + 0x3c);
-        s32 posZ = *(s32 *) (self + 0x40);
+        Vec pos = *(Vec *) (self + 0x38);
 
-        posY -= *(f32 *) (obj + 0x9c);
-        {
-            f32 rate = *(f32 *) (obj + 0xa4);
-            f32 absRate = rate < 0.0f ? -rate : rate;
-            if (absRate > lbl_8029CB08) {
-                f32 scale = rate * *(f32 *) (obj + 0x10);
-                Vec tmp;
+        pos.y -= *(f32 *) (obj + 0x9c);
+        if (fabsf(*(f32 *) (obj + 0xa4)) > lbl_8029CB08) {
+            f32 scale = *(f32 *) (obj + 0xa4) * *(f32 *) (obj + 0x10);
 
-                tmp.x = posX;
-                tmp.y = posY;
-                *(s32 *) &tmp.z = posZ;
-                ScaleAddVec(&tmp, (Vec *) (self + 0x5c), scale, &tmp);
-                posX = tmp.x;
-                posY = tmp.y;
-                posZ = *(s32 *) &tmp.z;
-            }
+            ScaleAddVec(&pos, (Vec *) (self + 0x5c), scale, &pos);
         }
 
         {
             s32 band;
             f32 bound;
+            f32 stepB;
             GroundProbe probe;
-
-            probe.pos.x = posX;
-            probe.pos.y = posY;
-            probe.pos.z = posZ;
+            probe.pos = pos;
             band = fn_800AFFB4(&probe);
             switch (band) {
             case 1:
@@ -1282,17 +1269,18 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                 break;
             case 3:
                 bound = probe.ceilY;
-                if (!((bound - posY) < lbl_8029CAF4)) {
+                if (!((bound - pos.y) < lbl_8029CAF4)) {
                     bound = probe.floorY;
                 }
                 break;
             default:
-                bound = posY;
+                bound = pos.y;
                 break;
             }
 
-            if ((*(f32 *) (obj + 0xa8) > lbl_8029CAD4 && bound < posY) ||
-                (*(f32 *) (obj + 0xa8) < lbl_8029CAD4 && bound > posY)) {
+            stepB = *(f32 *) (obj + 0xa8);
+            if ((stepB > lbl_8029CAD4 && bound < pos.y) ||
+                (stepB < lbl_8029CAD4 && bound > pos.y)) {
                 if (!(*(u8 *) ((u8 *) *(void **) (obj + 0x118) + 0x26) & 2)) {
                     s32 zone;
                     if (*(s32 *) ((u8 *) g_levelData + 4) & 0x08000000) {
@@ -1303,10 +1291,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     if (zone != 0xA) {
                         s32 band2;
-
-                        probe.pos.x = posX;
-                        probe.pos.y = posY;
-                        probe.pos.z = posZ;
+                        probe.pos = *(Vec *) (self + 0x38);
                         band2 = fn_800AFFB4(&probe);
 
                         if (band2 != 0 && (*(s32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000)) {
@@ -1368,24 +1353,28 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             *(s32 *) ((u8 *) marker + 0x24) = *(s32 *) (obj + 0xf8);
                             *(s32 *) ((u8 *) marker + 0x28) = *(s32 *) (obj + 0xfc);
                             *(s32 *) ((u8 *) marker + 0x2c) = *(s32 *) (obj + 0x100);
-                            *(s32 *) ((u8 *) marker + 0x18) = *(s32 *) &posX;
-                            *(s32 *) ((u8 *) marker + 0x1c) = *(s32 *) &posY;
-                            *(s32 *) ((u8 *) marker + 0x20) = posZ;
+                            *(Vec *) ((u8 *) marker + 0x18) = pos;
                             *(f32 *) ((u8 *) marker + 0x8c) = lbl_8029CAD4;
 
-                            if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
-                                fn_8003ED64((MotionSweep *) marker);
-                                *(u16 *) ((u8 *) marker + 0x7e) = 0;
+                            {
+                                s32 launched = 0;
 
-                                fn_800224DC(arg0, 0xB);
-                                if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                                if (fn_80040FEC(marker, (u8 *) marker + 0x54, 0) != 0) {
+                                    fn_8003ED64((MotionSweep *) marker);
+                                    *(u16 *) ((u8 *) marker + 0x7e) = 0;
+                                    launched = 1;
                                 }
-                                {
-                                    u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
-                                    s8 idx = *(s8 *) (slot + 0x91);
-                                    if (idx >= 0) {
-                                        InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                                if (launched) {
+                                    fn_800224DC(arg0, 0xB);
+                                    if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
+                                        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                                    }
+                                    {
+                                        u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
+                                        s8 idx = *(s8 *) (slot + 0x91);
+                                        if (idx >= 0) {
+                                            InitRumbleChannelPattern(g_padRumbleChannels, idx, lbl_8029CB64, lbl_8029CB80, lbl_8029CB6C, lbl_8029CAD4);
+                                        }
                                     }
                                 }
                             }
@@ -1393,49 +1382,46 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         }
                     }
                 }
+            } else {
+                ScaleAddVec(&pos, (Vec *) (self + 0x50), stepB, &pos);
             }
 
             /* not spawning this frame - nudge the blended Y toward a
              * 2nd band-boundary classification before committing it */
             if ((u32) *(u32 *) (obj + 0xB8) >= 0x31FU) {
                 s32 band3;
-
-                probe.pos.x = posX;
-                probe.pos.y = posY;
-                probe.pos.z = posZ;
+                probe.pos = pos;
                 band3 = fn_800AFFB4(&probe);
                 switch (band3) {
                 case 1:
-                    if ((posY - probe.floorY) > lbl_8029CB08) {
-                        posY += (probe.floorY - posY) * lbl_8029CAF0;
+                    if ((pos.y - probe.floorY) > lbl_8029CB08) {
+                        pos.y += (probe.floorY - pos.y) * lbl_8029CAF0;
                     }
                     break;
                 case 2: {
-                    f32 d = probe.ceilY - posY;
+                    f32 d = probe.ceilY - pos.y;
                     if (d > lbl_8029CB08) {
-                        posY += d * lbl_8029CAF0;
+                        pos.y += d * lbl_8029CAF0;
                     }
                     break;
                 }
                 case 3: {
-                    f32 d = probe.ceilY - posY;
+                    f32 d = probe.ceilY - pos.y;
                     if (d < lbl_8029CAF4) {
-                        posY += d * lbl_8029CAF0;
+                        pos.y += d * lbl_8029CAF0;
                     } else {
-                        posY += (probe.floorY - posY) * lbl_8029CAF0;
+                        pos.y += (probe.floorY - pos.y) * lbl_8029CAF0;
                     }
                     break;
                 }
                 }
             }
 
-            *(s32 *) (self + 0x38) = *(s32 *) &posX;
-            posY += *(f32 *) (obj + 0x9c);
-            *(s32 *) (self + 0x3c) = *(s32 *) &posY;
-            *(s32 *) (self + 0x40) = posZ;
+            pos.y += *(f32 *) (obj + 0x9c);
+            *(Vec *) (self + 0x38) = pos;
 
             {
-                s32 noRotate = fn_8001C3B8(arg0, arg1, farg0, *(s32 *) &posY) == 0;
+                s32 noRotate = fn_8001C3B8(arg0, arg1, farg0) == 0;
                 Vec delta;
 
                 SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
