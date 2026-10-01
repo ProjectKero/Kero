@@ -9,7 +9,7 @@
  * actor->extraData. */
 void DispatchActorMovementState(Actor *actor, RenderSlotExtraData *extra, f32 dt);
 
-/* The node-index list {0, 1} fn_8012B7E4 walks (its 3rd arg). */
-extern s16 lbl_8029BC4C[2];
+/* The pair of attach points {3, 4} that mark the track segment an actor follows. */
+extern u16 g_trackSegmentPoints[2];
 
 #endif

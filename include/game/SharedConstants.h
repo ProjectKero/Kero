@@ -117,6 +117,10 @@ extern const f32 lbl_8029CB08;
 extern const f32 lbl_8029CB10;
 extern const f32 lbl_8029CB14;
 extern const f32 lbl_8029CB18;
+extern const f32 lbl_8029FD68; /* 0.0f */
+extern const f32 lbl_8029FD6C; /* 1.0f */
+extern const f32 lbl_8029FD70; /* -1.0f */
+extern const f32 lbl_8029FD74; /* 1000.0f: animation time is in milliseconds */
 extern const f32 kZeroFloat; /* 0.0f in the noise, text and particle code's pool */
 extern const f32 lbl_8029CB34;
 extern const f32 lbl_8029CB38;

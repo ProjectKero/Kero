@@ -46,7 +46,7 @@ extern const f32 lbl_8029CB30;
 #include "game/UpdateGroundLedgeProbeMovementState.h"
 #include "game/UpdateCorridorGroundNormalMovementState.h"
 
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 #include "game/fn_8001267C.h"
 #include "game/AddPlayerSlotFloatDelta.h"
 #include "game/IncrementStickyErrorCounter.h"
@@ -99,7 +99,7 @@ extern const f32 lbl_8029CB30;
  * (either with `fn_8000716C()`'s own non-null return as the first arg,
  * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
  * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
- * derives a local reference/out pair via fn_8012B7E4(count=3)/
+ * derives a local reference/out pair via GetAttachPointPositions(count=3)/
  * ComputeNormalizedDelta and writes 2 chained cross-product axes into that
  * course-state's own 0x50/0x54/0x58 and 0x44/0x48 fields, then returns
  * immediately (never reaching the switch below).
@@ -211,7 +211,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             Vec vecB;
             Vec delta2;
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
+            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
             SubVec(&delta2, &vecA, &delta2);
@@ -299,7 +299,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             Vec vecB;
             Vec delta2;
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
+            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
             TrackSegmentDirection(obj, &delta2);

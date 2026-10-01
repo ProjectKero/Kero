@@ -45,7 +45,7 @@
 #include "game/fn_8004D4B8.h"
 #include "game/TestVerticalProbeVsCollisionNode.h"
 
-#include "game/fn_8012B7E4.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
+#include "game/GetAttachPointPositions.h" /* real 5-arg call confirmed at both call sites - the extra 2 GPRs m2c saw at one site are leftover node-copy registers, not real args */
 #include "game/GetReflectionAngle.h"
 
 
@@ -131,7 +131,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * inferred from THIS function's own real disasm at each call site. */
 #include "game/fn_80011BA8.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/fn_8001267C.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 #include "game/GetReflectionAngle.h"
 #include "game/IndexedElementArray.h"
 #include "game/BuildRotationMatrices.h"
@@ -848,7 +848,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * commits the position directly, re-derives the actor's own lean/normal
  * fields via CrossVec blended against `g_unitAxes`'s own row 1, and
  * returns a state-transition event (0xF). Otherwise ticks a marker
- * record (fn_8012B7E4/ComputeNormalizedDelta), optionally re-orients the actor via
+ * record (GetAttachPointPositions/ComputeNormalizedDelta), optionally re-orients the actor via
  * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
  * marker exceeds a threshold, dispatches on fn_80011BA8's own result,
  * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
@@ -988,11 +988,11 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
     *(Vec *) (self + 0x38) = sp64;
 
     {
-        Vec sp170; /* fn_8012B7E4's own out-record; reused below as the tangent-rotate's own dst and then as AxisAngleToMtx44's own axis-angle input - genuinely one persistent buffer in retail, not 3 separate locals */
+        Vec sp170; /* GetAttachPointPositions's own out-record; reused below as the tangent-rotate's own dst and then as AxisAngleToMtx44's own axis-angle input - genuinely one persistent buffer in retail, not 3 separate locals */
         Vec basis; /* sp188 */
         Vec delta; /* sp17c */
 
-        fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &sp170, 0);
+        GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &sp170, 0);
         ComputeNormalizedDelta(&basis, &sp170, &delta);
 
         SubVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
@@ -1289,7 +1289,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
  *   partner (`GetIndexedElement` + `TestPointVsCollisionNode`/
  *   `TestVerticalProbeVsCollisionNode`, same shape as
  *   game/UpdateCorridorFallbackSearchMovementState.c's own fallback search) or, once no partner is
- *   found, ticks a marker record (fn_8012B7E4/ComputeNormalizedDelta) and - once
+ *   found, ticks a marker record (GetAttachPointPositions/ComputeNormalizedDelta) and - once
  *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
  *   `+4` hit node (PlaySfxAtPositionB/FinishHitReaction),
  *   bumping the current save slot's own hit-reaction counter
@@ -1534,7 +1534,7 @@ finish_hit_reaction:
                     Vec basis;
                     Vec delta;
 
-                    fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &sp190, 0);
+                    GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &sp190, 0);
                     ComputeNormalizedDelta(&basis, &sp190, &delta);
 
                     SubVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
@@ -1605,7 +1605,7 @@ finish_hit_reaction:
                 Vec basis;
                 Vec delta;
 
-                fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &sp190b, 0);
+                GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &sp190b, 0);
                 ComputeNormalizedDelta(&basis, &sp190b, &delta);
 
                 SubVec(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));

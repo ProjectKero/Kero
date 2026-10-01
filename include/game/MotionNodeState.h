@@ -141,7 +141,7 @@ typedef struct MotionNodeState {
             f32 angle;       /* 0x1C: the full turn, radians */
         } spin;
         struct {             /* kind 8 */
-            s32 vertices[3]; /* 0x10: the parent's vertices the node sits between */
+            u16 vertices[3]; /* 0x10: the parent's attach points the node sits between */
         } snap;
         struct {             /* kinds 9 and 11 */
             u8 pad10[8];

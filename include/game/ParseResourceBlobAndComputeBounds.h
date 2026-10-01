@@ -1,6 +1,7 @@
 #ifndef _GAME_PARSERESOURCEBLOBANDCOMPUTEBOUNDS
 #define _GAME_PARSERESOURCEBLOBANDCOMPUTEBOUNDS
 
+#include "game/AttachPoint.h"
 #include <dolphin/types.h>
 #include "game/AnimSkeleton.h"
 #include "game/ShapeRecord.h"
@@ -26,7 +27,7 @@ typedef struct ResourceBlob {
     s32 shapeCount;       /* 0x18: shape records */
     u32 shapeTableOffset; /* 0x1C: their offsets, fixed up to pointers in place */
     u8 unk20[8];
-    u32 extraCount;       /* 0x28: extra table entries after the shape table */
+    s32 attachPointCount; /* 0x28: AttachPoints, packed after the shape table */
 } ResourceBlob;
 
 typedef struct ParsedBlobHeader {
@@ -34,8 +35,8 @@ typedef struct ParsedBlobHeader {
     u8 type;                /* 0x01 - always 3 */
     u16 recordCount;          /* 0x02 - copy of the raw blob's own record count (blob+0x18) */
     ShapeRecord **recordTable; /* 0x04 - the raw blob's own record-offset table (blob+0x1C's target), fixed up in place to hold absolute pointers instead of blob-relative offsets (pass 3) */
-    u32 extraCount;              /* 0x08 - copy of the raw blob's own trailing-table count (blob+0x28) */
-    void **extraTable;             /* 0x0C - recordTable + recordCount, only set if extraCount != 0 */
+    s32 attachPointCount;        /* 0x08 - copy of the raw blob's own attach point count (blob+0x28) */
+    AttachPoint *attachPoints;     /* 0x0C - recordTable + recordCount, only set if attachPointCount != 0 */
     AnimSkeleton skeletons[2];      /* 0x10 - [0] is the key table's skeleton, copied by
                                      * AllocRenderSlotFromKey; SwitchAnimChannel picks [1]
                                      * for channel indices >= 0x8000 */

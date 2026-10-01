@@ -15,7 +15,7 @@
 #include "game/CompareConfigStateWords.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/fn_80022108.h"
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -289,12 +289,12 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         case 5: {
             void *rec = M2C_FIELD(st, void **, 8);
             void *actor = M2C_FIELD(g_levelData, void **, 0x294);
-            s16 idx = 0;
-            f32 pos[3];
-            fn_8012B7E4(rec, 1, &idx, pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos[0];
-            M2C_FIELD(actor, f32 *, 0x3C) = pos[1];
-            M2C_FIELD(actor, f32 *, 0x40) = pos[2];
+            u16 idx = 0;
+            Vec pos;
+            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
+            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
+            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
+            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
             if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 M2C_FIELD(st, u32 *, 0xC) = (u32) SpawnSfxEmitterActor(0x171, rec, lbl_8029D4F0);
                 M2C_FIELD(st, u8 *, 4) = 0U;
@@ -307,13 +307,13 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         case 6: {
             void *rec = M2C_FIELD(st, void **, 8);
             void *actor = M2C_FIELD(g_levelData, void **, 0x294);
-            s16 idx = 0;
-            f32 pos[3];
+            u16 idx = 0;
+            Vec pos;
             s32 *flags;
-            fn_8012B7E4(rec, 1, &idx, pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos[0];
-            M2C_FIELD(actor, f32 *, 0x3C) = pos[1];
-            M2C_FIELD(actor, f32 *, 0x40) = pos[2];
+            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
+            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
+            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
+            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
             flags = M2C_FIELD(rec, s32 **, 0x74);
             if ((u8) M2C_FIELD(st, u8 *, 2) == 0) {
                 s32 tblIdx = M2C_FIELD(flags, s32 *, 0xB8);
@@ -343,12 +343,12 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         case 9: {
             void *rec = M2C_FIELD(st, void **, 8);
             void *actor = M2C_FIELD(g_levelData, void **, 0x294);
-            s16 idx = 0;
-            f32 pos[3];
-            fn_8012B7E4(rec, 1, &idx, pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos[0];
-            M2C_FIELD(actor, f32 *, 0x3C) = pos[1];
-            M2C_FIELD(actor, f32 *, 0x40) = pos[2];
+            u16 idx = 0;
+            Vec pos;
+            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
+            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
+            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
+            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
             if ((u32) M2C_FIELD(M2C_FIELD(rec, s32 **, 0x74), u32 *, 0xB8) >= 0xFAU) {
                 void *dst = M2C_FIELD(M2C_FIELD(actor, void **, 0x74), void **, 0x110);
                 register f32 dxN, dzN;
@@ -418,12 +418,12 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
         case 10: {
             void *rec = M2C_FIELD(st, void **, 8);
             void *actor = M2C_FIELD(g_levelData, void **, 0x294);
-            s16 idx = 0;
-            f32 pos[3];
-            fn_8012B7E4(rec, 1, &idx, pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos[0];
-            M2C_FIELD(actor, f32 *, 0x3C) = pos[1];
-            M2C_FIELD(actor, f32 *, 0x40) = pos[2];
+            u16 idx = 0;
+            Vec pos;
+            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
+            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
+            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
+            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
             if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xBU;

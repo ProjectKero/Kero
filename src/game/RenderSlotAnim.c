@@ -9,11 +9,8 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RenderSlotExtraData.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029FD68; /* 0.0f */
-extern const f32 lbl_8029FD6C; /* 1.0f */
-extern const f32 lbl_8029FD70; /* -1.0f */
-extern const f32 lbl_8029FD74; /* 1000.0f: animation time is in milliseconds */
 
 /* Deferred code generation emits this file's functions in reverse
  * definition order (SwitchAnimChannel is inlined into both callers and

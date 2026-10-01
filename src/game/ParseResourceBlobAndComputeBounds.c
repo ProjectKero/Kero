@@ -115,9 +115,9 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
     node->type = 3;
     node->recordCount = blob->shapeCount;
     node->recordTable = table;
-    node->extraCount = blob->extraCount;
-    if (blob->extraCount != 0) {
-        node->extraTable = (void **) node->recordTable + blob->shapeCount;
+    node->attachPointCount = blob->attachPointCount;
+    if (blob->attachPointCount != 0) {
+        node->attachPoints = (AttachPoint *) ((void **) node->recordTable + blob->shapeCount);
     }
     }
 

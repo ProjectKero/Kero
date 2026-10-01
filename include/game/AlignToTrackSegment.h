@@ -11,12 +11,12 @@
 #include "game/PsVec.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 #include "game/SharedConstants.h"
 
 
 /* Turns the actor's orientation basis (actor + 0x44) by the rotation that
- * takes the node pair fn_8012B7E4 reports (via ComputeNormalizedDelta) onto
+ * takes the node pair GetAttachPointPositions reports (via ComputeNormalizedDelta) onto
  * the direction of the track segment the cursor (track + 0x7E) is on: from
  * the previous node to the cursor's node, the first segment while the
  * cursor is still at the start. Nothing is turned when that direction is
@@ -29,7 +29,7 @@ static inline void AlignActorToTrackSegment(Actor *actor, u8 *obj) {
     Vec delta;
     u16 cursor;
 
-    fn_8012B7E4(actor, 2, &lbl_8029BC4C, &vecB, 0);
+    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &vecB, 0);
     ComputeNormalizedDelta(&vecA, &vecB, &delta);
 
     cursor = *(u16 *) (track + 0x7E);
@@ -56,7 +56,7 @@ static inline void AlignActorToMotion(Actor *actor, u8 *obj) {
     Vec vecB;
     Vec delta;
 
-    fn_8012B7E4(actor, 2, &lbl_8029BC4C, &vecB, 0);
+    GetAttachPointPositions(actor, 2, g_trackSegmentPoints, &vecB, 0);
     ComputeNormalizedDelta(&vecA, &vecB, &delta);
 
     SubVec(&delta, (Vec *) ((u8 *) actor + 0x38), (Vec *) (obj + 0xEC));

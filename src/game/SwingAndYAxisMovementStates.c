@@ -41,7 +41,7 @@
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 #include "game/GetReflectionAngle.h"
 #include "game/fn_800128F8.h"
 #include "game/UpdateSwingCorridorMovementState.h"
@@ -273,7 +273,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                             Vec vecB;
                             Vec delta2;
 
-                            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
+                            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB, 0);
                             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
                             TrackSegmentDirection(obj, &delta2);
@@ -505,7 +505,7 @@ tail:
             Vec vecB2;
             Vec delta2;
 
-            fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB2, 0);
+            GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &vecB2, 0);
             ComputeNormalizedDelta(&vecA, &vecB2, &delta2);
 
             SubVec(&delta2, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
@@ -563,7 +563,7 @@ tail:
  * midpoint blended via fn_800AFFB4's band classification) then
  * fn_80050470. If fn_8001C3B8 returned 0, computes a fixed-axis
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
- * to UpdateCorridorFollowVariantMovementState's own fn_8012B7E4-derived one, applied to `self->0x44`
+ * to UpdateCorridorFollowVariantMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
  * when the dot product clears `lbl_8029CB18`.
  *
  * NonMatching first pass: control flow/field offsets/call arguments

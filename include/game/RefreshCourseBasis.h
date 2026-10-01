@@ -7,16 +7,16 @@
 #include "game/ComputeNormalizedDelta.h"
 #include "game/PsVec.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 
 /* Re-derives the course state's frame (courseState + 0x38 position, 0x44 /
  * 0x50 / 0x5C axes) from the actor's first three node points. Returns 0 and
- * changes nothing when fn_8012B7E4 reports no points. */
+ * changes nothing when GetAttachPointPositions reports no points. */
 static inline s32 RefreshCourseBasis(Actor *actor, u8 *courseState) {
-    s16 nodes[3] = {0, 1, 2};
+    u16 nodes[3] = {0, 1, 2};
     Vec out[3];
 
-    if (fn_8012B7E4(actor, 3, nodes, out, 0) != 0) {
+    if (GetAttachPointPositions(actor, 3, nodes, out, 0) != 0) {
         *(Vec *) (courseState + 0x38) = out[0];
         ComputeNormalizedDelta((Vec *) (courseState + 0x5c), &out[1], &out[2]);
         CrossVec((Vec *) (courseState + 0x5c), (Vec *) ((u8 *) actor + 0x44), (Vec *) (courseState + 0x50));

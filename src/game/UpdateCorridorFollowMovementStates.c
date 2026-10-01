@@ -231,10 +231,10 @@ fallback:
     UpdateCorridorFallbackSearchMovementState(arg0, arg1, farg0);
 }
 
-/* fn_8012B7E4: real output-struct shape unconfirmed (out of this pass's
+/* GetAttachPointPositions: real output-struct shape unconfirmed (out of this pass's
  * scope) - `vecA`/`vecB` below are the Vec slots retail's cross/dot
  * math reads. */
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 #include "game/GetReflectionAngle.h"
 
 /**
@@ -260,7 +260,7 @@ fallback:
  * new cursor; then does the SAME "advance to the next corridor node,
  * normalize the remaining delta, scale by `lbl_8029CAE4/dt`" step as
  * UpdateCorridorFollowMovementState's own corridor-advance block. Also computes (via
- * fn_8012B7E4/ComputeNormalizedDelta, both out of this pass's scope) a
+ * GetAttachPointPositions/ComputeNormalizedDelta, both out of this pass's scope) a
  * rotation axis as the cross product of 2 opaque outputs, and if
  * its dot with the corridor delta clears `lbl_8029CB08`, builds a
  * rotation matrix from that axis (AxisAngleToMtx44) and applies it to

@@ -3468,6 +3468,9 @@ game/AnimSkeleton.c:
 game/BlendVertexSkinningWeights.c:
 	.text       start:0x8012B604 end:0x8012B7E4
 
+game/GetAttachPointPositions.c:
+	.text       start:0x8012B7E4 end:0x8012BAD4
+
 game/SkinShapePrimitive.c:
 	.text       start:0x8012BAD4 end:0x8012BDC0
 

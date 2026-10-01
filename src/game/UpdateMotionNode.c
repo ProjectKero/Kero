@@ -26,7 +26,7 @@
 #include "game/ComputeNormalizedDelta.h"
 #include "game/ComputeTriangleNormal.h"
 #include "game/fabsf.h"
-#include "game/fn_8012B7E4.h"
+#include "game/GetAttachPointPositions.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/MathConstants.h"
 
@@ -291,7 +291,7 @@ void UpdateMotionNode(Scene *scene, CollisionNode *node) {
         if (target != NULL && node->parent != NULL) {
             Vec corners[3];
 
-            fn_8012B7E4(node->parent, 3, state->u.snap.vertices, corners, 0);
+            GetAttachPointPositions((Actor *) node->parent, 3, state->u.snap.vertices, corners, 0);
             ComputeTriangleNormal(&target->basisRow1, &corners[0], &corners[1], &corners[2]);
             ComputeNormalizedDelta(&target->basisRow0, &corners[0], &corners[2]);
             CrossVec(&target->basisRow0, &target->basisRow1, &target->basisRow2);
