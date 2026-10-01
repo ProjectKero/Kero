@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawGradientQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -9,10 +10,6 @@
 #include "game/Message.h"
 #include "game/RenderPipelineState.h"
 
-extern TexturedRect lbl_8016D6A4[0xB];
-extern TexturedRect lbl_8016D754[0x17];
-extern const f32 lbl_8029E4E8;
-extern const f32 lbl_8029E4EC;
 
 /**
  * @note Address: 0x80081D94

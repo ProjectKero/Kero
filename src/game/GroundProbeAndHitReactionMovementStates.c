@@ -70,7 +70,6 @@ extern const f32 lbl_8029CB10;
 extern const f32 lbl_8029CB14;
 
 
-extern const f32 lbl_8029CB1C;
 
 
 extern const f32 lbl_8029CB38;
@@ -135,10 +134,8 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 
 
 #include "game/DispatchActorMovementState.h"
-extern const f32 lbl_8029CAE0;
 
 
-extern const f32 lbl_8029CB20;
 
 
 extern const f32 lbl_8029CB74;

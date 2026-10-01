@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <string.h>
 #include "game/AllocWidgetRecord.h"
 #include "game/AmbientSoundChannel.h"
@@ -25,9 +26,6 @@
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/sweep/fn_800BA768.h"
 
-extern const f32 lbl_8029E4E8;
-extern const f32 lbl_8029E4F8;
-extern char *lbl_8016D698[3];
 
 /* The three options-menu toggles, as the save slot keeps them: the sound
  * mode byte (toggle 0 is set when it reads 0), and bits 1 and 2 of the

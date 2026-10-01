@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawColoredQuadAtCorners.h"
 #include "game/DrawMultilineText.h"
@@ -13,9 +14,6 @@
 #include "game/SetTevPresetA.h"
 #include "game/fn_8005E240.h"
 
-extern TexturedRect lbl_8016AF8C[45];
-extern const f32 kFrogGlowAlphaScale255;
-extern const f32 kFrogGlowHalfHeight24;
 
 /**
  * @note Address: 0x8005E240

@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/SparkPool.h"
 #include "game/fn_800505F4.h"
 #include "game/fn_80140FF4.h"
 
-extern const f32 lbl_8029D858; /* 0.0f */
-extern const f32 lbl_8029D8F4; /* -1.0f */
 
 /**
  * @note Address: 0x800505F4

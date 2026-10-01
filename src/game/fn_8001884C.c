@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/AdvanceTrackCursor.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -17,9 +18,6 @@
 #include "game/fn_800B7328.h"
 #include "game/fn_8001884C.h"
 
-extern const f32 lbl_8029CAE4;
-extern const f32 lbl_8029CB1C;
-extern const f32 lbl_8029CB20;
 
 /**
  * @note Address: 0x8001884C

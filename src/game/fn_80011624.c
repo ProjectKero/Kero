@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
 #include "game/GroundProbe.h"
@@ -9,8 +10,6 @@
 #include "game/fn_800B6FE0.h"
 #include "game/fn_80011624.h"
 
-extern const f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
-extern const f32 lbl_8029CAE4;
 extern const f32 lbl_8029CAE8; /* 0.5f */
 
 /**

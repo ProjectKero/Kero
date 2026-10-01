@@ -64,7 +64,6 @@ extern void *g_levelData;
 
 
 
-extern const f32 lbl_8029CAE0;
 
 
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PicwickScreenData.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawMultilineText.h"
 #include "game/DrawOffsetQuad.h"
@@ -11,7 +12,6 @@
 #include "game/SetTevPresetA.h"
 #include "game/fn_8005EE90.h"
 
-extern TexturedRect lbl_8016B25C[18];
 
 /**
  * @note Address: 0x8005EE90

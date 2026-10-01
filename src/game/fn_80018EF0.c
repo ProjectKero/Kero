@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
+#include "game/SharedConstants.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MTRandom.h"
@@ -12,10 +14,6 @@
 #include "game/fn_80040FEC.h"
 #include "game/fn_80018EF0.h"
 
-extern void *g_levelData;
-extern const f32 lbl_8029CAD4;
-extern const f32 lbl_8029CAE4;
-extern const f32 lbl_8029CB0C;
 
 /* Points the movement texture's cache entry at the frame the record's
  * current texture offset (obj->0xE0) puts the owner's base frame on. */

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/AddPlayerSlotFloatDelta.h"
 #include "game/GameState.h"
@@ -10,7 +11,6 @@
 #include "game/fn_8003ED64.h"
 #include "game/fn_80040FEC.h"
 
-extern const f32 lbl_8029CAD4; /* 0.0f */
 
 /**
  * @note Address: 0x80022108

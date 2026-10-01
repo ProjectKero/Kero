@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/ActorProbeTail.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/AlignToTrackSegment.h"
@@ -12,9 +13,6 @@
 #include "game/fn_80012E04.h"
 #include "game/fn_80020F78.h"
 
-extern const f32 lbl_8029CAD4;
-extern const f32 lbl_8029CAE0;
-extern const f32 lbl_8029CB04;
 
 /**
  * @note Address: 0x80020F78

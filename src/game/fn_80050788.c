@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/AllocActor.h"
 #include "game/AllocTask.h"
 #include "game/CollisionNode.h"
@@ -14,7 +15,6 @@
 
 extern const f32 kPointEight;
 extern const f32 kPointTwo;
-extern const f32 lbl_8029D858;
 extern const f32 lbl_8029D860;
 extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D868;
@@ -40,7 +40,6 @@ extern const f32 lbl_8029D8D8;
 extern const f32 lbl_8029D8DC;
 extern const f32 lbl_8029D8E0;
 extern const f32 lbl_8029D8F0;
-extern const f32 lbl_8029D8F4;
 
 /**
  * @note Address: 0x80050788

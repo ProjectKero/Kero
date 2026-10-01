@@ -5,7 +5,6 @@
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CAE0;
 extern const f32 lbl_8029CAE8;
 
 #include "game/OctreeCollision.h"

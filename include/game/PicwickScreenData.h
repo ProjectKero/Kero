@@ -16,4 +16,12 @@ typedef struct PicwickScreenData {
 
 extern PicwickScreenData lbl_8016A868;
 
+/* The same memory by the symbols retail also names, for the draw functions
+ * that address the tables separately instead of off the block's base:
+ * lbl_8016A92C is lbl_8016A868.frame, lbl_8016AF8C its .tabs, lbl_8016B25C
+ * its .badges. */
+extern TexturedRect lbl_8016A92C[102];
+extern TexturedRect lbl_8016AF8C[45];
+extern TexturedRect lbl_8016B25C[18];
+
 #endif

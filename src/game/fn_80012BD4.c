@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/CollisionNode.h"
@@ -10,8 +11,6 @@
 #include "game/fn_800AFC50.h"
 #include "game/fn_80012BD4.h"
 
-extern const f32 lbl_8029CAE0; /* -FLT_MAX, "no candidate yet" sentinel */
-extern const f32 lbl_8029CAE4;
 
 /**
  * @note Address: 0x80012BD4

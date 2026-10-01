@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
 #include "game/sweep_data/fn_8006CAF4.h"
 #include "game/DrawQuad.h"
+#include "game/UiFrameRects.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/SetTevPresetA.h"
-
-extern TexturedRect lbl_8016BE88[2];
 
 /**
  * @note Address: 0x8006CAF4

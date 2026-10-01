@@ -49,7 +49,6 @@ extern const f32 lbl_8029CB78;
 extern const f32 lbl_8029CB7C;
 extern const f32 lbl_8029CB80;
 #include "game/DispatchActorMovementState.h"
-extern const f32 lbl_8029CAE0;
 extern const f32 lbl_8029CB04;
 
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range

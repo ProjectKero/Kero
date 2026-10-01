@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PicwickScreenData.h"
 #include "game/SharedConstants.h"
 #include "game/LanguageStringTables.h"
 #include "game/Scene.h"
@@ -17,7 +18,6 @@
  * relocation pointing at these real named symbols (the standing "always
  * fix, never accept" anonymous-vs-named pooled constant rule). */
 extern const f32 kFrogGlowHalfWidth28;   /* 28.0f - per-frog owned-glow quad half-width/x-offset */
-extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad half-height/y-offset */
 
 /* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
  * own extern comment for the full identity writeup. */
@@ -28,8 +28,6 @@ extern const f32 kFrogGlowHalfHeight24;  /* 24.0f - per-frog owned-glow quad hal
  * DrawColoredQuad(Offset)/DrawQuadOffsetXY, SetTevPresetA,
  * EnableBlendingB, fn_800A4CAC = DrawColoredQuadAtCorners). Both are real
  * TexturedRect arrays - see that file's own current definitions. */
-extern TexturedRect lbl_8016A92C[102];
-extern TexturedRect lbl_8016AF8C[45];
 
 /* The real 15-frog name/bio table - see game/DrawAttractModeThrowMarkerBoard.c's own extern
  * comment for the full identity writeup (8 bytes/entry: {char *name,

@@ -63,5 +63,14 @@ extern const f32 lbl_8029EEB0;
 extern const f32 lbl_8029EED0;
 extern const f32 lbl_8029EEE8;
 extern const f32 lbl_8029FD90;
+extern const f32 lbl_8029CAE0;
+extern const f32 lbl_8029CB1C;
+extern const f32 lbl_8029CB20;
+extern const f32 lbl_8029D8F4;
+extern const f32 kFrogGlowHalfHeight24;
+extern const f32 lbl_8029E4E8;
+extern const f32 lbl_8029E4EC;
+extern const f32 lbl_8029E4F8;
+extern const f32 lbl_8029CB04;
 
 #endif

@@ -2,6 +2,7 @@
 #define _GAME_JPTITLESTATE
 
 #include <dolphin/types.h>
+#include "game/DrawQuad.h"
 #include "game/Movie.h"
 #include "game/WidgetRecord.h"
 
@@ -23,5 +24,11 @@ typedef struct JpTitleState {
     u8 pad1C[0x34 - 0x1C];  /* 0x1C - texture cache entries */
     void *asset;            /* 0x34 - the DVD asset blob */
 } JpTitleState;
+
+/* The JP title screen's rectangle tables (game/sweep_data/sweep_data_8016C628.c): the main menu's,
+ * the options menu's, and the options menu's two text pointers per row. */
+extern TexturedRect lbl_8016D6A4[0xB];
+extern TexturedRect lbl_8016D754[0x17];
+extern char *lbl_8016D698[3];
 
 #endif

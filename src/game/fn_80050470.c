@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/GameState.h"
 #include "game/IntegrateClampedValue.h"
 #include "game/MTRandom.h"
@@ -6,7 +7,6 @@
 #include "game/SparkPool.h"
 #include "game/fn_80050470.h"
 
-extern const f32 lbl_8029D858; /* the age a spawned particle starts at */
 extern const f32 lbl_8029D87C;
 extern const f32 lbl_8029D88C;
 extern const f32 lbl_8029D890;

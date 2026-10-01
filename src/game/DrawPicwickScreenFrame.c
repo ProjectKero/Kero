@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/PicwickScreenData.h"
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
@@ -32,8 +33,6 @@
 /* Opaque atlas-rect-ish tables - same identity as game/
  * DrawPicwickFrogsTab.c's own identical externs - both real
  * TexturedRect arrays, see that file's own extern comment. */
-extern TexturedRect lbl_8016A92C[102];
-extern TexturedRect lbl_8016AF8C[45];
 
 /* Shared f32 constant - same "small pool of statics" idiom as game/
  * PicwickMenuGrid.c's/game/UpdatePicwickScreenFrame.c's own top comments. Used here as

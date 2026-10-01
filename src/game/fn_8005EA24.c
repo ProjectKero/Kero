@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DrawMultilineText.h"
 #include "game/DrawOffsetQuad.h"
@@ -13,7 +14,6 @@
 #include "game/SetTevPresetA.h"
 #include "game/fn_8005EA24.h"
 
-extern const f32 kFrogGlowAlphaScale255;
 
 /**
  * @note Address: 0x8005EA24
