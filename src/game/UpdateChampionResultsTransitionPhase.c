@@ -30,7 +30,7 @@ extern const f32 lbl_8029C91C;
 /**
  * @note Address: 0x800086E4
  * @note Size: 0x3A8
- * @note Match: 86.15% (fuzzy)
+ * @note Match: 88.80% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 10 - Champion mode's real "round/course
  * results transition" state: a themed background-color fade-in followed
@@ -263,15 +263,9 @@ s32 UpdateChampionResultsTransitionPhase(void *ctx_, f32 dt) {
          * u32 (lwz/stw), not f32 (lfs/stfs) - confirmed via disasm (no
          * float-pipe instructions at all for this whole block). A pure
          * bit-pattern copy, not floating-point motion. */
-        *(u32 *) ((u8 *) actor + 0xC) = *(u32 *) &mtx[0][0];
-        *(u32 *) ((u8 *) actor + 0x10) = *(u32 *) &mtx[0][1];
-        *(u32 *) ((u8 *) actor + 0x14) = *(u32 *) &mtx[0][2];
-        *(u32 *) ((u8 *) actor + 0x18) = *(u32 *) &mtx[1][0];
-        *(u32 *) ((u8 *) actor + 0x1C) = *(u32 *) &mtx[1][1];
-        *(u32 *) ((u8 *) actor + 0x20) = *(u32 *) &mtx[1][2];
-        *(u32 *) ((u8 *) actor + 0x24) = *(u32 *) &mtx[2][0];
-        *(u32 *) ((u8 *) actor + 0x28) = *(u32 *) &mtx[2][1];
-        *(u32 *) ((u8 *) actor + 0x2C) = *(u32 *) &mtx[2][2];
+        *(Vec *) ((u8 *) actor + 0xC) = *(Vec *) mtx[0];
+        *(Vec *) ((u8 *) actor + 0x18) = *(Vec *) mtx[1];
+        *(Vec *) ((u8 *) actor + 0x24) = *(Vec *) mtx[2];
 
         truncated = (s32) scaledTimer;
         if (truncated > channel.lastFrame) {
