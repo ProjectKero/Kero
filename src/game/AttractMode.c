@@ -893,7 +893,7 @@ extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 89.93% (fuzzy)
+ * @note Match: 91.40% (fuzzy)
  *
  * `lbl_8016E77C[3]` - Attract Mode's own dispatch-table slot 3, called as
  * `(ctx, pad, dt)` like every sibling entry (`pad` unused, matching
@@ -1008,23 +1008,10 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
         s32 kind;
         u16 soundEvent;
 
-        M2C_FIELD(arg0, s32 *, 0x780) = (s32) M2C_FIELD(anim, s32 *, 0x38);
-        M2C_FIELD(arg0, s32 *, 0x784) = (s32) M2C_FIELD(anim, s32 *, 0x3C);
-        M2C_FIELD(arg0, s32 *, 0x788) = (s32) M2C_FIELD(anim, s32 *, 0x40);
-        M2C_FIELD(arg0, s32 *, 0x78C) = (s32) M2C_FIELD(anim, s32 *, 0x44);
-        M2C_FIELD(arg0, s32 *, 0x790) = (s32) M2C_FIELD(anim, s32 *, 0x48);
-        M2C_FIELD(arg0, s32 *, 0x794) = (s32) M2C_FIELD(anim, s32 *, 0x4C);
-        M2C_FIELD(arg0, s32 *, 0x798) = (s32) M2C_FIELD(anim, s32 *, 0x50);
-        M2C_FIELD(arg0, s32 *, 0x79C) = (s32) M2C_FIELD(anim, s32 *, 0x54);
-        M2C_FIELD(arg0, s32 *, 0x7A0) = (s32) M2C_FIELD(anim, s32 *, 0x58);
-        /* Real disasm shows a plain lwz/stw here (a raw bitwise word
-         * copy), not lfs/stfs, even though 0x5C/0x64 are real f32 fields
-         * elsewhere in this file (see the dot-product block below) - an
-         * f32-typed M2C_FIELD copy compiles to the wrong (FPU) instruction
-         * pair for this specific snapshot operation. */
-        M2C_FIELD(arg0, s32 *, 0x7A4) = (s32) M2C_FIELD(anim, s32 *, 0x5C);
-        M2C_FIELD(arg0, s32 *, 0x7A8) = (s32) M2C_FIELD(anim, s32 *, 0x60);
-        M2C_FIELD(arg0, s32 *, 0x7AC) = (s32) M2C_FIELD(anim, s32 *, 0x64);
+        M2C_FIELD(arg0, Vec *, 0x780) = ((Actor *) anim)->pos;
+        M2C_FIELD(arg0, Vec *, 0x78C) = ((Actor *) anim)->rot[0];
+        M2C_FIELD(arg0, Vec *, 0x798) = ((Actor *) anim)->rot[1];
+        M2C_FIELD(arg0, Vec *, 0x7A4) = ((Actor *) anim)->rot[2];
         SetupVec3AddPairedSingle(actor, anim, kRoundDataField0x3CZero, 1.0f, kRoundDataField0x3CZero);
         M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
 

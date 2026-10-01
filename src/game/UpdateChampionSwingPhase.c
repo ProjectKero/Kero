@@ -73,7 +73,7 @@ extern const f32 lbl_8029C97C; /* 5.0f */
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 90.68% (fuzzy)
+ * @note Match: 92.26% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in
@@ -179,20 +179,10 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         s32 kind;
         u16 soundEvent;
 
-        M2C_FIELD(ctx, s32 *, 0x780) = (s32) M2C_FIELD(anim, s32 *, 0x38);
-        M2C_FIELD(ctx, s32 *, 0x784) = (s32) M2C_FIELD(anim, s32 *, 0x3C);
-        M2C_FIELD(ctx, s32 *, 0x788) = (s32) M2C_FIELD(anim, s32 *, 0x40);
-        M2C_FIELD(ctx, s32 *, 0x78C) = (s32) M2C_FIELD(anim, s32 *, 0x44);
-        M2C_FIELD(ctx, s32 *, 0x790) = (s32) M2C_FIELD(anim, s32 *, 0x48);
-        M2C_FIELD(ctx, s32 *, 0x794) = (s32) M2C_FIELD(anim, s32 *, 0x4C);
-        M2C_FIELD(ctx, s32 *, 0x798) = (s32) M2C_FIELD(anim, s32 *, 0x50);
-        M2C_FIELD(ctx, s32 *, 0x79C) = (s32) M2C_FIELD(anim, s32 *, 0x54);
-        M2C_FIELD(ctx, s32 *, 0x7A0) = (s32) M2C_FIELD(anim, s32 *, 0x58);
-        /* Real disasm shows a plain lwz/stw here, not lfs/stfs, matching
-         * game/DispatchAttractModeAimReaction.c's own identical snapshot block. */
-        M2C_FIELD(ctx, s32 *, 0x7A4) = (s32) M2C_FIELD(anim, s32 *, 0x5C);
-        M2C_FIELD(ctx, s32 *, 0x7A8) = (s32) M2C_FIELD(anim, s32 *, 0x60);
-        M2C_FIELD(ctx, s32 *, 0x7AC) = (s32) M2C_FIELD(anim, s32 *, 0x64);
+        M2C_FIELD(ctx, Vec *, 0x780) = ((Actor *) anim)->pos;
+        M2C_FIELD(ctx, Vec *, 0x78C) = ((Actor *) anim)->rot[0];
+        M2C_FIELD(ctx, Vec *, 0x798) = ((Actor *) anim)->rot[1];
+        M2C_FIELD(ctx, Vec *, 0x7A4) = ((Actor *) anim)->rot[2];
 
         /* NOT present in game/DispatchAttractModeAimReaction.c's own analogous block - a
          * real, confirmed extra reset on this slot only. */
