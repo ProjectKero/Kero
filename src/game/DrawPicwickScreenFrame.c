@@ -21,40 +21,8 @@
 #include "game/DolphinRuntimeState.h"
 
 
-/* Shared 640-entry render-slot-handle array - see game/LevelStateUpdate.c's
- * own extern comment for the full identity writeup; the same
- * "resolve slot -> shape's texture id" lookup this array's callers
- * all share (see game/DrawPicwickFrogsTab.c's own identical inline
- * pattern, repeated 4 times below the same way retail does - a real
- * shared helper function was checked for and ruled out, ground-truth
- * disasm shows each of the 4 call sites fully inlined, not a `bl` to a
- * common callee). */
-
-/* Opaque atlas-rect-ish tables - same identity as game/
- * DrawPicwickFrogsTab.c's own identical externs - both real
- * TexturedRect arrays, see that file's own extern comment. */
-
-/* Shared f32 constant - same "small pool of statics" idiom as game/
- * PicwickMenuGrid.c's/game/UpdatePicwickScreenFrame.c's own top comments. Used here as
- * both a straight alpha scale (`rate * accumulator`) and, once, as a
- * "full scale minus accumulator" inverse-alpha (`rate - accumulator`) -
- * confirmed via disasm to be the exact same constant at both sites, not
- * two different unnamed values. */
-
-
-/* Still-unclaimed sibling draw helpers for the Picwick screen (game state
- * 4, see game/PicwickMenuGrid.c's own top comment for the full screen
- * writeup) - real 1-arg `(void *state)` signatures confirmed via this
- * function's own call-site register usage (ground-truth disasm), not
- * decompiled here (out of this function's own scope, matching this
- * project's established "well-evidenced local extern" tolerance for
- * transitively-reached siblings). */
-/* the tab BAR itself - called unconditionally, every frame */
-/* the ITEMS tab's own draw half, sibling of DrawPicwickFrogsTab - gated on state+0x28 */
-/* the OPTIONS tab's own draw half - gated on state+0x30 */
-/* an xHeld (state+0x7DC)-gated overlay, purpose unconfirmed */
-/* real signature: include/game/ScreenFadeOverlay.h - gated on g_screenFadeOverlay's own first byte, still unclaimed */
-/* gated on g_fadeState, still unclaimed */
+/* Each texture sheet is found by resolving a render slot to its shape's texture id (the same inline
+ * lookup DrawPicwickFrogsTab.c uses); retail inlines it at all four sites here, no shared callee. */
 
 /**
  * @note Address: 0x8005DD34
@@ -73,14 +41,13 @@
  *     overlay quad (DrawFullscreenGradientQuad, the SAME color for
  *     both arguments as game/ShopStateUpdate.c's own identical "not
  *     really a gradient" idiom).
- *  2. Draws the tab bar itself unconditionally (DrawPicwickScreenBackdrop, still
- *     unclaimed).
+ *  2. Draws the tab bar itself unconditionally (DrawPicwickScreenBackdrop).
  *  3. Draws each of the 3 tab panels only while its own crossfade byte
  *     (state+0x20/+0x28/+0x30 - the SAME 3 derived bytes game/
  *     UpdatePicwickScreenFrame.c's own per-frame tick already drives from its sibling
  *     accumulators at state+0x1C/+0x24/+0x2C) is nonzero: FROGS via
  *     DrawPicwickFrogsTab (game/DrawPicwickFrogsTab.c), ITEMS
- *     via DrawPicwickItemsTab, OPTIONS via DrawPicwickOptionsTab (both still unclaimed).
+ *     via DrawPicwickItemsTab, OPTIONS via DrawPicwickOptionsTab.
  *  4. Draws a per-item "recently picked" highlight-glow badge for each of
  *     5 ITEMS-tab list slots whose own `g_currentSaveSlot[i+0x19]` byte is
  *     nonzero (the SAME per-slot byte game/PicwickMenuGrid.c's own mode
@@ -109,7 +76,7 @@
  *     accumulator rises.
  *  8. While `state+0x7DC` (the SAME `xHeld` byte game/PicwickMenuGrid.c's
  *     own per-mode dispatch recomputes every frame) is set, draws an
- *     extra overlay via the still-unclaimed DrawPicwickSelectionWindow.
+ *     extra overlay via DrawPicwickSelectionWindow.
  *  9. 2 independent, unrelated flag-gated calls: `g_screenFadeOverlay`'s own
  *     first byte gates DrawScreenFadeOverlay(&g_screenFadeOverlay);
  *     `g_fadeState` gates DrawFadeState(&g_fadeState).
