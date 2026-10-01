@@ -36,7 +36,7 @@ extern const f32 kSegmentIntersectOne; /* 1.0f - see game/ResolveSweepVsQuadFoot
 /**
  * @note Address: 0x800B3F90
  * @note Size: 0x558
- * @note Match: 61.7% (fuzzy)
+ * @note Match: 69.65% (fuzzy)
  *
  * Tests a vertical probe at `pos` against `node` by its shape (the low two
  * flag bits): the probe is a segment from `pos.y + threshold` down to
@@ -152,9 +152,8 @@ s32 TestVerticalProbeVsCollisionNode(void *node, void *unused, f32 *pos, f32 *ou
         ShapeRecord *shape;
         f32 radius, lenSq, dot, distSq, disc;
 
-        center.x = (n->extentMin.x + n->extentMax.x) * kHalf + n->pos.x;
-        center.y = (n->extentMin.y + n->extentMax.y) * kHalf + n->pos.y;
-        center.z = (n->extentMin.z + n->extentMax.z) * kHalf + n->pos.z;
+        MidpointVec(&center, &n->extentMin, &n->extentMax);
+        AddVecInPlace(&center, &n->pos);
         SubVec(&toCenter, &center, &probes[0]);
         shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
         radius = shape->radius;
