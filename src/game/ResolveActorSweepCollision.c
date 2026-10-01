@@ -47,7 +47,7 @@ extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real va
 /**
  * @note Address: 0x800B5268
  * @note Size: 0x40C
- * @note Match: 73.83% (fuzzy)
+ * @note Match: 89.93% (fuzzy)
  *
  * The per-actor collision-resolution driver: queries game/QueryCollisionTreeRange.c's
  * octree ONCE for every node overlapping `self`'s own AABB (`self`'s position
@@ -109,11 +109,9 @@ extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real va
  *   - the node's low 2 flag bits (a 2-bit type field, same convention as
  *     game/fn_800B2058.c) equal 3: a capsule candidate, dispatched to
  *     game/ResolveSweepVsCapsuleNode.c (passed the whole record as its `sweep` arg, so
- *     it self-manages `+0x08`/`+0x0c`/`+0x154...` on success). Retail's
- *     real switch also has explicit (always-false-for-a-2-bit-field)
- *     range-check branches for the other cases here that collapse to the
- *     same fallthrough - reproduced below as a plain `else`, not a
- *     literal switch, since they can never actually diverge.
+ *     it self-manages `+0x08`/`+0x0c`/`+0x154...` on success). Written
+ *     as a switch on the 2-bit type, with the quad/box cases first, as
+ *     retail's block order has them.
  *   - otherwise (type 0/1/2): a quad/box candidate, dispatched to
  *     game/ResolveSweepVsQuadFootprint.c with throwaway per-call locals (it has no
  *     `sweep`-shaped param to self-manage the shared fields through), so
@@ -133,16 +131,12 @@ extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real va
  * and the local `sweep` record is now a real `SweepQueryContext` (see
  * include/game/SweepQueryContext.h - this file's own per-field derivation
  * above is what confirmed that struct) instead of a raw offset-cast byte
- * buffer - re-verified byte-for-byte unchanged (72.76% fuzzy, same as
- * before) after the conversion.
- * NonMatching: the AABB query, octree walk, retry-loop structure, 3-way
- * dispatch (including the dead-but-real range-check branches), and the
- * quad path's external step-up/commit handling are confirmed via full
- * instruction cross-check against ground-truth disasm. The face branch's
- * helper dependencies (BuildNodeWorldToLocalMtx, BuildNodeLocalToWorldMtx,
- * BuildNodeWorldAabbCorners, TransformPoints) are all now landed - this
- * function itself is not independently byte-matched given this cluster's
- * usual scalar/paired-single rewrite gap.
+ * buffer - re-verified byte-for-byte unchanged (unchanged by that
+ * conversion) after the conversion.
+ * NonMatching: the face branch reads the shape's mesh fields after the
+ * matrix calls, and the contact point, query position and result are
+ * Vec copies, as retail's word copies are. The remaining gap is register
+ * allocation and a few paired-single asm islands.
  */
 s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 threshold, f32 yPad) {
     f32 sentinel;
@@ -257,11 +251,10 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
         if (flags & 0x80) {
             /* face/polygon candidate */
-            u16 shapeIdx = node->shapeIndex;
-            ShapeRecord *shape = g_scene->shapeTable->entries[shapeIdx].shape;
-            Vec *vertices = shape->faceMesh.vertices;
-            Vec *faceNormal = vertices + shape->faceMesh.vertexCount;
-            u16 *face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
+            ShapeRecord *shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+            Vec *vertices;
+            Vec *faceNormal;
+            u16 *face;
             s32 anyFaceHit = 0;
             s32 i;
 
@@ -270,6 +263,10 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
             TransformPoints(mtx.m, posA, selfPosPtr, 0xa);
+
+            vertices = shape->faceMesh.vertices;
+            faceNormal = vertices + shape->faceMesh.vertexCount;
+            face = (u16 *) (faceNormal + shape->faceMesh.normalCount);
 
             /* retail re-reads `faceMesh.faceCount` fresh from memory
              * every iteration of this loop condition rather than caching
@@ -316,21 +313,17 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             continue;
         }
 
-        if ((flags & 3) == 3) {
-            /* capsule candidate - self-manages +0x08/+0x0c/+0x154... */
-            ResolveSweepVsCapsuleNode(node, &sweep, canStepUp, threshold, yPad);
-        } else {
-            /* quad/box candidate (types 0/1/2 - retail's real range-check
-             * branches for this can never actually diverge for a 2-bit
-             * field, see this function's own doc comment) */
-            f32 localPos[3];
+        switch (flags & 3) {
+        case 0:
+        case 1:
+        case 2: {
+            /* quad/box candidate (types 0/1/2) */
+            Vec localPos;
             f32 localT;
 
-            localPos[0] = sweep.srcPoints[1].x;
-            localPos[1] = sweep.srcPoints[1].y;
-            localPos[2] = sweep.srcPoints[1].z;
+            localPos = sweep.srcPoints[1];
 
-            if (ResolveSweepVsQuadFootprint(node, self, localPos, &localT, threshold, yPad) != 0) {
+            if (ResolveSweepVsQuadFootprint(node, self, &localPos, &localT, threshold, yPad) != 0) {
                 if (canStepUp != 0 && (node->flags & 0x100)) {
                     f32 overlap = (node->pos.y + node->extentMax.y) -
                                   sweep.srcPoints[1].y;
@@ -363,12 +356,16 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
                 if (localT < sweep.bestFraction) {
                     sweep.bestFraction = localT;
-                    sweep.contactPoint.x = localPos[0];
-                    sweep.contactPoint.y = localPos[1];
-                    sweep.contactPoint.z = localPos[2];
+                    sweep.contactPoint = localPos;
                     sweep.winnerNode = node;
                 }
             }
+            break;
+        }
+        case 3:
+            /* capsule candidate - self-manages +0x08/+0x0c/+0x154... */
+            ResolveSweepVsCapsuleNode(node, &sweep, canStepUp, threshold, yPad);
+            break;
         }
     }
 
@@ -377,9 +374,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
 
         result = 1;
         winner->flags |= 0x400000;
-        *(f32 *) (otherRec + 0) = sweep.contactPoint.x;
-        *(f32 *) (otherRec + 4) = sweep.contactPoint.y;
-        *(f32 *) (otherRec + 8) = sweep.contactPoint.z;
+        *(Vec *) otherRec = sweep.contactPoint;
     }
     } while (sweep.winnerNode != NULL);
 
