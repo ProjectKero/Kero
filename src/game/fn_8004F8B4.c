@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/PsVec.h"
 #include "game/fn_8004F950.h"
 #include "game/LerpVec3.h"
 #include "game/SharedConstants.h"
 
-extern void *g_levelData;
 
 static inline s32 ReadS32At(void *base, s32 offset) {
     return *(s32 *) ((u8 *) base + offset);

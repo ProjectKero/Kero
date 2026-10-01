@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/SharedConstants.h"
 #include "game/SpawnCharacterActor.h"
 #include "game/ModelAsset.h"
@@ -150,8 +151,6 @@ void *SpawnCharacterActor(Character character) {
 #include "game/ActorEventRecord.h"
 #include "game/LevelTransitionParams.h"
 
-extern s32 g_gameStateFlags;
-extern s16 g_nextGameStateIndex;
 
 /**
  * @note Address: 0x80071020

@@ -521,7 +521,6 @@ DSError TRKTargetSupportMask(u8 mask[32])
     return DS_NoError;
 }
 
-extern BOOL gTRKBigEndian;
 
 DSError TRKTargetCPUType(DSCPUType* cpuType)
 {

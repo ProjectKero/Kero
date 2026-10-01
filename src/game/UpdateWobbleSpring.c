@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/SinCosPoly.h"
 
 #include "game/fn_80134C74.h"
-extern void *g_levelData;
 extern const f32 kWobblePhaseRateA;
 extern const f32 kWobblePhaseRateB;
 extern const f32 kWobbleResetZero;

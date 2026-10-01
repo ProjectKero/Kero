@@ -24,7 +24,6 @@
  * NonMatching: retail leaves the early return through a separate `b`.
  */
 void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
-    extern const f32 lbl_8029C8C4;
 
     u8 *ctx = (u8 *) ctx_;
 

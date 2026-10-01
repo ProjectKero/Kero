@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ThrowResultConstants.h"
 #include "game/SharedConstants.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/TickApproachIntegratorWidget.h"
@@ -9,7 +10,6 @@
  * returns TRUE; otherwise snaps current to target and returns FALSE.
  * Independently landed, TRUE 100%, at game/TickApproachIntegratorWidget.c. */
 
-extern const f32 lbl_8029DEB4; /* 0.0f - the fixed-timestep loop threshold */
 extern const f32 lbl_8029DF44; /* ~0.033333f (1/30) - the fixed timestep size */
 
 /**

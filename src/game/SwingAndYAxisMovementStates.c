@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/EnsureProbeOffset.h"
 #include "game/MovementKindParams.h"
 #include "game/InitPadRumbleChannelTable.h"
@@ -56,7 +57,6 @@
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/fn_8004FA08.h"
 
-extern void *g_levelData;
 
 
 #include "game/DispatchActorMovementState.h"

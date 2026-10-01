@@ -10,8 +10,6 @@
 #include "game/fn_80010238.h"
 
 extern void *lbl_80167534[5]; /* one catalog path per variant */
-extern const f32 lbl_8029C9AC;
-extern const f32 lbl_8029CA20;
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
 #define LEVEL_TEX(k) ((TextureCacheEntry *) (level + 0x488 + (k) * sizeof(TextureCacheEntry)))

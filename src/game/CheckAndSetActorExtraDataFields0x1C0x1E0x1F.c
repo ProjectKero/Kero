@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/Actor.h"
 
@@ -47,7 +48,6 @@ void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
  * bit 4.
  */
 void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
-    extern const f32 kExtraDataField0x2CZero;
     void *extraData = actor->extraData;
 
     if (((*(u8 *) ((u8 *) extraData + 0x1F) >> 1) & 0x30) != 0x30) {

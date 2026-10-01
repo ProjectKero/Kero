@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
+#include "game/BuildNodeLocalToWorldMtx.h"
 #include <dolphin/mtx.h>
 #include "game/ClipFocusSegmentToBox.h"
 #include "game/ComputeTriangleNormal.h"
 #include "game/LerpVec3.h"
 #include "game/PsVec.h"
 
-extern const f32 kMtxColumnZero;     /* 0.0f */
-extern const f32 kMtxHomogeneousOne; /* 1.0f */
 
 /* The corners of each face of a box as BuildAabbCorners orders them. */
 u8 g_boxFaceCorners[6][4] = {

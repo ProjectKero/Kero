@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/MtxConstants.h"
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/ComputeDistanceHelpers.h"
@@ -6,8 +7,6 @@
 #include "game/PsVec.h"
 #include "game/fn_80141AB8.h"
 
-extern const f32 kMtxOne; /* 1.0f */
-extern const f32 kMtxZero; /* 0.0f */
 
 /**
  * @note Address: 0x80141AB8

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
 #include "game/StepTracker.h"
@@ -9,7 +10,6 @@
 
 
 
-extern void *g_levelData;
 
 /**
  * @note Address: 0x8006DC00

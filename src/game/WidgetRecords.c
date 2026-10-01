@@ -50,7 +50,6 @@
 #define ASM
 #endif
 
-extern f32 lbl_8029BFFC[2];           /* {1/255, 1/255}: GQR2 u8 dequantize scale */
 
 /**
  * @note Address: 0x800B9C2C

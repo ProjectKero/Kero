@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
@@ -16,7 +17,6 @@
 #include "game/OctreeCollision.h"
 #include "game/AlignedVec4.h"
 
-extern void *g_levelData;
 
 /* Not yet decompiled elsewhere (real address 0x800C98C0) - real 4-argument
  * shape confirmed via direct disasm at this exact call site (only r3/r4/r5/r6

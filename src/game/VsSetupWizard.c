@@ -668,8 +668,6 @@ void DrawVsSetupWizardItemTrackPanel(u8 *w) {
     }
 }
 
-extern s16 g_nextGameStateIndex;
-extern s32 g_gameStateFlags;
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/
  * auto_09_8029C8A0_sdata2.s - fade-in/out timer targets/rates for this

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/EnsureProbeOffset.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/Scene.h"
@@ -25,7 +26,6 @@
 #include "game/AdvanceTrackCursor.h"
 
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
-extern void *g_levelData;
 extern const f32 lbl_8029CAD8;
 extern const f32 lbl_8029CB68;
 extern const f32 lbl_8029CB70;

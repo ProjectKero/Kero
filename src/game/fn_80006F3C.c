@@ -10,7 +10,6 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80006F3C.h"
 
-extern const f32 lbl_8029C8D4; /* 74.0f: the stick's full deflection */
 
 /**
  * @note Address: 0x80006F3C

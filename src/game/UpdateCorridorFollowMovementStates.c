@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/EnsureProbeOffset.h"
 #include "game/ActorProbeTail.h"
 #include "game/AdvanceTrackCursor.h"
@@ -37,9 +38,7 @@
 #include "game/fn_8003E43C.h"
 
 
-extern void *g_levelData;
 #include "game/DispatchActorMovementState.h"
-extern const f32 lbl_8029CB04;
 
 /* Still-undecompiled callees OUTSIDE this pass's assigned address range
  * (all well below 0x80011000) - left as evidenced externs rather than

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include <dolphin/mtx.h>
 #include "game/fn_800AFFB4.h"
@@ -27,7 +28,6 @@
 #define ASM
 #endif
 
-extern void *g_levelData;
 
 #include "game/Vec3NormalizeH.h"
 #include "game/UnitAxes.h"

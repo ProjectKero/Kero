@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/fn_800128F8.h"
 #include "game/fn_800224DC.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PSMathAsm.h"
 #include "game/SharedConstants.h"
 
-extern void *g_levelData;
 
 #include "game/fn_8004F678.h" /* real canonical 0-arg signature - see that header's own doc comment */
 #include "game/UnitAxes.h"

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/PicwickScreenData.h"
 #include "game/StateAssetTable.h"
 #include "game/InitPadRumbleChannelTable.h"
@@ -285,7 +286,6 @@ void ExitPicwickState(void) {
  */
 void InitPicwickState(void) {
 
-    extern const f32 lbl_8029DBA8;
     extern const f32 lbl_8029DBB0;
     extern const f32 lbl_8029DBD4;
     extern const f32 lbl_8029DBD8;

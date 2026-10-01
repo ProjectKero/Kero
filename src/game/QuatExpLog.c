@@ -8,7 +8,6 @@
 #include "game/SharedConstants.h"
 #include "game/SinPoly.h"
 
-extern const f32 lbl_8029C898; /* 0.0f */
 
 /**
  * @note Address: 0x80142768

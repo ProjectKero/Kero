@@ -479,8 +479,6 @@ void UpdateShopState(s32 arg) {
  * independently confirmed correct).
  */
 void UpdateShopMenuGrid(void *arg0, s32 arg1) {
-    extern s32 g_gameStateFlags;
-    extern s16 g_nextGameStateIndex;
     extern s8 lbl_8029C0C4;
     /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
      * the SAME array ActorEventHandlerCluster_*.c already established as

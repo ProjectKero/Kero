@@ -35,7 +35,6 @@
  * address range) - real 4-arg (ctx, actor, buf, dt) call shape confirmed
  * via both of this function's own call sites. */
 
-extern const f32 kStateFieldC150Zero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
 
 /* Shared per-throw aim/resolve micro-state byte, see
  * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer

@@ -55,8 +55,6 @@ extern TexturedRect lbl_80250DA8[12]; /* the real "Course Select"/"VS Arena" mod
 
 /* confirmed real .sdata2 float constants, see build/GKREB2/asm/auto_09_8029C8A0_sdata2.s */
 
-extern s16 g_nextGameStateIndex;
-extern s32 g_gameStateFlags;
 
 /* The 32 movie file names ("movie/01_en.thp", ...), defined in
  * game/sweep_data/sweep_data_80167448.c. game/GetGlobalStateField.c's

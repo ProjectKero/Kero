@@ -1,5 +1,6 @@
 #include "game/Actor.h"
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include <dolphin/mtx.h>
 #include "m2c_macros.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -40,7 +41,6 @@
  * passed as NULL (known non-byte-exact residual). */
 /* real 2-arg signature confirmed via ground-truth disasm at this call site (game/FloatSplitUtil.c) - x is MTRandomFloat()'s own return value, passed through implicitly (f1 never reloaded between the two `bl`s) */
 
-extern void *g_levelData;
 extern MotionTrailBuffer g_motionTrailBuffer;
 extern const f32 lbl_8029D504; /* 0.0f */
 static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066667f, 4.8f };

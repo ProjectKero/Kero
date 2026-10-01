@@ -463,8 +463,6 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
  * argument setup at all (r3/r4/r5 all untouched before the `bl`) - a
  * genuine 0-arg call here, confirmed matching AllocPadTriggerPopupRecord's
  * own canonical header. */
-extern s32 g_gameStateFlags;
-extern s16 g_nextGameStateIndex;
 
 /**
  * @note Address: 0x80095194
@@ -610,7 +608,6 @@ void PickAttractModeKinds(void) {
 #endif
 
 
-extern void *g_levelData;
 
 
 /**

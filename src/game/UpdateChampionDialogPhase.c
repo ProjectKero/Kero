@@ -8,8 +8,6 @@
 
 #include "game/GetLanguage.h"
 
-extern s32 g_gameStateFlags;
-extern s16 g_nextGameStateIndex;
 
 /**
  * @note Address: 0x80008C5C

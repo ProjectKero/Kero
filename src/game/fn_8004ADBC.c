@@ -1,5 +1,6 @@
 #include "game/Actor.h"
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
@@ -34,7 +35,6 @@
 #include "game/fn_8004ADBC.h"
 #include "game/ActorTick.h"
 
-extern void *g_levelData;
 extern u8 lbl_8029BD28;
 extern const f32 lbl_8029D4B4;
 extern const f32 lbl_8029D4C4; /* 0.0f */

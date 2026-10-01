@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
@@ -32,7 +33,6 @@
 #include "game/fn_80035650.h"
 #include "game/ActorTick.h"
 #include "game/MathConstants.h"
-extern void *g_levelData;
 
 /**
  * 3-iteration Newton-Raphson-refined `sqrt(x)`, used by fn_80035650's own

@@ -17,8 +17,6 @@
  * the Shop vs back to the course/hub screen). */
 extern u8 lbl_8029C0C4;
 
-extern s32 g_gameStateFlags;
-extern s16 g_nextGameStateIndex;
 
 /* Real 0xC4-byte table (u16[0x62]) - see game/PicwickState.c's own
  * InitPicwickState, which already independently confirmed this

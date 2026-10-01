@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/fn_80062300.h"
@@ -39,7 +40,6 @@ s32 fn_80062300(void) {
 #include "game/Actor.h"
 #include "game/InvokeMarkerCallbackA.h"
 
-extern void *g_levelData;
 extern const f32 lbl_8029DC4C; /* real .sdata2 float constant - the extraFloat
                                  * arg to PlaySfxAtPositionB, real value
                                  * unconfirmed. */

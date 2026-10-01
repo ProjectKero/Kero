@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/EnsureProbeOffset.h"
 #include "game/Scene.h"
@@ -21,7 +22,6 @@
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
 
-extern void *g_levelData;
 #include "game/DispatchActorMovementState.h"
 extern const f32 lbl_8029CB24;
 extern const f32 lbl_8029CB28;

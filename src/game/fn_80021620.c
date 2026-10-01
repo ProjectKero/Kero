@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/MovementKindParams.h"
 #include "game/fn_80021620.h"
 #include "game/GetTextureCacheSlot.h"
@@ -9,7 +10,6 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SharedConstants.h"
 
-extern void *g_levelData;
 
 
 /* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /

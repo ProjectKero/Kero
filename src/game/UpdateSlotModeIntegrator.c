@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/JitteredWaves.h"
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/SharedConstants.h"
 
-extern void *g_levelData;
 extern const f32 lbl_8029C9BC;
 extern const f32 lbl_8029CA70; /* state-3 "pendingId==8" rate scale */
 

@@ -3,11 +3,11 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "m2c_macros.h"
 #include "game/sweep/fn_80032C34.h"
 
 void fn_80032C34(void *arg0) {
-    extern const f32 kZeroDuration;
 
     void *temp_r3;
 

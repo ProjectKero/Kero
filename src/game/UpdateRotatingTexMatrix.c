@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
+#include "game/RotatingTexMtx.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
 #include "game/UpdateRotatingTexMatrix.h"
 
-extern Mtx44 lbl_80263D50; /* real Mtx44 - see game/DolphinRuntimeState.c (declared u8[0x40] there) */
 
 /**
  * @note Address: 0x80062460

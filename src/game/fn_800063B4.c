@@ -1,4 +1,6 @@
 #include <dolphin/types.h>
+#include "game/ScreenFadeOverlay.h"
+#include "game/FadeColors.h"
 #include "game/SharedConstants.h"
 #include "game/GameState.h"
 #include "game/fn_80006360.h"
@@ -6,9 +8,6 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/Color4f.h"
 
-extern ScreenFadeOverlay g_screenFadeOverlay;
-extern Color4f lbl_80164850;
-extern Color4f lbl_80164860;
 
 /**
  * @note Address: 0x80006360

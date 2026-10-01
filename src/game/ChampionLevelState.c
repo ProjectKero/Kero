@@ -115,10 +115,8 @@
 
 
 
-extern s32 g_gameStateFlags;
 
 
-extern s16 g_nextGameStateIndex;
 
 
 

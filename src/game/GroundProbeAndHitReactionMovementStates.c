@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/EnsureProbeOffset.h"
 #include "game/fn_800AFFB4.h"
 #include "game/Scene.h"
@@ -95,7 +96,6 @@ extern const f32 lbl_8029CB98;
  * callees are shared. */
 
 #include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - matches both real call sites below exactly */
-extern void *g_levelData;
 
 
 

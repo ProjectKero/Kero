@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/AimReactionTable.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/Scene.h"
@@ -49,7 +50,6 @@
 #include "game/PsVec.h"
 #include "game/GetReflectionAngle.h"
 
-extern void *g_levelData;
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
 extern const f32 lbl_8029C940; /* 0.98f - CONFIRMED real "powered-up" power threshold (normal costume) */
 extern const f32 lbl_8029C944; /* 0.95f - CONFIRMED real "powered-up" power threshold (ctx->29C == 8 costume variant) */

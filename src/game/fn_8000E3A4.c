@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/Message.h"
@@ -65,7 +66,6 @@
  * (even at the one call site, the "no active player" loop variant, where
  * an unrelated dead register - `sp21C` - briefly sits ahead of it). */
 
-extern s16 g_gameStateIndex;
 
 /* shared HUD-widget scratch blob this whole function reads/writes -
  * countless {x,y,w,h,...} rect sub-structs at various offsets, none named

@@ -29,8 +29,6 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/Color4f.h"
 
-extern s16 g_nextGameStateIndex;
-extern s32 g_gameStateFlags;
 
 /* real SFX name-table entry array, 8-byte stride {u16 field0, u16 field1,
  * char *name} - real field0/field1 roles unconfirmed beyond their use here

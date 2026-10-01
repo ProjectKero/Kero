@@ -4,8 +4,6 @@
 #include "game/AccumulateLevelTickAndCStickDelta.h"
 #include "game/DolphinRuntimeState.h"
 
-extern s16 g_gameStateIndex;
-extern void *g_levelData;
 
 /**
  * @note Address: 0x80066D40

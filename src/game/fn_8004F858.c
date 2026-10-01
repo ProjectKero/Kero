@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "m2c_macros.h"
 
-extern void *g_levelData;
 
 /**
  * @note Address: 0x8004F858

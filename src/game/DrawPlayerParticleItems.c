@@ -13,7 +13,6 @@
  * re-reads it via its own sda21 slot rather than through the incoming
  * parameter (confirmed via ground-truth disasm - `ctx` is provably dead,
  * overwritten before ever being read). */
-extern void *g_levelData;
 
 /**
  * @note Address: 0x8008A5BC

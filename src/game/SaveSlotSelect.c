@@ -93,8 +93,6 @@ extern const char lbl_8029EB18[4]; /* "%6d", defined at the end of the file */
 extern char lbl_8014C880[9];
 extern SaveSlotData *lbl_8029C03C;
 extern char lbl_8014C88C[0xB];
-extern s16 g_gameStateIndex;
-extern s16 g_nextGameStateIndex;
 
 
 /* The phase handlers, indexed by SaveSlotSelectState.phase

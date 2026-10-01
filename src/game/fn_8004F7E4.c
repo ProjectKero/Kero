@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include <dolphin/mtx.h>
 #include "game/SharedConstants.h"
 
-extern void *g_levelData;
 
 /**
  * @note Address: 0x8004F7E4
