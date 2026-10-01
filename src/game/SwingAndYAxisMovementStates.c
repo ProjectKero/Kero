@@ -665,7 +665,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 85.84% (fuzzy)
+ * @note Match: 88.82% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -748,7 +748,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
         SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
         if (NormalizeVec3(&delta) > lbl_8029CB08) {
-            f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
+            f32 dot = DotVec(&delta, (Vec *) (self + 0x5c));
             if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
                 *(f32 *) (obj + 0xF8) = -delta.x;
                 *(f32 *) (obj + 0xFC) = -delta.y;
@@ -902,7 +902,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 91.36% (fuzzy)
+ * @note Match: 93.52% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1063,7 +1063,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
             SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
             if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
+                f32 dot = DotVec(&delta, (Vec *) (self + 0x5c));
                 if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
                     *(f32 *) (obj + 0xF8) = -delta.x;
                     *(f32 *) (obj + 0xFC) = -delta.y;
@@ -1159,7 +1159,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 92.69% (fuzzy)
+ * @note Match: 94.07% (fuzzy)
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
@@ -1426,7 +1426,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
                 if (NormalizeVec3(&delta) > lbl_8029CB08) {
-                    f32 dot = delta.x * *(f32 *) (self + 0x5c) + delta.z * *(f32 *) (self + 0x64);
+                    f32 dot = DotVec(&delta, (Vec *) (self + 0x5c));
                     if (dot < lbl_8029CAD4 && *(f32 *) (obj + 0xA4) < lbl_8029CAD4) {
                         *(f32 *) (obj + 0xF8) = -delta.x;
                         *(f32 *) (obj + 0xFC) = -delta.y;
