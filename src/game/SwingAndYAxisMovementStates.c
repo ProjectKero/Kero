@@ -117,7 +117,7 @@ extern const f32 lbl_8029CB80;
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 63.66% (fuzzy)
+ * @note Match: 80.25% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -516,13 +516,20 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             {
                 u16 hi = *(u16 *) (obj + 0x114) & 0xff00;
                 if (hi == 0x500) {
+                    Vec *groundNormal = (Vec *) ((u8 *) g_scene->field0x1C + 0x360);
+
+                    /* slide the stored velocity along the ground plane */
+                    ProjectToPlaneVec((Vec *) (obj + 0x2c), (Vec *) (obj + 0xac), groundNormal);
                     *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
                     fn_800224DC(arg0, 0x1B);
                     return;
-                } else if ((s8) (u8) *(u16 *) (obj + 0x114) < 0) {
+                } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) *(u16 *) (obj + 0x114) < 0) {
                     s32 index;
+
+                    /* keep half the stored velocity's component along the facing */
+                    ScaleVec((Vec *) (obj + 0x2c), (Vec *) (self + 0x5c), DotVec((Vec *) (self + 0x5c), (Vec *) (obj + 0xac)) * lbl_8029CAE8);
                     *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
@@ -661,7 +668,7 @@ tail:
 /**
  * @note Address: 0x8001A7B8
  * @note Size: 0x758
- * @note Match: 78.08% (fuzzy)
+ * waypoint array: on entry, if `obj->0x0` bit 0x80000000 is set,
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState (same "actor movement/collision"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares their
@@ -894,7 +901,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001AF10
  * @note Size: 0x808
- * @note Match: 77.46% (fuzzy)
+ * vs a window (`self->0x3c` vs `self->0x3c+self->0x24`) rather than a
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster) - shares UpdateSwingRotationMovementState's own delta-normalize/dot/
@@ -1140,7 +1147,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 /**
  * @note Address: 0x8001B718
  * @note Size: 0xCA0
- * @note Match: 74.59% (fuzzy)
+ * a Gekko cross-product against `g_unitAxes`'s row, then tries
  *
  * Largest sibling of the actor movement/collision cluster filling this
  * whole 0x800114F4-0x80021000 span (UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/
