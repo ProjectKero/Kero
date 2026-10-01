@@ -1,5 +1,9 @@
 #include <dolphin/types.h>
 #include "game/EnsureProbeOffset.h"
+#include "game/ActorProbeTail.h"
+#include "game/TryCollectMotionSweep.h"
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(100000)
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/RenderSlotAnim.h"
@@ -54,7 +58,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
 /**
  * @note Address: 0x80013E44
  * @note Size: 0xAE4
- * @note Match: 64.07% (fuzzy)
+ * @note Match: 67.99% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState (same actor movement/
  * collision cluster filling this whole 0x800114F4-0x80021000 span) -
@@ -185,15 +189,13 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 face = QueryCollisionTreeRange(*(void **) (pool + 8), dvec, rangeOut, 0);
 
                 while (face != NULL) {
-                    f32 hitPos[3];
+                    Vec hitPos;
+                    Vec delta;
 
-                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum.x, hitPos, *(f32 *) (obj + 0x80)) != 0) {
-                        push.x += hitPos[0] - posAccum.x;
-                        push.y += hitPos[1] - posAccum.y;
-                        push.z += hitPos[2] - posAccum.z;
-                        posAccum.x = hitPos[0];
-                        posAccum.y = hitPos[1];
-                        posAccum.z = hitPos[2];
+                    if (AccumulateSweepAgainstFaceRecordList(face, arg0, &posAccum.x, &hitPos.x, *(f32 *) (obj + 0x80)) != 0) {
+                        SubVec(&delta, &hitPos, &posAccum);
+                        AddVecInPlace(&push, &delta);
+                        posAccum = hitPos;
                     }
                     face = face->resultNext;
                 }
@@ -325,60 +327,5 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
         }
     }
 
-    EnsureProbeOffset((Actor *) arg0, obj);
-
-    {
-        u8 *hitNode = NULL;
-        f32 vecB[3];
-        u8 st[0x30];
-
-        AddVec((Vec *) (st + 0x10), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-        AddVec((Vec *) (st + 0x1c), (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-        vecB[0] = *(f32 *) (st + 0x1c);
-        vecB[1] = *(f32 *) (st + 0x20);
-        vecB[2] = *(f32 *) (st + 0x24);
-
-        if (fn_800B7328(arg0, st + 0x8, st + 0x1c, st + 0x10, *(f32 *) (obj + 0x80), vecB[2], vecB[0]) != 0) {
-            u8 kind = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x16);
-
-            switch (kind) {
-            case 12: {
-                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
-                u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
-                if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = *(u8 **) (st + 0x8);
-                }
-                break;
-            }
-            case 4:
-                fn_8003E3D4(*(void **) (st + 0x8), self, self + 0x38);
-                hitNode = *(u8 **) (st + 0x8);
-                break;
-            default:
-                hitNode = *(u8 **) (st + 0x8);
-                break;
-            }
-        }
-
-        if (hitNode != NULL) {
-            u8 state = *(u8 *) (obj + 0x7a);
-            s32 skip = (state == 8 || state == 7);
-
-            if (!skip && ((*(s32 *) (hitNode + 0x10) & 0x200104) == 4)) {
-                *(void **) (obj + 4) = hitNode;
-
-                EnsureProbeOffset((Actor *) arg0, obj);
-
-                AddVec((Vec *) (st + 0x28), (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
-                {
-                    Vec vecC;
-
-                    AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80), vecC.z, vecC.x);
-                }
-
-                fn_800224DC(arg0, 0x17);
-            }
-        }
-    }
+    ActorProbeTail((Actor *) arg0, obj);
 }
