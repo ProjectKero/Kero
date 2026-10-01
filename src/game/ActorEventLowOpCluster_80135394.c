@@ -14,7 +14,7 @@
 /**
  * @note Address: 0x80135394
  * @note Size: 0x34
- * @note Match: 66.77% (fuzzy)
+ * @note Match: 95.77% (fuzzy)
  *
  * A handler of the separate, smaller 56-entry code<0x100 dispatch table
  * at 0x8025EDD8 (NOT g_actorEventOpcodeTable - see
@@ -36,26 +36,30 @@
  * tie-break, not a missing-logic gap.
  */
 void OpShiftRightArithmetic(ActorEventRecord *dest) {
-    s32 rhs = dest->argSlots[dest->argSlotIndex];
+    s32 idx = dest->argSlotIndex;
+    s32 *slots = dest->argSlots;
+    s32 *top = slots + idx;
 
-    dest->argSlotIndex -= 1;
-    dest->argSlots[dest->argSlotIndex] >>= rhs;
+    dest->argSlotIndex = idx - 1;
+    dest->argSlots[dest->argSlotIndex] >>= *top;
 }
 
 /**
  * @note Address: 0x801353C8
  * @note Size: 0x34
- * @note Match: 66.77% (fuzzy)
+ * @note Match: 95.77% (fuzzy)
  *
  * Byte-for-byte identical shape to OpShiftRightArithmetic above, but
  * `slw` (logical shift left) instead of `sraw`. Same NonMatching
  * class/residual as that sibling - see its own comment.
  */
 void OpShiftLeft(ActorEventRecord *dest) {
-    s32 rhs = dest->argSlots[dest->argSlotIndex];
+    s32 idx = dest->argSlotIndex;
+    s32 *slots = dest->argSlots;
+    s32 *top = slots + idx;
 
-    dest->argSlotIndex -= 1;
-    dest->argSlots[dest->argSlotIndex] <<= rhs;
+    dest->argSlotIndex = idx - 1;
+    dest->argSlots[dest->argSlotIndex] <<= *top;
 }
 
 /**
