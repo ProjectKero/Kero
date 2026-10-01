@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/AllocActor.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/CheckRenderSlotState.h"
+#include "game/FlagParentGroup.h"
 #include "game/CreateFadeTask.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/FinishChampionLevelLoad.h"
@@ -76,7 +76,7 @@ void FinishChampionLevelLoad(void *ctx_) {
         *(f32 *) ((u8 *) slot + 0x5C) = rotation[2][0];
         *(f32 *) ((u8 *) slot + 0x60) = rotation[2][1];
         *(f32 *) ((u8 *) slot + 0x64) = rotation[2][2];
-        CheckRenderSlotState((void **) slot);
+        FlagParentGroup(slot);
         *(void **) ((u8 *) slot + 0x78) = (void *) fn_80007700;
     }
 

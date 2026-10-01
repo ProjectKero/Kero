@@ -685,7 +685,7 @@ config.libs = [
             Object(Matching, "game/ComputeNormalizedDelta.c"),
             Object(NonMatching, "game/RenderPipeline.c"),
             Object(Matching, "game/BuildFacingBasisMtx44.c"),
-            Object(NonMatching, "game/CheckRenderSlotState.c"),  # Also lands fn_800B0A2C (0x800B0A2C, size 0x44, address-contiguous right after) - previously unclaimed: walks a linked list stopping the first time a node's state isn't 2/9 or already has every requested flag bit set, else ORs the mask in and advances. 8/17-instruction residual (register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; CheckRenderSlotState itself individually re-verified TRUE 0 diff, unaffected.
+            Object(NonMatching, "game/FlagParentGroup.c"),  # Also lands fn_800B0A2C (0x800B0A2C, size 0x44, address-contiguous right after) - previously unclaimed: walks a linked list stopping the first time a node's state isn't 2/9 or already has every requested flag bit set, else ORs the mask in and advances. 8/17-instruction residual (register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; CheckRenderSlotState itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/StartDvdDriveStatusThread.c"),
             Object(Matching, "game/GetConfigField0x44.c"),
             Object(Matching, "game/StopCardWorkerThread.c"),
@@ -1355,6 +1355,7 @@ config.libs = [
             Object(Matching, "game/fn_80049ED0.c"),
             Object(NonMatching, "game/fn_8004A074.c"),
             Object(NonMatching, "game/fn_8004A284.c"),
+            Object(NonMatching, "game/fn_8004A3CC.c"),
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/fn_8004A6A4.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),

@@ -4,7 +4,7 @@
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
-#include "game/CheckRenderSlotState.h"
+#include "game/FlagParentGroup.h"
 #include "game/CreateActorRingShapeRecord.h"
 #include "game/fn_80086648.h"
 #include "game/RingShapeIndices.h"
@@ -62,7 +62,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * Resets `actor`'s own collision extents to a fixed box
  * (extentMin=(-1,-0.1,-1), extentMax=(1,0,1)); if `b` isn't exactly 1.0f,
  * also sets `scale` to a uniform `b` and ORs flag bit 0x10000000. Always ORs
- * flag bit 0x20, then calls CheckRenderSlotState(actor) (real `void**` cast
+ * flag bit 0x20, then calls FlagParentGroup(actor) (real `void**` cast
  * confirmed - see that file's own comment). Finally writes extraData->0x38 =
  * extraData->0x28 * 0.25 + (pi * extraData->0x28) * 0.125 (re-reads the field
  * from memory rather than reusing `b`, matching retail's own `lfs` after the
@@ -129,7 +129,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     }
 
     node->flags |= 0x20;
-    CheckRenderSlotState((void **) actor);
+    FlagParentGroup(actor);
 
     {
         f32 storedB = *(f32 *) ((u8 *) extra + 0x28);

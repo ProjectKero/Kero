@@ -6,6 +6,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MTRandom.h"
 #include "game/fn_80042F1C.h"
+#include "game/ActorCode0FExtraData.h"
 #include "game/fn_8004A3CC.h"
 
 extern const f32 lbl_8029D358;
@@ -13,7 +14,7 @@ extern const f32 lbl_8029D358;
 /**
  * @note Address: 0x80042F1C
  * @note Size: 0xE4
- * @note Match: 95.96% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Makes the actor fn_8004A3CC(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its
@@ -28,16 +29,15 @@ extern const f32 lbl_8029D358;
  */
 Actor *fn_80042F1C(Actor *owner, s32 *handles) {
     Actor **table;
-    s32 ownerRef = (s32) owner;
-    Actor *actor = fn_8004A3CC(2, ownerRef, ownerRef, lbl_8029D354);
-    u8 *extra;
+    Actor *actor = fn_8004A3CC(2, owner, owner, lbl_8029D354);
+    ActorCode0FExtraData *extra;
 
     table = g_actorTable - 1;
-    extra = (u8 *) actor->extraData;
-    *(s16 *) (extra + 0x30) = GetSceneTextureId(table[handles[0]]->param2);
-    *(s16 *) (extra + 0x32) = GetSceneTextureId(table[handles[1]]->param2);
-    *(s16 *) (extra + 0x34) = GetSceneTextureId(table[handles[2]]->param2);
-    extra[0x38] = (u8) (MTRandom() % 3);
+    extra = (ActorCode0FExtraData *) actor->extraData;
+    extra->body.texture[0] = GetSceneTextureId(table[handles[0]]->param2);
+    extra->body.texture[1] = GetSceneTextureId(table[handles[1]]->param2);
+    extra->body.texture[2] = GetSceneTextureId(table[handles[2]]->param2);
+    extra->body.pick = (u8) (MTRandom() % 3);
     actor->param2 = table[handles[0]]->param2;
     PlaySfxAtPositionB(0x163, &owner->pos, lbl_8029D358);
     return actor;

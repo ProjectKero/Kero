@@ -840,7 +840,7 @@ void OpForwardSpawnParams3(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_8004A3CC(stack[-4], stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) fn_8004A3CC(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

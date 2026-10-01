@@ -3,7 +3,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorPairEffectExtraData.h"
-#include "game/CheckRenderSlotState.h"
+#include "game/FlagParentGroup.h"
 #include "game/CosPoly.h"
 #include "game/Fmodf.h"
 #include "game/GameState.h"
@@ -59,7 +59,7 @@ void fn_80056FC4(ActorTick *tick, Actor *actor) {
         extra->pulse = lbl_8029DA40 * (lbl_8029DA48 * (lbl_8029DA3C + CosPoly(lbl_8029DA68 * extra->timer))) + lbl_8029DA3C;
         ScaleVec(&extra->second->scale, &extra->direction, extra->pulse);
         extra->unk40 = extra->timer;
-        CheckRenderSlotState((void **) actor);
+        FlagParentGroup(actor);
         player = g_levelData->player;
         if (player != NULL) {
             second = extra->second;

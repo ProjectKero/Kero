@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/CheckRenderSlotState.h"
+#include "game/FlagParentGroup.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/LevelTransitionParams.h"
 #include "game/MTRandomFloat.h"
@@ -50,7 +50,7 @@ void fn_80007C20(void *ctx, s32 a, s32 flags, void *actorObj) {
         slot->rot[2].x = turn.m[2][0];
         slot->rot[2].y = turn.m[2][1];
         slot->rot[2].z = turn.m[2][2];
-        CheckRenderSlotState((void **) slot);
+        FlagParentGroup(slot);
         slot->callback = (void *) fn_80007700;
     }
 }

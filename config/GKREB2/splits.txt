@@ -760,6 +760,9 @@ game/fn_8004A074.c:
 game/fn_8004A284.c:
 	.text       start:0x8004A284 end:0x8004A3CC
 
+game/fn_8004A3CC.c:
+	.text       start:0x8004A3CC end:0x8004A698
+
 game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4
 
@@ -2061,7 +2064,7 @@ game/GroundHeightProbes.c:
 game/BuildFacingBasisMtx44.c:
 	.text       start:0x800B08E8 end:0x800B09FC
 
-game/CheckRenderSlotState.c:
+game/FlagParentGroup.c:
 	.text       start:0x800B09FC end:0x800B0A70
 
 game/ActorTree.c:

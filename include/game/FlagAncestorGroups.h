@@ -2,7 +2,8 @@
 #define GAME_FN_800B0A2C
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_800B0A2C(void **list, u32 mask);
+void FlagAncestorGroups(Actor *actor, u32 mask);
 
 #endif

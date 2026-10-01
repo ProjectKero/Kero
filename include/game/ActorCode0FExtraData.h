@@ -1,0 +1,29 @@
+#ifndef GAME_ACTORCODE0FEXTRADATA_H
+#define GAME_ACTORCODE0FEXTRADATA_H
+
+#include <dolphin/types.h>
+
+/* Actor.extraData of code 0xF (0xBC bytes), made by fn_8004A3CC. Only the
+ * fields it sets are named. */
+/* The part of the extra data from +0x1C, which the code also reaches through a
+ * pointer of its own. */
+typedef struct ActorCode0FBody {
+    u8 kind;            /* 0x1C: 0, 1 or 2, the kind fn_8004A3CC was given */
+    u8 pad01[7];
+    f32 unk08;          /* 0x24 */
+    f32 scale;          /* 0x28: the scale the actor was made with */
+    f32 gap;            /* 0x2C: kind 2: how far the actor is above the ground below it */
+    s16 texture[3];     /* 0x30: kind 2: the scene texture ids it shows */
+    u8 pad16[2];
+    u8 pick;            /* 0x38: kind 2: which of the three textures, 0-2 */
+    u8 pad1D[3];
+    f32 curve[16];      /* 0x3C: kind 2: a random walk, one step per entry */
+    f32 curveRate[16];  /* 0x7C: kind 2: starts at 0 */
+} ActorCode0FBody;
+
+typedef struct ActorCode0FExtraData {
+    u8 pad00[0x1C];
+    ActorCode0FBody body; /* 0x1C */
+} ActorCode0FExtraData;
+
+#endif

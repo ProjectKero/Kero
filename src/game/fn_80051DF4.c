@@ -2,10 +2,10 @@
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorType18ExtraData.h"
-#include "game/CheckRenderSlotState.h"
+#include "game/FlagParentGroup.h"
 #include "game/LevelTransitionParams.h"
 #include "game/RenderSlotFlags.h"
-#include "game/fn_800B0A2C.h"
+#include "game/FlagAncestorGroups.h"
 #include "game/fn_80051DF4.h"
 
 extern const f32 lbl_8029D958;
@@ -31,8 +31,8 @@ Actor *fn_80051DF4(Actor *actor, s32 a, s32 b, f32 c, f32 d) {
     InitCtxSubtypeAndAllocExtraData(actor, 0x12);
     extra = (ActorType18ExtraData *) actor->extraData;
     extra->unk1C = 0;
-    fn_800B0A2C((void **) actor, 4);
-    CheckRenderSlotState((void **) actor);
+    FlagAncestorGroups(actor, 4);
+    FlagParentGroup(actor);
     extra->unk24 = 0;
     extra->unk28 = 0;
     extra->unk34 = a;

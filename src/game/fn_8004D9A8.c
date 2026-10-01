@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorCode3ExtraData.h"
-#include "game/CheckRenderSlotState.h"
+#include "game/FlagParentGroup.h"
 #include "game/MTRandom.h"
 #include "game/RenderSlotFlags.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
@@ -63,7 +63,7 @@ void fn_8004D9A8(Actor *actor, s32 kind, s32 c) {
     actor->vecA.x = lbl_8029D578;
     actor->vecA.y = lbl_8029D578;
     actor->vecA.z = lbl_8029D578;
-    CheckRenderSlotState((void **) actor);
+    FlagParentGroup(actor);
     if (SnapActorToGroundHeight(actor)) {
         actor->pos.y = actor->pos.y + lbl_8029D570;
     }

@@ -4,7 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Creates an actor of kind `a` for the actors `b` and `c`; `e` is its scale or time. */
-Actor *fn_8004A3CC(s32 a, s32 b, s32 c, f32 e);
+/* Creates an actor of kind `kind` (0, 1 or 2) at `pos`'s position with the
+ * orientation and flags of `source`; `scale` is its scale. */
+Actor *fn_8004A3CC(s32 kind, Actor *pos, Actor *source, f32 scale);
 
 #endif

@@ -17,7 +17,7 @@
 #include "game/SceneViewHelpers.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/SetVec3Fields.h"
-#include "game/CheckRenderSlotState.h"
+#include "game/FlagParentGroup.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/GetNodePrimitiveTextureId.h"
 #include "game/SceneLight.h"
@@ -1962,7 +1962,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         source->pos.x = 0.0f;
         source->pos.y = 0.0f;
         source->pos.z = 0.0f;
-        CheckRenderSlotState((void **) slot);
+        FlagParentGroup(slot);
     }
 
     state->overrideTextureId = -1;

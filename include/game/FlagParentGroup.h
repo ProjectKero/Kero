@@ -2,7 +2,8 @@
 #define GAME_CHECKRENDERSLOTSTATE
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void CheckRenderSlotState(void * *list);
+void FlagParentGroup(Actor *actor);
 
 #endif
