@@ -19,7 +19,6 @@ extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - reall
                                 byte-indexed here by part id; 0xFF is a per-part "no anim channel"
                                 sentinel */
 
-extern const f32 lbl_8029DFD0; /* .sdata2:0x8029DFD0, real meaning unconfirmed */
 extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed */
 
 /**

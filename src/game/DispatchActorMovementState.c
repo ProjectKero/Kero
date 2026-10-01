@@ -60,7 +60,7 @@ extern const f32 lbl_8029CB30;
 #include "game/UpdateCorridorFollowVariantMovementState.h"
 #include "game/fn_8000716C.h"
 #include "game/ActorSnapshot.h"
-#include "game/fn_80014928.h"
+#include "game/UpdateGroundSlideMovementState.h"
 #include "game/fn_800151E8.h"
 #include "game/fn_80015C70.h"
 #include "game/UpdateCorridorFollowDelayedMovementState.h"
@@ -331,7 +331,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         break;
     case 27:
-        fn_80014928(arg0, arg1, farg0);
+        UpdateGroundSlideMovementState(arg0, arg1, farg0);
         break;
     case 28:
         UpdateGroundProbeMovementState(arg0, arg1, farg0);

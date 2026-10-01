@@ -244,6 +244,9 @@ game/DispatchActorMovementState.c:
 game/UpdateGroundProbeMovementState.c:
 	.text       start:0x80013E44 end:0x80014928
 
+game/UpdateGroundSlideMovementState.c:
+	.text       start:0x80014928 end:0x800151E8
+
 game/UpdateCorridorFollowDelayedMovementState.c:
 	.text       start:0x80016468 end:0x80016ADC
 

@@ -35,7 +35,7 @@
 #include "game/PsVec.h"
 #include "game/fabsf.h"
 #include "game/ActorGroundFrame.h"
-#include "game/TryCollectMotionSweep.h"
+#include "game/LaunchLedgeMarker.h"
 #include "game/UpdateCorridorFallbackSearchMovementState.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/UpdateHitReactionMovementState.h"
@@ -71,10 +71,8 @@
 
 
 
-extern const f32 lbl_8029CB44;
 
 
-extern const f32 lbl_8029CB4C;
 
 
 extern const f32 lbl_8029CB90;
@@ -150,27 +148,6 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/SaveSlotState.h"
 
 
-
-/* Launches the actor's trail marker along obj's direction (+0xF8) from the
- * actor's position; returns whether the marker was accepted and the event
- * fired. */
-static inline s32 LaunchLedgeMarker(void *actor, u8 *obj, f32 range) {
-    MotionSweep *marker;
-    f32 angle = MTRandomFloat();
-
-    marker = *(MotionSweep **) (obj + 0x110);
-    marker->angle = range;
-    marker->speed = CalcProjectileSpeed((lbl_8029CAE8 * angle) + lbl_8029CAE8, range, *(f32 *) (obj + 0x18));
-    marker->anchor = *(Vec *) (obj + 0xF8);
-    marker->origin = *(Vec *) ((u8 *) actor + 0x38);
-    marker->unk8C = lbl_8029CAD4;
-
-    if (TryCollectMotionSweep(marker)) {
-        fn_800224DC(actor, 0xA);
-        return 1;
-    }
-    return 0;
-}
 
 /**
  * @note Address: 0x8001C7C8
@@ -318,7 +295,7 @@ ledge_search:
                                 *(f32 *) (obj + 0x100) = *(f32 *) (ledge + 8);
                                 NormalizeVec3(obj + 0xF8);
 
-                                if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4)) {
+                                if (LaunchLedgeMarker(arg0, obj, lbl_8029CAD4, lbl_8029CAE8)) {
                                     return;
                                 }
                             }
@@ -334,7 +311,7 @@ ledge_search:
                         RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
                     }
 
-                    if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38)) {
+                    if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8)) {
                         fn_800128F8(arg0, arg1);
                     }
                     return;
