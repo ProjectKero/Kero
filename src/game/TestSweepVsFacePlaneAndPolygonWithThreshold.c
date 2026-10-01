@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
@@ -7,7 +8,6 @@
 /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 lbl_8029BDB8[8];
-extern const f32 kSegmentIntersectZero; /* 0.0f */
 extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
 
 /* Shared 3x3-identity-style axis table, also used elsewhere (e.g.

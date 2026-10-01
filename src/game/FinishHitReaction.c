@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/PoolNodeList.h"
 #include "game/fn_80134D70.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
-extern const f32 kHitReactionField0x28Zero;
 
 /**
  * @note Address: 0x8004D908

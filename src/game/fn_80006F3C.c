@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -10,9 +11,6 @@
 #include "game/fn_80006F3C.h"
 
 extern const f32 lbl_8029C8D4; /* 74.0f: the stick's full deflection */
-extern const f32 lbl_8029C8D8; /* 0.0f */
-extern const f32 lbl_8029C8DC; /* 1.0f */
-extern const f32 lbl_8029C8E0; /* 1e-7 */
 
 /**
  * @note Address: 0x80006F3C

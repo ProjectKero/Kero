@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/AllocTask.h"
 #include "game/PsVec.h"
 #include "game/RibbonPool.h"
 #include "game/fn_8003CC90.h"
 #include "game/fn_8003D300.h"
 
-extern const f32 lbl_8029D210; /* 0.0f */
-extern const f32 lbl_8029D218; /* -1.0f: a particle that is not in use */
 extern const f32 lbl_8029D270;
 
 /**

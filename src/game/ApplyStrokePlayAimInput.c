@@ -24,10 +24,7 @@
 #include "game/ApplyStrokePlayAimInput.h"
 
 /* stroke play's own copies of the aim constants */
-extern const f32 lbl_8029E8A4; /* 2.0f: overall input rate */
 extern const f32 lbl_8029E8C8; /* -85 degrees: lowest pitch */
-extern const f32 lbl_8029E8D0; /* 74.0f: stick deflection for full input */
-extern const f32 lbl_8029E8D4; /* 0.25f: how fast holding the stick ramps up */
 extern const f32 lbl_8029E8D8; /* pi */
 extern const f32 lbl_8029E8DC; /* 0.125f: pi/8 per second of turn */
 extern const f32 lbl_8029E8E0; /* 4 degrees per second of pitch */

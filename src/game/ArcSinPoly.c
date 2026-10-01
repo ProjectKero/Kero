@@ -1,8 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 
-extern const f32 kHalfPi; /* .sdata float constant, real value PI/2 - same shared constant
-                           * game/GetReflectionAngle.c's own GetReflectionAngle uses. */
 extern const f32 lbl_802A003C; /* .sdata2 float, real value 1.0f - domain-edge |x|>=1 threshold */
 extern const f32 lbl_802A0040; /* .sdata2 float, real value 0.0f - sign-of-x compare at the domain edge */
 __declspec(section ".sdata2") extern const f32 g_arcSinPolyCoeffs[9]; /* the minimax

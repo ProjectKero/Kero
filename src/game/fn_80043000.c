@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
@@ -8,7 +9,6 @@
 #include "game/fn_8005A3CC.h"
 #include "game/fn_80043000.h"
 
-extern const f32 lbl_8029D33C;
 extern const f32 lbl_8029D35C;
 
 /**

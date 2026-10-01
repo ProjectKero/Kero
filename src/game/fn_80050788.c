@@ -13,19 +13,12 @@
 #include "game/StepSparkPoolParticles.h"
 #include "game/fn_80050788.h"
 
-extern const f32 kPointEight;
-extern const f32 kPointTwo;
-extern const f32 lbl_8029D860;
-extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D868;
 extern const f32 lbl_8029D86C;
 extern const f32 lbl_8029D870;
 extern const f32 lbl_8029D874;
 extern const f32 lbl_8029D878;
-extern const f32 lbl_8029D87C;
 extern const f32 lbl_8029D880;
-extern const f32 lbl_8029D88C;
-extern const f32 lbl_8029D894;
 extern const f32 lbl_8029D898;
 extern const f32 lbl_8029D89C;
 extern const f32 lbl_8029D8A0;
@@ -33,9 +26,7 @@ extern const f32 lbl_8029D8A4;
 extern const f32 lbl_8029D8A8;
 extern const f32 lbl_8029D8AC;
 extern const f32 lbl_8029D8B0;
-extern const f32 lbl_8029D8B8;
 extern const f32 lbl_8029D8D0;
-extern const f32 lbl_8029D8D4;
 extern const f32 lbl_8029D8D8;
 extern const f32 lbl_8029D8DC;
 extern const f32 lbl_8029D8E0;

@@ -23,8 +23,6 @@
 
 extern void *g_levelData;
 #include "game/DispatchActorMovementState.h"
-extern const f32 lbl_8029CB08;
-extern const f32 lbl_8029CB18;
 extern const f32 lbl_8029CB24;
 extern const f32 lbl_8029CB28;
 extern const f32 lbl_8029CB2C;
@@ -83,7 +81,7 @@ extern const f32 lbl_8029CB30;
 #include "game/UnitAxes.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/TransformAndNormalizeVectors.h"
-extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
+#include "game/fn_80012E04.h"
 
 /**
  * @note Address: 0x80013024

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/LevelTransitionParams.h"
 #include "game/MTRandom.h"
 #include "game/ResultsScreenContext.h"
@@ -7,7 +8,6 @@
 #define MAX_SCORE 999999
 
 extern u8 lbl_8029BD40[8]; /* bonus points of each of the five categories */
-extern const f32 kFloatZero;
 
 /**
  * @note Address: 0x8006F794

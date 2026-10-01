@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <string.h>
 #include "game/BuildOctree.h"
 #include "game/IndexedElementArray.h"
 
-extern const f32 kFltMax;
-extern const f32 kNegFltMax;
 
 /**
  * @note Address: 0x800A8390

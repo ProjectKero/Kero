@@ -8,7 +8,6 @@
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
 
-extern const f32 kSegmentIntersectZero; /* 0.0f */
 
 /* module-level scratch (0x40 bytes = 4 rows of 0x10), NOT stack-local -
  * shared/persistent across calls. This function only ever writes each

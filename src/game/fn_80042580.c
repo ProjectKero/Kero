@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorType8SequenceExtraData.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -10,7 +11,6 @@
 #include "game/fn_800B0A2C.h"
 #include "game/fn_80042580.h"
 
-extern const f32 lbl_8029D2CC;
 extern const f32 lbl_8029D2D4;
 extern const f32 lbl_8029D2F0;
 extern const f32 lbl_8029D2F4;

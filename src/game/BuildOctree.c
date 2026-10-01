@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <string.h>
 #include "game/ComputeTriangleNormal.h"
 #include "doom/z_zone.h"
@@ -9,8 +10,6 @@
 #include "game/ShapeRecord.h"
 #include "game/Vec3NormalizeH.h"
 
-extern const f32 kFltMax;
-extern const f32 kNegFltMax;
 extern const f32 lbl_8029ECB8;
 extern const f32 kOneThird;
 

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/fn_80052F14.h"
 #include "game/Actor.h"
 #include "game/RingShapeIndices.h"
@@ -10,10 +11,7 @@
 #include "game/fn_80085980.h"
 
 extern const f32 lbl_8029D990; /* -0.5f */
-extern const f32 lbl_8029D994; /* 0.0f */
-extern const f32 lbl_8029D998; /* 2.0f */
 extern const f32 lbl_8029D99C; /* 3.0f */
-extern const f32 lbl_8029D9A0; /* 20.0f */
 
 
 /**

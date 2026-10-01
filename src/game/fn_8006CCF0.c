@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/GameState.h"
 #include "game/LevelTransitionParams.h"
@@ -9,7 +10,6 @@
 
 extern const f32 lbl_8029DE90, lbl_8029DE9C, lbl_8029DEAC, lbl_8029DEBC, lbl_8029DEC4;
 extern const f32 lbl_8029DED4, lbl_8029DED8, lbl_8029DEDC, lbl_8029DEE0, lbl_8029DEE4;
-extern const f32 lbl_8029DEE8;
 
 /**
  * @note Address: 0x8006CCF0

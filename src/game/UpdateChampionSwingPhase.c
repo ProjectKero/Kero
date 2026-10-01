@@ -51,20 +51,14 @@
 
 extern void *g_levelData;
 extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
-extern const f32 lbl_8029C8C4; /* 0.1f */
-extern const f32 lbl_8029C8E0; /* 1e-7f, near-zero-magnitude epsilon */
 extern const f32 lbl_8029C940; /* 0.98f - CONFIRMED real "powered-up" power threshold (normal costume) */
 extern const f32 lbl_8029C944; /* 0.95f - CONFIRMED real "powered-up" power threshold (ctx->29C == 8 costume variant) */
-extern const f32 lbl_8029C948; /* 100.0f */
-extern const f32 lbl_8029C94C; /* 3.0f */
-extern const f32 lbl_8029C950; /* 0.05f */
 extern const f32 lbl_8029C954; /* 7650.0f */
 extern const f32 lbl_8029C958; /* 1939.0f */
 extern const f32 lbl_8029C95C; /* 255.0f */
 extern const f32 lbl_8029C960; /* 768.0f */
 extern const f32 lbl_8029C964; /* 1108.0f */
 extern const f32 lbl_8029C968; /* 1.75f */
-extern const f32 lbl_8029C96C; /* -0.7853982f (-pi/4) */
 extern const f32 lbl_8029C970; /* 0.017453292f (pi/180) */
 extern const f32 lbl_8029C974; /* 0.9848077f (cos(10 degrees)) - rotation-worthy-angle dot-product gate */
 extern const f32 lbl_8029C978; /* 0.0625f */

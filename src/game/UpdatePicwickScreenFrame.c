@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/PicwickState.h"
 #include <dolphin/pad.h>
 #include "m2c_macros.h"
@@ -23,7 +24,6 @@
 /* Shared f32 constant pool - same "small pool of statics reused across
  * many widgets' rate/threshold fields" idiom game/PicwickMenuGrid.c's own
  * top comment already documents for this exact state block. */
-extern const f32 lbl_8029DB9C; /* SAME shared constant as game/PicwickMenuGrid.c's own "highlight-move animation rate" - here reused as the row-change flash's state 2->0 threshold */
 
 /**
  * @note Address: 0x8005B4A8

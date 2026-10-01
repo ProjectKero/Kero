@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/SetSubFieldsAndClampGap.h"
 #include "m2c_macros.h"
 #include "game/sweep_80060BAC.h"
@@ -6,7 +7,6 @@
 #include "game/TimedEventLogSet.h"
 
 extern const f32 kGapEpsilon;
-extern const f32 kMinGapValue;
 
 /**
  * @note Address: 0x80060B64

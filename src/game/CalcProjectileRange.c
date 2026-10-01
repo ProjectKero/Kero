@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
 #include "game/CalcProjectileRange.h"
 #include "game/FastSqrt.h"
@@ -6,7 +7,6 @@
 
 extern const f32 kTwo; /* 2.0 */
 extern const f32 kGravity; /* 9.81 - real-world gravitational acceleration (m/s^2), confirmed not guessed */
-extern const f32 lbl_8029D278; /* 1.0f */
 extern const f32 lbl_8029D2A8; /* smallest usable sin * cos */
 
 /**

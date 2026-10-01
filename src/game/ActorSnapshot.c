@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/ActorSnapshot.h"
 #include "game/AlignedMtx44.h"
@@ -6,8 +7,6 @@
 #include "game/QuatMath.h"
 #include "game/QuatToMtx44.h"
 
-extern const f32 lbl_8029C8D8; /* 0.0f */
-extern const f32 lbl_8029C8DC; /* 1.0f */
 
 /**
  * @note Address: 0x800071FC

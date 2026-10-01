@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <string.h>
 #include "game/FreeOctreeRoot.h"
 #include "game/IndexedElementArray.h"
 #include "doom/z_zone.h"
 
-extern const f32 kFltMax;
-extern const f32 kNegFltMax;
 
 /**
  * @note Address: 0x800AA6A8

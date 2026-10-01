@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/SpawnCharacterActor.h"
 #include "game/ModelAsset.h"
 #include "game/Scene.h"
@@ -17,8 +18,6 @@ extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - reall
                                 byte-indexed here by part id; 0xFF is a per-part "no anim channel"
                                 sentinel */
 
-extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
-extern const f32 kFloatHalf; /* .sdata2:0x8029DFD4, see game/fn_8006F690.c's own extern */
 extern const f32 lbl_8029DFD0; /* .sdata2:0x8029DFD0, real meaning unconfirmed */
 extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed */
 

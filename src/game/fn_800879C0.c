@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/CarryExtraData.h"
 #include "game/GameState.h"
@@ -8,8 +9,6 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_800879C0.h"
 
-extern const f32 lbl_8029E610; /* the squared pickup range */
-extern const f32 lbl_8029E614;
 
 /**
  * @note Address: 0x800879C0

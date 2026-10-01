@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
@@ -13,7 +14,6 @@
 #include "game/UnitAxes.h"
 #include "game/fn_80083B50.h"
 
-extern const f32 lbl_8029E50C; /* 0.0f */
 extern const f32 lbl_8029E524; /* the angle the direction between the actors is turned by */
 
 /**

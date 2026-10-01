@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/SaveSlotSelectState.h"
@@ -35,7 +36,6 @@
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "main.h"
-extern const f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed, see game/WaitAndFadeSaveScreenTransition.c's own use of the same lbl_8029EB38 */
 extern const f32 lbl_8029EB60;
 
 /* Real .data object, size 0x80 (32 pointers) - see game/GetGlobalStateField.c's

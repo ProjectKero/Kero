@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "game/PsVec.h"
 #include <string.h>
@@ -35,7 +36,6 @@
  * via both of this function's own call sites. */
 
 extern const f32 kStateFieldC150Zero; /* 0.0f, see game/LevelStateStrokePlay.c's own extern comment */
-extern const f32 lbl_8029E8B4;              /* 1.0f, see game/LevelStateUpdateStrokePlay.c's own extern comment */
 
 /* Shared per-throw aim/resolve micro-state byte, see
  * game/StateByte8029C142Cluster.c - independent of `ctx[0]`, the outer
@@ -43,9 +43,6 @@ extern const f32 lbl_8029E8B4;              /* 1.0f, see game/LevelStateUpdateSt
  * UpdateLevelStateStrokePlay. */
 extern f32 lbl_8029C150; /* running per-substate timer, reset to 0.0f on every substate entry */
 extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
-extern const f32 lbl_8029E8A4;
-extern const f32 lbl_8029E8B0;
-extern const f32 lbl_8029E8D0;
 extern const f32 lbl_8029E8F0; /* D-pad tilt-blend scale constant, sibling of SetupAimTurnState's own lbl_8029E9EC */
 extern const f32 lbl_8029E900;
 extern const f32 lbl_8029E94C;

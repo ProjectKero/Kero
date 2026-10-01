@@ -5,10 +5,6 @@
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern const f32 lbl_8029D860;
-extern const f32 lbl_8029D864;
-extern const f32 lbl_8029D88C;
-extern const f32 lbl_8029D894;
 
 static inline s32 ReadS32At(void *base, s32 offset) {
     return *(s32 *) ((u8 *) base + offset);

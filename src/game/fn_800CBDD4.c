@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorType13ExtraData.h"
@@ -7,7 +8,6 @@
 #include "game/PsVec.h"
 #include "game/fn_800CBDD4.h"
 
-extern const f32 lbl_8029F140; /* 100.0f */
 
 /**
  * @note Address: 0x800CBDD4

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/AppendActorHistoryEntry.h"
 #include "game/ReleaseActorPoolNode.h"
@@ -6,9 +7,6 @@
 #include "game/fn_80035574.h"
 #include "game/fn_80036E50.h"
 
-extern const f32 lbl_8029D088; /* 0.0f */
-extern const f32 lbl_8029D0A4; /* 1/6 */
-extern const f32 lbl_8029D0A8; /* 1/3 */
 
 /**
  * @note Address: 0x80035574

@@ -24,6 +24,7 @@
  * likely settle the exact registration convention (and the `r4`
  * 1-vs-2 meaning) for this whole cluster. */
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "m2c_macros.h"
 
 s32 fn_800603A8(void *arg0) {
@@ -68,7 +69,6 @@ s32 fn_800603DC(void *arg0) {
 
 
 extern const f32 lbl_8029DC00; /* 1.0f */
-extern const f32 lbl_8029DC04; /* 15.0f */
 
 /**
  * @note Address: 0x800603FC

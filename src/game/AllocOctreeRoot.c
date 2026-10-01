@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <string.h>
 #include "game/AllocOctreeRoot.h"
 #include "doom/z_zone.h"
 
-extern const f32 kFltMax;
-extern const f32 kNegFltMax;
 
 /* Sets all of `v`'s components to `value`. */
 static inline void SplatVec(Vec *v, f32 value) {

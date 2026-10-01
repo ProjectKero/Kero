@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorCode32ExtraData.h"
 #include "game/AllocActorWithBytes.h"
@@ -12,7 +13,6 @@
 #include "game/fn_80060BEC.h"
 #include "game/sweep_80060BAC.h"
 
-extern const f32 lbl_8029DBF8;
 extern const f32 lbl_8029DC30;
 extern const f32 lbl_8029DC34;
 

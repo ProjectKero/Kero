@@ -11,8 +11,6 @@
 
 extern void *g_levelData;
 
-extern const f32 lbl_8029CADC; /* 0.8f */
-extern const f32 lbl_8029CAE8; /* 0.5f */
 
 /* Real 3-arg signature (project-wide, see kero_ai_callback_misidentification /
  * this file's own commit history) - a genuine hidden 3rd float argument

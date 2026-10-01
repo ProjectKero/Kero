@@ -6,7 +6,6 @@
 
 extern void *g_levelData;
 extern const f32 lbl_8029C9BC;
-extern const f32 lbl_8029CA5C; /* state-3 rate scale, also an SampleJitteredSmoothWave arg */
 extern const f32 lbl_8029CA70; /* state-3 "pendingId==8" rate scale */
 
 /**

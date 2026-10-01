@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "m2c_macros.h"
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/AllocWidgetRecord.h"
@@ -45,7 +46,6 @@
 M2C_UNK fn_800BAF1C(void *, f32, f32);              /* extern */
 M2C_UNK fn_800BAF78(void *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
 s32 fn_8006F5A4(void *, s32);                       /* extern */
-extern const f32 kFloatHalf;
 
 void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     ResultsScreenContext *temp_r31;

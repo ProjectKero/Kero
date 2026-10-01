@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/SaveSlotState.h"
 #include "game/SfxBank.h"
 #include "game/DvdAssetPaths.h"
@@ -73,7 +74,6 @@ extern struct { f32 a, b; } lbl_8016C3C0[0xA]; /* per-player-count slot position
 extern u8 lbl_8016C458[0x14];  /* costume/state remap table, see that same file's own comment */
 #include "game/ScreenFadeOverlay.h"
 #include "game/ResolvedCourseHandle.h"
-extern const f32 kFloatZero; /* .sdata2:0x8029DFC8 */
 extern const f32 lbl_8029E014, lbl_8029E018; /* 3 position/rotation floats, same shape as PicwickState.c/ShopState.c's own SetVec3 callers */
 extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's own rect/duration floats */
 

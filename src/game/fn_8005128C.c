@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/fn_8005128C.h"
 
-extern const f32 kDegToRadAngle0x6C;
 
 /**
  * @note Address: 0x8005128C

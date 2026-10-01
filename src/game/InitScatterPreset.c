@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/EffectPresetConstants.h"
 #include "game/InitScatterPreset.h"
 #include "game/MTRandomFloat.h"
@@ -6,12 +7,6 @@
 #include "game/fn_8008F928.h"
 #include "game/fn_8008F95C.h"
 
-extern const f32 lbl_8029E638; /* 0.15f */
-extern const f32 lbl_8029E63C; /* 0.2f */
-extern const f32 lbl_8029E640; /* 2 pi */
-extern const f32 lbl_8029E644; /* 0.4f */
-extern const f32 lbl_8029E648; /* 0.5f */
-extern const f32 lbl_8029E64C; /* 0.8f */
 
 /**
  * @note Address: 0x800886E0

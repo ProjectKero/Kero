@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorCode32ExtraData.h"
 #include "game/CarryExtraData.h"
@@ -10,10 +11,7 @@
 #include "game/TimedEventLogSet.h"
 #include "game/fn_800603A8.h"
 
-extern const f32 kMinGapValue; /* 0.5f */
 extern const f32 lbl_8029DBF4; /* 4.0f: squared range */
-extern const f32 lbl_8029DBF8; /* 0.0f */
-extern const f32 lbl_8029DC04; /* 15.0f */
 
 /* Whether the level's player can grab `actor`: allowed by the level flags, a
  * kind-6 carriable and within range on the ground plane. */

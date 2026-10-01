@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <stdlib.h>
 #include "game/CollectAabbNodesAlongClippedSegment.h"
 #include "game/CollisionNode.h"
@@ -10,8 +11,6 @@
 #include "game/fn_8003F13C.h"
 #include "game/fn_80040644.h"
 
-extern const f32 lbl_8029D278; /* 1.0f */
-extern const f32 lbl_8029D27C; /* 0.0f */
 
 /* The pool node flag fn_8003ED64 clears and sets: the node has a contact in the current sweep. */
 #define SWEEP_NODE_FLAG_CONTACT 0x80000

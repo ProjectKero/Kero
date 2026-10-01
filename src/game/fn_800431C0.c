@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/CopyTexBindingCacheEntry.h"
 #include "game/MTRandom.h"
 #include "game/fn_800431C0.h"
 
-extern const f32 lbl_8029D33C; /* 0.0f */
 extern const f32 lbl_8029D348; /* 255.0f */
-extern const f32 lbl_8029D354; /* 1.0f */
 extern const f32 lbl_8029D360; /* 0.1f */
 extern const f32 lbl_8029D364; /* 3.0f */
 

@@ -22,11 +22,7 @@
 #define ASM
 #endif
 
-extern const f32 lbl_8029ED70; /* Y-band padding constant - see game/ResolveSweepVsCapsuleNode.c/game/ResolveSweepVsQuadFootprint.c */
 extern const f32 lbl_8029ED78; /* likely -1.0f - real disasm uses it as a sign-flip multiplier making the bottom-cap plane test algebraically symmetric to the top-cap test (see this file's own comment); not independently confirmed */
-extern const f32 kSegmentIntersectZero; /* 0.0f */
-extern const f32 kSegmentIntersectOne;
-extern const f32 kSegmentIntersectEpsilon;
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 /* lbl_8029ED5C is read as 2 different roles by 2 different callers in this
  * cluster: TestPointVsCollisionNode's own "large 'no hit yet' sentinel"

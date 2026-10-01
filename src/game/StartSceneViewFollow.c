@@ -5,8 +5,6 @@
 #include "game/Scene.h"
 #include "game/StartSceneViewFollow.h"
 
-extern const f32 kTwoPointFive;             /* 2.5f */
-extern const f32 kZeroPointFiveInitDefault; /* 0.5f */
 extern const f32 lbl_8029EE14;
 extern const f32 lbl_8029EE18;              /* default height above the target */
 

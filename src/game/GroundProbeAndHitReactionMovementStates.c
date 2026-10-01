@@ -48,34 +48,26 @@
 #include "game/GetReflectionAngle.h"
 
 
-extern const f32 lbl_8029CAD0;
 
 
 
 
-extern const f32 lbl_8029CADC;
-
-
-extern const f32 lbl_8029CAE8;
-
-
-extern const f32 lbl_8029CB08;
 
 
 
 
-extern const f32 lbl_8029CB10;
-
-
-extern const f32 lbl_8029CB14;
 
 
 
 
-extern const f32 lbl_8029CB38;
 
 
-extern const f32 lbl_8029CB40;
+
+
+
+
+
+
 
 
 extern const f32 lbl_8029CB44;
@@ -108,10 +100,8 @@ extern void *g_levelData;
 
 
 
-extern const f32 lbl_8029CAF0;
 
 
-extern const f32 lbl_8029CB78;
 
 
 extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA + fn_800063B4()*2] below */
@@ -138,7 +128,6 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 
 
 
-extern const f32 lbl_8029CB74;
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */

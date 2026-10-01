@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/CameraPathExtra.h"
 #include "game/EvaluateLoopingCatmullRomSpline.h"
@@ -11,7 +12,6 @@
 #include "game/Vec3NormalizeH.h"
 
 extern const f32 lbl_8029D428; /* 1.0f */
-extern const f32 lbl_8029D42C; /* 1e-7 */
 
 /**
  * @note Address: 0x8004838C

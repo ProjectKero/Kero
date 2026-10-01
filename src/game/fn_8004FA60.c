@@ -14,12 +14,6 @@
 #include "game/sweep_data/fn_8004FA60.h"
 
 extern u8 lbl_8016A5F8[0x130]; /* five packed curves of 3, 4, 2, 4 and 2 keys, 0x14 bytes per key */
-extern const f32 kPointTwo;
-extern const f32 lbl_8029D860;
-extern const f32 lbl_8029D864;
-extern const f32 lbl_8029D88C;
-extern const f32 lbl_8029D8B4;
-extern const f32 lbl_8029D8B8;
 extern const f32 lbl_8029D8BC;
 extern const f32 lbl_8029D8C0;
 extern const f32 lbl_8029D8C4;

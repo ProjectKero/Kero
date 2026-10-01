@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/FadeSequenceExtraData.h"
 #include "game/PoolNodeList.h"
 #include "game/Scene.h"
 #include "game/fn_800527D4.h"
 
-extern const f32 lbl_8029D960; /* 0.0f */
 extern const f32 lbl_8029D978;
 extern const f32 lbl_8029D97C;
 extern const f32 lbl_8029D980;

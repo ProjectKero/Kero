@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
@@ -6,7 +7,6 @@
 #include "game/PsVec.h"
 #include "game/BuildLookAtMtx44.h"
 
-extern const f32 lbl_802A0094; /* 1e-7: shortest usable direction */
 
 /**
  * @note Address: 0x80141CD0

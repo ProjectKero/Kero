@@ -23,12 +23,9 @@
  * anonymous-vs-named pooled constant note. */
 extern const f32 lbl_8029E578; /* 2.0f */
 extern const f32 lbl_8029E57C; /* 4.0f */
-extern const f32 lbl_8029E580; /* 0.0f */
 extern const f32 lbl_8029E584; /* 0.5f */
-extern const f32 lbl_8029E588; /* 0.25f */
 extern const f32 lbl_8029E58C; /* pi/4 (0.7853981853f) */
 extern const f32 lbl_8029E590; /* 1024.0f */
-extern const f32 lbl_8029E594; /* 1.0f */
 
 /* Computes 4.0f / sqrtf(2.0f) (a fixed constant, independent of both of
  * this file's own arguments) using the real Gekko paired-single

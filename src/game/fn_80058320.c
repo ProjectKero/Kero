@@ -8,7 +8,6 @@
 #define ASM
 #endif
 
-extern const f32 kDegToRadAngle0x80;
 
 /**
  * @note Address: 0x80058320

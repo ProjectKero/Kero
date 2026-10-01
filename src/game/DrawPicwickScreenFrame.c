@@ -40,7 +40,6 @@
  * "full scale minus accumulator" inverse-alpha (`rate - accumulator`) -
  * confirmed via disasm to be the exact same constant at both sites, not
  * two different unnamed values. */
-extern const f32 lbl_8029DBA8;
 
 
 /* Still-unclaimed sibling draw helpers for the Picwick screen (game state

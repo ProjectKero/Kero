@@ -68,22 +68,16 @@ extern void *g_levelData;
 
 
 
-extern const f32 lbl_8029CAE8;
 
 
-extern const f32 lbl_8029CAF0;
 
 
-extern const f32 lbl_8029CAF4;
 
 
-extern const f32 lbl_8029CAFC;
 
 
-extern const f32 lbl_8029CB08;
 
 
-extern const f32 lbl_8029CB38;
 
 
 extern const f32 lbl_8029CB84;
@@ -91,17 +85,9 @@ extern const f32 lbl_8029CB84;
 
 
 #include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
-extern const f32 lbl_8029CADC;
-extern const f32 lbl_8029CB18;
 /* fn_80011DD0/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
-extern const f32 lbl_8029CAD0;
-extern const f32 lbl_8029CB64;
-extern const f32 lbl_8029CB6C;
-extern const f32 lbl_8029CB78;
-extern const f32 lbl_8029CB7C;
-extern const f32 lbl_8029CB80;
 
 /* fn_800AFFB4/fn_8001C3B8: both now canonicalized to their real widest-
  * evidence signatures (game/fn_800AFFB4.h/game/fn_8001C3B8.h). MWCC hard-

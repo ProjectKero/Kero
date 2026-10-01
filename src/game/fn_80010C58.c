@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/FindNearestSteppableNodeY.h"
@@ -11,8 +12,6 @@
 #include "game/fn_800B0384.h"
 #include "game/fn_80010C58.h"
 
-extern const f32 lbl_8029CA84; /* 0.0f */
-extern const f32 lbl_8029CA88; /* 1.0f */
 extern const f32 lbl_8029CA9C; /* -FLT_MAX */
 extern const f32 lbl_8029CAA0; /* FLT_MAX */
 

@@ -48,9 +48,6 @@
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/SetTargetIdAndFlag.h"
 #include "game/OrbitSceneViewCamera.h"
-extern const f32 lbl_8029C91C;
-extern const f32 lbl_8029C948;
-extern const f32 lbl_8029C94C;
 extern const f32 lbl_8029C980;
 
 /**

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
 #include "game/DrawEngineFlush.h"
@@ -11,8 +12,6 @@
 #include "game/fn_800690F0.h"
 
 extern u8 lbl_8024FAA0[]; /* 8-byte rows: left and right texture coordinates (the next row's), top and bottom */
-extern const f32 kFadeCountdownFloorZero; /* 0.0f */
-extern const f32 lbl_8029DE60;
 extern const f32 lbl_8029DE68;
 extern const f32 lbl_8029DE6C; /* 1.0f */
 extern const f32 lbl_8029DE70; /* 255.0f */

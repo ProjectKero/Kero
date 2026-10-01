@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
 #include "game/PsVec.h"
 #include "game/SweepQueryContext.h"
@@ -7,8 +8,6 @@
 /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
 extern u8 lbl_8029BDB8[8];
-extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
-extern const f32 kSegmentIntersectZero; /* 0.0f */
 
 typedef struct AxisPair {
     f32 b;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorStateContext.h"
 #include "game/GameState.h"
@@ -8,7 +9,6 @@
 #include "game/fn_80134D70.h"
 #include "game/fn_8008D69C.h"
 
-extern const f32 kSpawnChildTimerZero; /* 0.0f */
 extern const f32 lbl_8029E7CC;
 extern const f32 lbl_8029E7DC;
 extern const f32 lbl_8029E7E0;

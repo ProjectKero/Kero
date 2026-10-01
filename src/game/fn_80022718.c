@@ -1,10 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/fn_80022718.h"
 #include "game/CollisionNode.h"
 #include "game/MergeAabbTreeRecursive.h"
 
-extern const f32 lbl_8029CBC0; /* +FLT_MAX */
-extern const f32 lbl_8029CBC4; /* -FLT_MAX */
 
 typedef void (*CollisionNodeCallback)(void *scene, void *node);
 

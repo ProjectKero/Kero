@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -8,7 +9,6 @@
 #include "game/ShapeRecord.h"
 #include "game/fn_80085980.h"
 
-extern const f32 lbl_8029E580; /* 0.0f */
 extern const f32 lbl_8029E5A0; /* the largest distance the search accepts */
 
 /**

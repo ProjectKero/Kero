@@ -9,8 +9,6 @@
 #endif
 
 extern const f32 lbl_8029EE1C;              /* -1.0f */
-extern const f32 kTwoPointFive;             /* 2.5f */
-extern const f32 kZeroPointFiveInitDefault; /* 0.5f */
 extern const f32 kThreePointEight;
 extern const f32 kNegativeTenDegreesInRadians;
 

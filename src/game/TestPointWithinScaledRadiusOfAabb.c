@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/Scene.h"
 
-extern const f32 kSegmentIntersectZero;
 
 /**
  * @note Address: 0x800B5B54

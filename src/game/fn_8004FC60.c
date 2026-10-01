@@ -7,7 +7,6 @@
 #include "game/fn_8004FC60.h"
 
 extern u8 lbl_8024FAA0[]; /* 8-byte rows: left and right texture coordinates (the next row's), top and bottom */
-extern const f32 lbl_8029D87C;
 extern const f32 lbl_8029D8C8;
 extern const f32 lbl_8029D8CC;
 

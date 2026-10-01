@@ -3,8 +3,6 @@
 
 extern const f32 kOnePointFive;
 extern const f32 kNegativeThirtyDegreesInRadians;
-extern const f32 kTwoPointFive;
-extern const f32 kZeroPointFiveInitDefault;
 
 /**
  * @note Address: 0x800BCBF8

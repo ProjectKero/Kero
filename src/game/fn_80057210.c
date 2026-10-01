@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/CollisionNode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/fn_80057210.h"
 
-extern const f32 lbl_8029DA38; /* 0.0f */
 
 /**
  * @note Address: 0x80057210

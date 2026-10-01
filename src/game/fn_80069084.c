@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/fn_80069084.h"
 
 extern void *g_levelData;
-extern const f32 lbl_8029DE60; /* real .sdata2 float constant, real value/purpose
-                           * unconfirmed. */
 
 /**
  * @note Address: 0x80069084

@@ -13,7 +13,6 @@
 #define ASM
 #endif
 
-extern const f32 lbl_8029CAE8; /* 0.5f */
 extern const f32 lbl_8029CAF8; /* 0.75f */
 
 /**

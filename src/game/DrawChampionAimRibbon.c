@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/PsVec.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx.h>
@@ -23,8 +24,6 @@
  * SEPARATE per-translation-unit .sdata2 slot per real MWCC literal-pooling
  * behavior, confirmed by reading the raw bytes at each of these addresses
  * directly out of the retail DOL). */
-extern const f32 lbl_8029D278; /* 1.0f */
-extern const f32 lbl_8029D27C; /* 0.0f */
 
 /* Real 3x3 identity matrix (confirmed via raw retail .data bytes: rows
  * (1,0,0)/(0,1,0)/(0,0,1), 1 trailing 0.0f pad float to round out the real

@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/TanPoly.h"
 
 extern const f32 kTanRangeReduction; /* .sdata2 {PI/4, 4/PI} pair - the same Cody-Waite-style
                                  * range-reduction idiom as game/SinCosPoly.c's own
                                  * g_sinCosRangeReduction, scaled for tan's PI (not 2*PI) period. */
-extern const f32 kFloatOne;          /* .sdata float, 1.0f */
 __declspec(section ".sdata2")
 extern const f32 g_tanPolyCoeffs[6]; /* minimax polynomial coefficients for tan(r)-r, r in
                                  * [-pi/4, pi/4]: a degree-6-in-r^2 table, same Estrin-style

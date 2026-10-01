@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorPairEffectExtraData.h"
@@ -9,7 +10,6 @@
 #include "game/PsVec.h"
 #include "game/fn_80056FC4.h"
 
-extern const f32 lbl_8029DA38; /* 0.0f */
 extern const f32 lbl_8029DA3C;
 extern const f32 lbl_8029DA40;
 extern const f32 lbl_8029DA48;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Atan2Poly.h"
 #include "game/ArcTanPoly.h"
 #include "game/fabsf.h"
@@ -7,7 +8,6 @@
 #pragma section data_type ".sdata" ".sbss"
 
 extern const f32 kFloatPi; /* .sdata float, 3.14159274 - same shared constant family as kHalfPi/kFloatOne */
-extern const f32 kHalfPi;  /* .sdata float, PI/2 - same shared constant game/GetReflectionAngle.c/game/ArcSinPoly.c use */
 
 /**
  * @note Address: 0x80140690

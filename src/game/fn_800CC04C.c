@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorType13ExtraData.h"
 #include "game/AllocActor.h"
@@ -6,7 +7,6 @@
 #include "game/fn_800CC04C.h"
 #include "game/fn_800CD290.h"
 
-extern const f32 lbl_8029F140; /* 100.0f */
 
 /**
  * @note Address: 0x800CC04C

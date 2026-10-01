@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "m2c_macros.h"
 #include "game/SpawnMeshParticleBurstActor.h"
 #include "game/AllocActor.h"
@@ -14,7 +15,6 @@
  * computation in this function (retail loads all 4 into persistent FPRs
  * once per vertex-format branch and reuses them across every particle in
  * that branch; see this file's own per-particle jitter comment). */
-extern const f32 kMeshParticleTemplateTimerZero; /* 0.0f */
 extern const f32 kMeshParticleJitterThirdScale;  /* 0.33333334f - averages 3 summed u16 fields */
 extern const f32 kMeshParticleJitterBaseOne;     /* 1.0f - jitter's multiplicative bias */
 extern const f32 kMeshParticleJitterRangeScale;  /* 0.0000061035157f - +-10% of a 15-bit random range */

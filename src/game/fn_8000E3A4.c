@@ -84,8 +84,6 @@ extern s16 g_gameStateIndex;
 extern const f32 lbl_8029C9B8;
 extern const f32 lbl_8029C9C0;
 extern const f32 lbl_8029C9CC;
-extern const f32 lbl_8029CA1C;
-extern const f32 lbl_8029CA5C;
 
 /* Draws a copy of `icon` shifted down by yShift and scaled about its own
  * centre by `scale`, tinted grey by the same factor (0.8 gives the dim

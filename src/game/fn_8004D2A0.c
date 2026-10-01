@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/gx.h>
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
@@ -28,7 +29,6 @@ typedef struct SpriteFrameOffset {
 
 extern SpriteUvRow lbl_801688D8[8];
 extern SpriteFrameOffset lbl_80168958[4];
-extern const f32 kHitReactionField0x28Zero; /* 0.0f */
 
 /**
  * @note Address: 0x8004D2A0

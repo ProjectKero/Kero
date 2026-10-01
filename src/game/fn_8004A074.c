@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/ComputeDistanceHelpers.h"
 #include "game/PsVec.h"
@@ -7,7 +8,6 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_8004A074.h"
 
-extern const f32 lbl_8029D42C;
 
 /**
  * @note Address: 0x8004A074

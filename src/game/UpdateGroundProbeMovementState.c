@@ -32,12 +32,7 @@
 #include "game/BuildRotationMatrices.h"
 
 extern f32 lbl_8029BC48;
-extern const f32 lbl_8029CAD0;
-extern const f32 lbl_8029CAE8;
-extern const f32 lbl_8029CB08;
-extern const f32 lbl_8029CB14;
 extern const f32 lbl_8029CB34;
-extern const f32 lbl_8029CB38;
 extern const f32 lbl_8029CB3C;
 
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures

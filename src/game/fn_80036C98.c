@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/AppendActorHistoryEntry.h"
 #include "game/GameState.h"
@@ -8,9 +9,7 @@
 #include "game/fn_80036C98.h"
 #include "game/fn_80134C74.h"
 
-extern const f32 lbl_8029D088;
 extern const f32 lbl_8029D09C;
-extern const f32 lbl_8029D0A4;
 extern const f32 lbl_8029D128;
 extern const f32 lbl_8029D12C;
 extern const f32 lbl_8029D130;

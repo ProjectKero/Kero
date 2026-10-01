@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedVec4.h"
 #include "game/FloatSplitUtil.h"
@@ -9,10 +10,6 @@
 #include "perlin/noise.h"
 
 extern const f32 lbl_8029D21C;
-extern const f32 lbl_8029D228; /* 1.0f */
-extern const f32 lbl_8029D22C;
-extern const f32 lbl_8029D238;
-extern const f32 lbl_8029D23C;
 
 /**
  * @note Address: 0x8003C208

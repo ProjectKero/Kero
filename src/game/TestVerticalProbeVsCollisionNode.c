@@ -18,13 +18,6 @@
 #define ASM
 #endif
 
-extern const f32 kSegmentIntersectEpsilon; /* small positive epsilon, 1e-7f */
-extern const f32 kSegmentIntersectZero; /* 0.0f */
-extern const f32 kSegmentIntersectOne; /* 1.0f - see game/ResolveSweepVsQuadFootprint.c's own
-                                         * comment for the shared-address history; here it is
-                                         * confirmed to be a genuine 1.0f used both as the lower
-                                         * probe's Y offset and as a plane-normal/fraction-bound
-                                         * constant. */
 
 /* not independently landed - real signature/behavior unconfirmed. Called
  * here a 2nd time right before the final world-space commit, mirroring

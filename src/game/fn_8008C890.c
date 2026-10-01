@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorTimedSequenceExtraData.h"
@@ -11,8 +12,6 @@
 #include "game/TransformPoint.h"
 #include "game/fn_8008C890.h"
 
-extern const f32 kSpawnChildTimerZero; /* 0.0f */
-extern const f32 lbl_8029E7A0;
 
 /**
  * @note Address: 0x8008C890

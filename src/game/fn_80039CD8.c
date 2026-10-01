@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/MeshBurstExtraData.h"
 #include "game/PoolNodeList.h"
 #include "game/fn_80039CD8.h"
 
-extern const f32 kMeshParticleTemplateTimerZero; /* 0.0f */
 
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
 static inline f32 ApproachZero(f32 speed, f32 amount) {

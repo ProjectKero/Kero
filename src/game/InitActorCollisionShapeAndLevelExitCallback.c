@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
 #include "game/CollisionNode.h"
@@ -13,11 +14,8 @@
  * note: referencing these instead of literal 1.0f/0.0f/etc. closes the
  * relocation-name gap against retail's own real .sdata2 symbols with no
  * byte/instruction change. */
-extern const f32 lbl_8029E594; /* 1.0f */
-extern const f32 lbl_8029E580; /* 0.0f */
 extern const f32 lbl_8029E5C8; /* -1.0f */
 extern const f32 lbl_8029E5CC; /* -0.1f */
-extern const f32 lbl_8029E588; /* 0.25f */
 extern const f32 lbl_8029E5D0; /* pi */
 extern const f32 lbl_8029E5D4; /* 0.125f */
 

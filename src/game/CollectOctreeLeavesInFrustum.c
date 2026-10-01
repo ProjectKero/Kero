@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <string.h>
 #include "game/BuildOctree.h"
 #include "game/ClassifyAabbCorners.h"
@@ -13,8 +14,6 @@
 #include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
 
-extern const f32 kFltMax;
-extern const f32 kNegFltMax;
 
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */

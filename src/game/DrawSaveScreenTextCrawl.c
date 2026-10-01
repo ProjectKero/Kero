@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/TextLinePair.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/GameSettings.h"
@@ -17,7 +18,6 @@ extern u8 lbl_80172BFC[0xD0]; /* real .data object, size 0xD0 - a table of pre-b
  * 384.0f respectively) - game/WaitAndFadeSaveScreenTransition.c's own extern comment already references 2 nearby siblings
  * (lbl_8029EB38/lbl_8029EB4C) for an unrelated purpose there; these are generic reused pool constants, not
  * given use-specific names. */
-extern const f32 lbl_8029EB38;
 extern const f32 lbl_8029EB3C;
 extern const f32 lbl_8029EB40;
 extern const f32 lbl_8029EB44;

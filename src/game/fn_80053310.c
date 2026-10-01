@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/fn_80053310.h"
 #include "game/fn_800530D8.h"
 #include "game/Actor.h"
@@ -14,9 +15,6 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_800851E0.h"
 
-extern const f32 lbl_8029D994; /* 0.0f */
-extern const f32 lbl_8029D998; /* 2.0f */
-extern const f32 lbl_8029D9A0; /* 20.0f */
 extern const f32 lbl_8029D9B0; /* 0.5f */
 extern const f32 lbl_8029D9B4; /* ~0.0f epsilon */
 extern const f32 lbl_8029D9B8; /* -1.047f (-pi/3, fallback launch angle) */

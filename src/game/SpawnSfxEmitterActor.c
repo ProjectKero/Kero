@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/PsVec.h"
 #include "game/AllocActor.h"
 #include "game/SpawnSfxEmitterActor.h"
@@ -6,7 +7,6 @@
 #include "game/Actor.h"
 #include "game/ActorType13ExtraData.h"
 
-extern const f32 lbl_8029F140;
 
 /**
  * @note Address: 0x800CC190

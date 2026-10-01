@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
@@ -16,9 +17,6 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
 
-extern const f32 lbl_8029E508; /* 1e-7 */
-extern const f32 lbl_8029E50C; /* 0.0f */
-extern const f32 lbl_8029E518; /* 0.5f */
 extern const f32 lbl_8029E520; /* pi / 2 */
 
 /**

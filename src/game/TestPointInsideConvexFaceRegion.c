@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
@@ -7,7 +8,6 @@
 #include "game/PsVec.h"
 
  /* was fn_801404E0, now landed - see game/TransformPoint.c */
-extern const f32 kSegmentIntersectZero;
 
 /**
  * @note Address: 0x800B76C8

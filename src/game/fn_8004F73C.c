@@ -3,8 +3,6 @@
 #include "game/SharedConstants.h"
 #include "game/MTRandomFloat.h"
 
-extern const f32 lbl_8029D88C;
-extern const f32 lbl_8029D890;
 
 /**
  * @note Address: 0x8004F73C

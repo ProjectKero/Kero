@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
@@ -17,7 +18,6 @@
 #include "game/fn_80140244.h"
 #include "game/sweep_data/fn_80062008.h"
 
-extern const f32 kExtraDataField0x2CZero; /* 0.0f */
 
 /**
  * @note Address: 0x80062008

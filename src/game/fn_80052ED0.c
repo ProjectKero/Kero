@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/fn_80052ED0.h"
 
-extern const f32 lbl_8029D960; /* CONFIRMED via direct DOL byte read: 0.0f - a pooled zero constant, named (not a bare 0.0f literal) to route the relocation at the real .sdata2 symbol instead of a fresh anonymous one, same technique as kDegToRadAngle0x6C elsewhere in this cluster. */
 
 /**
  * @note Address: 0x80052ED0

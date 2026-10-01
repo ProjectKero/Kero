@@ -1,9 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/MTRandomFloat.h"
 
-extern const f32 kFadeZero; /* 0.0f */
-extern const f32 kFadeJitterScale; /* 0.2f */
-extern const f32 kFadeOne; /* 1.0f */
 extern const f32 kFade095; /* 0.95f */
 extern const f32 kFade085; /* 0.85f */
 extern const f32 kFade080; /* 0.8f */

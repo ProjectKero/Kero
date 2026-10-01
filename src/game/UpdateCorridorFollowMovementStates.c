@@ -38,16 +38,6 @@
 
 
 extern void *g_levelData;
-extern const f32 lbl_8029CAD0;
-extern const f32 lbl_8029CAE8;
-extern const f32 lbl_8029CAF4;
-extern const f32 lbl_8029CB08;
-extern const f32 lbl_8029CB38;
-extern const f32 lbl_8029CB64;
-extern const f32 lbl_8029CB6C;
-extern const f32 lbl_8029CB78;
-extern const f32 lbl_8029CB7C;
-extern const f32 lbl_8029CB80;
 #include "game/DispatchActorMovementState.h"
 extern const f32 lbl_8029CB04;
 

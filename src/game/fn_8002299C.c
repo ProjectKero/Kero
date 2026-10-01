@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/PsVec.h"
@@ -7,8 +8,6 @@
 #include "game/fn_80136918.h"
 #include "game/fn_8002299C.h"
 
-extern const f32 lbl_8029CBC0; /* +FLT_MAX: an empty extent's minimum */
-extern const f32 lbl_8029CBC4; /* -FLT_MAX: and its maximum */
 
 /**
  * @note Address: 0x8002299C

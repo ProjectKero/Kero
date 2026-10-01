@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/Atan2Poly.h"
@@ -21,8 +22,6 @@
  * NonMatching: the code matches, but on its own this unit's .sdata2
  * starts 8-aligned, so the int-to-float conversion constant can't sit at
  * retail's 0x8029CAC0 until the whole TU owns 0x8029CA80 onward. */
-extern const f32 lbl_8029CA84;
-extern const f32 lbl_8029CA88;
 extern const f32 lbl_8029CA8C;
 
 /**

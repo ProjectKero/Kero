@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/OctreeCollision.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
@@ -8,7 +9,6 @@
 #include "game/UpdateSceneViewSpringFollow.h"
 #include "game/Vec3NormalizeH.h"
 
-extern const f32 kZeroPointFiveInitDefault;
 
 /**
  * @note Address: 0x800BE478

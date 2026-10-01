@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/ArcSinPoly.h"
 
-extern const f32 kHalfPi;
 
 /**
  * @note Address: 0x801405A4

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 #include "game/GadgetStateExtraData.h"
@@ -14,7 +15,6 @@
 #include "game/sweep_data/fn_800628AC.h"
 
 extern const f32 lbl_8029DC68;
-extern const f32 lbl_8029DC6C;
 
 /**
  * @note Address: 0x800628AC

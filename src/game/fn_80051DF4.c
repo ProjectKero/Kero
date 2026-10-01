@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorType18ExtraData.h"
 #include "game/CheckRenderSlotState.h"
@@ -7,8 +8,6 @@
 #include "game/fn_800B0A2C.h"
 #include "game/fn_80051DF4.h"
 
-extern const f32 kFadeZero; /* 0.0f */
-extern const f32 lbl_8029D930;
 extern const f32 lbl_8029D958;
 extern const f32 lbl_8029D95C;
 

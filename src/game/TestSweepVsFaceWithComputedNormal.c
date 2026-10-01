@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/ComputeTriangleNormal.h"
 #include "game/PSMathAsm.h"
 #include "game/SweepQueryContext.h"
@@ -12,8 +13,6 @@
 #endif
 
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
-extern const f32 kSegmentIntersectEpsilon;   /* small positive epsilon, 1e-7f */
-extern const f32 kSegmentIntersectZero;   /* 0.0f */
 extern const f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold */
 
 /* real signature/purpose unconfirmed - not independently landed. Computes a

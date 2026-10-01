@@ -9,7 +9,6 @@
 extern ScreenFadeOverlay g_screenFadeOverlay;
 extern Color4f lbl_80164850;
 extern Color4f lbl_80164860;
-extern const f32 lbl_8029C8C4;
 
 /**
  * @note Address: 0x80006360

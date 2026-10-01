@@ -26,7 +26,6 @@ typedef struct CharacterStats {
 extern ModelAsset lbl_80167700[15];
 extern CharacterStats lbl_80168BE8[20];
 
-extern const f32 lbl_8029C8C4; /* 0.1f */
 extern const f32 lbl_8029C910; /* 0.35f */
 
 /* Flags every spawned model gets (the catapult lacks 0x20000000). */

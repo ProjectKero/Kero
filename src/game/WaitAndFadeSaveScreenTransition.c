@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/SaveSlotSelectState.h"
 #include "game/sweep_data/WaitAndFadeSaveScreenTransition.h"
 #include "game/Scene.h"
@@ -13,7 +14,6 @@
 #include "game/Color4f.h"
 
 
-extern const f32 lbl_8029EB38; /* SetScreenFadeOverlayThresholds's own trailing e/f args - real role not confirmed */
 extern const f32 lbl_8029EB4C;
 
 #include "game/SetScreenFadeOverlayEasingType.h"

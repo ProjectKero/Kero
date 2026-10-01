@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
@@ -6,9 +7,6 @@
 #include "game/fn_80051B8C.h"
 #include "game/fn_80134C74.h"
 
-extern const f32 kFadeOne; /* 1.0f */
-extern const f32 kFadeJitterScale; /* 0.2f */
-extern const f32 lbl_8029D930;
 extern const f32 lbl_8029D934;
 extern const f32 lbl_8029D950;
 extern const f32 lbl_8029D954;

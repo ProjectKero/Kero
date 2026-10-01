@@ -1,14 +1,11 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/EffectPresetConstants.h"
 #include "game/InitRandomHeadingPreset.h"
 #include "game/MTRandomFloat.h"
 #include "game/SinCosPoly.h"
 
-extern const f32 lbl_8029E640; /* 2 pi */
-extern const f32 lbl_8029E648; /* 0.5f */
-extern const f32 lbl_8029E688; /* 0.1f */
 extern const f32 lbl_8029E6A8; /* -0.4f */
-extern const f32 lbl_8029E6AC; /* 0.6f */
 extern const f32 lbl_8029E6B0; /* -0.8f */
 extern const f32 lbl_8029E6B4; /* -1.0f */
 extern const f32 lbl_8029E6B8; /* -0.4f */

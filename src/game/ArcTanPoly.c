@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/ArcTanPoly.h"
 
-extern const f32 kFloatOne; /* .sdata float, 1.0f - same shared constant kHalfPi/kFloatPi sit next to */
-extern const f32 kHalfPi;   /* .sdata float, PI/2 */
 __declspec(section ".sdata2")
 const f32 g_arcTanPolyCoeffs[8] = { /* minimax polynomial coefficients for atan(r), r in [0,1]:
                                  * an 8-lane Estrin-scheme table (2 paired-single lanes x 4 pairs),

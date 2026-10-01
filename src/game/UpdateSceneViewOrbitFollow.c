@@ -16,7 +16,6 @@
 #include "game/UpdateSceneViewOrbitFollow.h"
 #include "game/Vec3NormalizeH.h"
 
-extern const f32 kZeroPointFiveInitDefault;
 
 /**
  * @note Address: 0x800BE6BC

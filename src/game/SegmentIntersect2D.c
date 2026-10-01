@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/PSMathAsm.h"
 
 #if defined(__MWERKS__)
@@ -7,9 +8,6 @@
 #define ASM
 #endif
 
-extern const f32 kSegmentIntersectEpsilon;
-extern const f32 kSegmentIntersectZero;
-extern const f32 kSegmentIntersectOne;
 
 /**
  * @note Address: 0x800B5A94

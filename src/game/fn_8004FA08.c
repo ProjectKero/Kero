@@ -3,8 +3,6 @@
 #include "game/SharedConstants.h"
 
 extern void *g_levelData;
-extern const f32 lbl_8029D8B4; /* real .sdata2 float constant, real value/purpose
-                           * unconfirmed. */
 
 /**
  * @note Address: 0x8004FA08

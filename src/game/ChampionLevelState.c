@@ -142,10 +142,8 @@ extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
 
 
 
-extern const f32 lbl_8029C950;
 
 
-extern const f32 lbl_8029C96C;
 
 
 
@@ -192,7 +190,6 @@ extern const f32 lbl_8029C96C;
  * this same {255.0, 255.0} pair before the quantized byte store. */
 
 
-extern const f32 lbl_8029C8C4;
 extern const f32 lbl_8029C8F4;
 extern const f32 lbl_8029C8F8;
 extern const f32 lbl_8029C8FC;

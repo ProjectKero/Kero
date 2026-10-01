@@ -1,11 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
 #include "game/fn_80140FF4.h"
 
-extern const f32 lbl_8029D210; /* 0.0f */
-extern const f32 lbl_8029D218; /* -1.0f */
 
 /**
  * @note Address: 0x8003CAE0

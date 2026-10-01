@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetSceneTextureId.h"
@@ -7,7 +8,6 @@
 #include "game/fn_80042F1C.h"
 #include "game/fn_8004A3CC.h"
 
-extern const f32 lbl_8029D354; /* 1.0f */
 extern const f32 lbl_8029D358;
 
 /**

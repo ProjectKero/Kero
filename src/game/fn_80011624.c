@@ -10,7 +10,6 @@
 #include "game/fn_800B6FE0.h"
 #include "game/fn_80011624.h"
 
-extern const f32 lbl_8029CAE8; /* 0.5f */
 
 /**
  * @note Address: 0x80011624

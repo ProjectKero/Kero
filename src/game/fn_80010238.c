@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <string.h>
 #include "doom/z_zone.h"
 #include "game/DvdAssetPaths.h"
@@ -10,7 +11,6 @@
 
 extern void *lbl_80167534[5]; /* one catalog path per variant */
 extern const f32 lbl_8029C9AC;
-extern const f32 lbl_8029CA1C;
 extern const f32 lbl_8029CA20;
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */

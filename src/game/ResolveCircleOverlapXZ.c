@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ResolveCircleOverlapXZ.h"
 
@@ -9,7 +10,6 @@
 #endif
 
  /* still undecompiled: 3D distance sqrt(x^2+y^2+z^2) via rsqrte+Newton-Raphson refine, then *lenSq to recover sqrt */
-extern const f32 kSegmentIntersectZero;
 
 /* delta = a - b (paired-single, x/y then z/pad - same idiom as
  * ComputeVec4Delta in game/fn_80025F50.c). Caller passes a

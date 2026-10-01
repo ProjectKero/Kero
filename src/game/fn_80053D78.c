@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/fn_80053D78.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
@@ -14,7 +15,6 @@
 #include "game/fn_80022108.h"
 
 extern const f32 lbl_8029D9C8; /* pi/2 */
-extern const f32 lbl_8029D9D0; /* 0.0f */
 extern const f32 lbl_8029D9D4; /* pi */
 extern const f32 lbl_8029D9E8; /* -pi/4 */
 extern const f32 lbl_8029D9F8; /* 1.0f */

@@ -1,13 +1,11 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/GameState.h"
 #include "game/fn_80094AD0.h"
 
 extern u8 lbl_8029C141;
 extern f32 lbl_8029C14C;
 extern u8 lbl_8029C154;
-extern const f32 lbl_8029E8B0; /* 4.0f */
-extern const f32 lbl_8029E8B4; /* 1.0f */
-extern const f32 lbl_8029E8D4; /* 0.25f */
 
 /**
  * @note Address: 0x80094AD0

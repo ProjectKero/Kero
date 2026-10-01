@@ -16,7 +16,6 @@
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
 
-extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold - see game/ResolveSweepVsCapsuleNode.c */
 extern const f32 lbl_8029ED88; /* octree AABB-query padding, unconfirmed real value */
 
 /* This cluster's real paired-single delta idiom (same family as

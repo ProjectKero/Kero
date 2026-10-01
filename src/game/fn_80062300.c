@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/fn_80062300.h"
 #include "game/SetChannelMtx.h"
@@ -42,9 +43,6 @@ extern void *g_levelData;
 extern const f32 lbl_8029DC4C; /* real .sdata2 float constant - the extraFloat
                                  * arg to PlaySfxAtPositionB, real value
                                  * unconfirmed. */
-extern const f32 kExtraDataField0x2CZero; /* 0.0f - see game/fn_80050F90.c's
-                                             * own family for the same
-                                             * "+0x2C" extra-data field. */
 
 /* The byte at +0x1f: bit 0 is one flag, the upper seven bits another set. */
 typedef struct Fn62350Flags {

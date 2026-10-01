@@ -7,10 +7,6 @@
 #include "game/SparkPool.h"
 #include "game/fn_80050470.h"
 
-extern const f32 lbl_8029D87C;
-extern const f32 lbl_8029D88C;
-extern const f32 lbl_8029D890;
-extern const f32 lbl_8029D8D4;
 extern const f32 lbl_8029D8E4;
 extern const f32 lbl_8029D8E8;
 extern const f32 lbl_8029D8EC;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/AllocTask.h"
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
@@ -9,7 +10,6 @@
 #include "game/fn_8003D7C4.h"
 
 extern const f32 lbl_8029D214;
-extern const f32 lbl_8029D218; /* -1.0f: a particle that is not in use */
 
 /**
  * @note Address: 0x8003B620

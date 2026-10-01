@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorTick.h"
@@ -10,7 +11,6 @@
 #include "game/TransformPoint.h"
 #include "game/fn_8008C6C8.h"
 
-extern const f32 lbl_8029E7A0;
 
 /**
  * @note Address: 0x8008C6C8

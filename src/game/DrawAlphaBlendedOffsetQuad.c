@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/SetTevPresetA.h"
 #include "game/sweep_data/fn_8006BD1C.h"
 
 extern TexturedRect lbl_8016C148;
-extern const f32 lbl_8029DEE8; /* 255.0f - same shared sdata2 constant as game/DrawAttractModeThrowMarkerBoard.c/ResetThrowResultLayoutPhase2.c/ResetThrowResultLayoutPhase1.c */
 
 /**
  * @note Address: 0x8006BC50

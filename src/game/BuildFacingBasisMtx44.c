@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/BuildFacingBasisMtx44.h"
@@ -7,8 +8,6 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
 
-extern const f32 lbl_8029ED48; /* 0.0f */
-extern const f32 kRenderSlotDefaultScale; /* 1.0f */
 
 /**
  * @note Address: 0x800B08E8

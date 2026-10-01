@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <math.h>
 #include "game/FastSqrt.h"
 #include "game/CollisionNode.h"
@@ -9,9 +10,6 @@
 
 #include "game/Vec3NormalizeH.h"
 
-extern const f32 kSegmentIntersectZero; /* 0.0f */
-extern const f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real value */
-extern const f32 lbl_8029ED80; /* step-up "overlap must exceed this" threshold, unconfirmed real value */
 
 /* already landed as Vec3NormalizeH (game/Vec3NormalizeH.c): normalizes a
  * Vec3 in place, void return - but every caller in this cluster (see also

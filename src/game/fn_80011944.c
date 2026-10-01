@@ -13,7 +13,6 @@
 #include "game/fn_80011944.h"
 
 extern const f32 lbl_8029CAEC;
-extern const f32 lbl_8029CAF0;
 
 /**
  * @note Address: 0x80011944

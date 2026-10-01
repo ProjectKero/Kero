@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
@@ -7,7 +8,6 @@
 
 extern const f32 kMtxOne; /* 1.0f */
 extern const f32 kMtxZero; /* 0.0f */
-extern const f32 lbl_802A0094; /* 1e-6f */
 
 /**
  * @note Address: 0x80141AB8

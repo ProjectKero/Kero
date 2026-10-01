@@ -10,7 +10,6 @@
 #include "game/Actor.h"
 #include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CAF0; /* 0.25f */
 
 /**
  * @note Address: 0x80011BA8

@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocActor.h"
 #include "game/Actor.h"
 
-extern const f32 kSpawnChildTimerZero;
 
 /**
  * @note Address: 0x8008DD60

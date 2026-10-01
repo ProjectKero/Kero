@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocShapeVertexBuffer.h"
@@ -11,7 +12,6 @@
 #include "game/RenderSlotKeyTable.h"
 #include "game/Actor.h"
 
-extern const f32 kRenderSlotDefaultScale;
 
 /**
  * @note Address: 0x800B1D88

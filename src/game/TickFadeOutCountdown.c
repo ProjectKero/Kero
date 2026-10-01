@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 
-extern const f32 kFadeCountdownFloorZero;
 
 /**
  * @note Address: 0x800690C0

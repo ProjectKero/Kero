@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/PicwickScreenData.h"
 #include "game/PicwickState.h"
 #include <dolphin/pad.h>
@@ -36,8 +37,6 @@ extern s16 g_nextGameStateIndex;
 /* Widget-highlight animation rate/position constants - same shared-constant
  * idiom as game/PicwickState.c/game/UpdateVsArenaSetupState.c (a small pool
  * of f32 statics reused across many widgets' rate/threshold fields). */
-extern const f32 lbl_8029DB9C;  /* highlight-move animation rate */
-extern const f32 lbl_8029DBA8;  /* "reset to origin" target (single-field arrays) */
 extern const f32 lbl_8029DBB0;  /* idle timer reset value */
 /* NOT confirmed to be a "timer reset value" (an earlier pass's guess) -
  * real disasm shows this loaded via `lfd` immediately before an
