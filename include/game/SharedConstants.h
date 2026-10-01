@@ -38,6 +38,7 @@ extern const f32 lbl_8029E8B8;
 extern const f32 kStateFieldC150Zero;
 extern const f32 lbl_8029E8B4;
 extern const f32 lbl_8029E8BC;
+extern const f32 lbl_8029E8C0; /* -0.5f: how far a turned part steps along its x axis */
 /* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
  * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
 extern const f32 lbl_8029E904; /* 0.05f */

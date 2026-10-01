@@ -54,7 +54,7 @@
 #include "game/sweep_data/fn_8008FE64.h"
 #include "game/sweep_data/fn_800901FC.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
-#include "game/sweep_data/fn_80091080.h"
+#include "game/AdvanceStrokePlayTurn.h"
 #include "game/sweep_data/fn_80091460.h"
 #include "game/UpdateStrokePlayPowerPhase.h"
 #include "game/sweep_data/fn_80092EF0.h"
@@ -1278,7 +1278,7 @@ struct {
     (void*)((u8*)fn_80092000),
     (void*)((u8*)UpdateStrokePlayPowerPhase),
     (void*)((u8*)fn_80091460),
-    (void*)((u8*)fn_80091080),
+    (void*)((u8*)AdvanceStrokePlayTurn),
     (void*)((u8*)UpdateStrokePlayDialogPhase),
     (void*)((u8*)fn_800901FC),
     (void*)((u8*)fn_80093C88),

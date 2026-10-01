@@ -45,10 +45,10 @@ s32 fn_80006888(s32 kind, s32 player) {
         result = (s32) players[level[0xE]].field0x24;
         break;
     case 6:
-        result = *(u16 *) ((u8 *) ((Actor *) players[player].field0x18[0])->extraData + 0x78);
+        result = *(u16 *) ((u8 *) players[player].field0x18[0]->extraData + 0x78);
         break;
     case 7:
-        result = *(u16 *) ((u8 *) ((Actor *) players[level[0xE]].field0x24)->extraData + 0x78);
+        result = *(u16 *) ((u8 *) players[level[0xE]].field0x24->extraData + 0x78);
         break;
     case 8:
         result = level[0x85F1];

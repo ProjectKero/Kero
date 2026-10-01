@@ -973,14 +973,14 @@ typedef struct PlayerRecord {
      * suggesting they're optional/conditionally-spawned sub-actors while
      * index 0 is always populated. Evidence: game/UpdateChampionAimPhase.c,
      * game/SetupAimTurnState.c, game/UpdateChampionSwingPhase.c (all NonMatching). */
-    void *field0x18[3]; /* +0x18..+0x23 */
-    void *field0x24; /* this player's actor object; +0x10 on it is a bitflag word (bit 0x40 checked in the visibility loop) - see this struct's own top comment for the full "not a sound channel" writeup */
+    struct Actor *field0x18[3]; /* +0x18..+0x23 */
+    struct Actor *field0x24; /* this player's actor object; +0x10 on it is a bitflag word (bit 0x40 checked in the visibility loop) - see this struct's own top comment for the full "not a sound channel" writeup */
     /* A 5th actor-object pointer of the same kind, immediately after
      * `field0x24` - the 2 are paired/toggled together (shown vs.
      * hidden+re-parented) in game/UpdateChampionAimPhase.c/game/SetupAimTurnState.c's own
      * `ctx+4 & 1` branch, where this pointer is locally called "childB".
      * See this struct's own top comment. */
-    void *field0x28; /* +0x28..+0x2B */
+    struct Actor *field0x28; /* +0x28..+0x2B */
     u8 pad_0x2C[0x38 - 0x2C]; /* +0x2C..+0x37, no confirmed reader/writer found */
     /* Read as `rec+0x24` (rec = this struct's base + 0x14) by 5 confirmed
      * call sites across game/fn_80006AA4.c/game/SetupLevelStateTurn.c - see this

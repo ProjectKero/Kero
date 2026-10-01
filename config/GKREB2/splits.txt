@@ -1745,6 +1745,9 @@ game/PickStrokePlayKinds.c:
 game/ApplyStrokePlayAimInput.c:
 	.text       start:0x800907C0 end:0x80091080
 
+game/AdvanceStrokePlayTurn.c:
+	.text       start:0x80091080 end:0x80091460
+
 game/UpdateStrokePlayPowerPhase.c:
 	.text       start:0x80091E3C end:0x80092000
 
