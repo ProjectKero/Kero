@@ -36,10 +36,36 @@ extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - s
  * cluster reuses) - same global, both real uses. */
 extern const f32 lbl_8029ED74; /* half-width scale factor multiplied against `threshold` to pad the octree range query box on every axis - unconfirmed real value. */
 
+/* Where the segment `delta` from `start` crosses the horizontal plane
+ * {0, ny, 0, d}, if it does so heading into the plane's front face. */
+static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
+    f32 plane[4];
+    f32 denom;
+    f32 t;
+
+    plane[0] = kSegmentIntersectZero;
+    plane[1] = ny;
+    plane[2] = kSegmentIntersectZero;
+    plane[3] = d;
+    denom = DotVec(delta, (Vec *) plane);
+    if (fabsf(denom) < kSegmentIntersectEpsilon) {
+        return 0;
+    }
+    if (denom > kSegmentIntersectZero) {
+        return 0;
+    }
+    t = -(plane[3] + DotVec(start, (Vec *) plane)) / denom;
+    if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
+        return 0;
+    }
+    ScaleAddVec(hit, delta, t, start);
+    return 1;
+}
+
 /**
  * @note Address: 0x800B66E0
  * @note Size: 0x32C
- * @note Match: 45.52% (fuzzy)
+ * @note Match: 94.26% (fuzzy)
  *
  * Tests a segment (`record`'s own cached `self`/`other` positions,
  * `posA`/`posB` - see game/ResolveActorSweepCollision.c's own doc
@@ -79,29 +105,18 @@ extern const f32 lbl_8029ED74; /* half-width scale factor multiplied against `th
  * `(extentMin.y, extentMax.y)`.
  *
  * Real struct/field names beyond the confirmed offsets are unconfirmed.
- * NonMatching first pass, written as scalar C rather than retail's real
- * paired-single instruction selection (m2c can't decode it and this
- * function's own control flow/closed-form math needed working out from
- * disasm first) - control flow and the closed-form math for every branch
- * confirmed via full instruction cross-check against ground-truth disasm.
+ * NonMatching: the cap-plane crossings go through CrossesCapPlane (the
+ * same plane-as-4-floats form as game/TestVerticalProbeVsCollisionNode.c),
+ * with SubVec/ScaleAddVec/DotVec for the delta, hit point and |posB|^2.
+ * threshold/topBand are read after the setup calls and posA/posB are
+ * addressed off `record` at every use, as retail does. The Y bounds of the
+ * final containment test are inclusive. Remaining gap: stack frame layout
+ * (retail overlaps the plane and hit temporaries) and instruction
+ * scheduling around the early-out.
+ *
  * Found and fixed a real bug while landing this: game/TestPointVsCollisionNode.c's
  * own local `record` scratch buffer was undersized (0x1c bytes) for what
- * this function actually writes into it (posA/posB at +0xb8..+0xcf) -
- * widened there to fix a genuine stack-buffer overrun.
- *
- * Improved 34.3% -> 43.1% fuzzy (int register usage now byte-identical:
- * only r30/r31, matching retail exactly) via 2 confirmed register-tiebreak
- * levers: (1) `threshold`/`topBand` are read fresh AFTER the
- * BuildNodeWorldToLocalMtx/TransformPoints setup calls, not cached into
- * locals before them (retail reads them at that exact point too - caching
- * earlier forces extra callee-saved registers to survive the calls, which
- * retail's own compiled code never does); (2) `posA`/`posB` are addressed
- * directly as `record`-relative immediate offsets at every use site
- * instead of through separate pointer locals - confirmed via disasm that
- * retail never holds a persistent posA/posB pointer register anywhere in
- * the real compiled function. The remaining gap is the same paired-single-
- * vs-scalar structural difference noted above (target 812 bytes vs our
- * 552 - a real, not just register-order, size difference).
+ * this function actually writes into it (posA/posB at +0xb8..+0xcf).
  */
 s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     CollisionNode *n = (CollisionNode *) node;
@@ -110,20 +125,16 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
     f32 threshold;
     f32 topBand;
     f32 radiusPlusThresh;
-    f32 segDelta[3];
+    f32 radiusSq;
+    Vec delta;
+    Vec hit;
 
     BuildNodeWorldToLocalMtx(mtx.m, node);
     TransformPoints(mtx.m, rec + 0xb8, rec + 0x28, 2);
 
     /* threshold/topBand deliberately read fresh here, AFTER the 2 setup
-     * calls above (not cached before them), and posA/posB deliberately
-     * addressed directly off `rec` at every use rather than through a
-     * separate pointer local - retail reads/addresses this way too
-     * (confirmed via disasm: no persistent posA/posB pointer register
-     * exists anywhere in the real compiled function, every access is a
-     * `record`-relative immediate offset). A cached pointer/value local
-     * here would force extra callee-saved registers to survive the 2
-     * calls above, which retail's own compiled code doesn't do. */
+     * calls above, and posA/posB addressed directly off `rec` at every
+     * use rather than through pointer locals, as retail does. */
     threshold = *(f32 *) (rec + 4);
     topBand = n->extentMax.y - lbl_8029ED70;
 
@@ -132,63 +143,31 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
         return 0;
     }
 
-    {
-        ShapeRecord *shape = g_scene->shapeTable->entries[n->shapeIndex].shape;
-        radiusPlusThresh = shape->radius + threshold;
+    SubVec(&delta, (Vec *) (rec + 0xc4), (Vec *) (rec + 0xb8));
+    radiusPlusThresh = g_scene->shapeTable->entries[n->shapeIndex].shape->radius + threshold;
+
+    radiusSq = radiusPlusThresh * radiusPlusThresh;
+
+    if (CrossesCapPlane(kSegmentIntersectOne, -n->extentMax.y, &delta, (Vec *) (rec + 0xb8), &hit) &&
+        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+        return 1;
     }
 
-    segDelta[0] = *(f32 *) (rec + 0xc4) - *(f32 *) (rec + 0xb8);
-    segDelta[1] = *(f32 *) (rec + 0xc8) - *(f32 *) (rec + 0xbc);
-    segDelta[2] = *(f32 *) (rec + 0xcc) - *(f32 *) (rec + 0xc0);
-
-    if (!(segDelta[1] > kSegmentIntersectZero) &&
-        !(fabsf(segDelta[1]) < kSegmentIntersectEpsilon)) {
-        f32 t = (n->extentMax.y - *(f32 *) (rec + 0xbc)) / segDelta[1];
-
-        if (t > kSegmentIntersectZero && t < kSegmentIntersectOne) {
-            f32 hitX = *(f32 *) (rec + 0xb8) + segDelta[0] * t;
-            f32 hitZ = *(f32 *) (rec + 0xc0) + segDelta[2] * t;
-
-            if ((hitX * hitX + hitZ * hitZ) < (radiusPlusThresh * radiusPlusThresh)) {
-                return 1;
-            }
-        }
+    if (CrossesCapPlane(lbl_8029ED78, n->extentMin.y, &delta, (Vec *) (rec + 0xb8), &hit) &&
+        (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
+        return 1;
     }
 
-    if (!(segDelta[1] < kSegmentIntersectZero) &&
-        !(fabsf(segDelta[1]) < kSegmentIntersectEpsilon)) {
-        f32 t = (n->extentMin.y - *(f32 *) (rec + 0xbc)) / segDelta[1];
-
-        if (t > kSegmentIntersectZero && t < kSegmentIntersectOne) {
-            f32 hitX = *(f32 *) (rec + 0xb8) + segDelta[0] * t;
-            f32 hitZ = *(f32 *) (rec + 0xc0) + segDelta[2] * t;
-
-            if ((hitX * hitX + hitZ * hitZ) < (radiusPlusThresh * radiusPlusThresh)) {
-                return 1;
-            }
-        }
-    }
-
-    {
-        f32 posBx = *(f32 *) (rec + 0xc4);
+    if (DotVec((Vec *) (rec + 0xc4), (Vec *) (rec + 0xc4)) < radiusSq) {
         f32 posBy = *(f32 *) (rec + 0xc8);
-        f32 posBz = *(f32 *) (rec + 0xcc);
 
-        if ((posBx * posBx + posBy * posBy + posBz * posBz) < (radiusPlusThresh * radiusPlusThresh)) {
-            if (posBy < n->extentMax.y && posBy > n->extentMin.y) {
-                return 1;
-            }
+        if (posBy <= n->extentMax.y && posBy >= n->extentMin.y) {
+            return 1;
         }
     }
 
     return 0;
 }
-
-/* Sweep(a-vs-b)-plane clip test against `node`'s own 6-plane AABB, real
- * 3-arg signature (see game/ClipSegmentAgainstAabbPlanes.c's own doc comment) - m2c
- * mis-guesses 6 args at THIS call site since it can't decode the
- * caller's own paired-single delta computation feeding the call. */
-
 
 /**
  * @note Address: 0x800B6A0C
