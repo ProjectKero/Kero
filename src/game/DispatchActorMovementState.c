@@ -76,6 +76,7 @@ extern const f32 lbl_8029CB30;
 #include "game/fn_800B7328.h"
 #include "game/fn_800224DC.h"
 #include "game/ComputeNormalizedDelta.h"
+#include "game/FloatSplitUtil.h"
 #include "game/fn_8003E43C.h"
 #include "game/GetReflectionAngle.h"
 #include "game/UnitAxes.h"
@@ -86,7 +87,7 @@ extern void fn_80012E04(void *actor, void *obj, void *pos, f32 weight);
 /**
  * @note Address: 0x80013024
  * @note Size: 0xE20
- * @note Match: 81.2% (fuzzy)
+ * @note Match: 89.7% (fuzzy)
  *
  * Top-level per-state dispatcher for the actor movement/collision
  * cluster filling this whole 0x800114F4-0x80021000 span: switches on
@@ -208,10 +209,12 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     case 16: {
         u8 *node;
         s32 atEnd;
+        Vec pos;
 
         node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
 
-        *(Vec *) (self + 0x38) = *(Vec *) node;
+        pos = *(Vec *) node;
+        *(Vec *) (self + 0x38) = pos;
 
         {
             Vec vecA;
@@ -238,11 +241,9 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         }
 
         {
-            Vec pos;
             void *hitOut;
             s32 kind;
 
-            pos = *(Vec *) (self + 0x38);
             kind = fn_8001267C(arg0, arg1, 4, &pos, &hitOut);
             if (kind == 2 || kind == 3) {
                 s32 fireMarker = 1;
@@ -298,12 +299,17 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         break;
 
     case 5: {
-        u8 *node;
-        s32 atEnd;
+        u8 *track = *(u8 **) (obj + 0x110);
+        u16 cursor = *(u16 *) (track + 0x7E);
 
-        node = AdvanceTrackCursor((Actor *) arg0, obj, farg0, &atEnd);
+        if (cursor >= *(u32 *) (obj + 0x2c)) {
+            *(Vec *) (self + 0x38) = *(Vec *) (obj + 0x20);
+            *(u8 *) (obj + 0x7a) = 8;
+            break;
+        }
 
-        *(Vec *) (self + 0x38) = *(Vec *) node;
+        *(Vec *) (self + 0x38) = *(Vec *) (*(u8 **) (*(u8 **) (track + 0x78) + 0x14) + cursor * 0xC);
+        *(u16 *) (track + 0x7E) = cursor + 2;
 
         {
             Vec vecA;
@@ -313,7 +319,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             fn_8012B7E4(arg0, 2, &lbl_8029BC4C, &vecB, 0);
             ComputeNormalizedDelta(&vecA, &vecB, &delta2);
 
-            SubVec(&delta2, &vecA, &delta2);
+            TrackSegmentDirection(obj, &delta2);
             if (!(NormalizeVec3(&delta2) < lbl_8029CB08)) {
                 Vec axis;
                 f32 angle;
@@ -420,8 +426,6 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                             SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
                         }
                     }
-
-                    fn_800224DC(arg0, 0x17);
                 }
             }
         }
@@ -434,7 +438,10 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         if (state == 0x11 || state == 0x13 || state == 0x18 || state == 0x1E) {
             f32 accum = *(f32 *) (obj + 0x11c) + farg0;
 
-            if (accum > *(f32 *) (obj + 0x11c)) {
+            f32 whole;
+
+            SplitFloatToFloat(&whole, accum);
+            if (whole > *(f32 *) (obj + 0x11c)) {
                 s32 idx;
 
                 if (state == 0x18) {
@@ -444,7 +451,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 } else {
                     idx = 1;
                 }
-                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) accum);
+                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
             }
             *(f32 *) (obj + 0x11c) = accum;
         }
@@ -481,6 +488,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     *(Vec *) (courseState + 0x38) = out[0];
                     ComputeNormalizedDelta((Vec *) (courseState + 0x5c), &out[1], &out[2]);
                     CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
+                    NormalizeVec3(courseState + 0x50);
                     CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
                 }
             }
