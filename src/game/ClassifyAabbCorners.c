@@ -8,6 +8,7 @@
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/PlaneOutcode.h"
 #include "game/ClassifyAabbCorners.h"
+#include "game/AccumulateCornerExtents.h"
 
 /* Deferred code generation emits this file's functions in reverse
  * definition order, so they are defined here in reverse address order. */
@@ -135,11 +136,6 @@ void fn_8012C5C4(void *node, void *outMin, void *outMax) {
     AlignedMtx44 mtx;
     f32 corners[24];
     u8 *n = (u8 *) node;
-    register void *pMin = outMin;
-    register void *pMax = outMax;
-    register void *pCorners;
-    register s32 loopCount;
-    register f32 ps_0, ps_1, ps_2, ps_3, ps_4, ps_5, ps_6, ps_7;
 
     BuildNodeLocalToWorldMtx(mtx.m, node);
 
@@ -170,65 +166,7 @@ void fn_8012C5C4(void *node, void *outMin, void *outMax) {
 
     TransformPoints(mtx.m, corners, corners, 8);
 
-    pCorners = corners;
-    loopCount = 2;
-
-#ifdef __MWERKS__ // clang-format off
-    ASM {
-        psq_l     ps_0, 0(pMin), 0, 0
-        psq_l     ps_1, 8(pMin), 1, 0
-        psq_l     ps_2, 0(pMax), 0, 0
-        psq_l     ps_3, 8(pMax), 1, 0
-        mtctr     loopCount
-    loop:
-        psq_l     ps_4, 0(pCorners), 0, 0
-        psq_l     ps_5, 8(pCorners), 1, 0
-        ps_sub    ps_6, ps_0, ps_4
-        ps_sub    ps_7, ps_1, ps_5
-        ps_sel    ps_0, ps_6, ps_4, ps_0
-        ps_sel    ps_1, ps_7, ps_5, ps_1
-        ps_sub    ps_6, ps_2, ps_4
-        ps_sub    ps_7, ps_3, ps_5
-        ps_sel    ps_2, ps_6, ps_2, ps_4
-        psq_l     ps_4, 0xc(pCorners), 0, 0
-        ps_sel    ps_3, ps_7, ps_3, ps_5
-        psq_l     ps_5, 0x14(pCorners), 1, 0
-        ps_sub    ps_6, ps_0, ps_4
-        ps_sub    ps_7, ps_1, ps_5
-        ps_sel    ps_0, ps_6, ps_4, ps_0
-        ps_sel    ps_1, ps_7, ps_5, ps_1
-        ps_sub    ps_6, ps_2, ps_4
-        ps_sub    ps_7, ps_3, ps_5
-        ps_sel    ps_2, ps_6, ps_2, ps_4
-        psq_l     ps_4, 0x18(pCorners), 0, 0
-        ps_sel    ps_3, ps_7, ps_3, ps_5
-        psq_l     ps_5, 0x20(pCorners), 1, 0
-        ps_sub    ps_6, ps_0, ps_4
-        ps_sub    ps_7, ps_1, ps_5
-        ps_sel    ps_0, ps_6, ps_4, ps_0
-        ps_sel    ps_1, ps_7, ps_5, ps_1
-        ps_sub    ps_6, ps_2, ps_4
-        ps_sub    ps_7, ps_3, ps_5
-        ps_sel    ps_2, ps_6, ps_2, ps_4
-        psq_l     ps_4, 0x24(pCorners), 0, 0
-        ps_sel    ps_3, ps_7, ps_3, ps_5
-        psq_l     ps_5, 0x2c(pCorners), 1, 0
-        ps_sub    ps_6, ps_0, ps_4
-        addi      pCorners, pCorners, 0x30
-        ps_sub    ps_7, ps_1, ps_5
-        ps_sel    ps_0, ps_6, ps_4, ps_0
-        ps_sub    ps_6, ps_2, ps_4
-        ps_sel    ps_1, ps_7, ps_5, ps_1
-        ps_sub    ps_7, ps_3, ps_5
-        ps_sel    ps_2, ps_6, ps_2, ps_4
-        ps_sel    ps_3, ps_7, ps_3, ps_5
-        bdnz      loop
-        psq_st    ps_0, 0(pMin), 0, 0
-        psq_st    ps_1, 8(pMin), 1, 0
-        psq_st    ps_2, 0(pMax), 0, 0
-        psq_st    ps_3, 8(pMax), 1, 0
-    }
-#endif // clang-format on
+    AccumulateCornerExtents(corners, (f32 *) outMin, (f32 *) outMax);
 }
 
 /**
