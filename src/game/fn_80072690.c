@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/DrawOffsetQuad.h"
+#include "game/GashaponRects.h"
 #include "game/DrawQuad.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Message.h"
@@ -9,8 +10,6 @@
 #include "game/SetTevPresetA.h"
 #include "game/fn_80072690.h"
 
-extern TexturedRect lbl_8016C628[5];  /* .data, the shop panel quads (the Gashapon panel in the first texture) */
-extern TexturedRect lbl_8016C688[0x27]; /* .data, the Gashapon atlas: the same panel, then the digits from index 5 */
 
 /**
  * @note Address: 0x80072690

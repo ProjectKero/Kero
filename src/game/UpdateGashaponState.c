@@ -5,8 +5,10 @@
 #include "game/Actor.h"
 #include "game/UpdateGashaponState.h"
 #include "game/fn_80072690.h"
+#include "game/fn_80072974.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
+#include "game/GashaponRects.h"
 #include "game/RenderPipelineState.h"
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
@@ -17,7 +19,6 @@
 #include "game/FadeState.h"
 #include "game/ScreenFadeOverlay.h"
 
-extern TexturedRect lbl_8016C688[0x27]; /* .data, real 39-entry TexturedRect atlas (0x270/sizeof(TexturedRect)==0x27), see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern TexturedRect lbl_8016C8F8; /* .data, a single real TexturedRect, see game/sweep_data/sweep_data_8016A5F8.c's own storage definition */
 extern const f32 lbl_8029E024;
 
@@ -30,7 +31,6 @@ extern const f32 lbl_8029E024;
 #include "game/DolphinRuntimeState.h"
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
  * 2 switches below - real bodies not independently decompiled yet. */
-extern void fn_80072974(void *state);
 
 /**
  * @note Address: 0x80071B94

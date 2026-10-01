@@ -1346,6 +1346,9 @@ game/UpdateGashaponState.c:
 game/fn_80072690.c:
 	.text       start:0x80072690 end:0x80072974
 
+game/fn_80072974.c:
+	.text       start:0x80072974 end:0x80072D08
+
 game/ExitGashaponState.c:
 	.text       start:0x80072D08 end:0x80072D7C
 
