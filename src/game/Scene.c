@@ -835,13 +835,13 @@ extern Vec g_sceneViewTarget;
 static inline void InitSceneView(SceneView *view) {
     Vec up = g_sceneViewUp;
     Vec target = g_sceneViewTarget;
-    f32 rect[6];
+    ViewportRect rect;
 
     memset(view, 0, 0x3A0);
 
-    GetViewportRect(rect);
-    SetSceneViewViewport(view, (s32) rect[2], (s32) rect[3],
-        (s32) (rect[2] / 2.0f), (s32) (rect[3] / 2.0f), DEG_TO_RAD(50.0f));
+    GetViewportRect(&rect);
+    SetSceneViewViewport(view, (s32) rect.width, (s32) rect.height,
+        (s32) (rect.width / 2.0f), (s32) (rect.height / 2.0f), DEG_TO_RAD(50.0f));
     SetSceneViewDepthRange(view, 0, 0x00FFFFFF, 0.01f, 1000.0f);
     ResetSceneViewCameraAxes(view);
     SetVecXYZ((f32 *) view, 0.0f, 0.0f, -5.0f);

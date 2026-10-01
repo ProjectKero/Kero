@@ -70,7 +70,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     u8 easingType = overlay->easingType; 
     f32 t = elapsed / duration;
     AlignedColor4f lerpedColor;
-    f32 viewportRect[6];
+    ViewportRect viewportRect;
     GXColor color;
     GXColor quantColor;
 
@@ -89,7 +89,7 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     }
 
     LerpScreenFadeOverlay((f32 *) &lerpedColor, (f32 *) &overlay->colorStart, (f32 *) &overlay->colorEnd, t);
-    GetViewportRect(viewportRect);
+    GetViewportRect(&viewportRect);
 
     BindTextTexture(-1);
     (void) SetTexObjByIndex(0, -1);
@@ -131,13 +131,13 @@ void DrawScreenFadeOverlay(ScreenFadeOverlay *overlay) {
     GXPosition3f32(0.0f, 0.0f, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
 
-    GXPosition3f32(viewportRect[2], 0.0f, overlay->z);
+    GXPosition3f32(viewportRect.width, 0.0f, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
 
-    GXPosition3f32(viewportRect[2], viewportRect[3], overlay->z);
+    GXPosition3f32(viewportRect.width, viewportRect.height, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
 
-    GXPosition3f32(0.0f, viewportRect[3], overlay->z);
+    GXPosition3f32(0.0f, viewportRect.height, overlay->z);
     GXColor4u8(color.r, color.g, color.b, color.a);
     GXEnd();
 }

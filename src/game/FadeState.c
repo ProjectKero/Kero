@@ -38,7 +38,7 @@ void DrawFadeState(FadeState *fadeState) {
     f32 z;
     f32 sinA;
     f32 cosA;
-    f32 viewportRect[6];
+    ViewportRect viewportRect;
     f32 uv[4][2];
     int i;
     AlignedMtx44 mtx;
@@ -120,7 +120,7 @@ void DrawFadeState(FadeState *fadeState) {
         p[1] = 0.5f + (mtx.m[3][0] + (x * mtx.m[0][1] + y * mtx.m[1][1]));
     }
 
-    GetViewportRect(viewportRect);
+    GetViewportRect(&viewportRect);
     BindTextTexture(fadeState->texEntry->boundIndex);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
@@ -133,11 +133,11 @@ void DrawFadeState(FadeState *fadeState) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 0.0f, z);
     GXTexCoord2f32(uv[0][0], uv[0][1]);
-    GXPosition3f32(viewportRect[2], 0.0f, z);
+    GXPosition3f32(viewportRect.width, 0.0f, z);
     GXTexCoord2f32(uv[1][0], uv[1][1]);
-    GXPosition3f32(viewportRect[2], viewportRect[3], z);
+    GXPosition3f32(viewportRect.width, viewportRect.height, z);
     GXTexCoord2f32(uv[2][0], uv[2][1]);
-    GXPosition3f32(0.0f, viewportRect[3], z);
+    GXPosition3f32(0.0f, viewportRect.height, z);
     GXTexCoord2f32(uv[3][0], uv[3][1]);
     GXEnd();
 }

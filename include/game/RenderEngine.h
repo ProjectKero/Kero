@@ -3,9 +3,19 @@
 
 #include <dolphin/types.h>
 
-void GetViewportRect(f32 *dst);
+/* A viewport: the rect GXSetViewport takes, in RenderState order. */
+typedef struct ViewportRect {
+    f32 x;
+    f32 y;
+    f32 width;
+    f32 height;
+    f32 nearZ;
+    f32 farZ;
+} ViewportRect;
 
-void SetViewportRect(f32 *rect, s32 apply);
+void GetViewportRect(ViewportRect *dst);
+
+void SetViewportRect(ViewportRect *rect, s32 apply);
 void RenderEngine_init(void);
 
 #endif

@@ -35,7 +35,7 @@
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/DrawChampionAimRibbon.h"
-#include "game/fn_8000759C.h"
+#include "game/DrawCameraTargetBillboard.h"
 #include "game/fn_8000E3A4.h"
 #include "game/DrawLevelTickQuad.h"
 #include "game/fn_8006DEA4.h"
@@ -192,7 +192,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `lbl_8029C144`-gated
  * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
- * position, a real StrokePlay-specific bracket), `fn_8000759C`,
+ * position, a real StrokePlay-specific bracket), `DrawCameraTargetBillboard`,
  * `fn_8000E3A4`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
@@ -419,7 +419,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
-    fn_8000759C(ctx, (s32) g_scene);
+    DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
     fn_8000E3A4(ctx);
     DrawLevelTickQuad();

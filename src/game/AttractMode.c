@@ -109,7 +109,7 @@
 #include "game/SetTevPresetA.h"
 #include "game/Message.h"
 #include "game/UpdateSlotModeIntegrator.h"
-#include "game/fn_8000759C.h"
+#include "game/DrawCameraTargetBillboard.h"
 #include "game/fn_80007B88.h"
 #include "game/fn_8000E3A4.h"
 #include "game/UpdateRotatingTexMatrix.h"
@@ -2202,7 +2202,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * `DrawChampionAimRibbon` calls, but Champion's entire "draw other players"
  * visibility loop and billboard-camera-invert-matrix block are both
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
- * (`fn_8000759C`/`fn_80007B88`, both real confirmed `(ctx, scene)`
+ * (`DrawCameraTargetBillboard`/`fn_80007B88`, both real confirmed `(ctx, scene)`
  * shape) and a conditional quad draw (binds a texture via
  * `EnableBlendingB`/`BindTextTexture` off a render-slot handle read from
  * `g_renderSlotHandleTable[0x256]` - the SAME 640-entry render-slot-handle array
@@ -2451,7 +2451,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         DrawChampionAimRibbon(ctx + 0x300, (*(u32 *) (ctx + 4) >> 1) & 1);
     }
 
-    fn_8000759C(ctx, (s32) g_scene);
+    DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
     fn_8000E3A4(ctx);
     DrawLevelTickQuad();

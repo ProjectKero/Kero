@@ -188,9 +188,6 @@ extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
  * this same {255.0, 255.0} pair before the quantized byte store. */
 
 
-extern const f32 lbl_8029C8F4;
-extern const f32 lbl_8029C8F8;
-extern const f32 lbl_8029C8FC;
 
 
 
@@ -609,7 +606,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 /**
  * @note Address: 0x8000C508
  * @note Size: 0x8A0
- * @note Match: 84.22% (fuzzy)
+ * @note Match: 85.87% (fuzzy)
  *
  * Game state 2 (Champion mode)'s `update` - the update slot's real
  * signature is (s32 elapsedFrames) (see the resolved note in
@@ -1048,15 +1045,15 @@ void UpdateLevelState(s32 elapsedFrames) {
                      * camera Mtx44 (mode 1, itself still unnamed/unclaimed),
                      * InverseAffineMtx44 inverts it, and TransformPoint uses the
                      * inverse to move cameraOffset into camera space. */
-                    f32 savedViewport[6];      /* full-screen viewport, saved here and restored at the end */
+                    ViewportRect savedViewport;      /* full-screen viewport, saved here and restored at the end */
                     Mtx44 cameraMtx;            /* GetChannelMtx's raw output camera matrix */
                     Mtx44 invCameraMtx;         /* cameraMtx after InverseAffineMtx44's affine invert */
                     f32 cameraOffset[3];        /* billboard position offset applied to cameraTarget's +0x38/+0x3C/+0x40 (x/y/z) */
-                    f32 billboardViewport[6];   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
+                    ViewportRect billboardViewport;   /* a small corner sub-viewport for the billboard, reusing savedViewport's own near/far */
                     void *actorObj;
 
                     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
-                    GetViewportRect(savedViewport);
+                    GetViewportRect(&savedViewport);
                     GetChannelMtx(1, cameraMtx);
                     InverseAffineMtx44(invCameraMtx, cameraMtx);
 
@@ -1068,20 +1065,19 @@ void UpdateLevelState(s32 elapsedFrames) {
                     *(f32 *) ((u8 *) cameraTarget + 0x3C) = cameraOffset[1];
                     *(f32 *) ((u8 *) cameraTarget + 0x40) = cameraOffset[2];
 
-                    billboardViewport[0] = lbl_8029C8F8;
-                    billboardViewport[1] = lbl_8029C8D8;
-                    billboardViewport[2] = lbl_8029C8FC;
-                    billboardViewport[3] = lbl_8029C8FC;
-                    billboardViewport[4] = savedViewport[4];
-                    billboardViewport[5] = savedViewport[5];
+                    billboardViewport = savedViewport;
+                    billboardViewport.x = lbl_8029C8F8;
+                    billboardViewport.y = lbl_8029C8D8;
+                    billboardViewport.width = lbl_8029C8FC;
+                    billboardViewport.height = lbl_8029C8FC;
 
                     actorObj = g_scene->activeView;
-                    DrawDebugHighlightRect(savedViewport, actorObj, savedViewport[3], savedViewport[2], lbl_8029C8F8, lbl_8029C8D8,
+                    DrawDebugHighlightRect(&savedViewport, actorObj, lbl_8029C8F8, lbl_8029C8D8,
                         lbl_8029C8F8 + lbl_8029C8FC, lbl_8029C8D8 + lbl_8029C8FC,
                         *(f32 *) ((u8 *) actorObj + 0x16C));
-                    SetViewportRect(billboardViewport, 0);
+                    SetViewportRect(&billboardViewport, 0);
                     DrawShapeNodeUnculled(g_scene->activeView, cameraTarget, g_scene->shapeTable, NULL);
-                    SetViewportRect(savedViewport, 0);
+                    SetViewportRect(&savedViewport, 0);
                 }
             }
 

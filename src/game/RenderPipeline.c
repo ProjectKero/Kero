@@ -11,6 +11,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/TexObjCache.h"
 #include "game/RenderPipelineState.h"
+#include "game/RenderEngine.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/DrawItemListSetup.h"
 #include "game/MtxRowConcat.h"
@@ -3114,7 +3115,7 @@ typedef struct ViewportWords {
  * Copies the 6-word viewport rect (viewportX and the 5 fields
  * immediately following it in RenderState) out to `dst`.
  */
-void GetViewportRect(f32 *dst) {
+void GetViewportRect(ViewportRect *dst) {
     RenderState *rs = &g_renderState;
 
     *(ViewportWords *) dst = *(ViewportWords *) &rs->viewportX;
@@ -3129,13 +3130,13 @@ void GetViewportRect(f32 *dst) {
  * `apply` is set, immediately applies it via GXSetViewport; otherwise
  * just marks the render state dirty (bit 0x20) for a later flush.
  */
-void SetViewportRect(f32 *rect, s32 apply) {
+void SetViewportRect(ViewportRect *rect, s32 apply) {
     RenderState *rs = &g_renderState;
 
     *(ViewportWords *) &rs->viewportX = *(ViewportWords *) rect;
 
     if (apply) {
-        GXSetViewport(rect[0], rect[1], rect[2], rect[3], rect[4], rect[5]);
+        GXSetViewport(rect->x, rect->y, rect->width, rect->height, rect->nearZ, rect->farZ);
     } else {
         rs->dirtyChannelMask |= 0x20;
     }
@@ -3188,7 +3189,7 @@ void RenderEngine_init(void) {
     GXRenderModeObj *srcMode;
     GXRenderModeObj palMode;
     GXRenderModeObj *mode;
-    f32 rect[6];
+    ViewportRect rect;
     s32 i;
     u16 xfbHeight;
     GXRenderModeObj *rm;
@@ -3236,13 +3237,13 @@ void RenderEngine_init(void) {
 
     VIConfigure(mode);
 
-    rect[0] = 0.0f;
-    rect[1] = 0.0f;
-    rect[2] = (f32) rs->renderMode.fbWidth;
-    rect[3] = (f32) rs->renderMode.efbHeight;
-    rect[4] = 0.0f;
-    rect[5] = 1.0f;
-    SetViewportRect(rect, GX_TRUE);
+    rect.x = 0.0f;
+    rect.y = 0.0f;
+    rect.width = (f32) rs->renderMode.fbWidth;
+    rect.height = (f32) rs->renderMode.efbHeight;
+    rect.nearZ = 0.0f;
+    rect.farZ = 1.0f;
+    SetViewportRect(&rect, GX_TRUE);
 
     GXSetScissor(0, 0, rs->renderMode.fbWidth, rs->renderMode.efbHeight);
     GXGetYScaleFactor(rs->renderMode.efbHeight, rs->renderMode.xfbHeight);
@@ -3251,8 +3252,8 @@ void RenderEngine_init(void) {
     GXSetCopyFilter(rs->renderMode.aa, rs->renderMode.sample_pattern, GX_TRUE, rs->renderMode.vfilter);
 
     if (g_renderState.wideScreen) {
-        rect[3] = (f32) rs->renderMode.xfbHeight;
-        SetViewportRect(rect, GX_TRUE);
+        rect.height = (f32) rs->renderMode.xfbHeight;
+        SetViewportRect(&rect, GX_TRUE);
         GXSetDispCopyYScale(1.0f);
     }
 

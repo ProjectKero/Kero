@@ -66,6 +66,9 @@ extern const f32 lbl_8029C934; /* 4 degrees per second of pitch */
 extern const f32 lbl_8029C938; /* -10 degrees: highest pitch */
 extern const f32 lbl_8029C93C; /* 1.5f */
 extern const f32 lbl_8029C8F0; /* -0.5f */
+extern const f32 lbl_8029C8F4; /* 8.0f: the camera-target billboard's depth in camera space */
+extern const f32 lbl_8029C8F8; /* 524.0f: its corner viewport's x */
+extern const f32 lbl_8029C8FC; /* 96.0f: and its width and height */
 extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */

@@ -31,7 +31,7 @@ extern const f32 lbl_8029C904;
  * Called from `UpdateLevelState`'s draw path as part of the camera-
  * relative UI billboard rect group (`GetViewportRect`/
  * `GetChannelMtx`/`InverseAffineMtx44`/`TransformPoint`/`DrawDebugHighlightRect`/
- * `DrawShapeNodeUnculled`/`SetViewportRect`). `actorObj`, `f` and `g` are
+ * `DrawShapeNodeUnculled`/`SetViewportRect`). `actorObj` is
  * dead - never read in real retail.
  *
  * Builds a camera-relative transform: `GetChannelMtx(2, camMtx)` /
@@ -42,7 +42,7 @@ extern const f32 lbl_8029C904;
  * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `ConcatMtx44`
  * concatenates `invCam`/`invView` into the channel matrix.
  *
- * Computes a scale from `rect6` (a real `{x, y, w, h}` rect, `e` scaled
+ * Computes a scale from `rect` (a real `{x, y, w, h}` rect, `e` scaled
  * by `lbl_8029C900`) and the rounded texture-space center pixel
  * (`(w|h)*lbl_8029C8C8 + x|y`), converts the 4 screen-space rect corners
  * (`a`=left, `b`=top, `c`=right, `d`=bottom) into 4 3D points (constant
@@ -56,7 +56,7 @@ extern const f32 lbl_8029C904;
  * quad) with a fixed per-corner color gradient (red/yellow/green/cyan) -
  * a debug or selection-highlight rect, not a normal textured UI element.
  */
-void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g) {
+void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f32 c, f32 d, f32 e) {
     AlignedMtx44 camMtx;
     AlignedMtx44 viewMtx;
     AlignedMtx44 channelMtx;
@@ -82,10 +82,10 @@ void DrawDebugHighlightRect(f32 *rect6, void *actorObj, f32 a, f32 b, f32 c, f32
     InverseAffineMtx44(invView.m, viewMtx.m);
     ConcatMtx44(channelMtx.m, invCam.m, invView.m);
 
-    scaleX = (lbl_8029C900 * e) / rect6[2];
-    scaleY = (lbl_8029C900 * e) / rect6[3];
-    centerX = (s32) ((rect6[2] * lbl_8029C8C8) + rect6[0]);
-    centerY = (s32) ((rect6[3] * lbl_8029C8C8) + rect6[1]);
+    scaleX = (lbl_8029C900 * e) / rect->width;
+    scaleY = (lbl_8029C900 * e) / rect->height;
+    centerX = (s32) ((rect->width * lbl_8029C8C8) + rect->x);
+    centerY = (s32) ((rect->height * lbl_8029C8C8) + rect->y);
 
     left = scaleX * (a - (f32) centerX);
     right = scaleX * (c - (f32) centerX);
