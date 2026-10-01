@@ -5,6 +5,7 @@
 #include "game/Scene.h"
 #include "game/GameSystem.h"
 #include "game/PsVec.h"
+#include "game/FastSqrt.h"
 #include "game/GetReflectionAngle.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ResolveRelOffsetEntry.h"
@@ -1724,7 +1725,7 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 76.40% (fuzzy)
+ * @note Match: 75.91% (fuzzy)
  *
  * Level-state per-turn setup helper, sibling of game/SetupLevelStateTurn.c/
  * game/SetupAimTurnState.c (same aim/turn subsystem shape). Differs from
@@ -1945,28 +1946,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
              * class as game/SetupLevelStateTurn.c's own ActivateSceneView-adjacent
              * block (dead store, confirmed via disasm no call consumes
              * these values as arguments here either). */
-            {
-                register f32 ps_scale, ps_a, ps_b;
-                register const f32 *pScale = &lbl_8029E9F8;
-                register f32 *pF2F4 = (f32 *) ((u8 *) arg0 + 0x2F4);
-                register f32 *pPair1 = (f32 *) ((u8 *) arg0 + 0x2E8);
-                register f32 *pPair2 = (f32 *) ((u8 *) arg0 + 0x2F0);
-                register f32 *pOut1 = (f32 *) ((u8 *) arg0 + 0x330);
-                register f32 *pOut2 = (f32 *) ((u8 *) arg0 + 0x338);
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    lfs      ps_scale, 0(pScale)
-                    lfs      ps_a, 0(pF2F4)
-                    fmuls    ps_scale, ps_scale, ps_a
-                    psq_l    ps_a, 0(pPair1), 0, 0
-                    psq_l    ps_b, 0(pPair2), 1, 0
-                    ps_muls0 ps_a, ps_a, ps_scale
-                    ps_muls0 ps_b, ps_b, ps_scale
-                    psq_st   ps_a, 0(pOut1), 0, 0
-                    psq_st   ps_b, 0(pOut2), 1, 0
-                }
-#endif // clang-format on
-            }
+            ScaleVec((Vec *) ((u8 *) arg0 + 0x330), (Vec *) ((u8 *) arg0 + 0x2E8), lbl_8029E9F8 * M2C_FIELD(arg0, f32 *, 0x2F4));
 
             M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), f32 *, 0x18);
             M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(20.0f * velY, M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
@@ -2000,32 +1980,9 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                         gate = lbl_8029E9E4 * ((spC * (dist * sp8)) - (spC * (dz * spC)));
 
                         if (gate > kRoundDataField0x3CZero) {
-                            register f32 ps_dz, ps_coef, ps_num, ps_inv, ps_tmp;
-                            register const f32 *pNRCoef = &kRsqrtNRCoeffs;
-                            register f32 num = (9.81f * M2C_FIELD(arg0, f32 *, 0x310));
-                            register f32 divVal = num / gate;
-                            register f32 result;
-#ifdef __MWERKS__ // clang-format off
-                            ASM {
-                                psq_l    ps_coef, 0(pNRCoef), 0, 0
-                                ps_rsqrte ps_inv, divVal
-                                fmuls    ps_tmp, ps_inv, ps_inv
-                                ps_muls1 ps_inv, ps_inv, ps_coef
-                                fnmsubs  ps_tmp, ps_tmp, divVal, ps_coef
-                                fmuls    ps_inv, ps_tmp, ps_inv
-                                fmuls    ps_tmp, ps_inv, ps_inv
-                                ps_muls1 ps_inv, ps_inv, ps_coef
-                                fnmsubs  ps_tmp, ps_tmp, divVal, ps_coef
-                                fmuls    ps_inv, ps_tmp, ps_inv
-                                fmuls    ps_tmp, ps_inv, ps_inv
-                                ps_muls1 ps_inv, ps_inv, ps_coef
-                                fnmsubs  ps_tmp, ps_tmp, divVal, ps_coef
-                                fmuls    ps_tmp, ps_tmp, ps_inv
-                                fmuls    ps_tmp, ps_tmp, divVal
-                                fmuls    ps_dz, dist, ps_tmp
-                                fmr      result, ps_dz
-                            }
-#endif // clang-format on
+                            f32 num = (9.81f * M2C_FIELD(arg0, f32 *, 0x310));
+                            f32 result = dist * FastSqrt(num / gate);
+
                             M2C_FIELD(arg0, f32 *, 0x300) = result;
 
                             if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
