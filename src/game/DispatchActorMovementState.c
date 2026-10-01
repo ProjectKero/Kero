@@ -76,6 +76,7 @@ extern const f32 lbl_8029CB30;
 #include "game/fn_800B7328.h"
 #include "game/fn_800224DC.h"
 #include "game/ComputeNormalizedDelta.h"
+#include "game/RefreshCourseBasis.h"
 #include "game/FloatSplitUtil.h"
 #include "game/fn_8003E43C.h"
 #include "game/GetReflectionAngle.h"
@@ -147,16 +148,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             u8 *courseState = *(u8 **) ((u8 *) g_levelData + 0x298);
 
             if (!(*(u32 *) (courseState + 0x10) & 0x20000000)) {
-                s16 nodes[3] = {0, 1, 2};
-                Vec out[3];
-
-                if (fn_8012B7E4(arg0, 3, nodes, out, 0) != 0) {
-                    *(Vec *) (courseState + 0x38) = out[0];
-                    ComputeNormalizedDelta((Vec *) (courseState + 0x5c), &out[1], &out[2]);
-                    CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
-                    NormalizeVec3(courseState + 0x50);
-                    CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
-                }
+                RefreshCourseBasis((Actor *) arg0, courseState);
             }
         }
         return;
@@ -479,16 +471,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             u8 diff;
 
             if (!(*(u32 *) (courseState + 0x10) & 0x20000000)) {
-                s16 nodes[3] = {0, 1, 2};
-                Vec out[3];
-
-                if (fn_8012B7E4(arg0, 3, nodes, out, 0) != 0) {
-                    *(Vec *) (courseState + 0x38) = out[0];
-                    ComputeNormalizedDelta((Vec *) (courseState + 0x5c), &out[1], &out[2]);
-                    CrossVec((Vec *) (courseState + 0x5c), (Vec *) (self + 0x44), (Vec *) (courseState + 0x50));
-                    NormalizeVec3(courseState + 0x50);
-                    CrossVec((Vec *) (courseState + 0x50), (Vec *) (courseState + 0x5c), (Vec *) (courseState + 0x44));
-                }
+                RefreshCourseBasis((Actor *) arg0, courseState);
             }
 
             diff = *(u8 *) ((u8 *) g_levelData + 0x85F0);

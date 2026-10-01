@@ -199,6 +199,9 @@ game/SetActorReactionKindAndSwitchAnim.c:
 game/GameStates_2.c:
 	.data       start:0x80166494 end:0x80166614
 
+game/fn_800112CC.c:
+	.text       start:0x800112CC end:0x80011418
+
 game/fn_80011418.c:
 	.text       start:0x80011418 end:0x8001149C
 
