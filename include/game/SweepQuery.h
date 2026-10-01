@@ -22,12 +22,15 @@ typedef struct SweepQuery {
     f32 axes[3][3];      /* +0x34: the query frame's rows */
     Vec frameMin;        /* +0x58: the path's extent in the query frame (axes[0], axes[1], axes[2]) */
     Vec frameMax;        /* +0x64 */
-    u8 pad70[0x140 - 0x70];
+    Vec frameCorners[8]; /* +0x70: a box in the query frame, as 8 corners (NodeTouchesSweepPath) */
+    u8 padD0[0x140 - 0xD0];
     Mtx44 toLocal;       /* +0x140: world to query frame: the transpose of `axes`, moved by -origin */
-    u8 pad180[0x1C0 - 0x180];
+    Mtx44 toWorld;       /* +0x180: query frame to world */
 } SweepQuery;
 
 extern SweepQuery g_sweepQuery;
+extern const f32 kSweepFltMax;    /* FLT_MAX: seeds a minimum */
+extern const f32 kSweepNegFltMax; /* -FLT_MAX: seeds a maximum */
 
 /* Builds the query's world-to-frame matrix on first use: the transpose of its
  * axes, moved by -origin. */

@@ -9,6 +9,7 @@
 #include "game/Scene.h"
 #include "game/AlignedMtx44.h"
 #include "game/SharedConstants.h"
+#include "game/TestSphereVsOrientedBoxNode.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -48,7 +49,7 @@ static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void
 /**
  * @note Address: 0x800B5C60
  * @note Size: 0x390
- * @note Match: 80.57% (fuzzy)
+ * @note Match: 81.49% (fuzzy)
  *
  * Sphere-vs-oriented-bounding-box collision test (query point = the
  * local-space origin after transforming `b`'s 8 corners into `a`'s own
@@ -94,8 +95,7 @@ static void ComputeVtxDeltaXZ(register f32 *dst, register void *a, register void
  * residual is register-numbering/scheduling noise, not further logic
  * bugs, confirmed via a full instruction-level diff pass.
  */
-s32 TestSphereVsOrientedBoxNode(void *a, void *b) {
-    CollisionNode *a1 = (CollisionNode *) a;
+s32 TestSphereVsOrientedBoxNode(CollisionNode *a1, Vec *b) {
     ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;

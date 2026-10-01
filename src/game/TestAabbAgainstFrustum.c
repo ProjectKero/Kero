@@ -3,6 +3,8 @@
 #include "game/PlaneOutcode.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/AlignedMtx44.h"
+#include "game/CollisionNode.h"
+#include "game/TestAabbAgainstFrustum.h"
 
 
 /* 6 axis-aligned half-space planes, each {normal[3], dist}; normals are
@@ -22,10 +24,10 @@ extern CullPlane lbl_8024FDA0[6];
  * @note Size: 0xD8
  * @note Match: 100% (fuzzy)
  *
- * `a`'s own AABB (max at +0x20/+0x24/+0x28, min at +0x2c/+0x30/+0x34 -
- * confirmed by cross-referencing this function's 6 plane-distance patches
- * against lbl_8024FDA0's real fixed normal directions) defines 6 half-space
- * culling planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
+ * `a`'s own AABB (extentMin at +0x20, extentMax at +0x2c - confirmed by
+ * cross-referencing this function's 6 plane-distance patches against
+ * lbl_8024FDA0's real fixed normal directions) defines 6 half-space culling
+ * planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
  * transforms 8 points read from `b` through it via TransformPoints, then
  * tests each transformed point against all 6 planes
  * (ComputePointPlaneOutcode) and AND-reduces the per-point "outside" bitmasks
@@ -37,7 +39,7 @@ extern CullPlane lbl_8024FDA0[6];
  * already-built 8-corner point array (0x60 bytes) like BuildAabbCorners
  * produces.
  */
-s32 TestAabbAgainstFrustum(u8 *a, void *b) {
+s32 TestAabbAgainstFrustum(CollisionNode *a, Vec *b) {
     AlignedMtx44 mtx;
     f32 pts[8][3];
     s32 i;
@@ -46,12 +48,12 @@ s32 TestAabbAgainstFrustum(u8 *a, void *b) {
     BuildNodeWorldToLocalMtx(mtx.m, a);
     TransformPoints(mtx.m, pts, b, 8);
 
-    lbl_8024FDA0[0].dist = -*(f32 *) (a + 0x20);
-    lbl_8024FDA0[1].dist = *(f32 *) (a + 0x34);
-    lbl_8024FDA0[2].dist = *(f32 *) (a + 0x2c);
-    lbl_8024FDA0[3].dist = -*(f32 *) (a + 0x28);
-    lbl_8024FDA0[4].dist = *(f32 *) (a + 0x30);
-    lbl_8024FDA0[5].dist = -*(f32 *) (a + 0x24);
+    lbl_8024FDA0[0].dist = -a->extentMin.x;
+    lbl_8024FDA0[1].dist = a->extentMax.z;
+    lbl_8024FDA0[2].dist = a->extentMax.x;
+    lbl_8024FDA0[3].dist = -a->extentMin.z;
+    lbl_8024FDA0[4].dist = a->extentMax.y;
+    lbl_8024FDA0[5].dist = -a->extentMin.y;
 
     mask = 0x3f;
     for (i = 0; i < 8; i++) {

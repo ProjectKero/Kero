@@ -659,6 +659,9 @@ game/SegmentHitsPolygon.c:
 game/CollectSweepPathNodes.c:
 	.text       start:0x80040644 end:0x80040A14
 
+game/NodeTouchesSweepPath.c:
+	.text       start:0x80040A14 end:0x80040FEC
+
 game/SimulateProjectileLanding.c:
 	.text       start:0x80040FEC end:0x80041610
 

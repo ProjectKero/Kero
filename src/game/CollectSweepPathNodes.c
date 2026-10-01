@@ -5,7 +5,7 @@
 #include "game/SharedConstants.h"
 #include "game/SweepQuery.h"
 #include "game/UnitAxes.h"
-#include "game/fn_80040A14.h"
+#include "game/NodeTouchesSweepPath.h"
 #include "game/fn_800B60C8.h"
 
 /**
@@ -20,7 +20,7 @@
  * axes[2], and across and up from the first point), and the box and origin
  * the first point, grown to hold every other. A path with no horizontal
  * length is left alone. fn_800B60C8 then finds the nodes in the box; each one
- * that fn_80040A14 says the path touches is moved onto `sweep->touchedNodes`
+ * that NodeTouchesSweepPath says the path touches is moved onto `sweep->touchedNodes`
  * and marked.
  *
  * NonMatching: register numbering (retail's loop and frame setup use r4/r7
@@ -94,7 +94,7 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
         count -= first;
         node = g_sweepQuery.hits;
         while (node != NULL) {
-            if (fn_80040A14(&g_sweepQuery, node, start, count)) {
+            if (NodeTouchesSweepPath(&g_sweepQuery, node, start, count)) {
                 CollisionNode *next = node->resultNext;
 
                 node->resultNext = sweep->touchedNodes;

@@ -3,6 +3,7 @@
 #include "game/CollisionNode.h"
 #include "game/TransformPoint.h"
 #include "game/Scene.h"
+#include "game/TestPointWithinScaledRadiusOfAabb.h"
 
 
 /**
@@ -37,9 +38,8 @@
  * CollisionNode struct conversion - same pattern held, best score 1855
  * vs base 2140, still no zero-score/safe candidate found.
  */
-s32 TestPointWithinScaledRadiusOfAabb(void *a, void *b, void *c) {
-    CollisionNode *a1 = (CollisionNode *) a;
-    f32 *box = (f32 *) b;
+s32 TestPointWithinScaledRadiusOfAabb(CollisionNode *a1, Vec *b, Mtx44 c) {
+    f32 *box = &b->x;
     ShapeTable *table = g_scene->shapeTable;
     u16 idx = a1->shapeIndex;
     ShapeRecord *shape = table->entries[idx].shape;
