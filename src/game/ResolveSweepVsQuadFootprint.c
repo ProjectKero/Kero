@@ -20,7 +20,7 @@ extern const f32 lbl_8029ED70; /* Y-band padding constant, unconfirmed real valu
 /**
  * @note Address: 0x800B4D38
  * @note Size: 0x314
- * @note Match: 35.83% (fuzzy)
+ * @note Match: 86.10% (fuzzy)
  *
  * Sweep-vs-quad-footprint collision resolve, the 3rd of the shape tests
  * game/ResolveActorSweepCollision.c's driver dispatches into (siblings:
@@ -112,6 +112,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
         f32 edgeZ = next[2] - cur[2];
         f32 refOffX, refOffZ;
         f32 posOffX, posOffZ;
+        f32 dX, dZ;
         f32 edgeLenSq;
         f32 proj;
 
@@ -137,22 +138,10 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
         edgeLenSq = edgeX * edgeX + edgeZ * edgeZ;
         proj = edgeX * posOffX + edgeZ * posOffZ;
 
-        if (!(proj < kSegmentIntersectZero) && !(proj > edgeLenSq)) {
-            /* interior: closest feature is the edge's own line, use its unit normal */
-            f32 invLen = FastInvSqrt(edgeLenSq);
-            f32 nX = -edgeZ * invLen;
-            f32 nZ = edgeX * invLen;
-            f32 dist = nX * posOffX + nZ * posOffZ;
-
-            if (dist < radius) {
-                f32 projRef = nX * refOffX + nZ * refOffZ;
-
-                *outT = (projRef - radius) / (projRef - dist);
-                *(f32 *) (p + 0) += nX * (radius - dist);
-                *(f32 *) (p + 8) += nZ * (radius - dist);
-                return 1;
-            }
-        } else {
+        dX = posOffX;
+        dZ = posOffZ;
+        if (proj < kSegmentIntersectZero ||
+            (proj > edgeLenSq && (dX = *(f32 *) (p + 0) - next[0], dZ = *(f32 *) (p + 8) - next[2], 1))) {
             /* before-start (proj<0, corner=cur) or past-end (proj>edgeLenSq,
              * corner=next): the push direction/magnitude is corner-relative
              * (scaled by 1/|d| against the corner, radius*invDist minus the
@@ -177,10 +166,6 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
              * past-end case (corner=next) - in the before-start case
              * (corner=cur) the corner-relative refOff coincidentally equaled
              * the real cur-relative one, masking half the bug there. */
-            f32 cX = (proj > edgeLenSq) ? next[0] : cur[0];
-            f32 cZ = (proj > edgeLenSq) ? next[2] : cur[2];
-            f32 dX = *(f32 *) (p + 0) - cX;
-            f32 dZ = *(f32 *) (p + 8) - cZ;
             f32 distSq = dX * dX + dZ * dZ;
 
             if (distSq < radiusSq) {
@@ -195,6 +180,21 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
                 *outT = (projRef - radius) / (projRef - dist);
                 *(f32 *) (p + 0) += dX * pushScale;
                 *(f32 *) (p + 8) += dZ * pushScale;
+                return 1;
+            }
+        } else {
+            /* interior: closest feature is the edge's own line, use its unit normal */
+            f32 invLen = FastInvSqrt(edgeLenSq);
+            f32 nX = -edgeZ * invLen;
+            f32 nZ = edgeX * invLen;
+            f32 dist = nX * posOffX + nZ * posOffZ;
+
+            if (dist < radius) {
+                f32 projRef = nX * refOffX + nZ * refOffZ;
+
+                *outT = (projRef - radius) / (projRef - dist);
+                *(f32 *) (p + 0) += nX * (radius - dist);
+                *(f32 *) (p + 8) += nZ * (radius - dist);
                 return 1;
             }
         }
