@@ -27,7 +27,7 @@
  */
 void DrawCameraTargetBillboard(void *ctx_, Scene *scene) {
     u8 *ctx = (u8 *) ctx_;
-    Actor *target = g_renderSlotHandleTable[7];
+    Actor *target = g_actorTable[7];
 
     if (target != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
         ViewportRect savedViewport;

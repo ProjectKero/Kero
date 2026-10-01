@@ -106,7 +106,7 @@ typedef struct Actor {
             u8 unk1B_lo : 6;    /* 0x1B low six bits - cleared on a copy (fn_8004E184) */
         };
         struct {
-            u16 renderSlot : 10; /* 0x1A - 1-based g_renderSlotHandleTable slot (LoadPoolNodeTree) */
+            u16 renderSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */
             u16 drawKind : 6;    /* selects the node's draw callbacks (DrawModelNodes, DrawDepthSortedDraws) */
         };
     };

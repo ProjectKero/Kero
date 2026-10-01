@@ -64,7 +64,7 @@ void FinishChampionLevelLoad(void *ctx_) {
         *(f32 *) (ctx + 0x2F4) = lbl_8029C90C * MTRandomFloat();
     }
 
-    slot = g_renderSlotHandleTable[7];
+    slot = g_actorTable[7];
     if (slot != NULL) {
         slot->flags |= 0x20000000 | 0x40;
         *(f32 *) ((u8 *) slot + 0x44) = rotation[0][0];

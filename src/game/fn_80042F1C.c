@@ -32,7 +32,7 @@ Actor *fn_80042F1C(Actor *owner, s32 *handles) {
     Actor *actor = fn_8004A3CC(2, ownerRef, ownerRef, lbl_8029D354);
     u8 *extra;
 
-    table = g_renderSlotHandleTable - 1;
+    table = g_actorTable - 1;
     extra = (u8 *) actor->extraData;
     *(s16 *) (extra + 0x30) = GetSceneTextureId(table[handles[0]]->param2);
     *(s16 *) (extra + 0x32) = GetSceneTextureId(table[handles[1]]->param2);

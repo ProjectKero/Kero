@@ -55,7 +55,7 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
  *    `AppendTextureCacheEntryIndex`, storing the new slot's index into
  *    `ctx+0x3e0`.
  * 4) 20 "stocked item" records at `ctx+0x342c`, stride 0x338: for
- *    each `i`, if `g_renderSlotHandleTable[0x12b + i]` (a render-slot
+ *    each `i`, if `g_actorTable[0x12b + i]` (a render-slot
  *    handle) is non-NULL, converts its own +0x44 Mtx33 to a Mtx44
  *    (`Mtx33ToMtx44Alt`), scales it (`fn_80140174`), converts back to
  *    a Mtx33 into the record's own +0x308 field, copies its own
@@ -148,7 +148,7 @@ void fn_8006E440(void *node, s32 mode) {
 
     for (i = 0; i < 20; i++) {
         u8 *rec = ctx + 0x342c + i * 0x338;
-        Actor *handle = g_renderSlotHandleTable[0x12b + i];
+        Actor *handle = g_actorTable[0x12b + i];
         GlyphCell *cellsA = (GlyphCell *) (rec + 0x8);
         GlyphCell *cellsB = (GlyphCell *) (rec + 0x188);
 

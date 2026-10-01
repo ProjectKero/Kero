@@ -15,7 +15,7 @@ extern const f32 kHalfPi2;
  * Initializes lbl_80263AF0: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
  * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as
  * scale/unk30. Called by OpForwardFiveLookupsTwoFloats1 with five
- * g_renderSlotHandleTable entries.
+ * g_actorTable entries.
  */
 void fn_8004EA90(Actor *a, Actor *b, Actor *c, Actor *d, Actor *e, f32 f, f32 g) {
     lbl_80263AF0.unk00[3] = kOnePointTwo;

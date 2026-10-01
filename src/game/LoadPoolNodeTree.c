@@ -21,7 +21,7 @@
  * shape index (the course's shapes are appended after the ones already in
  * the scene's shape table). A node whose basis is not the identity is
  * marked rotated, one with a non-unit scale is marked scaled, and one with
- * a render slot is published in g_renderSlotHandleTable.
+ * a render slot is published in g_actorTable.
  */
 Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNodeInitRecord *records, u32 size, u32 shapeIndexBias) {
     PoolNodeInitRecord *rec;
@@ -110,7 +110,7 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         if (renderSlot > 0) {
             node->renderSlot = renderSlot;
             if (renderSlot <= 640) {
-                g_renderSlotHandleTable[renderSlot - 1] = (Actor *) node;
+                g_actorTable[renderSlot - 1] = (Actor *) node;
             }
         }
 

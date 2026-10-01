@@ -53,7 +53,7 @@ void fn_80062008(Actor *node, void *item) {
     if (extra[0x1E] != 1) {
         fn_80061DAC(node, item);
         if (node->flags & 0x80000) {
-            slot = g_renderSlotHandleTable[47];
+            slot = g_actorTable[47];
             if (slot != NULL && (*(u32 *) (extra + 0x14) & 1)) {
                 shape = g_scene->shapeTable->entries[slot->shapeIndex].shape;
                 GetTextureCacheSlot(g_renderState.texBindingCache, shape->firstPrimitive.textureId);

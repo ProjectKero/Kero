@@ -157,16 +157,16 @@ extern f32 lbl_8016900C[]; /* real array shape/size unconfirmed */
  * rather than mismatching the shared header. */
 
 
-/* g_renderSlotHandleTable (the .bss render-slot-handle array, 640 s32
+/* g_actorTable (the .bss render-slot-handle array, 640 s32
  * entries, 0xA00 bytes, the SAME array ActorEventHandlerCluster_*.c/
  * game/ShopMenuGrid.c already established) has a genuine cross-TU type
  * disagreement between this file's 2 real TUs: UpdateLevelState's own real
  * TU views it as `s32[]` (RECONCILED 2026-09-04: direct disasm at its own
- * real call site, 0x8000cba4: `lis r3,g_renderSlotHandleTable@ha; addi
- * r3,r3,g_renderSlotHandleTable@l; lwz r25,0x1c(r3)`, confirms a plain word
+ * real call site, 0x8000cba4: `lis r3,g_actorTable@ha; addi
+ * r3,r3,g_actorTable@l; lwz r25,0x1c(r3)`, confirms a plain word
  * load at a fixed +0x1C byte offset from the array base, no different from
- * ShopMenuGrid.c's own `g_renderSlotHandleTable[itemId+10]` pattern - since
- * 0x1C/4 = 7, this is just `g_renderSlotHandleTable[7]`'s bit pattern read
+ * ShopMenuGrid.c's own `g_actorTable[itemId+10]` pattern - since
+ * 0x1C/4 = 7, this is just `g_actorTable[7]`'s bit pattern read
  * back as a cached pointer), while SetupLevelStateTurn's own real TU views
  * it as a raw `void *` base with a +0x18/+0x14 byte offset read instead.
  * MWCC hard-errors on a block-scope extern that redeclares a visible
@@ -396,7 +396,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
 
         {
             /* Real cross-TU type mismatch (see this file's own top comment
-             * on g_renderSlotHandleTable): this function's own retail TU
+             * on g_actorTable): this function's own retail TU
              * views the global as a raw void* base with a byte offset
              * read, not the s32[] array UpdateLevelState/ExitLevelState
              * use - kept function-local rather than mismatching them. */
@@ -414,8 +414,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             M2C_FIELD(anim->extraData, void **, 0x118) = (u8 *) rec + 0x40;
 
             var_r5_2 = M2C_FIELD(arg0, u8 *, 0x803);
-            if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
-                void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
+            if (M2C_FIELD(g_actorTable, void **, 0x18) != NULL) {
+                void *entry = M2C_FIELD(g_actorTable, void **, 0x18);
                 ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) entry)->param2].shape;
                 s32 slot5 = var_r5_2;
 
@@ -701,7 +701,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  * SAME already-landed Mtx44 affine-invert from `game/AxisAngleToMtx44.c`
  * - `GetChannelMtx` writes a camera Mtx44 (not a 6-float rect, see the
  * call site's own comment below), which this inverts before the result
- * feeds `TransformPoint`. `g_renderSlotHandleTable[7]` is read here and reinterpreted
+ * feeds `TransformPoint`. `g_actorTable[7]` is read here and reinterpreted
  * as a cached pointer (RECONCILED 2026-09-04: same `s32[]` render-slot-handle
  * array every other real caller treats it as, confirmed via direct disasm
  * at this call site - see the extern's own comment above).
@@ -753,7 +753,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
  */
 void UpdateLevelState(s32 elapsedFrames) {
     /* Real cross-TU type mismatch (see this file's own top comment on
-     * g_renderSlotHandleTable): this function's own retail TU views the
+     * g_actorTable): this function's own retail TU views the
      * global as s32[], the same array ActorEventHandlerCluster_*.c/
      * game/ShopMenuGrid.c already established - kept function-local rather
      * than mismatching SetupLevelStateTurn's own void* view above. */
@@ -1013,7 +1013,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             {
-                void *cameraTarget = g_renderSlotHandleTable[7];
+                void *cameraTarget = g_actorTable[7];
 
                 if (cameraTarget != NULL && *(f32 *) (ctx + 0x2F4) >= lbl_8029C8C4) {
                     /* savedViewport/billboardViewport are real 6-float rects

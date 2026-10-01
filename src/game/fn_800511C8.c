@@ -13,7 +13,7 @@
  * A 4-target variant of the already-landed game/InitTargetLockState.c's own
  * single-target `GetSceneTextureId(target->0x14)` pattern: for each of
  * 4 render-slot indices in `renderSlotIndices[]` (1-based indices into
- * `g_renderSlotHandleTable`), computes
+ * `g_actorTable`), computes
  * `GetSceneTextureId(target->0x14)` and stores the result into
  * `ctx->0x74`'s own +0x2C/+0x2E/+0x30/+0x32 s16 fields. Then sets that same
  * sub-object's own +0x24 field to `arg1` (a real pointer, not a scalar - it's
@@ -31,7 +31,7 @@ void fn_800511C8(void *ctx, void *arg1, s32 *renderSlotIndices) {
     void *found;
 
     for (; i < 4; i++, idx++) {
-        Actor *target = g_renderSlotHandleTable[*idx - 1];
+        Actor *target = g_actorTable[*idx - 1];
         *(s16 *) (base + 0x10 + i * 2) = GetSceneTextureId(target->param2);
     }
 

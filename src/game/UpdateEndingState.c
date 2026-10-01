@@ -50,7 +50,7 @@ void UpdateEndingState(s32 elapsedFrames) {
         SetTextRenderState();
 
         {
-            u8 *entry = *(u8 **) &g_renderSlotHandleTable[4];
+            u8 *entry = *(u8 **) &g_actorTable[4];
             ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
             TexturedRect *rect;
             s16 *size;
@@ -73,7 +73,7 @@ void UpdateEndingState(s32 elapsedFrames) {
         }
 
         if (!(blob->bannerAlpha < 0.003921569f)) {
-            u8 *entry = *(u8 **) &g_renderSlotHandleTable[4];
+            u8 *entry = *(u8 **) &g_actorTable[4];
             ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
             s16 *size = (s16 *) ((blob->variant == 0) ? (lbl_80172D20 + 0x17c + 0x38) : (lbl_80172D20 + 0x2d8 + 0x44));
             s32 half = size[1] >> 1;
@@ -86,7 +86,7 @@ void UpdateEndingState(s32 elapsedFrames) {
         }
 
         if (!(blob->overlayAlpha < 0.003921569f)) {
-            u8 *entry = *(u8 **) &g_renderSlotHandleTable[5];
+            u8 *entry = *(u8 **) &g_actorTable[5];
             ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
 
             EnableBlendingB();

@@ -417,14 +417,14 @@ void InitCharacterSelectState(void) {
     }
     state->dvdAssetEntry = asset;
 
-    /* Real shape of scene->+0xC and g_renderSlotHandleTable[0]/[2]'s own
+    /* Real shape of scene->+0xC and g_actorTable[0]/[2]'s own
      * pointed-to records NOT independently confirmed - raw offset casts
      * flagged honestly rather than guessed field names (same precedent as
      * game/LevelStateUpdateAttractMode.c's own analogous slotRec block). */
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 0;
     {
-        Actor *slot0 = g_renderSlotHandleTable[0];
-        Actor *slot2 = g_renderSlotHandleTable[2];
+        Actor *slot0 = g_actorTable[0];
+        Actor *slot2 = g_actorTable[2];
         *(s32 *) (slot0 + 0x10) |= (s32) (0x20000000 | 0x40);
         *(f32 *) (slot2 + 0x44) = -1.0f;
         *(f32 *) (slot2 + 0x48) = 0.0f;

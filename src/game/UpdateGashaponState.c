@@ -47,7 +47,7 @@ extern void fn_80072974(void *state);
  *
  * The draw itself: resets/binds text render state, paints a solid
  * fullscreen overlay quad, rebinds the active player's own render-slot
- * portrait texture (g_renderSlotHandleTable[4], the SAME slot/idiom game/
+ * portrait texture (g_actorTable[4], the SAME slot/idiom game/
  * DrawHolePreviewModeSelector.c's own `EnableBlendingB`/`BindTextTexture`
  * pair uses) and a 10-row x 6-column scrolling tiled background (60
  * quads from a single source tile, lbl_8016C688[0x12], offset by a
@@ -128,7 +128,7 @@ void UpdateGashaponState(s32 arg) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
 
         {
-            Actor *slot = g_renderSlotHandleTable[4];
+            Actor *slot = g_actorTable[4];
 
             shape = g_scene->shapeTable->entries[slot->param2].shape;
         }

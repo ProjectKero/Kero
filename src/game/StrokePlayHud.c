@@ -19,7 +19,7 @@ static void DrawStrokePlayGlyphQuad(FontAtlasContext *atlas, GlyphQuadCursor *cu
 /* The texture of the HUD shape in render slot 0x126, which every piece of
  * the Stroke Play HUD is drawn from. */
 static inline s32 GetStrokePlayHudTextureId(void) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[(g_renderSlotHandleTable[0x126])->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[0x126])->param2].shape;
 
     return shape->firstPrimitive.textureId;
 }

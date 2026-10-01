@@ -365,7 +365,7 @@ typedef enum GameStateIndex {
                                        *    description (given before being told these numbers) of the watermark
                                        *    sitting "on the left side of the screen near the bottom" exactly. The
                                        *    quad's own bound texture (`BindTextTexture` off a fixed render-slot
-                                       *    handle, `g_renderSlotHandleTable[0x256]`) is DVD asset data, so the literal
+                                       *    handle, `g_actorTable[0x256]`) is DVD asset data, so the literal
                                        *    "DEMO" text itself can't be verified pixel-for-pixel by static
                                        *    analysis alone, but the draw mechanism/position/pulse-formula match is
                                        *    conclusive enough to treat this as closed. Checked the actual retail

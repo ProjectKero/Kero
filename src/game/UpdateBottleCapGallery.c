@@ -121,7 +121,7 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     `RsqrtNewtonRaphson3` above), builds a small orientation matrix
  *     from it (`Mtx44Identity`/ConcatMtx44/fn_80140174/`Mtx44ToMtx33`),
  *     and applies it to both the slot's own actor (if spawned, `slot->0`)
- *     and a fixed "spotlight" actor (`g_renderSlotHandleTable[0x13]`) via
+ *     and a fixed "spotlight" actor (`g_actorTable[0x13]`) via
  *     DrawShapeNode - reads as "tilt the hovered/nearby icons and a
  *     spotlight to face the camera". Real semantic meaning of
  *     ConcatMtx44/fn_80140174/DrawShapeNode themselves is NOT independently
@@ -228,7 +228,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                 }
 
                 {
-                    void *spotlightActor = M2C_FIELD(g_renderSlotHandleTable, void **, 0x4C);
+                    void *spotlightActor = M2C_FIELD(g_actorTable, void **, 0x4C);
 
                     M2C_FIELD(spotlightActor, f32 *, 0x38) = slotX;
                     M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
@@ -250,7 +250,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         u16 count;
         void *item;
 
-        countHolder = g_renderSlotHandleTable[5];
+        countHolder = g_actorTable[5];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_scene->shapeTable + count * 8;
         EnableBlendingB();
@@ -258,7 +258,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         SetTevPresetA(1);
         DrawColoredQuadOffset(&base[0x67], 1, cursorColor, 0x1E0, 0x120);
 
-        countHolder = g_renderSlotHandleTable[6];
+        countHolder = g_actorTable[6];
         count = M2C_FIELD(countHolder, u16 *, 0x14);
         item = (u8 *) g_scene->shapeTable + count * 8;
         EnableBlendingB();

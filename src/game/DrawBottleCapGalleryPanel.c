@@ -43,9 +43,9 @@ extern const f32 lbl_8029E794; /* 255.0f */
 
 /*
  * Binds the texture of the message-channel render-slot handle
- * `g_renderSlotHandleTable[slotIdx]` (a "count" index into `g_scene`'s own
+ * `g_actorTable[slotIdx]` (a "count" index into `g_scene`'s own
  * +0x4C array of 8-byte records, whose own +0x8 field is the textured
- * object bound below) - the SAME `g_renderSlotHandleTable[N]->0x14`-count-indexed
+ * object bound below) - the SAME `g_actorTable[N]->0x14`-count-indexed
  * `g_scene->0x4C` lookup game/ShopGridBadgeDraw.c's own
  * DrawShopGridBadges already confirmed real. Factored into a helper
  * purely for readability (this exact 6-instruction sequence repeats 5
@@ -53,7 +53,7 @@ extern const f32 lbl_8029E794; /* 255.0f */
  * expected to be codegen-neutral with retail's inlined copies.
  */
 static void BindMessageChannelTexture(s32 slotIdx) {
-    ShapeRecord *shape = g_scene->shapeTable->entries[(g_renderSlotHandleTable[slotIdx])->param2].shape;
+    ShapeRecord *shape = g_scene->shapeTable->entries[(g_actorTable[slotIdx])->param2].shape;
 
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);

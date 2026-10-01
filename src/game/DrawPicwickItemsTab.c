@@ -38,7 +38,7 @@ void DrawPicwickItemsTab(void *state_) {
     u16 *pos;
 
     {
-        Actor *slot = g_renderSlotHandleTable[5];
+        Actor *slot = g_actorTable[5];
         ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
         u8 alpha = (u8) (s32) (kFrogGlowAlphaScale255 * *(f32 *) (state + 0x24));
 

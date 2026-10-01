@@ -26,7 +26,7 @@
  * shopPrompt otherwise).
  */
 void DrawPicwickSelectionWindow(void *state) {
-    Actor *slot = g_renderSlotHandleTable[6];
+    Actor *slot = g_actorTable[6];
     ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
     EnableBlendingB();

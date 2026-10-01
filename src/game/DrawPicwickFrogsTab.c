@@ -75,7 +75,7 @@ extern const f32 kFrogGlowHalfWidth28;   /* 28.0f - per-frog owned-glow quad hal
  *  1. Two translucent white backdrop quads (`g_picwickTabRects+0x40`/`+0x270`,
  *     alpha from `state+0x1C`), each preceded by the same
  *     "BindSlotMessageTexture"-style idiom already established in
- *     game/DrawVsSetupWizard.c: resolve `g_renderSlotHandleTable[5]`/`[4]`'s own
+ *     game/DrawVsSetupWizard.c: resolve `g_actorTable[5]`/`[4]`'s own
  *     render-slot handle to a message-texture id via
  *     `g_scene->unk4c`'s 8-byte-stride table, then
  *     `EnableBlendingB`/`BindTextTexture`/`SetTevPresetA`.
@@ -139,7 +139,7 @@ void DrawPicwickFrogsTab(void *state) {
     u8 frogId;
 
     {
-        Actor *slot = g_renderSlotHandleTable[5];
+        Actor *slot = g_actorTable[5];
         u16 idx = slot->param2;
         ShapeTable *table = g_scene->shapeTable;
         ShapeRecord *shape = table->entries[idx].shape;
@@ -156,7 +156,7 @@ void DrawPicwickFrogsTab(void *state) {
     }
 
     {
-        Actor *slot = g_renderSlotHandleTable[4];
+        Actor *slot = g_actorTable[4];
         u16 idx = slot->param2;
         ShapeTable *table = g_scene->shapeTable;
         ShapeRecord *shape = table->entries[idx].shape;

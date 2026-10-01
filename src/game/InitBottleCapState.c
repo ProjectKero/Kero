@@ -58,7 +58,7 @@
  * +5 byte + counts it in a running "how many unlocked" total (stored
  * to the state's own +0x1B byte after the loop) if set. Unconditionally
  * (whether unlocked or not) for every slot: copies a per-cap render-
- * model handle from `g_renderSlotHandleTable[199+i]` into the slot's own +0, sets
+ * model handle from `g_actorTable[199+i]` into the slot's own +0, sets
  * 3 fixed per-slot floats (+8/+0xC/+0x10), expands that render model's
  * own +0x44 Mtx33 into the slot's own +0x60 Mtx44 (Mtx33ToMtx44Alt),
  * and (if the render model handle is non-NULL) ORs 2 fixed bits into
@@ -110,7 +110,7 @@ void InitBottleCapState(void) {
                 unlockedCount += 1;
             }
 
-            model = g_renderSlotHandleTable[199 + i];
+            model = g_actorTable[199 + i];
             slot->model = model;
             slot->x = kBottleCapEntryOffsetX;
             slot->y = kBottleCapEntryOffsetY;

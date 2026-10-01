@@ -24,7 +24,7 @@
  *
  * Loads the course data at `path` into `scene` (called by fn_800AD458).
  * Frees the tables of a previously loaded course, clears
- * g_renderSlotHandleTable, loads the blob (LoadDvdAssetEntry) and copies
+ * g_actorTable, loads the blob (LoadDvdAssetEntry) and copies
  * its header into g_resolvedCourseHandle. The header describes the blob's
  * sections, parsed in order:
  * - the pool node records, built into scene->poolNodeListHead
@@ -65,7 +65,7 @@ s32 ResolveCourseHandle(Scene *scene, char **path) {
         scene->field0x6C = NULL;
     }
 
-    memset(g_renderSlotHandleTable, 0, 0xA00);
+    memset(g_actorTable, 0, 0xA00);
 
     raw = LoadDvdAssetEntry(path, &rawSize);
 

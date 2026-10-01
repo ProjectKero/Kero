@@ -53,7 +53,7 @@ s32 fn_80008A8C(void *ctx_, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
         ActivateSceneView(scene, 1);
 
-        if (*(void **) &g_renderSlotHandleTable[6] != NULL) {
+        if (*(void **) &g_actorTable[6] != NULL) {
             u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
             void *childA = *(void **) (rec + 4);
             void *childB = *(void **) (rec + 0x14);

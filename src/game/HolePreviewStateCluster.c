@@ -109,7 +109,7 @@ void UpdateHolePreviewState(s32 elapsedFrames) {
                 /* The active player's portrait: render slot 7, the camera
                  * target slot Champion mode and
                  * game/LevelStateUpdateAttractMode.c also use. */
-                Actor *slot = g_renderSlotHandleTable[7];
+                Actor *slot = g_actorTable[7];
 
                 shape = g_scene->shapeTable->entries[slot->param2].shape;
 
@@ -448,7 +448,7 @@ void UpdateHolePreviewLogic(HolePreviewState *state, s32 catchUpFrames) {
  * frame updates aren't suspended.
  *
  * Draws (in order): the active player's own render-slot portrait texture
- * (same g_renderSlotHandleTable render-slot-handle array UpdateHolePreviewState's
+ * (same g_actorTable render-slot-handle array UpdateHolePreviewState's
  * own aerial-map block uses, but slot index 4 here rather than that
  * block's slot 7). Then a
  * 9-row x 6-column scrolling tiled background (the SAME single source
@@ -482,7 +482,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
     Actor *slot;
     s32 row;
 
-    slot = g_renderSlotHandleTable[4];
+    slot = g_actorTable[4];
     shape = g_scene->shapeTable->entries[slot->param2].shape;
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);

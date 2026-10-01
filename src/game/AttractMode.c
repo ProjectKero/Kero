@@ -335,7 +335,7 @@ s32 TryClaimFlaggedSlot2(void *ctx) {
  *  - State 0 (first entry): sets 2 flag bits on `ctx->4`
  *    (`0x10000000`/`0x800`), grabs a fresh render slot
  *    (`ActivateSceneView(scene, 1)`) and, if a fixed shared target slot
- *    (`g_renderSlotHandleTable[6]`) is populated, releases the active player's own
+ *    (`g_actorTable[6]`) is populated, releases the active player's own
  *    "held" child actors' render-state bits (`0x20000000`/`0x40` OR'd
  *    onto each non-NULL child at `rec->4`/`8`/`0xC`/`0x10`, same 4-child
  *    pattern this cluster's own claim/aim blocks already use elsewhere)
@@ -363,7 +363,7 @@ s32 TryClaimFlaggedSlot2(void *ctx) {
  * not an m2c guess.
  *
  * Confirmed via m2c + full ground-truth disasm cross-check: fixed the
- * switch-default logic bug above, `g_renderSlotHandleTable`'s real array-index
+ * switch-default logic bug above, `g_actorTable`'s real array-index
  * access (`[6]`, not a struct `+0x18` field - matches this project's
  * already-established 640-entry `s32[]` type for this same global), and
  * hand-transcribed the 1 real paired-single block m2c couldn't decode.
@@ -393,7 +393,7 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
         *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
         CopySceneSlotView(scene, 1, 0);
         obj = ActivateSceneView(scene, 1);
-        target = g_renderSlotHandleTable[6];
+        target = g_actorTable[6];
 
         if (target != NULL) {
             u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
@@ -593,10 +593,10 @@ void PickAttractModeKinds(void) {
         } while (level[0x2CE] == level[0x2CF]);
     }
 
-    (g_renderSlotHandleTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
+    (g_actorTable[3 + level[0x2CF]])->flags |= 0x20000000 | 0x40;
     for (i = 0; i < 3; i++) {
         if (level[0x2CF] != i) {
-            (g_renderSlotHandleTable[i])->flags |= 0x20000000 | 0x40;
+            (g_actorTable[i])->flags |= 0x20000000 | 0x40;
         }
     }
 }
@@ -1871,8 +1871,8 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
 
             {
                 u8 slot8 = M2C_FIELD(arg0, u8 *, 0x803);
-                if (M2C_FIELD(g_renderSlotHandleTable, void **, 0x18) != NULL) {
-                    void *entry = M2C_FIELD(g_renderSlotHandleTable, void **, 0x18);
+                if (M2C_FIELD(g_actorTable, void **, 0x18) != NULL) {
+                    void *entry = M2C_FIELD(g_actorTable, void **, 0x18);
                     ShapeRecord *shape = M2C_FIELD((u8 *) ((Scene *) scene)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), ShapeRecord **, 8);
                     s32 slot5 = slot8;
                     ShapePrimitive *prim = &shape->firstPrimitive;
@@ -2094,7 +2094,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * actual on-screen CAPTION text is not composed there either: its own
  * `fn_80006AA4` callee just re-points the live caption Actor at one of 14
  * pre-existing, pre-composed per-outcome caption Actors
- * (`g_renderSlotHandleTable[code+0x12A]`) - the literal caption strings could not be
+ * (`g_actorTable[code+0x12A]`) - the literal caption strings could not be
  * recovered from static analysis alone (see fn_80006AA4.c's own comment
  * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
  * throw to land then picks the next per-kind table via the shared
@@ -2205,7 +2205,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * (`DrawCameraTargetBillboard`/`fn_80007B88`, both real confirmed `(ctx, scene)`
  * shape) and a conditional quad draw (binds a texture via
  * `EnableBlendingB`/`BindTextTexture` off a render-slot handle read from
- * `g_renderSlotHandleTable[0x256]` - the SAME 640-entry render-slot-handle array
+ * `g_actorTable[0x256]` - the SAME 640-entry render-slot-handle array
  * Champion's own code and game/ShopMenuGrid.c already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
  * then draws a screen-space quad at corners derived from
@@ -2477,7 +2477,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
          * the dereferenced form, since it's unconfirmed whether this is a
          * genuine retail quirk or a latent pre-existing bug - flagged
          * honestly for a future pass rather than silently changed. */
-        Actor *slotRec = g_renderSlotHandleTable[0x958 / 4];
+        Actor *slotRec = g_actorTable[0x958 / 4];
 
         if (slotRec != NULL) {
             ShapeRecord *shape = g_scene->shapeTable->entries[((Actor *) slotRec)->param2].shape;
@@ -2834,7 +2834,7 @@ void InitLevelStateAttractMode(void) {
                 u16 v = *(u16 *) ((u8 *) obj + 0x1A);
                 *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
                 if (field2 <= 0x280) {
-                    g_renderSlotHandleTable[(field2 * 4 & 0x3FFFC) / 4] = obj;
+                    g_actorTable[(field2 * 4 & 0x3FFFC) / 4] = obj;
                 }
             }
 

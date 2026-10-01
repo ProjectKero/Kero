@@ -36,7 +36,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 75 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * g_renderSlotHandleTable[stack[-3]-1] (a render slot handle, see
+ * g_actorTable[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c)
  * and stack[-2]/stack[-1] (as floats) to InitActorCollisionShapeAndLevelExitCallback - whose real
  * (actor, f32, f32) signature is independently confirmed via
@@ -46,7 +46,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    InitActorCollisionShapeAndLevelExitCallback(g_renderSlotHandleTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
+    InitActorCollisionShapeAndLevelExitCallback(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -74,7 +74,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 73 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * g_renderSlotHandleTable[stack[-3]-1] (a render slot handle, see
+ * g_actorTable[stack[-3]-1] (a render slot handle, see
  * OpGetRenderSlotHandle in game/ActorEventHandlerCluster_80029A40.c),
  * stack[-2], stack[-1] (all raw ints) to fn_8004D9A8 (target not
  * independently landed). No result stored.
@@ -82,7 +82,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8004D9A8(g_renderSlotHandleTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
+    fn_8004D9A8(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
 }
 
 /**

@@ -35,7 +35,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * entry, spawned via `fn_800ABFE0`.
  *
  * Model actor `j` goes to `characterParts[characterCount][j]`; the first
- * also registers into `g_renderSlotHandleTable[characterCount]`.
+ * also registers into `g_actorTable[characterCount]`.
  *
  * Every spawned part gets the same field setup already confirmed by
  * `game/WorldHubStateInit.c`'s own sibling spawn call (`+0x10`/`+0x18`
@@ -85,7 +85,7 @@ void *SpawnCharacterActor(Character character) {
                 g_resultsScreenContext->characterParts[g_resultsScreenContext->characterCount][j] = rec;
 
                 if (j == 0) {
-                    g_renderSlotHandleTable[g_resultsScreenContext->characterCount] = rec;
+                    g_actorTable[g_resultsScreenContext->characterCount] = rec;
                 }
 
                 animByte = ((u8 *) lbl_8016998C)[partId];

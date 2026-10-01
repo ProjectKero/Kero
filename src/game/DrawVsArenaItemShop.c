@@ -62,7 +62,7 @@ extern u8 lbl_802502B0[0x50];
  *    tabGlow[4+playerIndex].value (0-1 fade fraction) and unkFC (a 2nd
  *    generic flash timer), then draws the item-name text panel + its
  *    background quad using MessageTexCacheSlot-style icon lookups
- *    through g_scene+0x4C/g_renderSlotHandleTable (same chain already
+ *    through g_scene+0x4C/g_actorTable (same chain already
  *    established in game/InitVsSetupState.c).
  * 2) 4 more static background quads/corner-quads for the panel frame,
  *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared
@@ -119,7 +119,7 @@ extern u8 lbl_802502B0[0x50];
  * (2688 vs retail's 2708, was 2724) without any caching. Remaining gap
  * is dominated by the pre-existing color-computation scheduling
  * tie-break documented below, plus a handful of remaining
- * `g_renderSlotHandleTable` base-pointer caching choices that don't fit
+ * `g_actorTable` base-pointer caching choices that don't fit
  * a single uniform rule.
  *
  * Real gap NOT yet root-caused: retail computes all 3 colors as one
@@ -147,14 +147,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
     leftColor = (u8) (s32) (lbl_8029EF18 * (tabValue * (lbl_8029EEB0 - state->unkFC))) | 0xFFFFFF00;
     rightColor = (u8) (s32) (lbl_8029EF18 * (tabValue * state->unkFC)) | 0xFFFFFF00;
 
-    renderSlot = g_renderSlotHandleTable[4];
+    renderSlot = g_actorTable[4];
     icon = GetRenderSlotIcon(renderSlot);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
     DrawColoredQuadOffset(&lbl_802506E8[playerIndex + 0x1D], 1, panelColor, 0x9D, 0x21);
 
-    renderSlot = g_renderSlotHandleTable[5];
+    renderSlot = g_actorTable[5];
     icon = GetRenderSlotIcon(renderSlot);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
@@ -174,14 +174,14 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         DrawColoredQuadOffset(&lbl_802509C8[0xB], 1, leftColor, 0x21D, 0xAD);
     }
     if (state->unk100 < 0xFF) {
-        renderSlot = g_renderSlotHandleTable[6];
+        renderSlot = g_actorTable[6];
         icon = GetRenderSlotIcon(renderSlot);
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
         SetTevPresetA(1);
         DrawColoredQuadOffset(&lbl_802509C8[0x25], 1, leftColor, 0x1D, 0xAD);
 
-        renderSlot = g_renderSlotHandleTable[5];
+        renderSlot = g_actorTable[5];
         icon = GetRenderSlotIcon(renderSlot);
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
@@ -196,7 +196,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
             }
         }
 
-        renderSlot = g_renderSlotHandleTable[7];
+        renderSlot = g_actorTable[7];
         icon = GetRenderSlotIcon(renderSlot);
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
@@ -227,7 +227,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         u8 *columnIds = &lbl_802502B0[0x3C];
         s32 y = 0xB0;
 
-        renderSlot = g_renderSlotHandleTable[5];
+        renderSlot = g_actorTable[5];
         icon = GetRenderSlotIcon(renderSlot);
         EnableBlendingB();
         BindTextTexture(icon->firstPrimitive.textureId);
@@ -254,7 +254,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         }
     }
 
-    renderSlot = g_renderSlotHandleTable[7];
+    renderSlot = g_actorTable[7];
     icon = GetRenderSlotIcon(renderSlot);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
@@ -267,7 +267,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
                               (s32) state->widgets[idx + 0x59].current, (s32) state->widgets[idx + 0xB1].current);
     }
 
-    renderSlot = g_renderSlotHandleTable[5];
+    renderSlot = g_actorTable[5];
     icon = GetRenderSlotIcon(renderSlot);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
@@ -276,7 +276,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
                           (s32) state->widgets[playerIndex + 13].current, (s32) state->widgets[playerIndex + 17].current);
 
     {
-        Actor *charSlot = g_renderSlotHandleTable[state->characterCursor[playerIndex] / 9 * 4 + 9];
+        Actor *charSlot = g_actorTable[state->characterCursor[playerIndex] / 9 * 4 + 9];
 
         renderSlot = charSlot;
         icon = GetRenderSlotIcon(renderSlot);
@@ -286,7 +286,7 @@ void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
         DrawColoredQuadAtCorners(&lbl_80250358[0x12 + state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
     }
 
-    renderSlot = g_renderSlotHandleTable[0xB];
+    renderSlot = g_actorTable[0xB];
     icon = GetRenderSlotIcon(renderSlot);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);

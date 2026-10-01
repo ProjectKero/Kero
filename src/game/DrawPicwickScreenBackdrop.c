@@ -28,7 +28,7 @@ void DrawPicwickScreenBackdrop(void *state) {
     s32 i;
 
     {
-        Actor *slot = g_renderSlotHandleTable[4];
+        Actor *slot = g_actorTable[4];
         ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
         EnableBlendingB();
@@ -41,7 +41,7 @@ void DrawPicwickScreenBackdrop(void *state) {
     DrawQuadAtCorners(&data->frame[2], 1, 0x64, 0xA7, 0x21C, 0x1B7);
 
     {
-        Actor *slot = g_renderSlotHandleTable[5];
+        Actor *slot = g_actorTable[5];
         ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
         EnableBlendingB();
@@ -53,7 +53,7 @@ void DrawPicwickScreenBackdrop(void *state) {
     }
 
     {
-        Actor *slot = g_renderSlotHandleTable[6];
+        Actor *slot = g_actorTable[6];
         ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
         EnableBlendingB();

@@ -4871,7 +4871,7 @@ void OpForwardActorField0x1ABits(ActorEventRecord *dest, void *stackRaw) {
  * the top 10 bits of `base->unk1a` (a real bitfield - confirmed via the exact
  * `rlwimi` MWCC emits). If `stack[-1] <= 0x280` (640, likely a screen-width
  * bound), also stores `stack[-2]` (re-read fresh) into
- * `g_renderSlotHandleTable[stack[-1] - 1]`.
+ * `g_actorTable[stack[-1] - 1]`.
  */
 void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -4883,7 +4883,7 @@ void OpSetActorFieldBitsAndRegisterRenderSlotHandle(ActorEventRecord *record, vo
         ((PackedField1A *) ((u8 *) (void *) base + 0x1a))->high10 = (u16) val;
 
         if (val <= 0x280) {
-            g_renderSlotHandleTable[val - 1] = (Actor *) argStack[-2];
+            g_actorTable[val - 1] = (Actor *) argStack[-2];
         }
     }
 }
@@ -5055,14 +5055,14 @@ void OpCopyIndirectFieldOrZero1(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). The
  * read-counterpart of
  * OpSetActorFieldBitsAndRegisterRenderSlotHandle.c's write:
- * `record->result = (stack[-1] <= 0x280) ? g_renderSlotHandleTable[stack[-1] - 1]
+ * `record->result = (stack[-1] <= 0x280) ? g_actorTable[stack[-1] - 1]
  * : 0`.
  */
 void OpGetRenderSlotHandle(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if ((u32) argStack[-1] <= 0x280) {
-        record->result = (s32) g_renderSlotHandleTable[argStack[-1] - 1];
+        record->result = (s32) g_actorTable[argStack[-1] - 1];
     } else {
         record->result = 0;
     }

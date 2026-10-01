@@ -129,7 +129,7 @@ extern u8 lbl_80169F10[][4];
 
 /* Scales carousel planet `world` up by its selection highlight. */
 static inline void GrowPlanet(WorldHubState *state, s32 world) {
-    Actor *planet = g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + world];
+    Actor *planet = g_actorTable[WORLD_HUB_PLANET_SLOT + world];
     f32 scale;
 
     planet->flags |= 0x10000000;
@@ -325,7 +325,7 @@ void InitWorldHubState(void) {
     if ((state->models[0] = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
         Actor *node = state->models[0];
 
-        g_renderSlotHandleTable[0x18F] = (Actor *) node;
+        g_actorTable[0x18F] = (Actor *) node;
         node->pos.x = 0.0f;
         node->pos.y = 0.0f;
         node->pos.z = 0.0f;
@@ -366,7 +366,7 @@ void InitWorldHubState(void) {
             if (tmpl->packedSlot != 0) {
                 node->renderSlot = tmpl->packedSlot;
                 if (tmpl->packedSlot <= 0x280) {
-                    g_renderSlotHandleTable[tmpl->packedSlot - 1] = (Actor *) node;
+                    g_actorTable[tmpl->packedSlot - 1] = (Actor *) node;
                 }
             }
 
@@ -397,8 +397,8 @@ void InitWorldHubState(void) {
 
     /* The texture cache slot layout is not typed yet: +0x14 is a blend
      * level, +0x3/+0xF colour bytes, +0x1C flags, +0x20 a sub-record. */
-    if (g_renderSlotHandleTable[1] != NULL) {
-        s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[1], 0);
+    if (g_actorTable[1] != NULL) {
+        s32 tex = GetNodePrimitiveTextureId(g_actorTable[1], 0);
 
         if (tex >= 0) {
             DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
@@ -412,8 +412,8 @@ void InitWorldHubState(void) {
             slot->items->unk4 = 3;
         }
     }
-    if (g_renderSlotHandleTable[0x1D] != NULL) {
-        s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[0x1D], 0);
+    if (g_actorTable[0x1D] != NULL) {
+        s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x1D], 0);
 
         if (tex >= 0) {
             DrawItemList *slot = GetTextureCacheSlot(g_renderState.texBindingCache, tex);
@@ -445,11 +445,11 @@ void InitWorldHubState(void) {
     SetupWorldHubScene(state, scene);
 
     for (i = 0; i < FUV_OBJECT_COUNT; i++) {
-        Actor *obj = g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + i];
+        Actor *obj = g_actorTable[FUV_OBJECT_SLOT_BASE + i];
 
         if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << i)) {
             if (i >= 0x1A && i < 0x1D) {
-                s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[0x4C], i - 0x1A);
+                s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], i - 0x1A);
 
                 if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                     state->msgTexCacheSlot->items->unk8 =
@@ -1090,7 +1090,7 @@ s32 UpdateCourseSelectHintCategoryBrowser(WorldHubState *state, PadSlot *pad, f3
  * Toggles FUV object `id` in the save slot's shown-objects mask. Objects
  * 0x1A-0x1C are textures swapped onto the state's cached message texture
  * slot; every other object is a render slot (from
- * g_renderSlotHandleTable[0x32]) whose hidden flag follows its bit.
+ * g_actorTable[0x32]) whose hidden flag follows its bit.
  * Switching an object on also switches off every object its
  * lbl_80169F10 entry lists.
  */
@@ -1101,10 +1101,10 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
     u8 *conflicts;
 
     g_currentSaveSlot->fuvObjectsShown ^= bit;
-    obj = g_renderSlotHandleTable[FUV_OBJECT_SLOT_BASE + id];
+    obj = g_actorTable[FUV_OBJECT_SLOT_BASE + id];
     if (g_currentSaveSlot->fuvObjectsShown & bit) {
         if (id >= 0x1A && id < 0x1D) {
-            s32 tex = GetNodePrimitiveTextureId(g_renderSlotHandleTable[0x4C], id - 0x1A);
+            s32 tex = GetNodePrimitiveTextureId(g_actorTable[0x4C], id - 0x1A);
 
             if (tex >= 0 && state->msgTexCacheSlot != NULL) {
                 *(s16 *) (*(u8 **) ((u8 *) state->msgTexCacheSlot + 0x20) + 8) =
@@ -1119,7 +1119,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
 
             if (slot > 0) {
                 if (id < 0x1A || id >= 0x1D) {
-                    Actor *other = g_renderSlotHandleTable[slot - 1];
+                    Actor *other = g_actorTable[slot - 1];
 
                     if (other != NULL) {
                         other->flags |= FUV_OBJECT_HIDDEN;
@@ -1299,7 +1299,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
     AlignedVec4 axisAngle;
 
     if (state->phase == 5) {
-        Actor *planet = g_renderSlotHandleTable[2];
+        Actor *planet = g_actorTable[2];
 
         switch (state->phaseEntered) {
         case 0:
@@ -1407,7 +1407,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
  * (4) and the first (slot 5 repeats world 0 a full turn on).
  */
 void RotateWorldCarousel(s32 from, s32 to, f32 blend) {
-    Actor *planet = g_renderSlotHandleTable[2];
+    Actor *planet = g_actorTable[2];
     f32 fromAngle;
     f32 toAngle;
     f32 sinAngle;
@@ -1872,18 +1872,18 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     ClearStreamBuffer(scene->streamBuffer);
     SetRenderOption(RENDER_OPTION_0x8B, 0);
 
-    if ((slot = g_renderSlotHandleTable[10]) != NULL) {
+    if ((slot = g_actorTable[10]) != NULL) {
         Actor *next = slot->next;
 
         slot->next = NULL;
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
         slot->flags &= ~0x40;
-        DrawRenderTree(scene, g_renderSlotHandleTable[10]);
+        DrawRenderTree(scene, g_actorTable[10]);
         slot->next = next;
         slot->flags |= 0x40;
     }
 
-    if ((slot = g_renderSlotHandleTable[2]) != NULL) {
+    if ((slot = g_actorTable[2]) != NULL) {
         slot->flags &= ~0x40;
         if (state->phase < 5) {
             RotZXYToMtx44(spin.m, state->spinRate.x * dt, state->spinRate.y * dt, state->spinRate.z * dt);
@@ -1903,7 +1903,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SetSceneLightEnabled(scene->lights, 3, FALSE);
 
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
-        if ((slot = g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
+        if ((slot = g_actorTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
             state->worldSlots[i].spinAngle = dt * state->worldSlots[i].spinSpeed + state->worldSlots[i].spinAngle;
             if (state->worldSlots[i].spinAngle > (2.0f * PI_F)) {
                 state->worldSlots[i].spinAngle -= (2.0f * PI_F);
@@ -1951,12 +1951,12 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     f32 cosAngle;
     s32 i;
 
-    if ((slot = g_renderSlotHandleTable[2]) != NULL) {
+    if ((slot = g_actorTable[2]) != NULL) {
         slot->flags |= 0x40;
         slot->treeState = 9;
     }
-    if ((slot = g_renderSlotHandleTable[9]) != NULL) {
-        Actor *source = g_renderSlotHandleTable[19];
+    if ((slot = g_actorTable[9]) != NULL) {
+        Actor *source = g_actorTable[19];
 
         slot->pos = source->pos;
         source->pos.x = 0.0f;
@@ -1976,7 +1976,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     BuildCameraViewMtx(&view->camera, view->viewMtx);
     fn_800BDA6C(view);
 
-    if (state->overrideTextureId != -1 && (slot = g_renderSlotHandleTable[3]) != NULL) {
+    if (state->overrideTextureId != -1 && (slot = g_actorTable[3]) != NULL) {
         DrawItemList *binding = GetTextureCacheSlot(
             g_renderState.texBindingCache, g_scene->shapeTable->entries[slot->shapeIndex].shape->firstPrimitive.textureId);
 
@@ -1991,7 +1991,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     }
 
     for (i = 0; i < WORLD_HUB_WORLD_COUNT; i++) {
-        if ((slot = g_renderSlotHandleTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
+        if ((slot = g_actorTable[WORLD_HUB_PLANET_SLOT + i]) != NULL) {
             SinCosPoly(&sinAngle, &cosAngle, (PI_F * (f32) (i * 72)) / 1.8e+02f);
             slot->pos.x = 15.0f * sinAngle;
             slot->pos.z = 15.0f * cosAngle;
@@ -2000,7 +2000,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
         }
     }
 
-    if ((slot = g_renderSlotHandleTable[4]) != NULL) {
+    if ((slot = g_actorTable[4]) != NULL) {
         state->field0x4C = GetNodePrimitiveTextureId(slot, 0);
     }
 

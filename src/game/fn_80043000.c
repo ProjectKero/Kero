@@ -44,7 +44,7 @@ Actor *fn_80043000(Actor *source, Actor *b, s32 *slotIds) {
     ids = (s16 *) ((u8 *) effect->extraData + 0x3C);
     *(f32 *) ((u8 *) ids + 0x18) = lbl_8029D33C;
     for (i = 0; i < 8; i++) {
-        ids[i] = GetSceneTextureId((g_renderSlotHandleTable[slotIds[i] - 1])->param2);
+        ids[i] = GetSceneTextureId((g_actorTable[slotIds[i] - 1])->param2);
     }
     return copy;
 }

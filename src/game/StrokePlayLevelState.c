@@ -862,7 +862,7 @@ void InitLevelStateStrokePlay(void) {
                 u16 v = *(u16 *) ((u8 *) obj + 0x1A);
                 *(u16 *) ((u8 *) obj + 0x1A) = (u16) ((v & ~0xFFC0) | ((field2 << 6) & 0xFFC0));
                 if (field2 <= 0x280) {
-                    g_renderSlotHandleTable[(field2 * 4 & 0x3FFFC) / 4] = obj;
+                    g_actorTable[(field2 * 4 & 0x3FFFC) / 4] = obj;
                 }
             }
 

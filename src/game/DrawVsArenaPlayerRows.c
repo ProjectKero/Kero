@@ -45,7 +45,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
     s32 col;
     s32 y;
 
-    icon = GetRenderSlotIcon(g_renderSlotHandleTable[4]);
+    icon = GetRenderSlotIcon(g_actorTable[4]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);
@@ -93,7 +93,7 @@ void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
         }
     }
 
-    icon = GetRenderSlotIcon(g_renderSlotHandleTable[5]);
+    icon = GetRenderSlotIcon(g_actorTable[5]);
     EnableBlendingB();
     BindTextTexture(icon->firstPrimitive.textureId);
     SetTevPresetA(1);

@@ -18,7 +18,7 @@
  *  - packedSlot: bit-packed into the spawned actor's own +0x1a halfword
  *    (shifted left 6, masked into bits 0x3fc0/0xffc0 depending on caller);
  *    when non-zero AND <= 0x280, ALSO used directly as a 1-based render-
- *    slot index into `g_renderSlotHandleTable` (`g_renderSlotHandleTable[packedSlot - 1] = actor`).
+ *    slot index into `g_actorTable` (`g_actorTable[packedSlot - 1] = actor`).
  *  - actorFlags: OR'd into the spawned actor's own +0x10 flags word.
  *  - actorField0x18: copied into the spawned node's own s16 eventIndex
  *    (+0x18); ACTOR_FLAG_HAS_EVENT gets set when that is >= 0.

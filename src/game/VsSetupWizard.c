@@ -92,10 +92,10 @@ extern TexturedRect lbl_8016D150[0x51];
 
 /* Binds the texture of render slot `slotIndex`'s shape (its first
  * primitive's) - `slotIndex` here is always a literal small constant (4 or
- * 6) into g_renderSlotHandleTable's 640-entry array, real per-index meaning
+ * 6) into g_actorTable's 640-entry array, real per-index meaning
  * not confirmed. */
 static void BindSlotMessageTexture(s32 slotIndex) {
-    Actor *slot = g_renderSlotHandleTable[slotIndex];
+    Actor *slot = g_actorTable[slotIndex];
     u16 idx = slot->param2;
     ShapeRecord *shape = g_scene->shapeTable->entries[idx].shape;
 
@@ -2164,7 +2164,7 @@ void ExitVsSetupState(void) {
  *    game/LevelState.c's own aligned `colorStart`/`colorEnd` locals (see that
  *    file's own comment for the fuller evidence trail).
  * 3) InitObjectPoolNodes(g_scene, wizard+0x1CE4, 4).
- * 4) If g_renderSlotHandleTable[0] (a real render-slot handle) is non-NULL, looks
+ * 4) If g_actorTable[0] (a real render-slot handle) is non-NULL, looks
  *    up that slot's own +0x14 icon id against a SEPARATE 8-byte-stride
  *    table reached via g_scene's own +0x4C field (structurally
  *    similar to, but a different table from, the g_renderState+0x1168
@@ -2272,8 +2272,8 @@ void InitVsSetupState(void) {
     RotYXZToMtx44(unusedMtx.m, -0.2f, PI_F, 0.0f);
     InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 
-    if (g_renderSlotHandleTable[0] != NULL) {
-        Actor *slot = g_renderSlotHandleTable[0];
+    if (g_actorTable[0] != NULL) {
+        Actor *slot = g_actorTable[0];
         s32 iconId = slot->param2;
         ShapeRecord *shape = scene->shapeTable->entries[iconId].shape;
         s32 texIndex = shape->firstPrimitive.textureId;

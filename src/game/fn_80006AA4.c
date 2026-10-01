@@ -46,7 +46,7 @@ extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style sc
  * pool node (`g_levelData+0x298`) onto the record's own channel, stores
  * `kind` into `g_levelData+0x29C` (the "pending outcome" flag consumed
  * above), then MIRRORS one of 14 consecutive pre-existing render-slot
- * handles (`g_renderSlotHandleTable[kind + 0x12A]`, i.e. slots 302-315, one per
+ * handles (`g_actorTable[kind + 0x12A]`, i.e. slots 302-315, one per
  * outcome code 4-17) onto the caption actor: copies that slot's own
  * shape index (`+0x14`) so the live caption actor now draws
  * whichever pre-composed per-outcome message/caption shape matches
@@ -59,7 +59,7 @@ extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style sc
  * pipeline (see game/Message.c); this function only re-points which of
  * those 14 pre-composed captions the live overlay currently mirrors. The
  * bytecode-driven actor-event spawn call that originally populated
- * `g_renderSlotHandleTable[302..315]` with those 14 Actors (and the real message-ID
+ * `g_actorTable[302..315]` with those 14 Actors (and the real message-ID
  * argument each one was composed with) was NOT found in any already-
  * decompiled C source during this investigation - it is very likely
  * embedded in Attract Mode's own actor-event script data (a binary
@@ -239,7 +239,7 @@ s32 fn_80006AA4(s32 kind) {
             LinkPoolNode(*(void **) (rec + 0x10), *(void **) (ctx + 0x298));
             *(s32 *) (ctx + 0x29C) = kind;
             {
-                Actor *slot = g_renderSlotHandleTable[kind + 0x12A];
+                Actor *slot = g_actorTable[kind + 0x12A];
                 *(u16 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x14) = slot->param2;
             }
             *(u32 *) ((u8 *) (*(void **) (ctx + 0x298)) + 0x10) &= 0xDFFFFFBF;

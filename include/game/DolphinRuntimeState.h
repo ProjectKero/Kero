@@ -6,7 +6,7 @@
 #include "game/ConfigState.h"
 
 /* The actor of each render slot, indexed by slot - 1 (LoadPoolNodeTree and the level loaders fill it in). */
-extern Actor *g_renderSlotHandleTable[];
+extern Actor *g_actorTable[];
 extern ConfigState lbl_80263D90;
 
 /* Argument scratch table the actor-event handlers fill before calling fn_800BA7E8. */

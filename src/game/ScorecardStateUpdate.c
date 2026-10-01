@@ -41,7 +41,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * below get filled in). Then, unless the game is frame-suspended: resets
  * text-window/render state, draws the fullscreen gradient background
  * (`ctx+0x28`/`+0x2C` colors), binds a render-slot handle
- * (`g_renderSlotHandleTable[6]`, the SAME "handle -> `+0x14` count -> `g_scene
+ * (`g_actorTable[6]`, the SAME "handle -> `+0x14` count -> `g_scene
  * +0x4C` array" indirection game/fn_80065680.c's own Shop-screen draw
  * helper already established) and draws a 9-row x 6-column grid of
  * `lbl_8016C9B0`-sourced quads (9 rows, 6 columns - the "9-column tile
@@ -127,7 +127,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */
         if (ctx[0x18] != 0) {
-            Actor *countHolder = g_renderSlotHandleTable[6];
+            Actor *countHolder = g_actorTable[6];
             u16 count = countHolder->param2;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             unsigned int packed = ctx[0x1E];
@@ -170,7 +170,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 }
             }
         } else {
-            Actor *countHolder = g_renderSlotHandleTable[6];
+            Actor *countHolder = g_actorTable[6];
             u16 count = countHolder->param2;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
             u8 packed;

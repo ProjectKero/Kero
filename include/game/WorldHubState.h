@@ -57,7 +57,7 @@ typedef struct WorldHubWorld {
  * rotation-matrix builder: Mtx44Identity + SinCosPoly) once per spawned
  * planet actor and copies the resulting 3x3 rotation submatrix into that
  * actor's own render-slot transform fields (+0x44..+0x64 on the shared
- * `g_renderSlotHandleTable[2]` record - the SAME field range game/CharacterSelectState.c's
+ * `g_actorTable[2]` record - the SAME field range game/CharacterSelectState.c's
  * own render-slot write touches, confirming this is a real GX/actor
  * transform slot, not 2D UI state). UpdateCourseSelectSelection then
  * RE-BUILDS that same 3x3 submatrix every frame during a world-switch
@@ -247,7 +247,7 @@ extern TexturedRect g_worldHubCourseListPromptRect;
 extern TexturedRect g_worldHubCourseListRects[5];
 
 /* The FUV's switchable objects: bit `id` of the save slot's
- * fuvObjectsShown, render slot g_renderSlotHandleTable[0x32 + id]. */
+ * fuvObjectsShown, render slot g_actorTable[0x32 + id]. */
 #define FUV_OBJECT_COUNT 0x22
 #define FUV_OBJECT_SLOT_BASE 0x32
 #define FUV_OBJECT_HIDDEN 0x40

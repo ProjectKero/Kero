@@ -73,7 +73,7 @@ extern const f32 lbl_8029E088;
  * "Init pairs with Exit" convention game/ShopState.c's own comment
  * documents for its own +0x334 pool.
  *
- * Then, only when `g_renderSlotHandleTable[0]` (a render-slot handle) is set, binds
+ * Then, only when `g_actorTable[0]` (a render-slot handle) is set, binds
  * that slot's own texture-cache entry via `GetTextureCacheSlot` (base
  * = `g_renderState`'s own +0x1168 field, index = the texture id of the
  * render slot's shape's first primitive - the same lookup
@@ -89,7 +89,7 @@ extern const f32 lbl_8029E088;
  * 1, i.e. no result yet) and `state->0x38` (the scrolling-background
  * pitch/offset accumulator UpdateGashaponState's own tiled-
  * background loop reads). ORs 0x18000040 into
- * `((s32*)g_renderSlotHandleTable[0x13])->0x10` - a 2nd, DIFFERENT render slot
+ * `((s32*)g_actorTable[0x13])->0x10` - a 2nd, DIFFERENT render slot
  * (index 0x13/19) than the one just bound above; real purpose
  * unconfirmed.
  *
@@ -161,8 +161,8 @@ void InitGashaponState(void) {
     InitObjectPoolNodes(scene, state + 0x400, 3);
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    if (g_renderSlotHandleTable[0] != 0) {
-        Actor *slotRec = g_renderSlotHandleTable[0];
+    if (g_actorTable[0] != 0) {
+        Actor *slotRec = g_actorTable[0];
         u16 idx = slotRec->param2;
         void *base = g_renderState.texBindingCache;
         ShapeRecord *shape = scene->shapeTable->entries[idx].shape;
@@ -183,7 +183,7 @@ void InitGashaponState(void) {
     scrollPitch = lbl_8029E034;
     *(f32 *) (state + 0x38) = scrollPitch;
 
-    g_renderSlotHandleTable[0x13]->flags |= 0x18000040;
+    g_actorTable[0x13]->flags |= 0x18000040;
 
     *(f32 *) (state + 0x18) = 320.0f;
     *(f32 *) (state + 0x1C) = 160.0f;

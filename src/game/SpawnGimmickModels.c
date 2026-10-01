@@ -16,7 +16,7 @@
  * @note Address: 0x8007D358
  * @note Size: 0xB4
  *
- * Spawns 17 type-3 actors, one per slot at g_renderSlotHandleTable[0x12B + i]
+ * Spawns 17 type-3 actors, one per slot at g_actorTable[0x12B + i]
  * (0x4AC / 4 == 0x12B), reading each slot's own sub-object's +0x14 u16 as
  * AllocActor's param2. Stores the new actor pointers into the shared
  * g_gimmickModelActors table (see game/LookupAndStoreFieldPair.c), gives each a
@@ -28,7 +28,7 @@ void fn_8007D358(void) {
     s32 i;
 
     for (i = 0; i < 17; i++) {
-        Actor *model = g_renderSlotHandleTable[0x12B + i];
+        Actor *model = g_actorTable[0x12B + i];
         Actor *actor = AllocActor(3, 0, model->param2);
 
         g_gimmickModelActors[i] = actor;

@@ -76,7 +76,7 @@ extern const f32 lbl_8029EEC8; /* 0.0 */
  * zero - same "hide/suppress this frame's own draw" gate every other
  * GAME_STATE_*'s own `update` checks (see game/ShopStateUpdate.c's own
  * comment). Draws a solid fullscreen gradient overlay quad, rebinds the
- * active player's own render-slot portrait texture (g_renderSlotHandleTable[5], the
+ * active player's own render-slot portrait texture (g_actorTable[5], the
  * same table[idx+1].a addressing idiom as game/DrawVsArenaItemShop.c's own
  * GetRenderSlotIcon/game/UpdateGashaponState.c - here using slot
  * index 5, not Gashapon's 4), then a 9-row x 6-column scrolling tiled
@@ -131,7 +131,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
         DrawFullscreenGradientQuad(0xA1D8E1FF, 0x33A5CBFF);
 
         {
-            Actor *slot = g_renderSlotHandleTable[5];
+            Actor *slot = g_actorTable[5];
 
             shape = g_scene->shapeTable->entries[slot->param2].shape;
         }

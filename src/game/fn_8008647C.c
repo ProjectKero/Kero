@@ -28,7 +28,7 @@ void fn_8008647C(s32 firstSlot, s32 count) {
     for (i = 0; i < count; i++) {
         s32 slot = firstSlot + i;
 
-        g_pickedActors[i] = g_renderSlotHandleTable[slot - 1];
+        g_pickedActors[i] = g_actorTable[slot - 1];
     }
     lbl_8029C130[0] = count;
 }

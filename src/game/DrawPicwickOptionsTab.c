@@ -41,7 +41,7 @@ void DrawPicwickOptionsTab(void *state_) {
     TexturedRect *capRight;
 
     {
-        Actor *slot = g_renderSlotHandleTable[5];
+        Actor *slot = g_actorTable[5];
         ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
         u8 alpha = (u8) (s32) (kFrogGlowAlphaScale255 * *(f32 *) (state + 0x2C));
 
@@ -57,7 +57,7 @@ void DrawPicwickOptionsTab(void *state_) {
     DrawColoredQuad(&data->tabs[43], 1, color);
 
     {
-        Actor *slot = g_renderSlotHandleTable[4];
+        Actor *slot = g_actorTable[4];
         ShapeRecord *shape = g_scene->shapeTable->entries[slot->param2].shape;
 
         EnableBlendingB();

@@ -228,7 +228,7 @@ void UpdateShopState(s32 arg) {
         DrawChampionSceneFrame(g_scene);
         SetTextRenderState();
 
-        shape = g_scene->shapeTable->entries[(g_renderSlotHandleTable[4])->param2].shape;
+        shape = g_scene->shapeTable->entries[(g_actorTable[4])->param2].shape;
         EnableBlendingB();
         BindTextTexture(shape->firstPrimitive.textureId);
 
@@ -370,20 +370,20 @@ void UpdateShopState(s32 arg) {
  * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
  * fn_8012AB2C, not chased this pass).
  *
- * Cases 2/3's "anchor" lookup is `g_renderSlotHandleTable[itemId + 10]`
- * (itemId = `ctx[tab*8+8]`), not the `&g_renderSlotHandleTable +
+ * Cases 2/3's "anchor" lookup is `g_actorTable[itemId + 10]`
+ * (itemId = `ctx[tab*8+8]`), not the `&g_actorTable +
  * ctx[tab*8+8]*8` a prior guess assumed - confirmed via direct disasm
- * at 0x800643ac/0x800644f8: the real address is `&g_renderSlotHandleTable
+ * at 0x800643ac/0x800644f8: the real address is `&g_actorTable
  * + itemId*4 + 0x28`, and since 0x28 bytes = 10 `s32` elements and
- * `g_renderSlotHandleTable` is the SAME 640-entry `s32[]` render-slot-
+ * `g_actorTable` is the SAME 640-entry `s32[]` render-slot-
  * handle array the `ActorEventHandlerCluster_*.c` files already
  * established (not a separate single-pointer "per-item render-slot
  * table"), no `M2C_FIELD`/`+0x28` cast is needed. Declaring the extern
  * as `s32[]` instead of `void *` also fixed MWCC wrongly treating the
- * old 4-byte declaration as small-data-eligible - `&g_renderSlotHandleTable`
+ * old 4-byte declaration as small-data-eligible - `&g_actorTable`
  * is far outside SDA/SDA2's +-32KB reach, so it needs a real `lis`/
  * `addi` pair, not `R_PPC_EMB_SDA21`. (`ShopState.c`/`ShopStateUpdate.c`
- * still use the old `extern void *g_renderSlotHandleTable` local
+ * still use the old `extern void *g_actorTable` local
  * declaration and haven't been re-checked against this array type.)
  *
  * NonMatching, object size 0x16A8 vs retail's real 0x16FC (still not
@@ -482,10 +482,10 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
     extern s8 lbl_8029C0C4;
     /* .bss render-slot-handle array (640 s32 entries, 0xA00 bytes total) -
      * the SAME array ActorEventHandlerCluster_*.c already established as
-     * `extern s32 g_renderSlotHandleTable[]` (see e.g. game/ActorEventHandlerCluster_8002DC24.c's
+     * `extern s32 g_actorTable[]` (see e.g. game/ActorEventHandlerCluster_8002DC24.c's
      * own comment: "a real .bss array, 0xA00 bytes = 640 s32 entries").
-     * This function's own real disasm confirms it: `&g_renderSlotHandleTable +
-     * itemId*4 + 0x28` is just `&g_renderSlotHandleTable[itemId + 10]` (0x28/4 = 10)
+     * This function's own real disasm confirms it: `&g_actorTable +
+     * itemId*4 + 0x28` is just `&g_actorTable[itemId + 10]` (0x28/4 = 10)
      * - a flat index into the SAME array, not a separate "+0x28 field of
      * a per-item struct" as a prior guess in this file assumed. Slot
      * [itemId+10]'s value is itself a render-slot handle/pointer (cast to
@@ -665,7 +665,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             break;
         case SHOP_GRID_MODE_UNKNOWN_2: {
             u8 itemId = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
-            Actor *anchor = g_renderSlotHandleTable[itemId + 10];
+            Actor *anchor = g_actorTable[itemId + 10];
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
                 if (M2C_FIELD(arg0, f32 *, 0x30C) <= 0.0f) {
@@ -720,7 +720,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             }
             {
                 u8 itemId = M2C_FIELD(arg0, u8 *, (M2C_FIELD(arg0, u8 *, 1) * 8) + 8);
-                anchor = g_renderSlotHandleTable[itemId + 10];
+                anchor = g_actorTable[itemId + 10];
             }
             if (M2C_FIELD(arg0, f32 *, 0x30C) > 0.0f) {
                 M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
@@ -1196,7 +1196,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
  * since it bundles several distinct-looking UI pieces, in order:
  *
  *  1. Binds the currently-selected item's texture (the exact same
- *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
+ *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
  *     UpdateShopState's own draw path just did - real mechanism
  *     confirmed identical, not guessed) then draws a scrolling 10x6 grid
  *     of the SAME small atlas quad (`lbl_8016B75C[0]`), whose screen
@@ -1204,7 +1204,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
  *     that appears to be a continuously-accumulating scroll offset,
  *     sliding the whole grid sideways over time) - real background tile
  *     pattern vs. some other visual purpose not confirmed.
- *  2. Binds a SECOND, different render-slot handle (`g_renderSlotHandleTable[5]`,
+ *  2. Binds a SECOND, different render-slot handle (`g_actorTable[5]`,
  *     same lookup mechanism but a different array slot than step 1/4) and
  *     draws a UI panel: 4 separate 3-piece bars (end-cap/stretched-middle/
  *     end-cap, the middle piece via game/DrawQuadAtCorners.c's own
@@ -1215,7 +1215,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
  *     stat rows? - exact real-world meaning not confirmed, but the
  *     highlight-easing MECHANISM is, per game/ShopMenuGrid.c's own
  *     comment on the same `ctx+0xE4..` field family).
- *  3. Re-binds the item texture from step 1 (SAME lookup, `g_renderSlotHandleTable[4]`
+ *  3. Re-binds the item texture from step 1 (SAME lookup, `g_actorTable[4]`
  *     again) and draws a second, similar bar/panel arrangement from
  *     `lbl_8016B75C`'s own atlas table (a different sub-range of entries
  *     than step 1's background quad), followed by 8 more
@@ -1270,7 +1270,7 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #1: the currently-selected item's texture (slot 4) --- */
     {
-        Actor *countHolder = g_renderSlotHandleTable[4];
+        Actor *countHolder = g_actorTable[4];
         u16 count = countHolder->param2;
         shape = g_scene->shapeTable->entries[count].shape;
     }
@@ -1291,7 +1291,7 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #2: a second, different render-slot handle (slot 5) --- */
     {
-        Actor *countHolder = g_renderSlotHandleTable[5];
+        Actor *countHolder = g_actorTable[5];
         u16 count = countHolder->param2;
         shape = g_scene->shapeTable->entries[count].shape;
     }
@@ -1330,7 +1330,7 @@ void fn_80065680(void *ctx) {
 
     /* --- bind #3: the item texture again (slot 4, same lookup as #1) --- */
     {
-        Actor *countHolder = g_renderSlotHandleTable[4];
+        Actor *countHolder = g_actorTable[4];
         u16 count = countHolder->param2;
         ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
 
@@ -1438,7 +1438,7 @@ void fn_80065680(void *ctx) {
  * (build/GKREB2/asm/auto_01_80065680_text.s, tail end) plus m2c:
  *
  *  1. Binds the currently-selected item's texture - the SAME
- *     `g_renderSlotHandleTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
+ *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
  *     game/fn_80065680.c's own "bind #1/#3" and UpdateShopState's own
  *     draw path all already use (real mechanism confirmed identical, not
  *     guessed), then draws one quad at `lbl_8016B75C[ctx->0xA4 + 0x23]`,
@@ -1478,7 +1478,7 @@ void DrawShopGridBadges(void *ctx) {
     s32 i;
 
     {
-        Actor *countHolder = g_renderSlotHandleTable[4];
+        Actor *countHolder = g_actorTable[4];
         u16 count = countHolder->param2;
         ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
         ShapeRecord *shape = entry->shape;
@@ -1542,7 +1542,7 @@ void DrawShopGridBadges(void *ctx) {
  * (`ctx->0x700->0x74`, via `SwitchAnimChannel(renderCtx, 2)` - real 2-arg
  * signature, see game/SwitchAnimChannel.h) and a shared 3D-text config
  * (`ConfigurePadRepeatState(1, 0xF, 8, 4)`), optionally preps a per-item text-cache
- * fade-in entry if `g_renderSlotHandleTable` (see game/ShopMenuGrid.c) is non-NULL,
+ * fade-in entry if `g_actorTable` (see game/ShopMenuGrid.c) is non-NULL,
  * copies a shared font-atlas 3x3-ish matrix block
  * (`StoreFontAtlasFieldGlobal`'s own real return value, `&g_fontBindingDesc`
  * - NOT void despite that file's own C-level `void` signature; see this
@@ -1648,8 +1648,8 @@ void InitShopState(void) {
 
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 
-    if (g_renderSlotHandleTable[0] != 0) {
-        u16 count = M2C_FIELD(g_renderSlotHandleTable[0], u16 *, 0x14);
+    if (g_actorTable[0] != 0) {
+        u16 count = M2C_FIELD(g_actorTable[0], u16 *, 0x14);
         ShapeTableEntry *entry = &g_scene->shapeTable->entries[count];
         ShapeRecord *shape = entry->shape;
         void *texBindingCache = g_renderState.texBindingCache;

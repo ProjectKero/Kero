@@ -9,7 +9,7 @@
  * @note Size: 0xA4
  *
  * Only caller (game/ActorEventHandlers_8002C040.c) passes an owner Actor
- * from `g_renderSlotHandleTable` and another render-slot actor's position.
+ * from `g_actorTable` and another render-slot actor's position.
  *
  * Allocates a new 3-byte actor (`AllocActor(3, owner, -1)`), sets bit
  * 0x8000000 in the owner's flags word (confirmed via the real
