@@ -7,20 +7,10 @@
 #include "game/QuatToMtx44.h"
 extern const f32 lbl_8029FE60;
 
-typedef struct Key10 {
-    s32 a;
-    f32 b, c, d;
-} Key10;
-
-typedef struct Key14 {
-    s32 a;
-    f32 b, c, d, e;
-} Key14;
-
 /**
  * @note Address: 0x80138024
  * @note Size: 0xB0C
- * @note Match: 74.36% (fuzzy)
+ * @note Match: 76.37% (fuzzy)
  *
  * First-time decompile via m2c + ground-truth disasm cross-check. A
  * struct-repacking allocator: given a source array `arg2` of `arg0`
@@ -59,54 +49,60 @@ typedef struct Key14 {
 void *fn_80138024(s32 count, s32 kind, void *src) {
     switch (kind) {
     case 1: {
-        Key10 *dst = Z_Malloc(count * sizeof(Key10));
-        Key10 *in = src;
+        void *dst = Z_Malloc(count * 0x10);
+        u8 *d = dst;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
         for (i = 0; i < count; i++) {
-            dst[i].a = in[i].a;
-            dst[i].b = in[i].b;
-            dst[i].c = in[i].c;
-            dst[i].d = in[i].d;
+            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
+            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x4);
+            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x8);
+            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0xC);
+            src = (u8 *) src + 0x10;
+            d += 0x10;
         }
         return dst;
     }
 
     case 4: {
-        Key14 *dst = Z_Malloc(count * sizeof(Key14));
-        Key14 *in = src;
+        void *dst = Z_Malloc(count * 0x14);
+        u8 *d = dst;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
         for (i = 0; i < count; i++) {
-            dst[i].a = in[i].a;
-            dst[i].b = in[i].b;
-            dst[i].c = in[i].c;
-            dst[i].d = in[i].d;
-            dst[i].e = in[i].e;
+            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
+            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x4);
+            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x8);
+            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0xC);
+            M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x10);
+            src = (u8 *) src + 0x14;
+            d += 0x14;
         }
         return dst;
     }
 
     case 5: {
-        Key14 *dst = Z_Malloc(count * sizeof(Key14));
-        Key14 *in = src;
+        void *dst = Z_Malloc(count * 0x14);
+        u8 *d = dst;
         s32 i;
 
         if (dst == NULL) {
             return dst;
         }
         for (i = 0; i < count; i++) {
-            dst[i].a = in[i].a;
-            dst[i].b = in[i].b;
-            dst[i].c = in[i].c;
-            dst[i].d = in[i].d;
-            dst[i].e = in[i].e;
+            M2C_FIELD(d, s32 *, 0x0) = M2C_FIELD(src, s32 *, 0x0);
+            M2C_FIELD(d, f32 *, 0x4) = M2C_FIELD(src, f32 *, 0x4);
+            M2C_FIELD(d, f32 *, 0x8) = M2C_FIELD(src, f32 *, 0x8);
+            M2C_FIELD(d, f32 *, 0xC) = M2C_FIELD(src, f32 *, 0xC);
+            M2C_FIELD(d, f32 *, 0x10) = M2C_FIELD(src, f32 *, 0x10);
+            src = (u8 *) src + 0x14;
+            d += 0x14;
         }
         return dst;
     }
