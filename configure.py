@@ -903,7 +903,7 @@ config.libs = [
             Object(Matching, "game/UpdateRotatingTexMatrix.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/InitActorExtraDataForCode1F.c"),
-            Object(NonMatching, "game/fn_800628AC.c"),
+            Object(NonMatching, "game/GadgetState.c"),  # the gadget state machine (0x800628AC-0x80063114): the tick and its state 0 and 1 steps, which call each other
             Object(Matching, "game/SetActorExtraDataByteField0x25.c"),
             Object(Matching, "game/fn_8006312C.c"),
             Object(NonMatching, "game/DrawTimedShapeNode.c"),

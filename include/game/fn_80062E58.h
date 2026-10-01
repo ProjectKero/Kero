@@ -6,6 +6,6 @@
 #include "game/ActorTick.h"
 #include "game/GadgetStateExtraData.h"
 
-void fn_80062E58(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra);
+s32 fn_80062E58(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra);
 
 #endif
