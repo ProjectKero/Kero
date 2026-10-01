@@ -24,6 +24,7 @@
 #include "game/fn_800B32D0.h"
 #include "game/fn_800B7328.h"
 #include "game/fn_800128F8.h"
+#include "game/GroundHeightAbove.h"
 #include "game/fn_80018320.h"
 #include "game/fn_8003E43C.h"
 #include "game/SharedConstants.h"
@@ -875,7 +876,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 /**
  * @note Address: 0x8001E15C
  * @note Size: 0xDC4
- * @note Match: 89.45% (fuzzy)
+ * @note Match: 92.43% (fuzzy)
  *
  * Third and largest of this cluster's ground/ledge-probe state
  * handlers. Shares the corridor-node walk with game/UpdateCorridorGroundNormalMovementState.c (same
@@ -1048,6 +1049,8 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
     {
         s32 code = fn_80011BA8(arg0, arg1, 0);
         switch (code) {
+        case 3:
+            fn_800224DC(arg0, 0xF); return;
         case 4:
             if (*(s32 *) (obj + 0xBC) == 0x14) {
                 fn_800224DC(arg0, 0x12); return;
@@ -1055,8 +1058,6 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
             /* fallthrough */
         case 2:
             fn_800224DC(arg0, 0x11); return;
-        case 3:
-            fn_800224DC(arg0, 0xF); return;
         default:
         case -1: {
             void *hitNode = NULL;
@@ -1222,127 +1223,82 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                 }
 
                 if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) {
-                    s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
-                    if (r == 2) {
-                        fn_800224DC(arg0, 0x10); return;
-                    }
-                    if (r >= 2) {
+                    switch (fn_8001267C(arg0, arg1, 0x18, &sp64, 0)) {
+                    case 1:
+                        fn_800224DC(arg0, 0xE);
+                        return;
+                    case 2:
+                        fn_800224DC(arg0, 0x10);
+                        return;
+                    default:
                         return;
                     }
-                    if (r >= 1) {
-                        fn_800224DC(arg0, 0xE); return;
-                    }
-                    return;
                 }
                 return;
             }
 
-            {
-                s32 r = fn_8001267C(arg0, arg1, 0x18, &sp64, 0);
+            switch (fn_8001267C(arg0, arg1, 0x18, &sp64, 0)) {
+            case 2:
+            event_10:
+                fn_800224DC(arg0, 0x10);
+                return;
+            case 3: {
+                f32 best;
+                void *actorNode;
+                void *found = NULL;
+                OctreeNode *list;
 
-                if (r == 2) {
+                if (GroundHeightAbove(&sp64, &best) && best < *(f32 *) (self + 0x3C)) {
                     goto event_10;
                 }
-                if (r < 2) {
-                    if (r == 0) {
-                        return;
-                    }
-                    if (r < 0) {
-                        return;
-                    }
-                    /* r == 1: fall through to the ground-search fallback below */
-                } else {
-                    /* 2 < r < 4: fall through to the ground-search fallback below */
+
+                actorNode = g_scene->field0x1C;
+                list = fn_800CA24C(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
+                if (list != NULL) {
+                    found = fn_800C98EC(actorNode, list, &sp64, NULL);
                 }
 
-                if (r >= 1 && r < 4) {
-                    GroundProbe probe;
-                    f32 threshold;
-                    s32 band;
-
-                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &sp64, &threshold) == 0) {
-                        threshold = lbl_8029CAE0;
+                if (found != NULL) {
+                    if ((*(u16 *) ((u8 *) actorNode + 0x370) & 0xFF00) == 0xB00) {
+                        return;
                     }
-                    probe.pos = sp64;
-
-                    band = fn_800AFFB4(&probe);
-                    {
-                        f32 best = 0.0f;
-                        s32 haveBest = 0;
-
-                        switch (band) {
-                        case 1:
-                            if (probe.floorY > threshold) {
-                                best = probe.floorY;
-                                haveBest = 1;
-                            }
-                            break;
-                        case 2:
-                            if (probe.ceilY > threshold) {
-                                best = probe.ceilY;
-                                haveBest = 1;
-                            }
-                            break;
-                        case 3:
-                            if (probe.floorY > threshold) {
-                                best = probe.floorY;
-                                haveBest = 1;
-                            } else if (probe.ceilY > threshold) {
-                                best = probe.ceilY;
-                                haveBest = 1;
-                            }
-                            break;
-                        default:
-                            break;
-                        }
-
-                        if (!(haveBest && best < *(f32 *) (self + 0x3C))) {
-                            void *actorNode = g_scene->field0x1C;
-                            void *found = NULL;
-                            OctreeNode *list = fn_800CA24C(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
-
-                            if (list != NULL) {
-                                found = fn_800C98EC(actorNode, list, &sp64, NULL);
-                            }
-
-                            if (found != NULL) {
-                                if ((*(u16 *) ((u8 *) actorNode + 0x370) & 0xFF00) == 0xB00) {
-                                    return;
-                                }
-                                if (*(f32 *) ((u8 *) found + 4) < lbl_8029CB74) {
-                                    s32 x = *(s32 *) found;
-                                    s32 z = *(s32 *) ((u8 *) found + 8);
-                                    *(s32 *) (obj + 0x60) = x;
-                                    *(f32 *) (obj + 0x64) = *(f32 *) ((u8 *) found + 4);
-                                    *(s32 *) (obj + 0x68) = z;
-                                    *(void **) (obj + 4) = NULL;
-                                    fn_800224DC(arg0, 0x17); return;
-                                }
-                            }
-
-                            {
-                                f32 dot3 = DotVec(&g_unitAxes[1], (Vec *) (self + 0x5C));
-                                if (dot3 > lbl_8029CB1C) {
-                                    *(f32 *) (self + 0x5C) = -*(f32 *) (self + 0x50);
-                                    *(f32 *) (self + 0x60) = -*(f32 *) (self + 0x54);
-                                    *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x58);
-                                } else if (dot3 < lbl_8029CB20) {
-                                    *(Vec *) (self + 0x5C) = *(Vec *) (self + 0x50);
-                                }
-                                *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
-                                *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
-                                *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
-                                CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
-                                NormalizeVec3(self + 0x44);
-                                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
-                                NormalizeVec3(self + 0x5C);
-                                fn_800224DC(arg0, 0xE); return;
-                            }
-                        }
+                    if (*(f32 *) ((u8 *) found + 4) < lbl_8029CB74) {
+                        s32 x = *(s32 *) found;
+                        s32 z = *(s32 *) ((u8 *) found + 8);
+                        *(s32 *) (obj + 0x60) = x;
+                        *(f32 *) (obj + 0x64) = *(f32 *) ((u8 *) found + 4);
+                        *(s32 *) (obj + 0x68) = z;
+                        *(void **) (obj + 4) = NULL;
+                        fn_800224DC(arg0, 0x17);
+                        return;
                     }
                 }
-            event_10:
-                fn_800224DC(arg0, 0x10); return;
+                break;
+            }
+            case 1:
+                break;
+            default:
+                return;
+            }
+
+            {
+                f32 dot3 = DotVec(&g_unitAxes[1], (Vec *) (self + 0x5C));
+                if (dot3 > lbl_8029CB1C) {
+                    *(f32 *) (self + 0x5C) = -*(f32 *) (self + 0x50);
+                    *(f32 *) (self + 0x60) = -*(f32 *) (self + 0x54);
+                    *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x58);
+                } else if (dot3 < lbl_8029CB20) {
+                    *(Vec *) (self + 0x5C) = *(Vec *) (self + 0x50);
+                }
+                *(s32 *) (self + 0x50) = *(s32 *) (&g_unitAxes[1]);
+                *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
+                *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
+                CrossVec((Vec *) (self + 0x50), (Vec *) (self + 0x5C), (Vec *) (self + 0x44));
+                NormalizeVec3(self + 0x44);
+                CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
+                NormalizeVec3(self + 0x5C);
+                fn_800224DC(arg0, 0xE);
+                return;
             }
         }
         }

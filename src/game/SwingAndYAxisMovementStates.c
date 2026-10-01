@@ -7,6 +7,7 @@
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/fabsf.h"
+#include "game/GroundHeightAbove.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -118,7 +119,7 @@ extern const f32 lbl_8029CB80;
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 89.41% (fuzzy)
+ * @note Match: 91.45% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -333,47 +334,9 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         if (!(*(u32 *) (obj + 0) & 8)) {
-            f32 fallbackY;
-            GroundProbe probe;
-            s32 band;
             f32 candidate;
-            s32 haveCandidate;
 
-            if (FindNearestNodeAndStoreResult(g_scene->field0x1C, self + 0x38, &fallbackY) == 0) {
-                fallbackY = lbl_8029CAE0;
-            }
-
-            probe.pos = *(Vec *) (self + 0x38);
-            band = fn_800AFFB4(&probe);
-            haveCandidate = 0;
-            candidate = 0.0f;
-            switch (band) {
-            case 1:
-                if (probe.floorY > fallbackY) {
-                    candidate = probe.floorY;
-                    haveCandidate = 1;
-                }
-                break;
-            case 2:
-                if (probe.ceilY > fallbackY) {
-                    candidate = probe.ceilY;
-                    haveCandidate = 1;
-                }
-                break;
-            case 3:
-                if (probe.floorY > fallbackY) {
-                    candidate = probe.floorY;
-                    haveCandidate = 1;
-                } else if (probe.ceilY > fallbackY) {
-                    candidate = probe.ceilY;
-                    haveCandidate = 1;
-                }
-                break;
-            default:
-                break;
-            }
-
-            if (haveCandidate && *(f32 *) (self + 0x3c) > candidate) {
+            if (GroundHeightAbove((Vec *) (self + 0x38), &candidate) && *(f32 *) (self + 0x3c) > candidate) {
                 *(u32 *) (obj + 0) |= 8;
             }
         }
@@ -391,94 +354,18 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
         *(Vec *) (self + 0x38) = *(Vec *) node;
 
         if (!(*(u32 *) (obj + 0) & 8)) {
-            f32 fallbackY;
-            GroundProbe probe;
-            s32 band;
             f32 candidate;
-            s32 haveCandidate;
 
-            if (FindNearestNodeAndStoreResult(g_scene->field0x1C, self + 0x38, &fallbackY) == 0) {
-                fallbackY = lbl_8029CAE0;
-            }
-
-            probe.pos = *(Vec *) (self + 0x38);
-            band = fn_800AFFB4(&probe);
-            haveCandidate = 0;
-            candidate = 0.0f;
-            switch (band) {
-            case 1:
-                if (probe.floorY > fallbackY) {
-                    candidate = probe.floorY;
-                    haveCandidate = 1;
-                }
-                break;
-            case 2:
-                if (probe.ceilY > fallbackY) {
-                    candidate = probe.ceilY;
-                    haveCandidate = 1;
-                }
-                break;
-            case 3:
-                if (probe.floorY > fallbackY) {
-                    candidate = probe.floorY;
-                    haveCandidate = 1;
-                } else if (probe.ceilY > fallbackY) {
-                    candidate = probe.ceilY;
-                    haveCandidate = 1;
-                }
-                break;
-            default:
-                break;
-            }
-
-            if (haveCandidate && *(f32 *) (self + 0x3c) > candidate) {
+            if (GroundHeightAbove((Vec *) (self + 0x38), &candidate) && *(f32 *) (self + 0x3c) > candidate) {
                 *(u32 *) (obj + 0) |= 8;
             }
             goto ground_check;
         }
 
         {
-            f32 fallbackY;
-            GroundProbe probe;
-            s32 band;
             f32 candidate;
-            s32 haveCandidate;
 
-            if (FindNearestNodeAndStoreResult(g_scene->field0x1C, self + 0x38, &fallbackY) == 0) {
-                fallbackY = lbl_8029CAE0;
-            }
-
-            probe.pos = *(Vec *) (self + 0x38);
-            band = fn_800AFFB4(&probe);
-            haveCandidate = 0;
-            candidate = 0.0f;
-            switch (band) {
-            case 1:
-                if (probe.floorY > fallbackY) {
-                    candidate = probe.floorY;
-                    haveCandidate = 1;
-                }
-                break;
-            case 2:
-                if (probe.ceilY > fallbackY) {
-                    candidate = probe.ceilY;
-                    haveCandidate = 1;
-                }
-                break;
-            case 3:
-                if (probe.floorY > fallbackY) {
-                    candidate = probe.floorY;
-                    haveCandidate = 1;
-                } else if (probe.ceilY > fallbackY) {
-                    candidate = probe.ceilY;
-                    haveCandidate = 1;
-                }
-                break;
-            default:
-                break;
-            }
-
-            if (haveCandidate && *(f32 *) (self + 0x3c) < candidate) {
+            if (GroundHeightAbove((Vec *) (self + 0x38), &candidate) && *(f32 *) (self + 0x3c) < candidate) {
                 fn_80018320(arg0, arg1, farg0);
                 return;
             }
