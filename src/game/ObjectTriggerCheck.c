@@ -80,7 +80,7 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
 }
 
 #include "game/sweep_data/fn_80022934.h"
-#include "game/fn_80136918.h"
+#include "game/UpdateParticleEmitter.h"
 
 /**
  * @note Address: 0x80022934
@@ -96,7 +96,7 @@ s32 fn_80022934(void *a, void *b) {
 
     for (i = 0; i < 4; i++) {
         if (*(void **) (elem + 0x68) != NULL) {
-            fn_80136918(*(void **) (elem + 0x68), *(f32 *) ((u8 *) a + 4));
+            UpdateParticleEmitter(*(void **) (elem + 0x68), *(f32 *) ((u8 *) a + 4));
         }
 
         elem += 4;

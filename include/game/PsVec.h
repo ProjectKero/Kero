@@ -161,6 +161,35 @@ PSVEC_INLINE void SubScaleVec(register Vec *dst, register Vec *a, register Vec *
 #endif
 }
 
+/* dst[0..3] = (a[0..3] - b[0..3]) * k, two lanes at a time */
+PSVEC_INLINE void SubScaleFloat4(register f32 *dst, register f32 *a, register f32 *b, register f32 k) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 azw;
+    register f32 bxy;
+    register f32 bzw;
+
+    asm {
+        psq_l    axy, 0(a), 0, 0
+        psq_l    bxy, 0(b), 0, 0
+        psq_l    azw, 8(a), 0, 0
+        ps_sub   axy, axy, bxy
+        psq_l    bzw, 8(b), 0, 0
+        ps_sub   azw, azw, bzw
+        ps_muls0 axy, axy, k
+        ps_muls0 azw, azw, k
+        psq_st   axy, 0(dst), 0, 0
+        psq_st   azw, 8(dst), 0, 0
+    }
+#else // clang-format on
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        dst[i] = (a[i] - b[i]) * k;
+    }
+#endif
+}
+
 /* dst = {a.x - b.x, 0, a.z - b.z}: single-element loads fill y with 1.0
  * on both sides, so y subtracts to zero. */
 PSVEC_INLINE void SubVecXZ(register Vec *dst, register Vec *a, register Vec *b) {

@@ -5,7 +5,7 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/TrailPool.h"
-#include "game/fn_80136918.h"
+#include "game/UpdateParticleEmitter.h"
 #include "game/fn_8002299C.h"
 
 
@@ -47,7 +47,7 @@ s32 fn_8002299C(Scene *scene, Actor *actor) {
                 actor->vecB.x = lbl_8029CBC4;
                 actor->vecB.y = lbl_8029CBC4;
                 actor->vecB.z = lbl_8029CBC4;
-                fn_80136918(pool, scene->frameDt);
+                UpdateParticleEmitter(pool, scene->frameDt);
                 AddVecInPlace(&actor->vecA, &actor->pos);
                 AddVecInPlace(&actor->vecB, &actor->pos);
                 if (actor->vecA.x > oldMin.x) {
@@ -69,7 +69,7 @@ s32 fn_8002299C(Scene *scene, Actor *actor) {
                     actor->vecB.z = oldMax.z;
                 }
             } else {
-                fn_80136918(pool, scene->frameDt);
+                UpdateParticleEmitter(pool, scene->frameDt);
             }
         }
     }

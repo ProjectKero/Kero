@@ -4,6 +4,7 @@
 #include "game/IntegrateClampedValue.h"
 #include "game/MTRandom.h"
 #include "game/MTRandomFloat.h"
+#include "game/PsVec.h"
 #include "game/SparkPool.h"
 #include "game/fn_80050470.h"
 
@@ -14,7 +15,7 @@ extern const f32 lbl_8029D8EC;
 /**
  * @note Address: 0x80050470
  * @note Size: 0x184
- * @note Match: 83.25% (fuzzy)
+ * @note Match: 99.74% (fuzzy)
  *
  * Spawns a spark at the position `v` points to: finds the first free slot of
  * the level's particle pool (age below the starting age), starts it there,
@@ -22,9 +23,7 @@ extern const f32 lbl_8029D8EC;
  * a velocity that carries its start values to the pool's end values, and two
  * random small fields (+0x40, +0x42). Returns whether a slot was free.
  *
- * NonMatching: retail computes the velocity with paired-single subtracts and
- * scales (two pairs at once); PsVec.h has no pair subtract or pair store, so
- * this is scalar C, plus a swapped register pair in the age test.
+ * NonMatching: a swapped register pair in the age test.
  */
 BOOL fn_80050470(f32 *v) {
     SparkSystem *system = *(SparkSystem **) ((u8 *) g_levelData + 0x2A0);
@@ -48,10 +47,7 @@ BOOL fn_80050470(f32 *v) {
             p->size = IntegrateClampedValue(pool->range1Start, pool->range1End, lbl_8029D8E8, lbl_8029D8EC);
             p->growth = rate * (pool->unk48 - p->size);
             p->start = pool->start;
-            p->velocity.v[0] = (pool->end.v[0] - p->start.v[0]) * rate;
-            p->velocity.v[1] = (pool->end.v[1] - p->start.v[1]) * rate;
-            p->velocity.v[2] = (pool->end.v[2] - p->start.v[2]) * rate;
-            p->velocity.v[3] = (pool->end.v[3] - p->start.v[3]) * rate;
+            SubScaleFloat4(p->velocity.v, pool->end.v, p->start.v, rate);
             p->unk42 = (MTRandomSmall() & 1) ? 1 : 5;
             p->unk40 = -(MTRandomSmall() & 1) + 0xE;
             return TRUE;

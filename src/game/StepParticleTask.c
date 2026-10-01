@@ -21,8 +21,8 @@ Vec g_particleGravity[2] = { { 0.0f, -9.8f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
  * particle that has reached its lifetime is retired (age -1). Otherwise its
  * position moves along its velocity (remembering where it was), gravity
  * pulls the velocity by gravityScale, noise drifts it when the task's
- * PARTICLE_TASK_NOISE_DRIFT flag is set, and PARTICLE_TASK_REPEL_FROM_ANCHOR
- * pushes it away from the anchor on x and z by how far inside repelRadius it
+ * PARTICLE_TASK_NOISE_DRIFT flag is set, and PARTICLE_TASK_REPEL_FROM_POS
+ * pushes it away from the task position on x and z by how far inside radius it
  * is. The task's own hook may then retire it (by returning 0); a survivor
  * advances its color, size, gravityScale and spare value, is counted, and
  * grows the task's bounds by its size on every axis. The bounds are held in
@@ -95,12 +95,12 @@ s32 StepParticleTask(void *arg0, f32 dt) {
                 ScaleAddVec(&p->velocity, &drift, dt, &p->velocity);
             }
         }
-        if (task->flags & PARTICLE_TASK_REPEL_FROM_ANCHOR) {
+        if (task->flags & PARTICLE_TASK_REPEL_FROM_POS) {
             Vec away;
             f32 strength;
 
-            SubVecXZ(&away, &p->pos, &task->anchor);
-            strength = task->repelRadius - NormalizeVec3(&away);
+            SubVecXZ(&away, &p->pos, &task->pos);
+            strength = task->radius - NormalizeVec3(&away);
             ScaleAddVec(&p->velocity, &away, strength, &p->velocity);
         }
 

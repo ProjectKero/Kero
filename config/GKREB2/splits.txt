@@ -3672,8 +3672,8 @@ game/StepParticleTask.c:
 game/ResolveTaskManagerTexture.c:
 	.text       start:0x8013689C end:0x80136918
 
-game/IntegrateClampedValue.c:
-	.text       start:0x80137018 end:0x801370B8
+game/UpdateParticleEmitter.c:
+	.text       start:0x80136918 end:0x801370B8
 
 perlin/noise.c:
 	.text       start:0x801370B8 end:0x80137734

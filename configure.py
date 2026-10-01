@@ -1717,7 +1717,7 @@ config.libs = [
             Object(Matching, "game/ResolveTaskManagerTexture.c"),
             Object(Matching, "game/AllocTaskManager.c"),
             Object(NonMatching, "game/StepParticleTask.c"),  # StepParticleTask (0x80136544, size 0x358): the tick of the 0x70-byte-element particle tasks AllocTask makes.
-            Object(Matching, "game/IntegrateClampedValue.c"),
+            Object(NonMatching, "game/UpdateParticleEmitter.c"),  # UpdateParticleEmitter (0x80136918, size 0x700) with IntegrateClampedValue (0x80137018, inlined into it): runs a ParticleTask as an emitter.
             Object(Matching, "game/GetGlyphTableEntry.c"),
             Object(NonMatching, "game/LayoutText.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/LookupGlyphCell.c"),
