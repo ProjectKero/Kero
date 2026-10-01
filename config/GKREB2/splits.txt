@@ -653,6 +653,12 @@ game/CompareSweepContacts.c:
 game/fn_800401F4.c:
 	.text       start:0x800401F4 end:0x800403BC
 
+game/SegmentHitsPolygon.c:
+	.text       start:0x800403BC end:0x80040644
+
+game/CollectSweepPathNodes.c:
+	.text       start:0x80040644 end:0x80040A14
+
 game/CalcProjectileRange.c:
 	.text       start:0x80041998 end:0x80041B08
 

@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/CollisionNode.h"
+#include "game/PsVec.h"
+#include "game/SharedConstants.h"
 
 /* The scratch record of the collision-node sweep queries (g_sweepQuery):
  * CollectAabbNodesAlongClippedSegment fills `hits` with the nodes whose
@@ -18,11 +20,40 @@ typedef struct SweepQuery {
     Vec boxMax;          /* +0x1C */
     Vec origin;          /* +0x28: the query frame's origin */
     f32 axes[3][3];      /* +0x34: the query frame's rows */
-    u8 pad58[0x140 - 0x58];
+    Vec frameMin;        /* +0x58: the path's extent in the query frame (axes[0], axes[1], axes[2]) */
+    Vec frameMax;        /* +0x64 */
+    u8 pad70[0x140 - 0x70];
     Mtx44 toLocal;       /* +0x140: world to query frame: the transpose of `axes`, moved by -origin */
     u8 pad180[0x1C0 - 0x180];
 } SweepQuery;
 
 extern SweepQuery g_sweepQuery;
+
+/* Builds the query's world-to-frame matrix on first use: the transpose of its
+ * axes, moved by -origin. */
+static inline void BuildSweepQueryToLocal(SweepQuery *query) {
+    if (query->hasToLocal == 0) {
+        f32 (*m)[4] = query->toLocal;
+        f32 (*axes)[3] = query->axes;
+
+        m[0][0] = axes[0][0];
+        m[0][1] = axes[1][0];
+        m[0][2] = axes[2][0];
+        m[0][3] = lbl_8029D27C;
+        m[1][0] = axes[0][1];
+        m[1][1] = axes[1][1];
+        m[1][2] = axes[2][1];
+        m[1][3] = lbl_8029D27C;
+        m[2][0] = axes[0][2];
+        m[2][1] = axes[1][2];
+        m[2][2] = axes[2][2];
+        m[2][3] = lbl_8029D27C;
+        m[3][0] = -DotVec(&query->origin, (Vec *) axes[0]);
+        m[3][1] = -DotVec(&query->origin, (Vec *) axes[1]);
+        m[3][2] = -DotVec(&query->origin, (Vec *) axes[2]);
+        m[3][3] = lbl_8029D278;
+        query->hasToLocal = 1;
+    }
+}
 
 #endif

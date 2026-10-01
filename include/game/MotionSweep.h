@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/CollisionNode.h"
 #include "game/IndexedElementArray.h"
 #include "game/SweepContact.h"
 
@@ -24,9 +25,12 @@ typedef struct MotionSweep {
     u16 pathCount;             /* +0x80: points in `path` */
     u8 pad82[0x8C - 0x82];
     f32 unk8C;                 /* +0x8C */
-    s32 unk90;                 /* +0x90 */
+    CollisionNode *touchedNodes; /* +0x90: the nodes the path was found to touch, linked through resultNext */
     s32 contactCount;          /* +0x94 */
     SweepContact contacts[1];  /* +0x98 */
 } MotionSweep;
+
+/* The node flag a sweep sets on the nodes it touches or has contacts with, and clears before the next. */
+#define SWEEP_NODE_FLAG_CONTACT 0x80000
 
 #endif
