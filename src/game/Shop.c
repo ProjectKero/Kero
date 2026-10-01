@@ -1521,7 +1521,7 @@ void DrawShopGridBadges(void *ctx) {
 /**
  * @note Address: 0x80066540
  * @note Size: 0x5BC
- * @note Match: 61.60% (fuzzy)
+ * @note Match: 76.57% (fuzzy)
  *
  * The Shop screen's (game state 5) real `init` entry point -
  * `g_gameStates[GAME_STATE_SHOP].init` (game/GameState.h). Was a
@@ -1616,8 +1616,8 @@ void InitShopState(void) {
 /* TRUE 100% elsewhere, see game/SetScreenFadeOverlayEasingType.c */
 
 
-    Scene *scene = g_scene;
     void *saveSlot = g_currentSaveSlot;
+    Scene *scene = g_scene;
     void *ctx;
     void *renderCtx;
     s32 i;
@@ -1691,13 +1691,21 @@ void InitShopState(void) {
         M2C_FIELD(ctx, s32 *, 0x2E4) = 0xAFAFFF;
     }
 
-    {
-        u8 *dst = (u8 *) ctx + 0x31E;
-        u8 *src = (u8 *) saveSlot + 0x1E;
+    /* Two rows of 10 flag bytes; retail has the 10 copies unrolled inside
+     * a 2-iteration counter loop. */
+    for (i = 0; i < 2; i++) {
+        s32 off = i * 10;
 
-        for (i = 0; i < 20; i++) {
-            dst[i] = src[i];
-        }
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 0) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 0);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 1) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 1);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 2) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 2);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 3) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 3);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 4) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 4);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 5) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 5);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 6) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 6);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 7) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 7);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 8) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 8);
+        M2C_FIELD(ctx, u8 *, 0x31E + off + 9) = M2C_FIELD(saveSlot, u8 *, 0x1E + off + 9);
     }
 
     M2C_FIELD(ctx, u8 *, 0x31D) = 0;
