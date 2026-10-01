@@ -207,6 +207,8 @@ s32 UpdateJpTitleMoviePhase(void *ctx_, PadSlot *pad, f32 dt) {
         break;
     case 2:
         UpdateMovieState(ctx->movie, dt);
+        /* Retail compares the movie state as a signed int here (cmpwi), while Movie.c
+         * itself compares it unsigned, so the cast is real, not a match trick. */
         if ((s32) ctx->movie->state != MOVIE_PLAYING) {
             CloseMovie(ctx->movie);
             DestroyMovie(ctx->movie);

@@ -6,8 +6,8 @@
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CB08;
 
 /* The movement states keep the actor's orientation basis in actor->rot:
  * rot[1] is the ground normal (up), rot[2] the facing direction, and

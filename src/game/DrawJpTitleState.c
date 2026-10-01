@@ -35,6 +35,8 @@ void DrawJpTitleState(JpTitleState *ctx) {
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
 
+    /* Retail compares the phase byte as a signed int here (cmpwi); the phase
+     * handlers compare it unsigned (cmplwi). */
     if ((s32) ctx->phase != 5) {
         TexturedRect banner;
 

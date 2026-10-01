@@ -5,8 +5,8 @@
 #include <dolphin/mtx.h>
 #include "game/GroundProbe.h"
 #include "game/fn_800AFFB4.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CAF4;
 
 /* The height the surfaces around `pos` allow: the floor when only a floor
  * is found, the ceiling when only a ceiling is found, and when both are

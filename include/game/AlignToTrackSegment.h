@@ -12,8 +12,8 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_8012B7E4.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CB08;
 
 /* Turns the actor's orientation basis (actor + 0x44) by the rotation that
  * takes the node pair fn_8012B7E4 reports (via ComputeNormalizedDelta) onto

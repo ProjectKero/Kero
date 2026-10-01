@@ -6,9 +6,8 @@
 #include "game/Actor.h"
 #include "game/PsVec.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CB08;
-extern const f32 lbl_8029CAE4;
 
 /* Steps the movement record's track cursor (the marker at obj+0x110 walks
  * the track's node array eight indices per call) and returns the node it

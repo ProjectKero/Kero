@@ -7,8 +7,8 @@
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
 #include "game/fn_800AFFB4.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029CAE0; /* -FLT_MAX, "no surface yet" sentinel */
 
 /* The movement states' shared check: does a ground surface under `pos` lie
  * above the octree's nearest one? The probe's floor is preferred, the ceiling
