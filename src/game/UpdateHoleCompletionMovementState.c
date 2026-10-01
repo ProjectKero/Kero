@@ -20,24 +20,7 @@
 #include "game/fn_80040FEC.h"
 #include "game/SharedConstants.h"
 #include "game/PsVec.h"
-
-/* Recurring "adopt a hit node's normal" idiom: cross self->0x44 against
- * a fixed row in place, normalize, and if still below threshold repeat
- * once more (real disasm's retry shuffle differs slightly - a
- * self-vs-self reapplication in the "cached hit" call sites vs a
- * plain repeat in the "fresh lookup via FindNearestNodeAndCacheResult" ones; both
- * approximated the same way here, a known residual gap), then derive
- * a secondary axis into self->0x5C. */
-#define ADOPT_HIT_AXES(SELF, ROW) \
-    do { \
-        CrossVec((ROW), (Vec *) ((SELF) + 0x44), (Vec *) ((SELF) + 0x44)); \
-        if (NormalizeVec3((SELF) + 0x44) < lbl_8029CB08) { \
-            CrossVec((ROW), (Vec *) ((SELF) + 0x44), (Vec *) ((SELF) + 0x44)); \
-            NormalizeVec3((SELF) + 0x44); \
-        } \
-        CrossVec((ROW), (Vec *) ((SELF) + 0x44), (Vec *) ((SELF) + 0x5c)); \
-        NormalizeVec3((SELF) + 0x5c); \
-    } while (0)
+#include "game/ActorGroundFrame.h"
 
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
 extern void *g_levelData;
@@ -96,7 +79,7 @@ extern const f32 lbl_8029CB74;
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 74.41% (fuzzy)
+ * @note Match: 78.26% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -108,7 +91,7 @@ extern const f32 lbl_8029CB74;
  * pan effect (CopySceneSlotView/ActivateSceneView/SetVec3/SetupVec3AddPairedSingle/
  * SetSceneCameraLookAt). If bit 0x80000000 is set (a "final hole" state), adopts
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
- * 0x54/0x58` (via the shared ADOPT_HIT_AXES idiom), dispatches on the
+ * 0x54/0x58` (via SeatActorOnGroundNode / SeatActorOnCachedGround), dispatches on the
  * resulting duration bucket (`arg1->0x114`) to either fire a hazard
  * marker callback + fn_800224DC event 6, or fn_800128F8, and returns.
  *
@@ -130,12 +113,8 @@ extern const f32 lbl_8029CB74;
  * `g_scene->0x1C->0x364` reads a fixed "hole sunk" marker value;
  * 3/4 = sunk, adopting the hit node on 3) and sets bit 2 once resolved.
  *
- * NonMatching first pass: control flow/field offsets/call arguments
- * cross-checked against ground-truth disasm
- * (build/GKREB2/asm/auto_01_80014928_text.s). The "cached hit"
- * branches' own retry shuffle (a self-vs-self reapplication in real
- * disasm) is approximated by ADOPT_HIT_AXES as a plain repeat rather
- * than transcribed separately.
+ * NonMatching: control flow/field offsets/call arguments cross-checked
+ * against ground-truth disasm (build/GKREB2/asm/auto_01_80014928_text.s).
  *
  * REAL BUGS found and fixed 2026-09-10 (fresh rawdiff - "first pass"
  * had never actually been checked against retail bytes): 64.12% ->
@@ -161,25 +140,10 @@ extern const f32 lbl_8029CB74;
  *     that was simply wrong - it's very much in scope, just not
  *     reverse-engineered yet at the time that comment was written.
  *
- * Remaining gap is the ADOPT_HIT_AXES macro's own pre-existing
- * documented approximation above (verified still accurate via this
- * same fresh rawdiff pass: retail's "cached/fresh hit node" branches
- * cross the ACTUAL hit-node pointer (`hit`/`fresh`, held live in a
- * callee-saved register) against a fixed row, not `self+0x44` against
- * itself as this file's shared macro currently does at every one of
- * its ~6 call sites) plus the resulting register-allocation cascade -
- * legitimate future work, not chased further this pass given the
- * amount of per-call-site paired-single re-derivation it would need.
- *
- * REAL BUG found and fixed (scattered-extern disagreement audit): the
- * hit-reaction fn_80040FEC call had a spurious 4th argument
- * (`*(s32 *) (self + 0x38)`) that doesn't exist in retail - disasm at
- * this exact call site shows only r3/r4/r5 set immediately before the
- * `bl` (marker, marker+0x54, 1); the register a 4th arg would occupy
- * (r6) was already consumed by the preceding `marker->0xec = self->0x38`
- * store and never reloaded for the call. Matches fn_80040FEC's real
- * 3-arg header (include/game/fn_80040FEC.h) and its other, already-
- * correct 3-arg call sites project-wide.
+ * The ground-node / cached-record normal adoption goes through the shared
+ * ActorGroundFrame helpers (retail's inlined sequence), which cross the real
+ * node normal rather than the old tangent. Remaining gap: register allocation
+ * and per-call-site scheduling.
  */
 void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -251,15 +215,13 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         if (hit == NULL) {
             u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
             if (fresh != NULL) {
-                ADOPT_HIT_AXES(self, &g_unitAxes[1]);
+                SeatActorOnGroundNode((Actor *) arg0, (Vec *) fresh);
                 kind = 1;
-                *(Vec *) (self + 0x50) = *(Vec *) (fresh + 0);
             } else {
                 kind = 0;
             }
         } else {
-            *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
-            ADOPT_HIT_AXES(self, &g_unitAxes[1]);
+            SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
             kind = 2;
         }
 
@@ -667,14 +629,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         if (hit == NULL) {
                             u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                             if (fresh != NULL) {
-                                ADOPT_HIT_AXES(self, &g_unitAxes[1]);
-                                *(Vec *) (self + 0x50) = *(Vec *) (fresh + 0);
+                                SeatActorOnGroundNode((Actor *) arg0, (Vec *) fresh);
                             }
                         } else {
-                            *(f32 *) (self + 0x50) = *(f32 *) (hit + 0x50);
-                            *(f32 *) (self + 0x54) = *(f32 *) (hit + 0x54);
-                            *(f32 *) (self + 0x58) = *(f32 *) (hit + 0x58);
-                            ADOPT_HIT_AXES(self, &g_unitAxes[1]);
+                            SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
                         }
                     }
                 }
@@ -697,12 +655,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (hit == NULL) {
                     u8 *fresh = FindNearestNodeAndCacheResult(g_scene->field0x1C, self + 0x38);
                     if (fresh != NULL) {
-                        ADOPT_HIT_AXES(self, &g_unitAxes[1]);
-                        *(Vec *) (self + 0x50) = *(Vec *) (fresh + 0);
+                        SeatActorOnGroundNode((Actor *) arg0, (Vec *) fresh);
                     }
                 } else {
-                    *(Vec *) (self + 0x50) = *(Vec *) (hit + 0x50);
-                    ADOPT_HIT_AXES(self, &g_unitAxes[1]);
+                    SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
                 }
             }
         }
