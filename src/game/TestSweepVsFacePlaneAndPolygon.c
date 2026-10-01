@@ -22,7 +22,7 @@ typedef struct AxisPair {
 /**
  * @note Address: 0x800B30A0
  * @note Size: 0x230
- * @note Match: 83.18% (fuzzy)
+ * @note Match: 82.14% (fuzzy)
  *
  * Called once per face-record by game/AccumulateSweepAgainstFaceRecordList.c's loop as
  * `TestSweepVsFacePlaneAndPolygon(record, node, arrBase, cur)`. `record` (built by the
@@ -74,6 +74,7 @@ s32 TestSweepVsFacePlaneAndPolygon(void *record, void *node, void *arrBase, void
     s32 axis, axisA, axisB;
     AxisPair prev;
     AxisPair cur2;
+    s32 inside = 1;
     s32 i;
 
     SubVec(&delta, &ctx->srcPoints[1], v0);
@@ -127,10 +128,14 @@ s32 TestSweepVsFacePlaneAndPolygon(void *record, void *node, void *arrBase, void
         cur2.a = curA;
 
         if (cross > kSegmentIntersectEpsilon) {
-            return 0;
+            inside = 0;
+            break;
         }
     }
 
-    ScaleVec(&ctx->delta0, (Vec *) normal, ctx->threshold - dotB);
-    return 1;
+    if (inside) {
+        ScaleVec(&ctx->delta0, (Vec *) normal, ctx->threshold - dotB);
+        return 1;
+    }
+    return 0;
 }
