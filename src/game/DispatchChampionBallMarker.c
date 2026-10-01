@@ -57,7 +57,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
 /**
  * @note Address: 0x8004C3F4
  * @note Size: 0x888
- * @note Match: 83.51% (fuzzy)
+ * @note Match: 85.19% (fuzzy)
  *
  * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
@@ -276,7 +276,13 @@ f32 *DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 4U;
             return result;
         }
-        M2C_FIELD(anim, f32 *, 0x18) = (f32) (EvaluateEasingCurve(1, 1.0f - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), 1.0f) * M2C_FIELD(temp_r30, f32 *, 0x34));
+        {
+            f32 ease = EvaluateEasingCurve(1, 1.0f - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), 1.0f);
+
+            ScaleAddVec(&M2C_FIELD(temp_r30, Actor **, 0x1C)->pos, &M2C_FIELD(temp_r30, Vec *, 0x28), ease,
+                        &M2C_FIELD(temp_r30, Actor **, 0x48)->pos);
+            M2C_FIELD(anim, f32 *, 0x18) = (f32) (ease * M2C_FIELD(temp_r30, f32 *, 0x34));
+        }
         return M2C_FIELD(temp_r30, f32 **, 0x1C);
     }
     case 4: {
