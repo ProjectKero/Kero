@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
+#include "game/PsVec.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/GameSystem.h"
@@ -61,7 +62,7 @@ extern const f32 lbl_8029E958;
 /**
  * @note Address: 0x80092000
  * @note Size: 0xEF0
- * @note Match: 75.63% (fuzzy)
+ * @note Match: 80.16% (fuzzy)
  *
  * `lbl_8016E4BC[1]` - one of StrokePlay's 10 per-"kind" claim/aim/resolve
  * dispatch entries (see game/LevelStateUpdateStrokePlay.c's own
@@ -188,14 +189,14 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
         /* fallthrough - pad != NULL joins the shared resolve tail below */
     default: {
-        void *actor = ((Scene *) scene)->activeView;
+        SceneView *actor = ((Scene *) scene)->activeView;
         PadSlot buf;
         BOOL didResolve = FALSE;
 
         switch ((s32) lbl_8029C142) {
         case 3:
-            if (actor != (u8 *) scene + 0x410) {
-                if (actor == (u8 *) scene + 0x70) {
+            if (actor != &((Scene *) scene)->views[1]) {
+                if (actor == &((Scene *) scene)->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
                     fn_800BD73C(ActivateSceneView(scene, 2), ctx + 0x300, 0);
                 }
@@ -306,28 +307,13 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         }
 
         if (didResolve) {
-            f32 delta[4];
+            Vec delta;
 
             ApplyStrokePlayAimInput(ctx, actor, &buf, dt);
 
             {
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = (f32 *) (ctx + 0x354);
-                register f32 *pB = (f32 *) ((u8 *) M2C_FIELD(rec, void **, 0x10) + 0x38);
-                register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 0, 0
-                    psq_l    ps_b0, 0(pB), 0, 0
-                    psq_l    ps_a1, 8(pA), 1, 0
-                    psq_l    ps_b1, 8(pB), 1, 0
-                    ps_sub   ps_a0, ps_a0, ps_b0
-                    ps_sub   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 1, 0
-                }
-#endif // clang-format on
-                M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(delta);
+                SubVec(&delta, &M2C_FIELD(ctx, Vec *, 0x354), &M2C_FIELD(rec, Actor **, 0x10)->pos);
+                M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(&delta.x);
             }
 
             if (M2C_FIELD(ctx, f32 *, 0x300) > M2C_FIELD(ctx, f32 *, 0x304)) {
@@ -415,12 +401,12 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             }
 
             if (mask & 0x200) {
-                if (actor == (u8 *) scene + 0x410) {
+                if (actor == &((Scene *) scene)->views[1]) {
                     goto resolve_hover;
                 }
             } else if (mask & 0x800) {
-                if (actor != (u8 *) scene + 0x410) {
-                    if (actor == (u8 *) scene + 0x70) {
+                if (actor != &((Scene *) scene)->views[1]) {
+                    if (actor == &((Scene *) scene)->views[0]) {
                         CopySceneSlotView(scene, 2, 0);
                         fn_800BD73C(ActivateSceneView(scene, 2), ctx + 0x300, 0);
                     }
@@ -432,7 +418,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     goto resolve_hover;
                 }
             } else if (mask & 0x100) {
-                if (actor != (u8 *) scene + 0x70) {
+                if (actor != &((Scene *) scene)->views[0]) {
                 resolve_hover:
                     actor = ActivateSceneView(scene, 0);
                     OrbitSceneViewCamera((SceneView *) actor, (Vec *) (ctx + 0x324), 0);
@@ -447,7 +433,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             }
         resolve_done:
 
-            if ((actor == (u8 *) scene + 0x70) && (dx != 0 || dy != 0)) {
+            if ((actor == &((Scene *) scene)->views[0]) && (dx != 0 || dy != 0)) {
                 memcpy((u8 *) scene + 0x7B0, actor, 0x3A0);
                 actor = ActivateSceneView(scene, 2);
                 fn_800BD73C(actor, ctx + 0x300, 0);
@@ -467,132 +453,36 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                     fn_800BD6A8(actor, ctx + 0x300);
                 }
             } else {
-                f32 vec[4]; /* {sp38,sp3c},{sp40,sp44} pair-of-pairs, matching SetupAimTurnState's own varR30 tilt-blend layout */
+                Vec vec;
                 BOOL anyTilt = FALSE;
 
-                vec[0] = kStateFieldC150Zero;
-                vec[1] = kStateFieldC150Zero;
-                vec[2] = kStateFieldC150Zero;
+                vec.x = kStateFieldC150Zero;
+                vec.y = kStateFieldC150Zero;
+                vec.z = kStateFieldC150Zero;
 
-                /* Real Gekko paired-single madds0 tilt-blend, hand-
-                 * transcribed from disasm (m2c cannot decode ps_madds0) -
-                 * same shape as SetupAimTurnState's own equivalent block, blending
-                 * `actor`'s own [0x18,0x20]/[0xC,0x14] float pairs toward
-                 * `vec` by a scale factor derived from the signed
-                 * stick/substick delta byte, dt, and 3 shared constants. */
+                /* Pan the camera along its up and right axes by the stick delta. */
                 if (dy != 0) {
-                    register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-                    register const f32 *pC1 = &lbl_8029E8F0;
-                    register const f32 *pC2 = &lbl_8029E8A4;
-                    register const f32 *pC3 = &lbl_8029E8D0;
-                    register f32 tiltF = (f32) dy;
-                    register f32 dtF = dt;
-                    register f32 *p18 = (f32 *) ((u8 *) actor + 0x18);
-                    register f32 *p0 = &vec[0];
-                    register f32 *p20 = (f32 *) ((u8 *) actor + 0x20);
-                    register f32 *p2 = &vec[2];
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        lfs      ps_c1, 0(pC1)
-                        lfs      ps_c2, 0(pC2)
-                        lfs      ps_c3, 0(pC3)
-                        fmuls    ps_k, tiltF, dtF
-                        fmuls    ps_k, ps_c1, ps_k
-                        fmuls    ps_k, ps_c2, ps_k
-                        fdivs    ps_k, ps_k, ps_c3
-                        psq_l    ps_tmp1, 0(p18), 0, 0
-                        psq_l    ps_c1, 0(p0), 0, 0
-                        psq_l    ps_tmp2, 0(p20), 1, 0
-                        psq_l    ps_c2, 0(p2), 1, 0
-                        ps_madds0 ps_tmp1, ps_tmp1, ps_k, ps_c1
-                        ps_madds0 ps_tmp2, ps_tmp2, ps_k, ps_c2
-                        psq_st   ps_tmp1, 0(p0), 0, 0
-                        psq_st   ps_tmp2, 0(p2), 1, 0
-                    }
-#endif // clang-format on
+                    ScaleAddVec(&vec, &actor->camera.up, (lbl_8029E8A4 * (lbl_8029E8F0 * ((f32) dy * dt))) / lbl_8029E8D0, &vec);
                     anyTilt = TRUE;
                 }
                 if (dx != 0) {
-                    register f32 ps_k, ps_tmp1, ps_tmp2, ps_c1, ps_c2, ps_c3;
-                    register const f32 *pC1 = &lbl_8029E8F0;
-                    register const f32 *pC2 = &lbl_8029E8A4;
-                    register const f32 *pC3 = &lbl_8029E8D0;
-                    register f32 tiltF = (f32) dx;
-                    register f32 dtF = dt;
-                    register f32 *pC = (f32 *) ((u8 *) actor + 0xC);
-                    register f32 *p0 = &vec[0];
-                    register f32 *p14 = (f32 *) ((u8 *) actor + 0x14);
-                    register f32 *p2 = &vec[2];
-#ifdef __MWERKS__ // clang-format off
-                    ASM {
-                        lfs      ps_c1, 0(pC1)
-                        lfs      ps_c2, 0(pC2)
-                        lfs      ps_c3, 0(pC3)
-                        fmuls    ps_k, tiltF, dtF
-                        fmuls    ps_k, ps_c1, ps_k
-                        fmuls    ps_k, ps_c2, ps_k
-                        fdivs    ps_k, ps_k, ps_c3
-                        psq_l    ps_tmp1, 0(pC), 0, 0
-                        psq_l    ps_c1, 0(p0), 0, 0
-                        psq_l    ps_tmp2, 0(p14), 1, 0
-                        psq_l    ps_c2, 0(p2), 1, 0
-                        ps_madds0 ps_tmp1, ps_tmp1, ps_k, ps_c1
-                        ps_madds0 ps_tmp2, ps_tmp2, ps_k, ps_c2
-                        psq_st   ps_tmp1, 0(p0), 0, 0
-                        psq_st   ps_tmp2, 0(p2), 1, 0
-                    }
-#endif // clang-format on
+                    ScaleAddVec(&vec, &actor->camera.right, (lbl_8029E8A4 * (lbl_8029E8F0 * ((f32) dx * dt))) / lbl_8029E8D0, &vec);
                     anyTilt = TRUE;
                 }
 
                 if (anyTilt) {
                     Vec out2;
 
+                    AddVecInPlace(&vec, &actor->camera.eye);
                     if (GetSkyDomePosition(&out2) != 0) {
-                        f32 delta2[4];
-                        register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                        register f32 *pA = vec;
-                        register f32 *pB = &out2.x;
-                        register f32 *pDst = delta2;
-#ifdef __MWERKS__ // clang-format off
-                        ASM {
-                            psq_l    ps_a0, 0(pA), 0, 0
-                            psq_l    ps_b0, 0(pB), 0, 0
-                            psq_l    ps_a1, 8(pA), 1, 0
-                            psq_l    ps_b1, 8(pB), 1, 0
-                            ps_add   ps_a0, ps_a0, ps_b0
-                            ps_add   ps_a1, ps_a1, ps_b1
-                            psq_st   ps_a0, 0(pA), 0, 0
-                            psq_st   ps_a1, 8(pA), 1, 0
-                        }
-#endif // clang-format on
-                        {
-                            register f32 ps_c0, ps_c1, ps_d0, ps_d1;
-                            register f32 *pC = vec;
-                            register f32 *pD = &out2.x;
-                            register f32 *pDst2 = delta2;
-#ifdef __MWERKS__ // clang-format off
-                            ASM {
-                                psq_l    ps_c0, 0(pC), 0, 0
-                                psq_l    ps_d0, 0(pD), 0, 0
-                                psq_l    ps_c1, 8(pC), 1, 0
-                                psq_l    ps_d1, 8(pD), 1, 0
-                                ps_sub   ps_c0, ps_c0, ps_d0
-                                ps_sub   ps_c1, ps_c1, ps_d1
-                                psq_st   ps_c0, 0(pDst2), 0, 0
-                                psq_st   ps_c1, 8(pDst2), 1, 0
-                            }
-#endif // clang-format on
-                        }
-                        if (ComputeDistance3D(delta2) < lbl_8029E958) {
-                            M2C_FIELD(actor, f32 *, 0) = vec[0];
-                            M2C_FIELD(actor, f32 *, 4) = vec[1];
-                            M2C_FIELD(actor, f32 *, 8) = vec[2];
+                        Vec delta2;
+
+                        SubVec(&delta2, &vec, &out2);
+                        if (ComputeDistance3D(&delta2.x) < lbl_8029E958) {
+                            actor->camera.eye = vec;
                         }
                     } else {
-                        M2C_FIELD(actor, f32 *, 0) = vec[0];
-                        M2C_FIELD(actor, f32 *, 4) = vec[1];
-                        M2C_FIELD(actor, f32 *, 8) = vec[2];
+                        actor->camera.eye = vec;
                     }
                 }
             }
@@ -600,24 +490,10 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             ApplyStrokePlayAimInput(ctx, actor, pad, dt);
 
             {
-                f32 delta[4];
-                register f32 ps_a0, ps_a1, ps_b0, ps_b1;
-                register f32 *pA = (f32 *) (ctx + 0x354);
-                register f32 *pB = (f32 *) ((u8 *) M2C_FIELD(rec, void **, 0x10) + 0x38);
-                register f32 *pDst = delta;
-#ifdef __MWERKS__ // clang-format off
-                ASM {
-                    psq_l    ps_a0, 0(pA), 0, 0
-                    psq_l    ps_b0, 0(pB), 0, 0
-                    psq_l    ps_a1, 8(pA), 1, 0
-                    psq_l    ps_b1, 8(pB), 1, 0
-                    ps_sub   ps_a0, ps_a0, ps_b0
-                    ps_sub   ps_a1, ps_a1, ps_b1
-                    psq_st   ps_a0, 0(pDst), 0, 0
-                    psq_st   ps_a1, 8(pDst), 1, 0
-                }
-#endif // clang-format on
-                M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(delta);
+                Vec delta;
+
+                SubVec(&delta, &M2C_FIELD(ctx, Vec *, 0x354), &M2C_FIELD(rec, Actor **, 0x10)->pos);
+                M2C_FIELD(ctx, f32 *, 0x484) = ComputeDistance3D(&delta.x);
             }
 
             if (M2C_FIELD(ctx, f32 *, 0x300) > M2C_FIELD(ctx, f32 *, 0x304)) {
