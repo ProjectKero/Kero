@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "main.h"
-#include "game/fn_8008AF9C.h"
+#include "game/BottleCapGallery.h"
 #include "game/UpdateBottleCapGallery.h"
 #include "game/BottleCapState.h"
 
@@ -18,7 +18,7 @@
 void UpdateBottleCapState(s32 arg) {
     void *state = g_bottleCapState;
 
-    fn_8008AF9C(g_bottleCapState, arg);
+    StepBottleCapGallery(g_bottleCapState, arg);
     if (g_frameUpdateSuspended == 0) {
         UpdateBottleCapGallery(state);
     }

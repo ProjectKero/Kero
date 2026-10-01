@@ -4651,15 +4651,13 @@ Color4f lbl_8014A9C0 = {0.0f, 0.0f, 0.0f, 0.0f};
 
 Color4f lbl_8014A9D0 = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f lbl_8014A9E0 = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kBottleCapFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f lbl_8014A9F0 = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kBottleCapFadeInEnd = {0.0f, 0.0f, 0.0f, 0.0f};
 
-char lbl_8014AA00[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
+Color4f kBottleCapFadeOutStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
-char lbl_8014AA10[16] = 
-    "\000\000\000\000\000\000\000\000\000\000\000\000\?\200\000\000";
+Color4f kBottleCapFadeOutEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 /* #1  プリプリ */
 char kScooterBcNameJp[16] = 

@@ -963,6 +963,7 @@ config.libs = [
             Object(Matching, "game/fn_8008A7D0.c"),
             Object(Matching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
+            Object(NonMatching, "game/StepBottleCapGallery.c"),  # StepBottleCapGallery (0x8008AF9C, size 0x2AC) and HandleBottleCapGalleryInput (0x8008B248, size 0x7E8): the Bottle Cap gallery screen's per-update logic.
             Object(NonMatching, "game/UpdateBottleCapGallery.c"),  # UpdateBottleCapGallery (was fn_8008BA30): first-time decompile of the Bottle Cap gallery screen's per-frame update+draw orchestrator - 74.4% fuzzy, register-allocation/stack-frame residuals only - see file's own comment.
             Object(NonMatching, "game/DrawBottleCapGalleryPanel.c"),  # DrawBottleCapGalleryPanel (was fn_8008BEFC): first-time decompile of the gallery's background/chrome draw pass - 71.9% fuzzy, register-allocation residuals only - see file's own comment.
             Object(Matching, "game/BottleCapState.c"),

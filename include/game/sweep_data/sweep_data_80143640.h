@@ -2182,9 +2182,6 @@ extern char lbl_8014A908[];
 
 extern char lbl_8014A944[];
 
-extern char lbl_8014AA00[];
-
-extern char lbl_8014AA10[];
 
 extern char lbl_8014C800[];
 

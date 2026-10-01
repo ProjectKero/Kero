@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
+#include "game/BottleCapGallery.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/UpdateBottleCapGallery.h"
@@ -50,12 +51,7 @@ void fn_8012DD0C(void *arg0, u32 *arg1); /* game/fn_8012DD0C.c */
  * file's own landing notes) - left as anonymous pooled constants, same
  * convention as every other undedicated float literal in this project. */
 extern const f32 lbl_8029E760; /* -5.0f: ctx->0x38 must exceed this for the hover-rotation loop below to run at all */
-extern f32 kBottleCapActorNegZ; /* -1.4f: SetVec3's z arg */
 extern const f32 lbl_8029E768; /* -3.5f: per-slot lower depth gate */
-extern f32 kBottleCapActorHalf; /*  0.5f: SetVec3's y arg */
-extern f32 kBottleCapActorOne; /*  1.0f */
-extern f32 kBottleCapActorZero; /*  0.0f: SetVec3's x arg, also the "already at zero distance" rsqrt skip constant */
-extern const f32 lbl_8029E73C; /*  3.5f: per-slot upper depth gate */
 extern const f32 lbl_8029E76C; /*  2.5f: fixed vertical offset combined with the focus actor's own +0x8 field */
 extern const f32 lbl_8029E770; /*  480.0f: ctx->0x3c reveal-progress gate for the sparkle-event loop */
 extern const f32 lbl_8029E774; /* -640.0f: per-slot growth lower gate for the sparkle-event loop */
@@ -191,7 +187,7 @@ void UpdateBottleCapGallery(void *a) {
             void *slot = (u8 *) ctx + 0x50 + i * 0xA0;
             f32 slotZ = M2C_FIELD(slot, f32 *, 0x8);
 
-            if ((slotZ > lbl_8029E768) && (slotZ < lbl_8029E73C)) {
+            if ((slotZ > lbl_8029E768) && (slotZ < kBottleCapSlideInX)) {
                 Mtx44 identB;
                 Mtx44 rowMtx;
                 f32 axisVec[3];

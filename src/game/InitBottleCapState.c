@@ -4,6 +4,7 @@
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/InitBottleCapState.h"
+#include "game/BottleCapGallery.h"
 #include "doom/z_zone.h"
 #include "game/ResetScene.h"
 #include "game/Message.h"
@@ -31,16 +32,6 @@
  * for the relocation to match, see kero_register_tiebreak_playbook's
  * "anonymous-vs-named pooled constant" rule). Real per-constant purpose
  * unconfirmed beyond their one use site each below. */
-extern const f32 kBottleCapEntryOffsetX;   /* 0x8029E71C, 3.6f - slot+8 */
-extern const f32 kBottleCapEntryOffsetY;   /* 0x8029E718, 640.1f - slot+0xC */
-extern const f32 kBottleCapEntryScale;     /* 0x8029E738, 1.8f - slot+0x10 */
-extern const f32 kBottleCapStateFieldA;    /* 0x8029E714, -5.1f - state+0x38 */
-extern const f32 kBottleCapStateFieldB;    /* 0x8029E798, 480.1f - state+0x3C */
-extern const f32 kBottleCapActorFieldD;    /* 0x8029E79C, 0.9599311f - actor+0x164 */
-extern const f32 kBottleCapActorZero;      /* 0x8029E734, 0.0f - SetVec3's x arg */
-extern const f32 kBottleCapActorHalf;      /* 0x8029E72C, 0.5f - SetVec3's y arg */
-extern const f32 kBottleCapActorNegZ;      /* 0x8029E764, -1.4f - SetVec3's z arg */
-extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identity-ish matrix's diagonal entries */
 
 /**
  * @note Address: 0x8008C3C0
@@ -79,7 +70,7 @@ extern const f32 kBottleCapActorOne;       /* 0x8029E730, 1.0f - the 3x4 identit
  * fixed-constant field writes on it (+0x2F0 clear, SetVec3 3-float
  * setup, +0x164, UpdateSceneViewProjection, then a literal 3x4 identity-ish matrix
  * written to +0xC..+0x2C), a fade from opaque to transparent black on
- * g_screenFadeOverlay (lbl_8014A9E0 -> lbl_8014A9F0), and
+ * g_screenFadeOverlay (kBottleCapFadeInStart -> kBottleCapFadeInEnd), and
  * SetAmbientSoundChannel(0, 7).
  *
  * Remaining gap: register allocation inside the 50-entry loop and the
@@ -157,8 +148,8 @@ void InitBottleCapState(void) {
         *(f32 *) ((u8 *) actor + 0x2C) = kBottleCapActorOne;
     }
 
-    colorStart.c = lbl_8014A9E0;
-    colorEnd.c = lbl_8014A9F0;
+    colorStart.c = kBottleCapFadeInStart;
+    colorEnd.c = kBottleCapFadeInEnd;
 
     SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
     SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
