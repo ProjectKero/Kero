@@ -70,7 +70,7 @@
  * NonMatching: float constants (retail's shared pool names) and the
  * dot-product compare schedule differ.
  */
-s32 HitActorCode04(Actor *target, Actor *mover, void *moverPos) {
+s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *moverExtra = (u8 *) mover->extraData;
     u8 *targetExtra;
 

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/RenderSlotExtraData.h"
 #include "game/SetLevelSlotStateByteAndFlag.h"
 
 /**
@@ -33,11 +34,11 @@
  * other documented instances of the same class (SetSharedBlobFieldTriple,
  * StoreIndexedRingEntryAndField, UpdateActivePadTriggerPopupRecords).
  */
-s32 SetLevelSlotStateByteAndFlag(void *ctx, void *mover, void *moverPos) {
-    u8 *ctxSub = *(u8 **) ((u8 *) ctx + 0x74);
-    u8 *levelSub = (u8 *) g_levelData->player->extraData;
+s32 SetLevelSlotStateByteAndFlag(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 *ctxSub = target->extraData;
+    RenderSlotExtraData *levelSub = g_levelData->player->extraData;
 
     ctxSub[0x1D] = 1;
-    levelSub[0x7A] = 7;
+    levelSub->pose = 7;
     return ctxSub[0x1D];
 }

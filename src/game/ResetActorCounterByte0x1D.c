@@ -12,8 +12,8 @@
  * then returns the new value. No decompiled `bl` caller found yet -
  * real trigger unconfirmed, but the field/shape match is solid.
  */
-s32 ResetActorCounterByte0x1DToOne(Actor *actor) {
-    u8 *extraData = actor->extraData;
+s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 *extraData = target->extraData;
     extraData[0x1D] = 1;
     return extraData[0x1D];
 }

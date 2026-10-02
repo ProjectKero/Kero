@@ -2,6 +2,8 @@
 #define GAME_FN_80076994_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
 /* Not yet landed - still a fully unclaimed asm blob (real address
  * 0x80076994, size 0x1B4, address-contiguous right after the also-
@@ -16,6 +18,6 @@
  * game/HitActorCode04.c/game/TickActorCode26.c's own AxisAngleToMtx44-
  * adjacent code) - see kero_undecompiled_leads memory for the full
  * per-instruction derivation attempted so far. */
-s32 HitActorCode2F(void *target, void *mover, void *moverPos);
+s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

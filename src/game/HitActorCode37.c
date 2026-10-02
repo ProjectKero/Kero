@@ -27,7 +27,7 @@ extern const f32 lbl_8029E618; /* the height band around the target */
  * NonMatching: register numbering only (f1/f3 in the range test, as in
  * TryPickUpItem).
  */
-BOOL HitActorCode37(Actor *target, Actor *mover, void *moverPos) {
+BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
     CarriedExtraData *moverExtra = (CarriedExtraData *) mover->extraData;
     CarrierExtraData *carrierExtra;
     Actor *anchor;

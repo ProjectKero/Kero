@@ -105,15 +105,15 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case ACTOR_CODE_13:
         return HitActorCode13(target, mover, moverPos);
     case 7:
-        return HitActorCode07(target, mover);
+        return HitActorCode07(target, mover, moverPos);
     case 9:
-        return ResetActorCounterByte0x1DToOne(target);
+        return ResetActorCounterByte0x1DToOne(target, mover, moverPos);
     case ACTOR_CODE_0C:
         return CheckAndMarkSlotFlag(target, mover, moverPos);
     case ACTOR_CODE_12:
         return SetLevelSlotStateByteAndFlag(target, mover, moverPos);
     case ACTOR_CODE_BLIZZARD_MONSTER:
-        return ResetActorCounterByte0x1EToOne_2(target);
+        return ResetActorCounterByte0x1EToOne_2(target, mover, moverPos);
     case ACTOR_CODE_1F:
     case ACTOR_CODE_42:
         return fn_80062350(target, mover, moverPos);
@@ -125,13 +125,13 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case ACTOR_CODE_2C:
         return HitSwitch(target, mover, moverPos);
     case ACTOR_CODE_2E:
-        return HitActorCode2E();
+        return HitActorCode2E(target, mover, moverPos);
     case ACTOR_CODE_2F:
         return HitActorCode2F(target, mover, moverPos);
     case ACTOR_CODE_35:
         return HitActorCode35(target, mover, moverPos);
     case ACTOR_CODE_37:
-        return HitActorCode37((Actor *) target, (Actor *) mover, moverPos);
+        return HitActorCode37(target, mover, moverPos);
     case ACTOR_CODE_3A:
         return HitActorCode3A(target, mover, moverPos);
     default:

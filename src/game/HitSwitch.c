@@ -27,7 +27,7 @@
  * NonMatching: scheduling only - retail loads the button and computes the
  * flags before storing the state.
  */
-BOOL HitSwitch(Actor *target, Actor *mover, void *moverPos) {
+BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     Actor *owner;
     ActorSwitchExtraData *extra;
     s32 flags;

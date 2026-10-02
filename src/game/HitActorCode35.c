@@ -39,7 +39,7 @@ extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
  * fields are unconfirmed - kept as raw offsets, same bar as this
  * project's other sibling hit-handler clusters (game/HitActorCode13.c).
  */
-s32 HitActorCode35(Actor *target, Actor *mover, void *moverPos) {
+s32 HitActorCode35(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *extra = (u8 *) target->extraData;
 
     if (g_levelData->flags & 0x820) {

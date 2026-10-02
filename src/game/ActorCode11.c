@@ -92,7 +92,7 @@ void fn_8004EA90(Actor *a, Actor *b, Actor *c, Actor *d, Actor *e, f32 f, f32 g)
  * lbl_80263AF0.unk00 (negated for the second side), starts the pair's event
  * and switches the two markers' flag 1 off. Returns 1 when it triggered.
  */
-s32 HitActorCode16(Actor *target, Actor *mover, void *moverPos) {
+s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
     u8 moverState = ((u8 *) mover->extraData)[0x7A];
     ActorCode11ExtraData *extra;
     Actor *owner;
@@ -165,7 +165,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, void *moverPos) {
  * NonMatching: register numbering only (f1/f3 in the range test, as in
  * HitActorCode37).
  */
-s32 HitActorCode11(Actor *target, Actor *mover, void *moverPos) {
+s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
     ActorType17ExtraData *extra = (ActorType17ExtraData *) target->extraData;
     Vec axis;
     f32 dx;

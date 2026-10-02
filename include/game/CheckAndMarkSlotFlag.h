@@ -2,7 +2,9 @@
 #define _GAME_CHECKANDMARKSLOTFLAG
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
-s32 CheckAndMarkSlotFlag(void *ctx, void *mover, void *moverPos);
+s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

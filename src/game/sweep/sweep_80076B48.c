@@ -3,9 +3,11 @@
  * types, and locals are m2c's raw guesses, not verified - treat every
  * "fn_"/"lbl_" here as an unconfirmed placeholder. */
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 #include "m2c_macros.h"
 
-s32 HitActorCode2E(void) {
+s32 HitActorCode2E(Actor *target, Actor *mover, Vec *moverPos) {
 
     return 0;
 

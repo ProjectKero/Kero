@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/CheckAndMarkSlotFlag.h"
+#include "game/RenderSlotExtraData.h"
 
 /**
  * @note Address: 0x8004AD78
@@ -12,18 +14,18 @@
  * returns it (always 1). Takes DispatchActorHit's handler shape (target, mover,
  * moverPos) and reads only the target.
  */
-s32 CheckAndMarkSlotFlag(void *ctx, void *mover, void *moverPos) {
-    void *level = g_levelData->player;
+s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
+    Actor *level = g_levelData->player;
 
     if (level == NULL) {
         return 0;
     }
-    if (*(u8 *) (*(u8 **) ((u8 *) level + 0x74) + 0x7A) != 6) {
+    if (((RenderSlotExtraData *) level->extraData)->pose != 6) {
         return 0;
     }
 
     {
-        u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
+        u8 *slot = target->extraData;
         slot[0x1F] = 1;
         return slot[0x1F];
     }

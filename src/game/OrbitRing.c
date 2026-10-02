@@ -74,7 +74,7 @@ static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
  * NonMatching: retail keeps the centre point on the stack and unrolls the ring
  * member loop three at a time with a count register.
  */
-s32 HitActorCode24(Actor *target, Actor *mover, void *moverPos) {
+s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
     RenderSlotExtraData *moverExtra = mover->extraData;
     ActorCode22ExtraData *ring = ((ActorCode24ExtraData *) target->extraData)->ring;
     s32 closeToRing;

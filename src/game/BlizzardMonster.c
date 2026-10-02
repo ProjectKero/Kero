@@ -222,8 +222,8 @@ s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 d
  * the actor's own extra-data +0x1E byte counter to 1, then returns
  * the new value.
  */
-s32 ResetActorCounterByte0x1EToOne_2(Actor *actor) {
-    u8 *extraData = actor->extraData;
+s32 ResetActorCounterByte0x1EToOne_2(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 *extraData = target->extraData;
     extraData[0x1E] = 1;
     return extraData[0x1E];
 }

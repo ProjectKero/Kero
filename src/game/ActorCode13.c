@@ -63,7 +63,7 @@
  * sibling functions remain unclaimed in the same original blob
  * (0x80053... region) - not landed this pass.
  */
-s32 HitActorCode13(Actor *target, Actor *mover, void *moverPos) {
+s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *extra;
     u8 *targetExtra;
     s32 result;

@@ -41,7 +41,7 @@ extern const f32 lbl_8029E258;
  *
  * @note Match: 100% (TRUE)
  */
-s32 HitActorCode2F(void *target, void *mover, void *moverPos) {
+s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *targetExtra = *(u8 **) ((u8 *) target + 0x74);
     void *linkedNode = *(void **) (targetExtra + 0x1c);
     u8 *linkedExtra = *(u8 **) ((u8 *) linkedNode + 0x74);

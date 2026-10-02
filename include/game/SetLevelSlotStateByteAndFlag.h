@@ -2,7 +2,9 @@
 #define _GAME_SETLEVELSLOTSTATEBYTEANDFLAG
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
-s32 SetLevelSlotStateByteAndFlag(void *ctx, void *mover, void *moverPos);
+s32 SetLevelSlotStateByteAndFlag(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif
