@@ -88,7 +88,7 @@
 #include "game/Nop_800BEB88.h"
 #include "game/sweep_data/UpdateMusicStreamState.h"
 #include "game/sweep_data/fn_80032EF8.h"
-#include "game/sweep_data/fn_80037D54.h"
+#include "game/sweep_data/DrawParticleLines.h"
 #include "game/sweep_data/fn_8003851C.h"
 #include "game/sweep_data/fn_800391DC.h"
 #include "game/sweep_data/fn_8003BC88.h"
@@ -2492,7 +2492,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
  * declarations are not yet unified onto ParticleItemDrawFn. */
 ParticleItemDrawFn lbl_8024FC50[20] = {
     (ParticleItemDrawFn) fn_800AB738,
-    (ParticleItemDrawFn) fn_80037D54,
+    (ParticleItemDrawFn) DrawParticleLines,
     (ParticleItemDrawFn) fn_800AB21C,
     NULL,
     (ParticleItemDrawFn) fn_8003DC4C,

@@ -812,6 +812,7 @@ config.libs = [
             Object(NonMatching, "game/TickActorCode07.c"),
             Object(Matching, "game/ActorCounterByte0x32.c"),
             Object(NonMatching, "game/InitActorCode07.c"),
+            Object(NonMatching, "game/DrawParticleLines.c"),
             Object(Matching, "game/SetMessageBlendState.c"),
             Object(Matching, "game/NarrowSortedRange.c"),
             Object(NonMatching, "game/SegmentHitsPolygon.c"),  # SegmentHitsPolygon (0x800403BC, size 0x288): a line segment against a convex planar polygon.

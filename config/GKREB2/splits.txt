@@ -612,6 +612,9 @@ game/ActorCounterByte0x32.c:
 game/InitActorCode07.c:
 	.text       start:0x80037AC4 end:0x80037D54
 
+game/DrawParticleLines.c:
+	.text       start:0x80037D54 end:0x80038044
+
 game/SetMessageBlendState.c:
 	.text       start:0x80039578 end:0x80039784
 
