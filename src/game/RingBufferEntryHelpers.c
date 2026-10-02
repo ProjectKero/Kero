@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/AppendS32RingBufferEntry.h"
+#include "game/ProximityGadgetContext.h"
 #include "game/StoreIndexedRingEntryAndField.h"
 
 
-extern f32 lbl_80263DB8[4]; /* real .bss object, size 0x10, real type confirmed via symbols.txt's own data:float detection - see game/DolphinRuntimeState.c's own declaration */
 
 /**
  * @note Address: 0x80074144
@@ -34,7 +34,7 @@ void AppendS32RingBufferEntry(s32 a, s32 b) {
  * @note Match: 100% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Stores `c`
- * into the shared lbl_80263DB8 float table at index `b`, and stores
+ * into the shared g_proximityTierRadii float table at index `b`, and stores
  * `d+1` (truncated to a byte) into `a->0x74`'s own object at byte
  * offset `b+0x248`. Real object/field shapes otherwise unconfirmed -
  * part of a large batch-mined "forward 4 values to a 4-arg target"
@@ -48,7 +48,7 @@ void AppendS32RingBufferEntry(s32 a, s32 b) {
  */
 void StoreIndexedRingEntryAndField(s32 a, s32 b, f32 c, s32 d) {
     u8 *obj = *(u8 **) ((u8 *) a + 0x74);
-    lbl_80263DB8[b] = c;
+    g_proximityTierRadii[b] = c;
     ((u8 *) (obj + 0x248))[b] = (u8) (d + 1);
 }
 
