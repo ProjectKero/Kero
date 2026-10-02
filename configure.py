@@ -901,6 +901,7 @@ config.libs = [
             Object(NonMatching, "game/TickActorCode26.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
             Object(Matching, "game/fn_80067514.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
+            Object(NonMatching, "game/StepOrbitRingSpin.c"),
             Object(NonMatching, "game/OrbitRing.c"),
             Object(NonMatching, "game/GlowRings.c"),  # GlowRings: fused from fn_80069084.c, TickFadeOutCountdown.c, DrawGlowRings.c (address-contiguous 0x80069084-0x800698DC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/ActorCode2A.c"),
