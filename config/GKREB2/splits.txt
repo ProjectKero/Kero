@@ -619,6 +619,9 @@ game/fn_8003B5FC.c:
 game/StepTrailPool.c:
 	.text       start:0x8003B620 end:0x8003B7EC
 
+game/BuildWavePool.c:
+	.text       start:0x8003B7EC end:0x8003BC88
+
 game/StepWavePool.c:
 	.text       start:0x8003C208 end:0x8003C4A0
 

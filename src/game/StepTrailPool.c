@@ -4,7 +4,7 @@
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
 #include "game/StepTrailPool.h"
-#include "game/fn_8003B7EC.h"
+#include "game/BuildWavePool.h"
 #include "game/UpdateTrailPoolEmitter.h"
 #include "game/BuildRibbonPool.h"
 #include "game/BuildNoisePool.h"
@@ -17,7 +17,7 @@ extern const f32 lbl_8029D214;
  * @note Match: 94.03% (fuzzy)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
- * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 fn_8003B7EC on it with
+ * mode 0 runs BuildNoisePool, 2 BuildRibbonPool and 4 BuildWavePool on it with
  * `params`; mode 3 builds it. Building allocates a task for the pool
  * (UpdateTrailPoolEmitter is its callback), links it to `owner`, copies `params` in
  * (with three packed colors unpacked to floats and the per-step value at
@@ -42,7 +42,7 @@ void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
         BuildNoisePool(owner, index, params);
         break;
     case 4:
-        fn_8003B7EC(owner, index, params);
+        BuildWavePool(owner, index, params);
         break;
     case 2:
         BuildRibbonPool(owner, index, params);

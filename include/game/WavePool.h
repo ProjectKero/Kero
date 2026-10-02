@@ -11,9 +11,13 @@
  * named. */
 typedef struct WavePool {
     Actor *owner;          /* 0x00: its extents grow to hold every particle */
-    u8 pad04[0xA];
+    u8 pad04[6];
+    u16 vertexArray;       /* 0x0A */
+    s16 state;             /* 0x0C: 0x12 once built */
     s16 count;             /* 0x0E */
-    u8 pad10[0x24];
+    u8 pad10[8];
+    u16 flags;             /* 0x18: 0x180 once built */
+    u8 pad1A[0x34 - 0x1A];
     s32 active;            /* 0x34: the particles only move while it is above 0 */
     s32 mode;              /* 0x38: low three bits 4 cycle the color */
     f32 time;              /* 0x3C: running noise time */
@@ -25,13 +29,14 @@ typedef struct WavePool {
     f32 amplitude;         /* 0x54: how much the noise lifts a particle */
     u8 pad58[0xA4 - 0x58];
     u32 color;             /* 0xA4: packed RGBA */
-    u8 padA8[8];
+    u32 colorB;            /* 0xA8 */
+    u8 padAC[4];
     f32 hsv[4];            /* 0xB0 */
     u8 padC0[0x110 - 0xC0];
     NoiseParticle particles[1]; /* 0x110 */
 } WavePool;
 
 /* Steps the pool by `dt` seconds; returns 0. */
-s32 StepWavePool(WavePool *pool, f32 dt);
+s32 StepWavePool(void *pool, f32 dt);
 
 #endif

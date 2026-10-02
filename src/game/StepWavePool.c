@@ -24,7 +24,8 @@
  *
  * NonMatching: register numbering and the order of a few float loads.
  */
-s32 StepWavePool(WavePool *pool, f32 dt) {
+s32 StepWavePool(void *arg0, f32 dt) {
+    WavePool *pool = (WavePool *) arg0;
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
