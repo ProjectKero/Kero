@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/Actor.h"
+#include "game/ActorCode1DExtraData.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataByteAsTevColor0.h"
 #include "game/SharedConstants.h"
@@ -27,19 +28,19 @@
  */
 void fn_8005B3BC(s32 a, f32 b) {
     Actor *ctx = (Actor *) a;
-    u8 *extraData;
+    ActorCode1DExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_1D);
-    extraData = (u8 *) ctx->extraData;
+    extra = ctx->extraData;
 
-    *(f32 *) (extraData + 0x40) = b;
-    *(u32 *) (extraData + 0x28) = 0;
-    extraData[0x20] = 0;
-    *(f32 *) (extraData + 0x24) = kHitReactionTimerZero;
-    *(u16 *) (extraData + 0x22) |= 0x2;
+    extra->launchSpeed = b;
+    extra->linked = NULL;
+    extra->state = 0;
+    extra->timer = kHitReactionTimerZero;
+    extra->flags |= 0x2;
 
-    *(Vec *) (extraData + 0x30) = ctx->scale;
-    extraData[0x3E] = 0;
+    extra->baseScale = ctx->scale;
+    extra->unk3E = 0;
 
     ctx->callback = SetActorExtraDataByteAsTevColor0;
     ctx->flags |= 0x20;

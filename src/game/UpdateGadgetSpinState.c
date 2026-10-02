@@ -94,7 +94,7 @@ s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *e
                 jitter *= -1;
             }
             if (actor->eventIndex != 0) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 2);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
             }
             RotYToMtx44(yawMtx.m, lbl_8029DC10 * (jitter + extra->launchYaw) / lbl_8029DC14);
             RotatePoint(&launchDir, &launchDir, yawMtx.m);
@@ -102,7 +102,7 @@ s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *e
             ResetWalkerForLaunch(extra->carried, 0, speed, lbl_8029DC0C);
             extra->carried = NULL;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 3);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
             }
             id = GetTimedEventLogId(&g_timedEventLog, GetTrackerStep(&g_timedEventLog));
             if (id != 0) {

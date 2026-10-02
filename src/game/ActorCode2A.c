@@ -73,7 +73,7 @@ void TickActorCode2A(ActorTick *tick, Actor *actor) {
         fn_800128F8(caught, caughtExtra);
         extra->caught = NULL;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            extra->event = (ActorEventRecord *) StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 0);
+            extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
         }
         extra->timer = 0.0f;
         extra->state = 3;
@@ -168,8 +168,8 @@ s32 TickActorCode2AIdle(ActorTick *tick, Actor *actor, ActorCode2AExtraData *ext
                 f32 lift;
 
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 0);
-                    StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, found + 1);
+                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
+                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, found + 1);
                 }
                 lift = lbl_8029C0EC->vecB.y * lbl_8029C0EC->scale.y;
                 point = actor->pos;

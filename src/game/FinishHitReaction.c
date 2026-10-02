@@ -26,7 +26,7 @@ void FinishHitReaction(Actor *ctx) {
     }
     ctx->flags |= 0x40;
     if (ctx->flags & 0x800000) {
-        StartActorEvent((s32) g_scene->eventRecords, ctx->unk18, ctx, 2);
+        StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 2);
     }
     *(f32 *) ((u8 *) sub + 0x28) = kHitReactionField0x28Zero;
     *(s8 *) ((u8 *) sub + 0x26) = 2;

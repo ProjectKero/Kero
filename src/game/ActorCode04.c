@@ -122,7 +122,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
     }
 
     if (target->flags & 0x800000) {
-        StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
+        StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
     }
 
     *(Vec *) (targetExtra + 0x6c) = *(Vec *) (targetExtra + 0x48);
@@ -180,7 +180,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
         extra->timer = extra->timer + tick->dt;
         if (extra->timer >= extra->settleDuration) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 2);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             extra->riderStartRot[0].x = actor->rot[0].x;
             extra->riderStartRot[0].y = actor->rot[0].y;
@@ -222,7 +222,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             u8 *riderRecord;
 
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 3);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
             }
             riderRecord = *(u8 **) ((u8 *) extra->rider->extraData + 0x110);
             *(f32 *) (riderRecord + 0x24) = rider->rot[2].x;
@@ -261,7 +261,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             extra->timer = lbl_8029D9D0;
             extra->state = 0;
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 4);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
                 return;
             }
         } else {
@@ -342,7 +342,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
             u8 *sub;
 
             if (self->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 3);
+                StartActorEvent(g_scene->eventRecords, self->unk18, self, 3);
             }
 
             linkedExtra = (u8 *) linked->extraData;
@@ -426,7 +426,7 @@ s32 TickActorType4SwingOut(ActorTick *tick, Actor *actor, ActorType4ExtraData *e
     if (extra->timer >= extra->duration) {
         extra->timer = lbl_8029D9D0;
         if (actor->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 2);
+            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
         }
         RotYToMtx44(turn.m, extra->turn);
         RotateVectors(turn.m, extra->riderStartRot, extra->baseRot, 3);

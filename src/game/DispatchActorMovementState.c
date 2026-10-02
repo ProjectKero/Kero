@@ -439,7 +439,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 } else {
                     idx = 1;
                 }
-                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
+                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
             }
             *(f32 *) (obj + 0x11c) = accum;
         }

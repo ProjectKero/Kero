@@ -2,11 +2,12 @@
 #define _GAME_FN_80134D70
 
 #include <dolphin/types.h>
+#include "game/ActorEventRecord.h"
 
-/* Real return type is s32, not void - game/StartHitReaction.c's own
- * verified-matching caller stores the return value into a real field
- * (sub->0x2C). game/FinishHitReaction.c/game/ObjectTriggerCheck.c just
- * discard it, which compiles identically either way. */
-s32 StartActorEvent(s32 owner, s32 eventIndex, void *arg0, s32 arg1);
+/* Starts the script of event `eventIndex` on a free record of `owner`, with
+ * `arg0` and `arg1` as its arguments, and returns the record (NULL if the
+ * index is not a script or no record is free). The record's flags1 bit 0x80
+ * is set once the script has ended. */
+ActorEventRecord *StartActorEvent(ActorEventRecordManager *owner, s32 eventIndex, void *arg0, s32 arg1);
 
 #endif

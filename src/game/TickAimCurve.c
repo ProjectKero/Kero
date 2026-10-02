@@ -215,7 +215,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(actorLink2, u16 *, 0x2E) = (u16) (M2C_FIELD(actorLink2, u16 *, 0x2E) & 0xFFFE);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
             }
             PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, 100.0f);
             return;
@@ -242,7 +242,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             mark->phase = 3U;
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
             }
             return;
         }
@@ -260,7 +260,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             fn_8002F588(mark->trailB);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
             }
             mark->phase = 4U;
             return;
@@ -290,7 +290,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             PlaySfxAtPositionB(0x10D, &mark->curve->pos, 100.0f);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
             }
             return;
         }
@@ -300,7 +300,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             mark->flags = (u16) (flags40 | 0x100);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
             return;
             }
             return;
@@ -309,7 +309,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             mark->flags = (u16) (mark->flags | 0x80);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
             return;
             }
             return;
@@ -318,7 +318,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             mark->flags = (u16) (mark->flags | 0x40);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
             return;
             }
         }
@@ -376,7 +376,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             mark->target = NULL;
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
             }
             mark->flags = (u16) (mark->flags & 0xFFFE);
         }
@@ -387,7 +387,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
             fn_80032C58(mark->targetDecal, 1);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
+                StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
             }
             mark->phase = 7U;
         }

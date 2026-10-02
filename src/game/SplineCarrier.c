@@ -116,7 +116,7 @@ void TickActorCode0D(ActorTick *tick, Actor *actor) {
             SwitchAnimChannel(ctx->carrier, 0);
             ctx->state = 0;
             if (ctx->carrier->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 0xA);
+                StartActorEvent(g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 0xA);
             }
             ctx->eventTimer = lbl_8029D440;
         } else {
@@ -200,7 +200,7 @@ s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext
         }
         PlaySfxAtPositionB(0x154, &ctx->rider->pos, lbl_8029D450);
         if (ctx->carrier->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 9);
+            StartActorEvent(g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 9);
         }
     }
     if (ctx->flags & 2) {
@@ -283,7 +283,7 @@ s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierCon
     if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
         ctx->eventTimer = ctx->eventTimer + tick->dt;
         if (ctx->eventTimer >= lbl_8029D448) {
-            StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
+            StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
             ctx->eventTimer = ctx->eventTimer - lbl_8029D448;
         }
     }
@@ -371,7 +371,7 @@ s32 UpdateSplineCarrierWaitState(ActorTick *tick, void *unused, SplineCarrierCon
         ctx->voice = PlaySfx(0x11D);
         carrier = ctx->carrier;
         if (carrier->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, carrier->unk18, carrier, 2);
+            StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 2);
         }
     }
     if (owner->flags & 0x80000000) {
@@ -387,7 +387,7 @@ s32 UpdateSplineCarrierWaitState(ActorTick *tick, void *unused, SplineCarrierCon
         ctx->segment = 0;
         carrier = ctx->carrier;
         if (carrier->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, carrier->unk18, carrier, 0xB);
+            StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 0xB);
         }
         owner->unkC4 = lbl_8029D45C;
         ctx->state = 3;
@@ -520,7 +520,7 @@ s32 UpdateSplineCarrierCatchState(ActorTick *tick, Actor *actor, SplineCarrierCo
         AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
         carrier = ctx->carrier;
         if (carrier->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, carrier->unk18, carrier, 1);
+            StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 1);
         }
         PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, lbl_8029D450);
         pick = abs(MTRandomSmall() % 5);

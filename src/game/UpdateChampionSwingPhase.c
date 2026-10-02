@@ -270,7 +270,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             M2C_FIELD(ctx, f32 *, 0x8608) = (f32) lbl_8029C8D8;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&

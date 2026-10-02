@@ -133,7 +133,7 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
                 return 0;
             }
             if (center->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, center->eventIndex, center, 1);
+                StartActorEvent(g_scene->eventRecords, center->eventIndex, center, 1);
             }
             ring->flags |= 1;
             ring->unkDA = 2;
@@ -153,11 +153,11 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
             if (closeToRing == 0) {
                 ring->flags |= 4;
                 if (ring->center->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, ring->center->eventIndex, ring->center, 7);
+                    StartActorEvent(g_scene->eventRecords, ring->center->eventIndex, ring->center, 7);
                 }
             } else {
                 if (ring->center->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, ring->center->eventIndex, ring->center, 6);
+                    StartActorEvent(g_scene->eventRecords, ring->center->eventIndex, ring->center, 6);
                 }
             }
             return 1;
@@ -247,10 +247,10 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         }
         if (*(u32 *) ((u8 *) extra->spare->extraData + 0x1C) == 0) {
             if (extra->center->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 3);
+                StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 3);
             }
             if (extra->center->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
+                StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
             }
             if (extra->spare != NULL) {
                 RestoreActorScaleAndFlags(extra->spare);
@@ -263,7 +263,7 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         extra->timer = extra->timer + tick->dt;
         if (extra->timer >= lbl_8029DE1C) {
             if (extra->center->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
+                StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
             }
             extra->unkDA = 1;
         } else {
@@ -523,7 +523,7 @@ s32 StepOrbitRingTurn(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra
                 extra->unkDA = 6;
             } else {
                 if (extra->center->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 2);
+                    StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 2);
                 }
                 extra->unkDA = 3;
                 *(s16 *) ((u8 *) extra->shadow->extraData + 0x36) = 0;

@@ -44,9 +44,9 @@ void TickActorCode37(ActorTick *tick, Actor *actor) {
             g_linkedActorList.mode = g_linkedActorList.mode & 1;
             if (actor->flags & 0x800000) {
                 if (g_linkedActorList.mode != 0) {
-                    StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 5);
+                    StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 5);
                 } else {
-                    StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 6);
+                    StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 6);
                 }
             }
             course = g_levelData->courseIndex;
@@ -69,7 +69,7 @@ void TickActorCode37(ActorTick *tick, Actor *actor) {
             extra->rod->pos.y = lbl_8029E624 + extra->baseY;
             extra->state = 3;
             if (actor->flags & 0x800000) {
-                extra->event = (ActorEventRecord *) StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 7);
+                extra->event = StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 7);
             }
             break;
         }
@@ -85,7 +85,7 @@ void TickActorCode37(ActorTick *tick, Actor *actor) {
             Actor *rod;
 
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 2);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             rod = extra->rod;
             ((RenderSlotExtraData *) rod->extraData)->unk08 = extra->rodValue;

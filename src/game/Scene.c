@@ -767,7 +767,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     }
 
     if (g_resolvedCourseHandle.field50 >= 0) {
-        StartActorEvent((s32) scene->eventRecords, g_resolvedCourseHandle.field50, NULL, 0);
+        StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.field50, NULL, 0);
     }
 
     if (onLoaded != NULL) {

@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/ActorCode1DExtraData.h"
 #include "game/SharedConstants.h"
 
 /**
@@ -12,8 +13,8 @@
  * unconfirmed beyond the offset/width.
  */
 void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
-    void *extraData = actor->extraData;
-    *(u16 *) ((u8 *) extraData + 0x22) &= 0xFFFFFFFD;
+    ActorCode1DExtraData *extra = actor->extraData;
+    extra->flags &= 0xFFFFFFFD;
 }
 
 #include "game/RestoreActorScaleAndFlags.h"
@@ -37,23 +38,23 @@ void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
  * 0x80067d24, itself still fully unclaimed.
  */
 void RestoreActorScaleAndFlags(Actor *actor) {
-    u8 *extraData = (u8 *) actor->extraData;
+    ActorCode1DExtraData *extra = actor->extraData;
     Actor *other;
     f32 timerZero = kHitReactionTimerZero;
 
-    extraData[0x20] = 0;
+    extra->state = 0;
 
-    actor->scale = *(Vec *) (extraData + 0x30);
+    actor->scale = extra->baseScale;
 
-    *(f32 *) (extraData + 0x24) = timerZero;
-    *(u16 *) (extraData + 0x22) = 0;
+    extra->timer = timerZero;
+    extra->flags = 0;
 
     actor->flags &= ~0x20000040;
 
-    other = *(Actor **) (extraData + 0x28);
+    other = extra->linked;
     if (other != NULL) {
         other->flags &= ~0x20000040;
     }
 
-    extraData[0x21] = 0;
+    extra->tevColor = 0;
 }

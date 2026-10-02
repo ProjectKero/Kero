@@ -77,7 +77,7 @@ void TickActorCode20(ActorTick *tick, Actor *actor) {
             SetActorExtraDataShortField0x28(extra->child, 1);
             extra->state = 4;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 1);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
             }
             SwitchAnimChannel(player, 0x10);
             FireActorMovementEvent(player, 8);

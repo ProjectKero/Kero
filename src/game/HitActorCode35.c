@@ -106,7 +106,7 @@ void TickActorCode35(void *a, Actor *self) {
         u8 toggle;
 
         if (self->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 0);
+            StartActorEvent(g_scene->eventRecords, self->unk18, self, 0);
         }
 
         lbl_802641C0[0] = (u8) (lbl_802641C0[0] + 1);
@@ -115,9 +115,9 @@ void TickActorCode35(void *a, Actor *self) {
 
         if (self->flags & 0x800000) {
             if (toggle != 0) {
-                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 1);
+                StartActorEvent(g_scene->eventRecords, self->unk18, self, 1);
             } else {
-                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 2);
+                StartActorEvent(g_scene->eventRecords, self->unk18, self, 2);
             }
         }
 
@@ -133,7 +133,7 @@ void TickActorCode35(void *a, Actor *self) {
             u32 flags;
 
             if (self->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 3);
+                StartActorEvent(g_scene->eventRecords, self->unk18, self, 3);
             }
             flags = self->flags;
             self->flags = flags | 4;

@@ -102,13 +102,13 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
             if (distSq < radiusSq) {
                 targetExtra->sides |= 1;
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-                    StartActorEvent(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
+                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
                 }
                 PlaySfxAtPositionB(0x105, &target->pos.x, lbl_8029D9A0);
             } else {
                 targetExtra->sides |= 2;
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-                    StartActorEvent(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
+                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
                 }
                 PlaySfxAtPositionB(0x106, &target->pos.x, lbl_8029D9A0);
             }
@@ -193,7 +193,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
             sub->amplitude = sub->depth;
             sub->state = 3;
             if (b->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 3);
+                StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 3);
             }
         }
         break;
@@ -272,7 +272,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
         sub->timer = lbl_8029D994;
         sub->amplitude = lbl_8029D994;
         if (b->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 6);
+            StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 6);
         }
         sub->state = 4;
         return 1;
@@ -333,9 +333,9 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
 
             if (b->flags & 0x800000) {
                 if (sub->sides & 1) {
-                    StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 4);
+                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 4);
                 } else if (sub->sides & 2) {
-                    StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 5);
+                    StartActorEvent(g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 5);
                 }
             }
             sub->sides &= ~3;

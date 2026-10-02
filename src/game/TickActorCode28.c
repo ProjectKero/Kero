@@ -33,7 +33,7 @@
 /* Starts event `index` of the actor's script, if it has one. */
 static inline void FireActorCode28Event(Actor *actor, s32 index) {
     if (actor->flags & 0x800000) {
-        StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, index);
+        StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, index);
     }
 }
 

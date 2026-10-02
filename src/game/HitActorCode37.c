@@ -53,7 +53,7 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
             moverY = mover->pos.y;
             if (anchorY - lbl_8029E618 < moverY && moverY < lbl_8029E618 + anchorY && carrierExtra->holding == 0) {
                 if (target->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
+                    StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
                 }
                 FireActorMovementEvent(mover, 8);
                 carrierExtra->carried = mover;

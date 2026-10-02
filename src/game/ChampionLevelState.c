@@ -331,7 +331,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 M2C_FIELD(slotRec, u8 *, 0x7E) = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent((s32) scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
                 fn_80134C74(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));

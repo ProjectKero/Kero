@@ -882,7 +882,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         Actor *pointed = FindPointedModel((Actor *) state->player.actor);
 
         if (pointed != NULL && (pointed->flags & ACTOR_FLAG_HAS_EVENT)) {
-            StartActorEvent((s32) g_scene->eventRecords, pointed->eventIndex, NULL, 0);
+            StartActorEvent(g_scene->eventRecords, pointed->eventIndex, NULL, 0);
         }
         if (state->player.phase != 0) {
             SetHubCharacterPose(state->player.actor, 0);
@@ -930,7 +930,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         default: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                StartActorEvent((s32) g_scene->eventRecords, hazardSoundSlot, NULL, result);
+                StartActorEvent(g_scene->eventRecords, hazardSoundSlot, NULL, result);
             }
             return 0;
         }
@@ -994,7 +994,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 0: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                StartActorEvent((s32) g_scene->eventRecords, hazardSoundSlot, NULL, 3);
+                StartActorEvent(g_scene->eventRecords, hazardSoundSlot, NULL, 3);
             }
             return 0;
         }

@@ -86,7 +86,7 @@ s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos) {
         extra->heldBasis[2] = mover->rot[2];
         SubVec(&extra->offset, &mover->pos, &target->pos);
         if (target->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 0);
+            StartActorEvent(g_scene->eventRecords, target->unk18, target, 0);
         }
         return 1;
     }

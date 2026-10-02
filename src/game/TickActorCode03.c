@@ -121,7 +121,7 @@ void TickActorCode03(ActorTick *tick, Actor *actor) {
             }
             extra->home = actor->pos;
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 1);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
             }
             SetActorStateAndForward(player, -1, 1);
             extra->held = player;
@@ -141,7 +141,7 @@ void TickActorCode03(ActorTick *tick, Actor *actor) {
         extra->unk28 = extra->unk28 + tick->dt;
         if (extra->unk28 >= lbl_8029D550) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 3);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
             }
             actor->flags |= 0x20000000;
             extra->state = 4;

@@ -217,7 +217,7 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
                 ((((flags = *(s32 *) ((u8 *) trigger + 0x10)) & 0x2000) == 0) ||
                  (*(u8 *) (*(u8 **) ((u8 *) target + 0x74) + 0x7A) == 6))) {
                 if (!(flags & 0x4000)) {
-                    StartActorEvent(*(s32 *) ((u8 *) owner + 0x44), *(s16 *) ((u8 *) trigger + 0x18), trigger, 0);
+                    StartActorEvent(((Scene *) owner)->eventRecords, *(s16 *) ((u8 *) trigger + 0x18), trigger, 0);
                     *(s32 *) ((u8 *) trigger + 0x10) |= 0x4000;
                 }
             } else {

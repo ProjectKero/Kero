@@ -917,7 +917,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (launched) {
                     FireActorMovementEvent(arg0, 0xB);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
                         u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
@@ -1235,7 +1235,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 if (launched) {
                                     FireActorMovementEvent(arg0, 0xB);
                                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                                        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                                        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
                                     {
                                         u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);

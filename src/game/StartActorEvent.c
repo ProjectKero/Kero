@@ -15,38 +15,37 @@
  * the bound record; returns 0 if the marker doesn't match or no record
  * is free.
  */
-s32 StartActorEvent(s32 owner_, s32 eventIndex, void *arg0, s32 arg1) {
-    u8 *ownerBytes = (u8 *) owner_;
-    ActorEventRecord *record = (ActorEventRecord *) (ownerBytes + 0x530);
+ActorEventRecord *StartActorEvent(ActorEventRecordManager *owner, s32 eventIndex, void *arg0, s32 arg1) {
+    ActorEventRecord *record = owner->records;
     s32 i;
 
-    for (i = 0; i < *(u16 *) (ownerBytes + 0x52E); i++, record++) {
+    for (i = 0; i < owner->recordCount; i++, record++) {
         if (record->codes == NULL) {
             record->result = 0;
             record->field0xC = 0;
             record->argSlotIndex = 0;
             record->flags2 = 0;
             record->flags1 = 0;
-            record->codeIndex = (*(s32 **) (ownerBytes + 0xC))[eventIndex];
-            record->codes = *(s16 **) (ownerBytes + 4);
+            record->codeIndex = owner->entryOffsets[eventIndex];
+            record->codes = owner->codes;
 
             if (record->codes[record->codeIndex++] != 0x2A) {
                 record->codes = NULL;
-                return 0;
+                return NULL;
             }
 
-            record->field0x1C = ownerBytes + 0x14;
-            record->bitFieldArray = ownerBytes + 0x414;
-            record->ownerPtr = ownerBytes;
+            record->field0x1C = &owner->dialogStep;
+            record->bitFieldArray = (u8 *) owner + 0x414;
+            record->ownerPtr = owner;
             record->argSlotIndex++;
             record->argSlots[record->argSlotIndex] = (s32) arg0;
             record->argSlotIndex++;
             record->argSlots[record->argSlotIndex] = arg1;
             record->argSlotIndex++;
             record->argSlots[record->argSlotIndex] = 2;
-            return (s32) record;
+            return record;
         }
     }
 
-    return 0;
+    return NULL;
 }

@@ -87,7 +87,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
     }
     case 3:
         if (actor->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 1);
+            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
         }
         if (extra->voice != SND_ID_ERROR) {
             ForwardToThunk800CD3A8(extra->voice);
@@ -109,7 +109,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, lbl_8029E86C);
             extra->held = NULL;
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 2);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             extra->timer = lbl_8029E850;
             extra->state = 5;
@@ -117,7 +117,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
         break;
     case 5:
         if (actor->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 3);
+            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
         }
         extra->timer = lbl_8029E850;
         extra->state = 6;

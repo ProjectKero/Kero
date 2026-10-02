@@ -744,7 +744,7 @@ s32 fn_80062350(Actor *target, Actor *mover, Vec *moverPos) {
         actor->flags &= ~4;
 
         if (actor->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, leftover);
+            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, leftover);
         }
 
         ((Fn62350Flags *) (sub + 0x1f))->upper |= 0x20;
@@ -850,7 +850,7 @@ void TickActorCode1F(ActorTick *tick, Actor *actor) {
                 f32 dz = actor->pos.z - player->pos.z;
 
                 if (dz * dz + dx * dx < radius * radius && (actor->flags & 0x800000)) {
-                    StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, -1);
+                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, -1);
                 }
             }
         }

@@ -47,7 +47,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         fn_800114F4(mover, 10);
         extra->flags |= 4;
         if (owner->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 5);
+            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 5);
         }
         return FALSE;
     }
@@ -66,7 +66,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         extra->presser = mover;
         part = extra->partA;
         if (part->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, part->unk18, part, 6);
+            StartActorEvent(g_scene->eventRecords, part->unk18, part, 6);
         }
         if (extra->nodeA != NULL) {
             ReleasePoolNode(g_scene->actorPool, extra->nodeA);

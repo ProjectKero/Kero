@@ -160,7 +160,7 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+                StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
             }
         }
 

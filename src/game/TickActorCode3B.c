@@ -74,7 +74,7 @@ static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData 
     ctx->timer = ctx->timer + tick->dt;
     if (ctx->flags & 8) {
         if (ctx->timer >= lbl_8029E81C && (actor->flags & 0x800000)) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 6);
+            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 6);
         }
     } else {
         f32 left = ctx->range - ctx->dist;
@@ -105,7 +105,7 @@ static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData 
             StartWalkerLaunch(held, &fire, lbl_8029E834 * length, -(factor * dot));
             ((CarriedExtraData0x110 *) held->extraData)->part->angle = lbl_8029E82C * (f32) -ctx->pitch / lbl_8029E830;
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 7);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 7);
             }
             ctx->timer = lbl_8029E800;
             ctx->state = 5;
@@ -162,7 +162,7 @@ static s32 CannonCatchPlayer(ActorTick *tick, Actor *actor, ActorCode3BExtraData
                     s16 pitchDeg;
 
                     if (actor->flags & 0x800000) {
-                        ctx->event = (ActorEventRecord *) StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 0);
+                        ctx->event = StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 0);
                     }
                     for (i = 0; i < ctx->partCount; i++) {
                         *(s16 *) ((u8 *) ctx->parts[i]->extraData + 0x1C) = ctx->partValues[i];
@@ -238,22 +238,22 @@ void TickActorCode3B(ActorTick *tick, Actor *actor) {
         ctx->timer = ctx->timer + tick->dt;
         if (lbl_8029E804 < ctx->timer && !(ctx->flags & 1)) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 1);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
             }
             ctx->flags |= 1;
         } else if (lbl_8029E808 < ctx->timer && !(ctx->flags & 2)) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 2);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             ctx->flags |= 2;
         } else if (lbl_8029E80C < ctx->timer && !(ctx->flags & 4)) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 3);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
             }
             ctx->flags |= 4;
         } else if (lbl_8029E810 < ctx->timer) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 4);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
             }
             PlaySfxAtPositionB(0x114, &actor->pos, lbl_8029E814);
             ctx->timer = lbl_8029E800;
@@ -264,7 +264,7 @@ void TickActorCode3B(ActorTick *tick, Actor *actor) {
         Actor *held = ctx->held;
 
         if (actor->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 5);
+            StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 5);
         }
         ctx->dist = lbl_8029E800;
         PlaySfxAtPositionB(0x15E, &actor->pos, lbl_8029E818);
@@ -289,7 +289,7 @@ void TickActorCode3B(ActorTick *tick, Actor *actor) {
     case 6:
         if (g_levelData->player == NULL) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 8);
+                StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 8);
             }
             ctx->timer = lbl_8029E800;
             ctx->state = 7;

@@ -88,7 +88,7 @@ void FinishChampionLevelLoad(void *ctx_) {
     SetupVec3AddPairedSingle(scene->activeView, *(void **) (ctx + 0x18), lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
     *(f32 *) (ctx + 0x8600) = lbl_8029C918;
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
     if (ctx[0x85F1] == 4 || ctx[0x85F1] == 5) {
         *(s32 *) (ctx + 0x11C) = 0;

@@ -54,7 +54,7 @@ void TickActorCode2D(ActorTick *tick, Actor *actor) {
 
                 if (dz * dz + dx * dx < radius * radius) {
                     if (actor->flags & 0x800000) {
-                        extra->event = (ActorEventRecord *) StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 0);
+                        extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                     }
                     extra->marker->flags &= ~0x40;
                     actor->pos.x = lbl_8029E2B0;
@@ -75,7 +75,7 @@ void TickActorCode2D(ActorTick *tick, Actor *actor) {
         extra->timer = extra->timer + tick->dt;
         if (extra->timer >= lbl_8029E2B8) {
             if (actor->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 4);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
             }
             extra->timer = lbl_8029E290;
             extra->state = 2;
@@ -90,17 +90,17 @@ void TickActorCode2D(ActorTick *tick, Actor *actor) {
             }
             if (lbl_8029E298 < extra->timer && !(extra->flags & 4)) {
                 if (actor->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 1);
+                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
                 }
                 extra->flags |= 4;
             } else if (lbl_8029E2C4 < extra->timer && !(extra->flags & 8)) {
                 if (actor->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 2);
+                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
                 }
                 extra->flags |= 8;
             } else if (lbl_8029E2C0 < extra->timer && !(extra->flags & 0x10)) {
                 if (actor->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 3);
+                    StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
                 }
                 extra->flags |= 0x10;
             }
@@ -132,7 +132,7 @@ void TickActorCode2D(ActorTick *tick, Actor *actor) {
             extra->state = 3;
         } else if (extra->flags & 1) {
             if (actor->flags & 0x800000) {
-                extra->event = (ActorEventRecord *) StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 5);
+                extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 5);
             }
             extra->marker->flags |= 0x40;
             extra->flags &= ~1;
@@ -142,7 +142,7 @@ void TickActorCode2D(ActorTick *tick, Actor *actor) {
     }
     case 3:
         if (actor->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 6);
+            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 6);
         }
         extra->timer = lbl_8029E290;
         extra->state = 4;

@@ -80,7 +80,7 @@ s32 HitActorCode2F(Actor *target, Actor *mover, Vec *moverPos) {
             {
                 Actor *other2 = *(Actor **) (linkedExtra + 0x44);
                 if (other2->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, other2->unk18, (void *) other2, 0);
+                    StartActorEvent(g_scene->eventRecords, other2->unk18, (void *) other2, 0);
                 }
             }
 

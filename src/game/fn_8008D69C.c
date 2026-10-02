@@ -50,7 +50,7 @@ s32 fn_8008D69C(void *a, void *b, ActorStateContext *ctx) {
     if (ownerExtra->timer >= 0x1D7 && !(ctx->flags & 4)) {
         owner = ctx->owner;
         if (owner->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 0xB);
+            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 0xB);
         }
         ctx->flags |= 4;
         PlaySfxAtPositionB(0x128, &ctx->owner->pos, lbl_8029E7CC);
@@ -78,7 +78,7 @@ s32 fn_8008D69C(void *a, void *b, ActorStateContext *ctx) {
         ownerExtra->flags |= 0x40000000;
         owner = ctx->owner;
         if (owner->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 9);
+            StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 9);
         }
         PlaySfxAtPositionB(0x122, &ctx->owner->pos, lbl_8029E7E8);
     }

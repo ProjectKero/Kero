@@ -15,7 +15,7 @@ typedef struct ActorCode2AExtraData {
     s8 zoneIndex;                /* 0x25: which ring or box it was reached through */
     u8 flags;                    /* 0x26: bit 0 the event is over, bit 1 the player is carried */
     s8 table;                    /* 0x27: >= 0 picks a ring set, < 0 a box set */
-    ActorEventRecord *event;     /* 0x28: the record StartActorEvent bound (it returns its address as an s32) */
+    ActorEventRecord *event;     /* 0x28: the record StartActorEvent bound  */
 } ActorCode2AExtraData;
 
 /* A set of nested rings: the player is in ring i when its squared distance

@@ -82,7 +82,7 @@ s32 UpdateProximityGadgetState(ActorTick *tick, void *unused, ProximityGadgetCon
                 ctx->state = 1;
                 visual = ctx->visual;
                 if (visual->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, visual->unk18, visual, 1);
+                    StartActorEvent(g_scene->eventRecords, visual->unk18, visual, 1);
                 }
                 PlaySfxAtPositionB(0xEC, &ctx->visual->pos, lbl_8029E0EC);
                 return 1;

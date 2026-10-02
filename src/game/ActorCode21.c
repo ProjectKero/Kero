@@ -69,7 +69,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
     case 2:
         trigger = extra->trigger;
         if (trigger->flags & 0x800000) {
-            extra->event = StartActorEvent((s32) g_scene->eventRecords, trigger->unk18, trigger, 0xA);
+            extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xA);
         }
         extra->state = 3;
         break;
@@ -78,7 +78,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
         carried = extra->carried;
         carriedExtra = (u8 *) carried->extraData;
         if (trigger->flags & 0x800000) {
-            extra->event = StartActorEvent((s32) g_scene->eventRecords, trigger->unk18, trigger, 0xB);
+            extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xB);
         }
         SwitchAnimChannel(carried, 0x15);
         *(u32 *) carriedExtra &= ~0x10000000;
@@ -106,7 +106,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
         trigger = extra->trigger;
         if (!(trigger->flags & 0x800000) || (((Actor *) extra->event)->param2 & 0x80)) {
             if (trigger->flags & 0x800000) {
-                extra->event = StartActorEvent((s32) g_scene->eventRecords, trigger->unk18, trigger, 0xC);
+                extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xC);
             }
             actor->flags |= 4;
             fn_800128F8(extra->carried, extra->carried->extraData);
@@ -154,7 +154,7 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
         if (*(u32 *) (anim + 0xB8) >= 0x421 && !(extra->flags & 0x40)) {
             extra->flags |= 0x40;
             if (extra->trigger->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 6);
+                StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 6);
             }
             PlaySfxAtPositionB(0x160, &extra->trigger->pos, 60.0f);
             FireActorMovementEvent(carried, 8);
@@ -165,10 +165,10 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
             if (!(extra->flags & 0x100)) {
                 switch (extra->flags & 1) {
                 case 1:
-                    StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 7);
+                    StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 7);
                     break;
                 case 0:
-                    StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 8);
+                    StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 8);
                     break;
                 }
                 extra->flags |= 0x100;
@@ -176,7 +176,7 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
         }
         if (*(u32 *) (anim + 0xB8) >= 0x514 && !(extra->flags & 0x80)) {
             if (extra->trigger->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 9);
+                StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 9);
             }
             extra->flags |= 0x80;
             PlaySfxAtPositionB(0xFB, &extra->trigger->pos, 60.0f);
@@ -196,17 +196,17 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
     }
     if (!(extra->flags & 0x20)) {
         if (extra->trigger->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 3);
+            StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 3);
         }
         extra->flags |= 0x20;
     } else if (extra->unk20 >= 1.057f && !(extra->flags & 0x10)) {
         if (extra->trigger->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 4);
+            StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 4);
         }
         extra->flags |= 0x10;
     } else if (extra->unk20 >= 2.057f && !(extra->flags & 8)) {
         if (extra->trigger->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 5);
+            StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 5);
         }
         extra->flags |= 8;
         SwitchAnimChannel(extra->trigger, extra->flags & 1);
@@ -247,7 +247,7 @@ s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData 
             if (dz * dz + dx * dx < 1.0f) {
                 taken = 1;
                 if (extra->trigger->flags & 0x800000) {
-                    StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 2);
+                    StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 2);
                 }
             } else {
                 dx = player->pos.x - extra->endA.x;
@@ -256,7 +256,7 @@ s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData 
                     taken = 1;
                     extra->flags |= 1;
                     if (extra->trigger->flags & 0x800000) {
-                        StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 1);
+                        StartActorEvent(g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 1);
                     }
                 }
             }

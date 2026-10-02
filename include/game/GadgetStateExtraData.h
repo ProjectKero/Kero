@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/ActorEventRecord.h"
 #include "game/AlignedMtx44.h"
 
 struct Actor;
@@ -20,7 +21,7 @@ typedef struct GadgetStateExtraData {
     Vec endB;               /* 0x34 */
     u8 pad40[0x4C - 0x40];
     struct Actor *trigger;  /* 0x4C: its event runs at the state changes */
-    s32 event;              /* 0x50: the last event it started */
+    ActorEventRecord *event; /* 0x50: the last event it started */
     u8 pad54[0x60 - 0x54];
     AlignedMtx44 basis;     /* 0x60: the trigger orientation */
 } GadgetStateExtraData;

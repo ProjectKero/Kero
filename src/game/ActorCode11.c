@@ -125,7 +125,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
                     extra->unk28 = -lbl_80263AF0.unk00[MTRandomSmall() & 3];
                 }
                 if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent((s32) g_scene->eventRecords, owner->eventIndex, owner, 1);
+                    StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 1);
                 }
                 extra->state = 1;
                 *(u16 *) ((u8 *) extra->markerB->extraData + 0x2E) &= 0xFFFE;
@@ -134,7 +134,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->hitPos.y = mover->pos.y;
                 extra->hitPos.z = mover->pos.z;
                 if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
-                    StartActorEvent((s32) g_scene->eventRecords, owner->eventIndex, owner, 1);
+                    StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 1);
                 }
                 PlaySfxAtPositionB(0x109, &owner->pos, 40.0f);
                 extra->hitBasis[0] = mover->rot[0];
@@ -194,7 +194,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->swing = -lbl_80263AF0.unk00[MTRandomSmall() & 3];
             }
             if (target->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
+                StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
             }
             extra->state = 1;
             *(u16 *) ((u8 *) extra->partA->extraData + 0x2E) &= ~1;
@@ -203,7 +203,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
             extra->riderStart.y = mover->pos.y;
             extra->riderStart.z = mover->pos.z;
             if (target->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
+                StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
             }
             PlaySfxAtPositionB(0x109, &target->pos, 40.0f);
             extra->riderRot[0] = mover->rot[0];
@@ -293,7 +293,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
         t = extra->timer / lbl_80263AF0.unk10;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 2);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
             }
             extra->timer = 0.0f;
             extra->state = 2;
@@ -341,7 +341,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
         }
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 3);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
             }
             actor->pos.y = extra->unk2C;
             extra->timer = 0.0f;
@@ -360,7 +360,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
         t = extra->timer / lbl_80263AF0.unk18;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 4);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
             }
             fn_80032C58(extra->markerB, 1);
             fn_80032C58(extra->markerC, 1);

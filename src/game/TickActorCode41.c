@@ -61,7 +61,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
                 }
                 if (inside) {
                     if (actor->flags & 0x800000) {
-                        extra->event = (ActorEventRecord *) StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 0);
+                        extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                     }
                     extra->state = 1;
                     SetActorStateAndForward(player, -1, 1);

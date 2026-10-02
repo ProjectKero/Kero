@@ -534,7 +534,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         SubVec(&delta, &moverExtra->unkEC, &web->holder->pos);
         web->holderDistance = lbl_8029E5A8 * ComputeDistance3D(&delta.x);
         if (target->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent((s32) g_scene->eventRecords, target->eventIndex, target, 1);
+            StartActorEvent(g_scene->eventRecords, target->eventIndex, target, 1);
         }
         course = g_levelData->courseIndex;
         if (course == 0x14 || (u32) (course - 0x15) <= 1 || course == 0x17) {
@@ -587,7 +587,7 @@ void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor) {
             web->amplitude = web->depth;
             web->state = SPIDERWEB_REBOUND;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-                StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 2);
+                StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
             }
         } else {
             SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke,
@@ -664,7 +664,7 @@ static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraDat
         web->amplitude = lbl_8029E580;
         web->state = SPIDERWEB_DONE;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 4);
+            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
         }
         count = g_currentSaveSlot->webBounceCount;
         if (count < 50) {
@@ -721,7 +721,7 @@ static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraDat
         ResetWalkerForLaunch(holder, 0, speed, angle);
         web->holder = NULL;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
-            StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, 3);
+            StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
         }
     }
     return 0;

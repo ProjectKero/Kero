@@ -6,6 +6,7 @@
 #include "game/StartHitReaction.h"
 #include "game/StartActorEvent.h"
 #include "game/Actor.h"
+#include "game/ActorCode1DExtraData.h"
 #include "game/SharedConstants.h"
 
 /**
@@ -19,8 +20,8 @@
  * extra-data +0x21 byte. Always returns 1.
  */
 s32 SetActorExtraDataByteAsTevColor0(void *actor) {
-    void *extraData = ((Actor *) actor)->extraData;
-    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, *(u8 *) ((u8 *) extraData + 0x21));
+    ActorCode1DExtraData *extra = ((Actor *) actor)->extraData;
+    SetRenderOption(RENDER_OPTION_TEV_COLOR0_ALIAS, extra->tevColor);
     return 1;
 }
 
@@ -50,17 +51,14 @@ s32 SetActorExtraDataByteAsTevColor0(void *actor) {
  * then ORs bit 0x1 into sub->0x22.
  */
 void StartHitReaction(Actor *ctx, Actor *source) {
-    void *sub = ctx->extraData;
+    ActorCode1DExtraData *sub = ctx->extraData;
 
-    *(u8 *) ((u8 *) sub + 0x20) = 1;
-    *(f32 *) ((u8 *) sub + 0x24) = kHitReactionTimerZero;
+    sub->state = 1;
+    sub->timer = kHitReactionTimerZero;
     if (ctx->flags & 0x800000) {
-        *(s32 *) ((u8 *) sub + 0x2C) = StartActorEvent(
-            (s32) g_scene->eventRecords,
-            ctx->unk18,
-            ctx, 1);
+        sub->event = StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 1);
     }
-    *(Actor **) ((u8 *) sub + 0x1C) = source;
+    sub->target = source;
     SetActorStateAndForward(source, -1, 1);
-    *(u16 *) ((u8 *) sub + 0x22) |= 1;
+    sub->flags |= 1;
 }

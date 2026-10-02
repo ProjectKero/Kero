@@ -53,7 +53,7 @@ void TickActorCode2E(ActorTick *tick, Actor *actor) {
     switch (ctx->state) {
     case 1:
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 1);
+            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 1);
         }
         ctx->timer = lbl_8029E25C;
         ctx->state = 2;
@@ -91,7 +91,7 @@ void TickActorCode2E(ActorTick *tick, Actor *actor) {
         ctx->timer = ctx->timer + tick->dt;
         if (ctx->timer >= lbl_8029E264) {
             if (ctx->dest->flags & 0x800000) {
-                StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 4);
+                StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 4);
             }
             ctx->state = 7;
             break;
@@ -188,10 +188,10 @@ s32 UpdateGadgetReleaseState(ActorTick *tick, Actor *actor, GadgetHandoffContext
         ResetWalkerForLaunch(object, 0, speed, lbl_8029E274);
         ctx->object = NULL;
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 3);
+            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 3);
         }
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 5);
+            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 5);
         }
         if (ctx->effect != NULL) {
             ReleasePoolNode(g_scene->actorPool, ctx->effect);
@@ -247,7 +247,7 @@ s32 UpdateGadgetHandoffState(ActorTick *tick, Actor *actor, GadgetHandoffContext
         object->pos = next->dest->pos;
         next->timer = lbl_8029E25C;
         if (next->dest->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, next->dest->unk18, next->dest, 2);
+            StartActorEvent(g_scene->eventRecords, next->dest->unk18, next->dest, 2);
         }
         next->state = 4;
         ctx->object = NULL;
@@ -284,7 +284,7 @@ s32 UpdateGadgetHandoffState(ActorTick *tick, Actor *actor, GadgetHandoffContext
     NormalizeVec3(&basis[1]);
     if (SquareDistVec(&object->pos, &actor->pos) <= lbl_8029E284 && !(ctx->flags & 2)) {
         if (ctx->dest->flags & 0x800000) {
-            StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 5);
+            StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 5);
         }
         ctx->flags |= 2;
     }
