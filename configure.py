@@ -862,10 +862,10 @@ config.libs = [
             Object(Matching, "game/fn_80050F5C.c"),
             Object(Matching, "game/fn_80050F90.c"),
             Object(NonMatching, "game/NumberPopup.c"),
-            Object(NonMatching, "game/TickActorCode12.c"),
-            Object(NonMatching, "game/TickFadeInOrbitEffect.c"),
+            Object(NonMatching, "game/TickLilyPad.c"),
+            Object(NonMatching, "game/TickLilyPadFadeIn.c"),
             Object(Matching, "game/ActorCounterByte0x1E_2.c"),
-            Object(NonMatching, "game/fn_80051DF4.c"),
+            Object(NonMatching, "game/InitLilyPad.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
             Object(NonMatching, "game/ActorCode04.c"),  # ActorCode04: fused from HitActorCode04.c, TickActorType4Swing.c, fn_80053D78.c, TickActorType4SwingOut.c (address-contiguous 0x80053664-0x8005426C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.

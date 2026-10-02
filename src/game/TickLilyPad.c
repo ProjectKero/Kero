@@ -6,12 +6,12 @@
 #include "game/AllocActor.h"
 #include "game/AllocParticleTask.h"
 #include "game/ChainedField.h"
-#include "game/FadeOrbitExtraData.h"
+#include "game/LilyPadState.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/InitActorSubStateType3.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/LaunchFromOrbit.h"
+#include "game/LaunchFromLilyPad.h"
 #include "game/MTRandom.h"
 #include "game/RenderSlotAnim.h"
 #include "game/RenderSlotExtraData.h"
@@ -21,8 +21,8 @@
 #include "game/SinCosPoly.h"
 #include "game/SpawnPositionedEmitter.h"
 #include "game/StartActorEvent.h"
-#include "game/TickActorCode12.h"
-#include "game/TickFadeInOrbitEffect.h"
+#include "game/TickLilyPad.h"
+#include "game/TickLilyPadFadeIn.h"
 #include "game/fn_80134C74.h"
 
 /**
@@ -30,19 +30,19 @@
  * @note Size: 0x554
  * @note Match: 93.28% (fuzzy)
  *
- * Per-frame update of the pad that spins the frog around itself and flings it
- * to a target (ACTOR_CODE_12). Its state (FadeOrbitExtraData.mode) runs:
+ * Per-frame update of a lily pad: it spins the frog around itself and flings it
+ * to a target (ACTOR_CODE_LILY_PAD). Its state (LilyPadState.mode) runs:
  * wait for the frog to land on it while armed (the frog's pose 7), start an
  * orbit emitter and take hold of the frog (pose 8); sink the frog to the
  * pad's height and set its orbit going; turn the frog around the pad, easing
  * it to the pad's level, until it gets there and the fade-in begins; the
- * fade-in (TickFadeInOrbitEffect); the launch (LaunchFromOrbit); and a short
+ * fade-in (TickLilyPadFadeIn); the launch (LaunchFromLilyPad); and a short
  * cooldown that ends with the pad's last event. The arming flag is cleared
  * every frame, and the frog is kept held while the pad has it. Returns 0.
  */
-s32 TickActorCode12(ActorTick *tick, Actor *actor) {
-    ActorCode12ExtraData *extra = actor->extraData;
-    FadeOrbitExtraData *fade = &extra->fade;
+s32 TickLilyPad(ActorTick *tick, Actor *actor) {
+    LilyPadExtraData *extra = actor->extraData;
+    LilyPadState *fade = &extra->fade;
     Actor *player;
     Actor *marker;
     Actor *carrier;
@@ -54,7 +54,7 @@ s32 TickActorCode12(ActorTick *tick, Actor *actor) {
 
     if (fade->paused == 0) {
         switch (fade->mode) {
-        case FADE_ORBIT_WAIT:
+        case LILY_PAD_WAIT:
             player = g_levelData->player;
             if (player != NULL && !(g_levelData->flags & 0x820) && fade->armed != 0) {
                 playerExtra = player->extraData;
@@ -71,12 +71,12 @@ s32 TickActorCode12(ActorTick *tick, Actor *actor) {
                         PlaySfxAtPositionB(0x14E, &actor->pos, lbl_8029D92C);
                     }
                     playerExtra->pose = 8;
-                    fade->mode = FADE_ORBIT_DESCEND;
+                    fade->mode = LILY_PAD_DESCEND;
                     fade->launched = 1;
                 }
             }
             break;
-        case FADE_ORBIT_DESCEND:
+        case LILY_PAD_DESCEND:
             player = g_levelData->player;
             limit = actor->pos.y - lbl_8029D930;
             if (player->pos.y <= limit) {
@@ -104,12 +104,12 @@ s32 TickActorCode12(ActorTick *tick, Actor *actor) {
                 player->rot[2].x = kFadeZero;
                 player->rot[2].y = kFadeOne;
                 player->rot[2].z = kFadeZero;
-                fade->mode = FADE_ORBIT_SPIN_UP;
+                fade->mode = LILY_PAD_SPIN_UP;
             } else {
                 player->pos.y = player->pos.y - tick->dt;
             }
             break;
-        case FADE_ORBIT_SPIN_UP:
+        case LILY_PAD_SPIN_UP:
             player = g_levelData->player;
             turn = lbl_8029D934 * tick->dt;
             if (player->pos.y >= actor->pos.y - lbl_8029D938) {
@@ -123,7 +123,7 @@ s32 TickActorCode12(ActorTick *tick, Actor *actor) {
                 carrier->flags &= 0xDFFFFFBF;
                 carrier->flags |= 0x100000;
                 fade->follower = marker;
-                fade->mode = FADE_ORBIT_FADE_IN;
+                fade->mode = LILY_PAD_FADE_IN;
                 SwitchAnimChannel(player, 0x10);
                 switch ((s32) fade->courseGroup) {
                 case 1:
@@ -152,16 +152,16 @@ s32 TickActorCode12(ActorTick *tick, Actor *actor) {
                 player->pos.y = kFadeJitterScale * (actor->pos.y - player->pos.y) + player->pos.y;
             }
             break;
-        case FADE_ORBIT_FADE_IN:
-            TickFadeInOrbitEffect(tick, actor, fade);
+        case LILY_PAD_FADE_IN:
+            TickLilyPadFadeIn(tick, actor, fade);
             break;
-        case FADE_ORBIT_LAUNCH:
-            LaunchFromOrbit(tick, actor, fade);
+        case LILY_PAD_LAUNCH:
+            LaunchFromLilyPad(tick, actor, fade);
             break;
-        case FADE_ORBIT_COOLDOWN:
+        case LILY_PAD_COOLDOWN:
             fade->timer = fade->timer - tick->dt;
             if (g_levelData->player == NULL || fade->timer < kFadeZero) {
-                fade->mode = FADE_ORBIT_WAIT;
+                fade->mode = LILY_PAD_WAIT;
                 fn_80134C74(g_scene->eventRecords, fade->eventIndex, actor, (void *) 3);
             }
             break;
@@ -186,7 +186,7 @@ s32 TickActorCode12(ActorTick *tick, Actor *actor) {
  * the course group's sound, starts a launch emitter at the pad, hands the
  * orbit emitter (if any) its clearing hooks and sets the cooldown going.
  */
-void LaunchFromOrbit(ActorTick *tick, Actor *actor, FadeOrbitExtraData *fade) {
+void LaunchFromLilyPad(ActorTick *tick, Actor *actor, LilyPadState *fade) {
     Actor *pad = fade->pad;
     Actor *player = g_levelData->player;
     CarriedPart *part = ((RenderSlotExtraData *) player->extraData)->part;
@@ -242,5 +242,5 @@ void LaunchFromOrbit(ActorTick *tick, Actor *actor, FadeOrbitExtraData *fade) {
         fade->follower = NULL;
     }
     fade->timer = lbl_8029D940;
-    fade->mode = FADE_ORBIT_COOLDOWN;
+    fade->mode = LILY_PAD_COOLDOWN;
 }

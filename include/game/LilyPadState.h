@@ -1,22 +1,22 @@
-#ifndef GAME_FADEORBITEXTRADATA_H
-#define GAME_FADEORBITEXTRADATA_H
+#ifndef GAME_LILYPADSTATE_H
+#define GAME_LILYPADSTATE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* FadeOrbitExtraData.mode */
-#define FADE_ORBIT_WAIT 0       /* waiting for the frog to land on the pad */
-#define FADE_ORBIT_DESCEND 1    /* the frog sinks to the pad's height */
-#define FADE_ORBIT_SPIN_UP 2    /* it orbits the pad, rising to the ring */
-#define FADE_ORBIT_FADE_IN 3    /* TickFadeInOrbitEffect */
-#define FADE_ORBIT_LAUNCH 4     /* LaunchFromOrbit */
-#define FADE_ORBIT_COOLDOWN 5
+/* LilyPadState.mode */
+#define LILY_PAD_WAIT 0       /* waiting for the frog to land on the lily pad */
+#define LILY_PAD_DESCEND 1    /* the frog sinks to the pad's height */
+#define LILY_PAD_SPIN_UP 2    /* it orbits the pad, rising to the ring */
+#define LILY_PAD_FADE_IN 3    /* TickLilyPadFadeIn */
+#define LILY_PAD_LAUNCH 4     /* LaunchFromLilyPad */
+#define LILY_PAD_COOLDOWN 5
 
-/* The state block at Actor.extraData+0x1C of a pad that spins the frog around
- * itself and flings it toward a target (ACTOR_CODE_12). TickActorCode12 steps
- * `mode`; TickFadeInOrbitEffect and LaunchFromOrbit take the block. */
-typedef struct FadeOrbitExtraData {
-    u8 mode;          /* 0x00: FADE_ORBIT_* */
+/* The state block at Actor.extraData+0x1C of a lily pad: the frog lands on it,
+ * is spun around it and is flung toward a target (ACTOR_CODE_LILY_PAD). TickLilyPad steps
+ * `mode`; TickLilyPadFadeIn and LaunchFromLilyPad take the block. */
+typedef struct LilyPadState {
+    u8 mode;          /* 0x00: LILY_PAD_* */
     u8 armed;         /* 0x01: set by whoever wants the frog taken; cleared every tick */
     u8 paused;        /* 0x02: nothing runs while it is set */
     u8 courseGroup;   /* 0x03: 0-3 by the current course's index, in bands of 4 from 12; picks the sounds */
@@ -25,7 +25,7 @@ typedef struct FadeOrbitExtraData {
     s32 unk08;        /* 0x08 */
     Actor *follower;  /* 0x0C: the emitter trailing the frog's orbit, or NULL */
     u8 pad10[8];
-    Actor *pad;       /* 0x18: the pad actor the frog is flung from */
+    Actor *pad;       /* 0x18: the lily pad actor the frog is flung from */
     s32 eventIndex;   /* 0x1C: event started when the orbit begins and ends */
     f32 targetX;      /* 0x20: where the frog is flung to */
     f32 targetZ;      /* 0x24 */
@@ -42,12 +42,12 @@ typedef struct FadeOrbitExtraData {
     f32 aimSpread;    /* 0x50: random spread of the aim, in degrees */
     f32 speedSpread;  /* 0x54 */
     f32 angleSpread;  /* 0x58 */
-} FadeOrbitExtraData;
+} LilyPadState;
 
-/* Actor.extraData of ACTOR_CODE_12. */
-typedef struct ActorCode12ExtraData {
+/* Actor.extraData of ACTOR_CODE_LILY_PAD. */
+typedef struct LilyPadExtraData {
     u8 pad00[0x1C];
-    FadeOrbitExtraData fade; /* 0x1C */
-} ActorCode12ExtraData;
+    LilyPadState fade; /* 0x1C */
+} LilyPadExtraData;
 
 #endif

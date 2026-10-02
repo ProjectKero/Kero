@@ -4,7 +4,7 @@
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/SinCosPoly.h"
-#include "game/TickFadeInOrbitEffect.h"
+#include "game/TickLilyPadFadeIn.h"
 #include "game/fn_80134C74.h"
 
 extern const f32 lbl_8029D950;
@@ -27,7 +27,7 @@ extern const f32 lbl_8029D954;
  * NonMatching: register numbering only (the early loads and the eased step
  * use f2-f4 in a different order).
  */
-void TickFadeInOrbitEffect(ActorTick *tick, Actor *anchor, FadeOrbitExtraData *fade) {
+void TickLilyPadFadeIn(ActorTick *tick, Actor *anchor, LilyPadState *fade) {
     Actor *player = g_levelData->player;
     f32 cosine;
     f32 sine;

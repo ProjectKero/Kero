@@ -2,12 +2,12 @@
 #include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
-#include "game/FadeOrbitExtraData.h"
+#include "game/LilyPadState.h"
 #include "game/FlagParentGroup.h"
 #include "game/LevelTransitionParams.h"
 #include "game/RenderSlotFlags.h"
 #include "game/FlagAncestorGroups.h"
-#include "game/fn_80051DF4.h"
+#include "game/InitLilyPad.h"
 
 extern const f32 lbl_8029D958;
 extern const f32 lbl_8029D95C;
@@ -25,11 +25,11 @@ extern const f32 lbl_8029D95C;
  * NonMatching: only the branch layout of the course test differs (retail puts
  * the group 1-3 stores before the shared 0 store).
  */
-Actor *fn_80051DF4(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
-    ActorCode12ExtraData *extra;
+Actor *InitLilyPad(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
+    LilyPadExtraData *extra;
     s32 course;
 
-    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_12);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LILY_PAD);
     extra = actor->extraData;
     extra->fade.mode = 0;
     FlagAncestorGroups(actor, 4);

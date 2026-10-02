@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorTick.h"
-#include "game/FadeOrbitExtraData.h"
+#include "game/LilyPadState.h"
 
-void TickFadeInOrbitEffect(ActorTick *tick, Actor *anchor, FadeOrbitExtraData *fade);
+void TickLilyPadFadeIn(ActorTick *tick, Actor *anchor, LilyPadState *fade);
 
 #endif

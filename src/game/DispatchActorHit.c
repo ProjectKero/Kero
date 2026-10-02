@@ -19,7 +19,7 @@
 #include "game/TickActorCode0F.h"
 #include "game/TickActorCode0D.h"
 #include "game/TickActorCode11.h"
-#include "game/TickActorCode12.h"
+#include "game/TickLilyPad.h"
 #include "game/TickActorCode18.h"
 #include "game/TickActorCode1C.h"
 #include "game/TickActorCode1D.h"
@@ -110,7 +110,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return ResetActorCounterByte0x1DToOne(target, mover, moverPos);
     case ACTOR_CODE_0C:
         return CheckAndMarkSlotFlag(target, mover, moverPos);
-    case ACTOR_CODE_12:
+    case ACTOR_CODE_LILY_PAD:
         return SetLevelSlotStateByteAndFlag(target, mover, moverPos);
     case ACTOR_CODE_BLIZZARD_MONSTER:
         return ResetActorCounterByte0x1EToOne_2(target, mover, moverPos);
@@ -197,8 +197,8 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
     case ACTOR_CODE_11:
         TickActorCode11(tick, actor);
         break;
-    case ACTOR_CODE_12:
-        TickActorCode12(tick, actor);
+    case ACTOR_CODE_LILY_PAD:
+        TickLilyPad(tick, actor);
         break;
     case ACTOR_CODE_18:
         TickActorCode18(tick, actor);
