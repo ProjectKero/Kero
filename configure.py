@@ -835,11 +835,7 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(Matching, "game/SpawnActorCopy.c"),
             Object(NonMatching, "game/DecalDraws.c"),  # DecalDraws: fused from DrawOctreeDecal.c, DrawChampionTrailMarkerDecal.c (address-contiguous 0x8004E2DC-0x8004EA90). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(NonMatching, "game/HitActorCode16.c"),
-            Object(NonMatching, "game/HitActorCode11.c"),
-            Object(Matching, "game/BindTextureFromNestedActorExtraDataField0x32.c"),
-            Object(NonMatching, "game/TickActorCode11.c"),
-            Object(Matching, "game/LinkActorPair.c"),
+            Object(NonMatching, "game/ActorCode11.c"),  # ActorCode11: fused from fn_8004EA90.c, HitActorCode16.c, HitActorCode11.c, BindTextureFromNestedActorExtraDataField0x32.c, TickActorCode11.c, LinkActorPair.c (address-contiguous 0x8004EA90-0x8004F678). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8004F6A4.c"),
             Object(NonMatching, "game/fn_8004F73C.c"),
             Object(Matching, "game/fn_8004F7E4.c"),
@@ -1070,7 +1066,6 @@ config.libs = [
             Object(Matching, "game/DrawNineSliceFrame.c"),
             Object(NonMatching, "game/VsArena.c"),  # VsArena: fused from VsArenaStateCluster.c, GetNextPadSlot.c, DrawVsArenaRulesetSelect.c, DrawVsArenaPlayerRows.c, DrawVsArenaPlayerSlots.c, DrawVsArenaCharacterAndFrogSelect.c, DrawVsArenaItemShop.c, DrawVsArenaPromptBar.c, ExitVsArenaState.c, InitVsArenaState.c (address-contiguous 0x800C07FC-0x800C5A2C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/SoundTestStateCluster.c"),
-            Object(Matching, "game/fn_8004EA90.c"),
             Object(NonMatching, "game/SpawnMarkerDecalSlot.c"),  # fn_800C6F68 (0x800C6F68, size 0x1B4): landed from the previously-unclaimed gap before game/OctreeCollision.c - but, unlike that unit (the mesh octree's clip and ray queries), this one is its own thing: appends a new marker-decal slot to a fixed 0x40-capacity array, lazily allocating a vertex-record list via fn_8012F588 (real 3-arg signature, already confirmed via game/FlushActorMarkerQueue.c's identical call), computing 5 corner-delta values via a real paired-single dot-product asm island (hand-transcribed, not hand-derived as scalar C, to avoid silently miscomputing), then handing them to fn_800C98C0 (real 4-arg signature already confirmed via game/fn_8004E574.c/game/DrawActorMarkerGeometry.c's own landed calls - m2c guessed a bogus 14-argument call here from live-but-unused registers, a real instance of the over-guessing bug class this project's playbook warns about). Only commits the new slot if fn_800C98C0 produced any vertex-record words. NonMatching - control flow/fields/callees confirmed correct via disasm.
             Object(NonMatching, "game/OctreeCollision.c"),  # ClipPolygonAgainstPlane (GQR6 normal lerp) and register allocation
             Object(Matching, "game/ForwardTwoValuesHandlerCluster_800CB970.c"),

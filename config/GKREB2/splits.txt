@@ -816,23 +816,9 @@ game/SpawnActorCopy.c:
 game/DecalDraws.c:
 	.text       start:0x8004E2DC end:0x8004EA90
 
-game/fn_8004EA90.c:
-	.text       start:0x8004EA90 end:0x8004EAE8
-
-game/HitActorCode16.c:
-	.text       start:0x8004EAE8 end:0x8004ED54
-
-game/HitActorCode11.c:
-	.text       start:0x8004ED54 end:0x8004EFB0
-
-game/BindTextureFromNestedActorExtraDataField0x32.c:
-	.text       start:0x8004EFB0 end:0x8004F024
-
-game/TickActorCode11.c:
-	.text       start:0x8004F024 end:0x8004F478
-
-game/LinkActorPair.c:
-	.text       start:0x8004F478 end:0x8004F678
+game/ActorCode11.c:
+	.text       start:0x8004EA90 end:0x8004F678
+	.sdata2     start:0x8029D5B0 end:0x8029D5F0
 
 game/fn_8004F6A4.c:
 	.text       start:0x8004F678 end:0x8004F73C
