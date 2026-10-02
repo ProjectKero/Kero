@@ -371,8 +371,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
             return;
         }
         t = EvaluateEasingCurve(1, extra->timer, lbl_80263AF0.unk18);
-        t = 1.0f - t;
-        RotYToMtx44(turnHome, extra->unk28 * t);
+        RotYToMtx44(turnHome, extra->unk28 * (1.0f - t));
         RotateVectors(turnHome, actor->rot, extra->basis, 3);
         break;
     }
