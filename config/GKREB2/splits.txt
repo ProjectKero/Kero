@@ -884,6 +884,9 @@ game/DrawRingStrip.c:
 game/fn_8004FE78.c:
 	.text       start:0x8004FE78 end:0x8004FEB8
 
+game/DrawParticleGlintQuads.c:
+	.text       start:0x8004FEB8 end:0x80050470
+
 game/SpawnSpark.c:
 	.text       start:0x80050470 end:0x800505F4
 

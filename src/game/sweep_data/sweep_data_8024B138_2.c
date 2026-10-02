@@ -156,7 +156,7 @@
 #include "game/sweep_data/DrawQuadBatchNode.h"
 #include "game/sweep_data/DrawSpriteNode.h"
 #include "game/sweep_data/DrawFadingParticleItem.h"
-#include "game/sweep_data/fn_8004FEB8.h"
+#include "game/DrawParticleGlintQuads.h"
 #include "game/DrawParticleColorQuads.h"
 #include "game/DrawParticleSpinQuads.h"
 #include "game/DrawParticleFacingQuads.h"

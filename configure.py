@@ -857,6 +857,7 @@ config.libs = [
             Object(NonMatching, "game/DrawFadingParticleItem.c"),
             Object(NonMatching, "game/DrawRingStrip.c"),
             Object(NonMatching, "game/fn_8004FE78.c"),  # fn_8004FE78 (0x8004FE78, size 0x40): if a's own +0x44 float field is > lbl_8029D858 (same sub-object family as game/fn_8004FA08.c), subtracts b, clamps+flags if the result drops <= that constant, always returns 1. Was previously unclaimed, no real caller found via static analysis.
+            Object(NonMatching, "game/DrawParticleGlintQuads.c"),
             Object(NonMatching, "game/SpawnSpark.c"),
             Object(Matching, "game/StepSparkPoolParticles.c"),
             Object(NonMatching, "game/SpawnSparkleNode.c"),
