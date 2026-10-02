@@ -1139,7 +1139,12 @@ typedef struct LevelData {
     s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */
     u8 pad2A0[0x2DC - 0x2A0];
     Vec aimTarget;              /* 0x2DC: where the aim looks; the player is turned to face it */
-    u8 pad2E8[0x85F0 - 0x2E8];
+    u8 pad2E8[0x318 - 0x2E8];
+    Vec aimFrom;                /* 0x318: the point the aim line starts from */
+    Vec aimDir;                 /* 0x324: the flat unit direction from aimFrom to aimPoint */
+    u8 pad330[0x36C - 0x330];
+    Vec aimPoint;               /* 0x36C: where the aim was last pointed */
+    u8 pad378[0x85F0 - 0x378];
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 pad85F1[0x86B0 - 0x85F1];
 } LevelData;

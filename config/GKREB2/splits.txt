@@ -49,6 +49,9 @@ game/SetCurrentSlotFlag0x92.c:
 game/SwapActivePlayerActor.c:
 	.text       start:0x80006414 end:0x800065CC
 
+game/PointAimAt.c:
+	.text       start:0x800065CC end:0x8000684C
+
 game/IncrementStickyErrorCounter.c:
 	.text       start:0x8000684C end:0x80006888
 

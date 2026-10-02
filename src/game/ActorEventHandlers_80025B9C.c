@@ -55,7 +55,7 @@
 extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/ArcSinPoly.h"
 #include "game/AlignedVec4.h"
-#include "game/fn_800065CC.h"
+#include "game/PointAimAt.h"
 #include "game/ForwardArraySlotField0x9C.h"
 #include "game/LinkPoolNodeToChain.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
@@ -901,15 +901,15 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record`/`stack` are
  * unused; builds a Vec3 from g_levelData's own +0x2DC/+0x2E0/+0x2E4
  * fields (with +0x2E0 offset by a constant) and forwards it to
- * fn_800065CC.
+ * PointAimAt.
  */
 void OpForwardVec3FromLevelData(ActorEventRecord *record, void *stack) {
-    f32 vec[3];
+    Vec vec;
 
-    vec[0] = *(f32 *) ((u8 *) g_levelData + 0x2DC);
-    vec[1] = *(f32 *) ((u8 *) g_levelData + 0x2E0) - lbl_8029CFB4;
-    vec[2] = *(f32 *) ((u8 *) g_levelData + 0x2E4);
-    fn_800065CC(vec);
+    vec.x = *(f32 *) ((u8 *) g_levelData + 0x2DC);
+    vec.y = *(f32 *) ((u8 *) g_levelData + 0x2E0) - lbl_8029CFB4;
+    vec.z = *(f32 *) ((u8 *) g_levelData + 0x2E4);
+    PointAimAt(&vec);
 }
 
 /**
@@ -920,16 +920,16 @@ void OpForwardVec3FromLevelData(ActorEventRecord *record, void *stack) {
  * Entry 471 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
  * via ground-truth disasm: builds a Vec3 on the stack from
- * `stack[-3]`/`stack[-2]`/`stack[-1]` and forwards it to fn_800065CC (not
+ * `stack[-3]`/`stack[-2]`/`stack[-1]` and forwards it to PointAimAt (not
  * independently landed).
  */
 void OpForwardVec3(ActorEventRecord *record, void *stack) {
-    f32 vec[3];
+    Vec vec;
 
-    vec[0] = ((f32 *) stack)[-3];
-    vec[1] = ((f32 *) stack)[-2];
-    vec[2] = ((f32 *) stack)[-1];
-    fn_800065CC(vec);
+    vec.x = ((f32 *) stack)[-3];
+    vec.y = ((f32 *) stack)[-2];
+    vec.z = ((f32 *) stack)[-1];
+    PointAimAt(&vec);
 }
 
 /**
