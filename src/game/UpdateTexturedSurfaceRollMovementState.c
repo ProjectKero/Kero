@@ -95,7 +95,7 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
         u8 *record = *(u8 **) (self + 0x74);
         MotionSweep *marker = *(MotionSweep **) (record + 0x110);
 
-        *(f32 *) (marker + 0xC) = lbl_8029CAD4;
+        marker->angle = lbl_8029CAD4;
         marker->sideAccel = lbl_8029CAD4;
         NormalizeVec3Into(&marker->anchor, self + 0x5C);
         marker->origin = *(Vec *) (self + 0x38);

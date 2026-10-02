@@ -383,7 +383,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 /**
  * @note Address: 0x80084E30
  * @note Size: 0x224
- * @note Match: 80.04% (fuzzy)
+ * @note Match: 80.11% (fuzzy)
  *
  * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
  * and the CharacterSelectState struct's own field-by-field evidence.
@@ -417,24 +417,20 @@ void InitCharacterSelectState(void) {
     }
     state->dvdAssetEntry = asset;
 
-    /* Real shape of scene->+0xC and g_actorTable[0]/[2]'s own
-     * pointed-to records NOT independently confirmed - raw offset casts
-     * flagged honestly rather than guessed field names (same precedent as
-     * game/LevelStateUpdateAttractMode.c's own analogous slotRec block). */
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 0;
     {
         Actor *slot0 = g_actorTable[0];
         Actor *slot2 = g_actorTable[2];
-        *(s32 *) (slot0 + 0x10) |= (s32) (0x20000000 | 0x40);
-        *(f32 *) (slot2 + 0x44) = -1.0f;
-        *(f32 *) (slot2 + 0x48) = 0.0f;
-        *(f32 *) (slot2 + 0x4C) = 0.0f;
-        *(f32 *) (slot2 + 0x50) = 0.0f;
-        *(f32 *) (slot2 + 0x54) = lbl_8029E54C;
-        *(f32 *) (slot2 + 0x58) = 0.0f;
-        *(f32 *) (slot2 + 0x5C) = 0.0f;
-        *(f32 *) (slot2 + 0x60) = 0.0f;
-        *(f32 *) (slot2 + 0x64) = -1.0f;
+        slot0->flags |= 0x20000000 | 0x40;
+        slot2->rot[0].x = -1.0f;
+        slot2->rot[0].y = 0.0f;
+        slot2->rot[0].z = 0.0f;
+        slot2->rot[1].x = 0.0f;
+        slot2->rot[1].y = lbl_8029E54C;
+        slot2->rot[1].z = 0.0f;
+        slot2->rot[2].x = 0.0f;
+        slot2->rot[2].y = 0.0f;
+        slot2->rot[2].z = -1.0f;
         SetupWorldHubScene(g_selectScreenState.courseSelect, scene);
     }
 

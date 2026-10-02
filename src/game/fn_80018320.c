@@ -44,7 +44,7 @@
 /**
  * @note Address: 0x80018320
  * @note Size: 0x52C
- * @note Match: 89.43% (fuzzy)
+ * @note Match: 88.78% (fuzzy)
  *
  * Swing-corridor cluster's shared "commit a hit reaction, maybe spawn a
  * swing-trail marker or hand off to UpdateSwingRotationMovementState"
@@ -244,9 +244,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 marker = *(MotionSweep **) (companion + 0x110);
                 marker->angle = lbl_8029CB38;
                 marker->speed = dur;
-                *(s32 *) (marker + 0x24) = *(s32 *) (companion + 0xf8);
-                *(s32 *) (marker + 0x28) = *(s32 *) (companion + 0xfc);
-                *(s32 *) (marker + 0x2c) = *(s32 *) (companion + 0x100);
+                marker->anchor = *(Vec *) (companion + 0xf8);
                 marker->origin = *(Vec *) (self + 0x38);
                 marker->sideAccel = lbl_8029CAD4;
 
