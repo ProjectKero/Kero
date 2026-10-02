@@ -1057,6 +1057,7 @@ config.libs = [
             Object(Matching, "game/StartSceneViewFollow.c"),
             Object(Matching, "game/InitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
+            Object(Matching, "game/StartSceneViewRebound.c"),
             Object(NonMatching, "game/PlaceFollowViewEye.c"),
             Object(Matching, "game/fn_800BD6A8.c"),
             Object(NonMatching, "game/StartArcChaseCamera.c"),
@@ -1164,7 +1165,7 @@ config.libs = [
             Object(Matching, "game/SetActorReactionKindAndSwitchAnim.c"),
             Object(Matching, "game/fn_8001149C.c"),
             Object(Matching, "game/fn_800114F4.c"),
-            Object(NonMatching, "game/fn_80011598.c"),  # fn_80011598 (0x80011598, size 0x8C): clamps a track's own +0x7C index against its +0x80 count, looks up the record via GetIndexedElementPtr, copies 12 bytes to dest, returns whether it had to clamp. Was previously unclaimed; no real caller found via static analysis. 10/36-instruction residual (pure register-allocation tiebreak, exact instruction count match).
+            Object(NonMatching, "game/GetSweepPathApexPoint.c"),  # fn_80011598 (0x80011598, size 0x8C): clamps a track's own +0x7C index against its +0x80 count, looks up the record via GetIndexedElementPtr, copies 12 bytes to dest, returns whether it had to clamp. Was previously unclaimed; no real caller found via static analysis. 10/36-instruction residual (pure register-allocation tiebreak, exact instruction count match).
             Object(Matching, "game/FindGroundHeightForActor.c"),
             Object(Matching, "game/FindGroundHeightFromActorPos.c"),
             Object(NonMatching, "game/FindGroundHeightWithOctree.c"),

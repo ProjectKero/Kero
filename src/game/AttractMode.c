@@ -69,7 +69,7 @@
 #include "game/StartRandomLob.h"
 #include "game/StartWalkerSweep.h"
 #include "game/StartWalkerSweepUnscaled.h"
-#include "game/fn_800BCD38.h"
+#include "game/StartSceneViewRebound.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800BCF70.h"
 #include "game/StartSceneViewFollow.h"
@@ -1281,7 +1281,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                         s32 flags6 = M2C_FIELD(arg0, s32 *, 4);
                         if (!(flags6 & 8)) {
                             M2C_FIELD(arg0, s32 *, 4) = (s32) ((flags6 & 0xFFFFFFFB) | 8);
-                            fn_800BCD38(actor, anim);
+                            StartSceneViewRebound(actor, anim);
                         }
                         return -1;
                     }

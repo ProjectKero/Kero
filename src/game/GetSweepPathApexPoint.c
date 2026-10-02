@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80011598.h"
+#include "game/GetSweepPathApexPoint.h"
 #include "game/IndexedElementArray.h"
 
 /**
@@ -21,8 +21,8 @@
  * unclaimed; no real caller found via static analysis - may be
  * reached via a still-unidentified indirect call.
  */
-s32 fn_80011598(s32 a, void *dest) {
-    u8 *tr = *(void **) (*(u8 **) ((u8 *) a + 0x74) + 0x110);
+s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
+    u8 *tr = *(void **) ((u8 *) a->extraData + 0x110);
     s32 idx;
     s32 clamped = 0;
     void *record;

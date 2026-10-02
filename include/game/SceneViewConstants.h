@@ -27,4 +27,11 @@ extern const f32 lbl_8029E514;
 /* 0.1: the eye distance a duel camera starts out easing toward. */
 extern const f32 lbl_8029E51C;
 
+/* -1.0, 30 degrees in radians (and its negative), 1.0 and 1.5: the rebound camera's constants. */
+extern const f32 lbl_8029EE1C;
+extern const f32 lbl_8029EE24;
+extern const f32 lbl_8029EE28;
+extern const f32 kNegativeThirtyDegreesInRadians;
+extern const f32 kOnePointFive;
+
 #endif

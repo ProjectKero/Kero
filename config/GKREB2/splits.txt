@@ -224,7 +224,7 @@ game/fn_8001149C.c:
 game/fn_800114F4.c:
 	.text       start:0x800114F4 end:0x80011598
 
-game/fn_80011598.c:
+game/GetSweepPathApexPoint.c:
 	.text       start:0x80011598 end:0x80011624
 
 game/FindGroundHeightForActor.c:
@@ -2227,6 +2227,9 @@ game/fn_800BCBF8.c:
 
 game/StartSceneViewFollow.c:
 	.text       start:0x800BCC38 end:0x800BCD38
+
+game/StartSceneViewRebound.c:
+	.text       start:0x800BCD38 end:0x800BCF70
 
 game/PlaceFollowViewEye.c:
 	.text       start:0x800BD57C end:0x800BD6A8

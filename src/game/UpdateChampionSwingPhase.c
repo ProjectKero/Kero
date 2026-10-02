@@ -29,7 +29,7 @@
 #include "game/StartRandomLob.h"
 #include "game/StartWalkerSweep.h"
 #include "game/StartWalkerSweepUnscaled.h"
-#include "game/fn_800BCD38.h"
+#include "game/StartSceneViewRebound.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_800BCF70.h"
 #include "game/StartSceneViewFollow.h"
@@ -480,7 +480,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                     s32 flags6 = M2C_FIELD(ctx, s32 *, 4);
                     if (!(flags6 & 8)) {
                         M2C_FIELD(ctx, s32 *, 4) = (s32) ((flags6 & 0xFFFFFFFB) | 8);
-                        fn_800BCD38(actor, anim);
+                        StartSceneViewRebound(actor, anim);
                         /* NOT present in game/DispatchAttractModeAimReaction.c's own
                          * analogous case - a real, confirmed extra flag
                          * pair set on up to 4 related record pointers'
