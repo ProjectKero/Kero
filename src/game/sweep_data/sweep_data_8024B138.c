@@ -102,7 +102,7 @@
 #include "game/sweep_data/DrawFadingParticleItem.h"
 #include "game/sweep_data/fn_8004FEB8.h"
 #include "game/DrawParticleColorQuads.h"
-#include "game/sweep_data/fn_80055290.h"
+#include "game/DrawParticleSpinQuads.h"
 #include "game/sweep_data/fn_800556EC.h"
 #include "game/sweep_data/fn_80055D38.h"
 #include "game/sweep_data/fn_800561B0.h"
@@ -2509,7 +2509,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     DrawParticleQuads,
     DrawParticleBillboards,
     fn_8003BC88,
-    fn_80055290
+    DrawParticleSpinQuads
 };
 
 /* lbl_8024FBD0's counterpart for nodes with flags bit 0x04000000, which

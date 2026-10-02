@@ -5,8 +5,8 @@
 #include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
 #include "game/DrawRingStrip.h"
+#include "game/ParticleTexCoords.h"
 
-extern u8 lbl_8024FAA0[]; /* 8-byte rows: left and right texture coordinates (the next row's), top and bottom */
 extern const f32 lbl_8029D8C8;
 extern const f32 lbl_8029D8CC;
 

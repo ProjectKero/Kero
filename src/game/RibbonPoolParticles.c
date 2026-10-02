@@ -22,9 +22,9 @@
 #include "game/TransformPoint.h"
 #include "game/TransformPoints.h"
 #include "game/fn_800ABD74.h"
+#include "game/ParticleTexCoords.h"
 
 extern const f32 lbl_8029D270;
-extern u8 lbl_8024FAA0[]; /* the texture-coordinate tables, 8 bytes a row */
 
 /**
  * @note Address: 0x8003CEA4

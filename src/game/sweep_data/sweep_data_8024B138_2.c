@@ -158,7 +158,7 @@
 #include "game/sweep_data/DrawFadingParticleItem.h"
 #include "game/sweep_data/fn_8004FEB8.h"
 #include "game/DrawParticleColorQuads.h"
-#include "game/sweep_data/fn_80055290.h"
+#include "game/DrawParticleSpinQuads.h"
 #include "game/sweep_data/fn_800556EC.h"
 #include "game/sweep_data/fn_80055D38.h"
 #include "game/sweep_data/fn_800561B0.h"

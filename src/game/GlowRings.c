@@ -12,9 +12,9 @@
 #include "game/SetChannelMtx.h"
 #include "game/SinCosPoly.h"
 #include "game/DrawGlowRings.h"
+#include "game/ParticleTexCoords.h"
 
 
-extern u8 lbl_8024FAA0[]; /* 8-byte rows: left and right texture coordinates (the next row's), top and bottom */
 
 static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
 

@@ -20,8 +20,8 @@
 #include "game/TransformPoints.h"
 #include "game/UpdateTrailPoolEmitter.h"
 #include "game/fn_800ABD74.h"
+#include "game/ParticleTexCoords.h"
 
-extern u8 lbl_8024FAA0[]; /* the texture-coordinate tables, 8 bytes a row */
 
 /**
  * @note Address: 0x8003C4A0

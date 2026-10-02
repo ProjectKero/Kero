@@ -11,9 +11,9 @@
 #include "game/SetTaskManagerSlot.h"
 #include "game/SharedConstants.h"
 #include "game/TevStageSetters.h"
+#include "game/ParticleTexCoords.h"
 
 extern u32 lbl_80166400[8];
-extern u8 lbl_8024FAA0[];
 
 /* One ring: it grows from nothing at `phase` 0 to 96 across at 1, staying
  * opaque for the first three quarters of that and fading out over the rest. */

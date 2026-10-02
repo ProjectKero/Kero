@@ -1,0 +1,10 @@
+#ifndef GAME_PARTICLETEXCOORDS_H
+#define GAME_PARTICLETEXCOORDS_H
+
+#include <dolphin/types.h>
+
+/* The particle quads' texture-coordinate tables: 8-byte rows (left and right
+ * texture coordinates, then top and bottom), picked by a task's `vertexArray`. */
+extern u8 lbl_8024FAA0[];
+
+#endif

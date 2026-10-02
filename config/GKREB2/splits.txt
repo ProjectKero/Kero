@@ -955,6 +955,9 @@ game/DrawWeightBlendedRenderSlot.c:
 game/SpinMotion.c:
 	.text       start:0x80055010 end:0x80055290
 
+game/DrawParticleSpinQuads.c:
+	.text       start:0x80055290 end:0x800556EC
+
 game/fn_80055B60.c:
 	.text       start:0x80055B60 end:0x80055CF8
 

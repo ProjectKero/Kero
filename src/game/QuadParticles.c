@@ -34,6 +34,7 @@
 #include "game/StepParticleTask.h"
 #include "game/UpdateParticleBoxEmitter.h"
 #include "game/fabsf.h"
+#include "game/ParticleTexCoords.h"
 
 /**
  * @note Address: 0x80038044
@@ -143,7 +144,6 @@ s32 UpdateParticleBoxEmitter(void *arg0, f32 dt) {
 
 extern u8 lbl_80167E2C[]; /* the first texture-coordinate table, 4 bytes a cell */
 extern u8 lbl_80167E3C[];
-extern u8 lbl_8024FAA0[]; /* the texture-coordinate tables, 8 bytes a row */ /* the second */
 
 extern s32 SetMessageBlendState(void *ctx);
 
