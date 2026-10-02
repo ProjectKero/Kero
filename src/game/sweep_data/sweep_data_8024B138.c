@@ -91,7 +91,7 @@
 #include "game/sweep_data/DrawParticleLines.h"
 #include "game/DrawParticleQuads.h"
 #include "game/DrawParticleTaskQuads.h"
-#include "game/sweep_data/fn_8003BC88.h"
+#include "game/DrawWavePool.h"
 #include "game/DrawTrailPool.h"
 #include "game/DrawRibbonPool.h"
 #include "game/sweep_data/fn_8003DC4C.h"
@@ -2508,7 +2508,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     DrawParticleTaskQuads,
     DrawParticleQuads,
     DrawParticleBillboards,
-    fn_8003BC88,
+    DrawWavePool,
     DrawParticleSpinQuads
 };
 
