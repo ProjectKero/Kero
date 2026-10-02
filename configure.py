@@ -1359,6 +1359,7 @@ config.libs = [
             Object(Matching, "game/ResetTimedEventPhaseLogs.c"),
             Object(Matching, "game/AppendTimedEventPhaseLogEntry.c"),
             Object(Matching, "game/SetActorExtraDataByteAsTevColor0.c"),
+            Object(NonMatching, "game/TickActorCode1D.c"),
             Object(Matching, "game/ClearActorExtraDataFlag0x2At0x22.c"),
             Object(Matching, "game/fn_8005B3BC.c"),
             Object(Matching, "game/PicwickState_2.c"),

@@ -1042,6 +1042,9 @@ game/AppendTimedEventPhaseLogEntry.c:
 game/SetActorExtraDataByteAsTevColor0.c:
 	.text       start:0x8005AE28 end:0x8005AEE8
 
+game/TickActorCode1D.c:
+	.text       start:0x8005AEE8 end:0x8005B340
+
 game/ClearActorExtraDataFlag0x2At0x22.c:
 	.text       start:0x8005B340 end:0x8005B3BC
 
