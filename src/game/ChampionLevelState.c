@@ -315,15 +315,15 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     M2C_FIELD(arg0, u8 *, 0x803) = (u8) (M2C_FIELD(arg0, u8 *, 0x803) + 1);
                 }
             }
-            M2C_FIELD(arg0, s8 *, 0x77B) = 0;
-            slotRec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
+            slotRec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+            ctx[0x77B] = 0;
             {
-                u8 anim = M2C_FIELD(slotRec, u8 *, 0x80);
-                if ((s8) anim > 0) {
+                s8 anim = M2C_FIELD(slotRec, u8 *, 0x80);
+                if (anim > 0) {
                     M2C_FIELD(slotRec, u8 *, 0x80) = 0U;
-                    M2C_FIELD(slotRec, s8 *, 0x76) = (s8) anim;
+                    M2C_FIELD(slotRec, s8 *, 0x76) = anim;
                     M2C_FIELD(slotRec, s8 *, 0x77) = 6;
-                    AdvanceThrowResultOutcome(0);
+                    AdvanceThrowResultOutcome(anim);
                 }
             }
             if ((u8) M2C_FIELD(slotRec, u8 *, 0x7E) != 0) {
