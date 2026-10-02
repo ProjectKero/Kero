@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData of the type 0x29 actor set up by fn_80074248. Only the
+/* Actor.extraData of the type 0x29 actor set up by InitActorCode2A. Only the
  * fields fn_80073AFC touches are named. */
 typedef struct ActorType41ExtraData {
     u8 pad00[0x25];

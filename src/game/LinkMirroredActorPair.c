@@ -2,9 +2,8 @@
 #include "game/Actor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/RenderSlotFlags.h"
-#include "game/fn_800776E8.h"
+#include "game/LinkMirroredActorPair.h"
 
-extern const f32 lbl_8029E288;
 
 /**
  * @note Address: 0x800776E8
@@ -22,7 +21,7 @@ extern const f32 lbl_8029E288;
  * Real struct names past the offsets used here are unconfirmed - kept as
  * raw offset casts.
  */
-void fn_800776E8(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
+void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, Actor *secondAux, Actor *secondTag) {
     u8 *firstExtra;
     u8 *secondExtra;
     u8 *firstLinked;
@@ -62,6 +61,6 @@ void fn_800776E8(Actor *first, Actor *firstAux, Actor *firstTag, Actor *second, 
     firstTagExtra = (u8 *) firstTag->extraData;
     *(Actor **) (firstTagExtra + 0x1C) = first;
     *(Actor **) (secondTagExtra + 0x1C) = second;
-    *(f32 *) (firstExtra + 0x40) = lbl_8029E288;
-    *(f32 *) (secondExtra + 0x40) = lbl_8029E288;
+    *(f32 *) (firstExtra + 0x40) = 2.0f;
+    *(f32 *) (secondExtra + 0x40) = 2.0f;
 }

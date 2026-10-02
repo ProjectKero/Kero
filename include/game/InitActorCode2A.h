@@ -5,6 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-Actor *fn_80074248(Actor *owner, const Vec *pos);
+Actor *InitActorCode2A(Actor *owner, const Vec *pos);
 
 #endif

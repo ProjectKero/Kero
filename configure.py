@@ -937,7 +937,7 @@ config.libs = [
             Object(NonMatching, "game/InitGashaponState.c"),
             Object(NonMatching, "game/fn_80073AFC.c"),
             Object(Matching, "game/RingBufferEntryHelpers.c"),
-            Object(Matching, "game/fn_80074248.c"),
+            Object(Matching, "game/InitActorCode2A.c"),
             Object(NonMatching, "game/ScorecardStateUpdate.c"),  # UpdateScorecardState (game state 9 GAME_STATE_SCORECARD's `update`): per-frame scorecard grid draw, plus the ONE real player-vs-player score/time comparison found anywhere in this whole investigation (g_levelTransitionParams[0x10]==g_levelTransitionParams[0x34], player 0 vs player 1's own field0x7C, gated on a hole/round counter reaching 4) - a tie-detector, not a full ranking computation. See file's own comment and include/game/GameState.h's enum writeup. 2026-09-06: 44.9% -> 78.3% fuzzy - fixed a real over-eager-draw bug (the render-slot portrait+grid draw was running unconditionally instead of being duplicated per tab branch like retail's real code) found via ground-truth disasm cross-check.
             Object(NonMatching, "game/DrawScorecardRanking.c"),
             Object(NonMatching, "game/DrawScorecardHeadToHead.c"),
@@ -1464,7 +1464,7 @@ config.libs = [
             Object(Matching, "game/AppendPairedTimedEventCluster_8007764C.c"),
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),
-            Object(Matching, "game/fn_800776E8.c"),
+            Object(Matching, "game/LinkMirroredActorPair.c"),
             Object(Matching, "game/DrawActorCode33.c"),
             Object(NonMatching, "game/PreDrawActorCode33.c"),
             Object(NonMatching, "game/ApplyOwnerAlphaToDrawList.c"),

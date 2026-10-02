@@ -148,7 +148,7 @@ typedef struct {
 #include "game/OpClearWeightedRollTables.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/ResetTimedEventLog.h"
-#include "game/fn_800776E8.h"
+#include "game/LinkMirroredActorPair.h"
 #include "game/InitSwitch.h"
 #include "game/sweep_800776DC.h"
 #include "game/SetActorExtraDataIntField0x74.h"
@@ -249,7 +249,7 @@ typedef struct {
 #include "game/StoreIndexedRingEntryAndField.h"
 #include "game/fn_80074188.h"
 #include "game/fn_800741E8.h"
-#include "game/fn_80074248.h"
+#include "game/InitActorCode2A.h"
 #include "game/AppendToFieldArray.h"
 #include "game/Atan2Poly.h"
 #include "game/MotionTrailBuffer.h"
@@ -2182,12 +2182,12 @@ void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Looks up 6 consecutive table entries g_actorTable[stack[-N]-1] for
- * N=6..1 and forwards all 6 to fn_800776E8. No result stored.
+ * N=6..1 and forwards all 6 to LinkMirroredActorPair. No result stored.
  */
 void OpForwardSixLookups1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800776E8(g_actorTable[argStack[-6] - 1], g_actorTable[argStack[-5] - 1], g_actorTable[argStack[-4] - 1],
+    LinkMirroredActorPair(g_actorTable[argStack[-6] - 1], g_actorTable[argStack[-5] - 1], g_actorTable[argStack[-4] - 1],
                 g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
 }
 
@@ -3421,7 +3421,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
  * @note Match: 68.91% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1]+0x38
- * to fn_80074248, storing its return into record->result.
+ * to InitActorCode2A, storing its return into record->result.
  *
  * NOT byte-matched (19 words, all register-allocation/scheduling) -
  * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpInitSwitch.c.
@@ -3429,7 +3429,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
 void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80074248(g_actorTable[argStack[-2] - 1], &g_actorTable[argStack[-1] - 1]->pos);
+    record->result = (s32) InitActorCode2A(g_actorTable[argStack[-2] - 1], &g_actorTable[argStack[-1] - 1]->pos);
 }
 
 /**

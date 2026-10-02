@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80074248.h"
+#include "game/InitActorCode2A.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
 #include "game/RenderSlotFlags.h"
@@ -23,7 +23,7 @@
  * `+0x39` to 2. Returns the new actor.
  *
  * The per-frame state machine this spawns into (state 6 is its own
- * pre-check gate) is game/fn_80074248.c's own sibling `TickActorCode2A`/
+ * pre-check gate) is game/InitActorCode2A.c's own sibling `TickActorCode2A`/
  * `fn_80074548` pair (0x80074248's own address-contiguous neighbors,
  * 0x800742EC-0x800747FC) - NOT landed this pass: both reference 2
  * `.bss`-allocated runtime record arrays (`lbl_80263DEC`/
@@ -39,7 +39,7 @@
  * `Actor.extraData` fields are unconfirmed - kept as raw offsets, same
  * bar as this project's other sibling clusters (game/HitActorCode13.c).
  */
-Actor *fn_80074248(Actor *owner, const Vec *pos) {
+Actor *InitActorCode2A(Actor *owner, const Vec *pos) {
     Actor *newActor = AllocActor(3, (u32) owner, -1);
     u8 *extra;
 

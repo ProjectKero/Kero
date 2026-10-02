@@ -25,7 +25,7 @@ extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * @note Size: 0x398
  * @note Match: 83.83% (fuzzy)
  *
- * Per-frame state machine for the actor kind game/fn_80074248.c's own
+ * Per-frame state machine for the actor kind game/InitActorCode2A.c's own
  * sibling family spawns into (same `extra->0x74`/state-at-`+0x24`/
  * "owner at +0x50" shape). `a`'s own `+0x4` is the per-frame delta time
  * (same `a` idiom as game/TickActorCode0A.c's own doc comment); `self` is

@@ -1379,7 +1379,7 @@ game/fn_80073AFC.c:
 game/RingBufferEntryHelpers.c:
 	.text       start:0x80074144 end:0x80074248
 
-game/fn_80074248.c:
+game/InitActorCode2A.c:
 	.text       start:0x80074248 end:0x800742EC
 
 game/SetCurrentActorContext.c:
@@ -1427,8 +1427,9 @@ game/ResetTimedEventLog.c:
 game/sweep/sweep_800776DC.c:
 	.text       start:0x800776DC end:0x800776E8
 
-game/fn_800776E8.c:
+game/LinkMirroredActorPair.c:
 	.text       start:0x800776E8 end:0x80077818
+	.sdata2     start:0x8029E288 end:0x8029E290
 
 game/DrawActorCode33.c:
 	.text       start:0x80077818 end:0x800779CC
