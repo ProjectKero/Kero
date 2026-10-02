@@ -177,6 +177,8 @@ extern u8 lbl_8016E7A4[][3];
 /* This unit's shared float constants, defined at the end of the file:
  * each function compiles against these declarations, loading the constant
  * from .sdata2 as retail does instead of folding the value in. */
+extern const f32 lbl_8029E9DC;
+extern const f32 lbl_8029E9E0;
 extern const f32 lbl_8029E9E4;
 extern const f32 kRoundDataField0x3CZero;
 extern const f32 lbl_8029E9EC;
@@ -188,18 +190,22 @@ extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
 /**
  * @note Address: 0x80094BFC
  * @note Size: 0x318
- * @note Match: 91.26% (fuzzy)
  *
- * Attract mode's twin of UpdateChampionResultsTransitionPhase: aims the
- * camera at the landed throw, waits, then plays the camera curve picked by
- * the course's kind/sub-kind (lbl_8016E7A4) before handing control back.
- * Any player holding a button in 0xF00 skips straight to the end.
+ * Attract mode's twin of stroke play's UpdateStrokePlayTransitionPhase
+ * (game/UpdateStrokePlayTransitionPhase.c) without the planet tint, and of
+ * UpdateChampionResultsTransitionPhase: aims the camera at the landed throw,
+ * waits, then plays the camera curve picked by the course's kind/sub-kind
+ * (lbl_8016E7A4) before handing control back. Any player holding a button
+ * in 0xF00 skips straight to the end. One instruction differs from retail:
+ * the scaled timer multiplies as `timer * const` in ours, `const * timer`
+ * there.
  */
 s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
     void *actor = g_scene->activeView;
     u32 mask = 0;
     u8 *ctx = (u8 *) ctx_;
-    s32 count = ctx[0xC];
+    LevelData *lv = (LevelData *) ctx_;
+    s32 count = lv->playerCount;
     u8 *player = ctx;
 
     for (; count > 0; count--) {
@@ -210,15 +216,15 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
         player += 0xA0;
     }
 
-    switch (ctx[2]) {
+    switch (lv->phaseFrames) {
     case 0: {
         Vec dir;
 
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
         SubVec(&dir, (Vec *) (ctx + 0x2DC), (Vec *) (ctx + 0x2D0));
-        SetupAimTrailMarker(actor, ctx + 0x2D0, &dir, 25.0f);
+        SetupAimTrailMarker(actor, ctx + 0x2D0, &dir, lbl_8029E9E0);
         ctx[0x778] = 0xA;
-        ctx[2] = 1;
+        lv->phaseFrames = 1;
         break;
     }
 
@@ -231,30 +237,31 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
                 void *entry = table[lbl_8016E7A4[ctx[0x2CE]][ctx[0x2CF]]];
 
                 *(s32 **) (ctx + 0x85FC) = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
-                ctx[2] = 2;
+                lv->phaseFrames = 2;
             } else {
-                ctx[2] = 3;
+                lv->phaseFrames = 3;
             }
             *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
         }
         if (mask & 0xF00) {
-            ctx[2] = 4;
+            lv->phaseFrames = 4;
         }
         break;
 
     case 2: {
-        s32 *table = *(s32 **) (ctx + 0x85FC);
+        s32 *table;
         CurveChannel channel;
         f32 out[6];
         Mtx44 mtx;
         f32 scaledTimer;
 
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        scaledTimer = 30.0f * *(f32 *) (ctx + 0x70C);
+        scaledTimer = *(f32 *) (ctx + 0x70C) * lbl_8029E9DC;
+        table = *(s32 **) (ctx + 0x85FC);
 
         /* table: a word count (11 words per key), then the keys */
-        channel.keys = (CurveKey *) (table + 1);
         channel.keyCount = (u32) (s16) *table / 11;
+        channel.keys = (CurveKey *) (table + 1);
         channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
 
         EvaluateCurveChannel(&channel, 6, out, scaledTimer);
@@ -271,10 +278,10 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
 
         if ((s32) scaledTimer > channel.lastFrame) {
             *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
-            ctx[2] = 3;
+            lv->phaseFrames = 3;
         }
         if (mask & 0xF00) {
-            ctx[2] = 4;
+            lv->phaseFrames = 4;
         }
         break;
     }
@@ -282,7 +289,7 @@ s32 UpdateAttractModeTransitionPhase(void *ctx_, f32 dt) {
     case 3:
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
         if (*(f32 *) (ctx + 0x70C) >= lbl_8029E9EC || (mask & 0xF00)) {
-            ctx[2] = 4;
+            lv->phaseFrames = 4;
         }
         break;
 
@@ -2907,6 +2914,8 @@ s32 StartNewGameSetup(void) {
     return 1;
 }
 
+const f32 lbl_8029E9DC = 30.0f;
+const f32 lbl_8029E9E0 = 25.0f;
 const f32 lbl_8029E9E4 = 2.0f;
 const f32 kRoundDataField0x3CZero = 0.0f;
 const f32 lbl_8029E9EC = 10.0f;

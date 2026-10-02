@@ -28,16 +28,16 @@ extern u8 lbl_8016E4E4[][3];
  * before handing control back. Any player holding a button in 0xF00
  * skips straight to the end.
  *
- * NonMatching: register numbering only. Retail keeps `ctx` in r29, the
- * button mask in r30 and the view in r31; ours puts `ctx` in r31. Reordering
- * the locals' declarations does not move them (all 24 orders tried).
+ * NonMatching: one instruction. The scaled timer multiplies as
+ * `timer * const` in ours (`fmuls f31, f1, f0`) and `const * timer` in
+ * retail; writing it the other way moves the loads instead.
  */
 s32 UpdateStrokePlayTransitionPhase(void *ctx_, f32 dt) {
+    void *actor = g_scene->activeView;
+    u32 mask = 0;
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     s32 count = lv->playerCount;
-    void *actor = g_scene->activeView;
-    u32 mask = 0;
     u8 *player = ctx;
 
     for (; count > 0; count--) {
@@ -92,18 +92,19 @@ s32 UpdateStrokePlayTransitionPhase(void *ctx_, f32 dt) {
         break;
 
     case 2: {
-        s32 *table = *(s32 **) (ctx + 0x85FC);
+        s32 *table;
         CurveChannel channel;
         f32 out[6];
         Mtx44 mtx;
         f32 scaledTimer;
 
         *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        scaledTimer = lbl_8029E89C * *(f32 *) (ctx + 0x70C);
+        scaledTimer = *(f32 *) (ctx + 0x70C) * lbl_8029E89C;
+        table = *(s32 **) (ctx + 0x85FC);
 
         /* table: a word count (11 words per key), then the keys */
-        channel.keys = (CurveKey *) (table + 1);
         channel.keyCount = (u32) (s16) *table / 11;
+        channel.keys = (CurveKey *) (table + 1);
         channel.lastFrame = channel.keys[channel.keyCount - 1].frame;
 
         EvaluateCurveChannel(&channel, 6, out, scaledTimer);
