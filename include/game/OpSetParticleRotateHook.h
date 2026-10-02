@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetPositionVelocityRotateCallbackField(ActorEventRecord *dest, void *stackRaw);
+void OpSetParticleRotateHook(ActorEventRecord *dest, void *stackRaw);
 
 #endif

@@ -398,7 +398,7 @@
 #include "game/OpSetSfxChorus.h"
 #include "game/OpSetActorExtraDataIntField0x74.h"
 #include "game/OpInitActorLink.h"
-#include "game/OpSetPositionVelocityRotateCallbackField.h"
+#include "game/OpSetParticleRotateHook.h"
 #include "game/OpLinkAlphaFollower.h"
 #include "game/OpForwardTwoValues18.h"
 #include "game/OpForwardTwoValues19.h"
@@ -787,7 +787,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAllocTaskWithRateBlockAndSpawnTemplate, /* 0x1F1 */
     OpNop, /* 0x1F2 */
     OpAddActorCode1CLaunch, /* 0x1F3 */
-    OpSetPositionVelocityRotateCallbackField, /* 0x1F4 */
+    OpSetParticleRotateHook, /* 0x1F4 */
     OpForwardIntFloatPair1, /* 0x1F5 */
     ForwardVoidCallToFn8005ADB8, /* 0x1F6 */
     OpForwardTableLookupScaledFloat8, /* 0x1F7 */

@@ -1,6 +1,0 @@
-#ifndef _GAME_ROTATEPOSITIONVELOCITYBYFIXEDANGLE
-#define _GAME_ROTATEPOSITIONVELOCITYBYFIXEDANGLE
-
-s32 RotatePositionVelocityByFixedAngle(void *a, void *b);
-
-#endif

@@ -2,7 +2,8 @@
 #define _GAME_SETPOSITIONVELOCITYROTATECALLBACKFIELD
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void SetPositionVelocityRotateCallbackField(s32 a, s32 b);
+void SetParticleRotateHook(Actor *node, s32 index);
 
 #endif

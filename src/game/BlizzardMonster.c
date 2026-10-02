@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
+#include "game/ParticleTask.h"
 #include "game/MathConstants.h"
 
 #if defined(__MWERKS__)
@@ -8,8 +9,8 @@
 #else
 #define ASM
 #endif
-#include "game/SetPositionVelocityRotateCallbackField.h"
-#include "game/RotatePositionVelocityByFixedAngle.h"
+#include "game/SetParticleRotateHook.h"
+#include "game/RotateParticleAboutEmitter.h"
 #include "m2c_macros.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/ActorCode1CExtraData.h"
@@ -127,9 +128,9 @@ void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg)
  *
  * First-time decompile of a previously fully-unclaimed gap. Looks up an
  * entry in a table of pointers at `a + 0x68` (real table/field shape
- * unconfirmed) and stores `&RotatePositionVelocityByFixedAngle`'s own
+ * unconfirmed) and stores `&RotateParticleAboutEmitter`'s own
  * address into that entry's own +0x14 field - a callback-pointer
- * initializer. `RotatePositionVelocityByFixedAngle` itself returns s32,
+ * initializer. `RotateParticleAboutEmitter` itself returns s32,
  * hence the explicit function-pointer cast below - the slot's own
  * declared type is still unconfirmed.
  *
@@ -138,10 +139,10 @@ void AddActorCode1CLaunch(Actor *monster, f32 x, f32 z, f32 speed, f32 angleDeg)
  * immediate-offset `lwz`; `((u8 **) a)[b + 0x1A]` folds the constant into
  * the index instead.
  */
-void SetPositionVelocityRotateCallbackField(s32 a, s32 b) {
-    u8 *entry = ((u8 **) ((u8 *) a + 0x68))[b];
+void SetParticleRotateHook(Actor *node, s32 index) {
+    ParticleTask *task = (ParticleTask *) node->particleItems[index];
 
-    *(void (**)(void)) (entry + 0x14) = (void (*)(void)) RotatePositionVelocityByFixedAngle;
+    task->hook = RotateParticleAboutEmitter;
 }
 
 /**
@@ -150,7 +151,7 @@ void SetPositionVelocityRotateCallbackField(s32 a, s32 b) {
  * @note Match: 94.12% (fuzzy)
  *
  * First-time decompile of a previously fully-unclaimed gap. Registered
- * as a callback-pointer via game/SetPositionVelocityRotateCallbackField.c (that file's own +0x14
+ * as a callback-pointer via game/SetParticleRotateHook.c (that file's own +0x14
  * table-entry field) - real caller/args not confirmed beyond this
  * function's own leaf-function register usage (`a`=r3, `b`=r4, no
  * prologue). Struct shapes of both `a` and `b` otherwise unconfirmed.
@@ -179,32 +180,32 @@ void SetPositionVelocityRotateCallbackField(s32 a, s32 b) {
  * register-preference tie - every instruction/operand/constant
  * matches, only which register holds which live value differs.
  */
-s32 RotatePositionVelocityByFixedAngle(void *a, void *b) {
-    f32 pivotX = M2C_FIELD(a, f32 *, 0x88);
-    f32 pivotY = M2C_FIELD(a, f32 *, 0x90);
-    f32 dx = M2C_FIELD(b, f32 *, 0x1C) - pivotX;
-    f32 dy = M2C_FIELD(b, f32 *, 0x24) - pivotY;
+s32 RotateParticleAboutEmitter(ParticleTask *task, TaskParticle *particle, f32 dt) {
+    f32 pivotX = task->pos.x;
+    f32 pivotZ = task->pos.z;
+    f32 dx = particle->pos.x - pivotX;
+    f32 dz = particle->pos.z - pivotZ;
     f32 c = 0.956305f;
     f32 s = 0.292372f;
     f32 tmp = dx * c + pivotX;
 
-    tmp = dy * s + tmp;
-    M2C_FIELD(b, f32 *, 0x1C) = tmp;
+    tmp = dz * s + tmp;
+    particle->pos.x = tmp;
 
-    tmp = dy * c + M2C_FIELD(a, f32 *, 0x90);
+    tmp = dz * c + task->pos.z;
     tmp = tmp - dx * s;
-    M2C_FIELD(b, f32 *, 0x24) = tmp;
+    particle->pos.z = tmp;
 
     {
-        f32 vy = M2C_FIELD(b, f32 *, 0x30);
-        f32 vx = M2C_FIELD(b, f32 *, 0x28);
-        f32 newVx = vy * s;
-        f32 newVy = vx * s;
+        f32 vz = particle->velocity.z;
+        f32 vx = particle->velocity.x;
+        f32 newVx = vz * s;
+        f32 newVz = vx * s;
 
         newVx = vx * c + newVx;
-        newVy = vy * c - newVy;
-        M2C_FIELD(b, f32 *, 0x28) = newVx;
-        M2C_FIELD(b, f32 *, 0x30) = newVy;
+        newVz = vz * c - newVz;
+        particle->velocity.x = newVx;
+        particle->velocity.z = newVz;
     }
     return 1;
 }

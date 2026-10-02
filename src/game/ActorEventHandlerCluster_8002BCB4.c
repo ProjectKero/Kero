@@ -2,10 +2,10 @@
 #include <game/ActorEventRecord.h>
 #include "game/SetActorSubStateAnglesAt0x80.h"
 #include "game/SpawnMeshParticleBurstActor.h"
-#include "game/SetPositionVelocityRotateCallbackField.h"
+#include "game/SetParticleRotateHook.h"
 #include "game/OpSetActorSubStateAnglesAt0x80.h"
 #include "game/OpSpawnMeshParticleBurstActor.h"
-#include "game/OpSetPositionVelocityRotateCallbackField.h"
+#include "game/OpSetParticleRotateHook.h"
 
 
 /**
@@ -37,9 +37,9 @@ void OpSpawnMeshParticleBurstActor(ActorEventRecord *dest, void *stackRaw) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpSetPositionVelocityRotateCallbackField(ActorEventRecord *dest, void *stackRaw) {
+void OpSetParticleRotateHook(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetPositionVelocityRotateCallbackField(stack[-2], stack[-1]);
+    SetParticleRotateHook((Actor *) stack[-2], stack[-1]);
 }
 
 /**
