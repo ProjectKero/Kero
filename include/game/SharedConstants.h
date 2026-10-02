@@ -284,6 +284,11 @@ extern const f32 lbl_8029DB34; /* -45.0f */
 extern const f32 lbl_8029DB38; /* pi */
 extern const f32 lbl_8029DB3C; /* 180.0f */
 extern const f32 lbl_8029DB40; /* -0.785f */
+extern const f32 lbl_8029FE60; /* 0.0f */
+extern const f32 lbl_8029FE64; /* 2 pi: a rotation key given as an axis has an angle above it */
+extern const f32 lbl_8029FE68; /* 1.0f */
+extern const f32 lbl_8029FE6C; /* 0.5f */
+extern const f32 lbl_8029FE70; /* 2.0f */
 extern const f32 kGapEpsilon;
 extern const f32 lbl_8029DBF4; /* 4.0f: a gadget's grab range squared */
 extern const f32 lbl_8029DBFC; /* 40.0f */

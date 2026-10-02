@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/SharedConstants.h"
 #include "game/AlignedQuaternion.h"
 #include "game/PsVec.h"
 #include "game/QuatExpLog.h"
@@ -8,11 +9,6 @@
 #include "game/QuatSplineKey.h"
 #include "game/fabsf.h"
 
-extern const f32 lbl_8029FE60;
-extern const f32 lbl_8029FE64;
-extern const f32 lbl_8029FE68;
-extern const f32 lbl_8029FE6C;
-extern const f32 lbl_8029FE70;
 
 /**
  * @note Address: 0x80138B30
