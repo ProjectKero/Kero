@@ -18,6 +18,7 @@
 #include "game/ActivateSceneView.h"
 #include "game/SetSlotModeFlag.h"
 #include "game/StartThrowResultScreen.h"
+#include "game/AimTurnHelpers.h"
 #include "game/ApplyStrokePlayAimInput.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
@@ -53,63 +54,6 @@ extern const f32 lbl_8029E958;
 #else
 #define ASM
 #endif
-
-/* Shows or hides the active player's aim reticle (its marker part) and
- * restarts the aim animation, by whether the throw target is locked
- * (`flags` bit 0). Retail inlines this at four sites, each re-reading the
- * active player's record. */
-static inline void RefreshAimReticle(u8 *ctx) {
-    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
-    Actor *frog = *(Actor **) (rec + 0x10);
-    Actor *marker = *(Actor **) (rec + 0x14);
-
-    if (!(((LevelData *) ctx)->flags & 1)) {
-        PlaceAimTurnChildActors(rec, frog, marker);
-        marker->flags &= ~(0x20000000 | 0x40);
-        SetTargetIdAndFlag(marker, 0);
-        FireActorMovementEvent(frog, 1);
-    } else {
-        PlaceAimTurnChildActors(rec, frog, NULL);
-        marker->flags |= 0x20000000 | 0x40;
-        FireActorMovementEvent(frog, 1);
-        SwitchAnimChannel(frog, 0);
-    }
-}
-
-/* Locks the aim target once the aim is within 2 units of it and unlocks it
- * past 4, redrawing the reticle when that changes (ctx+0x484 is the distance),
- * and flags whether the launch power is above its limit (bit 1). */
-static inline void UpdateAimTargetLock(u8 *ctx) {
-    LevelData *lv = (LevelData *) ctx;
-
-    if (*(f32 *) (ctx + 0x300) > *(f32 *) (ctx + 0x304)) {
-        lv->flags |= 2;
-    } else {
-        lv->flags &= ~2;
-    }
-    if (lv->flags & 1) {
-        if (*(f32 *) (ctx + 0x484) > lbl_8029E8B0) {
-            lv->flags &= ~1;
-            RefreshAimReticle(ctx);
-        }
-    } else if (*(f32 *) (ctx + 0x484) < lbl_8029E8A4) {
-        lv->flags |= 1;
-        RefreshAimReticle(ctx);
-    }
-}
-
-/* Lays the active player's frog's second and third parts on the first. */
-static inline void SettleAimParts(u8 *rec) {
-    Actor *first = *(Actor **) (rec + 4);
-
-    SettleYOnGround(first, &first->pos);
-    if (*(Actor **) (rec + 8) != NULL) {
-        (*(Actor **) (rec + 8))->pos = first->pos;
-    }
-    if (*(Actor **) (rec + 0xC) != NULL) {
-        (*(Actor **) (rec + 0xC))->pos = first->pos;
-    }
-}
 
 /**
  * @note Address: 0x80092000
@@ -342,7 +286,7 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
             ApplyStrokePlayAimInput(ctx, view, &buf, dt);
             SubVec(&delta, (Vec *) (ctx + 0x354), &lv->players[lv->activePlayer].field0x24->pos);
             *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
-            UpdateAimTargetLock(ctx);
+            UpdateAimTargetLock(ctx, lbl_8029E8B0, lbl_8029E8A4);
             SettleAimParts(rec);
         }
 
@@ -465,7 +409,7 @@ s32 SetupStrokePlayAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
                 SubVec(&delta, (Vec *) (ctx + 0x354), &lv->players[lv->activePlayer].field0x24->pos);
                 *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
             }
-            UpdateAimTargetLock(ctx);
+            UpdateAimTargetLock(ctx, lbl_8029E8B0, lbl_8029E8A4);
             SettleAimParts(rec);
         }
         return -1;

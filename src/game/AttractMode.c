@@ -31,6 +31,7 @@
 #include "game/AllocWidgetRecord.h"
 #include "game/GetLanguage.h"
 #include "game/Actor.h"
+#include "game/AimTurnHelpers.h"
 #include "game/DrawItemListSetup.h"
 #include "game/ShapeRecord.h"
 #include "game/PickNextUnfinishedPlayer.h"
@@ -1233,256 +1234,156 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x800966BC
  * @note Size: 0x828
- * @note Match: 90.06% (fuzzy)
  *
- * Real level-state per-turn setup helper for the same "aim/turn"
- * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling
- * functions, all 3 share this same shape): on the first frame of a new
- * turn (`arg0->2 == 0`), sets up the active-slot targeting reticle
- * (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`FireActorMovementEvent`) and aim
- * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera`),
- * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
- * one spline step (`SimulateProjectileLanding`/`CollectSweepHits`). Then handles the
- * current pad-input event mask (`arg1->8`), an aim-camera state
- * transition (`ActivateSceneView`/`StartArcChaseCamera`/`fn_800BD6A8`/`SetupAimTrailMarker`),
- * and (when the active camera isn't in "action replay" mode) applies a
- * D-pad-shaped power-tilt adjustment to `var_r30`'s own 4-float array
- * fields (0x0/0x8, tilted toward 0x18/0x20 or 0xC/0x14 by
- * `arg1->0xD`/`arg1->0xC`, hand-transcribed paired-single `ps_madds0`
- * m2c can't decode) before delegating the rest of the turn-power logic
- * to `ApplyAttractAimInput` (now landed, game/ApplyAttractAimInput.c - the real "hold the
- * stick to charge power" mechanic, see that file's own top comment).
- * Finishes with a 3D distance recompute
- * (`ComputeDistance3D` against a hand-transcribed delta subtract) and
- * copies the active slot's own spline-cache buffer into up to 2 mirror
- * slots via `SettleYOnGround`.
+ * `lbl_8016E77C[1]`, attract mode's aim phase and the twin of stroke play's
+ * SetupStrokePlayAimTurnState (game/SetupStrokePlayAimTurnState.c), without
+ * the tutorial throw kinds. The first call poses the frog's parts for
+ * aiming, sets up the aim and the scene view and previews the throw. With no
+ * pad it counts to 3 seconds and ends the phase (2) unless the level asks
+ * (flags 0x1000 and 0x2000) for a new preview. With a pad: 0x200 cancels (0),
+ * 0x800 swaps views (the overview, or back to the throw chase), 0x100 returns
+ * to the aim view or confirms (2), 0x400 starts the throw result screen
+ * (or beeps when the player's throw record is past 5) and ends with 7. The
+ * substick pans the view or the chase, then ApplyAttractAimInput applies the
+ * pad to the aim, and the target lock and the frog's parts are refreshed.
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_80094F40_text.s) plus
- * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
- * NonMatching first pass - real struct shapes for `arg0`/`var_r30`/the
- * per-slot player record kept as raw M2C_FIELD offset casts, not
- * independently confirmed; not chased to byte parity given size.
+ * NonMatching: register numbering only.
  */
-s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
-    void *scene = g_scene;
-    void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-    SceneView *varR30;
-    s8 tiltX, tiltY;
+s32 SetupAimTurnState(void *ctx_, PadSlot *pad, f32 dt) {
+    Scene *scene = g_scene;
+    u8 *ctx = (u8 *) ctx_;
+    LevelData *lv = (LevelData *) ctx_;
+    u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
+    SceneView *view;
 
-    if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
-        void *dst2;
+    if (ctx[2] == 0) {
+        SceneView *aimView;
 
-        SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 1);
-        if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 1);
+        SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 4), 1);
+        if (*(Actor **) (rec + 8) != NULL) {
+            SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 8), 1);
         }
-        if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 1);
+        if (*(Actor **) (rec + 0xC) != NULL) {
+            SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 0xC), 1);
         }
-        {
-            Actor *childA = M2C_FIELD(rec, Actor **, 0x10);
-            void *childB = M2C_FIELD(rec, void **, 0x14);
-            if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
-                PlaceAimTurnChildActors(rec, childA, childB);
-                M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                SetTargetIdAndFlag(childB, 0);
-                FireActorMovementEvent(childA, 1);
-            } else {
-                PlaceAimTurnChildActors(rec, childA, NULL);
-                M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                FireActorMovementEvent(childA, 1);
-                SwitchAnimChannel(childA, 0);
-            }
-        }
-        M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0xC0000000);
-        M2C_FIELD(arg0, f32 *, 0x468) = (f32) kRoundDataField0x3CZero;
-        SetSlotModeFlag((u8 *) arg0 + 0x460, 1);
-        dst2 = ActivateSceneView(scene, 0);
-        SetupVec3AddPairedSingle(dst2, M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24), kRoundDataField0x3CZero, 1.0f, kRoundDataField0x3CZero);
-        OrbitSceneViewCamera(dst2, (Vec *) ((u8 *) arg0 + 0x324), 0);
+        RefreshAimReticle(ctx);
+        lv->flags |= 0xC0000000;
+        *(f32 *) (ctx + 0x468) = kRoundDataField0x3CZero;
+        SetSlotModeFlag(ctx + 0x460, 1);
+        aimView = ActivateSceneView(scene, 0);
+        SetupVec3AddPairedSingle(aimView, lv->players[lv->activePlayer].field0x24, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
+        OrbitSceneViewCamera(aimView, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
-        if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
-            M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+        if (*(void **) (ctx + 0x378) == NULL) {
+            *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
-        if (SimulateProjectileLanding((MotionSweep *) ((u8 *) arg0 + 0x300), (Vec *) ((u8 *) arg0 + 0x354), 1) != 0) {
-            CollectSweepHits((MotionSweep *) ((u8 *) arg0 + 0x300));
+        if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
+            CollectSweepHits((MotionSweep *) (ctx + 0x300));
         }
         CopySceneSlotView(scene, 1, 0);
-        M2C_FIELD(arg0, f32 *, 0x388) = (f32) kRoundDataField0x3CZero;
-        M2C_FIELD(arg0, f32 *, 0x70C) = (f32) kRoundDataField0x3CZero;
-        M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
+        *(f32 *) (ctx + 0x388) = kRoundDataField0x3CZero;
+        *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
+        ctx[2] = ctx[2] + 1;
     }
 
-    if (arg1 == NULL) {
-        s32 flags;
-        M2C_FIELD(arg0, f32 *, 0x70C) = (f32) (M2C_FIELD(arg0, f32 *, 0x70C) + farg0);
-        flags = M2C_FIELD(arg0, s32 *, 4);
-        if (!(flags & 0x1000) && (M2C_FIELD(arg0, f32 *, 0x70C) > 3.0f)) {
+    if (pad == NULL) {
+        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
+        if (!(lv->flags & 0x1000) && *(f32 *) (ctx + 0x70C) > 3.0f) {
             return 2;
         }
-        if ((flags & 0x1000) && (flags & 0x2000)) {
-            if (SimulateProjectileLanding((MotionSweep *) ((u8 *) arg0 + 0x300), (Vec *) ((u8 *) arg0 + 0x354), 1) != 0) {
-                CollectSweepHits((MotionSweep *) ((u8 *) arg0 + 0x300));
+        if ((lv->flags & 0x1000) && (lv->flags & 0x2000)) {
+            if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
+                CollectSweepHits((MotionSweep *) (ctx + 0x300));
             }
-            M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFFFDFFF);
+            lv->flags &= ~0x2000;
         }
         return -1;
     }
 
     {
-        s32 mask = M2C_FIELD(arg1, s32 *, 8);
-        varR30 = ((Scene *) scene)->activeView;
+        u32 mask = pad->trg;
 
+        view = scene->activeView;
         if (mask & 0x200) {
-            SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
+            SetSlotModeFlag(ctx + 0x460, 0);
             return 0;
         }
         if (mask & 0x800) {
-            if (varR30 != &((Scene *) scene)->views[1]) {
-                if (varR30 == &((Scene *) scene)->views[0]) {
+            if (view != &scene->views[1]) {
+                if (view == &scene->views[0]) {
                     CopySceneSlotView(scene, 2, 0);
-                    StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) ((u8 *) arg0 + 0x300), 0);
+                    StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                 }
-                varR30 = ActivateSceneView(scene, 1);
-                SetupAimTrailMarker(varR30, (u8 *) arg0 + 0x354, (u8 *) arg0 + 0x324, M2C_FIELD(arg0, f32 *, 0x8600));
-                M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0x7FFFFFFF);
+                view = ActivateSceneView(scene, 1);
+                SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, *(f32 *) (ctx + 0x8600));
+                lv->flags &= 0x7FFFFFFF;
             } else {
-                varR30 = ActivateSceneView(scene, 2);
-                StartArcChaseCamera(varR30, (MotionSweep *) ((u8 *) arg0 + 0x300), 1);
-                fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
+                view = ActivateSceneView(scene, 2);
+                StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 1);
+                fn_800BD6A8(view, ctx + 0x300);
             }
-            goto block_40;
-        }
-        if (mask & 0x100) {
-            if (varR30 != &((Scene *) scene)->views[0]) {
-                varR30 = ActivateSceneView(scene, 0);
-                OrbitSceneViewCamera(varR30, (Vec *) ((u8 *) arg0 + 0x324), 0);
-                memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
-                SetSlotModeFlag((u8 *) arg0 + 0x460, 1);
-                M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 0x80000000);
-                goto block_40;
+        } else if (mask & 0x100) {
+            if (view != &scene->views[0]) {
+                view = ActivateSceneView(scene, 0);
+                OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
+                memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
+                SetSlotModeFlag(ctx + 0x460, 1);
+                lv->flags |= 0x80000000;
+            } else {
+                return 2;
             }
-            return 2;
-        }
-        if (mask & 0x400) {
-            if ((u8) M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), u8 *, 0x8B) > 5U) {
+        } else if (mask & 0x400) {
+            if (ctx[(ctx[0xE] * 0xA0) + 0x8B] > 5) {
                 PlayUISound(0x17C);
             } else {
-                StartThrowResultScreen((u8 *) arg0 + 0x808);
+                StartThrowResultScreen(ctx + 0x808);
             }
             return 7;
         }
     }
-block_40:
-    tiltX = ((PadSlot *) arg1)->prevSubstickX;
-    tiltY = ((PadSlot *) arg1)->prevSubstickY;
-    if ((varR30 == &((Scene *) scene)->views[0]) && ((tiltX != 0) || (tiltY != 0))) {
-        memcpy((u8 *) scene + 0x7B0, varR30, 0x3A0);
-        varR30 = ActivateSceneView(scene, 2);
-        StartArcChaseCamera(varR30, (MotionSweep *) ((u8 *) arg0 + 0x300), 0);
-        fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
-        SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
+
+    if (view == &scene->views[0] && (pad->prevSubstickX != 0 || pad->prevSubstickY != 0)) {
+        memcpy((u8 *) scene + 0x7B0, view, 0x3A0);
+        view = ActivateSceneView(scene, 2);
+        StartArcChaseCamera(view, (MotionSweep *) (ctx + 0x300), 0);
+        fn_800BD6A8(view, ctx + 0x300);
+        SetSlotModeFlag(ctx + 0x460, 0);
     }
 
-    if ((u8) M2C_FIELD(varR30, u8 *, 0x2F0) == 3) {
-        if ((tiltX != 0) || (tiltY != 0)) {
-            if (tiltY != 0) {
-                M2C_FIELD(varR30, f32 *, 0x374) = (f32) (M2C_FIELD(varR30, f32 *, 0x374) + ((lbl_8029E9E4 * ((f32) tiltY * farg0)) / lbl_8029EA0C));
-                if (M2C_FIELD(varR30, f32 *, 0x374) > 1.0f) {
-                    M2C_FIELD(varR30, f32 *, 0x374) = (f32) 1.0f;
+    if (view->status == 3) {
+        if (pad->prevSubstickX != 0 || pad->prevSubstickY != 0) {
+            if (pad->prevSubstickY != 0) {
+                view->arcProgress = view->arcProgress + lbl_8029E9E4 * ((f32) pad->prevSubstickY * dt) / lbl_8029EA0C;
+                if (view->arcProgress > 1.0f) {
+                    view->arcProgress = 1.0f;
                 }
-                if (M2C_FIELD(varR30, f32 *, 0x374) < kRoundDataField0x3CZero) {
-                    M2C_FIELD(varR30, f32 *, 0x374) = (f32) kRoundDataField0x3CZero;
+                if (view->arcProgress < kRoundDataField0x3CZero) {
+                    view->arcProgress = kRoundDataField0x3CZero;
                 }
-                fn_800BD6A8(varR30, (u8 *) arg0 + 0x300);
+                fn_800BD6A8(view, ctx + 0x300);
             }
         }
     } else {
         /* Pan the camera along its up and right axes by the substick tilt. */
-        if (tiltY != 0) {
-            ScaleAddVec(&varR30->camera.eye, &varR30->camera.up, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) tiltY * farg0))) / lbl_8029EA0C,
-                        &varR30->camera.eye);
+        if (pad->prevSubstickY != 0) {
+            ScaleAddVec(&view->camera.eye, &view->camera.up, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) pad->prevSubstickY * dt))) / lbl_8029EA0C,
+                        &view->camera.eye);
         }
-        if (tiltX != 0) {
-            ScaleAddVec(&varR30->camera.eye, &varR30->camera.right, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) tiltX * farg0))) / lbl_8029EA0C,
-                        &varR30->camera.eye);
+        if (pad->prevSubstickX != 0) {
+            ScaleAddVec(&view->camera.eye, &view->camera.right, (lbl_8029E9E4 * (lbl_8029E9EC * ((f32) pad->prevSubstickX * dt))) / lbl_8029EA0C,
+                        &view->camera.eye);
         }
     }
 
-    ApplyAttractAimInput(arg0, varR30, arg1, farg0);
-
+    ApplyAttractAimInput(ctx, view, pad, dt);
     {
         Vec delta;
-        void *field = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x24);
-        SubVec(&delta, (Vec *) ((u8 *) arg0 + 0x354), (Vec *) ((u8 *) field + 0x38));
-        M2C_FIELD(arg0, f32 *, 0x484) = ComputeDistance3D(&delta.x);
-    }
 
-    if (M2C_FIELD(arg0, f32 *, 0x300) > M2C_FIELD(arg0, f32 *, 0x304)) {
-        M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 2);
-    } else {
-        M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFFFFFFD);
+        SubVec(&delta, (Vec *) (ctx + 0x354), &lv->players[lv->activePlayer].field0x24->pos);
+        *(f32 *) (ctx + 0x484) = ComputeDistance3D(&delta.x);
     }
-
-    {
-        s32 flags = M2C_FIELD(arg0, s32 *, 4);
-        if (flags & 1) {
-            if (M2C_FIELD(arg0, f32 *, 0x484) > 4.0f) {
-                void *rec2 = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-                Actor *childA;
-                void *childB;
-                M2C_FIELD(arg0, s32 *, 4) = (s32) (flags & 0xFFFFFFFE);
-                childA = M2C_FIELD(rec2, Actor **, 0x10);
-                childB = M2C_FIELD(rec2, void **, 0x14);
-                if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
-                    PlaceAimTurnChildActors(rec2, childA, childB);
-                    M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                    SetTargetIdAndFlag(childB, 0);
-                    FireActorMovementEvent(childA, 1);
-                } else {
-                    PlaceAimTurnChildActors(rec2, childA, NULL);
-                    M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                    FireActorMovementEvent(childA, 1);
-                    SwitchAnimChannel(childA, 0);
-                }
-            }
-        } else if (M2C_FIELD(arg0, f32 *, 0x484) < lbl_8029E9E4) {
-            void *rec2 = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-            Actor *childA;
-            void *childB;
-            M2C_FIELD(arg0, s32 *, 4) = (s32) (flags | 1);
-            childA = M2C_FIELD(rec2, Actor **, 0x10);
-            childB = M2C_FIELD(rec2, void **, 0x14);
-            if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
-                PlaceAimTurnChildActors(rec2, childA, childB);
-                M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
-                SetTargetIdAndFlag(childB, 0);
-                FireActorMovementEvent(childA, 1);
-            } else {
-                PlaceAimTurnChildActors(rec2, childA, NULL);
-                M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                FireActorMovementEvent(childA, 1);
-                SwitchAnimChannel(childA, 0);
-            }
-        }
-    }
-
-    {
-        void *slotBuf = M2C_FIELD(rec, void **, 4);
-        SettleYOnGround((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
-        {
-            void *m1 = M2C_FIELD(rec, void **, 8);
-            if (m1 != NULL) {
-                memcpy(m1, slotBuf, 0xC);
-            }
-        }
-        {
-            void *m2 = M2C_FIELD(rec, void **, 0xC);
-            if (m2 != NULL) {
-                memcpy(m2, slotBuf, 0xC);
-            }
-        }
-    }
+    UpdateAimTargetLock(ctx, 4.0f, lbl_8029E9E4);
+    SettleAimParts(rec);
     return -1;
 }
 
