@@ -11,7 +11,6 @@
 #include "game/TimedEventLogSet.h"
 #include "game/fn_800603A8.h"
 
-extern const f32 lbl_8029DBF4; /* 4.0f: squared range */
 
 /* Whether the level's player can grab `actor`: allowed by the level flags, a
  * kind-6 carriable and within range on the ground plane. */
@@ -62,31 +61,31 @@ s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *ext
     Actor *player;
     BOOL near;
 
-    extra->unk20 = extra->unk20 + tick->dt;
-    switch (extra->unk26) {
+    extra->timer = extra->timer + tick->dt;
+    switch (extra->state) {
     case 2:
-        if (extra->unk20 >= g_timedEventLogSet.vec.z) {
-            extra->unk20 = lbl_8029DBF8;
-            extra->unk26 = 1;
+        if (extra->timer >= g_timedEventLogSet.vec.z) {
+            extra->timer = lbl_8029DBF8;
+            extra->state = 1;
         }
         break;
     case 1:
-        if (extra->unk20 >= g_timedEventLogSet.vec.x) {
-            extra->unk20 = lbl_8029DBF8;
-            extra->unk26 = 3;
+        if (extra->timer >= g_timedEventLogSet.vec.x) {
+            extra->timer = lbl_8029DBF8;
+            extra->state = 3;
             StartFadeMotion((Actor *) extra->effectA, 1, NULL);
             actor->flags &= ~0x40;
             StartFadeMotion((Actor *) extra->effectB, 2, fn_800603A8);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
-            extra->unk26 = 3;
+            extra->state = 3;
             PlaySfxAtPositionB(0xFD, &actor->pos, lbl_8029DC04);
         }
         break;
     case 3:
-        if (extra->unk20 >= g_timedEventLogSet.vec.z) {
-            extra->unk20 = lbl_8029DBF8;
-            extra->unk26 = 0;
+        if (extra->timer >= g_timedEventLogSet.vec.z) {
+            extra->timer = lbl_8029DBF8;
+            extra->state = 0;
             return 1;
         }
         break;
@@ -99,7 +98,7 @@ s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *ext
         ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, kMinGapValue);
         StartFadeMotion((Actor *) extra->effectB, 2, fn_800603A8);
         extra->flags &= ~4;
-        extra->unk26 = 8;
+        extra->state = 8;
         return 1;
     }
     return 0;

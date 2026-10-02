@@ -269,6 +269,16 @@ extern const f32 lbl_8029DB9C;
 extern const f32 lbl_8029DBA8;
 extern const f32 lbl_8029DBF8;
 extern const f32 lbl_8029DC04;
+extern const f32 kGapEpsilon;
+extern const f32 lbl_8029DBF4; /* 4.0f: a gadget's grab range squared */
+extern const f32 lbl_8029DBFC; /* 40.0f */
+extern const f32 lbl_8029DC00; /* 1.0f */
+extern const f32 lbl_8029DC08; /* 2.4f: the gadget launch's range */
+extern const f32 lbl_8029DC0C; /* -0.874f: and angle */
+extern const f32 lbl_8029DC10; /* pi */
+extern const f32 lbl_8029DC14; /* 180.0f */
+extern const f32 lbl_8029DC1C; /* 10.0f */
+extern const f32 lbl_8029DC20; /* pi / 2 */
 extern const f32 lbl_8029DC6C;
 extern const f32 lbl_8029DE60;
 extern const f32 lbl_8029DEE8;

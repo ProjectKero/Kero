@@ -6,29 +6,34 @@
 
 struct Actor;
 
-/* Actor.extraData set up by InitActorCode20 (InitCtxSubtypeAndAllocExtraData code
- * 0x20). Only the fields that function touches are named. */
+/* Actor.extraData of a code 0x20 gadget (InitActorCode20): one of a pair,
+ * the other being `partner`. The player that steps into range is carried
+ * round the gadget (`spin` about `spinAxis`) and let out of `partner`. */
 typedef struct ActorCode32ExtraData {
     u8 pad00[0x18];
     struct Actor *linked;   /* 0x18: read before it is set here */
-    u8 pad1C[4];
-    f32 unk20;              /* 0x20 */
-    u16 flags;              /* 0x24: bit 8 set once built */
-    u8 unk26;               /* 0x26 */
-    u8 unk27;               /* 0x27 */
+    struct Actor *carried;  /* 0x1C: the player it has taken hold of, or NULL */
+    f32 timer;              /* 0x20: seconds in the current state */
+    u16 flags;              /* 0x24: bit 1 cleared each tick, bit 2 the tracker is running, bit 4 the effects are showing, bit 8 built */
+    u8 state;               /* 0x26: see TickActorCode20 */
+    u8 pointColumn;         /* 0x27: column of kGadgetPointTable */
     u8 tier;                /* 0x28: row of kGadgetPointTable */
     u8 pad29[3];
-    s16 unk2C;              /* 0x2C */
-    s16 unk2E;              /* 0x2E */
-    f32 unk30;              /* 0x30 */
-    f32 unk34;              /* 0x34 */
-    f32 unk38;              /* 0x38: a random 0-4 */
+    s16 launchYaw;          /* 0x2C: degrees the launch direction is turned about the vertical */
+    s16 yawSpread;          /* 0x2E: how far in degrees a random draw may move it */
+    f32 maxSpeed;           /* 0x30: launch speed ceiling */
+    f32 minSpeed;           /* 0x34: and floor */
+    f32 cooldown;           /* 0x38: seconds before it can take hold again; starts as a random 0-4 */
     struct Actor *child;    /* 0x3C */
     struct Actor *partner;  /* 0x40 */
     struct Actor *effectA;  /* 0x44 */
     struct Actor *effectB;  /* 0x48 */
-    u8 pad4C[0x6C - 0x4C];
+    f32 liftY;              /* 0x4C: how far the carried player is held above the gadget */
+    f32 spin;               /* 0x50: radians the carried player has been turned */
+    Vec spinAxis;           /* 0x54: it is turned about this */
+    Vec grabPos;            /* 0x60: where the carried player was when it was taken hold of */
     Vec home;               /* 0x6C */
+    struct Actor *sfx;      /* 0x78: the looping sound emitter while it spins, or NULL */
 } ActorCode32ExtraData;
 
 /* The extra data of the `partner` InitActorCode20 pairs with. Only the fields it

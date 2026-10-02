@@ -2,7 +2,6 @@
 #include "game/AppendTimedEventLogEntry.h"
 #include "game/AppendTimedEventToLog.h"
 
-extern TimedEventLog3C g_timedEventLog; /* real backing storage: game/DolphinRuntimeState.c's own `TimedEventLog3C g_timedEventLog` - address-contiguous immediately before g_timedEventLogSet (see game/AppendTimedEventCluster_80060DE8.c). */
 
 /**
  * @note Address: 0x80060EC8

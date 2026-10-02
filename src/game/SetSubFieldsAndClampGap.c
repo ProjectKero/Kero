@@ -6,7 +6,6 @@
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/TimedEventLogSet.h"
 
-extern const f32 kGapEpsilon;
 
 /**
  * @note Address: 0x80060B64
