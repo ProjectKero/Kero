@@ -1397,6 +1397,7 @@ config.libs = [
             Object(NonMatching, "game/ApplyOwnerAlphaToDrawList.c"),
             Object(Matching, "game/LinkAlphaFollower.c"),
             Object(Matching, "game/InitActorCode33.c"),
+            Object(NonMatching, "game/TickActorCode2D.c"),
             Object(Matching, "game/ClassifySlotHeight.c"),
             Object(Matching, "game/InitActorCode2D.c"),
         ],
