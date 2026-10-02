@@ -1482,6 +1482,7 @@ config.libs = [
             Object(Matching, "game/GetActorExtraDataShortField0x2E.c"),
             Object(Matching, "game/PlaceActorsAtRandomCandidates.c"),
             Object(Matching, "game/PushCandidateActor.c"),
+            Object(NonMatching, "game/TickActorCode36.c"),
             Object(Matching, "game/SetActorExtraDataFloats0x1C0x200x24.c"),
             Object(NonMatching, "game/BuildShapePathExtraData.c"),
             Object(Matching, "game/UpdateFollowMotion.c"),

@@ -50,8 +50,8 @@ void BuildShapePathExtraData(Actor *actor) {
     points = (Vec *) (shape + 0x30);
     extra->count = *(u16 *) (shape + 0x24);
     stretch = extra->stretches;
-    extra->unk50 = -1;
-    extra->unk1C = lbl_8029E5F4;
+    extra->index = -1;
+    extra->radius = lbl_8029E5F4;
     list = (u16 *) ((u8 *) points + *(u16 *) (shape + 0x20) * 0xC + *(u16 *) (shape + 0x22) * 0xC);
     for (i = 0; i < extra->count; i++) {
         stretch->center = points[list[1]];

@@ -37,7 +37,7 @@ typedef struct RenderSlotExtraData {
     Vec prevRootPos; /* 0x88: rootPos when the animation last changed */
     Vec rootPos;     /* 0x94: the skeleton root's translation when last sampled */
     Vec rootDelta;   /* 0xA0: how far the root moved this frame (scaled by the node) */
-    u8 padAC[0xB8 - 0xAC];
+    Vec velocity;    /* 0xAC: the walker's velocity (a rail ride writes it each step) */
     u32 animTime;    /* 0xB8 */
     s32 animIndex;   /* 0xBC: bit 0x8000 picks link->skeletons[1] */
     s32 pendingAnim; /* 0xC0: started when the current one ends; -1 for none */
@@ -58,7 +58,9 @@ typedef struct RenderSlotExtraData {
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
     struct CarriedPart *part; /* 0x110: the launch part (see ActorStateContext.h) */
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
-    u8 pad116[0x128 - 0x116];
+    u8 pad116[0x11C - 0x116];
+    f32 stateTime;   /* 0x11C: seconds in the current movement state (cleared on a rail grab) */
+    u8 pad120[0x128 - 0x120];
     f32 height;      /* 0x128: the node's extentMax.y - extentMin.y (ResolveCircleOverlapXZ's vertical band) */
     u8 pad12C[0x180 - 0x12C];
 } RenderSlotExtraData;

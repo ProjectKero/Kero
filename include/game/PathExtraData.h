@@ -15,12 +15,19 @@ typedef struct PathStretch {
 /* Actor.extraData built by BuildShapePathExtraData (InitCtxSubtypeAndAllocExtraData code
  * 0x36 allocates the block it replaces): the stretches of a shape's path. */
 typedef struct PathExtraData {
-    u8 pad00[0x1C];
-    f32 unk1C;             /* 0x1C */
-    u8 pad20[0x30];
-    s32 unk50;             /* 0x50: -1 */
+    u8 pad00[0x14];
+    u32 flags;             /* 0x14: bit 0 = a rider is on the path */
+    u8 pad18[4];
+    f32 radius;            /* 0x1C: how near a stretch the player has to be to grab it */
+    f32 speed;             /* 0x20: how fast the rider is carried along */
+    f32 pull;              /* 0x24: how hard the rider is pulled back onto the path */
+    f32 cooldown;          /* 0x28: seconds until the path can be grabbed again */
+    Vec position;          /* 0x2C: the rider's place on the path, moved each step */
+    Vec previous;          /* 0x38: where the player was a step ago */
+    Vec current;           /* 0x44: where the player is */
+    s32 index;             /* 0x50: the stretch the rider is on, -1 for none */
     s32 count;             /* 0x54: stretches */
-    u8 pad58[4];
+    u32 sfx;               /* 0x58: the sliding sound's voice, 0 for none */
     PathStretch stretches[1]; /* 0x5C: really `count` */
 } PathExtraData;
 
