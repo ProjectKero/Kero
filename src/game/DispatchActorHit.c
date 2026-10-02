@@ -44,7 +44,7 @@
 #include "game/TickActorCode38.h"
 #include "game/sweep_data/TickActorCode39.h"
 #include "game/TickActorCode3A.h"
-#include "game/sweep_data/TickActorCode3B.h"
+#include "game/TickActorCode3B.h"
 #include "game/TickActorCode3C.h"
 #include "game/TickTimedSequence.h"
 #include "game/TickActorCode41.h"

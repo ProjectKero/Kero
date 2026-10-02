@@ -38,7 +38,7 @@
 #include "game/JpTitlePhases.h"
 #include "game/ParticleEffectPresets.h"
 #include "game/sweep_data/TickActorCode39.h"
-#include "game/sweep_data/TickActorCode3B.h"
+#include "game/TickActorCode3B.h"
 #include "game/TickActorCode3A.h"
 #include "game/UpdateStrokePlayTransitionPhase.h"
 #include "game/UpdateStrokePlayCameraPhase.h"

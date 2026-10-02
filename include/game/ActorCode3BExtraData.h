@@ -1,0 +1,33 @@
+#ifndef GAME_ACTORCODE3BEXTRADATA_H
+#define GAME_ACTORCODE3BEXTRADATA_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
+#include "game/ActorEventRecord.h"
+
+/* The extra data of a code 0x3B actor, a cannon that takes hold of the level
+ * player, aims it and fires it. Only the fields TickActorCode3B and its helpers
+ * use are named. */
+typedef struct ActorCode3BExtraData {
+    u8 pad00[0x1C];
+    Actor *held;            /* 0x1C: the actor it holds */
+    Actor *parts[11];       /* 0x20: the gadget's other actors, `partCount` of them */
+    s16 partValues[11];     /* 0x4C: copied to each part's extra data when the cannon takes hold */
+    u16 flags;              /* 0x62: bits 0-2 the events already run in state 2, bit 3 the aim is done */
+    s8 partCount;           /* 0x64 */
+    u8 state;               /* 0x65: 0 waiting, 1 closing, 2 firing sequence, 3 fire, 4 aim and launch, 5 let go, 6 wait, 7 reset */
+    u8 pad66[2];
+    f32 timer;              /* 0x68: seconds in the current state */
+    f32 radius;             /* 0x6C: how close the player must be to be taken */
+    Vec aim;                /* 0x70: the direction it fires along */
+    f32 range;              /* 0x7C: the distance the aim turn takes */
+    f32 dist;               /* 0x80: the distance travelled so far */
+    s16 yaw;                /* 0x84: degrees */
+    s16 pitch;              /* 0x86: degrees */
+    u8 partIndex;           /* 0x88: the part the closing sequence has reached */
+    u8 pad89[3];
+    ActorEventRecord *event; /* 0x8C: the event started on taking hold */
+} ActorCode3BExtraData;
+
+#endif

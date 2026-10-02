@@ -5,6 +5,7 @@
 #include "game/Actor.h"
 
 void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor);
+BOOL IsActorCounterByte0x1EZero(Actor *actor);
 
 /* value is s32-wide here, not s16: the real body (game/
  * CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c) only ever STORES this
