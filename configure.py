@@ -863,10 +863,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80051DF4.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
-            Object(NonMatching, "game/HitActorCode04.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x30C). One of game/fn_8003E43C.c's own subtype hit handlers (subtype 4). See file's own doc comment. Its own address-contiguous siblings fn_80053970/fn_80053D78/fn_80053FE0 (0x80053970-0x80054270) not landed this pass.
-            Object(NonMatching, "game/TickActorType4Swing.c"),
-            Object(NonMatching, "game/fn_80053D78.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x268). A per-frame state delegate in the same hit-handler family, called from its own state machine game/fn_80053970.c (not yet landed). See file's own doc comment.
-            Object(Matching, "game/TickActorType4SwingOut.c"),
+            Object(NonMatching, "game/ActorCode04.c"),  # ActorCode04: fused from HitActorCode04.c, TickActorType4Swing.c, fn_80053D78.c, TickActorType4SwingOut.c (address-contiguous 0x80053664-0x8005426C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/RenderSlotMotion.c"),
             Object(NonMatching, "game/UpdateMatrixSpinMotion.c"),
             Object(Matching, "game/fn_8005517C.c"),
