@@ -2,11 +2,11 @@
 #include <game/ActorEventRecord.h>
 #include "game/ActorCounterByte0x1D_5.h"
 #include "game/SetActorExtraDataFloatField0x78.h"
-#include "game/fn_80059090.h"
+#include "game/InitActorCode1C.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpDecrementActorCounterByte0x1D_5.h"
 #include "game/OpIncrementActorCounterByte0x1D_5.h"
-#include "game/OpForwardResolvedOffsetCall3.h"
+#include "game/OpInitActorCode1C.h"
 
 
 /**
@@ -43,12 +43,12 @@ void OpIncrementActorCounterByte0x1D_5(ActorEventRecord *unused, void *ctx) {
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
- * into a callee), calling fn_80059090 here. Reached only through
+ * into a callee), calling InitActorCode1C here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall3(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode1C(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_80059090(stack[-3], (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4, stack[-1]);
+    dest->result = (s32) InitActorCode1C((Actor *) stack[-3], (ActorCode1CSlots *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
 }
 
 /**

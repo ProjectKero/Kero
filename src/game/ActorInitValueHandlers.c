@@ -353,7 +353,7 @@
 #include "game/OpForwardRenderSlotMotionFromSlot.h"
 #include "game/OpForwardResolvedOffsetCall1.h"
 #include "game/OpInitActorCode6.h"
-#include "game/OpForwardResolvedOffsetCall3.h"
+#include "game/OpInitActorCode1C.h"
 #include "game/OpSpawnScaledActorCopy.h"
 #include "game/OpSpawnActorCode0FWithTextures.h"
 #include "game/OpSetActorExtraDataFloatFields0x3CAnd0x40.h"
@@ -776,7 +776,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpDecrementActorCounterByte0x1D_1, /* 0x1E6 */
     OpIncrementActorCounterByte0x1D_2, /* 0x1E7 */
     OpDecrementActorCounterByte0x1D_2, /* 0x1E8 */
-    OpForwardResolvedOffsetCall3, /* 0x1E9 */
+    OpInitActorCode1C, /* 0x1E9 */
     OpIncrementActorCounterByte0x1D_5, /* 0x1EA */
     OpDecrementActorCounterByte0x1D_5, /* 0x1EB */
     OpSpawnScaledActorCopy, /* 0x1EC */

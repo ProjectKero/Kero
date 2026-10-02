@@ -125,6 +125,7 @@ extern const f32 kPointTwo;
 extern const f32 kRenderSlotDefaultScale;
 extern const f32 kSpawnChildTimerZero;
 extern const f32 kTwoPointFive;
+extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 kZeroPointFiveInitDefault;
 extern const f32 lbl_8029C8C4;
 extern const f32 lbl_8029C8E0;

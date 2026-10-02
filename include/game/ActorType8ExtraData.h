@@ -67,8 +67,8 @@ typedef struct ActorType8Kind12Data {
     u16 unk2A;  /* 0x2A: always 0, fn_8002F4D0.c only */
     u8 pad2C[0x98];
     f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */
-    s32 unkC8;  /* 0xC8: always 0, AllocChildActorWithShapeRecordBuffer.c only */
-    s32 unkCC;  /* 0xCC: always 0, AllocChildActorWithShapeRecordBuffer.c only */
+    void (*callback)(void *extra, void *arg, s32 unused, void *self); /* 0xC8: NULL until a code 0x1C part sets its own (InitActorCode1C) */
+    void *callbackArg; /* 0xCC: the second argument it is called with */
     u8 pad_end[0x50];
 } ActorType8Kind12Data; /* size 0x120 */
 

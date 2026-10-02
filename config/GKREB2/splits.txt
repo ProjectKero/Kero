@@ -969,6 +969,9 @@ game/UpdateWobbleSpring.c:
 game/ActorCounterByte0x1D_5.c:
 	.text       start:0x80059068 end:0x80059090
 
+game/ActorCode1C.c:
+	.text       start:0x80059090 end:0x80059F54
+
 game/Nop_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58
 

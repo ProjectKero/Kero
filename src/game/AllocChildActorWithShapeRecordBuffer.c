@@ -98,8 +98,8 @@ Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
     sum = 0;
     orMask = 0;
     newExtra->kind = 0x12;
-    newExtra->unkC8 = 0;
-    newExtra->unkCC = 0;
+    newExtra->callback = NULL;
+    newExtra->callbackArg = NULL;
     {
         /* Loaded once here and reused for every later same-value store in
          * this straight-line common section (matches retail's own f1

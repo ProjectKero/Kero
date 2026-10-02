@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardResolvedOffsetCall3(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorCode1C(ActorEventRecord *dest, void *stackRaw);
 
 #endif
