@@ -84,7 +84,7 @@
    a full-.text find_address_taken_refs re-run plus raw disasm at each real
    hit recovered concrete field shapes for over a dozen more objects):
    lbl_8016A728 is TexturedRect[0xC] (a 64x72 4-column sprite-atlas grid,
-   confirmed via fn_80052168); kGadgetPointTable is s16[2][4] (read by
+   confirmed via DrawNumberPopup); kGadgetPointTable is s16[2][4] (read by
    SetGadgetPointTier, game/SetSubFieldsAndClampGap.c);
    lbl_8016C3C0/g_resultsPlacePositions are struct{f32 a,b;}[] coordinate-pair tables
    (via InitResultsState/AssignResultsPlaceScaleRecords); VolumeTable is the THP

@@ -853,7 +853,7 @@ config.libs = [
             Object(NonMatching, "game/SpawnSparkleNode.c"),
             Object(Matching, "game/fn_80050F5C.c"),
             Object(Matching, "game/fn_80050F90.c"),
-            Object(Matching, "game/sweep_data/fn_80052798.c"),
+            Object(NonMatching, "game/NumberPopup.c"),
             Object(NonMatching, "game/TickFadeInOrbitEffect.c"),
             Object(Matching, "game/ActorCounterByte0x1E_2.c"),
             Object(NonMatching, "game/fn_80051DF4.c"),
@@ -1309,8 +1309,6 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataFloatField0x68.c"),
             Object(Matching, "game/fn_8005128C.c"),
             Object(NonMatching, "game/SetLevelSlotStateByteAndFlag.c"),  # fn_800512A8 (0x800512A8, size 0x28): first-time decompile of a previously fully-unclaimed gap. Same ctx/g_levelData substruct shape as CheckAndMarkSlotFlag - sets a level-slot state byte to 7 and a ctx flag byte. NonMatching: pure -O4 register-allocation tie (ctxSub in r6 vs retail's r3) - see file's own top comment.
-            Object(Matching, "game/fn_800527D4.c"),
-            Object(Matching, "game/fn_80052ED0.c"),
             Object(NonMatching, "game/ActorCode13.c"),  # ActorCode13: fused from HitActorCode13.c, TickAttachedProjectile.c, fn_80053310.c (address-contiguous 0x80052F14-0x80053624). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/Nop_80059F54.c"),
             Object(NonMatching, "game/DrawShapePrimitiveListed.c"),

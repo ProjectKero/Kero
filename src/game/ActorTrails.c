@@ -15,7 +15,7 @@
 #include "game/sweep_data/UpdateRenderSlotNode.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"
-#include "game/sweep_data/fn_80052798.h"
+#include "game/NumberPopup.h"
 #include "game/sweep_data/TickPositionedSoundEmitter.h"
 #include "game/UpdateParticleEmitter.h"
 #include <dolphin/mtx.h>
@@ -49,7 +49,7 @@ ActorTypeCallback lbl_801665A8[13] = {
     NULL,
     (ActorTypeCallback) UpdateMotionNode,
     NULL,
-    (ActorTypeCallback) fn_80052798,
+    (ActorTypeCallback) TickNumberPopup,
     (ActorTypeCallback) CheckObjectTrigger,
     (ActorTypeCallback) DispatchActorTick,
     (ActorTypeCallback) TickPositionedSoundEmitter,

@@ -50,8 +50,7 @@
 #include "game/fn_8005128C.h"
 #include "game/SetLevelSlotStateByteAndFlag.h"
 #include "game/fn_80051DF4.h"
-#include "game/fn_800529E4.h"
-#include "game/fn_80052ED0.h"
+#include "game/NumberPopup.h"
 #include "game/AttachType8ControllerActor.h"
 #include "game/OpDecrementActorCounterByte0x1E_2.h"
 #include "game/OpIncrementActorCounterByte0x1E_2.h"
@@ -808,7 +807,7 @@ void OpForwardPoolFieldToReleaseNodeChain(ActorEventRecord *dest, void *stackRaw
  */
 void OpForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80052ED0(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    SetNumberPopupMode(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -824,7 +823,7 @@ void OpForwardSpawnParams6(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardSpawnParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_800529E4(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
+    dest->result = (s32) SpawnNumberPopup(stack[-5], stack[-4], 0, stack[-3], stack[-2], stack[-1]);
 }
 
 /**

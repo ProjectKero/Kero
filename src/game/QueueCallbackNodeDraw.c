@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/NumberPopup.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/PsVec.h"
 #include "game/QueueCallbackNodeDraw.h"
@@ -12,7 +13,7 @@
  *
  * For a callback-drawn node (treeState 10): if its box, placed at its
  * position (plus its parent's), is at least partly in view, queues
- * fn_80052168 as its depth-sorted draw at the view depth of its position.
+ * DrawNumberPopup as its depth-sorted draw at the view depth of its position.
  */
 void QueueCallbackNodeDraw(SceneView *view, Actor *node) {
     Actor *parent = node->parent;
@@ -57,6 +58,6 @@ void QueueCallbackNodeDraw(SceneView *view, Actor *node) {
     }
     if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
         TransformPoint(&viewPos, &node->pos, view->viewMtx);
-        AddDepthSortedDrawNoVertices(view->drawStream, viewPos.z, node, (void *) fn_80052168);
+        AddDepthSortedDrawNoVertices(view->drawStream, viewPos.z, node, (void *) DrawNumberPopup);
     }
 }
