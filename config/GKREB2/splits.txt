@@ -631,6 +631,9 @@ game/StepParticlePool.c:
 game/BuildRibbonPool.c:
 	.text       start:0x8003CC90 end:0x8003CEA4
 
+game/RibbonPoolParticles.c:
+	.text       start:0x8003CEA4 end:0x8003D7C4
+
 game/StepNoisePool.c:
 	.text       start:0x8003E1BC end:0x8003E3D4
 

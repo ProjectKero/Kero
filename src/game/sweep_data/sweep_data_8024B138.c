@@ -93,7 +93,7 @@
 #include "game/sweep_data/fn_800391DC.h"
 #include "game/sweep_data/fn_8003BC88.h"
 #include "game/DrawTrailPool.h"
-#include "game/sweep_data/fn_8003CEA4.h"
+#include "game/DrawRibbonPool.h"
 #include "game/sweep_data/fn_8003DC4C.h"
 #include "game/DrawActorCode0FCurveStrip.h"
 #include "game/UpdateSceneViewPathFollow.h"
@@ -2496,7 +2496,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     (ParticleItemDrawFn) fn_800AB21C,
     NULL,
     (ParticleItemDrawFn) fn_8003DC4C,
-    (ParticleItemDrawFn) fn_8003CEA4,
+    (ParticleItemDrawFn) DrawRibbonPool,
     (ParticleItemDrawFn) DrawTrailPool,
     (ParticleItemDrawFn) fn_8004FEB8,
     (ParticleItemDrawFn) Nop_800AB218,

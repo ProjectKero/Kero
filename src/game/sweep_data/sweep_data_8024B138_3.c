@@ -88,7 +88,7 @@
 #include "game/sweep_data/fn_800391DC.h"
 #include "game/sweep_data/fn_8003BC88.h"
 #include "game/DrawTrailPool.h"
-#include "game/sweep_data/fn_8003CEA4.h"
+#include "game/DrawRibbonPool.h"
 #include "game/sweep_data/fn_8003DC4C.h"
 #include "game/DrawActorCode0FCurveStrip.h"
 #include "game/UpdateSceneViewPathFollow.h"
