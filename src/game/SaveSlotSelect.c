@@ -1254,8 +1254,8 @@ s32 fn_8009C1A4(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * Shows save-screen message `code` (1-based) in the state's widget right
  * away. Called by several `g_saveScreenStateHandlers` entries
- * (game/fn_8009E2E8.c, game/fn_8009E868.c, game/fn_8009DE74.c,
- * game/fn_8009E0C4.c) with codes 2/0x11/0xF/3. It is the same lookup
+ * (game/RunSaveConfirmPopup.c, game/SaveScreenPhase8.c, game/SaveScreenPhase14.c,
+ * game/SaveScreenPhase9.c) with codes 2/0x11/0xF/3. It is the same lookup
  * UpdateSaveScreenState makes when `messageKind` changes, done directly:
  * it clears `messageKind`/`prevMessageKind` so nothing stays pending.
  * Retail re-reads `state->widget` at each use.

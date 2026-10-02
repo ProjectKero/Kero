@@ -5,6 +5,6 @@
 #include "game/SaveSlotSelectState.h"
 #include "game/GameSystem.h"
 
-s32 fn_8009E868(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveScreenPhase8(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 #endif

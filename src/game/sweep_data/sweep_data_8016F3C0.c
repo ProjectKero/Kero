@@ -51,10 +51,10 @@
 #include <dolphin/gx.h>
 #include "game/InitConfigDependentState.h"
 #include "game/SpawnAttachedGimmickModels.h"
-#include "game/sweep_data/fn_8009DE74.h"
-#include "game/sweep_data/fn_8009E0C4.h"
+#include "game/sweep_data/SaveScreenPhase14.h"
+#include "game/sweep_data/SaveScreenPhase9.h"
 #include "game/sweep_data/BuildOrRepairSaveRecord.h"
-#include "game/sweep_data/fn_8009E868.h"
+#include "game/sweep_data/SaveScreenPhase8.h"
 #include "game/sweep_data/ValidateSaveRecordMagicChecksum.h"
 #include "game/sweep_data/UpdateSaveCardWritePhase.h"
 #include "game/sweep_data/UpdateSaveCardMountPhase.h"
@@ -64,10 +64,10 @@
 
 #pragma force_active on
 
-extern void fn_8009ED88(void);
-extern void fn_8009E2E8(void);
-extern void fn_8009E03C(void);
-extern void fn_8009DF78(void);
+extern void PollCardStatusOrCancel(void);
+extern void RunSaveConfirmPopup(void);
+extern void PollCardStatusChange(void);
+extern void ReprobeCardAfterUnmount(void);
 
 struct {
     u8 b1[6724];
@@ -144,19 +144,19 @@ struct {
 } g_saveScreenStateHandlers = {
     (void*)((u8*)UpdateSaveScreenActorState),
     (void*)((u8*)InitConfigDependentState),
-    (void*)((u8*)fn_8009ED88),
+    (void*)((u8*)PollCardStatusOrCancel),
     (void*)((u8*)WaitAndFadeSaveScreenTransition),
     (void*)((u8*)WaitAndFadeSaveScreenTransition),
     (void*)((u8*)UpdateSaveCardMountPhase),
     (void*)((u8*)UpdateSaveCardWritePhase),
     (void*)((u8*)ValidateSaveRecordMagicChecksum),
-    (void*)((u8*)fn_8009E868),
-    (void*)((u8*)fn_8009E0C4),
-    (void*)((u8*)fn_8009E2E8),
+    (void*)((u8*)SaveScreenPhase8),
+    (void*)((u8*)SaveScreenPhase9),
+    (void*)((u8*)RunSaveConfirmPopup),
     (void*)((u8*)BuildOrRepairSaveRecord),
-    (void*)((u8*)fn_8009E03C),
-    (void*)((u8*)fn_8009DF78),
-    (void*)((u8*)fn_8009DE74)
+    (void*)((u8*)PollCardStatusChange),
+    (void*)((u8*)ReprobeCardAfterUnmount),
+    (void*)((u8*)SaveScreenPhase14)
 };
 
 u8 lbl_80172BFC[0xD0] = {

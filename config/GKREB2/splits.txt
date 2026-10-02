@@ -1790,59 +1790,8 @@ game/ForwardActorResultFromGameStateSaveScreen.c:
 	.text       start:0x8009DB04 end:0x8009DBB0
 	.sdata2     start:0x8029EB28 end:0x8029EB38
 
-game/DrawSaveScreenTextCrawl.c:
-	.text       start:0x8009DBB0 end:0x8009DE74
-
-game/fn_8009DE74.c:
-	.text       start:0x8009DE74 end:0x8009DF78
-
-game/fn_8009DF78.c:
-	.text       start:0x8009DF78 end:0x8009E03C
-
-game/fn_8009E03C.c:
-	.text       start:0x8009E03C end:0x8009E0C4
-
-game/fn_8009E0C4.c:
-	.text       start:0x8009E0C4 end:0x8009E2E8
-
-game/fn_8009E2E8.c:
-	.text       start:0x8009E2E8 end:0x8009E46C
-
-game/BuildOrRepairSaveRecord.c:
-	.text       start:0x8009E46C end:0x8009E868
-
-game/fn_8009E868.c:
-	.text       start:0x8009E868 end:0x8009E96C
-
-game/ValidateSaveRecordMagicChecksum.c:
-	.text       start:0x8009E96C end:0x8009EBB4
-
-game/UpdateSaveCardWritePhase.c:
-	.text       start:0x8009EBB4 end:0x8009EC90
-
-game/UpdateSaveCardMountPhase.c:
-	.text       start:0x8009EC90 end:0x8009ED88
-
-game/fn_8009ED88.c:
-	.text       start:0x8009ED88 end:0x8009EE6C
-
-game/InitConfigDependentState.c:
-	.text       start:0x8009EE6C end:0x8009EF48
-
-game/WaitAndFadeSaveScreenTransition.c:
-	.text       start:0x8009EF48 end:0x8009F0EC
-
-game/UpdateSaveScreenActorState.c:
-	.text       start:0x8009F0EC end:0x8009F32C
-
-game/UpdateSaveScreenState.c:
-	.text       start:0x8009F32C end:0x8009F5CC
-
-game/ExitSaveScreenState.c:
-	.text       start:0x8009F5CC end:0x8009F668
-
-game/InitSaveScreenState.c:
-	.text       start:0x8009F668 end:0x8009F950
+game/SaveScreen.c:
+	.text       start:0x8009DBB0 end:0x8009F950
 
 game/UpdateEndingState.c:
 	.text       start:0x8009F950 end:0x8009FC0C
