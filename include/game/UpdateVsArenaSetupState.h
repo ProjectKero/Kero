@@ -100,9 +100,9 @@ typedef struct VsArenaSetupState {
                             * include/game/UpdateVsSetupWizard.h), so this may not be the only
                             * other real entry point into state 14. */
     u8 menuInputLocked;   /* 0x56: "menu input locked" flag, recomputed from the held-bits each state */
-    u8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
+    s8 charPickTurn;      /* 0x57: which joined-player slot (index into playerPadSlot[]) is
                             * currently picking a character (states 3/4) */
-    u8 frogPickTurn;      /* 0x58: which joined-player slot is currently picking a frog
+    s8 frogPickTurn;      /* 0x58: which joined-player slot is currently picking a frog
                             * (states 3/4), -1 = none yet */
     u8 readySubState[4];  /* 0x59: per-player GET READY sub-mode: 0 = browsing the STOCKED
                             * item grid, 1 = reviewing an already-picked item in the 5-slot
@@ -110,9 +110,9 @@ typedef struct VsArenaSetupState {
                             * further 3-option sub-menu reachable from the Done prompt
                             * (exact on-screen meaning of this last one not confirmed from
                             * screenshots, only from control flow) */
-    u8 stockedCursor[4];  /* 0x5D: per-player cursor position in the STOCKED item grid
+    s8 stockedCursor[4];  /* 0x5D: per-player cursor position in the STOCKED item grid
                             * during GET READY */
-    u8 pickedCursor[4];   /* 0x61: per-player cursor position within their own 5-slot
+    s8 pickedCursor[4];   /* 0x61: per-player cursor position within their own 5-slot
                             * picked-item list when reviewing (readySubState == 1) */
     u8 ruleset;           /* 0x65: the ruleset picked on the ENTRY screen, up and down choose
                             * between the two - 0 total score over four holes, 1 most holes won
