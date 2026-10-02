@@ -1061,7 +1061,7 @@ config.libs = [
             Object(Matching, "game/fn_800BD6A8.c"),
             Object(NonMatching, "game/StartArcChaseCamera.c"),
             Object(Matching, "game/AimTrailMarkerSetup.c"),
-            Object(Matching, "game/OrbitSceneViewCamera.c"),
+            Object(NonMatching, "game/ViewOrbitHelpers.c"),  # ViewOrbitHelpers: fused from OrbitSceneViewCamera.c, SetVec3.c, SetupVec3AddPairedSingle.c, RunTypeDispatchTableLoop.c (address-contiguous 0x800BDAA8-0x800BDD28). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(NonMatching, "game/Movie.c"),  # OpenMovie: retail reads player->isOpen twice before one compare
             Object(Matching, "game/HelpPopupCallback.c"),
@@ -1528,9 +1528,6 @@ config.libs = [
             Object(Matching, "game/TextureCacheFade.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
-            Object(Matching, "game/SetVec3.c"),
-            Object(Matching, "game/SetupVec3AddPairedSingle.c"),
-            Object(Matching, "game/RunTypeDispatchTableLoop.c"),
             Object(NonMatching, "game/UpdateSceneViewTransition.c"),
             Object(Matching, "game/UpdateSceneViewSideLook.c"),
             Object(Matching, "game/UpdateSceneViewLookAtTarget.c"),

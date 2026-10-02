@@ -2238,17 +2238,9 @@ game/StartArcChaseCamera.c:
 game/AimTrailMarkerSetup.c:
 	.text       start:0x800BD990 end:0x800BDAA8
 
-game/OrbitSceneViewCamera.c:
-	.text       start:0x800BDAA8 end:0x800BDC50
-
-game/SetVec3.c:
-	.text       start:0x800BDC50 end:0x800BDC60
-
-game/SetupVec3AddPairedSingle.c:
-	.text       start:0x800BDC60 end:0x800BDCAC
-
-game/RunTypeDispatchTableLoop.c:
-	.text       start:0x800BDCAC end:0x800BDD28
+game/ViewOrbitHelpers.c:
+	.text       start:0x800BDAA8 end:0x800BDD28
+	.sdata2     start:0x8029EE60 end:0x8029EE68
 
 game/RunPerPlayerTypeDispatchLoop.c:
 	.text       start:0x800BDD28 end:0x800BDDA4
