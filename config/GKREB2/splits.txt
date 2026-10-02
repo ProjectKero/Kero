@@ -622,6 +622,9 @@ game/StepTrailPool.c:
 game/StepWavePool.c:
 	.text       start:0x8003C208 end:0x8003C4A0
 
+game/TrailPoolParticles.c:
+	.text       start:0x8003C4A0 end:0x8003CAE0
+
 game/StepParticlePool.c:
 	.text       start:0x8003CAE0 end:0x8003CC90
 

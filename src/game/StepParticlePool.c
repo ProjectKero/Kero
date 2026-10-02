@@ -46,7 +46,7 @@ s32 StepParticlePool(TrailPool *pool, f32 dt) {
             p->age = lbl_8029D218;
             continue;
         }
-        p->unk8 = p->unk8 + p->unkC;
+        p->size = p->size + p->sizeRate;
         AddScaledVec4(p->color, p->colorStep, dt);
         if (bounds != NULL) {
             t = p->t;

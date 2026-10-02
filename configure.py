@@ -695,6 +695,7 @@ config.libs = [
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
             Object(NonMatching, "game/StepTrailPool.c"),
             Object(NonMatching, "game/StepWavePool.c"),
+            Object(NonMatching, "game/TrailPoolParticles.c"),
             Object(Matching, "game/StepParticlePool.c"),
             Object(NonMatching, "game/BuildRibbonPool.c"),
             Object(NonMatching, "game/StepNoisePool.c"),

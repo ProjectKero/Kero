@@ -9,8 +9,8 @@
 typedef struct TrailParticle {
     f32 age;         /* 0x00: seconds, counted up to `lifetime` */
     f32 lifetime;    /* 0x04 */
-    f32 unk8;        /* 0x08: advances by unkC every step */
-    f32 unkC;        /* 0x0C */
+    f32 size;        /* 0x08: advances by sizeRate every step */
+    f32 sizeRate;    /* 0x0C */
     Vec origin;      /* 0x10 */
     Vec velocity;    /* 0x1C: its position is origin + velocity * t */
     f32 t;           /* 0x28: advances by tRate; the particle ends when it reaches 0 */
@@ -22,32 +22,34 @@ typedef struct TrailParticle {
 /* The pool StepParticlePool steps (built by StepTrailPool): `count` particles from
  * +0x110. Only the fields those functions touch are named. */
 typedef struct TrailPool {
-    Actor *bounds; /* 0x00: its extents grow to hold every live particle */
+    Actor *bounds; /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
     u8 pad04[6];
-    s16 unkA;              /* 0x0A */
+    u16 vertexArray;       /* 0x0A: which lbl_8024FAA0 row the draw takes its texture coordinates from */
     s16 state;             /* 0x0C: 6 once built */
     s16 count;             /* 0x0E */
     u8 pad10[8];
-    u16 unk18;             /* 0x18 */
+    u16 flags;             /* 0x18: PARTICLE_TASK_* (0x4 paused, 0x20 drawn in the node's space, 0x60 fixed position) */
     u8 pad1A[0x34 - 0x1A];
-    s32 unk34;             /* 0x34 */
-    u8 pad38[4];
-    f32 unk3C;             /* 0x3C */
-    f32 unk40;             /* 0x40 */
-    u8 pad44[0x50 - 0x44];
-    f32 unk50;             /* 0x50 */
-    f32 unk54;             /* 0x54 */
-    f32 unk58;             /* 0x58 */
-    f32 unk5C;             /* 0x5C */
-    f32 unk60;             /* 0x60 */
+    s32 emitRate;          /* 0x34: particles per second */
+    s32 liveCount;         /* 0x38: how many the last step kept alive */
+    f32 tRate;             /* 0x3C: the particles' tRate, and how far a draw may move it */
+    f32 tRateSpread;       /* 0x40 */
+    u8 pad44[4];
+    f32 emitAccum;         /* 0x48: the fraction of a particle not yet emitted */
+    u8 pad4C[4];
+    f32 coneAngle;         /* 0x50: half-angle of the spawn cone in degrees */
+    f32 life;              /* 0x54 */
+    f32 lifeSpread;        /* 0x58 */
+    f32 tStart;            /* 0x5C: the particles' starting t, and how far a draw may move it */
+    f32 tSpread;           /* 0x60 */
     u8 pad64[4];
-    f32 unk68;             /* 0x68 */
-    f32 unk6C;             /* 0x6C */
-    f32 unk70;             /* 0x70 */
-    u8 pad74[0x80 - 0x74];
-    f32 colorA[4];         /* 0x80: a color as floats, 0 to 1 */
-    f32 colorB[4];         /* 0x90 */
-    f32 colorC[4];         /* 0xA0 */
+    f32 size;              /* 0x68 */
+    f32 sizeSpread;        /* 0x6C */
+    f32 sizeEnd;           /* 0x70 */
+    Vec pos;               /* 0x74: the emitter's position, copied from `bounds` unless fixed */
+    f32 colorStart[4];     /* 0x80: a color as floats, 0 to 1 */
+    f32 colorSpread[4];    /* 0x90 */
+    f32 colorEnd[4];       /* 0xA0 */
     u8 padB0[0x110 - 0xB0];
     TrailParticle particles[1]; /* 0x110 */
 } TrailPool;

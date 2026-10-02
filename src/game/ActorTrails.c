@@ -279,7 +279,7 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
         TrailPool *pool = *(TrailPool **) ((u8 *) actor + i * 4 + 0x68);
 
         if (pool != NULL) {
-            if (pool->unk18 & 0x20) {
+            if (pool->flags & 0x20) {
                 oldMin = actor->vecA;
                 oldMax = actor->vecB;
                 actor->vecA.x = FLT_MAX;

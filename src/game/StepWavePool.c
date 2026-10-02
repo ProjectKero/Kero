@@ -9,7 +9,6 @@
 #include "game/PsVec.h"
 #include "perlin/noise.h"
 
-extern const f32 lbl_8029D21C;
 
 /**
  * @note Address: 0x8003C208
