@@ -7,8 +7,8 @@
  * The u16 fields are frame thresholds compared against the object's +0xB8
  * frame counter; 0xFFFF means never. */
 typedef struct MovementKindParams {
-    f32 unk00;   /* 0x00: probe radius for fn_80011DD0/fn_8001211C */
-    f32 unk04;   /* 0x04: probe radius for fn_80011DD0/fn_8001211C */
+    f32 unk00;   /* 0x00: probe radius for FindGroundReachFraction/fn_8001211C */
+    f32 unk04;   /* 0x04: probe radius for FindGroundReachFraction/fn_8001211C */
     f32 unk08;   /* 0x08: distance limit */
     u16 unk0C;   /* 0x0C */
     u16 unk0E;   /* 0x0E */

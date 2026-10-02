@@ -45,7 +45,7 @@
 #include "game/GetReflectionAngle.h"
 #include "game/fn_800128F8.h"
 #include "game/UpdateSwingCorridorMovementState.h"
-#include "game/fn_80011DD0.h"
+#include "game/FindGroundReachFraction.h"
 #include "game/fn_8001211C.h"
 #include "game/MTRandomFloat.h"
 #include "game/StartActorEvent.h"
@@ -85,7 +85,7 @@ extern const f32 lbl_8029CB84;
 
 
 #include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
-/* fn_80011DD0/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's
+/* FindGroundReachFraction/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
 
@@ -548,7 +548,7 @@ tail:
  * forwards to UpdateSwingCorridorMovementState (bit 0x1000 also set) or fires a
  * PlaySfxAtPositionB event (index 0x152/0x153 based on
  * `obj->0x78==4`) and falls through. If bit 0x800 is set, clears it and
- * tries fn_80011DD0 then fn_8001211C (both passed a per-segment
+ * tries FindGroundReachFraction then fn_8001211C (both passed a per-segment
  * threshold from the shared `lbl_80168EE0` table, indexed by
  * `obj->0x78`), forwarding to UpdateSwingCorridorMovementState on success; otherwise resets
  * `obj->0x46` (a sub-phase byte) and `obj->0xC4` (from one of 2 level-
@@ -590,7 +590,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
         *(s32 *) (obj + 0) &= ~0x800;
 
-        if (fn_80011DD0(arg0, arg1, obj + 0x10, *radius) != 0) {
+        if (FindGroundReachFraction(arg0, arg1, (f32 *) (obj + 0x10), *radius) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
             if (*(f32 *) (obj + 0x10) < lbl_8029CAE8) {
                 FireActorMovementEvent(arg0, 0x14);
@@ -1037,7 +1037,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
  * shape (bit 0x80000000 forwards to UpdateSwingCorridorMovementState or UpdateSwingRotationMovementState; bit
  * 0x800 clears and re-derives a fixed local frame from `self->0x5c` via
  * a Gekko cross-product against `g_unitAxes`'s row, then tries
- * fn_80011DD0/fn_8001211C against the shared `lbl_80168EE0` per-segment
+ * FindGroundReachFraction/fn_8001211C against the shared `lbl_80168EE0` per-segment
  * table) and its own tail (fixed-axis cross-product/rotation, then the
  * standard collision-dispatch block).
  *
@@ -1098,7 +1098,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) (self + 0x54) = *(s32 *) &g_unitAxes[1].y;
         *(s32 *) (self + 0x58) = *(s32 *) &g_unitAxes[1].z;
 
-        if (fn_80011DD0(arg0, arg1, obj + 0x10, lbl_80168EE0[*(u16 *) (obj + 0x78)].unk00) != 0 ||
+        if (FindGroundReachFraction(arg0, arg1, (f32 *) (obj + 0x10), lbl_80168EE0[*(u16 *) (obj + 0x78)].unk00) != 0 ||
             fn_8001211C(arg0, lbl_80168EE0[*(u16 *) (obj + 0x78)].unk00) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
         }
