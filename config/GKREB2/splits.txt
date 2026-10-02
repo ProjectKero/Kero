@@ -1605,6 +1605,9 @@ game/fn_8008F928.c:
 game/fn_8008F994.c:
 	.text       start:0x8008F994 end:0x8008FA00
 
+game/TickActorCode3C.c:
+	.text       start:0x8008FA00 end:0x8008FDF4
+
 game/InitTargetLockState.c:
 	.text       start:0x8008FDF4 end:0x8008FE64
 
