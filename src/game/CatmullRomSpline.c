@@ -3,6 +3,13 @@
 #include "game/FloatSplitUtil.h"
 #include "game/PsVec.h"
 
+extern const f32 lbl_802A00A0; /* -0.5f */
+extern const f32 lbl_802A00A4; /* 0.5f */
+extern const f32 kHermiteOne;  /* 1.0f */
+extern const f32 lbl_802A00AC; /* 2.5f */
+extern const f32 lbl_802A00B0; /* 1.5f */
+extern const f32 kHermiteTwo;  /* 2.0f */
+
 
 
 
@@ -18,7 +25,7 @@
 /**
  * @note Address: 0x801433B4
  * @note Size: 0x1A4
- * @note Match: 63.25% (fuzzy)
+ * @note Match: 67.46% (fuzzy)
  *
  * A real 4-argument `(count, points, out, t) -> out` looping
  * Catmull-Rom spline sample: splits `t` into a whole segment index and
@@ -29,7 +36,7 @@
  *   i1 = whole                                  (current segment)
  *   i0 = (whole > 0 ? whole : count) - 1         (previous, wraps 0->count-1)
  *   i2 = (whole < count) ? whole + 1 : 0         (next, wraps count->0)
- *   i3 = (whole <= count - 2) ? whole + 2 : whole + 2 - count  (next-next)
+ *   i3 = (whole < count - 2) ? whole + 2 : whole + 2 - count   (next-next)
  * `points` itself must therefore hold `count + 1` entries (index
  * `count` duplicates index 0), matching why `i1`/`i2` never need to
  * subtract `count` themselves. Blends the 4 points by the standard
@@ -52,8 +59,8 @@
 void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t) {
     s32 whole;
     f32 local = SplitFloatToInt(&whole, t);
-    f32 t2 = local * local;
-    f32 t3 = t2 * local;
+    f32 t2;
+    f32 t3;
     s32 i0, i1, i2, i3;
     Vec *p0, *p1, *p2, *p3;
     f32 b0, b1, b2, b3;
@@ -65,17 +72,23 @@ void *EvaluateLoopingCatmullRomSpline(s32 count, void *points, void *out, f32 t)
     i1 = whole;
     i0 = ((whole > 0) ? whole : count) - 1;
     i2 = (whole < count) ? (whole + 1) : 0;
-    i3 = (whole <= count - 2) ? (whole + 2) : (whole + 2 - count);
+    if (whole >= count - 2) {
+        i3 = (whole - count) + 2;
+    } else {
+        i3 = whole + 2;
+    }
 
+    t2 = local * local;
+    t3 = t2 * local;
     p0 = (Vec *) ((u8 *) points + i0 * 0xc);
     p1 = (Vec *) ((u8 *) points + i1 * 0xc);
     p2 = (Vec *) ((u8 *) points + i2 * 0xc);
     p3 = (Vec *) ((u8 *) points + i3 * 0xc);
 
-    b0 = (-0.5f * local + t2) - (0.5f * t3);
-    b1 = (1.0f - (2.5f * t2)) + (1.5f * t3);
-    b2 = (0.5f * local + 2.0f * t2) - (1.5f * t3);
-    b3 = -0.5f * t2 + 0.5f * t3;
+    b0 = (lbl_802A00A0 * local + t2) - (lbl_802A00A4 * t3);
+    b1 = (kHermiteOne - (lbl_802A00AC * t2)) + (lbl_802A00B0 * t3);
+    b2 = (lbl_802A00A4 * local + kHermiteTwo * t2) - (lbl_802A00B0 * t3);
+    b3 = lbl_802A00A0 * t2 + lbl_802A00A4 * t3;
 
     BlendVec4((Vec *) out, p0, b0, p1, b1, p2, b2, p3, b3);
 
