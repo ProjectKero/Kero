@@ -30,7 +30,8 @@ typedef struct TaskParticle {
  * "x / xSpread" pair is a value and how far a random draw may move it. */
 typedef struct ParticleTask {
     Actor *bounds;  /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
-    u8 pad04[0x0E - 0x04];
+    s32 unk04;              /* 0x04: set to -1 by AllocTask */
+    u8 pad08[0x0E - 0x08];
     s16 count;              /* 0x0E */
     s32 (*tick)(void *task, f32 dt); /* 0x10 */
     s32 (*hook)(struct ParticleTask *task, TaskParticle *particle, f32 dt); /* 0x14: returns 0 to retire the particle */
@@ -47,7 +48,7 @@ typedef struct ParticleTask {
     f32 cone;               /* 0x50: half-angle of the spawn cone in degrees; negative flips it */
     f32 life;               /* 0x54: lifetime in seconds */
     f32 lifeSpread;         /* 0x58 */
-    f32 gravity;            /* 0x5C: starting gravityScale (multiples of kParticleGravity) */
+    f32 gravity;            /* 0x5C: starting gravityScale (multiples of 9.8) */
     f32 gravitySpread;      /* 0x60 */
     f32 gravityEnd;         /* 0x64: gravityScale at the end of the lifetime */
     f32 size;               /* 0x68 */
@@ -75,20 +76,5 @@ typedef struct ParticleTask {
 
 /* Gravity for TaskParticle.gravityScale; [1] is zero and unread. */
 extern Vec g_particleGravity[2];
-extern const f32 kParticleFreeAge;        /* -1.0f: the age of a free slot */
-extern const f32 kParticleNoiseMinLength; /* 1e-7f: shortest noise drift that still moves a particle */
-extern const f32 kParticleOne;            /* 1.0f */
-extern const f32 kParticleLifeMin;        /* 0.01f */
-extern const f32 kParticleTen;            /* 10.0f: longest lifetime, largest size */
-extern const f32 kParticleSizeMin;        /* 0.001f */
-extern const f32 kParticleGravityScaleMin; /* -5.0f */
-extern const f32 kParticleGravityScaleMax; /* 5.0f */
-extern const f32 kParticleGravity;        /* 9.8f */
-extern const f32 kParticleMinusPi;        /* -pi */
-extern const f32 kParticlePi;             /* pi */
-extern const f32 kParticleHalf;           /* 0.5f */
-extern const f32 kParticleTwo;            /* 2.0f */
-extern const f32 kParticleHalfCircleDegrees; /* 180.0f */
-extern const f32 kParticleSpeedMax;       /* 250.0f */
 
 #endif

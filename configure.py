@@ -1641,11 +1641,7 @@ config.libs = [
             Object(NonMatching, "game/ActorEventLowOpCluster_80135B2C.c"),  # 27 functions covering address range 0x80135B2C-0x8013615C, all real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpPushLocalRef, OpPushImmediateWord, OpPushImmediate16, OpJumpOrTerminate, OpCall, OpJumpRelative, OpJumpRelativeIfNonZero, OpJumpRelativeIfZero, OpJumpRelative2, OpNotEqual, OpEqual, OpLessOrEqual, OpLessThan, OpGreaterOrEqual, OpGreaterThan, OpXor, OpLogicalAnd, OpLogicalOr, OpSetHighBit, OpLogicalNot, OpBitwiseAnd, OpBitwiseOr, OpModulo, OpDivide, OpSubtract, OpMultiply, OpAddAlt - a real control-flow (call/jump/return) + comparison + arithmetic instruction family for this stack VM. 19/27 TRUE 100% (OpModulo joined by writing the real `%` operator instead of a manual `a-(a/b)*b` expansion - let MWCC pick its own natural divw/mullw/subf sequence). 8/27 NonMatching: 6 are documented pure register/scheduling ties (real logic 100% confirmed - see each function's own comment for what was tried); the compare family (OpGreaterThan, OpGreaterOrEqual, OpLessThan, OpLessOrEqual) is plain C relational operators.
             Object(Matching, "game/OpNop.c"),
             Object(Matching, "game/SetTaskManagerSlot.c"),
-            Object(NonMatching, "game/AllocTask.c"),  # AllocTask: saved-register permutation
-            Object(Matching, "game/ResolveTaskManagerTexture.c"),
-            Object(Matching, "game/AllocTaskManager.c"),
-            Object(NonMatching, "game/StepParticleTask.c"),  # StepParticleTask (0x80136544, size 0x358): the tick of the 0x70-byte-element particle tasks AllocTask makes.
-            Object(NonMatching, "game/UpdateParticleEmitter.c"),  # UpdateParticleEmitter (0x80136918, size 0x700) with IntegrateClampedValue (0x80137018, inlined into it): runs a ParticleTask as an emitter.
+            Object(NonMatching, "game/ParticleTasks.c"),
             Object(Matching, "game/GetGlyphTableEntry.c"),
             Object(NonMatching, "game/LayoutText.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/LookupGlyphCell.c"),

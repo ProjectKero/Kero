@@ -1303,6 +1303,7 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
     entry_by_key = {k: (start, end, raw) for (k, start, end, raw) in entries}
     ranges = []
     used_entries = []
+    extra_sections = []
     for f in file_names:
         key = f"{dir_prefix}/{f}.c"
         if key not in entry_by_key:
@@ -1311,7 +1312,15 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
         section_text = raw.split(":\n", 1)[1] if ":\n" in raw else ""
         rng = _parse_text_range(section_text)
         if rng is None:
-            raise ValueError(f"{key}: splits.txt entry isn't a single plain .text range - fuse by hand")
+            # Extra data-like sections next to exactly one .text range are
+            # carried over to the fused entry as they are.
+            text_lines = [l for l in section_text.split("\n") if l.strip().startswith(".text")]
+            if len(text_lines) != 1:
+                raise ValueError(f"{key}: splits.txt entry isn't a single plain .text range - fuse by hand")
+            m = _re.search(r"start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)", text_lines[0])
+            rng = (int(m.group(1), 16), int(m.group(2), 16))
+            extra_sections.extend(l.strip() for l in section_text.split("\n")
+                                  if l.strip() and not l.strip().startswith(".text"))
         ranges.append(rng)
         used_entries.append((key, start, e_idx, raw))
 
@@ -1403,7 +1412,8 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
     # --- splits.txt: replace the N entries with one, where the lowest-offset
     # old entry used to be ---
     spans = sorted(((s, ei) for (k, s, ei, r) in used_entries), key=lambda t: t[0])
-    new_entry_text = f"{new_key}:\n\t.text       start:0x{ranges[0][0]:X} end:0x{ranges[-1][1]:X}\n\n"
+    new_entry_text = (f"{new_key}:\n\t.text       start:0x{ranges[0][0]:X} end:0x{ranges[-1][1]:X}\n"
+                      + "".join("\t" + l + "\n" for l in extra_sections) + "\n")
     out = []
     cursor = 0
     inserted = False
