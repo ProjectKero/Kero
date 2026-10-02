@@ -973,7 +973,7 @@ config.libs = [
             Object(Matching, "game/BindStateTexture.c"),
             Object(NonMatching, "game/fn_8008F370.c"),
             Object(Matching, "game/fn_8008F928.c"),
-            Object(NonMatching, "game/fn_8008F338.c"),  # fn_8008F338 (0x8008F338, size 0x38): appends `pos` into a 0xc-byte-stride circular buffer inside a's own +0x74 extra-data substruct (same class as the already-landed AppendActorHistoryEntry.c, different sub-struct/counter). Was previously unclaimed, confirmed 1 real call site (game/ActorEventHandlers_8002C040.c).
+            Object(Matching, "game/fn_8008F338.c"),  # fn_8008F338 (0x8008F338, size 0x38): appends `pos` into a 0xc-byte-stride circular buffer inside a's own +0x74 extra-data substruct (same class as the already-landed AppendActorHistoryEntry.c, different sub-struct/counter). Was previously unclaimed, confirmed 1 real call site (game/ActorEventHandlers_8002C040.c).
             Object(Matching, "game/fn_8008F994.c"),
             Object(Matching, "game/InitTargetLockState.c"),  # Re-flipped to Matching: widening the local `result` to `s32` (matching GetSceneTextureId's real canonical s32 return, avoiding a spurious s16-truncation) recovered the exact match.
             Object(Matching, "game/TryClaimFlaggedSlot.c"),

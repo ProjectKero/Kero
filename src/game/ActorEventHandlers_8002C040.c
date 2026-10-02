@@ -1189,7 +1189,7 @@ void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    fn_8008F338(argStack[-4], &pos);
+    fn_8008F338((Actor *) argStack[-4], &pos);
 }
 
 /**
