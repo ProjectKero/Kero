@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8005FCD8
-#define GAME_SWEEP_DATA_FN_8005FCD8
+#ifndef GAME_TICKACTORCODE20_H
+#define GAME_TICKACTORCODE20_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

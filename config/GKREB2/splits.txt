@@ -1058,8 +1058,14 @@ game/PicwickScreen.c:
 game/fn_8005FBEC.c:
 	.text       start:0x8005FBEC end:0x8005FCD8
 
+game/ActorCode20.c:
+	.text       start:0x8005FCD8 end:0x800603A8
+
 game/sweep/sweep_800603A8.c:
 	.text       start:0x800603A8 end:0x80060490
+
+game/UpdateGadgetSpinState.c:
+	.text       start:0x80060490 end:0x80060908
 
 game/TickGadgetPairState.c:
 	.text       start:0x80060908 end:0x80060B64

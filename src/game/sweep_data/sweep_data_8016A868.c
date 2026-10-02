@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include "game/DrawQuad.h"
 #include "game/PicwickMenuGrid.h"
-#include "game/sweep_data/TickActorCode20.h"
+#include "game/TickActorCode20.h"
 
 #pragma force_active on
 

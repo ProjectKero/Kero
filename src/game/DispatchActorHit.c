@@ -25,7 +25,7 @@
 #include "game/TickActorCode1D.h"
 #include "game/TickActorCode1E.h"
 #include "game/TickActorCode1F.h"
-#include "game/sweep_data/TickActorCode20.h"
+#include "game/TickActorCode20.h"
 #include "game/sweep_data/TickGadget.h"
 #include "game/TickActorCode22.h"
 #include "game/TickActorCode26.h"

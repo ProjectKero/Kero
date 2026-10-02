@@ -12,7 +12,7 @@ void StartStepTracker(StepTracker *tracker, s32 arg);
 void ResetTrackerConfig(StepTracker *tracker);
 /* The actor id of entry `index` of a timed event log. */
 s32 GetTimedEventLogId(StepTracker *log, s32 index);
-/* The tracker's current step. */
-s8 GetTrackerStep(StepTracker *tracker);
+/* The tracker's current step (an s8, but callers take it in a full register). */
+s32 GetTrackerStep(StepTracker *tracker);
 
 #endif

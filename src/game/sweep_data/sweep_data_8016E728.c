@@ -16,7 +16,7 @@
 #include "game/TryClaimFlaggedSlot.h"
 #include "game/TryClaimFlaggedSlot2.h"
 #include "game/TickActorCode1CParts.h"
-#include "game/sweep_data/TickActorCode20.h"
+#include "game/TickActorCode20.h"
 #include "game/sweep_data/TickGadget.h"
 #include "game/TickActorCode22.h"
 #include "game/sweep_data/DrawOffsetQuadWithScroll.h"

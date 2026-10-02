@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorCode32ExtraData.h"
-#include "game/CarryExtraData.h"
+#include "game/GadgetPlayerRange.h"
 #include "game/ConfigureActorSubStateEffect.h"
 #include "game/FadeMotion.h"
 #include "game/GameState.h"
@@ -11,32 +11,6 @@
 #include "game/TimedEventLogSet.h"
 #include "game/fn_800603A8.h"
 
-
-/* Whether the level's player can grab `actor`: allowed by the level flags, a
- * kind-6 carriable and within range on the ground plane. */
-static inline BOOL IsPlayerInRange(Actor *player, Actor *actor) {
-    CarriedExtraData *playerExtra;
-    f32 dx;
-    f32 dz;
-
-    if (player != NULL) {
-        if (g_levelData->flags & 0x820) {
-            return FALSE;
-        }
-        playerExtra = (CarriedExtraData *) player->extraData;
-        if (playerExtra->flags & 0x80) {
-            return FALSE;
-        }
-        if (playerExtra->kind == 6) {
-            dx = player->pos.x - actor->pos.x;
-            dz = player->pos.z - actor->pos.z;
-            if (dz * dz + dx * dx <= lbl_8029DBF4) {
-                return TRUE;
-            }
-        }
-    }
-    return FALSE;
-}
 
 /**
  * @note Address: 0x80060908
@@ -91,7 +65,7 @@ s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *ext
         break;
     }
     player = g_levelData->player;
-    near = IsPlayerInRange(player, actor);
+    near = IsPlayerInGadgetRange(player, actor);
     if (near) {
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, kMinGapValue);
         StartFadeMotion((Actor *) extra->effectA, 2, NULL);

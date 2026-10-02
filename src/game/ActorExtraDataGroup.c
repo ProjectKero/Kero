@@ -62,13 +62,10 @@ s32 GetTimedEventLogId(StepTracker *log, s32 index) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Returns the tracker's step. The mask is how retail loads it (a plain return
- * of the s8 reads it with a different register).
+ * Returns the tracker's step.
  */
-s8 GetTrackerStep(StepTracker *tracker) {
-    u8 val = (u8) tracker->step & (u64) -1;
-    s8 result = (s8) val;
-    return result;
+s32 GetTrackerStep(StepTracker *tracker) {
+    return tracker->step;
 }
 
 /**
