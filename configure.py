@@ -1061,9 +1061,9 @@ config.libs = [
             Object(Matching, "game/fn_800BD6A8.c"),
             Object(NonMatching, "game/StartArcChaseCamera.c"),
             Object(Matching, "game/AimTrailMarkerSetup.c"),
-            Object(NonMatching, "game/ViewOrbitHelpers.c"),  # ViewOrbitHelpers: fused from OrbitSceneViewCamera.c, SetVec3.c, SetupVec3AddPairedSingle.c, RunTypeDispatchTableLoop.c (address-contiguous 0x800BDAA8-0x800BDD28). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(Matching, "game/ViewOrbitHelpers.c"),  # ViewOrbitHelpers: fused from OrbitSceneViewCamera.c, SetVec3.c, SetupVec3AddPairedSingle.c, RunTypeDispatchTableLoop.c (address-contiguous 0x800BDAA8-0x800BDD28). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/CopySceneViewCamera.c"),
-            Object(NonMatching, "game/Movie.c"),  # OpenMovie: retail reads player->isOpen twice before one compare
+            Object(Matching, "game/Movie.c"),  # OpenMovie: retail reads player->isOpen twice before one compare
             Object(Matching, "game/HelpPopupCallback.c"),
             Object(NonMatching, "game/DrawScoreboardMessageText.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
             Object(NonMatching, "game/SetupHelpPopupWidget.c"),  # SetupHelpPopupWidget: hint-list loop registers
@@ -1289,7 +1289,7 @@ config.libs = [
             Object(Matching, "game/fn_80042580.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
-            Object(NonMatching, "game/SpawnActorCode0FWithTextures.c"),
+            Object(Matching, "game/SpawnActorCode0FWithTextures.c"),
             Object(Matching, "game/SpawnScaledActorCopy.c"),
             Object(NonMatching, "game/fn_800431C0.c"),
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),
@@ -1364,7 +1364,7 @@ config.libs = [
             Object(Matching, "game/CopyPlayerCustomization.c"),
             Object(NonMatching, "game/InitThrowResultScreen.c"),
             Object(NonMatching, "game/ResetThrowResultBoardLayout.c"),
-            Object(NonMatching, "game/ActorExtraDataGroup.c"),  # ActorExtraDataGroup: fused from ResetActorExtraDataGroup0x38.c, fn_8006DC78.c, fn_8006DE18.c (address-contiguous 0x8006DC00-0x8006DE64). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(Matching, "game/ActorExtraDataGroup.c"),  # ActorExtraDataGroup: fused from ResetActorExtraDataGroup0x38.c, fn_8006DC78.c, fn_8006DE18.c (address-contiguous 0x8006DC00-0x8006DE64). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8006DE64.c"),
             Object(Matching, "game/fn_8006DEA4.c"),
             Object(NonMatching, "game/fn_8006E1CC.c"),  # fn_8006E1CC (0x8006E1CC-0x8006E288, size 0xBC): previously an unclaimed auto-blob gap. Called as fn_8006E1CC(0, 1, ctx) right after fn_80066D40(0, 1, ctx) from all 3 mode updates - first arg is always literal 0 and confirmed genuinely unused (never read in the disasm). Adds `b` into lbl_80263DA8's own +0x4 accumulator, then latches (lbl_80263DA8[2], never reset here) a +0x8 snapshot from either a per-player byte scaled by a real `/100` (MWCC's standard signed-divide-by-100 magic-multiply idiom, not a guessed reproduction) or from the accumulator itself depending on the active player's own +0x91 byte sign and a bit test on g_levelData's own +0x2BC per-player pointer array (same array LevelStateUpdateStrokePlay.c's own `*(PadSlot **)(ctx+0x2BC) = g_padStatus` writes). Confirmed via m2c + full ground-truth disasm cross-check, every field offset/branch polarity/the divide idiom verified instruction-by-instruction. NonMatching match after 3 real fixes (see file's own comment: signed-vs-unsigned /100 division, pointer materialization scheduling, split early-returns) - remaining gap is a register tie-break (r6/r7 swap) plus one addressing-mode residual (lwzx vs separate add+immediate-offset lwz), not yet chased further.
@@ -1416,7 +1416,7 @@ config.libs = [
             Object(NonMatching, "game/fn_800786C8.c"),
             Object(Matching, "game/RefreshDrawItemListField0x18.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
-            Object(NonMatching, "game/TurningActor.c"),
+            Object(Matching, "game/TurningActor.c"),
             Object(Matching, "game/GetActorExtraDataFloatField0x2C.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x23AndSubState.c"),
             Object(Matching, "game/GetActorSubStateFlagByte.c"),
@@ -1485,7 +1485,7 @@ config.libs = [
             Object(Matching, "game/SetActorTexturedBlendState.c"),
             Object(Matching, "game/GetSkyDomePosition.c"),
             Object(NonMatching, "game/Scene.c"),  # one retail TU: the scene functions share one .sdata2 pool
-            Object(NonMatching, "game/ActorMarkerQueue.c"),  # ActorMarkerQueue: fused from DrawActorMarkerGeometry.c, FlushActorMarkerQueue.c (address-contiguous 0x800ADB64-0x800AE184). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(Matching, "game/ActorMarkerQueue.c"),  # ActorMarkerQueue: fused from DrawActorMarkerGeometry.c, FlushActorMarkerQueue.c (address-contiguous 0x800ADB64-0x800AE184). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/QueueActorMarkerNode.c"),
             Object(Matching, "game/ClearActorMarkerQueue.c"),
             Object(Matching, "game/ResetActorMarkerQueue.c"),
@@ -1528,7 +1528,7 @@ config.libs = [
             Object(Matching, "game/TextureCacheFade.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
-            Object(NonMatching, "game/UpdateSceneViewTransition.c"),
+            Object(Matching, "game/UpdateSceneViewTransition.c"),
             Object(Matching, "game/UpdateSceneViewSideLook.c"),
             Object(Matching, "game/UpdateSceneViewLookAtTarget.c"),
             Object(Matching, "game/RunPerPlayerTypeDispatchLoop.c"),

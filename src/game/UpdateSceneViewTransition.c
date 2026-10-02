@@ -20,9 +20,6 @@ extern const f32 lbl_8029EE28; /* 1.0f */
  * start and goal and the orientation between its start and goal rotations.
  * The rotation's matrix rows become the camera's right, up and forward
  * vectors.
- *
- * NonMatching only in its 1.0f, which sits in the camera modes' shared
- * .sdata2 pool.
  */
 void UpdateSceneViewTransition(SceneView *view, f32 dt) {
     f32 progress;

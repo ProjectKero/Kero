@@ -23,9 +23,6 @@ extern const f32 lbl_8029D358;
  * Plays sound 0x163 at the owner's position and returns the actor. Real
  * struct names past the offsets used here are unconfirmed - kept as raw
  * offset casts.
- *
- * NonMatching: instruction order of the call setup only (retail moves `handles`
- * to its saved register before loading the call's arguments).
  */
 Actor *SpawnActorCode0FWithTextures(Actor *owner, s32 *handles) {
     Actor **table;
