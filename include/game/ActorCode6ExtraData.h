@@ -1,0 +1,46 @@
+#ifndef GAME_ACTORCODE6EXTRADATA_H
+#define GAME_ACTORCODE6EXTRADATA_H
+
+#include <dolphin/types.h>
+
+struct Actor;
+
+/* The script data fn_80036EC0 reads: g_actorTable indices (1-based) of the
+ * shapes of two poses, then the texture's. */
+typedef struct ActorCode6Slots {
+    s32 frames[2][7];
+    s32 texture;
+} ActorCode6Slots;
+
+/* The part of the extra data of code 6 (made by fn_80036EC0) from +0x1C, which
+ * the code also reaches through a pointer of its own. Only the fields it sets
+ * are named; offsets in the comments are from the start of the extra data. */
+typedef struct ActorCode6Body {
+    u8 unk00;               /* 0x1C: cleared */
+    u8 pad01[2];
+    u8 unk03;               /* 0x1F: cleared */
+    u8 pad04[8];
+    f32 unk0C;              /* 0x28 */
+    f32 unk10;              /* 0x2C */
+    f32 unk14;              /* 0x30 */
+    f32 unk18;              /* 0x34 */
+    f32 unk1C;              /* 0x38 */
+    u8 pad20[0x24];
+    f32 unk44;              /* 0x60 */
+    u8 pad48[0x14];
+    f32 unk5C;              /* 0x78 */
+    u8 pad60[4];
+    struct Actor *copy;     /* 0x80: the duplicate actor made from the owner */
+    struct Actor *child;    /* 0x84: its AllocChildActorWithShapeRecordBuffer child */
+    u16 frames[2][7];       /* 0x88: shape indices, one row of seven per pose */
+    s16 texture;            /* 0xA4: scene texture id */
+    u8 pad8A[2];
+    s32 param;              /* 0xA8: the caller's third argument */
+} ActorCode6Body;
+
+typedef struct ActorCode6ExtraData {
+    u8 pad00[0x1C];
+    ActorCode6Body body;    /* 0x1C */
+} ActorCode6ExtraData;
+
+#endif

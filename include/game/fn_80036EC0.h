@@ -2,7 +2,9 @@
 #define _GAME_FN_80036EC0
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/ActorCode6ExtraData.h"
 
-s32 fn_80036EC0(s32 a, void *b, s32 c);
+Actor *fn_80036EC0(Actor *owner, ActorCode6Slots *slots, s32 param);
 
 #endif
