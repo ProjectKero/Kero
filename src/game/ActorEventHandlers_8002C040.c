@@ -202,7 +202,7 @@ typedef struct {
 #include "game/OpSetActorExtraDataShortField0x1C.h"
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
 #include "game/ResetTimedEventLogSet.h"
-#include "game/InitActorExtraDataDefaults.h"
+#include "game/InitActorCode1E.h"
 #include "game/fn_8005ACE4.h"
 #include "game/fn_8005AD1C.h"
 #include "game/fn_8005AD54.h"
@@ -2885,13 +2885,13 @@ void OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(ActorEventRecord
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Forwards g_actorTable[stack[-1]-1] to InitActorExtraDataDefaults, storing its
+ * Forwards g_actorTable[stack[-1]-1] to InitActorCode1E, storing its
  * return into record->result.
  */
 void OpInitActorExtraDataDefaults(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorExtraDataDefaults(g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) InitActorCode1E(g_actorTable[argStack[-1] - 1]);
 }
 
 /**

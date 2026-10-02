@@ -12,7 +12,7 @@
  *
  * Shared "set up ctx's type/subtype fields and allocate its +0x74 extra
  * data buffer by code" dispatcher - ~31 real call sites project-wide,
- * spanning both real `Actor*` contexts (game/InitActorExtraDataDefaults.c,
+ * spanning both real `Actor*` contexts (game/InitActorCode1E.c,
  * game/InitActorCollisionShapeAndLevelExitCallback.c,
  * game/SpawnMeshParticleBurstActor.c, ...) and render-slot contexts
  * (game/ConfigureRenderSlotFromCtx.c, game/RenderSlotFlags.c,

@@ -269,6 +269,21 @@ extern const f32 lbl_8029DB9C;
 extern const f32 lbl_8029DBA8;
 extern const f32 lbl_8029DBF8;
 extern const f32 lbl_8029DC04;
+extern f32 lbl_8029BD18; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
+extern const f32 kActorExtraDataDefaultZero;
+extern const f32 kActorExtraDataDefaultTimeout;
+extern const f32 lbl_8029DB10; /* 1.0f: the launcher's rest */
+extern const f32 lbl_8029DB14; /* 1.4f */
+extern const f32 lbl_8029DB18; /* 2.0f */
+extern const f32 lbl_8029DB20; /* 100.0f */
+extern const f32 lbl_8029DB24; /* 20.0f */
+extern const f32 lbl_8029DB28; /* 0.733f: when the launcher lets go */
+extern const f32 lbl_8029DB2C; /* 3.86f */
+extern const f32 lbl_8029DB30; /* 1.2f */
+extern const f32 lbl_8029DB34; /* -45.0f */
+extern const f32 lbl_8029DB38; /* pi */
+extern const f32 lbl_8029DB3C; /* 180.0f */
+extern const f32 lbl_8029DB40; /* -0.785f */
 extern const f32 kGapEpsilon;
 extern const f32 lbl_8029DBF4; /* 4.0f: a gadget's grab range squared */
 extern const f32 lbl_8029DBFC; /* 40.0f */
