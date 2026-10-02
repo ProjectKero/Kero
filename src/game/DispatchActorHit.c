@@ -33,7 +33,7 @@
 #include "game/TickActorCode2A.h"
 #include "game/TickActorCode28.h"
 #include "game/TickActorCode3D.h"
-#include "game/sweep_data/TickActorCode2E.h"
+#include "game/TickActorCode2E.h"
 #include "game/TickActorCode2D.h"
 #include "game/TickActorCode33.h"
 #include "game/sweep_data/TickLandingBonusBalloon.h"

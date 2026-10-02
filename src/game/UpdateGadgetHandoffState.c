@@ -3,6 +3,14 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 #include "game/AlignedMtx44.h"
+#include "game/TickActorCode2E.h"
+#include "game/SpawnSfxEmitterActor.h"
+#include "game/SetActorExtraDataShortField0x28.h"
+#include "game/ReleaseActorPoolNode.h"
+#include "game/PlainMtx44.h"
+#include "game/PairedTimedEventLogs.h"
+#include "game/GameState.h"
+#include "game/AppendActorHistoryEntry.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/ActorStateContext.h"
@@ -20,6 +28,121 @@
 #include "game/StartActorEvent.h"
 #include "game/UpdateGadgetHandoffState.h"
 #include "game/Vec3NormalizeH.h"
+
+/**
+ * @note Address: 0x80076B50
+ * @note Size: 0x3F8
+ *
+ * Tick callback of a code 0x2E actor, a gadget that takes the level player's
+ * ball on to a second gadget (`next`) and then lets it go. The state byte picks
+ * the step. 1 runs event 1 on the dest actor and starts the handoff (state 2,
+ * UpdateGadgetHandoffState); 3 waits for the level player to be gone (state 8);
+ * 4 lowers flag 4 on the gadget's three parts and the next gadget's, starts a
+ * sound emitter (kept in `effect`) and goes to 5, the release
+ * (UpdateGadgetReleaseState); 6 counts to lbl_8029E264 seconds while the dest
+ * actor turns down, then runs event 4 (state 7); 7 waits for the player to be
+ * gone (state 8); 8 copies the paired event logs onto the two log actors,
+ * raises flag 4 on all six parts again, clears flag 2 and the byte at +0x26
+ * and goes back to state 0.
+ *
+ * NonMatching: its jump table is retail's (jumptable_8016CCF0, in sweep_data_8016C628), and in state 6 retail loads the timer and lbl_8029E264 in a different order.
+ */
+void TickActorCode2E(ActorTick *tick, Actor *actor) {
+    GadgetHandoffContext *ctx = actor->extraData;
+
+    switch (ctx->state) {
+    case 1:
+        if (ctx->dest->flags & 0x800000) {
+            StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 1);
+        }
+        ctx->timer = lbl_8029E25C;
+        ctx->state = 2;
+        break;
+    case 2:
+        UpdateGadgetHandoffState(tick, actor, ctx);
+        break;
+    case 3:
+        if (g_levelData->player == NULL) {
+            ctx->state = 8;
+        }
+        break;
+    case 4: {
+        GadgetHandoffContext *next;
+
+        ctx->timer = lbl_8029E25C;
+        ctx->state = 5;
+        ctx->dest->flags &= ~4;
+        ctx->partB->flags &= ~4;
+        ctx->partC->flags &= ~4;
+        next = ctx->next->extraData;
+        next->dest->flags &= ~4;
+        next->partB->flags &= ~4;
+        next->partC->flags &= ~4;
+        ctx->effect = SpawnSfxEmitterActor(0xD3, actor, lbl_8029E260);
+        break;
+    }
+    case 5:
+        UpdateGadgetReleaseState(tick, actor, ctx);
+        break;
+    case 6: {
+        PlainMtx44 turn;
+        Vec *basis;
+
+        ctx->timer = ctx->timer + tick->dt;
+        if (ctx->timer >= lbl_8029E264) {
+            if (ctx->dest->flags & 0x800000) {
+                StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 4);
+            }
+            ctx->state = 7;
+            break;
+        }
+        AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], lbl_8029E268 * (lbl_8029E264 - ctx->timer) * tick->dt);
+        RotateVectors(turn.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
+        basis = ctx->dest->rot;
+        NormalizeVec3(&basis[1]);
+        NormalizeVec3(&basis[2]);
+        CrossVec(&basis[1], &basis[2], &basis[0]);
+        NormalizeVec3(&basis[0]);
+        CrossVec(&basis[2], &basis[0], &basis[1]);
+        NormalizeVec3(&basis[1]);
+        break;
+    }
+    case 7:
+        if (g_levelData->player == NULL) {
+            ctx->timer = lbl_8029E25C;
+            ctx->state = 8;
+        }
+        break;
+    case 8: {
+        GadgetHandoffContext *next;
+        s32 i;
+        PairedTimedEventLogs *logs = &g_pairedTimedEventLogs;
+        PairedTimedEventLog *log = &logs->log0;
+
+        fn_8002F588(ctx->logA);
+        fn_8002F588(ctx->logB);
+        for (i = 0; i < logs->counts[0]; i++) {
+            AppendActorHistoryEntry(ctx->logA, log->idsA[0]->param2, 0, log->times[0]);
+            AppendActorHistoryEntry(ctx->logB, log->idsB[0]->param2, 0, log->times[0]);
+            log = (PairedTimedEventLog *) ((u8 *) log + 4);
+        }
+        SetActorExtraDataShortField0x28(ctx->logA, -1);
+        SetActorExtraDataShortField0x28(ctx->logB, -1);
+        ctx->dest->flags |= 4;
+        ctx->partB->flags |= 4;
+        ctx->partC->flags |= 4;
+        next = ctx->next->extraData;
+        next->dest->flags |= 4;
+        next->partB->flags |= 4;
+        next->partC->flags |= 4;
+        ctx->flags &= ~2;
+        ctx->unk26 = 0;
+        ctx->timer = lbl_8029E25C;
+        ctx->state = 0;
+        break;
+    }
+    }
+}
 
 /**
  * @note Address: 0x80076F48

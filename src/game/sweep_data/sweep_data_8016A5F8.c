@@ -134,7 +134,7 @@
 #include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
 #include "game/RunGashaponFrames.h"
-#include "game/sweep_data/TickActorCode2E.h"
+#include "game/TickActorCode2E.h"
 #include "game/TickActorCode28.h"
 #include "game/sweep_data/TickLandingBonusBalloon.h"
 #include "game/JpTitlePhases.h"
