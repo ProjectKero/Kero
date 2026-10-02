@@ -835,6 +835,7 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(Matching, "game/SpawnActorCopy.c"),
             Object(NonMatching, "game/DecalDraws.c"),  # DecalDraws: fused from DrawOctreeDecal.c, DrawChampionTrailMarkerDecal.c (address-contiguous 0x8004E2DC-0x8004EA90). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/HitActorCode16.c"),
             Object(NonMatching, "game/HitActorCode11.c"),
             Object(Matching, "game/BindTextureFromNestedActorExtraDataField0x32.c"),
             Object(Matching, "game/LinkActorPair.c"),
