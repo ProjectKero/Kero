@@ -35,7 +35,7 @@
  * the player to be gone. While `held` is set the player is kept in pose 7.
  * Returns 0.
  *
- * NonMatching: first cut.
+ * NonMatching: retail reloads the player's extra data after the proximity test (ours reuses the earlier load) and numbers its saved registers differently.
  */
 s32 TickActorCode09(ActorTick *tick, Actor *actor) {
     ActorCode9ExtraData *extra = actor->extraData;
