@@ -50,7 +50,6 @@
 #include "game/PsVec.h"
 #include "game/GetReflectionAngle.h"
 
-extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78, same table game/DispatchAttractModeAimReaction.c already established */
 extern const f32 lbl_8029C940; /* 0.98f - CONFIRMED real "powered-up" power threshold (normal costume) */
 extern const f32 lbl_8029C944; /* 0.95f - CONFIRMED real "powered-up" power threshold (ctx->29C == 8 costume variant) */
 extern const f32 lbl_8029C954; /* 7650.0f */
@@ -67,7 +66,7 @@ extern const f32 lbl_8029C97C; /* 5.0f */
 /**
  * @note Address: 0x8000A10C
  * @note Size: 0xA00
- * @note Match: 92.46% (fuzzy)
+ * @note Match: 92.62% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 3 - Champion mode's real "SWING" phase,
  * called through the same `LevelSubStateFn` shape as every sibling slot in
@@ -250,7 +249,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
 
         {
             s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
-            SetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
+            SetActorExtraDataFields0x114And0x7E(child1, row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 100.0f);
         M2C_FIELD(ctx, s32 *, 4) &= 0xFFFFFFE3;

@@ -43,7 +43,6 @@
 extern f32 lbl_8029C150; /* running per-substate timer, reset to 0.0f on every substate entry */
 extern u8 lbl_8029C155;  /* rotating sub-index (0-3) selecting the case 4/10/11/12/13/18 angle/kind variant */
 extern const f32 lbl_8029E8F0; /* D-pad tilt-blend scale constant, sibling of SetupAimTurnState's own lbl_8029E9EC */
-extern const f32 lbl_8029E900;
 extern const f32 lbl_8029E94C;
 extern const f32 lbl_8029E950;
 extern const f32 lbl_8029E954;

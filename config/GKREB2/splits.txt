@@ -1227,7 +1227,7 @@ game/GetResultsValue.c:
 	.data       start:0x8016C608 end:0x8016C628
 
 game/sweep_data/sweep_data_8016C628.c:
-	.data       start:0x8016C628 end:0x8016EFF0
+	.data       start:0x8016C628 end:0x8016E510
 
 game/AssignResultsPlaceScaleRecords.c:
 	.text       start:0x8006FC38 end:0x8006FEE4
@@ -1597,8 +1597,19 @@ game/ApplyStrokePlayAimInput.c:
 game/AdvanceStrokePlayTurn.c:
 	.text       start:0x80091080 end:0x80091460
 
+game/DispatchStrokePlayAimReaction.c:
+	.text       start:0x80091460 end:0x80091E3C
+	.data       start:0x8016E510 end:0x8016E58C
+
 game/UpdateStrokePlayPowerPhase.c:
 	.text       start:0x80091E3C end:0x80092000
+	.data       start:0x8016E58C end:0x8016E5E4
+
+game/sweep_data/sweep_data_8016E5E4.c:
+	.data       start:0x8016E5E4 end:0x8016E728
+
+game/sweep_data/sweep_data_8016E728.c:
+	.data       start:0x8016E728 end:0x8016EFF0
 
 game/fn_80092000.c:
 	.text       start:0x80092000 end:0x80092EF0

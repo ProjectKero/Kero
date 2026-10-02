@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void SetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s8 field0x7E);
+void SetActorExtraDataFields0x114And0x7E(void *actor, s16 field0x114, s16 field0x7E);
 
 #endif

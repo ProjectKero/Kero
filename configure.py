@@ -963,6 +963,7 @@ config.libs = [
             Object(Matching, "game/PickStrokePlayKinds.c"),
             Object(NonMatching, "game/ApplyStrokePlayAimInput.c"),
             Object(NonMatching, "game/AdvanceStrokePlayTurn.c"),
+            Object(Matching, "game/DispatchStrokePlayAimReaction.c"),
             Object(NonMatching, "game/UpdateStrokePlayPowerPhase.c"),
             Object(NonMatching, "game/fn_80092000.c"),  # fn_80092000 (0x80092000-0x80092EF0, size 0xEF0): lbl_8016E4BC[1] - StrokePlay's per-"kind" claim/aim/resolve dispatch entry, structural sibling of Attract Mode's own fn_800966BC (lbl_8016E77C[1]). First-time decompile via ground-truth disasm (build/GKREB2/asm/auto_01_800901FC_text.s), including hand-transcribed paired-single asm blocks for ComputeDistance3D deltas and the D-pad tilt-blend ps_madds0 math m2c can't decode. NonMatching first pass - ctx/player/rec struct shapes kept as raw offset casts like its sibling, not chased to byte parity given size - see file's own comment.
             Object(Matching, "game/AutoAdvanceStrokePlayThrowResult.c"),
@@ -1370,6 +1371,8 @@ config.libs = [
             Object(NonMatching, "game/FindBestTimePlayer.c"),
             Object(Matching, "game/GetResultsValue.c"),
             Object(Matching, "game/sweep_data/sweep_data_8016C628.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(NonMatching, "game/sweep_data/sweep_data_8016E5E4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8016E728.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/AssignResultsPlaceScaleRecords.c"),  # AssignResultsPlaceScaleRecords (0x8006FC38, size 0x2AC): ranks the players by time and gives each banner record its place type and anchor. First decompile.
             Object(Matching, "game/SetResultsMessageText.c"),
             Object(Matching, "game/ShiftAndStoreHistoryByte.c"),

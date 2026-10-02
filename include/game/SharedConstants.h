@@ -215,6 +215,23 @@ extern const f32 lbl_8029E8A0;
 extern const f32 lbl_8029E8A4;
 extern const f32 lbl_8029E8AC;
 extern const f32 lbl_8029E8B0;
+extern const f32 lbl_8029E898;
+extern const f32 lbl_8029E8DC; /* 0.125f: pi/8 per second of turn */
+extern const f32 lbl_8029E8F8;
+extern const f32 lbl_8029E8FC;
+extern const f32 lbl_8029E900;
+extern const f32 lbl_8029E908;
+extern const f32 lbl_8029E90C;
+extern const f32 lbl_8029E910;
+extern const f32 lbl_8029E914;
+extern const f32 lbl_8029E918;
+extern const f32 lbl_8029E91C;
+extern const f32 lbl_8029E920;
+extern const f32 lbl_8029E924;
+extern const f32 lbl_8029E928;
+extern const f32 lbl_8029E92C;
+extern const f32 lbl_8029E930;
+extern const f32 lbl_8029E934; /* "state 6" countdown cap, matches game/LevelStateUpdate.c's own lbl_8029C90C */
 extern const f32 lbl_8029E8D0;
 extern const f32 lbl_8029E8D4;
 extern const f32 lbl_8029EB38;

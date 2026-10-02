@@ -26,7 +26,6 @@
 /* stroke play's own copies of the aim constants */
 extern const f32 lbl_8029E8C8; /* -85 degrees: lowest pitch */
 extern const f32 lbl_8029E8D8; /* pi */
-extern const f32 lbl_8029E8DC; /* 0.125f: pi/8 per second of turn */
 extern const f32 lbl_8029E8E0; /* 4 degrees per second of pitch */
 extern const f32 lbl_8029E8E4; /* -10 degrees: highest pitch */
 extern const f32 lbl_8029E8E8; /* 0.2f: curve per second */

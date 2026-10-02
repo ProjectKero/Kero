@@ -46,7 +46,7 @@
 #include "game/UpdateStrokePlayCameraPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"
-#include "game/sweep_data/fn_80091460.h"
+#include "game/DispatchStrokePlayAimReaction.h"
 #include "game/UpdateStrokePlayPowerPhase.h"
 #include "game/sweep_data/fn_80092EF0.h"
 #include "game/AutoAdvanceStrokePlayThrowResult.h"

@@ -8,4 +8,7 @@
  * to SetActorExtraDataFields0x114And0x7E. */
 extern s16 lbl_801693F4[20][8];
 
+/* Sound event ids, halfword-indexed by the thrown actor's extraData field 0x78. */
+extern u16 lbl_801647A4[];
+
 #endif

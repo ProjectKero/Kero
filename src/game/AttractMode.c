@@ -839,12 +839,11 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
 #endif
 
 
-extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by anim->0x74->0x78 */
 
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 91.46% (fuzzy)
+ * @note Match: 91.63% (fuzzy)
  *
  * `lbl_8016E77C[3]` - Attract Mode's own dispatch-table slot 3, called as
  * `(ctx, pad, dt)` like every sibling entry (`pad` unused, matching
@@ -1027,7 +1026,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
 
         {
             s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
-            SetActorExtraDataFields0x114And0x7E(child1, row[kind], (s8) row[kind + 1]);
+            SetActorExtraDataFields0x114And0x7E(child1, row[kind], row[kind + 1]);
         }
         PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 20.0f);
         M2C_FIELD(arg0, s32 *, 4) &= 0xFFFFFFE3;
