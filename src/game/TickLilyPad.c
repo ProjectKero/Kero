@@ -95,6 +95,8 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
                 state->spinAngle = kFadeZero;
                 player->pos.x = dx * state->orbitRadius + actor->pos.x;
                 player->pos.z = dz * state->orbitRadius + actor->pos.z;
+                /* The frog is turned a quarter turn from the direction to the pad: its
+                 * first basis row becomes the tangent of the orbit. */
                 player->rot[0].x = dz;
                 player->rot[0].y = kFadeZero;
                 player->rot[0].z = -dx;
