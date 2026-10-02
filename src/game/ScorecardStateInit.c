@@ -31,7 +31,7 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 80.74% (fuzzy)
+ * @note Match: 81.72% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
  * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
@@ -318,40 +318,40 @@ void InitScorecardState(void) {
     for (i = 0; i < 3; i++) {
         f32 *panel = (f32 *) &ctx->sprites[i * 3];
 
-        panel[1] = zeroFloat;  panel[0] = zeroFloat;
-        panel[5] = zeroFloat;  panel[4] = zeroFloat;
-        panel[9] = zeroFloat;  panel[8] = zeroFloat;
-        panel[7] = lbl_8029E210;  panel[3] = lbl_8029E210;
+        panel[0] = panel[1] = zeroFloat;
+        panel[4] = panel[5] = zeroFloat;
+        panel[8] = panel[9] = zeroFloat;
+        panel[3] = panel[7] = lbl_8029E210;
         panel[0xB] = lbl_8029E238;
-        panel[0xA] = zeroFloat; panel[6] = zeroFloat; panel[2] = zeroFloat;
+        panel[2] = panel[6] = panel[0xA] = zeroFloat;
 
-        panel[0xD] = zeroFloat; panel[0xC] = zeroFloat;
-        panel[0x11] = zeroFloat; panel[0x10] = zeroFloat;
-        panel[0x15] = zeroFloat; panel[0x14] = zeroFloat;
-        panel[0x13] = lbl_8029E210; panel[0xF] = lbl_8029E210;
+        panel[0xC] = panel[0xD] = zeroFloat;
+        panel[0x10] = panel[0x11] = zeroFloat;
+        panel[0x14] = panel[0x15] = zeroFloat;
+        panel[0xF] = panel[0x13] = lbl_8029E210;
         panel[0x17] = lbl_8029E238;
-        panel[0x16] = zeroFloat; panel[0x12] = zeroFloat; panel[0xE] = zeroFloat;
+        panel[0xE] = panel[0x12] = panel[0x16] = zeroFloat;
 
-        panel[0x19] = zeroFloat; panel[0x18] = zeroFloat;
-        panel[0x1D] = zeroFloat; panel[0x1C] = zeroFloat;
-        panel[0x21] = zeroFloat; panel[0x20] = zeroFloat;
-        panel[0x1F] = lbl_8029E210; panel[0x1B] = lbl_8029E210;
+        panel[0x18] = panel[0x19] = zeroFloat;
+        panel[0x1C] = panel[0x1D] = zeroFloat;
+        panel[0x20] = panel[0x21] = zeroFloat;
+        panel[0x1B] = panel[0x1F] = lbl_8029E210;
         panel[0x23] = lbl_8029E238;
-        panel[0x22] = zeroFloat; panel[0x1E] = zeroFloat; panel[0x1A] = zeroFloat;
+        panel[0x1A] = panel[0x1E] = panel[0x22] = zeroFloat;
     }
 
-    ctx->sprites[4].x.value = lbl_8029E23C; ctx->sprites[4].x.target = lbl_8029E23C;
-    ctx->sprites[4].y.value = lbl_8029E240; ctx->sprites[4].y.target = lbl_8029E240;
-    ctx->sprites[4].size.value = lbl_8029E244; ctx->sprites[4].size.target = lbl_8029E244;
-    ctx->sprites[5].x.value = lbl_8029E248; ctx->sprites[5].x.target = lbl_8029E248;
-    ctx->sprites[5].y.value = lbl_8029E240; ctx->sprites[5].y.target = lbl_8029E240;
-    ctx->sprites[6].x.value = zeroFloat; ctx->sprites[6].x.target = zeroFloat;
-    ctx->sprites[6].y.value = lbl_8029E240; ctx->sprites[6].y.target = lbl_8029E240;
-    ctx->sprites[7].x.value = lbl_8029E220; ctx->sprites[7].x.target = lbl_8029E220;
-    ctx->sprites[7].y.value = lbl_8029E230; ctx->sprites[7].y.target = lbl_8029E230;
-    ctx->sprites[8].x.value = lbl_8029E23C; ctx->sprites[8].x.target = lbl_8029E23C;
-    ctx->sprites[8].y.value = lbl_8029E24C; ctx->sprites[8].y.target = lbl_8029E24C;
-    ctx->sprites[8].size.value = zeroFloat; ctx->sprites[8].size.target = zeroFloat;
+    ctx->sprites[4].x.target = ctx->sprites[4].x.value = lbl_8029E23C;
+    ctx->sprites[4].y.target = ctx->sprites[4].y.value = lbl_8029E240;
+    ctx->sprites[4].size.target = ctx->sprites[4].size.value = lbl_8029E244;
+    ctx->sprites[5].x.target = ctx->sprites[5].x.value = lbl_8029E248;
+    ctx->sprites[5].y.target = ctx->sprites[5].y.value = lbl_8029E240;
+    ctx->sprites[6].x.target = ctx->sprites[6].x.value = zeroFloat;
+    ctx->sprites[6].y.target = ctx->sprites[6].y.value = lbl_8029E240;
+    ctx->sprites[7].x.target = ctx->sprites[7].x.value = lbl_8029E220;
+    ctx->sprites[7].y.target = ctx->sprites[7].y.value = lbl_8029E230;
+    ctx->sprites[8].x.target = ctx->sprites[8].x.value = lbl_8029E23C;
+    ctx->sprites[8].y.target = ctx->sprites[8].y.value = lbl_8029E24C;
+    ctx->sprites[8].size.target = ctx->sprites[8].size.value = zeroFloat;
 
     {
         void *viewport = ((Scene *) scene)->activeView;
