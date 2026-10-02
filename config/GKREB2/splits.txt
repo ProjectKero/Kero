@@ -1336,6 +1336,9 @@ game/ResultsStateCluster.c:
 game/Gashapon.c:
 	.text       start:0x80071B94 end:0x80073530
 
+game/ActorCode29.c:
+	.text       start:0x80073530 end:0x80073AFC
+
 game/fn_80073AFC.c:
 	.text       start:0x80073AFC end:0x80073D8C
 
@@ -1345,7 +1348,7 @@ game/UpdateProximityGadgetState.c:
 game/RingBufferEntryHelpers.c:
 	.text       start:0x80074144 end:0x80074248
 
-game/InitActorCode2A.c:
+game/InitActorCode29.c:
 	.text       start:0x80074248 end:0x800742EC
 
 game/ActorCode2A.c:

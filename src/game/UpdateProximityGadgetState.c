@@ -25,7 +25,7 @@
  * for the level player. When the player is standing (pose 6), not in state
  * 0x80, no round is ending (level flags 0x820) and within
  * g_proximityTierRadii[0] of the gadget on the ground, it is caught: held by
- * SetActorStateAndForward, its position noted, the visual actor turned to face
+ * SetActorStateAndForward, its position noted, the owner actor turned to face
  * `lookAt` and put just past the player (by lbl_8029E100 along the way it faces,
  * raised by lbl_8029E104), the tier worked out (the last of the three radii the player is
  * still inside, 0 if it is only inside the first) and its value taken from `tierValues`, the
@@ -44,8 +44,8 @@ s32 UpdateProximityGadgetState(ActorTick *tick, void *unused, ProximityGadgetCon
         RenderSlotExtraData *playerExtra = player->extraData;
 
         if (!(playerExtra->flags & 0x80) && playerExtra->pose == 6) {
-            f32 dx = ctx->x - player->pos.x;
-            f32 dz = ctx->z - player->pos.z;
+            f32 dx = ctx->home.x - player->pos.x;
+            f32 dz = ctx->home.z - player->pos.z;
 
             if (dz * dz + dx * dx <= g_proximityTierRadii[0] * g_proximityTierRadii[0]) {
                 Actor *visual;
@@ -57,34 +57,34 @@ s32 UpdateProximityGadgetState(ActorTick *tick, void *unused, ProximityGadgetCon
                 ctx->caughtPos2 = ctx->caughtPos;
                 SubVecXZ(&dir, &ctx->lookAt, &player->pos);
                 NormalizeVec3(&dir);
-                ctx->visual->rot[2] = dir;
-                ctx->visual->rot[1] = g_unitAxes[1];
-                CrossVec(&ctx->visual->rot[1], &ctx->visual->rot[2], &ctx->visual->rot[0]);
-                NormalizeVec3(&ctx->visual->rot[0]);
+                ctx->owner->rot[2] = dir;
+                ctx->owner->rot[1] = g_unitAxes[1];
+                CrossVec(&ctx->owner->rot[1], &ctx->owner->rot[2], &ctx->owner->rot[0]);
+                NormalizeVec3(&ctx->owner->rot[0]);
                 dir.x = -dir.x;
                 dir.y = -dir.y;
                 dir.z = -dir.z;
-                ScaleAddVec(&ctx->visual->pos, &dir, lbl_8029E100, &player->pos);
-                ctx->visual->pos.y = ctx->visual->pos.y + lbl_8029E104;
+                ScaleAddVec(&ctx->owner->pos, &dir, lbl_8029E100, &player->pos);
+                ctx->owner->pos.y = ctx->owner->pos.y + lbl_8029E104;
                 ctx->tier = 0;
                 for (i = 0; i < 3; i++) {
-                    dx = ctx->x - player->pos.x;
-                    dz = ctx->z - player->pos.z;
+                    dx = ctx->home.x - player->pos.x;
+                    dz = ctx->home.z - player->pos.z;
                     if (!(dz * dz + dx * dx < g_proximityTierRadii[i] * g_proximityTierRadii[i])) {
                         break;
                     }
                     ctx->tier = i;
                 }
                 ctx->tierValue = ctx->tierValues[ctx->tier];
-                SwitchAnimChannel(ctx->visual, 1);
-                ((RenderSlotExtraData *) ctx->visual->extraData)->flags |= 0x40000000;
+                SwitchAnimChannel(ctx->owner, 1);
+                ((RenderSlotExtraData *) ctx->owner->extraData)->flags |= 0x40000000;
                 ctx->flags &= ~2;
                 ctx->state = 1;
-                visual = ctx->visual;
+                visual = ctx->owner;
                 if (visual->flags & 0x800000) {
                     StartActorEvent(g_scene->eventRecords, visual->unk18, visual, 1);
                 }
-                PlaySfxAtPositionB(0xEC, &ctx->visual->pos, lbl_8029E0EC);
+                PlaySfxAtPositionB(0xEC, &ctx->owner->pos, lbl_8029E0EC);
                 return 1;
             }
         }
@@ -94,7 +94,7 @@ s32 UpdateProximityGadgetState(ActorTick *tick, void *unused, ProximityGadgetCon
     if (timer != lbl_8029E0E0) {
         if (ctx->soundTimer >= lbl_8029E108) {
             if (MTRandomSmall() & 1) {
-                PlaySfxAtPositionB(0xED, &ctx->visual->pos, lbl_8029E10C);
+                PlaySfxAtPositionB(0xED, &ctx->owner->pos, lbl_8029E10C);
             }
             ctx->soundTimer = lbl_8029E0E0;
         }

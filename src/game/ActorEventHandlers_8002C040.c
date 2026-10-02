@@ -249,7 +249,7 @@ typedef struct {
 #include "game/StoreIndexedRingEntryAndField.h"
 #include "game/fn_80074188.h"
 #include "game/fn_800741E8.h"
-#include "game/InitActorCode2A.h"
+#include "game/InitActorCode29.h"
 #include "game/AppendToFieldArray.h"
 #include "game/Atan2Poly.h"
 #include "game/MotionTrailBuffer.h"
@@ -3420,7 +3420,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
  * @note Match: 68.91% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1]+0x38
- * to InitActorCode2A, storing its return into record->result.
+ * to InitActorCode29, storing its return into record->result.
  *
  * NOT byte-matched (19 words, all register-allocation/scheduling) -
  * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpInitSwitch.c.
@@ -3428,7 +3428,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
 void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) InitActorCode2A(g_actorTable[argStack[-2] - 1], &g_actorTable[argStack[-1] - 1]->pos);
+    record->result = (s32) InitActorCode29(g_actorTable[argStack[-2] - 1], &g_actorTable[argStack[-1] - 1]->pos);
 }
 
 /**
