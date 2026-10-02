@@ -2355,23 +2355,9 @@ game/UpdateAmbientSoundChannelAndMusicStream.c:
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
-game/SpawnPositionedSfxActor.c:
-	.text       start:0x800CBDD4 end:0x800CBF34
-
-game/SpawnSfxActor.c:
-	.text       start:0x800CBF34 end:0x800CC04C
-
-game/SpawnPositionedSfxEmitterActor.c:
-	.text       start:0x800CC04C end:0x800CC190
-
-game/SpawnSfxEmitterActor.c:
-	.text       start:0x800CC190 end:0x800CC28C
-
-game/InvokeMarkerCallbackA.c:
-	.text       start:0x800CC28C end:0x800CC2D4
-
-game/TickPositionedSoundEmitter.c:
-	.text       start:0x800CC2D4 end:0x800CC418
+game/SfxEmitters.c:
+	.text       start:0x800CBDD4 end:0x800CC418
+	.sdata2     start:0x8029F140 end:0x8029F150
 
 game/sweep/sweep_800CC44C.c:
 	.text       start:0x800CC418 end:0x800CC500

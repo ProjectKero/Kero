@@ -1085,11 +1085,7 @@ config.libs = [
             Object(Matching, "game/LoadAndPlayAmbientTrackFromDvd.c"),
             Object(Matching, "game/StopAmbientTrack.c"),
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
-            Object(Matching, "game/SpawnPositionedSfxActor.c"),
-            Object(Matching, "game/SpawnSfxActor.c"),
-            Object(Matching, "game/SpawnPositionedSfxEmitterActor.c"),
-            Object(Matching, "game/SpawnSfxEmitterActor.c"),
-            Object(Matching, "game/InvokeMarkerCallbackA.c"),
+            Object(NonMatching, "game/SfxEmitters.c"),  # SfxEmitters: fused from SpawnPositionedSfxActor.c, SpawnSfxActor.c, SpawnPositionedSfxEmitterActor.c, SpawnSfxEmitterActor.c, InvokeMarkerCallbackA.c, TickPositionedSoundEmitter.c (address-contiguous 0x800CBDD4-0x800CC418). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
             Object(Matching, "game/InvokeMarkerCallbackD.c"),
             Object(NonMatching, "game/InvokeMarkerCallbackE.c"),  # same reason as InvokeMarkerCallbackD.c above.
@@ -1777,7 +1773,6 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/TickPositionedSoundEmitter.c"),
             Object(Matching, "game/sweep/sweep_800CC44C.c"),
         ],
     },
