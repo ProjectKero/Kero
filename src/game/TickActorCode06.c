@@ -89,8 +89,10 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * fn_80134C74. 3 of the proximity checks use a real 3-iteration
  * Newton-Raphson-refined inverse-sqrt (RefineSqrt3 above) to test the
  * planar distance against a radius curve. Sub-states 0/3/6/7/10/14
- * delegate to sibling not-yet-decompiled handlers (TickActorCode06TryGrab/
- * TickActorCode06TryGrabPlayerState6/TickActorCode06TryPull) in the same original translation unit.
+ * delegate to the handlers below it (TickActorCode06TryGrab,
+ * TickActorCode06TryGrabPlayerState6, TickActorCode06TryPull). The user
+ * thinks code 6 is the ice stage's tornado gimmick (it picks the player up
+ * and carries it); not confirmed yet.
  *
  * ResetWalkerForLaunch/AppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/fn_80134C74/
  * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
