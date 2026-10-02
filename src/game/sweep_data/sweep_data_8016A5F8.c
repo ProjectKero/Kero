@@ -385,7 +385,7 @@ extern void fn_8006FFB4(void);
 #include "game/GetResultsValue.h" /* real signature - only ever address-taken here for dispatch-table storage */
 #include "game/sweep_data/sweep_data_8016A5F8.h"
 extern void UpdateVsSetupWizard(void);
-extern void fn_80092000(void);
+extern void SetupStrokePlayAimTurnState(void);
 extern void SetupBallisticPowerTurnState(void);
 extern void SetupAimTurnState(void);
 extern void UpdateAttractModePowerPhase(void);

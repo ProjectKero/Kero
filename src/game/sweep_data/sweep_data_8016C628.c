@@ -238,7 +238,7 @@ extern char kTheFrolfCupBcTaglineJp[];
 extern char kTheFrolfCupBcDescJp[];
 #include "game/sweep_data/sweep_data_8016A5F8.h"
 extern void UpdateVsSetupWizard(void);
-extern void fn_80092000(void);
+extern void SetupStrokePlayAimTurnState(void);
 extern void SetupBallisticPowerTurnState(void);
 extern void SetupAimTurnState(void);
 extern void UpdateAttractModePowerPhase(void);
@@ -1255,7 +1255,7 @@ struct {
     void* p10;
 } lbl_8016E4BC = {
     (void*)((u8*)SetupStrokePlayTurnState),
-    (void*)((u8*)fn_80092000),
+    (void*)((u8*)SetupStrokePlayAimTurnState),
     (void*)((u8*)UpdateStrokePlayPowerPhase),
     (void*)((u8*)DispatchStrokePlayAimReaction),
     (void*)((u8*)AdvanceStrokePlayTurn),

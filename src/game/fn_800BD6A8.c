@@ -25,7 +25,7 @@
  * +0x328/+0x32c/+0x330, and copies `pos`'s own +0x54 position Vec
  * into `ctx`'s own +0x31c (a struct copy: two loads, then two stores). Real caller
  * confirmed (game/SetupAimTurnState.c, game/UpdateChampionAimPhase.c,
- * game/fn_80092000.c). Hand-transcribed directly from disasm (real
+ * game/SetupStrokePlayAimTurnState.c). Hand-transcribed directly from disasm (real
  * Gekko paired-single SIMD with a deliberate stack-overwrite trick -
  * the 2nd word of a paired store is immediately overwritten by a
  * separate scalar store), not derived - real struct/field names

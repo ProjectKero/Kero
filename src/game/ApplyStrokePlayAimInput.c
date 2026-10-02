@@ -35,7 +35,7 @@ extern const f32 lbl_8029E8EC; /* 1.5f: curve limit during event 5 */
  * @note Address: 0x800907C0
  * @note Size: 0x8C0
  *
- * Stroke play's per-frame aim input, called by fn_80092000 with the
+ * Stroke play's per-frame aim input, called by SetupStrokePlayAimTurnState with the
  * player's pad (or a scripted pad record) and the scene view. The active
  * player's control scheme picks the input: the stick (scheme 0: main stick,
  * or the D-pad bits when bit 0x40 is held; scheme 1: C-stick, or its bits

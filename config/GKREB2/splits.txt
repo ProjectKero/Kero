@@ -1593,7 +1593,7 @@ game/sweep_data/sweep_data_8016E5E4.c:
 game/sweep_data/sweep_data_8016E728.c:
 	.data       start:0x8016E728 end:0x8016EFF0
 
-game/fn_80092000.c:
+game/SetupStrokePlayAimTurnState.c:
 	.text       start:0x80092000 end:0x80092EF0
 
 game/SetupStrokePlayTurnState.c:

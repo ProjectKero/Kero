@@ -1,4 +1,4 @@
-/* The jump tables of 0x8016E5E4-0x8016E728 (fn_80092000, SetupStrokePlayTurnState), split out of sweep_data_8016C628.c
+/* The jump tables of 0x8016E5E4-0x8016E728 (SetupStrokePlayAimTurnState, SetupStrokePlayTurnState), split out of sweep_data_8016C628.c
    when the stroke play aim reaction and power phase jump tables
    (0x8016E510-0x8016E5E4) moved into their functions. Same mechanical
    claim as that file: bytes verbatim from the retail DOL, pointers
@@ -7,7 +7,7 @@
 #include <dolphin/types.h>
 #include "game/SetupStrokePlayTurnState.h"
 
-extern void fn_80092000(void);
+extern void SetupStrokePlayAimTurnState(void);
 
 #pragma force_active on
 
@@ -29,22 +29,22 @@ struct {
     void* p15;
     void* p16;
 } jumptable_8016E5E4 = {
-    (void*)((u8*)fn_80092000 + 0x308),
-    (void*)((u8*)fn_80092000 + 0x384),
-    (void*)((u8*)fn_80092000 + 0x4B0),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x4E4),
-    (void*)((u8*)fn_80092000 + 0x530),
-    (void*)((u8*)fn_80092000 + 0x57C),
-    (void*)((u8*)fn_80092000 + 0x614),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x65C),
-    (void*)((u8*)fn_80092000 + 0x5C8)
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x308),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x384),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x4B0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x4E4),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x530),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x57C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x614),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x65C),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x5C8)
 };
 
 struct {
@@ -71,28 +71,28 @@ struct {
     void* p21;
     void* p22;
 } jumptable_8016E624 = {
-    (void*)((u8*)fn_80092000 + 0x260),
-    (void*)((u8*)fn_80092000 + 0x294),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x294),
-    (void*)((u8*)fn_80092000 + 0x294),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2C0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x2D0),
-    (void*)((u8*)fn_80092000 + 0x2E0),
-    (void*)((u8*)fn_80092000 + 0x294),
-    (void*)((u8*)fn_80092000 + 0x294),
-    (void*)((u8*)fn_80092000 + 0x294)
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x260),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x294),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x294),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x294),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2C0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2D0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x2E0),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x294),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x294),
+    (void*)((u8*)SetupStrokePlayAimTurnState + 0x294)
 };
 
 struct {

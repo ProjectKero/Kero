@@ -22,7 +22,7 @@ extern const f32 kNegativeTenDegreesInRadians;
  * project-wide (`find_bl_callers` against build/orig_main.dol):
  * 0x8000884C (UpdateChampionResultsTransitionPhase.c), 0x8000B028
  * (UpdateChampionAimPhase.c), 0x8008FF90 (UpdateStrokePlayTransitionPhase, not yet
- * decompiled), 0x80092368/0x80092990 (fn_80092000.c, both call sites),
+ * decompiled), 0x80092368/0x80092990 (SetupStrokePlayAimTurnState.c, both call sites),
  * 0x80094CD4 (UpdateAttractModeTransitionPhase), 0x800969B8
  * (SetupAimTurnState.c).
  *

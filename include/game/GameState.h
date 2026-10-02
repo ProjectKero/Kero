@@ -1086,11 +1086,11 @@ typedef struct PlayerRecord {
     /* Per-player input-mapping variant, CONFIRMED via 5 independent
      * already-decompiled call sites across 3 files (all read this exact
      * `player+0x98` byte, never the +0x14 "rec" sub-base):
-     *  - game/fn_80092000.c's own case-4 throw-angle-descriptor switch:
+     *  - game/SetupStrokePlayAimTurnState.c's own case-4 throw-angle-descriptor switch:
      *    `== 1` picks one D-pad-key-to-buf-byte mapping, else another
      *    (both keyed by the separate `lbl_8029C155` cursor) - see that
      *    function's own top comment ("kind" tag).
-     *  - game/fn_80092000.c's shared pad-mask tail: `== 2` remaps 2 raw
+     *  - game/SetupStrokePlayAimTurnState.c's shared pad-mask tail: `== 2` remaps 2 raw
      *    trigger bits (0x40/0x20) into the synthesized confirm/cancel
      *    mask bits (0x100/0x200) this whole aim/turn subsystem shares;
      *    separately, `== 1` selects `pad->prevStickX/Y` as the tilt

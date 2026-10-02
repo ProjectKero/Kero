@@ -95,7 +95,7 @@ extern const f32 lbl_8029C980;
  *
  * After the mask dispatch: reads the active player's own raw D-pad
  * tilt bytes (control-scheme 1 uses `pad->prevStickX/Y`, else
- * `pad->prevSubstickX/Y` - same convention as game/fn_80092000.c's own
+ * `pad->prevSubstickX/Y` - same convention as game/SetupStrokePlayAimTurnState.c's own
  * `dx`/`dy` selection), releases the reticle back to the "drag" marker
  * if the hover marker was tilted, then either updates a rotation angle
  * (`marker->2F0 == 3`, same `marker->374` clamp idiom as every sibling
@@ -108,7 +108,7 @@ extern const f32 lbl_8029C980;
  * from that reference point stays under a threshold (`lbl_8029C948`);
  * with no reference point, the new position always commits. This
  * distance gate (clamping the steered position against the real
- * target) is genuinely different from game/fn_80092000.c's own
+ * target) is genuinely different from game/SetupStrokePlayAimTurnState.c's own
  * analogous tail block (which adds the reference point INTO the
  * accumulator rather than gating a separately-computed current-
  * position candidate against it) - not reconciled with that file,
