@@ -7,7 +7,7 @@
 #include "game/ScorecardContext.h"
 #include "game/ScorecardRects.h"
 #include "game/SetTevPresetA.h"
-#include "game/fn_80075208.h"
+#include "game/DrawScorecardHeadToHead.h"
 
 extern const f32 lbl_8029E14C;
 extern const f32 lbl_8029E150;
@@ -46,7 +46,7 @@ extern const f32 lbl_8029E1D4;
  * NonMatching: retail keeps the address of the quad table in a saved register
  * for every quad; this compile rebuilds it for the first.
  */
-void fn_80075208(ScorecardContext *ctx) {
+void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     TexturedRect *rects = lbl_8016C9B0;
     ShapeRecord *shape;
     f32 offset;

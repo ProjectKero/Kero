@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void fn_8007D2A0(Actor *source, Actor *dest, f32 lift);
+void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift);
 
 #endif

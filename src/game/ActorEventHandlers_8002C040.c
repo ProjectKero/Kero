@@ -41,12 +41,12 @@
 #include "game/fn_8008E9C0.h"
 #include "game/fn_8008EA04.h"
 #include "game/fn_8008EA6C.h"
-#include "game/fn_8008F338.h"
+#include "game/AppendPositionHistory.h"
 #include "game/fn_8008F370.h"
 #include "game/fn_80099744.h"
 #include "game/fn_8009987C.h"
 #include "game/fn_800ABE98.h"
-#include "game/fn_800ABF1C.h"
+#include "game/StartSceneView.h"
 #include "game/fn_800BCBF8.h"
 #include "game/Scene.h"
 #include "game/OpForwardActorInitValue29.h"
@@ -120,7 +120,7 @@ typedef struct {
 #include "game/fn_80077F6C.h"
 #include "game/fn_80078628.h"
 #include "game/StartTurningActor.h"
-#include "game/fn_8007D2A0.h"
+#include "game/SetActorPosFromExtraData.h"
 #include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/LookupAndStoreFieldPair.h"
 #include "game/fn_8007D358.h"
@@ -1178,7 +1178,7 @@ void OpAccumulateVec3Field0x38(ActorEventRecord *record, void *stack) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Builds a Vec3 from stack[-3]/stack[-2]/stack[-1] and forwards it plus
- * stack[-4] to fn_8008F338 (target not independently landed - signature
+ * stack[-4] to AppendPositionHistory (target not independently landed - signature
  * a working guess from this call site).
  */
 void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *stack) {
@@ -1189,7 +1189,7 @@ void OpForwardVec3AndOneValue1(ActorEventRecord *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    fn_8008F338((Actor *) argStack[-4], &pos);
+    AppendPositionHistory((Actor *) argStack[-4], &pos);
 }
 
 /**
@@ -1334,12 +1334,12 @@ void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to fn_800ABF1C (same shape as
+ * Forwards to StartSceneView (same shape as
  * game/ForwardGlobalThreeValues1.c).
  */
 void OpForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800ABF1C(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
+    StartSceneView(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -1819,7 +1819,7 @@ void OpForwardFloatResult1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardParams3_4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8007D2A0((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    SetActorPosFromExtraData((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8008647C(s32 firstSlot, s32 count);
+void LoadPickedActors(s32 firstSlot, s32 count);
 
 #endif

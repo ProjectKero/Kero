@@ -5,6 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-void fn_8008F338(Actor *actor, Vec *pos);
+void AppendPositionHistory(Actor *actor, Vec *pos);
 
 #endif

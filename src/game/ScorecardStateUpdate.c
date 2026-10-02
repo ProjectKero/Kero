@@ -11,8 +11,8 @@
 #include "game/DrawMultilineText.h"
 #include "game/RenderPipelineState.h"
 #include "game/FadeState.h"
-#include "game/fn_80074C78.h"
-#include "game/fn_80075208.h"
+#include "game/DrawScorecardRanking.h"
+#include "game/DrawScorecardHeadToHead.h"
 #include "game/LanguageStringTables.h"
 #include "game/fn_80075838.h"
 #include "game/ScorecardContext.h"
@@ -47,9 +47,9 @@
  * `lbl_8016C9B0`-sourced quads (9 rows, 6 columns - the "9-column tile
  * grid" this state's own enum comment already describes, laid out via
  * `ctx+0x1E`'s own packed low/high nibble-ish byte) before calling one of
- * 2 per-tab draw helpers (`fn_80075208`/`fn_80074C78`) depending on
- * `ctx+0x18` (a tab/view-mode byte: 0 selects the `fn_80074C78`/
- * `&lbl_8016C9B0+0` branch, any other value selects `fn_80075208`/
+ * 2 per-tab draw helpers (`DrawScorecardHeadToHead`/`DrawScorecardRanking`) depending on
+ * `ctx+0x18` (a tab/view-mode byte: 0 selects the `DrawScorecardRanking`/
+ * `&lbl_8016C9B0+0` branch, any other value selects `DrawScorecardHeadToHead`/
  * `&lbl_8016C9B0+0x10`).
  *
  * ONE REAL PLAYER-VS-PLAYER COMPARISON FOUND: when `ctx+0x18==2` (with
@@ -101,7 +101,7 @@
  * permuter diff structure. Remaining ~36-byte gap (retail needs only 5
  * callee-saved registers across the 2 duplicated grid-draw blocks,
  * this compile needs 8) is a real but not yet chased register-
- * allocation residue. `fn_80074C78`/`fn_80075208`/
+ * allocation residue. `DrawScorecardRanking`/`DrawScorecardHeadToHead`/
  * `fn_80075838` (the per-tab draw helpers and the populate step that
  * fills `ctx`'s own dispatch fields) are still undecompiled; `ctx`'s
  * own real field names beyond `+0x18`/`+0x1E`/`+0x1F`/`+0x28`/`+0x2C`
@@ -121,8 +121,8 @@ void UpdateScorecardState(s32 elapsedFrames) {
          * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
          * with a ternary-selected quad source - it's fully DUPLICATED,
          * once per tab branch (tab!=0 draws from &lbl_8016C9B0[0x10] and
-         * calls fn_80075208 plus the tie banner below; tab==0 draws from
-         * &lbl_8016C9B0[0] and calls fn_80074C78 with no tie banner at
+         * calls DrawScorecardHeadToHead plus the tie banner below; tab==0 draws from
+         * &lbl_8016C9B0[0] and calls DrawScorecardRanking with no tie banner at
          * all). The previous pass's single shared loop fed by a ternary
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */
@@ -146,7 +146,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 }
             }
 
-            fn_80075208(ctx);
+            DrawScorecardHeadToHead(ctx);
 
             /* Also duplicated per retail's real structure (2 near-
              * identical banner blocks, one per tab==2/else gating
@@ -189,7 +189,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                 }
             }
 
-            fn_80074C78(ctx);
+            DrawScorecardRanking(ctx);
         }
 
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {

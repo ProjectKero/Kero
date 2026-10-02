@@ -8,8 +8,8 @@
  *
  * Pushes arg0 onto the end of g_candidateActors's pool and bumps its count
  * (g_candidateCount). Retail-contiguous with PlaceActorsAtRandomCandidates above and
- * fn_8008647C below (both still unclaimed) - all 3 clearly share this
- * same pool (fn_8008647C resets it to empty, PlaceActorsAtRandomCandidates randomly draws
+ * LoadPickedActors below (both still unclaimed) - all 3 clearly share this
+ * same pool (LoadPickedActors resets it to empty, PlaceActorsAtRandomCandidates randomly draws
  * from it, reading each entry's own extra-data +0x2E field the same way
  * game/GetActorExtraDataShortField0x2E.c does). No confirmed caller found
  * yet.

@@ -8,7 +8,7 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/fn_800CD54C.h"
-#include "game/sweep_data/fn_800CC2D4.h"
+#include "game/sweep_data/TickPositionedSoundEmitter.h"
 
 extern const f32 lbl_8029F144; /* 1.0f */
 extern const f32 lbl_8029F148; /* 0.0f */
@@ -25,7 +25,7 @@ extern const f32 lbl_8029F148; /* 0.0f */
  * emitter with both while it is still alive. Counts the timer down and
  * releases the actor when it runs out; a timer of exactly 0 never expires.
  */
-void fn_800CC2D4(ActorTick *tick, Actor *actor) {
+void TickPositionedSoundEmitter(ActorTick *tick, Actor *actor) {
     ActorType13ExtraData *extra = (ActorType13ExtraData *) actor->extraData;
     Vec pos;
     Actor *node;

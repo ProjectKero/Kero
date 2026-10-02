@@ -13,7 +13,7 @@
 #include "game/SinPoly.h"
 #include "game/fn_8000D4C4.h"
 #include "game/fn_8000DB20.h"
-#include "game/fn_8000E18C.h"
+#include "game/DrawScaleRecordQuadRuns.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
 #include "game/SetScaleRecordType.h"
@@ -147,7 +147,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  *    `GetScaleRecordType`/`SetScaleRecordType`/`fn_800A1BE0`, state 6 forwards to
  *    `fn_8000DB20`, and state 10 (match results) computes a save-slot-
  *    relative language-table index and draws the results text via
- *    `fn_8000E18C`. States 0/5/7/8/9 (and anything > 10) fall through with
+ *    `DrawScaleRecordQuadRuns`. States 0/5/7/8/9 (and anything > 10) fall through with
  *    no extra draw.
  *
  * `DrawFloatUvRectQuad`'s real signature (`void *box, f32 z`, see its own landed
@@ -174,7 +174,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * own real per-call-site float-arg count still varies slightly from what's
  * declared above (this project's usual "local extern per real call shape"
  * situation) - not reconciled further this pass. Several callees
- * (`fn_8000D4C4`, `fn_8000DB20`, `fn_8000E18C`, `fn_800A1BE0`,
+ * (`fn_8000D4C4`, `fn_8000DB20`, `DrawScaleRecordQuadRuns`, `fn_800A1BE0`,
  * `DrawFloatUvRectQuadOffsetXY`, `DrawColoredFloatUvRectQuad`) remain raw-asm `fn_` placeholders - real
  * signatures above are all confirmed via direct disasm at these exact
  * call sites, not guessed. `SetScaleRecordType` and `GetScaleRecordType` (was
@@ -1186,7 +1186,7 @@ loop_62:
         temp_r3_7 = temp_r30_2 * 0x28;
         temp_r8_8 = widgetBase + 0x1758;
         temp_r4_27 = sp8 * 8;
-        fn_8000E18C(ctx, temp_r27, var_r5, var_r6_2, *(FloatUvUvCorners **) (temp_r8_8 + (temp_r3_7 + temp_r4_27)), M2C_FIELD((temp_r8_8 + temp_r3_7 + temp_r4_27), s32 *, 4), lbl_8029C9AC);
+        DrawScaleRecordQuadRuns(ctx, temp_r27, var_r5, var_r6_2, *(FloatUvUvCorners **) (temp_r8_8 + (temp_r3_7 + temp_r4_27)), M2C_FIELD((temp_r8_8 + temp_r3_7 + temp_r4_27), s32 *, 4), lbl_8029C9AC);
         break;
     }
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);

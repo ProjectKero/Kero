@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-BOOL fn_8004CC7C(Actor *node, void *item);
+BOOL TrailDecalPrimitiveHook(Actor *node, void *item);
 
 #endif

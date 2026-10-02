@@ -3,6 +3,8 @@
 #include "game/MotionNodeState.h"
 #include "game/Scene.h"
 
+extern const f32 lbl_8029D05C; /* 1024.0f */
+
 /**
  * @note Address: 0x80031B24
  * @note Size: 0x190
@@ -20,7 +22,7 @@ void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
     Actor *target = (Actor *) state->target;
 
     if (target != NULL) {
-        f32 scale = 1024.0f;
+        f32 scale = lbl_8029D05C;
         f32 stepU = scale * (state->u.scroll.speedU * dt);
         f32 stepV = scale * (state->u.scroll.speedV * dt);
         ShapeTable *shapes = g_scene->shapeTable;

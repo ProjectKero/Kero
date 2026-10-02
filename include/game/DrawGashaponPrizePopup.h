@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80072974(void *state);
+void DrawGashaponPrizePopup(void *state);
 
 #endif

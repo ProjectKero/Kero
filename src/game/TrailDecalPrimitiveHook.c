@@ -10,7 +10,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
 #include "game/TrailDecalFade.h"
-#include "game/fn_8004CC7C.h"
+#include "game/TrailDecalPrimitiveHook.h"
 
 extern MotionTrailBuffer g_motionTrailBuffer;
 
@@ -32,7 +32,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * recomputing the products; its frame is 0x10 larger and one more saved
  * register is used.
  */
-BOOL fn_8004CC7C(Actor *node, void *item) {
+BOOL TrailDecalPrimitiveHook(Actor *node, void *item) {
     ShapePrimitive *prim = item;
     TrailDecalFade *fade = &((TrailDecalExtraData *) ((TrailDecalOwnerExtraData *) ((TrailDecalHolderExtraData *) node->extraData)->holder->extraData)->decal->extraData)->fade;
     s32 i;

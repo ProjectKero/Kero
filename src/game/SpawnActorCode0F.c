@@ -7,7 +7,7 @@
 #include "game/OctreeCollision.h"
 #include "game/RenderSlotFlags.h"
 #include "game/Scene.h"
-#include "game/fn_8004A3CC.h"
+#include "game/SpawnActorCode0F.h"
 
 extern const f32 lbl_8029D470;
 extern const f32 lbl_8029D478;
@@ -34,7 +34,7 @@ extern const f32 lbl_8029D498;
  *
  * NonMatching: float register numbering in the walk.
  */
-Actor *fn_8004A3CC(s32 kind, Actor *pos, Actor *source, f32 scale) {
+Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     Actor *actor = AllocActor(3, (u32) pos, -1);
     ActorCode0FExtraData *extra;
     ActorCode0FBody *body;

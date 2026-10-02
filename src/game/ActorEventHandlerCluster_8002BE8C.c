@@ -5,7 +5,7 @@
 #include "game/fn_80035474.h"
 #include "game/fn_80035498.h"
 #include "game/fn_80035574.h"
-#include "game/fn_80036EC0.h"
+#include "game/InitActorCode6.h"
 #include "game/fn_80037138.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpForwardActorInitValue25.h"
@@ -93,12 +93,12 @@ void OpForwardActorInitValue28(ActorEventRecord *unused, void *ctx) {
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
- * into a callee), calling fn_80036EC0 here. Reached only through
+ * into a callee), calling InitActorCode6 here. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardResolvedOffsetCall2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_80036EC0((Actor *) stack[-3], (ActorCode6Slots *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitActorCode6((Actor *) stack[-3], (ActorCode6Slots *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
 }
 
 /**

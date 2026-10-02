@@ -3,12 +3,12 @@
 
 #include <dolphin/types.h>
 
-/* Actor.extraData of code 0xF (0xBC bytes), made by fn_8004A3CC. Only the
+/* Actor.extraData of code 0xF (0xBC bytes), made by SpawnActorCode0F. Only the
  * fields it sets are named. */
 /* The part of the extra data from +0x1C, which the code also reaches through a
  * pointer of its own. */
 typedef struct ActorCode0FBody {
-    u8 kind;            /* 0x1C: 0, 1 or 2, the kind fn_8004A3CC was given */
+    u8 kind;            /* 0x1C: 0, 1 or 2, the kind SpawnActorCode0F was given */
     u8 pad01[7];
     f32 unk08;          /* 0x24 */
     f32 scale;          /* 0x28: the scale the actor was made with */

@@ -6,6 +6,6 @@
 
 /* Creates an actor of kind `kind` (0, 1 or 2) at `pos`'s position with the
  * orientation and flags of `source`; `scale` is its scale. */
-Actor *fn_8004A3CC(s32 kind, Actor *pos, Actor *source, f32 scale);
+Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale);
 
 #endif

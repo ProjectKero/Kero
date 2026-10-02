@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-void fn_800CC2D4(ActorTick *tick, Actor *actor);
+void TickPositionedSoundEmitter(ActorTick *tick, Actor *actor);
 
 #endif

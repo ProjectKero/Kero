@@ -5,7 +5,7 @@
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
-#include "game/sweep_data/fn_800CC2D4.h"
+#include "game/sweep_data/TickPositionedSoundEmitter.h"
 #include "game/fn_80022718.h"
 #include "game/fn_8002299C.h"
 
@@ -117,7 +117,7 @@ void *lbl_801665A8[13] = {
     (void*)fn_80052798,
     (void*)CheckObjectTrigger,
     (void*)fn_8003E518,
-    (void*)fn_800CC2D4,
+    (void*)TickPositionedSoundEmitter,
 };
 
 void *jumptable_801665DC[14] = {

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/PositionHistoryExtraData.h"
-#include "game/fn_8008F338.h"
+#include "game/AppendPositionHistory.h"
 
 /**
  * @note Address: 0x8008F338
@@ -11,7 +11,7 @@
  * Appends `pos` to the ring of positions in `actor`'s extra data and counts
  * it. Same class as AppendActorHistoryEntry (a different counter and ring).
  */
-void fn_8008F338(Actor *actor, Vec *pos) {
+void AppendPositionHistory(Actor *actor, Vec *pos) {
     PositionHistoryExtraData *extra = actor->extraData;
     s8 index = extra->count;
 

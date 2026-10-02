@@ -44,7 +44,7 @@
 #include "game/ReleasePoolNodeTree.h"
 #include "game/SetActorExtraDataFloatField0x68.h"
 #include "game/SetActorSubStateAnglesAt0x6C.h"
-#include "game/fn_8004A3CC.h"
+#include "game/SpawnActorCode0F.h"
 #include "game/fn_8004C2B4.h"
 #include "game/fn_800511C8.h"
 #include "game/fn_8005128C.h"
@@ -833,14 +833,14 @@ void OpForwardSpawnParams3(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: forwards 3 int argSlots, the `stack` pointer
- * itself, and 1 float argSlot into fn_8004A3CC, storing its return in
+ * itself, and 1 float argSlot into SpawnActorCode0F, storing its return in
  * dest->result. Same "spawn"-shaped argument pattern as the other
  * game/ForwardSpawnParamsN.c siblings. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSpawnParams2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_8004A3CC(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnActorCode0F(stack[-4], (Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

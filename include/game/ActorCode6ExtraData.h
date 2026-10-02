@@ -5,14 +5,14 @@
 
 struct Actor;
 
-/* The script data fn_80036EC0 reads: g_actorTable indices (1-based) of the
+/* The script data InitActorCode6 reads: g_actorTable indices (1-based) of the
  * shapes of two poses, then the texture's. */
 typedef struct ActorCode6Slots {
     s32 frames[2][7];
     s32 texture;
 } ActorCode6Slots;
 
-/* The part of the extra data of code 6 (made by fn_80036EC0) from +0x1C, which
+/* The part of the extra data of code 6 (made by InitActorCode6) from +0x1C, which
  * the code also reaches through a pointer of its own. Only the fields it sets
  * are named; offsets in the comments are from the start of the extra data. */
 typedef struct ActorCode6Body {

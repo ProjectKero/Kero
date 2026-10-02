@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 
-void fn_800ABF1C(Scene *scene, Actor *owner, s32 index, s32 copyCamera);
+void StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera);
 
 #endif

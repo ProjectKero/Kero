@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/fn_8007D2A0.h"
+#include "game/SetActorPosFromExtraData.h"
 
 /**
  * @note Address: 0x8007D2A0
@@ -11,7 +11,7 @@
  * y from +0x40 plus `lift`, z from +0x3c. Nothing happens if either actor is
  * NULL. The position is built in a Vec and copied, as the stack shows.
  */
-void fn_8007D2A0(Actor *source, Actor *dest, f32 lift) {
+void SetActorPosFromExtraData(Actor *source, Actor *dest, f32 lift) {
     if (source != NULL && dest != NULL) {
         u8 *extraData = source->extraData;
         Vec pos;

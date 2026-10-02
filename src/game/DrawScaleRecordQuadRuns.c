@@ -4,7 +4,7 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/Message.h"
 #include "game/ScaleRecord.h"
-#include "game/fn_8000E18C.h"
+#include "game/DrawScaleRecordQuadRuns.h"
 
 /**
  * @note Address: 0x8000E18C
@@ -16,7 +16,7 @@
  * first `countA` quads take their UVs from `uvA` and the next `countB` from
  * `uvB`, all at depth `depth`.
  */
-void fn_8000E18C(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth) {
+void DrawScaleRecordQuadRuns(void *ctx, s32 texture, FloatUvUvCorners *uvA, s32 countA, FloatUvUvCorners *uvB, s32 countB, f32 depth) {
     f32 corners[50][8];
     f32 *quad;
     s32 i;

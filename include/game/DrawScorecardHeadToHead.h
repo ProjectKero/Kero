@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ScorecardContext.h"
 
-void fn_80075208(ScorecardContext *ctx);
+void DrawScorecardHeadToHead(ScorecardContext *ctx);
 
 #endif

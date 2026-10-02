@@ -7,7 +7,7 @@
 #include "game/ScorecardContext.h"
 #include "game/ScorecardRects.h"
 #include "game/SetTevPresetA.h"
-#include "game/fn_80074C78.h"
+#include "game/DrawScorecardRanking.h"
 
 extern const f32 lbl_8029E140;
 extern const f32 lbl_8029E144;
@@ -39,7 +39,7 @@ extern const f32 lbl_8029E17C;
  * saved register for the loop and hoists the float constants differently, so
  * the saved registers are numbered differently.
  */
-void fn_80074C78(ScorecardContext *ctx) {
+void DrawScorecardRanking(ScorecardContext *ctx) {
     TexturedRect *rects = lbl_8016C9B0;
     TexturedRect *marks = &lbl_8016C9B0[0x1F];
     ShapeRecord *shape;

@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CandidateActors.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/fn_8008647C.h"
+#include "game/LoadPickedActors.h"
 
 /**
  * @note Address: 0x8008647C
@@ -15,7 +15,7 @@
  * NonMatching: retail zeroes the pool without a trip-count guard and shares
  * its zero register with the count; this compile keeps the guard.
  */
-void fn_8008647C(s32 firstSlot, s32 count) {
+void LoadPickedActors(s32 firstSlot, s32 count) {
     s32 i;
 
     for (i = 0; i < 30; i++) {

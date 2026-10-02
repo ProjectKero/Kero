@@ -4,8 +4,8 @@
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/UpdateGashaponState.h"
-#include "game/fn_80072690.h"
-#include "game/fn_80072974.h"
+#include "game/DrawGashaponPanelAndCoins.h"
+#include "game/DrawGashaponPrizePopup.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/GashaponRects.h"
@@ -59,13 +59,13 @@ extern const f32 lbl_8029E024;
  * unconfirmed beyond this usage, "purchase result" code - starts at 1
  * per InitGashaponState, later driven to other values by the still-
  * unclaimed fn_80071E98 substate machine): the first (cases 3/5, empty
- * case 4) only forwards to fn_80072690; the second draws a real "Need
+ * case 4) only forwards to DrawGashaponPanelAndCoins; the second draws a real "Need
  * more C's"/"inventory full" message box (`g_activeVsSetupStringTable`'s
  * own `needMoreCoinsMsg`/`inventoryFullMsg` fields - real per-field
  * names/content confirmed via include/game/LanguageStringTables.h,
  * strongly suggesting +0x10 == 3 is an insufficient-funds result and
  * ==4 is an inventory-full result) for case 3, and both that box AND a
- * fn_80072974(state) call for case 4 (case 11 only calls fn_80072974).
+ * DrawGashaponPrizePopup(state) call for case 4 (case 11 only calls DrawGashaponPrizePopup).
  * Finishes with the same shared "flush the screen-fade overlay/fade-state
  * struct, then finish the frame" tail every other GAME_STATE_*'s own `update` uses
  * verbatim (see game/ShopStateUpdate.c's own comment for the identical
@@ -90,7 +90,7 @@ extern const f32 lbl_8029E024;
  * ResetRenderState/SetTextRenderState/
  * DrawFullscreenGradientQuad/SetRenderOption BEFORE computing the
  * texture handle, not after); (2) retail duplicates the
- * `fn_80072690(state)` call into 2 SEPARATE case bodies (case 5 AND
+ * `DrawGashaponPanelAndCoins(state)` call into 2 SEPARATE case bodies (case 5 AND
  * case 3) rather than a shared `case 5: case 3:` fallthrough - same
  * branch-duplication class this project has already confirmed
  * elsewhere (see [[kero_branch_duplication_pattern]] memory). The
@@ -106,8 +106,8 @@ extern const f32 lbl_8029E024;
  * `beq` chain instead of the real `bge` range-check shape - reverted)
  * plus the usual float-register-numbering/magic-double-constant-pool
  * tie-break class documented throughout this project. The `state->0x10`
- * switch's own real per-value meaning and fn_80071E98/fn_80072690/
- * fn_80072974's own bodies remain unconfirmed - reasonable next targets
+ * switch's own real per-value meaning and fn_80071E98/DrawGashaponPanelAndCoins/
+ * DrawGashaponPrizePopup's own bodies remain unconfirmed - reasonable next targets
  * for this cluster.
  */
 void UpdateGashaponState(s32 arg) {
@@ -157,10 +157,10 @@ void UpdateGashaponState(s32 arg) {
             } while (row < 0xA);
         }
 
-        /* Retail duplicates the fn_80072690(state) call into 2 separate
+        /* Retail duplicates the DrawGashaponPanelAndCoins(state) call into 2 separate
          * case bodies (case 5 AND case 3, NOT a shared fallthrough) -
          * confirmed via elfutil.py diff --full (2 distinct `bl
-         * fn_80072690` sites in the real compare chain). Same
+         * DrawGashaponPanelAndCoins` sites in the real compare chain). Same
          * branch-duplication class this project has already confirmed
          * elsewhere (see [[kero_branch_duplication_pattern]] memory) - a
          * "cleaner" shared `case 5: case 3:` fallthrough compiles to a
@@ -170,10 +170,10 @@ void UpdateGashaponState(s32 arg) {
         case 4:
             break;
         case 5:
-            fn_80072690(state);
+            DrawGashaponPanelAndCoins(state);
             break;
         case 3:
-            fn_80072690(state);
+            DrawGashaponPanelAndCoins(state);
             break;
         }
 
@@ -193,10 +193,10 @@ void UpdateGashaponState(s32 arg) {
                                       g_activeVsSetupStringTable->needMoreCoinsMsg, -1);
             break;
         case 11:
-            fn_80072974(state);
+            DrawGashaponPrizePopup(state);
             break;
         case 4:
-            fn_80072974(state);
+            DrawGashaponPrizePopup(state);
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1U);
             SetTexturedBlendState();
             SetTevPresetA(1);

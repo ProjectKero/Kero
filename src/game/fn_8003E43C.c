@@ -7,7 +7,7 @@
 #include "game/fn_80085D84.h"
 #include "game/fn_800530D8.h"
 #include "game/fn_8004D530.h"
-#include "game/fn_80053970.h"
+#include "game/TickActorType4Swing.h"
 #include "game/DispatchChampionBallMarker.h"
 #include "game/fn_80035650.h"
 #include "game/fn_80037240.h"
@@ -164,7 +164,7 @@ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
         fn_8004D530(tick, actor);
         break;
     case 0x4:
-        fn_80053970(tick, actor);
+        TickActorType4Swing(tick, actor);
         break;
     case 0x5:
         DispatchChampionBallMarker(tick, actor);

@@ -12,7 +12,7 @@
 #include "game/Scene.h"
 #include "game/SetChannelMtx.h"
 #include "game/SetTevPresetA.h"
-#include "game/fn_80072974.h"
+#include "game/DrawGashaponPrizePopup.h"
 
 extern const f32 lbl_8029E024;
 extern const f32 lbl_8029E034;
@@ -43,7 +43,7 @@ extern const f32 lbl_8029E0B0;
  * third come from lbl_8016C688 as one object with the first) and numbers the
  * float registers differently; this compile rebuilds the address each time.
  */
-void fn_80072974(void *state_) {
+void DrawGashaponPrizePopup(void *state_) {
     u8 *state = (u8 *) state_;
     TexturedRect *rects = lbl_8016C628;
     AlignedMtx44 mtx;

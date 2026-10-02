@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ScorecardContext.h"
 
-void fn_80074C78(ScorecardContext *ctx);
+void DrawScorecardRanking(ScorecardContext *ctx);
 
 #endif

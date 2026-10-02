@@ -7,7 +7,7 @@
 #include "game/MTRandom.h"
 #include "game/fn_80042F1C.h"
 #include "game/ActorCode0FExtraData.h"
-#include "game/fn_8004A3CC.h"
+#include "game/SpawnActorCode0F.h"
 
 extern const f32 lbl_8029D358;
 
@@ -16,7 +16,7 @@ extern const f32 lbl_8029D358;
  * @note Size: 0xE4
  * @note Match: 100.00% (fuzzy)
  *
- * Makes the actor fn_8004A3CC(2, ...) builds for `owner` and reads three
+ * Makes the actor SpawnActorCode0F(2, ...) builds for `owner` and reads three
  * render-slot handles from `handles` (their shape indices, +0x14) into its
  * extra data as texture ids (+0x30, +0x32, +0x34), plus a random 0 to 2 at
  * +0x38; the actor takes the first handle's shape index as its own +0x14.
@@ -29,7 +29,7 @@ extern const f32 lbl_8029D358;
  */
 Actor *fn_80042F1C(Actor *owner, s32 *handles) {
     Actor **table;
-    Actor *actor = fn_8004A3CC(2, owner, owner, lbl_8029D354);
+    Actor *actor = SpawnActorCode0F(2, owner, owner, lbl_8029D354);
     ActorCode0FExtraData *extra;
 
     table = g_actorTable - 1;

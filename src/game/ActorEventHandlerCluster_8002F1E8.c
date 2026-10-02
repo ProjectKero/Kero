@@ -4,7 +4,7 @@
 #include "game/fn_8004D9A8.h"
 
 #include "game/GetActorExtraDataShortField0x20.h"
-#include "game/fn_8008647C.h"
+#include "game/LoadPickedActors.h"
 #include "game/InitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpForwardTwoValues29.h"
 #include "game/OpForwardValueToDestField0x10_6.h"
@@ -26,7 +26,7 @@
  */
 void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8008647C(stack[-2], stack[-1]);
+    LoadPickedActors(stack[-2], stack[-1]);
 }
 
 /**

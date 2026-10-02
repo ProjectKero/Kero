@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-void fn_80053970(ActorTick *tick, Actor *actor);
+void TickActorType4Swing(ActorTick *tick, Actor *actor);
 
 #endif

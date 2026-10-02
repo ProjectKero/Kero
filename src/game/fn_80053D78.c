@@ -29,7 +29,7 @@ extern const f32 lbl_8029DA04; /* 2.0f */
  *
  * One of game/fn_8003E43C.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
- * (game/fn_80053970.c, not yet landed), tail-called as
+ * (game/TickActorType4Swing.c, not yet landed), tail-called as
  * `fn_80053D78(a, self, extra)` (same `(a, self, extra)` shape as game/
  * fn_800672D8.c's own sibling). `a`'s own `+0x4` is the per-frame delta
  * time.

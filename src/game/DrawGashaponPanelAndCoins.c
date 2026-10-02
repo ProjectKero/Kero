@@ -8,7 +8,7 @@
 #include "game/SaveSlotState.h"
 #include "game/Scene.h"
 #include "game/SetTevPresetA.h"
-#include "game/fn_80072690.h"
+#include "game/DrawGashaponPanelAndCoins.h"
 
 
 /**
@@ -22,7 +22,7 @@
  * tinted instead. Then the player coin total, capped at 999999, goes in one
  * digit at a time from the right.
  */
-void fn_80072690(void *state_) {
+void DrawGashaponPanelAndCoins(void *state_) {
     ShapeRecord *shape;
     s32 i;
     s32 coins;

@@ -161,7 +161,7 @@ game/DrawFormattedLevelMessage.c:
 game/DrawIndexedLevelBox.c:
 	.text       start:0x8000DA6C end:0x8000DB20
 
-game/fn_8000E18C.c:
+game/DrawScaleRecordQuadRuns.c:
 	.text       start:0x8000E18C end:0x8000E3A4
 
 game/fn_8000E3A4.c:
@@ -591,7 +591,7 @@ game/fn_80036E50.c:
 game/ActorCounterByte0x1D_1.c:
 	.text       start:0x80036E98 end:0x80036EC0
 
-game/fn_80036EC0.c:
+game/InitActorCode6.c:
 	.text       start:0x80036EC0 end:0x80037138
 
 game/fn_80037138.c:
@@ -766,7 +766,7 @@ game/fn_8004A074.c:
 game/fn_8004A284.c:
 	.text       start:0x8004A284 end:0x8004A3CC
 
-game/fn_8004A3CC.c:
+game/SpawnActorCode0F.c:
 	.text       start:0x8004A3CC end:0x8004A698
 
 game/GetActorExtraDataIntField0x24.c:
@@ -790,7 +790,7 @@ game/fn_8004C2B4.c:
 game/DispatchChampionBallMarker.c:
 	.text       start:0x8004C3F4 end:0x8004CC7C
 
-game/fn_8004CC7C.c:
+game/TrailDecalPrimitiveHook.c:
 	.text       start:0x8004CC7C end:0x8004CF58
 
 game/SetActorExtraDataVec3Field0x54.c:
@@ -932,7 +932,7 @@ game/SetActorField0x17AndExtraDataShortField0x56.c:
 game/fn_80053664.c:
 	.text       start:0x80053664 end:0x80053970
 
-game/fn_80053970.c:
+game/TickActorType4Swing.c:
 	.text       start:0x80053970 end:0x80053D78
 
 game/fn_80053D78.c:
@@ -1358,10 +1358,10 @@ game/UpdateGashaponState.c:
 game/fn_80071E98.c:
 	.text       start:0x80071E98 end:0x80072690
 
-game/fn_80072690.c:
+game/DrawGashaponPanelAndCoins.c:
 	.text       start:0x80072690 end:0x80072974
 
-game/fn_80072974.c:
+game/DrawGashaponPrizePopup.c:
 	.text       start:0x80072974 end:0x80072D08
 
 game/ExitGashaponState.c:
@@ -1394,10 +1394,10 @@ game/SetActorExtraDataByteField0x27.c:
 game/ScorecardStateUpdate.c:
 	.text       start:0x800749B0 end:0x80074C78
 
-game/fn_80074C78.c:
+game/DrawScorecardRanking.c:
 	.text       start:0x80074C78 end:0x80075208
 
-game/fn_80075208.c:
+game/DrawScorecardHeadToHead.c:
 	.text       start:0x80075208 end:0x80075838
 
 game/ScorecardState.c:
@@ -1588,7 +1588,7 @@ game/PlaceActorsAtRandomCandidates.c:
 game/fn_8008645C.c:
 	.text       start:0x8008645C end:0x8008647C
 
-game/fn_8008647C.c:
+game/LoadPickedActors.c:
 	.text       start:0x8008647C end:0x80086624
 
 game/ResetLevelExitGlobalsGroupA.c:
@@ -1710,7 +1710,7 @@ game/fn_8008EA6C.c:
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
 
-game/fn_8008F338.c:
+game/AppendPositionHistory.c:
 	.text       start:0x8008F338 end:0x8008F370
 
 game/fn_8008F370.c:
@@ -2552,7 +2552,7 @@ game/SpawnSfxEmitterActor.c:
 game/InvokeMarkerCallbackA.c:
 	.text       start:0x800CC28C end:0x800CC2D4
 
-game/fn_800CC2D4.c:
+game/TickPositionedSoundEmitter.c:
 	.text       start:0x800CC2D4 end:0x800CC418
 
 game/sweep/sweep_800CC44C.c:

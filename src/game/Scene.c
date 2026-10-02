@@ -6,7 +6,7 @@
 #include "game/CopySceneSlotView.h"
 #include "game/fn_800ABE98.h"
 #include "game/Actor.h"
-#include "game/fn_800ABF1C.h"
+#include "game/StartSceneView.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActivateSceneView.h"
 #include "game/AllocRenderSlotFromKey.h"
@@ -193,7 +193,7 @@ void *fn_800ABE98(void *a, s32 b, s32 c, s32 d) {
  * NonMatching: retail keeps the view's byte offset (index * 0x3A0) in a saved
  * register and adds the scene base and 0x70 at each use.
  */
-void fn_800ABF1C(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
+void StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
     SceneView *view = &scene->views[index];
 
     view->field0x2F2 = owner->renderSlot;

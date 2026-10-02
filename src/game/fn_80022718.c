@@ -12,7 +12,7 @@ typedef void (*ActorTypeCallback)(void *scene, void *node);
  * dispatch path per jumptable_801665DC but would read 1 past the
  * table's own end, an existing retail quirk transcribed as-is, not
  * fixed here). NULL slots mean "no callback for this treeState".
- * Several of these (UpdateRenderSlotNode/UpdateMotionNode/fn_8003E518/fn_800CC2D4)
+ * Several of these (UpdateRenderSlotNode/UpdateMotionNode/fn_8003E518/TickPositionedSoundEmitter)
  * have their own independently-verified 0-arg real signatures - cast
  * through this table's generic 2-arg type the same way this project's
  * other dispatch tables (e.g. game/GameStates.c's own) call through a
@@ -29,7 +29,7 @@ extern const ActorTypeCallback lbl_801665A8[13]; /* owned by this TU's real neig
                                                         * fn_80022934, NULL, UpdateMotionNode,
                                                         * NULL, fn_80052798,
                                                         * CheckObjectTrigger,
-                                                        * fn_8003E518, fn_800CC2D4. */
+                                                        * fn_8003E518, TickPositionedSoundEmitter. */
 
 /**
  * @note Address: 0x80022718

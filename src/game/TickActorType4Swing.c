@@ -13,7 +13,7 @@
 #include "game/SinPoly.h"
 #include "game/TransformPoint.h"
 #include "game/fn_80022108.h"
-#include "game/fn_80053970.h"
+#include "game/TickActorType4Swing.h"
 #include "game/fn_80053D78.h"
 #include "game/fn_80053FE0.h"
 #include "game/fn_80134D70.h"
@@ -41,7 +41,7 @@ extern const f32 lbl_8029D9F8; /* 1.0f */
  * NonMatching: in state 3 retail keeps only the fade across the SinPoly call
  * and this compile also holds the remaining time and its constant.
  */
-void fn_80053970(ActorTick *tick, Actor *actor) {
+void TickActorType4Swing(ActorTick *tick, Actor *actor) {
     ActorType4ExtraData *extra = actor->extraData;
     Actor *rider;
     Mtx44 both;

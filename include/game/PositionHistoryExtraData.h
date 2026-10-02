@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* The part of an actor's extra data that fn_8008F338 appends positions to:
+/* The part of an actor's extra data that AppendPositionHistory appends positions to:
  * a ring of positions indexed by a signed counter. Only these fields are
  * named. */
 typedef struct PositionHistoryExtraData {
