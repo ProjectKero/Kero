@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardActorInitValue5(ActorEventRecord *unused, void *ctx);
+void OpSetStrokePlayThrowKind(ActorEventRecord *unused, void *ctx);
 
 #endif

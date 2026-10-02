@@ -259,8 +259,8 @@
 #include "game/OpForwardActorInitValue36.h"
 #include "game/OpReleasePoolNodeFromScene.h"
 #include "game/OpReleaseActorPoolNode.h"
-#include "game/OpForwardActorInitValue4.h"
-#include "game/OpForwardActorInitValue5.h"
+#include "game/OpSetStrokePlayRampGate.h"
+#include "game/OpSetStrokePlayThrowKind.h"
 #include "game/OpSetActorExtraDataByteFlag0x10.h"
 #include "game/OpForwardActorInitValue7.h"
 #include "game/OpResetConfigStateByte2.h"
@@ -445,7 +445,7 @@
 #include "game/OpForwardValueToDestField0x10_19.h"
 #include "game/OpForwardValueToDestField0x10_2.h"
 #include "game/OpForwardValueToDestField0x10_20.h"
-#include "game/OpForwardValueToDestField0x10_21.h"
+#include "game/OpGetStrokePlayThrowKind.h"
 #include "game/OpForwardValueToDestField0x10_3.h"
 #include "game/OpForwardValueToDestField0x10_4.h"
 #include "game/OpForwardValueToDestField0x10_5.h"
@@ -1005,8 +1005,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpStartChampionOrStrokePlayPreset, /* 0x2CB */
     OpForwardStartNewGameSetup, /* 0x2CC */
     OpForwardUnlockByte0x156, /* 0x2CD */
-    OpForwardActorInitValue5, /* 0x2CE */
-    OpForwardValueToDestField0x10_21, /* 0x2CF */
+    OpSetStrokePlayThrowKind, /* 0x2CE */
+    OpGetStrokePlayThrowKind, /* 0x2CF */
     OpForwardValueToDestField0x10_20, /* 0x2D0 */
     OpStoreEventStateByte, /* 0x2D1 */
     OpForwardActorInitValue10, /* 0x2D2 */
@@ -1023,7 +1023,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetLevelTransitionByte, /* 0x2DD */
     OpForwardActorField0x16, /* 0x2DE */
     OpForwardActorField0x17, /* 0x2DF */
-    OpForwardActorInitValue4, /* 0x2E0 */
+    OpSetStrokePlayRampGate, /* 0x2E0 */
     OpForwardAmbientSoundChannelIfEnabled, /* 0x2E1 */
     OpSelectLevelTransitionCandidates, /* 0x2E2 */
     OpReadSoundEngineField, /* 0x2E3 */

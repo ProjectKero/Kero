@@ -9,13 +9,13 @@
 #include "game/InitTargetLockState.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/OpCheckMusicEnabled.h"
-#include "game/OpForwardActorInitValue5.h"
+#include "game/OpSetStrokePlayThrowKind.h"
 #include "game/OpForwardStartNewGameSetup.h"
 #include "game/OpForwardStartNewGameSetupWithSeed.h"
 #include "game/OpInitTargetLockState.h"
 #include "game/OpForwardUnlockByte0x156.h"
 #include "game/OpForwardValueToDestField0x10_20.h"
-#include "game/OpForwardValueToDestField0x10_21.h"
+#include "game/OpGetStrokePlayThrowKind.h"
 
 
 /**
@@ -37,11 +37,11 @@ void OpForwardValueToDestField0x10_20(ActorEventRecord *dest, void *stackRaw) {
  * @note Address: 0x8002A38C
  * @note Size: 0x30
  *
- * Stores fn_80094BD0()'s return value into dest->result (0-arg variant
+ * Stores GetStrokePlayThrowKind()'s return value into dest->result (0-arg variant
  * of OpForwardValueToDestField0x10_20).
  */
-void OpForwardValueToDestField0x10_21(ActorEventRecord *dest, void *stack) {
-    dest->result = fn_80094BD0();
+void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack) {
+    dest->result = GetStrokePlayThrowKind();
 }
 
 /**
@@ -49,12 +49,12 @@ void OpForwardValueToDestField0x10_21(ActorEventRecord *dest, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_80094BD8 (same shape as OpForwardActorInitValue,
+ * Forwards to SetStrokePlayThrowKind (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue5(ActorEventRecord *unused, void *ctx) {
-    fn_80094BD8(*(s32 *) ((u8 *) ctx - 4));
+void OpSetStrokePlayThrowKind(ActorEventRecord *unused, void *ctx) {
+    SetStrokePlayThrowKind(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

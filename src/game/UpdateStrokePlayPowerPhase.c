@@ -25,7 +25,7 @@
  * steering-less path stops it at.
  *
  * With no pad the meter stops by itself once it passes the level for the
- * current throw kind (`lbl_8029C142`), which is a little under 1.0 for most
+ * current throw kind (`g_strokePlayThrowKind`), which is a little under 1.0 for most
  * kinds, and the phase ends with 3. With a pad it ends with 1 on the cancel
  * bit and with 3 on the confirm bit, which freezes the meter and records its
  * value in `lbl_8029C14C`; holding the 0x40 button while confirming snaps the
@@ -55,11 +55,11 @@ s32 UpdateStrokePlayPowerPhase(void *ctx_, PadSlot *pad) {
         ctx[2] = (u8) (ctx[2] + 1);
     }
 
-    if (lbl_8029C142 != 6) {
+    if (g_strokePlayThrowKind != 6) {
         if (pad == NULL) {
             f32 target;
 
-            switch (lbl_8029C142) {
+            switch (g_strokePlayThrowKind) {
             case 1:
                 target = lbl_8029E93C;
                 break;

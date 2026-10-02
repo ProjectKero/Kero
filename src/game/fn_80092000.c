@@ -70,17 +70,17 @@ extern const f32 lbl_8029E958;
  * single math, same final `ComputeDistance3D`-driven target-lock toggle and
  * `SettleYOnGround` spline-cache mirror-copy tail - but StrokePlay's own variant
  * additionally drives its per-throw sub-phase through the shared
- * `lbl_8029C142` global (independent of `ctx[0]`) instead of branching
+ * `g_strokePlayThrowKind` global (independent of `ctx[0]`) instead of branching
  * directly on the pad's own `trg` mask: on `ctx[2] == 0` (first call for
  * this state), runs the same reticle/aim-trail setup as `SetupAimTurnState`, then
- * immediately resets back to idle (`lbl_8029C142 = 0; return -1;`) if the
- * newly-active sub-state is 2 or 9. Otherwise dispatches on `lbl_8029C142`:
+ * immediately resets back to idle (`g_strokePlayThrowKind = 0; return -1;`) if the
+ * newly-active sub-state is 2 or 9. Otherwise dispatches on `g_strokePlayThrowKind`:
  * 0 with a NULL pad just ticks a 0x70C timer against `lbl_8029E900`; 1/6/7/
  * 19/20/21 tick the same timer against `lbl_8029E8B4`; 14 stops the active
  * throw-record cluster (`StartThrowResultScreen`) and returns 7; 17 resets back to
  * idle; every other value (3/4/5/10/11/12/13/18, or a NULL-pad case 0 with
  * pad != NULL) falls into the shared "resolve" tail, which itself hosts a
- * 2nd, smaller switch on `lbl_8029C142` picking a 0x34-byte throw
+ * 2nd, smaller switch on `g_strokePlayThrowKind` picking a 0x34-byte throw
  * descriptor's aim-angle bytes (case 4, keyed by `lbl_8029C155` and the
  * active player's own `+0x98` control-scheme byte) or "kind" tag (cases
  * 10/11/12/13/18) before the shared pad-mask handling and the 2 tilt-blend
@@ -117,7 +117,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *player = ctx + (ctx[0xE] * 0xA0);
     void *rec = player + 0x14; /* live for the whole function (kept in r30 by retail) */
 
-    if ((s32) lbl_8029C142 == 0) {
+    if ((s32) g_strokePlayThrowKind == 0) {
         return -1;
     }
 
@@ -168,13 +168,13 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         M2C_FIELD(ctx, f32 *, 0x70C) = (f32) kStateFieldC150Zero;
         ctx[2] = (u8) (ctx[2] + 1);
 
-        if ((s32) lbl_8029C142 == 9 || (s32) lbl_8029C142 == 2) {
-            lbl_8029C142 = 0;
+        if ((s32) g_strokePlayThrowKind == 9 || (s32) g_strokePlayThrowKind == 2) {
+            g_strokePlayThrowKind = 0;
             return -1;
         }
     }
 
-    switch ((s32) lbl_8029C142) {
+    switch ((s32) g_strokePlayThrowKind) {
     case 0:
         if (pad == NULL) {
             M2C_FIELD(ctx, f32 *, 0x70C) = (f32) (M2C_FIELD(ctx, f32 *, 0x70C) + dt);
@@ -189,7 +189,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         PadSlot buf;
         BOOL didResolve = FALSE;
 
-        switch ((s32) lbl_8029C142) {
+        switch ((s32) g_strokePlayThrowKind) {
         case 3:
             if (actor != &((Scene *) scene)->views[1]) {
                 if (actor == &((Scene *) scene)->views[0]) {
@@ -200,7 +200,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 SetupAimTrailMarker(actor, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
                 M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0x7FFFFFFF);
             }
-            lbl_8029C142 = 0;
+            g_strokePlayThrowKind = 0;
             break;
 
         case 4:
@@ -212,7 +212,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 case 1: buf.prevSubstickY = -0x1E; break;
                 case 2: buf.prevSubstickX = -0x28; break;
                 case 3: buf.prevSubstickY = 0x28; break;
-                default: lbl_8029C142 = 0; break;
+                default: g_strokePlayThrowKind = 0; break;
                 }
             } else {
                 switch ((s32) lbl_8029C155) {
@@ -220,7 +220,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                 case 1: buf.prevStickY = -0x1E; break;
                 case 2: buf.prevStickX = -0x28; break;
                 case 3: buf.prevStickY = 0x28; break;
-                default: lbl_8029C142 = 0; break;
+                default: g_strokePlayThrowKind = 0; break;
                 }
             }
             {
@@ -237,7 +237,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             actor = ActivateSceneView(scene, 2);
             StartArcChaseCamera(actor, (MotionSweep *) (ctx + 0x300), 1);
             fn_800BD6A8(actor, ctx + 0x300);
-            lbl_8029C142 = 0;
+            g_strokePlayThrowKind = 0;
             break;
 
         case 10: {
@@ -247,7 +247,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             buf.held = 8;
             lbl_8029C150 = t;
             if (t >= lbl_8029E950) {
-                lbl_8029C142 = 0;
+                g_strokePlayThrowKind = 0;
                 lbl_8029C150 = t - lbl_8029E950;
             }
             break;
@@ -259,7 +259,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             buf.held = 4;
             lbl_8029C150 = t;
             if (t >= lbl_8029E950) {
-                lbl_8029C142 = 0;
+                g_strokePlayThrowKind = 0;
                 lbl_8029C150 = t - lbl_8029E950;
             }
             break;
@@ -271,7 +271,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             buf.held = 2;
             lbl_8029C150 = t;
             if (t >= lbl_8029E950) {
-                lbl_8029C142 = 0;
+                g_strokePlayThrowKind = 0;
                 lbl_8029C150 = t - lbl_8029E950;
             }
             break;
@@ -283,7 +283,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             buf.held = 2;
             lbl_8029C150 = t;
             if (t >= lbl_8029E954) {
-                lbl_8029C142 = 0;
+                g_strokePlayThrowKind = 0;
                 lbl_8029C150 = t - lbl_8029E954;
             }
             break;
@@ -295,7 +295,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             buf.held = 1;
             lbl_8029C150 = t;
             if (t >= lbl_8029E954) {
-                lbl_8029C142 = 0;
+                g_strokePlayThrowKind = 0;
                 lbl_8029C150 = t - lbl_8029E954;
             }
             break;
@@ -570,7 +570,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         return 7;
 
     case 17:
-        lbl_8029C142 = 0;
+        g_strokePlayThrowKind = 0;
         return -1;
     }
 

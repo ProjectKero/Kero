@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardValueToDestField0x10_21(ActorEventRecord *dest, void *stack);
+void OpGetStrokePlayThrowKind(ActorEventRecord *dest, void *stack);
 
 #endif

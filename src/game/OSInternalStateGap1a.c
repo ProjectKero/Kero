@@ -87,7 +87,7 @@ u8 lbl_8029C150[0x4];
 u8 lbl_8029C14C[0x4];
 u8 lbl_8029C148;
 u8 lbl_8029C144[0x4];
-u8 lbl_8029C142;
+u8 g_strokePlayThrowKind;
 u8 lbl_8029C141;
 u8 lbl_8029C140;
 u8 lbl_8029C13C[0x4];

@@ -102,7 +102,7 @@ s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad) {
         TurnPlayerTowardTarget(ctx, ctx[0xE]);
 
         *(s32 *) (ctx + 4) |= 0x10000000;
-        lbl_8029C142 = 0;
+        g_strokePlayThrowKind = 0;
         return 0;
     }
 

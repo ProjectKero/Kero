@@ -245,7 +245,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/StateByte8029C142Cluster.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/OpCheckSoundEngineKeyCache.h"
-#include "game/OpForwardActorInitValue4.h"
+#include "game/OpSetStrokePlayRampGate.h"
 #include "game/OpForwardAmbientSoundChannelIfEnabled.h"
 #include "game/OpForwardCounterByte0x141.h"
 #include "game/OpForwardEndingStateByte.h"
@@ -5669,12 +5669,12 @@ void OpForwardAmbientSoundChannelIfEnabled(ActorEventRecord *owner, void *stack)
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_80094BF4 (same shape as OpForwardActorInitValue,
+ * Forwards to SetStrokePlayRampGate (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue4(ActorEventRecord *unused, void *ctx) {
-    fn_80094BF4(*(s32 *) ((u8 *) ctx - 4));
+void OpSetStrokePlayRampGate(ActorEventRecord *unused, void *ctx) {
+    SetStrokePlayRampGate(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

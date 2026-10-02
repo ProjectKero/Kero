@@ -779,7 +779,7 @@ void InitLevelStateStrokePlay(void) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
 
-    lbl_8029C142 = 0;
+    g_strokePlayThrowKind = 0;
     scene = g_scene;
 
     ctx = (u8 *) Z_Malloc(0x86B0);
