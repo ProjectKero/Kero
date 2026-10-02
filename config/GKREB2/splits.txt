@@ -607,6 +607,9 @@ game/QuadParticles.c:
 game/SetMessageBlendState.c:
 	.text       start:0x80039578 end:0x80039784
 
+game/UpdateDelayedEmitter.c:
+	.text       start:0x80039784 end:0x80039BAC
+
 game/UpdateEmitterParticles.c:
 	.text       start:0x80039BAC end:0x80039CD0
 
