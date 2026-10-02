@@ -5,7 +5,6 @@
 #include "game/StateByte8029C142Cluster.h"
 
 extern u8 lbl_8029C141;
-extern u8 lbl_8029C154;
 
 /**
  * @note Address: 0x80094AD0

@@ -144,7 +144,7 @@
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/sweep_data/TickActorCode3A.h"
 #include "game/sweep_data/fn_8008FE64.h"
-#include "game/sweep_data/fn_800901FC.h"
+#include "game/UpdateStrokePlayIntroPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"
 #include "game/sweep_data/fn_80091460.h"

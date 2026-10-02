@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 
 extern u8 g_strokePlayThrowKind;
+extern u8 lbl_8029C154;
 extern f32 lbl_8029C14C; /* the power meter value the stop press froze */
 
 s32 GetStrokePlayThrowKind(void);

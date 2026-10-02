@@ -24,7 +24,6 @@ s32 GetStrokePlayThrowKind(void) {
  */
 void SetStrokePlayThrowKind(s32 arg0) {
     extern f32 lbl_8029C150;
-    extern s8 lbl_8029C154;
     extern s8 lbl_8029C155;
 
     g_strokePlayThrowKind = arg0;

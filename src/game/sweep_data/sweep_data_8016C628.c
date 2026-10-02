@@ -42,7 +42,7 @@
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/sweep_data/TickActorCode3A.h"
 #include "game/sweep_data/fn_8008FE64.h"
-#include "game/sweep_data/fn_800901FC.h"
+#include "game/UpdateStrokePlayIntroPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"
 #include "game/sweep_data/fn_80091460.h"
@@ -1260,7 +1260,7 @@ struct {
     (void*)((u8*)fn_80091460),
     (void*)((u8*)AdvanceStrokePlayTurn),
     (void*)((u8*)UpdateStrokePlayDialogPhase),
-    (void*)((u8*)fn_800901FC),
+    (void*)((u8*)UpdateStrokePlayIntroPhase),
     (void*)((u8*)AutoAdvanceStrokePlayThrowResult),
     (void*)((u8*)TryClaimFlaggedSlot),
     (void*)((u8*)fn_8008FE64)
