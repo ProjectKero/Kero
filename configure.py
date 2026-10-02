@@ -702,6 +702,7 @@ config.libs = [
             Object(NonMatching, "game/BuildRibbonPool.c"),
             Object(NonMatching, "game/RibbonPoolParticles.c"),
             Object(NonMatching, "game/BuildNoisePool.c"),
+            Object(NonMatching, "game/DrawNoisePool.c"),
             Object(NonMatching, "game/StepNoisePool.c"),
             Object(Matching, "game/fn_8003E3D4.c"),
             Object(Matching, "game/DispatchActorHit.c"),

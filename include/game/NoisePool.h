@@ -18,8 +18,9 @@ typedef struct NoiseParticle {
  * that function touches are named. */
 typedef struct NoisePool {
     Actor *owner;          /* 0x00: its extents grow to hold every particle */
-    u8 pad04[6];
-    u16 vertexArray;       /* 0x0A */
+    u32 texture;           /* 0x04: -1 until ResolveTaskManagerTexture finds it */
+    u16 textureName;       /* 0x08 */
+    u16 vertexArray;       /* 0x0A: which texture-coordinate row the strip uses */
     s16 state;             /* 0x0C: 4 once built */
     s16 count;             /* 0x0E */
     u8 pad10[8];

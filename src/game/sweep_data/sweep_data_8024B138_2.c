@@ -151,7 +151,7 @@
 #include "game/DrawWavePool.h"
 #include "game/DrawTrailPool.h"
 #include "game/DrawRibbonPool.h"
-#include "game/sweep_data/fn_8003DC4C.h"
+#include "game/DrawNoisePool.h"
 #include "game/DrawActorCode0FCurveStrip.h"
 #include "game/sweep_data/DrawQuadBatchNode.h"
 #include "game/sweep_data/DrawSpriteNode.h"
