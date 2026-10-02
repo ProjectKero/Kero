@@ -1337,6 +1337,9 @@ game/fn_800786C8.c:
 game/RefreshDrawItemListField0x18.c:
 	.text       start:0x80078834 end:0x800788B4
 
+game/TickActorCode3D.c:
+	.text       start:0x800788B4 end:0x80078C40
+
 game/SetActorExtraDataIntField0x74.c:
 	.text       start:0x80078C40 end:0x80078C4C
 
