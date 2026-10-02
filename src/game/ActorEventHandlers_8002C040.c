@@ -23,7 +23,7 @@
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_8002F4D0.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/fn_80037AC4.h"
+#include "game/InitActorCode07.h"
 #include "game/fn_80038044.h"
 #include "game/fn_80038910.h"
 #include "game/fn_80038DF8.h"
@@ -303,15 +303,15 @@ void OpIncrementActorCounterByte0x32(ActorEventRecord *unused, void *ctx) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * stack[-11..-8] raw (4 int args), then each of stack[-7..-4] and
  * stack[-3..-1]'s own +0x14 u16 field (7 more args, 11 total) to
- * fn_80037AC4 (target not independently landed - signature a working
+ * InitActorCode07 (signature a working
  * guess from this call site), and stores the returned value into
  * record->result.
  */
 void OpForwardFourIntsAndSevenShortFields1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80037AC4(
-        argStack[-11], argStack[-10], argStack[-9], argStack[-8],
+    record->result = (s32) InitActorCode07(
+        (Actor *) argStack[-11], (Actor *) argStack[-10], argStack[-9], argStack[-8],
         *(u16 *) ((u8 *) argStack[-7] + 0x14), *(u16 *) ((u8 *) argStack[-6] + 0x14),
         *(u16 *) ((u8 *) argStack[-5] + 0x14), *(u16 *) ((u8 *) argStack[-4] + 0x14),
         *(u16 *) ((u8 *) argStack[-3] + 0x14), *(u16 *) ((u8 *) argStack[-2] + 0x14),

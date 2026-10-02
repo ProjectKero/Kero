@@ -1,4 +1,5 @@
 #include "game/ScorecardContext.h"
+#include "game/ActorCode7ExtraData.h"
 #include "game/CandidateActors.h"
 #include "game/BottleCapGallery.h"
 #include <dolphin/types.h>
@@ -123,8 +124,8 @@ s32 lbl_8029C0B4;
 s32 lbl_8029C0B0;  /* size 0x4 */
 u8 lbl_8029C0AC[0x4];
 SelectScreenState g_selectScreenState;
-u8 lbl_8029C0A4[0x4];
-u8 lbl_8029C0A0[0x4];
+Actor *lbl_8029C0A4;
+ActorCode7Body *lbl_8029C0A0;
 u8 lbl_8029C09C[0x4];
 FrontEndState *g_frontEndState;
 u8 lbl_8029C094[0x4];
