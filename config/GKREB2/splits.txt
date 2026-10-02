@@ -2426,35 +2426,9 @@ game/DrawNineSliceFrame.c:
 	.text       start:0x800C0294 end:0x800C07FC
 	.sdata      start:0x8029BDD0 end:0x8029BDD8
 
-game/VsArenaStateCluster.c:
-	.text       start:0x800C07FC end:0x800C2E80
-
-game/GetNextPadSlot.c:
-	.text       start:0x800C2E80 end:0x800C2FC0
-
-game/DrawVsArenaRulesetSelect.c:
-	.text       start:0x800C2FC0 end:0x800C3314
-
-game/DrawVsArenaPlayerRows.c:
-	.text       start:0x800C3314 end:0x800C3668
-
-game/DrawVsArenaPlayerSlots.c:
-	.text       start:0x800C3668 end:0x800C3A08
-
-game/DrawVsArenaCharacterAndFrogSelect.c:
-	.text       start:0x800C3A08 end:0x800C3E7C
-
-game/DrawVsArenaItemShop.c:
-	.text       start:0x800C3E7C end:0x800C4910
-
-game/DrawVsArenaPromptBar.c:
-	.text       start:0x800C4910 end:0x800C4CA4
-
-game/ExitVsArenaState.c:
-	.text       start:0x800C4CA4 end:0x800C4E48
-
-game/InitVsArenaState.c:
-	.text       start:0x800C4E48 end:0x800C5A2C
+game/VsArena.c:
+	.text       start:0x800C07FC end:0x800C5A2C
+	.sdata2     start:0x8029EEB8 end:0x8029EF60
 
 game/FadeUpPicwickOverlay.c:
 	.text       start:0x800C5A2C end:0x800C5ABC

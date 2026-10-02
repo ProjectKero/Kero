@@ -26,40 +26,37 @@
 #include "game/GetConnectedPadSlot.h"
 #include "game/SharedConstants.h"
 
-
 #include "game/DrawVsArenaItemShop.h"
 #include "game/DrawVsArenaRulesetSelect.h"
 #include "game/DrawVsArenaPlayerRows.h"
 #include "game/DrawVsArenaPlayerSlots.h"
 #include "game/DrawVsArenaCharacterAndFrogSelect.h"
 #include "game/DolphinRuntimeState.h"
-extern TexturedRect lbl_802509C8[0x3B]; /* real backing storage: game/sweep_data/sweep_data_8024B138.c's own `u8 lbl_802509C8[0x3B0]` (0x3B0/sizeof(TexturedRect)==0x3B) - this function only ever reads index 0, the scrolling background's single source tile (same idiom as game/UpdateGashaponState.c's own lbl_8016C688[0x12]) */
+#include <dolphin/pad.h>
+#include "game/DrawColoredQuadAtCorners.h"
+#include "game/DrawMultilineText.h"
+#include "game/DrawQuad.h"
+#include "game/LanguageStringTables.h"
+#include "game/VsArenaIcon.h"
+#include "game/DrawVsArenaPromptBar.h"
 
-/* All 4 still-unclaimed - real bodies not independently decompiled yet.
- * Gated on VsArenaSetupState.tabGlow[0..3].active respectively (see that
- * field's own comment, include/game/UpdateVsArenaSetupState.h) - i.e.
- * each is "tab N's own per-frame update", for tabs 0/1/2/{3,4,5} (ENTRY /
- * ASSIGN PLAYERS / SELECT A CHARACTER AND FROG's combined 3-state tab). */
+#include "game/VsArenaTables.h"
+#include "game/VsArenaSlotGrid.h"
+#include "game/ExitVsArenaState.h"
+#include "game/ResetScene.h"
+#include "doom/z_zone.h"
 
-
-/* Real lookup tables for VS Mode's player-setup wizard: lbl_802502B0 (0x50
- * bytes) holds several small byte tables - a character->default-frog
- * lookup (offset 0, 20 bytes, used when a player confirms a character to
- * seed their frog cursor), a previous-character->next-default-character
- * lookup (offset 0x14, 20 bytes, used to seed the next player's character
- * cursor), and the GET READY screen's per-item-type STOCKED pickable
- * counts (offset 0x28, 0x11 bytes, see stockedItemCounts). The adjacent
- * object dtk names lbl_80250300 (a s16 {x,y} grid of on-screen icon
- * positions for the STOCKED grid and the 5-slot loadout row) is reached by
- * every real call site here as a byte offset FROM lbl_802502B0 (+0x50)
- * rather than by its own symbol - kept that way (via M2C_FIELD) to stay
- * faithful to the real relocation. */
-extern u8 lbl_802502B0[0x50];
-
-/* confirmed real .sdata2 float constants, see build/GKREB2/asm/
- * auto_09_8029C8A0_sdata2.s */
-extern const f32 lbl_8029EEB8; /* 1.2 */
-extern const f32 lbl_8029EEC8; /* 0.0 */
+#include "game/LevelTransitionParams.h"
+#include "game/SaveSlotState.h"
+#include "game/StateAssetTable.h"
+#include "game/DvdReadMode.h"
+#include "game/SetScreenFadeOverlayEasingType.h"
+#include "game/LoadStateScene.h"
+#include "game/ConfigurePadRepeatState.h"
+#include "game/SetScreenFadeOverlayThresholds.h"
+#include "game/game.h"
+#include "game/FadeColors.h"
+#include "game/Color4f.h"
 
 /**
  * @note Address: 0x800C07FC
@@ -201,7 +198,7 @@ void UpdateVsArenaState(s32 catchUpFrames) {
 /**
  * @note Address: 0x800C09CC
  * @note Size: 0x24B4
- * @note Match: 84.28% (fuzzy)
+ * @note Match: 84.34% (fuzzy)
  *
  * Real body behind GAME_STATE_VS_ARENA's UpdateVsArenaState (game/
  * GameStates.c, still undecompiled - presumably just forwards here with a
@@ -396,7 +393,7 @@ loop_316:
                     if (state->ruleset != 0) {
                         f32 offTarget = lbl_8029EEB0;
                         f32 offRate = 0.2f;
-                        f32 onTarget = lbl_8029EEB8;
+                        f32 onTarget = 1.2f;
                         f32 onRate = 0.3f;
                         readyCount = 0;
                         slotIndex = 0;
@@ -457,7 +454,7 @@ loop_316:
                 }
             }
             state->unk98 -= (1.0f / 60.0f);
-            if (state->unk98 < lbl_8029EEC8) {
+            if (state->unk98 < 0.0f) {
                 if (state->unk90 != 0) {
                     state->unk90 = 0;
                     state->unk98 = (lbl_8029EED0 * MTRandomFloat()) + 12.0f;
@@ -512,7 +509,7 @@ loop_316:
                         if (state->joinedPlayerCount != 0) {
                             f32 offTarget = lbl_8029EEB0;
                             f32 offRate = 0.2f;
-                            f32 onTarget = lbl_8029EEB8;
+                            f32 onTarget = 1.2f;
                             f32 onRate = 0.3f;
                             state->widgets[state->joinedPlayerCount].target = offTarget;
                             state->widgets[state->joinedPlayerCount].rate = offRate;
@@ -532,7 +529,7 @@ loop_316:
                         if (state->joinedPlayerCount < 3) {
                             f32 offTarget = lbl_8029EEB0;
                             f32 offRate = 0.2f;
-                            f32 onTarget = lbl_8029EEB8;
+                            f32 onTarget = 1.2f;
                             f32 onRate = 0.3f;
                             state->widgets[state->joinedPlayerCount].target = offTarget;
                             state->widgets[state->joinedPlayerCount].rate = offRate;
@@ -551,7 +548,7 @@ loop_316:
                 }
             }
             state->unk9C -= (1.0f / 60.0f);
-            if (state->unk9C < lbl_8029EEC8) {
+            if (state->unk9C < 0.0f) {
                 if (state->unk91 != 0) {
                     state->unk91 = 0;
                     state->unk9C = (lbl_8029EED0 * MTRandomFloat()) + 12.0f;
@@ -596,7 +593,7 @@ loop_316:
                         state->frogCursor[0] = 0;
                         state->charPickTurn = 0;
                         state->frogPickTurn = (u8) -1;
-                        state->unkB0 = lbl_8029EEC8;
+                        state->unkB0 = 0.0f;
                         state->unk55 = 3;
                         PlayUISound(0x178);
                     }
@@ -609,7 +606,7 @@ loop_316:
                             state->unkA0[state->activePlayerCursor] = -1.0f;
                             state->activePlayerCursor -= 1;
                             state->unk92[state->activePlayerCursor] = 3;
-                            state->widgets[13 + state->activePlayerCursor].target = lbl_8029EEB8;
+                            state->widgets[13 + state->activePlayerCursor].target = 1.2f;
                             state->widgets[13 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(0x177);
                         } else {
@@ -624,7 +621,7 @@ loop_316:
                             state->unkA0[state->activePlayerCursor] = -1.0f;
                             state->activePlayerCursor += 1;
                             state->unk92[state->activePlayerCursor] = 3;
-                            state->widgets[13 + state->activePlayerCursor].target = lbl_8029EEB8;
+                            state->widgets[13 + state->activePlayerCursor].target = 1.2f;
                             state->widgets[13 + state->activePlayerCursor].rate = 0.3f;
                             PlayUISound(0x177);
                         } else {
@@ -649,7 +646,7 @@ loop_316:
                 if (state->unk92[slotIndex] != 3) {
                     state->unkA0[slotIndex] -= (1.0f / 60.0f);
                 }
-                if (state->unkA0[slotIndex] < lbl_8029EEC8) {
+                if (state->unkA0[slotIndex] < 0.0f) {
                     switch (state->unk92[slotIndex]) {
                     case 0:
                         randBit = MTRandomSmall() & 1;
@@ -1126,4 +1123,1196 @@ loop_316:
         catchUpIndex += 1;
         goto loop_316;
     }
+}
+
+/* PadSlot::rawAnalogPair (game/GameSystem.h) is a raw 32-bit copy of
+ * PADStatus starting at `analogA` (see game/GameSystem_2.c's own
+ * UpdatePadSlot: `slot->rawAnalogPair = *(s32 *) &status->analogA;`) -
+ * i.e. byte layout analogA/analogB/err/pad. PADStatus.err therefore
+ * survives at PadSlot+0x22 (0x20 + 2), confirmed via this cluster's own
+ * disasm (`lbz r0, 0x22(slot); extsb r0, r0; cmpwi r0, -1`). */
+static s8 PadSlotErr(PadSlot *slot) {
+    return ((s8 *) &slot->rawAnalogPair)[2];
+}
+
+static s32 NextPadSlotCandidate(s32 padSlot) {
+    switch (padSlot) {
+    case 0:
+    case 1:
+    case 2:
+        return padSlot + 1;
+    case 3:
+        return 5;
+    default:
+        return 0;
+    }
+}
+
+static s32 PrevPadSlotCandidate(s32 padSlot) {
+    switch (padSlot) {
+    case 0:
+        return 5;
+    case 1:
+    case 2:
+    case 3:
+        return padSlot - 1;
+    default:
+        return 3;
+    }
+}
+
+/**
+ * @note Address: 0x800C2E80
+ * @note Size: 0x80
+ * @note Match: 100% (fuzzy)
+ *
+ * VS Arena ENTRY screen's "next controller/COM assignment" cursor
+ * cycler. Advances `padSlot` through 0->1->2->3->5->0->... (skipping the
+ * unused index 4 - only 4 real physical ports exist), then rejects any
+ * candidate physical port (0-3) that isn't actually connected this frame
+ * (NULL `state->pads[]` entry, or a disconnected PADStatus.err) by
+ * retrying with the next candidate in the same cycle. Candidate 5
+ * ("COM") is always accepted without a `state->pads[]` lookup.
+ */
+s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
+    s32 candidate = padSlot;
+    PadSlot *slot;
+
+    for (;;) {
+        candidate = NextPadSlotCandidate(candidate);
+
+        if (candidate < 4) {
+            if ((u32) candidate > 3) {
+                slot = NULL;
+            } else {
+                /* The `slot == NULL` arm below is a no-op re-assignment -
+                 * kept because retail's own real object code has a
+                 * genuine standalone "slot = NULL" + branch for this
+                 * exact case (not simply falling through), confirmed via
+                 * disasm; writing this as a plain `if (slot != NULL)`
+                 * wrapper instead compiles to fewer real instructions
+                 * than retail. */
+                slot = state->pads[candidate];
+                if (slot == NULL) {
+                    slot = NULL;
+                } else if (PadSlotErr(slot) == PAD_ERR_NO_CONTROLLER) {
+                    slot = NULL;
+                }
+            }
+            if (slot == NULL) {
+                continue;
+            }
+        }
+        return candidate;
+    }
+}
+
+/**
+ * @note Address: 0x800C2F00
+ * @note Size: 0x80
+ * @note Match: 100% (fuzzy)
+ *
+ * VS Arena ENTRY screen's "previous controller/COM assignment" cursor
+ * cycler - the decrement counterpart of GetNextPadSlot above. Cycles
+ * 0<-1<-2<-3<-5<-0<-... (same skipped index 4), with the same
+ * connectivity-retry logic.
+ */
+s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
+    s32 candidate = padSlot;
+    PadSlot *slot;
+
+    for (;;) {
+        candidate = PrevPadSlotCandidate(candidate);
+
+        if (candidate < 4) {
+            if ((u32) candidate > 3) {
+                slot = NULL;
+            } else {
+                slot = state->pads[candidate];
+                if (slot == NULL) {
+                    slot = NULL;
+                } else if (PadSlotErr(slot) == PAD_ERR_NO_CONTROLLER) {
+                    slot = NULL;
+                }
+            }
+            if (slot == NULL) {
+                continue;
+            }
+        }
+        return candidate;
+    }
+}
+
+/**
+ * @note Address: 0x800C2F80
+ * @note Size: 0x40
+ * @note Match: 100% (fuzzy)
+ *
+ * Returns `state->pads[padIndex]` only if `padIndex` is a real physical
+ * port index (0-3) AND that port is actually connected this frame (non-
+ * NULL, PADStatus.err != PAD_ERR_NO_CONTROLLER) - NULL otherwise. Used
+ * both to fetch a connected pad's input and, via its NULL/non-NULL
+ * result alone, as a plain "is this index a connected controller"
+ * predicate (VsArenaStateCluster.c's own ENTRY/ASSIGN-PLAYERS join
+ * scans).
+ */
+PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
+    PadSlot *slot;
+
+    if ((u32) padIndex > 3) {
+        return NULL;
+    }
+    slot = state->pads[padIndex];
+    if (slot == NULL) {
+        return NULL;
+    }
+    if (PadSlotErr(slot) == PAD_ERR_NO_CONTROLLER) {
+        return NULL;
+    }
+    return slot;
+}
+
+/**
+ * @note Address: 0x800C2FC0
+ * @note Size: 0x354
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws the ruleset page of the VS arena setup (tab 0), faded by that tab's
+ * glow: the frame of the panel from the first icon sheet, then, from the
+ * second, the highlight over the ruleset the player has picked (total score
+ * or most holes won) with that ruleset's blurb below it. While the menu is
+ * locked, DrawVsArenaPromptBar draws what is over the frame.
+ */
+void DrawVsArenaRulesetSelect(VsArenaSetupState *state) {
+    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[0].value) | 0xFFFF0000 | 0xFF00;
+    ShapeRecord *icon;
+
+    icon = GetRenderSlotIcon(g_actorTable[4]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuad(&lbl_802506E8[0], 1, color);
+    DrawColoredQuadAtCorners(&lbl_802506E8[1], 1, color, 0x80, 0x140, 0x200, 0x180);
+    DrawColoredQuadAtCorners(&lbl_802506E8[2], 1, color, 0x80, 0x120, 0x200, 0x140);
+    DrawColoredQuadOffset(&lbl_802506E8[3], 1, color, 0x200, 0x120);
+    DrawColoredQuadAtCorners(&lbl_802506E8[4], 1, color, 0x200, 0x140, 0x220, 0x180);
+    DrawColoredQuadOffset(&lbl_802506E8[5], 1, color, 0x200, 0x180);
+    DrawColoredQuadAtCorners(&lbl_802506E8[6], 1, color, 0x80, 0x180, 0x200, 0x1A0);
+    DrawColoredQuadOffset(&lbl_802506E8[7], 1, color, 0x60, 0x180);
+    DrawColoredQuadAtCorners(&lbl_802506E8[8], 1, color, 0x60, 0x140, 0x80, 0x180);
+    DrawColoredQuadOffset(&lbl_802506E8[9], 1, color, 0x60, 0x120);
+    if (state->ruleset != 0) {
+        DrawColoredQuadOffset(&lbl_802506E8[10], 1, color, 0xE8, 0x98);
+    } else {
+        DrawColoredQuadOffset(&lbl_802506E8[11], 1, color, 0xD0, 0xDA);
+    }
+
+    icon = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&lbl_802509C8[1], 1, color, 0x113, 0x1A4);
+    if (state->ruleset != 0) {
+        DrawColoredQuadAtCorners(&lbl_802509C8[3], 1, color, 0xBA, 0xD5, 0x1C6, 0x10F);
+    } else {
+        DrawColoredQuadAtCorners(&lbl_802509C8[2], 1, color, 0xD7, 0x93, 0x1A9, 0xCD);
+    }
+
+    SetFontAtlas(0);
+    DrawMultilineText(0x6E, 0x131, 0x12, 0x1A, 1, (&g_activeVsSetupStringTable->vsRuleTotalScoreDesc)[state->ruleset], state->tabGlow[0].active | 0xFFFF0000 | 0xFF00);
+    if (state->menuInputLocked != 0) {
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[0].active);
+    }
+}
+
+/**
+ * @note Address: 0x800C3314
+ * @note Size: 0x354
+ * @note Match: 79.15% (fuzzy)
+ *
+ * Draws the player rows of the VS arena setup (tab 1), faded by that
+ * tab's glow: the header, then for each of the four rows its label and a
+ * bar whose height follows the row's widget, and then for each row the
+ * cells of the players up to it (a rect picked by the controller port the
+ * player was given, the highlighted one while port 1 is taken in the
+ * alternate state). While the menu is locked DrawVsArenaPromptBar draws over it.
+ *
+ * NonMatching: retail adds the rect table's offset to the data base afresh at
+ * every use; MWCC folds it into one register here.
+ */
+void DrawVsArenaPlayerRows(VsArenaSetupState *state) {
+    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[1].value) | 0xFFFF0000 | 0xFF00;
+    ShapeRecord *icon;
+    s32 *rowY;
+    s32 row;
+    s32 col;
+    s32 y;
+
+    icon = GetRenderSlotIcon(g_actorTable[4]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadAtCorners(&ENTRY_RECTS[10], 1, color, 0x41, 0x25, 0xD7, 0x4E);
+    DrawColoredQuadOffset(&ENTRY_RECTS[12], 1, color, 0xE7, 0x1D);
+
+    rowY = (s32 *) &SHOP_RECTS[0x3A];
+    for (row = 0; row < 4; row++) {
+        s32 rowCenter = rowY[row];
+        s32 half = (s32) (lbl_8029EF1C * state->widgets[row].current);
+
+        DrawColoredQuadOffset(&ENTRY_RECTS[row + 0xD], 1, color, 0x40, rowCenter - 0x10);
+        DrawColoredQuadAtCorners(&ENTRY_RECTS[row + 0x11], 1, color, 0xB4, rowCenter - half, 0xDC, rowCenter + half);
+    }
+
+    for (row = 0, y = 0x93; row < 4; row++, y += 0x50) {
+        s32 top = y - 0x24;
+        s32 bottom = y + 0x24;
+        s32 cellColor = (u8) (s32) (lbl_8029EF18 * (state->tabGlow[1].value * (lbl_8029EEE4 * (state->widgets[row].current - lbl_8029EEB0) + lbl_8029EEE0))) | 0xFFFF0000 | 0xFF00;
+        s32 x = 0x113;
+
+        for (col = 0; col <= row; col++, x += 0x60) {
+            s8 port = state->playerPadSlot[col];
+
+            switch (port) {
+            case 1: {
+                s32 cell = 0x16;
+
+                if (state->unk40 != 0) {
+                    cell = 0x1B;
+                }
+                DrawColoredQuadAtCorners(&ENTRY_RECTS[cell], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                break;
+            }
+            case 0:
+            case 2:
+            case 3:
+            case 4:
+                DrawColoredQuadAtCorners(&ENTRY_RECTS[port + 0x15], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                break;
+            default:
+                DrawColoredQuadAtCorners(&ENTRY_RECTS[0x1A], 1, cellColor, x - 0x2C, top, x + 0x2C, bottom);
+                break;
+            }
+        }
+    }
+
+    icon = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x201, 0x28);
+    if (state->menuInputLocked != 0) {
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[1].active);
+    }
+}
+
+/**
+ * @note Address: 0x800C3668
+ * @note Size: 0x3A0
+ * @note Match: 76.77% (fuzzy)
+ *
+ * Draws the player slots of the VS arena setup (tab 2), faded by that tab's
+ * glow. The x of each slot comes from a row of the table at lbl_802502B0 +
+ * 0x3F8 picked by how many players have joined (four s16 per row). The
+ * background and one frame per slot (one more than have joined) go first,
+ * then two highlights over the slot of the active cursor whose size follows
+ * that slot's widget, and then in each slot the cell of the controller port
+ * its player was given (the same rects as the player rows). While the menu is
+ * locked DrawVsArenaPromptBar draws over it.
+
+ *
+ * NonMatching: retail adds the rect table's offset to the data base afresh at
+ * every use; MWCC folds it into one register here.
+ */
+void DrawVsArenaPlayerSlots(VsArenaSetupState *state) {
+    u8 joined = state->joinedPlayerCount;
+    s32 count = joined + 1;
+    s16 *slotX = (s16 *) (lbl_802502B0 + 0x3F8 + joined * 8);
+    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[2].value) | 0xFFFF0000 | 0xFF00;
+    ShapeRecord *icon;
+    s32 i;
+    s32 cursor;
+    s32 left;
+    s32 right;
+    f32 grow;
+
+    icon = GetRenderSlotIcon(g_actorTable[4]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuad(&ENTRY_RECTS[0x1C], 1, color);
+    for (i = 0; i < count; i++) {
+        DrawColoredQuadOffset(&ENTRY_RECTS[i + 0x1D], 1, color, slotX[i] - 0x1C, 0xA1);
+    }
+
+    cursor = state->activePlayerCursor;
+    grow = state->widgets[cursor + 8].current;
+    left = slotX[cursor] - (s32) (10.0f * grow);
+    right = slotX[cursor] + (s32) (10.0f * grow);
+    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x21], 1, color, left, (s32) (lbl_8029EF24 * grow) + 0x106, right, (s32) (lbl_8029EF28 * grow) + 0x106);
+    grow = state->widgets[cursor + 8].current;
+    DrawColoredQuadAtCorners(&ENTRY_RECTS[0x22], 1, color, left, (s32) (lbl_8029EF2C * grow) + 0x106, right, (s32) (lbl_8029EF30 * grow) + 0x106);
+
+    for (i = 0; i < count; i++) {
+        s8 port = state->playerPadSlot[i];
+        s32 x = slotX[i];
+        f32 widget = state->widgets[i + 8].current;
+        s32 half = (s32) (lbl_8029EF34 * widget);
+        s32 top = (s32) (lbl_8029EF38 * widget);
+        s32 bottom = (s32) (lbl_8029EF3C * widget);
+
+        switch (port) {
+        case 1: {
+            s32 cell = 0x16;
+
+            if (state->unk40 != 0) {
+                cell = 0x1B;
+            }
+            DrawColoredQuadAtCorners(&ENTRY_RECTS[cell], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
+            break;
+        }
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+            DrawColoredQuadAtCorners(&ENTRY_RECTS[port + 0x15], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
+            break;
+        default:
+            DrawColoredQuadAtCorners(&ENTRY_RECTS[0x1A], 1, color, x - half, top + 0x106, x + half, bottom + 0x106);
+            break;
+        }
+    }
+
+    icon = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x201, 0x28);
+    if (state->menuInputLocked != 0) {
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[2].active);
+    }
+}
+
+/**
+ * @note Address: 0x800C3A08
+ * @note Size: 0x474
+ * @note Match: 78.28% (fuzzy)
+ *
+ * Draws the SELECT A CHARACTER AND FROG tab of the VS arena setup (tab 3),
+ * faded by that tab's glow. The x of each slot comes from a row of the table
+ * at lbl_802502B0 + 0x418 picked by how many players have joined. For each
+ * slot up to the joined count it draws the frame, the name plate and the
+ * cell of its controller port; then, up to the player now picking, that
+ * player's character portrait (from the sheet the character falls on, nine
+ * to a sheet) and, up to the one now picking a frog, the frog; the arrows
+ * beside the slot being picked in the character (3) and frog (4) states; and
+ * the footer. While the menu is locked DrawVsArenaPromptBar draws over it.
+
+ *
+ * NonMatching: retail adds the rect table's offset to the data base afresh at
+ * every use; MWCC folds it into one register here.
+ */
+void DrawVsArenaCharacterAndFrogSelect(VsArenaSetupState *state) {
+    u8 joined = state->joinedPlayerCount;
+    s16 *slotX = (s16 *) (lbl_802502B0 + 0x418 + joined * 8);
+    s32 color = (u8) (s32) (lbl_8029EF18 * state->tabGlow[3].value) | 0xFFFF0000 | 0xFF00;
+    ShapeRecord *icon;
+    s32 i;
+
+    icon = GetRenderSlotIcon(g_actorTable[4]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuad(&ENTRY_RECTS[0x23], 1, color);
+    for (i = 0; i < joined + 1; i++) {
+        s8 port = state->playerPadSlot[i];
+
+        DrawColoredQuadOffset(&ENTRY_RECTS[0x24], 1, color, slotX[i] - 0x4C, 0x92);
+        DrawColoredQuadOffset(&ENTRY_RECTS[i + 0x1D], 1, color, slotX[i] - 0x3B, 0x61);
+        switch (port) {
+        case 1: {
+            s32 cell = 0x26;
+
+            if (state->unk40 != 0) {
+                cell = 0x2B;
+            }
+            DrawColoredQuadAtCorners(&ENTRY_RECTS[cell], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
+            break;
+        }
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+            DrawColoredQuadAtCorners(&ENTRY_RECTS[port + 0x25], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x2F, 0x87);
+            break;
+        default:
+            DrawColoredQuadAtCorners(&ENTRY_RECTS[0x2A], 1, color, slotX[i] - 4, 0x54, slotX[i] + 0x3C, 0x87);
+            break;
+        }
+    }
+
+    for (i = 0; i <= (s8) state->charPickTurn; i++) {
+        u8 character = state->characterCursor[i];
+
+        icon = GetRenderSlotIcon(g_actorTable[character / 9 + 9]);
+        EnableBlendingB();
+        BindTextTexture(icon->firstPrimitive.textureId);
+        SetTevPresetA(1);
+        DrawColoredQuadOffset(&PORTRAIT_RECTS[0x12 + character], 1, color, slotX[i] - 0x50, 0xA2);
+    }
+
+    icon = GetRenderSlotIcon(g_actorTable[11]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    for (i = 0; i <= (s8) state->frogPickTurn; i++) {
+        DrawColoredQuadOffset(&PORTRAIT_RECTS[0x26 + state->frogCursor[i]], 1, color, slotX[i] - 0x20, 0x14A);
+    }
+
+    icon = GetRenderSlotIcon(g_actorTable[4]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    if (state->unk55 == 3) {
+        s32 turn = (s8) state->charPickTurn;
+
+        DrawColoredQuadOffset(&ENTRY_RECTS[0x2C], 1, color, slotX[turn] - 0x45, 0xDC);
+        DrawColoredQuadOffset(&ENTRY_RECTS[0x2D], 1, color, slotX[turn] + 0x2D, 0xDC);
+    }
+    if (state->unk55 == 4) {
+        s32 turn = (s8) state->frogPickTurn;
+
+        DrawColoredQuadOffset(&ENTRY_RECTS[0x2C], 1, color, slotX[turn] - 0x45, 0x15E);
+        DrawColoredQuadOffset(&ENTRY_RECTS[0x2D], 1, color, slotX[turn] + 0x2D, 0x15E);
+    }
+
+    icon = GetRenderSlotIcon(g_actorTable[5]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&SHOP_RECTS[1], 1, color, 0x113, 0x1A6);
+    if (state->menuInputLocked != 0) {
+        DrawVsArenaPromptBar(state, 0, &color, state->tabGlow[3].active);
+    }
+}
+
+/* still-unclaimed sibling in the same auto blob, real confirmed 4-arg call site only, out of this function's own scope */
+
+/**
+ * @note Address: 0x800C3E7C
+ * @note Size: 0xA94
+ * @note Match: 67.48% (fuzzy)
+ *
+ * Draws the GET READY item-shop screen for one player of
+ * UpdateVsArenaSetupState's own VsArenaSetupState wizard (states 6-9,
+ * one call per active player's turn) - `state` is the same
+ * VsArenaSetupState already confirmed in game/UpdateVsArenaSetupState.c/
+ * include/game/UpdateVsArenaSetupState.h, `playerIndex` selects which of
+ * the 4 joined players' turn this is. Every per-player field access
+ * below (readySubState/stockedCursor/pickedCursor/characterCursor/
+ * frogCursor/doneMenuCursor/pickedCount/pickedItems/tabGlow[4+playerIndex]) is a
+ * real confirmed VsArenaSetupState field indexed by playerIndex,
+ * matching ground-truth disasm's own `state + playerIndex` pointer-shift
+ * addressing (a shift-then-fixed-displacement idiom that lands on the
+ * SAME byte as `state->field[playerIndex]` for every one of these
+ * per-player-stride-1 arrays).
+ *
+ * Real logic, in order:
+ * 1) Builds a fade-blended ARGB-ish color (`panelColor`) from
+ *    tabGlow[4+playerIndex].value (0-1 fade fraction) and unkFC (a 2nd
+ *    generic flash timer), then draws the item-name text panel + its
+ *    background quad using MessageTexCacheSlot-style icon lookups
+ *    through g_scene+0x4C/g_actorTable (same chain already
+ *    established in game/InitVsSetupState.c).
+ * 2) 4 more static background quads/corner-quads for the panel frame,
+ *    2 of which use `state->widgets[12].current`-scaled corner offsets (a shared
+ *    "panel scale" field also read directly, not otherwise modeled
+ *    here) and one keyed off `state->characterCursor[playerIndex]+8`.
+ * 3) If `state->unk100 < 0xFF` (see include/game/UpdateVsArenaSetupState.h's
+ *    own field comment - this function is its sole known consumer):
+ *    draws the "STOCKED" item catalog grid (17
+ *    slots, `stockedItemCounts[i] != 0` gates each), the current
+ *    player's own 5-slot picked-item review row (only while animating -
+ *    `widgets[player*5+slot+0x59].current != .target` OR the +0xB1
+ *    sibling widget hasn't settled either), and the panel's own item-
+ *    count/highlight background quads.
+ * 4) If `state->unk100 != 0`: a 3-iteration loop drawing the ENTRY/
+ *    ASSIGN-PLAYERS-style controller-port highlight row background
+ *    quads (`+0x27`/`+0x54`/`+0x108`/`+0x1BC` column x-positions per
+ *    row, `lbl_8016CFEC`-independent local table `&lbl_802502B0[0x3C]`
+ *    supplying 6 per-row column-slot ids into `lbl_802509C8`).
+ * 5) Draws the current player's own picked-item review row again
+ *    (unconditionally this time, gated only by `pickedCount[playerIndex]`)
+ *    and 2 more per-player summary panels (character portrait frame at
+ *    `characterCursor[playerIndex]`, frog portrait frame at
+ *    `frogCursor[playerIndex]`), each preceded by the same
+ *    icon-lookup+BindTextTexture+SetTevPresetA sequence.
+ * 6) If `state->unk100 < 0xFF`: a 2-case switch on
+ *    `readySubState[playerIndex]` forwards a "STOCKED"/picked-item name
+ *    tooltip (DrawMultilineText) using the item id under
+ *    the cursor (case 0: `stockedCursor[playerIndex]`; case 1: the
+ *    OTHER active player's own `pickedItems[..][pickedCursor[
+ *    playerIndex]]` - exact cross-player indexing not fully resolved
+ *    here) looked up in the shared `g_activeStockedItemTable` name/desc table.
+ * 7) If `state->menuInputLocked` (menu-input-locked flag) is set, forwards to
+ *    DrawVsArenaPromptBar (still-unclaimed sibling, real 4-arg call site only).
+ *
+ * NonMatching, 427/765 instruction mismatches. The repeated "icon
+ * lookup" (10 call sites, one per EnableBlendingB/BindTextTexture/
+ * SetTevPresetA sequence) is extracted into a `static` helper
+ * (`GetRenderSlotIcon`, indexing `shapeTable->entries[]` instead of
+ * raw byte-pointer arithmetic) that MWCC inlines
+ * back in - this specific indexing style is required to reproduce
+ * retail's exact addressing mode at every site; raw pointer arithmetic
+ * here compiles to a different, wrong addressing mode. Tried and
+ * REJECTED: caching `lbl_802502B0`'s base address into a local pointer
+ * once at function entry (retail's disasm does cache it, but only for
+ * a handful of call sites, not globally) - applying it uniformly
+ * regressed mismatches.
+ *
+ * All quad-rect lookups past `lbl_802502B0`'s own 0x50-byte bound are
+ * now expressed as real array indices into the actual neighboring .data
+ * objects (`lbl_80250300`/`lbl_80250358`/`lbl_802506E8`/`lbl_802509C8` -
+ * dtk's own real relocation-based symbol boundaries, not artificial
+ * splits) instead of raw `lbl_802502B0 + N` byte-pointer casts - this
+ * closed 31 instruction mismatches and shrank the byte-length gap
+ * (2688 vs retail's 2708, was 2724) without any caching. Remaining gap
+ * is dominated by the pre-existing color-computation scheduling
+ * tie-break documented below, plus a handful of remaining
+ * `g_actorTable` base-pointer caching choices that don't fit
+ * a single uniform rule.
+ *
+ * Real gap NOT yet root-caused: retail computes all 3 colors as one
+ * tight block right after the prologue (confirmed via disasm - r19/r30
+ * are both live before the very first function call), matching this
+ * source's own declaration order, but this compile's scheduler still
+ * interleaves the `lbl_8029EEB0`/`lbl_8029EF18` loads in the opposite
+ * order retail uses for the FIRST couple of instructions - a pure
+ * instruction-scheduling tie-break within an otherwise-correct 3-value
+ * preload, not tried against the permuter yet (this session's own
+ * permuter attempt hit an unrelated environment gap - decomp-permuter's
+ * `preprocess()` shells out to a bare `cpp` binary not present on
+ * PATH in this worktree, independent of the project's own decompctx.py-
+ * based fix for the same step).
+ */
+void DrawVsArenaItemShop(VsArenaSetupState *state, s32 playerIndex) {
+    f32 tabValue = state->tabGlow[4 + playerIndex].value;
+    u32 panelColor = (u8) (s32) (lbl_8029EF18 * tabValue) | 0xFFFFFF00;
+    u32 leftColor, rightColor;
+    void *renderSlot;
+    ShapeRecord *icon;
+    s32 i;
+
+    tabValue = state->tabGlow[4 + playerIndex].value;
+    leftColor = (u8) (s32) (lbl_8029EF18 * (tabValue * (lbl_8029EEB0 - state->unkFC))) | 0xFFFFFF00;
+    rightColor = (u8) (s32) (lbl_8029EF18 * (tabValue * state->unkFC)) | 0xFFFFFF00;
+
+    renderSlot = g_actorTable[4];
+    icon = GetRenderSlotIcon(renderSlot);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&lbl_802506E8[playerIndex + 0x1D], 1, panelColor, 0x9D, 0x21);
+
+    renderSlot = g_actorTable[5];
+    icon = GetRenderSlotIcon(renderSlot);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&lbl_802509C8[1], 1, panelColor, 0x207, 0x26);
+    DrawColoredQuadOffset(&lbl_802509C8[4], 1, panelColor, 0xC7, 0x1F);
+    DrawColoredQuadOffset(&lbl_802509C8[5], 1, panelColor, 0xE7, 0x56);
+    DrawColoredQuad(&lbl_802509C8[6], 1, panelColor);
+    DrawColoredQuadAtCorners(&lbl_802509C8[7], 1, panelColor,
+                              (s32) (-100.0f * state->widgets[12].current) + 0x81, (s32) (-28.0f * state->widgets[12].current) + 0x90,
+                              (s32) (100.0f * state->widgets[12].current) + 0x81, (s32) (28.0f * state->widgets[12].current) + 0x90);
+    DrawColoredQuadAtCorners(&lbl_802509C8[state->characterCursor[playerIndex] + 8], 1, panelColor,
+                              (s32) (56.0f * state->widgets[12].current) + 0x81, (s32) (-15.0f * state->widgets[12].current) + 0x90,
+                              (s32) (88.0f * state->widgets[12].current) + 0x81, (s32) (17.0f * state->widgets[12].current) + 0x90);
+
+    if (state->unk100 < 0xFF) {
+        DrawColoredQuadOffset(&lbl_802509C8[0xB], 1, leftColor, 0x21D, 0xAD);
+    }
+    if (state->unk100 < 0xFF) {
+        renderSlot = g_actorTable[6];
+        icon = GetRenderSlotIcon(renderSlot);
+        EnableBlendingB();
+        BindTextTexture(icon->firstPrimitive.textureId);
+        SetTevPresetA(1);
+        DrawColoredQuadOffset(&lbl_802509C8[0x25], 1, leftColor, 0x1D, 0xAD);
+
+        renderSlot = g_actorTable[5];
+        icon = GetRenderSlotIcon(renderSlot);
+        EnableBlendingB();
+        BindTextTexture(icon->firstPrimitive.textureId);
+        SetTevPresetA(1);
+
+        for (i = 0; i < 0x11; i++) {
+            u8 itemId = state->stockedItemCounts[i];
+
+            if (itemId != 0) {
+                DrawColoredQuadOffset(&lbl_802509C8[itemId + 0xC], 1, leftColor,
+                                      lbl_80250300[i].x + 0x3C, lbl_80250300[i].y + 0x14);
+            }
+        }
+
+        renderSlot = g_actorTable[7];
+        icon = GetRenderSlotIcon(renderSlot);
+        EnableBlendingB();
+        BindTextTexture(icon->firstPrimitive.textureId);
+        SetTevPresetA(1);
+
+        for (i = 0; i < 0x11; i++) {
+            if (state->stockedItemCounts[i] != 0) {
+                s32 idx = i + playerIndex * 0x11;
+
+                DrawColoredQuadOffset(&lbl_802509C8[0x26], 1, leftColor,
+                                      (s32) state->widgets[idx + 0x15].current, (s32) state->widgets[idx + 0x6D].current);
+            }
+        }
+
+        for (i = state->pickedCount[playerIndex]; i < 5; i++) {
+            s32 idx = playerIndex * 5 + i;
+            VsArenaWidget *wx = &state->widgets[idx + 0x59];
+            VsArenaWidget *wy = &state->widgets[idx + 0xB1];
+
+            if ((wx->current != wx->target) || (wy->current != wy->target)) {
+                DrawColoredQuadOffset(&lbl_802509C8[0x26 + state->pickedItems[playerIndex][i]], 1, leftColor,
+                                      (s32) wx->current, (s32) wy->current);
+            }
+        }
+    }
+
+    if (state->unk100 != 0) {
+        u8 *columnIds = &lbl_802502B0[0x3C];
+        s32 y = 0xB0;
+
+        renderSlot = g_actorTable[5];
+        icon = GetRenderSlotIcon(renderSlot);
+        EnableBlendingB();
+        BindTextTexture(icon->firstPrimitive.textureId);
+        SetTevPresetA(1);
+
+        for (i = 0; i < 3; i++) {
+            s32 y2 = y + 0x50;
+
+            DrawColoredQuadOffset(&lbl_802509C8[0x17], 1, rightColor, 0x1C, y);
+            DrawColoredQuadAtCorners(&lbl_802509C8[0x18], 1, rightColor, 0xFC, y, 0x124, y2);
+            DrawColoredQuadOffset(&lbl_802509C8[0x19], 1, rightColor, 0x124, y);
+            DrawColoredQuadAtCorners(&lbl_802509C8[0x18], 1, rightColor, 0x1B4, y, 0x1D4, y2);
+            DrawColoredQuadOffset(&lbl_802509C8[0x1A], 1, rightColor, 0x1D4, y);
+            DrawColoredQuadOffset(&lbl_802509C8[i + 8], 1, rightColor, 0x27, y + 0x17);
+            DrawColoredQuadOffset(&lbl_802509C8[columnIds[0] + 0x1B], 1, rightColor, 0x54, y + 0x11);
+            DrawColoredQuadOffset(&lbl_802509C8[columnIds[1] + 0x1B], 1, rightColor, 0x54, y + 0x27);
+            DrawColoredQuadOffset(&lbl_802509C8[columnIds[2] + 0x1B], 1, rightColor, 0x108, y + 0x11);
+            DrawColoredQuadOffset(&lbl_802509C8[columnIds[3] + 0x1B], 1, rightColor, 0x108, y + 0x27);
+            DrawColoredQuadOffset(&lbl_802509C8[columnIds[4] + 0x1B], 1, rightColor, 0x1BC, y + 0x11);
+            DrawColoredQuadOffset(&lbl_802509C8[columnIds[5] + 0x1B], 1, rightColor, 0x1BC, y + 0x27);
+
+            y += 0x50;
+            columnIds += 6;
+        }
+    }
+
+    renderSlot = g_actorTable[7];
+    icon = GetRenderSlotIcon(renderSlot);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+
+    for (i = 0; i < state->pickedCount[playerIndex]; i++) {
+        s32 idx = playerIndex * 5 + i;
+
+        DrawColoredQuadOffset(&lbl_802509C8[0x26 + state->pickedItems[playerIndex][i]], 1, panelColor,
+                              (s32) state->widgets[idx + 0x59].current, (s32) state->widgets[idx + 0xB1].current);
+    }
+
+    renderSlot = g_actorTable[5];
+    icon = GetRenderSlotIcon(renderSlot);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&lbl_802509C8[0x16], 1, panelColor,
+                          (s32) state->widgets[playerIndex + 13].current, (s32) state->widgets[playerIndex + 17].current);
+
+    {
+        Actor *charSlot = g_actorTable[state->characterCursor[playerIndex] / 9 * 4 + 9];
+
+        renderSlot = charSlot;
+        icon = GetRenderSlotIcon(renderSlot);
+        EnableBlendingB();
+        BindTextTexture(icon->firstPrimitive.textureId);
+        SetTevPresetA(1);
+        DrawColoredQuadAtCorners(&lbl_80250358[0x12 + state->characterCursor[playerIndex]], 1, panelColor, 0x23, 0x13, 0x93, 0x83);
+    }
+
+    renderSlot = g_actorTable[0xB];
+    icon = GetRenderSlotIcon(renderSlot);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadAtCorners(&lbl_80250358[0x26 + state->frogCursor[playerIndex]], 1, panelColor, 0x8A, 0x57, 0xB6, 0x83);
+
+    if (state->unk100 < 0xFF) {
+        SetFontAtlas(0);
+        switch (state->readySubState[playerIndex]) {
+        case 0: {
+            u8 stockedId = state->stockedCursor[playerIndex];
+
+            if (state->stockedItemCounts[stockedId] != 0) {
+                DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
+                                          g_activeStockedItemTable[stockedId].desc,
+                                          (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
+            }
+            break;
+        }
+        case 1: {
+            u8 pickedId = state->pickedItems[playerIndex][state->pickedCursor[playerIndex]];
+
+            DrawMultilineText(0x41, 0x17F, 0x12, 0x14, 0,
+                                      g_activeStockedItemTable[pickedId].desc,
+                                      (u8) (s32) (lbl_8029EF18 * (state->tabGlow[4 + playerIndex].value * (lbl_8029EEB0 - state->unkFC))) | 0x7D0000 | 0xFC00);
+            break;
+        }
+        }
+    }
+
+    if (state->menuInputLocked != 0) {
+        s32 sp8 = (s32) panelColor;
+
+        DrawVsArenaPromptBar(state, 1, &sp8, *(u8 *) ((u8 *) &state->tabGlow[4 + playerIndex] + 4));
+    }
+}
+
+/**
+ * @note Address: 0x800C4910
+ * @note Size: 0x394
+ * @note Match: 100% (fuzzy)
+ *
+ * Draws the button prompt bar the VS arena screens show while their menu is
+ * locked: a nine-part frame, the two button icons on it and the prompt text,
+ * "Select/OK/Return" or, with `itemShop`, "Select/Add-Remove/Done!" (the
+ * frame's left icon column then sits a little further left and its last icon
+ * is another). Every quad is drawn in `*color`; `textAlpha` is the text's
+ * alpha, over a fixed color. The first argument is not read.
+ */
+void DrawVsArenaPromptBar(void *unused, s32 itemShop, s32 *color, u8 textAlpha) {
+    ShapeRecord *icon;
+
+    icon = GetRenderSlotIcon(g_actorTable[8]);
+    EnableBlendingB();
+    BindTextTexture(icon->firstPrimitive.textureId);
+    SetTevPresetA(1);
+    DrawColoredQuadOffset(&lbl_80250358[0], 1, *color, 0x96, 0x96);
+    DrawColoredQuadAtCorners(&lbl_80250358[1], 1, *color, 0x96, 0xCE, 0xB6, 0x106);
+    DrawColoredQuadOffset(&lbl_80250358[2], 1, *color, 0x96, 0x106);
+    DrawColoredQuadAtCorners(&lbl_80250358[3], 1, *color, 0xB6, 0x96, 0x1C2, 0xCE);
+    DrawColoredQuadAtCorners(&lbl_80250358[4], 1, *color, 0xB6, 0xCE, 0x1C2, 0x106);
+    DrawColoredQuadAtCorners(&lbl_80250358[5], 1, *color, 0xB6, 0x106, 0x1C2, 0x126);
+    DrawColoredQuadOffset(&lbl_80250358[6], 1, *color, 0x1C2, 0x96);
+    DrawColoredQuadAtCorners(&lbl_80250358[7], 1, *color, 0x1C2, 0xCE, 0x1E2, 0x106);
+    DrawColoredQuadOffset(&lbl_80250358[8], 1, *color, 0x1C2, 0x106);
+    DrawColoredQuadOffset(&lbl_80250358[9], 1, *color, 0x11E, 0x9C);
+    DrawColoredQuadOffset(&lbl_80250358[10], 1, *color, 0xF7, 0x9A);
+    DrawColoredQuadOffset(&lbl_80250358[10], 1, *color, 0x164, 0x9A);
+    DrawColoredQuadOffset(&lbl_80250358[11], 1, *color, 0xE0, 0xA1);
+    DrawColoredQuadOffset(&lbl_80250358[11], 1, *color, 0x181, 0xA1);
+    if (itemShop != 0) {
+        DrawColoredQuadOffset(&lbl_80250358[12], 1, *color, 0xB9, 0xC9);
+        DrawColoredQuadOffset(&lbl_80250358[13], 1, *color, 0xB9, 0xE1);
+        DrawColoredQuadOffset(&lbl_80250358[16], 1, *color, 0xB5, 0xF9);
+    } else {
+        DrawColoredQuadOffset(&lbl_80250358[12], 1, *color, 0xCB, 0xC9);
+        DrawColoredQuadOffset(&lbl_80250358[13], 1, *color, 0xCB, 0xE1);
+        DrawColoredQuadOffset(&lbl_80250358[14], 1, *color, 0xCB, 0xF9);
+    }
+    SetFontAtlas(0);
+    if (itemShop != 0) {
+        DrawMultilineText(0xE5, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->selectAddRemoveDonePrompt, textAlpha | 0x1E610000 | 0x7300);
+        return;
+    }
+    DrawMultilineText(0xF7, 0xCB, 0x12, 0x18, 1, g_activeVsSetupStringTable->selectOkReturnPrompt, textAlpha | 0x1E610000 | 0x7300);
+}
+
+/**
+ * @note Address: 0x800C4CA4
+ * @note Size: 0x1A4
+ * @note Match: 72.9% (fuzzy)
+ *
+ * GAME_STATE_VS_ARENA (20)'s real exit handler - see game/GameStates.c's
+ * own dispatch table. If the VsArenaSetupState's own +0x42 byte is
+ * zero, skips straight to the teardown below. Otherwise, for each of 4
+ * holes (i = 0..3), copies real per-hole VS-Arena play-state fields
+ * into g_levelTransitionParams' own stride-0x24 per-player record array
+ * (base +4+i*0x24) - the results screen's input data - AND,
+ * duplicating the SAME "only the last iteration survives" overwrite
+ * pattern game/ExitVsSetupState.c already established, into
+ * g_currentSaveSlot's own real "recently used key cache" (+6/+7/+8) and
+ * the first 5 bytes of its "Shop item-collection counters" (+0x19-0x1d,
+ * see include/game/SaveSlotState.h). None of the source-side
+ * VsArenaSetupState field offsets used here (+0x65..0x80) have been
+ * independently confirmed/named by the sibling VS-Arena functions yet -
+ * kept as raw offset casts rather than guessed field names. Also writes
+ * g_levelTransitionParams[0] (2 or 4, keyed by state's own +0x65 byte)
+ * and g_levelTransitionParams[2] (state's own +0x66 byte, +1) once,
+ * before the per-hole loop.
+ *
+ * Finishes with ClearPadSlotFlags(0x1f), ResetScene,
+ * Z_Free(state), state = NULL - the same teardown shape as the 5
+ * sibling state-exit handlers landed earlier this session, though this
+ * one clears ALL pad slots (mask 0x1f) rather than just slot 1.
+ *
+ * NonMatching, honest first-cut only - 94/116 real word diffs (elfutil.py
+ * diff_symbol), NOT close to matching yet. Every real value/field-offset
+ * read and every destination write is confirmed present and correctly
+ * sourced via direct disasm cross-check (no logic/field-offset bugs
+ * found), but retail's real per-hole write-interleaving order and
+ * register reuse pattern differ substantially from this straightforward
+ * transcription - retail appears to read each hole's own "outcome" byte
+ * (+0x78) ONCE and reuse it across all 5 threshold comparisons via a
+ * widening cmplwi chain on one register, and interleaves the
+ * g_levelTransitionParams vs g_currentSaveSlot writes in a different
+ * relative order than this file's own per-threshold pairing. Not
+ * restructured further this pass - a genuine future target, likely
+ * needing either m2c assistance or a scoped permuter run once the
+ * simpler write-ordering hypothesis is worked out by hand.
+ */
+void ExitVsArenaState(void) {
+    void *state = g_vsArenaSetupState;
+    u8 *slot = (u8 *) g_currentSaveSlot;
+
+    if (*(u8 *) ((u8 *) state + 0x42) != 0) {
+        s32 i;
+        u8 reasonByte = (*(u8 *) ((u8 *) state + 0x65) != 0) ? 4 : 2;
+
+        g_levelTransitionParams.exitReason = reasonByte;
+        g_levelTransitionParams.playerCount = *(u8 *) ((u8 *) state + 0x66) + 1;
+
+        for (i = 0; i < 4; i++) {
+            u8 *dest = (u8 *) g_levelTransitionParams.players + i * 0x24;
+            u8 *holeInfo = (u8 *) state + i;
+            u8 *perHoleExtra = (u8 *) state + i * 5;
+            u8 outcome = holeInfo[0x78];
+            u8 v;
+
+            v = (outcome < 1) ? 0 : perHoleExtra[0x7c] + 1;
+            dest[3] = v;
+            slot[0x19] = v;
+
+            v = (outcome < 2) ? 0 : perHoleExtra[0x7d] + 1;
+            dest[4] = v;
+            slot[0x1a] = v;
+
+            v = (outcome < 3) ? 0 : perHoleExtra[0x7e] + 1;
+            dest[5] = v;
+            slot[0x1b] = v;
+
+            v = (outcome < 4) ? 0 : perHoleExtra[0x7f] + 1;
+            dest[6] = v;
+            slot[0x1c] = v;
+
+            v = (outcome < 5) ? 0 : perHoleExtra[0x80] + 1;
+            dest[7] = v;
+            slot[0x1d] = v;
+
+            dest[0] = holeInfo[0x6c];
+            dest[2] = holeInfo[0x70];
+
+            v = holeInfo[0x67];
+            dest[8] = (v > 4) ? 0 : v;
+
+            slot[6] = dest[2] + 1;
+            slot[7] = 0;
+            slot[8] = 0;
+
+            dest[0xa] = holeInfo[0x74];
+        }
+    }
+
+    ClearPadSlotFlags(0x1f);
+    ResetScene(g_scene);
+    Z_Free(state);
+    g_vsArenaSetupState = NULL;
+}
+
+/**
+ * @note Address: 0x800C4E48
+ * @note Size: 0xBE4
+ * @note Match: 65.30% (fuzzy)
+ *
+ * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
+ * 0xD6C-byte VsArenaSetupState record (Z_Malloc(0xD6C), matching
+ * that struct's own confirmed size: 0x11C + 0xC5 widgets * 0x10) and
+ * stores it into `g_vsArenaSetupState`, the global UpdateVsArenaSetupState/
+ * UpdateVsArenaState/ExitVsArenaState/DrawVsArenaItemShop all
+ * operate on (confirmed by this being the only real write site to that
+ * global across the whole auto blob).
+ *
+ * Real logic, in order:
+ * 1) Alloc + zero, then seed 6 randomized idle-animation timers
+ *    (unk98/unk9C, unkA0[4]) via MTRandomFloat() (confirmed real 0-arg
+ *    f32 RNG).
+ * 2) availableCharacterMask (0xB4): base 0xF (4 always-available
+ *    characters - bits 0-3 are Scooter/Picwick/Sluggy/Pan-Pan, per-user
+ *    confirmed via the community wiki's own VS Mode page) OR'd with 15
+ *    more g_currentSaveSlot Bottle-Cap-unlock
+ *    bit tests (+0x32/+0x33/+0x34/+0x7C) - 20 bits total, matching this
+ *    struct's own documented "20 characters" for this mask. `+0x7C` is
+ *    the real `unlockMask` s32 field (include/game/SaveSlotState.h) -
+ *    CORRECTED: was read as `u8`/`lbz` here (3 sites, also feeding
+ *    availableFrogMask below), retail's disasm shows a real `lwz` word
+ *    load at all 3 sites; fixed to `*(s32 *)`, now byte-identical at
+ *    every one of those load instructions. One more condition (`+0x7C &
+ *    0x20`) than the sibling wizard's own +0xB1C mask in
+ *    game/InitVsSetupState.c, consistent with this being a
+ *    genuinely different, independently-implemented character roster
+ *    check.
+ * 3) availableFrogMask (0xB8): base 0xF OR'd with 9 more two-bit-OR'd
+ *    conditions (including 2 more `+0x7C` bit tests than the sibling
+ *    wizard's own +0xB20) - matching this struct's own documented "15
+ *    real frog list" (memory kero_frog_roster).
+ * 4) FadeUpPicwickOverlay(state+0x104, 1.0f) - a real byte/float pair inside
+ *    this struct's own +0x100..+0x11C padding range (same still-
+ *    unnamed region game/DrawVsArenaItemShop.c's own +0x100 byte read touches;
+ *    not promoted to a named field in this pass either).
+ * 5) Bulk-initializes all 0xC5 VsArenaWidget entries to the "already
+ *    settled" default (current=target=1.0, rate=0.0, threshold=0.00001)
+ *    - MWCC's own `-O4` optimizer already unrolls a plain `for (i=0;
+ *    i<0xC5;i++)` loop over this exactly the way retail's disasm shows
+ *    (a 16-wide unrolled `mtctr 0xc`/`bdnz` main loop plus a separate
+ *    5-entry `mtctr`/`bdnz` remainder tail) with no special source
+ *    shape needed - CONFIRMED via elfutil.py diff --full, this whole
+ *    64-store unrolled block is now raw-byte-identical to retail. The
+ *    real per-field store order inside each unrolled group is `target`
+ *    then `current` (not declaration order) - retail's disasm stores
+ *    the higher-offset field first at every site in this file that
+ *    touches a VsArenaWidget pair.
+ * 6) Sets 2 fixed highlight widgets (`widgets[joinedPlayerCount]`/`widgets[joinedPlayerCount+
+ *    4]`, where joinedPlayerCount is this struct's own confirmed "number of joined
+ *    players" field) to 1.2 - the ASSIGN PLAYERS cursor-highlight scale
+ *    for whichever row is currently selected. CORRECTED: the 2nd
+ *    widget's index is `joinedPlayerCount+4`, not `joinedPlayerCount+68` - confirmed via raw
+ *    retail disasm address arithmetic (the literal store displacement
+ *    off the `state+joinedPlayerCount*0x10` base is 0x160/0x15c, i.e. widget slot 4
+ *    relative to `joinedPlayerCount`, not slot 68). The old `+68` index pointed at
+ *    a real, unrelated widget inside the per-player STOCKED-item grid
+ *    range (item 8 below) - a genuine logic bug, not a cosmetic offset.
+ * 7) Seeds the 4 ENTRY-row controller-slot highlight widgets (indices
+ *    13-16 for x, 17-20 for y) to a shared starting position
+ *    (`lbl_80250300[0].x+0x1A`, `.y+0x12`).
+ * 8) For each of the 4 player slots: seeds that player's own 17 STOCKED-
+ *    item grid widgets (`widgets[player*17+item+0x15]`/`+0x6D`) and 5
+ *    picked-item review widgets (`widgets[player*5+slot+0x59]`/`+0xB1`)
+ *    from `lbl_80250300`'s own stocked/picked position tables -
+ *    confirmed the SAME widget-index formulas game/DrawVsArenaItemShop.c reads
+ *    at draw time.
+ * 9) Common state-transition housekeeping shared with other Init*State
+ *    functions (ResetScene, ResetFontAtlases,
+ *    SetDvdReadMode(1), LoadStateScene(g_scene, g_stateAssetTable+0xCC,
+ *    0, 0), SetSyncDvdRead()) plus the same shared screen-fade overlay
+ *    setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on g_screenFadeOverlay) already established
+ *    by game/LevelState.c/game/ScorecardStateInit.c/game/
+ *    InitVsSetupState.c's own identical call shape, here fed from
+ *    2 dedicated 4-word .rodata tables (kFadeColorBlackOpaqueVsArena/kFadeColorBlackTransparentVsArena)
+ *    instead of one shared table's sub-offsets.
+ * 10) Clears g_fadeState's own fade timer and calls
+ *     ConfigurePadRepeatState(0x1F, 0xF, 8, 4) - a wider slot mask (0x1F, 5 bits)
+ *     than the sibling wizard's own ConfigurePadRepeatState(1, ...) call, consistent
+ *     with this screen supporting more simultaneous input sources.
+ *
+ * NonMatching, 61.06% fuzzy (549/883 instruction mismatches, compiled
+ * size 3020 vs retail's real 3044). Every field offset, call signature,
+ * and constant was cross-checked against ground-truth disasm and this
+ * project's own already-confirmed VsArenaSetupState struct (include/
+ * game/UpdateVsArenaSetupState.h). 3 real bugs found and fixed via a
+ * byte-level `elfutil.py diff --full` pass: (1) all 3 reads of
+ * `saveSlot+0x7C` (the real `unlockMask` s32 field) were `u8`/`lbz`
+ * instead of `s32`/`lwz`; (2) every VsArenaWidget pair-store needed
+ * `target` written before `current` (not source declaration order) to
+ * match retail's real store order - fixed throughout (the bulk
+ * 197-entry loop, the 2 highlight widgets, the 4 ENTRY-row widgets);
+ * (3) the 2nd highlight widget's real index is `joinedPlayerCount+4`, not
+ * `joinedPlayerCount+68` (a genuine logic bug - `+68` pointed at an unrelated
+ * widget inside the per-player STOCKED-item grid range), confirmed via
+ * raw address arithmetic against retail's disasm. The bulk widget-init
+ * loop's "16-wide unrolled mtctr/bdnz + 5-entry remainder tail" shape
+ * needs no rewrite - MWCC's `-O4` already produces it from the plain
+ * `for (i=0;i<0xC5;i++)` loop; that whole 64-store block is raw-byte-
+ * identical to retail. Remaining gap is a register-allocation residual:
+ * retail's prologue saves r24-r31 (`stmw r24,-0x20`) - one more
+ * callee-saved GPR than this compile's r25-r31 (`stmw r25,-0x1c`) -
+ * which shifts every later stack slot/branch-target offset through the
+ * rest of the function; not yet root-caused which extra value retail
+ * keeps live in that 8th register.
+ */
+void InitVsArenaState(void) {
+    Scene *scene = g_scene;
+    void *saveSlot = g_currentSaveSlot;
+    VsArenaSetupState *state;
+    s32 saveFlags32;
+    s32 saveFlags33;
+    s32 saveFlags7C;
+    AlignedColor4f colorStart;
+    AlignedColor4f colorEnd;
+    s32 player;
+    s32 item;
+    s32 i;
+
+    state = Z_Malloc(0xD6C);
+    g_vsArenaSetupState = state;
+    memset(state, 0, 0xD6C);
+
+    state->unk98 = lbl_8029EED0 * MTRandomFloat() + 15.0f;
+    state->unk9C = lbl_8029EED0 * MTRandomFloat() + 15.0f;
+    state->unkA0[0] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
+    state->unkA0[1] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
+    state->unkA0[2] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
+    state->unkA0[3] = lbl_8029EEE8 * MTRandomFloat() + 10.0f;
+
+    state->availableCharacterMask = 0xF;
+    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x08) {
+        state->availableCharacterMask |= 0x10;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x10) {
+        state->availableCharacterMask |= 0x20;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x20) {
+        state->availableCharacterMask |= 0x40;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x10) {
+        state->availableCharacterMask |= 0x80;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x20) {
+        state->availableCharacterMask |= 0x100;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x40) {
+        state->availableCharacterMask |= 0x200;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x80) {
+        state->availableCharacterMask |= 0x400;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x01) {
+        state->availableCharacterMask |= 0x800;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x02) {
+        state->availableCharacterMask |= 0x1000;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x04) {
+        state->availableCharacterMask |= 0x2000;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x33) & 0x08) {
+        state->availableCharacterMask |= 0x4000;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x40) {
+        state->availableCharacterMask |= 0x8000;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x32) & 0x80) {
+        state->availableCharacterMask |= 0x10000;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
+        state->availableCharacterMask |= 0x20000;
+    }
+    if (*(s32 *) ((u8 *) saveSlot + 0x7C) & 0x20) {
+        state->availableCharacterMask |= 0x40000;
+    }
+
+    state->availableFrogMask = 0xF;
+    saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
+    if ((saveFlags32 & 0x10) || (saveFlags32 & 0x20)) {
+        state->availableFrogMask |= 0x10;
+    }
+    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    if ((saveFlags33 & 0x10) || (saveFlags33 & 0x20)) {
+        state->availableFrogMask |= 0x20;
+    }
+    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    if ((saveFlags33 & 0x40) || (saveFlags33 & 0x80)) {
+        state->availableFrogMask |= 0x40;
+    }
+    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    if ((saveFlags33 & 0x01) || (saveFlags33 & 0x02)) {
+        state->availableFrogMask |= 0x80;
+    }
+    saveFlags33 = *(u8 *) ((u8 *) saveSlot + 0x33);
+    if ((saveFlags33 & 0x04) || (saveFlags33 & 0x08)) {
+        state->availableFrogMask |= 0x100;
+    }
+    saveFlags32 = *(u8 *) ((u8 *) saveSlot + 0x32);
+    if ((saveFlags32 & 0x40) || (saveFlags32 & 0x80)) {
+        state->availableFrogMask |= 0x200;
+    }
+    if (*(u8 *) ((u8 *) saveSlot + 0x34) & 0x01) {
+        state->availableFrogMask |= 0x400;
+    }
+    saveFlags7C = *(s32 *) ((u8 *) saveSlot + 0x7C);
+    if (saveFlags7C & 0x10) {
+        state->availableFrogMask |= 0x1000;
+    }
+    saveFlags7C = *(s32 *) ((u8 *) saveSlot + 0x7C);
+    if (saveFlags7C & 0x20) {
+        state->availableFrogMask |= 0x2000;
+    }
+
+    FadeUpPicwickOverlay((u8 *) state + 0x104, 1.0f);
+
+    for (i = 0; i < 0xC5; i++) {
+        state->widgets[i].target = 1.0f;
+        state->widgets[i].current = 1.0f;
+        state->widgets[i].rate = 0.0f;
+        state->widgets[i].threshold = 0.00001f;
+    }
+
+    state->widgets[state->joinedPlayerCount].target = 1.2f;
+    state->widgets[state->joinedPlayerCount].current = 1.2f;
+    state->widgets[state->joinedPlayerCount + 4].target = 1.2f;
+    state->widgets[state->joinedPlayerCount + 4].current = 1.2f;
+
+    for (i = 0; i < 4; i++) {
+        f32 x = (f32) (lbl_80250300[0].x + 0x1A);
+        f32 y = (f32) (lbl_80250300[0].y + 0x12);
+
+        state->widgets[13 + i].target = x;
+        state->widgets[13 + i].current = x;
+        state->widgets[17 + i].target = y;
+        state->widgets[17 + i].current = y;
+    }
+
+    for (player = 0; player < 4; player++) {
+        s32 stockedBase = player * 0x11;
+        s32 pickedBase = player * 5;
+
+        for (item = 0; item < 0x11; item++) {
+            f32 x = (f32) lbl_80250300[item].x;
+            f32 y = (f32) lbl_80250300[item].y;
+
+            state->widgets[stockedBase + item + 0x15].current = x;
+            state->widgets[stockedBase + item + 0x15].target = x;
+            state->widgets[stockedBase + item + 0x6D].current = y;
+            state->widgets[stockedBase + item + 0x6D].target = y;
+        }
+        for (item = 0; item < 5; item++) {
+            f32 x = (f32) lbl_80250300[0x11 + item].x;
+            f32 y = (f32) lbl_80250300[0x11 + item].y;
+
+            state->widgets[pickedBase + item + 0x59].current = x;
+            state->widgets[pickedBase + item + 0x59].target = x;
+            state->widgets[pickedBase + item + 0xB1].current = y;
+            state->widgets[pickedBase + item + 0xB1].target = y;
+        }
+    }
+
+    ResetScene(scene);
+    ResetFontAtlases();
+    SetDvdReadMode(1);
+    LoadStateScene(scene, &g_stateAssetTable[51], FALSE, NULL);
+    SetSyncDvdRead();
+
+    colorStart.c = kFadeColorBlackOpaqueVsArena;
+    colorEnd.c = kFadeColorBlackTransparentVsArena;
+
+    SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &colorStart.c, &colorEnd.c, 1.0f, 0.5f);
+    g_screenFadeOverlay.flags |= 1;
+    SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
+    g_fadeState.phase = 0;
+    ConfigurePadRepeatState(0x1F, 0xF, 8, 4);
 }
