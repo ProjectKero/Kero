@@ -6,6 +6,6 @@
 #include "game/ActorTick.h"
 #include "game/LilyPadState.h"
 
-void LaunchFromLilyPad(ActorTick *tick, Actor *actor, LilyPadState *fade);
+void LaunchFromLilyPad(ActorTick *tick, Actor *actor, LilyPadState *state);
 
 #endif

@@ -2,7 +2,7 @@
 #include <dolphin/os.h>
 #include <string.h>
 #include "doom/z_zone.h"
-#include "game/fn_800A0CBC.h"
+#include "game/LoadLevelThread.h"
 #include "game/WorkerThread.h"
 #include "m2c_macros.h"
 
@@ -88,7 +88,7 @@ s32 ResumeWorkerThread(void *ctx) {
  * Allocates a single WorkerThreadBlock (see game/WorkerThread.h) used as both
  * the new OSThread's 0x4000-byte stack (growing down from &block->thread) and
  * the OSThread struct itself; zeroes the whole block, then creates a thread
- * running fn_800A0CBC(arg) at priority 0x11. Frees and returns 0 if
+ * running LoadLevelThread(arg) at priority 0x11. Frees and returns 0 if
  * OSCreateThread fails. Returns the block pointer (later stored into a
  * context struct's +0x2B8 field by the sole caller at 0x8000D404) so
  * ResumeWorkerThread / IsWorkerThreadRunning can recover it.
@@ -99,7 +99,7 @@ WorkerThreadBlock *CreateWorkerThread(s32 arg) {
     block = (WorkerThreadBlock *) Z_Malloc(sizeof(WorkerThreadBlock));
     if (block != NULL) {
         memset(block, 0, sizeof(WorkerThreadBlock));
-        if (OSCreateThread(&block->thread, fn_800A0CBC, (void *) arg, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {
+        if (OSCreateThread(&block->thread, LoadLevelThread, (void *) arg, &block->thread, sizeof(block->stack), 0x11, 1) != 0) {
             return block;
         }
         Z_Free(block);

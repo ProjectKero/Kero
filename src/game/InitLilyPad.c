@@ -31,36 +31,36 @@ Actor *InitLilyPad(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LILY_PAD);
     extra = actor->extraData;
-    extra->fade.mode = 0;
+    extra->state.mode = 0;
     FlagAncestorGroups(actor, 4);
     FlagParentGroup(actor);
-    extra->fade.unk08 = 0;
-    extra->fade.follower = NULL;
-    extra->fade.pad = a;
-    extra->fade.eventIndex = b;
-    extra->fade.targetX = c;
-    extra->fade.targetZ = d;
-    extra->fade.launchSpeed = lbl_8029D958;
-    extra->fade.launchAngle = lbl_8029D95C;
-    extra->fade.orbitRadius = lbl_8029D930;
-    extra->fade.aimSpread = kFadeZero;
-    extra->fade.speedSpread = kFadeZero;
-    extra->fade.angleSpread = kFadeZero;
+    extra->state.unk08 = 0;
+    extra->state.follower = NULL;
+    extra->state.pad = a;
+    extra->state.eventIndex = b;
+    extra->state.targetX = c;
+    extra->state.targetZ = d;
+    extra->state.launchSpeed = lbl_8029D958;
+    extra->state.launchAngle = lbl_8029D95C;
+    extra->state.orbitRadius = lbl_8029D930;
+    extra->state.aimSpread = kFadeZero;
+    extra->state.speedSpread = kFadeZero;
+    extra->state.angleSpread = kFadeZero;
     course = g_levelTransitionParams.courseIndex;
     if (course < 20) {
         if (course < 16 && course >= 12) {
-            extra->fade.courseGroup = 1;
+            extra->state.courseGroup = 1;
         } else {
-            extra->fade.courseGroup = 0;
+            extra->state.courseGroup = 0;
         }
     } else if (course < 28) {
         if (course < 24) {
-            extra->fade.courseGroup = 2;
+            extra->state.courseGroup = 2;
         } else {
-            extra->fade.courseGroup = 3;
+            extra->state.courseGroup = 3;
         }
     } else {
-        extra->fade.courseGroup = 0;
+        extra->state.courseGroup = 0;
     }
     return actor;
 }

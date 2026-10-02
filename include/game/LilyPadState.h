@@ -8,13 +8,13 @@
 #define LILY_PAD_WAIT 0       /* waiting for the frog to land on the lily pad */
 #define LILY_PAD_DESCEND 1    /* the frog sinks to the pad's height */
 #define LILY_PAD_SPIN_UP 2    /* it orbits the pad, rising to the ring */
-#define LILY_PAD_FADE_IN 3    /* TickLilyPadFadeIn */
+#define LILY_PAD_SPIRAL 3    /* TickLilyPadSpiral */
 #define LILY_PAD_LAUNCH 4     /* LaunchFromLilyPad */
 #define LILY_PAD_COOLDOWN 5
 
 /* The state block at Actor.extraData+0x1C of a lily pad: the frog lands on it,
  * is spun around it and is flung toward a target (ACTOR_CODE_LILY_PAD). TickLilyPad steps
- * `mode`; TickLilyPadFadeIn and LaunchFromLilyPad take the block. */
+ * `mode`; TickLilyPadSpiral and LaunchFromLilyPad take the block. */
 typedef struct LilyPadState {
     u8 mode;          /* 0x00: LILY_PAD_* */
     u8 armed;         /* 0x01: set by whoever wants the frog taken; cleared every tick */
@@ -32,8 +32,8 @@ typedef struct LilyPadState {
     f32 dirX;         /* 0x28: unit offset direction from the anchor, turned each tick */
     f32 dirZ;         /* 0x2C */
     f32 startY;       /* 0x30: the height the orbit began at */
-    f32 radius;       /* 0x34: orbit distance at the start of the fade */
-    f32 progress;     /* 0x38: fade progress, eased toward its limit */
+    f32 radius;       /* 0x34: orbit distance at the start of the spiral */
+    f32 progress;     /* 0x38: spiral progress, eased toward its limit */
     f32 timer;        /* 0x3C: seconds left in the cooldown */
     f32 launchSpeed;  /* 0x40: launch speed, before the random spread */
     f32 launchAngle;  /* 0x44 */
@@ -47,7 +47,7 @@ typedef struct LilyPadState {
 /* Actor.extraData of ACTOR_CODE_LILY_PAD. */
 typedef struct LilyPadExtraData {
     u8 pad00[0x1C];
-    LilyPadState fade; /* 0x1C */
+    LilyPadState state; /* 0x1C */
 } LilyPadExtraData;
 
 #endif

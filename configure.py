@@ -863,7 +863,7 @@ config.libs = [
             Object(Matching, "game/fn_80050F90.c"),
             Object(NonMatching, "game/NumberPopup.c"),
             Object(NonMatching, "game/TickLilyPad.c"),
-            Object(NonMatching, "game/TickLilyPadFadeIn.c"),
+            Object(NonMatching, "game/TickLilyPadSpiral.c"),
             Object(Matching, "game/ActorCounterByte0x1E_2.c"),
             Object(NonMatching, "game/InitLilyPad.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
@@ -992,6 +992,7 @@ config.libs = [
             Object(Matching, "game/GetEndingStateByte.c"),
             Object(NonMatching, "game/ChampionResultsBanner.c"),  # one retail TU: the champion results banner functions share one .sdata2 pool
             Object(Matching, "game/WorkerThread.c"),
+            Object(NonMatching, "game/LoadLevelThread.c"),
             Object(Matching, "game/LoadDvdAssetEntry.c"),
             Object(Matching, "game/Crc32.c"),
             Object(Matching, "game/ReleaseObjectPoolNodes.c"),

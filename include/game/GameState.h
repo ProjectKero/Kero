@@ -1137,7 +1137,10 @@ typedef struct LevelData {
     struct Actor *player;       /* 0x294: the level player (the frog everything chases); NULL between turns */
     u8 pad298[4];
     s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */
-    u8 pad2A0[0x2DC - 0x2A0];
+    u8 pad2A0[0x2CE - 0x2A0];
+    u8 startZone;               /* 0x2CE: which CourseZone the level starts at */
+    u8 aimZone;                 /* 0x2CF: which one aimTarget starts at */
+    Vec startPos;               /* 0x2D0: that start zone's position */
     Vec aimTarget;              /* 0x2DC: where the aim looks; the player is turned to face it */
     u8 pad2E8[0x318 - 0x2E8];
     Vec aimFrom;                /* 0x318: the point the aim line starts from */
@@ -1146,7 +1149,10 @@ typedef struct LevelData {
     Vec aimPoint;               /* 0x36C: where the aim was last pointed */
     u8 pad378[0x468 - 0x378];
     f32 shotPower;              /* 0x468: the power meter, 0 to 1 */
-    u8 pad46C[0x85F0 - 0x46C];
+    u8 pad46C[0x714 - 0x46C];
+    s32 sceneActorCount;        /* 0x714: course entities spawned into sceneActors */
+    struct Actor *sceneActors[(0x1164 - 0x718) / 4]; /* 0x718 */
+    u8 pad1164[0x85F0 - 0x1164];
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 pad85F1[0x86B0 - 0x85F1];
 } LevelData;

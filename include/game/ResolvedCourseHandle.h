@@ -2,6 +2,7 @@
 #define GAME_RESOLVEDCOURSEHANDLE_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 #include "game/RenderPipelineState.h"
 
 /* Per-course "spawn template" record - the shared record type consumed by
@@ -43,19 +44,11 @@ typedef struct CourseTemplateEntry {
     f32 yRotation;        /* +0x14 */
 } CourseTemplateEntry;
 
-/* Per-zone environment descriptor - 3 raw words, real per-word meaning
- * unconfirmed. Confirmed shape only: a 0xC-byte-stride table of these at
- * ResolvedCourseHandle's own +0x15C (3 entries, ending exactly at +0x180
- * where `templates` begins), indexed by 2 separate caller-supplied byte
- * indices (byte-identical shape confirmed independently in both
- * game/LevelStateAttractMode.c and game/LevelStateStrokePlay.c) and bulk-
- * copied (3 words each) into 2 destination slots in the level's own scene
- * context blob. */
-typedef struct CourseZoneRecord {
-    s32 word0; /* +0x0 - real meaning unconfirmed */
-    s32 word1; /* +0x4 - real meaning unconfirmed */
-    s32 word2; /* +0x8 - real meaning unconfirmed */
-} CourseZoneRecord;
+/* A zone's position - a 0xC-byte-stride table of them sits at
+ * ResolvedCourseHandle's +0x15C (3 entries, ending where `templates` begins);
+ * the level copies two of them, picked by LevelData.startZone/aimZone, to its
+ * startPos and aimTarget. */
+typedef Vec CourseZoneRecord;
 
 /**
  * Shared "resolved course handle" blob (real backing storage:
