@@ -1063,6 +1063,9 @@ game/fn_80067514.c:
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
+game/HitActorCode24.c:
+	.text       start:0x800676A8 end:0x80067A94
+
 game/TickActorCode22.c:
 	.text       start:0x80067A94 end:0x80067FB8
 	.data       start:0x8016BC20 end:0x8016BC58

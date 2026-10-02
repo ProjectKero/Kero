@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/SharedConstants.h"
 #include "game/ActorCode22ExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/ActorTick.h"
@@ -17,13 +18,6 @@
 #include "game/Vec3NormalizeH.h"
 
 extern f32 lbl_8016BC20[5]; /* real .data object, size 0x14 */
-extern const f32 lbl_8029DDFC;
-extern const f32 lbl_8029DE0C;
-extern const f32 lbl_8029DE1C;
-extern const f32 lbl_8029DE20;
-extern const f32 lbl_8029DE24;
-extern const f32 lbl_8029DE28;
-extern const f32 lbl_8029DE2C;
 
 /**
  * @note Address: 0x80067FB8

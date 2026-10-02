@@ -902,6 +902,7 @@ config.libs = [
             Object(NonMatching, "game/TickActorCode26.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
             Object(Matching, "game/fn_80067514.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
+            Object(NonMatching, "game/HitActorCode24.c"),
             Object(NonMatching, "game/TickActorCode22.c"),
             Object(NonMatching, "game/StepOrbitRingSpinDown.c"),
             Object(NonMatching, "game/StepOrbitRingSpin.c"),

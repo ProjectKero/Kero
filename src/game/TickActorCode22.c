@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/SharedConstants.h"
 #include "game/ActorCode22ExtraData.h"
 #include "game/ActorTick.h"
 #include "game/AlignedMtx44.h"
@@ -25,11 +26,6 @@
 #include "game/TransformPoint.h"
 #include "game/fn_80062350.h"
 
-extern const f32 lbl_8029DDF8;
-extern const f32 lbl_8029DE0C;
-extern const f32 lbl_8029DE14;
-extern const f32 lbl_8029DE18;
-extern const f32 lbl_8029DE1C;
 
 /* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
  * spin angle StepOrbitRingSpin reaches, [4] how long StepOrbitRingTurn

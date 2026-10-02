@@ -324,4 +324,29 @@ extern const f32 lbl_8029D980;
 extern const f32 lbl_8029D984;
 extern const f32 lbl_8029D988;
 
+extern const f32 lbl_8029DDF8;
+extern const f32 lbl_8029DDFC;
+extern const f32 lbl_8029DE00;
+extern const f32 lbl_8029DE04;
+extern const f32 lbl_8029DE08;
+extern const f32 lbl_8029DE0C;
+extern const f32 lbl_8029DE10;
+extern const f32 lbl_8029DE14;
+extern const f32 lbl_8029DE18;
+extern const f32 lbl_8029DE1C;
+extern const f32 lbl_8029DE20;
+extern const f32 lbl_8029DE24;
+extern const f32 lbl_8029DE28;
+extern const f32 lbl_8029DE2C;
+extern const f32 lbl_8029DE30;
+extern const f32 lbl_8029DE34;
+
+extern const f32 lbl_8029DE38;
+extern const f32 lbl_8029DE3C;
+extern const f32 lbl_8029DE40;
+extern const f32 lbl_8029DE44;
+extern const f32 lbl_8029DE48;
+extern const f32 lbl_8029DE58;
+extern const f32 lbl_8029DE5C;
+
 #endif

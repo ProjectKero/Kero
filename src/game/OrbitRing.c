@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/SharedConstants.h"
 #include "game/ActorCode1FExtraData.h"
 #include "game/ActorCode22ExtraData.h"
 #include "game/AlignedMtx44.h"
@@ -20,17 +21,6 @@
 #include "game/OrbitRing.h"
 
 extern f32 lbl_8016BC20[5]; /* real .data object, size 0x14 */
-extern const f32 lbl_8029DDFC;
-extern const f32 lbl_8029DE10;
-extern const f32 lbl_8029DE18;
-extern const f32 lbl_8029DE30;
-extern const f32 lbl_8029DE38;
-extern const f32 lbl_8029DE3C;
-extern const f32 lbl_8029DE40;
-extern const f32 lbl_8029DE44;
-extern const f32 lbl_8029DE48;
-extern const f32 lbl_8029DE58;
-extern const f32 lbl_8029DE5C;
 
 /**
  * @note Address: 0x80068A20
