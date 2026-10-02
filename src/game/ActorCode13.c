@@ -10,7 +10,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/FindNearestShapePoint.h"
 #include "game/TickAttachedProjectile.h"
-#include "game/fn_80053310.h"
+#include "game/TickAttachedProjectileState3.h"
 #include "game/CosPoly.h"
 #include "game/GetShapeVertexHeight.h"
 #include "game/JitteredWaves.h"
@@ -142,7 +142,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, void *moverPos) {
  * `GetShapeVertexHeight` (blended into the attached actor's own `+0x3c`/
  * `sub->0x4c`, with the actor's Y scale as the weight); once `sub->0x20 >= 0.8`, restarts the timer, caches `sub->0x34` into
  * `sub->0x30` and advances to state 3, dispatching event 3.
- * State 3: delegates entirely to `fn_80053310(a, b, sub)`.
+ * State 3: delegates entirely to `TickAttachedProjectileState3(a, b, sub)`.
  * State 4: resets `sub->0x20` to 0, `b->0x14` (the shape index) to the
  * cached ring shape index lbl_8029BD60, and the state back to 0.
  *
@@ -198,7 +198,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
         break;
     }
     case 3:
-        fn_80053310(a, b, sub);
+        TickAttachedProjectileState3(a, b, sub);
         break;
     case 4:
         *(f32 *) (sub + 0x20) = lbl_8029D994;
@@ -261,7 +261,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
  *
  * NonMatching: float register allocation around the sqrt/CosPoly part.
  */
-s32 fn_80053310(void *a, Actor *b, void *sub_) {
+s32 TickAttachedProjectileState3(void *a, Actor *b, void *sub_) {
     u8 *sub = (u8 *) sub_;
     f32 remaining;
 

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* A timed run through numbered steps whose progress is mirrored in a config
- * state word (fn_8006DC78 advances it). */
+ * state word (StepTimedTracker advances it). */
 typedef struct StepTracker {
     s8 count;          /* +0x00: number of steps */
     s8 config;         /* +0x01: which config state word tracks the step */
@@ -15,6 +15,6 @@ typedef struct StepTracker {
     f32 timer;         /* +0x38 */
 } StepTracker;
 
-s32 fn_8006DC78(StepTracker *tracker, f32 dt);
+s32 StepTimedTracker(StepTracker *tracker, f32 dt);
 
 #endif

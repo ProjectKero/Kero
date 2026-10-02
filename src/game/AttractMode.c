@@ -2560,7 +2560,7 @@ void ExitLevelStateAttractMode(void) {
     s32 count;
     s32 j;
 
-    fn_80042700();
+    ResetLevelExitState();
     ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
 
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/AppendTimedEventLogEntry.h"
-#include "game/fn_8006DE18.h"
+#include "game/AppendTimedEventToLog.h"
 
 extern TimedEventLog3C g_timedEventLog; /* real backing storage: game/DolphinRuntimeState.c's own `TimedEventLog3C g_timedEventLog` - address-contiguous immediately before g_timedEventLogSet (see game/AppendTimedEventCluster_80060DE8.c). */
 
@@ -10,8 +10,8 @@ extern TimedEventLog3C g_timedEventLog; /* real backing storage: game/DolphinRun
  * @note Match: 100% (fuzzy)
  *
  * Thin forwarder: passes `b`/`c` plus the fixed `g_timedEventLog` base
- * pointer and `a` straight through to fn_8006DE18.
+ * pointer and `a` straight through to AppendTimedEventToLog.
  */
 void AppendTimedEventLogEntry(f32 a, s32 b, s32 c) {
-    fn_8006DE18(&g_timedEventLog, b, c, a);
+    AppendTimedEventToLog(&g_timedEventLog, b, c, a);
 }

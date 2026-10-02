@@ -24,7 +24,7 @@
 #include "game/TransformPoint.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "game/TickActorType4Swing.h"
-#include "game/fn_80053D78.h"
+#include "game/TickActorType4Wobble.h"
 #include "game/TickActorType4SwingOut.h"
 #include "game/AlignedMtx44.h"
 #include "game/RotatePoint.h"
@@ -148,7 +148,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, void *moverPos) {
  *
  * Tick of the subtype 4 actor (the swing whose hit handler is HitActorCode04),
  * by the state in its extra data. State 1 is TickActorType4SwingOut (the swing out) and
- * state 4 fn_80053D78; the others are done here. State 2 swings the rider back
+ * state 4 TickActorType4Wobble; the others are done here. State 2 swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
  * state 3. State 3 lets the rider go (event 3, ResetWalkerForLaunch), then rocks the
  * actor with a fading oscillation until its time is up and goes to state 5.
@@ -173,7 +173,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
         TickActorType4SwingOut(tick, actor, extra);
         return;
     case 4:
-        fn_80053D78(tick, actor, extra);
+        TickActorType4Wobble(tick, actor, extra);
         return;
     case 2:
         rider = extra->rider;
@@ -282,7 +282,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
  * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
  * (game/TickActorType4Swing.c, not yet landed), tail-called as
- * `fn_80053D78(a, self, extra)` (same `(a, self, extra)` shape as game/
+ * `TickActorType4Wobble(a, self, extra)` (same `(a, self, extra)` shape as game/
  * fn_800672D8.c's own sibling). `a`'s own `+0x4` is the per-frame delta
  * time.
  *
@@ -322,7 +322,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
  * unconfirmed - kept as raw offsets, same bar as this project's other
  * sibling clusters (game/HitActorCode13.c).
  */
-s32 fn_80053D78(void *a, Actor *self, void *extra) {
+s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
     u8 *rec = (u8 *) extra;
     f32 threshold = 7.0f * *(f32 *) (rec + 0x40);
 

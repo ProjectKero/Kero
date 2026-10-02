@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 fn_80053310(void *a, Actor *b, void *sub);
+s32 TickAttachedProjectileState3(void *a, Actor *b, void *sub);
 
 #endif

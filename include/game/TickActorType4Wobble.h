@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 fn_80053D78(void *a, Actor *self, void *extra);
+s32 TickActorType4Wobble(void *a, Actor *self, void *extra);
 
 #endif

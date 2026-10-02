@@ -3,7 +3,7 @@
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
 #include "game/StepTracker.h"
-#include "game/fn_8006DE18.h"
+#include "game/AppendTimedEventToLog.h"
 #include "game/fn_8006DD84.h"
 #include "game/fn_80066EA8.h"
 
@@ -34,7 +34,7 @@ void ResetActorExtraDataGroup0x38(void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Confirmed against the real object. Reads a config-state struct's byte field
- * at +0x1 (the same field fn_8006DC78 treats as a "current tier" index) and
+ * at +0x1 (the same field StepTimedTracker treats as a "current tier" index) and
  * forwards it to ResetConfigStateByte, which (see game/SetConfigStateWord.c)
  * ignores its argument entirely - so this call is just a plain reset, with
  * the struct's own tier byte passed along unused. Declaring the param as s8*
@@ -84,7 +84,7 @@ s8 GetSignedByteField(void *ctx) {
  * step stays on the last one). Otherwise the run ends with state 2 once the
  * config value has reached the current step's threshold. Returns the state.
  */
-s32 fn_8006DC78(StepTracker *tracker, f32 dt) {
+s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
     switch (tracker->state) {
     case 1:
         tracker->timer = tracker->timer + dt;
@@ -164,7 +164,7 @@ void fn_8006DD84(s32 a, s32 b) {
  * (`shorts`/`floats`/`longs`), written from `b`/`a`/`c` respectively,
  * then increments.
  */
-void fn_8006DE18(TimedEventLog3C *ctx, s32 b, s32 c, f32 a) {
+void AppendTimedEventToLog(TimedEventLog3C *ctx, s32 b, s32 c, f32 a) {
     s8 idx = ctx->counter;
 
     ctx->floats[idx] = a;

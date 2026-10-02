@@ -7,7 +7,7 @@ extern s32 lbl_8029C0B4;
 extern s32 lbl_8029C0B0;
 #include "game/Actor.h"
 
-void fn_8004DB48(void);
+void ResetLevelExitFlags(void);
 s32 ResetActorCounterByte0x1EToOne_1(Actor *actor);
 
 #endif

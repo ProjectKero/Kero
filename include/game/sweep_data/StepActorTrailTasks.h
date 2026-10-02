@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80022934(void *a, void *b);
+s32 StepActorTrailTasks(void *a, void *b);
 
 #endif

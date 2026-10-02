@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/DispatchActorMovementState.h"
-#include "game/sweep_data/fn_80022934.h"
+#include "game/sweep_data/StepActorTrailTasks.h"
 #include "game/sweep_data/UpdateRenderSlotNode.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"
@@ -110,7 +110,7 @@ void *lbl_801665A8[13] = {
     (void*)fn_80022848,
     (void*)UpdateRenderSlotNode,
     (void*)TickActorTrailPools,
-    (void*)fn_80022934,
+    (void*)StepActorTrailTasks,
     (void*)0x00000000,
     (void*)UpdateMotionNode,
     (void*)0x00000000,

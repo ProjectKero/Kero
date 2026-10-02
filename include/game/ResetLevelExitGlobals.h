@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80042700(void);
+void ResetLevelExitState(void);
 
 #endif

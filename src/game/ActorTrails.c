@@ -9,7 +9,7 @@
 #include "game/StartActorEvent.h"
 
 
-#include "game/sweep_data/fn_80022934.h"
+#include "game/sweep_data/StepActorTrailTasks.h"
 #include "game/UpdateParticleEmitter.h"
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
@@ -38,7 +38,7 @@ extern const ActorTypeCallback lbl_801665A8[13]; /* owned by this TU's real neig
                                                         * dolval) in address order: NULL,
                                                         * fn_80022850, fn_80022848,
                                                         * UpdateRenderSlotNode, TickActorTrailPools,
-                                                        * fn_80022934, NULL, UpdateMotionNode,
+                                                        * StepActorTrailTasks, NULL, UpdateMotionNode,
                                                         * NULL, fn_80052798,
                                                         * CheckObjectTrigger,
                                                         * DispatchActorTick, TickPositionedSoundEmitter. */
@@ -235,7 +235,7 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
  * dt (`a` + 4). A lbl_801665A8 table entry, so the signature is fixed by
  * that table.
  */
-s32 fn_80022934(void *a, void *b) {
+s32 StepActorTrailTasks(void *a, void *b) {
     u8 *elem = (u8 *) b;
     s32 i;
 

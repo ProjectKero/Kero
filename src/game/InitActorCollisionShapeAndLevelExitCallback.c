@@ -52,7 +52,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * `b`/`c`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
  *
  * Lazily computes and caches 2 values (lbl_8029BD60/lbl_8029BD64, reset to -1
- * by fn_80086624/ResetLevelExitGlobalsGroupA) from
+ * by ResetPickedActorGlobals/ResetLevelExitGlobalsGroupA) from
  * `CreateActorRingShapeRecord(shape's first texture id, 1.0f)` - `shape` being
  * `g_scene->shapeTable->entries[actor's own original shapeIndex].shape`. The cached
  * lbl_8029BD60 is then written back into `actor->shapeIndex` itself,

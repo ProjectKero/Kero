@@ -94,7 +94,7 @@
 #include "game/FadeColors.h"
 #include "game/GameBoot.h"
 #include "game/UpdateSuddenDeathThrowResult.h"
-#include "game/sweep_data/fn_80022934.h"
+#include "game/sweep_data/StepActorTrailTasks.h"
 #include "game/sweep_data/UpdateRenderSlotNode.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"

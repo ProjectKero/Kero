@@ -3,12 +3,12 @@
 
 #include <dolphin/types.h>
 
-/* Real 0x3C-byte timed-event log shape, confirmed via game/fn_8006DE18.c's
+/* Real 0x3C-byte timed-event log shape, confirmed via game/AppendTimedEventToLog.c's
  * own disasm - 3 parallel arrays (u16/f32/s32) sharing one counter, reset
  * by game/fn_8006DE64.c (zeroes the counter, sets 2 still-unconfirmed
  * sentinel bytes to -1). 2 real instances exist project-wide (lbl_80263B28,
  * g_timedEventLog - see their own extern comments), each with its own thin
- * fn_8006DE18 forwarder (game/AppendTimedEventLogEntry.c for g_timedEventLog,
+ * AppendTimedEventToLog forwarder (game/AppendTimedEventLogEntry.c for g_timedEventLog,
  * game/AppendTimedEventPhaseLogEntry.c for lbl_80263B28 - both TRUE 100%) plus its own reset
  * call (game/ResetTimedEventPhaseLogs.c for lbl_80263B28). Per-array element counts
  * (6/5/6) are inferred from the confirmed field offsets/total size, not

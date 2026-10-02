@@ -25,15 +25,15 @@
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Calls fn_80086624 (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
- * globals) then fn_8004DB48 (game/ResetLevelExitGlobalsGroupB.c,
+ * Calls ResetPickedActorGlobals (game/ResetLevelExitGlobalsGroupA.c, resets 6 s32
+ * globals) then ResetLevelExitFlags (game/ResetLevelExitGlobalsGroupB.c,
  * resets 2 more). Sole caller is ExitLevelState
  * (game/LevelStateExit.c), called unconditionally as its very first
  * step.
  */
-void fn_80042700(void) {
-    fn_80086624();
-    fn_8004DB48();
+void ResetLevelExitState(void) {
+    ResetPickedActorGlobals();
+    ResetLevelExitFlags();
 }
 
 /**
