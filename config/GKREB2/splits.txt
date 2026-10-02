@@ -963,6 +963,9 @@ game/RotatePositionVelocityByFixedAngle.c:
 game/ResetActorCounterByte0x1E_2.c:
 	.text       start:0x80058440 end:0x80058454
 
+game/TickActorCode1C.c:
+	.text       start:0x80058454 end:0x80058BFC
+
 game/UpdateWobbleSpring.c:
 	.text       start:0x80058BFC end:0x80058D90
 

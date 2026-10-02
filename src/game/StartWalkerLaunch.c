@@ -29,7 +29,7 @@
  * actor in r30 and the extra data in r29; here they come out in the reverse
  * order).
  */
-s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed) {
+s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed, f32 angle) {
     u8 *extra = (u8 *) actor->extraData;
     MotionSweep *sweep = *(MotionSweep **) (extra + 0x110);
     s32 bias;

@@ -12,7 +12,7 @@
  * `lbl_80263D90.threshold >= lbl_80263D90.baseline` (a plain signed
  * comparison, real 0/1 boolean).
  */
-s32 CompareConfigStateWords(void) {
+s32 CompareConfigStateWords(s32 arg) {
     s32 a;
     s32 b;
 

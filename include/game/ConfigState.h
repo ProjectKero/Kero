@@ -22,4 +22,7 @@ typedef struct ConfigState {
     u8 pad14[0x18 - 0x14]; /* +0x14 - unconfirmed */
 } ConfigState; /* 0x18 bytes */
 
+/* The index the actor states pass, as the ignored argument, to the config word functions. */
+extern u8 lbl_8029BD28;
+
 #endif

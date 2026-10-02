@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
+#include "game/UpdateWobbleSpring.h"
 #include "game/SharedConstants.h"
 #include "game/Scene.h"
 #include "m2c_macros.h"
@@ -52,7 +53,7 @@ extern const f32 kWobbleAngleScale;
  * "wobble" effect plausible but unverified. 1 caller found (0x800584DC),
  * still unclaimed.
  */
-void UpdateWobbleSpring(void *arg0, void *arg1, void *arg2) {
+void UpdateWobbleSpring(ActorTick *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     f32 spC;
     f32 sp8;
     f32 speed;

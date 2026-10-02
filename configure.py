@@ -1327,6 +1327,7 @@ config.libs = [
             Object(Matching, "game/fn_80052ED0.c"),
             Object(NonMatching, "game/ActorCode13.c"),  # ActorCode13: fused from HitActorCode13.c, TickAttachedProjectile.c, fn_80053310.c (address-contiguous 0x80052F14-0x80053624). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),
+            Object(NonMatching, "game/TickActorCode1C.c"),
             Object(Matching, "game/UpdateWobbleSpring.c"),
             Object(NonMatching, "game/ActorCode1C.c"),
             Object(Matching, "game/Nop_80059F54.c"),

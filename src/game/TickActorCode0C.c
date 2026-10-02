@@ -13,6 +13,7 @@
 #include "game/fn_8004B898.h"
 #include "game/fn_8004BEE4.h"
 #include "game/CompareConfigStateWords.h"
+#include "game/ConfigState.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "game/GetAttachPointPositions.h"
@@ -35,7 +36,6 @@
 #include "game/TickActorCode0C.h"
 #include "game/ActorTick.h"
 
-extern u8 lbl_8029BD28;
 extern const f32 lbl_8029D4B4;
 extern const f32 lbl_8029D4C4; /* 0.0f */
 extern const f32 lbl_8029D4E4;
@@ -45,7 +45,7 @@ extern const f32 lbl_8029D4F4;
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 89.01% (fuzzy)
+ * @note Match: 89.28% (fuzzy)
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):
@@ -323,7 +323,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
             }
             if (M2C_FIELD(flags, s32 *, 0) & 0x80000000) {
                 if ((u8) M2C_FIELD(st, u8 *, 2) == 0) {
-                    M2C_FIELD(st, u8 *, 2) = (u8) CompareConfigStateWords();
+                    M2C_FIELD(st, u8 *, 2) = (u8) CompareConfigStateWords((s8) lbl_8029BD28);
                 }
                 M2C_FIELD(st, u8 *, 4) = (u8) (M2C_FIELD(st, u8 *, 4) + 1);
                 if (((u8) M2C_FIELD(st, u8 *, 2) != 0) || ((u8) M2C_FIELD(st, u8 *, 4) >= 5U)) {
