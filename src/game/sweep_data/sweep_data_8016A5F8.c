@@ -149,7 +149,7 @@
 #include "game/AdvanceStrokePlayTurn.h"
 #include "game/DispatchStrokePlayAimReaction.h"
 #include "game/UpdateStrokePlayPowerPhase.h"
-#include "game/sweep_data/fn_80092EF0.h"
+#include "game/SetupStrokePlayTurnState.h"
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include "game/sweep_data/fn_80094BFC.h"
 #include "game/WaitAndFadeSaveSlotSelectTransition.h"

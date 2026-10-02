@@ -1,11 +1,11 @@
-/* The jump tables of 0x8016E5E4-0x8016E728 (fn_80092000, fn_80092EF0), split out of sweep_data_8016C628.c
+/* The jump tables of 0x8016E5E4-0x8016E728 (fn_80092000, SetupStrokePlayTurnState), split out of sweep_data_8016C628.c
    when the stroke play aim reaction and power phase jump tables
    (0x8016E510-0x8016E5E4) moved into their functions. Same mechanical
    claim as that file: bytes verbatim from the retail DOL, pointers
    confirmed by relocation. */
 
 #include <dolphin/types.h>
-#include "game/sweep_data/fn_80092EF0.h"
+#include "game/SetupStrokePlayTurnState.h"
 
 extern void fn_80092000(void);
 
@@ -118,27 +118,27 @@ struct {
     void* p20;
     void* p21;
 } jumptable_8016E67C = {
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xA90),
-    (void*)((u8*)fn_80092EF0 + 0xA9C),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAA8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAC8),
-    (void*)((u8*)fn_80092EF0 + 0xAB4),
-    (void*)((u8*)fn_80092EF0 + 0xAC0)
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xA90),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xA9C),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAA8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAB4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0xAC0)
 };
 
 struct {
@@ -164,27 +164,27 @@ struct {
     void* p20;
     void* p21;
 } jumptable_8016E6D0 = {
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x724),
-    (void*)((u8*)fn_80092EF0 + 0x7A8),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x82C),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x9B4),
-    (void*)((u8*)fn_80092EF0 + 0x8B0),
-    (void*)((u8*)fn_80092EF0 + 0x934)
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x724),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x7A8),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x82C),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x9B4),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x8B0),
+    (void*)((u8*)SetupStrokePlayTurnState + 0x934)
 };
 
 u8 gap_05_8016E724_data[0x4] = {

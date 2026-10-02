@@ -47,7 +47,7 @@
 #include "game/AdvanceStrokePlayTurn.h"
 #include "game/DispatchStrokePlayAimReaction.h"
 #include "game/UpdateStrokePlayPowerPhase.h"
-#include "game/sweep_data/fn_80092EF0.h"
+#include "game/SetupStrokePlayTurnState.h"
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include "game/sweep_data/fn_80094BFC.h"
 #include "game/fn_80075838.h"
@@ -1254,7 +1254,7 @@ struct {
     void* p9;
     void* p10;
 } lbl_8016E4BC = {
-    (void*)((u8*)fn_80092EF0),
+    (void*)((u8*)SetupStrokePlayTurnState),
     (void*)((u8*)fn_80092000),
     (void*)((u8*)UpdateStrokePlayPowerPhase),
     (void*)((u8*)DispatchStrokePlayAimReaction),
