@@ -15,7 +15,7 @@
 #include "game/ResetWalkerForLaunch.h"
 #include "game/TickActorType4Swing.h"
 #include "game/fn_80053D78.h"
-#include "game/fn_80053FE0.h"
+#include "game/TickActorType4SwingOut.h"
 #include "game/fn_80134D70.h"
 
 extern const f32 lbl_8029D9E8; /* -pi/4 */
@@ -29,8 +29,8 @@ extern const f32 lbl_8029D9F8; /* 1.0f */
  * @note Size: 0x408
  * @note Match: 95.43% (fuzzy)
  *
- * Tick of the subtype 4 actor (the swing whose hit handler is fn_80053664),
- * by the state in its extra data. State 1 is fn_80053FE0 (the swing out) and
+ * Tick of the subtype 4 actor (the swing whose hit handler is HitActorCode4),
+ * by the state in its extra data. State 1 is TickActorType4SwingOut (the swing out) and
  * state 4 fn_80053D78; the others are done here. State 2 swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
  * state 3. State 3 lets the rider go (event 3, ResetWalkerForLaunch), then rocks the
@@ -53,7 +53,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
 
     switch (extra->state) {
     case 1:
-        fn_80053FE0(tick, actor, extra);
+        TickActorType4SwingOut(tick, actor, extra);
         return;
     case 4:
         fn_80053D78(tick, actor, extra);

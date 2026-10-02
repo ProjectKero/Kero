@@ -1,0 +1,41 @@
+#include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/ActorType10ExtraData.h"
+#include "game/AllocActor.h"
+#include "game/RenderSlotFlags.h"
+#include "game/SpawnActorCopy.h"
+
+/**
+ * @note Address: 0x8004E184
+ * @note Size: 0x158
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes a type 3 actor that copies `source`'s vectors (position, basis
+ * rows, scale and the two unnamed ones), its param2, and flags it as a copy
+ * (bit 0x40, low six bits of byte 0x1B cleared). `source` gets
+ * flag bit 0x08000000. The copy's extra data (code 0xA) remembers `source`
+ * and the two values `b` and `c`. Returns the copy.
+ */
+Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
+    Actor *copy = AllocActor(3, (u32) source, -1);
+    ActorType10ExtraData *extra;
+
+    copy->vecA = source->vecA;
+    copy->vecB = source->vecB;
+    copy->pos = source->pos;
+    copy->rot[0] = source->rot[0];
+    copy->rot[1] = source->rot[1];
+    copy->rot[2] = source->rot[2];
+    copy->scale = source->scale;
+    copy->flags |= 0x40;
+    copy->unk1B_lo = 0;
+    copy->param2 = source->param2;
+    source->flags |= 0x08000000;
+    InitCtxSubtypeAndAllocExtraData(copy, 0xA);
+    extra = (ActorType10ExtraData *) copy->extraData;
+    extra->unk1C = 0;
+    extra->source = source;
+    extra->unk2C = b;
+    extra->unk30 = c;
+    return copy;
+}

@@ -37,7 +37,7 @@ extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
  * First-time decompile of a previously fully-unclaimed gap; real
  * struct/field names beyond the confirmed `Actor.extraData`/position
  * fields are unconfirmed - kept as raw offsets, same bar as this
- * project's other sibling hit-handler clusters (game/fn_80052F14.c).
+ * project's other sibling hit-handler clusters (game/HitActorCode13.c).
  */
 s32 fn_800867B0(Actor *target, Actor *mover, void *moverPos) {
     u8 *extra = (u8 *) target->extraData;

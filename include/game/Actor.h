@@ -103,7 +103,7 @@ typedef struct Actor {
         struct {
             u8 unk1A;
             u8 unk1B_hi : 2;
-            u8 unk1B_lo : 6;    /* 0x1B low six bits - cleared on a copy (fn_8004E184) */
+            u8 unk1B_lo : 6;    /* 0x1B low six bits - cleared on a copy (SpawnActorCopy) */
         };
         struct {
             u16 renderSlot : 10; /* 0x1A - 1-based g_actorTable slot (LoadPoolNodeTree) */

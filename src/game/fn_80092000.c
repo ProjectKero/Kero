@@ -17,7 +17,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActivateSceneView.h"
 #include "game/SetSlotModeFlag.h"
-#include "game/fn_8006CCF0.h"
+#include "game/StartThrowResultScreen.h"
 #include "game/ApplyStrokePlayAimInput.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
@@ -77,7 +77,7 @@ extern const f32 lbl_8029E958;
  * newly-active sub-state is 2 or 9. Otherwise dispatches on `lbl_8029C142`:
  * 0 with a NULL pad just ticks a 0x70C timer against `lbl_8029E900`; 1/6/7/
  * 19/20/21 tick the same timer against `lbl_8029E8B4`; 14 stops the active
- * throw-record cluster (`fn_8006CCF0`) and returns 7; 17 resets back to
+ * throw-record cluster (`StartThrowResultScreen`) and returns 7; 17 resets back to
  * idle; every other value (3/4/5/10/11/12/13/18, or a NULL-pad case 0 with
  * pad != NULL) falls into the shared "resolve" tail, which itself hosts a
  * 2nd, smaller switch on `lbl_8029C142` picking a 0x34-byte throw
@@ -566,7 +566,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
         return -1;
 
     case 14:
-        fn_8006CCF0(ctx + 0x808);
+        StartThrowResultScreen(ctx + 0x808);
         return 7;
 
     case 17:

@@ -354,7 +354,7 @@ struct {
  * of the same struct type, used for a different channel/slot), but no
  * clean fixed-offset field access pattern was found for either instance.
  *
- * FOLLOW-UP (fresh full-.text accessor search, fn_800690F0): pins down
+ * FOLLOW-UP (fresh full-.text accessor search, DrawGlowRings): pins down
  * WHICH sub-offsets feed EvaluatePackedCurve - `addi r3,r30,0x68` count=4
  * (0x80069188-0x80069190), `addi r3,r30,0x40` count=2 (0x800691a8-
  * 0x800691b0), then `addi r3,r30,0xe0` count=4 (0x800691dc-0x800691e4), all

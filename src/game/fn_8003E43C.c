@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/fn_80039CD8.h"
 #include "game/fn_80085D84.h"
-#include "game/fn_800530D8.h"
+#include "game/TickAttachedProjectile.h"
 #include "game/fn_8004D530.h"
 #include "game/TickActorType4Swing.h"
 #include "game/DispatchChampionBallMarker.h"
@@ -55,9 +55,9 @@
 #include "game/CheckAndMarkSlotFlag.h"
 #include "game/SetLevelSlotStateByteAndFlag.h"
 #include "game/ActorCounterByte0x1E_2.h"
-#include "game/fn_80052F14.h"
-#include "game/fn_80053664.h"
-#include "game/fn_8004ED54.h"
+#include "game/HitActorCode13.h"
+#include "game/HitActorCode4.h"
+#include "game/HitActorCode11.h"
 #include "game/fn_8004EAE8.h"
 #include "game/fn_800676A8.h"
 #include "game/fn_80078C4C.h"
@@ -96,13 +96,13 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
     case 2:
         return fn_80085AD4(target, mover, moverPos);
     case 4:
-        return fn_80053664(target, mover, moverPos);
+        return HitActorCode4(target, mover, moverPos);
     case 0x11:
-        return fn_8004ED54(target, mover, moverPos);
+        return HitActorCode11(target, mover, moverPos);
     case 0x16:
         return fn_8004EAE8(target, mover, moverPos);
     case 0x13:
-        return fn_80052F14(target, mover, moverPos);
+        return HitActorCode13(target, mover, moverPos);
     case 7:
         return fn_80037204(target, mover);
     case 9:
@@ -158,7 +158,7 @@ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
         fn_80085D84(tick, actor);
         break;
     case 0x13:
-        fn_800530D8(tick, actor);
+        TickAttachedProjectile(tick, actor);
         break;
     case 0x3:
         fn_8004D530(tick, actor);

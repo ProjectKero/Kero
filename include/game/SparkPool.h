@@ -10,7 +10,7 @@ typedef struct Float4 {
     f32 v[4];
 } Float4;
 
-/* One particle of a SparkPool (0x50 bytes). Only what fn_80050470 fills in is
+/* One particle of a SparkPool (0x50 bytes). Only what SpawnSpark fills in is
  * named; real names are unconfirmed. */
 typedef struct SparkParticle {
     f32 age;         /* 0x00: below the pool's "free" value means the slot is free */
@@ -27,7 +27,7 @@ typedef struct SparkParticle {
 } SparkParticle;
 
 /* The particle pool at (level data +0x2A0)->0x68: spawn ranges and the slots.
- * Only the fields fn_80050470 reads are named. */
+ * Only the fields SpawnSpark reads are named. */
 typedef struct SparkPool {
     Actor *bounds; /* 0x00: its extents grow to hold every live particle */
     u8 pad04[0x0E - 0x04];

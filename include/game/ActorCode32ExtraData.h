@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData set up by fn_80060BEC (InitCtxSubtypeAndAllocExtraData code
+/* Actor.extraData set up by InitActorCode20 (InitCtxSubtypeAndAllocExtraData code
  * 0x20). Only the fields that function touches are named. */
 typedef struct ActorCode32ExtraData {
     u8 pad00[0x18];
@@ -31,7 +31,7 @@ typedef struct ActorCode32ExtraData {
     Vec home;               /* 0x6C */
 } ActorCode32ExtraData;
 
-/* The extra data of the `partner` fn_80060BEC pairs with. Only the fields it
+/* The extra data of the `partner` InitActorCode20 pairs with. Only the fields it
  * sets are named. */
 typedef struct GadgetPartnerExtraData {
     u8 pad00[0x1F];

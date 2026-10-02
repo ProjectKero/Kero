@@ -98,8 +98,8 @@
 #include "game/sweep_data/fn_80042B18.h"
 #include "game/UpdateSceneViewPathFollow.h"
 #include "game/sweep_data/fn_8004A6A4.h"
-#include "game/sweep_data/fn_8004D2A0.h"
-#include "game/sweep_data/fn_8004FA60.h"
+#include "game/sweep_data/DrawSpriteNode.h"
+#include "game/sweep_data/DrawFadingParticleItem.h"
 #include "game/sweep_data/fn_8004FEB8.h"
 #include "game/sweep_data/fn_80050B00.h"
 #include "game/sweep_data/fn_80055290.h"
@@ -111,7 +111,7 @@
 #include "game/fn_8005FBEC.h"
 #include "game/sweep_data/fn_800619FC.h"
 #include "game/sweep_data/fn_80062008.h"
-#include "game/fn_800690F0.h"
+#include "game/DrawGlowRings.h"
 #include "game/sweep_data/fn_80077818.h"
 #include "game/sweep_data/fn_800786C8.h"
 #include "game/sweep_data/fn_8007C4D4.h"
@@ -2472,7 +2472,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     DrawShapePrimitive, Nop_800AAB18,
     (NodeItemDrawFn) fn_80033380, (NodeItemDrawFn) fn_80033378,
     (NodeItemDrawFn) fn_800343F8, (NodeItemDrawFn) fn_800343F0,
-    fn_8004D2A0, NULL,
+    DrawSpriteNode, NULL,
     DrawWeightBlendedRenderSlot, NULL,
     fn_800561B0, NULL,
     fn_800566CC, NULL,
@@ -2502,8 +2502,8 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     (ParticleItemDrawFn) Nop_800AB218,
     (ParticleItemDrawFn) fn_80055D38,
     (ParticleItemDrawFn) fn_800556EC,
-    (ParticleItemDrawFn) fn_800690F0,
-    (ParticleItemDrawFn) fn_8004FA60,
+    (ParticleItemDrawFn) DrawGlowRings,
+    (ParticleItemDrawFn) DrawFadingParticleItem,
     (ParticleItemDrawFn) fn_80050B00,
     (ParticleItemDrawFn) fn_80032EF8,
     (ParticleItemDrawFn) fn_800391DC,

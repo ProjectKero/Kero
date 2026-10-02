@@ -20,7 +20,7 @@
 #include "game/CalcProjectileRange.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_80050470.h"
+#include "game/SpawnSpark.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/FireActorMovementEvent.h"
@@ -230,7 +230,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                 break;
             }
             mid.y = bound;
-            fn_80050470(&mid.x);
+            SpawnSpark(&mid.x);
         }
 
         if ((u32) *(u32 *) (obj + 0xb8) >= lbl_80168EE0[*(u16 *) (obj + 0x78)].unk12) {
@@ -561,7 +561,7 @@ tail:
  * `lbl_80168EE0[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
  * counter is running, applies a scaled position nudge (segment
  * midpoint blended via FindFirstGroundHit's band classification) then
- * fn_80050470. If fn_8001C3B8 returned 0, computes a fixed-axis
+ * SpawnSpark. If fn_8001C3B8 returned 0, computes a fixed-axis
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
  * to UpdateCorridorFollowVariantMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
  * when the dot product clears `lbl_8029CB18`.
@@ -689,7 +689,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
             break;
         }
         mid.y = bound;
-        fn_80050470(&mid.x);
+        SpawnSpark(&mid.x);
     }
 
     if (noRotate) {
@@ -1344,7 +1344,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         break;
                     }
                     mid.y = bound2;
-                    fn_80050470(&mid.x);
+                    SpawnSpark(&mid.x);
                 }
 
                 if (noRotate) {

@@ -44,7 +44,7 @@ static inline BOOL IsPlayerInRange(Actor *player, Actor *actor) {
  * @note Size: 0x25C
  * @note Match: 99.8% (fuzzy)
  *
- * Tick of a gadget paired with a partner (see fn_80060BEC). Its timer
+ * Tick of a gadget paired with a partner (see InitActorCode20). Its timer
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
  * when the timer reaches the timed log's vec.z (states 2 and 3) or vec.x
  * (state 1): 2 goes to 1; 1 fades the first effect out, hides the actor,

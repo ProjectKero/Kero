@@ -60,7 +60,7 @@ static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
  * State 8: computes the normalized owner-to-target direction into
  * the owner's own extraData `+0x110` sub-object's own `+0x24/+0x28/
  * +0x2c` Vec3 (rsqrt Newton-Raphson, same idiom as game/
- * fn_80052F14.c), calls `ResetWalkerForLaunch` on it, resets this state
+ * HitActorCode13.c), calls `ResetWalkerForLaunch` on it, resets this state
  * machine back to state 0, and clears 2 owner flag bits.
  * State 9: no-ops if a target is already active; otherwise clears an
  * owner extraData flag, switches its anim channel to 0, integrates

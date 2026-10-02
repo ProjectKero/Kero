@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData of the subtype 0x11 actor whose hit handler is fn_8004ED54.
+/* Actor.extraData of the subtype 0x11 actor whose hit handler is HitActorCode11.
  * Only the fields that function touches are named. */
 typedef struct ActorType17ExtraData {
     u8 pad00[0x1C];

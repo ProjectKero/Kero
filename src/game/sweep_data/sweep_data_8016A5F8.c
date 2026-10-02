@@ -414,7 +414,7 @@ extern void SaveSlotPhaseHold16(void);
 extern void SaveSlotPhaseHold17(void);
 
 /* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
- * Mtx44Identity, SetChannelMtx, fn_8004FC60, EvaluatePackedCurve - the same real-
+ * Mtx44Identity, SetChannelMtx, DrawRingStrip, EvaluatePackedCurve - the same real-
  * material/channel-matrix setup calls this file's TevStage/RenderState
  * clusters already use elsewhere, but no clean, fixed-offset field access
  * pattern was found (raw content mixes small integer counts and IEEE-754

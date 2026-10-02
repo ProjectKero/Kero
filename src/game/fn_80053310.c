@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/fn_80053310.h"
-#include "game/fn_800530D8.h"
+#include "game/TickAttachedProjectile.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
@@ -26,13 +26,13 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
  * @note Size: 0x314
  * @note Match: 95.74% (fuzzy)
  *
- * game/fn_800530D8.c's own state-3 delegate for the "attached
+ * game/TickAttachedProjectile.c's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`
  * against a fixed 2.0-unit window.
  *
  * Once the window elapses (`sub->0x20 >= 2.0`): resets `sub->0x20`/
  * `sub->0x30` to 0, optionally dispatches event 6, advances the
- * record's own phase to 4 (fn_800530D8's own "finished" state), and
+ * record's own phase to 4 (TickAttachedProjectile's own "finished" state), and
  * returns 1.
  *
  * Otherwise (still mid-window): computes a launch-arc value from
@@ -40,7 +40,7 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
  * else in this cluster) run through `CosPoly`, scales it by
  * `sub->0x30` and the remaining half-window, and forwards it to the
  * same still-unclaimed `fn_800851E0` table setter game/
- * fn_800530D8.c's own state 2 uses. If the record has an attached
+ * TickAttachedProjectile.c's own state 2 uses. If the record has an attached
  * actor, blends its own position via `fn_800851B8` (same as state 2);
  * otherwise integrates `sub->0x24` and sets a flag bit on `b` once it
  * crosses 0.5. Then, if there IS an attached actor and the scaled

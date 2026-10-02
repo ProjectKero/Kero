@@ -19,7 +19,7 @@
  * extraData: copies `pos`'s 3 floats into `+0x28/+0x2c/
  * +0x30`, zeroes `+0x26` (u16) and `+0x22c` (u8), stores `owner` itself
  * into `+0x34` (an owner back-pointer, same idiom as game/
- * fn_80052F14.c's own `+0x1c`), sets `+0x24` to 6 (initial state) and
+ * HitActorCode13.c's own `+0x1c`), sets `+0x24` to 6 (initial state) and
  * `+0x39` to 2. Returns the new actor.
  *
  * The per-frame state machine this spawns into (state 6 is its own
@@ -37,7 +37,7 @@
  * lever as this project's own "load-both-then-store-both" struct-copy
  * idiom. Real struct/field names beyond the confirmed `Actor.flags`/
  * `Actor.extraData` fields are unconfirmed - kept as raw offsets, same
- * bar as this project's other sibling clusters (game/fn_80052F14.c).
+ * bar as this project's other sibling clusters (game/HitActorCode13.c).
  */
 Actor *fn_80074248(Actor *owner, const Vec *pos) {
     Actor *newActor = AllocActor(3, (u32) owner, -1);

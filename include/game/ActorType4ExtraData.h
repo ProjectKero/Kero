@@ -6,8 +6,8 @@
 
 struct Actor;
 
-/* Actor.extraData of the subtype 4 actor whose hit handler is fn_80053664 and
- * whose tick is TickActorType4Swing (fn_80053FE0 and fn_80053D78 are its states 1 and 4). Only the fields those touch are named. */
+/* Actor.extraData of the subtype 4 actor whose hit handler is HitActorCode4 and
+ * whose tick is TickActorType4Swing (TickActorType4SwingOut and fn_80053D78 are its states 1 and 4). Only the fields those touch are named. */
 typedef struct ActorType4ExtraData {
     u8 pad00[0x1C];
     struct Actor *rider;   /* 0x1C: the mover it swings */

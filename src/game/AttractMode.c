@@ -84,7 +84,7 @@
 #include "game/OrbitSceneViewCamera.h"
 #include "game/SettleYOnGround.h"
 #include "game/fn_80095534.h"
-#include "game/fn_8006CCF0.h"
+#include "game/StartThrowResultScreen.h"
 #include "game/fn_800BD6A8.h"
 #include "game/StartArcChaseCamera.h"
 #include "game/RenderSlotAnim.h"
@@ -135,7 +135,7 @@
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/FreeLevelTextureSets.h"
-#include "game/fn_8006D49C.h"
+#include "game/CopyPlayerCustomization.h"
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
@@ -160,9 +160,9 @@
 #include "game/fn_800ABFE0.h"
 #include "game/SpawnLevelPlayer.h"
 #include "game/LoadLevelTextureSets.h"
-#include "game/fn_80050788.h"
+#include "game/SpawnSparkleNode.h"
 #include "game/fn_80066F10.h"
-#include "game/fn_8006D57C.h"
+#include "game/InitThrowResultScreen.h"
 #include "game/fn_8006E3AC.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
@@ -1592,7 +1592,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             if ((u8) M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), u8 *, 0x8B) > 5U) {
                 PlayUISound(0x17C);
             } else {
-                fn_8006CCF0((u8 *) arg0 + 0x808);
+                StartThrowResultScreen((u8 *) arg0 + 0x808);
             }
             return 7;
         }
@@ -2624,7 +2624,7 @@ void ExitLevelStateAttractMode(void) {
 
     ForwardToSetDebugFlagByte0x4();
     ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
-    fn_8006D49C(ctx + 0x808);
+    CopyPlayerCustomization(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
         Z_Free(*(void **) (ctx + 0x7B0));
@@ -2892,8 +2892,8 @@ void InitLevelStateAttractMode(void) {
         }
     }
 
-    *(Actor **) (ctx + 0x2A0) = fn_80050788();
-    /* fn_80050788's real return type/shape is unconfirmed - kept as a
+    *(Actor **) (ctx + 0x2A0) = SpawnSparkleNode();
+    /* SpawnSparkleNode's real return type/shape is unconfirmed - kept as a
      * plain call here, matching m2c's own reconstruction; not
      * independently decompiled. */
 
@@ -2921,7 +2921,7 @@ void InitLevelStateAttractMode(void) {
     }
 
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
-    fn_8006D57C(ctx + 0x808);
+    InitThrowResultScreen(ctx + 0x808);
     *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
     SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kRoundDataField0x3CZero,
         1.0f, kRoundDataField0x3CZero);

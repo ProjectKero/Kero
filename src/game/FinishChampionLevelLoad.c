@@ -18,9 +18,9 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SharedConstants.h"
 #include "game/InstallChannel6ScrollMtx.h"
-#include "game/fn_80050788.h"
+#include "game/SpawnSparkleNode.h"
 #include "game/fn_80066F10.h"
-#include "game/fn_8006D57C.h"
+#include "game/InitThrowResultScreen.h"
 #include "game/fn_8006E3AC.h"
 #include "game/fn_80134D70.h"
 
@@ -47,7 +47,7 @@ void FinishChampionLevelLoad(void *ctx_) {
     Mtx44 rotation;
     Actor *slot;
 
-    *(Actor **) (ctx + 0x2A0) = fn_80050788();
+    *(Actor **) (ctx + 0x2A0) = SpawnSparkleNode();
     *(void **) (ctx + 0x2A4) = CreateFadeTask();
     *(Actor **) (ctx + 0x298) = AllocActor(3, 0, -1);
     (*(Actor **) (ctx + 0x298))->flags |= 0x20000000 | 0x60;
@@ -81,7 +81,7 @@ void FinishChampionLevelLoad(void *ctx_) {
     }
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
-    fn_8006D57C(ctx + 0x808);
+    InitThrowResultScreen(ctx + 0x808);
     fn_80066F10();
     fn_8006E3AC();
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;

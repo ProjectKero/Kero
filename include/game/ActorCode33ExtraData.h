@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData set up by fn_8006312C (InitCtxSubtypeAndAllocExtraData code
+/* Actor.extraData set up by InitActorCode21 (InitCtxSubtypeAndAllocExtraData code
  * 0x21). Only the fields that function writes are named. */
 typedef struct ActorCode33ExtraData {
     u8 pad00[0x20];

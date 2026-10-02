@@ -796,7 +796,7 @@ game/TrailDecalPrimitiveHook.c:
 game/SetActorExtraDataVec3Field0x54.c:
 	.text       start:0x8004D254 end:0x8004D2A0
 
-game/fn_8004D2A0.c:
+game/DrawSpriteNode.c:
 	.text       start:0x8004D2A0 end:0x8004D4B8
 
 game/fn_8004D4B8.c:
@@ -805,7 +805,7 @@ game/fn_8004D4B8.c:
 game/FinishHitReaction.c:
 	.text       start:0x8004D908 end:0x8004D9A8
 
-game/fn_8004D9A8.c:
+game/InitActorCode3.c:
 	.text       start:0x8004D9A8 end:0x8004DB48
 
 game/ResetLevelExitGlobalsGroupB.c:
@@ -818,7 +818,7 @@ game/fn_8004DB6C.c:
 game/ActorCounterByte0x1D_4.c:
 	.text       start:0x8004E15C end:0x8004E184
 
-game/fn_8004E184.c:
+game/SpawnActorCopy.c:
 	.text       start:0x8004E184 end:0x8004E2DC
 
 game/DrawOctreeDecal.c:
@@ -830,13 +830,13 @@ game/DrawChampionTrailMarkerDecal.c:
 game/fn_8004EA90.c:
 	.text       start:0x8004EA90 end:0x8004EAE8
 
-game/fn_8004ED54.c:
+game/HitActorCode11.c:
 	.text       start:0x8004ED54 end:0x8004EFB0
 
 game/BindTextureFromNestedActorExtraDataField0x32.c:
 	.text       start:0x8004EFB0 end:0x8004F024
 
-game/fn_8004F478.c:
+game/LinkActorPair.c:
 	.text       start:0x8004F478 end:0x8004F678
 
 game/fn_8004F6A4.c:
@@ -857,22 +857,22 @@ game/fn_8004F8B4.c:
 game/fn_8004FA08.c:
 	.text       start:0x8004FA08 end:0x8004FA60
 
-game/fn_8004FA60.c:
+game/DrawFadingParticleItem.c:
 	.text       start:0x8004FA60 end:0x8004FC60
 
-game/fn_8004FC60.c:
+game/DrawRingStrip.c:
 	.text       start:0x8004FC60 end:0x8004FE78
 
 game/fn_8004FE78.c:
 	.text       start:0x8004FE78 end:0x8004FEB8
 
-game/fn_80050470.c:
+game/SpawnSpark.c:
 	.text       start:0x80050470 end:0x800505F4
 
 game/StepSparkPoolParticles.c:
 	.text       start:0x800505F4 end:0x80050788
 
-game/fn_80050788.c:
+game/SpawnSparkleNode.c:
 	.text       start:0x80050788 end:0x80050B00
 
 game/fn_80050F5C.c:
@@ -896,7 +896,7 @@ game/fn_8005128C.c:
 game/SetLevelSlotStateByteAndFlag.c:
 	.text       start:0x800512A8 end:0x800512D0
 
-game/fn_80051B8C.c:
+game/TickFadeInOrbitEffect.c:
 	.text       start:0x80051B8C end:0x80051DCC
 
 game/ActorCounterByte0x1E_2.c:
@@ -917,10 +917,10 @@ game/fn_800527D4.c:
 game/fn_80052ED0.c:
 	.text       start:0x80052ED0 end:0x80052F14
 
-game/fn_80052F14.c:
+game/HitActorCode13.c:
 	.text       start:0x80052F14 end:0x800530D8
 
-game/fn_800530D8.c:
+game/TickAttachedProjectile.c:
 	.text       start:0x800530D8 end:0x80053310
 
 game/fn_80053310.c:
@@ -929,7 +929,7 @@ game/fn_80053310.c:
 game/SetActorField0x17AndExtraDataShortField0x56.c:
 	.text       start:0x80053624 end:0x80053664
 
-game/fn_80053664.c:
+game/HitActorCode4.c:
 	.text       start:0x80053664 end:0x80053970
 
 game/TickActorType4Swing.c:
@@ -938,7 +938,7 @@ game/TickActorType4Swing.c:
 game/fn_80053D78.c:
 	.text       start:0x80053D78 end:0x80053FE0
 
-game/fn_80053FE0.c:
+game/TickActorType4SwingOut.c:
 	.text       start:0x80053FE0 end:0x8005426C
 
 game/RenderSlotMotion.c:
@@ -965,7 +965,7 @@ game/fn_80056FC4.c:
 game/RenderSlotLink.c:
 	.text       start:0x80057150 end:0x80057210
 
-game/fn_80057210.c:
+game/InitActorLink.c:
 	.text       start:0x80057210 end:0x8005731C
 
 game/BuildAndFlushRenderSlotChildren.c:
@@ -1020,7 +1020,7 @@ game/InitActorExtraDataDefaults.c:
 game/AppendTimedEventCluster_8005ACE4.c:
 	.text       start:0x8005ACE4 end:0x8005ADB8
 
-game/fn_8005ADB8.c:
+game/ResetTimedEventPhaseLogs.c:
 	.text       start:0x8005ADB8 end:0x8005ADF4
 
 game/fn_8005ADF4.c:
@@ -1077,7 +1077,7 @@ game/TickGadgetPairState.c:
 game/SetSubFieldsAndClampGap.c:
 	.text       start:0x80060B64 end:0x80060BEC
 
-game/fn_80060BEC.c:
+game/InitActorCode20.c:
 	.text       start:0x80060BEC end:0x80060DE8
 
 game/AppendTimedEventCluster_80060DE8.c:
@@ -1086,7 +1086,7 @@ game/AppendTimedEventCluster_80060DE8.c:
 game/fn_80060EC8.c:
 	.text       start:0x80060EC8 end:0x80060EFC
 
-game/fn_80060EFC.c:
+game/ResetTimedEventLogSet.c:
 	.text       start:0x80060EFC end:0x80060F38
 
 game/DrawBillboardNumber.c:
@@ -1096,7 +1096,7 @@ game/DrawBillboardNumber.c:
 game/sweep_data/sweep_data_8016B678.c:
 	.data       start:0x8016B678 end:0x8016C608
 
-game/fn_80061DAC.c:
+game/DrawShapePrimitiveSeparateUvs.c:
 	.text       start:0x80061DAC end:0x80062008
 
 game/fn_80062008.c:
@@ -1127,7 +1127,7 @@ game/GadgetState.c:
 game/SetActorExtraDataByteField0x25.c:
 	.text       start:0x80063114 end:0x8006312C
 
-game/fn_8006312C.c:
+game/InitActorCode21.c:
 	.text       start:0x8006312C end:0x80063330
 
 game/DrawTimedShapeNode.c:
@@ -1189,13 +1189,13 @@ game/fn_80069084.c:
 game/TickFadeOutCountdown.c:
 	.text       start:0x800690C0 end:0x800690F0
 
-game/fn_800690F0.c:
+game/DrawGlowRings.c:
 	.text       start:0x800690F0 end:0x800698DC
 
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
 
-game/fn_80069974.c:
+game/FindChildActorByType.c:
 	.text       start:0x80069974 end:0x800699A8
 
 game/TickApproachIntegratorWidget.c:
@@ -1250,19 +1250,19 @@ game/sweep_data/fn_8006CAF4.c:
 game/TickChannelApproachValues.c:
 	.text       start:0x8006CB7C end:0x8006CCF0
 
-game/fn_8006CCF0.c:
+game/StartThrowResultScreen.c:
 	.text       start:0x8006CCF0 end:0x8006CE34
 
 game/ResetThrowResultLayoutPhases.c:
 	.text       start:0x8006CE34 end:0x8006D49C
 
-game/fn_8006D49C.c:
+game/CopyPlayerCustomization.c:
 	.text       start:0x8006D49C end:0x8006D57C
 
-game/fn_8006D57C.c:
+game/InitThrowResultScreen.c:
 	.text       start:0x8006D57C end:0x8006D70C
 
-game/fn_8006D70C.c:
+game/ResetThrowResultBoardLayout.c:
 	.text       start:0x8006D70C end:0x8006DC00
 
 game/ActorExtraDataGroup.c:

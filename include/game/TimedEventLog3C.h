@@ -10,7 +10,7 @@
  * g_timedEventLog - see their own extern comments), each with its own thin
  * fn_8006DE18 forwarder (game/fn_80060EC8.c for g_timedEventLog,
  * game/fn_8005ADF4.c for lbl_80263B28 - both TRUE 100%) plus its own reset
- * call (game/fn_8005ADB8.c for lbl_80263B28). Per-array element counts
+ * call (game/ResetTimedEventPhaseLogs.c for lbl_80263B28). Per-array element counts
  * (6/5/6) are inferred from the confirmed field offsets/total size, not
  * independently confirmed. */
 typedef struct TimedEventLog3C {

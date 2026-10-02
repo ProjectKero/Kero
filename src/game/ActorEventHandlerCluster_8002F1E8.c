@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/SetActorExtraDataAngle0x14FromDegrees.h"
-#include "game/fn_8004D9A8.h"
+#include "game/InitActorCode3.h"
 
 #include "game/GetActorExtraDataShortField0x20.h"
 #include "game/LoadPickedActors.h"
@@ -76,13 +76,13 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_actorTable[stack[-3]-1] (a render slot handle, see
  * OpGetActor in game/ActorEventHandlerCluster_80029A40.c),
- * stack[-2], stack[-1] (all raw ints) to fn_8004D9A8 (target not
+ * stack[-2], stack[-1] (all raw ints) to InitActorCode3 (target not
  * independently landed). No result stored.
  */
 void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8004D9A8(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
+    InitActorCode3(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
 }
 
 /**

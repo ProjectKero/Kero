@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Actor.extraData of the fade-in orbit effect ticked by fn_80051B8C. Only the
+/* Actor.extraData of the fade-in orbit effect ticked by TickFadeInOrbitEffect. Only the
  * fields that function touches are named. */
 typedef struct FadeOrbitExtraData {
     u8 mode;          /* 0x00: set to 4 once the fade completes */

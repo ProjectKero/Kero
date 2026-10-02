@@ -57,7 +57,7 @@
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ResetScene.h"
 #include "game/FreeLevelTextureSets.h"
-#include "game/fn_8006D49C.h"
+#include "game/CopyPlayerCustomization.h"
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/fn_8013FC1C.h"
@@ -82,9 +82,9 @@
 #include "game/TurnSlot7ToRandomHeading.h"
 #include "game/SpawnLevelPlayer.h"
 #include "game/LoadLevelTextureSets.h"
-#include "game/fn_80050788.h"
+#include "game/SpawnSparkleNode.h"
 #include "game/fn_80066F10.h"
-#include "game/fn_8006D57C.h"
+#include "game/InitThrowResultScreen.h"
 #include "game/fn_8006E3AC.h"
 #include "game/PickStrokePlayKinds.h"
 #include "game/SnapActorToGroundHeight.h"
@@ -470,7 +470,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * game/GameState.h's own `PlayerRecord` comment flags) into
  * `g_levelTransitionParams`, tears the level down, and clears
  * `g_levelData` - same teardown sequence (`ForwardToSetDebugFlagByte0x4`,
- * `ConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
+ * `ConditionalHeapFree2`, `CopyPlayerCustomization`, the 3 conditional frees,
  * `FreeLevelTextureSets`, `fn_8013FC1C`, `ReleaseObjectPoolNodes`,
  * `ResetScene`, the ambient-channel-7..4 sweep, `Z_Free`)
  * as Champion's own `ExitLevelState` and Attract Mode's own
@@ -584,7 +584,7 @@ void ExitLevelStateStrokePlay(void) {
 
     ForwardToSetDebugFlagByte0x4();
     ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
-    fn_8006D49C(ctx + 0x808);
+    CopyPlayerCustomization(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
         Z_Free(*(void **) (ctx + 0x7B0));
@@ -702,7 +702,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
  * arguments), the `ResetScene`/`AllocActor(3,0,-1)`/
- * `TurnSlot7ToRandomHeading`/`fn_8006D57C`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
+ * `TurnSlot7ToRandomHeading`/`InitThrowResultScreen`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
@@ -924,7 +924,7 @@ void InitLevelStateStrokePlay(void) {
 
     /* BUG FIX: was a truncating `ctx[0x2A0] = (u8) ...` byte store - real
      * disasm shows `stw r3, 0x2a0(r27)`, a full 32-bit word store. */
-    *(Actor **) (ctx + 0x2A0) = fn_80050788();
+    *(Actor **) (ctx + 0x2A0) = SpawnSparkleNode();
     *(void **) (ctx + 0x2A4) = CreateFadeTask();
 
     {
@@ -942,7 +942,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
-    fn_8006D57C(ctx + 0x808);
+    InitThrowResultScreen(ctx + 0x808);
     *(s32 *) ((u8 *) scene->activeView + 0x2F0) = 1;
     SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kStateFieldC150Zero,
         lbl_8029E8B4, kStateFieldC150Zero);

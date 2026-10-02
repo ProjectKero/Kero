@@ -8,7 +8,7 @@
 /* Four independent "append (id, value), keep a running sum" logs, each with
  * its own counter. Log 0 holds 5 entries, logs 1-3 hold 6. Appended to by
  * the AppendTimedEventCluster_80060DE8 functions, cleared (except unkD8) by
- * fn_80060EFC. */
+ * ResetTimedEventLogSet. */
 typedef struct TimedEventLog6 {
     Actor *ids[6];
     f32 values[6];
@@ -21,7 +21,7 @@ typedef struct TimedEventLogSet {
     TimedEventLog6 logs[3]; /* 0x2C: logs 1-3 */
     f32 sums[4];           /* 0xBC */
     Vec vec;               /* 0xCC: set by SetVec3State0xCC */
-    u32 unkD8;             /* 0xD8: not cleared by fn_80060EFC */
+    u32 unkD8;             /* 0xD8: not cleared by ResetTimedEventLogSet */
 } TimedEventLogSet;
 
 extern TimedEventLogSet g_timedEventLogSet;

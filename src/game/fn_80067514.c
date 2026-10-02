@@ -37,7 +37,7 @@ const f32 lbl_8029DDF0[2] = {2.0f, 0.0f}; /* only [0]=2.0f is read anywhere;
  * First-time decompile of a previously fully-unclaimed gap; real
  * struct/field names beyond the confirmed `Actor.extraData` field are
  * unconfirmed - kept as raw offsets, same bar as this project's other
- * sibling clusters (game/fn_80052F14.c).
+ * sibling clusters (game/HitActorCode13.c).
  */
 void fn_80067514(s32 a, s32 b) {
     s32 index = 0;

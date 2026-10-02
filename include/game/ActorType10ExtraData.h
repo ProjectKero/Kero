@@ -5,7 +5,7 @@
 
 struct Actor;
 
-/* Actor.extraData of the type set up by fn_8004E184 (InitCtxSubtypeAndAllocExtraData
+/* Actor.extraData of the type set up by SpawnActorCopy (InitCtxSubtypeAndAllocExtraData
  * code 0xA): a copy of another actor. Only the fields that function writes are named. */
 typedef struct ActorType10ExtraData {
     u8 pad00[0x1C];

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Kept `void *`, not `Actor *`: this function is assigned as a generic
- * callback into an Actor's own +0x78 callback slot (game/fn_8004F478.c),
+ * callback into an Actor's own +0x78 callback slot (game/LinkActorPair.c),
  * a uniform `s32 (*)(void *)` interface shared across many different
  * assigned functions - a real structural reason for void*, not an
  * unconverted leftover. */

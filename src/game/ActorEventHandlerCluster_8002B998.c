@@ -10,7 +10,7 @@
 #include "game/SpawnActorCode0FWithTextures.h"
 #include "game/fn_80043000.h"
 #include "game/fn_800438AC.h"
-#include "game/fn_8004E184.h"
+#include "game/SpawnActorCopy.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpDecrementActorCounterByte0x1D_4.h"
 #include "game/OpIncrementActorCounterByte0x1D_4.h"
@@ -59,13 +59,13 @@ void OpIncrementActorCounterByte0x1D_4(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Event-forwarder: forwards 3 argSlots values into fn_8004E184, storing
+ * Event-forwarder: forwards 3 argSlots values into SpawnActorCopy, storing
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_8004E184((Actor *) stack[-3], stack[-2], stack[-1]);
+    dest->result = (s32) SpawnActorCopy((Actor *) stack[-3], stack[-2], stack[-1]);
 }
 
 /**

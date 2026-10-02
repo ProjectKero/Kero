@@ -166,7 +166,7 @@ typedef struct {
 #include "game/SetVec3State0xCC.h"
 #include "game/fn_800603FC.h"
 #include "game/SetSubFieldsAndClampGap.h"
-#include "game/fn_80060BEC.h"
+#include "game/InitActorCode20.h"
 #include "game/fn_80060DE8.h"
 #include "game/fn_80060E20.h"
 #include "game/fn_80060E58.h"
@@ -201,14 +201,14 @@ typedef struct {
 #include "game/OpSetGadgetPointTier.h"
 #include "game/OpSetActorExtraDataShortField0x1C.h"
 #include "game/OpSetActorExtraDataBitFlag0x1F.h"
-#include "game/fn_80060EFC.h"
+#include "game/ResetTimedEventLogSet.h"
 #include "game/InitActorExtraDataDefaults.h"
 #include "game/fn_8005ACE4.h"
 #include "game/fn_8005AD1C.h"
 #include "game/fn_8005AD54.h"
 #include "game/fn_8005AD8C.h"
 #include "game/fn_8005ADF4.h"
-#include "game/fn_8006312C.h"
+#include "game/InitActorCode21.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/OpForwardTableLookupScaledFloat5.h"
@@ -220,9 +220,9 @@ typedef struct {
 #include "game/OpForwardTableLookupThreeVectors.h"
 #include "game/OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/OpSetActorExtraDataByteField0x25.h"
-#include "game/fn_8005ADB8.h"
+#include "game/ResetTimedEventPhaseLogs.h"
 #include "game/RenderSlotLink.h"
-#include "game/fn_80057210.h"
+#include "game/InitActorLink.h"
 #include "game/fn_8005B3BC.h"
 #include "game/OpForwardParams3_1.h"
 #include "game/OpForwardTwoValues15.h"
@@ -243,7 +243,7 @@ typedef struct {
 #include "game/fn_8004CF58.h"
 #include "game/AppendMotionTrailActor.h"
 #include "game/fn_8004EA90.h"
-#include "game/fn_8004F478.h"
+#include "game/LinkActorPair.h"
 #include "game/SetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/AppendS32RingBufferEntry.h"
 #include "game/StoreIndexedRingEntryAndField.h"
@@ -2675,12 +2675,12 @@ void OpSetVec3State0xCC(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
- * fn_80060BEC, storing its return into record->result.
+ * InitActorCode20, storing its return into record->result.
  */
 void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80060BEC(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) InitActorCode20(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2775,11 +2775,11 @@ void OpForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 257 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
- * void(void) forwarder to still-undecompiled fn_80060EFC - both
+ * void(void) forwarder to still-undecompiled ResetTimedEventLogSet - both
  * dispatcher args are dead.
  */
 void ForwardVoidCallToFn80060EFC(ActorEventRecord *record, void *stack) {
-    fn_80060EFC();
+    ResetTimedEventLogSet();
 }
 
 /**
@@ -2824,7 +2824,7 @@ void OpForwardParams3_2(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards g_actorTable[stack[-10]-1] plus 3 Vec3 groups built
- * from stack[-9..-7], stack[-6..-4], stack[-3..-1] to fn_8006312C, storing
+ * from stack[-9..-7], stack[-6..-4], stack[-3..-1] to InitActorCode21, storing
  * its return into dest->result.
  *
  * The 8-word residual this function used to sit at was a Vec-local stack-slot
@@ -2849,7 +2849,7 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
     v1.y = *(f32 *) &stack[-8];
     v1.z = *(f32 *) &stack[-7];
 
-    dest->result = (s32) fn_8006312C(actor, &v1, &v2, &v3);
+    dest->result = (s32) InitActorCode21(actor, &v1, &v2, &v3);
 }
 
 /**
@@ -2964,11 +2964,11 @@ void OpForwardTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 246 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
- * void(void) forwarder to still-undecompiled fn_8005ADB8 - both
+ * void(void) forwarder to still-undecompiled ResetTimedEventPhaseLogs - both
  * dispatcher args are dead.
  */
 void ForwardVoidCallToFn8005ADB8(ActorEventRecord *record, void *stack) {
-    fn_8005ADB8();
+    ResetTimedEventPhaseLogs();
 }
 
 /**
@@ -3014,7 +3014,7 @@ void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues15(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80057210((Actor *) stack[-2], (Actor *) stack[-1]);
+    InitActorLink((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -3252,7 +3252,7 @@ void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
  *
  * Forwards g_actorTable[stack[-4]-1] (or 0 if stack[-4]<0),
  * g_actorTable[stack[-3]-1], g_actorTable[stack[-2]-1], and stack[-1]
- * as a float to fn_8004F478. No result stored.
+ * as a float to LinkActorPair. No result stored.
  *
  * NOT byte-matched (22 words): retail's branch polarity for the
  * stack[-4]<0 test and register scheduling for the later table lookups
@@ -3265,7 +3265,7 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? g_actorTable[argStack[-4] - 1] : 0;
 
-    fn_8004F478(a, g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
+    LinkActorPair(a, g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3274,7 +3274,7 @@ void OpForwardThreeLookupsOneFloatClampNegative1(ActorEventRecord *record, void 
  * @note Match: 77.07% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, same target
- * fn_8004F478 - a different g_actorEventOpcodeTable slot with the
+ * LinkActorPair - a different g_actorEventOpcodeTable slot with the
  * exact same handler logic. Same NOT-byte-matched register/branch-
  * scheduling residual as that file.
  */
@@ -3282,7 +3282,7 @@ void OpForwardThreeLookupsOneFloatClampNegative2(ActorEventRecord *record, void 
     s32 *argStack = (s32 *) stack;
     Actor *a = (argStack[-4] >= 0) ? g_actorTable[argStack[-4] - 1] : 0;
 
-    fn_8004F478(a, g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
+    LinkActorPair(a, g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**

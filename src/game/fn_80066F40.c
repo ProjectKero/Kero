@@ -91,7 +91,7 @@ extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * (build/GKREB2/asm/auto_01_80066F40_text.s). Real struct/field names
  * beyond the confirmed `Actor.extraData` field are unconfirmed - kept
  * as raw offsets, same bar as this project's other sibling clusters
- * (game/fn_80052F14.c).
+ * (game/HitActorCode13.c).
  */
 void fn_80066F40(void *a, Actor *self) {
     u8 *extra = (u8 *) self->extraData;

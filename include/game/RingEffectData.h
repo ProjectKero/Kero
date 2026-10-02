@@ -11,7 +11,7 @@ typedef struct RingCurves {
     PackedCurveKey fade[4];
 } RingCurves;
 
-/* The four glow rings drawn by fn_800690F0. Each shape is
+/* The four glow rings drawn by DrawGlowRings. Each shape is
  * {top height, outer radius, bottom height, inner radius}; the curves start
  * at +0x40. */
 typedef struct RingEffectData {

@@ -42,7 +42,7 @@ typedef struct ParticleItem {
     u8 unk1A[0x1E];
     s32 unk38;     /* +0x38: an item of kind 0 is only drawn while this is set */
     u8 unk3C[8];
-    f32 timer;     /* +0x44: fn_800690F0 draws only while this is above zero */
+    f32 timer;     /* +0x44: DrawGlowRings draws only while this is above zero */
     u8 unk48[0x40];
     Vec pos;       /* +0x88 */
 } ParticleItem;

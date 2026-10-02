@@ -69,7 +69,7 @@ extern const f32 lbl_8029CB30;
 #include "game/UpdateCorridorFollowQuickSoundMovementState.h"
 #include "game/UpdateCorridorFollowQuickMovementState.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_80050470.h"
+#include "game/SpawnSpark.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/FireActorMovementEvent.h"

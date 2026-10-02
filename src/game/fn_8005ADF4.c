@@ -2,7 +2,7 @@
 #include "game/fn_8005ADF4.h"
 #include "game/fn_8006DE18.h"
 
-extern TimedEventLog3C lbl_80263B28; /* real backing storage: game/DolphinRuntimeState.c's own `TimedEventLog3C lbl_80263B28` - see game/fn_8005ADB8.c. This is the append caller that file's own comment noted wasn't found yet. */
+extern TimedEventLog3C lbl_80263B28; /* real backing storage: game/DolphinRuntimeState.c's own `TimedEventLog3C lbl_80263B28` - see game/ResetTimedEventPhaseLogs.c. This is the append caller that file's own comment noted wasn't found yet. */
 
 /**
  * @note Address: 0x8005ADF4

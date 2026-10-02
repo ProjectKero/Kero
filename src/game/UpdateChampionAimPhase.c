@@ -19,7 +19,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SetSlotModeFlag.h"
 #include "game/ApplyChampionAimInput.h"
-#include "game/fn_8006CCF0.h"
+#include "game/StartThrowResultScreen.h"
 #include "game/GetSkyDomePosition.h"
 #include "game/fn_800BD6A8.h"
 #include "game/StartArcChaseCamera.h"
@@ -91,7 +91,7 @@ extern const f32 lbl_8029C980;
  * back to hover (same block as above) or, if already hovering, THE
  * REAL "CONFIRM AIM" PRESS - advances to state 2; 0x400 is the
  * "message pending" check this cluster's siblings all share
- * (`PlayUISound(0x17C)` vs `fn_8006CCF0`, returning 7).
+ * (`PlayUISound(0x17C)` vs `StartThrowResultScreen`, returning 7).
  *
  * After the mask dispatch: reads the active player's own raw D-pad
  * tilt bytes (control-scheme 1 uses `pad->prevStickX/Y`, else
@@ -289,7 +289,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 PlayUISound(0x17C);
                 goto tilt_check;
             }
-            fn_8006CCF0(ctx + 0x808);
+            StartThrowResultScreen(ctx + 0x808);
             return 7;
         }
     }

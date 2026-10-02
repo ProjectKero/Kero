@@ -86,7 +86,7 @@
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/FreeLevelTextureSets.h"
-#include "game/fn_8006D49C.h"
+#include "game/CopyPlayerCustomization.h"
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
@@ -1156,7 +1156,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * Then tears the level down: `ForwardToSetDebugFlagByte0x4`, frees the resolved-course
  * handle (`g_levelData+0x85F4`) via `ConditionalHeapFree2` (real
  * confirmed 1-arg signature - `include/... ConditionalHeapFree2.c`),
- * `fn_8006D49C(g_levelData+0x808)`, then conditionally frees 3 more
+ * `CopyPlayerCustomization(g_levelData+0x808)`, then conditionally frees 3 more
  * sub-allocations (`+0x7B0`, `+0x480`, `+0x378`) via `Z_Free`/
  * `FreeIndexedElementArray` (only when each pointer is non-NULL -
  * m2c mis-rendered these 3 calls as 0-arg due to the same "wrong call
@@ -1295,7 +1295,7 @@ void ExitLevelState(void) {
 
     ForwardToSetDebugFlagByte0x4();
     ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
-    fn_8006D49C(ctx + 0x808);
+    CopyPlayerCustomization(ctx + 0x808);
 
     if (*(void **) (ctx + 0x7B0) != NULL) {
         Z_Free(*(void **) (ctx + 0x7B0));

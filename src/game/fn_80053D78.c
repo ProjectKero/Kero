@@ -68,7 +68,7 @@ extern const f32 lbl_8029DA04; /* 2.0f */
  * paired-single SIMD, confirmed via disasm). Real struct/field names
  * beyond the confirmed `Actor.extraData`/`Actor.flags` fields are
  * unconfirmed - kept as raw offsets, same bar as this project's other
- * sibling clusters (game/fn_80052F14.c).
+ * sibling clusters (game/HitActorCode13.c).
  */
 s32 fn_80053D78(void *a, Actor *self, void *extra) {
     u8 *rec = (u8 *) extra;

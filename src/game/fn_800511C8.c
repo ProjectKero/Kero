@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80069974.h"
+#include "game/FindChildActorByType.h"
 
 #include "game/GetSceneTextureId.h"
 #include "game/DolphinRuntimeState.h"
@@ -17,8 +17,8 @@
  * `GetSceneTextureId(target->0x14)` and stores the result into
  * `ctx->0x74`'s own +0x2C/+0x2E/+0x30/+0x32 s16 fields. Then sets that same
  * sub-object's own +0x24 field to `arg1` (a real pointer, not a scalar - it's
- * also `fn_80069974`'s own first argument, i.e. `arg1`'s own +0x8 field is a
- * linked list `fn_80069974` searches), and calls `fn_80069974(arg1, 0x15)` -
+ * also `FindChildActorByType`'s own first argument, i.e. `arg1`'s own +0x8 field is a
+ * linked list `FindChildActorByType` searches), and calls `FindChildActorByType(arg1, 0x15)` -
  * if it returns non-NULL, links the result's own `+0x74` sub-object's own
  * +0x10 field to point at the 4-slot array just filled in (a "register
  * observer" pattern). Real struct/field names and function name unconfirmed.
@@ -36,7 +36,7 @@ void fn_800511C8(void *ctx, void *arg1, s32 *renderSlotIndices) {
     }
 
     *(void **) (base + 8) = arg1;
-    found = fn_80069974(arg1, 0x15);
+    found = FindChildActorByType(arg1, 0x15);
     if (found != NULL) {
         *(void **) ((u8 *) *(void **) ((u8 *) found + 0x74) + 0x10) = base + 0x10;
     }

@@ -7,7 +7,7 @@
 /* Four (id, time) logs replayed one per phase by fn_8005A46C. Phases 0-2
  * each end once the phase timer reaches that log's duration, the running sum
  * of its appended times; the last log has no duration. Appended to by the
- * AppendTimedEventCluster_8005ACE4 functions, cleared by fn_8005ADB8. */
+ * AppendTimedEventCluster_8005ACE4 functions, cleared by ResetTimedEventPhaseLogs. */
 typedef struct TimedEventPhaseLogs {
     Actor *ids0[5];         /* 0x00 */
     f32 times0[5];       /* 0x14 */

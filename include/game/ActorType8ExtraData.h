@@ -6,7 +6,7 @@
 /* Actor.extraData's real shape for Actor.type == 8, allocated via
  * AllocActor(8, ...) -> AllocExtraBuffer(actor, 0x120, 0). This is a
  * genuinely POLYMORPHIC sub-shape keyed by `kind` (+0x4) - confirmed
- * kind values so far: 0x11 (game/fn_8004F478.c's marker-actor caller,
+ * kind values so far: 0x11 (game/LinkActorPair.c's marker-actor caller,
  * no extra fields beyond kind/unk5), 0x12 (see ActorType8Kind12Data
  * below), 0x1D (game/fn_8008787C.c, a positioned sound-emitter actor -
  * see ActorType8Kind1DData below), and 0x12/0x13 seen generically in
