@@ -295,7 +295,6 @@ void RunBootSequence(void) {
 }
 
 extern SaveSlotData* lbl_8029C03C;
-extern s32 g_textClearColor;   /* SetCopyClearParams' color argument, stored verbatim into g_renderState.clearColor. Every confirmed write site (here, game/LevelState.c's per-level init, game/LevelStateExit.c's per-level exit) sets it to 0 (black); never observed non-zero. */
 extern s8 lbl_8029C07C; /* purpose unconfirmed - adjacent .sbss field to g_resetComboHoldCounter/g_frameTimeNeedsReset, zeroed alongside them at boot here, but never read or written anywhere else in decompiled code found so far */
 extern s8 lbl_8029C07D; /* purpose unconfirmed - see lbl_8029C07C's own comment; same situation */
 

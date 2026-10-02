@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/RenderPipelineState.h"
 #include "game/GameState.h"
 #include "game/CurveKey.h"
 #include "game/Scene.h"
@@ -22,7 +23,6 @@
  * own established 4-arg EvaluateCurveChannel(table, kind, out2, param) call, same
  * literal `6` "kind"). */
 
-extern s32 g_textClearColor;
 extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
 
 

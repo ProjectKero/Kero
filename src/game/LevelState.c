@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/RenderPipelineState.h"
 #include "game/DvdAssetPaths.h"
 #include "game/MainLoop.h"
 #include "game/Scene.h"
@@ -49,7 +50,6 @@
  * build a filename - see game/LoadDvdAssetEntry.c and game/OpenAndReadDvdAudioStream.c),
  * so this table's own per-entry layout still isn't pinned down by this
  * call alone. */
-extern s32 g_textClearColor;
 
 /**
  * @note Address: 0x8000D284

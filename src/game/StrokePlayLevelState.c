@@ -613,7 +613,6 @@ void ExitLevelStateStrokePlay(void) {
 }
 
 extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, see game/LevelStateAttractMode.c's own comment */
-extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of Attract Mode's lbl_8029E9E0 */
 
 /**
  * @note Address: 0x800945BC

@@ -956,6 +956,7 @@ config.libs = [
             Object(Matching, "game/AppendPositionHistory.c"),
             Object(Matching, "game/fn_8008F994.c"),
             Object(Matching, "game/InitTargetLockState.c"),
+            Object(NonMatching, "game/UpdateStrokePlayTransitionPhase.c"),
             Object(Matching, "game/TryClaimFlaggedSlot.c"),
             Object(Matching, "game/UpdateStrokePlayCameraPhase.c"),
             Object(Matching, "game/UpdateStrokePlayDialogPhase.c"),

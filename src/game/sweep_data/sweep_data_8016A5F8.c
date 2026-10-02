@@ -99,7 +99,7 @@
    stride-8 table at 0x801677F8); lbl_8016E4E4/lbl_8016E7A4 are a shared
    u8[4][3] row/column matrix family feeding
    game/ResolveRelOffsetEntry.c's real resolver (confirmed via
-   fn_8008FE64/UpdateAttractModeTransitionPhase); lbl_8016E7B0 is a real
+   UpdateStrokePlayTransitionPhase/UpdateAttractModeTransitionPhase); lbl_8016E7B0 is a real
    struct{u8 r,g,b,a;}[8] color palette (confirmed via SetupBallisticPowerTurnState);
    g_stockedItemTableJapanese/g_frogRosterTableJapanese/g_bottleCapTableJapanese were cross-referenced as three of
    SetLanguageStringTables' four real language-0 default-table
@@ -143,7 +143,7 @@
 #include "game/sweep_data/TickActorCode39.h"
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/sweep_data/TickActorCode3A.h"
-#include "game/sweep_data/fn_8008FE64.h"
+#include "game/UpdateStrokePlayTransitionPhase.h"
 #include "game/UpdateStrokePlayCameraPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"

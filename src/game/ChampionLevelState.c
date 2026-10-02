@@ -202,7 +202,6 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
 
 
 
-extern s32 g_textClearColor;
 
 /**
  * @note Address: 0x8000BAFC

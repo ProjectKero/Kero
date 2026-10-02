@@ -2465,7 +2465,6 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     FinishFrameCopy();
 }
 
-extern s32 g_textClearColor;
 
 /**
  * @note Address: 0x80097E0C

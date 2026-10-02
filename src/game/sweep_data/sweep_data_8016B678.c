@@ -42,7 +42,7 @@
 #include "game/sweep_data/TickActorCode39.h"
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/sweep_data/TickActorCode3A.h"
-#include "game/sweep_data/fn_8008FE64.h"
+#include "game/UpdateStrokePlayTransitionPhase.h"
 #include "game/UpdateStrokePlayCameraPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"

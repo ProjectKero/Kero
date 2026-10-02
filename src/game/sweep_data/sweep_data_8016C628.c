@@ -41,7 +41,7 @@
 #include "game/sweep_data/TickActorCode39.h"
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/sweep_data/TickActorCode3A.h"
-#include "game/sweep_data/fn_8008FE64.h"
+#include "game/UpdateStrokePlayTransitionPhase.h"
 #include "game/UpdateStrokePlayCameraPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"
@@ -1263,12 +1263,12 @@ struct {
     (void*)((u8*)UpdateStrokePlayCameraPhase),
     (void*)((u8*)AutoAdvanceStrokePlayThrowResult),
     (void*)((u8*)TryClaimFlaggedSlot),
-    (void*)((u8*)fn_8008FE64)
+    (void*)((u8*)UpdateStrokePlayTransitionPhase)
 };
 
 /* u8[4][3]: row/column shape RECOVERED via a fresh full-.text accessor
  * search on top of the existing ResolveRelOffsetEntry finding below -
- * fn_8008FE64 materializes this object's address into r4
+ * UpdateStrokePlayTransitionPhase materializes this object's address into r4
  * (0x8008ffd8-0x8008ffe0), computes `mulli r5,r0,3` (a real 3-byte ROW
  * stride, from a "row" byte field at struct offset 0x2ce) to get
  * `r4 = base + row*3`, then `lbzx r0,r4,r0` reads the byte at
