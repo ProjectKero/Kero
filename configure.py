@@ -1296,6 +1296,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(NonMatching, "game/UpdateSceneViewPathFollow.c"),
+            Object(NonMatching, "game/UpdateSplineCarrierState.c"),
             Object(NonMatching, "game/AppendActorExtraDataFields.c"),  # Also lands fn_80049DC0 (0x80049DC0, size 0x88, address-contiguous right after) - previously unclaimed: appends b into a 0xc-stride Vec3 array and c into a 4-stride float array (accumulate-or-set based on a flag byte), then increments the shared counter. 7/34-instruction residual (D-form-vs-indexed-addressing tiebreak) - flipped this whole file to NonMatching for that one function; the other 2 functions individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/InitActorCode0D.c"),
             Object(NonMatching, "game/fn_8004A074.c"),

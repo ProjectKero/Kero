@@ -1,0 +1,121 @@
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
+#include "game/ActorInitValueSecondHopTargets.h"
+#include "game/ActorStateContext.h"
+#include "game/ActorTick.h"
+#include "game/ComputeDistanceHelpers.h"
+#include "game/EvaluateLoopingCatmullRomSpline.h"
+#include "game/GameState.h"
+#include "game/GetAttachPointPositions.h"
+#include "game/InvokeMarkerCallbackA.h"
+#include "game/MTRandomFloat.h"
+#include "game/PsVec.h"
+#include "game/RandomSign.h"
+#include "game/Scene.h"
+#include "game/SharedConstants.h"
+#include "game/SplineCarrierContext.h"
+#include "game/StartActorEvent.h"
+#include "game/StartWalkerLaunch.h"
+#include "game/UnitAxes.h"
+#include "game/UpdateSplineCarrierState.h"
+#include "game/Vec3NormalizeH.h"
+
+/**
+ * @note Address: 0x80048AF0
+ * @note Size: 0x504
+ *
+ * A state handler (returns 1 when the state is over) of a gadget that carries
+ * an actor along a looping spline. It advances the spline time; when the
+ * owner sets 0x80000000 it hands back the flag and ends in state 6. Once the
+ * owner's timer passes 0x28A ticks it launches the rider (flag 2) at a speed
+ * spread randomly either side of lbl_8029D448, keys the voice off and plays a
+ * sound. While still carrying, the rider is put on the gadget's attach points
+ * and its basis follows them. The time is then turned into a position on the
+ * spline (the segment index counts up as the knots are passed and wraps at
+ * the loop length), the carrier is moved there, and its basis is turned to
+ * face along the move once that is long enough. Returns 0.
+ *
+ * NonMatching: the (f32) int conversion constant lives in the unit's shared pool (lbl_8029D430), and retail lays the loop's invariant setup (count * 4 + 0xB8, the zero for the wrapped segment) after the function's last block instead of before the loop.
+ */
+s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+    f32 t;
+    f32 time;
+    s32 count;
+    Vec attach[3];
+    Vec spline;
+    Vec span;
+    Vec delta;
+    Vec *rot;
+
+    ctx->time = ctx->time + tick->dt;
+    if (owner->flags & 0x80000000) {
+        owner->flags &= ~0x40000000;
+        owner->unkC0 = 2;
+        ctx->state = 6;
+        return 1;
+    }
+    if (owner->timer > 0x28A && (ctx->flags & 2)) {
+        f32 sign;
+        f32 speed = lbl_8029D448;
+
+        ctx->flags &= ~2;
+        sign = (f32) RandomSign();
+        speed = lbl_8029D444 * MTRandomFloat() * sign + speed;
+        StartWalkerLaunch(ctx->rider, &ctx->carrier->rot[2], speed, lbl_8029D44C);
+        if (ctx->voice != SND_ID_ERROR) {
+            ForwardToThunk800CD3A8(ctx->voice);
+        }
+        PlaySfxAtPositionB(0x154, &ctx->rider->pos, lbl_8029D450);
+        if (ctx->carrier->flags & 0x800000) {
+            StartActorEvent((s32) g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 9);
+        }
+    }
+    if (ctx->flags & 2) {
+        Actor *rider = ctx->rider;
+
+        GetAttachPointPositions(ctx->carrier, 3, lbl_8029BC88, attach, 0);
+        SubVec(&span, &attach[2], &attach[0]);
+        ScaleAddVec(&rider->pos, &span, lbl_8029D444, &attach[0]);
+        SubVec(&rider->rot[2], &attach[1], &attach[0]);
+        NormalizeVec3(&rider->rot[2]);
+        SubVec(&rider->rot[1], &attach[1], &attach[2]);
+        NormalizeVec3(&rider->rot[1]);
+        CrossVec(&rider->rot[1], &rider->rot[2], &rider->rot[0]);
+        NormalizeVec3(&rider->rot[0]);
+        ScaleAddVec(&rider->pos, &rider->rot[2], lbl_8029D454, &rider->pos);
+        ScaleAddVec(&rider->pos, &rider->rot[1], lbl_8029D458, &rider->pos);
+    }
+    time = ctx->time;
+    count = ctx->pointCount;
+    if (ctx->segment >= 0) {
+        while (time > ctx->knots[ctx->segment + 1]) {
+            ctx->segment = ctx->segment + 1;
+            if (ctx->segment >= count) {
+                ctx->segment = 0;
+                time -= ctx->knots[count];
+            }
+        }
+        if (ctx->segment == 0) {
+            t = time / ctx->knots[1];
+        } else {
+            t = (time - ctx->knots[ctx->segment]) / (ctx->knots[ctx->segment + 1] - ctx->knots[ctx->segment]);
+        }
+        t = t + (f32) ctx->segment;
+    }
+    EvaluateLoopingCatmullRomSpline(ctx->pointCount, ctx->points, &spline, t);
+    ctx->carrier->pos.x = spline.x;
+    ctx->carrier->pos.y = spline.y;
+    ctx->carrier->pos.z = spline.z;
+    rot = ctx->carrier->rot;
+    SubVec(&delta, &spline, &ctx->prevPos);
+    if (!(ComputeDistance3D(&delta.x) < lbl_8029D42C)) {
+        SubVec(&rot[2], &spline, &ctx->prevPos);
+        NormalizeVec3(&rot[2]);
+        CrossVec(&g_unitAxes[1], &rot[2], &rot[0]);
+        NormalizeVec3(&rot[0]);
+        CrossVec(&rot[2], &rot[0], &rot[1]);
+        NormalizeVec3(&rot[1]);
+    }
+    return 0;
+}

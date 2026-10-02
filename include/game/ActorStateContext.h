@@ -25,6 +25,8 @@ typedef struct OwnerStateExtraData {
     u32 flags;              /* 0x00: 0x40000000 set here, 0x80000000 ends the state */
     u8 pad04[0xB4];
     u32 timer;              /* 0xB8: ticks since the state began */
+    u8 padBC[4];
+    s32 unkC0;              /* 0xC0 */
 } OwnerStateExtraData;
 
 /* The extra data of a carried actor: the part at +0x110 that holds the launch

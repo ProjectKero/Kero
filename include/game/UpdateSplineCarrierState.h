@@ -1,0 +1,11 @@
+#ifndef GAME_UPDATESPLINECARRIERSTATE_H
+#define GAME_UPDATESPLINECARRIERSTATE_H
+
+#include <dolphin/types.h>
+#include "game/ActorStateContext.h"
+#include "game/ActorTick.h"
+#include "game/SplineCarrierContext.h"
+
+s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
+
+#endif
