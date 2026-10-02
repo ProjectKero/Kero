@@ -7,7 +7,7 @@
 struct Actor;
 
 /* Actor.extraData of the subtype 4 actor whose hit handler is fn_80053664 and
- * whose tick is fn_80053FE0. Only the fields those touch are named. */
+ * whose tick is fn_80053970 (fn_80053FE0 and fn_80053D78 are its states 1 and 4). Only the fields those touch are named. */
 typedef struct ActorType4ExtraData {
     u8 pad00[0x1C];
     struct Actor *rider;   /* 0x1C: the mover it swings */
@@ -15,9 +15,10 @@ typedef struct ActorType4ExtraData {
     f32 turn;              /* 0x24: total turn about Y */
     Vec axis;              /* 0x28: the swing axis */
     u16 state;             /* 0x34: set to 4 once the swing is done */
-    u8 pad36[6];
+    u16 flags;             /* 0x36: bit 0 = the rider is still attached */
+    f32 unk38;             /* 0x38: passed to fn_80022108 when the rider is let go */
     f32 duration;          /* 0x3C: seconds the swing lasts */
-    u8 pad40[4];
+    f32 settleDuration;    /* 0x40: seconds the swing back lasts */
     f32 swingAngle;        /* 0x44: total turn about the axis */
     Vec baseRot[3];        /* 0x48: the actor's basis rows when the swing began */
     Vec riderStartRot[3];  /* 0x6C: and the rider's, as the swing turns them */

@@ -864,6 +864,7 @@ config.libs = [
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
             Object(NonMatching, "game/fn_80053664.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x30C). One of game/fn_8003E43C.c's own subtype hit handlers (subtype 4). See file's own doc comment. Its own address-contiguous siblings fn_80053970/fn_80053D78/fn_80053FE0 (0x80053970-0x80054270) not landed this pass.
+            Object(NonMatching, "game/fn_80053970.c"),
             Object(NonMatching, "game/fn_80053D78.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x268). A per-frame state delegate in the same hit-handler family, called from its own state machine game/fn_80053970.c (not yet landed). See file's own doc comment.
             Object(Matching, "game/fn_80053FE0.c"),
             Object(Matching, "game/RenderSlotMotion.c"),

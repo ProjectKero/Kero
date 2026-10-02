@@ -932,6 +932,9 @@ game/SetActorField0x17AndExtraDataShortField0x56.c:
 game/fn_80053664.c:
 	.text       start:0x80053664 end:0x80053970
 
+game/fn_80053970.c:
+	.text       start:0x80053970 end:0x80053D78
+
 game/fn_80053D78.c:
 	.text       start:0x80053D78 end:0x80053FE0
 
