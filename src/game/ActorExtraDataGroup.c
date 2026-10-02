@@ -3,6 +3,7 @@
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
 #include "game/StepTracker.h"
+#include "game/ActorExtraDataGroup.h"
 #include "game/AppendTimedEventToLog.h"
 #include "game/fn_8006DD84.h"
 #include "game/fn_80066EA8.h"
@@ -16,15 +17,15 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Guarded reset: if actor extra-data byte+2 (sign-extended) != -1,
- * sets byte+1 = -1, float+0x38 = 0.0f, byte+2 = 0, byte+3 = 4.
+ * Guarded reset: if the tracker has left step -1 behind, puts it back to idle:
+ * config -1, timer 0, step 0, state 4.
  */
-void ResetActorExtraDataGroup0x38(void *ctx) {
-    if ((s8) *((u8 *) ctx + 2) != -1) {
-        *((s8 *) ctx + 1) = -1;
-        *(f32 *) ((u8 *) ctx + 0x38) = 0.0f;
-        *((u8 *) ctx + 2) = 0;
-        *((s8 *) ctx + 3) = 4;
+void ResetStepTracker(StepTracker *tracker) {
+    if (tracker->step != -1) {
+        tracker->config = -1;
+        tracker->timer = 0.0f;
+        tracker->step = 0;
+        tracker->state = 4;
     }
 }
 
@@ -42,8 +43,8 @@ void ResetActorExtraDataGroup0x38(void *ctx) {
  * plain lbz+extsb reusing r3), where the u8* form forced an extra r0 scratch
  * register.
  */
-void ResetConfigState(s8 *configState) {
-    ResetConfigStateByte(configState[1]);
+void ResetTrackerConfig(StepTracker *tracker) {
+    ResetConfigStateByte(tracker->config);
 }
 
 /**
@@ -51,13 +52,10 @@ void ResetConfigState(s8 *configState) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Returns `(base + index * 4)`'s own +0x24 s32 field - an accessor
- * into an array of 4-byte-stride elements (likely an array of
- * pointers, given the stride).
+ * Returns the id of entry `index` of a timed event log (its `longs`).
  */
-s32 GetIndirectArrayField0x24(u8 *base, s32 index) {
-    s32 *elems = (s32 *) base;
-    return elems[index + 9];
+s32 GetTimedEventLogId(StepTracker *log, s32 index) {
+    return log->longs[index];
 }
 
 /**
@@ -65,10 +63,11 @@ s32 GetIndirectArrayField0x24(u8 *base, s32 index) {
  * @note Size: 0xC
  * @note Match: 100% (fuzzy)
  *
- * Returns ctx's own +2 byte field, sign-extended.
+ * Returns the tracker's step. The mask is how retail loads it (a plain return
+ * of the s8 reads it with a different register).
  */
-s8 GetSignedByteField(void *ctx) {
-    u8 val = *(u8 *) ((u8 *) ctx + 2) & (u64) -1;
+s8 GetTrackerStep(StepTracker *tracker) {
+    u8 val = (u8) tracker->step & (u64) -1;
     s8 result = (s8) val;
     return result;
 }

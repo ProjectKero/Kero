@@ -997,7 +997,7 @@ void OpReadSoundEngineField(ActorEventRecord *record, void *stack) {
  * If the global table g_currentSaveSlot is non-NULL, reads its own element at
  * `stack[-1]` (a u16-stride array) offset +0x46 - re-derived as index+35's
  * own element (`index*2 + 0x46 == (index+35)*2 + 0`, remainder 0, same
- * technique as game/GetIndirectArrayField0x24.c) - into dest->result;
+ * technique as game/GetTimedEventLogId.c) - into dest->result;
  * otherwise dest->result is 0.
  */
 void OpGetIndirectU16ArrayField0x46(ActorEventRecord *dest, void *stackRaw) {

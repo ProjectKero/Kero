@@ -2,6 +2,7 @@
 #define _GAME_TIMEDEVENTLOG3C
 
 #include <dolphin/types.h>
+#include "game/StepTracker.h"
 
 /* Real 0x3C-byte timed-event log shape, confirmed via game/AppendTimedEventToLog.c's
  * own disasm - 3 parallel arrays (u16/f32/s32) sharing one counter, reset
@@ -13,14 +14,6 @@
  * call (game/ResetTimedEventPhaseLogs.c for lbl_80263B28). Per-array element counts
  * (6/5/6) are inferred from the confirmed field offsets/total size, not
  * independently confirmed. */
-typedef struct TimedEventLog3C {
-    s8 counter;
-    s8 sentinel1; /* set to -1 by fn_8006DE64; real purpose unconfirmed */
-    s8 sentinel2; /* set to -1 by fn_8006DE64; real purpose unconfirmed */
-    u8 pad3;      /* unconfirmed */
-    u16 shorts[6];
-    f32 floats[5];
-    s32 longs[6];
-} TimedEventLog3C;
+typedef StepTracker TimedEventLog3C;
 
 #endif

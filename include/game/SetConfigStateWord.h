@@ -16,7 +16,7 @@ s32 GetConfigStateWord(s32 arg);
  * confirmed via disasm ("No argument used"). Declared with a real s32
  * parameter anyway, not void(void): both real callers (game/
  * ActorEventHandlerCluster_8002AD5C.c, game/
- * ResetActorExtraDataGroup0x38.c) are disasm-confirmed to set up a
+ * ResetStepTracker.c) are disasm-confirmed to set up a
  * real r3 argument before the `bl` - the same "dead-but-real parameter"
  * pattern as Nop_80087868/ReleasePoolNode/SpawnMarkerDecalSlot elsewhere in
  * this project. A trivial callee body gives zero evidence about its own
