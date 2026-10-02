@@ -3,12 +3,13 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/Actor.h"
 #include "game/GameSystem.h"
 
 /* One Bottle Cap of the gallery grid (0xA0 bytes): its model, whether the
  * player has it, where it sits and how it is turned. */
 typedef struct BottleCapSlot {
-    void *model;       /* 0x00: the cap's render model */
+    struct Actor *model; /* 0x00: the cap's render model */
     u8 mode;           /* 0x04: BOTTLE_CAP_SLOT_* */
     u8 unlocked;       /* 0x05 */
     u8 pad06[2];

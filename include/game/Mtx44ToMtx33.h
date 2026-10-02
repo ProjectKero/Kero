@@ -2,7 +2,8 @@
 #define GAME_MTX44TOMTX33_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
 
-void Mtx44ToMtx33(void *src, void *dst);
+void Mtx44ToMtx33(Mtx44 src, Vec dst[3]);
 
 #endif

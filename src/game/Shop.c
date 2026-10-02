@@ -773,17 +773,17 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
             }
             break;
         case SHOP_GRID_MODE_CAMERA_PAN:
-            Mtx33ToMtx44Alt(tmp3.m, (u8 *) arg0 + 0x38);
+            Mtx33ToMtx44Alt(tmp3.m, (Vec *) ((u8 *) arg0 + 0x38));
             RotYXZToMtx44(tmp2.m, -DEG_TO_RAD(48.0f), 0.0f, 0.0f);
             ConcatMtx44(tmp1.m, tmp3.m, tmp2.m);
-            Mtx44ToMtx33(tmp1.m, (u8 *) arg0 + 0x38);
+            Mtx44ToMtx33(tmp1.m, (Vec *) ((u8 *) arg0 + 0x38));
             M2C_FIELD(arg0, f32 *, 0x2F4) = M2C_FIELD(arg0, f32 *, 0x2F4) + 3.5f;
             M2C_FIELD(arg0, f32 *, 0x2F8) = M2C_FIELD(arg0, f32 *, 0x2F8) - 0.0009f;
             M2C_FIELD(arg0, f32 *, 0x2FC) = M2C_FIELD(arg0, f32 *, 0x2FC) + 0.04f;
             M2C_FIELD(arg0, f32 *, 0x30C) = M2C_FIELD(arg0, f32 *, 0x30C) - (1.0f / 30.0f);
             if (M2C_FIELD(arg0, f32 *, 0x30C) <= 0.0f) {
                 Mtx44Identity(tmp0.m);
-                Mtx44ToMtx33(tmp0.m, (u8 *) arg0 + 0x38);
+                Mtx44ToMtx33(tmp0.m, (Vec *) ((u8 *) arg0 + 0x38));
                 M2C_FIELD(arg0, f32 *, 0x2F4) = 420.0f;
                 M2C_FIELD(arg0, f32 *, 0x2F8) = 0.6f;
                 M2C_FIELD(arg0, f32 *, 0x30C) = (1.0f / 3.0f);
@@ -1741,7 +1741,7 @@ void InitShopState(void) {
         f32 identity[4][4];
 
         Mtx44Identity(identity);
-        Mtx44ToMtx33(identity, (u8 *) ctx + 0x38);
+        Mtx44ToMtx33(identity, (Vec *) ((u8 *) ctx + 0x38));
     }
 
     M2C_FIELD(ctx, f32 *, 0x2F0) = 320.0f;

@@ -103,7 +103,7 @@ void InitBottleCapState(void) {
         BottleCapSlot *slot = state->slots;
 
         for (i = 0; i < 0x32; i++, slot++) {
-            void *model;
+            Actor *model;
 
             if (*(u8 *) ((u8 *) saveSlot + (i >> 3) + 0x32) & (1 << (i & 7))) {
                 slot->unlocked = 1;
@@ -115,9 +115,9 @@ void InitBottleCapState(void) {
             slot->x = kBottleCapEntryOffsetX;
             slot->y = kBottleCapEntryOffsetY;
             slot->scale = kBottleCapEntryScale;
-            Mtx33ToMtx44Alt(slot->modelMtx, (u8 *) model + 0x44);
+            Mtx33ToMtx44Alt(slot->modelMtx, model->rot);
             if (model != NULL) {
-                *(u32 *) ((u8 *) model + 0x10) |= 0x60100040;
+                model->flags |= 0x60100040;
             }
         }
     }

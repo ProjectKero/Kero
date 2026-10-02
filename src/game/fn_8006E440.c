@@ -157,9 +157,9 @@ void fn_8006E440(void *node, s32 mode) {
             Mtx44 tmp44;
 
             *(Actor **) rec = handle;
-            Mtx33ToMtx44Alt(tmp44, h + 0x44);
+            Mtx33ToMtx44Alt(tmp44, handle->rot);
             fn_80140174(tmp44, rec + 0x10);
-            Mtx44ToMtx33(tmp44, rec + 0x308);
+            Mtx44ToMtx33(tmp44, (Vec *) (rec + 0x308));
             *(s32 *) (rec + 0x32c) = *(s32 *) (h + 0x38);
             *(s32 *) (rec + 0x330) = *(s32 *) (h + 0x3c);
             *(s32 *) (rec + 0x334) = *(s32 *) (h + 0x40);

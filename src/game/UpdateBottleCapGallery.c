@@ -193,7 +193,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                 f32 dx = view->camera.eye.x - slotX;
                 f32 dy = view->camera.eye.z - lbl_8029E76C;
                 f32 distSq = (dx * dx) + (dy * dy);
-                void *targetActor;
+                Actor *targetActor;
 
                 Mtx44Identity(identB);
 
@@ -220,20 +220,20 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
                 targetActor = slot->model;
                 if (targetActor != NULL) {
-                    M2C_FIELD(targetActor, f32 *, 0x38) = slotX;
-                    M2C_FIELD(targetActor, f32 *, 0x40) = lbl_8029E76C;
-                    M2C_FIELD(targetActor, f32 *, 0x3C) = ctx->titleX;
-                    Mtx44ToMtx33(identB, (u8 *) targetActor + 0x44);
+                    targetActor->pos.x = slotX;
+                    targetActor->pos.z = lbl_8029E76C;
+                    targetActor->pos.y = ctx->titleX;
+                    Mtx44ToMtx33(identB, targetActor->rot);
                     DrawShapeNode(view, targetActor, g_scene->shapeTable, identA);
                 }
 
                 {
-                    void *spotlightActor = M2C_FIELD(g_actorTable, void **, 0x4C);
+                    Actor *spotlightActor = g_actorTable[19];
 
-                    M2C_FIELD(spotlightActor, f32 *, 0x38) = slotX;
-                    M2C_FIELD(spotlightActor, f32 *, 0x40) = lbl_8029E76C;
-                    M2C_FIELD(spotlightActor, f32 *, 0x3C) = ctx->titleX;
-                    Mtx44ToMtx33(identB, (u8 *) spotlightActor + 0x44);
+                    spotlightActor->pos.x = slotX;
+                    spotlightActor->pos.z = lbl_8029E76C;
+                    spotlightActor->pos.y = ctx->titleX;
+                    Mtx44ToMtx33(identB, spotlightActor->rot);
                     DrawShapeNode(g_scene->activeView, spotlightActor, g_scene->shapeTable, identA);
                 }
             }
