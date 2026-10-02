@@ -10,7 +10,12 @@ struct Actor;
  * scales a pair of actors along a direction. Only the fields that function
  * touches are named. */
 typedef struct ActorPairEffectExtraData {
-    u8 pad00[0x1C];
+    u8 pad00[4];
+    u8 code;               /* 0x04: ACTOR_CODE_18, set by InitCtxSubtypeAndAllocExtraData */
+    u8 pad05[0x10 - 5];
+    f32 scrollU;           /* 0x10: how fast the surface's texture coordinate u runs, per second */
+    f32 scrollV;           /* 0x14: and v */
+    s32 slotOffset;        /* 0x18: the render slot of the surface's model relative to the node's own */
     s32 unk1C;             /* 0x1C */
     struct Actor *first;   /* 0x20 */
     struct Actor *second;  /* 0x24: the one it scales */
