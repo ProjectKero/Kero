@@ -22,7 +22,7 @@
  * @note Size: 0x28C
  * @note Match: 100.00% (fuzzy)
  *
- * Tick of the subtype 4 swing (see HitActorCode4): the actor turns its
+ * Tick of the subtype 4 swing (see HitActorCode04): the actor turns its
  * `rider` about `extra->axis` and Y by the eased fraction of the swing's
  * total angles, the rider's own basis and position following. Once the
  * timer reaches the duration it runs the actor's event 2, turns the

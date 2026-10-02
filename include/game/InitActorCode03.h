@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void InitActorCode3(Actor *actor, s32 kind, s32 c);
+void InitActorCode03(Actor *actor, s32 kind, s32 c);
 
 #endif

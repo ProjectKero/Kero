@@ -56,7 +56,7 @@
 #include "game/SetLevelSlotStateByteAndFlag.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/HitActorCode13.h"
-#include "game/HitActorCode4.h"
+#include "game/HitActorCode04.h"
 #include "game/HitActorCode11.h"
 #include "game/HitActorCode16.h"
 #include "game/HitActorCode24.h"
@@ -96,7 +96,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case 2:
         return HitActorCode02(target, mover, moverPos);
     case 4:
-        return HitActorCode4(target, mover, moverPos);
+        return HitActorCode04(target, mover, moverPos);
     case 0x11:
         return HitActorCode11(target, mover, moverPos);
     case 0x16:

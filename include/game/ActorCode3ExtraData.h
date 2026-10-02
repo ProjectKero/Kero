@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* Actor.extraData set up by InitActorCode3 (InitCtxSubtypeAndAllocExtraData code
+/* Actor.extraData set up by InitActorCode03 (InitCtxSubtypeAndAllocExtraData code
  * 3). Only the fields that function writes are named. */
 typedef struct ActorCode3ExtraData {
     u8 pad00[0x20];

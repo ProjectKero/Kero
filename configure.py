@@ -833,7 +833,7 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/fn_8004C2B4.c"),
             Object(NonMatching, "game/DispatchChampionBallMarker.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8004281C/fn_80041A14) and for the g_motionTrailBuffer struct conversion + 2 real stride bugs it fixed against AppendActorHistoryEntry (formerly fn_8002F544).
-            Object(NonMatching, "game/InitActorCode3.c"),
+            Object(NonMatching, "game/InitActorCode03.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
             Object(NonMatching, "game/TickActorCode0A.c"),
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
@@ -863,7 +863,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80051DF4.c"),
             Object(Matching, "game/QueueCallbackNodeDraw.c"),
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
-            Object(NonMatching, "game/HitActorCode4.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x30C). One of game/fn_8003E43C.c's own subtype hit handlers (subtype 4). See file's own doc comment. Its own address-contiguous siblings fn_80053970/fn_80053D78/fn_80053FE0 (0x80053970-0x80054270) not landed this pass.
+            Object(NonMatching, "game/HitActorCode04.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x30C). One of game/fn_8003E43C.c's own subtype hit handlers (subtype 4). See file's own doc comment. Its own address-contiguous siblings fn_80053970/fn_80053D78/fn_80053FE0 (0x80053970-0x80054270) not landed this pass.
             Object(NonMatching, "game/TickActorType4Swing.c"),
             Object(NonMatching, "game/fn_80053D78.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x268). A per-frame state delegate in the same hit-handler family, called from its own state machine game/fn_80053970.c (not yet landed). See file's own doc comment.
             Object(Matching, "game/TickActorType4SwingOut.c"),
@@ -1331,7 +1331,7 @@ config.libs = [
             Object(Matching, "game/fn_80035498.c"),
             Object(Matching, "game/fn_80035574.c"),
             Object(NonMatching, "game/TickActorCode06.c"),  # fn_80035650 (0x80035650-0x800363A8, size 0xD58): first-time decompile via m2c - a ~20-case actor sub-state chase/attack update dispatched off jumptable_80167DC8 (game/sweep_data/sweep_data_80167448.c). 3 proximity checks use a real 3-iteration Newton-Raphson-refined inverse-sqrt (RefineSqrt3, same kRsqrtNRCoeffs idiom as game/ComputeDistanceHelpers.c but run 3x for extra precision) - hand-transcribed as inline asm, m2c can't decode paired-single SIMD. Found and fixed real m2c call-argument bugs (bogus extra args to fn_80022108/InvokeMarkerCallbackB from stale live registers, cross-checked against disasm; 2026-09-10, same class caught at all 3 real MTRandom() call sites via tools/scan_scattered_externs.py) and confirmed fn_80022108's real 4-arg shape conflicts with game/fn_8004ADBC.c's own larger guess for the same still-undecompiled callee (documented cross-file ambiguity, same class as that file's own fn_800CB8D8 note). See file's own comment for the full writeup, including the real 0-21 switch-case bounds (3 case values share the default's own no-op target). 83.6% fuzzy. Same accepted register-allocation-tie class as fn_80033380/fn_800343F8 (5 vs 4 callee-saved GPRs), plus our compile necessarily emits its own fresh switch jump table rather than reusing jumptable_80167DC8's real address (separately-claimed data symbol) - not chased further.
-            Object(Matching, "game/InitActorCode6.c"),
+            Object(Matching, "game/InitActorCode06.c"),
             Object(Matching, "game/fn_80037138.c"),
             Object(Matching, "game/UpdateEmitterParticles.c"),
             Object(Matching, "game/sweep/sweep_80039CD0.c"),

@@ -3,7 +3,7 @@
 InitCtxSubtypeAndAllocExtraData makes) with its extra data size, its tick and
 touch handlers and the files that set it up. The tables come from the landed
 sources: the size switch (InitCtxSubtypeAndAllocExtraData.c), the tick
-dispatch (fn_8003E518) and the touch dispatch (fn_8003E43C).
+dispatch (DispatchActorTick) and the touch dispatch (DispatchActorHit).
 
     python tools/build_actor_code_list.py
 """
@@ -44,8 +44,8 @@ for line in t.split('\n'):
             sizes[c] = m.group(1)
         pend = []
 
-tick = cases('src/game/fn_8003E518.c' if os.path.exists('src/game/fn_8003E518.c') else 'src/game/fn_8003E43C.c', 'fn_8003E518')
-touch = cases('src/game/fn_8003E43C.c', 'fn_8003E43C')
+tick = cases('src/game/DispatchActorTick.c' if os.path.exists('src/game/DispatchActorTick.c') else 'src/game/DispatchActorHit.c', 'DispatchActorTick')
+touch = cases('src/game/DispatchActorHit.c', 'DispatchActorHit')
 
 sites = {}
 for p in glob.glob('src/game/**/*.c', recursive=True):

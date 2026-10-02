@@ -6,7 +6,7 @@
 #include "game/DolphinRuntimeState.h"
 #include "game/GetSceneTextureId.h"
 #include "game/RenderSlotFlags.h"
-#include "game/InitActorCode6.h"
+#include "game/InitActorCode06.h"
 
 extern const f32 lbl_8029D088;
 extern const f32 lbl_8029D0B0;
@@ -23,7 +23,7 @@ extern const f32 lbl_8029D140;
  * rows of seven g_actorTable indices, then the texture's) is turned into the
  * shape indices and texture id the actor cycles through. `param` is kept.
  */
-Actor *InitActorCode6(Actor *owner, ActorCode6Slots *slots, s32 param) {
+Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     Actor *copy = AllocActor(3, (u32) owner, -1);
     Actor *child;
     ActorCode6ExtraData *extra;

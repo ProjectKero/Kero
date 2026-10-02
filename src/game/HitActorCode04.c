@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/HitActorCode4.h"
+#include "game/HitActorCode04.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
@@ -54,7 +54,7 @@
  * NonMatching: float constants (retail's shared pool names) and the
  * dot-product compare schedule differ.
  */
-s32 HitActorCode4(Actor *target, Actor *mover, void *moverPos) {
+s32 HitActorCode04(Actor *target, Actor *mover, void *moverPos) {
     u8 *moverExtra = (u8 *) mover->extraData;
     u8 *targetExtra;
 

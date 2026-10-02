@@ -6,7 +6,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/SnapActorToGroundHeight.h"
-#include "game/InitActorCode3.h"
+#include "game/InitActorCode03.h"
 
 extern const f32 lbl_8029D570;
 extern const f32 lbl_8029D574;
@@ -28,7 +28,7 @@ extern const f32 lbl_8029D578;
  * of the int-to-float bias constant (retail's shared lbl_8029D580 vs this
  * compile's own local copy).
  */
-void InitActorCode3(Actor *actor, s32 kind, s32 c) {
+void InitActorCode03(Actor *actor, s32 kind, s32 c) {
     ActorCode3ExtraData *extra;
     s32 pick;
 

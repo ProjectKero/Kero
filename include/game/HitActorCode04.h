@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-s32 HitActorCode4(Actor *target, Actor *mover, void *moverPos);
+s32 HitActorCode04(Actor *target, Actor *mover, void *moverPos);
 
 #endif

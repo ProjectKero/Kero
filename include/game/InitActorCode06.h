@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorCode6ExtraData.h"
 
-Actor *InitActorCode6(Actor *owner, ActorCode6Slots *slots, s32 param);
+Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param);
 
 #endif

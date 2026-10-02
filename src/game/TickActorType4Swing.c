@@ -29,7 +29,7 @@ extern const f32 lbl_8029D9F8; /* 1.0f */
  * @note Size: 0x408
  * @note Match: 95.43% (fuzzy)
  *
- * Tick of the subtype 4 actor (the swing whose hit handler is HitActorCode4),
+ * Tick of the subtype 4 actor (the swing whose hit handler is HitActorCode04),
  * by the state in its extra data. State 1 is TickActorType4SwingOut (the swing out) and
  * state 4 fn_80053D78; the others are done here. State 2 swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
