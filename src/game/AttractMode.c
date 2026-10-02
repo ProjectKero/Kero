@@ -840,435 +840,275 @@ s32 UpdateAttractModeRetryPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
 
 
+/* Sets how every part of the active player's frog (rec+4, +8, +0xC) reacts. */
+#define SET_FROG_REACTION(rec, kind)                                                       do {                                                                                       SetActorReactionKindAndSwitchAnim(*(s32 *) ((rec) + 4), (kind));                       if (*(Actor **) ((rec) + 8) != NULL) {                                                     SetActorReactionKindAndSwitchAnim(*(s32 *) ((rec) + 8), (kind));                   }                                                                                      if (*(Actor **) ((rec) + 0xC) != NULL) {                                                   SetActorReactionKindAndSwitchAnim(*(s32 *) ((rec) + 0xC), (kind));                 }                                                                                  } while (0)
+
 /**
  * @note Address: 0x80095BFC
  * @note Size: 0x944
- * @note Match: 91.63% (fuzzy)
  *
- * `lbl_8016E77C[3]` - Attract Mode's own dispatch-table slot 3, called as
- * `(ctx, pad, dt)` like every sibling entry (`pad` unused, matching
- * game/UpdateAttractModeRetryPhase.c's own dead-2nd-arg shape - real prologue confirms r4
- * is never touched). By far the largest of this table's remaining entries,
- * and structurally different from every other slot: it hosts its OWN
- * internal 31-entry (0-30) jump table (`jumptable_8016E7D0`, already a
- * landed data object in game/sweep_data/sweep_data_8016A5F8.c) dispatching
- * on the CURRENTLY-THROWN target's own animation-state byte
- * (`anim->0x74->0x7A`) - i.e. this is the per-frame "flight/landing
- * reaction" step for whichever actor is being aimed/thrown at, not a
- * generic UI sub-state. Every one of the jump table's 31 real target
- * offsets was independently cross-checked against this file's own
- * `switch` case-label placement (including all 5 cases sharing one target,
- * `0x7F4`, and the 4 cases sharing `0x87C`) before trusting it - a
- * completely clean match, further confirming both the table and this
- * function's own control-flow reconstruction.
+ * `lbl_8016E77C[3]`, attract mode's twin of stroke play's
+ * DispatchStrokePlayAimReaction (game/DispatchStrokePlayAimReaction.c): the
+ * per-frame reaction to where the thrown frog (`anim`) is. Differences from
+ * that one: no reset of the frog's 0x114 field, the camera swing in state 6
+ * always takes the dot product, and the rebound states 14 to 17 do not mark
+ * the frog's parts. Its constants are literals here, in this unit's pool.
  *
- * On first entry for this sub-state (`ctx->2 == 0`): snapshots the active
- * target's own `anim` record fields (0x38-0x64, a position/orientation
- * block) into `ctx->780-0x7AC`, re-arms the aim-trail render actor
- * (`SetupVec3AddPairedSingle`, `actor->0x2F0 = 4`), then picks one of 4 outcome
- * "kinds" (0/2/4/6, each with its own sound-event id 0x12E-0x130) based on
- * whether `ctx->4`'s low bit is set, whether `ctx->468` (the charged power
- * value) is still below a threshold, or whether BOTH `ctx->300 >=
- * ctx->304` (target already resolved) AND `ctx->468` has cleared a 2nd,
- * costume-dependent (`ctx->29C == 8`) threshold - the last 2 comparisons
- * compile as `fcmpo`+`cror eq,gt,eq` real `>=` tests, not the `==`
- * equality m2c's own raw output renders them as (cross-checked directly
- * against disasm, same combined-condition-bits idiom this project has hit
- * before). Each kind forwards a per-child "target lock" state
- * (`StartWalkerSweep`/`StartRandomLob`/`StartWalkerSweepUnscaled`) and looks up a per-kind
- * sound-event id from a small `lbl_801693F4` row table before calling
- * `SetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
- *
- * Every subsequent call recomputes the target's own on-screen distance
- * (`ComputeDistance3D` against a hand-transcribed paired-single delta of
- * `ctx->2DC/2E0/2E4/2E8` vs `anim->38/3C/40/44`, m2c can't decode
- * `psq_l`/`ps_sub`) into the CURRENT active player's own `+0x80` field,
- * then runs a small state machine gated by bits of `ctx->4`:
- *  - bit 0x20 ("trail sound armed"): plays a one-shot UI sound
- *    (`0x13C`) and a hit-reaction cue (`StartActorEvent`) once, then bails
- *    out to case 4 (`return 4`, ending this dispatch slot) once either a
- *    timer or `IsScaleRecordFinished(ctx->85F4)` reports done.
- *  - bit 0x200 clears itself once the target's own animation state
- *    leaves a specific range (4-6).
- *  - bit 0x80000000 clears once `anim->47D` is 0.
- *  - bit 0x400 gates a "camera shake" ease (`actor->33C`) toward
- *    `ctx->8614` - the threshold check is a real `fabsf(...)` compile
- *    (`ps_abs`, m2c can't decode), not the raw `>` m2c's output shows.
- *
- * The 31-way switch on `anim->74->7A` (the target's own animation-
- * controller state byte) then reacts per-state: case 1 arms the spline-
- * cache buffer and plays a near-miss/hit sound depending on `ctx->4`'s
- * own 0x80/0x100 bits (both `InitRumbleChannelPattern` calls pass a
- * literal `9`/`0` for their 3rd/4th args, not m2c's guessed `NULL`/
- * `ctx->0xF`); all 3 `PlaySfxAtPositionB` calls in this function
- * (this case's 2, plus the earlier kind-dispatch one above) pass a real
- * 3rd argument (20.0f, confirmed via ground-truth disasm at each call
- * site) - see game/InvokeMarkerCallbackA.c for why this is a real,
- * threaded parameter and not dead/garbage despite the callee's own
- * transparent-forwarding body; case 6 (in-flight) blends 2 trail-fade
- * timers, then - if still below a rotation-worthy angle threshold - takes
- * a real 3D dot product of the target's own normalized XZ delta against a
- * direction vector (`ComputeNormalizedXZDelta`+`NormalizeVec3`, a genuine
- * `PS_DOT_FOLD3`-shaped paired-single fold, see include/game/PSMathAsm.h)
- * and, if still below a 2nd threshold, computes an axis via a real 3D
- * cross product (hand-transcribed VERBATIM as inline asm rather than
- * hand-derived into an equivalent C formula, per this project's own
- * established ps_* policy - the `ps_merge10`/`ps_muls0`/`ps_msub`/
- * `ps_merge11`/`ps_merge01`/`ps_neg` swizzle chain was independently
- * decoded by hand to confirm it IS a standard cross product before
- * transcribing, but the C written here is the literal instruction
- * sequence, not the derived formula) before calling
- * `AxisAngleToMtx44`/`RotatePoint` to swing `actor`'s own position around
- * `anim`'s origin. Cases 8/10/20/21/25 share one `StartSceneViewFollow` call;
- * cases 14/15/16/17 share one `fn_800BCD38` call; case 13 ranks the
- * target's spline-cache position (`fn_8001149C`/`fn_800114F4`/
- * `fn_800BCF70` - the REAL 2-arg `fn_8001149C(anim, 0x14)` call, not
- * m2c's spurious 2 extra stack-buffer-construction words it misread as
- * call arguments); case 30 re-arms the 0x02000000 shake-ease bit; cases 0
- * and 4 both `return 4` (end this dispatch slot); every other case
- * (2/3/5/7/9/11/12/18/22/23/26/27/28/29) falls through to the shared
- * `return -1` (stay) tail.
- *
- * Given the size and internal jump-table dispatch, this is very likely
- * the real per-target-"kind" AIM/FLIGHT-REACTION resolve step for this
- * cluster (reacting to the target actor's own animation-driven flight/
- * landing state), not the "unmotivated shots"/power-bar mechanism itself
- * - no auto-moving power-bar timer or button-stop capture was found
- * anywhere in this function, consistent with every other slot in this
- * table (see include/game/GameState.h's own GAME_STATE_ATTRACT_MODE enum
- * comment).
- *
- * `ctx`/`rec`/`anim`/`actor`'s own real struct shapes kept as raw
- * M2C_FIELD offset casts, not independently confirmed - matching this
- * cluster's own established convention. NonMatching first pass - not
- * chased to byte parity given the size of this function, per this
- * project's own established convention for this dispatch-table cluster
- * (see e.g. game/SetupAimTurnState.c/game/SetupBallisticPowerTurnState.c/
- * game/fn_80092000.c's own top comments).
+ * Only the pool symbol names differ from retail (the pool entries are
+ * `lbl_8029E9D8..EA6C` there, `@N` in ours).
  */
-s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
-    void *scene = g_scene;
-    void *actor = ((Scene *) scene)->activeView;
-    void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-    void *anim = M2C_FIELD(rec, void **, 0x10);
-    void *child1 = M2C_FIELD(rec, void **, 0x4);
-    void *childB = M2C_FIELD(rec, void **, 0x14);
+s32 DispatchAttractModeAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
+    u8 *ctx = (u8 *) ctx_;
+    LevelData *lv = (LevelData *) ctx_;
+    u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+    Actor *anim = *(Actor **) (rec + 0x10);
+    Actor *child1 = *(Actor **) (rec + 4);
+    SceneView *actor = g_scene->activeView;
+    Actor *childB = *(Actor **) (rec + 0x14);
+    AlignedMtx44 rotMtx;
+    Vec dir;
+    Vec delta;
+    Vec pos;
+    Vec distDelta;
 
-    if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
+    if (lv->phaseFrames == 0) {
+        s32 soundEvent;
         s32 kind;
-        u16 soundEvent;
 
-        M2C_FIELD(arg0, Vec *, 0x780) = ((Actor *) anim)->pos;
-        M2C_FIELD(arg0, Vec *, 0x78C) = ((Actor *) anim)->rot[0];
-        M2C_FIELD(arg0, Vec *, 0x798) = ((Actor *) anim)->rot[1];
-        M2C_FIELD(arg0, Vec *, 0x7A4) = ((Actor *) anim)->rot[2];
+        *(Vec *) (ctx + 0x780) = anim->pos;
+        *(Vec *) (ctx + 0x78C) = anim->rot[0];
+        *(Vec *) (ctx + 0x798) = anim->rot[1];
+        *(Vec *) (ctx + 0x7A4) = anim->rot[2];
         SetupVec3AddPairedSingle(actor, anim, kRoundDataField0x3CZero, 1.0f, kRoundDataField0x3CZero);
-        M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
+        actor->status = 4;
 
-        if (M2C_FIELD(arg0, s32 *, 4) & 1) {
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 5);
-            if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 5);
-            }
-            if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
-            }
+        if (lv->flags & 1) {
+            SET_FROG_REACTION(rec, 5);
             kind = 6;
-            StartWalkerSweep((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
+            StartWalkerSweep(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
             soundEvent = 0x12E;
-        } else if (M2C_FIELD(arg0, f32 *, 0x468) < 0.25f) {
-            M2C_FIELD(arg0, s32 *, 4) |= 0x80;
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 4);
-            if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 4);
-            }
-            if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
-            }
+        } else if (*(f32 *) (ctx + 0x468) < 0.25f) {
+            lv->flags |= 0x80;
+            SET_FROG_REACTION(rec, 4);
             kind = 4;
-            StartRandomLob((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300));
+            StartRandomLob(anim, (MotionSweep *) (ctx + 0x300));
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
-            if ((s32) M2C_FIELD(arg0, s32 *, 0x29C) == 8) {
+
+            if (*(s32 *) (ctx + 0x29C) == 8) {
                 threshold = 0.95f;
             }
-
-            /* Real `>=` comparisons - both compile as `fcmpo`+
-             * `cror eq,gt,eq`, m2c's own raw output mis-renders this
-             * combined-bits idiom as `==`. */
-            if ((M2C_FIELD(arg0, f32 *, 0x300) >= M2C_FIELD(arg0, f32 *, 0x304)) &&
-                (M2C_FIELD(arg0, f32 *, 0x468) >= threshold)) {
-                M2C_FIELD(arg0, f32 *, 0x468) = (f32) 1.0f;
-                M2C_FIELD(arg0, s32 *, 4) |= 0x100;
-                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 3);
-                if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 3);
-                }
-                if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 3);
-                }
+            if (*(f32 *) (ctx + 0x300) >= *(f32 *) (ctx + 0x304) && *(f32 *) (ctx + 0x468) >= threshold) {
+                *(f32 *) (ctx + 0x468) = 1.0f;
+                lv->flags |= 0x100;
+                SET_FROG_REACTION(rec, 3);
                 kind = 0;
                 soundEvent = 0x130;
             } else {
-                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 2);
-                if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 8), 2);
-                }
-                if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                    SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 2);
-                }
+                SET_FROG_REACTION(rec, 2);
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            StartWalkerSweepUnscaled((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
+            StartWalkerSweepUnscaled(anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
         }
 
         {
-            s16 *row = lbl_801693F4[M2C_FIELD(rec, u8 *, 3)];
-            SetActorExtraDataFields0x114And0x7E(child1, row[kind], row[kind + 1]);
+            s16 *row = lbl_801693F4[rec[3]];
+
+            SetActorExtraDataFields0x114And0x7E(*(Actor **) (rec + 4), row[kind], row[kind + 1]);
         }
-        PlaySfxAtPositionB(soundEvent, (u8 *) child1 + 0x38, 20.0f);
-        M2C_FIELD(arg0, s32 *, 4) &= 0xFFFFFFE3;
-        M2C_FIELD(arg0, s8 *, 0x779) = 0;
-        M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
+        PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
+        lv->flags &= ~0x1C;
+        ctx[0x779] = 0;
+        lv->phaseFrames = lv->phaseFrames + 1;
     }
 
-    {
-        /* Real Gekko paired-single delta subtract, hand-transcribed from
-         * disasm (m2c cannot decode psq_l/ps_sub) - same 4-float delta
-         * idiom already established at this cluster's sibling slots
-         * (game/SetupAimTurnState.c/game/SetupBallisticPowerTurnState.c/game/fn_80092000.c's own
-         * ComputeDistance3D blocks). */
-        Vec delta;
-        SubVec(&delta, (Vec *) ((u8 *) arg0 + 0x2DC), (Vec *) ((u8 *) anim + 0x38));
-        *(f32 *) ((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x80) = ComputeDistance3D(&delta.x);
-    }
+    SubVec(&distDelta, (Vec *) (ctx + 0x2DC), &anim->pos);
+    lv->players[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
 
-    if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {
-        if ((u8) M2C_FIELD(arg0, u8 *, 0x778) != 3) {
-            M2C_FIELD(arg0, u8 *, 0x778) = 3U;
-            M2C_FIELD(arg0, f32 *, 0x8608) = (f32) kRoundDataField0x3CZero;
+    if (lv->flags & 0x20) {
+        if (ctx[0x778] != 3) {
+            ctx[0x778] = 3;
+            *(f32 *) (ctx + 0x8608) = kRoundDataField0x3CZero;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
-        if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&
-            (((M2C_FIELD(arg0, f32 *, 0x8608) = (f32) (M2C_FIELD(arg0, f32 *, 0x8608) + dt)), (M2C_FIELD(arg0, f32 *, 0x8608) > 3.0f)) ||
-             (IsScaleRecordFinished(M2C_FIELD(arg0, ScaleRecord **, 0x85F4)) != 0))) {
-            fn_8004F678();
-            return 4;
+        if (((u8 *) anim->extraData)[0x7A] != 6) {
+            *(f32 *) (ctx + 0x8608) = *(f32 *) (ctx + 0x8608) + dt;
+            if (*(f32 *) (ctx + 0x8608) > 3.0f || IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+                fn_8004F678();
+                return 4;
+            }
         }
     }
 
-    if (M2C_FIELD(arg0, s32 *, 4) & 0x200) {
-        u8 animState = M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A);
-        if (!((s32) animState < 4 || ((s32) animState >= 5 && (s32) animState < 7))) {
-            M2C_FIELD(arg0, s32 *, 4) &= 0xFFFFFDFF;
+    if (lv->flags & 0x200) {
+        switch (((u8 *) anim->extraData)[0x7A]) {
+        case 4:
+        case 6:
+            break;
+        case 5:
+        default:
+            lv->flags &= ~0x200;
+            break;
         }
     }
 
-    {
-        s32 flags = M2C_FIELD(arg0, s32 *, 4);
-        if ((flags & 0x80000000) && ((s32) M2C_FIELD(anim, s8 *, 0x47D) == 0)) {
-            M2C_FIELD(arg0, s32 *, 4) = (s32) (flags & 0x7FFFFFFF);
-        }
+    if ((lv->flags & 0x80000000) && (s32) ctx[0x47D] == 0) {
+        lv->flags &= 0x7FFFFFFF;
     }
 
-    {
-        s32 flags = M2C_FIELD(arg0, s32 *, 4);
-        if (!(flags & 0x400)) {
-            if ((flags & 0x02000000) && ((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 0x1E)) {
-                f32 prev = M2C_FIELD(actor, f32 *, 0x33C);
-                /* Real fabsf() gate - m2c cannot decode `ps_abs`, its raw
-                 * output rendered this as a plain (wrong) `>` comparison
-                 * missing the absolute value entirely. */
-                f32 diff = M2C_FIELD(arg0, f32 *, 0x8614) - prev;
-                if (fabsf(diff) > 0.05f) {
-                    M2C_FIELD(actor, f32 *, 0x33C) = (f32) ((0.125f * diff) + prev);
+    if (!(lv->flags & 0x400)) {
+        if ((lv->flags & 0x02000000) && ((u8 *) anim->extraData)[0x7A] != 0x1E) {
+            f32 diff = *(f32 *) (ctx + 0x8614) - actor->unk33C;
+
+            if (fabsf(diff) > 0.05f) {
+                actor->unk33C = 0.125f * diff + actor->unk33C;
+            } else {
+                lv->flags &= ~0x02000000;
+            }
+        }
+
+        switch (((u8 *) anim->extraData)[0x7A]) {
+        case 1:
+            if (IsModelAnimPastMarker(child1) == 1) {
+                *(void **) (ctx + 0x7B0) = Z_Malloc(0x1000);
+                ctx[0x802] = 0;
+                ctx[0x800] = 0;
+                *(Actor **) (ctx + 0x294) = anim;
+                SetTargetIdAndFlag(childB, 1);
+                if (lv->flags & 1) {
+                    FireActorMovementEvent(anim, 3);
+                    PlaySfxAtPositionB(0x144, &childB->pos, 20.0f);
+                    if (*(s8 *) (rec + 0x7D) >= 0) {
+                        InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
+                    }
                 } else {
-                    M2C_FIELD(arg0, s32 *, 4) &= 0xFDFFFFFF;
-                }
-            }
-
-            {
-                u8 animState = M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A);
-                if (animState <= 0x1E) {
-                    switch (animState) {
-                    case 1:
-                        if (IsModelAnimPastMarker(child1) == 1) {
-                            M2C_FIELD(arg0, void **, 0x7B0) = Z_Malloc(0x1000U);
-                            M2C_FIELD(arg0, u8 *, 0x802) = 0;
-                            M2C_FIELD(arg0, u8 *, 0x800) = 0;
-                            M2C_FIELD(arg0, void **, 0x294) = anim;
-                            SetTargetIdAndFlag(childB, 1);
-                            if (M2C_FIELD(arg0, s32 *, 4) & 1) {
-                                FireActorMovementEvent(anim, 3);
-                                PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 20.0f);
-                                if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
-                                    InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
-                                }
-                            } else {
-                                FireActorMovementEvent(anim, 2);
-                                PlaySfxAtPositionB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 20.0f);
-                                if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
-                                    s32 flags2 = M2C_FIELD(arg0, s32 *, 4);
-                                    if (flags2 & 0x80) {
-                                        InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
-                                    } else if (flags2 & 0x100) {
-                                        InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 768.0f, 255.0f, kRoundDataField0x3CZero);
-                                    } else {
-                                        InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 1108.0f, 255.0f, kRoundDataField0x3CZero);
-                                    }
-                                }
-                            }
-                            SetSlotModeFlag((u8 *) arg0 + 0x460, 0);
-                        }
-                        return -1;
-
-                    case 6:
-                        if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                            StartSceneViewFollow(actor, anim, 1);
+                    FireActorMovementEvent(anim, 2);
+                    PlaySfxAtPositionB(lbl_801647A4[*(u16 *) ((u8 *) anim->extraData + 0x78)], &childB->pos, 20.0f);
+                    if (*(s8 *) (rec + 0x7D) >= 0) {
+                        if (lv->flags & 0x80) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
+                        } else if (lv->flags & 0x100) {
+                            InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 768.0f, 255.0f, kRoundDataField0x3CZero);
                         } else {
-                            s32 flags3 = M2C_FIELD(arg0, s32 *, 4);
-                            if (flags3 & 0x20) {
-                                if ((u8) M2C_FIELD(arg0, u8 *, 0x778) != 3) {
-                                    M2C_FIELD(arg0, u8 *, 0x778) = 3U;
-                                    AddPlayerSlotCounterDelta(1, 1);
-                                    PlayUISound(0x13C);
-                                }
-                            } else {
-                                if (!(flags3 & 0x200)) {
-                                    M2C_FIELD(arg0, s32 *, 4) = (s32) (flags3 | 0x200);
-                                    M2C_FIELD(arg0, f32 *, 0x8610) = (f32) kRoundDataField0x3CZero;
-                                } else {
-                                    f32 t = M2C_FIELD(arg0, f32 *, 0x8610);
-                                    if (t < 1.0f) {
-                                        t = (lbl_8029E9E4 * dt) + t;
-                                        if (t > 1.0f) {
-                                            t = 1.0f;
-                                        }
-                                        M2C_FIELD(arg0, f32 *, 0x8610) = t;
-                                    }
-                                }
-                                {
-                                    f32 trailFade1 = M2C_FIELD(actor, f32 *, 0x33C);
-                                    if (trailFade1 > 1.0f) {
-                                        M2C_FIELD(actor, f32 *, 0x33C) = (f32) (trailFade1 - 0.1f);
-                                    }
-                                }
-                                {
-                                    f32 trailFade2 = M2C_FIELD(actor, f32 *, 0x334);
-                                    if (trailFade2 > -(PI_F / 4.0f)) {
-                                        M2C_FIELD(actor, f32 *, 0x334) = (f32) (trailFade2 - DEG_TO_RAD(1.0f));
-                                    }
-                                }
-
-                                {
-                                    /* Turns `actor` about `anim`'s origin toward `anim`'s facing. */
-                                    Vec delta;
-                                    Vec dir;
-                                    f32 dot;
-
-                                    ComputeNormalizedXZDelta(&delta, (Vec *) ((u8 *) anim + 0x38), (Vec *) actor);
-                                    dir.x = M2C_FIELD(anim, f32 *, 0x5C);
-                                    dir.y = kRoundDataField0x3CZero;
-                                    dir.z = M2C_FIELD(anim, f32 *, 0x64);
-                                    NormalizeVec3(&dir);
-                                    dot = DotVec(&delta, &dir);
-
-                                    if (dot < 0.9848077f) {
-                                        Mtx44 rotMtx;
-                                        Vec offset;
-
-                                        CrossVec(&delta, &dir, &delta);
-                                        NormalizeVec3(&delta);
-                                        AxisAngleToMtx44(rotMtx, &delta, GetReflectionAngle(dot) * 0.0625f);
-                                        SubVec(&offset, (Vec *) actor, (Vec *) ((u8 *) anim + 0x38));
-                                        RotatePoint(&offset, &offset, rotMtx);
-                                        AddVec((Vec *) actor, (Vec *) ((u8 *) anim + 0x38), &offset);
-                                    }
-                                }
-                            }
+                            InitRumbleChannelPattern(g_padRumbleChannels, *(s8 *) (rec + 0x7D), 7650.0f, 1108.0f, 255.0f, kRoundDataField0x3CZero);
                         }
-                        return -1;
-
-                    case 19:
-                    case 24:
-                        if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 0x11) {
-                            fn_800BCBF8((s32) actor, (s32) anim);
-                        }
-                        return -1;
-
-                    case 8:
-                    case 10:
-                    case 20:
-                    case 21:
-                    case 25: {
-                        s32 flags4 = M2C_FIELD(arg0, s32 *, 4);
-                        if (!(flags4 & 4)) {
-                            M2C_FIELD(arg0, s32 *, 4) = (s32) (flags4 | 4);
-                            StartSceneViewFollow(actor, anim, 1);
-                        }
-                        return -1;
                     }
+                }
+                SetSlotModeFlag(ctx + 0x460, 0);
+            }
+            break;
 
-                    case 13: {
-                        s32 flags5 = M2C_FIELD(arg0, s32 *, 4);
-                        if (!(flags5 & 0x10)) {
-                            f32 pos[3];
-                            s32 rank;
-                            pos[0] = M2C_FIELD(anim, f32 *, 0x38);
-                            pos[1] = M2C_FIELD(anim, f32 *, 0x3C);
-                            pos[2] = M2C_FIELD(anim, f32 *, 0x40);
-                            M2C_FIELD(arg0, s32 *, 4) = (s32) (flags5 | 0x10);
-                            rank = fn_8001149C(anim, 0x14);
-                            if (rank > 0) {
-                                fn_800114F4(anim, rank);
-                                fn_800BCF70(actor, anim, pos, -1);
-                            }
-                        }
-                        return -1;
+        case 6:
+            if (actor->status != 1) {
+                StartSceneViewFollow(actor, anim, 1);
+            } else if (lv->flags & 0x20) {
+                if (ctx[0x778] != 3) {
+                    ctx[0x778] = 3;
+                    AddPlayerSlotCounterDelta(1, 1);
+                    PlayUISound(0x13C);
+                }
+            } else {
+                if (!(lv->flags & 0x200)) {
+                    lv->flags |= 0x200;
+                    *(f32 *) (ctx + 0x8610) = kRoundDataField0x3CZero;
+                } else if (*(f32 *) (ctx + 0x8610) < 1.0f) {
+                    *(f32 *) (ctx + 0x8610) = lbl_8029E9E4 * dt + *(f32 *) (ctx + 0x8610);
+                    if (*(f32 *) (ctx + 0x8610) > 1.0f) {
+                        *(f32 *) (ctx + 0x8610) = 1.0f;
                     }
+                }
+                if (actor->unk33C > 1.75f) {
+                    actor->unk33C = actor->unk33C - 0.1f;
+                }
+                if (actor->unk334 > -(PI_F / 4.0f)) {
+                    actor->unk334 = actor->unk334 - DEG_TO_RAD(1.0f);
+                }
 
-                    case 14:
-                    case 15:
-                    case 16:
-                    case 17: {
-                        s32 flags6 = M2C_FIELD(arg0, s32 *, 4);
-                        if (!(flags6 & 8)) {
-                            M2C_FIELD(arg0, s32 *, 4) = (s32) ((flags6 & 0xFFFFFFFB) | 8);
-                            StartSceneViewRebound(actor, anim);
-                        }
-                        return -1;
-                    }
+                {
+                    f32 dot;
 
-                    case 30:
-                        if ((u8) M2C_FIELD(actor, u8 *, 0x2F0) != 1) {
-                            StartSceneViewFollow(actor, anim, 1);
-                        }
-                        {
-                            s32 flags7 = M2C_FIELD(arg0, s32 *, 4);
-                            if (!(flags7 & 0x02000000)) {
-                                M2C_FIELD(arg0, s32 *, 4) = (s32) (flags7 | 0x02000000);
-                                M2C_FIELD(arg0, f32 *, 0x8614) = (f32) M2C_FIELD(actor, f32 *, 0x33C);
-                            }
-                        }
-                        {
-                            f32 shakeAngle = M2C_FIELD(actor, f32 *, 0x33C);
-                            if (shakeAngle < 5.0f) {
-                                M2C_FIELD(actor, f32 *, 0x33C) = (f32) (shakeAngle + 0.1f);
-                            }
-                        }
-                        return -1;
-
-                    case 0:
-                    case 4:
-                        return 4;
+                    ComputeNormalizedXZDelta(&delta, &anim->pos, &actor->camera.eye);
+                    dir.x = anim->rot[2].x;
+                    dir.y = kRoundDataField0x3CZero;
+                    dir.z = anim->rot[2].z;
+                    NormalizeVec3(&dir);
+                    dot = DotVec(&delta, &dir);
+                    if (dot < 0.9848077f) {
+                        CrossVec(&delta, &dir, &delta);
+                        NormalizeVec3(&delta);
+                        dot = GetReflectionAngle(dot);
+                        AxisAngleToMtx44(rotMtx.m, &delta, dot * 0.0625f);
+                        SubVec(&delta, &actor->camera.eye, &anim->pos);
+                        RotatePoint(&delta, &delta, rotMtx.m);
+                        AddVec(&actor->camera.eye, &anim->pos, &delta);
                     }
                 }
             }
+            break;
+
+        case 19:
+        case 24:
+            if (actor->status != 0x11) {
+                fn_800BCBF8((s32) actor, (s32) anim);
+            }
+            break;
+
+        case 8:
+        case 10:
+        case 20:
+        case 21:
+        case 25:
+            if (!(lv->flags & 4)) {
+                lv->flags |= 4;
+                StartSceneViewFollow(actor, anim, 1);
+            }
+            break;
+
+        case 13:
+            if (!(lv->flags & 0x10)) {
+                s32 rank;
+
+                pos = anim->pos;
+                lv->flags |= 0x10;
+                rank = fn_8001149C(anim, 0x14);
+                if (rank > 0) {
+                    fn_800114F4(anim, rank);
+                    fn_800BCF70(actor, anim, &pos, -1);
+                }
+            }
+            break;
+
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+            if (!(lv->flags & 8)) {
+                lv->flags = (lv->flags & ~4) | 8;
+                StartSceneViewRebound(actor, anim);
+            }
+            break;
+
+        case 30:
+            if (actor->status != 1) {
+                StartSceneViewFollow(actor, anim, 1);
+            }
+            if (!(lv->flags & 0x02000000)) {
+                lv->flags |= 0x02000000;
+                *(f32 *) (ctx + 0x8614) = actor->unk33C;
+            }
+            if (actor->unk33C < 5.0f) {
+                actor->unk33C = actor->unk33C + 0.1f;
+            }
+            break;
+
+        case 0:
+        case 4:
+            return 4;
         }
     }
 
