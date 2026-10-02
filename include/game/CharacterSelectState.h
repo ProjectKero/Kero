@@ -10,17 +10,19 @@
 /* Real per-index highlight-crossfade record for
  * CharacterSelectPickPhase's own selection list - CONFIRMED size 0x20
  * bytes/entry (real disasm indexes `(u8 *) state + index*0x20`, then reads
- * the SAME +0xB0 field every time - i.e. this is really `&state->slots[0] +
+ * the SAME +0xB0 field every time (now slots[i].highlight, the slot record starting at 0xA8) - i.e. this is really `&state->slots[0] +
  * index*sizeof(CharacterSelectSlot)`, not raw pointer arithmetic on state
  * itself) and CONFIRMED leading f32 field (the only field either of this
  * pass's 2 landed functions touch); the remaining 0x1C bytes of each entry
  * are unconfirmed, not read/written anywhere in this pass. */
 typedef struct CharacterSelectSlot {
-    f32 highlight; /* 0x00: 1.0 while this index is the committed selection,
+    f32 spinAngle; /* 0x00: Y rotation of the slot's planet model, radians */
+    f32 spinSpeed; /* 0x04: radians per second */
+    f32 highlight; /* 0x08: 1.0 while this index is the committed selection,
                      * 0.0 otherwise - crossfades by +=/-= a per-tick delta
                      * while a transition is in progress. See
                      * CharacterSelectPickPhase's own comment. */
-    u8 pad4[0x20 - 4]; /* 0x04: unconfirmed */
+    u8 pad0C[0x20 - 0xC]; /* 0x0C: unconfirmed */
 } CharacterSelectSlot;
 
 /* Real per-frame state for GAME_STATE_CHARACTER_SELECT (14) - see
@@ -45,9 +47,9 @@ typedef struct CharacterSelectState {
     f32 transitionBlend; /* 0xA0: CharacterSelectPickPhase's own cursor-move easing scalar - 0.0 when idle (selectedIndex == targetIndex), eases by +=/-= dt toward +-1.0 while a move is in progress, snaps back to 0.0 and commits the move (selectedIndex = targetIndex) the tick it reaches/passes +-1.0. */
     s8 targetIndex; /* 0xA4: the index the cursor is easing toward via transitionBlend; equals selectedIndex whenever idle. */
     s8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see CharacterSelectPickPhase's own comment). Also reused directly as this pick's "course group" (group*4+8..+11) once confirmed - the SAME 5-group course layout game/ResultsStateExit.c's own comment already documents from the opposite (reward-time) side. */
-    u8 pad_A6[0xB0 - 0xA6]; /* 0xA6: unconfirmed */
-    CharacterSelectSlot slots[5]; /* 0xB0..0x150: per-index highlight-crossfade records, see CharacterSelectSlot's own comment. Ends exactly at 0x150 - does NOT reach/overlap unk154 below (a separate, independently-confirmed field starting 4 bytes later at 0x154). */
-    u8 pad150[0x154 - 0x150]; /* 0x150: unconfirmed 4-byte gap before unk154 */
+    u8 pad_A6[0xA8 - 0xA6]; /* 0xA6: unconfirmed */
+    CharacterSelectSlot slots[5]; /* 0xA8..0x148: per-index highlight-crossfade records, see CharacterSelectSlot's own comment. Ends at 0x148 - does NOT reach/overlap unk154 below (a separate, independently-confirmed field at 0x154). */
+    u8 pad148[0x154 - 0x148]; /* 0x148: unconfirmed gap before unk154 */
     s32 unk154;   /* 0x154: nonzero -> ensure helpOverlayHandle is allocated; zero -> ensure it's freed. Reset to 0 on a phase change */
     u8 pad158[0x16C - 0x158]; /* 0x158: unconfirmed */
     TextureCacheEntry texCacheEntry16C; /* 0x16C: the main selection-screen texture */

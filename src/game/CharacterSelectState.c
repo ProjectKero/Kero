@@ -40,7 +40,7 @@
 #include "game/LanguageStringTables.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
-#include "game/fn_80083E94.h"
+#include "game/DrawCharacterSelectScene.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
@@ -540,7 +540,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    fn_80083E94(state, scene, (1.0f / 30.0f));
+    DrawCharacterSelectScene(state, scene, (1.0f / 30.0f));
     SetTextRenderState();
 
     {

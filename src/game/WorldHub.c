@@ -196,7 +196,7 @@ u16 lbl_80168560[8] = {
     0x0100, 0x0800, 0x0200, 0x0400, 0x0002, 0x0001, 0x0004, 0x0008,
 };
 
-/* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by fn_80083E94. */
+/* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by DrawCharacterSelectScene. */
 f32 g_worldHubPlanetTilts[5] = {
     DEG_TO_RAD(15.0f), -DEG_TO_RAD(30.0f), DEG_TO_RAD(15.0f), -0.34906587f, 0.34906587f,
 };
