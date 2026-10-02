@@ -19,7 +19,7 @@
 /**
  * @note Address: 0x80091080
  * @note Size: 0x3E0
- * @note Match: 98.66% (fuzzy)
+ * @note Match: 99.17% (fuzzy)
  *
  * `lbl_8016E4BC[4]`, stroke play's "advance to the next turn" phase: the twin
  * of AdvanceChampionTurn. It advances on any pad press, on the 0x800 flag

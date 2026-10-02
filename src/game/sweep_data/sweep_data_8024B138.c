@@ -90,7 +90,7 @@
 #include "game/sweep_data/fn_80032EF8.h"
 #include "game/sweep_data/DrawParticleLines.h"
 #include "game/DrawParticleQuads.h"
-#include "game/sweep_data/fn_800391DC.h"
+#include "game/DrawParticleTaskQuads.h"
 #include "game/sweep_data/fn_8003BC88.h"
 #include "game/DrawTrailPool.h"
 #include "game/DrawRibbonPool.h"
@@ -2506,7 +2506,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     (ParticleItemDrawFn) DrawFadingParticleItem,
     (ParticleItemDrawFn) fn_80050B00,
     (ParticleItemDrawFn) fn_80032EF8,
-    (ParticleItemDrawFn) fn_800391DC,
+    (ParticleItemDrawFn) DrawParticleTaskQuads,
     (ParticleItemDrawFn) DrawParticleQuads,
     (ParticleItemDrawFn) DrawParticleBillboards,
     (ParticleItemDrawFn) fn_8003BC88,

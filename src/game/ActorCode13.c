@@ -226,7 +226,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
 /**
  * @note Address: 0x80053310
  * @note Size: 0x314
- * @note Match: 92.44% (fuzzy)
+ * @note Match: 94.77% (fuzzy)
  *
  * game/TickAttachedProjectile.c's own state-3 delegate for the "attached
  * projectile" record (`sub`): accumulates `sub->0x20` by `delta`

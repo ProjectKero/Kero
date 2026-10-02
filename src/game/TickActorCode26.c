@@ -224,7 +224,7 @@ void TickActorCode26(void *a, Actor *self) {
 /**
  * @note Address: 0x800672D8
  * @note Size: 0x23C
- * @note Match: 80.19% (fuzzy)
+ * @note Match: 81.52% (fuzzy)
  *
  * Only caller is this file's own `TickActorCode26`'s state-3 case (tail
  * call, `fn_800672D8(a, self, extra)`); `a`/`self` (the first 2 params)

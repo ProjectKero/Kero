@@ -4,7 +4,7 @@
 /**
  * @note Address: 0x80009F24
  * @note Size: 0x1E8
- * @note Match: 90.12% (fuzzy)
+ * @note Match: 94.88% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 4 - Champion mode's per-turn "advance
  * to next turn" gate (called `(ctx, pad)`, no `dt`).

@@ -26,8 +26,7 @@
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/InitActorCode07.h"
 #include "game/UpdateParticleBoxEmitter.h"
-#include "game/fn_80038910.h"
-#include "game/fn_80038DF8.h"
+#include "game/UpdateQuadParticleEmitter.h"
 #include "game/fn_8008319C.h"
 #include "game/StartSceneViewDuel.h"
 #include "game/StartCameraBlendBetweenEyes.h"
@@ -848,7 +847,7 @@ void OpSetChannelFloatField0x50Conditional(ActorEventRecord *dest, void *stackRa
  * (.data:0x80166C58, see game/ActorEventRecord.h). Same overall family
  * as game/ActorEventHandlerCluster_8002C040.c: if stack[-1] (actor) is non-NULL, allocates a
  * task via AllocTask(count=stack[-3], initVec=base+0x38 where
- * base=stack[-5], tick=fn_80038910, userData=(address of)fn_80038DF8,
+ * base=stack[-5], tick=UpdateQuadParticleEmitter, userData=(address of)StepQuadParticles,
  * stride=0x5C), stores it into base's own +0x68 array slot (indexed by
  * stack[-4]). On success, sets fixed +0x100/+0x104/+0x106 u16 constants,
  * resolves a spawn template via ResolveRelOffsetEntry(record->ownerPtr,
@@ -881,7 +880,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields1(ActorEventRecord *record, void *sta
 
     if (actor != NULL) {
         f32 k2;
-        u8 *task = (u8 *) AllocTask(argStack[-3], base + 0x38, fn_80038910, (s32) fn_80038DF8, 0x5C);
+        u8 *task = (u8 *) AllocTask(argStack[-3], base + 0x38, UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
 
         *(void **) (base + 0x68 + index * 4) = task;
 
@@ -1015,8 +1014,8 @@ void OpSetChannelBitField0x102(ActorEventRecord *dest, void *stackRaw) {
  * game/ActorEventHandlerCluster_8002C040.c, except only +0x100 is set (fixed value 2, not
  * followed by the +0x104/+0x106 pair): if stack[-1] (actor) is
  * non-NULL, allocates a task via AllocTask(count=stack[-3],
- * initVec=base+0x38 where base=stack[-5], tick=fn_80038910,
- * userData=(address of)fn_80038DF8, stride=0x5C), stores it into
+ * initVec=base+0x38 where base=stack[-5], tick=UpdateQuadParticleEmitter,
+ * userData=(address of)StepQuadParticles, stride=0x5C), stores it into
  * base's own +0x68 array slot (indexed by stack[-4]). On success, sets
  * +0x100=2, resolves a spawn template via
  * ResolveRelOffsetEntry(record->ownerPtr, stack[-2]), copies a run of
@@ -1054,7 +1053,7 @@ void OpAllocTaskAndApplyExtendedSpawnFields2(ActorEventRecord *record, void *sta
 
     if (actor != NULL) {
         f32 k2;
-        u8 *task = (u8 *) AllocTask(argStack[-3], base + 0x38, fn_80038910, (s32) fn_80038DF8, 0x5C);
+        u8 *task = (u8 *) AllocTask(argStack[-3], base + 0x38, UpdateQuadParticleEmitter, (s32) StepQuadParticles, 0x5C);
 
         *(void **) (base + 0x68 + index * 4) = task;
 

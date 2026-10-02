@@ -207,7 +207,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, void *table, f32 dt);
 /**
  * @note Address: 0x8000BAFC
  * @note Size: 0xA0C
- * @note Match: 84.32% (fuzzy)
+ * @note Match: 90.03% (fuzzy)
  *
  * Real level-state-machine helper - only runs its large body while
  * `arg0->2 == 0` (a "state just changed" gate); the trailing check

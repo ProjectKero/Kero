@@ -31,7 +31,9 @@ typedef struct TaskParticle {
 typedef struct ParticleTask {
     Actor *bounds;  /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
     s32 unk04;              /* 0x04: set to -1 by AllocTask */
-    u8 pad08[0x0E - 0x08];
+    u8 pad08[2];
+    u16 vertexArray;        /* 0x0A: which texture-coordinate row the quad draws use */
+    u8 pad0C[2];
     s16 count;              /* 0x0E */
     s32 (*tick)(void *task, f32 dt); /* 0x10 */
     s32 (*hook)(struct ParticleTask *task, TaskParticle *particle, f32 dt); /* 0x14: returns 0 to retire the particle */
