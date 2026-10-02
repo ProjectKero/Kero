@@ -18,6 +18,7 @@
 #include "game/RenderSlotAnim.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ResetWalkerForLaunch.h"
+#include "perlin/noise.h"
 #include "game/RotatePoint.h"
 #include "game/RotateVectors.h"
 #include "game/Scene.h"
@@ -28,7 +29,6 @@
 #include "game/TickActorCode28.h"
 #include "game/UnitAxes.h"
 
-extern f32 noise2(f32 x, f32 y);
 
 /* Starts event `index` of the actor's script, if it has one. */
 static inline void FireActorCode28Event(Actor *actor, s32 index) {
