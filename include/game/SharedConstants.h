@@ -155,6 +155,9 @@ extern const f32 lbl_8029CB34;
 extern const f32 lbl_8029CB38;
 extern const f32 lbl_8029CB3C;
 extern const f32 lbl_8029CB40;
+extern const f32 lbl_8029CB58; /* 0.99900f: how closely two directions have to agree to count as the same */
+extern const f32 lbl_8029CB5C; /* -0.1f */
+extern const f32 lbl_8029CB60; /* 120.0f: the range of the scroll-surface ride's looping sound */
 extern const f32 lbl_8029CB64;
 extern const f32 lbl_8029CB6C;
 extern const f32 lbl_8029CB74;

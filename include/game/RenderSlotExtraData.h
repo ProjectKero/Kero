@@ -14,6 +14,7 @@
  * agree exactly); the rest of the 0x180 bytes are unconfirmed and kept
  * as explicit pad ranges rather than guessed at. */
 struct Actor;
+struct MotionSweep;
 
 typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
@@ -23,7 +24,8 @@ typedef struct RenderSlotExtraData {
     f32 unk10;       /* 0x10 */
     u8 pad14[4];
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
-    u8 pad1C[0x44 - 0x1C];
+    struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a scrolling surface's, for the scroll-surface movement state) */
+    u8 pad20[0x44 - 0x20];
     u8 poseRepeats;  /* 0x44: idle poses: loops left of the current idle animation */
     u8 pad45[0x74 - 0x45];
     f32 walkRequest; /* 0x74: UpdateHubCharacterWalkPose's walker walks while this is nonzero; SetHubCharacterPose clears it */
@@ -56,11 +58,15 @@ typedef struct RenderSlotExtraData {
     Vec unkEC;       /* 0xEC */
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
-    struct CarriedPart *part; /* 0x110: the launch part (see ActorStateContext.h) */
+    union {
+        struct CarriedPart *part; /* 0x110: the launch part (see ActorStateContext.h) */
+        struct MotionSweep *sweep; /* 0x110: the same record seen as the sweep ResetWalkerForLaunch sets up */
+    };
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
     u8 pad116[0x11C - 0x116];
     f32 stateTime;   /* 0x11C: seconds in the current movement state (cleared on a rail grab) */
-    u8 pad120[0x128 - 0x120];
+    struct Actor *sfxEmitter; /* 0x120: the looping sound a scroll-surface ride plays, or NULL */
+    u8 pad124[0x128 - 0x124];
     f32 height;      /* 0x128: the node's extentMax.y - extentMin.y (ResolveCircleOverlapXZ's vertical band) */
     u8 pad12C[0x180 - 0x12C];
 } RenderSlotExtraData;
