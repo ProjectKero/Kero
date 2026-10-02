@@ -1274,6 +1274,7 @@ config.libs = [
             Object(Matching, "game/InitActorCode08.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
+            Object(NonMatching, "game/DrawActorCode0FCurveStrip.c"),
             Object(Matching, "game/SpawnActorCode0FWithTextures.c"),
             Object(Matching, "game/SpawnScaledActorCopy.c"),
             Object(NonMatching, "game/fn_800431C0.c"),

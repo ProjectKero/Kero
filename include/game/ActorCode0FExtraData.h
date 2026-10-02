@@ -9,11 +9,12 @@
  * pointer of its own. */
 typedef struct ActorCode0FBody {
     u8 kind;            /* 0x1C: 0, 1 or 2, the kind SpawnActorCode0F was given */
-    u8 pad01[7];
+    u8 pad01[3];
+    f32 fade;           /* 0x20: kind 2: the timer over 0.2, the strip's alpha as 0-1 */
     f32 unk08;          /* 0x24 */
     f32 scale;          /* 0x28: the scale the actor was made with */
     f32 gap;            /* 0x2C: kind 2: how far the actor is above the ground below it */
-    s16 texture[3];     /* 0x30: kind 2: the scene texture ids it shows */
+    u16 texture[3];     /* 0x30: kind 2: the scene texture ids it shows */
     u8 pad16[2];
     u8 pick;            /* 0x38: kind 2: which of the three textures, 0-2 */
     u8 pad1D[3];

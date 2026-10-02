@@ -152,7 +152,7 @@
 #include "game/sweep_data/fn_8003C4A0.h"
 #include "game/sweep_data/fn_8003CEA4.h"
 #include "game/sweep_data/fn_8003DC4C.h"
-#include "game/sweep_data/fn_80042B18.h"
+#include "game/DrawActorCode0FCurveStrip.h"
 #include "game/sweep_data/DrawQuadBatchNode.h"
 #include "game/sweep_data/DrawSpriteNode.h"
 #include "game/sweep_data/DrawFadingParticleItem.h"

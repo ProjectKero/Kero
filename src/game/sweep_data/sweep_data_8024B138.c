@@ -95,7 +95,7 @@
 #include "game/sweep_data/fn_8003C4A0.h"
 #include "game/sweep_data/fn_8003CEA4.h"
 #include "game/sweep_data/fn_8003DC4C.h"
-#include "game/sweep_data/fn_80042B18.h"
+#include "game/DrawActorCode0FCurveStrip.h"
 #include "game/UpdateSceneViewPathFollow.h"
 #include "game/sweep_data/DrawQuadBatchNode.h"
 #include "game/sweep_data/DrawSpriteNode.h"
@@ -2477,7 +2477,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     fn_800561B0, NULL,
     fn_800566CC, NULL,
     fn_80059F58, Nop_80059F54,
-    fn_80042B18, fn_80042B18,
+    DrawActorCode0FCurveStrip, DrawActorCode0FCurveStrip,
     fn_80062008, NULL,
     DrawBillboardNodePrimitive, NULL,
     NULL, NULL,
