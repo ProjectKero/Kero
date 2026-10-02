@@ -20,7 +20,7 @@ static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *po
     Actor *node;
 
     if (CollectAabbNodesAlongClippedSegment(&g_sweepQuery, list, &points[0].x, &(points + count)[-1].x)) {
-        BuildSweepQueryToLocal(&g_sweepQuery);
+        BuildSweepQueryToLocal(&g_sweepQuery, lbl_8029D27C, lbl_8029D278);
         for (node = g_sweepQuery.hits; node != NULL; node = node->resultNext) {
             s32 added = fn_8003F13C(&g_sweepQuery, node, points, count, apexStep, &sweep->contacts[sweep->contactCount]);
 

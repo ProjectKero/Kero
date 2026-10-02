@@ -2153,14 +2153,8 @@ game/CollectAabbNodesAlongClippedSegment.c:
 game/SegmentHitsPlane.c:
 	.text       start:0x800B5A94 end:0x800B5B54
 
-game/TestPointWithinScaledRadiusOfAabb.c:
-	.text       start:0x800B5B54 end:0x800B5C60
-
-game/TestSphereVsOrientedBoxNode.c:
-	.text       start:0x800B5C60 end:0x800B5FF0
-
-game/TestAabbAgainstFrustum.c:
-	.text       start:0x800B5FF0 end:0x800B60C8
+game/CollectSweepQueryNodes.c:
+	.text       start:0x800B5B54 end:0x800B66E0
 
 game/TestNodeCollisionCluster.c:
 	.text       start:0x800B66E0 end:0x800B76C8

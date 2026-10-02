@@ -6,7 +6,7 @@
 #include "game/SweepQuery.h"
 #include "game/UnitAxes.h"
 #include "game/NodeTouchesSweepPath.h"
-#include "game/fn_800B60C8.h"
+#include "game/CollectSweepQueryNodes.h"
 
 /**
  * @note Address: 0x80040644
@@ -19,7 +19,7 @@
  * extent of the points in it (zero to the path's horizontal length along
  * axes[2], and across and up from the first point), and the box and origin
  * the first point, grown to hold every other. A path with no horizontal
- * length is left alone. fn_800B60C8 then finds the nodes in the box; each one
+ * length is left alone. CollectSweepQueryNodes then finds the nodes in the box; each one
  * that NodeTouchesSweepPath says the path touches is moved onto `sweep->touchedNodes`
  * and marked.
  *
@@ -82,8 +82,8 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
         }
     }
 
-    if (fn_800B60C8(&g_sweepQuery)) {
-        BuildSweepQueryToLocal(&g_sweepQuery);
+    if (CollectSweepQueryNodes(&g_sweepQuery)) {
+        BuildSweepQueryToLocal(&g_sweepQuery, lbl_8029D27C, lbl_8029D278);
 
         count -= first;
         node = g_sweepQuery.hits;
