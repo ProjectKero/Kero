@@ -1391,6 +1391,9 @@ game/SetActorExtraDataByteField0x27.c:
 game/ScorecardStateUpdate.c:
 	.text       start:0x800749B0 end:0x80074C78
 
+game/fn_80074C78.c:
+	.text       start:0x80074C78 end:0x80075208
+
 game/fn_80075208.c:
 	.text       start:0x80075208 end:0x80075838
 
