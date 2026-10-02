@@ -31,7 +31,7 @@ extern const f32 lbl_8029D5CC;
  * Returns whether it took the mover. `moverPos` is dead.
  *
  * NonMatching: register numbering only (f1/f3 in the range test, as in
- * fn_80087B0C).
+ * HitActorCode37).
  */
 s32 HitActorCode11(Actor *target, Actor *mover, void *moverPos) {
     ActorType17ExtraData *extra = (ActorType17ExtraData *) target->extraData;

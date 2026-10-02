@@ -579,7 +579,7 @@ game/fn_80035498.c:
 game/fn_80035574.c:
 	.text       start:0x80035574 end:0x80035650
 
-game/fn_80035650.c:
+game/TickActorCode06.c:
 	.text       start:0x80035650 end:0x800363A8
 
 game/fn_80036C98.c:
@@ -603,7 +603,7 @@ game/SetActorSubStateAnglesAt0x58.c:
 game/SetActorSubStateDirAndAngleAt0x48.c:
 	.text       start:0x80037184 end:0x80037204
 
-game/fn_80037204.c:
+game/HitActorCode07.c:
 	.text       start:0x80037204 end:0x80037240
 
 game/ActorCounterByte0x32.c:
@@ -763,7 +763,7 @@ game/fn_80049ED0.c:
 game/fn_8004A074.c:
 	.text       start:0x8004A074 end:0x8004A284
 
-game/fn_8004A284.c:
+game/TickActorCode0F.c:
 	.text       start:0x8004A284 end:0x8004A3CC
 
 game/SpawnActorCode0F.c:
@@ -778,7 +778,7 @@ game/fn_8004A6A4.c:
 game/CheckAndMarkSlotFlag.c:
 	.text       start:0x8004AD78 end:0x8004ADBC
 
-game/fn_8004ADBC.c:
+game/TickActorCode0C.c:
 	.text       start:0x8004ADBC end:0x8004B898
 
 game/ActorCounterByte0x1D_3.c:
@@ -811,7 +811,7 @@ game/InitActorCode3.c:
 game/ResetLevelExitGlobalsGroupB.c:
 	.text       start:0x8004DB48 end:0x8004DB6C
 
-game/fn_8004DB6C.c:
+game/TickActorCode0A.c:
 	.text       start:0x8004DB6C end:0x8004E15C
 	.sdata2     start:0x8029D588 end:0x8029D5A8
 
@@ -959,7 +959,7 @@ game/fn_80055B60.c:
 game/fn_80055CF8.c:
 	.text       start:0x80055CF8 end:0x80055D38
 
-game/fn_80056FC4.c:
+game/TickActorCode18.c:
 	.text       start:0x80056FC4 end:0x80057150
 
 game/RenderSlotLink.c:
@@ -1169,7 +1169,7 @@ game/fn_80066EA8.c:
 game/fn_80066F10.c:
 	.text       start:0x80066F10 end:0x80066F40
 
-game/fn_80066F40.c:
+game/TickActorCode26.c:
 	.text       start:0x80066F40 end:0x80067514
 	.sdata2     start:0x8029DDD8 end:0x8029DDF0
 
@@ -1629,7 +1629,7 @@ game/fn_80087968.c:
 game/TryPickUpItem.c:
 	.text       start:0x800879C0 end:0x80087B0C
 
-game/fn_80087B0C.c:
+game/HitActorCode37.c:
 	.text       start:0x80087B0C end:0x80087C80
 
 game/InitActorCode37Link.c:

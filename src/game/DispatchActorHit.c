@@ -4,53 +4,53 @@
 #include "game/ActorTick.h"
 #include "game/Scene.h"
 #include "game/TickMeshParticleBurst.h"
-#include "game/fn_80085D84.h"
+#include "game/TickActorCode02.h"
 #include "game/TickAttachedProjectile.h"
-#include "game/fn_8004D530.h"
+#include "game/TickActorCode03.h"
 #include "game/TickActorType4Swing.h"
 #include "game/DispatchChampionBallMarker.h"
-#include "game/fn_80035650.h"
-#include "game/fn_80037240.h"
-#include "game/sweep_data/fn_80041CD4.h"
-#include "game/fn_800432E4.h"
-#include "game/sweep_data/fn_8004DB6C.h"
-#include "game/fn_8004ADBC.h"
-#include "game/fn_8004A284.h"
-#include "game/sweep_data/fn_8004869C.h"
-#include "game/fn_8004F024.h"
-#include "game/fn_800512D0.h"
-#include "game/fn_80056FC4.h"
-#include "game/fn_80058454.h"
-#include "game/fn_8005AEE8.h"
-#include "game/fn_8005A46C.h"
+#include "game/TickActorCode06.h"
+#include "game/TickActorCode07.h"
+#include "game/sweep_data/TickActorCode08.h"
+#include "game/TickActorCode09.h"
+#include "game/sweep_data/TickActorCode0A.h"
+#include "game/TickActorCode0C.h"
+#include "game/TickActorCode0F.h"
+#include "game/sweep_data/TickActorCode0D.h"
+#include "game/TickActorCode11.h"
+#include "game/TickActorCode12.h"
+#include "game/TickActorCode18.h"
+#include "game/TickActorCode1C.h"
+#include "game/TickActorCode1D.h"
+#include "game/TickActorCode1E.h"
 #include "game/TickActorCode1F.h"
-#include "game/sweep_data/fn_8005FCD8.h"
+#include "game/sweep_data/TickActorCode20.h"
 #include "game/sweep_data/TickGadget.h"
-#include "game/sweep_data/fn_80067A94.h"
-#include "game/fn_80066F40.h"
-#include "game/fn_80073530.h"
-#include "game/fn_800742EC.h"
-#include "game/sweep_data/fn_80078E10.h"
-#include "game/fn_800788B4.h"
-#include "game/sweep_data/fn_80076B50.h"
-#include "game/fn_80078114.h"
-#include "game/fn_80077B4C.h"
-#include "game/sweep_data/fn_8007CD00.h"
+#include "game/sweep_data/TickActorCode22.h"
+#include "game/TickActorCode26.h"
+#include "game/TickActorCode29.h"
+#include "game/TickActorCode2A.h"
+#include "game/sweep_data/TickActorCode28.h"
+#include "game/TickActorCode3D.h"
+#include "game/sweep_data/TickActorCode2E.h"
+#include "game/TickActorCode2D.h"
+#include "game/TickActorCode33.h"
+#include "game/sweep_data/TickActorCode31.h"
 #include "game/StartTurningActor.h"
 #include "game/HitActorCode35.h"
-#include "game/fn_80086A24.h"
-#include "game/fn_80087C80.h"
-#include "game/fn_8004A870.h"
-#include "game/sweep_data/fn_8008CB1C.h"
-#include "game/sweep_data/fn_8008EEF4.h"
-#include "game/sweep_data/fn_8008DF74.h"
-#include "game/fn_8008FA00.h"
+#include "game/TickActorCode36.h"
+#include "game/TickActorCode37.h"
+#include "game/TickActorCode38.h"
+#include "game/sweep_data/TickActorCode39.h"
+#include "game/sweep_data/TickActorCode3A.h"
+#include "game/sweep_data/TickActorCode3B.h"
+#include "game/TickActorCode3C.h"
 #include "game/TickTimedSequence.h"
 #include "game/fn_80099944.h"
 #include "game/sweep_data/DispatchActorTick.h"
 #include "game/fn_80062350.h"
 #include "game/CompareAndTriggerHeight.h"
-#include "game/fn_80037204.h"
+#include "game/HitActorCode07.h"
 #include "game/ResetActorCounterByte0x1D.h"
 #include "game/CheckAndMarkSlotFlag.h"
 #include "game/SetLevelSlotStateByteAndFlag.h"
@@ -58,15 +58,15 @@
 #include "game/HitActorCode13.h"
 #include "game/HitActorCode4.h"
 #include "game/HitActorCode11.h"
-#include "game/fn_8004EAE8.h"
-#include "game/fn_800676A8.h"
+#include "game/HitActorCode16.h"
+#include "game/HitActorCode24.h"
 #include "game/HitSwitch.h"
-#include "game/fn_80076B48.h"
+#include "game/HitActorCode2E.h"
 #include "game/HitActorCode2F.h"
 #include "game/HitActorCode35.h"
-#include "game/fn_80085AD4.h"
-#include "game/fn_80087B0C.h"
-#include "game/fn_8008EBF0.h"
+#include "game/HitActorCode02.h"
+#include "game/HitActorCode37.h"
+#include "game/HitActorCode3A.h"
 
 /**
  * @note Address: 0x8003E43C
@@ -94,17 +94,17 @@
 s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     switch (target->subtype) {
     case 2:
-        return fn_80085AD4(target, mover, moverPos);
+        return HitActorCode02(target, mover, moverPos);
     case 4:
         return HitActorCode4(target, mover, moverPos);
     case 0x11:
         return HitActorCode11(target, mover, moverPos);
     case 0x16:
-        return fn_8004EAE8(target, mover, moverPos);
+        return HitActorCode16(target, mover, moverPos);
     case 0x13:
         return HitActorCode13(target, mover, moverPos);
     case 7:
-        return fn_80037204(target, mover);
+        return HitActorCode07(target, mover);
     case 9:
         return ResetActorCounterByte0x1DToOne(target);
     case 0xC:
@@ -117,22 +117,22 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case 0x42:
         return fn_80062350(target);
     case 0x24:
-        return fn_800676A8(target, mover, moverPos);
+        return HitActorCode24(target, mover, moverPos);
     case 0x25:
         return CompareAndTriggerHeight(target, mover);
     case 0x28:
     case 0x2C:
         return HitSwitch(target, mover, moverPos);
     case 0x2E:
-        return fn_80076B48();
+        return HitActorCode2E();
     case 0x2F:
         return HitActorCode2F(target, mover, moverPos);
     case 0x35:
         return HitActorCode35(target, mover, moverPos);
     case 0x37:
-        return fn_80087B0C((Actor *) target, (Actor *) mover, moverPos);
+        return HitActorCode37((Actor *) target, (Actor *) mover, moverPos);
     case 0x3A:
-        return fn_8008EBF0(target, mover, moverPos);
+        return HitActorCode3A(target, mover, moverPos);
     default:
         return 0;
     }
@@ -155,13 +155,13 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
         TickMeshParticleBurst(tick, actor);
         break;
     case 0x2:
-        fn_80085D84(tick, actor);
+        TickActorCode02(tick, actor);
         break;
     case 0x13:
         TickAttachedProjectile(tick, actor);
         break;
     case 0x3:
-        fn_8004D530(tick, actor);
+        TickActorCode03(tick, actor);
         break;
     case 0x4:
         TickActorType4Swing(tick, actor);
@@ -170,46 +170,46 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
         DispatchChampionBallMarker(tick, actor);
         break;
     case 0x6:
-        fn_80035650(tick, actor);
+        TickActorCode06(tick, actor);
         break;
     case 0x7:
-        fn_80037240(tick, actor);
+        TickActorCode07(tick, actor);
         break;
     case 0x8:
-        fn_80041CD4(tick, actor);
+        TickActorCode08(tick, actor);
         break;
     case 0x9:
-        fn_800432E4(tick, actor);
+        TickActorCode09(tick, actor);
         break;
     case 0xA:
-        fn_8004DB6C(tick, actor);
+        TickActorCode0A(tick, actor);
         break;
     case 0xC:
-        fn_8004ADBC(tick, actor);
+        TickActorCode0C(tick, actor);
         break;
     case 0xF:
-        fn_8004A284(tick, actor);
+        TickActorCode0F(tick, actor);
         break;
     case 0xD:
-        fn_8004869C(tick, actor);
+        TickActorCode0D(tick, actor);
         break;
     case 0x11:
-        fn_8004F024(tick, actor);
+        TickActorCode11(tick, actor);
         break;
     case 0x12:
-        fn_800512D0(tick, actor);
+        TickActorCode12(tick, actor);
         break;
     case 0x18:
-        fn_80056FC4(tick, actor);
+        TickActorCode18(tick, actor);
         break;
     case 0x1C:
-        fn_80058454(tick, actor);
+        TickActorCode1C(tick, actor);
         break;
     case 0x1D:
-        fn_8005AEE8(tick, actor);
+        TickActorCode1D(tick, actor);
         break;
     case 0x1E:
-        fn_8005A46C(tick, actor);
+        TickActorCode1E(tick, actor);
         break;
     case 0x1F:
     case 0x25:
@@ -217,40 +217,40 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
         TickActorCode1F(tick, actor);
         break;
     case 0x20:
-        fn_8005FCD8(tick, actor);
+        TickActorCode20(tick, actor);
         break;
     case 0x21:
         TickGadget(tick, actor);
         break;
     case 0x22:
-        fn_80067A94(tick, actor);
+        TickActorCode22(tick, actor);
         break;
     case 0x26:
-        fn_80066F40(tick, actor);
+        TickActorCode26(tick, actor);
         break;
     case 0x29:
-        fn_80073530(tick, actor);
+        TickActorCode29(tick, actor);
         break;
     case 0x2A:
-        fn_800742EC(tick, actor);
+        TickActorCode2A(tick, actor);
         break;
     case 0x28:
-        fn_80078E10(tick, actor);
+        TickActorCode28(tick, actor);
         break;
     case 0x3D:
-        fn_800788B4(tick, actor);
+        TickActorCode3D(tick, actor);
         break;
     case 0x2E:
-        fn_80076B50(tick, actor);
+        TickActorCode2E(tick, actor);
         break;
     case 0x2D:
-        fn_80078114(tick, actor);
+        TickActorCode2D(tick, actor);
         break;
     case 0x33:
-        fn_80077B4C(tick, actor);
+        TickActorCode33(tick, actor);
         break;
     case 0x31:
-        fn_8007CD00(tick, actor);
+        TickActorCode31(tick, actor);
         break;
     case 0x32:
         UpdateTurningActor((Scene *) tick, (Actor *) actor);
@@ -259,25 +259,25 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
         TickActorCode35(tick, actor);
         break;
     case 0x36:
-        fn_80086A24(tick, actor);
+        TickActorCode36(tick, actor);
         break;
     case 0x37:
-        fn_80087C80(tick, actor);
+        TickActorCode37(tick, actor);
         break;
     case 0x38:
-        fn_8004A870(tick, actor);
+        TickActorCode38(tick, actor);
         break;
     case 0x39:
-        fn_8008CB1C(tick, actor);
+        TickActorCode39(tick, actor);
         break;
     case 0x3A:
-        fn_8008EEF4(tick, actor);
+        TickActorCode3A(tick, actor);
         break;
     case 0x3B:
-        fn_8008DF74(tick, actor);
+        TickActorCode3B(tick, actor);
         break;
     case 0x3C:
-        fn_8008FA00(tick, actor);
+        TickActorCode3C(tick, actor);
         break;
     case 0x40:
         TickTimedSequence(tick, actor);

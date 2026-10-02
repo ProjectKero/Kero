@@ -39,9 +39,9 @@
 #include "game/SongBank.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"
-#include "game/sweep_data/fn_80041CD4.h"
-#include "game/sweep_data/fn_8004869C.h"
-#include "game/sweep_data/fn_8004DB6C.h"
+#include "game/sweep_data/TickActorCode08.h"
+#include "game/sweep_data/TickActorCode0D.h"
+#include "game/sweep_data/TickActorCode0A.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/RenderSlotPose.h"
@@ -55,9 +55,9 @@
 
 #pragma force_active on
 
-#include "game/fn_80035650.h"
+#include "game/TickActorCode06.h"
 extern void InitCtxSubtypeAndAllocExtraData(void);
-#include "game/fn_8004ADBC.h"
+#include "game/TickActorCode0C.h"
 #include "game/DispatchChampionBallMarker.h"
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];

@@ -4,19 +4,19 @@
  * span continues in game/sweep_data/sweep_data_80168768.c. */
 
 #include <dolphin/types.h>
-#include "game/sweep_data/fn_80041CD4.h"
+#include "game/sweep_data/TickActorCode08.h"
 
 #pragma force_active on
 
 void *jumptable_801684D8[10] = {
-    (void*)((u8*)fn_80041CD4 + 0x54),
-    (void*)((u8*)fn_80041CD4 + 0x150),
-    (void*)((u8*)fn_80041CD4 + 0x230),
-    (void*)((u8*)fn_80041CD4 + 0x274),
-    (void*)((u8*)fn_80041CD4 + 0x2b8),
-    (void*)((u8*)fn_80041CD4 + 0x2fc),
-    (void*)((u8*)fn_80041CD4 + 0x308),
-    (void*)((u8*)fn_80041CD4 + 0x388),
-    (void*)((u8*)fn_80041CD4 + 0x47c),
-    (void*)((u8*)fn_80041CD4 + 0x564),
+    (void*)((u8*)TickActorCode08 + 0x54),
+    (void*)((u8*)TickActorCode08 + 0x150),
+    (void*)((u8*)TickActorCode08 + 0x230),
+    (void*)((u8*)TickActorCode08 + 0x274),
+    (void*)((u8*)TickActorCode08 + 0x2b8),
+    (void*)((u8*)TickActorCode08 + 0x2fc),
+    (void*)((u8*)TickActorCode08 + 0x308),
+    (void*)((u8*)TickActorCode08 + 0x388),
+    (void*)((u8*)TickActorCode08 + 0x47c),
+    (void*)((u8*)TickActorCode08 + 0x564),
 };

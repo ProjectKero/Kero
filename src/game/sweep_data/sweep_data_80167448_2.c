@@ -39,9 +39,9 @@
 #include "game/SongBank.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"
-#include "game/sweep_data/fn_80041CD4.h"
-#include "game/sweep_data/fn_8004869C.h"
-#include "game/sweep_data/fn_8004DB6C.h"
+#include "game/sweep_data/TickActorCode08.h"
+#include "game/sweep_data/TickActorCode0D.h"
+#include "game/sweep_data/TickActorCode0A.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/RenderSlotPose.h"
@@ -52,9 +52,9 @@
 
 #pragma force_active on
 
-#include "game/fn_80035650.h"
+#include "game/TickActorCode06.h"
 extern void InitCtxSubtypeAndAllocExtraData(void);
-#include "game/fn_8004ADBC.h"
+#include "game/TickActorCode0C.h"
 #include "game/DispatchChampionBallMarker.h"
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];
@@ -175,28 +175,28 @@ extern u8 lbl_8029CF70[];
  * cross-TU-visibility risk from the duplication. */
 
 void *jumptable_80167DC8[22] = {
-    (void*)((u8*)fn_80035650 + 0x68),
-    (void*)((u8*)fn_80035650 + 0x74),
-    (void*)((u8*)fn_80035650 + 0x1d0),
-    (void*)((u8*)fn_80035650 + 0x3a0),
-    (void*)((u8*)fn_80035650 + 0x3ac),
-    (void*)((u8*)fn_80035650 + 0x494),
-    (void*)((u8*)fn_80035650 + 0x508),
-    (void*)((u8*)fn_80035650 + 0x574),
-    (void*)((u8*)fn_80035650 + 0x864),
-    (void*)((u8*)fn_80035650 + 0x930),
-    (void*)((u8*)fn_80035650 + 0xa68),
-    (void*)((u8*)fn_80035650 + 0xd04),
-    (void*)((u8*)fn_80035650 + 0x580),
-    (void*)((u8*)fn_80035650 + 0x618),
-    (void*)((u8*)fn_80035650 + 0x824),
-    (void*)((u8*)fn_80035650 + 0xd04),
-    (void*)((u8*)fn_80035650 + 0xaa8),
-    (void*)((u8*)fn_80035650 + 0xaf0),
-    (void*)((u8*)fn_80035650 + 0xb38),
-    (void*)((u8*)fn_80035650 + 0xb80),
-    (void*)((u8*)fn_80035650 + 0xcd4),
-    (void*)((u8*)fn_80035650 + 0xd04),
+    (void*)((u8*)TickActorCode06 + 0x68),
+    (void*)((u8*)TickActorCode06 + 0x74),
+    (void*)((u8*)TickActorCode06 + 0x1d0),
+    (void*)((u8*)TickActorCode06 + 0x3a0),
+    (void*)((u8*)TickActorCode06 + 0x3ac),
+    (void*)((u8*)TickActorCode06 + 0x494),
+    (void*)((u8*)TickActorCode06 + 0x508),
+    (void*)((u8*)TickActorCode06 + 0x574),
+    (void*)((u8*)TickActorCode06 + 0x864),
+    (void*)((u8*)TickActorCode06 + 0x930),
+    (void*)((u8*)TickActorCode06 + 0xa68),
+    (void*)((u8*)TickActorCode06 + 0xd04),
+    (void*)((u8*)TickActorCode06 + 0x580),
+    (void*)((u8*)TickActorCode06 + 0x618),
+    (void*)((u8*)TickActorCode06 + 0x824),
+    (void*)((u8*)TickActorCode06 + 0xd04),
+    (void*)((u8*)TickActorCode06 + 0xaa8),
+    (void*)((u8*)TickActorCode06 + 0xaf0),
+    (void*)((u8*)TickActorCode06 + 0xb38),
+    (void*)((u8*)TickActorCode06 + 0xb80),
+    (void*)((u8*)TickActorCode06 + 0xcd4),
+    (void*)((u8*)TickActorCode06 + 0xd04),
 };
 
 u32 lbl_80167E20[3] = {

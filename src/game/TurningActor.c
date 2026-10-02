@@ -8,7 +8,7 @@
 #include "game/StartTurningActor.h"
 
 /* This unit is part of one translation unit with the functions after it
- * (fn_8007CD00 and the gimmick spawners), which share its .sdata2 constants,
+ * (TickActorCode31 and the gimmick spawners), which share its .sdata2 constants,
  * so it stays NonMatching until they are landed and fused too. */
 
 /* A turning node's extra data. */

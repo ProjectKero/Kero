@@ -17,9 +17,9 @@
 #include "game/sweep_data/fn_800596A4.h"
 #include "game/sweep_data/fn_800599EC.h"
 #include "game/sweep_data/fn_80059C44.h"
-#include "game/sweep_data/fn_8005FCD8.h"
+#include "game/sweep_data/TickActorCode20.h"
 #include "game/sweep_data/TickGadget.h"
-#include "game/sweep_data/fn_80067A94.h"
+#include "game/sweep_data/TickActorCode22.h"
 #include "game/sweep_data/DrawOffsetQuadWithScroll.h"
 #include "game/DrawAlphaBlendedOffsetQuad.h"
 #include "game/sweep_data/fn_8006BD98.h"
@@ -36,15 +36,15 @@
 #include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
 #include "game/RunGashaponFrames.h"
-#include "game/sweep_data/fn_80076B50.h"
-#include "game/sweep_data/fn_80078E10.h"
+#include "game/sweep_data/TickActorCode2E.h"
+#include "game/sweep_data/TickActorCode28.h"
 #include "game/sweep_data/fn_800794F0.h"
-#include "game/sweep_data/fn_8007CD00.h"
+#include "game/sweep_data/TickActorCode31.h"
 #include "game/JpTitlePhases.h"
 #include "game/ParticleEffectPresets.h"
-#include "game/sweep_data/fn_8008CB1C.h"
-#include "game/sweep_data/fn_8008DF74.h"
-#include "game/sweep_data/fn_8008EEF4.h"
+#include "game/sweep_data/TickActorCode39.h"
+#include "game/sweep_data/TickActorCode3B.h"
+#include "game/sweep_data/TickActorCode3A.h"
 #include "game/sweep_data/fn_8008FE64.h"
 #include "game/sweep_data/fn_800901FC.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
@@ -324,7 +324,7 @@ u8 lbl_8016BC20[0x14] = {
 };
 
 /* Real MWCC switch jump table (HIGH confidence): all slots are internal
-   case-label addresses inside fn_80067A94 (still unnamed/undecompiled), not
+   case-label addresses inside TickActorCode22 (still unnamed/undecompiled), not
    separate whole functions - `void*` is the correct/honest type here. */
 struct {
     void* p1;
@@ -337,15 +337,15 @@ struct {
     void* p8;
     void* p9;
 } jumptable_8016BC34 = {
-    (void*)((u8*)fn_80067A94 + 0xF0),
-    (void*)((u8*)fn_80067A94 + 0x4CC),
-    (void*)((u8*)fn_80067A94 + 0x178),
-    (void*)((u8*)fn_80067A94 + 0x18C),
-    (void*)((u8*)fn_80067A94 + 0x1A0),
-    (void*)((u8*)fn_80067A94 + 0x1D8),
-    (void*)((u8*)fn_80067A94 + 0x1EC),
-    (void*)((u8*)fn_80067A94 + 0x46C),
-    (void*)((u8*)fn_80067A94 + 0x2A8)
+    (void*)((u8*)TickActorCode22 + 0xF0),
+    (void*)((u8*)TickActorCode22 + 0x4CC),
+    (void*)((u8*)TickActorCode22 + 0x178),
+    (void*)((u8*)TickActorCode22 + 0x18C),
+    (void*)((u8*)TickActorCode22 + 0x1A0),
+    (void*)((u8*)TickActorCode22 + 0x1D8),
+    (void*)((u8*)TickActorCode22 + 0x1EC),
+    (void*)((u8*)TickActorCode22 + 0x46C),
+    (void*)((u8*)TickActorCode22 + 0x2A8)
 };
 
 /* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,

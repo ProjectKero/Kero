@@ -19,7 +19,7 @@
  * Computes a normalized 2D direction from `a`'s own position
  * (+0x38/+0x40) toward (b, c) via a real 3-iteration Newton-Raphson-
  * refined inverse-sqrt (same `kRsqrtNRCoeffs` {3.0f, 0.5f} pair as
- * game/fn_80035650.c's own RefineSqrt3/game/ComputeNormalizedXZDelta.c -
+ * game/TickActorCode06.c's own RefineSqrt3/game/ComputeNormalizedXZDelta.c -
  * this variant stops one step earlier, returning the raw reciprocal
  * instead of multiplying back by the input to get a plain sqrt),
  * converts `e` (degrees) to radians, and appends a new entry

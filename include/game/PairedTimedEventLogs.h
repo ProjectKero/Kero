@@ -5,7 +5,7 @@
 #include "game/Actor.h"
 
 /* A log of (idA, idB, time) triples: each entry drives two actors at once
- * (fn_80076B50 replays log 0 onto its two actors). */
+ * (TickActorCode2E replays log 0 onto its two actors). */
 typedef struct PairedTimedEventLog {
     Actor *idsA[5];   /* 0x00 */
     Actor *idsB[5];   /* 0x14 */

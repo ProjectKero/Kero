@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 
-s32 fn_80076B48(void) {
+s32 HitActorCode2E(void) {
 
     return 0;
 

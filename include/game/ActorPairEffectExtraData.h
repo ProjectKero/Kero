@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData of the actor fn_80056FC4 ticks: a timed effect that
+/* Actor.extraData of the actor TickActorCode18 ticks: a timed effect that
  * scales a pair of actors along a direction. Only the fields that function
  * touches are named. */
 typedef struct ActorPairEffectExtraData {

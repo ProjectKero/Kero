@@ -812,7 +812,7 @@ config.libs = [
             Object(Matching, "game/ActorCounterByte0x1D_1.c"),
             Object(Matching, "game/SetActorSubStateAnglesAt0x58.c"),
             Object(NonMatching, "game/SetActorSubStateDirAndAngleAt0x48.c"),  # 5/32 real word diffs, pure instruction-scheduling tie - see file's own doc comment for what was tried.
-            Object(Matching, "game/fn_80037204.c"),
+            Object(Matching, "game/HitActorCode07.c"),
             Object(Matching, "game/ActorCounterByte0x32.c"),
             Object(Matching, "game/SetMessageBlendState.c"),
             Object(Matching, "game/NarrowSortedRange.c"),
@@ -835,7 +835,7 @@ config.libs = [
             Object(NonMatching, "game/DispatchChampionBallMarker.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8004281C/fn_80041A14) and for the g_motionTrailBuffer struct conversion + 2 real stride bugs it fixed against AppendActorHistoryEntry (formerly fn_8002F544).
             Object(NonMatching, "game/InitActorCode3.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
-            Object(NonMatching, "game/fn_8004DB6C.c"),
+            Object(NonMatching, "game/TickActorCode0A.c"),
             Object(Matching, "game/ActorCounterByte0x1D_4.c"),
             Object(Matching, "game/SpawnActorCopy.c"),
             Object(Matching, "game/DrawOctreeDecal.c"),
@@ -873,7 +873,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80055B60.c"),
             Object(NonMatching, "game/fn_80055CF8.c"),  # fn_80055CF8 (0x80055CF8, size 0x40): copies a's own +0x1c..+0x30 fields (6 words) into a->0's own +0x20..+0x34 fields (a fixed +4 shift), always returns 0. Was previously unclaimed, no real caller found via static analysis.
             Object(NonMatching, "game/DrawWeightBlendedRenderSlot.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTextTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
-            Object(Matching, "game/fn_80056FC4.c"),
+            Object(Matching, "game/TickActorCode18.c"),
             Object(Matching, "game/RenderSlotLink.c"),
             Object(Matching, "game/InitActorLink.c"),
             Object(Matching, "game/BuildAndFlushRenderSlotChildren.c"),
@@ -921,7 +921,7 @@ config.libs = [
             Object(Matching, "game/GetConfigStateWord0x4.c"),
             Object(Matching, "game/fn_80066EA8.c"),
             Object(Matching, "game/fn_80066F10.c"),
-            Object(NonMatching, "game/fn_80066F40.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
+            Object(NonMatching, "game/TickActorCode26.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
             Object(Matching, "game/fn_80067514.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(NonMatching, "game/OrbitRing.c"),
@@ -1330,7 +1330,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80036E50.c"),  # Also lands fn_80036DFC (0x80036DFC, size 0x54, address-contiguous right before) - previously unclaimed sibling: same +0xc8/+0xcc/+0x10 pattern but sets sub->0x1c=0 (not 7), merges 2 into a's own +0x1b low 6 bits, copies sub->0x88 (not 0x8c). 18/22-instruction residual (register-allocation + a rlwimi-vs-2-instruction bit-merge tiebreak) - flipped this whole file to NonMatching for that one function; fn_80036E50 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/fn_80035498.c"),
             Object(Matching, "game/fn_80035574.c"),
-            Object(NonMatching, "game/fn_80035650.c"),  # fn_80035650 (0x80035650-0x800363A8, size 0xD58): first-time decompile via m2c - a ~20-case actor sub-state chase/attack update dispatched off jumptable_80167DC8 (game/sweep_data/sweep_data_80167448.c). 3 proximity checks use a real 3-iteration Newton-Raphson-refined inverse-sqrt (RefineSqrt3, same kRsqrtNRCoeffs idiom as game/ComputeDistanceHelpers.c but run 3x for extra precision) - hand-transcribed as inline asm, m2c can't decode paired-single SIMD. Found and fixed real m2c call-argument bugs (bogus extra args to fn_80022108/InvokeMarkerCallbackB from stale live registers, cross-checked against disasm; 2026-09-10, same class caught at all 3 real MTRandom() call sites via tools/scan_scattered_externs.py) and confirmed fn_80022108's real 4-arg shape conflicts with game/fn_8004ADBC.c's own larger guess for the same still-undecompiled callee (documented cross-file ambiguity, same class as that file's own fn_800CB8D8 note). See file's own comment for the full writeup, including the real 0-21 switch-case bounds (3 case values share the default's own no-op target). 83.6% fuzzy. Same accepted register-allocation-tie class as fn_80033380/fn_800343F8 (5 vs 4 callee-saved GPRs), plus our compile necessarily emits its own fresh switch jump table rather than reusing jumptable_80167DC8's real address (separately-claimed data symbol) - not chased further.
+            Object(NonMatching, "game/TickActorCode06.c"),  # fn_80035650 (0x80035650-0x800363A8, size 0xD58): first-time decompile via m2c - a ~20-case actor sub-state chase/attack update dispatched off jumptable_80167DC8 (game/sweep_data/sweep_data_80167448.c). 3 proximity checks use a real 3-iteration Newton-Raphson-refined inverse-sqrt (RefineSqrt3, same kRsqrtNRCoeffs idiom as game/ComputeDistanceHelpers.c but run 3x for extra precision) - hand-transcribed as inline asm, m2c can't decode paired-single SIMD. Found and fixed real m2c call-argument bugs (bogus extra args to fn_80022108/InvokeMarkerCallbackB from stale live registers, cross-checked against disasm; 2026-09-10, same class caught at all 3 real MTRandom() call sites via tools/scan_scattered_externs.py) and confirmed fn_80022108's real 4-arg shape conflicts with game/fn_8004ADBC.c's own larger guess for the same still-undecompiled callee (documented cross-file ambiguity, same class as that file's own fn_800CB8D8 note). See file's own comment for the full writeup, including the real 0-21 switch-case bounds (3 case values share the default's own no-op target). 83.6% fuzzy. Same accepted register-allocation-tie class as fn_80033380/fn_800343F8 (5 vs 4 callee-saved GPRs), plus our compile necessarily emits its own fresh switch jump table rather than reusing jumptable_80167DC8's real address (separately-claimed data symbol) - not chased further.
             Object(Matching, "game/InitActorCode6.c"),
             Object(Matching, "game/fn_80037138.c"),
             Object(Matching, "game/UpdateEmitterParticles.c"),
@@ -1362,12 +1362,12 @@ config.libs = [
             Object(NonMatching, "game/AppendActorExtraDataFields.c"),  # Also lands fn_80049DC0 (0x80049DC0, size 0x88, address-contiguous right after) - previously unclaimed: appends b into a 0xc-stride Vec3 array and c into a 4-stride float array (accumulate-or-set based on a flag byte), then increments the shared counter. 7/34-instruction residual (D-form-vs-indexed-addressing tiebreak) - flipped this whole file to NonMatching for that one function; the other 2 functions individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/fn_80049ED0.c"),
             Object(NonMatching, "game/fn_8004A074.c"),
-            Object(NonMatching, "game/fn_8004A284.c"),
+            Object(NonMatching, "game/TickActorCode0F.c"),
             Object(NonMatching, "game/SpawnActorCode0F.c"),
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/fn_8004A6A4.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),
-            Object(NonMatching, "game/fn_8004ADBC.c"),  # fn_8004ADBC: first-time decompile. Real 18-state sub-state dispatcher (jumptable_80168840, game/sweep_data/sweep_data_80167448.c) - 3 states (3/4/9) use a hand-transcribed 3-iteration paired-single rsqrt idiom m2c can't decode. NonMatching first pass, not chased to byte parity given size - see file's own comment for the full behavior writeup and known residuals (fn_800CB8D8's real signature/arity is unconfirmed, still an auto blob itself).
+            Object(NonMatching, "game/TickActorCode0C.c"),  # fn_8004ADBC: first-time decompile. Real 18-state sub-state dispatcher (jumptable_80168840, game/sweep_data/sweep_data_80167448.c) - 3 states (3/4/9) use a hand-transcribed 3-iteration paired-single rsqrt idiom m2c can't decode. NonMatching first pass, not chased to byte parity given size - see file's own comment for the full behavior writeup and known residuals (fn_800CB8D8's real signature/arity is unconfirmed, still an auto blob itself).
             Object(NonMatching, "game/TrailDecalPrimitiveHook.c"),
             Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),
             Object(NonMatching, "game/DrawSpriteNode.c"),
@@ -1524,7 +1524,7 @@ config.libs = [
             Object(Matching, "game/fn_80087910.c"),
             Object(Matching, "game/fn_80087968.c"),
             Object(NonMatching, "game/TryPickUpItem.c"),
-            Object(NonMatching, "game/fn_80087B0C.c"),
+            Object(NonMatching, "game/HitActorCode37.c"),
             Object(NonMatching, "game/InitActorCode37Link.c"),
             Object(Matching, "game/fn_80088098.c"),
             Object(NonMatching, "game/fn_80088198.c"),  # Also lands fn_80088300 (0x80088300, size 0x88, address-contiguous right after) - previously unclaimed: looks up lbl_8016D9A8[b], calls AllocTask(c,d,tick,userData,0x70), stores e into task->0, invokes entry->callback() if set. 3/35-instruction residual (pure register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; fn_80088198 itself individually re-verified TRUE 0 diff, unaffected.

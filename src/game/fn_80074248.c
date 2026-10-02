@@ -23,7 +23,7 @@
  * `+0x39` to 2. Returns the new actor.
  *
  * The per-frame state machine this spawns into (state 6 is its own
- * pre-check gate) is game/fn_80074248.c's own sibling `fn_800742EC`/
+ * pre-check gate) is game/fn_80074248.c's own sibling `TickActorCode2A`/
  * `fn_80074548` pair (0x80074248's own address-contiguous neighbors,
  * 0x800742EC-0x800747FC) - NOT landed this pass: both reference 2
  * `.bss`-allocated runtime record arrays (`lbl_80263DEC`/

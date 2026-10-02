@@ -32,7 +32,7 @@ extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
  * -> 3 -> idle) is game/HitActorCode35.c's own sibling `TickActorCode35`, its
  * only caller not yet found (function-pointer dispatched, same as this
  * project's other per-subtype "Update" siblings, e.g. game/
- * fn_8004DB6C.c's own doc comment).
+ * TickActorCode0A.c's own doc comment).
  *
  * First-time decompile of a previously fully-unclaimed gap; real
  * struct/field names beyond the confirmed `Actor.extraData`/position
@@ -63,7 +63,7 @@ s32 HitActorCode35(Actor *target, Actor *mover, void *moverPos) {
  * `HitActorCode35` sibling (subtype 0x35's hit handler): `self`'s own
  * `extraData->0x20` byte drives a 4-state machine (0 = idle/no-op,
  * 4+ = also no-op); `a`'s own `+0x4` float is the per-frame delta time
- * (same "arg0/a" idiom as game/fn_8004DB6C.c's own doc comment).
+ * (same "arg0/a" idiom as game/TickActorCode0A.c's own doc comment).
  *
  * State 1: if `self->flags` bit `0x800000` is set, forwards event 0 via
  * `fn_80134D70`; either way, toggles the shared alternating byte at

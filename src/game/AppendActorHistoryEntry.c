@@ -12,7 +12,7 @@
  * this address (the former include/game/fn_8002F544.h and game/
  * DispatchChampionBallMarker.c's own local extern, which disagreed with each other on
  * the 3rd/4th argument order too). All 4 real call sites (game/
- * DispatchChampionBallMarker.c, game/fn_80035650.c, game/ActorEventHandlerCluster_
+ * DispatchChampionBallMarker.c, game/TickActorCode06.c, game/ActorEventHandlerCluster_
  * 8002C040.c, and this file's own header) re-audited against this real
  * order and fixed. Declared with wider caller-side types (`u16 a, s32 b`
  * rather than this function's own narrower `s16`/`s8` storage - see

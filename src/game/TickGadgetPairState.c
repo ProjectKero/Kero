@@ -56,7 +56,7 @@ static inline BOOL IsPlayerInRange(Actor *player, Actor *actor) {
  * Returns 0 otherwise.
  *
  * NonMatching: register numbering only (f1/f3 in the range test, as in
- * fn_80087B0C).
+ * HitActorCode37).
  */
 s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *extra) {
     Actor *player;

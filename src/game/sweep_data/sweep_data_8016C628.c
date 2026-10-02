@@ -17,9 +17,9 @@
 #include "game/sweep_data/fn_800596A4.h"
 #include "game/sweep_data/fn_800599EC.h"
 #include "game/sweep_data/fn_80059C44.h"
-#include "game/sweep_data/fn_8005FCD8.h"
+#include "game/sweep_data/TickActorCode20.h"
 #include "game/sweep_data/TickGadget.h"
-#include "game/sweep_data/fn_80067A94.h"
+#include "game/sweep_data/TickActorCode22.h"
 #include "game/sweep_data/DrawOffsetQuadWithScroll.h"
 #include "game/sweep_data/fn_8006BD98.h"
 #include "game/sweep_data/fn_8006C144.h"
@@ -35,15 +35,15 @@
 #include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
 #include "game/RunGashaponFrames.h"
-#include "game/sweep_data/fn_80076B50.h"
-#include "game/sweep_data/fn_80078E10.h"
+#include "game/sweep_data/TickActorCode2E.h"
+#include "game/sweep_data/TickActorCode28.h"
 #include "game/sweep_data/fn_800794F0.h"
-#include "game/sweep_data/fn_8007CD00.h"
+#include "game/sweep_data/TickActorCode31.h"
 #include "game/JpTitlePhases.h"
 #include "game/ParticleEffectPresets.h"
-#include "game/sweep_data/fn_8008CB1C.h"
-#include "game/sweep_data/fn_8008DF74.h"
-#include "game/sweep_data/fn_8008EEF4.h"
+#include "game/sweep_data/TickActorCode39.h"
+#include "game/sweep_data/TickActorCode3B.h"
+#include "game/sweep_data/TickActorCode3A.h"
 #include "game/sweep_data/fn_8008FE64.h"
 #include "game/sweep_data/fn_800901FC.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
@@ -465,15 +465,15 @@ struct {
     void* p8;
     void* p9;
 } jumptable_8016CCF0 = {
-    (void*)((u8*)fn_80076B50 + 0x3B8),
-    (void*)((u8*)fn_80076B50 + 0x68),
-    (void*)((u8*)fn_80076B50 + 0xA0),
-    (void*)((u8*)fn_80076B50 + 0xAC),
-    (void*)((u8*)fn_80076B50 + 0xC8),
-    (void*)((u8*)fn_80076B50 + 0x154),
-    (void*)((u8*)fn_80076B50 + 0x160),
-    (void*)((u8*)fn_80076B50 + 0x28C),
-    (void*)((u8*)fn_80076B50 + 0x2B0)
+    (void*)((u8*)TickActorCode2E + 0x3B8),
+    (void*)((u8*)TickActorCode2E + 0x68),
+    (void*)((u8*)TickActorCode2E + 0xA0),
+    (void*)((u8*)TickActorCode2E + 0xAC),
+    (void*)((u8*)TickActorCode2E + 0xC8),
+    (void*)((u8*)TickActorCode2E + 0x154),
+    (void*)((u8*)TickActorCode2E + 0x160),
+    (void*)((u8*)TickActorCode2E + 0x28C),
+    (void*)((u8*)TickActorCode2E + 0x2B0)
 };
 
 u8 gap_05_8016CD14_data[0x4] = {
@@ -494,18 +494,18 @@ struct {
     void* p11;
     void* p12;
 } jumptable_8016CD18 = {
-    (void*)((u8*)fn_80078E10 + 0x50),
-    (void*)((u8*)fn_80078E10 + 0x17C),
-    (void*)((u8*)fn_80078E10 + 0x1B4),
-    (void*)((u8*)fn_80078E10 + 0x21C),
-    (void*)((u8*)fn_80078E10 + 0x29C),
-    (void*)((u8*)fn_80078E10 + 0x38C),
-    (void*)((u8*)fn_80078E10 + 0x3D4),
-    (void*)((u8*)fn_80078E10 + 0x52C),
-    (void*)((u8*)fn_80078E10 + 0x558),
-    (void*)((u8*)fn_80078E10 + 0x5B8),
-    (void*)((u8*)fn_80078E10 + 0x610),
-    (void*)((u8*)fn_80078E10 + 0x64C)
+    (void*)((u8*)TickActorCode28 + 0x50),
+    (void*)((u8*)TickActorCode28 + 0x17C),
+    (void*)((u8*)TickActorCode28 + 0x1B4),
+    (void*)((u8*)TickActorCode28 + 0x21C),
+    (void*)((u8*)TickActorCode28 + 0x29C),
+    (void*)((u8*)TickActorCode28 + 0x38C),
+    (void*)((u8*)TickActorCode28 + 0x3D4),
+    (void*)((u8*)TickActorCode28 + 0x52C),
+    (void*)((u8*)TickActorCode28 + 0x558),
+    (void*)((u8*)TickActorCode28 + 0x5B8),
+    (void*)((u8*)TickActorCode28 + 0x610),
+    (void*)((u8*)TickActorCode28 + 0x64C)
 };
 
 struct {
@@ -600,17 +600,17 @@ struct {
     void* p10;
     void* p11;
 } jumptable_8016CF60 = {
-    (void*)((u8*)fn_8007CD00 + 0x54),
-    (void*)((u8*)fn_8007CD00 + 0x174),
-    (void*)((u8*)fn_8007CD00 + 0x1C8),
-    (void*)((u8*)fn_8007CD00 + 0x200),
-    (void*)((u8*)fn_8007CD00 + 0x324),
-    (void*)((u8*)fn_8007CD00 + 0x3C4),
-    (void*)((u8*)fn_8007CD00 + 0x3D8),
-    (void*)((u8*)fn_8007CD00 + 0x420),
-    (void*)((u8*)fn_8007CD00 + 0x434),
-    (void*)((u8*)fn_8007CD00 + 0x47C),
-    (void*)((u8*)fn_8007CD00 + 0x49C)
+    (void*)((u8*)TickActorCode31 + 0x54),
+    (void*)((u8*)TickActorCode31 + 0x174),
+    (void*)((u8*)TickActorCode31 + 0x1C8),
+    (void*)((u8*)TickActorCode31 + 0x200),
+    (void*)((u8*)TickActorCode31 + 0x324),
+    (void*)((u8*)TickActorCode31 + 0x3C4),
+    (void*)((u8*)TickActorCode31 + 0x3D8),
+    (void*)((u8*)TickActorCode31 + 0x420),
+    (void*)((u8*)TickActorCode31 + 0x434),
+    (void*)((u8*)TickActorCode31 + 0x47C),
+    (void*)((u8*)TickActorCode31 + 0x49C)
 };
 
 u8 gap_05_8016CF8C_data[0x4] = {
@@ -1103,16 +1103,16 @@ struct {
     void* p9;
     void* p10;
 } jumptable_8016E1E0 = {
-    (void*)((u8*)fn_8008CB1C + 0x16C),
-    (void*)((u8*)fn_8008CB1C + 0x2A4),
-    (void*)((u8*)fn_8008CB1C + 0x790),
-    (void*)((u8*)fn_8008CB1C + 0x44C),
-    (void*)((u8*)fn_8008CB1C + 0x460),
-    (void*)((u8*)fn_8008CB1C + 0x790),
-    (void*)((u8*)fn_8008CB1C + 0x644),
-    (void*)((u8*)fn_8008CB1C + 0x790),
-    (void*)((u8*)fn_8008CB1C + 0x658),
-    (void*)((u8*)fn_8008CB1C + 0x690)
+    (void*)((u8*)TickActorCode39 + 0x16C),
+    (void*)((u8*)TickActorCode39 + 0x2A4),
+    (void*)((u8*)TickActorCode39 + 0x790),
+    (void*)((u8*)TickActorCode39 + 0x44C),
+    (void*)((u8*)TickActorCode39 + 0x460),
+    (void*)((u8*)TickActorCode39 + 0x790),
+    (void*)((u8*)TickActorCode39 + 0x644),
+    (void*)((u8*)TickActorCode39 + 0x790),
+    (void*)((u8*)TickActorCode39 + 0x658),
+    (void*)((u8*)TickActorCode39 + 0x690)
 };
 
 /* Same language-0 default-table cluster as g_stockedItemTableJapanese above (see that
@@ -1182,14 +1182,14 @@ struct {
     void* p7;
     void* p8;
 } jumptable_8016E460 = {
-    (void*)((u8*)fn_8008DF74 + 0x44),
-    (void*)((u8*)fn_8008DF74 + 0x50),
-    (void*)((u8*)fn_8008DF74 + 0x138),
-    (void*)((u8*)fn_8008DF74 + 0x284),
-    (void*)((u8*)fn_8008DF74 + 0x2F0),
-    (void*)((u8*)fn_8008DF74 + 0x2FC),
-    (void*)((u8*)fn_8008DF74 + 0x33C),
-    (void*)((u8*)fn_8008DF74 + 0x384)
+    (void*)((u8*)TickActorCode3B + 0x44),
+    (void*)((u8*)TickActorCode3B + 0x50),
+    (void*)((u8*)TickActorCode3B + 0x138),
+    (void*)((u8*)TickActorCode3B + 0x284),
+    (void*)((u8*)TickActorCode3B + 0x2F0),
+    (void*)((u8*)TickActorCode3B + 0x2FC),
+    (void*)((u8*)TickActorCode3B + 0x33C),
+    (void*)((u8*)TickActorCode3B + 0x384)
 };
 
 struct {
@@ -1203,15 +1203,15 @@ struct {
     void* p8;
     void* p9;
 } jumptable_8016E480 = {
-    (void*)((u8*)fn_8008EEF4 + 0x424),
-    (void*)((u8*)fn_8008EEF4 + 0x84),
-    (void*)((u8*)fn_8008EEF4 + 0xC8),
-    (void*)((u8*)fn_8008EEF4 + 0x1A8),
-    (void*)((u8*)fn_8008EEF4 + 0x204),
-    (void*)((u8*)fn_8008EEF4 + 0x2D8),
-    (void*)((u8*)fn_8008EEF4 + 0x310),
-    (void*)((u8*)fn_8008EEF4 + 0x33C),
-    (void*)((u8*)fn_8008EEF4 + 0x424)
+    (void*)((u8*)TickActorCode3A + 0x424),
+    (void*)((u8*)TickActorCode3A + 0x84),
+    (void*)((u8*)TickActorCode3A + 0xC8),
+    (void*)((u8*)TickActorCode3A + 0x1A8),
+    (void*)((u8*)TickActorCode3A + 0x204),
+    (void*)((u8*)TickActorCode3A + 0x2D8),
+    (void*)((u8*)TickActorCode3A + 0x310),
+    (void*)((u8*)TickActorCode3A + 0x33C),
+    (void*)((u8*)TickActorCode3A + 0x424)
 };
 
 u8 gap_05_8016E4A4_data[0x4] = {

@@ -119,9 +119,9 @@
 #include "game/sweep_data/fn_800596A4.h"
 #include "game/sweep_data/fn_800599EC.h"
 #include "game/sweep_data/fn_80059C44.h"
-#include "game/sweep_data/fn_8005FCD8.h"
+#include "game/sweep_data/TickActorCode20.h"
 #include "game/sweep_data/TickGadget.h"
-#include "game/sweep_data/fn_80067A94.h"
+#include "game/sweep_data/TickActorCode22.h"
 #include "game/sweep_data/DrawOffsetQuadWithScroll.h"
 #include "game/sweep_data/fn_8006BD98.h"
 #include "game/sweep_data/fn_8006C144.h"
@@ -137,15 +137,15 @@
 #include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
 #include "game/RunGashaponFrames.h"
-#include "game/sweep_data/fn_80076B50.h"
-#include "game/sweep_data/fn_80078E10.h"
+#include "game/sweep_data/TickActorCode2E.h"
+#include "game/sweep_data/TickActorCode28.h"
 #include "game/sweep_data/fn_800794F0.h"
-#include "game/sweep_data/fn_8007CD00.h"
+#include "game/sweep_data/TickActorCode31.h"
 #include "game/JpTitlePhases.h"
 #include "game/ParticleEffectPresets.h"
-#include "game/sweep_data/fn_8008CB1C.h"
-#include "game/sweep_data/fn_8008DF74.h"
-#include "game/sweep_data/fn_8008EEF4.h"
+#include "game/sweep_data/TickActorCode39.h"
+#include "game/sweep_data/TickActorCode3B.h"
+#include "game/sweep_data/TickActorCode3A.h"
 #include "game/sweep_data/fn_8008FE64.h"
 #include "game/sweep_data/fn_800901FC.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
@@ -814,16 +814,16 @@ struct {
     void* p9;
     void* p10;
 } jumptable_8016B3A8 = {
-    (void*)((u8*)fn_8005FCD8 + 0x114),
-    (void*)((u8*)fn_8005FCD8 + 0x300),
-    (void*)((u8*)fn_8005FCD8 + 0x300),
-    (void*)((u8*)fn_8005FCD8 + 0x300),
-    (void*)((u8*)fn_8005FCD8 + 0x3D4),
-    (void*)((u8*)fn_8005FCD8 + 0x4F8),
-    (void*)((u8*)fn_8005FCD8 + 0x50C),
-    (void*)((u8*)fn_8005FCD8 + 0x544),
-    (void*)((u8*)fn_8005FCD8 + 0x314),
-    (void*)((u8*)fn_8005FCD8 + 0x6AC)
+    (void*)((u8*)TickActorCode20 + 0x114),
+    (void*)((u8*)TickActorCode20 + 0x300),
+    (void*)((u8*)TickActorCode20 + 0x300),
+    (void*)((u8*)TickActorCode20 + 0x300),
+    (void*)((u8*)TickActorCode20 + 0x3D4),
+    (void*)((u8*)TickActorCode20 + 0x4F8),
+    (void*)((u8*)TickActorCode20 + 0x50C),
+    (void*)((u8*)TickActorCode20 + 0x544),
+    (void*)((u8*)TickActorCode20 + 0x314),
+    (void*)((u8*)TickActorCode20 + 0x6AC)
 };
 
 u8 gap_05_8016B3D0_data[0x10] = {

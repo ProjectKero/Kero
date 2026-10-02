@@ -42,9 +42,9 @@
 #include "game/DrawQuad.h"
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"
-#include "game/sweep_data/fn_80041CD4.h"
-#include "game/sweep_data/fn_8004869C.h"
-#include "game/sweep_data/fn_8004DB6C.h"
+#include "game/sweep_data/TickActorCode08.h"
+#include "game/sweep_data/TickActorCode0D.h"
+#include "game/sweep_data/TickActorCode0A.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"
 #include "game/RenderSlotPose.h"
@@ -64,9 +64,9 @@
 
 #pragma force_active on
 
-#include "game/fn_80035650.h"
+#include "game/TickActorCode06.h"
 extern void InitCtxSubtypeAndAllocExtraData(void);
-#include "game/fn_8004ADBC.h"
+#include "game/TickActorCode0C.h"
 #include "game/DispatchChampionBallMarker.h"
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];
@@ -199,13 +199,13 @@ extern u8 lbl_8029CF70[];
  * 0x80168768-0x801687D8. Preamble duplicated from that file. */
 
 void *jumptable_801687D8[7] = {
-    (void*)((u8*)fn_8004869C + 0x78),
-    (void*)((u8*)fn_8004869C + 0x90),
-    (void*)((u8*)fn_8004869C + 0xb4),
-    (void*)((u8*)fn_8004869C + 0xd0),
-    (void*)((u8*)fn_8004869C + 0x358),
-    (void*)((u8*)fn_8004869C + 0xec),
-    (void*)((u8*)fn_8004869C + 0x104),
+    (void*)((u8*)TickActorCode0D + 0x78),
+    (void*)((u8*)TickActorCode0D + 0x90),
+    (void*)((u8*)TickActorCode0D + 0xb4),
+    (void*)((u8*)TickActorCode0D + 0xd0),
+    (void*)((u8*)TickActorCode0D + 0x358),
+    (void*)((u8*)TickActorCode0D + 0xec),
+    (void*)((u8*)TickActorCode0D + 0x104),
 };
 
 u32 gap_05_801687F4_data[3] = {
@@ -219,24 +219,24 @@ u32 lbl_80168800[16] = {
 };
 
 void *jumptable_80168840[18] = {
-    (void*)((u8*)fn_8004ADBC + 0x58),
-    (void*)((u8*)fn_8004ADBC + 0xd8),
-    (void*)((u8*)fn_8004ADBC + 0x180),
-    (void*)((u8*)fn_8004ADBC + 0x1cc),
-    (void*)((u8*)fn_8004ADBC + 0x2d0),
-    (void*)((u8*)fn_8004ADBC + 0x3c8),
-    (void*)((u8*)fn_8004ADBC + 0x468),
-    (void*)((u8*)fn_8004ADBC + 0xa88),
-    (void*)((u8*)fn_8004ADBC + 0xa88),
-    (void*)((u8*)fn_8004ADBC + 0x59c),
-    (void*)((u8*)fn_8004ADBC + 0x6c0),
-    (void*)((u8*)fn_8004ADBC + 0x744),
-    (void*)((u8*)fn_8004ADBC + 0x7ac),
-    (void*)((u8*)fn_8004ADBC + 0x7b8),
-    (void*)((u8*)fn_8004ADBC + 0x858),
-    (void*)((u8*)fn_8004ADBC + 0x8ec),
-    (void*)((u8*)fn_8004ADBC + 0x9ec),
-    (void*)((u8*)fn_8004ADBC + 0x174),
+    (void*)((u8*)TickActorCode0C + 0x58),
+    (void*)((u8*)TickActorCode0C + 0xd8),
+    (void*)((u8*)TickActorCode0C + 0x180),
+    (void*)((u8*)TickActorCode0C + 0x1cc),
+    (void*)((u8*)TickActorCode0C + 0x2d0),
+    (void*)((u8*)TickActorCode0C + 0x3c8),
+    (void*)((u8*)TickActorCode0C + 0x468),
+    (void*)((u8*)TickActorCode0C + 0xa88),
+    (void*)((u8*)TickActorCode0C + 0xa88),
+    (void*)((u8*)TickActorCode0C + 0x59c),
+    (void*)((u8*)TickActorCode0C + 0x6c0),
+    (void*)((u8*)TickActorCode0C + 0x744),
+    (void*)((u8*)TickActorCode0C + 0x7ac),
+    (void*)((u8*)TickActorCode0C + 0x7b8),
+    (void*)((u8*)TickActorCode0C + 0x858),
+    (void*)((u8*)TickActorCode0C + 0x8ec),
+    (void*)((u8*)TickActorCode0C + 0x9ec),
+    (void*)((u8*)TickActorCode0C + 0x174),
 };
 
 u32 lbl_80168888[7] = {
@@ -274,16 +274,16 @@ u32 lbl_80168958[4] = {
 };
 
 void *jumptable_80168968[10] = {
-    (void*)((u8*)fn_8004DB6C + 0x4c),
-    (void*)((u8*)fn_8004DB6C + 0x168),
-    (void*)((u8*)fn_8004DB6C + 0x29c),
-    (void*)((u8*)fn_8004DB6C + 0x2d0),
-    (void*)((u8*)fn_8004DB6C + 0x318),
-    (void*)((u8*)fn_8004DB6C + 0x380),
-    (void*)((u8*)fn_8004DB6C + 0x3b8),
-    (void*)((u8*)fn_8004DB6C + 0x408),
-    (void*)((u8*)fn_8004DB6C + 0x44c),
-    (void*)((u8*)fn_8004DB6C + 0x514),
+    (void*)((u8*)TickActorCode0A + 0x4c),
+    (void*)((u8*)TickActorCode0A + 0x168),
+    (void*)((u8*)TickActorCode0A + 0x29c),
+    (void*)((u8*)TickActorCode0A + 0x2d0),
+    (void*)((u8*)TickActorCode0A + 0x318),
+    (void*)((u8*)TickActorCode0A + 0x380),
+    (void*)((u8*)TickActorCode0A + 0x3b8),
+    (void*)((u8*)TickActorCode0A + 0x408),
+    (void*)((u8*)TickActorCode0A + 0x44c),
+    (void*)((u8*)TickActorCode0A + 0x514),
 };
 
 PlayerKindPreset lbl_80168990[15] = {
