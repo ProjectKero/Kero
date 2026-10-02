@@ -12,7 +12,7 @@
 #include "game/ResultsScreenContext.h"
 
 
-extern u8 g_characterModelParts[0x4C]; /* see game/sweep_data/sweep_data_8016A5F8.c's own comment - only the
+extern u8 g_characterModelParts[0x3C]; /* see game/sweep_data/sweep_data_8016A5F8.c's own comment - only the
                                  * first 0x3C bytes (20 rows of 3 signed part-id bytes, -1/0xFF
                                  * terminated) are used by this function */
 extern u32 lbl_8016998C[6]; /* see game/sweep_data/sweep_data_801696EC.c - really a 24-byte table,

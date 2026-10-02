@@ -22,7 +22,7 @@
 #include "game/DrawChampionSceneFrame.h"
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/sweep/IsScaleRecordActive.h"
-#include "game/fn_8006F0D4.h"
+#include "game/DrawResultsScreen.h"
 #include "game/TypewriterText.h"
 #include "game/GameState.h"
 #include "doom/z_zone.h"
@@ -116,7 +116,7 @@ extern const f32 lbl_8029E000, lbl_8029E01C, lbl_8029E008; /* InitFadeState's ow
  * After the tick loop: resets/re-applies the shared text-window and
  * render-state machinery (`ResetRenderState`/`DrawChampionSceneFrame`/
  * `SetTextRenderState`), a further pair of per-context/per-sound-
- * source ticks (`fn_8006F0D4`/`DrawTypewriterText`), 2 more generic UI ticks
+ * source ticks (`DrawResultsScreen`/`DrawTypewriterText`), 2 more generic UI ticks
  * (`DrawActiveWidgetRecords`/`DrawActivePadTriggerPopupRecords`), and one-shot "finished" callbacks for the
  * 2 shared fade structs (`DrawScreenFadeOverlay`/`DrawFadeState`) before restoring render
  * state and finishing the frame copy - the SAME closing sequence shape
@@ -199,7 +199,7 @@ void UpdateResultsState(s32 elapsedFrames) {
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
     SetTextRenderState();
-    fn_8006F0D4(ctx);
+    DrawResultsScreen(ctx);
     DrawTypewriterText(ctx->messageText);
     DrawActiveWidgetRecords();
     DrawActivePadTriggerPopupRecords();

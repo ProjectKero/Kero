@@ -1183,6 +1183,9 @@ game/StoreFontAtlasFieldGlobal.c:
 game/DrawResultsPromptPopup.c:
 	.text       start:0x8006EF64 end:0x8006F0D4
 
+game/DrawResultsScreen.c:
+	.text       start:0x8006F0D4 end:0x8006F550
+
 game/fn_8006F5A4.c:
 	.text       start:0x8006F550 end:0x8006F650
 

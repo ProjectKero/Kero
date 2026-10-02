@@ -790,21 +790,24 @@ struct {
  * u16 at offset 24, f32 at offsets 36/48/68/72 - a plausible "heap alloc +
  * inflate + init" parameter block, but the full record shape isn't
  * confirmed. Left opaque. */
-u8 g_characterModelParts[0x4C] = {
+u8 g_characterModelParts[0x3C] = {
     0x00,0xFF,0xFF,0x01,0xFF,0xFF,0x02,0xFF,0xFF,0x03,0xFF,0xFF,0x04,0xFF,0xFF,0x05,
     0xFF,0xFF,0x06,0xFF,0xFF,0x07,0xFF,0xFF,0x08,0xFF,0xFF,0x09,0xFF,0xFF,0x0A,0x14,
     0x15,0x0B,0xFF,0xFF,0x0C,0xFF,0xFF,0x0D,0x16,0xFF,0x0E,0x16,0xFF,0x0F,0xFF,0xFF,
-    0x10,0xFF,0xFF,0x11,0xFF,0xFF,0x12,0xFF,0xFF,0x13,0xFF,0xFF,0x00,0x25,0x00,0x4A,
-    0x00,0x85,0x00,0x6A,0x00,0x00,0x30,0x00,0x30,0x00,0x40,0x00,
+    0x10,0xFF,0xFF,0x11,0xFF,0xFF,0x12,0xFF,0xFF,0x13,0xFF,0xFF,
 };
 
-/* TexturedRect[0x13]: REAL, independently confirmed via already-decompiled
+/* The award picture's rectangle on the results screen (drawn from the second
+ * texture, texCache[1]). */
+TexturedRect g_resultsAwardRect = { 37, 74, 133, 106, 0, 12288, 12288, 16384 };
+
+/* TexturedRect[0x10]: REAL, independently confirmed via already-decompiled
  * project source - game/fn_8006F5A4.c declares
  * `extern u8 g_resultsRects[0x130];` and passes `g_resultsRects + 0x50` (entry
  * 5) directly to DrawQuad; disasm at 0x8006EFF4-0x8006F008 additionally
  * confirms entries 3 and 4 (offsets 0x30/0x40) feed DrawQuadOffsetY.
  */
-TexturedRect g_resultsRects[0x13] = {
+TexturedRect g_resultsRects[0x10] = {
     { 70, 40, 570, 80, 0, 9557, 16000, 11264 },
     { 409, 382, 601, 438, 4096, 11264, 10240, 13653 },
     { 494, 401, 510, 421, 10240, 11264, 10752, 12117 },
@@ -821,7 +824,14 @@ TexturedRect g_resultsRects[0x13] = {
     { 149, 403, 181, 443, 0, 0, 1024, 1706 },
     { 339, 403, 371, 443, 0, 0, 1024, 1706 },
     { 505, 403, 537, 443, 0, 0, 1024, 1706 },
-    { 0, 1706, 5376, 4778, 5376, 1706, 12288, 4778 },
-    { 12288, 1706, 16128, 4778, 0, 4778, 4800, 7850 },
-    { 4800, 4778, 9152, 7850, 9152, 4778, 13504, 7850 },
+};
+
+/* The rectangles of the award icons (indexed by the scale record type minus 0xF), as texture coordinates. */
+FloatUvUvCorners g_resultsAwardUvs[6] = {
+    { 0, 1706, 5376, 4778 },
+    { 5376, 1706, 12288, 4778 },
+    { 12288, 1706, 16128, 4778 },
+    { 0, 4778, 4800, 7850 },
+    { 4800, 4778, 9152, 7850 },
+    { 9152, 4778, 13504, 7850 },
 };

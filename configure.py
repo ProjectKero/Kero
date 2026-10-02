@@ -1357,6 +1357,7 @@ config.libs = [
             Object(Matching, "game/fn_8006E37C.c"),
             Object(Matching, "game/fn_8006E3AC.c"),
             Object(Matching, "game/StoreFontAtlasFieldGlobal.c"),
+            Object(NonMatching, "game/DrawResultsScreen.c"),
             Object(Matching, "game/fn_8006F5A4.c"),
             Object(Matching, "game/fn_8006F650.c"),
             Object(Matching, "game/fn_8006F690.c", extra_cflags=["-use_lmw_stmw on"]),
