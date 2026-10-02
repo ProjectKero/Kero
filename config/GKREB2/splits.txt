@@ -513,38 +513,9 @@ game/UpdateTransitionMotion.c:
 game/AdvanceMotionProgress.c:
 	.text       start:0x8003254C end:0x8003268C
 
-game/FadeMotion.c:
-	.text       start:0x8003268C end:0x80032AA4
-
-game/SetActorFlag0x20000000AndClearExtraDataByte0x12.c:
-	.text       start:0x80032AA4 end:0x80032AC0
-
-game/fn_80032AC0.c:
-	.text       start:0x80032AC0 end:0x80032B20
-
-game/SetActorExtraDataAngle0x14FromDegrees.c:
-	.text       start:0x80032B20 end:0x80032B50
-
-game/AppendTextureKeyframe.c:
-	.text       start:0x80032B50 end:0x80032C34
-
-game/sweep/sweep_80032C34.c:
-	.text       start:0x80032C34 end:0x80032C58
-
-game/fn_80032C58.c:
-	.text       start:0x80032C58 end:0x80032CA0
-
-game/StepTextureKeyframeMotion.c:
-	.text       start:0x80032CA0 end:0x80032D40
-
-game/fn_80032D40.c:
-	.text       start:0x80032D40 end:0x80032D94
-
-game/ResetActorSubStateAt0x10.c:
-	.text       start:0x80032D94 end:0x80032DE4
-
-game/fn_80032DE4.c:
-	.text       start:0x80032DE4 end:0x80032EF8
+game/MotionNodeOps.c:
+	.text       start:0x8003268C end:0x80032EF8
+	.sdata2     start:0x8029D060 end:0x8029D088
 
 game/fn_80032EF8.c:
 	.text       start:0x80032EF8 end:0x80033378
