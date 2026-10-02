@@ -1332,23 +1332,8 @@ game/SpawnCharacterActor.c:
 game/ResultsStateCluster.c:
 	.text       start:0x800710A4 end:0x80071B94
 
-game/UpdateGashaponState.c:
-	.text       start:0x80071B94 end:0x80071E98
-
-game/RunGashaponFrames.c:
-	.text       start:0x80071E98 end:0x80072690
-
-game/DrawGashaponPanelAndCoins.c:
-	.text       start:0x80072690 end:0x80072974
-
-game/DrawGashaponPrizePopup.c:
-	.text       start:0x80072974 end:0x80072D08
-
-game/ExitGashaponState.c:
-	.text       start:0x80072D08 end:0x80072D7C
-
-game/InitGashaponState.c:
-	.text       start:0x80072D7C end:0x80073070
+game/Gashapon.c:
+	.text       start:0x80071B94 end:0x80073070
 
 game/fn_80073AFC.c:
 	.text       start:0x80073AFC end:0x80073D8C
