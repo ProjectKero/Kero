@@ -209,8 +209,6 @@ extern void UpdateChampionAimPhase(void);
 extern void SetupLevelStateTurn(void);
 extern void DrawChampionOverlay(void);
 extern void FireActorMovementEvent(void);
-extern void fn_80022848(void);
-extern void fn_80022850(void);
 extern void TeardownChampionTexBindingCache(void);
 
 /* Real localized-asset-filename language-suffix table (found via this

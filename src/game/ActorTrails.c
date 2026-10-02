@@ -36,13 +36,13 @@ typedef void (*ActorTypeCallback)(void *scene, void *node);
  * other dispatch tables (e.g. game/GameStates.c's own) call through a
  * wider pointer type than some slots' own real bodies read. */
 extern s32 CheckObjectTrigger(void *owner, void *trigger);
-extern s32 fn_80022848(void);
-extern s32 fn_80022850(void);
+extern s32 TreeStateCallbackNoop2(void);
+extern s32 TreeStateCallbackNoop1(void);
 
 ActorTypeCallback lbl_801665A8[13] = {
     NULL,
-    (ActorTypeCallback) fn_80022850,
-    (ActorTypeCallback) fn_80022848,
+    (ActorTypeCallback) TreeStateCallbackNoop1,
+    (ActorTypeCallback) TreeStateCallbackNoop2,
     (ActorTypeCallback) UpdateRenderSlotNode,
     (ActorTypeCallback) TickActorTrailPools,
     (ActorTypeCallback) StepActorTrailTasks,
@@ -164,26 +164,15 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
     } while (node != NULL);
 }
 
-/* INVESTIGATED, not graduated (2026-09 sweep-depth pass): both trivial
- * `return 0` stubs with zero real bl callers. Located (via a raw .data
- * word scan) at .data:0x801665AC (fn_80022850) and 0x801665B0
- * (fn_80022848, note the reversed order vs. the functions' own address
- * order) - part of a run of small NULL-separated function-pointer
- * groups in 0x80166590-0x801665F0, all targeting addresses in the
- * 0x80022xxx region this project's g_frontEndPhaseHandlers/g_gameStates/
- * LogoState/FrontEnd machinery already occupies (see
- * game/FrontEndPhases.c's own top comment), but NOT the same table as
- * g_frontEndPhaseHandlers itself (that one starts later, at
- * .data:0x80166658) - a separate, smaller, not-yet-identified table in
- * the same neighborhood. Not graduated since neither the table's real
- * purpose nor these entries' sibling functions (0x80022630/0x8002258C/
- * 0x80022554/0x8002254C/0x800226C4/0x80022B8C/0x8002299C/0x80022934,
- * all still undecompiled) give an independently-confirmed name.
+/**
+ * Slots 2 and 1 of the treeState callback table above (note the
+ * reversed order versus the functions' own address order): those two
+ * tree states have nothing to do, so both callbacks just return 0.
  *
  * @note Address: 0x80022848
  * @note Size: 0x8
  */
-s32 fn_80022848(void) {
+s32 TreeStateCallbackNoop2(void) {
     return 0;
 }
 
@@ -192,7 +181,7 @@ s32 fn_80022848(void) {
  * @note Size: 0x8
  * @note Match: 100% (fuzzy)
  */
-s32 fn_80022850(void) {
+s32 TreeStateCallbackNoop1(void) {
     return 0;
 }
 
