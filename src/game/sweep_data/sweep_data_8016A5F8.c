@@ -119,7 +119,7 @@
 #include "game/TickActorCode1CParts.h"
 #include "game/sweep_data/TickActorCode20.h"
 #include "game/sweep_data/TickGadget.h"
-#include "game/sweep_data/TickActorCode22.h"
+#include "game/TickActorCode22.h"
 #include "game/sweep_data/DrawOffsetQuadWithScroll.h"
 #include "game/DrawWindowFrame.h"
 #include "game/sweep_data/fn_8006C4F0.h"

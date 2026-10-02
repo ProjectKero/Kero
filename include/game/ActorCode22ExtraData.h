@@ -11,10 +11,11 @@ typedef struct ActorCode22ExtraData {
     u8 pad00[0x1C];
     Actor *held;        /* 0x1C: the actor the ring is carrying, or NULL */
     f32 timer;          /* 0x20: seconds in the current state */
-    u8 pad24[4];
+    f32 delay;          /* 0x24: seconds the idle ring has run, until the top actor is let go of */
     f32 angle;          /* 0x28: how far the ring is turned, handed to TurnOrbitRing */
     f32 baseAngle;      /* 0x2C: the ring angle the held actor was taken at */
-    u8 pad30[0x34 - 0x30];
+    f32 unk30;          /* 0x30: cleared when the ring is reset */
+
     Actor *center;      /* 0x34: the actor the extra data belongs to; the ring orbits it */
     Actor *hub;         /* 0x38: sits above the centre */
     Actor *spare;       /* 0x3C: optional, sits a little higher than the hub */

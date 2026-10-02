@@ -1007,7 +1007,7 @@ game/BillboardNumberActor.c:
 	.sdata2     start:0x8029DC38 end:0x8029DC68
 
 game/sweep_data/sweep_data_8016B678.c:
-	.data       start:0x8016B678 end:0x8016C608
+	.data       start:0x8016B678 end:0x8016BC20
 
 game/ActorCode21.c:
 	.text       start:0x800628AC end:0x80063330
@@ -1062,6 +1062,13 @@ game/fn_80067514.c:
 
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
+
+game/TickActorCode22.c:
+	.text       start:0x80067A94 end:0x80067FB8
+	.data       start:0x8016BC20 end:0x8016BC58
+
+game/sweep_data/sweep_data_8016BC58.c:
+	.data       start:0x8016BC58 end:0x8016C608
 
 game/StepOrbitRingSpinDown.c:
 	.text       start:0x80067FB8 end:0x800682EC

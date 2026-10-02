@@ -3,6 +3,7 @@
 #include "game/game.h"
 #include "game/SetActorExtraDataByteAsTevColor0.h"
 #include "game/SetActorStateAndForward.h"
+#include "game/StartHitReaction.h"
 #include "game/StartActorEvent.h"
 #include "game/Actor.h"
 #include "game/SharedConstants.h"

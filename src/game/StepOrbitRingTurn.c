@@ -11,6 +11,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/MtxRowConcat.h"
 #include "game/OrbitRing.h"
+#include "game/PlainMtx44.h"
 #include "game/PsVec.h"
 #include "game/RotateVectors.h"
 #include "game/Scene.h"
@@ -19,11 +20,6 @@
 #include "game/TransformPoint.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
-
-/* A matrix on the stack without the 16-byte alignment. */
-typedef struct PlainMtx44 {
-    Mtx44 m;
-} PlainMtx44;
 
 extern f32 lbl_8016BC20[5]; /* real .data object, size 0x14 */
 extern const f32 lbl_8029DDFC;
