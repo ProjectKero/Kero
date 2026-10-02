@@ -22,7 +22,7 @@
 #include "game/ShapeRecord.h"
 #include "game/TrailDecalPrimitiveHook.h"
 #include "game/fn_80032C58.h"
-#include "game/sweep/fn_80032C34.h"
+#include "game/AddTextureKeyframe.h"
 #include "game/InitAimCurve.h"
 
 extern MotionTrailBuffer g_motionTrailBuffer;
@@ -104,7 +104,7 @@ Actor *InitAimCurve(Actor *curve, Actor *landing) {
     targetDecal = AllocActorWithBytes(curve, 0x11, 0);
     ((ActorType8DecalData *) rainbow->extraData)->next = targetDecal;
     aim->targetDecal = targetDecal;
-    fn_80032C34(targetDecal);
+    AddTextureKeyframe(targetDecal);
     for (i = 0; i < g_motionTrailBuffer.entryCount2; i++) {
         g_motionTrailBuffer.trackedKinds[i] = AppendTextureKeyframe(targetDecal, g_motionTrailBuffer.entryKinds2[i], g_motionTrailBuffer.entryTimes2[i], 4);
     }

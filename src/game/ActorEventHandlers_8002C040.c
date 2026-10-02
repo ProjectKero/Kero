@@ -175,9 +175,9 @@ typedef struct {
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
 #include "game/OrbitRing.h"
-#include "game/fn_800748C0.h"
-#include "game/fn_800748F0.h"
-#include "game/fn_80074920.h"
+#include "game/AppendSquaredValueToRecord.h"
+#include "game/AppendSquaredValueToSecondList.h"
+#include "game/AppendSquaredValueToFirstList.h"
 #include "game/SetSharedBlobFieldTriple.h"
 #include "game/SetCornerShotCorner.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
@@ -2354,7 +2354,7 @@ typedef struct {
  */
 void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800748C0(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    AppendSquaredValueToRecord(stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -2363,7 +2363,7 @@ void OpForwardSpawnParams8(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Switches on stack[-3]: case 0 forwards stack[-2] and stack[-1]-as-float
- * to fn_80074920; case 1 forwards the same pair to fn_800748F0; any
+ * to AppendSquaredValueToFirstList; case 1 forwards the same pair to AppendSquaredValueToSecondList; any
  * other value is a no-op. No result stored.
  */
 void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
@@ -2371,10 +2371,10 @@ void OpForwardTwoValuesSwitch1(ActorEventRecord *record, void *stack) {
 
     switch (argStack[-3]) {
     case 0:
-        fn_80074920(argStack[-2], *(f32 *) &argStack[-1]);
+        AppendSquaredValueToFirstList(argStack[-2], *(f32 *) &argStack[-1]);
         break;
     case 1:
-        fn_800748F0(argStack[-2], *(f32 *) &argStack[-1]);
+        AppendSquaredValueToSecondList(argStack[-2], *(f32 *) &argStack[-1]);
         break;
     }
 }

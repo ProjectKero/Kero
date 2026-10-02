@@ -26,7 +26,7 @@
 #include "game/TickActorCode29.h"
 #include "game/UpdateProximityGadgetState.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 #include "game/fn_80073AFC.h"
 
 extern const f32 lbl_8029E0E0;
@@ -166,7 +166,7 @@ void TickActorCode29(ActorTick *tick, Actor *actor) {
 
             SubVec(&between, &extra->player->pos, &collider->pos);
             if (ComputeDistance3D(&between.x) < lbl_8029E0F0 + reach) {
-                fn_80062350(collider, extra->player, &collider->pos);
+                HitComboTarget(collider, extra->player, &collider->pos);
             }
         }
     }

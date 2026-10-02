@@ -5,7 +5,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-/* A hit handler (target, mover, moverPos): fn_80062350 runs on `target` when it is lower than `mover`. */
+/* A hit handler (target, mover, moverPos): HitComboTarget runs on `target` when it is lower than `mover`. */
 s32 CompareAndTriggerHeight(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

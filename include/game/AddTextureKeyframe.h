@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void fn_80032C34(Actor *arg0);
+void AddTextureKeyframe(Actor *arg0);
 
 #endif

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80074920(s32 a, f32 b);
+void AppendSquaredValueToFirstList(s32 a, f32 b);
 
 #endif

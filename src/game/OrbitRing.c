@@ -31,7 +31,7 @@
 #include "game/RotateVectors.h"
 #include "game/StartHitReaction.h"
 #include "game/TransformPoint.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 #include "game/ActorStateContext.h"
 #include "game/ResetWalkerForLaunch.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -42,7 +42,7 @@
 #include "game/InitActorExtraDataForCode1F.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/sweep/fn_80032C34.h"
+#include "game/AddTextureKeyframe.h"
 
 /* How far apart a and b are on the ground, squared. */
 static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
@@ -178,7 +178,7 @@ f32 lbl_8016BC20[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3.5f};
  * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
  * it hits the six sparks against the level player when the player is above
  * the hub and not in the state flagged 0x80: a spark within its own radius of
- * the player runs fn_80062350. Then it runs the ring's state (`unkDA`):
+ * the player runs HitComboTarget. Then it runs the ring's state (`unkDA`):
  * 0 idles, turning the ring and, after lbl_8029DE18 seconds, letting the top
  * actor be touched; 2, 3 and 5 are the StepOrbitRing states for turning up,
  * spinning and slowing; 4 waits; 6 ends the catch and puts the actor away;
@@ -186,7 +186,7 @@ f32 lbl_8016BC20[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3.5f};
  * carrying the held actor and runs events 5 at the end; 1 resets the ring.
  *
  * NonMatching: retail loads the top actor through the unadvanced extra data
- * pointer, and passes the player and its position to fn_80062350, which reads
+ * pointer, and passes the player and its position to HitComboTarget, which reads
  * only the spark.
  */
 void TickActorCode22(ActorTick *tick, Actor *actor) {
@@ -201,7 +201,7 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
             for (i = 0; i < 6; i++) {
                 if (SquareDistVec(&walk->spark[0]->pos, &player->pos) < reachSquared) {
-                    fn_80062350(walk->spark[0], player, &player->pos);
+                    HitComboTarget(walk->spark[0], player, &player->pos);
                 }
                 walk = (ActorCode22ExtraData *) ((u8 *) walk + 4);
             }
@@ -734,7 +734,7 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
     extra->unkDA = 1;
     if (shapeSource != NULL) {
         extra->shadow = AllocActorWithBytes(actor, 0x11, 2);
-        fn_80032C34(extra->shadow);
+        AddTextureKeyframe(extra->shadow);
         AppendTextureKeyframe(extra->shadow, actor->param2, lbl_8029DE18, 1);
         AppendTextureKeyframe(extra->shadow, shapeSource->param2, lbl_8029DE58, 0);
         *(u16 *) ((u8 *) extra->shadow->extraData + 0x2E) = 1;

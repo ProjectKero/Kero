@@ -37,7 +37,7 @@
 #include "game/fn_80062300.h"
 
 
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 #include "game/StartActorEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Mtx44Identity.h"
@@ -672,7 +672,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
  * SetTexCoordGenValue(0, 0x1e). Always returns 1. Was previously
  * unclaimed; no real caller found via static analysis. New dedicated
  * file - NOT address-contiguous with game/UpdateRotatingTexMatrix.c despite being
- * nearby: a real, still-unclaimed function (fn_80062350, size 0x110)
+ * nearby: a real, still-unclaimed function (HitComboTarget, size 0x110)
  * occupies the gap between them.
  */
 s32 fn_80062300(void) {
@@ -711,7 +711,7 @@ s32 fn_80062300(void) {
  * struct/field names past the confirmed Actor/Scene fields
  * unconfirmed - kept as raw offsets.
  */
-s32 fn_80062350(Actor *target, Actor *mover, Vec *moverPos) {
+s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *sub = (u8 *) target->extraData;
     Actor *actor = target;
 

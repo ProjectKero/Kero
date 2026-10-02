@@ -7,7 +7,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/FlagParentGroup.h"
 #include "game/CreateActorRingShapeRecord.h"
-#include "game/fn_80086648.h"
+#include "game/ResetPickedActorsSettled.h"
 #include "game/RingShapeIndices.h"
 
 /* Real named pooled-constant globals (not bare literals) - see
@@ -46,7 +46,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * instructions retail's own compiled bytes never have and regress that
  * caller's own verified match.
  *
- * Installs fn_80086648 (game/ResetLevelExitGlobalsGroupA.c's own sibling,
+ * Installs ResetPickedActorsSettled (game/ResetLevelExitGlobalsGroupA.c's own sibling,
  * which resets g_pickedActorsSettled and returns 1) as `actor`'s own `+0x78` callback,
  * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE)`. Re-fetches the actor's `+0x74`
  * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
@@ -94,7 +94,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     void *extra;
     ShapeRecord *shape = table->entries[shapeIdx].shape;
 
-    *(void **) ((u8 *) actor + 0x78) = (void *) fn_80086648;
+    *(void **) ((u8 *) actor + 0x78) = (void *) ResetPickedActorsSettled;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE);
 
     extra = *(void **) ((u8 *) actor + 0x74);

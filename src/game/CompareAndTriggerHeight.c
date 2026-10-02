@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 #include "game/CompareAndTriggerHeight.h"
 
 
@@ -10,11 +10,11 @@
  * @note Match: 100.00% (fuzzy)
  *
  * A hit handler: if the target's height (pos.y) is below the mover's, runs
- * fn_80062350 with all three arguments and returns TRUE, else returns FALSE.
+ * HitComboTarget with all three arguments and returns TRUE, else returns FALSE.
  */
 s32 CompareAndTriggerHeight(Actor *target, Actor *mover, Vec *moverPos) {
     if (target->pos.y < mover->pos.y) {
-        fn_80062350(target, mover, moverPos);
+        HitComboTarget(target, mover, moverPos);
         return 1;
     }
     return 0;

@@ -24,7 +24,7 @@
 #include "game/TickActorCode3B.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 
 /* Whether `actor` is a live actor in one of the airborne poses 9 to 0x15. */
 static inline s32 IsInAirbornePose(Actor *actor) {
@@ -56,7 +56,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
  * held actor is launched along `aim` by StartWalkerLaunch with a speed and
  * angle worked out from the aim, its part launch angle is set from the
  * pitch, event 7 runs and the cannon goes to state 5. Each part that is level
- * with the held actor and has a zero counter byte hits it (fn_80062350).
+ * with the held actor and has a zero counter byte hits it (HitComboTarget).
  * Returns 0.
  *
  * NonMatching: first cut.
@@ -120,7 +120,7 @@ static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData 
         Actor *part = ctx->parts[i];
 
         if (part->pos.y + part->vecA.y <= held->pos.y && IsActorCounterByte0x1EZero(part)) {
-            fn_80062350(part, held, &held->pos);
+            HitComboTarget(part, held, &held->pos);
         }
     }
     return 0;

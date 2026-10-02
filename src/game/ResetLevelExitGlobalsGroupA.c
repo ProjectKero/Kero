@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/CandidateActors.h"
 #include "game/ResetLevelExitGlobalsGroupA.h"
-#include "game/fn_80086648.h"
+#include "game/ResetPickedActorsSettled.h"
 #include "game/RingShapeIndices.h"
 
 /**
@@ -33,7 +33,7 @@ void ResetPickedActorGlobals(void) {
  * Retail-contiguous sibling of ResetPickedActorGlobals above: resets just
  * g_pickedActorsSettled (one of the 6 globals above) to 0 and returns 1.
  */
-s32 fn_80086648(void) {
+s32 ResetPickedActorsSettled(void) {
     g_pickedActorsSettled = 0;
     return 1;
 }

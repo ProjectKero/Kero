@@ -49,7 +49,7 @@
 #include "game/TickTimedSequence.h"
 #include "game/TickActorCode41.h"
 #include "game/sweep_data/DispatchActorTick.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 #include "game/CompareAndTriggerHeight.h"
 #include "game/HitActorCode07.h"
 #include "game/ResetActorCounterByte0x1D.h"
@@ -82,7 +82,7 @@
  * Dispatches on `target->subtype` through a 67-slot jump table (most
  * slots return 0) and tail-calls the mapped handler with the same three
  * arguments, which pass through in r3-r5 without being touched. Two case
- * groups share a handler: 0x1F/0x42 call fn_80062350 and 0x28/0x2C call
+ * groups share a handler: 0x1F/0x42 call HitComboTarget and 0x28/0x2C call
  * HitSwitch.
  *
  * Case bodies are declared in the order of their code addresses in
@@ -116,7 +116,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return ResetActorCounterByte0x1EToOne_2(target, mover, moverPos);
     case ACTOR_CODE_1F:
     case ACTOR_CODE_42:
-        return fn_80062350(target, mover, moverPos);
+        return HitComboTarget(target, mover, moverPos);
     case ACTOR_CODE_24:
         return HitActorCode24(target, mover, moverPos);
     case ACTOR_CODE_25:

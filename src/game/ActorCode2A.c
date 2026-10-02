@@ -12,7 +12,7 @@
 #include "game/StartActorEvent.h"
 #include "game/TickActorCode2A.h"
 #include "game/fn_800128F8.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 
 extern ActorCode2ABoxes lbl_80263DC8[];
 extern ActorCode2ARings lbl_80263DEC[];
@@ -68,7 +68,7 @@ void TickActorCode2A(ActorTick *tick, Actor *actor) {
         *(f32 *) (caughtExtra + 0xB0) = 0.0f;
         *(f32 *) (caughtExtra + 0xAC) = 0.0f;
         if (extra->flags & 2) {
-            fn_80062350(lbl_8029C0EC, extra->caught, &extra->caught->pos);
+            HitComboTarget(lbl_8029C0EC, extra->caught, &extra->caught->pos);
         }
         fn_800128F8(caught, caughtExtra);
         extra->caught = NULL;

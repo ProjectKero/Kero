@@ -1,10 +1,10 @@
 #include <dolphin/types.h>
-#include "game/fn_800748C0.h"
-#include "game/fn_800748F0.h"
-#include "game/fn_80074920.h"
+#include "game/AppendSquaredValueToRecord.h"
+#include "game/AppendSquaredValueToSecondList.h"
+#include "game/AppendSquaredValueToFirstList.h"
 
-extern u8 lbl_80263DC8[0x24]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DC8[0x24]` - a single record (counter + 2 parallel f32[4] arrays) for fn_800748C0 below. */
-extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DEC[0x2C]` - address-contiguous right after lbl_80263DC8, but a SEPARATE, independently-declared symbol (dtk's own boundary detection draws the line here) - holds 2 independent counter+f32[4] mini-structures, one each for fn_80074920/fn_800748F0 below. game/ActorEventHandlerCluster_8002DC24.c's own OpForwardTwoValuesSwitch1 picks between those 2 functions (passing the SAME 2 arguments to whichever one) based on a caller-side mode switch - confirming they're alternate categories of the same "append b^2" operation, not 2 fields of one shared struct. */
+extern u8 lbl_80263DC8[0x24]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DC8[0x24]` - a single record (counter + 2 parallel f32[4] arrays) for AppendSquaredValueToRecord below. */
+extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.c's own `u8 lbl_80263DEC[0x2C]` - address-contiguous right after lbl_80263DC8, but a SEPARATE, independently-declared symbol (dtk's own boundary detection draws the line here) - holds 2 independent counter+f32[4] mini-structures, one each for AppendSquaredValueToFirstList/AppendSquaredValueToSecondList below. game/ActorEventHandlerCluster_8002DC24.c's own OpForwardTwoValuesSwitch1 picks between those 2 functions (passing the SAME 2 arguments to whichever one) based on a caller-side mode switch - confirming they're alternate categories of the same "append b^2" operation, not 2 fields of one shared struct. */
 
 /**
  * @note Address: 0x800748C0
@@ -25,7 +25,7 @@ extern u8 lbl_80263DEC[0x2C]; /* real backing storage: game/DolphinRuntimeState.
  * registers); writing the slot as `b * 4 + record` got rid of the other
  * differences.
  */
-void fn_800748C0(s32 a, s32 b, f32 c, f32 d) {
+void AppendSquaredValueToRecord(s32 a, s32 b, f32 c, f32 d) {
     u8 *record = lbl_80263DC8 + a * 0x24;
     u8 *slot = b * 4 + record;
 
@@ -49,7 +49,7 @@ void fn_800748C0(s32 a, s32 b, f32 c, f32 d) {
  * `((f32 *) (base + 0x4))[count]`, which is what gives retail's add then
  * displacement store.
  */
-void fn_800748F0(s32 a, f32 b) {
+void AppendSquaredValueToSecondList(s32 a, f32 b) {
     f32 sq = b * b;
     u8 *base = lbl_80263DEC + 0x14;
 
@@ -66,7 +66,7 @@ void fn_800748F0(s32 a, f32 b) {
  * top comment) - own counter+array mini-structure at lbl_80263DEC's own
  * `+0x0`. `a` is unused.
  */
-void fn_80074920(s32 a, f32 b) {
+void AppendSquaredValueToFirstList(s32 a, f32 b) {
     u8 *entry = lbl_80263DEC + *(s32 *) lbl_80263DEC * 4;
 
     *(f32 *) (entry + 0x4) = b * b;

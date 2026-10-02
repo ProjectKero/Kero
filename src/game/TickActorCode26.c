@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/StartActorEvent.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
 #include "game/ResetWalkerForLaunch.h"
@@ -249,7 +249,7 @@ void TickActorCode26(void *a, Actor *self) {
  * checks against `ownerExtra->0xb8` (a frame counter) and `extra->0x26`
  * (a small "already fired" bitmask), each firing once: at `>=3000`
  * (bit `0x4`) - sweeps `extra->0x28`'s own 10-entry actor-pointer array,
- * calling `fn_80062350` on each non-null entry whose own flags bit
+ * calling `HitComboTarget` on each non-null entry whose own flags bit
  * `0x20000000` is clear, then forwards event 5 (flags-bit-`0x100`
  * gated), plays SFX `0x160`, sets `extra->0x26` bit `0x4`, plays SFX
  * `0xeb`; at `>=1000` (bit `0x1`) - forwards event 3, sets the bit; at
@@ -314,7 +314,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
             Actor *child = *(Actor **) (p + 0x28);
 
             if (child != NULL && !(child->flags & 0x20000000)) {
-                fn_80062350(child, *(Actor **) (rec + 0x1C), &child->pos);
+                HitComboTarget(child, *(Actor **) (rec + 0x1C), &child->pos);
             }
         }
 

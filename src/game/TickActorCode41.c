@@ -16,7 +16,7 @@
 #include "game/TickActorCode41.h"
 #include "game/TransformPoint.h"
 #include "game/fn_800128F8.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 
 /**
  * @note Address: 0x80099944
@@ -31,10 +31,10 @@
  * the catcher's extra data the player's position (its y lowered by the
  * catcher's height) and goes to 2; with no catcher the player is let go and
  * the state goes to 3. State 2 raises the catcher's y over lbl_8029EAD8
- * seconds and then hits the catcher with the player (fn_80062350) and lets
+ * seconds and then hits the catcher with the player (HitComboTarget) and lets
  * the player go. State 3 waits for the player to be gone and 4 resets.
  *
- * NonMatching: the box test is scheduled differently and retail calls fn_80062350 with the catcher, the player and its position (the body reads only the first).
+ * NonMatching: the box test is scheduled differently and retail calls HitComboTarget with the catcher, the player and its position (the body reads only the first).
  */
 void TickActorCode41(ActorTick *tick, Actor *actor) {
     ActorCode41ExtraData *extra = actor->extraData;
@@ -101,7 +101,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
 
         extra->timer = extra->timer + tick->dt;
         if (extra->timer / lbl_8029EAD8 >= lbl_8029EADC) {
-            fn_80062350(extra->catcher, held, &held->pos);
+            HitComboTarget(extra->catcher, held, &held->pos);
             fn_800128F8(held, held->extraData);
             extra->state = 3;
             return;

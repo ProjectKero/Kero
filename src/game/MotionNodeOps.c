@@ -381,9 +381,9 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "m2c_macros.h"
-#include "game/sweep/fn_80032C34.h"
+#include "game/AddTextureKeyframe.h"
 
-void fn_80032C34(Actor *arg0) {
+void AddTextureKeyframe(Actor *arg0) {
 
     void *temp_r3;
 

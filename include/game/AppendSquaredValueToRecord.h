@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_800748C0(s32 a, s32 b, f32 c, f32 d);
+void AppendSquaredValueToRecord(s32 a, s32 b, f32 c, f32 d);
 
 #endif

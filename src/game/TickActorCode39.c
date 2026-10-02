@@ -5,7 +5,7 @@
 #include "game/ActorStateContext.h"
 #include "game/ActorTick.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
-#include "game/CompareAndTriggerHeight.h"
+#include "game/HitComboTarget.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/FindFirstGroundHit.h"
@@ -61,7 +61,7 @@ static s32 StepActorCode39Throw(ActorTick *tick, Actor *actor, ActorCode39ExtraD
  * 6, putting it down (StepActorCode39Throw); 8 and 9 end the cycle: the
  * creature is put back at `home` and starts again. In the states that move
  * it (all but 0 and 3) the root motion of its animation walks it forward, and
- * any actor in `holders` the player is near gets CompareAndTriggerHeight. The
+ * any actor in `holders` the player is near gets HitComboTarget. The
  * player is held at the creature's attach point 0 (states 3, 4 and 6) or 1
  * (5 and 7, with the player turning to face where the creature faces).
  *
@@ -235,7 +235,7 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
 
                     SubVecXZ(&gap, &rider->pos, &holder->pos);
                     if (ComputeXZDistance(&gap.x) < lbl_8029E7D8 + reach) {
-                        CompareAndTriggerHeight(holder, rider, &holder->pos);
+                        HitComboTarget(holder, rider, &holder->pos);
                     }
                 }
             }

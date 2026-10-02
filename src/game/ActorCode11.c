@@ -31,7 +31,7 @@
 #include "game/AppendTextureKeyframe.h"
 #include "game/LinkActorPair.h"
 #include "game/AllocActorWithBytes.h"
-#include "game/sweep/fn_80032C34.h"
+#include "game/AddTextureKeyframe.h"
 
 
 
@@ -401,7 +401,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
  *    variant on `b`, the plain `_1` variant on `c` - then ORs 0x20 into
  *    each actor's own +0x10 flag word.
  *  - Allocates 2 new type-8 actors via AllocActorWithBytes (one parented
- *    to `b`, one to `c`), runs each through fn_80032C34, and configures
+ *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
  *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
  *    come from lbl_80263AF0 (each actor's param2, with the shared
@@ -446,14 +446,14 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
     c->flags |= 0x20;
 
     newActor1 = AllocActorWithBytes(b, 0x11, 0);
-    fn_80032C34(newActor1);
+    AddTextureKeyframe(newActor1);
     AppendTextureKeyframe(newActor1, lbl_80263AF0.actors[0]->param2, lbl_80263AF0.scale, 0);
     AppendTextureKeyframe(newActor1, lbl_80263AF0.actors[1]->param2,
                 2.0f * lbl_80263AF0.scale, 0);
     *(Actor **) (extraData + 0x90) = newActor1;
 
     c = AllocActorWithBytes(c, 0x11, 0);
-    fn_80032C34(c);
+    AddTextureKeyframe(c);
     AppendTextureKeyframe(c, lbl_80263AF0.actors[2]->param2, lbl_80263AF0.scale, 0);
     AppendTextureKeyframe(c, lbl_80263AF0.actors[3]->param2,
                 2.0f * lbl_80263AF0.scale, 0);

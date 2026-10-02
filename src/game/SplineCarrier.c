@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "game/Actor.h"
 #include "game/RenderSlotAnim.h"
-#include "game/fn_80062350.h"
+#include "game/HitComboTarget.h"
 #include "game/TickActorCode0D.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
@@ -49,7 +49,7 @@
  * end), and on reaching the start lets go of the rider, resets the spline,
  * switches back to animation 0, runs event 0xA and goes to 0. While it holds a
  * rider, each of its `parts` that is closer to the rider than lbl_8029D444
- * plus its own scaled radius hits it (fn_80062350). The carrier's position is
+ * plus its own scaled radius hits it (HitComboTarget). The carrier's position is
  * kept as `prevPos`.
  *
  * NonMatching: the same loop-setup placement as the carrier states, a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
@@ -146,7 +146,7 @@ void TickActorCode0D(ActorTick *tick, Actor *actor) {
 
             SubVec(&diff, &ctx->rider->pos, &part->pos);
             if (ComputeDistance3D(&diff.x) < reach + radius) {
-                fn_80062350(part, ctx->rider, &part->pos);
+                HitComboTarget(part, ctx->rider, &part->pos);
             }
         }
     }
