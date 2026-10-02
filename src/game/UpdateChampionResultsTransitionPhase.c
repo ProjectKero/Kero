@@ -73,7 +73,7 @@ extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
  *    and `lbl_8029C918` as `height`. UPDATE: this stack delta vector is
  *    NOT dead - a prior pass here mischaracterized it as a "leftover
  *    register, not a real argument" (this cluster's own
- *    `InitPadTriggerPopupRecord`/`fn_80134C74` pattern) before `SetupAimTrailMarker` itself
+ *    `InitPadTriggerPopupRecord`/`BindActorEventRecord` pattern) before `SetupAimTrailMarker` itself
  *    had been decompiled; its real body forwards this exact vector into
  *    `NormalizeVec3Into` as a genuine normalize input, producing a live result
  *    written into the actor's own struct.

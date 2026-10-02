@@ -14,7 +14,7 @@
 #include "game/TickActorCode37.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 
 /**
  * @note Address: 0x80087C80
@@ -27,7 +27,7 @@
  * goes to 2. State 2 raises it back the same way; at the end the rod sits
  * lbl_8029E624 above and event 7 runs (kept in `event`), state 3. State 3
  * waits for that event, then runs event 2, gives the rod its value, turns
- * the rod to face along the ground and lets go of it (fn_800128F8), state 4.
+ * the rod to face along the ground and lets go of it (AbandonGroundMovement), state 4.
  * State 4 waits for the level player to be gone and resets to 0.
  */
 void TickActorCode37(ActorTick *tick, Actor *actor) {
@@ -94,7 +94,7 @@ void TickActorCode37(ActorTick *tick, Actor *actor) {
             NormalizeVec3(&rod->rot[2]);
             CrossVec(&rod->rot[1], &rod->rot[2], &rod->rot[0]);
             NormalizeVec3(&rod->rot[0]);
-            fn_800128F8(extra->rod, extra->rod->extraData);
+            AbandonGroundMovement(extra->rod, extra->rod->extraData);
             extra->rod = NULL;
             extra->state = 4;
         }

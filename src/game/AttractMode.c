@@ -70,7 +70,7 @@
 #include "game/SetSlotModeFlag.h"
 #include "game/fn_8001149C.h"
 #include "game/IsModelAnimPastMarker.h"
-#include "game/fn_800114F4.h"
+#include "game/RewindActorSnapshot.h"
 #include "game/StartRandomLob.h"
 #include "game/StartWalkerSweep.h"
 #include "game/StartWalkerSweepUnscaled.h"
@@ -144,7 +144,7 @@
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_8013FC1C.h"
+#include "game/StepPadRumbleChannels.h"
 #include "game/StopAmbientTrack.h"
 #include "game/ModelAsset.h"
 #include "game/SfxBank.h"
@@ -166,9 +166,9 @@
 #include "game/SpawnLevelPlayer.h"
 #include "game/LoadLevelTextureSets.h"
 #include "game/SpawnSparkleNode.h"
-#include "game/fn_80066F10.h"
+#include "game/ClearConfigStateHead.h"
 #include "game/InitThrowResultScreen.h"
-#include "game/fn_8006E3AC.h"
+#include "game/ClearLevelTickBlob.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 #include "game/FadeColors.h"
@@ -1093,7 +1093,7 @@ s32 DispatchAttractModeAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
                 lv->flags |= 0x10;
                 rank = fn_8001149C(anim, 0x14);
                 if (rank > 0) {
-                    fn_800114F4(anim, rank);
+                    RewindActorSnapshot(anim, rank);
                     StartSceneViewReactionShot(actor, anim, &pos, -1);
                 }
             }
@@ -2264,7 +2264,7 @@ void ExitLevelStateAttractMode(void) {
 
     FreeLevelTextureSets(ctx);
 
-    fn_8013FC1C(g_padRumbleChannels);
+    StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
@@ -2552,8 +2552,8 @@ void InitLevelStateAttractMode(void) {
     SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kRoundDataField0x3CZero,
         1.0f, kRoundDataField0x3CZero);
     *(f32 *) (ctx + 0x8600) = 25.0f;
-    fn_80066F10(ctx + 0x10000);
-    fn_8006E3AC();
+    ClearConfigStateHead(ctx + 0x10000);
+    ClearLevelTickBlob();
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

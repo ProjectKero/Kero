@@ -8,7 +8,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/RenderSlotAnim.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 #include "game/DispatchActorHit.h"
 #include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
@@ -35,7 +35,7 @@ static inline void ApplyMovementTextureFrame(u8 *obj, u8 *owner) {
  * picks the course-mode sound state kept in the active player slot
  * (slot + 0x84, mirrored to slot + 0x7B once the sound plays) and points the
  * surface texture at the matching frame. Each frame it follows the ground
- * (fn_80012E04); when that finds nothing it launches the trail marker from the
+ * (RefineActorGroundY); when that finds nothing it launches the trail marker from the
  * actor's own record (event 0xD), and after the state timer (obj->0x10)
  * passes lbl_8029CAE4 it hands off to event 4.
  */
@@ -91,7 +91,7 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    if (fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C)) == 0) {
+    if (RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C)) == 0) {
         u8 *record = *(u8 **) (self + 0x74);
         MotionSweep *marker = *(MotionSweep **) (record + 0x110);
 

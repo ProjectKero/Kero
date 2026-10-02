@@ -33,7 +33,7 @@
                                          this file's own already-fixed ResetWalkerForLaunch/PlaySfxAtPositionB
                                          calls. */
 #include "game/OctreeCollision.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 #include "game/TickActorCode06.h"
 #include "game/ActorTick.h"
 #include "game/MathConstants.h"
@@ -86,7 +86,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * `tick`'s own delta value (tick+0x4), transition to the next sub-state
  * once it expires or a proximity check against g_levelData's own actor
  * (positions at +0x38/+0x3C/+0x40) passes, and forward the transition via
- * fn_80134C74. 3 of the proximity checks use a real 3-iteration
+ * BindActorEventRecord. 3 of the proximity checks use a real 3-iteration
  * Newton-Raphson-refined inverse-sqrt (RefineSqrt3 above) to test the
  * planar distance against a radius curve. Sub-states 0/3/6/7/10/14
  * delegate to the handlers below it (TickActorCode06TryGrab,
@@ -94,7 +94,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * thinks code 6 is the ice stage's tornado gimmick (it picks the player up
  * and carries it); not confirmed yet.
  *
- * ResetWalkerForLaunch/AppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/fn_80134C74/
+ * ResetWalkerForLaunch/AppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/BindActorEventRecord/
  * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
  * their established call shapes elsewhere in the project; ResetWalkerForLaunch's
@@ -227,7 +227,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 SetActorExtraDataShortField0x28((Actor *) temp_r31_2, 1);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 2U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 2);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 2);
             } else {
                 temp_f0 = M2C_FIELD(temp_r30, f32 *, 0x44);
                 sp14 = temp_f0;
@@ -246,7 +246,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r3_2, s32 *, 0xCC) = 0;
                 actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
                 M2C_FIELD(temp_r4_2, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_2, s32 *, 0x10) | 0x40);
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x12);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x12);
             } else {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
                 if (temp_cr0_eq != 0) {
@@ -279,7 +279,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                     actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
                     M2C_FIELD(temp_r6, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r6, s32 *, 0x10) | 0x40);
                     PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
-                    fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 3);
+                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 3);
                 } else {
                     temp_f0_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
                     M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) -((0.2f * temp_f0_2) - temp_f0_2);
@@ -312,7 +312,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 5U;
                 PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 5);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 5);
             }
             break;
         case 5:
@@ -326,7 +326,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r3_4, s32 *, 0xCC) = 0;
                 actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
                 M2C_FIELD(temp_r4_3, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_3, s32 *, 0x10) | 0x40);
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 6);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 6);
             }
             break;
         case 6:
@@ -338,7 +338,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r3_5, s32 *, 0xCC) = 0;
                 actor->flags = (s32) (actor->flags & 0xFFFFFFBF);
                 M2C_FIELD(temp_r4_4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_4, s32 *, 0x10) | 0x40);
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x13);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x13);
             } else {
                 TickActorCode06TryGrab(tick, actor, (ActorCode6Body *) temp_r30);
             }
@@ -367,7 +367,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
             temp_r31_5 = (u8 *) g_levelData->player;
             if (temp_r31_5 == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
                 M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(tick, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
                 M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(PI_F * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
@@ -403,7 +403,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                     }
                     if (var_r0_3 == 0) {
                         M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xEU;
-                        fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 9);
+                        BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 9);
                     }
                 }
             }
@@ -411,7 +411,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
         case 14:
             if ((void *) g_levelData->player == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
                 TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
             }
@@ -428,7 +428,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 9U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
                 PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xB);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xB);
             }
             temp_f3_4 = M2C_FIELD(temp_r30, f32 *, 0x44);
             M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) (2.0f * (M2C_FIELD(temp_r30, f32 *, 0x60) * M2C_FIELD(temp_r30, f32 *, 0x20)));
@@ -439,7 +439,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
             temp_cr0_eq_2 = temp_r3_6 == NULL;
             if (temp_cr0_eq_2 != 0) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
             } else {
                 if (temp_cr0_eq_2 != 0) {
                     var_r0_4 = 0;
@@ -465,14 +465,14 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 }
                 if (var_r0_4 == 0) {
                     M2C_FIELD(temp_r5, u8 *, 0x1C) = 0xAU;
-                    fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xC);
+                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xC);
                 }
             }
             break;
         case 10:
             if ((void *) g_levelData->player == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
             } else {
                 TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
             }
@@ -481,21 +481,21 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
             M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 2.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x11U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xE);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xE);
             }
             break;
         case 17:
             M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 1.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x12U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xF);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xF);
             }
             break;
         case 18:
             M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 0.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x13U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x10);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x10);
             }
             break;
         case 19:
@@ -524,7 +524,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
         case 20:
             if ((void *) g_levelData->player == NULL) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x11);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x11);
             }
             break;
         case 11:
@@ -584,7 +584,7 @@ void TickActorCode06TryPull(ActorTick *tick, Actor *actor, ActorCode6Body *body)
             body->unk20 = 0.5f;
             body->unk02 = 1;
             PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 0xA);
+            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0xA);
             return;
         }
         if (player == NULL) {
@@ -644,7 +644,7 @@ void TickActorCode06TryPull(ActorTick *tick, Actor *actor, ActorCode6Body *body)
             actor->flags &= ~0x40;
             body->copy->flags |= 0x40;
             PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
-            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 7);
+            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 7);
         }
     }
 }
@@ -671,7 +671,7 @@ void TickActorCode06TryGrabPlayerState6(ActorTick *tick, Actor *actor, ActorCode
         childExtra->callbackArg = NULL;
         actor->flags &= ~0x40;
         body->copy->flags |= 0x40;
-        fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 0x12);
+        BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
         return;
     }
     if (player == NULL) {
@@ -729,7 +729,7 @@ void TickActorCode06TryGrabPlayerState6(ActorTick *tick, Actor *actor, ActorCode
             body->unk4C = 1.5f;
             body->state = 1;
             body->unk20 = 0.5f;
-            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 1);
+            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 1);
         }
     }
 }
@@ -794,7 +794,7 @@ void TickActorCode06TryGrab(ActorTick *tick, Actor *actor, ActorCode6Body *body)
                 body->state = 4;
                 body->unk02 = 1;
                 PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
-                fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 4);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 4);
                 return;
             }
             if (body->unk44 < 0.0f) {
@@ -809,7 +809,7 @@ void TickActorCode06TryGrab(ActorTick *tick, Actor *actor, ActorCode6Body *body)
             body->unk4C = 1.5f;
             body->state = 1;
             body->unk20 = 0.5f;
-            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 1);
+            BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 1);
         }
     }
 }

@@ -19,8 +19,8 @@ typedef struct AxisPair {
  * @note Size: 0x244
  * @note Match: 79.86% (fuzzy)
  *
- * Called once per face-record by game/fn_800B3C44.c's loop as
- * `TestSweepVsFacePlaneAndPolygonAlt(record, header, arrBase, normalPtr)` (fn_800B3C44's own
+ * Called once per face-record by game/TestSweepVsFaceMesh.c's loop as
+ * `TestSweepVsFacePlaneAndPolygonAlt(record, header, arrBase, normalPtr)` (TestSweepVsFaceMesh's own
  * `cur`/`node` cursors, passed in swapped roles compared to
  * AccumulateSweepAgainstFaceRecordList.c/TestSweepVsFacePlaneAndPolygon.c's calling convention - here the SECOND
  * argument is the vertex-list header and the FOURTH is the face
@@ -30,7 +30,7 @@ typedef struct AxisPair {
  * the two threshold tests are also emitted in the opposite order, not a
  * real difference) followed by the same dominant-axis-drop 2D point-in-
  * polygon test, writing its "remaining sweep" output to `record+0xa0`
- * instead of TestSweepVsFacePlaneAndPolygon's `record+0x10` (matching fn_800B3C44.c's own
+ * instead of TestSweepVsFacePlaneAndPolygon's `record+0x10` (matching TestSweepVsFaceMesh.c's own
  * delta-output field). See game/TestSweepVsFacePlaneAndPolygon.c's doc comment for the
  * full algorithm writeup - not repeated here.
  *

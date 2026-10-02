@@ -4,7 +4,7 @@
 #include "game/UpdateMusicStreamState.h"
 #include "game/MusicStreamState.h"
 #include "game/HandleDvdCancelStreamCallback.h"
-#include "game/fn_800CDD30.h"
+#include "game/OnMusicStreamPrepared.h"
 #include "game/SoundBankState.h"
 
 /* The music volume, from whichever of the BGM and SE levels the stream
@@ -73,7 +73,7 @@ void UpdateMusicStreamState(void) {
             state->phase = 6;
         } else {
             state->phase = 0;
-            if (!DVDPrepareStreamAsync(&state->fileInfo, 0, 0, fn_800CDD30)) {
+            if (!DVDPrepareStreamAsync(&state->fileInfo, 0, 0, OnMusicStreamPrepared)) {
                 state->phase = 2;
             }
         }

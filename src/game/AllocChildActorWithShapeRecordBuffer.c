@@ -13,7 +13,7 @@
  * @note Match: 76.20% (fuzzy)
  *
  * Allocates a new 8-byte actor via AllocActor(8, ctx, -1) (the same
- * "linked helper actor" shape as game/fn_8002F4D0.c/
+ * "linked helper actor" shape as game/AllocActorType8Kind12.c/
  * game/AllocActorWithBytes.c). If `ctx`'s own +0x16 byte reads 0xC,
  * links the new actor into ctx's OWN existing extra-data sub-struct
  * (ctx+0x74) at +0x18 (a child-actor back-pointer), copies ctx's own
@@ -31,7 +31,7 @@
  * +0x14 index copied to +0x10/+0x12, zeroed +0x1c/+0x20), then re-reads
  * the SAME sub-struct pointer fresh (this project's established
  * re-fetch idiom - never cache a re-read pointer field even when the
- * value can't have changed, see fn_8002F4D0.c's own doc comment) to
+ * value can't have changed, see AllocActorType8Kind12.c's own doc comment) to
  * stamp a second batch of fields (+5/+8/+0xc/+6/+0x28/+0x25/+0x24/+0x14).
  *
  * Looks up ctx's shape (its +0x14 index into g_scene->shapeTable), sums
@@ -47,7 +47,7 @@
  *
  * The new actor's own kind-0x12 extra-data sub-struct is now real
  * `ActorType8Kind12Data` field access (`include/game/ActorType8ExtraData.h`,
- * cross-referenced against sibling consumer game/fn_8002F4D0.c). `ctx`'s
+ * cross-referenced against sibling consumer game/AllocActorType8Kind12.c). `ctx`'s
  * own extra-data (`ctxExtra`/`dstExtra` in the body below) and the
  * meaning of ctx's own "type 0xC" byte remain unconfirmed - ctx's actual
  * actor type isn't known here, so its own extra-data struct can't be

@@ -11,7 +11,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/FindGroundHeightWithOctree.h"
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 #include "game/UpdateCorridorFollowQuickSoundMovementState.h"
 
 
@@ -96,7 +96,7 @@ void UpdateCorridorFollowQuickSoundMovementState(void *arg0, void *arg1, f32 far
         }
     } else {
         ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x5c), *(f32 *) (obj + 0xa4), (Vec *) (self + 0x38));
-        fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
+        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
 
         {
             u8 *track = *(u8 **) (obj + 0x110);

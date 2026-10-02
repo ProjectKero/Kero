@@ -5,7 +5,7 @@
 #include "game/StepTracker.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/AppendTimedEventToLog.h"
-#include "game/fn_80066EA8.h"
+#include "game/ResetConfigState.h"
 
 
 
@@ -112,7 +112,7 @@ s32 StepTimedTracker(StepTracker *tracker, f32 dt) {
  * Starts a tracker: leaves a run that was in progress behind (step -1 reset
  * as ResetStepTracker does), begins at step 0, running, tracking the config
  * word of the active player's pad slot, and passes `arg` and the last
- * step's threshold on to fn_80066EA8.
+ * step's threshold on to ResetConfigState.
  */
 void StartStepTracker(StepTracker *tracker, s32 arg) {
     if (tracker->step != -1) {
@@ -124,7 +124,7 @@ void StartStepTracker(StepTracker *tracker, s32 arg) {
     tracker->step = 0;
     tracker->state = 1;
     tracker->config = g_levelData->players[g_levelData->activePlayer].padSlotIndex;
-    fn_80066EA8(arg, tracker->thresholds[tracker->count - 1]);
+    ResetConfigState(arg, tracker->thresholds[tracker->count - 1]);
 }
 
 /**

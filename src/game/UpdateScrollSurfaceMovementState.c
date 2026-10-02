@@ -30,9 +30,9 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/UpdateScrollSurfaceMovementState.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/fabsf.h"
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 
 /* Looks `reach` ahead of `actor` along its aim for a scrolling surface and, if
  * the ground there is one, puts in `velocity` how fast it carries that
@@ -172,7 +172,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
                     obj->unkF8 = dir;
                 }
             }
-            fn_80012E04(actor, obj, &actor->pos.x, obj->rootPos.z);
+            RefineActorGroundY(actor, obj, &actor->pos.x, obj->rootPos.z);
             if (obj->sfxEmitter == NULL) {
                 switch (GetCoursePlanetIndex()) {
                 case 2:
@@ -217,7 +217,7 @@ void UpdateScrollSurfaceMovementState(Actor *actor, RenderSlotExtraData *obj, f3
         launched = 0;
     }
     if (launched == 0) {
-        fn_800128F8(actor, obj);
+        AbandonGroundMovement(actor, obj);
         if (obj->sfxEmitter != NULL) {
             ReleasePoolNode(actor->poolBackLink, obj->sfxEmitter);
             obj->sfxEmitter = NULL;

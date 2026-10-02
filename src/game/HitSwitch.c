@@ -5,7 +5,7 @@
 #include "game/PlayUISound.h"
 #include "game/PoolNodeList.h"
 #include "game/Scene.h"
-#include "game/fn_800114F4.h"
+#include "game/RewindActorSnapshot.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/StartActorEvent.h"
 #include "game/HitSwitch.h"
@@ -44,7 +44,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
             return FALSE;
         }
     } else {
-        fn_800114F4(mover, 10);
+        RewindActorSnapshot(mover, 10);
         extra->flags |= 4;
         if (owner->flags & 0x800000) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 5);

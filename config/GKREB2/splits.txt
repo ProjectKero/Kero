@@ -233,7 +233,7 @@ game/fn_80011418.c:
 game/fn_8001149C.c:
 	.text       start:0x8001149C end:0x800114F4
 
-game/fn_800114F4.c:
+game/RewindActorSnapshot.c:
 	.text       start:0x800114F4 end:0x80011598
 
 game/GetSweepPathApexPoint.c:
@@ -257,13 +257,13 @@ game/FindGroundReachFraction.c:
 game/fn_8001267C.c:
 	.text       start:0x8001267C end:0x800128F8
 
-game/fn_800128F8.c:
+game/AbandonGroundMovement.c:
 	.text       start:0x800128F8 end:0x80012BD4
 
 game/fn_80012BD4.c:
 	.text       start:0x80012BD4 end:0x80012E04
 
-game/fn_80012E04.c:
+game/RefineActorGroundY.c:
 	.text       start:0x80012E04 end:0x80013024
 
 game/DispatchActorMovementState.c:
@@ -287,7 +287,7 @@ game/UpdateCorridorFollowDelayedMovementState.c:
 game/UpdateHoleCompletionMovementState.c:
 	.text       start:0x80016ADC end:0x80018320
 
-game/fn_80018320.c:
+game/CommitSwingHitReaction.c:
 	.text       start:0x80018320 end:0x8001884C
 
 game/UpdateCorridorLandingSearchMovementState.c:
@@ -488,7 +488,7 @@ game/BlendShapePrimitiveVertices.c:
 game/ReleasePoolNodeFromScene.c:
 	.text       start:0x8002F4A4 end:0x8002F4D0
 
-game/fn_8002F4D0.c:
+game/AllocActorType8Kind12.c:
 	.text       start:0x8002F4D0 end:0x8002F538
 
 game/SetActorExtraDataShortField0x28.c:
@@ -748,7 +748,7 @@ game/SpawnActorCode0FWithTextures.c:
 game/SpawnScaledActorCopy.c:
 	.text       start:0x80043000 end:0x800431C0
 
-game/fn_800431C0.c:
+game/StepFlickerTexture.c:
 	.text       start:0x800431C0 end:0x800432D0
 
 game/ResetActorCounterByte0x1D.c:
@@ -1157,10 +1157,10 @@ game/CompareConfigStateWords.c:
 game/GetConfigStateWord0x4.c:
 	.text       start:0x80066E98 end:0x80066EA8
 
-game/fn_80066EA8.c:
+game/ResetConfigState.c:
 	.text       start:0x80066EA8 end:0x80066F10
 
-game/fn_80066F10.c:
+game/ClearConfigStateHead.c:
 	.text       start:0x80066F10 end:0x80066F40
 
 game/TickActorCode26.c:
@@ -1274,19 +1274,19 @@ game/fn_8006DEA4.c:
 game/fn_8006E1CC.c:
 	.text       start:0x8006E1CC end:0x8006E288
 
-game/fn_8006E288.c:
+game/GetLevelTickDelta.c:
 	.text       start:0x8006E288 end:0x8006E2F4
 
-game/fn_8006E2F4.c:
+game/SetLevelTickState.c:
 	.text       start:0x8006E2F4 end:0x8006E37C
 
-game/fn_8006E37C.c:
+game/ResetLevelTickBlob.c:
 	.text       start:0x8006E37C end:0x8006E3AC
 
-game/fn_8006E3AC.c:
+game/ClearLevelTickBlob.c:
 	.text       start:0x8006E3AC end:0x8006E3DC
 
-game/fn_8006E3DC.c:
+game/GetItemPurchaseCount.c:
 	.text       start:0x8006E3DC end:0x8006E440
 
 game/fn_8006E440.c:
@@ -1360,7 +1360,7 @@ game/Gashapon.c:
 game/ActorCode29.c:
 	.text       start:0x80073530 end:0x80073AFC
 
-game/fn_80073AFC.c:
+game/MoveActorCode29Owner.c:
 	.text       start:0x80073AFC end:0x80073D8C
 
 game/UpdateProximityGadgetState.c:
@@ -2132,7 +2132,7 @@ game/PushSweepEndOutOfNode.c:
 game/PushPointOutOfCapsule.c:
 	.text       start:0x800B3768 end:0x800B3C44
 
-game/fn_800B3C44.c:
+game/TestSweepVsFaceMesh.c:
 	.text       start:0x800B3C44 end:0x800B3D4C
 
 game/TestSweepVsFacePlaneAndPolygonAlt.c:
@@ -2617,7 +2617,7 @@ game/sweep_data/sweep_data_802530E8.c:
 game/HandleDvdCancelStreamCallback.c:
 	.text       start:0x800CDD08 end:0x800CDD30
 
-game/fn_800CDD30.c:
+game/OnMusicStreamPrepared.c:
 	.text       start:0x800CDD30 end:0x800CDDA4
 
 game/SoundBankState.c:
@@ -3465,7 +3465,7 @@ game/ShapeSkinning.c:
 game/SetAnimChannelNodeFlag.c:
 	.text       start:0x8012C390 end:0x8012C3E0
 
-game/fn_8012C3E0.c:
+game/FreeRenderSlotVertexBuffer.c:
 	.text       start:0x8012C3E0 end:0x8012C428
 
 game/AllocShapeVertexBuffer.c:
@@ -3583,13 +3583,13 @@ game/UpdateActorEventRecordsLowTable.c:
 game/WriteS16RecordFields.c:
 	.text       start:0x80134AC8 end:0x80134AE8
 
-game/fn_80134AE8.c:
+game/TearDownOwnerEventRecord.c:
 	.text       start:0x80134AE8 end:0x80134BC4
 
 game/LoadActorEventScripts.c:
 	.text       start:0x80134BC4 end:0x80134C74
 
-game/fn_80134C74.c:
+game/BindActorEventRecord.c:
 	.text       start:0x80134C74 end:0x80134D70
 
 game/StartActorEvent.c:
@@ -3781,7 +3781,7 @@ game/RumbleWaveforms.c:
 game/SetIndirectWord.c:
 	.text       start:0x8013FC14 end:0x8013FC1C
 
-game/fn_8013FC1C.c:
+game/StepPadRumbleChannels.c:
 	.text       start:0x8013FC1C end:0x8013FCA0
 
 game/InitPadRumbleChannelTable.c:

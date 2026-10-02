@@ -1,11 +1,11 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
-#include "game/fn_8006E2F4.h"
-#include "game/fn_8006E37C.h"
+#include "game/SetLevelTickState.h"
+#include "game/ResetLevelTickBlob.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/ResetConfigStateByte2.h"
-#include "game/fn_8006E288.h"
+#include "game/GetLevelTickDelta.h"
 #include "game/Nop_80069BDC.h"
 #include "game/OpResetConfigStateByte2.h"
 #include "game/OpForwardActorInitValue9.h"
@@ -23,12 +23,12 @@
  * store its return value into dest->result - same "dest+0x10"
  * result-buffer convention as game/GetActorExtraDataField.c. Reached
  * only through g_actorEventOpcodeTable, no direct bl callers. True
- * 100%. Graduated out of the sweep pile - target fn_8006E288 not
+ * 100%. Graduated out of the sweep pile - target GetLevelTickDelta not
  * independently landed.
  */
 void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8006E288(stack[-1]);
+    dest->result = GetLevelTickDelta(stack[-1]);
 }
 
 /**
@@ -60,7 +60,7 @@ void OpResetConfigStateByte2(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardTwoValues22(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8006E2F4(stack[-2], stack[-1]);
+    SetLevelTickState(stack[-2], stack[-1]);
 }
 
 /**
@@ -68,12 +68,12 @@ void OpForwardTwoValues22(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_8006E37C (same shape as OpForwardActorInitValue,
+ * Forwards to ResetLevelTickBlob (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue9(ActorEventRecord *unused, void *ctx) {
-    fn_8006E37C(*(s32 *) ((u8 *) ctx - 4));
+    ResetLevelTickBlob(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

@@ -172,7 +172,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
  * game/ClipSegmentAgainstAabbPlanes.c.
  *
  * Walks every face of the mesh
- * (same normal/face co-iteration idiom as game/fn_800B3C44.c/
+ * (same normal/face co-iteration idiom as game/TestSweepVsFaceMesh.c/
  * game/AccumulateSweepAgainstFaceRecordList.c). For each face:
  *   - rejects the face if `dot(posA - vtx0, normal) < 0` or
  *     `dot(posB - vtx0, normal) > threshold` (`record`'s own `+0x4`

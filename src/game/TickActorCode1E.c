@@ -31,7 +31,7 @@
 #include "game/TimedEventLog3C.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/UnitAxes.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 
 /**
@@ -151,7 +151,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
                     if (id != 0) {
                         ActorEventRecordManager *records = g_scene->eventRecords;
 
-                        fn_80134C74(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
+                        BindActorEventRecord(records, id, actor, (void *) GetTrackerStep(&g_timedEventPhaseLog));
                     }
                 }
                 if (extra->sfx != NULL) {

@@ -222,7 +222,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/SetIndirectFloatField0x40.h"
 #include "game/SetIndirectFloatField0x3C.h"
 #include "game/SetIndirectFloatField0x38.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 #include "game/game.h"
 #include "game/GameSystem.h"
 #include "game/HistoryRingBuffer.h"
@@ -239,7 +239,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpForwardThreeValuesWithSelf.h"
 #include "game/OpSetBitFlagOnIndirectPtr1.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x38.h"
-#include "game/fn_80134AE8.h"
+#include "game/TearDownOwnerEventRecord.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/ResourceSlotTable.h"
 #include "game/FadeState.h"
@@ -5269,14 +5269,14 @@ void OpCheckOwnerArrayElementFieldZero(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards
- * dest->ownerPtr plus 3 argSlots values to fn_80134C74, storing its
+ * dest->ownerPtr plus 3 argSlots values to BindActorEventRecord, storing its
  * return into dest->result - same "self plus N values" shape as the
  * ForwardPtrThreeFloatsN family, but passing ownerPtr (not a
  * dereferenced global) as the leading arg.
  */
 void OpForwardThreeValuesWithSelf(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_80134C74(dest->ownerPtr, stack[-3], (void *) (s32) stack[-2], (void *) (s32) stack[-1]);
+    dest->result = BindActorEventRecord(dest->ownerPtr, stack[-3], (void *) (s32) stack[-2], (void *) (s32) stack[-1]);
 }
 
 /**
@@ -5409,11 +5409,11 @@ void OpNewWidgetTextLine(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry 9 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
- * record->ownerPtr (+0x28) and a literal 0 to fn_80134AE8 - `stack` is
+ * record->ownerPtr (+0x28) and a literal 0 to TearDownOwnerEventRecord - `stack` is
  * dead.
  */
 void ForwardOwnerPtrToFn80134AE8(ActorEventRecord *record, void *stack) {
-    fn_80134AE8(record->ownerPtr, 0);
+    TearDownOwnerEventRecord(record->ownerPtr, 0);
 }
 
 extern u8 lbl_8029C174[1];

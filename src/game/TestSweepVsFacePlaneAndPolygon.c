@@ -30,7 +30,7 @@ typedef struct AxisPair {
  * caller's running accumulated position `c`). `node` is a per-face
  * header: a u16 vertex count at `+0`, followed by a u16 vertex-index
  * array at `+2` (indices into `arrBase`'s 0xc-stride record array,
- * co-located with TestPointInsideConvexFaceRegion.c/fn_800B3C44.c's own arrBase). `cur` is
+ * co-located with TestPointInsideConvexFaceRegion.c/TestSweepVsFaceMesh.c's own arrBase). `cur` is
  * that same face's plane normal, stored as a plain 3-float Vec3 at the
  * memory AccumulateSweepAgainstFaceRecordList.c's caller-side cursor advanced to.
  *

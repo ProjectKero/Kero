@@ -22,7 +22,7 @@
 #include "game/ReleaseActorPoolNode.h"
 #include "game/SetActorExtraDataIntField0x28.h"
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/fn_8002F4D0.h"
+#include "game/AllocActorType8Kind12.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/InitActorCode07.h"
 #include "game/UpdateParticleBoxEmitter.h"
@@ -360,14 +360,14 @@ void OpReleasePoolNodeFromScene(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Calls fn_8002F4D0(stack[-1]) and stores the result into dest->result
+ * Calls AllocActorType8Kind12(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8002F4D0(stack[-1]);
+    dest->result = AllocActorType8Kind12(stack[-1]);
 }
 
 /**

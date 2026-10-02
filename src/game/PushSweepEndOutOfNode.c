@@ -18,7 +18,7 @@
 #include "game/TransformPoints.h"
 #include "game/fabsf.h"
 #include "game/PushPointOutOfCapsule.h"
-#include "game/fn_800B3C44.h"
+#include "game/TestSweepVsFaceMesh.h"
 
 /* The box kind of node: takes the sweep's points into the node's frame and
  * sets `ctx->delta` to the push out of the box's face nearest the second
@@ -66,7 +66,7 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
  * brought `to` here started (only the meshes and the capsule look at it).
  * The depth vector is made by what `node` is: a render slot with skinned
  * mesh records (TestSweepVsSkinnedMeshEntry), a face node or a node with
- * face meshes flagged 0x20 (fn_800B3C44, each of them until one is hit), a
+ * face meshes flagged 0x20 (TestSweepVsFaceMesh, each of them until one is hit), a
  * capsule (PushPointOutOfCapsule), a sphere (pushed straight away from its centre to
  * its shape radius plus `radius`, the one kind that skips the node's frame)
  * or a box. The box takes `to` into its frame and, if it is within `radius`
@@ -98,13 +98,13 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
     if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
         hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((RenderSlotExtraData *) node->extraData)->link);
     } else if (node->flags & ACTOR_FLAG_FACE) {
-        hit = fn_800B3C44(&ctx, node, NULL);
+        hit = TestSweepVsFaceMesh(&ctx, node, NULL);
     } else {
         mesh = GetShapeTableFaceMeshes(g_scene->shapeTable, node->shapeIndex);
         if (mesh != NULL) {
             do {
                 if (mesh->flags & 0x20) {
-                    hit = fn_800B3C44(&ctx, node, mesh);
+                    hit = TestSweepVsFaceMesh(&ctx, node, mesh);
                 }
                 mesh = mesh->faceMesh.next;
             } while (hit == 0 && mesh != NULL);

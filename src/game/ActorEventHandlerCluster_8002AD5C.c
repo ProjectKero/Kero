@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/fn_80066E18.h"
-#include "game/fn_80066EA8.h"
+#include "game/ResetConfigState.h"
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
 #include "game/OpForwardActorInitValue10.h"
@@ -104,5 +104,5 @@ void OpForwardValueToDestField0x10_7(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues19(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80066EA8(stack[-2], stack[-1]);
+    ResetConfigState(stack[-2], stack[-1]);
 }

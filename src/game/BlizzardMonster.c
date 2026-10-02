@@ -32,7 +32,7 @@
 #include "game/TickActorCode1CIdle.h"
 #include "game/TickActorCode1CSwirl.h"
 #include "game/UpdateWobbleSpring.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 #include "game/ActorType8ExtraData.h"
 #include "game/AllocActor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -273,7 +273,7 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
                 body->funnelB.step = 0;
                 body->funnelA.step = 0;
                 body->unkCC = 5.0f;
-                fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 4);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 4);
             } else {
                 s32 near;
                 f32 groundY = actor->pos.y;
@@ -301,7 +301,7 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
                     body->funnelB.step = 0;
                     body->funnelA.step = 0;
                     body->unkCC = 5.0f;
-                    fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 4);
+                    BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 4);
                 }
             }
             break;
@@ -447,7 +447,7 @@ void TickActorCode1CSwirl(ActorTick *tick, Actor *actor, ActorCode1CBody *body) 
         spreadA = (body->unk68 / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
         spreadB = (body->unk6C / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
         StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
-        fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 3);
+        BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
         body->unk08 = 0;
     }
 }
@@ -484,7 +484,7 @@ void TickActorCode1CSwirl(ActorTick *tick, Actor *actor, ActorCode1CBody *body) 
  * involves an arg2->0xB0/0xB4 coefficient pair. Once the countdown expires,
  * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
- * fn_80134C74(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
+ * BindActorEventRecord(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
  * g_scene->0x44 first-argument shape as StartActorEvent's dispatch calls
  * (see game/StartHitReaction.c), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
@@ -540,7 +540,7 @@ void UpdateWobbleSpring(ActorTick *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     M2C_FIELD(arg2, s16 *, 0x9E) = 0;
     M2C_FIELD(arg2, f32 *, 0xA4) = (f32) M2C_FIELD(arg2, f32 *, 0x54);
     M2C_FIELD(arg2, f32 *, 0xA8) = (f32) M2C_FIELD(arg2, f32 *, 0x58);
-    fn_80134C74(g_scene->eventRecords, M2C_FIELD(arg2, s32 *, 0xF8), arg1, (void *) 2);
+    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(arg2, s32 *, 0xF8), arg1, (void *) 2);
 }
 
 /**
@@ -630,7 +630,7 @@ void TickActorCode1CIdle(ActorTick *tick, Actor *actor, ActorCode1CBody *body) {
                     body->unk5C = 5.0f;
                     body->unk60 = -1.3f;
                 }
-                fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 1);
+                BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 1);
             }
         }
     }

@@ -40,7 +40,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
 #include "game/fn_8001149C.h"
-#include "game/fn_800114F4.h"
+#include "game/RewindActorSnapshot.h"
 #include "game/fn_8004F678.h"
 #include "game/fn_800BCBF8.h"
 #include "game/StartSceneViewReactionShot.h"
@@ -296,7 +296,7 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
                 lv->flags |= 0x10;
                 rank = fn_8001149C(anim, 0x14);
                 if (rank > 0) {
-                    fn_800114F4(anim, rank);
+                    RewindActorSnapshot(anim, rank);
                     StartSceneViewReactionShot(actor, anim, &pos, -1);
                 }
             }

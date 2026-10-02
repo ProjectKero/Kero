@@ -27,7 +27,7 @@
 #include "game/UpdateProximityGadgetState.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/HitComboTarget.h"
-#include "game/fn_80073AFC.h"
+#include "game/MoveActorCode29Owner.h"
 
 extern const f32 lbl_8029E0E0;
 extern const f32 lbl_8029E0E4;
@@ -52,7 +52,7 @@ extern const f32 lbl_8029E0F0;
  * plus the distance carried), ending the sound; state 4. 6: puts the creature
  * back at rest (state 0) and un-holds its colliders. Every state, the
  * player's bumps into the colliders are tested, the owner is moved along its
- * path (fn_80073AFC, which ends at state 6) and, holding the player, the
+ * path (MoveActorCode29Owner, which ends at state 6) and, holding the player, the
  * player is carried between the owner's attach points.
  *
  * NonMatching: register numbering, and retail reads the extra data pointer
@@ -171,7 +171,7 @@ void TickActorCode29(ActorTick *tick, Actor *actor) {
         }
     }
     AdvanceAnimTimerAndEvaluate(extra->owner, tick->dt);
-    if (fn_80073AFC(tick, actor, extra, tick->dt) == 0) {
+    if (MoveActorCode29Owner(tick, actor, extra, tick->dt) == 0) {
         if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, extra->owner->eventIndex, extra->owner, 4);
         }

@@ -18,7 +18,7 @@
 #include "game/SinCosPoly.h"
 #include "game/SpawnPieceBurst.h"
 #include "game/StartActorEvent.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 extern const f32 kThreePointZero;
 extern const f32 kTwoPointZero;
@@ -108,5 +108,5 @@ void SpawnPieceBurst(ActorTick *tick, Actor *actor, ActorCode0CState *state) {
     target->rot[2].x = dx;
     target->rot[2].y = lbl_8029D4B4;
     target->rot[2].z = dz;
-    fn_80134C74(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
+    BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
 }

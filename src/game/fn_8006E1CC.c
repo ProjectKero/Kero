@@ -16,7 +16,7 @@ extern u8 lbl_80263DA8[0x10];
  * (confirmed via disasm: r3 is never read, only clobbered as scratch).
  *
  * No-ops unless `ctx` is non-NULL and `lbl_80263DA8[0]` (the same "active"
- * flag game/fn_8006DEA4.c's own draw call and game/fn_8006E288.c's own
+ * flag game/fn_8006DEA4.c's own draw call and game/GetLevelTickDelta.c's own
  * getter both gate on) is set. Adds `b` into `lbl_80263DA8`'s own +0x4
  * running accumulator, then - only once (`lbl_80263DA8[2]` is a
  * "latched" guard, never reset here) - either:

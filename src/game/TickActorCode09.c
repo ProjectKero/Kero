@@ -14,7 +14,7 @@
 #include "game/SharedConstants.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/TickActorCode09.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 /**
  * @note Address: 0x800432E4
@@ -59,7 +59,7 @@ s32 TickActorCode09(ActorTick *tick, Actor *actor) {
                             SwitchAnimChannel(player, 0x16);
                             grabbed->flags |= 0x40000000;
                         }
-                        fn_80134C74(g_scene->eventRecords, extra->eventCode, actor, (void *) 1);
+                        BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 1);
                     }
                 } else if (IsLevelPlayerWithin(actor, lbl_8029D368)) {
                     extra->phase = 1;
@@ -71,7 +71,7 @@ s32 TickActorCode09(ActorTick *tick, Actor *actor) {
                     } else {
                         PlaySfxAtPositionB(0x161, &actor->pos, lbl_8029D36C);
                     }
-                    fn_80134C74(g_scene->eventRecords, extra->eventCode, actor, (void *) 3);
+                    BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 3);
                 }
             }
             break;
@@ -113,15 +113,15 @@ s32 TickActorCode09(ActorTick *tick, Actor *actor) {
                         SwitchAnimChannel(player, 0x16);
                         grabbed->flags |= 0x40000000;
                     }
-                    fn_80134C74(g_scene->eventRecords, extra->eventCode, actor, (void *) 1);
+                    BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 1);
                 }
             }
             break;
         }
         case 3:
             extra->phase = 4;
-            fn_80134C74(g_scene->eventRecords, extra->eventCode, actor, (void *) 2);
-            fn_80134C74(g_scene->eventRecords, extra->eventCode, actor, (void *) 4);
+            BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 2);
+            BindActorEventRecord(g_scene->eventRecords, extra->eventCode, actor, (void *) 4);
             break;
         case 4:
             ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 6;

@@ -9,7 +9,7 @@
 #include "game/Scene.h"
 #include "game/SetActorStateAndForward.h"
 #include "game/fabsf.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/TickGadgetRide.h"
 #include "game/TickGadgetWaitForPlayer.h"
 #include "game/StartActorEvent.h"
@@ -44,7 +44,7 @@
  * to 4. 4 waits for the carried actor to finish (flag 0x80000000), then hands
  * it back (state -1) and moves to 6. 5 restarts at 0. 6 waits for the trigger
  * (or for its `event` to reach a condition), runs event 0xC, lets the
- * carried actor go (fn_800128F8) and moves to 7. Real struct names are
+ * carried actor go (AbandonGroundMovement) and moves to 7. Real struct names are
  * unconfirmed - kept partly as raw offsets.
  *
  * NonMatching: register numbering (retail keeps the carried actor's speed in
@@ -109,7 +109,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
                 extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xC);
             }
             actor->flags |= 4;
-            fn_800128F8(extra->carried, extra->carried->extraData);
+            AbandonGroundMovement(extra->carried, extra->carried->extraData);
             extra->carried = NULL;
             extra->flags |= 4;
             extra->state = 7;

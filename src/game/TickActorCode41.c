@@ -15,7 +15,7 @@
 #include "game/StartActorEvent.h"
 #include "game/TickActorCode41.h"
 #include "game/TransformPoint.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/HitComboTarget.h"
 
 /**
@@ -73,7 +73,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
     }
     case 1:
         if (extra->event == NULL) {
-            fn_800128F8(extra->held, extra->held->extraData);
+            AbandonGroundMovement(extra->held, extra->held->extraData);
             extra->held = NULL;
             extra->state = 3;
             return;
@@ -90,7 +90,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
                 extra->state = 2;
                 return;
             }
-            fn_800128F8(extra->held, extra->held->extraData);
+            AbandonGroundMovement(extra->held, extra->held->extraData);
             extra->state = 3;
             return;
         }
@@ -102,7 +102,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
         extra->timer = extra->timer + tick->dt;
         if (extra->timer / lbl_8029EAD8 >= lbl_8029EADC) {
             HitComboTarget(extra->catcher, held, &held->pos);
-            fn_800128F8(held, held->extraData);
+            AbandonGroundMovement(held, held->extraData);
             extra->state = 3;
             return;
         }

@@ -20,8 +20,8 @@
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
-#include "game/fn_800128F8.h"
-#include "game/fn_80012E04.h"
+#include "game/AbandonGroundMovement.h"
+#include "game/RefineActorGroundY.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/FindFirstGroundHit.h"
 
@@ -39,7 +39,7 @@
  * already 0x300; kind 29, unless it is already 0x700, fires event 0x1C on a
  * 0x400 surface and otherwise launches the marker with a spread scaled by how
  * fast the actor is moving (capped at 1). Otherwise a rest check falls back to
- * fn_800128F8. The probe sweep closes the frame, except for a kind-0x13 level
+ * AbandonGroundMovement. The probe sweep closes the frame, except for a kind-0x13 level
  * while the record's byte at +0x7B is 0x17.
  */
 void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
@@ -73,7 +73,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
         s32 band;
 
         pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
-        band = fn_80012E04(arg0, arg1, &pos.x, *(f32 *) (obj + 0x9C));
+        band = RefineActorGroundY(arg0, arg1, &pos.x, *(f32 *) (obj + 0x9C));
 
         if (band == 0x10) {
             *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
@@ -144,7 +144,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
             RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
         }
         if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE4)) {
-            fn_800128F8(arg0, arg1);
+            AbandonGroundMovement(arg0, arg1);
         }
     } else if (kind == 0x1D && surface != 0x700) {
         if (surface == 0x400) {
@@ -161,7 +161,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
                 RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
             }
             if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAD0 * speed, lbl_8029CAE4)) {
-                fn_800128F8(arg0, arg1);
+                AbandonGroundMovement(arg0, arg1);
             }
         }
     } else {
@@ -169,7 +169,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
         f32 speedSq = DotVec((Vec *) (obj + 0x2C), (Vec *) (obj + 0x2C));
 
         if ((accelSq < lbl_8029CB08 && speedSq < lbl_8029CB3C) || (s8) (u8) *(u16 *) (obj + 0x114) == 0x7F) {
-            fn_800128F8(arg0, arg1);
+            AbandonGroundMovement(arg0, arg1);
         }
     }
 

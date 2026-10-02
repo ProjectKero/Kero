@@ -11,7 +11,7 @@
 #include "game/SetCurrentActorContext.h"
 #include "game/StartActorEvent.h"
 #include "game/TickActorCode2A.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/HitComboTarget.h"
 
 extern ActorCode2ABoxes lbl_80263DC8[];
@@ -70,7 +70,7 @@ void TickActorCode2A(ActorTick *tick, Actor *actor) {
         if (extra->flags & 2) {
             HitComboTarget(lbl_8029C0EC, extra->caught, &extra->caught->pos);
         }
-        fn_800128F8(caught, caughtExtra);
+        AbandonGroundMovement(caught, caughtExtra);
         extra->caught = NULL;
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);

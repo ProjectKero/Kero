@@ -20,7 +20,7 @@
  * BuildNodeWorldToLocalMtx and transforms `b+0x38` through it via the
  * 3-arg TransformPoint into a local point. `a`'s shape is a collision face
  * mesh (same normal/face co-iteration idiom as
- * AccumulateSweepAgainstFaceRecordList.c/fn_800B3C44.c). For each face,
+ * AccumulateSweepAgainstFaceRecordList.c/TestSweepVsFaceMesh.c). For each face,
  * dot-products the delta from the face's first vertex to the point against
  * the face normal (SubVec/DotVec) - if the result is negative for even one
  * face, returns 0 immediately. Returns 1 only if every face's dot is

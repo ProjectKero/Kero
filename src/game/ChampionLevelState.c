@@ -91,7 +91,7 @@
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_8013FC1C.h"
+#include "game/StepPadRumbleChannels.h"
 #include "game/StopAmbientTrack.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/FadeColors.h"
@@ -107,7 +107,7 @@
  * freshly-computed real parameter; passed as 0 here (known non-byte-
  * exact residual). See game/UpdateWobbleSpring.c for this same
  * callee's other established 4-arg call shape. */
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 #include "game/GameStates_3.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/Actor.h"
@@ -334,7 +334,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
-                fn_80134C74(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));
+                BindActorEventRecord(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));
             }
             if ((u16) M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74) != 0 &&
                 (u16) M2C_FIELD(M2C_FIELD(M2C_FIELD(slotRec, void **, 0x10), void **, 0x74), u16 *, 0x78) == 0xC) {
@@ -1144,7 +1144,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * once for the `cmplwi`/`beq` guard and stays live in r3 across the
  * branch, so it IS the real argument, not a dropped one - confirmed via
  * direct disasm), `FreeLevelTextureSets(g_levelData)`, one more conditional
- * `Z_Free` (`+0x5F0`), `fn_8013FC1C(g_padRumbleChannels)`,
+ * `Z_Free` (`+0x5F0`), `StepPadRumbleChannels(g_padRumbleChannels)`,
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords` (the same pair `InitLevelState` calls
  * at entry), `ReleaseObjectPoolNodes(g_scene,
  * g_levelData+0x1164)`, `ResetScene(g_scene)` (also mirrors
@@ -1293,7 +1293,7 @@ void ExitLevelState(void) {
         Z_Free(*(void **) (ctx + 0x5F0));
     }
 
-    fn_8013FC1C(g_padRumbleChannels);
+    StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);

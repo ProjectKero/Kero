@@ -23,7 +23,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/StartSceneViewFollow.h"
 #include "game/DispatchActorHit.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/TryCollectMotionSweep.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/SharedConstants.h"
@@ -47,7 +47,7 @@ extern f32 lbl_8029BC48;
  * AccumulateRecordOutput (raw asm byte offsets, works identically
  * either way). Kept the narrower, more accurate local type. */
 extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *pos, f32 *hitPosOut, f32 threshold);
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 
 /**
  * @note Address: 0x80013E44
@@ -90,7 +90,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
  * `obj->0x0` bit 0x100. If `obj->0x114`'s high byte reads 0x400 (no
  * ground found) and the leftover velocity is tiny (or the terminal
  * value 0x7F), or bit 0x100 was set and the accumulated slide distance
- * (ComputeDistance3D) exceeds threshold, fires fn_800128F8 or spawns a
+ * (ComputeDistance3D) exceeds threshold, fires AbandonGroundMovement or spawns a
  * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
  * CollectSweepHits spawn, FireActorMovementEvent event 0xA) exactly like
  * UpdateCorridorFollowMovementState's own corridor-advance block.
@@ -100,7 +100,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
  * the slide result is offset by the sweep accumulator. The travel direction
  * across the ground (self position minus obj+0xec, Y flattened) is stored
  * at obj+0xf8, flipped when it runs against the tangent. The plane
- * intersection height is written into posAccum.y before fn_80012E04 sees it.
+ * intersection height is written into posAccum.y before RefineActorGroundY sees it.
  *
  * NonMatching: control flow/field offsets/call arguments cross-checked
  * against ground-truth disasm; the remaining gap is register allocation and
@@ -209,7 +209,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 posAccum.y = -(*(f32 *) (hit + 0xC) + ((*(f32 *) (hit + 0) * posAccum.x) + (*(f32 *) (hit + 8) * posAccum.z))) / *(f32 *) (hit + 4);
 
-                if (fn_80012E04(arg0, arg1, &posAccum.x, *(f32 *) (obj + 0x9c)) == 0x10) {
+                if (RefineActorGroundY(arg0, arg1, &posAccum.x, *(f32 *) (obj + 0x9c)) == 0x10) {
                     *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
                 } else {
                     *(u16 *) (obj + 0x114) = 0;
@@ -300,7 +300,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (TryCollectMotionSweep((MotionSweep *) marker)) {
                     FireActorMovementEvent(arg0, 0xA);
                 } else {
-                    fn_800128F8(arg0, arg1);
+                    AbandonGroundMovement(arg0, arg1);
                 }
             }
         } else if ((*(u16 *) (obj + 0x114) & 0xff00) == 0x400) {
@@ -308,7 +308,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             if (((speedSq < lbl_8029CB08) &&
                  (*(f32 *) (obj + 0x2c) * *(f32 *) (obj + 0x2c) + *(f32 *) (obj + 0x30) * *(f32 *) (obj + 0x30) < lbl_8029CB3C)) ||
                 ((s8) (u8) *(u16 *) (obj + 0x114) == 0x7F)) {
-                fn_800128F8(arg0, arg1);
+                AbandonGroundMovement(arg0, arg1);
             }
         }
     }

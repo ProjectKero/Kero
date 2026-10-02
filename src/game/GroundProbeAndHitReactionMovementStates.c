@@ -24,10 +24,10 @@
 #include "game/fn_8003E3D4.h"
 #include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/AdvanceTrackCursor.h"
 #include "game/GroundHeightAbove.h"
-#include "game/fn_80018320.h"
+#include "game/CommitSwingHitReaction.h"
 #include "game/DispatchActorHit.h"
 #include "game/SharedConstants.h"
 
@@ -93,7 +93,7 @@ extern const f32 lbl_8029CB98;
  * game/UpdateCorridorFollowMovementState.c's own sibling movement-state handler where the same
  * callees are shared. */
 
-#include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - matches both real call sites below exactly */
+#include "game/RefineActorGroundY.h" /* real confirmed 4-arg signature (see that header's own doc comment) - matches both real call sites below exactly */
 
 
 
@@ -116,7 +116,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_8004F8B4.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/DispatchActorHit.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
 #include "game/fn_8004F678.h"
 
@@ -179,7 +179,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * point. If nothing is found, forces state 0x8000 ("no ground"). If the
  * found node is a legitimate candidate (either an "in-air" state or a
  * shallow-enough slope), solves a plane equation for the actor's real Y
- * position there via fn_80012E04, updates `+0x114` from the ground
+ * position there via RefineActorGroundY, updates `+0x114` from the ground
  * node's own cached kind, and - unless fully airborne (`+0x1C` set) -
  * either commits the new position directly or (when close enough to the
  * current position) blends a rotated "lean" direction and possibly spawns
@@ -259,7 +259,7 @@ void UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
             s32 band;
 
             spProbe.y = -(nd + ((nx * spProbe.x) + (nz * spProbe.z))) / ny;
-            band = fn_80012E04(arg0, arg1, &spProbe.x, *(f32 *) (obj + 0x9C));
+            band = RefineActorGroundY(arg0, arg1, &spProbe.x, *(f32 *) (obj + 0x9C));
 
             if (band == 0x10) {
                 *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
@@ -269,7 +269,7 @@ void UpdateGroundLedgeProbeMovementState(void *arg0, void *arg1, f32 farg0) {
 
             if (*(u32 *) (obj + 0x1C) != 0) {
                 *(Vec *) (self + 0x38) = spProbe;
-                fn_800128F8(arg0, arg1);
+                AbandonGroundMovement(arg0, arg1);
                 goto collision_tail;
             }
 
@@ -312,7 +312,7 @@ ledge_search:
                     }
 
                     if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE8)) {
-                        fn_800128F8(arg0, arg1);
+                        AbandonGroundMovement(arg0, arg1);
                     }
                     return;
                 }
@@ -320,7 +320,7 @@ ledge_search:
 
             *(Vec *) (self + 0x38) = spProbe;
 
-            if ((band & 4) && fn_80018320(arg0, arg1, farg0) > 0) {
+            if ((band & 4) && CommitSwingHitReaction(arg0, arg1, farg0) > 0) {
                 return;
             }
 
@@ -396,7 +396,7 @@ state_switch:
             dirSq = *(f32 *) (obj + 0x2C) * *(f32 *) (obj + 0x2C) + *(f32 *) (obj + 0x30) * *(f32 *) (obj + 0x30) + *(f32 *) (obj + 0x34) * *(f32 *) (obj + 0x34);
 
             if ((velSq < lbl_8029CB08 && dirSq < lbl_8029CB4C) || (s8) (u8) *(u16 *) (obj + 0x114) == 0x7F) {
-                fn_800128F8(arg0, arg1);
+                AbandonGroundMovement(arg0, arg1);
             }
             if (fn_8004F884() != 0) {
                 u16 sel2 = *(u16 *) (obj + 0x114) & 0xFF00;
@@ -485,7 +485,7 @@ collision_tail:
                 }
 
                 if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4)) {
-                    fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C));
+                    RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C));
                     FireActorMovementEvent(arg0, 6);
                 }
             }
@@ -822,7 +822,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     }
                     FireActorMovementEvent(arg0, evt);
                 } else {
-                    fn_800128F8(arg0, arg1);
+                    AbandonGroundMovement(arg0, arg1);
                 }
 
                 if (sel2 == 0x200 || sel2 == 0x800) {

@@ -49,7 +49,7 @@ typedef struct ActorType8DecalData {
 /* kind==0x12's own real data - a full alternative to ActorType8ExtraData
  * (not nested inside it; same kind/unk5 prefix at +4/+5, real fields
  * replace the padding from +0x6 onward). Confirmed by CROSS-CHECKING 2
- * independent callers (game/fn_8002F4D0.c, game/
+ * independent callers (game/AllocActorType8Kind12.c, game/
  * AllocChildActorWithShapeRecordBuffer.c) against fresh ground-truth
  * disasm - each writes a different, mostly non-overlapping subset of
  * these fields; the one apparent overlap (+0x28) is the exact same 2
@@ -61,8 +61,8 @@ typedef struct ActorType8Kind12Data {
     u8 kind;    /* 0x4: always 0x12 */
     u8 unk5;    /* 0x5: always 0 */
     u16 unk6;   /* 0x6: always 0x2000 */
-    f32 unk8;   /* 0x8: a caller-supplied float param in fn_8002F4D0.c; same value as unkC4 in AllocChildActorWithShapeRecordBuffer.c */
-    f32 unkC;   /* 0xC: a caller-supplied float param in fn_8002F4D0.c */
+    f32 unk8;   /* 0x8: a caller-supplied float param in AllocActorType8Kind12.c; same value as unkC4 in AllocChildActorWithShapeRecordBuffer.c */
+    f32 unkC;   /* 0xC: a caller-supplied float param in AllocActorType8Kind12.c */
     u16 unk10;  /* 0x10: an index, AllocChildActorWithShapeRecordBuffer.c only */
     u16 unk12;  /* 0x12: same index repeated, AllocChildActorWithShapeRecordBuffer.c only */
     f32 unk14;  /* 0x14: AllocChildActorWithShapeRecordBuffer.c only */
@@ -73,7 +73,7 @@ typedef struct ActorType8Kind12Data {
     u8 unk25;   /* 0x25: always 0, AllocChildActorWithShapeRecordBuffer.c only */
     u8 pad26[0x2];
     u16 unk28;  /* 0x28: always 0, confirmed by both callers */
-    u16 unk2A;  /* 0x2A: always 0, fn_8002F4D0.c only */
+    u16 unk2A;  /* 0x2A: always 0, AllocActorType8Kind12.c only */
     u8 pad2C[0x98];
     f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */
     void (*callback)(void *extra, void *arg, s32 unused, void *self); /* 0xC8: NULL until a code 0x1C part sets its own (InitActorCode1C) */

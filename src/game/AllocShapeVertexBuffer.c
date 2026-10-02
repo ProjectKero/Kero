@@ -12,7 +12,7 @@
  * Allocates a zeroed buffer of 0x14 bytes per vertex of every
  * SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER primitive in `model`'s enabled
  * shapes, for a render slot's RenderSlotExtraData.vertexBuffer (freed by
- * fn_8012C3E0). Returns NULL when there are no such vertices or the
+ * FreeRenderSlotVertexBuffer). Returns NULL when there are no such vertices or the
  * allocation fails.
  */
 void *AllocShapeVertexBuffer(ParsedBlobHeader *model) {

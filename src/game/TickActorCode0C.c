@@ -31,7 +31,7 @@
  * state 12. */
 
 #include "game/OctreeCollision.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 #include "game/SaveSlotState.h"
 #include "game/TickActorCode0C.h"
 #include "game/ActorTick.h"
@@ -123,7 +123,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                     M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
                     M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
                     FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                    fn_80134C74(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 1);
+                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 1);
                 }
             }
             break;
@@ -137,7 +137,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 SwitchAnimChannel(NULL, 0);
                 *flags &= 0xBFFFFFFF;
                 M2C_FIELD(sub, u8 *, 0x1C) = 3U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 2);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 2);
             }
             break;
         }
@@ -206,7 +206,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 flags = M2C_FIELD(rec, s32 **, 0x74);
                 *flags |= 0x40000000;
                 M2C_FIELD(sub, u8 *, 0x1C) = 4U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 3);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 3);
             }
             break;
         }
@@ -282,7 +282,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 M2C_FIELD(st, u32 *, 0xC) = 0U;
                 M2C_FIELD(st, u8 *, 2) = 0U;
                 M2C_FIELD(sub, u8 *, 0x1C) = 5U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 4);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 4);
             }
             break;
         }
@@ -300,7 +300,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 M2C_FIELD(st, u8 *, 4) = 0U;
                 SwitchAnimChannel(rec, 4);
                 M2C_FIELD(sub, u8 *, 0x1C) = 6U;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 5);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 5);
             }
             break;
         }
@@ -333,7 +333,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                     }
                     SwitchAnimChannel(rec, 5);
                     M2C_FIELD(sub, u8 *, 0x1C) = 9U;
-                    fn_80134C74(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 8);
+                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 8);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
@@ -427,7 +427,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
             if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xBU;
-                fn_80134C74(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 9);
+                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 9);
             }
             break;
         }

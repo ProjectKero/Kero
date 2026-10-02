@@ -6,7 +6,7 @@
 
 /* The shared segment-sweep query record (`a`/`a1`/`sweep`/`record` in
  * various consumers) used throughout the large collision-sweep cluster -
- * cross-confirmed field-by-field across game/fn_800B3C44.c/
+ * cross-confirmed field-by-field across game/TestSweepVsFaceMesh.c/
  * game/TestSweepVsFaceWithComputedNormal.c/game/TestSweepVsSkinnedMeshEntry.c/
  * game/TestSweepVsStaticMeshEntry.c/game/TestNodeCollisionCluster.c
  * (TestPointVsActor's own local scratch build of it) and

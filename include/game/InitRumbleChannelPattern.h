@@ -12,7 +12,7 @@
  * pointer compare, not an unsigned `cmplwi` as a scalar `s32`/`u32`
  * type would produce here). Every real call site now uses this shared
  * header (game/SwingAndYAxisMovementStates.c,
- * game/UpdateCorridorFollowMovementStates.c, game/fn_80018320.c,
+ * game/UpdateCorridorFollowMovementStates.c, game/CommitSwingHitReaction.c,
  * game/UpdateHoleCompletionMovementState.c,
  * game/DispatchAttractModeAimReaction.c, game/UpdateChampionSwingPhase.c)
  * - fixed 2026-09-24; several of the old per-file local externs had

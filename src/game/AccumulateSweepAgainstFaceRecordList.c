@@ -16,7 +16,7 @@
  *
  * `a`'s shape is a collision face mesh (ShapeFaceMesh): its face normals
  * follow its vertices, and its length-prefixed face index lists follow
- * the normals (same normal/face co-iteration idiom as fn_800B3C44.c - the
+ * the normals (same normal/face co-iteration idiom as TestSweepVsFaceMesh.c - the
  * two are siblings over the same per-level mesh). Builds a local query record from `b`
  * (raw-copies its own +0x38/+0x3c/+0x40 fields), `c` (a Vec3, copied as
  * the record's running "position"), and `e` (a float), then for each of

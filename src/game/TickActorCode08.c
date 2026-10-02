@@ -20,7 +20,7 @@
 #include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
 #include "game/TickActorCode08.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08State *sub);
 
@@ -59,7 +59,7 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
                         playerExtra->pose = 8;
                         sub->phase = 1;
                         sub->grabbed = 1;
-                        fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 1);
+                        BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 1);
                     }
                 }
             }
@@ -80,28 +80,28 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
             sub->timer = lbl_8029D2D4;
             sub->phase = 2;
             PlaySfxAtPositionB(0xF8, &actor->pos, lbl_8029D2EC);
-            fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 2);
+            BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 2);
             break;
         }
         case 2:
             sub->timer = sub->timer - tick->dt;
             if (!(sub->timer > lbl_8029D2D8)) {
                 sub->phase = 3;
-                fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 3);
+                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 3);
             }
             break;
         case 3:
             sub->timer = sub->timer - tick->dt;
             if (!(sub->timer > lbl_8029D2D0)) {
                 sub->phase = 4;
-                fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 4);
+                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 4);
             }
             break;
         case 4:
             sub->timer = sub->timer - tick->dt;
             if (!(sub->timer > lbl_8029D2CC)) {
                 sub->phase = 5;
-                fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 5);
+                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 5);
             }
             break;
         case 5:
@@ -124,10 +124,10 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
         case 7:
             if (g_levelData->player == NULL) {
                 sub->phase = 9;
-                fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
+                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
             } else if (!IsLevelPlayerFlatNear(actor, lbl_8029D2D4)) {
                 sub->phase = 9;
-                fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
+                BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
             }
             break;
         case 8:
@@ -207,5 +207,5 @@ static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08Stat
     SetCurrentSlotFlag0x92();
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
-    fn_80134C74(g_scene->eventRecords, sub->eventCode, actor, (void *) 6);
+    BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 6);
 }

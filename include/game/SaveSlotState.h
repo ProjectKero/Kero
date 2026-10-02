@@ -224,15 +224,15 @@ extern SaveDataBuffer g_saveDataBuffer;
  * 334/351 of g_actorEventOpcodeTable): a base+1-indexed array of (at
  * least) 5 independent per-category byte counters at +0x1E, +0x1F, +0x20,
  * +0x21, +0x22 (index = one-based `categoryId`, byte = `+0x1D+categoryId`),
- * each incremented by 1 (capped at 99 via `fn_8006E3DC(state,
+ * each incremented by 1 (capped at 99 via `GetItemPurchaseCount(state,
  * categoryId-1) < 0x63` before the store) whenever an in-level
  * "category `categoryId` item collected" actor event fires. NOT part of
  * the +0x70 money/points total (that's a separate, already-confirmed
- * field - see game/ShopMenuGrid.c's own comment). `fn_8006E3DC(state,
+ * field - see game/ShopMenuGrid.c's own comment). `GetItemPurchaseCount(state,
  * idx)` (0-based idx, idx = categoryId-1) is the real read-side accessor
  * for these same counters - confirmed by game/ShopMenuGrid.c/
- * game/ShopState.c literally calling `fn_8006E3DC(saveSlot, 0)`,
- * `fn_8006E3DC(saveSlot, 1)`, `fn_8006E3DC(saveSlot, 2)` to test all
+ * game/ShopState.c literally calling `GetItemPurchaseCount(saveSlot, 0)`,
+ * `GetItemPurchaseCount(saveSlot, 1)`, `GetItemPurchaseCount(saveSlot, 2)` to test all
  * 3 of the first 3 categories for "maxed out" (>=99).
  *
  * The Shop screen (game state 5) surfaces only the first 3 of these
@@ -251,7 +251,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     category's tab) - a boolean reuse of the same physical counters.
  *   - game/ShopMenuGrid.c/game/ShopState.c gate per-item purchase
  *     availability: an item's own "category" byte (`item->0`) is looked
- *     up via `fn_8006E3DC(saveSlot, item->0)` - if >=99 the item is
+ *     up via `GetItemPurchaseCount(saveSlot, item->0)` - if >=99 the item is
  *     marked "maxed" (state 2); if all of categories 0/1/2 are >=99 the
  *     whole grid is marked globally maxed (`ctx->3 |= 2`).
  * Real-world label for what a "category" represents (e.g. a crafting-

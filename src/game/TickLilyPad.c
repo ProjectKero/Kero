@@ -23,7 +23,7 @@
 #include "game/StartActorEvent.h"
 #include "game/TickLilyPad.h"
 #include "game/TickLilyPadSpiral.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 /**
  * @note Address: 0x800512D0
@@ -142,7 +142,7 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
                     PlaySfxAtPositionB(0x11A, &actor->pos, lbl_8029D92C);
                     break;
                 }
-                fn_80134C74(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
+                BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
             } else {
                 f32 x = state->dirX;
                 f32 z = state->dirZ;
@@ -165,7 +165,7 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
             state->timer = state->timer - tick->dt;
             if (g_levelData->player == NULL || state->timer < kFadeZero) {
                 state->mode = LILY_PAD_WAIT;
-                fn_80134C74(g_scene->eventRecords, state->eventIndex, actor, (void *) 3);
+                BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 3);
             }
             break;
         }

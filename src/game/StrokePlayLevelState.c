@@ -60,7 +60,7 @@
 #include "game/CopyPlayerCustomization.h"
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/FreeAllWidgetRecords.h"
-#include "game/fn_8013FC1C.h"
+#include "game/StepPadRumbleChannels.h"
 #include "game/StopAmbientTrack.h"
 #include <dolphin/mtx.h>
 #include <string.h>
@@ -83,9 +83,9 @@
 #include "game/SpawnLevelPlayer.h"
 #include "game/LoadLevelTextureSets.h"
 #include "game/SpawnSparkleNode.h"
-#include "game/fn_80066F10.h"
+#include "game/ClearConfigStateHead.h"
 #include "game/InitThrowResultScreen.h"
-#include "game/fn_8006E3AC.h"
+#include "game/ClearLevelTickBlob.h"
 #include "game/PickStrokePlayKinds.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
@@ -470,7 +470,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * `g_levelTransitionParams`, tears the level down, and clears
  * `g_levelData` - same teardown sequence (`ForwardToSetDebugFlagByte0x4`,
  * `ConditionalHeapFree2`, `CopyPlayerCustomization`, the 3 conditional frees,
- * `FreeLevelTextureSets`, `fn_8013FC1C`, `ReleaseObjectPoolNodes`,
+ * `FreeLevelTextureSets`, `StepPadRumbleChannels`, `ReleaseObjectPoolNodes`,
  * `ResetScene`, the ambient-channel-7..4 sweep, `Z_Free`)
  * as Champion's own `ExitLevelState` and Attract Mode's own
  * `ExitLevelStateAttractMode`.
@@ -597,7 +597,7 @@ void ExitLevelStateStrokePlay(void) {
 
     FreeLevelTextureSets(ctx);
 
-    fn_8013FC1C(g_padRumbleChannels);
+    StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ReleaseObjectPoolNodes(g_scene, ctx + 0x1164);
@@ -654,7 +654,7 @@ extern u8 lbl_8016E4A8[0x14]; /* per-player character/costume selection lookup, 
  *    via a whole-.text `bl WriteS16RecordFields` search). `WriteS16RecordFields` itself
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
  *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
- *    per-scene sub-struct `StartActorEvent`/`fn_80134C74`'s own dispatch
+ *    per-scene sub-struct `StartActorEvent`/`BindActorEventRecord`'s own dispatch
  *    shape already reads elsewhere (see game/FinishHitReaction.c/
  *    game/UpdateWobbleSpring.c), allocated via
  *    game/AllocActorEventRecords.c's own 0x530-byte header + N*0x42C
@@ -945,8 +945,8 @@ void InitLevelStateStrokePlay(void) {
     SetupVec3AddPairedSingle(scene->activeView, ctx + 0x18, kStateFieldC150Zero,
         lbl_8029E8B4, kStateFieldC150Zero);
     *(f32 *) (ctx + 0x8600) = lbl_8029E8A0;
-    fn_80066F10(ctx + 0x10000);
-    fn_8006E3AC();
+    ClearConfigStateHead(ctx + 0x10000);
+    ClearLevelTickBlob();
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {

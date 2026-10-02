@@ -32,7 +32,7 @@
 #include "game/UnitAxes.h"
 #include "game/UpdateGadgetSpinState.h"
 #include "game/GadgetEventLogReplay.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 /**
  * @note Address: 0x80060490
@@ -108,7 +108,7 @@ s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *e
             if (id != 0) {
                 ActorEventRecordManager *records = g_scene->eventRecords;
 
-                fn_80134C74(records, id, actor, (void *) GetTrackerStep(&g_timedEventLog));
+                BindActorEventRecord(records, id, actor, (void *) GetTrackerStep(&g_timedEventLog));
             }
             ResetStepTracker(&g_timedEventLog);
             extra->timer = lbl_8029DBF8;

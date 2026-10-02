@@ -33,7 +33,7 @@ extern const f32 lbl_8029CB70;
 /* Still-undecompiled callees OUTSIDE this pass's own scope - signatures
  * inferred strictly from THIS function's own real disasm at each call
  * site, not independently confirmed against their own bodies. */
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 #include "game/fn_8004F678.h"
 /* SetVec3.h/SetupVec3AddPairedSingle.h - real headers, used directly (was flagged
  * by a scattered-extern scan: local externs here disagreed with both on
@@ -61,14 +61,14 @@ extern const f32 lbl_8029CB70;
  * StartActorEvent call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
 #include "game/FindGroundHeight.h"
-#include "game/fn_80018320.h"
+#include "game/CommitSwingHitReaction.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/GetCoursePlanetIndex.h"
 #include "game/fn_8003E3D4.h"
 #include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/DispatchActorHit.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/UnitAxes.h"
 
 /**
@@ -88,7 +88,7 @@ extern const f32 lbl_8029CB70;
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via SeatActorOnGroundNode / SeatActorOnCachedGround), dispatches on the
  * resulting duration bucket (`arg1->0x114`) to either fire a hazard
- * marker callback + FireActorMovementEvent event 6, or fn_800128F8, and returns.
+ * marker callback + FireActorMovementEvent event 6, or AbandonGroundMovement, and returns.
  *
  * Otherwise (the main per-frame path): if none of bits 0x1A are set,
  * advances the corridor cursor exactly like UpdateCorridorFollowVariantMovementState's own corridor-
@@ -102,8 +102,8 @@ extern const f32 lbl_8029CB70;
  * spawns a splash/impact hit-reaction node (SimulateProjectileLanding/CollectSweepHits)
  * gated on the delta's dot sign, or (bit 8 set) re-scans the corridor
  * for the next node and runs a SECOND collision-dispatch tail variant,
- * or (bits 0x10/no-hit-node) calls fn_80012E04 and forwards to
- * fn_80018320 or adopts the resulting ground normal. Finally, if bit 2
+ * or (bits 0x10/no-hit-node) calls RefineActorGroundY and forwards to
+ * CommitSwingHitReaction or adopts the resulting ground normal. Finally, if bit 2
  * isn't set, classifies the shot via FindGroundHeight (0 = still short unless
  * `g_scene->0x1C->0x364` reads a fixed "hole sunk" marker value;
  * 3/4 = sunk, adopting the hit node on 3) and sets bit 2 once resolved.
@@ -231,7 +231,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 return;
             }
         }
-        fn_800128F8(arg0, arg1);
+        AbandonGroundMovement(arg0, arg1);
         return;
     }
 
@@ -484,7 +484,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     CollectSweepHits(marker);
                     marker->unk7E = 0;
                 } else {
-                    fn_800128F8(arg0, arg1);
+                    AbandonGroundMovement(arg0, arg1);
                     return;
                 }
             }
@@ -596,14 +596,14 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 AdvanceAnimTimerAndEvaluate(arg0, farg0);
                 {
                     f32 out[3];
-                    s32 r = fn_80012E04(arg0, arg1, out, *(f32 *) (obj + 0x9c));
+                    s32 r = RefineActorGroundY(arg0, arg1, out, *(f32 *) (obj + 0x9c));
                     if (r == 0x10) {
                         *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
                     } else {
                         *(u16 *) (obj + 0x114) = 0;
                     }
                     if (r & 4) {
-                        fn_80018320(arg0, arg1, farg0);
+                        CommitSwingHitReaction(arg0, arg1, farg0);
                     } else {
                         u8 *hit = *(u8 **) (obj + 8);
                         if (hit == NULL) {
@@ -622,14 +622,14 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
         {
             f32 out[3];
-            s32 r = fn_80012E04(arg0, arg1, out, *(f32 *) (obj + 0x9c));
+            s32 r = RefineActorGroundY(arg0, arg1, out, *(f32 *) (obj + 0x9c));
             if (r == 0x10) {
                 *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
             } else {
                 *(u16 *) (obj + 0x114) = 0;
             }
             if (r & 4) {
-                fn_80018320(arg0, arg1, farg0);
+                CommitSwingHitReaction(arg0, arg1, farg0);
             } else {
                 u8 *hit = *(u8 **) (obj + 8);
                 if (hit == NULL) {

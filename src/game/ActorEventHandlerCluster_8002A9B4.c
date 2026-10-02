@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include <game/GameState.h>
-#include "game/fn_8006E3DC.h"
+#include "game/GetItemPurchaseCount.h"
 #include "game/OpGetSlotByteField0x84.h"
 #include "game/SaveSlotState.h"
 
@@ -28,7 +28,7 @@
  * selected by `stack[-2]`)'s own `field0x85..field0x89` 5-byte slot array
  * for an empty (0) slot. On the first empty slot found: clamps the
  * counter to `0x63-count` (a SET, not an increment - only fires if the
- * raw counter read via `fn_8006E3DC` would otherwise exceed that cap),
+ * raw counter read via `GetItemPurchaseCount` would otherwise exceed that cap),
  * records `itemId` into the slot, and returns. If all 5 slots are
  * already occupied, and the player's own `field0x17` byte is 0 (a
  * different reuse of the same physical byte `PlayerRecord`'s own doc
@@ -79,7 +79,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
         if (itemId == 0) {
             return;
         }
-        if (fn_8006E3DC(state, itemId - 1) < 0x63) {
+        if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
             state[itemId + 0x1D]++;
         }
     } else {
@@ -103,7 +103,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
             if (slots[i] == 0) {
                 s32 remaining = 0x63 - count;
 
-                if (fn_8006E3DC(state, itemId - 1) > remaining) {
+                if (GetItemPurchaseCount(state, itemId - 1) > remaining) {
                     state[itemId + 0x1D] = (u8) remaining;
                 }
                 slots[i] = (u8) itemId;
@@ -115,7 +115,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
             if (itemId == 0) {
                 return;
             }
-            if (fn_8006E3DC(state, itemId - 1) < 0x63) {
+            if (GetItemPurchaseCount(state, itemId - 1) < 0x63) {
                 state[itemId + 0x1D]++;
             }
         }
@@ -129,7 +129,7 @@ void OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter(ActorEventRecord *rec
  *
  * Entry 334 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused. If
- * stack[-1] is nonzero, calls fn_8006E3DC(g_currentSaveSlot, stack[-1]-1)
+ * stack[-1] is nonzero, calls GetItemPurchaseCount(g_currentSaveSlot, stack[-1]-1)
  * (target not independently landed - signature is a working guess from
  * this call site); if the result is less than 99, increments the byte
  * counter at g_currentSaveSlot[stack[-1]]+0x1D.
@@ -140,7 +140,7 @@ void OpIncrementSoundCategoryCounter(ActorEventRecord *record, void *stack) {
     s32 index = argStack[-1];
 
     if (index != 0) {
-        if (fn_8006E3DC(state, index - 1) < 0x63) {
+        if (GetItemPurchaseCount(state, index - 1) < 0x63) {
             state[index + 0x1D]++;
         }
     }

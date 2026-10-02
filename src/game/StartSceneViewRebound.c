@@ -15,7 +15,7 @@
 #include "game/StartSceneViewRebound.h"
 #include "game/UnitAxes.h"
 #include "game/GetSweepPathApexPoint.h"
-#include "game/fn_800114F4.h"
+#include "game/RewindActorSnapshot.h"
 
 /**
  * @note Address: 0x800BCD38
@@ -62,7 +62,7 @@ void StartSceneViewRebound(SceneView *view, Actor *target) {
             view->camera.eye.y = lbl_8029EE28 + dist;
         }
     }
-    fn_800114F4(target, 0x14);
+    RewindActorSnapshot(target, 0x14);
     AddVec(&view->lookTarget, &target->pos, &view->targetOffset);
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &view->lookTarget, &g_unitAxes[1]);
 }

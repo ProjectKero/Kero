@@ -17,7 +17,7 @@
  *    own top comment for the full state machine). Reset to 0 by
  *    InitMusicStreamState (TRUE 100%), then immediately kicked to 1.
  *  - rateFlagLow: bit 0 of the `flags` argument to
- *    RequestMusicStreamStart (TRUE 100%); read back by fn_800CDD30
+ *    RequestMusicStreamStart (TRUE 100%); read back by OnMusicStreamPrepared
  *    (the DVDPrepareStreamAsync callback, TRUE 100%) to decide whether to
  *    request an automatic end-of-stream stop.
  *  - rateSelect: bit 1 of that same `flags` argument, stored UNSHIFTED

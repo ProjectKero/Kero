@@ -17,7 +17,7 @@
 #include "game/SharedConstants.h"
 #include "game/StartActorEvent.h"
 #include "game/TickLandingBonusBalloon.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/GetLevelEffectActor.h"
 #include "perlin/noise.h"
 
@@ -48,7 +48,7 @@ extern const f32 lbl_8029E3BC;
  * balloon towards the camera. 4: the model turns about the vertical for
  * lbl_8029E3B0 seconds, a sound playing partway. 5-7 step on (the model is
  * hidden again at 6, with event 3). 8: event 4, lets the player go
- * (fn_800128F8) and stops ticking (flag 0x20000000). 9 un-hides the balloon
+ * (AbandonGroundMovement) and stops ticking (flag 0x20000000). 9 un-hides the balloon
  * once the level has no player; 10 puts it back to its start. Except while
  * popped, in modes 1 and 2 the balloon bobs about its home on perlin noise
  * during states 0-2.
@@ -172,7 +172,7 @@ void TickLandingBonusBalloon(ActorTick *tick, Actor *actor) {
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
         }
-        fn_800128F8(extra->target, extra->target->extraData);
+        AbandonGroundMovement(extra->target, extra->target->extraData);
         extra->target = NULL;
         actor->flags |= 0x20000000;
         break;

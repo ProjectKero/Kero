@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "game/SinCosPoly.h"
 #include "game/TickLilyPadSpiral.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 extern const f32 lbl_8029D950;
 extern const f32 lbl_8029D954;
@@ -43,7 +43,7 @@ void TickLilyPadSpiral(ActorTick *tick, Actor *anchor, LilyPadState *state) {
     state->progress = state->progress + step;
     if (state->progress >= lbl_8029D950) {
         state->mode = 4;
-        fn_80134C74(g_scene->eventRecords, state->eventIndex, anchor, (void *) 2);
+        BindActorEventRecord(g_scene->eventRecords, state->eventIndex, anchor, (void *) 2);
         return;
     }
 

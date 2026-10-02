@@ -36,7 +36,7 @@ typedef enum ShopMenuGridMode {
     SHOP_GRID_MODE_UNKNOWN_4 = 4, /* real purpose not confirmed - eases ctx->0xA8 (wraps mod a cap)/ctx->0xAC toward a 2nd cap, advances to UNKNOWN_5 */
     SHOP_GRID_MODE_UNKNOWN_5 = 5, /* real purpose not confirmed - eases ctx->0xB0/0xB4/0xAC/0xA8 toward a resting state, advances to CAMERA_PAN */
     SHOP_GRID_MODE_CAMERA_PAN = 6, /* builds/applies a rotation matrix (Mtx33ToMtx44Alt/BuildRotationMatrices/Mtx44ToMtx33) - a real camera-pan animation, already established in this file's own top comment; resets to identity and advances to UNKNOWN_7 on completion */
-    SHOP_GRID_MODE_UNKNOWN_7 = 7, /* real purpose not confirmed - updates per-tab purchase/badge counters (ctx->0x8/0xB/0x10/... from g_currentSaveSlot) and a 3-category completion check (fn_8006E3DC(slot,i)>=0x63 for i=0..2), advances to UNKNOWN_8 */
+    SHOP_GRID_MODE_UNKNOWN_7 = 7, /* real purpose not confirmed - updates per-tab purchase/badge counters (ctx->0x8/0xB/0x10/... from g_currentSaveSlot) and a 3-category completion check (GetItemPurchaseCount(slot,i)>=0x63 for i=0..2), advances to UNKNOWN_8 */
     SHOP_GRID_MODE_UNKNOWN_8 = 8  /* real purpose not confirmed - blends final display-position fields (0x2F0-0x2FC) via factor ctx->0x310, then on completion seeds the next item-info record's own threshold fields and returns to UNKNOWN_1 */
 } ShopMenuGridMode;
 

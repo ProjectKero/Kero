@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* Real body (src/game/fn_8006E288.c) never reads its argument, but the
+/* Real body (src/game/GetLevelTickDelta.c) never reads its argument, but the
  * real caller (game/ActorEventHandlerCluster_8002AC68.c's
  * OpResetConfigStateByte2, part of the batch-mined byte-for-byte
  * OpForwardActorInitValue-shaped cluster that always forwards its

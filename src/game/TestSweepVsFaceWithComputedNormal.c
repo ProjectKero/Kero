@@ -33,7 +33,7 @@ extern const f32 lbl_8029ED68;   /* small positive epsilon, front-face cull thre
  * vertices via the now-landed game/ComputeTriangleNormal.c (a real
  * cross-product-from-3-points + normalize helper).
  *
- * `a` is the same shared struct as game/fn_800B3C44.c/TestSweepVsFacePlaneAndPolygonAlt.c/
+ * `a` is the same shared struct as game/TestSweepVsFaceMesh.c/TestSweepVsFacePlaneAndPolygonAlt.c/
  * game/TestSweepVsSkinnedMeshEntry.c (`a->4` = margin/threshold, `a->0xb8`/`a->0xc4` = the
  * 2 points game/TestSweepVsSkinnedMeshEntry.c's own TransformPoints call transformed into it,
  * `a->0xa0` = a "remaining sweep" output vector, same convention as

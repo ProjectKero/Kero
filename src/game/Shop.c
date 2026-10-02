@@ -23,7 +23,7 @@
 #include "game/GameSystem.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/TickChampionSceneFrame.h"
-#include "game/fn_8006E3DC.h"
+#include "game/GetItemPurchaseCount.h"
 #include "game/RenderSlotAnim.h"
 #include "game/Mtx44ToMtx33.h"
 #include "game/Mtx33ToMtx44Alt.h"
@@ -351,7 +351,7 @@ void UpdateShopState(s32 arg) {
  * signatures already confirmed elsewhere in this codebase
  * (ConcatMtx44/Mtx44Identity - see game/RenderPipeline.c/game/AllocTask.c),
  * PLUS several more m2c argument-count misattributions found and fixed by
- * hand: fn_8006E3DC's 2 single-arg-looking call sites are both missing
+ * hand: GetItemPurchaseCount's 2 single-arg-looking call sites are both missing
  * their real 1st arg, `g_currentSaveSlot`, silently reused from far
  * earlier in the function (same class of bug as
  * game/OptionsLanguageSetting.c's documented ConfigurePadRepeatState case);
@@ -364,7 +364,7 @@ void UpdateShopState(s32 arg) {
  * different real function at a different address - see
  * game/Mtx44Mtx33Convert.c); `RotYXZToMtx44` is now decompiled alongside
  * its retail-contiguous twin `RotZXYToMtx44` in game/BuildRotationMatrices.c;
- * `TickChampionSceneFrame`/`fn_8006E3DC`/`UnlockBottleCap`/`SwitchAnimChannel` all have real,
+ * `TickChampionSceneFrame`/`GetItemPurchaseCount`/`UnlockBottleCap`/`SwitchAnimChannel` all have real,
  * project-wide-confirmed signatures via their own shared headers.
  * `AdvanceAnimTimerAndEvaluate` remains only signature-confirmed (its own body depends on
  * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
@@ -403,8 +403,8 @@ void UpdateShopState(s32 arg) {
  *  - The post-switch "item price/afford state" block gates on
  *    `ctx->3 == 3`, and its `else` side is itself split on `ctx->2`
  *    into 2 STATICALLY separate (byte-identical)
- *    `fn_8006E3DC(g_currentSaveSlot, item->0)`-then-threshold blocks -
- *    this function has 5 real `fn_8006E3DC` call sites total, not 4.
+ *    `GetItemPurchaseCount(g_currentSaveSlot, item->0)`-then-threshold blocks -
+ *    this function has 5 real `GetItemPurchaseCount` call sites total, not 4.
  *    `ctx->2` doesn't change the outcome (both branches compute the
  *    same result) but is reproduced verbatim since retail's own
  *    compiled code genuinely branches on it rather than folding the
@@ -867,7 +867,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
                     M2C_FIELD(arg0, u8 *, 3) = M2C_FIELD(arg0, u8 *, 3) | 1;
                     M2C_FIELD(arg0, u8 *, 2) = 1;
                 }
-                if (fn_8006E3DC(g_currentSaveSlot, 0) >= 0x63 && fn_8006E3DC(g_currentSaveSlot, 1) >= 0x63 && fn_8006E3DC(g_currentSaveSlot, 2) >= 0x63) {
+                if (GetItemPurchaseCount(g_currentSaveSlot, 0) >= 0x63 && GetItemPurchaseCount(g_currentSaveSlot, 1) >= 0x63 && GetItemPurchaseCount(g_currentSaveSlot, 2) >= 0x63) {
                     M2C_FIELD(arg0, u8 *, 3) = M2C_FIELD(arg0, u8 *, 3) | 2;
                     M2C_FIELD(arg0, u8 *, 2) = 0;
                 }
@@ -880,9 +880,9 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
          * `if (ctx->3 != 3) { <call> } else { item->1 = 3; }` shape - the
          * real gate is `ctx->3 == 3` for the item->1=3 case, and the
          * "else" side is itself split on `ctx->2` into 2 STATICALLY
-         * separate, byte-identical `fn_8006E3DC(g_currentSaveSlot,
+         * separate, byte-identical `GetItemPurchaseCount(g_currentSaveSlot,
          * item->0)`-then-threshold blocks (2 real, distinct `bl
-         * fn_8006E3DC` call sites, not 1 - confirmed via
+         * GetItemPurchaseCount` call sites, not 1 - confirmed via
          * find_bl_callers: this function has 5 real call sites total, not
          * 4, the 4th/5th being exactly this duplicated pair). `ctx->2`
          * doesn't change the OUTCOME here (both branches compute the
@@ -892,7 +892,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
         if (M2C_FIELD(arg0, u8 *, 3) == 3) {
             M2C_FIELD(item, s8 *, 1) = 3;
         } else if (M2C_FIELD(arg0, u8 *, 2) != 0) {
-            if (fn_8006E3DC(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
+            if (GetItemPurchaseCount(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
                 M2C_FIELD(item, s8 *, 1) = 2;
             } else if (M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
                 M2C_FIELD(item, s8 *, 1) = 1;
@@ -900,7 +900,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
                 M2C_FIELD(item, s8 *, 1) = 0;
             }
         } else {
-            if (fn_8006E3DC(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
+            if (GetItemPurchaseCount(g_currentSaveSlot, M2C_FIELD(item, u8 *, 0)) >= 0x63) {
                 M2C_FIELD(item, s8 *, 1) = 2;
             } else if (M2C_FIELD(g_currentSaveSlot, u32 *, 0x70) < M2C_FIELD(item, u16 *, 6)) {
                 M2C_FIELD(item, s8 *, 1) = 1;
@@ -1235,7 +1235,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
  *     of a base+1-indexed array of per-category "items collected"
  *     counters, incremented by the level-side actor-event handlers in
  *     game/ActorEventHandlerCluster_8002A9B4.c and read back via
- *     `fn_8006E3DC(state, categoryId-1)`; game/ShopState.c/
+ *     `GetItemPurchaseCount(state, categoryId-1)`; game/ShopState.c/
  *     game/ShopMenuGrid.c copy these same 3 bytes into identical
  *     "counter widget" records (mode+target+duration) right alongside
  *     the money total, confirming this is a matching animated count-up
@@ -1405,7 +1405,7 @@ void DrawShopGlowPanelsAndReadouts(void *ctx) {
     /* Second HUD readout: 3 independent 2-digit numbers taken directly
      * from g_currentSaveSlot[0x1E..0x20] - confirmed to be the first 3
      * of a per-category "items collected" counter array (0-99 each,
-     * capped via fn_8006E3DC), NOT part of the money total; same 3
+     * capped via GetItemPurchaseCount), NOT part of the money total; same 3
      * bytes are also used as plain nonzero gates for the tab badges in
      * game/ShopGridBadgeDraw.c. See include/game/SaveSlotState.h for
      * the full disasm-verified writer/reader mechanism; the real-world
@@ -1789,7 +1789,7 @@ void InitShopState(void) {
         M2C_FIELD(ctx, u8 *, 3) = M2C_FIELD(ctx, u8 *, 3) | 1;
         M2C_FIELD(ctx, u8 *, 2) = 1;
     }
-    if (fn_8006E3DC(saveSlot, 0) >= 0x63 && fn_8006E3DC(saveSlot, 1) >= 0x63 && fn_8006E3DC(saveSlot, 2) >= 0x63) {
+    if (GetItemPurchaseCount(saveSlot, 0) >= 0x63 && GetItemPurchaseCount(saveSlot, 1) >= 0x63 && GetItemPurchaseCount(saveSlot, 2) >= 0x63) {
         M2C_FIELD(ctx, u8 *, 3) = M2C_FIELD(ctx, u8 *, 3) | 2;
         M2C_FIELD(ctx, u8 *, 2) = 0;
     }

@@ -18,8 +18,8 @@
 #include "game/UpdateSwingRotationMovementState.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
-#include "game/fn_800128F8.h"
-#include "game/fn_80012E04.h"
+#include "game/AbandonGroundMovement.h"
+#include "game/RefineActorGroundY.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/FindFirstGroundHit.h"
 
@@ -32,14 +32,14 @@
  * sibling of UpdateGroundLedgeProbeMovementState. Each frame it advances the
  * velocity by the slope acceleration, damps it by a factor read from the low
  * byte of the ground kind (obj + 0x114), and finds the ground plane under the
- * next position. On a plane it solves the height there (fn_80012E04); a
+ * next position. On a plane it solves the height there (RefineActorGroundY); a
  * vertical hit that FindFirstGroundHit reports as a floor hands the actor to the swing
  * rotation state (event 0x13), anything else re-seats the actor's frame on the
  * plane and recomputes the slope acceleration (gravity less its component
  * along the normal) and the heading. Without ground it marks the kind
  * 0x8000. A rest check (small acceleration and speed, or a stop kind) or
  * leaving the 0x500 ground kind then launches the trail marker (event 0xA)
- * or falls back to fn_800128F8, and the shared probe sweep closes the frame.
+ * or falls back to AbandonGroundMovement, and the shared probe sweep closes the frame.
  */
 void UpdateGroundSlideMovementState(void *arg0, void *arg1, f32 dt) {
     u8 *self = (u8 *) arg0;
@@ -69,7 +69,7 @@ void UpdateGroundSlideMovementState(void *arg0, void *arg1, f32 dt) {
         s32 band;
 
         pos.y = -(plane->d + ((plane->normal.x * pos.x) + (plane->normal.z * pos.z))) / plane->normal.y;
-        band = fn_80012E04(arg0, arg1, &pos.x, *(f32 *) (obj + 0x9C));
+        band = RefineActorGroundY(arg0, arg1, &pos.x, *(f32 *) (obj + 0x9C));
 
         if (band == 0x10) {
             *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
@@ -138,12 +138,12 @@ void UpdateGroundSlideMovementState(void *arg0, void *arg1, f32 dt) {
             RotatePoint(obj + 0xF8, obj + 0xF8, mtx);
         }
         if (!LaunchLedgeMarker(arg0, obj, lbl_8029CB38, lbl_8029CAE8, lbl_8029CAE4)) {
-            fn_800128F8(arg0, arg1);
+            AbandonGroundMovement(arg0, arg1);
         }
     } else {
         if ((DotVec((Vec *) (obj + 0x6C), (Vec *) (obj + 0x6C)) < lbl_8029CB08 && DotVec((Vec *) (obj + 0x2C), (Vec *) (obj + 0x2C)) < lbl_8029CB4C)
             || (s8) (u8) *(u16 *) (obj + 0x114) == 0x7F) {
-            fn_800128F8(arg0, arg1);
+            AbandonGroundMovement(arg0, arg1);
         }
     }
 

@@ -706,7 +706,7 @@ config.libs = [
             Object(NonMatching, "game/StepNoisePool.c"),
             Object(Matching, "game/fn_8003E3D4.c"),
             Object(Matching, "game/DispatchActorHit.c"),
-            Object(NonMatching, "game/fn_8006E3DC.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
+            Object(NonMatching, "game/GetItemPurchaseCount.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
             Object(Matching, "game/StreamBuffer.c"),
             Object(Matching, "game/ServiceLargeStreamBuffer.c"),
             Object(Matching, "game/OpenAndReadDvdAudioStream.c"),
@@ -731,7 +731,7 @@ config.libs = [
             Object(Matching, "game/AllocActorEventRecords.c"),
             Object(Matching, "game/OpClearBitFlagInRecordArray1.c"),
             Object(Matching, "game/WriteS16RecordFields.c"),
-            Object(Matching, "game/fn_80134AE8.c"),
+            Object(Matching, "game/TearDownOwnerEventRecord.c"),
             Object(Matching, "game/LoadActorEventScripts.c"),
             Object(NonMatching, "game/MessageStrings.c"),  # g_sysMessageStringTable: real EN/JP/ES/FR/DE/IT localized strings extracted from build/orig_main.dol; now the real 0x25C size (wrapped in a MessageStringTable struct with a trailing u32 pad - the extra word is genuinely part of this symbol's own span, confirmed via the immediately-following lbl_8016A5F8 symbol in symbols.txt). Remaining diffs are all pooled-string relocation-name gaps (lbl_XXXXXXXX vs anonymous @N), not a size/shape issue. (This file's .data triggers the benign "Alignment expected 8" SPLIT warning - see file-top note.)
             Object(Matching, "game/sweep_data/sweep_data_8016A5F8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -919,8 +919,8 @@ config.libs = [
             Object(Matching, "game/SetConfigStateWord.c"),
             Object(Matching, "game/CompareConfigStateWords.c"),
             Object(Matching, "game/GetConfigStateWord0x4.c"),
-            Object(Matching, "game/fn_80066EA8.c"),
-            Object(Matching, "game/fn_80066F10.c"),
+            Object(Matching, "game/ResetConfigState.c"),
+            Object(Matching, "game/ClearConfigStateHead.c"),
             Object(NonMatching, "game/TickActorCode26.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
             Object(Matching, "game/fn_80067514.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
@@ -932,7 +932,7 @@ config.libs = [
             Object(NonMatching, "game/AppendSquaredValueCluster_800748C0.c"),  # fn_800748C0/fn_800748F0/fn_80074920 (0x800748C0-0x8007494C): first-time decompile of a previously fully-unclaimed gap. fn_800748C0 appends into a 2-array record (lbl_80263DC8); fn_800748F0/fn_80074920 are 2 alternate "append b^2" categories in lbl_80263DEC, selected by a caller-side mode switch. fn_80074920 TRUE 100%; fn_800748C0/fn_800748F0 NonMatching, both pure register/addressing-mode ties - see file's own top comment.
             Object(NonMatching, "game/Gashapon.c"),  # Gashapon: fused from UpdateGashaponState.c, RunGashaponFrames.c, DrawGashaponPanelAndCoins.c, DrawGashaponPrizePopup.c, ExitGashaponState.c, InitGashaponState.c (address-contiguous 0x80071B94-0x80073070). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/ActorCode29.c"),
-            Object(NonMatching, "game/fn_80073AFC.c"),
+            Object(NonMatching, "game/MoveActorCode29Owner.c"),
             Object(NonMatching, "game/UpdateProximityGadgetState.c"),
             Object(Matching, "game/RingBufferEntryHelpers.c"),
             Object(Matching, "game/InitActorCode29.c"),
@@ -957,7 +957,7 @@ config.libs = [
             Object(Matching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
             Object(NonMatching, "game/BottleCapGallery.c"),  # BottleCapGallery: fused from StepBottleCapGallery.c, UpdateBottleCapGallery.c, DrawBottleCapGalleryPanel.c, BottleCapState.c, InitBottleCapState.c (address-contiguous 0x8008AF9C-0x8008C654). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(Matching, "game/fn_80134C74.c"),
+            Object(Matching, "game/BindActorEventRecord.c"),
             Object(Matching, "game/StartActorEvent.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
             Object(NonMatching, "game/TickTimedSequence.c"),
@@ -1198,7 +1198,7 @@ config.libs = [
             Object(Matching, "game/fn_80011418.c"),
             Object(Matching, "game/SetActorReactionKindAndSwitchAnim.c"),
             Object(Matching, "game/fn_8001149C.c"),
-            Object(Matching, "game/fn_800114F4.c"),
+            Object(Matching, "game/RewindActorSnapshot.c"),
             Object(NonMatching, "game/GetSweepPathApexPoint.c"),  # fn_80011598 (0x80011598, size 0x8C): clamps a track's own +0x7C index against its +0x80 count, looks up the record via GetIndexedElementPtr, copies 12 bytes to dest, returns whether it had to clamp. Was previously unclaimed; no real caller found via static analysis. 10/36-instruction residual (pure register-allocation tiebreak, exact instruction count match).
             Object(Matching, "game/FindGroundHeightForActor.c"),
             Object(Matching, "game/FindGroundHeightFromActorPos.c"),
@@ -1206,9 +1206,9 @@ config.libs = [
             Object(NonMatching, "game/FindGroundHeight.c"),  # fn_80011BA8 (0x80011BA8-0x80011DD0, size 0x228): ground/ledge-probe classifier called from game/UpdateCorridorFallbackSearchMovementState.c/game/UpdateCorridorGroundNormalMovementState.c/game/UpdateHoleCompletionMovementState.c. Tries a handful of search helpers (fn_800CA24C/fn_800C98EC still unclaimed, fn_800CAEE0/fn_800CB750 now landed TRUE 100%) against g_scene->field0x1C's collision context, walks the CollisionNode result list from fn_800B6FE0 for the highest-Y steppable node via TestVerticalProbeVsCollisionNode, runs one more search (fn_800B0384) whose 3-bit result mask can return 1 immediately or feed 2 more best-so-far updates, then only actually returns its classification code if actor's own Y sits within [best, best+lbl_8029CAF0). See file's own top comment for the full writeup.
             Object(NonMatching, "game/FindGroundReachFraction.c"),
             Object(NonMatching, "game/fn_8001267C.c"),  # fn_8001267C (0x8001267C-0x800128F8, size 0x27C): ground/ledge-probe search helper called from game/DispatchActorMovementState.c/game/UpdateCorridorFallbackSearchMovementState.c. Two early-out paths (out-of-track-bounds, or node index reaching obj->0x94's count) each fetch a track-node Vec via GetIndexedElementPtr and copy it to *pos, returning code 3. Otherwise builds a per-node local-to-world transform for a track-follow basis blend (BuildNodeLocalToWorldMtx/RotatePoint) then loops obj->0x94 track nodes calling fn_800AFC50's own shape test per node, dispatching on its return (1/3) plus 2 Y-delta threshold checks against `kind` to pick among 4 classification codes (0/1/2/3), writing *pos (a real Vec3 out-param, not the header's placeholder s32*) and optionally *hitOut on a hit.
-            Object(Matching, "game/fn_800128F8.c"),
+            Object(Matching, "game/AbandonGroundMovement.c"),
             Object(NonMatching, "game/fn_80012BD4.c"),
-            Object(Matching, "game/fn_80012E04.c"),
+            Object(Matching, "game/RefineActorGroundY.c"),
             Object(NonMatching, "game/DispatchActorMovementState.c"),  # fn_80013024 (0x80013024-0x80013E44, size 0xE20): top-level per-state dispatcher for the actor movement/collision cluster filling this whole 0x800114F4-0x80021000 span - switches on obj->0x7A (via jumptable_80166498) to one of ~30 movement-state handlers, including the already-landed siblings fn_80020134/fn_80020874/fn_8001AF10/fn_8001B718/fn_8001A7B8/fn_800191D4/fn_80013E44/fn_80016ADC. Entry block forwards to fn_800071FC and, if the course isn't flagged done, writes 2 chained cross-product axes into the level's own course-state block, then returns before reaching the switch. See file's own top comment for the full writeup.
             Object(NonMatching, "game/UpdateGroundProbeMovementState.c"),  # fn_80013E44 (0x80013E44-0x80014928, size 0xAE4): sibling of fn_80020134/fn_80020874/fn_8001A7B8 (same actor movement/collision cluster) sharing their exact collision-dispatch tail verbatim. Scales obj->0x2C (a velocity vec3) by lbl_8029CAD0*dt into a scratch, probes ground/ceiling twice via fn_800C7A3C, sweeps the collision tree for the closest ground node (fn_800CB860/QueryCollisionTreeRange/AccumulateSweepAgainstFaceRecordList), and on a qualifying hit projects a purely-vertical reference vector onto the ground plane (obj->0x6C/0x70/0x74) via the same "missing X term" ps_sum0 idiom as fn_8001A7B8.c's own tail. See file's own top comment for the full writeup.
             Object(NonMatching, "game/UpdateScrollSurfaceMovementState.c"),
@@ -1216,7 +1216,7 @@ config.libs = [
             Object(NonMatching, "game/UpdateGroundSlideMovementState.c"),  # UpdateGroundSlideMovementState (0x80014928, size 0x8C0): movement kind 27, an actor sliding down a slope. First decompile.
             Object(NonMatching, "game/UpdateSurfaceSlideMovementState.c"),  # UpdateSurfaceSlideMovementState (0x800151E8, size 0xA88): movement kinds 26 and 29, the slope slide that reacts to the 0x300/0x700 surface kinds.
             Object(NonMatching, "game/UpdateHoleCompletionMovementState.c"),    # fn_80016ADC (0x80016ADC-0x80018320, size 0x1844): sibling of fn_80020134/fn_80020874/fn_8001A7B8/fn_80013E44/fn_800191D4 (same actor movement/collision cluster) sharing their exact collision-dispatch tail verbatim. On entry, resets slide/velocity fields and (course-select mode) fires a UI-camera pan effect; if bit 0x80000000 is set (final-hole state) adopts the ground node's normal and dispatches on the duration bucket to fire a hazard marker callback or fn_800128F8; otherwise advances the corridor cursor, spawns a splash/impact hit-reaction node on cursor completion, and classifies the shot via fn_80011BA8 (sunk/still-short). See file's own top comment for the full writeup. 64.12% -> 67.50% fuzzy from 3 real fixes: g_levelData->0's dispatch byte was s32 where retail's own lbz/cmpwi confirm s8; the "no impact partner" delta fallback was wrongly zeroed instead of a real lbl_8029CAD0-scaled blend (and the non-null branch was missing a 2nd pass of that blend plus a lbl_8029CADC bias on fn_800BDC50's 3rd arg); and the g_levelData==3 "final hole" branch had an entirely unimplemented 0x30-byte (Mtx44-sized) stat copy from g_scene->0xC into fn_800ABF8C(g_scene,0)'s return, previously left empty. Remaining gap is the file's own pre-existing, still-accurate ADOPT_HIT_AXES documented approximation (self+0x44-vs-self instead of the real live hit-node pointer, at ~6 call sites) - not chased further, real future work.
-            Object(NonMatching, "game/fn_80018320.c"),  # fn_80018320 (0x80018320-0x8001884C, size 0x52C): previously-unclaimed gap, already real-named via symbols.txt but with no owning file. Sibling of fn_80016ADC/fn_800191D4/fn_8001A7B8 (same actor movement/collision cluster) - shared "commit a hit reaction, maybe spawn a swing-trail marker or hand off to UpdateSwingRotationMovementState" helper, called from game/UpdateGroundLedgeProbeMovementState.c/game/UpdateHoleCompletionMovementState.c/game/UpdateSwingCorridorMovementState.c. Runs fn_800AFFB4 (still undecompiled) to classify self's position; if bit 0x2 isn't set, returns 0 immediately. Otherwise re-derives self's own cached tangent vector (self->0x5c/0x60/0x64) via 1-3 chained GROUND_PROBE_TANGENT_ROTATE (game/GroundProbeAsm.h) calls against a fixed lbl_80166450 row, gated on the self-to-obj heading's own fn_80140E6C magnitude and an obj->0x7a==0x17/obj->0 bit-0x10 negate case. Then, if the fn_800AFFB4-found hit node has its own 0x1000 flag set and obj->0x118's own node doesn't already have flag 0x2 set, either bumps a "no-progress" shot counter (obj->0x7e) toward a give-up bailout or spawns a splash/impact hit-reaction node into obj->0x110 (fn_80041A14/SimulateProjectileLanding/fn_8003ED64/InitRumbleChannelPattern, same shared shape as game/UpdateGroundProbeMovementState.c's own sibling block), returning 2; otherwise fires event 0x13 and hands off to UpdateSwingRotationMovementState, returning 1. Real signature confirmed via disasm: `s32 fn_80018320(void *actor, void *obj, f32 farg0)`. NonMatching first pass - control flow/field offsets/call arguments cross-checked against ground-truth disasm, all Gekko paired-single math hand-transcribed as inline asm. Along the way, found (but did not change, out of scope) that fn_800AFFB4's own real body never reads its incoming r4 at all (confirmed via that function's own ground-truth disasm) and that InvokeMarkerCallbackA/B's real, currently-landed body is still the plain 2-arg `(s32 flags16, void *pos)` forwarder with a hardcoded flags8=0x7F (NOT a 3-arg float-taking form) - both correcting stale claims from an earlier investigation pass that were never actually verified against ground-truth disasm.
+            Object(NonMatching, "game/CommitSwingHitReaction.c"),  # fn_80018320 (0x80018320-0x8001884C, size 0x52C): previously-unclaimed gap, already real-named via symbols.txt but with no owning file. Sibling of fn_80016ADC/fn_800191D4/fn_8001A7B8 (same actor movement/collision cluster) - shared "commit a hit reaction, maybe spawn a swing-trail marker or hand off to UpdateSwingRotationMovementState" helper, called from game/UpdateGroundLedgeProbeMovementState.c/game/UpdateHoleCompletionMovementState.c/game/UpdateSwingCorridorMovementState.c. Runs fn_800AFFB4 (still undecompiled) to classify self's position; if bit 0x2 isn't set, returns 0 immediately. Otherwise re-derives self's own cached tangent vector (self->0x5c/0x60/0x64) via 1-3 chained GROUND_PROBE_TANGENT_ROTATE (game/GroundProbeAsm.h) calls against a fixed lbl_80166450 row, gated on the self-to-obj heading's own fn_80140E6C magnitude and an obj->0x7a==0x17/obj->0 bit-0x10 negate case. Then, if the fn_800AFFB4-found hit node has its own 0x1000 flag set and obj->0x118's own node doesn't already have flag 0x2 set, either bumps a "no-progress" shot counter (obj->0x7e) toward a give-up bailout or spawns a splash/impact hit-reaction node into obj->0x110 (fn_80041A14/SimulateProjectileLanding/fn_8003ED64/InitRumbleChannelPattern, same shared shape as game/UpdateGroundProbeMovementState.c's own sibling block), returning 2; otherwise fires event 0x13 and hands off to UpdateSwingRotationMovementState, returning 1. Real signature confirmed via disasm: `s32 fn_80018320(void *actor, void *obj, f32 farg0)`. NonMatching first pass - control flow/field offsets/call arguments cross-checked against ground-truth disasm, all Gekko paired-single math hand-transcribed as inline asm. Along the way, found (but did not change, out of scope) that fn_800AFFB4's own real body never reads its incoming r4 at all (confirmed via that function's own ground-truth disasm) and that InvokeMarkerCallbackA/B's real, currently-landed body is still the plain 2-arg `(s32 flags16, void *pos)` forwarder with a hardcoded flags8=0x7F (NOT a 3-arg float-taking form) - both correcting stale claims from an earlier investigation pass that were never actually verified against ground-truth disasm.
             Object(NonMatching, "game/UpdateCorridorLandingSearchMovementState.c"),  # fn_8001884C (0x8001884C-0x80018EF0, size 0x6A4): the corridor walk that looks ahead for a landing surface. First decompile.
             Object(NonMatching, "game/UpdateTexturedSurfaceRollMovementState.c"),  # fn_80018EF0 (0x80018EF0-0x800191D4, size 0x2E4): the movement state for rolling over a surface with a texture animation (entry sound state, texture frame, trail marker launch). First decompile.
             Object(NonMatching, "game/SwingAndYAxisMovementStates.c"),  # Fused from UpdateSwingCorridorMovementState.c + UpdateSwingRotationMovementState.c + UpdateYWindowMovementState.c + UpdateYBlendMovementState.c: address-contiguous (0x800191D4-0x8001C3B8), explicit siblings in the same actor movement/collision cluster (each function's own doc comment already cross-references the others by name, sharing the exact collision-dispatch tail). Surfaced 2 real cross-TU call-site-arity disagreements (fn_800AFFB4/fn_8001C3B8, each called with a different real argument count by different functions in this cluster) - resolved by scoping each to a function-local extern rather than a shared file-scope one. UpdateYWindowMovementState/UpdateYBlendMovementState's own real match quality measurably IMPROVED from being fused into this TU, moving closer to retail's real (larger) byte length - a real, understood register-pressure/scheduling-context effect from the fusion itself, not a bug (see each function's own doc comment for the numbers). All 4 functions still NonMatching individually.
@@ -1275,7 +1275,7 @@ config.libs = [
             Object(Matching, "game/ActorEventForwarders2.c"),
             Object(Matching, "game/BlendShapePrimitiveVertices.c"),
             Object(Matching, "game/ReleasePoolNodeFromScene.c"),
-            Object(NonMatching, "game/fn_8002F4D0.c"),  # 14/26 real word diffs, register-allocation tie on the +0x74 re-fetch - see file's own doc comment for what was tried.
+            Object(NonMatching, "game/AllocActorType8Kind12.c"),  # 14/26 real word diffs, register-allocation tie on the +0x74 re-fetch - see file's own doc comment for what was tried.
             Object(Matching, "game/SetActorExtraDataShortField0x28.c"),
             Object(Matching, "game/AppendActorHistoryEntry.c"),
             Object(Matching, "game/ReleaseActorPoolNode.c"),
@@ -1323,7 +1323,7 @@ config.libs = [
             Object(NonMatching, "game/DrawActorCode0FCurveStrip.c"),
             Object(Matching, "game/SpawnActorCode0FWithTextures.c"),
             Object(Matching, "game/SpawnScaledActorCopy.c"),
-            Object(NonMatching, "game/fn_800431C0.c"),
+            Object(NonMatching, "game/StepFlickerTexture.c"),
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),
             Object(NonMatching, "game/RenderSlotPose.c"),
         ],
@@ -1403,10 +1403,10 @@ config.libs = [
             Object(Matching, "game/fn_8006DE64.c"),
             Object(Matching, "game/fn_8006DEA4.c"),
             Object(NonMatching, "game/fn_8006E1CC.c"),  # fn_8006E1CC (0x8006E1CC-0x8006E288, size 0xBC): previously an unclaimed auto-blob gap. Called as fn_8006E1CC(0, 1, ctx) right after fn_80066D40(0, 1, ctx) from all 3 mode updates - first arg is always literal 0 and confirmed genuinely unused (never read in the disasm). Adds `b` into lbl_80263DA8's own +0x4 accumulator, then latches (lbl_80263DA8[2], never reset here) a +0x8 snapshot from either a per-player byte scaled by a real `/100` (MWCC's standard signed-divide-by-100 magic-multiply idiom, not a guessed reproduction) or from the accumulator itself depending on the active player's own +0x91 byte sign and a bit test on g_levelData's own +0x2BC per-player pointer array (same array LevelStateUpdateStrokePlay.c's own `*(PadSlot **)(ctx+0x2BC) = g_padStatus` writes). Confirmed via m2c + full ground-truth disasm cross-check, every field offset/branch polarity/the divide idiom verified instruction-by-instruction. NonMatching match after 3 real fixes (see file's own comment: signed-vs-unsigned /100 division, pointer materialization scheduling, split early-returns) - remaining gap is a register tie-break (r6/r7 swap) plus one addressing-mode residual (lwzx vs separate add+immediate-offset lwz), not yet chased further.
-            Object(Matching, "game/fn_8006E288.c"),
-            Object(Matching, "game/fn_8006E2F4.c"),
-            Object(Matching, "game/fn_8006E37C.c"),
-            Object(Matching, "game/fn_8006E3AC.c"),
+            Object(Matching, "game/GetLevelTickDelta.c"),
+            Object(Matching, "game/SetLevelTickState.c"),
+            Object(Matching, "game/ResetLevelTickBlob.c"),
+            Object(Matching, "game/ClearLevelTickBlob.c"),
             Object(Matching, "game/StoreFontAtlasFieldGlobal.c"),
             Object(NonMatching, "game/DrawResultsScreen.c"),
             Object(Matching, "game/fn_8006F5A4.c"),
@@ -1561,7 +1561,7 @@ config.libs = [
             Object(NonMatching, "game/TestSweepVsFacePlaneAndPolygon.c"),  # fn_800B2F74's own per-record callee - segment(posA->posB)-vs-face-plane band test + dominant-axis-drop 2D point-in-polygon test against the face's vertex list, writing a "remaining sweep" output vector on success. UPDATED 2026-09-05: the real paired-single dot-product/hit/axis-select/scale-store math is now hand-transcribed as asm{} blocks (previously plain scalar C, no byte-match attempted at all) - raw_bytes_match confirms 140 real byte diffs remain (49/148 instructions), all register-allocation class (2 `register T*` scratch pointers used as an INDEXED lbzx/lfsx base force MWCC's inline-asm allocator into a non-volatile register, adding a real but retail-absent stw/lwz pair - see file's own comment for the full writeup); every branch, field offset, and paired-single op sequence confirmed correct via full instruction cross-check against ground-truth disasm.
             Object(NonMatching, "game/PushSweepEndOutOfNode.c"),
             Object(NonMatching, "game/PushPointOutOfCapsule.c"),
-            Object(Matching, "game/fn_800B3C44.c"),
+            Object(Matching, "game/TestSweepVsFaceMesh.c"),
             Object(NonMatching, "game/TestSweepVsFacePlaneAndPolygonAlt.c"),  # fn_800B3C44's own per-record callee - exact structural twin of game/fn_800B30A0.c (same segment-vs-face-plane-band + dominant-axis-drop point-in-polygon algorithm, different record field offsets: 0xb8/0xc4/0xa0 instead of 0x28/0x34/0x10). UPDATED 2026-09-05: same paired-single asm{} transcription pass as fn_800B30A0.c (previously plain scalar C, no byte-match attempted at all) - raw_bytes_match confirms 145 real byte diffs remain (49/153 instructions), same register-allocation-class residual as fn_800B30A0.c (see that file's own comment); every branch, field offset, and paired-single op sequence confirmed correct via full instruction cross-check against ground-truth disasm.
             Object(NonMatching, "game/TestVerticalProbeVsActor.c"),  # the flagged "bigger, 4-way switch" gap in the same cluster - its own independent (not fn_800B5268.c-driver-related) shape-test dispatch on node's 2-bit type field: types 0/1/3 share a local-space Y-fraction solve then diverge into an AABB-footprint or circle-footprint test, type 2 gets its own ray-vs-sphere discriminant test. Holistically rewritten (2026-09-06): real Gekko paired-single asm for every dot/magnitude computation (PS_DOT_MADD_SUM0 macro) + real physical duplication of the fraction-solve block per case (types 0/1 vs type 3), matching retail's real structure - done together since 2 earlier piecemeal attempts (asm-only, then duplication-only) each independently regressed. Also found and fixed 2 real bugs from an earlier pass's mistaken "+1.0"/"-1.0" homogeneous-w bias claims (re-traced instruction-by-instruction, no such bias actually survives the real ps_sum0 folds). fuzzy_match_percent 20.1% -> 48.2%, byte size now matches retail exactly (1368/1368) - remaining gap is the box-footprint loop's unrolled/branchless-count shape plus ordinary register/stack-slot scheduling, not logic. See file's own comment for full detail.
             Object(NonMatching, "game/FindNearestSteppableNodeY.c"),  # adjacent to the unclaimed cluster - queries game/QueryCollisionTreeRange.c's octree AABB range search around a point/radius, then finds the closest-Y-value candidate node via the same same-sign/opposite-sign idiom as fn_800B44E8.c. UPDATED 2026-09-10: now that fn_8012C5C4 is TRUE 100%, rawdiffed for the first time - fixed a real bug (result-list walk used node->next +0x4, the tree's own sibling link, instead of node->resultNext +0x1c, the distinct result-list splice link). See file's own comment.
@@ -1621,7 +1621,7 @@ config.libs = [
             Object(Matching, "game/SetDebugFlagByte0x4.c"),
             Object(Matching, "game/UpdateMusicStreamState.c"),
             Object(Matching, "game/HandleDvdCancelStreamCallback.c"),
-            Object(Matching, "game/fn_800CDD30.c"),
+            Object(Matching, "game/OnMusicStreamPrepared.c"),
             Object(NonMatching, "game/SoundBankState.c"),  # InitSoundBankState: register assignment
             Object(Matching, "game/SetLanguageStringTables.c"),
         ],
@@ -1657,7 +1657,7 @@ config.libs = [
             Object(NonMatching, "game/BlendVertexSkinningWeights.c"),  # fn_8012B604 - real body now landed: a weighted multi-bone vertex-skinning blend (per-point `sum(weight * (boneMtx * localPos))` over a variable-length blend-weight stream, `boneMtx` from the not-independently-retyped `lbl_802975C0` bone-matrix table) that also folds each skinned point into a running AABB. CONFIRMS `lbl_80268D40`'s real type is `Vec[0x100]` (game/DolphinRuntimeState.c), not the opaque `u8[0xC00]` blob or "shared lookup table" game/fn_800B2928.c/game/fn_800B2DB8.c previously guessed - it's this function's own OUTPUT array. Dense Gekko paired-single SIMD (m2c can't decode ps_*/ps_sel math) reproduced as equivalent plain scalar C, same tradeoff as game/fn_800B2AEC.c - no byte-match attempted. Real algorithm/field-offsets/loop-bounds fully confirmed via full instruction cross-check against ground-truth disasm (build/GKREB2/asm/auto_01_8012B5C0_text.s). Confirmed callers: game/fn_800B2928.c, game/fn_800B2DB8.c.
             Object(NonMatching, "game/ShapeSkinning.c"),  # ShapeSkinning: fused from GetAttachPointPositions.c, SkinShapePrimitive.c, RenderSlotAnim.c (address-contiguous 0x8012B7E4-0x8012C390). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/SetAnimChannelNodeFlag.c"),
-            Object(Matching, "game/fn_8012C3E0.c"),
+            Object(Matching, "game/FreeRenderSlotVertexBuffer.c"),
             Object(Matching, "game/AllocShapeVertexBuffer.c"),
             Object(Matching, "game/RebaseShapeTextureIds.c"),
         ],
@@ -1717,7 +1717,7 @@ config.libs = [
             Object(Matching, "game/AdvanceRumbleWaveforms.c"),
             Object(NonMatching, "game/RumbleWaveforms.c"),  # one retail TU: the controller-rumble waveforms share one .sdata2 pool
             Object(Matching, "game/SetIndirectWord.c"),
-            Object(Matching, "game/fn_8013FC1C.c"),
+            Object(Matching, "game/StepPadRumbleChannels.c"),
             Object(Matching, "game/InitPadRumbleChannelTable.c"),
             Object(Matching, "game/ScreenFade.c"),
             Object(Matching, "game/GetReflectionAngle.c"),

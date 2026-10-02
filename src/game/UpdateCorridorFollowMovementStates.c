@@ -9,7 +9,7 @@
 #include "game/FloorBoundAt.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/FindFirstGroundHit.h"
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 #include "game/Scene.h"
 #include "game/RenderSlotAnim.h"
 #include "game/FireActorMovementEvent.h"
@@ -251,7 +251,7 @@ fallback:
  * Branches on `arg1->0xb8` (a frame/phase counter): below 0x50c, blends
  * the actor's own cached position with 2 weighted vectors
  * (`self->0x50.../0x5c...` scaled by `obj->0xa4`/`obj->0xa8`) via
- * fn_80012E04, then re-scans forward from the corridor cursor for the
+ * RefineActorGroundY, then re-scans forward from the corridor cursor for the
  * closest node (bounded by a `bdnz` bounded search) and advances the
  * cursor if it improved. At/above 0x50c: if flag bit 0x800 is set,
  * scans forward from the cursor for the last node whose Y is still
@@ -285,7 +285,7 @@ fallback:
  * 65.04%->71.47% fuzzy.
  */
 void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0) {
-    /* fn_80012E04's real confirmed canonical signature (game/fn_80012E04.h)
+    /* RefineActorGroundY's real confirmed canonical signature (game/RefineActorGroundY.h)
      * is 4-arg - this call site's own posZ/posX extras were a stale,
      * never-disasm-verified over-guess (this project's established
      * m2c live-register over-guessing bug class), dropped here. */
@@ -352,7 +352,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
     if (*(u32 *) (obj + 0xB8) < 0x580U) {
         ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x5c), *(f32 *) (obj + 0xa4), (Vec *) (self + 0x38));
         ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x50), *(f32 *) (obj + 0xa8), (Vec *) (self + 0x38));
-        fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
+        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
     }
 
     /* Shared by both branches above (retail falls straight through from

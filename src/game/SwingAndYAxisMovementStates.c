@@ -27,7 +27,7 @@
 #include "game/ComputeNormalizedDelta.h"
 #include "game/OctreeCollision.h"
 #include "game/TestVerticalProbeVsActor.h"
-#include "game/fn_80018320.h"
+#include "game/CommitSwingHitReaction.h"
 #include "game/DispatchActorHit.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/SharedConstants.h"
@@ -43,7 +43,7 @@
 
 #include "game/GetAttachPointPositions.h"
 #include "game/GetReflectionAngle.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/UpdateSwingCorridorMovementState.h"
 #include "game/FindGroundReachFraction.h"
 #include "game/FindSteppableNodeAhead.h"
@@ -84,7 +84,7 @@ extern const f32 lbl_8029CB84;
 
 
 
-#include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
+#include "game/RefineActorGroundY.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
 /* FindGroundReachFraction/FindSteppableNodeAhead/StepRootMotionOnGround/UpdateSwingCorridorMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
@@ -123,7 +123,7 @@ extern const f32 lbl_8029CB84;
  *   height (FindNearestNodeAndStoreResult/FindFirstGroundHit), and if `obj->0x8`'s cached hit
  *   node is still valid, adopts its normal (else re-queries
  *   FindNearestNodeAndCacheResult) and dispatches on `obj->0x114`'s high byte to fire a
- *   terminal FireActorMovementEvent event or fn_800128F8; otherwise runs the
+ *   terminal FireActorMovementEvent event or AbandonGroundMovement; otherwise runs the
  *   shared collision-dispatch tail with a vertical-probe check
  *   (TestVerticalProbeVsActor) against the cached hit node.
  *
@@ -351,7 +351,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 candidate;
 
             if (GroundHeightAbove((Vec *) (self + 0x38), &candidate) && *(f32 *) (self + 0x3c) < candidate) {
-                fn_80018320(arg0, arg1, farg0);
+                CommitSwingHitReaction(arg0, arg1, farg0);
                 return;
             }
         }
@@ -410,7 +410,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                     FireActorMovementEvent(arg0, index);
                     return;
                 } else {
-                    fn_800128F8(arg0, arg1);
+                    AbandonGroundMovement(arg0, arg1);
                     return;
                 }
             }
@@ -490,7 +490,7 @@ tail:
                                     SeatActorOnCachedGround((Actor *) arg0, (Actor *) hit);
                                 }
                             }
-                            fn_800128F8(arg0, arg1);
+                            AbandonGroundMovement(arg0, arg1);
                             return;
                         }
                     }
@@ -525,7 +525,7 @@ tail:
 
             {
                 f32 out[3];
-                fn_80012E04(arg0, arg1, out, lbl_8029CAD4);
+                RefineActorGroundY(arg0, arg1, out, lbl_8029CAD4);
                 if (*(f32 *) (self + 0x3c) < out[1]) {
                     *(f32 *) (self + 0x3c) = out[1];
                 }

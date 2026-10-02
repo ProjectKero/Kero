@@ -19,9 +19,9 @@
 #include "game/SharedConstants.h"
 #include "game/InstallChannel6ScrollMtx.h"
 #include "game/SpawnSparkleNode.h"
-#include "game/fn_80066F10.h"
+#include "game/ClearConfigStateHead.h"
 #include "game/InitThrowResultScreen.h"
-#include "game/fn_8006E3AC.h"
+#include "game/ClearLevelTickBlob.h"
 #include "game/StartActorEvent.h"
 
 /**
@@ -82,8 +82,8 @@ void FinishChampionLevelLoad(void *ctx_) {
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
     InitThrowResultScreen(ctx + 0x808);
-    fn_80066F10();
-    fn_8006E3AC();
+    ClearConfigStateHead();
+    ClearLevelTickBlob();
     *(u8 *) ((u8 *) scene->activeView + 0x2F0) = 1;
     SetupVec3AddPairedSingle(scene->activeView, *(void **) (ctx + 0x18), lbl_8029C8D8, lbl_8029C8DC, lbl_8029C8D8);
     *(f32 *) (ctx + 0x8600) = lbl_8029C918;

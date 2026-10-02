@@ -6,7 +6,7 @@
 /* Real 0x18-byte config-state blob (`lbl_80263D90`), confirmed field-by-
  * field via disasm across game/CompareConfigStateWords.c/
  * GetConfigStateWord0x4.c/SetConfigStateWord.c/DrawLevelTickQuad.c/
- * fn_80066EA8.c. `threshold`/`baseline` are compared `>=` by
+ * ResetConfigState.c. `threshold`/`baseline` are compared `>=` by
  * CompareConfigStateWords when `active` is nonzero; `flags`' own bits
  * 3-4 select a 2-bit preset in DrawLevelTickQuad.c; `word10` is a plain
  * get/set value with no other confirmed consumer yet. Real struct/

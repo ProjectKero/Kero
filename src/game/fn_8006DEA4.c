@@ -25,7 +25,7 @@ extern TexturedRect lbl_8016C348[3];
  * LevelStateUpdateAttractMode.c's own shared draw-path tail, right after
  * DrawLevelTickQuad and before the pending-message-formatting block
  * (DrawFormattedLevelMessage/DrawIndexedLevelBox). Entirely gated on `lbl_80263DA8[0]` (reset to 0
- * by ResetConfigStateByte2, game/fn_8006E288.c) - draws nothing while
+ * by ResetConfigStateByte2, game/GetLevelTickDelta.c) - draws nothing while
  * that flag is clear.
  *
  * Binds a texObjCache texture keyed on `g_levelData + 0x4F4`'s own +0x4
@@ -39,9 +39,9 @@ extern TexturedRect lbl_8016C348[3];
  * `5 - lbl_80263DA8[1]`, i.e. more of `lbl_80263DA8`'s own state means
  * FEWER quads drawn. Real semantic of `lbl_80263DA8`/what this HUD element
  * represents (a streak/combo meter is the leading guess, given the sibling
- * `fn_8006E288`'s own "clamped distance between 2 s32 fields" reading of
+ * `GetLevelTickDelta`'s own "clamped distance between 2 s32 fields" reading of
  * the same struct) is NOT confirmed, so the `fn_` name is kept rather than
- * guessing - see game/fn_8006E288.c's own top comment for what else is
+ * guessing - see game/GetLevelTickDelta.c's own top comment for what else is
  * known about this struct.
  *
  * `lbl_80263DA8`'s base address is cached once into `state` and used

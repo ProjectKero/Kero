@@ -7,7 +7,7 @@
  * @note Size: 0x100
  * @note Match: 100.00% (fuzzy)
  *
- * Event-index variant of fn_80134C74: binds the first free
+ * Event-index variant of BindActorEventRecord: binds the first free
  * ActorEventRecord in `owner`'s record array to the code stream at the
  * offset `owner`'s event table (+0xC) gives for `eventIndex`, consuming
  * the first code, which must be the 0x2A stream marker (0x1F is not

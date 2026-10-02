@@ -81,7 +81,7 @@ extern const f32 lbl_8029CB30;
 #include "game/UnitAxes.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/TransformAndNormalizeVectors.h"
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 
 /**
  * @note Address: 0x80013024
@@ -159,7 +159,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     case 0:
     case 4:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
+        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
         if (g_levelData->flags & 0x400) {
             g_levelData->flags &= ~0x400;
         }
@@ -274,7 +274,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
     case 1:
         *(u16 *) (obj + 0x7e) = 0;
-        fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
+        RefineActorGroundY(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9c));
         break;
 
     case 2:

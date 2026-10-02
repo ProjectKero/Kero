@@ -25,7 +25,7 @@
 #include "game/fn_8001149C.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/IsModelAnimPastMarker.h"
-#include "game/fn_800114F4.h"
+#include "game/RewindActorSnapshot.h"
 #include "game/StartRandomLob.h"
 #include "game/StartWalkerSweep.h"
 #include "game/StartWalkerSweepUnscaled.h"
@@ -465,7 +465,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                         M2C_FIELD(ctx, s32 *, 4) = (s32) (flags5 | 0x10);
                         rank = fn_8001149C(anim, 0x14);
                         if (rank > 0) {
-                            fn_800114F4(anim, rank);
+                            RewindActorSnapshot(anim, rank);
                             StartSceneViewReactionShot(actor, anim, &pos, -1);
                         }
                     }

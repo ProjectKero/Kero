@@ -35,7 +35,7 @@
 #include "game/SaveSlotState.h"
 #include "game/TickChampionSceneFrame.h"
 #include "game/UnlockBottleCap.h"
-#include "game/fn_8006E3DC.h"
+#include "game/GetItemPurchaseCount.h"
 #include "game/PickGashaponPrize.h"
 #include "game/RunGashaponFrames.h"
 #include "game/DrawQuadAtCorners.h"
@@ -563,7 +563,7 @@ void RunGashaponFrames(void *state_, s32 frames) {
             break;
         }
         case GASHAPON_PHASE_PRIZE:
-            if (state->prize < 0x11U && fn_8006E3DC(save, state->prize) >= 0x63) {
+            if (state->prize < 0x11U && GetItemPurchaseCount(save, state->prize) >= 0x63) {
                 PlayUISound(0x17C);
                 state->phase = GASHAPON_PHASE_FULL;
             } else if (state->pads[0]->trg & 0x300) {

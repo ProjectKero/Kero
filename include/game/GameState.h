@@ -1073,7 +1073,7 @@ typedef struct PlayerRecord {
     s8 padSlotIndex;   /* +0x91: this player's own index into g_levelData+0x2BC..0x2C8's live PadSlot* array, -1 = none (see UpdateLevelState) */
     u8 field0x92;
     /* Read only when `padSlotIndex == -1` (no real controller assigned to
-     * this player, e.g. a CPU/attract-mode player) by game/fn_80066EA8.c:
+     * this player, e.g. a CPU/attract-mode player) by game/ResetConfigState.c:
      * `(arg1 * field0x93) / 100` (a real magic-multiply /100 division,
      * confirmed via disasm) is stored as a "threshold" into the shared
      * lbl_80263D90 config-state blob. Reads as a 0-100-ish percentage

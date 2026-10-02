@@ -3,7 +3,7 @@
 #include "game/fn_80010690.h"
 #include "game/SetTargetIdAndFlag.h"
 
-#include "game/fn_80012E04.h"
+#include "game/RefineActorGroundY.h"
 
 /**
  * @note Address: 0x80010690
@@ -25,7 +25,7 @@ void fn_80010690(Actor *actor, RenderSlotExtraData *extra, f32 delta) {
     switch (extra->pose) {
     case 0:
         extra->animTime = 0;
-        fn_80012E04(actor, extra, &actor->pos.x, extra->rootPos.z);
+        RefineActorGroundY(actor, extra, &actor->pos.x, extra->rootPos.z);
         break;
     case 1:
         AdvanceAnimTimerAndEvaluate(actor, delta);

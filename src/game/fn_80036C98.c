@@ -7,7 +7,7 @@
 #include "game/Scene.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/fn_80036C98.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 extern const f32 lbl_8029D09C;
 extern const f32 lbl_8029D128;
@@ -43,7 +43,7 @@ void fn_80036C98(s32 unused, Actor *actor) {
     player->pos.y = lbl_8029D128 + actor->pos.y;
     extra[0x1C] = 0x10;
     *(f32 *) (extra + 0x3C) = lbl_8029D12C;
-    fn_80134C74(g_scene->eventRecords, *(s32 *) (extra + 0xA8), actor, (void *) 0xD);
+    BindActorEventRecord(g_scene->eventRecords, *(s32 *) (extra + 0xA8), actor, (void *) 0xD);
     first = *(Actor **) (extra + 0x80);
     second = *(Actor **) (extra + 0x84);
     secondExtra = (u8 *) second->extraData;

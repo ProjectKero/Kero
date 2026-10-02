@@ -11,7 +11,7 @@
 #include "game/TestVerticalProbeVsActor.h"
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_800128F8.h"
+#include "game/AbandonGroundMovement.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_8003E3D4.h"
 #include "game/DispatchActorHit.h"
@@ -34,7 +34,7 @@
  * that lands, the node becomes the contact and the actor's basis is turned
  * onto the world up axis (event 0xE); otherwise any node that is neither
  * kind 0xC nor kind 4 ends the state with event 0x17. With no node found at
- * all, a cursor that has run off the end falls back to fn_800128F8.
+ * all, a cursor that has run off the end falls back to AbandonGroundMovement.
  */
 void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0) {
     u8 *self = (u8 *) arg0;
@@ -179,6 +179,6 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
     }
 
     if (atEnd) {
-        fn_800128F8(arg0, arg1);
+        AbandonGroundMovement(arg0, arg1);
     }
 }

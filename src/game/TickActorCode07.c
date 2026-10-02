@@ -14,7 +14,7 @@
 #include "game/SinCosPoly.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/TickActorCode07.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 
 /* Whether `player` is within `radiusSq` (squared) of `actor` in the ground
  * plane. */
@@ -80,7 +80,7 @@ void TickActorCode07State1(ActorTick *tick, Actor *actor, ActorCode7Body *body) 
             body->state = 4;
             nextBody->state = 1;
             nextBody->armed = 1;
-            fn_80134C74(g_scene->eventRecords, body->event, actor, (void *) 2);
+            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 2);
             if (lbl_8029C0A4 == NULL) {
                 lbl_8029C0A4 = SpawnSfxEmitterActor(0x124, player, 20.0f);
             }
@@ -143,7 +143,7 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
                         PlaySfxAtPositionB(0x123, &actor->pos, 20.0f);
                         lbl_8029C0A0 = body;
                         body->unk1C = 0.0f;
-                        fn_80134C74(g_scene->eventRecords, body->event, actor, (void *) 1);
+                        BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 1);
                     }
                 }
             }
@@ -178,14 +178,14 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
                 lbl_8029C0A4 = NULL;
             }
             lbl_8029C0A0 = NULL;
-            fn_80134C74(g_scene->eventRecords, body->event, actor, (void *) 3);
+            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 3);
             break;
         }
         case 3:
             body->unk20 = body->unk20 - tick->dt;
             if (!(body->unk20 > 0.0f)) {
                 body->state = 4;
-                fn_80134C74(g_scene->eventRecords, body->event, actor, (void *) 4);
+                BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 4);
             }
             break;
         case 4: {
@@ -209,7 +209,7 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
         body->unk1C = body->unk1C + tick->dt;
         if (body->unk1C >= 1.0f) {
             body->unk1C = body->unk1C - 1.0f;
-            fn_80134C74(g_scene->eventRecords, body->event, actor, (void *) 5);
+            BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 5);
         }
     }
     return 0;

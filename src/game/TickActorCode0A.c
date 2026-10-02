@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/fn_80134C74.h"
+#include "game/BindActorEventRecord.h"
 #include "game/RenderSlotAnim.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/ResetWalkerForLaunch.h"
@@ -112,7 +112,7 @@ void TickActorCode0A(void *a, Actor *self) {
             *(u8 *) ((u8 *) target->extraData + 0x7a) = 8;
             sub[0x1c] = 2;
             sub[0x20] = 1;
-            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
+            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
         }
         break;
     }
@@ -136,7 +136,7 @@ void TickActorCode0A(void *a, Actor *self) {
             *(u8 *) ((u8 *) target->extraData + 0x7a) = 8;
             sub[0x1c] = 2;
             sub[0x20] = 1;
-            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
+            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 1);
         } else {
             sub[0x1c] = 0;
         }
@@ -145,7 +145,7 @@ void TickActorCode0A(void *a, Actor *self) {
     case 2:
         sub[0x1c] = 3;
         PlaySfxAtPositionB(0x126, &self->pos.x, 50.0f);
-        fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 2);
+        BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 2);
         break;
     case 3: {
         Actor *owner = *(Actor **) (sub + 0x28);
@@ -155,7 +155,7 @@ void TickActorCode0A(void *a, Actor *self) {
         SwitchAnimChannel(owner, 0);
         sub[0x1f] = 0;
         sub[0x1c] = 4;
-        fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 3);
+        BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 3);
         break;
     }
     case 4: {
@@ -168,7 +168,7 @@ void TickActorCode0A(void *a, Actor *self) {
         }
         if (*(u32 *) (ownerExtra + 0xb8) >= 0x3e8) {
             sub[0x1c] = 5;
-            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 4);
+            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 4);
         }
         break;
     }
@@ -178,7 +178,7 @@ void TickActorCode0A(void *a, Actor *self) {
 
         if (*(u32 *) (ownerExtra + 0xb8) >= 0x7d0) {
             sub[0x1c] = 6;
-            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 5);
+            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 5);
         }
         break;
     }
@@ -190,7 +190,7 @@ void TickActorCode0A(void *a, Actor *self) {
             PlaySfxAtPositionB(0x160, &self->pos.x, 50.0f);
             *(f32 *) (sub + 0x24) = 0.5f;
             sub[0x1c] = 7;
-            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 6);
+            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 6);
         }
         break;
     }
@@ -200,7 +200,7 @@ void TickActorCode0A(void *a, Actor *self) {
         *(f32 *) (sub + 0x24) = remaining;
         if (remaining <= 0.0f) {
             sub[0x1c] = 8;
-            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 8);
+            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 8);
         }
         break;
     }
@@ -245,7 +245,7 @@ void TickActorCode0A(void *a, Actor *self) {
         if (ownerExtra[0x7a] == 0 && *(f32 *) (sub + 0x34) > 2.0f) {
             owner->flags |= 4;
             sub[0x1c] = 0;
-            fn_80134C74(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 7);
+            BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 7);
         }
         break;
     }

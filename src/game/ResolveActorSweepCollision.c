@@ -75,7 +75,7 @@
  *     below) - matching ResolveSweepVsCapsuleNode.c's `sweep->0x28.../
  *     0x34...` prevPos/curPos fields
  *   - `+0xb8/0xc4` = posA/posB, the exact fields game/TestSweepVsFacePlaneAndPolygonWithThreshold.c and
- *     game/fn_800B3C44.c read/write
+ *     game/TestSweepVsFaceMesh.c read/write
  *   - `+0x154/0x158/0x15c` = final contact-point output, copied to
  *     `*other` on commit (feeding the NEXT retry's `+0x34...` reseed)
  *
@@ -90,11 +90,11 @@
  * cluster's other flag/type conventions):
  *   - bit 0x80 set: a face/polygon candidate. Resolves its face-list via
  *     the same `g_scene->0x4c[node->0x14+1]` table-entry trick as
- *     game/fn_800B3C44.c, builds `node`'s orientation matrix
+ *     game/TestSweepVsFaceMesh.c, builds `node`'s orientation matrix
  *     (BuildNodeWorldToLocalMtx) and transforms `self`'s cached position through it
  *     (TransformPoints) into the record's posA field, then calls
  *     game/TestSweepVsFacePlaneAndPolygonWithThreshold.c once per face record (same variable-length
- *     iteration idiom as fn_800B3C44.c/AccumulateSweepAgainstFaceRecordList.c) - it manages the
+ *     iteration idiom as TestSweepVsFaceMesh.c/AccumulateSweepAgainstFaceRecordList.c) - it manages the
  *     shared `+0xc`/`+0x08` fields itself. Any face hit immediately
  *     re-derives `node`'s transform (BuildNodeLocalToWorldMtx), nudges posB by the
  *     just-computed remaining-sweep delta, and writes the new contact
@@ -237,7 +237,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             s32 i;
 
             BuildNodeWorldToLocalMtx(mtx.m, node);
-            /* count=0xa here vs fn_800B3C44.c's count=2 for the same call
+            /* count=0xa here vs TestSweepVsFaceMesh.c's count=2 for the same call
              * shape - real meaning of a non-2 count for this callee is
              * unconfirmed. */
             TransformPoints(mtx.m, posA, selfPosPtr, 0xa);
