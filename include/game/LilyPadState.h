@@ -6,9 +6,9 @@
 
 /* LilyPadState.mode */
 #define LILY_PAD_WAIT 0       /* waiting for the frog to land on the lily pad */
-#define LILY_PAD_DESCEND 1    /* the frog sinks to the pad's height */
-#define LILY_PAD_SPIN_UP 2    /* it orbits the pad, rising to the ring */
-#define LILY_PAD_SPIRAL 3    /* TickLilyPadSpiral */
+#define LILY_PAD_SETTLE 1     /* the frog settles onto the pad */
+#define LILY_PAD_TILT 2       /* the pad tilts forward, the frog riding it up: the cue that it is about to launch */
+#define LILY_PAD_SPIRAL 3     /* TickLilyPadSpiral */
 #define LILY_PAD_LAUNCH 4     /* LaunchFromLilyPad */
 #define LILY_PAD_COOLDOWN 5
 

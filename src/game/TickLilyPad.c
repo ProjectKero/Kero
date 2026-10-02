@@ -30,14 +30,15 @@
  * @note Size: 0x554
  * @note Match: 93.28% (fuzzy)
  *
- * Per-frame update of a lily pad: it spins the frog around itself and flings it
- * to a target (ACTOR_CODE_LILY_PAD). Its state (LilyPadState.mode) runs:
- * wait for the frog to land on it while armed (the frog's pose 7), start an
- * orbit emitter and take hold of the frog (pose 8); sink the frog to the
- * pad's height and set its orbit going; turn the frog around the pad, easing
- * it to the pad's level, until it gets there and the spiral begins; the
- * spiral in (TickLilyPadSpiral); the launch (LaunchFromLilyPad); and a short
- * cooldown that ends with the pad's last event. The arming flag is cleared
+ * Per-frame update of a lily pad, which works like a see-saw: the frog lands
+ * on one end and is flung from it (ACTOR_CODE_LILY_PAD). Its state
+ * (LilyPadState.mode) runs: wait for the frog to land on it while armed (the
+ * frog's pose 7), start an effect emitter and take hold of the frog (pose 8);
+ * settle the frog onto the pad and turn it tangent to the pad's orbit; tilt the
+ * pad forward with the frog on it (the visible cue that the launch is coming)
+ * until the frog is at the pad's height; the turn around the pad
+ * (TickLilyPadSpiral); the launch (LaunchFromLilyPad); and a short cooldown
+ * that ends with the pad's last event. The arming flag is cleared
  * every frame, and the frog is kept held while the pad has it. Returns 0.
  */
 s32 TickLilyPad(ActorTick *tick, Actor *actor) {
@@ -71,12 +72,12 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
                         PlaySfxAtPositionB(0x14E, &actor->pos, lbl_8029D92C);
                     }
                     playerExtra->pose = 8;
-                    state->mode = LILY_PAD_DESCEND;
+                    state->mode = LILY_PAD_SETTLE;
                     state->launched = 1;
                 }
             }
             break;
-        case LILY_PAD_DESCEND:
+        case LILY_PAD_SETTLE:
             player = g_levelData->player;
             limit = actor->pos.y - lbl_8029D930;
             if (player->pos.y <= limit) {
@@ -106,12 +107,12 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
                 player->rot[2].x = kFadeZero;
                 player->rot[2].y = kFadeOne;
                 player->rot[2].z = kFadeZero;
-                state->mode = LILY_PAD_SPIN_UP;
+                state->mode = LILY_PAD_TILT;
             } else {
                 player->pos.y = player->pos.y - tick->dt;
             }
             break;
-        case LILY_PAD_SPIN_UP:
+        case LILY_PAD_TILT:
             player = g_levelData->player;
             turn = lbl_8029D934 * tick->dt;
             if (player->pos.y >= actor->pos.y - lbl_8029D938) {
