@@ -1158,53 +1158,23 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
 /**
  * @note Address: 0x80096540
  * @note Size: 0x17C
- * @note Match: 93.16% (fuzzy)
  *
- * `lbl_8016E77C[2]` - Attract Mode's own dispatch-table slot 2, called as
- * `(ctx, pad, dt)` like every sibling entry (`dt` unused here, matching
- * `game/UpdateAttractModeRetryPhase.c`'s own dead-3rd-arg shape). Real structure:
+ * `lbl_8016E77C[2]`, attract mode's power phase and the twin of stroke
+ * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
+ * first call arms the oscillating power meter at `ctx->0x468`. With no pad
+ * the meter stops by itself once it passes the selected course's target
+ * (`g_levelTable[lbl_8029C15C[lbl_8029BD80]]+0x28`, read through a NULL
+ * record when the new-game step is outside 0 to 3, as retail does) minus
+ * 0.02, and the phase ends with 3. With a pad it ends with 1 on the cancel
+ * bit and with 3 on the confirm bit, snapping the meter to 1.0 first when
+ * the 0x40 button is held.
  *
- * On the first call for this sub-state (`ctx->2 == 0`), sets up the same
- * aim-preview render state as game/SetupAimTurnState.c's own first-frame block
- * (`ActivateSceneView`/`OrbitSceneViewCamera`), sets a flag bit on `ctx->4`, frees and
- * clears `ctx->378` if allocated (`FreeIndexedElementArray`), copies
- * the active player's own `+0x58` field into `ctx->470`, forwards
- * `ctx->460`/`ctx->300` to `InitAspectRatioStructAndPlaySound` (the already-landed "aspect-ratio
- * struct init + UI sound" helper, game/InitAspectRatioStructAndPlaySound.c), and seeds
- * `ctx->710` from an oscillator (`MTRandomFloat`) scaled/offset by
- * `0.05f`/`0.93f`.
- *
- * With no active pad (`pad == NULL`, e.g. no player assigned), reads a
- * target time value from `NewGameSetup`'s own per-tick round-data table
- * (`g_levelTable[lbl_8029C15C[lbl_8029BD80]]->+0x28`, only when
- * `lbl_8029BD80` is currently in `[0, 4)` - i.e. a `StartNewGameSetup`
- * multi-tick sequence is actively running; NULL/out-of-range otherwise,
- * in which case `+0x28` is read off a NULL/garbage pointer - matches
- * retail's own real control flow, not a bug introduced here) and advances
- * to sub-state 3 (`fn_80010130`) once `ctx->468` reaches it minus
- * `0.02f`.
- *
- * With a real pad, mirrors the SAME "any of 2 specific event bits"
- * pattern game/fn_80092000.c's own case-3/case-5 slots use: `pad->8 &
- * 0x200` returns 1 immediately; `pad->8 & 0x100` advances to sub-state 3
- * (`fn_80010130`), also snapping `ctx->468` to `1.0f` (1.0f) if
- * `pad->4 & 0x40`.
- *
- * Confirmed via m2c (clean output, no M2C_ERROR spots - no paired-single
- * or jump-table content in this function) plus ground-truth disasm
- * cross-check of the 2 call-argument corrections above.
- *
- * NonMatching, 30 real word diffs (380 bytes, same size as retail) -
- * mostly concentrated in the `pad == NULL` block's own 3-way branch merge
- * (`entry = NULL`/`NULL`/the real course-table lookup, all joining at the
- * same `lfs f2, 0x28(r3)` read). Tried splitting the combined `< 0 ||
- * >= 4` condition into 2 separate `if`s to match retail's own 2 distinct
- * branches more literally - regressed to 43 diffs / 388 bytes, reverted.
- * A register/branch-scheduling residual on an otherwise logic-confirmed
- * function, not chased further this pass.
+ * NonMatching: retail tests the step byte as `u8` with two sign extensions
+ * and leaves the raw byte in the record pointer when the step is 4 or more.
  */
 s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
+    PlayerRecord *players = (PlayerRecord *) ctx_;
 
     if (ctx[2] == 0) {
         OrbitSceneViewCamera(ActivateSceneView(g_scene, 0), (Vec *) (ctx + 0x324), 0);
@@ -1215,11 +1185,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
             *(void **) (ctx + 0x378) = NULL;
         }
 
-        {
-            u8 *player = ctx + (ctx[0xE] * 0xA0);
-            *(f32 *) (ctx + 0x470) = *(f32 *) (player + 0x58);
-        }
-
+        *(f32 *) (ctx + 0x470) = players[ctx[0xE]].preset.params[1];
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
         *(f32 *) (ctx + 0x710) = (0.05f * MTRandomFloat()) + 0.93f;
         ctx[2] = (u8) (ctx[2] + 1);
@@ -1227,6 +1193,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
     if (pad == NULL) {
         u8 *entry;
+        f32 target;
 
         if ((s8) lbl_8029BD80 < 0 || (s8) lbl_8029BD80 >= 4) {
             entry = NULL;
@@ -1234,27 +1201,23 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
             entry = g_levelTable + lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C;
         }
 
-        {
-            f32 target = *(f32 *) (entry + 0x28);
-
-            if (*(f32 *) (ctx + 0x468) > (target - 0.02f)) {
-                *(f32 *) (ctx + 0x468) = target;
-                fn_80010130((s8 *) (ctx + 0x460));
-                return 3;
+        target = *(f32 *) (entry + 0x28);
+        if (*(f32 *) (ctx + 0x468) > (target - 0.02f)) {
+            *(f32 *) (ctx + 0x468) = target;
+            fn_80010130((s8 *) (ctx + 0x460));
+            return 3;
+        }
+    } else {
+        if (pad->trg & 0x200) {
+            return 1;
+        }
+        if (pad->trg & 0x100) {
+            fn_80010130((s8 *) (ctx + 0x460));
+            if (pad->held & 0x40) {
+                *(f32 *) (ctx + 0x468) = 1.0f;
             }
+            return 3;
         }
-        return -1;
-    }
-
-    if (pad->trg & 0x200) {
-        return 1;
-    }
-    if (pad->trg & 0x100) {
-        fn_80010130((s8 *) (ctx + 0x460));
-        if (pad->held & 0x40) {
-            *(f32 *) (ctx + 0x468) = 1.0f;
-        }
-        return 3;
     }
 
     return -1;
