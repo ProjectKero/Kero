@@ -22,6 +22,7 @@ usage: python tools/dolphin_run.py --dol PATH --tag NAME
 --keep     keep one dumped frame in K (the rest are deleted as they appear);
            1 keeps everything. Default 60.
 --speed    1 = real time, 0 = unlimited (default 0).
+--watch    real time, visible window, no frame dumping (lasts --seconds)
 --no-frames  skip frame dumping and render with the Null backend (log-only runs,
            e.g. counting invalid memory accesses); the run lasts --seconds.
 
@@ -59,7 +60,7 @@ CORE = True
 '''
 
 
-def write_profile(tag, speed, card, frames=True):
+def write_profile(tag, speed, card, frames=True, watch=False, pad=False):
     profile = os.path.abspath(os.path.join(ROOT, tag))
     if os.path.isdir(profile):
         shutil.rmtree(profile)
@@ -69,7 +70,7 @@ def write_profile(tag, speed, card, frames=True):
     with open(os.path.join(profile, 'Config', 'Dolphin.ini'), 'w') as f:
         f.write(f'''[Core]
 CPUCore = 1
-{'' if frames else 'GFXBackend = Null'}
+{'' if frames or watch else 'GFXBackend = Null'}
 EmulationSpeed = {'0.000000' if speed == 0 else '1.000000'}
 [Interface]
 ConfirmStop = False
@@ -86,6 +87,8 @@ DumpFramesSilent = True
 ''')
     with open(os.path.join(profile, 'Config', 'GFX.ini'), 'w') as f:
         f.write('[Settings]\nDumpFramesAsImages = True\nDumpFrames = True\n')
+    if pad:
+        shutil.copy(os.path.join(os.environ['APPDATA'], 'Dolphin Emulator', 'Config', 'GCPadNew.ini'), os.path.join(profile, 'Config', 'GCPadNew.ini'))
     with open(os.path.join(profile, 'Config', 'Logger.ini'), 'w') as f:
         f.write(LOGGER)
     if card:
@@ -117,8 +120,8 @@ def prune(frames, keep, newest):
                 pass
 
 
-def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, dump=True):
-    profile = write_profile(tag, speed, card, dump)
+def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, dump=True, watch=False, pad=False):
+    profile = write_profile(tag, speed, card, dump, watch, pad)
     frames_dir = os.path.join(profile, 'Dump', 'Frames')
     log = os.path.join(profile, 'Logs', 'dolphin.log')
     args = [DOLPHIN, '-u', profile, '-b', '-e', os.path.abspath(dol)]
@@ -184,6 +187,8 @@ def main():
     ap.add_argument('--keep', type=int, default=60)
     ap.add_argument('--card')
     ap.add_argument('--speed', type=int, default=0)
+    ap.add_argument('--pad', action='store_true', help='use your own GCPadNew.ini so a person can play (with --watch)')
+    ap.add_argument('--watch', action='store_true', help='for a person watching: real-time speed, the real video backend, no frame dumping; lasts --seconds')
     ap.add_argument('--game-id', default='GKREB2')
     ap.add_argument('--no-frames', action='store_true', help='no frame dumping and the Null video backend: much faster; stops on --seconds, not --frames')
     args = ap.parse_args()
@@ -193,7 +198,7 @@ def main():
         movie = os.path.join(ROOT, args.tag + '_in', 'movie.dtm')
         polls = make_dtm.write_movie(movie, args.script, args.game_id)
         print(f'{polls} polls -> {movie}')
-    result = run(args.dol, args.tag, movie, args.frames, args.seconds, args.keep, args.card, args.speed, not args.no_frames)
+    result = run(args.dol, args.tag, movie, args.frames, args.seconds, args.keep, args.card, 1 if args.watch else args.speed, not (args.no_frames or args.watch), args.watch, args.pad)
     exc = exception_summary(result['log'])
     kept = sorted(frame_numbers(result['frames']))
     print(f"{args.tag}: ended by {result['ended']} after {result['seconds']} s, "

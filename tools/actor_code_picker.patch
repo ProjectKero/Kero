@@ -1,0 +1,94 @@
+diff --git a/src/game/fn_8003E43C.c b/src/game/fn_8003E43C.c
+index f87d8e64..2cd1a5ca 100644
+--- a/src/game/fn_8003E43C.c
++++ b/src/game/fn_8003E43C.c
+@@ -3,6 +3,8 @@
+ #include "game/fn_8003E43C.h"
+ #include "game/ActorTick.h"
+ #include "game/Scene.h"
++#include "game/GameState.h"
++#include "game/GameSystem.h"
+ #include "game/fn_80039CD8.h"
+ #include "game/fn_80085D84.h"
+ #include "game/fn_800530D8.h"
+@@ -149,7 +151,80 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
+  * the order of their code addresses in retail; subtypes 0x1F, 0x25 and 0x42
+  * share fn_800624E0.
+  */
++extern void OSReport(const char *msg, ...);
++extern u32 VIGetRetraceCount(void);
+ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
++    {
++        static Actor *seen[1024];
++        static f32 base[1024];
++        static Vec baseRot[1024][3];
++        static s32 seenCount;
++        static s32 kinds[64][2];
++        static s32 kindCount;
++        static s32 pick = -1;
++        static u32 lastFrame;
++        s32 i;
++        s32 k;
++        u32 now = VIGetRetraceCount();
++
++        for (i = 0; i < seenCount; i++) {
++            if (seen[i] == actor) {
++                break;
++            }
++        }
++        if (i == seenCount && seenCount < 1024) {
++            seen[seenCount] = actor;
++            base[seenCount] = actor->scale.x;
++            baseRot[seenCount][0] = actor->rot[0];
++            baseRot[seenCount][1] = actor->rot[1];
++            baseRot[seenCount][2] = actor->rot[2];
++            seenCount++;
++        }
++        for (k = 0; k < kindCount; k++) {
++            if (kinds[k][0] == actor->subtype && kinds[k][1] == actor->param2) {
++                break;
++            }
++        }
++        if (k == kindCount && kindCount < 64) {
++            kinds[kindCount][0] = actor->subtype;
++            kinds[kindCount][1] = actor->param2;
++            kindCount++;
++        }
++        if (now != lastFrame) {
++            u32 trg = g_padStatus->trg;
++
++            lastFrame = now;
++            if ((trg & 2) && kindCount > 0) {
++                pick = (pick + 1) % kindCount;
++                OSReport("PICK %d code=%d p2=%d of %d\n", pick, kinds[pick][0], kinds[pick][1], kindCount);
++            }
++            if ((trg & 1) && kindCount > 0) {
++                pick = (pick + kindCount - 1) % kindCount;
++                OSReport("PICK %d code=%d p2=%d of %d\n", pick, kinds[pick][0], kinds[pick][1], kindCount);
++            }
++            if (trg & 8) {
++                pick = -1;
++                OSReport("PICK none\n");
++            }
++        }
++        if (i < seenCount) {
++            f32 mul = 1.0f;
++            s32 r;
++
++            if (pick >= 0 && kinds[pick][0] == actor->subtype && kinds[pick][1] == actor->param2) {
++                mul = 10.0f;
++            }
++            actor->flags |= 0x10000000;
++            actor->scale.x = base[i] * mul;
++            actor->scale.y = base[i] * mul;
++            actor->scale.z = base[i] * mul;
++            for (r = 0; r < 3; r++) {
++                actor->rot[r].x = baseRot[i][r].x * mul;
++                actor->rot[r].y = baseRot[i][r].y * mul;
++                actor->rot[r].z = baseRot[i][r].z * mul;
++            }
++        }
++    }
+     switch (actor->subtype) {
+     case 0x1:
+         fn_80039CD8(tick, actor);

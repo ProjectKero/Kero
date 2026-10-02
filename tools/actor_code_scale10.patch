@@ -1,0 +1,121 @@
+diff --git a/src/game/fn_8003E43C.c b/src/game/fn_8003E43C.c
+index f87d8e64..5cbee19b 100644
+--- a/src/game/fn_8003E43C.c
++++ b/src/game/fn_8003E43C.c
+@@ -3,6 +3,9 @@
+ #include "game/fn_8003E43C.h"
+ #include "game/ActorTick.h"
+ #include "game/Scene.h"
++#include "game/GameState.h"
++#include "game/SceneCamera.h"
++extern f32 NormalizeVec3(f32 *v);
+ #include "game/fn_80039CD8.h"
+ #include "game/fn_80085D84.h"
+ #include "game/fn_800530D8.h"
+@@ -149,7 +152,106 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
+  * the order of their code addresses in retail; subtypes 0x1F, 0x25 and 0x42
+  * share fn_800624E0.
+  */
++extern void OSReport(const char *msg, ...);
++extern u32 VIGetRetraceCount(void);
+ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
++    {
++        static Actor *seen[1024];
++        static f32 base[1024];
++        static s32 seenCount;
++        static s32 kinds[64][2];
++        static s32 kindCount;
++        s32 i;
++        s32 k;
++        u32 now = VIGetRetraceCount();
++
++        for (i = 0; i < seenCount; i++) {
++            if (seen[i] == actor) {
++                break;
++            }
++        }
++        if (i == seenCount && seenCount < 1024) {
++            seen[seenCount] = actor;
++            base[seenCount] = actor->scale.x;
++            seenCount++;
++            OSReport("ACTORCODE code=%d actor=%08x pos=%f %f %f p2=%d frame=%d\n", actor->subtype, (u32) actor, actor->pos.x, actor->pos.y, actor->pos.z, actor->param2, now);
++        }
++        for (k = 0; k < kindCount; k++) {
++            if (kinds[k][0] == actor->subtype && kinds[k][1] == actor->param2) {
++                break;
++            }
++        }
++        if (k == kindCount && kindCount < 64) {
++            kinds[kindCount][0] = actor->subtype;
++            kinds[kindCount][1] = actor->param2;
++            kindCount++;
++        }
++        if (i < seenCount && now >= 3600 && kindCount > 0) {
++            s32 idx = ((now - 3600) / 300) % kindCount;
++            f32 mul = 1.0f;
++
++            if (kinds[idx][0] == actor->subtype && kinds[idx][1] == actor->param2) {
++                mul = 10.0f;
++            }
++            actor->flags |= 0x10000000;
++            actor->scale.x = base[i] * mul;
++            actor->scale.y = base[i] * mul;
++            actor->scale.z = base[i] * mul;
++            if (mul > 1.0f && actor == seen[i] && seen[i] != NULL) {
++                static Actor *aimed[64];
++                static s32 lastIdx = -1;
++                SceneView *view = g_scene->activeView;
++                Vec eye;
++                Vec up;
++                Vec tgt;
++                Actor *pl = g_levelData->player;
++                f32 dx = 0.0f;
++                f32 dz = 1.0f;
++                f32 v[3];
++                f32 size = base[i] * 10.0f;
++                f32 ext = actor->extentMax.x - actor->extentMin.x;
++                f32 dist;
++
++                if (aimed[idx] == NULL) {
++                    aimed[idx] = actor;
++                }
++                if (aimed[idx] == actor) {
++                    if (pl != NULL) {
++                        dx = pl->pos.x - actor->pos.x;
++                        dz = pl->pos.z - actor->pos.z;
++                    }
++                    v[0] = dx;
++                    v[1] = 0.0f;
++                    v[2] = dz;
++                    if (NormalizeVec3(v) < 0.01f) {
++                        v[0] = 0.0f;
++                        v[2] = 1.0f;
++                    }
++                    if (size < 5.0f) {
++                        size = 5.0f;
++                    }
++                    dist = 6.0f + 1.6f * size;
++                    if (ext * size > dist * 0.5f) {
++                        dist = ext * size * 1.4f;
++                    }
++                    eye.x = actor->pos.x + v[0] * dist;
++                    eye.y = actor->pos.y + dist * 0.9f;
++                    eye.z = actor->pos.z + v[2] * dist;
++                    up.x = 0.0f;
++                    up.y = 1.0f;
++                    up.z = 0.0f;
++                    tgt = actor->pos;
++                    view->camera.eye = eye;
++                    SetSceneCameraLookAt(&view->camera, &view->camera.eye, &tgt, &up);
++                    BuildCameraViewMtx(&view->camera, view->viewMtx);
++                    if (lastIdx != idx) {
++                        lastIdx = idx;
++                        OSReport("SPOT code=%d p2=%d idx=%d frame=%d\n", actor->subtype, actor->param2, idx, now);
++                    }
++                }
++            }
++        }
++    }
+     switch (actor->subtype) {
+     case 0x1:
+         fn_80039CD8(tick, actor);
