@@ -2,7 +2,9 @@
 #define _GAME_FN_800ABF1C
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/Scene.h"
 
-void fn_800ABF1C(void *a, s32 b, s32 c, s32 d);
+void fn_800ABF1C(Scene *scene, Actor *owner, s32 index, s32 copyCamera);
 
 #endif

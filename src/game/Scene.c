@@ -183,38 +183,26 @@ void *fn_800ABE98(void *a, s32 b, s32 c, s32 d) {
 /**
  * @note Address: 0x800ABF1C
  * @note Size: 0x70
- * @note Match: 66.79% (fuzzy)
+ * @note Match: 80.86% (fuzzy)
  *
- * Same pool-record indexing as game/ActivateSceneView.c (`entry = a + c*0x3A0`).
- * Extracts a 10-bit field from `b`'s own +0x1a u16 value
- * (`(value >> 6) & 0x3FF`, confirmed via ground-truth disasm) and
- * stores it into `entry`'s own +0x362 u16 field. If `d` is 0, calls
- * ForwardToFn800CD028() (its own real callers elsewhere are confirmed
- * 0-arg; `entry` survives as a genuine leftover/dead value in r3 at
- * this specific call site, not modeled as a real argument, matching
- * this project's own established convention for this exact function -
- * see game/ActorInitValueSecondHopTargets.c's own top comment).
- * Otherwise calls CopySceneViewCamera(entry+0x70,
- * g_scene->activeView). Always finishes by storing
- * `entry+0x70` into `a`'s own +0xc field. Was previously unclaimed;
- * confirmed 1 real caller (game/ActorEventHandlerCluster_8002C040.c's
- * OpForwardGlobalThreeValues2). Real struct/field names unconfirmed -
- * kept as raw offsets.
+ * Starts scene view `index` for the actor `owner`: the view remembers the
+ * actor's render slot, takes a copy of the active view's camera (or, when
+ * `copyCamera` is 0, drops the active song-bank sound listener) and becomes
+ * the active view.
+ *
+ * NonMatching: retail keeps the view's byte offset (index * 0x3A0) in a saved
+ * register and adds the scene base and 0x70 at each use.
  */
-void fn_800ABF1C(void *a, s32 b, s32 c, s32 d) {
-    u8 *base = (u8 *) a;
-    u8 *entry = base + c * 0x3A0;
-    u16 value = *(u16 *) ((u8 *) b + 0x1a);
+void fn_800ABF1C(Scene *scene, Actor *owner, s32 index, s32 copyCamera) {
+    SceneView *view = &scene->views[index];
 
-    *(u16 *) (entry + 0x362) = (u16) ((value >> 6) & 0x3FF);
-
-    if (d == 0) {
-        ForwardToFn800CD028();
+    view->field0x2F2 = owner->renderSlot;
+    if (copyCamera != 0) {
+        CopySceneViewCamera(view, scene->activeView);
     } else {
-        CopySceneViewCamera((SceneView *) (entry + 0x70), g_scene->activeView);
+        ForwardToFn800CD028();
     }
-
-    *(void **) (base + 0xc) = entry + 0x70;
+    scene->activeView = view;
 }
 
 /**

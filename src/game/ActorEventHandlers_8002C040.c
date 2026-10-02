@@ -1339,7 +1339,7 @@ void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardGlobalThreeValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800ABF1C(g_scene, stack[-3], stack[-2], stack[-1]);
+    fn_800ABF1C(g_scene, (Actor *) stack[-3], stack[-2], stack[-1]);
 }
 
 /**
