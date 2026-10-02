@@ -26,7 +26,7 @@
 #include "game/GetStickWorldDirection.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8004F6A4.h"
-#include "game/fn_800B32D0.h"
+#include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/SharedConstants.h"
@@ -45,7 +45,7 @@
  * chased transitively, per this pass's own scope. Signatures below are
  * inferred strictly from THIS function's own real disasm at each call
  * site (registers actually populated immediately before each `bl`), not
- * independently confirmed against FindFirstGroundHit/FindNodeHitBySweep/fn_800B32D0's
+ * independently confirmed against FindFirstGroundHit/FindNodeHitBySweep/PushSweepEndOutOfNode's
  * own bodies. */
 
 /* FindFirstGroundHit: `out` is a pointer into the MIDDLE of a caller-
@@ -59,9 +59,9 @@
  * FindFirstGroundHit.h); 2nd param genuinely unread, filled with 0 at these
  * 2-arg-only call sites. */
 
-/* FindNodeHitBySweep/fn_800B32D0: both take 4 pointer args (GPR r3-r6) then one
+/* FindNodeHitBySweep/PushSweepEndOutOfNode: both take 4 pointer args (GPR r3-r6) then one
  * float, the sweep threshold (f1). Neither reads f2/f3 on entry (each
- * loads them fresh before first use). fn_800B32D0 additionally takes a
+ * loads them fresh before first use). PushSweepEndOutOfNode additionally takes a
  * leading node pointer (the hit result from a prior FindNodeHitBySweep call)
  * ahead of `self`. */
 
@@ -86,7 +86,7 @@
  * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateCorridorFollowVariantMovementState, etc - all share
  * the same FindFirstGroundHit "classify against a movement band" call, the
  * same `arg1->0x104` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
- * same FindNodeHitBySweep/fn_800B32D0 collision-dispatch tail). `arg0` is the
+ * same FindNodeHitBySweep/PushSweepEndOutOfNode collision-dispatch tail). `arg0` is the
  * actor being moved, `arg1` a per-actor movement record (flags @0x0,
  * cached position @0x38/0x3c/0x40, corridor cursor @0x7e, target anchor
  * @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-marker
@@ -105,7 +105,7 @@
  * signals a state advance; otherwise re-derives a "remaining distance"
  * unit vector (NormalizeVec3) and a `lbl_8029CAE4/dt`-scaled delta into
  * `arg1->0xac/0xb0/0xb4`, then dispatches the corresponding collision
- * probe (FindNodeHitBySweep, with a second fn_800B32D0 refinement against any
+ * probe (FindNodeHitBySweep, with a second PushSweepEndOutOfNode refinement against any
  * hit node) that rotates `arg1->0x104` into world space first.
  *
  * `FindFirstGroundHit`'s own `out` argument is a pointer into the MIDDLE of a
@@ -120,7 +120,7 @@
  *
  * NonMatching first pass: every field offset, branch, and call argument
  * (including the register-resident float args to FindNodeHitBySweep/
- * fn_800B32D0) cross-checked against ground-truth disasm
+ * PushSweepEndOutOfNode) cross-checked against ground-truth disasm
  * (build/GKREB2/asm/auto_01_800114F4_text.s).
  */
 void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
@@ -246,7 +246,7 @@ fallback:
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
  * exact collision-dispatch tail (the `arg1->0x0` bit-0x2000 gate,
  * midpoint+BuildNodeLocalToWorldMtx+RotatePoint dance, and
- * FindNodeHitBySweep/fn_800B32D0 dispatch) verbatim.
+ * FindNodeHitBySweep/PushSweepEndOutOfNode dispatch) verbatim.
  *
  * Branches on `arg1->0xb8` (a frame/phase counter): below 0x50c, blends
  * the actor's own cached position with 2 weighted vectors
@@ -447,7 +447,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     Vec vecC;
 
                     AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80)) != 0) {
+                    if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st + 0x28), *(f32 *) (obj + 0x80)) != 0) {
                         SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
                     }
                 }

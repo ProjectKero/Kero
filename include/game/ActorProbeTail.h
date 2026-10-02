@@ -9,13 +9,13 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_8003E3D4.h"
 #include "game/DispatchActorHit.h"
-#include "game/fn_800B32D0.h"
+#include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 
 /* The shared end of the corridor movement states: sweeps the actor's probe
  * box against the world (FindNodeHitBySweep); when it hits a track node that is
  * not excluded, the node becomes the record's contact node (obj+4), the
- * box is swept once more (fn_800B32D0) and the actor gets event 0x17.
+ * box is swept once more (PushSweepEndOutOfNode) and the actor gets event 0x17.
  * MWCC only inlines a function this large when the including file raises
  * `#pragma inline_max_size` / `inline_max_total_size` after the include. */
 static inline void ActorProbeTail(Actor *actor, u8 *obj) {
@@ -79,7 +79,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
                 vecC[1] = *(f32 *) (st + 0x34);
                 vecC[2] = *(f32 *) (st + 0x38);
 
-                if (fn_800B32D0(hitNode, actor, st + 0x30, st + 0x24, *(f32 *) (obj + 0x80)) != 0) {
+                if (PushSweepEndOutOfNode(hitNode, actor, (Vec *) (st + 0x30), (Vec *) (st + 0x24), *(f32 *) (obj + 0x80)) != 0) {
                     SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x24), (Vec *) (obj + 0x104));
                 }
             }

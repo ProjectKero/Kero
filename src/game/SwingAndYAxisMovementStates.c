@@ -21,7 +21,7 @@
 #include "game/CollectSweepHits.h"
 #include "game/fn_8003E3D4.h"
 #include "game/SpawnSpark.h"
-#include "game/fn_800B32D0.h"
+#include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/ComputeNormalizedDelta.h"
@@ -760,7 +760,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
                 {
                     Vec vecC;
                     AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                    if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80)) != 0) {
+                    if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st + 0x28), *(f32 *) (obj + 0x80)) != 0) {
                         SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
                     }
                 }
@@ -796,7 +796,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
  * normalizes the self-to-obj delta, mirrors it (negated if pointing
  * the "wrong way") into `arg1->0xf8...`, and runs the same fixed-axis
  * cross-product/rotation step as UpdateSwingRotationMovementState before falling into the
- * shared collision-dispatch tail (FindNodeHitBySweep/fn_800B32D0).
+ * shared collision-dispatch tail (FindNodeHitBySweep/PushSweepEndOutOfNode).
  *
  * NonMatching first pass: control flow/field offsets/call arguments
  * cross-checked against ground-truth disasm
@@ -1013,7 +1013,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                         {
                             Vec vecC;
                             AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                            if (fn_800B32D0(hitNode, arg0, &vecC, st2 + 0x28, *(f32 *) (obj + 0x80)) != 0) {
+                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st2 + 0x28), *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x28), (Vec *) (obj + 0x104));
                             }
                         }
@@ -1424,7 +1424,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                         {
                             Vec vecC;
                             AddVec(&vecC, (Vec *) (obj + 0xec), (Vec *) (obj + 0x104));
-                            if (fn_800B32D0(hitNode, arg0, &vecC, st + 0x28, *(f32 *) (obj + 0x80)) != 0) {
+                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, (Vec *) (st + 0x28), *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), (Vec *) (st + 0x28), (Vec *) (obj + 0x104));
                             }
                         }

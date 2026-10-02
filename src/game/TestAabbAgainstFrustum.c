@@ -4,20 +4,10 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
+#include "game/BoxPlane.h"
 #include "game/TestAabbAgainstFrustum.h"
 
 
-/* 6 axis-aligned half-space planes, each {normal[3], dist}; normals are
- * fixed .data constants (+X, -Z, -X, +Z, -Y, +Y in that order), only
- * `dist` gets patched per-call below. Shared scratch, not owned by any
- * one file - see game/OpCopySceneLookupFieldsToExtraData.c-style raw-cast convention for why
- * this stays untyped-extern rather than claiming an Object() for it. */
-typedef struct {
-    f32 normal[3];
-    f32 dist;
-} CullPlane;
-
-extern CullPlane lbl_8024FDA0[6];
 
 /**
  * @note Address: 0x800B5FF0
@@ -26,7 +16,7 @@ extern CullPlane lbl_8024FDA0[6];
  *
  * `a`'s own AABB (extentMin at +0x20, extentMax at +0x2c - confirmed by
  * cross-referencing this function's 6 plane-distance patches against
- * lbl_8024FDA0's real fixed normal directions) defines 6 half-space culling
+ * g_nodeInsidePlanes's real fixed normal directions) defines 6 half-space culling
  * planes. Builds a matrix from `a` via BuildNodeWorldToLocalMtx,
  * transforms 8 points read from `b` through it via TransformPoints, then
  * tests each transformed point against all 6 planes
@@ -48,16 +38,16 @@ s32 TestAabbAgainstFrustum(Actor *a, Vec *b) {
     BuildNodeWorldToLocalMtx(mtx.m, a);
     TransformPoints(mtx.m, pts, b, 8);
 
-    lbl_8024FDA0[0].dist = -a->extentMin.x;
-    lbl_8024FDA0[1].dist = a->extentMax.z;
-    lbl_8024FDA0[2].dist = a->extentMax.x;
-    lbl_8024FDA0[3].dist = -a->extentMin.z;
-    lbl_8024FDA0[4].dist = a->extentMax.y;
-    lbl_8024FDA0[5].dist = -a->extentMin.y;
+    g_nodeInsidePlanes[0].dist = -a->extentMin.x;
+    g_nodeInsidePlanes[1].dist = a->extentMax.z;
+    g_nodeInsidePlanes[2].dist = a->extentMax.x;
+    g_nodeInsidePlanes[3].dist = -a->extentMin.z;
+    g_nodeInsidePlanes[4].dist = a->extentMax.y;
+    g_nodeInsidePlanes[5].dist = -a->extentMin.y;
 
     mask = 0x3f;
     for (i = 0; i < 8; i++) {
-        mask &= ComputePointPlaneOutcode(pts[i], 6, (Plane *) lbl_8024FDA0);
+        mask &= ComputePointPlaneOutcode(pts[i], 6, (Plane *) g_nodeInsidePlanes);
     }
 
     return mask == 0;

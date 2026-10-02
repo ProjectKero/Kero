@@ -65,7 +65,7 @@ extern const f32 lbl_8029CB70;
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/GetCoursePlanetIndex.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_800B32D0.h"
+#include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/DispatchActorHit.h"
 #include "game/fn_800128F8.h"
@@ -385,7 +385,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         vecC[0] = *(f32 *) (st2 + 0x1c);
                         vecC[1] = *(f32 *) (st2 + 0x20);
                         vecC[2] = *(f32 *) (st2 + 0x24);
-                        if (fn_800B32D0(*(void **) (obj + 4), arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80)) != 0) {
+                        if (PushSweepEndOutOfNode(*(void **) (obj + 4), arg0, (Vec *) (st2 + 0x28), (Vec *) (st2 + 0x1c), *(f32 *) (obj + 0x80)) != 0) {
                             SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
                         }
                     }
@@ -582,7 +582,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                             vecC[0] = *(f32 *) (st2 + 0x1c);
                             vecC[1] = *(f32 *) (st2 + 0x20);
                             vecC[2] = *(f32 *) (st2 + 0x24);
-                            if (fn_800B32D0(hitNode, arg0, st2 + 0x28, st2 + 0x1c, *(f32 *) (obj + 0x80)) != 0) {
+                            if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, (Vec *) (st2 + 0x28), (Vec *) (st2 + 0x1c), *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), (Vec *) (st2 + 0x1c), (Vec *) (obj + 0x104));
                             }
                         }

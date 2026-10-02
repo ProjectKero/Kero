@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/BoxPlane.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -7,19 +8,6 @@
 #define ASM
 #endif
 
-/* 6 half-space planes, each {normal[3], dist}; normals are fixed .data
- * constants, only `dist` gets patched per-call below - same convention
- * as lbl_8024FDA0/TestAabbAgainstFrustum.c but a DIFFERENT array (opposite sign
- * per axis from lbl_8024FDA0's own patches - a different, presumably
- * inverse-facing plane set). Shared scratch, not owned by any one file
- * - see TestAabbAgainstFrustum.c's own comment for why this stays an untyped
- * extern rather than claiming an Object(). */
-typedef struct {
-    f32 normal[3];
-    f32 dist;
-} CullPlane;
-
-extern CullPlane lbl_8024FE70[6];
 
 /**
  * @note Address: 0x800B27CC
@@ -27,9 +15,9 @@ extern CullPlane lbl_8024FE70[6];
  * @note Match: 94.36% (fuzzy)
  *
  * `a`'s own AABB (max/min at the same +0x20../+0x34 layout as
- * TestAabbAgainstFrustum.c/TestPointInsideConvexFaceRegion.c/MergeAabbTreeRecursive.c) patches lbl_8024FE70's 6
+ * TestAabbAgainstFrustum.c/TestPointInsideConvexFaceRegion.c/MergeAabbTreeRecursive.c) patches g_nodeOutsidePlanes's 6
  * plane distances (opposite sign per axis from TestAabbAgainstFrustum.c's own
- * lbl_8024FDA0 patches). Then runs a classic Liang-Barsky-style
+ * g_nodeInsidePlanes patches). Then runs a classic Liang-Barsky-style
  * parametric segment-vs-convex-polyhedron clip of the line from `b` to
  * `c` against all 6 planes: for each plane, computes the segment's
  * direction (`c`-`b`) dotted with the plane normal (denominator) and
@@ -89,8 +77,8 @@ s32 ClipSegmentAgainstAabbPlanes(register void *a, register void *b, register vo
     {
 #ifdef __MWERKS__ // clang-format off
         ASM {
-            lis      r6, lbl_8024FE70@ha
-            addi     r6, r6, lbl_8024FE70@l
+            lis      r6, g_nodeOutsidePlanes@ha
+            addi     r6, r6, g_nodeOutsidePlanes@l
             li       r0, 6
             psq_l    f2, 0(c), 0, 0
             psq_l    f0, 0(b), 0, 0

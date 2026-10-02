@@ -7,6 +7,7 @@
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
+#include "game/TestSweepVsSkinnedMeshEntry.h"
 
 extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer BlendVertexSkinningWeights
  * fills, real type confirmed via that function's own decompilation -
@@ -90,8 +91,7 @@ extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer BlendVertexSk
  * exact match - a real, not-yet-closed residual, not confirmed
  * unfixable given the run length.
  */
-s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
-    SweepQueryContext *ctx = (SweepQueryContext *) a;
+s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeader *entry) {
     u8 *e = (u8 *) entry;
     AlignedMtx44 mtx;
     f32 bounds[6];
@@ -135,7 +135,7 @@ s32 TestSweepVsSkinnedMeshEntry(void *a, void *b, void *entry) {
                     (!((y - m) > bounds[4]) || !((z + m) < bounds[2])) &&
                     !((z - m) > bounds[5])) {
                     for (j = 0; j < *(u16 *) (self + 4); j++) {
-                        if (TestSweepVsFaceWithComputedNormal(a, cur, arrBase) != 0) {
+                        if (TestSweepVsFaceWithComputedNormal(ctx, cur, arrBase) != 0) {
                             return 1;
                         }
                         cur = &cur[cur[0] + 1];

@@ -337,7 +337,7 @@ s32 TestSegmentVsFaceNode(void *record, void *node, ShapeRecord *shape) {
  * - a face mesh chain (`GetShapeTableFaceMeshes`): tests each
  *   mesh flagged 0x20 with `TestSegmentVsFaceNode(record, node, mesh)`,
  *   returning 1 on the first hit and 0 when none hits. Unlike
- *   fn_800B32D0, a failed walk never falls through to the type tests.
+ *   PushSweepEndOutOfNode, a failed walk never falls through to the type tests.
  * - otherwise, by the 2-bit type in `flags`:
  *   - 0/1 (box): transforms the segment into node space
  *     (BuildNodeWorldToLocalMtx + TransformPoints) and tests `pos`'s

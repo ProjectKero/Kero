@@ -22,7 +22,7 @@
 #include "game/fn_8004F858.h"
 #include "game/fn_8004F884.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_800B32D0.h"
+#include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/fn_800128F8.h"
 #include "game/AdvanceTrackCursor.h"
@@ -137,7 +137,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_800B32D0.h"
+#include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/TestVerticalProbeVsActor.h"
 #include "game/DispatchActorHit.h"
@@ -190,7 +190,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * look for a nearby ledge and, if close enough, spawns its own trail
  * marker directly. Both marker-spawn paths converge on the same
  * `+0x114`-keyed event-dispatch switch, then the same
- * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/fn_800B32D0
+ * BuildNodeLocalToWorldMtx/RotatePoint + FindNodeHitBySweep/PushSweepEndOutOfNode
  * collision-probe tail already established in game/UpdateCorridorFollowMovementState.c (this
  * function keeps its own independent copy of that tail rather than
  * sharing one - see [[kero_branch_duplication_pattern]]). Finally lazily
@@ -469,7 +469,7 @@ collision_tail:
                         AddVec(&sp24Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                         AddVec(&sp30Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
 
-                        if (fn_800B32D0(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80)) != 0) {
+                        if (PushSweepEndOutOfNode(hitNode, arg0, &sp30Vec, &sp24Vec, *(f32 *) (obj + 0x80)) != 0) {
                             SubVec((Vec *) (self + 0x38), &sp24Vec, (Vec *) (obj + 0x104));
                         }
                     }
@@ -852,7 +852,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
  * marker exceeds a threshold, dispatches on FindGroundHeight's own result,
  * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
- * FindNodeHitBySweep/fn_800B32D0 collision-probe dance as this cluster's other
+ * FindNodeHitBySweep/PushSweepEndOutOfNode collision-probe dance as this cluster's other
  * members (independent copy, per the established branch-duplication
  * pattern) before falling back to a `GetIndexedElement` search
  * over nearby track nodes (via TestPointVsActor then
@@ -1081,7 +1081,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 
                             AddVec(&sp64Vec, (Vec *) (obj + 0x104), (Vec *) (self + 0x38));
                             AddVec(&sp58Vec, (Vec *) (obj + 0xEC), (Vec *) (obj + 0x104));
-                            if (fn_800B32D0(hitNode, arg0, &sp58Vec, &sp64Vec, *(f32 *) (obj + 0x80)) != 0) {
+                            if (PushSweepEndOutOfNode(hitNode, arg0, &sp58Vec, &sp64Vec, *(f32 *) (obj + 0x80)) != 0) {
                                 SubVec((Vec *) (self + 0x38), &sp64Vec, (Vec *) (obj + 0x104));
                             }
                         }

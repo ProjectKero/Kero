@@ -17,7 +17,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_800B32D0.h"
+#include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/OctreeCollision.h"
 #include "game/FireActorMovementEvent.h"

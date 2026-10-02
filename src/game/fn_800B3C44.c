@@ -5,6 +5,7 @@
 #include "game/Scene.h"
 #include "game/SweepQueryContext.h"
 #include "game/AlignedMtx44.h"
+#include "game/fn_800B3C44.h"
 #include "game/PsVec.h"
 
 /* game/TestSweepVsFacePlaneAndPolygonAlt.c, now decompiled - note its own 2nd/4th params are
@@ -56,7 +57,7 @@
  * exact assignment (vertices=r28 was already stable across every
  * permutation tried; shape/i/face/faceNormal were not).
  */
-s32 fn_800B3C44(SweepQueryContext *ctx, void *b, ShapeRecord *shape) {
+s32 fn_800B3C44(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
     u8 *b1 = (u8 *) b;
     Vec *faceNormal;
     u16 *face;

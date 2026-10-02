@@ -2114,6 +2114,9 @@ game/AccumulateSweepAgainstFaceRecordList.c:
 game/TestSweepVsFacePlaneAndPolygon.c:
 	.text       start:0x800B30A0 end:0x800B32D0
 
+game/PushSweepEndOutOfNode.c:
+	.text       start:0x800B32D0 end:0x800B3768
+
 game/fn_800B3C44.c:
 	.text       start:0x800B3C44 end:0x800B3D4C
 
