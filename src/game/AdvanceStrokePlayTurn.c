@@ -62,11 +62,9 @@ s32 AdvanceStrokePlayTurn(void *ctx_, PadSlot *pad) {
         {
             if ((u8) (rec[1] = rec[1] + 1) >= 8 && rec[2] == 0) {
                 u8 *level = (u8 *) g_levelData;
-                PlayerRecord *finished;
 
                 level[0x10 + level[0xD]] = level[0xE];
-                finished = &((PlayerRecord *) level)[level[0xE]];
-                finished->field0x16 = 1;
+                level[level[0xE] * 0xA0 + 0x16] = 1;
                 level[0xD]++;
             }
         }

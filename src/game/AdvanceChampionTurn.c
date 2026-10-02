@@ -51,13 +51,12 @@
 s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
     u8 *ctx = (u8 *) ctx_;
     u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
-    u32 mask;
+    s32 mask = 0;
 
     if (pad == NULL) {
         s32 count = ctx[0xC];
         u8 *player = ctx;
 
-        mask = 0;
         for (; count > 0; count--) {
             s8 slot = *(s8 *) (player + 0x91);
             if (slot >= 0) {
@@ -70,7 +69,7 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
     }
 
     if (mask != 0 || (*(s32 *) (ctx + 4) & 0x800) || (u8) (ctx[2] = (u8) (ctx[2] + 1)) > 0x5A) {
-        u8 kind = rec[0x77];
+        s32 kind = rec[0x77];
 
         if (kind != 0) {
             if (kind == 6) {
@@ -91,8 +90,7 @@ s32 AdvanceChampionTurn(void *ctx_, PadSlot *pad) {
         }
         *(s32 *) (ctx + 0x29C) = -1;
 
-        rec[1] = (u8) (rec[1] + 1);
-        if (rec[1] >= 8 && rec[2] == 0) {
+        if ((u8) (rec[1] = rec[1] + 1) >= 8 && rec[2] == 0) {
             return 0xB;
         }
 
