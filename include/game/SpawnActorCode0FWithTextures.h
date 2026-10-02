@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *fn_80042F1C(Actor *owner, s32 *handles);
+Actor *SpawnActorCode0FWithTextures(Actor *owner, s32 *handles);
 
 #endif

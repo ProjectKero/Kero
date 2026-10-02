@@ -9,10 +9,10 @@
 #include "game/SetActorStateAndForward.h"
 #include "game/fabsf.h"
 #include "game/fn_800128F8.h"
-#include "game/fn_80062AE0.h"
-#include "game/fn_80062E58.h"
+#include "game/TickGadgetRide.h"
+#include "game/TickGadgetWaitForPlayer.h"
 #include "game/fn_80134D70.h"
-#include "game/sweep_data/fn_800628AC.h"
+#include "game/sweep_data/TickGadget.h"
 #include <dolphin/mtx.h>
 #include "game/AlignedMtx44.h"
 #include "game/DolphinRuntimeState.h"
@@ -57,7 +57,7 @@ extern const f32 lbl_8029DC88;
  * @note Match: 95.69% (fuzzy)
  *
  * The tick of a gadget state machine, dispatched on extraData+0x24: 0 and 1
- * run fn_80062E58 and fn_80062AE0. 2 runs the trigger's event 0xA (when it
+ * run TickGadgetWaitForPlayer and TickGadgetRide. 2 runs the trigger's event 0xA (when it
  * has events) and moves to 3. 3 runs its event 0xB, switches the carried
  * actor to animation 0x15 and clears and sets flags in its state, then moves
  * to 4. 4 waits for the carried actor to finish (flag 0x80000000), then hands
@@ -70,7 +70,7 @@ extern const f32 lbl_8029DC88;
  * f30 and its absolute value in f31, this compile one float register less)
  * and its jump table still sits in sweep_data_8016B678.c.
  */
-void fn_800628AC(ActorTick *tick, Actor *actor) {
+void TickGadget(ActorTick *tick, Actor *actor) {
     GadgetStateExtraData *extra = (GadgetStateExtraData *) actor->extraData;
     Actor *carried;
     u8 *carriedExtra;
@@ -80,10 +80,10 @@ void fn_800628AC(ActorTick *tick, Actor *actor) {
 
     switch (extra->state) {
     case 0:
-        fn_80062E58(tick, actor, extra);
+        TickGadgetWaitForPlayer(tick, actor, extra);
         break;
     case 1:
-        fn_80062AE0(tick, actor, extra);
+        TickGadgetRide(tick, actor, extra);
         break;
     case 2:
         trigger = extra->trigger;
@@ -154,7 +154,7 @@ void fn_800628AC(ActorTick *tick, Actor *actor) {
  * trigger by the animation position. Flags in `extra->flags` remember which
  * of them have run. Once the animation sets 0x80000000 the state goes to 2.
  */
-s32 fn_80062AE0(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
+s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
     u8 *anim;
     Actor *carried;
     Vec spot;
@@ -249,7 +249,7 @@ s32 fn_80062AE0(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
  *
  * NonMatching: float register numbering in the two distance tests.
  */
-s32 fn_80062E58(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
+s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
     Actor *player = g_levelData->player;
     s32 taken = 0;
 

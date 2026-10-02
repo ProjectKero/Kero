@@ -27,7 +27,7 @@ extern const f32 lbl_8029E024;
  * `arg` unchanged. Very likely the Gashapon screen's own substate machine
  * (drives the +0x10 result-code field this function's own 2 switches
  * dispatch on below) - not independently decompiled yet. */
-#include "game/fn_80071E98.h"
+#include "game/RunGashaponFrames.h"
 #include "game/DolphinRuntimeState.h"
 /* Both still-unclaimed 1-arg siblings, called only with `state` from the
  * 2 switches below - real bodies not independently decompiled yet. */
@@ -39,7 +39,7 @@ extern const f32 lbl_8029E024;
  *
  * GAME_STATE_GASHAPON (8)'s real `update` handler - see game/GameStates.c's
  * own dispatch-table entry. First forwards (state, arg) to the still-
- * unclaimed fn_80071E98 (very likely the screen's own substate machine,
+ * unclaimed RunGashaponFrames (very likely the screen's own substate machine,
  * see that extern's own comment), unconditionally. The remaining per-
  * frame DRAW only runs when g_frameUpdateSuspended is zero - same "hide/
  * suppress this frame's own draw" gate every other GAME_STATE_*'s own
@@ -58,7 +58,7 @@ extern const f32 lbl_8029E024;
  * Then 2 switches on `state`'s own +0x10 byte (a real, but still
  * unconfirmed beyond this usage, "purchase result" code - starts at 1
  * per InitGashaponState, later driven to other values by the still-
- * unclaimed fn_80071E98 substate machine): the first (cases 3/5, empty
+ * unclaimed RunGashaponFrames substate machine): the first (cases 3/5, empty
  * case 4) only forwards to DrawGashaponPanelAndCoins; the second draws a real "Need
  * more C's"/"inventory full" message box (`g_activeVsSetupStringTable`'s
  * own `needMoreCoinsMsg`/`inventoryFullMsg` fields - real per-field
@@ -106,14 +106,14 @@ extern const f32 lbl_8029E024;
  * `beq` chain instead of the real `bge` range-check shape - reverted)
  * plus the usual float-register-numbering/magic-double-constant-pool
  * tie-break class documented throughout this project. The `state->0x10`
- * switch's own real per-value meaning and fn_80071E98/DrawGashaponPanelAndCoins/
+ * switch's own real per-value meaning and RunGashaponFrames/DrawGashaponPanelAndCoins/
  * DrawGashaponPrizePopup's own bodies remain unconfirmed - reasonable next targets
  * for this cluster.
  */
 void UpdateGashaponState(s32 arg) {
     void *state = g_gashaponState;
 
-    fn_80071E98(state, arg);
+    RunGashaponFrames(state, arg);
 
     if (g_frameUpdateSuspended == 0) {
         ShapeRecord *shape;

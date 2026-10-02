@@ -7,7 +7,7 @@
 
 struct Actor;
 
-/* Actor.extraData of the gadget state machine fn_800628AC steps. Only the
+/* Actor.extraData of the gadget state machine TickGadget steps. Only the
  * fields the state machine touches are named. */
 typedef struct GadgetStateExtraData {
     u8 pad00[0x1C];

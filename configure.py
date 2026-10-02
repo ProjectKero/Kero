@@ -902,7 +902,7 @@ config.libs = [
             Object(Matching, "game/DrawBillboardNode.c"),
             Object(Matching, "game/fn_80062300.c"),
             Object(Matching, "game/UpdateRotatingTexMatrix.c"),
-            Object(NonMatching, "game/fn_800624E0.c"),
+            Object(NonMatching, "game/TickActorCode1F.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/InitActorExtraDataForCode1F.c"),
             Object(NonMatching, "game/GadgetState.c"),  # the gadget state machine (0x800628AC-0x80063114): the tick and its state 0 and 1 steps, which call each other
@@ -930,7 +930,7 @@ config.libs = [
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
             Object(NonMatching, "game/AppendSquaredValueCluster_800748C0.c"),  # fn_800748C0/fn_800748F0/fn_80074920 (0x800748C0-0x8007494C): first-time decompile of a previously fully-unclaimed gap. fn_800748C0 appends into a 2-array record (lbl_80263DC8); fn_800748F0/fn_80074920 are 2 alternate "append b^2" categories in lbl_80263DEC, selected by a caller-side mode switch. fn_80074920 TRUE 100%; fn_800748C0/fn_800748F0 NonMatching, both pure register/addressing-mode ties - see file's own top comment.
             Object(NonMatching, "game/UpdateGashaponState.c"),  # UpdateGashaponState (0x80071B94, size 0x304): previously-unclaimed gap, already real-named via symbols.txt. GAME_STATE_GASHAPON (8)'s real `update` handler (game/GameStates.c's own dispatch table). Forwards (state, arg) to the still-unclaimed fn_80071E98 (likely the screen's own substate machine), then - when g_frameUpdateSuspended is 0 - draws the render-slot portrait texture, a 10x6 scrolling tiled background, and (via 2 switches on state->0x10, a "purchase result" code) a "Need more C's"/"inventory full" message box. 2 real m2c call-site misattributions found and fixed by hand (Thunk_800A52D8 bogus 2-arg, DrawQuadOffsetXY bogus 2 trailing float args - both already-documented classes project-wide). See file's own top comment.
-            Object(NonMatching, "game/fn_80071E98.c"),
+            Object(NonMatching, "game/RunGashaponFrames.c"),
             Object(Matching, "game/DrawGashaponPanelAndCoins.c"),
             Object(NonMatching, "game/DrawGashaponPrizePopup.c"),
             Object(Matching, "game/ExitGashaponState.c"),
@@ -1345,7 +1345,7 @@ config.libs = [
             Object(Matching, "game/fn_80042580.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
-            Object(NonMatching, "game/fn_80042F1C.c"),
+            Object(NonMatching, "game/SpawnActorCode0FWithTextures.c"),
             Object(Matching, "game/fn_80043000.c"),
             Object(NonMatching, "game/fn_800431C0.c"),
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),

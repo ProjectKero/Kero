@@ -5,7 +5,7 @@
 #include "game/GetSceneTextureId.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MTRandom.h"
-#include "game/fn_80042F1C.h"
+#include "game/SpawnActorCode0FWithTextures.h"
 #include "game/ActorCode0FExtraData.h"
 #include "game/SpawnActorCode0F.h"
 
@@ -27,7 +27,7 @@ extern const f32 lbl_8029D358;
  * NonMatching: instruction order of the call setup only (retail moves `handles`
  * to its saved register before loading the call's arguments).
  */
-Actor *fn_80042F1C(Actor *owner, s32 *handles) {
+Actor *SpawnActorCode0FWithTextures(Actor *owner, s32 *handles) {
     Actor **table;
     Actor *actor = SpawnActorCode0F(2, owner, owner, lbl_8029D354);
     ActorCode0FExtraData *extra;

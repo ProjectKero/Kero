@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80071E98(void *state, s32 frames);
+void RunGashaponFrames(void *state, s32 frames);
 
 #endif

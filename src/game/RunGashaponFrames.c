@@ -21,7 +21,7 @@
 #include "game/fn_80026D7C.h"
 #include "game/fn_8006E3DC.h"
 #include "game/fn_80073070.h"
-#include "game/fn_80071E98.h"
+#include "game/RunGashaponFrames.h"
 
 extern const f32 lbl_8029E030;
 extern const f32 lbl_8029E034;
@@ -69,7 +69,7 @@ extern const f32 lbl_8029E08C;
  * base and the save data in different registers), and the phase switch table
  * is still part of sweep_data_8016C628.c.
  */
-void fn_80071E98(void *state_, s32 frames) {
+void RunGashaponFrames(void *state_, s32 frames) {
     GashaponState *state = (GashaponState *) state_;
     SaveSlotData *save = g_currentSaveSlot;
     f32 one = lbl_8029E088;

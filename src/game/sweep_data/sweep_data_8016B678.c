@@ -18,7 +18,7 @@
 #include "game/sweep_data/fn_800599EC.h"
 #include "game/sweep_data/fn_80059C44.h"
 #include "game/sweep_data/fn_8005FCD8.h"
-#include "game/sweep_data/fn_800628AC.h"
+#include "game/sweep_data/TickGadget.h"
 #include "game/sweep_data/fn_80067A94.h"
 #include "game/sweep_data/fn_8006BD1C.h"
 #include "game/sweep_data/fn_8006BD98.h"
@@ -34,7 +34,7 @@
 #include "game/sweep_data/fn_8006CAF4.h"
 #include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
-#include "game/fn_80071E98.h"
+#include "game/RunGashaponFrames.h"
 #include "game/sweep_data/fn_80076B50.h"
 #include "game/sweep_data/fn_80078E10.h"
 #include "game/sweep_data/fn_800794F0.h"
@@ -114,14 +114,14 @@ struct {
     void* p7;
     void* p8;
 } jumptable_8016B678 = {
-    (void*)((u8*)fn_800628AC + 0x54),
-    (void*)((u8*)fn_800628AC + 0x60),
-    (void*)((u8*)fn_800628AC + 0x6C),
-    (void*)((u8*)fn_800628AC + 0xA0),
-    (void*)((u8*)fn_800628AC + 0x100),
-    (void*)((u8*)fn_800628AC + 0x1F8),
-    (void*)((u8*)fn_800628AC + 0x180),
-    (void*)((u8*)fn_800628AC + 0x208)
+    (void*)((u8*)TickGadget + 0x54),
+    (void*)((u8*)TickGadget + 0x60),
+    (void*)((u8*)TickGadget + 0x6C),
+    (void*)((u8*)TickGadget + 0xA0),
+    (void*)((u8*)TickGadget + 0x100),
+    (void*)((u8*)TickGadget + 0x1F8),
+    (void*)((u8*)TickGadget + 0x180),
+    (void*)((u8*)TickGadget + 0x208)
 };
 
 /* Real evidence via direct disasm at SetLanguageStringTables

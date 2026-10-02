@@ -2581,7 +2581,7 @@ void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *stack) {
  * @note Match: 89.90% (fuzzy)
  *
  * Looks up 17 consecutive table entries g_actorTable[stack[-N]-1] and
- * forwards all of them to fn_80068DC0. Note the real argument order is
+ * forwards all of them to InitOrbitRing. Note the real argument order is
  * NOT a simple descending N=0x11..1 - retail swaps positions 2 and 3
  * (stack[-0xF] then stack[-0x10], not the other way round) confirmed via
  * ground-truth disasm register assignment (r3=table[stack[-0x11]-1],
@@ -2591,7 +2591,7 @@ void OpForwardFiveFloatsWithScaledPair1(ActorEventRecord *record, void *stack) {
 void OpForwardSeventeenTableLookups1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80068DC0(g_actorTable[argStack[-0x11] - 1], g_actorTable[argStack[-0xF] - 1], g_actorTable[argStack[-0x10] - 1],
+    InitOrbitRing(g_actorTable[argStack[-0x11] - 1], g_actorTable[argStack[-0xF] - 1], g_actorTable[argStack[-0x10] - 1],
                 g_actorTable[argStack[-0xE] - 1], g_actorTable[argStack[-0xD] - 1], g_actorTable[argStack[-0xC] - 1],
                 g_actorTable[argStack[-0xB] - 1], g_actorTable[argStack[-0xA] - 1], g_actorTable[argStack[-9] - 1],
                 g_actorTable[argStack[-8] - 1], g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1],

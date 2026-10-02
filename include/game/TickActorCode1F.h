@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-void fn_800624E0(ActorTick *tick, Actor *actor);
+void TickActorCode1F(ActorTick *tick, Actor *actor);
 
 #endif

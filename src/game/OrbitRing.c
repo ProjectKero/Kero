@@ -47,7 +47,7 @@ extern const f32 lbl_8029DE5C;
  * NonMatching: float register numbering in the tilt angle, and the int-to-double
  * bias constant of the unit's .sdata2 pool.
  */
-void fn_80068A20(ActorCode22ExtraData *extra, f32 angle) {
+void TurnOrbitRing(ActorCode22ExtraData *extra, f32 angle) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -130,7 +130,7 @@ void SetFiveFloatGlobalFields(f32 a, f32 b, f32 c, f32 d, f32 e) {
  * shadow actor is made that shows the textures of `actor` and `shapeSource`.
  * Finally a sound emitter is started on `actor` and the ring is placed.
  */
-void fn_80068DC0(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, Actor *ring0, Actor *ring1, Actor *ring2, Actor *ring3,
+void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, Actor *ring0, Actor *ring1, Actor *ring2, Actor *ring3,
                  Actor *ring4, Actor *ring5, Actor *spark0, Actor *spark1, Actor *spark2, Actor *spark3, Actor *spark4, Actor *spark5,
                  Actor *top) {
     ActorCode22ExtraData *extra;
@@ -201,5 +201,5 @@ void fn_80068DC0(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, Act
         *(u16 *) ((u8 *) extra->shadow->extraData + 0x2E) = 1;
     }
     extra->emitter = SpawnSfxEmitterActor(0x112, extra->center, lbl_8029DE30);
-    fn_80068A20(extra, lbl_8029DE5C);
+    TurnOrbitRing(extra, lbl_8029DE5C);
 }

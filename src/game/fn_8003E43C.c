@@ -23,9 +23,9 @@
 #include "game/fn_80058454.h"
 #include "game/fn_8005AEE8.h"
 #include "game/fn_8005A46C.h"
-#include "game/fn_800624E0.h"
+#include "game/TickActorCode1F.h"
 #include "game/sweep_data/fn_8005FCD8.h"
-#include "game/sweep_data/fn_800628AC.h"
+#include "game/sweep_data/TickGadget.h"
 #include "game/sweep_data/fn_80067A94.h"
 #include "game/fn_80066F40.h"
 #include "game/fn_80073530.h"
@@ -147,7 +147,7 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
  * by its subtype through a 67-slot jump table (most slots do nothing), passing
  * `tick` and `actor` on to it. Always returns 0. Case bodies are declared in
  * the order of their code addresses in retail; subtypes 0x1F, 0x25 and 0x42
- * share fn_800624E0.
+ * share TickActorCode1F.
  */
 s32 fn_8003E518(ActorTick *tick, Actor *actor) {
     switch (actor->subtype) {
@@ -214,13 +214,13 @@ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
     case 0x1F:
     case 0x25:
     case 0x42:
-        fn_800624E0(tick, actor);
+        TickActorCode1F(tick, actor);
         break;
     case 0x20:
         fn_8005FCD8(tick, actor);
         break;
     case 0x21:
-        fn_800628AC(tick, actor);
+        TickGadget(tick, actor);
         break;
     case 0x22:
         fn_80067A94(tick, actor);

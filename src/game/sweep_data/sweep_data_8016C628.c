@@ -18,7 +18,7 @@
 #include "game/sweep_data/fn_800599EC.h"
 #include "game/sweep_data/fn_80059C44.h"
 #include "game/sweep_data/fn_8005FCD8.h"
-#include "game/sweep_data/fn_800628AC.h"
+#include "game/sweep_data/TickGadget.h"
 #include "game/sweep_data/fn_80067A94.h"
 #include "game/sweep_data/fn_8006BD1C.h"
 #include "game/sweep_data/fn_8006BD98.h"
@@ -34,7 +34,7 @@
 #include "game/sweep_data/fn_8006CAF4.h"
 #include "game/ResultsPhases.h"
 #include "game/sweep_data/fn_80071020.h"
-#include "game/fn_80071E98.h"
+#include "game/RunGashaponFrames.h"
 #include "game/sweep_data/fn_80076B50.h"
 #include "game/sweep_data/fn_80078E10.h"
 #include "game/sweep_data/fn_800794F0.h"
@@ -334,18 +334,18 @@ struct {
     void* p11;
     void* p12;
 } jumptable_8016C908 = {
-    (void*)((u8*)fn_80071E98 + 0x778),
-    (void*)((u8*)fn_80071E98 + 0xC0),
-    (void*)((u8*)fn_80071E98 + 0x16C),
-    (void*)((u8*)fn_80071E98 + 0x1E8),
-    (void*)((u8*)fn_80071E98 + 0x6F4),
-    (void*)((u8*)fn_80071E98 + 0x220),
-    (void*)((u8*)fn_80071E98 + 0x260),
-    (void*)((u8*)fn_80071E98 + 0x2B0),
-    (void*)((u8*)fn_80071E98 + 0x3EC),
-    (void*)((u8*)fn_80071E98 + 0x454),
-    (void*)((u8*)fn_80071E98 + 0x508),
-    (void*)((u8*)fn_80071E98 + 0x618)
+    (void*)((u8*)RunGashaponFrames + 0x778),
+    (void*)((u8*)RunGashaponFrames + 0xC0),
+    (void*)((u8*)RunGashaponFrames + 0x16C),
+    (void*)((u8*)RunGashaponFrames + 0x1E8),
+    (void*)((u8*)RunGashaponFrames + 0x6F4),
+    (void*)((u8*)RunGashaponFrames + 0x220),
+    (void*)((u8*)RunGashaponFrames + 0x260),
+    (void*)((u8*)RunGashaponFrames + 0x2B0),
+    (void*)((u8*)RunGashaponFrames + 0x3EC),
+    (void*)((u8*)RunGashaponFrames + 0x454),
+    (void*)((u8*)RunGashaponFrames + 0x508),
+    (void*)((u8*)RunGashaponFrames + 0x618)
 };
 
 /* Same language-0 default-table cluster as g_stockedItemTableJapanese above (see that

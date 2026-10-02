@@ -10,7 +10,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/fn_80134D70.h"
 #include "perlin/noise.h"
-#include "game/fn_800624E0.h"
+#include "game/TickActorCode1F.h"
 
 extern const f32 lbl_8029DC38;
 extern const f32 lbl_8029DC58;
@@ -34,7 +34,7 @@ extern const f32 lbl_8029DC64;
  *
  * NonMatching: float register numbering in the radius test.
  */
-void fn_800624E0(ActorTick *tick, Actor *actor) {
+void TickActorCode1F(ActorTick *tick, Actor *actor) {
     Actor *player;
     ActorCode1FExtraData *extra = (ActorCode1FExtraData *) actor->extraData;
 

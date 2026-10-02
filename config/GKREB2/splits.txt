@@ -708,7 +708,7 @@ game/ResetLevelExitGlobals.c:
 game/AllocActorWithBytes.c:
 	.text       start:0x80042A88 end:0x80042B18
 
-game/fn_80042F1C.c:
+game/SpawnActorCode0FWithTextures.c:
 	.text       start:0x80042F1C end:0x80043000
 
 game/fn_80043000.c:
@@ -1112,7 +1112,7 @@ game/UpdateRotatingTexMatrix.c:
 	.text       start:0x80062460 end:0x800624E0
 	.sdata2     start:0x8029DC50 end:0x8029DC58
 
-game/fn_800624E0.c:
+game/TickActorCode1F.c:
 	.text       start:0x800624E0 end:0x8006279C
 
 game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
@@ -1355,7 +1355,7 @@ game/ResultsStateCluster.c:
 game/UpdateGashaponState.c:
 	.text       start:0x80071B94 end:0x80071E98
 
-game/fn_80071E98.c:
+game/RunGashaponFrames.c:
 	.text       start:0x80071E98 end:0x80072690
 
 game/DrawGashaponPanelAndCoins.c:
