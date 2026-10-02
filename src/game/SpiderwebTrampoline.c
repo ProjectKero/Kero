@@ -525,7 +525,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         web->idleTimer = lbl_8029E580;
         FireActorMovementEvent(mover, 8);
         web->holder = mover;
-        moverExtra->unk7E = 0;
+        moverExtra->markerTime = 0;
         web->timer = lbl_8029E580;
         web->spoke = spoke;
         web->mass = moverExtra->scale;

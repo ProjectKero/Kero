@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80069084(void *a);
+/* `unused` is passed by the caller (a float strength) but never read. */
+s32 fn_80069084(void *a, f32 unused);
 
 #endif

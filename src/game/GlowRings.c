@@ -41,7 +41,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
  * beyond the confirmed g_levelData->0x2A4 outer offset unconfirmed -
  * kept as raw offsets.
  */
-s32 fn_80069084(void *a) {
+s32 fn_80069084(void *a, f32 unused) {
     u8 *outer = *(void **) ((u8 *) g_levelData + 0x2A4);
 
     if (outer != NULL) {

@@ -28,7 +28,7 @@ typedef struct RenderSlotExtraData {
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
     u8 pose;         /* 0x7A: SetRenderSlotPose's pose */
     u8 pad7B[0x7E - 0x7B];
-    u8 unk7E;        /* 0x7E: cleared when a spiderweb catches the frog */
+    u8 markerTime;   /* 0x7E: the animation time the sound at 0x114 plays at (also cleared when a spiderweb catches the frog) */
     u8 pad7F[1];
     f32 modelScale;  /* 0x80: the spawning model table row's scale */
     f32 verticalOffset; /* 0x84: a scripted sway (UpdateMotionNode kind 4) sets it */
@@ -55,7 +55,8 @@ typedef struct RenderSlotExtraData {
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
     u8 pad104[0x110 - 0x104];
     struct CarriedPart *part; /* 0x110: the launch part (see ActorStateContext.h) */
-    u8 pad114[0x128 - 0x114];
+    u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
+    u8 pad116[0x128 - 0x116];
     f32 height;      /* 0x128: the node's extentMax.y - extentMin.y (ResolveCircleOverlapXZ's vertical band) */
     u8 pad12C[0x180 - 0x12C];
 } RenderSlotExtraData;

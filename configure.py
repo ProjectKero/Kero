@@ -1183,6 +1183,7 @@ config.libs = [
             Object(NonMatching, "game/LoadLevelTextureSets.c"),
             Object(Matching, "game/UpdateFollowerRenderSlot.c"),
             Object(Matching, "game/fn_80010690.c"),
+            Object(NonMatching, "game/UpdateRenderSlotWalker.c"),
             Object(Matching, "game/IsModelAnimPastMarker.c"),
             Object(NonMatching, "game/SettleYOnGround.c"),
             Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),
