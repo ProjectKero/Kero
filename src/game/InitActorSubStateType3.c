@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/InitActorSubStateType3.h"
 
 
 /**
@@ -17,14 +18,14 @@
  * separate GPR/FPR argument counting (list[-2] to ctx/r3, the float to f1,
  * the two hardcoded zeros to r4/r5).
  */
-void InitActorSubStateType3(void *ctx, f32 value, s32 arg1, s32 arg2) {
+void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
 
     *(s8 *) ((u8 *) sub + 0x10) = 3;
     *(f32 *) ((u8 *) sub + 0x14) = 0.0f;
     *(f32 *) ((u8 *) sub + 0x18) = value;
-    *(s32 *) ((u8 *) sub + 0x1C) = arg1;
-    *(s32 *) ((u8 *) sub + 0x20) = arg2;
+    *(SubStateHook *) ((u8 *) sub + 0x1C) = onStart;
+    *(SubStateHook *) ((u8 *) sub + 0x20) = isClear;
 }
 
 /**

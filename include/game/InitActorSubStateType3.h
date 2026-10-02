@@ -2,7 +2,13 @@
 #define _GAME_INITACTORSUBSTATETYPE3
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void InitActorSubStateType3(void *ctx, f32 value, s32 arg1, s32 arg2);
+/* The two hooks a sub-state type 3 carries: the first starts the state's
+ * effect on the chained actors (SetChainedFieldFlag*), the second asks
+ * whether it has cleared (IsChainedFieldClear*). */
+typedef s32 (*SubStateHook)(void *ctx);
+
+void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStateHook isClear);
 
 #endif

@@ -2,7 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
-#include "game/ActorType18ExtraData.h"
+#include "game/FadeOrbitExtraData.h"
 #include "game/FlagParentGroup.h"
 #include "game/LevelTransitionParams.h"
 #include "game/RenderSlotFlags.h"
@@ -25,42 +25,42 @@ extern const f32 lbl_8029D95C;
  * NonMatching: only the branch layout of the course test differs (retail puts
  * the group 1-3 stores before the shared 0 store).
  */
-Actor *fn_80051DF4(Actor *actor, s32 a, s32 b, f32 c, f32 d) {
-    ActorType18ExtraData *extra;
+Actor *fn_80051DF4(Actor *actor, Actor *a, s32 b, f32 c, f32 d) {
+    ActorCode12ExtraData *extra;
     s32 course;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_12);
-    extra = (ActorType18ExtraData *) actor->extraData;
-    extra->unk1C = 0;
+    extra = actor->extraData;
+    extra->fade.mode = 0;
     FlagAncestorGroups(actor, 4);
     FlagParentGroup(actor);
-    extra->unk24 = 0;
-    extra->unk28 = 0;
-    extra->unk34 = a;
-    extra->unk38 = b;
-    extra->unk3C = c;
-    extra->unk40 = d;
-    extra->unk5C = lbl_8029D958;
-    extra->unk60 = lbl_8029D95C;
-    extra->unk68 = lbl_8029D930;
-    extra->unk6C = kFadeZero;
-    extra->unk70 = kFadeZero;
-    extra->unk74 = kFadeZero;
+    extra->fade.unk08 = 0;
+    extra->fade.follower = NULL;
+    extra->fade.pad = a;
+    extra->fade.eventIndex = b;
+    extra->fade.targetX = c;
+    extra->fade.targetZ = d;
+    extra->fade.launchSpeed = lbl_8029D958;
+    extra->fade.launchAngle = lbl_8029D95C;
+    extra->fade.orbitRadius = lbl_8029D930;
+    extra->fade.aimSpread = kFadeZero;
+    extra->fade.speedSpread = kFadeZero;
+    extra->fade.angleSpread = kFadeZero;
     course = g_levelTransitionParams.courseIndex;
     if (course < 20) {
         if (course < 16 && course >= 12) {
-            extra->courseGroup = 1;
+            extra->fade.courseGroup = 1;
         } else {
-            extra->courseGroup = 0;
+            extra->fade.courseGroup = 0;
         }
     } else if (course < 28) {
         if (course < 24) {
-            extra->courseGroup = 2;
+            extra->fade.courseGroup = 2;
         } else {
-            extra->courseGroup = 3;
+            extra->fade.courseGroup = 3;
         }
     } else {
-        extra->courseGroup = 0;
+        extra->fade.courseGroup = 0;
     }
     return actor;
 }

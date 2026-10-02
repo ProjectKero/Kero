@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ChainedField.h"
 
 /**
  * @note Address: 0x80051084
@@ -12,7 +13,7 @@
  * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
  * +0x38 flag word is all-clear.
  */
-BOOL IsChainedFieldClear(void *ctx) {
+s32 IsChainedFieldClear(void *ctx) {
     void *owner;
     void *sub;
 
@@ -66,7 +67,7 @@ s32 SetChainedFieldFlag(void *ctx) {
  * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
  * +0x38 flag word is all-clear.
  */
-BOOL IsChainedFieldClear2(void *ctx) {
+s32 IsChainedFieldClear2(void *ctx) {
     void *owner;
     void *sub;
 
@@ -120,7 +121,7 @@ s32 SetChainedFieldFlag2(void *ctx) {
  * sub-object, returning TRUE (and TRUE if either pointer is NULL) when its
  * +0x38 flag word is all-clear.
  */
-BOOL IsChainedFieldClear3(void *ctx) {
+s32 IsChainedFieldClear3(void *ctx) {
     void *owner;
     void *sub;
 

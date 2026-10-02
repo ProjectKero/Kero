@@ -10,8 +10,8 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SharedConstants.h"
 #include "game/TickActorCode3C.h"
-#include "game/fn_8008787C.h"
-#include "game/fn_80088300.h"
+#include "game/SpawnPositionedEmitter.h"
+#include "game/AllocParticleTask.h"
 #include "game/fn_8008F994.h"
 
 /**
@@ -22,7 +22,7 @@
  * player coming near. State 0 waits for a level player and picks state 2 if
  * it is near, else 1. State 1 returns to 0 when the player is gone; when it
  * comes near the gadget spawns a sound-emitter actor at the origin of its
- * space (fn_8008787C) with a type-5 actor carrying a task (fn_80088300, table
+ * space (SpawnPositionedEmitter) with a type-5 actor carrying a task (AllocParticleTask, table
  * entry 6, or 8 when `kind` is not -1) whose callbacks fn_8008F9CC and
  * fn_8008F994 are registered by InitActorSubStateType3, plays a sound and
  * goes to 2. State 2 returns to 0 when the player is gone and to 1 when it
@@ -53,18 +53,18 @@ s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
 
             extra->state = 2;
             self = actor->extraData;
-            emitter = fn_8008787C((s32) actor, lbl_8029E878, lbl_8029E880, lbl_8029E878);
+            emitter = SpawnPositionedEmitter(actor, lbl_8029E878, lbl_8029E880, lbl_8029E878);
             emitter->flags &= ~0x20000040;
             emitter->flags |= 0x100000;
             carrier = AllocActor(5, (u32) emitter, -1);
             if (self->kind == -1) {
-                carrier->particleItems[0] = fn_80088300((s32) carrier, 6, 6, (s32) &emitter->pos, (s32) emitter);
+                carrier->particleItems[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
             } else {
-                carrier->particleItems[0] = fn_80088300((s32) carrier, 8, 6, (s32) &emitter->pos, (s32) emitter);
+                carrier->particleItems[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
             }
             carrier->flags &= ~0x20000040;
             carrier->flags |= 0x100000;
-            InitActorSubStateType3(emitter, lbl_8029E87C, (s32) fn_8008F9CC, (s32) fn_8008F994);
+            InitActorSubStateType3(emitter, lbl_8029E87C, fn_8008F9CC, fn_8008F994);
             PlaySfxAtPositionB(0x129, &actor->pos, lbl_8029E894);
         }
         break;

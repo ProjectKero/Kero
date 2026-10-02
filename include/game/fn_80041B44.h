@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *fn_80041B44(s32 a, f32 value);
+Actor *fn_80041B44(Actor *a, f32 value);
 
 #endif

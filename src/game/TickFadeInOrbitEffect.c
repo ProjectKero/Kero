@@ -7,7 +7,6 @@
 #include "game/TickFadeInOrbitEffect.h"
 #include "game/fn_80134C74.h"
 
-extern const f32 lbl_8029D934;
 extern const f32 lbl_8029D950;
 extern const f32 lbl_8029D954;
 

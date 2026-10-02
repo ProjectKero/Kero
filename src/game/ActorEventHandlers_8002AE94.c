@@ -779,7 +779,7 @@ void OpIncrementActorCounterByte0x1E_2(ActorEventRecord *unused, void *ctx) {
  */
 void OpForwardSpawnParams5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_80051DF4((Actor *) stack[-5], stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) fn_80051DF4((Actor *) stack[-5], (Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

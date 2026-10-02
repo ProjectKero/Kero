@@ -8,7 +8,7 @@
  * genuinely POLYMORPHIC sub-shape keyed by `kind` (+0x4) - confirmed
  * kind values so far: 0x11 (game/LinkActorPair.c's marker-actor caller,
  * no extra fields beyond kind/unk5), 0x12 (see ActorType8Kind12Data
- * below), 0x1D (game/fn_8008787C.c, a positioned sound-emitter actor -
+ * below), 0x1D (game/SpawnPositionedEmitter.c, a positioned sound-emitter actor -
  * see ActorType8Kind1DData below), and 0x12/0x13 seen generically in
  * game/PoolNodeReleaseHook.c's teardown (frees subBuffer for either).
  * Only fields confirmed common/safe across kinds (or specific to a
@@ -25,7 +25,7 @@ typedef struct ActorType8ExtraData {
 } ActorType8ExtraData;
 
 /* kind==0x1D's own real data, embedded at ActorType8ExtraData+0x10
- * (game/fn_8008787C.c - a positioned sound-emitter actor). A real
+ * (game/SpawnPositionedEmitter.c - a positioned sound-emitter actor). A real
  * nested type, not a raw offset into the outer struct: the outer
  * struct's own +0x10 region is genuinely polymorphic by kind (like the
  * rest of the struct past +0x1C), so this is its own separate type

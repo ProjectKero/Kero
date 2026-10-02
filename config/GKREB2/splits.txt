@@ -905,6 +905,9 @@ game/fn_8005128C.c:
 game/SetLevelSlotStateByteAndFlag.c:
 	.text       start:0x800512A8 end:0x800512D0
 
+game/TickActorCode12.c:
+	.text       start:0x800512D0 end:0x80051B8C
+
 game/TickFadeInOrbitEffect.c:
 	.text       start:0x80051B8C end:0x80051DCC
 
@@ -1529,7 +1532,7 @@ game/InitActorSubStateType3.c:
 	.text       start:0x80087844 end:0x8008787C
 	.sdata2     start:0x8029E608 end:0x8029E610
 
-game/fn_8008787C.c:
+game/SpawnPositionedEmitter.c:
 	.text       start:0x8008787C end:0x80087910
 
 game/fn_80087910.c:

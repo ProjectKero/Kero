@@ -2,7 +2,7 @@
 #include <game/ActorEventRecord.h>
 #include "game/InitActorSubStateType3.h"
 #include "game/NopActorInitTargetCluster_80087868.h"
-#include "game/fn_8008787C.h"
+#include "game/SpawnPositionedEmitter.h"
 #include "game/OpForwardActorInitValue35.h"
 #include "game/OpSetActorExtraDataByteFlag0x10.h"
 #include "game/OpInitActorSubStateType3.h"
@@ -19,7 +19,7 @@
  */
 void OpInitActorSubStateType3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitActorSubStateType3((void *) stack[-2], *(f32 *) &stack[-1], 0, 0);
+    InitActorSubStateType3((Actor *) stack[-2], *(f32 *) &stack[-1], NULL, NULL);
 }
 
 /**
@@ -55,12 +55,12 @@ void OpSetActorExtraDataByteFlag0x10(ActorEventRecord *unused, void *ctx) {
  * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards 1 int and 3
- * float argSlots values to fn_8008787C, storing its return into
+ * float argSlots values to SpawnPositionedEmitter, storing its return into
  * dest->result - part of the ForwardSoundParamsN family (shared
  * "N ints/floats forwarded to a sound helper" shape).
  */
 void OpForwardSoundParams5(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = (s32) fn_8008787C(stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnPositionedEmitter((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

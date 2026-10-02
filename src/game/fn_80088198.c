@@ -11,7 +11,7 @@
 #include "game/Message.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/AlignedMtx44.h"
-#include "game/fn_80088300.h"
+#include "game/AllocParticleTask.h"
 #include "game/AllocTask.h"
 
 /* Same 0x18 record shape as FloatUvRect: 4 f32 screen-space corners +
@@ -21,12 +21,12 @@
  * consistent with s16 UVs). */
 extern FloatUvRect lbl_8016D930[5];
 
-struct fn_80088300_TableEntry {
+struct ParticleTaskKind {
     void (*callback)(void);  /* called with no explicit args via ctr */
     s32 (*tick)(void *, f32);
     s32 userData;
 };
-extern struct fn_80088300_TableEntry lbl_8016D9A8[];
+extern struct ParticleTaskKind lbl_8016D9A8[];
 
 /**
  * @note Address: 0x80088198
@@ -93,7 +93,7 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
  * result register (3/35-instruction residual), accepted as honest.
  *
  * `a` is dead (retail's own body overwrites r3 before ever reading
- * it). Looks up `lbl_8016D9A8[b]`, calls `AllocTask(c, d,
+ * it). Looks up `lbl_8016D9A8[kind]`, calls `AllocTask(c, d,
  * entry->tick, entry->userData, 0x70)`, stores `e` into the returned
  * task's own +0x0 field, then invokes `entry->callback()` (a plain
  * 0-arg function pointer, only if non-NULL) before returning the
@@ -102,13 +102,13 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
  * found via static analysis - may be reached via a still-unidentified
  * indirect call, or genuinely dead code kept in the retail binary.
  */
-void *fn_80088300(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    void *task = AllocTask(c, (void *) d, lbl_8016D9A8[b].tick, lbl_8016D9A8[b].userData, 0x70);
+void *AllocParticleTask(Actor *unused, s32 kind, s32 count, Vec *initPos, Actor *bounds) {
+    void *task = AllocTask(count, initPos, lbl_8016D9A8[kind].tick, lbl_8016D9A8[kind].userData, 0x70);
 
-    *(s32 *) task = e;
+    *(Actor **) task = bounds;
 
-    if (lbl_8016D9A8[b].callback != NULL) {
-        lbl_8016D9A8[b].callback();
+    if (lbl_8016D9A8[kind].callback != NULL) {
+        lbl_8016D9A8[kind].callback();
     }
 
     return task;
