@@ -942,16 +942,16 @@ struct {
     } entries[10];
 } lbl_8016D9A8 = {
     {
-        { (void (*)(void *))((u8*)fn_8008A4CC), (s32 (*)(void *, f32))((u8*)fn_8008A218), 0 },
-        { (void (*)(void *))((u8*)fn_8008A130), (s32 (*)(void *, f32))((u8*)fn_80089E84), 0 },
-        { (void (*)(void *))((u8*)fn_80089CF4), (s32 (*)(void *, f32))((u8*)fn_800899C8), 0 },
-        { (void (*)(void *))((u8*)fn_80089840), (s32 (*)(void *, f32))((u8*)fn_8008951C), 0 },
-        { (void (*)(void *))((u8*)fn_80089390), (s32 (*)(void *, f32))((u8*)fn_80089068), 0 },
-        { (void (*)(void *))((u8*)fn_80088ED8), (s32 (*)(void *, f32))((u8*)fn_80088C90), 0 },
-        { (void (*)(void *))((u8*)fn_80088B34), (s32 (*)(void *, f32))((u8*)fn_8008880C), 0 },
-        { (void (*)(void *))((u8*)fn_800886B0), (s32 (*)(void *, f32))((u8*)fn_80088388), 0 },
-        { (void (*)(void *))((u8*)fn_80088B04), (s32 (*)(void *, f32))((u8*)fn_8008880C), 0 },
-        { (void (*)(void *))((u8*)fn_80088680), (s32 (*)(void *, f32))((u8*)fn_80088388), 0 },
+        { (void (*)(void *))((u8*)ConfigureRandomHeadingEffectB), (s32 (*)(void *, f32))((u8*)TickRandomHeadingPresetB), 0 },
+        { (void (*)(void *))((u8*)ConfigureRandomHeadingEffect), (s32 (*)(void *, f32))((u8*)TickRandomHeadingPreset), 0 },
+        { (void (*)(void *))((u8*)ConfigureInwardHalfScatterEffect), (s32 (*)(void *, f32))((u8*)TickInwardHalfScatterPreset), 0 },
+        { (void (*)(void *))((u8*)ConfigureOutwardScatterEffect), (s32 (*)(void *, f32))((u8*)TickOutwardScatterPreset), 0 },
+        { (void (*)(void *))((u8*)ConfigureInwardScatterEffect), (s32 (*)(void *, f32))((u8*)TickInwardScatterPreset), 0 },
+        { (void (*)(void *))((u8*)ConfigurePlayerChaseEffect), (s32 (*)(void *, f32))((u8*)TickPlayerChasePreset), 0 },
+        { (void (*)(void *))((u8*)ConfigureScatterEffect128Copy), (s32 (*)(void *, f32))((u8*)TickScatterPresetCopy), 0 },
+        { (void (*)(void *))((u8*)ConfigureScatterEffect128), (s32 (*)(void *, f32))((u8*)TickScatterPreset), 0 },
+        { (void (*)(void *))((u8*)ConfigureScatterEffect32Copy), (s32 (*)(void *, f32))((u8*)TickScatterPresetCopy), 0 },
+        { (void (*)(void *))((u8*)ConfigureScatterEffect32), (s32 (*)(void *, f32))((u8*)TickScatterPreset), 0 },
     },
 };
 

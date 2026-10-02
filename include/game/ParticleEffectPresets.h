@@ -10,31 +10,31 @@
  * particle the tick starts. The records the presets fill are TaskParticles
  * seen as f32[28]. */
 
-s32 fn_80088388(ParticleTask *task, f32 dt);
-s32 fn_8008880C(ParticleTask *task, f32 dt);
-s32 fn_80088C90(ParticleTask *task, f32 dt);
-s32 fn_80089068(ParticleTask *task, f32 dt);
-s32 fn_8008951C(ParticleTask *task, f32 dt);
-s32 fn_800899C8(ParticleTask *task, f32 dt);
-s32 fn_80089E84(ParticleTask *task, f32 dt);
-s32 fn_8008A218(ParticleTask *task, f32 dt);
+s32 TickScatterPreset(ParticleTask *task, f32 dt);
+s32 TickScatterPresetCopy(ParticleTask *task, f32 dt);
+s32 TickPlayerChasePreset(ParticleTask *task, f32 dt);
+s32 TickInwardScatterPreset(ParticleTask *task, f32 dt);
+s32 TickOutwardScatterPreset(ParticleTask *task, f32 dt);
+s32 TickInwardHalfScatterPreset(ParticleTask *task, f32 dt);
+s32 TickRandomHeadingPreset(ParticleTask *task, f32 dt);
+s32 TickRandomHeadingPresetB(ParticleTask *task, f32 dt);
 void InitScatterPreset(void **owner, f32 *record);
 void InitScatterPresetCopy(void **owner, f32 *record);
-void fn_80088F08(void **owner, f32 *record);
-void fn_800893C0(void **owner, f32 *record);
-void fn_80089870(void **owner, f32 *record);
-void fn_80089D24(void **owner, f32 *record);
+void InitPlayerChasePreset(void **owner, f32 *record);
+void InitInwardScatterPreset(void **owner, f32 *record);
+void InitOutwardScatterPreset(void **owner, f32 *record);
+void InitInwardHalfScatterPreset(void **owner, f32 *record);
 void InitRandomHeadingPreset(void **owner, f32 *record);
 void InitRandomHeadingPresetB(void **owner, f32 *record);
-void fn_80088680(void *task);
-void fn_800886B0(void *task);
-void fn_80088B04(void *task);
-void fn_80088B34(void *task);
-void fn_80088ED8(void *task);
-void fn_80089390(void *task);
-void fn_80089840(void *task);
-void fn_80089CF4(void *task);
-void fn_8008A130(void *task);
-void fn_8008A4CC(void *task);
+void ConfigureScatterEffect32(void *task);
+void ConfigureScatterEffect128(void *task);
+void ConfigureScatterEffect32Copy(void *task);
+void ConfigureScatterEffect128Copy(void *task);
+void ConfigurePlayerChaseEffect(void *task);
+void ConfigureInwardScatterEffect(void *task);
+void ConfigureOutwardScatterEffect(void *task);
+void ConfigureInwardHalfScatterEffect(void *task);
+void ConfigureRandomHeadingEffect(void *task);
+void ConfigureRandomHeadingEffectB(void *task);
 
 #endif

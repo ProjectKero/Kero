@@ -111,7 +111,7 @@ void InitRandomHeadingPresetB(void **owner, f32 *record) {
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x1e (s32), +0x48=5.0f,
  * +0x3c=2.0f, +0x40=-0.5571429f.
  */
-void fn_8008A4CC(void *arg0) {
+void ConfigureRandomHeadingEffectB(void *arg0) {
     u8 *base = (u8 *) arg0;
 
     *(s16 *) (base + 0xa) = 0xd;
@@ -128,7 +128,7 @@ void fn_8008A4CC(void *arg0) {
  *
  * The tick of the effect task whose particles InitRandomHeadingPresetB sets up.
  */
-s32 fn_8008A218(ParticleTask *task, f32 dt) {
+s32 TickRandomHeadingPresetB(ParticleTask *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitRandomHeadingPresetB);
 }
 
@@ -176,7 +176,7 @@ void InitRandomHeadingPreset(void **owner, f32 *record) {
  * Preset-init: id=0xd (+0xa, u16), +0x34=0x3c (s32), +0x48=5.0f,
  * +0x3c=1.0f, +0x40=-0.28285715f.
  */
-void fn_8008A130(void *arg0) {
+void ConfigureRandomHeadingEffect(void *arg0) {
     u8 *base = (u8 *) arg0;
 
     *(s16 *) (base + 0xa) = 0xd;
@@ -193,7 +193,7 @@ void fn_8008A130(void *arg0) {
  *
  * The tick of the effect task whose particles InitRandomHeadingPreset sets up.
  */
-s32 fn_80089E84(ParticleTask *task, f32 dt) {
+s32 TickRandomHeadingPreset(ParticleTask *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitRandomHeadingPreset);
 }
 
@@ -202,14 +202,14 @@ s32 fn_80089E84(ParticleTask *task, f32 dt) {
  * @note Size: 0x160
  * @note Match: 100% (fuzzy)
  *
- * Another member of the fn_80089870 / fn_800893C0 family of scatter effect
+ * Another member of the InitOutwardScatterPreset / InitInwardScatterPreset family of scatter effect
  * presets: fixed values (+0x4 to +0xC), a random spin (+0x60 to +0x6C), a
  * random scatter moving the position fields +0x1C and +0x24 (and dropping
  * +0x20 by 5) and a velocity +0x28, +0x30 opposite to the scatter direction.
  * The owner's effect then adds the record (fn_80050F5C, then fn_80050F90
  * with scale 0.5).
  */
-void fn_80089D24(void **owner, f32 *record) {
+void InitInwardHalfScatterPreset(void **owner, f32 *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -244,10 +244,10 @@ void fn_80089D24(void **owner, f32 *record) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical duplicate of fn_80089840 (game/fn_80089840.c) - see
+ * Byte-identical duplicate of ConfigureOutwardScatterEffect - see
  * its own comment for the full field-shape writeup.
  */
-void fn_80089CF4(void *a) {
+void ConfigureInwardHalfScatterEffect(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -267,10 +267,10 @@ void fn_80089CF4(void *a) {
  * @note Size: 0x32C
  * @note Match: 100% (fuzzy)
  *
- * The tick of the effect task whose particles fn_80089D24 sets up.
+ * The tick of the effect task whose particles InitInwardHalfScatterPreset sets up.
  */
-s32 fn_800899C8(ParticleTask *task, f32 dt) {
-    return TickPresetEmitter(task, dt, fn_80089D24);
+s32 TickInwardHalfScatterPreset(ParticleTask *task, f32 dt) {
+    return TickPresetEmitter(task, dt, InitInwardHalfScatterPreset);
 }
 
 /**
@@ -285,7 +285,7 @@ s32 fn_800899C8(ParticleTask *task, f32 dt) {
  * owner's effect then adds the record (fn_80050F5C with the position and
  * velocity, fn_80050F90 with scale 0.5).
  */
-void fn_80089870(void **owner, f32 *record) {
+void InitOutwardScatterPreset(void **owner, f32 *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -320,12 +320,12 @@ void fn_80089870(void **owner, f32 *record) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Preset-init, same shape as game/fn_80088680.c: id=0xd (+0xc),
+ * Preset-init, same shape as ConfigureScatterEffect32: id=0xd (+0xc),
  * +0x48=512.0f. The 3 float temps `t2, t1, t0` must
  * stay declared in that reverse order to reproduce retail's real
  * register assignment - do not reorder them.
  */
-void fn_80089840(void *a) {
+void ConfigureOutwardScatterEffect(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -345,10 +345,10 @@ void fn_80089840(void *a) {
  * @note Size: 0x324
  * @note Match: 100% (fuzzy)
  *
- * The tick of the effect task whose particles fn_80089870 sets up.
+ * The tick of the effect task whose particles InitOutwardScatterPreset sets up.
  */
-s32 fn_8008951C(ParticleTask *task, f32 dt) {
-    return TickPresetEmitter(task, dt, fn_80089870);
+s32 TickOutwardScatterPreset(ParticleTask *task, f32 dt) {
+    return TickPresetEmitter(task, dt, InitOutwardScatterPreset);
 }
 
 /**
@@ -356,7 +356,7 @@ s32 fn_8008951C(ParticleTask *task, f32 dt) {
  * @note Size: 0x15C
  * @note Match: 100% (fuzzy)
  *
- * Sibling of fn_80089870: fills an effect preset record with fixed values
+ * Sibling of InitOutwardScatterPreset: fills an effect preset record with fixed values
  * (+0x4 to +0xC), a random spin (+0x60 to +0x6C) and a random scatter that
  * moves the position fields +0x1C and +0x24 (and drops +0x20 by 5), but
  * sets the velocity +0x28, +0x30 to the opposite direction. The owner's
@@ -365,7 +365,7 @@ s32 fn_8008951C(ParticleTask *task, f32 dt) {
  * common subexpression elimination.
  */
 #pragma opt_common_subs off
-void fn_800893C0(void **owner, f32 *record) {
+void InitInwardScatterPreset(void **owner, f32 *record) {
     f32 cosine;
     f32 sine;
     f32 scatter;
@@ -402,13 +402,13 @@ void fn_800893C0(void **owner, f32 *record) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Preset-init, same shape as game/fn_80088680.c: id=0xd (+0xc),
+ * Preset-init, same shape as ConfigureScatterEffect32: id=0xd (+0xc),
  * +0x34=0x12c, +0x48=0.0f (reusing the same shared zero
  * constant as +0x40). The 3 float temps `t2, t1, t0` must stay
  * declared in that reverse order to reproduce retail's real register
  * assignment - do not reorder them.
  */
-void fn_80089390(void *a) {
+void ConfigureInwardScatterEffect(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -428,11 +428,11 @@ void fn_80089390(void *a) {
  * @note Size: 0x328
  * @note Match: 100.00% (fuzzy)
  *
- * The tick of the effect task whose particles fn_800893C0 sets up.
+ * The tick of the effect task whose particles InitInwardScatterPreset sets up.
  */
 #pragma opt_common_subs off
-s32 fn_80089068(ParticleTask *task, f32 dt) {
-    return TickPresetEmitter(task, dt, fn_800893C0);
+s32 TickInwardScatterPreset(ParticleTask *task, f32 dt) {
+    return TickPresetEmitter(task, dt, InitInwardScatterPreset);
 }
 #pragma opt_common_subs reset
 
@@ -448,7 +448,7 @@ s32 fn_80089068(ParticleTask *task, f32 dt) {
  * the owner's actor to the level's player (level data +0x294), turned by a
  * random small angle and scaled by a random amount.
  */
-void fn_80088F08(void **owner, f32 *record) {
+void InitPlayerChasePreset(void **owner, f32 *record) {
     f32 cosine;
     f32 sine;
     f32 speed;
@@ -506,13 +506,13 @@ void fn_80088F08(void **owner, f32 *record) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Preset-init, same shape as game/fn_80088680.c: id=0xe (+0xc),
+ * Preset-init, same shape as ConfigureScatterEffect32: id=0xe (+0xc),
  * +0x34=0x82, +0x48=0.0f (reusing the same shared zero
  * constant as +0x40). The 3 float temps `t2, t1, t0` must stay
  * declared in that reverse order to reproduce retail's real register
  * assignment - do not reorder them.
  */
-void fn_80088ED8(void *a) {
+void ConfigurePlayerChaseEffect(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -532,12 +532,12 @@ void fn_80088ED8(void *a) {
  * @note Size: 0x248
  * @note Match: 100% (fuzzy)
  *
- * The tick of the effect task whose particles fn_80088F08 sets up. It puts
+ * The tick of the effect task whose particles InitPlayerChasePreset sets up. It puts
  * the emitter's node on the level's player first.
  */
-s32 fn_80088C90(ParticleTask *task, f32 dt) {
+s32 TickPlayerChasePreset(ParticleTask *task, f32 dt) {
     task->bounds->pos = (g_levelData->player)->pos;
-    return TickPresetEmitter(task, dt, fn_80088F08);
+    return TickPresetEmitter(task, dt, InitPlayerChasePreset);
 }
 
 /**
@@ -586,10 +586,10 @@ void InitScatterPresetCopy(void **owner, f32 *record) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical duplicate of fn_800886B0 (game/fn_80088680.c) - see
+ * Byte-identical duplicate of ConfigureScatterEffect128 - see
  * its own comment for the full field-shape writeup.
  */
-void fn_80088B34(void *a) {
+void ConfigureScatterEffect128Copy(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -609,10 +609,10 @@ void fn_80088B34(void *a) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical duplicate of fn_80088680 (game/fn_80088680.c) - see
+ * Byte-identical duplicate of ConfigureScatterEffect32 - see
  * its own comment for the full field-shape writeup.
  */
-void fn_80088B04(void *a) {
+void ConfigureScatterEffect32Copy(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -634,7 +634,7 @@ void fn_80088B04(void *a) {
  *
  * The tick of the effect task whose particles InitScatterPresetCopy sets up.
  */
-s32 fn_8008880C(ParticleTask *task, f32 dt) {
+s32 TickScatterPresetCopy(ParticleTask *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitScatterPresetCopy);
 }
 
@@ -683,10 +683,10 @@ void InitScatterPreset(void **owner, f32 *record) {
  * @note Size: 0x30
  * @note Match: 100% (fuzzy)
  *
- * Preset-init, same shape as fn_80088680 above: id=0xd (+0xc),
+ * Preset-init, same shape as ConfigureScatterEffect32 above: id=0xd (+0xc),
  * +0x48=128.0f.
  */
-void fn_800886B0(void *a) {
+void ConfigureScatterEffect128(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -712,7 +712,7 @@ void fn_800886B0(void *a) {
  * temps `t2, t1, t0` must stay declared in that reverse order to reproduce
  * retail's real f2/f1/f0 register assignment - do not reorder them.
  */
-void fn_80088680(void *a) {
+void ConfigureScatterEffect32(void *a) {
     u8 *base = (u8 *) a;
     f32 t2, t1, t0;
 
@@ -734,6 +734,6 @@ void fn_80088680(void *a) {
  *
  * The tick of the effect task whose particles InitScatterPreset sets up.
  */
-s32 fn_80088388(ParticleTask *task, f32 dt) {
+s32 TickScatterPreset(ParticleTask *task, f32 dt) {
     return TickPresetEmitter(task, dt, InitScatterPreset);
 }
