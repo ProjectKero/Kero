@@ -873,6 +873,7 @@ config.libs = [
             Object(NonMatching, "game/fn_80058320.c"),  # 69.7% fuzzy, register/scheduling residual - see file's own top comment.
             Object(Matching, "game/SetPositionVelocityRotateCallbackField.c"),
             Object(NonMatching, "game/RotatePositionVelocityByFixedAngle.c"),  # fn_800583DC (0x800583DC, size 0x64): first-time decompile of a previously fully-unclaimed gap. Rotates a position+velocity pair by a shared fixed angle. See file's own top comment.
+            Object(NonMatching, "game/TickActorCode1CIdle.c"),
             Object(Matching, "game/ActorCounterByte0x1D_5.c"),
             Object(NonMatching, "game/PicwickScreen.c"),  # PicwickScreen: fused from UpdatePicwickScreenFrame.c, PicwickMenuGrid.c, DrawPicwickScreenFrame.c, DrawPicwickScreenBackdrop.c, DrawPicwickItemsTab.c, DrawPicwickFrogsTab.c, DrawPicwickOptionsTab.c, DrawPicwickSelectionWindow.c, PicwickState.c (address-contiguous 0x8005B4A8-0x8005FBEC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8005FBEC.c"),

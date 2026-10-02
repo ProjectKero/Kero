@@ -966,6 +966,9 @@ game/ResetActorCounterByte0x1E_2.c:
 game/UpdateWobbleSpring.c:
 	.text       start:0x80058BFC end:0x80058D90
 
+game/TickActorCode1CIdle.c:
+	.text       start:0x80058D90 end:0x80059068
+
 game/ActorCounterByte0x1D_5.c:
 	.text       start:0x80059068 end:0x80059090
 

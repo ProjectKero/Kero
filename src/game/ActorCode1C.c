@@ -82,12 +82,12 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     InitCtxSubtypeAndAllocExtraData(owner, 0x1C);
     extra = (u8 *) owner->extraData;
     body = (ActorCode1CBody *) (extra + 0x1C);
-    body->unk01 = 0;
+    body->paused = 0;
     body->unk02 = 0;
     body->mode = 0;
     body->pose = 0;
     body->prevPose = 0;
-    body->unk07 = 0;
+    body->launchCount = 0;
     for (i = 0; i < 19; i++) {
         shapeActor = g_actorTable[slots->shapes[i] - 1];
         body->shapes[i] = shapeActor->param2;
@@ -101,9 +101,9 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     StartActorCode1CPart(owner, body, &body->face, body->shapes[0], TickActorCode1CFace);
     body->face.copy->vecA = shapeActor->vecA;
     body->face.copy->vecB = shapeActor->vecB;
-    body->unk00 = 0;
+    body->state = 0;
     body->param = param;
-    body->sfx = (s32) SpawnSfxEmitterActor(0xE6, owner, lbl_8029DA84);
+    body->sfx = SpawnSfxEmitterActor(0xE6, owner, lbl_8029DA84);
     owner->flags |= 0x100000;
     return owner;
 }
