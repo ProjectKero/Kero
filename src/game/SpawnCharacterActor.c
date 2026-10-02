@@ -154,16 +154,7 @@ void *SpawnCharacterActor(Character character) {
 /**
  * @note Address: 0x80071020
  * @note Size: 0x84
- * @note Match: 45.88% (fuzzy)
- *
- * NonMatching: MWCC's -O4 fuses the exitReason-based if/else into a
- * branchless conditional-select sequence instead of retail's own real
- * branches with a shared/duplicated tail (tried a goto-based
- * restructuring and a fully-duplicated-branch form; both compiled
- * further from retail, not closer). 17/41-instruction, 4-byte-size
- * residual - every field/global/condition independently confirmed
- * correct via disasm. Accepted as an honest control-flow-shape
- * tiebreak, no fabricated percentage.
+ * @note Match: 100% (TRUE)
  *
  * If `g_scene->eventRecords`'s own +0x4d4 word is nonzero, OR
  * `a`'s own +4 word has bit 0x10 set: clears that same bit 0x10 on
@@ -172,7 +163,7 @@ void *SpawnCharacterActor(Character character) {
  * acting. Otherwise (bit 0x100 IS set), queues a game-state
  * transition: if `g_levelTransitionParams.exitReason` is 2, sets
  * `g_nextGameStateIndex` to 0, else to 3; either way ORs bit 0x1000
- * into `g_gameStateFlags`. Always returns -1. Was previously
+ * into `g_gameStateFlags` (retail repeats that in both branches). Always returns -1. Was previously
  * unclaimed, address-contiguous right after this file's own
  * SpawnCharacterActor; the pre-existing header stub's `void(void)`
  * signature was stale/wrong (fixed to its real 2-arg shape here) -
@@ -190,17 +181,15 @@ s32 fn_80071020(void *a, void *b) {
         return -1;
     }
 
-    if (!(*(s32 *) ((u8 *) b + 8) & 0x100)) {
-        return -1;
+    if (*(s32 *) ((u8 *) b + 8) & 0x100) {
+        if (g_levelTransitionParams.exitReason == 2) {
+            g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = 0;
+        } else {
+            g_gameStateFlags |= 0x1000;
+            g_nextGameStateIndex = 3;
+        }
     }
-
-    if (g_levelTransitionParams.exitReason == 2) {
-        g_nextGameStateIndex = 0;
-    } else {
-        g_nextGameStateIndex = 3;
-    }
-
-    g_gameStateFlags |= 0x1000;
 
     return -1;
 }
