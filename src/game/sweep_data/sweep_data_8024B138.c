@@ -114,7 +114,7 @@
 #include "game/DrawGlowRings.h"
 #include "game/sweep_data/DrawActorCode33.h"
 #include "game/sweep_data/fn_800786C8.h"
-#include "game/sweep_data/fn_8007C4D4.h"
+#include "game/DrawBalloonString.h"
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/UpdateSceneViewDuel.h"
 #include "game/UpdateSceneViewBlendOrbit.h"
@@ -2482,7 +2482,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     DrawBillboardNodePrimitive, NULL,
     NULL, NULL,
     DrawQuadBatchNode, NULL,
-    fn_8007C4D4, NULL,
+    DrawBalloonString, NULL,
     fn_800786C8, NULL,
     DrawActorCode33, NULL,
 };

@@ -1487,6 +1487,9 @@ thp/THPPlayer.c:
 	.text       start:0x8007ACD8 end:0x8007C4D4
 	.sdata2     start:0x8029E360 end:0x8029E378
 
+game/DrawBalloonString.c:
+	.text       start:0x8007C4D4 end:0x8007CA00
+
 game/TurningActor.c:
 	.text       start:0x8007CA00 end:0x8007CD00
 

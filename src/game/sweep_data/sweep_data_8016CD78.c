@@ -289,12 +289,10 @@ Vec kGimmickModelOffsets[18] = {
     { 0.0f, -0.4f, 0.0f },
 };
 
-/* Accessor search done: real callers found (disasm) - DCFlushRange,
- * GXBegin, FlushChannelState - consistent with a small GX vertex/
- * buffer descriptor flushed before use, but no confirmed fixed-offset
- * field pattern recovered. Left opaque. */
-u8 lbl_8016CF50[0x10] = {
-    0x03,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x04,0x00,0x04,0x00,0x03,0x00,0x04,0x00,
+/* The texture coordinates of the corners of a landing bonus balloon's string
+ * (DrawBalloonString); the fourth corner reads the entry of the third twice. */
+s16 kBalloonStringUv[8] = {
+    0x300, 0x000, 0x400, 0x000, 0x400, 0x400, 0x300, 0x400,
 };
 
 struct {

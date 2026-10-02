@@ -170,7 +170,7 @@
 #include "game/DrawGlowRings.h"
 #include "game/sweep_data/DrawActorCode33.h"
 #include "game/sweep_data/fn_800786C8.h"
-#include "game/sweep_data/fn_8007C4D4.h"
+#include "game/DrawBalloonString.h"
 #include "game/DrawParticleBillboards.h"
 #include "game/fn_800AA430.h"
 #include "game/fn_800AA480.h"

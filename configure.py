@@ -1453,6 +1453,7 @@ config.libs = [
             Object(Matching, "game/RefreshDrawItemListField0x18.c"),
             Object(NonMatching, "game/TickActorCode3D.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
+            Object(NonMatching, "game/DrawBalloonString.c"),
             Object(Matching, "game/TurningActor.c"),
             Object(NonMatching, "game/TickLandingBonusBalloon.c"),
             Object(Matching, "game/GetActorExtraDataFloatField0x2C.c"),
