@@ -444,30 +444,7 @@ s32 CollectSweepQueryNodes(SweepQuery *query) {
     toWorld[3][1] = query->origin.y;
     toWorld[3][2] = query->origin.z;
     toWorld[3][3] = kSegmentIntersectOne;
-    query->frameCorners[0].x = query->frameMin.x;
-    query->frameCorners[0].y = query->frameMax.y;
-    query->frameCorners[0].z = query->frameMax.z;
-    query->frameCorners[1].x = query->frameMax.x;
-    query->frameCorners[1].y = query->frameMax.y;
-    query->frameCorners[1].z = query->frameMax.z;
-    query->frameCorners[2].x = query->frameMax.x;
-    query->frameCorners[2].y = query->frameMax.y;
-    query->frameCorners[2].z = query->frameMin.z;
-    query->frameCorners[3].x = query->frameMin.x;
-    query->frameCorners[3].y = query->frameMax.y;
-    query->frameCorners[3].z = query->frameMin.z;
-    query->frameCorners[4].x = query->frameMin.x;
-    query->frameCorners[4].y = query->frameMin.y;
-    query->frameCorners[4].z = query->frameMax.z;
-    query->frameCorners[5].x = query->frameMax.x;
-    query->frameCorners[5].y = query->frameMin.y;
-    query->frameCorners[5].z = query->frameMax.z;
-    query->frameCorners[6].x = query->frameMax.x;
-    query->frameCorners[6].y = query->frameMin.y;
-    query->frameCorners[6].z = query->frameMin.z;
-    query->frameCorners[7].x = query->frameMin.x;
-    query->frameCorners[7].y = query->frameMin.y;
-    query->frameCorners[7].z = query->frameMin.z;
+    BuildSweepQueryCorners(query);
     TransformPoints(query->toWorld, query->frameCorners, query->frameCorners, 8);
 
     while (node != NULL) {

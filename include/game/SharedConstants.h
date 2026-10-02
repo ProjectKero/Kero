@@ -141,7 +141,8 @@ extern const f32 lbl_8029CAE8;
 extern const f32 lbl_8029CAF0;
 extern const f32 lbl_8029CAF4;
 extern const f32 lbl_8029CAF8;
-extern const f32 lbl_8029CAFC;
+extern const f32 kProbeForwardScale; /* 1.5f: how far ahead of the actor, as a multiple of the reach, the first node probe reaches */
+extern const f32 kProbeBoxScale; /* 4.0f: the first node probe's box is the actor's extents times this */
 extern const f32 lbl_8029CB08;
 extern const f32 lbl_8029CB10;
 extern const f32 lbl_8029CB14;

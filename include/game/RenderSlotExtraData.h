@@ -13,9 +13,11 @@
  * the fields below are independently confirmed (both source files
  * agree exactly); the rest of the 0x180 bytes are unconfirmed and kept
  * as explicit pad ranges rather than guessed at. */
+struct Actor;
+
 typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
-    u8 pad04[4];
+    struct Actor *supportNode; /* 0x04: the steppable collision node the actor stands on or faces (FindSteppableNodeAhead; the movement states) */
     s32 unk08;       /* 0x08 */
     u8 pad0C[4];
     f32 unk10;       /* 0x10 */
@@ -53,7 +55,7 @@ typedef struct RenderSlotExtraData {
     f32 unkE8;       /* 0xE8: while positive, every primitive is drawn depth-sorted */
     Vec unkEC;       /* 0xEC */
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
-    u8 pad104[0x110 - 0x104];
+    Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
     struct CarriedPart *part; /* 0x110: the launch part (see ActorStateContext.h) */
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
     u8 pad116[0x128 - 0x116];

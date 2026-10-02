@@ -47,7 +47,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
     RotYToMtx44(rot.m, lbl_8029CBAC * turn / lbl_8029CBB4);
     RotatePoint(extra + 0xF8, &sweep->anchor, rot.m);
     sweep->angle = -(lbl_8029CBBC * MTRandomFloat() + lbl_8029CBB8);
-    sweep->speed = CalcProjectileSpeed(lbl_8029CAFC + MTRandomFloat(), sweep->angle, *(f32 *) (extra + 0x18));
+    sweep->speed = CalcProjectileSpeed(kProbeForwardScale + MTRandomFloat(), sweep->angle, *(f32 *) (extra + 0x18));
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }

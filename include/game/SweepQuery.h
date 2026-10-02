@@ -32,6 +32,35 @@ extern SweepQuery g_sweepQuery;
 extern const f32 kSweepFltMax;    /* FLT_MAX: seeds a minimum */
 extern const f32 kSweepNegFltMax; /* -FLT_MAX: seeds a maximum */
 
+/* Sets `frameCorners` to the eight corners of the box `frameMin`..`frameMax`
+ * in the query frame, top face first. */
+static inline void BuildSweepQueryCorners(SweepQuery *query) {
+    query->frameCorners[0].x = query->frameMin.x;
+    query->frameCorners[0].y = query->frameMax.y;
+    query->frameCorners[0].z = query->frameMax.z;
+    query->frameCorners[1].x = query->frameMax.x;
+    query->frameCorners[1].y = query->frameMax.y;
+    query->frameCorners[1].z = query->frameMax.z;
+    query->frameCorners[2].x = query->frameMax.x;
+    query->frameCorners[2].y = query->frameMax.y;
+    query->frameCorners[2].z = query->frameMin.z;
+    query->frameCorners[3].x = query->frameMin.x;
+    query->frameCorners[3].y = query->frameMax.y;
+    query->frameCorners[3].z = query->frameMin.z;
+    query->frameCorners[4].x = query->frameMin.x;
+    query->frameCorners[4].y = query->frameMin.y;
+    query->frameCorners[4].z = query->frameMax.z;
+    query->frameCorners[5].x = query->frameMax.x;
+    query->frameCorners[5].y = query->frameMin.y;
+    query->frameCorners[5].z = query->frameMax.z;
+    query->frameCorners[6].x = query->frameMax.x;
+    query->frameCorners[6].y = query->frameMin.y;
+    query->frameCorners[6].z = query->frameMin.z;
+    query->frameCorners[7].x = query->frameMin.x;
+    query->frameCorners[7].y = query->frameMin.y;
+    query->frameCorners[7].z = query->frameMin.z;
+}
+
 /* Builds the query's world-to-frame matrix on first use: the transpose of its
  * axes, moved by -origin. `zero` and `one` are the calling file's own pool
  * constants for 0.0 and 1.0. */
