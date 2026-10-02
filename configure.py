@@ -865,8 +865,7 @@ config.libs = [
             Object(Matching, "game/SetActorField0x17AndExtraDataShortField0x56.c"),
             Object(NonMatching, "game/ActorCode04.c"),  # ActorCode04: fused from HitActorCode04.c, TickActorType4Swing.c, fn_80053D78.c, TickActorType4SwingOut.c (address-contiguous 0x80053664-0x8005426C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/RenderSlotMotion.c"),
-            Object(NonMatching, "game/UpdateMatrixSpinMotion.c"),
-            Object(Matching, "game/fn_8005517C.c"),
+            Object(NonMatching, "game/SpinMotion.c"),  # SpinMotion: fused from UpdateMatrixSpinMotion.c, fn_8005517C.c (address-contiguous 0x80055010-0x80055290). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/fn_80055B60.c"),
             Object(NonMatching, "game/fn_80055CF8.c"),  # fn_80055CF8 (0x80055CF8, size 0x40): copies a's own +0x1c..+0x30 fields (6 words) into a->0's own +0x20..+0x34 fields (a fixed +4 shift), always returns 0. Was previously unclaimed, no real caller found via static analysis.
             Object(NonMatching, "game/DrawWeightBlendedRenderSlot.c"),  # fn_8005435C: real address 0x8005435C, size 0xCB4. Same ctx+0x74 render-slot pattern as game/RenderSlotMotion.c. Binds a texture (via slot->4/slot->8 or widget->0xE), then - if an optional ctx+0x78 callback allows it - draws a weight-blended vertex batch (triangles then quads) straight to the WGPIPE, using either a fixed 0x14-byte vertex stride (when widget->0xC bit 0x80 is set) or a computed `weightCount*4+0x14` stride otherwise; each vertex writes `weightCount` (widget->0x2D) extra matrix-index attributes via GXSetArray-registered arrays. NonMatching, first cut - every field offset/call argument confirmed against disasm (including 2 corrected m2c dead-register artifacts: SetChannelMtx's real signature is 2-arg, and the mid-branch BindTextTexture call forwards the just-compared `slot->8` value, not a literal no-arg call); the many spill/reload round-trips through the many inlined vertex-attribute writes are not expected to land register-exact on a first pass.
@@ -1116,10 +1115,7 @@ config.libs = [
             Object(Matching, "game/NopCluster_80135218.c"),
             Object(Matching, "game/QuatExpLog.c"),
             Object(NonMatching, "game/fn_80142950.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
-            Object(NonMatching, "game/BuildReflectionMtx.c"),
-            Object(NonMatching, "game/SetDirectionBasisLookAt.c"),
-            Object(NonMatching, "game/BuildLookAtMtx44.c"),  # register numbering only
-            Object(NonMatching, "game/BuildRotationMatrices.c"),  # RotZXYToMtx44/RotYXZToMtx44/AxisAngleToMtx44: register numbering only
+            Object(NonMatching, "game/CameraMatrices.c"),  # CameraMatrices: fused from BuildReflectionMtx.c, SetDirectionBasisLookAt.c, BuildLookAtMtx44.c, BuildRotationMatrices.c (address-contiguous 0x801419A8-0x80142768). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/NormalizeQuat.c"),
             Object(Matching, "game/QuatSlerp.c"),
             Object(NonMatching, "game/QuatMath.c"),
@@ -1438,11 +1434,7 @@ config.libs = [
             Object(Matching, "game/WeightedRollTable.c"),
             Object(Matching, "game/VsSetupState.c"),
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
-            Object(NonMatching, "game/DrawJpTitleState.c"),  # DrawJpTitleState (0x80081D94, size 0x41C): draws the JP title screen (main menu or options menu). First decompile.
-            Object(Matching, "game/JpTitlePhases.c"),
-            Object(NonMatching, "game/UpdateJpTitleState.c"),
-            Object(Matching, "game/ExitJpTitleState.c"),
-            Object(NonMatching, "game/InitJpTitleState.c"),
+            Object(NonMatching, "game/JpTitleState.c"),  # JpTitleState: fused from DrawJpTitleState.c, JpTitlePhases.c, UpdateJpTitleState.c, ExitJpTitleState.c, InitJpTitleState.c (address-contiguous 0x80081D94-0x80082ECC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/UpdateSceneViewCornerShot.c"),
             Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.
             Object(Matching, "game/SetCornerShotCorner.c"),
@@ -1628,9 +1620,7 @@ config.libs = [
             Object(Matching, "game/AllocCountedWordArray.c"),
             Object(NonMatching, "game/AnimSkeleton.c"),  # keyframe sampling registers; inline depth in SampleAnimBoneTree
             Object(NonMatching, "game/BlendVertexSkinningWeights.c"),  # fn_8012B604 - real body now landed: a weighted multi-bone vertex-skinning blend (per-point `sum(weight * (boneMtx * localPos))` over a variable-length blend-weight stream, `boneMtx` from the not-independently-retyped `lbl_802975C0` bone-matrix table) that also folds each skinned point into a running AABB. CONFIRMS `lbl_80268D40`'s real type is `Vec[0x100]` (game/DolphinRuntimeState.c), not the opaque `u8[0xC00]` blob or "shared lookup table" game/fn_800B2928.c/game/fn_800B2DB8.c previously guessed - it's this function's own OUTPUT array. Dense Gekko paired-single SIMD (m2c can't decode ps_*/ps_sel math) reproduced as equivalent plain scalar C, same tradeoff as game/fn_800B2AEC.c - no byte-match attempted. Real algorithm/field-offsets/loop-bounds fully confirmed via full instruction cross-check against ground-truth disasm (build/GKREB2/asm/auto_01_8012B5C0_text.s). Confirmed callers: game/fn_800B2928.c, game/fn_800B2DB8.c.
-            Object(NonMatching, "game/GetAttachPointPositions.c"),  # GetAttachPointPositions (0x8012B7E4, size 0x2F0): the world positions of a render slot's attach points.
-            Object(Matching, "game/SkinShapePrimitive.c"),
-            Object(Matching, "game/RenderSlotAnim.c"),
+            Object(NonMatching, "game/ShapeSkinning.c"),  # ShapeSkinning: fused from GetAttachPointPositions.c, SkinShapePrimitive.c, RenderSlotAnim.c (address-contiguous 0x8012B7E4-0x8012C390). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/SetAnimChannelNodeFlag.c"),
             Object(Matching, "game/fn_8012C3E0.c"),
             Object(Matching, "game/AllocShapeVertexBuffer.c"),

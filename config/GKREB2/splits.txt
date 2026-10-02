@@ -929,11 +929,8 @@ game/RenderSlotMotion.c:
 game/DrawWeightBlendedRenderSlot.c:
 	.text       start:0x8005435C end:0x80055010
 
-game/UpdateMatrixSpinMotion.c:
-	.text       start:0x80055010 end:0x8005517C
-
-game/fn_8005517C.c:
-	.text       start:0x8005517C end:0x80055290
+game/SpinMotion.c:
+	.text       start:0x80055010 end:0x80055290
 
 game/fn_80055B60.c:
 	.text       start:0x80055B60 end:0x80055CF8
@@ -1450,20 +1447,8 @@ game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
 
-game/DrawJpTitleState.c:
-	.text       start:0x80081D94 end:0x800821B0
-
-game/JpTitlePhases.c:
-	.text       start:0x800821B0 end:0x80082AB4
-
-game/UpdateJpTitleState.c:
-	.text       start:0x80082AB4 end:0x80082CAC
-
-game/ExitJpTitleState.c:
-	.text       start:0x80082CAC end:0x80082D30
-
-game/InitJpTitleState.c:
-	.text       start:0x80082D30 end:0x80082ECC
+game/JpTitleState.c:
+	.text       start:0x80081D94 end:0x80082ECC
 
 game/UpdateSceneViewCornerShot.c:
 	.text       start:0x80082ECC end:0x800830A8
@@ -3344,14 +3329,8 @@ game/AnimSkeleton.c:
 game/BlendVertexSkinningWeights.c:
 	.text       start:0x8012B604 end:0x8012B7E4
 
-game/GetAttachPointPositions.c:
-	.text       start:0x8012B7E4 end:0x8012BAD4
-
-game/SkinShapePrimitive.c:
-	.text       start:0x8012BAD4 end:0x8012BDC0
-
-game/RenderSlotAnim.c:
-	.text       start:0x8012BDC0 end:0x8012C390
+game/ShapeSkinning.c:
+	.text       start:0x8012B7E4 end:0x8012C390
 
 game/SetAnimChannelNodeFlag.c:
 	.text       start:0x8012C390 end:0x8012C3E0
@@ -3766,17 +3745,8 @@ game/HsvConversion.c:
 	.text       start:0x80141740 end:0x801419A8
 	.sdata2     start:0x802A0070 end:0x802A0088
 
-game/BuildReflectionMtx.c:
-	.text       start:0x801419A8 end:0x80141AB8
-
-game/SetDirectionBasisLookAt.c:
-	.text       start:0x80141AB8 end:0x80141CD0
-
-game/BuildLookAtMtx44.c:
-	.text       start:0x80141CD0 end:0x80141FA0
-
-game/BuildRotationMatrices.c:
-	.text       start:0x80141FA0 end:0x80142768
+game/CameraMatrices.c:
+	.text       start:0x801419A8 end:0x80142768
 
 game/QuatExpLog.c:
 	.text       start:0x80142768 end:0x80142950

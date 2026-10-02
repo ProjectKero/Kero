@@ -1,0 +1,428 @@
+#include <dolphin/types.h>
+#include "game/AlignedMtx44.h"
+#include "game/AnimSkeleton.h"
+#include "game/AttachPoint.h"
+#include "game/BuildNodeLocalToWorldMtx.h"
+#include "game/Actor.h"
+#include "game/GetAttachPointPositions.h"
+#include "game/Mtx44Identity.h"
+#include "game/MtxRowConcat.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/SharedConstants.h"
+#include "game/ShapeRecord.h"
+#include <dolphin/mtx.h>
+#include "game/ParseResourceBlobAndComputeBounds.h"
+#include "game/SkinShapePrimitive.h"
+
+#include "game/SkinBoundsSeed.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/PsVec.h"
+#include "game/RenderSlotAnim.h"
+
+/**
+ * @note Address: 0x8012B7E4
+ * @note Size: 0x2F0
+ * @note Match: 93.83% (fuzzy)
+ *
+ * Poses the render slot's skeleton at its current animation time and builds
+ * the matrix that takes it from model space to the world: a correction that
+ * swaps the model's Y and Z axes and, unless `skipRootAdjust`, keeps the
+ * root in place per the slot's RENDER_SLOT_PIN_ROOT / PIN_ROOT_HEIGHT flags
+ * (as PoseRenderSlotSkeleton does), then the node's own local-to-world
+ * matrix. Each of the `count` indices then picks an attach point; its
+ * position is the sum, over the bones that carry it, of the point run
+ * through that bone's posed matrix and the world matrix, times the bone's
+ * weight. An index past the model's last point writes (0, 0, 0). Returns 0
+ * when the model has no attach points.
+ *
+ * The weighted paired-single sum has no C spelling; it is one asm block on
+ * the loop's register variables.
+ */
+s32 GetAttachPointPositions(Actor *actor, s32 count, u16 *indices, Vec *out, BOOL skipRootAdjust) {
+    RenderSlotExtraData *slot = actor->extraData;
+    ParsedBlobHeader *model = slot->link;
+    AnimSkeleton *skeleton = slot->skeleton;
+    s32 anim;
+    AlignedMtx44 bone;
+    AlignedMtx44 world;
+    AlignedMtx44 local;
+    f32 zero;
+    s32 i;
+
+    if (model->attachPoints == NULL) {
+        return 0;
+    }
+    anim = slot->animIndex & 0x7FFF;
+    PoseAnimSkeleton(skeleton, anim, slot->animTime);
+    Mtx44Identity(world.m);
+    world.m[1][1] = world.m[2][2] = lbl_8029FD68;
+    world.m[1][2] = world.m[2][1] = lbl_8029FD6C;
+    if (!skipRootAdjust) {
+        if (slot->flags & RENDER_SLOT_PIN_ROOT) {
+            world.m[3][0] = -slot->rootPos.x;
+            world.m[3][1] = -slot->rootPos.z;
+            world.m[3][2] = -slot->rootPos.y;
+        } else {
+            world.m[3][2] = -slot->rootPos.y;
+            if (slot->flags & RENDER_SLOT_PIN_ROOT_HEIGHT) {
+                world.m[3][1] = -(slot->rootPos.z - slot->rootZOffset);
+            }
+        }
+    }
+    SetShapeNormalGQR();
+    BuildNodeLocalToWorldMtx(local.m, actor);
+    ConcatMtx44(world.m, world.m, local.m);
+
+    zero = lbl_8029FD68;
+    for (i = 0; i < count; i++, out++) {
+        s32 index = *indices++;
+
+        out->x = zero;
+        out->y = zero;
+        out->z = zero;
+        if (index < model->attachPointCount) {
+            AttachPoint *point = model->attachPoints;
+            AttachInfluence *influence;
+            s32 j;
+            s32 n;
+
+            j = index;
+            while (j-- != 0) {
+                point = (AttachPoint *) ((u8 *) point + point->influenceCount * 4);
+                point++;
+            }
+            n = point->influenceCount;
+            influence = point->influences;
+            for (j = 0; j < n; j++, influence++) {
+                AnimBone *b = &skeleton->bones[influence->bone];
+                register Vec *dst = out;
+                register f32 *src = &point->pos.x;
+                register AttachInfluence *w = influence;
+                register f32 *m = &bone.m[0][0];
+                register f32 v;
+                register f32 pXY;
+                register f32 pZ;
+                register f32 rowA;
+                register f32 rowB;
+                register f32 oXY;
+                register f32 oZ;
+
+                ConcatMtx44(bone.m, b->tracks[anim].mtx, b->mtx);
+                ConcatMtx44(bone.m, bone.m, world.m);
+                asm {
+                    psq_l     v, 0(src), 0, 0
+                    psq_l     rowA, 0(m), 0, 0
+                    psq_l     pXY, 0x30(m), 0, 0
+                    psq_l     rowB, 8(m), 0, 0
+                    psq_l     pZ, 0x38(m), 0, 0
+                    ps_madds0 pXY, rowA, v, pXY
+                    psq_l     rowA, 0x10(m), 0, 0
+                    ps_madds0 pZ, rowB, v, pZ
+                    psq_l     rowB, 0x18(m), 0, 0
+                    ps_madds1 pXY, rowA, v, pXY
+                    psq_l     rowA, 0x20(m), 0, 0
+                    ps_madds1 pZ, rowB, v, pZ
+                    psq_l     v, 8(src), 1, 0
+                    psq_l     rowB, 0x28(m), 0, 0
+                    ps_madds0 pXY, rowA, v, pXY
+                    ps_madds0 pZ, rowB, v, pZ
+                    psq_l     v, 2(w), 1, 6
+                    psq_l     oXY, 0(dst), 0, 0
+                    psq_l     oZ, 8(dst), 1, 0
+                    ps_madds0 oXY, pXY, v, oXY
+                    ps_madds0 oZ, pZ, v, oZ
+                    psq_st    oXY, 0(dst), 0, 0
+                    psq_st    oZ, 8(dst), 1, 0
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+/**
+ * @note Address: 0x8012BAD4
+ * @note Size: 0x2EC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Skins the vertices of `prim` (position, then a normal as s16 with 14
+ * fraction bits; 0x14 bytes each) into the render slot's vertex buffer at
+ * its cursor, which it advances: each vertex is the sum of its influences,
+ * a bone matrix of g_boneMatrices applied with a weight, read from the
+ * stream after the vertices (and after `uvCount` more words when flag 0x1
+ * is set) as a count and then (bone, weight) pairs. `bounds` gets the
+ * skinned positions' min and max. Returns where the vertices went.
+ * `model` is not read (DrawRenderSlotNode passes the slot's model).
+ *
+ * The paired-single arithmetic has no C spelling; each loop body is one
+ * asm block on the loop's register variables.
+ */
+ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData *slot, ShapePrimitive *prim, Vec *bounds) {
+    register u16 *stream;
+    register ShapeSkinVertex *src;
+    register ShapeSkinVertex *dst;
+    register s32 i;
+    register ShapeSkinVertex *start;
+    register f32 minXY;
+    register f32 minZ;
+    register f32 maxXY;
+    register f32 maxZ;
+
+    src = (ShapeSkinVertex *) prim->vertices;
+    start = slot->vertexCursor;
+    slot->vertexCursor = start + prim->vertexCount;
+    if (prim->flags & 1) {
+        stream = (u16 *) ((u8 *) (src + prim->vertexCount) + prim->uvCount * 4);
+    } else {
+        stream = (u16 *) (src + prim->vertexCount);
+    }
+    SetShapeNormalGQR();
+    {
+        register f32 *seed = lbl_8029C004;
+
+        asm {
+            psq_l maxXY, 0(seed), 0, 0
+            psq_l minXY, 8(seed), 0, 0
+            ps_mr maxZ, maxXY
+            ps_mr minZ, minXY
+        }
+    }
+    dst = start;
+    for (i = 0; i < prim->vertexCount; dst++, src++, i++) {
+        register s32 count = *stream++;
+        register s32 j;
+        register f32 posXY;
+        register f32 posZ;
+        register f32 nrmXY;
+        register f32 nrmZ;
+
+        asm {
+            ps_sub posXY, posXY, posXY
+            ps_sub posZ, posZ, posZ
+            ps_sub nrmXY, nrmXY, nrmXY
+            ps_sub nrmZ, nrmZ, nrmZ
+        }
+        for (j = 0; j < count; j++) {
+            register f32 *m = g_boneMatrices[stream[0]][0];
+            register f32 v;
+            register f32 n;
+            register f32 pXY;
+            register f32 pZ;
+            register f32 nXY;
+            register f32 nZ;
+            register f32 m10;
+            register f32 m12;
+            register f32 m20;
+            register f32 m22;
+
+            asm {
+                psq_l     nXY, 0(m), 0, 0
+                psq_l     nZ, 8(m), 0, 0
+                psq_l     m10, 0x10(m), 0, 0
+                psq_l     m12, 0x18(m), 0, 0
+                psq_l     m20, 0x30(m), 0, 0
+                psq_l     m22, 0x38(m), 0, 0
+                psq_l     v, 0(src), 0, 0
+                psq_l     n, 0xc(src), 0, 6
+                ps_madds0 pXY, nXY, v, m20
+                ps_madds0 pZ, nZ, v, m22
+                psq_l     m20, 0x20(m), 0, 0
+                ps_muls0  nXY, nXY, n
+                psq_l     m22, 0x28(m), 0, 0
+                ps_muls0  nZ, nZ, n
+                ps_madds1 pXY, m10, v, pXY
+                ps_madds1 pZ, m12, v, pZ
+                psq_l     v, 8(src), 1, 0
+                ps_madds1 nXY, m10, n, nXY
+                ps_madds1 nZ, m12, n, nZ
+                psq_l     n, 0x10(src), 1, 6
+                ps_madds0 pXY, m20, v, pXY
+                ps_madds0 pZ, m22, v, pZ
+                ps_madds0 nXY, m20, n, nXY
+                ps_madds0 nZ, m22, n, nZ
+                psq_l     v, 2(stream), 1, 6
+                ps_madds0 posXY, pXY, v, posXY
+                ps_madds0 posZ, pZ, v, posZ
+                ps_madds0 nrmXY, nXY, v, nrmXY
+                ps_madds0 nrmZ, nZ, v, nrmZ
+            }
+            stream += 2;
+        }
+        {
+            register f32 t0;
+            register f32 t1;
+
+            asm {
+                psq_st posXY, 0(dst), 0, 0
+                psq_st posZ, 8(dst), 1, 0
+                psq_st nrmXY, 0xc(dst), 0, 6
+                psq_st nrmZ, 0x10(dst), 1, 6
+                ps_sub t0, minXY, posXY
+                ps_sub t1, minZ, posZ
+                ps_sel minXY, t0, posXY, minXY
+                ps_sel minZ, t1, posZ, minZ
+                ps_sub t0, maxXY, posXY
+                ps_sub t1, maxZ, posZ
+                ps_sel maxXY, t0, maxXY, posXY
+                ps_sel maxZ, t1, maxZ, posZ
+            }
+        }
+    }
+    {
+        register Vec *out = bounds;
+
+        asm {
+            psq_st minXY, 0(out), 0, 0
+            psq_st minZ, 8(out), 1, 0
+            psq_st maxXY, 0xc(out), 0, 0
+            psq_st maxZ, 0x14(out), 1, 0
+        }
+    }
+    return start;
+}
+
+/* Deferred code generation emits this file's functions in reverse
+ * definition order (SwitchAnimChannel is inlined into both callers and
+ * emitted last), so they are defined here in reverse address order. */
+#pragma defer_codegen on
+#pragma inline_depth(5)
+
+/**
+ * @note Address: 0x8012C2B0
+ * @note Size: 0xE0
+ *
+ * Starts animation `animIndex` on a render slot from time 0: picks the
+ * skeleton (bit 0x8000 selects the model's second one), reads the
+ * animation's length, poses the skeleton and records the root position.
+ */
+void SwitchAnimChannel(Actor *actor, s32 animIndex) {
+    RenderSlotExtraData *slot = actor->extraData;
+
+    slot->animIndex = animIndex;
+    slot->animTime = 0;
+    slot->flags &= ~RENDER_SLOT_ANIM_DONE;
+    if (animIndex < 0x8000) {
+        slot->skeleton = &slot->link->skeletons[0];
+    } else {
+        slot->skeleton = &slot->link->skeletons[1];
+    }
+    slot->animDuration = GetAnimChannelDuration(slot->skeleton, animIndex & 0x7FFF);
+    slot->skeleton->cachedTime = -1;
+    EvaluateAnimChannel(slot->skeleton, slot->animIndex & 0x7FFF, slot->animTime);
+
+    if (slot->skeleton->rootCount > 0) {
+        slot->rootPos = *(Vec *) slot->skeleton->root->mtx[3];
+        slot->prevRootPos = slot->rootPos;
+    }
+}
+
+/**
+ * @note Address: 0x8012C180
+ * @note Size: 0x130
+ *
+ * SwitchAnimChannel, then jumps to `time` and poses the skeleton there.
+ */
+void SeekAnimChannel(Actor *actor, s32 animIndex, u32 time) {
+    RenderSlotExtraData *slot = actor->extraData;
+
+    SwitchAnimChannel(actor, animIndex);
+    slot->animTime = time;
+    slot->skeleton->cachedTime = -1;
+    EvaluateAnimChannel(slot->skeleton, slot->animIndex & 0x7FFF, slot->animTime);
+    slot->rootPos = *(Vec *) slot->skeleton->root->mtx[3];
+}
+
+/**
+ * @note Address: 0x8012BF64
+ * @note Size: 0x21C
+ *
+ * Advances a render slot's animation by `delta` at its speed. At the end
+ * it holds (RENDER_SLOT_ANIM_HOLD), starts the pending animation, or loops
+ * from the start. Then it poses the skeleton and stores how far the root
+ * moved this frame in rootDelta, scaled by the node's scale if it has one.
+ */
+void AdvanceAnimTimerAndEvaluate(Actor *actor, f32 delta) {
+    RenderSlotExtraData *slot = actor->extraData;
+    AnimSkeleton *skeleton = slot->skeleton;
+    Vec *root;
+    s32 pending;
+
+    slot->animTime += (s32) (lbl_8029FD74 * (slot->animSpeed * delta));
+    if (slot->animTime > (u32) slot->animDuration) {
+        if (slot->flags & RENDER_SLOT_ANIM_HOLD) {
+            slot->animTime = slot->animDuration;
+            slot->flags |= RENDER_SLOT_ANIM_DONE;
+        } else if ((pending = slot->pendingAnim) >= 0) {
+            SwitchAnimChannel(actor, pending);
+            slot->pendingAnim = -1;
+            skeleton = slot->skeleton;
+        } else {
+            slot->animTime -= slot->animDuration;
+            slot->rootPos = *CacheAnimChannelOrigin(skeleton, slot->animIndex & 0x7FFF);
+        }
+    }
+
+    EvaluateAnimChannel(skeleton, slot->animIndex & 0x7FFF, slot->animTime);
+    root = (Vec *) skeleton->root->mtx[3];
+    SubVec(&slot->rootDelta, root, &slot->rootPos);
+    slot->rootPos = *root;
+    if (actor->flags & ACTOR_FLAG_SCALED) {
+        MulVec(&slot->rootDelta, &actor->scale, &slot->rootDelta);
+    }
+}
+
+/**
+ * @note Address: 0x8012BDC0
+ * @note Size: 0x1A4
+ *
+ * Poses a render slot's skeleton at its current animation time and fills
+ * g_boneMatrices: each bone's track matrix times its pose, times a
+ * correction that swaps the model's Y and Z axes and, unless
+ * `skipRootAdjust`, keeps the root in place per the slot's
+ * RENDER_SLOT_CANCEL_ROOT_POSE / PIN_ROOT / PIN_ROOT_HEIGHT flags. Then
+ * rewinds the slot's skinned-vertex cursor for SkinShapePrimitive.
+ */
+void PoseRenderSlotSkeleton(Actor *node, BOOL skipRootAdjust) {
+    RenderSlotExtraData *slot = node->extraData;
+    AnimSkeleton *skeleton = slot->skeleton;
+    s32 anim = slot->animIndex & 0x7FFF;
+    AlignedMtx44 adjust;
+    AlignedMtx44 rootInv;
+    s32 i;
+    f32 (*dst)[4][4];
+    AnimBone *bone;
+
+    PoseAnimSkeleton(skeleton, anim, slot->animTime);
+    Mtx44Identity(adjust.m);
+    adjust.m[1][1] = adjust.m[2][2] = lbl_8029FD68;
+    adjust.m[1][2] = adjust.m[2][1] = lbl_8029FD6C;
+    if (!skipRootAdjust) {
+        if (slot->flags & RENDER_SLOT_CANCEL_ROOT_POSE) {
+            InverseAffineMtx44(rootInv.m, skeleton->root->mtx);
+            if (!(slot->flags & RENDER_SLOT_PIN_ROOT)) {
+                rootInv.m[3][0] = rootInv.m[3][1] = rootInv.m[3][2] = lbl_8029FD68;
+            }
+            Mtx44Identity(adjust.m);
+            adjust.m[0][0] = adjust.m[1][1] = lbl_8029FD68;
+            adjust.m[1][0] = adjust.m[0][1] = lbl_8029FD70;
+            ConcatMtx44(adjust.m, rootInv.m, adjust.m);
+        } else if (slot->flags & RENDER_SLOT_PIN_ROOT) {
+            adjust.m[3][0] = -slot->rootPos.x;
+            adjust.m[3][1] = -slot->rootPos.z;
+            adjust.m[3][2] = -slot->rootPos.y;
+        } else {
+            adjust.m[3][2] = -slot->rootPos.y;
+            if (slot->flags & RENDER_SLOT_PIN_ROOT_HEIGHT) {
+                adjust.m[3][1] = -(slot->rootPos.z - slot->rootZOffset);
+            }
+        }
+    }
+
+    bone = skeleton->bones;
+    dst = g_boneMatrices;
+    for (i = 0; i < skeleton->boneCount; dst++, i++, bone++) {
+        ConcatMtx44(*dst, bone->tracks[anim].mtx, bone->mtx);
+        ConcatMtx44(*dst, *dst, adjust.m);
+    }
+    slot->vertexCursor = slot->vertexBuffer;
+}

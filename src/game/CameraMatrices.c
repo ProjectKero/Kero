@@ -1,9 +1,162 @@
 #include <dolphin/types.h>
+#include "game/BuildReflectionMtx.h"
+#include "game/MtxConstants.h"
+#include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
+#include "game/ComputeDistanceHelpers.h"
+#include "game/ComputeNormalizedDelta.h"
+#include "game/PsVec.h"
+#include "game/SetDirectionBasisLookAt.h"
+#include "game/BuildLookAtMtx44.h"
 #include "game/Mtx44Identity.h"
 #include "game/SinCosPoly.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/MtxConstants.h"
+
+/**
+ * @note Address: 0x801419A8
+ * @note Size: 0x110
+ * @note Match: 96.84% (fuzzy)
+ *
+ * Builds the matrix reflecting points through `plane` (a unit normal and
+ * d): I - 2 n n^T in the upper 3x3, -2 d n in the translation row.
+ *
+ * NonMatching: register numbering only (retail loads each product's first
+ * factor into f3 and the second into f2; ours swaps them).
+ */
+void BuildReflectionMtx(AlignedMtx44 *out, f32 *plane) {
+    out->m[0][0] = kMtxOne + kMtxMinusTwo * plane[0] * plane[0];
+    out->m[0][1] = kMtxMinusTwo * plane[1] * plane[0];
+    out->m[0][2] = kMtxMinusTwo * plane[2] * plane[0];
+    out->m[0][3] = kMtxZero;
+    out->m[1][0] = kMtxMinusTwo * plane[0] * plane[1];
+    out->m[1][1] = kMtxOne + kMtxMinusTwo * plane[1] * plane[1];
+    out->m[1][2] = kMtxMinusTwo * plane[2] * plane[1];
+    out->m[1][3] = kMtxZero;
+    out->m[2][0] = kMtxMinusTwo * plane[0] * plane[2];
+    out->m[2][1] = kMtxMinusTwo * plane[1] * plane[2];
+    out->m[2][2] = kMtxOne + kMtxMinusTwo * plane[2] * plane[2];
+    out->m[2][3] = kMtxZero;
+    out->m[3][0] = kMtxMinusTwo * plane[0] * plane[3];
+    out->m[3][1] = kMtxMinusTwo * plane[1] * plane[3];
+    out->m[3][2] = kMtxMinusTwo * plane[2] * plane[3];
+    out->m[3][3] = kMtxOne;
+}
+
+/**
+ * @note Address: 0x80141AB8
+ * @note Size: 0x218
+ * @note Match: 100.00% (fuzzy)
+ *
+ * SetSceneCameraLookAt's twin for a DirectionBasis: `basis->dir` becomes
+ * the unit direction from `eye` to `target`, `basis->up` the part of `up`
+ * perpendicular to it, normalized (falling back to the Y axis, then the Z
+ * axis, when `up` is parallel to it), and `basis->right` their cross
+ * product. Returns FALSE and leaves `basis` alone when `eye` and `target`
+ * coincide or no perpendicular is found.
+ *
+ * NonMatching: register numbering only (in the third fallback's temporaries).
+ */
+BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up) {
+    Vec forward;
+    Vec side;
+    Vec axis;
+    f32 length;
+    f32 dot;
+
+    if (ComputeNormalizedDelta(&forward, eye, target) < lbl_802A0094) {
+        return FALSE;
+    }
+    dot = DotVec(up, &forward);
+    ScaleAddVec(&side, &forward, -dot, up);
+    if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {
+        axis.x = kMtxZero;
+        axis.y = kMtxOne;
+        axis.z = kMtxZero;
+        ScaleAddVec(&side, &forward, -forward.y, &axis);
+        if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {
+            axis.y = axis.x = kMtxZero;
+            axis.z = kMtxOne;
+            ScaleAddVec(&side, &forward, -forward.y, &axis);
+            if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {
+                return FALSE;
+            }
+        }
+    }
+    ScaleVec(&basis->up, &side, kMtxOne / length);
+    CrossVec(&basis->up, &forward, &basis->right);
+    basis->dir.x = forward.x;
+    basis->dir.y = forward.y;
+    basis->dir.z = forward.z;
+    return TRUE;
+}
+
+/**
+ * @note Address: 0x80141CD0
+ * @note Size: 0x2D0
+ *
+ * Builds a view matrix at `eye` facing `target`: the unit forward
+ * direction, `up` made perpendicular to it (falling back to the Y axis,
+ * then the Z axis, when `up` is parallel to forward), and right = up x
+ * forward go down the columns of the rotation, with the eye's negated
+ * projections onto them in row 3. Returns FALSE, leaving `m` untouched, if
+ * eye and target coincide or no usable up is found. The Z fallback
+ * subtracts forward scaled by its y component, as the Y fallback does.
+ *
+ * NonMatching: register numbering only.
+ */
+BOOL BuildLookAtMtx44(Mtx44 m, Vec *eye, Vec *target, Vec *up) {
+    Vec forward;
+    Vec upPerp;
+    Vec right;
+    Vec axis;
+    f32 length;
+    f32 inv;
+
+    if (ComputeNormalizedDelta(&forward, eye, target) < lbl_802A0094) {
+        return FALSE;
+    }
+    ScaleAddVec(&upPerp, &forward, -DotVec(up, &forward), up);
+    length = ComputeDistance3D(&upPerp.x);
+    if (lbl_802A0094 > length) {
+        axis.z = kMtxZero;
+        axis.x = kMtxZero;
+        axis.y = kMtxOne;
+        ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
+        length = ComputeDistance3D(&upPerp.x);
+        if (lbl_802A0094 > length) {
+            axis.z = kMtxOne;
+            axis.x = kMtxZero;
+            axis.y = kMtxZero;
+            ScaleAddVec(&upPerp, &forward, -forward.y, &axis);
+            length = ComputeDistance3D(&upPerp.x);
+            if (lbl_802A0094 > length) {
+                return FALSE;
+            }
+        }
+    }
+
+    inv = kMtxOne / length;
+    ScaleVec(&upPerp, &upPerp, inv);
+    CrossVec(&upPerp, &forward, &right);
+
+    m[0][0] = right.x;
+    m[1][0] = right.y;
+    m[2][0] = right.z;
+    m[0][1] = upPerp.x;
+    m[1][1] = upPerp.y;
+    m[2][1] = upPerp.z;
+    m[0][2] = forward.x;
+    m[1][2] = forward.y;
+    m[2][2] = forward.z;
+    m[2][3] = kMtxZero;
+    m[1][3] = kMtxZero;
+    m[0][3] = kMtxZero;
+    m[3][3] = kMtxOne;
+    m[3][0] = -DotVec(eye, &right);
+    m[3][1] = -DotVec(eye, &upPerp);
+    m[3][2] = -DotVec(eye, &forward);
+    return TRUE;
+}
 
 /* FUSED 2026-09-10: absorbed game/AxisAngleToMtx44.c (AxisAngleToMtx44 +
  * InverseAffineMtx44 below) - real address ranges are exactly contiguous
