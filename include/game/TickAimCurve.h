@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-void DispatchChampionBallMarker(ActorTick *tick, Actor *actor);
+void TickAimCurve(ActorTick *tick, Actor *actor);
 
 #endif

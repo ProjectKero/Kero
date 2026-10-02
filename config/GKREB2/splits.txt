@@ -789,13 +789,13 @@ game/ActorCounterByte0x1D_3.c:
 game/InitActorCode0C.c:
 	.text       start:0x8004C2B4 end:0x8004C3F4
 
-game/DispatchChampionBallMarker.c:
+game/TickAimCurve.c:
 	.text       start:0x8004C3F4 end:0x8004CC7C
 
 game/TrailDecalPrimitiveHook.c:
 	.text       start:0x8004CC7C end:0x8004CF58
 
-game/InitChampionBallMarker.c:
+game/InitAimCurve.c:
 	.text       start:0x8004CF58 end:0x8004D254
 
 game/SetActorExtraDataVec3Field0x54.c:

@@ -9,7 +9,7 @@
 #include "game/TickAttachedProjectile.h"
 #include "game/TickActorCode03.h"
 #include "game/TickActorType4Swing.h"
-#include "game/DispatchChampionBallMarker.h"
+#include "game/TickAimCurve.h"
 #include "game/TickActorCode06.h"
 #include "game/TickActorCode07.h"
 #include "game/TickActorCode08.h"
@@ -167,8 +167,8 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
     case ACTOR_CODE_04:
         TickActorType4Swing(tick, actor);
         break;
-    case ACTOR_CODE_05:
-        DispatchChampionBallMarker(tick, actor);
+    case ACTOR_CODE_AIM_CURVE:
+        TickAimCurve(tick, actor);
         break;
     case ACTOR_CODE_06:
         TickActorCode06(tick, actor);

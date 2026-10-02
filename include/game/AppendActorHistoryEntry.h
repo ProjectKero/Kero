@@ -6,10 +6,10 @@
 /* Real argument VALUES/order (void *actor, {u16 a}, {s32 b}, f32 c),
  * confirmed via ground-truth disasm at every one of this function's own
  * call sites (game/AppendActorHistoryEntry.c, game/TickActorCode06.c,
- * game/ActorEventHandlerCluster_8002C040.c, game/DispatchChampionBallMarker.c) -
+ * game/ActorEventHandlerCluster_8002C040.c, game/TickAimCurve.c) -
  * supersedes 2 disagreeing pre-existing guesses that both had the wrong
  * 3rd/4th argument order (the former include/game/fn_8002F544.h, and
- * game/DispatchChampionBallMarker.c's own local extern).
+ * game/TickAimCurve.c's own local extern).
  *
  * Declared here as `u16`/`s32`, NOT the callee's own narrower `s16`/`s8`
  * parameter storage types, even though those narrower types are what

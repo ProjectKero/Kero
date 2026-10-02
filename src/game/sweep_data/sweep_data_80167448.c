@@ -58,7 +58,7 @@
 #include "game/TickActorCode06.h"
 extern void InitCtxSubtypeAndAllocExtraData(void);
 #include "game/TickActorCode0C.h"
-#include "game/DispatchChampionBallMarker.h"
+#include "game/TickAimCurve.h"
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];
 extern u8 lbl_8029CC30[];

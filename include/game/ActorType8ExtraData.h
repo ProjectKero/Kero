@@ -38,7 +38,7 @@ typedef struct ActorType8Kind1DData {
 } ActorType8Kind1DData; /* size 0x24 */
 
 /* The extra data of a decal actor (AllocActorWithBytes kinds 0x10 and 0x11),
- * as InitChampionBallMarker fills it. */
+ * as InitAimCurve fills it. */
 typedef struct ActorType8DecalData {
     u8 pad00[0x52];
     u16 textureId;       /* 0x52: the texture a kind 0x10 decal binds */
@@ -78,7 +78,7 @@ typedef struct ActorType8Kind12Data {
     f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */
     void (*callback)(void *extra, void *arg, s32 unused, void *self); /* 0xC8: NULL until a code 0x1C part sets its own (InitActorCode1C) */
     void *callbackArg; /* 0xCC: the second argument it is called with */
-    struct Actor *decal; /* 0xD0: the decal actor InitChampionBallMarker hangs on the marker's carrier */
+    struct Actor *decal; /* 0xD0: the decal actor InitAimCurve hangs on the marker's carrier */
     u8 pad_end[0x4C];
 } ActorType8Kind12Data; /* size 0x120 */
 

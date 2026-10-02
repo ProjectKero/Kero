@@ -67,7 +67,7 @@
 #include "game/TickActorCode06.h"
 extern void InitCtxSubtypeAndAllocExtraData(void);
 #include "game/TickActorCode0C.h"
-#include "game/DispatchChampionBallMarker.h"
+#include "game/TickAimCurve.h"
 extern u8 lbl_8029CC20[];
 extern u8 lbl_8029CC28[];
 extern u8 lbl_8029CC30[];
@@ -245,15 +245,15 @@ u32 lbl_80168888[7] = {
 };
 
 void *jumptable_801688A4[9] = {
-    (void*)((u8*)DispatchChampionBallMarker + 0x114),
-    (void*)((u8*)DispatchChampionBallMarker + 0x3a0),
-    (void*)((u8*)DispatchChampionBallMarker + 0x3d4),
-    (void*)((u8*)DispatchChampionBallMarker + 0x45c),
-    (void*)((u8*)DispatchChampionBallMarker + 0x51c),
-    (void*)((u8*)DispatchChampionBallMarker + 0x68c),
-    (void*)((u8*)DispatchChampionBallMarker + 0x6c4),
-    (void*)((u8*)DispatchChampionBallMarker + 0x5c),
-    (void*)((u8*)DispatchChampionBallMarker + 0xe4),
+    (void*)((u8*)TickAimCurve + 0x114),
+    (void*)((u8*)TickAimCurve + 0x3a0),
+    (void*)((u8*)TickAimCurve + 0x3d4),
+    (void*)((u8*)TickAimCurve + 0x45c),
+    (void*)((u8*)TickAimCurve + 0x51c),
+    (void*)((u8*)TickAimCurve + 0x68c),
+    (void*)((u8*)TickAimCurve + 0x6c4),
+    (void*)((u8*)TickAimCurve + 0x5c),
+    (void*)((u8*)TickAimCurve + 0xe4),
 };
 
 u32 lbl_801688C8[4] = {

@@ -40,7 +40,7 @@ extern u8 lbl_802634D8[0x28];
  * called for a given actor. Unlike the geographically adjacent
  * fn_80032AC0/StepTextureKeyframeMotion/fn_80032DE4, this is not itself a case handler
  * of the UpdateMotionNode opcode dispatcher - its sole caller is a loop in
- * InitChampionBallMarker that runs once per newly-spawned actor, walking a
+ * InitAimCurve that runs once per newly-spawned actor, walking a
  * `g_motionTrailBuffer` global table and calling
  * `AppendColorKeyframe(newActor, entry->dataPtr, entry->duration)` once per
  * entry.

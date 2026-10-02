@@ -241,7 +241,7 @@ typedef struct {
 #include "game/fn_80049DC0.h"
 #include "game/fn_80049E48.h"
 #include "game/InitActorCode0D.h"
-#include "game/InitChampionBallMarker.h"
+#include "game/InitAimCurve.h"
 #include "game/AppendMotionTrailActor.h"
 #include "game/fn_8004EA90.h"
 #include "game/LinkActorPair.h"
@@ -3671,14 +3671,14 @@ void OpResetTrailBufferAndComputeScale(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * `record` is unused. Looks up g_actorTable[stack[-4]-1] and
- * g_actorTable[stack[-3]-1], forwards them to InitChampionBallMarker, then
+ * g_actorTable[stack[-3]-1], forwards them to InitAimCurve, then
  * forwards that return plus a Vec3 (stack[-2], the constant
  * 0.0f, stack[-1]) to SetActorExtraDataVec3Field0x54
  * (game/SetActorExtraDataVec3Field0x54.c).
  */
 void OpForwardLookupPairResultToActorExtraDataVec3Field0x54(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    Actor *obj = InitChampionBallMarker(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1]);
+    Actor *obj = InitAimCurve(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1]);
     Vec v;
 
     v.x = *(f32 *) &argStack[-2];

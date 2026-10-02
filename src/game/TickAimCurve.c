@@ -22,7 +22,7 @@
 #include "game/Scene.h"
 #include "game/AppendActorHistoryEntry.h"
 #include "game/MotionTrailBuffer.h"
-#include "game/ChampionBallMarkerExtraData.h"
+#include "game/AimCurveExtraData.h"
 #include "game/ResetWalkerForLaunch.h"
 
 #if defined(__MWERKS__)
@@ -32,7 +32,7 @@
 #endif
 
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/DispatchChampionBallMarker.h"
+#include "game/TickAimCurve.h"
 #include "game/ReleaseActorPoolNode.h"
 #include "game/MathConstants.h"
 /* Not yet decompiled (still an auto blob) - real 3-arg call shape
@@ -51,7 +51,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * @note Size: 0x888
  * @note Match: 88.74% (fuzzy)
  *
- * Real Champion mode ball/marker sub-state dispatcher (`temp_r30 =
+ * The aiming curve's per-frame update (Champion mode's rainbow spline that ends in a target decal where the frog will land), a sub-state dispatcher (`temp_r30 =
  * arg1->0x74`, dispatching on `temp_r30->0x20`, a 0-8 "phase" byte
  * driving a spline/homing-marker sequence toward the active player).
  * Each phase advances a timer field (`temp_r30->0x24`) against
@@ -74,8 +74,8 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * separate byte-stride cursors, matching each array's own real
  * (different) element stride.
  */
-void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
-    ChampionBallMarkerExtraData *mark = arg1->extraData;
+void TickAimCurve(ActorTick *arg0, Actor *arg1) {
+    AimCurveExtraData *mark = arg1->extraData;
     u16 phase;
 
     mark->timer = (f32) (mark->timer + arg0->dt);
@@ -142,7 +142,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
                     pt[0] = lbl_8029D504;
                     pt[1] = lbl_8029D504;
                     pt[2] = 3.2f;
-                    BuildNodeLocalToWorldMtx(mtx, mark->marker);
+                    BuildNodeLocalToWorldMtx(mtx, mark->curve);
                     TransformPoint(pt, pt, mtx);
                     dx = pt[0] - M2C_FIELD(actor, f32 *, 0x38);
                     dz = pt[2] - M2C_FIELD(actor, f32 *, 0x40);
@@ -209,11 +209,11 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
             mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
             FireActorMovementEvent(actor, 8);
-            actorLink = mark->decalA->extraData;
+            actorLink = mark->rainbow->extraData;
             M2C_FIELD(actorLink, u16 *, 0x56) = (u16) (M2C_FIELD(actorLink, u16 *, 0x56) & 0xFFFE);
-            actorLink2 = mark->decalB->extraData;
+            actorLink2 = mark->targetDecal->extraData;
             M2C_FIELD(actorLink2, u16 *, 0x2E) = (u16) (M2C_FIELD(actorLink2, u16 *, 0x2E) & 0xFFFE);
-            dst2 = mark->marker;
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
             }
@@ -240,7 +240,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         if (t > lbl_80168888[2]) {
             mark->flags = (u16) (mark->flags | 1);
             mark->phase = 3U;
-            dst2 = mark->marker;
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
             }
@@ -258,7 +258,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         if (t > lbl_80168888[3]) {
             M2C_FIELD(anim, f32 *, 0x18) = (f32) lbl_8029D504;
             fn_8002F588(mark->trailB);
-            dst2 = mark->marker;
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
             }
@@ -287,8 +287,8 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(slot1C, f32 *, 0x3C) = (f32) M2C_FIELD(slot48, f32 *, 0x3C);
             M2C_FIELD(slot1C, f32 *, 0x40) = (f32) M2C_FIELD(slot48, f32 *, 0x40);
             mark->phase = 5U;
-            PlaySfxAtPositionB(0x10D, &mark->marker->pos, 100.0f);
-            dst2 = mark->marker;
+            PlaySfxAtPositionB(0x10D, &mark->curve->pos, 100.0f);
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
             }
@@ -298,7 +298,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         flags40 = mark->flags;
         if (!(flags40 & 0x100) && (t == 1.0f)) {
             mark->flags = (u16) (flags40 | 0x100);
-            dst2 = mark->marker;
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
             return;
@@ -307,7 +307,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         }
         if (!(flags40 & 0x80) && (t == 2.0f)) {
             mark->flags = (u16) (mark->flags | 0x80);
-            dst2 = mark->marker;
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
             return;
@@ -316,7 +316,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         }
         if (!(flags40 & 0x40) && (t == 3.0f)) {
             mark->flags = (u16) (mark->flags | 0x40);
-            dst2 = mark->marker;
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
             return;
@@ -326,7 +326,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
     }
     case 5: {
         if (mark->timer > lbl_80168888[5]) {
-            PlaySfxAtPositionB(0x10D, &mark->marker->pos, 20.0f);
+            PlaySfxAtPositionB(0x10D, &mark->curve->pos, 20.0f);
             mark->phase = 6U;
             return;
         }
@@ -374,7 +374,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
                 ResetWalkerForLaunch((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
             }
             mark->target = NULL;
-            dst2 = mark->marker;
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
             }
@@ -383,9 +383,9 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
 
         if (mark->timer > lbl_80168888[6]) {
             void *dst2;
-            SetRenderSlotFlags2(mark->decalA, 1);
-            fn_80032C58(mark->decalB, 1);
-            dst2 = mark->marker;
+            SetRenderSlotFlags2(mark->rainbow, 1);
+            fn_80032C58(mark->targetDecal, 1);
+            dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
             }

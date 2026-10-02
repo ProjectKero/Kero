@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *InitChampionBallMarker(Actor *marker, Actor *landing);
+Actor *InitAimCurve(Actor *marker, Actor *landing);
 
 #endif
