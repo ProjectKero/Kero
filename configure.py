@@ -1399,6 +1399,7 @@ config.libs = [
             Object(Matching, "game/DrawActorCode33.c"),
             Object(NonMatching, "game/PreDrawActorCode33.c"),
             Object(NonMatching, "game/ApplyOwnerAlphaToDrawList.c"),
+            Object(NonMatching, "game/TickActorCode33.c"),
             Object(Matching, "game/LinkAlphaFollower.c"),
             Object(Matching, "game/InitActorCode33.c"),
             Object(NonMatching, "game/TickActorCode2D.c"),

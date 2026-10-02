@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
+#include "game/SharedConstants.h"
 #include "game/GetActorExtraDataIntField0x28.h"
 #include "game/Actor.h"
 
 /* Real .sdata2 float constant, value 9.0f - threshold unconfirmed. */
-extern const f32 kSlotHeightThreshold;
 
 /**
  * @note Address: 0x800785E4
