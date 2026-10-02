@@ -15,7 +15,9 @@
  * as explicit pad ranges rather than guessed at. */
 typedef struct RenderSlotExtraData {
     u32 flags;       /* 0x00: RENDER_SLOT_* */
-    u8 pad04[0xC];
+    u8 pad04[4];
+    s32 unk08;       /* 0x08 */
+    u8 pad0C[4];
     f32 unk10;       /* 0x10 */
     u8 pad14[4];
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */

@@ -1520,6 +1520,9 @@ game/TryPickUpItem.c:
 game/HitActorCode37.c:
 	.text       start:0x80087B0C end:0x80087C80
 
+game/TickActorCode37.c:
+	.text       start:0x80087C80 end:0x80087FC0
+
 game/InitActorCode37Link.c:
 	.text       start:0x80087FC0 end:0x80088098
 
