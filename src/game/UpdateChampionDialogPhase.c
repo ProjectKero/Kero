@@ -4,7 +4,7 @@
 #include "game/GameSystem.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/fn_80008E08.h"
+#include "game/PopupItemListCallback.h"
 
 #include "game/GetLanguage.h"
 
@@ -27,7 +27,7 @@
  * looking pair, confirmed via disasm, not a transcription slip).
  * Positions it via `SetPadTriggerPopupPos`/`SetPadTriggerPopupSlidePos`, clears 3 bits of its
  * flags (`~0x4005`), registers a callback
- * (`InitPadTriggerPopupRecord(widget, fn_80008E08, 0x10, 0)`), configures pad-repeat
+ * (`InitPadTriggerPopupRecord(widget, PopupItemListCallback, 0x10, 0)`), configures pad-repeat
  * (`ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA)`), then sets bits 0x5 of
  * its flags (`|= 5`) and advances to state 1.
  *
@@ -73,7 +73,7 @@ s32 UpdateChampionDialogPhase(void *ctx_) {
             u16 *flags = &(*(PadTriggerPopupRecord **) (ctx + 0x708))->flags;
             *flags = (u16) (*flags & ~0x4005);
         }
-        InitPadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708), fn_80008E08, 0x10, 0);
+        InitPadTriggerPopupRecord(*(PadTriggerPopupRecord **) (ctx + 0x708), PopupItemListCallback, 0x10, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
 
         (*(PadTriggerPopupRecord **) (ctx + 0x708))->flags |= 5;

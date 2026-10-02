@@ -84,7 +84,7 @@ typedef struct PadTriggerPopupFrame {
 
 extern PadTriggerPopupFrame lbl_802500B0[1];
 
-/* The three backdrop pieces of a popup row, highlighted first, then plain (fn_80008E08). */
+/* The three backdrop pieces of a popup row, highlighted first, then plain (PopupItemListCallback). */
 extern TexturedRect lbl_801647C4[6];
 
 BOOL GetPadTriggerPopupResult(PadTriggerPopupRecord *record, s32 *result);

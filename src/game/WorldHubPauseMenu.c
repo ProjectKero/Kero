@@ -8,7 +8,7 @@
 #include "game/TextLinePair.h"
 #include "game/GetLanguage.h"
 #include "game/StartChampionFade.h"
-#include "game/fn_80008E08.h"
+#include "game/PopupItemListCallback.h"
 #include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 
 /**
@@ -39,7 +39,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
         SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
         state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
-        InitPadTriggerPopupRecord(state->activePopupWidget, fn_80008E08, 0x10, 0);
+        InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
         ConfigurePadRepeatState(1, 0xF0000F, 0x14, 0xA);
         state->activePopupWidget->flags |= 5;
         state->pauseMenuStep++;
@@ -56,7 +56,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
                 SetPadTriggerPopupPos(state->activePopupWidget, 0xE0, 0xC4, 1);
                 SetPadTriggerPopupSlidePos(state->activePopupWidget, 0xE0, 0xC4, 1);
                 state->activePopupWidget->flags = (u16) (state->activePopupWidget->flags & ~0x4005);
-                InitPadTriggerPopupRecord(state->activePopupWidget, fn_80008E08, 0x10, 0);
+                InitPadTriggerPopupRecord(state->activePopupWidget, PopupItemListCallback, 0x10, 0);
                 state->activePopupWidget->flags |= 5;
                 state->pauseMenuStep++;
             } else {

@@ -69,7 +69,7 @@ game/GameStates_3_2.c:
 game/GetStickWorldDirection.c:
 	.text       start:0x80006F3C end:0x8000716C
 
-game/fn_8000716C.c:
+game/AllocSnapshotRingSlot.c:
 	.text       start:0x8000716C end:0x800071FC
 
 game/ActorSnapshot.c:
@@ -114,7 +114,7 @@ game/fn_80008A8C.c:
 game/UpdateChampionDialogPhase.c:
 	.text       start:0x80008C5C end:0x80008E08
 
-game/fn_80008E08.c:
+game/PopupItemListCallback.c:
 	.text       start:0x80008E08 end:0x80008FAC
 
 game/AimPlayerAtTarget.c:

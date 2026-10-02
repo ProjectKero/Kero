@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "game/fn_8000716C.h"
-#include "game/fn_800071AC.h"
+#include "game/AllocSnapshotRingSlot.h"
+#include "game/RewindSnapshotRing.h"
 
 /**
  * @note Address: 0x8000716C
@@ -26,7 +26,7 @@ static inline u8 *LoadRingBufferArray(void) {
     return *(u8 **) ((u8 *) g_levelData + 0x7B0);
 }
 
-u8 *fn_8000716C(void) {
+u8 *AllocSnapshotRingSlot(void) {
     u8 *result;
     u8 *arr = LoadRingBufferArray();
     result = (u8 *) g_levelData;
@@ -50,7 +50,7 @@ u8 *fn_8000716C(void) {
  * @note Match: 100.00% (fuzzy)
  *
  * If the ring buffer's own array pointer (`g_levelData+0x7B0`, same
- * ring buffer as this file's own fn_8000716C) is NULL, returns 0.
+ * ring buffer as this file's own AllocSnapshotRingSlot) is NULL, returns 0.
  * Otherwise clamps `a` to at most `g_levelData+0x802` (a maximum-
  * distance threshold), computes `readIdx - a` (the ring buffer's own
  * `+0x800` read cursor minus the clamped distance) wrapped into
@@ -58,10 +58,10 @@ u8 *fn_8000716C(void) {
  * cursor (`+0x801`) - effectively rewinding the write cursor to
  * reserve `a` slots behind the read cursor. Always returns 1 on the
  * non-NULL path. Was previously unclaimed, address-contiguous right
- * after fn_8000716C; sole real caller at 0x80011554, itself still
+ * after AllocSnapshotRingSlot; sole real caller at 0x80011554, itself still
  * fully unclaimed.
  */
-s32 fn_800071AC(s32 a) {
+s32 RewindSnapshotRing(s32 a) {
     if (LoadRingBufferArray() != NULL) {
         u8 minDist = *((u8 *) g_levelData + 0x802);
         s32 dist = a;

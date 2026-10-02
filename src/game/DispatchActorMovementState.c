@@ -58,7 +58,7 @@ extern const f32 lbl_8029CB30;
 #include "game/UpdateYBlendMovementState.h"
 #include "game/UpdateCorridorFollowMovementState.h"
 #include "game/UpdateCorridorFollowVariantMovementState.h"
-#include "game/fn_8000716C.h"
+#include "game/AllocSnapshotRingSlot.h"
 #include "game/ActorSnapshot.h"
 #include "game/UpdateGroundSlideMovementState.h"
 #include "game/UpdateSurfaceSlideMovementState.h"
@@ -96,7 +96,7 @@ extern const f32 lbl_8029CB30;
  * UpdateGroundProbeMovementState/UpdateHoleCompletionMovementState.
  *
  * On entry, if `obj->0x0` bit 0x80 is set, forwards to RestoreActorSnapshot
- * (either with `fn_8000716C()`'s own non-null return as the first arg,
+ * (either with `AllocSnapshotRingSlot()`'s own non-null return as the first arg,
  * or `g_levelData+0x7C0` as a fallback) and, if the level's own course-
  * state (`g_levelData->0x298`) isn't flagged done (bit 0x20000000),
  * derives a local reference/out pair via GetAttachPointPositions(count=3)/
@@ -133,7 +133,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
     u8 *obj = (u8 *) arg1;
 
     if (*(u32 *) (obj + 0) & 0x80) {
-        s32 slot = (s32) fn_8000716C();
+        s32 slot = (s32) AllocSnapshotRingSlot();
 
         if (slot != 0) {
             RestoreActorSnapshot((ActorSnapshot *) slot, (Actor *) arg0, (RenderSlotExtraData *) arg1);

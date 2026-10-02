@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800071AC(s32 a);
+s32 RewindSnapshotRing(s32 a);
 
 #endif

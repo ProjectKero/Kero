@@ -7,7 +7,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ResourceSlotTable.h"
 #include "game/TextureCacheEntry.h"
-#include "game/fn_80008E08.h"
+#include "game/PopupItemListCallback.h"
 
 /**
  * @note Address: 0x80008E08
@@ -25,7 +25,7 @@
  * NonMatching: register numbering only (retail keeps the popup in r30 and
  * the loop counter in r31).
  */
-s32 fn_80008E08(PadTriggerPopupRecord *record, s32 op, s32 arg) {
+s32 PopupItemListCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     s32 i;
     s32 dy;
     s32 textY;

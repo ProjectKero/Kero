@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "game/fn_800071AC.h"
-#include "game/fn_8000716C.h"
+#include "game/RewindSnapshotRing.h"
+#include "game/AllocSnapshotRingSlot.h"
 #include "game/ActorSnapshot.h"
 #include "game/fn_800114F4.h"
 
@@ -11,8 +11,8 @@
  *
  * Clamps `rank` to at most `anim`'s own extraData->0x110 sub-object's
  * own +0x7E u16 field divided by 8, minus 1 (floored at 0), then calls
- * SaveActorSnapshot(g_levelData+0x7C0, anim, extraData), fn_800071AC(clamped
- * rank + 1), and fn_8000716C() to pop a ring-buffer slot - if a slot
+ * SaveActorSnapshot(g_levelData+0x7C0, anim, extraData), RewindSnapshotRing(clamped
+ * rank + 1), and AllocSnapshotRingSlot() to pop a ring-buffer slot - if a slot
  * was available, forwards it to RestoreActorSnapshot(slot, anim, extraData) and
  * ORs flag bit 0x80 into extraData's own +0x0 flags word.
  *
@@ -39,9 +39,9 @@ void fn_800114F4(void *anim, s32 rank) {
     }
 
     SaveActorSnapshot((ActorSnapshot *) ((u8 *) g_levelData + 0x7C0), (Actor *) anim, (RenderSlotExtraData *) extraData);
-    fn_800071AC(rank + 1);
+    RewindSnapshotRing(rank + 1);
 
-    slot = fn_8000716C();
+    slot = AllocSnapshotRingSlot();
     if (slot != NULL) {
         RestoreActorSnapshot((ActorSnapshot *) slot, (Actor *) anim, (RenderSlotExtraData *) extraData);
         *(u32 *) extraData |= 0x80;

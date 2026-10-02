@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-u8 *fn_8000716C(void);
+u8 *AllocSnapshotRingSlot(void);
 
 #endif

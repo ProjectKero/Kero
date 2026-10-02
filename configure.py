@@ -772,7 +772,7 @@ config.libs = [
             Object(Matching, "game/PlaceAimTurnChildActors.c"),
             Object(NonMatching, "game/UpdateChampionSwingPhase.c"),  # fn_8000A10C (0x8000A10C-0x8000AB0C, size 0xA00): lbl_80164760+0x14's own state 3 - Champion mode's real "SWING" phase (renamed from "RESOLVE" per the user's own naming call). CONFIRMS the power-meter outcome-resolution theory: on first entry, the captured power value (g_levelData+0x468) is resolved via real, disasm-confirmed thresholds into one of 4 outcomes - power < 0.25 -> "tripping/weak" (sound 0x12F), power >= 0.98 (or >= 0.95 for a costume variant) AND a 2nd gate (+0x300 >= +0x304) -> "powered-up" (sound 0x130, meter clamped to 1.0), else a default/mid-power outcome (sound 0x12E). Then runs the same per-target-"kind" flight/landing-reaction 31-way dispatch (jumptable_80164908) that game/fn_80095BFC.c's own internal jump table implements for Attract Mode - a structural twin of that function, confirmed via matching case-groupings. Not chased further - see file's own top comment.
             Object(NonMatching, "game/UpdateChampionPowerPhase.c"),  # fn_8000AB0C (0x8000AB0C-0x8000AC44, size 0x138): lbl_80164760+0x14's own state 2 - Champion mode's real "POWER" phase, the state that arms the throw-power meter (a real auto-oscillating value at g_levelData+0x468, driven every frame by the already-landed fn_8000FF20's own case 3) and, on a real confirm button press or an AI auto-stop timeout, freezes it via the already-landed fn_80010130 - see include/game/GameState.h's own GAME_STATE_ATTRACT_MODE enum comment for the full power-bar mechanic writeup. First-time decompile via m2c + full ground-truth disasm cross-check. See file's own top comment.
-            Object(NonMatching, "game/fn_80008E08.c"),
+            Object(NonMatching, "game/PopupItemListCallback.c"),
             Object(Matching, "game/AimPlayerAtTarget.c"),
             Object(NonMatching, "game/SpawnLevelPlayer.c"),  # register numbering only
             Object(Matching, "game/PickCourseKinds.c"),
@@ -1132,7 +1132,7 @@ config.libs = [
             Object(Matching, "game/AdvanceThrowResultOutcome.c"),
             Object(Matching, "game/GameStates_3_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/GetStickWorldDirection.c"),
-            Object(Matching, "game/fn_8000716C.c"),
+            Object(Matching, "game/AllocSnapshotRingSlot.c"),
             Object(Matching, "game/ActorSnapshot.c"),
             Object(NonMatching, "game/PushActorSnapshot.c"),
             Object(Matching, "game/RecordPlayerTurn.c"),
