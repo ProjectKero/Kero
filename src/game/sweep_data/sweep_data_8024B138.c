@@ -89,7 +89,7 @@
 #include "game/sweep_data/UpdateMusicStreamState.h"
 #include "game/sweep_data/fn_80032EF8.h"
 #include "game/sweep_data/DrawParticleLines.h"
-#include "game/sweep_data/fn_8003851C.h"
+#include "game/DrawParticleQuads.h"
 #include "game/sweep_data/fn_800391DC.h"
 #include "game/sweep_data/fn_8003BC88.h"
 #include "game/sweep_data/fn_8003C4A0.h"
@@ -2507,7 +2507,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     (ParticleItemDrawFn) fn_80050B00,
     (ParticleItemDrawFn) fn_80032EF8,
     (ParticleItemDrawFn) fn_800391DC,
-    (ParticleItemDrawFn) fn_8003851C,
+    (ParticleItemDrawFn) DrawParticleQuads,
     (ParticleItemDrawFn) fn_8008F4C8,
     (ParticleItemDrawFn) fn_8003BC88,
     (ParticleItemDrawFn) fn_80055290
