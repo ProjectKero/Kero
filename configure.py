@@ -1142,6 +1142,7 @@ config.libs = [
             Object(Matching, "game/SpawnAttachedGimmickModels.c"),
             Object(Matching, "game/FinishChampionLevelLoad.c"),
             Object(Matching, "game/LevelState.c"),
+            Object(NonMatching, "game/DrawPlayerColorRings.c"),
             Object(Matching, "game/DrawFormattedLevelMessage.c"),
             Object(Matching, "game/DrawIndexedLevelBox.c"),
             Object(NonMatching, "game/DrawChampionTurnIntro.c"),

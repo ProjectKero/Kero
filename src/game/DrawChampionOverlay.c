@@ -11,7 +11,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/SinPoly.h"
-#include "game/fn_8000D4C4.h"
+#include "game/DrawPlayerColorRings.h"
 #include "game/DrawChampionTurnIntro.h"
 #include "game/DrawScaleRecordQuadRuns.h"
 #include "game/ScaleRecord.h"
@@ -81,9 +81,6 @@
  * usages were already byte-safe via its internal `(s8*)` cast and are
  * unaffected). */
 
-extern const f32 lbl_8029C9B8;
-extern const f32 lbl_8029C9C0;
-extern const f32 lbl_8029C9CC;
 
 /* Draws a copy of `icon` shifted down by yShift and scaled about its own
  * centre by `scale`, tinted grey by the same factor (0.8 gives the dim
@@ -174,7 +171,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * own real per-call-site float-arg count still varies slightly from what's
  * declared above (this project's usual "local extern per real call shape"
  * situation) - not reconciled further this pass. Several callees
- * (`fn_8000D4C4`, `DrawChampionTurnIntro`, `DrawScaleRecordQuadRuns`, `fn_800A1BE0`,
+ * (`DrawPlayerColorRings`, `DrawChampionTurnIntro`, `DrawScaleRecordQuadRuns`, `fn_800A1BE0`,
  * `DrawFloatUvRectQuadOffsetXY`, `DrawColoredFloatUvRectQuad`) remain raw-asm `fn_` placeholders - real
  * signatures above are all confirmed via direct disasm at these exact
  * call sites, not guessed. `SetScaleRecordType` and `GetScaleRecordType` (was
@@ -1013,7 +1010,7 @@ loop_62:
             DrawFloatUvRectQuad((FloatUvRect *) widgetBase + 0x60 + ((temp_r4_18 + 0x17) * 0x18), lbl_8029C9AC);
         }
         if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > lbl_8029CA20)) {
-            fn_8000D4C4(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, 1.1f, var_f31);
+            DrawPlayerColorRings(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, 1.1f, var_f31);
         }
         BindTextTexture(M2C_FIELD(ctx, s32 *, 0x4A8));
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);

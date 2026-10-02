@@ -359,4 +359,12 @@ extern const f32 lbl_8029E2EC;
 extern const f32 lbl_8029E2F4;
 extern const f32 lbl_8029E2F8;
 
+extern const f32 lbl_8029C9A8;
+extern const f32 lbl_8029C9B0;
+extern const f32 lbl_8029C9B4;
+extern const f32 lbl_8029C9B8;
+extern const f32 lbl_8029C9BC;
+extern const f32 lbl_8029C9C8;
+extern const f32 lbl_8029C9CC;
+
 #endif
