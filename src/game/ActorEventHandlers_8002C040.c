@@ -45,7 +45,7 @@
 #include "game/InitActorCode3A.h"
 #include "game/IsInLocalBox.h"
 #include "game/IsInLocalRadius.h"
-#include "game/fn_800ABE98.h"
+#include "game/HandOverSceneView.h"
 #include "game/StartSceneView.h"
 #include "game/fn_800BCBF8.h"
 #include "game/Scene.h"
@@ -58,7 +58,7 @@
 #include "game/OpForwardConfigureRenderSlot.h"
 #include "game/OpForwardExtraDataFloatField0x2C.h"
 #include "game/OpAppendActorCode40Record.h"
-#include "game/OpForwardGlobalThreeValues1.h"
+#include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
 #include "game/OpForwardParams3_6.h"
 #include "game/OpRestoreSceneLightColor.h"
@@ -1320,13 +1320,12 @@ void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards g_scene itself (the raw pointer, not a dereferenced field)
- * plus 3 argSlots values to a 4-arg target, no result stored. Target not
- * independently landed.
+ * Forwards g_scene plus 3 argSlots values (actor, view index, copy-camera
+ * flag) to HandOverSceneView; no result stored.
  */
-void OpForwardGlobalThreeValues1(ActorEventRecord *dest, void *stackRaw) {
+void OpHandOverSceneView(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800ABE98(g_scene, stack[-3], stack[-2], stack[-1]);
+    HandOverSceneView(g_scene, stack[-3], stack[-2], stack[-1]);
 }
 
 /**

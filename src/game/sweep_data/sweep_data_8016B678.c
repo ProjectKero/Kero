@@ -181,7 +181,7 @@ struct {
 
 
 /* TexturedRect[0x35]: REAL, independently confirmed via already-decompiled
- * project source - game/fn_80065680.c, game/ShopGridBadgeDraw.c and
+ * project source - game/DrawShopGlowPanelsAndReadouts.c, game/ShopGridBadgeDraw.c and
  * game/ShopStateUpdate.c all declare
  * `extern TexturedRect lbl_8016B75C[0x35];` and index it directly
  * (`&lbl_8016B75C[i]`) as a shop-screen icon/digit atlas table. Not a
@@ -245,7 +245,7 @@ TexturedRect lbl_8016B75C[0x35] = {
 
 
 /* TexturedRect[0x12]: REAL, independently confirmed via already-decompiled
- * project source - game/fn_80065680.c declares
+ * project source - game/DrawShopGlowPanelsAndReadouts.c declares
  * `extern TexturedRect lbl_8016BAAC[0x12];` and indexes it directly
  * (`&lbl_8016BAAC[i]`) for the shop screen's panel/border quads.
  */
@@ -785,7 +785,7 @@ struct {
 };
 
 /* Accessor search done: real callers found (disasm) - Z_Malloc,
- * Z_Free, InflateBuffer, fn_800ABFE0, SetAnimChannelNodeFlag - a real
+ * Z_Free, InflateBuffer, SpawnSceneModel, SetAnimChannelNodeFlag - a real
  * compressed-resource-load descriptor (InflateBuffer is this project's
  * confirmed real zlib decompressor entry point). Confirmed real fields:
  * u8 at offsets 1/2, a 4-byte pointer/word at offset 16, u8 at offset 23,

@@ -42,7 +42,7 @@
  * text-window/render state, draws the fullscreen gradient background
  * (`ctx+0x28`/`+0x2C` colors), binds a render-slot handle
  * (`g_actorTable[6]`, the SAME "handle -> `+0x14` count -> `g_scene
- * +0x4C` array" indirection game/fn_80065680.c's own Shop-screen draw
+ * +0x4C` array" indirection game/DrawShopGlowPanelsAndReadouts.c's own Shop-screen draw
  * helper already established) and draws a 9-row x 6-column grid of
  * `lbl_8016C9B0`-sourced quads (9 rows, 6 columns - the "9-column tile
  * grid" this state's own enum comment already describes, laid out via

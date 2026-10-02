@@ -11,7 +11,7 @@
 #include "game/DrawChampionSceneFrame.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/FadeState.h"
-#include "game/fn_80065680.h"
+#include "game/DrawShopGlowPanelsAndReadouts.h"
 #include "game/ShopGridBadgeDraw.h"
 #include "game/SetTevPresetA.h"
 #include "game/DrawQuadAtCorners.h"
@@ -82,8 +82,8 @@
  * real per-frame DRAW: resets/binds text render state, paints a solid
  * fullscreen overlay quad (`DrawFullscreenGradientQuad` called with
  * the SAME color for both arguments, so not really a gradient here),
- * calls 2 further draw helpers, both taking just `ctx` - `fn_80065680`
- * (game/fn_80065680.c, a bundle of highlight-glow panels + 2 numeric HUD
+ * calls 2 further draw helpers, both taking just `ctx` - `DrawShopGlowPanelsAndReadouts`
+ * (game/DrawShopGlowPanelsAndReadouts.c, a bundle of highlight-glow panels + 2 numeric HUD
  * readouts, left unnamed - see that file's own comment) and
  * `DrawShopGridBadges` (game/ShopGridBadgeDraw.c, per-tab/per-item
  * notification badges) - draws 2 text labels (`DrawMultilineText`),
@@ -181,7 +181,7 @@
  */
 void UpdateShopState(s32 arg) {
     extern void *lbl_8029C0D0; /* shop state block, see game/ShopState.c */
-    extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/fn_80065680.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
+    extern TexturedRect lbl_8016B75C[0x35]; /* .data, a real 0x35-entry TexturedRect atlas table (0x10-byte stride == sizeof(TexturedRect) exactly) - confirmed while landing game/DrawShopGlowPanelsAndReadouts.c/game/ShopGridBadgeDraw.c, which both index this same table; per-entry real meaning still otherwise unconfirmed */
 
 
     void *ctx = lbl_8029C0D0;
@@ -200,7 +200,7 @@ void UpdateShopState(s32 arg) {
         ResetRenderState();
         SetTextRenderState();
         DrawFullscreenGradientQuad(0x5DA4FFFF, 0x5DA4FFFF);
-        fn_80065680(ctx);
+        DrawShopGlowPanelsAndReadouts(ctx);
         DrawShopGridBadges(ctx);
 
         /* SetFontAtlas's own real signature is 1-arg (game/Message.h) -
@@ -1186,13 +1186,13 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
  * @note Match: 98.39% (fuzzy)
  *
  * The Shop screen's (game state 5) second per-frame draw helper - called
- * from UpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
+ * from UpdateShopState (game/ShopStateUpdate.c) as `DrawShopGlowPanelsAndReadouts(ctx)`
  * right after the fullscreen gradient overlay and right before
  * DrawShopGridBadges (game/ShopGridBadgeDraw.c, was fn_8006631C), `ctx` being the same shop state
  * block (lbl_8029C0D0) used throughout this whole subsystem. Was a
  * completely unclaimed 0xC9C-byte gap before this pass. Real structure
  * confirmed via direct disasm (build/GKREB2/asm/auto_01_80065680_text.s)
- * plus m2c; left as `fn_80065680` rather than a single confident name
+ * plus m2c; left as `DrawShopGlowPanelsAndReadouts` rather than a single confident name
  * since it bundles several distinct-looking UI pieces, in order:
  *
  *  1. Binds the currently-selected item's texture (the exact same
@@ -1254,7 +1254,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
  * class as this subsystem's other files (see game/ShopMenuGrid.c's own
  * comment on its inline position blend).
  */
-void fn_80065680(void *ctx) {
+void DrawShopGlowPanelsAndReadouts(void *ctx) {
     extern TexturedRect lbl_8016B75C[0x35];
     extern TexturedRect lbl_8016BAAC[0x12];
 
@@ -1432,14 +1432,14 @@ void fn_80065680(void *ctx) {
  *
  * The Shop screen's (game state 5) third per-frame draw helper - called
  * from UpdateShopState (game/ShopStateUpdate.c) as
- * `DrawShopGridBadges(ctx)` right after fn_80065680 (game/
- * fn_80065680.c). Was a completely unclaimed 0x1CC-byte gap before this
+ * `DrawShopGridBadges(ctx)` right after DrawShopGlowPanelsAndReadouts (game/
+ * DrawShopGlowPanelsAndReadouts.c). Was a completely unclaimed 0x1CC-byte gap before this
  * pass. Real structure confirmed via direct disasm
  * (build/GKREB2/asm/auto_01_80065680_text.s, tail end) plus m2c:
  *
  *  1. Binds the currently-selected item's texture - the SAME
  *     `g_actorTable[4]->0x14`-count-indexed `g_scene->0x4C` lookup
- *     game/fn_80065680.c's own "bind #1/#3" and UpdateShopState's own
+ *     game/DrawShopGlowPanelsAndReadouts.c's own "bind #1/#3" and UpdateShopState's own
  *     draw path all already use (real mechanism confirmed identical, not
  *     guessed), then draws one quad at `lbl_8016B75C[ctx->0xA4 + 0x23]`,
  *     positioned at `(ctx->0x9C, ctx->0xA0)` - likely a "current tab"
@@ -1447,7 +1447,7 @@ void fn_80065680(void *ctx) {
  *     `ctx->0xA5` field (same `+0x23` atlas-index pattern, used there for
  *     the rotating background quad's own tab lookup).
  *  2. Loops 3 times over `g_currentSaveSlot[0x1E..0x20]` (the SAME 3
- *     per-category "items collected" counters game/fn_80065680.c's own
+ *     per-category "items collected" counters game/DrawShopGlowPanelsAndReadouts.c's own
  *     second HUD readout draws as 2-digit numbers - see that file's own
  *     comment and include/game/SaveSlotState.h for the confirmed
  *     writer/reader mechanism - here used purely as nonzero boolean
@@ -1469,7 +1469,7 @@ void fn_80065680(void *ctx) {
  * checked against direct disasm and m2c; the int-to-float loop-counter
  * conversions (retail uses a stack-spill "magic double" trick) are
  * reproduced as plain `(f32)` casts, same accepted class as game/
- * fn_80065680.c's own comment.
+ * DrawShopGlowPanelsAndReadouts.c's own comment.
  */
 void DrawShopGridBadges(void *ctx) {
     extern TexturedRect lbl_8016B75C[0x35];

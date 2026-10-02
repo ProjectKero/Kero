@@ -4,7 +4,7 @@
 #include "game/SpawnCharacterActor.h"
 #include "game/ModelAsset.h"
 #include "game/Scene.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/PoolNodeList.h"
@@ -32,7 +32,7 @@ extern const f32 lbl_8029E00C; /* .sdata2:0x8029E00C, real meaning unconfirmed *
  * `g_characterModelParts[character*3 .. +2]` lists up to 3 model ids
  * (negative = stop): most characters are one model, Pepe, Pappy and Papoo
  * (stacked) are three and Sparky & Whoosh two. Each id selects a `g_characterModels`
- * entry, spawned via `fn_800ABFE0`.
+ * entry, spawned via `SpawnSceneModel`.
  *
  * Model actor `j` goes to `characterParts[characterCount][j]`; the first
  * also registers into `g_actorTable[characterCount]`.
@@ -74,7 +74,7 @@ void *SpawnCharacterActor(Character character) {
 
         {
             ModelAsset *part = &g_characterModels[partId];
-            rec = fn_800ABFE0(scene, &part->msfPath, part->name);
+            rec = SpawnSceneModel(scene, &part->msfPath, part->name);
 
             /* Retail reloads the context pointer and characterCount at each
              * use below, so neither is cached in a local. */

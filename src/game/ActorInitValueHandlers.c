@@ -304,7 +304,7 @@
 #include "game/OpForwardFloatTwoValues2.h"
 #include "game/OpForwardFourValues1.h"
 #include "game/OpAppendActorCode40Record.h"
-#include "game/OpForwardGlobalThreeValues1.h"
+#include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
 #include "game/OpCopySceneSlotView.h"
 #include "game/OpForwardIndexToHelper.h"
@@ -430,7 +430,7 @@
 #include "game/OpSetSfxSurroundPanning.h"
 #include "game/OpForwardTwoValuesAndArrayPtr.h"
 #include "game/OpGetLevelDataValue.h"
-#include "game/OpForwardTwoValuesResult2.h"
+#include "game/OpAttachType8ControllerActor.h"
 #include "game/OpForwardUnlockByte0x156.h"
 #include "game/OpForwardValueToDestField0x10_1.h"
 #include "game/OpSpawnCharacterActor.h"
@@ -744,7 +744,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpFindNthActorByTypeField0x16, /* 0x1C6 */
     OpSetLevelSlotStateByteAndFlag, /* 0x1C7 */
     OpCheckAndMarkSlotFlag, /* 0x1C8 */
-    OpForwardTwoValuesResult2, /* 0x1C9 */
+    OpAttachType8ControllerActor, /* 0x1C9 */
     OpAllocTaskAndApplySpawnTemplateInlineQuantized1, /* 0x1CA */
     OpSpawnTaskWithResolvedOffset, /* 0x1CB */
     OpForwardThreeValues1, /* 0x1CC */
@@ -968,7 +968,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardConditionalExtraDataField0x78, /* 0x2A6 */
     OpSetActorExtraDataFlagBit0x40000000, /* 0x2A7 */
     OpStartSceneView, /* 0x2A8 */
-    OpForwardGlobalThreeValues1, /* 0x2A9 */
+    OpHandOverSceneView, /* 0x2A9 */
     OpNop, /* 0x2AA */
     OpUnlockBottleCapAndAdvanceMilestone, /* 0x2AB */
     OpClearBottleCapUnlocked, /* 0x2AC */

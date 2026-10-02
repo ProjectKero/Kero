@@ -111,7 +111,7 @@
 #include "game/SetVec3.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/game.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 #include "game/SnapActorToGroundHeight.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/MathConstants.h"
@@ -322,7 +322,7 @@ void InitWorldHubState(void) {
 
     LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
 
-    if ((state->models[0] = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
+    if ((state->models[0] = SpawnSceneModel(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
         Actor *node = state->models[0];
 
         g_actorTable[0x18F] = (Actor *) node;
@@ -355,7 +355,7 @@ void InitWorldHubState(void) {
     for (i = 0, tmpl = g_resolvedCourseHandle.templates; i < g_resolvedCourseHandle.courseCount; i++, tmpl++) {
         Actor *node;
 
-        state->models[i + 1] = node = fn_800ABFE0(scene, &g_courseSelectModels[tmpl->kind].msfPath, g_courseSelectModels[tmpl->kind].name);
+        state->models[i + 1] = node = SpawnSceneModel(scene, &g_courseSelectModels[tmpl->kind].msfPath, g_courseSelectModels[tmpl->kind].name);
         if (node != NULL) {
             node->subtype = tmpl->actorField0x17;
             node->flags |= tmpl->actorFlags;

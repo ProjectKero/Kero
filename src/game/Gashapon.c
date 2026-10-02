@@ -52,7 +52,7 @@
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/LoadStateScene.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/GetTextureCacheSlot.h"
@@ -807,7 +807,7 @@ void ExitGashaponState(void) {
  * own real index here is 3 (`+0xC` == `[3]`, confirmed via direct disasm).
  *
  * `state->0x14` ("child", same field/name ExitGashaponState.c's own
- * top comment already documents) is set from `fn_800ABFE0(g_scene,
+ * top comment already documents) is set from `SpawnSceneModel(g_scene,
  * &g_gashpongMsfPath, &lbl_8014A2C0[0x2C])`'s return; when non-NULL, a real
  * child-init block runs: clears bits 0x68000040 of `child->0x10`, writes
  * 6 real float fields (+0x38/+0x40/+0x44/+0x4C/+0x5C/+0x64 - from a fixed
@@ -867,7 +867,7 @@ void ExitGashaponState(void) {
  * own already-confirmed 2-arg signature).
  *
  * Remaining gap: MWCC re-materializes `&lbl_8014A2C0` with a fresh
- * lis/addi at the first fn_800ABFE0 call instead of keeping `tbl` live in
+ * lis/addi at the first SpawnSceneModel call instead of keeping `tbl` live in
  * one saved register for the whole body as retail does, and the
  * message-tex-cache lookup uses indexed instead of immediate-offset
  * addressing (the same open gap as game/DrawHolePreviewModeSelector.c's
@@ -892,7 +892,7 @@ void InitGashaponState(void) {
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[3], FALSE, NULL);
 
-    *(void **) (state + 0x14) = fn_800ABFE0(scene, &g_gashpongMsfPath, tbl->name);
+    *(void **) (state + 0x14) = SpawnSceneModel(scene, &g_gashpongMsfPath, tbl->name);
     child = *(void **) (state + 0x14);
     if (child != NULL) {
         s32 mask = *(s32 *) ((u8 *) child + 0x10);

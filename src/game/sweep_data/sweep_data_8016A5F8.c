@@ -66,7 +66,7 @@
      2. ALREADY-DECOMPILED, ALREADY-NAMED project source (a much higher-
         confidence source than any disasm re-derivation): game/PicwickState.c,
         game/ShopState.c, game/ShopMenuGrid.c, game/ShopStateUpdate.c,
-        game/ShopGridBadgeDraw.c, game/fn_80065680.c, game/fn_8006F5A4.c,
+        game/ShopGridBadgeDraw.c, game/DrawShopGlowPanelsAndReadouts.c, game/fn_8006F5A4.c,
         game/StoreFontAtlasFieldGlobal.c, game/SetSharedFloatField0x8.c, and
         game/NewGameSetup.c all directly reference specific symbols in this
         file via `extern` declarations with real field-level offset math

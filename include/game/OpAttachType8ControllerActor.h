@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw);
+void OpAttachType8ControllerActor(ActorEventRecord *dest, void *stackRaw);
 
 #endif

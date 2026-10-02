@@ -11,7 +11,7 @@
 #include "game/SnapActorToGroundHeight.h"
 #include "game/SpawnAttachedGimmickModels.h"
 #include "game/AimPlayerAtTarget.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 #include "game/SpawnLevelPlayer.h"
 
@@ -47,7 +47,7 @@ static inline void SpawnCompanionFrog(Actor **slot, s32 preset) {
     Actor *actor;
 
     if (preset > 0) {
-        actor = fn_800ABFE0(g_scene, &lbl_80167700[preset - 1].msfPath, lbl_80167700[preset - 1].name);
+        actor = SpawnSceneModel(g_scene, &lbl_80167700[preset - 1].msfPath, lbl_80167700[preset - 1].name);
         if (actor != NULL) {
             *slot = actor;
             actor->flags |= SPAWNED_MODEL_FLAGS;
@@ -105,7 +105,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
     *(s32 *) (rec + 0x8C) = -1;
     *(u8 *) (rec + 0x7F) = 100;
 
-    if ((REC_CHARACTER(rec) = fn_800ABFE0(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
+    if ((REC_CHARACTER(rec) = SpawnSceneModel(g_scene, &g_gimmickModels[entry->id].msfPath, g_gimmickModels[entry->id].name)) != NULL) {
         actor = REC_CHARACTER(rec);
         actor->pos = *(Vec *) (ctx + 0x2D0);
         actor->flags |= SPAWNED_MODEL_FLAGS;
@@ -132,7 +132,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
         }
     }
 
-    if ((REC_FROG(rec) = fn_800ABFE0(g_scene, &lbl_80167700[entry->field2].msfPath, lbl_80167700[entry->field2].name)) != NULL) {
+    if ((REC_FROG(rec) = SpawnSceneModel(g_scene, &lbl_80167700[entry->field2].msfPath, lbl_80167700[entry->field2].name)) != NULL) {
         actor = REC_FROG(rec);
         actor->pos = *(Vec *) (ctx + 0x2D0);
         actor->flags |= SPAWNED_MODEL_FLAGS;
@@ -155,7 +155,7 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
         SpawnCompanionFrog(&REC_FROGS(rec)[2], g_currentSaveSlot->companionPresets[1]);
     }
 
-    if ((REC_CATAPULT(rec) = fn_800ABFE0(g_scene, &g_catapultMsfPath, lbl_80143670)) != NULL) {
+    if ((REC_CATAPULT(rec) = SpawnSceneModel(g_scene, &g_catapultMsfPath, lbl_80143670)) != NULL) {
         actor = REC_CATAPULT(rec);
         actor->pos = *(Vec *) (ctx + 0x2D0);
         actor->flags |= 0x08020000 | 0x40;

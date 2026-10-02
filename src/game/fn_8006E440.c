@@ -13,7 +13,7 @@
 #include "game/DrawItemListSetup.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/DvdAssetPaths.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 #include "game/MathConstants.h"
 
 extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its first 3 words
@@ -67,7 +67,7 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
  *    gets a real layout here (step 2 zeroes instead), and the
  *    layout bodies `mode==1`/`mode==2` select are swapped relative
  *    to step 2's own `mode==1`/implicit-zero mapping.
- * 5) Loads the "hand" MSF DVD asset (`fn_800ABFE0(g_scene,
+ * 5) Loads the "hand" MSF DVD asset (`SpawnSceneModel(g_scene,
  *    &g_handMsfPath, "hand")`) into `ctx+0x3cc`, sets 2 flag words on
  *    the result and 3 float fields on `ctx` itself to fixed values,
  *    then adds a disabled white camera light to the scene, storing it
@@ -194,7 +194,7 @@ void fn_8006E440(void *node, s32 mode) {
         }
     }
 
-    *(void **) (ctx + 0x3cc) = fn_800ABFE0(g_scene, &g_handMsfPath, "hand");
+    *(void **) (ctx + 0x3cc) = SpawnSceneModel(g_scene, &g_handMsfPath, "hand");
     {
         u8 *hand = *(u8 **) (ctx + 0x3cc);
         *(s32 *) (hand + 0x10) &= ~0x6; /* dead: fully overwritten by the next line */

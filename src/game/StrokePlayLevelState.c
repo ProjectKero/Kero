@@ -78,7 +78,7 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/AllocScaleRecord.h"
 #include "game/CreateFadeTask.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 #include "game/TurnSlot7ToRandomHeading.h"
 #include "game/SpawnLevelPlayer.h"
 #include "game/LoadLevelTextureSets.h"
@@ -753,7 +753,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  * Remaining gap after these 3 fixes is a real, chased-but-unresolved
  * register-allocation tie-break: retail caches `g_scene` into ONE
  * callee-saved register (r28) for the WHOLE function (reused at
- * ResetScene/LoadStateScene/InitObjectPoolNodes/fn_800ABFE0/
+ * ResetScene/LoadStateScene/InitObjectPoolNodes/SpawnSceneModel/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
  * the 2 `->0x44` field reads (WriteS16RecordFields/StartActorEvent's args) - reproduced
  * here via a local `scene` variable read at the same early point in
@@ -843,7 +843,7 @@ void InitLevelStateStrokePlay(void) {
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
+        void *obj = SpawnSceneModel(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);

@@ -52,7 +52,7 @@
 #include "game/fn_80051DF4.h"
 #include "game/fn_800529E4.h"
 #include "game/fn_80052ED0.h"
-#include "game/fn_8005517C.h"
+#include "game/AttachType8ControllerActor.h"
 #include "game/OpDecrementActorCounterByte0x1E_2.h"
 #include "game/OpIncrementActorCounterByte0x1E_2.h"
 #include "game/OpDecrementActorCounterByte0x1D_3.h"
@@ -69,7 +69,7 @@
 #include "game/OpForwardSpawnParams5.h"
 #include "game/OpForwardSpawnParams6.h"
 #include "game/OpForwardTwoValuesAndArrayPtr.h"
-#include "game/OpForwardTwoValuesResult2.h"
+#include "game/OpAttachType8ControllerActor.h"
 #include "game/MathConstants.h"
 
 
@@ -648,13 +648,13 @@ void ForwardVoidCallToFn800CD028(ActorEventRecord *record, void *stack) {
  * @note Size: 0x38
  * @note Match: 100.00% (fuzzy)
  *
- * Event-forwarder: forwards 2 argSlots values into fn_8005517C, storing
+ * Event-forwarder: forwards 2 argSlots values into AttachType8ControllerActor, storing
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardTwoValuesResult2(ActorEventRecord *dest, void *stackRaw) {
+void OpAttachType8ControllerActor(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_8005517C((Actor *) stack[-2], stack[-1]);
+    dest->result = (s32) AttachType8ControllerActor((Actor *) stack[-2], stack[-1]);
 }
 
 /**

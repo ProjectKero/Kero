@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* A model file and the render-slot key it is registered under;
- * fn_800ABFE0(mgr, &asset->msfPath, asset->name) spawns it. */
+ * SpawnSceneModel(mgr, &asset->msfPath, asset->name) spawns it. */
 typedef struct ModelAsset {
     char *msfPath;
     char *name;

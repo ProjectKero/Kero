@@ -240,7 +240,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     s16 duration, e.g. 0x3E8/0x1F4/0x12C ms) alongside the +0x70 money
  *     total - i.e. these drive an animated count-up UI widget, the same
  *     family as the money readout, not a plain static label.
- *   - game/fn_80065680.c renders them as 3 independent right-aligned
+ *   - game/DrawShopGlowPanelsAndReadouts.c renders them as 3 independent right-aligned
  *     2-digit decimal numbers (confirming they really are numeric counts,
  *     not just flags - the money readout uses the exact same digit-icon
  *     mechanism).

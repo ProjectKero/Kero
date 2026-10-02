@@ -4,7 +4,7 @@
 #include "game/ModelAsset.h"
 #include "game/Scene.h"
 #include "game/SpawnAttachedGimmickModels.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 
 
 /**
@@ -39,7 +39,7 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
     default:
         return NULL;
     }
-    actor = owner->parts[slot] = (Actor *) fn_800ABFE0(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
+    actor = owner->parts[slot] = (Actor *) SpawnSceneModel(g_scene, &g_gimmickModels[part].msfPath, g_gimmickModels[part].name);
     if (actor != NULL) {
         actor->pos = owner->actor->pos;
         actor->flags |= owner->actor->flags;

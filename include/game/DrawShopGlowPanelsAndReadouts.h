@@ -5,16 +5,16 @@
 
 /*
  * The Shop screen's (game state 5) second per-frame draw helper, called
- * from UpdateShopState (game/ShopStateUpdate.c) as `fn_80065680(ctx)`
+ * from UpdateShopState (game/ShopStateUpdate.c) as `DrawShopGlowPanelsAndReadouts(ctx)`
  * where `ctx` is the SAME shop state block (lbl_8029C0D0) that function
  * and game/ShopMenuGrid.c's UpdateShopMenuGrid both already use - see
- * game/fn_80065680.c's own top comment for the full structural writeup
+ * game/DrawShopGlowPanelsAndReadouts.c's own top comment for the full structural writeup
  * (background pattern + 2 highlight-glow panels + 2 numeric HUD
- * readouts). Left as `fn_80065680` rather than a real name: the function
+ * readouts). Left as `DrawShopGlowPanelsAndReadouts` rather than a real name: the function
  * bundles several distinct-looking UI pieces and no single confident name
  * covers all of them - see that file's own comment for what IS confirmed
  * of each piece.
  */
-void fn_80065680(void *ctx);
+void DrawShopGlowPanelsAndReadouts(void *ctx);
 
 #endif

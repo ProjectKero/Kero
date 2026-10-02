@@ -11,7 +11,7 @@ typedef struct GashaponStateRodata {
     u8 pad0[0xC];            /* +0x00 - all zero, no confirmed reader */
     Color4f fadeColorStart;  /* +0x0C - opaque black */
     Color4f fadeColorEnd;    /* +0x1C - transparent black */
-    char name[0xC];          /* +0x2C - "gashapong", passed to fn_800ABFE0 */
+    char name[0xC];          /* +0x2C - "gashapong", passed to SpawnSceneModel */
 } GashaponStateRodata;
 
 extern GashaponStateRodata lbl_8014A2C0;

@@ -20,7 +20,7 @@
  * necessarily direct table entries themselves:
  *  - ForwardToFn800CD028 is called by game/ForwardVoidCallToThunk800CBD38.c's
  *    ForwardVoidCallToFn800CD028, itself "sandwiched between OpForwardActorInitValue36
- *    and OpForwardTwoValuesResult2 in retail's own layout" (that file's
+ *    and OpAttachType8ControllerActor in retail's own layout" (that file's
  *    own comment).
  *  - ForwardToThunk800CD3A8 is called by game/OpForwardActorInitValue36.c's
  *    OpForwardActorInitValue36, explicitly documented there as

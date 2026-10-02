@@ -157,7 +157,7 @@
 #include "game/AllocScaleRecord.h"
 #include "game/CreateFadeTask.h"
 #include "game/GetCoursePlanetIndex.h"
-#include "game/fn_800ABFE0.h"
+#include "game/SpawnSceneModel.h"
 #include "game/SpawnLevelPlayer.h"
 #include "game/LoadLevelTextureSets.h"
 #include "game/SpawnSparkleNode.h"
@@ -2714,7 +2714,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  * into `ctx+0x2D0..0x2E4`) and populates a per-scene entity list from
  * `g_resolvedCourseHandle`'s own `templates` array (bounded by its own
  * `courseCount` field)
- * via the shared `fn_800ABFE0`/`AllocRenderSlotFromKey` render-slot
+ * via the shared `SpawnSceneModel`/`AllocRenderSlotFromKey` render-slot
  * allocator - real field offsets confirmed via m2c + disasm cross-check,
  * but several sub-struct layouts (the entity-template record, the
  * per-entity spawn-parameter block) are NOT independently confirmed and
@@ -2735,7 +2735,7 @@ void InitLevelStateAttractMode(void) {
     /* Cache g_scene into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
      * function entry and reused across ResetScene/LoadStateScene/
-     * InitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
+     * InitObjectPoolNodes/SpawnSceneModel/the 2 ->0xC field reads below,
      * while the 2 ->0x44 field reads (StartActorEvent's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
      * literal g_scene reads at those 3 sites, same shape as the
@@ -2815,7 +2815,7 @@ void InitLevelStateAttractMode(void) {
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         u8 *tmpl = (u8 *) &g_resolvedCourseHandle.templates[i];
         u8 kind = tmpl[0];
-        void *obj = fn_800ABFE0(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
+        void *obj = SpawnSceneModel(scene, &g_courseEntityModels[kind - 1].msfPath, g_courseEntityModels[kind - 1].name);
 
         if (obj != NULL) {
             void *sub = *(void **) ((u8 *) obj + 0x74);

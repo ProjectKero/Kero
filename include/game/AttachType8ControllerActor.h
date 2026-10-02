@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *fn_8005517C(Actor *owner, s32 kind);
+Actor *AttachType8ControllerActor(Actor *owner, s32 kind);
 
 #endif

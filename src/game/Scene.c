@@ -4,7 +4,7 @@
 #include "game/ScanMaxActorHeight.h"
 #include <string.h>
 #include "game/CopySceneSlotView.h"
-#include "game/fn_800ABE98.h"
+#include "game/HandOverSceneView.h"
 #include "game/Actor.h"
 #include "game/StartSceneView.h"
 #include "game/ActorInitValueSecondHopTargets.h"
@@ -163,7 +163,7 @@ void CopySceneSlotView(void *pool, s32 destSlot, s32 srcSlot) {
  * a->0xc into r3 right before returning. Real struct/field names past
  * the confirmed Actor field unconfirmed - kept as raw offsets.
  */
-void *fn_800ABE98(void *a, s32 b, s32 c, s32 d) {
+void *HandOverSceneView(void *a, s32 b, s32 c, s32 d) {
     u8 *aB = (u8 *) a;
     u8 *cur = *(void **) (aB + 0xc);
     Actor *actor = (Actor *) b;
@@ -233,7 +233,7 @@ SceneView *ActivateSceneView(Scene *scene, s32 index) {
  * game/InitRenderSlotFromTemplate.c/SetTargetIdAndFlag.c. Own 1st argument is
  * dead (never read). Real struct/field names unconfirmed.
  */
-void *fn_800ABFE0(void *unused, char **msfPath, char *name) {
+void *SpawnSceneModel(void *unused, char **msfPath, char *name) {
     void *result = AllocRenderSlotFromKey(msfPath, name);
 
     if (result != NULL) {

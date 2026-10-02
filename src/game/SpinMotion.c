@@ -6,7 +6,7 @@
 #include "game/MtxRowConcat.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
-#include "game/fn_8005517C.h"
+#include "game/AttachType8ControllerActor.h"
 
 
 typedef struct Mtx44Block {
@@ -82,7 +82,7 @@ void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt) {
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts.
  */
-Actor *fn_8005517C(Actor *owner, s32 kind) {
+Actor *AttachType8ControllerActor(Actor *owner, s32 kind) {
     Actor *actor = AllocActor(8, (u32) owner, -1);
     u8 *extra = (u8 *) actor->extraData;
     u8 *owned;

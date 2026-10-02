@@ -61,7 +61,7 @@ void DrawQuadAtPoints(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s
  *
  * Draws an explicit screen-space box (x0, y0)-(x1, y1) using `uvRect`'s
  * texture coordinates only: a stack copy of `uvRect` gets its position
- * replaced by the 4 corner arguments. Its callers (game/fn_80065680.c)
+ * replaced by the 4 corner arguments. Its callers (game/DrawShopGlowPanelsAndReadouts.c)
  * pass 4 literal corners and `depth` 1.
  */
 void DrawQuadAtCorners(TexturedRect *uvRect, s16 depth, s32 x0, s32 y0, s32 x1, s32 y1) {

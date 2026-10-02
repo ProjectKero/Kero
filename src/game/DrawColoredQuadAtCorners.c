@@ -10,7 +10,7 @@
  * The colored counterpart of game/DrawQuadAtCorners.c's DrawQuadAtCorners:
  * draws an explicit screen-space box with `uvRect`'s texture coordinates
  * and a packed 0xRRGGBBAA `color`, read back byte by byte from its stack
- * slot. Its callers (game/fn_80065680.c) pass a color built from a
+ * slot. Its callers (game/DrawShopGlowPanelsAndReadouts.c) pass a color built from a
  * per-item highlight-glow byte, 4 literal corners and `depth` 1. The color
  * locals are declared alpha-first: declared red-first, MWCC hands out the
  * saved registers in the opposite order from retail.
