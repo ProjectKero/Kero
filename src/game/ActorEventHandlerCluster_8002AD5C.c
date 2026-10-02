@@ -5,9 +5,9 @@
 #include "game/SetConfigStateWord.h"
 #include "game/GetConfigStateWord0x4.h"
 #include "game/OpForwardActorInitValue10.h"
-#include "game/OpForwardActorInitValue11.h"
+#include "game/OpResetConfigStateByte.h"
 #include "game/OpForwardTwoValues19.h"
-#include "game/OpForwardTwoValues20.h"
+#include "game/OpSetConfigStateWord.h"
 #include "game/OpForwardValueToDestField0x10_7.h"
 #include "game/OpForwardValueToDestField0x10_8.h"
 
@@ -37,7 +37,7 @@ void OpForwardActorInitValue10(ActorEventRecord *unused, void *ctx) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues20(ActorEventRecord *dest, void *stackRaw) {
+void OpSetConfigStateWord(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetConfigStateWord(stack[-2], stack[-1]);
 }
@@ -70,7 +70,7 @@ void OpForwardValueToDestField0x10_8(ActorEventRecord *dest, void *stackRaw) {
  * ResetConfigStateByte instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
-void OpForwardActorInitValue11(ActorEventRecord *unused, void *ctx) {
+void OpResetConfigStateByte(ActorEventRecord *unused, void *ctx) {
     ResetConfigStateByte(*(s32 *) ((u8 *) ctx - 4));
 }
 

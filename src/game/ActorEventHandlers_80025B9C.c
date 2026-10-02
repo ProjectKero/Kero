@@ -75,7 +75,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/ForwardActorResultFromGameStateResults.h"
 #include "game/ShiftAndStoreHistoryByte.h"
-#include "game/OpForwardActorInitValue2.h"
+#include "game/OpShiftAndStoreHistoryByte.h"
 #include "game/OpForwardConditionalExtraDataField0x78.h"
 #include "game/OpSetActorResultFromGameStateThunk.h"
 #include "game/OpSetGlobalStateFlagByte.h"
@@ -94,9 +94,9 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/StateAssetTable.h"
 #include "game/RequestCourseSelectTransitionOut.h"
 #include "game/sweep_80043D68.h"
-#include "game/OpForwardActorInitValue3.h"
+#include "game/OpPlayWorldHubMovie.h"
 #include "game/OpIsSelectScreenPhase9.h"
-#include "game/OpForwardTwoValues23.h"
+#include "game/OpRequestCourseSelectTransitionOut.h"
 #include "game/OpSetLevelDataField0x85F8.h"
 #include "game/OpSetSlotByteField0x70.h"
 #include "game/ComboScoreTable.h"
@@ -140,12 +140,12 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpForwardFloatDiv.h"
 #include "game/OpForwardFloatMul.h"
 #include "game/OpForwardFloatSub.h"
-#include "game/OpForwardGlobalTwoValues1.h"
+#include "game/OpCopySceneSlotView.h"
 #include "game/OpForwardIntAdd.h"
 #include "game/OpForwardIntDiv.h"
 #include "game/OpForwardIntMul.h"
 #include "game/OpForwardIntSub.h"
-#include "game/OpForwardPtrThreeFloats1.h"
+#include "game/OpSetVecXYZ.h"
 #include "game/OpSetGameContextByte0x2F0.h"
 #include "game/OpGetSceneLight.h"
 #include "game/OpSetVec3FieldViaIndirectPtr0x10.h"
@@ -211,7 +211,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpSetCollisionTreeFlags.h"
 #include "game/OpForwardExtraDataField0x8.h"
 #include "game/OpForwardPoolFieldToReleaseNode.h"
-#include "game/OpForwardTwoValues3.h"
+#include "game/OpInitCtxSubtypeAndAllocExtraData.h"
 #include "game/OpGetActorExtraDataField.h"
 #include "game/OpGetActorExtraDataField2.h"
 #include "game/OpSetActorExtraDataIntFieldWithSignFlag0xC0.h"
@@ -233,7 +233,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpClearBitFlagOnIndirectPtr1.h"
 #include "game/OpCopyIndirectFieldOrZero1.h"
 #include "game/OpForwardClearActorFlag0xC0Field0x16.h"
-#include "game/OpForwardOwnerFieldConditionalCall1.h"
+#include "game/OpNewWidgetTextLine.h"
 #include "game/OpForwardSetActorFlag0x40Field0x16.h"
 #include "game/OpForwardThreeValuesWithSelf.h"
 #include "game/OpSetBitFlagOnIndirectPtr1.h"
@@ -249,7 +249,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpForwardAmbientSoundChannelIfEnabled.h"
 #include "game/OpForwardCounterByte0x141.h"
 #include "game/OpForwardEndingStateByte.h"
-#include "game/OpForwardZeroTwoValues1.h"
+#include "game/OpSetAmbientSoundChannelVolume.h"
 #include "game/OpIncrementCounterByte0x141.h"
 #include "game/OpResetCounterByte0x141.h"
 #include "game/OpSetActorFlagsAndField0x18.h"
@@ -1684,7 +1684,7 @@ void OpSetGlobalStateFlagByte(ActorEventRecord *unused, void *endRaw) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue2(ActorEventRecord *unused, void *ctx) {
+void OpShiftAndStoreHistoryByte(ActorEventRecord *unused, void *ctx) {
     ShiftAndStoreHistoryByte(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -1972,7 +1972,7 @@ void OpIsSelectScreenPhase9(ActorEventRecord *dest, void *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue3(ActorEventRecord *unused, void *ctx) {
+void OpPlayWorldHubMovie(ActorEventRecord *unused, void *ctx) {
     PlayWorldHubMovie(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -2012,7 +2012,7 @@ void OpRequestGameStateTransition(ActorEventRecord *record, void *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues23(ActorEventRecord *dest, void *stackRaw) {
+void OpRequestCourseSelectTransitionOut(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     RequestCourseSelectTransitionOut(stack[-2], stack[-1]);
 }
@@ -2050,7 +2050,7 @@ void OpAdvanceStateByteAndStorePayload0x150(ActorEventRecord *record, void *stac
  * of `stack[-3]` directly: if non-NULL, forwards it plus
  * `stack[-2]`/`stack[-1]` to SetAnimChannelNodeFlag.
  */
-void OpForwardTableIndexedPointerAndTwoValues1(ActorEventRecord *record, void *stack) {
+void OpSetAnimChannelNodeFlag(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     void **arr = (void **) g_selectScreenState.courseSelect;
     void *a = arr[listI[-3] + 7];
@@ -3014,7 +3014,7 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
  * remains (retail computes a dead intermediate pointer to the array's
  * own +0xC offset that we couldn't reproduce the exact effect of).
  */
-void OpForwardActorSixFloatArray1(ActorEventRecord *record, void *stack) {
+void OpInitActorVec6AndAngleFields(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     f32 vec[6];
     Scene *mgr;
@@ -3064,7 +3064,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
  * plus 2 argSlots values to a 3-arg target, no result stored. Target not
  * independently landed.
  */
-void OpForwardGlobalTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+void OpCopySceneSlotView(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     CopySceneSlotView(g_scene, stack[-2], stack[-1]);
 }
@@ -3190,7 +3190,7 @@ void OpForwardActorPair(ActorEventRecord *record, void *stack) {
  * `&g_unitAxes[1]` to SetSceneCameraLookAt (same 4-pointer helper as
  * game/OpSpawnActorFromDirectionVector.c's tail call, not independently landed).
  */
-void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
+void OpSetSceneCameraLookAt(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     Vec target;
     SceneView *view = g_scene->activeView;
@@ -3210,7 +3210,7 @@ void OpForwardActorPairWithBuiltVec3(ActorEventRecord *record, void *stack) {
  * values (all float) to a 4-arg target, no result stored. Target not
  * independently landed.
  */
-void OpForwardPtrThreeFloats1(ActorEventRecord *dest, void *stackRaw) {
+void OpSetVecXYZ(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetVecXYZ((f32 *) g_scene->activeView, *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -4814,7 +4814,7 @@ void OpForwardExtraDataField0x8(ActorEventRecord *dest, void *stackRaw) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues3(ActorEventRecord *dest, void *stackRaw) {
+void OpInitCtxSubtypeAndAllocExtraData(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitCtxSubtypeAndAllocExtraData((void *) stack[-2], stack[-1]);
 }
@@ -5393,7 +5393,7 @@ void OpForwardSetActorFlag0x40Field0x16(ActorEventRecord *dest, void *stack) {
  * (game/WidgetRecords.c) with it. Same owner struct as
  * ActorEventRecord.h's documented +0x4D4 field, a different offset on it.
  */
-void OpForwardOwnerFieldConditionalCall1(ActorEventRecord *dest, void *stackRaw) {
+void OpNewWidgetTextLine(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *field = *(void **) ((u8 *) dest->ownerPtr + 0x4D8);
     if (field != NULL) {
@@ -5637,7 +5637,7 @@ void OpCheckSoundEngineKeyCache(ActorEventRecord *dest, void *stackRaw) {
  * Fades the ambient channel: SetAmbientSoundChannelVolume(0, volume,
  * fadeMs) with the top two stack values.
  */
-void OpForwardZeroTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+void OpSetAmbientSoundChannelVolume(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetAmbientSoundChannelVolume(0, stack[-2], stack[-1]);
 }

@@ -9,7 +9,7 @@
  * 8-bit field (`*(s8 *)(extraData+0x25) = value`), which truncates
  * identically via `stb` no matter how wide the incoming parameter is
  * declared - so widening it lets the sole real caller (game/
- * ActorEventHandlerCluster_8002E2AC.c's OpForwardTwoValues25, which
+ * ActorEventHandlerCluster_8002E2AC.c's OpSetActorExtraDataByteField0x25, which
  * forwards a raw un-narrowed argSlot word) use this header directly.
  * Verified 100% fuzzy-matched on both this function and its caller
  * after this change. */

@@ -9,7 +9,7 @@
  * Stores a s32 into the actor's own extra-data buffer at +0x28 - the
  * setter counterpart to the already-landed getter
  * GetActorExtraDataIntField0x28 (game/GetActorExtraDataIntField0x28.c).
- * Confirmed caller is OpForwardTwoValues26 (game/ForwardTwoValues26.c),
+ * Confirmed caller is OpSetActorExtraDataIntField0x28 (game/ForwardTwoValues26.c),
  * reached only through g_actorEventOpcodeTable.
  */
 void SetActorExtraDataIntField0x28(Actor *actor, s32 value) {

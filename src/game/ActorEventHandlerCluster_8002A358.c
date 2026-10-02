@@ -12,7 +12,7 @@
 #include "game/OpForwardActorInitValue5.h"
 #include "game/OpForwardStartNewGameSetup.h"
 #include "game/OpForwardStartNewGameSetupWithSeed.h"
-#include "game/OpForwardTwoValues34.h"
+#include "game/OpInitTargetLockState.h"
 #include "game/OpForwardUnlockByte0x156.h"
 #include "game/OpForwardValueToDestField0x10_20.h"
 #include "game/OpForwardValueToDestField0x10_21.h"
@@ -361,7 +361,7 @@ void OpForwardStartNewGameSetupWithSeed(ActorEventRecord *dest, void *stack) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues34(ActorEventRecord *dest, void *stackRaw) {
+void OpInitTargetLockState(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitTargetLockState((void *) stack[-2], (void *) stack[-1]);
 }

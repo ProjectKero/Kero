@@ -116,7 +116,7 @@ extern const f32 kMeshParticleJitterRangeScale;  /* 0.0000061035157f - +-10% of 
  * simple as the 4 named constants above. A register-tiebreak permuter
  * run was started against this landing; not yet exhaustively chased.
  * Called (as `SpawnMeshParticleBurstActor`) from
- * game/ActorEventHandlerCluster_8002BCB4.c's OpForwardSpawnParams4,
+ * game/ActorEventHandlerCluster_8002BCB4.c's OpSpawnMeshParticleBurstActor,
  * which is how the real (s32, f32, f32, f32, f32) signature was
  * confirmed before this function itself was decompiled.
  *

@@ -17,7 +17,7 @@ extern const f32 kGapEpsilon;
  * `x`. Computes +0x30 as `y`, unless `y - x` is below a threshold
  * (kGapEpsilon), in which case +0x30 becomes `kMinGapValue + x` instead - a
  * minimum-gap clamp between the two float values. Real struct/field names
- * unconfirmed; sole confirmed caller OpForwardThreeValuesTwoFloats1
+ * unconfirmed; sole confirmed caller OpSetSubFieldsAndClampGap
  * (game/ActorEventHandlerCluster_8002DC24.c).
  *
  * The `if ((!x) && (!x) && (!x)) { }` guard below (with no body and no side
@@ -53,7 +53,7 @@ void SetSubFieldsAndClampGap(void *a, s32 c, s32 d, f32 x, f32 y) {
  * @note Match: 100% (fuzzy)
  *
  * Stores a vector into g_timedEventLogSet.vec. Only known caller
- * (OpForwardThreeFloats1) reads its 3 floats from 0xC bytes before another
+ * (OpSetVec3State0xCC) reads its 3 floats from 0xC bytes before another
  * pointer, consistent with caching the tail Vec3 of some other struct.
  */
 void SetVec3State0xCC(f32 x, f32 y, f32 z) {

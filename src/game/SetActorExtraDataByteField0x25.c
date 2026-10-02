@@ -8,7 +8,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Stores a byte into the actor's own extra-data buffer at +0x25.
- * Confirmed caller is OpForwardTwoValues25 (game/ForwardTwoValues25.c),
+ * Confirmed caller is OpSetActorExtraDataByteField0x25 (game/ForwardTwoValues25.c),
  * reached only through g_actorEventOpcodeTable.
  */
 void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {

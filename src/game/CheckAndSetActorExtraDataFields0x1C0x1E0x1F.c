@@ -24,7 +24,7 @@ BOOL IsActorCounterByte0x1EZero(Actor *actor) {
  *
  * Stores a s16 into the actor's own extra-data buffer at +0x1C. Reached
  * only through g_actorEventOpcodeTable via
- * game/ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues31.
+ * game/ActorEventHandlerCluster_8002DC24.c's OpSetActorExtraDataShortField0x1C.
  */
 void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
     void *extraData = actor->extraData;
@@ -36,7 +36,7 @@ void SetActorExtraDataShortField0x1C(Actor *actor, s32 value) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpForwardIntEvent3. If a
+ * Reached through game/ActorEventHandlerCluster_8002DC24.c's OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete. If a
  * 2-bit sub-field of the actor's own extra-data +0x1F byte (the same
  * byte game/ActorEventHandlerCluster_8002DC24.c's own OpForwardSetExtraDataFlagBits0x1F
  * documents as a `field:7,bit0:1` bitfield - `(byte>>1)&0x30` reads 2

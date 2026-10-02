@@ -7,7 +7,7 @@
 #include "game/ResetConfigStateByte2.h"
 #include "game/fn_8006E288.h"
 #include "game/Nop_80069BDC.h"
-#include "game/OpForwardActorInitValue8.h"
+#include "game/OpResetConfigStateByte2.h"
 #include "game/OpForwardActorInitValue9.h"
 #include "game/OpForwardTwoValues22.h"
 #include "game/OpForwardValueToDestField0x10_9.h"
@@ -41,7 +41,7 @@ void OpForwardValueToDestField0x10_9(ActorEventRecord *dest, void *stackRaw) {
  * ResetConfigStateByte2 instead - which takes no real argument,
  * so this just discards its own forwarded value.
  */
-void OpForwardActorInitValue8(ActorEventRecord *unused, void *ctx) {
+void OpResetConfigStateByte2(ActorEventRecord *unused, void *ctx) {
     ResetConfigStateByte2(*(s32 *) ((u8 *) ctx - 4));
 }
 

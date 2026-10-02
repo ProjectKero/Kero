@@ -46,8 +46,8 @@
 #include "game/OpInitUvRotateMotion.h"
 #include "game/OpForwardIntFloatPair1.h"
 #include "game/OpForwardResolvedOffsetToHelper0x10.h"
-#include "game/OpForwardTableIndexedPointerAndTwoValues1.h"
-#include "game/OpForwardTableLookupWithResult1.h"
+#include "game/OpSetAnimChannelNodeFlag.h"
+#include "game/OpInitActorExtraDataDefaults.h"
 #include "game/OpForwardThreeValuesAndResolvedOffset1.h"
 #include "game/OpForwardTwoValuesOffsetAndVec3WithResult1.h"
 #include "game/OpGetGrowStateProgressComplete.h"
@@ -91,17 +91,17 @@
 #include "game/OpForwardActorExtraDataFloatField0x78.h"
 #include "game/OpForwardActorField0x17AndExtraDataShortField0x56.h"
 #include "game/OpForwardActorPair.h"
-#include "game/OpForwardActorPairWithBuiltVec3.h"
-#include "game/OpForwardActorSixFloatArray1.h"
+#include "game/OpSetSceneCameraLookAt.h"
+#include "game/OpInitActorVec6AndAngleFields.h"
 #include "game/OpForwardActorTwoScaledFloatsOneFloat1.h"
 #include "game/OpForwardActorVecAndFloatToField0x300Group.h"
-#include "game/OpForwardFiveFloatsWithScaledPair1.h"
+#include "game/OpSetFiveFloatGlobalFields.h"
 #include "game/OpForwardFiveLookupsTwoFloats1.h"
 #include "game/OpForwardFlagsToChain.h"
 #include "game/OpForwardFourIntsAndSevenShortFields1.h"
 #include "game/OpForwardFourLookupsWithResult1.h"
 #include "game/OpForwardFourValues3.h"
-#include "game/OpForwardIntShortFieldFloatAndInt1.h"
+#include "game/OpAppendActorHistoryEntry.h"
 #include "game/OpForwardIntVec3Float1.h"
 #include "game/OpForwardIntVec3Float2.h"
 #include "game/OpForwardIntVec3Float3.h"
@@ -111,14 +111,14 @@
 #include "game/OpForwardOneLookupWithResult1.h"
 #include "game/OpStartSceneLightFade.h"
 #include "game/OpForwardPtrFloat1.h"
-#include "game/OpForwardRenderSlotAndTwoFloats1.h"
+#include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpForwardRenderSlotAndTwoValues1.h"
-#include "game/OpForwardSeventeenTableLookups1.h"
+#include "game/OpInitOrbitRing.h"
 #include "game/OpForwardSixLookups1.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative1.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative2.h"
 #include "game/OpForwardThreeValues.h"
-#include "game/OpForwardThreeValuesTwoFloats1.h"
+#include "game/OpSetSubFieldsAndClampGap.h"
 #include "game/OpForwardTwoLookupsScaledFloat1.h"
 #include "game/OpForwardTwoLookupsScaledFloat2.h"
 #include "game/OpForwardTwoLookupsScaledFloatWithResult1.h"
@@ -126,7 +126,7 @@
 #include "game/OpForwardTwoLookupsWithResult1.h"
 #include "game/OpForwardTwoLookupsWithResult2.h"
 #include "game/OpForwardTwoValuesAndThreeFloats1.h"
-#include "game/OpForwardTwoValuesFiveFloatsAndValue1.h"
+#include "game/OpStartSceneViewDuel.h"
 #include "game/OpForwardTwoValuesSwitch1.h"
 #include "game/OpForwardTwoVec3sAndTwoValues1.h"
 #include "game/OpForwardValueAndFloat1.h"
@@ -136,7 +136,7 @@
 #include "game/OpForwardVec3.h"
 #include "game/OpForwardVec3AndFourFloats1.h"
 #include "game/OpForwardVec3AndOneFloat1.h"
-#include "game/OpForwardVec3AndOneValue1.h"
+#include "game/OpAppendPositionHistory.h"
 #include "game/OpForwardVec3AndTwoValues1.h"
 #include "game/OpForwardVec3FromLevelData.h"
 #include "game/OpGetSceneElementField0x70Component.h"
@@ -201,7 +201,7 @@
 #include "game/OpForwardTableLookupScaledFloat6.h"
 #include "game/OpForwardTableLookupScaledFloat7.h"
 #include "game/OpForwardTableLookupScaledFloat8.h"
-#include "game/OpForwardTableLookupScaledFloat9.h"
+#include "game/OpAppendMotionTrailActor.h"
 #include "game/OpSetChannelBitField0x18.h"
 #include "game/SetSlotScaleFromIndex.h"
 #include "game/Nop_8002B98C.h"
@@ -229,41 +229,41 @@
 #include "game/OpForwardActorField0x1ABits.h"
 #include "game/OpForwardActorInitValue.h"
 #include "game/OpForwardActorInitValue10.h"
-#include "game/OpForwardActorInitValue11.h"
-#include "game/OpForwardActorInitValue12.h"
-#include "game/OpForwardActorInitValue13.h"
-#include "game/OpForwardActorInitValue14.h"
-#include "game/OpForwardActorInitValue15.h"
-#include "game/OpForwardActorInitValue16.h"
-#include "game/OpForwardActorInitValue17.h"
-#include "game/OpForwardActorInitValue18.h"
-#include "game/OpForwardActorInitValue19.h"
-#include "game/OpForwardActorInitValue2.h"
-#include "game/OpForwardActorInitValue20.h"
-#include "game/OpForwardActorInitValue21.h"
-#include "game/OpForwardActorInitValue22.h"
-#include "game/OpForwardActorInitValue23.h"
-#include "game/OpForwardActorInitValue24.h"
+#include "game/OpResetConfigStateByte.h"
+#include "game/OpPlayUISound.h"
+#include "game/OpDecrementActorCounterByte0x1E_2.h"
+#include "game/OpIncrementActorCounterByte0x1E_2.h"
+#include "game/OpDecrementActorCounterByte0x1D_3.h"
+#include "game/OpIncrementActorCounterByte0x1D_3.h"
+#include "game/OpDecrementActorCounterByte0x1D_4.h"
+#include "game/OpIncrementActorCounterByte0x1D_4.h"
+#include "game/OpDecrementActorCounterByte0x1E_1.h"
+#include "game/OpShiftAndStoreHistoryByte.h"
+#include "game/OpIncrementActorCounterByte0x1E_1.h"
+#include "game/OpDecrementActorCounterByte0x1D_2.h"
+#include "game/OpIncrementActorCounterByte0x1D_2.h"
+#include "game/OpDecrementActorCounterByte0x1D_5.h"
+#include "game/OpIncrementActorCounterByte0x1D_5.h"
 #include "game/OpForwardActorInitValue25.h"
 #include "game/OpForwardActorInitValue26.h"
-#include "game/OpForwardActorInitValue27.h"
-#include "game/OpForwardActorInitValue28.h"
-#include "game/OpForwardActorInitValue29.h"
-#include "game/OpForwardActorInitValue3.h"
-#include "game/OpForwardActorInitValue30.h"
+#include "game/OpDecrementActorCounterByte0x1D_1.h"
+#include "game/OpIncrementActorCounterByte0x1D_1.h"
+#include "game/OpDecrementActorCounterByte0x32.h"
+#include "game/OpPlayWorldHubMovie.h"
+#include "game/OpIncrementActorCounterByte0x32.h"
 #include "game/OpForwardActorInitValue31.h"
-#include "game/OpForwardActorInitValue32.h"
-#include "game/OpForwardActorInitValue33.h"
-#include "game/OpForwardActorInitValue34.h"
+#include "game/OpStartTurningActor.h"
+#include "game/OpResetTurningActor.h"
+#include "game/OpInitTurningActor.h"
 #include "game/OpForwardActorInitValue35.h"
 #include "game/OpForwardActorInitValue36.h"
-#include "game/OpForwardActorInitValue37.h"
-#include "game/OpForwardActorInitValue38.h"
+#include "game/OpReleasePoolNodeFromScene.h"
+#include "game/OpReleaseActorPoolNode.h"
 #include "game/OpForwardActorInitValue4.h"
 #include "game/OpForwardActorInitValue5.h"
-#include "game/OpForwardActorInitValue6.h"
+#include "game/OpSetActorExtraDataByteFlag0x10.h"
 #include "game/OpForwardActorInitValue7.h"
-#include "game/OpForwardActorInitValue8.h"
+#include "game/OpResetConfigStateByte2.h"
 #include "game/OpForwardActorInitValue9.h"
 #include "game/OpForwardActorInitValueWithResolvedOffset.h"
 #include "game/OpForwardActorInitValueWithResolvedOffsetAlt.h"
@@ -294,10 +294,10 @@
 #include "game/OpForwardExtraDataStateByte0x7A.h"
 #include "game/OpForwardFloatAdd.h"
 #include "game/OpForwardFloatDiv.h"
-#include "game/OpForwardFloatEvent1.h"
-#include "game/OpForwardFloatEvent2.h"
+#include "game/OpSetSharedFloatField0x8.h"
+#include "game/OpSetSharedFloatField0x4.h"
 #include "game/OpForwardFloatMul.h"
-#include "game/OpForwardFloatResult1.h"
+#include "game/OpGetActorExtraDataFloatField0x2C.h"
 #include "game/OpForwardFloatSub.h"
 #include "game/OpForwardFloatToIntCast.h"
 #include "game/OpForwardFloatTwoValues1.h"
@@ -305,27 +305,27 @@
 #include "game/OpForwardFourValues1.h"
 #include "game/OpForwardFourValues2.h"
 #include "game/OpForwardGlobalThreeValues1.h"
-#include "game/OpForwardGlobalThreeValues2.h"
-#include "game/OpForwardGlobalTwoValues1.h"
+#include "game/OpStartSceneView.h"
+#include "game/OpCopySceneSlotView.h"
 #include "game/OpForwardIndexToHelper.h"
 #include "game/OpForwardIntAdd.h"
 #include "game/OpForwardIntDiv.h"
-#include "game/OpForwardIntEvent1.h"
+#include "game/OpSetSharedBlobFieldTriple.h"
 #include "game/OpForwardIntEvent2.h"
-#include "game/OpForwardIntEvent3.h"
+#include "game/OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete.h"
 #include "game/OpForwardIntEvent4.h"
-#include "game/OpForwardIntEvent5.h"
+#include "game/OpPlaceActorsAtRandomCandidates.h"
 #include "game/OpForwardIntEvent6.h"
-#include "game/OpForwardIntFloatWithZeros1.h"
-#include "game/OpForwardIntIntFloatInt1.h"
+#include "game/OpInitActorSubStateType3.h"
+#include "game/OpStoreIndexedRingEntryAndField.h"
 #include "game/OpForwardIntMul.h"
 #include "game/OpForwardIntSub.h"
-#include "game/OpForwardIntThreeFloats1.h"
-#include "game/OpForwardIntThreeFloats2.h"
-#include "game/OpForwardIntThreeFloats3.h"
-#include "game/OpForwardIntThreeFloats4.h"
+#include "game/OpSetActorSubStateAnglesAt0x6C.h"
+#include "game/OpSetActorSubStateAnglesAt0x44.h"
+#include "game/OpSetActorSubStateAnglesAt0x80.h"
+#include "game/OpSetActorSubStateAnglesAt0x58.h"
 #include "game/OpForwardIntTwoFloats1.h"
-#include "game/OpForwardIntTwoFloats2.h"
+#include "game/OpSetProjectileVelocity.h"
 #include "game/OpScatterTreeTextureOffsets.h"
 #include "game/OpForwardIntTwoFloats4.h"
 #include "game/OpForwardLevelDataParams1.h"
@@ -335,9 +335,9 @@
 #include "game/OpForwardLevelTransitionFlagBits0x96.h"
 #include "game/OpGetSelectScreenPhase.h"
 #include "game/OpIsSelectScreenPhase9.h"
-#include "game/OpForwardOneValue1.h"
-#include "game/OpForwardOneValue2.h"
-#include "game/OpForwardOwnerFieldConditionalCall1.h"
+#include "game/OpCheckAndMarkSlotFlag.h"
+#include "game/OpSetLevelSlotStateByteAndFlag.h"
+#include "game/OpNewWidgetTextLine.h"
 #include "game/OpForwardParams3_1.h"
 #include "game/OpForwardParams3_2.h"
 #include "game/OpForwardParams3_3.h"
@@ -347,34 +347,34 @@
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpForwardPoolFieldToReleaseNode.h"
 #include "game/OpForwardPoolFieldToReleaseNodeChain.h"
-#include "game/OpForwardPtrIntFloat1.h"
-#include "game/OpForwardPtrThreeFloats1.h"
+#include "game/OpSpawnMarkerDecalSlot.h"
+#include "game/OpSetVecXYZ.h"
 #include "game/OpSetSceneLightEnabled.h"
 #include "game/OpForwardRenderSlotMotionFromSlot.h"
 #include "game/OpForwardResolvedOffsetCall1.h"
-#include "game/OpForwardResolvedOffsetCall2.h"
+#include "game/OpInitActorCode6.h"
 #include "game/OpForwardResolvedOffsetCall3.h"
 #include "game/OpForwardResolvedOffsetCall4.h"
-#include "game/OpForwardResolvedOffsetCall5.h"
-#include "game/OpForwardScaledAngleParams1.h"
+#include "game/OpSpawnActorCode0FWithTextures.h"
+#include "game/OpSetActorExtraDataFloatFields0x3CAnd0x40.h"
 #include "game/OpForwardSetActorFlag0x40Field0x16.h"
 #include "game/OpForwardSetExtraDataFlagBits0x1F.h"
 #include "game/OpForwardSlotGroundPosition.h"
-#include "game/OpForwardSoundParams1.h"
+#include "game/OpSpawnSfxEmitterActor.h"
 #include "game/OpForwardSoundParams2.h"
 #include "game/OpForwardSoundParams3.h"
 #include "game/OpForwardSoundParams4.h"
 #include "game/OpForwardSoundParams5.h"
 #include "game/OpForwardSoundParams6.h"
-#include "game/OpForwardSoundParams7.h"
+#include "game/OpForwardSwappedToInvokeSoundFnWithCriticalSection.h"
 #include "game/OpGetSceneLight.h"
 #include "game/OpForwardSpawnEffectParams.h"
 #include "game/OpForwardSpawnEffectParams2.h"
 #include "game/OpForwardSpawnParams.h"
 #include "game/OpForwardSpawnParams1.h"
-#include "game/OpForwardSpawnParams2.h"
+#include "game/OpSpawnActorCode0F.h"
 #include "game/OpForwardSpawnParams3.h"
-#include "game/OpForwardSpawnParams4.h"
+#include "game/OpSpawnMeshParticleBurstActor.h"
 #include "game/OpForwardSpawnParams5.h"
 #include "game/OpForwardSpawnParams6.h"
 #include "game/OpForwardSpawnParams7.h"
@@ -385,46 +385,46 @@
 #include "game/OpForwardTableLookupByCode.h"
 #include "game/OpForwardTableLookupScaledFloat1.h"
 #include "game/OpForwardTableLookupThreeVectors.h"
-#include "game/OpForwardThreeFloats1.h"
+#include "game/OpSetVec3State0xCC.h"
 #include "game/OpForwardThreeValues1.h"
 #include "game/OpAddWeightedRollOutcome.h"
-#include "game/OpForwardThreeValuesOneFloat1.h"
+#include "game/OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
 #include "game/OpForwardThreeValuesResult1.h"
 #include "game/OpForwardThreeValuesWithSelf.h"
-#include "game/OpForwardTwoValues1.h"
+#include "game/OpAppendToFieldArray.h"
 #include "game/OpSetSfxPitchBend.h"
 #include "game/OpSetSfxModulation.h"
 #include "game/OpSetSfxReverb.h"
 #include "game/OpSetSfxChorus.h"
-#include "game/OpForwardTwoValues14.h"
+#include "game/OpSetActorExtraDataIntField0x74.h"
 #include "game/OpForwardTwoValues15.h"
-#include "game/OpForwardTwoValues16.h"
-#include "game/OpForwardTwoValues17.h"
+#include "game/OpSetPositionVelocityRotateCallbackField.h"
+#include "game/OpLinkAlphaFollower.h"
 #include "game/OpForwardTwoValues18.h"
 #include "game/OpForwardTwoValues19.h"
-#include "game/OpForwardTwoValues2.h"
-#include "game/OpForwardTwoValues20.h"
-#include "game/OpForwardTwoValues21.h"
+#include "game/OpSetActorExtraDataShortField0x28.h"
+#include "game/OpSetConfigStateWord.h"
+#include "game/OpSetGadgetPointTier.h"
 #include "game/OpForwardTwoValues22.h"
-#include "game/OpForwardTwoValues23.h"
-#include "game/OpForwardTwoValues24.h"
-#include "game/OpForwardTwoValues25.h"
-#include "game/OpForwardTwoValues26.h"
-#include "game/OpForwardTwoValues27.h"
-#include "game/OpForwardTwoValues28.h"
-#include "game/OpForwardTwoValues29.h"
-#include "game/OpForwardTwoValues3.h"
-#include "game/OpForwardTwoValues30.h"
-#include "game/OpForwardTwoValues31.h"
+#include "game/OpRequestCourseSelectTransitionOut.h"
+#include "game/OpLookupAndStoreFieldPair.h"
+#include "game/OpSetActorExtraDataByteField0x25.h"
+#include "game/OpSetActorExtraDataIntField0x28.h"
+#include "game/OpAppendS32RingBufferEntry.h"
+#include "game/OpAppendActorExtraDataIntArray0x22C.h"
+#include "game/OpLoadPickedActors.h"
+#include "game/OpInitCtxSubtypeAndAllocExtraData.h"
+#include "game/OpSetActorExtraDataByteField0x23AndSubState.h"
+#include "game/OpSetActorExtraDataShortField0x1C.h"
 #include "game/OpForwardTwoValues32.h"
-#include "game/OpForwardTwoValues33.h"
-#include "game/OpForwardTwoValues34.h"
+#include "game/OpSetActorExtraDataByteField0x27.h"
+#include "game/OpInitTargetLockState.h"
 #include "game/OpForwardTwoValues35.h"
 #include "game/OpForwardTwoValues36.h"
 #include "game/OpForwardTwoValues37.h"
-#include "game/OpForwardTwoValues4.h"
+#include "game/OpSetAndAppendActorExtraDataByte0x25And0x28.h"
 #include "game/OpForwardTwoValues5.h"
-#include "game/OpForwardTwoValues6.h"
+#include "game/OpPlaySfxPanned.h"
 #include "game/OpSetSfxVolume.h"
 #include "game/OpSetSfxPanning.h"
 #include "game/OpSetSfxSurroundPanning.h"
@@ -453,7 +453,7 @@
 #include "game/OpForwardValueToDestField0x10_7.h"
 #include "game/OpForwardValueToDestField0x10_8.h"
 #include "game/OpForwardValueToDestField0x10_9.h"
-#include "game/OpForwardZeroTwoValues1.h"
+#include "game/OpSetAmbientSoundChannelVolume.h"
 #include "game/OpGetActorExtraDataField.h"
 #include "game/OpGetActorExtraDataField2.h"
 #include "game/OpGetIndirectU16ArrayField0x46.h"
@@ -553,7 +553,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorFlagsAndField0x18, /* 0x107 */
     OpSetScreenFadeOverlayColors, /* 0x108 */
     ForwardOwnerPtrToFn80134AE8, /* 0x109 */
-    OpForwardOwnerFieldConditionalCall1, /* 0x10A */
+    OpNewWidgetTextLine, /* 0x10A */
     OpForwardSetActorFlag0x40Field0x16, /* 0x10B */
     OpForwardClearActorFlag0xC0Field0x16, /* 0x10C */
     OpGetMappedPressedButtonValue, /* 0x10D */
@@ -617,8 +617,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardFloatToIntCast, /* 0x147 */
     OpAllocRenderSlotEntry, /* 0x148 */
     OpForwardRenderSlotAndTwoValues1, /* 0x149 */
-    OpForwardTwoValues1, /* 0x14A */
-    OpForwardRenderSlotAndTwoFloats1, /* 0x14B */
+    OpAppendToFieldArray, /* 0x14A */
+    OpInitActorCollisionShapeAndLevelExitCallback, /* 0x14B */
     OpForwardRenderSlotMotionFromSlot, /* 0x14C */
     OpForwardLookupPairResultToActorExtraDataVec3Field0x54, /* 0x14D */
     OpForwardTwoValuesOffsetAndVec3WithResult1, /* 0x14E */
@@ -642,69 +642,69 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetChannelFloatField0x58, /* 0x160 */
     OpSetActorFieldsIfType2, /* 0x161 */
     OpForwardValueToDestField0x10_1, /* 0x162 */
-    OpForwardActorInitValue38, /* 0x163 */
-    OpForwardIntShortFieldFloatAndInt1, /* 0x164 */
-    OpForwardTwoValues2, /* 0x165 */
+    OpReleaseActorPoolNode, /* 0x163 */
+    OpAppendActorHistoryEntry, /* 0x164 */
+    OpSetActorExtraDataShortField0x28, /* 0x165 */
     OpForwardValueToDestField0x10_2, /* 0x166 */
-    OpForwardActorInitValue37, /* 0x167 */
+    OpReleasePoolNodeFromScene, /* 0x167 */
     OpSetChannelShortField0xC, /* 0x168 */
     OpForwardFourIntsAndSevenShortFields1, /* 0x169 */
     OpForwardResolvedOffsetCall1, /* 0x16A */
-    OpForwardResolvedOffsetCall2, /* 0x16B */
+    OpInitActorCode6, /* 0x16B */
     OpForwardSpawnParamsWithChannels, /* 0x16C */
     OpForwardActorInitValue26, /* 0x16D */
     OpForwardActorInitValue25, /* 0x16E */
     OpForwardThreeValuesResult1, /* 0x16F */
     Nop_8002B994, /* 0x170 */
     OpForwardSpawnParams1, /* 0x171 */
-    OpForwardSpawnParams2, /* 0x172 */
+    OpSpawnActorCode0F, /* 0x172 */
     OpForwardTwoLookupsWithResult1, /* 0x173 */
     OpForwardIntVec3Float4, /* 0x174 */
     Nop_8002B990, /* 0x175 */
     Nop_8002B98C, /* 0x176 */
     OpForwardSpawnParams3, /* 0x177 */
-    OpForwardSpawnParams4, /* 0x178 */
-    OpForwardTwoValues3, /* 0x179 */
+    OpSpawnMeshParticleBurstActor, /* 0x178 */
+    OpInitCtxSubtypeAndAllocExtraData, /* 0x179 */
     OpCopyActorSubStateField0x14, /* 0x17A */
     OpForwardActorExtraDataAngle0x14FromDegrees, /* 0x17B */
-    OpForwardActorInitValue18, /* 0x17C */
-    OpForwardActorInitValue17, /* 0x17D */
-    OpForwardActorInitValue16, /* 0x17E */
-    OpForwardActorInitValue15, /* 0x17F */
+    OpIncrementActorCounterByte0x1D_4, /* 0x17C */
+    OpDecrementActorCounterByte0x1D_4, /* 0x17D */
+    OpIncrementActorCounterByte0x1D_3, /* 0x17E */
+    OpDecrementActorCounterByte0x1D_3, /* 0x17F */
     OpCopyArgsAndInvokeHandler, /* 0x180 */
     OpConfigurePadRepeatOrClear, /* 0x181 */
     OpBuildCenteredResolvedArrayDisplayObject, /* 0x182 */
-    OpForwardActorInitValue30, /* 0x183 */
-    OpForwardActorInitValue29, /* 0x184 */
+    OpIncrementActorCounterByte0x32, /* 0x183 */
+    OpDecrementActorCounterByte0x32, /* 0x184 */
     OpForwardExtraDataField0x8, /* 0x185 */
     OpForwardExtraDataField0x4WithFallback, /* 0x186 */
-    OpForwardTableIndexedPointerAndTwoValues1, /* 0x187 */
+    OpSetAnimChannelNodeFlag, /* 0x187 */
     OpRequestGameStateTransition, /* 0x188 */
-    OpForwardActorInitValue20, /* 0x189 */
-    OpForwardActorInitValue19, /* 0x18A */
+    OpIncrementActorCounterByte0x1E_1, /* 0x189 */
+    OpDecrementActorCounterByte0x1E_1, /* 0x18A */
     ForwardVoidCallToRecordPlayerTurn, /* 0x18B */
     OpAllocTaskAndApplySpawnTemplate, /* 0x18C */
     OpGetResolvedOffsetArrayElementPlusOne, /* 0x18D */
     OpForwardPoolFieldToReleaseNodeChain, /* 0x18E */
     OpForwardSpawnParams5, /* 0x18F */
-    OpForwardActorInitValue14, /* 0x190 */
-    OpForwardActorInitValue13, /* 0x191 */
+    OpIncrementActorCounterByte0x1E_2, /* 0x190 */
+    OpDecrementActorCounterByte0x1E_2, /* 0x191 */
     ForwardVoidCallToFn800CD028, /* 0x192 */
     OpForwardIntVec3Float3, /* 0x193 */
-    OpForwardTwoValues4, /* 0x194 */
+    OpSetAndAppendActorExtraDataByte0x25And0x28, /* 0x194 */
     OpStartSceneLightFade, /* 0x195 */
     OpRestoreSceneLightColor, /* 0x196 */
     OpForwardThreeLookupsOneFloatClampNegative2, /* 0x197 */
     OpForwardFiveLookupsTwoFloats1, /* 0x198 */
-    OpForwardScaledAngleParams1, /* 0x199 */
+    OpSetActorExtraDataFloatFields0x3CAnd0x40, /* 0x199 */
     OpForwardValueToDestField0x10_3, /* 0x19A */
     OpForwardConditionalCall4, /* 0x19B */
     OpNop, /* 0x19C */
     OpForwardActorInitValue36, /* 0x19D */
-    OpForwardActorInitValue12, /* 0x19E */
+    OpPlayUISound, /* 0x19E */
     OpForwardTwoValues5, /* 0x19F */
-    OpForwardTwoValues6, /* 0x1A0 */
-    OpForwardSoundParams7, /* 0x1A1 */
+    OpPlaySfxPanned, /* 0x1A0 */
+    OpForwardSwappedToInvokeSoundFnWithCriticalSection, /* 0x1A1 */
     OpSetSfxVolume, /* 0x1A2 */
     OpSetSfxPanning, /* 0x1A3 */
     OpSetSfxSurroundPanning, /* 0x1A4 */
@@ -719,17 +719,17 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetChannelBitField0x102, /* 0x1AD */
     OpAddToLevelTally, /* 0x1AE */
     OpSetChannelFloatField0x50Conditional, /* 0x1AF */
-    OpForwardTwoValues14, /* 0x1B0 */
+    OpSetActorExtraDataIntField0x74, /* 0x1B0 */
     OpSetGameContextByte0x2F0, /* 0x1B1 */
     OpForwardAxisAngleToSceneRotation, /* 0x1B2 */
-    OpForwardPtrThreeFloats1, /* 0x1B3 */
-    OpForwardActorPairWithBuiltVec3, /* 0x1B4 */
+    OpSetVecXYZ, /* 0x1B3 */
+    OpSetSceneCameraLookAt, /* 0x1B4 */
     OpForwardActorPair, /* 0x1B5 */
     OpForwardActorVecAndFloatToField0x300Group, /* 0x1B6 */
     OpForwardAspectRatio, /* 0x1B7 */
     OpScaleActorField0x160IntoField0x164, /* 0x1B8 */
     OpForwardActorPoolValue, /* 0x1B9 */
-    OpForwardGlobalTwoValues1, /* 0x1BA */
+    OpCopySceneSlotView, /* 0x1BA */
     OpForwardActorTwoScaledFloatsOneFloat1, /* 0x1BB */
     OpClearActorExtraDataFlagBit0x40000000, /* 0x1BC */
     OpSetActorExtraDataIntFieldWithSignFlag0xC0, /* 0x1BD */
@@ -739,11 +739,11 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSwapActorField0x17, /* 0x1C1 */
     OpForwardSpawnParams6, /* 0x1C2 */
     OpForwardSpawnParams7, /* 0x1C3 */
-    OpForwardVec3AndOneValue1, /* 0x1C4 */
+    OpAppendPositionHistory, /* 0x1C4 */
     ForwardVoidCallToFn800869F8, /* 0x1C5 */
     OpFindNthActorByTypeField0x16, /* 0x1C6 */
-    OpForwardOneValue2, /* 0x1C7 */
-    OpForwardOneValue1, /* 0x1C8 */
+    OpSetLevelSlotStateByteAndFlag, /* 0x1C7 */
+    OpCheckAndMarkSlotFlag, /* 0x1C8 */
     OpForwardTwoValuesResult2, /* 0x1C9 */
     OpAllocTaskAndApplySpawnTemplateInlineQuantized1, /* 0x1CA */
     OpSpawnTaskWithResolvedOffset, /* 0x1CB */
@@ -754,14 +754,14 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpClearCollisionTreeFlags, /* 0x1D0 */
     OpSetLevelSubState6, /* 0x1D1 */
     OpSetLevelSubState4, /* 0x1D2 */
-    OpForwardPtrIntFloat1, /* 0x1D3 */
+    OpSpawnMarkerDecalSlot, /* 0x1D3 */
     OpForwardValueToDestField0x10_4, /* 0x1D4 */
     OpSetLevelDataFlagByte, /* 0x1D5 */
     OpGetGrowStateProgressComplete, /* 0x1D6 */
     Nop_8002E668, /* 0x1D7 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB2, /* 0x1D8 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA2, /* 0x1D9 */
-    OpForwardSoundParams1, /* 0x1DA */
+    OpSpawnSfxEmitterActor, /* 0x1DA */
     OpSpawnActorWithColor2, /* 0x1DB */
     OpForwardIntTwoFloats4, /* 0x1DC */
     OpSetActorSubStateVec2AndClearFlags, /* 0x1DD */
@@ -772,28 +772,28 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardValueToDestField0x10_5, /* 0x1E2 */
     OpForwardTwoValues15, /* 0x1E3 */
     OpForwardParams3_1, /* 0x1E4 */
-    OpForwardActorInitValue28, /* 0x1E5 */
-    OpForwardActorInitValue27, /* 0x1E6 */
-    OpForwardActorInitValue22, /* 0x1E7 */
-    OpForwardActorInitValue21, /* 0x1E8 */
+    OpIncrementActorCounterByte0x1D_1, /* 0x1E5 */
+    OpDecrementActorCounterByte0x1D_1, /* 0x1E6 */
+    OpIncrementActorCounterByte0x1D_2, /* 0x1E7 */
+    OpDecrementActorCounterByte0x1D_2, /* 0x1E8 */
     OpForwardResolvedOffsetCall3, /* 0x1E9 */
-    OpForwardActorInitValue24, /* 0x1EA */
-    OpForwardActorInitValue23, /* 0x1EB */
+    OpIncrementActorCounterByte0x1D_5, /* 0x1EA */
+    OpDecrementActorCounterByte0x1D_5, /* 0x1EB */
     OpForwardResolvedOffsetCall4, /* 0x1EC */
-    OpForwardResolvedOffsetCall5, /* 0x1ED */
+    OpSpawnActorCode0FWithTextures, /* 0x1ED */
     OpApplyActorFlagAndSetExtraDataShortField0x1C, /* 0x1EE */
     OpForwardIndexToHelper, /* 0x1EF */
     OpToggleGameSystemFlag0x400, /* 0x1F0 */
     OpAllocTaskWithRateBlockAndSpawnTemplate, /* 0x1F1 */
     OpNop, /* 0x1F2 */
     OpForwardSpawnEffectParams, /* 0x1F3 */
-    OpForwardTwoValues16, /* 0x1F4 */
+    OpSetPositionVelocityRotateCallbackField, /* 0x1F4 */
     OpForwardIntFloatPair1, /* 0x1F5 */
     ForwardVoidCallToFn8005ADB8, /* 0x1F6 */
     OpForwardTableLookupScaledFloat8, /* 0x1F7 */
     OpForwardTableLookupScaledFloat7, /* 0x1F8 */
-    OpForwardTableLookupWithResult1, /* 0x1F9 */
-    OpForwardThreeValuesOneFloat1, /* 0x1FA */
+    OpInitActorExtraDataDefaults, /* 0x1F9 */
+    OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50, /* 0x1FA */
     OpSetScenePositionFromRotatedOffset, /* 0x1FB */
     OpForwardTableLookupThreeVectors, /* 0x1FC */
     OpForwardParams3_2, /* 0x1FD */
@@ -809,42 +809,42 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardLevelTransitionFields0x94, /* 0x207 */
     OpForwardSpawnEffectParams2, /* 0x208 */
     OpForwardIntTwoFloats1, /* 0x209 */
-    OpForwardIntThreeFloats4, /* 0x20A */
-    OpForwardTwoValues17, /* 0x20B */
+    OpSetActorSubStateAnglesAt0x58, /* 0x20A */
+    OpLinkAlphaFollower, /* 0x20B */
     OpSetSlotByteField0x70, /* 0x20C */
     OpForwardParams3_3, /* 0x20D */
     OpUpdateLevelTallySoundAndCounter, /* 0x20E */
-    OpForwardThreeFloats1, /* 0x20F */
-    OpForwardThreeValuesTwoFloats1, /* 0x210 */
+    OpSetVec3State0xCC, /* 0x20F */
+    OpSetSubFieldsAndClampGap, /* 0x210 */
     OpForwardIntEvent4, /* 0x211 */
     OpSetGameContextByte0x38D, /* 0x212 */
     RequestShopTransition, /* 0x213 */
-    OpForwardTableLookupScaledFloat9, /* 0x214 */
-    OpForwardSeventeenTableLookups1, /* 0x215 */
-    OpForwardFiveFloatsWithScaledPair1, /* 0x216 */
+    OpAppendMotionTrailActor, /* 0x214 */
+    OpInitOrbitRing, /* 0x215 */
+    OpSetFiveFloatGlobalFields, /* 0x216 */
     OpForwardOneLookupWithResult1, /* 0x217 */
     OpForwardTwoValues18, /* 0x218 */
     OpForwardValueToDestField0x10_6, /* 0x219 */
     OpForwardTwoValues19, /* 0x21A */
     OpForwardValueToDestField0x10_7, /* 0x21B */
-    OpForwardActorInitValue11, /* 0x21C */
+    OpResetConfigStateByte, /* 0x21C */
     OpForwardValueToDestField0x10_8, /* 0x21D */
-    OpForwardTwoValues20, /* 0x21E */
+    OpSetConfigStateWord, /* 0x21E */
     RequestSoundTestTransition, /* 0x21F */
-    OpForwardTwoValues21, /* 0x220 */
+    OpSetGadgetPointTier, /* 0x220 */
     OpForwardSetExtraDataFlagBits0x1F, /* 0x221 */
     OpForwardFloatTwoValues2, /* 0x222 */
     OpForwardTableLookupScaledFloat6, /* 0x223 */
     OpForwardTableLookupScaledFloat5, /* 0x224 */
     Thunk_8002AD0C, /* 0x225 */
     OpForwardFloatTwoValues1, /* 0x226 */
-    OpForwardFloatEvent2, /* 0x227 */
-    OpForwardFloatEvent1, /* 0x228 */
+    OpSetSharedFloatField0x4, /* 0x227 */
+    OpSetSharedFloatField0x8, /* 0x228 */
     OpForwardIntEvent2, /* 0x229 */
-    OpForwardIntEvent1, /* 0x22A */
+    OpSetSharedBlobFieldTriple, /* 0x22A */
     OpForwardActorInitValue9, /* 0x22B */
     OpForwardTwoValues22, /* 0x22C */
-    OpForwardActorInitValue8, /* 0x22D */
+    OpResetConfigStateByte2, /* 0x22D */
     OpForwardValueToDestField0x10_9, /* 0x22E */
     OpSpawnCharacterActor, /* 0x22F */
     OpRecordLevelTransitionValueSlot, /* 0x230 */
@@ -863,7 +863,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSpawnActorExtended1, /* 0x23D */
     RotateAndNormalizeBaseVectorsAndSetFlag1, /* 0x23E */
     OpNop, /* 0x23F */
-    OpForwardIntIntFloatInt1, /* 0x240 */
+    OpStoreIndexedRingEntryAndField, /* 0x240 */
     RequestGashaponTransition, /* 0x241 */
     OpForwardActorSoundEventFromSlot, /* 0x242 */
     OpForwardTwoValuesSwitch1, /* 0x243 */
@@ -886,7 +886,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardTwoLookupsScaledFloatWithResult1, /* 0x254 */
     OpForwardFourValues2, /* 0x255 */
     OpForwardVec3AndTwoValues1, /* 0x256 */
-    OpForwardTwoValues23, /* 0x257 */
+    OpRequestCourseSelectTransitionOut, /* 0x257 */
     RequestScorecardTransition, /* 0x258 */
     OpRequestScorecardTransition, /* 0x259 */
     OpClearWeightedRollTables, /* 0x25A */
@@ -897,49 +897,49 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, /* 0x25F */
     ForwardToFn8007D358, /* 0x260 */
     OpForwardTableLookupByCode, /* 0x261 */
-    OpForwardTwoValues24, /* 0x262 */
-    OpForwardTwoValues25, /* 0x263 */
+    OpLookupAndStoreFieldPair, /* 0x262 */
+    OpSetActorExtraDataByteField0x25, /* 0x263 */
     OpForwardParams3_4, /* 0x264 */
-    OpForwardActorInitValue34, /* 0x265 */
-    OpForwardActorInitValue33, /* 0x266 */
-    OpForwardActorInitValue32, /* 0x267 */
+    OpInitTurningActor, /* 0x265 */
+    OpResetTurningActor, /* 0x266 */
+    OpStartTurningActor, /* 0x267 */
     OpForwardValueToDestField0x10_14, /* 0x268 */
     OpForwardParams3_5, /* 0x269 */
     OpNop, /* 0x26A */
     OpForwardSceneFieldValueAndVec3_1, /* 0x26B */
     OpGetSceneElementField0x70Component, /* 0x26C */
-    OpForwardActorInitValue3, /* 0x26D */
+    OpPlayWorldHubMovie, /* 0x26D */
     OpForwardValueFloatAndTwoValues1, /* 0x26E */
     OpForwardParams3_6, /* 0x26F */
     OpForwardValueAndFloat1, /* 0x270 */
     RequestVsSetupTransition, /* 0x271 */
     OpForwardCurrentPlayerIndex, /* 0x272 */
-    OpForwardFloatResult1, /* 0x273 */
+    OpGetActorExtraDataFloatField0x2C, /* 0x273 */
     OpForwardConfigureRenderSlot, /* 0x274 */
     OpForwardVec3AndOneFloat1, /* 0x275 */
     OpForwardVec3AndFourFloats1, /* 0x276 */
-    OpForwardTwoValues26, /* 0x277 */
-    OpForwardTwoValues27, /* 0x278 */
-    OpForwardTwoValues28, /* 0x279 */
+    OpSetActorExtraDataIntField0x28, /* 0x277 */
+    OpAppendS32RingBufferEntry, /* 0x278 */
+    OpAppendActorExtraDataIntArray0x22C, /* 0x279 */
     OpForwardSpawnParams, /* 0x27A */
-    OpForwardActorSixFloatArray1, /* 0x27B */
+    OpInitActorVec6AndAngleFields, /* 0x27B */
     OpSetLevelDataField0x85F8, /* 0x27C */
     OpSetSceneSlotAndMaskField0x10, /* 0x27D */
-    OpForwardTwoValues29, /* 0x27E */
+    OpLoadPickedActors, /* 0x27E */
     OpForwardIntEvent6, /* 0x27F */
-    OpForwardIntEvent5, /* 0x280 */
+    OpPlaceActorsAtRandomCandidates, /* 0x280 */
     OpForwardValueToDestField0x10_15, /* 0x281 */
     OpGetSlotByteField0x84, /* 0x282 */
-    OpForwardTwoValues30, /* 0x283 */
+    OpSetActorExtraDataByteField0x23AndSubState, /* 0x283 */
     OpForwardActorInitValue31, /* 0x284 */
     OpConfigureRenderSlotFromCtx, /* 0x285 */
     OpForwardActorExtraDataFloatField0x78, /* 0x286 */
     OpForwardSoundParams5, /* 0x287 */
-    OpForwardActorInitValue6, /* 0x288 */
+    OpSetActorExtraDataByteFlag0x10, /* 0x288 */
     OpForwardActorInitValue35, /* 0x289 */
-    OpForwardIntFloatWithZeros1, /* 0x28A */
+    OpInitActorSubStateType3, /* 0x28A */
     OpForwardSoundParams6, /* 0x28B */
-    OpForwardTwoValues31, /* 0x28C */
+    OpSetActorExtraDataShortField0x1C, /* 0x28C */
     OpForwardFourValues3, /* 0x28D */
     OpForwardTwoValues32, /* 0x28E */
     OpInitUvRotateMotion, /* 0x28F */
@@ -947,19 +947,19 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpApplyAxisAngleRotationToTaskSlots, /* 0x291 */
     OpForwardPtrFloat1, /* 0x292 */
     OpSetActorExtraDataBitFlag0x1F, /* 0x293 */
-    OpForwardIntEvent3, /* 0x294 */
-    OpForwardIntThreeFloats1, /* 0x295 */
+    OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete, /* 0x294 */
+    OpSetActorSubStateAnglesAt0x6C, /* 0x295 */
     OpInstallEasedValueInterpolator, /* 0x296 */
     OpQueueActorSpawnA, /* 0x297 */
-    OpForwardTwoValues33, /* 0x298 */
+    OpSetActorExtraDataByteField0x27, /* 0x298 */
     OpForwardTwoValuesAndThreeFloats1, /* 0x299 */
-    OpForwardTwoValuesFiveFloatsAndValue1, /* 0x29A */
+    OpStartSceneViewDuel, /* 0x29A */
     OpForwardExtraDataFloatField0x2C, /* 0x29B */
     OpForwardTwoVec3sAndTwoValues1, /* 0x29C */
     OpForwardValueToDestField0x10_16, /* 0x29D */
     OpForwardValueAndShowMessage, /* 0x29E */
     OpForwardValueToDestField0x10_17, /* 0x29F */
-    OpForwardActorInitValue2, /* 0x2A0 */
+    OpShiftAndStoreHistoryByte, /* 0x2A0 */
     OpForwardLevelTransitionFlagBits0x96, /* 0x2A1 */
     OpSetActorResultFromGameStateThunk, /* 0x2A2 */
     OpForwardSpawnParams8, /* 0x2A3 */
@@ -967,7 +967,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpReadTableField, /* 0x2A5 */
     OpForwardConditionalExtraDataField0x78, /* 0x2A6 */
     OpSetActorExtraDataFlagBit0x40000000, /* 0x2A7 */
-    OpForwardGlobalThreeValues2, /* 0x2A8 */
+    OpStartSceneView, /* 0x2A8 */
     OpForwardGlobalThreeValues1, /* 0x2A9 */
     OpNop, /* 0x2AA */
     OpUnlockBottleCapAndAdvanceMilestone, /* 0x2AB */
@@ -976,8 +976,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpOrSoundEngineField, /* 0x2AE */
     OpGetIndirectU16ArrayField0x94, /* 0x2AF */
     OpSetMessageTexCacheSlotField0x8, /* 0x2B0 */
-    OpForwardIntTwoFloats2, /* 0x2B1 */
-    OpForwardIntThreeFloats2, /* 0x2B2 */
+    OpSetProjectileVelocity, /* 0x2B1 */
+    OpSetActorSubStateAnglesAt0x44, /* 0x2B2 */
     OpNop, /* 0x2B3 */
     OpForwardValueToDestField0x10_19, /* 0x2B4 */
     OpForwardFourValues1, /* 0x2B5 */
@@ -997,7 +997,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardFlagsToChain, /* 0x2C3 */
     OpAccumulateVec3Field0x38, /* 0x2C4 */
     OpCheckMusicEnabled, /* 0x2C5 */
-    OpForwardTwoValues34, /* 0x2C6 */
+    OpInitTargetLockState, /* 0x2C6 */
     OpSetUnlockRecordFlag1, /* 0x2C7 */
     OpSetUnlockRecordFlag3, /* 0x2C8 */
     OpAdvanceSoundEngineByteCountersAndNotify, /* 0x2C9 */
@@ -1029,8 +1029,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpReadSoundEngineField, /* 0x2E3 */
     OpCheckSoundEngineKeyCache, /* 0x2E4 */
     OpSetSkyDomePosition, /* 0x2E5 */
-    OpForwardIntThreeFloats3, /* 0x2E6 */
-    OpForwardZeroTwoValues1, /* 0x2E7 */
+    OpSetActorSubStateAnglesAt0x80, /* 0x2E6 */
+    OpSetAmbientSoundChannelVolume, /* 0x2E7 */
     OpApplyUnlockMask, /* 0x2E8 */
     SetResultToUnlockMask, /* 0x2E9 */
     OpSetSelectScreenPhase1, /* 0x2EA */

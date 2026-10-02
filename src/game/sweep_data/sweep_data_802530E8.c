@@ -6890,8 +6890,8 @@ struct {
    line 219 as `CreateTextWindow(arg0, GetLanguage(), ...)`, so
    `PlayWorldHubMovie`'s own parameter IS the entries[] index). `PlayWorldHubMovie`
    itself is reached from exactly one place:
-   game/ActorEventHandlerCluster_80027300.c's `OpForwardActorInitValue3`
-   (0x8002731C, `void OpForwardActorInitValue3(s32 unused, void *ctx) {
+   game/ActorEventHandlerCluster_80027300.c's `OpPlayWorldHubMovie`
+   (0x8002731C, `void OpPlayWorldHubMovie(s32 unused, void *ctx) {
    PlayWorldHubMovie(*(s32 *) ((u8 *) ctx - 4)); }`), itself only reachable
    through the project-wide 508-entry `g_actorEventOpcodeTable` dispatch
    table (see kero_update_actor_event_records_dispatcher /

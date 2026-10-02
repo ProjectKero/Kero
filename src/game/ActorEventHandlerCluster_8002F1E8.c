@@ -6,7 +6,7 @@
 #include "game/GetActorExtraDataShortField0x20.h"
 #include "game/LoadPickedActors.h"
 #include "game/InitActorCollisionShapeAndLevelExitCallback.h"
-#include "game/OpForwardTwoValues29.h"
+#include "game/OpLoadPickedActors.h"
 #include "game/OpForwardValueToDestField0x10_6.h"
 #include "game/DolphinRuntimeState.h"
 
@@ -24,7 +24,7 @@
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
+void OpLoadPickedActors(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     LoadPickedActors(stack[-2], stack[-1]);
 }
@@ -43,7 +43,7 @@ void OpForwardTwoValues29(ActorEventRecord *dest, void *stackRaw) {
  * game/SetActorField0x17AndExtraDataShortField0x56.c's own disasm. No
  * result stored.
  */
-void OpForwardRenderSlotAndTwoFloats1(ActorEventRecord *record, void *stack) {
+void OpInitActorCollisionShapeAndLevelExitCallback(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitActorCollisionShapeAndLevelExitCallback(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);

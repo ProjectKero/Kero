@@ -4,8 +4,8 @@
 #include "game/NopActorInitTargetCluster_80087868.h"
 #include "game/fn_8008787C.h"
 #include "game/OpForwardActorInitValue35.h"
-#include "game/OpForwardActorInitValue6.h"
-#include "game/OpForwardIntFloatWithZeros1.h"
+#include "game/OpSetActorExtraDataByteFlag0x10.h"
+#include "game/OpInitActorSubStateType3.h"
 #include "game/OpForwardSoundParams5.h"
 
 /**
@@ -17,7 +17,7 @@
  * InitActorSubStateType3 with 2 hardcoded-zero trailing arguments (same
  * always-zero-arg ABI pattern as game/CheckAndMarkSlotFlag.c).
  */
-void OpForwardIntFloatWithZeros1(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorSubStateType3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitActorSubStateType3((void *) stack[-2], *(f32 *) &stack[-1], 0, 0);
 }
@@ -45,7 +45,7 @@ void OpForwardActorInitValue35(ActorEventRecord *unused, void *ctx) {
  * through the g_actorEventOpcodeTable dispatch table (0x80166C58, 508
  * entries).
  */
-void OpForwardActorInitValue6(ActorEventRecord *unused, void *ctx) {
+void OpSetActorExtraDataByteFlag0x10(ActorEventRecord *unused, void *ctx) {
     SetActorExtraDataByteFlag0x10((void *) *(s32 *) ((u8 *) ctx - 4));
 }
 

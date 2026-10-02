@@ -7,7 +7,7 @@
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Sole caller is OpForwardActorInitValue37, one of the per-actor-type
+ * Sole caller is OpReleasePoolNodeFromScene, one of the per-actor-type
  * dispatch table's forwarding wrappers.
  */
 void ReleasePoolNodeFromScene(s32 arg0) {

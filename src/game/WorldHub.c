@@ -1245,7 +1245,7 @@ s32 UpdateCourseSelectTransitionOut(WorldHubState *state, PadSlot *pad, f32 dt) 
  * genuinely entering the hint flow. Real struct/field names for
  * `g_pendingStageIndex`, `g_currentSaveSlot`'s own +0x41 byte, and this
  * function's own 2nd parameter meaning are unconfirmed. Called from
- * `OpForwardTwoValues23` (game/ActorEventHandlerCluster_80027300.c,
+ * `OpRequestCourseSelectTransitionOut` (game/ActorEventHandlerCluster_80027300.c,
  * 0x80027378) as a 2-value forwarder reached through
  * `g_actorEventOpcodeTable`'s own actor-init dispatch - `kind`/`ctxOrId`
  * come straight from that dispatcher's own argSlots, so which real
@@ -2087,7 +2087,7 @@ s32 UpdateWorldHubMovie(WorldHubState *state, PadSlot *pad, f32 dt) {
  * Plays movie `movieIndex` (with its subtitles) on the world hub, which
  * enters phase 9 to show it; does nothing if that movie slot is empty or
  * the movie can't be opened. Reached from the actor-event opcode
- * OpForwardActorInitValue3.
+ * OpPlayWorldHubMovie.
  */
 void PlayWorldHubMovie(s32 movieIndex) {
     WorldHubState *state = g_selectScreenState.courseSelect;

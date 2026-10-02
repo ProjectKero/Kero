@@ -234,7 +234,7 @@ MtxPtr BuildCameraViewMtx(SceneCamera *camera, Mtx44 out) {
  * @note Match: 100% (fuzzy)
  *
  * Stores 3 floats into `arg0[0]`/`arg0[1]`/`arg0[2]` - a plain Vec3
- * write. Confirmed caller is OpForwardPtrThreeFloats1
+ * write. Confirmed caller is OpSetVecXYZ
  * (game/ForwardPtrThreeFloats1.c), which forwards g_scene's
  * own +0xC field as the destination pointer, reached only through
  * g_actorEventOpcodeTable.

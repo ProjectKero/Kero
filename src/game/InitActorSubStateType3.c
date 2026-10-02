@@ -11,7 +11,7 @@
  * ctx->0x74 (the established actor sub-state sub-struct, see e.g.
  * game/SetActorSubStateWord0x0.c): +0x10 = 3 (a type/state marker byte),
  * +0x14 = 0.0f, +0x18 = value, +0x1C = arg1, +0x20 = arg2. Called from
- * game/ForwardIntFloatWithZeros1.c's OpForwardIntFloatWithZeros1 (part of
+ * game/ForwardIntFloatWithZeros1.c's OpInitActorSubStateType3 (part of
  * g_actorEventOpcodeTable) as fn_80087844(list[-2], *(f32*)&list[-1], 0, 0) -
  * confirms the (ctx, value, arg1, arg2) parameter order via the EABI's
  * separate GPR/FPR argument counting (list[-2] to ctx/r3, the float to f1,
@@ -56,7 +56,7 @@ void Nop_80087868(s32 arg) {
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
  * Nop_80087868 above but otherwise unrelated to it. Confirmed sole
- * caller is OpForwardActorInitValue6
+ * caller is OpSetActorExtraDataByteFlag0x10
  * (game/ActorEventHandlerCluster_8002A730.c), one of the
  * per-actor-type dispatch table's forwarding wrappers.
  */

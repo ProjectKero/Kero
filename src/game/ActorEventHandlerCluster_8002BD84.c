@@ -4,8 +4,8 @@
 #include "game/SetActorExtraDataFloatField0x78.h"
 #include "game/fn_80059090.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/OpForwardActorInitValue23.h"
-#include "game/OpForwardActorInitValue24.h"
+#include "game/OpDecrementActorCounterByte0x1D_5.h"
+#include "game/OpIncrementActorCounterByte0x1D_5.h"
 #include "game/OpForwardResolvedOffsetCall3.h"
 
 
@@ -18,7 +18,7 @@
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue23(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1D_5(ActorEventRecord *unused, void *ctx) {
     DecrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -31,7 +31,7 @@ void OpForwardActorInitValue23(ActorEventRecord *unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue24(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1D_5(ActorEventRecord *unused, void *ctx) {
     IncrementActorCounterByte0x1D_5(*(Actor **) ((u8 *) ctx - 4));
 }
 

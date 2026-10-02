@@ -10,10 +10,10 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpForwardActorInitValue25.h"
 #include "game/OpForwardActorInitValue26.h"
-#include "game/OpForwardActorInitValue27.h"
-#include "game/OpForwardActorInitValue28.h"
-#include "game/OpForwardIntThreeFloats4.h"
-#include "game/OpForwardResolvedOffsetCall2.h"
+#include "game/OpDecrementActorCounterByte0x1D_1.h"
+#include "game/OpIncrementActorCounterByte0x1D_1.h"
+#include "game/OpSetActorSubStateAnglesAt0x58.h"
+#include "game/OpInitActorCode6.h"
 #include "game/OpForwardValueToDestField0x10_13.h"
 #include "game/OpForwardValueToDestField0x10_18.h"
 
@@ -68,7 +68,7 @@ void OpForwardActorInitValue26(ActorEventRecord *unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue27(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1D_1(ActorEventRecord *unused, void *ctx) {
     DecrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -81,7 +81,7 @@ void OpForwardActorInitValue27(ActorEventRecord *unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue28(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1D_1(ActorEventRecord *unused, void *ctx) {
     IncrementActorCounterByte0x1D_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -96,7 +96,7 @@ void OpForwardActorInitValue28(ActorEventRecord *unused, void *ctx) {
  * into a callee), calling InitActorCode6 here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall2(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode6(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) InitActorCode6((Actor *) stack[-3], (ActorCode6Slots *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
 }
@@ -124,7 +124,7 @@ void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, void *stackRaw) {
  * Forwards to game/SetActorSubStateAnglesAt0x58.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void OpForwardIntThreeFloats4(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorSubStateAnglesAt0x58(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorSubStateAnglesAt0x58((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }

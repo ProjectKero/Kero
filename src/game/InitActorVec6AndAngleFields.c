@@ -13,7 +13,7 @@
  * `vec3` (4th argument) is never read by this function's own body - it's
  * forwarded untouched straight into the fn_80141AB8 call below. Its real
  * value: this function's sole known caller, game/ActorEventHandlerCluster_80028138.c's
- * own OpForwardActorSixFloatArray1, builds a 6-float local array and
+ * own OpInitActorVec6AndAngleFields, builds a 6-float local array and
  * passes its first 3 floats as `vec6` and its last 3 floats as `vec3`.
  *
  * Copies `vec6`'s own 3 words into `actor`'s own +0x350/+0x354/+0x358,

@@ -27,7 +27,7 @@ void SetActorExtraDataFloatField0x68(Actor *actor, f32 value) {
  * relocation gap. Writes ctx's own extra-data buffer at +0x6C/+0x70/+0x74:
  * pitch (degrees->radians), a value stored verbatim, and yaw
  * (degrees->radians). Called from
- * game/ForwardIntThreeFloats1.c's OpForwardIntThreeFloats1, one of 4
+ * game/ForwardIntThreeFloats1.c's OpSetActorSubStateAnglesAt0x6C, one of 4
  * byte-identical-shape target functions (see game/SetActorSubStateAnglesAt0x58.c,
  * game/SetActorSubStateAnglesAt0x44.c, game/SetActorSubStateAnglesAt0x80.c
  * for the others). Real struct/field names unconfirmed.

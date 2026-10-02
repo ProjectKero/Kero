@@ -11,7 +11,7 @@
  * just under its own real name - PlayUISound's 1-arg `s32 soundId`
  * signature is already confirmed project-wide via its many callers
  * (game/MainMenuState.c, game/OptionsMenu.c, game/TitleScreenState.c,
- * game/OpForwardActorInitValue12.c,
+ * game/OpPlayUISound.c,
  * game/ActorEventHandlerCluster_80026F00.c's
  * OpPlayUISoundAndShowLocalizedMessage).
  * ForwardToSndFXStartEx's own

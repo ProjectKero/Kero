@@ -588,7 +588,7 @@ s32 FrontEndAwaitSaveSlotSelectLoad(void *item) {
 
 
 /* PlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
- * already confirmed elsewhere in the project (game/OpForwardActorInitValue12.c).
+ * already confirmed elsewhere in the project (game/OpPlayUISound.c).
  * SetSeVolume/SetBgmVolume (per-value SE/BGM volume setters, matching this
  * function's own bgmVolume/seVolume row handlers) and ForwardOneArgToSetSoundModeByte (a
  * stereo/mono mode setter) are not yet independently landed - declared
@@ -1009,7 +1009,7 @@ s32 UpdateLanguageSelectMenu(PadSlot *pad, LanguageMenuState *menuState, f32 ela
 
 
 /* PlayUISound's real 1-arg signature (a sound-id-keyed UI SFX trigger) is
- * already confirmed elsewhere in the project (game/OpForwardActorInitValue12.c,
+ * already confirmed elsewhere in the project (game/OpPlayUISound.c,
  * also used identically by game/OptionsMenu.c). */
 
 /**

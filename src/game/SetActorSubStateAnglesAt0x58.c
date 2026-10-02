@@ -10,7 +10,7 @@
  *
  * Byte-identical shape to game/SetActorSubStateAnglesAt0x6C.c,
  * offset group +0x58/+0x5C/+0x60 instead. Called from
- * game/ActorEventHandlerCluster_8002BE8C.c's OpForwardIntThreeFloats4.
+ * game/ActorEventHandlerCluster_8002BE8C.c's OpSetActorSubStateAnglesAt0x58.
  */
 void SetActorSubStateAnglesAt0x58(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     void *sub = ctx->extraData;

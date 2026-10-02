@@ -34,7 +34,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * (same convention as game/SetActorField0x17AndExtraDataShortField0x56.c).
  *
  * Arity discrepancy resolution: game/ActorEventHandlerCluster_8002F1E8.c's
- * OpForwardRenderSlotAndTwoFloats1 (0x8002F210) passes all 3 real args
+ * OpInitActorCollisionShapeAndLevelExitCallback (0x8002F210) passes all 3 real args
  * explicitly. game/SetActorField0x17AndExtraDataShortField0x56.c (0x80053624)
  * calls it with 0 C-level args, but its own real disasm shows this is a
  * genuine dead-argument-setup pass-through, NOT a bug: that caller's own

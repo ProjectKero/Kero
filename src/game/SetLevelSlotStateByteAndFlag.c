@@ -17,7 +17,7 @@
  * different ctx substruct byte, `+0x1D`, likely advancing the same
  * state machine to its next step. Also a fn_8003E43C hit handler, so it
  * takes (target, mover, moverPos) and reads only the target;
- * OpForwardOneValue2 calls it with no mover.
+ * OpSetLevelSlotStateByteAndFlag calls it with no mover.
  *
  * NonMatching: logic and structure fully confirmed (0 raw byte-length
  * difference, identical instruction count/types), but retail allocates

@@ -12,7 +12,7 @@ void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor);
  * truncates identically via `sth` no matter how wide the incoming
  * parameter is declared - so widening it lets every real caller
  * (game/SetCurrentActorContext.c's own forwarders, and game/
- * ActorEventHandlerCluster_8002DC24.c's OpForwardTwoValues31, both of
+ * ActorEventHandlerCluster_8002DC24.c's OpSetActorExtraDataShortField0x1C, both of
  * which forward raw un-narrowed argSlot words) use this header
  * directly. Verified 100% fuzzy-matched on this function and all 3
  * real callers after this change. */

@@ -12,17 +12,17 @@
 #include "game/fn_800438AC.h"
 #include "game/fn_8004E184.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/OpForwardActorInitValue17.h"
-#include "game/OpForwardActorInitValue18.h"
-#include "game/OpForwardActorInitValue19.h"
-#include "game/OpForwardActorInitValue20.h"
-#include "game/OpForwardActorInitValue21.h"
-#include "game/OpForwardActorInitValue22.h"
-#include "game/OpForwardIntThreeFloats2.h"
-#include "game/OpForwardIntTwoFloats2.h"
+#include "game/OpDecrementActorCounterByte0x1D_4.h"
+#include "game/OpIncrementActorCounterByte0x1D_4.h"
+#include "game/OpDecrementActorCounterByte0x1E_1.h"
+#include "game/OpIncrementActorCounterByte0x1E_1.h"
+#include "game/OpDecrementActorCounterByte0x1D_2.h"
+#include "game/OpIncrementActorCounterByte0x1D_2.h"
+#include "game/OpSetActorSubStateAnglesAt0x44.h"
+#include "game/OpSetProjectileVelocity.h"
 #include "game/OpForwardResolvedOffsetCall1.h"
 #include "game/OpForwardResolvedOffsetCall4.h"
-#include "game/OpForwardResolvedOffsetCall5.h"
+#include "game/OpSpawnActorCode0FWithTextures.h"
 #include "game/OpForwardSoundParams6.h"
 #include "game/OpForwardSpawnParamsWithChannels.h"
 #include "game/OpForwardThreeValuesResult1.h"
@@ -37,7 +37,7 @@
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue17(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1D_4(ActorEventRecord *unused, void *ctx) {
     DecrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -50,7 +50,7 @@ void OpForwardActorInitValue17(ActorEventRecord *unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue18(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1D_4(ActorEventRecord *unused, void *ctx) {
     IncrementActorCounterByte0x1D_4(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -79,7 +79,7 @@ void OpForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
  * into a callee), calling SpawnActorCode0FWithTextures here (2-arg variant). Reached
  * only through g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall5(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnActorCode0FWithTextures(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnActorCode0FWithTextures((Actor *) stack[-2], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4));
 }
@@ -109,7 +109,7 @@ void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, void *stackRaw) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue19(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1E_1(ActorEventRecord *unused, void *ctx) {
     DecrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -122,7 +122,7 @@ void OpForwardActorInitValue19(ActorEventRecord *unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue20(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1E_1(ActorEventRecord *unused, void *ctx) {
     IncrementActorCounterByte0x1E_1(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -152,7 +152,7 @@ void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
  * Forwards to game/SetActorSubStateAnglesAt0x44.c (same shape as
  * game/ForwardIntThreeFloats1.c).
  */
-void OpForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
+void OpSetActorSubStateAnglesAt0x44(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetActorSubStateAnglesAt0x44((Actor *) stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -166,7 +166,7 @@ void OpForwardIntThreeFloats2(ActorEventRecord *dest, void *stackRaw) {
  * already-named SetProjectileVelocity (game/SetProjectileVelocity.c), no
  * result stored.
  */
-void OpForwardIntTwoFloats2(ActorEventRecord *dest, void *stackRaw) {
+void OpSetProjectileVelocity(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetProjectileVelocity((Actor *) stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -194,7 +194,7 @@ void OpForwardSoundParams6(ActorEventRecord *dest, void *stackRaw) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue21(ActorEventRecord *unused, void *ctx) {
+void OpDecrementActorCounterByte0x1D_2(ActorEventRecord *unused, void *ctx) {
     DecrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
 }
 
@@ -207,7 +207,7 @@ void OpForwardActorInitValue21(ActorEventRecord *unused, void *ctx) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue22(ActorEventRecord *unused, void *ctx) {
+void OpIncrementActorCounterByte0x1D_2(ActorEventRecord *unused, void *ctx) {
     IncrementActorCounterByte0x1D_2(*(Actor **) ((u8 *) ctx - 4));
 }
 
