@@ -950,6 +950,7 @@ config.libs = [
             Object(NonMatching, "game/InitActorCode3A.c"),
             Object(NonMatching, "game/DrawParticleBillboards.c"),
             Object(Matching, "game/fn_8008F928.c"),
+            Object(Matching, "game/HitActorCode3A.c"),
             Object(Matching, "game/AppendPositionHistory.c"),
             Object(Matching, "game/fn_8008F994.c"),
             Object(NonMatching, "game/TickActorCode3C.c"),

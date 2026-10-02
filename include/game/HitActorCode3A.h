@@ -1,12 +1,12 @@
-#ifndef GAME_FN_8008EBF0_H
-#define GAME_FN_8008EBF0_H
+#ifndef GAME_HITACTORCODE3A_H
+#define GAME_HITACTORCODE3A_H
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
-/* Not yet landed - still a fully unclaimed asm blob. Subtype hit
- * handler, real call shape confirmed at game/DispatchActorHit.c's own
- * dispatch: `HitActorCode3A(target, mover, moverPos)`, same triple every
- * other subtype handler in that dispatcher takes. */
-s32 HitActorCode3A(void *target, void *mover, void *moverPos);
+/* Hit handler of a code 0x3A actor; DispatchActorHit passes (target, mover,
+ * moverPos) to every subtype's handler, this one ignores the position. */
+s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

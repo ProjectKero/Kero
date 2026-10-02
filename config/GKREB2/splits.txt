@@ -1590,6 +1590,9 @@ game/InitActorCode3B.c:
 game/BindStateTexture.c:
 	.text       start:0x8008EBAC end:0x8008EBF0
 
+game/HitActorCode3A.c:
+	.text       start:0x8008EBF0 end:0x8008EEF4
+
 game/AppendPositionHistory.c:
 	.text       start:0x8008F338 end:0x8008F370
 
