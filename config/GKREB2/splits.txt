@@ -1020,32 +1020,9 @@ game/fn_8005B3BC.c:
 game/PicwickState_2.c:
 	.text       start:0x8005B45C end:0x8005B4A8
 
-game/UpdatePicwickScreenFrame.c:
-	.text       start:0x8005B4A8 end:0x8005B898
-
-game/PicwickMenuGrid.c:
-	.text       start:0x8005B898 end:0x8005DD34
-
-game/DrawPicwickScreenFrame.c:
-	.text       start:0x8005DD34 end:0x8005E0DC
-
-game/DrawPicwickScreenBackdrop.c:
-	.text       start:0x8005E0DC end:0x8005E240
-
-game/DrawPicwickItemsTab.c:
-	.text       start:0x8005E240 end:0x8005E73C
-
-game/DrawPicwickFrogsTab.c:
-	.text       start:0x8005E73C end:0x8005EA24
-
-game/DrawPicwickOptionsTab.c:
-	.text       start:0x8005EA24 end:0x8005EE90
-
-game/DrawPicwickSelectionWindow.c:
-	.text       start:0x8005EE90 end:0x8005F1A0
-
-game/PicwickState.c:
-	.text       start:0x8005F1A0 end:0x8005FBEC
+game/PicwickScreen.c:
+	.text       start:0x8005B4A8 end:0x8005FBEC
+	.sdata2     start:0x8029DBB0 end:0x8029DBF0
 
 game/fn_8005FBEC.c:
 	.text       start:0x8005FBEC end:0x8005FCD8
