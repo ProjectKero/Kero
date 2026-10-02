@@ -14,7 +14,7 @@
 #include "game/fn_80036A24.h"
 #include "game/fn_80036C98.h"
 #include "game/CosPoly.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -26,7 +26,7 @@
 #include "game/ReleaseActorPoolNode.h" /* real 1-arg signature, game/ReleaseActorPoolNode.c (True 100%) - this
                                          file's own m2c guess kept a spurious 2nd arg from a field still
                                          register-resident right before both call sites, same bug class as
-                                         this file's own already-fixed fn_80022108/PlaySfxAtPositionB
+                                         this file's own already-fixed ResetWalkerForLaunch/PlaySfxAtPositionB
                                          calls. */
 #include "game/OctreeCollision.h"
 #include "game/fn_80134C74.h"
@@ -88,19 +88,19 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * delegate to sibling not-yet-decompiled handlers (fn_80036A24/
  * fn_800367B4/fn_800363A8) in the same original translation unit.
  *
- * fn_80022108/AppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/fn_80134C74/
+ * ResetWalkerForLaunch/AppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/fn_80134C74/
  * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
  * likely animation/motion-blend and marker-callback helpers going by
- * their established call shapes elsewhere in the project; fn_80022108's
+ * their established call shapes elsewhere in the project; ResetWalkerForLaunch's
  * real arity is confirmed here as 4 args (ptr, s32, f32, f32) via all 4
- * of its call sites in this function - see include/game/fn_80022108.h
+ * of its call sites in this function - see include/game/ResetWalkerForLaunch.h
  * (RESOLVED 2026-09-18: game/fn_8004ADBC.c's own case-9 call site had a
  * genuine m2c bug, not a real per-call-site 6-arg variant - its extra
  * `dst`/`&kRsqrtNRCoeffs` args were stale live registers from an
  * unrelated preceding computation, confirmed via disasm at that call
  * site; fixed and consolidated onto this file's own 4-arg shape via a
  * shared header). 3 call sites (one each for
- * fn_80022108 and PlaySfxAtPositionB, plus - found 2026-09-10 via
+ * ResetWalkerForLaunch and PlaySfxAtPositionB, plus - found 2026-09-10 via
  * tools/scan_scattered_externs.py - all 3 real MTRandom() calls) had
  * extra bogus arguments in m2c's raw output (stale live registers from
  * unrelated preceding scratch computations, not real call arguments) -
@@ -207,7 +207,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
                 if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31 + 0x38, &sp14) != 0) {
                     M2C_FIELD(temp_r31, f32 *, 0x3C) = sp14;
                 }
-                fn_80022108((Actor *) temp_r31, 0, 2.0f, -1.0f);
+                ResetWalkerForLaunch((Actor *) temp_r31, 0, 2.0f, -1.0f);
                 temp_r31_2 = M2C_FIELD(temp_r30, void **, 0x68);
                 temp_r4 = M2C_FIELD(temp_r30, void **, 0x64);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x15U;
@@ -301,7 +301,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
                 if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31_3 + 0x38, &sp10) != 0) {
                     M2C_FIELD(temp_r31_3, f32 *, 0x3C) = sp10;
                 }
-                fn_80022108((Actor *) temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);
+                ResetWalkerForLaunch((Actor *) temp_r31_3, 0, M2C_FIELD(temp_r30, f32 *, 0x5C), -1.0f);
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 5U;
@@ -418,7 +418,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
                 M2C_FIELD(temp_r5_3, f32 *, 0x24) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x24);
                 M2C_FIELD(temp_r5_3, f32 *, 0x2C) = (f32) -M2C_FIELD(temp_r5_3, f32 *, 0x2C);
-                fn_80022108((Actor *) temp_r31_6, 0, 2.0f, -0.7f);
+                ResetWalkerForLaunch((Actor *) temp_r31_6, 0, 2.0f, -0.7f);
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 9U;
                 M2C_FIELD(temp_r30, u8 *, 2) = 0U;
                 PlaySfxAtPositionB(0xCF, (u8 *) actor + 0x38, 20.0f);
@@ -512,7 +512,7 @@ s32 fn_80035650(ActorTick *tick, Actor *actor) {
                 var_f31 += (M2C_FIELD(temp_r30, f32 *, 0x18) / 16384.0f) * temp_f1_9;
                 var_f30 += (M2C_FIELD(temp_r30, f32 *, 0x1C) / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
             }
-            fn_80022108((Actor *) temp_r31_7, 0, var_f31, var_f30);
+            ResetWalkerForLaunch((Actor *) temp_r31_7, 0, var_f31, var_f30);
             M2C_FIELD(temp_r30, u8 *, 2) = 0U;
             break;
         case 20:

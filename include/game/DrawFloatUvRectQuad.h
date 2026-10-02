@@ -8,7 +8,7 @@
  * float-precision sibling of game/DrawQuad.h's TexturedRect (which is all
  * s16, including position). Real name unconfirmed.
  *
- * The trailing 8 bytes are the UV corners. fn_8000E3A4 also copies them
+ * The trailing 8 bytes are the UV corners. DrawChampionOverlay also copies them
  * as two whole words (sometimes through float registers) and adjusts the v
  * halves in place, hence the word/float views over the same bytes. */
 typedef struct FloatUvUvCorners {

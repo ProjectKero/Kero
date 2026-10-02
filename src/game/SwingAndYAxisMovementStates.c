@@ -23,7 +23,7 @@
 #include "game/fn_80050470.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/OctreeCollision.h"
 #include "game/TestVerticalProbeVsActor.h"
@@ -49,7 +49,7 @@
 #include "game/fn_8001211C.h"
 #include "game/MTRandomFloat.h"
 #include "game/fn_80134D70.h"
-#include "game/fn_80006F3C.h"
+#include "game/GetStickWorldDirection.h"
 #include "game/fn_8004F6A4.h"
 #include "game/ResolvedCourseHandle.h"
 
@@ -123,7 +123,7 @@ extern const f32 lbl_8029CB84;
  *   height (FindNearestNodeAndStoreResult/FindFirstGroundHit), and if `obj->0x8`'s cached hit
  *   node is still valid, adopts its normal (else re-queries
  *   FindNearestNodeAndCacheResult) and dispatches on `obj->0x114`'s high byte to fire a
- *   terminal fn_800224DC event or fn_800128F8; otherwise runs the
+ *   terminal FireActorMovementEvent event or fn_800128F8; otherwise runs the
  *   shared collision-dispatch tail with a vertical-probe check
  *   (TestVerticalProbeVsActor) against the cached hit node.
  *
@@ -155,7 +155,7 @@ extern const f32 lbl_8029CB84;
  * `lis/addi/mulli/add` address sequence at each of its 2 separate use
  * sites instead) live across the function's several `bl` calls. This is
  * the same bug CLASS already fixed as `widgetBase` in
- * game/fn_8000E3A4.c, but confirming and re-threading every one of the
+ * game/DrawChampionOverlay.c, but confirming and re-threading every one of the
  * ~6 missing persistent locals through this function's several switch
  * cases is a substantially larger undertaking than a single-field fix -
  * not chased further this pass; the positional diff desyncs heavily
@@ -388,7 +388,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                     *(f32 *) (obj + 0x6c) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
-                    fn_800224DC(arg0, 0x1B);
+                    FireActorMovementEvent(arg0, 0x1B);
                     return;
                 } else if (hi == 0x300 || hi == 0x700 || hi == 0x400 || (s8) (u8) *(u16 *) (obj + 0x114) < 0) {
                     s32 index;
@@ -407,7 +407,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
                     } else {
                         index = 0x19;
                     }
-                    fn_800224DC(arg0, index);
+                    FireActorMovementEvent(arg0, index);
                     return;
                 } else {
                     fn_800128F8(arg0, arg1);
@@ -496,7 +496,7 @@ tail:
                     }
                 } else if ((flags & 0x200104) == 4) {
                     *(void **) (obj + 4) = hitNode;
-                    fn_800224DC(arg0, 0x17);
+                    FireActorMovementEvent(arg0, 0x17);
                     return;
                 }
             }
@@ -577,11 +577,11 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (*(u32 *) (obj + 0) & 0x80000000U) {
         if (*(s32 *) (obj + 0) & 0x1000) {
-            fn_800224DC(arg0, 0x14);
+            FireActorMovementEvent(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
-        fn_800224DC(arg0, 0x13);
+        FireActorMovementEvent(arg0, 0x13);
         PlaySfxAtPositionB((*(u16 *) (obj + 0x78) == 4) + 0x152, self + 0x38, 100.0f);
     }
 
@@ -593,13 +593,13 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         if (fn_80011DD0(arg0, arg1, obj + 0x10, *radius) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
             if (*(f32 *) (obj + 0x10) < lbl_8029CAE8) {
-                fn_800224DC(arg0, 0x14);
+                FireActorMovementEvent(arg0, 0x14);
                 UpdateSwingCorridorMovementState(arg0, arg1, farg0);
                 return;
             }
         } else if (fn_8001211C(arg0, *radius) != 0) {
             *(s32 *) (obj + 0) |= 0x1000;
-            fn_800224DC(arg0, 0x14);
+            FireActorMovementEvent(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
@@ -765,7 +765,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
                 }
 
-                fn_800224DC(arg0, 0x17);
+                FireActorMovementEvent(arg0, 0x17);
             }
         }
     }
@@ -855,10 +855,10 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
         if (bound > *(f32 *) (self + 0x3c) + *(f32 *) (self + 0x24)) {
             /* Both sub-paths below fall through into the SAME "build and
              * spawn the trail marker" tail (real disasm: the counter>4
-             * path's fn_800224DC(0xE) is immediately followed by an
+             * path's FireActorMovementEvent(0xE) is immediately followed by an
              * unconditional branch INTO the MTRandomFloat/marker-build
              * code, not a separate exit) - only the extra 0x14D/0xF4
-             * events and the fn_80006F3C-vs-RotYToMtx44 reflect step are
+             * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
              * skipped when the counter overflows. */
             u8 counter = *(u8 *) (obj + 0x7e) + 1;
             Mtx44 rotMtx;
@@ -873,7 +873,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
-                fn_800224DC(arg0, 0xE);
+                FireActorMovementEvent(arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
@@ -882,7 +882,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
-                if (fn_80006F3C((Vec *) vecOut) != 0) {
+                if (GetStickWorldDirection((Vec *) vecOut) != 0) {
                     *(s32 *) (obj + 0xf8) = vecOut[0];
                     *(s32 *) (obj + 0xfc) = vecOut[1];
                     *(s32 *) (obj + 0x100) = vecOut[2];
@@ -915,7 +915,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 }
 
                 if (launched) {
-                    fn_800224DC(arg0, 0xB);
+                    FireActorMovementEvent(arg0, 0xB);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
@@ -1018,7 +1018,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
                         }
 
-                        fn_800224DC(arg0, 0x17);
+                        FireActorMovementEvent(arg0, 0x17);
                     }
                 }
             }
@@ -1080,11 +1080,11 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
         *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
         fn_8004F678();
         if (*(s32 *) (obj + 0) & 0x1000) {
-            fn_800224DC(arg0, 0x14);
+            FireActorMovementEvent(arg0, 0x14);
             UpdateSwingCorridorMovementState(arg0, arg1, farg0);
             return;
         }
-        fn_800224DC(arg0, 0x13);
+        FireActorMovementEvent(arg0, 0x13);
         UpdateSwingRotationMovementState(arg0, arg1, farg0);
         return;
     }
@@ -1168,11 +1168,11 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             /* Both sub-paths below fall through into the
                              * SAME "build and spawn the trail marker" tail
                              * (real disasm: the counter>4 path's
-                             * fn_800224DC(0xE) is immediately followed by
+                             * FireActorMovementEvent(0xE) is immediately followed by
                              * an unconditional branch INTO the
                              * MTRandomFloat/marker-build code, not a
                              * separate exit) - only the extra 0x14D/0xF4
-                             * events and the fn_80006F3C-vs-RotYToMtx44
+                             * events and the GetStickWorldDirection-vs-RotYToMtx44
                              * reflect step are skipped when the counter
                              * overflows. The whole spawn (either sub-path)
                              * then returns immediately - real disasm
@@ -1192,7 +1192,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
                                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
-                                fn_800224DC(arg0, 0xE);
+                                FireActorMovementEvent(arg0, 0xE);
                             } else {
                                 s32 vecOut[3];
 
@@ -1201,7 +1201,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
-                                if (fn_80006F3C((Vec *) vecOut) != 0) {
+                                if (GetStickWorldDirection((Vec *) vecOut) != 0) {
                                     *(s32 *) (obj + 0xf8) = vecOut[0];
                                     *(s32 *) (obj + 0xfc) = vecOut[1];
                                     *(s32 *) (obj + 0x100) = vecOut[2];
@@ -1233,7 +1233,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                     launched = 1;
                                 }
                                 if (launched) {
-                                    fn_800224DC(arg0, 0xB);
+                                    FireActorMovementEvent(arg0, 0xB);
                                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                                         fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
@@ -1366,7 +1366,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
             if ((u32) *(u32 *) (obj + 0xB8) >= 0x3E7U) {
                 if (*(s32 *) (obj + 0) & 0x1000) {
-                    fn_800224DC(arg0, 0x15);
+                    FireActorMovementEvent(arg0, 0x15);
                 } else {
                     *(f32 *) (obj + 0xC4) = lbl_8029CAFC;
                 }
@@ -1429,7 +1429,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                             }
                         }
 
-                        fn_800224DC(arg0, 0x17);
+                        FireActorMovementEvent(arg0, 0x17);
                     }
                 }
             }

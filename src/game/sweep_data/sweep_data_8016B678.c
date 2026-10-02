@@ -312,7 +312,7 @@ TexturedRect lbl_8016BBF0[3] = {
 
 
 /* Accessor search done: real callers found (disasm) - AxisAngleToMtx44,
- * Mtx44Identity, fn_80022108, ConcatMtx44, NormalizeVec3; confirmed real f32
+ * Mtx44Identity, ResetWalkerForLaunch, ConcatMtx44, NormalizeVec3; confirmed real f32
  * fields at offset 4 (a multiplier applied to another value before an
  * axis-angle rotation) and offset 16 (compared against an accumulating
  * timer as a threshold/duration) - offsets 0/8/12 have no confirmed reader.

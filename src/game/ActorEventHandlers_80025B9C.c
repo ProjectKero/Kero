@@ -44,7 +44,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/GetReflectionAngle.h"
-#include "game/fn_8000942C.h"
+#include "game/AimLevelPlayerAlongDirection.h"
 #include "game/fn_8003ED64.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/IndexedElementArray.h"
@@ -109,7 +109,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/RecordPlayerTurn.h"
 #include "game/ApplySpawnTemplateToTask.h"
 #include "game/AllocTask.h"
-#include "game/fn_80006888.h"
+#include "game/GetLevelDataValue.h"
 #include "game/fn_8003B620.h"
 #include "game/fn_80055B60.h"
 #include "game/OpClearChannelBitField0x18.h"
@@ -722,7 +722,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
         RotYToMtx44(rotMtx, (PI_F * ((f32 *) stack)[-1]) / 180.0f);
         RotatePoint(ctx + 0x24, ctx + 0x24, rotMtx);
         NormalizeVec3(ctx + 0x24);
-        fn_8000942C(level, ctx);
+        AimLevelPlayerAlongDirection(level, ctx);
         return;
     }
     case 5:
@@ -2360,12 +2360,12 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Reached only through g_actorEventOpcodeTable. Forwards 2 argSlots
- * values to fn_80006888, storing its return into dest->result.
+ * values to GetLevelDataValue, storing its return into dest->result.
  */
 void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = fn_80006888(stack[-2], stack[-1]);
+    dest->result = GetLevelDataValue(stack[-2], stack[-1]);
 }
 
 /**

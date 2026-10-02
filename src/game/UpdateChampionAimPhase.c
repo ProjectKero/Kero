@@ -8,7 +8,7 @@
 #include "game/CopySceneSlotView.h"
 #include "game/PlayUISound.h"
 #include "game/ActivateSceneView.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_8003ED64.h"
 #include "game/fn_80011418.h"
@@ -65,7 +65,7 @@ extern const f32 lbl_8029C980;
  *
  * On the first call for this state (`ctx->2 == 0`): same first-frame
  * targeting-reticle/aim-trail setup this whole aim/turn subsystem
- * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`fn_800224DC`/
+ * shares (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`FireActorMovementEvent`/
  * `SetAnimChannelNodeFlag` - matching game/SetupLevelStateTurn.c's own identical claim/
  * dismiss block, including its `rec->3 == 0xA` extra reticle-kind
  * toggle - and `ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera` for the aim
@@ -169,7 +169,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             PlaceAimTurnChildActors(rec2, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
             SetTargetIdAndFlag(childB, 0);
-            fn_800224DC(childA, 1);
+            FireActorMovementEvent(childA, 1);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                 SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, TRUE);
                 SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, FALSE);
@@ -177,7 +177,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         } else {
             PlaceAimTurnChildActors(rec2, childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-            fn_800224DC(childA, 1);
+            FireActorMovementEvent(childA, 1);
             SwitchAnimChannel(childA, 0);
             if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                 SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, FALSE);
@@ -390,7 +390,7 @@ tilt_check : {
                     PlaceAimTurnChildActors(rec3, childA2, childB2);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) & 0xDFFFFFBF);
                     SetTargetIdAndFlag(childB2, 0);
-                    fn_800224DC(childA2, 1);
+                    FireActorMovementEvent(childA2, 1);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 4), 5, TRUE);
                         SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 8), 5, FALSE);
@@ -398,7 +398,7 @@ tilt_check : {
                 } else {
                     PlaceAimTurnChildActors(rec3, childA2, NULL);
                     M2C_FIELD(childB2, s32 *, 0x10) = (s32) (M2C_FIELD(childB2, s32 *, 0x10) | 0x20000000 | 0x40);
-                    fn_800224DC(childA2, 1);
+                    FireActorMovementEvent(childA2, 1);
                     SwitchAnimChannel(childA2, 0);
                     if ((u8) M2C_FIELD(rec3, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec3, Actor **, 4), 5, FALSE);
@@ -417,7 +417,7 @@ tilt_check : {
                 PlaceAimTurnChildActors(rec4, childA3, childB3);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) & 0xDFFFFFBF);
                 SetTargetIdAndFlag(childB3, 0);
-                fn_800224DC(childA3, 1);
+                FireActorMovementEvent(childA3, 1);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
                     SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 4), 5, TRUE);
                     SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 8), 5, FALSE);
@@ -425,7 +425,7 @@ tilt_check : {
             } else {
                 PlaceAimTurnChildActors(rec4, childA3, NULL);
                 M2C_FIELD(childB3, s32 *, 0x10) = (s32) (M2C_FIELD(childB3, s32 *, 0x10) | 0x20000000 | 0x40);
-                fn_800224DC(childA3, 1);
+                FireActorMovementEvent(childA3, 1);
                 SwitchAnimChannel(childA3, 0);
                 if ((u8) M2C_FIELD(rec4, u8 *, 3) == 0xA) {
                     SetAnimChannelNodeFlag(M2C_FIELD(rec4, Actor **, 4), 5, FALSE);

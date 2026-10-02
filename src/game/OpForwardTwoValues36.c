@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/OpForwardTwoValues36.h"
 
 
@@ -19,5 +19,5 @@
  */
 void OpForwardTwoValues36(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800224DC((Actor *) stack[-2], stack[-1]);
+    FireActorMovementEvent((Actor *) stack[-2], stack[-1]);
 }

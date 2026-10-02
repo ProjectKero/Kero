@@ -100,8 +100,8 @@
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
 #include "game/sweep_data/TickPositionedSoundEmitter.h"
-#include "game/fn_80022718.h"
-#include "game/fn_8002299C.h"
+#include "game/TickCollisionTreeSiblings.h"
+#include "game/TickActorTrailPools.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
 
@@ -135,7 +135,7 @@
 #include "game/GameStates_3.h"
 extern void fn_80006AA4(void);
 extern void UpdateChampionSwingPhase(void);
-extern void fn_8000E3A4(void);
+extern void DrawChampionOverlay(void);
 extern FloatUvUvCorners lbl_8029BC40[1];
 
 /* Physically split out of game/GameStates.c (2026-09-24, continuing
@@ -212,7 +212,7 @@ u32 gap_05_80164984_data[1] = {
     0x00000000,
 };
 
-u32 lbl_80164988[396] = { // 0x630-byte UI data blob read by game/fn_8000E3A4.c's `widgetBase` (0x00-0x47 header words + 0x18-stride quad data from +0x60); not a cleanly nameable struct - that function also reads up to +0x1A48, past this object, into adjacent .data (see its own comment there).
+u32 lbl_80164988[396] = { // 0x630-byte UI data blob read by game/DrawChampionOverlay.c's `widgetBase` (0x00-0x47 header words + 0x18-stride quad data from +0x60); not a cleanly nameable struct - that function also reads up to +0x1A48, past this object, into adjacent .data (see its own comment there).
     0x42c00000, 0x43c80000, 0x440c0000, 0x43e00000, 0x00000000, 0x3a001800,
     0x42c00000, 0x43c80000, 0x440c0000, 0x43e00000, 0x00001800, 0x3a003000,
     0x42cc0000, 0x43c30000, 0x42fc0000, 0x43cf0000, 0x3a000c00, 0x3d001800,
@@ -283,7 +283,7 @@ u32 lbl_80164988[396] = { // 0x630-byte UI data blob read by game/fn_8000E3A4.c'
 
 /* s32 (not void*): entries are packed integers (e.g. 0x12801524 hi/lo
  * pairs) and small tags, with a few genuine self/sibling pointers -
- * read as s32 pairs by game/fn_8000E3A4.c. */
+ * read as s32 pairs by game/DrawChampionOverlay.c. */
 FloatUvUvCorners lbl_80164FB8[2] = {
     { 0x0000, 0x0000, 0x1C00, 0x3B6D },
     { 0x1C00, 0x0000, 0x3800, 0x3B6D },
@@ -353,7 +353,7 @@ FloatUvUvCorners lbl_801650E0[9] = {
 
 /* s32 (not void*): entries are packed integers (e.g. 0x12801524 hi/lo
  * pairs) and small tags, with a few genuine self/sibling pointers -
- * read as s32 pairs by game/fn_8000E3A4.c. */
+ * read as s32 pairs by game/DrawChampionOverlay.c. */
 FloatUvUvCorners lbl_80165128[4] = {
     { 0x0000, 0x0000, 0x1280, 0x1524 },
     { 0x1280, 0x0000, 0x2500, 0x1524 },
@@ -447,7 +447,7 @@ FloatUvUvCorners lbl_801652D8[16] = {
 
 /* s32 (not void*): entries are packed integers (e.g. 0x12801524 hi/lo
  * pairs) and small tags, with a few genuine self/sibling pointers -
- * read as s32 pairs by game/fn_8000E3A4.c. */
+ * read as s32 pairs by game/DrawChampionOverlay.c. */
 FloatUvUvCorners lbl_80165358[10] = {
     { 0x0000, 0x0000, 0x1280, 0x1524 },
     { 0x1280, 0x0000, 0x2500, 0x1524 },
@@ -524,7 +524,7 @@ FloatUvUvCorners lbl_801654C0[8] = {
 
 /* s32 (not void*): entries are packed integers (e.g. 0x12801524 hi/lo
  * pairs) and small tags, with a few genuine self/sibling pointers -
- * read as s32 pairs by game/fn_8000E3A4.c. */
+ * read as s32 pairs by game/DrawChampionOverlay.c. */
 FloatUvUvCorners lbl_80165500[8] = {
     { 0x0000, 0x0000, 0x1280, 0x1F28 },
     { 0x1280, 0x0000, 0x2500, 0x1F28 },
@@ -596,7 +596,7 @@ FloatUvUvCorners lbl_80165650[6] = {
 
 /* s32 (not void*): entries are packed integers (e.g. 0x12801524 hi/lo
  * pairs) and small tags, with a few genuine self/sibling pointers -
- * read as s32 pairs by game/fn_8000E3A4.c. */
+ * read as s32 pairs by game/DrawChampionOverlay.c. */
 FloatUvUvCorners lbl_80165680[6] = {
     { 0x3000, 0x0000, 0x3C00, 0x0C00 },
     { 0x0000, 0x0C00, 0x0C00, 0x1800 },
@@ -656,7 +656,7 @@ FloatUvUvCorners lbl_80165778[5] = {
 
 /* s32 (not void*): entries are packed integers (e.g. 0x12801524 hi/lo
  * pairs) and small tags, with a few genuine self/sibling pointers -
- * read as s32 pairs by game/fn_8000E3A4.c. */
+ * read as s32 pairs by game/DrawChampionOverlay.c. */
 FloatUvUvCorners lbl_801657A0[5] = {
     { 0x2400, 0x0C00, 0x3000, 0x1800 },
     { 0x3000, 0x0C00, 0x3C00, 0x1800 },
@@ -845,7 +845,7 @@ u32 lbl_80166058[18] = {
 };
 
 /* Content table of the per-language 0x80165xxx cluster indexed by
- * lbl_801661D0 (also read directly by game/fn_8000E3A4.c at widgetBase
+ * lbl_801661D0 (also read directly by game/DrawChampionOverlay.c at widgetBase
  * +0x1758). */
 void *lbl_801660A0[76] = {
     (void*)0x0c001800,
@@ -929,7 +929,7 @@ void *lbl_801660A0[76] = {
 /* Per-language content-table index: 30 pointers = 5 per language x 6
  * languages (read by game/DrawScrollingNameBannerPair.c as
  * [lang*5+idx]; its 0x801660E0+ region is also aliased by game/
- * fn_8000E3A4.c's widgetBase +0x1758). Targets the per-language content
+ * DrawChampionOverlay.c's widgetBase +0x1758). Targets the per-language content
  * tables of the 0x80165xxx cluster, several shared between languages
  * (e.g. lbl_80165820 x3) plus one self-reference. Stays lbl_ until
  * fn_800A1BE0 (header-only, not decompiled) is landed - it is the one
@@ -1007,17 +1007,17 @@ u32 lbl_80166400[8] = {
 };
 
 void *jumptable_80166420[11] = {
-    (void*)((u8*)fn_8000E3A4 + 0x1b1c),
-    (void*)((u8*)fn_8000E3A4 + 0x182c),
-    (void*)((u8*)fn_8000E3A4 + 0x18f4),
-    (void*)((u8*)fn_8000E3A4 + 0x1890),
-    (void*)((u8*)fn_8000E3A4 + 0x1958),
-    (void*)((u8*)fn_8000E3A4 + 0x1b1c),
-    (void*)((u8*)fn_8000E3A4 + 0x181c),
-    (void*)((u8*)fn_8000E3A4 + 0x1b1c),
-    (void*)((u8*)fn_8000E3A4 + 0x1b1c),
-    (void*)((u8*)fn_8000E3A4 + 0x1b1c),
-    (void*)((u8*)fn_8000E3A4 + 0x1994),
+    (void*)((u8*)DrawChampionOverlay + 0x1b1c),
+    (void*)((u8*)DrawChampionOverlay + 0x182c),
+    (void*)((u8*)DrawChampionOverlay + 0x18f4),
+    (void*)((u8*)DrawChampionOverlay + 0x1890),
+    (void*)((u8*)DrawChampionOverlay + 0x1958),
+    (void*)((u8*)DrawChampionOverlay + 0x1b1c),
+    (void*)((u8*)DrawChampionOverlay + 0x181c),
+    (void*)((u8*)DrawChampionOverlay + 0x1b1c),
+    (void*)((u8*)DrawChampionOverlay + 0x1b1c),
+    (void*)((u8*)DrawChampionOverlay + 0x1b1c),
+    (void*)((u8*)DrawChampionOverlay + 0x1994),
 };
 
 u32 gap_05_8016644C_data[1] = {

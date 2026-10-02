@@ -7,7 +7,7 @@
 #include "game/MTRandom.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_8004EA90.h"
 #include "game/fn_8004ED54.h"
@@ -47,7 +47,7 @@ s32 fn_8004ED54(Actor *target, Actor *mover, void *moverPos) {
         dx = target->pos.x - mover->pos.x;
         dz = target->pos.z - mover->pos.z;
         if (dz * dz + dx * dx < lbl_8029D5C4) {
-            fn_800224DC(mover, 8);
+            FireActorMovementEvent(mover, 8);
             extra->rider = g_levelData->player;
             extra->unk24 = lbl_8029D5C8;
             axis.x = target->rot[0].x;

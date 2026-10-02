@@ -58,7 +58,7 @@ extern u32 lbl_80164824[3]; /* see game/GameStates_3.c's own declaration */
  *    `g_levelData->0x85F0` (the current course index) via the SAME
  *    "0x1D->0, 0x1C->4, else (courseIndex-8)/4" special-case mapping
  *    documented in game/LevelStateAttractMode.c's own top comment for
- *    its sibling `fn_800063B4` (a real, separately-named helper there -
+ *    its sibling `GetCoursePlanetIndex` (a real, separately-named helper there -
  *    here the identical logic is duplicated inline instead of called,
  *    the same per-TU-duplicate class as this cluster's other siblings).
  *    Clears the active actor's own `+0x2F0` flag (the SAME field

@@ -6,7 +6,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/CalcProjectileRange.h"
 #include "game/fn_80134D70.h"
 #include "game/MTRandomFloat.h"
@@ -22,7 +22,7 @@
 #include "game/Scene.h"
 #include "game/AppendActorHistoryEntry.h"
 #include "game/MotionTrailBuffer.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -207,7 +207,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             slot44 = src2;
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
             M2C_FIELD(temp_r30, f32 *, 0x34) = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
-            fn_800224DC(actor, 8);
+            FireActorMovementEvent(actor, 8);
             actorLink = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x4C), void **, 0x74);
             M2C_FIELD(actorLink, u16 *, 0x56) = (u16) (M2C_FIELD(actorLink, u16 *, 0x56) & 0xFFFE);
             actorLink2 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x50), void **, 0x74);
@@ -370,7 +370,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
                  * placeholder, a known non-byte-exact residual. */
                 f32 speed = CalcProjectileSpeed(0.0f, -(PI_F / 4.0f), M2C_FIELD(anim, f32 *, 0x18));
                 f32 rand = (f32) RandomSign();
-                fn_80022108((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
+                ResetWalkerForLaunch((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
             }
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);

@@ -12,7 +12,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_800128F8.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8003E43C.h"
 #include "game/FindNodeHitBySweep.h"
@@ -99,7 +99,7 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
         if (!skip && ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4)) {
             *(void **) (obj + 4) = hitNode;
-            fn_800224DC(arg0, 0x17);
+            FireActorMovementEvent(arg0, 0x17);
         }
         return;
     }
@@ -162,7 +162,7 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
                     NormalizeVec3(self + 0x44);
                     CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                     NormalizeVec3(self + 0x5C);
-                    fn_800224DC(arg0, 0xE);
+                    FireActorMovementEvent(arg0, 0xE);
                 }
             }
 
@@ -171,7 +171,7 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
 
                 if (kind != 0xC && kind != 4) {
                     *(void **) (obj + 4) = found;
-                    fn_800224DC(arg0, 0x17);
+                    FireActorMovementEvent(arg0, 0x17);
                 }
             }
             return;

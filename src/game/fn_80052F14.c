@@ -5,7 +5,7 @@
 #include "game/RingShapeIndices.h"
 #include "game/GameState.h"
 #include "game/Scene.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_80085980.h"
@@ -28,7 +28,7 @@ extern const f32 lbl_8029D99C; /* 3.0f */
  * own `extraData`; if its own `+0x0` byte has bit 0x80 set, returns 0
  * (a no-op skip). Otherwise calls fn_80085980
  * (target, mover's own position) - fails (returns 2) if it returns
- * negative. On success: `fn_800224DC(mover, 8)`, then initializes
+ * negative. On success: `FireActorMovementEvent(mover, 8)`, then initializes
  * `target`'s own `extraData` as an "attached projectile" record: caches
  * `fn_80085980`'s own return into its own `+0x54`, copies `mover`'s own
  * `extraData->0x18` float into its own `+0x3c`, sets its own `+0x34`/
@@ -74,7 +74,7 @@ s32 fn_80052F14(Actor *target, Actor *mover, void *moverPos) {
 
         result = fn_80085980(target, &mover->pos);
         if (result >= 0) {
-            fn_800224DC(mover, 8);
+            FireActorMovementEvent(mover, 8);
 
             targetExtra = (u8 *) target->extraData;
             *(u16 *) (targetExtra + 0x54) = (u16) result;

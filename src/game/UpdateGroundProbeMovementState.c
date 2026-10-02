@@ -20,7 +20,7 @@
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/OctreeCollision.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/StartSceneViewFollow.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800128F8.h"
@@ -92,7 +92,7 @@ extern s32 AccumulateSweepAgainstFaceRecordList(void *node, void *actor, f32 *po
  * value 0x7F), or bit 0x100 was set and the accumulated slide distance
  * (ComputeDistance3D) exceeds threshold, fires fn_800128F8 or spawns a
  * hit-reaction node (CalcProjectileSpeed duration, SimulateProjectileLanding probe,
- * fn_8003ED64 spawn, fn_800224DC event 0xA) exactly like
+ * fn_8003ED64 spawn, FireActorMovementEvent event 0xA) exactly like
  * UpdateCorridorFollowMovementState's own corridor-advance block.
  *
  * When a ground node is adopted, the tangent frame at self+0x44/+0x5c is
@@ -298,7 +298,7 @@ void UpdateGroundProbeMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
 
                 if (TryCollectMotionSweep((MotionSweep *) marker)) {
-                    fn_800224DC(arg0, 0xA);
+                    FireActorMovementEvent(arg0, 0xA);
                 } else {
                     fn_800128F8(arg0, arg1);
                 }

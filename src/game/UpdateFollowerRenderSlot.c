@@ -6,7 +6,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/SharedConstants.h"
 #include "game/fabsf.h"
-#include "game/fn_80010C58.h"
+#include "game/SettleYOnGround.h"
 #include "game/UpdateFollowerRenderSlot.h"
 
 extern const f32 lbl_8029CA80; /* 1e-7: smallest root motion worth applying */
@@ -49,7 +49,7 @@ void UpdateFollowerRenderSlot(Actor *actor, RenderSlotExtraData *extra, f32 dt) 
 
     if (fabsf(extra->rootDelta.y) > lbl_8029CA80) {
         AddVec(&target, &actor->pos, &extra->rootDelta);
-        fn_80010C58(actor, &target);
+        SettleYOnGround(actor, &target);
         actor->pos = target;
     }
 }

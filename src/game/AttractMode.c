@@ -55,7 +55,7 @@
 #include "game/SinCosPoly.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PlayUISound.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/ScaleRecord.h"
 #include "game/IsScaleRecordFinished.h"
 #include "game/fn_80134D70.h"
@@ -66,9 +66,9 @@
 #include "game/fn_8001149C.h"
 #include "game/IsModelAnimPastMarker.h"
 #include "game/fn_800114F4.h"
-#include "game/fn_80021FE8.h"
-#include "game/fn_8002226C.h"
-#include "game/fn_80022368.h"
+#include "game/StartRandomLob.h"
+#include "game/StartWalkerSweep.h"
+#include "game/StartWalkerSweepUnscaled.h"
 #include "game/fn_800BCD38.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/fn_800BCF70.h"
@@ -82,7 +82,7 @@
 #include "game/sweep/fn_80010130.h"
 #include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/OrbitSceneViewCamera.h"
-#include "game/fn_80010C58.h"
+#include "game/SettleYOnGround.h"
 #include "game/fn_80095534.h"
 #include "game/fn_8006CCF0.h"
 #include "game/fn_800BD6A8.h"
@@ -111,7 +111,7 @@
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/DrawCameraTargetBillboard.h"
 #include "game/fn_80007B88.h"
-#include "game/fn_8000E3A4.h"
+#include "game/DrawChampionOverlay.h"
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawLevelTickQuad.h"
 #include "game/AccumulateLevelTickAndCStickDelta.h"
@@ -134,7 +134,7 @@
 #include "game/ConditionalHeapFree2.h"
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
-#include "game/fn_800101E4.h"
+#include "game/FreeLevelTextureSets.h"
 #include "game/fn_8006D49C.h"
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
@@ -156,10 +156,10 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AllocScaleRecord.h"
 #include "game/CreateFadeTask.h"
-#include "game/fn_800063B4.h"
+#include "game/GetCoursePlanetIndex.h"
 #include "game/fn_800ABFE0.h"
 #include "game/SpawnLevelPlayer.h"
-#include "game/fn_80010238.h"
+#include "game/LoadLevelTextureSets.h"
 #include "game/fn_80050788.h"
 #include "game/fn_80066F10.h"
 #include "game/fn_8006D57C.h"
@@ -169,7 +169,7 @@
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/fn_80007C20.h"
+#include "game/TurnSlot7ToRandomHeading.h"
 #include <dolphin/os.h>
 #include "game/MathConstants.h"
 
@@ -917,7 +917,7 @@ extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by
  * equality m2c's own raw output renders them as (cross-checked directly
  * against disasm, same combined-condition-bits idiom this project has hit
  * before). Each kind forwards a per-child "target lock" state
- * (`fn_8002226C`/`fn_80021FE8`/`fn_80022368`) and looks up a per-kind
+ * (`StartWalkerSweep`/`StartRandomLob`/`StartWalkerSweepUnscaled`) and looks up a per-kind
  * sound-event id from a small `lbl_801693F4` row table before calling
  * `SetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
  *
@@ -1016,7 +1016,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
             }
             kind = 6;
-            fn_8002226C((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
+            StartWalkerSweep((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
             soundEvent = 0x12E;
         } else if (M2C_FIELD(arg0, f32 *, 0x468) < 0.25f) {
             M2C_FIELD(arg0, s32 *, 4) |= 0x80;
@@ -1028,7 +1028,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
             }
             kind = 4;
-            fn_80021FE8((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300));
+            StartRandomLob((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300));
             soundEvent = 0x12F;
         } else {
             f32 threshold = 0.98f;
@@ -1063,7 +1063,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            fn_80022368((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
+            StartWalkerSweepUnscaled((Actor *) anim, (MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x460);
         }
 
         {
@@ -1146,13 +1146,13 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
                             M2C_FIELD(arg0, void **, 0x294) = anim;
                             SetTargetIdAndFlag(childB, 1);
                             if (M2C_FIELD(arg0, s32 *, 4) & 1) {
-                                fn_800224DC(anim, 3);
+                                FireActorMovementEvent(anim, 3);
                                 PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), 7650.0f, 1939.0f, 255.0f, kRoundDataField0x3CZero);
                                 }
                             } else {
-                                fn_800224DC(anim, 2);
+                                FireActorMovementEvent(anim, 2);
                                 PlaySfxAtPositionB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 20.0f);
                                 if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                     s32 flags2 = M2C_FIELD(arg0, s32 *, 4);
@@ -1463,7 +1463,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * subsystem as game/SetupLevelStateTurn.c/game/UpdateChampionAimPhase.c (sibling
  * functions, all 3 share this same shape): on the first frame of a new
  * turn (`arg0->2 == 0`), sets up the active-slot targeting reticle
- * (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`fn_800224DC`) and aim
+ * (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`FireActorMovementEvent`) and aim
  * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera`),
  * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
  * one spline step (`SimulateProjectileLanding`/`fn_8003ED64`). Then handles the
@@ -1479,7 +1479,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * Finishes with a 3D distance recompute
  * (`ComputeDistance3D` against a hand-transcribed delta subtract) and
  * copies the active slot's own spline-cache buffer into up to 2 mirror
- * slots via `fn_80010C58`.
+ * slots via `SettleYOnGround`.
  *
  * Confirmed via m2c (build/GKREB2/asm/auto_01_80094F40_text.s) plus
  * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
@@ -1510,11 +1510,11 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
                 PlaceAimTurnChildActors(rec, childA, childB);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                 SetTargetIdAndFlag(childB, 0);
-                fn_800224DC(childA, 1);
+                FireActorMovementEvent(childA, 1);
             } else {
                 PlaceAimTurnChildActors(rec, childA, NULL);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                fn_800224DC(childA, 1);
+                FireActorMovementEvent(childA, 1);
                 SwitchAnimChannel(childA, 0);
             }
         }
@@ -1662,11 +1662,11 @@ block_40:
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                     SetTargetIdAndFlag(childB, 0);
-                    fn_800224DC(childA, 1);
+                    FireActorMovementEvent(childA, 1);
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                    fn_800224DC(childA, 1);
+                    FireActorMovementEvent(childA, 1);
                     SwitchAnimChannel(childA, 0);
                 }
             }
@@ -1681,11 +1681,11 @@ block_40:
                 PlaceAimTurnChildActors(rec2, childA, childB);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                 SetTargetIdAndFlag(childB, 0);
-                fn_800224DC(childA, 1);
+                FireActorMovementEvent(childA, 1);
             } else {
                 PlaceAimTurnChildActors(rec2, childA, NULL);
                 M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                fn_800224DC(childA, 1);
+                FireActorMovementEvent(childA, 1);
                 SwitchAnimChannel(childA, 0);
             }
         }
@@ -1693,7 +1693,7 @@ block_40:
 
     {
         void *slotBuf = M2C_FIELD(rec, void **, 4);
-        fn_80010C58((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
+        SettleYOnGround((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
         {
             void *m1 = M2C_FIELD(rec, void **, 8);
             if (m1 != NULL) {
@@ -1901,7 +1901,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
             if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
                 SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 0);
             }
-            fn_800224DC(anim, 0);
+            FireActorMovementEvent(anim, 0);
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xBFFFFFFC);
 
             newActor = ActivateSceneView(scene, 0);
@@ -2453,7 +2453,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
-    fn_8000E3A4(ctx);
+    DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
 
@@ -2636,7 +2636,7 @@ void ExitLevelStateAttractMode(void) {
         FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
-    fn_800101E4(ctx);
+    FreeLevelTextureSets(ctx);
 
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
@@ -2684,7 +2684,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    creation call anywhere in this function.
  *
  * 2) The selected course's index feeds a small fixed background-color
- *    palette instead of an asset-table lookup: `fn_800063B4` (real
+ *    palette instead of an asset-table lookup: `GetCoursePlanetIndex` (real
  *    confirmed 0-arg signature - reads `g_levelData+0x85F0` itself, the
  *    SAME "0x1D->0, 0x1C->4, else (courseIndex-8)/4" special-case mapping
  *    Champion's own init already uses for `lbl_80167518` indexing) picks
@@ -2881,7 +2881,7 @@ void InitLevelStateAttractMode(void) {
         }
     }
 
-    fn_80010238(ctx);
+    LoadLevelTextureSets(ctx);
     SetSyncDvdRead();
 
     /* Load each player's character voice bank unless it is already loaded. */
@@ -2917,7 +2917,7 @@ void InitLevelStateAttractMode(void) {
         *(s32 *) (ctx + 0x29C) = -1;
         ctx[0xD] = 0;
         ctx[0xE] = 0;
-        fn_80007C20(ctx, -1, flags, actorObj);
+        TurnSlot7ToRandomHeading(ctx, -1, flags, actorObj);
     }
 
     *(s32 *) (ctx + 0x2CC) = 0x5DC;
@@ -2941,7 +2941,7 @@ void InitLevelStateAttractMode(void) {
     g_screenFadeOverlay.flags |= 1;
     *(s32 *) (ctx + 0x7C) = 0;
 
-    switch ((s32) fn_800063B4()) {
+    switch ((s32) GetCoursePlanetIndex()) {
     case 0:
         g_textClearColor = 0x1D8832FF;
         break;

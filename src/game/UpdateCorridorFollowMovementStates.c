@@ -12,7 +12,7 @@
 #include "game/fn_80012E04.h"
 #include "game/Scene.h"
 #include "game/RenderSlotAnim.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/RotatePoint.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/MTRandomFloat.h"
@@ -23,7 +23,7 @@
 #include "game/fn_8003ED64.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/CalcProjectileRange.h"
-#include "game/fn_80006F3C.h"
+#include "game/GetStickWorldDirection.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8004F6A4.h"
 #include "game/fn_800B32D0.h"
@@ -33,7 +33,7 @@
 #include "game/PsVec.h"
 #include <dolphin/mtx.h>
 #include "game/TransformAndNormalizeVectors.h"
-#include "game/fn_80011944.h"
+#include "game/FindGroundHeightWithOctree.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/fn_8003E43C.h"
 
@@ -156,10 +156,10 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
         if (atEnd) {
             /* Both sub-paths below fall through into the SAME "build and
              * spawn the trail marker" tail (real disasm: the counter>4
-             * path's fn_800224DC(0xE) is immediately followed by an
+             * path's FireActorMovementEvent(0xE) is immediately followed by an
              * unconditional branch INTO the MTRandomFloat/marker-build
              * code, not a separate exit) - only the extra 0x14D/0xF4
-             * events and the fn_80006F3C-vs-RotYToMtx44 reflect step are
+             * events and the GetStickWorldDirection-vs-RotYToMtx44 reflect step are
              * skipped when the counter overflows. */
             u8 counter = *(u8 *) (obj + 0x7e) + 1;
             Mtx44 rotMtx;
@@ -172,7 +172,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x20;
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
-                fn_800224DC(arg0, 0xE);
+                FireActorMovementEvent(arg0, 0xE);
             } else {
                 s32 vecOut[3];
 
@@ -181,7 +181,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(s32 *) ((u8 *) g_levelData + 4) |= 0x04000000;
                 fn_8004F6A4(self + 0x38, arg0, g_levelData, lbl_8029CB78);
 
-                if (fn_80006F3C((Vec *) vecOut) != 0) {
+                if (GetStickWorldDirection((Vec *) vecOut) != 0) {
                     *(s32 *) (obj + 0xf8) = vecOut[0];
                     *(s32 *) (obj + 0xfc) = vecOut[1];
                     *(s32 *) (obj + 0x100) = vecOut[2];
@@ -208,7 +208,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
                 fn_8003ED64(marker);
                 marker->unk7E = 0;
 
-                fn_800224DC(arg0, 0xB);
+                FireActorMovementEvent(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                     fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
@@ -273,8 +273,8 @@ fallback:
  *
  * Was missing a whole branch (found via disasm re-check): once
  * `obj->0xb8 >= 0x580` (a THIRD threshold above the `>= 0x50c` one
- * already handled), calls `fn_800224DC(self, 0xc)` then
- * `fn_80011944(self, obj, &localVec, 0)` - if it returns 5, copies
+ * already handled), calls `FireActorMovementEvent(self, 0xc)` then
+ * `FindGroundHeightWithOctree(self, obj, &localVec, 0)` - if it returns 5, copies
  * the hit position `*lbl_8029C088` into `obj->0x60`, clears
  * `obj->0x4`, and dispatches event 0x17; if it returns >=0 (but not
  * 5), sets `self->0x3c = localVec[0] + obj->0x9c`. Retail falls
@@ -337,13 +337,13 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
             f32 hit[3];
             s32 result;
 
-            fn_800224DC((Actor *) self, 0xc);
-            result = fn_80011944(self, obj, hit, NULL);
+            FireActorMovementEvent((Actor *) self, 0xc);
+            result = FindGroundHeightWithOctree(self, obj, hit, NULL);
 
             if (result == 5) {
                 *(Vec *) (obj + 0x60) = *lbl_8029C088;
                 *(s32 *) (obj + 4) = 0;
-                fn_800224DC((Actor *) self, 0x17);
+                FireActorMovementEvent((Actor *) self, 0x17);
             } else if (result >= 0) {
                 *(f32 *) (self + 0x3c) = hit[0] + *(f32 *) (obj + 0x9c);
             }
@@ -452,7 +452,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
                     }
                 }
 
-                fn_800224DC(arg0, 0x17);
+                FireActorMovementEvent(arg0, 0x17);
             }
         }
     }

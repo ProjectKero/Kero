@@ -7,7 +7,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/BindTextRenderState.h"
 #include "game/GetLanguage.h"
-#include "game/fn_800063B4.h"
+#include "game/GetCoursePlanetIndex.h"
 #include "game/sweep/IsScaleRecordActive.h"
 #include "game/DrawText.h"
 #include "game/DrawFloatUvRectQuad.h"
@@ -46,7 +46,7 @@ extern CurveChannel lbl_8029BDA0;
 
 
 
-/* real 0-arg, s32-returning signature, game/fn_800063B4.c - return value discarded in case 0's own call, used in case 3's own call */
+/* real 0-arg, s32-returning signature, game/GetCoursePlanetIndex.c - return value discarded in case 0's own call, used in case 3's own call */
 #include "game/FlushMessageTextureCacheEntry.h"
 
 
@@ -258,11 +258,11 @@ void DrawScrollingNameBannerPair(void *ctx) {
     }
 
     if (IsScaleRecordActive(*(ScaleRecord **) (c + 0x85F4)) != 0) {
-        s32 idx = fn_800063B4();
+        s32 idx = GetCoursePlanetIndex();
         s32 lang1 = GetLanguage();
         /* lbl_80166248 is a [6 languages][5-byte row] byte table read as
          * [lang][5-byte row]: GetLanguage returns
-         * g_gameSettings.language (0-5), and fn_800063B4() is a small column
+         * g_gameSettings.language (0-5), and GetCoursePlanetIndex() is a small column
          * selector (0-4, from g_levelData's byte @+0x85f0). This picks the idx-th
          * byte of the current language's 5-byte row. lbl_80166248 is now a clean
          * u8[32] (the [6][5] table + 2 pad bytes); the trailing float-like words
@@ -398,7 +398,7 @@ s32 TeardownChampionTexBindingCache(void *ctx_) {
  *   decay math (`value = (value + dt) * 30.0f`, compared against
  *   a per-field threshold), advancing to state 2/3/6 respectively once
  *   its own field settles.
- * - State 3: calls `fn_800063B4()` (0-arg, return value truncated into
+ * - State 3: calls `GetCoursePlanetIndex()` (0-arg, return value truncated into
  *   `SetScaleRecordType`'s own `u16` 2nd arg after adding 0x15) then
  *   `SetScaleRecordType` on the level's own "resolved course handle"
  *   (`ctx->85F4` - same field game/UpdateChampionCompletionPhase.c's own top comment
@@ -438,7 +438,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
         u8 *rec = *(u8 **) (ctx + 0x5F0);
 
         ctx[0xE] = 0;
-        fn_800063B4();
+        GetCoursePlanetIndex();
 
         *(void **) (ctx + 0x5EC) = Z_Malloc(0x68);
         if (*(void **) (ctx + 0x5EC) == NULL) {
@@ -489,7 +489,7 @@ s32 UpdateChampionResultsBannerSequencer(void *ctx_, f32 dt) {
     }
 
     case 3:
-        SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), (u16) (fn_800063B4() + 0x15), 0);
+        SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), (u16) (GetCoursePlanetIndex() + 0x15), 0);
         ctx[2] = (u8) (ctx[2] + 1);
         break;
 

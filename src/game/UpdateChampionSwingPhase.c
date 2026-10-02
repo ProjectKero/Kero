@@ -14,7 +14,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PlayUISound.h"
 #include "doom/z_zone.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/ScaleRecord.h"
 #include "game/IsScaleRecordFinished.h"
@@ -26,9 +26,9 @@
 #include "game/ResolvedCourseHandle.h"
 #include "game/IsModelAnimPastMarker.h"
 #include "game/fn_800114F4.h"
-#include "game/fn_80021FE8.h"
-#include "game/fn_8002226C.h"
-#include "game/fn_80022368.h"
+#include "game/StartRandomLob.h"
+#include "game/StartWalkerSweep.h"
+#include "game/StartWalkerSweepUnscaled.h"
 #include "game/fn_800BCD38.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/fn_800BCF70.h"
@@ -86,22 +86,22 @@ extern const f32 lbl_8029C97C; /* 5.0f */
  * drive) is resolved into one of 4 outcome "kinds" via real, confirmed
  * disasm-verified thresholds:
  *  - `ctx->4 & 1` set (a full-power/instant-confirm flag from an earlier
- *    state): kind 6, sound event 0x12E, `fn_8002226C`.
+ *    state): kind 6, sound event 0x12E, `StartWalkerSweep`.
  *  - else `ctx->468 < 0.25` (`lbl_8029C92C`): kind 4, sound event 0x12F,
- *    `fn_80021FE8` - THE REAL "TRIPPING/WEAK" OUTCOME the user described.
+ *    `StartRandomLob` - THE REAL "TRIPPING/WEAK" OUTCOME the user described.
  *  - else `ctx->300 >= ctx->304` AND `ctx->468 >= 0.98` (`lbl_8029C940`,
  *    or `0.95`/`lbl_8029C944` when `ctx->29C == 8`, a costume-dependent
  *    variant): kind 0, sound event 0x130, `ctx->468` clamped to `1.0`,
- *    `ctx->4 |= 0x100`, `fn_80022368` - THE REAL "POWERED-UP" OUTCOME.
+ *    `ctx->4 |= 0x100`, `StartWalkerSweepUnscaled` - THE REAL "POWERED-UP" OUTCOME.
  *  - else (0.25 <= power < threshold, or the `ctx->300`/`ctx->304` gate
- *    fails): kind 2, sound event 0x12E, `fn_80022368` - a real "default/
+ *    fails): kind 2, sound event 0x12E, `StartWalkerSweepUnscaled` - a real "default/
  *    mid-power" outcome distinct from both extremes.
  * Both `>=` comparisons compile as `fcmpo`+`cror eq,gt,eq` (the same
  * combined-condition-bits idiom this project has hit many times before,
  * cross-checked directly against disasm at 0x8000A2E8/0x8000A2F4 - NOT
  * the `==` m2c's own raw output renders them as). Each kind forwards the
- * per-child "target lock" state (`fn_8002226C`/`fn_80021FE8`/
- * `fn_80022368`), looks up a per-kind sound-event id from the SAME
+ * per-child "target lock" state (`StartWalkerSweep`/`StartRandomLob`/
+ * `StartWalkerSweepUnscaled`), looks up a per-kind sound-event id from the SAME
  * `lbl_801693F4` row table `DispatchAttractModeAimReaction` uses, and calls
  * `SetActorExtraDataFields0x114And0x7E`/`PlaySfxAtPositionB`.
  * Every `PlaySfxAtPositionB` call in this function passes a real
@@ -194,7 +194,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 5);
             }
             kind = 6;
-            fn_8002226C((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweep((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
             soundEvent = 0x12E;
         } else if (M2C_FIELD(ctx, f32 *, 0x468) < lbl_8029C92C) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
@@ -207,7 +207,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 SetActorReactionKindAndSwitchAnim((s32) M2C_FIELD(rec, u32 *, 0xC), 4);
             }
             kind = 4;
-            fn_80021FE8((Actor *) anim, (MotionSweep *) (ctx + 0x300));
+            StartRandomLob((Actor *) anim, (MotionSweep *) (ctx + 0x300));
             soundEvent = 0x12F;
         } else {
             f32 threshold = lbl_8029C940;
@@ -245,7 +245,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 kind = 2;
                 soundEvent = 0x12E;
             }
-            fn_80022368((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
+            StartWalkerSweepUnscaled((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
         }
 
         {
@@ -323,13 +323,13 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                         M2C_FIELD(ctx, void **, 0x294) = anim;
                         SetTargetIdAndFlag(childB, 1);
                         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
-                            fn_800224DC(anim, 3);
+                            FireActorMovementEvent(anim, 3);
                             PlaySfxAtPositionB(0x144U, (u8 *) childB + 0x38, 100.0f);
                             if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                 InitRumbleChannelPattern(g_padRumbleChannels, (s8) M2C_FIELD(rec, s8 *, 0x7D), lbl_8029C954, lbl_8029C958, lbl_8029C95C, lbl_8029C8D8);
                             }
                         } else {
-                            fn_800224DC(anim, 2);
+                            FireActorMovementEvent(anim, 2);
                             PlaySfxAtPositionB(lbl_801647A4[M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u16 *, 0x78)], (u8 *) childB + 0x38, 100.0f);
                             if ((s8) M2C_FIELD(rec, s8 *, 0x7D) >= 0) {
                                 s32 flags2 = M2C_FIELD(ctx, s32 *, 4);

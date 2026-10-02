@@ -22,7 +22,7 @@
 #include "game/RotateVectors.h"
 #include "game/TransformPoint.h"
 #include "game/UnitAxes.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 
 
 extern const f32 lbl_8029DC68;
@@ -176,7 +176,7 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
                 fn_80134D70((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 6);
             }
             PlaySfxAtPositionB(0x160, &extra->trigger->pos, lbl_8029DC70);
-            fn_800224DC(carried, 8);
+            FireActorMovementEvent(carried, 8);
             SwitchAnimChannel(carried, 0x15);
             carried->pos.y -= lbl_8029DC74;
         }
@@ -290,7 +290,7 @@ s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData 
                 RotateVectors(basis.m, &extra->trigger->rot[0], g_unitAxes, 3);
                 extra->trigger->flags &= ~0x40;
                 extra->trigger->flags |= ACTOR_FLAG_ROTATED;
-                fn_800224DC(player, 8);
+                FireActorMovementEvent(player, 8);
                 extra->carried = player;
                 extra->unk20 = lbl_8029DC6C;
                 extra->state = 1;

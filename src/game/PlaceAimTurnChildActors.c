@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include <math.h>
 #include "game/PlaceAimTurnChildActors.h"
-#include "game/fn_80010C58.h"
+#include "game/SettleYOnGround.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 
@@ -40,13 +40,13 @@ extern const f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance thresho
  * From that candidate, offsets AGAIN along `child`'s rotation ROW 0 by
  * -0.6 to get a "near" point (and, only for `rec[3]` kind 7/8, nudges it
  * further along row 2 by +0.2), then calls
- * `fn_80010C58(primary, &near)` (a ground-height/steppable-node snap
+ * `SettleYOnGround(primary, &near)` (a ground-height/steppable-node snap
  * utility - see game/FindNearestSteppableNodeY.c's own top comment,
  * which documents that function's real internal helper) to snap `near`
  * in place. If the snapped `near.y` ends up within 0.25 of `child`'s own
  * Y, `near` is used as `primary`'s final position outright. Otherwise, a
  * SECOND candidate ("far") is built the same way using +0.6 instead of
- * -0.6, also snapped via `fn_80010C58`; whichever of `near`/`far` ends up
+ * -0.6, also snapped via `SettleYOnGround`; whichever of `near`/`far` ends up
  * with a Y closer to `child`'s own Y wins - if `far` wins, an extra
  * "adjusted position" flag (bit 0x01000000) is OR'd into the +0x74
  * extra-data flags word of `rec[4]`, `rec[8]` (if set), and `rec[0xc]`
@@ -55,10 +55,10 @@ extern const f64 lbl_8029C990; /* 0.25  - ground-height-match acceptance thresho
  * confirmed asymmetry in retail's own control flow, not a guess.
  *
  * Finally, re-fetches `rec[4]` and snaps its own (now-final) position
- * in place via one more `fn_80010C58(primary, &primary->pos)` call
+ * in place via one more `SettleYOnGround(primary, &primary->pos)` call
  * (the same generic "snap my own position" idiom used standalone
  * elsewhere in this project, e.g. game/SetupAimTurnState.c's own
- * `fn_80010C58(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
+ * `SettleYOnGround(slotBuf, (u8*)slotBuf + 0x38)`), then propagates
  * `primary`'s complete position+rotation (12 words, +0x38..+0x68) to
  * `rec[8]` and `rec[0xc]` if they're set.
  *
@@ -108,7 +108,7 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
     if (rec[3] == 7 || rec[3] == 8) {
         ScaleAddVec(&nearPos, &child->rot[2], lbl_8029C8C0, &nearPos);
     }
-    fn_80010C58(primary, &nearPos);
+    SettleYOnGround(primary, &nearPos);
 
     if (fabsf(nearPos.y - child->pos.y) > lbl_8029C990) {
         ScaleAddVec(&farPos, &child->rot[0], lbl_8029C998, &cand);
@@ -117,7 +117,7 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
              * one (a copy-paste slip in the original). */
             ScaleAddVec(&nearPos, &child->rot[2], lbl_8029C8C0, &nearPos);
         }
-        fn_80010C58(primary, &farPos);
+        SettleYOnGround(primary, &farPos);
 
         if (fabsf(nearPos.y - child->pos.y) > fabsf(farPos.y - child->pos.y)) {
             Actor *rec8;
@@ -142,7 +142,7 @@ void PlaceAimTurnChildActors(void *ctx, Actor *child, Actor *childB) {
     }
 
     primary = *(Actor **) (rec + 4);
-    fn_80010C58(primary, &primary->pos);
+    SettleYOnGround(primary, &primary->pos);
 
     if (*(Actor **) (rec + 8) != NULL) {
         (*(Actor **) (rec + 8))->pos = primary->pos;

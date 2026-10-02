@@ -17,7 +17,7 @@
 #include "game/SetIndirectWord.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SharedConstants.h"
-#include "game/fn_80007700.h"
+#include "game/InstallChannel6ScrollMtx.h"
 #include "game/fn_80050788.h"
 #include "game/fn_80066F10.h"
 #include "game/fn_8006D57C.h"
@@ -34,7 +34,7 @@
  * sparkle node and the fade task, takes an actor for the level's own use
  * (flags 0x20000060), and turns a random heading into the rotation it
  * stores as the wind direction (ctx+0x2E8) and, when the course has a render
- * slot 7, as that slot's orientation (the slot then runs fn_80007700). Wind
+ * slot 7, as that slot's orientation (the slot then runs InstallChannel6ScrollMtx). Wind
  * strength is zero for a fixed course (transition flag 1, or course kind 1)
  * and up to 2.5 otherwise. Then the thrown-result screen is set up,
  * the camera view is made to follow the level's anchor, the hazard sound is
@@ -77,7 +77,7 @@ void FinishChampionLevelLoad(void *ctx_) {
         *(f32 *) ((u8 *) slot + 0x60) = rotation[2][1];
         *(f32 *) ((u8 *) slot + 0x64) = rotation[2][2];
         FlagParentGroup(slot);
-        *(void **) ((u8 *) slot + 0x78) = (void *) fn_80007700;
+        *(void **) ((u8 *) slot + 0x78) = (void *) InstallChannel6ScrollMtx;
     }
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;
@@ -95,5 +95,5 @@ void FinishChampionLevelLoad(void *ctx_) {
         *(s32 *) (ctx + 0x7C) = 0;
     }
     *(u32 *) (ctx + 4) |= 0x400000;
-    fn_8013FC14(g_padRumbleChannels, (g_currentSaveSlot->flags >> 2) & 1);
+    SetIndirectWord(g_padRumbleChannels, (g_currentSaveSlot->flags >> 2) & 1);
 }

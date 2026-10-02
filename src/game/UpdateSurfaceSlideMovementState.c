@@ -22,7 +22,7 @@
 #include "game/fabsf.h"
 #include "game/fn_800128F8.h"
 #include "game/fn_80012E04.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/FindFirstGroundHit.h"
 
 /**
@@ -94,7 +94,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
                     CrossVec((Vec *) (self + 0x5C), (Vec *) (self + 0x50), (Vec *) (self + 0x44));
                     NormalizeVec3(self + 0x44);
                 }
-                fn_800224DC(arg0, 0x13);
+                FireActorMovementEvent(arg0, 0x13);
                 UpdateSwingRotationMovementState(arg0, arg1, dt);
                 return;
             }
@@ -148,7 +148,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
         }
     } else if (kind == 0x1D && surface != 0x700) {
         if (surface == 0x400) {
-            fn_800224DC(arg0, 0x1C);
+            FireActorMovementEvent(arg0, 0x1C);
         } else {
             f32 speed = ComputeDistance3D((f32 *) (obj + 0x2C)) / lbl_8029CB34;
             Mtx44 mtx;

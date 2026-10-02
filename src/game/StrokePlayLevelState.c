@@ -36,7 +36,7 @@
 #include "game/DrawChampionTrailMarkerDecal.h"
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawCameraTargetBillboard.h"
-#include "game/fn_8000E3A4.h"
+#include "game/DrawChampionOverlay.h"
 #include "game/DrawLevelTickQuad.h"
 #include "game/fn_8006DEA4.h"
 #include "game/DrawAttractModeThrowMarkerBoard.h"
@@ -56,7 +56,7 @@
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
 #include "game/ResetScene.h"
-#include "game/fn_800101E4.h"
+#include "game/FreeLevelTextureSets.h"
 #include "game/fn_8006D49C.h"
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/FreeAllWidgetRecords.h"
@@ -79,9 +79,9 @@
 #include "game/AllocScaleRecord.h"
 #include "game/CreateFadeTask.h"
 #include "game/fn_800ABFE0.h"
-#include "game/fn_80007C20.h"
+#include "game/TurnSlot7ToRandomHeading.h"
 #include "game/SpawnLevelPlayer.h"
-#include "game/fn_80010238.h"
+#include "game/LoadLevelTextureSets.h"
 #include "game/fn_80050788.h"
 #include "game/fn_80066F10.h"
 #include "game/fn_8006D57C.h"
@@ -193,7 +193,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * draw, exactly bracketing `DrawActiveWidgetRecords`/the `lbl_8029C144`-gated
  * `DrawStrokePlayOverlayPanel` call - NOT present in Champion's own update at this exact
  * position, a real StrokePlay-specific bracket), `DrawCameraTargetBillboard`,
- * `fn_8000E3A4`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
+ * `DrawChampionOverlay`, `DrawLevelTickQuad`, `fn_8006DEA4`, and the same
  * `DrawFormattedLevelMessage`/`DrawIndexedLevelBox` pending-message formatting tail gated on
  * `ctx[0x8618]`.
  *
@@ -421,7 +421,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
-    fn_8000E3A4(ctx);
+    DrawChampionOverlay(ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
 
@@ -471,7 +471,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * `g_levelTransitionParams`, tears the level down, and clears
  * `g_levelData` - same teardown sequence (`ForwardToSetDebugFlagByte0x4`,
  * `ConditionalHeapFree2`, `fn_8006D49C`, the 3 conditional frees,
- * `fn_800101E4`, `fn_8013FC1C`, `ReleaseObjectPoolNodes`,
+ * `FreeLevelTextureSets`, `fn_8013FC1C`, `ReleaseObjectPoolNodes`,
  * `ResetScene`, the ambient-channel-7..4 sweep, `Z_Free`)
  * as Champion's own `ExitLevelState` and Attract Mode's own
  * `ExitLevelStateAttractMode`.
@@ -596,7 +596,7 @@ void ExitLevelStateStrokePlay(void) {
         FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
-    fn_800101E4(ctx);
+    FreeLevelTextureSets(ctx);
 
     fn_8013FC1C(g_padRumbleChannels);
     FreeAllWidgetRecords();
@@ -702,14 +702,14 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  * SAME known "wrong call argument" class this project has hit before;
  * ground-truth disasm at 0x80094A0C-0x80094A1C confirms all 4 real
  * arguments), the `ResetScene`/`AllocActor(3,0,-1)`/
- * `fn_80007C20`/`fn_8006D57C`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
+ * `TurnSlot7ToRandomHeading`/`fn_8006D57C`/`SetupVec3AddPairedSingle`/`AllocScaleRecord`/
  * `SetScreenFadeOverlayThresholds` tail sequence, and the shared screen-fade overlay
  * (`g_screenFadeOverlay`) setup. One real ORDERING difference from Attract Mode:
  * `ResetScene(g_scene)` runs AFTER the heap alloc/memset/
  * `ctx[0]=0` here (confirmed via disasm), whereas Attract Mode's own init
  * runs it BEFORE the alloc.
  *
- * Unlike Attract Mode's init, this function never calls `fn_800063B4` or
+ * Unlike Attract Mode's init, this function never calls `GetCoursePlanetIndex` or
  * touches `g_textClearColor` at all - no course-based background-color
  * palette switch anywhere in this function (confirmed: no such call
  * anywhere in the disassembly).
@@ -911,7 +911,7 @@ void InitLevelStateStrokePlay(void) {
         }
     }
 
-    fn_80010238(ctx);
+    LoadLevelTextureSets(ctx);
     SetSyncDvdRead();
 
     /* Load each player's character voice bank unless it is already loaded. */
@@ -938,7 +938,7 @@ void InitLevelStateStrokePlay(void) {
         *(s32 *) (ctx + 0x29C) = -1;
         ctx[0xD] = 0;
         ctx[0xE] = 0;
-        fn_80007C20(ctx, -1, flags, actorObj);
+        TurnSlot7ToRandomHeading(ctx, -1, flags, actorObj);
     }
 
     *(s16 *) (ctx + 0x2CC) = 0x5DC;

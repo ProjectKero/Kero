@@ -40,19 +40,19 @@ game/NopGameStateSentinel.c:
 game/DismissLevelMessageOnStart.c:
 	.text       start:0x8000623C end:0x80006360
 
-game/fn_800063B4.c:
+game/GetCoursePlanetIndex.c:
 	.text       start:0x80006360 end:0x800063F8
 
 game/SetCurrentSlotFlag0x92.c:
 	.text       start:0x800063F8 end:0x80006414
 
-game/fn_80006414.c:
+game/SwapActivePlayerActor.c:
 	.text       start:0x80006414 end:0x800065CC
 
 game/IncrementStickyErrorCounter.c:
 	.text       start:0x8000684C end:0x80006888
 
-game/fn_80006888.c:
+game/GetLevelDataValue.c:
 	.text       start:0x80006888 end:0x800069F4
 	.data       start:0x80164870 end:0x801648C0
 
@@ -65,7 +65,7 @@ game/AddPlayerSlotFloatDelta.c:
 game/fn_80006AA4.c:
 	.text       start:0x80006AA4 end:0x80006F3C
 
-game/fn_80006F3C.c:
+game/GetStickWorldDirection.c:
 	.text       start:0x80006F3C end:0x8000716C
 
 game/fn_8000716C.c:
@@ -83,13 +83,13 @@ game/RecordPlayerTurn.c:
 game/DrawCameraTargetBillboard.c:
 	.text       start:0x8000759C end:0x80007700
 
-game/fn_80007700.c:
+game/InstallChannel6ScrollMtx.c:
 	.text       start:0x80007700 end:0x80007774
 
 game/DrawDebugHighlightRect.c:
 	.text       start:0x80007774 end:0x80007C20
 
-game/fn_80007C20.c:
+game/TurnSlot7ToRandomHeading.c:
 	.text       start:0x80007C20 end:0x80007D50
 
 game/SpawnAttachedGimmickModels.c:
@@ -122,7 +122,7 @@ game/AimPlayerAtTarget.c:
 game/PickCourseKinds.c:
 	.text       start:0x8000922C end:0x8000942C
 
-game/fn_8000942C.c:
+game/AimLevelPlayerAlongDirection.c:
 	.text       start:0x8000942C end:0x80009664
 
 game/ApplyChampionAimInput.c:
@@ -164,7 +164,7 @@ game/DrawIndexedLevelBox.c:
 game/DrawScaleRecordQuadRuns.c:
 	.text       start:0x8000E18C end:0x8000E3A4
 
-game/fn_8000E3A4.c:
+game/DrawChampionOverlay.c:
 	.text       start:0x8000E3A4 end:0x8000FF00
 
 game/SetSlotModeFlag.c:
@@ -179,10 +179,10 @@ game/sweep/sweep_80010130.c:
 game/InitAspectRatioStructAndPlaySound.c:
 	.text       start:0x8001013C end:0x800101E4
 
-game/fn_800101E4.c:
+game/FreeLevelTextureSets.c:
 	.text       start:0x800101E4 end:0x80010238
 
-game/fn_80010238.c:
+game/LoadLevelTextureSets.c:
 	.text       start:0x80010238 end:0x800104E8
 
 game/UpdateFollowerRenderSlot.c:
@@ -194,7 +194,7 @@ game/fn_80010690.c:
 game/IsModelAnimPastMarker.c:
 	.text       start:0x80010B8C end:0x80010C58
 
-game/fn_80010C58.c:
+game/SettleYOnGround.c:
 	.text       start:0x80010C58 end:0x80010F80
 
 game/SetActorExtraDataFields0x114And0x7E.c:
@@ -226,16 +226,16 @@ game/fn_800114F4.c:
 game/fn_80011598.c:
 	.text       start:0x80011598 end:0x80011624
 
-game/fn_80011624.c:
+game/FindGroundHeightForActor.c:
 	.text       start:0x80011624 end:0x800117AC
 
-game/fn_800117AC.c:
+game/FindGroundHeightFromActorPos.c:
 	.text       start:0x800117AC end:0x80011944
 
-game/fn_80011944.c:
+game/FindGroundHeightWithOctree.c:
 	.text       start:0x80011944 end:0x80011BA8
 
-game/fn_80011BA8.c:
+game/FindGroundHeight.c:
 	.text       start:0x80011BA8 end:0x80011DD0
 
 game/fn_8001267C.c:
@@ -295,34 +295,34 @@ game/UpdateCorridorFollowQuickMovementState.c:
 game/fn_80021620.c:
 	.text       start:0x80021620 end:0x80021A18
 
-game/fn_80021A18.c:
+game/StartWalkerLaunch.c:
 	.text       start:0x80021A18 end:0x80021B30
 
-game/fn_80021FE8.c:
+game/StartRandomLob.c:
 	.text       start:0x80021FE8 end:0x80022108
 
-game/fn_80022108.c:
+game/ResetWalkerForLaunch.c:
 	.text       start:0x80022108 end:0x8002226C
 
-game/fn_8002226C.c:
+game/StartWalkerSweep.c:
 	.text       start:0x8002226C end:0x80022368
 
-game/fn_80022368.c:
+game/StartWalkerSweepUnscaled.c:
 	.text       start:0x80022368 end:0x80022460
 
 game/SetActorStateAndForward.c:
 	.text       start:0x80022460 end:0x800224DC
 
-game/fn_800224DC.c:
+game/FireActorMovementEvent.c:
 	.text       start:0x800224DC end:0x80022718
 
-game/fn_80022718.c:
+game/TickCollisionTreeSiblings.c:
 	.text       start:0x80022718 end:0x80022848
 
 game/ObjectTriggerCheck.c:
 	.text       start:0x80022848 end:0x8002299C
 
-game/fn_8002299C.c:
+game/TickActorTrailPools.c:
 	.text       start:0x8002299C end:0x80022B8C
 
 game/UpdateRenderSlotNode.c:
@@ -537,7 +537,7 @@ game/sweep/sweep_80032C34.c:
 game/fn_80032C58.c:
 	.text       start:0x80032C58 end:0x80032CA0
 
-game/fn_80032CA0.c:
+game/StepTextureKeyframeMotion.c:
 	.text       start:0x80032CA0 end:0x80032D40
 
 game/fn_80032D40.c:

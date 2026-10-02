@@ -45,7 +45,7 @@ void ExitPicwickState(void) {
 
     ResetScene(g_scene);
 
-    fn_8013FC14(g_padRumbleChannels, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
+    SetIndirectWord(g_padRumbleChannels, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
     Z_Free(g_picwickState);
 

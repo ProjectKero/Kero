@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_800879C0.h"
 
@@ -48,7 +48,7 @@ BOOL fn_800879C0(Actor *carrier, Actor *item) {
             if (carrier->flags & 0x800000) {
                 fn_80134D70((s32) g_scene->eventRecords, carrier->unk18, carrier, 1);
             }
-            fn_800224DC(item, 8);
+            FireActorMovementEvent(item, 8);
             itemExtra->carrier = carrier;
             carrierExtra->carried = item;
             carrierExtra->holding = 1;

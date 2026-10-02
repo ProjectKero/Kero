@@ -37,7 +37,7 @@
  * a record to a NEW recognized type also resets its running `elapsed`
  * accumulator back to 0.0f, not just its curve-reference list. Callers that
  * guard a `SetScaleRecordType` call with `GetScaleRecordType(record) != type`
- * (e.g. game/fn_8000E3A4.c) rely on this: while the type is unchanged, the
+ * (e.g. game/DrawChampionOverlay.c) rely on this: while the type is unchanged, the
  * record (and its `elapsed` accumulator) is left alone. Type 0 (and every
  * other value SetScaleRecordType's own switch has no case for) is the ONE
  * exception: those calls skip the memset/reseed entirely and only stamp

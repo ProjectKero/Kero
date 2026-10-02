@@ -72,7 +72,7 @@ extern const f32 lbl_8029CB30;
 #include "game/fn_80050470.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/RefreshCourseBasis.h"
 #include "game/FloatSplitUtil.h"
@@ -237,9 +237,9 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             kind = fn_8001267C(arg0, arg1, 4, &pos, &hitOut);
             if (kind == 2 || kind == 3) {
                 if (kind == 2 && !(*(u8 *) (*(u8 **) (obj + 0x118) + 0x26) & 2) && (((g_levelData->flags & 0x08000000) ? -1 : g_levelData->pendingEvent) != 0xA) && hitOut != NULL && (*(u32 *) ((u8 *) hitOut + 0x10) & 0x1000)) {
-                    fn_800224DC(arg0, 0x12);
+                    FireActorMovementEvent(arg0, 0x12);
                 } else {
-                    fn_800224DC(arg0, 0x11);
+                    FireActorMovementEvent(arg0, 0x11);
                 }
 
                 NormalizeVec3Into(self + 0x5c, obj + 0xf8);
@@ -351,7 +351,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         *(Vec *) (self + 0x38) = moved;
 
         if (*(u32 *) (obj + 0) & 0x80000000U) {
-            fn_800224DC(arg0, *(u8 *) (obj + 0x7b));
+            FireActorMovementEvent(arg0, *(u8 *) (obj + 0x7b));
         }
 
         EnsureProbeOffset((Actor *) arg0, obj);

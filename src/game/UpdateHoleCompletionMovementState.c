@@ -16,7 +16,7 @@
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/OctreeCollision.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/SharedConstants.h"
@@ -25,7 +25,7 @@
 #include "game/ActorGroundFrame.h"
 #include "game/AdvanceTrackCursor.h"
 
-extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by fn_800063B4()'s own return - real element count/shape unconfirmed */
+extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by GetCoursePlanetIndex()'s own return - real element count/shape unconfirmed */
 extern const f32 lbl_8029CAD8;
 extern const f32 lbl_8029CB68;
 extern const f32 lbl_8029CB70;
@@ -60,10 +60,10 @@ extern const f32 lbl_8029CB70;
  * check straight through to the `bl`), same class of bug as the
  * fn_80134D70 call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
-#include "game/fn_80011BA8.h"
+#include "game/FindGroundHeight.h"
 #include "game/fn_80018320.h"
 #include "game/AddPlayerSlotCounterDelta.h"
-#include "game/fn_800063B4.h"
+#include "game/GetCoursePlanetIndex.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
@@ -88,7 +88,7 @@ extern const f32 lbl_8029CB70;
  * the cached or freshly-queried ground node's normal into `arg0->0x50/
  * 0x54/0x58` (via SeatActorOnGroundNode / SeatActorOnCachedGround), dispatches on the
  * resulting duration bucket (`arg1->0x114`) to either fire a hazard
- * marker callback + fn_800224DC event 6, or fn_800128F8, and returns.
+ * marker callback + FireActorMovementEvent event 6, or fn_800128F8, and returns.
  *
  * Otherwise (the main per-frame path): if none of bits 0x1A are set,
  * advances the corridor cursor exactly like UpdateCorridorFollowVariantMovementState's own corridor-
@@ -104,7 +104,7 @@ extern const f32 lbl_8029CB70;
  * for the next node and runs a SECOND collision-dispatch tail variant,
  * or (bits 0x10/no-hit-node) calls fn_80012E04 and forwards to
  * fn_80018320 or adopts the resulting ground normal. Finally, if bit 2
- * isn't set, classifies the shot via fn_80011BA8 (0 = still short unless
+ * isn't set, classifies the shot via FindGroundHeight (0 = still short unless
  * `g_scene->0x1C->0x364` reads a fixed "hole sunk" marker value;
  * 3/4 = sunk, adopting the hit node on 3) and sets bit 2 once resolved.
  *
@@ -227,7 +227,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
                     g_levelData->flags |= 0x20;
                 }
-                fn_800224DC(arg0, 6);
+                FireActorMovementEvent(arg0, 6);
                 return;
             }
         }
@@ -270,7 +270,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             {
-                s16 markerIdx = lbl_80169554[fn_800063B4()];
+                s16 markerIdx = lbl_80169554[GetCoursePlanetIndex()];
                 if (markerIdx >= 0) {
                     PlaySfxAtPositionB((u16) markerIdx, self + 0x38, 100.0f);
                 }
@@ -357,7 +357,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                         AddPlayerSlotCounterDelta(2, 1);
                     }
                     {
-                        s16 markerIdx = lbl_80169554[fn_800063B4()];
+                        s16 markerIdx = lbl_80169554[GetCoursePlanetIndex()];
                         if (markerIdx >= 0) {
                             PlaySfxAtPositionB((u16) markerIdx, self + 0x38, 100.0f);
                         }
@@ -646,7 +646,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
     if (!(*(u32 *) (obj + 0) & 2)) {
         void *hitOut;
-        s32 kind = fn_80011BA8(arg0, arg1, &hitOut);
+        s32 kind = FindGroundHeight(arg0, arg1, &hitOut);
         switch (kind) {
         case 0:
             if (*(f32 *) ((u8 *) g_scene->field0x1C + 0x364) == lbl_8029CB74) {

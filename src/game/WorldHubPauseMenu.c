@@ -7,7 +7,7 @@
 #include "game/ConfigurePadRepeatState.h"
 #include "game/TextLinePair.h"
 #include "game/GetLanguage.h"
-#include "game/fn_80006360.h"
+#include "game/StartChampionFade.h"
 #include "game/fn_80008E08.h"
 #include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 
@@ -28,7 +28,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     if (state->pauseMenuStep == 0) {
         if (pad->trg & PAD_BUTTON_START) {
             state->paused = FALSE;
-            fn_80006360();
+            StartChampionFade();
         }
     } else if (state->pauseMenuStep == 1) {
         state->activePopupWidget = AllocPadTriggerPopupRecord();
@@ -61,7 +61,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
                 state->pauseMenuStep++;
             } else {
                 state->paused = FALSE;
-                fn_80006360();
+                StartChampionFade();
             }
         }
     } else if (state->pauseMenuStep == 3) {
@@ -75,7 +75,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
                 g_nextGameStateIndex = GAME_STATE_FRONT_END;
             } else {
                 state->paused = FALSE;
-                fn_80006360();
+                StartChampionFade();
             }
         }
     }

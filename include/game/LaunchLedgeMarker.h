@@ -6,7 +6,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/SharedConstants.h"
 #include "game/TryCollectMotionSweep.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 
 /* Launches the actor's trail marker along obj's direction (+0xF8) from the
  * actor's position, its speed from a random factor in [base, base + spread)
@@ -24,7 +24,7 @@ static inline s32 LaunchLedgeMarker(void *actor, u8 *obj, f32 range, f32 spread,
     marker->sideAccel = lbl_8029CAD4;
 
     if (TryCollectMotionSweep(marker)) {
-        fn_800224DC(actor, 0xA);
+        FireActorMovementEvent(actor, 0xA);
         return 1;
     }
     return 0;

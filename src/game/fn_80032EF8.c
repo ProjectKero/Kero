@@ -44,7 +44,7 @@ extern const f32 lbl_8029D08C; /* 1.0f */
  * entry in a 20-slot function-pointer table (`lbl_8024FC50`, index 14,
  * .data), i.e. this is a per-"kind" callback invoked through an indirect
  * call whose owning dispatch site isn't yet located. Unlike its
- * geographic siblings game/fn_80032AC0.c/fn_80032CA0.c/fn_80032DE4.c
+ * geographic siblings game/fn_80032AC0.c/StepTextureKeyframeMotion.c/fn_80032DE4.c
  * (all `void fn(void *actor, void *sharedContext, f32 operand)` case
  * handlers of the still-unclaimed UpdateMotionNode opcode dispatcher), this
  * function takes 3 POINTER arguments and its own first argument (`r3`)

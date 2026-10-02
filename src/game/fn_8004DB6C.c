@@ -6,7 +6,7 @@
 #include "game/fn_80134C74.h"
 #include "game/RenderSlotAnim.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 #include "game/SharedConstants.h"
 #include "game/FastSqrt.h"
 
@@ -60,7 +60,7 @@ static inline BOOL IsNearCompareActor(u8 *sub, Actor *target) {
  * State 8: computes the normalized owner-to-target direction into
  * the owner's own extraData `+0x110` sub-object's own `+0x24/+0x28/
  * +0x2c` Vec3 (rsqrt Newton-Raphson, same idiom as game/
- * fn_80052F14.c), calls `fn_80022108` on it, resets this state
+ * fn_80052F14.c), calls `ResetWalkerForLaunch` on it, resets this state
  * machine back to state 0, and clears 2 owner flag bits.
  * State 9: no-ops if a target is already active; otherwise clears an
  * owner extraData flag, switches its anim channel to 0, integrates
@@ -220,7 +220,7 @@ void fn_8004DB6C(void *a, Actor *self) {
             *(f32 *) ((u8 *) ctx + 0x28) = 0.0f;
             *(f32 *) ((u8 *) ctx + 0x2c) = dz / dist;
         }
-        fn_80022108((Actor *) ctx, 0, 4.5f, -1.3f);
+        ResetWalkerForLaunch((Actor *) ctx, 0, 4.5f, -1.3f);
         sub[0x1c] = 0;
         *(f32 *) (sub + 0x34) = 0.0f;
         sub[0x20] = 0;

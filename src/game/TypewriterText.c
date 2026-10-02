@@ -3,7 +3,7 @@
 #include <string.h>
 #include "game/TypewriterText.h"
 #include "game/InterpolateEasedValue.h"
-#include "game/fn_8008A8B4.h"
+#include "game/AccumulateCosineEasedRate.h"
 #include "game/SinPoly.h"
 #include "game/CosPoly.h"
 #include "game/GetGlyphTableEntry.h"
@@ -43,7 +43,7 @@ s32 InterpolateEasedValue(void *ctx, f32 *out) {
  * InterpolateEasedValue's sine ease. Always returns 1. Installed
  * into a task's callback slot by OpSetTaskAngleField0x78AndCallbackField0x14.
  */
-s32 fn_8008A8B4(void *owner, f32 *channel, f32 dt) {
+s32 AccumulateCosineEasedRate(void *owner, f32 *channel, f32 dt) {
     channel[26] += dt * (DEG_TO_RAD(60.0f) * CosPoly((PI_F / 2.0f) * (channel[0] / channel[1])));
     return 1;
 }

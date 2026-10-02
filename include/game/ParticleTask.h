@@ -15,7 +15,7 @@ typedef struct TaskParticle {
     Vec pos;            /* 0x1C */
     Vec velocity;       /* 0x28 */
     u8 pad34[0xC];
-    f32 color[4];       /* 0x40: advanced by colorStep (fn_80140FF4) */
+    f32 color[4];       /* 0x40: advanced by colorStep (AddScaledVec4) */
     f32 colorStep[4];   /* 0x50 */
     f32 gravityScale;   /* 0x60: scales the gravity pull, changes by gravityRate */
     f32 gravityRate;    /* 0x64 */

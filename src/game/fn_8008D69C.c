@@ -5,7 +5,7 @@
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_8008D69C.h"
 
@@ -71,7 +71,7 @@ s32 fn_8008D69C(void *a, void *b, ActorStateContext *ctx) {
         if (*(s32 *) (level + 0x29C) != -1) {
             levelB->flags &= ~0x40;
         }
-        fn_80022108(child, 0, lbl_8029E7DC, lbl_8029E7E0);
+        ResetWalkerForLaunch(child, 0, lbl_8029E7DC, lbl_8029E7E0);
         ctx->child = NULL;
         ((CarriedExtraData0x110 *) child->extraData)->part->unkC = lbl_8029E7E4;
         ctx->flags &= ~2;

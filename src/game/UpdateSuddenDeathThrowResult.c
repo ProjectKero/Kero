@@ -7,7 +7,7 @@
 #include "game/MTRandom.h"
 #include "game/ResetThrowResultLayoutPhase2.h"
 #include "game/ResetThrowResultLayoutPhase1.h"
-#include "game/fn_80006414.h"
+#include "game/SwapActivePlayerActor.h"
 #include "game/fn_80006AA4.h"
 
 extern const f32 lbl_8029DE88, lbl_8029DE8C, lbl_8029DE90, lbl_8029DE94, lbl_8029DE98;
@@ -820,7 +820,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 PlayUISound(0x178);
                 rec[0x7C] = slot;
                 field78 = (rec + slot)[0x78];
-                fn_80006414(field78 - 1, *(void **) (rec + (slot * 4) + 0x18));
+                SwapActivePlayerActor(field78 - 1, *(void **) (rec + (slot * 4) + 0x18));
                 *(f32 *) (sub + 0x8CC) = (f32) ((slot * 0x43) + 9);
                 *(f32 *) (sub + 0x8D0) = lbl_8029DED0;
                 if (slot == ((PlayerRecord *) ((u8 *) g_levelData + (((u8 *) g_levelData)[0xE] * 0xA0)))->highlightedThrowSlot) {

@@ -38,7 +38,7 @@
  * asset via LoadDvdAssetEntry (registering up to 2 sub-images into the
  * message texture cache via FlushTextureCacheEntry if the
  * load succeeded), applies a sound-mode flag (from the current save
- * slot's own SaveSlotData.flags bit 1) via fn_8013FC14, sets up the
+ * slot's own SaveSlotData.flags bit 1) via SetIndirectWord, sets up the
  * shared g_screenFadeOverlay fade-in (same SetScreenFadeOverlayThresholds
  * kind=1 {0,0,0,1}->{0,0,0,0} pattern as the newly-landed
  * InitSoundTestState/InitHolePreviewState, this time with
@@ -80,7 +80,7 @@ void InitJpTitleState(void) {
     }
     blob->asset = asset;
 
-    fn_8013FC14(g_padRumbleChannels, g_currentSaveSlot->flags >> 1 & 1);
+    SetIndirectWord(g_padRumbleChannels, g_currentSaveSlot->flags >> 1 & 1);
 
     {
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};

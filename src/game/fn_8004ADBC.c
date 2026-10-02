@@ -14,7 +14,7 @@
 #include "game/fn_8004BEE4.h"
 #include "game/CompareConfigStateWords.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 #include "game/GetAttachPointPositions.h"
 
 #if defined(__MWERKS__)
@@ -399,7 +399,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
                 M2C_FIELD(dst, f32 *, 0x24) = dxN;
                 M2C_FIELD(dst, f32 *, 0x28) = (f32) lbl_8029D4B4;
                 M2C_FIELD(dst, f32 *, 0x2C) = dzN;
-                fn_80022108((Actor *) actor, 0, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
+                ResetWalkerForLaunch((Actor *) actor, 0, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
                 M2C_FIELD(st, u8 *, 5) = 0U;
                 {
                     u16 count = M2C_FIELD(g_currentSaveSlot, u16 *, 0x90);

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/ParticleEmitter.h"
-#include "game/fn_80140FF4.h"
+#include "game/AddScaledVec4.h"
 
 extern const f32 lbl_8029D1A0; /* 0.0f */
 extern const f32 lbl_8029D1E4; /* -1.0f */
@@ -12,7 +12,7 @@ extern const f32 lbl_8029D1E4; /* -1.0f */
  *
  * Steps every particle whose age is not negative: adds `dt` to its age and,
  * once that has reached its lifetime, retires it (age -1); otherwise
- * advances both colors (fn_80140FF4) and the four value channels by their
+ * advances both colors (AddScaledVec4) and the four value channels by their
  * rates, and counts it. Returns the number of particles stepped.
  */
 s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
@@ -29,8 +29,8 @@ s32 UpdateEmitterParticles(ParticleEmitter *emitter, f32 dt) {
             if (age >= particle->lifetime) {
                 particle->age = lbl_8029D1E4;
             } else {
-                fn_80140FF4(particle->colorA, particle->colorAStep, dt);
-                fn_80140FF4(particle->colorB, particle->colorBStep, dt);
+                AddScaledVec4(particle->colorA, particle->colorAStep, dt);
+                AddScaledVec4(particle->colorB, particle->colorBStep, dt);
                 live++;
                 particle->channel[1].value = particle->channel[1].rate * dt + particle->channel[1].value;
                 particle->channel[2].value = particle->channel[2].rate * dt + particle->channel[2].value;

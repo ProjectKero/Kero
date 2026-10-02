@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 #include "game/EnsureProbeOffset.h"
 #include "game/PsVec.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_8003E3D4.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_800B32D0.h"
@@ -84,7 +84,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
                 }
             }
 
-            fn_800224DC(actor, 0x17);
+            FireActorMovementEvent(actor, 0x17);
         }
     }
 }

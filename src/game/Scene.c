@@ -39,7 +39,7 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/UpdateActorEventRecords.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80022718.h"
+#include "game/TickCollisionTreeSiblings.h"
 #include "game/fn_800CBD58.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/PoolNodeList.h"
@@ -660,7 +660,7 @@ void TickChampionSceneFrame(Scene *scene, f32 dt) {
     }
     fn_800CBD58(scene);
     if (scene->poolNodeListHead != NULL) {
-        fn_80022718(scene, scene->poolNodeListHead);
+        TickCollisionTreeSiblings(scene, scene->poolNodeListHead);
     }
     RunPerPlayerTypeDispatchLoop(scene);
     UpdateSceneLightFades(scene->lights, scene->frameDt);

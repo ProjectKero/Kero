@@ -484,16 +484,16 @@ typedef enum GameStateIndex {
                                        * compile as `fcmpo`+`cror eq,gt,eq`, i.e. real `>=` tests, cross-checked
                                        * at 0x8000A2E8/0x8000A2F4):
                                        *   - power < 0.25 (`lbl_8029C92C`): THE REAL "TRIPPING/WEAK" OUTCOME -
-                                       *     kind 4, sound event 0x12F, `fn_80021FE8`.
+                                       *     kind 4, sound event 0x12F, `StartRandomLob`.
                                        *   - power >= 0.98 (`lbl_8029C940`, or >= 0.95/`lbl_8029C944` for a
                                        *     costume variant where `g_levelData+0x29C == 8`) AND a 2nd gate
                                        *     (`+0x300 >= +0x304`, target already resolved): THE REAL
                                        *     "POWERED-UP" OUTCOME - kind 0, sound event 0x130, `+0x468` clamped
-                                       *     to 1.0, `fn_80022368`.
+                                       *     to 1.0, `StartWalkerSweepUnscaled`.
                                        *   - a pre-set "full power" flag (`+0x4 & 1`, set by an earlier state):
-                                       *     kind 6, sound event 0x12E, `fn_8002226C`.
+                                       *     kind 6, sound event 0x12E, `StartWalkerSweep`.
                                        *   - otherwise (0.25 <= power < threshold): a real "default/mid-power"
-                                       *     outcome - kind 2, sound event 0x12E, `fn_80022368`.
+                                       *     outcome - kind 2, sound event 0x12E, `StartWalkerSweepUnscaled`.
                                        * Each kind picks a per-target animation/flag pair from the SAME
                                        * `lbl_801693F4` row table game/DispatchAttractModeAimReaction.c's own per-target-"kind"
                                        * dispatch uses. After this first-frame resolve, the rest of the function
@@ -771,7 +771,7 @@ typedef struct PlayerKindPreset {
     u8 unk24;
     u8 unk25;
     u8 unk26;
-    /* 0x27: 0 in the table; fn_80006414 sets the player's copy to 3 (kind
+    /* 0x27: 0 in the table; SwapActivePlayerActor sets the player's copy to 3 (kind
      * 0xB keeps a byte from the record instead) and fn_80006AA4 counts it
      * down, indexing the 8-entry lbl_8016900C scale table with it. */
     u8 unk27;
@@ -816,11 +816,11 @@ extern PlayerKindPreset lbl_80168990[15];
  * assigned).
  *
  * RESOLVED 2026-09-10 (was flagged as a "field0x24 conflict" - a sibling
- * pass found game/fn_80006414.c's own comment calling the object at this
+ * pass found game/SwapActivePlayerActor.c's own comment calling the object at this
  * exact address a "sound channel", apparently contradicting the "actor
  * object" reading above): it is NOT a conflict, and NOT a union of two
  * real meanings - `field0x24` genuinely is this player's own actor-object
- * pointer, full stop. game/fn_80006414.c/game/fn_80006AA4.c/
+ * pointer, full stop. game/SwapActivePlayerActor.c/game/fn_80006AA4.c/
  * game/UpdateChampionAimPhase.c/game/SetupAimTurnState.c/game/UpdateChampionSwingPhase.c all reach the
  * SAME address (`g_levelData + activePlayer*0xA0 + 0x14 + 0x10`, i.e.
  * this struct's own `+0x14+0x10 == +0x24`) and use it as a live actor
@@ -828,7 +828,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * visibility flag" convention game/fn_80088198.c and
  * game/LevelStateUpdate.c already establish, and the exact same "+0x74 is
  * a lazily-(re)allocated extra-data buffer" convention
- * game/AllocExtraBuffer.c defines project-wide (fn_80006414's own
+ * game/AllocExtraBuffer.c defines project-wide (SwapActivePlayerActor's own
  * `newTarget`/`oldTarget` read straight out of `+0x74`, and even write a
  * `scale` float to `+0x18` on it, matching
  * game/AllocRenderSlotFromKey.c's own `obj+0x18 = kRenderSlotDefaultScale`
@@ -840,11 +840,11 @@ extern PlayerKindPreset lbl_80168990[15];
  * subsystems (DSP/audio "channels" - see game/salActivateVoice.c/
  * include/game/SlotRecord.h; animation "channels" - see
  * game/AnimSkeleton.c; and this generic Actor-object pointer),
- * and whoever wrote fn_80006414.c's comment picked the wrong one (there is
+ * and whoever wrote SwapActivePlayerActor.c's comment picked the wrong one (there is
  * nothing audio-related anywhere in that function - it swaps which actor
  * is currently installed as this player's own actor, forwarding some of
  * the old actor's +0x38..+0x64 state and re-parenting the new one via
- * SwitchAnimChannel). fn_80006414.c's own comment has been corrected to stop
+ * SwitchAnimChannel). SwapActivePlayerActor.c's own comment has been corrected to stop
  * calling this a "sound channel".
  *
  * +0x18..+0x23 (3 pointers) and +0x28 (1 more pointer) are 4 MORE actor
@@ -865,8 +865,8 @@ extern PlayerKindPreset lbl_80168990[15];
  * part of the player/frog each slot represents) not identified.
  *
  * +0x28..+0x7B was also flagged (by the same sibling pass) as possibly
- * holding a "per-throw sound channel sub-record" fn_80006414.c reads -
- * that specific claim does not hold up either: fn_80006414.c never
+ * holding a "per-throw sound channel sub-record" SwapActivePlayerActor.c reads -
+ * that specific claim does not hold up either: SwapActivePlayerActor.c never
  * touches the first 4 bytes of this range at all (that's the +0x28
  * actor pointer above, a separate finding); what it DOES do inside this
  * range is copy a whole 0x28-byte per-"kind" preset entry from
@@ -963,7 +963,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * added. */
 typedef struct PlayerRecord {
     u8 pad_0x00[0x14];
-    u8 field0x14;   /* read by fn_80006888 as event script kind 11 */
+    u8 field0x14;   /* read by GetLevelDataValue as event script kind 11 */
     u8 field0x15;   /* visibility/active flag, see comment above */
     u8 field0x16;   /* visibility/active flag, see comment above */
     u8 field0x17;   /* placement/rank byte, copied to g_levelTransitionParams on exit */
@@ -997,7 +997,7 @@ typedef struct PlayerRecord {
      * confirmed call site; that function is not yet byte-matched. */
     f32 field0x3C; /* +0x3C..+0x3F */
     u8 pad_0x40[0x54 - 0x40]; /* +0x40..+0x53, no confirmed reader/writer found */
-    /* The active player kind's preset, copied in by fn_80006414 when the
+    /* The active player kind's preset, copied in by SwapActivePlayerActor when the
      * player's actor is swapped. */
     PlayerKindPreset preset; /* +0x54..+0x7B */
     s32 field0x7C;  /* score/time value copied to g_levelTransitionParams on exit, real meaning unconfirmed */

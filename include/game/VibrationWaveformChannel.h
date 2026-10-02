@@ -6,8 +6,8 @@
 
 /* One vibration-waveform channel record - the object the lbl_80261AE8 callback
  * table entries are invoked with as `channel + 4` (see fn_8013F894.c). Shared by
- * the four table callbacks: ComputeVibrationWaveformEntry1, fn_8013F9E8,
- * ComputeVibrationWaveformEntry3, fn_8013FB74. Offsets/types from each callback's
+ * the four table callbacks: ComputeVibrationWaveformEntry1, RumbleWaveformDecay,
+ * ComputeVibrationWaveformEntry3, RumbleWaveformRamp. Offsets/types from each callback's
  * retail disasm. */
 typedef struct VibrationWaveformChannel {
     VibrationWaveformFlags flags; /* +0x00 - active bit + reserved */

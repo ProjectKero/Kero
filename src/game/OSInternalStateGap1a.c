@@ -27,7 +27,7 @@
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/InitVsSetupState.h"
 #include "game/InitJpTitleState.h"
-#include "game/fn_80011944.h"
+#include "game/FindGroundHeightWithOctree.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "thp/THPPlayer.h"
 #include "game/ResourceSlotTable.h"

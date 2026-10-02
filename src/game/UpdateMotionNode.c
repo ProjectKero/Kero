@@ -59,7 +59,7 @@ static inline void BuildNodeFrame(f32 m[16], Actor *node) {
  * @note Size: 0x108C
  *
  * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
- * the table fn_80022718 dispatches through): the state's kind picks the
+ * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
  * motion that steps by the frame time (dt) and moves the
  * state's target, or the parent node for kinds that drive it.
  *
@@ -417,7 +417,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
         fn_80032DE4(node, state, scene->frameDt);
         break;
     case 17:
-        fn_80032CA0(node, state, scene->frameDt);
+        StepTextureKeyframeMotion(node, state, scene->frameDt);
         break;
     case 20:
         fn_80032AC0(node, state, scene->frameDt);

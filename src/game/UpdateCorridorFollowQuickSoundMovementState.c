@@ -8,9 +8,9 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 #include "game/Scene.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/fn_80011944.h"
+#include "game/FindGroundHeightWithOctree.h"
 #include "game/fn_80012E04.h"
 #include "game/UpdateCorridorFollowQuickSoundMovementState.h"
 
@@ -25,7 +25,7 @@
  * by the movement kind in obj->0x78). Past the threshold it re-seeks the
  * track cursor on the first frame, walks the track one step, turns the
  * heading onto the motion, hands off to event 0xC from 0xE9 on,
- * and then lets the ground classifier (fn_80011944) decide: result 5 starts
+ * and then lets the ground classifier (FindGroundHeightWithOctree) decide: result 5 starts
  * the landing event 0x17 at the classifier's hit position, any other
  * non-negative result lifts the actor to the height it found. Before the
  * threshold it blends the position along the basis vector and creeps the
@@ -79,17 +79,17 @@ void UpdateCorridorFollowQuickSoundMovementState(void *arg0, void *arg1, f32 far
         }
 
         if ((u32) *(u32 *) (obj + 0xB8) >= 0xE9U) {
-            fn_800224DC(arg0, 0xC);
+            FireActorMovementEvent(arg0, 0xC);
         }
 
         {
             f32 hit[3];
-            s32 result = fn_80011944(self, obj, hit, NULL);
+            s32 result = FindGroundHeightWithOctree(self, obj, hit, NULL);
 
             if (result == 5) {
                 *(Vec *) (obj + 0x60) = *lbl_8029C088;
                 *(s32 *) (obj + 4) = 0;
-                fn_800224DC(arg0, 0x17);
+                FireActorMovementEvent(arg0, 0x17);
             } else if (result >= 0) {
                 *(f32 *) (self + 0x3c) = hit[0] + *(f32 *) (obj + 0x9c);
             }

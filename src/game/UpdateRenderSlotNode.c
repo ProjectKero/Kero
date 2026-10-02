@@ -15,7 +15,7 @@
  * @note Size: 0x130
  *
  * The per-frame callback of render-slot nodes (treeState 4, entry 3 of the
- * table fn_80022718 dispatches through): the node's pose byte (subtype)
+ * table TickCollisionTreeSiblings dispatches through): the node's pose byte (subtype)
  * picks which updater steps it by the frame time. Poses 1/14 and 13/15
  * share updaters (fn_8001071C, UpdateFollowerRenderSlot), 2 is the movement state
  * machine, 3/5 switch to animation 0 if one is set, 6/7 only advance the

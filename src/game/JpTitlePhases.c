@@ -133,7 +133,7 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
             } else {
                 g_currentSaveSlot->flags &= ~4;
             }
-            fn_8013FC14(g_padRumbleChannels, (g_currentSaveSlot->flags >> 2) & 1);
+            SetIndirectWord(g_padRumbleChannels, (g_currentSaveSlot->flags >> 2) & 1);
         }
         sound = 0x179;
         next = 0;

@@ -40,7 +40,7 @@
  * re-read of `widget->0xE`). If `ctx->0x78` is a null function pointer,
  * or that callback (called as `cb(ctx, widget)`) returns nonzero: when
  * `slot->4 == 1`, sets bit 0x1 of `g_renderState+0x6EB` (see
- * game/fn_80007700.c's identical statement), installs `slot+0x50` as
+ * game/InstallChannel6ScrollMtx.c's identical statement), installs `slot+0x50` as
  * channel 6's matrix via `SetChannelMtx(6, slot+0x50)` (the 3rd register
  * m2c's own first cut treated as an argument here is `&g_renderState`,
  * a leftover live value from the immediately preceding statement, not a

@@ -7,9 +7,9 @@
 #include "game/GameSystem.h"
 #include "game/GameState.h"
 #include "game/PlayUISound.h"
-#include "game/fn_80010C58.h"
+#include "game/SettleYOnGround.h"
 #include "game/CopySceneSlotView.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/IndexedElementArray.h"
 #include "game/fn_8003ED64.h"
@@ -68,7 +68,7 @@ extern const f32 lbl_8029E958;
  * `lbl_8016E77C[1]` entry (`SetupAimTurnState`, game/SetupAimTurnState.c) - same
  * first-frame targeting-reticle/aim-trail setup, same tilt-blend paired-
  * single math, same final `ComputeDistance3D`-driven target-lock toggle and
- * `fn_80010C58` spline-cache mirror-copy tail - but StrokePlay's own variant
+ * `SettleYOnGround` spline-cache mirror-copy tail - but StrokePlay's own variant
  * additionally drives its per-throw sub-phase through the shared
  * `lbl_8029C142` global (independent of `ctx[0]`) instead of branching
  * directly on the pad's own `trg` mask: on `ctx[2] == 0` (first call for
@@ -137,11 +137,11 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             PlaceAimTurnChildActors(rec, childA, childB);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
             SetTargetIdAndFlag(childB, 0);
-            fn_800224DC(childA, 1);
+            FireActorMovementEvent(childA, 1);
         } else {
             PlaceAimTurnChildActors(rec, childA, NULL);
             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-            fn_800224DC(childA, 1);
+            FireActorMovementEvent(childA, 1);
             SwitchAnimChannel(childA, 0);
         }
 
@@ -331,11 +331,11 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             PlaceAimTurnChildActors(rec, childA, childB);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                             SetTargetIdAndFlag(childB, 0);
-                            fn_800224DC(childA, 1);
+                            FireActorMovementEvent(childA, 1);
                         } else {
                             PlaceAimTurnChildActors(rec, childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                            fn_800224DC(childA, 1);
+                            FireActorMovementEvent(childA, 1);
                             SwitchAnimChannel(childA, 0);
                         }
                     }
@@ -349,11 +349,11 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         PlaceAimTurnChildActors(rec, childA, childB);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                         SetTargetIdAndFlag(childB, 0);
-                        fn_800224DC(childA, 1);
+                        FireActorMovementEvent(childA, 1);
                     } else {
                         PlaceAimTurnChildActors(rec, childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                        fn_800224DC(childA, 1);
+                        FireActorMovementEvent(childA, 1);
                         SwitchAnimChannel(childA, 0);
                     }
                 }
@@ -361,7 +361,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
             {
                 void *slotBuf = M2C_FIELD(rec, void **, 4);
-                fn_80010C58((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
+                SettleYOnGround((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
                 if (M2C_FIELD(rec, void **, 8) != NULL) {
                     memcpy(M2C_FIELD(rec, void **, 8), slotBuf, 0xC);
                 }
@@ -511,11 +511,11 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                             PlaceAimTurnChildActors(rec, childA, childB);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                             SetTargetIdAndFlag(childB, 0);
-                            fn_800224DC(childA, 1);
+                            FireActorMovementEvent(childA, 1);
                         } else {
                             PlaceAimTurnChildActors(rec, childA, NULL);
                             M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                            fn_800224DC(childA, 1);
+                            FireActorMovementEvent(childA, 1);
                             SwitchAnimChannel(childA, 0);
                         }
                     }
@@ -529,11 +529,11 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
                         PlaceAimTurnChildActors(rec, childA, childB);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                         SetTargetIdAndFlag(childB, 0);
-                        fn_800224DC(childA, 1);
+                        FireActorMovementEvent(childA, 1);
                     } else {
                         PlaceAimTurnChildActors(rec, childA, NULL);
                         M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                        fn_800224DC(childA, 1);
+                        FireActorMovementEvent(childA, 1);
                         SwitchAnimChannel(childA, 0);
                     }
                 }
@@ -541,7 +541,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
 
             {
                 void *slotBuf = M2C_FIELD(rec, void **, 4);
-                fn_80010C58((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
+                SettleYOnGround((Actor *) slotBuf, &((Actor *) slotBuf)->pos);
                 if (M2C_FIELD(rec, void **, 8) != NULL) {
                     memcpy(M2C_FIELD(rec, void **, 8), slotBuf, 0xC);
                 }

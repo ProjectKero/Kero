@@ -2,7 +2,7 @@
 #include "game/SharedConstants.h"
 #include "game/SparkPool.h"
 #include "game/StepSparkPoolParticles.h"
-#include "game/fn_80140FF4.h"
+#include "game/AddScaledVec4.h"
 
 
 /**
@@ -12,7 +12,7 @@
  *
  * Steps every live particle of `pool` (age not negative) by `dt` seconds:
  * ages it (retiring it with age -1 once it reaches its lifetime), grows its
- * size, advances its color toward its end values (fn_80140FF4) and grows the
+ * size, advances its color toward its end values (AddScaledVec4) and grows the
  * pool's bounds to hold the particle's box (x and z by the size, y by the
  * point alone). `liveCount` becomes how many were stepped. Returns 0.
  */
@@ -39,7 +39,7 @@ s32 StepSparkPoolParticles(void *task, f32 dt) {
             continue;
         }
         p->size = p->growth * dt + p->size;
-        fn_80140FF4(p->start.v, p->velocity.v, dt);
+        AddScaledVec4(p->start.v, p->velocity.v, dt);
         if (bounds != NULL) {
             if (bounds->extentMin.x > p->pos.x - p->size) {
                 bounds->extentMin.x = p->pos.x - p->size;

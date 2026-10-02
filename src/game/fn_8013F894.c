@@ -5,13 +5,13 @@
 /* 4-entry "vibration waveform" callback table, hard-confirmed against
  * orig/GKREB2's real DOL bytes at 0x80261AE8 (still living in an
  * unclaimed auto .data blob - not independently landed as its own
- * object here, only referenced by address): table[0]=fn_8013FB74,
- * table[1]=ComputeVibrationWaveformEntry1, table[2]=fn_8013F9E8, table[3]=ComputeVibrationWaveformEntry3.
+ * object here, only referenced by address): table[0]=RumbleWaveformRamp,
+ * table[1]=ComputeVibrationWaveformEntry1, table[2]=RumbleWaveformDecay, table[3]=ComputeVibrationWaveformEntry3.
  * The waveform-index field (channel +0x4 bits 1-7) is 1-based - index
  * N selects table[N-1] - matching this function's own `idx*4 - 4`
  * byte-offset addressing below (m2c's original guess, later confirmed
  * correct via the DOL read). game/InitRumbleChannelPattern.c hardcodes index 1
- * (table[0] = fn_8013FB74) as its one fixed startup pattern. */
+ * (table[0] = RumbleWaveformRamp) as its one fixed startup pattern. */
 extern void (*lbl_80261AE8[4])(void *, f32);
 
 /**

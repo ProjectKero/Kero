@@ -11,7 +11,7 @@
 #include "game/fn_80134D70.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_800851E0.h"
 
@@ -53,7 +53,7 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
  * (`CalcProjectileSpeed`) from the angle and a second,
  * always-computed `g_levelData->0x468`-scaled variant, takes the
  * larger of the two (retail computes the angle-based one twice, reproduced
- * literally), forwards it and the angle to `fn_80022108`, clears the
+ * literally), forwards it and the angle to `ResetWalkerForLaunch`, clears the
  * attached-actor field, plays SFX 0x107, and dispatches event 4 or 5
  * depending on `sub->0x2c`'s own near/far flags (gated on `b->0x10` bit
  * 0x800000) before clearing those flags.
@@ -126,7 +126,7 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
                 speed2 = speed1;
             }
 
-            fn_80022108((Actor *) attached, 0, speed2, angle);
+            ResetWalkerForLaunch((Actor *) attached, 0, speed2, angle);
             *(void **) (sub + 0x1c) = NULL;
             PlaySfxAtPositionB(0x107, &b->pos.x, lbl_8029D9C0);
 

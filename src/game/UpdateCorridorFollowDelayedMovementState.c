@@ -10,7 +10,7 @@
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
 #include "game/Scene.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_80012E04.h"
 #include "game/UpdateCorridorFollowDelayedMovementState.h"
 
@@ -88,7 +88,7 @@ void UpdateCorridorFollowDelayedMovementState(void *arg0, void *arg1, f32 farg0)
         }
 
         if ((u32) *(u32 *) (obj + 0xB8) >= 0x258U) {
-            fn_800224DC(arg0, 0xC);
+            FireActorMovementEvent(arg0, 0xC);
         }
     } else {
         ScaleAddVec((Vec *) (self + 0x38), (Vec *) (self + 0x5c), *(f32 *) (obj + 0xa4), (Vec *) (self + 0x38));

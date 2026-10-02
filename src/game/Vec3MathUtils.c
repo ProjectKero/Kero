@@ -276,7 +276,7 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
 #endif
 }
 
-#include "game/fn_80140FF4.h"
+#include "game/AddScaledVec4.h"
 
 /**
  * @note Address: 0x80140FF4
@@ -291,7 +291,7 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
  * only variant landed earlier this session). No real caller
  * independently confirmed.
  */
-void fn_80140FF4(register f32 *dest4, register f32 *src4, register f32 scale) {
+void AddScaledVec4(register f32 *dest4, register f32 *src4, register f32 scale) {
 #ifdef __MWERKS__ // clang-format off
     register f32 ps0, ps1, ps2, ps3, ps4;
     asm {

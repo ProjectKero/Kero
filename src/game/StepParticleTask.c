@@ -5,7 +5,7 @@
 #include "game/SkinBoundsSeed.h"
 #include "game/StepParticleTask.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80140FF4.h"
+#include "game/AddScaledVec4.h"
 #include "perlin/noise.h"
 
 #pragma explicit_zero_data on
@@ -109,7 +109,7 @@ s32 StepParticleTask(void *arg0, f32 dt) {
             continue;
         }
 
-        fn_80140FF4(p->color, p->colorStep, dt);
+        AddScaledVec4(p->color, p->colorStep, dt);
         live++;
         p->size = p->sizeRate * dt + p->size;
         p->gravityScale = p->gravityRate * dt + p->gravityScale;

@@ -3,7 +3,7 @@
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
-#include "game/fn_80140FF4.h"
+#include "game/AddScaledVec4.h"
 
 
 /**
@@ -14,7 +14,7 @@
  * Steps every particle of `pool` whose age is not negative by `dt` seconds:
  * ages it (retiring it once it reaches its lifetime), advances its `t`
  * (retiring it when that reaches 0) and its first channel, steps its color
- * (fn_80140FF4), places it at origin + velocity * t and grows the pool's
+ * (AddScaledVec4), places it at origin + velocity * t and grows the pool's
  * bounds to include that point. Returns how many were stepped.
  */
 s32 fn_8003CAE0(TrailPool *pool, f32 dt) {
@@ -47,7 +47,7 @@ s32 fn_8003CAE0(TrailPool *pool, f32 dt) {
             continue;
         }
         p->unk8 = p->unk8 + p->unkC;
-        fn_80140FF4(p->color, p->colorStep, dt);
+        AddScaledVec4(p->color, p->colorStep, dt);
         if (bounds != NULL) {
             t = p->t;
             ScaleAddVec(&pos, &p->velocity, t, &p->origin);

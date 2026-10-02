@@ -4,7 +4,7 @@
 #include "game/Scene.h"
 #include "game/RenderSlotAnim.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_80076994.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_80134D70.h"
@@ -23,7 +23,7 @@ extern const f32 lbl_8029E258;
  *
  * Links `mover` into the linked node's own extraData (+0x1c) and
  * caches `mover`'s position into +0x34/+0x38/+0x3c, then calls
- * fn_800224DC(mover, 8) and SwitchAnimChannel(mover, 0x10).
+ * FireActorMovementEvent(mover, 8) and SwitchAnimChannel(mover, 0x10).
  *
  * Computes 2 normalized direction vectors from the cached mover
  * position: one to the linked node's own +0x44 "other" actor's
@@ -61,7 +61,7 @@ s32 fn_80076994(void *target, void *mover, void *moverPos) {
             *(void **) (linkedExtra + 0x1c) = mover;
             *(Vec *) (linkedExtra + 0x34) = ((Actor *) mover)->pos;
 
-            fn_800224DC((Actor *) mover, 8);
+            FireActorMovementEvent((Actor *) mover, 8);
             SwitchAnimChannel((Actor *) *(void **) (linkedExtra + 0x1c), 0x10);
 
             other = *(Actor **) (linkedExtra + 0x44);

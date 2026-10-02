@@ -7,7 +7,7 @@
 #include "game/NormalizeVec3Into.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderSlotAnim.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_80012E04.h"
 #include "game/fn_8003E43C.h"
 #include "game/fn_8003ED64.h"
@@ -108,12 +108,12 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
             fn_8003ED64(marker);
             marker->unk7E = 0;
-            fn_800224DC(arg0, 0xD);
+            FireActorMovementEvent(arg0, 0xD);
         }
     }
 
     *(f32 *) (obj + 0x10) = *(f32 *) (obj + 0x10) + farg0;
     if (*(f32 *) (obj + 0x10) >= lbl_8029CAE4) {
-        fn_800224DC(arg0, 4);
+        FireActorMovementEvent(arg0, 4);
     }
 }

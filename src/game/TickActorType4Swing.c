@@ -12,7 +12,7 @@
 #include "game/SharedConstants.h"
 #include "game/SinPoly.h"
 #include "game/TransformPoint.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 #include "game/TickActorType4Swing.h"
 #include "game/fn_80053D78.h"
 #include "game/fn_80053FE0.h"
@@ -33,7 +33,7 @@ extern const f32 lbl_8029D9F8; /* 1.0f */
  * by the state in its extra data. State 1 is fn_80053FE0 (the swing out) and
  * state 4 fn_80053D78; the others are done here. State 2 swings the rider back
  * the other way until the settle time is up, then fires event 2 and goes to
- * state 3. State 3 lets the rider go (event 3, fn_80022108), then rocks the
+ * state 3. State 3 lets the rider go (event 3, ResetWalkerForLaunch), then rocks the
  * actor with a fading oscillation until its time is up and goes to state 5.
  * State 5 turns the actor back to the basis it started with, fires event 4
  * and goes to state 0.
@@ -111,7 +111,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             *(f32 *) (riderRecord + 0x24) = rider->rot[2].x;
             *(f32 *) (riderRecord + 0x28) = lbl_8029D9D0;
             *(f32 *) (riderRecord + 0x2C) = rider->rot[2].z;
-            fn_80022108(rider, 0, extra->unk38, lbl_8029D9E8);
+            ResetWalkerForLaunch(rider, 0, extra->unk38, lbl_8029D9E8);
             extra->flags &= 0xFFFE;
             extra->rider = NULL;
         }

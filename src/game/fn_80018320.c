@@ -9,12 +9,12 @@
 #include "game/MTRandomFloat.h"
 #include "game/RotatePoint.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/fn_8003ED64.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8004F6A4.h"
-#include "game/fn_80006F3C.h"
+#include "game/GetStickWorldDirection.h"
 #include "game/fn_80134D70.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/InitRumbleChannelPattern.h"
@@ -70,13 +70,13 @@
  * "sunk" dispatch state), either bumps the "no-progress" shot counter
  * (`obj->0x7e`) toward a give-up bailout (event 0xe, once it exceeds
  * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
- * re-aim (`fn_8004F6A4`/`fn_80006F3C`, falling back to a fixed-angle
+ * re-aim (`fn_8004F6A4`/`GetStickWorldDirection`, falling back to a fixed-angle
  * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
  * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
  * game/UpdateYWindowMovementState.c's own sibling block) and spawning
  * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
- * duration, SimulateProjectileLanding probe, fn_8003ED64 spawn, fn_800224DC event
+ * duration, SimulateProjectileLanding probe, fn_8003ED64 spawn, FireActorMovementEvent event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
  * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
  *
@@ -187,7 +187,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 g_levelData->flags &= ~0x04000000;
                 g_levelData->flags |= 0x20;
                 PlaySfxAtPositionB(0x118, self + 0x38, 100.0f);
-                fn_800224DC((Actor *) self, 0xe);
+                FireActorMovementEvent((Actor *) self, 0xe);
             } else {
                 s32 band;
                 f32 bound;
@@ -201,7 +201,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
 
                 {
                     s32 aim[3];
-                    if (fn_80006F3C((Vec *) aim) != 0) {
+                    if (GetStickWorldDirection((Vec *) aim) != 0) {
                         *(s32 *) (companion + 0xf8) = aim[0];
                         *(s32 *) (companion + 0xfc) = aim[1];
                         *(s32 *) (companion + 0x100) = aim[2];
@@ -254,7 +254,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                     fn_8003ED64(marker);
                     marker->unk7E = 0;
 
-                    fn_800224DC((Actor *) self, 0xb);
+                    FireActorMovementEvent((Actor *) self, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                         fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
@@ -272,7 +272,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
         }
     }
 
-    fn_800224DC((Actor *) self, 0x13);
+    FireActorMovementEvent((Actor *) self, 0x13);
     UpdateSwingRotationMovementState(self, companion, farg0);
     return 1;
 }

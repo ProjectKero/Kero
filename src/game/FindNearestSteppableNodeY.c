@@ -36,7 +36,7 @@ extern const f32 lbl_8029ED84; /* extra Y-axis query padding (step-height-ish) *
  *
  * `self` (r3) is a genuinely dead leading parameter - ground-truth disasm
  * confirms the real function never reads it (immediately overwrites r3
- * with `g_scene` before ever consulting it); the caller (fn_80010C58,
+ * with `g_scene` before ever consulting it); the caller (SettleYOnGround,
  * @0x80010D48) passes its own first argument straight through. Confirmed
  * via the real caller's register setup (`mr r3,r26; mr r4,r31(pos);
  * mr r5,...outValue; mr r6,...outNode`) that the true signature has this

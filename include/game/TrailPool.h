@@ -15,7 +15,7 @@ typedef struct TrailParticle {
     Vec velocity;    /* 0x1C: its position is origin + velocity * t */
     f32 t;           /* 0x28: advances by tRate; the particle ends when it reaches 0 */
     f32 tRate;       /* 0x2C */
-    f32 color[4];    /* 0x30: advanced toward colorStep (fn_80140FF4) */
+    f32 color[4];    /* 0x30: advanced toward colorStep (AddScaledVec4) */
     f32 colorStep[4]; /* 0x40 */
 } TrailParticle;
 

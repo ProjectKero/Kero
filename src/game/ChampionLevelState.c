@@ -10,7 +10,7 @@
 #include "game/SinCosPoly.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/fn_80006AA4.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/ScaleRecord.h"
 #include "game/SetScaleRecordType.h"
 #include "game/ActivateSceneView.h"
@@ -54,7 +54,7 @@
 #include "game/DrawDebugHighlightRect.h"
 #include "game/DrawFormattedLevelMessage.h"
 #include "game/DrawIndexedLevelBox.h"
-#include "game/fn_8000E3A4.h"
+#include "game/DrawChampionOverlay.h"
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/DrawChampionAimRibbon.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
@@ -85,7 +85,7 @@
 #include "game/ReleaseObjectPoolNodes.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/ResetLevelExitGlobals.h"
-#include "game/fn_800101E4.h"
+#include "game/FreeLevelTextureSets.h"
 #include "game/fn_8006D49C.h"
 #include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
@@ -224,7 +224,7 @@ extern s32 g_textClearColor;
  * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
  * pointers, `0x20000040` set on every other slot's own 4 child pointers)
  * and, for the newly active slot, sets up a targeting reticle/marker
- * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `fn_800224DC`,
+ * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `FireActorMovementEvent`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
  * (`NormalizeVec3`/`ActivateSceneView`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
  * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
@@ -458,7 +458,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) & 0xDFFFFFBF);
                     SetTargetIdAndFlag(childB, 0);
-                    fn_800224DC(childA, 1);
+                    FireActorMovementEvent(childA, 1);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, TRUE);
                         SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 8), 5, FALSE);
@@ -466,7 +466,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
                     M2C_FIELD(childB, s32 *, 0x10) = (s32) (M2C_FIELD(childB, s32 *, 0x10) | 0x20000000 | 0x40);
-                    fn_800224DC(childA, 1);
+                    FireActorMovementEvent(childA, 1);
                     SwitchAnimChannel(childA, 0);
                     if ((u8) M2C_FIELD(rec2, u8 *, 3) == 0xA) {
                         SetAnimChannelNodeFlag(M2C_FIELD(rec2, Actor **, 4), 5, FALSE);
@@ -1082,7 +1082,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             }
 
             SetTextRenderState();
-            fn_8000E3A4(ctx);
+            DrawChampionOverlay(ctx);
             DrawLevelTickQuad();
             fn_8006DEA4();
 
@@ -1163,7 +1163,7 @@ void UpdateLevelState(s32 elapsedFrames) {
  * argument" class this project has hit before: the pointer is loaded
  * once for the `cmplwi`/`beq` guard and stays live in r3 across the
  * branch, so it IS the real argument, not a dropped one - confirmed via
- * direct disasm), `fn_800101E4(g_levelData)`, one more conditional
+ * direct disasm), `FreeLevelTextureSets(g_levelData)`, one more conditional
  * `Z_Free` (`+0x5F0`), `fn_8013FC1C(g_padRumbleChannels)`,
  * `FreeAllWidgetRecords`/`ReleaseAllPadTriggerPopupRecords` (the same pair `InitLevelState` calls
  * at entry), `ReleaseObjectPoolNodes(g_scene,
@@ -1307,7 +1307,7 @@ void ExitLevelState(void) {
         FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
-    fn_800101E4(ctx);
+    FreeLevelTextureSets(ctx);
 
     if (*(void **) (ctx + 0x5F0) != NULL) {
         Z_Free(*(void **) (ctx + 0x5F0));

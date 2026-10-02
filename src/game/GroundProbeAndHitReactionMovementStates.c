@@ -13,7 +13,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/RotatePoint.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/fn_8003ED64.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -102,13 +102,13 @@ extern const f32 lbl_8029CB98;
 
 
 
-extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA + fn_800063B4()*2] below */
+extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA + GetCoursePlanetIndex()*2] below */
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
 /* returns a small player/mode index used both as a bool and as a table column selector */
-#include "game/fn_80011BA8.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), confirmed - compiles identically either way */
-#include "game/fn_800063B4.h"
+#include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), confirmed - compiles identically either way */
+#include "game/GetCoursePlanetIndex.h"
 #include "game/fn_80012BD4.h"
 #include "game/fn_80021620.h"
 #include "game/fn_8003E3D4.h"
@@ -129,7 +129,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 
 /* Still-undecompiled callees outside this pass's own scope - signatures
  * inferred from THIS function's own real disasm at each call site. */
-#include "game/fn_80011BA8.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
+#include "game/FindGroundHeight.h" /* real 3rd arg is void **hitOut (see its own header); this call site always passes literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/fn_8001267C.h" /* real 5th arg is void **hitOut (see its own header); this file's 3 call sites always pass literal 0 (NULL), compiles identically to the previous local `s32 zero` typing */
 #include "game/GetAttachPointPositions.h"
 #include "game/GetReflectionAngle.h"
@@ -379,13 +379,13 @@ state_switch:
         u16 sel = *(u16 *) (obj + 0x114) & 0xFF00;
         switch (sel) {
         case 0x400:
-            fn_800224DC(arg0, 0x1C);
+            FireActorMovementEvent(arg0, 0x1C);
             break;
         case 0x300:
-            fn_800224DC(arg0, 0x1A);
+            FireActorMovementEvent(arg0, 0x1A);
             break;
         case 0x700:
-            fn_800224DC(arg0, 0x1D);
+            FireActorMovementEvent(arg0, 0x1D);
             break;
         default: {
             f32 dx = *(f32 *) (obj + 0x6C);
@@ -486,7 +486,7 @@ collision_tail:
 
                 if (!skip && ((*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) == 4)) {
                     fn_80012E04(arg0, arg1, (f32 *) (self + 0x38), *(f32 *) (obj + 0x9C));
-                    fn_800224DC(arg0, 6);
+                    FireActorMovementEvent(arg0, 6);
                 }
             }
         }
@@ -655,7 +655,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                             }
                         } else if ((*(u32 *) ((u8 *) hitNode + 0x10) & 0x200104) == 4) {
                             *(void **) (obj + 4) = hitNode;
-                            fn_800224DC(arg0, 0x17);
+                            FireActorMovementEvent(arg0, 0x17);
                             return;
                         }
                     }
@@ -686,7 +686,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             }
         }
 
-        if (fn_80011BA8(arg0, arg1, 0) == 0) {
+        if (FindGroundHeight(arg0, arg1, 0) == 0) {
             s32 sel;
 
             *(u16 *) (obj + 0x114) = *(u16 *) ((u8 *) g_scene->field0x1C + 0x370);
@@ -701,7 +701,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 *(f32 *) (obj + 0x74) = lbl_8029CAD4;
 
                 evt = (sel == 0x300) ? 0x1A : ((sel == 0x700) ? 0x1D : 0x1C);
-                fn_800224DC(arg0, evt);
+                FireActorMovementEvent(arg0, evt);
             }
 
             {
@@ -743,7 +743,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
         }
 
         if (*(u8 *) (obj + 0x7E) > 4U) {
-            fn_800224DC(arg0, 0x20);
+            FireActorMovementEvent(arg0, 0x20);
             *(s32 *) ((u8 *) g_levelData + 4) &= 0xFBFFFFFF;
             fn_8004F678();
             return;
@@ -759,7 +759,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                 code = 1;
                 break;
             case 0x8000:
-                code = (fn_800063B4() == 1) ? -1 : 2;
+                code = (GetCoursePlanetIndex() == 1) ? -1 : 2;
                 break;
             case 0xA00:
             case 0x800:
@@ -782,14 +782,14 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
             if (code == 0 && *(u8 *) ((u8 *) g_levelData + 0x85F0) == 0x11) {
                 PlaySfxAtPositionB(0x102, self + 0x38, 100.0f);
             } else if (code >= 0) {
-                s16 table = lbl_80169534[code * 5 + fn_800063B4()];
+                s16 table = lbl_80169534[code * 5 + GetCoursePlanetIndex()];
                 if (table >= 0) {
                     PlaySfxAtPositionB((u16) table, self + 0x38, 100.0f);
                 }
             }
 
             if (hitEvent != 0) {
-                fn_800224DC(arg0, 0xA);
+                FireActorMovementEvent(arg0, 0xA);
                 if (*(u8 *) (obj + 0x44) == 1) {
                     fn_8004F7E4(arg0, lbl_8029CB90);
                 }
@@ -802,7 +802,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     *(f32 *) (obj + 0x6C) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x70) = lbl_8029CAD4;
                     *(f32 *) (obj + 0x74) = lbl_8029CAD4;
-                    fn_800224DC(arg0, 0x1B);
+                    FireActorMovementEvent(arg0, 0x1B);
                 } else if (sel2 == 0x300 || sel2 == 0x700 || sel2 == 0x400 || (s8) (u8) flags114 < 0) {
                     s32 evt;
 
@@ -820,7 +820,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
                     } else {
                         evt = 0x19;
                     }
-                    fn_800224DC(arg0, evt);
+                    FireActorMovementEvent(arg0, evt);
                 } else {
                     fn_800128F8(arg0, arg1);
                 }
@@ -850,7 +850,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * returns a state-transition event (0xF). Otherwise ticks a marker
  * record (GetAttachPointPositions/ComputeNormalizedDelta), optionally re-orients the actor via
  * AxisAngleToMtx44/TransformAndNormalizeVectors when the delta to the
- * marker exceeds a threshold, dispatches on fn_80011BA8's own result,
+ * marker exceeds a threshold, dispatches on FindGroundHeight's own result,
  * then runs the same BuildNodeLocalToWorldMtx/RotatePoint +
  * FindNodeHitBySweep/fn_800B32D0 collision-probe dance as this cluster's other
  * members (independent copy, per the established branch-duplication
@@ -898,7 +898,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * function (game/TestVerticalProbeVsActor.c) never reads -
  * confirmed dead-weight by ground-truth disasm at this exact call site
  * (retail only ever sets up r3-r6/f1 before the `bl`, never f2/f3) and by
- * game/fn_80011BA8.c's own already-correct 5-arg call/comment. Dropped
+ * game/FindGroundHeight.c's own already-correct 5-arg call/comment. Dropped
  * the 2 extra args, removing 2 real extra instructions (lfs f3/f2) this
  * port was generating that retail never had.
  */
@@ -971,7 +971,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
         CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
         NormalizeVec3(self + 0x5C);
 
-        fn_800224DC(arg0, 0xF); return;
+        FireActorMovementEvent(arg0, 0xF); return;
     }
 
     {
@@ -1011,17 +1011,17 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
     }
 
     {
-        s32 code = fn_80011BA8(arg0, arg1, 0);
+        s32 code = FindGroundHeight(arg0, arg1, 0);
         switch (code) {
         case 3:
-            fn_800224DC(arg0, 0xF); return;
+            FireActorMovementEvent(arg0, 0xF); return;
         case 4:
             if (*(s32 *) (obj + 0xBC) == 0x14) {
-                fn_800224DC(arg0, 0x12); return;
+                FireActorMovementEvent(arg0, 0x12); return;
             }
             /* fallthrough */
         case 2:
-            fn_800224DC(arg0, 0x11); return;
+            FireActorMovementEvent(arg0, 0x11); return;
         default:
         case -1: {
             void *hitNode = NULL;
@@ -1085,7 +1085,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                                 SubVec((Vec *) (self + 0x38), &sp64Vec, (Vec *) (obj + 0x104));
                             }
                         }
-                        fn_800224DC(arg0, 0x17); return;
+                        FireActorMovementEvent(arg0, 0x17); return;
                     }
                     goto search_nearby;
                 }
@@ -1174,7 +1174,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                         NormalizeVec3(self + 0x44);
                         CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                         NormalizeVec3(self + 0x5C);
-                        fn_800224DC(arg0, 0xE); return;
+                        FireActorMovementEvent(arg0, 0xE); return;
                     }
 
                     {
@@ -1182,17 +1182,17 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                         if (r != 2) {
                             return;
                         }
-                        fn_800224DC(arg0, 0x10); return;
+                        FireActorMovementEvent(arg0, 0x10); return;
                     }
                 }
 
                 if (*(s32 *) ((u8 *) hitNode + 0x10) & 0x200004) {
                     switch (fn_8001267C(arg0, arg1, 0x18, &sp64, 0)) {
                     case 1:
-                        fn_800224DC(arg0, 0xE);
+                        FireActorMovementEvent(arg0, 0xE);
                         return;
                     case 2:
-                        fn_800224DC(arg0, 0x10);
+                        FireActorMovementEvent(arg0, 0x10);
                         return;
                     default:
                         return;
@@ -1204,7 +1204,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
             switch (fn_8001267C(arg0, arg1, 0x18, &sp64, 0)) {
             case 2:
             event_10:
-                fn_800224DC(arg0, 0x10);
+                FireActorMovementEvent(arg0, 0x10);
                 return;
             case 3: {
                 f32 best;
@@ -1233,7 +1233,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                         *(f32 *) (obj + 0x64) = *(f32 *) ((u8 *) found + 4);
                         *(s32 *) (obj + 0x68) = z;
                         *(void **) (obj + 4) = NULL;
-                        fn_800224DC(arg0, 0x17);
+                        FireActorMovementEvent(arg0, 0x17);
                         return;
                     }
                 }
@@ -1261,7 +1261,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                 NormalizeVec3(self + 0x44);
                 CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                 NormalizeVec3(self + 0x5C);
-                fn_800224DC(arg0, 0xE);
+                FireActorMovementEvent(arg0, 0xE);
                 return;
             }
         }
@@ -1523,7 +1523,7 @@ finish_hit_reaction:
                             NormalizeVec3(self + 0x44);
                             CrossVec((Vec *) (self + 0x44), (Vec *) (self + 0x50), (Vec *) (self + 0x5C));
                             NormalizeVec3(self + 0x5C);
-                            fn_800224DC(arg0, 0xE);
+                            FireActorMovementEvent(arg0, 0xE);
                         }
                     }
                 } else {

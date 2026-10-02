@@ -13,7 +13,7 @@
  * Sole real caller (UpdateMotionNode, still unclaimed - a large
  * opcode-dispatch-shaped function) sits in a run of near-identical
  * 3-instruction case bodies (each: `lfs f1, 4(caseData)`; `bl` one of
- * fn_80032DE4/fn_80032CA0/ this function, passing a fixed actor pointer and a
+ * fn_80032DE4/StepTextureKeyframeMotion/ this function, passing a fixed actor pointer and a
  * fixed shared context pointer) - `arg1` here is that shared context, `farg0`
  * is a per-case operand float read from the dispatcher's own case data.
  * Builds a rotation matrix from `arg1`'s own +0x14 float times `farg0` via

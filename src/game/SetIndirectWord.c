@@ -12,6 +12,6 @@
  * elsewhere in the project but is evidently used as a pointer-valued
  * handle here) and a 1-bit sound-mode flag as `arg1`.
  */
-void fn_8013FC14(s32 *arg0, s32 arg1) {
+void SetIndirectWord(s32 *arg0, s32 arg1) {
     *arg0 = arg1;
 }

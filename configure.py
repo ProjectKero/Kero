@@ -662,7 +662,7 @@ config.libs = [
             Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/fn_8002299C.c"),
+            Object(Matching, "game/TickActorTrailPools.c"),
             Object(NonMatching, "game/UpdateRenderSlotNode.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -778,7 +778,7 @@ config.libs = [
             Object(Matching, "game/AimPlayerAtTarget.c"),
             Object(NonMatching, "game/SpawnLevelPlayer.c"),  # register numbering only
             Object(Matching, "game/PickCourseKinds.c"),
-            Object(NonMatching, "game/fn_8000942C.c"),
+            Object(NonMatching, "game/AimLevelPlayerAlongDirection.c"),
             Object(NonMatching, "game/ApplyChampionAimInput.c"),
             Object(NonMatching, "game/UpdateChampionAimPhase.c"),  # fn_8000AC44 (0x8000AC44-0x8000B678, size 0xA34): lbl_80164760+0x14's own state 1 - Champion mode's real "AIM" phase, the state that resets the throw-power meter to 0.0 (g_levelData+0x468) and fades the meter widget in via the already-landed SetSlotModeFlag before the player steers a paired-single tilt-blended aim reticle (hand-transcribed ps_madds0/ps_add/ps_sub, m2c can't decode) and presses a button to advance to state 2 (fn_8000AB0C) - see include/game/GameState.h's own GAME_STATE_ATTRACT_MODE enum comment for the full power-bar mechanic writeup. First-time decompile via m2c + full ground-truth disasm cross-check. See file's own top comment.
             Object(NonMatching, "game/ChampionLevelState.c"),
@@ -789,7 +789,7 @@ config.libs = [
             Object(NonMatching, "game/AdvanceChampionTurn.c"),  # fn_80009F24 (0x80009F24-0x8000A10C, size 0x1E8): lbl_80164760+0x14's own state 4 - Champion mode's per-turn "advance to next turn" gate. Advances only on real input (an all-pads-OR'd trg mask, or the active pad's own trg with a real assigned player), a forced-advance flag on ctx->4, or an idle-counter timeout; on advance, resolves+clears the active player's own throw-outcome "kind" byte (retail compiles a small 4-byte shift-compact loop as an 8-way-unrolled Duff's device, not hand-reproduced here - kept as a plain loop) and bumps a per-round turn counter, returning 0xB (round complete) or 0 (continue). First-time decompile via m2c (clean output, no M2C_ERROR spots) + full ground-truth disasm cross-check. See file's own top comment.
             Object(NonMatching, "game/UpdateChampionResultsTransitionPhase.c"),    # fn_800086E4 (0x800086E4-0x80008A8C, size 0x3A8): lbl_80164760+0x14's own state 10 - Champion mode's real "round/course results transition" state, a themed g_textClearColor fade-in (same 4-RGBA-constant course-index mapping as game/LevelStateAttractMode.c's own fn_800063B4 sibling) followed by a scripted keyframe move (position + 3x3 rotation submatrix scatter) of the active scene's own actor via EvaluateCurveChannel/RotZXYToMtx44. First-time decompile via m2c + disasm cross-check. 4 real bugs found+fixed via elfutil.py rawdiff audit: wrong pad-field (`->trg` should be `->held`, function-specific vs the shared-idiom sibling game/fn_80009F24.c), signed division should be unsigned (`(u32)` cast reproduces retail's real mulhwu magic sequence), the kind==0x1D/0x1C dispatch should be a real `switch` (matches retail's range-check branch shape, case declaration order also matters), and the 9-word rotation-submatrix scatter should copy as `u32` not `f32` (retail has zero float-pipe instructions there). Also restructured quotient/threshold into a real adjacent stack pair, eliminating the previously-documented extra callee-saved GPR. fuzzy_match_percent 67.3% -> 82.7%, raw_bytes_match word-diffs 222 -> 167. Remaining gap is register-number tie-breaks plus a load/store-pairing scheduling difference in the matrix-scatter tail - see file's own top comment for full detail.
             Object(Matching, "game/UpdateChampionCompletionPhase.c"),
-            Object(NonMatching, "game/fn_80022718.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x130). Collision-tree sibling-chain walker/callback dispatcher; the self-referential jump table (jumptable_801665DC) is reproduced as a switch+goto into shared basic blocks rather than transcribed as data - see file's own doc comment.
+            Object(NonMatching, "game/TickCollisionTreeSiblings.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x130). Collision-tree sibling-chain walker/callback dispatcher; the self-referential jump table (jumptable_801665DC) is reproduced as a switch+goto into shared basic blocks rather than transcribed as data - see file's own doc comment.
             Object(Matching, "game/ObjectTriggerCheck.c"),
             Object(Matching, "game/LogoState.c"),
             Object(NonMatching, "game/FrontEnd.c"),  # one retail TU: the front-end menus and hub transition share one .sdata2 pool
@@ -1178,40 +1178,40 @@ config.libs = [
         "objects": [
             Object(Matching, "game/NopGameStateSentinel.c"),
             Object(NonMatching, "game/DismissLevelMessageOnStart.c"),
-            Object(Matching, "game/fn_800063B4.c"),
+            Object(Matching, "game/GetCoursePlanetIndex.c"),
             Object(NonMatching, "game/SetCurrentSlotFlag0x92.c"),  # SetCurrentSlotFlag0x92 (was fn_800063F8): real logic 100% correct, but unusually retail ITSELF uses indexed stbx here (opposite direction of the usual indexed_load_store_plateau) - not fixable via the struct-array-subscript technique that fixed its siblings, not chased. No incoming args - reads current player index at g_levelData+0xE, sets that player record's +0x92 flag (stride 0xA0).
-            Object(Matching, "game/fn_80006414.c"),
+            Object(Matching, "game/SwapActivePlayerActor.c"),
             Object(Matching, "game/IncrementStickyErrorCounter.c"),
-            Object(Matching, "game/fn_80006888.c"),
+            Object(Matching, "game/GetLevelDataValue.c"),
             Object(Matching, "game/GameStates_3_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/AddPlayerSlotFloatDelta.c"),
             Object(NonMatching, "game/fn_80006AA4.c"),
-            Object(NonMatching, "game/fn_80006F3C.c"),
+            Object(NonMatching, "game/GetStickWorldDirection.c"),
             Object(Matching, "game/fn_8000716C.c"),
             Object(Matching, "game/ActorSnapshot.c"),
             Object(NonMatching, "game/PushActorSnapshot.c"),
             Object(Matching, "game/RecordPlayerTurn.c"),
             Object(Matching, "game/DrawCameraTargetBillboard.c"),
-            Object(Matching, "game/fn_80007700.c"),
+            Object(Matching, "game/InstallChannel6ScrollMtx.c"),
             Object(NonMatching, "game/DrawDebugHighlightRect.c"),    # part of UpdateLevelState's camera-relative UI billboard rect draw group (GetViewportRect/fn_80131F4C/fn_8014257C/TransformPoint/fn_80007774/DrawShapeNodeUnculled/SetViewportRect). actorObj/f/g are dead. Builds a camera-relative channel matrix (fn_80131F4C x2, fn_8014257C affine-invert x2 with a Z-column negate on the camera inverse, fn_801402A8 concat), converts a rect6 {x,y,w,h} + 4 screen corners (a=left,b=top,c=right,d=bottom) into 4 3D points via a computed scale+rounded-center-pixel, transforms them (TransformPoints - real 4-arg signature, m2c wrongly kept 6 leftover-FPU-register trailing floats as extra args, same bug class documented elsewhere in this project), then draws them as a triangle-strip quad with a fixed red/yellow/green/cyan per-corner color gradient (a debug/selection-highlight rect). Real logic/every field+global reference confirmed via disasm. 80.39% fuzzy match - the 5 Mtx44 locals needed `__attribute__((aligned(16)))` to reproduce retail's real dynamic-stack-alignment prologue (clrlwi/subfic/stwux instead of a plain stwu), which alone closed the bulk of the gap (240->96 real word diffs). Remaining gap is retail's own local stack-slot ORDERING among the 5 Mtx44 buffers (same logical operations, different absolute stack offsets) - 2 declaration-order permutations tried and both regressed slightly, reverted. Also carries the same accepted MWCC-anonymous-vs-named-pooled-double-constant gap documented for game/FloatSplitUtil.c's `(s32)` cast magic constant.
-            Object(Matching, "game/fn_80007C20.c"),
+            Object(Matching, "game/TurnSlot7ToRandomHeading.c"),
             Object(Matching, "game/SpawnAttachedGimmickModels.c"),
             Object(Matching, "game/FinishChampionLevelLoad.c"),
             Object(Matching, "game/LevelState.c"),
             Object(Matching, "game/DrawFormattedLevelMessage.c"),
             Object(Matching, "game/DrawIndexedLevelBox.c"),
             Object(Matching, "game/DrawScaleRecordQuadRuns.c"),
-            Object(NonMatching, "game/fn_8000E3A4.c"),    # fn_8000E3A4 (0x8000E3A4, size 0x1B5C): Champion-mode per-frame HUD/overlay draw pass, called from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/LevelStateUpdateAttractMode.c as fn_8000E3A4(ctx) (confirmed calling convention, not guessed). A long sequence of independently-gated HUD widget draws followed by a champion-mode sub-state switch on ctx+0x778 (the same field LevelStateUpdate.c tracks) dispatched via jumptable_80166420 (game/sweep_data/sweep_data_80164714.c - this function own internal switch, not a separate table). 2 real m2c bugs fixed: both cror eq,gt,eq sites (m2c guess was a plain ==, real disasm shows >=), and fn_800A5E64/fn_800A5D30 call sites extra float arguments trimmed to their real confirmed shapes (classic extra-live-register m2c artifact). NonMatching - our compile is smaller than retail real 7004 bytes (retail keeps ONE small reusable local widget-rect struct refilled at every draw call; ours allocates a distinct stack slot per call site, a real stack-allocation/scope difference, not a logic error) - every call/global reference and branch is still in the correct relative order. Several still-unnamed callees remain raw-asm fn_ placeholders - all their signatures confirmed via direct disasm at these exact call sites, not guessed.
+            Object(NonMatching, "game/DrawChampionOverlay.c"),    # fn_8000E3A4 (0x8000E3A4, size 0x1B5C): Champion-mode per-frame HUD/overlay draw pass, called from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/LevelStateUpdateAttractMode.c as fn_8000E3A4(ctx) (confirmed calling convention, not guessed). A long sequence of independently-gated HUD widget draws followed by a champion-mode sub-state switch on ctx+0x778 (the same field LevelStateUpdate.c tracks) dispatched via jumptable_80166420 (game/sweep_data/sweep_data_80164714.c - this function own internal switch, not a separate table). 2 real m2c bugs fixed: both cror eq,gt,eq sites (m2c guess was a plain ==, real disasm shows >=), and fn_800A5E64/fn_800A5D30 call sites extra float arguments trimmed to their real confirmed shapes (classic extra-live-register m2c artifact). NonMatching - our compile is smaller than retail real 7004 bytes (retail keeps ONE small reusable local widget-rect struct refilled at every draw call; ours allocates a distinct stack slot per call site, a real stack-allocation/scope difference, not a logic error) - every call/global reference and branch is still in the correct relative order. Several still-unnamed callees remain raw-asm fn_ placeholders - all their signatures confirmed via direct disasm at these exact call sites, not guessed.
             Object(Matching, "game/SetSlotModeFlag.c"),
             Object(NonMatching, "game/UpdateSlotModeIntegrator.c"),  # called once per frame from UpdateLevelState as fn_8000FF20(ctx+0x460, lbl_8029C9A0). Runs a small state machine on ctx's own +0x1D byte (the SAME field SetSlotModeFlag above sets to 1/2, confirming its real values) - states 1/2/3 each integrate a different ctx field toward a clamped target, state 3 additionally scaling its rate via fn_80139C24 or a fixed constant depending on g_levelData's pending-event-id (+0x29C, same expression as game/ActorEventHandlerCluster_80027300.c). Independently integrates a +0x18 per-player animation timer that resets whenever the active player index (g_levelData's own +0xE field) changes. Real logic/every field+global reference confirmed via disasm; every m2c M2C_ERROR (fcmpo+cror(eq,gt/lt,eq), an unrecognized combined->=/<= float-clamp idiom) resolved to a plain >=/<= comparison. Needed 2 real fixes beyond m2c's own output: the switch needed an explicit `case 4: case 0:` (not a bare default) to match retail's real dispatch shape, and the +0x18 timer's `rate*(rate*dt) + oldValue` needed writing with the multiply-chain as the first addend (not `oldValue + ...`) so MWCC's `-fp_contract` fuses it into one `fmadds` like retail instead of 3 separate float ops. 86.78% fuzzy match; the remaining gap is a systematic f0/f1 register-number swap across all 4 float clamp comparisons (identical instruction shapes/order, just the 2 operands' physical FP registers swapped throughout) - a pure allocator tiebreak, not a logic difference, not chased further.
             Object(Matching, "game/sweep/sweep_80010130.c"),
             Object(NonMatching, "game/InitAspectRatioStructAndPlaySound.c"),  # fn_8001013C: initializes an aspect-ratio-derived struct from a 2-float src, then plays UI sound 0x178. 16/46 raw diffs, all in the opening float-register scheduling - see file's own comment.
-            Object(Matching, "game/fn_800101E4.c"),
-            Object(NonMatching, "game/fn_80010238.c"),
+            Object(Matching, "game/FreeLevelTextureSets.c"),
+            Object(NonMatching, "game/LoadLevelTextureSets.c"),
             Object(Matching, "game/UpdateFollowerRenderSlot.c"),
             Object(Matching, "game/fn_80010690.c"),
             Object(Matching, "game/IsModelAnimPastMarker.c"),
-            Object(NonMatching, "game/fn_80010C58.c"),
+            Object(NonMatching, "game/SettleYOnGround.c"),
             Object(Matching, "game/SetActorExtraDataFields0x114And0x7E.c"),
             Object(NonMatching, "game/SteerActorWithStick.c"),
             Object(NonMatching, "game/RebuildCourseBasis.c"),  # fn_800112CC (0x800112CC, size 0x14C): out-of-line RefreshCourseBasis. First decompile.
@@ -1220,10 +1220,10 @@ config.libs = [
             Object(Matching, "game/fn_8001149C.c"),
             Object(Matching, "game/fn_800114F4.c"),
             Object(NonMatching, "game/fn_80011598.c"),  # fn_80011598 (0x80011598, size 0x8C): clamps a track's own +0x7C index against its +0x80 count, looks up the record via GetIndexedElementPtr, copies 12 bytes to dest, returns whether it had to clamp. Was previously unclaimed; no real caller found via static analysis. 10/36-instruction residual (pure register-allocation tiebreak, exact instruction count match).
-            Object(Matching, "game/fn_80011624.c"),
-            Object(Matching, "game/fn_800117AC.c"),
-            Object(NonMatching, "game/fn_80011944.c"),
-            Object(NonMatching, "game/fn_80011BA8.c"),  # fn_80011BA8 (0x80011BA8-0x80011DD0, size 0x228): ground/ledge-probe classifier called from game/UpdateCorridorFallbackSearchMovementState.c/game/UpdateCorridorGroundNormalMovementState.c/game/UpdateHoleCompletionMovementState.c. Tries a handful of search helpers (fn_800CA24C/fn_800C98EC still unclaimed, fn_800CAEE0/fn_800CB750 now landed TRUE 100%) against g_scene->field0x1C's collision context, walks the CollisionNode result list from fn_800B6FE0 for the highest-Y steppable node via TestVerticalProbeVsCollisionNode, runs one more search (fn_800B0384) whose 3-bit result mask can return 1 immediately or feed 2 more best-so-far updates, then only actually returns its classification code if actor's own Y sits within [best, best+lbl_8029CAF0). See file's own top comment for the full writeup.
+            Object(Matching, "game/FindGroundHeightForActor.c"),
+            Object(Matching, "game/FindGroundHeightFromActorPos.c"),
+            Object(NonMatching, "game/FindGroundHeightWithOctree.c"),
+            Object(NonMatching, "game/FindGroundHeight.c"),  # fn_80011BA8 (0x80011BA8-0x80011DD0, size 0x228): ground/ledge-probe classifier called from game/UpdateCorridorFallbackSearchMovementState.c/game/UpdateCorridorGroundNormalMovementState.c/game/UpdateHoleCompletionMovementState.c. Tries a handful of search helpers (fn_800CA24C/fn_800C98EC still unclaimed, fn_800CAEE0/fn_800CB750 now landed TRUE 100%) against g_scene->field0x1C's collision context, walks the CollisionNode result list from fn_800B6FE0 for the highest-Y steppable node via TestVerticalProbeVsCollisionNode, runs one more search (fn_800B0384) whose 3-bit result mask can return 1 immediately or feed 2 more best-so-far updates, then only actually returns its classification code if actor's own Y sits within [best, best+lbl_8029CAF0). See file's own top comment for the full writeup.
             Object(NonMatching, "game/fn_8001267C.c"),  # fn_8001267C (0x8001267C-0x800128F8, size 0x27C): ground/ledge-probe search helper called from game/DispatchActorMovementState.c/game/UpdateCorridorFallbackSearchMovementState.c. Two early-out paths (out-of-track-bounds, or node index reaching obj->0x94's count) each fetch a track-node Vec via GetIndexedElementPtr and copy it to *pos, returning code 3. Otherwise builds a per-node local-to-world transform for a track-follow basis blend (BuildNodeLocalToWorldMtx/RotatePoint) then loops obj->0x94 track nodes calling fn_800AFC50's own shape test per node, dispatching on its return (1/3) plus 2 Y-delta threshold checks against `kind` to pick among 4 classification codes (0/1/2/3), writing *pos (a real Vec3 out-param, not the header's placeholder s32*) and optionally *hitOut on a hit.
             Object(Matching, "game/fn_800128F8.c"),
             Object(NonMatching, "game/fn_80012BD4.c"),
@@ -1243,13 +1243,13 @@ config.libs = [
             Object(NonMatching, "game/UpdateCorridorFollowMovementStates.c"),  # Fused from UpdateCorridorFollowMovementState.c + UpdateCorridorFollowVariantMovementState.c: address-contiguous (0x80020134-0x80020F78), explicit siblings in the same "follow a corridor of waypoint nodes" MovementState cluster filling the whole 0x800114F4-0x80021000 span - each function's own doc comment already names the other as its sibling and both share the exact collision-dispatch tail verbatim. Both still NonMatching individually - see each function's own doc comment for its real residual.
             Object(NonMatching, "game/UpdateCorridorFollowQuickMovementState.c"),  # fn_80020F78 (0x80020F78-0x80021620, size 0x6A8): the corridor-follow movement state used past frame 0xD8, sibling of fn_80016468 plus the fn_80011944 ground classifier. First decompile; call sequence checked against retail with tools/call_seq_diff.py.
             Object(NonMatching, "game/fn_80021620.c"),  # fn_80021620 (0x80021620-0x80021A18, size 0x3F8): called from game/UpdateCorridorGroundNormalMovementState.c as `fn_80021620(arg0, arg1, *(u16 *)(obj + 0x114))`. See file's own top comment for the full writeup.
-            Object(NonMatching, "game/fn_80021A18.c"),
-            Object(Matching, "game/fn_80021FE8.c"),
-            Object(Matching, "game/fn_80022108.c"),
-            Object(Matching, "game/fn_8002226C.c"),
-            Object(Matching, "game/fn_80022368.c"),
+            Object(NonMatching, "game/StartWalkerLaunch.c"),
+            Object(Matching, "game/StartRandomLob.c"),
+            Object(Matching, "game/ResetWalkerForLaunch.c"),
+            Object(Matching, "game/StartWalkerSweep.c"),
+            Object(Matching, "game/StartWalkerSweepUnscaled.c"),
             Object(Matching, "game/SetActorStateAndForward.c"),
-            Object(NonMatching, "game/fn_800224DC.c"),  # fn_800224DC (0x800224DC-0x80022718, size 0x23C): the movement-state cluster's shared "fire event b on actor a" dispatcher, reached from 70+ already-landed call sites project-wide. See file's own top comment for the full writeup.
+            Object(NonMatching, "game/FireActorMovementEvent.c"),  # fn_800224DC (0x800224DC-0x80022718, size 0x23C): the movement-state cluster's shared "fire event b on actor a" dispatcher, reached from 70+ already-landed call sites project-wide. See file's own top comment for the full writeup.
             Object(Matching, "game/ForwardExtraDataStateByte0x7A.c"),
         ],
     },
@@ -1314,7 +1314,7 @@ config.libs = [
             Object(NonMatching, "game/AppendTextureKeyframe.c"),
             Object(Matching, "game/sweep/sweep_80032C34.c"),
             Object(NonMatching, "game/fn_80032C58.c"),  # fn_80032C58 (0x80032C58, size 0x48): first-time decompile of a previously fully-unclaimed gap. Sibling of SetRenderSlotFlags2. NonMatching: pointer-arithmetic/addressing-mode tie - see file's own top comment.
-            Object(Matching, "game/fn_80032CA0.c"),
+            Object(Matching, "game/StepTextureKeyframeMotion.c"),
             Object(Matching, "game/fn_80032D40.c"),
             Object(Matching, "game/ResetActorSubStateAt0x10.c"),
             Object(Matching, "game/fn_80032DE4.c"),

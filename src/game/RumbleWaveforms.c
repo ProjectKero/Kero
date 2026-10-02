@@ -4,9 +4,9 @@
 #include "game/VibrationWaveformFlags.h"
 #include "game/SinPoly.h"
 #include "game/VibrationWaveformChannel.h"
-#include "game/fn_8013F9E8.h"
+#include "game/RumbleWaveformDecay.h"
 #include "game/ComputeVibrationWaveformEntry1.h"
-#include "game/fn_8013FB74.h"
+#include "game/RumbleWaveformRamp.h"
 
 
 
@@ -66,7 +66,7 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
  * value to the output byte (+0x3), with an explicit zero short-circuit when
  * it's at/below the +0x1C bound.
  */
-void fn_8013F9E8(VibrationWaveformChannel *arg0, f32 farg0) {
+void RumbleWaveformDecay(VibrationWaveformChannel *arg0, f32 farg0) {
     f32 temp_f0;
     f32 temp_f1;
 
@@ -155,7 +155,7 @@ void ComputeVibrationWaveformEntry1(VibrationWaveformChannel *arg0, f32 farg0) {
  * "active" bit and pinning +0x10 to zero once reached. Quantizes the
  * final +0x10 value to the output byte (+0x3).
  */
-void fn_8013FB74(VibrationWaveformChannel *arg0, f32 farg0) {
+void RumbleWaveformRamp(VibrationWaveformChannel *arg0, f32 farg0) {
     if (arg0->direction == 0) {
         arg0->value = arg0->rateUp * farg0 + arg0->value;
         if (arg0->value >= arg0->max) {

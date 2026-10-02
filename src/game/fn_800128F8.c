@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/fn_800128F8.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/PSMathAsm.h"
 #include "game/SharedConstants.h"
@@ -75,7 +75,7 @@ void fn_800128F8(Actor *actor, void *obj) {
     }
 
     if (g_levelData->flags & 0x20) {
-        fn_800224DC(actor, 6);
+        FireActorMovementEvent(actor, 6);
         return;
     }
 
@@ -89,16 +89,16 @@ void fn_800128F8(Actor *actor, void *obj) {
                 u8 *node2 = *(u8 **) (node + 0x74);
 
                 if (*(u8 *) (node2 + 0x4) == 0x18) {
-                    fn_800224DC(actor, 0x18);
+                    FireActorMovementEvent(actor, 0x18);
                 }
             } else {
-                fn_800224DC(actor, 6);
+                FireActorMovementEvent(actor, 6);
             }
             return;
         }
 
         if (*(u32 *) (objb + 0x8) != 0) {
-            fn_800224DC(actor, 6);
+            FireActorMovementEvent(actor, 6);
             return;
         }
 
@@ -123,7 +123,7 @@ void fn_800128F8(Actor *actor, void *obj) {
             }
 
             if (idx == *(u8 *) (objb + 0x7A)) {
-                fn_800224DC(actor, 6);
+                FireActorMovementEvent(actor, 6);
                 return;
             }
 
@@ -150,7 +150,7 @@ void fn_800128F8(Actor *actor, void *obj) {
                 dot1abs = ps_1;
 
                 if (dot1abs < lbl_8029CB08) {
-                    fn_800224DC(actor, 6);
+                    FireActorMovementEvent(actor, 6);
                     return;
                 }
 
@@ -180,7 +180,7 @@ void fn_800128F8(Actor *actor, void *obj) {
                     *(f32 *) (objb + 0x74) = zero;
                 }
 
-                fn_800224DC(actor, idx);
+                FireActorMovementEvent(actor, idx);
             }
             return;
 
@@ -189,7 +189,7 @@ sel2_no_ground:
                 PlaySfxAtPositionB(0x118, &actor->pos.x, lbl_8029CB0C);
                 g_levelData->flags |= 0x20;
             }
-            fn_800224DC(actor, 6);
+            FireActorMovementEvent(actor, 6);
             return;
 
 sel2_unrecognized: {
@@ -212,7 +212,7 @@ sel2_unrecognized: {
                 dot2 = ps_3;
 
                 if (dot2 > lbl_8029CB10) {
-                    fn_800224DC(actor, 6);
+                    FireActorMovementEvent(actor, 6);
                     return;
                 }
 
@@ -271,7 +271,7 @@ sel2_unrecognized: {
                 *(f32 *) (objb + 0x2C) = zero;
                 *(f32 *) (objb + 0x30) = zero;
                 *(f32 *) (objb + 0x34) = zero;
-                fn_800224DC(actor, 0x19);
+                FireActorMovementEvent(actor, 0x19);
                 return;
             }
         }

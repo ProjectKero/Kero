@@ -15,7 +15,7 @@ typedef struct EmitterParticle {
     f32 lifetime;         /* +0x04 */
     RateValue channel[4]; /* +0x08: four values that advance every step */
     u8 pad28[8];
-    f32 colorA[4];        /* +0x30: advanced toward colorAStep (fn_80140FF4) */
+    f32 colorA[4];        /* +0x30: advanced toward colorAStep (AddScaledVec4) */
     f32 colorAStep[4];    /* +0x40 */
     f32 colorB[4];        /* +0x50 */
     f32 colorBStep[4];    /* +0x60 */

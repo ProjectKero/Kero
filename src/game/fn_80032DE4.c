@@ -9,14 +9,14 @@
  * @note Size: 0x114
  * @note Match: 100% (fuzzy)
  *
- * Sibling of game/fn_80032AC0.c's/game/fn_80032CA0.c's own opcode-dispatch
+ * Sibling of game/fn_80032AC0.c's/game/StepTextureKeyframeMotion.c's own opcode-dispatch
  * case-body family (UpdateMotionNode, still unclaimed) - `arg1` is that shared
  * context, `farg0` is a per-case operand float from the dispatcher's own
- * case data. Shares fn_80032CA0's own `ctx = arg1+0x10` sub-object (same
+ * case data. Shares StepTextureKeyframeMotion's own `ctx = arg1+0x10` sub-object (same
  * `timer`/`thresholds[]` fields at +0x0/+0x4) and fn_80032D40's
  * `entries`/entry-count bookkeeping (ctx+0x41 is the same field as
  * fn_80032D40's own `sub[0x51]`), but drives a separate walk index
- * (`entryIndex` at ctx+0x40, distinct from fn_80032CA0's own `index` at
+ * (`entryIndex` at ctx+0x40, distinct from StepTextureKeyframeMotion's own `index` at
  * ctx+0x26) through the cumulative-duration table fn_80032D40 builds.
  *
  * Unless a "paused" flag (ctx+0x46 bit 0) is set, accumulates `farg0`
@@ -40,8 +40,8 @@
  * are unconfirmed.
  */
 typedef struct EntryWalkTimer {
-    f32 timer;           /* +0x0, same field as fn_80032CA0's KeyframeTimer.timer */
-    f32 thresholds[1];   /* +0x4, indexed; same array as fn_80032CA0's thresholds[]/
+    f32 timer;           /* +0x0, same field as StepTextureKeyframeMotion's KeyframeTimer.timer */
+    f32 thresholds[1];   /* +0x4, indexed; same array as StepTextureKeyframeMotion's thresholds[]/
                              fn_80032D40's thresholds1 alias. thresholds[0] is also
                              this function's own write-only fraction-output scratch word. */
     f32 thresholds1[1];  /* +0x8, indexed; same alias fn_80032D40.c already names

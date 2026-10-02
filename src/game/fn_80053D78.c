@@ -12,7 +12,7 @@
 #include "game/Mtx44Identity.h"
 #include "game/AlignedMtx44.h"
 #include "game/fn_80134D70.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 
 extern const f32 lbl_8029D9C8; /* pi/2 */
 extern const f32 lbl_8029D9D4; /* pi */
@@ -42,7 +42,7 @@ extern const f32 lbl_8029DA04; /* 2.0f */
  * exceeds pi and `extra->0x36` bit 0 is still set, forwards event 3 (if
  * `self`'s own flags bit `0x800000` is set) and, on `extra->0x1c`'s own
  * cached actor: writes a derived offset into its own `extraData->0x110`
- * sub-object's `+0x24/+0x28/+0x2c`, calls `fn_80022108(linked, 0,
+ * sub-object's `+0x24/+0x28/+0x2c`, calls `ResetWalkerForLaunch(linked, 0,
  * extra->0x38, -pi/4)`, clears `extra->0x36` bit 0, and clears
  * `extra->0x1c`.
  *
@@ -98,7 +98,7 @@ s32 fn_80053D78(void *a, Actor *self, void *extra) {
             *(f32 *) (sub + 0x24) = *(f32 *) ((u8 *) linked + 0x5c);
             *(f32 *) (sub + 0x28) = lbl_8029D9D0;
             *(f32 *) (sub + 0x2c) = *(f32 *) ((u8 *) linked + 0x64);
-            fn_80022108((Actor *) linked, 0, *(f32 *) (rec + 0x38), lbl_8029D9E8);
+            ResetWalkerForLaunch((Actor *) linked, 0, *(f32 *) (rec + 0x38), lbl_8029D9E8);
             *(u16 *) (rec + 0x36) &= ~1;
             *(s32 *) (rec + 0x1c) = 0;
         }

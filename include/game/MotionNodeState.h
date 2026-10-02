@@ -206,7 +206,7 @@ void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt);
 void fn_80032DE4(Actor *node, MotionNodeState *state, f32 dt);
-void fn_80032CA0(Actor *node, MotionNodeState *state, f32 dt);
+void StepTextureKeyframeMotion(Actor *node, MotionNodeState *state, f32 dt);
 void fn_80032AC0(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateMatrixSpinMotion(Actor *node, MotionNodeState *state, f32 dt);
 void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt);

@@ -29,9 +29,9 @@
 #include "game/UpdateVsSetupWizard.h"
 #include "m2c_macros.h"
 #include "game/UpdateVsWizardCursorWidgetPos.h"
-#include "game/fn_800810F0.h"
-#include "game/fn_800811C8.h"
-#include "game/fn_80081290.h"
+#include "game/BuildVsPlayerOrder.h"
+#include "game/FillVsPickList.h"
+#include "game/StickToPhantomDpad.h"
 #include "game/fn_80081D48.h"
 #include "game/SharedConstants.h"
 
@@ -1044,16 +1044,16 @@ loop_243:
             temp_r4 = M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0x37) + 0x3C));
             temp_r5 = M2C_FIELD(w, u8 **, ((temp_r4 * 4) & 0x3FC));
             temp_r24 = M2C_FIELD(temp_r5, s32 *, 8);
-            var_r24 = temp_r24 | fn_80081290(w, temp_r4);
+            var_r24 = temp_r24 | StickToPhantomDpad(w, temp_r4);
         } else if ((temp_r0 == 4) && (temp_r4_2 = M2C_FIELD(w, u8 *, (M2C_FIELD(w, u8 *, 0xB19) + 0x3C)), ((temp_r4_2 < 4U) != 0))) {
             temp_r5_2 = M2C_FIELD(w, u8 **, ((temp_r4_2 * 4) & 0x3FC));
             temp_r24_2 = M2C_FIELD(temp_r5_2, s32 *, 8);
-            var_r24 = temp_r24_2 | fn_80081290(w, temp_r4_2);
+            var_r24 = temp_r24_2 | StickToPhantomDpad(w, temp_r4_2);
         } else {
             var_r23 = 0;
             var_r24 = M2C_FIELD(w, PadSlot **, 0xC)->trg | (M2C_FIELD(w, PadSlot **, 8)->trg | (M2C_FIELD(w, PadSlot **, 0)->trg | M2C_FIELD(w, PadSlot **, 4)->trg));
             do {
-                temp_r3 = fn_80081290(w, var_r23);
+                temp_r3 = StickToPhantomDpad(w, var_r23);
                 var_r23 += 1;
                 var_r24 |= temp_r3;
             } while ((s32) var_r23 < 4);
@@ -1065,7 +1065,7 @@ loop_243:
         case 0:                                     /* switch 1 */
             break;
         case 1:                                     /* switch 1 */
-            fn_800810F0(w);
+            BuildVsPlayerOrder(w);
             if (var_r24 & 0x200) {
                 PlayUISound(0x17B);
             } else if (var_r24 & 0x100) {
@@ -1143,7 +1143,7 @@ loop_243:
             }
             break;
         case 2:                                     /* switch 1 */
-            fn_800810F0(w);
+            BuildVsPlayerOrder(w);
             if (var_r24 & 0x200) {
                 M2C_FIELD(w, u8 *, 0x30) = 1U;
                 M2C_FIELD(w, f32 *, 0x998) = (f32) 640.0f;
@@ -1465,7 +1465,7 @@ loop_146:
                             var_r22 = 1;
                         }
                     } else {
-                        fn_800811C8(&var_r24_2[4]);
+                        FillVsPickList(&var_r24_2[4]);
                     }
                     var_r0 = -1U;
                     var_r24_2[4] = M2C_FIELD(temp_r20, u8 *, 0x40);
@@ -1869,7 +1869,7 @@ typedef struct VsSetupWizardPads {
  * plugged in (its raw PADStatus copy's `err`, at PadSlot+0x22, isn't
  * PAD_ERR_NO_CONTROLLER), then 4 for each unused entry.
  */
-void fn_800810F0(void *wizard) {
+void BuildVsPlayerOrder(void *wizard) {
     VsSetupWizardPads *w = (VsSetupWizardPads *) wizard;
     s32 count = 0;
     s8 i;
@@ -1892,7 +1892,7 @@ void fn_800810F0(void *wizard) {
  * Fills a 5-byte pick list at `param+3`: 1, 2, 3, then two distinct random
  * values from 4-17, never 15.
  */
-void fn_800811C8(void *param) {
+void FillVsPickList(void *param) {
     u8 *p = (u8 *) param;
     s32 first;
     s32 second;
@@ -1924,7 +1924,7 @@ void fn_800811C8(void *param) {
  * `wizard+0x10`/`wizard+0x20` fire once when the stick first leaves the
  * dead zone and again every 200 units past +/-500.
  */
-s32 fn_80081290(void *wizard, s32 slot) {
+s32 StickToPhantomDpad(void *wizard, s32 slot) {
     VsSetupWizardPads *w = (VsSetupWizardPads *) wizard;
     PadSlot *pad = w->pads[slot];
     s32 input = 0;

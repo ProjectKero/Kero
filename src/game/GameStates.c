@@ -99,8 +99,8 @@
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/sweep_data/fn_80052798.h"
 #include "game/sweep_data/TickPositionedSoundEmitter.h"
-#include "game/fn_80022718.h"
-#include "game/fn_8002299C.h"
+#include "game/TickCollisionTreeSiblings.h"
+#include "game/TickActorTrailPools.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
 #include "game/UpdateChampionResultsBannerSequencer.h"
 
@@ -196,7 +196,7 @@ GameStateEntry g_gameStates[23] = {
 
 
 extern void CheckObjectTrigger(void);
-#include "game/fn_80006888.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
+#include "game/GetLevelDataValue.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
 extern void fn_80006AA4(void);
 extern void UpdateChampionCompletionPhase(void);
 extern void UpdateChampionResultsTransitionPhase(void);
@@ -207,8 +207,8 @@ extern void UpdateChampionSwingPhase(void);
 extern void UpdateChampionPowerPhase(void);
 extern void UpdateChampionAimPhase(void);
 extern void SetupLevelStateTurn(void);
-extern void fn_8000E3A4(void);
-extern void fn_800224DC(void);
+extern void DrawChampionOverlay(void);
+extern void FireActorMovementEvent(void);
 extern void fn_80022848(void);
 extern void fn_80022850(void);
 extern void TeardownChampionTexBindingCache(void);

@@ -14,7 +14,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/MtxRowConcat.h"
 #include "game/ReleasePoolNodeFromScene.h"
-#include "game/fn_80010C58.h"
+#include "game/SettleYOnGround.h"
 
 #include "game/GetActorExtraDataIntField0x24.h"
 #include "game/AppendActorHistoryEntry.h"
@@ -34,7 +34,7 @@
 #include "game/fn_80087FC0.h"
 #include "game/fn_80088098.h"
 #include "game/fn_8008A7D0.h"
-#include "game/fn_8008A8B4.h"
+#include "game/AccumulateCosineEasedRate.h"
 #include "game/fn_8008C890.h"
 #include "game/fn_8008CA48.h"
 #include "game/fn_8008CAB0.h"
@@ -470,7 +470,7 @@ void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
  *
  * Target not independently landed. If stack[-1] is non-zero (an unsigned
  * compare in retail, so the real 1st param is a pointer, not s32), calls
- * fn_80010C58((void *) stack[-1], (u8 *) stack[-1] + 0x38) - the 2nd argument
+ * SettleYOnGround((void *) stack[-1], (u8 *) stack[-1] + 0x38) - the 2nd argument
  * is an address derived from the 1st, not an independent value.
  */
 void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
@@ -478,7 +478,7 @@ void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
     void *ctx = (void *) stack[-1];
 
     if (ctx != NULL) {
-        fn_80010C58((Actor *) ctx, &((Actor *) ctx)->pos);
+        SettleYOnGround((Actor *) ctx, &((Actor *) ctx)->pos);
     }
 }
 
@@ -1603,7 +1603,7 @@ void OpInstallEasedValueInterpolator(ActorEventRecord *dest, void *stackRaw) {
  * stack[-3]'s own +0x68 array (indexed by stack[-2]); if that's NULL,
  * no-op. Otherwise stores stack[-1] (degrees, DEG2RAD-converted via
  * 3.1415927f/180.0f) into the task's own +0x78 float field,
- * and stores the address of fn_8008A8B4 (not called here, just its
+ * and stores the address of AccumulateCosineEasedRate (not called here, just its
  * address - target not independently landed) into the task's own
  * +0x14 field.
  */
@@ -1622,7 +1622,7 @@ void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void 
     }
 
     *(f32 *) (task + 0x78) = 3.1415927f * *(f32 *) &argStack[-1] / 180.0f;
-    *(void **) (task + 0x14) = (void *) fn_8008A8B4;
+    *(void **) (task + 0x14) = (void *) AccumulateCosineEasedRate;
 }
 
 /**

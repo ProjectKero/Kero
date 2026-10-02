@@ -6,7 +6,7 @@
 #include "game/PoolNodeList.h"
 #include "game/Scene.h"
 #include "game/fn_800114F4.h"
-#include "game/fn_800224DC.h"
+#include "game/FireActorMovementEvent.h"
 #include "game/fn_80134D70.h"
 #include "game/fn_80078C4C.h"
 
@@ -62,7 +62,7 @@ BOOL fn_80078C4C(Actor *target, Actor *mover, void *moverPos) {
         extra->partB->flags &= ~4;
         extra->partA->flags |= 0x40;
         extra->partB->flags |= 0x40;
-        fn_800224DC(mover, 8);
+        FireActorMovementEvent(mover, 8);
         extra->presser = mover;
         part = extra->partA;
         if (part->flags & 0x800000) {

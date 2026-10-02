@@ -8,7 +8,7 @@
 #include "game/fn_80062350.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
-#include "game/fn_80022108.h"
+#include "game/ResetWalkerForLaunch.h"
 #include "game/SetActorStateAndForward.h"
 #include "game/RenderSlotAnim.h"
 #include "game/MTRandom.h"
@@ -240,7 +240,7 @@ void fn_80066F40(void *a, Actor *self) {
  * `ownerExtra->0x110`'s own `+0x24` sub-object, normalizes it
  * (`NormalizeVec3`), computes a launch speed
  * (`CalcProjectileSpeed(15.0f, -0.96f, ownerExtra->0x110->0x10)`), fires
- * `fn_80022108(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
+ * `ResetWalkerForLaunch(target, 0, speed, -0.96f)`, clears `extra->0x1c`,
  * forwards event 7 to the owner (flags bit `0x800000` gate), clears owner
  * flags bit `0x4`, advances to state 4, clears 2 bits
  * (`0x8`/`0x4`) of `g_levelData->0x4`, and returns.
@@ -294,7 +294,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
         }
         NormalizeVec3(sub + 0x24);
         speed = CalcProjectileSpeed(15.0f, -DEG_TO_RAD(55.0f), *(f32 *) (sub + 0x10));
-        fn_80022108(target, 0, speed, -DEG_TO_RAD(55.0f));
+        ResetWalkerForLaunch(target, 0, speed, -DEG_TO_RAD(55.0f));
 
         *(s32 *) (rec + 0x1c) = 0;
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
