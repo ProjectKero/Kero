@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack);
+void OpStepTrailPool(ActorEventRecord *record, void *stack);
 
 #endif

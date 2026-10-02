@@ -11,7 +11,7 @@
 #include "game/OpPlayUISound.h"
 #include "game/OpForwardActorInitValue36.h"
 #include "game/OpSpawnSfxEmitterActor.h"
-#include "game/OpForwardSoundParams2.h"
+#include "game/OpSpawnPositionedSfxEmitterActor.h"
 #include "game/OpForwardSoundParams3.h"
 #include "game/OpForwardSoundParams4.h"
 #include "game/OpForwardSwappedToInvokeSoundFnWithCriticalSection.h"
@@ -257,7 +257,7 @@ void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
  */
-void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnPositionedSfxEmitterActor(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);

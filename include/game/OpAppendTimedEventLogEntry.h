@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardFloatTwoValues1(ActorEventRecord *dest, void *stackRaw);
+void OpAppendTimedEventLogEntry(ActorEventRecord *dest, void *stackRaw);
 
 #endif

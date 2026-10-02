@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnScaledActorCopy(ActorEventRecord *dest, void *stackRaw);
 
 #endif

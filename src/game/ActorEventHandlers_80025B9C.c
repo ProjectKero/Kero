@@ -2411,7 +2411,7 @@ void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  * (u8 *) ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to StepTrailPool (not
  * independently landed).
  */
-void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack) {
+void OpStepTrailPool(ActorEventRecord *record, void *stack) {
     s32 *listI = (s32 *) stack;
     void *a = (void *) listI[-4];
     void *b = (void *) listI[-3];

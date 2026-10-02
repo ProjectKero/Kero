@@ -57,7 +57,7 @@
 #include "game/OpSettleYOnGround.h"
 #include "game/OpForwardConfigureRenderSlot.h"
 #include "game/OpForwardExtraDataFloatField0x2C.h"
-#include "game/OpForwardFourValues2.h"
+#include "game/OpAppendActorCode40Record.h"
 #include "game/OpForwardGlobalThreeValues1.h"
 #include "game/OpStartSceneView.h"
 #include "game/OpForwardParams3_6.h"
@@ -188,9 +188,9 @@ typedef struct {
 #include "game/OpForwardActorSoundEventFromSlot.h"
 #include "game/OpSetSharedFloatField0x8.h"
 #include "game/OpSetSharedFloatField0x4.h"
-#include "game/OpForwardFloatTwoValues1.h"
+#include "game/OpAppendTimedEventLogEntry.h"
 #include "game/OpSetSharedBlobFieldTriple.h"
-#include "game/OpForwardIntEvent2.h"
+#include "game/OpSetCornerShotCorner.h"
 #include "game/OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete.h"
 #include "game/OpForwardIntEvent4.h"
 #include "game/OpForwardSetExtraDataFlagBits0x1F.h"
@@ -660,7 +660,7 @@ void OpStartTimedSequence(ActorEventRecord *record, void *stack) {
  *
  * Forwards to AppendActorCode40Record (same shape as game/ForwardFourValues1.c).
  */
-void OpForwardFourValues2(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendActorCode40Record(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendActorCode40Record(stack[-4], stack[-3], stack[-2], stack[-1]);
 }
@@ -1672,7 +1672,7 @@ void OpInitActorCode37Link(ActorEventRecord *dest, void *stackRaw) {
  * (target not independently landed - signature a working guess from
  * this call site).
  */
-void OpForwardFourValues3(ActorEventRecord *record, void *stack) {
+void OpResetLinkedActorList(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     ResetLinkedActorList((Actor *) argStack[-4], (Actor *) argStack[-3], (Actor *) argStack[-2], (Actor *) argStack[-1]);
@@ -2415,7 +2415,7 @@ void OpSetSharedBlobFieldTriple(ActorEventRecord *dest, void *stackRaw) {
  * `dest` is a real argument at the call site but never read here;
  * forwards `stack`'s own field -4 to SetCornerShotCorner.
  */
-void OpForwardIntEvent2(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCornerShotCorner(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     SetCornerShotCorner(stack[-1]);
 }
@@ -2607,7 +2607,7 @@ void OpInitOrbitRing(ActorEventRecord *record, void *stack) {
  * Forwards 3 argSlots values (1 float, 2 int/pointer) to a 3-arg target, no
  * result stored. Target not independently landed.
  */
-void OpForwardFloatTwoValues1(ActorEventRecord *dest, void *stackRaw) {
+void OpAppendTimedEventLogEntry(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     AppendTimedEventLogEntry(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }

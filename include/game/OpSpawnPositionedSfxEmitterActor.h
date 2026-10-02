@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnPositionedSfxEmitterActor(ActorEventRecord *dest, void *stackRaw);
 
 #endif

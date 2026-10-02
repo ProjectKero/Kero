@@ -21,7 +21,7 @@
 #include "game/OpSetActorSubStateAnglesAt0x44.h"
 #include "game/OpSetProjectileVelocity.h"
 #include "game/OpForwardResolvedOffsetCall1.h"
-#include "game/OpForwardResolvedOffsetCall4.h"
+#include "game/OpSpawnScaledActorCopy.h"
 #include "game/OpSpawnActorCode0FWithTextures.h"
 #include "game/OpForwardSoundParams6.h"
 #include "game/OpForwardSpawnParamsWithChannels.h"
@@ -95,7 +95,7 @@ void OpSpawnActorCode0FWithTextures(ActorEventRecord *dest, void *stackRaw) {
  * into a callee), calling SpawnScaledActorCopy here. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnScaledActorCopy(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnScaledActorCopy((Actor *) stack[-3], (Actor *) stack[-2], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4));
 }
