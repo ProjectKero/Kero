@@ -12,7 +12,7 @@
 #include "game/DispatchChampionBallMarker.h"
 #include "game/TickActorCode06.h"
 #include "game/TickActorCode07.h"
-#include "game/sweep_data/TickActorCode08.h"
+#include "game/TickActorCode08.h"
 #include "game/TickActorCode09.h"
 #include "game/sweep_data/TickActorCode0A.h"
 #include "game/TickActorCode0C.h"

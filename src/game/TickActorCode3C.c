@@ -4,7 +4,7 @@
 #include "game/ActorCode3CExtraData.h"
 #include "game/ActorTick.h"
 #include "game/AllocActor.h"
-#include "game/FastSqrt.h"
+#include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
 #include "game/InitActorSubStateType3.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -13,31 +13,6 @@
 #include "game/fn_8008787C.h"
 #include "game/fn_80088300.h"
 #include "game/fn_8008F994.h"
-
-/* Whether the level player is close: less than lbl_8029E890 above the actor
- * and within lbl_8029E880 of it on the ground. */
-static inline s32 IsLevelPlayerNear(Actor *actor) {
-    Actor *player = g_levelData->player;
-    s32 near;
-
-    if (player == NULL) {
-        return 0;
-    }
-    if (actor == NULL) {
-        return 0;
-    }
-    {
-        f32 dy = player->pos.y - actor->pos.y;
-        f32 dx = player->pos.x - actor->pos.x;
-        f32 dz = player->pos.z - actor->pos.z;
-
-        near = dy < lbl_8029E890;
-        if (near) {
-            near = FastSqrt(dx * dx + dz * dz) < lbl_8029E880;
-        }
-    }
-    return near != 0;
-}
 
 /**
  * @note Address: 0x8008FA00
@@ -61,7 +36,7 @@ s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
     switch (extra->state) {
     case 0:
         if (g_levelData->player != NULL) {
-            if (IsLevelPlayerNear(actor)) {
+            if (IsLevelPlayerNear(actor, lbl_8029E890, lbl_8029E880)) {
                 extra->state = 2;
             } else {
                 extra->state = 1;
@@ -71,7 +46,7 @@ s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
     case 1:
         if (g_levelData->player == NULL) {
             extra->state = 0;
-        } else if (IsLevelPlayerNear(actor)) {
+        } else if (IsLevelPlayerNear(actor, lbl_8029E890, lbl_8029E880)) {
             ActorCode3CExtraData *self;
             Actor *emitter;
             Actor *carrier;
@@ -96,7 +71,7 @@ s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
     case 2:
         if (g_levelData->player == NULL) {
             extra->state = 0;
-        } else if (!IsLevelPlayerNear(actor)) {
+        } else if (!IsLevelPlayerNear(actor, lbl_8029E890, lbl_8029E880)) {
             extra->state = 1;
         }
         break;

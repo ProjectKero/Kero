@@ -4,7 +4,7 @@
  * span continues in game/sweep_data/sweep_data_80168768.c. */
 
 #include <dolphin/types.h>
-#include "game/sweep_data/TickActorCode08.h"
+#include "game/TickActorCode08.h"
 
 #pragma force_active on
 

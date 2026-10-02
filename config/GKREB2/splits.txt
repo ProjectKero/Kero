@@ -681,6 +681,9 @@ game/fn_80041B44.c:
 game/fn_80041C40.c:
 	.text       start:0x80041C40 end:0x80041CD4
 
+game/TickActorCode08.c:
+	.text       start:0x80041CD4 end:0x80042558
+
 game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 

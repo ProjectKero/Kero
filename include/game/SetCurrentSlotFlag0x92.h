@@ -1,0 +1,6 @@
+#ifndef GAME_SETCURRENTSLOTFLAG0X92_H
+#define GAME_SETCURRENTSLOTFLAG0X92_H
+
+void SetCurrentSlotFlag0x92(void);
+
+#endif
