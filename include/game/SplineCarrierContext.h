@@ -26,7 +26,8 @@ typedef struct SplineCarrierContext {
     s8 segment;             /* 0x23: the segment the spline time is in, negative before it starts */
     u8 flags;               /* 0x24: bit 1 carrying */
     u8 lastSegment;         /* 0x25: the segment after which the ride is over */
-    u8 pad26[2];
+    u8 partCount;           /* 0x26: how many of `parts` there are */
+    u8 pad27;
     u8 lastSegmentChoices[3]; /* 0x28: one of them becomes lastSegment */
     u8 pad2B;
     CarrierSpline splineA;  /* 0x2C */
@@ -41,7 +42,7 @@ typedef struct SplineCarrierContext {
     f32 eventTimer;         /* 0x220: seconds toward the next hazard event */
     Actor *anchor;          /* 0x224: the actor a catch is measured from */
     Actor *carrier;         /* 0x228: the gadget actor that moves along the spline */
-    u8 pad22C[0x248 - 0x22C];
+    Actor *parts[7];        /* 0x22C: the gadget's other actors that hit the rider on touch */
     SND_VOICEID voice;      /* 0x248 */
 } SplineCarrierContext;
 

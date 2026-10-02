@@ -40,7 +40,7 @@
 #include "game/sweep_data/UpdateMotionNode.h"
 #include "game/sweep_data/DispatchActorTick.h"
 #include "game/sweep_data/TickActorCode08.h"
-#include "game/sweep_data/TickActorCode0D.h"
+#include "game/TickActorCode0D.h"
 #include "game/sweep_data/TickActorCode0A.h"
 #include "game/OpDispatchLevelDataField.h"
 #include "game/OpStartChampionOrStrokePlayPreset.h"

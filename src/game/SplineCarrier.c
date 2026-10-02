@@ -2,6 +2,9 @@
 #include <dolphin/mtx.h>
 #include <stdlib.h>
 #include "game/Actor.h"
+#include "game/RenderSlotAnim.h"
+#include "game/fn_80062350.h"
+#include "game/TickActorCode0D.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
 #include "game/ActorTick.h"
@@ -24,12 +27,131 @@
 #include "game/StartWalkerLaunch.h"
 #include "game/UnitAxes.h"
 #include "game/fabsf.h"
-#include "game/UpdateSplineCarrierState.h"
+#include "game/SplineCarrier.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_8004281C.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MTRandom.h"
+
+/**
+ * @note Address: 0x8004869C
+ * @note Size: 0x454
+ *
+ * Tick callback of a code 0x0D actor, a gadget that carries an actor along a
+ * looping spline; its extra data is the SplineCarrierContext the state
+ * handlers below work on. The carrier actor's animation clock is advanced
+ * first. The state byte picks the handler: 0 UpdateSplineCarrierCatchState;
+ * 1 sets 0x50000000 on the carrier's owner flags, switches it to animation 1
+ * and goes to 2; 2 UpdateSplineCarrierWaitState, then (if that ends its state) 3
+ * UpdateSplineCarrierRideState, then (if that ends) 5 UpdateSplineCarrierState;
+ * 6 moves the carrier back along the spline (two control points short of the
+ * end), and on reaching the start lets go of the rider, resets the spline,
+ * switches back to animation 0, runs event 0xA and goes to 0. While it holds a
+ * rider, each of its `parts` that is closer to the rider than lbl_8029D444
+ * plus its own scaled radius hits it (fn_80062350). The carrier's position is
+ * kept as `prevPos`.
+ *
+ * NonMatching: the same loop-setup placement as the carrier states, a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
+ */
+void TickActorCode0D(ActorTick *tick, Actor *actor) {
+    SplineCarrierContext *ctx = actor->extraData;
+    OwnerStateExtraData *owner = ctx->carrier->extraData;
+    f32 t;
+    f32 time;
+    s32 wrapped;
+    s32 count;
+    s32 i;
+    Vec spline;
+    Vec diff;
+    Vec delta;
+    Vec *rot;
+
+    AdvanceAnimTimerAndEvaluate(ctx->carrier, tick->dt);
+    switch (ctx->state) {
+    case 0:
+        UpdateSplineCarrierCatchState(tick, actor, ctx, owner);
+        break;
+    case 1:
+        owner->flags |= 0x50000000;
+        SwitchAnimChannel(ctx->carrier, 1);
+        ctx->state = 2;
+        break;
+    case 2:
+        if (UpdateSplineCarrierWaitState(tick, actor, ctx, owner) == 0) {
+            break;
+        }
+    case 3:
+        if (UpdateSplineCarrierRideState(tick, actor, ctx, owner) == 0) {
+            break;
+        }
+    case 5:
+        UpdateSplineCarrierState(tick, actor, ctx, owner);
+        break;
+    case 6:
+        wrapped = 0;
+        ctx->time = ctx->time + tick->dt;
+        time = ctx->time;
+        count = ctx->countA - 2;
+        if (ctx->segment >= 0) {
+            while (time > ctx->splineA.knots[ctx->segment + 1]) {
+                ctx->segment = ctx->segment + 1;
+                if (ctx->segment >= count) {
+                    ctx->segment = 0;
+                    wrapped = 1;
+                    time -= ctx->splineA.knots[count];
+                }
+            }
+            if (ctx->segment == 0) {
+                t = time / ctx->splineA.knots[1];
+            } else {
+                t = (time - ctx->splineA.knots[ctx->segment]) / (ctx->splineA.knots[ctx->segment + 1] - ctx->splineA.knots[ctx->segment]);
+            }
+            t = t + (f32) ctx->segment;
+        }
+        if (wrapped) {
+            ctx->rider = NULL;
+            ctx->time = lbl_8029D440;
+            ctx->segment = 0;
+            SwitchAnimChannel(ctx->carrier, 0);
+            ctx->state = 0;
+            if (ctx->carrier->flags & 0x800000) {
+                StartActorEvent((s32) g_scene->eventRecords, ctx->carrier->unk18, ctx->carrier, 0xA);
+            }
+            ctx->eventTimer = lbl_8029D440;
+        } else {
+            EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
+            ctx->carrier->pos.x = spline.x;
+            ctx->carrier->pos.y = spline.y;
+            ctx->carrier->pos.z = spline.z;
+            rot = ctx->carrier->rot;
+            SubVec(&delta, &spline, &ctx->prevPos);
+            if (!(ComputeDistance3D(&delta.x) < lbl_8029D42C)) {
+                SubVec(&rot[2], &spline, &ctx->prevPos);
+                NormalizeVec3(&rot[2]);
+                CrossVec(&g_unitAxes[1], &rot[2], &rot[0]);
+                NormalizeVec3(&rot[0]);
+                CrossVec(&rot[2], &rot[0], &rot[1]);
+                NormalizeVec3(&rot[1]);
+            }
+        }
+        break;
+    }
+    if (ctx->rider != NULL) {
+        f32 reach = lbl_8029D444;
+
+        for (i = 0; i < ctx->partCount; i++) {
+            Actor *part = ctx->parts[i];
+            f32 radius = part->vecA.y * part->scale.x;
+
+            SubVec(&diff, &ctx->rider->pos, &part->pos);
+            if (ComputeDistance3D(&diff.x) < reach + radius) {
+                fn_80062350(part);
+            }
+        }
+    }
+    ctx->prevPos = ctx->carrier->pos;
+}
 
 /**
  * @note Address: 0x80048AF0

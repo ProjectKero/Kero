@@ -17,7 +17,7 @@
 #include "game/sweep_data/TickActorCode0A.h"
 #include "game/TickActorCode0C.h"
 #include "game/TickActorCode0F.h"
-#include "game/sweep_data/TickActorCode0D.h"
+#include "game/TickActorCode0D.h"
 #include "game/TickActorCode11.h"
 #include "game/TickActorCode12.h"
 #include "game/TickActorCode18.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_UPDATESPLINECARRIERSTATE_H
-#define GAME_UPDATESPLINECARRIERSTATE_H
+#ifndef GAME_SPLINECARRIER_H
+#define GAME_SPLINECARRIER_H
 
 #include <dolphin/types.h>
 #include "game/ActorStateContext.h"
