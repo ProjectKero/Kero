@@ -166,7 +166,7 @@ typedef struct MotionTrailBuffer {
     MotionTrailBufferEntry ring[6];  /* +0x7C */
     u16 ringCounter;                 /* +0xC4 - UNMASKED increment, see above */
     f32 entryTimes2[5];              /* +0xC8 */
-    u8 pad_0xDC[10];                 /* +0xDC - unconfirmed */
+    u16 trackedKinds[5];             /* +0xDC - the primitive texture ids the decal hook fn_8004CC7C binds a texture for */
     u16 ptrCount;                    /* +0xE6 */
     struct Actor *actorEntries[9];  /* +0xE8 */
     f32 floatEntries[9];             /* +0x10C */
