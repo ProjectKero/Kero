@@ -9,7 +9,7 @@
  * absolute base +0x4 (i.e. `players[0]` is g_levelTransitionParams+0x4) -
  * CONFIRMED via game/ExitVsSetupState.c's own extern comment ("own
  * stride-0x24 per-player array starts at +4") and independently
- * cross-checked via game/fn_80085054.c's qsort call (`qsort(&params[4],
+ * cross-checked via game/SortLevelTransitionPlayers.c's qsort call (`qsort(&params[4],
  * params[2], 0x24, CompareLevelTransitionParamRecords)` with comparator `arg0[3] - arg1[3]`, i.e.
  * comparing the s32 at record-relative +0xC = absolute +0x10 - the exact
  * same absolute address game/ScorecardStateInit.c/game/CharacterSelectState.c
@@ -88,7 +88,7 @@ typedef struct {
                * i.e. this one field holds a raw score/time value most of
                * the time, but a small win-count specifically during a
                * 2-player Match Play round. Also the qsort comparator field
-               * in game/fn_80085054.c and the "weight" field
+               * in game/SortLevelTransitionPlayers.c and the "weight" field
                * OpSelectLevelTransitionCandidates ranks candidates by. */
     u8 holeResults[4]; /* +0x10..+0x13 (record-relative), absolute
                * +0x14..+0x17 for player 0 / +0x38..+0x3B for player 1 -
@@ -178,7 +178,7 @@ typedef struct {
  *  - mode0/mode1: a small {icon?,name?} or similar pair, written directly
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c/
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
- *    `list[-2]` pair) and by game/fn_80085054.c (from a `lbl_80169560`
+ *    `list[-2]` pair) and by game/SortLevelTransitionPlayers.c (from a `lbl_80169560`
  *    lookup table indexed by a save-slot-derived value); reset to -1/-1
  *    (none) by game/WorldHubStateInit.c and game/CharacterSelectState.c.
  *    Read by PickAttractModeKinds (game/AttractMode.c), which treats a
@@ -228,7 +228,7 @@ typedef struct LevelTransitionParams {
 extern LevelTransitionParams g_levelTransitionParams;
 
 /* Every ordered pair of distinct values 0-2, for (mode0, mode1); picked by a
- * random 0-5 roll in character select and by fn_80085054. */
+ * random 0-5 roll in character select and by SortLevelTransitionPlayers. */
 extern u8 lbl_80169560[6][2];
 
 /* Per character (characterId): the rival's LevelTransitionPlayer.field2 in

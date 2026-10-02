@@ -15,7 +15,7 @@
  * field; only when `value == 1` does it ALSO merge the constant 13
  * (0xD) into the low 6 bits of the actor's own +0x1B byte (clearing the
  * field first via `& ~0x3F`) - the exact same 6-bit-subtype-field idiom
- * game/fn_8008CAB0.c's own body already uses for the same `actor+0x1B`
+ * game/InitActorCode40.c's own body already uses for the same `actor+0x1B`
  * byte (there merging the constant 2 instead). Real struct/field names
  * and this function's own real role/callers unconfirmed.
  *

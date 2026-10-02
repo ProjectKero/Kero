@@ -8,7 +8,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/fn_80085980.h"
+#include "game/FindNearestShapePoint.h"
 
 extern const f32 lbl_8029D990; /* -0.5f */
 extern const f32 lbl_8029D99C; /* 3.0f */
@@ -26,11 +26,11 @@ extern const f32 lbl_8029D99C; /* 3.0f */
  * Fails (returns 2) if `g_levelData`'s own `+0x4` word has either of
  * bits 0x800/0x20 set, or if `mover` is NULL. Otherwise reads `mover`'s
  * own `extraData`; if its own `+0x0` byte has bit 0x80 set, returns 0
- * (a no-op skip). Otherwise calls fn_80085980
+ * (a no-op skip). Otherwise calls FindNearestShapePoint
  * (target, mover's own position) - fails (returns 2) if it returns
  * negative. On success: `FireActorMovementEvent(mover, 8)`, then initializes
  * `target`'s own `extraData` as an "attached projectile" record: caches
- * `fn_80085980`'s own return into its own `+0x54`, copies `mover`'s own
+ * `FindNearestShapePoint`'s own return into its own `+0x54`, copies `mover`'s own
  * `extraData->0x18` float into its own `+0x3c`, sets its own `+0x34`/
  * `+0x20` to fixed `-0.5`/`0.0`, resets `target`'s own `+0x14` sentinel
  * to `0xFFFF`, sets the record's own `+0x56` state to 1, stores `mover`
@@ -72,7 +72,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, void *moverPos) {
             return 0;
         }
 
-        result = fn_80085980(target, &mover->pos);
+        result = FindNearestShapePoint(target, &mover->pos);
         if (result >= 0) {
             FireActorMovementEvent(mover, 8);
 

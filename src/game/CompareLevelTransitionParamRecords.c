@@ -8,7 +8,7 @@
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Qsort comparator (see the sole real caller, game/fn_80085054.c:
+ * Qsort comparator (see the sole real caller, game/SortLevelTransitionPlayers.c:
  * `qsort(g_levelTransitionParams + 4, g_levelTransitionParams[2], 0x24,
  * (_compare_function) CompareLevelTransitionParamRecords)`) - a plain
  * signed-32-bit subtraction of both 0x24-byte records' own `+0xC` field.

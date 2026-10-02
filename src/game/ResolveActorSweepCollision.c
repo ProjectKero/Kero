@@ -100,7 +100,7 @@
  *     just-computed remaining-sweep delta, and writes the new contact
  *     point via TransformPoint.
  *   - the node's low 2 flag bits (a 2-bit type field, same convention as
- *     game/fn_800B2058.c) equal 3: a capsule candidate, dispatched to
+ *     game/RecomputePoolBounds.c) equal 3: a capsule candidate, dispatched to
  *     game/ResolveSweepVsCapsuleNode.c (passed the whole record as its `sweep` arg, so
  *     it self-manages `+0x08`/`+0x0c`/`+0x154...` on success). Written
  *     as a switch on the 2-bit type, with the quad/box cases first, as

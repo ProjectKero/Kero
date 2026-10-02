@@ -32,7 +32,7 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/SetUnlockFlag.h"
 #include "game/UnlockBottleCap.h"
-#include "game/fn_8006FA00.h"
+#include "game/FindBestTimePlayer.h"
 #include <string.h>
 #include "game/SceneViewHelpers.h"
 #include "game/SceneCamera.h"
@@ -249,7 +249,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  *    for course-group lookups) - firing achievement 0x2E once all 5 bits
  *    are set.
  *  - reasons 1 and 7 (share one body): if the locally-active player (index
- *    from `fn_8006FA00()`) has a stored rank of 0 (i.e. they placed 1st -
+ *    from `FindBestTimePlayer()`) has a stored rank of 0 (i.e. they placed 1st -
  *    `g_levelTransitionParams[0xA8+playerIdx]`), adds this round's earned-
  *    points delta (`g_resultsScreenContext+0x13E0` - see
  *    `game/ActorEventHandlerCluster_80026A30.c`'s own comment for how that
@@ -352,7 +352,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  *
  * Real struct/field names for `g_currentSaveSlot`/`g_resultsScreenContext`/
  * `g_activeCourse` beyond the raw offsets cited above are unconfirmed;
- * `fn_8006FA00`/`g_activeCourse`'s own real shape and 2 called-but-unresolved
+ * `FindBestTimePlayer`/`g_activeCourse`'s own real shape and 2 called-but-unresolved
  * achievement helpers (`SetUnlockFlag`/`UnlockBottleCap`) are still
  * undecompiled.
  */
@@ -390,7 +390,7 @@ void ExitResultsState(void) {
             UnlockBottleCap(0x2E);
         }
     } else if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
-        s32 playerIdx = fn_8006FA00();
+        s32 playerIdx = FindBestTimePlayer();
 
         /* Real disasm reads this rank byte as SIGNED (`extsb.`, not an
          * unsigned `cmplwi`) - written here as `(s8) ... == 0` to match,

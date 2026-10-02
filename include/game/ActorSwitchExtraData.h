@@ -6,8 +6,8 @@
 
 struct Actor;
 
-/* Actor.extraData of the switch built by fn_800798E0 and worked on by the
- * mover-hit handler fn_80078C4C. Only the fields those functions touch are named. */
+/* Actor.extraData of the switch built by InitSwitch and worked on by the
+ * mover-hit handler HitSwitch. Only the fields those functions touch are named. */
 typedef struct ActorSwitchExtraData {
     u8 pad00[0x1C];
     struct Actor *presser;   /* 0x1C: the mover that pressed it */

@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_8008699C.h"
+#include "game/InitActorCode35.h"
 #include "game/RenderSlotFlags.h"
 
 extern u8 lbl_802641C0[0x18];
@@ -25,7 +25,7 @@ extern u8 lbl_802641C0[0x18];
  * allocation (one variant even regressed the `add` operand order).
  * Confirmed register-alloc tiebreak, not reachable via source reordering.
  */
-void fn_8008699C(s32 value) {
+void InitActorCode35(s32 value) {
     void *ctx = (void *) value;
     u8 *extraData;
     u8 count;

@@ -37,7 +37,7 @@
 #include "game/fn_80077B4C.h"
 #include "game/sweep_data/fn_8007CD00.h"
 #include "game/StartTurningActor.h"
-#include "game/fn_800867B0.h"
+#include "game/HitActorCode35.h"
 #include "game/fn_80086A24.h"
 #include "game/fn_80087C80.h"
 #include "game/fn_8004A870.h"
@@ -45,7 +45,7 @@
 #include "game/sweep_data/fn_8008EEF4.h"
 #include "game/sweep_data/fn_8008DF74.h"
 #include "game/fn_8008FA00.h"
-#include "game/fn_8008C6C8.h"
+#include "game/TickTimedSequence.h"
 #include "game/fn_80099944.h"
 #include "game/sweep_data/fn_8003E518.h"
 #include "game/fn_80062350.h"
@@ -60,10 +60,10 @@
 #include "game/HitActorCode11.h"
 #include "game/fn_8004EAE8.h"
 #include "game/fn_800676A8.h"
-#include "game/fn_80078C4C.h"
+#include "game/HitSwitch.h"
 #include "game/fn_80076B48.h"
-#include "game/fn_80076994.h"
-#include "game/fn_800867B0.h"
+#include "game/HitActorCode2F.h"
+#include "game/HitActorCode35.h"
 #include "game/fn_80085AD4.h"
 #include "game/fn_80087B0C.h"
 #include "game/fn_8008EBF0.h"
@@ -82,7 +82,7 @@
  * slots return 0) and tail-calls the mapped handler with the same three
  * arguments, which pass through in r3-r5 without being touched. Two case
  * groups share a handler: 0x1F/0x42 call fn_80062350 and 0x28/0x2C call
- * fn_80078C4C.
+ * HitSwitch.
  *
  * Case bodies are declared in the order of their code addresses in
  * retail, not in case-value order, to reproduce retail's layout.
@@ -122,13 +122,13 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
         return CompareAndTriggerHeight(target, mover);
     case 0x28:
     case 0x2C:
-        return fn_80078C4C(target, mover, moverPos);
+        return HitSwitch(target, mover, moverPos);
     case 0x2E:
         return fn_80076B48();
     case 0x2F:
-        return fn_80076994(target, mover, moverPos);
+        return HitActorCode2F(target, mover, moverPos);
     case 0x35:
-        return fn_800867B0(target, mover, moverPos);
+        return HitActorCode35(target, mover, moverPos);
     case 0x37:
         return fn_80087B0C((Actor *) target, (Actor *) mover, moverPos);
     case 0x3A:
@@ -256,7 +256,7 @@ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
         UpdateTurningActor((Scene *) tick, (Actor *) actor);
         break;
     case 0x35:
-        fn_8008681C(tick, actor);
+        TickActorCode35(tick, actor);
         break;
     case 0x36:
         fn_80086A24(tick, actor);
@@ -280,7 +280,7 @@ s32 fn_8003E518(ActorTick *tick, Actor *actor) {
         fn_8008FA00(tick, actor);
         break;
     case 0x40:
-        fn_8008C6C8(tick, actor);
+        TickTimedSequence(tick, actor);
         break;
     case 0x41:
         fn_80099944(tick, actor);

@@ -50,7 +50,7 @@
 #include "game/UpdateSceneViewProjection.h"
 #include "game/LoadStateScene.h"
 #include "game/AllocOctreeRoot.h"
-#include "game/fn_800B2058.h"
+#include "game/RecomputePoolBounds.h"
 #include "game/ResolveCourseHandle.h"
 #include "game/BuildOctree.h"
 #include "doom/z_zone.h"
@@ -807,7 +807,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     if (scene->poolNodeListHead != NULL) {
         DetachFlaggedSceneNodes(scene, scene->poolNodeListHead);
     }
-    fn_800B2058(scene->actorPool);
+    RecomputePoolBounds(scene->actorPool);
     SetSceneViewDepthRange(scene->activeView, 0, 0xFFFFFF, g_resolvedCourseHandle.field148,
                 g_resolvedCourseHandle.field14C);
     UpdateSceneViewProjection(scene->activeView);

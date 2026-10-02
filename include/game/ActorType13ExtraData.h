@@ -10,8 +10,8 @@
 typedef struct ActorType13ExtraData {
     s32 unk0;             /* 0x00 */
     SND_EMITTER emitter;  /* 0x04 */
-    u8 params[0xA];       /* 0x54 - the SND_PARAMETER_INFO of fn_800CBF34's emitter */
-    s16 tag;              /* 0x5E - fn_800CBF34's tag argument */
+    u8 params[0xA];       /* 0x54 - the SND_PARAMETER_INFO of SpawnSfxActor's emitter */
+    s16 tag;              /* 0x5E - SpawnSfxActor's tag argument */
     u8 volume;            /* 0x60 - the volume the emitter was started with */
     u8 pad61[7];
     f32 timer;            /* 0x68 - counts down to release; exactly 0 means it never expires */

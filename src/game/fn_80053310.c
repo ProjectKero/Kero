@@ -7,7 +7,7 @@
 #include "game/GameState.h"
 #include "game/CosPoly.h"
 #include "game/FastSqrt.h"
-#include "game/fn_800851B8.h"
+#include "game/GetShapeVertexHeight.h"
 #include "game/fn_80134D70.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
@@ -41,7 +41,7 @@ extern const f32 lbl_8029D9C0; /* 60.0f */
  * `sub->0x30` and the remaining half-window, and forwards it to the
  * same still-unclaimed `fn_800851E0` table setter game/
  * TickAttachedProjectile.c's own state 2 uses. If the record has an attached
- * actor, blends its own position via `fn_800851B8` (same as state 2);
+ * actor, blends its own position via `GetShapeVertexHeight` (same as state 2);
  * otherwise integrates `sub->0x24` and sets a flag bit on `b` once it
  * crosses 0.5. Then, if there IS an attached actor and the scaled
  * launch value is positive: copies the attached actor's own extraData
@@ -90,7 +90,7 @@ s32 fn_80053310(void *a, Actor *b, void *sub_) {
 
         attached = *(Actor **) (sub + 0x1c);
         if (attached != NULL) {
-            f32 blended = fn_800851B8(b, *(u16 *) (sub + 0x54));
+            f32 blended = GetShapeVertexHeight(b, *(u16 *) (sub + 0x54));
 
             blended = b->scale.y * blended + b->pos.y;
             attached->pos.y = blended;

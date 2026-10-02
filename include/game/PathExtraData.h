@@ -12,7 +12,7 @@ typedef struct PathStretch {
     f32 length;    /* 0x18: distance to the next stretch's centre */
 } PathStretch;
 
-/* Actor.extraData built by fn_800874A8 (InitCtxSubtypeAndAllocExtraData code
+/* Actor.extraData built by BuildShapePathExtraData (InitCtxSubtypeAndAllocExtraData code
  * 0x36 allocates the block it replaces): the stretches of a shape's path. */
 typedef struct PathExtraData {
     u8 pad00[0x1C];

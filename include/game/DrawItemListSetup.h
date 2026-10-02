@@ -61,7 +61,7 @@ typedef struct DrawItemList {
     DrawItemRecord *items;        /* 0x20 */
 } DrawItemList;
 
-/* The scratch copy of a draw item list that callbacks such as fn_800779CC
+/* The scratch copy of a draw item list that callbacks such as PreDrawActorCode33
  * modify before selecting it. */
 typedef struct ScratchDrawItemList {
     DrawItemList list;

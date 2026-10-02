@@ -8,7 +8,7 @@
  * @note Size: 0x1A8
  * @note Match: 86.82% (fuzzy)
  *
- * Empties the candidate pool of fn_8008645C and loads g_pickedActors with the
+ * Empties the candidate pool of PushCandidateActor and loads g_pickedActors with the
  * actors of the `count` render slot handles that start at 1-based slot
  * `firstSlot`, then remembers `count` in lbl_8029C130.
  *

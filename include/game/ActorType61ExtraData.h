@@ -5,7 +5,7 @@
 
 struct ActorSwitchExtraData;
 
-/* Actor.extraData set up by fn_800798E0 (InitCtxSubtypeAndAllocExtraData
+/* Actor.extraData set up by InitSwitch (InitCtxSubtypeAndAllocExtraData
  * code 0x3D) for a switch's third part. Only the fields that function writes
  * are named. */
 typedef struct ActorType61ExtraData {

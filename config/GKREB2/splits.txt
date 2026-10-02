@@ -1314,13 +1314,13 @@ game/fn_8006F690.c:
 game/ForwardActorResultFromGameStateResults.c:
 	.text       start:0x8006F76C end:0x8006F794
 
-game/fn_8006F794.c:
+game/AwardRandomBonus.c:
 	.text       start:0x8006F794 end:0x8006FA00
 
-game/fn_8006FA00.c:
+game/FindBestTimePlayer.c:
 	.text       start:0x8006FA00 end:0x8006FB68
 
-game/fn_8006FB68.c:
+game/GetResultsValue.c:
 	.text       start:0x8006FB68 end:0x8006FC38
 	.data       start:0x8016C608 end:0x8016C628
 
@@ -1406,10 +1406,10 @@ game/ScorecardState.c:
 game/ScorecardStateInit.c:
 	.text       start:0x80075FB0 end:0x800767B8
 
-game/fn_800767B8.c:
+game/SeedPreviewTransitionParams.c:
 	.text       start:0x800767B8 end:0x80076994
 
-game/fn_80076994.c:
+game/HitActorCode2F.c:
 	.text       start:0x80076994 end:0x80076B48
 
 game/sweep/sweep_80076B48.c:
@@ -1427,10 +1427,10 @@ game/sweep/sweep_800776DC.c:
 game/fn_800776E8.c:
 	.text       start:0x800776E8 end:0x80077818
 
-game/fn_80077818.c:
+game/DrawActorCode33.c:
 	.text       start:0x80077818 end:0x800779CC
 
-game/fn_800779CC.c:
+game/PreDrawActorCode33.c:
 	.text       start:0x800779CC end:0x80077AB8
 
 game/ApplyOwnerAlphaToDrawList.c:
@@ -1439,13 +1439,13 @@ game/ApplyOwnerAlphaToDrawList.c:
 game/LinkAlphaFollower.c:
 	.text       start:0x80077EBC end:0x80077F6C
 
-game/fn_80077F6C.c:
+game/InitActorCode33.c:
 	.text       start:0x80077F6C end:0x80078114
 
 game/ClassifySlotHeight.c:
 	.text       start:0x800785E4 end:0x80078628
 
-game/fn_80078628.c:
+game/InitActorCode2D.c:
 	.text       start:0x80078628 end:0x800786C8
 
 game/fn_800786C8.c:
@@ -1457,13 +1457,13 @@ game/RefreshDrawItemListField0x18.c:
 game/SetActorExtraDataIntField0x74.c:
 	.text       start:0x80078C40 end:0x80078C4C
 
-game/fn_80078C4C.c:
+game/HitSwitch.c:
 	.text       start:0x80078C4C end:0x80078E10
 
 game/SetActorExtraDataFlag0x2At0x21.c:
 	.text       start:0x800798BC end:0x800798E0
 
-game/fn_800798E0.c:
+game/InitSwitch.c:
 	.text       start:0x800798E0 end:0x80079AA4
 
 thp/THPAudioDecode.c:
@@ -1533,7 +1533,7 @@ game/UpdateSceneViewCornerShot.c:
 game/SetSharedBlobFieldTriple.c:
 	.text       start:0x800830A8 end:0x800830CC
 
-game/fn_800830CC.c:
+game/SetCornerShotCorner.c:
 	.text       start:0x800830CC end:0x80083178
 
 game/SetSharedFloatField0x8.c:
@@ -1548,7 +1548,7 @@ game/StartSceneViewDuel.c:
 game/UpdateSceneViewBlendOrbit.c:
 	.text       start:0x80083794 end:0x80083B50
 
-game/fn_80083B50.c:
+game/StartCameraBlendBetweenEyes.c:
 	.text       start:0x80083B50 end:0x80083CBC
 
 game/Nop_80083CBC.c:
@@ -1564,19 +1564,19 @@ game/CharacterSelectState.c:
 	.text       start:0x80084260 end:0x80085054
 	.sdata      start:0x8029BD58 end:0x8029BD60
 
-game/fn_80085054.c:
+game/SortLevelTransitionPlayers.c:
 	.text       start:0x80085054 end:0x800850D0
 
 game/CompareLevelTransitionParamRecords.c:
 	.text       start:0x800850D0 end:0x800851B8
 
-game/fn_800851B8.c:
+game/GetShapeVertexHeight.c:
 	.text       start:0x800851B8 end:0x800851E0
 
 game/CreateActorRingShapeRecord.c:
 	.text       start:0x800854B0 end:0x80085980
 
-game/fn_80085980.c:
+game/FindNearestShapePoint.c:
 	.text       start:0x80085980 end:0x80085AD4
 
 game/GetActorExtraDataShortField0x2E.c:
@@ -1585,7 +1585,7 @@ game/GetActorExtraDataShortField0x2E.c:
 game/PlaceActorsAtRandomCandidates.c:
 	.text       start:0x80086384 end:0x8008645C
 
-game/fn_8008645C.c:
+game/PushCandidateActor.c:
 	.text       start:0x8008645C end:0x8008647C
 
 game/LoadPickedActors.c:
@@ -1597,7 +1597,7 @@ game/ResetLevelExitGlobalsGroupA.c:
 game/InitActorCollisionShapeAndLevelExitCallback.c:
 	.text       start:0x80086658 end:0x800867B0
 
-game/fn_800867B0.c:
+game/HitActorCode35.c:
 	.text       start:0x800867B0 end:0x8008699C
 	.sdata2     start:0x8029E5D8 end:0x8029E5E8
 
@@ -1607,7 +1607,7 @@ game/fn_800869F8.c:
 game/SetActorExtraDataFloats0x1C0x200x24.c:
 	.text       start:0x8008748C end:0x800874A8
 
-game/fn_800874A8.c:
+game/BuildShapePathExtraData.c:
 	.text       start:0x800874A8 end:0x800876C4
 
 game/UpdateFollowMotion.c:
@@ -1626,13 +1626,13 @@ game/fn_80087910.c:
 game/fn_80087968.c:
 	.text       start:0x80087968 end:0x800879C0
 
-game/fn_800879C0.c:
+game/TryPickUpItem.c:
 	.text       start:0x800879C0 end:0x80087B0C
 
 game/fn_80087B0C.c:
 	.text       start:0x80087B0C end:0x80087C80
 
-game/fn_80087FC0.c:
+game/InitActorCode37Link.c:
 	.text       start:0x80087FC0 end:0x80088098
 
 game/fn_80088098.c:
@@ -1680,13 +1680,13 @@ game/InitBottleCapState.c:
 game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
 
-game/fn_8008C6C8.c:
+game/TickTimedSequence.c:
 	.text       start:0x8008C6C8 end:0x8008C890
 
-game/fn_8008C890.c:
+game/StartTimedSequence.c:
 	.text       start:0x8008C890 end:0x8008CA48
 
-game/fn_8008CAB0.c:
+game/InitActorCode40.c:
 	.text       start:0x8008CA48 end:0x8008CB1C
 
 game/fn_8008D69C.c:
@@ -1704,7 +1704,7 @@ game/BuildSideBasisFromDirection.c:
 game/fn_8008E9C0.c:
 	.text       start:0x8008E9C0 end:0x8008EA6C
 
-game/fn_8008EA6C.c:
+game/InitActorCode3B.c:
 	.text       start:0x8008EA6C end:0x8008EBAC
 
 game/BindStateTexture.c:
@@ -1713,7 +1713,7 @@ game/BindStateTexture.c:
 game/AppendPositionHistory.c:
 	.text       start:0x8008F338 end:0x8008F370
 
-game/fn_8008F370.c:
+game/InitActorCode3A.c:
 	.text       start:0x8008F370 end:0x8008F4C8
 
 game/fn_8008F928.c:
@@ -1768,7 +1768,7 @@ game/sweep/sweep_8009888C.c:
 game/fn_800988C4.c:
 	.text       start:0x800988C4 end:0x800988F8
 
-game/fn_800988F8.c:
+game/StartTableSearch.c:
 	.text       start:0x800988F8 end:0x80098A5C
 
 game/GetActiveWidgetRecordMask.c:
@@ -1780,10 +1780,10 @@ game/StrokePlayHud.c:
 game/Nop_8009916C.c:
 	.text       start:0x8009916C end:0x80099170
 
-game/fn_80099744.c:
+game/IsInLocalBox.c:
 	.text       start:0x80099744 end:0x8009987C
 
-game/fn_8009987C.c:
+game/IsInLocalRadius.c:
 	.text       start:0x8009987C end:0x80099944
 
 game/SetActorExtraDataIntField0x28.c:
@@ -2111,7 +2111,7 @@ game/sweep_data/sweep_data_8024B138_2.c:
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B2058
 
-game/fn_800B2058.c:
+game/RecomputePoolBounds.c:
 	.text       start:0x800B2058 end:0x800B21B4
 
 game/MergeAabbTreeRecursive.c:
@@ -2390,7 +2390,7 @@ game/fn_800BCBF8.c:
 game/StartSceneViewFollow.c:
 	.text       start:0x800BCC38 end:0x800BCD38
 
-game/fn_800BD57C.c:
+game/PlaceFollowViewEye.c:
 	.text       start:0x800BD57C end:0x800BD6A8
 
 game/fn_800BD6A8.c:
@@ -2537,10 +2537,10 @@ game/UpdateAmbientSoundChannelAndMusicStream.c:
 game/ActorInitValueSecondHopTargets.c:
 	.text       start:0x800CBD38 end:0x800CBDD4
 
-game/fn_800CBDD4.c:
+game/SpawnPositionedSfxActor.c:
 	.text       start:0x800CBDD4 end:0x800CBF34
 
-game/fn_800CBF34.c:
+game/SpawnSfxActor.c:
 	.text       start:0x800CBF34 end:0x800CC04C
 
 game/fn_800CC04C.c:

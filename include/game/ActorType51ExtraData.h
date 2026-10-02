@@ -7,7 +7,7 @@
 struct Actor;
 struct Actor;
 
-/* The template fn_80077F6C copies into the actor's extra data (0x30 bytes). */
+/* The template InitActorCode33 copies into the actor's extra data (0x30 bytes). */
 typedef struct Actor51Template {
     s32 unk0;
     f32 v[6];        /* 0x04: copied to extraData.v */
@@ -15,8 +15,8 @@ typedef struct Actor51Template {
     s32 words[4];    /* 0x20: copied to extraData.words[1], [2], [3] and [0] */
 } Actor51Template;
 
-/* Actor.extraData set up by fn_80077F6C (InitCtxSubtypeAndAllocExtraData code
- * 0x33), drawn by fn_800779CC. Only the fields fn_80077F6C writes are named. */
+/* Actor.extraData set up by InitActorCode33 (InitCtxSubtypeAndAllocExtraData code
+ * 0x33), drawn by PreDrawActorCode33. Only the fields InitActorCode33 writes are named. */
 typedef struct ActorType51ExtraData {
     u8 pad00[0x1C];
     f32 unk1C;             /* 0x1C */
@@ -34,7 +34,7 @@ typedef struct ActorType51ExtraData {
     u8 padA4[0xB0 - 0xA4];
     Vec home;              /* 0xB0: where it was placed */
     u8 padBC[4];
-    struct Actor *linked; /* 0xC0: the second node fn_80077818 draws */
+    struct Actor *linked; /* 0xC0: the second node DrawActorCode33 draws */
     u8 padC4[4];
     f32 unkC8;             /* 0xC8: set on the linked node's scale */
     f32 unkCC;             /* 0xCC */

@@ -34,7 +34,7 @@
 #include "game/OpApplyUnlockMask.h"
 #include "game/fn_8009888C.h"
 #include "game/fn_800988C4.h"
-#include "game/fn_800988F8.h"
+#include "game/StartTableSearch.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpForwardLevelDataParams1.h"
 #include "game/OpForwardLevelDataParams2.h"
@@ -61,7 +61,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/RenderPipelineState.h"
 #include "game/AssignResultsPlaceScaleRecords.h"
 #include "game/OpForwardActorInitValue.h"
-#include "game/fn_8006F550.h"
+#include "game/SetResultsWidgetText.h"
 #include "game/fn_8006F650.h"
 #include "game/fn_8006F690.h"
 #include "game/GetTextureCacheSlot.h"
@@ -82,7 +82,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/SelectScreenState.h"
 #include "game/SetResultsMessageText.h"
 #include "game/PlayUISound.h"
-#include "game/fn_8006FB68.h"
+#include "game/GetResultsValue.h"
 #include "game/SpawnCharacterActor.h"
 #include "game/sweep_800CC44C.h"
 #include "game/OpGetSelectScreenPhase.h"
@@ -130,7 +130,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpForwardFloatToIntCast.h"
 #include "game/SetSlotScaleFromIndex.h"
 #include "game/InitActorVec6AndAngleFields.h"
-#include "game/fn_800BD57C.h"
+#include "game/PlaceFollowViewEye.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/SetVec3Fields.h"
 #include "game/OpForwardActorPoolValue.h"
@@ -156,7 +156,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpSetVec3FieldViaIndirectPtr0x30.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataFloats0x1C0x200x24.h"
-#include "game/fn_800874A8.h"
+#include "game/BuildShapePathExtraData.h"
 #include "game/OpConfigureRenderSlotFromCtx.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocSpawnRangesFromTemplate.h"
@@ -501,7 +501,7 @@ void OpForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
  *
  * Sibling of OpForwardLevelDataParams3/2 above (retail-contiguous,
  * last of the trio): forwards argSlots values plus g_levelData into
- * fn_800988F8. `stack[-4]` is resolved through ResolveRelOffsetEntry
+ * StartTableSearch. `stack[-4]` is resolved through ResolveRelOffsetEntry
  * against dest->ownerPtr; `stack[-2]`'s float gets scaled by a
  * 3.1415927f/180.0f ratio (angle/scale constants used
  * project-wide).
@@ -509,7 +509,7 @@ void OpForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
 void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = fn_800988F8(g_levelData,
+    dest->result = StartTableSearch(g_levelData,
         (u32 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-4]),
         stack[-3],
         (PI_F * *(f32 *) &stack[-2]) / 180.0f,
@@ -1318,11 +1318,11 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
  * Entry 439 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (0x80166C58, see include/game/ActorEventRecord.h). Forwards
  * `(stack[-3], stack[-2], ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]))`
- * to fn_8006F550 (game/fn_8006F5A4.c).
+ * to SetResultsWidgetText (game/fn_8006F5A4.c).
  */
 void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8006F550(stack[-3], stack[-2], ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]));
+    SetResultsWidgetText(stack[-3], stack[-2], ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]));
 }
 
 /**
@@ -1695,14 +1695,14 @@ extern s8 lbl_8029BC80[4];
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls fn_8006FB68(stack[-1]) and stores the result into dest->result
+ * Calls GetResultsValue(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8006FB68(stack[-1]);
+    dest->result = GetResultsValue(stack[-1]);
 }
 
 /**
@@ -3040,7 +3040,7 @@ void OpInitActorVec6AndAngleFields(ActorEventRecord *record, void *stack) {
  * Entry 187 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * g_scene's own +0xC actor pointer, `(stack[-3]*c1)/c2`,
- * `(stack[-2]*c1)/c2` and `stack[-1]` directly (unscaled) to fn_800BD57C
+ * `(stack[-2]*c1)/c2` and `stack[-1]` directly (unscaled) to PlaceFollowViewEye
  * (not independently landed).
  */
 void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stack) {
@@ -3052,7 +3052,7 @@ void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stac
     f32 arg = listF[-1];
     SceneView *actor = g_scene->activeView;
 
-    fn_800BD57C(actor, mulA / 180.0f, mulB / c2, arg);
+    PlaceFollowViewEye(actor, mulA / 180.0f, mulB / c2, arg);
 }
 
 /**
@@ -3578,7 +3578,7 @@ void OpInitUvRotateMotion(ActorEventRecord *record, void *stack) {
  * Real signature takes 2 params - the first is genuinely dead (retail never
  * touches r3, only reads r4), the classic K&R shape seen elsewhere in this
  * project. If the slot pointer at ctx-0x10 is non-NULL, calls
- * InitCtxSubtypeAndAllocExtraData(slot, 0x36) (game/RenderSlotFlags.h), fn_800874A8(slot) (still
+ * InitCtxSubtypeAndAllocExtraData(slot, 0x36) (game/RenderSlotFlags.h), BuildShapePathExtraData(slot) (still
  * auto-blob passthrough, not independently landed), then
  * SetActorExtraDataFloats0x1C0x200x24(slot, ctx-0xC, ctx-8, ctx-4)
  * (game/SetActorExtraDataFloats0x1C0x200x24.c) forwarding 3 floats located
@@ -3589,7 +3589,7 @@ void OpConfigureRenderSlotFromCtx(ActorEventRecord *unused, void *ctx) {
 
     if (slot != NULL) {
         InitCtxSubtypeAndAllocExtraData(slot, 0x36);
-        fn_800874A8(slot);
+        BuildShapePathExtraData(slot);
         SetActorExtraDataFloats0x1C0x200x24((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
     }
 }

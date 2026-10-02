@@ -386,7 +386,7 @@ extern void UpdatePicwickMenuGrid(void);
 extern void DrawAlphaBlendedOffsetQuad(void);
 extern void fn_80070E3C(void);
 extern void fn_8006FFB4(void);
-#include "game/fn_8006FB68.h" /* real signature - only ever address-taken here for dispatch-table storage */
+#include "game/GetResultsValue.h" /* real signature - only ever address-taken here for dispatch-table storage */
 #include "game/sweep_data/sweep_data_8016A5F8.h"
 extern void UpdateVsSetupWizard(void);
 extern void fn_80092000(void);

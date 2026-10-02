@@ -29,22 +29,22 @@
 #include "game/fn_80038DF8.h"
 #include "game/fn_8008319C.h"
 #include "game/StartSceneViewDuel.h"
-#include "game/fn_80083B50.h"
-#include "game/fn_800879C0.h"
-#include "game/fn_80087FC0.h"
+#include "game/StartCameraBlendBetweenEyes.h"
+#include "game/TryPickUpItem.h"
+#include "game/InitActorCode37Link.h"
 #include "game/fn_80088098.h"
 #include "game/fn_8008A7D0.h"
 #include "game/AccumulateCosineEasedRate.h"
-#include "game/fn_8008C890.h"
+#include "game/StartTimedSequence.h"
 #include "game/fn_8008CA48.h"
-#include "game/fn_8008CAB0.h"
+#include "game/InitActorCode40.h"
 #include "game/fn_8008E9C0.h"
 #include "game/fn_8008EA04.h"
-#include "game/fn_8008EA6C.h"
+#include "game/InitActorCode3B.h"
 #include "game/AppendPositionHistory.h"
-#include "game/fn_8008F370.h"
-#include "game/fn_80099744.h"
-#include "game/fn_8009987C.h"
+#include "game/InitActorCode3A.h"
+#include "game/IsInLocalBox.h"
+#include "game/IsInLocalRadius.h"
 #include "game/fn_800ABE98.h"
 #include "game/StartSceneView.h"
 #include "game/fn_800BCBF8.h"
@@ -105,7 +105,7 @@ typedef struct {
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/ActorEventRecord.h"
 #include "game/fn_800869F8.h"
-#include "game/fn_8008699C.h"
+#include "game/InitActorCode35.h"
 #include "game/OpForwardActorInitValue31.h"
 #include "game/OpForwardCurrentPlayerIndex.h"
 #include "game/OpSetGameContextByte0x38D.h"
@@ -117,8 +117,8 @@ typedef struct {
 #include "game/fn_8007764C.h"
 #include "game/fn_8007767C.h"
 #include "game/LinkAlphaFollower.h"
-#include "game/fn_80077F6C.h"
-#include "game/fn_80078628.h"
+#include "game/InitActorCode33.h"
+#include "game/InitActorCode2D.h"
 #include "game/StartTurningActor.h"
 #include "game/SetActorPosFromExtraData.h"
 #include "game/SetActorExtraDataByteField0x23AndSubState.h"
@@ -149,7 +149,7 @@ typedef struct {
 #include "game/DolphinRuntimeState.h"
 #include "game/ResetTimedEventLog.h"
 #include "game/fn_800776E8.h"
-#include "game/fn_800798E0.h"
+#include "game/InitSwitch.h"
 #include "game/sweep_800776DC.h"
 #include "game/SetActorExtraDataIntField0x74.h"
 #include "game/SetActorExtraDataFlag0x2At0x21.h"
@@ -179,7 +179,7 @@ typedef struct {
 #include "game/fn_800748F0.h"
 #include "game/fn_80074920.h"
 #include "game/SetSharedBlobFieldTriple.h"
-#include "game/fn_800830CC.h"
+#include "game/SetCornerShotCorner.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/sweep_80060BAC.h"
 #include "game/OpForwardTableLookupScaledFloat2.h"
@@ -563,7 +563,7 @@ void OpSetActorExtraDataIntField0x28(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3
  * {stack[-7], 0.0f (a constant), stack[-6]} and forwards it plus
  * stack[-8] (int), stack[-5..-2] (4 floats), and stack[-1] (int) to
- * fn_80099744 (target not independently landed - signature a working
+ * IsInLocalBox (target not independently landed - signature a working
  * guess from this call site), storing the returned value into
  * record->result.
  *
@@ -584,7 +584,7 @@ void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
     pos.y = 0.0f;
     pos.z = *(f32 *) &argStack[-6];
 
-    record->result = fn_80099744((Actor *) argStack[-8], &pos, b, c, d, e, (Actor *) argStack[-1]);
+    record->result = IsInLocalBox((Actor *) argStack[-8], &pos, b, c, d, e, (Actor *) argStack[-1]);
 }
 
 /**
@@ -595,7 +595,7 @@ void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Builds a Vec3
  * {stack[-4], 0.0f (a constant), stack[-3]} and forwards it plus
- * stack[-5] (int), stack[-2] (float), and stack[-1] (int) to fn_8009987C
+ * stack[-5] (int), stack[-2] (float), and stack[-1] (int) to IsInLocalRadius
  * (target not independently landed - signature a working guess from
  * this call site), storing the returned value into record->result.
  *
@@ -613,7 +613,7 @@ void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *stack) {
     pos.y = y;
     pos.z = *(f32 *) &argStack[-3];
 
-    record->result = fn_8009987C((Actor *) argStack[-5], &pos, *(f32 *) &argStack[-2], (Actor *) argStack[-1]);
+    record->result = IsInLocalRadius((Actor *) argStack[-5], &pos, *(f32 *) &argStack[-2], (Actor *) argStack[-1]);
 }
 
 /**
@@ -639,7 +639,7 @@ void OpForwardConfigureRenderSlot(ActorEventRecord *dest, void *stackRaw) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Builds a Vec3 from stack[-3]/stack[-2]/stack[-1] and forwards it plus
- * stack[-5]/stack[-4] to fn_8008C890 (target not independently landed -
+ * stack[-5]/stack[-4] to StartTimedSequence (target not independently landed -
  * signature a working guess from this call site).
  */
 void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *stack) {
@@ -650,7 +650,7 @@ void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *stack) {
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    fn_8008C890((Actor *) argStack[-5], (Actor *) argStack[-4], &pos);
+    StartTimedSequence((Actor *) argStack[-5], (Actor *) argStack[-4], &pos);
 }
 
 /**
@@ -670,14 +670,14 @@ void OpForwardFourValues2(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Calls fn_8008CAB0(stack[-1]) and stores the result into dest->result
+ * Calls InitActorCode40(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_11(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8008CAB0(stack[-1]);
+    dest->result = InitActorCode40(stack[-1]);
 }
 
 /**
@@ -1203,7 +1203,7 @@ void OpAppendPositionHistory(ActorEventRecord *record, void *stack) {
  */
 void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8008F370((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    InitActorCode3A((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1275,14 +1275,14 @@ void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Forwards
  * stack[-4] (int), stack[-3] (float), stack[-2] and stack[-1] (int) to
- * fn_8008EA6C (target not independently landed - signature a working
+ * InitActorCode3B (target not independently landed - signature a working
  * guess from this call site) and stores the returned value into
  * record->result.
  */
 void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_8008EA6C((Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
+    record->result = (s32) InitActorCode3B((Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
 /**
@@ -1427,13 +1427,13 @@ void OpStartSceneViewDuel(ActorEventRecord *record, void *stack) {
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Forwards g_scene's own +0xC field, stack[-5], stack[-4], and
- * stack[-3..-1] (3 floats) to fn_80083B50 (target not independently
+ * stack[-3..-1] (3 floats) to StartCameraBlendBetweenEyes (target not independently
  * landed - signature a working guess from this call site).
  */
 void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083B50(g_scene->activeView, (Actor *) argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3],
+    StartCameraBlendBetweenEyes(g_scene->activeView, (Actor *) argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3],
                 *(f32 *) &argStack[-2], *(f32 *) &argStack[-1]);
 }
 
@@ -1640,7 +1640,7 @@ void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void 
  */
 void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800879C0((Actor *) stack[-2], (Actor *) stack[-1]);
+    TryPickUpItem((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -1658,7 +1658,7 @@ void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80087FC0((Actor *) stack[-2], (Actor *) stack[-1]);
+    InitActorCode37Link((Actor *) stack[-2], (Actor *) stack[-1]);
 }
 
 /**
@@ -1699,12 +1699,12 @@ void ForwardVoidCallToFn800869F8(ActorEventRecord *record, void *stack) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_8008699C (same shape as OpForwardActorInitValue,
+ * Forwards to InitActorCode35 (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue31(ActorEventRecord *unused, void *ctx) {
-    fn_8008699C(*(s32 *) ((u8 *) ctx - 4));
+    InitActorCode35(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**
@@ -1993,7 +1993,7 @@ void OpLinkAlphaFollower(ActorEventRecord *dest, void *stackRaw) {
  *
  * Builds a Vec3 from stack[-3]/stack[-2]/stack[-1], resolves a template via
  * ResolveRelOffsetEntry(record->ownerPtr, stack[-4]), and forwards stack[-6],
- * stack[-5], the resolved template, and the Vec3 to fn_80077F6C (target not
+ * stack[-5], the resolved template, and the Vec3 to InitActorCode33 (target not
  * independently landed - signature a working guess from this call site),
  * storing the returned value into record->result.
  */
@@ -2005,7 +2005,7 @@ void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *
     pos.y = *(f32 *) &argStack[-2];
     pos.z = *(f32 *) &argStack[-1];
 
-    record->result = (s32) fn_80077F6C((Actor *) argStack[-6], (Actor *) argStack[-5],
+    record->result = (s32) InitActorCode33((Actor *) argStack[-6], (Actor *) argStack[-5],
                                   (Actor51Template *) ResolveRelOffsetEntry(record->ownerPtr, argStack[-4]), &pos);
 }
 
@@ -2068,7 +2068,7 @@ void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
  * "-1"-adjusted table indexing as game/ForwardTableLookupScaledFloat1.c)
  * and forwards them plus stack[-1] reinterpreted directly as a float
  * (no int->float conversion - a raw bit reinterpret, same idiom as
- * game/ActorEventHandlerCluster_8002DC24.c) to fn_80078628, storing its return
+ * game/ActorEventHandlerCluster_8002DC24.c) to InitActorCode2D, storing its return
  * into record->result.
  *
  * NOT byte-matched (14 words differ, all register-allocation/scheduling:
@@ -2084,7 +2084,7 @@ void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *s
 
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80078628(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
+    record->result = (s32) InitActorCode2D(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -2244,7 +2244,7 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 79.71% (fuzzy)
  *
  * Looks up 4 consecutive table entries g_actorTable[stack[-N]-1] for
- * N=4..1 and forwards all 4 to fn_800798E0, storing its return into
+ * N=4..1 and forwards all 4 to InitSwitch, storing its return into
  * record->result.
  *
  * NOT byte-matched (19 words, all register-allocation/scheduling):
@@ -2256,7 +2256,7 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
 void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800798E0(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1],
+    record->result = (s32) InitSwitch(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1],
                                   g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
 }
 
@@ -2413,11 +2413,11 @@ void OpSetSharedBlobFieldTriple(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * `dest` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to fn_800830CC.
+ * forwards `stack`'s own field -4 to SetCornerShotCorner.
  */
 void OpForwardIntEvent2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_800830CC(stack[-1]);
+    SetCornerShotCorner(stack[-1]);
 }
 
 /**

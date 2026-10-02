@@ -112,7 +112,7 @@
 #include "game/sweep_data/fn_800619FC.h"
 #include "game/sweep_data/fn_80062008.h"
 #include "game/DrawGlowRings.h"
-#include "game/sweep_data/fn_80077818.h"
+#include "game/sweep_data/DrawActorCode33.h"
 #include "game/sweep_data/fn_800786C8.h"
 #include "game/sweep_data/fn_8007C4D4.h"
 #include "game/UpdateSceneViewCornerShot.h"
@@ -2484,7 +2484,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     fn_8004A6A4, NULL,
     fn_8007C4D4, NULL,
     fn_800786C8, NULL,
-    fn_80077818, NULL,
+    DrawActorCode33, NULL,
 };
 
 /* Per-item-kind draw handlers for particle node items (DrawParticleNode,

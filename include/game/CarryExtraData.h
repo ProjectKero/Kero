@@ -6,7 +6,7 @@
 struct Actor;
 
 /* Actor.extraData of an actor that can pick another actor up (see
- * fn_800879C0). Only the fields that function touches are named. */
+ * TryPickUpItem). Only the fields that function touches are named. */
 typedef struct CarrierExtraData {
     u8 pad00[0x1C];
     struct Actor *carried;   /* 0x1C: the actor it holds */

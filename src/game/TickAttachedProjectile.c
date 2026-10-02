@@ -6,7 +6,7 @@
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/CosPoly.h"
-#include "game/fn_800851B8.h"
+#include "game/GetShapeVertexHeight.h"
 #include "game/fn_80134D70.h"
 #include "game/JitteredWaves.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -35,7 +35,7 @@ extern const f32 lbl_8029D9AC;  /* 1.0f */
  * State 2: accumulates `sub->0x20` by `delta`, computes a
  * `CosPoly(sub->0x20 / 0.8)`-based value forwarded to the still-
  * unclaimed `fn_800851E0` (a per-table-entry setter) and to
- * `fn_800851B8` (blended into the attached actor's own `+0x3c`/
+ * `GetShapeVertexHeight` (blended into the attached actor's own `+0x3c`/
  * `sub->0x4c`, with the actor's Y scale as the weight); once `sub->0x20 >= 0.8`, restarts the timer, caches `sub->0x34` into
  * `sub->0x30` and advances to state 3, dispatching event 3.
  * State 3: delegates entirely to `fn_80053310(a, b, sub)`.
@@ -78,7 +78,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
         tableEntry = g_scene->shapeTable->entries[b->param2].shape;
 
         fn_800851E0(sub, tableEntry, *(u16 *) (sub + 0x54), *(f32 *) (sub + 0x34) * cosVal);
-        blended = fn_800851B8(b, *(u16 *) (sub + 0x54));
+        blended = GetShapeVertexHeight(b, *(u16 *) (sub + 0x54));
         blended = b->scale.y * blended + b->pos.y;
         attached->pos.y = blended;
         *(f32 *) (sub + 0x4c) = attached->pos.y;

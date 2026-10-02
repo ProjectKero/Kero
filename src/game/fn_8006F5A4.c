@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/fn_8006F550.h"
+#include "game/SetResultsWidgetText.h"
 #include "game/WidgetRecord.h"
 #include "game/sweep_data/sweep_data_8016A5F8.h"
 #include "game/ResultsScreenContext.h"
@@ -20,7 +20,7 @@
  * (game/ActorEventHandlers_80025B9C.c). Retail re-reads `context->widget`
  * for every access.
  */
-void fn_8006F550(s32 col, s32 row, char *text) {
+void SetResultsWidgetText(s32 col, s32 row, char *text) {
     ResultsScreenContext *context = g_resultsScreenContext;
 
     if (context->widget != NULL) {

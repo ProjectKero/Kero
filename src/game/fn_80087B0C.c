@@ -16,7 +16,7 @@ extern const f32 lbl_8029E618; /* the height band around the target */
  * @note Size: 0x174
  * @note Match: 99.78% (fuzzy)
  *
- * Variant of fn_800879C0 for a `mover` of kind 6: `target` picks it up when
+ * Variant of TryPickUpItem for a `mover` of kind 6: `target` picks it up when
  * the level allows (flags 0x820 clear), it is not already carrying, `mover`
  * allows it and is within pickup range of the carrier's own target both on
  * the ground plane and in height. Runs the carrier's trigger event when it has
@@ -25,7 +25,7 @@ extern const f32 lbl_8029E618; /* the height band around the target */
  * The third argument is dead.
  *
  * NonMatching: register numbering only (f1/f3 in the range test, as in
- * fn_800879C0).
+ * TryPickUpItem).
  */
 BOOL fn_80087B0C(Actor *target, Actor *mover, void *moverPos) {
     CarriedExtraData *moverExtra = (CarriedExtraData *) mover->extraData;

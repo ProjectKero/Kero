@@ -45,7 +45,7 @@ typedef struct ResultsScreenContext {
         s32 unk13D4;                 /* 0x13D4: set to -1 by init */
         struct {
             s16 unk13D4Hi;           /* 0x13D4 */
-            s16 winner;              /* 0x13D6: the player with the best time, set by fn_8006FA00 */
+            s16 winner;              /* 0x13D6: the player with the best time, set by FindBestTimePlayer */
         };
     };
     u32 moneyCounter;                /* 0x13D8: spendable amount */

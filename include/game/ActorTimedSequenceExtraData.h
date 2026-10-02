@@ -8,7 +8,7 @@
 struct Actor;
 struct Actor;
 
-/* Actor.extraData set up by fn_8008C890: a list of actors and the time
+/* Actor.extraData set up by StartTimedSequence: a list of actors and the time
  * (in some unit, one byte each) each one is shown for. Only the fields that
  * function touches are named. */
 typedef struct ActorTimedSequenceExtraData {

@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* Actor.extraData of an actor that follows the points of a shape (see
- * fn_80085980). Only the field that function reads is named. */
+ * FindNearestShapePoint). Only the field that function reads is named. */
 typedef struct PathActorExtraData {
     u8 pad00[0x28];
     f32 scale;   /* 0x28: scales the shape's points, and the reach of the nearest-point search */

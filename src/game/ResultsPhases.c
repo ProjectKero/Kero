@@ -14,7 +14,7 @@
 #include "game/GetLanguage.h"
 #include "game/PoolNodeList.h"
 #include "game/DrawResultsPromptPopup.h"
-#include "game/fn_8006FA00.h"
+#include "game/FindBestTimePlayer.h"
 
 /* Writes the decimal digits of `value`, least significant first, then a 0xFF terminator. */
 static inline void WriteScoreDigits(u8 *digits, s32 value) {
@@ -144,7 +144,7 @@ s32 UpdateResultsTallyPhase(void *ctx_, PadSlot *pad, f32 dt) {
         s32 winner;
 
         ctx->timer = kFloatZero;
-        winner = fn_8006FA00();
+        winner = FindBestTimePlayer();
         for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
             if (p != winner) {
                 g_levelTransitionParams.time[winner] += g_levelTransitionParams.time[p];

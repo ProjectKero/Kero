@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* The actors fn_80087FC0 links in pairs (each pair's two actors draw with
+/* The actors InitActorCode37Link links in pairs (each pair's two actors draw with
  * fn_80087968 and fn_80087910, which bind the texture of the current mode). */
 typedef struct LinkedActorList {
     s16 count;         /* +0x00: actors[] entries in use */

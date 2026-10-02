@@ -3,7 +3,7 @@
 #include "game/SinCosPoly.h"
 #include <dolphin/mtx.h>
 #include "game/SetVec3Fields.h"
-#include "game/fn_800CBDD4.h"
+#include "game/SpawnPositionedSfxActor.h"
 #include "game/PlayUISound.h"
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/Scene.h"
@@ -30,7 +30,7 @@
 #include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
 
 #include "game/ForwardTwoValuesHandlerCluster_800CB970.h"
-#include "game/fn_800CBF34.h"
+#include "game/SpawnSfxActor.h"
 #include "game/fn_800CC04C.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 
@@ -156,14 +156,14 @@ void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) 
  * @note Match: 100.00% (fuzzy)
  *
  * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
- * fn_800CBDD4 (target not independently landed - signature a working guess
+ * SpawnPositionedSfxActor (target not independently landed - signature a working guess
  * from this call site), then calls Nop_800CBA50 (an empty stub per
  * symbols.txt) with the returned pointer and stack[-1]. Stores the returned
  * pointer into record->result.
  */
 void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
-    Actor *obj = fn_800CBDD4(argStack[-9], (Actor *) argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+    Actor *obj = SpawnPositionedSfxActor(argStack[-9], (Actor *) argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
                              *(f32 *) &argStack[-4], argStack[-3], argStack[-2]);
 
     Nop_800CBA50(obj, *(f32 *) &argStack[-1]);
@@ -195,7 +195,7 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * `dest`/`stack` are the real record/argSlots pair, not independent
- * pointers. Spawns via fn_800CBF34 (2 int, 1 float, 2 int args; target
+ * pointers. Spawns via SpawnSfxActor (2 int, 1 float, 2 int args; target
  * not independently landed - signature shared with the confirmed call
  * shape in game/OpSpawnActorWithColor2.c), then calls the confirmed
  * no-op Nop_800CBA50 with the spawn result and another float argSlot.
@@ -204,7 +204,7 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
 void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    s32 result = (s32) fn_800CBF34(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
+    s32 result = (s32) SpawnSfxActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
     Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
@@ -236,13 +236,13 @@ void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
- * fn_800CBDD4 (see game/OpSpawnActorExtended1.c for the same target) and
+ * SpawnPositionedSfxActor (see game/OpSpawnActorExtended1.c for the same target) and
  * stores the returned pointer into record->result.
  */
 void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800CBDD4(argStack[-8], (Actor *) argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
+    record->result = (s32) SpawnPositionedSfxActor(argStack[-8], (Actor *) argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
                                         *(f32 *) &argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
@@ -269,13 +269,13 @@ void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Forwards 5 argSlots values (2 int, 1 float, 2 int, in that order) to
- * fn_800CBF34 (target not independently landed - a working guess from this
+ * SpawnSfxActor (target not independently landed - a working guess from this
  * call site) and stores the returned pointer into record->result.
  */
 void OpSpawnActorWithColor2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800CBF34(argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
+    record->result = (s32) SpawnSfxActor(argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
 }
 
 /**
