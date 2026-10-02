@@ -31,6 +31,10 @@
 #include "game/AllocWidgetRecord.h"
 #include "game/GetLanguage.h"
 #include "game/Actor.h"
+#include "game/DrawItemListSetup.h"
+#include "game/ShapeRecord.h"
+#include "game/PickNextUnfinishedPlayer.h"
+#include <stdlib.h>
 #include "game/LevelTransitionParams.h"
 #include "game/MTRandom.h"
 #include "game/fn_80095334.h"
@@ -177,6 +181,7 @@ extern u8 lbl_8016E7A4[][3];
 /* This unit's shared float constants, defined at the end of the file:
  * each function compiles against these declarations, loading the constant
  * from .sdata2 as retail does instead of folding the value in. */
+extern const f32 lbl_8029E9D8;
 extern const f32 lbl_8029E9DC;
 extern const f32 lbl_8029E9E0;
 extern const f32 lbl_8029E9E4;
@@ -185,6 +190,9 @@ extern const f32 lbl_8029E9EC;
 extern const f32 lbl_8029E9F0;
 extern const f32 lbl_8029E9F4;
 extern const f32 lbl_8029E9F8;
+extern const f32 lbl_8029EA00;
+extern const f32 lbl_8029EA04;
+extern const f32 lbl_8029EA08;
 extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
 
 /**
@@ -1527,279 +1535,230 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
 /**
  * @note Address: 0x80096EE4
  * @note Size: 0x8C4
- * @note Match: 75.91% (fuzzy)
  *
- * Level-state per-turn setup helper, sibling of game/SetupLevelStateTurn.c/
- * game/SetupAimTurnState.c (same aim/turn subsystem shape). Differs from
- * those 2 in its opening section: looks up an optional per-slot config
- * record (`var_r24`, from `g_levelTable` indexed via `lbl_8029C15C`
- * remapped by the current `lbl_8029BD80` slot, valid only for slot
- * indices 0-3) and, when present, overrides several of the newly
- * active slot's own position/velocity/max-power fields from it instead
- * of the defaults. Computes the ballistic power value the same way as
- * game/SetupLevelStateTurn.c (`CalcProjectileRange`/`ComputeXZDistance`/
- * `SinCosPoly` plus the same hand-transcribed 3-iteration paired-single
- * rsqrt refine m2c can't decode). Finishes with an extra tail block
- * (not present in the 2 siblings) that clamps `arg1`'s own signed
- * 0xE/0xF stick-tilt bytes to a `-4`-biased magnitude and forwards
- * them to `fn_80010F90`.
+ * `lbl_8016E77C[0]`, attract mode's turn setup and the twin of stroke play's
+ * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
+ * scripted throw kinds: the launch comes from the selected course's record
+ * in `g_levelTable` (found through the shuffled course list at
+ * `lbl_8029C15C`, when the new-game step `lbl_8029BD80` is in 0 to 3), which
+ * can override the tee spot, facing, launch angle and speed. It also ends by
+ * seeding the camera dispatch loop (RunTypeDispatchTableLoop) and has no
+ * game-state change when everyone has finished.
  *
- * Confirmed via m2c (build/GKREB2/asm/auto_01_80096EE4_text.s) plus
- * ground-truth disasm of the 3 paired-single blocks m2c can't decode.
- * NonMatching first pass - real struct shapes for `arg0`/the per-slot
- * player record/`var_r24`'s own config record kept as raw M2C_FIELD
- * offset casts, not independently confirmed. See
- * game/UpdateCourseSelectHintSubmenu.c for the `lbl_80262718`
- * extern-type bug this file shares with several siblings. Not chased
- * further.
+ * NonMatching: register numbering, plus one redundant `extsb` retail does
+ * when it tests the step byte twice.
  */
-s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
-    void *scene = g_scene;
-    void *cfg = NULL;
+s32 SetupBallisticPowerTurnState(void *ctx_, PadSlot *pad) {
+    Scene *scene = g_scene;
+    u8 *ctx = (u8 *) ctx_;
+    LevelData *lv = (LevelData *) ctx_;
+    u8 *cfg;
 
-    if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
-        void *tmp;
-
-        if ((s8) lbl_8029BD80 >= 0 && (s8) lbl_8029BD80 < 4) {
+    if (lv->phaseFrames == 0) {
+        if ((s8) lbl_8029BD80 < 0) {
+            cfg = NULL;
+        } else if ((s8) lbl_8029BD80 >= 4) {
+            cfg = NULL;
+        } else {
             cfg = g_levelTable + (lbl_8029C15C[(s8) lbl_8029BD80] * 0x2C);
         }
 
-        tmp = M2C_FIELD(arg0, void **, 0x7B0);
-        if (tmp != NULL) {
-            Z_Free(tmp);
-            M2C_FIELD(arg0, void **, 0x7B0) = NULL;
+        if (*(void **) (ctx + 0x7B0) != NULL) {
+            Z_Free(*(void **) (ctx + 0x7B0));
+            *(void **) (ctx + 0x7B0) = NULL;
         }
 
-        if (M2C_FIELD(arg0, s32 *, 4) & 0x10400000) {
-            SetScaleRecordType(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
-            M2C_FIELD(arg0, s8 *, 0x778) = 6;
-            M2C_FIELD(arg0, f32 *, 0x8604) = (f32) kRoundDataField0x3CZero;
-            if (!(M2C_FIELD(arg0, s32 *, 4) & 0x400000)) {
-                M2C_FIELD(arg0, u8 *, 0xF) = (u8) (M2C_FIELD(arg0, u8 *, 0xF) + 1);
-                if ((u8) M2C_FIELD(arg0, u8 *, 0xC) > 1U) {
-                    s32 i = 0;
-                    s32 slot = M2C_FIELD(arg0, u8 *, 0xE) + 1;
-                    M2C_FIELD(arg0, u8 *, 0x77A) = 0U;
-                    for (;;) {
-                        u8 count = M2C_FIELD(arg0, u8 *, 0xC);
-                        if (i >= (s32) count) {
-                            slot = 0;
-                            break;
-                        }
-                        if (slot >= (s32) count) {
-                            slot -= count;
-                            M2C_FIELD(arg0, u8 *, 0x77A) = 1U;
-                        }
-                        if ((u8) M2C_FIELD((u8 *) arg0 + (slot * 0xA0), u8 *, 0x16) != 0) {
-                            break;
-                        }
-                        i += 1;
-                        slot += 1;
-                    }
-                    M2C_FIELD(arg0, u8 *, 0xE) = (u8) slot;
-                } else {
-                    M2C_FIELD(arg0, u8 *, 0x77A) = 1U;
-                    M2C_FIELD(arg0, u8 *, 0xE) = 0U;
-                }
+        if (lv->flags & 0x10400000) {
+            SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
+            ctx[0x778] = 6;
+            *(f32 *) (ctx + 0x8604) = kRoundDataField0x3CZero;
+
+            if (!(lv->flags & 0x400000)) {
+                ctx[0xF] = ctx[0xF] + 1;
+                lv->activePlayer = PickNextUnfinishedPlayer(ctx);
             }
-            M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xED9FC11F);
-            if ((u8) M2C_FIELD(arg0, u8 *, 0x77A) != 0) {
-                if ((u8) M2C_FIELD(arg0, u8 *, 0xD) == 0) {
-                    M2C_FIELD(arg0, u16 *, 0x2CC) = 0x3E8U;
+
+            lv->flags &= 0xED9FC11F;
+            if (ctx[0x77A] != 0) {
+                if (lv->finishedCount == 0) {
+                    *(u16 *) (ctx + 0x2CC) = 0x3E8;
                 } else {
-                    u16 t = M2C_FIELD(arg0, u16 *, 0x2CC);
-                    if (t > 0x3E8U) {
-                        M2C_FIELD(arg0, u16 *, 0x2CC) = 0x384U;
+                    if (*(u16 *) (ctx + 0x2CC) > 0x3E8) {
+                        *(u16 *) (ctx + 0x2CC) = 0x384;
                     } else {
-                        M2C_FIELD(arg0, u16 *, 0x2CC) = (u16) (t - 0x64);
+                        *(u16 *) (ctx + 0x2CC) = *(u16 *) (ctx + 0x2CC) - 0x64;
                     }
-                    M2C_FIELD(arg0, u8 *, 0x803) = (u8) (M2C_FIELD(arg0, u8 *, 0x803) + 1);
+                    ctx[0x803] = ctx[0x803] + 1;
                 }
             }
-            M2C_FIELD(arg0, s8 *, 0x77B) = 0;
+
             {
-                void *slotRec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-                u8 anim = M2C_FIELD(slotRec, u8 *, 0x80);
-                if ((s8) anim > 0) {
-                    M2C_FIELD(slotRec, u8 *, 0x80) = 0U;
-                    M2C_FIELD(slotRec, s8 *, 0x76) = (s8) anim;
-                    M2C_FIELD(slotRec, s8 *, 0x77) = 6;
-                    AdvanceThrowResultOutcome(0);
+                u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+                s8 countdown;
+
+                ctx[0x77B] = 0;
+                countdown = rec[0x80];
+                if (countdown > 0) {
+                    rec[0x80] = 0;
+                    rec[0x76] = countdown;
+                    rec[0x77] = 6;
+                    AdvanceThrowResultOutcome(countdown);
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
             }
         }
 
         {
-            void *cur = (u8 *) arg0 + 0x14;
-            s32 i = 0;
-            M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), s8 *, 0x84) = 3;
-            while (i < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
-                s32 mask = (i == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0xDFFFFFBF : (0x20000000 | 0x40);
-                s32 apply = (i == (s32) M2C_FIELD(arg0, u8 *, 0xE)) ? 0 : 1;
-                void *c1 = M2C_FIELD(cur, void **, 4);
-                void *c2 = M2C_FIELD(cur, void **, 8);
-                void *c3 = M2C_FIELD(cur, void **, 0xC);
-                void *c4 = M2C_FIELD(cur, void **, 0x10);
-                void *c5 = M2C_FIELD(cur, void **, 0x14);
+            s32 i;
+            s32 active;
+            u8 *cur = ctx + 0x14;
 
-                if (apply) {
-                    M2C_FIELD(c1, s32 *, 0x10) = (s32) (M2C_FIELD(c1, s32 *, 0x10) | mask);
-                    if (c2 != NULL) M2C_FIELD(c2, s32 *, 0x10) = (s32) (M2C_FIELD(c2, s32 *, 0x10) | mask);
-                    if (c3 != NULL) M2C_FIELD(c3, s32 *, 0x10) = (s32) (M2C_FIELD(c3, s32 *, 0x10) | mask);
-                    M2C_FIELD(c4, s32 *, 0x10) = (s32) (M2C_FIELD(c4, s32 *, 0x10) | mask);
-                    M2C_FIELD(c5, s32 *, 0x10) = (s32) (M2C_FIELD(c5, s32 *, 0x10) | mask);
+            ctx[(lv->activePlayer * 0xA0) + 0x84] = 3;
+            active = lv->activePlayer;
+            for (i = 0; i < lv->playerCount; i++) {
+                if (i == active) {
+                    (*(Actor **) (cur + 4))->flags &= ~(0x20000000 | 0x40);
+                    if (*(Actor **) (cur + 8) != NULL) {
+                        (*(Actor **) (cur + 8))->flags &= ~(0x20000000 | 0x40);
+                    }
+                    if (*(Actor **) (cur + 0xC) != NULL) {
+                        (*(Actor **) (cur + 0xC))->flags &= ~(0x20000000 | 0x40);
+                    }
+                    (*(Actor **) (cur + 0x10))->flags &= ~(0x20000000 | 0x40);
                 } else {
-                    M2C_FIELD(c1, s32 *, 0x10) = (s32) (M2C_FIELD(c1, s32 *, 0x10) & mask);
-                    if (c2 != NULL) M2C_FIELD(c2, s32 *, 0x10) = (s32) (M2C_FIELD(c2, s32 *, 0x10) & mask);
-                    if (c3 != NULL) M2C_FIELD(c3, s32 *, 0x10) = (s32) (M2C_FIELD(c3, s32 *, 0x10) & mask);
-                    M2C_FIELD(c4, s32 *, 0x10) = (s32) (M2C_FIELD(c4, s32 *, 0x10) & mask);
-                    M2C_FIELD(c5, s32 *, 0x10) = (s32) (M2C_FIELD(c5, s32 *, 0x10) & mask);
+                    (*(Actor **) (cur + 4))->flags |= 0x20000000 | 0x40;
+                    if (*(Actor **) (cur + 8) != NULL) {
+                        (*(Actor **) (cur + 8))->flags |= 0x20000000 | 0x40;
+                    }
+                    if (*(Actor **) (cur + 0xC) != NULL) {
+                        (*(Actor **) (cur + 0xC))->flags |= 0x20000000 | 0x40;
+                    }
+                    (*(Actor **) (cur + 0x10))->flags |= 0x20000000 | 0x40;
                 }
-                i += 1;
-                cur = (u8 *) cur + 0xA0;
+                (*(Actor **) (cur + 0x14))->flags |= 0x20000000 | 0x40;
+                cur += 0xA0;
             }
         }
 
         {
-            void *rec = (u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0) + 0x14;
-            void *anim;
-            void *newActor;
-            f32 velY;
+            u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+            Actor *anim;
+            Actor *child1;
+            SceneView *view;
+            s32 slot;
 
-            M2C_FIELD(rec, u8 *, 0) = (u8) M2C_FIELD(rec, u8 *, 1);
-            anim = M2C_FIELD(rec, void **, 0x10);
-            velY = M2C_FIELD(rec, f32 *, 4);
-            M2C_FIELD(M2C_FIELD(anim, void **, 0x74), void **, 0x118) = (u8 *) rec + 0x40;
+            rec[0] = rec[1];
+            anim = *(Actor **) (rec + 0x10);
+            child1 = *(Actor **) (rec + 4);
+            *(u8 **) ((u8 *) anim->extraData + 0x118) = rec + 0x40;
 
-            {
-                u8 slot8 = M2C_FIELD(arg0, u8 *, 0x803);
-                if (M2C_FIELD(g_actorTable, void **, 0x18) != NULL) {
-                    void *entry = M2C_FIELD(g_actorTable, void **, 0x18);
-                    ShapeRecord *shape = M2C_FIELD((u8 *) ((Scene *) scene)->shapeTable + (M2C_FIELD(entry, u16 *, 0x14) * 8), ShapeRecord **, 8);
-                    s32 slot5 = slot8;
-                    ShapePrimitive *prim = &shape->firstPrimitive;
-                    s32 j = 0;
-                    u8 *src;
+            slot = ctx[0x803];
+            if (g_actorTable[6] != NULL) {
+                ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
+                ShapePrimitive *prim = &shape->firstPrimitive;
+                s32 j;
 
-                    if (slot5 > 7) {
-                        slot5 = 7;
-                    }
-                    src = lbl_8016E7B0 + (slot5 * 4);
-                    while (j < (s32) shape->primitiveCount) {
-                        void *slotTex = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
-                        j += 1;
-                        M2C_FIELD(slotTex, u8 *, 0) = src[0];
-                        M2C_FIELD(slotTex, u8 *, 1) = src[1];
-                        M2C_FIELD(slotTex, u8 *, 2) = src[2];
-                        prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
-                    }
+                if (slot > 7) {
+                    slot = 7;
+                }
+                for (j = 0; j < shape->primitiveCount; j++) {
+                    DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
+
+                    texSlot->defaultChanColor.rgba.r = lbl_8016E7B0[slot * 4];
+                    texSlot->defaultChanColor.rgba.g = lbl_8016E7B0[slot * 4 + 1];
+                    texSlot->defaultChanColor.rgba.b = lbl_8016E7B0[slot * 4 + 2];
+                    prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
             }
 
-            SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 4), 0);
-            if ((u32) M2C_FIELD(rec, u32 *, 8) != 0U) {
-                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 8), 0);
-            }
-            if ((u32) M2C_FIELD(rec, u32 *, 0xC) != 0U) {
-                SetActorReactionKindAndSwitchAnim(M2C_FIELD(rec, s32 *, 0xC), 0);
-            }
+            SET_FROG_REACTION(rec, 0);
             FireActorMovementEvent(anim, 0);
-            M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xBFFFFFFC);
-
-            newActor = ActivateSceneView(scene, 0);
-            M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
-            fn_800BDA6C(newActor);
-            SetupVec3AddPairedSingle(newActor, M2C_FIELD(rec, void **, 4), kRoundDataField0x3CZero, 1.0f, kRoundDataField0x3CZero);
-            OrbitSceneViewCamera(newActor, (Vec *) ((u8 *) M2C_FIELD(rec, void **, 4) + 0x5C), 1);
-
-            M2C_FIELD(arg0, s32 *, 0x318) = M2C_FIELD(anim, s32 *, 0x38);
-            M2C_FIELD(arg0, f32 *, 0x31C) = (f32) M2C_FIELD(anim, f32 *, 0x3C);
-            M2C_FIELD(arg0, s32 *, 0x320) = (s32) M2C_FIELD(anim, s32 *, 0x40);
+            lv->flags &= 0xBFFFFFFC;
+            view = ActivateSceneView(scene, 0);
+            view->status = 1;
+            fn_800BDA6C(view);
+            SetupVec3AddPairedSingle(view, child1, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
+            OrbitSceneViewCamera(view, &child1->rot[2], 1);
+            *(Vec *) (ctx + 0x318) = anim->pos;
 
             if (cfg != NULL) {
-                f32 adjusted;
-                M2C_FIELD(arg0, f32 *, 0x354) = (f32) M2C_FIELD(cfg, f32 *, 0x14);
-                M2C_FIELD(arg0, f32 *, 0x35C) = M2C_FIELD(cfg, f32 *, 0x18);
-                M2C_FIELD(arg0, f32 *, 0x358) = (f32) kRoundDataField0x3CZero;
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) arg0 + 0x354, &adjusted);
-                M2C_FIELD(arg0, f32 *, 0x358) = adjusted;
-                M2C_FIELD(arg0, f32 *, 0x30C) = (f32) M2C_FIELD(cfg, f32 *, 0x20);
-                M2C_FIELD(arg0, f32 *, 0x38C) = (f32) M2C_FIELD(cfg, f32 *, 0x24);
-                M2C_FIELD(arg0, f32 *, 0x324) = (f32) M2C_FIELD(cfg, f32 *, 0xC);
-                M2C_FIELD(arg0, f32 *, 0x32C) = (f32) M2C_FIELD(cfg, f32 *, 0x10);
-                M2C_FIELD(anim, f32 *, 0x44) = (f32) M2C_FIELD(cfg, f32 *, 0x10);
-                M2C_FIELD(anim, f32 *, 0x4C) = (f32) -M2C_FIELD(cfg, f32 *, 0xC);
-                M2C_FIELD(anim, f32 *, 0x5C) = (f32) M2C_FIELD(cfg, f32 *, 0xC);
-                M2C_FIELD(anim, f32 *, 0x64) = (f32) M2C_FIELD(cfg, f32 *, 0x10);
-                M2C_FIELD(anim, f32 *, 0x54) = (f32) 1.0f;
-                M2C_FIELD(anim, f32 *, 0x60) = (f32) kRoundDataField0x3CZero;
-                M2C_FIELD(anim, f32 *, 0x48) = (f32) kRoundDataField0x3CZero;
-                M2C_FIELD(anim, f32 *, 0x58) = (f32) kRoundDataField0x3CZero;
-                M2C_FIELD(anim, f32 *, 0x50) = (f32) kRoundDataField0x3CZero;
+                f32 height;
+
+                *(f32 *) (ctx + 0x354) = *(f32 *) (cfg + 0x14);
+                *(f32 *) (ctx + 0x35C) = *(f32 *) (cfg + 0x18);
+                *(f32 *) (ctx + 0x358) = kRoundDataField0x3CZero;
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, ctx + 0x354, &height);
+                *(f32 *) (ctx + 0x358) = height;
+                *(f32 *) (ctx + 0x30C) = *(f32 *) (cfg + 0x20);
+                *(f32 *) (ctx + 0x38C) = *(f32 *) (cfg + 0x24);
+                *(f32 *) (ctx + 0x324) = *(f32 *) (cfg + 0xC);
+                *(f32 *) (ctx + 0x32C) = *(f32 *) (cfg + 0x10);
+                anim->rot[0].x = *(f32 *) (cfg + 0x10);
+                anim->rot[0].z = -*(f32 *) (cfg + 0xC);
+                anim->rot[2].x = *(f32 *) (cfg + 0xC);
+                anim->rot[2].z = *(f32 *) (cfg + 0x10);
+                anim->rot[1].y = lbl_8029E9F4;
+                anim->rot[2].y = kRoundDataField0x3CZero;
+                anim->rot[0].y = kRoundDataField0x3CZero;
+                anim->rot[1].z = kRoundDataField0x3CZero;
+                anim->rot[1].x = kRoundDataField0x3CZero;
             }
 
-            NormalizeVec3((u8 *) arg0 + 0x324);
+            NormalizeVec3(ctx + 0x324);
+            ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), lbl_8029E9F8 * *(f32 *) (ctx + 0x2F4));
 
-            /* Real Gekko paired-single scale of 2 Vec2-shaped fields by
-             * a scalar derived from `lbl_8029E9F8 * arg0->0x2F4` - same
-             * class as game/SetupLevelStateTurn.c's own ActivateSceneView-adjacent
-             * block (dead store, confirmed via disasm no call consumes
-             * these values as arguments here either). */
-            ScaleVec((Vec *) ((u8 *) arg0 + 0x330), (Vec *) ((u8 *) arg0 + 0x2E8), lbl_8029E9F8 * M2C_FIELD(arg0, f32 *, 0x2F4));
-
-            M2C_FIELD(arg0, f32 *, 0x310) = (f32) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), f32 *, 0x18);
-            M2C_FIELD(arg0, f32 *, 0x300) = CalcProjectileSpeed(20.0f * velY, M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310));
-            M2C_FIELD(arg0, f32 *, 0x304) = (f32) M2C_FIELD(arg0, f32 *, 0x300);
+            *(f32 *) (ctx + 0x310) = *(f32 *) ((u8 *) anim->extraData + 0x18);
+            *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(lbl_8029E9D8 * *(f32 *) (rec + 0x24), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
+            *(f32 *) (ctx + 0x304) = *(f32 *) (ctx + 0x300);
             if (cfg != NULL) {
-                M2C_FIELD(arg0, f32 *, 0x300) = (f32) M2C_FIELD(cfg, f32 *, 0x1C);
+                *(f32 *) (ctx + 0x300) = *(f32 *) (cfg + 0x1C);
             }
-            M2C_FIELD(arg0, f32 *, 0x388) = (f32) kRoundDataField0x3CZero;
-            M2C_FIELD(arg0, f32 *, 0x314) = (f32) M2C_FIELD(rec, f32 *, 0x4C);
-
+            *(f32 *) (ctx + 0x388) = kRoundDataField0x3CZero;
+            *(f32 *) (ctx + 0x314) = *(f32 *) (rec + 0x4C);
             {
-                register f32 dist;
+                f32 dist;
                 Vec delta;
+                u8 *teePos;
 
-                SubVec(&delta, (Vec *) ((u8 *) arg0 + 0x318), (Vec *) ((u8 *) arg0 + 0x2DC));
+                SubVec(&delta, (Vec *) (ctx + 0x318), (Vec *) (ctx + 0x2DC));
                 dist = ComputeXZDistance(&delta.x);
-
                 if (dist < lbl_8029E9E4) {
-                    M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) | 1);
+                    lv->flags |= 1;
                 } else {
-                    M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFFFFFFE);
+                    lv->flags &= ~1;
                 }
 
+                teePos = ctx + 0x354;
                 for (;;) {
                     s32 done = 1;
-                    if (CalcProjectileRange(M2C_FIELD(arg0, f32 *, 0x300), M2C_FIELD(arg0, f32 *, 0x30C), M2C_FIELD(arg0, f32 *, 0x310)) > dist) {
-                        f32 sp8, spC, dz, gate;
 
-                        SinCosPoly(&sp8, &spC, -M2C_FIELD(arg0, f32 *, 0x30C));
-                        dz = M2C_FIELD(arg0, f32 *, 0x2E0) - M2C_FIELD(arg0, f32 *, 0x31C);
-                        gate = lbl_8029E9E4 * ((spC * (dist * sp8)) - (spC * (dz * spC)));
+                    if (CalcProjectileRange(*(f32 *) (ctx + 0x300), *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310)) > dist) {
+                        f32 sinV;
+                        f32 cosV;
+                        f32 dz;
+                        f32 gate;
 
+                        dz = *(f32 *) (ctx + 0x2E0) - *(f32 *) (ctx + 0x31C);
+                        SinCosPoly(&sinV, &cosV, -*(f32 *) (ctx + 0x30C));
+                        gate = lbl_8029E9E4 * (cosV * (dist * sinV) - cosV * (dz * cosV));
                         if (gate > kRoundDataField0x3CZero) {
-                            f32 num = (9.81f * M2C_FIELD(arg0, f32 *, 0x310));
-                            f32 result = dist * FastSqrt(num / gate);
+                            f32 quotient = (lbl_8029EA00 * *(f32 *) (ctx + 0x310)) / gate;
 
-                            M2C_FIELD(arg0, f32 *, 0x300) = result;
+                            *(f32 *) (ctx + 0x300) = dist * FastSqrt(quotient);
+                            if (!(lv->flags & 1)) {
+                                if (*(f32 *) (ctx + 0x300) > *(f32 *) (ctx + 0x304)) {
+                                    *(f32 *) (ctx + 0x300) = *(f32 *) (ctx + 0x304);
+                                } else if (*(f32 *) (ctx + 0x30C) < lbl_8029EA04) {
+                                    u16 hitStep;
 
-                            if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
-                                if (M2C_FIELD(arg0, f32 *, 0x300) > M2C_FIELD(arg0, f32 *, 0x304)) {
-                                    M2C_FIELD(arg0, f32 *, 0x300) = M2C_FIELD(arg0, f32 *, 0x304);
-                                } else {
-                                    if (M2C_FIELD(arg0, f32 *, 0x30C) < -DEG_TO_RAD(85.0f)) {
-                                        u16 rank;
-                                        if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
-                                            M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
-                                        }
-                                        if ((FindProjectileGroundHits((MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x354, &rank) > 0) && ((s32) rank < (s16) M2C_FIELD(arg0, s16 *, 0x37C))) {
-                                            done = 0;
-                                            M2C_FIELD(arg0, f32 *, 0x30C) = (f32) (M2C_FIELD(arg0, f32 *, 0x30C) - 0.17453294f);
-                                        }
+                                    if (*(void **) (ctx + 0x378) == NULL) {
+                                        *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                                    }
+                                    if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < *(s16 *) (ctx + 0x37C)) {
+                                        done = 0;
+                                        *(f32 *) (ctx + 0x30C) = *(f32 *) (ctx + 0x30C) - lbl_8029EA08;
                                     }
                                 }
                             }
@@ -1811,46 +1770,45 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 }
             }
 
-            if ((u32) M2C_FIELD(arg0, u32 *, 0x378) != 0U) {
-                /* real 1-arg call - was called as FreeIndexedElementArray()
-                 * with zero args, silently working only because the field
-                 * just tested above was still register-resident (see
-                 * kero_header_consolidation extern-cleanup sweep). */
-                FreeIndexedElementArray((void *) M2C_FIELD(arg0, u32 *, 0x378));
-                M2C_FIELD(arg0, u32 *, 0x378) = 0U;
+            if (*(void **) (ctx + 0x378) != NULL) {
+                FreeIndexedElementArray(*(void **) (ctx + 0x378));
+                *(void **) (ctx + 0x378) = NULL;
             }
-            M2C_FIELD(arg0, f32 *, 0x36C) = (f32) M2C_FIELD(arg0, f32 *, 0x2DC);
-            M2C_FIELD(arg0, f32 *, 0x370) = (f32) (M2C_FIELD(arg0, f32 *, 0x2E0) - 1.0f);
-            M2C_FIELD(arg0, f32 *, 0x374) = (f32) M2C_FIELD(arg0, f32 *, 0x2E4);
-            M2C_FIELD(arg0, s32 *, 0x294) = 0;
-            M2C_FIELD(arg0, s8 *, 0x85F2) = 0;
-            RunTypeDispatchTableLoop(newActor, 0x3C, (u8 *) arg0 + 0x10000, M2C_FIELD(arg0, f32 *, 0x2E0));
-            M2C_FIELD(arg0, u8 *, 2) = (u8) (M2C_FIELD(arg0, u8 *, 2) + 1);
+            {
+                f32 targetY;
+
+                *(f32 *) (ctx + 0x36C) = *(f32 *) (ctx + 0x2DC);
+                targetY = *(f32 *) (ctx + 0x2E0);
+                *(f32 *) (ctx + 0x370) = targetY - lbl_8029E9F4;
+                *(f32 *) (ctx + 0x374) = *(f32 *) (ctx + 0x2E4);
+                *(s32 *) (ctx + 0x294) = 0;
+                ctx[0x85F2] = 0;
+                RunTypeDispatchTableLoop(view, 0x3C, ctx + 0x10000, targetY);
+            }
+            lv->phaseFrames = lv->phaseFrames + 1;
         }
     }
 
-    if ((arg1 == NULL) || ((u8) M2C_FIELD(arg0, u8 *, 1) != 1) || (M2C_FIELD(arg1, s32 *, 8) & 0x100)) {
+    if (pad == NULL || ctx[1] != 1 || (pad->trg & 0x100)) {
         return 1;
     }
 
     {
-        s8 tiltX = M2C_FIELD(arg1, s8 *, 0xE);
-        s8 tiltY = M2C_FIELD(arg1, s8 *, 0xF);
-        s32 magX = (tiltX < 0 ? -tiltX : tiltX) - 4;
-        s32 magY = (tiltY < 0 ? -tiltY : tiltY) - 4;
+        s32 magX = abs(pad->prevStickX) - 4;
+        s32 magY = abs(pad->prevStickY) - 4;
 
-        if (!((magX > 0) || (magY > 0))) {
-            magX = 0;
-            magY = 0;
-        } else {
-            if (tiltX < 0) {
+        if (magX > 0 || magY > 0) {
+            if (pad->prevStickX < 0) {
                 magX = -magX;
             }
-            if (tiltY < 0) {
+            if (pad->prevStickY < 0) {
                 magY = -magY;
             }
+        } else {
+            magX = 0;
+            magY = 0;
         }
-        SteerActorWithStick(M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), void **, 0x18), magX, magY, g_scene->activeView);
+        SteerActorWithStick(lv->players[lv->activePlayer].field0x18[0], magX, magY, g_scene->activeView);
     }
     return -1;
 }
@@ -2914,6 +2872,7 @@ s32 StartNewGameSetup(void) {
     return 1;
 }
 
+const f32 lbl_8029E9D8 = 20.0f;
 const f32 lbl_8029E9DC = 30.0f;
 const f32 lbl_8029E9E0 = 25.0f;
 const f32 lbl_8029E9E4 = 2.0f;
@@ -2922,4 +2881,7 @@ const f32 lbl_8029E9EC = 10.0f;
 const f32 lbl_8029E9F0 = 4.0f;
 const f32 lbl_8029E9F4 = 1.0f;
 const f32 lbl_8029E9F8 = 0.5f;
+const f32 lbl_8029EA00 = 9.81f;
+const f32 lbl_8029EA04 = -DEG_TO_RAD(85.0f);
+const f32 lbl_8029EA08 = 0.17453294f;
 const f32 lbl_8029EA0C = 74.0f;
