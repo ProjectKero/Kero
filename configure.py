@@ -838,6 +838,7 @@ config.libs = [
             Object(NonMatching, "game/HitActorCode16.c"),
             Object(NonMatching, "game/HitActorCode11.c"),
             Object(Matching, "game/BindTextureFromNestedActorExtraDataField0x32.c"),
+            Object(NonMatching, "game/TickActorCode11.c"),
             Object(Matching, "game/LinkActorPair.c"),
             Object(Matching, "game/fn_8004F6A4.c"),
             Object(NonMatching, "game/fn_8004F73C.c"),

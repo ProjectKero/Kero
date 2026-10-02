@@ -10,10 +10,10 @@
 typedef struct ActorCode11ExtraData {
     u8 pad00[0x1C];
     Actor *hitter;     /* 0x1C: the level's player, set when the partner is hit */
-    u8 unk20;          /* 0x20 */
+    u8 state;          /* 0x20: what TickActorCode11 is doing, 0 idle to 4 swinging home */
     u8 pad21;
     u16 flags;         /* 0x22: bit 0 or bit 1 set by HitActorCode16 for the side it was hit from */
-    f32 unk24;         /* 0x24 */
+    f32 timer;         /* 0x24: seconds in the current state */
     f32 unk28;         /* 0x28 */
     f32 unk2C;         /* 0x2C: the actor's y */
     Vec basis[3];      /* 0x30: its orientation basis at link time */

@@ -45,7 +45,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, void *moverPos) {
 
                 FireActorMovementEvent(mover, 8);
                 extra->hitter = g_levelData->player;
-                extra->unk24 = 0.0f;
+                extra->timer = 0.0f;
                 heading.x = owner->rot[0].x;
                 heading.y = owner->rot[0].y;
                 heading.z = owner->rot[0].z;
@@ -59,7 +59,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, void *moverPos) {
                 if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent((s32) g_scene->eventRecords, owner->eventIndex, owner, 1);
                 }
-                extra->unk20 = 1;
+                extra->state = 1;
                 *(u16 *) ((u8 *) extra->markerB->extraData + 0x2E) &= 0xFFFE;
                 *(u16 *) ((u8 *) extra->markerC->extraData + 0x2E) &= 0xFFFE;
                 extra->hitPos.x = mover->pos.x;
