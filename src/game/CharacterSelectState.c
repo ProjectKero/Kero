@@ -126,7 +126,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
 /**
  * @note Address: 0x80084370
  * @note Size: 0x620
- * @note Match: 86.35% (fuzzy)
+ * @note Match: 89.65% (fuzzy)
  *
  * g_characterSelectPhaseHandlers phase-handler table entry 0 - the real main character-select
  * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
@@ -239,7 +239,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
     if (state->selectedIndex != state->targetIndex) {
         if (state->transitionBlend > 0.0f) {
             state->transitionBlend += dt;
-            RotateWorldCarousel((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
+            RotateWorldCarousel(state->selectedIndex, state->targetIndex, state->transitionBlend);
             if (state->transitionBlend >= lbl_8029E54C) {
                 state->slots[state->selectedIndex].highlight = 0.0f;
                 state->slots[state->targetIndex].highlight = lbl_8029E54C;
@@ -257,7 +257,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
             }
         } else if (state->transitionBlend < 0.0f) {
             state->transitionBlend -= dt;
-            RotateWorldCarousel((s8) state->selectedIndex, (s8) state->targetIndex, state->transitionBlend);
+            RotateWorldCarousel(state->selectedIndex, state->targetIndex, state->transitionBlend);
             if (state->transitionBlend <= -1.0f) {
                 state->slots[state->selectedIndex].highlight = 0.0f;
                 state->slots[state->targetIndex].highlight = lbl_8029E54C;
@@ -279,11 +279,11 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 
     {
         s32 soundId = -1;
-        u8 oldTarget = state->targetIndex;
+        s8 oldTarget = state->targetIndex;
 
         if (trgOr & PAD_BUTTON_A) {
-            if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) == 0 && (s8) oldTarget == 2) ||
-                (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) == 0 && (s8) oldTarget == 4)) {
+            if ((*(u16 *) ((u8 *) g_currentSaveSlot + 0x5C) == 0 && oldTarget == 2) ||
+                (*(u16 *) ((u8 *) g_currentSaveSlot + 0x4E) == 0 && oldTarget == 4)) {
                 PlayUISound(0x17C);
                 return -1;
             }
@@ -315,7 +315,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
                         bit = 1 << draw;
                     } while (usedMask & bit);
                     usedMask |= bit;
-                    course->holes[i].stage = draw + ((s8) state->targetIndex * 4 + 8);
+                    course->holes[i].stage = draw + (state->targetIndex * 4 + 8);
                     course->holes[i].mode = MTRandomSmall() % 6;
                 }
 
@@ -346,13 +346,13 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
         if (heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)) {
             state->transitionBlend += dt;
             state->targetIndex = state->selectedIndex + 1;
-            if ((s8) state->targetIndex >= 5) {
+            if (state->targetIndex >= 5) {
                 state->targetIndex = 0;
             }
         } else if (heldOr & (PAD_SYNTH_STICK_RIGHT | PAD_BUTTON_RIGHT)) {
             state->transitionBlend -= dt;
             state->targetIndex = state->selectedIndex - 1;
-            if ((s8) state->targetIndex < 0) {
+            if (state->targetIndex < 0) {
                 state->targetIndex = 4;
             }
         }

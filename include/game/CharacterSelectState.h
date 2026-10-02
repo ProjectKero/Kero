@@ -43,8 +43,8 @@ typedef struct CharacterSelectState {
     PadSlot *pads[4]; /* 0x38: this frame's 4 cached PadSlot pointers, refreshed every catch-up tick (same shape as VsArenaSetupState.pads/HolePreviewState.pads) */
     u8 pad48[0xA0 - 0x48]; /* 0x48: unconfirmed */
     f32 transitionBlend; /* 0xA0: CharacterSelectPickPhase's own cursor-move easing scalar - 0.0 when idle (selectedIndex == targetIndex), eases by +=/-= dt toward +-1.0 while a move is in progress, snaps back to 0.0 and commits the move (selectedIndex = targetIndex) the tick it reaches/passes +-1.0. */
-    u8 targetIndex; /* 0xA4: the index the cursor is easing toward via transitionBlend; equals selectedIndex whenever idle. */
-    u8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see CharacterSelectPickPhase's own comment). Also reused directly as this pick's "course group" (group*4+8..+11) once confirmed - the SAME 5-group course layout game/ResultsStateExit.c's own comment already documents from the opposite (reward-time) side. */
+    s8 targetIndex; /* 0xA4: the index the cursor is easing toward via transitionBlend; equals selectedIndex whenever idle. */
+    s8 selectedIndex; /* 0xA5: the committed selection index, 0-4 (wraps both directions over exactly 5 entries - see CharacterSelectPickPhase's own comment). Also reused directly as this pick's "course group" (group*4+8..+11) once confirmed - the SAME 5-group course layout game/ResultsStateExit.c's own comment already documents from the opposite (reward-time) side. */
     u8 pad_A6[0xB0 - 0xA6]; /* 0xA6: unconfirmed */
     CharacterSelectSlot slots[5]; /* 0xB0..0x150: per-index highlight-crossfade records, see CharacterSelectSlot's own comment. Ends exactly at 0x150 - does NOT reach/overlap unk154 below (a separate, independently-confirmed field starting 4 bytes later at 0x154). */
     u8 pad150[0x154 - 0x150]; /* 0x150: unconfirmed 4-byte gap before unk154 */
