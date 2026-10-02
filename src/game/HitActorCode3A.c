@@ -63,7 +63,7 @@ s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos) {
     }
     if (mover->pos.y < target->pos.y - lbl_8029E848 || (SubVec(&delta, &target->pos, &mover->pos), ComputeDistance3D(&delta.x)) > lbl_8029E84C) {
         target->flags &= ~0x100;
-        extra->unk24 = lbl_8029E850;
+        extra->age = lbl_8029E850;
         return 0;
     }
     if (moverExtra->pose == 0xE || moverExtra->pose == 0xF || moverExtra->pose == 6 || IsInAirbornePose(mover)) {
