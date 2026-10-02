@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include <stdlib.h>
 #include "game/Actor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
@@ -25,6 +26,10 @@
 #include "game/fabsf.h"
 #include "game/UpdateSplineCarrierState.h"
 #include "game/Vec3NormalizeH.h"
+#include "game/FireActorMovementEvent.h"
+#include "game/fn_8004281C.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/MTRandom.h"
 
 /**
  * @note Address: 0x80048AF0
@@ -92,23 +97,23 @@ s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext
         ScaleAddVec(&rider->pos, &rider->rot[1], lbl_8029D458, &rider->pos);
     }
     time = ctx->time;
-    count = ctx->pointCount;
+    count = ctx->countA;
     if (ctx->segment >= 0) {
-        while (time > ctx->knots[ctx->segment + 1]) {
+        while (time > ctx->splineA.knots[ctx->segment + 1]) {
             ctx->segment = ctx->segment + 1;
             if (ctx->segment >= count) {
                 ctx->segment = 0;
-                time -= ctx->knots[count];
+                time -= ctx->splineA.knots[count];
             }
         }
         if (ctx->segment == 0) {
-            t = time / ctx->knots[1];
+            t = time / ctx->splineA.knots[1];
         } else {
-            t = (time - ctx->knots[ctx->segment]) / (ctx->knots[ctx->segment + 1] - ctx->knots[ctx->segment]);
+            t = (time - ctx->splineA.knots[ctx->segment]) / (ctx->splineA.knots[ctx->segment + 1] - ctx->splineA.knots[ctx->segment]);
         }
         t = t + (f32) ctx->segment;
     }
-    EvaluateLoopingCatmullRomSpline(ctx->pointCount, ctx->points, &spline, t);
+    EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
     ctx->carrier->pos.x = spline.x;
     ctx->carrier->pos.y = spline.y;
     ctx->carrier->pos.z = spline.z;
@@ -161,19 +166,19 @@ s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierCon
         }
     }
     time = ctx->time;
-    count = ctx->pointCount;
+    count = ctx->countA;
     if (ctx->segment >= 0) {
-        while (time > ctx->knots[ctx->segment + 1]) {
+        while (time > ctx->splineA.knots[ctx->segment + 1]) {
             ctx->segment = ctx->segment + 1;
             if (ctx->segment >= count) {
                 ctx->segment = 0;
-                time -= ctx->knots[count];
+                time -= ctx->splineA.knots[count];
             }
         }
         if (ctx->segment == 0) {
-            t = time / ctx->knots[1];
+            t = time / ctx->splineA.knots[1];
         } else {
-            t = (time - ctx->knots[ctx->segment]) / (ctx->knots[ctx->segment + 1] - ctx->knots[ctx->segment]);
+            t = (time - ctx->splineA.knots[ctx->segment]) / (ctx->splineA.knots[ctx->segment + 1] - ctx->splineA.knots[ctx->segment]);
         }
         t = t + (f32) ctx->segment;
     }
@@ -184,7 +189,7 @@ s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierCon
         ctx->state = 5;
         return 1;
     }
-    EvaluateLoopingCatmullRomSpline(ctx->pointCount, ctx->points, &spline, t);
+    EvaluateLoopingCatmullRomSpline(ctx->countA, ctx->splineA.points, &spline, t);
     carrier->pos.x = spline.x;
     carrier->pos.y = spline.y;
     carrier->pos.z = spline.z;
@@ -250,13 +255,13 @@ s32 UpdateSplineCarrierWaitState(ActorTick *tick, void *unused, SplineCarrierCon
     if (owner->flags & 0x80000000) {
         owner->flags &= ~0x40000000;
         owner->unkC0 = 2;
-        ctx->points[0].x = ctx->home.x;
-        ctx->points[0].y = ctx->home.y;
-        ctx->points[0].z = ctx->home.z;
-        ctx->points[1].x = ctx->carrier->pos.x;
-        ctx->points[1].y = ctx->carrier->pos.y;
-        ctx->points[1].z = ctx->carrier->pos.z;
-        ctx->time = ctx->knots[1];
+        ctx->splineA.points[0].x = ctx->home.x;
+        ctx->splineA.points[0].y = ctx->home.y;
+        ctx->splineA.points[0].z = ctx->home.z;
+        ctx->splineA.points[1].x = ctx->carrier->pos.x;
+        ctx->splineA.points[1].y = ctx->carrier->pos.y;
+        ctx->splineA.points[1].z = ctx->carrier->pos.z;
+        ctx->time = ctx->splineA.knots[1];
         ctx->segment = 0;
         carrier = ctx->carrier;
         if (carrier->flags & 0x800000) {
@@ -287,6 +292,165 @@ s32 UpdateSplineCarrierWaitState(ActorTick *tick, void *unused, SplineCarrierCon
         NormalizeVec3(&rider->rot[0]);
         ScaleAddVec(&rider->pos, &rider->rot[2], lbl_8029D454, &rider->pos);
         ScaleAddVec(&rider->pos, &rider->rot[1], lbl_8029D458, &rider->pos);
+    }
+    return 0;
+}
+
+/* Takes the level player as the rider if it is standing (pose 6), not in state 0x80 and
+ * rising enough, and close enough to the anchor: its position becomes the home position.
+ * A player that is not there at all clears the rider; one that is there but not catchable
+ * leaves it. */
+static inline s32 CatchLevelPlayer(SplineCarrierContext *self) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL) {
+        RenderSlotExtraData *playerExtra = player->extraData;
+
+        if (playerExtra->flags & 0x80) {
+            return 0;
+        }
+        if (playerExtra->pose == 6) {
+            if (playerExtra->unk10 < lbl_8029D438) {
+                return 0;
+            }
+            {
+                f32 dx = self->anchor->pos.x - player->pos.x;
+                f32 dz = self->anchor->pos.z - player->pos.z;
+
+                if (dz * dz + dx * dx < lbl_8029D43C) {
+                    self->home.x = player->pos.x;
+                    self->home.y = player->pos.y;
+                    self->home.z = player->pos.z;
+                    self->rider = player;
+                    return 1;
+                }
+            }
+        }
+    }
+    self->rider = NULL;
+    return 0;
+}
+
+/**
+ * @note Address: 0x800497D4
+ * @note Size: 0x5AC
+ *
+ * The spline carrier's catching state. It waits for the level player,
+ * standing (pose 6) and not in state 0x80, with a rise of at least lbl_8029D438
+ * in its field 0x10, to come within lbl_8029D43C (squared flat distance) of the
+ * anchor actor: the player is then taken as the rider and its position becomes
+ * the home position. On a catch the spline time is rewound to the first knot,
+ * the rider gets movement event 8, the carrier is turned to face the rider's
+ * second control point (the flat direction from the rider to it) and given
+ * its basis, the second control point is moved to the home position plus
+ * the point turned by `pointMtx`, event 1 and a sound run, and one of the
+ * three `lastSegmentChoices` is picked at random as `lastSegment`; the state
+ * becomes 1. Without a catch the rider is dropped, the sound timer counts to
+ * lbl_8029D468 for a repeating sound, the carrier is marked and the owner
+ * flagged 0x10000000, and the carrier follows splineB.
+ *
+ * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateSplineCarrierState; the catch test's float registers and abs() differ in numbering.
+ */
+s32 UpdateSplineCarrierCatchState(ActorTick *tick, Actor *actor, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+    SplineCarrierContext *self;
+    s32 caught;
+    f32 t;
+    f32 time;
+    s32 count;
+    f32 soundTimer;
+    Vec spline;
+    Vec dir;
+    Vec delta;
+    Vec *rot;
+
+    ctx->time = ctx->time + tick->dt;
+    self = actor->extraData;
+    caught = CatchLevelPlayer(self);
+    if (caught) {
+        Actor *carrier;
+        s32 pick;
+
+        ctx->time = ctx->splineA.knots[1];
+        FireActorMovementEvent(ctx->rider, 8);
+        ctx->state = 1;
+        ctx->splineA.points[0].x = ctx->rider->pos.x;
+        ctx->splineA.points[0].y = ctx->rider->pos.y;
+        ctx->splineA.points[0].z = ctx->rider->pos.z;
+        SubVec(&dir, &ctx->splineA.points[2], &ctx->rider->pos);
+        dir.y = lbl_8029D440;
+        NormalizeVec3(&dir);
+        ctx->dir.x = dir.x;
+        ctx->dir.y = dir.y;
+        ctx->dir.z = dir.z;
+        ctx->carrier->rot[2].x = ctx->dir.x;
+        ctx->carrier->rot[2].y = ctx->dir.y;
+        ctx->carrier->rot[2].z = ctx->dir.z;
+        ctx->carrier->rot[1].x = g_unitAxes[1].x;
+        ctx->carrier->rot[1].y = g_unitAxes[1].y;
+        ctx->carrier->rot[1].z = g_unitAxes[1].z;
+        CrossVec(&ctx->carrier->rot[1], &ctx->carrier->rot[2], &ctx->carrier->rot[0]);
+        NormalizeVec3(&ctx->carrier->rot[0]);
+        BuildBasisFromDirection(&dir, ctx->pointMtx);
+        dir.x = lbl_8029D440;
+        dir.y = lbl_8029D460;
+        dir.z = lbl_8029D464;
+        RotatePoint(&ctx->splineA.points[1], &dir, ctx->pointMtx);
+        AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
+        carrier = ctx->carrier;
+        if (carrier->flags & 0x800000) {
+            StartActorEvent((s32) g_scene->eventRecords, carrier->unk18, carrier, 1);
+        }
+        PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, lbl_8029D450);
+        pick = abs(MTRandomSmall() % 5);
+        if (pick < 2) {
+            ctx->lastSegment = ctx->lastSegmentChoices[0];
+        } else if (pick < 4) {
+            ctx->lastSegment = ctx->lastSegmentChoices[1];
+        } else {
+            ctx->lastSegment = ctx->lastSegmentChoices[2];
+        }
+        return 1;
+    }
+    soundTimer = ctx->soundTimer + tick->dt;
+    ctx->soundTimer = soundTimer;
+    if (soundTimer != lbl_8029D440) {
+        if (ctx->soundTimer >= lbl_8029D468) {
+            PlaySfxAtPositionB(0x11F, &ctx->carrier->pos, lbl_8029D46C);
+            ctx->soundTimer = lbl_8029D440;
+        }
+    }
+    ctx->flags |= 4;
+    owner->flags |= 0x10000000;
+    time = ctx->time;
+    count = ctx->countB;
+    if (ctx->segment >= 0) {
+        while (time > ctx->splineB.knots[ctx->segment + 1]) {
+            ctx->segment = ctx->segment + 1;
+            if (ctx->segment >= count) {
+                ctx->segment = 0;
+                time -= ctx->splineB.knots[count];
+            }
+        }
+        if (ctx->segment == 0) {
+            t = time / ctx->splineB.knots[1];
+        } else {
+            t = (time - ctx->splineB.knots[ctx->segment]) / (ctx->splineB.knots[ctx->segment + 1] - ctx->splineB.knots[ctx->segment]);
+        }
+        t = t + (f32) ctx->segment;
+    }
+    EvaluateLoopingCatmullRomSpline(ctx->countB, ctx->splineB.points, &spline, t);
+    ctx->carrier->pos.x = spline.x;
+    ctx->carrier->pos.y = spline.y;
+    ctx->carrier->pos.z = spline.z;
+    rot = ctx->carrier->rot;
+    SubVec(&delta, &spline, &ctx->prevPos);
+    if (!(ComputeDistance3D(&delta.x) < lbl_8029D42C)) {
+        SubVec(&rot[2], &spline, &ctx->prevPos);
+        NormalizeVec3(&rot[2]);
+        CrossVec(&g_unitAxes[1], &rot[2], &rot[0]);
+        NormalizeVec3(&rot[0]);
+        CrossVec(&rot[2], &rot[0], &rot[1]);
+        NormalizeVec3(&rot[1]);
     }
     return 0;
 }

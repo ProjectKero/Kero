@@ -744,7 +744,7 @@ game/UpdateSceneViewPathFollow.c:
 	.text       start:0x8004838C end:0x8004869C
 
 game/UpdateSplineCarrierState.c:
-	.text       start:0x80048AF0 end:0x800497D4
+	.text       start:0x80048AF0 end:0x80049D80
 
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049ED0

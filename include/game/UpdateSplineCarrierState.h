@@ -12,4 +12,6 @@ s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierCon
 
 s32 UpdateSplineCarrierWaitState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
 
+s32 UpdateSplineCarrierCatchState(ActorTick *tick, Actor *actor, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
+
 #endif

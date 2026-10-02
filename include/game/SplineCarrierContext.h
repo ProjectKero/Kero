@@ -6,30 +6,40 @@
 #include "game/Actor.h"
 #include "musyx/musyx.h"
 
+/* A looping spline: control points and the time each one is reached, then the loop
+ * length. */
+typedef struct CarrierSpline {
+    Vec points[11];         /* 0x00 */
+    u8 pad84[8];
+    f32 knots[13];          /* 0x8C */
+} CarrierSpline;            /* size 0xC0 */
+
 /* The state block of a gadget that carries an actor along a looping spline
- * (UpdateSplineCarrierState). Only the fields that handler touches are named. */
+ * (UpdateSplineCarrierState and its siblings). Only the fields those handlers touch
+ * are named. */
 typedef struct SplineCarrierContext {
     u8 pad00[0x1C];
     Actor *rider;           /* 0x1C: the actor it carries */
     u8 state;               /* 0x20 */
-    u8 pad21;
-    u8 pointCount;          /* 0x22: control points of the spline */
+    u8 countB;              /* 0x21: control points of splineB */
+    u8 countA;              /* 0x22: control points of splineA */
     s8 segment;             /* 0x23: the segment the spline time is in, negative before it starts */
     u8 flags;               /* 0x24: bit 1 carrying */
     u8 lastSegment;         /* 0x25: the segment after which the ride is over */
-    u8 pad26[6];
-    Vec points[1];          /* 0x2C: the control points, `pointCount` of them */
-    u8 pad38[0xB8 - 0x38];
-    f32 knots[1];           /* 0xB8: the time each control point is reached, then the loop length */
-    u8 padBC[0x1AC - 0xBC];
+    u8 pad26[2];
+    u8 lastSegmentChoices[3]; /* 0x28: one of them becomes lastSegment */
+    u8 pad2B;
+    CarrierSpline splineA;  /* 0x2C */
+    CarrierSpline splineB;  /* 0xEC */
     f32 time;               /* 0x1AC: seconds along the spline */
     Vec prevPos;            /* 0x1B0: where the carrier was on the previous tick */
-    u8 pad1BC[0x1D0 - 0x1BC];
-    Mtx44 pointMtx;         /* 0x1D0: turns the owner's offset into the carrier's space */
+    Vec dir;                /* 0x1BC: the direction it was caught moving */
+    u8 pad1C8[8];
+    Mtx44 pointMtx;         /* 0x1D0: turns an offset into the carrier's space */
     Vec home;               /* 0x210: where the carrier rests */
-    u8 pad21C[0x220 - 0x21C];
+    f32 soundTimer;         /* 0x21C */
     f32 eventTimer;         /* 0x220: seconds toward the next hazard event */
-    u8 pad224[4];
+    Actor *anchor;          /* 0x224: the actor a catch is measured from */
     Actor *carrier;         /* 0x228: the gadget actor that moves along the spline */
     u8 pad22C[0x248 - 0x22C];
     SND_VOICEID voice;      /* 0x248 */
