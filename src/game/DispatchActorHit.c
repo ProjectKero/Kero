@@ -4,7 +4,7 @@
 #include "game/ActorTick.h"
 #include "game/Scene.h"
 #include "game/TickMeshParticleBurst.h"
-#include "game/TickActorCode02.h"
+#include "game/TickFrogTeleporter.h"
 #include "game/TickAttachedProjectile.h"
 #include "game/TickActorCode03.h"
 #include "game/TickActorType4Swing.h"
@@ -64,7 +64,7 @@
 #include "game/HitActorCode2E.h"
 #include "game/HitActorCode2F.h"
 #include "game/HitActorCode35.h"
-#include "game/HitActorCode02.h"
+#include "game/HitFrogTeleporter.h"
 #include "game/HitActorCode37.h"
 #include "game/HitActorCode3A.h"
 
@@ -94,7 +94,7 @@
 s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     switch (target->subtype) {
     case 2:
-        return HitActorCode02(target, mover, moverPos);
+        return HitFrogTeleporter(target, mover, moverPos);
     case 4:
         return HitActorCode04(target, mover, moverPos);
     case 0x11:
@@ -155,7 +155,7 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
         TickMeshParticleBurst(tick, actor);
         break;
     case 0x2:
-        TickActorCode02(tick, actor);
+        TickFrogTeleporter(tick, actor);
         break;
     case 0x13:
         TickAttachedProjectile(tick, actor);
