@@ -11,6 +11,7 @@
 #include "game/TransformPoints.h"
 #include "game/fn_800B6FE0.h"
 #include "game/AlignedMtx44.h"
+#include "game/CapPlane.h"
 #include "game/SharedConstants.h"
 #include "game/fabsf.h"
 #include "game/PsVec.h"
@@ -26,7 +27,6 @@
 #define ASM
 #endif
 
-extern const f32 lbl_8029ED78; /* likely -1.0f - real disasm uses it as a sign-flip multiplier making the bottom-cap plane test algebraically symmetric to the top-cap test (see this file's own comment); not independently confirmed */
 extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 /* lbl_8029ED5C is read as 2 different roles by 2 different callers in this
  * cluster: TestPointVsActor's own "large 'no hit yet' sentinel"
@@ -35,32 +35,14 @@ extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - s
  * writes into its own record's +0xc field; unread by fn_800B6FE0's own body
  * but kept for parity with the shared "record" scratch layout this whole
  * cluster reuses) - same global, both real uses. */
-extern const f32 lbl_8029ED74; /* half-width scale factor multiplied against `threshold` to pad the octree range query box on every axis - unconfirmed real value. */
 
 /* Where the segment `delta` from `start` crosses the horizontal plane
  * {0, ny, 0, d}, if it does so heading into the plane's front face. */
 static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hit) {
     Plane plane;
-    f32 denom;
-    f32 t;
 
-    plane.normal.x = kSegmentIntersectZero;
-    plane.normal.y = ny;
-    plane.normal.z = kSegmentIntersectZero;
-    plane.d = d;
-    denom = DotVec(delta, &plane.normal);
-    if (fabsf(denom) < kSegmentIntersectEpsilon) {
-        return 0;
-    }
-    if (denom > kSegmentIntersectZero) {
-        return 0;
-    }
-    t = -(plane.d + DotVec(start, &plane.normal)) / denom;
-    if (t <= kSegmentIntersectZero || t >= kSegmentIntersectOne) {
-        return 0;
-    }
-    ScaleAddVec(hit, delta, t, start);
-    return 1;
+    MakeCapPlane(&plane, ny, d);
+    return CrossesPlane(&plane, delta, start, hit);
 }
 
 /**
@@ -83,13 +65,13 @@ static inline s32 CrossesCapPlane(f32 ny, f32 d, Vec *delta, Vec *start, Vec *hi
  * capsule's own central axis at local X=Z=0).
  *
  * Early-out: rejects immediately if both endpoints sit entirely above
- * the top cap's own padded Y-band (`extentMax.y - lbl_8029ED70`) or
+ * the top cap's own padded Y-band (`extentMax.y - kCapBandSlack`) or
  * entirely below the bottom cap (`extentMin.y`).
  *
  * Two near-identical ray-vs-plane tests follow (real disasm confirms
  * these are algebraically equivalent to a clean closed-form parametric
  * plane intersection, `t = (planeY - posA.y) / segDelta.y`, once
- * `lbl_8029ED78`'s role as a sign-flip constant is accounted for - the
+ * `kBottomCapNormalY`'s role as a sign-flip constant is accounted for - the
  * paired-single form m2c can't decode was not chased byte-for-byte,
  * only its closed-form result):
  *   - top cap: only attempted if the segment moves downward
@@ -137,7 +119,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
      * calls above, and posA/posB addressed directly off `rec` at every
      * use rather than through pointer locals, as retail does. */
     threshold = *(f32 *) (rec + 4);
-    topBand = n->extentMax.y - lbl_8029ED70;
+    topBand = n->extentMax.y - kCapBandSlack;
 
     if (((*(f32 *) (rec + 0xc8) - threshold) > topBand && (*(f32 *) (rec + 0xbc) - threshold) > topBand) ||
         ((*(f32 *) (rec + 0xc8) + threshold) < n->extentMin.y && (*(f32 *) (rec + 0xbc) + threshold) < n->extentMin.y)) {
@@ -154,7 +136,7 @@ s32 TestSegmentVsCapsuleNode(void *record, void *node) {
         return 1;
     }
 
-    if (CrossesCapPlane(lbl_8029ED78, n->extentMin.y, &delta, (Vec *) (rec + 0xb8), &hit) &&
+    if (CrossesCapPlane(kBottomCapNormalY, n->extentMin.y, &delta, (Vec *) (rec + 0xb8), &hit) &&
         (hit.x * hit.x + hit.z * hit.z) < radiusSq) {
         return 1;
     }
@@ -444,7 +426,7 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
  * every other search in this cluster).
  *
  * Builds an axis-aligned query box from `actor`'s own `pos +/- extentMin/
- * extentMax`, padded by `threshold * lbl_8029ED74` on every axis, and
+ * extentMax`, padded by `threshold * kSweepTwo` on every axis, and
  * range-queries the world octree (`g_scene->poolNodeListHead`) via
  * the already-landed `QueryCollisionTreeRange` (mask `0x104`). Walks the
  * returned candidate chain (NOT the octree's own sibling `next` - the
@@ -492,7 +474,7 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
  */
 Actor *fn_800B6FE0(void *actor, Vec *pos, f32 threshold) {
     u8 *a = (u8 *) actor;
-    f32 pad = lbl_8029ED74 * threshold;
+    f32 pad = kSweepTwo * threshold;
     f32 boxMax[3];
     f32 boxMin[3];
     Actor *node;

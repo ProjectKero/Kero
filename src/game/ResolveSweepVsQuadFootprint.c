@@ -98,7 +98,7 @@ s32 ResolveSweepVsQuadFootprint(void *node, void *refPos, void *pos, f32 *outT, 
     posY = *(f32 *) (p + 4);
     radiusSq = radius * radius;
 
-    if ((lbl_8029ED70 + posY) > *(f32 *) (quad + 4) ||
+    if ((kCapBandSlack + posY) > *(f32 *) (quad + 4) ||
         (posY + yPad) < *(f32 *) (quad + 0x34)) {
         return 0;
     }

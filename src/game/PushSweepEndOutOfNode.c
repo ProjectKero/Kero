@@ -17,7 +17,7 @@
 #include "game/TestSweepVsSkinnedMeshEntry.h"
 #include "game/TransformPoints.h"
 #include "game/fabsf.h"
-#include "game/fn_800B3768.h"
+#include "game/PushPointOutOfCapsule.h"
 #include "game/fn_800B3C44.h"
 
 /* The box kind of node: takes the sweep's points into the node's frame and
@@ -67,7 +67,7 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
  * The depth vector is made by what `node` is: a render slot with skinned
  * mesh records (TestSweepVsSkinnedMeshEntry), a face node or a node with
  * face meshes flagged 0x20 (fn_800B3C44, each of them until one is hit), a
- * capsule (fn_800B3768), a sphere (pushed straight away from its centre to
+ * capsule (PushPointOutOfCapsule), a sphere (pushed straight away from its centre to
  * its shape radius plus `radius`, the one kind that skips the node's frame)
  * or a box. The box takes `to` into its frame and, if it is within `radius`
  * of all six faces (g_nodeOutsidePlanes, patched with the node's extents),
@@ -115,7 +115,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
                 hit = PushPointOutOfBox(&ctx, node);
                 break;
             case 3:
-                hit = fn_800B3768(&ctx, node);
+                hit = PushPointOutOfCapsule(&ctx, node);
                 break;
             case 2: {
                 f32 reach;

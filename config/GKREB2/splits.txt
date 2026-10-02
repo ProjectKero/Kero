@@ -2117,6 +2117,9 @@ game/TestSweepVsFacePlaneAndPolygon.c:
 game/PushSweepEndOutOfNode.c:
 	.text       start:0x800B32D0 end:0x800B3768
 
+game/PushPointOutOfCapsule.c:
+	.text       start:0x800B3768 end:0x800B3C44
+
 game/fn_800B3C44.c:
 	.text       start:0x800B3C44 end:0x800B3D4C
 

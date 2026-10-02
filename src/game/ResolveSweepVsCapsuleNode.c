@@ -82,7 +82,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
     Vec delta1;
     ShapeRecord *shape;
 
-    if ((lbl_8029ED70 + otherY) > (selfY + nodeSelf->extentMax.y) ||
+    if ((kCapBandSlack + otherY) > (selfY + nodeSelf->extentMax.y) ||
         (otherY + yPad) < (selfY + nodeSelf->extentMin.y)) {
         return 0;
     }

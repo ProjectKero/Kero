@@ -384,7 +384,9 @@ extern const f32 lbl_8029E8D0;
 extern const f32 lbl_8029E8D4;
 extern const f32 lbl_8029EB38;
 extern const f32 lbl_8029ED48;
-extern const f32 lbl_8029ED70;
+extern const f32 kCapBandSlack; /* 0.0001f: how far inside a capsule's top cap the Y band reaches */
+extern const f32 kSweepTwo; /* 2.0f: the collision code's own copy */
+extern const f32 kBottomCapNormalY; /* -1.0f: the bottom cap plane's normal, facing down */
 extern const f32 lbl_8029ED80;
 extern const f32 lbl_8029F140;
 extern const f32 lbl_802A0094;
