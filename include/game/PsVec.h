@@ -891,6 +891,30 @@ PSVEC_INLINE void PsStoreS16PairGQR6(register s16 *dst, register PsPair v, s32 f
 #endif
 }
 
+/* {*(s16 *) (base + offset), *(s16 *) (base + offset + 2)} dequantized
+ * through GQR6, which must be set to PSVEC_GQR_S16(fracBits); the indexed form
+ * adds the byte offset itself instead of taking an address. */
+PSVEC_INLINE PsPair PsLoadS16PairIndexedGQR6(register u8 *base, register s32 offset, s32 fracBits) {
+#ifdef __MWERKS__ // clang-format off
+    register PsPair v;
+
+    asm { psq_lx v, base, offset, 0, 6 }
+    return v;
+#else // clang-format on
+    return PsLoadS16PairGQR6((s16 *) (base + offset), fracBits);
+#endif
+}
+
+/* dst[0..1] = v */
+PSVEC_INLINE void PsStorePair(register f32 *dst, register PsPair v) {
+#ifdef __MWERKS__ // clang-format off
+    asm { psq_st v, 0(dst), 0, 0 }
+#else // clang-format on
+    dst[0] = v.ps0;
+    dst[1] = v.ps1;
+#endif
+}
+
 /* a * b per element */
 PSVEC_INLINE PsPair PsMul(register PsPair a, register PsPair b) {
 #ifdef __MWERKS__ // clang-format off

@@ -100,7 +100,7 @@
 #include "game/DrawParticleSpinQuads.h"
 #include "game/DrawParticleFacingQuads.h"
 #include "game/DrawParticleFlipbookQuads.h"
-#include "game/sweep_data/fn_800561B0.h"
+#include "game/DrawJitteredShapePrimitive.h"
 #include "game/sweep_data/fn_800566CC.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/fn_8005FBEC.h"

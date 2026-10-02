@@ -10,7 +10,6 @@
 #include "game/PsVec.h"
 #include "game/TickActorCode18.h"
 
-extern const f32 lbl_8029DA3C;
 extern const f32 lbl_8029DA40;
 extern const f32 lbl_8029DA48;
 extern const f32 lbl_8029DA60;

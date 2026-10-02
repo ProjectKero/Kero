@@ -1,3 +1,4 @@
+#include "game/UvJitterScratch.h"
 #include "game/ScorecardContext.h"
 #include "game/ActorCode7ExtraData.h"
 #include "game/CandidateActors.h"
@@ -119,7 +120,7 @@ u8 lbl_8029C0CC[0x4];
 f32 lbl_8029C0C8;
 u8 lbl_8029C0C4;
 void *g_picwickState;
-u8 lbl_8029C0B8[0x8];
+f32 g_uvJitterScratch[2];
 s32 lbl_8029C0B4;
 s32 lbl_8029C0B0;  /* size 0x4 */
 u8 lbl_8029C0AC[0x4];
