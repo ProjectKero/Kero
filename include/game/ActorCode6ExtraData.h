@@ -16,8 +16,9 @@ typedef struct ActorCode6Slots {
  * the code also reaches through a pointer of its own. Only the fields it sets
  * are named; offsets in the comments are from the start of the extra data. */
 typedef struct ActorCode6Body {
-    u8 unk00;               /* 0x1C: cleared */
-    u8 pad01[2];
+    u8 state;               /* 0x1C: the state TickActorCode06 switches on; cleared at the start */
+    u8 pad01;
+    u8 unk02;               /* 0x1E */
     u8 unk03;               /* 0x1F: cleared */
     u8 pad04[8];
     f32 unk0C;              /* 0x28 */
@@ -25,11 +26,23 @@ typedef struct ActorCode6Body {
     f32 unk14;              /* 0x30 */
     f32 unk18;              /* 0x34 */
     f32 unk1C;              /* 0x38 */
-    u8 pad20[0x24];
+    f32 unk20;              /* 0x3C: a countdown */
+    f32 unk24;              /* 0x40 */
+    f32 unk28;              /* 0x44 */
+    f32 unk2C;              /* 0x48 */
+    f32 unk30;              /* 0x4C */
+    f32 unk34;              /* 0x50 */
+    f32 unk38;              /* 0x54 */
+    f32 unk3C;              /* 0x58 */
+    f32 unk40;              /* 0x5C */
     f32 unk44;              /* 0x60 */
-    u8 pad48[0x14];
+    u8 pad48[4];
+    f32 unk4C;              /* 0x68 */
+    u8 pad50[4];
+    f32 unk54;              /* 0x70 */
+    f32 unk58;              /* 0x74 */
     f32 unk5C;              /* 0x78 */
-    u8 pad60[4];
+    f32 unk60;              /* 0x7C */
     struct Actor *copy;     /* 0x80: the duplicate actor made from the owner */
     struct Actor *child;    /* 0x84: its AllocChildActorWithShapeRecordBuffer child */
     u16 frames[2][7];       /* 0x88: shape indices, one row of seven per pose */

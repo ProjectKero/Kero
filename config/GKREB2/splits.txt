@@ -577,7 +577,7 @@ game/fn_80035574.c:
 	.text       start:0x80035574 end:0x80035650
 
 game/TickActorCode06.c:
-	.text       start:0x80035650 end:0x800363A8
+	.text       start:0x80035650 end:0x80036C98
 
 game/fn_80036C98.c:
 	.text       start:0x80036C98 end:0x80036DFC

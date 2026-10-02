@@ -1,0 +1,11 @@
+#ifndef GAME_FN_80036A24
+#define GAME_FN_80036A24
+
+#include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/ActorCode6ExtraData.h"
+#include "game/ActorTick.h"
+
+void TickActorCode06TryGrab(ActorTick *tick, Actor *actor, ActorCode6Body *body);
+
+#endif

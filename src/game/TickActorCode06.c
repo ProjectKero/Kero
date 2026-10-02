@@ -9,9 +9,13 @@
 #include "game/AppendActorHistoryEntry.h"
 #include "game/MTRandom.h"
 #include "game/SinCosPoly.h"
-#include "game/fn_800363A8.h"
-#include "game/fn_800367B4.h"
-#include "game/fn_80036A24.h"
+#include "game/ActorCode6ExtraData.h"
+#include "game/RenderSlotAnim.h"
+#include "game/ActorType8ExtraData.h"
+#include "game/FastSqrt.h"
+#include "game/TickActorCode06TryPull.h"
+#include "game/TickActorCode06TryGrabPlayerState6.h"
+#include "game/TickActorCode06TryGrab.h"
 #include "game/fn_80036C98.h"
 #include "game/CosPoly.h"
 #include "game/ResetWalkerForLaunch.h"
@@ -72,7 +76,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
 /**
  * @note Address: 0x80035650
  * @note Size: 0xD58
- * @note Match: 84.35% (fuzzy)
+ * @note Match: 84.46% (fuzzy)
  *
  * Per-frame update for one of `actor`'s own sub-states (a byte at
  * actor+0x74+0x1C, gated by a "paused" flag at actor+0x74+0x1D): a
@@ -85,8 +89,8 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * fn_80134C74. 3 of the proximity checks use a real 3-iteration
  * Newton-Raphson-refined inverse-sqrt (RefineSqrt3 above) to test the
  * planar distance against a radius curve. Sub-states 0/3/6/7/10/14
- * delegate to sibling not-yet-decompiled handlers (fn_80036A24/
- * fn_800367B4/fn_800363A8) in the same original translation unit.
+ * delegate to sibling not-yet-decompiled handlers (TickActorCode06TryGrab/
+ * TickActorCode06TryGrabPlayerState6/TickActorCode06TryPull) in the same original translation unit.
  *
  * ResetWalkerForLaunch/AppendActorHistoryEntry/fn_8002F588/FindNearestNodeAndStoreResult/fn_80134C74/
  * PlaySfxAtPositionB/SetActorExtraDataShortField0x28 are
@@ -197,7 +201,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
         temp_r0 = M2C_FIELD(temp_r5, u8 *, 0x1C);
         switch (temp_r0) {
         case 0:
-            fn_80036A24(temp_r30);
+            TickActorCode06TryGrab(tick, actor, (ActorCode6Body *) temp_r30);
             break;
         case 1:
             temp_r31 = (u8 *) g_levelData->player;
@@ -281,7 +285,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
             }
             break;
         case 3:
-            fn_800367B4(temp_r30);
+            TickActorCode06TryGrabPlayerState6(tick, actor, (ActorCode6Body *) temp_r30);
             break;
         case 4:
             temp_f0_3 = M2C_FIELD(tick, f32 *, 4) * M2C_FIELD(temp_r30, f32 *, 0x60);
@@ -334,11 +338,11 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r4_4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_4, s32 *, 0x10) | 0x40);
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x13);
             } else {
-                fn_80036A24(temp_r30);
+                TickActorCode06TryGrab(tick, actor, (ActorCode6Body *) temp_r30);
             }
             break;
         case 7:
-            fn_800363A8(temp_r30);
+            TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
             break;
         case 12:
             temp_r4_5 = (u8 *) g_levelData->player;
@@ -407,7 +411,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
-                fn_800363A8(temp_r30);
+                TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
             }
             break;
         case 8:
@@ -468,7 +472,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 fn_80134C74(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
             } else {
-                fn_800363A8(temp_r30);
+                TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
             }
             break;
         case 16:
@@ -531,4 +535,279 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
         M2C_FIELD(M2C_FIELD(g_levelData->player, void **, 0x74), s8 *, 0x7A) = 8;
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x800363A8
+ * @note Size: 0x40C
+ *
+ * State handler of TickActorCode06: while the level has a player and no
+ * input lock, tests whether the player is within a flat radius that depends
+ * on how far above `actor` it is, first for the grab (state 8) and then
+ * for the second test that turns `actor` towards the player (state 12).
+ */
+void TickActorCode06TryPull(ActorTick *tick, Actor *actor, ActorCode6Body *body) {
+    Actor *player = g_levelData->player;
+
+    if (player != NULL && !(g_levelData->flags & 0x820)) {
+        s32 near;
+
+        if (player == NULL) {
+            near = 0;
+        } else if (actor == NULL) {
+            near = 0;
+        } else {
+            f32 dz = player->pos.z - actor->pos.z;
+            f32 dx = player->pos.x - actor->pos.x;
+            f32 dy = player->pos.y - actor->pos.y;
+            f32 dist = FastSqrt(dx * dx + dz * dz);
+            f32 radius;
+
+            if (dy > 0.6f) {
+                radius = -0.0f;
+            } else if (dy < 0.0f) {
+                radius = -0.0f;
+            } else {
+                radius = 2.1f - ((1.5f * dy) / 0.6f);
+            }
+            if (dist < radius) {
+                near = 1;
+            } else {
+                near = 0;
+            }
+        }
+        if (near) {
+            ((u8 *) player->extraData)[0x7A] = 8;
+            body->state = 8;
+            body->unk20 = 0.5f;
+            body->unk02 = 1;
+            PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
+            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 0xA);
+            return;
+        }
+        if (player == NULL) {
+            near = 0;
+        } else if (actor == NULL) {
+            near = 0;
+        } else {
+            f32 dz = player->pos.z - actor->pos.z;
+            f32 dx = player->pos.x - actor->pos.x;
+            f32 dy = player->pos.y - actor->pos.y;
+            f32 dist = FastSqrt(dx * dx + dz * dz);
+            f32 radius;
+
+            if (dy > 5.8f) {
+                radius = -0.0f;
+            } else if (dy < 0.0f) {
+                radius = -0.0f;
+            } else if (dy < 0.9f) {
+                radius = 0.45f;
+            } else if (dy > 5.2f) {
+                radius = 0.95f - ((0.36f * (dy - 5.2f)) / 0.6f);
+            } else if (dy > 3.7f) {
+                radius = 0.95f;
+            } else {
+                radius = 0.45f + ((0.5f * (dy - 0.9f)) / 2.8f);
+            }
+            if (dist < radius) {
+                near = 1;
+            } else {
+                near = 0;
+            }
+        }
+        if (near) {
+            f32 dz = actor->pos.z - player->pos.z;
+            f32 dx = actor->pos.x - player->pos.x;
+            f32 inv = FastInvSqrt(dx * dx + dz * dz);
+            ActorType8Kind12Data *childExtra;
+
+            body->unk54 = dx * inv;
+            body->unk58 = dz * inv;
+            actor->param2 = body->frames[0][2];
+            ((u8 *) player->extraData)[0x7A] = 8;
+            body->unk02 = 1;
+            body->state = 0xC;
+            body->unk44 = 0.0f;
+            body->unk40 = 0.0f;
+            body->unk34 = player->pos.x;
+            body->unk38 = player->pos.z;
+            body->unk24 = player->rot[2].x;
+            body->unk28 = player->rot[2].z;
+            body->unk30 = body->unk28 * actor->rot[2].z + body->unk24 * actor->rot[2].x;
+            body->unk2C = body->unk24 * actor->rot[2].z - body->unk28 * actor->rot[2].x;
+            body->unk3C = player->pos.y - actor->pos.y;
+            childExtra = (ActorType8Kind12Data *) body->child->extraData;
+            childExtra->callback = NULL;
+            childExtra->callbackArg = NULL;
+            actor->flags &= ~0x40;
+            body->copy->flags |= 0x40;
+            PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
+            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 7);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800367B4
+ * @note Size: 0x270
+ *
+ * State handler of TickActorCode06 for its state 3: with no player the actor
+ * goes back to state 0 and the callbacks of its child are dropped; otherwise
+ * it tests whether the player is within reach (a flat radius of 2.3 and a
+ * height of at most 0.2 above it) and starts the grab.
+ */
+void TickActorCode06TryGrabPlayerState6(ActorTick *tick, Actor *actor, ActorCode6Body *body) {
+    Actor *player = g_levelData->player;
+    s32 near;
+
+    if (player == NULL) {
+        ActorType8Kind12Data *childExtra;
+
+        body->state = 0;
+        childExtra = (ActorType8Kind12Data *) body->child->extraData;
+        childExtra->callback = NULL;
+        childExtra->callbackArg = NULL;
+        actor->flags &= ~0x40;
+        body->copy->flags |= 0x40;
+        fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 0x12);
+        return;
+    }
+    if (player == NULL) {
+        near = 0;
+    } else if (actor == NULL) {
+        near = 0;
+    } else {
+        f32 dz = player->pos.z - actor->pos.z;
+        f32 dx = player->pos.x - actor->pos.x;
+        f32 dy = player->pos.y - actor->pos.y;
+        f32 distSq = dx * dx + dz * dz;
+        u8 *actorExtra = (u8 *) actor->extraData;
+        f32 dist;
+        s32 reached;
+
+        *(f32 *) (actorExtra + 0x7C) = 0.2f;
+        dist = FastSqrt(distSq);
+        if (*(f32 *) (actorExtra + 0x7C) < 0.0f) {
+            *(f32 *) (actorExtra + 0x7C) = 0.0f;
+        }
+        reached = 0;
+        if (dy < 0.2f && dist < 2.3f) {
+            reached = 1;
+        }
+        near = reached != 0;
+    }
+    if (near) {
+        u8 *playerExtra = (u8 *) player->extraData;
+
+        body->unk24 = player->pos.x - actor->pos.x;
+        body->unk28 = player->pos.z - actor->pos.z;
+        body->unk44 = (actor->pos.y + body->unk60) - player->pos.y;
+        if (body->unk44 < 0.0f) {
+            body->unk44 = 0.0f;
+        }
+        {
+            f32 ax = body->unk24;
+            f32 az = body->unk28;
+            f32 hx = actor->rot[2].x;
+            f32 hz = actor->rot[2].z;
+
+            body->unk30 = az * hz + ax * hx;
+            body->unk2C = ax * hz - az * hx;
+        }
+        if (playerExtra[0x7A] == 6) {
+            if (body->unk44 < 0.0f) {
+                body->unk44 = 0.0f;
+            } else if (body->unk44 > body->unk60) {
+                body->unk44 = body->unk60;
+            }
+            playerExtra[0x7A] = 8;
+            body->unk02 = 1;
+            *(u32 *) playerExtra |= 0x10000000;
+            SwitchAnimChannel(player, 0);
+            body->unk4C = 1.5f;
+            body->state = 1;
+            body->unk20 = 0.5f;
+            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 1);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80036A24
+ * @note Size: 0x274
+ *
+ * State handler of TickActorCode06 for its state 0: the same reach test as
+ * TickActorCode06TryGrabPlayerState6, but a player in reach is grabbed at once (state 4 when the
+ * byte at +0x44 of its extra data is clear, else state 1).
+ */
+void TickActorCode06TryGrab(ActorTick *tick, Actor *actor, ActorCode6Body *body) {
+    Actor *player = g_levelData->player;
+    s32 near;
+
+    if (player != NULL && !(g_levelData->flags & 0x820)) {
+        if (player == NULL) {
+            near = 0;
+        } else if (actor == NULL) {
+            near = 0;
+        } else {
+            f32 dz = player->pos.z - actor->pos.z;
+            f32 dx = player->pos.x - actor->pos.x;
+            f32 dy = player->pos.y - actor->pos.y;
+            f32 distSq = dx * dx + dz * dz;
+            u8 *actorExtra = (u8 *) actor->extraData;
+            f32 dist;
+            s32 reached;
+
+            *(f32 *) (actorExtra + 0x7C) = 0.2f;
+            dist = FastSqrt(distSq);
+            if (*(f32 *) (actorExtra + 0x7C) < 0.0f) {
+                *(f32 *) (actorExtra + 0x7C) = 0.0f;
+            }
+            reached = 0;
+            if (dy < 0.2f && dist < 2.3f) {
+                reached = 1;
+            }
+            near = reached != 0;
+        }
+        if (near) {
+            u8 *playerExtra = (u8 *) player->extraData;
+
+            body->unk24 = player->pos.x - actor->pos.x;
+            body->unk28 = player->pos.z - actor->pos.z;
+            body->unk44 = (actor->pos.y + body->unk60) - player->pos.y;
+            if (body->unk44 < 0.0f) {
+                body->unk44 = 0.0f;
+            }
+            {
+                f32 ax = body->unk24;
+                f32 az = body->unk28;
+                f32 hx = actor->rot[2].x;
+                f32 hz = actor->rot[2].z;
+
+                body->unk30 = az * hz + ax * hx;
+                body->unk2C = ax * hz - az * hx;
+            }
+            if (playerExtra[0x44] == 0) {
+                playerExtra[0x7A] = 8;
+                body->state = 4;
+                body->unk02 = 1;
+                PlaySfxAtPositionB(0xCE, &actor->pos, 20.0f);
+                fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 4);
+                return;
+            }
+            if (body->unk44 < 0.0f) {
+                body->unk44 = 0.0f;
+            } else if (body->unk44 > body->unk60) {
+                body->unk44 = body->unk60;
+            }
+            playerExtra[0x7A] = 8;
+            body->unk02 = 1;
+            *(u32 *) playerExtra |= 0x10000000;
+            SwitchAnimChannel(player, 0);
+            body->unk4C = 1.5f;
+            body->state = 1;
+            body->unk20 = 0.5f;
+            fn_80134C74(g_scene->eventRecords, body->param, actor, (void *) 1);
+        }
+    }
 }

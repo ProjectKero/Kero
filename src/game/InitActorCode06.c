@@ -53,7 +53,7 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
         }
     }
     body->texture = GetSceneTextureId(g_actorTable[slots->texture - 1]->param2);
-    body->unk00 = 0;
+    body->state = 0;
     body->param = param;
     owner->unk1B_lo = 2;
     owner->param2 = body->frames[0][0];
