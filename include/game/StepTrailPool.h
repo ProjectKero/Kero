@@ -23,7 +23,7 @@ typedef struct TrailPoolParams {
     s32 unk38;       /* 0x38: narrowed to a s16 */
 } TrailPoolParams;
 
-/* Modes: 0 fn_8003D7C4, 2 BuildRibbonPool, 4 fn_8003B7EC, 3 builds the trail pool
+/* Modes: 0 BuildNoisePool, 2 BuildRibbonPool, 4 fn_8003B7EC, 3 builds the trail pool
  * table[index] of `owner` from `params` (a TrailPoolParams); others do nothing. */
 void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params);
 
