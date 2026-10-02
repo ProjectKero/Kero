@@ -1,26 +1,574 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/SharedConstants.h"
-#include "game/ActorCode1FExtraData.h"
 #include "game/ActorCode22ExtraData.h"
+#include "game/GameState.h"
+#include "game/NormalizeVec3Into.h"
+#include "game/PsVec.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/Scene.h"
+#include "game/SetActorStateAndForward.h"
+#include "game/SharedConstants.h"
+#include "game/StartActorEvent.h"
+#include "game/Vec3NormalizeH.h"
+#include "game/UnitAxes.h"
+#include <dolphin/mtx.h>
+#include "game/ActorTick.h"
 #include "game/AlignedMtx44.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/EvaluateEasingCurve.h"
+#include "game/Mtx44Identity.h"
+#include "game/MtxRowConcat.h"
+#include "game/MathConstants.h"
+#include "game/OrbitRing.h"
+#include "game/HitActorCode24.h"
+#include "game/TickActorCode22.h"
+#include "game/StepOrbitRingSpinDown.h"
+#include "game/StepOrbitRingSpin.h"
+#include "game/StepOrbitRingTurn.h"
+#include "game/PlainMtx44.h"
+#include "game/RestoreActorScaleAndFlags.h"
+#include "game/RotateVectors.h"
+#include "game/StartHitReaction.h"
+#include "game/TransformPoint.h"
+#include "game/fn_80062350.h"
+#include "game/ActorStateContext.h"
+#include "game/ResetWalkerForLaunch.h"
+#include "game/InvokeMarkerCallbackA.h"
+#include "game/ActorCode1FExtraData.h"
 #include "game/AllocActorWithBytes.h"
 #include "game/AppendTextureKeyframe.h"
-#include "game/BuildRotationMatrices.h"
 #include "game/ClearActorExtraDataFlag0x2At0x22.h"
 #include "game/InitActorExtraDataForCode1F.h"
-#include "game/MtxRowConcat.h"
-#include "game/Mtx44Identity.h"
 #include "game/RenderSlotFlags.h"
-#include "game/RotateVectors.h"
 #include "game/SpawnSfxEmitterActor.h"
-#include "game/TransformPoint.h"
-#include "game/UnitAxes.h"
 #include "game/sweep/fn_80032C34.h"
-#include "game/OrbitRing.h"
 
-extern f32 lbl_8016BC20[5]; /* real .data object, size 0x14 */
+/* How far apart a and b are on the ground, squared. */
+static inline f32 GroundDistanceSquared(Vec *a, Vec *b) {
+    f32 dx = a->x - b->x;
+    f32 dz = a->z - b->z;
+
+    return dz * dz + dx * dx;
+}
+
+/**
+ * @note Address: 0x800676A8
+ * @note Size: 0x3EC
+ *
+ * Hit handler of the actors that make up an orbit ring (code 0x24, see
+ * ActorCode22ExtraData.h): `target` is the hub, a ring member or the top
+ * actor and `mover` whatever touched it. Does nothing while `mover` is in
+ * the state flagged 0x80, the level is in a state that stops input (0x820)
+ * or the ring is neither idle (0) nor turning up (2), and only a mover in
+ * the frog states 6, 14 or 9-21 counts. It has to be above the hub's
+ * height and within the ring's reach of the centre and of the hub or of
+ * one of the ring members; otherwise the ring's idle timer and the top
+ * actor's 0x100 flag are cleared and 0 is returned. When it does touch, the
+ * ring goes to state 2 holding `mover` (centre event 1), `mover` is put
+ * just above the hub, turned to face along the ground towards it and
+ * handed to SetActorStateAndForward, and the centre's event 7 runs (and
+ * flag 4 is set) unless it is already close to a ring member, when event 6
+ * runs instead. Returns 1.
+ *
+ * NonMatching: retail keeps the centre point on the stack and unrolls the ring
+ * member loop three at a time with a count register.
+ */
+s32 HitActorCode24(Actor *target, Actor *mover, void *moverPos) {
+    RenderSlotExtraData *moverExtra = mover->extraData;
+    ActorCode22ExtraData *ring = ((ActorCode24ExtraData *) target->extraData)->ring;
+    s32 closeToRing;
+    s32 hit;
+    Actor *center;
+    Vec point;
+    s32 i;
+
+    if (moverExtra->flags & 0x80) {
+        return 0;
+    }
+    if (g_levelData->flags & 0x820) {
+        return 0;
+    }
+    if (ring->unkDA == 0 || ring->unkDA == 2) {
+        u8 pose = moverExtra->pose;
+        s32 eligible = 1;
+
+        closeToRing = 0;
+        if (pose != 0xE && pose != 6) {
+            if (mover != NULL) {
+                eligible = 0;
+                if ((s32) pose >= 9 && (s32) pose <= 0x15) {
+                    eligible = 1;
+                }
+            } else {
+                eligible = 0;
+            }
+        }
+        if (eligible) {
+            center = ring->center;
+            point.x = center->pos.x;
+            point.y = lbl_8029DDFC + center->pos.y;
+            point.z = center->pos.z;
+            if (mover->pos.y <= point.y) {
+                hit = 0;
+            } else if (GroundDistanceSquared(&point, &mover->pos) < lbl_8029DE00) {
+                if (GroundDistanceSquared(&ring->hub->pos, &mover->pos) < lbl_8029DE04) {
+                    hit = 1;
+                } else {
+                    hit = 0;
+                    for (i = 0; i < 6; i++) {
+                        if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < lbl_8029DE08) {
+                            hit = 1;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                hit = 0;
+            }
+            if (!hit) {
+                ring->delay = lbl_8029DE0C;
+                *(u32 *) ((u8 *) moverExtra + 4) = 0;
+                ring->top->flags &= ~0x100;
+                return 0;
+            }
+            if (center->flags & 0x800000) {
+                StartActorEvent((s32) g_scene->eventRecords, center->eventIndex, center, 1);
+            }
+            ring->flags |= 1;
+            ring->unkDA = 2;
+            mover->pos.y = lbl_8029DE10 + ring->hub->pos.y;
+            mover->rot[2].z = lbl_8029DE0C;
+            NormalizeVec3Into(&mover->rot[2], ring->hub);
+            mover->rot[1] = g_unitAxes[1];
+            CrossVec(&mover->rot[1], &mover->rot[2], &mover->rot[0]);
+            NormalizeVec3(&mover->rot[0]);
+            SetActorStateAndForward(mover, 0, 1);
+            ring->held = mover;
+            for (i = 0; i < 6 && closeToRing == 0; i++) {
+                if (GroundDistanceSquared(&ring->ring[i]->pos, &mover->pos) < lbl_8029DE08) {
+                    closeToRing = 1;
+                }
+            }
+            if (closeToRing == 0) {
+                ring->flags |= 4;
+                if (ring->center->flags & 0x800000) {
+                    StartActorEvent((s32) g_scene->eventRecords, ring->center->eventIndex, ring->center, 7);
+                }
+            } else {
+                if (ring->center->flags & 0x800000) {
+                    StartActorEvent((s32) g_scene->eventRecords, ring->center->eventIndex, ring->center, 6);
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* The orbit ring's tuning: [0] the angle it turns at, per second, [1] the
+ * spin angle StepOrbitRingSpin reaches, [4] how long StepOrbitRingTurn
+ * runs; the rest are not read. */
+f32 lbl_8016BC20[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3.5f};
+
+/**
+ * @note Address: 0x80067A94
+ * @note Size: 0x524
+ *
+ * Tick callback of a code 0x22 actor, the orbit ring (see OrbitRing.h). First
+ * it hits the six sparks against the level player when the player is above
+ * the hub and not in the state flagged 0x80: a spark within its own radius of
+ * the player runs fn_80062350. Then it runs the ring's state (`unkDA`):
+ * 0 idles, turning the ring and, after lbl_8029DE18 seconds, letting the top
+ * actor be touched; 2, 3 and 5 are the StepOrbitRing states for turning up,
+ * spinning and slowing; 4 waits; 6 ends the catch and puts the actor away;
+ * 7 turns the ring while the level player is there; 8 turns it up while
+ * carrying the held actor and runs events 5 at the end; 1 resets the ring.
+ *
+ * NonMatching: retail loads the top actor through the unadvanced extra data
+ * pointer, and passes the player and its position to fn_80062350, which reads
+ * only the spark.
+ */
+void TickActorCode22(ActorTick *tick, Actor *actor) {
+    ActorCode22ExtraData *extra = actor->extraData;
+    Actor *player = g_levelData->player;
+    f32 reach = extra->spark[0]->vecB.x * extra->spark[0]->scale.x;
+    f32 reachSquared = reach * reach;
+    ActorCode22ExtraData *walk = extra;
+    s32 i;
+
+    if (player != NULL && lbl_8029DDF8 + extra->top->pos.y < player->pos.y) {
+        if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
+            for (i = 0; i < 6; i++) {
+                if (SquareDistVec(&walk->spark[0]->pos, &player->pos) < reachSquared) {
+                    fn_80062350(walk->spark[0]);
+                }
+                walk = (ActorCode22ExtraData *) ((u8 *) walk + 4);
+            }
+        }
+    }
+    switch (extra->unkDA) {
+    case 0:
+        extra->angle = lbl_8016BC20[0] * tick->dt + extra->angle;
+        if (extra->angle > lbl_8029DE14) {
+            extra->angle = extra->baseAngle = extra->angle - lbl_8029DE14;
+        }
+        if (!(extra->top->flags & 0x100)) {
+            extra->delay = extra->delay + tick->dt;
+            if (extra->delay >= lbl_8029DE18) {
+                extra->top->flags |= 0x100;
+            }
+        }
+        TurnOrbitRing(extra, extra->angle);
+        break;
+    case 2:
+        StepOrbitRingTurn(tick, actor, extra);
+        break;
+    case 3:
+        StepOrbitRingSpin(tick, actor, extra);
+        break;
+    case 4:
+        extra->timer = extra->timer + tick->dt;
+        if (extra->timer >= lbl_8029DE1C) {
+            extra->timer = lbl_8029DE0C;
+            extra->unkDA = 5;
+        }
+        break;
+    case 5:
+        StepOrbitRingSpinDown(tick, actor, extra);
+        break;
+    case 6:
+        extra->timer = extra->timer + tick->dt;
+        if (extra->flags & 4) {
+            if (extra->spare != NULL) {
+                StartHitReaction(extra->spare, extra->held);
+            }
+            extra->flags &= ~4;
+        }
+        if (*(u32 *) ((u8 *) extra->spare->extraData + 0x1C) == 0) {
+            if (extra->center->flags & 0x800000) {
+                StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 3);
+            }
+            if (extra->center->flags & 0x800000) {
+                StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
+            }
+            if (extra->spare != NULL) {
+                RestoreActorScaleAndFlags(extra->spare);
+            }
+            extra->held = NULL;
+            extra->unkDA = 1;
+        }
+        break;
+    case 8:
+        extra->timer = extra->timer + tick->dt;
+        if (extra->timer >= lbl_8029DE1C) {
+            if (extra->center->flags & 0x800000) {
+                StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
+            }
+            extra->unkDA = 1;
+        } else {
+            Actor *held;
+
+            extra->angle = tick->dt * (lbl_8016BC20[0] * EvaluateEasingCurve(3, extra->timer, lbl_8029DE1C)) + extra->angle;
+            TurnOrbitRing(extra, extra->angle);
+            held = extra->held;
+            if (held != NULL) {
+                PlainMtx44 base;
+                PlainMtx44 turn;
+                PlainMtx44 shift;
+                PlainMtx44 orbit;
+
+                Mtx44Identity(shift.m);
+                base = shift;
+                shift.m[3][0] = -extra->center->pos.x;
+                shift.m[3][1] = -extra->center->pos.y;
+                shift.m[3][2] = -extra->center->pos.z;
+                RotYToMtx44(turn.m, extra->angle - extra->baseAngle);
+                base.m[3][0] = extra->center->pos.x;
+                base.m[3][1] = extra->center->pos.y;
+                base.m[3][2] = extra->center->pos.z;
+                ConcatMtx44(orbit.m, shift.m, turn.m);
+                ConcatMtx44(orbit.m, orbit.m, base.m);
+                TransformPoint(&held->pos, &held->pos, orbit.m);
+                RotateVectors(orbit.m, &held->rot[0], &held->rot[0], 3);
+                held->flags |= ACTOR_FLAG_ROTATED;
+            }
+        }
+        break;
+    case 7:
+        if (g_levelData->player == NULL) {
+            extra->unkDA = 1;
+        } else {
+            extra->angle = lbl_8016BC20[0] * tick->dt + extra->angle;
+            if (extra->angle > lbl_8029DE14) {
+                extra->angle = extra->baseAngle = extra->angle - lbl_8029DE14;
+            }
+            TurnOrbitRing(extra, extra->angle);
+        }
+        break;
+    case 1:
+        extra->timer = lbl_8029DE0C;
+        extra->unkDA = 0;
+        extra->unk30 = lbl_8029DE0C;
+        extra->flags = 0;
+        *(s16 *) ((u8 *) extra->shadow->extraData + 0x36) = 0;
+        extra->top->flags |= 4;
+        break;
+    }
+    extra->baseAngle = extra->angle;
+}
+
+
+/**
+ * @note Address: 0x80067FB8
+ * @note Size: 0x334
+ *
+ * StepOrbitRingSpin's counterpart in which the spin slows to a stop: the
+ * angle falls from lbl_8016BC20[1] to 0 over lbl_8029DE20 seconds (then the
+ * state ends and the ring goes to state 8). Once it is down to lbl_8029DE24
+ * the held actor is let go: its drop point is set to where it is
+ * relative to the centre (flat), normalised, and ResetWalkerForLaunch
+ * launches it. Then the ring and the held actor are turned as in
+ * StepOrbitRingSpin. Returns 1 when the state is over.
+ *
+ * NonMatching first cut.
+ */
+s32 StepOrbitRingSpinDown(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra) {
+    AlignedMtx44 orbit;
+    AlignedMtx44 shift;
+    AlignedMtx44 base;
+    AlignedMtx44 turn;
+    Actor *held = extra->held;
+    f32 ratio;
+    f32 angle;
+    s32 i;
+
+    extra->timer = extra->timer + tick->dt;
+    if (extra->timer >= lbl_8029DE20) {
+        extra->timer = lbl_8029DE0C;
+        extra->unkDA = 8;
+        return 1;
+    }
+    {
+        f32 left = lbl_8029DE1C - extra->timer / lbl_8029DE20;
+
+        ratio = (left < lbl_8029DE0C) ? lbl_8029DE0C : left;
+    }
+    angle = lbl_8016BC20[1] * ratio;
+    if (extra->held != NULL) {
+        if (ratio <= lbl_8029DE24) {
+            Vec *drop = &((CarriedExtraData0x110 *) held->extraData)->part->dropPoint;
+
+            SubVecXZ(drop, &held->pos, &extra->center->pos);
+            NormalizeVec3(drop);
+            ResetWalkerForLaunch(held, 0, lbl_8029DE28, lbl_8029DE2C);
+            extra->held = NULL;
+        }
+    }
+    Mtx44Identity(shift.m);
+    base = shift;
+    shift.m[3][0] = -extra->center->pos.x;
+    shift.m[3][1] = -(lbl_8029DDFC + extra->center->pos.y);
+    shift.m[3][2] = -extra->center->pos.z;
+    AxisAngleToMtx44(turn.m, &extra->axis, angle);
+    base.m[3][0] = extra->center->pos.x;
+    base.m[3][1] = lbl_8029DDFC + extra->center->pos.y;
+    base.m[3][2] = extra->center->pos.z;
+    ConcatMtx44(orbit.m, shift.m, turn.m);
+    ConcatMtx44(orbit.m, orbit.m, base.m);
+    TurnOrbitRing(extra, extra->angle);
+    RotateVectors(turn.m, &extra->hub->rot[0], extra->hubBasis, 3);
+    for (i = 0; i < 6; i++) {
+        TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
+        RotateVectors(turn.m, &extra->ring[i]->rot[0], &extra->ring[i]->rot[0], 3);
+        if (!(extra->spark[i]->flags & 0x20000000)) {
+            TransformPoint(&extra->spark[i]->pos, &extra->spark[i]->pos, orbit.m);
+        }
+    }
+    RotateVectors(orbit.m, &extra->spare->rot[0], &extra->spare->rot[0], 3);
+    if (held != NULL) {
+        f32 x = extra->center->pos.x;
+        f32 y = lbl_8029DDFC + extra->center->pos.y;
+        f32 z = extra->center->pos.z;
+
+        shift.m[3][0] = -x;
+        shift.m[3][1] = -y;
+        shift.m[3][2] = -z;
+        base.m[3][0] = x;
+        base.m[3][1] = y;
+        base.m[3][2] = z;
+        ConcatMtx44(orbit.m, shift.m, turn.m);
+        ConcatMtx44(orbit.m, orbit.m, base.m);
+        RotateVectors(orbit.m, &held->rot[0], extra->heldBasis, 3);
+        TransformPoint(&held->pos, &extra->heldPos, orbit.m);
+    }
+    return 0;
+}
+
+
+/**
+ * @note Address: 0x800682EC
+ * @note Size: 0x2C0
+ *
+ * A state of the orbit ring in which it spins about `axis` while the held
+ * actor is carried round with it: the angle grows with the state's timer
+ * (up to lbl_8016BC20[1] at lbl_8029DE20 seconds, where the state ends and
+ * the ring goes to state 4). The ring, the hub, the sparks and the spare are
+ * moved by the matrix of that turn about the centre (lifted by lbl_8029DDFC),
+ * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
+ *
+ * NonMatching: retail reads lbl_8016BC20[1] before the matrix setup, this build after it.
+ */
+s32 StepOrbitRingSpin(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra) {
+    AlignedMtx44 orbit;
+    AlignedMtx44 shift;
+    AlignedMtx44 base;
+    AlignedMtx44 turn;
+    Actor *held = extra->held;
+    f32 ratio;
+    f32 angle;
+    s32 i;
+
+    extra->timer = extra->timer + tick->dt;
+    if (extra->timer >= lbl_8029DE20) {
+        extra->timer = lbl_8029DE0C;
+        extra->unkDA = 4;
+        return 1;
+    }
+    ratio = extra->timer / lbl_8029DE20;
+    angle = lbl_8016BC20[1] * ((ratio > lbl_8029DE1C) ? lbl_8029DE1C : ratio);
+    Mtx44Identity(shift.m);
+    base = shift;
+    shift.m[3][0] = -extra->center->pos.x;
+    shift.m[3][1] = -(lbl_8029DDFC + extra->center->pos.y);
+    shift.m[3][2] = -extra->center->pos.z;
+    AxisAngleToMtx44(turn.m, &extra->axis, angle);
+    base.m[3][0] = extra->center->pos.x;
+    base.m[3][1] = lbl_8029DDFC + extra->center->pos.y;
+    base.m[3][2] = extra->center->pos.z;
+    ConcatMtx44(orbit.m, shift.m, turn.m);
+    ConcatMtx44(orbit.m, orbit.m, base.m);
+    TurnOrbitRing(extra, extra->angle);
+    RotateVectors(turn.m, &extra->hub->rot[0], extra->hubBasis, 3);
+    for (i = 0; i < 6; i++) {
+        TransformPoint(&extra->ring[i]->pos, &extra->ring[i]->pos, orbit.m);
+        RotateVectors(turn.m, &extra->ring[i]->rot[0], &extra->ring[i]->rot[0], 3);
+        if (!(extra->spark[i]->flags & 0x20000000)) {
+            TransformPoint(&extra->spark[i]->pos, &extra->spark[i]->pos, orbit.m);
+        }
+    }
+    RotateVectors(orbit.m, &extra->spare->rot[0], &extra->spare->rot[0], 3);
+    if (held != NULL) {
+        f32 x = extra->center->pos.x;
+        f32 y = lbl_8029DDFC + extra->center->pos.y;
+        f32 z = extra->center->pos.z;
+
+        shift.m[3][0] = -x;
+        shift.m[3][1] = -y;
+        shift.m[3][2] = -z;
+        base.m[3][0] = x;
+        base.m[3][1] = y;
+        base.m[3][2] = z;
+        ConcatMtx44(orbit.m, shift.m, turn.m);
+        ConcatMtx44(orbit.m, orbit.m, base.m);
+        RotateVectors(orbit.m, &held->rot[0], extra->heldBasis, 3);
+        TransformPoint(&held->pos, &extra->heldPos, orbit.m);
+    }
+    return 0;
+}
+
+
+/**
+ * @note Address: 0x800685AC
+ * @note Size: 0x474
+ *
+ * A state of the orbit ring while it turns up to speed: the ring angle
+ * advances by dt * lbl_8016BC20[0] * (1 - the easing curve of the timer) and
+ * the held actor is carried round the centre with it. Once the timer reaches
+ * lbl_8016BC20[4], if the ring holds an actor it keeps the pose of that
+ * actor and of the hub, works out the spin axis (perpendicular to the way
+ * from the centre to the level player and to the vertical, reversed), takes
+ * the level player's pose in the held actor's place and ends the state
+ * (to state 6 if flag 4 is set, otherwise to state 3 after running the
+ * centre's event 2 and a sound). With nothing held it ends in state 1
+ * instead once the level player has dropped below the hub.
+ *
+ * NonMatching: the cross product of the spin axis is scheduled differently.
+ */
+s32 StepOrbitRingTurn(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra) {
+    PlainMtx44 base;
+    PlainMtx44 turn;
+    PlainMtx44 shift;
+    PlainMtx44 orbit;
+    Actor *player = g_levelData->player;
+    Actor *held;
+    f32 ease;
+
+    extra->timer = extra->timer + tick->dt;
+    if (extra->timer >= lbl_8016BC20[4]) {
+        held = extra->held;
+        if (held != NULL) {
+            Vec dir;
+
+            extra->heldBasis[0] = held->rot[0];
+            extra->heldBasis[1] = extra->held->rot[1];
+            extra->heldBasis[2] = extra->held->rot[2];
+            extra->heldPos = extra->held->pos;
+            extra->hubBasis[0] = extra->hub->rot[0];
+            extra->hubBasis[1] = extra->hub->rot[1];
+            extra->hubBasis[2] = extra->hub->rot[2];
+            extra->timer = lbl_8029DE0C;
+            if (extra->flags & 4) {
+                extra->timer = lbl_8029DE0C;
+                extra->unkDA = 6;
+            } else {
+                if (extra->center->flags & 0x800000) {
+                    StartActorEvent((s32) g_scene->eventRecords, extra->center->eventIndex, extra->center, 2);
+                }
+                extra->unkDA = 3;
+                *(s16 *) ((u8 *) extra->shadow->extraData + 0x36) = 0;
+                PlaySfxAtPositionB(0x113, &extra->hub->pos, lbl_8029DE30);
+            }
+            SubVecXZ(&dir, &player->pos, &extra->center->pos);
+            NormalizeVec3(&dir);
+            CrossVec(&dir, &g_unitAxes[1], &extra->axis);
+            NormalizeVec3(&extra->axis);
+            extra->axis.x = -extra->axis.x;
+            extra->axis.y = -extra->axis.y;
+            extra->axis.z = -extra->axis.z;
+            extra->heldPos = player->pos;
+            extra->heldBasis[0] = player->rot[0];
+            extra->heldBasis[1] = player->rot[1];
+            extra->heldBasis[2] = player->rot[2];
+            return 1;
+        }
+        if (g_levelData->player->pos.y < (lbl_8029DDFC + extra->hub->pos.y) - lbl_8029DE34) {
+            extra->unkDA = 1;
+            return 1;
+        }
+    }
+    ease = lbl_8029DE1C - EvaluateEasingCurve(3, extra->timer, lbl_8016BC20[4]);
+    extra->angle = tick->dt * (lbl_8016BC20[0] * ease) + extra->angle;
+    TurnOrbitRing(extra, extra->angle);
+    held = extra->held;
+    if (held != NULL) {
+        Mtx44Identity(shift.m);
+        base = shift;
+        shift.m[3][0] = -extra->center->pos.x;
+        shift.m[3][1] = -extra->center->pos.y;
+        shift.m[3][2] = -extra->center->pos.z;
+        RotYToMtx44(turn.m, extra->angle - extra->baseAngle);
+        base.m[3][0] = extra->center->pos.x;
+        base.m[3][1] = extra->center->pos.y;
+        base.m[3][2] = extra->center->pos.z;
+        ConcatMtx44(orbit.m, shift.m, turn.m);
+        ConcatMtx44(orbit.m, orbit.m, base.m);
+        TransformPoint(&held->pos, &held->pos, orbit.m);
+        RotateVectors(orbit.m, &held->rot[0], &held->rot[0], 3);
+        held->flags |= ACTOR_FLAG_ROTATED;
+    }
+    return 0;
+}
+
 
 /**
  * @note Address: 0x80068A20

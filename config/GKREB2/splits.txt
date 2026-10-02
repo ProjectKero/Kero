@@ -1063,27 +1063,12 @@ game/fn_80067514.c:
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
-game/HitActorCode24.c:
-	.text       start:0x800676A8 end:0x80067A94
-
-game/TickActorCode22.c:
-	.text       start:0x80067A94 end:0x80067FB8
+game/OrbitRing.c:
+	.text       start:0x800676A8 end:0x80069084
 	.data       start:0x8016BC20 end:0x8016BC58
 
 game/sweep_data/sweep_data_8016BC58.c:
 	.data       start:0x8016BC58 end:0x8016C608
-
-game/StepOrbitRingSpinDown.c:
-	.text       start:0x80067FB8 end:0x800682EC
-
-game/StepOrbitRingSpin.c:
-	.text       start:0x800682EC end:0x800685AC
-
-game/StepOrbitRingTurn.c:
-	.text       start:0x800685AC end:0x80068A20
-
-game/OrbitRing.c:
-	.text       start:0x80068A20 end:0x80069084
 
 game/GlowRings.c:
 	.text       start:0x80069084 end:0x800698DC
