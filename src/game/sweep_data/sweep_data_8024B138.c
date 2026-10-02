@@ -130,7 +130,7 @@
 #include "game/fn_800AA65C.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/sweep_data/fn_800AB21C.h"
-#include "game/fn_800AB738.h"
+#include "game/DrawParticleChannelQuads.h"
 #include "game/CardWorkerThread.h"
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"
@@ -2490,7 +2490,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
 /* Per-item-kind draw handlers for particle node items (DrawParticleNode,
  * DrawDepthSortedDraws, DrawPlayerParticleItems). */
 ParticleItemDrawFn lbl_8024FC50[20] = {
-    fn_800AB738,
+    DrawParticleChannelQuads,
     DrawParticleLines,
     fn_800AB21C,
     NULL,

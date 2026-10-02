@@ -30,8 +30,8 @@ typedef struct TaskParticle {
  * "x / xSpread" pair is a value and how far a random draw may move it. */
 typedef struct ParticleTask {
     Actor *bounds;  /* 0x00: its extents grow to hold every live particle; its position is the emitter's */
-    s32 unk04;              /* 0x04: set to -1 by AllocTask */
-    u8 pad08[2];
+    u32 texture;            /* 0x04: -1 until ResolveTaskManagerTexture finds the task's texture */
+    u16 textureName;        /* 0x08 */
     u16 vertexArray;        /* 0x0A: which texture-coordinate row the quad draws use */
     u8 pad0C[2];
     s16 count;              /* 0x0E */

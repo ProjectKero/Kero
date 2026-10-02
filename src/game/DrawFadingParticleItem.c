@@ -10,7 +10,7 @@
 #include "game/SetChannelMtx.h"
 #include "game/SharedConstants.h"
 #include "game/DrawRingStrip.h"
-#include "game/fn_800AB738.h"
+#include "game/DrawParticleChannelQuads.h"
 #include "game/sweep_data/DrawFadingParticleItem.h"
 
 extern u8 lbl_8016A5F8[0x130]; /* five packed curves of 3, 4, 2, 4 and 2 keys, 0x14 bytes per key */
@@ -28,7 +28,7 @@ extern const f32 lbl_8029D8C4;
  * share of the fade, puts an identity matrix at the item's position,
  * switches to the textured blend state and draws two glow layers
  * (DrawRingStrip) whose sizes and tints follow the packed curves in
- * lbl_8016A5F8. Items with a count in +0x38 go on to fn_800AB738. When it
+ * lbl_8016A5F8. Items with a count in +0x38 go on to DrawParticleChannelQuads. When it
  * changed the render state it puts fog, depth writes, blending and lighting
  * back. Real item struct names are unconfirmed - kept as raw offsets.
  *
@@ -72,7 +72,7 @@ void DrawFadingParticleItem(SceneView *view, Actor *node, void *item) {
         DrawRingStrip(0x20, -0x100, lbl_8029D860 * sizeA, kPointTwo, lbl_8029D860 * sizeB, widthLo);
     }
     if (*(s32 *) (itemBytes + 0x38) > 0) {
-        fn_800AB738(view, node, item);
+        DrawParticleChannelQuads(view, node, item);
         return;
     }
     if (drawn) {

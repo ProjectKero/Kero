@@ -182,7 +182,7 @@
 #include "game/fn_800AA65C.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/sweep_data/fn_800AB21C.h"
-#include "game/fn_800AB738.h"
+#include "game/DrawParticleChannelQuads.h"
 #include "game/CardWorkerThread.h"
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"

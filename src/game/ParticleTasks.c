@@ -71,7 +71,7 @@ void *AllocTask(s32 count, void *initVec, s32 (*tick)(void *, f32), s32 userData
                     memset(task, 0, size);
                     task->tick = tick;
                     task->hook = (void *) userData;
-                    task->unk04 = -1;
+                    task->texture = -1;
 
                     if (initVec != NULL) {
                         task->pos = *(Vec *) initVec;

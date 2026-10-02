@@ -1952,6 +1952,9 @@ game/DrawShapePrimitiveIndexed.c:
 game/Nop_800AB218.c:
 	.text       start:0x800AB218 end:0x800AB21C
 
+game/DrawParticleChannelQuads.c:
+	.text       start:0x800AB738 end:0x800ABC10
+
 game/SetActorTexturedBlendState.c:
 	.text       start:0x800ABC10 end:0x800ABDD4
 
