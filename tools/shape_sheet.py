@@ -153,6 +153,8 @@ def project(pts, axes):
 def render_view(prims, textures, cache, axes, size, flip_y=True):
     """Renders the shape's triangles with their textures; returns an RGBA image."""
     canvas = np.full((size, size, 4), 255, dtype=np.uint8)
+    zbuf = np.full((size, size), -1e30)
+    depth_axis = 3 - axes[0] - axes[1]  # the camera looks along it from its positive side
     allp = [p for pr in prims for p in pr.pos]
     if not allp:
         return Image.fromarray(canvas)
@@ -202,10 +204,12 @@ def render_view(prims, textures, cache, axes, size, flip_y=True):
             else:
                 color = np.zeros(inside.shape + (4,), dtype=np.uint8)
                 color[...] = (180, 180, 180, 255)
-            alpha = color[..., 3:4].astype(float) / 255.0
+            depth = l0 * pa[depth_axis] + l1 * pb[depth_axis] + l2 * pc[depth_axis]
             region = canvas[miny_i:maxy_i + 1, minx_i:maxx_i + 1]
-            blended = (color[..., :3] * alpha + region[..., :3] * (1 - alpha)).astype(np.uint8)
-            region[..., :3] = np.where(inside[..., None], blended, region[..., :3])
+            zregion = zbuf[miny_i:maxy_i + 1, minx_i:maxx_i + 1]
+            draw = inside & (color[..., 3] >= 128) & (depth > zregion)
+            region[draw] = color[draw]
+            zregion[draw] = depth[draw]
     return Image.fromarray(canvas)
 
 
@@ -283,4 +287,5 @@ def main():
         print('wrote', dest, '(%d shapes)' % len(group))
 
 
-main()
+if __name__ == "__main__":
+    main()
