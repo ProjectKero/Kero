@@ -2,7 +2,8 @@
 #define _GAME_FN_8008CAB0
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-s32 InitActorCode40(s32 arg);
+Actor *InitActorCode40(Actor *node);
 
 #endif

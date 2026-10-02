@@ -461,8 +461,8 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
                 3.0f * lbl_80263AF0.scale, 0);
     *(Actor **) (extraData + 0x94) = c;
 
-    fn_80032C58(*(void **) (extraData + 0x90), 1);
-    fn_80032C58(*(void **) (extraData + 0x94), 1);
+    fn_80032C58(*(Actor **) (extraData + 0x90), 1);
+    fn_80032C58(*(Actor **) (extraData + 0x94), 1);
 
     return b;
 }

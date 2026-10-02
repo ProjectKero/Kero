@@ -1314,6 +1314,7 @@ config.libs = [
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),
             Object(NonMatching, "game/TickActorCode0C.c"),  # fn_8004ADBC: first-time decompile. Real 18-state sub-state dispatcher (jumptable_80168840, game/sweep_data/sweep_data_80167448.c) - 3 states (3/4/9) use a hand-transcribed 3-iteration paired-single rsqrt idiom m2c can't decode. NonMatching first pass, not chased to byte parity given size - see file's own comment for the full behavior writeup and known residuals (fn_800CB8D8's real signature/arity is unconfirmed, still an auto blob itself).
             Object(NonMatching, "game/TrailDecalPrimitiveHook.c"),
+            Object(NonMatching, "game/InitChampionBallMarker.c"),
             Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),
             Object(NonMatching, "game/DrawSpriteNode.c"),
             Object(Matching, "game/fn_8004D4B8.c"),

@@ -4817,7 +4817,7 @@ void OpForwardExtraDataField0x8(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpInitCtxSubtypeAndAllocExtraData(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    InitCtxSubtypeAndAllocExtraData((void *) stack[-2], stack[-1]);
+    InitCtxSubtypeAndAllocExtraData((Actor *) stack[-2], stack[-1]);
 }
 
 /**

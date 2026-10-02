@@ -22,6 +22,7 @@
 #include "game/Scene.h"
 #include "game/AppendActorHistoryEntry.h"
 #include "game/MotionTrailBuffer.h"
+#include "game/ChampionBallMarkerExtraData.h"
 #include "game/ResetWalkerForLaunch.h"
 
 #if defined(__MWERKS__)
@@ -74,38 +75,38 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * (different) element stride.
  */
 void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
-    void *temp_r30 = M2C_FIELD(arg1, void **, 0x74);
+    ChampionBallMarkerExtraData *mark = arg1->extraData;
     u16 phase;
 
-    M2C_FIELD(temp_r30, f32 *, 0x24) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x24) + arg0->dt);
-    phase = M2C_FIELD(temp_r30, u16 *, 0x20);
+    mark->timer = (f32) (mark->timer + arg0->dt);
+    phase = mark->phase;
 
     switch (phase) {
     case 7: {
         if (g_motionTrailBuffer.ptrCount != 0) {
             s32 i;
 
-            fn_8002F588(M2C_FIELD(temp_r30, void **, 0x38));
+            fn_8002F588(mark->trailA);
             for (i = 0; i < (s32) g_motionTrailBuffer.ptrCount; i++) {
                 Actor *entry = g_motionTrailBuffer.actorEntries[i];
-                AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), entry->param2, 0, g_motionTrailBuffer.floatEntries[i]);
+                AppendActorHistoryEntry(mark->trailA, entry->param2, 0, g_motionTrailBuffer.floatEntries[i]);
             }
-            SetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), -1);
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 8U;
+            SetActorExtraDataShortField0x28(mark->trailA, -1);
+            mark->phase = 8U;
             M2C_FIELD(arg1, s32 *, 0x10) = (s32) (M2C_FIELD(arg1, s32 *, 0x10) | 4);
             return;
         }
-        M2C_FIELD(temp_r30, u16 *, 0x20) = 0U;
+        mark->phase = 0U;
         return;
     }
     case 8: {
         void *levelData = g_levelData;
         if (M2C_FIELD(levelData, void **, 0x294) != NULL) {
             u16 flags;
-            fn_8002F588(M2C_FIELD(temp_r30, void **, 0x38));
-            flags = M2C_FIELD(temp_r30, u16 *, 0x40) & 0xFE01;
-            M2C_FIELD(temp_r30, u16 *, 0x40) = flags;
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 0U;
+            fn_8002F588(mark->trailA);
+            flags = mark->flags & 0xFE01;
+            mark->flags = flags;
+            mark->phase = 0U;
             return;
         }
         return;
@@ -117,10 +118,10 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         void *actor;
         s32 doTransition;
 
-        M2C_FIELD(temp_r30, f32 *, 0x24) = (f32) lbl_8029D504;
+        mark->timer = (f32) lbl_8029D504;
         actor = M2C_FIELD(levelData, void **, 0x294);
         if (actor == NULL) {
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 7U;
+            mark->phase = 7U;
             return;
         }
 
@@ -141,12 +142,12 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
                     pt[0] = lbl_8029D504;
                     pt[1] = lbl_8029D504;
                     pt[2] = 3.2f;
-                    BuildNodeLocalToWorldMtx(mtx, M2C_FIELD(temp_r30, void **, 0x44));
+                    BuildNodeLocalToWorldMtx(mtx, mark->marker);
                     TransformPoint(pt, pt, mtx);
                     dx = pt[0] - M2C_FIELD(actor, f32 *, 0x38);
                     dz = pt[2] - M2C_FIELD(actor, f32 *, 0x40);
                     if (((dz * dz) + (dx * dx)) < 2.25f) {
-                        M2C_FIELD(temp_r30, void **, 0x1C) = actor;
+                        mark->target = actor;
                         doTransition = 1;
                     } else {
                         doTransition = 0;
@@ -158,26 +159,26 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         }
 
         if (doTransition) {
-            void *src2 = M2C_FIELD(temp_r30, void **, 0x48);
-            void *dst = (u8 *) temp_r30 + 0x28;
+            void *src2 = mark->landing;
+            void *dst = &mark->toLanding;
             f32 outMtx[3];
             void *dst2;
             void *actorLink, *actorLink2, *slot44;
 
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 1U;
-            fn_8002F588(M2C_FIELD(temp_r30, void **, 0x38));
-            fn_8002F588(M2C_FIELD(temp_r30, void **, 0x3C));
+            mark->phase = 1U;
+            fn_8002F588(mark->trailA);
+            fn_8002F588(mark->trailB);
             {
                 s32 i;
                 for (i = 0; i < (s32) g_motionTrailBuffer.entryCount; i++) {
-                    AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x38), g_motionTrailBuffer.entryKinds[i], 0, g_motionTrailBuffer.entryTimes[i]);
+                    AppendActorHistoryEntry(mark->trailA, g_motionTrailBuffer.entryKinds[i], 0, g_motionTrailBuffer.entryTimes[i]);
                 }
             }
-            AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindA, 0, 0.5f);
-            AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindB, 0, 0.5f);
-            AppendActorHistoryEntry(M2C_FIELD(temp_r30, void **, 0x3C), g_motionTrailBuffer.pairKindADup, 0, lbl_8029D504);
-            SetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x38), 1);
-            SetActorExtraDataShortField0x28(M2C_FIELD(temp_r30, void **, 0x3C), 1);
+            AppendActorHistoryEntry(mark->trailB, g_motionTrailBuffer.pairKindA, 0, 0.5f);
+            AppendActorHistoryEntry(mark->trailB, g_motionTrailBuffer.pairKindB, 0, 0.5f);
+            AppendActorHistoryEntry(mark->trailB, g_motionTrailBuffer.pairKindADup, 0, lbl_8029D504);
+            SetActorExtraDataShortField0x28(mark->trailA, 1);
+            SetActorExtraDataShortField0x28(mark->trailB, 1);
 
             /* Real Gekko paired-single delta subtract into `dst` (m2c
              * cannot decode ps_sub) - subtracts the 2 source records'
@@ -206,13 +207,13 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             CopyMtx34ToVecRows((u8 *) src2 + 0x44, outMtx);
             slot44 = src2;
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
-            M2C_FIELD(temp_r30, f32 *, 0x34) = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
+            mark->flightTime = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
             FireActorMovementEvent(actor, 8);
-            actorLink = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x4C), void **, 0x74);
+            actorLink = mark->decalA->extraData;
             M2C_FIELD(actorLink, u16 *, 0x56) = (u16) (M2C_FIELD(actorLink, u16 *, 0x56) & 0xFFFE);
-            actorLink2 = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x50), void **, 0x74);
+            actorLink2 = mark->decalB->extraData;
             M2C_FIELD(actorLink2, u16 *, 0x2E) = (u16) (M2C_FIELD(actorLink2, u16 *, 0x2E) & 0xFFFE);
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
             }
@@ -222,82 +223,82 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         return;
     }
     case 1: {
-        void *anim = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x3C), void **, 0x74);
+        void *anim = mark->trailB->extraData;
         M2C_FIELD(anim, f32 *, 0x18) = (f32) 1e-05f;
-        if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[1]) {
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 2U;
+        if (mark->timer > lbl_80168888[1]) {
+            mark->phase = 2U;
             return;
         }
         return;
     }
     case 2: {
-        f32 t = M2C_FIELD(temp_r30, f32 *, 0x24);
-        void *anim = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x3C), void **, 0x74);
+        f32 t = mark->timer;
+        void *anim = mark->trailB->extraData;
         f32 result;
         void *dst2;
 
         if (t > lbl_80168888[2]) {
-            M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 1);
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 3U;
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            mark->flags = (u16) (mark->flags | 1);
+            mark->phase = 3U;
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
             }
             return;
         }
         result = EvaluateEasingCurve(1, (t - lbl_80168888[1]) / (lbl_80168888[2] - lbl_80168888[1]), 1.0f);
-        M2C_FIELD(anim, f32 *, 0x18) = (f32) (result * M2C_FIELD(temp_r30, f32 *, 0x34));
+        M2C_FIELD(anim, f32 *, 0x18) = (f32) (result * mark->flightTime);
         return;
     }
     case 3: {
-        f32 t = M2C_FIELD(temp_r30, f32 *, 0x24);
-        void *anim = M2C_FIELD(M2C_FIELD(temp_r30, void **, 0x3C), void **, 0x74);
+        f32 t = mark->timer;
+        void *anim = mark->trailB->extraData;
         void *dst2;
 
         if (t > lbl_80168888[3]) {
             M2C_FIELD(anim, f32 *, 0x18) = (f32) lbl_8029D504;
-            fn_8002F588(M2C_FIELD(temp_r30, void **, 0x3C));
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            fn_8002F588(mark->trailB);
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
             }
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 4U;
+            mark->phase = 4U;
             return;
         }
         {
             f32 ease = EvaluateEasingCurve(1, 1.0f - ((t - lbl_80168888[2]) / (lbl_80168888[3] - lbl_80168888[2])), 1.0f);
 
-            ScaleAddVec(&M2C_FIELD(temp_r30, Actor **, 0x1C)->pos, &M2C_FIELD(temp_r30, Vec *, 0x28), ease,
-                        &M2C_FIELD(temp_r30, Actor **, 0x48)->pos);
-            M2C_FIELD(anim, f32 *, 0x18) = (f32) (ease * M2C_FIELD(temp_r30, f32 *, 0x34));
+            ScaleAddVec(&mark->target->pos, &mark->toLanding, ease,
+                        &mark->landing->pos);
+            M2C_FIELD(anim, f32 *, 0x18) = (f32) (ease * mark->flightTime);
         }
         return;
     }
     case 4: {
-        f32 t = M2C_FIELD(temp_r30, f32 *, 0x24);
+        f32 t = mark->timer;
         u16 flags40;
         void *dst2;
 
         if (t > lbl_80168888[4]) {
-            void *slot1C = M2C_FIELD(temp_r30, void **, 0x1C);
-            void *slot48 = M2C_FIELD(temp_r30, void **, 0x48);
+            void *slot1C = mark->target;
+            void *slot48 = mark->landing;
 
             M2C_FIELD(slot1C, f32 *, 0x38) = (f32) M2C_FIELD(slot48, f32 *, 0x38);
             M2C_FIELD(slot1C, f32 *, 0x3C) = (f32) M2C_FIELD(slot48, f32 *, 0x3C);
             M2C_FIELD(slot1C, f32 *, 0x40) = (f32) M2C_FIELD(slot48, f32 *, 0x40);
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 5U;
-            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, 100.0f);
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            mark->phase = 5U;
+            PlaySfxAtPositionB(0x10D, &mark->marker->pos, 100.0f);
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
             }
             return;
         }
 
-        flags40 = M2C_FIELD(temp_r30, u16 *, 0x40);
+        flags40 = mark->flags;
         if (!(flags40 & 0x100) && (t == 1.0f)) {
-            M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (flags40 | 0x100);
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            mark->flags = (u16) (flags40 | 0x100);
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
             return;
@@ -305,8 +306,8 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             return;
         }
         if (!(flags40 & 0x80) && (t == 2.0f)) {
-            M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x80);
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            mark->flags = (u16) (mark->flags | 0x80);
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
             return;
@@ -314,8 +315,8 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             return;
         }
         if (!(flags40 & 0x40) && (t == 3.0f)) {
-            M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x40);
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            mark->flags = (u16) (mark->flags | 0x40);
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
             return;
@@ -324,19 +325,19 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
         return;
     }
     case 5: {
-        if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[5]) {
-            PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, 20.0f);
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 6U;
+        if (mark->timer > lbl_80168888[5]) {
+            PlaySfxAtPositionB(0x10D, &mark->marker->pos, 20.0f);
+            mark->phase = 6U;
             return;
         }
         return;
     }
     case 6: {
-        if ((M2C_FIELD(temp_r30, u16 *, 0x40) & 1) && (M2C_FIELD(temp_r30, f32 *, 0x24) > 4.4f)) {
-            void *slot1C = M2C_FIELD(temp_r30, void **, 0x1C);
+        if ((mark->flags & 1) && (mark->timer > 4.4f)) {
+            void *slot1C = mark->target;
             void *anim = M2C_FIELD(slot1C, void **, 0x74);
             void *markerRec = M2C_FIELD(anim, void **, 0x110);
-            void *slot48 = M2C_FIELD(temp_r30, void **, 0x48);
+            void *slot48 = mark->landing;
             void *dst2;
             Vec dirBuf;
             Vec xzBuf;
@@ -349,7 +350,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
              * fields into a local buffer, hand-transcribed via
              * paired-single ps_sub (m2c cannot decode it), then
              * normalize the first 3 floats in place via NormalizeVec3. */
-            SubVec(&dirBuf, (Vec *) ((u8 *) temp_r30 + 0x54), (Vec *) ((u8 *) slot48 + 0x38));
+            SubVec(&dirBuf, &mark->aimPoint, (Vec *) ((u8 *) slot48 + 0x38));
             NormalizeVec3(&dirBuf.x);
             dirNorm = dirBuf.x;
             M2C_FIELD(markerRec, f32 *, 0x24) = dirNorm;
@@ -360,7 +361,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
 
             /* Same delta pattern feeding ComputeXZDistance instead of
              * NormalizeVec3. */
-            SubVecXZ(&xzBuf, (Vec *) ((u8 *) temp_r30 + 0x54), (Vec *) ((u8 *) slot48 + 0x38));
+            SubVecXZ(&xzBuf, &mark->aimPoint, (Vec *) ((u8 *) slot48 + 0x38));
             {
                 f32 dist = ComputeXZDistance(&xzBuf.x);
                 /* Real disasm only sets f2/f3 for this call (no f1
@@ -372,23 +373,23 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
                 f32 rand = (f32) RandomSign();
                 ResetWalkerForLaunch((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
             }
-            M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            mark->target = NULL;
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
             }
-            M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) & 0xFFFE);
+            mark->flags = (u16) (mark->flags & 0xFFFE);
         }
 
-        if (M2C_FIELD(temp_r30, f32 *, 0x24) > lbl_80168888[6]) {
+        if (mark->timer > lbl_80168888[6]) {
             void *dst2;
-            SetRenderSlotFlags2(M2C_FIELD(temp_r30, void **, 0x4C), 1);
-            fn_80032C58(M2C_FIELD(temp_r30, void **, 0x50), 1);
-            dst2 = M2C_FIELD(temp_r30, void **, 0x44);
+            SetRenderSlotFlags2(mark->decalA, 1);
+            fn_80032C58(mark->decalB, 1);
+            dst2 = mark->marker;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
             }
-            M2C_FIELD(temp_r30, u16 *, 0x20) = 7U;
+            mark->phase = 7U;
         }
         return;
     }

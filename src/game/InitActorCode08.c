@@ -37,7 +37,7 @@ Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
     actor->unk1B_lo = 0;
     FlagAncestorGroups(actor, 4);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_08);
-    child = AllocChildActorWithShapeRecordBuffer((s32) actor);
+    child = AllocChildActorWithShapeRecordBuffer(actor);
     extra = (ActorType8SequenceExtraData *) actor->extraData;
     extra->unk1C = 0;
     extra->child = child;

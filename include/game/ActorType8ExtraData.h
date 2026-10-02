@@ -37,6 +37,15 @@ typedef struct ActorType8Kind1DData {
     f32 posZ; /* 0x20 */
 } ActorType8Kind1DData; /* size 0x24 */
 
+/* The extra data of a decal actor (AllocActorWithBytes kinds 0x10 and 0x11),
+ * as InitChampionBallMarker fills it. */
+typedef struct ActorType8DecalData {
+    u8 pad00[0x52];
+    u16 textureId;       /* 0x52: the texture a kind 0x10 decal binds */
+    u8 pad54[4];
+    struct Actor *next;  /* 0x58: the decal it hands over to */
+} ActorType8DecalData;
+
 /* kind==0x12's own real data - a full alternative to ActorType8ExtraData
  * (not nested inside it; same kind/unk5 prefix at +4/+5, real fields
  * replace the padding from +0x6 onward). Confirmed by CROSS-CHECKING 2
@@ -69,7 +78,8 @@ typedef struct ActorType8Kind12Data {
     f32 unkC4;  /* 0xC4: same value as unk8, AllocChildActorWithShapeRecordBuffer.c only */
     void (*callback)(void *extra, void *arg, s32 unused, void *self); /* 0xC8: NULL until a code 0x1C part sets its own (InitActorCode1C) */
     void *callbackArg; /* 0xCC: the second argument it is called with */
-    u8 pad_end[0x50];
+    struct Actor *decal; /* 0xD0: the decal actor InitChampionBallMarker hangs on the marker's carrier */
+    u8 pad_end[0x4C];
 } ActorType8Kind12Data; /* size 0x120 */
 
 #endif

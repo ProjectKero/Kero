@@ -2,7 +2,8 @@
 #define _GAME_INITACTOREXTRADATADEFAULTS
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void *InitActorExtraDataDefaults(void *ctx);
+Actor *InitActorExtraDataDefaults(Actor *ctx);
 
 #endif

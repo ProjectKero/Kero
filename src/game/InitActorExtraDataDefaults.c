@@ -36,12 +36,12 @@ extern const f32 kActorExtraDataDefaultTimeout;
  * ones already confirmed by the sibling files above are unconfirmed -
  * kept as raw offset casts.
  */
-void *InitActorExtraDataDefaults(void *ctx) {
+Actor *InitActorExtraDataDefaults(Actor *ctx) {
     void *extraData;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_1E);
     extraData = *(void **) ((u8 *) ctx + 0x74);
-    *(s32 *) ((u8 *) extraData + 0x34) = (s32) AllocChildActorWithShapeRecordBuffer((s32) ctx);
+    *(s32 *) ((u8 *) extraData + 0x34) = (s32) AllocChildActorWithShapeRecordBuffer(ctx);
     *(void **) ((u8 *) extraData + 0x30) = ctx;
     {
         void *parent = *(void **) ((u8 *) extraData + 0x30);

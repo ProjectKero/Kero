@@ -2,7 +2,8 @@
 #define GAME_SWEEP_FN_80032C34
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_80032C34(void *arg0);
+void fn_80032C34(Actor *arg0);
 
 #endif

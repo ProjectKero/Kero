@@ -41,7 +41,7 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
     actor->scale.x = 1.0f;
     actor->flags = (actor->flags & 0x9FFFFFBF) | 0x18100000;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_07);
-    child = AllocChildActorWithShapeRecordBuffer((s32) actor);
+    child = AllocChildActorWithShapeRecordBuffer(actor);
     body = (ActorCode7Body *) ((u8 *) actor->extraData + 0x1C);
     childExtra = (ActorType8Kind12Data *) child->extraData;
     body->unk24 = 0.0f;

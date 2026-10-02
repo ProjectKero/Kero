@@ -41,7 +41,7 @@
  * a SECOND `switch(code)` with just `case ACTOR_CODE_1F: case ACTOR_CODE_42:` also calls
  * `InitActorExtraDataForCode1F(ctx)`.
  */
-void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
+void InitCtxSubtypeAndAllocExtraData(Actor *ctx, s32 code) {
     u8 *base = (u8 *) ctx;
     u32 size;
 

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *AllocChildActorWithShapeRecordBuffer(s32 arg);
+Actor *AllocChildActorWithShapeRecordBuffer(Actor *parent);
 
 #endif

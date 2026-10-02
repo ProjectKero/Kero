@@ -42,10 +42,10 @@ void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor
     second->flags |= 0x20;
     firstAux->flags |= 0x20;
     secondAux->flags |= 0x20;
-    *(Actor **) (firstExtra + 0x50) = AllocChildActorWithShapeRecordBuffer((s32) first);
-    *(Actor **) (secondExtra + 0x50) = AllocChildActorWithShapeRecordBuffer((s32) second);
-    *(Actor **) (firstExtra + 0x54) = AllocChildActorWithShapeRecordBuffer((s32) firstAux);
-    *(Actor **) (secondExtra + 0x54) = AllocChildActorWithShapeRecordBuffer((s32) secondAux);
+    *(Actor **) (firstExtra + 0x50) = AllocChildActorWithShapeRecordBuffer(first);
+    *(Actor **) (secondExtra + 0x50) = AllocChildActorWithShapeRecordBuffer(second);
+    *(Actor **) (firstExtra + 0x54) = AllocChildActorWithShapeRecordBuffer(firstAux);
+    *(Actor **) (secondExtra + 0x54) = AllocChildActorWithShapeRecordBuffer(secondAux);
     *(Actor **) (firstExtra + 0x58) = firstTag;
     *(Actor **) (secondExtra + 0x58) = secondTag;
     secondLinked = (u8 *) (*(Actor **) (secondExtra + 0x18))->extraData;

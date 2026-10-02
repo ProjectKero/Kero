@@ -686,7 +686,7 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
     copy->flags |= 0x40;
     part->copy = copy;
     part->copy->flags |= 0x18100000;
-    part->child = AllocChildActorWithShapeRecordBuffer((s32) part->copy);
+    part->child = AllocChildActorWithShapeRecordBuffer(part->copy);
     part->child->flags |= 0x100000;
     childExtra = (ActorType8Kind12Data *) part->child->extraData;
     part->copy->param2 = shape;

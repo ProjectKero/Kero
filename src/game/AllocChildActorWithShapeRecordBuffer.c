@@ -70,8 +70,8 @@
  * 0x80077788/0x80077794 - every single one of the 17 total real `bl`
  * sites in the retail DOL sets up only r3).
  */
-Actor *AllocChildActorWithShapeRecordBuffer(s32 arg) {
-    Actor *actor = AllocActor(8, arg, -1);
+Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
+    Actor *actor = AllocActor(8, (u32) arg, -1);
     u8 kind = *(u8 *) ((u8 *) arg + 0x16);
     ActorType8Kind12Data *newExtra = (ActorType8Kind12Data *) *(void **) ((u8 *) actor + 0x74);
     ShapeRecord *shape;

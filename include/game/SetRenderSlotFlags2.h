@@ -2,7 +2,8 @@
 #define GAME_SETRENDERSLOTFLAGS2
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void SetRenderSlotFlags2(void *ctx, s32 flag);
+void SetRenderSlotFlags2(Actor *ctx, s32 flag);
 
 #endif

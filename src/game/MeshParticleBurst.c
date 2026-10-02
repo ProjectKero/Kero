@@ -317,7 +317,7 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
     u8 *temp_r21_3;
     u8 *temp_r24;
     u8 *temp_r29;
-    u8 *temp_r3;
+    Actor *burst;
     u8 *temp_r3_12;
     u8 *temp_r3_13;
     u8 *temp_r3_14;
@@ -375,11 +375,11 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
     if ((s32) temp_r21 == 0) {
         return 0;
     }
-    temp_r3 = (u8 *) AllocActor(3, arg0, -1);
-    M2C_FIELD(temp_r3, u16 *, 0x14) = (u16) M2C_FIELD(arg0, u16 *, 0x14);
-    InitCtxSubtypeAndAllocExtraData(temp_r3, ACTOR_CODE_01);
-    temp_r3_2 = M2C_FIELD(temp_r3, void **, 0x74);
-    M2C_FIELD(temp_r3, s32 (**)(void), 0x78) = fn_80039CD0;
+    burst = AllocActor(3, arg0, -1);
+    burst->param2 = M2C_FIELD(arg0, u16 *, 0x14);
+    InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_01);
+    temp_r3_2 = burst->extraData;
+    burst->callback = fn_80039CD0;
     var_r25 = temp_r21;
     var_r27 = temp_r3_2 + 0x34;
     var_r26 = &temp_r20->firstPrimitive;
@@ -400,14 +400,14 @@ Actor *SpawnMeshParticleBurstActor(s32 arg0, f32 farg0, f32 farg1, f32 farg2, f3
             s32 w1;
             s32 w2;
         } Word3Group;
-        Word3Group *dstGroup = (Word3Group *) ((u8 *) temp_r3 + 0x20);
+        Word3Group *dstGroup = (Word3Group *) ((u8 *) burst + 0x20);
         Word3Group *srcGroup = (Word3Group *) ((u8 *) arg0 + 0x20);
         s32 i;
         for (i = 0; i < 6; i++) {
             dstGroup[i] = srcGroup[i];
         }
     }
-    M2C_FIELD(temp_r3, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r3, s32 *, 0x10) | 0x02000000);
+    burst->flags |= 0x02000000;
     M2C_FIELD(temp_r3_2, void **, 0x20) = temp_r20;
     M2C_FIELD(temp_r3_2, f32 *, 0x24) = kMeshParticleTemplateTimerZero;
     M2C_FIELD(temp_r3_2, f32 *, 0x28) = farg0;
@@ -924,5 +924,5 @@ loop_54:
         var_r27 += 0x1608;
         var_r26 = (ShapePrimitive *) ((u8 *) var_r26 + var_r26->size);
     } while ((s32) var_r25 != 0);
-    return (Actor *) temp_r3;
+    return burst;
 }

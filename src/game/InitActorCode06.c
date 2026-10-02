@@ -42,7 +42,7 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     copy->flags |= 0x40;
     copy->flags &= 0x9FFFFFFF;
     copy->param2 = owner->param2;
-    child = AllocChildActorWithShapeRecordBuffer((s32) copy);
+    child = AllocChildActorWithShapeRecordBuffer(copy);
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_06);
     extra = (ActorCode6ExtraData *) owner->extraData;
     body = &extra->body;

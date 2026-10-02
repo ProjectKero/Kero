@@ -61,14 +61,13 @@ void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
  * confirmed the closer match: 7/30 word diffs vs. 14/30 keeping the
  * fake 2nd argument).
  */
-void *InitActorCode40(void *arg0) {
-    Actor *node = (Actor *) arg0;
+Actor *InitActorCode40(Actor *node) {
     void *sub;
 
-    InitCtxSubtypeAndAllocExtraData(arg0, ACTOR_CODE_40);
+    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_40);
     sub = node->extraData;
     node->flags |= 0x20000040;
     node->drawKind = 2;
-    *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer((s32) arg0);
-    return arg0;
+    *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer(node);
+    return node;
 }

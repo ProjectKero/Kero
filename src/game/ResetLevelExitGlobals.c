@@ -4,6 +4,7 @@
 #include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 #include "game/CopyMtx34ToVecRows.h"
+#include "game/Mtx33ToMtx44.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
@@ -45,18 +46,18 @@ void ResetLevelExitState(void) {
  * src's 3x3 block into dst's upper-left 3x3, zeroes dst's last column
  * and the first 3 entries of its last row, and sets dst[3][3] = 1.0f.
  */
-void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
-    dst[0][0] = src[0][0];
-    dst[0][1] = src[0][1];
-    dst[0][2] = src[0][2];
+void Mtx33ToMtx44(Mtx44 dst, Vec src[3]) {
+    dst[0][0] = src[0].x;
+    dst[0][1] = src[0].y;
+    dst[0][2] = src[0].z;
     dst[0][3] = 0.0f;
-    dst[1][0] = src[1][0];
-    dst[1][1] = src[1][1];
-    dst[1][2] = src[1][2];
+    dst[1][0] = src[1].x;
+    dst[1][1] = src[1].y;
+    dst[1][2] = src[1].z;
     dst[1][3] = 0.0f;
-    dst[2][0] = src[2][0];
-    dst[2][1] = src[2][1];
-    dst[2][2] = src[2][2];
+    dst[2][0] = src[2].x;
+    dst[2][1] = src[2].y;
+    dst[2][2] = src[2].z;
     dst[2][3] = 0.0f;
     dst[3][2] = 0.0f;
     dst[3][1] = 0.0f;

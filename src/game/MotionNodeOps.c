@@ -40,9 +40,9 @@ extern u8 lbl_802634D8[0x28];
  * called for a given actor. Unlike the geographically adjacent
  * fn_80032AC0/StepTextureKeyframeMotion/fn_80032DE4, this is not itself a case handler
  * of the UpdateMotionNode opcode dispatcher - its sole caller is a loop in
- * fn_8004CF58 that runs once per newly-spawned actor, walking a
+ * InitChampionBallMarker that runs once per newly-spawned actor, walking a
  * `g_motionTrailBuffer` global table and calling
- * `fn_80032D40(newActor, entry->dataPtr, entry->duration)` once per
+ * `AppendColorKeyframe(newActor, entry->dataPtr, entry->duration)` once per
  * entry.
  *
  * Stores `arg1` into a per-actor pointer array at +0x34 indexed by a
@@ -58,7 +58,7 @@ typedef struct fn_80032D40_Sub {
     u8 pad18[0x18];
     f32 thresholds1[1]; /* +0x18, aliases StepTextureKeyframeMotion's thresholds[i+1], indexed */
     u8 pad1c[0x18];
-    void *entries[1]; /* +0x34, indexed */
+    u32 entries[1]; /* +0x34, indexed: the packed colors */
 } fn_80032D40_Sub;
 
 
@@ -72,15 +72,15 @@ typedef struct fn_80032D40_Sub {
  * case-body family (UpdateMotionNode, still unclaimed) - `arg1` is that shared
  * context, `farg0` is a per-case operand float from the dispatcher's own
  * case data. Shares StepTextureKeyframeMotion's own `ctx = arg1+0x10` sub-object (same
- * `timer`/`thresholds[]` fields at +0x0/+0x4) and fn_80032D40's
+ * `timer`/`thresholds[]` fields at +0x0/+0x4) and AppendColorKeyframe's
  * `entries`/entry-count bookkeeping (ctx+0x41 is the same field as
- * fn_80032D40's own `sub[0x51]`), but drives a separate walk index
+ * AppendColorKeyframe's own `sub[0x51]`), but drives a separate walk index
  * (`entryIndex` at ctx+0x40, distinct from StepTextureKeyframeMotion's own `index` at
- * ctx+0x26) through the cumulative-duration table fn_80032D40 builds.
+ * ctx+0x26) through the cumulative-duration table AppendColorKeyframe builds.
  *
  * Unless a "paused" flag (ctx+0x46 bit 0) is set, accumulates `farg0`
  * into the shared `timer`, then advances `entryIndex` while `timer`
- * exceeds `thresholds1[entryIndex]` (fn_80032D40's own alias for
+ * exceeds `thresholds1[entryIndex]` (AppendColorKeyframe's own alias for
  * `thresholds[entryIndex + 1]`): once the last entry is passed, either
  * wraps back to entry 0 (ctx+0x46 bit 1 set - "loop" mode) or marks
  * itself paused and resets `timer`/`entryIndex`/`thresholds[0]` through a
@@ -101,14 +101,14 @@ typedef struct fn_80032D40_Sub {
 typedef struct EntryWalkTimer {
     f32 timer;           /* +0x0, same field as StepTextureKeyframeMotion's KeyframeTimer.timer */
     f32 thresholds[1];   /* +0x4, indexed; same array as StepTextureKeyframeMotion's thresholds[]/
-                             fn_80032D40's thresholds1 alias. thresholds[0] is also
+                             AppendColorKeyframe's thresholds1 alias. thresholds[0] is also
                              this function's own write-only fraction-output scratch word. */
-    f32 thresholds1[1];  /* +0x8, indexed; same alias fn_80032D40.c already names
+    f32 thresholds1[1];  /* +0x8, indexed; same alias AppendColorKeyframe.c already names
                              (thresholds1[i] == thresholds[i+1]) - used here directly
                              by index (no +1) for the loop's own advance check. */
     u8 pad10[0x34];
     u8 entryIndex;        /* +0x40 */
-    u8 entryCount;         /* +0x41, same field as fn_80032D40's own sub[0x51] */
+    u8 entryCount;         /* +0x41, same field as AppendColorKeyframe's own sub[0x51] */
     u8 pad42[2];
     u16 entryChanged;       /* +0x44 */
     u16 flags2;               /* +0x46, bit0: paused, bit1: loop */
@@ -383,7 +383,7 @@ u16 AppendTextureKeyframe(Actor *node, s32 shapeIndex, f32 duration, s32 primiti
 #include "m2c_macros.h"
 #include "game/sweep/fn_80032C34.h"
 
-void fn_80032C34(void *arg0) {
+void fn_80032C34(Actor *arg0) {
 
     void *temp_r3;
 
@@ -435,7 +435,7 @@ typedef struct TextureKeyframeRecord {
  * (matching retail's own real re-read, not a cached value) was needed
  * to avoid the compiler constant-folding it away entirely.
  */
-void *fn_80032C58(void *ctx, s32 a) {
+void *fn_80032C58(Actor *ctx, s32 a) {
     u8 *sub = *(u8 **) ((u8 *) ctx + 0x74);
 
     *(u16 *) (sub + 0x2E) |= a;
@@ -484,18 +484,18 @@ void StepTextureKeyframeMotion(Actor *arg0, MotionNodeState *arg1, f32 farg0) {
     keys->changed = 0;
 }
 
-void fn_80032D40(void *arg0, void *arg1, f32 farg0) {
+void AppendColorKeyframe(Actor *arg0, u32 color, f32 duration) {
     u8 *sub = *(u8 **) ((u8 *) arg0 + 0x74);
     fn_80032D40_Sub *subS = (fn_80032D40_Sub *) sub;
     u8 count;
 
-    subS->entries[sub[0x51]] = arg1;
+    subS->entries[sub[0x51]] = color;
 
     count = sub[0x51];
     if (count == 0) {
-        subS->thresholds1[count] = farg0;
+        subS->thresholds1[count] = duration;
     } else {
-        *(f32 *) (sub + 0x18 + count * 4) = *(f32 *) (sub + 0x14 + count * 4) + farg0;
+        *(f32 *) (sub + 0x18 + count * 4) = *(f32 *) (sub + 0x14 + count * 4) + duration;
     }
 
     sub[0x51] = sub[0x51] + 1;
@@ -509,7 +509,7 @@ void fn_80032D40(void *arg0, void *arg1, f32 farg0) {
  * Clears ctx->0x74's own +0x51 byte, +0x10 float (stored twice - a
  * genuine retail redundancy, not an artifact), and +0x54 s16.
  */
-void ResetActorSubStateAt0x10(void *ctx) {
+void ResetActorSubStateAt0x10(Actor *ctx) {
     void *sub = *(void **) ((u8 *) ctx + 0x74);
 
     *(s8 *) ((u8 *) sub + 0x51) = 0;
@@ -528,7 +528,7 @@ void ResetActorSubStateAt0x10(void *ctx) {
  * resets the slot's own +0x10/+0x14 floats to 0.0f and
  * clears a byte at +0x50.
  */
-void SetRenderSlotFlags2(void *ctx, s32 flags) {
+void SetRenderSlotFlags2(Actor *ctx, s32 flags) {
     u8 *slot = *(u8 **) ((u8 *) ctx + 0x74);
 
     *(u16 *) (slot + 0x56) |= flags;

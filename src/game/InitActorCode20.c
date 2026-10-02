@@ -43,7 +43,7 @@ Actor *InitActorCode20(Actor *actor, Actor *partner) {
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_20);
     extra = (ActorCode32ExtraData *) actor->extraData;
-    extra->child = AllocChildActorWithShapeRecordBuffer((s32) actor);
+    extra->child = AllocChildActorWithShapeRecordBuffer(actor);
     linkedExtra = (u8 *) extra->linked->extraData;
     extra->home = actor->pos;
     extra->partner = partner;
