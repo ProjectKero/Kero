@@ -148,8 +148,14 @@ def run(dol, tag, movie, frames=3600, seconds=600, keep=60, card=None, speed=0, 
                         break
     finally:
         if proc.poll() is None:
-            proc.kill()
-            proc.wait()
+            # Ask Dolphin to close (WM_CLOSE) so it flushes its log file; a
+            # killed process loses everything it buffered, OSReport lines included.
+            subprocess.run(['taskkill', '/PID', str(proc.pid)], capture_output=True)
+            try:
+                proc.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
     nums = frame_numbers(frames_dir)
     newest = max(nums) if nums else newest
     prune(frames_dir, keep, newest + 10)
