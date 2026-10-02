@@ -105,7 +105,10 @@ extern const f32 lbl_8029CB04;
 /* Pool constants (.sdata2) declared by two or more files, hoisted from their local externs. */
 extern const f32 kDegToRadAngle0x58;
 extern const f32 kDegToRadAngle0x6C;
+extern const f32 lbl_8029DC38;
 extern const f32 kExtraDataField0x2CZero;
+extern const f32 lbl_8029DC40;
+extern const f32 lbl_8029DC44;
 extern const f32 kFadeCountdownFloorZero;
 extern const f32 kFadeJitterScale;
 extern const f32 kFadeOne;

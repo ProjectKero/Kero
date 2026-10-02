@@ -12,7 +12,6 @@
 #include "perlin/noise.h"
 #include "game/TickActorCode1F.h"
 
-extern const f32 lbl_8029DC38;
 extern const f32 lbl_8029DC58;
 extern const f32 lbl_8029DC5C;
 extern const f32 lbl_8029DC60;

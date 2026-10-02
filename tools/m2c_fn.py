@@ -23,7 +23,11 @@ DOL = os.path.join(ROOT, "orig", "GKREB2", "sys", "main.dol")
 
 
 def find_function_asm(symbol):
-    for path in sorted(glob.glob(os.path.join(ROOT, "build", "GKREB2", "asm", "auto_*_text.s"))):
+    # Still-unclaimed functions live in dtk's auto blobs; landed ones in the
+    # per-unit dumps under asm/game (so a landed function can be re-read too).
+    paths = sorted(glob.glob(os.path.join(ROOT, "build", "GKREB2", "asm", "auto_*_text.s")))
+    paths += sorted(glob.glob(os.path.join(ROOT, "build", "GKREB2", "asm", "game", "*.s")))
+    for path in paths:
         with open(path, encoding="utf-8", errors="ignore") as f:
             lines = f.read().split("\n")
         for i, line in enumerate(lines):
@@ -32,7 +36,7 @@ def find_function_asm(symbol):
                 while end < len(lines) and not lines[end].startswith(".endfn"):
                     end += 1
                 return path, lines, i, end
-    raise SystemExit("function %s not found in build/GKREB2/asm" % symbol)
+    raise SystemExit("function %s not found in build/GKREB2/asm (auto blobs or asm/game)" % symbol)
 
 
 def main():

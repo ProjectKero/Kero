@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
+#include "game/Actor.h"
+#include "game/ShapeRecord.h"
 
 /* A glyph's rectangle in a number texture: s16 texture coordinates with
  * 14 fraction bits. */
@@ -29,13 +31,20 @@ extern GlyphUVRect g_billboardGlyphs[12]; /* the digits 0-9, then BILLBOARD_GLYP
 typedef struct BillboardNumber {
     /* +0x00 */ u8 unk00[0x1C];
     /* +0x1C */ s16 value;
-    /* +0x1E */ u8 unk1E;
+    /* +0x1E */ u8 hidden; /* non-zero: the node's own shape primitive is not drawn */
     /* +0x1F */ u8 flags; /* BILLBOARD_NUMBER_* */
+    /* +0x20 */ u8 unk20[0x1C];
+    /* +0x3C */ f32 *alpha; /* the fade of a BILLBOARD_NUMBER_FADED number */
 } BillboardNumber;
 
 /* BillboardNumber.flags */
 #define BILLBOARD_NUMBER_GLYPH 0x1 /* `value` is a glyph index drawn after a times sign */
+#define BILLBOARD_NUMBER_SMALL_ABOVE 0x2 /* the value in the small rows, opaque, above the node */
+#define BILLBOARD_NUMBER_FADED 0x4 /* the value faded by `*alpha` */
+#define BILLBOARD_NUMBER_WORLD_ORIENTED 0x8 /* uses the node's own transform, not one facing the camera */
 
 void DrawBillboardNumber(BillboardNumber *number);
+void DrawBillboardNumberFaded(s32 value, BOOL small, f32 alpha);
+void DrawBillboardNodePrimitive(Actor *node, void *item);
 
 #endif

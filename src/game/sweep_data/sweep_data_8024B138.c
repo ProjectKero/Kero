@@ -109,7 +109,7 @@
 #include "game/sweep_data/fn_800566CC.h"
 #include "game/sweep_data/fn_80059F58.h"
 #include "game/fn_8005FBEC.h"
-#include "game/sweep_data/fn_800619FC.h"
+#include "game/DrawBillboardNumber.h"
 #include "game/sweep_data/fn_80062008.h"
 #include "game/DrawGlowRings.h"
 #include "game/sweep_data/DrawActorCode33.h"
@@ -2479,7 +2479,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     fn_80059F58, Nop_80059F54,
     fn_80042B18, fn_80042B18,
     fn_80062008, NULL,
-    fn_800619FC, NULL,
+    DrawBillboardNodePrimitive, NULL,
     NULL, NULL,
     DrawQuadBatchNode, NULL,
     fn_8007C4D4, NULL,

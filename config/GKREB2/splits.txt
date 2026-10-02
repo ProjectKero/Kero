@@ -999,7 +999,7 @@ game/ResetTimedEventLogSet.c:
 	.text       start:0x80060EFC end:0x80060F38
 
 game/DrawBillboardNumber.c:
-	.text       start:0x80061338 end:0x800619FC
+	.text       start:0x80060F38 end:0x80061DAC
 	.data       start:0x8016B3E0 end:0x8016B678
 
 game/sweep_data/sweep_data_8016B678.c:
