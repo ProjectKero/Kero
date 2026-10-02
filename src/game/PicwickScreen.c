@@ -217,7 +217,7 @@ void UpdatePicwickScreenFrame(void *state, s32 frames) {
         UpdatePicwickMenuGrid(state, M2C_FIELD(state, PadSlot **, 0));
 
         for (i = 0; i < 0x71; i++) {
-            TickApproachIntegratorWidget((f32 *) ((u8 *) state + 0xCC + i * 0x10));
+            TickApproachIntegratorWidget((ApproachValue *) ((u8 *) state + 0xCC + i * 0x10));
         }
 
         tab = M2C_FIELD(state, u8 *, 0x7DD);

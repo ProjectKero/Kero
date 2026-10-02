@@ -2,14 +2,12 @@
 #define GAME_SCORECARDCONTEXT_H
 
 #include <dolphin/types.h>
+#include "game/ApproachValue.h"
+
+struct PadSlot;
 
 /* One animated value of the scorecard screen: where it is now and where it is going. */
-typedef struct ScorecardTween {
-    f32 value;              /* 0x00 */
-    f32 target;             /* 0x04 */
-    f32 unk08;              /* 0x08 */
-    f32 unk0C;              /* 0x0C */
-} ScorecardTween;
+typedef ApproachValue ScorecardTween;
 
 /* A sprite of the scorecard screen: its position and size. */
 typedef struct ScorecardSprite {
@@ -21,12 +19,13 @@ typedef struct ScorecardSprite {
 /* The context of game state 9 (GAME_STATE_SCORECARD), 0x204 bytes, made by
  * InitScorecardState. Only the fields the scorecard code reads are named. */
 typedef struct ScorecardContext {
-    u8 pad00[0x14];
-    f32 unk14;              /* 0x14 */
+    struct PadSlot *pads[4]; /* 0x00: the four ports' pads */
+    u8 pad10[4];
+    f32 timer;              /* 0x14: seconds until the screen moves on by itself */
     u8 viewMode;            /* 0x18: 0 = ranking, 1 and 2 = head to head (2 = the Match Play card) */
-    u8 unk19;               /* 0x19 */
-    u8 unk1A;               /* 0x1A */
-    u8 pad1B;
+    u8 state;               /* 0x19: the intro/outro step UpdateScorecardIntro is in */
+    u8 delay;               /* 0x1A: ticks to wait in the current step */
+    u8 rowsShown;           /* 0x1B: player rows popped in so far */
     u8 playerCount;         /* 0x1C */
     u8 digitTotal;          /* 0x1D */
     u8 scroll;              /* 0x1E: the tile grid's scroll, low bits */

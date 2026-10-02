@@ -14,14 +14,14 @@
  * game/TickChannelApproachValues.c; this is the previously-
  * unclaimed definition itself.
  */
-s32 TickApproachIntegratorWidget(f32 *approach) {
-    f32 delta = approach[1] - approach[0];
+s32 TickApproachIntegratorWidget(ApproachValue *approach) {
+    f32 delta = approach->target - approach->current;
 
-    if (delta < approach[3] && delta > -approach[3]) {
-        approach[0] = approach[1];
+    if (delta < approach->threshold && delta > -approach->threshold) {
+        approach->current = approach->target;
         return 0;
     }
 
-    approach[0] += delta * approach[2];
+    approach->current += delta * approach->rate;
     return 1;
 }

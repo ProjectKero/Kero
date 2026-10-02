@@ -14,7 +14,7 @@
 #include "game/DrawScorecardRanking.h"
 #include "game/DrawScorecardHeadToHead.h"
 #include "game/LanguageStringTables.h"
-#include "game/fn_80075838.h"
+#include "game/TickScorecardState.h"
 #include "game/ScorecardContext.h"
 #include "game/ScorecardRects.h"
 
@@ -36,7 +36,7 @@
  * own already-landed `ExitScorecardState`).
  *
  * First calls this state's own per-frame tick/populate helper
- * (`fn_80075838(ctx, elapsedFrames, &lbl_8016C9B0)`, still undecompiled -
+ * (`TickScorecardState(ctx, elapsedFrames, &lbl_8016C9B0)`, still undecompiled -
  * this is presumably where `ctx`'s own `+0x18`/`+0x1E`/`+0x1F` fields read
  * below get filled in). Then, unless the game is frame-suspended: resets
  * text-window/render state, draws the fullscreen gradient background
@@ -102,7 +102,7 @@
  * callee-saved registers across the 2 duplicated grid-draw blocks,
  * this compile needs 8) is a real but not yet chased register-
  * allocation residue. `DrawScorecardRanking`/`DrawScorecardHeadToHead`/
- * `fn_80075838` (the per-tab draw helpers and the populate step that
+ * `TickScorecardState` (the per-tab draw helpers and the populate step that
  * fills `ctx`'s own dispatch fields) are still undecompiled; `ctx`'s
  * own real field names beyond `+0x18`/`+0x1E`/`+0x1F`/`+0x28`/`+0x2C`
  * cited above are unconfirmed.
@@ -110,7 +110,7 @@
 void UpdateScorecardState(s32 elapsedFrames) {
     ScorecardContext *ctx = g_scorecardContext;
 
-    fn_80075838(ctx, elapsedFrames, lbl_8016C9B0);
+    TickScorecardState(ctx, elapsedFrames, lbl_8016C9B0);
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();

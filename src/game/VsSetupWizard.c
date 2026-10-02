@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ApproachValue.h"
 #include "game/Scene.h"
 #include "game/DrawQuad.h"
 #include "game/DrawOffsetQuad.h"
@@ -942,8 +943,8 @@ void UpdateVsSetupWizard(u8 *w, s32 b) {
     s32 var_r20_2;
     s32 var_r21;
     s32 var_r21_2;
-    f32 *var_r21_3;
-    f32 *var_r21_4;
+    ApproachValue *var_r21_3;
+    ApproachValue *var_r21_4;
     s32 var_r22;
     s32 var_r23_2;
     s32 var_r24;
@@ -1823,20 +1824,20 @@ loop_167:
             break;
         }
         var_r20 = 0;
-        var_r21_3 = (f32 *) (w + 0xB24);
+        var_r21_3 = (ApproachValue *) (w + 0xB24);
         do {
             TickApproachIntegratorWidget(var_r21_3);
-            TickApproachIntegratorWidget(var_r21_3 + 4);
-            TickApproachIntegratorWidget(var_r21_3 + 8);
+            TickApproachIntegratorWidget(var_r21_3 + 1);
+            TickApproachIntegratorWidget(var_r21_3 + 2);
             var_r20 += 1;
-            var_r21_3 += 12;
+            var_r21_3 += 3;
         } while (var_r20 < 0x59);
         var_r20_2 = 0;
-        var_r21_4 = (f32 *) (w + 0x984);
+        var_r21_4 = (ApproachValue *) (w + 0x984);
         do {
             TickApproachIntegratorWidget(var_r21_4);
             var_r20_2 += 1;
-            var_r21_4 += 4;
+            var_r21_4 += 1;
         } while (var_r20_2 < 0x19);
         if (g_screenFadeOverlay.kind != SCREEN_FADE_OVERLAY_KIND_INACTIVE) {
             AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));

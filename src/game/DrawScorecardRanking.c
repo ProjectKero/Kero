@@ -53,10 +53,10 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     SetTevPresetB(1);
     if (ctx->playerCount != 0) {
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-            DrawQuadAtCorners(&rects[0x1E], 1, (s32) sprite->x.value,
-                              (s32) ((lbl_8029E140 * sprite->size.value) + sprite->y.value),
-                              (s32) (lbl_8029E144 + sprite->x.value),
-                              (s32) ((lbl_8029E148 * sprite->size.value) + sprite->y.value));
+            DrawQuadAtCorners(&rects[0x1E], 1, (s32) sprite->x.current,
+                              (s32) ((lbl_8029E140 * sprite->size.current) + sprite->y.current),
+                              (s32) (lbl_8029E144 + sprite->x.current),
+                              (s32) ((lbl_8029E148 * sprite->size.current) + sprite->y.current));
         }
     }
 
@@ -64,33 +64,33 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    DrawQuadAtCorners(&marks[1], 1, (s32) (ctx->sprites[4].x.value - (lbl_8029E150 * ctx->sprites[4].size.value)),
-                      (s32) (ctx->sprites[4].y.value - (lbl_8029E14C * ctx->sprites[4].size.value)),
-                      (s32) (ctx->sprites[4].x.value + (lbl_8029E150 * ctx->sprites[4].size.value)),
-                      (s32) (ctx->sprites[4].y.value + (lbl_8029E14C * ctx->sprites[4].size.value)));
-    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[5].x.value - (lbl_8029E154 * ctx->sprites[5].size.value)),
-                      (s32) (ctx->sprites[5].y.value - (lbl_8029E154 * ctx->sprites[5].size.value)),
-                      (s32) (ctx->sprites[5].x.value + (lbl_8029E154 * ctx->sprites[5].size.value)),
-                      (s32) (ctx->sprites[5].y.value + (lbl_8029E154 * ctx->sprites[5].size.value)));
-    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[6].x.value - (lbl_8029E154 * ctx->sprites[6].size.value)),
-                      (s32) (ctx->sprites[6].y.value - (lbl_8029E154 * ctx->sprites[6].size.value)),
-                      (s32) (ctx->sprites[6].x.value + (lbl_8029E154 * ctx->sprites[6].size.value)),
-                      (s32) (ctx->sprites[6].y.value + (lbl_8029E154 * ctx->sprites[6].size.value)));
+    DrawQuadAtCorners(&marks[1], 1, (s32) (ctx->sprites[4].x.current - (lbl_8029E150 * ctx->sprites[4].size.current)),
+                      (s32) (ctx->sprites[4].y.current - (lbl_8029E14C * ctx->sprites[4].size.current)),
+                      (s32) (ctx->sprites[4].x.current + (lbl_8029E150 * ctx->sprites[4].size.current)),
+                      (s32) (ctx->sprites[4].y.current + (lbl_8029E14C * ctx->sprites[4].size.current)));
+    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[5].x.current - (lbl_8029E154 * ctx->sprites[5].size.current)),
+                      (s32) (ctx->sprites[5].y.current - (lbl_8029E154 * ctx->sprites[5].size.current)),
+                      (s32) (ctx->sprites[5].x.current + (lbl_8029E154 * ctx->sprites[5].size.current)),
+                      (s32) (ctx->sprites[5].y.current + (lbl_8029E154 * ctx->sprites[5].size.current)));
+    DrawQuadAtCorners(&marks[2], 1, (s32) (ctx->sprites[6].x.current - (lbl_8029E154 * ctx->sprites[6].size.current)),
+                      (s32) (ctx->sprites[6].y.current - (lbl_8029E154 * ctx->sprites[6].size.current)),
+                      (s32) (ctx->sprites[6].x.current + (lbl_8029E154 * ctx->sprites[6].size.current)),
+                      (s32) (ctx->sprites[6].y.current + (lbl_8029E154 * ctx->sprites[6].size.current)));
     for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-        DrawQuadAtCorners(&marks[3], 1, (s32) sprite->x.value,
-                          (s32) ((lbl_8029E140 * sprite->size.value) + sprite->y.value),
-                          (s32) (lbl_8029E158 + sprite->x.value),
-                          (s32) ((lbl_8029E154 * sprite->size.value) + sprite->y.value));
-        DrawQuadAtCorners(&marks[4 + ctx->rank[i]], 1, (s32) (lbl_8029E15C + sprite->x.value),
-                          (s32) ((lbl_8029E160 * sprite->size.value) + sprite->y.value),
-                          (s32) (lbl_8029E154 + (lbl_8029E15C + sprite->x.value)),
-                          (s32) ((lbl_8029E164 * sprite->size.value) + sprite->y.value));
+        DrawQuadAtCorners(&marks[3], 1, (s32) sprite->x.current,
+                          (s32) ((lbl_8029E140 * sprite->size.current) + sprite->y.current),
+                          (s32) (lbl_8029E158 + sprite->x.current),
+                          (s32) ((lbl_8029E154 * sprite->size.current) + sprite->y.current));
+        DrawQuadAtCorners(&marks[4 + ctx->rank[i]], 1, (s32) (lbl_8029E15C + sprite->x.current),
+                          (s32) ((lbl_8029E160 * sprite->size.current) + sprite->y.current),
+                          (s32) (lbl_8029E154 + (lbl_8029E15C + sprite->x.current)),
+                          (s32) ((lbl_8029E164 * sprite->size.current) + sprite->y.current));
         for (j = 0; j < ctx->digitCount[i]; j++) {
             DrawQuadAtCorners(&marks[8 + ctx->digits[i][j]], 1,
-                              (s32) ((lbl_8029E168 + sprite->x.value) - (f32) (j * 0x26)),
-                              (s32) ((lbl_8029E16C * sprite->size.value) + sprite->y.value),
-                              (s32) (lbl_8029E154 + ((lbl_8029E168 + sprite->x.value) - (f32) (j * 0x26))),
-                              (s32) ((lbl_8029E15C * sprite->size.value) + sprite->y.value));
+                              (s32) ((lbl_8029E168 + sprite->x.current) - (f32) (j * 0x26)),
+                              (s32) ((lbl_8029E16C * sprite->size.current) + sprite->y.current),
+                              (s32) (lbl_8029E154 + ((lbl_8029E168 + sprite->x.current) - (f32) (j * 0x26))),
+                              (s32) ((lbl_8029E15C * sprite->size.current) + sprite->y.current));
         }
     }
 
@@ -100,10 +100,10 @@ void DrawScorecardRanking(ScorecardContext *ctx) {
     if (ctx->playerCount != 0) {
         SetTevPresetB(1);
         for (i = 0, sprite = ctx->sprites; i < ctx->playerCount; i++, sprite++) {
-            DrawQuadAtCorners(&rects[2 + ctx->playerId[i]], 1, (s32) (lbl_8029E170 + sprite->x.value),
-                              (s32) ((lbl_8029E174 * sprite->size.value) + sprite->y.value),
-                              (s32) (lbl_8029E178 + sprite->x.value),
-                              (s32) ((lbl_8029E17C * sprite->size.value) + sprite->y.value));
+            DrawQuadAtCorners(&rects[2 + ctx->playerId[i]], 1, (s32) (lbl_8029E170 + sprite->x.current),
+                              (s32) ((lbl_8029E174 * sprite->size.current) + sprite->y.current),
+                              (s32) (lbl_8029E178 + sprite->x.current),
+                              (s32) ((lbl_8029E17C * sprite->size.current) + sprite->y.current));
         }
     }
 }

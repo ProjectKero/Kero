@@ -1387,6 +1387,9 @@ game/DrawScorecardRanking.c:
 game/DrawScorecardHeadToHead.c:
 	.text       start:0x80075208 end:0x80075838
 
+game/TickScorecardState.c:
+	.text       start:0x80075838 end:0x80075F70
+
 game/ScorecardState.c:
 	.text       start:0x80075F70 end:0x80075FB0
 

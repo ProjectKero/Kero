@@ -1051,7 +1051,7 @@ loop_316:
         }
 
         for (slotIndex = 0; slotIndex < 0xC5; slotIndex++) {
-            TickApproachIntegratorWidget((f32 *) &state->widgets[slotIndex]);
+            TickApproachIntegratorWidget(&state->widgets[slotIndex]);
         }
         if (state->unk55 == 0) {
             FadeUpPicwickOverlay(&state->tabGlow[0].value, 0.116666675f);

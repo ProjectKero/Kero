@@ -49,7 +49,7 @@
 #include "game/SetupStrokePlayTurnState.h"
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include "game/sweep_data/fn_80094BFC.h"
-#include "game/fn_80075838.h"
+#include "game/TickScorecardState.h"
 #include "game/sweep_80060BAC.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 
@@ -437,13 +437,13 @@ struct {
     void* p6;
     void* p7;
 } jumptable_8016CCD0 = {
-    (void*)((u8*)fn_80075838 + 0x6A8),
-    (void*)((u8*)fn_80075838 + 0x128),
-    (void*)((u8*)fn_80075838 + 0x24C),
-    (void*)((u8*)fn_80075838 + 0x2E0),
-    (void*)((u8*)fn_80075838 + 0x428),
-    (void*)((u8*)fn_80075838 + 0x4A4),
-    (void*)((u8*)fn_80075838 + 0x4E0)
+    (void*)((u8*)TickScorecardState + 0x6A8),
+    (void*)((u8*)TickScorecardState + 0x128),
+    (void*)((u8*)TickScorecardState + 0x24C),
+    (void*)((u8*)TickScorecardState + 0x2E0),
+    (void*)((u8*)TickScorecardState + 0x428),
+    (void*)((u8*)TickScorecardState + 0x4A4),
+    (void*)((u8*)TickScorecardState + 0x4E0)
 };
 
 u8 gap_05_8016CCEC_data[0x4] = {

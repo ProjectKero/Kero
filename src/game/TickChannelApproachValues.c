@@ -54,11 +54,11 @@ void TickChannelApproachValues(void *ctx, f32 dt) {
         u8 *group = base + 0x558;
 
         for (; i < 9; i++) {
-            TickApproachIntegratorWidget((f32 *) (group + 0x00));
-            TickApproachIntegratorWidget((f32 *) (group + 0x10));
-            TickApproachIntegratorWidget((f32 *) (group + 0x20));
-            TickApproachIntegratorWidget((f32 *) (group + 0x30));
-            TickApproachIntegratorWidget((f32 *) (group + 0x40));
+            TickApproachIntegratorWidget((ApproachValue *) (group + 0x00));
+            TickApproachIntegratorWidget((ApproachValue *) (group + 0x10));
+            TickApproachIntegratorWidget((ApproachValue *) (group + 0x20));
+            TickApproachIntegratorWidget((ApproachValue *) (group + 0x30));
+            TickApproachIntegratorWidget((ApproachValue *) (group + 0x40));
             group += 0x50;
         }
         acc -= step;
@@ -72,8 +72,8 @@ void TickChannelApproachValues(void *ctx, f32 dt) {
         u8 *group = base + 0x828;
 
         for (; i < 8; i++) {
-            TickApproachIntegratorWidget((f32 *) (group + 0x00));
-            TickApproachIntegratorWidget((f32 *) (group + 0x10));
+            TickApproachIntegratorWidget((ApproachValue *) (group + 0x00));
+            TickApproachIntegratorWidget((ApproachValue *) (group + 0x10));
             group += 0x20;
         }
         acc -= step;
@@ -88,7 +88,7 @@ void TickChannelApproachValues(void *ctx, f32 dt) {
             u8 *entry = base + 0x92C;
 
             for (; i < 3; i++) {
-                TickApproachIntegratorWidget((f32 *) entry);
+                TickApproachIntegratorWidget((ApproachValue *) entry);
                 base[0x928 + i] = (s8) (scale * *(f32 *) entry);
                 entry += 0x10;
             }

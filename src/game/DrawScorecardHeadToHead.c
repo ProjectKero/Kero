@@ -57,10 +57,10 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    DrawQuadAtCorners(&rects[0x16], 1, (s32) ctx->sprites[7].x.value,
-                      (s32) (((lbl_8029E188 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C),
-                      (s32) (lbl_8029E190 + ctx->sprites[7].x.value),
-                      (s32) (((lbl_8029E194 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C));
+    DrawQuadAtCorners(&rects[0x16], 1, (s32) ctx->sprites[7].x.current,
+                      (s32) (((lbl_8029E188 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C),
+                      (s32) (lbl_8029E190 + ctx->sprites[7].x.current),
+                      (s32) (((lbl_8029E194 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C));
 
     shape = g_scene->shapeTable->entries[g_actorTable[6]->param2].shape;
     EnableBlendingB();
@@ -68,39 +68,39 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     SetTevPresetB(1);
     holes = ctx->holeCount;
     if (ctx->viewMode == 2) {
-        DrawQuadAtCorners(&rects[0x18], 1, (s32) (ctx->sprites[4].x.value - (lbl_8029E19C * ctx->sprites[4].size.value)),
-                          (s32) ((ctx->sprites[4].y.value - (lbl_8029E198 * ctx->sprites[4].size.value)) - lbl_8029E18C),
-                          (s32) (ctx->sprites[4].x.value + (lbl_8029E19C * ctx->sprites[4].size.value)),
-                          (s32) ((ctx->sprites[4].y.value + (lbl_8029E198 * ctx->sprites[4].size.value)) - lbl_8029E18C));
+        DrawQuadAtCorners(&rects[0x18], 1, (s32) (ctx->sprites[4].x.current - (lbl_8029E19C * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current - (lbl_8029E198 * ctx->sprites[4].size.current)) - lbl_8029E18C),
+                          (s32) (ctx->sprites[4].x.current + (lbl_8029E19C * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current + (lbl_8029E198 * ctx->sprites[4].size.current)) - lbl_8029E18C));
     } else {
-        DrawQuadAtCorners(&rects[0x17], 1, (s32) (ctx->sprites[4].x.value - (lbl_8029E150 * ctx->sprites[4].size.value)),
-                          (s32) ((ctx->sprites[4].y.value - (lbl_8029E14C * ctx->sprites[4].size.value)) - lbl_8029E18C),
-                          (s32) (ctx->sprites[4].x.value + (lbl_8029E150 * ctx->sprites[4].size.value)),
-                          (s32) ((ctx->sprites[4].y.value + (lbl_8029E14C * ctx->sprites[4].size.value)) - lbl_8029E18C));
+        DrawQuadAtCorners(&rects[0x17], 1, (s32) (ctx->sprites[4].x.current - (lbl_8029E150 * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current - (lbl_8029E14C * ctx->sprites[4].size.current)) - lbl_8029E18C),
+                          (s32) (ctx->sprites[4].x.current + (lbl_8029E150 * ctx->sprites[4].size.current)),
+                          (s32) ((ctx->sprites[4].y.current + (lbl_8029E14C * ctx->sprites[4].size.current)) - lbl_8029E18C));
     }
-    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[5].x.value - (lbl_8029E154 * ctx->sprites[5].size.value)),
-                      (s32) ((ctx->sprites[5].y.value - (lbl_8029E154 * ctx->sprites[5].size.value)) - lbl_8029E18C),
-                      (s32) (ctx->sprites[5].x.value + (lbl_8029E154 * ctx->sprites[5].size.value)),
-                      (s32) ((ctx->sprites[5].y.value + (lbl_8029E154 * ctx->sprites[5].size.value)) - lbl_8029E18C));
-    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[6].x.value - (lbl_8029E154 * ctx->sprites[6].size.value)),
-                      (s32) ((ctx->sprites[6].y.value - (lbl_8029E154 * ctx->sprites[6].size.value)) - lbl_8029E18C),
-                      (s32) (ctx->sprites[6].x.value + (lbl_8029E154 * ctx->sprites[6].size.value)),
-                      (s32) ((ctx->sprites[6].y.value + (lbl_8029E154 * ctx->sprites[6].size.value)) - lbl_8029E18C));
-    DrawQuadAtCorners(&rects[0x1A], 1, (s32) ctx->sprites[7].x.value,
-                      (s32) ((ctx->sprites[7].y.value - (lbl_8029E1A0 * ctx->sprites[7].size.value)) - lbl_8029E18C),
-                      (s32) (lbl_8029E1A4 + ctx->sprites[7].x.value),
-                      (s32) ((ctx->sprites[7].y.value + (lbl_8029E1A0 * ctx->sprites[7].size.value)) - lbl_8029E18C));
+    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[5].x.current - (lbl_8029E154 * ctx->sprites[5].size.current)),
+                      (s32) ((ctx->sprites[5].y.current - (lbl_8029E154 * ctx->sprites[5].size.current)) - lbl_8029E18C),
+                      (s32) (ctx->sprites[5].x.current + (lbl_8029E154 * ctx->sprites[5].size.current)),
+                      (s32) ((ctx->sprites[5].y.current + (lbl_8029E154 * ctx->sprites[5].size.current)) - lbl_8029E18C));
+    DrawQuadAtCorners(&rects[0x19], 1, (s32) (ctx->sprites[6].x.current - (lbl_8029E154 * ctx->sprites[6].size.current)),
+                      (s32) ((ctx->sprites[6].y.current - (lbl_8029E154 * ctx->sprites[6].size.current)) - lbl_8029E18C),
+                      (s32) (ctx->sprites[6].x.current + (lbl_8029E154 * ctx->sprites[6].size.current)),
+                      (s32) ((ctx->sprites[6].y.current + (lbl_8029E154 * ctx->sprites[6].size.current)) - lbl_8029E18C));
+    DrawQuadAtCorners(&rects[0x1A], 1, (s32) ctx->sprites[7].x.current,
+                      (s32) ((ctx->sprites[7].y.current - (lbl_8029E1A0 * ctx->sprites[7].size.current)) - lbl_8029E18C),
+                      (s32) (lbl_8029E1A4 + ctx->sprites[7].x.current),
+                      (s32) ((ctx->sprites[7].y.current + (lbl_8029E1A0 * ctx->sprites[7].size.current)) - lbl_8029E18C));
 
     offset = lbl_8029E1A0;
     for (i = 0; i < holes; i++) {
-        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[0][i]], 1, (s32) (ctx->sprites[7].x.value + offset),
-                          (s32) (((lbl_8029E1A8 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C),
-                          (s32) (lbl_8029E1AC + (ctx->sprites[7].x.value + offset)),
-                          (s32) (((lbl_8029E1B0 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C));
-        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[1][i]], 1, (s32) (ctx->sprites[7].x.value + offset),
-                          (s32) (((lbl_8029E1B4 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C),
-                          (s32) (lbl_8029E1AC + (ctx->sprites[7].x.value + offset)),
-                          (s32) (((lbl_8029E1B8 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C));
+        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[0][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
+                          (s32) (((lbl_8029E1A8 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C),
+                          (s32) (lbl_8029E1AC + (ctx->sprites[7].x.current + offset)),
+                          (s32) (((lbl_8029E1B0 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C));
+        DrawQuadAtCorners(&rects[0x1B + ctx->holeIcons[1][i]], 1, (s32) (ctx->sprites[7].x.current + offset),
+                          (s32) (((lbl_8029E1B4 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C),
+                          (s32) (lbl_8029E1AC + (ctx->sprites[7].x.current + offset)),
+                          (s32) (((lbl_8029E1B8 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C));
         offset += lbl_8029E1BC;
     }
 
@@ -108,12 +108,12 @@ void DrawScorecardHeadToHead(ScorecardContext *ctx) {
     EnableBlendingB();
     BindTextTexture(shape->firstPrimitive.textureId);
     SetTevPresetB(1);
-    DrawQuadAtCorners(&rects[2 + ctx->playerId[0]], 1, (s32) (lbl_8029E1C0 + ctx->sprites[7].x.value),
-                      (s32) (((lbl_8029E1C4 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C),
-                      (s32) (lbl_8029E1C8 + ctx->sprites[7].x.value),
-                      (s32) (((lbl_8029E1CC * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C));
-    DrawQuadAtCorners(&rects[2 + ctx->playerId[1]], 1, (s32) (lbl_8029E1C0 + ctx->sprites[7].x.value),
-                      (s32) (((lbl_8029E1D0 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C),
-                      (s32) (lbl_8029E1C8 + ctx->sprites[7].x.value),
-                      (s32) (((lbl_8029E1D4 * ctx->sprites[7].size.value) + ctx->sprites[7].y.value) - lbl_8029E18C));
+    DrawQuadAtCorners(&rects[2 + ctx->playerId[0]], 1, (s32) (lbl_8029E1C0 + ctx->sprites[7].x.current),
+                      (s32) (((lbl_8029E1C4 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C),
+                      (s32) (lbl_8029E1C8 + ctx->sprites[7].x.current),
+                      (s32) (((lbl_8029E1CC * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C));
+    DrawQuadAtCorners(&rects[2 + ctx->playerId[1]], 1, (s32) (lbl_8029E1C0 + ctx->sprites[7].x.current),
+                      (s32) (((lbl_8029E1D0 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C),
+                      (s32) (lbl_8029E1C8 + ctx->sprites[7].x.current),
+                      (s32) (((lbl_8029E1D4 * ctx->sprites[7].size.current) + ctx->sprites[7].y.current) - lbl_8029E18C));
 }

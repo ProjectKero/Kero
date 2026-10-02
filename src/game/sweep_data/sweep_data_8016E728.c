@@ -50,7 +50,7 @@
 #include "game/SetupStrokePlayTurnState.h"
 #include "game/AutoAdvanceStrokePlayThrowResult.h"
 #include "game/sweep_data/fn_80094BFC.h"
-#include "game/fn_80075838.h"
+#include "game/TickScorecardState.h"
 #include "game/sweep_80060BAC.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 #include "game/sweep_data/sweep_data_8016A5F8.h"

@@ -130,7 +130,7 @@ void InitScorecardState(void) {
 
     g_scorecardContext = ctx;
     memset(ctx, 0, sizeof(ScorecardContext));
-    ctx->unk14 = lbl_8029E234;
+    ctx->timer = lbl_8029E234;
 
     switch (g_levelTransitionParams.exitReason) {
     case 4: ctx->viewMode = 1; break;
@@ -214,8 +214,8 @@ void InitScorecardState(void) {
     }
 
     SetSyncDvdRead();
-    ctx->unk19 = 1;
-    ctx->unk1A = 0x14;
+    ctx->state = 1;
+    ctx->delay = 0x14;
     ctx->holeCount = (u8) (*((u8 *) g_currentSaveSlot + 0x41) + 1);
 
     if (ctx->viewMode != 0) {
@@ -340,18 +340,18 @@ void InitScorecardState(void) {
         panel[0x1A] = panel[0x1E] = panel[0x22] = zeroFloat;
     }
 
-    ctx->sprites[4].x.target = ctx->sprites[4].x.value = lbl_8029E23C;
-    ctx->sprites[4].y.target = ctx->sprites[4].y.value = lbl_8029E240;
-    ctx->sprites[4].size.target = ctx->sprites[4].size.value = lbl_8029E244;
-    ctx->sprites[5].x.target = ctx->sprites[5].x.value = lbl_8029E248;
-    ctx->sprites[5].y.target = ctx->sprites[5].y.value = lbl_8029E240;
-    ctx->sprites[6].x.target = ctx->sprites[6].x.value = zeroFloat;
-    ctx->sprites[6].y.target = ctx->sprites[6].y.value = lbl_8029E240;
-    ctx->sprites[7].x.target = ctx->sprites[7].x.value = lbl_8029E220;
-    ctx->sprites[7].y.target = ctx->sprites[7].y.value = lbl_8029E230;
-    ctx->sprites[8].x.target = ctx->sprites[8].x.value = lbl_8029E23C;
-    ctx->sprites[8].y.target = ctx->sprites[8].y.value = lbl_8029E24C;
-    ctx->sprites[8].size.target = ctx->sprites[8].size.value = zeroFloat;
+    ctx->sprites[4].x.target = ctx->sprites[4].x.current = lbl_8029E23C;
+    ctx->sprites[4].y.target = ctx->sprites[4].y.current = lbl_8029E240;
+    ctx->sprites[4].size.target = ctx->sprites[4].size.current = lbl_8029E244;
+    ctx->sprites[5].x.target = ctx->sprites[5].x.current = lbl_8029E248;
+    ctx->sprites[5].y.target = ctx->sprites[5].y.current = lbl_8029E240;
+    ctx->sprites[6].x.target = ctx->sprites[6].x.current = zeroFloat;
+    ctx->sprites[6].y.target = ctx->sprites[6].y.current = lbl_8029E240;
+    ctx->sprites[7].x.target = ctx->sprites[7].x.current = lbl_8029E220;
+    ctx->sprites[7].y.target = ctx->sprites[7].y.current = lbl_8029E230;
+    ctx->sprites[8].x.target = ctx->sprites[8].x.current = lbl_8029E23C;
+    ctx->sprites[8].y.target = ctx->sprites[8].y.current = lbl_8029E24C;
+    ctx->sprites[8].size.target = ctx->sprites[8].size.current = zeroFloat;
 
     {
         void *viewport = ((Scene *) scene)->activeView;

@@ -2,6 +2,7 @@
 #define _GAME_UPDATEVSARENASETUPSTATE
 
 #include <dolphin/types.h>
+#include "game/ApproachValue.h"
 #include "game/GameSystem.h"
 
 /* One entry of the ~197-slot generic animated-value array that starts at
@@ -20,12 +21,7 @@
  * 0x6AC/0x6B0/0x6B4 etc), all of which resolve to `current@base+0` /
  * `target@base+4` / `rate@base+8` for a consistent integer widget index.
  * `threshold` (base+0xC) is never touched by this function. */
-typedef struct VsArenaWidget {
-    f32 current; /* 0x0 */
-    f32 target;  /* 0x4 */
-    f32 rate;    /* 0x8 */
-    f32 threshold; /* 0xC - unconfirmed here, see TickApproachIntegratorWidget's own signature */
-} VsArenaWidget;
+typedef ApproachValue VsArenaWidget;
 
 /* Real persistent state for VS Mode's player-setup wizard (GAME_STATE_
  * VS_ARENA's UpdateVsArenaState, game/GameStates.c - that wrapper
