@@ -1137,14 +1137,9 @@ game/CompareAndTriggerHeight.c:
 game/OrbitRing.c:
 	.text       start:0x80068A20 end:0x80069084
 
-game/fn_80069084.c:
-	.text       start:0x80069084 end:0x800690C0
-
-game/TickFadeOutCountdown.c:
-	.text       start:0x800690C0 end:0x800690F0
-
-game/DrawGlowRings.c:
-	.text       start:0x800690F0 end:0x800698DC
+game/GlowRings.c:
+	.text       start:0x80069084 end:0x800698DC
+	.sdata2     start:0x8029DE68 end:0x8029DE80
 
 game/CreateFadeTask.c:
 	.text       start:0x800698DC end:0x80069974
@@ -1482,26 +1477,9 @@ game/SetCornerShotCorner.c:
 game/SetSharedFloatField0x8.c:
 	.text       start:0x80083178 end:0x800831D0
 
-game/UpdateSceneViewDuel.c:
-	.text       start:0x800831D0 end:0x80083540
-
-game/StartSceneViewDuel.c:
-	.text       start:0x80083540 end:0x80083794
-
-game/UpdateSceneViewBlendOrbit.c:
-	.text       start:0x80083794 end:0x80083B50
-
-game/StartCameraBlendBetweenEyes.c:
-	.text       start:0x80083B50 end:0x80083CBC
-
-game/Nop_80083CBC.c:
-	.text       start:0x80083CBC end:0x80083CC0
-
-game/UpdateSceneViewShake.c:
-	.text       start:0x80083CC0 end:0x80083E58
-
-game/fn_80083E58.c:
-	.text       start:0x80083E58 end:0x80083E94
+game/SceneViewModes.c:
+	.text       start:0x800831D0 end:0x80083E94
+	.sdata2     start:0x8029E520 end:0x8029E528
 
 game/CharacterSelectState.c:
 	.text       start:0x80084260 end:0x80085054

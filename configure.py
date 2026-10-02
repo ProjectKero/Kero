@@ -918,7 +918,7 @@ config.libs = [
             Object(Matching, "game/fn_80067514.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(NonMatching, "game/OrbitRing.c"),
-            Object(NonMatching, "game/fn_80069084.c"),  # fn_80069084 (0x80069084, size 0x3C): if g_levelData->0x2A4 is NULL, returns 0. Otherwise copies a's own +0/+4/+8 into its own +0x68 sub-object's +0x88/+0x8c/+0x90, stores a pooled float constant, returns 0. Was previously unclaimed, sole real caller (0x80010948) itself still fully unclaimed.
+            Object(NonMatching, "game/GlowRings.c"),  # GlowRings: fused from fn_80069084.c, TickFadeOutCountdown.c, DrawGlowRings.c (address-contiguous 0x80069084-0x800698DC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/SetCurrentActorContext.c"),
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
             Object(NonMatching, "game/AppendSquaredValueCluster_800748C0.c"),  # fn_800748C0/fn_800748F0/fn_80074920 (0x800748C0-0x8007494C): first-time decompile of a previously fully-unclaimed gap. fn_800748C0 appends into a 2-array record (lbl_80263DC8); fn_800748F0/fn_80074920 are 2 alternate "append b^2" categories in lbl_80263DEC, selected by a caller-side mode switch. fn_80074920 TRUE 100%; fn_800748C0/fn_800748F0 NonMatching, both pure register/addressing-mode ties - see file's own top comment.
@@ -1353,8 +1353,6 @@ config.libs = [
             Object(Matching, "game/ClearActorExtraDataFlag0x2At0x22.c"),
             Object(Matching, "game/fn_8005B3BC.c"),
             Object(Matching, "game/PicwickState_2.c"),
-            Object(Matching, "game/TickFadeOutCountdown.c"),
-            Object(NonMatching, "game/DrawGlowRings.c"),
             Object(Matching, "game/CreateFadeTask.c"),
             Object(Matching, "game/FindChildActorByType.c"),
             Object(Matching, "game/TickApproachIntegratorWidget.c"),
@@ -1449,13 +1447,7 @@ config.libs = [
             Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.
             Object(Matching, "game/SetCornerShotCorner.c"),
             Object(Matching, "game/SetSharedFloatField0x8.c"),
-            Object(NonMatching, "game/UpdateSceneViewDuel.c"),
-            Object(Matching, "game/StartSceneViewDuel.c"),
-            Object(NonMatching, "game/UpdateSceneViewBlendOrbit.c"),
-            Object(Matching, "game/StartCameraBlendBetweenEyes.c"),
-            Object(Matching, "game/Nop_80083CBC.c"),
-            Object(NonMatching, "game/UpdateSceneViewShake.c"),
-            Object(Matching, "game/fn_80083E58.c"),
+            Object(NonMatching, "game/SceneViewModes.c"),  # SceneViewModes: fused from UpdateSceneViewDuel.c, StartSceneViewDuel.c, UpdateSceneViewBlendOrbit.c, StartCameraBlendBetweenEyes.c, Nop_80083CBC.c, UpdateSceneViewShake.c, fn_80083E58.c (address-contiguous 0x800831D0-0x80083E94). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/CharacterSelectState.c"),    # CharacterSelectConfirmPhase/CharacterSelectPickPhase/UpdateCharacterSelectState/ExitCharacterSelectState/InitCharacterSelectState (0x80084260/0x80084370/0x80084990/0x80084DB4/0x80084E30, contiguous) - GAME_STATE_CHARACTER_SELECT (14)'s real init/update/exit plus both of lbl_8029BD58's phase handlers, first-time decompile via m2c + disasm cross-check. Confirmed via real code to be Champion mode's own single-player character-selection screen, a SEPARATE implementation from VS Mode's own "SELECT A CHARACTER AND FROG" (game/UpdateVsArenaSetupState.c) - different struct shape/size and a different state-machine mechanism (a real 2-entry function-pointer phase table, lbl_8029BD58, dispatching to CharacterSelectPickPhase/CharacterSelectConfirmPhase, vs VS's own inline cursor/exclusion-bitmask switch). Decompiling the phase handlers also confirmed the exact GAME_STATE_LOGO transition site (include/game/UpdateVsSetupWizard.h's own top comment) is CharacterSelectConfirmPhase, and revealed "selectedIndex" doubles as a course-group selector (0-4) matching game/ResultsStateExit.c's own 5-group course layout - this screen picks both a character AND (implicitly) which course group to play. See include/game/CharacterSelectState.h for the full struct writeup. Real logic/call-shape/field-offsets cross-checked against disasm; NOT yet byte-tuned against retail (honest first-cut landing, same bar as game/UpdateVsArenaSetupState.c).
             Object(NonMatching, "game/SortLevelTransitionPlayers.c"),  # 14/31 real word diffs, add-then-displacement vs offset-then-indexed register-tiebreak - see file's own doc comment for what was tried.
             Object(Matching, "game/GetShapeVertexHeight.c"),

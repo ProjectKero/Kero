@@ -1,5 +1,7 @@
 #include <dolphin/types.h>
+#include "game/GameState.h"
 #include "game/SharedConstants.h"
+#include "game/fn_80069084.h"
 #include <dolphin/gx.h>
 #include "game/AlignedMtx44.h"
 #include "game/DrawEngineFlush.h"
@@ -11,16 +13,82 @@
 #include "game/SinCosPoly.h"
 #include "game/DrawGlowRings.h"
 
+
 extern u8 lbl_8024FAA0[]; /* 8-byte rows: left and right texture coordinates (the next row's), top and bottom */
-extern const f32 lbl_8029DE68;
-extern const f32 lbl_8029DE6C; /* 1.0f */
-extern const f32 lbl_8029DE70; /* 255.0f */
-extern const f32 lbl_8029DE74;
-extern const f32 lbl_8029DE78;
-extern const f32 lbl_8029DE7C;
 
 static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
+
+
 static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f32 blend, f32 fade);
+
+/**
+ * @note Address: 0x80069084
+ * @note Size: 0x3C
+ * @note Match: 83.20% (fuzzy)
+ *
+ * NonMatching: pure register-allocation tiebreak (retail keeps the
+ * sub-object base in r5 vs this compiling it into r4) - 8/16-
+ * instruction residual, accepted as an honest tiebreak.
+ *
+ * If `g_levelData->0x2A4` (a sibling "maybe absent" pointer of the
+ * already-confirmed `g_levelData->0x2A0`/`0x2A8` family - see game/
+ * fn_8004F678.c's own doc comment) is NULL, returns 0. Otherwise, into
+ * that pointer's own +0x68 sub-object: copies `a`'s own +0/+4/+8
+ * fields (a Vec3-style triple) into the sub-object's own +0x88/+0x8c/
+ * +0x90 fields, stores a pooled float constant into its own +0x44
+ * field, and returns 0. Was previously unclaimed; sole real caller at
+ * 0x80010948, itself still fully unclaimed. Real struct/field names
+ * beyond the confirmed g_levelData->0x2A4 outer offset unconfirmed -
+ * kept as raw offsets.
+ */
+s32 fn_80069084(void *a) {
+    u8 *outer = *(void **) ((u8 *) g_levelData + 0x2A4);
+
+    if (outer != NULL) {
+        u8 *sub = *(void **) (outer + 0x68);
+        u8 *aB = (u8 *) a;
+        s32 v0 = *(s32 *) (aB + 0);
+        s32 v1 = *(s32 *) (aB + 4);
+        s32 v2 = *(s32 *) (aB + 8);
+        f32 constVal = lbl_8029DE60;
+
+        *(s32 *) (sub + 0x88) = v0;
+        *(s32 *) (sub + 0x8c) = v1;
+        *(s32 *) (sub + 0x90) = v2;
+        *(f32 *) (sub + 0x44) = constVal;
+    }
+
+    return 0;
+}
+
+/**
+ * @note Address: 0x800690C0
+ * @note Size: 0x30
+ * @note Match: 100% (fuzzy)
+ *
+ * Task tick callback for the fade-out countdown task
+ * (game/CreateFadeTask.c's CreateFadeTask). While `self`'s own
+ * +0x44 float is above the floor value kFadeCountdownFloorZero,
+ * subtracts `delta` from it, clamping back up to the floor if it
+ * undershoots. Always returns 0. The trailing `current++; current--;`
+ * is a semantically-empty perturbation needed to reproduce retail's
+ * load scheduling - do not remove it.
+ */
+s32 TickFadeOutCountdown(void *self, f32 delta) {
+    u8 *base = (u8 *) self;
+    f32 current = *(f32 *) (base + 0x44);
+    f32 floor = kFadeCountdownFloorZero;
+
+    if (current > floor) {
+        *(f32 *) (base + 0x44) = *(f32 *) (base + 0x44) - delta;
+        if (*(f32 *) (base + 0x44) < floor) {
+            *(f32 *) (base + 0x44) = floor;
+        }
+    }
+    current++;
+    current--;
+    return 0;
+}
 
 /**
  * @note Address: 0x800690F0
@@ -46,7 +114,7 @@ void DrawGlowRings(SceneView *view, Actor *node, ParticleItem *item) {
     s32 fog;
 
     if (item->timer > kFadeCountdownFloorZero) {
-        age = lbl_8029DE68 * (lbl_8029DE60 - item->timer);
+        age = 0.5f * (lbl_8029DE60 - item->timer);
         Mtx44Identity(mtx.m);
         mtx.m[3][0] = item->pos.x;
         mtx.m[3][1] = item->pos.y;
@@ -54,22 +122,22 @@ void DrawGlowRings(SceneView *view, Actor *node, ParticleItem *item) {
         SetChannelMtx(0, mtx.m);
         fog = SetActorTexturedBlendState(item);
         fade = EvaluatePackedCurve(data->rings[0].fade, 4, age);
-        if (fade < lbl_8029DE6C) {
+        if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[0].blend, 2, age);
             DrawFadingRing(0xF, data->shapes[0], data->shapes[0] + 4, 0x62D3FA00, 0xAEB40000, blend, fade);
         }
         fade = EvaluatePackedCurve(data->rings[1].fade, 4, age);
-        if (fade < lbl_8029DE6C) {
+        if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[1].blend, 2, age);
             DrawFadingRing(0xF, data->shapes[0], data->shapes[0] + 4, 0xB091FF00, 0x1EFF2F00, blend, fade);
         }
         fade = EvaluatePackedCurve(data->rings[2].fade, 4, age);
-        if (fade < lbl_8029DE6C) {
+        if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[2].blend, 2, age);
             DrawFadingRing(0xF, data->shapes[0], data->shapes[0] + 4, 0xFF91A300, 0x1EB1FF00, blend, fade);
         }
         fade = EvaluatePackedCurve(data->rings[3].fade, 4, age);
-        if (fade < lbl_8029DE6C) {
+        if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[3].blend, 2, age);
             DrawFadingTube(0x22, data->shapes[2], data->shapes[2] + 4, 0x62D3FA00, 0xAEB40000, blend, fade);
         }
@@ -109,17 +177,17 @@ static void DrawFadingTube(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
     f32 cosine;
     s32 side;
 
-    bottom[3] = top[3] = (s32) (lbl_8029DE70 * (lbl_8029DE6C - fade));
+    bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     ClearVtxDesc(0);
     SetVtxAttr(0, 9, 1, 1, 4, 0);
     SetVtxAttr(0, 0xB, 1, 1, 5, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
-    angle = lbl_8029DE74;
+    angle = 0.7853982f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 0x20);
     for (side = 0; side < 4; side++) {
         SinCosPoly(&sine, &cosine, angle);
-        angle += lbl_8029DE78;
+        angle += 1.5707964f;
         GXPosition3f32(outer * sine, topY, outer * cosine);
         GXColor4u8(top[0], top[1], top[2], top[3]);
         GXTexCoord2s16(row[4], row[5]);
@@ -177,7 +245,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
     s32 pass;
     s32 segment;
 
-    bottom[3] = top[3] = (s32) (lbl_8029DE70 * (lbl_8029DE6C - fade));
+    bottom[3] = top[3] = (s32) (255.0f * (1.0f - fade));
     for (pass = 0; pass < 2; pass++) {
         cull = 2;
         if (pass == 0) {
@@ -195,7 +263,7 @@ static void DrawFadingRing(s32 a, f32 *from, f32 *to, u32 colorA, u32 colorB, f3
         for (segment = 0; segment <= 12; segment++) {
             SinCosPoly(&sine, &cosine, angle);
             uv = row + col * 2;
-            angle += lbl_8029DE7C;
+            angle += 0.5235988f;
             col ^= 2;
             GXPosition3f32(outer * sine, topY, outer * cosine);
             GXColor4u8(top[0], top[1], top[2], top[3]);
