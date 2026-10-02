@@ -245,7 +245,7 @@
 230 OpForwardActorInitValue27
 231 OpForwardActorInitValue22
 232 OpForwardActorInitValue21
-233 OpForwardResolvedOffsetCall3
+233 OpInitActorCode1C
 234 OpForwardActorInitValue24
 235 OpForwardActorInitValue23
 236 OpForwardResolvedOffsetCall4
