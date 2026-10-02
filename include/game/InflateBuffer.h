@@ -9,8 +9,8 @@
  * and zlib/zlib.h for the full evidence this is real, confirmed zlib usage
  * (not a bespoke LZ variant). Called by game/LoadDvdAssetEntry.c (the
  * generic "load a DVD asset-table entry, decompress if LZ-tagged" step) and,
- * per an 8x-in-a-row call shape, by the still-unclaimed fn_8006E930 multi-
- * sub-resource archive loader as well - a real, reusable primitive shared by
+ * per an 8x-in-a-row call shape, by game/LoadResultsDemoArchive.c, the multi-
+ * section archive loader as well - a real, reusable primitive shared by
  * both pipelines.
  *
  * `dst` is the pre-allocated destination buffer (must already be sized to

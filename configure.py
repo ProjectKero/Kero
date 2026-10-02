@@ -1371,6 +1371,7 @@ config.libs = [
             Object(NonMatching, "game/AssignResultsPlaceScaleRecords.c"),  # AssignResultsPlaceScaleRecords (0x8006FC38, size 0x2AC): ranks the players by time and gives each banner record its place type and anchor. First decompile.
             Object(Matching, "game/SetResultsMessageText.c"),
             Object(Matching, "game/ShiftAndStoreHistoryByte.c"),
+            Object(NonMatching, "game/LoadResultsDemoArchive.c"),
             Object(NonMatching, "game/DrawResultsPromptPopup.c"),  # DrawResultsPromptPopup (0x8006EF64, size 0x170): the results prompt popup's draw hook. First decompile.
             Object(NonMatching, "game/ResultsPhases.c"),  # 0x80070068-0x80070E3C: the results screen's five substate handlers (prompt popup, score tally, digit roll, digit reveal, fade out). First decompile.
             Object(Matching, "game/sweep/sweep_80070E3C.c"),
@@ -1619,7 +1620,7 @@ config.libs = [
             Object(Matching, "game/DepthSortedDrawList.c"),
             Object(Matching, "game/ClearStreamBuffer.c"),
             Object(Matching, "game/AllocStreamBuffer.c"),
-            Object(Matching, "game/sweep/sweep_8012EAD8.c"),
+            Object(Matching, "game/GetStreamBufferLimit.c"),
             Object(NonMatching, "game/ActorEventLowOpCluster_80135394.c"),  # 8 functions covering address range 0x80135394-0x8013567C (previously a fully-unclaimed auto-blob gap), all real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpShiftRightArithmetic, OpShiftLeft, OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpPushImmediate32, OpInitOwnerHandleClearFlagAndForwardResolvedOffset - a coherent little stack-VM instruction family operating directly on record->argSlots/argSlotIndex (this table's handlers get only `dest`, no external `list`). 5/8 TRUE 100% (OpBitwiseNot, OpPushIndirect, OpPushLocal, OpPushGlobal, OpInitOwnerHandleClearFlagAndForwardResolvedOffset). 3/8 NonMatching with honest documented register/scheduling residuals only (OpShiftRightArithmetic/OpShiftLeft: a shared address-computation scheduling tie; OpPushImmediate32: a pure r5/r6 register-tiebreak) - see each function's own doc comment for what was tried.
             Object(Matching, "game/OpSetActorEventFlag0x80.c"),
             Object(NonMatching, "game/ActorEventLowOpCluster_8013568C.c"),  # 2 functions covering address range 0x8013568C-0x80135750, both real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpStringEquals (pops 2 argSlots, resolves each through owner+8's relative-offset table, strcmp()s them, pushes 1/0 - real logic 100%, NonMatching: 4-byte load-scheduling tie between the two resolved-index reads, see file's own comment) and OpPushResult (pushes dest->result onto argSlots, TRUE 100%).

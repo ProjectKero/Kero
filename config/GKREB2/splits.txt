@@ -1180,6 +1180,9 @@ game/fn_8006E440.c:
 game/StoreFontAtlasFieldGlobal.c:
 	.text       start:0x8006E8FC end:0x8006E930
 
+game/LoadResultsDemoArchive.c:
+	.text       start:0x8006E930 end:0x8006EF64
+
 game/DrawResultsPromptPopup.c:
 	.text       start:0x8006EF64 end:0x8006F0D4
 
@@ -3348,7 +3351,7 @@ game/OpenAndReadDvdAudioStream.c:
 game/ServiceLargeStreamBuffer.c:
 	.text       start:0x8012E88C end:0x8012EAD8
 
-game/sweep/sweep_8012EAD8.c:
+game/GetStreamBufferLimit.c:
 	.text       start:0x8012EAD8 end:0x8012EAE0
 
 game/CloseStreamBufferSlot.c:

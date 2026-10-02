@@ -11,6 +11,7 @@
 #include "game/LoadDvdAssetEntry.h"
 #include "game/RenderSlotKeyTable.h"
 #include "game/Actor.h"
+#include "game/InitRenderSlotFromTemplate.h"
 
 
 /**
@@ -28,7 +29,7 @@
  * non-NULL) the vertex buffer from AllocShapeVertexBuffer(link). Finishes with
  * SwitchAnimChannel(ctx, 0).
  */
-void InitRenderSlotFromTemplate(void *ctx, void *link) {
+void InitRenderSlotFromTemplate(Actor *ctx, ParsedBlobHeader *link) {
     RenderSlotExtraData *extraData;
     f32 scale;
 
@@ -42,8 +43,8 @@ void InitRenderSlotFromTemplate(void *ctx, void *link) {
     extraData->pendingAnim = -1;
     extraData->animSpeed = scale;
     extraData->link = link;
-    extraData->unkE0 = *(u16 *) ((u8 *) link + 0x58);
-    extraData->unkE2 = *(u16 *) ((u8 *) link + 0x5A);
+    extraData->unkE0 = link->firstTexIndex;
+    extraData->unkE2 = link->firstTexBindingIndex;
     if (link != NULL) {
         extraData->vertexBuffer = AllocShapeVertexBuffer(link);
     }

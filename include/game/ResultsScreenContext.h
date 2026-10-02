@@ -33,11 +33,13 @@ typedef struct ResultsScreenContext {
     PadTriggerPopupRecord *popup;    /* 0x10: the phase's prompt popup */
     void *popupWidget;               /* 0x14: from SetupHelpPopupWidget */
     s32 characterCount;              /* 0x18: characters spawned by SpawnCharacterActor */
-    void *characterParts[7][3];      /* 0x1C: each character's model actors */
+    Actor *characterParts[7][3];     /* 0x1C: each character's model actors; [5][0] and [6][0] are the "item" and "box" props */
     PadSlot *pads[4];                /* 0x70 */
     TextureCacheEntry texCache[2];   /* 0x80 */
     void *awardTexBuffer;            /* 0x98: the loaded award texture archive */
-    u8 pad9C[0x13BC - 0x9C];         /* 0x9C */
+    u8 pad9C[0x13B8 - 0x9C];         /* 0x9C */
+    u8 unk13B8;                      /* 0x13B8: set to 2 once LoadResultsDemoArchive has run */
+    u8 pad13B9[3];                   /* 0x13B9 */
     ScaleRecord *scaleRecords[4];    /* 0x13BC */
     TypewriterText *messageText;     /* 0x13CC */
     Actor *sfxEmitter;               /* 0x13D0: the looping tally sound */

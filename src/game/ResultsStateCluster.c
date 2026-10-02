@@ -534,7 +534,7 @@ void ExitResultsState(void) {
 #include "game/Actor.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/AllocScaleRecord.h"
-#include "game/fn_8006E930.h"
+#include "game/LoadResultsDemoArchive.h"
 #include "game/LoadAndPlayAmbientTrackFromDvd.h"
 /* real signature unconfirmed */
 /* real signature unconfirmed */
@@ -614,8 +614,8 @@ void ExitResultsState(void) {
  * not genuine arguments - each of those callees' OWN confirmed-matching
  * signature (cited via its real header) was used instead. `SpawnCharacterActor`
  * is now decompiled (see its own file); `FindAmbientTrackChannel`/
- * `LoadAndPlayAmbientTrackFromDvd`/`fn_8006E930` are still undecompiled -
- * their signatures above are working guesses from this call site only.
+ * `LoadAndPlayAmbientTrackFromDvd` is still undecompiled -
+ * its signature above is a working guess from this call site only.
  */
 void InitResultsState(void) {
     ResultsScreenContext *ctx;
@@ -732,7 +732,7 @@ void InitResultsState(void) {
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;
     ctx->unk13D4 = -1;
-    fn_8006E930(ctx, g_fadeState.flags, &g_fadeState);
+    LoadResultsDemoArchive(ctx);
 
     g_frameTimeNeedsReset = 1;
 }
