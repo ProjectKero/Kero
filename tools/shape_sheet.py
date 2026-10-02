@@ -52,6 +52,21 @@ def read_textures(data):
     return textures
 
 
+def read_bindings(data):
+    """The texture bindings (header words 6/7: count, offset): DrawItemLists whose
+    items name the texture index in their +8 field. A primitive's texture id is
+    a binding index, not a texture index; a binding with several items layers
+    textures, of which the first real one is shown."""
+    count, off = struct.unpack_from('>II', data, 0x18)
+    out = []
+    for _ in range(count):
+        items = data[off + 0x1E]
+        textures = [struct.unpack_from('>h', data, off + 0x20 + k * 0x28 + 8)[0] for k in range(items)]
+        out.append(textures)
+        off += 0x20 + items * 0x28
+    return out
+
+
 def shape_offsets(data):
     h = struct.unpack_from('>24I', data, 0)
     return struct.unpack_from('>%dI' % h[3], data, h[4])
@@ -133,7 +148,10 @@ def corner_uv(prim, corner):
     return u / 1024.0, v / 1024.0
 
 
-def texture_image(textures, cache, index):
+def texture_image(textures, cache, index, bindings=None):
+    if bindings is not None:
+        real = [t for t in (bindings[index] if 0 <= index < len(bindings) else []) if t >= 0]
+        index = real[0] if real else -1
     if index in cache:
         return cache[index]
     img = None
@@ -150,7 +168,7 @@ def project(pts, axes):
     return [(p[axes[0]], p[axes[1]]) for p in pts]
 
 
-def render_view(prims, textures, cache, axes, size, flip_y=True):
+def render_view(prims, textures, cache, axes, size, flip_y=True, bindings=None):
     """Renders the shape's triangles with their textures; returns an RGBA image."""
     canvas = np.full((size, size, 4), 255, dtype=np.uint8)
     zbuf = np.full((size, size), -1e30)
@@ -172,7 +190,7 @@ def render_view(prims, textures, cache, axes, size, flip_y=True):
         return x, (size - y) if flip_y else y
 
     for pr in prims:
-        tex = texture_image(textures, cache, pr.texture)
+        tex = texture_image(textures, cache, pr.texture, bindings)
         for a, b, c in pr.tris:
             try:
                 pa, pb, pc = pr.pos[a[0]], pr.pos[b[0]], pr.pos[c[0]]
@@ -253,13 +271,14 @@ def main():
     path = os.path.join('orig/GKREB2/files', name)
     data = vm.load_blob(path)
     textures = read_textures(data)
+    bindings = read_bindings(data)
     offsets = shape_offsets(data)
     wanted = parse_ranges(rest, len(offsets))
     if listing:
         for s in wanted:
             mn, mx, fl, prims = read_shape(data, offsets[s])
             print(s, 'flags', fl, 'bbox', tuple(round(x, 2) for x in mn), tuple(round(x, 2) for x in mx),
-                  'prims', [(hex(p.flags), p.texture, len(p.pos), len(p.tris)) for p in prims])
+                  'prims', [(hex(p.flags), 'binding %d -> %s' % (p.texture, bindings[p.texture] if p.texture < len(bindings) else '?'), len(p.pos), len(p.tris)) for p in prims])
         return
     cache = {}
     per_sheet = cols * 4
@@ -279,7 +298,7 @@ def main():
             cy = (n // cols) * (cell + 14)
             dr.text((cx + 3, cy + 1), 'shape %d  prims %d  flags %d' % (s, len(prims), fl), fill='red')
             for k, axes in enumerate(((0, 1), (2, 1), (0, 2))):
-                img = render_view(prims, textures, cache, axes, cell, flip_y=True)
+                img = render_view(prims, textures, cache, axes, cell, flip_y=True, bindings=bindings)
                 sheet.paste(img.convert('RGB'), (cx + k * cell, cy + 14))
         sheet_no += 1
         dest = out if out and len(wanted) <= per_sheet else 'build/scratch/sheet_%s_%d.png' % (os.path.splitext(name)[0], sheet_no)
