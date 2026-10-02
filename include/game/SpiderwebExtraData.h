@@ -1,0 +1,37 @@
+#ifndef GAME_SPIDERWEBEXTRADATA_H
+#define GAME_SPIDERWEBEXTRADATA_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+
+struct Actor;
+
+/* SpiderwebExtraData.state */
+#define SPIDERWEB_IDLE 0
+#define SPIDERWEB_PRESSING 1 /* the holder is sinking into the web */
+#define SPIDERWEB_REBOUND 2  /* the web springs back, launching the holder */
+#define SPIDERWEB_DONE 3
+
+/* Actor.extraData of a spiderweb trampoline: a flat ring of 25 points (a
+ * centre and three rings of eight spokes, as CreateActorRingShapeRecord
+ * builds them) that sinks under the frog and springs it back out. */
+typedef struct SpiderwebExtraData {
+    u8 pad00[0x1C];
+    struct Actor *holder; /* 0x1C: the actor sunk into the web, or NULL */
+    f32 timer;            /* 0x20: seconds into the current state */
+    f32 idleTimer;        /* 0x24: seconds the web has sat empty after its last bounce */
+    f32 radius;           /* 0x28: scales the ring's points; the reach of FindNearestShapePoint */
+    u16 sides;            /* 0x2C: which half of the web was hit (HitActorCode13) */
+    u8 pad2E[2];
+    f32 amplitude;        /* 0x30: how far the pressed spoke is moved at the deepest */
+    f32 depth;            /* 0x34: where it sinks to (negative) */
+    f32 normalY;          /* 0x38: the up component of the rebuilt vertex normals */
+    f32 mass;             /* 0x3C: the holder's weight; sets the spring's period */
+    f32 holderDistance;   /* 0x40: how far the holder was when it landed, times a constant */
+    f32 launchPower;      /* 0x44 */
+    Vec holderPos;        /* 0x48: where the holder was when it landed */
+    u16 spoke;            /* 0x54: the ring point the holder sank into */
+    u16 state;            /* 0x56: SPIDERWEB_* */
+} SpiderwebExtraData;
+
+#endif

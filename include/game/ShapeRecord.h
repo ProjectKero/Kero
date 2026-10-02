@@ -28,10 +28,8 @@
 /* One vertex of a primitive, as CreateActorRingShapeRecord builds them. */
 typedef struct ShapeVertex {
     Vec pos;    /* 0x00 */
-    u16 unkC;   /* 0x0C: {0, 0x4000, 0, 0} in the ring shape */
-    u16 unkE;
-    u16 unk10;
-    u16 unk12;
+    S16Vec normal; /* 0x0C: 14 fraction bits */
+    u16 pad12;
     s16 u;      /* 0x14: texture coordinates, 1024 = 1.0 */
     s16 v;      /* 0x16 */
 } ShapeVertex; /* size 0x18 */

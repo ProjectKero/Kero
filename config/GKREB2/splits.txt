@@ -1470,14 +1470,8 @@ game/SortLevelTransitionPlayers.c:
 game/CompareLevelTransitionParamRecords.c:
 	.text       start:0x800850D0 end:0x800851B8
 
-game/GetShapeVertexHeight.c:
-	.text       start:0x800851B8 end:0x800851E0
-
-game/CreateActorRingShapeRecord.c:
-	.text       start:0x800854B0 end:0x80085980
-
-game/FindNearestShapePoint.c:
-	.text       start:0x80085980 end:0x80085AD4
+game/SpiderwebTrampoline.c:
+	.text       start:0x800851B8 end:0x80086378
 
 game/GetActorExtraDataShortField0x2E.c:
 	.text       start:0x80086378 end:0x80086384

@@ -14,7 +14,8 @@
 #include "game/CosPoly.h"
 #include "game/GetShapeVertexHeight.h"
 #include "game/JitteredWaves.h"
-#include "game/fn_800851E0.h"
+#include "game/SetSpiderwebSpokeDepth.h"
+#include "game/SpiderwebExtraData.h"
 #include "game/FastSqrt.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
@@ -65,7 +66,7 @@
  */
 s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
     u8 *extra;
-    u8 *targetExtra;
+    SpiderwebExtraData *targetExtra;
     s32 result;
     f32 half, dx, dz, distSq, radiusSq;
 
@@ -82,30 +83,30 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
         if (result >= 0) {
             FireActorMovementEvent(mover, 8);
 
-            targetExtra = (u8 *) target->extraData;
-            *(u16 *) (targetExtra + 0x54) = (u16) result;
-            *(f32 *) (targetExtra + 0x3c) = *(f32 *) ((u8 *) mover->extraData + 0x18);
-            *(f32 *) (targetExtra + 0x34) = -0.5f;
+            targetExtra = target->extraData;
+            targetExtra->spoke = (u16) result;
+            targetExtra->mass = *(f32 *) ((u8 *) mover->extraData + 0x18);
+            targetExtra->depth = -0.5f;
             *(u16 *) ((u8 *) target + 0x14) = lbl_8029BD64;
-            *(f32 *) (targetExtra + 0x20) = lbl_8029D994;
-            *(u16 *) (targetExtra + 0x56) = 1;
-            *(Actor **) (targetExtra + 0x1c) = mover;
-            *(Vec *) (targetExtra + 0x48) = mover->pos;
+            targetExtra->timer = lbl_8029D994;
+            targetExtra->state = 1;
+            targetExtra->holder = mover;
+            targetExtra->holderPos = mover->pos;
 
-            half = lbl_8029D998 * (*(f32 *) (targetExtra + 0x28) / 3.0f);
+            half = lbl_8029D998 * (targetExtra->radius / 3.0f);
             radiusSq = half * half;
             dx = target->pos.x - mover->pos.x;
             dz = target->pos.z - mover->pos.z;
             distSq = dx * dx + dz * dz;
 
             if (distSq < radiusSq) {
-                *(u16 *) (targetExtra + 0x2c) |= 1;
+                targetExtra->sides |= 1;
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
                     StartActorEvent(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
                 }
                 PlaySfxAtPositionB(0x105, &target->pos.x, lbl_8029D9A0);
             } else {
-                *(u16 *) (targetExtra + 0x2c) |= 2;
+                targetExtra->sides |= 2;
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
                     StartActorEvent(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
                 }
@@ -137,8 +138,8 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
  * resets `sub->0x20` to 0 and advances to state 2 (retail tests the two
  * bits as two separate branches with the same body).
  * State 2: accumulates `sub->0x20` by `delta`, computes a
- * `CosPoly(sub->0x20 / 0.8)`-based value forwarded to the still-
- * unclaimed `fn_800851E0` (a per-table-entry setter) and to
+ * `CosPoly(sub->0x20 / 0.8)`-based value forwarded to
+ * `SetSpiderwebSpokeDepth` (the spiderweb ring press) and to
  * `GetShapeVertexHeight` (blended into the attached actor's own `+0x3c`/
  * `sub->0x4c`, with the actor's Y scale as the weight); once `sub->0x20 >= 0.8`, restarts the timer, caches `sub->0x34` into
  * `sub->0x30` and advances to state 3, dispatching event 3.
@@ -154,22 +155,22 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
  */
 void TickAttachedProjectile(void *a, Actor *b) {
     Actor *attached;
-    u8 *sub = (u8 *) b->extraData;
-    u16 phase = *(u16 *) (sub + 0x56);
+    SpiderwebExtraData *sub = b->extraData;
+    u16 phase = sub->state;
 
-    attached = *(Actor **) (sub + 0x1c);
+    attached = sub->holder;
 
     switch (phase) {
     case 0:
         break;
     case 1:
-        *(f32 *) (sub + 0x20) += *(f32 *) ((u8 *) a + 0x4);
-        if (*(u16 *) (sub + 0x2c) & 2) {
-            *(f32 *) (sub + 0x20) = lbl_8029D994;
-            *(u16 *) (sub + 0x56) = 2;
-        } else if (*(u16 *) (sub + 0x2c) & 1) {
-            *(f32 *) (sub + 0x20) = lbl_8029D994;
-            *(u16 *) (sub + 0x56) = 2;
+        sub->timer += *(f32 *) ((u8 *) a + 0x4);
+        if (sub->sides & 2) {
+            sub->timer = lbl_8029D994;
+            sub->state = 2;
+        } else if (sub->sides & 1) {
+            sub->timer = lbl_8029D994;
+            sub->state = 2;
         }
         break;
     case 2: {
@@ -177,20 +178,20 @@ void TickAttachedProjectile(void *a, Actor *b) {
         void *tableEntry;
         f32 blended;
 
-        *(f32 *) (sub + 0x20) += *(f32 *) ((u8 *) a + 0x4);
-        cosVal = CosPoly(*(f32 *) (sub + 0x20) / 0.8f);
+        sub->timer += *(f32 *) ((u8 *) a + 0x4);
+        cosVal = CosPoly(sub->timer / 0.8f);
         tableEntry = g_scene->shapeTable->entries[b->param2].shape;
 
-        fn_800851E0(sub, tableEntry, *(u16 *) (sub + 0x54), *(f32 *) (sub + 0x34) * cosVal);
-        blended = GetShapeVertexHeight(b, *(u16 *) (sub + 0x54));
+        SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, sub->depth * cosVal);
+        blended = GetShapeVertexHeight(b, sub->spoke);
         blended = b->scale.y * blended + b->pos.y;
         attached->pos.y = blended;
-        *(f32 *) (sub + 0x4c) = attached->pos.y;
+        sub->holderPos.y = attached->pos.y;
 
-        if (*(f32 *) (sub + 0x20) >= 0.8f) {
-            *(f32 *) (sub + 0x20) = lbl_8029D994;
-            *(f32 *) (sub + 0x30) = *(f32 *) (sub + 0x34);
-            *(u16 *) (sub + 0x56) = 3;
+        if (sub->timer >= 0.8f) {
+            sub->timer = lbl_8029D994;
+            sub->amplitude = sub->depth;
+            sub->state = 3;
             if (b->flags & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 3);
             }
@@ -201,24 +202,24 @@ void TickAttachedProjectile(void *a, Actor *b) {
         TickAttachedProjectileState3(a, b, sub);
         break;
     case 4:
-        *(f32 *) (sub + 0x20) = lbl_8029D994;
+        sub->timer = lbl_8029D994;
         *(u16 *) ((u8 *) b + 0x14) = lbl_8029BD60;
-        *(u16 *) (sub + 0x56) = 0;
+        sub->state = 0;
         *(u16 *) ((u8 *) b + 0x14) = lbl_8029BD60;
         break;
     }
 
-    if (attached != NULL && (*(u16 *) (sub + 0x2c) & 2)) {
+    if (attached != NULL && (sub->sides & 2)) {
         f32 p;
 
         p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, 1.0f);
-        attached->pos.x = *(f32 *) (sub + 0x48) + 0.2f * p;
+        attached->pos.x = sub->holderPos.x + 0.2f * p;
 
         p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, 1.0f);
-        attached->pos.y = *(f32 *) (sub + 0x4c) + 0.2f * p;
+        attached->pos.y = sub->holderPos.y + 0.2f * p;
 
         p = SampleJitteredSquareWave(*(f32 *) a, lbl_8029D994, lbl_8029D994, 1.0f);
-        attached->pos.z = *(f32 *) (sub + 0x50) + 0.2f * p;
+        attached->pos.z = sub->holderPos.z + 0.2f * p;
     }
 }
 
@@ -240,7 +241,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
  * `sqrt(20.0 / sub->0x3c)` (FastSqrt, same NR idiom as everywhere
  * else in this cluster) run through `CosPoly`, scales it by
  * `sub->0x30` and the remaining half-window, and forwards it to the
- * same still-unclaimed `fn_800851E0` table setter game/
+ * same `SetSpiderwebSpokeDepth` ring press game/
  * TickAttachedProjectile.c's own state 2 uses. If the record has an attached
  * actor, blends its own position via `GetShapeVertexHeight` (same as state 2);
  * otherwise integrates `sub->0x24` and sets a flag bit on `b` once it
@@ -261,44 +262,43 @@ void TickAttachedProjectile(void *a, Actor *b) {
  *
  * NonMatching: float register allocation around the sqrt/CosPoly part.
  */
-s32 TickAttachedProjectileState3(void *a, Actor *b, void *sub_) {
-    u8 *sub = (u8 *) sub_;
+s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
     f32 remaining;
 
-    *(f32 *) (sub + 0x20) += *(f32 *) ((u8 *) a + 0x4);
-    remaining = lbl_8029D998 - *(f32 *) (sub + 0x20);
+    sub->timer += *(f32 *) ((u8 *) a + 0x4);
+    remaining = lbl_8029D998 - sub->timer;
 
     if (remaining < lbl_8029D994) {
-        *(f32 *) (sub + 0x20) = lbl_8029D994;
-        *(f32 *) (sub + 0x30) = lbl_8029D994;
+        sub->timer = lbl_8029D994;
+        sub->amplitude = lbl_8029D994;
         if (b->flags & 0x800000) {
             StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 6);
         }
-        *(u16 *) (sub + 0x56) = 4;
+        sub->state = 4;
         return 1;
     }
 
     {
         f32 halfRemaining = remaining * 0.5f;
-        f32 ratio = lbl_8029D9A0 / *(f32 *) (sub + 0x3c);
+        f32 ratio = lbl_8029D9A0 / sub->mass;
         f32 sqrtRatio = FastSqrt(ratio);
-        f32 cosVal = CosPoly(*(f32 *) (sub + 0x3c) * sqrtRatio);
-        f32 scaled = *(f32 *) (sub + 0x30) * cosVal * halfRemaining;
+        f32 cosVal = CosPoly(sub->mass * sqrtRatio);
+        f32 scaled = sub->amplitude * cosVal * halfRemaining;
         void *tableEntry = g_scene->shapeTable->entries[b->param2].shape;
         Actor *attached;
 
-        fn_800851E0(sub, tableEntry, *(u16 *) (sub + 0x54), scaled);
+        SetSpiderwebSpokeDepth(sub, tableEntry, sub->spoke, scaled);
 
-        attached = *(Actor **) (sub + 0x1c);
+        attached = sub->holder;
         if (attached != NULL) {
-            f32 blended = GetShapeVertexHeight(b, *(u16 *) (sub + 0x54));
+            f32 blended = GetShapeVertexHeight(b, sub->spoke);
 
             blended = b->scale.y * blended + b->pos.y;
             attached->pos.y = blended;
-            *(f32 *) (sub + 0x4c) = attached->pos.y;
+            sub->holderPos.y = attached->pos.y;
         } else if (!(*(u32 *) ((u8 *) b + 0x10) & 4)) {
-            *(f32 *) (sub + 0x24) += *(f32 *) ((u8 *) a + 0x4);
-            if (*(f32 *) (sub + 0x24) >= 0.5f) {
+            sub->idleTimer += *(f32 *) ((u8 *) a + 0x4);
+            if (sub->idleTimer >= 0.5f) {
                 *(u32 *) ((u8 *) b + 0x10) |= 4;
             }
         }
@@ -316,29 +316,29 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, void *sub_) {
             angle = *(f32 *) ((u8 *) ctx + 0xc);
             if (angle >= -1e-07f) {
                 angle = -1.0471976f;
-                speed1 = CalcProjectileSpeed(lbl_8029D998 * *(f32 *) (sub + 0x28), angle, *(f32 *) (sub + 0x3c));
+                speed1 = CalcProjectileSpeed(lbl_8029D998 * sub->radius, angle, sub->mass);
             } else if (angle < -1.308997f) {
                 angle = -1.308997f;
             }
 
-            speed2 = *(f32 *) (sub + 0x44) * *(f32 *) ((u8 *) g_levelData + 0x468);
-            speed1 = CalcProjectileSpeed(lbl_8029D998 * *(f32 *) (sub + 0x28), angle, *(f32 *) (sub + 0x3c));
+            speed2 = sub->launchPower * *(f32 *) ((u8 *) g_levelData + 0x468);
+            speed1 = CalcProjectileSpeed(lbl_8029D998 * sub->radius, angle, sub->mass);
             if (speed2 < speed1) {
                 speed2 = speed1;
             }
 
             ResetWalkerForLaunch((Actor *) attached, 0, speed2, angle);
-            *(void **) (sub + 0x1c) = NULL;
+            sub->holder = NULL;
             PlaySfxAtPositionB(0x107, &b->pos.x, 60.0f);
 
             if (b->flags & 0x800000) {
-                if (*(u16 *) (sub + 0x2c) & 1) {
+                if (sub->sides & 1) {
                     StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 4);
-                } else if (*(u16 *) (sub + 0x2c) & 2) {
+                } else if (sub->sides & 2) {
                     StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 5);
                 }
             }
-            *(u16 *) (sub + 0x2c) &= ~3;
+            sub->sides &= ~3;
         }
     }
 

@@ -1144,7 +1144,9 @@ typedef struct LevelData {
     Vec aimDir;                 /* 0x324: the flat unit direction from aimFrom to aimPoint */
     u8 pad330[0x36C - 0x330];
     Vec aimPoint;               /* 0x36C: where the aim was last pointed */
-    u8 pad378[0x85F0 - 0x378];
+    u8 pad378[0x468 - 0x378];
+    f32 shotPower;              /* 0x468: the power meter, 0 to 1 */
+    u8 pad46C[0x85F0 - 0x46C];
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
     u8 pad85F1[0x86B0 - 0x85F1];
 } LevelData;

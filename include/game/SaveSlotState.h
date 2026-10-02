@@ -83,7 +83,9 @@ typedef struct SaveSlotData {
     u8 pad82[0x84 - 0x82];
     u16 saveCount; /* +0x84 - saves made, counted up to 50; the 50th unlocks King
                     * Hippity-Hop (UpdateSaveScreenActorState) */
-    u8 pad86[0xB6 - 0x86];
+    u8 pad86[0x92 - 0x86];
+    u16 webBounceCount; /* +0x92 - spiderweb launches, counted up to 50; the 50th unlocks UnlockBottleCap(0x13) */
+    u8 pad94[0xB6 - 0x94];
     u8 bgmVolume; /* +0xB6 - see include/game/GameSettings.h; also read as
                     * a bitmask/nonzero-boolean by a couple of actor-event
                     * handlers (game/ActorEventHandlerCluster_80029FFC.c's

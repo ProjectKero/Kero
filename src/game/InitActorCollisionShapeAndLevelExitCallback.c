@@ -47,7 +47,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  * caller's own verified match.
  *
  * Installs fn_80086648 (game/ResetLevelExitGlobalsGroupA.c's own sibling,
- * which resets lbl_8029C110 and returns 1) as `actor`'s own `+0x78` callback,
+ * which resets g_pickedActorsSettled and returns 1) as `actor`'s own `+0x78` callback,
  * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_SPIDERWEB_TRAMPOLINE)`. Re-fetches the actor's `+0x74`
  * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
  * `b`/`c`, `+0x2e` u16 to 0, `+0x56` u16 to 3.

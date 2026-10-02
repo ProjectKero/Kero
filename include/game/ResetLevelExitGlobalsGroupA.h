@@ -2,10 +2,14 @@
 #define _GAME_RESETLEVELEXITGLOBALSGROUPA
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
+#include "game/CandidateActors.h"
 
-extern s32 lbl_8029C110;
-extern s32 lbl_8029C114;
-extern s32 g_pickedCount;
+/* Set once the picked actors have settled into their first positions
+ * (TickSpiderwebTrampoline). */
+extern s32 g_pickedActorsSettled;
+/* The spiderweb a frog is on, or NULL. */
+extern Actor *g_currentSpiderweb;
 
 void ResetPickedActorGlobals(void);
 

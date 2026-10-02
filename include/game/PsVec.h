@@ -768,6 +768,48 @@ PSVEC_INLINE void LerpS16VecGQR6(register s16 *dst, register s16 *a, register s1
 #endif
 }
 
+/* dst = src, dequantized through GQR6 (PSVEC_GQR6_FIXED14 sets it) */
+PSVEC_INLINE void S16VecToVecGQR6(register Vec *dst, register S16Vec *src) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 xy;
+    register f32 z;
+
+    asm {
+        psq_l  xy, 0(src), 0, 6
+        psq_l  z, 4(src), 0, 6
+        psq_st xy, 0(dst), 0, 0
+        psq_st z, 8(dst), 1, 0
+    }
+#else // clang-format on
+    dst->x = src->x / 16384.0f;
+    dst->y = src->y / 16384.0f;
+    dst->z = src->z / 16384.0f;
+#endif
+}
+
+/* dst = src, quantized through GQR6; the s16 after the triple is written as
+ * well, as 1.0 (0x4000) */
+PSVEC_INLINE void VecToS16VecGQR6(register S16Vec *dst, register Vec *src) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 xy;
+    register f32 z;
+
+    asm {
+        psq_l  xy, 0(src), 0, 0
+        psq_l  z, 8(src), 1, 0
+        psq_st xy, 0(dst), 0, 6
+        psq_st z, 4(dst), 0, 6
+    }
+#else // clang-format on
+    s16 *out = (s16 *) dst;
+
+    out[0] = (s16) (src->x * 16384.0f);
+    out[1] = (s16) (src->y * 16384.0f);
+    out[2] = (s16) (src->z * 16384.0f);
+    out[3] = 0x4000;
+#endif
+}
+
 /* A GQR value quantizing both loads and stores as s16 with `scale`
  * fractional bits. */
 #define PSVEC_GQR_S16(scale) (((scale) << 24) | (OS_GQR_S16 << 16) | ((scale) << 8) | OS_GQR_S16)
