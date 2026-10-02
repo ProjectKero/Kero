@@ -63,7 +63,7 @@ for p in glob.glob('src/game/**/*.c', recursive=True):
 # unidentified), plus what the user has seen of it where that adds something.
 NAMES = {int(m.group(2), 16): m.group(1) for m in re.finditer(r'ACTOR_CODE_(\w+) = 0x([0-9A-F]{2})', read('include/game/ActorCode.h'))}
 NOTES = {
-    0x02: 'wears the spiderweb trampolines (shape 111) and the green turf patch (shape 116)',
+    0x02: 'the spiderweb trampoline; the turf patch under it (shape 116) is its base, the web itself is shape 111',
     0x1C: 'the ice stage tornado',
 }
 

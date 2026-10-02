@@ -5,8 +5,8 @@
 
 /* Not yet landed - still a fully unclaimed asm blob. Subtype hit
  * handler, real call shape confirmed at game/DispatchActorHit.c's own
- * dispatch: `HitLandingPad(target, mover, moverPos)`, same triple every
+ * dispatch: `HitSpiderwebTrampoline(target, mover, moverPos)`, same triple every
  * other subtype handler in that dispatcher takes. */
-s32 HitLandingPad(void *target, void *mover, void *moverPos);
+s32 HitSpiderwebTrampoline(void *target, void *mover, void *moverPos);
 
 #endif

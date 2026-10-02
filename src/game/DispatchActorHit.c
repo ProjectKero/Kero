@@ -5,7 +5,7 @@
 #include "game/ActorTick.h"
 #include "game/Scene.h"
 #include "game/TickMeshParticleBurst.h"
-#include "game/TickLandingPad.h"
+#include "game/TickSpiderwebTrampoline.h"
 #include "game/TickAttachedProjectile.h"
 #include "game/TickActorCode03.h"
 #include "game/TickActorType4Swing.h"
@@ -65,7 +65,7 @@
 #include "game/HitActorCode2E.h"
 #include "game/HitActorCode2F.h"
 #include "game/HitActorCode35.h"
-#include "game/HitLandingPad.h"
+#include "game/HitSpiderwebTrampoline.h"
 #include "game/HitActorCode37.h"
 #include "game/HitActorCode3A.h"
 
@@ -95,7 +95,7 @@
 s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     switch (target->subtype) {
     case 2:
-        return HitLandingPad(target, mover, moverPos);
+        return HitSpiderwebTrampoline(target, mover, moverPos);
     case 4:
         return HitActorCode04(target, mover, moverPos);
     case ACTOR_CODE_11:
@@ -155,8 +155,8 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
     case ACTOR_CODE_01:
         TickMeshParticleBurst(tick, actor);
         break;
-    case ACTOR_CODE_LANDING_PAD:
-        TickLandingPad(tick, actor);
+    case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
+        TickSpiderwebTrampoline(tick, actor);
         break;
     case ACTOR_CODE_13:
         TickAttachedProjectile(tick, actor);

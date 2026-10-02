@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-void TickLandingPad(ActorTick *tick, Actor *actor);
+void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor);
 
 #endif

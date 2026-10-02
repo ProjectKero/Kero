@@ -9,7 +9,7 @@
 
 typedef enum ActorCode {
     ACTOR_CODE_01 = 0x01,
-    ACTOR_CODE_LANDING_PAD = 0x02,
+    ACTOR_CODE_SPIDERWEB_TRAMPOLINE = 0x02,
     ACTOR_CODE_03 = 0x03,
     ACTOR_CODE_04 = 0x04,
     ACTOR_CODE_05 = 0x05,

@@ -55,7 +55,7 @@ void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
     case ACTOR_CODE_01:
         size = fn_8003B5FC(ctx) + 0x34;
         break;
-    case ACTOR_CODE_LANDING_PAD:
+    case ACTOR_CODE_SPIDERWEB_TRAMPOLINE:
         size = 0x58;
         break;
     case ACTOR_CODE_03:
