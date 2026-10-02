@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
-#include "game/fn_80058320.h"
-#include "game/OpForwardSpawnEffectParams.h"
+#include "game/AddActorCode1CLaunch.h"
+#include "game/OpAddActorCode1CLaunch.h"
 
 
 /**
@@ -11,11 +11,11 @@
  *
  * Real first arg (r3) is dead - unpacks 5 trailing fields from a
  * stack-relative request block ending at `end` (r4; an s32 at -0x14, then 4
- * f32s at -0x10/-0xC/-8/-4) and forwards them to fn_80058320 - same shape as
+ * f32s at -0x10/-0xC/-8/-4) and forwards them to AddActorCode1CLaunch - same shape as
  * OpForwardSpawnParams (game/ForwardSpawnParams.c) and
- * OpForwardActorInitValue's cluster. fn_80058320 not yet identified.
+ * OpForwardActorInitValue's cluster. AddActorCode1CLaunch not yet identified.
  */
-void OpForwardSpawnEffectParams(ActorEventRecord *unused, void *endRaw) {
+void OpAddActorCode1CLaunch(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
-    fn_80058320(*(Actor **) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
+    AddActorCode1CLaunch(*(Actor **) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
 }

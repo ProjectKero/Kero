@@ -9,7 +9,7 @@
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Byte-identical shape to OpForwardSpawnEffectParams
+ * Byte-identical shape to OpAddActorCode1CLaunch
  * (game/ForwardSpawnEffectParams.c) at a different target function,
  * including the dead first arg (r3 unused, real data is in r4).
  * Reached only through g_actorEventOpcodeTable, entry 264 (no direct

@@ -420,7 +420,7 @@ void SetResultToUnlockMask(ActorEventRecord *dest, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * If g_currentSaveSlot is non-NULL, ORs a mask (the s32 at `end`-4, a
- * stack-relative request block field like OpForwardSpawnEffectParams' own
+ * stack-relative request block field like OpAddActorCode1CLaunch' own
  * trailing-field pattern) into its +0x7C field and copies the result into
  * ctx->0x10, then calls SetUnlockFlag(8)/(7) for mask bits 0x10/0x20
  * respectively. If g_currentSaveSlot is NULL, just zeroes ctx->0x10. Retail

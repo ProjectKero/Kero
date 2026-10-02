@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardSpawnEffectParams(ActorEventRecord *unused, void *endRaw);
+void OpAddActorCode1CLaunch(ActorEventRecord *unused, void *endRaw);
 
 #endif

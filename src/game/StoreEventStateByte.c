@@ -10,7 +10,7 @@ extern s8 lbl_8029C140;
  * @note Match: 100% (fuzzy)
  *
  * Real first arg (r3) is dead - stores the s32 at `end`-4 (a stack- relative
- * request block field like OpForwardSpawnEffectParams' own trailing-field
+ * request block field like OpAddActorCode1CLaunch' own trailing-field
  * pattern) into lbl_8029C140, truncated to a byte.
  */
 void OpStoreEventStateByte(ActorEventRecord *unused, void *endRaw) {

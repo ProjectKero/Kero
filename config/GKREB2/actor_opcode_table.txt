@@ -255,7 +255,7 @@
 240 OpToggleGameSystemFlag0x400
 241 OpAllocTaskWithRateBlockAndSpawnTemplate
 242 OpNop
-243 OpForwardSpawnEffectParams
+243 OpAddActorCode1CLaunch
 244 OpSetPositionVelocityRotateCallbackField
 245 OpForwardIntFloatPair1
 246 ForwardVoidCallToFn8005ADB8

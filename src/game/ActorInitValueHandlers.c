@@ -368,7 +368,7 @@
 #include "game/OpForwardSoundParams6.h"
 #include "game/OpForwardSwappedToInvokeSoundFnWithCriticalSection.h"
 #include "game/OpGetSceneLight.h"
-#include "game/OpForwardSpawnEffectParams.h"
+#include "game/OpAddActorCode1CLaunch.h"
 #include "game/OpSetActorSubStateDirAndAngleAt0x48.h"
 #include "game/OpForwardSpawnParams.h"
 #include "game/OpForwardSpawnParams1.h"
@@ -786,7 +786,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpToggleGameSystemFlag0x400, /* 0x1F0 */
     OpAllocTaskWithRateBlockAndSpawnTemplate, /* 0x1F1 */
     OpNop, /* 0x1F2 */
-    OpForwardSpawnEffectParams, /* 0x1F3 */
+    OpAddActorCode1CLaunch, /* 0x1F3 */
     OpSetPositionVelocityRotateCallbackField, /* 0x1F4 */
     OpForwardIntFloatPair1, /* 0x1F5 */
     ForwardVoidCallToFn8005ADB8, /* 0x1F6 */
