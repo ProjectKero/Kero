@@ -31,7 +31,7 @@
 #include "game/StartWalkerSweepUnscaled.h"
 #include "game/StartSceneViewRebound.h"
 #include "game/SetActorReactionKindAndSwitchAnim.h"
-#include "game/fn_800BCF70.h"
+#include "game/StartSceneViewReactionShot.h"
 #include "game/StartSceneViewFollow.h"
 #include "game/SetTargetIdAndFlag.h"
 #include "game/SharedConstants.h"
@@ -457,16 +457,16 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                 case 13: {
                     s32 flags5 = M2C_FIELD(ctx, s32 *, 4);
                     if (!(flags5 & 0x10)) {
-                        f32 pos[3];
+                        Vec pos;
                         s32 rank;
-                        pos[0] = M2C_FIELD(anim, f32 *, 0x38);
-                        pos[1] = M2C_FIELD(anim, f32 *, 0x3C);
-                        pos[2] = M2C_FIELD(anim, f32 *, 0x40);
+                        pos.x = M2C_FIELD(anim, f32 *, 0x38);
+                        pos.y = M2C_FIELD(anim, f32 *, 0x3C);
+                        pos.z = M2C_FIELD(anim, f32 *, 0x40);
                         M2C_FIELD(ctx, s32 *, 4) = (s32) (flags5 | 0x10);
                         rank = fn_8001149C(anim, 0x14);
                         if (rank > 0) {
                             fn_800114F4(anim, rank);
-                            fn_800BCF70(actor, anim, pos, -1);
+                            StartSceneViewReactionShot(actor, anim, &pos, -1);
                         }
                     }
                     return -1;

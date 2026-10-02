@@ -1086,6 +1086,8 @@ config.libs = [
             Object(Matching, "game/InitActorVec6AndAngleFields.c"),
             Object(Matching, "game/fn_800BCBF8.c"),
             Object(Matching, "game/StartSceneViewRebound.c"),
+            Object(Matching, "game/StartSceneViewReactionShot.c"),
+            Object(Matching, "game/sweep_data/sweep_data_8025012C.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/PlaceFollowViewEye.c"),
             Object(Matching, "game/fn_800BD6A8.c"),
             Object(NonMatching, "game/StartArcChaseCamera.c"),

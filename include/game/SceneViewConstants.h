@@ -34,4 +34,9 @@ extern const f32 lbl_8029EE28;
 extern const f32 kNegativeThirtyDegreesInRadians;
 extern const f32 kOnePointFive;
 
+/* 0.99999994, 0.45 and -2.0: the reaction shot cameras' constants. */
+extern const f32 lbl_8029EE2C;
+extern const f32 lbl_8029EE30;
+extern const f32 lbl_8029EE38;
+
 #endif

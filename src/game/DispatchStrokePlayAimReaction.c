@@ -43,7 +43,7 @@
 #include "game/fn_800114F4.h"
 #include "game/fn_8004F678.h"
 #include "game/fn_800BCBF8.h"
-#include "game/fn_800BCF70.h"
+#include "game/StartSceneViewReactionShot.h"
 
 /* Sets how every part of the active player's frog (rec+4, +8, +0xC) reacts. */
 #define SET_FROG_REACTION(rec, kind)                                                   \
@@ -297,7 +297,7 @@ s32 DispatchStrokePlayAimReaction(void *ctx_, PadSlot *pad, f32 dt) {
                 rank = fn_8001149C(anim, 0x14);
                 if (rank > 0) {
                     fn_800114F4(anim, rank);
-                    fn_800BCF70(actor, anim, &pos, -1);
+                    StartSceneViewReactionShot(actor, anim, &pos, -1);
                 }
             }
             break;

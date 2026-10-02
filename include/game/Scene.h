@@ -134,6 +134,10 @@ typedef struct SceneView {
                 f32 arcDistance;     /* +0x370: from the eye to where the arc starts */
                 f32 arcProgress;     /* +0x374: how far along the chase is, 0 at the start */
             };
+            struct {                 /* the reaction shots (StartSceneViewReactionShot) */
+                u8 pad35CShot[0x20];
+                u8 shot;             /* +0x37C: which shot was started, 0 to 7 */
+            };
             struct {                 /* status 12, a camera shake */
                 u8 pad35C[8];
                 f32 shakeRightAmp;   /* +0x364: how far it swings along the camera's right axis */

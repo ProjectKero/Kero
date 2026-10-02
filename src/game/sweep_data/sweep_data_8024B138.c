@@ -143,7 +143,7 @@
 #include "game/UpdateSceneViewSpringFollow.h"
 #include "game/UpdateSceneViewOrbitFollow.h"
 #include "game/DrawScoreboardMessageText.h"
-#include "game/fn_800BCF70.h"
+#include "game/StartSceneViewReactionShot.h"
 #include "game/CurveKey.h"
 #include "game/sweep_data/sweep_data_80143640.h"
 

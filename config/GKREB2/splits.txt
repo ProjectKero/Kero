@@ -2085,7 +2085,7 @@ game/PoolNodeReleaseHook.c:
 	.data       start:0x8024FD6C end:0x8024FD98
 
 game/sweep_data/sweep_data_8024B138_2.c:
-	.data       start:0x8024FD98 end:0x80251110
+	.data       start:0x8024FD98 end:0x8025010C
 
 game/InitRenderSlotFromTemplate.c:
 	.text       start:0x800B1D88 end:0x800B2058
@@ -2371,6 +2371,13 @@ game/StartSceneViewFollow.c:
 
 game/StartSceneViewRebound.c:
 	.text       start:0x800BCD38 end:0x800BCF70
+
+game/StartSceneViewReactionShot.c:
+	.text       start:0x800BCF70 end:0x800BD57C
+	.data       start:0x8025010C end:0x8025012C
+
+game/sweep_data/sweep_data_8025012C.c:
+	.data       start:0x8025012C end:0x80251110
 
 game/PlaceFollowViewEye.c:
 	.text       start:0x800BD57C end:0x800BD6A8
