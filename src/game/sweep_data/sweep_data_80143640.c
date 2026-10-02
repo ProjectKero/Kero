@@ -5402,8 +5402,3 @@ char lbl_8014C8E8[16] =
 
 char lbl_8014C8F8[16] = 
     "\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000";
-
-char lbl_8014C908[136] = 
-    "Gauge_init:\012\000\000\000\000SCENELoad:\012\000load_database_addite"
-    "m:\012\000GAMESys_load_player:\012\000\000\000SCENELoadFigure:mons"
-    "ters[np->who-1].name\012\000\000\000end_xfer:\012\000\000\000\000\000\000";

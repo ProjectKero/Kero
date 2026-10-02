@@ -27,13 +27,13 @@
 #include "game/StateAssetTable.h"
 #include "game/StopAmbientTrack.h"
 
-extern char lbl_8014C908[]; /* the loader's progress messages, one after another */
 extern u8 lbl_80164760[];   /* the voice bank each character uses */
 extern int printf(const char *fmt, ...);
 
 /**
  * @note Address: 0x800A0CBC
  * @note Size: 0x3A4
+ * @note Match: 97.68% (fuzzy)
  *
  * The thread CreateWorkerThread starts to build a level (`arg` is its
  * LevelData): sets up the fast-cast registers, loads the level's textures and
@@ -48,23 +48,22 @@ extern int printf(const char *fmt, ...);
 void *LoadLevelThread(void *arg) {
     LevelData *lv = arg;
     Scene *scene = g_scene;
-    char *messages = lbl_8014C908;
     CourseTemplateEntry *entry;
     s32 i;
 
     OSInitFastCast();
     SetDvdReadMode(0);
-    printf(messages);
+    printf("Gauge_init:\n");
     LoadLevelTextureSets(lv);
-    printf(messages + 0x10);
+    printf("SCENELoad:\n");
     LoadStateScene(scene, &g_stateAssetTable[g_levelTransitionParams.courseIndex], TRUE, PickCourseKinds);
-    printf(messages + 0x1C);
+    printf("load_database_additem:\n");
     InitObjectPoolNodes(scene, (u8 *) lv + 0x1164, 0);
     lv->startPos = g_resolvedCourseHandle.zones[lv->startZone];
     lv->aimTarget = g_resolvedCourseHandle.zones[lv->aimZone];
     lv->playerCount = 0;
     for (i = 0; i < g_levelTransitionParams.playerCount; i++) {
-        printf(messages + 0x34);
+        printf("GAMESys_load_player:\n");
         SpawnLevelPlayer(lv, i, &g_levelTransitionParams.players[i]);
         lv->playerCount++;
     }
@@ -74,7 +73,7 @@ void *LoadLevelThread(void *arg) {
         Actor *model = SpawnSceneModel(scene, &g_courseEntityModels[entry->kind - 1].msfPath, g_courseEntityModels[entry->kind - 1].name);
         AlignedMtx44 rotation;
 
-        printf(messages + 0x4C);
+        printf("SCENELoadFigure:monsters[np->who-1].name\n");
         if (model != NULL) {
             RenderSlotExtraData *extra;
 
@@ -118,7 +117,7 @@ void *LoadLevelThread(void *arg) {
             LoadAndPlayAmbientTrackFromDvd(i + 4, bank);
         }
     }
-    printf(messages + 0x78);
+    printf("end_xfer:\n");
     SetSyncDvdRead();
     return NULL;
 }
