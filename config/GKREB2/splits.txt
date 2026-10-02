@@ -3253,15 +3253,10 @@ doom/z_zone.c:
 	.rodata     start:0x801640A8 end:0x80164108
 	.sbss       start:0x8029C858 end:0x8029C860
 
-game/ClipFocusSegmentToBox.c:
-	.text       start:0x801282E4 end:0x80128568
+game/ModelNodeDraw.c:
+	.text       start:0x801282E4 end:0x8012A2EC
 	.data       start:0x8025EC10 end:0x8025EC28
-
-game/DrawModelNodes.c:
-	.text       start:0x80128568 end:0x8012A03C
-
-game/BuildNodeWorldToLocalMtx.c:
-	.text       start:0x8012A03C end:0x8012A2EC
+	.sdata2     start:0x8029FD40 end:0x8029FD50
 
 game/AllocExtraBuffer.c:
 	.text       start:0x8012A2EC end:0x8012A378

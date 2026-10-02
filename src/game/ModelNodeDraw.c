@@ -1,9 +1,12 @@
 #include <dolphin/types.h>
+#include "game/BuildNodeLocalToWorldMtx.h"
 #include <dolphin/mtx.h>
+#include "game/ClipFocusSegmentToBox.h"
+#include "game/ComputeTriangleNormal.h"
+#include "game/LerpVec3.h"
+#include "game/PsVec.h"
 #include "game/BuildAabbCorners.h"
 #include "game/BlendShapePrimitiveVertices.h"
-#include "game/BuildNodeLocalToWorldMtx.h"
-#include "game/ClipFocusSegmentToBox.h"
 #include "game/Actor.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DrawModelNodes.h"
@@ -13,7 +16,6 @@
 #include "game/Nop_800AA830.h"
 #include "game/Nop_800AAB18.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
-#include "game/PsVec.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
@@ -25,13 +27,100 @@
 #include "game/ResolveNodeAabb.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/DrawShapePrimitive.h"
+#include "game/PSMathAsm.h"
+#include "game/ScaleMtx44ByAxisVec.h"
+#include "game/ScaleMtx44Rows3.h"
+
+#if defined(__MWERKS__)
+#define ASM asm
+#else
+#define ASM
+#endif
+
+
+
+/* The corners of each face of a box as BuildAabbCorners orders them. */
+u8 g_boxFaceCorners[6][4] = {
+    { 0, 1, 2, 3 }, { 7, 6, 5, 4 }, { 0, 4, 5, 1 }, { 1, 5, 6, 2 }, { 2, 6, 7, 3 }, { 3, 7, 4, 0 },
+};
+
 
 /* Retail inlines BuildNodeViewCorners into both particle draws, past the
  * default inline size limit. */
 #pragma inline_max_size(1000)
 
-extern const f32 kNodeBoundsEmptyMin; /* FLT_MAX: seeds a running minimum */
-extern const f32 kNodeBoundsEmptyMax; /* -FLT_MAX: seeds a running maximum */
+
+
+
+/**
+ * @note Address: 0x801282E4
+ * @note Size: 0x284
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Tests whether the box with the 8 corners `corners` hides the view's
+ * focus node: returns 0 when part of the eye-to-focus segment lies inside
+ * the box, -1 otherwise. The box is out when none of its first 6 corners
+ * is on the eye side of the focus plane; otherwise the segment is clipped
+ * against each face's plane in turn and the box is out as soon as the
+ * segment lies wholly outside one. `focusActive` is not read.
+ *
+ * The second clip, meant to move the segment's start, tests the start's
+ * side twice and never runs.
+ *
+ * NonMatching: register numbering only (retail keeps the corner test's
+ * 0.0f in f0 and the corner dot products in f1/f5; this build shifts those
+ * floats up a register or two).
+ */
+s32 ClipFocusSegmentToBox(Vec *corners, s32 focusActive, SceneViewFocus *focus) {
+    Vec start;
+    Vec end;
+    Vec normal;
+    s32 i;
+
+    AddVec(&end, &focus->dir, &focus->eye);
+    start.x = focus->eye.x;
+    start.y = focus->eye.y;
+    start.z = focus->eye.z;
+    for (i = 0; i < 6; i++) {
+        if (focus->plane.d + DotVec(&corners[i], &focus->plane.normal) >= 0.0f) {
+            break;
+        }
+    }
+    if (i >= 6) {
+        return -1;
+    }
+
+    for (i = 0; i < 6; i++) {
+        Vec *p0 = &corners[g_boxFaceCorners[i][0]];
+        f32 d;
+        f32 startDot;
+        f32 endDot;
+        BOOL startIn;
+        BOOL endIn;
+        f32 t;
+
+        ComputeTriangleNormal(&normal, &corners[g_boxFaceCorners[i][2]], &corners[g_boxFaceCorners[i][1]], p0);
+        d = -DotVec(&normal, p0);
+        startDot = DotVec(&start, &normal);
+        startIn = d + startDot >= 0.0f;
+        endDot = DotVec(&end, &normal);
+        endIn = d + endDot >= 0.0f;
+        if (!startIn && !endIn) {
+            break;
+        }
+        t = (d + startDot) / (startDot - endDot);
+        if (startIn && !endIn) {
+            LerpVec3(&end, &start, &end, t);
+        }
+        if (!startIn && startIn) {
+            LerpVec3(&start, &start, &end, 1.0f - t);
+        }
+    }
+    if (i >= 6) {
+        return 0;
+    }
+    return -1;
+}
 
 /**
  * @note Address: 0x80128568
@@ -153,13 +242,13 @@ static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleItem 
     if (item != NULL && (item->kind != 0 || item->unk38 > 0)) {
         if (item->drawFlags & (PARTICLE_ITEM_AT_MIN_Z | PARTICLE_ITEM_AT_MAX_Z)) {
             if (item->drawFlags & PARTICLE_ITEM_AT_MIN_Z) {
-                if (kNodeBoundsEmptyMin == boundsMin->z) {
+                if (3.4028235e+38f == boundsMin->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMin->z, node, item);
             }
             if (item->drawFlags & PARTICLE_ITEM_AT_MAX_Z) {
-                if (kNodeBoundsEmptyMax == boundsMax->z) {
+                if (-3.4028235e+38f == boundsMax->z) {
                     ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMax->z, node, item);
@@ -186,8 +275,8 @@ void QueueParticleNodeDraws(SceneView *view, Actor *node, s32 unused) {
 
     BuildNodeViewCorners(view, node, corners);
     if (ClassifyAabbCorners(corners, 6, view->planes) != -1) {
-        boundsMin.z = kNodeBoundsEmptyMin;
-        boundsMax.z = kNodeBoundsEmptyMax;
+        boundsMin.z = 3.4028235e+38f;
+        boundsMax.z = -3.4028235e+38f;
         TransformPoint(&centre, &node->pos, view->viewMtx);
         QueueParticleItem(view, node, node->particleItems[0], &boundsMin, &boundsMax, &centre);
         QueueParticleItem(view, node, node->particleItems[1], &boundsMin, &boundsMax, &centre);
@@ -264,8 +353,8 @@ s32 DrawMorphShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, view->modelMtx.m);
     SetShapeNormalGQR();
     drawn = 0;
-    boundsMin.z = boundsMin.y = boundsMin.x = kNodeBoundsEmptyMin;
-    boundsMax.z = boundsMax.y = boundsMax.x = kNodeBoundsEmptyMax;
+    boundsMin.z = boundsMin.y = boundsMin.x = 3.4028235e+38f;
+    boundsMax.z = boundsMax.y = boundsMax.x = -3.4028235e+38f;
     switch (ClassifyAabbCorners(corners, 6, view->planes)) {
     case 1:
         for (i = 0; i < shape->primitiveCount; i++, vertexBuffer += vertexStride * prim->vertexCount,
@@ -346,16 +435,16 @@ s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
     }
     drawn = 0;
     if (visibility >= 0) {
-        node->extentMin.z = node->extentMin.y = node->extentMin.x = kNodeBoundsEmptyMin;
-        node->extentMax.z = node->extentMax.y = node->extentMax.x = kNodeBoundsEmptyMax;
+        node->extentMin.z = node->extentMin.y = node->extentMin.x = 3.4028235e+38f;
+        node->extentMax.z = node->extentMax.y = node->extentMax.x = -3.4028235e+38f;
         PoseRenderSlotSkeleton(node, skipNodeCull);
         for (i = 0; i < model->recordCount; i++) {
             shape = model->recordTable[i];
             if (shape->flags & SHAPE_RECORD_HIDDEN) {
                 continue;
             }
-            shape->min.z = shape->min.y = shape->min.x = kNodeBoundsEmptyMin;
-            shape->max.z = shape->max.y = shape->max.x = kNodeBoundsEmptyMax;
+            shape->min.z = shape->min.y = shape->min.x = 3.4028235e+38f;
+            shape->max.z = shape->max.y = shape->max.x = -3.4028235e+38f;
             for (j = 0, prim = &shape->firstPrimitive; j < shape->primitiveCount; j++, prim = NextShapePrimitive(prim)) {
                 if (prim->flags & SHAPE_PRIMITIVE_NEEDS_VERTEX_BUFFER) {
                     vertices = SkinShapePrimitive(model, slot, prim, bounds);
@@ -369,7 +458,7 @@ s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
                     if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN) &&
                         (visibility == 1 || BoxInView(view, &bounds[0], &bounds[1], corners))) {
                         if ((!(view->unk1E4 & 1) && (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT)) ||
-                            slot->unkE8 > kMtxColumnZero) {
+                            slot->unkE8 > 0.0f) {
                             MidpointVec(&centre, &bounds[0], &bounds[1]);
                             if (!mvLoaded) {
                                 ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
@@ -390,7 +479,7 @@ s32 DrawRenderSlotNode(SceneView *view, Actor *node, BOOL skipNodeCull) {
                 } else if (!(prim->flags & SHAPE_PRIMITIVE_HIDDEN)) {
                     if (BoxInView(view, &prim->min, &prim->max, corners)) {
                         if ((!(view->unk1E4 & 1) && (prim->flags & SHAPE_PRIMITIVE_TRANSLUCENT)) ||
-                            slot->unkE8 > kMtxColumnZero) {
+                            slot->unkE8 > 0.0f) {
                             MidpointVec(&plainCentre, &prim->min, &prim->max);
                             if (!mvLoaded) {
                                 ConcatMtx44(view->modelViewMtx.m, view->modelMtx.m, view->viewMtx);
@@ -536,4 +625,144 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
         break;
     }
     return drawn;
+}
+
+/* still-undecompiled orientation helper - ground-truth disasm confirms a
+ * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale),
+ * NOT the 1-arg K&R-truncated signature m2c infers from this call site alone.
+ * Sibling of ScaleMtx44Rows3 (game/BuildNodeLocalToWorldMtx.c), which applies
+ * `scale` directly instead of its reciprocal. */
+
+/**
+ * @note Address: 0x8012A03C
+ * @note Size: 0x154
+ * @note Match: 100% (fuzzy)
+ *
+ * Builds a `Actor`'s own world-to-local INVERSE-transform Mtx44:
+ * the upper-left 3x3 is the TRANSPOSE of the node's own orientation basis
+ * (`basisRow0`/`basisRow1`/`basisRow2` become columns instead of rows -
+ * the inverse of an orthonormal rotation matrix is its transpose), with
+ * the 4th column zeroed.
+ *
+ * The translation row (row 3) is built two different ways depending on
+ * `ACTOR_FLAG_ROTATED`:
+ *   - if clear (identity orientation): row 3 = -pos directly (the trivial
+ *     case - a plain axis-aligned node's own inverse translation is just
+ *     its negated position).
+ *   - if set: row 3[i] = -(pos . basisRow_i), the real "rotate pos into
+ *     the node's own local frame first" translation term, computed via
+ *     the shared `PS_DOT_MADD_SUM0` paired-single dot-product fold (see
+ *     game/PSMathAsm.h) - real Gekko SIMD m2c can't decode, hand-
+ *     transcribed directly from disasm.
+ *
+ * When `ACTOR_FLAG_SCALED` is also set, tail-calls the still-
+ * undecompiled ScaleMtx44ByAxisVec(outMtx, invScale) with a 3-float per-axis
+ * RECIPROCAL scale vector (1/scale.x, 1/scale.y, 1/scale.z) - consistent
+ * with this being the INVERSE-transform direction (the forward transform,
+ * game/BuildNodeLocalToWorldMtx.c, applies `scale` directly instead).
+ *
+ * 8 real callers project-wide (game/ResolveActorSweepCollision.c,
+ * game/TestPointVsActor.c, game/TestSphereVsOrientedBoxNode.c,
+ * game/TestPointInsideConvexFaceRegion.c, game/TestSegmentVsCapsuleNode.c,
+ * game/TestSegmentVsFaceNode.c, and 2 more), each of which previously
+ * carried its own separate untyped `extern void BuildNodeWorldToLocalMtx(void*, void*);`
+ * - now consolidated onto this one real header.
+ *
+ * NonMatching first pass: control flow and every field offset confirmed
+ * via full instruction cross-check against ground-truth disasm (both
+ * branches, the scale tail-call's real 2-arg shape); not yet chased to
+ * byte parity.
+ */
+void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
+    Actor *n = (Actor *) node;
+    Mtx44 *m = (Mtx44 *) outMtx;
+
+    (*m)[0][0] = n->basisRow0.x;
+    (*m)[0][1] = n->basisRow1.x;
+    (*m)[0][2] = n->basisRow2.x;
+    (*m)[0][3] = 0.0f;
+    (*m)[1][0] = n->basisRow0.y;
+    (*m)[1][1] = n->basisRow1.y;
+    (*m)[1][2] = n->basisRow2.y;
+    (*m)[1][3] = 0.0f;
+    (*m)[2][0] = n->basisRow0.z;
+    (*m)[2][1] = n->basisRow1.z;
+    (*m)[2][2] = n->basisRow2.z;
+    (*m)[2][3] = 0.0f;
+
+    if (n->flags & ACTOR_FLAG_ROTATED) {
+        register f32 ps_0, ps_1, ps_2;
+#ifdef __MWERKS__ // clang-format off
+        ASM {
+            psq_l    ps_2, 0x38(node), 0, 0
+            psq_l    ps_0, 0x44(node), 0, 0
+            psq_l    ps_1, 0x40(node), 1, 0
+            ps_mul   ps_2, ps_2, ps_0
+            psq_l    ps_0, 0x4c(node), 1, 0
+            PS_DOT_MADD_SUM0(ps_2, ps_1, ps_2, ps_1, ps_0)
+            fneg     ps_0, ps_2
+            stfs     ps_0, 0x30(outMtx)
+
+            psq_l    ps_2, 0x38(node), 0, 0
+            psq_l    ps_0, 0x50(node), 0, 0
+            psq_l    ps_1, 0x40(node), 1, 0
+            ps_mul   ps_2, ps_2, ps_0
+            psq_l    ps_0, 0x58(node), 1, 0
+            PS_DOT_MADD_SUM0(ps_2, ps_1, ps_2, ps_1, ps_0)
+            fneg     ps_0, ps_2
+            stfs     ps_0, 0x34(outMtx)
+
+            psq_l    ps_2, 0x38(node), 0, 0
+            psq_l    ps_0, 0x5c(node), 0, 0
+            psq_l    ps_1, 0x40(node), 1, 0
+            ps_mul   ps_2, ps_2, ps_0
+            psq_l    ps_0, 0x64(node), 1, 0
+            PS_DOT_MADD_SUM0(ps_2, ps_1, ps_2, ps_1, ps_0)
+            fneg     ps_0, ps_2
+            stfs     ps_0, 0x38(outMtx)
+        }
+#endif // clang-format on
+    } else {
+        (*m)[3][0] = -n->pos.x;
+        (*m)[3][1] = -n->pos.y;
+        (*m)[3][2] = -n->pos.z;
+    }
+    (*m)[3][3] = 1.0f;
+
+    if (n->flags & ACTOR_FLAG_SCALED) {
+        f32 invScale[3];
+
+        invScale[0] = 1.0f / n->scale.x;
+        invScale[1] = 1.0f / n->scale.y;
+        invScale[2] = 1.0f / n->scale.z;
+        ScaleMtx44ByAxisVec(outMtx, invScale);
+    }
+}
+
+/**
+ * @note Address: 0x8012A190
+ * @note Size: 0xB4
+ * @note Match: 100.00% (fuzzy)
+ *
+ * BuildNodeLocalToWorldMtx with the node's first basis row negated: the
+ * node drawn mirrored (DrawDepthSortedDraws uses it for render slots
+ * flagged mirrored, with the cull mode flipped).
+ */
+void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
+    NodeMirroredLocalToWorldMtx(outMtx, node);
+}
+
+/**
+ * @note Address: 0x8012A244
+ * @note Size: 0xA8
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Builds the forward (local-to-world) Mtx44 of a Actor: the
+ * orientation basis rows copied straight across, the translation row the
+ * node's `pos`, then scaled by ScaleMtx44Rows3 when ACTOR_FLAG_SCALED
+ * is set (the inverse direction divides by it instead - see
+ * BuildNodeWorldToLocalMtx).
+ */
+void BuildNodeLocalToWorldMtx(void *outMtx, void *node) {
+    NodeLocalToWorldMtx(outMtx, node);
 }

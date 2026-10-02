@@ -1590,9 +1590,7 @@ config.libs = [
             # fn_801207A4 (opcode 0xDB handler, 0x3BC bytes, float-table-scaling loops, no further undecompiled callees) intentionally left unclaimed for a future pass.
             # fn_80120D40/fn_80120E30/fn_80120E98/fn_801210A8 intentionally left unclaimed for a future pass - called only from this cluster's other functions, self-contained (no further undecompiled callees of their own).
             Object(Matching, "game/ScaleMtx44Rows3.c"),
-            Object(NonMatching, "game/ClipFocusSegmentToBox.c"),
-            Object(Matching, "game/DrawModelNodes.c"),
-            Object(Matching, "game/BuildNodeWorldToLocalMtx.c"),
+            Object(Matching, "game/ModelNodeDraw.c"),
             Object(Matching, "game/AllocExtraBuffer.c"),
             Object(Matching, "game/PoolNodeList.c"),
             Object(Matching, "game/SetPoolNodeListHead.c"),
