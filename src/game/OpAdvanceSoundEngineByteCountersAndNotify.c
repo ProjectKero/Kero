@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/SaveSlotState.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 
 
 /**
@@ -16,7 +16,7 @@
  * for each of `unk9`..`unk23` (15 bytes): if the byte is 2 it becomes
  * 3, if it's 1 it becomes 2 (else unchanged), and each byte that ends
  * up > 2 also increments the count. If the final count reaches 12,
- * calls `fn_80026D7C(0x2D)`.
+ * calls `UnlockBottleCap(0x2D)`.
  *
  * Retail writes the three byte updates of each group out by hand (a
  * `switch` on the byte, as an int) inside a loop of 5 groups.
@@ -89,6 +89,6 @@ void OpAdvanceSoundEngineByteCountersAndNotify(ActorEventRecord *record, void *s
     }
 
     if (count >= 12) {
-        fn_80026D7C(0x2d);
+        UnlockBottleCap(0x2d);
     }
 }

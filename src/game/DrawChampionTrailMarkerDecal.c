@@ -52,7 +52,7 @@
  * `{-right,-up,right,up,-c,c}` (each padded to a 4-float group whose 4th
  * slot is `scale - dot(axis, b)`) into a local 24-float struct and forwards
  * it, along with `g_scene`'s own `+0x1C` field and `widget`, to the
- * still-undecompiled `fn_800C98C0` (real 4-argument call, confirmed via
+ * still-undecompiled `SetGqr6AndCullOctree` (real 4-argument call, confirmed via
  * disasm - every other m2c-guessed "argument" here was a dead leftover
  * register, not a real one).
  *
@@ -239,7 +239,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
         }
     }
 
-    fn_800C98C0(g_scene->field0x1C, 6, (Plane *) billboard, widget);
+    SetGqr6AndCullOctree(g_scene->field0x1C, 6, (Plane *) billboard, widget);
 
     count = *(s32 *) ((u8 *) widget + 8);
     if (count > 0) {

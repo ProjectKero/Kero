@@ -28,7 +28,7 @@
 #include "game/Mtx44ToMtx33.h"
 #include "game/Mtx33ToMtx44Alt.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 #include <dolphin/pad.h>
 #include "game/PlayUISound.h"
 #include "game/Mtx44Identity.h"
@@ -364,7 +364,7 @@ void UpdateShopState(s32 arg) {
  * different real function at a different address - see
  * game/Mtx44Mtx33Convert.c); `RotYXZToMtx44` is now decompiled alongside
  * its retail-contiguous twin `RotZXYToMtx44` in game/BuildRotationMatrices.c;
- * `TickChampionSceneFrame`/`fn_8006E3DC`/`fn_80026D7C`/`SwitchAnimChannel` all have real,
+ * `TickChampionSceneFrame`/`fn_8006E3DC`/`UnlockBottleCap`/`SwitchAnimChannel` all have real,
  * project-wide-confirmed signatures via their own shared headers.
  * `AdvanceAnimTimerAndEvaluate` remains only signature-confirmed (its own body depends on
  * 3 more still-unclaimed keyframe-table helpers, fn_8012AD28/fn_8012A8F0/
@@ -831,7 +831,7 @@ void UpdateShopMenuGrid(void *arg0, s32 arg1) {
                 if (M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) < 0x32) {
                     M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) = M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) + 1;
                     if (M2C_FIELD(g_currentSaveSlot, u16 *, 0x8A) >= 0x32) {
-                        fn_80026D7C(0x2F);
+                        UnlockBottleCap(0x2F);
                     }
                 }
                 M2C_FIELD(arg0, f32 *, 0x310) = one;

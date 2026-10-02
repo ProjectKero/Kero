@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8008A5BC(void *ctx, s32 scene);
+void ReleasePlayerParticleItems(void *ctx, s32 scene);
 
 #endif

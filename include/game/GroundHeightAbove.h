@@ -6,7 +6,7 @@
 #include "game/GroundProbe.h"
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 #include "game/SharedConstants.h"
 
 
@@ -22,7 +22,7 @@ static inline s32 GroundHeightAbove(Vec *pos, f32 *out) {
         nearest = lbl_8029CAE0;
     }
     probe.pos = *pos;
-    switch (fn_800AFFB4(&probe)) {
+    switch (FindFirstGroundHit(&probe)) {
     case 1:
         if (probe.floorY > nearest) {
             *out = probe.floorY;

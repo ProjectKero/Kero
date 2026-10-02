@@ -28,7 +28,7 @@
  * segment ends at or below the ground of a leaf it meets is a landing: when
  * the path is kept, the earlier points of the path (up to four back) must
  * not already have crossed the ground plane there (SegmentHitsPlane), else
- * the segment is tested against the leaf's faces (fn_800CAEE0) for the
+ * the segment is tested against the leaf's faces (SegmentHitsLeafFaces) for the
  * exact point. A step below the world's floor lands too, at the point
  * between the step's ends that is level with the ground under its start
  * (LerpVec3 by the two heights above and below it).
@@ -126,11 +126,11 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
         }
 
         if (!(next.y < world->node.min.y)) {
-            leaf = fn_800CA24C(world, &prev, &next);
+            leaf = CollectLeavesInBox(world, &prev, &next);
             if (leaf == NULL) {
                 goto advance;
             }
-            if (!(fn_800CB750(world, leaf, &next, &floorHeight) && next.y <= floorHeight)) {
+            if (!(FindClosestGroundPlane(world, leaf, &next, &floorHeight) && next.y <= floorHeight)) {
                 goto faces;
             }
             if (sweep->path != NULL) {
@@ -180,7 +180,7 @@ s32 SimulateProjectileLanding(MotionSweep *sweep, Vec *landing, BOOL useExtraAcc
         }
         return 1;
     faces:
-        if (fn_800CAEE0(world, leaf, &cur, &next, &hitPoint)) {
+        if (SegmentHitsLeafFaces(world, leaf, &cur, &next, &hitPoint)) {
             sweep->landingNormal = plane->normal;
             sweep->landed = 1;
             *landing = hitPoint;

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/GroundProbe.h"
 
-s32 fn_800AFC50(GroundProbe *probe);
+s32 ProbeNodeGroundHeight(GroundProbe *probe);
 
 #endif

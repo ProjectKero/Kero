@@ -5,7 +5,7 @@
 #include "game/Scene.h"
 #include "m2c_macros.h"
 #include "game/RenderSlotAnim.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SetConfigStateWord.h"
 #include "game/PoolNodeList.h"
@@ -407,7 +407,7 @@ s32 fn_8004ADBC(ActorTick *arg0, Actor *arg1) {
                         count++;
                         M2C_FIELD(g_currentSaveSlot, u16 *, 0x90) = count;
                         if (count >= 0x32U) {
-                            fn_80026D7C(0x14);
+                            UnlockBottleCap(0x14);
                         }
                     }
                 }

@@ -56,7 +56,7 @@ void DismissLevelMessageOnStart(void *ctx_, PadSlot *activePad) {
  * padSlotIndex (ours indexes with lbzx), and tests the terminal states one
  * at a time where MWCC merges 9 and 0xA into a range check.
  */
-s32 fn_800062DC(void *ctx_, PadSlot *pad, f32 dt) {
+s32 IsLevelMessageHoldingDispatch(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     PlayerRecord *player = (PlayerRecord *) (ctx + ctx[0xE] * 0xA0);
     s8 activeSlot = player->padSlotIndex;

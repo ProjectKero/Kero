@@ -21,7 +21,7 @@
 #include "game/fn_800128F8.h"
 #include "game/fn_80012E04.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 
 /**
  * @note Address: 0x80014928
@@ -33,7 +33,7 @@
  * velocity by the slope acceleration, damps it by a factor read from the low
  * byte of the ground kind (obj + 0x114), and finds the ground plane under the
  * next position. On a plane it solves the height there (fn_80012E04); a
- * vertical hit that fn_800AFFB4 reports as a floor hands the actor to the swing
+ * vertical hit that FindFirstGroundHit reports as a floor hands the actor to the swing
  * rotation state (event 0x13), anything else re-seats the actor's frame on the
  * plane and recomputes the slope acceleration (gravity less its component
  * along the normal) and the heading. Without ground it marks the kind
@@ -81,7 +81,7 @@ void UpdateGroundSlideMovementState(void *arg0, void *arg1, f32 dt) {
             GroundProbe probe;
 
             probe.pos = pos;
-            if (fn_800AFFB4(&probe) & 2) {
+            if (FindFirstGroundHit(&probe) & 2) {
                 *(Vec *) (self + 0x38) = pos;
                 SubVecXZ(&pos, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
                 if (NormalizeVec3(&pos) >= lbl_8029CB08) {

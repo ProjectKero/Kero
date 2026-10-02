@@ -8,6 +8,6 @@
  * which were found (1 = floor, 2 = ceiling) and fills the matching fields.
  * (Retail's call sites also load a couple of leftover registers before the
  * call - they are copies of `pos` into the probe, not arguments.) */
-s32 fn_800AFFB4(GroundProbe *probe);
+s32 FindFirstGroundHit(GroundProbe *probe);
 
 #endif

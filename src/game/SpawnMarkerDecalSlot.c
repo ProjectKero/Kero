@@ -10,7 +10,7 @@
 #endif
 
 extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - shared scratch
-                               * "corners" buffer for fn_800C98C0, same convention as the local
+                               * "corners" buffer for SetGqr6AndCullOctree, same convention as the local
                                * stack arrays DrawActorMarkerGeometry.c/DrawChampionTrailMarkerDecal.c build */
 
 /**
@@ -34,7 +34,7 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
  * local `corners[10]`), dots the template's xyz against
  * {arg1->0x38, arg1->0x3c, arg1->0x40} (the query actor's own forward-ish
  * basis vector) and stores `farg0 - dot` back into each group's 4th
- * float. Hands that buffer to fn_800C98C0 (real 4-arg signature already
+ * float. Hands that buffer to SetGqr6AndCullOctree (real 4-arg signature already
  * confirmed elsewhere in this project - m2c guessed a bogus 14-argument
  * call here from live-but-unused registers at this specific call site,
  * a real instance of the over-guessing bug class this project's own
@@ -53,7 +53,7 @@ extern f32 lbl_802510C0[20]; /* 5 corner groups x 4 floats {x,y,z/pad,delta} - s
  * Sits right before game/OctreeCollision.c (the mesh octree's clip,
  * sphere-push and ground-probe queries) - unlike that unit, this one is
  * its own thing, sharing only
- * fn_800C98C0/the "kind + 0x14-byte vertex records" convention with the
+ * SetGqr6AndCullOctree/the "kind + 0x14-byte vertex records" convention with the
  * project's separate Champion-mode actor-marker-decal cluster
  * (game/DrawActorMarkerGeometry.c and neighbors) - reinforcing
  * that this whole gap is NOT related to the neighboring sound-test menu
@@ -137,7 +137,7 @@ s32 SpawnMarkerDecalSlot(void *arg0, void *arg1, f32 farg0) {
             lbl_802510C0[15] = farg0 - dot3;
             lbl_802510C0[19] = farg0 - dot4;
 
-            fn_800C98C0(arg0, 5, (Plane *) lbl_802510C0, list);
+            SetGqr6AndCullOctree(arg0, 5, (Plane *) lbl_802510C0, list);
 
             if (*(s32 *) ((u8 *) list + 8) > 0) {
                 SealIndexedElementArray(list, TRUE);

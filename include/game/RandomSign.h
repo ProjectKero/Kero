@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80042AE8(void);
+s32 RandomSign(void);
 
 #endif

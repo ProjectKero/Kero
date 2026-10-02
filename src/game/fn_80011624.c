@@ -6,7 +6,7 @@
 #include "game/OctreeCollision.h"
 #include "game/Scene.h"
 #include "game/TestVerticalProbeVsActor.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/fn_800B6FE0.h"
 #include "game/fn_80011624.h"
 
@@ -51,7 +51,7 @@ s32 fn_80011624(void *actor, void *obj, f32 *pos, Actor **hitOut) {
             code = 3;
         }
     }
-    bits = fn_800B0384(&probe);
+    bits = FindSurfacesAboveAndBelow(&probe);
     if ((bits & 1) && best < probe.floorY && pos[1] - probe.floorY < lbl_8029CAE8) {
         best = probe.floorY;
         code = 1;

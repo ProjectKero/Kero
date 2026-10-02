@@ -4,7 +4,7 @@
 #include "game/IndexedElementArray.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/RotatePoint.h"
-#include "game/fn_800AFC50.h"
+#include "game/ProbeNodeGroundHeight.h"
 #include "game/SharedConstants.h"
 
 #if defined(__MWERKS__)
@@ -45,7 +45,7 @@ extern const f32 lbl_8029CAF8; /* 0.75f */
  * transformed Vec3) with `*pos` into a local Vec3, then loops
  * `track->0x94` fixed-stride (0x14-byte) elements starting at `track`
  * itself, probing each element's `+0xa8` collision node at that point
- * with `fn_800AFC50`. A floor (1) or ceiling (2) hit moves `*pos` onto the
+ * with `ProbeNodeGroundHeight`. A floor (1) or ceiling (2) hit moves `*pos` onto the
  * hit height less `obj->0x80` and returns a classification from the hit
  * node's flags; anything else continues the loop; falling off the end
  * returns 0.
@@ -117,7 +117,7 @@ s32 fn_8001267C(void *actor, void *obj, s32 kind, Vec *pos, void **hitOut) {
             probe.node = *(Actor **) (elem + 0xa8);
             probe.pos = vec;
 
-            switch (fn_800AFC50(&probe)) {
+            switch (ProbeNodeGroundHeight(&probe)) {
             case 1: {
                 if (hitOut != NULL) {
                     *hitOut = probe.node;

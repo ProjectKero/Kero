@@ -8,7 +8,7 @@
 #include "game/SaveSlotState.h"
 #include "game/PadTriggerPopup.h"
 #include "game/PlayUISound.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 #include "game/CardWorkerJobs.h"
 #include "game/GetCardWorkerResult.h"
 
@@ -27,7 +27,7 @@
  * or no (up/down moves, A answers with the cursor, B cancels with -1)
  * and advance the step; 5 and 6 go to phases 3 and 4; 10 shows the save
  * result; 20 counts the save (the 50th unlocks King Hippity-Hop,
- * fn_80026D7C 0x29) and returns phase 1.
+ * UnlockBottleCap 0x29) and returns phase 1.
  *
  * NonMatching: the code matches, but its jump table belongs to the save
  * screen TU's .data (0x80172BC0 onward, with g_saveScreenStateHandlers),
@@ -118,7 +118,7 @@ s32 UpdateSaveScreenActorState(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 
     case 20:
         if (g_currentSaveSlot->saveCount < 50 && ++g_currentSaveSlot->saveCount >= 50) {
-            fn_80026D7C(0x29);
+            UnlockBottleCap(0x29);
         }
         state->saveResult = 0;
         return 1;

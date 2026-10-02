@@ -31,6 +31,6 @@ Actor *AllocActorWithBytes(Actor *parent, s8 a, s8 b) {
  *
  * Returns -1 or 1 based on MTRandomSmall's low bit - a random sign.
  */
-s32 fn_80042AE8(void) {
+s32 RandomSign(void) {
     return (MTRandomSmall() & 1) ? 1 : -1;
 }

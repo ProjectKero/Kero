@@ -247,10 +247,10 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
         if (!atEnd) {
             void *tree = g_scene->field0x1C;
-            OctreeNode *list = fn_800CA24C(tree, (Vec *) (self + 0x38), (Vec *) pos0);
+            OctreeNode *list = CollectLeavesInBox(tree, (Vec *) (self + 0x38), (Vec *) pos0);
             if (list != NULL) {
                 f32 planeY;
-                Vec *plane = fn_800C98EC(tree, list, pos0, &planeY);
+                Vec *plane = FindNearestFaceInLeaves(tree, list, pos0, &planeY);
 
                 if (plane != NULL && planeY < lbl_8029CAD4) {
                     ScaleAddVec((Vec *) pos0, plane, -planeY, (Vec *) pos0);

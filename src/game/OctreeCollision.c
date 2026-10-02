@@ -467,7 +467,7 @@ void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, Ind
  * Sutherland-Hodgman clip of the `count`-vertex polygon `in` against one
  * plane, keeping the side where dot(pos, normal) + d >= 0. Crossing edges
  * emit a vertex lerped in position and in its s16 normal (quantized
- * through GQR6, which fn_800C98C0 sets up). Returns the vertex count
+ * through GQR6, which SetGqr6AndCullOctree sets up). Returns the vertex count
  * written to `out`.
  *
  * NonMatching: register numbering, and retail loads the 0.0 before
@@ -515,7 +515,7 @@ s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex 
  * Sets GQR6, then culls the octree. The asm block names r7 for the scratch
  * value, as retail does.
  */
-void fn_800C98C0(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
+void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out) {
     asm {
         lis r7, 0x0e07
         addi r0, r7, 0x0e07
@@ -530,17 +530,17 @@ void fn_800C98C0(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElement
  * @note Match: 100.00% (fuzzy)
  *
  * Finds the face nearest to `point` among the leaves listed from `leaves`
- * (fn_800C99F0 per leaf, smallest |distance| wins). Caches the winner's
+ * (FindNearestFaceInLeaf per leaf, smallest |distance| wins). Caches the winner's
  * plane and kind in `root` and returns the cached plane, or NULL if no
  * face qualified; `*outDist`, if given, receives the signed distance.
  */
-void *fn_800C98EC(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
+void *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist) {
     OctreeNode *node = leaves;
     f32 best = FLT_MAX;
 
     while (node != NULL) {
         f32 dist = best;
-        OctreeFace *found = fn_800C99F0(node, point, &dist);
+        OctreeFace *found = FindNearestFaceInLeaf(node, point, &dist);
 
         if (found != NULL && fabsf(best) > fabsf(dist)) {
             best = dist;
@@ -616,7 +616,7 @@ static inline BOOL IsInsidePolygon(Vec *normal, Vec *p, Vec **verts, s32 count) 
  *
  * NonMatching: register numbering around the inlined IsInsidePolygon.
  */
-OctreeFace *fn_800C99F0(OctreeNode *leaf, Vec *point, f32 *outDist) {
+OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist) {
     f32 best = fabsf(*outDist);
     OctreeFace *found = NULL;
     OctreeFace *face;
@@ -716,7 +716,7 @@ void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **list
  * Returns the list of leaves below `root` overlapping the box spanned by
  * the two points `ptA` and `ptB`, in either order.
  */
-OctreeNode *fn_800CA24C(OctreeRoot *root, Vec *ptA, Vec *ptB) {
+OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB) {
     Vec box[2];
     Vec *min = &box[0];
     Vec *max = &box[1];
@@ -755,7 +755,7 @@ OctreeNode *fn_800CA24C(OctreeRoot *root, Vec *ptA, Vec *ptB) {
  *
  * NonMatching: register numbering around the inlined IsInsidePolygon.
  */
-OctreeFace *fn_800CA310(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
+OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
     OctreeFace *face;
     OctreeVertex *vertices;
     Vec *verts[4];
@@ -861,18 +861,18 @@ OctreeFace *fn_800CA310(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit) {
  * @note Match: 100.00% (fuzzy)
  *
  * Returns 1 if the segment `ptA`->`ptB` hits a face in one of the leaves
- * listed from `leaves` (fn_800CA310, first hit wins), caching that face's
+ * listed from `leaves` (FindSegmentFaceHitInLeaf, first hit wins), caching that face's
  * plane and kind in `root` and storing the hit point in `*outHit`;
  * otherwise 0.
  */
-s32 fn_800CAEE0(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
+s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit) {
     OctreeNode *node = leaves;
     Vec delta;
 
     SubVec(&delta, ptB, ptA);
 
     while (node != NULL) {
-        OctreeFace *found = fn_800CA310(node, ptA, &delta, outHit);
+        OctreeFace *found = FindSegmentFaceHitInLeaf(node, ptA, &delta, outHit);
 
         if (found != NULL) {
             root->cachedPlane.normal.x = found->plane.normal.x;
@@ -1032,7 +1032,7 @@ s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out) {
  * success, stores that height in `*outVal`, caches the plane and kind in
  * `root` and returns 1; otherwise returns 0.
  */
-s32 fn_800CB750(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
+s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal) {
     OctreeNode *node = leaves;
     FoundNodeResult winner;
     s32 found = 0;

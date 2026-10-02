@@ -3,7 +3,7 @@
 #include "game/EnsureProbeOffset.h"
 #include "game/MovementKindParams.h"
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 #include "game/fn_8001C3B8.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
@@ -89,8 +89,8 @@ extern const f32 lbl_8029CB84;
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
 
-/* fn_800AFFB4/fn_8001C3B8: both now canonicalized to their real widest-
- * evidence signatures (game/fn_800AFFB4.h/game/fn_8001C3B8.h). MWCC hard-
+/* FindFirstGroundHit/fn_8001C3B8: both now canonicalized to their real widest-
+ * evidence signatures (game/FindFirstGroundHit.h/game/fn_8001C3B8.h). MWCC hard-
  * errors on a block-scope extern that redeclares a visible file-scope one
  * with a different type, so none of these stay at file scope here - each
  * function below carries its own function-local extern (same fix class
@@ -120,7 +120,7 @@ extern const f32 lbl_8029CB84;
  *   cursor) or blends toward the segment midpoint. Falls through into
  *   the shared collision-dispatch tail.
  * - case 5: advances the corridor cursor, re-derives a fallback ground
- *   height (FindNearestNodeAndStoreResult/fn_800AFFB4), and if `obj->0x8`'s cached hit
+ *   height (FindNearestNodeAndStoreResult/FindFirstGroundHit), and if `obj->0x8`'s cached hit
  *   node is still valid, adopts its normal (else re-queries
  *   FindNearestNodeAndCacheResult) and dispatches on `obj->0x114`'s high byte to fire a
  *   terminal fn_800224DC event or fn_800128F8; otherwise runs the
@@ -211,7 +211,7 @@ void UpdateSwingCorridorMovementState(void *arg0, void *arg1, f32 farg0) {
             }
 
             probe.pos = mid;
-            band = fn_800AFFB4(&probe);
+            band = FindFirstGroundHit(&probe);
             switch (band) {
             case 1:
                 bound = probe.floorY;
@@ -560,7 +560,7 @@ tail:
  * 2-stage swing-duration state machine (gated by
  * `lbl_80168EE0[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
  * counter is running, applies a scaled position nudge (segment
- * midpoint blended via fn_800AFFB4's band classification) then
+ * midpoint blended via FindFirstGroundHit's band classification) then
  * fn_80050470. If fn_8001C3B8 returned 0, computes a fixed-axis
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
  * to UpdateCorridorFollowVariantMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
@@ -670,7 +670,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
         }
 
         probe.pos = mid;
-            band = fn_800AFFB4(&probe);
+            band = FindFirstGroundHit(&probe);
         switch (band) {
         case 1:
             bound = probe.floorY;
@@ -790,7 +790,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
  * 0x48` and `self->0x50/0x54/0x58`. Ticks the anim clock, integrates
  * `self`'s own position by its cached velocity (`self->0xac...`
  * scaled by `dt`), then classifies the new Y against the movement band
- * (fn_800AFFB4, out of scope) to pick a boundary. If that boundary
+ * (FindFirstGroundHit, out of scope) to pick a boundary. If that boundary
  * exceeds `self->0x3c+self->0x24`, spawns a fade-out trail-marker
  * record (same shape as game/UpdateCorridorFollowMovementState.c's own); otherwise
  * normalizes the self-to-obj delta, mirrors it (negated if pointing
@@ -833,7 +833,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
         GroundProbe probe;
 
         probe.pos = *(Vec *) (self + 0x38);
-        band = fn_800AFFB4(&probe);
+        band = FindFirstGroundHit(&probe);
         switch (band) {
         case 1:
             bound = probe.floorY;
@@ -1044,7 +1044,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
  * The middle section blends `self`'s cached Y toward `obj->0x9c` (a
  * target), scaled by `obj->0xa4*obj->0x10` when clamped by
  * `lbl_8029CB08`, classifies the blended position against the movement
- * band (fn_800AFFB4, out of scope) twice (once to decide whether to
+ * band (FindFirstGroundHit, out of scope) twice (once to decide whether to
  * spawn a trail-marker record when the actor is moving the "wrong way"
  * relative to `obj->0xa8`'s sign, matching game/UpdateCorridorFollowMovementState.c's own
  * spawn block; once more - only when NOT spawning - to nudge the
@@ -1065,10 +1065,10 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
  * kero-file-fusion skill's own "Why bother" section).
  */
 void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
-    /* fn_800AFFB4's own `out` argument is a pointer into the MIDDLE of a
+    /* FindFirstGroundHit's own `out` argument is a pointer into the MIDDLE of a
      * caller-owned scratch record (see game/UpdateCorridorFollowMovementState.c's
      * own doc comment for the full writeup of this cluster-wide idiom).
-     * Real canonical signature is 3-arg (game/fn_800AFFB4.h) - the 2nd
+     * Real canonical signature is 3-arg (game/FindFirstGroundHit.h) - the 2nd
      * param is genuinely unread by the callee, filled with 0 here since
      * no real 3rd register was confirmed live at these specific call
      * sites. */
@@ -1129,7 +1129,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
             f32 stepB;
             GroundProbe probe;
             probe.pos = pos;
-            band = fn_800AFFB4(&probe);
+            band = FindFirstGroundHit(&probe);
             switch (band) {
             case 1:
                 bound = probe.floorY;
@@ -1162,7 +1162,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                     if (zone != 0xA) {
                         s32 band2;
                         probe.pos = *(Vec *) (self + 0x38);
-                        band2 = fn_800AFFB4(&probe);
+                        band2 = FindFirstGroundHit(&probe);
 
                         if (band2 != 0 && (*(s32 *) ((u8 *) probe.platformNode + 0x10) & 0x1000)) {
                             /* Both sub-paths below fall through into the
@@ -1259,7 +1259,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
             if ((u32) *(u32 *) (obj + 0xB8) >= 0x31FU) {
                 s32 band3;
                 probe.pos = pos;
-                band3 = fn_800AFFB4(&probe);
+                band3 = FindFirstGroundHit(&probe);
                 switch (band3) {
                 case 1:
                     if ((pos.y - probe.floorY) > lbl_8029CB08) {
@@ -1325,7 +1325,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                     }
 
                     probe.pos = mid;
-                    band4 = fn_800AFFB4(&probe);
+                    band4 = FindFirstGroundHit(&probe);
                     switch (band4) {
                     case 1:
                         bound2 = probe.floorY;

@@ -23,7 +23,7 @@ TexelRect g_frameTitleTexels[1] = {
  * Draws a nine-slice window frame filling `rect` from the frame texture:
  * 32x56 top corners, 32x32 bottom corners, stretched edges and centre. With
  * a `title` index >= 0 it also centres that entry of g_frameTitleTexels in
- * the 44-pixel title bar and draws the title bar ornaments (fn_800C06AC).
+ * the 44-pixel title bar and draws the title bar ornaments (DrawNineSliceTitleOrnaments).
  */
 void DrawNineSliceFrame(ScreenRect *rect, s32 depth, s32 title) {
     TexturedRect quad;
@@ -133,7 +133,7 @@ void DrawNineSliceFrame(ScreenRect *rect, s32 depth, s32 title) {
         quad.v1 = FRAME_TEXEL_UV(texels->v + texels->height);
         DrawQuad(&quad, depth);
 
-        fn_800C06AC(rect->x0 + 0x18, rect->y0 + 0xB, rect->x0 + 0x2F, rect->y0 + 4,
+        DrawNineSliceTitleOrnaments(rect->x0 + 0x18, rect->y0 + 0xB, rect->x0 + 0x2F, rect->y0 + 4,
                     rect->x1 - 0x30, rect->y0 + 0xB, rect->x1 - 0x4F, rect->y0 + 4, depth);
     }
 
@@ -157,7 +157,7 @@ void DrawNineSliceFrame(ScreenRect *rect, s32 depth, s32 title) {
  * 24x24 piece at (x0, y0) and (x2, y2) and a 32x32 piece at (x1, y1) and
  * (x3, y3), all from the frame texture.
  */
-void fn_800C06AC(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 depth) {
+void DrawNineSliceTitleOrnaments(s32 x0, s32 y0, s32 x1, s32 y1, s32 x2, s32 y2, s32 x3, s32 y3, s32 depth) {
     TexturedRect quad;
 
     quad.x0 = x0;

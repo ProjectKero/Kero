@@ -7,7 +7,7 @@
 #include "game/Scene.h"
 #include "game/TestVerticalProbeVsActor.h"
 #include "game/fabsf.h"
-#include "game/fn_800AFC50.h"
+#include "game/ProbeNodeGroundHeight.h"
 #include "game/fn_80012BD4.h"
 
 
@@ -62,7 +62,7 @@ void *fn_80012BD4(Actor *actor, void *obj, Vec *pos, Vec *outNormal) {
     for (i = 0; i < *(s32 *) (entries + 0x94); i++) {
         probe.node = *(Actor **) (entry + 0xA8);
         probe.pos = *pos;
-        switch (fn_800AFC50(&probe)) {
+        switch (ProbeNodeGroundHeight(&probe)) {
         case 1:
             distance = pos->y - probe.floorY;
             if (distance < fabsf(best - pos->y)) {

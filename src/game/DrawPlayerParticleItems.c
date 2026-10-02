@@ -1,13 +1,13 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/DrawPlayerParticleItems.h"
-#include "game/fn_8008A5BC.h"
+#include "game/ReleasePlayerParticleItems.h"
 #include "game/Scene.h"
 #include "game/PoolNodeList.h"
 #include "game/DepthSortedDrawList.h"
 
 /* Real .sbss global holding a pointer to the level data blob - same
- * symbol game/fn_8008A5BC.c's own real callers (game/ChampionLevelState.c/
+ * symbol game/ReleasePlayerParticleItems.c's own real callers (game/ChampionLevelState.c/
  * game/LevelStateExitAttractMode.c/game/StrokePlayLevelState.c) already
  * pass in as `ctx`, but this function's own real body independently
  * re-reads it via its own sda21 slot rather than through the incoming
@@ -31,7 +31,7 @@
  * (if unread) argument setup. Was previously unclaimed, address-
  * contiguous right before this file's own DrawPlayerParticleItems.
  */
-void fn_8008A5BC(void *ctx, s32 scene) {
+void ReleasePlayerParticleItems(void *ctx, s32 scene) {
     s32 i;
 
     for (i = 0; i < 4; i++) {

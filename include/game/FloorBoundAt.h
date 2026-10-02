@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/GroundProbe.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 #include "game/SharedConstants.h"
 
 
@@ -17,7 +17,7 @@ static inline f32 FloorBoundAt(GroundProbe *probe, Vec *pos) {
     f32 bound;
 
     probe->pos = *pos;
-    switch (fn_800AFFB4(probe)) {
+    switch (FindFirstGroundHit(probe)) {
     case 1:
         bound = probe->floorY;
         break;

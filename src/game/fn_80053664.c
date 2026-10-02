@@ -6,7 +6,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_80042AE8.h"
+#include "game/RandomSign.h"
 #include "game/fn_80134D70.h"
 #include "game/MTRandom.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -35,7 +35,7 @@
  * angle (+-pi/2, via a dot-product-style sign test against `target`'s
  * own `+0x44/+0x48/+0x4c` and the cross-product's own pre-normalize
  * value) and adds a random jitter (`(MTRandomSmall() % 5) *
- * fn_80042AE8()` degrees, converted to radians) to it, storing the
+ * RandomSign()` degrees, converted to radians) to it, storing the
  * result into `target->0x24`. Forwards event 1 to `target` (flags bit
  * `0x800000` gate), then overwrites a large block of `target`'s own
  * `extraData` fields (`+0x6c/+0x70/+0x74/+0x78/+0x7c/+0x80/+0x84/+0x88/
@@ -99,7 +99,7 @@ s32 fn_80053664(Actor *target, Actor *mover, void *moverPos) {
             baseAngle = (PI_F / 2.0f);
         }
 
-        speed = fn_80042AE8();
+        speed = RandomSign();
         mod5 = MTRandomSmall() % 5;
         jitterDeg = (f32) (mod5 * speed);
         *(f32 *) (targetExtra + 0x24) = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;

@@ -8,7 +8,7 @@
 #pragma inline_max_total_size(100000)
 #include "game/FloorBoundAt.h"
 #include "game/InitPadRumbleChannelTable.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 #include "game/fn_80012E04.h"
 #include "game/Scene.h"
 #include "game/RenderSlotAnim.h"
@@ -45,10 +45,10 @@
  * chased transitively, per this pass's own scope. Signatures below are
  * inferred strictly from THIS function's own real disasm at each call
  * site (registers actually populated immediately before each `bl`), not
- * independently confirmed against fn_800AFFB4/FindNodeHitBySweep/fn_800B32D0's
+ * independently confirmed against FindFirstGroundHit/FindNodeHitBySweep/fn_800B32D0's
  * own bodies. */
 
-/* fn_800AFFB4: `out` is a pointer into the MIDDLE of a caller-
+/* FindFirstGroundHit: `out` is a pointer into the MIDDLE of a caller-
  * owned scratch record - confirmed via disasm because the SAME physical
  * stack bytes get read at both NEGATIVE and POSITIVE offsets relative to
  * different calls' own `out` argument in this very function (see the
@@ -56,7 +56,7 @@
  * several named locals specifically to preserve that real aliasing).
  * Returns a 0-4 band code that the caller uses to pick one of the
  * fields `out` wrote. Real canonical signature is 3-arg (game/
- * fn_800AFFB4.h); 2nd param genuinely unread, filled with 0 at these
+ * FindFirstGroundHit.h); 2nd param genuinely unread, filled with 0 at these
  * 2-arg-only call sites. */
 
 /* FindNodeHitBySweep/fn_800B32D0: both take 4 pointer args (GPR r3-r6) then one
@@ -84,7 +84,7 @@
  * waypoint nodes" movement-state handlers occupying this whole
  * previously-unclaimed 0x800114F4-0x80021000 span (siblings include
  * UpdateYBlendMovementState, UpdateYWindowMovementState, UpdateSwingRotationMovementState, UpdateCorridorFollowVariantMovementState, etc - all share
- * the same fn_800AFFB4 "classify against a movement band" call, the
+ * the same FindFirstGroundHit "classify against a movement band" call, the
  * same `arg1->0x104` BuildNodeLocalToWorldMtx+RotatePoint dance, and the
  * same FindNodeHitBySweep/fn_800B32D0 collision-dispatch tail). `arg0` is the
  * actor being moved, `arg1` a per-actor movement record (flags @0x0,
@@ -92,7 +92,7 @@
  * @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-marker
  * list head @0x110), `farg0` the frame delta time.
  *
- * Ticks the keyframe/anim clock (AdvanceAnimTimerAndEvaluate), then uses fn_800AFFB4
+ * Ticks the keyframe/anim clock (AdvanceAnimTimerAndEvaluate), then uses FindFirstGroundHit
  * twice to classify the actor's cached X position against the level's
  * current movement band; if either call rejects it (return 0, or the
  * band record's own node doesn't have flag bit 0x1000 set) or the
@@ -108,7 +108,7 @@
  * probe (FindNodeHitBySweep, with a second fn_800B32D0 refinement against any
  * hit node) that rotates `arg1->0x104` into world space first.
  *
- * `fn_800AFFB4`'s own `out` argument is a pointer into the MIDDLE of a
+ * `FindFirstGroundHit`'s own `out` argument is a pointer into the MIDDLE of a
  * caller-owned record - confirmed because the SAME physical stack words
  * are read at both a NEGATIVE offset (relative to the first call's own
  * `out`) and a POSITIVE offset (relative to the second call's `out`) a
@@ -136,7 +136,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
     probe.pos = *(Vec *) (self + 0x38);
-    band = fn_800AFFB4(&probe);
+    band = FindFirstGroundHit(&probe);
     if (band == 0 || !(probe.platformNode->flags & 0x1000)) {
         goto fallback;
     }

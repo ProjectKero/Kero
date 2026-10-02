@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/GroundProbe.h"
 
-s32 fn_800B0384(GroundProbe *probe);
+s32 FindSurfacesAboveAndBelow(GroundProbe *probe);
 
 #endif

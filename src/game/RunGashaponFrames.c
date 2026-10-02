@@ -18,7 +18,7 @@
 #include "game/Scene.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/TickChampionSceneFrame.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 #include "game/fn_8006E3DC.h"
 #include "game/fn_80073070.h"
 #include "game/RunGashaponFrames.h"
@@ -238,7 +238,7 @@ void RunGashaponFrames(void *state_, s32 frames) {
                 if (g_currentSaveSlot->prizeCount < 0x32U) {
                     g_currentSaveSlot->prizeCount = g_currentSaveSlot->prizeCount + 1;
                     if (g_currentSaveSlot->prizeCount >= 0x32U) {
-                        fn_80026D7C(0x30);
+                        UnlockBottleCap(0x30);
                     }
                 }
             }

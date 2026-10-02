@@ -79,7 +79,7 @@ typedef struct SaveSlotData {
                       * game/GetSoundEngineField.c/game/ApplyUnlockMask.c.
                       * Bits 0x10/0x20 also fire
                       * SetUnlockFlag(8)/(7). */
-    u16 prizeCount; /* +0x80 - Gashapon prizes won, counted up to 50; the 50th unlocks fn_80026D7C(0x30) */
+    u16 prizeCount; /* +0x80 - Gashapon prizes won, counted up to 50; the 50th unlocks UnlockBottleCap(0x30) */
     u8 pad82[0x84 - 0x82];
     u16 saveCount; /* +0x84 - saves made, counted up to 50; the 50th unlocks King
                     * Hippity-Hop (UpdateSaveScreenActorState) */
@@ -174,7 +174,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     OpSetUnlockRecordFlag3/OpSetUnlockRecordFlag1): a per-key
  *     byte table, dynamically indexed - likely bumped 1->2->3 as some
  *     per-key state advances (OpAdvanceSoundEngineByteCountersAndNotify
- *     counts how many of these exceed 2 and fires fn_80026D7C(0x2D) at
+ *     counts how many of these exceed 2 and fires UnlockBottleCap(0x2D) at
  *     12).
  *   +0x3B/+0x3C/+0x3D (game/ActorEventHandlerCluster_80026630.c's
  *     OpReadSoundEngineField, case 1): 3 bytes packed little-endian-style
@@ -207,7 +207,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     DrawSaveSlotBox (`playSeconds/3600` hours : `(playSeconds/60)%60`
  *     minutes, via sprintf format "%3d:%02d", lbl_8014C880).
  *   +0x8A (game/ShopMenuGrid.c): u16 counter capped at 0x32 (50),
- *     firing fn_80026D7C(0x2F) on reaching the cap.
+ *     firing UnlockBottleCap(0x2F) on reaching the cap.
  *   +0x94 (game/ActorEventHandlerCluster_80026A30.c's
  *     OpGetIndirectU16ArrayField0x94/OpOrSoundEngineField): element of
  *     the SAME u16-stride array as +0x46, indexed by `index+74`.

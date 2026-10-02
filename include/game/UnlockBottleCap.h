@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80026D7C(s32 a);
+void UnlockBottleCap(s32 a);
 
 #endif

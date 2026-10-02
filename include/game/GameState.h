@@ -165,7 +165,7 @@ typedef enum GameStateIndex {
                                        * secret achievement: `UpdateSaveScreenActorState` (game/UpdateSaveScreenActorState.c, dispatch slot 0)
                                        * increments a u16 counter at `g_currentSaveSlot+0x84` (currently unnamed,
                                        * inside SaveSlotState.h's pad80 gap) every time the player saves, capped
-                                       * at 50, firing a shared "game-progress event" notifier (`fn_80026D7C`)
+                                       * at 50, firing a shared "game-progress event" notifier (`UnlockBottleCap`)
                                        * once it hits the cap - almost certainly the trigger for the secret
                                        * bonus playable character the user described unlocking after 50 saves.
                                        *
@@ -622,7 +622,7 @@ typedef enum GameStateIndex {
                                        * Champion has (Attract Mode's own update has none at all), and the
                                        * "should this frame's dispatch run" decision (Champion's own inlined
                                        * reset-combo/terminal-state check) is factored into a real shared helper,
-                                       * `fn_800062DC` (same reset-combo mask 0x1600, same 5 terminal states -
+                                       * `IsLevelMessageHoldingDispatch` (same reset-combo mask 0x1600, same 5 terminal states -
                                        * now decompiled, in that same file). There is NO universal "any button
                                        * exits to the loading screen" mechanic anywhere (confirmed: no
                                        * `g_nextGameStateIndex`/`g_gameStateFlags` write anywhere in this

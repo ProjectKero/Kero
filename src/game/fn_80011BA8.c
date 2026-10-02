@@ -5,7 +5,7 @@
 #include "game/fn_80011BA8.h"
 #include "game/OctreeCollision.h"
 #include "game/fn_800B6FE0.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/TestVerticalProbeVsActor.h"
 #include "game/SharedConstants.h"
 
@@ -23,7 +23,7 @@
  * collision context, then walks the `Actor` result list returned
  * by `fn_800B6FE0` looking for the highest-Y steppable node
  * (`TestVerticalProbeVsActor`'s own `out[1]`), then runs one more
- * search (`fn_800B0384`) whose 3-bit result mask can either return `1`
+ * search (`FindSurfacesAboveAndBelow`) whose 3-bit result mask can either return `1`
  * immediately (a hard "hazard" classification) or feed 2 more
  * best-so-far updates. The whole thing funnels into a single running
  * `best` (highest Y value seen) plus `code` (the classification to
@@ -49,9 +49,9 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
     probe.pos = self->pos;
     ctx = g_scene->field0x1C;
 
-    candidate = fn_800CA24C(ctx, (Vec *) ((u8 *) obj + 0xec), &self->pos);
+    candidate = CollectLeavesInBox(ctx, (Vec *) ((u8 *) obj + 0xec), &self->pos);
     if (candidate != NULL) {
-        void *hit = fn_800C98EC(ctx, candidate, &self->pos, NULL);
+        void *hit = FindNearestFaceInLeaves(ctx, candidate, &self->pos, NULL);
         if (hit != NULL && *(f32 *) ((u8 *) hit + 4) < lbl_8029CAD4) {
             code = 5;
         } else {
@@ -59,13 +59,13 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
              * file's own disasm (0x80011C50/0x80011C60: `addi r7,r1,0x18`
              * passes a 0xc-byte stack slot, and only `lfs f0,0x1c(r1)`
              * (offset+4, the Y component) is read back afterward):
-             * fn_800CA310 (game/OctreeCollision.c) writes a segment hit
+             * FindSegmentFaceHitInLeaf (game/OctreeCollision.c) writes a segment hit
              * point (a Vec), not a distance, into this pointer. */
             Vec tmp;
-            if (fn_800CAEE0(ctx, candidate, (Vec *) ((u8 *) obj + 0xec), &self->pos, &tmp) != 0) {
+            if (SegmentHitsLeafFaces(ctx, candidate, (Vec *) ((u8 *) obj + 0xec), &self->pos, &tmp) != 0) {
                 best = tmp.y;
                 code = 0;
-            } else if (fn_800CB750(ctx, candidate, &self->pos, &best) != 0) {
+            } else if (FindClosestGroundPlane(ctx, candidate, &self->pos, &best) != 0) {
                 code = 0;
             }
         }
@@ -88,7 +88,7 @@ s32 fn_80011BA8(void *actor, void *obj, void **hitOut) {
         }
     }
 
-    bits = fn_800B0384(&probe);
+    bits = FindSurfacesAboveAndBelow(&probe);
 
     if (bits & 1) {
         if (best < probe.floorY) {

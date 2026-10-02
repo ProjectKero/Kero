@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/fn_80012E04.h"
 #include "game/TestVerticalProbeVsActor.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 
@@ -30,7 +30,7 @@
  * `g_scene->field0x1C`'s own collision tree, defaulting the found
  * distance to `lbl_8029CAE0` on a miss and OR-ing flag bit 0x10 in on a
  * hit. It copies `pos`'s own 3 words into a local scratch struct and
- * runs fn_800B0384 against it, OR-ing its own low 2 result bits into the
+ * runs FindSurfacesAboveAndBelow against it, OR-ing its own low 2 result bits into the
  * same flag word as a 2-bit "which refinement rule" code. Codes 0/1/2
  * each independently nudge the search distance (weighted toward either
  * a fixed constant, the probe's floor height, or a
@@ -42,7 +42,7 @@
  * output fields is closer to `pos[1]`. A final bias check (identical
  * shape to the `obj->0x8` path above) then adjusts `pos[1]` toward the
  * resulting distance and returns a masked combination of the
- * search-found flag and fn_800B0384's own status bits.
+ * search-found flag and FindSurfacesAboveAndBelow's own status bits.
  */
 s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
     u8 *a = (u8 *) actor;
@@ -79,7 +79,7 @@ s32 fn_80012E04(void *actor, void *obj, f32 *pos, f32 weight) {
         }
 
         probe.pos = *(Vec *) pos;
-        flags |= fn_800B0384(&probe);
+        flags |= FindSurfacesAboveAndBelow(&probe);
 
         code = flags & 3;
 

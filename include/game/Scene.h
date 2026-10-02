@@ -217,8 +217,8 @@ typedef struct Scene {
     /* +0x14: head of a THIRD, DISTINCT `Actor *` linked list (own
      * `next`/`flags`/`shapeIndex`/`extentMin`/`extentMax`/`pos` fields all
      * confirmed via full instruction cross-check), separate from field0x18
-     * below - walked by both game/fn_800B0384.c (landed 2026-09-17, once
-     * field0x18's own list is exhausted) and game/fn_800AFFB4.c (a
+     * below - walked by both game/FindSurfacesAboveAndBelow.c (landed 2026-09-17, once
+     * field0x18's own list is exhausted) and game/FindFirstGroundHit.c (a
      * point-vs-footprint/height-band classifier). An earlier pass had
      * mistyped this as a plain `s32 field0x14`; its only other real use,
      * game/fn_800AD458.c's own per-course/state loader, just zeroes it
@@ -230,12 +230,12 @@ typedef struct Scene {
     Actor *field0x14;
     /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
      * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
-     * field0x14. Read by ScanMaxActorHeight and fn_800B0384; zeroed by
+     * field0x14. Read by ScanMaxActorHeight and FindSurfacesAboveAndBelow; zeroed by
      * game/fn_800AD458.c at course load. */
     Actor *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
-     * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/fn_800C98C0 across ~16 files
+     * FindNearestNodeAndStoreResult/PushSphereOutOfOctree/FindNearestNodeAndCacheResult/SetGqr6AndCullOctree across ~16 files
      * (e.g. game/UpdateGroundLedgeProbeMovementState.c, game/UpdateCorridorGroundNormalMovementState.c, game/UpdateSwingCorridorMovementState.c,
      * game/fn_80035650.c, game/fn_8004ADBC.c, game/NewGameSetup.c,
      * game/SetupBallisticPowerTurnState.c); also directly dereferences its own +0x370

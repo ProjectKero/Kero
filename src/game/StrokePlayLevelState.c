@@ -58,7 +58,7 @@
 #include "game/ResetScene.h"
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
-#include "game/fn_8008A5BC.h"
+#include "game/ReleasePlayerParticleItems.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/fn_8013FC1C.h"
 #include "game/StopAmbientTrack.h"
@@ -146,7 +146,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *
  * 2) The "should dispatch run this frame" decision (Champion's own
  *    inlined reset-combo/terminal-state check) is factored out into a real
- *    shared helper, `fn_800062DC` (game/DismissLevelMessageOnStart.c) -
+ *    shared helper, `IsLevelMessageHoldingDispatch` (game/DismissLevelMessageOnStart.c) -
  *    same reset-combo mask (0x1600), same 5 terminal states (5/7/8/9/0xA).
  *
  * 3) Dispatches through `lbl_8016E4BC`, the SAME generic per-"kind"
@@ -242,7 +242,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         activePad = (activeSlot == -1) ? NULL : *(PadSlot **) (ctx + (s32) activeSlot * 4 + 0x2BC);
 
         if (ctx[0x8618] == 0) {
-            if (fn_800062DC(ctx, activePad, lbl_8029E9D4) == 0) {
+            if (IsLevelMessageHoldingDispatch(ctx, activePad, lbl_8029E9D4) == 0) {
                 s32 newState;
 
                 if (activeSlot == -1) {
@@ -527,7 +527,7 @@ void ExitLevelStateStrokePlay(void) {
     s32 j;
 
     fn_80042700();
-    fn_8008A5BC((u8 *) g_levelData, (s32) g_scene);
+    ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
 
     base = (u8 *) &g_levelTransitionParams;
     dst = base;

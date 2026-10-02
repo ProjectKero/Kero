@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
 #include "game/EnsureProbeOffset.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include <dolphin/mtx.h>
@@ -39,7 +39,7 @@
 #include "game/UpdateCorridorFallbackSearchMovementState.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/UpdateHitReactionMovementState.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/FinishHitReaction.h"
 #include "game/fn_8004D4B8.h"
@@ -160,7 +160,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * cached position @0x38/0x3c/0x40, direction @0x2c/0x30/0x34, target
  * anchor @0xec/0xf0/0xf4, rotated offset @0x104/0x108/0x10c, spawned-
  * marker list head @0x110) - but this cluster ALSO probes the
- * fn_800C98EC/fn_800CA24C/FindNearestNodeAndCacheResult/SpawnSfxEmitterActor ground/ledge search
+ * FindNearestFaceInLeaves/CollectLeavesInBox/FindNearestNodeAndCacheResult/SpawnSfxEmitterActor ground/ledge search
  * helpers and drives its own state entirely through a 2-byte `+0x114`
  * field (high byte a state code compared against 0x200/0x300/0x400/
  * 0x700/0x800/0xA00/0xB00/0x8000, low byte a signed blend selector fed
@@ -186,7 +186,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * a fade-out trail marker (same SimulateProjectileLanding/fn_8003ED64 shape as
  * game/DrawChampionAimRibbon.c's own trail-ribbon spawn) before dispatching a state
  * transition event. Otherwise (no usable found node initially), builds
- * an AABB from the candidate probe box via fn_800CA24C/fn_800C98EC to
+ * an AABB from the candidate probe box via CollectLeavesInBox/FindNearestFaceInLeaves to
  * look for a nearby ledge and, if close enough, spawns its own trail
  * marker directly. Both marker-spawn paths converge on the same
  * `+0x114`-keyed event-dispatch switch, then the same
@@ -283,10 +283,10 @@ ledge_search:
 
                     {
                         void *actorNode = g_scene->field0x1C;
-                        OctreeNode *boxList = fn_800CA24C(actorNode, &sp64, &sp70);
+                        OctreeNode *boxList = CollectLeavesInBox(actorNode, &sp64, &sp70);
                         if (boxList != NULL) {
                             f32 spC;
-                            u8 *ledge = fn_800C98EC(actorNode, boxList, self + 0x38, &spC);
+                            u8 *ledge = FindNearestFaceInLeaves(actorNode, boxList, self + 0x38, &spC);
                             if (ledge != NULL
                                 && *(f32 *) (ledge + 4) <= lbl_8029CB98
                                 && spC < lbl_8029CAE8) {
@@ -857,7 +857,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
  * pattern) before falling back to a `GetIndexedElement` search
  * over nearby track nodes (via TestPointVsActor then
  * TestVerticalProbeVsActor) and finally the ground/ledge search
- * helpers (fn_800CA24C/fn_800C98EC) as a last resort.
+ * helpers (CollectLeavesInBox/FindNearestFaceInLeaves) as a last resort.
  *
  * NonMatching first pass, 76.1% fuzzy: every field offset, branch, and call argument
  * cross-checked against ground-truth disasm
@@ -1217,9 +1217,9 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
                 }
 
                 actorNode = g_scene->field0x1C;
-                list = fn_800CA24C(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
+                list = CollectLeavesInBox(actorNode, (Vec *) (self + 0x38), (Vec *) &sp64);
                 if (list != NULL) {
-                    found = fn_800C98EC(actorNode, list, &sp64, NULL);
+                    found = FindNearestFaceInLeaves(actorNode, list, &sp64, NULL);
                 }
 
                 if (found != NULL) {
@@ -1293,7 +1293,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
  *   `+0x3c` clears `+0xF0` - finishes the hit reaction on the cached
  *   `+4` hit node (PlaySfxAtPositionB/FinishHitReaction),
  *   bumping the current save slot's own hit-reaction counter
- *   (`+0x8E`, capped at 0x32) and firing `fn_80026D7C(0x12)` once it
+ *   (`+0x8E`, capped at 0x32) and firing `UnlockBottleCap(0x12)` once it
  *   saturates.
  * - default: re-derives the actor's own lean/normal fields via
  *   CrossVec, an independent copy of the same computation game/UpdateCorridorGroundNormalMovementState.c/
@@ -1432,7 +1432,7 @@ finish_hit_reaction:
                         if (count4 < 0x32U) {
                             *(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) = (u16) (count4 + 1);
                             if (*(u16 *) ((u8 *) g_currentSaveSlot + 0x8E) >= 0x32U) {
-                                fn_80026D7C(0x12);
+                                UnlockBottleCap(0x12);
                             }
                         }
                     }

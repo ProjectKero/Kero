@@ -31,7 +31,7 @@
 #include "game/StopAmbientTrack.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/SetUnlockFlag.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 #include "game/fn_8006FA00.h"
 #include <string.h>
 #include "game/SceneViewHelpers.h"
@@ -353,7 +353,7 @@ void UpdateResultsState(s32 elapsedFrames) {
  * Real struct/field names for `g_currentSaveSlot`/`g_resultsScreenContext`/
  * `g_activeCourse` beyond the raw offsets cited above are unconfirmed;
  * `fn_8006FA00`/`g_activeCourse`'s own real shape and 2 called-but-unresolved
- * achievement helpers (`SetUnlockFlag`/`fn_80026D7C`) are still
+ * achievement helpers (`SetUnlockFlag`/`UnlockBottleCap`) are still
  * undecompiled.
  */
 void ExitResultsState(void) {
@@ -373,7 +373,7 @@ void ExitResultsState(void) {
             rounds += 1;
             SAVE[0x43] = rounds;
             if (rounds >= 0xA) {
-                fn_80026D7C(0x28);
+                UnlockBottleCap(0x28);
             }
         }
 
@@ -387,7 +387,7 @@ void ExitResultsState(void) {
         }
         SAVE[0x74] = (u8) (SAVE[0x74] | (1 << group));
         if ((SAVE[0x74] & 0x1F) == 0x1F) {
-            fn_80026D7C(0x2E);
+            UnlockBottleCap(0x2E);
         }
     } else if (g_levelTransitionParams.exitReason == 1 || g_levelTransitionParams.exitReason == 7) {
         s32 playerIdx = fn_8006FA00();
@@ -453,7 +453,7 @@ void ExitResultsState(void) {
                             }
                             SAVE[0x42] = (u8) (SAVE[0x42] | (1 << group));
                             if ((SAVE[0x42] & 0x1F) == 0x1F) {
-                                fn_80026D7C(1);
+                                UnlockBottleCap(1);
                             }
                             break;
                         }
@@ -468,10 +468,10 @@ void ExitResultsState(void) {
                 if (*(u16 *) (SAVE + 0x88) < 0x28) {
                     *(u16 *) (SAVE + 0x88) += 1;
                     if (*(u16 *) (SAVE + 0x88) >= 0x28) {
-                        fn_80026D7C(0x2B);
+                        UnlockBottleCap(0x2B);
                     }
                     if (*(u16 *) (SAVE + 0x88) >= 0x14) {
-                        fn_80026D7C(0x2C);
+                        UnlockBottleCap(0x2C);
                     }
                 }
 
@@ -492,7 +492,7 @@ void ExitResultsState(void) {
             if (*(u16 *) (SAVE + 0x86) < 0xA) {
                 *(u16 *) (SAVE + 0x86) += 1;
                 if (*(u16 *) (SAVE + 0x86) >= 0xA) {
-                    fn_80026D7C(0x2A);
+                    UnlockBottleCap(0x2A);
                 }
             }
             *(u16 *) (SAVE + 0xF4) = 0;

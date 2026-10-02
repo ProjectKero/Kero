@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/OctreeCollision.h"
 #include "game/SceneFltMax.h"
 
@@ -25,7 +25,7 @@
  * the search itself reports nothing found), `candidate` instead starts at
  * the `kSceneNegFltMax` sentinel.
  *
- * Source 2: `fn_800B0384`, a separate floor/ceiling collision-node
+ * Source 2: `FindSurfacesAboveAndBelow`, a separate floor/ceiling collision-node
  * classification search, run against the SAME query point through a
  * GroundProbe. Its low 2 return bits select how `candidate` gets refined:
  * bit 0 means a floor (`probe.floorY`) was found, bit 1 means a ceiling
@@ -57,7 +57,7 @@ BOOL SnapActorToGroundHeight(void *entity) {
 
     probe.pos = *(Vec *) (e + 0x38);
 
-    bits = fn_800B0384(&probe) & 3;
+    bits = FindSurfacesAboveAndBelow(&probe) & 3;
 
     switch (bits) {
     case 0:

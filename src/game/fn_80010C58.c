@@ -9,7 +9,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/Scene.h"
 #include "game/fabsf.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/fn_80010C58.h"
 
 extern const f32 lbl_8029CA9C; /* -FLT_MAX */
@@ -75,7 +75,7 @@ void fn_80010C58(Actor *actor, Vec *pos) {
     } else {
         best = groundY;
     }
-    bits = fn_800B0384(&probe) & 3;
+    bits = FindSurfacesAboveAndBelow(&probe) & 3;
     switch (bits) {
     case 0:
         probe.floorY = lbl_8029CA9C;

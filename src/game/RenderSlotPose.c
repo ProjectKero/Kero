@@ -7,7 +7,7 @@
 #include "game/fabsf.h"
 #include "game/PsVec.h"
 #include "game/GroundProbe.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/SelectScreenState.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -192,12 +192,12 @@ static inline void WalkAlongFacing(Actor *actor, RenderSlotExtraData *extra) {
 
         ScaleAddVec(&probe.pos, &actor->rot[2], extra->rootDelta.y, &actor->pos);
         hub = g_selectScreenState.courseSelect;
-        /* Retail stores the actor here; fn_800B0384 never reads `node`. */
+        /* Retail stores the actor here; FindSurfacesAboveAndBelow never reads `node`. */
         probe.node = (Actor *) actor;
         ResolveCircleOverlapXZ(hub->modelCount, hub->models, extra->modelScale, extra->height, actor,
                                &probe.pos);
         ResolveActorSweepCollision(actor, &probe.pos, 0, extra->modelScale, extra->height);
-        switch (fn_800B0384(&probe) & 3) {
+        switch (FindSurfacesAboveAndBelow(&probe) & 3) {
         case 0:
             break;
         case 1:

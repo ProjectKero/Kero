@@ -71,7 +71,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpGetIndirectU16ArrayField0x94.h"
 #include "game/OpUnlockBottleCapAndAdvanceMilestone.h"
 #include "game/ResultsScreenContext.h"
-#include "game/fn_80026D7C.h"
+#include "game/UnlockBottleCap.h"
 #include "game/ForwardActorResultFromGameStateSaveScreen.h"
 #include "game/ForwardActorResultFromGameStateResults.h"
 #include "game/ShiftAndStoreHistoryByte.h"
@@ -1558,7 +1558,7 @@ void OpUnlockBottleCapAndAdvanceMilestone(ActorEventRecord *dest, void *stackRaw
  * counter (capped at 30), and fires SetUnlockFlag(1)/(4)/(6) on
  * crossing 10/20/30 caps unlocked.
  */
-void fn_80026D7C(s32 a) {
+void UnlockBottleCap(s32 a) {
     s32 mask;
     u8 *snd = (u8 *) g_currentSaveSlot;
 

@@ -7,7 +7,7 @@
 #include "game/Scene.h"
 #include "game/TestVerticalProbeVsActor.h"
 #include "game/fabsf.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/fn_800B6FE0.h"
 #include "game/fn_80011944.h"
 
@@ -52,17 +52,17 @@ s32 fn_80011944(void *actor, void *obj, f32 *heightOut, Actor **hitOut) {
     hit = NULL;
     code = 0;
     root = g_scene->field0x1C;
-    leaves = fn_800CA24C(root, (Vec *) ((u8 *) obj + 0xEC), &probe.pos);
+    leaves = CollectLeavesInBox(root, (Vec *) ((u8 *) obj + 0xEC), &probe.pos);
     if (leaves != NULL) {
-        surface = fn_800C98EC(root, leaves, &probe.pos, &dist);
+        surface = FindNearestFaceInLeaves(root, leaves, &probe.pos, &dist);
         if (surface != NULL && fabsf(dist) < *(f32 *) ((u8 *) obj + 0x80) && surface->y < lbl_8029CAEC) {
             lbl_8029C088 = surface;
             code = 5;
         }
-        if (fn_800CAEE0(root, leaves, (Vec *) ((u8 *) obj + 0xEC), &probe.pos, &hitPos) != 0) {
+        if (SegmentHitsLeafFaces(root, leaves, (Vec *) ((u8 *) obj + 0xEC), &probe.pos, &hitPos) != 0) {
             best = hitPos.y;
         } else {
-            fn_800CB750(root, leaves, &probe.pos, &best);
+            FindClosestGroundPlane(root, leaves, &probe.pos, &best);
         }
     } else {
         code = -1;
@@ -78,7 +78,7 @@ s32 fn_80011944(void *actor, void *obj, f32 *heightOut, Actor **hitOut) {
             code = 3;
         }
     }
-    bits = fn_800B0384(&probe);
+    bits = FindSurfacesAboveAndBelow(&probe);
     if ((bits & 1) && best < probe.floorY) {
         best = probe.floorY;
         code = 1;

@@ -22,8 +22,8 @@
  * (about the horizontal axis across it) at `speed`. Each step moves it by
  * its velocity, bends the velocity by gravity and the sideways acceleration,
  * and records the point. The first step the velocity points down marks the
- * apex. A step whose segment meets the world (fn_800CA24C) and ends at or
- * below the ground there (fn_800CB750) is a hit: its index is stored, and
+ * apex. A step whose segment meets the world (CollectLeavesInBox) and ends at or
+ * below the ground there (FindClosestGroundPlane) is a hit: its index is stored, and
  * once the apex has passed the march ends, otherwise it goes on from the
  * step's start. A step below the world's floor ends it with a negative
  * count.
@@ -102,8 +102,8 @@ s32 FindProjectileGroundHits(MotionSweep *sweep, void *unused, u16 *hitSteps) {
             sweep->apexStep = step;
         }
 
-        leaf = fn_800CA24C(world, &pos, &next);
-        if (leaf != NULL && fn_800CB750(world, leaf, &next, &floorHeight) && next.y <= floorHeight) {
+        leaf = CollectLeavesInBox(world, &pos, &next);
+        if (leaf != NULL && FindClosestGroundPlane(world, leaf, &next, &floorHeight) && next.y <= floorHeight) {
             hits++;
             sweep->landed = 1;
             hitSteps[stored++] = step;

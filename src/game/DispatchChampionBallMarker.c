@@ -14,7 +14,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/Fmodf.h"
 #include "game/SetRenderSlotFlags2.h"
-#include "game/fn_80042AE8.h"
+#include "game/RandomSign.h"
 #include "game/fn_80032C58.h"
 #include "game/fn_80042794.h"
 #include "game/fn_8004281C.h"
@@ -369,7 +369,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
                  * dead/unconfirmed leftover value here; 0.0f is a
                  * placeholder, a known non-byte-exact residual. */
                 f32 speed = CalcProjectileSpeed(0.0f, -(PI_F / 4.0f), M2C_FIELD(anim, f32 *, 0x18));
-                f32 rand = (f32) fn_80042AE8();
+                f32 rand = (f32) RandomSign();
                 fn_80022108((Actor *) slot1C, 0, (Fmodf(MTRandomFloat(), 0.2f) * rand) + speed, -(PI_F / 4.0f));
             }
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;

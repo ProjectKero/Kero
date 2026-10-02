@@ -136,7 +136,7 @@
 #include "game/LevelExitDebugFlagAndSoundThunks.h"
 #include "game/fn_800101E4.h"
 #include "game/fn_8006D49C.h"
-#include "game/fn_8008A5BC.h"
+#include "game/ReleasePlayerParticleItems.h"
 #include "game/ResetScene.h"
 #include "game/FreeAllWidgetRecords.h"
 #include "game/fn_8013FC1C.h"
@@ -2561,7 +2561,7 @@ void ExitLevelStateAttractMode(void) {
     s32 j;
 
     fn_80042700();
-    fn_8008A5BC((u8 *) g_levelData, (s32) g_scene);
+    ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
 
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
     *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;

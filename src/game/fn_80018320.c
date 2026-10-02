@@ -2,7 +2,7 @@
 #include "game/GameState.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include <dolphin/mtx.h>
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 #include "game/Scene.h"
 #include "game/GroundProbeAsm.h"
 #include "game/CalcProjectileRange.h"
@@ -32,12 +32,12 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/UnitAxes.h"
 
-/* fn_800AFFB4's own real body (0x800AFFB4-0x800B0380, still
+/* FindFirstGroundHit's own real body (0x800AFFB4-0x800B0380, still
  * undecompiled, out of this pass's scope) immediately overwrites its
  * incoming r4 with g_scene without ever reading it - confirmed
- * via this project's own ground-truth disasm of fn_800AFFB4 itself,
+ * via this project's own ground-truth disasm of FindFirstGroundHit itself,
  * not just inferred from a call site. Real canonical signature is
- * 3-arg (game/fn_800AFFB4.h); this file's 2 call sites are 2-arg-only
+ * 3-arg (game/FindFirstGroundHit.h); this file's 2 call sites are 2-arg-only
  * (no 3rd register confirmed live), so the middle unused param is
  * filled with 0. */
 
@@ -51,7 +51,7 @@
  * helper (game/UpdateGroundLedgeProbeMovementState.c/
  * game/UpdateHoleCompletionMovementState.c/
  * game/UpdateSwingCorridorMovementState.c's own real caller). Runs
- * fn_800AFFB4 (out of scope, still undecompiled) against `self`'s own
+ * FindFirstGroundHit (out of scope, still undecompiled) against `self`'s own
  * position to classify it against the level's lean-node graph; if bit
  * 0x2 isn't set in the result, does nothing further and returns 0.
  *
@@ -64,7 +64,7 @@
  * `obj->0` bit 0x10 are both set) `self`'s OWN pre-existing tangent
  * through 2 more chained rotate steps against that same fixed row.
  *
- * Then, if the hit node fn_800AFFB4 found has its own 0x1000 flag set
+ * Then, if the hit node FindFirstGroundHit found has its own 0x1000 flag set
  * and the companion object's own linked node (`obj->0x118`) doesn't
  * already have flag 0x2 set (and the level isn't in the final-hole
  * "sunk" dispatch state), either bumps the "no-progress" shot counter
@@ -72,7 +72,7 @@
  * 4) or fires 2 hazard marker callbacks plus a fade-out trail-marker
  * re-aim (`fn_8004F6A4`/`fn_80006F3C`, falling back to a fixed-angle
  * `RotYToMtx44`/`RotatePoint` re-aim when that fails) before
- * re-deriving a swing-duration bound (fn_800AFFB4's 2nd, differently-
+ * re-deriving a swing-duration bound (FindFirstGroundHit's 2nd, differently-
  * shaped call, same case-1/2/3/default bound select as
  * game/UpdateYWindowMovementState.c's own sibling block) and spawning
  * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
@@ -90,7 +90,7 @@
  * every GROUND_PROBE_TANGENT_ROTATE call site's own math instructions
  * verified byte-identical against retail. Remaining gap (84.42% fuzzy)
  * is register-allocation/instruction-scheduling noise around the 2
- * local `hp`-shaped out-buffers passed to fn_800AFFB4 and the
+ * local `hp`-shaped out-buffers passed to FindFirstGroundHit and the
  * tangent-rebuild preambles - a genetic-mode permuter run (~350
  * candidates, best isolated score 5030) found one candidate that
  * improved the permuter's OWN isolated scorer but did NOT reduce the
@@ -108,7 +108,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
     GroundProbe probe;
 
     probe.pos = *(Vec *) (self + 0x38);
-    flags = fn_800AFFB4(&probe);
+    flags = FindFirstGroundHit(&probe);
 
     if (!(flags & 2)) {
         return 0;
@@ -215,7 +215,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 {
                     GroundProbe probe2;
                     probe2.pos = *(Vec *) (self + 0x38);
-                    band = fn_800AFFB4(&probe2);
+                    band = FindFirstGroundHit(&probe2);
 
                     switch (band) {
                     case 1:

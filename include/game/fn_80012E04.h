@@ -10,7 +10,7 @@
  * real call sites below - same object every sibling movement-state file
  * passes as `self + 0x38`/`out`. Returns s32 (a small status/event code:
  * 8, 0x10-ish flag combos, or an OR of FindNearestNodeAndStoreResult's
- * found-flag with fn_800B0384's own low 2 status bits) - real callers
+ * found-flag with FindSurfacesAboveAndBelow's own low 2 status bits) - real callers
  * that only declared `void` return just discard it, which is harmless.
  *
  * NOTE: 2 stale sibling-file externs (game/UpdateCorridorFollowVariantMovementState.c's

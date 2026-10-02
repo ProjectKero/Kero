@@ -23,7 +23,7 @@
 #include "game/fn_800128F8.h"
 #include "game/fn_80012E04.h"
 #include "game/fn_800224DC.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 
 /**
  * @note Address: 0x800151E8
@@ -85,7 +85,7 @@ void UpdateSurfaceSlideMovementState(void *arg0, void *arg1, f32 dt) {
             GroundProbe probe;
 
             probe.pos = pos;
-            if (fn_800AFFB4(&probe) & 2) {
+            if (FindFirstGroundHit(&probe) & 2) {
                 *(Vec *) (self + 0x38) = pos;
                 SubVecXZ(&pos, (Vec *) (self + 0x38), (Vec *) (obj + 0xEC));
                 if (NormalizeVec3(&pos) >= lbl_8029CB08) {

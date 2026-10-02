@@ -1,14 +1,14 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/fn_800AFC50.h"
+#include "game/ProbeNodeGroundHeight.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/TransformPoint.h"
-#include "game/fn_800AFFB4.h"
+#include "game/FindFirstGroundHit.h"
 #include "game/AlignedMtx44.h"
-#include "game/fn_800B0384.h"
+#include "game/FindSurfacesAboveAndBelow.h"
 #include "game/PsVec.h"
 #include "game/GetNodePrimitiveTextureId.h"
 #include <float.h>
@@ -71,7 +71,7 @@ static inline BOOL ProjectOntoFace(Vec *point, Vec *vtxTable, Vec *plane, u16 *f
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
  */
-s32 fn_800AFC50(GroundProbe *probe) {
+s32 ProbeNodeGroundHeight(GroundProbe *probe) {
     Actor *node = probe->node;
     AlignedMtx44 mtx;
     ShapeRecord *shape;
@@ -135,7 +135,7 @@ s32 fn_800AFC50(GroundProbe *probe) {
  * @note Address: 0x800AFFB4
  * @note Size: 0x3D0
  *
- * The one-hit variant of fn_800B0384 over g_scene's field0x14 list only:
+ * The one-hit variant of FindSurfacesAboveAndBelow over g_scene's field0x14 list only:
  * the first face hit under or over `pos` ends the search. Its height goes
  * to the probe's floor (bit 0 of the result) when at or below `pos`, else
  * to its ceiling (bit 1), and the node to `platformNode`.
@@ -145,7 +145,7 @@ s32 fn_800AFC50(GroundProbe *probe) {
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
  */
-s32 fn_800AFFB4(GroundProbe *probe) {
+s32 FindFirstGroundHit(GroundProbe *probe) {
     f32 hitY;
     f32 floorY;
     f32 ceilY;
@@ -241,7 +241,7 @@ found:
  *
  * NonMatching: register numbering only (inside ProjectOntoFace).
  */
-s32 fn_800B0384(GroundProbe *probe) {
+s32 FindSurfacesAboveAndBelow(GroundProbe *probe) {
     f32 hitY;
     f32 floorY;
     f32 ceilY;

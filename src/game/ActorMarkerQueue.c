@@ -32,7 +32,7 @@ extern const f32 lbl_8029ED20;
 
 /* Real signature unconfirmed beyond arg count/types (derived from this
  * function's own call site: 4 live registers - r3/r4/r5/r6 - none
- * reloaded between setup and the `bl`). fn_800C98C0 itself is a tiny,
+ * reloaded between setup and the `bl`). SetGqr6AndCullOctree itself is a tiny,
  * already-independently-decompiled-elsewhere GQR6-setup-then-forward
  * wrapper that touches only r3/LR (see this file's own top comment) -
  * it transparently forwards every argument to still-undecompiled
@@ -60,7 +60,7 @@ extern const f32 lbl_8029ED20;
  *    `node`'s own +0x38 (right.x/right.y) / +0x40 (up) fields, using
  *    `scale` (this function's own 3rd argument) as a radius.
  * 3. Resets `vertexBuf`'s own +8 (count) to 0, then hands the 5 corner
- *    records to fn_800C98C0 (see that extern's own comment - real
+ *    records to SetGqr6AndCullOctree (see that extern's own comment - real
  *    argument count/types belong to still-undecompiled CullOctreeMeshFaces,
  *    which this transparently forwards to) along with `g_scene
  *    ->0x1c` and `vertexBuf` itself; tessellates the corners into
@@ -219,7 +219,7 @@ after_ab:
     stw      r0, 0x8(r27)
     lwz      r3, g_scene(r0)
     lwz      r3, 0x1c(r3)
-    bl       fn_800C98C0
+    bl       SetGqr6AndCullOctree
     lwz      r28, 0x8(r27)
     cmpwi    r28, 0x0
     ble      done

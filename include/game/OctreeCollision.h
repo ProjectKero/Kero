@@ -34,16 +34,16 @@ BOOL PushSphereOutOfOctree(OctreeRoot *root, Vec *pos, Vec *move, Vec *push, f32
 void CullOctreeMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out);
 void AppendVisibleMeshFaces(OctreeNode *node, s32 planeCount, Plane *planes, IndexedElementArray *out);
 s32 ClipPolygonAgainstPlane(s32 count, ClipVertex *in, Plane *plane, ClipVertex *out);
-void fn_800C98C0(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out);
-void *fn_800C98EC(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist);
-OctreeFace *fn_800C99F0(OctreeNode *leaf, Vec *point, f32 *outDist);
+void SetGqr6AndCullOctree(OctreeRoot *root, s32 planeCount, Plane *planes, IndexedElementArray *out);
+void *FindNearestFaceInLeaves(OctreeRoot *root, OctreeNode *leaves, void *point, f32 *outDist);
+OctreeFace *FindNearestFaceInLeaf(OctreeNode *leaf, Vec *point, f32 *outDist);
 void CollectGroundProbeLeavesInBox(OctreeNode *node, Vec *box, OctreeNode **listHead);
-OctreeNode *fn_800CA24C(OctreeRoot *root, Vec *ptA, Vec *ptB);
-OctreeFace *fn_800CA310(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit);
-s32 fn_800CAEE0(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit);
+OctreeNode *CollectLeavesInBox(OctreeRoot *root, Vec *ptA, Vec *ptB);
+OctreeFace *FindSegmentFaceHitInLeaf(OctreeNode *leaf, Vec *ptA, Vec *delta, Vec *outHit);
+s32 SegmentHitsLeafFaces(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, Vec *ptB, Vec *outHit);
 s32 FindNearestOctreeNode(OctreeNode *node, Vec *point, FoundNodeResult *out);
 s32 FindLeafGroundHeight(OctreeNode *leaf, Vec *point, FoundNodeResult *out);
-s32 fn_800CB750(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal);
+s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *outVal);
 void *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point);
 s32 FindNearestNodeAndStoreResult(OctreeRoot *root, void *point, f32 *outDist);
 
