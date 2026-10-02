@@ -384,6 +384,49 @@ PSVEC_INLINE f32 DotVec(register Vec *a, register Vec *b) {
 #endif
 }
 
+/* dst = {src.x, src.y, src.z, 1}: the quaternion with `src` as its vector part and w = 1 */
+PSVEC_INLINE void VecToQuatW1(register Quaternion *dst, register Vec *src) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 xy;
+    register f32 zw;
+
+    asm {
+        psq_l  xy, 0(src), 0, 0
+        psq_l  zw, 8(src), 1, 0
+        psq_st xy, 0(dst), 0, 0
+        psq_st zw, 8(dst), 0, 0
+    }
+#else // clang-format on
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = 1.0f;
+#endif
+}
+
+/* a . b over all four components of two quaternions */
+PSVEC_INLINE f32 DotQuat(register Quaternion *a, register Quaternion *b) {
+#ifdef __MWERKS__ // clang-format off
+    register f32 axy;
+    register f32 azw;
+    register f32 bxy;
+    register f32 bzw;
+
+    asm {
+        psq_l   axy, 0(a), 0, 0
+        psq_l   bxy, 0(b), 0, 0
+        psq_l   azw, 8(a), 0, 0
+        ps_mul  axy, axy, bxy
+        psq_l   bzw, 8(b), 0, 0
+        ps_madd azw, azw, bzw, axy
+        ps_sum0 azw, azw, azw, azw
+    }
+    return azw;
+#else // clang-format on
+    return a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w;
+#endif
+}
+
 /* a . b plus `w`, folded in at the paired-single stage: the z lane carries
  * `w` in its second half, so it joins y*y before the final ps_sum0, as in
  * retail's homogeneous-w dot where the w lane survives. */

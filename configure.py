@@ -1130,7 +1130,7 @@ config.libs = [
             Object(Matching, "game/DvdReadMode.c"),
             Object(Matching, "game/NopCluster_80135218.c"),
             Object(Matching, "game/QuatExpLog.c"),
-            Object(NonMatching, "game/fn_80142950.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
+            Object(NonMatching, "game/QuatInvert.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
             Object(NonMatching, "game/CameraMatrices.c"),  # CameraMatrices: fused from BuildReflectionMtx.c, SetDirectionBasisLookAt.c, BuildLookAtMtx44.c, BuildRotationMatrices.c (address-contiguous 0x801419A8-0x80142768). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/NormalizeQuat.c"),
             Object(Matching, "game/QuatSlerp.c"),
@@ -1689,6 +1689,7 @@ config.libs = [
             Object(Matching, "game/ComputeTextLineWidth.c"),
             Object(Matching, "game/GetVecTrackLastFrame.c"),
             Object(NonMatching, "game/fn_80138024.c"),  # fn_80138024 (0x80138024-0x80138B30, size 0xB0C): first-time decompile - a 6-kind struct-repacking allocator. See file's own top comment.
+            Object(NonMatching, "game/ComputeQuatSplineTangents.c"),
             Object(NonMatching, "game/EvaluateQuatTrack.c"),
             Object(NonMatching, "game/CurveChannel.c"),
             Object(NonMatching, "game/JitteredWaves.c"),

@@ -3638,6 +3638,9 @@ game/GetVecTrackLastFrame.c:
 game/fn_80138024.c:
 	.text       start:0x80138024 end:0x80138B30
 
+game/ComputeQuatSplineTangents.c:
+	.text       start:0x80138B30 end:0x80138F60
+
 game/EvaluateQuatTrack.c:
 	.text       start:0x80138F60 end:0x8013935C
 
@@ -3819,7 +3822,7 @@ game/CameraMatrices.c:
 game/QuatExpLog.c:
 	.text       start:0x80142768 end:0x80142950
 
-game/fn_80142950.c:
+game/QuatInvert.c:
 	.text       start:0x80142950 end:0x801429CC
 
 game/NormalizeQuat.c:

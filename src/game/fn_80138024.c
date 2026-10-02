@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
 #include "doom/z_zone.h"
-#include "game/fn_80138B30.h"
+#include "game/QuatSplineKey.h"
 #include "game/QuatMath.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/QuatToMtx44.h"
@@ -37,7 +37,7 @@ extern const f32 lbl_8029FE60;
  * to fold in the previous element's own basis (a running tangent-frame
  * accumulation, consistent with a terrain/track spline being converted
  * into per-segment collision or rendering data). Finally links every
- * element into a doubly-adjacent triple via 3 different fn_80138B30
+ * element into a doubly-adjacent triple via 3 different ComputeQuatSplineTangents
  * call shapes (first, middle run, last) - a real "each node knows its
  * prev/self/next" list-building step, still-undecompiled callee so its
  * own real field writes aren't confirmed past argument order.
@@ -251,16 +251,17 @@ void *fn_80138024(s32 count, s32 kind, void *src) {
                     cur += 0x60;
                 }
 
-                fn_80138B30(NULL, dst, dst + 0x60);
+                ComputeQuatSplineTangents(NULL, (QuatSplineKey *) dst, (QuatSplineKey *) (dst + 0x60));
                 {
                     u8 *mid = dst + 0x60;
                     s32 j = 1;
                     while (j < count - 1) {
-                        fn_80138B30(dst + (j - 1) * 0x60, mid, dst + (j + 1) * 0x60);
+                        ComputeQuatSplineTangents((QuatSplineKey *) (dst + (j - 1) * 0x60), (QuatSplineKey *) mid,
+                                                  (QuatSplineKey *) (dst + (j + 1) * 0x60));
                         mid += 0x60;
                         j++;
                     }
-                    fn_80138B30(dst + (j - 2) * 0x60, dst + (j - 1) * 0x60, NULL);
+                    ComputeQuatSplineTangents((QuatSplineKey *) (dst + (j - 2) * 0x60), (QuatSplineKey *) (dst + (j - 1) * 0x60), NULL);
                 }
             }
         }
