@@ -40,7 +40,7 @@
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(100000)
 
-extern u8 lbl_8016E4F0[][4];
+extern u8 lbl_8016E4F0[0x20];
 extern f32 lbl_8016900C[8];
 
 /* Where a scripted throw starts and which way it faces: the tee position,
@@ -111,15 +111,15 @@ static inline s32 PickNextStrokePlayPlayer(u8 *ctx) {
  * Afterwards, while the active player's pad is live, the pad stick steers
  * the frog.
  *
- * NonMatching: retail keeps two more values in saved registers (the colour
- * table row's second and third byte addresses in the texture loop), which
- * numbers every register differently, and lays out the player loop's entry
- * jump after the active player's reload.
+ * NonMatching: register numbering only. The instruction stream is
+ * identical to retail's (it saves the same r19 to r31), but retail keeps the
+ * scene in r31, the pad in r30 and the context in r29, and numbers the
+ * texture loop's pointers from r19 up; declaration order does not move them.
  */
 s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
+    Scene *scene = g_scene;
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
-    Scene *scene = g_scene;
 
     switch (g_strokePlayThrowKind) {
     case 0:
@@ -192,11 +192,13 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
 
         {
             s32 i;
+            s32 active;
             u8 *cur = ctx + 0x14;
 
             ctx[(lv->activePlayer * 0xA0) + 0x84] = 3;
+            active = lv->activePlayer;
             for (i = 0; i < lv->playerCount; i++) {
-                if (i == lv->activePlayer) {
+                if (i == active) {
                     (*(Actor **) (cur + 4))->flags &= ~(0x20000000 | 0x40);
                     if (*(Actor **) (cur + 8) != NULL) {
                         (*(Actor **) (cur + 8))->flags &= ~(0x20000000 | 0x40);
@@ -222,31 +224,31 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
 
         {
             u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
-            Actor *anim = *(Actor **) (rec + 0x10);
-            Actor *child1 = *(Actor **) (rec + 4);
+            Actor *anim;
+            Actor *child1;
             SceneView *view;
             s32 slot;
 
             rec[0] = rec[1];
+            anim = *(Actor **) (rec + 0x10);
+            child1 = *(Actor **) (rec + 4);
             *(u8 **) ((u8 *) anim->extraData + 0x118) = rec + 0x40;
 
             slot = ctx[0x803];
             if (g_actorTable[6] != NULL) {
-                ShapeRecord *shape = scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
+                ShapeRecord *shape = g_scene->shapeTable->entries[g_actorTable[6]->shapeIndex].shape;
                 ShapePrimitive *prim = &shape->firstPrimitive;
-                u8 *color;
                 s32 j;
 
                 if (slot > 7) {
                     slot = 7;
                 }
-                color = lbl_8016E4F0[slot];
                 for (j = 0; j < shape->primitiveCount; j++) {
                     DrawItemList *texSlot = GetTextureCacheSlot(g_renderState.texBindingCache, prim->textureId);
 
-                    texSlot->defaultChanColor.rgba.r = color[0];
-                    texSlot->defaultChanColor.rgba.g = color[1];
-                    texSlot->defaultChanColor.rgba.b = color[2];
+                    texSlot->defaultChanColor.rgba.r = lbl_8016E4F0[slot * 4];
+                    texSlot->defaultChanColor.rgba.g = lbl_8016E4F0[slot * 4 + 1];
+                    texSlot->defaultChanColor.rgba.b = lbl_8016E4F0[slot * 4 + 2];
                     prim = (ShapePrimitive *) ((u8 *) prim + prim->size);
                 }
             }
@@ -323,7 +325,7 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
             {
                 f32 dist;
                 Vec delta;
-                u8 *teePos = ctx + 0x354;
+                u8 *teePos;
 
                 SubVec(&delta, (Vec *) (ctx + 0x318), (Vec *) (ctx + 0x2DC));
                 dist = ComputeXZDistance(&delta.x);
@@ -333,6 +335,7 @@ s32 SetupStrokePlayTurnState(void *ctx_, PadSlot *pad) {
                     lv->flags &= ~1;
                 }
 
+                teePos = ctx + 0x354;
                 for (;;) {
                     s32 done = 1;
 
