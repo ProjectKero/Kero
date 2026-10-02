@@ -792,6 +792,9 @@ game/DrawSpriteNode.c:
 game/fn_8004D4B8.c:
 	.text       start:0x8004D4B8 end:0x8004D530
 
+game/TickActorCode03.c:
+	.text       start:0x8004D530 end:0x8004D908
+
 game/FinishHitReaction.c:
 	.text       start:0x8004D908 end:0x8004D9A8
 

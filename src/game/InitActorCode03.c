@@ -2,6 +2,7 @@
 #include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorCode3ExtraData.h"
+#include "game/SharedConstants.h"
 #include "game/FlagParentGroup.h"
 #include "game/MTRandom.h"
 #include "game/RenderSlotFlags.h"
@@ -9,9 +10,6 @@
 #include "game/SnapActorToGroundHeight.h"
 #include "game/InitActorCode03.h"
 
-extern const f32 lbl_8029D570;
-extern const f32 lbl_8029D574;
-extern const f32 lbl_8029D578;
 
 /**
  * @note Address: 0x8004D9A8
@@ -57,7 +55,7 @@ void InitActorCode03(Actor *actor, s32 kind, s32 c) {
     extra->unk28 = (f32) (MTRandomSmall() & 3);
     extra->kind = kind;
     extra->unk22 = c;
-    extra->unk26 = 0;
+    extra->state = 0;
     actor->vecB.x = lbl_8029D574;
     actor->vecB.y = lbl_8029D574;
     actor->vecB.z = lbl_8029D574;

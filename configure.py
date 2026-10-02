@@ -1314,6 +1314,7 @@ config.libs = [
             Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),
             Object(NonMatching, "game/DrawSpriteNode.c"),
             Object(Matching, "game/fn_8004D4B8.c"),
+            Object(NonMatching, "game/TickActorCode03.c"),
             Object(Matching, "game/FinishHitReaction.c"),
             Object(Matching, "game/IsChainedFieldClear.c"),
             Object(Matching, "game/fn_800511C8.c"),
