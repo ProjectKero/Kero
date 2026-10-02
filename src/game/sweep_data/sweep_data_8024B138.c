@@ -129,7 +129,7 @@
 #include "game/fn_800AA610.h"
 #include "game/fn_800AA65C.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/sweep_data/fn_800AB21C.h"
+#include "game/DrawParticleBlades.h"
 #include "game/DrawParticleChannelQuads.h"
 #include "game/CardWorkerThread.h"
 #include "game/PoolNodeReleaseHook.h"
@@ -2492,7 +2492,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
 ParticleItemDrawFn lbl_8024FC50[20] = {
     DrawParticleChannelQuads,
     DrawParticleLines,
-    fn_800AB21C,
+    DrawParticleBlades,
     NULL,
     DrawNoisePool,
     DrawRibbonPool,

@@ -124,7 +124,7 @@
 #include "game/fn_800AA610.h"
 #include "game/fn_800AA65C.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/sweep_data/fn_800AB21C.h"
+#include "game/DrawParticleBlades.h"
 #include "game/DrawParticleChannelQuads.h"
 #include "game/CardWorkerThread.h"
 #include "game/PoolNodeReleaseHook.h"
