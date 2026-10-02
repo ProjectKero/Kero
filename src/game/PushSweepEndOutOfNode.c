@@ -59,7 +59,7 @@ static inline BOOL PushPointOutOfBox(SweepQueryContext *ctx, Actor *node) {
 /**
  * @note Address: 0x800B32D0
  * @note Size: 0x498
- * @note Match: 98.96% (fuzzy)
+ * @note Match: 99.06% (fuzzy)
  *
  * Whether the point `to`, taken `radius` thick, is inside `node`, and if so
  * moves it out along the way of least depth. `from` is where the sweep that
@@ -92,9 +92,7 @@ BOOL PushSweepEndOutOfNode(Actor *node, Actor *self, Vec *from, Vec *to, f32 rad
     ctx.srcPoints[1] = *to;
     ctx.winnerNode = NULL;
     ctx.bestFraction = lbl_8029ED5C;
-    ctx.delta0.x = kSegmentIntersectZero;
-    ctx.delta0.y = kSegmentIntersectZero;
-    ctx.delta0.z = kSegmentIntersectZero;
+    ctx.delta0.z = ctx.delta0.y = ctx.delta0.x = kSegmentIntersectZero;
     if (node->treeState == 4 && (((RenderSlotExtraData *) node->extraData)->link->flags & 1)) {
         hit = TestSweepVsSkinnedMeshEntry(&ctx, node, ((RenderSlotExtraData *) node->extraData)->link);
     } else if (node->flags & ACTOR_FLAG_FACE) {

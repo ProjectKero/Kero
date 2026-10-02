@@ -41,7 +41,7 @@ typedef struct BalloonStringVertex {
 /**
  * @note Address: 0x8007C4D4
  * @note Size: 0x4F4
- * @note Match: 99.57% (fuzzy)
+ * @note Match: 99.72% (fuzzy)
  *
  * Draws a landing bonus balloon node (kind 11 of the node-item draw table): the
  * balloon's own primitive, then its string, a ribbon turned to face the camera
@@ -76,9 +76,7 @@ void DrawBalloonString(Actor *node, void *item) {
     eye.x = cameraMtx.m[3][0];
     eye.y = cameraMtx.m[3][1];
     eye.z = cameraMtx.m[3][2];
-    cameraMtx.m[3][0] = lbl_8029E378;
-    cameraMtx.m[3][1] = lbl_8029E378;
-    cameraMtx.m[3][2] = lbl_8029E378;
+    cameraMtx.m[3][2] = cameraMtx.m[3][1] = cameraMtx.m[3][0] = lbl_8029E378;
     TransposeMtx44InPlace(cameraMtx.m);
     TransformPoint(&eye, &eye, cameraMtx.m);
     eye.x = -eye.x;
@@ -138,8 +136,7 @@ void DrawBalloonString(Actor *node, void *item) {
         corners[3].pos.y = extra->groundY;
         corners[3].pos.z = extra->home.z - side.z;
         VecToS16VecGQR6(&corners[3].normal, &normal);
-        corners[3].u = kBalloonStringUv[6];
-        corners[3].v = kBalloonStringUv[6];
+        corners[3].v = corners[3].u = kBalloonStringUv[6];
         DCFlushRange(corners, 0x60);
         FlushChannelState();
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
