@@ -149,7 +149,7 @@
 #include "game/game.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/AllocActor.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/SetTaskManagerSlot.h"
 #include "game/ResourceSlotTable.h"
 #include "game/WorkerThread.h"
@@ -560,7 +560,7 @@ s32 UpdateAttractModeDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * @note Size: 0x200
  * @note Match: 100.00% (fuzzy)
  *
- * Attract mode's scene-load callback (passed to fn_800AD458 by
+ * Attract mode's scene-load callback (passed to LoadStateScene by
  * InitLevelStateAttractMode). Picks the kind/sub-kind pair at
  * `g_levelData+0x2CE`/`+0x2CF`, the two indices UpdateAttractModeTransitionPhase
  * uses to choose its camera curve: from the transition params' mode0/mode1
@@ -2675,7 +2675,7 @@ extern f32 lbl_8029C158; /* running elapsed-time accumulator, see game/LevelStat
  *    `SetAsyncDvdRead` to stream a new course archive off the disc), this
  *    function leaves `ctx[0]` at its zeroed value (state 0) and instead
  *    calls the SAME shared "populate the 3D scene from a template list"
- *    helper (`fn_800AD458`) that game/PicwickState.c/game/ShopState.c's
+ *    helper (`LoadStateScene`) that game/PicwickState.c/game/ShopState.c's
  *    own UI-screen inits already use - passed the SAME per-course
  *    `g_stateAssetTable` entry (`g_stateAssetTable[courseIndex]`) Champion
  *    mode's own DVD-loading table references, but used directly and
@@ -2734,7 +2734,7 @@ void InitLevelStateAttractMode(void) {
 
     /* Cache g_scene into a local, matching retail's own register
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
-     * function entry and reused across ResetScene/fn_800AD458/
+     * function entry and reused across ResetScene/LoadStateScene/
      * InitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
      * while the 2 ->0x44 field reads (fn_80134D70's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
@@ -2758,7 +2758,7 @@ void InitLevelStateAttractMode(void) {
     ctx[0x85F1] = g_levelTransitionParams.exitReason;
 
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickAttractModeKinds);
+    LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickAttractModeKinds);
     InitObjectPoolNodes(scene, ctx + 0x1164, 0);
 
     {

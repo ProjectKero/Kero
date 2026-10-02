@@ -67,7 +67,7 @@
 #include "game/game.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/AllocActor.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/fn_80134D70.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -626,7 +626,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  * zeroes the same 0x86B0-byte `g_levelData` blob, copies the same
  * course/mode byte pair out of `g_levelTransitionParams` (`+0x85F0`=course
  * index, `+0x85F1`=mode byte), streams the course's asset table
- * synchronously via `fn_800AD458` (no DVD-streaming state machine, exactly
+ * synchronously via `LoadStateScene` (no DVD-streaming state machine, exactly
  * like Attract Mode's own init - no `LoadDvdAssetEntry`/`SetAsyncDvdRead`/
  * worker-thread creation anywhere in this function either), and performs the
  * same per-player registration / zone-descriptor copy / entity-template
@@ -721,7 +721,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  *
  * 3 real bugs found+fixed 2026-09-06 (64.5% -> 72.1% fuzzy), confirmed via
  * ground-truth disasm + relocation cross-check, NOT register tie-breaks:
- * 1) `fn_800AD458`'s 4th arg (asset-load completion callback) was the WRONG
+ * 1) `LoadStateScene`'s 4th arg (asset-load completion callback) was the WRONG
  *    function - `PickAttractModeKinds` (Attract Mode's own distinct callback,
  *    copy-pasted from that sibling file) instead of the real
  *    `PickStrokePlayKinds` (confirmed via the real relocation at this call site's
@@ -753,7 +753,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  * Remaining gap after these 3 fixes is a real, chased-but-unresolved
  * register-allocation tie-break: retail caches `g_scene` into ONE
  * callee-saved register (r28) for the WHOLE function (reused at
- * ResetScene/fn_800AD458/InitObjectPoolNodes/fn_800ABFE0/
+ * ResetScene/LoadStateScene/InitObjectPoolNodes/fn_800ABFE0/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
  * the 2 `->0x44` field reads (WriteS16RecordFields/fn_80134D70's args) - reproduced
  * here via a local `scene` variable read at the same early point in
@@ -803,7 +803,7 @@ void InitLevelStateStrokePlay(void) {
     }
 
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
+    LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
     InitObjectPoolNodes(scene, ctx + 0x1164, 0);
 
     {

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void *fn_80042794(void *dst, void *src);
+void *CopyMtx34ToVecRows(void *dst, void *src);
 
 #endif

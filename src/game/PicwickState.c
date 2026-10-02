@@ -18,7 +18,7 @@
 #include "game/UpdateSceneViewProjection.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/ResetScene.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/SetVec3.h"
 #include "game/FadeUpPicwickOverlay.h"
 #include "game/FadeState.h"
@@ -163,7 +163,7 @@ void ExitPicwickState(void) {
  * lever) was not re-tried. fuzzy_match_percent 63.61% -> 65.86% this
  * pass (388 -> 367 real word diffs) from the redundant-constant fix
  * alone. All function calls (Z_Malloc/memset/FadeUpPicwickOverlay x3/
- * ResetScene/ResetFontAtlases/SetDvdReadMode/fn_800AD458/
+ * ResetScene/ResetFontAtlases/SetDvdReadMode/LoadStateScene/
  * SetSyncDvdRead/SetVec3/UpdateSceneViewProjection/ConfigurePadRepeatState/SetScreenFadeOverlayThresholds/
  * SetScreenFadeOverlayEasingType/SetAmbientSoundChannel) cross-checked call-count-exact
  * against retail - no missing/extra/duplicated calls. Same still-unexplained
@@ -531,7 +531,7 @@ void InitPicwickState(void) {
     ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[1], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[1], FALSE, NULL);
     SetSyncDvdRead();
 
     player = scene->activeView;

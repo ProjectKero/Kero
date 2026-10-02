@@ -10,7 +10,7 @@
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/ScorecardContext.h"
 #include "game/SetVec3.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -187,27 +187,27 @@ void InitScorecardState(void) {
     planet = (g_levelTransitionParams.courseIndex - 8) >> 2;
     switch (planet) {
     case PLANET_LAVATRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x29 : 0x2E], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x29 : 0x2E], FALSE, NULL);
         ctx->gradientTop = 0xDD7ACFFF;
         ctx->gradientBottom = 0x7841BEFF;
         break;
     case PLANET_TECHTRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2A : 0x2F], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2A : 0x2F], FALSE, NULL);
         ctx->gradientTop = 0xEDC9D6FF;
         ctx->gradientBottom = 0xC1AEFFFF;
         break;
     case PLANET_FROSTICLE:
-        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2B : 0x30], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2B : 0x30], FALSE, NULL);
         ctx->gradientTop = 0xA9DDFFFF;
         ctx->gradientBottom = 0x54D5D9FF;
         break;
     case PLANET_HYPNOTRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2C : 0x31], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2C : 0x31], FALSE, NULL);
         ctx->gradientTop = 0x8F26F5FF;
         ctx->gradientBottom = 0x2738AEFF;
         break;
     default: /* PLANET_RIBBETOPIA */
-        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x28 : 0x2D], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x28 : 0x2D], FALSE, NULL);
         ctx->gradientTop = 0x29E86FFF;
         ctx->gradientBottom = 0x29D9A1FF;
         break;

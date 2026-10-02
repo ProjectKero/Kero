@@ -9,7 +9,7 @@
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/GetEndingStateByte.h"
 #include "game/InitEndingState.h"
 #include "game/SetVec3.h"
@@ -91,7 +91,7 @@ void InitEndingState(void) {
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_scene, &g_stateAssetTable[*(u8 *) blob + 0x26], FALSE, NULL);
+    LoadStateScene(g_scene, &g_stateAssetTable[*(u8 *) blob + 0x26], FALSE, NULL);
     SetSyncDvdRead();
 
     sub = g_scene->activeView;

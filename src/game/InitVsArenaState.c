@@ -10,7 +10,7 @@
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/MTRandomFloat.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -103,7 +103,7 @@ extern const f32 lbl_8029EF20; /* 10.0 */
  *    at draw time.
  * 9) Common state-transition housekeeping shared with other Init*State
  *    functions (ResetScene, ResetFontAtlases,
- *    SetDvdReadMode(1), fn_800AD458(g_scene, g_stateAssetTable+0xCC,
+ *    SetDvdReadMode(1), LoadStateScene(g_scene, g_stateAssetTable+0xCC,
  *    0, 0), SetSyncDvdRead()) plus the same shared screen-fade overlay
  *    setup (SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType on g_screenFadeOverlay) already established
  *    by game/LevelState.c/game/ScorecardStateInit.c/game/
@@ -299,7 +299,7 @@ void InitVsArenaState(void) {
     ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[51], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[51], FALSE, NULL);
     SetSyncDvdRead();
 
     colorStart.c = kFadeColorBlackOpaqueVsArena;

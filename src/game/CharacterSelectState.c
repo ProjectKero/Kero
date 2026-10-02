@@ -21,7 +21,7 @@
 #include "game/DrawActiveWidgetRecords.h"
 #include "game/FadeState.h"
 #include "game/SinPoly.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/DrawEngineFlush.h"
 #include "game/DrawQuad.h"
@@ -404,7 +404,7 @@ void InitCharacterSelectState(void) {
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     SetDvdReadMode(1);
-    fn_800AD458(scene, g_stateAssetTable, FALSE, NULL);
+    LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
 
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {

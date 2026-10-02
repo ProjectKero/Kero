@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
 
-void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
+void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void));
 
 #endif

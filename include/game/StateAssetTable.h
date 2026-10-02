@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* DVD asset path (format string) per game state or course; NULL where a
- * slot is unused. States pass &g_stateAssetTable[i] to fn_800AD458, and
+ * slot is unused. States pass &g_stateAssetTable[i] to LoadStateScene, and
  * OpRequestGameStateTransition only allows a slot that is non-NULL. */
 extern char *g_stateAssetTable[52];
 

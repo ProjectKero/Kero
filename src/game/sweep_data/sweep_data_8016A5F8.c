@@ -398,20 +398,20 @@ extern void UpdateAttractModeRetryPhase(void);
 extern void UpdateAttractModeDialogPhase(void);
 extern void fn_80094F40(void);
 extern void fn_8009D238(void);
-extern void fn_8009CDCC(void);
-extern void fn_8009CCE8(void);
-extern void fn_8009C960(void);
-extern void fn_8009C48C(void);
-extern void fn_8009B8C4(void);
-extern void fn_8009BC80(void);
-extern void fn_8009B8AC(void);
-extern void fn_8009AA3C(void);
-extern void fn_8009B638(void);
-extern void fn_8009B51C(void);
+extern void SaveSlotPhaseMountCard(void);
+extern void SaveSlotPhaseScanCard(void);
+extern void SaveSlotPhaseReadSaveFile(void);
+extern void SaveSlotPhasePickSlot(void);
+extern void SaveSlotPhaseConfirmDeleteFile(void);
+extern void SaveSlotPhaseConfirmFormat(void);
+extern void SaveSlotPhaseWaitForButton(void);
+extern void SaveSlotPhaseHold11(void);
+extern void SaveSlotPhaseConfirmErase(void);
+extern void SaveSlotPhaseWriteSaveFile(void);
 extern void fn_8009C1A4(void);
-extern void fn_8009BF64(void);
-extern void fn_8009B514(void);
-extern void fn_8009B50C(void);
+extern void SaveSlotPhaseConfirmContinue(void);
+extern void SaveSlotPhaseHold16(void);
+extern void SaveSlotPhaseHold17(void);
 
 /* Accessor search done: real callers found (disasm) - SetActorTexturedBlendState,
  * Mtx44Identity, SetChannelMtx, fn_8004FC60, EvaluatePackedCurve - the same real-

@@ -22,7 +22,7 @@
  * @note Address: 0x800A150C
  * @note Size: 0x36C
  *
- * Loads the course data at `path` into `scene` (called by fn_800AD458).
+ * Loads the course data at `path` into `scene` (called by LoadStateScene).
  * Frees the tables of a previously loaded course, clears
  * g_actorTable, loads the blob (LoadDvdAssetEntry) and copies
  * its header into g_resolvedCourseHandle. The header describes the blob's

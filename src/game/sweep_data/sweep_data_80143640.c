@@ -249,7 +249,7 @@
    don't touch lbl_8016977C directly, but one indirect-call hop deeper does):
      - InitWorldHubState (0x80047010, still undecompiled asm)
        references g_stateAssetTable/g_stateAssetTable directly at .text:0x80047088
-       (two back-to-back asset-preload calls via fn_800AD458, second one
+       (two back-to-back asset-preload calls via LoadStateScene, second one
        passing g_courseSelectModels = g_stateAssetTable+0x100).
      - UpdateWorldHubState (0x80046A8C) dispatches per-frame via a
        function-pointer table sWorldHubSubsteps[0..11] (WorldHubStateUpdate.c),

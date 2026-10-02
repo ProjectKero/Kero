@@ -232,12 +232,12 @@ static inline void SetFaceFrame(RenderSlotExtraData *extra, s32 frame) {
  * @note Size: 0x30
  *
  * Update for the hub character that follows the course select's first
- * model: in pose 0 it walks after it (fn_80047A30).
+ * model: in pose 0 it walks after it (FollowCourseSelectModel).
  */
-void fn_80047A00(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateHubFollower(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     switch (extra->pose) {
     case 0:
-        fn_80047A30(actor, extra, dt);
+        FollowCourseSelectModel(actor, extra, dt);
         break;
     }
 }
@@ -256,7 +256,7 @@ void fn_80047A00(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * NonMatching: register numbering only (the distance temporaries, and
  * the step and its absolute value swap f28/f29).
  */
-void fn_80047A30(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void FollowCourseSelectModel(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec toLeader;
     Actor *leader = g_selectScreenState.courseSelect->models[0];
     RenderSlotExtraData *self = actor->extraData;
@@ -312,9 +312,9 @@ void fn_80047A30(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * @note Address: 0x80047DA8
  * @note Size: 0x210
  *
- * Update for the hub character posed by fn_800482D4. Pose 0 walks
- * (fn_80047FB8). Pose 1 plays animation 5, then loops 7, now and then
- * breaking into 6 (with sound 0x49), until fn_800482D4 queues 8 to end
+ * Update for the hub character posed by SetHubCharacterPose. Pose 0 walks
+ * (UpdateHubCharacterWalkPose). Pose 1 plays animation 5, then loops 7, now and then
+ * breaking into 6 (with sound 0x49), until SetHubCharacterPose queues 8 to end
  * it; animation 0 then returns it to pose 0. Each animation shows its
  * own face texture, and the root motion moves the character along its
  * facing direction.
@@ -322,12 +322,12 @@ void fn_80047A30(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * NonMatching: register numbering only (`frame` and the model pointer
  * swap r28/r29).
  */
-void fn_80047DA8(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateHubPosedCharacter(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     s32 frame;
 
     switch (extra->pose) {
     case 0:
-        fn_80047FB8(actor, extra, dt);
+        UpdateHubCharacterWalkPose(actor, extra, dt);
         break;
     case 1:
         if (extra->pendingAnim == -1) {
@@ -381,13 +381,13 @@ void fn_80047DA8(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * @note Address: 0x80047FB8
  * @note Size: 0x31C
  *
- * Pose 0 of fn_80047DA8's character: idle (animation 0) until
+ * Pose 0 of UpdateHubPosedCharacter's character: idle (animation 0) until
  * `walkRequest` turns positive, then walks (1, then the loop 2) until it
  * returns to zero, ending the walk with 3 or 4. The walk plays footstep
  * sounds 0x18D and 0x18E, flags 0x1000 and 0x2000 marking which step was
  * played.
  */
-void fn_80047FB8(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
+void UpdateHubCharacterWalkPose(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     RenderSlotExtraData *self = actor->extraData;
     s32 sfx = -1;
 
@@ -443,12 +443,12 @@ void fn_80047FB8(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  * @note Address: 0x800482D4
  * @note Size: 0xB8
  *
- * Sets fn_80047DA8's character's pose. Pose 1 starts animation 5. Pose 0
+ * Sets UpdateHubPosedCharacter's character's pose. Pose 1 starts animation 5. Pose 0
  * starts the idle animation 0, or, from pose 1, queues its closing
  * animation 8 unless 0 or 8 is already playing. Either way the walk
  * request is cleared, and an animation already playing isn't restarted.
  */
-void fn_800482D4(Actor *actor, s32 pose) {
+void SetHubCharacterPose(Actor *actor, s32 pose) {
     s32 anim = -1;
     RenderSlotExtraData *extra = actor->extraData;
 

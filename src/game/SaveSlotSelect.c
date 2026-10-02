@@ -102,20 +102,20 @@ static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
     ProbeSaveSlotSelectCard,
     WaitAndFadeSaveSlotSelectTransition,
     WaitAndFadeSaveSlotSelectTransition,
-    fn_8009CDCC,
-    fn_8009CCE8,
-    fn_8009C960,
-    fn_8009C48C,
-    fn_8009B8C4,
-    fn_8009BC80,
-    fn_8009B8AC,
-    fn_8009AA3C,
-    fn_8009B638,
-    fn_8009B51C,
+    SaveSlotPhaseMountCard,
+    SaveSlotPhaseScanCard,
+    SaveSlotPhaseReadSaveFile,
+    SaveSlotPhasePickSlot,
+    SaveSlotPhaseConfirmDeleteFile,
+    SaveSlotPhaseConfirmFormat,
+    SaveSlotPhaseWaitForButton,
+    SaveSlotPhaseHold11,
+    SaveSlotPhaseConfirmErase,
+    SaveSlotPhaseWriteSaveFile,
     fn_8009C1A4,
-    fn_8009BF64,
-    fn_8009B514,
-    fn_8009B50C,
+    SaveSlotPhaseConfirmContinue,
+    SaveSlotPhaseHold16,
+    SaveSlotPhaseHold17,
 };
 
 /* The save slot frames and the backdrop drawn behind each. */
@@ -524,7 +524,7 @@ void InitSoundEngineState(void) {
  *
  * Save slot select phase 11: does nothing and stays.
  */
-s32 fn_8009AA3C(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     return -1;
 
@@ -757,7 +757,7 @@ static void DrawSaveSlotBox(FloatUvRect *frame, FloatUvRect *plate, f32 depth, s
  *
  * Save slot select phase 17: does nothing and stays.
  */
-s32 fn_8009B50C(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     return -1;
 
@@ -769,7 +769,7 @@ s32 fn_8009B50C(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  *
  * Save slot select phase 16: does nothing and stays.
  */
-s32 fn_8009B514(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
 
     return -1;
 
@@ -784,7 +784,7 @@ s32 fn_8009B514(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * phase 12) or 2, phase 0 with message 1 on no card, else phase 10 with
  * message 11.
  */
-s32 fn_8009B51C(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 temp_r3_2;
     u8 temp_r3;
 
@@ -829,7 +829,7 @@ s32 fn_8009B51C(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * under the cursor; yes clears its used bit and KD magic and goes to
  * phase 13 to write the file, no (or a missing card) to phase 0.
  */
-s32 fn_8009B638(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -906,7 +906,7 @@ s32 fn_8009B638(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  *
  * Save slot select phase 10: waits for A or B, then returns phase 0.
  */
-s32 fn_8009B8AC(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     return -(((pad->trg & (PAD_BUTTON_A | PAD_BUTTON_B)) == 0) & 1);
 }
 
@@ -927,7 +927,7 @@ s32 fn_8009B8AC(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * NonMatching: register numbering only (the widget pointer and the loop
  * index).
  */
-s32 fn_8009B8C4(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
     s32 i;
     s32 result;
@@ -1028,7 +1028,7 @@ s32 fn_8009B8C4(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * yes formats it (message 8) and returns phase 0, or phase 10 with
  * message 14 on failure; no goes to phase 7 with flag 0x20000.
  */
-s32 fn_8009BC80(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -1129,7 +1129,7 @@ s32 fn_8009BC80(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * Save slot select phase 15: asks (message 9) whether to go on; yes goes
  * to phase 2, no - or a card that changed - to phase 0.
  */
-s32 fn_8009BF64(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 sp10;
     s32 spC;
     s32 sp8;
@@ -1282,7 +1282,7 @@ void ShowSaveScreenMessage(SaveSlotSelectState *state, s32 code) {
  * Save slot select phase 7: picks a save slot with the cursor and points
  * g_currentSaveSlot at it.
  */
-s32 fn_8009C48C(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhasePickSlot(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 spC;
     s32 sp8;
     s16 temp_r0;
@@ -1452,7 +1452,7 @@ s32 fn_8009C48C(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  *
  * NonMatching: register numbering only.
  */
-s32 fn_8009C960(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 i;
     s32 j;
     u8 *data;
@@ -1543,7 +1543,7 @@ s32 fn_8009C960(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
  * Save slot select phase 5: scans the card's files; with files goes to
  * phase 6, else to phase 7 with a message about the free space.
  */
-s32 fn_8009CCE8(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseScanCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 temp_r3;
     s32 temp_r3_2;
 
@@ -1585,7 +1585,7 @@ s32 fn_8009CCE8(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
  * Save slot select phase 4: mounts the memory card; phase 5 when mounted,
  * else a message and phase 0, 7 or 9.
  */
-s32 fn_8009CDCC(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseMountCard(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 temp_r3;
 
     if (arg0->subStep == 0) {
@@ -1685,7 +1685,7 @@ s32 WaitAndFadeSaveSlotSelectTransition(SaveSlotSelectState *state, PadSlot *pad
  * (wrapping over the 4 slots), leaves through phase 3 on B, and otherwise
  * probes channel 0's Memory Card. When its classification (`cardStatus`)
  * changes, a ready card goes on to
- * phase 4 (mount the card, fn_8009CDCC) and a missing card or a wrong
+ * phase 4 (mount the card, SaveSlotPhaseMountCard) and a missing card or a wrong
  * device to phase 7 with the matching message.
  */
 s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapsedSeconds) {

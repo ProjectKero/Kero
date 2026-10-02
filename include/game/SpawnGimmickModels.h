@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8007D358(void);
+void SpawnGimmickModels(void);
 
 #endif

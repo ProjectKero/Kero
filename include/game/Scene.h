@@ -189,7 +189,7 @@ typedef struct ShapeTable {
 typedef struct Scene {
     f32 elapsedTime;  /* +0x00: frame deltas accumulated by TickChampionSceneFrame */
     f32 frameDt;      /* +0x04: this frame's delta, set by TickChampionSceneFrame */
-    /* +0x08: confirmed real scalar (u32-width) - game/fn_800AD458.c (the
+    /* +0x08: confirmed real scalar (u32-width) - game/LoadStateScene.c (the
      * per-course/state actor-data loader) sets it from
      * g_resolvedCourseHandle's own field6C; game/UpdateBottleCapGallery.c
      * reads it back, passing it straight through as
@@ -221,7 +221,7 @@ typedef struct Scene {
      * field0x18's own list is exhausted) and game/FindFirstGroundHit.c (a
      * point-vs-footprint/height-band classifier). An earlier pass had
      * mistyped this as a plain `s32 field0x14`; its only other real use,
-     * game/fn_800AD458.c's own per-course/state loader, just zeroes it
+     * game/LoadStateScene.c's own per-course/state loader, just zeroes it
      * alongside field0x18/spawnQueueBHead/spawnQueueAHead at load time
      * (harmless for a null pointer either way), so the scalar-vs-pointer
      * distinction never showed up there. Real purpose of the node LIST
@@ -231,7 +231,7 @@ typedef struct Scene {
     /* +0x18: head of a second `Actor *` list: DetachFlaggedSceneNodes
      * (game/Scene.c) moves flag-0x8 nodes here and flag-0x800 nodes onto
      * field0x14. Read by ScanMaxActorHeight and FindSurfacesAboveAndBelow; zeroed by
-     * game/fn_800AD458.c at course load. */
+     * game/LoadStateScene.c at course load. */
     Actor *field0x18;
     /* +0x1C: pointer to a collision/ground-probe context object, DISTINCT
      * from poolNodeListHead above - passed as the first argument to
@@ -239,7 +239,7 @@ typedef struct Scene {
      * (e.g. game/UpdateGroundLedgeProbeMovementState.c, game/UpdateCorridorGroundNormalMovementState.c, game/UpdateSwingCorridorMovementState.c,
      * game/fn_80035650.c, game/fn_8004ADBC.c, game/NewGameSetup.c,
      * game/SetupBallisticPowerTurnState.c); also directly dereferences its own +0x370
-     * field in a couple of these. Set by game/fn_800AD458.c (the per-
+     * field in a couple of these. Set by game/LoadStateScene.c (the per-
      * course/state actor-data loader) to a newly-built "owner" node
      * (AllocOctreeRoot()) covering every type-3 pool node from the root Actor
      * list, or NULL if the course has none / `arg2` was 0 - real

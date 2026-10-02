@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80141024(f32 *dest, f32 *src, f32 scale);
+void ScaleVec4(f32 *dest, f32 *src, f32 scale);
 
 #endif

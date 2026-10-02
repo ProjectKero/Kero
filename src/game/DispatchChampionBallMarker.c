@@ -16,7 +16,7 @@
 #include "game/SetRenderSlotFlags2.h"
 #include "game/RandomSign.h"
 #include "game/fn_80032C58.h"
-#include "game/fn_80042794.h"
+#include "game/CopyMtx34ToVecRows.h"
 #include "game/fn_8004281C.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/Scene.h"
@@ -203,7 +203,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             }
 
             BuildBasisFromDirection(dst, outMtx);
-            fn_80042794((u8 *) src2 + 0x44, outMtx);
+            CopyMtx34ToVecRows((u8 *) src2 + 0x44, outMtx);
             slot44 = src2;
             M2C_FIELD(slot44, s32 *, 0x10) = (s32) (M2C_FIELD(slot44, s32 *, 0x10) | 0x08000000);
             M2C_FIELD(temp_r30, f32 *, 0x34) = (f32) (ComputeDistance3D((f32 *) dst) / g_motionTrailBuffer.distanceScale);
@@ -356,7 +356,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(markerRec, f32 *, 0x28) = (f32) lbl_8029D504;
             M2C_FIELD(markerRec, f32 *, 0x2C) = dirBuf.z;
             BuildBasisFromDirection((u8 *) markerRec + 0x24, &xzBuf.x);
-            fn_80042794((u8 *) slot1C + 0x44, &xzBuf.x);
+            CopyMtx34ToVecRows((u8 *) slot1C + 0x44, &xzBuf.x);
 
             /* Same delta pattern feeding ComputeXZDistance instead of
              * NormalizeVec3. */

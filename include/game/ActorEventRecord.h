@@ -58,7 +58,7 @@
  * THE REAL CONTAINER FORMAT (found by tracing `owner+4`/`owner+0xC`'s
  * only real writer, `LoadActorEventScripts(owner, blob)` - called from
  * ResolveCourseHandle, the real per-course/state actor-data loader invoked by
- * the already-landed game/fn_800AD458.c via LoadDvdAssetEntry's LZ+zlib
+ * the already-landed game/LoadStateScene.c via LoadDvdAssetEntry's LZ+zlib
  * DVD-asset pipeline): `blob` is `u32 entryCount; u32
  * offsetTable[entryCount]; u32 codeWordCount; s16 codes[codeWordCount]
  * (4-byte padded); ...a 3rd resolved-offset table right after, used for

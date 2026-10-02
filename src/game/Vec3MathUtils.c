@@ -287,7 +287,7 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
  * scale` (each paired-single op covers 2 floats, 4 floats total), via
  * `ps_muls0`/`ps_add`. Was previously unclaimed, address-contiguous
  * right before this file's own LerpScreenFadeOverlay and
- * game/RandomAndFloatSplitUtils.c's own fn_80141024 (a sibling scale-
+ * game/RandomAndFloatSplitUtils.c's own ScaleVec4 (a sibling scale-
  * only variant landed earlier this session). No real caller
  * independently confirmed.
  */

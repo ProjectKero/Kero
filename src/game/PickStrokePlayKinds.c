@@ -10,7 +10,7 @@
  * @note Address: 0x800905C0
  * @note Size: 0x200
  *
- * Stroke play's scene-load callback (passed to fn_800AD458 by its level
+ * Stroke play's scene-load callback (passed to LoadStateScene by its level
  * state). The same code as attract mode's PickAttractModeKinds
  * (game/AttractMode.c): picks the kind/sub-kind pair at
  * `g_levelData+0x2CE`/`+0x2CF` from the transition params' mode0/mode1

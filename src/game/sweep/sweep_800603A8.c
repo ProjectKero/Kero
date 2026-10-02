@@ -76,7 +76,7 @@ extern const f32 lbl_8029DC00; /* 1.0f */
  * @note Match: 100% (fuzzy)
  *
  * NonMatching: bge-vs-blt redundant branch condition MWCC quirk
- * (1/37-instruction residual, same class as fn_80047A00), accepted
+ * (1/37-instruction residual, same class as UpdateHubFollower), accepted
  * as honest.
  *
  * Given `a`'s own +0x74 substruct (`tr`): calls

@@ -10,19 +10,19 @@
 typedef s32 (*SaveSlotSelectPhaseHandler)(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 s32 fn_8009D238(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009CDCC(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009CCE8(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009C960(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009C48C(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009B8C4(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009BC80(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009B8AC(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009AA3C(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009B638(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009B51C(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseMountCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseScanCard(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseReadSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhasePickSlot(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseConfirmDeleteFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseConfirmFormat(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 fn_8009C1A4(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009BF64(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009B514(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 fn_8009B50C(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 
 #endif

@@ -115,7 +115,7 @@ typedef struct MainMenuState {
  * is - state 21 (from "Delete a saved game") is the real entry point into
  * a shared, table-driven, 18-phase Memory Card Manager widget (game/
  * sweep/sweep_8009AA3C.c's own 13-entry `MemoryCardConfigHandler` table at
- * .data:0x8016F000, fn_8009C960/fn_8009C48C/etc). That widget's own phase
+ * .data:0x8016F000, SaveSlotPhaseReadSaveFile/SaveSlotPhasePickSlot/etc). That widget's own phase
  * 12 init (.text:0x8009B638) is what loads and displays the literal string
  * "Erase Ribbit King save data?" (found by a raw DOL string search at
  * .rodata:0x80145B64, indexed as English message 11 of a 4-language x

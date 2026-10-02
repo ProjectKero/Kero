@@ -3,7 +3,7 @@
 #include <dolphin/mtx.h>
 #include "game/ResetLevelExitGlobalsGroupA.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
-#include "game/fn_80042794.h"
+#include "game/CopyMtx34ToVecRows.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
@@ -81,7 +81,7 @@ void Mtx33ToMtx44(Mtx44 dst, Mtx33 src) {
  * previously unclaimed; 2 real call sites confirmed (game/
  * DispatchChampionBallMarker.c).
  */
-void *fn_80042794(void *dst, void *src) {
+void *CopyMtx34ToVecRows(void *dst, void *src) {
     u8 *d = (u8 *) dst;
     u8 *s = (u8 *) src;
 

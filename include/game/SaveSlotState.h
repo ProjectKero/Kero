@@ -27,7 +27,7 @@ typedef struct SaveSlotData {
     u16 kdMagic; /* +0x0 - "KD" (0x4B44) tag written only at fresh-slot
                    * creation (game/sweep/sweep_8009C48C.c); the real
                    * per-slot "this slot is populated" test, confirmed by
-                   * both fn_8009C960's own slot-scan loop and the save-
+                   * both SaveSlotPhaseReadSaveFile's own slot-scan loop and the save-
                    * slot-select screen's own occupied/empty check (game/
                    * SaveSlotSelectDraw.c's DrawSaveSlotBox). */
     u8 pad02[0x6 - 0x2];
@@ -135,7 +135,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  * slot, 0-3; defaults to slot 0 at boot before any slot is explicitly
  * picked) - see game/InitSoundEngineState.c's own InitSoundEngineState
  * (initial slot-0 point-and-seed) and game/sweep/sweep_8009C48C.c's
- * fn_8009C48C (the real Memory Card slot-picker handler, which repoints
+ * SaveSlotPhasePickSlot (the real Memory Card slot-picker handler, which repoints
  * this at whichever of the 4 slots the player selects and both creates a
  * fresh slot record or reuses an existing one). g_saveDataBuffer itself
  * (see game/InitSoundEngineState.c's own extern comment) is the real
@@ -144,7 +144,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  * index) followed by 4 of these 0x100-byte per-slot records - and is
  * itself copied verbatim to/from the actual Memory Card file's own
  * CRC32-checked 0x414-byte save block (game/sweep/sweep_8009C960.c's
- * fn_8009C960). So this pointer's real identity is "the active player's
+ * SaveSlotPhaseReadSaveFile). So this pointer's real identity is "the active player's
  * current save-slot record" - a general player-profile/progress block,
  * NOT anything sound-specific. It genuinely DOES hold a handful of
  * sound-related fields (this session's own +0x3E flags word, +0xB6/+0xB7/
@@ -163,7 +163,7 @@ extern SaveDataBuffer g_saveDataBuffer;
  *   +0x0/+0x2: u16 "KD" magic (0x4B44) / u16 record size (0x104), written
  *     only at fresh-slot creation (game/sweep/sweep_8009C48C.c) - the
  *     real per-slot "this slot is populated" tag validated by
- *     fn_8009C960's own slot-scan loop.
+ *     SaveSlotPhaseReadSaveFile's own slot-scan loop.
  *   +0x4/+0x6: 2 small bytes set at fresh-slot creation (0/1) and
  *     decremented/read back in game/PicwickState.c's exit handler - real
  *     meaning unconfirmed.

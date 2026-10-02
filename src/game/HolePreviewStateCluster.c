@@ -41,7 +41,7 @@
 #include "doom/z_zone.h"
 #include "game/ResetScene.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
 #include "game/InitHolePreviewState.h"
@@ -528,7 +528,7 @@ void DrawHolePreviewModeSelector(HolePreviewState *state) {
  * state's own 0x40-byte context (Z_Malloc, stored to g_holePreviewState,
  * freed by ExitHolePreviewState below), resets scene/font
  * atlases, sets a computed float into its own +0x1c field, forces
- * synchronous DVD reads (SetDvdReadMode(1)/fn_800AD458(g_scene,
+ * synchronous DVD reads (SetDvdReadMode(1)/LoadStateScene(g_scene,
  * g_stateAssetTable+0xC8, 0, 0)/SetSyncDvdRead - same shared
  * per-state-entry DVD-load pattern game/InitVsArenaState.c's own
  * comment already documents), sets up the shared g_screenFadeOverlay
@@ -558,7 +558,7 @@ void InitHolePreviewState(void) {
     ResetFontAtlases();
 
     SetDvdReadMode(1);
-    fn_800AD458(g_scene, &g_stateAssetTable[50], FALSE, NULL);
+    LoadStateScene(g_scene, &g_stateAssetTable[50], FALSE, NULL);
     SetSyncDvdRead();
 
     {

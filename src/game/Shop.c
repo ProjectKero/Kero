@@ -52,7 +52,7 @@
 #include "game/game.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/SetVec3.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
@@ -1628,7 +1628,7 @@ void InitShopState(void) {
     ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[2], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[2], FALSE, NULL);
     InitObjectPoolNodes(scene, (u8 *) ctx + 0x334, 2);
 
     renderCtx = M2C_FIELD(ctx, void **, 0x700);

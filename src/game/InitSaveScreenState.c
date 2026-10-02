@@ -13,7 +13,7 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/TypewriterText.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/fn_800BAF34.h"
@@ -64,7 +64,7 @@ extern const f32 lbl_8029EB60;
  * neighboring `.sdata:0x8029BC50`-family texture-catalog slot, NOT
  * `g_stateAssetTable` itself - see kero_save_screen_bathroom_easter_egg
  * memory for the full trace of why `g_stateAssetTable[7]`'s own
- * `save.db` slot is computed here but passed to `fn_800AD458` which
+ * `save.db` slot is computed here but passed to `LoadStateScene` which
  * provably never reads it) via `LoadDvdAssetEntry`, binding each of the
  * loaded sub-asset's own `[start,end)` byte ranges into a
  * `state->textures[i]` via
@@ -120,7 +120,7 @@ void InitSaveScreenState(void) {
         state->typewriter = CreateTypewriterText(0x100);
 
         SetDvdReadMode(1);
-        fn_800AD458(scene, &g_stateAssetTable[7], FALSE, NULL);
+        LoadStateScene(scene, &g_stateAssetTable[7], FALSE, NULL);
 
         buffer = LoadDvdAssetEntry(&g_saveTexCatPath, &sizeOut);
         if (buffer != NULL) {

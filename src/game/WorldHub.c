@@ -104,7 +104,7 @@
 #include <dolphin/mtx.h>
 #include "game/SetTaskManagerSlot.h"
 #include "game/LoadDvdAssetEntry.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/SetBgmVolume.h"
 #include "game/SetSeVolume.h"
@@ -281,7 +281,7 @@ void Nop_80047698(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
  *
  * GAME_STATE_WORLD_HUB (3)'s init. Allocates and zeroes the WorldHubState,
  * resets the scene and font atlases, preloads the state's asset table
- * (fn_800AD458), then spawns the hub's model nodes:
+ * (LoadStateScene), then spawns the hub's model nodes:
  *
  * 1) g_courseSelectModels[0] at the origin, turned pi around Y
  *    (RotYToMtx44), kept in state->models[0] and render slot 0x18F.
@@ -320,7 +320,7 @@ void InitWorldHubState(void) {
     state->phase = 0;
     SetDvdReadMode(1);
 
-    fn_800AD458(scene, g_stateAssetTable, FALSE, NULL);
+    LoadStateScene(scene, g_stateAssetTable, FALSE, NULL);
 
     if ((state->models[0] = fn_800ABFE0(scene, &g_courseSelectModels[0].msfPath, g_courseSelectModels[0].name)) != NULL) {
         Actor *node = state->models[0];
@@ -714,7 +714,7 @@ void UpdateWorldHubState(s32 elapsedFrames) {
  * play at speed 2.5. The timer restarts.
  *
  * Idle: phase 0 waits `threshold`, then starts the idle pose
- * (fn_800482D4 pose 1, phase 4) for 10-15 seconds; phase 4 then closes
+ * (SetHubCharacterPose pose 1, phase 4) for 10-15 seconds; phase 4 then closes
  * it (phase 5). Phases 1 and 5 wait until the player is back in pose 0
  * playing animation 0, then re-arm a 7.5-22.5 second wait.
  */
@@ -756,7 +756,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
             if (extra->pose == 0) {
                 player->phase = 0;
             } else {
-                fn_800482D4(player->actor, 0);
+                SetHubCharacterPose(player->actor, 0);
                 extra->animSpeed = 2.5f;
             }
             stickY = 0;
@@ -775,7 +775,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
             player->timer += dt;
             if (player->timer >= player->threshold) {
                 player->phase = 4;
-                fn_800482D4(player->actor, 1);
+                SetHubCharacterPose(player->actor, 1);
                 player->timer = 0.0f;
                 player->threshold = (1e+01f * MTRandomFloat()) + 5.0f;
             }
@@ -783,7 +783,7 @@ void UpdateCourseSelectPickerHighlight(WorldHubState *state, WorldHubIdleTimer *
         case 4:
             player->timer += dt;
             if (player->timer >= player->threshold) {
-                fn_800482D4(player->actor, 0);
+                SetHubCharacterPose(player->actor, 0);
                 player->phase = 5;
                 break;
             }
@@ -885,7 +885,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
             fn_80134D70((s32) g_scene->eventRecords, pointed->eventIndex, NULL, 0);
         }
         if (state->player.phase != 0) {
-            fn_800482D4(state->player.actor, 0);
+            SetHubCharacterPose(state->player.actor, 0);
             state->player.timer = 0.0f;
         }
         if (state->posed.phase != 0) {
@@ -1321,7 +1321,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->cursorCourseIndex = 0;
             PlayUISound(0x4D);
             SetRenderSlotPose(state->posed.actor, 0xA);
-            fn_800482D4(state->player.actor, 0);
+            SetHubCharacterPose(state->player.actor, 0);
             state->phaseEntered += 1;
             /* fallthrough */
         case 1:
@@ -2114,7 +2114,7 @@ void PlayWorldHubMovie(s32 movieIndex) {
             state->prevPhase = state->phase;
             state->phase = 9;
             state->phaseEntered = 0;
-            fn_800482D4(state->player.actor, 0);
+            SetHubCharacterPose(state->player.actor, 0);
             SetRenderSlotPose(state->posed.actor, 0);
             return;
         }

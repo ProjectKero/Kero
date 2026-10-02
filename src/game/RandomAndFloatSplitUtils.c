@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80141024.h"
+#include "game/ScaleVec4.h"
 #include "game/MTRandom.h"
 #include "game/MTRandomFloat.h"
 #include "game/FloatSplitUtil.h"
@@ -24,7 +24,7 @@
  * caller (fn_80052168, itself still fully unclaimed) not yet
  * independently landed.
  */
-void fn_80141024(register f32 *dest, register f32 *src, register f32 scale) {
+void ScaleVec4(register f32 *dest, register f32 *src, register f32 scale) {
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l  f0, 0(src), 0, 0

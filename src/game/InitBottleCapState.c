@@ -9,7 +9,7 @@
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/AmbientSoundChannel.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/ActivateSceneView.h"
@@ -41,7 +41,7 @@
  * GAME_STATE_BOCAP (15)'s real init handler - see game/GameStates.c's
  * own dispatch table. Allocates+zeros a 0x1F90-byte state blob into
  * g_bottleCapState, resets the scene/font atlases, and runs the
- * same SetDvdReadMode(1)/fn_800AD458/SetSyncDvdRead sequence game/
+ * same SetDvdReadMode(1)/LoadStateScene/SetSyncDvdRead sequence game/
  * InitVsArenaState.c's own comment already documents (here with
  * `g_stateAssetTable+0x18`, a different sub-field of that shared config
  * table than VS Arena's own `+0xCC`).
@@ -95,7 +95,7 @@ void InitBottleCapState(void) {
     ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[6], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[6], FALSE, NULL);
     SetSyncDvdRead();
 
     unlockedCount = 0;

@@ -39,7 +39,7 @@ extern u8 lbl_8016F3C0[0x3800]; /* real .data object, size 0x3800 EXACTLY matche
  * 4-frame RGB5A3 icon looping at middle speed), stamps the active language
  * and a fresh CRC-32 into g_saveDataBuffer, then assembles the file image
  * in `state->cardFile`: this language's comment, the banner/icon images, and
- * the save data. Called by fn_8009B51C, and inlined into
+ * the save data. Called by SaveSlotPhaseWriteSaveFile, and inlined into
  * BuildOrRepairSaveRecord, before each writes the file.
  */
 void PrepareSaveCardFile(SaveSlotSelectState *state) {

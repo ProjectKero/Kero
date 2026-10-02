@@ -33,7 +33,7 @@ extern const f32 lbl_8029CA8C;
  * toward it, all the way at half deflection or more and proportionally
  * less below that, once the turn is at least a degree. The deflection
  * becomes its walkRequest (0 with the stick centred), which is
- * what walks the world hub's player (fn_80047FB8).
+ * what walks the world hub's player (UpdateHubCharacterWalkPose).
  */
 void SteerActorWithStick(Actor *node, s32 stickX, s32 stickY, SceneView *view) {
     Vec stick;

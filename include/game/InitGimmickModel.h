@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void fn_8007D40C(Actor *ctx, Actor *link, f32 c);
+void InitGimmickModel(Actor *ctx, Actor *link, f32 c);
 
 #endif

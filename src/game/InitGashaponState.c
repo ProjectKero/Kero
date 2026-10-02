@@ -9,7 +9,7 @@
 #include "game/ResetScene.h"
 #include "game/Message.h"
 #include "game/game.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/fn_800ABFE0.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/ConfigurePadRepeatState.h"
@@ -48,7 +48,7 @@ extern const f32 lbl_8029E088;
  * other Init*State function in this cluster uses (`ResetScene`,
  * `ResetFontAtlases`, `SetDvdReadMode(1)` - see game/InitVsArenaState.c/
  * game/InitVsSetupState.c's own top comments for the establishe
- * pattern), then `fn_800AD458(g_scene, &g_stateAssetTable[3], 0, 0)` -
+ * pattern), then `LoadStateScene(g_scene, &g_stateAssetTable[3], 0, 0)` -
  * the SAME shared "populate scene from template list" helper game/
  * PicwickState.c ([2]) and game/ShopState.c ([2]) call with their own
  * index into `g_stateAssetTable` (real name `g_stateAssetTable`) - Gashapon's
@@ -138,7 +138,7 @@ void InitGashaponState(void) {
     ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[3], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[3], FALSE, NULL);
 
     *(void **) (state + 0x14) = fn_800ABFE0(scene, &g_gashpongMsfPath, tbl->name);
     child = *(void **) (state + 0x14);

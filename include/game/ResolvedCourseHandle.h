@@ -64,7 +64,7 @@ typedef struct CourseZoneRecord {
  * course's resolved gameplay/scenery/fog parameters - populated by
  * GAME_STATE_WORLD_HUB's own init (game/WorldHubStateInit.c) and
  * consumed throughout actual gameplay by every level-state family (Champion
- * Mode's game/DrawChampionSceneFrame.c/fn_800AD458.c, Attract Mode, Stroke Play, the
+ * Mode's game/DrawChampionSceneFrame.c/LoadStateScene.c, Attract Mode, Stroke Play, the
  * Results screen, and a wide swath of the aim/turn dispatch-table
  * cluster (game/UpdateChampionSwingPhase.c and 10 siblings) that all forward its own
  * `courseEventId` field straight through), not just the course-select
@@ -74,13 +74,13 @@ typedef struct CourseZoneRecord {
  * Field-by-field:
  *  - field50: an `s16` gated `>= 0` and, if so, forwarded verbatim as the
  *    already-landed `fn_80134D70` (game/fn_80134D70.h)'s own `b` (event/
- *    hit-reaction id) argument - see game/fn_800AD458.c. Real deeper
+ *    hit-reaction id) argument - see game/LoadStateScene.c. Real deeper
  *    identity beyond "an event id, sometimes -1 meaning none" unconfirmed.
  *  - courseCount: per-currently-selected-world course count - the loop
  *    bound EVERY `templates` consumer uses (richly confirmed, the
  *    project's original documented field for this blob).
  *  - slotCount: how many sky dome textures `slotIds` holds (<=5); the sky
- *    dome is shown only if it's nonzero (fn_800AD458, game/Scene.c).
+ *    dome is shown only if it's nonzero (LoadStateScene, game/Scene.c).
  *  - slotIds: the sky dome's texture ids, one per SetSkyDomeTexture slot
  *    (four quarters, then the top cap).
  *  - hazardSoundSlot: an `s16` id, gated `!= 0`, forwarded verbatim as
@@ -100,13 +100,13 @@ typedef struct CourseZoneRecord {
  *    fit project-wide (per this project's own "use the richest confirmed
  *    usage" naming convention).
  *  - field6C: an `s32`, copied verbatim into `scene->0x8` by
- *    game/fn_800AD458.c only - pointer/handle-shaped, real identity
+ *    game/LoadStateScene.c only - pointer/handle-shaped, real identity
  *    unconfirmed.
  *  - lights: the course's lights (a zero type marks an unused slot),
- *    added to the scene enabled by fn_800AD458.
+ *    added to the scene enabled by LoadStateScene.
  *  - field148/field14C: 2 raw `f32`s, forwarded as the last 2 arguments to
  *    the already-landed `SetSceneViewDepthRange` (game/sweep/sweep_8012D48C.c) by
- *    game/fn_800AD458.c only - real meaning unconfirmed.
+ *    game/LoadStateScene.c only - real meaning unconfirmed.
  *  - fogStartZ/fogEndZ/fogColor: a global fog-zone descriptor applied once
  *    per Champion-mode draw frame (game/DrawChampionSceneFrame.c) via
  *    SetRenderOption(RENDER_OPTION_FOG_START_Z/FOG_END_Z/FOG_COLOR) -
@@ -127,7 +127,7 @@ typedef struct CourseZoneRecord {
  * count/offset/size triples, found via game/ResolveCourseHandle.c (the real
  * per-course/state "resolve the raw DVD blob into this struct, then build
  * derived scene-side tables from it" step, invoked by the already-
- * landed game/fn_800AD458.c). Each triple describes one variable-length
+ * landed game/LoadStateScene.c). Each triple describes one variable-length
  * trailing section of the SAME raw blob this struct's own first 0x3C0
  * bytes are bulk-copied from (self-describing container format, same
  * general idea as game/ParseResourceBlobAndComputeBounds.c's `blob`

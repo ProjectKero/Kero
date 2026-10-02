@@ -41,7 +41,7 @@
 #include "game/Message.h"
 #include "game/SetVec3.h"
 #include "game/game.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 
 
 
@@ -557,7 +557,7 @@ void ExitResultsState(void) {
  * before synchronously streaming the current course's own asset table
  * (`g_stateAssetTable[g_pendingStageIndex]`, the SAME per-course asset table Champion/
  * Attract Mode/Stroke Play's own `init` functions stream from) via
- * `fn_800AD458`.
+ * `LoadStateScene`.
  *
  * Then, for each of the course's own scenery/entity templates at
  * `g_resolvedCourseHandle.templates` (bounded by its own `courseCount` field - the SAME
@@ -637,7 +637,7 @@ void InitResultsState(void) {
 
     ctx->messageText = CreateTypewriterText(0x100);
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[g_pendingStageIndex], TRUE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[g_pendingStageIndex], TRUE, NULL);
 
     for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
         CourseTemplateEntry *tmpl = &g_resolvedCourseHandle.templates[i];

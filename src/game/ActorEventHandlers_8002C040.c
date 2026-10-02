@@ -123,8 +123,8 @@ typedef struct {
 #include "game/SetActorPosFromExtraData.h"
 #include "game/SetActorExtraDataByteField0x23AndSubState.h"
 #include "game/LookupAndStoreFieldPair.h"
-#include "game/fn_8007D358.h"
-#include "game/fn_8007D40C.h"
+#include "game/SpawnGimmickModels.h"
+#include "game/InitGimmickModel.h"
 #include "game/fn_8007D4F0.h"
 #include "game/WeightedRollTable.h"
 #include "game/fn_80083E58.h"
@@ -1882,7 +1882,7 @@ void OpForwardTwoValues24(ActorEventRecord *dest, void *stackRaw) {
  * the call's own base slot) equals 2, forwards the looked-up value to
  * fn_8007D4F0. Else if list[0] equals 3, looks up a second table entry at
  * g_actorTable[stack[-3]-1] and forwards both values (second,
- * first) to fn_8007D40C. Either target not independently landed - signatures
+ * first) to InitGimmickModel. Either target not independently landed - signatures
  * are working guesses from this call site (the trailing float param on both
  * is a genuinely-dead extra argument - retail loads *(f32 *) &stack[-1]
  * unconditionally but its value is never otherwise used).
@@ -1904,7 +1904,7 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
     } else if (stack[0] == 3) {
         Actor *v2 = g_actorTable[stack[-3] - 1];
 
-        fn_8007D40C(v2, v1, dead);
+        InitGimmickModel(v2, v1, dead);
     }
 }
 
@@ -1913,11 +1913,11 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to fn_8007D358 (not independently
+ * Transparent void(void) forwarder to SpawnGimmickModels (not independently
  * decompiled).
  */
 void ForwardToFn8007D358(ActorEventRecord *record, void *stack) {
-    fn_8007D358();
+    SpawnGimmickModels();
 }
 
 /**

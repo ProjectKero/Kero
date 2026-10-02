@@ -172,8 +172,8 @@ typedef enum GameStateIndex {
                                        * NOTE on save.db (revised - an earlier version of this comment overclaimed
                                        * a proven link): `InitSaveScreenState` (0x8009F668, not yet landed)
                                        * DOES compute `&g_stateAssetTable[0x1c/4]` (the table slot holding the literal
-                                       * string "save.db") and pass it to `fn_800AD458` - but fn_800AD458's own
-                                       * already-landed doc comment (game/fn_800AD458.c) confirms that argument is
+                                       * string "save.db") and pass it to `LoadStateScene` - but LoadStateScene's own
+                                       * already-landed doc comment (game/LoadStateScene.c) confirms that argument is
                                        * NEVER read by its body, at all. The real DVD load this same function DOES
                                        * perform, via the already-landed `LoadDvdAssetEntry`, is for `savetex.cat`
                                        * (a different, already-known 12-slot texture-catalog table) - the save
@@ -371,13 +371,13 @@ typedef enum GameStateIndex {
                                        *    analysis alone, but the draw mechanism/position/pulse-formula match is
                                        *    conclusive enough to treat this as closed. Checked the actual retail
                                        *    ISO data too (`orig/GKREB2/files/demo0-22.cat`, the real per-course
-                                       *    attract-mode DVD assets `fn_800AD458` streams): each is a 6-entry
+                                       *    attract-mode DVD assets `LoadStateScene` streams): each is a 6-entry
                                        *    zlib archive (matches this project's already-confirmed real zlib 1.1.3
                                        *    decompressor), and 2 of the 6 sub-assets are BYTE-IDENTICAL across
                                        *    every `demo*.cat` checked (course-independent, unlike the other 4) -
                                        *    consistent with a shared, persistent overlay asset rather than
                                        *    per-course level content. Decoding those bytes into an actual image
-                                       *    needs `fn_800AD458`'s own container/texture-header format decompiled
+                                       *    needs `LoadStateScene`'s own container/texture-header format decompiled
                                        *    first (not done anywhere in this project yet, no existing GX-texture
                                        *    tooling to lean on) - flagged as a real follow-up lead, not chased
                                        *    further this pass.

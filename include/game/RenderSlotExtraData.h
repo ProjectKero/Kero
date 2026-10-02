@@ -20,7 +20,7 @@ typedef struct RenderSlotExtraData {
     u8 pad1C[0x44 - 0x1C];
     u8 poseRepeats;  /* 0x44: idle poses: loops left of the current idle animation */
     u8 pad45[0x74 - 0x45];
-    f32 walkRequest; /* 0x74: fn_80047FB8's walker walks while this is nonzero; fn_800482D4 clears it */
+    f32 walkRequest; /* 0x74: UpdateHubCharacterWalkPose's walker walks while this is nonzero; SetHubCharacterPose clears it */
     u16 modelKind;   /* 0x78: which g_courseSelectModels row a hub planet was spawned from */
     u8 pose;         /* 0x7A: SetRenderSlotPose's pose */
     u8 pad7B[0x80 - 0x7B];

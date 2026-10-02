@@ -54,7 +54,7 @@ extern const f32 lbl_8029E4A0; /* defined at the end of the file */
 #include "game/GetTextureCacheSlot.h"
 #include "game/InitObjectPoolNodes.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/SetVec3.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
@@ -2153,7 +2153,7 @@ void ExitVsSetupState(void) {
  *    separate zero of g_levelTransitionParams (0xAC bytes).
  * 2) Common state-transition housekeeping shared with several other
  *    Init*State functions (ResetScene, ResetFontAtlases,
- *    SetDvdReadMode(1), fn_800AD458(g_scene, g_stateAssetTable+0x14,
+ *    SetDvdReadMode(1), LoadStateScene(g_scene, g_stateAssetTable+0x14,
  *    0, 0)) plus one call to RotYXZToMtx44 building a rotation matrix
  *    (-0.2, pi, 0.0) into a local Mtx44 that's never read afterward -
  *    confirmed dead output via disasm (r3 is not read again before the
@@ -2268,7 +2268,7 @@ void InitVsSetupState(void) {
     ResetScene(scene);
     ResetFontAtlases();
     SetDvdReadMode(1);
-    fn_800AD458(scene, &g_stateAssetTable[5], FALSE, NULL);
+    LoadStateScene(scene, &g_stateAssetTable[5], FALSE, NULL);
     RotYXZToMtx44(unusedMtx.m, -0.2f, PI_F, 0.0f);
     InitObjectPoolNodes(scene, w + 0x1CE4, 4);
 

@@ -48,7 +48,7 @@
 #include <dolphin/gx.h>
 #include "game/fn_80134D70.h"
 #include "game/UpdateSceneViewProjection.h"
-#include "game/fn_800AD458.h"
+#include "game/LoadStateScene.h"
 #include "game/AllocOctreeRoot.h"
 #include "game/fn_800B2058.h"
 #include "game/ResolveCourseHandle.h"
@@ -731,7 +731,7 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
  * NonMatching: the SetSceneViewDepthRange call builds 0xFFFFFF in r4 instead of r5
  * (a register tiebreak, 5 instructions).
  */
-void fn_800AD458(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
+void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onLoaded)(void)) {
     s32 i;
     void *nextNode;
     void *node;

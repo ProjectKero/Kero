@@ -53,10 +53,10 @@ void UpdateRenderSlotNode(Scene *scene, Actor *actor) {
         advanceTimer = TRUE;
         break;
     case 8:
-        fn_80047DA8(actor, extra, scene->frameDt);
+        UpdateHubPosedCharacter(actor, extra, scene->frameDt);
         break;
     case 9:
-        fn_80047A00(actor, extra, scene->frameDt);
+        UpdateHubFollower(actor, extra, scene->frameDt);
         break;
     case 10:
         UpdatePosedRenderSlot(actor, extra, scene->frameDt);

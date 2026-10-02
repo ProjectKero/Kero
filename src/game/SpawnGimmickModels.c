@@ -6,11 +6,11 @@
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/RenderSlotFlags.h"
 #include "game/Scene.h"
-#include "game/fn_8007D358.h"
-#include "game/fn_8007D40C.h"
+#include "game/SpawnGimmickModels.h"
+#include "game/InitGimmickModel.h"
 #include "game/fn_8007D4F0.h"
 
-/* Scale applied to every gimmick-model actor spawned by fn_8007D358 below. */
+/* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
 
 /**
  * @note Address: 0x8007D358
@@ -24,7 +24,7 @@
  *
  * @note Match: 100% (TRUE)
  */
-void fn_8007D358(void) {
+void SpawnGimmickModels(void) {
     s32 i;
 
     for (i = 0; i < 17; i++) {
@@ -54,7 +54,7 @@ void fn_8007D358(void) {
  *
  * @note Match: 100% (fuzzy)
  */
-void fn_8007D40C(Actor *ctx, Actor *link, f32 c) {
+void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
     u8 *extra;
     f32 outDist;
 
@@ -81,7 +81,7 @@ void fn_8007D40C(Actor *ctx, Actor *link, f32 c) {
  * @note Address: 0x8007D4F0
  * @note Size: 0xB8
  *
- * Same subtype-0x31 extra-data init as fn_8007D40C above, minus the
+ * Same subtype-0x31 extra-data init as InitGimmickModel above, minus the
  * g_gimmickModelActors[0] template link and the trailing decal spawn - just sets
  * ctx->vecAY (0x24) to the negated y-vs-nearest-node facing delta.
  *
