@@ -1390,6 +1390,7 @@ config.libs = [
             Object(NonMatching, "game/SeedPreviewTransitionParams.c"),
             Object(Matching, "game/HitActorCode2F.c"),
             Object(Matching, "game/sweep/sweep_80076B48.c"),
+            Object(NonMatching, "game/UpdateGadgetHandoffState.c"),
             Object(Matching, "game/AppendPairedTimedEventCluster_8007764C.c"),
             Object(Matching, "game/ResetTimedEventLog.c"),
             Object(Matching, "game/sweep/sweep_800776DC.c"),

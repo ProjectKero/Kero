@@ -1306,6 +1306,9 @@ game/HitActorCode2F.c:
 game/sweep/sweep_80076B48.c:
 	.text       start:0x80076B48 end:0x80076B50
 
+game/UpdateGadgetHandoffState.c:
+	.text       start:0x80077274 end:0x8007764C
+
 game/AppendPairedTimedEventCluster_8007764C.c:
 	.text       start:0x8007764C end:0x800776AC
 
