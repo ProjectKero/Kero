@@ -5,6 +5,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 
-s32 SetLevelSlotStateByteAndFlag(Actor *target, Actor *mover, Vec *moverPos);
+s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

@@ -48,7 +48,7 @@
 #include "game/InitActorCode0C.h"
 #include "game/fn_800511C8.h"
 #include "game/fn_8005128C.h"
-#include "game/SetLevelSlotStateByteAndFlag.h"
+#include "game/HitLilyPad.h"
 #include "game/InitLilyPad.h"
 #include "game/NumberPopup.h"
 #include "game/AttachType8ControllerActor.h"
@@ -59,7 +59,7 @@
 #include "game/OpSetActorSubStateAnglesAt0x6C.h"
 #include "game/OpForwardIntTwoFloats1.h"
 #include "game/OpCheckAndMarkSlotFlag.h"
-#include "game/OpSetLevelSlotStateByteAndFlag.h"
+#include "game/OpHitLilyPad.h"
 #include "game/OpForwardPoolFieldToReleaseNodeChain.h"
 #include "game/OpSetActorExtraDataFloatFields0x3CAnd0x40.h"
 #include "game/OpForwardSpawnParams1.h"
@@ -702,11 +702,11 @@ void OpSetActorSubStateAnglesAt0x6C(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100.00% (fuzzy)
  *
  * Same shape as OpCheckAndMarkSlotFlag, forwarding to
- * SetLevelSlotStateByteAndFlag instead.
+ * HitLilyPad instead.
  */
-void OpSetLevelSlotStateByteAndFlag(ActorEventRecord *dest, void *stackRaw) {
+void OpHitLilyPad(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetLevelSlotStateByteAndFlag((void *) stack[-1], NULL, NULL);
+    HitLilyPad((void *) stack[-1], NULL, NULL);
 }
 
 /**

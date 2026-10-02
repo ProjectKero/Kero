@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpSetLevelSlotStateByteAndFlag(ActorEventRecord *dest, void *stackRaw);
+void OpHitLilyPad(ActorEventRecord *dest, void *stackRaw);
 
 #endif

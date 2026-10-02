@@ -837,6 +837,7 @@ config.libs = [
             Object(Matching, "game/InitActorCode09.c"),
             Object(Matching, "game/WorldHubPauseMenu.c"),
             Object(NonMatching, "game/WorldHub.c"),
+            Object(NonMatching, "game/SpawnPieceBurst.c"),
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/InitActorCode0C.c"),
             Object(NonMatching, "game/TickAimCurve.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8004281C/fn_80041A14) and for the g_motionTrailBuffer struct conversion + 2 real stride bugs it fixed against AppendActorHistoryEntry (formerly fn_8002F544).
@@ -1318,6 +1319,7 @@ config.libs = [
             Object(NonMatching, "game/ActorCode0F.c"),  # ActorCode0F: fused from TickActorCode0F.c, SpawnActorCode0F.c (address-contiguous 0x8004A284-0x8004A698). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/DrawQuadBatchNode.c"),
+            Object(NonMatching, "game/TickActorCode38.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),
             Object(NonMatching, "game/TickActorCode0C.c"),  # fn_8004ADBC: first-time decompile. Real 18-state sub-state dispatcher (jumptable_80168840, game/sweep_data/sweep_data_80167448.c) - 3 states (3/4/9) use a hand-transcribed 3-iteration paired-single rsqrt idiom m2c can't decode. NonMatching first pass, not chased to byte parity given size - see file's own comment for the full behavior writeup and known residuals (fn_800CB8D8's real signature/arity is unconfirmed, still an auto blob itself).
             Object(NonMatching, "game/TrailDecalPrimitiveHook.c"),
@@ -1331,7 +1333,7 @@ config.libs = [
             Object(Matching, "game/fn_800511C8.c"),
             Object(Matching, "game/SetActorExtraDataFloatField0x68.c"),
             Object(Matching, "game/fn_8005128C.c"),
-            Object(NonMatching, "game/SetLevelSlotStateByteAndFlag.c"),  # fn_800512A8 (0x800512A8, size 0x28): first-time decompile of a previously fully-unclaimed gap. Same ctx/g_levelData substruct shape as CheckAndMarkSlotFlag - sets a level-slot state byte to 7 and a ctx flag byte. NonMatching: pure -O4 register-allocation tie (ctxSub in r6 vs retail's r3) - see file's own top comment.
+            Object(NonMatching, "game/HitLilyPad.c"),  # fn_800512A8 (0x800512A8, size 0x28): first-time decompile of a previously fully-unclaimed gap. Same ctx/g_levelData substruct shape as CheckAndMarkSlotFlag - sets a level-slot state byte to 7 and a ctx flag byte. NonMatching: pure -O4 register-allocation tie (ctxSub in r6 vs retail's r3) - see file's own top comment.
             Object(NonMatching, "game/ActorCode13.c"),  # ActorCode13: fused from HitActorCode13.c, TickAttachedProjectile.c, fn_80053310.c (address-contiguous 0x80052F14-0x80053624). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/Nop_80059F54.c"),
             Object(NonMatching, "game/DrawShapePrimitiveListed.c"),

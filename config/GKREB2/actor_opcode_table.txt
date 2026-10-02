@@ -211,7 +211,7 @@
 196 OpAppendPositionHistory
 197 ForwardVoidCallToFn800869F8
 198 OpFindNthActorByTypeField0x16
-199 OpSetLevelSlotStateByteAndFlag
+199 OpHitLilyPad
 200 OpCheckAndMarkSlotFlag
 201 OpAttachType8ControllerActor
 202 OpAllocTaskAndApplySpawnTemplateInlineQuantized1

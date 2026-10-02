@@ -336,7 +336,7 @@
 #include "game/OpGetSelectScreenPhase.h"
 #include "game/OpIsSelectScreenPhase9.h"
 #include "game/OpCheckAndMarkSlotFlag.h"
-#include "game/OpSetLevelSlotStateByteAndFlag.h"
+#include "game/OpHitLilyPad.h"
 #include "game/OpNewWidgetTextLine.h"
 #include "game/OpForwardParams3_1.h"
 #include "game/OpForwardParams3_2.h"
@@ -742,7 +742,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAppendPositionHistory, /* 0x1C4 */
     ForwardVoidCallToFn800869F8, /* 0x1C5 */
     OpFindNthActorByTypeField0x16, /* 0x1C6 */
-    OpSetLevelSlotStateByteAndFlag, /* 0x1C7 */
+    OpHitLilyPad, /* 0x1C7 */
     OpCheckAndMarkSlotFlag, /* 0x1C8 */
     OpAttachType8ControllerActor, /* 0x1C9 */
     OpAllocTaskAndApplySpawnTemplateInlineQuantized1, /* 0x1CA */

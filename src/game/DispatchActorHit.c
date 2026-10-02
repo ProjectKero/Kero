@@ -54,7 +54,7 @@
 #include "game/HitActorCode07.h"
 #include "game/ResetActorCounterByte0x1D.h"
 #include "game/CheckAndMarkSlotFlag.h"
-#include "game/SetLevelSlotStateByteAndFlag.h"
+#include "game/HitLilyPad.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/HitActorCode13.h"
 #include "game/HitActorCode04.h"
@@ -111,7 +111,7 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     case ACTOR_CODE_0C:
         return CheckAndMarkSlotFlag(target, mover, moverPos);
     case ACTOR_CODE_LILY_PAD:
-        return SetLevelSlotStateByteAndFlag(target, mover, moverPos);
+        return HitLilyPad(target, mover, moverPos);
     case ACTOR_CODE_BLIZZARD_MONSTER:
         return ResetActorCounterByte0x1EToOne_2(target, mover, moverPos);
     case ACTOR_CODE_1F:

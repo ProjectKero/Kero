@@ -11,7 +11,7 @@
 #include "game/PoolNodeList.h"
 #include "game/MTRandomFloat.h"
 #include "game/fn_8004B898.h"
-#include "game/fn_8004BEE4.h"
+#include "game/SpawnPieceBurst.h"
 #include "game/CompareConfigStateWords.h"
 #include "game/ConfigState.h"
 #include "game/SpawnSfxEmitterActor.h"
@@ -72,7 +72,7 @@ extern const f32 lbl_8029D4F4;
  * `arg0` supplies only one field here (`arg0->4`, a per-frame delta
  * used both as the case-3/case-15 position-integration step and as
  * the final `AdvanceAnimTimerAndEvaluate` delta) - real struct shape not confirmed.
- * `fn_8004B898`/`fn_8004BEE4` (states 12/17, called with `sub+0x1C`)
+ * `fn_8004B898`/`SpawnPieceBurst` (states 12/17, called with `sub+0x1C`)
  * are separate, still-undecompiled functions physically packed into
  * the same dtk auto blob as this one; not touched by this pass.
  *
@@ -129,7 +129,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
             break;
         }
         case 17:
-            fn_8004BEE4(arg0, arg1, st);
+            SpawnPieceBurst(arg0, arg1, (ActorCode0CState *) st);
             break;
         case 2: {
             s32 *flags = M2C_FIELD(M2C_FIELD(st, void **, 8), s32 **, 0x74);

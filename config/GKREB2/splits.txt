@@ -789,11 +789,17 @@ game/GetActorExtraDataIntField0x24.c:
 game/DrawQuadBatchNode.c:
 	.text       start:0x8004A6A4 end:0x8004A870
 
+game/TickActorCode38.c:
+	.text       start:0x8004A870 end:0x8004AD78
+
 game/CheckAndMarkSlotFlag.c:
 	.text       start:0x8004AD78 end:0x8004ADBC
 
 game/TickActorCode0C.c:
 	.text       start:0x8004ADBC end:0x8004B898
+
+game/SpawnPieceBurst.c:
+	.text       start:0x8004BEE4 end:0x8004C27C
 
 game/ActorCounterByte0x1D_3.c:
 	.text       start:0x8004C27C end:0x8004C2B4
@@ -902,7 +908,7 @@ game/SetActorExtraDataFloatField0x68.c:
 game/fn_8005128C.c:
 	.text       start:0x8005128C end:0x800512A8
 
-game/SetLevelSlotStateByteAndFlag.c:
+game/HitLilyPad.c:
 	.text       start:0x800512A8 end:0x800512D0
 
 game/TickLilyPad.c:

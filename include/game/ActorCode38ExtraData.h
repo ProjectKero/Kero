@@ -1,0 +1,37 @@
+#ifndef GAME_ACTORCODE38EXTRADATA_H
+#define GAME_ACTORCODE38EXTRADATA_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+
+/* One piece of an ACTOR_CODE_38 burst (0x74 bytes): a point and the five points
+ * of the small shape drawn around it, the cosines and sines of three turning
+ * angles that orient the shape and of one that keeps spinning it, and its
+ * size and speed. */
+typedef struct BurstPiece {
+    Vec pos;          /* 0x00 */
+    Vec points[5];    /* 0x0C: the shape's points, rebuilt every tick */
+    f32 pitchCos;     /* 0x48: the direction it moves in: this is its angle above the ground... */
+    f32 pitchSin;     /* 0x4C */
+    f32 headingCos;   /* 0x50: ...and this its heading */
+    f32 headingSin;   /* 0x54 */
+    f32 tumbleCos;    /* 0x58: the angle the shape tumbles through */
+    f32 tumbleSin;    /* 0x5C */
+    f32 spinCos;      /* 0x60: how far the tumble turns each tick */
+    f32 spinSin;      /* 0x64 */
+    f32 length;       /* 0x68 */
+    f32 width;        /* 0x6C */
+    f32 speed;        /* 0x70 */
+} BurstPiece;
+
+#define BURST_PIECE_COUNT 64
+
+/* Actor.extraData of ACTOR_CODE_38: a burst of 64 pieces thrown from an actor. */
+typedef struct ActorCode38ExtraData {
+    u8 pad00[0x1C];
+    BurstPiece pieces[BURST_PIECE_COUNT]; /* 0x1C */
+    s32 value;                            /* 0x1D1C: what the spawner passed in */
+    f32 timer;                            /* 0x1D20: seconds the burst has left */
+} ActorCode38ExtraData;
+
+#endif
