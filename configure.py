@@ -860,6 +860,7 @@ config.libs = [
             Object(NonMatching, "game/SpawnSpark.c"),
             Object(Matching, "game/StepSparkPoolParticles.c"),
             Object(NonMatching, "game/SpawnSparkleNode.c"),
+            Object(NonMatching, "game/DrawParticleColorQuads.c"),
             Object(Matching, "game/fn_80050F5C.c"),
             Object(Matching, "game/fn_80050F90.c"),
             Object(NonMatching, "game/NumberPopup.c"),

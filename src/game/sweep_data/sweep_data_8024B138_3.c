@@ -96,7 +96,7 @@
 #include "game/sweep_data/DrawSpriteNode.h"
 #include "game/sweep_data/DrawFadingParticleItem.h"
 #include "game/sweep_data/fn_8004FEB8.h"
-#include "game/sweep_data/fn_80050B00.h"
+#include "game/DrawParticleColorQuads.h"
 #include "game/sweep_data/fn_80055290.h"
 #include "game/sweep_data/fn_800556EC.h"
 #include "game/sweep_data/fn_80055D38.h"
