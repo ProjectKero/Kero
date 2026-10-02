@@ -98,7 +98,7 @@
 #include "game/sweep_data/fn_8004FEB8.h"
 #include "game/DrawParticleColorQuads.h"
 #include "game/DrawParticleSpinQuads.h"
-#include "game/sweep_data/fn_800556EC.h"
+#include "game/DrawParticleFacingQuads.h"
 #include "game/sweep_data/fn_80055D38.h"
 #include "game/sweep_data/fn_800561B0.h"
 #include "game/sweep_data/fn_800566CC.h"

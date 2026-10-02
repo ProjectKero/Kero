@@ -103,7 +103,7 @@
 #include "game/sweep_data/fn_8004FEB8.h"
 #include "game/DrawParticleColorQuads.h"
 #include "game/DrawParticleSpinQuads.h"
-#include "game/sweep_data/fn_800556EC.h"
+#include "game/DrawParticleFacingQuads.h"
 #include "game/sweep_data/fn_80055D38.h"
 #include "game/sweep_data/fn_800561B0.h"
 #include "game/sweep_data/fn_800566CC.h"
@@ -2500,7 +2500,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     fn_8004FEB8,
     Nop_800AB218,
     fn_80055D38,
-    fn_800556EC,
+    DrawParticleFacingQuads,
     DrawGlowRings,
     DrawFadingParticleItem,
     DrawParticleColorQuads,
