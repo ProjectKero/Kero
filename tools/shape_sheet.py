@@ -60,6 +60,8 @@ def shape_offsets(data):
 def read_shape(data, off):
     mn = struct.unpack_from('>3f', data, off)
     flags = data[off + 0xC]
+    if flags & 1:
+        return mn, struct.unpack_from('>3f', data, off + 0x10), flags, []  # a collision face mesh, not drawn
     count = struct.unpack_from('>H', data, off + 0xE)[0]
     mx = struct.unpack_from('>3f', data, off + 0x10)
     prims = []
@@ -93,12 +95,12 @@ def read_shape(data, off):
             cursor = base + vc * stride_full
         tri_count, quad_count = struct.unpack_from('>HH', data, cursor)
         cursor += 4
-        per = 2 + (1 if has_color else 0) + uv_sets
+        per = 1 + (uv_sets if sep else 0)  # one vertex index shared by position/normal/colour, then the uv rows
         tris = []
 
         def corner(k):
             vals = struct.unpack_from('>%dH' % per, data, cursor + k * 2 * per)
-            uv_index = vals[2 + (1 if has_color else 0)] if uv_sets else None
+            uv_index = vals[1] if (sep and uv_sets) else None
             return vals[0], uv_index
 
         k = 0
