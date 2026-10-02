@@ -7,7 +7,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/HitActorCode2F.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/PsVec.h"
 
 extern const f32 lbl_8029E258;
@@ -33,7 +33,7 @@ extern const f32 lbl_8029E258;
  *
  * Plays a fixed sound effect (id 0xD4, volume lbl_8029E258) at
  * `target`'s own position, and if the "other" actor's own flags word
- * has bit 0x800000 set, dispatches an event via fn_80134D70. Finally
+ * has bit 0x800000 set, dispatches an event via StartActorEvent. Finally
  * marks the linked node's own extraData as "done" (+0x24 bit 1,
  * +0x25 = 1) and returns 1.
  *
@@ -80,7 +80,7 @@ s32 HitActorCode2F(void *target, void *mover, void *moverPos) {
             {
                 Actor *other2 = *(Actor **) (linkedExtra + 0x44);
                 if (other2->flags & 0x800000) {
-                    fn_80134D70((s32) g_scene->eventRecords, other2->unk18, (void *) other2, 0);
+                    StartActorEvent((s32) g_scene->eventRecords, other2->unk18, (void *) other2, 0);
                 }
             }
 

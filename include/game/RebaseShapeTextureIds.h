@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ShapeRecord.h"
 
-void fn_8012C4F0(ShapeRecord *shape, u16 firstTexBindingIndex);
+void RebaseShapeTextureIds(ShapeRecord *shape, u16 firstTexBindingIndex);
 
 #endif

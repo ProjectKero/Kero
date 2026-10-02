@@ -18,7 +18,7 @@
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/ScaleRecord.h"
 #include "game/IsScaleRecordFinished.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/fn_800BCBF8.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
 #include "game/SetSlotModeFlag.h"
@@ -116,7 +116,7 @@ extern const f32 lbl_8029C97C; /* 5.0f */
  * field offsets as game/DispatchAttractModeAimReaction.c's own identical block) into the
  * active player's own `+0x80` field, then runs the SAME per-`ctx->4`-bit
  * state machine as that sibling (trail-sound-armed 0x20 bit incl. a
- * `fn_80134D70` hit-reaction cue and a NEW inline `g_levelData`-relative
+ * `StartActorEvent` hit-reaction cue and a NEW inline `g_levelData`-relative
  * `+0x9A` u16 hit-counter increment/clamp this slot has that the sibling
  * doesn't - it calls `AddPlayerSlotCounterDelta` there instead, a genuine
  * per-mode difference, not an error; animation-range 0x200 bit; 0x80000000
@@ -271,7 +271,7 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             M2C_FIELD(ctx, f32 *, 0x8608) = (f32) lbl_8029C8D8;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&

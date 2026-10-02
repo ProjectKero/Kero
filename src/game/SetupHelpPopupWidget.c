@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SetupHelpPopupWidget.h"
 #include "game/PadTriggerPopup.h"
-#include "game/fn_800BF0A8.h"
+#include "game/HelpPopupCallback.h"
 
 #include "game/GetLanguage.h"
 #include "game/SaveSlotState.h"
@@ -38,7 +38,7 @@ static inline void AddHintListItems(PadTriggerPopupRecord *node, char **table, s
  * - The other kinds add `lineCount` lines: 8 marks `focusIndex`'s line
  *   and 1 a masked line, which also pushes the focus past it.
  *   `recordCursor` numbers the item icons.
- * Every kind then installs fn_800BF0A8 as the draw callback, places the
+ * Every kind then installs HelpPopupCallback as the draw callback, places the
  * popup at (boxX, boxY) without sliding, sets its colors, and stores
  * `resourceSlot` when given. A kind above 16 skips the switch and uses
  * whatever the locals hold; retail has no default case.
@@ -210,7 +210,7 @@ tail:
     if (focusIndex < 0) {
         node->flags |= 0x800;
     }
-    InitPadTriggerPopupRecord(node, fn_800BF0A8, 0x18, 0);
+    InitPadTriggerPopupRecord(node, HelpPopupCallback, 0x18, 0);
     node->lineHeight = 0x18;
     SetPadTriggerPopupPos(node, boxX, boxY, 1);
     SetPadTriggerPopupSlidePos(node, boxX, boxY, 1);

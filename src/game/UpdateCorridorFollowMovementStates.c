@@ -18,7 +18,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
@@ -210,7 +210,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                 FireActorMovementEvent(arg0, 0xB);
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                    StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                 }
                 {
                     u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);

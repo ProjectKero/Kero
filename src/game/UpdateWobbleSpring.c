@@ -44,7 +44,7 @@ extern const f32 kWobbleAngleScale;
  * resets the wobble state (0xB8/0xAC/0xC8 to 0, mode bytes 0/3 to 2, 3 u16
  * counters to 0, re-seeds 0xA4/0xA8 from 0x54/0x58) and dispatches
  * fn_80134C74(g_scene->0x44, arg2->0xF8, arg1, 2) - the same
- * g_scene->0x44 first-argument shape as fn_80134D70's dispatch calls
+ * g_scene->0x44 first-argument shape as StartActorEvent's dispatch calls
  * (see game/StartHitReaction.c), and exactly adjacent to it in.text
  * (0x80134C74..0x80134D70), suggesting a sibling dispatch function - not
  * independently identified. Real struct/field names and arg0/arg1/arg2's true

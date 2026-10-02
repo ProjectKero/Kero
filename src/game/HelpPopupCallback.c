@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800BF0A8.h"
+#include "game/HelpPopupCallback.h"
 #include "game/DrawScoreboardMessageText.h"
 
 /**
@@ -11,7 +11,7 @@
  * and op 2 forwards the pad buttons to HandleHelpPopupInput unless flags bits
  * 0x1800 are set. Every other op returns 0.
  */
-s32 fn_800BF0A8(PadTriggerPopupRecord *record, s32 op, s32 arg) {
+s32 HelpPopupCallback(PadTriggerPopupRecord *record, s32 op, s32 arg) {
     if (op == 3) {
         return DrawScoreboardMessageText(record, arg);
     }

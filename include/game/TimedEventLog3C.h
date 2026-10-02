@@ -8,8 +8,8 @@
  * by game/fn_8006DE64.c (zeroes the counter, sets 2 still-unconfirmed
  * sentinel bytes to -1). 2 real instances exist project-wide (lbl_80263B28,
  * g_timedEventLog - see their own extern comments), each with its own thin
- * fn_8006DE18 forwarder (game/fn_80060EC8.c for g_timedEventLog,
- * game/fn_8005ADF4.c for lbl_80263B28 - both TRUE 100%) plus its own reset
+ * fn_8006DE18 forwarder (game/AppendTimedEventLogEntry.c for g_timedEventLog,
+ * game/AppendTimedEventPhaseLogEntry.c for lbl_80263B28 - both TRUE 100%) plus its own reset
  * call (game/ResetTimedEventPhaseLogs.c for lbl_80263B28). Per-array element counts
  * (6/5/6) are inferred from the confirmed field offsets/total size, not
  * independently confirmed. */

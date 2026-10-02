@@ -18,7 +18,7 @@
 #include "game/RenderSlotAnim.h"
 #include "game/SetAnimChannelNodeFlag.h"
 #include "game/IndexedElementArray.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/MTRandomFloat.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SceneViewHelpers.h"
@@ -77,7 +77,7 @@
 #include "game/DrawModelNodes.h"
 #include "game/SetChannelMtx.h"
 #include "game/DriveRumbleMotor.h"
-#include "game/fn_8013F894.h"
+#include "game/AdvanceRumbleWaveforms.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/TransformPoint.h"
@@ -101,7 +101,7 @@
  * caller exists yet to cross-check. */
 /* Real 4th-GPR-arg call shape - the 2nd arg register genuinely holds a
  * dead/reused value at this call site (g_resolvedCourseHandle's own
- * hazardSoundSlot field, left over from the preceding `fn_80134D70` block
+ * hazardSoundSlot field, left over from the preceding `StartActorEvent` block
  * above), not a
  * freshly-computed real parameter; passed as 0 here (known non-byte-
  * exact residual). See game/UpdateWobbleSpring.c for this same
@@ -244,7 +244,7 @@ extern s32 g_textClearColor;
  * `ComputeXZDistance` delta-vector subtraction, and the final rsqrt
  * refine). Several already-established headers project-wide had a
  * mismatched arity for this function's own real call sites
- * (`ActivateSceneView`/`CalcProjectileSpeed`/`fn_80134D70`/`SetActorReactionKindAndSwitchAnim`/
+ * (`ActivateSceneView`/`CalcProjectileSpeed`/`StartActorEvent`/`SetActorReactionKindAndSwitchAnim`/
  * `SetAnimChannelNodeFlag`) - this file follows the REAL confirmed-shorter/longer
  * signature at each of those, not m2c's own per-call-site guess.
  * `PlaceAimTurnChildActors` (the function physically preceding this one in the same
@@ -353,7 +353,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                 M2C_FIELD(slotRec, u8 *, 0x7E) = 0U;
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                StartActorEvent((s32) scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
             if (((s8) M2C_FIELD(slotRec, u8 *, 0x7D) == -1) && ((s32) M2C_FIELD(slotRec, s32 *, 0x88) != -1)) {
                 fn_80134C74(scene->eventRecords, 0, (void *) (s32) M2C_FIELD(arg0, u8 *, 0xE), (void *) (s32) M2C_FIELD(slotRec, u8 *, 3));
@@ -907,7 +907,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), (1.0f / 30.0f));
-        fn_8013F894(g_padRumbleChannels, (1.0f / 30.0f));
+        AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
     }
 
     DriveRumbleMotor(g_padRumbleChannels, (((g_currentSaveSlot->flags) >> 2) & 1));

@@ -8,7 +8,7 @@
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 #include "game/FloatSplitUtil.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "perlin/noise.h"
 #include "game/TickActorCode1F.h"
 
@@ -86,7 +86,7 @@ void TickActorCode1F(ActorTick *tick, Actor *actor) {
                 f32 dz = actor->pos.z - player->pos.z;
 
                 if (dz * dz + dx * dx < radius * radius && (actor->flags & 0x800000)) {
-                    fn_80134D70((s32) g_scene->eventRecords, actor->eventIndex, actor, -1);
+                    StartActorEvent((s32) g_scene->eventRecords, actor->eventIndex, actor, -1);
                 }
             }
         }

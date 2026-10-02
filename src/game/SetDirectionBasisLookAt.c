@@ -5,7 +5,7 @@
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/PsVec.h"
-#include "game/fn_80141AB8.h"
+#include "game/SetDirectionBasisLookAt.h"
 
 
 /**
@@ -22,7 +22,7 @@
  *
  * NonMatching: register numbering only (in the third fallback's temporaries).
  */
-BOOL fn_80141AB8(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up) {
+BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up) {
     Vec forward;
     Vec side;
     Vec axis;

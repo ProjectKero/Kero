@@ -10,7 +10,7 @@
  * Initializes channel `b` of the 4-entry
  * `a` array (each entry 0x24 bytes, `a`+b*0x24+4 is the entry's own
  * base) to a hardcoded waveform pattern (waveform-index field at +0x0
- * bits 1-7 set to 1, i.e. table slot 0 - see game/fn_8013F894.c's own
+ * bits 1-7 set to 1, i.e. table slot 0 - see game/AdvanceRumbleWaveforms.c's own
  * doc comment for the table), clears the "active" bit, zeroes +0x2,
  * and stores `c`/`d`/`e`/`f` into the rate-up/rate-down/max/min fields
  * (+0x14/+0x18/+0x20/+0x1C), with `f` also duplicated into the current

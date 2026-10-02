@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/LinkedActorList.h"
 #include "game/Scene.h"
-#include "game/fn_80088098.h"
+#include "game/ResetLinkedActorList.h"
 
 /**
  * @note Address: 0x80088098
@@ -14,7 +14,7 @@
  * fn_80087968 binds (firstTex[0] and [1]), `b` and `d` what fn_80087910
  * binds (secondTex[0] and [1]).
  */
-void fn_80088098(Actor *a, Actor *b, Actor *c, Actor *d) {
+void ResetLinkedActorList(Actor *a, Actor *b, Actor *c, Actor *d) {
     ShapeTable *shapes;
 
     g_linkedActorList.count = 0;

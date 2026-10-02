@@ -46,7 +46,7 @@
 #include "game/DetachFlaggedSceneNodes.h"
 #include <dolphin/gx.h>
 #include <dolphin/gx.h>
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/LoadStateScene.h"
 #include "game/AllocOctreeRoot.h"
@@ -767,7 +767,7 @@ void LoadStateScene(Scene *scene, char **path, BOOL mergeStaticNodes, void (*onL
     }
 
     if (g_resolvedCourseHandle.field50 >= 0) {
-        fn_80134D70((s32) scene->eventRecords, g_resolvedCourseHandle.field50, NULL, 0);
+        StartActorEvent((s32) scene->eventRecords, g_resolvedCourseHandle.field50, NULL, 0);
     }
 
     if (onLoaded != NULL) {

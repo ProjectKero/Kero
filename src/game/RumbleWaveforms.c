@@ -57,7 +57,7 @@ void ComputeVibrationWaveformEntry3(VibrationWaveformChannel *arg0, f32 farg0) {
  * @note Match: 100.00% (fuzzy)
  *
  * Vibration-waveform table entry 2 of 4 (lbl_80261AE8[2] - see
- * game/fn_8013F894.c's own doc comment for the table). Decrements the
+ * game/AdvanceRumbleWaveforms.c's own doc comment for the table). Decrements the
  * channel's own level (+0x4) by `dt`; once it drops to/below zero, clears the
  * "active" bit and pins +0x10 to zero. Otherwise ramps +0x10 toward a bound:
  * if the "direction" flag (+0x2) is clear, ramps up by rate +0x14 toward max

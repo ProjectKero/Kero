@@ -8,6 +8,6 @@
 /* SetSceneCameraLookAt for a DirectionBasis: aims `basis` from `eye` at
  * `target` with `up` as the up hint. Returns FALSE (leaving it alone) when
  * they coincide or `up` cannot be made perpendicular. */
-BOOL fn_80141AB8(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up);
+BOOL SetDirectionBasisLookAt(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up);
 
 #endif

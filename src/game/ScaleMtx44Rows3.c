@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
-#include "game/fn_80140120.h"
+#include "game/ScaleMtx44Rows3.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -25,7 +25,7 @@
  * own 3 functions whenever a Actor's own
  * ACTOR_FLAG_SCALED bit is set.
  */
-void fn_80140120(register void *outMtx, register void *scale) {
+void ScaleMtx44Rows3(register void *outMtx, register void *scale) {
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l   f0, 0(scale), 0, 0
@@ -52,7 +52,7 @@ void fn_80140120(register void *outMtx, register void *scale) {
 #endif // clang-format on
 }
 
-#include "game/fn_80140174.h"
+#include "game/ScaleMtx44ByAxisVec.h"
 
 /**
  * @note Address: 0x80140174
@@ -64,13 +64,13 @@ void fn_80140120(register void *outMtx, register void *scale) {
  * col3 *= v[3]) - confirmed via ground-truth disasm (a real Gekko
  * paired-single ps_mul sequence applied identically to all 4 rows, no
  * branches). Was previously unclaimed, address-contiguous right after
- * fn_80140120 above; called by game/BuildNodeWorldToLocalMtx.c (with an
+ * ScaleMtx44Rows3 above; called by game/BuildNodeWorldToLocalMtx.c (with an
  * inverse-scale vector, to undo a Actor's own per-axis scale
  * when building its world-to-local transform) and game/
  * UpdateBottleCapGallery.c. Hand-transcribed as a real asm island,
- * same convention as fn_80140120 above.
+ * same convention as ScaleMtx44Rows3 above.
  */
-void fn_80140174(register void *outMtx, register void *scale) {
+void ScaleMtx44ByAxisVec(register void *outMtx, register void *scale) {
 #ifdef __MWERKS__ // clang-format off
     ASM {
         psq_l   f0, 0(scale), 0, 0

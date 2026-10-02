@@ -8,7 +8,7 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/fn_8004EA90.h"
 #include "game/HitActorCode11.h"
 
@@ -62,7 +62,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, void *moverPos) {
                 extra->swing = -lbl_80263AF0.unk00[MTRandomSmall() & 3];
             }
             if (target->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, target->unk18, target, 1);
+                StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
             }
             extra->state = 1;
             *(u16 *) ((u8 *) extra->partA->extraData + 0x2E) &= ~1;
@@ -71,7 +71,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, void *moverPos) {
             extra->riderStart.y = mover->pos.y;
             extra->riderStart.z = mover->pos.z;
             if (target->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, target->unk18, target, 1);
+                StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
             }
             PlaySfxAtPositionB(0x109, &target->pos, lbl_8029D5CC);
             extra->riderRot[0] = mover->rot[0];

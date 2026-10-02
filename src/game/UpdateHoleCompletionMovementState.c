@@ -42,7 +42,7 @@ extern const f32 lbl_8029CB70;
 #include "game/SetVec3.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/SceneCamera.h"
-/* fn_80134D70.h - real header (confirmed via other real callers
+/* StartActorEvent.h - real header (confirmed via other real callers
  * FinishHitReaction.c/ObjectTriggerCheck.c). Ground-truth disasm at both
  * of this file's own call sites (0x80017178/0x800174d0) confirms retail
  * really does pass the `g_resolvedCourseHandle.hazardSoundSlot` s16 value already being read
@@ -50,7 +50,7 @@ extern const f32 lbl_8029CB70;
  * `(void *) 2` and a 4th `0` - this file's local extern/call sites were
  * missing that 2nd argument entirely (dropping the gate value on the
  * floor instead of forwarding it), a real bug now fixed. */
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 /* Real 6-arg signature (game/InitRumbleChannelPattern.h) - this file's own
  * local extern/call sites were missing the real 2nd argument (the channel
  * index, `(s8) *(slot+0x91)` - already being read for the surrounding
@@ -58,7 +58,7 @@ extern const f32 lbl_8029CB70;
  * via ground-truth disasm at both of this file's own call sites
  * (0x800171e0/0x8001766c: r4 stays live from the `lbz`/`extsb.` gate
  * check straight through to the `bl`), same class of bug as the
- * fn_80134D70 call sites above. Fixed. */
+ * StartActorEvent call sites above. Fixed. */
 #include "game/InitRumbleChannelPattern.h"
 #include "game/FindGroundHeight.h"
 #include "game/fn_80018320.h"
@@ -94,7 +94,7 @@ extern const f32 lbl_8029CB70;
  * advances the corridor cursor exactly like UpdateCorridorFollowVariantMovementState's own corridor-
  * advance block, normalizes the remaining delta into `arg1->0xF8...`,
  * and on cursor completion either finishes the hole (course-clear UI:
- * fn_80134D70/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
+ * StartActorEvent/AddPlayerSlotCounterDelta/PlaySfxAtPositionB/
  * InitRumbleChannelPattern/fn_8004F678) or runs the shared collision-dispatch tail.
  * Then branches on `arg1->0xB8` (a frame/phase counter): below 0x425,
  * blends toward the cached target unless bit 0x10 is set, then runs
@@ -264,7 +264,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
 
             if (!(g_levelData->flags & 0x820)) {
                 if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                    fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                    StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                 }
                 AddPlayerSlotCounterDelta(2, 1);
             }
@@ -352,7 +352,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (hitNode != NULL) {
                     if (!(g_levelData->flags & 0x820)) {
                         if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                            fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
+                            StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 2, 0);
                         }
                         AddPlayerSlotCounterDelta(2, 1);
                     }

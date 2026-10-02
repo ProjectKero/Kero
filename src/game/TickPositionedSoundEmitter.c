@@ -19,7 +19,7 @@ extern const f32 lbl_8029F148; /* 0.0f */
  * @note Match: 100% (TRUE)
  *
  * Tick callback of a positioned sound effect actor (the kind
- * fn_800CC04C makes). Works out the emitter's world position (the actor's
+ * SpawnPositionedSfxEmitterActor makes). Works out the emitter's world position (the actor's
  * position plus those of the linked nodes it hangs off), derives its
  * velocity from the last tick's position, and updates the playing
  * emitter with both while it is still alive. Counts the timer down and

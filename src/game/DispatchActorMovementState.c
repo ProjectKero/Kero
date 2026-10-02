@@ -10,7 +10,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
@@ -115,7 +115,7 @@ extern const f32 lbl_8029CB30;
  * UpdateSwingRotationMovementState.c's own ending. After the switch, if the level has a
  * hazard sound slot (`g_resolvedCourseHandle.hazardSoundSlot`) and the state is one of
  * 0x11/0x13/0x18/0x1E, accumulates farg0 into `obj->0x11C` and fires
- * `fn_80134D70` once it crosses a threshold; if `obj->0x7A>=7`, checks
+ * `StartActorEvent` once it crosses a threshold; if `obj->0x7A>=7`, checks
  * `ComputeXZDistance` against `kFloatEpsilon` for `AddPlayerSlotFloatDelta`;
  * if this actor owns the level's "active" slot, re-derives the same
  * course-state cross-product axes as the entry block and checks
@@ -439,7 +439,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 } else {
                     idx = 1;
                 }
-                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
+                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) idx, (s32) whole);
             }
             *(f32 *) (obj + 0x11c) = accum;
         }

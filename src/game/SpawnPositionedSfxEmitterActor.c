@@ -4,7 +4,7 @@
 #include "game/ActorType13ExtraData.h"
 #include "game/AllocActor.h"
 #include "game/PsVec.h"
-#include "game/fn_800CC04C.h"
+#include "game/SpawnPositionedSfxEmitterActor.h"
 #include "game/fn_800CD290.h"
 
 
@@ -20,7 +20,7 @@
  * position when it has one. Returns the actor, or NULL when none could be
  * allocated.
  */
-Actor *fn_800CC04C(s32 fxid, s32 parent, f32 x, f32 y, f32 z, f32 range) {
+Actor *SpawnPositionedSfxEmitterActor(s32 fxid, s32 parent, f32 x, f32 y, f32 z, f32 range) {
     Actor *temp = AllocActor(0xD, parent, -1);
     Actor *actor;
     Actor *node;

@@ -35,7 +35,7 @@ s32 fn_80062300(void) {
 }
 
 #include "game/fn_80062350.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -59,13 +59,13 @@ typedef struct Fn62350Flags {
  * nothing (it runs once). Otherwise: if its own +0x1F bit 0 is set, advances the shared
  * `g_levelData+0x77B` counter by `(counter+1) * stride - 1` (stride
  * being the substruct's own +0x1C halfword), clamped to at most 3, and
- * a leftover value of 0 is later forwarded to fn_80134D70. If bit 0 is
+ * a leftover value of 0 is later forwarded to StartActorEvent. If bit 0 is
  * NOT set, and the counter is nonzero, rewrites the substruct's own
  * +0x1C stride in place as `stride * (counter+1)`; either way, the
  * (possibly updated) +0x1C halfword becomes the leftover value later
- * forwarded to fn_80134D70. Then: clears bit 0x4 of `a`'s own flags,
+ * forwarded to StartActorEvent. Then: clears bit 0x4 of `a`'s own flags,
  * and if bit 0x800000 is set, dispatches via
- * fn_80134D70(g_scene->eventRecords, a->unk18, a, leftoverValue)
+ * StartActorEvent(g_scene->eventRecords, a->unk18, a, leftoverValue)
  * (same call shape as game/FinishHitReaction.c's own dispatch, but with
  * a computed 4th arg instead of a literal). Sets bit 0x40 on the
  * substruct's own +0x1F byte, plays sound 0x168 at `a`'s own +0x38
@@ -109,7 +109,7 @@ s32 fn_80062350(void *a) {
         actor->flags &= ~4;
 
         if (actor->flags & 0x800000) {
-            fn_80134D70((s32) g_scene->eventRecords, actor->unk18, actor, leftover);
+            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, leftover);
         }
 
         ((Fn62350Flags *) (sub + 0x1f))->upper |= 0x20;

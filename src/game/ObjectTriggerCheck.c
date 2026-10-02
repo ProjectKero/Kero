@@ -2,7 +2,7 @@
 #include "game/GetGlobalStateField.h"
 #include <game/GameState.h>
 #include "game/TestPointInsideConvexFaceRegion.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 
 /* INVESTIGATED, not graduated (2026-09 sweep-depth pass): both trivial
  * `return 0` stubs with zero real bl callers. Located (via a raw .data
@@ -48,7 +48,7 @@ s32 fn_80022850(void) {
  * TestPointInsideConvexFaceRegion(trigger, target). If it overlaps, and
  * either flag bit 0x2000 (of trigger+0x10) is clear or the target's own
  * nested state (target+0x74, byte +0x7A) equals 6, dispatches via
- * fn_80134D70(owner+0x44, trigger's id, trigger, 0) once (guarded by flag bit
+ * StartActorEvent(owner+0x44, trigger's id, trigger, 0) once (guarded by flag bit
  * 0x4000, set right after dispatching so it only fires once per trigger) -
  * otherwise clears flag bit 0x4000 so it can fire again once the object stops
  * overlapping and re-enters.
@@ -68,7 +68,7 @@ s32 CheckObjectTrigger(void *owner, void *trigger) {
                 ((((flags = *(s32 *) ((u8 *) trigger + 0x10)) & 0x2000) == 0) ||
                  (*(u8 *) (*(u8 **) ((u8 *) target + 0x74) + 0x7A) == 6))) {
                 if (!(flags & 0x4000)) {
-                    fn_80134D70(*(s32 *) ((u8 *) owner + 0x44), *(s16 *) ((u8 *) trigger + 0x18), trigger, 0);
+                    StartActorEvent(*(s32 *) ((u8 *) owner + 0x44), *(s16 *) ((u8 *) trigger + 0x18), trigger, 0);
                     *(s32 *) ((u8 *) trigger + 0x10) |= 0x4000;
                 }
             } else {

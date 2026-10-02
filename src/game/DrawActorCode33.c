@@ -8,8 +8,8 @@
 #include "game/Scene.h"
 #include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
-#include "game/fn_80140120.h"
-#include "game/fn_80140244.h"
+#include "game/ScaleMtx44Rows3.h"
+#include "game/TransposeMtx44InPlace.h"
 #include "game/sweep_data/DrawActorCode33.h"
 
 
@@ -36,9 +36,9 @@ void DrawActorCode33(Actor *node, void *item) {
     mtx[3][0] = lbl_8029E290;
     mtx[3][1] = lbl_8029E290;
     mtx[3][2] = lbl_8029E290;
-    fn_80140244(mtx);
+    TransposeMtx44InPlace(mtx);
     if (node->flags & ACTOR_FLAG_SCALED) {
-        fn_80140120(mtx, &node->scale);
+        ScaleMtx44Rows3(mtx, &node->scale);
     }
     mtx[3][0] = node->pos.x;
     mtx[3][1] = node->pos.y;
@@ -59,9 +59,9 @@ void DrawActorCode33(Actor *node, void *item) {
         linkedMtx[3][0] = lbl_8029E290;
         linkedMtx[3][1] = lbl_8029E290;
         linkedMtx[3][2] = lbl_8029E290;
-        fn_80140244(linkedMtx);
+        TransposeMtx44InPlace(linkedMtx);
         if (linked->flags & ACTOR_FLAG_SCALED) {
-            fn_80140120(linkedMtx, &linked->scale);
+            ScaleMtx44Rows3(linkedMtx, &linked->scale);
         }
         linkedMtx[3][0] = linked->pos.x;
         linkedMtx[3][1] = linked->pos.y;

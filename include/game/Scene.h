@@ -284,7 +284,7 @@ typedef struct Scene {
      * `AllocActorEventRecords(4)` call (4 * sizeof(ActorEventRecord)
      * == 4 * 0x42C == 0x10B0 bytes, released via ResetActorEventRecords in
      * game/ResetScene.c). Read via
-     * `fn_80134D70(g_scene->eventRecords, trigger->0x18, ...)` at
+     * `StartActorEvent(g_scene->eventRecords, trigger->0x18, ...)` at
      * ~240 combined call sites (e.g. game/FinishHitReaction.c,
      * game/DispatchChampionBallMarker.c). */
     ActorEventRecordManager *eventRecords;

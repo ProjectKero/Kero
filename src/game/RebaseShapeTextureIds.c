@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_8012C4F0.h"
+#include "game/RebaseShapeTextureIds.h"
 
 /**
  * @note Address: 0x8012C4F0
@@ -10,7 +10,7 @@
  * primitives, rebasing a loaded model's ids onto the texBindingCache
  * entries it registered.
  */
-void fn_8012C4F0(ShapeRecord *shape, u16 firstTexBindingIndex) {
+void RebaseShapeTextureIds(ShapeRecord *shape, u16 firstTexBindingIndex) {
     s32 i = 0;
     ShapePrimitive *prim = &shape->firstPrimitive;
 

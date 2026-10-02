@@ -8,7 +8,7 @@
 #include "game/TransformPoint.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/CalcProjectileRange.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/MTRandomFloat.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/Vec3NormalizeH.h"
@@ -58,7 +58,7 @@ static f32 lbl_80168888[7] = { 0.10000001f, 0.20000002f, 0.3f, 0.6f, 4.0f, 4.066
  * (phases 0/6) computing a 3-component delta vector between 2 actor
  * position fields via a hand-transcribed Gekko paired-single subtract
  * (m2c cannot decode `ps_sub`) feeding `BuildBasisFromDirection`/`NormalizeVec3`/
- * `ComputeDistance3D`/`ComputeXZDistance`. `fn_80134D70` is called
+ * `ComputeDistance3D`/`ComputeXZDistance`. `StartActorEvent` is called
  * whenever the target actor's own +0x44 record has its 0x800000 flag
  * set, forwarding the same phase-transition code as a "kind" parameter.
  *
@@ -214,7 +214,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(actorLink2, u16 *, 0x2E) = (u16) (M2C_FIELD(actorLink2, u16 *, 0x2E) & 0xFFFE);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 1);
             }
             PlaySfxAtPositionB(0x10B, (u8 *) arg1 + 0x38, 100.0f);
             return;
@@ -241,7 +241,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x20) = 3U;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 2);
             }
             return;
         }
@@ -259,7 +259,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             fn_8002F588(M2C_FIELD(temp_r30, void **, 0x3C));
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 3);
             }
             M2C_FIELD(temp_r30, u16 *, 0x20) = 4U;
             return;
@@ -289,7 +289,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             PlaySfxAtPositionB(0x10D, (u8 *) M2C_FIELD(temp_r30, void **, 0x44) + 0x38, 100.0f);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 9);
             }
             return;
         }
@@ -299,7 +299,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (flags40 | 0x100);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 6);
             return;
             }
             return;
@@ -308,7 +308,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x80);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 7);
             return;
             }
             return;
@@ -317,7 +317,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) | 0x40);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 8);
             return;
             }
         }
@@ -375,7 +375,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(temp_r30, void **, 0x1C) = NULL;
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 4);
             }
             M2C_FIELD(temp_r30, u16 *, 0x40) = (u16) (M2C_FIELD(temp_r30, u16 *, 0x40) & 0xFFFE);
         }
@@ -386,7 +386,7 @@ void DispatchChampionBallMarker(ActorTick *arg0, Actor *arg1) {
             fn_80032C58(M2C_FIELD(temp_r30, void **, 0x50), 1);
             dst2 = M2C_FIELD(temp_r30, void **, 0x44);
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
+                StartActorEvent((s32) g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
             }
             M2C_FIELD(temp_r30, u16 *, 0x20) = 7U;
         }

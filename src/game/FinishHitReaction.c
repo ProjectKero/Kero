@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/PoolNodeList.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/Scene.h"
 #include "game/Actor.h"
 
@@ -13,7 +13,7 @@
  * If the actor's extra-data +0x40 pool-node handle is set, releases it
  * back to the scene's actor pool and clears it. Always ORs bit 0x40 into
  * the actor's flags, and if bit 0x800000 is also set, dispatches event
- * 2 for the actor through fn_80134D70. Finishes by resetting the
+ * 2 for the actor through StartActorEvent. Finishes by resetting the
  * extra-data +0x28 float to zero and the +0x26 byte to 2.
  */
 void FinishHitReaction(Actor *ctx) {
@@ -26,7 +26,7 @@ void FinishHitReaction(Actor *ctx) {
     }
     ctx->flags |= 0x40;
     if (ctx->flags & 0x800000) {
-        fn_80134D70((s32) g_scene->eventRecords, ctx->unk18, ctx, 2);
+        StartActorEvent((s32) g_scene->eventRecords, ctx->unk18, ctx, 2);
     }
     *(f32 *) ((u8 *) sub + 0x28) = kHitReactionField0x28Zero;
     *(s8 *) ((u8 *) sub + 0x26) = 2;

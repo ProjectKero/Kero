@@ -200,7 +200,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include <game/AllocActor.h>
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/CollisionTree.h"
-#include "game/fn_80141AB8.h"
+#include "game/SetDirectionBasisLookAt.h"
 #include "game/RenderSlotAnim.h"
 #include "game/MergeAabbTreeRecursive.h"
 #include "game/OpForwardActorField0x16.h"
@@ -4594,7 +4594,7 @@ void OpSwapActorField0x17(ActorEventRecord *dest, void *stackRaw) {
  * Entry 192 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
  * `base = stack[-4]`. Forwards `{stack[-3],stack[-2],stack[-1]}` as a
- * Vec3 to `fn_80141AB8(base+0x44, base+0x38, vec3,
+ * Vec3 to `SetDirectionBasisLookAt(base+0x44, base+0x38, vec3,
  * &g_unitAxes[1])` - the same fixed axis table used elsewhere in
  * this cluster, here at a constant index rather than one selected by
  * an argSlot.
@@ -4607,7 +4607,7 @@ void OpApplyVec3AndFixedAxisToBaseFields1(ActorEventRecord *record, void *stack)
     vec3[0] = *(f32 *) &argStack[-3];
     vec3[1] = *(f32 *) &argStack[-2];
     vec3[2] = *(f32 *) &argStack[-1];
-    fn_80141AB8((DirectionBasis *) (base + 0x44), (Vec *) (base + 0x38), (Vec *) vec3, &g_unitAxes[1]);
+    SetDirectionBasisLookAt((DirectionBasis *) (base + 0x44), (Vec *) (base + 0x38), (Vec *) vec3, &g_unitAxes[1]);
 }
 
 /**

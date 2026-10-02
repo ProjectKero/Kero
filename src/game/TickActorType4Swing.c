@@ -16,7 +16,7 @@
 #include "game/TickActorType4Swing.h"
 #include "game/fn_80053D78.h"
 #include "game/TickActorType4SwingOut.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 
 extern const f32 lbl_8029D9E8; /* -pi/4 */
 extern const f32 lbl_8029D9EC;
@@ -63,7 +63,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
         extra->timer = extra->timer + tick->dt;
         if (extra->timer >= extra->settleDuration) {
             if (actor->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, actor->unk18, actor, 2);
+                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 2);
             }
             extra->riderStartRot[0].x = actor->rot[0].x;
             extra->riderStartRot[0].y = actor->rot[0].y;
@@ -105,7 +105,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             u8 *riderRecord;
 
             if (actor->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, actor->unk18, actor, 3);
+                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 3);
             }
             riderRecord = *(u8 **) ((u8 *) extra->rider->extraData + 0x110);
             *(f32 *) (riderRecord + 0x24) = rider->rot[2].x;
@@ -144,7 +144,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             extra->timer = lbl_8029D9D0;
             extra->state = 0;
             if (actor->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, actor->unk18, actor, 4);
+                StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 4);
                 return;
             }
         } else {

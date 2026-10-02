@@ -78,7 +78,7 @@
 #include "game/FadeState.h"
 #include "game/ConfigurePadRepeatState.h"
 #include "game/SteerActorWithStick.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/CharacterSelectState.h"
 #include "game/RenderSlotExtraData.h"
@@ -882,7 +882,7 @@ s32 UpdateCourseSelectIdle(WorldHubState *state, PadSlot *pad, f32 dt) {
         Actor *pointed = FindPointedModel((Actor *) state->player.actor);
 
         if (pointed != NULL && (pointed->flags & ACTOR_FLAG_HAS_EVENT)) {
-            fn_80134D70((s32) g_scene->eventRecords, pointed->eventIndex, NULL, 0);
+            StartActorEvent((s32) g_scene->eventRecords, pointed->eventIndex, NULL, 0);
         }
         if (state->player.phase != 0) {
             SetHubCharacterPose(state->player.actor, 0);
@@ -930,7 +930,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         default: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, result);
+                StartActorEvent((s32) g_scene->eventRecords, hazardSoundSlot, NULL, result);
             }
             return 0;
         }
@@ -958,7 +958,7 @@ s32 UpdateCourseSelectHintMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
  * hint table).
  *
  * On completion: line 0 -> substep 0 (idle/browse), first notifying
- * `fn_80134D70(g_scene->0x44, hazardSoundSlot, NULL, 3)` IF
+ * `StartActorEvent(g_scene->0x44, hazardSoundSlot, NULL, 3)` IF
  * `g_resolvedCourseHandle`'s own `hazardSoundSlot` field
  * (include/game/ResolvedCourseHandle.h) is nonzero (here `d`=3 is a REAL
  * confirmed literal argument, unlike the sibling substep's own
@@ -994,7 +994,7 @@ s32 UpdateCourseSelectHintSubmenu(WorldHubState *state, PadSlot *pad, f32 dt) {
         case 0: {
             s16 hazardSoundSlot = g_resolvedCourseHandle.hazardSoundSlot;
             if (hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, hazardSoundSlot, NULL, 3);
+                StartActorEvent((s32) g_scene->eventRecords, hazardSoundSlot, NULL, 3);
             }
             return 0;
         }

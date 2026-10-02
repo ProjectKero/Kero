@@ -32,7 +32,7 @@
 #include "game/StartCameraBlendBetweenEyes.h"
 #include "game/TryPickUpItem.h"
 #include "game/InitActorCode37Link.h"
-#include "game/fn_80088098.h"
+#include "game/ResetLinkedActorList.h"
 #include "game/fn_8008A7D0.h"
 #include "game/AccumulateCosineEasedRate.h"
 #include "game/StartTimedSequence.h"
@@ -171,7 +171,7 @@ typedef struct {
 #include "game/fn_80060E20.h"
 #include "game/fn_80060E58.h"
 #include "game/fn_80060E90.h"
-#include "game/fn_80060EC8.h"
+#include "game/AppendTimedEventLogEntry.h"
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
 #include "game/OrbitRing.h"
@@ -207,7 +207,7 @@ typedef struct {
 #include "game/fn_8005AD1C.h"
 #include "game/fn_8005AD54.h"
 #include "game/fn_8005AD8C.h"
-#include "game/fn_8005ADF4.h"
+#include "game/AppendTimedEventPhaseLogEntry.h"
 #include "game/InitActorCode21.h"
 #include "game/SetActorExtraDataByteField0x25.h"
 #include "game/SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
@@ -1668,14 +1668,14 @@ void OpInitActorCode37Link(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards stack[-4], stack[-3], stack[-2], stack[-1] to fn_80088098
+ * Forwards stack[-4], stack[-3], stack[-2], stack[-1] to ResetLinkedActorList
  * (target not independently landed - signature a working guess from
  * this call site).
  */
 void OpForwardFourValues3(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80088098((Actor *) argStack[-4], (Actor *) argStack[-3], (Actor *) argStack[-2], (Actor *) argStack[-1]);
+    ResetLinkedActorList((Actor *) argStack[-4], (Actor *) argStack[-3], (Actor *) argStack[-2], (Actor *) argStack[-1]);
 }
 
 /* real body not yet ported */
@@ -2609,7 +2609,7 @@ void OpInitOrbitRing(ActorEventRecord *record, void *stack) {
  */
 void OpForwardFloatTwoValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80060EC8(*(f32 *) &stack[-3], stack[-2], stack[-1]);
+    AppendTimedEventLogEntry(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -2857,12 +2857,12 @@ void OpForwardTableLookupThreeVectors(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x2C
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_8005ADF4 (same shape as
+ * Forwards to AppendTimedEventPhaseLogEntry (same shape as
  * game/ActorEventHandlerCluster_8002DC24.c).
  */
 void OpForwardFloatTwoValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8005ADF4(*(f32 *) &stack[-3], stack[-2], stack[-1]);
+    AppendTimedEventPhaseLogEntry(*(f32 *) &stack[-3], stack[-2], stack[-1]);
 }
 
 /**

@@ -8,6 +8,6 @@
  * single Mtx44 argument, right after GetChannelMtx(1, mtx) - see
  * game/fn_800ABD74.c's own sibling call sequence and game/fn_80088198.c's
  * own top comment. */
-void fn_80140244(Mtx44 mtx);
+void TransposeMtx44InPlace(Mtx44 mtx);
 
 #endif

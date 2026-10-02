@@ -13,7 +13,7 @@
 #include "game/DrawEngineFlush.h"
 #include "game/DrawDebugHighlightRect.h"
 #include "game/SetChannelMtx.h"
-#include "game/fn_80140244.h"
+#include "game/TransposeMtx44InPlace.h"
 #include "game/TransformPoints.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/AlignedMtx44.h"
@@ -36,7 +36,7 @@ extern const f32 lbl_8029C904;
  *
  * Builds a camera-relative transform: `GetChannelMtx(2, camMtx)` /
  * `GetChannelMtx(1, viewMtx)` write 2 camera matrices, a fresh identity
- * channel matrix is bound via `SetChannelMtx`, `fn_80140244` post-
+ * channel matrix is bound via `SetChannelMtx`, `TransposeMtx44InPlace` post-
  * processes `camMtx`, then both `camMtx` and `viewMtx` are affine-
  * inverted (`InverseAffineMtx44`) - `invCam`'s own 3rd column (row-wise +0x8/
  * +0x18/+0x28/+0x38) is negated first (a Z-axis flip). `ConcatMtx44`
@@ -71,7 +71,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     GetChannelMtx(1, viewMtx.m);
     Mtx44Identity(channelMtx.m);
     SetChannelMtx(0, channelMtx.m);
-    fn_80140244(camMtx.m);
+    TransposeMtx44InPlace(camMtx.m);
     InverseAffineMtx44(invCam.m, camMtx.m);
 
     invCam.m[0][2] = -invCam.m[0][2];

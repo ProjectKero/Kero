@@ -7,7 +7,7 @@
 #include "game/Message.h"
 #include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
-#include "game/fn_80140244.h"
+#include "game/TransposeMtx44InPlace.h"
 #include "game/sweep_data/DrawSpriteNode.h"
 
 /* A sprite's texture rectangle: the left and right texture coordinates and the two rows. */
@@ -62,7 +62,7 @@ void DrawSpriteNode(Actor *node, void *item) {
     mtx.m[3][0] = kHitReactionField0x28Zero;
     mtx.m[3][1] = kHitReactionField0x28Zero;
     mtx.m[3][2] = kHitReactionField0x28Zero;
-    fn_80140244(mtx.m);
+    TransposeMtx44InPlace(mtx.m);
     mtx.m[3][0] = node->pos.x;
     mtx.m[3][1] = node->pos.y;
     mtx.m[3][2] = node->pos.z;

@@ -58,7 +58,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/ScaleRecord.h"
 #include "game/IsScaleRecordFinished.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/fn_800BCBF8.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
@@ -129,7 +129,7 @@
 #include "game/SinPoly.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DriveRumbleMotor.h"
-#include "game/fn_8013F894.h"
+#include "game/AdvanceRumbleWaveforms.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/ConditionalHeapFree2.h"
 #include "game/ReleaseObjectPoolNodes.h"
@@ -927,7 +927,7 @@ extern u16 lbl_801647A4[]; /* real array shape unconfirmed - halfword-indexed by
  * `psq_l`/`ps_sub`) into the CURRENT active player's own `+0x80` field,
  * then runs a small state machine gated by bits of `ctx->4`:
  *  - bit 0x20 ("trail sound armed"): plays a one-shot UI sound
- *    (`0x13C`) and a hit-reaction cue (`fn_80134D70`) once, then bails
+ *    (`0x13C`) and a hit-reaction cue (`StartActorEvent`) once, then bails
  *    out to case 4 (`return 4`, ending this dispatch slot) once either a
  *    timer or `IsScaleRecordFinished(ctx->85F4)` reports done.
  *  - bit 0x200 clears itself once the target's own animation state
@@ -1093,7 +1093,7 @@ s32 DispatchAttractModeAimReaction(void *arg0, PadSlot *pad, f32 dt) {
             M2C_FIELD(arg0, f32 *, 0x8608) = (f32) kRoundDataField0x3CZero;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
+                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8) M2C_FIELD(M2C_FIELD(anim, void **, 0x74), u8 *, 0x7A) != 6) &&
@@ -1823,7 +1823,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
+                StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, M2C_FIELD(arg0, u8 *, 0xF));
             }
         }
 
@@ -2319,7 +2319,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, (1.0f / 30.0f));
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), (1.0f / 30.0f));
         CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
-        fn_8013F894(g_padRumbleChannels, (1.0f / 30.0f));
+        AdvanceRumbleWaveforms(g_padRumbleChannels, (1.0f / 30.0f));
 
         lbl_8029C158 = lbl_8029C158 + accumStep;
 
@@ -2736,7 +2736,7 @@ void InitLevelStateAttractMode(void) {
      * allocation: ground-truth disasm shows it read ONCE (into r28) right at
      * function entry and reused across ResetScene/LoadStateScene/
      * InitObjectPoolNodes/fn_800ABFE0/the 2 ->0xC field reads below,
-     * while the 2 ->0x44 field reads (fn_80134D70's arg) and the
+     * while the 2 ->0x44 field reads (StartActorEvent's arg) and the
      * FindNearestNodeAndStoreResult call's own 1st arg re-read the raw global fresh - kept as
      * literal g_scene reads at those 3 sites, same shape as the
      * confirmed sibling fix in game/LevelStateStrokePlay.c. */
@@ -2931,7 +2931,7 @@ void InitLevelStateAttractMode(void) {
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart.c = kFadeColorBlackOpaqueAttractMode;

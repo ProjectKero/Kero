@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 
 extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
@@ -66,7 +66,7 @@ s32 HitActorCode35(Actor *target, Actor *mover, void *moverPos) {
  * (same "arg0/a" idiom as game/TickActorCode0A.c's own doc comment).
  *
  * State 1: if `self->flags` bit `0x800000` is set, forwards event 0 via
- * `fn_80134D70`; either way, toggles the shared alternating byte at
+ * `StartActorEvent`; either way, toggles the shared alternating byte at
  * `lbl_802641C0[0]` (increment then mask to bit 0, not a plain XOR -
  * kept literal); if the SAME flags bit is (re-read, not cached) still
  * set, forwards event 1 or 2 depending on the toggle's new value;
@@ -106,7 +106,7 @@ void TickActorCode35(void *a, Actor *self) {
         u8 toggle;
 
         if (self->flags & 0x800000) {
-            fn_80134D70((s32) g_scene->eventRecords, self->unk18, self, 0);
+            StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 0);
         }
 
         lbl_802641C0[0] = (u8) (lbl_802641C0[0] + 1);
@@ -115,9 +115,9 @@ void TickActorCode35(void *a, Actor *self) {
 
         if (self->flags & 0x800000) {
             if (toggle != 0) {
-                fn_80134D70((s32) g_scene->eventRecords, self->unk18, self, 1);
+                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 1);
             } else {
-                fn_80134D70((s32) g_scene->eventRecords, self->unk18, self, 2);
+                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 2);
             }
         }
 
@@ -133,7 +133,7 @@ void TickActorCode35(void *a, Actor *self) {
             u32 flags;
 
             if (self->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, self->unk18, self, 3);
+                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 3);
             }
             flags = self->flags;
             self->flags = flags | 4;

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
-#include "game/fn_8013F894.h"
+#include "game/AdvanceRumbleWaveforms.h"
 
 /* 4-entry "vibration waveform" callback table, hard-confirmed against
  * orig/GKREB2's real DOL bytes at 0x80261AE8 (still living in an
@@ -33,7 +33,7 @@ extern void (*lbl_80261AE8[4])(void *, f32);
  * retail's real `clrlslwi` (clear-then-shift) instead of a plain `slwi` when
  * the local is declared byte-width.
  */
-void fn_8013F894(void *a, f32 dt) {
+void AdvanceRumbleWaveforms(void *a, f32 dt) {
     void *elem;
     s32 i;
     u8 idx;

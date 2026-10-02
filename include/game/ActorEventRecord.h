@@ -35,20 +35,20 @@
  * described below is REAL (confirmed via full disasm of both functions
  * that actually implement it) but lives in two separate, still-
  * undecompiled sibling functions immediately preceding the dispatcher in
- * the same address range: `fn_80134D70(owner, eventIndex, arg3, arg4)`
+ * the same address range: `StartActorEvent(owner, eventIndex, arg3, arg4)`
  * (looks up the starting codeIndex via `owner+0xC[eventIndex]`, a real
  * per-course/state "event index -> starting offset" table - see below)
  * and `fn_80134C74(owner, startingCodeIndex, arg3, arg4)` (takes the
  * starting codeIndex directly, no table lookup; also accepts the
  * literal opcode value 0x1F/31, not just 0x2a, as an alternate valid
- * "fresh stream" magic - real difference from fn_80134D70, not yet
+ * "fresh stream" magic - real difference from StartActorEvent, not yet
  * understood). Both scan owner's record array for a free slot
  * (`codes == NULL`), and only THAT scan is what the "lazy bind... first
  * time it's touched" language below actually refers to - not anything
  * inside the per-frame dispatcher. `owner` here is confirmed (via ~240
  * combined real call sites across nearly the whole actor-behavior
  * codebase, including game/ObjectTriggerCheck.c's
- * `fn_80134D70(*(owner+0x44), trigger->0x18, trigger, 0)` and
+ * `StartActorEvent(*(owner+0x44), trigger->0x18, trigger, 0)` and
  * game/FinishHitReaction.c's near-identical call) to be
  * `*(g_scene+0x44)` - i.e. every actor/trigger in the game shares
  * this SAME 4-slot record pool, and a placed actor/trigger's own
@@ -65,7 +65,7 @@
  * strings (see game/OpStringEquals.c)`. LoadActorEventScripts stores
  * `owner->4 = &codes[0]` (the ENTIRE course/state's actor scripts share
  * ONE codes stream) and `owner->0xC = &offsetTable[0]` (so
- * `fn_80134D70`'s `eventIndex` is just an index into this same table).
+ * `StartActorEvent`'s `eventIndex` is just an index into this same table).
  * Confirmed structurally valid (plausible small `entryCount`, ascending
  * in-range `offsetTable` entries, offset+size landing exactly on EOF)
  * against every one of the 63 real retail `.db` DVD assets.
@@ -76,7 +76,7 @@
  * `codes[]` is a compact stream of signed 16-bit "event codes";
  * `codeIndex` is the read cursor into it. A record is lazily bound to
  * its owner's shared code stream the first time it's touched (by
- * `fn_80134C74`/`fn_80134D70` above, scanning for a `codes == NULL`
+ * `fn_80134C74`/`StartActorEvent` above, scanning for a `codes == NULL`
  * free slot) - and the VERY FIRST code read for a freshly-bound record
  * MUST be the literal value 0x2a (42) (or, for fn_80134C74 only, 0x1F/31)
  * a magic stream-validity marker, not a real opcode: anything else
@@ -125,13 +125,13 @@
  * table index N there is real opcode value 0x100+N. */
 #define ACTOR_EVENT_STREAM_MAGIC 0x2a /* required first code[] entry for a freshly-bound record - see
                                         * above (fn_80134C74 also separately accepts 0x1F/31, unlike
-                                        * fn_80134D70 - not yet given its own named constant) */
+                                        * StartActorEvent - not yet given its own named constant) */
 
 typedef struct ActorEventRecord {
     s16 *codes;         /* +0x00: pending event/init-value code list */
     s32 codeIndex;      /* +0x04: cursor into codes[] */
     s32 argSlotIndex;   /* +0x08: push-stack cursor into argSlots[] - see top comment. Zeroed by
-                          * fn_80134C74/fn_80134D70's own bind step alongside +0xC/+0x10/+0x14/+0x16
+                          * fn_80134C74/StartActorEvent's own bind step alongside +0xC/+0x10/+0x14/+0x16
                           * (NOT by UpdateActorEventRecords itself - see this header's top comment). */
     s32 field0xC;       /* +0x0C: NOT padding - confirmed zeroed by the same bind step that
                           * resets argSlotIndex/result/flags1/flags2; real purpose still unconfirmed. */
@@ -141,7 +141,7 @@ typedef struct ActorEventRecord {
     s32 field0x18;      /* +0x18: dispatcher decrements this as a counter in one path; other
                           * handlers overwrite it directly with an arbitrary argSlots value */
     void *field0x1C;     /* +0x1C: NOT padding - confirmed set to owner+0x14 by fn_80134C74/
-                           * fn_80134D70's own "0x2a"/"0x1f" bind step (see top comment); real
+                           * StartActorEvent's own "0x2a"/"0x1f" bind step (see top comment); real
                            * purpose unconfirmed. */
     void *bitFieldArray; /* +0x20: base of a byte array handlers clear/read individual bits of
                            * (idx>>3 selects the byte via indexed lbzx/stbx, idx&7 selects the bit) */

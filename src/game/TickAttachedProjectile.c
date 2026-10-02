@@ -7,7 +7,7 @@
 #include "game/GameState.h"
 #include "game/CosPoly.h"
 #include "game/GetShapeVertexHeight.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/JitteredWaves.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_800851E0.h"
@@ -88,7 +88,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
             *(f32 *) (sub + 0x30) = *(f32 *) (sub + 0x34);
             *(u16 *) (sub + 0x56) = 3;
             if (b->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 3);
+                StartActorEvent((s32) g_scene->eventRecords, *(s16 *) ((u8 *) b + 0x18), b, 3);
             }
         }
         break;

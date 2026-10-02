@@ -6,7 +6,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/HitActorCode37.h"
 
 extern const f32 lbl_8029E618; /* the height band around the target */
@@ -53,7 +53,7 @@ BOOL HitActorCode37(Actor *target, Actor *mover, void *moverPos) {
             moverY = mover->pos.y;
             if (anchorY - lbl_8029E618 < moverY && moverY < lbl_8029E618 + anchorY && carrierExtra->holding == 0) {
                 if (target->flags & 0x800000) {
-                    fn_80134D70((s32) g_scene->eventRecords, target->unk18, target, 1);
+                    StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
                 }
                 FireActorMovementEvent(mover, 8);
                 carrierExtra->carried = mover;

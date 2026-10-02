@@ -25,7 +25,7 @@
 #include "game/UpdateActiveWidgetRecords.h"
 #include "game/PadTriggerPopup.h"
 #include "game/CallPerEligiblePlayerSlot.h"
-#include "game/fn_8013F894.h"
+#include "game/AdvanceRumbleWaveforms.h"
 #include "game/DriveRumbleMotor.h"
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawChampionSceneFrame.h"
@@ -69,7 +69,7 @@
 #include "game/AllocActor.h"
 #include "game/LoadStateScene.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/SetTaskManagerSlot.h"
@@ -171,7 +171,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  *    per-frame tick instead runs through
  *    `UpdateActorEventRecords(g_scene->eventRecords)` (gated on
  *    `g_scene->eventRecords != NULL`, the SAME per-scene
- *    sub-struct `fn_80134D70`/`WriteS16RecordFields` reference elsewhere in this
+ *    sub-struct `StartActorEvent`/`WriteS16RecordFields` reference elsewhere in this
  *    mode) - a real, confirmed alternate actor-tick path not present in
  *    Attract Mode's or Champion's own update at all. `lbl_8029C148` gates
  *    which direction `lbl_8029C144` ramps (toward `lbl_8029E8B4`=1.0 via
@@ -315,7 +315,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
         AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029E9D4);
         AccumulateOptionalFloat((f32 *) *(ScaleRecord **) (ctx + 0x85F4), lbl_8029E9D4);
         CallPerEligiblePlayerSlot(ctx, (s32) g_scene);
-        fn_8013F894(g_padRumbleChannels, lbl_8029E9D4);
+        AdvanceRumbleWaveforms(g_padRumbleChannels, lbl_8029E9D4);
 
         if (lbl_8029C148 != 0) {
             f32 t = lbl_8029C144 + lbl_8029E8BC;
@@ -656,7 +656,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  *    via a whole-.text `bl WriteS16RecordFields` search). `WriteS16RecordFields` itself
  *    (0x80134AC8, size 0x20) writes 4 s16 values into a stride-8 record at
  *    `base + index*8 + 0x4EC` - `g_scene->0x44` is the SAME
- *    per-scene sub-struct `fn_80134D70`/`fn_80134C74`'s own dispatch
+ *    per-scene sub-struct `StartActorEvent`/`fn_80134C74`'s own dispatch
  *    shape already reads elsewhere (see game/FinishHitReaction.c/
  *    game/UpdateWobbleSpring.c), allocated via
  *    game/AllocActorEventRecords.c's own 0x530-byte header + N*0x42C
@@ -695,8 +695,8 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  *    missing call, now fixed there too, see that file's own top comment) -
  *    both states genuinely call it.
  *
- * Also confirmed IDENTICAL to Attract Mode's init: the `fn_80134D70`
- * dispatch call shape (`fn_80134D70(g_scene->0x44,
+ * Also confirmed IDENTICAL to Attract Mode's init: the `StartActorEvent`
+ * dispatch call shape (`StartActorEvent(g_scene->0x44,
  * g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx->0xF)`, gated on that same u16 being
  * non-zero - m2c mis-renders this call by dropping the 2nd argument, the
  * SAME known "wrong call argument" class this project has hit before;
@@ -755,7 +755,7 @@ extern const f32 lbl_8029E8A0; /* initial gauge value, StrokePlay's own copy of 
  * callee-saved register (r28) for the WHOLE function (reused at
  * ResetScene/LoadStateScene/InitObjectPoolNodes/fn_800ABFE0/
  * the 2 `->0xC` field reads), while re-reading the raw global fresh only at
- * the 2 `->0x44` field reads (WriteS16RecordFields/fn_80134D70's args) - reproduced
+ * the 2 `->0x44` field reads (WriteS16RecordFields/StartActorEvent's args) - reproduced
  * here via a local `scene` variable read at the same early point in
  * the function (before `Z_Malloc`), used at the same call sites,
  * leaving the 2 `->0x44` reads as raw `g_scene` reads. This closed
@@ -952,7 +952,7 @@ void InitLevelStateStrokePlay(void) {
     *(ScaleRecord **) (ctx + 0x85F4) = AllocScaleRecord();
 
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
+        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, NULL, ctx[0xF]);
     }
 
     colorStart.c = kFadeColorBlackOpaqueStrokePlay;

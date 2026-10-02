@@ -48,7 +48,7 @@
 #include "game/fn_80011DD0.h"
 #include "game/fn_8001211C.h"
 #include "game/MTRandomFloat.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/GetStickWorldDirection.h"
 #include "game/fn_8004F6A4.h"
 #include "game/ResolvedCourseHandle.h"
@@ -917,7 +917,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (launched) {
                     FireActorMovementEvent(arg0, 0xB);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
                         u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);
@@ -1235,7 +1235,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 if (launched) {
                                     FireActorMovementEvent(arg0, 0xB);
                                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                                        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                                        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                                     }
                                     {
                                         u8 *slot = (u8 *) g_levelData + (*(u8 *) ((u8 *) g_levelData + 0xE) * 0xA0);

@@ -2,8 +2,8 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/PSMathAsm.h"
-#include "game/fn_80140174.h"
-#include "game/fn_80140120.h"
+#include "game/ScaleMtx44ByAxisVec.h"
+#include "game/ScaleMtx44Rows3.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
 
 #if defined(__MWERKS__)
@@ -16,7 +16,7 @@
 /* still-undecompiled orientation helper - ground-truth disasm confirms a
  * real 2-arg call (r3=outMtx untouched throughout this function, r4=&invScale),
  * NOT the 1-arg K&R-truncated signature m2c infers from this call site alone.
- * Sibling of fn_80140120 (game/BuildNodeLocalToWorldMtx.c), which applies
+ * Sibling of ScaleMtx44Rows3 (game/BuildNodeLocalToWorldMtx.c), which applies
  * `scale` directly instead of its reciprocal. */
 
 /**
@@ -42,7 +42,7 @@
  *     transcribed directly from disasm.
  *
  * When `ACTOR_FLAG_SCALED` is also set, tail-calls the still-
- * undecompiled fn_80140174(outMtx, invScale) with a 3-float per-axis
+ * undecompiled ScaleMtx44ByAxisVec(outMtx, invScale) with a 3-float per-axis
  * RECIPROCAL scale vector (1/scale.x, 1/scale.y, 1/scale.z) - consistent
  * with this being the INVERSE-transform direction (the forward transform,
  * game/BuildNodeLocalToWorldMtx.c, applies `scale` directly instead).
@@ -121,7 +121,7 @@ void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
         invScale[0] = kMtxHomogeneousOne / n->scale.x;
         invScale[1] = kMtxHomogeneousOne / n->scale.y;
         invScale[2] = kMtxHomogeneousOne / n->scale.z;
-        fn_80140174(outMtx, invScale);
+        ScaleMtx44ByAxisVec(outMtx, invScale);
     }
 }
 
@@ -145,7 +145,7 @@ void BuildNodeMirroredLocalToWorldMtx(void *outMtx, Actor *node) {
  *
  * Builds the forward (local-to-world) Mtx44 of a Actor: the
  * orientation basis rows copied straight across, the translation row the
- * node's `pos`, then scaled by fn_80140120 when ACTOR_FLAG_SCALED
+ * node's `pos`, then scaled by ScaleMtx44Rows3 when ACTOR_FLAG_SCALED
  * is set (the inverse direction divides by it instead - see
  * BuildNodeWorldToLocalMtx).
  */

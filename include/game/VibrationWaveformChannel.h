@@ -5,7 +5,7 @@
 #include "game/VibrationWaveformFlags.h"
 
 /* One vibration-waveform channel record - the object the lbl_80261AE8 callback
- * table entries are invoked with as `channel + 4` (see fn_8013F894.c). Shared by
+ * table entries are invoked with as `channel + 4` (see AdvanceRumbleWaveforms.c). Shared by
  * the four table callbacks: ComputeVibrationWaveformEntry1, RumbleWaveformDecay,
  * ComputeVibrationWaveformEntry3, RumbleWaveformRamp. Offsets/types from each callback's
  * retail disasm. */

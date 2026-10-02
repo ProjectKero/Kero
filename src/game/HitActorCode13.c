@@ -6,7 +6,7 @@
 #include "game/GameState.h"
 #include "game/Scene.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/FindNearestShapePoint.h"
 
@@ -40,7 +40,7 @@ extern const f32 lbl_8029D99C; /* 3.0f */
  * Then compares the squared XZ distance between `target` and `mover`'s
  * positions against the squared radius 2/3 of the record's own `+0x28`
  * field: if the distance is inside it, ORs bit 1 into the record's own
- * `+0x2c` flags, optionally forwards event `1` via `fn_80134D70` (gated on
+ * `+0x2c` flags, optionally forwards event `1` via `StartActorEvent` (gated on
  * `target->0x10` bit 0x800000) and plays SFX `0x105`; otherwise ORs bit 2,
  * forwards event `2` and plays SFX `0x106` - both via
  * `PlaySfxAtPositionB(id, &target->pos, 20.0f)`. Finally resets `target`'s
@@ -95,13 +95,13 @@ s32 HitActorCode13(Actor *target, Actor *mover, void *moverPos) {
             if (distSq < radiusSq) {
                 *(u16 *) (targetExtra + 0x2c) |= 1;
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-                    fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
+                    StartActorEvent(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 1);
                 }
                 PlaySfxAtPositionB(0x105, &target->pos.x, lbl_8029D9A0);
             } else {
                 *(u16 *) (targetExtra + 0x2c) |= 2;
                 if (*(u32 *) ((u8 *) target + 0x10) & 0x800000) {
-                    fn_80134D70(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
+                    StartActorEvent(*(s32 *) ((u8 *) g_scene + 0x44), *(s16 *) ((u8 *) target + 0x18), (void *) target, 2);
                 }
                 PlaySfxAtPositionB(0x106, &target->pos.x, lbl_8029D9A0);
             }

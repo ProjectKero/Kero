@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/fn_80088198.h"
-#include "game/fn_80140244.h"
+#include "game/TransposeMtx44InPlace.h"
 #include "game/SetChannelMtx.h"
 #include "game/game.h"
 #include "game/SetSlotOption.h"
@@ -38,8 +38,8 @@ extern struct fn_80088300_TableEntry lbl_8016D9A8[];
  * active/visible player whose actor object has its own +0x10 bit 0x40
  * set.
  *
- * Builds a channel matrix (`GetChannelMtx(1, mtx)`/`fn_80140244(mtx)`):
- * row 3 (mtx[3][0..2]) is set to `0.0f` before `fn_80140244`,
+ * Builds a channel matrix (`GetChannelMtx(1, mtx)`/`TransposeMtx44InPlace(mtx)`):
+ * row 3 (mtx[3][0..2]) is set to `0.0f` before `TransposeMtx44InPlace`,
  * then OVERWRITTEN with `actorObj`'s own +0x38/+0x3C/+0x40 float triple
  * (a Vec3, almost certainly that player's position) afterward - i.e.
  * the matrix's translation row ends up holding the target player's
@@ -62,7 +62,7 @@ void fn_80088198(void *ctx, void *actorObj, s32 playerIndex) {
     mtx.m[3][0] = 0.0f;
     mtx.m[3][1] = 0.0f;
     mtx.m[3][2] = 0.0f;
-    fn_80140244(mtx.m);
+    TransposeMtx44InPlace(mtx.m);
     mtx.m[3][0] = *(f32 *) (a + 0x38);
     mtx.m[3][1] = *(f32 *) (a + 0x3C);
     mtx.m[3][2] = *(f32 *) (a + 0x40);

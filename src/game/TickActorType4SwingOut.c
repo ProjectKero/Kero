@@ -13,7 +13,7 @@
 #include "game/RotateVectors.h"
 #include "game/Scene.h"
 #include "game/TransformPoint.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/TickActorType4SwingOut.h"
 
 
@@ -45,7 +45,7 @@ s32 TickActorType4SwingOut(ActorTick *tick, Actor *actor, ActorType4ExtraData *e
     if (extra->timer >= extra->duration) {
         extra->timer = lbl_8029D9D0;
         if (actor->flags & 0x800000) {
-            fn_80134D70((s32) g_scene->eventRecords, actor->unk18, actor, 2);
+            StartActorEvent((s32) g_scene->eventRecords, actor->unk18, actor, 2);
         }
         RotYToMtx44(turn.m, extra->turn);
         RotateVectors(turn.m, extra->riderStartRot, extra->baseRot, 3);

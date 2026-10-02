@@ -31,7 +31,7 @@
 
 #include "game/ForwardTwoValuesHandlerCluster_800CB970.h"
 #include "game/SpawnSfxActor.h"
-#include "game/fn_800CC04C.h"
+#include "game/SpawnPositionedSfxEmitterActor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 
 
@@ -176,15 +176,15 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: unpacks 6 argSlots values (2 ints, 4 floats) into
- * fn_800CC04C, then passes its result and a 7th float argSlot to the
+ * SpawnPositionedSfxEmitterActor, then passes its result and a 7th float argSlot to the
  * no-op-bodied Nop_800CBA50, storing the result in dest->result.
- * Sibling of game/ForwardSoundParams3.c (same fn_800CC04C callee,
+ * Sibling of game/ForwardSoundParams3.c (same SpawnPositionedSfxEmitterActor callee,
  * fewer args). Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    s32 result = (s32) fn_800CC04C(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
+    s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
     Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
@@ -252,7 +252,7 @@ void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
  * @note Match: 100.00% (fuzzy)
  *
  * Event-forwarder: unpacks 2 int argSlots plus the `stack` pointer itself
- * and 4 float argSlots into fn_800CC04C (same callee as
+ * and 4 float argSlots into SpawnPositionedSfxEmitterActor (same callee as
  * game/ForwardSoundParams4.c, different arg shape), storing its return
  * in dest->result. Reached only through g_actorEventOpcodeTable. True
  * 100%. Graduated out of the sweep pile.
@@ -260,7 +260,7 @@ void OpSpawnActorExtended2(ActorEventRecord *record, void *stack) {
 void OpForwardSoundParams2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    dest->result = (s32) fn_800CC04C(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
+    dest->result = (s32) SpawnPositionedSfxEmitterActor(stack[-6], stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

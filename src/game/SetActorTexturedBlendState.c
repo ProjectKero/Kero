@@ -74,7 +74,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
  * Resets a channel matrix (arg2) to identity, clears channel slot 0 via
  * SetChannelMtx, calls GetChannelMtx(1, arg2), then sets 3 consecutive f32
  * fields (+0x30/+0x34/+0x38) to the same constant (kChannelMtxFieldZero, real
- * value 0.0f) before calling fn_80140244(arg2). A single local `val`,
+ * value 0.0f) before calling TransposeMtx44InPlace(arg2). A single local `val`,
  * assigned once right after the 3 calls and reused for all 3 stores, matches
  * retail's real codegen - 3 separate per-field reloads would not. Real
  * struct/field names and arg0/arg1 (both unused - only arg2 is ever
@@ -83,7 +83,7 @@ s32 SetActorTexturedBlendState(void *ctx) {
 M2C_UNK Mtx44Identity(void *);                      /* extern */
 M2C_UNK SetChannelMtx(M2C_UNK, void *);             /* extern */
 M2C_UNK GetChannelMtx(M2C_UNK, void *);               /* extern */
-M2C_UNK fn_80140244(void *);                        /* extern */
+M2C_UNK TransposeMtx44InPlace(void *);                        /* extern */
 extern const f32 kChannelMtxFieldZero;
 
 void fn_800ABD74(void *arg0, void *arg1, void *arg2) {
@@ -96,5 +96,5 @@ void fn_800ABD74(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg2, f32 *, 0x30) = val;
     M2C_FIELD(arg2, f32 *, 0x34) = val;
     M2C_FIELD(arg2, f32 *, 0x38) = val;
-    fn_80140244(arg2);
+    TransposeMtx44InPlace(arg2);
 }

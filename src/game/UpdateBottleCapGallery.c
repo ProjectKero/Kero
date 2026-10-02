@@ -38,7 +38,7 @@ extern TexturedRect lbl_8016DA20[0x7C];
 
 /* game/DrawBottleCapGalleryPanel.c, the gallery's background/chrome draw pass */
 
-#include "game/fn_80140174.h"
+#include "game/ScaleMtx44ByAxisVec.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/SceneCamera.h"
 #include "game/DrawOffsetQuad.h"
@@ -119,12 +119,12 @@ static f32 RsqrtNewtonRaphson3(register f32 x) {
  *     offset between the focus actor (`g_scene->0xC`) and the
  *     slot, normalizes it with a 3x-refined reciprocal-sqrt (see
  *     `RsqrtNewtonRaphson3` above), builds a small orientation matrix
- *     from it (`Mtx44Identity`/ConcatMtx44/fn_80140174/`Mtx44ToMtx33`),
+ *     from it (`Mtx44Identity`/ConcatMtx44/ScaleMtx44ByAxisVec/`Mtx44ToMtx33`),
  *     and applies it to both the slot's own actor (if spawned, `slot->0`)
  *     and a fixed "spotlight" actor (`g_actorTable[0x13]`) via
  *     DrawShapeNode - reads as "tilt the hovered/nearby icons and a
  *     spotlight to face the camera". Real semantic meaning of
- *     ConcatMtx44/fn_80140174/DrawShapeNode themselves is NOT independently
+ *     ConcatMtx44/ScaleMtx44ByAxisVec/DrawShapeNode themselves is NOT independently
  *     confirmed; only their call shape here is.
  *  4. Restores render state, then if `ctx->0x20` (a byte-range value) is
  *     nonzero, draws a cursor/selection-pulse highlight (3 quads tinted
@@ -216,7 +216,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
 
                 ConcatMtx44(rowMtx, slot->modelMtx, identB);
                 ConcatMtx44(identB, rowMtx, slot->spin);
-                fn_80140174(identB, axisVec);
+                ScaleMtx44ByAxisVec(identB, axisVec);
 
                 targetActor = slot->model;
                 if (targetActor != NULL) {

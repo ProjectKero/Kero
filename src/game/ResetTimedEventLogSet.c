@@ -6,7 +6,7 @@
 #include "game/TimedEventLogSet.h"
 #include "game/fn_8006DE64.h"
 
-extern TimedEventLog3C g_timedEventLog; /* real backing storage - see game/fn_80060EC8.c's own extern comment */
+extern TimedEventLog3C g_timedEventLog; /* real backing storage - see game/AppendTimedEventLogEntry.c's own extern comment */
 
 /**
  * @note Address: 0x80060EFC

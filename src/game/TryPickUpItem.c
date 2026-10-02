@@ -6,7 +6,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/Scene.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/TryPickUpItem.h"
 
 
@@ -46,7 +46,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         dz = item->pos.z - target->pos.z;
         if (dz * dz + dx * dx <= lbl_8029E610) {
             if (carrier->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, carrier->unk18, carrier, 1);
+                StartActorEvent((s32) g_scene->eventRecords, carrier->unk18, carrier, 1);
             }
             FireActorMovementEvent(item, 8);
             itemExtra->carrier = carrier;

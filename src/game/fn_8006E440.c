@@ -4,7 +4,7 @@
 #include "game/Scene.h"
 #include "game/SetVec3.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/fn_80140174.h"
+#include "game/ScaleMtx44ByAxisVec.h"
 #include "game/Mtx33ToMtx44Alt.h"
 #include "game/Mtx44ToMtx33.h"
 #include "game/LayoutGlyphCells.h"
@@ -57,7 +57,7 @@ extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its fir
  * 4) 20 "stocked item" records at `ctx+0x342c`, stride 0x338: for
  *    each `i`, if `g_actorTable[0x12b + i]` (a render-slot
  *    handle) is non-NULL, converts its own +0x44 Mtx33 to a Mtx44
- *    (`Mtx33ToMtx44Alt`), scales it (`fn_80140174`), converts back to
+ *    (`Mtx33ToMtx44Alt`), scales it (`ScaleMtx44ByAxisVec`), converts back to
  *    a Mtx33 into the record's own +0x308 field, copies its own
  *    +0x38/+0x3c/+0x40 words into the record's own +0x32c/+0x330/
  *    +0x334, and ORs 2 flag bits into its own +0x10 word. Then lays
@@ -158,7 +158,7 @@ void fn_8006E440(void *node, s32 mode) {
 
             *(Actor **) rec = handle;
             Mtx33ToMtx44Alt(tmp44, handle->rot);
-            fn_80140174(tmp44, rec + 0x10);
+            ScaleMtx44ByAxisVec(tmp44, rec + 0x10);
             Mtx44ToMtx33(tmp44, (Vec *) (rec + 0x308));
             *(s32 *) (rec + 0x32c) = *(s32 *) (h + 0x38);
             *(s32 *) (rec + 0x330) = *(s32 *) (h + 0x3c);

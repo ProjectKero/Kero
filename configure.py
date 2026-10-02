@@ -671,7 +671,7 @@ config.libs = [
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
             Object(Matching, "game/Vec3MathUtils.c"),
-            Object(Matching, "game/fn_80140244.c"),
+            Object(Matching, "game/TransposeMtx44InPlace.c"),
             Object(Matching, "game/MtxRowConcat.c"),
             Object(Matching, "game/TransformPoints.c"),
             Object(Matching, "game/TransformAndNormalizeVectors.c"),
@@ -894,7 +894,7 @@ config.libs = [
             Object(Matching, "game/SetSubFieldsAndClampGap.c"),
             Object(NonMatching, "game/InitActorCode20.c"),
             Object(Matching, "game/AppendTimedEventCluster_80060DE8.c"),
-            Object(Matching, "game/fn_80060EC8.c"),
+            Object(Matching, "game/AppendTimedEventLogEntry.c"),
             Object(Matching, "game/ResetTimedEventLogSet.c"),
             Object(NonMatching, "game/DrawBillboardNumber.c"),
             Object(NonMatching, "game/DrawShapePrimitiveSeparateUvs.c"),
@@ -961,7 +961,7 @@ config.libs = [
             Object(NonMatching, "game/DrawBottleCapGalleryPanel.c"),  # DrawBottleCapGalleryPanel (was fn_8008BEFC): first-time decompile of the gallery's background/chrome draw pass - 71.9% fuzzy, register-allocation residuals only - see file's own comment.
             Object(Matching, "game/BottleCapState.c"),
             Object(Matching, "game/fn_80134C74.c"),
-            Object(Matching, "game/fn_80134D70.c"),
+            Object(Matching, "game/StartActorEvent.c"),
             Object(NonMatching, "game/InitBottleCapState.c"),  # InitBottleCapState (0x8008C3C0, size 0x294): previously-unclaimed gap, already real-named via symbols.txt but with an unimplemented header. GAME_STATE_BOCAP (15)'s real init handler - allocates+zeros a 0x1F90-byte state blob, builds the real 50-entry 0xA0-stride gallery slot array (state+0x50, same "0xA0-byte grid slot record" game/DrawBottleCapGalleryPanel.c/game/UpdateBottleCapGallery.c's own comments already document) by testing each id against g_currentSaveSlot's own confirmed 50-bit Bottle Cap unlock bitmask, then the shared overlay-setup tail this project's other Init*State siblings use. NonMatching, 49/170 real instruction diffs (elfutil.py diff_symbol) - tail is byte-exact, remaining gap is loop register-allocation tie-break. Found+fixed 4 real bugs during landing (missing 16-byte alignment attribute causing a wrong prologue shape, 10 anonymous-vs-named pooled float constants, 2 missing field writes, fn_800ABF8C wrongly inlined instead of called). See file's own comment.
             Object(Matching, "game/sweep/sweep_8008C654.c"),
             Object(NonMatching, "game/TickTimedSequence.c"),
@@ -1103,7 +1103,7 @@ config.libs = [
             Object(Matching, "game/OrbitSceneViewCamera.c"),
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(NonMatching, "game/Movie.c"),  # OpenMovie: retail reads player->isOpen twice before one compare
-            Object(Matching, "game/fn_800BF0A8.c"),
+            Object(Matching, "game/HelpPopupCallback.c"),
             Object(NonMatching, "game/DrawScoreboardMessageText.c"),  # fn_800BF0FC: first-time decompile (zero M2C_ERROR spots, no paired-single content). Message/scoreboard text-and-quad draw helper, dispatches on a "screen kind" selector to pick per-kind caption text/glyph tables and draw each player-name entry via DrawTextGlyphs, plus a highlight-quad row gated by a save-slot bitmask. NonMatching first pass, not chased to byte parity - see file's own comment.
             Object(NonMatching, "game/SetupHelpPopupWidget.c"),  # SetupHelpPopupWidget: hint-list loop registers
             Object(Matching, "game/DrawNineSliceFrame.c"),
@@ -1130,7 +1130,7 @@ config.libs = [
             Object(Matching, "game/ActorInitValueSecondHopTargets.c"),
             Object(Matching, "game/SpawnPositionedSfxActor.c"),
             Object(Matching, "game/SpawnSfxActor.c"),
-            Object(Matching, "game/fn_800CC04C.c"),
+            Object(Matching, "game/SpawnPositionedSfxEmitterActor.c"),
             Object(Matching, "game/SpawnSfxEmitterActor.c"),
             Object(Matching, "game/InvokeMarkerCallbackA.c"),
             Object(Matching, "game/LevelExitDebugFlagAndSoundThunks.c"),
@@ -1159,7 +1159,7 @@ config.libs = [
             Object(Matching, "game/QuatExpLog.c"),
             Object(NonMatching, "game/fn_80142950.c"),  # fn_80142950 (0x80142950, size 0x7C): given a 4-component vector a, scales a[0..2] by -1/sumSquares and a[3] by +1/sumSquares (a real sign asymmetry, no sqrt - normalizes by squared magnitude not magnitude). Was previously unclaimed, 2 real call sites confirmed (0x80138c28 and a sibling) both themselves still fully unclaimed.
             Object(NonMatching, "game/BuildReflectionMtx.c"),
-            Object(NonMatching, "game/fn_80141AB8.c"),
+            Object(NonMatching, "game/SetDirectionBasisLookAt.c"),
             Object(NonMatching, "game/BuildLookAtMtx44.c"),  # register numbering only
             Object(NonMatching, "game/BuildRotationMatrices.c"),  # RotZXYToMtx44/RotYXZToMtx44/AxisAngleToMtx44: register numbering only
             Object(Matching, "game/NormalizeQuat.c"),
@@ -1394,7 +1394,7 @@ config.libs = [
             Object(Matching, "game/InitActorExtraDataDefaults.c"),
             Object(Matching, "game/AppendTimedEventCluster_8005ACE4.c"),
             Object(Matching, "game/ResetTimedEventPhaseLogs.c"),
-            Object(Matching, "game/fn_8005ADF4.c"),
+            Object(Matching, "game/AppendTimedEventPhaseLogEntry.c"),
             Object(Matching, "game/SetActorExtraDataByteAsTevColor0.c"),
             Object(Matching, "game/ClearActorExtraDataFlag0x2At0x22.c"),
             Object(Matching, "game/fn_8005B3BC.c"),
@@ -1526,7 +1526,7 @@ config.libs = [
             Object(NonMatching, "game/TryPickUpItem.c"),
             Object(NonMatching, "game/HitActorCode37.c"),
             Object(NonMatching, "game/InitActorCode37Link.c"),
-            Object(Matching, "game/fn_80088098.c"),
+            Object(Matching, "game/ResetLinkedActorList.c"),
             Object(NonMatching, "game/fn_80088198.c"),  # Also lands fn_80088300 (0x80088300, size 0x88, address-contiguous right after) - previously unclaimed: looks up lbl_8016D9A8[b], calls AllocTask(c,d,tick,userData,0x70), stores e into task->0, invokes entry->callback() if set. 3/35-instruction residual (pure register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; fn_80088198 itself individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/Nop_8009916C.c"),
             Object(NonMatching, "game/IsInLocalBox.c"),
@@ -1673,7 +1673,7 @@ config.libs = [
         "objects": [
             # fn_801207A4 (opcode 0xDB handler, 0x3BC bytes, float-table-scaling loops, no further undecompiled callees) intentionally left unclaimed for a future pass.
             # fn_80120D40/fn_80120E30/fn_80120E98/fn_801210A8 intentionally left unclaimed for a future pass - called only from this cluster's other functions, self-contained (no further undecompiled callees of their own).
-            Object(Matching, "game/fn_80140120.c"),
+            Object(Matching, "game/ScaleMtx44Rows3.c"),
             Object(NonMatching, "game/ClipFocusSegmentToBox.c"),
             Object(Matching, "game/DrawModelNodes.c"),
             Object(Matching, "game/BuildNodeWorldToLocalMtx.c"),
@@ -1693,7 +1693,7 @@ config.libs = [
             Object(Matching, "game/SetAnimChannelNodeFlag.c"),
             Object(Matching, "game/fn_8012C3E0.c"),
             Object(Matching, "game/AllocShapeVertexBuffer.c"),
-            Object(Matching, "game/fn_8012C4F0.c"),
+            Object(Matching, "game/RebaseShapeTextureIds.c"),
         ],
     },
     {
@@ -1751,7 +1751,7 @@ config.libs = [
             Object(Matching, "game/FadeState.c"),
             Object(NonMatching, "game/InitRumbleChannelPattern.c"),  # m2c_sweep gap scan: rumble-channel hardcoded-pattern init - see file's own top comment. CORRECTED 2026-09-10: the "TRUE 100%" claim was never actually rawdiff-verified and was false (18 real diffs) - same false-claim class as fn_8013F718.c, found via a report.json audit of the whole cluster.
             Object(NonMatching, "game/DriveRumbleMotor.c"),  # m2c_sweep gap scan: per-frame pad-rumble motor driver (calls PADControlMotor) - see file's own top comment. CORRECTED 2026-09-10: false "TRUE 100%" claim (40 real diffs) - see fn_8013F764.c's own comment for the audit that found this whole cluster.
-            Object(Matching, "game/fn_8013F894.c"),
+            Object(Matching, "game/AdvanceRumbleWaveforms.c"),
             Object(NonMatching, "game/RumbleWaveforms.c"),  # one retail TU: the controller-rumble waveforms share one .sdata2 pool
             Object(Matching, "game/SetIndirectWord.c"),
             Object(Matching, "game/fn_8013FC1C.c"),

@@ -4,7 +4,7 @@
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/fn_80062350.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/CalcProjectileRange.h"
@@ -130,7 +130,7 @@ void TickActorCode26(void *a, Actor *self) {
 
             if (result != 0) {
                 if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
-                    fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 1);
+                    StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 1);
                 }
                 SetActorStateAndForward((s32) target, -1, 1);
                 *(f32 *) (extra + 0x20) = 0.0f;
@@ -167,7 +167,7 @@ void TickActorCode26(void *a, Actor *self) {
             *(u32 *) ownerExtra |= 0x40000000;
             if (*(u32 *) ownerExtra & 0x80000000U) {
                 if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
-                    fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 2);
+                    StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 2);
                 }
                 *(u32 *) ownerExtra &= ~3U;
                 *(s32 *) (ownerExtra + 0xc0) = 5;
@@ -298,7 +298,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
 
         *(s32 *) (rec + 0x1c) = 0;
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
-            fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 7);
+            StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 7);
         }
         owner->flags &= ~4;
         rec[0x24] = 4;
@@ -319,7 +319,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
         }
 
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
-            fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 5);
+            StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 5);
         }
         PlayUISound(0x160);
         *(u16 *) (rec + 0x26) |= 0x4;
@@ -328,14 +328,14 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
 
     if (*(u32 *) (ownerExtra + 0xb8) >= 1000 && !(*(u16 *) (rec + 0x26) & 0x1)) {
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
-            fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 3);
+            StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 3);
         }
         *(u16 *) (rec + 0x26) |= 0x1;
     }
 
     if (*(u32 *) (ownerExtra + 0xb8) >= 2000 && !(*(u16 *) (rec + 0x26) & 0x2)) {
         if ((*(Actor **) (rec + 0x50))->flags & 0x800000) {
-            fn_80134D70((s32) g_scene->eventRecords, owner->unk18, owner, 4);
+            StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 4);
         }
         *(u16 *) (rec + 0x26) |= 0x2;
     }

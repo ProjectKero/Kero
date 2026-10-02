@@ -15,7 +15,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8004F6A4.h"
 #include "game/GetStickWorldDirection.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/ResolvedCourseHandle.h"
 #include "game/InitRumbleChannelPattern.h"
 #include "game/UpdateSwingRotationMovementState.h"
@@ -256,7 +256,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
 
                     FireActorMovementEvent((Actor *) self, 0xb);
                     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-                        fn_80134D70((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
+                        StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 8, 0);
                     }
                     {
                         u8 *slot = (u8 *) g_levelData + *(u8 *) ((u8 *) g_levelData + 0xe) * 0xa0;

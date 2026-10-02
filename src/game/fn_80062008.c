@@ -13,8 +13,8 @@
 #include "game/SetChannelMtx.h"
 #include "game/ShapeRecord.h"
 #include "game/DrawShapePrimitiveSeparateUvs.h"
-#include "game/fn_80140120.h"
-#include "game/fn_80140244.h"
+#include "game/ScaleMtx44Rows3.h"
+#include "game/TransposeMtx44InPlace.h"
 #include "game/sweep_data/fn_80062008.h"
 
 
@@ -42,9 +42,9 @@ void fn_80062008(Actor *node, void *item) {
     mtx.m[3][0] = kExtraDataField0x2CZero;
     mtx.m[3][1] = kExtraDataField0x2CZero;
     mtx.m[3][2] = kExtraDataField0x2CZero;
-    fn_80140244(mtx.m);
+    TransposeMtx44InPlace(mtx.m);
     if (node->flags & ACTOR_FLAG_SCALED) {
-        fn_80140120(mtx.m, &node->scale);
+        ScaleMtx44Rows3(mtx.m, &node->scale);
     }
     mtx.m[3][0] = node->pos.x;
     mtx.m[3][1] = node->pos.y;

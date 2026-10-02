@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-void fn_80088098(Actor *a, Actor *b, Actor *c, Actor *d);
+void ResetLinkedActorList(Actor *a, Actor *b, Actor *c, Actor *d);
 
 #endif

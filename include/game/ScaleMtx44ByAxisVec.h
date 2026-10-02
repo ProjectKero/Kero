@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80140174(void *outMtx, void *invScale);
+void ScaleMtx44ByAxisVec(void *outMtx, void *invScale);
 
 #endif

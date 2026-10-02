@@ -4,7 +4,7 @@
 #include <string.h>
 #include "doom/z_zone.h"
 #include <game/RenderPipelineState.h>
-#include "game/fn_8012C4F0.h"
+#include "game/RebaseShapeTextureIds.h"
 #include "game/DrawItemListSetup.h"
 #include "game/TexObjCache.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
@@ -98,7 +98,7 @@ ParsedBlobHeader *ParseResourceBlobAndComputeBounds(void *data, s32 dataSize, vo
             Vec *recMin = &record->min;
             Vec *recMax = &record->max;
 
-            fn_8012C4F0(record, node->firstTexBindingIndex);
+            RebaseShapeTextureIds(record, node->firstTexBindingIndex);
 
             if (min->x > recMin->x) min->x = recMin->x;
             if (min->y > recMin->y) min->y = recMin->y;

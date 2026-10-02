@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8005ADF4(f32 a, s32 b, s32 c);
+void AppendTimedEventPhaseLogEntry(f32 a, s32 b, s32 c);
 
 #endif

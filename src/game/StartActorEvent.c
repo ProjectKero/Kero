@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/ActorEventRecord.h"
 
 /**
@@ -15,7 +15,7 @@
  * the bound record; returns 0 if the marker doesn't match or no record
  * is free.
  */
-s32 fn_80134D70(s32 owner_, s32 eventIndex, void *arg0, s32 arg1) {
+s32 StartActorEvent(s32 owner_, s32 eventIndex, void *arg0, s32 arg1) {
     u8 *ownerBytes = (u8 *) owner_;
     ActorEventRecord *record = (ActorEventRecord *) (ownerBytes + 0x530);
     s32 i;

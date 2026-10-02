@@ -1023,7 +1023,7 @@ game/AppendTimedEventCluster_8005ACE4.c:
 game/ResetTimedEventPhaseLogs.c:
 	.text       start:0x8005ADB8 end:0x8005ADF4
 
-game/fn_8005ADF4.c:
+game/AppendTimedEventPhaseLogEntry.c:
 	.text       start:0x8005ADF4 end:0x8005AE28
 
 game/SetActorExtraDataByteAsTevColor0.c:
@@ -1083,7 +1083,7 @@ game/InitActorCode20.c:
 game/AppendTimedEventCluster_80060DE8.c:
 	.text       start:0x80060DE8 end:0x80060EC8
 
-game/fn_80060EC8.c:
+game/AppendTimedEventLogEntry.c:
 	.text       start:0x80060EC8 end:0x80060EFC
 
 game/ResetTimedEventLogSet.c:
@@ -1635,7 +1635,7 @@ game/HitActorCode37.c:
 game/InitActorCode37Link.c:
 	.text       start:0x80087FC0 end:0x80088098
 
-game/fn_80088098.c:
+game/ResetLinkedActorList.c:
 	.text       start:0x80088098 end:0x80088198
 
 game/fn_80088198.c:
@@ -2457,7 +2457,7 @@ game/CopySceneViewCamera.c:
 game/Movie.c:
 	.text       start:0x800BEC50 end:0x800BF0A8
 
-game/fn_800BF0A8.c:
+game/HelpPopupCallback.c:
 	.text       start:0x800BF0A8 end:0x800BF0FC
 
 game/DrawScoreboardMessageText.c:
@@ -2543,7 +2543,7 @@ game/SpawnPositionedSfxActor.c:
 game/SpawnSfxActor.c:
 	.text       start:0x800CBF34 end:0x800CC04C
 
-game/fn_800CC04C.c:
+game/SpawnPositionedSfxEmitterActor.c:
 	.text       start:0x800CC04C end:0x800CC190
 
 game/SpawnSfxEmitterActor.c:
@@ -3529,7 +3529,7 @@ game/fn_8012C3E0.c:
 game/AllocShapeVertexBuffer.c:
 	.text       start:0x8012C428 end:0x8012C4F0
 
-game/fn_8012C4F0.c:
+game/RebaseShapeTextureIds.c:
 	.text       start:0x8012C4F0 end:0x8012C524
 
 game/sweep/sweep_8012C524.c:
@@ -3650,7 +3650,7 @@ game/LoadActorEventScripts.c:
 game/fn_80134C74.c:
 	.text       start:0x80134C74 end:0x80134D70
 
-game/fn_80134D70.c:
+game/StartActorEvent.c:
 	.text       start:0x80134D70 end:0x80134E70
 
 game/UpdateActorEventRecords.c:
@@ -3837,7 +3837,7 @@ game/InitRumbleChannelPattern.c:
 game/DriveRumbleMotor.c:
 	.text       start:0x8013F7B8 end:0x8013F894
 
-game/fn_8013F894.c:
+game/AdvanceRumbleWaveforms.c:
 	.text       start:0x8013F894 end:0x8013F924
 
 game/RumbleWaveforms.c:
@@ -3857,13 +3857,13 @@ game/ScreenFade.c:
 	.text       start:0x8013FD1C end:0x80140120
 	.sdata2     start:0x8029FF38 end:0x8029FF58
 
-game/fn_80140120.c:
+game/ScaleMtx44Rows3.c:
 	.text       start:0x80140120 end:0x801401E0
 
 game/MtxTranspose44.c:
 	.text       start:0x801401E0 end:0x80140244
 
-game/fn_80140244.c:
+game/TransposeMtx44InPlace.c:
 	.text       start:0x80140244 end:0x801402A8
 
 game/MtxRowConcat.c:
@@ -3936,7 +3936,7 @@ game/HsvConversion.c:
 game/BuildReflectionMtx.c:
 	.text       start:0x801419A8 end:0x80141AB8
 
-game/fn_80141AB8.c:
+game/SetDirectionBasisLookAt.c:
 	.text       start:0x80141AB8 end:0x80141CD0
 
 game/BuildLookAtMtx44.c:

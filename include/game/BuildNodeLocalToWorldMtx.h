@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/fn_80140120.h"
+#include "game/ScaleMtx44Rows3.h"
 
 extern const f32 kMtxColumnZero;     /* 0.0f */
 extern const f32 kMtxHomogeneousOne; /* 1.0f */
@@ -37,7 +37,7 @@ static inline void NodeLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[3][3] = kMtxHomogeneousOne;
 
     if (node->flags & ACTOR_FLAG_SCALED) {
-        fn_80140120(m, &node->scale);
+        ScaleMtx44Rows3(m, &node->scale);
     }
 }
 
@@ -60,7 +60,7 @@ static inline void NodeMirroredLocalToWorldMtx(Mtx44 m, Actor *node) {
     m[3][3] = kMtxHomogeneousOne;
 
     if (node->flags & ACTOR_FLAG_SCALED) {
-        fn_80140120(m, &node->scale);
+        ScaleMtx44Rows3(m, &node->scale);
     }
 }
 

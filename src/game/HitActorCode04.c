@@ -7,7 +7,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/RandomSign.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/MTRandom.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MathConstants.h"
@@ -106,7 +106,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, void *moverPos) {
     }
 
     if (target->flags & 0x800000) {
-        fn_80134D70((s32) g_scene->eventRecords, target->unk18, target, 1);
+        StartActorEvent((s32) g_scene->eventRecords, target->unk18, target, 1);
     }
 
     *(Vec *) (targetExtra + 0x6c) = *(Vec *) (targetExtra + 0x48);

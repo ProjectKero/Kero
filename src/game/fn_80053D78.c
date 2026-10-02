@@ -11,7 +11,7 @@
 #include "game/TransformPoint.h"
 #include "game/Mtx44Identity.h"
 #include "game/AlignedMtx44.h"
-#include "game/fn_80134D70.h"
+#include "game/StartActorEvent.h"
 #include "game/ResetWalkerForLaunch.h"
 
 extern const f32 lbl_8029D9C8; /* pi/2 */
@@ -90,7 +90,7 @@ s32 fn_80053D78(void *a, Actor *self, void *extra) {
             u8 *sub;
 
             if (self->flags & 0x800000) {
-                fn_80134D70((s32) g_scene->eventRecords, self->unk18, self, 3);
+                StartActorEvent((s32) g_scene->eventRecords, self->unk18, self, 3);
             }
 
             linkedExtra = (u8 *) linked->extraData;

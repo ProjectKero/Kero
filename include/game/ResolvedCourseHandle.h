@@ -73,7 +73,7 @@ typedef struct CourseZoneRecord {
  *
  * Field-by-field:
  *  - field50: an `s16` gated `>= 0` and, if so, forwarded verbatim as the
- *    already-landed `fn_80134D70` (game/fn_80134D70.h)'s own `b` (event/
+ *    already-landed `StartActorEvent` (game/StartActorEvent.h)'s own `b` (event/
  *    hit-reaction id) argument - see game/LoadStateScene.c. Real deeper
  *    identity beyond "an event id, sometimes -1 meaning none" unconfirmed.
  *  - courseCount: per-currently-selected-world course count - the loop
@@ -84,10 +84,10 @@ typedef struct CourseZoneRecord {
  *  - slotIds: the sky dome's texture ids, one per SetSkyDomeTexture slot
  *    (four quarters, then the top cap).
  *  - hazardSoundSlot: an `s16` id, gated `!= 0`, forwarded verbatim as
- *    `fn_80134D70`'s own `b` argument at 12 confirmed call sites across
+ *    `StartActorEvent`'s own `b` argument at 12 confirmed call sites across
  *    11 files (the aim/turn dispatch cluster, Attract Mode, Stroke Play,
  *    and both course-select hint-menu substeps) - the SAME "event/hit-
- *    reaction id" shape `fn_80134D70` already documents for
+ *    reaction id" shape `StartActorEvent` already documents for
  *    game/FinishHitReaction.c/game/ObjectTriggerCheck.c's own `trigger`-id
  *    argument. Named from game/DispatchActorMovementState.c's own already-landed doc
  *    comment, which explicitly calls this "the level's hazard sound slot"

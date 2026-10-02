@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_80060EC8(f32 a, s32 b, s32 c);
+void AppendTimedEventLogEntry(f32 a, s32 b, s32 c);
 
 #endif

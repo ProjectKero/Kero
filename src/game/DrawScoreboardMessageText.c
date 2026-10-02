@@ -14,7 +14,7 @@
 #include "game/DrawNineSliceFrame.h"
 #include "game/DrawScoreboardMessageText.h"
 #include "game/PlayUISound.h"
-#include "game/fn_800BF0A8.h"
+#include "game/HelpPopupCallback.h"
 #include "game/SaveSlotState.h"
 #include "game/MathConstants.h"
 
