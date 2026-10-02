@@ -883,15 +883,7 @@ config.libs = [
             Object(Matching, "game/AppendTimedEventCluster_80060DE8.c"),
             Object(Matching, "game/AppendTimedEventLogEntry.c"),
             Object(Matching, "game/ResetTimedEventLogSet.c"),
-            Object(NonMatching, "game/DrawBillboardNumber.c"),
-            Object(NonMatching, "game/DrawShapePrimitiveSeparateUvs.c"),
-            Object(Matching, "game/fn_80062008.c"),
-            Object(Matching, "game/DrawBillboardNode.c"),
-            Object(Matching, "game/fn_80062300.c"),
-            Object(Matching, "game/UpdateRotatingTexMatrix.c"),
-            Object(NonMatching, "game/TickActorCode1F.c"),
-            Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
-            Object(Matching, "game/InitActorExtraDataForCode1F.c"),
+            Object(NonMatching, "game/BillboardNumberActor.c"),  # one retail TU: the billboard number draws and the code 0x1F billboard actor share one .sdata2 pool (0x8029DC38-0x8029DC68)
             Object(NonMatching, "game/ActorCode21.c"),  # ActorCode21: fused from GadgetState.c, SetActorExtraDataByteField0x25.c, InitActorCode21.c (address-contiguous 0x800628AC-0x80063330). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),

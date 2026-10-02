@@ -998,37 +998,13 @@ game/AppendTimedEventLogEntry.c:
 game/ResetTimedEventLogSet.c:
 	.text       start:0x80060EFC end:0x80060F38
 
-game/DrawBillboardNumber.c:
-	.text       start:0x80060F38 end:0x80061DAC
+game/BillboardNumberActor.c:
+	.text       start:0x80060F38 end:0x800628AC
 	.data       start:0x8016B3E0 end:0x8016B678
+	.sdata2     start:0x8029DC38 end:0x8029DC68
 
 game/sweep_data/sweep_data_8016B678.c:
 	.data       start:0x8016B678 end:0x8016C608
-
-game/DrawShapePrimitiveSeparateUvs.c:
-	.text       start:0x80061DAC end:0x80062008
-
-game/fn_80062008.c:
-	.text       start:0x80062008 end:0x80062174
-
-game/DrawBillboardNode.c:
-	.text       start:0x80062174 end:0x80062300
-
-game/fn_80062300.c:
-	.text       start:0x80062300 end:0x80062460
-
-game/UpdateRotatingTexMatrix.c:
-	.text       start:0x80062460 end:0x800624E0
-	.sdata2     start:0x8029DC50 end:0x8029DC58
-
-game/TickActorCode1F.c:
-	.text       start:0x800624E0 end:0x8006279C
-
-game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
-	.text       start:0x8006279C end:0x80062804
-
-game/InitActorExtraDataForCode1F.c:
-	.text       start:0x80062804 end:0x800628AC
 
 game/ActorCode21.c:
 	.text       start:0x800628AC end:0x80063330
