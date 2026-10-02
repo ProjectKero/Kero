@@ -1139,7 +1139,7 @@ block_11:
  * tell the background card-job worker thread to exit. Reused verbatim
  * at every other g_screenFadeOverlay-completion site in the project
  * (game/GameBoot.c, game/InitConfigDependentState.c,
- * game/fn_8009D238.c, game/ReprobeCardAfterUnmount.c) - a generic shared "leaving
+ * game/SaveSlotPhaseInit.c, game/ReprobeCardAfterUnmount.c) - a generic shared "leaving
  * a card-using screen" cleanup pair, not something specific to Movie
  * state. */
 

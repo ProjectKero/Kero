@@ -98,7 +98,7 @@ extern char lbl_8014C88C[0xB];
 /* The phase handlers, indexed by SaveSlotSelectState.phase
  * (UpdateSaveSlotSelectState). */
 static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
-    fn_8009D238,
+    SaveSlotPhaseInit,
     ProbeSaveSlotSelectCard,
     WaitAndFadeSaveSlotSelectTransition,
     WaitAndFadeSaveSlotSelectTransition,
@@ -112,7 +112,7 @@ static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
     SaveSlotPhaseHold11,
     SaveSlotPhaseConfirmErase,
     SaveSlotPhaseWriteSaveFile,
-    fn_8009C1A4,
+    SaveSlotPhaseConfirmMessage10,
     SaveSlotPhaseConfirmContinue,
     SaveSlotPhaseHold16,
     SaveSlotPhaseHold17,
@@ -1203,7 +1203,7 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
  * wrong device, returns phase 0. Once answered: no goes to phase 13, yes
  * to phase 15 with any of flags 0x1F0000 set, else phase 2.
  */
-s32 fn_8009C1A4(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmMessage10(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
     s32 result;
 
@@ -1768,9 +1768,9 @@ s32 ProbeSaveSlotSelectCard(SaveSlotSelectState *state, PadSlot *pad, f32 elapse
  * reads GetCardWorkerResult and either clears `cardMounted` (result in [-1,1)) or
  * calls SubmitCardUnmountJob(0) again (result outside that range, or == -3) -
  * result == -1 does neither. Returns -1 if `cardMounted` is set, else 1.
- * Function name unconfirmed.
+ * Phase 0.
  */
-s32 fn_8009D238(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseInit(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt) {
     s32 temp_r3;
     s32 var_r3;
 
