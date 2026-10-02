@@ -316,14 +316,9 @@ game/SetActorStateAndForward.c:
 game/FireActorMovementEvent.c:
 	.text       start:0x800224DC end:0x80022718
 
-game/TickCollisionTreeSiblings.c:
-	.text       start:0x80022718 end:0x80022848
-
-game/ObjectTriggerCheck.c:
-	.text       start:0x80022848 end:0x8002299C
-
-game/TickActorTrailPools.c:
-	.text       start:0x8002299C end:0x80022B8C
+game/ActorTrails.c:
+	.text       start:0x80022718 end:0x80022B8C
+	.sdata2     start:0x8029CBC0 end:0x8029CBC8
 
 game/UpdateRenderSlotNode.c:
 	.text       start:0x80022B8C end:0x80022CBC
@@ -816,11 +811,8 @@ game/ActorCounterByte0x1D_4.c:
 game/SpawnActorCopy.c:
 	.text       start:0x8004E184 end:0x8004E2DC
 
-game/DrawOctreeDecal.c:
-	.text       start:0x8004E2DC end:0x8004E574
-
-game/DrawChampionTrailMarkerDecal.c:
-	.text       start:0x8004E574 end:0x8004EA90
+game/DecalDraws.c:
+	.text       start:0x8004E2DC end:0x8004EA90
 
 game/fn_8004EA90.c:
 	.text       start:0x8004EA90 end:0x8004EAE8
