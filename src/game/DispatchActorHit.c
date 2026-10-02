@@ -46,7 +46,7 @@
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/TickActorCode3C.h"
 #include "game/TickTimedSequence.h"
-#include "game/fn_80099944.h"
+#include "game/TickActorCode41.h"
 #include "game/sweep_data/DispatchActorTick.h"
 #include "game/fn_80062350.h"
 #include "game/CompareAndTriggerHeight.h"
@@ -283,7 +283,7 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
         TickTimedSequence(tick, actor);
         break;
     case 0x41:
-        fn_80099944(tick, actor);
+        TickActorCode41(tick, actor);
         break;
     }
     return 0;

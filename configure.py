@@ -1452,6 +1452,7 @@ config.libs = [
             Object(Matching, "game/Nop_8009916C.c"),
             Object(NonMatching, "game/IsInLocalBox.c"),
             Object(Matching, "game/IsInLocalRadius.c"),
+            Object(NonMatching, "game/TickActorCode41.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x28.c"),
             Object(Matching, "game/RenderSlotFlags.c"),
             Object(Matching, "game/DrawTiledScrollBackground.c"),
