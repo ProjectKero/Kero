@@ -112,7 +112,7 @@ static SaveSlotSelectPhaseHandler g_saveSlotSelectPhaseHandlers[18] = {
     SaveSlotPhaseHold11,
     SaveSlotPhaseConfirmErase,
     SaveSlotPhaseWriteSaveFile,
-    SaveSlotPhaseConfirmMessage10,
+    SaveSlotPhaseConfirmSave,
     SaveSlotPhaseConfirmContinue,
     SaveSlotPhaseHold16,
     SaveSlotPhaseHold17,
@@ -1198,12 +1198,12 @@ s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *arg0, PadSlot *pad, f32 dt
  * @note Address: 0x8009C1A4
  * @note Size: 0x268
  *
- * Save slot select phase 14: shows message 10 with a yes/no popup (no
+ * Save slot select phase 14: asks "Do you want to save your game data on the Memory Card?" (message 10) with a yes/no popup (no
  * default) while watching the card - no card sets message 1 and, like a
  * wrong device, returns phase 0. Once answered: no goes to phase 13, yes
  * to phase 15 with any of flags 0x1F0000 set, else phase 2.
  */
-s32 SaveSlotPhaseConfirmMessage10(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
+s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt) {
     s32 answer;
     s32 result;
 

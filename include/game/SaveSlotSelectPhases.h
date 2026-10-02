@@ -20,7 +20,7 @@ s32 SaveSlotPhaseWaitForButton(SaveSlotSelectState *state, PadSlot *pad, f32 dt)
 s32 SaveSlotPhaseHold11(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseConfirmErase(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseWriteSaveFile(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
-s32 SaveSlotPhaseConfirmMessage10(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
+s32 SaveSlotPhaseConfirmSave(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseConfirmContinue(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseHold16(SaveSlotSelectState *state, PadSlot *pad, f32 dt);
 s32 SaveSlotPhaseHold17(SaveSlotSelectState *state, PadSlot *pad, f32 dt);

@@ -406,7 +406,7 @@ extern void SaveSlotPhaseWaitForButton(void);
 extern void SaveSlotPhaseHold11(void);
 extern void SaveSlotPhaseConfirmErase(void);
 extern void SaveSlotPhaseWriteSaveFile(void);
-extern void SaveSlotPhaseConfirmMessage10(void);
+extern void SaveSlotPhaseConfirmSave(void);
 extern void SaveSlotPhaseConfirmContinue(void);
 extern void SaveSlotPhaseHold16(void);
 extern void SaveSlotPhaseHold17(void);
