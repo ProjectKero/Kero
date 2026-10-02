@@ -525,7 +525,7 @@ void fn_8000E3A4(void *ctx) {
     s32 var_r26_3;
     s32 var_r26_4;
     s32 var_r28;
-    s32 var_r5;
+    FloatUvUvCorners *var_r5;
     s32 var_r6_2;
     u32 temp_r0_4;
     u32 temp_r0_5;
@@ -1179,14 +1179,14 @@ loop_62:
             var_r6_2 = M2C_FIELD((widgetBase + 0xE40 + (temp_r30_2 * 8)), s32 *, 4);
         }
         if (temp_r4_26 == 1) {
-            var_r5 = *(s32 *) (widgetBase + 0xD28 + (temp_r30_2 * 8));
+            var_r5 = *(FloatUvUvCorners **) (widgetBase + 0xD28 + (temp_r30_2 * 8));
         } else {
-            var_r5 = *(s32 *) (widgetBase + 0xE40 + (temp_r30_2 * 8));
+            var_r5 = *(FloatUvUvCorners **) (widgetBase + 0xE40 + (temp_r30_2 * 8));
         }
         temp_r3_7 = temp_r30_2 * 0x28;
         temp_r8_8 = widgetBase + 0x1758;
         temp_r4_27 = sp8 * 8;
-        fn_8000E18C(ctx, temp_r27, var_r5, var_r6_2, *(s32 *) (temp_r8_8 + (temp_r3_7 + temp_r4_27)), M2C_FIELD((temp_r8_8 + temp_r3_7 + temp_r4_27), s32 *, 4), lbl_8029C9AC);
+        fn_8000E18C(ctx, temp_r27, var_r5, var_r6_2, *(FloatUvUvCorners **) (temp_r8_8 + (temp_r3_7 + temp_r4_27)), M2C_FIELD((temp_r8_8 + temp_r3_7 + temp_r4_27), s32 *, 4), lbl_8029C9AC);
         break;
     }
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 0);

@@ -119,5 +119,6 @@ extern const f32 kScaleRecordFrameRate;
 
 /* Sets the record's anchor point. */
 void SetScaleRecordAnchor(ScaleRecord *record, f32 x, f32 y);
+void EvaluateScaleRecordCorners(ScaleRecord *record, f32 *out);
 
 #endif
