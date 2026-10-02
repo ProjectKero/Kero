@@ -1816,6 +1816,9 @@ game/UpdateEndingState.c:
 	.text       start:0x8009F950 end:0x8009FC0C
 	.sdata2     start:0x8029EB68 end:0x8029EB78
 
+game/AdvanceEnding.c:
+	.text       start:0x8009FC0C end:0x800A0004
+
 game/EndingState.c:
 	.text       start:0x800A0004 end:0x800A0280
 

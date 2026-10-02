@@ -12,26 +12,15 @@
 #include "game/SetTevPresetA.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/GetEndingStateByte.h"
-extern void fn_8009FC0C(void *blob, s32 elapsedFrames); /* still-undecompiled, real 0x3F8-byte "advance ending sub-state" body */
-extern u8 lbl_80172D20[0x338]; /* the ending screen's two variants: banner uv rects, banner sizes, and the two overlay rects */
-
-/* The ending screen's state; the blob's fields are the ones this handler reads. */
-typedef struct EndingState {
-    u8 variant;        /* 0x00: which of the two banner sets is on show */
-    u8 pad01[7];
-    f32 bannerAlpha;   /* 0x08 */
-    f32 overlayAlpha;  /* 0x0C */
-    f32 itemY[17];     /* 0x10: the current screen Y of each banner */
-} EndingState;
-
+#include "game/AdvanceEnding.h"
+#include "game/EndingState.h"
 /**
  * @note Address: 0x8009F950
  * @note Size: 0x2BC
  * @note Match: 72.86% (fuzzy)
  *
  * Update handler for game state 18 (ending). Forwards the elapsed frames to
- * fn_8009FC0C (the ending sub-state's own advance logic, not yet
- * decompiled), then, unless frame updates are suspended, resets the render
+ * AdvanceEnding, then, unless frame updates are suspended, resets the render
  * state and draws: the scrolling name banners (14 or 17 quads depending on
  * the variant, each centred at X 320 with its width and height from a
  * per-variant size table and its Y from `itemY`), then two translucent
@@ -43,7 +32,7 @@ void UpdateEndingState(s32 elapsedFrames) {
     EndingState *blob = (EndingState *) lbl_8029C170;
     s32 i;
 
-    fn_8009FC0C(blob, elapsedFrames);
+    AdvanceEnding(blob, elapsedFrames);
 
     if (!g_frameUpdateSuspended) {
         ResetRenderState();
@@ -60,8 +49,8 @@ void UpdateEndingState(s32 elapsedFrames) {
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
-            rect = (TexturedRect *) ((blob->variant == 0) ? (lbl_80172D20 + 0x8c) : (lbl_80172D20 + 0x1b8));
-            size = (s16 *) ((blob->variant == 0) ? (lbl_80172D20 + 0x17c) : (lbl_80172D20 + 0x2d8));
+            rect = (TexturedRect *) ((blob->variant == 0) ? (lbl_80172D58 + 0x54) : (lbl_80172D58 + 0x180));
+            size = (s16 *) ((blob->variant == 0) ? (lbl_80172D58 + 0x144) : (lbl_80172D58 + 0x2a0));
             count = (blob->variant == 0) ? 0xe : 0x11;
 
             for (i = 0; i < count; i++) {
@@ -75,13 +64,13 @@ void UpdateEndingState(s32 elapsedFrames) {
         if (!(blob->bannerAlpha < 0.003921569f)) {
             u8 *entry = *(u8 **) &g_actorTable[4];
             ShapeRecord *shape = g_scene->shapeTable->entries[*(u16 *) (entry + 0x14)].shape;
-            s16 *size = (s16 *) ((blob->variant == 0) ? (lbl_80172D20 + 0x17c + 0x38) : (lbl_80172D20 + 0x2d8 + 0x44));
+            s16 *size = (s16 *) ((blob->variant == 0) ? (lbl_80172D58 + 0x144 + 0x38) : (lbl_80172D58 + 0x2a0 + 0x44));
             s32 half = size[1] >> 1;
 
             EnableBlendingB();
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetA(1);
-            DrawColoredQuadAtCorners((TexturedRect *) ((blob->variant == 0) ? (lbl_80172D20 + 0x8c + 0xe0) : (lbl_80172D20 + 0x1b8 + 0x110)), 1,
+            DrawColoredQuadAtCorners((TexturedRect *) ((blob->variant == 0) ? (lbl_80172D58 + 0x54 + 0xe0) : (lbl_80172D58 + 0x180 + 0x110)), 1,
                                      (u8) (s32) (255.0f * blob->bannerAlpha) | 0xFFFFFF00, 0x40, 0xf0 - half, 0x240, half + 0xf0);
         }
 
@@ -92,7 +81,7 @@ void UpdateEndingState(s32 elapsedFrames) {
             EnableBlendingB();
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetA(1);
-            DrawColoredQuadAtCorners((TexturedRect *) (lbl_80172D20 + 0x7c), 1,
+            DrawColoredQuadAtCorners((TexturedRect *) (lbl_80172D58 + 0x44), 1,
                                      (u8) (s32) (255.0f * blob->overlayAlpha) | 0xFFFFFF00, 0, 0, 0x280, 0x1e0);
         }
 
