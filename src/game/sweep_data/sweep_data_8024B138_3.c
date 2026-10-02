@@ -102,7 +102,7 @@
 #include "game/sweep_data/fn_80055D38.h"
 #include "game/sweep_data/fn_800561B0.h"
 #include "game/sweep_data/fn_800566CC.h"
-#include "game/sweep_data/fn_80059F58.h"
+#include "game/DrawShapePrimitiveListed.h"
 #include "game/fn_8005FBEC.h"
 #include "game/DrawBillboardNumber.h"
 #include "game/sweep_data/fn_80062008.h"

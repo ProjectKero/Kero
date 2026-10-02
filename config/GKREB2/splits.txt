@@ -934,6 +934,9 @@ game/sweep_data/sweep_data_8016A868.c:
 game/Nop_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58
 
+game/DrawShapePrimitiveListed.c:
+	.text       start:0x80059F58 end:0x8005A32C
+
 game/InvokeOptionalFieldCallback.c:
 	.text       start:0x8005A32C end:0x8005A364
 

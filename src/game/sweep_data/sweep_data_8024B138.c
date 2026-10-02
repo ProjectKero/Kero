@@ -107,7 +107,7 @@
 #include "game/sweep_data/fn_80055D38.h"
 #include "game/sweep_data/fn_800561B0.h"
 #include "game/sweep_data/fn_800566CC.h"
-#include "game/sweep_data/fn_80059F58.h"
+#include "game/DrawShapePrimitiveListed.h"
 #include "game/fn_8005FBEC.h"
 #include "game/DrawBillboardNumber.h"
 #include "game/sweep_data/fn_80062008.h"
@@ -2476,7 +2476,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     DrawWeightBlendedRenderSlot, NULL,
     fn_800561B0, NULL,
     fn_800566CC, NULL,
-    fn_80059F58, Nop_80059F54,
+    DrawShapePrimitiveListed, Nop_80059F54,
     DrawActorCode0FCurveStrip, DrawActorCode0FCurveStrip,
     fn_80062008, NULL,
     DrawBillboardNodePrimitive, NULL,
