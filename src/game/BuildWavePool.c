@@ -13,6 +13,7 @@
 /**
  * @note Address: 0x8003B7EC
  * @note Size: 0x49C
+ * @note Match: 92.45% (fuzzy)
  *
  * Builds the wave pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepWavePool is the callback), links it to

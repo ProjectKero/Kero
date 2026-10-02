@@ -26,6 +26,7 @@ extern u8 lbl_8024FAA0[]; /* the texture-coordinate tables, 8 bytes a row */
 /**
  * @note Address: 0x8003C4A0
  * @note Size: 0x340
+ * @note Match: 99.52% (fuzzy)
  *
  * Draw callback of a TrailPool: every live particle is a quad facing the
  * camera, `size` either side of the point `origin + velocity * t`, in its
@@ -34,7 +35,7 @@ extern u8 lbl_8024FAA0[]; /* the texture-coordinate tables, 8 bytes a row */
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards if
  * SetActorTexturedBlendState had switched it off.
  */
-void DrawTrailPool(SceneView *view, Actor *node, TrailPool *pool) {
+void DrawTrailPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
     f32 in[4][3];
@@ -45,10 +46,10 @@ void DrawTrailPool(SceneView *view, Actor *node, TrailPool *pool) {
     s32 i;
     TrailParticle *p;
 
-    if (pool->liveCount > 0) {
-        fn_800ABD74(pool, node, cameraMtx.m);
-        fogWasOn = SetActorTexturedBlendState(pool);
-        if (pool->flags & 0x20) {
+    if (((TrailPool *) item)->liveCount > 0) {
+        fn_800ABD74(item, node, cameraMtx.m);
+        fogWasOn = SetActorTexturedBlendState(item);
+        if (((TrailPool *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -56,15 +57,15 @@ void DrawTrailPool(SceneView *view, Actor *node, TrailPool *pool) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + pool->vertexArray * 8, 4);
-        p = pool->particles;
-        for (i = 0; i < pool->count; i++, p++) {
+        GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + ((TrailPool *) item)->vertexArray * 8, 4);
+        p = ((TrailPool *) item)->particles;
+        for (i = 0; i < ((TrailPool *) item)->count; i++, p++) {
             if (p->age >= lbl_8029D210) {
                 QuantizeColor4f(color, p->color);
                 packed = *(u32 *) color;
                 c = (u8 *) &packed;
                 ScaleAddVec((Vec *) in, &p->velocity, p->t, &p->origin);
-                if (pool->flags & 0x20) {
+                if (((TrailPool *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], (Vec *) in, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = in[0][0];
@@ -111,6 +112,7 @@ void DrawTrailPool(SceneView *view, Actor *node, TrailPool *pool) {
 /**
  * @note Address: 0x8003C7E0
  * @note Size: 0x300
+ * @note Match: 100.00% (fuzzy)
  *
  * The task callback of a TrailPool: steps the particles (StepParticlePool),
  * works out how many to start this frame from emitRate and the unspent

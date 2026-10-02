@@ -6,6 +6,6 @@
 #include "game/QuadParticleTask.h"
 #include "game/Scene.h"
 
-void DrawParticleQuads(SceneView *view, Actor *node, QuadParticleTask *task);
+void DrawParticleQuads(SceneView *view, Actor *node, void *item);
 
 #endif

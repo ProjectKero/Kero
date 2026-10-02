@@ -33,6 +33,7 @@ extern const f32 lbl_8029D544;
 /**
  * @note Address: 0x8004CF58
  * @note Size: 0x2FC
+ * @note Match: 97.41% (fuzzy)
  *
  * Sets up the aiming curve on `curve`: makes it an ACTOR_CODE_AIM_CURVE
  * actor, gives it and `landing` their history carriers, puts `landing` a

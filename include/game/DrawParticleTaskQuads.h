@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ParticleTask.h"
 
-void DrawParticleTaskQuads(struct SceneView *view, Actor *node, ParticleTask *task);
+void DrawParticleTaskQuads(struct SceneView *view, Actor *node, void *item);
 
 #endif

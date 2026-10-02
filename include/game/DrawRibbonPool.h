@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/RibbonPool.h"
 
-void DrawRibbonPool(struct SceneView *view, Actor *node, RibbonPool *pool);
+void DrawRibbonPool(struct SceneView *view, Actor *node, void *item);
 
 #endif

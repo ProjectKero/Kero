@@ -54,6 +54,7 @@ f32 GetShapeVertexHeight(Actor *actor, s32 index) {
 /**
  * @note Address: 0x800851E0
  * @note Size: 0x2D0
+ * @note Match: 98.63% (fuzzy)
  *
  * Presses the spiderweb's ring point `spoke` down to `depth` and drags the
  * rest of the ring's points with it, each by the share of `depth` that its
@@ -454,7 +455,7 @@ s32 CreateActorRingShapeRecord(s32 texId, f32 scale) {
 /**
  * @note Address: 0x80085980
  * @note Size: 0x154
- * @note Match: 100% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Finds the point of the actor's shape (the shape table entry its param2
  * picks) nearest to `pos`, comparing on the ground plane after scaling
@@ -497,6 +498,7 @@ s32 FindNearestShapePoint(Actor *actor, Vec *pos) {
 /**
  * @note Address: 0x80085AD4
  * @note Size: 0x2B0
+ * @note Match: 98.77% (fuzzy)
  *
  * The spiderweb's hit handler: a frog that lands within the web's reach
  * sinks into the nearest ring point, which starts the web pressing. The web
@@ -561,6 +563,7 @@ static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraDat
 /**
  * @note Address: 0x80085D84
  * @note Size: 0x29C
+ * @note Match: 99.22% (fuzzy)
  *
  * Per-frame update of a spiderweb: while pressing, the frog sinks along a
  * cosine until the press time is up, then the web rebounds
@@ -636,6 +639,7 @@ void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor) {
 /**
  * @note Address: 0x80086020
  * @note Size: 0x358
+ * @note Match: 99.42% (fuzzy)
  *
  * The spring-back after a press: the pressed spoke rings at a period set by
  * the holder's weight, its swing dying away over six seconds, the holder

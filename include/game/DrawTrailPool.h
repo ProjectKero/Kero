@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/TrailPool.h"
 
-void DrawTrailPool(struct SceneView *view, Actor *node, TrailPool *pool);
+void DrawTrailPool(struct SceneView *view, Actor *node, void *item);
 
 #endif

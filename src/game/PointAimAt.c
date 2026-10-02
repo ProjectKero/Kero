@@ -13,6 +13,7 @@
 /**
  * @note Address: 0x800065CC
  * @note Size: 0x284
+ * @note Match: 96.94% (fuzzy)
  *
  * Points the active player's aim at `target`: the point is kept as
  * `aimPoint` and the flat unit direction to it from `aimFrom` as `aimDir`,

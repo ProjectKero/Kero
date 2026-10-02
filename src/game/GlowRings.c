@@ -105,7 +105,7 @@ s32 TickFadeOutCountdown(void *self, f32 delta) {
  * pointer plus a copy of it (`mr r5,r4; addi r5,r5,0x10`) where this
  * compile computes both from the data pointer.
  */
-void DrawGlowRings(SceneView *view, Actor *node, ParticleItem *item) {
+void DrawGlowRings(SceneView *view, Actor *node, void *rawItem) {
     RingEffectData *data = &lbl_8016BC58;
     AlignedMtx44 mtx;
     f32 age;
@@ -113,14 +113,14 @@ void DrawGlowRings(SceneView *view, Actor *node, ParticleItem *item) {
     f32 blend;
     s32 fog;
 
-    if (item->timer > kFadeCountdownFloorZero) {
-        age = 0.5f * (lbl_8029DE60 - item->timer);
+    if (((ParticleItem *) rawItem)->timer > kFadeCountdownFloorZero) {
+        age = 0.5f * (lbl_8029DE60 - ((ParticleItem *) rawItem)->timer);
         Mtx44Identity(mtx.m);
-        mtx.m[3][0] = item->pos.x;
-        mtx.m[3][1] = item->pos.y;
-        mtx.m[3][2] = item->pos.z;
+        mtx.m[3][0] = ((ParticleItem *) rawItem)->pos.x;
+        mtx.m[3][1] = ((ParticleItem *) rawItem)->pos.y;
+        mtx.m[3][2] = ((ParticleItem *) rawItem)->pos.z;
         SetChannelMtx(0, mtx.m);
-        fog = SetActorTexturedBlendState(item);
+        fog = SetActorTexturedBlendState(rawItem);
         fade = EvaluatePackedCurve(data->rings[0].fade, 4, age);
         if (fade < 1.0f) {
             blend = EvaluatePackedCurve(data->rings[0].blend, 2, age);

@@ -6,6 +6,6 @@
 #include "game/DepthSortedDrawList.h"
 #include "game/Scene.h"
 
-void DrawGlowRings(SceneView *view, Actor *node, ParticleItem *item);
+void DrawGlowRings(SceneView *view, Actor *node, void *item);
 
 #endif

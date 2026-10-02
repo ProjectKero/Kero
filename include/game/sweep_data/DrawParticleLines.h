@@ -6,6 +6,6 @@
 #include "game/ParticleTask.h"
 #include "game/Scene.h"
 
-void DrawParticleLines(SceneView *view, Actor *node, ParticleTask *task);
+void DrawParticleLines(SceneView *view, Actor *node, void *item);
 
 #endif

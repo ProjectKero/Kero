@@ -29,6 +29,7 @@ extern u8 lbl_8024FAA0[]; /* the texture-coordinate tables, 8 bytes a row */
 /**
  * @note Address: 0x8003CEA4
  * @note Size: 0x45C
+ * @note Match: 96.20% (fuzzy)
  *
  * Draw callback of a RibbonPool: every live particle is a ribbon quad along
  * `origin + velocity * t` to `origin + velocity * (t + length)`, as seen
@@ -38,7 +39,7 @@ extern u8 lbl_8024FAA0[]; /* the texture-coordinate tables, 8 bytes a row */
  * the node's space when `flags` has bit 0x20. Fog is put back afterwards if
  * SetActorTexturedBlendState had switched it off.
  */
-void DrawRibbonPool(SceneView *view, Actor *node, RibbonPool *pool) {
+void DrawRibbonPool(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 cameraMtx;
     AlignedMtx44 worldMtx;
     f32 corners[4][3];
@@ -53,13 +54,13 @@ void DrawRibbonPool(SceneView *view, Actor *node, RibbonPool *pool) {
     s32 i;
     RibbonParticle *p;
 
-    if (pool->liveCount > 0) {
-        fn_800ABD74(pool, node, cameraMtx.m);
+    if (((RibbonPool *) item)->liveCount > 0) {
+        fn_800ABD74(item, node, cameraMtx.m);
         cameraMtx.m[3][0] = lbl_8029D210;
         cameraMtx.m[3][1] = lbl_8029D210;
         cameraMtx.m[3][2] = lbl_8029D210;
-        fogWasOn = SetActorTexturedBlendState(pool);
-        if (pool->flags & 0x20) {
+        fogWasOn = SetActorTexturedBlendState(item);
+        if (((RibbonPool *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -67,9 +68,9 @@ void DrawRibbonPool(SceneView *view, Actor *node, RibbonPool *pool) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_INDEX8, GX_TEX_ST, GX_S16, 0xE);
         FlushChannelState();
-        GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + pool->vertexArray * 8, 4);
-        p = pool->particles;
-        for (i = 0; i < pool->count; i++, p++) {
+        GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + ((RibbonPool *) item)->vertexArray * 8, 4);
+        p = ((RibbonPool *) item)->particles;
+        for (i = 0; i < ((RibbonPool *) item)->count; i++, p++) {
             if (p->age >= lbl_8029D210) {
                 f32 reach;
                 f32 half;
@@ -84,7 +85,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, RibbonPool *pool) {
                 ScaleVec((Vec *) corners[0], &p->velocity, p->t);
                 reach = p->length + p->t;
                 ScaleVec((Vec *) corners[1], &p->velocity, reach);
-                if (pool->flags & 0x20) {
+                if (((RibbonPool *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], &p->origin, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->origin.x;
@@ -129,6 +130,7 @@ void DrawRibbonPool(SceneView *view, Actor *node, RibbonPool *pool) {
 /**
  * @note Address: 0x8003D300
  * @note Size: 0x4C4
+ * @note Match: 97.66% (fuzzy)
  *
  * The task callback of a RibbonPool. Every live ribbon ages by `dt` (a ribbon
  * past its lifetime is freed), grows by its length and width rates and has its

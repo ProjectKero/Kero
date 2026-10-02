@@ -13,6 +13,7 @@
 /**
  * @note Address: 0x8003D7C4
  * @note Size: 0x488
+ * @note Match: 92.39% (fuzzy)
  *
  * Builds the noise pool of `owner` at `index` (owner+0x68 + index*4) from
  * `params`: allocates its task (StepNoisePool is the callback), links it to

@@ -27,7 +27,7 @@
  * size, in its colour. Fog and lighting are switched off and additive-style
  * blending on while it draws.
  */
-void DrawParticleLines(SceneView *view, Actor *node, ParticleTask *task) {
+void DrawParticleLines(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 channelMtx;
     AlignedMtx44 worldMtx;
     s32 fogOn;
@@ -36,12 +36,12 @@ void DrawParticleLines(SceneView *view, Actor *node, ParticleTask *task) {
     s32 i;
     TaskParticle *p;
 
-    if (task->liveCount > 0) {
+    if (((ParticleTask *) item)->liveCount > 0) {
         Mtx44Identity(channelMtx.m);
         SetChannelMtx(0, channelMtx.m);
         GetChannelMtx(1, channelMtx.m);
         TransposeMtx44InPlace(channelMtx.m);
-        if (task->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogOn);
@@ -66,8 +66,8 @@ void DrawParticleLines(SceneView *view, Actor *node, ParticleTask *task) {
         SetVtxAttr(0, 9, 1, 1, 4, 0);
         SetVtxAttr(0, 0xB, 1, 1, 5, 0);
         FlushChannelState();
-        p = task->particles;
-        for (i = 0; i < task->count; i++, p++) {
+        p = ((ParticleTask *) item)->particles;
+        for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= 0.0f) {
                 QuantizeColor4f(packed, p->color);
                 *(u32 *) color = *(u32 *) packed;

@@ -130,7 +130,7 @@
 #include "game/fn_800AA65C.h"
 #include "game/DrawShapePrimitive.h"
 #include "game/sweep_data/fn_800AB21C.h"
-#include "game/sweep_data/fn_800AB738.h"
+#include "game/fn_800AB738.h"
 #include "game/CardWorkerThread.h"
 #include "game/PoolNodeReleaseHook.h"
 #include "game/DrawWidgetGlyphGrid.h"
@@ -2488,29 +2488,28 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
 };
 
 /* Per-item-kind draw handlers for particle node items (DrawParticleNode,
- * DrawDepthSortedDraws, DrawPlayerParticleItems). The handlers' own
- * declarations are not yet unified onto ParticleItemDrawFn. */
+ * DrawDepthSortedDraws, DrawPlayerParticleItems). */
 ParticleItemDrawFn lbl_8024FC50[20] = {
-    (ParticleItemDrawFn) fn_800AB738,
-    (ParticleItemDrawFn) DrawParticleLines,
-    (ParticleItemDrawFn) fn_800AB21C,
+    fn_800AB738,
+    DrawParticleLines,
+    fn_800AB21C,
     NULL,
-    (ParticleItemDrawFn) fn_8003DC4C,
-    (ParticleItemDrawFn) DrawRibbonPool,
-    (ParticleItemDrawFn) DrawTrailPool,
-    (ParticleItemDrawFn) fn_8004FEB8,
-    (ParticleItemDrawFn) Nop_800AB218,
-    (ParticleItemDrawFn) fn_80055D38,
-    (ParticleItemDrawFn) fn_800556EC,
-    (ParticleItemDrawFn) DrawGlowRings,
-    (ParticleItemDrawFn) DrawFadingParticleItem,
-    (ParticleItemDrawFn) fn_80050B00,
-    (ParticleItemDrawFn) fn_80032EF8,
-    (ParticleItemDrawFn) DrawParticleTaskQuads,
-    (ParticleItemDrawFn) DrawParticleQuads,
-    (ParticleItemDrawFn) DrawParticleBillboards,
-    (ParticleItemDrawFn) fn_8003BC88,
-    (ParticleItemDrawFn) fn_80055290
+    fn_8003DC4C,
+    DrawRibbonPool,
+    DrawTrailPool,
+    fn_8004FEB8,
+    Nop_800AB218,
+    fn_80055D38,
+    fn_800556EC,
+    DrawGlowRings,
+    DrawFadingParticleItem,
+    fn_80050B00,
+    fn_80032EF8,
+    DrawParticleTaskQuads,
+    DrawParticleQuads,
+    DrawParticleBillboards,
+    fn_8003BC88,
+    fn_80055290
 };
 
 /* lbl_8024FBD0's counterpart for nodes with flags bit 0x04000000, which

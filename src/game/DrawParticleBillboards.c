@@ -32,7 +32,7 @@
  *
  * NonMatching: retail reloads the texture coordinate constants at every vertex and saves five registers with stmw.
  */
-void DrawParticleBillboards(SceneView *view, Actor *node, ParticleTask *task) {
+void DrawParticleBillboards(SceneView *view, Actor *node, void *item) {
     AlignedMtx44 worldMtx;
     AlignedMtx44 cameraMtx;
     f32 in[4][3];
@@ -42,10 +42,10 @@ void DrawParticleBillboards(SceneView *view, Actor *node, ParticleTask *task) {
     s32 i;
     TaskParticle *p;
 
-    if (task->liveCount > 0) {
+    if (((ParticleTask *) item)->liveCount > 0) {
         RenderSlotExtraData *ownerExtra;
 
-        fn_800ABD74(task, node, cameraMtx.m);
+        fn_800ABD74(item, node, cameraMtx.m);
         ownerExtra = owner->extraData;
         GetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, &fogWasOn);
         if (fogWasOn != 0) {
@@ -61,11 +61,11 @@ void DrawParticleBillboards(SceneView *view, Actor *node, ParticleTask *task) {
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (task->flags >> 0xD) & 1);
+        SetRenderOption(RENDER_OPTION_Z_UPDATE_ENABLE, (((ParticleTask *) item)->flags >> 0xD) & 1);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_COMP0, 4);
         SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
-        if (task->flags & 0x20) {
+        if (((ParticleTask *) item)->flags & 0x20) {
             BuildNodeLocalToWorldMtx(worldMtx.m, node);
         }
         ClearVtxDesc(GX_VTXFMT0);
@@ -73,8 +73,8 @@ void DrawParticleBillboards(SceneView *view, Actor *node, ParticleTask *task) {
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
         FlushChannelState();
-        p = task->particles;
-        for (i = 0; i < task->count; i++, p++) {
+        p = ((ParticleTask *) item)->particles;
+        for (i = 0; i < ((ParticleTask *) item)->count; i++, p++) {
             if (p->age >= lbl_8029E878) {
                 u32 packed = 0xFFFFFFFF;
                 u8 *color = (u8 *) &packed;
@@ -116,7 +116,7 @@ void DrawParticleBillboards(SceneView *view, Actor *node, ParticleTask *task) {
                     in[3][1] = -s;
                     in[3][2] = lbl_8029E878;
                 }
-                if (task->flags & 0x20) {
+                if (((ParticleTask *) item)->flags & 0x20) {
                     TransformPoint(&cameraMtx.m[3][0], &p->pos, worldMtx.m);
                 } else {
                     cameraMtx.m[3][0] = p->pos.x;
