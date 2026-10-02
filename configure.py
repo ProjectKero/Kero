@@ -947,6 +947,7 @@ config.libs = [
             Object(NonMatching, "game/InitActorCode3B.c"),
             Object(Matching, "game/BindStateTexture.c"),
             Object(NonMatching, "game/InitActorCode3A.c"),
+            Object(NonMatching, "game/DrawParticleBillboards.c"),
             Object(Matching, "game/fn_8008F928.c"),
             Object(Matching, "game/AppendPositionHistory.c"),
             Object(Matching, "game/fn_8008F994.c"),

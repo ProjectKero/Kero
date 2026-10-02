@@ -119,7 +119,7 @@
 #include "game/UpdateSceneViewDuel.h"
 #include "game/UpdateSceneViewBlendOrbit.h"
 #include "game/UpdateSceneViewShake.h"
-#include "game/sweep_data/fn_8008F4C8.h"
+#include "game/DrawParticleBillboards.h"
 #include "game/fn_800AA430.h"
 #include "game/fn_800AA480.h"
 #include "game/fn_800AA4D4.h"
@@ -2508,7 +2508,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     (ParticleItemDrawFn) fn_80032EF8,
     (ParticleItemDrawFn) fn_800391DC,
     (ParticleItemDrawFn) DrawParticleQuads,
-    (ParticleItemDrawFn) fn_8008F4C8,
+    (ParticleItemDrawFn) DrawParticleBillboards,
     (ParticleItemDrawFn) fn_8003BC88,
     (ParticleItemDrawFn) fn_80055290
 };

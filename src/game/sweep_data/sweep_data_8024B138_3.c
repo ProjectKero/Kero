@@ -114,7 +114,7 @@
 #include "game/UpdateSceneViewDuel.h"
 #include "game/UpdateSceneViewBlendOrbit.h"
 #include "game/UpdateSceneViewShake.h"
-#include "game/sweep_data/fn_8008F4C8.h"
+#include "game/DrawParticleBillboards.h"
 #include "game/fn_800AA430.h"
 #include "game/fn_800AA480.h"
 #include "game/fn_800AA4D4.h"

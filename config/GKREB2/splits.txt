@@ -1569,6 +1569,9 @@ game/AppendPositionHistory.c:
 game/InitActorCode3A.c:
 	.text       start:0x8008F370 end:0x8008F4C8
 
+game/DrawParticleBillboards.c:
+	.text       start:0x8008F4C8 end:0x8008F928
+
 game/fn_8008F928.c:
 	.text       start:0x8008F928 end:0x8008F994
 
