@@ -201,7 +201,7 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
             for (i = 0; i < 6; i++) {
                 if (SquareDistVec(&walk->spark[0]->pos, &player->pos) < reachSquared) {
-                    fn_80062350(walk->spark[0]);
+                    fn_80062350(walk->spark[0], player, &player->pos);
                 }
                 walk = (ActorCode22ExtraData *) ((u8 *) walk + 4);
             }

@@ -146,7 +146,7 @@ void TickActorCode0D(ActorTick *tick, Actor *actor) {
 
             SubVec(&diff, &ctx->rider->pos, &part->pos);
             if (ComputeDistance3D(&diff.x) < reach + radius) {
-                fn_80062350(part);
+                fn_80062350(part, ctx->rider, &part->pos);
             }
         }
     }

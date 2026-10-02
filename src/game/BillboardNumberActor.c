@@ -711,9 +711,9 @@ s32 fn_80062300(void) {
  * struct/field names past the confirmed Actor/Scene fields
  * unconfirmed - kept as raw offsets.
  */
-s32 fn_80062350(void *a) {
-    u8 *sub = (u8 *) ((Actor *) a)->extraData;
-    Actor *actor = (Actor *) a;
+s32 fn_80062350(Actor *target, Actor *mover, Vec *moverPos) {
+    u8 *sub = (u8 *) target->extraData;
+    Actor *actor = target;
 
     if (sub[0x1e] == 0) {
         s32 leftover;

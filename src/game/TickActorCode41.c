@@ -101,7 +101,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
 
         extra->timer = extra->timer + tick->dt;
         if (extra->timer / lbl_8029EAD8 >= lbl_8029EADC) {
-            fn_80062350(extra->catcher);
+            fn_80062350(extra->catcher, held, &held->pos);
             fn_800128F8(held, held->extraData);
             extra->state = 3;
             return;

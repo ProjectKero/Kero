@@ -2,7 +2,10 @@
 #define _GAME_COMPAREANDTRIGGERHEIGHT
 
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
 
-s32 CompareAndTriggerHeight(void *a, void *b);
+/* A hit handler (target, mover, moverPos): fn_80062350 runs on `target` when it is lower than `mover`. */
+s32 CompareAndTriggerHeight(Actor *target, Actor *mover, Vec *moverPos);
 
 #endif

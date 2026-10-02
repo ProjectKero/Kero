@@ -314,7 +314,7 @@ void fn_800672D8(void *a, Actor *self, void *extra) {
             Actor *child = *(Actor **) (p + 0x28);
 
             if (child != NULL && !(child->flags & 0x20000000)) {
-                fn_80062350(child);
+                fn_80062350(child, *(Actor **) (rec + 0x1C), &child->pos);
             }
         }
 

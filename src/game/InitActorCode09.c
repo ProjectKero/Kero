@@ -37,10 +37,10 @@ Actor *InitActorCode09(Actor *actor, s32 b, s32 order, u16 first, u16 second, u1
     child = AllocChildActorWithShapeRecordBuffer((s32) actor);
     child->flags &= ~4;
     extra = (ActorCode9ExtraData *) actor->extraData;
-    extra->unk1C = 0;
+    extra->phase = 0;
     extra->actor = actor;
     extra->child = child;
-    extra->unk2C = b;
+    extra->eventCode = b;
     extra->order = order;
     switch (order) {
     case 0:

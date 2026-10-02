@@ -828,6 +828,7 @@ config.libs = [
             Object(Matching, "game/fn_80041C40.c"),
             Object(NonMatching, "game/TickActorCode08.c"),
             Object(Matching, "game/ActorCounterByte0x1D_2.c"),
+            Object(NonMatching, "game/TickActorCode09.c"),
             Object(Matching, "game/ActorCounterByte0x1E_1.c"),
             Object(Matching, "game/InitActorCode09.c"),
             Object(Matching, "game/WorldHubPauseMenu.c"),

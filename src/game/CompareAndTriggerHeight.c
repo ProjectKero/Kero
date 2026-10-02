@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/Actor.h"
 #include "game/fn_80062350.h"
 #include "game/CompareAndTriggerHeight.h"
 
@@ -8,14 +9,12 @@
  * @note Size: 0x3C
  * @note Match: 100.00% (fuzzy)
  *
- * Compares both args' +0x3C float fields; if a's is less than b's, calls
- * fn_80062350(a) (the real leftover r3 value from the compare, per that
- * function's own confirmed real signature - see game/fn_80062300.c) and
- * returns TRUE, else returns FALSE.
+ * A hit handler: if the target's height (pos.y) is below the mover's, runs
+ * fn_80062350 with all three arguments and returns TRUE, else returns FALSE.
  */
-s32 CompareAndTriggerHeight(void *a, void *b) {
-    if (*(f32 *) ((u8 *) a + 0x3C) < *(f32 *) ((u8 *) b + 0x3C)) {
-        fn_80062350(a);
+s32 CompareAndTriggerHeight(Actor *target, Actor *mover, Vec *moverPos) {
+    if (target->pos.y < mover->pos.y) {
+        fn_80062350(target, mover, moverPos);
         return 1;
     }
     return 0;

@@ -116,11 +116,11 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
         return ResetActorCounterByte0x1EToOne_2(target);
     case ACTOR_CODE_1F:
     case ACTOR_CODE_42:
-        return fn_80062350(target);
+        return fn_80062350(target, mover, moverPos);
     case ACTOR_CODE_24:
         return HitActorCode24(target, mover, moverPos);
     case ACTOR_CODE_25:
-        return CompareAndTriggerHeight(target, mover);
+        return CompareAndTriggerHeight(target, mover, moverPos);
     case ACTOR_CODE_28:
     case ACTOR_CODE_2C:
         return HitSwitch(target, mover, moverPos);

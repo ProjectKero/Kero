@@ -120,7 +120,7 @@ static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData 
         Actor *part = ctx->parts[i];
 
         if (part->pos.y + part->vecA.y <= held->pos.y && IsActorCounterByte0x1EZero(part)) {
-            fn_80062350(part);
+            fn_80062350(part, held, &held->pos);
         }
     }
     return 0;
