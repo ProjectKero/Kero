@@ -1643,20 +1643,9 @@ game/TypewriterText.c:
 game/BottleCapState_2.c:
 	.text       start:0x8008AF50 end:0x8008AF9C
 
-game/StepBottleCapGallery.c:
-	.text       start:0x8008AF9C end:0x8008BA30
-
-game/UpdateBottleCapGallery.c:
-	.text       start:0x8008BA30 end:0x8008BEFC
-
-game/DrawBottleCapGalleryPanel.c:
-	.text       start:0x8008BEFC end:0x8008C378
-
-game/BottleCapState.c:
-	.text       start:0x8008C378 end:0x8008C3C0
-
-game/InitBottleCapState.c:
-	.text       start:0x8008C3C0 end:0x8008C654
+game/BottleCapGallery.c:
+	.text       start:0x8008AF9C end:0x8008C654
+	.sdata2     start:0x8029E760 end:0x8029E798
 
 game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8

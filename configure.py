@@ -951,13 +951,9 @@ config.libs = [
             Object(Matching, "game/fn_8008A7D0.c"),
             Object(Matching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
-            Object(NonMatching, "game/StepBottleCapGallery.c"),  # StepBottleCapGallery (0x8008AF9C, size 0x2AC) and HandleBottleCapGalleryInput (0x8008B248, size 0x7E8): the Bottle Cap gallery screen's per-update logic.
-            Object(NonMatching, "game/UpdateBottleCapGallery.c"),  # UpdateBottleCapGallery (was fn_8008BA30): first-time decompile of the Bottle Cap gallery screen's per-frame update+draw orchestrator - 74.4% fuzzy, register-allocation/stack-frame residuals only - see file's own comment.
-            Object(NonMatching, "game/DrawBottleCapGalleryPanel.c"),  # DrawBottleCapGalleryPanel (was fn_8008BEFC): first-time decompile of the gallery's background/chrome draw pass - 71.9% fuzzy, register-allocation residuals only - see file's own comment.
-            Object(Matching, "game/BottleCapState.c"),
+            Object(NonMatching, "game/BottleCapGallery.c"),  # BottleCapGallery: fused from StepBottleCapGallery.c, UpdateBottleCapGallery.c, DrawBottleCapGalleryPanel.c, BottleCapState.c, InitBottleCapState.c (address-contiguous 0x8008AF9C-0x8008C654). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_80134C74.c"),
             Object(Matching, "game/StartActorEvent.c"),
-            Object(NonMatching, "game/InitBottleCapState.c"),  # InitBottleCapState (0x8008C3C0, size 0x294): previously-unclaimed gap, already real-named via symbols.txt but with an unimplemented header. GAME_STATE_BOCAP (15)'s real init handler - allocates+zeros a 0x1F90-byte state blob, builds the real 50-entry 0xA0-stride gallery slot array (state+0x50, same "0xA0-byte grid slot record" game/DrawBottleCapGalleryPanel.c/game/UpdateBottleCapGallery.c's own comments already document) by testing each id against g_currentSaveSlot's own confirmed 50-bit Bottle Cap unlock bitmask, then the shared overlay-setup tail this project's other Init*State siblings use. NonMatching, 49/170 real instruction diffs (elfutil.py diff_symbol) - tail is byte-exact, remaining gap is loop register-allocation tie-break. Found+fixed 4 real bugs during landing (missing 16-byte alignment attribute causing a wrong prologue shape, 10 anonymous-vs-named pooled float constants, 2 missing field writes, fn_800ABF8C wrongly inlined instead of called). See file's own comment.
             Object(Matching, "game/sweep/sweep_8008C654.c"),
             Object(NonMatching, "game/TickTimedSequence.c"),
             Object(NonMatching, "game/StartTimedSequence.c"),
