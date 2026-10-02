@@ -6,7 +6,7 @@
 #include "game/ReleaseActorPoolNode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataShortField0x28.h"
-#include "game/fn_800438AC.h"
+#include "game/InitActorCode09.h"
 
 extern const f32 lbl_8029D350;
 extern const f32 lbl_8029D374;
@@ -24,7 +24,7 @@ extern const f32 lbl_8029D378;
  * first, second, third; 1: first, third, second; 2: the same order with
  * later times), and gets short field 0x28 set to -1. Returns `actor`.
  */
-Actor *fn_800438AC(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third) {
+Actor *InitActorCode09(Actor *actor, s32 b, s32 order, u16 first, u16 second, u16 third) {
     ActorCode9ExtraData *extra;
     Actor *child;
 

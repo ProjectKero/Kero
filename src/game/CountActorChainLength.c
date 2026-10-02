@@ -14,7 +14,7 @@
  * into a single indexed load, 2 sites short of retail's
  * 2-instruction-per-site shape.
  */
-s32 fn_80037138(void *actor) {
+s32 CountActorChainLength(void *actor) {
     void *cur = *(void **) ((u8 *) actor + 0x74);
     s32 count = 0;
     u8 *ptr = (u8 *) cur + 0x1C;

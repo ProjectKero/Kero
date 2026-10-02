@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *fn_80049ED0(Actor *source, Actor *target);
+Actor *InitActorCode0D(Actor *source, Actor *target);
 
 #endif

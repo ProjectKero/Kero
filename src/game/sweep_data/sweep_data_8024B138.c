@@ -97,7 +97,7 @@
 #include "game/sweep_data/fn_8003DC4C.h"
 #include "game/sweep_data/fn_80042B18.h"
 #include "game/UpdateSceneViewPathFollow.h"
-#include "game/sweep_data/fn_8004A6A4.h"
+#include "game/sweep_data/DrawQuadBatchNode.h"
 #include "game/sweep_data/DrawSpriteNode.h"
 #include "game/sweep_data/DrawFadingParticleItem.h"
 #include "game/sweep_data/fn_8004FEB8.h"
@@ -2481,7 +2481,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     fn_80062008, NULL,
     fn_800619FC, NULL,
     NULL, NULL,
-    fn_8004A6A4, NULL,
+    DrawQuadBatchNode, NULL,
     fn_8007C4D4, NULL,
     fn_800786C8, NULL,
     DrawActorCode33, NULL,

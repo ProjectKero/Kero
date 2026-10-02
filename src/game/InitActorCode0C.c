@@ -22,7 +22,7 @@ extern const f32 kTwoPointZero; /* 2.0f */
  * default). Returns arg1. Real struct/field names and function name
  * unconfirmed.
  */
-void *fn_8004C2B4(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
+void *InitActorCode0C(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     void *sub;
     void *outer;
     u16 kind;

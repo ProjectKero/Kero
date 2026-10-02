@@ -591,7 +591,7 @@ game/ActorCounterByte0x1D_1.c:
 game/InitActorCode06.c:
 	.text       start:0x80036EC0 end:0x80037138
 
-game/fn_80037138.c:
+game/CountActorChainLength.c:
 	.text       start:0x80037138 end:0x80037164
 
 game/SetActorSubStateAnglesAt0x58.c:
@@ -692,7 +692,7 @@ game/fn_80041C40.c:
 game/ActorCounterByte0x1D_2.c:
 	.text       start:0x80042558 end:0x80042580
 
-game/fn_80042580.c:
+game/InitActorCode08.c:
 	.text       start:0x80042580 end:0x80042700
 
 game/ResetLevelExitGlobals.c:
@@ -717,7 +717,7 @@ game/ResetActorCounterByte0x1D.c:
 game/ActorCounterByte0x1E_1.c:
 	.text       start:0x80043884 end:0x800438AC
 
-game/fn_800438AC.c:
+game/InitActorCode09.c:
 	.text       start:0x800438AC end:0x80043A74
 
 game/WorldHubPauseMenu.c:
@@ -751,7 +751,7 @@ game/UpdateSceneViewPathFollow.c:
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049ED0
 
-game/fn_80049ED0.c:
+game/InitActorCode0D.c:
 	.text       start:0x80049ED0 end:0x8004A074
 
 game/fn_8004A074.c:
@@ -764,7 +764,7 @@ game/ActorCode0F.c:
 game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4
 
-game/fn_8004A6A4.c:
+game/DrawQuadBatchNode.c:
 	.text       start:0x8004A6A4 end:0x8004A870
 
 game/CheckAndMarkSlotFlag.c:
@@ -776,7 +776,7 @@ game/TickActorCode0C.c:
 game/ActorCounterByte0x1D_3.c:
 	.text       start:0x8004C27C end:0x8004C2B4
 
-game/fn_8004C2B4.c:
+game/InitActorCode0C.c:
 	.text       start:0x8004C2B4 end:0x8004C3F4
 
 game/DispatchChampionBallMarker.c:

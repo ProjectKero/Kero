@@ -9,7 +9,7 @@
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/FlagAncestorGroups.h"
-#include "game/fn_80042580.h"
+#include "game/InitActorCode08.h"
 
 extern const f32 lbl_8029D2D4;
 extern const f32 lbl_8029D2F0;
@@ -28,7 +28,7 @@ extern const f32 lbl_8029D318;
  * timers, and queues history entries on the child for the first, fifth and
  * sixth of them. Returns `actor`.
  */
-Actor *fn_80042580(Actor *actor, s32 *slotIds, s32 c) {
+Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
     ActorType8SequenceExtraData *extra;
     Actor *child;
 

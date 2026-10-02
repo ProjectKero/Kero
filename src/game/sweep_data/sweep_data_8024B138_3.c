@@ -92,7 +92,7 @@
 #include "game/sweep_data/fn_8003DC4C.h"
 #include "game/sweep_data/fn_80042B18.h"
 #include "game/UpdateSceneViewPathFollow.h"
-#include "game/sweep_data/fn_8004A6A4.h"
+#include "game/sweep_data/DrawQuadBatchNode.h"
 #include "game/sweep_data/DrawSpriteNode.h"
 #include "game/sweep_data/DrawFadingParticleItem.h"
 #include "game/sweep_data/fn_8004FEB8.h"

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-Actor *fn_80042580(Actor *actor, s32 *slotIds, s32 c);
+Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c);
 
 #endif

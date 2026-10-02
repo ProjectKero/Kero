@@ -20,7 +20,7 @@ typedef struct QuadBatch {
     u32 tint;                 /* 0x1D00 */
 } QuadBatch;
 
-/* Actor.extraData of the node fn_8004A6A4 draws. */
+/* Actor.extraData of the node DrawQuadBatchNode draws. */
 typedef struct QuadBatchExtraData {
     u8 pad00[0x1C];
     QuadBatch batch;          /* 0x1C */

@@ -6,7 +6,7 @@
 
 struct Actor;
 
-/* Actor.extraData set up by fn_80049ED0 (InitCtxSubtypeAndAllocExtraData code
+/* Actor.extraData set up by InitActorCode0D (InitCtxSubtypeAndAllocExtraData code
  * 0xD): a polyline of up to eleven points and the running length at each. Only
  * the fields that function touches are named. */
 typedef struct ActorCode13ExtraData {

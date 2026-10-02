@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80037138(s32 arg);
+s32 CountActorChainLength(s32 arg);
 
 #endif

@@ -3,7 +3,7 @@
 #include "game/ActorCode13ExtraData.h"
 #include "game/AllocActor.h"
 #include "game/RenderSlotFlags.h"
-#include "game/fn_80049ED0.h"
+#include "game/InitActorCode0D.h"
 
 extern const f32 lbl_8029D448;
 
@@ -37,7 +37,7 @@ static inline void AppendPoint(Actor *actor) {
  * and `source`. Returns the actor. The points are added by AppendPoint,
  * which leaves their coordinates unset.
  */
-Actor *fn_80049ED0(Actor *source, Actor *target) {
+Actor *InitActorCode0D(Actor *source, Actor *target) {
     Actor *actor = AllocActor(3, (u32) source, -1);
     ActorCode13ExtraData *extra;
 

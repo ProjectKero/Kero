@@ -239,7 +239,7 @@ typedef struct {
 #include "game/AppendActorExtraDataFields.h"
 #include "game/fn_80049DC0.h"
 #include "game/fn_80049E48.h"
-#include "game/fn_80049ED0.h"
+#include "game/InitActorCode0D.h"
 #include "game/fn_8004CF58.h"
 #include "game/AppendMotionTrailActor.h"
 #include "game/fn_8004EA90.h"
@@ -3511,7 +3511,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
  * @note Match: 72.64% (fuzzy)
  *
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
- * fn_80049ED0, storing its return into record->result.
+ * InitActorCode0D, storing its return into record->result.
  *
  * NOT byte-matched (17 words, all register-allocation/scheduling) -
  * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpInitSwitch.c.
@@ -3519,7 +3519,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
 void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_80049ED0(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) InitActorCode0D(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
 }
 
 /**

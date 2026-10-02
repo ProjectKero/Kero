@@ -6,7 +6,7 @@
 #include "game/QuadBatchExtraData.h"
 #include "game/RenderPipelineState.h"
 #include "game/ShapeRecord.h"
-#include "game/sweep_data/fn_8004A6A4.h"
+#include "game/sweep_data/DrawQuadBatchNode.h"
 
 /**
  * @note Address: 0x8004A6A4
@@ -19,7 +19,7 @@
  * 64 quads as 6 vertices each: three corners with the front normal, then the
  * same corners in the other winding with the back normal.
  */
-void fn_8004A6A4(Actor *node, void *item) {
+void DrawQuadBatchNode(Actor *node, void *item) {
     QuadBatchExtraData *extra = (QuadBatchExtraData *) ((Actor *) node)->extraData;
     QuadBatch *batch = &extra->batch;
     QuadBatchBlock *quad;

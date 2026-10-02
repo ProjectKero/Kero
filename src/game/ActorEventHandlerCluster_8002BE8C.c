@@ -6,7 +6,7 @@
 #include "game/fn_80035498.h"
 #include "game/fn_80035574.h"
 #include "game/InitActorCode06.h"
-#include "game/fn_80037138.h"
+#include "game/CountActorChainLength.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpForwardActorInitValue25.h"
 #include "game/OpForwardActorInitValue26.h"
@@ -106,14 +106,14 @@ void OpInitActorCode6(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100% (fuzzy)
  *
- * Calls fn_80037138(stack[-1]) and stores the result into dest->result
+ * Calls CountActorChainLength(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_80037138(stack[-1]);
+    dest->result = CountActorChainLength(stack[-1]);
 }
 
 /**

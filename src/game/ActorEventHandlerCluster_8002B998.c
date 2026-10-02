@@ -6,10 +6,10 @@
 #include "game/SetActorSubStateAnglesAt0x44.h"
 #include "game/SetProjectileVelocity.h"
 #include "game/fn_80041B44.h"
-#include "game/fn_80042580.h"
+#include "game/InitActorCode08.h"
 #include "game/SpawnActorCode0FWithTextures.h"
 #include "game/SpawnScaledActorCopy.h"
-#include "game/fn_800438AC.h"
+#include "game/InitActorCode09.h"
 #include "game/SpawnActorCopy.h"
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/OpDecrementActorCounterByte0x1D_4.h"
@@ -133,12 +133,12 @@ void OpIncrementActorCounterByte0x1E_1(ActorEventRecord *unused, void *ctx) {
  *
  * Event-forwarder: unpacks 3 int argSlots plus, for the remaining 3
  * argSlots (each treated as a pointer), each one's own +0x14 u16
- * field into fn_800438AC, storing its return in dest->result. Reached
+ * field into InitActorCode09, storing its return in dest->result. Reached
  * only through g_actorEventOpcodeTable.
  */
 void OpForwardSpawnParamsWithChannels(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_800438AC((Actor *) stack[-6], stack[-5], stack[-4],
+    dest->result = (s32) InitActorCode09((Actor *) stack[-6], stack[-5], stack[-4],
         *(u16 *) ((u8 *) (void *) stack[-3] + 0x14),
         *(u16 *) ((u8 *) (void *) stack[-2] + 0x14),
         *(u16 *) ((u8 *) (void *) stack[-1] + 0x14));
@@ -218,11 +218,11 @@ void OpIncrementActorCounterByte0x1D_2(ActorEventRecord *unused, void *ctx) {
  *
  * Event-forwarder: resolves an argSlot-encoded relative offset against
  * dest->ownerPtr via ResolveRelOffsetEntry, adds 4, and forwards it
- * plus 2 more argSlots into fn_80042580, storing its return in
+ * plus 2 more argSlots into InitActorCode08, storing its return in
  * dest->result - same shape as the OpForwardResolvedOffsetCallN
  * family. Reached only through g_actorEventOpcodeTable.
  */
 void OpForwardResolvedOffsetCall1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_80042580((Actor *) stack[-3], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
+    dest->result = (s32) InitActorCode08((Actor *) stack[-3], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-2]) + 4), stack[-1]);
 }
