@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw);
+void OpSettleYOnGround(ActorEventRecord *dest, void *stackRaw);
 
 #endif

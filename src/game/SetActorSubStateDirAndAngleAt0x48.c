@@ -16,7 +16,7 @@
  * Address-contiguous with the already-landed game/SetActorSubStateAnglesAt0x58.c
  * (same `kDegToRadAngle0x58` constant, same +0x74 "sub" sub-object
  * pattern). Called by game/ForwardSpawnEffectParams2.c's own
- * `OpForwardSpawnEffectParams2` (actor-event opcode 264), which unpacks
+ * `OpSetActorSubStateDirAndAngleAt0x48` (actor-event opcode 264), which unpacks
  * `ctx`/`targetX`/`targetZ`/`value`/`angleDeg` from its own bytecode
  * request block. Computes a 2D delta `(dx,dz) = (targetX-ctx->0x38,
  * targetZ-ctx->0x40)`, normalizes it via `kRsqrtNRCoeffs`'s standard

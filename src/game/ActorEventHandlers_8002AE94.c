@@ -19,7 +19,7 @@
 #include "game/OpSetSfxModulation.h"
 #include "game/OpSetSfxReverb.h"
 #include "game/OpSetSfxChorus.h"
-#include "game/OpForwardTwoValues5.h"
+#include "game/OpInvokeSoundFnWithCriticalSectionCategory0x40.h"
 #include "game/OpPlaySfxPanned.h"
 #include "game/OpSetSfxVolume.h"
 #include "game/OpSetSfxPanning.h"
@@ -599,7 +599,7 @@ void OpPlaySfxPanned(ActorEventRecord *dest, void *stackRaw) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer.
  */
-void OpForwardTwoValues5(ActorEventRecord *dest, void *stackRaw) {
+void OpInvokeSoundFnWithCriticalSectionCategory0x40(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardToInvokeSoundFnWithCriticalSectionCategory0x40(stack[-2], stack[-1]);
 }
@@ -721,7 +721,7 @@ void OpSetLevelSlotStateByteAndFlag(ActorEventRecord *dest, void *stackRaw) {
  * SetActorExtraDataFloatField0x68 (game/SetActorExtraDataFloatField0x68.c) -
  * this is that function's previously-unidentified caller.
  */
-void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack) {
+void OpSetActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetActorExtraDataFloatField0x68((Actor *) argStack[-2], *(f32 *) &argStack[-1]);

@@ -3,7 +3,7 @@
 #include "game/fn_800CC418.h"
 #include "game/ForwardTwoValues35Target.h"
 #include "game/OpForwardActorInitValue7.h"
-#include "game/OpForwardTwoValues35.h"
+#include "game/OpSetMusicStreamVolumeRamp.h"
 
 
 /**
@@ -32,7 +32,7 @@ void OpForwardActorInitValue7(ActorEventRecord *unused, void *ctx) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues35(ActorEventRecord *dest, void *stackRaw) {
+void OpSetMusicStreamVolumeRamp(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     ForwardToSetMusicStreamVolumeRamp(stack[-2], stack[-1]);
 }

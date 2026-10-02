@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardSpawnEffectParams2(ActorEventRecord *unused, void *endRaw);
+void OpSetActorSubStateDirAndAngleAt0x48(ActorEventRecord *unused, void *endRaw);
 
 #endif

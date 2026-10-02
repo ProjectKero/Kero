@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 #include "game/SetActorSubStateDirAndAngleAt0x48.h"
-#include "game/OpForwardSpawnEffectParams2.h"
+#include "game/OpSetActorSubStateDirAndAngleAt0x48.h"
 
 
 /**
@@ -15,7 +15,7 @@
  * Reached only through g_actorEventOpcodeTable, entry 264 (no direct
  * `bl` callers found anywhere else in the project).
  */
-void OpForwardSpawnEffectParams2(ActorEventRecord *unused, void *endRaw) {
+void OpSetActorSubStateDirAndAngleAt0x48(ActorEventRecord *unused, void *endRaw) {
     u8 *end = (u8 *) endRaw;
     SetActorSubStateDirAndAngleAt0x48((void *) *(s32 *) (end - 0x14), *(f32 *) (end - 0x10), *(f32 *) (end - 0xC), *(f32 *) (end - 8), *(f32 *) (end - 4));
 }

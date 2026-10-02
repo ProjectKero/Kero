@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValues5(ActorEventRecord *dest, void *stackRaw);
+void OpInvokeSoundFnWithCriticalSectionCategory0x40(ActorEventRecord *dest, void *stackRaw);
 
 #endif

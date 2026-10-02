@@ -62,7 +62,7 @@ void OpForwardResolvedOffsetCall3(ActorEventRecord *dest, void *stackRaw) {
  * SetActorExtraDataFloatField0x78 (game/SetActorExtraDataFloatField0x78.c) -
  * this is that function's previously-unidentified caller.
  */
-void OpForwardActorExtraDataFloatField0x78(ActorEventRecord *record, void *stack) {
+void OpSetActorExtraDataFloatField0x78(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetActorExtraDataFloatField0x78((Actor *) argStack[-2], *(f32 *) &argStack[-1]);

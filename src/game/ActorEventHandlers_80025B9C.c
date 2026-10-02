@@ -118,7 +118,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpAddStatePositionOffsetToTarget.h"
 #include "game/OpForwardExtraDataField0x4WithFallback.h"
 #include "game/OpForwardThreeValues1.h"
-#include "game/OpForwardTwoValuesResult1.h"
+#include "game/OpGetLevelDataValue.h"
 #include "game/OpSetChannelFloatField0x40.h"
 #include "game/OpSetChannelFloatField0x4C.h"
 #include "game/OpSetChannelFloatField0x58.h"
@@ -2362,7 +2362,7 @@ void OpAddStatePositionOffsetToTarget(ActorEventRecord *dest, void *stackRaw) {
  * Reached only through g_actorEventOpcodeTable. Forwards 2 argSlots
  * values to GetLevelDataValue, storing its return into dest->result.
  */
-void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw) {
+void OpGetLevelDataValue(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = GetLevelDataValue(stack[-2], stack[-1]);
@@ -3830,7 +3830,7 @@ void OpSetActorExtraDataVec3AndAngleField0x1C(ActorEventRecord *record, void *st
  * second argument to `LoadCurveChannel(inner+0x10, arg2)`, else passes
  * NULL. Finally zeroes `inner->unk8`.
  */
-void OpForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack) {
+void OpLoadCurveChannel(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     u8 *inner = (u8 *) *(void **) ((u8 *) (void *) argStack[-2] + 0x74);
     void *arg2;
@@ -4416,7 +4416,7 @@ void OpSetActorSubStateWord0x0(ActorEventRecord *unused, void *endRaw) {
  * Entry 30 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `inner =
  * ((void*)stack[-3])->unk74`. Same ResolveRelOffsetEntry-or-NULL
- * forwarding shape as OpForwardResolvedOffsetToHelper0x10.c,
+ * forwarding shape as OpLoadCurveChannel.c,
  * applied twice: `stack[-2]` gates the arg to `fn_80137F1C(inner+0x10,
  * arg)`, `stack[-1]` gates the arg to `fn_80137FA0(inner+0x10, arg2)`.
  * Finally zeroes `inner->unk8`.

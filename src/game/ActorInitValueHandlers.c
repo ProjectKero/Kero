@@ -45,7 +45,7 @@
 #include "game/OpForwardSceneFieldValueAndVec3_1.h"
 #include "game/OpInitUvRotateMotion.h"
 #include "game/OpForwardIntFloatPair1.h"
-#include "game/OpForwardResolvedOffsetToHelper0x10.h"
+#include "game/OpLoadCurveChannel.h"
 #include "game/OpSetAnimChannelNodeFlag.h"
 #include "game/OpInitActorExtraDataDefaults.h"
 #include "game/OpForwardThreeValuesAndResolvedOffset1.h"
@@ -87,9 +87,9 @@
 #include "game/OpCopySceneLookupFieldsToExtraData.h"
 #include "game/OpCopyArgsAndInvokeHandler.h"
 #include "game/OpDispatchActorExtraDataField0x1C.h"
-#include "game/OpForwardActorExtraDataFloatField0x68.h"
-#include "game/OpForwardActorExtraDataFloatField0x78.h"
-#include "game/OpForwardActorField0x17AndExtraDataShortField0x56.h"
+#include "game/OpSetActorExtraDataFloatField0x68.h"
+#include "game/OpSetActorExtraDataFloatField0x78.h"
+#include "game/OpSetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/OpForwardActorPair.h"
 #include "game/OpSetSceneCameraLookAt.h"
 #include "game/OpInitActorVec6AndAngleFields.h"
@@ -278,7 +278,7 @@
 #include "game/OpClearCollisionTreeFlags.h"
 #include "game/OpSetCollisionTreeFlags.h"
 #include "game/OpForwardConditionalCall3.h"
-#include "game/OpForwardConditionalCall4.h"
+#include "game/OpSettleYOnGround.h"
 #include "game/OpForwardConditionalExtraDataField0x78.h"
 #include "game/OpForwardConfigureRenderSlot.h"
 #include "game/OpForwardCounterByte0x141.h"
@@ -369,7 +369,7 @@
 #include "game/OpForwardSwappedToInvokeSoundFnWithCriticalSection.h"
 #include "game/OpGetSceneLight.h"
 #include "game/OpForwardSpawnEffectParams.h"
-#include "game/OpForwardSpawnEffectParams2.h"
+#include "game/OpSetActorSubStateDirAndAngleAt0x48.h"
 #include "game/OpForwardSpawnParams.h"
 #include "game/OpForwardSpawnParams1.h"
 #include "game/OpSpawnActorCode0F.h"
@@ -419,17 +419,17 @@
 #include "game/OpForwardTwoValues32.h"
 #include "game/OpSetActorExtraDataByteField0x27.h"
 #include "game/OpInitTargetLockState.h"
-#include "game/OpForwardTwoValues35.h"
+#include "game/OpSetMusicStreamVolumeRamp.h"
 #include "game/OpForwardTwoValues36.h"
 #include "game/OpForwardTwoValues37.h"
 #include "game/OpSetAndAppendActorExtraDataByte0x25And0x28.h"
-#include "game/OpForwardTwoValues5.h"
+#include "game/OpInvokeSoundFnWithCriticalSectionCategory0x40.h"
 #include "game/OpPlaySfxPanned.h"
 #include "game/OpSetSfxVolume.h"
 #include "game/OpSetSfxPanning.h"
 #include "game/OpSetSfxSurroundPanning.h"
 #include "game/OpForwardTwoValuesAndArrayPtr.h"
-#include "game/OpForwardTwoValuesResult1.h"
+#include "game/OpGetLevelDataValue.h"
 #include "game/OpForwardTwoValuesResult2.h"
 #include "game/OpForwardUnlockByte0x156.h"
 #include "game/OpForwardValueToDestField0x10_1.h"
@@ -595,7 +595,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorExtraDataRotationMatrix3x3Fields, /* 0x131 */
     OpCopySceneLookupFieldsToExtraData, /* 0x132 */
     OpForwardExtraDataField0x6Bit, /* 0x133 */
-    OpForwardResolvedOffsetToHelper0x10, /* 0x134 */
+    OpLoadCurveChannel, /* 0x134 */
     OpSetSceneLightEnabled, /* 0x135 */
     OpAddSceneLight, /* 0x136 */
     OpStoreQuantizedColorByFlag, /* 0x137 */
@@ -627,7 +627,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAppendMotionTrailHistoryEntries, /* 0x151 */
     OpResetTrailBufferAndComputeScale, /* 0x152 */
     OpAddStatePositionOffsetToTarget, /* 0x153 */
-    OpForwardTwoValuesResult1, /* 0x154 */
+    OpGetLevelDataValue, /* 0x154 */
     OpGetIndirectU16ArrayField0x46, /* 0x155 */
     OpForwardThreeValuesAndResolvedOffset1, /* 0x156 */
     OpAllocTaskAndApplySpawnTemplateInline1, /* 0x157 */
@@ -698,11 +698,11 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardFiveLookupsTwoFloats1, /* 0x198 */
     OpSetActorExtraDataFloatFields0x3CAnd0x40, /* 0x199 */
     OpForwardValueToDestField0x10_3, /* 0x19A */
-    OpForwardConditionalCall4, /* 0x19B */
+    OpSettleYOnGround, /* 0x19B */
     OpNop, /* 0x19C */
     OpForwardActorInitValue36, /* 0x19D */
     OpPlayUISound, /* 0x19E */
-    OpForwardTwoValues5, /* 0x19F */
+    OpInvokeSoundFnWithCriticalSectionCategory0x40, /* 0x19F */
     OpPlaySfxPanned, /* 0x1A0 */
     OpForwardSwappedToInvokeSoundFnWithCriticalSection, /* 0x1A1 */
     OpSetSfxVolume, /* 0x1A2 */
@@ -712,7 +712,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetSfxModulation, /* 0x1A6 */
     OpSetSfxReverb, /* 0x1A7 */
     OpSetSfxChorus, /* 0x1A8 */
-    OpForwardActorField0x17AndExtraDataShortField0x56, /* 0x1A9 */
+    OpSetActorField0x17AndExtraDataShortField0x56, /* 0x1A9 */
     OpNop, /* 0x1AA */
     OpAllocTaskAndApplyExtendedSpawnFields2, /* 0x1AB */
     OpAllocTaskAndApplyExtendedSpawnFields1, /* 0x1AC */
@@ -807,7 +807,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardTableLookupScaledFloat1, /* 0x205 */
     OpForwardTwoLookupsWithResult2, /* 0x206 */
     OpForwardLevelTransitionFields0x94, /* 0x207 */
-    OpForwardSpawnEffectParams2, /* 0x208 */
+    OpSetActorSubStateDirAndAngleAt0x48, /* 0x208 */
     OpForwardIntTwoFloats1, /* 0x209 */
     OpSetActorSubStateAnglesAt0x58, /* 0x20A */
     OpLinkAlphaFollower, /* 0x20B */
@@ -852,7 +852,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardTwoLookupsWithOffsetAndResult1, /* 0x232 */
     OpForwardIntVec3Float2, /* 0x233 */
     OpForwardIntVec3Float1, /* 0x234 */
-    OpForwardActorExtraDataFloatField0x68, /* 0x235 */
+    OpSetActorExtraDataFloatField0x68, /* 0x235 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackB1, /* 0x236 */
     OpAccumulateLinkedVec3ChainAndInvokeMarkerCallbackA1, /* 0x237 */
     OpForwardSoundParams2, /* 0x238 */
@@ -933,7 +933,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetActorExtraDataByteField0x23AndSubState, /* 0x283 */
     OpForwardActorInitValue31, /* 0x284 */
     OpConfigureRenderSlotFromCtx, /* 0x285 */
-    OpForwardActorExtraDataFloatField0x78, /* 0x286 */
+    OpSetActorExtraDataFloatField0x78, /* 0x286 */
     OpForwardSoundParams5, /* 0x287 */
     OpSetActorExtraDataByteFlag0x10, /* 0x288 */
     OpForwardActorInitValue35, /* 0x289 */
@@ -1037,7 +1037,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardActorInitValue7, /* 0x2EB */
     OpIsSelectScreenPhase9, /* 0x2EC */
     OpSetLevelDataFloatField0x8600, /* 0x2ED */
-    OpForwardTwoValues35, /* 0x2EE */
+    OpSetMusicStreamVolumeRamp, /* 0x2EE */
     OpGetSelectScreenPhase, /* 0x2EF */
     OpRequestEndingTransition, /* 0x2F0 */
     SetResultToGameStateIndex, /* 0x2F1 */

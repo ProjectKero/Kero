@@ -7,7 +7,7 @@
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Target of game/ForwardTwoValues35.c's OpForwardTwoValues35 -
+ * Target of game/ForwardTwoValues35.c's OpSetMusicStreamVolumeRamp -
  * forwards both incoming argSlot values unchanged into
  * SetMusicStreamVolumeRamp (targetVolume, durationMs).
  */

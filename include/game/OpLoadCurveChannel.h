@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardResolvedOffsetToHelper0x10(ActorEventRecord *record, void *stack);
+void OpLoadCurveChannel(ActorEventRecord *record, void *stack);
 
 #endif

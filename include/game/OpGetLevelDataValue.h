@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValuesResult1(ActorEventRecord *dest, void *stackRaw);
+void OpGetLevelDataValue(ActorEventRecord *dest, void *stackRaw);
 
 #endif

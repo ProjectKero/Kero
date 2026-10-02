@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack);
+void OpSetActorExtraDataFloatField0x68(ActorEventRecord *record, void *stack);
 
 #endif

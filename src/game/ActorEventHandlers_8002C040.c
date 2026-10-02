@@ -54,7 +54,7 @@
 #include "game/OpReleasePoolNodeFromScene.h"
 #include "game/OpReleaseActorPoolNode.h"
 #include "game/OpForwardConditionalCall3.h"
-#include "game/OpForwardConditionalCall4.h"
+#include "game/OpSettleYOnGround.h"
 #include "game/OpForwardConfigureRenderSlot.h"
 #include "game/OpForwardExtraDataFloatField0x2C.h"
 #include "game/OpForwardFourValues2.h"
@@ -473,7 +473,7 @@ void SetResultToCurrentLanguage(ActorEventRecord *dest, void *stack) {
  * SettleYOnGround((void *) stack[-1], (u8 *) stack[-1] + 0x38) - the 2nd argument
  * is an address derived from the 1st, not an independent value.
  */
-void OpForwardConditionalCall4(ActorEventRecord *dest, void *stackRaw) {
+void OpSettleYOnGround(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     void *ctx = (void *) stack[-1];
 
@@ -3209,7 +3209,7 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  */
-void OpForwardActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack) {
+void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     SetActorField0x17AndExtraDataShortField0x56(g_actorTable[argStack[-3] - 1], *(f32 *) &argStack[-2],
