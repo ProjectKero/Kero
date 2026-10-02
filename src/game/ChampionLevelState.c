@@ -2,6 +2,7 @@
 #include "main.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/GameState.h"
+#include "game/PickNextUnfinishedPlayer.h"
 #include "game/Scene.h"
 #include "game/ForwardVoidCallToGetDebugStateFlagByte.h"
 #include "m2c_macros.h"
@@ -266,6 +267,8 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
     ShapePrimitive *prim;
 
     Scene *scene = g_scene;
+    u8 *ctx = (u8 *) arg0;
+    LevelData *lv = (LevelData *) arg0;
 
     if ((u8) M2C_FIELD(arg0, u8 *, 2) == 0) {
         void *tmp = M2C_FIELD(arg0, void **, 0x7B0);
@@ -286,7 +289,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             M2C_FIELD(arg0, s8 *, 0x778) = 6;
             M2C_FIELD(arg0, f32 *, 0x8604) = (f32) lbl_8029C8D8;
             if (M2C_FIELD(arg0, s32 *, 4) & 0x20) {
-                Actor *dst = M2C_FIELD((u8 *) arg0 + (M2C_FIELD(arg0, u8 *, 0xE) * 0xA0), Actor **, 0x24);
+                Actor *dst = lv->players[lv->activePlayer].field0x24;
 
                 dst->pos = M2C_FIELD(arg0, Vec *, 0x780);
                 dst->rot[0] = M2C_FIELD(arg0, Vec *, 0x78C);
@@ -296,31 +299,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             AimPlayerAtTarget(arg0, M2C_FIELD(arg0, u8 *, 0xE));
             if (!(M2C_FIELD(arg0, s32 *, 4) & 0x400000)) {
                 M2C_FIELD(arg0, u8 *, 0xF) = (u8) (M2C_FIELD(arg0, u8 *, 0xF) + 1);
-                if ((u8) M2C_FIELD(arg0, u8 *, 0xC) > 1U) {
-                    var_r6 = 0;
-                    var_r5 = M2C_FIELD(arg0, u8 *, 0xE) + 1;
-                    M2C_FIELD(arg0, u8 *, 0x77A) = 0U;
-                    for (;;) {
-                        u8 count = M2C_FIELD(arg0, u8 *, 0xC);
-                        if (var_r6 >= (s32) count) {
-                            var_r5 = 0;
-                            break;
-                        }
-                        if (var_r5 >= (s32) count) {
-                            var_r5 -= count;
-                            M2C_FIELD(arg0, u8 *, 0x77A) = 1U;
-                        }
-                        if ((u8) M2C_FIELD((u8 *) arg0 + (var_r5 * 0xA0), u8 *, 0x16) != 0) {
-                            break;
-                        }
-                        var_r6 += 1;
-                        var_r5 += 1;
-                    }
-                } else {
-                    M2C_FIELD(arg0, u8 *, 0x77A) = 1U;
-                    var_r5 = 0;
-                }
-                M2C_FIELD(arg0, u8 *, 0xE) = (u8) var_r5;
+                lv->activePlayer = PickNextUnfinishedPlayer(ctx);
             }
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xED9FC11F);
             if ((u8) M2C_FIELD(arg0, u8 *, 0x77A) != 0) {
@@ -368,29 +347,31 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
         var_r3 = (u8 *) arg0 + 0x14;
         var_r4 = 0;
         M2C_FIELD(arg0, f32 *, 0x710) = (f32) ((lbl_8029C950 * MTRandomFloat()) + 0.93f);
-        while (var_r4 < (s32) M2C_FIELD(arg0, u8 *, 0xC)) {
-            Actor *c1 = M2C_FIELD(var_r3, Actor **, 4);
-            Actor *c2 = M2C_FIELD(var_r3, Actor **, 8);
-            Actor *c3 = M2C_FIELD(var_r3, Actor **, 0xC);
-            Actor *c4 = M2C_FIELD(var_r3, Actor **, 0x10);
-            Actor *c5;
+        for (; var_r4 < lv->playerCount; var_r4++) {
+            u8 *cur = var_r3;
 
-            if (var_r4 == (s32) M2C_FIELD(arg0, u8 *, 0xE)) {
-                c1->flags &= ~(0x20000000 | 0x40);
-                if (c2 != NULL) c2->flags &= ~(0x20000000 | 0x40);
-                if (c3 != NULL) c3->flags &= ~(0x20000000 | 0x40);
-                c4->flags &= ~(0x20000000 | 0x40);
+            if (var_r4 == lv->activePlayer) {
+                (*(Actor **) (cur + 4))->flags &= ~(0x20000000 | 0x40);
+                if (*(Actor **) (cur + 8) != NULL) {
+                    (*(Actor **) (cur + 8))->flags &= ~(0x20000000 | 0x40);
+                }
+                if (*(Actor **) (cur + 0xC) != NULL) {
+                    (*(Actor **) (cur + 0xC))->flags &= ~(0x20000000 | 0x40);
+                }
+                (*(Actor **) (cur + 0x10))->flags &= ~(0x20000000 | 0x40);
             } else {
-                c1->flags |= 0x20000000 | 0x40;
-                if (c2 != NULL) c2->flags |= 0x20000000 | 0x40;
-                if (c3 != NULL) c3->flags |= 0x20000000 | 0x40;
-                c4->flags |= 0x20000000 | 0x40;
+                (*(Actor **) (cur + 4))->flags |= 0x20000000 | 0x40;
+                if (*(Actor **) (cur + 8) != NULL) {
+                    (*(Actor **) (cur + 8))->flags |= 0x20000000 | 0x40;
+                }
+                if (*(Actor **) (cur + 0xC) != NULL) {
+                    (*(Actor **) (cur + 0xC))->flags |= 0x20000000 | 0x40;
+                }
+                (*(Actor **) (cur + 0x10))->flags |= 0x20000000 | 0x40;
             }
             /* The fifth child is flagged for every slot, the current one too. */
-            c5 = M2C_FIELD(var_r3, Actor **, 0x14);
-            c5->flags |= 0x20000000 | 0x40;
-            var_r4 += 1;
-            var_r3 = (u8 *) var_r3 + 0xA0;
+            (*(Actor **) (cur + 0x14))->flags |= 0x20000000 | 0x40;
+            var_r3 = cur + 0xA0;
         }
 
         {
