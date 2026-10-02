@@ -948,7 +948,7 @@ config.libs = [
             Object(Matching, "game/ParticleEffectPresets.c"),
             Object(Matching, "game/DrawPlayerParticleItems.c"),
             Object(Matching, "game/CallPerEligiblePlayerSlot.c"),
-            Object(Matching, "game/fn_8008A7D0.c"),
+            Object(Matching, "game/GetLevelEffectActor.c"),
             Object(Matching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
             Object(NonMatching, "game/BottleCapGallery.c"),  # BottleCapGallery: fused from StepBottleCapGallery.c, UpdateBottleCapGallery.c, DrawBottleCapGalleryPanel.c, BottleCapState.c, InitBottleCapState.c (address-contiguous 0x8008AF9C-0x8008C654). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
@@ -1450,6 +1450,7 @@ config.libs = [
             Object(NonMatching, "game/TickActorCode3D.c"),
             Object(Matching, "game/SetActorExtraDataIntField0x74.c"),
             Object(Matching, "game/TurningActor.c"),
+            Object(NonMatching, "game/TickLandingBonusBalloon.c"),
             Object(Matching, "game/GetActorExtraDataFloatField0x2C.c"),
             Object(Matching, "game/SetActorExtraDataByteField0x23AndSubState.c"),
             Object(Matching, "game/GetActorSubStateFlagByte.c"),

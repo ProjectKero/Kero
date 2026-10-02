@@ -2,6 +2,7 @@
 #include "game/Scene.h"
 #include "game/GameState.h"
 #include "game/AllocActorSlot.h"
+#include "game/GetLevelEffectActor.h"
 
 
 /**
@@ -23,8 +24,8 @@ static inline u8 *PermIdentity(u8 *arg0) {
     return arg0;
 }
 
-void *fn_8008A7D0(s32 idx) {
-    void *actor = *(void **) (PermIdentity((u8 *) g_levelData + idx * 4) + 0x2A8);
+Actor *GetLevelEffectActor(s32 idx) {
+    Actor *actor = *(Actor **) (PermIdentity((u8 *) g_levelData + idx * 4) + 0x2A8);
     u8 *base;
 
     if (actor == NULL) {

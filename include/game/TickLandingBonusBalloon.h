@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8007CD00
-#define GAME_SWEEP_DATA_FN_8007CD00
+#ifndef GAME_TICKLANDINGBONUSBALLOON_H
+#define GAME_TICKLANDINGBONUSBALLOON_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

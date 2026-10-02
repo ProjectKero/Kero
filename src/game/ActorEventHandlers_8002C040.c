@@ -33,7 +33,7 @@
 #include "game/TryPickUpItem.h"
 #include "game/InitActorCode37Link.h"
 #include "game/ResetLinkedActorList.h"
-#include "game/fn_8008A7D0.h"
+#include "game/GetLevelEffectActor.h"
 #include "game/AccumulateCosineEasedRate.h"
 #include "game/StartTimedSequence.h"
 #include "game/AppendActorCode40Record.h"
@@ -1305,14 +1305,14 @@ void OpForwardConditionalCall3(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Calls fn_8008A7D0(stack[-1]) and stores the result into dest->result
+ * Calls GetLevelEffectActor(stack[-1]) and stores the result into dest->result
  * (same "dest+0x10" result-buffer convention as
  * game/GetActorExtraDataField.c). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardValueToDestField0x10_19(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = fn_8008A7D0(stack[-1]);
+    dest->result = (s32) GetLevelEffectActor(stack[-1]);
 }
 
 /**

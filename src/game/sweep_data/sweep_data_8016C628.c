@@ -34,7 +34,7 @@
 #include "game/RunGashaponFrames.h"
 #include "game/TickActorCode2E.h"
 #include "game/TickActorCode28.h"
-#include "game/sweep_data/TickLandingBonusBalloon.h"
+#include "game/TickLandingBonusBalloon.h"
 #include "game/JpTitlePhases.h"
 #include "game/ParticleEffectPresets.h"
 #include "game/sweep_data/TickActorCode39.h"

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/ActorCode.h"
 #include "game/Actor.h"
+#include "game/GimmickModelExtraData.h"
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/OctreeCollision.h"
@@ -56,24 +57,24 @@ void SpawnGimmickModels(void) {
  * @note Match: 100% (fuzzy)
  */
 void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
-    u8 *extra;
+    GimmickModelExtraData *extra;
     f32 outDist;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_31);
-    extra = (u8 *) ctx->extraData;
+    extra = ctx->extraData;
 
-    *(f32 *) (extra + 0x2c) = c;
-    extra[0x22] |= 1;
-    extra[0x23] = 0;
-    extra[0x21] = 0;
-    *(Actor **) (extra + 0x24) = g_gimmickModelActors[0];
-    *(Vec *) (extra + 0x34) = ctx->pos;
+    extra->radius = c;
+    extra->flags |= 1;
+    extra->mode = 0;
+    extra->kind = 0;
+    extra->model = g_gimmickModelActors[0];
+    extra->home = ctx->pos;
 
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));
+    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, &extra->groundY);
 
-    outDist = *(f32 *) (extra + 0x40);
+    outDist = extra->groundY;
     ctx->vecA.y = -(ctx->pos.y - outDist);
-    *(Actor **) ((u8 *) ctx->extraData + 0x48) = link;
+    ((GimmickModelExtraData *) ctx->extraData)->link = link;
 
     SpawnMarkerDecalSlot(g_scene->field0x1C, link, 1.05f * c);
 }
@@ -89,19 +90,19 @@ void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
  * @note Match: 100% (fuzzy)
  */
 void fn_8007D4F0(Actor *ctx, f32 b) {
-    u8 *extra;
+    GimmickModelExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_31);
-    extra = (u8 *) ctx->extraData;
+    extra = ctx->extraData;
 
-    *(f32 *) (extra + 0x2c) = b;
-    extra[0x22] |= 1;
-    extra[0x23] = 0;
-    extra[0x21] = 0;
-    *(Actor **) (extra + 0x24) = g_gimmickModelActors[0];
-    *(Vec *) (extra + 0x34) = ctx->pos;
+    extra->radius = b;
+    extra->flags |= 1;
+    extra->mode = 0;
+    extra->kind = 0;
+    extra->model = g_gimmickModelActors[0];
+    extra->home = ctx->pos;
 
-    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, (f32 *) (extra + 0x40));
+    FindNearestNodeAndStoreResult(g_scene->field0x1C, &ctx->pos.x, &extra->groundY);
 
-    ctx->vecA.y = -(ctx->pos.y - *(f32 *) (extra + 0x40));
+    ctx->vecA.y = -(ctx->pos.y - extra->groundY);
 }

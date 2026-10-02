@@ -1,0 +1,34 @@
+#ifndef GAME_GIMMICKMODELEXTRADATA_H
+#define GAME_GIMMICKMODELEXTRADATA_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/ActorEventRecord.h"
+
+struct Actor;
+
+/* Where each balloon kind's burst appears relative to the balloon. */
+extern Vec kGimmickModelOffsets[18];
+
+/* Actor.extraData of a code 0x31 actor, the landing bonus balloon (a gimmick
+ * model hovering over a spot the player can land on): it bobs about `home`
+ * until the level's player lands inside its radius, then pops. */
+typedef struct GimmickModelExtraData {
+    u8 pad00[0x1C];
+    struct Actor *target;    /* 0x1C: the player that landed */
+    u8 state;                /* 0x20: see TickLandingBonusBalloon */
+    s8 kind;                 /* 0x21: row (plus one) of kGimmickModelOffsets, -1 for none */
+    u8 flags;                /* 0x22: bit 1 the balloon is armed, bit 2 the pop sound has played */
+    u8 mode;                 /* 0x23: 1 or 2 makes it bob */
+    struct Actor *model;     /* 0x24: the gimmick model actor that bursts */
+    f32 timer;               /* 0x28: seconds in the current state */
+    f32 radius;              /* 0x2C: how close the player must land */
+    f32 unk30;               /* 0x30 */
+    Vec home;                /* 0x34 */
+    f32 groundY;             /* 0x40: the height of the nearest ground node below */
+    u8 pad44[4];
+    struct Actor *link;      /* 0x48 */
+    ActorEventRecord *event; /* 0x4C: the event it is waiting for, or NULL */
+} GimmickModelExtraData;
+
+#endif
