@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
+#include "game/MathConstants.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -91,9 +92,9 @@ void TickActorCode1CFace(void *unused, ActorCode1CPart *part);
 void SetActorSubStateAnglesAt0x80(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     void *sub = ctx->extraData;
 
-    *(f32 *) ((u8 *) sub + 0x80) = kDegToRadAngle0x80 * pitchDeg;
+    *(f32 *) ((u8 *) sub + 0x80) = DEG_TO_RAD(1.0f) * pitchDeg;
     *(f32 *) ((u8 *) sub + 0x84) = value;
-    *(f32 *) ((u8 *) sub + 0x88) = kDegToRadAngle0x80 * yawDeg;
+    *(f32 *) ((u8 *) sub + 0x88) = DEG_TO_RAD(1.0f) * yawDeg;
 }
 
 /**
@@ -131,7 +132,7 @@ void fn_80058320(register Actor *a, register f32 b, register f32 c, register f32
     register u8 *mgr, *entry, *ring;
     register u32 idx;
 
-    coefLo = kDegToRadAngle0x80;
+    coefLo = DEG_TO_RAD(1.0f);
 #ifdef __MWERKS__ // clang-format off
     ASM {
         lfs       dirA, 0x40(a)
