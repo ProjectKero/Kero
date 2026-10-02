@@ -115,14 +115,8 @@ void BuildNoisePool(Actor *owner, s32 index, void *params) {
                 break;
             }
             }
-            hsvA.v[0] = hsvA.v[0] + hueStep;
-            if (hsvA.v[0] >= lbl_8029D228) {
-                hsvA.v[0] = hsvA.v[0] - lbl_8029D228;
-            }
-            hsvB.v[0] = hsvB.v[0] + hueStep;
-            if (hsvB.v[0] >= lbl_8029D228) {
-                hsvB.v[0] = hsvB.v[0] - lbl_8029D228;
-            }
+            AdvanceHue(hsvA.v, hueStep);
+            AdvanceHue(hsvB.v, hueStep);
             particle->height = pool->base;
             angle = angle + angleStep;
         }

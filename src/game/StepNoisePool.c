@@ -71,10 +71,7 @@ s32 StepNoisePool(void *arg0, f32 dt) {
         pool->spin = spin + lbl_8029D22C;
     }
     if (pool->mode == 4) {
-        pool->hsv[0] = dt * lbl_8029D238 + pool->hsv[0];
-        if (pool->hsv[0] >= lbl_8029D228) {
-            pool->hsv[0] = pool->hsv[0] - lbl_8029D228;
-        }
+        AdvanceHue(pool->hsv, dt * lbl_8029D238);
         HsvToRgb(rgba.v, pool->hsv);
         QuantizeColor4f((u8 *) &packed, rgba.v);
         pool->color = packed;
