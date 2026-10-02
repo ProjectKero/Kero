@@ -16,7 +16,7 @@ extern const f32 lbl_8029F148; /* 0.0f */
 /**
  * @note Address: 0x800CC2D4
  * @note Size: 0x144
- * @note Match: 99.63% (fuzzy)
+ * @note Match: 100% (TRUE)
  *
  * Tick callback of a positioned sound effect actor (the kind
  * fn_800CC04C makes). Works out the emitter's world position (the actor's
@@ -24,14 +24,12 @@ extern const f32 lbl_8029F148; /* 0.0f */
  * velocity from the last tick's position, and updates the playing
  * emitter with both while it is still alive. Counts the timer down and
  * releases the actor when it runs out; a timer of exactly 0 never expires.
- *
- * NonMatching: register numbering only (f1/f2 swapped around the timer
- * test).
  */
 void fn_800CC2D4(ActorTick *tick, Actor *actor) {
     ActorType13ExtraData *extra = (ActorType13ExtraData *) actor->extraData;
     Vec pos;
     Actor *node;
+    f32 zero;
 
     pos.x = actor->pos.x;
     pos.y = actor->pos.y;
@@ -47,9 +45,10 @@ void fn_800CC2D4(ActorTick *tick, Actor *actor) {
     if (ForwardToGetMarkerStateBit(&extra->emitter)) {
         fn_800CD54C(&extra->emitter, &pos.x, &extra->velocity.x, extra->volume);
     }
-    if (lbl_8029F148 != extra->timer) {
+    zero = lbl_8029F148;
+    if (zero != extra->timer) {
         extra->timer = extra->timer - tick->dt;
-        if (extra->timer < lbl_8029F148) {
+        if (extra->timer < zero) {
             ReleasePoolNode(g_scene->actorPool, actor);
         }
     }

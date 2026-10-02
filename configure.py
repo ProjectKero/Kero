@@ -1846,7 +1846,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/fn_800CC2D4.c"),
+            Object(Matching, "game/fn_800CC2D4.c"),
             Object(Matching, "game/sweep/sweep_800CC44C.c"),
         ],
     },
