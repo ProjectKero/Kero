@@ -162,7 +162,7 @@ game/DrawFormattedLevelMessage.c:
 game/DrawIndexedLevelBox.c:
 	.text       start:0x8000DA6C end:0x8000DB20
 
-game/fn_8000DB20.c:
+game/DrawChampionTurnIntro.c:
 	.text       start:0x8000DB20 end:0x8000E18C
 
 game/DrawScaleRecordQuadRuns.c:

@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8000DB20(void *ctx, void *activeRecord);
+void DrawChampionTurnIntro(void *ctx, void *activeRecord);
 
 #endif

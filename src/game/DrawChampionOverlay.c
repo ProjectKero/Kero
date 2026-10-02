@@ -12,7 +12,7 @@
 #include "game/DrawFloatUvRectQuad.h"
 #include "game/SinPoly.h"
 #include "game/fn_8000D4C4.h"
-#include "game/fn_8000DB20.h"
+#include "game/DrawChampionTurnIntro.h"
 #include "game/DrawScaleRecordQuadRuns.h"
 #include "game/ScaleRecord.h"
 #include "game/fn_800A1BE0.h"
@@ -145,7 +145,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  *    a separate dispatch table): states 1/2/3/4 (each a champion-mode "vs"
  *    banner sub-phase) restart/refresh a localized rank/name banner via
  *    `GetScaleRecordType`/`SetScaleRecordType`/`fn_800A1BE0`, state 6 forwards to
- *    `fn_8000DB20`, and state 10 (match results) computes a save-slot-
+ *    `DrawChampionTurnIntro`, and state 10 (match results) computes a save-slot-
  *    relative language-table index and draws the results text via
  *    `DrawScaleRecordQuadRuns`. States 0/5/7/8/9 (and anything > 10) fall through with
  *    no extra draw.
@@ -174,7 +174,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * own real per-call-site float-arg count still varies slightly from what's
  * declared above (this project's usual "local extern per real call shape"
  * situation) - not reconciled further this pass. Several callees
- * (`fn_8000D4C4`, `fn_8000DB20`, `DrawScaleRecordQuadRuns`, `fn_800A1BE0`,
+ * (`fn_8000D4C4`, `DrawChampionTurnIntro`, `DrawScaleRecordQuadRuns`, `fn_800A1BE0`,
  * `DrawFloatUvRectQuadOffsetXY`, `DrawColoredFloatUvRectQuad`) remain raw-asm `fn_` placeholders - real
  * signatures above are all confirmed via direct disasm at these exact
  * call sites, not guessed. `SetScaleRecordType` and `GetScaleRecordType` (was
@@ -1114,7 +1114,7 @@ loop_62:
     temp_r0_7 = M2C_FIELD(ctx, u8 *, 0x778);
     switch (temp_r0_7) {
     case 6:
-        fn_8000DB20(ctx, temp_r30);
+        DrawChampionTurnIntro(ctx, temp_r30);
         break;
     case 1:
         if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 1) {

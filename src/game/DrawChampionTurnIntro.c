@@ -9,7 +9,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/SetSlotOption.h"
 #include "game/SharedConstants.h"
-#include "game/fn_8000DB20.h"
+#include "game/DrawChampionTurnIntro.h"
 
 /* Binds `texture` for the next UI quad: alpha blended, the texture's color
  * and alpha taken as they are. */
@@ -71,7 +71,7 @@ static inline void SetDigitUv(FloatUvUvCorners *uv, s32 d) {
  *
  * NonMatching: the base pointer and the rect copies are scheduled differently (retail keeps the layout blob base in one saved register and edits the stack copy in place).
  */
-void fn_8000DB20(void *ctx_, void *rec_) {
+void DrawChampionTurnIntro(void *ctx_, void *rec_) {
     u8 *ctx = (u8 *) ctx_;
     u8 *rec = (u8 *) rec_;
     u8 *widgetBase = (u8 *) lbl_80164988;
