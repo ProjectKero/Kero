@@ -7,6 +7,7 @@
 
 /* The actor of each render slot, indexed by slot - 1 (LoadPoolNodeTree and the level loaders fill it in). */
 extern Actor *g_actorTable[];
+extern Vec g_polygonScratch[64]; /* the vertices of the face a collision test is working on */
 extern ConfigState lbl_80263D90;
 
 /* Argument scratch table the actor-event handlers fill before calling fn_800BA7E8. */

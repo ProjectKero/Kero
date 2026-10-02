@@ -8,7 +8,7 @@
 #include "game/Scene.h"
 #include "game/SweepQuery.h"
 #include "game/CollectSweepHits.h"
-#include "game/fn_8003F13C.h"
+#include "game/CollectNodeSweepContacts.h"
 #include "game/CollectSweepPathNodes.h"
 
 
@@ -22,7 +22,7 @@ static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *po
     if (CollectAabbNodesAlongClippedSegment(&g_sweepQuery, list, &points[0].x, &(points + count)[-1].x)) {
         BuildSweepQueryToLocal(&g_sweepQuery, lbl_8029D27C, lbl_8029D278);
         for (node = g_sweepQuery.hits; node != NULL; node = node->resultNext) {
-            s32 added = fn_8003F13C(&g_sweepQuery, node, points, count, apexStep, &sweep->contacts[sweep->contactCount]);
+            s32 added = CollectNodeSweepContacts(&g_sweepQuery, node, points, count, apexStep, &sweep->contacts[sweep->contactCount]);
 
             if (added > 0) {
                 sweep->contactCount += added;
@@ -43,7 +43,7 @@ static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *po
  * (field0x18, then field0x14) finds the nodes the path's segment (first to
  * last point) passes, builds the query's world-to-frame matrix on first use
  * (the transpose of its axes, moved by -origin), and appends what
- * fn_8003F13C reports for each node to the contact list, marking the node.
+ * CollectNodeSweepContacts reports for each node to the contact list, marking the node.
  * The contacts are then sorted. Returns 0 (at once when there is no path).
  */
 s32 CollectSweepHits(MotionSweep *sweep) {

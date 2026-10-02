@@ -822,6 +822,7 @@ config.libs = [
             Object(NonMatching, "game/DrawParticleLines.c"),
             Object(NonMatching, "game/QuadParticles.c"),
             Object(Matching, "game/SetMessageBlendState.c"),
+            Object(NonMatching, "game/CollectNodeSweepContacts.c"),
             Object(Matching, "game/NarrowSortedRange.c"),
             Object(NonMatching, "game/SegmentHitsPolygon.c"),  # SegmentHitsPolygon (0x800403BC, size 0x288): a line segment against a convex planar polygon.
             Object(NonMatching, "game/CollectSweepPathNodes.c"),  # CollectSweepPathNodes (0x80040644, size 0x3D0): the nodes a motion sweep path touches.
