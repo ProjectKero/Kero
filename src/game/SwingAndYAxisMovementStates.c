@@ -4,7 +4,7 @@
 #include "game/MovementKindParams.h"
 #include "game/InitPadRumbleChannelTable.h"
 #include "game/FindFirstGroundHit.h"
-#include "game/fn_8001C3B8.h"
+#include "game/StepRootMotionOnGround.h"
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
 #include "game/fabsf.h"
@@ -85,12 +85,12 @@ extern const f32 lbl_8029CB84;
 
 
 #include "game/fn_80012E04.h" /* real confirmed 4-arg signature (see that header's own doc comment) - was a stale local void-return/void*-param extern here, harmless since this call site's own result was always discarded, but now uses the real header instead */
-/* FindGroundReachFraction/fn_8001211C/fn_8001C3B8/UpdateSwingCorridorMovementState sit inside this pass's
+/* FindGroundReachFraction/fn_8001211C/StepRootMotionOnGround/UpdateSwingCorridorMovementState sit inside this pass's
  * own 0x80011000-0x80021000 span but are not among its 11 assigned
  * targets - left as evidenced externs, not decompiled here. */
 
-/* FindFirstGroundHit/fn_8001C3B8: both now canonicalized to their real widest-
- * evidence signatures (game/FindFirstGroundHit.h/game/fn_8001C3B8.h). MWCC hard-
+/* FindFirstGroundHit/StepRootMotionOnGround: both now canonicalized to their real widest-
+ * evidence signatures (game/FindFirstGroundHit.h/game/StepRootMotionOnGround.h). MWCC hard-
  * errors on a block-scope extern that redeclares a visible file-scope one
  * with a different type, so none of these stay at file scope here - each
  * function below carries its own function-local extern (same fix class
@@ -553,7 +553,7 @@ tail:
  * `obj->0x78`), forwarding to UpdateSwingCorridorMovementState on success; otherwise resets
  * `obj->0x46` (a sub-phase byte) and `obj->0xC4` (from one of 2 level-
  * state-gated constants). Then ticks the anim clock and calls
- * fn_8001C3B8 (its return latched for later), normalizes the
+ * StepRootMotionOnGround (its return latched for later), normalizes the
  * self-to-obj delta and mirrors it into `obj->0xf8.../0x100...`
  * (negated if it and `obj->0xa4` both point the "wrong way" against
  * `self->0x5c...`, a fixed heading vector). Runs `obj->0x46`'s own
@@ -561,7 +561,7 @@ tail:
  * `lbl_80168EE0[obj->0x78].0xC/0xE`), and while `obj->0x47`'s swing
  * counter is running, applies a scaled position nudge (segment
  * midpoint blended via FindFirstGroundHit's band classification) then
- * SpawnSpark. If fn_8001C3B8 returned 0, computes a fixed-axis
+ * SpawnSpark. If StepRootMotionOnGround returned 0, computes a fixed-axis
  * (`g_unitAxes` row) cross-product/rotation step identical in shape
  * to UpdateCorridorFollowVariantMovementState's own GetAttachPointPositions-derived one, applied to `self->0x44`
  * when the dot product clears `lbl_8029CB18`.
@@ -613,7 +613,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
     }
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
-    noRotate = fn_8001C3B8(arg0, arg1, farg0) == 0;
+    noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
 
     {
         Vec delta;
@@ -1049,7 +1049,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
  * relative to `obj->0xa8`'s sign, matching game/UpdateCorridorFollowMovementState.c's own
  * spawn block; once more - only when NOT spawning - to nudge the
  * blended Y toward one of 3 band-boundary candidates before committing
- * it and calling fn_8001C3B8), then runs the same normalized-delta /
+ * it and calling StepRootMotionOnGround), then runs the same normalized-delta /
  * negate-if-wrong-way mirroring and swing-counter position-nudge blocks
  * as UpdateSwingRotationMovementState.
  *
@@ -1289,7 +1289,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
             *(Vec *) (self + 0x38) = pos;
 
             {
-                s32 noRotate = fn_8001C3B8(arg0, arg1, farg0) == 0;
+                s32 noRotate = StepRootMotionOnGround(arg0, arg1, farg0) == 0;
                 Vec delta;
 
                 SubVecXZ(&delta, (Vec *) (self + 0x38), (Vec *) (obj + 0xec));
