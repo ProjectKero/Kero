@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw);
+void OpSpawnActorCopy(ActorEventRecord *dest, void *stackRaw);
 
 #endif

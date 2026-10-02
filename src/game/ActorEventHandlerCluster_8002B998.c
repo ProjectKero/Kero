@@ -25,7 +25,7 @@
 #include "game/OpSpawnActorCode0FWithTextures.h"
 #include "game/OpForwardSoundParams6.h"
 #include "game/OpForwardSpawnParamsWithChannels.h"
-#include "game/OpForwardThreeValuesResult1.h"
+#include "game/OpSpawnActorCopy.h"
 
 
 /**
@@ -63,7 +63,7 @@ void OpIncrementActorCounterByte0x1D_4(ActorEventRecord *unused, void *ctx) {
  * its return in dest->result. Reached only through
  * g_actorEventOpcodeTable.
  */
-void OpForwardThreeValuesResult1(ActorEventRecord *dest, void *stackRaw) {
+void OpSpawnActorCopy(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     dest->result = (s32) SpawnActorCopy((Actor *) stack[-3], stack[-2], stack[-1]);
 }

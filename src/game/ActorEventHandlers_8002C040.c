@@ -225,7 +225,7 @@ typedef struct {
 #include "game/InitActorLink.h"
 #include "game/fn_8005B3BC.h"
 #include "game/OpForwardParams3_1.h"
-#include "game/OpForwardTwoValues15.h"
+#include "game/OpInitActorLink.h"
 #include "game/Nop_8002E668.h"
 #include "game/fn_8002E708.h"
 #include "game/fn_80039784.h"
@@ -2677,7 +2677,7 @@ void OpSetVec3State0xCC(ActorEventRecord *dest, void *stackRaw) {
  * Forwards g_actorTable[stack[-2]-1] and g_actorTable[stack[-1]-1] to
  * InitActorCode20, storing its return into record->result.
  */
-void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack) {
+void OpInitActorCode20(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitActorCode20(g_actorTable[argStack[-2] - 1], g_actorTable[argStack[-1] - 1]);
@@ -3012,7 +3012,7 @@ void OpForwardParams3_1(ActorEventRecord *dest, void *stackRaw) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues15(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorLink(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitActorLink((Actor *) stack[-2], (Actor *) stack[-1]);
 }

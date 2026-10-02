@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack);
+void OpInitActorCode3(ActorEventRecord *record, void *stack);
 
 #endif

@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoLookupsWithResult2(ActorEventRecord *record, void *stack);
+void OpInitActorCode20(ActorEventRecord *record, void *stack);
 
 #endif

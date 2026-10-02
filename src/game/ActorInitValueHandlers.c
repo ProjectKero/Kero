@@ -112,7 +112,7 @@
 #include "game/OpStartSceneLightFade.h"
 #include "game/OpForwardPtrFloat1.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
-#include "game/OpForwardRenderSlotAndTwoValues1.h"
+#include "game/OpInitActorCode3.h"
 #include "game/OpInitOrbitRing.h"
 #include "game/OpForwardSixLookups1.h"
 #include "game/OpForwardThreeLookupsOneFloatClampNegative1.h"
@@ -124,7 +124,7 @@
 #include "game/OpForwardTwoLookupsScaledFloatWithResult1.h"
 #include "game/OpForwardTwoLookupsWithOffsetAndResult1.h"
 #include "game/OpForwardTwoLookupsWithResult1.h"
-#include "game/OpForwardTwoLookupsWithResult2.h"
+#include "game/OpInitActorCode20.h"
 #include "game/OpForwardTwoValuesAndThreeFloats1.h"
 #include "game/OpStartSceneViewDuel.h"
 #include "game/OpForwardTwoValuesSwitch1.h"
@@ -389,7 +389,7 @@
 #include "game/OpForwardThreeValues1.h"
 #include "game/OpAddWeightedRollOutcome.h"
 #include "game/OpSetActorExtraDataShortFields0x38And0x3AAndFloatField0x50.h"
-#include "game/OpForwardThreeValuesResult1.h"
+#include "game/OpSpawnActorCopy.h"
 #include "game/OpForwardThreeValuesWithSelf.h"
 #include "game/OpAppendToFieldArray.h"
 #include "game/OpSetSfxPitchBend.h"
@@ -397,7 +397,7 @@
 #include "game/OpSetSfxReverb.h"
 #include "game/OpSetSfxChorus.h"
 #include "game/OpSetActorExtraDataIntField0x74.h"
-#include "game/OpForwardTwoValues15.h"
+#include "game/OpInitActorLink.h"
 #include "game/OpSetPositionVelocityRotateCallbackField.h"
 #include "game/OpLinkAlphaFollower.h"
 #include "game/OpForwardTwoValues18.h"
@@ -420,7 +420,7 @@
 #include "game/OpSetActorExtraDataByteField0x27.h"
 #include "game/OpInitTargetLockState.h"
 #include "game/OpSetMusicStreamVolumeRamp.h"
-#include "game/OpForwardTwoValues36.h"
+#include "game/OpFireActorMovementEvent.h"
 #include "game/OpForwardTwoValues37.h"
 #include "game/OpSetAndAppendActorExtraDataByte0x25And0x28.h"
 #include "game/OpInvokeSoundFnWithCriticalSectionCategory0x40.h"
@@ -616,7 +616,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     SetSlotScaleFromIndex, /* 0x146 */
     OpForwardFloatToIntCast, /* 0x147 */
     OpAllocRenderSlotEntry, /* 0x148 */
-    OpForwardRenderSlotAndTwoValues1, /* 0x149 */
+    OpInitActorCode3, /* 0x149 */
     OpAppendToFieldArray, /* 0x14A */
     OpInitActorCollisionShapeAndLevelExitCallback, /* 0x14B */
     OpForwardRenderSlotMotionFromSlot, /* 0x14C */
@@ -654,7 +654,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardSpawnParamsWithChannels, /* 0x16C */
     OpForwardActorInitValue26, /* 0x16D */
     OpForwardActorInitValue25, /* 0x16E */
-    OpForwardThreeValuesResult1, /* 0x16F */
+    OpSpawnActorCopy, /* 0x16F */
     Nop_8002B994, /* 0x170 */
     OpForwardSpawnParams1, /* 0x171 */
     OpSpawnActorCode0F, /* 0x172 */
@@ -770,7 +770,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardActorExtraDataPtrEvent, /* 0x1E0 */
     OpForwardThreeLookupsOneFloatClampNegative1, /* 0x1E1 */
     OpForwardValueToDestField0x10_5, /* 0x1E2 */
-    OpForwardTwoValues15, /* 0x1E3 */
+    OpInitActorLink, /* 0x1E3 */
     OpForwardParams3_1, /* 0x1E4 */
     OpIncrementActorCounterByte0x1D_1, /* 0x1E5 */
     OpDecrementActorCounterByte0x1D_1, /* 0x1E6 */
@@ -805,7 +805,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardTableLookupScaledFloat3, /* 0x203 */
     OpForwardTableLookupScaledFloat2, /* 0x204 */
     OpForwardTableLookupScaledFloat1, /* 0x205 */
-    OpForwardTwoLookupsWithResult2, /* 0x206 */
+    OpInitActorCode20, /* 0x206 */
     OpForwardLevelTransitionFields0x94, /* 0x207 */
     OpSetActorSubStateDirAndAngleAt0x48, /* 0x208 */
     OpForwardIntTwoFloats1, /* 0x209 */
@@ -1045,7 +1045,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     SetResultToPrevGameStateIndex, /* 0x2F3 */
     OpForwardThreeValues, /* 0x2F4 */
     OpSpawnActorFromDirectionVector, /* 0x2F5 */
-    OpForwardTwoValues36, /* 0x2F6 */
+    OpFireActorMovementEvent, /* 0x2F6 */
     OpForwardExtraDataStateByte0x7A, /* 0x2F7 */
     OpForwardTwoValues37, /* 0x2F8 */
     OpForwardValueAndShowLocalizedMessage, /* 0x2F9 */

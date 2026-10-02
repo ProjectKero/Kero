@@ -889,7 +889,7 @@ config.libs = [
             Object(Matching, "game/fn_8005FBEC.c"),
             Object(Matching, "game/sweep/sweep_800603A8.c"),
             Object(Matching, "game/ActorEventHandlerCluster_8002F1E8.c"),
-            Object(Matching, "game/OpForwardTwoValues36.c"),
+            Object(Matching, "game/OpFireActorMovementEvent.c"),
             Object(NonMatching, "game/TickGadgetPairState.c"),
             Object(Matching, "game/SetSubFieldsAndClampGap.c"),
             Object(NonMatching, "game/InitActorCode20.c"),

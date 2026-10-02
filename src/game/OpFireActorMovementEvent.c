@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/FireActorMovementEvent.h"
-#include "game/OpForwardTwoValues36.h"
+#include "game/OpFireActorMovementEvent.h"
 
 
 /**
@@ -17,7 +17,7 @@
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues36(ActorEventRecord *dest, void *stackRaw) {
+void OpFireActorMovementEvent(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     FireActorMovementEvent((Actor *) stack[-2], stack[-1]);
 }

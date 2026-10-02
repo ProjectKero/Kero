@@ -79,7 +79,7 @@ void OpForwardValueToDestField0x10_6(ActorEventRecord *dest, void *stackRaw) {
  * stack[-2], stack[-1] (all raw ints) to InitActorCode3 (target not
  * independently landed). No result stored.
  */
-void OpForwardRenderSlotAndTwoValues1(ActorEventRecord *record, void *stack) {
+void OpInitActorCode3(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     InitActorCode3(g_actorTable[argStack[-3] - 1], argStack[-2], argStack[-1]);
