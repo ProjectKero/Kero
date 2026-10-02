@@ -124,6 +124,7 @@ typedef struct Actor {
     };
     Vec pos;                    /* 0x38 - world-space position Vec3 */
     union {
+        Mtx33 rotMtx;           /* 0x44: the same nine floats as a 3x3 matrix (Mtx44ToMtx33, Mtx33ToMtx44Alt) */
         Vec rot[3];             /* 0x44..0x64 - rotation basis rows; rot[2] is the facing direction walkers move along, rot[0] = rot[1] x rot[2]; AllocActorSlot defaults it to identity */
         struct {
             Vec basisRow0;      /* 0x44 - orientation basis, row 0 (BuildNodeWorldToLocalMtx builds a world-to-local matrix as its TRANSPOSE, gated by flags&0x08000000) */

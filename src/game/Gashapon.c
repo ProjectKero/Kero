@@ -481,7 +481,7 @@ void RunGashaponFrames(void *state_, s32 frames) {
                 state->popupScale = lbl_8029E044;
                 state->capsuleSpeed = lbl_8029E034;
                 Mtx44Identity(identity.m);
-                Mtx44ToMtx33(identity.m, &capsule->rot[0]);
+                Mtx44ToMtx33(identity.m, capsule->rotMtx);
                 capsule->pos.x = state->machine->pos.x;
                 capsule->pos.y = lbl_8029E048 + state->machine->pos.y;
                 capsule->pos.z = state->machine->pos.z - lbl_8029E04C;
@@ -511,10 +511,10 @@ void RunGashaponFrames(void *state_, s32 frames) {
             AlignedMtx44 turn;
             AlignedMtx44 both;
 
-            Mtx33ToMtx44Alt(rot33.m, &capsule->rot[0]);
+            Mtx33ToMtx44Alt(rot33.m, capsule->rotMtx);
             RotYXZToMtx44(turn.m, lbl_8029E05C, lbl_8029E034, lbl_8029E034);
             ConcatMtx44(both.m, rot33.m, turn.m);
-            Mtx44ToMtx33(both.m, &capsule->rot[0]);
+            Mtx44ToMtx33(both.m, capsule->rotMtx);
             state->capsuleSpeed = state->capsuleSpeed - lbl_8029E054;
             capsule->pos.y = capsule->pos.y + state->capsuleSpeed;
             capsule->pos.z = capsule->pos.z - lbl_8029E060;
@@ -532,10 +532,10 @@ void RunGashaponFrames(void *state_, s32 frames) {
             AlignedMtx44 turn;
             AlignedMtx44 both;
 
-            Mtx33ToMtx44Alt(rot33.m, &capsule->rot[0]);
+            Mtx33ToMtx44Alt(rot33.m, capsule->rotMtx);
             RotYXZToMtx44(turn.m, lbl_8029E05C, lbl_8029E034, lbl_8029E034);
             ConcatMtx44(both.m, rot33.m, turn.m);
-            Mtx44ToMtx33(both.m, &capsule->rot[0]);
+            Mtx44ToMtx33(both.m, capsule->rotMtx);
             state->popupY = state->popupY + lbl_8029E068;
             state->popupScale = state->popupScale + lbl_8029E06C;
             state->timer = state->timer - lbl_8029E038;
@@ -543,7 +543,7 @@ void RunGashaponFrames(void *state_, s32 frames) {
                 AlignedMtx44 identity;
 
                 Mtx44Identity(identity.m);
-                Mtx44ToMtx33(identity.m, &capsule->rot[0]);
+                Mtx44ToMtx33(identity.m, capsule->rotMtx);
                 state->popupX = lbl_8029E070;
                 state->popupY = lbl_8029E074;
                 state->unk20 = lbl_8029E078;

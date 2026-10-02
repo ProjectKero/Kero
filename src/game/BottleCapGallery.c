@@ -606,7 +606,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                     targetActor->pos.x = slotX;
                     targetActor->pos.z = 2.5f;
                     targetActor->pos.y = ctx->titleX;
-                    Mtx44ToMtx33(identB, targetActor->rot);
+                    Mtx44ToMtx33(identB, targetActor->rotMtx);
                     DrawShapeNode(view, targetActor, g_scene->shapeTable, identA);
                 }
 
@@ -616,7 +616,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
                     spotlightActor->pos.x = slotX;
                     spotlightActor->pos.z = 2.5f;
                     spotlightActor->pos.y = ctx->titleX;
-                    Mtx44ToMtx33(identB, spotlightActor->rot);
+                    Mtx44ToMtx33(identB, spotlightActor->rotMtx);
                     DrawShapeNode(g_scene->activeView, spotlightActor, g_scene->shapeTable, identA);
                 }
             }
@@ -939,7 +939,7 @@ void InitBottleCapState(void) {
             slot->x = kBottleCapEntryOffsetX;
             slot->y = kBottleCapEntryOffsetY;
             slot->scale = kBottleCapEntryScale;
-            Mtx33ToMtx44Alt(slot->modelMtx, model->rot);
+            Mtx33ToMtx44Alt(slot->modelMtx, model->rotMtx);
             if (model != NULL) {
                 model->flags |= 0x60100040;
             }

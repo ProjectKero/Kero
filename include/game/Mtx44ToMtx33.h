@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-void Mtx44ToMtx33(Mtx44 src, Vec dst[3]);
+void Mtx44ToMtx33(Mtx44 src, Mtx33 dst);
 
 #endif

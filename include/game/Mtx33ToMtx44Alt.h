@@ -10,6 +10,6 @@
  * (expand a Mtx33 into a Mtx44) with different padding constants
  * (lbl_8029DE80/lbl_8029DE84 vs that file's kMtxExpandZero/
  * kMtxExpandOne) - the game genuinely has 2 independent copies. */
-void Mtx33ToMtx44Alt(Mtx44 dst, Vec src[3]);
+void Mtx33ToMtx44Alt(Mtx44 dst, Mtx33 src);
 
 #endif

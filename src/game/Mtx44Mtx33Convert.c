@@ -18,10 +18,10 @@ const f32 lbl_8029DE84 = 1.0f;
  * of Mtx33ToMtx44Alt below. Actors keep their orientation this way
  * (Actor.rot).
  */
-void Mtx44ToMtx33(Mtx44 src, Vec dst[3]) {
-    dst[0] = *(Vec *) src[0];
-    dst[1] = *(Vec *) src[1];
-    dst[2] = *(Vec *) src[2];
+void Mtx44ToMtx33(Mtx44 src, Mtx33 dst) {
+    *(Vec *) dst[0] = *(Vec *) src[0];
+    *(Vec *) dst[1] = *(Vec *) src[1];
+    *(Vec *) dst[2] = *(Vec *) src[2];
 }
 
 
@@ -39,16 +39,16 @@ void Mtx44ToMtx33(Mtx44 src, Vec dst[3]) {
  * through volatile pointers, as plain reads of the visible initializers
  * would fold into anonymous pool entries.
  */
-void Mtx33ToMtx44Alt(Mtx44 dst, Vec src[3]) {
+void Mtx33ToMtx44Alt(Mtx44 dst, Mtx33 src) {
     volatile const f32 *pZero = &lbl_8029DE80;
     volatile const f32 *pOne = &lbl_8029DE84;
     f32 one;
     f32 zero = *pZero;
 
     one = *pOne;
-    *(Vec *) dst[0] = src[0];
-    *(Vec *) dst[1] = src[1];
-    *(Vec *) dst[2] = src[2];
+    *(Vec *) dst[0] = *(Vec *) src[0];
+    *(Vec *) dst[1] = *(Vec *) src[1];
+    *(Vec *) dst[2] = *(Vec *) src[2];
 
     dst[0][3] = dst[1][3] = dst[2][3] = dst[3][0] = dst[3][1] = dst[3][2] = zero;
     dst[3][3] = one;
