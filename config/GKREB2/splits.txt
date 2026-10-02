@@ -1063,6 +1063,9 @@ game/fn_80067514.c:
 game/CompareAndTriggerHeight.c:
 	.text       start:0x8006766C end:0x800676A8
 
+game/StepOrbitRingSpinDown.c:
+	.text       start:0x80067FB8 end:0x800682EC
+
 game/StepOrbitRingSpin.c:
 	.text       start:0x800682EC end:0x800685AC
 

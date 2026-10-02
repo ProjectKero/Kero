@@ -23,8 +23,8 @@ typedef struct ActorCode22ExtraData {
     Actor *shadow;      /* 0x74: carries the texture keyframes of the centre and the marker */
     Vec axis;           /* 0x78: the axis the spinning states turn the ring about */
     Vec hubBasis[3];    /* 0x84: the hub's orientation to start the spin from */
-    Vec heldBasis[3];   /* 0xA8: the held actor's orientation, kept turned with the ring */
-    Vec heldPos;        /* 0xCC: where the held actor is, kept turned with the ring */
+    Vec heldBasis[3];   /* 0xA8: the held actor's orientation, which the spinning states turn into the actor */
+    Vec heldPos;        /* 0xCC: the held actor's position, which the spinning states turn into the actor */
     u8 padD8[2];
     u8 unkDA;           /* 0xDA */
     u8 padDB;

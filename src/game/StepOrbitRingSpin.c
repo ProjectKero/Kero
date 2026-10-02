@@ -27,16 +27,15 @@ extern const f32 lbl_8029DE20;
  * (up to lbl_8016BC20[1] at lbl_8029DE20 seconds, where the state ends and
  * the ring goes to state 4). The ring, the hub, the sparks and the spare are
  * moved by the matrix of that turn about the centre (lifted by lbl_8029DDFC),
- * and so is the held actor, whose position and orientation are kept in
- * `heldPos` and `heldBasis`. Returns 1 when the state is over.
+ * and so is the held actor, which takes the turned `heldPos` and `heldBasis`. Returns 1 when the state is over.
  *
  * NonMatching: retail reads lbl_8016BC20[1] before the matrix setup, this build after it.
  */
 s32 StepOrbitRingSpin(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra) {
+    AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
     AlignedMtx44 turn;
-    AlignedMtx44 orbit;
     Actor *held = extra->held;
     f32 ratio;
     f32 angle;
@@ -85,7 +84,7 @@ s32 StepOrbitRingSpin(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra
         ConcatMtx44(orbit.m, shift.m, turn.m);
         ConcatMtx44(orbit.m, orbit.m, base.m);
         RotateVectors(orbit.m, &held->rot[0], extra->heldBasis, 3);
-        TransformPoint(&extra->heldPos, &held->pos, orbit.m);
+        TransformPoint(&held->pos, &extra->heldPos, orbit.m);
     }
     return 0;
 }
