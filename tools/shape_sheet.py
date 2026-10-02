@@ -61,7 +61,7 @@ def read_bindings(data):
     out = []
     for _ in range(count):
         items = data[off + 0x1E]
-        textures = [struct.unpack_from('>h', data, off + 0x20 + k * 0x28 + 8)[0] for k in range(items)]
+        textures = [(struct.unpack_from('>h', data, off + 0x20 + k * 0x28 + 8)[0], data[off + 0x20 + k * 0x28 + 0xB]) for k in range(items)]
         out.append(textures)
         off += 0x20 + items * 0x28
     return out
@@ -94,6 +94,7 @@ def read_shape(data, off):
         sep = bool(pf & FLAG_SEPARATE_UVS)
         base = p + 0x30
         pos = [struct.unpack_from('>3f', data, base + j * stride) for j in range(vc)]
+        nrm = [tuple(c / 16384.0 for c in struct.unpack_from('>3h', data, base + j * stride + 0xC)) for j in range(vc)]
         uvs = None
         cursor = base + vc * stride
         sep_rows = None
@@ -131,6 +132,7 @@ def read_shape(data, off):
         except struct.error:
             pass
         prim = Primitive(pf, tex, pos, uvs, tris)
+        prim.nrm = nrm
         prim.sep_rows = sep_rows
         prims.append(prim)
         p += size
@@ -148,10 +150,19 @@ def corner_uv(prim, corner):
     return u / 1024.0, v / 1024.0
 
 
+def binding_reflects(bindings, index):
+    """True when the binding's first real item maps with the reflection texgen
+    (item +0xB high nibble 0x10 or 0x30): its coordinates come from the normals."""
+    if bindings is None or not 0 <= index < len(bindings):
+        return False
+    real = [t for t in bindings[index] if t[0] >= 0]
+    return bool(real) and (real[0][1] & 0xF0) in (0x10, 0x30)
+
+
 def texture_image(textures, cache, index, bindings=None):
     if bindings is not None:
-        real = [t for t in (bindings[index] if 0 <= index < len(bindings) else []) if t >= 0]
-        index = real[0] if real else -1
+        real = [t for t in (bindings[index] if 0 <= index < len(bindings) else []) if t[0] >= 0]
+        index = real[0][0] if real else -1
     if index in cache:
         return cache[index]
     img = None
@@ -189,6 +200,7 @@ def render_view(prims, textures, cache, axes, size, flip_y=True, bindings=None):
         y = pt[axes[1]] * scale + oy
         return x, (size - y) if flip_y else y
 
+    reflect_prims = {id(pr): binding_reflects(bindings, pr.texture) for pr in prims}
     for pr in prims:
         tex = texture_image(textures, cache, pr.texture, bindings)
         for a, b, c in pr.tris:
@@ -196,7 +208,13 @@ def render_view(prims, textures, cache, axes, size, flip_y=True, bindings=None):
                 pa, pb, pc = pr.pos[a[0]], pr.pos[b[0]], pr.pos[c[0]]
             except IndexError:
                 continue
-            ua, ub, uc = corner_uv(pr, a), corner_uv(pr, b), corner_uv(pr, c)
+            if reflect_prims.get(id(pr)):
+                def refl(corner, pr=pr):
+                    n = pr.nrm[corner[0]] if corner[0] < len(pr.nrm) else (0, 0, 1)
+                    return 0.5 + 0.5 * n[axes[0]], 0.5 - 0.5 * n[axes[1]]
+                ua, ub, uc = refl(a), refl(b), refl(c)
+            else:
+                ua, ub, uc = corner_uv(pr, a), corner_uv(pr, b), corner_uv(pr, c)
             (x0, y0), (x1, y1), (x2, y2) = to_px(pa), to_px(pb), to_px(pc)
             minx_i = max(int(min(x0, x1, x2)), 0)
             maxx_i = min(int(max(x0, x1, x2)) + 1, size - 1)
