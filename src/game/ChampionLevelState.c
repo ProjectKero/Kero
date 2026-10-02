@@ -9,7 +9,7 @@
 #include "game/CalcProjectileRange.h"
 #include "game/SinCosPoly.h"
 #include "game/GetTextureCacheSlot.h"
-#include "game/fn_80006AA4.h"
+#include "game/AdvanceThrowResultOutcome.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/ScaleRecord.h"
 #include "game/SetScaleRecordType.h"
@@ -220,7 +220,7 @@ extern s32 g_textClearColor;
  * wrapping via `arg0->0xC`, skipping slots whose own +0x16 byte is 0),
  * updates several per-slot timing/caption fields, and (if the new active
  * slot's own animation state was 6) starts a caption-hide-then-show
- * sequence via `fn_80006AA4`. Then re-flags every OTHER slot's own
+ * sequence via `AdvanceThrowResultOutcome`. Then re-flags every OTHER slot's own
  * render-state bits (`0xDFFFFFBF` clear on the active slot's 4 child
  * pointers, `0x20000040` set on every other slot's own 4 child pointers)
  * and, for the newly active slot, sets up a targeting reticle/marker
@@ -345,7 +345,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
                     M2C_FIELD(slotRec, u8 *, 0x80) = 0U;
                     M2C_FIELD(slotRec, s8 *, 0x76) = (s8) anim;
                     M2C_FIELD(slotRec, s8 *, 0x77) = 6;
-                    fn_80006AA4(0);
+                    AdvanceThrowResultOutcome(0);
                 }
             }
             if ((u8) M2C_FIELD(slotRec, u8 *, 0x7E) != 0) {

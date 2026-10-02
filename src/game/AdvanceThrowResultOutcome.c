@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/GameState.h"
-#include "game/fn_80006AA4.h"
+#include "game/AdvanceThrowResultOutcome.h"
 #include "game/CalcProjectileRange.h"
 #include "game/fn_80011418.h"
 #include "game/RebuildCourseBasis.h"
@@ -16,12 +16,6 @@ extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style sc
  * @note Address: 0x80006AA4
  * @note Size: 0x498
  * @note Match: 100% (fuzzy)
- *
- * Linked from the retail object (NonMatching) although every instruction
- * matches: its switch jump table is retail's jumptable_801648C0, in the
- * .data of the translation unit game/GameStates.c now holds, so compiled on
- * its own this file emits a duplicate table that shifts main.dol's .data.
- * Matching needs this function compiled in the same TU as that data.
  *
  * Attract Mode throw-result "advance to outcome `kind`" step - called by
  * fn_80069BE0 (Attract Mode's slot-7 dispatch handler) with the +0x71
@@ -71,7 +65,7 @@ extern f32 lbl_8016900C[8]; /* per-"unk67 countdown value" volume/pitch-style sc
  * casts, same convention as game/LevelStateUpdateAttractMode.c's own top
  * comment.
  */
-s32 fn_80006AA4(s32 kind) {
+s32 AdvanceThrowResultOutcome(s32 kind) {
     u8 *ctx = (u8 *) g_levelData;
     u8 *rec = ctx + (*(u8 *) (ctx + 0xE) * 0xA0) + 0x14;
 

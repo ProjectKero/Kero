@@ -133,7 +133,7 @@
  * appears to pass are leftovers of its own indirect-call setup; no state
  * function reads them. */
 #include "game/GameStates_3.h"
-extern void fn_80006AA4(void);
+extern void AdvanceThrowResultOutcome(void);
 extern void UpdateChampionSwingPhase(void);
 extern void DrawChampionOverlay(void);
 extern FloatUvUvCorners lbl_8029BC40[1];
@@ -146,33 +146,6 @@ extern FloatUvUvCorners lbl_8029BC40[1];
  * this file's own g_gameStates array and lbl_80164714, i.e. still
  * inside GameStates.c's own remaining head) is duplicated here too,
  * since some of this file's own data references them. */
-
-/* Real 8-byte zero gap right before this array - directly after
- * game/GameBoot.c's own claimed jumptable_8016472C sub-range (its
- * compiler-synthesized jump table is only 0x2C bytes, not the whole
- * 0x34 an earlier hand-authored version of this table guessed) -
- * confirmed via a direct retail DOL byte read, not a guess. */
-
-void *jumptable_801648C0[18] = {
-    (void*)((u8*)fn_80006AA4 + 0x478),
-    (void*)((u8*)fn_80006AA4 + 0x178),
-    (void*)((u8*)fn_80006AA4 + 0x228),
-    (void*)((u8*)fn_80006AA4 + 0x300),
-    (void*)((u8*)fn_80006AA4 + 0x3a8),
-    (void*)((u8*)fn_80006AA4 + 0x39c),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3a8),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-    (void*)((u8*)fn_80006AA4 + 0x3c0),
-};
 
 void *jumptable_80164908[31] = {
     (void*)((u8*)UpdateChampionSwingPhase + 0x9bc),

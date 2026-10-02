@@ -772,7 +772,7 @@ typedef struct PlayerKindPreset {
     u8 unk25;
     u8 unk26;
     /* 0x27: 0 in the table; SwapActivePlayerActor sets the player's copy to 3 (kind
-     * 0xB keeps a byte from the record instead) and fn_80006AA4 counts it
+     * 0xB keeps a byte from the record instead) and AdvanceThrowResultOutcome counts it
      * down, indexing the 8-entry lbl_8016900C scale table with it. */
     u8 unk27;
 } PlayerKindPreset;
@@ -820,7 +820,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * exact address a "sound channel", apparently contradicting the "actor
  * object" reading above): it is NOT a conflict, and NOT a union of two
  * real meanings - `field0x24` genuinely is this player's own actor-object
- * pointer, full stop. game/SwapActivePlayerActor.c/game/fn_80006AA4.c/
+ * pointer, full stop. game/SwapActivePlayerActor.c/game/AdvanceThrowResultOutcome.c/
  * game/UpdateChampionAimPhase.c/game/SetupAimTurnState.c/game/UpdateChampionSwingPhase.c all reach the
  * SAME address (`g_levelData + activePlayer*0xA0 + 0x14 + 0x10`, i.e.
  * this struct's own `+0x14+0x10 == +0x24`) and use it as a live actor
@@ -875,7 +875,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * `+0x54..+0x7B`, i.e. a per-player CACHE of the currently-active preset,
  * not a channel/audio record. The cache's own last byte (+0x7B) is
  * subsequently read/written completely independently of the rest of the
- * copied preset by game/fn_80006AA4.c's own case 1/2/3 (decremented as a
+ * copied preset by game/AdvanceThrowResultOutcome.c's own case 1/2/3 (decremented as a
  * "countdown", also used to index an 8-entry `lbl_8016900C` fade-scale
  * table) - real enough to split out as its own field. +0x2C..+0x37 (12
  * bytes) and +0x40..+0x53 (20 bytes) still have no confirmed reader/writer
@@ -887,7 +887,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * 0x14`, the identical convention this struct's own top comment already
  * documents for `field0x24`/`field0x7B`/etc.):
  *  - `+0x38`: read as `rec+0x24` (5 confirmed call sites, 2 files) -
- *    game/fn_80006AA4.c's case 1/2/3 bodies and its pending-outcome-4/12
+ *    game/AdvanceThrowResultOutcome.c's case 1/2/3 bodies and its pending-outcome-4/12
  *    restore block, plus game/SetupLevelStateTurn.c's own newly-active-slot setup
  *    - all 5 sites compute the IDENTICAL expression
  *    `lbl_8029C8CC * *(f32*)(rec+0x24)` and feed it as the first
@@ -899,7 +899,7 @@ extern PlayerKindPreset lbl_80168990[15];
  *    in that same function). Left as a raw offset cast at all 5 call
  *    sites rather than converted to a named-field access: `rec` is the
  *    "+0x14 sub-record" pointer, not a `PlayerRecord*` at this struct's
- *    own base, and game/fn_80006AA4.c is already TRUE 100% (byte-
+ *    own base, and game/AdvanceThrowResultOutcome.c is already TRUE 100% (byte-
  *    identical) - introducing a 2nd, separately-computed `PlayerRecord*`
  *    to reach this field risks perturbing that function's already-tuned
  *    codegen for no verifiable gain, same caution this project applies to
@@ -984,10 +984,10 @@ typedef struct PlayerRecord {
     struct Actor *field0x28; /* +0x28..+0x2B */
     u8 pad_0x2C[0x38 - 0x2C]; /* +0x2C..+0x37, no confirmed reader/writer found */
     /* Read as `rec+0x24` (rec = this struct's base + 0x14) by 5 confirmed
-     * call sites across game/fn_80006AA4.c/game/SetupLevelStateTurn.c - see this
+     * call sites across game/AdvanceThrowResultOutcome.c/game/SetupLevelStateTurn.c - see this
      * struct's own top comment for the full writeup. Left as a raw offset
      * cast at every call site (not converted to `->field0x38`):
-     * game/fn_80006AA4.c is TRUE 100% and all 5 sites go through the
+     * game/AdvanceThrowResultOutcome.c is TRUE 100% and all 5 sites go through the
      * shared, not-independently-based `rec` sub-record pointer rather than
      * this struct's own base. */
     f32 field0x38; /* +0x38..+0x3B */

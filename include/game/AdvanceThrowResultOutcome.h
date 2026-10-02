@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_80006AA4(s32 kind);
+s32 AdvanceThrowResultOutcome(s32 kind);
 
 #endif

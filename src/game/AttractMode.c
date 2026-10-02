@@ -90,7 +90,7 @@
 #include "game/RenderSlotAnim.h"
 #include "game/CalcProjectileRange.h"
 #include "game/GetTextureCacheSlot.h"
-#include "game/fn_80006AA4.h"
+#include "game/AdvanceThrowResultOutcome.h"
 #include "game/SetScaleRecordType.h"
 #include "game/OctreeCollision.h"
 #include "game/SceneViewHelpers.h"
@@ -1819,7 +1819,7 @@ s32 SetupBallisticPowerTurnState(void *arg0, void *arg1) {
                     M2C_FIELD(slotRec, u8 *, 0x80) = 0U;
                     M2C_FIELD(slotRec, s8 *, 0x76) = (s8) anim;
                     M2C_FIELD(slotRec, s8 *, 0x77) = 6;
-                    fn_80006AA4(0);
+                    AdvanceThrowResultOutcome(0);
                 }
             }
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
@@ -2092,10 +2092,10 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * and picks one of only 4 shared SFX ids via 2 identical internal jump
  * tables - real per-throw feedback, not a match-level win check. The
  * actual on-screen CAPTION text is not composed there either: its own
- * `fn_80006AA4` callee just re-points the live caption Actor at one of 14
+ * `AdvanceThrowResultOutcome` callee just re-points the live caption Actor at one of 14
  * pre-existing, pre-composed per-outcome caption Actors
  * (`g_actorTable[code+0x12A]`) - the literal caption strings could not be
- * recovered from static analysis alone (see fn_80006AA4.c's own comment
+ * recovered from static analysis alone (see AdvanceThrowResultOutcome.c's own comment
  * for the full mechanism and why). Slot 9 (0x80094BFC) waits for the
  * throw to land then picks the next per-kind table via the shared
  * `lbl_8016E7A4` row/col remap; slot 4 (0x80095B94) re-invokes

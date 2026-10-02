@@ -8,7 +8,7 @@
 #include "game/ResetThrowResultLayoutPhase2.h"
 #include "game/ResetThrowResultLayoutPhase1.h"
 #include "game/SwapActivePlayerActor.h"
-#include "game/fn_80006AA4.h"
+#include "game/AdvanceThrowResultOutcome.h"
 
 extern const f32 lbl_8029DE88, lbl_8029DE8C, lbl_8029DE90, lbl_8029DE94, lbl_8029DE98;
 extern const f32 lbl_8029DE9C, lbl_8029DEA0, lbl_8029DEA4, lbl_8029DEA8, lbl_8029DEAC;
@@ -61,7 +61,7 @@ extern const f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_802
  * (game/sweep_data/sweep_data_80143640.c's own `"#1 Scooter"`-style
  * entries) was found anywhere in this function or its 5 callees either.
  *
- * The actual on-screen CAPTION text is not composed here: `fn_80006AA4`
+ * The actual on-screen CAPTION text is not composed here: `AdvanceThrowResultOutcome`
  * (called with the same +0x71 outcome code) is what re-points the live
  * caption Actor (`g_levelData+0x298`) at one of 14 pre-existing,
  * pre-composed per-outcome caption Actors (`g_actorTable[code+0x12A]`,
@@ -113,7 +113,7 @@ extern const f32 lbl_8029DEEC, lbl_8029DEF0, lbl_8029DEF4, lbl_8029DEF8, lbl_802
  * function-scope `u8 *c = (u8*)ctx;` local (used for `c[0xE]`-style active-
  * player-index lookups in 9 separate spots throughout the function,
  * including 3 spots reached only after multiple intervening
- * `PlayUISound`/`fn_80006AA4`/`MTRandom` calls) forced MWCC to keep it
+ * `PlayUISound`/`AdvanceThrowResultOutcome`/`MTRandom` calls) forced MWCC to keep it
  * alive in a callee-saved GPR for the ENTIRE function just for those late
  * reuses. Retail instead re-reads `g_levelData` (the real global backing
  * this data, per this file's own top comment) FRESH at each of those
@@ -496,7 +496,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
                 s32 i;
 
                 PlayUISound(0x131);
-                fn_80006AA4(player[idx + 0x71]);
+                AdvanceThrowResultOutcome(player[idx + 0x71]);
                 if (player[0x77] > idx) {
                     player[0x77] -= 1;
                     *(f32 *) (sub + 0x90C) = (f32) (((player[0x77] - 1) * 0x43) + 9);
@@ -569,7 +569,7 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             case 1: {
                 f32 pos;
 
-                fn_80006AA4(player[slot + 0x71]);
+                AdvanceThrowResultOutcome(player[slot + 0x71]);
                 player[0x77] = sub[0xC] + 1;
                 pos = (f32) ((sub[0xC] * 0x43) + 9);
                 *(f32 *) (sub + 0x90C) = pos;
@@ -595,15 +595,15 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
             }
             case 2:
                 PlayUISound(0x178);
-                fn_80006AA4(0);
+                AdvanceThrowResultOutcome(0);
                 player[0x77] = 0;
                 *(f32 *) (sub + 0x940) = lbl_8029DEB4;
                 *(f32 *) (sub + 0x944) = lbl_8029DED0;
                 break;
             case 3:
                 PlayUISound(0x178);
-                fn_80006AA4(0);
-                fn_80006AA4(((u8 *) player)[sub[0xC] + 0x71]);
+                AdvanceThrowResultOutcome(0);
+                AdvanceThrowResultOutcome(((u8 *) player)[sub[0xC] + 0x71]);
                 player[0x77] = sub[0xC] + 1;
                 *(f32 *) (sub + 0x90C) = (f32) ((sub[0xC] * 0x43) + 9);
                 *(f32 *) (sub + 0x910) = lbl_8029DED0;

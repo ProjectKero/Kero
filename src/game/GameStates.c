@@ -197,7 +197,7 @@ GameStateEntry g_gameStates[23] = {
 
 extern void CheckObjectTrigger(void);
 #include "game/GetLevelDataValue.h" /* real 2-arg signature - only ever address-taken here for dispatch-table storage */
-extern void fn_80006AA4(void);
+extern void AdvanceThrowResultOutcome(void);
 extern void UpdateChampionCompletionPhase(void);
 extern void UpdateChampionResultsTransitionPhase(void);
 extern void fn_80008A8C(void);
