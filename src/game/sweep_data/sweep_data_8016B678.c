@@ -22,8 +22,7 @@
 #include "game/sweep_data/TickActorCode22.h"
 #include "game/sweep_data/DrawOffsetQuadWithScroll.h"
 #include "game/DrawAlphaBlendedOffsetQuad.h"
-#include "game/sweep_data/fn_8006BD98.h"
-#include "game/sweep_data/fn_8006C144.h"
+#include "game/DrawWindowFrame.h"
 #include "game/sweep_data/fn_8006C4F0.h"
 #include "game/sweep_data/DrawSplitFrame.h"
 #include "game/sweep_data/fn_8006C68C.h"
@@ -606,8 +605,8 @@ struct {
     (void*)((u8*)DrawSplitFrame),
     (void*)((u8*)DrawOffsetQuadWithScroll),
     {0x00,0x00,0x00,0x00},
-    (void*)((u8*)fn_8006BD98),
-    (void*)((u8*)fn_8006C144),
+    (void*)((u8*)DrawWindowFrame),
+    (void*)((u8*)DrawWindowFrameCopy),
     (void*)((u8*)DrawAlphaBlendedOffsetQuad),
     {0x00,0x00,0x00,0x00}
 };
