@@ -50,11 +50,6 @@ void Mtx33ToMtx44Alt(Mtx44 dst, Vec src[3]) {
     *(Vec *) dst[1] = src[1];
     *(Vec *) dst[2] = src[2];
 
-    dst[3][2] = zero;
-    dst[3][1] = zero;
-    dst[3][0] = zero;
-    dst[2][3] = zero;
-    dst[1][3] = zero;
-    dst[0][3] = zero;
+    dst[0][3] = dst[1][3] = dst[2][3] = dst[3][0] = dst[3][1] = dst[3][2] = zero;
     dst[3][3] = one;
 }
