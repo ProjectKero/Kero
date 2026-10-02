@@ -7,4 +7,7 @@
  * texture coordinates, then top and bottom), picked by a task's `vertexArray`. */
 extern u8 lbl_8024FAA0[];
 
+/* The row of lbl_8024FAA0 each frame of a flipbook draw uses. */
+extern u8 lbl_8029BD10[8];
+
 #endif

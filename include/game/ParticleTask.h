@@ -54,7 +54,10 @@ typedef struct ParticleTask {
     f32 gravitySpread;      /* 0x60 */
     f32 gravityEnd;         /* 0x64: gravityScale at the end of the lifetime */
     f32 size;               /* 0x68 */
-    f32 sizeSpread;         /* 0x6C */
+    union {
+        f32 sizeSpread;     /* 0x6C */
+        u8 flipbookFrame;   /* a flipbook draw (DrawParticleFlipbookQuads) counts its frame here instead, 0 to 3 */
+    };
     f32 sizeEnd;            /* 0x70: size at the end of the lifetime */
     f32 spare;              /* 0x74: radians */
     f32 spareSpread;        /* 0x78 */
