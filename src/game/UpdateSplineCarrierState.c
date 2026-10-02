@@ -11,6 +11,8 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/MTRandomFloat.h"
 #include "game/PsVec.h"
+#include "game/RenderSlotAnim.h"
+#include "game/ResolvedCourseHandle.h"
 #include "game/RandomSign.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
@@ -116,6 +118,96 @@ s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext
         NormalizeVec3(&rot[0]);
         CrossVec(&rot[2], &rot[0], &rot[1]);
         NormalizeVec3(&rot[1]);
+    }
+    return 0;
+}
+
+/**
+ * @note Address: 0x80048FF4
+ * @note Size: 0x4B0
+ *
+ * The other state handler of the spline carrier: while it has a rider and
+ * the course has a hazard event slot, it counts lbl_8029D448 seconds at a time
+ * toward that event (run with the value 4). Past the segment after which the
+ * ride is over (`lastSegment`) it switches the carrier to animation 3, gives
+ * the owner lbl_8029D428 and ends in state 5. Otherwise the spline time is
+ * turned into a position as in UpdateSplineCarrierState, the carrier is moved
+ * there and turned along the move, and the rider (flag 2) is put on the
+ * carrier's attach points. Returns 0.
+ *
+ * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateSplineCarrierState, and the carrier's facing is addressed through a pointer in retail.
+ */
+s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+    Actor *rider = ctx->rider;
+    Actor *carrier = ctx->carrier;
+    Vec *facing;
+    f32 t;
+    f32 time;
+    s32 count;
+    Vec attach[3];
+    Vec spline;
+    Vec span;
+    Vec delta;
+
+    ctx->time = ctx->time + tick->dt;
+    if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
+        ctx->eventTimer = ctx->eventTimer + tick->dt;
+        if (ctx->eventTimer >= lbl_8029D448) {
+            StartActorEvent((s32) g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
+            ctx->eventTimer = ctx->eventTimer - lbl_8029D448;
+        }
+    }
+    time = ctx->time;
+    count = ctx->pointCount;
+    if (ctx->segment >= 0) {
+        while (time > ctx->knots[ctx->segment + 1]) {
+            ctx->segment = ctx->segment + 1;
+            if (ctx->segment >= count) {
+                ctx->segment = 0;
+                time -= ctx->knots[count];
+            }
+        }
+        if (ctx->segment == 0) {
+            t = time / ctx->knots[1];
+        } else {
+            t = (time - ctx->knots[ctx->segment]) / (ctx->knots[ctx->segment + 1] - ctx->knots[ctx->segment]);
+        }
+        t = t + (f32) ctx->segment;
+    }
+    if (ctx->segment > ctx->lastSegment) {
+        SwitchAnimChannel(ctx->carrier, 3);
+        owner->unkC4 = lbl_8029D428;
+        owner->flags |= 0x40000000;
+        ctx->state = 5;
+        return 1;
+    }
+    EvaluateLoopingCatmullRomSpline(ctx->pointCount, ctx->points, &spline, t);
+    carrier->pos.x = spline.x;
+    carrier->pos.y = spline.y;
+    carrier->pos.z = spline.z;
+    SubVec(&delta, &spline, &ctx->prevPos);
+    facing = &carrier->rot[2];
+    if (!(ComputeDistance3D(&delta.x) < lbl_8029D42C)) {
+        SubVec(facing, &spline, &ctx->prevPos);
+        NormalizeVec3(facing);
+        CrossVec(&g_unitAxes[1], facing, &carrier->rot[0]);
+        NormalizeVec3(&carrier->rot[0]);
+        CrossVec(facing, &carrier->rot[0], &carrier->rot[1]);
+        NormalizeVec3(&carrier->rot[1]);
+    }
+    if (ctx->flags & 2) {
+        rider = ctx->rider;
+        GetAttachPointPositions(ctx->carrier, 3, lbl_8029BC88, attach, 0);
+        SubVec(&span, &attach[2], &attach[0]);
+        ScaleAddVec(&rider->pos, &span, lbl_8029D444, &attach[0]);
+        SubVec(&rider->rot[2], &attach[1], &attach[0]);
+        NormalizeVec3(&rider->rot[2]);
+        SubVec(&rider->rot[1], &attach[1], &attach[2]);
+        NormalizeVec3(&rider->rot[1]);
+        CrossVec(&rider->rot[1], &rider->rot[2], &rider->rot[0]);
+        NormalizeVec3(&rider->rot[0]);
+        ScaleAddVec(&rider->pos, &rider->rot[2], lbl_8029D454, &rider->pos);
+        ScaleAddVec(&rider->pos, &rider->rot[1], lbl_8029D458, &rider->pos);
     }
     return 0;
 }

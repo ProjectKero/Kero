@@ -16,14 +16,17 @@ typedef struct SplineCarrierContext {
     u8 pointCount;          /* 0x22: control points of the spline */
     s8 segment;             /* 0x23: the segment the spline time is in, negative before it starts */
     u8 flags;               /* 0x24: bit 1 carrying */
-    u8 pad25[7];
+    u8 lastSegment;         /* 0x25: the segment after which the ride is over */
+    u8 pad26[6];
     Vec points[1];          /* 0x2C: the control points, `pointCount` of them */
     u8 pad38[0xB8 - 0x38];
     f32 knots[1];           /* 0xB8: the time each control point is reached, then the loop length */
     u8 padBC[0x1AC - 0xBC];
     f32 time;               /* 0x1AC: seconds along the spline */
     Vec prevPos;            /* 0x1B0: where the carrier was on the previous tick */
-    u8 pad1BC[0x228 - 0x1BC];
+    u8 pad1BC[0x220 - 0x1BC];
+    f32 eventTimer;         /* 0x220: seconds toward the next hazard event */
+    u8 pad224[4];
     Actor *carrier;         /* 0x228: the gadget actor that moves along the spline */
     u8 pad22C[0x248 - 0x22C];
     SND_VOICEID voice;      /* 0x248 */
