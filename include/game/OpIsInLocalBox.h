@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack);
+void OpIsInLocalBox(ActorEventRecord *record, void *stack);
 
 #endif

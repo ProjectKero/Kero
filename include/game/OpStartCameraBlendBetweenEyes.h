@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack);
+void OpStartCameraBlendBetweenEyes(ActorEventRecord *record, void *stack);
 
 #endif

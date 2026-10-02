@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorCode37Link(ActorEventRecord *dest, void *stackRaw);
 
 #endif

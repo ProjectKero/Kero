@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw);
+void OpStartTableSearch(ActorEventRecord *dest, void *stackRaw);
 
 #endif

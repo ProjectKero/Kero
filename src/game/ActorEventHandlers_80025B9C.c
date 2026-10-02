@@ -36,7 +36,7 @@
 #include "game/fn_800988C4.h"
 #include "game/StartTableSearch.h"
 #include "game/ResolveRelOffsetEntry.h"
-#include "game/OpForwardLevelDataParams1.h"
+#include "game/OpStartTableSearch.h"
 #include "game/OpForwardLevelDataParams2.h"
 #include "game/OpForwardLevelDataParams3.h"
 #include "game/OpDispatchLevelDataField.h"
@@ -506,7 +506,7 @@ void OpForwardLevelDataParams2(ActorEventRecord *dest, void *stack) {
  * 3.1415927f/180.0f ratio (angle/scale constants used
  * project-wide).
  */
-void OpForwardLevelDataParams1(ActorEventRecord *dest, void *stackRaw) {
+void OpStartTableSearch(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     dest->result = StartTableSearch(g_levelData,
@@ -3043,7 +3043,7 @@ void OpInitActorVec6AndAngleFields(ActorEventRecord *record, void *stack) {
  * `(stack[-2]*c1)/c2` and `stack[-1]` directly (unscaled) to PlaceFollowViewEye
  * (not independently landed).
  */
-void OpForwardActorTwoScaledFloatsOneFloat1(ActorEventRecord *record, void *stack) {
+void OpPlaceFollowViewEye(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
     f32 c1 = PI_F;
     f32 c2 = 180.0f;
@@ -3185,7 +3185,7 @@ void OpForwardActorPair(ActorEventRecord *record, void *stack) {
  * Entry 180 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h) - confirmed via
  * ground-truth disasm. Another g_scene->0xC cluster sibling
- * (see game/OpForwardActorTwoScaledFloatsOneFloat1.c/OpScaleActorField0x160IntoField0x164.c). Builds a local Vec3 from
+ * (see game/OpPlaceFollowViewEye.c/OpScaleActorField0x160IntoField0x164.c). Builds a local Vec3 from
  * `stack[-3..-1]` and forwards the actor pointer (twice), that vec, and
  * `&g_unitAxes[1]` to SetSceneCameraLookAt (same 4-pointer helper as
  * game/OpSpawnActorFromDirectionVector.c's tail call, not independently landed).

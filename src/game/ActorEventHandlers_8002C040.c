@@ -63,11 +63,11 @@
 #include "game/OpForwardParams3_6.h"
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpSpawnMarkerDecalSlot.h"
-#include "game/OpForwardSpawnParams7.h"
+#include "game/OpInitActorCode3A.h"
 #include "game/OpSetActorExtraDataShortField0x28.h"
 #include "game/OpSetActorExtraDataIntField0x28.h"
-#include "game/OpForwardTwoValues32.h"
-#include "game/OpForwardTwoValues37.h"
+#include "game/OpInitActorCode37Link.h"
+#include "game/OpTryPickUpItem.h"
 #include "game/OpForwardValueToDestField0x10_1.h"
 #include "game/OpForwardValueToDestField0x10_11.h"
 #include "game/OpForwardValueToDestField0x10_16.h"
@@ -106,7 +106,7 @@ typedef struct {
 #include "game/ActorEventRecord.h"
 #include "game/fn_800869F8.h"
 #include "game/InitActorCode35.h"
-#include "game/OpForwardActorInitValue31.h"
+#include "game/OpInitActorCode35.h"
 #include "game/OpForwardCurrentPlayerIndex.h"
 #include "game/OpSetGameContextByte0x38D.h"
 #include "game/ClassifySlotHeight.h"
@@ -572,7 +572,7 @@ void OpSetActorExtraDataIntField0x28(ActorEventRecord *dest, void *stackRaw) {
  * after them - a pure MWCC -O4 load-scheduling tie-break, not a logic
  * difference; every other instruction matches byte-for-byte.
  */
-void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
+void OpIsInLocalBox(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
     f32 b = *(f32 *) &argStack[-5];
@@ -604,7 +604,7 @@ void OpForwardVec3AndFourFloats1(ActorEventRecord *record, void *stack) {
  * -O4 load-scheduling tie-break, not a logic difference; every other
  * instruction matches byte-for-byte.
  */
-void OpForwardVec3AndOneFloat1(ActorEventRecord *record, void *stack) {
+void OpIsInLocalRadius(ActorEventRecord *record, void *stack) {
     f32 y = 0.0f;
     s32 *argStack = (s32 *) stack;
     Vec pos;
@@ -642,7 +642,7 @@ void OpForwardConfigureRenderSlot(ActorEventRecord *dest, void *stackRaw) {
  * stack[-5]/stack[-4] to StartTimedSequence (target not independently landed -
  * signature a working guess from this call site).
  */
-void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *stack) {
+void OpStartTimedSequence(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -1201,7 +1201,7 @@ void OpAppendPositionHistory(ActorEventRecord *record, void *stack) {
  * float) to a 4-arg target, no result stored. Part of the same SpawnParams
  * family as game/ForwardSpawnParams1-6.c.
  */
-void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode3A(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitActorCode3A((Actor *) stack[-4], stack[-3], *(f32 *) &stack[-2], *(f32 *) &stack[-1]);
 }
@@ -1279,7 +1279,7 @@ void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
  * guess from this call site) and stores the returned value into
  * record->result.
  */
-void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack) {
+void OpInitActorCode3B(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitActorCode3B((Actor *) argStack[-4], *(f32 *) &argStack[-3], argStack[-2], argStack[-1]);
@@ -1430,7 +1430,7 @@ void OpStartSceneViewDuel(ActorEventRecord *record, void *stack) {
  * stack[-3..-1] (3 floats) to StartCameraBlendBetweenEyes (target not independently
  * landed - signature a working guess from this call site).
  */
-void OpForwardTwoValuesAndThreeFloats1(ActorEventRecord *record, void *stack) {
+void OpStartCameraBlendBetweenEyes(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     StartCameraBlendBetweenEyes(g_scene->activeView, (Actor *) argStack[-5], (Actor *) argStack[-4], *(f32 *) &argStack[-3],
@@ -1638,7 +1638,7 @@ void OpSetTaskAngleField0x78AndCallbackField0x14(ActorEventRecord *record, void 
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
+void OpTryPickUpItem(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     TryPickUpItem((Actor *) stack[-2], (Actor *) stack[-1]);
 }
@@ -1656,7 +1656,7 @@ void OpForwardTwoValues37(ActorEventRecord *dest, void *stackRaw) {
  * dispatching ActorEventRecord's own argSlots[] array, not an
  * independent pointer. Target function not independently landed/verified.
  */
-void OpForwardTwoValues32(ActorEventRecord *dest, void *stackRaw) {
+void OpInitActorCode37Link(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     InitActorCode37Link((Actor *) stack[-2], (Actor *) stack[-1]);
 }
@@ -1703,7 +1703,7 @@ void ForwardVoidCallToFn800869F8(ActorEventRecord *record, void *stack) {
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue31(ActorEventRecord *unused, void *ctx) {
+void OpInitActorCode35(ActorEventRecord *unused, void *ctx) {
     InitActorCode35(*(s32 *) ((u8 *) ctx - 4));
 }
 
@@ -1997,7 +1997,7 @@ void OpLinkAlphaFollower(ActorEventRecord *dest, void *stackRaw) {
  * independently landed - signature a working guess from this call site),
  * storing the returned value into record->result.
  */
-void OpForwardTwoValuesOffsetAndVec3WithResult1(ActorEventRecord *record, void *stack) {
+void OpInitActorCode33(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec pos;
 
@@ -2080,7 +2080,7 @@ void OpForwardParams3_5(ActorEventRecord *dest, void *stackRaw) {
  * logic/values are correct; not chased further, same class as other
  * -O4 register-scheduling residuals in this project.
  */
-void OpForwardTwoLookupsScaledFloatWithResult1(ActorEventRecord *record, void *stack) {
+void OpInitActorCode2D(ActorEventRecord *record, void *stack) {
 
     s32 *argStack = (s32 *) stack;
 
@@ -2253,7 +2253,7 @@ void OpForwardParams3_3(ActorEventRecord *dest, void *stackRaw) {
  * directly into r3 up front instead - same residual class as
  * game/ActorEventHandlerCluster_8002D488.c.
  */
-void OpForwardFourLookupsWithResult1(ActorEventRecord *record, void *stack) {
+void OpInitSwitch(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     record->result = (s32) InitSwitch(g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1],
@@ -3424,7 +3424,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
  * to fn_80074248, storing its return into record->result.
  *
  * NOT byte-matched (19 words, all register-allocation/scheduling) -
- * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpForwardFourLookupsWithResult1.c.
+ * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpInitSwitch.c.
  */
 void OpForwardTwoLookupsWithOffsetAndResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3515,7 +3515,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
  * fn_80049ED0, storing its return into record->result.
  *
  * NOT byte-matched (17 words, all register-allocation/scheduling) -
- * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpForwardFourLookupsWithResult1.c.
+ * same residual class as game/ActorEventHandlerCluster_8002D488.c/OpInitSwitch.c.
  */
 void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;

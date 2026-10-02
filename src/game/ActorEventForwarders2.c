@@ -3,7 +3,7 @@
 #include "game/PlaceActorsAtRandomCandidates.h"
 #include "game/PushCandidateActor.h"
 #include "game/OpPlaceActorsAtRandomCandidates.h"
-#include "game/OpForwardIntEvent6.h"
+#include "game/OpPushCandidateActor.h"
 
 
 /**
@@ -26,6 +26,6 @@ void OpPlaceActorsAtRandomCandidates(ActorEventRecord *owner, void *stack) {
  * `owner` is a real argument at the call site but never read here; forwards
  * `stack`'s own field -4 to PushCandidateActor.
  */
-void OpForwardIntEvent6(ActorEventRecord *owner, void *stack) {
+void OpPushCandidateActor(ActorEventRecord *owner, void *stack) {
     PushCandidateActor(*(Actor **) ((u8 *) stack - 4));
 }

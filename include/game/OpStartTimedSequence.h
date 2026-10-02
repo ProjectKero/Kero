@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardVec3AndTwoValues1(ActorEventRecord *record, void *stack);
+void OpStartTimedSequence(ActorEventRecord *record, void *stack);
 
 #endif

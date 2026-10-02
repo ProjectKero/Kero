@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardActorInitValue31(ActorEventRecord *unused, void *ctx);
+void OpInitActorCode35(ActorEventRecord *unused, void *ctx);
 
 #endif

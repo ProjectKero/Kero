@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardValueFloatAndTwoValues1(ActorEventRecord *record, void *stack);
+void OpInitActorCode3B(ActorEventRecord *record, void *stack);
 
 #endif

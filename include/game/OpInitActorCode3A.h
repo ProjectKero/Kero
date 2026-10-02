@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardSpawnParams7(ActorEventRecord *dest, void *stackRaw);
+void OpInitActorCode3A(ActorEventRecord *dest, void *stackRaw);
 
 #endif

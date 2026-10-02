@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"
 
-void OpForwardIntEvent6(ActorEventRecord *owner, void *stack);
+void OpPushCandidateActor(ActorEventRecord *owner, void *stack);
 
 #endif
