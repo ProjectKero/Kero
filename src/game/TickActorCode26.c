@@ -132,7 +132,7 @@ void TickActorCode26(void *a, Actor *self) {
                 if ((*(Actor **) (extra + 0x50))->flags & 0x800000) {
                     StartActorEvent((s32) g_scene->eventRecords, owner->unk18, owner, 1);
                 }
-                SetActorStateAndForward((s32) target, -1, 1);
+                SetActorStateAndForward(target, -1, 1);
                 *(f32 *) (extra + 0x20) = 0.0f;
             }
         } else if (*(f32 *) (extra + 0x20) > 8.0f) {

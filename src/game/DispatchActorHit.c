@@ -30,7 +30,7 @@
 #include "game/TickActorCode26.h"
 #include "game/TickActorCode29.h"
 #include "game/TickActorCode2A.h"
-#include "game/sweep_data/TickActorCode28.h"
+#include "game/TickActorCode28.h"
 #include "game/TickActorCode3D.h"
 #include "game/sweep_data/TickActorCode2E.h"
 #include "game/TickActorCode2D.h"

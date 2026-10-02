@@ -45,10 +45,10 @@ s32 SetActorExtraDataByteAsTevColor0(void *actor) {
  * which avoids a load-scheduling change; the missing `const` is what causes
  * MWCC to reschedule the load). If `ctx->flags` bit 0x800000 is set,
  * dispatches via StartActorEvent and stores its result into sub->0x2C. Always
- * sets sub->0x1C = kind (arg1), calls SetActorStateAndForward(kind, -1, 1),
+ * sets sub->0x1C = source (arg1), calls SetActorStateAndForward(source, -1, 1),
  * then ORs bit 0x1 into sub->0x22.
  */
-void StartHitReaction(Actor *ctx, s32 kind) {
+void StartHitReaction(Actor *ctx, Actor *source) {
     void *sub = ctx->extraData;
 
     *(u8 *) ((u8 *) sub + 0x20) = 1;
@@ -59,7 +59,7 @@ void StartHitReaction(Actor *ctx, s32 kind) {
             ctx->unk18,
             ctx, 1);
     }
-    *(s32 *) ((u8 *) sub + 0x1C) = kind;
-    SetActorStateAndForward(kind, -1, 1);
+    *(Actor **) ((u8 *) sub + 0x1C) = source;
+    SetActorStateAndForward(source, -1, 1);
     *(u16 *) ((u8 *) sub + 0x22) |= 1;
 }

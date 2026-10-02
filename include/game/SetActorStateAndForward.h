@@ -2,7 +2,8 @@
 #define _GAME_SETACTORSTATEANDFORWARD
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void SetActorStateAndForward(s32 kind, s32 b, s32 c);
+void SetActorStateAndForward(Actor *actor, s32 anim, s32 holdFlag);
 
 #endif

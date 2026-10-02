@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/RenderSlotAnim.h"
+#include "game/SetActorStateAndForward.h"
 #include "game/SharedConstants.h"
 
 
@@ -15,8 +16,8 @@
  * and sets obj->0xA0/0xA4/0xA8 all to lbl_8029CAD4. Real struct/field
  * names beyond the confirmed offsets are unconfirmed.
  */
-void SetActorStateAndForward(void *a, s32 arg4, s32 arg5) {
-    u8 *obj = *(void **) ((u8 *) a + 0x74);
+void SetActorStateAndForward(Actor *a, s32 arg4, s32 arg5) {
+    u8 *obj = a->extraData;
     u32 flags;
 
     *(u8 *) (obj + 0x7A) = 7;

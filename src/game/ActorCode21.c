@@ -89,7 +89,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
         carriedExtra = (u8 *) carried->extraData;
         if (*(u32 *) carriedExtra & 0x80000000) {
             *(u32 *) carriedExtra &= 0x40000000;
-            SetActorStateAndForward((s32) carried, 0, -1);
+            SetActorStateAndForward(carried, 0, -1);
             extra->state = 6;
         } else {
             AdvanceAnimTimerAndEvaluate(carried, tick->dt);
