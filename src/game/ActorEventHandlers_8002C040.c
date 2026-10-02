@@ -1819,7 +1819,7 @@ void OpForwardFloatResult1(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardParams3_4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8007D2A0((void *) stack[-3], (void *) stack[-2], *(f32 *) &stack[-1]);
+    fn_8007D2A0((Actor *) stack[-3], (Actor *) stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**

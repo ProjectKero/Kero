@@ -5,36 +5,21 @@
 /**
  * @note Address: 0x8007D2A0
  * @note Size: 0x54
- * @note Match: 99.81% (fuzzy) - 4/21 insns differ, pure stack-slot
- * swap for 2 of the 3 scratch locals (v0x34/v0x3c land at r1+0x8/+0x10
- * in retail, this compile picks +0x10/+0x8); tried 3 declaration/
- * store-order permutations, all regressed to 6-8 mismatches. Confirmed
- * plateau, do not re-attempt via declaration reorder.
+ * @note Match: 100% (TRUE)
  *
- * If both `a` and `b` are non-NULL: reads `a`'s own +0x74 extraData
- * substruct's own +0x34/+0x3c/+0x40 float fields, then writes into
- * `b`'s own +0x38/+0x3c/+0x40 fields with a real component swap and
- * offset: `b->0x38 = extraData->0x34`, `b->0x3c = extraData->0x40 + c`,
- * `b->0x40 = extraData->0x3c` (confirmed via ground-truth disasm - a
- * genuine y/z-style swap with `c` added to one component, not a plain
- * copy). No-op if either `a` or `b` is NULL. Was previously unclaimed,
- * address-contiguous right before this file's own function; confirmed
- * 1 real caller (game/ActorEventHandlerCluster_8002D488.c's
- * OpForwardParams3_4). Real struct/field names unconfirmed - kept as
- * raw offsets.
+ * Moves `dest` to a position built from `source`'s extra data: x from +0x34,
+ * y from +0x40 plus `lift`, z from +0x3c. Nothing happens if either actor is
+ * NULL. The position is built in a Vec and copied, as the stack shows.
  */
-void fn_8007D2A0(void *a, void *b, f32 c) {
-    if (a != NULL && b != NULL) {
-        u8 *extraData = *(void **) ((u8 *) a + 0x74);
-        u8 *dst = (u8 *) b;
+void fn_8007D2A0(Actor *source, Actor *dest, f32 lift) {
+    if (source != NULL && dest != NULL) {
+        u8 *extraData = source->extraData;
+        Vec pos;
 
-        f32 v0x34 = *(f32 *) (extraData + 0x34);
-        f32 sum = *(f32 *) (extraData + 0x40) + c;
-        f32 v0x3c = *(f32 *) (extraData + 0x3c);
-
-        *(s32 *) (dst + 0x38) = *(s32 *) &v0x34;
-        *(s32 *) (dst + 0x3c) = *(s32 *) &sum;
-        *(s32 *) (dst + 0x40) = *(s32 *) &v0x3c;
+        pos.x = *(f32 *) (extraData + 0x34);
+        pos.y = *(f32 *) (extraData + 0x40) + lift;
+        pos.z = *(f32 *) (extraData + 0x3c);
+        dest->pos = pos;
     }
 }
 
