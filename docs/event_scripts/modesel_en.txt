@@ -1,0 +1,7 @@
+; orig/GKREB2/files/modesel_en.db: 1 entries, 6 code words, 4 reachable
+
+entry_0:
+  00001  0x002a  OpNop
+  00002  0x001f  OpEnterFrame 1
+  00004  0x0020  OpRestoreFrame
+  00005  0x0018  OpJumpOrTerminate

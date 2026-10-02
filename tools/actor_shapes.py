@@ -1,0 +1,75 @@
+"""Lists, for a stage .db, which actor code each pool node (shape + event index)
+gets from its event script.
+
+A pool node record names a shape and an event index; the event index's script
+starts with the ops that turn the node into a coded actor (the INIT_ACTOR_CODE*
+opcodes). Reading those off the script pairs every code with the shape it
+wears, so shape_sheet.py can be pointed at the right shapes.
+
+usage: python tools/actor_shapes.py <name.db> [--code 0x1C] [--ops]
+       --ops also prints the script ops reached per entry that this tool
+       could not turn into a code (candidates for the op-to-code table).
+"""
+import os
+import re
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import actor_event_vm_sim as vm  # noqa: E402
+
+# Opcodes that are not named INIT_ACTOR_CODE<hex> but still set an actor's code.
+EXTRA_OPS = {
+    'ACTOR_OP_INIT_ACTOR_COLLISION_SHAPE_AND_LEVEL_EXIT_CALLBACK': 0x02,
+}
+
+
+def op_codes():
+    """Opcode value -> actor code, from the generated enum's names."""
+    out = {}
+    for value, name in vm.load_high_op_names().items():
+        m = re.fullmatch(r'ACTOR_OP_INIT_ACTOR_CODE([0-9A-F]+(?:_[0-9A-F]+)?)', name)
+        if m:
+            out[value] = int(m.group(1).replace('_', ''), 16)
+        elif name in EXTRA_OPS:
+            out[value] = EXTRA_OPS[name]
+    return out
+
+
+def pool_records(data):
+    count, off, _size = struct.unpack_from('>III', data, 0)
+    for i in range(count):
+        base = off + i * 0x44
+        head, flags, event, slot = struct.unpack_from('>HHhH', data, base)
+        pos = struct.unpack_from('>3f', data, base + 8)
+        yield i, head >> 4, head & 0xF, flags, event, slot, pos
+
+
+def main():
+    argv = sys.argv[1:]
+    if not argv:
+        sys.exit(__doc__)
+    name = argv[0]
+    want = int(argv[argv.index('--code') + 1], 0) if '--code' in argv else None
+    show_ops = '--ops' in argv
+    data = vm.load_blob(os.path.join('orig/GKREB2/files', name))
+    table, codes = vm.load_container(os.path.join('orig/GKREB2/files', name))
+    to_code = op_codes()
+    high = vm.load_high_op_names()
+    for i, shape, depth, flags, event, slot, pos in pool_records(data):
+        if event < 0 or event >= len(table):
+            continue
+        reached = vm.simulate(codes, [table[event]], -1)[1]
+        found = sorted({to_code[codes[p]] for p in reached if codes[p] in to_code})
+        if want is not None and want not in found:
+            continue
+        line = 'node %4d shape %4d event %4d slot %3d codes %s pos (%.1f %.1f %.1f)' % (
+            i, shape, event, slot, ' '.join('0x%02X' % c for c in found) or '-', *pos)
+        print(line)
+        if show_ops and not found:
+            ops = sorted({high.get(codes[p], hex(codes[p])) for p in reached if codes[p] >= 0x100})
+            print('    ops:', ', '.join(ops[:12]))
+
+
+if __name__ == '__main__':
+    main()
