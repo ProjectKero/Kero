@@ -101,7 +101,7 @@
 #include "game/DrawParticleFacingQuads.h"
 #include "game/DrawParticleFlipbookQuads.h"
 #include "game/DrawJitteredShapePrimitive.h"
-#include "game/sweep_data/fn_800566CC.h"
+#include "game/DrawShimmerShapePrimitive.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/fn_8005FBEC.h"
 #include "game/DrawBillboardNumber.h"

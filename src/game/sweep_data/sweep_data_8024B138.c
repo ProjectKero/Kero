@@ -106,7 +106,7 @@
 #include "game/DrawParticleFacingQuads.h"
 #include "game/DrawParticleFlipbookQuads.h"
 #include "game/DrawJitteredShapePrimitive.h"
-#include "game/sweep_data/fn_800566CC.h"
+#include "game/DrawShimmerShapePrimitive.h"
 #include "game/DrawShapePrimitiveListed.h"
 #include "game/fn_8005FBEC.h"
 #include "game/DrawBillboardNumber.h"
@@ -2475,7 +2475,7 @@ NodeItemDrawFn lbl_8024FBD0[32] = {
     DrawSpriteNode, NULL,
     DrawWeightBlendedRenderSlot, NULL,
     DrawJitteredShapePrimitive, NULL,
-    fn_800566CC, NULL,
+    DrawShimmerShapePrimitive, NULL,
     DrawShapePrimitiveListed, Nop_80059F54,
     DrawActorCode0FCurveStrip, DrawActorCode0FCurveStrip,
     fn_80062008, NULL,

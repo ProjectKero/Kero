@@ -991,6 +991,9 @@ game/DrawParticleFlipbookQuads.c:
 game/DrawJitteredShapePrimitive.c:
 	.text       start:0x800561B0 end:0x800566CC
 
+game/DrawShimmerShapePrimitive.c:
+	.text       start:0x800566CC end:0x80056FC4
+
 game/TickActorCode18.c:
 	.text       start:0x80056FC4 end:0x80057150
 
