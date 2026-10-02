@@ -5,15 +5,91 @@
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/ComputeNormalizedDelta.h"
+#include "game/ActorStateContext.h"
 #include "game/EvaluateEasingCurve.h"
+#include "game/Fmodf.h"
+#include "game/MTRandomFloat.h"
+#include "game/PoolNodeList.h"
+#include "game/ResetWalkerForLaunch.h"
 #include "game/GadgetHandoffContext.h"
 #include "game/PsVec.h"
+#include "game/InvokeMarkerCallbackA.h"
 #include "game/RotateVectors.h"
 #include "game/Scene.h"
 #include "game/SharedConstants.h"
 #include "game/StartActorEvent.h"
 #include "game/UpdateGadgetHandoffState.h"
 #include "game/Vec3NormalizeH.h"
+
+/**
+ * @note Address: 0x80076F48
+ * @note Size: 0x2FC
+ *
+ * The gadget's releasing state (returns 1 when the state is over). Once the
+ * state has run lbl_8029E26C seconds with an object held, the object is let
+ * go: its drop point is the dest actor's facing turned around, its basis is
+ * the dest actor's with the first and third rows turned around, and it is
+ * launched by ResetWalkerForLaunch at `launchSpeed` plus a random fraction
+ * (Fmodf by lbl_8029E270). The events 3 and 5 of the dest actor run, the
+ * effect actor is released, a sound plays and the gadget goes to state 6.
+ * Otherwise the dest actor turns about its own facing and its basis is
+ * re-orthogonalised. Returns 0 until then.
+ *
+ * Byte-identical to retail; the unit stays NonMatching with UpdateGadgetHandoffState.
+ */
+s32 UpdateGadgetReleaseState(ActorTick *tick, Actor *actor, GadgetHandoffContext *ctx) {
+    AlignedMtx44 turn;
+    Actor *object;
+    Vec *basis;
+
+    object = ctx->object;
+    ctx->timer = ctx->timer + tick->dt;
+    if (ctx->timer > lbl_8029E26C && object != NULL) {
+        CarriedPart *part = ((CarriedExtraData0x110 *) object->extraData)->part;
+        f32 speed;
+
+        part->dropPoint = ctx->dest->rot[2];
+        part->dropPoint.x = -part->dropPoint.x;
+        part->dropPoint.y = -part->dropPoint.y;
+        part->dropPoint.z = -part->dropPoint.z;
+        speed = ctx->launchSpeed + Fmodf(MTRandomFloat(), lbl_8029E270);
+        object->rot[0] = ctx->dest->rot[0];
+        object->rot[0].x = -object->rot[0].x;
+        object->rot[0].y = -object->rot[0].y;
+        object->rot[0].z = -object->rot[0].z;
+        object->rot[1] = ctx->dest->rot[1];
+        object->rot[2] = ctx->dest->rot[2];
+        object->rot[2].x = -object->rot[2].x;
+        object->rot[2].y = -object->rot[2].y;
+        object->rot[2].z = -object->rot[2].z;
+        ResetWalkerForLaunch(object, 0, speed, lbl_8029E274);
+        ctx->object = NULL;
+        if (ctx->dest->flags & 0x800000) {
+            StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 3);
+        }
+        if (ctx->dest->flags & 0x800000) {
+            StartActorEvent((s32) g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 5);
+        }
+        if (ctx->effect != NULL) {
+            ReleasePoolNode(g_scene->actorPool, ctx->effect);
+            ctx->effect = NULL;
+        }
+        PlaySfxAtPositionB(0xD5, &actor->pos, lbl_8029E258);
+        ctx->timer = lbl_8029E25C;
+        ctx->state = 6;
+        return 1;
+    }
+    AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], lbl_8029E268 * tick->dt);
+    RotateVectors(turn.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
+    basis = ctx->dest->rot;
+    NormalizeVec3(&basis[1]);
+    NormalizeVec3(&basis[2]);
+    CrossVec(&basis[1], &basis[2], &basis[0]);
+    NormalizeVec3(&basis[0]);
+    CrossVec(&basis[2], &basis[0], &basis[1]);
+    NormalizeVec3(&basis[1]);
+    return 0;
+}
 
 /**
  * @note Address: 0x80077274
