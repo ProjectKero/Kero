@@ -36,7 +36,7 @@
 #include "game/TickChampionSceneFrame.h"
 #include "game/UnlockBottleCap.h"
 #include "game/fn_8006E3DC.h"
-#include "game/fn_80073070.h"
+#include "game/PickGashaponPrize.h"
 #include "game/RunGashaponFrames.h"
 #include "game/DrawQuadAtCorners.h"
 #include "game/SetChannelMtx.h"
@@ -488,7 +488,7 @@ void RunGashaponFrames(void *state_, s32 frames) {
                 capsule->scale.z = lbl_8029E050;
                 capsule->scale.y = lbl_8029E050;
                 capsule->scale.x = lbl_8029E050;
-                state->prize = fn_80073070(save, state->machine);
+                state->prize = PickGashaponPrize(save);
                 state->phase = GASHAPON_PHASE_FALL;
             }
             break;
@@ -976,4 +976,118 @@ void InitGashaponState(void) {
     g_fadeState.phase = 0;
 
     SetAmbientSoundChannel(0, 5);
+}
+
+/* The common prizes, rolled again until one that can be given comes up:
+ * the two key items (18 and 19) only while not already owned and not
+ * already one of the player's frog presets. */
+static inline u8 PickCommonGashaponPrize(SaveSlotData *save) {
+    u16 roll;
+
+    for (;;) {
+        roll = MTRandom();
+        if (roll < 0x3333) {
+            return 3;
+        }
+        if (roll < 0x6666) {
+            return 14;
+        }
+        if (roll < 0x999A) {
+            return 5;
+        }
+        if (roll < 0xCCCD) {
+            if (save->keyProgress[1] == 0 && save->unk6 != 2 && save->companionPresets[0] != 2 && save->companionPresets[1] != 2) {
+                return 18;
+            }
+        } else if (save->keyProgress[2] == 0 && save->unk6 != 3 && save->companionPresets[0] != 3 && save->companionPresets[1] != 3) {
+            return 19;
+        }
+    }
+}
+
+/* The rare prizes, eleven roughly equal slices of the roll. */
+static inline u8 PickRareGashaponPrize(void) {
+    u16 roll = MTRandom();
+
+    if (roll < 0x1746) {
+        return 4;
+    }
+    if (roll < 0x2E8C) {
+        return 6;
+    }
+    if (roll < 0x45D1) {
+        return 7;
+    }
+    if (roll < 0x5D17) {
+        return 8;
+    }
+    if (roll < 0x745D) {
+        return 9;
+    }
+    if (roll < 0x8BA3) {
+        return 11;
+    }
+    if (roll < 0xA2E9) {
+        return 12;
+    }
+    if (roll < 0xBA2F) {
+        return 13;
+    }
+    if (roll < 0xD174) {
+        return 15;
+    }
+    if (roll < 0xE8BA) {
+        return 10;
+    }
+    return 16;
+}
+
+/* The three most frequent prizes, a third of the roll each. */
+static inline u8 PickPlainGashaponPrize(void) {
+    u16 roll = MTRandom();
+
+    if (roll < 0x5555) {
+        return 0;
+    }
+    if (roll < 0xAAAB) {
+        return 1;
+    }
+    return 2;
+}
+
+/**
+ * @note Address: 0x80073070
+ * @note Size: 0x4C0
+ *
+ * Picks the prize (0-19) a gashapon capsule holds. A first roll chooses the
+ * kind: the common prizes, the rare ones or the plain ones, with the
+ * common and rare shares shifting as the save's `progress` grows (below 6,
+ * below 12, then beyond).
+ */
+u8 PickGashaponPrize(SaveSlotData *save) {
+    u16 roll = MTRandom();
+
+    if (save->progress < 6) {
+        if (roll < 0xCCD) {
+            return PickCommonGashaponPrize(save);
+        }
+        if (roll < 0x4000) {
+            return PickRareGashaponPrize();
+        }
+    } else if (save->progress < 12) {
+        if (roll < 0x199A) {
+            return PickCommonGashaponPrize(save);
+        }
+        if (roll < 0xA666) {
+            return PickRareGashaponPrize();
+        }
+    } else {
+        if (roll < 0x2666) {
+            return PickCommonGashaponPrize(save);
+        }
+        if (roll < 0xC000) {
+            return PickRareGashaponPrize();
+        }
+    }
+    return PickPlainGashaponPrize();
 }

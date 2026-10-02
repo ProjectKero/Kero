@@ -1237,7 +1237,7 @@ game/ResultsStateCluster.c:
 	.text       start:0x800710A4 end:0x80071B94
 
 game/Gashapon.c:
-	.text       start:0x80071B94 end:0x80073070
+	.text       start:0x80071B94 end:0x80073530
 
 game/fn_80073AFC.c:
 	.text       start:0x80073AFC end:0x80073D8C
