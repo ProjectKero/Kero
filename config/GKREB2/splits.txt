@@ -948,35 +948,9 @@ game/BuildAndFlushRenderSlotChildren.c:
 game/RenderSlotItems.c:
 	.text       start:0x80057EF0 end:0x80058300
 
-game/SetActorSubStateAnglesAt0x80.c:
-	.text       start:0x80058300 end:0x80058320
-
-game/fn_80058320.c:
-	.text       start:0x80058320 end:0x800583C0
-
-game/SetPositionVelocityRotateCallbackField.c:
-	.text       start:0x800583C0 end:0x800583DC
-
-game/RotatePositionVelocityByFixedAngle.c:
-	.text       start:0x800583DC end:0x80058440
-
-game/ResetActorCounterByte0x1E_2.c:
-	.text       start:0x80058440 end:0x80058454
-
-game/TickActorCode1C.c:
-	.text       start:0x80058454 end:0x80058BFC
-
-game/UpdateWobbleSpring.c:
-	.text       start:0x80058BFC end:0x80058D90
-
-game/TickActorCode1CIdle.c:
-	.text       start:0x80058D90 end:0x80059068
-
-game/ActorCounterByte0x1D_5.c:
-	.text       start:0x80059068 end:0x80059090
-
-game/ActorCode1C.c:
-	.text       start:0x80059090 end:0x80059F54
+game/BlizzardMonster.c:
+	.text       start:0x80058300 end:0x80059F54
+	.sdata2     start:0x8029DA78 end:0x8029DB10
 
 game/Nop_80059F54.c:
 	.text       start:0x80059F54 end:0x80059F58

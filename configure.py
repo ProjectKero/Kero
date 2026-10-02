@@ -869,12 +869,7 @@ config.libs = [
             Object(Matching, "game/InitActorLink.c"),
             Object(Matching, "game/BuildAndFlushRenderSlotChildren.c"),
             Object(Matching, "game/RenderSlotItems.c"),
-            Object(Matching, "game/SetActorSubStateAnglesAt0x80.c"),
-            Object(NonMatching, "game/fn_80058320.c"),  # 69.7% fuzzy, register/scheduling residual - see file's own top comment.
-            Object(Matching, "game/SetPositionVelocityRotateCallbackField.c"),
-            Object(NonMatching, "game/RotatePositionVelocityByFixedAngle.c"),  # fn_800583DC (0x800583DC, size 0x64): first-time decompile of a previously fully-unclaimed gap. Rotates a position+velocity pair by a shared fixed angle. See file's own top comment.
-            Object(NonMatching, "game/TickActorCode1CIdle.c"),
-            Object(Matching, "game/ActorCounterByte0x1D_5.c"),
+            Object(NonMatching, "game/BlizzardMonster.c"),  # BlizzardMonster: fused from SetActorSubStateAnglesAt0x80.c, fn_80058320.c, SetPositionVelocityRotateCallbackField.c, RotatePositionVelocityByFixedAngle.c, ResetActorCounterByte0x1E_2.c, TickActorCode1C.c, UpdateWobbleSpring.c, TickActorCode1CIdle.c, ActorCounterByte0x1D_5.c, ActorCode1C.c (address-contiguous 0x80058300-0x80059F54). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/PicwickScreen.c"),  # PicwickScreen: fused from UpdatePicwickScreenFrame.c, PicwickMenuGrid.c, DrawPicwickScreenFrame.c, DrawPicwickScreenBackdrop.c, DrawPicwickItemsTab.c, DrawPicwickFrogsTab.c, DrawPicwickOptionsTab.c, DrawPicwickSelectionWindow.c, PicwickState.c (address-contiguous 0x8005B4A8-0x8005FBEC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8005FBEC.c"),
             Object(Matching, "game/sweep/sweep_800603A8.c"),
@@ -1326,10 +1321,6 @@ config.libs = [
             Object(Matching, "game/fn_800527D4.c"),
             Object(Matching, "game/fn_80052ED0.c"),
             Object(NonMatching, "game/ActorCode13.c"),  # ActorCode13: fused from HitActorCode13.c, TickAttachedProjectile.c, fn_80053310.c (address-contiguous 0x80052F14-0x80053624). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
-            Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),
-            Object(NonMatching, "game/TickActorCode1C.c"),
-            Object(Matching, "game/UpdateWobbleSpring.c"),
-            Object(NonMatching, "game/ActorCode1C.c"),
             Object(Matching, "game/Nop_80059F54.c"),
             Object(NonMatching, "game/InvokeOptionalFieldCallback.c"),  # fn_8005A32C: invokes b+0x10's own +0x24 function pointer (if set) with *a. 12/56 raw diffs, all one MWCC constant-offset-folding artifact - see file's own comment.
             Object(Matching, "game/CopyTexBindingCacheEntry.c"),
