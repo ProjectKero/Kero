@@ -903,6 +903,7 @@ config.libs = [
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(NonMatching, "game/StepOrbitRingSpinDown.c"),
             Object(NonMatching, "game/StepOrbitRingSpin.c"),
+            Object(NonMatching, "game/StepOrbitRingTurn.c"),
             Object(NonMatching, "game/OrbitRing.c"),
             Object(NonMatching, "game/GlowRings.c"),  # GlowRings: fused from fn_80069084.c, TickFadeOutCountdown.c, DrawGlowRings.c (address-contiguous 0x80069084-0x800698DC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/ActorCode2A.c"),
