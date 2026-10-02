@@ -24,9 +24,9 @@ extern const f32 lbl_8029DB04;
 extern const f32 lbl_8029DB08;
 extern const f32 lbl_8029DB0C;
 
-void TickActorCode1CEyeA(void *unused, ActorCode1CPart *part);
-void TickActorCode1CEyeB(void *unused, ActorCode1CPart *part);
-void TickActorCode1CMouth(void *unused, ActorCode1CPart *part);
+void TickActorCode1CFunnelA(void *unused, ActorCode1CPart *part);
+void TickActorCode1CFunnelB(void *unused, ActorCode1CPart *part);
+void TickActorCode1CFace(void *unused, ActorCode1CPart *part);
 
 /* Gives `part` a copy of `owner` and a child to show `shape` with, driven
  * by `tick`. */
@@ -63,13 +63,15 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
  * @note Address: 0x80059090
  * @note Size: 0x614
  *
- * Makes `owner` a code 0x1C actor: a face of three animated pieces (two
- * eyes and a mouth; the only stage that uses it is ice2, where slots 50-68
- * are ten mouth shapes with a black-oval texture, then two sets of four
- * glossy domes in squash and stretch sizes and a small glint), each a
- * copy of the owner with a child that shows one shape index at a time. The
- * 19 g_actorTable slots in `slots` become the shape indices the pieces
- * choose from, `param` is kept and a sound emitter is started.
+ * Makes `owner` a code 0x1C actor: the Blizzard Monster of the ice stage
+ * (the only stage using it is ice2): a tornado with one big eye and a
+ * jagged mouth. Three animated pieces, each a copy of the owner with a
+ * child that shows one shape index at a time: the face (slots 50-59, ten
+ * poses, each the head, the eye with its black pupil and the mouth) and two
+ * layers of swirling funnel (slots 60-63 and 64-67, four sizes each, in
+ * rest, squashed and stretched forms; 68 is a small glint). The 19
+ * g_actorTable slots in `slots` become the shape indices the pieces choose
+ * from, `param` is kept and a sound emitter is started.
  */
 Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     u8 *extra;
@@ -90,15 +92,15 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
         shapeActor = g_actorTable[slots->shapes[i] - 1];
         body->shapes[i] = shapeActor->param2;
     }
-    StartActorCode1CPart(owner, body, &body->eyeA, body->shapes[14], TickActorCode1CEyeA);
-    body->eyeA.copy->vecA = shapeActor->vecA;
-    body->eyeA.copy->vecB = shapeActor->vecB;
-    StartActorCode1CPart(owner, body, &body->eyeB, body->shapes[10], TickActorCode1CEyeB);
-    body->eyeB.copy->vecA = shapeActor->vecA;
-    body->eyeB.copy->vecB = shapeActor->vecB;
-    StartActorCode1CPart(owner, body, &body->mouth, body->shapes[0], TickActorCode1CMouth);
-    body->mouth.copy->vecA = shapeActor->vecA;
-    body->mouth.copy->vecB = shapeActor->vecB;
+    StartActorCode1CPart(owner, body, &body->funnelA, body->shapes[14], TickActorCode1CFunnelA);
+    body->funnelA.copy->vecA = shapeActor->vecA;
+    body->funnelA.copy->vecB = shapeActor->vecB;
+    StartActorCode1CPart(owner, body, &body->funnelB, body->shapes[10], TickActorCode1CFunnelB);
+    body->funnelB.copy->vecA = shapeActor->vecA;
+    body->funnelB.copy->vecB = shapeActor->vecB;
+    StartActorCode1CPart(owner, body, &body->face, body->shapes[0], TickActorCode1CFace);
+    body->face.copy->vecA = shapeActor->vecA;
+    body->face.copy->vecB = shapeActor->vecB;
     body->unk00 = 0;
     body->param = param;
     body->sfx = (s32) SpawnSfxEmitterActor(0xE6, owner, lbl_8029DA84);
@@ -123,11 +125,12 @@ static inline void ShowActorCode1CShape(ActorCode1CPart *part, u16 oldShape, u16
  * @note Address: 0x800596A4
  * @note Size: 0x348
  *
- * The tick of the first eye, which cycles through the four dome shapes
- * shapes[10..13]. Which it shows next depends on the body's mode and the step it has reached, and it records
- * which pose that is (body->pose, with the one before in body->prevPose).
+ * The tick of the first funnel layer, which cycles through its four sizes
+ * (shapes[10..13]). Which it shows next depends on the body's mode and the
+ * step it has reached, and it records which size that is (body->pose, with
+ * the one before in body->prevPose).
  */
-void TickActorCode1CEyeA(void *unused, ActorCode1CPart *part) {
+void TickActorCode1CFunnelA(void *unused, ActorCode1CPart *part) {
     f32 hold = lbl_8029DAEC;
     ActorCode1CBody *body = part->body;
     u16 oldShape = part->shape;
@@ -264,10 +267,10 @@ void TickActorCode1CEyeA(void *unused, ActorCode1CPart *part) {
  * @note Address: 0x800599EC
  * @note Size: 0x258
  *
- * The tick of the second eye: the first one's shapes and timing, without
- * the pose bookkeeping.
+ * The tick of the second funnel layer: the first one's sizes and timing,
+ * without the size bookkeeping.
  */
-void TickActorCode1CEyeB(void *unused, ActorCode1CPart *part) {
+void TickActorCode1CFunnelB(void *unused, ActorCode1CPart *part) {
     f32 hold = lbl_8029DAEC;
     ActorCode1CBody *body = part->body;
     u16 oldShape = part->shape;
@@ -374,10 +377,10 @@ void TickActorCode1CEyeB(void *unused, ActorCode1CPart *part) {
  * @note Address: 0x80059C44
  * @note Size: 0x310
  *
- * The tick of the mouth: steps through the ten mouth shapes shapes[0..9] for the body's
- * current mode.
+ * The tick of the face: steps through its ten poses (shapes[0..9]) for the
+ * body's current mode.
  */
-void TickActorCode1CMouth(void *unused, ActorCode1CPart *part) {
+void TickActorCode1CFace(void *unused, ActorCode1CPart *part) {
     f32 hold = lbl_8029DAEC;
     ActorCode1CBody *body = part->body;
     u16 oldShape = part->shape;

@@ -26,13 +26,13 @@ typedef struct ActorCode1CBody {
     u8 unk02;
     u8 mode;                /* 0x03: which animation the parts play, 0-3; 3 ends by itself and drops back to 0 */
     u8 pad04;
-    u8 pose;                /* 0x05: which of its four shapes the first eye last showed (0-3) */
+    u8 pose;                /* 0x05: which of its four sizes the first funnel layer last showed (0-3) */
     u8 prevPose;            /* 0x06: the one before */
     u8 unk07;
     u8 pad08[0x70 - 0x08];
-    ActorCode1CPart mouth;  /* 0x70 */
-    ActorCode1CPart eyeB;   /* 0x80 */
-    ActorCode1CPart eyeA;   /* 0x90 */
+    ActorCode1CPart face;   /* 0x70 */
+    ActorCode1CPart funnelB; /* 0x80 */
+    ActorCode1CPart funnelA; /* 0x90 */
     s32 sfx;                /* 0xA0: the sound emitter's actor */
     u8 padA4[0xD0 - 0xA4];
     u16 shapes[19];         /* 0xD0: shape index of each of the 19 poses the script names */
