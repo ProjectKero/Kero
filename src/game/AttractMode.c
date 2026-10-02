@@ -180,6 +180,8 @@ extern u8 lbl_8016E7A4[][3];
 extern const f32 lbl_8029E9E4;
 extern const f32 kRoundDataField0x3CZero;
 extern const f32 lbl_8029E9EC;
+extern const f32 lbl_8029E9F0;
+extern const f32 lbl_8029E9F4;
 extern const f32 lbl_8029E9F8;
 extern const f32 lbl_8029EA0C; /* stick-byte normalize divisor */
 
@@ -325,123 +327,78 @@ s32 TryClaimFlaggedSlot2(void *ctx) {
 /**
  * @note Address: 0x80094F40
  * @note Size: 0x254
- * @note Match: 83.95% (fuzzy)
  *
- * `lbl_8016E77C[6]` - Attract Mode's own dispatch-table slot 6, called as
- * `(ctx, pad, dt)` like every sibling entry (only `ctx`/`dt` actually
- * read - `pad` unused, matching this cluster's own dead-2nd-arg shape).
- *
- * Real structure - a small sub-state machine on `ctx->2`:
- *  - State 0 (first entry): sets 2 flag bits on `ctx->4`
- *    (`0x10000000`/`0x800`), grabs a fresh render slot
- *    (`ActivateSceneView(scene, 1)`) and, if a fixed shared target slot
- *    (`g_actorTable[6]`) is populated, releases the active player's own
- *    "held" child actors' render-state bits (`0x20000000`/`0x40` OR'd
- *    onto each non-NULL child at `rec->4`/`8`/`0xC`/`0x10`, same 4-child
- *    pattern this cluster's own claim/aim blocks already use elsewhere)
- *    and un-parents them (`SetActorReactionKindAndSwitchAnim(child, 0)`), computes a normalized
- *    direction from `rec->0x10+0x38` toward the shared target's own
- *    `+0x38` via `ComputeNormalizedXZDelta`, blends that into a new
- *    render object's own `+0/+4/+8/+0xC` fields via a real Gekko paired-
- *    single `ps_madds0` block (hand-transcribed from disasm, m2c can't
- *    decode it), bumps that object's own `+4` field by `1.0f`,
- *    positions it via `SetupVec3AddPairedSingle`, sets its `+0x2F0` state byte to 4,
- *    and links it via `SetSceneCameraLookAt`. Always advances to state 2
- *    afterward (not state 1 - state 1 is reached some other way, not from
- *    this state-0 block), and seeds `ctx->778`/`ctx->77C` (a hole-count
- *    comparison picking 1 or 2, then a fixed reset value).
- *  - State 1: waits for the active player's own actor-link chain
- *    (`(ctx+player*0xA0)->0x24->0x74->0x7A`) to reach a specific value
- *    (8), then advances to state 2 and resets `ctx->778`/`77C`.
- *  - States 2/3 only: accumulates elapsed time into `ctx->77C`. State 4
- *    and anything else (confirmed via disasm - NOT a blanket
- *    switch-default the way m2c's own raw output rendered it, which
- *    would have wrongly applied this same accumulation to state 4 and
- *    beyond) does nothing.
- *
- * Always returns -1 (stay in this dispatch slot) - confirmed via disasm,
- * not an m2c guess.
- *
- * Confirmed via m2c + full ground-truth disasm cross-check: fixed the
- * switch-default logic bug above, `g_actorTable`'s real array-index
- * access (`[6]`, not a struct `+0x18` field - matches this project's
- * already-established 640-entry `s32[]` type for this same global), and
- * hand-transcribed the 1 real paired-single block m2c couldn't decode.
- * `rec`'s own sub-struct shape kept as raw offset casts (real field
- * layout not independently confirmed), matching this cluster's
- * convention.
- *
- * NonMatching, 135 real word diffs (588 bytes vs retail's real 596) -
- * tried un-caching `childC`/`childD` into raw re-dereferences (matching
- * this cluster's own recurring "retail re-reads from memory, don't cache
- * in a local" gotcha, see game/UpdateAttractModeDialogPhase.c's own doc comment) - this
- * broke the function's own `stmw r27` contiguous-register-range prologue
- * shape entirely (4 separate `stw`s instead) and regressed to 612 bytes,
- * reverted. A real, not-fully-chased register-allocation gap on a
- * function this size, not pursued further this pass.
+ * `lbl_8016E77C[6]`, attract mode's scene view camera phase: the same code
+ * as stroke play's UpdateStrokePlayCameraPhase (game/UpdateStrokePlayCameraPhase.c)
+ * without the lbl_8029C154 flag. State 0 claims scene view 1, marks the
+ * active player's actors and takes them off their parents, points the view
+ * at the player from the side of `g_actorTable[6]` and moves on to state 2,
+ * picking the phase code at `ctx+0x778` by whether round data byte 0xF has
+ * reached the player count. State 1 waits for the player's actor to reach
+ * its state 8. States 2 and 3 only run the clock at `ctx+0x77C`. Always
+ * returns -1.
  */
-s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
+s32 UpdateAttractModeCameraPhase(void *ctx_, void *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
+    LevelData *lv = (LevelData *) ctx_;
     void *scene = g_scene;
-    u8 state = ctx[2];
+    u8 state = lv->phaseFrames;
 
     switch (state) {
     case 0: {
         SceneView *obj;
-        void *target;
+        Actor *target;
 
-        *(s32 *) (ctx + 4) |= 0x10000000 | 0x800;
+        lv->flags |= 0x10000000 | 0x800;
         CopySceneSlotView(scene, 1, 0);
         obj = ActivateSceneView(scene, 1);
         target = g_actorTable[6];
 
         if (target != NULL) {
-            u8 *rec = ctx + (ctx[0xE] * 0xA0) + 0x14;
-            void *childA = *(void **) (rec + 4);
-            void *childB = *(void **) (rec + 0x14);
-            void *childC = *(void **) (rec + 8);
-            void *childD = *(void **) (rec + 0xC);
+            u8 *rec = ctx + (lv->activePlayer * 0xA0) + 0x14;
+            Actor *owner = *(Actor **) (rec + 0x10);
+            Actor *partner = *(Actor **) (rec + 0x14);
             Vec delta;
 
-            *(s32 *) ((u8 *) childA + 0x10) |= 0x20000000 | 0x40;
-            *(s32 *) ((u8 *) childB + 0x10) |= 0x20000000 | 0x40;
-            if (childC != NULL) {
-                *(s32 *) ((u8 *) childC + 0x10) |= 0x20000000 | 0x40;
+            (*(Actor **) (rec + 4))->flags |= 0x20000000 | 0x40;
+            partner->flags |= 0x20000000 | 0x40;
+            if (*(Actor **) (rec + 8) != NULL) {
+                (*(Actor **) (rec + 8))->flags |= 0x20000000 | 0x40;
             }
-            if (childD != NULL) {
-                *(s32 *) ((u8 *) childD + 0x10) |= 0x20000000 | 0x40;
+            if (*(Actor **) (rec + 0xC) != NULL) {
+                (*(Actor **) (rec + 0xC))->flags |= 0x20000000 | 0x40;
+            }
+            SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 4), 0);
+            if (*(Actor **) (rec + 8) != NULL) {
+                SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 8), 0);
+            }
+            if (*(Actor **) (rec + 0xC) != NULL) {
+                SetActorReactionKindAndSwitchAnim(*(s32 *) (rec + 0xC), 0);
             }
 
-            SetActorReactionKindAndSwitchAnim((s32) childA, 0);
-            if (childC != NULL) {
-                SetActorReactionKindAndSwitchAnim((s32) childC, 0);
-            }
-            if (childD != NULL) {
-                SetActorReactionKindAndSwitchAnim((s32) childD, 0);
-            }
-
-            ComputeNormalizedXZDelta(&delta, (Vec *) (*(u8 **) (rec + 0x10) + 0x38), (Vec *) ((u8 *) target + 0x38));
-            ScaleAddVec((Vec *) obj, &delta, 4.0f, (Vec *) ((u8 *) target + 0x38));
-
-            *(f32 *) ((u8 *) obj + 4) = *(f32 *) ((u8 *) obj + 4) + 1.0f;
+            ComputeNormalizedXZDelta(&delta, &owner->pos, &target->pos);
+            ScaleAddVec((Vec *) obj, &delta, lbl_8029E9F0, &target->pos);
+            *(f32 *) ((u8 *) obj + 4) = *(f32 *) ((u8 *) obj + 4) + lbl_8029E9F4;
             SetupVec3AddPairedSingle(obj, target, kRoundDataField0x3CZero, lbl_8029E9F8, kRoundDataField0x3CZero);
             *(u8 *) ((u8 *) obj + 0x2F0) = 4;
             SetSceneCameraLookAt(&obj->camera, &obj->camera.eye, &obj->lookTarget, &g_unitAxes[1]);
         }
 
-        ctx[2] = 2;
-        ctx[0x778] = (ctx[0xF] >= ctx[0xC]) ? 1 : 2;
+        lv->phaseFrames = 2;
+        if (ctx[0xF] >= lv->playerCount) {
+            ctx[0x778] = 1;
+        } else {
+            ctx[0x778] = 2;
+        }
         *(f32 *) (ctx + 0x77C) = lbl_8029E9F8;
         break;
     }
 
     case 1: {
-        u8 *player = ctx + (ctx[0xE] * 0xA0);
-        void *sub = *(void **) (player + 0x24);
-        void *sub2 = *(void **) ((u8 *) sub + 0x74);
+        Actor *frog = lv->players[lv->activePlayer].field0x24;
 
-        if (*(u8 *) ((u8 *) sub2 + 0x7A) == 8) {
-            ctx[2] = (u8) (state + 1);
+        if (((u8 *) frog->extraData)[0x7A] == 8) {
+            lv->phaseFrames = state + 1;
             ctx[0x778] = 1;
             *(f32 *) (ctx + 0x77C) = kRoundDataField0x3CZero;
         }
@@ -451,6 +408,8 @@ s32 fn_80094F40(void *ctx_, void *pad, f32 dt) {
     case 2:
     case 3:
         *(f32 *) (ctx + 0x77C) = *(f32 *) (ctx + 0x77C) + dt;
+        break;
+    case 4:
         break;
     }
 
@@ -2109,7 +2068,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * the results/scorecard states was found in any of the 10 entries.
  * UPDATED (stale-claim fix): 7 of the other 8 slots (0/SetupBallisticPowerTurnState,
  * 1/SetupAimTurnState, 2/UpdateAttractModePowerPhase, 3/DispatchAttractModeAimReaction, 4/UpdateAttractModeRetryPhase,
- * 5/UpdateAttractModeDialogPhase, 6/fn_80094F40) already have real, independently
+ * 5/UpdateAttractModeDialogPhase, 6/UpdateAttractModeCameraPhase) already have real, independently
  * decompiled `.c` files with their own detailed per-function writeups
  * (generic per-"kind" aim/throw-setup mechanics, per this table family's
  * shared shape) - only slot 9 (0x80094BFC) is still a genuinely raw,
@@ -2138,7 +2097,7 @@ typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction - real purpose not confirmed beyond its own file's writeup */
     ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
     ATTRACT_SUBSTATE_UNKNOWN_5 = 5,      /* UpdateAttractModeDialogPhase - allocates/positions 2 UI widgets from a per-language table; real role not confirmed */
-    ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* fn_80094F40 - a render-slot/child-actor sub-state machine; real role not confirmed */
+    ATTRACT_SUBSTATE_UNKNOWN_6 = 6,      /* UpdateAttractModeCameraPhase - a render-slot/child-actor sub-state machine; real role not confirmed */
     ATTRACT_SUBSTATE_THROW_RESULT = 7,   /* UpdateSuddenDeathThrowResult (was fn_80069BE0) - CONFIRMED: computes a per-throw outcome/proximity code and picks a caption/SFX, per this comment above */
     ATTRACT_SUBSTATE_CLAIM = 8,          /* TryClaimFlaggedSlot2 - CONFIRMED: the generic "claim this target" step shared with the lbl_8016E4BC/lbl_8016C458 table family */
     ATTRACT_SUBSTATE_ADVANCE_KIND = 9    /* UpdateAttractModeTransitionPhase: waits for the throw to land, then picks the next per-"kind" table via the shared lbl_8016E7A4 row/col remap */
@@ -3113,5 +3072,7 @@ s32 StartNewGameSetup(void) {
 const f32 lbl_8029E9E4 = 2.0f;
 const f32 kRoundDataField0x3CZero = 0.0f;
 const f32 lbl_8029E9EC = 10.0f;
+const f32 lbl_8029E9F0 = 4.0f;
+const f32 lbl_8029E9F4 = 1.0f;
 const f32 lbl_8029E9F8 = 0.5f;
 const f32 lbl_8029EA0C = 74.0f;

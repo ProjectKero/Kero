@@ -144,7 +144,7 @@
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/sweep_data/TickActorCode3A.h"
 #include "game/sweep_data/fn_8008FE64.h"
-#include "game/UpdateStrokePlayIntroPhase.h"
+#include "game/UpdateStrokePlayCameraPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"
 #include "game/sweep_data/fn_80091460.h"
@@ -392,7 +392,7 @@ extern void UpdateAttractModePowerPhase(void);
 extern void DispatchAttractModeAimReaction(void);
 extern void UpdateAttractModeRetryPhase(void);
 extern void UpdateAttractModeDialogPhase(void);
-extern void fn_80094F40(void);
+extern void UpdateAttractModeCameraPhase(void);
 extern void SaveSlotPhaseInit(void);
 extern void SaveSlotPhaseMountCard(void);
 extern void SaveSlotPhaseScanCard(void);

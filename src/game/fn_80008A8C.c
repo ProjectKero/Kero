@@ -18,7 +18,7 @@
  * @note Match: 100% (fuzzy)
  *
  * `lbl_80164760+0x14`'s own state 6 - Champion mode's OWN version of
- * game/fn_80094F40.c's own Attract Mode sibling (same overall shape: state 0
+ * game/UpdateAttractModeCameraPhase.c's own Attract Mode sibling (same overall shape: state 0
  * releases the active player's own held-child render flags then seeds
  * `ctx->778`/`77C`; state 1 waits for the active actor's own link- chain to
  * reach a specific value; states 2/3 accumulate elapsed time; state 4+

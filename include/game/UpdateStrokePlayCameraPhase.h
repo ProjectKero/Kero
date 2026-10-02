@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/GameSystem.h"
 
-s32 UpdateStrokePlayIntroPhase(void *ctx_, PadSlot *pad, f32 dt);
+s32 UpdateStrokePlayCameraPhase(void *ctx_, PadSlot *pad, f32 dt);
 
 #endif

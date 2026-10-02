@@ -422,8 +422,8 @@ typedef enum GameStateIndex {
                                        *    (game/UpdateAttractModePowerPhase.c, 87.2% fuzzy match) - a generic sub-state advance
                                        *    gate, also no new power-bar lead. `UpdateAttractModeDialogPhase` (slot 5) is landed too
                                        *    (game/UpdateAttractModeDialogPhase.c, 94.0% fuzzy match) - a UI dialog setup/poll/
-                                       *    teardown state, no new power-bar lead. `fn_80094F40` (slot 6) is
-                                       *    landed too (game/fn_80094F40.c, 74.4% fuzzy match) - a small render/
+                                       *    teardown state, no new power-bar lead. `UpdateAttractModeCameraPhase` (slot 6) is
+                                       *    landed too (game/UpdateAttractModeCameraPhase.c, 74.4% fuzzy match) - a small render/
                                        *    link-chain sub-state machine, also no new power-bar lead. `DispatchAttractModeAimReaction`
                                        *    (slot 3, by far the largest of this table's 10 entries) is landed too
                                        *    (game/DispatchAttractModeAimReaction.c, 82.2% fuzzy match) - it hosts its OWN internal

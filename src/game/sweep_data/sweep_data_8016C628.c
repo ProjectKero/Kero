@@ -42,7 +42,7 @@
 #include "game/sweep_data/TickActorCode3B.h"
 #include "game/sweep_data/TickActorCode3A.h"
 #include "game/sweep_data/fn_8008FE64.h"
-#include "game/UpdateStrokePlayIntroPhase.h"
+#include "game/UpdateStrokePlayCameraPhase.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/AdvanceStrokePlayTurn.h"
 #include "game/sweep_data/fn_80091460.h"
@@ -245,7 +245,7 @@ extern void UpdateAttractModePowerPhase(void);
 extern void DispatchAttractModeAimReaction(void);
 extern void UpdateAttractModeRetryPhase(void);
 extern void UpdateAttractModeDialogPhase(void);
-extern void fn_80094F40(void);
+extern void UpdateAttractModeCameraPhase(void);
 
 
 /* TexturedRect[6]: disasm at 0x800726DC-0x80072718 confirms entries 0 and 1
@@ -1260,7 +1260,7 @@ struct {
     (void*)((u8*)fn_80091460),
     (void*)((u8*)AdvanceStrokePlayTurn),
     (void*)((u8*)UpdateStrokePlayDialogPhase),
-    (void*)((u8*)UpdateStrokePlayIntroPhase),
+    (void*)((u8*)UpdateStrokePlayCameraPhase),
     (void*)((u8*)AutoAdvanceStrokePlayThrowResult),
     (void*)((u8*)TryClaimFlaggedSlot),
     (void*)((u8*)fn_8008FE64)
@@ -1674,7 +1674,7 @@ struct {
     (void*)((u8*)DispatchAttractModeAimReaction),
     (void*)((u8*)UpdateAttractModeRetryPhase),
     (void*)((u8*)UpdateAttractModeDialogPhase),
-    (void*)((u8*)fn_80094F40),
+    (void*)((u8*)UpdateAttractModeCameraPhase),
     (void*)((u8*)UpdateSuddenDeathThrowResult),
     (void*)((u8*)TryClaimFlaggedSlot2),
     (void*)((u8*)UpdateAttractModeTransitionPhase)

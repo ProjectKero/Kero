@@ -14,14 +14,14 @@
 #include "game/SharedConstants.h"
 #include "game/StateByte8029C142Cluster.h"
 #include "game/UnitAxes.h"
-#include "game/UpdateStrokePlayIntroPhase.h"
+#include "game/UpdateStrokePlayCameraPhase.h"
 
 /**
  * @note Address: 0x800901FC
  * @note Size: 0x224
  *
  * `lbl_8016E4BC[6]`, a stroke play phase that frames the active player with
- * a scene view camera: the same code as attract mode's fn_80094F40. State 0
+ * a scene view camera: the same code as attract mode's UpdateAttractModeCameraPhase. State 0
  * claims scene view 1, takes the active player's actors off their parents
  * (SetActorReactionKindAndSwitchAnim on each non-NULL one), points the view
  * at the player from the side of `g_actorTable[6]` and moves on to state 2,
@@ -29,7 +29,7 @@
  * reached byte 0xC. State 1 waits for the player's actor to reach its state
  * 8. States 2 and 3 only run the clock at `ctx+0x77C`. Always returns -1.
  */
-s32 UpdateStrokePlayIntroPhase(void *ctx_, PadSlot *pad, f32 dt) {
+s32 UpdateStrokePlayCameraPhase(void *ctx_, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     LevelData *lv = (LevelData *) ctx_;
     void *scene = g_scene;
