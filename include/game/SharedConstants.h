@@ -183,6 +183,7 @@ extern const f32 lbl_8029D44C;
 extern const f32 lbl_8029D450;
 extern const f32 lbl_8029D454;
 extern const f32 lbl_8029D458;
+extern const f32 lbl_8029D45C;
 extern const f32 lbl_8029D860;
 extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D87C;

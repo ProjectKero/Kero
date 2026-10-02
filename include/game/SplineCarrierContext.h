@@ -24,7 +24,10 @@ typedef struct SplineCarrierContext {
     u8 padBC[0x1AC - 0xBC];
     f32 time;               /* 0x1AC: seconds along the spline */
     Vec prevPos;            /* 0x1B0: where the carrier was on the previous tick */
-    u8 pad1BC[0x220 - 0x1BC];
+    u8 pad1BC[0x1D0 - 0x1BC];
+    Mtx44 pointMtx;         /* 0x1D0: turns the owner's offset into the carrier's space */
+    Vec home;               /* 0x210: where the carrier rests */
+    u8 pad21C[0x220 - 0x21C];
     f32 eventTimer;         /* 0x220: seconds toward the next hazard event */
     u8 pad224[4];
     Actor *carrier;         /* 0x228: the gadget actor that moves along the spline */
