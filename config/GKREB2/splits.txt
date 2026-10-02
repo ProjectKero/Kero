@@ -305,6 +305,9 @@ game/fn_80021620.c:
 game/StartWalkerLaunch.c:
 	.text       start:0x80021A18 end:0x80021B30
 
+game/StartJumpToward.c:
+	.text       start:0x80021B30 end:0x80021FE8
+
 game/StartRandomLob.c:
 	.text       start:0x80021FE8 end:0x80022108
 

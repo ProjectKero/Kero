@@ -73,7 +73,7 @@ s32 fn_8008D69C(void *a, void *b, ActorStateContext *ctx) {
         }
         ResetWalkerForLaunch(child, 0, lbl_8029E7DC, lbl_8029E7E0);
         ctx->child = NULL;
-        ((CarriedExtraData0x110 *) child->extraData)->part->unkC = lbl_8029E7E4;
+        ((CarriedExtraData0x110 *) child->extraData)->part->angle = lbl_8029E7E4;
         ctx->flags &= ~2;
         ownerExtra->flags |= 0x40000000;
         owner = ctx->owner;

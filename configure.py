@@ -1190,6 +1190,7 @@ config.libs = [
             Object(NonMatching, "game/UpdateCorridorFollowQuickMovementState.c"),  # fn_80020F78 (0x80020F78-0x80021620, size 0x6A8): the corridor-follow movement state used past frame 0xD8, sibling of fn_80016468 plus the fn_80011944 ground classifier. First decompile; call sequence checked against retail with tools/call_seq_diff.py.
             Object(NonMatching, "game/fn_80021620.c"),  # fn_80021620 (0x80021620-0x80021A18, size 0x3F8): called from game/UpdateCorridorGroundNormalMovementState.c as `fn_80021620(arg0, arg1, *(u16 *)(obj + 0x114))`. See file's own top comment for the full writeup.
             Object(NonMatching, "game/StartWalkerLaunch.c"),
+            Object(NonMatching, "game/StartJumpToward.c"),
             Object(Matching, "game/StartRandomLob.c"),
             Object(Matching, "game/ResetWalkerForLaunch.c"),
             Object(Matching, "game/StartWalkerSweep.c"),

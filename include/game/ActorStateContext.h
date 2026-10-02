@@ -27,16 +27,31 @@ typedef struct OwnerStateExtraData {
     u32 timer;              /* 0xB8: ticks since the state began */
 } OwnerStateExtraData;
 
-/* The extra data of a carried actor: the part at +0x110 that holds the drop point. */
+/* The extra data of a carried actor: the part at +0x110 that holds the launch
+ * speed and angle and the drop point. */
 typedef struct CarriedPart {
-    u8 pad00[0xC];
-    f32 unkC;               /* 0x0C */
-    u8 pad10[0x14];
+    f32 speed;              /* 0x00: launch speed, at least lbl_8029CB4C */
+    u8 pad04[8];
+    f32 angle;              /* 0x0C: launch angle, negative upward */
+    f32 unk10;              /* 0x10 */
+    u8 pad14[4];
+    Vec startPos;           /* 0x18: where the actor was when the launch began */
     Vec dropPoint;          /* 0x24 */
+    u8 pad30[0x8C - 0x30];
+    f32 unk8C;              /* 0x8C */
 } CarriedPart;
 
 typedef struct CarriedExtraData0x110 {
-    u8 pad00[0x110];
+    u8 pad00[4];
+    struct Actor *target;   /* 0x04: the actor a launch aims at */
+    struct Actor *ground;   /* 0x08: the ground record the actor stands on, or NULL */
+    u8 pad0C[4];
+    f32 unk10;              /* 0x10 */
+    f32 unk14;              /* 0x14 */
+    u8 pad18[0x44 - 0x18];
+    u8 unk44;               /* 0x44 */
+    u8 unk45;               /* 0x45 */
+    u8 pad46[0x110 - 0x46];
     CarriedPart *part;      /* 0x110 */
 } CarriedExtraData0x110;
 
