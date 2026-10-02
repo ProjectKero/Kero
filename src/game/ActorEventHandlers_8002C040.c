@@ -25,7 +25,7 @@
 #include "game/fn_8002F4D0.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/InitActorCode07.h"
-#include "game/fn_80038044.h"
+#include "game/UpdateParticleBoxEmitter.h"
 #include "game/fn_80038910.h"
 #include "game/fn_80038DF8.h"
 #include "game/fn_8008319C.h"
@@ -737,7 +737,7 @@ void OpSpawnMarkerDecalSlot(ActorEventRecord *dest, void *stackRaw) {
  * own doc comment). `base` = stack[-4] is a struct with a pointer array
  * at +0x68 (indexed by stack[-3]) and an "initVec" Vec3 at +0x38.
  * Allocates a task via AllocTask(count=stack[-2], initVec=base+0x38,
- * tick=fn_80038044, userData=0, stride=0x70), stores it into
+ * tick=UpdateParticleBoxEmitter, userData=0, stride=0x70), stores it into
  * base's own +0x68 array slot, and if allocation succeeded, resolves
  * a spawn template via ResolveRelOffsetEntry(record->ownerPtr,
  * stack[-1]) and applies it to the task (ApplySpawnTemplateToTask),
@@ -768,7 +768,7 @@ void OpAllocTaskWithRateBlockAndSpawnTemplate(ActorEventRecord *record, void *st
     s32 *argStack = (s32 *) stack;
     u8 *base = (u8 *) argStack[-4];
     s32 index = argStack[-3];
-    void *task = AllocTask(argStack[-2], base + 0x38, fn_80038044, 0, 0x70);
+    void *task = AllocTask(argStack[-2], base + 0x38, UpdateParticleBoxEmitter, 0, 0x70);
     void *src;
 
     *(void **) (base + 0x68 + index * 4) = task;

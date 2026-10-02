@@ -2819,7 +2819,7 @@ void OpAllocTaskAndApplySpawnTemplateInline1(ActorEventRecord *record, void *sta
  *    (game/AllocTask.c), called immediately beforehand with `stride=0x70`
  *    - the exact stride AllocTask's own comment documents as triggering
  *    its per-element float-array default-init special case, and
- *    `tick=fn_80038044` (a fixed per-frame callback).
+ *    `tick=UpdateParticleBoxEmitter` (a fixed per-frame callback).
  *  - `tmpl` is always `ResolveRelOffsetEntry(templateBase->0x28,
  *    someIndex) + 0` (i.e. the SAME resolved rel-offset-table entry type
  *    game/ActorSpawnQueue.c's OpQueueActorSpawnA/B pass, offset by 4,

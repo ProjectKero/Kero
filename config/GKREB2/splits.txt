@@ -598,6 +598,9 @@ game/InitActorCode07.c:
 game/DrawParticleLines.c:
 	.text       start:0x80037D54 end:0x80038044
 
+game/QuadParticles.c:
+	.text       start:0x80038044 end:0x8003851C
+
 game/DrawParticleQuads.c:
 	.text       start:0x8003851C end:0x80038910
 

@@ -1,9 +1,8 @@
 #include <dolphin/types.h>
 #include "game/ParticleEmitter.h"
 #include "game/AddScaledVec4.h"
+#include "game/SharedConstants.h"
 
-extern const f32 lbl_8029D1A0; /* 0.0f */
-extern const f32 lbl_8029D1E4; /* -1.0f */
 
 /**
  * @note Address: 0x80039BAC
