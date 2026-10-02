@@ -662,7 +662,7 @@ config.libs = [
             Object(Matching, "game/GameStates_3.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/GameStates_4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(NonMatching, "game/ActorTrails.c"),  # ActorTrails: fused from TickCollisionTreeSiblings.c, ObjectTriggerCheck.c, TickActorTrailPools.c (address-contiguous 0x80022718-0x80022B8C). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(Matching, "game/ActorTrails.c"),
             Object(NonMatching, "game/UpdateRenderSlotNode.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

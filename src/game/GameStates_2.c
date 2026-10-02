@@ -1,13 +1,5 @@
 #include <dolphin/types.h>
 #include "game/DispatchActorMovementState.h"
-#include "game/sweep_data/StepActorTrailTasks.h"
-#include "game/sweep_data/UpdateRenderSlotNode.h"
-#include "game/sweep_data/UpdateMotionNode.h"
-#include "game/sweep_data/DispatchActorTick.h"
-#include "game/sweep_data/fn_80052798.h"
-#include "game/sweep_data/TickPositionedSoundEmitter.h"
-#include "game/TickCollisionTreeSiblings.h"
-#include "game/TickActorTrailPools.h"
 
 /* Physically split out of game/GameStates.c (2026-09-24) so this
  * file's own .data claim could start exactly at 0x80166494,
@@ -21,10 +13,7 @@
  * split at the cut point too - see kero_data_graduation_link_order_constraint
  * memory. */
 
-extern void CheckObjectTrigger(void);
 extern void FireActorMovementEvent(void);
-extern void fn_80022848(void);
-extern void fn_80022850(void);
 
 u32 gap_05_80166494_data[1] = {
     0x00000000,
@@ -102,37 +91,4 @@ void *jumptable_80166520[34] = {
     (void*)((u8*)FireActorMovementEvent + 0x78),
     (void*)((u8*)FireActorMovementEvent + 0x70),
     (void*)((u8*)FireActorMovementEvent + 0x1e8),
-};
-
-void *lbl_801665A8[13] = {
-    (void*)0x00000000,
-    (void*)fn_80022850,
-    (void*)fn_80022848,
-    (void*)UpdateRenderSlotNode,
-    (void*)TickActorTrailPools,
-    (void*)StepActorTrailTasks,
-    (void*)0x00000000,
-    (void*)UpdateMotionNode,
-    (void*)0x00000000,
-    (void*)fn_80052798,
-    (void*)CheckObjectTrigger,
-    (void*)DispatchActorTick,
-    (void*)TickPositionedSoundEmitter,
-};
-
-void *jumptable_801665DC[14] = {
-    (void*)((u8*)TickCollisionTreeSiblings + 0x94),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x94),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x44),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x50),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x44),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x5c),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x5c),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x94),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x5c),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x50),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x5c),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x5c),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x50),
-    (void*)((u8*)TickCollisionTreeSiblings + 0x5c),
 };

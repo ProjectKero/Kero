@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include <float.h>
 #include "game/SharedConstants.h"
 #include "game/TickCollisionTreeSiblings.h"
 #include "game/Actor.h"
@@ -10,6 +11,11 @@
 
 
 #include "game/sweep_data/StepActorTrailTasks.h"
+#include "game/sweep_data/UpdateRenderSlotNode.h"
+#include "game/sweep_data/UpdateMotionNode.h"
+#include "game/sweep_data/DispatchActorTick.h"
+#include "game/sweep_data/fn_80052798.h"
+#include "game/sweep_data/TickPositionedSoundEmitter.h"
 #include "game/UpdateParticleEmitter.h"
 #include <dolphin/mtx.h>
 #include "game/PsVec.h"
@@ -29,19 +35,25 @@ typedef void (*ActorTypeCallback)(void *scene, void *node);
  * through this table's generic 2-arg type the same way this project's
  * other dispatch tables (e.g. game/GameStates.c's own) call through a
  * wider pointer type than some slots' own real bodies read. */
-extern const ActorTypeCallback lbl_801665A8[13]; /* owned by this TU's real neighbor
-                                                        * game/GameStates_3.c, whose own
-                                                        * huge existing .data claim already
-                                                        * covers this address range - see
-                                                        * that file for the actual bytes.
-                                                        * Confirmed contents (tools/elfutil.py
-                                                        * dolval) in address order: NULL,
-                                                        * fn_80022850, fn_80022848,
-                                                        * UpdateRenderSlotNode, TickActorTrailPools,
-                                                        * StepActorTrailTasks, NULL, UpdateMotionNode,
-                                                        * NULL, fn_80052798,
-                                                        * CheckObjectTrigger,
-                                                        * DispatchActorTick, TickPositionedSoundEmitter. */
+extern s32 CheckObjectTrigger(void *owner, void *trigger);
+extern s32 fn_80022848(void);
+extern s32 fn_80022850(void);
+
+ActorTypeCallback lbl_801665A8[13] = {
+    NULL,
+    (ActorTypeCallback) fn_80022850,
+    (ActorTypeCallback) fn_80022848,
+    (ActorTypeCallback) UpdateRenderSlotNode,
+    (ActorTypeCallback) TickActorTrailPools,
+    (ActorTypeCallback) StepActorTrailTasks,
+    NULL,
+    (ActorTypeCallback) UpdateMotionNode,
+    NULL,
+    (ActorTypeCallback) fn_80052798,
+    (ActorTypeCallback) CheckObjectTrigger,
+    (ActorTypeCallback) DispatchActorTick,
+    (ActorTypeCallback) TickPositionedSoundEmitter,
+};
 
 /**
  * @note Address: 0x80022718
@@ -55,7 +67,7 @@ extern const ActorTypeCallback lbl_801665A8[13]; /* owned by this TU's real neig
  * (skipped for a disabled `treeState == 2` node), then - for a
  * `treeState == 2` node with an unconfirmed flag bit 0x01000000 set -
  * resets the node's own AABB to empty (`+FLT_MAX`/`-FLT_MAX`,
- * `lbl_8029CBC0`/`lbl_8029CBC4`) and re-derives it via
+ * FLT_MAX and -FLT_MAX) and re-derives it via
  * `MergeAabbTreeRecursive(node, node->child)`, clearing that bit
  * afterward.
  *
@@ -138,12 +150,12 @@ void TickCollisionTreeSiblings(Scene *scene, Actor *node) {
 
     afterMerge:
         if (type == 2 && (node->flags & 0x01000000)) {
-            node->extentMin.x = lbl_8029CBC0;
-            node->extentMin.y = lbl_8029CBC0;
-            node->extentMin.z = lbl_8029CBC0;
-            node->extentMax.x = lbl_8029CBC4;
-            node->extentMax.y = lbl_8029CBC4;
-            node->extentMax.z = lbl_8029CBC4;
+            node->extentMin.x = FLT_MAX;
+            node->extentMin.y = FLT_MAX;
+            node->extentMin.z = FLT_MAX;
+            node->extentMax.x = -FLT_MAX;
+            node->extentMax.y = -FLT_MAX;
+            node->extentMax.z = -FLT_MAX;
             MergeAabbTreeRecursive(node, node->child);
             node->flags &= ~0x01000000;
         }
@@ -268,12 +280,12 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
     Vec oldMin;
     Vec oldMax;
 
-    actor->vecA.x = lbl_8029CBC0;
-    actor->vecA.y = lbl_8029CBC0;
-    actor->vecA.z = lbl_8029CBC0;
-    actor->vecB.x = lbl_8029CBC4;
-    actor->vecB.y = lbl_8029CBC4;
-    actor->vecB.z = lbl_8029CBC4;
+    actor->vecA.x = FLT_MAX;
+    actor->vecA.y = FLT_MAX;
+    actor->vecA.z = FLT_MAX;
+    actor->vecB.x = -FLT_MAX;
+    actor->vecB.y = -FLT_MAX;
+    actor->vecB.z = -FLT_MAX;
     for (i = 0; i < 4; i++) {
         TrailPool *pool = *(TrailPool **) ((u8 *) actor + i * 4 + 0x68);
 
@@ -281,12 +293,12 @@ s32 TickActorTrailPools(Scene *scene, Actor *actor) {
             if (pool->unk18 & 0x20) {
                 oldMin = actor->vecA;
                 oldMax = actor->vecB;
-                actor->vecA.x = lbl_8029CBC0;
-                actor->vecA.y = lbl_8029CBC0;
-                actor->vecA.z = lbl_8029CBC0;
-                actor->vecB.x = lbl_8029CBC4;
-                actor->vecB.y = lbl_8029CBC4;
-                actor->vecB.z = lbl_8029CBC4;
+                actor->vecA.x = FLT_MAX;
+                actor->vecA.y = FLT_MAX;
+                actor->vecA.z = FLT_MAX;
+                actor->vecB.x = -FLT_MAX;
+                actor->vecB.y = -FLT_MAX;
+                actor->vecB.z = -FLT_MAX;
                 UpdateParticleEmitter(pool, scene->frameDt);
                 AddVecInPlace(&actor->vecA, &actor->pos);
                 AddVecInPlace(&actor->vecB, &actor->pos);

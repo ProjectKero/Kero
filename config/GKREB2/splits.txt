@@ -210,7 +210,7 @@ game/SetActorReactionKindAndSwitchAnim.c:
 	.data       start:0x80166478 end:0x80166494
 
 game/GameStates_2.c:
-	.data       start:0x80166494 end:0x80166614
+	.data       start:0x80166494 end:0x801665A8
 
 game/RebuildCourseBasis.c:
 	.text       start:0x800112CC end:0x80011418
@@ -319,6 +319,7 @@ game/FireActorMovementEvent.c:
 
 game/ActorTrails.c:
 	.text       start:0x80022718 end:0x80022B8C
+	.data       start:0x801665A8 end:0x80166614
 	.sdata2     start:0x8029CBC0 end:0x8029CBC8
 
 game/UpdateRenderSlotNode.c:
