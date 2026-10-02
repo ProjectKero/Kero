@@ -758,7 +758,7 @@ void UpdateLevelState(s32 elapsedFrames) {
      * game/ShopMenuGrid.c already established - kept function-local rather
      * than mismatching SetupLevelStateTurn's own void* view above. */
     u8 *ctx = (u8 *) g_levelData;
-    LevelSubStateFn *table = (LevelSubStateFn *) (lbl_80164760 + 0x14);
+    LevelSubStateFn *table = (LevelSubStateFn *) (lbl_80164760 + 5);
     s32 i;
 
     for (i = 0; i < elapsedFrames; i++) {
