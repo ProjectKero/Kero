@@ -41,7 +41,7 @@ extern f32 lbl_8024FE30[16];
  *    (position) with no rotation - confirmed identical corner-ordering
  *    math to game/BuildAabbCorners.c, just inlined without the matrix.
  * 2. Reduces the 8 corners to a min/max box (AccumulateCornerExtents, the
- *    paired-single ps_sel running min/max shared with fn_8012C5C4), seeded
+ *    paired-single ps_sel running min/max shared with ResolveNodeAabb), seeded
  *    from `lbl_8029ED5C`/`lbl_8029ED58`. Skips the node outright if this
  *    box doesn't overlap `outList`'s own query box (3-axis AABB overlap).
  * 3. On overlap, copies `segA`/`segB` into local working points and

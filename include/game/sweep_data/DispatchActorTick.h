@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-s32 fn_8003E518(ActorTick *tick, Actor *actor);
+s32 DispatchActorTick(ActorTick *tick, Actor *actor);
 
 #endif

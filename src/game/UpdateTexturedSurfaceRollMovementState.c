@@ -9,8 +9,8 @@
 #include "game/RenderSlotAnim.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_80012E04.h"
-#include "game/fn_8003E43C.h"
-#include "game/fn_8003ED64.h"
+#include "game/DispatchActorHit.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/UpdateTexturedSurfaceRollMovementState.h"
 
@@ -54,7 +54,7 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
             void *hit = *(void **) (obj + 8);
 
             if (hit != NULL && *(u8 *) ((u8 *) hit + 0x16) == 0xC) {
-                fn_8003E43C(hit, self, self + 0x38);
+                DispatchActorHit(hit, self, self + 0x38);
             }
         }
 
@@ -106,7 +106,7 @@ void UpdateTexturedSurfaceRollMovementState(void *arg0, void *arg1, f32 farg0) {
         *(Vec *) (record + 0xEC) = *(Vec *) (self + 0x38);
 
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
-            fn_8003ED64(marker);
+            CollectSweepHits(marker);
             marker->unk7E = 0;
             FireActorMovementEvent(arg0, 0xD);
         }

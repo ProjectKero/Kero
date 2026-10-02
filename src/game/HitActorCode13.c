@@ -19,7 +19,7 @@ extern const f32 lbl_8029D99C; /* 3.0f */
  * @note Size: 0x1C4
  * @note Match: 98.73% (fuzzy)
  *
- * One of game/fn_8003E43C.c's own subtype-13 hit handlers (real
+ * One of game/DispatchActorHit.c's own subtype-13 hit handlers (real
  * `(target, mover, moverPos)` signature already established by that
  * dispatcher; `moverPos` is a genuine dead argument here - never read).
  *
@@ -53,7 +53,7 @@ extern const f32 lbl_8029D99C; /* 3.0f */
  * First-time decompile of a previously fully-unclaimed gap; real
  * struct/field names beyond the confirmed `Actor.extraData`/position
  * fields are unconfirmed - kept as raw offsets, same bar as this
- * file's own sibling hit-handler cluster (game/fn_8003E43C.c). Two
+ * file's own sibling hit-handler cluster (game/DispatchActorHit.c). Two
  * sibling functions remain unclaimed in the same original blob
  * (0x80053... region) - not landed this pass.
  */

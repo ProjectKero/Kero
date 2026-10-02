@@ -6,7 +6,7 @@
 #include "game/RenderPipelineState.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/SimulateProjectileLanding.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/SharedConstants.h"
 
@@ -51,7 +51,7 @@
  * `SimulateProjectileLanding(track, track+0x54, 0)`; on success (nonzero), runs an
  * XZ-distance check against `lbl_80168EE0[obj->0x78]`'s own threshold
  * field using `track->0x78`'s indexed array (bails if the distance from
- * the array's first to last element is too big), then `fn_8003ED64(track)`,
+ * the array's first to last element is too big), then `CollectSweepHits(track)`,
  * then walks `track->0x94` fixed-stride (0x14-byte) elements starting at
  * `track` itself looking for one with flag `0x800` set on its own `+0xa8`
  * ->`+0x10` word, re-checking the same distance threshold against that
@@ -178,7 +178,7 @@ s32 fn_80021620(void *actor, void *obj, u16 state114) {
             return 0;
         }
 
-        fn_8003ED64(track);
+        CollectSweepHits(track);
 
         {
             s32 i;

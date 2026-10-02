@@ -27,7 +27,7 @@ extern const f32 lbl_8029DA04; /* 2.0f */
  * @note Size: 0x268
  * @note Match: 92.42% (fuzzy)
  *
- * One of game/fn_8003E43C.c's own subtype hit-handler family's per-frame
+ * One of game/DispatchActorHit.c's own subtype hit-handler family's per-frame
  * state delegates - only caller is this cluster's own state machine
  * (game/TickActorType4Swing.c, not yet landed), tail-called as
  * `fn_80053D78(a, self, extra)` (same `(a, self, extra)` shape as game/

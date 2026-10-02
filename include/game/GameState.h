@@ -396,7 +396,7 @@ typedef enum GameStateIndex {
                                        *    mode's own per-turn setup (`SetupLevelStateTurn`) uses to aim toward the real
                                        *    target distance - this part stands: Attract Mode shares the real
                                        *    smart-targeting math, it doesn't run a randomized one. Slot 1
-                                       *    (`SetupAimTurnState`) delegates further power/aim logic to `fn_80095534`
+                                       *    (`SetupAimTurnState`) delegates further power/aim logic to `ApplyAttractAimInput`
                                        *    (now landed, 76.4% fuzzy match, same 1632-byte size as retail) - but
                                        *    an EARLIER PASS of this comment wrongly characterized that function as
                                        *    a "hold the stick to charge power" mechanic and used it to explain the
@@ -406,7 +406,7 @@ typedef enum GameStateIndex {
                                        *    power, with a special powered-up animation at the far right and a
                                        *    weak "tripping" animation at the far left) - NOT from holding an
                                        *    analog stick. That auto-moving-bar/stop-button mechanic has NOT been
-                                       *    located in the code yet, so `fn_80095534`'s real field semantics (what
+                                       *    located in the code yet, so `ApplyAttractAimInput`'s real field semantics (what
                                        *    `ctx->388`/`padEvent->0xE`/`0xF` actually represent) are open again -
                                        *    see that file's own corrected top comment. The "unmotivated shots"
                                        *    explanation is back to an open lead, not a confirmed mechanism. Also
@@ -905,7 +905,7 @@ extern PlayerKindPreset lbl_80168990[15];
  *    codegen for no verifiable gain, same caution this project applies to
  *    every other already-matched call site.
  *  - `+0x3C`: read directly off the TRUE PlayerRecord base (no `+0x14`
- *    sub-record offset) in game/fn_80095534.c as the clamp "cap" for the
+ *    sub-record offset) in game/ApplyAttractAimInput.c as the clamp "cap" for the
  *    2nd aim-angle axis delta (`g_levelData+0x38C`) during Attract Mode's
  *    aim/turn refine, overridden to `lbl_8029EA28` when a specific
  *    pending-level-event id (5) is active. Single confirmed call site
@@ -992,7 +992,7 @@ typedef struct PlayerRecord {
      * this struct's own base. */
     f32 field0x38; /* +0x38..+0x3B */
     /* Read directly off this struct's own base (no `+0x14` sub-record
-     * offset) by game/fn_80095534.c as an aim-angle-axis clamp "cap" -
+     * offset) by game/ApplyAttractAimInput.c as an aim-angle-axis clamp "cap" -
      * see this struct's own top comment for the full writeup. Single
      * confirmed call site; that function is not yet byte-matched. */
     f32 field0x3C; /* +0x3C..+0x3F */

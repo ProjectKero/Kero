@@ -122,7 +122,7 @@
 #include "game/sweep_data/fn_8005FCD8.h"
 #include "game/sweep_data/TickGadget.h"
 #include "game/sweep_data/fn_80067A94.h"
-#include "game/sweep_data/fn_8006BD1C.h"
+#include "game/sweep_data/DrawOffsetQuadWithScroll.h"
 #include "game/sweep_data/fn_8006BD98.h"
 #include "game/sweep_data/fn_8006C144.h"
 #include "game/sweep_data/fn_8006C4F0.h"
@@ -383,7 +383,6 @@ extern char kTheFrolfCupBcNameJp[];
 extern char kTheFrolfCupBcTaglineJp[];
 extern char kTheFrolfCupBcDescJp[];
 extern void UpdatePicwickMenuGrid(void);
-extern void DrawAlphaBlendedOffsetQuad(void);
 extern void fn_80070E3C(void);
 extern void fn_8006FFB4(void);
 #include "game/GetResultsValue.h" /* real signature - only ever address-taken here for dispatch-table storage */

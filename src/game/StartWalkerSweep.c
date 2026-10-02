@@ -5,7 +5,7 @@
 #include "game/MTRandom.h"
 #include "game/MotionSweep.h"
 #include "game/StartWalkerSweep.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 
 
@@ -18,7 +18,7 @@
  * extraData+0x110): clears extraData+0x44, sets +0x45 to a random bit, keeps
  * the actor's position at +0xEC and the sweep's direction (`anchor`) at
  * +0xF8, scales the sweep's speed by the float at +8 of `power`, creates the
- * path array on first use, has SimulateProjectileLanding and fn_8003ED64 collect the
+ * path array on first use, has SimulateProjectileLanding and CollectSweepHits collect the
  * contacts, clears +0x7E, and finally scales the speed by 0.1. Real struct
  * names past the offsets used here are unconfirmed - kept as raw offset
  * casts like game/ResetWalkerForLaunch.c.
@@ -36,7 +36,7 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, void *power) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        fn_8003ED64(sweep);
+        CollectSweepHits(sweep);
     }
     sweep->unk7E = 0;
     sweep->speed = sweep->speed * lbl_8029CB40;

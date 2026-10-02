@@ -6,7 +6,7 @@
 #include "game/NormalizeVec3Into.h"
 #include "game/StartWalkerLaunch.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 
 
@@ -46,7 +46,7 @@ s32 StartWalkerLaunch(Actor *actor, Vec *dir, f32 speed) {
     extra[0x45] = (u8) (*(u8 *) (*(u8 **) (extra + 0x118) + 0x25) + bias);
     *(Vec *) (extra + 0xEC) = actor->pos;
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        fn_8003ED64(sweep);
+        CollectSweepHits(sweep);
         sweep->unk7E = 0;
         FireActorMovementEvent(actor, 13);
         return 1;

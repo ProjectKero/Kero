@@ -20,7 +20,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/CalcProjectileRange.h"
 #include "game/GetStickWorldDirection.h"
@@ -35,7 +35,7 @@
 #include "game/TransformAndNormalizeVectors.h"
 #include "game/FindGroundHeightWithOctree.h"
 #include "game/ComputeNormalizedDelta.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 
 
 #include "game/DispatchActorMovementState.h"
@@ -100,7 +100,7 @@
  * to UpdateCorridorFallbackSearchMovementState instead. Otherwise walks `arg1`'s own corridor-node
  * array (via its `+0x78` track descriptor's count/array fields) one
  * step per call, using its own `+0x7e` cursor: at the last node, spawns
- * a fade-out "trail marker" record (SimulateProjectileLanding/fn_8003ED64, same
+ * a fade-out "trail marker" record (SimulateProjectileLanding/CollectSweepHits, same
  * record shape as game/DrawChampionAimRibbon.c's own trail-ribbon spawn) and
  * signals a state advance; otherwise re-derives a "remaining distance"
  * unit vector (NormalizeVec3) and a `lbl_8029CAE4/dt`-scaled delta into
@@ -205,7 +205,7 @@ void UpdateCorridorFollowMovementState(void *arg0, void *arg1, f32 farg0) {
             marker->sideAccel = lbl_8029CAD4;
 
             if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                fn_8003ED64(marker);
+                CollectSweepHits(marker);
                 marker->unk7E = 0;
 
                 FireActorMovementEvent(arg0, 0xB);
@@ -412,7 +412,7 @@ void UpdateCorridorFollowVariantMovementState(void *arg0, void *arg1, f32 farg0)
 
             switch (kind) {
             case 12: {
-                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
+                s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
                 u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = *(u8 **) (st + 0x8);

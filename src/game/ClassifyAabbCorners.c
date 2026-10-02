@@ -4,7 +4,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildAabbCorners.h"
-#include "game/fn_8012C5C4.h"
+#include "game/ResolveNodeAabb.h"
 #include "game/BuildNodeWorldAabbCorners.h"
 #include "game/PlaneOutcode.h"
 #include "game/ClassifyAabbCorners.h"
@@ -128,10 +128,10 @@ void BuildAabbCorners(void *dest, f32 *minVec, f32 *maxVec, void *mtx) {
  * not-yet-decompiled 3D collision/octree cluster (0x800B2928-0x800B7B4C) this
  * pass doesn't touch - kept under its original `fn_` name here specifically
  * so none of those files need editing (they already declare/call it as
- * `fn_8012C5C4`). Real name/field names beyond the confirmed offsets are
+ * `ResolveNodeAabb`). Real name/field names beyond the confirmed offsets are
  * unconfirmed.
  */
-void fn_8012C5C4(void *node, void *outMin, void *outMax) {
+void ResolveNodeAabb(void *node, void *outMin, void *outMax) {
 
     AlignedMtx44 mtx;
     f32 corners[24];

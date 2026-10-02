@@ -25,7 +25,7 @@ typedef struct MeshBurstGroup {
     MeshBurstParticle particles[1]; /* 0x08: really `count` */
 } MeshBurstGroup;
 
-/* Actor.extraData of the burst fn_80039CD8 steps (see SpawnMeshParticleBurstActor):
+/* Actor.extraData of the burst TickMeshParticleBurst steps (see SpawnMeshParticleBurstActor):
  * only the fields that function touches are named. */
 typedef struct MeshBurstExtraData {
     u8 pad00[0x1E];

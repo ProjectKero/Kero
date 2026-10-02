@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8008CA48(s32 a, s32 b, s32 c, s32 d);
+void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d);
 
 #endif

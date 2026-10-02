@@ -6,6 +6,6 @@
 /* Real 2-arg (ctx, scene) signature confirmed via ground-truth
  * disasm at its sole known call site (game/LevelStateUpdateAttractMode.c),
  * same shape as the address-neighboring DrawPlayerParticleItems/DrawCameraTargetBillboard. */
-void fn_80007B88(void *ctx, s32 scene);
+void DrawLevelSlotHighlights(void *ctx, s32 scene);
 
 #endif

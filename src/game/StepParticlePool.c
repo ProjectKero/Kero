@@ -17,7 +17,7 @@
  * (AddScaledVec4), places it at origin + velocity * t and grows the pool's
  * bounds to include that point. Returns how many were stepped.
  */
-s32 fn_8003CAE0(TrailPool *pool, f32 dt) {
+s32 StepParticlePool(TrailPool *pool, f32 dt) {
     f32 zero;
     TrailParticle *p;
     s32 i;

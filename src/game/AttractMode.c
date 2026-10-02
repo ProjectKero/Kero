@@ -38,7 +38,7 @@
 #include "m2c_macros.h"
 #include "game/RotatePoint.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/PlaceAimTurnChildActors.h"
@@ -83,7 +83,7 @@
 #include "game/InitAspectRatioStructAndPlaySound.h"
 #include "game/OrbitSceneViewCamera.h"
 #include "game/SettleYOnGround.h"
-#include "game/fn_80095534.h"
+#include "game/ApplyAttractAimInput.h"
 #include "game/StartThrowResultScreen.h"
 #include "game/fn_800BD6A8.h"
 #include "game/StartArcChaseCamera.h"
@@ -110,7 +110,7 @@
 #include "game/Message.h"
 #include "game/UpdateSlotModeIntegrator.h"
 #include "game/DrawCameraTargetBillboard.h"
-#include "game/fn_80007B88.h"
+#include "game/DrawLevelSlotHighlights.h"
 #include "game/DrawChampionOverlay.h"
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawLevelTickQuad.h"
@@ -632,7 +632,7 @@ void PickAttractModeKinds(void) {
  *
  * NonMatching: the scheduling around the stick reads does not yet match.
  */
-void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
+void ApplyAttractAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
     u8 *ctx = (u8 *) ctx_;
     s32 padBits;
     BOOL anyDelta = FALSE;
@@ -775,7 +775,7 @@ void fn_80095534(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
 
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
             *(MotionSweep *) (ctx + 0x300) = trial;
-            fn_8003ED64((MotionSweep *) (ctx + 0x300));
+            CollectSweepHits((MotionSweep *) (ctx + 0x300));
 
             if (fabsf(stickDelta) > kFloatEpsilon) {
                 u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
@@ -1466,7 +1466,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * (`PlaceAimTurnChildActors`/`SetTargetIdAndFlag`/`FireActorMovementEvent`) and aim
  * trail render state (`ActivateSceneView`/`SetupVec3AddPairedSingle`/`OrbitSceneViewCamera`),
  * ensures a spline-cache buffer exists (`CreateIndexedElementArray`), and evaluates
- * one spline step (`SimulateProjectileLanding`/`fn_8003ED64`). Then handles the
+ * one spline step (`SimulateProjectileLanding`/`CollectSweepHits`). Then handles the
  * current pad-input event mask (`arg1->8`), an aim-camera state
  * transition (`ActivateSceneView`/`StartArcChaseCamera`/`fn_800BD6A8`/`SetupAimTrailMarker`),
  * and (when the active camera isn't in "action replay" mode) applies a
@@ -1474,7 +1474,7 @@ s32 UpdateAttractModePowerPhase(void *ctx_, PadSlot *pad, f32 dt) {
  * fields (0x0/0x8, tilted toward 0x18/0x20 or 0xC/0x14 by
  * `arg1->0xD`/`arg1->0xC`, hand-transcribed paired-single `ps_madds0`
  * m2c can't decode) before delegating the rest of the turn-power logic
- * to `fn_80095534` (now landed, game/fn_80095534.c - the real "hold the
+ * to `ApplyAttractAimInput` (now landed, game/ApplyAttractAimInput.c - the real "hold the
  * stick to charge power" mechanic, see that file's own top comment).
  * Finishes with a 3D distance recompute
  * (`ComputeDistance3D` against a hand-transcribed delta subtract) and
@@ -1529,7 +1529,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
             M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) ((u8 *) arg0 + 0x300), (Vec *) ((u8 *) arg0 + 0x354), 1) != 0) {
-            fn_8003ED64((MotionSweep *) ((u8 *) arg0 + 0x300));
+            CollectSweepHits((MotionSweep *) ((u8 *) arg0 + 0x300));
         }
         CopySceneSlotView(scene, 1, 0);
         M2C_FIELD(arg0, f32 *, 0x388) = (f32) kRoundDataField0x3CZero;
@@ -1546,7 +1546,7 @@ s32 SetupAimTurnState(void *arg0, void *arg1, f32 farg0) {
         }
         if ((flags & 0x1000) && (flags & 0x2000)) {
             if (SimulateProjectileLanding((MotionSweep *) ((u8 *) arg0 + 0x300), (Vec *) ((u8 *) arg0 + 0x354), 1) != 0) {
-                fn_8003ED64((MotionSweep *) ((u8 *) arg0 + 0x300));
+                CollectSweepHits((MotionSweep *) ((u8 *) arg0 + 0x300));
             }
             M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) & 0xFFFFDFFF);
         }
@@ -1633,7 +1633,7 @@ block_40:
         }
     }
 
-    fn_80095534(arg0, varR30, arg1, farg0);
+    ApplyAttractAimInput(arg0, varR30, arg1, farg0);
 
     {
         Vec delta;
@@ -2133,7 +2133,7 @@ extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches Draw
  * precedent for the same convention). */
 typedef enum AttractSubstate {
     ATTRACT_SUBSTATE_UNKNOWN_0 = 0,      /* SetupBallisticPowerTurnState - per-turn aim/throw setup, sibling shape to slot 1/StrokePlay's own lbl_8016E4BC[1] (fn_80092000) */
-    ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to fn_80095534 */
+    ATTRACT_SUBSTATE_UNKNOWN_1 = 1,      /* SetupAimTurnState - per-turn aim/throw setup, delegates power-charge logic to ApplyAttractAimInput */
     ATTRACT_SUBSTATE_UNKNOWN_2 = 2,      /* UpdateAttractModePowerPhase - real purpose not confirmed beyond its own file's writeup */
     ATTRACT_SUBSTATE_UNKNOWN_3 = 3,      /* DispatchAttractModeAimReaction - real purpose not confirmed beyond its own file's writeup */
     ATTRACT_SUBSTATE_RETRY_COURSE = 4,   /* UpdateAttractModeRetryPhase - CONFIRMED: re-invokes StartNewGameSetup, and on failure sets g_gameStateFlags|=0x1000 / g_nextGameStateIndex=GAME_STATE_FRONT_END to bail back to the loading screen (the auto-cycle-to-another-course mechanism) */
@@ -2202,7 +2202,7 @@ typedef s32 (*LevelSubStateFnSD)(void *ctx, PadSlot *pad, f32 dt);
  * `DrawChampionAimRibbon` calls, but Champion's entire "draw other players"
  * visibility loop and billboard-camera-invert-matrix block are both
  * ABSENT here - replaced by 2 different, Attract-Mode-only calls
- * (`DrawCameraTargetBillboard`/`fn_80007B88`, both real confirmed `(ctx, scene)`
+ * (`DrawCameraTargetBillboard`/`DrawLevelSlotHighlights`, both real confirmed `(ctx, scene)`
  * shape) and a conditional quad draw (binds a texture via
  * `EnableBlendingB`/`BindTextTexture` off a render-slot handle read from
  * `g_actorTable[0x256]` - the SAME 640-entry render-slot-handle array
@@ -2383,7 +2383,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
     DrawPlayerParticleItems(ctx, g_scene);
-    fn_80007B88(ctx, (s32) g_scene);
+    DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
         void *trail = *(void **) (ctx + 0x480);

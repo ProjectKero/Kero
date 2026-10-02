@@ -11,6 +11,6 @@
  * 0x120 for type 8, this dynamic-looking-but-constant value for type
  * 13).
  */
-s32 fn_800CC688(void) {
+s32 GetActorType13ExtraDataSize(void) {
     return 0x84;
 }

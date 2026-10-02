@@ -7,7 +7,7 @@
 #include "game/PsVec.h"
 #include "game/Scene.h"
 #include "game/SweepQuery.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/fn_8003F13C.h"
 #include "game/CollectSweepPathNodes.h"
 
@@ -46,7 +46,7 @@ static inline void CollectSweepContacts(MotionSweep *sweep, Actor *list, Vec *po
  * fn_8003F13C reports for each node to the contact list, marking the node.
  * The contacts are then sorted. Returns 0 (at once when there is no path).
  */
-s32 fn_8003ED64(MotionSweep *sweep) {
+s32 CollectSweepHits(MotionSweep *sweep) {
     u8 *pool;
     Actor *node;
     s32 i;

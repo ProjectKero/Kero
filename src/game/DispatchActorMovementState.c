@@ -12,7 +12,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/fn_80134D70.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/CalcProjectileRange.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -76,7 +76,7 @@ extern const f32 lbl_8029CB30;
 #include "game/ComputeNormalizedDelta.h"
 #include "game/RefreshCourseBasis.h"
 #include "game/FloatSplitUtil.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/GetReflectionAngle.h"
 #include "game/UnitAxes.h"
 #include "game/NormalizeVec3Into.h"
@@ -372,7 +372,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
 
                 switch (kind) {
                 case 12: {
-                    s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
+                    s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
                     u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = *(u8 **) (st + 0x8);

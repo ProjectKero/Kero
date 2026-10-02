@@ -15,7 +15,7 @@
  * its own ctx substruct's `+0x1F` flag, this one unconditionally WRITES
  * `+0x7A` to 7 (no NULL check on the level substruct) and sets a
  * different ctx substruct byte, `+0x1D`, likely advancing the same
- * state machine to its next step. Also a fn_8003E43C hit handler, so it
+ * state machine to its next step. Also a DispatchActorHit hit handler, so it
  * takes (target, mover, moverPos) and reads only the target;
  * OpSetLevelSlotStateByteAndFlag calls it with no mover.
  *

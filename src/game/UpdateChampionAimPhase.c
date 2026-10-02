@@ -10,7 +10,7 @@
 #include "game/ActivateSceneView.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/SetupVec3AddPairedSingle.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/fn_80011418.h"
 #include "game/RenderSlotAnim.h"
 #include "game/SetAnimChannelNodeFlag.h"
@@ -116,7 +116,7 @@ extern const f32 lbl_8029C980;
  *
  * Finishes by delegating to `ApplyChampionAimInput` (this cluster's own "hold to
  * steer" resolve-tail delegate, structural sibling of the already-
- * landed `fn_80095534`/`ApplyStrokePlayAimInput`), recomputing the marker's own
+ * landed `ApplyAttractAimInput`/`ApplyStrokePlayAimInput`), recomputing the marker's own
  * distance from its resolved-course target (`ComputeDistance3D`,
  * stored to `ctx->484`), and the same claim/dismiss target-lock toggle
  * block (with the `rec->3 == 0xA` extra reticle-kind step) run once
@@ -201,7 +201,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
             M2C_FIELD(ctx, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
-            fn_8003ED64((MotionSweep *) (ctx + 0x300));
+            CollectSweepHits((MotionSweep *) (ctx + 0x300));
         }
 
         fn_80011418(channel, M2C_FIELD(channel, void **, 0x74));
@@ -221,7 +221,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         }
         if ((flags & 0x1000) && (flags & 0x2000)) {
             if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
-                fn_8003ED64((MotionSweep *) (ctx + 0x300));
+                CollectSweepHits((MotionSweep *) (ctx + 0x300));
             }
             M2C_FIELD(ctx, s32 *, 4) = (s32) (M2C_FIELD(ctx, s32 *, 4) & 0xFFFFDFFF);
         }

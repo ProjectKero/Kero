@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8012C5C4(void *node, void *outMin, void *outMax);
+void ResolveNodeAabb(void *node, void *outMin, void *outMax);
 
 #endif

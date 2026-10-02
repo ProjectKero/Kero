@@ -12,7 +12,7 @@
  *
  * Subtype-0x1D init. Allocates the extra-data substruct also used by
  * this file's own siblings (game/ClearActorExtraDataFlag0x2At0x22.c's
- * ClearActorExtraDataFlag0x2At0x22/fn_8005B354 - same +0x20/+0x22/
+ * ClearActorExtraDataFlag0x2At0x22/RestoreActorScaleAndFlags - same +0x20/+0x22/
  * +0x24/+0x28/+0x30-0x38 fields, confirmed by that file's own reset
  * logic being this function's exact inverse): sets +0x40 to `b`, clears
  * the +0x28 linked-actor pointer, clears +0x20, resets the +0x24 timer

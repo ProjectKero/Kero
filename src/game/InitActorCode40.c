@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
-#include "game/fn_8008CA48.h"
+#include "game/AppendActorCode40Record.h"
 
 /**
  * @note Address: 0x8008CA48
@@ -21,7 +21,7 @@
  * ActorEventHandlerCluster_8002C040.c's OpForwardFourValues2). Real
  * struct/field names unconfirmed - kept as raw offsets.
  */
-void fn_8008CA48(s32 a, s32 b, s32 c, s32 d) {
+void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
 
     ((s32 *) (extraData + 0x24))[extraData[0x20]] = b;

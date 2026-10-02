@@ -36,7 +36,7 @@
 #include "game/fn_8008A7D0.h"
 #include "game/AccumulateCosineEasedRate.h"
 #include "game/StartTimedSequence.h"
-#include "game/fn_8008CA48.h"
+#include "game/AppendActorCode40Record.h"
 #include "game/InitActorCode40.h"
 #include "game/fn_8008E9C0.h"
 #include "game/fn_8008EA04.h"
@@ -658,11 +658,11 @@ void OpStartTimedSequence(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards to fn_8008CA48 (same shape as game/ForwardFourValues1.c).
+ * Forwards to AppendActorCode40Record (same shape as game/ForwardFourValues1.c).
  */
 void OpForwardFourValues2(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8008CA48(stack[-4], stack[-3], stack[-2], stack[-1]);
+    AppendActorCode40Record(stack[-4], stack[-3], stack[-2], stack[-1]);
 }
 
 /**

@@ -9,7 +9,7 @@
 #include "game/MotionSweep.h"
 #include "game/RotatePoint.h"
 #include "game/StartRandomLob.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 
 extern const f32 lbl_8029CBAC; /* pi */
@@ -30,7 +30,7 @@ extern const f32 lbl_8029CBBC; /* 10 degrees, in radians */
  * set to a random one between 70 and 80 degrees down and its speed follows
  * from a random range of 1.5 to 2.5 through CalcProjectileSpeed (divisor
  * extraData+0x18). Then, as in ResetWalkerForLaunch, the path array is created on
- * first use, SimulateProjectileLanding and fn_8003ED64 collect the contacts and +0x7E is
+ * first use, SimulateProjectileLanding and CollectSweepHits collect the contacts and +0x7E is
  * cleared. Real struct names past the offsets used here are unconfirmed -
  * kept as raw offset casts like game/ResetWalkerForLaunch.c.
  */
@@ -52,7 +52,7 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
     if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
-        fn_8003ED64(sweep);
+        CollectSweepHits(sweep);
     }
     sweep->unk7E = 0;
 }

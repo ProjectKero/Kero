@@ -65,7 +65,7 @@
  * game-specific struct), matching this project's "Maybe"-naming
  * standard for descriptive-but-unproven names.
  *
- * NOTE on a real apparent conflict: MergeAabbTreeRecursive.c/fn_8012C5C4.c (just
+ * NOTE on a real apparent conflict: MergeAabbTreeRecursive.c/ResolveNodeAabb.c (just
  * outside this cluster's own assigned scope) label the extentMin/
  * extentMax pair the OPPOSITE way (calling +0x20 "max" and +0x2c "min")
  * from the convention used below. The convention below (min=+0x20...,

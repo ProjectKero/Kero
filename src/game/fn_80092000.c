@@ -12,7 +12,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/IndexedElementArray.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/ActivateSceneView.h"
@@ -106,7 +106,7 @@ extern const f32 lbl_8029E958;
  * earlier `add r3, r31, r3`), with `childA`/`childB` actually passed in
  * r4/r5 - the real, established 3-arg `(ctx, index, arg2)` shape this
  * project's other 4 callers (game/SetupAimTurnState.c/SetupLevelStateTurn.c/
- * UpdateChampionAimPhase.c/fn_80095534.c) already use. Fixed to
+ * UpdateChampionAimPhase.c/ApplyAttractAimInput.c) already use. Fixed to
  * `PlaceAimTurnChildActors(rec, childA, childB)`/`PlaceAimTurnChildActors(rec, childA, NULL)` at
  * all 10 sites; fuzzy match moved 76.34% -> 74.61% (an honest reflection of
  * now-correct argument setup at a NonMatching file, not a regression).
@@ -160,7 +160,7 @@ s32 fn_80092000(void *ctx_, PadSlot *pad, f32 dt) {
             M2C_FIELD(ctx, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
-            fn_8003ED64((MotionSweep *) (ctx + 0x300));
+            CollectSweepHits((MotionSweep *) (ctx + 0x300));
         }
         CopySceneSlotView(scene, 1, 0);
 

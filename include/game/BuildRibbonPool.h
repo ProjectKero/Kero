@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* The parameters of fn_8003CC90 (build a ribbon pool). */
+/* The parameters of BuildRibbonPool (build a ribbon pool). */
 typedef struct RibbonPoolParams {
     s32 taskCount;   /* 0x00: the AllocTask count */
     s32 unk4;        /* 0x04 */
@@ -21,7 +21,7 @@ typedef struct RibbonPoolParams {
 } RibbonPoolParams;
 
 /* Builds the ribbon pool table[index] of `owner` from `params` (a
- * RibbonPoolParams), the mode 2 of fn_8003B620. */
-void fn_8003CC90(Actor *owner, s32 index, void *params);
+ * RibbonPoolParams), the mode 2 of StepTrailPool. */
+void BuildRibbonPool(Actor *owner, s32 index, void *params);
 
 #endif

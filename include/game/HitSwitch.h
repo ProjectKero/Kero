@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Subtype hit handler, called by game/fn_8003E43C.c's dispatcher with the
+/* Subtype hit handler, called by game/DispatchActorHit.c's dispatcher with the
  * same triple every subtype handler there takes; `moverPos` is never read. */
 BOOL HitSwitch(Actor *target, Actor *mover, void *moverPos);
 

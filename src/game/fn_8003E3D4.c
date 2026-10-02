@@ -8,7 +8,7 @@
  * @note Size: 0x68
  * @note Match: 100.00% (fuzzy)
  *
- * Called like fn_8003E43C, with the node a mover hit, the mover, and the
+ * Called like DispatchActorHit, with the node a mover hit, the mover, and the
  * mover's position; only the node is read. Walks the node's intrusive child list
  * (rooted at `ctx+8`, next-sibling at each node's own +4 - the exact
  * same owner/next-sibling/child-head shape game/PoolNodeList.c's own

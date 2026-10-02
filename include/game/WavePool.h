@@ -6,7 +6,7 @@
 #include "game/Actor.h"
 #include "game/NoisePool.h"
 
-/* The pool fn_8003C208 steps: like NoisePool, but the particles' base height
+/* The pool StepWavePool steps: like NoisePool, but the particles' base height
  * rises over `duration` seconds. Only the fields that function touches are
  * named. */
 typedef struct WavePool {
@@ -32,6 +32,6 @@ typedef struct WavePool {
 } WavePool;
 
 /* Steps the pool by `dt` seconds; returns 0. */
-s32 fn_8003C208(WavePool *pool, f32 dt);
+s32 StepWavePool(WavePool *pool, f32 dt);
 
 #endif

@@ -22,7 +22,7 @@
 #include "game/SkinShapePrimitive.h"
 #include "game/TransformPoint.h"
 #include "game/RenderSlotAnim.h"
-#include "game/fn_8012C5C4.h"
+#include "game/ResolveNodeAabb.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/DrawShapePrimitive.h"
 
@@ -154,13 +154,13 @@ static inline void QueueParticleItem(SceneView *view, Actor *node, ParticleItem 
         if (item->drawFlags & (PARTICLE_ITEM_AT_MIN_Z | PARTICLE_ITEM_AT_MAX_Z)) {
             if (item->drawFlags & PARTICLE_ITEM_AT_MIN_Z) {
                 if (kNodeBoundsEmptyMin == boundsMin->z) {
-                    fn_8012C5C4(node, boundsMin, boundsMax);
+                    ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMin->z, node, item);
             }
             if (item->drawFlags & PARTICLE_ITEM_AT_MAX_Z) {
                 if (kNodeBoundsEmptyMax == boundsMax->z) {
-                    fn_8012C5C4(node, boundsMin, boundsMax);
+                    ResolveNodeAabb(node, boundsMin, boundsMax);
                 }
                 AddDepthSortedDrawNoVertices(view->drawStream, boundsMax->z, node, item);
             }

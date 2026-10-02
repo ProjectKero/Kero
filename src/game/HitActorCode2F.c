@@ -37,7 +37,7 @@ extern const f32 lbl_8029E258;
  * marks the linked node's own extraData as "done" (+0x24 bit 1,
  * +0x25 = 1) and returns 1.
  *
- * Only confirmed caller: game/fn_8003E43C.c (subtype 0x2F dispatch).
+ * Only confirmed caller: game/DispatchActorHit.c (subtype 0x2F dispatch).
  *
  * @note Match: 100% (TRUE)
  */

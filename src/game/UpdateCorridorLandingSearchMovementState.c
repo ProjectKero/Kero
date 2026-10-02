@@ -14,7 +14,7 @@
 #include "game/fn_800128F8.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/UpdateCorridorLandingSearchMovementState.h"
 
@@ -66,7 +66,7 @@ void UpdateCorridorLandingSearchMovementState(void *arg0, void *arg1, f32 farg0)
         if (FindNodeHitBySweep((Actor *) arg0, &swept, &sp3C, &sp30, *(f32 *) (obj + 0x80)) != 0) {
             switch (*(u8 *) ((u8 *) swept + 0x16)) {
             case 12: {
-                s32 r = fn_8003E43C((Actor *) swept, self, &pos);
+                s32 r = DispatchActorHit((Actor *) swept, self, &pos);
                 u8 sub = *(u8 *) ((u8 *) swept + 0x17);
 
                 if ((sub == 2 || sub == 0x13) && r == 2) {

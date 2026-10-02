@@ -17,7 +17,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/fabsf.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/fn_800BD6A8.h"
 #include "game/StartArcChaseCamera.h"
@@ -260,7 +260,7 @@ void ApplyChampionAimInput(void *ctx_, SceneView *view, PadSlot *pad, f32 dt) {
         }
         if (SimulateProjectileLanding(&trial, &trial.landing, 1) != 0) {
             *(MotionSweep *) (ctx + 0x300) = trial;
-            fn_8003ED64((MotionSweep *) (ctx + 0x300));
+            CollectSweepHits((MotionSweep *) (ctx + 0x300));
             if (fabsf(turnDelta) > kFloatEpsilon) {
                 u8 *rec = ctx + ctx[0xE] * 0xA0 + 0x14;
                 Actor *actor = *(Actor **) (rec + 0x10);

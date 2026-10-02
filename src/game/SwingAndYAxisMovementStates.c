@@ -18,7 +18,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/CalcProjectileRange.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/fn_8003E3D4.h"
 #include "game/SpawnSpark.h"
 #include "game/fn_800B32D0.h"
@@ -28,7 +28,7 @@
 #include "game/OctreeCollision.h"
 #include "game/TestVerticalProbeVsActor.h"
 #include "game/fn_80018320.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/SharedConstants.h"
 
@@ -115,7 +115,7 @@ extern const f32 lbl_8029CB84;
  * - case 15: runs a swing-duration sub-state-machine (`obj->0x46/0x47`,
  *   same shape as UpdateSwingRotationMovementState.c's own), and once `obj->0xB8` clears the
  *   segment's own duration threshold, either finishes (spawns a
- *   hit-reaction node via CalcProjectileSpeed/SimulateProjectileLanding/fn_8003ED64,
+ *   hit-reaction node via CalcProjectileSpeed/SimulateProjectileLanding/CollectSweepHits,
  *   SwitchAnimChannel/SeekAnimChannel state transition, advances the corridor
  *   cursor) or blends toward the segment midpoint. Falls through into
  *   the shared collision-dispatch tail.
@@ -441,7 +441,7 @@ tail:
 
             switch (kind) {
             case 12: {
-                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
+                s32 r = DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
                 u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = *(u8 **) (st + 0x8);
@@ -726,7 +726,7 @@ void UpdateSwingRotationMovementState(void *arg0, void *arg1, f32 farg0) {
 
             switch (kind) {
             case 12: {
-                s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
+                s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
                 u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
                     hitNode = *(u8 **) (st + 0x8);
@@ -909,7 +909,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
                 s32 launched = 0;
 
                 if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    fn_8003ED64(marker);
+                    CollectSweepHits(marker);
                     marker->unk7E = 0;
                     launched = 1;
                 }
@@ -979,7 +979,7 @@ void UpdateYWindowMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(*(void **) (st2 + 0x8), self, self + 0x38);
+                        s32 r = DispatchActorHit(*(void **) (st2 + 0x8), self, self + 0x38);
                         u8 sub = *(u8 *) ((u8 *) *(void **) (st2 + 0x8) + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = *(u8 **) (st2 + 0x8);
@@ -1228,7 +1228,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
                                 s32 launched = 0;
 
                                 if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                                    fn_8003ED64(marker);
+                                    CollectSweepHits(marker);
                                     marker->unk7E = 0;
                                     launched = 1;
                                 }
@@ -1390,7 +1390,7 @@ void UpdateYBlendMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
+                        s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
                         u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = *(u8 **) (st + 0x8);

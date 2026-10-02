@@ -1,7 +1,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/MergeAabbTreeRecursive.h"
-#include "game/fn_8012C5C4.h"
+#include "game/ResolveNodeAabb.h"
 
 /**
  * @note Address: 0x800B21B4
@@ -29,7 +29,7 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
         default:
             if (!(node->flags & 0x20100040) && parent->extentMin.x <= parent->extentMax.x &&
                 parent->extentMin.y <= parent->extentMax.y && parent->extentMin.z <= parent->extentMax.z) {
-                fn_8012C5C4(node, &parent->extentMin, &parent->extentMax);
+                ResolveNodeAabb(node, &parent->extentMin, &parent->extentMax);
             }
             if (node->child != NULL) {
                 MergeAabbTreeRecursive(node, node->child);

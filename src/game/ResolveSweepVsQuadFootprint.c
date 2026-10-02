@@ -13,7 +13,7 @@
  * some shared "shape descriptor" pointer type, not an integer id), using
  * `scratch` as extra working space this function never reads back from.
  * Same "unclear signature" situation already documented for
- * fn_8012C5C4/TestActorAabbOverlap in game/QueryCollisionTreeRange.c. */
+ * ResolveNodeAabb/TestActorAabbOverlap in game/QueryCollisionTreeRange.c. */
 
 /**
  * @note Address: 0x800B4D38

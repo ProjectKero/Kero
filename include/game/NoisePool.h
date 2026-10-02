@@ -13,7 +13,7 @@ typedef struct NoiseParticle {
     u8 pad10[8];
 } NoiseParticle;
 
-/* The pool fn_8003E1BC steps: `count` particles from +0x110. Only the fields
+/* The pool StepNoisePool steps: `count` particles from +0x110. Only the fields
  * that function touches are named. */
 typedef struct NoisePool {
     Actor *owner;          /* 0x00: its extents grow to hold every particle */
@@ -35,6 +35,6 @@ typedef struct NoisePool {
 } NoisePool;
 
 /* Steps the pool by `dt` seconds; returns 0. */
-s32 fn_8003E1BC(NoisePool *pool, f32 dt);
+s32 StepNoisePool(NoisePool *pool, f32 dt);
 
 #endif

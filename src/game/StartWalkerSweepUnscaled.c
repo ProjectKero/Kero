@@ -4,7 +4,7 @@
 #include "game/MTRandom.h"
 #include "game/MotionSweep.h"
 #include "game/StartWalkerSweepUnscaled.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 
 /**
@@ -28,7 +28,7 @@ void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, void *power) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
     if (SimulateProjectileLanding(sweep, &sweep->landing, 1) != 0) {
-        fn_8003ED64(sweep);
+        CollectSweepHits(sweep);
     }
     sweep->unk7E = 0;
 }

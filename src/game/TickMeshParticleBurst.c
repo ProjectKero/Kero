@@ -3,7 +3,7 @@
 #include "game/Actor.h"
 #include "game/MeshBurstExtraData.h"
 #include "game/PoolNodeList.h"
-#include "game/fn_80039CD8.h"
+#include "game/TickMeshParticleBurst.h"
 
 
 /* `speed` moved toward 0 by `amount`, keeping its sign, and stopping at 0. */
@@ -47,7 +47,7 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
  * three velocities up front and keeps the zero constant in f5 across the
  * three slowdowns, where the inlined ApproachZero here reloads them.
  */
-s32 fn_80039CD8(ActorTick *tick, Actor *actor) {
+s32 TickMeshParticleBurst(ActorTick *tick, Actor *actor) {
     MeshBurstExtraData *extra = (MeshBurstExtraData *) actor->extraData;
     f32 dt = tick->dt;
     f32 dragStep;

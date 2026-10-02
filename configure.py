@@ -695,13 +695,13 @@ config.libs = [
             Object(NonMatching, "game/CardFileRecordScan.c"),  # ScanCardFileRecords: register assignment
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
-            Object(NonMatching, "game/fn_8003B620.c"),
-            Object(NonMatching, "game/fn_8003C208.c"),
-            Object(Matching, "game/fn_8003CAE0.c"),
-            Object(NonMatching, "game/fn_8003CC90.c"),
-            Object(NonMatching, "game/fn_8003E1BC.c"),
+            Object(NonMatching, "game/StepTrailPool.c"),
+            Object(NonMatching, "game/StepWavePool.c"),
+            Object(Matching, "game/StepParticlePool.c"),
+            Object(NonMatching, "game/BuildRibbonPool.c"),
+            Object(NonMatching, "game/StepNoisePool.c"),
             Object(Matching, "game/fn_8003E3D4.c"),
-            Object(Matching, "game/fn_8003E43C.c"),
+            Object(Matching, "game/DispatchActorHit.c"),
             Object(NonMatching, "game/fn_8006E3DC.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
             Object(Matching, "game/StreamBuffer.c"),
             Object(Matching, "game/ServiceLargeStreamBuffer.c"),
@@ -815,7 +815,7 @@ config.libs = [
             Object(Matching, "game/fn_80037204.c"),
             Object(Matching, "game/ActorCounterByte0x32.c"),
             Object(Matching, "game/SetMessageBlendState.c"),
-            Object(Matching, "game/fn_800401F4.c"),
+            Object(Matching, "game/NarrowSortedRange.c"),
             Object(NonMatching, "game/SegmentHitsPolygon.c"),  # SegmentHitsPolygon (0x800403BC, size 0x288): a line segment against a convex planar polygon.
             Object(NonMatching, "game/CollectSweepPathNodes.c"),  # CollectSweepPathNodes (0x80040644, size 0x3D0): the nodes a motion sweep path touches.
             Object(NonMatching, "game/NodeTouchesSweepPath.c"),  # NodeTouchesSweepPath (0x80040A14, size 0x5D8): whether a collision node touches the stretch of a swept path beside it.
@@ -1335,18 +1335,18 @@ config.libs = [
             Object(Matching, "game/fn_80037138.c"),
             Object(Matching, "game/UpdateEmitterParticles.c"),
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
-            Object(NonMatching, "game/fn_80039CD8.c"),
+            Object(NonMatching, "game/TickMeshParticleBurst.c"),
             Object(NonMatching, "game/SpawnMeshParticleBurstActor.c"),  # SpawnMeshParticleBurstActor (was fn_80039F0C): allocates a type-3 actor and fills a per-vertex particle-burst array from a mesh template with random jitter; called from game/ActorEventHandlerCluster_8002BCB4.c's ForwardSpawnParams4 (real (s32,f32,f32,f32,f32) signature confirmed from that caller before this function was decompiled). NonMatching (up from ~69.75%): fixed a real u16/s16 double-cast bug, a struct-copy shape mismatch, and 4 anonymous-vs-named pooled float constants this session - see file's own comment for details and the remaining register-pressure gap (2 extra GPRs, 1 extra FPR cascading through the whole 5872-byte body, not a logic gap). UPDATED 2026-09-10: fixed a real bug in the main per-shape-entry loop - an m2c-reconstructed upfront `if (count != 0)` zero-check that retail's disasm doesn't have (unconditional entry into the loop body on the first iteration, safe since count is already known nonzero from an earlier bail-out check); rewritten as a real do-while. 76.68% -> 76.92% fuzzy.
             Object(Matching, "game/fn_8003B5FC.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(NonMatching, "game/DrawChampionAimRibbon.c"),  # fn_8003E8FC (0x8003E8FC-0x8003ED64, size 0x468): previously an unclaimed auto-blob gap. Champion mode's shot-AIMING preview ribbon draw helper (user-confirmed: visible only while actively aiming, gone after the shot launches) - one of the 2 final "deferred, has real Gekko paired-single math" callees of game/LevelStateUpdate.c's own UpdateLevelState (see that file's own top comment). Draws a GX_TRIANGLESTRIP ribbon of count*2 vertices walking a point-history array backward, sampling a gradient color per point (still-unnamed fn_80141740), quantizing+fading it to RGBA bytes (same g_colorQuantizeScale255/GQR2 idiom as game/ActorEventHandlerCluster_8002866C.c's OpStoreQuantizedColorByFlag), and computing a per-point perpendicular-to-travel offset via cross(YAxis, delta) - the SAME real Gekko paired-single cross-product shuffle idiom as game/ComputeTriangleNormal.c (ps_merge10/ps_msub/ps_merge11/ps_merge01/ps_neg), hand-transcribed directly from disasm (m2c fails outright on this function's own dynamic stack-realignment prologue, same class as game/fn_80088198.c). See file's own top comment for the full derivation. NonMatching match (objdiff-cli) - every field/global/asm block verified correct via ground-truth disasm; remaining gap is register/stack-slot allocation around the GXPosition3f32/GXColor4u8 FIFO-write tails, not chased further given the size.
-            Object(Matching, "game/fn_8003ED64.c"),
+            Object(Matching, "game/CollectSweepHits.c"),
             Object(Matching, "game/CompareSweepContacts.c"),
             Object(Matching, "game/fn_80042580.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
             Object(NonMatching, "game/SpawnActorCode0FWithTextures.c"),
-            Object(Matching, "game/fn_80043000.c"),
+            Object(Matching, "game/SpawnScaledActorCopy.c"),
             Object(NonMatching, "game/fn_800431C0.c"),
             Object(Matching, "game/ResetActorCounterByte0x1D.c"),
             Object(NonMatching, "game/RenderSlotPose.c"),

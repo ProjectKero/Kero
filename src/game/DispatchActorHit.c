@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/ActorTick.h"
 #include "game/Scene.h"
-#include "game/fn_80039CD8.h"
+#include "game/TickMeshParticleBurst.h"
 #include "game/fn_80085D84.h"
 #include "game/TickAttachedProjectile.h"
 #include "game/fn_8004D530.h"
@@ -47,7 +47,7 @@
 #include "game/fn_8008FA00.h"
 #include "game/TickTimedSequence.h"
 #include "game/fn_80099944.h"
-#include "game/sweep_data/fn_8003E518.h"
+#include "game/sweep_data/DispatchActorTick.h"
 #include "game/fn_80062350.h"
 #include "game/CompareAndTriggerHeight.h"
 #include "game/fn_80037204.h"
@@ -76,7 +76,7 @@
  * Runs the hit handler for `target`, a node a moving actor (`mover`) ran
  * into; `moverPos` is the mover's position (its +0x38) or a probe
  * position. Every movement state calls this as
- * `fn_8003E43C(hitNode, self, self + 0x38)`.
+ * `DispatchActorHit(hitNode, self, self + 0x38)`.
  *
  * Dispatches on `target->subtype` through a 67-slot jump table (most
  * slots return 0) and tail-calls the mapped handler with the same three
@@ -88,10 +88,10 @@
  * retail, not in case-value order, to reproduce retail's layout.
  *
  * This file claims the .data range of its own jump table (0x80167EC0) and
- * fn_8003E518's (0x80167FCC-0x801680D8), kept here to avoid a dtk link-order
+ * DispatchActorTick's (0x80167FCC-0x801680D8), kept here to avoid a dtk link-order
  * cycle with game/sweep_data/sweep_data_80167448_2.c.
  */
-s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
+s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     switch (target->subtype) {
     case 2:
         return fn_80085AD4(target, mover, moverPos);
@@ -143,16 +143,16 @@ s32 fn_8003E43C(Actor *target, void *mover, void *moverPos) {
  * @note Size: 0x1A0
  * @note Match: 100% (fuzzy)
  *
- * The per-frame counterpart of fn_8003E43C: runs the tick handler of `actor`
+ * The per-frame counterpart of DispatchActorHit: runs the tick handler of `actor`
  * by its subtype through a 67-slot jump table (most slots do nothing), passing
  * `tick` and `actor` on to it. Always returns 0. Case bodies are declared in
  * the order of their code addresses in retail; subtypes 0x1F, 0x25 and 0x42
  * share TickActorCode1F.
  */
-s32 fn_8003E518(ActorTick *tick, Actor *actor) {
+s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
     switch (actor->subtype) {
     case 0x1:
-        fn_80039CD8(tick, actor);
+        TickMeshParticleBurst(tick, actor);
         break;
     case 0x2:
         fn_80085D84(tick, actor);

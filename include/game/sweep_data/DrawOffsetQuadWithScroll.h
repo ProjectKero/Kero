@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-void fn_8006BD1C(void *a, f32 *b);
+void DrawOffsetQuadWithScroll(void *a, f32 *b);
 
 #endif

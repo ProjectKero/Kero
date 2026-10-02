@@ -15,7 +15,7 @@
 #include "game/RotatePoint.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/SimulateProjectileLanding.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/OctreeCollision.h"
 #include "game/SpawnSfxEmitterActor.h"
@@ -28,7 +28,7 @@
 #include "game/AdvanceTrackCursor.h"
 #include "game/GroundHeightAbove.h"
 #include "game/fn_80018320.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/SharedConstants.h"
 
 #include "game/UpdateCorridorGroundNormalMovementState.h"
@@ -115,7 +115,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_8004F7E4.h"
 #include "game/fn_8004F8B4.h"
 #include "game/FindNodeHitBySweep.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/fn_800128F8.h"
 /* real out-param shape confirmed at 3 call sites (a 3-word position plus a trailing s32) */
 #include "game/fn_8004F678.h"
@@ -140,7 +140,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
 #include "game/TestVerticalProbeVsActor.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/TestPointVsActor.h"
 
 
@@ -183,7 +183,7 @@ extern s16 lbl_80169534[]; /* 2-column-per-row lookup table, indexed [state*0xA 
  * node's own cached kind, and - unless fully airborne (`+0x1C` set) -
  * either commits the new position directly or (when close enough to the
  * current position) blends a rotated "lean" direction and possibly spawns
- * a fade-out trail marker (same SimulateProjectileLanding/fn_8003ED64 shape as
+ * a fade-out trail marker (same SimulateProjectileLanding/CollectSweepHits shape as
  * game/DrawChampionAimRibbon.c's own trail-ribbon spawn) before dispatching a state
  * transition event. Otherwise (no usable found node initially), builds
  * an AABB from the candidate probe box via CollectLeavesInBox/FindNearestFaceInLeaves to
@@ -430,7 +430,7 @@ collision_tail:
 
                 switch (kind) {
                 case 12: {
-                    s32 r = fn_8003E43C(hit, self, self + 0x38);
+                    s32 r = DispatchActorHit(hit, self, self + 0x38);
                     u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                     if (!((sub == 2 || sub == 0x13) && r == 2)) {
                         hitNode = hit;
@@ -605,7 +605,7 @@ void UpdateCorridorGroundNormalMovementState(void *arg0, void *arg1, f32 farg0) 
 
                         switch (kind) {
                         case 12: {
-                            s32 r = fn_8003E43C(hit, self, &spos);
+                            s32 r = DispatchActorHit(hit, self, &spos);
                             u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                             if (!((sub == 2 || sub == 0x13) && r == 2)) {
                                 hitNode = hit;
@@ -1042,7 +1042,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(hit, self, self + 0x38);
+                        s32 r = DispatchActorHit(hit, self, self + 0x38);
                         u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
@@ -1281,7 +1281,7 @@ void UpdateCorridorFallbackSearchMovementState(void *arg0, void *arg1, f32 farg0
  * - 0: waits for `+0x10` (an accumulated timer) to reach `+0x14`, then
  *   ends the reaction (SwitchAnimChannel(0x17)), clears the corridor-follow
  *   flag bits, and spawns a fade-out trail marker from the corridor's
- *   own `+0x110` marker record (same SimulateProjectileLanding/fn_8003ED64 shape as
+ *   own `+0x110` marker record (same SimulateProjectileLanding/CollectSweepHits shape as
  *   game/DrawChampionAimRibbon.c's own trail-ribbon spawn).
  * - 5 or 23: once `+0xB8` clears a threshold, advances the corridor
  *   cursor (same `+0x110` track descriptor as this cluster's other
@@ -1359,7 +1359,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (SimulateProjectileLanding(marker, &marker->landing, 0) == 0) {
                     SwitchAnimChannel(arg0, 4);
                 } else {
-                    fn_8003ED64(marker);
+                    CollectSweepHits(marker);
                 }
             }
             marker->unk7E = 0;
@@ -1394,7 +1394,7 @@ void UpdateHitReactionMovementState(void *arg0, void *arg1, f32 farg0) {
 
                     switch (kind) {
                     case 12: {
-                        s32 r = fn_8003E43C(hit, self, &nodePos);
+                        s32 r = DispatchActorHit(hit, self, &nodePos);
                         u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;

@@ -93,7 +93,7 @@ void TranslateCollisionTree(Actor *node, Vec *offset, BOOL withSiblings) {
  * 11 slots for type values 3-13; anything outside that range returns
  * NULL immediately) that decides a per-type "extra data" size to attach
  * via AllocExtraBuffer: 0 for most types, a fixed 0x120 for type 8, a
- * dynamic value from fn_800CC688() (always 0x84 in this build) for type
+ * dynamic value from GetActorType13ExtraDataSize() (always 0x84 in this build) for type
  * 13, or an outright NULL return for types 7/9/11/12 (valid range, but
  * explicitly rejected). After allocating the base actor and setting its
  * type (+0x16) and `param2` (+0x14), always ORs flag bit 0x40 into
@@ -124,7 +124,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
         extraSize = 0x120;
         break;
     case 13:
-        extraSize = fn_800CC688();
+        extraSize = GetActorType13ExtraDataSize();
         break;
     case 7:
     case 9:

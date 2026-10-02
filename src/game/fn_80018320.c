@@ -11,7 +11,7 @@
 #include "game/BuildRotationMatrices.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/SimulateProjectileLanding.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/fn_8004F6A4.h"
 #include "game/GetStickWorldDirection.h"
@@ -76,7 +76,7 @@
  * shaped call, same case-1/2/3/default bound select as
  * game/UpdateYWindowMovementState.c's own sibling block) and spawning
  * a splash/impact hit-reaction node into `obj->0x110` (CalcProjectileSpeed
- * duration, SimulateProjectileLanding probe, fn_8003ED64 spawn, FireActorMovementEvent event
+ * duration, SimulateProjectileLanding probe, CollectSweepHits spawn, FireActorMovementEvent event
  * 0xB, InitRumbleChannelPattern) - same shared shape as
  * game/UpdateGroundProbeMovementState.c's own sibling block. Returns 2.
  *
@@ -251,7 +251,7 @@ s32 fn_80018320(void *actor, void *obj, f32 farg0) {
                 marker->sideAccel = lbl_8029CAD4;
 
                 if (SimulateProjectileLanding(marker, &marker->landing, 0) != 0) {
-                    fn_8003ED64(marker);
+                    CollectSweepHits(marker);
                     marker->unk7E = 0;
 
                     FireActorMovementEvent((Actor *) self, 0xb);

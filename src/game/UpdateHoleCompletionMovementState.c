@@ -12,7 +12,7 @@
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/NormalizeVec3Into.h"
 #include "game/ComputeNormalizedXZDelta.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
 #include "game/ResolvedCourseHandle.h"
@@ -67,7 +67,7 @@ extern const f32 lbl_8029CB70;
 #include "game/fn_8003E3D4.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/fn_800128F8.h"
 #include "game/UnitAxes.h"
 
@@ -99,7 +99,7 @@ extern const f32 lbl_8029CB70;
  * Then branches on `arg1->0xB8` (a frame/phase counter): below 0x425,
  * blends toward the cached target unless bit 0x10 is set, then runs
  * the shared tail; at/above it, if bit 2 isn't set, either (bit 8 clear)
- * spawns a splash/impact hit-reaction node (SimulateProjectileLanding/fn_8003ED64)
+ * spawns a splash/impact hit-reaction node (SimulateProjectileLanding/CollectSweepHits)
  * gated on the delta's dot sign, or (bit 8 set) re-scans the corridor
  * for the next node and runs a SECOND collision-dispatch tail variant,
  * or (bits 0x10/no-hit-node) calls fn_80012E04 and forwards to
@@ -300,7 +300,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
-                        fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
+                        DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
                     } else if (hkind == 4) {
                         fn_8003E3D4(*(void **) (st + 0x8), self, st + 0x10);
                     }
@@ -336,7 +336,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                     u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                     if (hkind == 12) {
-                        s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
+                        s32 r = DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
                         u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = *(u8 **) (st + 8);
@@ -430,7 +430,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                 s32 skip = 0;
                 if (hkind == 12) {
-                    s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
+                    s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
                     u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
                     if ((sub == 2 || sub == 0x13) && r == 2) {
                         skip = 1;
@@ -481,7 +481,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                 *(Vec *) (obj + 0xec) = *(Vec *) (self + 0x38);
 
                 if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
-                    fn_8003ED64(marker);
+                    CollectSweepHits(marker);
                     marker->unk7E = 0;
                 } else {
                     fn_800128F8(arg0, arg1);
@@ -551,7 +551,7 @@ void UpdateHoleCompletionMovementState(void *arg0, void *arg1, f32 farg0) {
                     if (FindNodeHitBySweep((Actor *) arg0, (Actor **) (st + 0x8), (Vec *) (st + 0x1c), (Vec *) (st + 0x10), *(f32 *) (obj + 0x80)) != 0) {
                         u8 hkind = *(u8 *) (*(u8 **) (st + 8) + 0x16);
                         if (hkind == 12) {
-                            s32 r = fn_8003E43C(*(void **) (st + 0x8), self, st + 0x10);
+                            s32 r = DispatchActorHit(*(void **) (st + 0x8), self, st + 0x10);
                             u8 sub = *(u8 *) (*(u8 **) (st + 8) + 0x17);
                             if (!((sub == 2 || sub == 0x13) && r == 2)) {
                                 hitNode = *(u8 **) (st + 8);

@@ -9,7 +9,7 @@
  * Returns 0 if g_levelData's own +0x294 sub-struct pointer is NULL, or if
  * that sub-struct's own +0x74 sub-struct has a state byte (+0x7A) other than
  * 6; otherwise sets ctx's own +0x74 sub-struct's byte at +0x1F to 1 and
- * returns it (always 1). Takes fn_8003E43C's handler shape (target, mover,
+ * returns it (always 1). Takes DispatchActorHit's handler shape (target, mover,
  * moverPos) and reads only the target.
  */
 s32 CheckAndMarkSlotFlag(void *ctx, void *mover, void *moverPos) {

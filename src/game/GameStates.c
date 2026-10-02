@@ -96,7 +96,7 @@
 #include "game/sweep_data/fn_80022934.h"
 #include "game/sweep_data/UpdateRenderSlotNode.h"
 #include "game/sweep_data/UpdateMotionNode.h"
-#include "game/sweep_data/fn_8003E518.h"
+#include "game/sweep_data/DispatchActorTick.h"
 #include "game/sweep_data/fn_80052798.h"
 #include "game/sweep_data/TickPositionedSoundEmitter.h"
 #include "game/TickCollisionTreeSiblings.h"

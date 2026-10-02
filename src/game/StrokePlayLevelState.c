@@ -30,7 +30,7 @@
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/DrawPlayerParticleItems.h"
-#include "game/fn_80007B88.h"
+#include "game/DrawLevelSlotHighlights.h"
 #include "game/IndexedElementArray.h"
 #include "game/LerpScreenFadeOverlay.h"
 #include "game/DrawChampionTrailMarkerDecal.h"
@@ -186,7 +186,7 @@ typedef s32 (*LevelSubStateFn)(void *ctx, PadSlot *pad, f32 dt);
  * structurally identical to Champion's/Attract Mode's own equivalent block.
  *
  * The draw path is Champion's OWN full draw path, not Attract Mode's
- * reduced one: `DrawChampionSceneFrame`/`DrawPlayerParticleItems`/`fn_80007B88`, the same trail-
+ * reduced one: `DrawChampionSceneFrame`/`DrawPlayerParticleItems`/`DrawLevelSlotHighlights`, the same trail-
  * quantization block (hand-transcribed `ps_mul` asm island, see
  * `kero_ps_math_asm_blocks` memory), `SetRenderOption`
  * (`Z_COMPARE_ENABLE`/`Z_UPDATE_ENABLE` toggled off then back on around the
@@ -351,7 +351,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
     ResetRenderState();
     DrawChampionSceneFrame(g_scene);
     DrawPlayerParticleItems(ctx, g_scene);
-    fn_80007B88(ctx, (s32) g_scene);
+    DrawLevelSlotHighlights(ctx, (s32) g_scene);
 
     if (*(u32 *) (ctx + 4) & 0x40000000) {
         void *trail = *(void **) (ctx + 0x480);

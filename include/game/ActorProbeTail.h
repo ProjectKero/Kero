@@ -8,7 +8,7 @@
 #include "game/PsVec.h"
 #include "game/FireActorMovementEvent.h"
 #include "game/fn_8003E3D4.h"
-#include "game/fn_8003E43C.h"
+#include "game/DispatchActorHit.h"
 #include "game/fn_800B32D0.h"
 #include "game/FindNodeHitBySweep.h"
 
@@ -37,7 +37,7 @@ static inline void ActorProbeTail(Actor *actor, u8 *obj) {
 
         switch (kind) {
         case 12: {
-            s32 r = fn_8003E43C(*(void **) (st + 0x8), self, self + 0x38);
+            s32 r = DispatchActorHit(*(void **) (st + 0x8), self, self + 0x38);
             u8 sub = *(u8 *) ((u8 *) *(void **) (st + 0x8) + 0x17);
             if ((sub == 2 || sub == 0x13) && r == 2) {
                 hitNode = NULL;

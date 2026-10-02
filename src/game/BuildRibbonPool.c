@@ -3,7 +3,7 @@
 #include "game/AllocTask.h"
 #include "game/PsVec.h"
 #include "game/RibbonPool.h"
-#include "game/fn_8003CC90.h"
+#include "game/BuildRibbonPool.h"
 #include "game/fn_8003D300.h"
 
 extern const f32 lbl_8029D270;
@@ -23,7 +23,7 @@ extern const f32 lbl_8029D270;
  * scale pair once for all six unpacks where each UnpackColor4f loads it
  * itself.
  */
-void fn_8003CC90(Actor *owner, s32 index, void *params) {
+void BuildRibbonPool(Actor *owner, s32 index, void *params) {
     RibbonPoolParams *p = (RibbonPoolParams *) params;
     RibbonPool *pool;
     RibbonParticle *particle;

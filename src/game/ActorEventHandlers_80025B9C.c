@@ -45,7 +45,7 @@
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/GetReflectionAngle.h"
 #include "game/AimLevelPlayerAlongDirection.h"
-#include "game/fn_8003ED64.h"
+#include "game/CollectSweepHits.h"
 #include "game/SimulateProjectileLanding.h"
 #include "game/IndexedElementArray.h"
 #include "game/MTRandomFloat.h"
@@ -110,7 +110,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/ApplySpawnTemplateToTask.h"
 #include "game/AllocTask.h"
 #include "game/GetLevelDataValue.h"
-#include "game/fn_8003B620.h"
+#include "game/StepTrailPool.h"
 #include "game/fn_80055B60.h"
 #include "game/OpClearChannelBitField0x18.h"
 #include "game/OpClearChannelFlagAndResetFloat0x48.h"
@@ -805,7 +805,7 @@ void OpDispatchLevelDataField(ActorEventRecord *record, void *stack) {
             *(void **) (level + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (level + 0x300), (Vec *) (level + 0x354), 1) != 0) {
-            fn_8003ED64((MotionSweep *) (level + 0x300));
+            CollectSweepHits((MotionSweep *) (level + 0x300));
         }
         return;
     case 22:
@@ -2408,7 +2408,7 @@ void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Real logic: forwards `stack[-4]`/`stack[-3]`/`stack[-2]` plus
- * (u8 *) ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to fn_8003B620 (not
+ * (u8 *) ResolveRelOffsetEntry(record->ownerPtr, stack[-1]) + 4 to StepTrailPool (not
  * independently landed).
  */
 void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stack) {
@@ -2417,7 +2417,7 @@ void OpForwardThreeValuesAndResolvedOffset1(ActorEventRecord *record, void *stac
     void *b = (void *) listI[-3];
     u8 *resolved = ResolveRelOffsetEntry(record->ownerPtr, listI[-1]);
 
-    fn_8003B620((Actor *) a, (s32) b, listI[-2], resolved + 4);
+    StepTrailPool((Actor *) a, (s32) b, listI[-2], resolved + 4);
 }
 
 /**

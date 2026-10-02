@@ -19,7 +19,7 @@ typedef struct TrailParticle {
     f32 colorStep[4]; /* 0x40 */
 } TrailParticle;
 
-/* The pool fn_8003CAE0 steps (built by fn_8003B620): `count` particles from
+/* The pool StepParticlePool steps (built by StepTrailPool): `count` particles from
  * +0x110. Only the fields those functions touch are named. */
 typedef struct TrailPool {
     Actor *bounds; /* 0x00: its extents grow to hold every live particle */
@@ -54,6 +54,6 @@ typedef struct TrailPool {
 
 /* Steps every live particle by `dt` seconds, growing the pool's bounds to
  * hold them; returns how many were live. */
-s32 fn_8003CAE0(TrailPool *pool, f32 dt);
+s32 StepParticlePool(TrailPool *pool, f32 dt);
 
 #endif

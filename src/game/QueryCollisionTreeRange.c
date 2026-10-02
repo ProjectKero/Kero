@@ -2,7 +2,7 @@
 #include "game/Actor.h"
 #include "game/QueryCollisionTreeRange.h"
 #include "game/SharedConstants.h"
-#include "game/fn_8012C5C4.h"
+#include "game/ResolveNodeAabb.h"
 
 /* Deferred codegen emits functions in reverse source order, so the helpers
  * are defined first to land after Query, as in retail. Query inlines both
@@ -14,7 +14,7 @@
  * @note Size: 0xC8
  * @note Match: 100.00% (fuzzy)
  *
- * Whether `node`'s bounds, as resolved by fn_8012C5C4, overlap the box
+ * Whether `node`'s bounds, as resolved by ResolveNodeAabb, overlap the box
  * [boxMin, boxMax].
  */
 BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
@@ -25,7 +25,7 @@ BOOL TestActorAabbOverlap(Actor *node, f32 *boxMin, f32 *boxMax) {
 
     min.z = min.y = min.x = minSeed;
     max.z = max.y = max.x = maxSeed;
-    fn_8012C5C4(node, &min, &max);
+    ResolveNodeAabb(node, &min, &max);
     return !(boxMax[0] < min.x || boxMin[0] > max.x || boxMax[1] < min.y || boxMin[1] > max.y ||
              boxMax[2] < min.z || boxMin[2] > max.z);
 }

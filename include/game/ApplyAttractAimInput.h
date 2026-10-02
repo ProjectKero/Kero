@@ -5,6 +5,6 @@
 #include "game/GameSystem.h"
 #include "game/Scene.h"
 
-void fn_80095534(void *ctx, SceneView *view, PadSlot *pad, f32 dt);
+void ApplyAttractAimInput(void *ctx, SceneView *view, PadSlot *pad, f32 dt);
 
 #endif

@@ -16,7 +16,7 @@ void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
     *(u16 *) ((u8 *) extraData + 0x22) &= 0xFFFFFFFD;
 }
 
-#include "game/fn_8005B354.h"
+#include "game/RestoreActorScaleAndFlags.h"
 
 
 /**
@@ -36,8 +36,7 @@ void ClearActorExtraDataFlag0x2At0x22(Actor *actor) {
  * ClearActorExtraDataFlag0x2At0x22; sole real caller at
  * 0x80067d24, itself still fully unclaimed.
  */
-void fn_8005B354(void *a) {
-    Actor *actor = (Actor *) a;
+void RestoreActorScaleAndFlags(Actor *actor) {
     u8 *extraData = (u8 *) actor->extraData;
     Actor *other;
     f32 timerZero = kHitReactionTimerZero;

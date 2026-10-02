@@ -19,7 +19,7 @@ extern u8 lbl_802641C0[0x18];  /* shared record, see game/fn_800869F8.c's own
  * @note Size: 0x6C
  * @note Match: 100.00% (fuzzy)
  *
- * One of game/fn_8003E43C.c's own subtype hit handlers (subtype 0x35;
+ * One of game/DispatchActorHit.c's own subtype hit handlers (subtype 0x35;
  * real `(target, mover, moverPos)` signature already established by that
  * dispatcher - `moverPos` is a genuine dead argument here, never read).
  *

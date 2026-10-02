@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/fn_800401F4.h"
+#include "game/NarrowSortedRange.h"
 
 /**
  * @note Address: 0x800401F4
@@ -14,7 +14,7 @@
  * done downwards. Returns whether the range is still non-empty; with the
  * first key between `a` and `b` nothing changes and it returns 1.
  */
-BOOL fn_800401F4(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
+BOOL NarrowSortedRange(KeyedElement *elements, s32 *lo, s32 *hi, f32 a, f32 b) {
     s32 first = *lo;
     s32 last = *hi;
     f32 key = elements[first].key;

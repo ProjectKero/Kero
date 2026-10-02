@@ -20,7 +20,7 @@
 #include "game/sweep_data/fn_8005FCD8.h"
 #include "game/sweep_data/TickGadget.h"
 #include "game/sweep_data/fn_80067A94.h"
-#include "game/sweep_data/fn_8006BD1C.h"
+#include "game/sweep_data/DrawOffsetQuadWithScroll.h"
 #include "game/sweep_data/fn_8006BD98.h"
 #include "game/sweep_data/fn_8006C144.h"
 #include "game/sweep_data/fn_8006C4F0.h"

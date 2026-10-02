@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* The task callback of a TrailPool (see fn_8003B620). */
+/* The task callback of a TrailPool (see StepTrailPool). */
 s32 fn_8003C7E0(void *pool, f32 dt);
 
 #endif

@@ -22,7 +22,7 @@
  *
  * NonMatching: register numbering and the order of a few float loads.
  */
-s32 fn_8003E1BC(NoisePool *pool, f32 dt) {
+s32 StepNoisePool(NoisePool *pool, f32 dt) {
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;

@@ -11,7 +11,7 @@ typedef struct RibbonParticle {
     u8 pad04[0x7C];
 } RibbonParticle;
 
-/* The pool fn_8003CC90 builds (a task; fn_8003D300 is its callback): `count`
+/* The pool BuildRibbonPool builds (a task; fn_8003D300 is its callback): `count`
  * particles from +0x110. Only the fields that function writes are named. */
 typedef struct RibbonPool {
     Actor *bounds; /* 0x00: the actor that owns it */

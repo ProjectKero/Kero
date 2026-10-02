@@ -143,7 +143,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
     SetRenderOption(RENDER_OPTION_COLOR_ALPHA_UPDATE, 0xF);
 }
 
-#include "game/fn_80007B88.h"
+#include "game/DrawLevelSlotHighlights.h"
 #include "game/fn_80088198.h"
 
 /**
@@ -161,7 +161,7 @@ void DrawDebugHighlightRect(ViewportRect *rect, void *actorObj, f32 a, f32 b, f3
  * game/StrokePlayLevelState.c) - real signature per the pre-existing
  * header's own confirmed disasm at those call sites.
  */
-void fn_80007B88(void *ctx, s32 scene) {
+void DrawLevelSlotHighlights(void *ctx, s32 scene) {
     s32 i;
     u8 *base = (u8 *) ctx;
 

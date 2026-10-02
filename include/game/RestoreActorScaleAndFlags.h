@@ -2,7 +2,8 @@
 #define GAME_FN_8005B354
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void fn_8005B354(void *a);
+void RestoreActorScaleAndFlags(Actor *actor);
 
 #endif

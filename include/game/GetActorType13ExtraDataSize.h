@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_800CC688(void);
+s32 GetActorType13ExtraDataSize(void);
 
 #endif

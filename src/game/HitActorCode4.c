@@ -18,7 +18,7 @@
  * @note Size: 0x30C
  * @note Match: 96.59% (fuzzy)
  *
- * One of game/fn_8003E43C.c's own subtype hit handlers (subtype 4;
+ * One of game/DispatchActorHit.c's own subtype hit handlers (subtype 4;
  * real `(target, mover, moverPos)` signature already established by
  * that dispatcher - `moverPos` is a genuine dead argument here, never
  * read).

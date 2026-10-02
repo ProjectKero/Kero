@@ -3,10 +3,10 @@
 #include "game/AllocTask.h"
 #include "game/PsVec.h"
 #include "game/TrailPool.h"
-#include "game/fn_8003B620.h"
+#include "game/StepTrailPool.h"
 #include "game/fn_8003B7EC.h"
 #include "game/fn_8003C7E0.h"
-#include "game/fn_8003CC90.h"
+#include "game/BuildRibbonPool.h"
 #include "game/fn_8003D7C4.h"
 
 extern const f32 lbl_8029D214;
@@ -17,7 +17,7 @@ extern const f32 lbl_8029D214;
  * @note Match: 94.03% (fuzzy)
  *
  * Operates on the trail pool `owner`'s table holds at `index` (owner+0x68):
- * mode 0 runs fn_8003D7C4, 2 fn_8003CC90 and 4 fn_8003B7EC on it with
+ * mode 0 runs fn_8003D7C4, 2 BuildRibbonPool and 4 fn_8003B7EC on it with
  * `params`; mode 3 builds it. Building allocates a task for the pool
  * (fn_8003C7E0 is its callback), links it to `owner`, copies `params` in
  * (with three packed colors unpacked to floats and the per-step value at
@@ -28,7 +28,7 @@ extern const f32 lbl_8029D214;
  * the color scale pair once for all three unpacks where each UnpackColor4f
  * loads it itself.
  */
-void fn_8003B620(Actor *owner, s32 index, s32 mode, void *params) {
+void StepTrailPool(Actor *owner, s32 index, s32 mode, void *params) {
     TrailPoolParams *p = (TrailPoolParams *) params;
     TrailPool *pool;
     TrailParticle *particle;
@@ -45,7 +45,7 @@ void fn_8003B620(Actor *owner, s32 index, s32 mode, void *params) {
         fn_8003B7EC(owner, index, params);
         break;
     case 2:
-        fn_8003CC90(owner, index, params);
+        BuildRibbonPool(owner, index, params);
         break;
     case 3:
         pool = AllocTask(p->taskCount, NULL, fn_8003C7E0, 0, 0x50);

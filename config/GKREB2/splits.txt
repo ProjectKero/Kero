@@ -618,7 +618,7 @@ game/UpdateEmitterParticles.c:
 game/sweep/sweep_80039CD0.c:
 	.text       start:0x80039CD0 end:0x80039CD8
 
-game/fn_80039CD8.c:
+game/TickMeshParticleBurst.c:
 	.text       start:0x80039CD8 end:0x80039F0C
 
 game/SpawnMeshParticleBurstActor.c:
@@ -627,25 +627,25 @@ game/SpawnMeshParticleBurstActor.c:
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
-game/fn_8003B620.c:
+game/StepTrailPool.c:
 	.text       start:0x8003B620 end:0x8003B7EC
 
-game/fn_8003C208.c:
+game/StepWavePool.c:
 	.text       start:0x8003C208 end:0x8003C4A0
 
-game/fn_8003CAE0.c:
+game/StepParticlePool.c:
 	.text       start:0x8003CAE0 end:0x8003CC90
 
-game/fn_8003CC90.c:
+game/BuildRibbonPool.c:
 	.text       start:0x8003CC90 end:0x8003CEA4
 
-game/fn_8003E1BC.c:
+game/StepNoisePool.c:
 	.text       start:0x8003E1BC end:0x8003E3D4
 
 game/fn_8003E3D4.c:
 	.text       start:0x8003E3D4 end:0x8003E43C
 
-game/fn_8003E43C.c:
+game/DispatchActorHit.c:
 	.text       start:0x8003E43C end:0x8003E6B8
 	.data       start:0x80167EC0 end:0x801680D8
 
@@ -659,13 +659,13 @@ game/sweep_data/sweep_data_80167448_3.c:
 game/DrawChampionAimRibbon.c:
 	.text       start:0x8003E8FC end:0x8003ED64
 
-game/fn_8003ED64.c:
+game/CollectSweepHits.c:
 	.text       start:0x8003ED64 end:0x8003F12C
 
 game/CompareSweepContacts.c:
 	.text       start:0x8003F12C end:0x8003F13C
 
-game/fn_800401F4.c:
+game/NarrowSortedRange.c:
 	.text       start:0x800401F4 end:0x800403BC
 
 game/SegmentHitsPolygon.c:
@@ -711,7 +711,7 @@ game/AllocActorWithBytes.c:
 game/SpawnActorCode0FWithTextures.c:
 	.text       start:0x80042F1C end:0x80043000
 
-game/fn_80043000.c:
+game/SpawnScaledActorCopy.c:
 	.text       start:0x80043000 end:0x800431C0
 
 game/fn_800431C0.c:

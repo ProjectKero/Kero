@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-/* Subtype 0x11 hit handler, dispatched by game/fn_8003E43C.c's
+/* Subtype 0x11 hit handler, dispatched by game/DispatchActorHit.c's
  * `HitActorCode11(target, mover, moverPos)`, same triple every other subtype
  * handler in that dispatcher takes. */
 s32 HitActorCode11(Actor *target, Actor *mover, void *moverPos);

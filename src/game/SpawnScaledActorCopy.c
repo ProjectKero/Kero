@@ -7,7 +7,7 @@
 #include "game/PsVec.h"
 #include "game/fn_800431C0.h"
 #include "game/fn_8005A3CC.h"
-#include "game/fn_80043000.h"
+#include "game/SpawnScaledActorCopy.h"
 
 extern const f32 lbl_8029D35C;
 
@@ -22,7 +22,7 @@ extern const f32 lbl_8029D35C;
  * callback) and fills that effect's eight texture ids from the render slots
  * `slotIds` lists. Returns the actor.
  */
-Actor *fn_80043000(Actor *source, Actor *b, s32 *slotIds) {
+Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     Actor *copy = AllocActor(3, (u32) source, -1);
     Actor *effect;
     s16 *ids;

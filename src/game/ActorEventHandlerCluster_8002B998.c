@@ -8,7 +8,7 @@
 #include "game/fn_80041B44.h"
 #include "game/fn_80042580.h"
 #include "game/SpawnActorCode0FWithTextures.h"
-#include "game/fn_80043000.h"
+#include "game/SpawnScaledActorCopy.h"
 #include "game/fn_800438AC.h"
 #include "game/SpawnActorCopy.h"
 #include "game/ResolveRelOffsetEntry.h"
@@ -92,12 +92,12 @@ void OpSpawnActorCode0FWithTextures(ActorEventRecord *dest, void *stackRaw) {
  * Event-forwarder: same shape as game/ActorEventHandlerCluster_8002B998.c
  * (resolves an argSlot-encoded relative offset against dest->ownerPtr
  * via ResolveRelOffsetEntry, adds 4, forwards it plus 2 more argSlots
- * into a callee), calling fn_80043000 here. Reached only through
+ * into a callee), calling SpawnScaledActorCopy here. Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardResolvedOffsetCall4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    dest->result = (s32) fn_80043000((Actor *) stack[-3], (Actor *) stack[-2], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4));
+    dest->result = (s32) SpawnScaledActorCopy((Actor *) stack[-3], (Actor *) stack[-2], (s32 *) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4));
 }
 
 /**

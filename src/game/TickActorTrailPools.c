@@ -15,7 +15,7 @@
  * @note Match: 100% (fuzzy)
  *
  * Steps the four trail pools an actor keeps (the table at actor+0x68, see
- * fn_8003B620) by the scene's frame time. The actor's extents (vecA/vecB)
+ * StepTrailPool) by the scene's frame time. The actor's extents (vecA/vecB)
  * start out empty; a pool that has flag 0x20 in its +0x18 is stepped with the
  * extents emptied again, so it can grow them from its particles, and its result
  * is moved by the actor's position and merged with what was there before.

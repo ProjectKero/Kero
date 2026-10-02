@@ -20,7 +20,8 @@
 #include "game/sweep_data/fn_8005FCD8.h"
 #include "game/sweep_data/TickGadget.h"
 #include "game/sweep_data/fn_80067A94.h"
-#include "game/sweep_data/fn_8006BD1C.h"
+#include "game/sweep_data/DrawOffsetQuadWithScroll.h"
+#include "game/DrawAlphaBlendedOffsetQuad.h"
 #include "game/sweep_data/fn_8006BD98.h"
 #include "game/sweep_data/fn_8006C144.h"
 #include "game/sweep_data/fn_8006C4F0.h"
@@ -99,7 +100,6 @@ extern char kSebastianItemNameJp[];
 extern char kSebastianItemDescJp[];
 extern char kSluggerItemNameJp[];
 extern char kSluggerItemDescJp[];
-extern void DrawAlphaBlendedOffsetQuad(void);
 extern void fn_80070E3C(void);
 extern void fn_8006FFB4(void);
 #include "game/sweep_data/sweep_data_8016A5F8.h"
@@ -604,7 +604,7 @@ struct {
     (void*)((u8*)DrawWideFrame),
     (void*)((u8*)fn_8006C4F0),
     (void*)((u8*)DrawSplitFrame),
-    (void*)((u8*)fn_8006BD1C),
+    (void*)((u8*)DrawOffsetQuadWithScroll),
     {0x00,0x00,0x00,0x00},
     (void*)((u8*)fn_8006BD98),
     (void*)((u8*)fn_8006C144),

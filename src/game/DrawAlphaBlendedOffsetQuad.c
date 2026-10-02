@@ -2,7 +2,8 @@
 #include "game/SharedConstants.h"
 #include "game/DrawOffsetQuad.h"
 #include "game/SetTevPresetA.h"
-#include "game/sweep_data/fn_8006BD1C.h"
+#include "game/sweep_data/DrawOffsetQuadWithScroll.h"
+#include "game/DrawAlphaBlendedOffsetQuad.h"
 
 extern TexturedRect lbl_8016C148;
 
@@ -16,11 +17,11 @@ extern TexturedRect lbl_8016C148;
  * `arg1`'s position (+0/+0x10) plus `arg0`'s +0x888/+0x898 offsets.
  * Real struct/field names unconfirmed; no caller found yet.
  */
-void DrawAlphaBlendedOffsetQuad(void *arg0, void *arg1) {
+void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1) {
     s32 dx, dy;
 
-    dx = (s32) (*(f32 *) arg1 + *(f32 *) ((u8 *) arg0 + 0x888));
-    dy = (s32) (*(f32 *) ((u8 *) arg1 + 0x10) + *(f32 *) ((u8 *) arg0 + 0x898));
+    dx = (s32) (arg1[0] + *(f32 *) ((u8 *) arg0 + 0x888));
+    dy = (s32) (arg1[4] + *(f32 *) ((u8 *) arg0 + 0x898));
     if ((s32) (lbl_8029DEE8 * *(f32 *) ((u8 *) arg0 + 0x93C)) != 0) {
         SetTevPresetA(1);
         DrawColoredQuadOffset(&lbl_8016C148, 1,
@@ -46,7 +47,7 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, void *arg1) {
  * (game/sweep_data/sweep_data_8016A5F8.c's own table), so no other
  * file needed updating.
  */
-void fn_8006BD1C(void *a, f32 *b) {
+void DrawOffsetQuadWithScroll(void *a, f32 *b) {
     u8 *aB = (u8 *) a;
     s32 dx = (s32) (b[0] + *(f32 *) (aB + 0x8a8));
     s32 dy = (s32) (b[4] + *(f32 *) (aB + 0x8b8));

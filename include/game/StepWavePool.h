@@ -5,6 +5,6 @@
 
 struct WavePool;
 
-s32 fn_8003C208(struct WavePool *pool, f32 dt);
+s32 StepWavePool(struct WavePool *pool, f32 dt);
 
 #endif

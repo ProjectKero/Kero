@@ -5,7 +5,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/SinPoly.h"
 #include "game/WavePool.h"
-#include "game/fn_8003C208.h"
+#include "game/StepWavePool.h"
 #include "game/PsVec.h"
 #include "perlin/noise.h"
 
@@ -25,7 +25,7 @@ extern const f32 lbl_8029D21C;
  *
  * NonMatching: register numbering and the order of a few float loads.
  */
-s32 fn_8003C208(WavePool *pool, f32 dt) {
+s32 StepWavePool(WavePool *pool, f32 dt) {
     NoiseParticle *particle;
     Actor *owner = pool->owner;
     s32 i;
