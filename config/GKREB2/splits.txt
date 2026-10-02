@@ -813,6 +813,9 @@ game/CheckAndMarkSlotFlag.c:
 game/TickActorCode0C.c:
 	.text       start:0x8004ADBC end:0x8004B898
 
+game/TickPieceBurstWait.c:
+	.text       start:0x8004B898 end:0x8004BEE4
+
 game/SpawnPieceBurst.c:
 	.text       start:0x8004BEE4 end:0x8004C27C
 
