@@ -12,6 +12,12 @@ import os, re, glob
 def read(p):
     return open(p, encoding='utf-8', errors='ignore').read()
 
+VALUES = {'ACTOR_CODE_' + m.group(1): int(m.group(2), 16) for m in re.finditer(r'ACTOR_CODE_(\w+) = 0x([0-9A-F]{2})', read('include/game/ActorCode.h'))}
+TOKEN = r'(0x[0-9A-Fa-f]+|\d+|ACTOR_CODE_\w+)'
+
+def val(tok):
+    return VALUES[tok] if tok in VALUES else int(tok, 0)
+
 def cases(src, func):
     """{code: handler} for a `switch (...subtype)` function in `src`."""
     t = read(src)
@@ -20,9 +26,9 @@ def cases(src, func):
     out = {}
     pending = []
     for line in body.split('\n'):
-        m = re.match(r'\s*case (0x[0-9A-Fa-f]+|\d+):', line)
+        m = re.match(r'\s*case ' + TOKEN + ':', line)
         if m:
-            pending.append(int(m.group(1), 0))
+            pending.append(val(m.group(1)))
             continue
         m = re.search(r'(?:return\s+)?(\w+)\(', line)
         if pending and m and m.group(1) not in ('switch',):
@@ -35,9 +41,9 @@ sizes = {}
 t = read('src/game/InitCtxSubtypeAndAllocExtraData.c')
 pend = []
 for line in t.split('\n'):
-    m = re.match(r'\s*case (0x[0-9A-Fa-f]+|\d+):', line)
+    m = re.match(r'\s*case ' + TOKEN + ':', line)
     if m:
-        pend.append(int(m.group(1), 0)); continue
+        pend.append(val(m.group(1))); continue
     m = re.search(r'size = (.+);', line)
     if m and pend:
         for c in pend:
@@ -50,15 +56,22 @@ touch = cases('src/game/DispatchActorHit.c', 'DispatchActorHit')
 sites = {}
 for p in glob.glob('src/game/**/*.c', recursive=True):
     t = read(p)
-    for m in re.finditer(r'InitCtxSubtypeAndAllocExtraData\([^,]+,\s*(0x[0-9A-Fa-f]+|\d+)\)', t):
-        sites.setdefault(int(m.group(1), 0), set()).add(os.path.basename(p))
+    for m in re.finditer(r'InitCtxSubtypeAndAllocExtraData\([^,]+,\s*' + TOKEN + r'\)', t):
+        sites.setdefault(val(m.group(1)), set()).add(os.path.basename(p))
 
-# What each code is, only where the user has identified it by sight.
-IDENTITY = {
-    0x02: 'Frog Teleporter (param2 116)',
-    0x1C: 'Blizzard Monster (ice stage tornado)',
-    0x31: '[?] balloon (param2 27)',
+# What each code is: the name in include/game/ActorCode.h (a bare hex name means
+# unidentified), plus what the user has seen of it where that adds something.
+NAMES = {int(m.group(2), 16): m.group(1) for m in re.finditer(r'ACTOR_CODE_(\w+) = 0x([0-9A-F]{2})', read('include/game/ActorCode.h'))}
+NOTES = {
+    0x02: 'wears the spiderweb trampolines (shape 111) and the green turf patch (shape 116)',
+    0x1C: 'the ice stage tornado',
 }
+
+def identity(c):
+    name = NAMES.get(c, '')
+    if re.fullmatch(r'[0-9A-F]{2}', name):
+        name = ''
+    return ' - '.join(x for x in (name, NOTES.get(c, '')) if x)
 
 codes = sorted(set(sizes) | set(tick) | set(touch) | set(sites))
 lines = ['# Actor codes', '',
@@ -66,6 +79,6 @@ lines = ['# Actor codes', '',
          '`InitCtxSubtypeAndAllocExtraData(actor, code)`; the extra data size, tick and touch handler are by code.', '',
          '| Code | Identity | Extra data | Tick | Touch | Set up in |', '|---|---|---|---|---|---|']
 for c in codes:
-    lines.append('| 0x%02X | %s | %s | %s | %s | %s |' % (c, IDENTITY.get(c, ''), sizes.get(c, ''), tick.get(c, ''), touch.get(c, ''), ', '.join(sorted(sites.get(c, [])))))
+    lines.append('| 0x%02X | %s | %s | %s | %s | %s |' % (c, identity(c), sizes.get(c, ''), tick.get(c, ''), touch.get(c, ''), ', '.join(sorted(sites.get(c, [])))))
 open('docs/actor_codes.md', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 print(len(codes), 'codes')

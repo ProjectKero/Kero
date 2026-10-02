@@ -1,4 +1,5 @@
 #include "game/CollisionTree.h"
+#include "game/ActorCode.h"
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
 #include "game/GetLanguage.h"
@@ -506,7 +507,7 @@ void OpToggleGameSystemFlag0x400(ActorEventRecord *dest, void *stackRaw) {
  *
  * Entry in the g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * If stack[-2] (actor) is non-NULL, calls InitCtxSubtypeAndAllocExtraData(actor, 0x42)
+ * If stack[-2] (actor) is non-NULL, calls InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_42)
  * (target not independently landed - signature a working guess), then
  * if stack[-1] is nonzero writes it into actor's extra-data buffer
  * (+0x74) own +0x1C u16 field: if bit 0x8000 is set, only the low 15
@@ -522,7 +523,7 @@ void OpApplyActorFlagAndSetExtraDataShortField0x1C(ActorEventRecord *record, voi
         return;
     }
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x42);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_42);
 
     flags = argStack[-1];
     if (flags != 0) {

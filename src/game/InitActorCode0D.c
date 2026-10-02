@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorCode13ExtraData.h"
 #include "game/AllocActor.h"
@@ -42,7 +43,7 @@ Actor *InitActorCode0D(Actor *source, Actor *target) {
     ActorCode13ExtraData *extra;
 
     source->flags |= 0x08000000;
-    InitCtxSubtypeAndAllocExtraData(actor, 0xD);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_0D);
     extra = (ActorCode13ExtraData *) actor->extraData;
     extra->unk25 = 0xFF;
     extra->unk21 = 0;

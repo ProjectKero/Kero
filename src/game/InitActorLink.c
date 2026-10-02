@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
@@ -21,7 +22,7 @@
 void InitActorLink(Actor *owner, Actor *other) {
     u8 *extra;
 
-    InitCtxSubtypeAndAllocExtraData(owner, 0x18);
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_18);
     extra = (u8 *) owner->extraData;
     owner->drawKind = 5;
     owner->flags |= 0x20000040;

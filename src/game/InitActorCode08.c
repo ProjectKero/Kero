@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorType8SequenceExtraData.h"
@@ -35,7 +36,7 @@ Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
     actor->flags = (actor->flags & 0x9FFFFFBF) | 0x100000;
     actor->unk1B_lo = 0;
     FlagAncestorGroups(actor, 4);
-    InitCtxSubtypeAndAllocExtraData(actor, 8);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_08);
     child = AllocChildActorWithShapeRecordBuffer((s32) actor);
     extra = (ActorType8SequenceExtraData *) actor->extraData;
     extra->unk1C = 0;

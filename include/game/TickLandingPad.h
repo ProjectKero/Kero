@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-void TickFrogTeleporter(ActorTick *tick, Actor *actor);
+void TickLandingPad(ActorTick *tick, Actor *actor);
 
 #endif

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataByteAsTevColor0.h"
@@ -28,7 +29,7 @@ void fn_8005B3BC(s32 a, f32 b) {
     Actor *ctx = (Actor *) a;
     u8 *extraData;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, 0x1D);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_1D);
     extraData = (u8 *) ctx->extraData;
 
     *(f32 *) (extraData + 0x40) = b;

@@ -1,4 +1,5 @@
 #include "game/MotionNodeState.h"
+#include "game/ActorCode.h"
 #include <dolphin/types.h>
 #include "game/Scene.h"
 #include <dolphin/mtx.h>
@@ -3578,7 +3579,7 @@ void OpInitUvRotateMotion(ActorEventRecord *record, void *stack) {
  * Real signature takes 2 params - the first is genuinely dead (retail never
  * touches r3, only reads r4), the classic K&R shape seen elsewhere in this
  * project. If the slot pointer at ctx-0x10 is non-NULL, calls
- * InitCtxSubtypeAndAllocExtraData(slot, 0x36) (game/RenderSlotFlags.h), BuildShapePathExtraData(slot) (still
+ * InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_36) (game/RenderSlotFlags.h), BuildShapePathExtraData(slot) (still
  * auto-blob passthrough, not independently landed), then
  * SetActorExtraDataFloats0x1C0x200x24(slot, ctx-0xC, ctx-8, ctx-4)
  * (game/SetActorExtraDataFloats0x1C0x200x24.c) forwarding 3 floats located
@@ -3588,7 +3589,7 @@ void OpConfigureRenderSlotFromCtx(ActorEventRecord *unused, void *ctx) {
     void *slot = *(void **) ((u8 *) ctx - 0x10);
 
     if (slot != NULL) {
-        InitCtxSubtypeAndAllocExtraData(slot, 0x36);
+        InitCtxSubtypeAndAllocExtraData(slot, ACTOR_CODE_36);
         BuildShapePathExtraData(slot);
         SetActorExtraDataFloats0x1C0x200x24((Actor *) slot, *(f32 *) ((u8 *) ctx - 0xC), *(f32 *) ((u8 *) ctx - 8), *(f32 *) ((u8 *) ctx - 4));
     }
@@ -3629,7 +3630,7 @@ void OpSetSceneSlotAndMaskField0x10(ActorEventRecord *record, void *stack) {
  *
  * Entry 256 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` is dead.
- * `actor = stack[-2]`; if non-NULL, calls `InitCtxSubtypeAndAllocExtraData(actor, 0x1F)`
+ * `actor = stack[-2]`; if non-NULL, calls `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_1F)`
  * then reads `val = stack[-1]`. If `val` has bit 0x8000 set, stores the
  * low 15 bits into `actor->unk74->unk1C` (a u16) and sets bit 0 of
  * `actor->unk74->unk1F`; otherwise stores `val` verbatim (truncated to
@@ -3640,7 +3641,7 @@ void OpSetActorExtraDataField0x1CPacked(ActorEventRecord *record, void *stack) {
     void *actor = (void *) argStack[-2];
 
     if (actor != NULL) {
-        InitCtxSubtypeAndAllocExtraData(actor, 0x1f);
+        InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_1F);
 
         if (argStack[-1] != 0) {
             if (argStack[-1] & 0x8000) {

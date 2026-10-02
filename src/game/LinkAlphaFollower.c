@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ApplyOwnerAlphaToDrawList.h"
 #include "game/LinkAlphaFollower.h"
@@ -18,7 +19,7 @@
 void LinkAlphaFollower(Actor *owner, Actor *follower) {
     if (owner != NULL && follower != NULL) {
         if (follower->extraData == NULL) {
-            InitCtxSubtypeAndAllocExtraData(follower, 0x3F);
+            InitCtxSubtypeAndAllocExtraData(follower, ACTOR_CODE_3F);
         }
         if (follower->extraData != NULL) {
             *(Actor **) ((u8 *) owner->extraData + 0xC0) = follower;

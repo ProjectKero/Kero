@@ -1,10 +1,11 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/DispatchActorHit.h"
 #include "game/ActorTick.h"
 #include "game/Scene.h"
 #include "game/TickMeshParticleBurst.h"
-#include "game/TickFrogTeleporter.h"
+#include "game/TickLandingPad.h"
 #include "game/TickAttachedProjectile.h"
 #include "game/TickActorCode03.h"
 #include "game/TickActorType4Swing.h"
@@ -64,7 +65,7 @@
 #include "game/HitActorCode2E.h"
 #include "game/HitActorCode2F.h"
 #include "game/HitActorCode35.h"
-#include "game/HitFrogTeleporter.h"
+#include "game/HitLandingPad.h"
 #include "game/HitActorCode37.h"
 #include "game/HitActorCode3A.h"
 
@@ -94,44 +95,44 @@
 s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
     switch (target->subtype) {
     case 2:
-        return HitFrogTeleporter(target, mover, moverPos);
+        return HitLandingPad(target, mover, moverPos);
     case 4:
         return HitActorCode04(target, mover, moverPos);
-    case 0x11:
+    case ACTOR_CODE_11:
         return HitActorCode11(target, mover, moverPos);
-    case 0x16:
+    case ACTOR_CODE_16:
         return HitActorCode16(target, mover, moverPos);
-    case 0x13:
+    case ACTOR_CODE_13:
         return HitActorCode13(target, mover, moverPos);
     case 7:
         return HitActorCode07(target, mover);
     case 9:
         return ResetActorCounterByte0x1DToOne(target);
-    case 0xC:
+    case ACTOR_CODE_0C:
         return CheckAndMarkSlotFlag(target, mover, moverPos);
-    case 0x12:
+    case ACTOR_CODE_12:
         return SetLevelSlotStateByteAndFlag(target, mover, moverPos);
-    case 0x1C:
+    case ACTOR_CODE_BLIZZARD_MONSTER:
         return ResetActorCounterByte0x1EToOne_2(target);
-    case 0x1F:
-    case 0x42:
+    case ACTOR_CODE_1F:
+    case ACTOR_CODE_42:
         return fn_80062350(target);
-    case 0x24:
+    case ACTOR_CODE_24:
         return HitActorCode24(target, mover, moverPos);
-    case 0x25:
+    case ACTOR_CODE_25:
         return CompareAndTriggerHeight(target, mover);
-    case 0x28:
-    case 0x2C:
+    case ACTOR_CODE_28:
+    case ACTOR_CODE_2C:
         return HitSwitch(target, mover, moverPos);
-    case 0x2E:
+    case ACTOR_CODE_2E:
         return HitActorCode2E();
-    case 0x2F:
+    case ACTOR_CODE_2F:
         return HitActorCode2F(target, mover, moverPos);
-    case 0x35:
+    case ACTOR_CODE_35:
         return HitActorCode35(target, mover, moverPos);
-    case 0x37:
+    case ACTOR_CODE_37:
         return HitActorCode37((Actor *) target, (Actor *) mover, moverPos);
-    case 0x3A:
+    case ACTOR_CODE_3A:
         return HitActorCode3A(target, mover, moverPos);
     default:
         return 0;
@@ -151,138 +152,138 @@ s32 DispatchActorHit(Actor *target, void *mover, void *moverPos) {
  */
 s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
     switch (actor->subtype) {
-    case 0x1:
+    case ACTOR_CODE_01:
         TickMeshParticleBurst(tick, actor);
         break;
-    case 0x2:
-        TickFrogTeleporter(tick, actor);
+    case ACTOR_CODE_LANDING_PAD:
+        TickLandingPad(tick, actor);
         break;
-    case 0x13:
+    case ACTOR_CODE_13:
         TickAttachedProjectile(tick, actor);
         break;
-    case 0x3:
+    case ACTOR_CODE_03:
         TickActorCode03(tick, actor);
         break;
-    case 0x4:
+    case ACTOR_CODE_04:
         TickActorType4Swing(tick, actor);
         break;
-    case 0x5:
+    case ACTOR_CODE_05:
         DispatchChampionBallMarker(tick, actor);
         break;
-    case 0x6:
+    case ACTOR_CODE_06:
         TickActorCode06(tick, actor);
         break;
-    case 0x7:
+    case ACTOR_CODE_07:
         TickActorCode07(tick, actor);
         break;
-    case 0x8:
+    case ACTOR_CODE_08:
         TickActorCode08(tick, actor);
         break;
-    case 0x9:
+    case ACTOR_CODE_09:
         TickActorCode09(tick, actor);
         break;
-    case 0xA:
+    case ACTOR_CODE_0A:
         TickActorCode0A(tick, actor);
         break;
-    case 0xC:
+    case ACTOR_CODE_0C:
         TickActorCode0C(tick, actor);
         break;
-    case 0xF:
+    case ACTOR_CODE_0F:
         TickActorCode0F(tick, actor);
         break;
-    case 0xD:
+    case ACTOR_CODE_0D:
         TickActorCode0D(tick, actor);
         break;
-    case 0x11:
+    case ACTOR_CODE_11:
         TickActorCode11(tick, actor);
         break;
-    case 0x12:
+    case ACTOR_CODE_12:
         TickActorCode12(tick, actor);
         break;
-    case 0x18:
+    case ACTOR_CODE_18:
         TickActorCode18(tick, actor);
         break;
-    case 0x1C:
+    case ACTOR_CODE_BLIZZARD_MONSTER:
         TickActorCode1C(tick, actor);
         break;
-    case 0x1D:
+    case ACTOR_CODE_1D:
         TickActorCode1D(tick, actor);
         break;
-    case 0x1E:
+    case ACTOR_CODE_1E:
         TickActorCode1E(tick, actor);
         break;
-    case 0x1F:
-    case 0x25:
-    case 0x42:
+    case ACTOR_CODE_1F:
+    case ACTOR_CODE_25:
+    case ACTOR_CODE_42:
         TickActorCode1F(tick, actor);
         break;
-    case 0x20:
+    case ACTOR_CODE_20:
         TickActorCode20(tick, actor);
         break;
-    case 0x21:
+    case ACTOR_CODE_21:
         TickGadget(tick, actor);
         break;
-    case 0x22:
+    case ACTOR_CODE_22:
         TickActorCode22(tick, actor);
         break;
-    case 0x26:
+    case ACTOR_CODE_26:
         TickActorCode26(tick, actor);
         break;
-    case 0x29:
+    case ACTOR_CODE_29:
         TickActorCode29(tick, actor);
         break;
-    case 0x2A:
+    case ACTOR_CODE_2A:
         TickActorCode2A(tick, actor);
         break;
-    case 0x28:
+    case ACTOR_CODE_28:
         TickActorCode28(tick, actor);
         break;
-    case 0x3D:
+    case ACTOR_CODE_3D:
         TickActorCode3D(tick, actor);
         break;
-    case 0x2E:
+    case ACTOR_CODE_2E:
         TickActorCode2E(tick, actor);
         break;
-    case 0x2D:
+    case ACTOR_CODE_2D:
         TickActorCode2D(tick, actor);
         break;
-    case 0x33:
+    case ACTOR_CODE_33:
         TickActorCode33(tick, actor);
         break;
-    case 0x31:
+    case ACTOR_CODE_31:
         TickLandingBonusBalloon(tick, actor);
         break;
-    case 0x32:
+    case ACTOR_CODE_32:
         UpdateTurningActor((Scene *) tick, (Actor *) actor);
         break;
-    case 0x35:
+    case ACTOR_CODE_35:
         TickActorCode35(tick, actor);
         break;
-    case 0x36:
+    case ACTOR_CODE_36:
         TickActorCode36(tick, actor);
         break;
-    case 0x37:
+    case ACTOR_CODE_37:
         TickActorCode37(tick, actor);
         break;
-    case 0x38:
+    case ACTOR_CODE_38:
         TickActorCode38(tick, actor);
         break;
-    case 0x39:
+    case ACTOR_CODE_39:
         TickActorCode39(tick, actor);
         break;
-    case 0x3A:
+    case ACTOR_CODE_3A:
         TickActorCode3A(tick, actor);
         break;
-    case 0x3B:
+    case ACTOR_CODE_3B:
         TickActorCode3B(tick, actor);
         break;
-    case 0x3C:
+    case ACTOR_CODE_3C:
         TickActorCode3C(tick, actor);
         break;
-    case 0x40:
+    case ACTOR_CODE_40:
         TickTimedSequence(tick, actor);
         break;
-    case 0x41:
+    case ACTOR_CODE_41:
         TickActorCode41(tick, actor);
         break;
     }

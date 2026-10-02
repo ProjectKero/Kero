@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorType58ExtraData.h"
 #include "game/BindStateTexture.h"
@@ -30,7 +31,7 @@ Actor *InitActorCode3A(Actor *actor, s32 angle, f32 c, f32 d) {
     ShapePrimitive *first;
     s32 n;
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x3A);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_3A);
     extra = (ActorType58ExtraData *) actor->extraData;
     actor->flags |= 0x08000000;
     actor->callback = BindStateTexture;

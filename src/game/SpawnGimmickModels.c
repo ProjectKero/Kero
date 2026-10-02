@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
@@ -58,7 +59,7 @@ void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
     u8 *extra;
     f32 outDist;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, 0x31);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_31);
     extra = (u8 *) ctx->extraData;
 
     *(f32 *) (extra + 0x2c) = c;
@@ -90,7 +91,7 @@ void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
 void fn_8007D4F0(Actor *ctx, f32 b) {
     u8 *extra;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, 0x31);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_31);
     extra = (u8 *) ctx->extraData;
 
     *(f32 *) (extra + 0x2c) = b;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/fn_8004EA90.h"
 #include "game/Actor.h"
 #include "game/ActorCode11ExtraData.h"
@@ -387,7 +388,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
  * table actor handles; `d` is a float. Wires up a linked pair of actors
  * `b`/`c` and spawns 2 child "marker" actors off them, all via the same
  * `actor+0x74` extra-data idiom used throughout this cluster:
- *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, 0x11) and InitCtxSubtypeAndAllocExtraData(c, 0x16).
+ *  - Dispatches InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11) and InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16).
  *  - `extraData = b`'s own +0x74 extra-data pointer. Clears its +0x20
  *    byte and +0x22 halfword, copies a 3x3-matrix-shaped block of 9
  *    floats from `b`+0x44..+0x64 into `extraData`+0x30..+0x50, plus one
@@ -415,9 +416,9 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
     u8 *extraData;
     Actor *newActor1;
 
-    InitCtxSubtypeAndAllocExtraData(b, 0x11);
+    InitCtxSubtypeAndAllocExtraData(b, ACTOR_CODE_11);
     extraData = (u8 *) b->extraData;
-    InitCtxSubtypeAndAllocExtraData(c, 0x16);
+    InitCtxSubtypeAndAllocExtraData(c, ACTOR_CODE_16);
 
     c->parent = b;
 

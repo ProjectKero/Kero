@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/InitActorCode35.h"
 #include "game/RenderSlotFlags.h"
 
@@ -9,7 +10,7 @@ extern u8 lbl_802641C0[0x18];
  * @note Size: 0x5C
  * @note Match: 97.96% (fuzzy)
  *
- * Calls InitCtxSubtypeAndAllocExtraData(ctx, 0x35), sets the new
+ * Calls InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_35), sets the new
  * extra-data's own +0x20 byte to 3, then appends `ctx` itself into
  * lbl_802641C0 (this file's own already-landed sibling fn_800869F8
  * resets the same struct) at `+4 + count*4` (count is the registry's
@@ -30,7 +31,7 @@ void InitActorCode35(s32 value) {
     u8 *extraData;
     u8 count;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, 0x35);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_35);
 
     extraData = *(void **) ((u8 *) ctx + 0x74);
     *(u8 *) (extraData + 0x20) = 3;

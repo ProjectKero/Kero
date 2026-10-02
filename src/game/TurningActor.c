@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include <dolphin/mtx.h>
 #include "game/BuildRotationMatrices.h"
 #include "game/EvaluateEasingCurve.h"
@@ -111,7 +112,7 @@ void ResetTurningActor(Actor *node) {
 void InitTurningActor(Actor *node) {
     TurningActorState *state;
 
-    InitCtxSubtypeAndAllocExtraData(node, 0x32);
+    InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_32);
     state = (TurningActorState *) node->extraData;
     state->savedBasis[0] = node->basisRow0;
     state->savedBasis[1] = node->basisRow1;

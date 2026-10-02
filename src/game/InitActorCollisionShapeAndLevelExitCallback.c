@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Scene.h"
@@ -47,7 +48,7 @@ extern const f32 lbl_8029E5D4; /* 0.125f */
  *
  * Installs fn_80086648 (game/ResetLevelExitGlobalsGroupA.c's own sibling,
  * which resets lbl_8029C110 and returns 1) as `actor`'s own `+0x78` callback,
- * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, 2)`. Re-fetches the actor's `+0x74`
+ * then dispatches `InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LANDING_PAD)`. Re-fetches the actor's `+0x74`
  * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
  * `b`/`c`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
  *
@@ -94,7 +95,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     ShapeRecord *shape = table->entries[shapeIdx].shape;
 
     *(void **) ((u8 *) actor + 0x78) = (void *) fn_80086648;
-    InitCtxSubtypeAndAllocExtraData(actor, 2);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_LANDING_PAD);
 
     extra = *(void **) ((u8 *) actor + 0x74);
     *(f32 *) ((u8 *) extra + 0x28) = b;

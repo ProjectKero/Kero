@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ParticleTask.h"
@@ -717,7 +718,7 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     Actor *shapeActor;
     s32 i;
 
-    InitCtxSubtypeAndAllocExtraData(owner, 0x1C);
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_BLIZZARD_MONSTER);
     extra = (u8 *) owner->extraData;
     body = (ActorCode1CBody *) (extra + 0x1C);
     body->paused = 0;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorCode3ExtraData.h"
 #include "game/FlagParentGroup.h"
@@ -34,7 +35,7 @@ void InitActorCode03(Actor *actor, s32 kind, s32 c) {
 
     actor->unk1B_lo = 3;
     actor->flags |= 0x20000 | 0x20;
-    InitCtxSubtypeAndAllocExtraData(actor, 3);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_03);
     extra = (ActorCode3ExtraData *) actor->extraData;
     if (kind == 3) {
         pick = MTRandomSmall() % 10;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -41,7 +42,7 @@ void AppendActorCode40Record(s32 a, s32 b, s32 c, s32 d) {
  * @note Size: 0x6C
  * @note Match: 100% (fuzzy)
  *
- * Calls InitCtxSubtypeAndAllocExtraData(arg0, 0x40), then ORs bits 0x20000040 into arg0's
+ * Calls InitCtxSubtypeAndAllocExtraData(arg0, ACTOR_CODE_40), then ORs bits 0x20000040 into arg0's
  * own +0x10 flags word, sets its draw kind (the low 6 bits of +0x1B) to 2, calls AllocChildActorWithShapeRecordBuffer(arg0) and
  * caches its result into arg0's own +0x74 substruct's own +0x84
  * field, and returns arg0. Real struct/field names and function name
@@ -64,7 +65,7 @@ void *InitActorCode40(void *arg0) {
     Actor *node = (Actor *) arg0;
     void *sub;
 
-    InitCtxSubtypeAndAllocExtraData(arg0, 0x40);
+    InitCtxSubtypeAndAllocExtraData(arg0, ACTOR_CODE_40);
     sub = node->extraData;
     node->flags |= 0x20000040;
     node->drawKind = 2;

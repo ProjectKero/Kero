@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorCode32ExtraData.h"
@@ -40,7 +41,7 @@ Actor *InitActorCode20(Actor *actor, Actor *partner) {
     u8 *linkedExtra;
     GadgetPartnerExtraData *partnerExtra;
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x20);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_20);
     extra = (ActorCode32ExtraData *) actor->extraData;
     extra->child = AllocChildActorWithShapeRecordBuffer((s32) actor);
     linkedExtra = (u8 *) extra->linked->extraData;

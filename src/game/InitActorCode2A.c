@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/InitActorCode2A.h"
 #include "game/Actor.h"
 #include "game/AllocActor.h"
@@ -15,7 +16,7 @@
  * 0x8000000 in the owner's flags word (confirmed via the real
  * `oris`, not `ori` - the constant's upper half), and initializes the new
  * actor's own subtype/extraData via
- * `InitCtxSubtypeAndAllocExtraData(newActor, 0x29)`. Stamps the fresh
+ * `InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_29)`. Stamps the fresh
  * extraData: copies `pos`'s 3 floats into `+0x28/+0x2c/
  * +0x30`, zeroes `+0x26` (u16) and `+0x22c` (u8), stores `owner` itself
  * into `+0x34` (an owner back-pointer, same idiom as game/
@@ -44,7 +45,7 @@ Actor *InitActorCode2A(Actor *owner, const Vec *pos) {
     u8 *extra;
 
     owner->flags |= 0x8000000;
-    InitCtxSubtypeAndAllocExtraData(newActor, 0x29);
+    InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_29);
 
     extra = (u8 *) newActor->extraData;
     {

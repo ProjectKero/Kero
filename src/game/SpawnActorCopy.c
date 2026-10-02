@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorType10ExtraData.h"
 #include "game/AllocActor.h"
@@ -31,7 +32,7 @@ Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
     copy->unk1B_lo = 0;
     copy->param2 = source->param2;
     source->flags |= 0x08000000;
-    InitCtxSubtypeAndAllocExtraData(copy, 0xA);
+    InitCtxSubtypeAndAllocExtraData(copy, ACTOR_CODE_0A);
     extra = (ActorType10ExtraData *) copy->extraData;
     extra->unk1C = 0;
     extra->source = source;

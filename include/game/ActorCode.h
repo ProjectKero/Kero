@@ -1,0 +1,68 @@
+#ifndef GAME_ACTORCODE_H
+#define GAME_ACTORCODE_H
+
+/* The code of a type 12 actor: its subtype (Actor::subtype, +0x17), set by
+ * InitCtxSubtypeAndAllocExtraData(actor, code) and used to pick its extra data size, tick
+ * and touch handler. A bare hex name is a code nobody has identified yet; rename it here,
+ * once, when it is (docs/actor_codes.md lists what each one does and is generated from
+ * this header by tools/build_actor_code_list.py). */
+
+typedef enum ActorCode {
+    ACTOR_CODE_01 = 0x01,
+    ACTOR_CODE_LANDING_PAD = 0x02,
+    ACTOR_CODE_03 = 0x03,
+    ACTOR_CODE_04 = 0x04,
+    ACTOR_CODE_05 = 0x05,
+    ACTOR_CODE_06 = 0x06,
+    ACTOR_CODE_07 = 0x07,
+    ACTOR_CODE_08 = 0x08,
+    ACTOR_CODE_09 = 0x09,
+    ACTOR_CODE_0A = 0x0A,
+    ACTOR_CODE_0B = 0x0B,
+    ACTOR_CODE_0C = 0x0C,
+    ACTOR_CODE_0D = 0x0D,
+    ACTOR_CODE_0F = 0x0F,
+    ACTOR_CODE_11 = 0x11,
+    ACTOR_CODE_12 = 0x12,
+    ACTOR_CODE_13 = 0x13,
+    ACTOR_CODE_16 = 0x16,
+    ACTOR_CODE_17 = 0x17,
+    ACTOR_CODE_18 = 0x18,
+    ACTOR_CODE_BLIZZARD_MONSTER = 0x1C,
+    ACTOR_CODE_1D = 0x1D,
+    ACTOR_CODE_1E = 0x1E,
+    ACTOR_CODE_1F = 0x1F,
+    ACTOR_CODE_20 = 0x20,
+    ACTOR_CODE_21 = 0x21,
+    ACTOR_CODE_22 = 0x22,
+    ACTOR_CODE_23 = 0x23,
+    ACTOR_CODE_24 = 0x24,
+    ACTOR_CODE_25 = 0x25,
+    ACTOR_CODE_26 = 0x26,
+    ACTOR_CODE_28 = 0x28,
+    ACTOR_CODE_29 = 0x29,
+    ACTOR_CODE_2A = 0x2A,
+    ACTOR_CODE_2C = 0x2C,
+    ACTOR_CODE_2D = 0x2D,
+    ACTOR_CODE_2E = 0x2E,
+    ACTOR_CODE_2F = 0x2F,
+    ACTOR_CODE_31 = 0x31,
+    ACTOR_CODE_32 = 0x32,
+    ACTOR_CODE_33 = 0x33,
+    ACTOR_CODE_35 = 0x35,
+    ACTOR_CODE_36 = 0x36,
+    ACTOR_CODE_37 = 0x37,
+    ACTOR_CODE_38 = 0x38,
+    ACTOR_CODE_39 = 0x39,
+    ACTOR_CODE_3A = 0x3A,
+    ACTOR_CODE_3B = 0x3B,
+    ACTOR_CODE_3C = 0x3C,
+    ACTOR_CODE_3D = 0x3D,
+    ACTOR_CODE_3F = 0x3F,
+    ACTOR_CODE_40 = 0x40,
+    ACTOR_CODE_41 = 0x41,
+    ACTOR_CODE_42 = 0x42,
+    ACTOR_CODE_FF = 0xFF,
+} ActorCode;
+
+#endif

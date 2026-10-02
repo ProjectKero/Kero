@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorCode6ExtraData.h"
 #include "game/AllocActor.h"
@@ -42,7 +43,7 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     copy->flags &= 0x9FFFFFFF;
     copy->param2 = owner->param2;
     child = AllocChildActorWithShapeRecordBuffer((s32) copy);
-    InitCtxSubtypeAndAllocExtraData(owner, 6);
+    InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_06);
     extra = (ActorCode6ExtraData *) owner->extraData;
     body = &extra->body;
     body->copy = copy;

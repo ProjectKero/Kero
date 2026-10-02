@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/LinkedActorList.h"
 #include "game/RenderSlotFlags.h"
@@ -28,7 +29,7 @@ Actor *InitActorCode37Link(Actor *owner, Actor *partner) {
     u8 *extra;
     LinkedActorList *list = &g_linkedActorList;
 
-    InitCtxSubtypeAndAllocExtraData(partner, 0x37);
+    InitCtxSubtypeAndAllocExtraData(partner, ACTOR_CODE_37);
     extra = (u8 *) partner->extraData;
     *(f32 *) (extra + 0x20) = lbl_8029E620;
     extra[0x28] = 4;

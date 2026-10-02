@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
@@ -32,7 +33,7 @@ Actor *InitActorCode33(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *
     AlignedMtx44 mtx;
 
     if (actor->extraData == NULL) {
-        InitCtxSubtypeAndAllocExtraData(actor, 0x33);
+        InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_33);
     }
     extra = (ActorType51ExtraData *) actor->extraData;
     extra->owner = actor;

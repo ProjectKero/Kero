@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AllocExtraBuffer.h"
 #include "game/fn_8003B5FC.h"
@@ -37,7 +38,7 @@
  * itself in this compile, same as retail (a real, faithfully-reproduced
  * accidental-uninitialized-read quirk, not something to "fix"). If
  * `size != 0`, calls `AllocExtraBuffer(ctx, size, 0)`; if that succeeds,
- * a SECOND `switch(code)` with just `case 0x1F: case 0x42:` also calls
+ * a SECOND `switch(code)` with just `case ACTOR_CODE_1F: case ACTOR_CODE_42:` also calls
  * `InitActorExtraDataForCode1F(ctx)`.
  */
 void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
@@ -48,164 +49,164 @@ void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
     base[0x17] = (u8) code;
 
     switch ((u32) code) {
-    case 0xFF:
+    case ACTOR_CODE_FF:
         size = 0x0;
         break;
-    case 0x1:
+    case ACTOR_CODE_01:
         size = fn_8003B5FC(ctx) + 0x34;
         break;
-    case 0x2:
+    case ACTOR_CODE_LANDING_PAD:
         size = 0x58;
         break;
-    case 0x3:
+    case ACTOR_CODE_03:
         size = 0x44;
         break;
-    case 0x4:
+    case ACTOR_CODE_04:
         size = 0xC0;
         break;
-    case 0x5:
+    case ACTOR_CODE_05:
         size = 0x60;
         break;
-    case 0x6:
+    case ACTOR_CODE_06:
         size = 0xAC;
         break;
-    case 0x7:
+    case ACTOR_CODE_07:
         size = 0x64;
         break;
-    case 0x8:
+    case ACTOR_CODE_08:
         size = 0x50;
         break;
-    case 0x9:
+    case ACTOR_CODE_09:
         size = 0x30;
         break;
-    case 0xA:
+    case ACTOR_CODE_0A:
         size = 0x38;
         break;
-    case 0xB:
+    case ACTOR_CODE_0B:
         size = 0x2C;
         break;
-    case 0xC:
+    case ACTOR_CODE_0C:
         size = 0x5C;
         break;
-    case 0xD:
+    case ACTOR_CODE_0D:
         size = 0x250;
         break;
-    case 0xF:
+    case ACTOR_CODE_0F:
         size = 0xBC;
         break;
-    case 0x11:
+    case ACTOR_CODE_11:
         size = 0x98;
         break;
-    case 0x16:
+    case ACTOR_CODE_16:
         size = 0x0;
         break;
-    case 0x13:
+    case ACTOR_CODE_13:
         size = 0x58;
         break;
-    case 0x17:
+    case ACTOR_CODE_17:
         size = 0x0;
         break;
-    case 0x12:
+    case ACTOR_CODE_12:
         size = 0x78;
         break;
-    case 0x18:
+    case ACTOR_CODE_18:
         size = 0x58;
         break;
-    case 0x1C:
+    case ACTOR_CODE_BLIZZARD_MONSTER:
         size = 0x118;
         break;
-    case 0x1D:
+    case ACTOR_CODE_1D:
         size = 0x44;
         break;
-    case 0x1E:
+    case ACTOR_CODE_1E:
         size = 0x58;
         break;
-    case 0x1F:
-    case 0x42:
+    case ACTOR_CODE_1F:
+    case ACTOR_CODE_42:
         size = 0x4C;
         break;
-    case 0x20:
+    case ACTOR_CODE_20:
         size = 0x7C;
         break;
-    case 0x21:
+    case ACTOR_CODE_21:
         size = 0xC0;
         break;
-    case 0x22:
+    case ACTOR_CODE_22:
         size = 0xE0;
         break;
-    case 0x23:
+    case ACTOR_CODE_23:
         size = 0x0;
         break;
-    case 0x24:
+    case ACTOR_CODE_24:
         size = 0x28;
         break;
-    case 0x26:
+    case ACTOR_CODE_26:
         size = 0x60;
         break;
-    case 0x29:
+    case ACTOR_CODE_29:
         size = 0x258;
         break;
-    case 0x2A:
+    case ACTOR_CODE_2A:
         size = 0x2C;
         break;
-    case 0x28:
+    case ACTOR_CODE_28:
         size = 0x78;
         break;
-    case 0x2C:
+    case ACTOR_CODE_2C:
         size = 0x20;
         break;
-    case 0x3D:
+    case ACTOR_CODE_3D:
         size = 0x3C;
         break;
-    case 0x2E:
+    case ACTOR_CODE_2E:
         size = 0x60;
         break;
-    case 0x2F:
+    case ACTOR_CODE_2F:
         size = 0x20;
         break;
-    case 0x2D:
+    case ACTOR_CODE_2D:
         size = 0x4C;
         break;
-    case 0x33:
+    case ACTOR_CODE_33:
         size = 0xE0;
         break;
-    case 0x3F:
+    case ACTOR_CODE_3F:
         size = 0x20;
         break;
-    case 0x31:
+    case ACTOR_CODE_31:
         size = 0x50;
         break;
-    case 0x32:
+    case ACTOR_CODE_32:
         size = 0x58;
         break;
-    case 0x35:
+    case ACTOR_CODE_35:
         size = 0x28;
         break;
-    case 0x36:
+    case ACTOR_CODE_36:
         size = 0x0;
         break;
-    case 0x37:
+    case ACTOR_CODE_37:
         size = 0x38;
         break;
-    case 0x38:
+    case ACTOR_CODE_38:
         size = 0x1D24;
         break;
-    case 0x39:
+    case ACTOR_CODE_39:
         size = 0x90;
         break;
-    case 0x3A:
+    case ACTOR_CODE_3A:
         size = 0xB4;
         break;
-    case 0x3B:
+    case ACTOR_CODE_3B:
         size = 0x90;
         break;
-    case 0x3C:
+    case ACTOR_CODE_3C:
         size = 0x24;
         break;
-    case 0x40:
+    case ACTOR_CODE_40:
         size = 0x88;
         break;
-    case 0x41:
+    case ACTOR_CODE_41:
         size = 0x30;
         break;
     default:
@@ -215,8 +216,8 @@ void InitCtxSubtypeAndAllocExtraData(void *ctx, s32 code) {
     if (size != 0) {
         if (AllocExtraBuffer(ctx, size, 0) != NULL) {
             switch (code) {
-            case 0x1F:
-            case 0x42:
+            case ACTOR_CODE_1F:
+            case ACTOR_CODE_42:
                 InitActorExtraDataForCode1F((Actor *) ctx);
                 break;
             }

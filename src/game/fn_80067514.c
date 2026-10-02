@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/PsVec.h"
 #include "game/fn_80067514.h"
 #include "game/fn_800675CC.h"
@@ -92,7 +93,7 @@ Actor *fn_800675CC(Actor *a) {
     u8 *owner;
     u8 *extra;
 
-    InitCtxSubtypeAndAllocExtraData(newActor, 0x26);
+    InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_26);
     extra = (u8 *) newActor->extraData;
     extra[0x24] = 1;
     *(Actor **) (extra + 0x50) = a;

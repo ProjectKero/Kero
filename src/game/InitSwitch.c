@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorSwitchExtraData.h"
@@ -39,9 +40,9 @@ Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
     ActorType61ExtraData *partExtra;
     Actor *third;
 
-    InitCtxSubtypeAndAllocExtraData(partA, 0x28);
+    InitCtxSubtypeAndAllocExtraData(partA, ACTOR_CODE_28);
     extra = (ActorSwitchExtraData *) partA->extraData;
-    InitCtxSubtypeAndAllocExtraData(partB, 0x2C);
+    InitCtxSubtypeAndAllocExtraData(partB, ACTOR_CODE_2C);
     ((ActorSwitchExtraData *) partB->extraData)->presser = partA;
     extra->button = button;
     extra->partA = partA;
@@ -67,7 +68,7 @@ Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
         third->pos.z = extra->unk50;
         third->callback = RefreshDrawItemListField0x18;
         third->unk1B_lo = 0xE;
-        InitCtxSubtypeAndAllocExtraData(third, 0x3D);
+        InitCtxSubtypeAndAllocExtraData(third, ACTOR_CODE_3D);
         partExtra = (ActorType61ExtraData *) third->extraData;
         partExtra->owner = extra;
         partExtra->texture[0] = partExtra->texture[1] = partExtra->texture[2] =

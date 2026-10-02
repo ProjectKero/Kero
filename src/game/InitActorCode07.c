@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorCode7ExtraData.h"
 #include "game/ActorType8ExtraData.h"
@@ -39,7 +40,7 @@ Actor *InitActorCode07(Actor *actor, Actor *link, s32 event, s32 childKind, s32 
     actor->scale.y = 1.0f;
     actor->scale.x = 1.0f;
     actor->flags = (actor->flags & 0x9FFFFFBF) | 0x18100000;
-    InitCtxSubtypeAndAllocExtraData(actor, 7);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_07);
     child = AllocChildActorWithShapeRecordBuffer((s32) actor);
     body = (ActorCode7Body *) ((u8 *) actor->extraData + 0x1C);
     childExtra = (ActorType8Kind12Data *) child->extraData;

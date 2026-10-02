@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/RenderSlotFlags.h"
@@ -17,7 +18,7 @@ extern const f32 lbl_8029E2C0;
 Actor *InitActorCode2D(Actor *actor, Actor *target, f32 value) {
     u8 *ext;
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x2D);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_2D);
     ext = actor->extraData;
     actor->flags |= 0x20;
     *(Actor **) (ext + 0x24) = actor;

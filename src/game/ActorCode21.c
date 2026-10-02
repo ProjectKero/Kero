@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorTick.h"
@@ -339,7 +340,7 @@ Actor *InitActorCode21(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
     Vec dir;
     Vec delta;
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x21);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_21);
     extra = (ActorCode33ExtraData *) actor->extraData;
     extra->source = source;
     extra->to = *to;

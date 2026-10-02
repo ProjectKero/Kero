@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
 #include "game/RenderSlotFlags.h"
@@ -29,8 +30,8 @@ void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor
     u8 *firstTagExtra;
     u8 *secondTagExtra;
 
-    InitCtxSubtypeAndAllocExtraData(first, 0x2E);
-    InitCtxSubtypeAndAllocExtraData(second, 0x2E);
+    InitCtxSubtypeAndAllocExtraData(first, ACTOR_CODE_2E);
+    InitCtxSubtypeAndAllocExtraData(second, ACTOR_CODE_2E);
     firstExtra = (u8 *) first->extraData;
     secondExtra = (u8 *) second->extraData;
     *(Actor **) (firstExtra + 0x44) = first;
@@ -55,8 +56,8 @@ void LinkMirroredActorPair(Actor *first, Actor *firstAux, Actor *firstTag, Actor
     *(Actor **) (secondExtra + 0x4C) = first;
     firstExtra[0x25] = 8;
     secondExtra[0x25] = 8;
-    InitCtxSubtypeAndAllocExtraData(firstTag, 0x2F);
-    InitCtxSubtypeAndAllocExtraData(secondTag, 0x2F);
+    InitCtxSubtypeAndAllocExtraData(firstTag, ACTOR_CODE_2F);
+    InitCtxSubtypeAndAllocExtraData(secondTag, ACTOR_CODE_2F);
     secondTagExtra = (u8 *) secondTag->extraData;
     firstTagExtra = (u8 *) firstTag->extraData;
     *(Actor **) (firstTagExtra + 0x1C) = first;

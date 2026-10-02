@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
 #include "game/ActorType18ExtraData.h"
@@ -28,7 +29,7 @@ Actor *fn_80051DF4(Actor *actor, s32 a, s32 b, f32 c, f32 d) {
     ActorType18ExtraData *extra;
     s32 course;
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x12);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_12);
     extra = (ActorType18ExtraData *) actor->extraData;
     extra->unk1C = 0;
     FlagAncestorGroups(actor, 4);

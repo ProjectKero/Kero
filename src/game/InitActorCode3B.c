@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/BuildRotationMatrices.h"
@@ -32,7 +33,7 @@ Actor *InitActorCode3B(Actor *actor, f32 value, s16 yaw, s16 pitch) {
     s16 storedPitch;
     s16 storedYaw;
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x3B);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_3B);
     extra = (u8 *) actor->extraData;
     actor->flags |= 0x20;
     *(f32 *) (extra + 0x6C) = value;

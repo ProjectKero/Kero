@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorTick.h"
@@ -99,7 +100,7 @@ Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     actor->flags &= 0x9FFFFFBF;
     actor->flags |= (source->flags & 0x18000000) | 0x100000;
     actor->param2 = source->param2;
-    InitCtxSubtypeAndAllocExtraData(actor, 0xF);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_0F);
     extra = (ActorCode0FExtraData *) actor->extraData;
     extra->body.kind = kind;
     body = &extra->body;

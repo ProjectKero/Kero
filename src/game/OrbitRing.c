@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Actor.h"
 #include "game/ActorCode22ExtraData.h"
 #include "game/GameState.h"
@@ -674,7 +675,7 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
     ActorCode22ExtraData *extra;
     s32 i;
 
-    InitCtxSubtypeAndAllocExtraData(actor, 0x22);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_22);
     extra = (ActorCode22ExtraData *) actor->extraData;
     extra->center = actor;
     extra->hub = hub;
@@ -689,7 +690,7 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
     extra->ring[4] = ring4;
     extra->ring[5] = ring5;
     extra->top = top;
-    InitCtxSubtypeAndAllocExtraData(extra->hub, 0x24);
+    InitCtxSubtypeAndAllocExtraData(extra->hub, ACTOR_CODE_24);
     ((ActorCode24ExtraData *) extra->hub->extraData)->part = -1;
     ((ActorCode24ExtraData *) extra->hub->extraData)->ring = extra;
     ((ActorCode24ExtraData *) extra->hub->extraData)->center = actor;
@@ -698,13 +699,13 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
         ActorCode24ExtraData *part;
 
         extra->ring[i]->flags &= ~0x100;
-        InitCtxSubtypeAndAllocExtraData(extra->ring[i], 0x24);
+        InitCtxSubtypeAndAllocExtraData(extra->ring[i], ACTOR_CODE_24);
         part = (ActorCode24ExtraData *) extra->ring[i]->extraData;
         part->part = i;
         part->ring = extra;
         part->center = actor;
     }
-    InitCtxSubtypeAndAllocExtraData(extra->top, 0x24);
+    InitCtxSubtypeAndAllocExtraData(extra->top, ACTOR_CODE_24);
     ((ActorCode24ExtraData *) extra->top->extraData)->part = -2;
     ((ActorCode24ExtraData *) extra->top->extraData)->ring = extra;
     ((ActorCode24ExtraData *) extra->top->extraData)->center = actor;
@@ -722,7 +723,7 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
         Actor *spark = extra->spark[i];
 
         if (spark != NULL) {
-            InitCtxSubtypeAndAllocExtraData(spark, 0x1F);
+            InitCtxSubtypeAndAllocExtraData(spark, ACTOR_CODE_1F);
             InitActorExtraDataForCode1F(spark);
             spark->subtype = 0x25;
             spark->unk1B_lo = 0xA;

@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/ActorCode.h"
 #include "game/Scene.h"
 #include "game/RenderSlotFlags.h"
 #include "game/SetActorExtraDataByteField0x27.h"
@@ -25,7 +26,7 @@ void SetActorExtraDataByteField0x27(Actor *actor, s32 value) {
  * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
  *
- * Calls InitCtxSubtypeAndAllocExtraData(ctx, 0x2A) (same shared dispatcher
+ * Calls InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_2A) (same shared dispatcher
  * game/RenderSlotFlags.c/RenderSlotMotion.c already call with codes
  * 0x41/4 - unported, a large jump-table-dispatched function), sets 2
  * fields on ctx's own extra-data buffer (`+0x24` = 4, `+0x27` = 0),
@@ -37,7 +38,7 @@ void SetActorExtraDataByteField0x27(Actor *actor, s32 value) {
 void NotifyActorSoundEvent(Actor *ctx) {
     void *extraData;
 
-    InitCtxSubtypeAndAllocExtraData(ctx, 0x2A);
+    InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_2A);
     extraData = ctx->extraData;
     *(s8 *) ((u8 *) extraData + 0x24) = 4;
     *(s8 *) ((u8 *) extraData + 0x27) = 0;
