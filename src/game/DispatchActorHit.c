@@ -35,7 +35,7 @@
 #include "game/sweep_data/TickActorCode2E.h"
 #include "game/TickActorCode2D.h"
 #include "game/TickActorCode33.h"
-#include "game/sweep_data/TickActorCode31.h"
+#include "game/sweep_data/TickLandingBonusBalloon.h"
 #include "game/StartTurningActor.h"
 #include "game/HitActorCode35.h"
 #include "game/TickActorCode36.h"
@@ -250,7 +250,7 @@ s32 DispatchActorTick(ActorTick *tick, Actor *actor) {
         TickActorCode33(tick, actor);
         break;
     case 0x31:
-        TickActorCode31(tick, actor);
+        TickLandingBonusBalloon(tick, actor);
         break;
     case 0x32:
         UpdateTurningActor((Scene *) tick, (Actor *) actor);

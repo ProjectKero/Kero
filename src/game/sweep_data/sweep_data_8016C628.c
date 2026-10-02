@@ -38,7 +38,7 @@
 #include "game/sweep_data/TickActorCode2E.h"
 #include "game/sweep_data/TickActorCode28.h"
 #include "game/sweep_data/fn_800794F0.h"
-#include "game/sweep_data/TickActorCode31.h"
+#include "game/sweep_data/TickLandingBonusBalloon.h"
 #include "game/JpTitlePhases.h"
 #include "game/ParticleEffectPresets.h"
 #include "game/sweep_data/TickActorCode39.h"
@@ -600,17 +600,17 @@ struct {
     void* p10;
     void* p11;
 } jumptable_8016CF60 = {
-    (void*)((u8*)TickActorCode31 + 0x54),
-    (void*)((u8*)TickActorCode31 + 0x174),
-    (void*)((u8*)TickActorCode31 + 0x1C8),
-    (void*)((u8*)TickActorCode31 + 0x200),
-    (void*)((u8*)TickActorCode31 + 0x324),
-    (void*)((u8*)TickActorCode31 + 0x3C4),
-    (void*)((u8*)TickActorCode31 + 0x3D8),
-    (void*)((u8*)TickActorCode31 + 0x420),
-    (void*)((u8*)TickActorCode31 + 0x434),
-    (void*)((u8*)TickActorCode31 + 0x47C),
-    (void*)((u8*)TickActorCode31 + 0x49C)
+    (void*)((u8*)TickLandingBonusBalloon + 0x54),
+    (void*)((u8*)TickLandingBonusBalloon + 0x174),
+    (void*)((u8*)TickLandingBonusBalloon + 0x1C8),
+    (void*)((u8*)TickLandingBonusBalloon + 0x200),
+    (void*)((u8*)TickLandingBonusBalloon + 0x324),
+    (void*)((u8*)TickLandingBonusBalloon + 0x3C4),
+    (void*)((u8*)TickLandingBonusBalloon + 0x3D8),
+    (void*)((u8*)TickLandingBonusBalloon + 0x420),
+    (void*)((u8*)TickLandingBonusBalloon + 0x434),
+    (void*)((u8*)TickLandingBonusBalloon + 0x47C),
+    (void*)((u8*)TickLandingBonusBalloon + 0x49C)
 };
 
 u8 gap_05_8016CF8C_data[0x4] = {

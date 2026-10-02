@@ -5,6 +5,6 @@
 #include "game/Actor.h"
 #include "game/ActorTick.h"
 
-void TickActorCode31(ActorTick *tick, Actor *actor);
+void TickLandingBonusBalloon(ActorTick *tick, Actor *actor);
 
 #endif

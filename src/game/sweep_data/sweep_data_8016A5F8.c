@@ -140,7 +140,7 @@
 #include "game/sweep_data/TickActorCode2E.h"
 #include "game/sweep_data/TickActorCode28.h"
 #include "game/sweep_data/fn_800794F0.h"
-#include "game/sweep_data/TickActorCode31.h"
+#include "game/sweep_data/TickLandingBonusBalloon.h"
 #include "game/JpTitlePhases.h"
 #include "game/ParticleEffectPresets.h"
 #include "game/sweep_data/TickActorCode39.h"
