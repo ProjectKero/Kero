@@ -618,11 +618,8 @@ game/UpdateEmitterParticles.c:
 game/sweep/sweep_80039CD0.c:
 	.text       start:0x80039CD0 end:0x80039CD8
 
-game/TickMeshParticleBurst.c:
-	.text       start:0x80039CD8 end:0x80039F0C
-
-game/SpawnMeshParticleBurstActor.c:
-	.text       start:0x80039F0C end:0x8003B5FC
+game/MeshParticleBurst.c:
+	.text       start:0x80039CD8 end:0x8003B5FC
 
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
@@ -763,11 +760,9 @@ game/fn_80049ED0.c:
 game/fn_8004A074.c:
 	.text       start:0x8004A074 end:0x8004A284
 
-game/TickActorCode0F.c:
-	.text       start:0x8004A284 end:0x8004A3CC
-
-game/SpawnActorCode0F.c:
-	.text       start:0x8004A3CC end:0x8004A698
+game/ActorCode0F.c:
+	.text       start:0x8004A284 end:0x8004A698
+	.sdata2     start:0x8029D470 end:0x8029D4A0
 
 game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4
@@ -917,14 +912,9 @@ game/fn_800527D4.c:
 game/fn_80052ED0.c:
 	.text       start:0x80052ED0 end:0x80052F14
 
-game/HitActorCode13.c:
-	.text       start:0x80052F14 end:0x800530D8
-
-game/TickAttachedProjectile.c:
-	.text       start:0x800530D8 end:0x80053310
-
-game/fn_80053310.c:
-	.text       start:0x80053310 end:0x80053624
+game/ActorCode13.c:
+	.text       start:0x80052F14 end:0x80053624
+	.sdata2     start:0x8029D990 end:0x8029D9C8
 
 game/SetActorField0x17AndExtraDataShortField0x56.c:
 	.text       start:0x80053624 end:0x80053664
@@ -1113,14 +1103,9 @@ game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c:
 game/InitActorExtraDataForCode1F.c:
 	.text       start:0x80062804 end:0x800628AC
 
-game/GadgetState.c:
-	.text       start:0x800628AC end:0x80063114
-
-game/SetActorExtraDataByteField0x25.c:
-	.text       start:0x80063114 end:0x8006312C
-
-game/InitActorCode21.c:
-	.text       start:0x8006312C end:0x80063330
+game/ActorCode21.c:
+	.text       start:0x800628AC end:0x80063330
+	.sdata2     start:0x8029DC68 end:0x8029DC90
 
 game/DrawTimedShapeNode.c:
 	.text       start:0x80063330 end:0x800638D4

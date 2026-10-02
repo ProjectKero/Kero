@@ -23,33 +23,13 @@
 #include "game/TransformPoint.h"
 #include "game/UnitAxes.h"
 #include "game/FireActorMovementEvent.h"
-
-
-extern const f32 lbl_8029DC68;
-
-
-extern const f32 lbl_8029DC6C;
-
-
-extern const f32 lbl_8029DC70;
-
-
-extern const f32 lbl_8029DC74;
-
-
-extern const f32 lbl_8029DC78;
-
-
-extern const f32 lbl_8029DC7C;
-
-
-extern const f32 lbl_8029DC80;
-
-
-extern const f32 lbl_8029DC84;
-
-
-extern const f32 lbl_8029DC88;
+#include "game/SetActorExtraDataByteField0x25.h"
+#include "game/ActorCode33ExtraData.h"
+#include "game/AllocActor.h"
+#include "game/RenderSlotFlags.h"
+#include "game/Vec3NormalizeH.h"
+#include "game/fn_8004281C.h"
+#include "game/InitActorCode21.h"
 
 /**
  * @note Address: 0x800628AC
@@ -116,7 +96,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
             speed = *(f32 *) (carriedExtra + 0xA8);
             speedAbs = speed;
             speedAbs = fabsf(speedAbs);
-            if (speedAbs > lbl_8029DC68) {
+            if (speedAbs > 1e-07f) {
                 ScaleAddVec(&carried->pos, (Vec *) &carried->rot[1], speed, &carried->pos);
             }
         }
@@ -135,7 +115,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
         }
         break;
     case 5:
-        extra->unk20 = lbl_8029DC6C;
+        extra->unk20 = 0.0f;
         extra->state = 0;
         break;
     case 7:
@@ -165,7 +145,7 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
     extra->unk20 += tick->dt;
     *(u32 *) anim |= 0x04000000;
     if (*(u32 *) anim & 0x80000000) {
-        extra->unk20 = lbl_8029DC6C;
+        extra->unk20 = 0.0f;
         extra->state = 2;
         return 1;
     }
@@ -175,10 +155,10 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
             if (extra->trigger->flags & 0x800000) {
                 StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 6);
             }
-            PlaySfxAtPositionB(0x160, &extra->trigger->pos, lbl_8029DC70);
+            PlaySfxAtPositionB(0x160, &extra->trigger->pos, 60.0f);
             FireActorMovementEvent(carried, 8);
             SwitchAnimChannel(carried, 0x15);
-            carried->pos.y -= lbl_8029DC74;
+            carried->pos.y -= 0.1f;
         }
         if (*(u32 *) (anim + 0xB8) >= 0x44C) {
             if (!(extra->flags & 0x100)) {
@@ -198,17 +178,17 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
                 StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 9);
             }
             extra->flags |= 0x80;
-            PlaySfxAtPositionB(0xFB, &extra->trigger->pos, lbl_8029DC70);
+            PlaySfxAtPositionB(0xFB, &extra->trigger->pos, 60.0f);
         }
         if (*(u32 *) (anim + 0xB8) >= 0xB61) {
             if (!(extra->flags & 0x200)) {
                 extra->flags |= 0x200;
-                PlaySfxAtPositionB(0x17C, &extra->trigger->pos, lbl_8029DC70);
+                PlaySfxAtPositionB(0x17C, &extra->trigger->pos, 60.0f);
             }
         }
         AdvanceAnimTimerAndEvaluate(extra->trigger, tick->dt);
         spot.x = *(f32 *) (anim + 0x94);
-        spot.y = *(f32 *) (anim + 0x9C) - lbl_8029DC78;
+        spot.y = *(f32 *) (anim + 0x9C) - 0.25f;
         spot.z = *(f32 *) (anim + 0x98);
         TransformPoint(&spot, &spot, extra->basis.m);
         extra->trigger->pos = spot;
@@ -218,12 +198,12 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
             StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 3);
         }
         extra->flags |= 0x20;
-    } else if (extra->unk20 >= lbl_8029DC7C && !(extra->flags & 0x10)) {
+    } else if (extra->unk20 >= 1.057f && !(extra->flags & 0x10)) {
         if (extra->trigger->flags & 0x800000) {
             StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 4);
         }
         extra->flags |= 0x10;
-    } else if (extra->unk20 >= lbl_8029DC80 && !(extra->flags & 8)) {
+    } else if (extra->unk20 >= 2.057f && !(extra->flags & 8)) {
         if (extra->trigger->flags & 0x800000) {
             StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 5);
         }
@@ -263,7 +243,7 @@ s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData 
 
             dx = player->pos.x - extra->endB.x;
             dz = player->pos.z - extra->endB.z;
-            if (dz * dz + dx * dx < lbl_8029DC84) {
+            if (dz * dz + dx * dx < 1.0f) {
                 taken = 1;
                 if (extra->trigger->flags & 0x800000) {
                     StartActorEvent((s32) g_scene->eventRecords, extra->trigger->unk18, extra->trigger, 2);
@@ -271,7 +251,7 @@ s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData 
             } else {
                 dx = player->pos.x - extra->endA.x;
                 dz = player->pos.z - extra->endA.z;
-                if (dz * dz + dx * dx < lbl_8029DC84) {
+                if (dz * dz + dx * dx < 1.0f) {
                     taken = 1;
                     extra->flags |= 1;
                     if (extra->trigger->flags & 0x800000) {
@@ -284,15 +264,15 @@ s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData 
                 Actor *child;
 
                 basis = extra->basis;
-                basis.m[3][0] = lbl_8029DC6C;
-                basis.m[3][1] = lbl_8029DC6C;
-                basis.m[3][2] = lbl_8029DC6C;
+                basis.m[3][0] = 0.0f;
+                basis.m[3][1] = 0.0f;
+                basis.m[3][2] = 0.0f;
                 RotateVectors(basis.m, &extra->trigger->rot[0], g_unitAxes, 3);
                 extra->trigger->flags &= ~0x40;
                 extra->trigger->flags |= ACTOR_FLAG_ROTATED;
                 FireActorMovementEvent(player, 8);
                 extra->carried = player;
-                extra->unk20 = lbl_8029DC6C;
+                extra->unk20 = 0.0f;
                 extra->state = 1;
                 child = FindNthChildByTreeState(extra->trigger, 5, 0);
                 if (child != NULL) {
@@ -304,11 +284,83 @@ s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData 
                         child->pos = extra->endB;
                         break;
                     }
-                    child->pos.y += lbl_8029DC88;
+                    child->pos.y += 0.5f;
                 }
                 return 1;
             }
         }
     }
     return 0;
+}
+
+/**
+ * @note Address: 0x80063114
+ * @note Size: 0xC
+ * @note Match: 100% (fuzzy)
+ *
+ * Stores a byte into the actor's own extra-data buffer at +0x25.
+ * Confirmed caller is OpSetActorExtraDataByteField0x25 (game/ForwardTwoValues25.c),
+ * reached only through g_actorEventOpcodeTable.
+ */
+void SetActorExtraDataByteField0x25(Actor *actor, s32 value) {
+    void *extraData = actor->extraData;
+    *(s8 *) ((u8 *) extraData + 0x25) = value;
+}
+
+/**
+ * @note Address: 0x80063120
+ * @note Size: 0xC
+ * @note Match: 100.00% (fuzzy)
+ *
+ * Sibling of SetActorExtraDataByteField0x25 above
+ * (retail-contiguous, immediately following it): same
+ * actor-extra-data-setter shape, storing a s32 at +0xA4 instead.
+ */
+void SetActorExtraDataIntField0xA4(Actor *actor, s32 value, f32 unused) {
+    void *extraData = actor->extraData;
+    *(s32 *) ((u8 *) extraData + 0xA4) = value;
+}
+
+/**
+ * @note Address: 0x8006312C
+ * @note Size: 0x204
+ * @note Match: 100% (fuzzy)
+ *
+ * Makes a type 3 actor for `source` with extra data code 0x21: it keeps
+ * the three vectors `from`, `to` and `toEnd`, a timer setup, and the
+ * unit direction from `from` to `toEnd` crossed with Y (its
+ * basis is built from that), and lays `source`'s own basis out the same
+ * way: rot[0] that direction, rot[1] up, rot[2] their normalized cross
+ * product. Returns the new actor.
+ */
+Actor *InitActorCode21(Actor *source, Vec *from, Vec *to, Vec *toEnd) {
+    Actor *actor = AllocActor(3, (u32) source, -1);
+    ActorCode33ExtraData *extra;
+    Vec dir;
+    Vec delta;
+
+    InitCtxSubtypeAndAllocExtraData(actor, 0x21);
+    extra = (ActorCode33ExtraData *) actor->extraData;
+    extra->source = source;
+    extra->to = *to;
+    extra->from = *from;
+    extra->toEnd = *toEnd;
+    extra->unk26 = 0;
+    extra->unk20 = 0.0f;
+    extra->unk24 = 5;
+    SubVec(&delta, &extra->toEnd, &extra->from);
+    CrossVec(&delta, &g_unitAxes[1], &dir);
+    NormalizeVec3(&dir);
+    BuildBasisFromDirection(&dir, &extra->basis);
+    extra->toCopy.x = extra->to.x;
+    extra->toCopy.y = extra->to.y;
+    extra->toCopy.z = extra->to.z;
+    source->rot[0] = dir;
+    source->rot[1] = g_unitAxes[1];
+    CrossVec(&source->rot[1], &source->rot[0], &source->rot[2]);
+    NormalizeVec3(&source->rot[2]);
+    *(s32 *) &extra->zero.x = 0;
+    *(s32 *) &extra->zero.y = 0;
+    *(s32 *) &extra->zero.z = 0;
+    return actor;
 }

@@ -902,9 +902,7 @@ config.libs = [
             Object(NonMatching, "game/TickActorCode1F.c"),
             Object(Matching, "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.c"),
             Object(Matching, "game/InitActorExtraDataForCode1F.c"),
-            Object(NonMatching, "game/GadgetState.c"),  # the gadget state machine (0x800628AC-0x80063114): the tick and its state 0 and 1 steps, which call each other
-            Object(Matching, "game/SetActorExtraDataByteField0x25.c"),
-            Object(Matching, "game/InitActorCode21.c"),
+            Object(NonMatching, "game/ActorCode21.c"),  # ActorCode21: fused from GadgetState.c, SetActorExtraDataByteField0x25.c, InitActorCode21.c (address-contiguous 0x800628AC-0x80063330). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(NonMatching, "game/DrawTimedShapeNode.c"),
             Object(Matching, "game/FreeType3ActorExtraDataResources.c"),
             Object(Matching, "game/LayoutGlyphCells.c"),
@@ -1332,8 +1330,7 @@ config.libs = [
             Object(Matching, "game/fn_80037138.c"),
             Object(Matching, "game/UpdateEmitterParticles.c"),
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
-            Object(NonMatching, "game/TickMeshParticleBurst.c"),
-            Object(NonMatching, "game/SpawnMeshParticleBurstActor.c"),  # SpawnMeshParticleBurstActor (was fn_80039F0C): allocates a type-3 actor and fills a per-vertex particle-burst array from a mesh template with random jitter; called from game/ActorEventHandlerCluster_8002BCB4.c's ForwardSpawnParams4 (real (s32,f32,f32,f32,f32) signature confirmed from that caller before this function was decompiled). NonMatching (up from ~69.75%): fixed a real u16/s16 double-cast bug, a struct-copy shape mismatch, and 4 anonymous-vs-named pooled float constants this session - see file's own comment for details and the remaining register-pressure gap (2 extra GPRs, 1 extra FPR cascading through the whole 5872-byte body, not a logic gap). UPDATED 2026-09-10: fixed a real bug in the main per-shape-entry loop - an m2c-reconstructed upfront `if (count != 0)` zero-check that retail's disasm doesn't have (unconditional entry into the loop body on the first iteration, safe since count is already known nonzero from an earlier bail-out check); rewritten as a real do-while. 76.68% -> 76.92% fuzzy.
+            Object(NonMatching, "game/MeshParticleBurst.c"),  # MeshParticleBurst: fused from TickMeshParticleBurst.c, SpawnMeshParticleBurstActor.c (address-contiguous 0x80039CD8-0x8003B5FC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/fn_8003B5FC.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(NonMatching, "game/DrawChampionAimRibbon.c"),  # fn_8003E8FC (0x8003E8FC-0x8003ED64, size 0x468): previously an unclaimed auto-blob gap. Champion mode's shot-AIMING preview ribbon draw helper (user-confirmed: visible only while actively aiming, gone after the shot launches) - one of the 2 final "deferred, has real Gekko paired-single math" callees of game/LevelStateUpdate.c's own UpdateLevelState (see that file's own top comment). Draws a GX_TRIANGLESTRIP ribbon of count*2 vertices walking a point-history array backward, sampling a gradient color per point (still-unnamed fn_80141740), quantizing+fading it to RGBA bytes (same g_colorQuantizeScale255/GQR2 idiom as game/ActorEventHandlerCluster_8002866C.c's OpStoreQuantizedColorByFlag), and computing a per-point perpendicular-to-travel offset via cross(YAxis, delta) - the SAME real Gekko paired-single cross-product shuffle idiom as game/ComputeTriangleNormal.c (ps_merge10/ps_msub/ps_merge11/ps_merge01/ps_neg), hand-transcribed directly from disasm (m2c fails outright on this function's own dynamic stack-realignment prologue, same class as game/fn_80088198.c). See file's own top comment for the full derivation. NonMatching match (objdiff-cli) - every field/global/asm block verified correct via ground-truth disasm; remaining gap is register/stack-slot allocation around the GXPosition3f32/GXColor4u8 FIFO-write tails, not chased further given the size.
@@ -1359,8 +1356,7 @@ config.libs = [
             Object(NonMatching, "game/AppendActorExtraDataFields.c"),  # Also lands fn_80049DC0 (0x80049DC0, size 0x88, address-contiguous right after) - previously unclaimed: appends b into a 0xc-stride Vec3 array and c into a 4-stride float array (accumulate-or-set based on a flag byte), then increments the shared counter. 7/34-instruction residual (D-form-vs-indexed-addressing tiebreak) - flipped this whole file to NonMatching for that one function; the other 2 functions individually re-verified TRUE 0 diff, unaffected.
             Object(Matching, "game/fn_80049ED0.c"),
             Object(NonMatching, "game/fn_8004A074.c"),
-            Object(NonMatching, "game/TickActorCode0F.c"),
-            Object(NonMatching, "game/SpawnActorCode0F.c"),
+            Object(NonMatching, "game/ActorCode0F.c"),  # ActorCode0F: fused from TickActorCode0F.c, SpawnActorCode0F.c (address-contiguous 0x8004A284-0x8004A698). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/fn_8004A6A4.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),
@@ -1377,9 +1373,7 @@ config.libs = [
             Object(NonMatching, "game/SetLevelSlotStateByteAndFlag.c"),  # fn_800512A8 (0x800512A8, size 0x28): first-time decompile of a previously fully-unclaimed gap. Same ctx/g_levelData substruct shape as CheckAndMarkSlotFlag - sets a level-slot state byte to 7 and a ctx flag byte. NonMatching: pure -O4 register-allocation tie (ctxSub in r6 vs retail's r3) - see file's own top comment.
             Object(Matching, "game/fn_800527D4.c"),
             Object(Matching, "game/fn_80052ED0.c"),
-            Object(NonMatching, "game/HitActorCode13.c"),
-            Object(Matching, "game/TickAttachedProjectile.c"),
-            Object(NonMatching, "game/fn_80053310.c"),
+            Object(NonMatching, "game/ActorCode13.c"),  # ActorCode13: fused from HitActorCode13.c, TickAttachedProjectile.c, fn_80053310.c (address-contiguous 0x80052F14-0x80053624). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/ResetActorCounterByte0x1E_2.c"),
             Object(Matching, "game/UpdateWobbleSpring.c"),
             Object(Matching, "game/Nop_80059F54.c"),
