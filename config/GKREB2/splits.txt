@@ -3708,20 +3708,9 @@ game/SinCosPoly.c:
 game/NormalizeVec2InPlace.c:
 	.text       start:0x80140AC8 end:0x80140B4C
 
-game/ComputeTriangleNormal.c:
-	.text       start:0x80140B4C end:0x80140C38
-
-game/ComputeTriangleCross.c:
-	.text       start:0x80140C38 end:0x80140CB4
-
-game/ComputeNormalizedXZDelta.c:
-	.text       start:0x80140CB4 end:0x80140D50
-
-game/ComputeNormalizedDelta.c:
-	.text       start:0x80140D50 end:0x80140DE4
-
-game/Vec3MathUtils.c:
-	.text       start:0x80140DE4 end:0x80141024
+game/Vec3Math.c:
+	.text       start:0x80140B4C end:0x80141024
+	.sdata2     start:0x802A0050 end:0x802A0058
 
 game/RandomAndFloatSplitUtils.c:
 	.text       start:0x80141024 end:0x80141740

@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
+#include "game/ComputeTriangleCross.h"
 
 #ifdef __MWERKS__
 #define ASM asm
@@ -12,6 +13,90 @@
 #include "game/LerpScreenFadeOverlay.h"
 
 
+#include "game/AddScaledVec4.h"
+
+/**
+ * @note Address: 0x80140B4C
+ * @note Size: 0xEC
+ * @note Match: 100% (fuzzy)
+ *
+ * Writes the normal of triangle p0,p1,p2 to `outNormal`: the cross product
+ * of the consecutive edges p1-p0 and p2-p1, normalized as NormalizeVec3
+ * does (left unnormalized when shorter than kNormalizeEpsilon).
+ * TestSphereVsOrientedBoxNode passes three corners of a quad face.
+ */
+void ComputeTriangleNormal(void *outNormal, void *p0, void *p1, void *p2) {
+    Vec edgeA;
+    Vec edgeB;
+    f32 mag;
+
+    SubVec(&edgeA, p1, p0);
+    SubVec(&edgeB, p2, p1);
+    CrossVec(&edgeA, &edgeB, outNormal);
+    mag = MagVec(outNormal);
+    if (mag >= kNormalizeEpsilon) {
+        ScaleVec(outNormal, outNormal, kFloatOne / mag);
+    }
+}
+
+/**
+ * @note Address: 0x80140C38
+ * @note Size: 0x7C
+ * @note Match: 100% (fuzzy)
+ *
+ * The cross product of triangle p0,p1,p2's consecutive edges, p1-p0 and
+ * p2-p1, into `dst` (ComputeTriangleNormal without the normalize).
+ */
+void ComputeTriangleCross(void *dst, void *p0, void *p1, void *p2) {
+    Vec edgeA;
+    Vec edgeB;
+
+    SubVec(&edgeA, p1, p0);
+    SubVec(&edgeB, p2, p1);
+    CrossVec(&edgeA, &edgeB, dst);
+}
+
+/**
+ * @note Address: 0x80140CB4
+ * @note Size: 0x9C
+ * @note Match: 100% (fuzzy)
+ *
+ * Writes the horizontal (XZ-plane) direction from `from` to `to` into
+ * `dir`, with Y zeroed, normalized unless shorter than kNormalizeEpsilon,
+ * and returns its length.
+ */
+f32 ComputeNormalizedXZDelta(Vec *dir, Vec *from, Vec *to) {
+    f32 mag;
+
+    dir->x = to->x - from->x;
+    dir->z = to->z - from->z;
+    dir->y = 0.0f;
+    mag = MagVec(dir);
+    if (mag >= kNormalizeEpsilon) {
+        ScaleVec(dir, dir, kFloatOne / mag);
+    }
+    return mag;
+}
+
+/**
+ * @note Address: 0x80140D50
+ * @note Size: 0x94
+ * @note Match: 100% (fuzzy)
+ *
+ * Writes the direction from `a` to `b` into `dir` and returns the
+ * distance; `dir` is normalized unless the distance is below
+ * kNormalizeEpsilon.
+ */
+f32 ComputeNormalizedDelta(Vec *dir, Vec *a, Vec *b) {
+    f32 mag;
+
+    SubVec(dir, b, a);
+    mag = MagVec(dir);
+    if (mag >= kNormalizeEpsilon) {
+        ScaleVec(dir, dir, kFloatOne / mag);
+    }
+    return mag;
+}
 
 /**
  * @note Address: 0x80140DE4
@@ -275,8 +360,6 @@ void LerpScreenFadeOverlay(register f32 *out4, register f32 *in4, register f32 *
     }
 #endif
 }
-
-#include "game/AddScaledVec4.h"
 
 /**
  * @note Address: 0x80140FF4

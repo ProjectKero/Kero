@@ -670,7 +670,7 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_80168768.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
-            Object(Matching, "game/Vec3MathUtils.c"),
+            Object(NonMatching, "game/Vec3Math.c"),  # Vec3Math: fused from ComputeTriangleNormal.c, ComputeTriangleCross.c, ComputeNormalizedXZDelta.c, ComputeNormalizedDelta.c, Vec3MathUtils.c (address-contiguous 0x80140B4C-0x80141024). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/TransposeMtx44InPlace.c"),
             Object(Matching, "game/MtxRowConcat.c"),
             Object(Matching, "game/TransformPoints.c"),
@@ -681,8 +681,6 @@ config.libs = [
             Object(Matching, "game/Mtx44Identity.c"),
             Object(NonMatching, "game/SinCosPoly.c"),  # SinCosPoly (was fn_801408F4) - a combined sin+cos polynomial approximation with a quantized-rounding range reduction and quadrant table lookup, real paired-single asm hand-transcribed from disasm. raw_bytes_match 5/49 - one isolated register-choice tie-break at function entry, everything else byte-identical.
             Object(Matching, "game/NormalizeVec2InPlace.c"),
-            Object(Matching, "game/ComputeNormalizedXZDelta.c"),
-            Object(Matching, "game/ComputeNormalizedDelta.c"),
             Object(NonMatching, "game/RenderPipeline.c"),
             Object(Matching, "game/BuildFacingBasisMtx44.c"),
             Object(NonMatching, "game/FlagParentGroup.c"),  # Also lands fn_800B0A2C (0x800B0A2C, size 0x44, address-contiguous right after) - previously unclaimed: walks a linked list stopping the first time a node's state isn't 2/9 or already has every requested flag bit set, else ORs the mask in and advances. 8/17-instruction residual (register-allocation tiebreak) - flipped this whole file to NonMatching for that one function; CheckRenderSlotState itself individually re-verified TRUE 0 diff, unaffected.
@@ -1525,8 +1523,6 @@ config.libs = [
             Object(NonMatching, "game/CollectAabbNodesAlongClippedSegment.c"),  # part of the same unclaimed cluster, right after fn_800B5268.c's driver - walks a node list, builds each node's world AABB (BuildAabbCorners for rotation-aware nodes, inlined equivalent math otherwise), overlap-tests against outList's own query box, then clips a segment against it (4-pass plane clip, confirmed to only ever read back ONE fixed plane's data despite stashing 4 - see file's own comment) before prepending survivors onto outList. No byte-match attempted given the unlanded BuildNodeLocalToWorldMtx dependency and this cluster's usual scalar rewrite gap.
             Object(Matching, "game/SegmentHitsPlane.c"),
             Object(NonMatching, "game/TestPointWithinScaledRadiusOfAabb.c"),  # 2nd function landed from the same unclaimed cluster - point-to-AABB clamped squared-distance-vs-radius test.
-            Object(Matching, "game/ComputeTriangleCross.c"),
-            Object(Matching, "game/ComputeTriangleNormal.c"),
             Object(NonMatching, "game/TestSphereVsOrientedBoxNode.c"),  # sphere-vs-OBB collision test (edge test + face test), the biggest/most intricate function in the cluster, previously deferred as too complex - m2c gave the control flow, 2 paired-single chunks hand-transcribed. 190/912 bytes, 2 real bugs found+fixed, residual is pure scheduling noise.
             Object(Matching, "game/TestAabbAgainstFrustum.c"),
             Object(NonMatching, "game/TestNodeCollisionCluster.c"),  # Fused from TestSegmentVsCapsuleNode.c + TestSegmentVsFaceNode.c + TestPointVsCollisionNode.c + fn_800B6FE0.c: address-contiguous (0x800B66E0-0x800B7328), a real shared-"record"-layout collision-test cluster (each function's own doc comment already cross-references the others by name as siblings dispatching into each other - TestPointVsCollisionNode/fn_800B6FE0 both call into TestSegmentVsFaceNode/TestSegmentVsCapsuleNode with the identical (record, node[, entry]) shape). All 5 functions (including TestSegmentVsFaceNode.c's own static PsAbs helper) still NonMatching individually - see each function's own doc comment for its real residual.
