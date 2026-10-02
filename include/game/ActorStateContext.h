@@ -6,21 +6,7 @@
 
 struct Actor;
 
-/* The state block of a state handler such as fn_8008D69C. Only the fields
- * those handlers touch are named. */
-typedef struct ActorStateContext {
-    u8 pad00[0x1C];
-    struct Actor *child;    /* 0x1C: the actor it is carrying, or NULL */
-    u8 state;               /* 0x20 */
-    u8 pad21;
-    u16 flags;              /* 0x22: 2 carrying, 4 sound played */
-    u8 pad24[0x4C - 0x24];
-    f32 unk4C;              /* 0x4C */
-    u8 pad50[8];
-    struct Actor *owner;    /* 0x58 */
-} ActorStateContext;
-
-/* The extra data of the owner: its state flags and timer. */
+/* The extra data of the owner of a state handler: its state flags and timer. */
 typedef struct OwnerStateExtraData {
     u32 flags;              /* 0x00: 0x40000000 set here, 0x80000000 ends the state */
     u8 pad04[0x94 - 4];

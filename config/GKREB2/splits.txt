@@ -1668,8 +1668,8 @@ game/StartTimedSequence.c:
 game/InitActorCode40.c:
 	.text       start:0x8008CA48 end:0x8008CB1C
 
-game/fn_8008D69C.c:
-	.text       start:0x8008D69C end:0x8008D8B4
+game/TickActorCode39.c:
+	.text       start:0x8008CB1C end:0x8008DD40
 
 game/AppendToFieldArray.c:
 	.text       start:0x8008DD40 end:0x8008DD60

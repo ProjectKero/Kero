@@ -962,7 +962,7 @@ config.libs = [
             Object(NonMatching, "game/TickTimedSequence.c"),
             Object(NonMatching, "game/StartTimedSequence.c"),
             Object(Matching, "game/InitActorCode40.c"),
-            Object(NonMatching, "game/fn_8008D69C.c"),
+            Object(NonMatching, "game/TickActorCode39.c"),
             Object(Matching, "game/AppendToFieldArray.c"),
             Object(Matching, "game/SetSlotVec3Field.c"),
             Object(Matching, "game/BuildSideBasisFromDirection.c"),

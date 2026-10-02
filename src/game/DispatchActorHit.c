@@ -42,7 +42,7 @@
 #include "game/TickActorCode36.h"
 #include "game/TickActorCode37.h"
 #include "game/TickActorCode38.h"
-#include "game/sweep_data/TickActorCode39.h"
+#include "game/TickActorCode39.h"
 #include "game/TickActorCode3A.h"
 #include "game/TickActorCode3B.h"
 #include "game/TickActorCode3C.h"

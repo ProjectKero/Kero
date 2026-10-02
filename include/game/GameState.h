@@ -1135,7 +1135,7 @@ typedef struct LevelData {
     };
     u8 pad280[0x294 - 0x280];
     struct Actor *player;       /* 0x294: the level player (the frog everything chases); NULL between turns */
-    u8 pad298[4];
+    struct Actor *partner;      /* 0x298: the second player's actor (valid while pendingEvent is not -1) */
     s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */
     u8 pad2A0[0x2CE - 0x2A0];
     u8 startZone;               /* 0x2CE: which CourseZone the level starts at */

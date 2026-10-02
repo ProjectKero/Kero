@@ -1,0 +1,32 @@
+#ifndef GAME_ACTORCODE39EXTRADATA_H
+#define GAME_ACTORCODE39EXTRADATA_H
+
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/Actor.h"
+
+/* The extra data of ACTOR_CODE_39 (0x90 bytes), the controller of a creature
+ * that takes the player in its arms and carries it off: `owner` is the
+ * creature's render slot, `rider` the player it has hold of. */
+typedef struct ActorCode39ExtraData {
+    u8 pad00[0x1C];
+    Actor *rider;           /* 0x1C: the player it is going for or carrying, or NULL */
+    u8 state;               /* 0x20: 0 waits for the player, 1 turns to it, 3 carries it, 4 walks back,
+                             * 6 puts it down, 8 and 9 reset */
+    u8 holderCount;         /* 0x21 */
+    u16 flags;              /* 0x22: 1 = stand on the ground, 2 = carrying, 4 = the throw sound played */
+    Actor *holders[10];     /* 0x24: actors told about the rider as the creature passes them */
+    f32 timer;              /* 0x4C: seconds in the state */
+    f32 eventClock;         /* 0x50: seconds the course's hazard events count on */
+    f32 stride;             /* 0x54: how far one unit of the creature's root motion moves it */
+    Actor *owner;           /* 0x58 */
+    Vec home;               /* 0x5C: where the creature starts and returns to */
+    Vec homeForward;        /* 0x68: its heading there */
+    u8 pad74[4];
+    f32 groundY;            /* 0x78 */
+    u8 pad7C[4];
+    Vec target;             /* 0x80: where it takes the rider */
+    Actor *sfxEmitter;      /* 0x8C: the sound it plays while it walks back, or NULL */
+} ActorCode39ExtraData;
+
+#endif
