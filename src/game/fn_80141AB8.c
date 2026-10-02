@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80141AB8
  * @note Size: 0x218
- * @note Match: 99.59% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * SetSceneCameraLookAt's twin for a DirectionBasis: `basis->dir` becomes
  * the unit direction from `eye` to `target`, `basis->up` the part of `up`
@@ -40,8 +40,7 @@ BOOL fn_80141AB8(DirectionBasis *basis, Vec *eye, Vec *target, Vec *up) {
         axis.z = kMtxZero;
         ScaleAddVec(&side, &forward, -forward.y, &axis);
         if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {
-            axis.x = kMtxZero;
-            axis.y = kMtxZero;
+            axis.y = axis.x = kMtxZero;
             axis.z = kMtxOne;
             ScaleAddVec(&side, &forward, -forward.y, &axis);
             if (lbl_802A0094 > (length = ComputeDistance3D(&side.x))) {

@@ -125,7 +125,7 @@ s32 UpdateResultsPopupPhase(void *ctx_, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x80070340
  * @note Size: 0x400
- * @note Match: 98.36% (fuzzy)
+ * @note Match: 98.75% (fuzzy)
  *
  * Results phase 5: the score tally. Step 0 hands every other player's time to
  * the winner (capped at 999999), turns each player's time into the digits to
@@ -165,8 +165,7 @@ s32 UpdateResultsTallyPhase(void *ctx_, PadSlot *pad, f32 dt) {
             memset(ctx->bonusDigits[p], 0xFF, 6);
             WriteScoreDigits(ctx->bonusDigits[p], g_levelTransitionParams.time[p]);
         }
-        ctx->moneyClamped = ctx->moneyCounter;
-        ctx->moneyStart = ctx->moneyCounter;
+        ctx->moneyStart = ctx->moneyClamped = ctx->moneyCounter;
         for (p = 0; p < g_levelTransitionParams.playerCount; p++) {
             s32 d;
 
@@ -348,8 +347,7 @@ s32 UpdateResultsDigitRevealPhase(void *ctx_, PadSlot *pad, f32 dt) {
             ctx->prevBonusDigits[p][0] = ctx->bonusDigits[p][0];
             for (d = 0; d < 6; d++) {
                 ctx->tally[p][d].roll = kFloatZero;
-                ctx->tally[p][d].cur = 0xFF;
-                ctx->tally[p][d].next = 0xFF;
+                ctx->tally[p][d].next = ctx->tally[p][d].cur = 0xFF;
                 ctx->tally[p][d].from = ctx->bonusDigits[p][d];
                 ctx->tally[p][d].to = ctx->bonusDigits[p][d];
             }

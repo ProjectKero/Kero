@@ -11,7 +11,7 @@
 /**
  * @note Address: 0x80040644
  * @note Size: 0x3D0
- * @note Match: 96.87% (fuzzy)
+ * @note Match: 97.04% (fuzzy)
  *
  * Builds g_sweepQuery for the part of `path` from `first`: its frame has the
  * horizontal direction from the first point to the last as axes[2], up as
@@ -41,15 +41,9 @@ s32 CollectSweepPathNodes(MotionSweep *sweep, Vec *path, s32 first, s32 count) {
     }
     *(Vec *) g_sweepQuery.axes[1] = g_unitAxes[1];
     CrossVec((Vec *) g_sweepQuery.axes[1], dir, (Vec *) g_sweepQuery.axes[0]);
-    g_sweepQuery.frameMin.x = lbl_8029D27C;
-    g_sweepQuery.frameMin.y = lbl_8029D27C;
-    g_sweepQuery.frameMin.z = lbl_8029D27C;
-    g_sweepQuery.frameMax.x = lbl_8029D27C;
-    g_sweepQuery.frameMax.y = lbl_8029D27C;
+    g_sweepQuery.frameMax.y = g_sweepQuery.frameMax.x = g_sweepQuery.frameMin.z = g_sweepQuery.frameMin.y = g_sweepQuery.frameMin.x = lbl_8029D27C;
     g_sweepQuery.frameMax.z = length;
-    g_sweepQuery.boxMax = *start;
-    g_sweepQuery.boxMin = *start;
-    g_sweepQuery.origin = *start;
+    g_sweepQuery.origin = g_sweepQuery.boxMin = g_sweepQuery.boxMax = *start;
     g_sweepQuery.hasToLocal = 0;
 
     point = path + (first + 1);

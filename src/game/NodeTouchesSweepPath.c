@@ -16,7 +16,7 @@
 /**
  * @note Address: 0x80040A14
  * @note Size: 0x5D8
- * @note Match: 92.71% (fuzzy)
+ * @note Match: 92.79% (fuzzy)
  *
  * Whether `node` touches the part of the swept path that lies beside it. The
  * node's box corners are taken into the query's frame (the node's
@@ -51,11 +51,9 @@ s32 NodeTouchesSweepPath(SweepQuery *query, Actor *node, Vec *path, s32 count) {
     BuildNodeLocalToWorldMtx(mtx.m, node);
     ConcatMtx44(mtx.m, mtx.m, query->toLocal);
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, mtx.m);
-    box[0].x = kSweepFltMax;
-    box[0].y = kSweepFltMax;
+    box[0].y = box[0].x = kSweepFltMax;
     box[0].z = corners[0].z;
-    box[1].x = kSweepNegFltMax;
-    box[1].y = kSweepNegFltMax;
+    box[1].y = box[1].x = kSweepNegFltMax;
     box[1].z = corners[0].z;
     walk = &corners[1];
     for (i = 0; i < 7; i++, walk++) {

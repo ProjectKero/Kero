@@ -44,8 +44,7 @@ s32 fn_8004A284(ActorTick *tick, Actor *actor) {
             f32 scale = actor->scale.x;
 
             actor->scale.x = lbl_8029D474 * (target - scale) + scale;
-            actor->scale.y = actor->scale.x;
-            actor->scale.z = actor->scale.x;
+            actor->scale.z = actor->scale.y = actor->scale.x;
             break;
         }
         case 1:

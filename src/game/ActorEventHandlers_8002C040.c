@@ -3526,7 +3526,7 @@ void OpForwardTwoLookupsWithResult1(ActorEventRecord *record, void *stack) {
 /**
  * @note Address: 0x8002EDF4
  * @note Size: 0x130
- * @note Match: 65.96% (fuzzy)
+ * @note Match: 79.53% (fuzzy)
  *
  * Two independent, separately-gated blocks writing into
  * g_motionTrailBuffer (see include/game/MotionTrailBuffer.h):
@@ -3556,9 +3556,8 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
     if (argStack[-3] >= 0) {
-        u16 *counterPtr = &g_motionTrailBuffer.ringCounter;
-        u16 counter = *counterPtr;
-        s32 prevIdx = (counter == 0) ? 0 : counter - 1;
+        u16 counter = g_motionTrailBuffer.ringCounter;
+        s32 prevIdx = (counter > 0) ? counter - 1 : 0;
         MotionTrailBufferEntry *cur = &g_motionTrailBuffer.ring[counter];
         MotionTrailBufferEntry *prev = &g_motionTrailBuffer.ring[prevIdx];
         u32 color = ((argStack[-6] & 0xFF) << 24) | ((argStack[-5] & 0xFF) << 16) | ((argStack[-4] & 0xFF) << 8) | 0xFF;
@@ -3566,17 +3565,15 @@ void OpAppendMotionTrailHistoryEntries(ActorEventRecord *record, void *stack) {
         cur->color = color;
         cur->time = (1.0f / 30.0f) * (f32) argStack[-3];
         prev->prevCounter = counter;
-        *counterPtr = counter + 1;
+        g_motionTrailBuffer.ringCounter++;
     }
 
     if (argStack[-1] >= 0) {
-        u16 *counterPtr = &g_motionTrailBuffer.entryCount2;
-        u16 counter2 = *counterPtr;
         Actor *ptr = g_actorTable[argStack[-2] - 1];
 
-        g_motionTrailBuffer.entryKinds2[counter2] = ptr->param2;
-        g_motionTrailBuffer.entryTimes2[counter2] = (1.0f / 30.0f) * (f32) argStack[-1];
-        *counterPtr = counter2 + 1;
+        g_motionTrailBuffer.entryKinds2[g_motionTrailBuffer.entryCount2] = ptr->param2;
+        g_motionTrailBuffer.entryTimes2[g_motionTrailBuffer.entryCount2] = (1.0f / 30.0f) * (f32) argStack[-1];
+        g_motionTrailBuffer.entryCount2++;
     }
 }
 
