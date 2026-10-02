@@ -908,6 +908,7 @@ config.libs = [
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(NonMatching, "game/OrbitRing.c"),
             Object(NonMatching, "game/GlowRings.c"),  # GlowRings: fused from fn_80069084.c, TickFadeOutCountdown.c, DrawGlowRings.c (address-contiguous 0x80069084-0x800698DC). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
+            Object(NonMatching, "game/ActorCode2A.c"),
             Object(Matching, "game/SetCurrentActorContext.c"),
             Object(Matching, "game/ResetSpawnParamRecordCluster.c"),
             Object(NonMatching, "game/AppendSquaredValueCluster_800748C0.c"),  # fn_800748C0/fn_800748F0/fn_80074920 (0x800748C0-0x8007494C): first-time decompile of a previously fully-unclaimed gap. fn_800748C0 appends into a 2-array record (lbl_80263DC8); fn_800748F0/fn_80074920 are 2 alternate "append b^2" categories in lbl_80263DEC, selected by a caller-side mode switch. fn_80074920 TRUE 100%; fn_800748C0/fn_800748F0 NonMatching, both pure register/addressing-mode ties - see file's own top comment.

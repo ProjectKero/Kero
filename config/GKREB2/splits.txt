@@ -1286,6 +1286,9 @@ game/RingBufferEntryHelpers.c:
 game/InitActorCode2A.c:
 	.text       start:0x80074248 end:0x800742EC
 
+game/ActorCode2A.c:
+	.text       start:0x800742EC end:0x800747FC
+
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
 
