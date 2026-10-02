@@ -1,3 +1,4 @@
+#include "game/CheckObjectTrigger.h"
 #include <dolphin/types.h>
 #include <float.h>
 #include "game/SharedConstants.h"
@@ -35,7 +36,6 @@ typedef void (*ActorTypeCallback)(void *scene, void *node);
  * through this table's generic 2-arg type the same way this project's
  * other dispatch tables (e.g. game/GameStates.c's own) call through a
  * wider pointer type than some slots' own real bodies read. */
-extern s32 CheckObjectTrigger(void *owner, void *trigger);
 extern s32 TreeStateCallbackNoop2(void);
 extern s32 TreeStateCallbackNoop1(void);
 
