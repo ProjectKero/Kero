@@ -11,6 +11,7 @@
 #include "game/Message.h"
 #include "game/game.h"
 #include "game/fn_800AD458.h"
+#include "game/ScorecardContext.h"
 #include "game/SetVec3.h"
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/SetScreenFadeOverlayEasingType.h"
@@ -21,7 +22,6 @@
 #include "game/Color4f.h"
 #include "game/SaveSlotState.h"
 
-extern void *lbl_8029C0F0; /* scorecard-screen context blob, see game/ScorecardState.c */
 
 extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
@@ -31,10 +31,10 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
 /**
  * @note Address: 0x80075FB0
  * @note Size: 0x808
- * @note Match: 79.53% (fuzzy)
+ * @note Match: 80.74% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `init`. Allocates a 0x204-byte
- * context blob (`lbl_8029C0F0`, the same global `game/ScorecardState.c`'s
+ * context blob (`g_scorecardContext`, the same global `game/ScorecardState.c`'s
  * own already-landed `ExitScorecardState` frees) and sets its own
  * view-mode byte (`ctx+0x18`: exit reason 4 -> 1, reason 5 -> 2, anything
  * else -> 0 - the SAME reason values `game/ResultsState.c`'s own
@@ -123,19 +123,19 @@ extern f32 lbl_8029E1D8, lbl_8029E210, lbl_8029E220, lbl_8029E230, lbl_8029E234,
  */
 void InitScorecardState(void) {
     void *scene = g_scene;
-    u8 *ctx = (u8 *) Z_Malloc(0x204);
+    ScorecardContext *ctx = (ScorecardContext *) Z_Malloc(sizeof(ScorecardContext));
     s32 planet;
     f32 zeroFloat;
     s32 i;
 
-    lbl_8029C0F0 = ctx;
-    memset(ctx, 0, 0x204);
-    *(f32 *) (ctx + 0x14) = lbl_8029E234;
+    g_scorecardContext = ctx;
+    memset(ctx, 0, sizeof(ScorecardContext));
+    ctx->unk14 = lbl_8029E234;
 
     switch (g_levelTransitionParams.exitReason) {
-    case 4: ctx[0x18] = 1; break;
-    case 5: ctx[0x18] = 2; break;
-    default: ctx[0x18] = 0; break;
+    case 4: ctx->viewMode = 1; break;
+    case 5: ctx->viewMode = 2; break;
+    default: ctx->viewMode = 0; break;
     }
 
     /* CORRECTED 2026-09-06: ground-truth disasm shows this whole block is
@@ -153,7 +153,7 @@ void InitScorecardState(void) {
      * offset]` (reset block) or `g_levelTransitionParams[snd[0x41] +
      * fixed offset]` (comparison-result block, index computed fresh
      * each time, not cached either) directly off the ONE shared array. */
-    if (ctx[0x18] != 0) {
+    if (ctx->viewMode != 0) {
         u8 *snd = (u8 *) g_currentSaveSlot;
 
         if (snd[0x41] == 0) {
@@ -174,10 +174,10 @@ void InitScorecardState(void) {
             g_levelTransitionParams.players[1].holeResults[snd[0x41]] = 1;
         }
 
-        ctx[0x20] = (u8) (g_levelTransitionParams.players[0].holeResults[0] + 1); ctx[0x24] = (u8) (g_levelTransitionParams.players[1].holeResults[0] + 1);
-        ctx[0x21] = (u8) (g_levelTransitionParams.players[0].holeResults[1] + 1); ctx[0x25] = (u8) (g_levelTransitionParams.players[1].holeResults[1] + 1);
-        ctx[0x22] = (u8) (g_levelTransitionParams.players[0].holeResults[2] + 1); ctx[0x26] = (u8) (g_levelTransitionParams.players[1].holeResults[2] + 1);
-        ctx[0x23] = (u8) (g_levelTransitionParams.players[0].holeResults[3] + 1); ctx[0x27] = (u8) (g_levelTransitionParams.players[1].holeResults[3] + 1);
+        ctx->holeIcons[0][0] = (u8) (g_levelTransitionParams.players[0].holeResults[0] + 1); ctx->holeIcons[1][0] = (u8) (g_levelTransitionParams.players[1].holeResults[0] + 1);
+        ctx->holeIcons[0][1] = (u8) (g_levelTransitionParams.players[0].holeResults[1] + 1); ctx->holeIcons[1][1] = (u8) (g_levelTransitionParams.players[1].holeResults[1] + 1);
+        ctx->holeIcons[0][2] = (u8) (g_levelTransitionParams.players[0].holeResults[2] + 1); ctx->holeIcons[1][2] = (u8) (g_levelTransitionParams.players[1].holeResults[2] + 1);
+        ctx->holeIcons[0][3] = (u8) (g_levelTransitionParams.players[0].holeResults[3] + 1); ctx->holeIcons[1][3] = (u8) (g_levelTransitionParams.players[1].holeResults[3] + 1);
     }
 
     ResetScene(scene);
@@ -187,48 +187,48 @@ void InitScorecardState(void) {
     planet = (g_levelTransitionParams.courseIndex - 8) >> 2;
     switch (planet) {
     case PLANET_LAVATRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x29 : 0x2E], FALSE, NULL);
-        *(u32 *) (ctx + 0x28) = 0xDD7ACFFF;
-        *(u32 *) (ctx + 0x2C) = 0x7841BEFF;
+        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x29 : 0x2E], FALSE, NULL);
+        ctx->gradientTop = 0xDD7ACFFF;
+        ctx->gradientBottom = 0x7841BEFF;
         break;
     case PLANET_TECHTRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2A : 0x2F], FALSE, NULL);
-        *(u32 *) (ctx + 0x28) = 0xEDC9D6FF;
-        *(u32 *) (ctx + 0x2C) = 0xC1AEFFFF;
+        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2A : 0x2F], FALSE, NULL);
+        ctx->gradientTop = 0xEDC9D6FF;
+        ctx->gradientBottom = 0xC1AEFFFF;
         break;
     case PLANET_FROSTICLE:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2B : 0x30], FALSE, NULL);
-        *(u32 *) (ctx + 0x28) = 0xA9DDFFFF;
-        *(u32 *) (ctx + 0x2C) = 0x54D5D9FF;
+        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2B : 0x30], FALSE, NULL);
+        ctx->gradientTop = 0xA9DDFFFF;
+        ctx->gradientBottom = 0x54D5D9FF;
         break;
     case PLANET_HYPNOTRON:
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x2C : 0x31], FALSE, NULL);
-        *(u32 *) (ctx + 0x28) = 0x8F26F5FF;
-        *(u32 *) (ctx + 0x2C) = 0x2738AEFF;
+        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x2C : 0x31], FALSE, NULL);
+        ctx->gradientTop = 0x8F26F5FF;
+        ctx->gradientBottom = 0x2738AEFF;
         break;
     default: /* PLANET_RIBBETOPIA */
-        fn_800AD458(scene, &g_stateAssetTable[ctx[0x18] == 0 ? 0x28 : 0x2D], FALSE, NULL);
-        *(u32 *) (ctx + 0x28) = 0x29E86FFF;
-        *(u32 *) (ctx + 0x2C) = 0x29D9A1FF;
+        fn_800AD458(scene, &g_stateAssetTable[ctx->viewMode == 0 ? 0x28 : 0x2D], FALSE, NULL);
+        ctx->gradientTop = 0x29E86FFF;
+        ctx->gradientBottom = 0x29D9A1FF;
         break;
     }
 
     SetSyncDvdRead();
-    ctx[0x19] = 1;
-    ctx[0x1A] = 0x14;
-    ctx[0x1F] = (u8) (*((u8 *) g_currentSaveSlot + 0x41) + 1);
+    ctx->unk19 = 1;
+    ctx->unk1A = 0x14;
+    ctx->holeCount = (u8) (*((u8 *) g_currentSaveSlot + 0x41) + 1);
 
-    if (ctx[0x18] != 0) {
+    if (ctx->viewMode != 0) {
         u8 *rec = (u8 *) &g_levelTransitionParams;
         s32 p0Total = 0;
         s32 p1Total = 0;
 
         for (i = 0; i < 4; i++) {
-            *(s16 *) (ctx + 0x1FC + (i / 2) * 4 + (i % 2) * 2) = *(s16 *) (rec + i * 0x24 + 4);
-            if (ctx[0x20 + i] == 2) {
+            ctx->playerId[i] = *(s16 *) (rec + i * 0x24 + 4);
+            if (ctx->holeIcons[0][i] == 2) {
                 p0Total += 1;
             }
-            if (ctx[0x24 + i] == 2) {
+            if (ctx->holeIcons[1][i] == 2) {
                 p1Total += 1;
             }
         }
@@ -248,8 +248,8 @@ void InitScorecardState(void) {
          * .data symbol, copied here as ONE word store. */
         *(s32 *) used = lbl_802A00C0;
 
-        ctx[0x1C] = (u8) playerCount;
-        ctx[0x1D] = 0;
+        ctx->playerCount = (u8) playerCount;
+        ctx->digitTotal = 0;
 
         for (pos = 0; pos < playerCount; pos++) {
             s32 bestIdx = 0;
@@ -271,15 +271,15 @@ void InitScorecardState(void) {
             }
             used[bestIdx] = 1;
 
-            *(s16 *) (ctx + 0x1FC + pos * 2) = *(s16 *) ((u8 *) &g_levelTransitionParams + bestIdx * 0x24 + 4);
+            ctx->playerId[pos] = *(s16 *) ((u8 *) &g_levelTransitionParams + bestIdx * 0x24 + 4);
             if (prevBest != (s32) bestVal) {
                 rank = pos;
             }
-            ctx[0x1F8 + pos] = (u8) rank;
+            ctx->rank[pos] = (u8) rank;
             prevBest = (s32) bestVal;
 
             clamped = bestVal > 99999 ? 99999 : bestVal;
-            digits = ctx + 0x1E0 + pos * 5;
+            digits = ctx->digits[pos];
             digitCount = 0;
             while (clamped != 0) {
                 digits[digitCount] = (u8) (clamped % 10);
@@ -290,8 +290,8 @@ void InitScorecardState(void) {
                 digits[0] = 0;
                 digitCount = 1;
             }
-            ctx[0x1F4 + pos] = (u8) digitCount;
-            ctx[0x1D] = (u8) (ctx[0x1D] + digitCount);
+            ctx->digitCount[pos] = (u8) digitCount;
+            ctx->digitTotal = (u8) (ctx->digitTotal + digitCount);
         }
     }
 
@@ -316,7 +316,7 @@ void InitScorecardState(void) {
      * tie-break artifact. */
     zeroFloat = lbl_8029E1D8;
     for (i = 0; i < 3; i++) {
-        f32 *panel = (f32 *) (ctx + 0x30 + i * 0x90);
+        f32 *panel = (f32 *) &ctx->sprites[i * 3];
 
         panel[1] = zeroFloat;  panel[0] = zeroFloat;
         panel[5] = zeroFloat;  panel[4] = zeroFloat;
@@ -340,18 +340,18 @@ void InitScorecardState(void) {
         panel[0x22] = zeroFloat; panel[0x1E] = zeroFloat; panel[0x1A] = zeroFloat;
     }
 
-    *(f32 *) (ctx + 0xF0) = lbl_8029E23C; *(f32 *) (ctx + 0xF4) = lbl_8029E23C;
-    *(f32 *) (ctx + 0x100) = lbl_8029E240; *(f32 *) (ctx + 0x104) = lbl_8029E240;
-    *(f32 *) (ctx + 0x110) = lbl_8029E244; *(f32 *) (ctx + 0x114) = lbl_8029E244;
-    *(f32 *) (ctx + 0x120) = lbl_8029E248; *(f32 *) (ctx + 0x124) = lbl_8029E248;
-    *(f32 *) (ctx + 0x130) = lbl_8029E240; *(f32 *) (ctx + 0x134) = lbl_8029E240;
-    *(f32 *) (ctx + 0x150) = zeroFloat; *(f32 *) (ctx + 0x154) = zeroFloat;
-    *(f32 *) (ctx + 0x160) = lbl_8029E240; *(f32 *) (ctx + 0x164) = lbl_8029E240;
-    *(f32 *) (ctx + 0x180) = lbl_8029E220; *(f32 *) (ctx + 0x184) = lbl_8029E220;
-    *(f32 *) (ctx + 0x190) = lbl_8029E230; *(f32 *) (ctx + 0x194) = lbl_8029E230;
-    *(f32 *) (ctx + 0x1B0) = lbl_8029E23C; *(f32 *) (ctx + 0x1B4) = lbl_8029E23C;
-    *(f32 *) (ctx + 0x1C0) = lbl_8029E24C; *(f32 *) (ctx + 0x1C4) = lbl_8029E24C;
-    *(f32 *) (ctx + 0x1D0) = zeroFloat; *(f32 *) (ctx + 0x1D4) = zeroFloat;
+    ctx->sprites[4].x.value = lbl_8029E23C; ctx->sprites[4].x.target = lbl_8029E23C;
+    ctx->sprites[4].y.value = lbl_8029E240; ctx->sprites[4].y.target = lbl_8029E240;
+    ctx->sprites[4].size.value = lbl_8029E244; ctx->sprites[4].size.target = lbl_8029E244;
+    ctx->sprites[5].x.value = lbl_8029E248; ctx->sprites[5].x.target = lbl_8029E248;
+    ctx->sprites[5].y.value = lbl_8029E240; ctx->sprites[5].y.target = lbl_8029E240;
+    ctx->sprites[6].x.value = zeroFloat; ctx->sprites[6].x.target = zeroFloat;
+    ctx->sprites[6].y.value = lbl_8029E240; ctx->sprites[6].y.target = lbl_8029E240;
+    ctx->sprites[7].x.value = lbl_8029E220; ctx->sprites[7].x.target = lbl_8029E220;
+    ctx->sprites[7].y.value = lbl_8029E230; ctx->sprites[7].y.target = lbl_8029E230;
+    ctx->sprites[8].x.value = lbl_8029E23C; ctx->sprites[8].x.target = lbl_8029E23C;
+    ctx->sprites[8].y.value = lbl_8029E24C; ctx->sprites[8].y.target = lbl_8029E24C;
+    ctx->sprites[8].size.value = zeroFloat; ctx->sprites[8].size.target = zeroFloat;
 
     {
         void *viewport = ((Scene *) scene)->activeView;

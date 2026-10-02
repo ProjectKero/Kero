@@ -15,11 +15,11 @@
 #include "game/fn_80075208.h"
 #include "game/LanguageStringTables.h"
 #include "game/fn_80075838.h"
+#include "game/ScorecardContext.h"
+#include "game/ScorecardRects.h"
 
-extern u8 lbl_8016C9B0[0x320]; /* claimed data table, see game/sweep_data/sweep_data_8016A5F8.c - real field layout not recovered, used here purely as a TexturedRect-shaped quad source */
 #include "game/ScreenFadeOverlay.h"
 #include "game/DolphinRuntimeState.h"
-extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/ScorecardState.c */
 
 /* game/SetTevPresetA.c, no header export yet */
 /* one of this state's own not-yet-decompiled per-tab draw helpers */
@@ -28,10 +28,10 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
 /**
  * @note Address: 0x800749B0
  * @note Size: 0x2C8
- * @note Match: 82.62% (fuzzy)
+ * @note Match: 83.69% (fuzzy)
  *
  * Game state 9 (GAME_STATE_SCORECARD)'s `update`. `ctx` is the scorecard
- * screen's own context blob (the file-scope `lbl_8029C0F0`, already
+ * screen's own context blob (the file-scope `g_scorecardContext`, already
  * referenced by name - as an opaque `void*` - by game/ScorecardState.c's
  * own already-landed `ExitScorecardState`).
  *
@@ -94,7 +94,7 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * near-identical copies, one per `ctx+0x18==2`/else gating window), not
  * a single call site behind a ternary. decomp-permuter closed 4 more
  * bytes (score 6560 -> 5245): the tab==0 branch's own `packed` local
- * must be a dead, uninitialized declaration with `ctx[0x1E]` re-read
+ * must be a dead, uninitialized declaration with `ctx->scroll` re-read
  * fresh at each loop use (not cached at all), while the tab!=0
  * branch's `packed` must be declared `unsigned int` rather than `u8`
  * despite only ever holding a byte value - both landed via the exact
@@ -108,14 +108,14 @@ extern void *lbl_8029C0F0;     /* scorecard-screen context blob, see game/Scorec
  * cited above are unconfirmed.
  */
 void UpdateScorecardState(s32 elapsedFrames) {
-    u8 *ctx = (u8 *) lbl_8029C0F0;
+    ScorecardContext *ctx = g_scorecardContext;
 
     fn_80075838(ctx, elapsedFrames, lbl_8016C9B0);
 
     if (g_frameUpdateSuspended == 0) {
         ResetRenderState();
         SetTextRenderState();
-        DrawFullscreenGradientQuad(*(s32 *) (ctx + 0x28), *(s32 *) (ctx + 0x2C));
+        DrawFullscreenGradientQuad(ctx->gradientTop, ctx->gradientBottom);
 
         /* CORRECTED 2026-09-06: ground-truth disasm shows the render-slot
          * portrait lookup + 9x6 tile-grid draw is NOT run unconditionally
@@ -126,11 +126,11 @@ void UpdateScorecardState(s32 elapsedFrames) {
          * all). The previous pass's single shared loop fed by a ternary
          * quad pointer ran this whole block even when tab==0, a real
          * over-eager-draw bug, not just a register-alloc gap. */
-        if (ctx[0x18] != 0) {
+        if (ctx->viewMode != 0) {
             Actor *countHolder = g_actorTable[6];
             u16 count = countHolder->param2;
             ShapeRecord *shape = g_scene->shapeTable->entries[count].shape;
-            unsigned int packed = ctx[0x1E];
+            unsigned int packed = ctx->scroll;
             s32 row, col;
 
             EnableBlendingB();
@@ -142,7 +142,7 @@ void UpdateScorecardState(s32 elapsedFrames) {
                     s32 dx = (packed & 0x7F) + ((col - 1) << 7);
                     s32 dy = row * 0x40 - (packed & 0x3F);
 
-                    DrawQuadOffsetXY((TexturedRect *) (lbl_8016C9B0 + 0x10), 1, dx, dy);
+                    DrawQuadOffsetXY(&lbl_8016C9B0[1], 1, dx, dy);
                 }
             }
 
@@ -152,19 +152,19 @@ void UpdateScorecardState(s32 elapsedFrames) {
              * identical banner blocks, one per tab==2/else gating
              * window), not a single shared call site behind a ternary
              * condition. */
-            if (ctx[0x18] == 2) {
-                if (ctx[0x1F] < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
+            if (ctx->viewMode == 2) {
+                if (ctx->holeCount < 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&lbl_8016C9B0[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
             } else {
-                if (ctx[0x1F] == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
+                if (ctx->holeCount == 4 && g_levelTransitionParams.players[0].score == g_levelTransitionParams.players[1].score) {
                     SetTexturedBlendState();
                     SetTevPresetA(1);
-                    DrawColoredQuadAtCorners((TexturedRect *) (lbl_8016C9B0 + 0x310), 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
+                    DrawColoredQuadAtCorners(&lbl_8016C9B0[0x31], 1, 0x7F, 0x50, 0x16D, 0x230, 0x1AD);
                     SetFontAtlas(0);
                     DrawMultilineText(0x56, 0x170, 0x12, 0x14, 1, g_activeVsSetupStringTable->modeDescription[2], (u32) -1);
                 }
@@ -182,10 +182,10 @@ void UpdateScorecardState(s32 elapsedFrames) {
 
             for (row = 0; row < 9; row++) {
                 for (col = 0; col < 6; col++) {
-                    s32 dx = (ctx[0x1E] & 0x7F) + ((col - 1) << 7);
-                    s32 dy = row * 0x40 - (ctx[0x1E] & 0x3F);
+                    s32 dx = (ctx->scroll & 0x7F) + ((col - 1) << 7);
+                    s32 dy = row * 0x40 - (ctx->scroll & 0x3F);
 
-                    DrawQuadOffsetXY((TexturedRect *) lbl_8016C9B0, 1, dx, dy);
+                    DrawQuadOffsetXY(lbl_8016C9B0, 1, dx, dy);
                 }
             }
 

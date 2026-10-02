@@ -1,3 +1,4 @@
+#include "game/ScorecardContext.h"
 #include "game/CandidateActors.h"
 #include "game/BottleCapGallery.h"
 #include <dolphin/types.h>
@@ -104,7 +105,8 @@ u8 lbl_8029C104[0x4];
 void *g_vsSetupState;
 u8 lbl_8029C0FC[0x4];
 THPPlayer *g_thpPlayer;
-u8 lbl_8029C0F0[0x8];
+u8 lbl_8029C0F4[0x4];
+ScorecardContext *g_scorecardContext;
 Actor *lbl_8029C0EC;
 void *lbl_8029C0E8;
 u8 lbl_8029C0E4[0x4];

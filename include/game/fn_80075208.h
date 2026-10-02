@@ -2,7 +2,8 @@
 #define GAME_FN_80075208
 
 #include <dolphin/types.h>
+#include "game/ScorecardContext.h"
 
-void fn_80075208(void *ctx);
+void fn_80075208(ScorecardContext *ctx);
 
 #endif

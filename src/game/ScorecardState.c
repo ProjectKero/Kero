@@ -1,5 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Scene.h"
+#include "game/ScorecardContext.h"
 #include "m2c_macros.h"
 #include "doom/z_zone.h"
 #include "game/AmbientSoundChannel.h"
@@ -16,15 +17,11 @@
  * state's `init`/`update`.
  */
 void ExitScorecardState(void) {
-
-    extern void *lbl_8029C0F0;
-
     SetAmbientSoundChannel(0, 0);
 
     ResetScene(g_scene);
 
-    Z_Free(lbl_8029C0F0);
+    Z_Free(g_scorecardContext);
 
-    lbl_8029C0F0 = 0;
-
+    g_scorecardContext = NULL;
 }
