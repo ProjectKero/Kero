@@ -1,4 +1,5 @@
 #include <dolphin/types.h>
+#include "game/CharacterStats.h"
 #include "game/ThrowSpeedScales.h"
 #include "game/SharedConstants.h"
 #include <dolphin/pad.h>
@@ -303,20 +304,9 @@ typedef struct { u32 a, b, c; } WordTriple;
 /* Mtx44 affine-invert, game/AxisAngleToMtx44.c */
 
 
-/* A character's 7 stat words, copied into the player's record. */
-typedef struct CharacterStats {
-    u32 words[7];
-} CharacterStats;
 
 
 
-/* Typed views of two tables sweep data still defines as raw words: the frog
- * models by preset (sweep_data_80167448.c) and the stats by character kind
- * (sweep_data_80168768.c). */
-extern ModelAsset lbl_80167700[15];
-
-
-extern CharacterStats lbl_80168BE8[20];
 
 
 

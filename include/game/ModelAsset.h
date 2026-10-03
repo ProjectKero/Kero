@@ -10,6 +10,9 @@ typedef struct ModelAsset {
     char *name;
 } ModelAsset;
 
+/* The frog model of each preset. */
+extern ModelAsset lbl_80167700[15];
+
 typedef struct ScaledModelAsset {
     char *msfPath;
     char *name;

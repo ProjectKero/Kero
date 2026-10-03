@@ -117,21 +117,21 @@ extern char lbl_8029CDD0[];
 extern char lbl_8029CDD8[];
 extern char lbl_8029CDE0[];
 extern char lbl_8029CDE8[];
-extern u8 lbl_8029CDF0[];
-extern u8 lbl_8029CDF8[];
-extern u8 lbl_8029CE00[];
-extern u8 lbl_8029CE08[];
-extern u8 lbl_8029CE10[];
-extern u8 lbl_8029CE18[];
-extern u8 lbl_8029CE20[];
-extern u8 lbl_8029CE28[];
-extern u8 lbl_8029CE30[];
-extern u8 lbl_8029CE38[];
-extern u8 lbl_8029CE40[];
-extern u8 lbl_8029CE48[];
-extern u8 lbl_8029CE50[];
-extern u8 lbl_8029CE58[];
-extern u8 lbl_8029CE60[];
+extern char lbl_8029CDF0[];
+extern char lbl_8029CDF8[];
+extern char lbl_8029CE00[];
+extern char lbl_8029CE08[];
+extern char lbl_8029CE10[];
+extern char lbl_8029CE18[];
+extern char lbl_8029CE20[];
+extern char lbl_8029CE28[];
+extern char lbl_8029CE30[];
+extern char lbl_8029CE38[];
+extern char lbl_8029CE40[];
+extern char lbl_8029CE48[];
+extern char lbl_8029CE50[];
+extern char lbl_8029CE58[];
+extern char lbl_8029CE60[];
 extern char lbl_8029CE68[];
 extern char lbl_8029CE70[];
 extern char lbl_8029CE78[];
@@ -301,37 +301,22 @@ ModelAsset g_characterModels[23] = {
     {lbl_80143C70, lbl_8029CDE8},
 };
 
-void *lbl_80167700[30] = {
-    (void*)lbl_80143C7C,
-    (void*)lbl_8029CDF0,
-    (void*)lbl_80143C88,
-    (void*)lbl_8029CDF8,
-    (void*)lbl_80143C94,
-    (void*)lbl_8029CE00,
-    (void*)lbl_80143CA0,
-    (void*)lbl_8029CE08,
-    (void*)lbl_80143CAC,
-    (void*)lbl_8029CE10,
-    (void*)lbl_80143CB8,
-    (void*)lbl_8029CE18,
-    (void*)lbl_80143CC4,
-    (void*)lbl_8029CE20,
-    (void*)lbl_80143CD0,
-    (void*)lbl_8029CE28,
-    (void*)lbl_80143CDC,
-    (void*)lbl_8029CE30,
-    (void*)lbl_80143CE8,
-    (void*)lbl_8029CE38,
-    (void*)lbl_80143CF4,
-    (void*)lbl_8029CE40,
-    (void*)lbl_80143D00,
-    (void*)lbl_8029CE48,
-    (void*)lbl_80143D0C,
-    (void*)lbl_8029CE50,
-    (void*)lbl_80143D18,
-    (void*)lbl_8029CE58,
-    (void*)lbl_80143D24,
-    (void*)lbl_8029CE60,
+ModelAsset lbl_80167700[15] = {
+    { lbl_80143C7C, lbl_8029CDF0 },
+    { lbl_80143C88, lbl_8029CDF8 },
+    { lbl_80143C94, lbl_8029CE00 },
+    { lbl_80143CA0, lbl_8029CE08 },
+    { lbl_80143CAC, lbl_8029CE10 },
+    { lbl_80143CB8, lbl_8029CE18 },
+    { lbl_80143CC4, lbl_8029CE20 },
+    { lbl_80143CD0, lbl_8029CE28 },
+    { lbl_80143CDC, lbl_8029CE30 },
+    { lbl_80143CE8, lbl_8029CE38 },
+    { lbl_80143CF4, lbl_8029CE40 },
+    { lbl_80143D00, lbl_8029CE48 },
+    { lbl_80143D0C, lbl_8029CE50 },
+    { lbl_80143D18, lbl_8029CE58 },
+    { lbl_80143D24, lbl_8029CE60 },
 };
 
 ModelAsset g_courseEntityModels[16] = {
