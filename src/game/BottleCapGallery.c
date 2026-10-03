@@ -693,7 +693,7 @@ void UpdateBottleCapGallery(BottleCapGallery *ctx) {
         SceneView *view = g_scene->activeView;
         Mtx44 identA; /* built once, never mutated - passed as every DrawShapeNode call's constant 4th arg below */
 
-        SetVec3(&view->camera.eye.x, 0.0f, 0.5f, -1.4f);
+        SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
         UpdateSceneViewPlanes(view);
         ClearDepthSortedDrawList(g_scene->drawStream);
         Mtx44Identity(identA);
@@ -1087,21 +1087,21 @@ void InitBottleCapState(void) {
     ActivateSceneView(scene, 0);
 
     {
-        void *actor = scene->activeView;
+        SceneView *view = scene->activeView;
 
-        *(u8 *) ((u8 *) actor + 0x2F0) = 0;
-        SetVec3(actor, 0.0f, 0.5f, -1.4f);
-        *(f32 *) ((u8 *) actor + 0x164) = 0.9599311f;
-        UpdateSceneViewProjection(actor);
-        *(f32 *) ((u8 *) actor + 0xC) = 1.0f;
-        *(f32 *) ((u8 *) actor + 0x10) = 0.0f;
-        *(f32 *) ((u8 *) actor + 0x14) = 0.0f;
-        *(f32 *) ((u8 *) actor + 0x18) = 0.0f;
-        *(f32 *) ((u8 *) actor + 0x1C) = 1.0f;
-        *(f32 *) ((u8 *) actor + 0x20) = 0.0f;
-        *(f32 *) ((u8 *) actor + 0x24) = 0.0f;
-        *(f32 *) ((u8 *) actor + 0x28) = 0.0f;
-        *(f32 *) ((u8 *) actor + 0x2C) = 1.0f;
+        view->status = 0;
+        SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
+        view->fovY = 0.9599311f;
+        UpdateSceneViewProjection(view);
+        view->camera.right.x = 1.0f;
+        view->camera.right.y = 0.0f;
+        view->camera.right.z = 0.0f;
+        view->camera.up.x = 0.0f;
+        view->camera.up.y = 1.0f;
+        view->camera.up.z = 0.0f;
+        view->camera.forward.x = 0.0f;
+        view->camera.forward.y = 0.0f;
+        view->camera.forward.z = 1.0f;
     }
 
     colorStart.c = kBottleCapFadeInStart;

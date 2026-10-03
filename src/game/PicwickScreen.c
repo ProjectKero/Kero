@@ -2558,7 +2558,7 @@ void InitPicwickState(void) {
     Scene *scene;
     PicwickScreen *state;
     SaveSlotData *saveSlot;
-    void *player;
+    SceneView *view;
     s32 courseVariant;
     s32 subVariant;
     s32 i;
@@ -2794,23 +2794,23 @@ void InitPicwickState(void) {
     LoadStateScene(scene, &g_stateAssetTable[1], FALSE, NULL);
     SetSyncDvdRead();
 
-    player = scene->activeView;
-    M2C_FIELD(player, s8 *, 0x2F0) = 0;
-    SetVec3(player, 0.0f, 0.5f, -1.4f);
-    M2C_FIELD(player, f32 *, 0x164) = 0.9599311f;
-    UpdateSceneViewProjection(player);
+    view = scene->activeView;
+    view->status = 0;
+    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
+    view->fovY = 0.9599311f;
+    UpdateSceneViewProjection(view);
     {
     f32 origin = 1.0f;
     f32 scale = 0.0f;
-    M2C_FIELD(player, f32 *, 0xC) = origin;
-    M2C_FIELD(player, f32 *, 0x10) = scale;
-    M2C_FIELD(player, f32 *, 0x14) = scale;
-    M2C_FIELD(player, f32 *, 0x18) = scale;
-    M2C_FIELD(player, f32 *, 0x1C) = origin;
-    M2C_FIELD(player, f32 *, 0x20) = scale;
-    M2C_FIELD(player, f32 *, 0x24) = scale;
-    M2C_FIELD(player, f32 *, 0x28) = scale;
-    M2C_FIELD(player, f32 *, 0x2C) = origin;
+    view->camera.right.x = origin;
+    view->camera.right.y = scale;
+    view->camera.right.z = scale;
+    view->camera.up.x = scale;
+    view->camera.up.y = origin;
+    view->camera.up.z = scale;
+    view->camera.forward.x = scale;
+    view->camera.forward.y = scale;
+    view->camera.forward.z = origin;
     }
     ConfigurePadRepeatState(1, 0xF, 8, 4);
 

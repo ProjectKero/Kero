@@ -1967,7 +1967,7 @@ void InitResultsState(void) {
     ResultsScreenContext *ctx;
     void *scene = g_scene;
     s32 layoutBase;
-    void *viewport = ((Scene *) scene)->activeView;
+    SceneView *view = ((Scene *) scene)->activeView;
     s32 i;
 
     g_resultsScreenContext = Z_Malloc(0x14D8);
@@ -2040,9 +2040,10 @@ void InitResultsState(void) {
     }
 
     ctx->unk03 = g_levelTransitionParams.field3;
-    *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
-    SetVec3(viewport, 0.0f, 1.2f, -4.5f);
-    ResetSceneViewCameraAxes(viewport);
+    /* one word store clears status, unk2F1 and field0x2F2 */
+    *(s32 *) &view->status = 0;
+    SetVec3(&view->camera.eye, 0.0f, 1.2f, -4.5f);
+    ResetSceneViewCameraAxes(view);
 
     {
         s32 entrySize;

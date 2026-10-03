@@ -493,7 +493,7 @@ void InitSoundTestState(void) {
 
     view = scene->activeView;
     view->status = 0;
-    SetVec3(&view->camera.eye.x, 0.0f, 0.5f, -1.4f);
+    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
 
     view->camera.right.x = 1.0f;
     view->camera.right.y = 0.0f;

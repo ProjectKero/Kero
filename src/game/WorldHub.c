@@ -440,7 +440,7 @@ void InitWorldHubState(void) {
     SetSyncDvdRead();
 
     scene->activeView->status = 5;
-    SetVec3(&scene->activeView->camera.eye.x, 0.0f, 1.2f, -4.5f);
+    SetVec3(&scene->activeView->camera.eye, 0.0f, 1.2f, -4.5f);
     SetupVec3AddPairedSingle(scene->activeView, state->models[0], 0.0f, 1.0f, 0.0f);
     SetupWorldHubScene(state, scene);
 

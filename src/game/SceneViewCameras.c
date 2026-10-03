@@ -779,20 +779,12 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
  * @note Size: 0x10
  * @note Match: 100% (fuzzy)
  *
- * Plain Vec3 write (`dst[0]=x; dst[1]=y; dst[2]=z;`) - the exact same body
- * shape as SetVecXYZ/game/SetVec3Fields.c (a separate, still-unrenamed
- * compile of the identical generic "set 3 floats" setter at a different
- * address). 13 real call sites project-wide, all via this function's own
- * already-correct real header (include/game/SetVec3.h) - 2 of them
- * (game/EndingState.c, game/SoundTestState.c) had their own stale local
- * `extern void *SetVec3(void *ctx, f32 a, f32 b, f32 c);` override predating
- * this decompile (wrong `void *` return, mis-typed `f32 *` as `void *`) -
- * fixed to use this real header instead.
+ * Sets `dst` to (x, y, z). Every caller places a scene view's camera eye.
  */
-void SetVec3(f32 *dst, f32 x, f32 y, f32 z) {
-    dst[0] = x;
-    dst[1] = y;
-    dst[2] = z;
+void SetVec3(Vec *dst, f32 x, f32 y, f32 z) {
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
 }
 
 /**

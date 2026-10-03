@@ -335,7 +335,7 @@ void AdvanceEnding(EndingState *state, s32 frames) {
  */
 void InitEndingState(void) {
     void *blob = Z_Malloc(0x70);
-    void *sub;
+    SceneView *view;
 
     memset(blob, 0, 0x70);
     lbl_8029C170 = blob;
@@ -377,21 +377,21 @@ void InitEndingState(void) {
     LoadStateScene(g_scene, &g_stateAssetTable[*(u8 *) blob + 0x26], FALSE, NULL);
     SetSyncDvdRead();
 
-    sub = g_scene->activeView;
-    *(u8 *) ((u8 *) sub + 0x2f0) = 0;
-    SetVec3((f32 *) sub, 0.0f, 0.5f, -1.4f);
-    *(f32 *) ((u8 *) sub + 0x164) = 0.9599310755729675f;
-    UpdateSceneViewProjection(sub);
+    view = g_scene->activeView;
+    view->status = 0;
+    SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
+    view->fovY = 0.9599310755729675f;
+    UpdateSceneViewProjection(view);
 
-    *(f32 *) ((u8 *) sub + 0xc) = 1.0f;
-    *(f32 *) ((u8 *) sub + 0x10) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x14) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x18) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x1c) = 1.0f;
-    *(f32 *) ((u8 *) sub + 0x20) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x24) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x28) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x2c) = 1.0f;
+    view->camera.right.x = 1.0f;
+    view->camera.right.y = 0.0f;
+    view->camera.right.z = 0.0f;
+    view->camera.up.x = 0.0f;
+    view->camera.up.y = 1.0f;
+    view->camera.up.z = 0.0f;
+    view->camera.forward.x = 0.0f;
+    view->camera.forward.y = 0.0f;
+    view->camera.forward.z = 1.0f;
 
     {
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};

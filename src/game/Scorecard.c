@@ -900,7 +900,7 @@ void InitScorecardState(void) {
      * `zeroFloat` (permuter-found, score 16340 -> 16290, real object-
      * code change): retail loads this shared constant into ONE float
      * register ONCE at function scope and reuses it at every one of its
-     * ~25 uses across both this loop and the fixed-offset viewport
+     * ~25 uses across both this loop and the fixed-offset view
      * block below, rather than re-loading it from .sdata at each use
      * site - a real hoisted-shared-constant caching, not a register
      * tie-break artifact. */
@@ -944,26 +944,20 @@ void InitScorecardState(void) {
     ctx->sprites[8].size.target = ctx->sprites[8].size.current = zeroFloat;
 
     {
-        void *viewport = ((Scene *) scene)->activeView;
+        SceneView *view = ((Scene *) scene)->activeView;
 
-        *(s32 *) ((u8 *) viewport + 0x2F0) = 0;
-        /* SetVec3's real confirmed signature is 4 args (dst,x,y,z) -
-         * see include/game/SetVec3.h. m2c's raw output showed several
-         * extra float values here, but those are leftover live f-regs
-         * from the preceding panel-init stfs sequence right above (real
-         * disasm confirmed: only r3 is freshly loaded right before this
-         * `bl`), not real arguments - same class of artifact documented
-         * in game/ResultsState.c's own top comment. */
-        SetVec3(viewport, zeroFloat, 0.5f, -1.4f);
-        *(f32 *) ((u8 *) viewport + 0xC) = 1.0f;
-        *(f32 *) ((u8 *) viewport + 0x10) = zeroFloat;
-        *(f32 *) ((u8 *) viewport + 0x14) = zeroFloat;
-        *(f32 *) ((u8 *) viewport + 0x18) = zeroFloat;
-        *(f32 *) ((u8 *) viewport + 0x1C) = 1.0f;
-        *(f32 *) ((u8 *) viewport + 0x20) = zeroFloat;
-        *(f32 *) ((u8 *) viewport + 0x24) = zeroFloat;
-        *(f32 *) ((u8 *) viewport + 0x28) = zeroFloat;
-        *(f32 *) ((u8 *) viewport + 0x2C) = 1.0f;
+        /* one word store clears status, unk2F1 and field0x2F2 */
+        *(s32 *) &view->status = 0;
+        SetVec3(&view->camera.eye, zeroFloat, 0.5f, -1.4f);
+        view->camera.right.x = 1.0f;
+        view->camera.right.y = zeroFloat;
+        view->camera.right.z = zeroFloat;
+        view->camera.up.x = zeroFloat;
+        view->camera.up.y = 1.0f;
+        view->camera.up.z = zeroFloat;
+        view->camera.forward.x = zeroFloat;
+        view->camera.forward.y = zeroFloat;
+        view->camera.forward.z = 1.0f;
     }
 
     {

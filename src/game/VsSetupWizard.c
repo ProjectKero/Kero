@@ -2043,9 +2043,9 @@ void ExitVsSetupState(void) {
  *    +0x10C sub-tables into 3 0x300-byte text-panel buffers at the
  *    wizard's own +0x84/+0x384/+0x684, each storing its own return byte
  *    at +0x81/+0x82/+0x83.
- * 8) Resets the scene's own viewport (g_scene+0xC, same
- *    confirmed field as game/ScorecardStateInit.c's own "viewport"
- *    finding) via SetVec3(viewport, 0.0, 0.5, -1.4) then a 9-float
+ * 8) Resets the scene's own view (g_scene+0xC, same
+ *    confirmed field as game/ScorecardStateInit.c's own "view"
+ *    finding) via SetVec3(&view->camera.eye, 0.0, 0.5, -1.4) then a 9-float
  *    identity-shaped basis write (+0xC..+0x2C). Retail preloads all 10
  *    distinct .sdata2 float constants referenced anywhere in the rest
  *    of the function (this identity write, the following +0x984..
@@ -2086,7 +2086,7 @@ void ExitVsSetupState(void) {
  * setup, and the widget-init loop are all TRUE/byte-exact; the real
  * frame size (0x90) and register set (r28-r31 only, no float saves)
  * match exactly. The remaining gap is entirely inside the +0xC..+0x2C
- * viewport-basis write and the following +0x984..+0xB10 literal block:
+ * view-basis write and the following +0x984..+0xB10 literal block:
  * retail INTERLEAVES each constant's load with its own immediate store
  * (load-store, load-store, ...), while this compile schedules all 10
  * distinct .sdata2 constant loads as one batch before any of the
@@ -2220,11 +2220,11 @@ void InitVsSetupState(void) {
     w->textLineCounts[2] = LayoutGlyphCellsLfLines(w->textCells[2], table->noHumanPlayerText, 0x80, 0x15F, 0x1A);
 
     {
-        void *viewport = scene->activeView;
+        SceneView *view = scene->activeView;
 
-        *(u8 *) ((u8 *) viewport + 0x2F0) = 0;
+        view->status = 0;
 
-        SetVec3(viewport, 0.0f, 0.5f, -1.4f);
+        SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
         c494 = 1.0f;
         c4AC = 0.0f;
         c3C8 = 640.0f;
@@ -2235,15 +2235,15 @@ void InitVsSetupState(void) {
         c4A4 = 255.0f;
         c3F4 = 128.0f;
         c4E0 = 0.015625f;
-        *(f32 *) ((u8 *) viewport + 0xC) = c494;
-        *(f32 *) ((u8 *) viewport + 0x10) = c4AC;
-        *(f32 *) ((u8 *) viewport + 0x14) = c4AC;
-        *(f32 *) ((u8 *) viewport + 0x18) = c4AC;
-        *(f32 *) ((u8 *) viewport + 0x1C) = c494;
-        *(f32 *) ((u8 *) viewport + 0x20) = c4AC;
-        *(f32 *) ((u8 *) viewport + 0x24) = c4AC;
-        *(f32 *) ((u8 *) viewport + 0x28) = c4AC;
-        *(f32 *) ((u8 *) viewport + 0x2C) = c494;
+        view->camera.right.x = c494;
+        view->camera.right.y = c4AC;
+        view->camera.right.z = c4AC;
+        view->camera.up.x = c4AC;
+        view->camera.up.y = c494;
+        view->camera.up.z = c4AC;
+        view->camera.forward.x = c4AC;
+        view->camera.forward.y = c4AC;
+        view->camera.forward.z = c494;
     }
 
     w->panelX[0].target = c3C8;

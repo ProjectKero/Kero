@@ -363,7 +363,7 @@ void UpdateShopState(s32 arg) {
 /**
  * @note Address: 0x80063F84
  * @note Size: 0x16FC
- * @note Match: 91.23% (fuzzy)
+ * @note Match: 91.64% (fuzzy)
  *
  * The Shop screen's (game state 5) real per-frame update core - called
  * directly from `UpdateShopState` (game/ShopStateUpdate.c) as
@@ -584,7 +584,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
 
     s32 playerIndex;
     void *ctx;
-    void *pad;
+    PadSlot *pad;
     PadSlot *pad0;
     s32 inputBits;
     s32 x, y;
@@ -628,32 +628,32 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
         arg0->pads[3] = UpdatePadSystem(3);
 
         pad = arg0->pads[0];
-        inputBits = M2C_FIELD(pad, s32 *, 8); /* PadSlot.trg */
+        inputBits = pad->trg;
 
-        if ((s8) M2C_FIELD(pad, u8 *, 0xE) < -0x1E) { /* prevStickX */
+        if (pad->prevStickX < -0x1E) {
             if (arg0->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_LEFT;
             }
-            arg0->stickRepeatX = (s32) ((s8) M2C_FIELD(pad, u8 *, 0xE) + arg0->stickRepeatX + 0x1E);
-        } else if ((s8) M2C_FIELD(pad, u8 *, 0xE) > 0x1E) {
+            arg0->stickRepeatX = (s32) (pad->prevStickX + arg0->stickRepeatX + 0x1E);
+        } else if (pad->prevStickX > 0x1E) {
             if (arg0->stickRepeatX == 0) {
                 inputBits |= PAD_BUTTON_RIGHT;
             }
-            arg0->stickRepeatX = (s32) (((s8) M2C_FIELD(pad, u8 *, 0xE) + arg0->stickRepeatX) - 0x1E);
+            arg0->stickRepeatX = (s32) ((pad->prevStickX + arg0->stickRepeatX) - 0x1E);
         } else {
             arg0->stickRepeatX = 0;
         }
 
-        if ((s8) M2C_FIELD(pad, u8 *, 0xF) < -0x1E) { /* prevStickY */
+        if (pad->prevStickY < -0x1E) {
             if (arg0->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_DOWN;
             }
-            arg0->stickRepeatY = (s32) ((s8) M2C_FIELD(pad, u8 *, 0xF) + arg0->stickRepeatY + 0x1E);
-        } else if ((s8) M2C_FIELD(pad, u8 *, 0xF) > 0x1E) {
+            arg0->stickRepeatY = (s32) (pad->prevStickY + arg0->stickRepeatY + 0x1E);
+        } else if (pad->prevStickY > 0x1E) {
             if (arg0->stickRepeatY == 0) {
                 inputBits |= PAD_BUTTON_UP;
             }
-            arg0->stickRepeatY = (s32) (((s8) M2C_FIELD(pad, u8 *, 0xF) + arg0->stickRepeatY) - 0x1E);
+            arg0->stickRepeatY = (s32) ((pad->prevStickY + arg0->stickRepeatY) - 0x1E);
         } else {
             arg0->stickRepeatY = 0;
         }
@@ -777,9 +777,9 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                     f32 delta = 0.02f;
 
                     arg0->field310 = arg0->field310 + delta;
-                    M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) - delta;
+                    anchor->pos.y = anchor->pos.y - delta;
                 } else {
-                    M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) + (threshold - arg0->field310);
+                    anchor->pos.y = anchor->pos.y + (threshold - arg0->field310);
                     arg0->field310 = threshold;
                     arg0->field30C = 0.10000001f;
                     arg0->mode = SHOP_GRID_MODE_UNKNOWN_3;
@@ -797,7 +797,7 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
             break;
         }
         case SHOP_GRID_MODE_UNKNOWN_3: {
-            void *anchor;
+            Actor *anchor;
             arg0->spin = arg0->spin + 0.6f;
             if (arg0->spin > 6.281853f) {
                 arg0->spin = arg0->spin - 6.281853f;
@@ -818,9 +818,9 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 f32 delta = 0.02f;
 
                 arg0->field310 = arg0->field310 - delta;
-                M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) + delta;
+                anchor->pos.y = anchor->pos.y + delta;
             } else {
-                M2C_FIELD(anchor, f32 *, 0x3C) = M2C_FIELD(anchor, f32 *, 0x3C) - arg0->field310;
+                anchor->pos.y = anchor->pos.y - arg0->field310;
                 arg0->mode = SHOP_GRID_MODE_UNKNOWN_4;
                 arg0->field310 = 0.0f;
                 PlayUISound(0x46);
@@ -884,13 +884,12 @@ void UpdateShopMenuGrid(ShopState *arg0, s32 arg1) {
                 arg0->dropY = -100.0f;
                 if (arg0->field002 != 0) {
                     u8 tab = arg0->items[arg0->tab].kind;
-                    s32 counterOff = tab + 0x1E;
-                    if (M2C_FIELD(g_currentSaveSlot, u8 *, counterOff) != 0) {
+                    if (g_currentSaveSlot->itemCounts[tab] != 0) {
                         arg0->cursorTab = tab;
                         arg0->cursorX = (f32) (tab * 0x61 + 0x4C);
                         arg0->cursorY = 284.0f;
                     }
-                    M2C_FIELD(g_currentSaveSlot, u8 *, counterOff) = M2C_FIELD(g_currentSaveSlot, u8 *, counterOff) + 1;
+                    g_currentSaveSlot->itemCounts[tab]++;
                     arg0->popupGoalX = (f32) (tab * 0x61 + 0x5A);
                     arg0->popupGoalY = 308.0f;
                     arg0->counterOffsetX[tab] = (f32) (0x1E0 - (tab * 0x61 + 0x4C));
@@ -1866,12 +1865,12 @@ void InitShopState(void) {
     }
 
     {
-        void *sub = g_scene->activeView;
+        SceneView *view = g_scene->activeView;
 
-        M2C_FIELD(sub, u8 *, 0x2F0) = 0;
-        SetVec3(sub, 0.0f, 0.5f, -1.4f);
-        M2C_FIELD(sub, f32 *, 0x164) = DEG_TO_RAD(55.0f);
-        UpdateSceneViewProjection(sub);
+        view->status = 0;
+        SetVec3(&view->camera.eye, 0.0f, 0.5f, -1.4f);
+        view->fovY = DEG_TO_RAD(55.0f);
+        UpdateSceneViewProjection(view);
         {
             /* retail reloads 1.0f/0.0f fresh here (the
              * SetVec3/UpdateSceneViewProjection calls above clobber volatile FP
@@ -1882,15 +1881,15 @@ void InitShopState(void) {
             f32 zero = 0.0f;
             f32 one = 1.0f;
 
-            M2C_FIELD(sub, f32 *, 0xC) = one;
-            M2C_FIELD(sub, f32 *, 0x10) = zero;
-            M2C_FIELD(sub, f32 *, 0x14) = zero;
-            M2C_FIELD(sub, f32 *, 0x18) = zero;
-            M2C_FIELD(sub, f32 *, 0x1C) = one;
-            M2C_FIELD(sub, f32 *, 0x20) = zero;
-            M2C_FIELD(sub, f32 *, 0x24) = zero;
-            M2C_FIELD(sub, f32 *, 0x28) = zero;
-            M2C_FIELD(sub, f32 *, 0x2C) = one;
+            view->camera.right.x = one;
+            view->camera.right.y = zero;
+            view->camera.right.z = zero;
+            view->camera.up.x = zero;
+            view->camera.up.y = one;
+            view->camera.up.z = zero;
+            view->camera.forward.x = zero;
+            view->camera.forward.y = zero;
+            view->camera.forward.z = one;
         }
     }
 

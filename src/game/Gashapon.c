@@ -889,7 +889,7 @@ void InitGashaponState(void) {
     Scene *scene = g_scene;
     GashaponState *state;
     Actor *child;
-    void *gameContext;
+    SceneView *view;
     f32 scrollPitch;
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
@@ -953,11 +953,11 @@ void InitGashaponState(void) {
     state->unk20 = 0.2f;
     state->popupScale = 1.0f;
 
-    gameContext = scene->activeView;
-    *(u8 *) ((u8 *) gameContext + 0x2F0) = 0;
-    SetVec3(gameContext, scrollPitch, 0.5f, -1.4f);
-    *(f32 *) ((u8 *) gameContext + 0x164) = 0.9599311f;
-    UpdateSceneViewProjection(gameContext);
+    view = scene->activeView;
+    view->status = 0;
+    SetVec3(&view->camera.eye, scrollPitch, 0.5f, -1.4f);
+    view->fovY = 0.9599311f;
+    UpdateSceneViewProjection(view);
     {
         /* Retail caches BOTH of these constants in 1 register each,
          * reused 3x (v088) / 6x (v034) - confirmed via disasm (only 2
@@ -965,15 +965,15 @@ void InitGashaponState(void) {
         f32 v088 = 1.0f;
         f32 v034 = 0.0f;
 
-        *(f32 *) ((u8 *) gameContext + 0xC) = v088;
-        *(f32 *) ((u8 *) gameContext + 0x10) = v034;
-        *(f32 *) ((u8 *) gameContext + 0x14) = v034;
-        *(f32 *) ((u8 *) gameContext + 0x18) = v034;
-        *(f32 *) ((u8 *) gameContext + 0x1C) = v088;
-        *(f32 *) ((u8 *) gameContext + 0x20) = v034;
-        *(f32 *) ((u8 *) gameContext + 0x24) = v034;
-        *(f32 *) ((u8 *) gameContext + 0x28) = v034;
-        *(f32 *) ((u8 *) gameContext + 0x2C) = v088;
+        view->camera.right.x = v088;
+        view->camera.right.y = v034;
+        view->camera.right.z = v034;
+        view->camera.up.x = v034;
+        view->camera.up.y = v088;
+        view->camera.up.z = v034;
+        view->camera.forward.x = v034;
+        view->camera.forward.y = v034;
+        view->camera.forward.z = v088;
     }
 
     SetSyncDvdRead();

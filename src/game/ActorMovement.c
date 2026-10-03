@@ -3213,7 +3213,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
              * entirely - matches SetupVec3AddPairedSingle's real 5-arg header, used
              * identically at every OTHER call site in the project. */
             SetupVec3AddPairedSingle(fx, arg0, lbl_8029CAD4, lbl_8029CAD8, lbl_8029CAD4);
-            SetVec3(&fx->camera.eye.x, delta.x, lbl_8029CADC + delta.y, delta.z);
+            SetVec3(&fx->camera.eye, delta.x, lbl_8029CADC + delta.y, delta.z);
             SetSceneCameraLookAt(&fx->camera, &fx->camera.eye, (Vec *) (self + 0x38), &g_unitAxes[1]);
             fx->status = 4;
         }
