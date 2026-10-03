@@ -40,9 +40,6 @@ extern const f32 lbl_8029CA84;
 extern const f32 lbl_8029CA88;
 extern const f32 lbl_8029CAF4;
 extern const f32 lbl_8029CB08;
-extern const f32 lbl_8029D088;
-extern const f32 lbl_8029D0A4;
-extern const f32 lbl_8029D0A8;
 extern f32 lbl_8029BD18; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
 extern const f32 lbl_8029DC6C;
 extern const f32 lbl_8029ED48;

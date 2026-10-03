@@ -1153,7 +1153,23 @@ def split_c_top_level(text: str):
                     if text[:j].rstrip("\r").endswith("\\"):
                         j += 1
                         continue
+                    # a trailing /* comment that wraps onto further lines
+                    line = text[text.rfind("\n", 0, j) + 1:j]
+                    if line.rfind("/*") > line.rfind("*/"):
+                        close = text.find("*/", j)
+                        if close != -1:
+                            j = close + 2
+                            continue
                     break
+                # a conditional block (#if ... #endif) is one unit: split or
+                # deduplicated line by line it would come out unbalanced
+                if _re.match(r"#\s*if", text[i:]):
+                    depth = 0
+                    for m in _re.finditer(r"^[ \t]*#\s*(if|ifdef|ifndef|endif)\b[^\n]*\n?", text[i:], _re.M):
+                        depth += 1 if m.group(1) != "endif" else -1
+                        if depth == 0:
+                            j = i + m.end() - 1
+                            break
                 emit(min(j + 1, n), "directive")
                 i = min(j + 1, n)
                 continue
