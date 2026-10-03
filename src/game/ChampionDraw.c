@@ -137,7 +137,7 @@
 
 
 /* Texture entry k of the level context (0xC bytes each from +0x488). */
-#define LEVEL_TEX(k) ((TextureCacheEntry *) (level + 0x488 + (k) * sizeof(TextureCacheEntry)))
+#define LEVEL_TEX(k) (&level->textures[k])
 
 
 extern u32 lbl_80166400[8];
@@ -1429,7 +1429,7 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
 /**
  * @note Address: 0x8000E3A4
  * @note Size: 0x1B5C
- * @note Match: 67.17% (fuzzy)
+ * @note Match: 67.54% (fuzzy)
  *
  * Champion-mode's own HUD/overlay draw pass, called once per frame from
  * `UpdateLevelState`/`UpdateLevelStateStrokePlay`/`UpdateLevelStateAttractMode`
@@ -1570,7 +1570,8 @@ static inline void DrawScaledColoredQuad(FloatUvRect *icon, f32 yShift, f32 scal
  * word-level diff count). Not chased further given the function's size;
  * a legitimate future target, not a closed case.
  */
-void DrawChampionOverlay(void *ctx) {
+void DrawChampionOverlay(LevelData *level) {
+    u8 *ctx = (u8 *) level;
     FloatUvRect rec234;
     s32 sp230;
     s32 sp22C;
@@ -1888,19 +1889,19 @@ void DrawChampionOverlay(void *ctx) {
                     // SoundOptionsMenuDraw.c on the front end's .data base.
 
     widgetBase = (u8 *) lbl_80164988;
-    temp_r4 = M2C_FIELD(ctx, u8 *, 0);
+    temp_r4 = level->subState;
     temp_r30 = &((LevelData *) ctx)->playerStates[((LevelData *) ctx)->activePlayer];
     if ((temp_r4 != 0xA) && (temp_r4 != 8)) {
-        temp_r3 = M2C_FIELD(ctx, s32 *, 4);
+        temp_r3 = (s32) level->flags;
         if (temp_r3 & 0x80000000) {
-            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x474) * 0.5f);
+            var_f31 = SinPoly(PI_F * level->hudSlide * 0.5f);
         } else if (temp_r3 & 0x200) {
-            var_f31 = SinPoly(PI_F * M2C_FIELD(ctx, f32 *, 0x8610) * 0.5f);
+            var_f31 = SinPoly(PI_F * level->field8610 * 0.5f);
         } else {
             var_f31 = 0.0f;
         }
-        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000000) && (var_f31 > 0.0f)) {
-            BindTextTexture(M2C_FIELD(ctx, s32 *, 0x490));
+        if (((s32) level->flags & 0x80000000) && (var_f31 > 0.0f)) {
+            BindTextTexture(level->textures[0].boundIndex);
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
             ClearVtxDesc(0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -1921,7 +1922,7 @@ void DrawChampionOverlay(void *ctx) {
                 rec204.y1 += temp_f3;
                 DrawFloatUvRectQuad(&rec204, temp_f3);
             }
-            temp_f4 = M2C_FIELD(ctx, f32 *, 0x468);
+            temp_f4 = level->shotPower;
             if (temp_f4 > 0.0f) {
                 rec234.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x28);
                 rec234.x0 = M2C_FIELD(widgetBase, f32 *, 0x18);
@@ -1953,7 +1954,7 @@ void DrawChampionOverlay(void *ctx) {
             rec234.y1 = M2C_FIELD(widgetBase, f32 *, 0x3C);
             rec234.uv.words[0] = M2C_FIELD(widgetBase, s32 *, 0x40);
             rec234.uv.words[1] = M2C_FIELD(widgetBase, s32 *, 0x44);
-            temp_f3_3 = 446.0f * M2C_FIELD(ctx, f32 *, 0x468);
+            temp_f3_3 = 446.0f * level->shotPower;
             rec234.x0 += temp_f3_3;
             rec234.x1 += temp_f3_3;
             if (1.0f == var_f31) {
@@ -1971,7 +1972,7 @@ void DrawChampionOverlay(void *ctx) {
                 rec1D4.y1 += temp_f3_4;
                 DrawFloatUvRectQuad(&rec1D4, temp_f3_4);
             }
-            BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
+            BindTextTexture(level->textures[1].boundIndex);
             FlushChannelState();
             if (1.0f == var_f31) {
                 DrawFloatUvRectQuad((FloatUvRect *) (widgetBase + 0x60), 1.0f);
@@ -1988,8 +1989,8 @@ void DrawChampionOverlay(void *ctx) {
                 rec1BC.y1 += temp_f3_5;
                 DrawFloatUvRectQuad(&rec1BC, temp_f3_5);
             }
-            if (M2C_FIELD(ctx, s32 *, 4) & 0x40000000) {
-                var_f1 = 0.05f + M2C_FIELD(ctx, f32 *, 0x484);
+            if ((s32) level->flags & 0x40000000) {
+                var_f1 = 0.05f + level->aimDistance;
                 /* fcmpo + `cror eq,gt,eq` merges gt into eq -> real test is >= */
                 if (var_f1 >= 100.0f) {
                     var_f1 = 99.99f;
@@ -2108,7 +2109,7 @@ void DrawChampionOverlay(void *ctx) {
                 }
             }
         } else {
-            BindTextTexture(M2C_FIELD(ctx, s32 *, 0x49C));
+            BindTextTexture(level->textures[1].boundIndex);
             SetRenderOption(RENDER_OPTION_ALPHA_COMPARE_REF0, 1);
             ClearVtxDesc(0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
@@ -2198,7 +2199,7 @@ block_45:
         recFC.uv.words[1] = (s16) recFC.uv.words[1] + (s16) temp_r9_4;
         DrawFloatUvRectQuad(&recFC, 1.0f);
         DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[15], 1.0f);
-        temp_f1 = M2C_FIELD(ctx, f32 *, 0x2F4);
+        temp_f1 = level->field2F4;
         if (temp_f1 < 0.1f) {
             sp8 = 0;
         } else {
@@ -2226,7 +2227,7 @@ block_45:
             recE4.uv.words[1] = (s16) recE4.uv.words[1] + (s16) temp_r0_3;
             DrawFloatUvRectQuad(&recE4, 1.0f);
         }
-        if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
+        if ((u8) level->playerCount == 2) {
             temp_f29 = 11.0f;
             var_r26 = ctx;
             temp_r25 = (f32 *) (widgetBase + 0x60);
@@ -2274,7 +2275,7 @@ loop_55:
             var_r26_2 = ctx;
             temp_r28 = (f32 *) (widgetBase + 0x60);
 loop_62:
-            if (var_r24_2 < (s32) M2C_FIELD(ctx, u8 *, 0xC)) {
+            if (var_r24_2 < (s32) level->playerCount) {
                 var_r23_2 = 0;
                 sp8 = M2C_FIELD(var_r26_2, s32 *, 0x7C);
                 temp_f30_2 = (f32) var_r25;
@@ -2331,16 +2332,16 @@ loop_62:
             temp_r4_18 = g_currentSaveSlot->courseHole;
             DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x60))[temp_r4_18 + 23], 1.0f);
         }
-        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > 0.0f)) {
-            DrawPlayerColorRings(ctx, M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, 1.1f, var_f31);
+        if (((s32) level->flags & 0x80000200) && (var_f31 > 0.0f)) {
+            DrawPlayerColorRings(ctx, M2C_FIELD(((u8 *) ctx + (level->activePlayer * 0xA0)), u8 *, 0x7B), g_scene->elapsedTime, 1.1f, var_f31);
         }
-        BindTextTexture(M2C_FIELD(ctx, s32 *, 0x4A8));
+        BindTextTexture(level->textures[2].boundIndex);
         SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
         SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
         SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
         FlushChannelState();
-        if ((u8) M2C_FIELD(ctx, u8 *, 0xC) == 2) {
+        if ((u8) level->playerCount == 2) {
             s32 i;
 
             for (i = 0; i < 2; i++) {
@@ -2351,10 +2352,10 @@ loop_62:
                 shifted.x0 += 12.0f;
                 shifted.x1 += 12.0f;
 
-                if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
-                    DrawScaledColoredQuad(&shifted, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + 0.8f);
-                } else if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
-                    DrawScaledColoredQuad(&shifted, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - 1.0f));
+                if (i == (s32) level->highlightUp) {
+                    DrawScaledColoredQuad(&shifted, yShift, (0.2f * level->highlightPulse) + 0.8f);
+                } else if (i == (s32) level->highlightDown) {
+                    DrawScaledColoredQuad(&shifted, yShift, -((0.2f * level->highlightPulse) - 1.0f));
                 } else {
                     DrawScaledColoredQuad(&shifted, yShift, 0.8f);
                 }
@@ -2362,21 +2363,21 @@ loop_62:
         } else {
             s32 i;
 
-            for (i = 0; i < (s32) M2C_FIELD(ctx, u8 *, 0xC); i++) {
+            for (i = 0; i < (s32) level->playerCount; i++) {
                 FloatUvRect *icon = (FloatUvRect *) (widgetBase + 0x390 + (M2C_FIELD(M2C_FIELD(M2C_FIELD(ctx, void **, 0x18 + i * 0xA0), void **, 0x74), u16 *, 0x78) * 0x18));
                 f32 yShift = 48.0f * (f32) i;
 
-                if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47E)) {
-                    DrawScaledColoredQuad(icon, yShift, (0.2f * M2C_FIELD(ctx, f32 *, 0x478)) + 0.8f);
-                } else if (i == (s32) M2C_FIELD(ctx, u8 *, 0x47F)) {
-                    DrawScaledColoredQuad(icon, yShift, -((0.2f * M2C_FIELD(ctx, f32 *, 0x478)) - 1.0f));
+                if (i == (s32) level->highlightUp) {
+                    DrawScaledColoredQuad(icon, yShift, (0.2f * level->highlightPulse) + 0.8f);
+                } else if (i == (s32) level->highlightDown) {
+                    DrawScaledColoredQuad(icon, yShift, -((0.2f * level->highlightPulse) - 1.0f));
                 } else {
                     DrawScaledColoredQuad(icon, yShift, 0.8f);
                 }
             }
         }
-        if ((M2C_FIELD(ctx, s32 *, 4) & 0x80000200) && (var_f31 > 0.0f)) {
-            BindTextTexture(*((u8 *) ctx + (((M2C_FIELD(M2C_FIELD(M2C_FIELD((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0), void **, 0x24), void **, 0x74), u16 *, 0x78) + 0xD) * 0xC) + 0x490)));
+        if (((s32) level->flags & 0x80000200) && (var_f31 > 0.0f)) {
+            BindTextTexture(*((u8 *) ctx + (((M2C_FIELD(M2C_FIELD(M2C_FIELD((u8 *) ctx + (level->activePlayer * 0xA0), void **, 0x24), void **, 0x74), u16 *, 0x78) + 0xD) * 0xC) + 0x490)));
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
@@ -2384,7 +2385,7 @@ loop_62:
             SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
             SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
             FlushChannelState();
-            temp_r0_6 = M2C_FIELD(((u8 *) ctx + (M2C_FIELD(ctx, u8 *, 0xE) * 0xA0)), u8 *, 0x7B);
+            temp_r0_6 = M2C_FIELD(((u8 *) ctx + (level->activePlayer * 0xA0)), u8 *, 0x7B);
             if (1.0f == var_f31) {
                 DrawFloatUvRectQuad(&((FloatUvRect *) (widgetBase + 0x570))[temp_r0_6], 1.0f);
             } else {
@@ -2405,9 +2406,9 @@ loop_62:
                 DrawFloatUvRectQuad(&recC, temp_f3_23);
             }
         }
-        if (M2C_FIELD(ctx, s32 *, 4) & 0x04000000) {
+        if ((s32) level->flags & 0x04000000) {
             temp_r22 = (s32) (2.0f * g_scene->elapsedTime);
-            BindTextTexture(M2C_FIELD(ctx, s32 *, 0x514));
+            BindTextTexture(level->textures[11].boundIndex);
             SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
             SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
             SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
@@ -2430,39 +2431,39 @@ loop_62:
             }
         }
     }
-    temp_r0_7 = M2C_FIELD(ctx, u8 *, 0x778);
+    temp_r0_7 = level->field778;
     switch (temp_r0_7) {
     case 6:
         DrawChampionTurnIntro(ctx, temp_r30);
         break;
     case 1:
-        if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 1) {
-            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 1, 0);
+        if (GetScaleRecordType(level->scaleRecord) != 1) {
+            SetScaleRecordType(level->scaleRecord, 1, 0);
         }
         temp_r3_3 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0x7C0 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), 1.0f);
+        fn_800A1BE0(level->scaleRecord, (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0x7C0 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x7C0 + temp_r3_3), s32 *, 4), 1.0f);
         break;
     case 3:
-        if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 3) {
-            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 3, 0);
+        if (GetScaleRecordType(level->scaleRecord) != 3) {
+            SetScaleRecordType(level->scaleRecord, 3, 0);
         }
         temp_r3_4 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4E8, *(FloatUvUvCorners **) (widgetBase + 0x640 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), 1.0f);
+        fn_800A1BE0(level->scaleRecord, (u8 *) ctx + 0x4E8, *(FloatUvUvCorners **) (widgetBase + 0x640 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0x640 + temp_r3_4), s32 *, 4), 1.0f);
         break;
     case 2:
-        if (GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4)) != 2) {
-            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), 2, 0);
+        if (GetScaleRecordType(level->scaleRecord) != 2) {
+            SetScaleRecordType(level->scaleRecord, 2, 0);
         }
         temp_r3_5 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0xA20 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), 1.0f);
+        fn_800A1BE0(level->scaleRecord, (u8 *) ctx + 0x4D0, *(FloatUvUvCorners **) (widgetBase + 0xA20 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xA20 + temp_r3_5), s32 *, 4), 1.0f);
         break;
     case 4:
         temp_r3_6 = GetLanguage() * 8;
-        fn_800A1BE0(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), (u8 *) ctx + 0x4DC, *(FloatUvUvCorners **) (widgetBase + 0xBB8 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), 1.0f);
+        fn_800A1BE0(level->scaleRecord, (u8 *) ctx + 0x4DC, *(FloatUvUvCorners **) (widgetBase + 0xBB8 + (GetLanguage() * 8)), M2C_FIELD((widgetBase + 0xBB8 + temp_r3_6), s32 *, 4), 1.0f);
         break;
     case 10:
-        temp_r27 = M2C_FIELD(ctx, s32 *, 0x5E0);
-        temp_r4_25 = M2C_FIELD(ctx, u8 *, 0x85F0);
+        temp_r27 = level->textures[28].boundIndex;
+        temp_r4_25 = level->courseIndex;
         temp_r30_2 = GetLanguage();
         if (temp_r4_25 == 0x1D) {
             var_r0 = 0;
@@ -2470,7 +2471,7 @@ loop_62:
             var_r0 = (s32) (temp_r4_25 - 8) / 4;
         }
         sp8 = var_r0;
-        if ((s32) (sp8 + 0xA) != GetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4))) {
+        if ((s32) (sp8 + 0xA) != GetScaleRecordType(level->scaleRecord)) {
             /* REAL BUG found 2026-09-06: this call's real 2nd/3rd args were
              * swapped-and-wrong - ground truth disasm at 0x8000FD9C
              * (func-relative 0x19f8/0x19fc) shows r4 (arg2/mode) still
@@ -2482,7 +2483,7 @@ loop_62:
              * `subfic/cntlzw/srwi` idiom - NOT a hardcoded 0. The previous
              * version had these reversed (boolean as mode, literal 0 as
              * flag). */
-            SetScaleRecordType(M2C_FIELD(ctx, ScaleRecord **, 0x85F4), sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
+            SetScaleRecordType(level->scaleRecord, sp8 + 0xA, M2C_FIELD(ctx, u8 *, 0x85F1) == 1);
             if ((u8) M2C_FIELD(ctx, u8 *, 0x85F1) == 1) {
                 var_r6 = widgetBase + 0xD28 + (GetLanguage() * 8);
             } else {
@@ -2699,18 +2700,16 @@ void InitAspectRatioStructAndPlaySound(void *dst, void *src) {
  * Frees `obj`'s own `+0x5E4` and `+0x5E8` pointer fields (each only if
  * non-NULL) via Z_Free, then clears both to NULL.
  */
-void FreeLevelTextureSets(void *obj) {
-    u8 *o = (u8 *) obj;
-
-    if (*(void **) (o + 0x5E4) != NULL) {
-        Z_Free(*(void **) (o + 0x5E4));
+void FreeLevelTextureSets(LevelData *level) {
+    if (level->textureCatalog != NULL) {
+        Z_Free(level->textureCatalog);
     }
-    if (*(void **) (o + 0x5E8) != NULL) {
-        Z_Free(*(void **) (o + 0x5E8));
+    if (level->variantCatalog != NULL) {
+        Z_Free(level->variantCatalog);
     }
 
-    *(void **) (o + 0x5E4) = NULL;
-    *(void **) (o + 0x5E8) = NULL;
+    level->textureCatalog = NULL;
+    level->variantCatalog = NULL;
 }
 
 /* Copies the variant's slice `index` (its offset word and the next) over the
@@ -2729,16 +2728,15 @@ static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
  * @note Size: 0x2B0
  * @note Match: 91.87% (fuzzy)
  *
- * Loads the in-level texture sets for `ctx`. The game texture catalog is a
+ * Loads the in-level texture sets for `level`. The game texture catalog is a
  * table of offsets (words i and i + 1 bound image i). For a variant above 0
  * (GetCoursePlanetIndex) that variant's own slice, whose offsets sit at +0x6C + 8 *
  * variant, is copied over the default one at +0x6C. The catalog is then
- * shrunk to fit and kept at +0x5E4, and its images become the level's
- * texture entries (+0x488, 0xC bytes each): entry 2 from the first image,
- * entries 3-11 from the next nine, 12 from the next, 13-27 from fifteen
- * more, and entries 0 and 1 from the trimmed slices. The variant's own
- * catalog (kept at +0x5E8) gives entry 28. Finally the fade values (+0x470
- * to +0x47F) are reset.
+ * shrunk to fit and kept in textureCatalog, and its images become the
+ * level's `textures`: entry 2 from the first image, entries 3-11 from the
+ * next nine, 12 from the next, 13-27 from fifteen more, and entries 0 and 1
+ * from the trimmed slices. The variant's own catalog (variantCatalog) gives
+ * entry 28. Finally the HUD slide and highlight fields are reset.
  *
  * NonMatching, and not just register numbering: retail's prologue saves five
  * registers (stmw r27) where this compile saves four, so retail keeps one
@@ -2746,8 +2744,7 @@ static inline s32 CopyVariantSlice(u32 *catalog, u32 *variantSlice, s32 index) {
  * lengths apart, holding the running total in a register and an inline slice
  * copy did not change the count.
  */
-void LoadLevelTextureSets(void *ctx) {
-    u8 *level = ctx;
+void LoadLevelTextureSets(LevelData *level) {
     s32 size;
     s32 variant = GetCoursePlanetIndex();
     u32 *catalog = LoadDvdAssetEntry(&g_gameTexCatPath, &size);
@@ -2782,17 +2779,17 @@ void LoadLevelTextureSets(void *ctx) {
         UpdateTexBindingCacheFade(LEVEL_TEX(0), (u8 *) catalog + catalog[0x6C / 4], catalog[0x70 / 4] - catalog[0x6C / 4], 1, 0x520, 0, 0, 0.0f);
         UpdateTexBindingCacheFade(LEVEL_TEX(1), (u8 *) catalog + catalog[0x70 / 4], catalog[0x74 / 4] - catalog[0x70 / 4], 1, 0x520, 0, 0, 0.0f);
     }
-    *(void **) (level + 0x5E4) = catalog;
+    level->textureCatalog = catalog;
     variantCatalog = LoadDvdAssetEntry((char **) &lbl_80167534[GetCoursePlanetIndex()], &size);
     if (variantCatalog != NULL) {
         u32 *words = variantCatalog;
         UpdateTexBindingCacheFade(LEVEL_TEX(28), (u8 *) variantCatalog + words[1], words[2] - words[1], 1, 0x520, 0, 0, 0.0f);
     }
-    *(void **) (level + 0x5E8) = variantCatalog;
-    *(f32 *) (level + 0x474) = 0.0f;
-    *(u8 *) (level + 0x47D) = 0;
-    *(u8 *) (level + 0x47F) = 0xFF;
-    *(u8 *) (level + 0x47E) = 0xFF;
-    *(f32 *) (level + 0x478) = 0.0f;
-    *(f32 *) (level + 0x470) = 1.0f;
+    level->variantCatalog = variantCatalog;
+    level->hudSlide = 0.0f;
+    level->field47D = 0;
+    level->highlightDown = 0xFF;
+    level->highlightUp = 0xFF;
+    level->highlightPulse = 0.0f;
+    level->field470 = 1.0f;
 }

@@ -7,6 +7,7 @@
 #include "game/Actor.h"
 #include "game/MotionSweep.h"
 #include "game/CatalogDisplay.h"
+#include "game/TextureCacheEntry.h"
 
 /* Per-slot function-pointer types for g_gameStates' entries - one per
  * dispatch slot, each matching the real per-slot calling convention
@@ -1221,10 +1222,19 @@ typedef struct LevelData {
     };
     u8 pad460[0x468 - 0x460];
     f32 shotPower;              /* 0x468: the power meter, 0 to 1 */
-    u8 pad46C[0x480 - 0x46C];
+    f32 field46C;               /* 0x46C */
+    f32 field470;               /* 0x470: the player preset's params[1] for the turn */
+    f32 hudSlide;               /* 0x474: the shot HUD's slide-in, while flags bit 31 is set */
+    f32 highlightPulse;         /* 0x478: grows highlightUp's icon and shrinks highlightDown's */
+    u8 field47C;                /* 0x47C */
+    u8 field47D;                /* 0x47D */
+    u8 highlightUp;             /* 0x47E: 0xFF for none */
+    u8 highlightDown;           /* 0x47F: 0xFF for none */
     struct IndexedElementArray *aimTrail; /* 0x480: the aim trail's points */
     f32 aimDistance;            /* 0x484: from the aim to the target, which locks below a threshold */
-    u8 pad488[0x5EC - 0x488];
+    TextureCacheEntry textures[29]; /* 0x488: the level's HUD textures */
+    void *textureCatalog;       /* 0x5E4: the file they were loaded from */
+    void *variantCatalog;       /* 0x5E8: the planet's variant textures */
     struct ChampionBanner *bannerTexCache; /* 0x5EC: the results banner's textures and timers */
     void *bannerTexData;        /* 0x5F0: the data it is built from */
     u8 pad5F4[0x704 - 0x5F4];

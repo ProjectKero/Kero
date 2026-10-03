@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void FreeLevelTextureSets(void *ctx);
+struct LevelData;
+
+void FreeLevelTextureSets(struct LevelData *level);
 
 #endif

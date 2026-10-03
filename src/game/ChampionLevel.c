@@ -3624,10 +3624,10 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (level->sweep.path != NULL) {
             FreeIndexedElementArray(level->sweep.path);
-            *(void **) (ctx + 0x378) = NULL;
+            level->sweep.path = NULL;
         }
 
-        *(f32 *) (ctx + 0x470) = *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x58);
+        level->field470 = *(f32 *) (ctx + (level->activePlayer * 0xA0) + 0x58);
 
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
         level->phaseFrames = (u8) (level->phaseFrames + 1);
@@ -3813,7 +3813,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 2, 0);
 
         if ((u32) M2C_FIELD(ctx, u32 *, 0x378) == 0U) {
-            M2C_FIELD(ctx, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
@@ -4542,7 +4542,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                                         } else {
                                             if (arg0->sweep.angle < -1.4835298f) {
                                                 if ((u32) M2C_FIELD(arg0, u32 *, 0x378) == 0U) {
-                                                    M2C_FIELD(arg0, void **, 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                                                    arg0->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                                 }
                                                 if ((FindProjectileGroundHits((MotionSweep *) ((u8 *) arg0 + 0x300), (u8 *) arg0 + 0x354, &sp1C) > 0) && ((s32) sp1C < (s16) arg0->sweep.apexStep)) {
                                                     var_r22 = 0;
@@ -4931,7 +4931,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                 if (trail == NULL) {
                     trail = CreateIndexedElementArray(4, 0x200, 0x100);
-                    *(void **) (ctx + 0x480) = trail;
+                    level->aimTrail = trail;
                 } else {
                     *(s32 *) ((u8 *) trail + 8) = 0;
                 }
@@ -4994,7 +4994,7 @@ void UpdateLevelState(s32 elapsedFrames) {
             DrawCameraTargetBillboard(ctx, g_scene);
 
             SetTextRenderState();
-            DrawChampionOverlay(ctx);
+            DrawChampionOverlay((LevelData *) ctx);
             DrawLevelTickQuad();
             fn_8006DEA4();
 
@@ -5206,7 +5206,7 @@ void ExitLevelState(void) {
         FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
-    FreeLevelTextureSets(ctx);
+    FreeLevelTextureSets((LevelData *) ctx);
 
     if (*(void **) (ctx + 0x5F0) != NULL) {
         Z_Free(*(void **) (ctx + 0x5F0));

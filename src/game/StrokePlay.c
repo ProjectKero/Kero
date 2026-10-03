@@ -400,7 +400,7 @@ void ExitLevelStateStrokePlay(void) {
         FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
-    FreeLevelTextureSets(ctx);
+    FreeLevelTextureSets((LevelData *) ctx);
 
     StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
@@ -1227,7 +1227,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if ((lv->flags & 0x80000000) && (s32) ctx[0x47D] == 0) {
+    if ((lv->flags & 0x80000000) && (s32) level->field47D == 0) {
         lv->flags &= 0x7FFFFFFF;
     }
 
@@ -1426,10 +1426,10 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (level->sweep.path != NULL) {
             FreeIndexedElementArray(level->sweep.path);
-            *(void **) (ctx + 0x378) = NULL;
+            level->sweep.path = NULL;
         }
 
-        *(f32 *) (ctx + 0x470) = players[level->activePlayer].preset.params[1];
+        level->field470 = players[level->activePlayer].preset.params[1];
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
         level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
@@ -1545,7 +1545,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         OrbitSceneViewCamera(view, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
-            *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
@@ -2145,7 +2145,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                                     u16 hitStep;
 
                                     if (level->sweep.path == NULL) {
-                                        *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                                        level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                     }
                                     if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
                                         done = 0;
@@ -2163,7 +2163,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (level->sweep.path != NULL) {
                 FreeIndexedElementArray(level->sweep.path);
-                *(void **) (ctx + 0x378) = NULL;
+                level->sweep.path = NULL;
             }
             *(s32 *) (ctx + 0x294) = 0;
             lv->phaseFrames = lv->phaseFrames + 1;
@@ -2457,7 +2457,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         if (trail == NULL) {
             trail = CreateIndexedElementArray(4, 0x200, 0x100);
-            *(void **) (ctx + 0x480) = trail;
+            level->aimTrail = trail;
         } else {
             *(s32 *) ((u8 *) trail + 8) = 0;
         }
@@ -2519,7 +2519,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
-    DrawChampionOverlay(ctx);
+    DrawChampionOverlay((LevelData *) ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
 
@@ -2714,7 +2714,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  * or a structural lever (see kero_register_tiebreak_playbook).
  */
 void InitLevelStateStrokePlay(void) {
-
+    LevelData *level;
     u8 *ctx;
     s32 i;
     s32 channel;
@@ -2725,8 +2725,9 @@ void InitLevelStateStrokePlay(void) {
     g_strokePlayThrowKind = 0;
     scene = g_scene;
 
-    ctx = (u8 *) Z_Malloc(0x86B0);
-    g_levelData = (LevelData *) ctx;
+    level = Z_Malloc(0x86B0);
+    ctx = (u8 *) level;
+    g_levelData = level;
     memset(ctx, 0, 0x86B0);
     ctx[0] = 0;
 
@@ -2747,7 +2748,7 @@ void InitLevelStateStrokePlay(void) {
 
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[(s32) g_levelTransitionParams.courseIndex], TRUE, PickStrokePlayKinds);
-    InitCatalogDisplay(scene, &((LevelData *) ctx)->catalog, 0);
+    InitCatalogDisplay(scene, &level->catalog, 0);
 
     {
         /* 2 environment "zone" descriptor copies (3 words each) picked by
@@ -2854,7 +2855,7 @@ void InitLevelStateStrokePlay(void) {
         }
     }
 
-    LoadLevelTextureSets(ctx);
+    LoadLevelTextureSets(level);
     SetSyncDvdRead();
 
     /* Load each player's character voice bank unless it is already loaded. */

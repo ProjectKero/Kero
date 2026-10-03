@@ -1204,7 +1204,8 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
      * kero_register_tiebreak_playbook's "don't-cache-fields" lever's
      * own documented exception for globals), confirmed via disasm. */
     {
-        u8 *lvl2 = (u8 *) g_levelData;
+        LevelData *level = g_levelData;
+        u8 *lvl2 = (u8 *) level;
 
         SetChannelParams(0, 0xF, 0, 0, 0, 1);
         SetChannelParams(2, 0xF, 0, 0, 0, 1);
@@ -1236,7 +1237,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
                     s32 y = (s32) *(f32 *) (c + 0x8B8);
 
                     EnableBlendingA();
-                    BindTextTexture(*(s32 *) (lvl2 + 0x4A8));
+                    BindTextTexture(level->textures[2].boundIndex);
                     EnableBlendingA();
                     BindTextTexture(*(s32 *) (texSlot + 8));
                     SetTevPresetB(1);

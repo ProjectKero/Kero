@@ -972,7 +972,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
     }
 
-    if ((lv->flags & 0x80000000) && (s32) ctx[0x47D] == 0) {
+    if ((lv->flags & 0x80000000) && (s32) level->field47D == 0) {
         lv->flags &= 0x7FFFFFFF;
     }
 
@@ -1182,10 +1182,10 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (level->sweep.path != NULL) {
             FreeIndexedElementArray(level->sweep.path);
-            *(void **) (ctx + 0x378) = NULL;
+            level->sweep.path = NULL;
         }
 
-        *(f32 *) (ctx + 0x470) = players[level->activePlayer].preset.params[1];
+        level->field470 = players[level->activePlayer].preset.params[1];
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
         level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
@@ -1275,7 +1275,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         OrbitSceneViewCamera(aimView, (Vec *) (ctx + 0x324), 0);
         CopySceneSlotView(scene, 2, 0);
         if (level->sweep.path == NULL) {
-            *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+            level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
         }
         if (SimulateProjectileLanding((MotionSweep *) (ctx + 0x300), (Vec *) (ctx + 0x354), 1) != 0) {
             CollectSweepHits((MotionSweep *) (ctx + 0x300));
@@ -1618,7 +1618,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                                     u16 hitStep;
 
                                     if (level->sweep.path == NULL) {
-                                        *(void **) (ctx + 0x378) = CreateIndexedElementArray(0xC, 0x100, 0x40);
+                                        level->sweep.path = CreateIndexedElementArray(0xC, 0x100, 0x40);
                                     }
                                     if (FindProjectileGroundHits((MotionSweep *) (ctx + 0x300), teePos, &hitStep) > 0 && hitStep < level->sweep.apexStep) {
                                         done = 0;
@@ -1636,7 +1636,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
             if (level->sweep.path != NULL) {
                 FreeIndexedElementArray(level->sweep.path);
-                *(void **) (ctx + 0x378) = NULL;
+                level->sweep.path = NULL;
             }
             {
                 f32 targetY;
@@ -2016,7 +2016,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         if (trail == NULL) {
             trail = CreateIndexedElementArray(4, 0x200, 0x100);
-            *(void **) (ctx + 0x480) = trail;
+            level->aimTrail = trail;
         } else {
             *(s32 *) ((u8 *) trail + 8) = 0;
         }
@@ -2078,7 +2078,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
     DrawCameraTargetBillboard(ctx, g_scene);
     SetTextRenderState();
-    DrawChampionOverlay(ctx);
+    DrawChampionOverlay((LevelData *) ctx);
     DrawLevelTickQuad();
     fn_8006DEA4();
 
@@ -2256,7 +2256,7 @@ void ExitLevelStateAttractMode(void) {
         FreeIndexedElementArray(*(void **) (ctx + 0x378));
     }
 
-    FreeLevelTextureSets(ctx);
+    FreeLevelTextureSets((LevelData *) ctx);
 
     StepPadRumbleChannels(g_padRumbleChannels);
     FreeAllWidgetRecords();
@@ -2500,7 +2500,7 @@ void InitLevelStateAttractMode(void) {
         }
     }
 
-    LoadLevelTextureSets(ctx);
+    LoadLevelTextureSets((LevelData *) ctx);
     SetSyncDvdRead();
 
     /* Load each player's character voice bank unless it is already loaded. */

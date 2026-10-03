@@ -3,6 +3,8 @@
 
 #include <dolphin/types.h>
 
-void DrawChampionOverlay(void *ctx);
+struct LevelData;
+
+void DrawChampionOverlay(struct LevelData *level);
 
 #endif

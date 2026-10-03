@@ -175,8 +175,10 @@ def replacement(name, by_off, off, t, write):
             return ('%s->%s' % (name, path) if write else '(%s) %s->%s' % (t, name, path)), 'SIGN', (path, ft)
     for path, ft in cands:
         # a void * on either side converts implicitly (and a void * result
-        # used in arithmetic fails to compile rather than miscompiling)
-        if ft.endswith('*') and t.endswith('*') and (ft == 'void *' or (t == 'void *' and not write)):
+        # used in arithmetic fails to compile rather than miscompiling; a
+        # store of a non-void pointer into a typed field fails to compile
+        # too, so the build catches it)
+        if ft.endswith('*') and t.endswith('*') and (ft == 'void *' or t == 'void *'):
             return '%s->%s' % (name, path), 'PTR', (path, ft)
     for k, comp in ((0, 'x'), (4, 'y'), (8, 'z')):
         if t != 'f32':
