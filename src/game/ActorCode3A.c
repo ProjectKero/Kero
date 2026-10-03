@@ -184,7 +184,7 @@ void TickActorCode3A(Scene *scene, Actor *actor) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
         }
         if (extra->voice != SND_ID_ERROR) {
-            ForwardToThunk800CD3A8(extra->voice);
+            KeyOffSfxVoice(extra->voice);
         }
         PlaySfxAtPositionB(0xDE, &actor->pos, 40.0f);
         extra->timer = 0.0f;

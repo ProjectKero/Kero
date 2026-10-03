@@ -203,7 +203,7 @@ void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
             path->flags &= ~1;
             path->cooldown = 1.0f;
             if (path->sfx != 0) {
-                ForwardToThunk800CD3A8(path->sfx);
+                KeyOffSfxVoice(path->sfx);
                 path->sfx = 0;
             }
             PlaySfxAtPositionB(0xD2, &player->pos, 30.0f);

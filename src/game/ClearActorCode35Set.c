@@ -26,7 +26,7 @@ void InitActorCode35(Actor *actor) {
  * Empties g_actorCode35Set: count first, then the actor slots, then the
  * toggle, in retail's store order.
  */
-void fn_800869F8(void) {
+void ClearActorCode35Set(void) {
     g_actorCode35Set.count = 0;
     g_actorCode35Set.actors[0] = NULL;
     g_actorCode35Set.actors[1] = NULL;

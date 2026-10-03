@@ -147,7 +147,7 @@ void TickActorCode29(Scene *scene, Actor *actor) {
                 distance = ComputeDistance3D(&carried.x);
                 StartWalkerLaunch(player, &extra->owner->rot[2], 0.5f * MTRandomFloat() + distance, -1.0f);
                 if (extra->sfx != -1U) {
-                    ForwardToThunk800CD3A8(extra->sfx);
+                    KeyOffSfxVoice(extra->sfx);
                 }
                 PlaySfxAtPositionB(0x154, &player->pos, 50.0f);
                 extra->player = NULL;

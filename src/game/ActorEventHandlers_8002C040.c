@@ -104,7 +104,7 @@ typedef struct {
                            as its unnamed-target siblings */
 #include "game/SpawnMarkerDecalSlot.h"
 #include "game/ActorEventRecord.h"
-#include "game/fn_800869F8.h"
+#include "game/ClearActorCode35Set.h"
 #include "game/InitActorCode35.h"
 #include "game/OpInitActorCode35.h"
 #include "game/OpForwardCurrentPlayerIndex.h"
@@ -143,7 +143,7 @@ typedef struct {
 #include "game/OpForwardValueToDestField0x10_14.h"
 #include "game/OpForwardValueToDestField0x10_4.h"
 #include "game/OpForwardValueToDestField0x10_5.h"
-#include "game/ForwardToFn8007D358.h"
+#include "game/OpSpawnGimmickModels.h"
 #include "game/OpEmpty348.h"
 #include "game/OpClearWeightedRollTables.h"
 #include "game/DolphinRuntimeState.h"
@@ -1689,11 +1689,11 @@ void OpResetLinkedActorList(ActorEventRecord *record, void *stack) {
  *
  * Entry 197 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (.data:0x80166C58, see game/ActorEventRecord.h). Transparent
- * void(void) forwarder to still-undecompiled fn_800869F8 - both
+ * void(void) forwarder to still-undecompiled ClearActorCode35Set - both
  * dispatcher args are dead.
  */
-void ForwardVoidCallToFn800869F8(ActorEventRecord *record, void *stack) {
-    fn_800869F8();
+void OpClearActorCode35Set(ActorEventRecord *record, void *stack) {
+    ClearActorCode35Set();
 }
 
 /**
@@ -1918,7 +1918,7 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
  * Transparent void(void) forwarder to SpawnGimmickModels (not independently
  * decompiled).
  */
-void ForwardToFn8007D358(ActorEventRecord *record, void *stack) {
+void OpSpawnGimmickModels(ActorEventRecord *record, void *stack) {
     SpawnGimmickModels();
 }
 
@@ -2763,7 +2763,7 @@ void OpForwardTableLookupScaledFloat4(ActorEventRecord *dest, void *stackRaw) {
  * void(void) forwarder to still-undecompiled ResetTimedEventLogSet - both
  * dispatcher args are dead.
  */
-void ForwardVoidCallToFn80060EFC(ActorEventRecord *record, void *stack) {
+void OpResetTimedEventLogSet(ActorEventRecord *record, void *stack) {
     ResetTimedEventLogSet();
 }
 
@@ -2952,7 +2952,7 @@ void OpForwardTableLookupScaledFloat8(ActorEventRecord *dest, void *stackRaw) {
  * void(void) forwarder to still-undecompiled ResetTimedEventPhaseLogs - both
  * dispatcher args are dead.
  */
-void ForwardVoidCallToFn8005ADB8(ActorEventRecord *record, void *stack) {
+void OpResetTimedEventPhaseLogs(ActorEventRecord *record, void *stack) {
     ResetTimedEventPhaseLogs();
 }
 

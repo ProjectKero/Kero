@@ -162,7 +162,7 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
     if (copyCamera != 0) {
         CopySceneViewCamera(&scene->views[index], scene->activeView);
     } else {
-        ForwardToFn800CD028();
+        RemoveSoundListenerThunk();
     }
     return scene->activeView = &scene->views[index];
 }
@@ -174,12 +174,12 @@ SceneView *StartSceneView(Scene *scene, Actor *owner, s32 index, s32 copyCamera)
  *
  * Resets Scene widget slot `index` (the 0x3A0-byte widgets[] array
  * at +0x70): sets the widget's +0x2F2 u16 to 0xFFFF, calls
- * ForwardToFn800CD028 (removes the active song-bank sound listener), then
+ * RemoveSoundListenerThunk (removes the active song-bank sound listener), then
  * points `activeView` (+0xC) at that widget and returns it.
  */
 SceneView *ActivateSceneView(Scene *scene, s32 index) {
     scene->views[index].field0x2F2 = 0xFFFF;
-    ForwardToFn800CD028();
+    RemoveSoundListenerThunk();
     return scene->activeView = &scene->views[index];
 }
 
@@ -825,7 +825,7 @@ void ResetScene(void *scene) {
     if (scene != NULL) {
         Scene *base = (Scene *) scene;
 
-        ForwardToFn800CD028();
+        RemoveSoundListenerThunk();
 
         if (base->spawnQueueAHead != NULL) {
             FreeType3ActorExtraDataResources(base->spawnQueueAHead);

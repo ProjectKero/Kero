@@ -37,7 +37,7 @@
 
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/ActorEventRecord.h"
-#include "game/ForwardVoidCallToFn800CD028.h"
+#include "game/OpRemoveSoundListener.h"
 #include "game/ActorCounterByte0x1D_3.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/CheckAndMarkSlotFlag.h"
@@ -538,12 +538,12 @@ void OpPlayUISound(ActorEventRecord *unused, void *ctx) {
  * @note Match: 100.00% (fuzzy)
  *
  * Forwards the top argument-stack value (a sound voice ID) to
- * ForwardToThunk800CD3A8, which keys that voice off. Reached through the
+ * KeyOffSfxVoice, which keys that voice off. Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
 void OpForwardActorInitValue36(ActorEventRecord *unused, void *ctx) {
     s32 *stack = (s32 *) ctx;
-    ForwardToThunk800CD3A8(stack[-1]);
+    KeyOffSfxVoice(stack[-1]);
 }
 
 /**
@@ -551,11 +551,11 @@ void OpForwardActorInitValue36(ActorEventRecord *unused, void *ctx) {
  * @note Size: 0x20
  * @note Match: 100% (fuzzy)
  *
- * Transparent void(void) forwarder to ForwardToFn800CD028
+ * Transparent void(void) forwarder to RemoveSoundListenerThunk
  * (game/ActorInitValueSecondHopTargets.c).
  */
-void ForwardVoidCallToFn800CD028(ActorEventRecord *record, void *stack) {
-    ForwardToFn800CD028();
+void OpRemoveSoundListener(ActorEventRecord *record, void *stack) {
+    RemoveSoundListenerThunk();
 }
 
 /**

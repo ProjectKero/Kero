@@ -5170,7 +5170,7 @@ void OpNewWidgetTextLine(ActorEventRecord *dest, void *stackRaw) {
  * record->ownerPtr (+0x28) and a literal 0 to CloseEventMessageWidget - `stack` is
  * dead.
  */
-void ForwardOwnerPtrToFn80134AE8(ActorEventRecord *record, void *stack) {
+void OpCloseEventMessageWidget(ActorEventRecord *record, void *stack) {
     CloseEventMessageWidget(record->ownerPtr, 0);
 }
 

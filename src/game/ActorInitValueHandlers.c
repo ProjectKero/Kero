@@ -181,12 +181,12 @@
 #include "game/OpConvertActorColorPairToHsv.h"
 #include "game/OpTrySpendClampedCounterField0x13D8.h"
 #include "game/ForwardVoidCallToRecordPlayerTurn.h"
-#include "game/ForwardOwnerPtrToFn80134AE8.h"
-#include "game/ForwardVoidCallToFn800869F8.h"
+#include "game/OpCloseEventMessageWidget.h"
+#include "game/OpClearActorCode35Set.h"
 #include "game/ForwardVoidCallToResetTimedEventLog.h"
 #include "game/ForwardVoidCallToResetSpawnParamRecordCluster.h"
-#include "game/ForwardVoidCallToFn80060EFC.h"
-#include "game/ForwardVoidCallToFn8005ADB8.h"
+#include "game/OpResetTimedEventLogSet.h"
+#include "game/OpResetTimedEventPhaseLogs.h"
 #include "game/OpSetScreenFadeOverlayColors.h"
 #include "game/OpNop.h"
 #include "game/OpDispatchLevelDataField.h"
@@ -534,8 +534,8 @@
 #include "game/SetResultToUnlockMask.h"
 #include "game/AlsoForwardToSetDebugFlagByte0x4.h"
 #include "game/OpApplyCustomizationEntry.h"
-#include "game/ForwardVoidCallToFn800CD028.h"
-#include "game/ForwardToFn8007D358.h"
+#include "game/OpRemoveSoundListener.h"
+#include "game/OpSpawnGimmickModels.h"
 #include "game/OpEmpty348.h"
 #include "game/OpClearWeightedRollTables.h"
 
@@ -550,7 +550,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpClearBitFlagInRecordArray1, /* 0x106 */
     OpSetActorFlagsAndField0x18, /* 0x107 */
     OpSetScreenFadeOverlayColors, /* 0x108 */
-    ForwardOwnerPtrToFn80134AE8, /* 0x109 */
+    OpCloseEventMessageWidget, /* 0x109 */
     OpNewWidgetTextLine, /* 0x10A */
     OpForwardSetActorFlag0x40Field0x16, /* 0x10B */
     OpForwardClearActorFlag0xC0Field0x16, /* 0x10C */
@@ -687,7 +687,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardSpawnParams5, /* 0x18F */
     OpIncrementActorCounterByte0x1E_2, /* 0x190 */
     OpDecrementActorCounterByte0x1E_2, /* 0x191 */
-    ForwardVoidCallToFn800CD028, /* 0x192 */
+    OpRemoveSoundListener, /* 0x192 */
     OpForwardIntVec3Float3, /* 0x193 */
     OpSetAndAppendActorExtraDataByte0x25And0x28, /* 0x194 */
     OpStartSceneLightFade, /* 0x195 */
@@ -738,7 +738,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardSpawnParams6, /* 0x1C2 */
     OpInitActorCode3A, /* 0x1C3 */
     OpAppendPositionHistory, /* 0x1C4 */
-    ForwardVoidCallToFn800869F8, /* 0x1C5 */
+    OpClearActorCode35Set, /* 0x1C5 */
     OpFindNthActorByTypeField0x16, /* 0x1C6 */
     OpHitLilyPad, /* 0x1C7 */
     OpCheckAndMarkSlotFlag, /* 0x1C8 */
@@ -787,7 +787,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAddActorCode1CLaunch, /* 0x1F3 */
     OpSetParticleRotateHook, /* 0x1F4 */
     OpForwardIntFloatPair1, /* 0x1F5 */
-    ForwardVoidCallToFn8005ADB8, /* 0x1F6 */
+    OpResetTimedEventPhaseLogs, /* 0x1F6 */
     OpForwardTableLookupScaledFloat8, /* 0x1F7 */
     OpForwardTableLookupScaledFloat7, /* 0x1F8 */
     OpInitActorExtraDataDefaults, /* 0x1F9 */
@@ -798,7 +798,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     RequestPicwickTransition, /* 0x1FE */
     OpQueueActorSpawnB, /* 0x1FF */
     OpSetActorExtraDataField0x1CPacked, /* 0x200 */
-    ForwardVoidCallToFn80060EFC, /* 0x201 */
+    OpResetTimedEventLogSet, /* 0x201 */
     OpForwardTableLookupScaledFloat4, /* 0x202 */
     OpForwardTableLookupScaledFloat3, /* 0x203 */
     OpForwardTableLookupScaledFloat2, /* 0x204 */
@@ -893,7 +893,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpRollWeightedTable, /* 0x25D */
     OpForwardValueToDestField0x10_13, /* 0x25E */
     OpRecordPlayerItemSlotOrIncrementSoundCategoryCounter, /* 0x25F */
-    ForwardToFn8007D358, /* 0x260 */
+    OpSpawnGimmickModels, /* 0x260 */
     OpForwardTableLookupByCode, /* 0x261 */
     OpLookupAndStoreFieldPair, /* 0x262 */
     OpSetActorExtraDataByteField0x25, /* 0x263 */

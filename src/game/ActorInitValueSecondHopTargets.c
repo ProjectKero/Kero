@@ -17,15 +17,15 @@
  * mechanism (see include/game/ActorEventRecord.h) as second-hop targets -
  * i.e. these are what a first-hop table-entry forwarder calls, not
  * necessarily direct table entries themselves:
- *  - ForwardToFn800CD028 is called by game/ForwardVoidCallToThunk800CBD38.c's
- *    ForwardVoidCallToFn800CD028, itself "sandwiched between OpForwardActorInitValue36
+ *  - RemoveSoundListenerThunk is called by game/ForwardVoidCallToThunk800CBD38.c's
+ *    OpRemoveSoundListener, itself "sandwiched between OpForwardActorInitValue36
  *    and OpAttachType8ControllerActor in retail's own layout" (that file's
  *    own comment).
- *  - ForwardToThunk800CD3A8 is called by game/OpForwardActorInitValue36.c's
+ *  - KeyOffSfxVoice is called by game/OpForwardActorInitValue36.c's
  *    OpForwardActorInitValue36, explicitly documented there as
  *    "byte-for-byte identical shape to OpForwardActorInitValue... [the]
  *    same per-actor-type dispatch table".
- *  - ForwardOffsetToThunk800CD5B4 is called by game/PoolNodeReleaseHook.c's own type-0xD case
+ *  - RemoveActorSoundEmitter is called by game/PoolNodeReleaseHook.c's own type-0xD case
  *    (the shared pool-node release hook's per-actor-type dispatch).
  * fn_800CBD58 has no independently-landed caller yet, but sits
  * contiguously between the confirmed ones in retail's own address layout
@@ -34,7 +34,7 @@
  * (RemoveSoundListener, UpdateSoundListener, ForwardToSndRemoveEmitter, ForwardToSndFXKeyOff) - none of
  * those give back any additional field/name context yet.
  */
-void ForwardToFn800CD028(void) {
+void RemoveSoundListenerThunk(void) {
     RemoveSoundListener();
 }
 
@@ -44,10 +44,10 @@ void fn_800CBD58(Scene *scene) {
     UpdateSoundListener(view, &view->camera.eye, &view->camera.forward, &view->camera.up, scene->frameDt);
 }
 
-void ForwardOffsetToThunk800CD5B4(Actor *actor) {
+void RemoveActorSoundEmitter(Actor *actor) {
     ForwardToSndRemoveEmitter((SND_EMITTER *) ((u8 *) actor->extraData + 4));
 }
 
-void ForwardToThunk800CD3A8(SND_VOICEID vid) {
+void KeyOffSfxVoice(SND_VOICEID vid) {
     ForwardToSndFXKeyOff(vid);
 }

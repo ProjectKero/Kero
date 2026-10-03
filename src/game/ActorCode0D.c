@@ -304,7 +304,7 @@ s32 UpdateSplineCarrierState(Scene *scene, void *unused, SplineCarrierContext *c
         speed = 0.5f * MTRandomFloat() * sign + speed;
         StartWalkerLaunch(ctx->rider, &ctx->carrier->rot[2], speed, -1.0f);
         if (ctx->voice != SND_ID_ERROR) {
-            ForwardToThunk800CD3A8(ctx->voice);
+            KeyOffSfxVoice(ctx->voice);
         }
         PlaySfxAtPositionB(0x154, &ctx->rider->pos, 50.0f);
         if (ctx->carrier->flags & 0x800000) {
