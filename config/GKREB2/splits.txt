@@ -683,7 +683,7 @@ game/AppendPairedTimedEvent.c:
 game/ResetTimedEventLog.c:
 	.text       start:0x800776AC end:0x800776DC
 
-game/sweep/sweep_800776DC.c:
+game/SetGadgetHandoffLaunchSpeed.c:
 	.text       start:0x800776DC end:0x800776E8
 
 game/LinkMirroredActorPair.c:
@@ -2381,7 +2381,7 @@ game/AllocShapeVertexBuffer.c:
 game/RebaseShapeTextureIds.c:
 	.text       start:0x8012C4F0 end:0x8012C524
 
-game/sweep/sweep_8012C524.c:
+game/SetActorPoolShapeTable.c:
 	.text       start:0x8012C524 end:0x8012C52C
 
 game/ClassifyAabbCorners.c:

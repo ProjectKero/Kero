@@ -30,7 +30,7 @@ extern void (*g_poolNodeReleaseHook)(void *node);
  * fields don't collide, they're just different fields of the same 0x10-byte
  * header. That header's own +0 field (previously undocumented, zeroed by the
  * allocator's memset) is set by the already-landed
- * game/sweep/sweep_8012C524.c right after allocation to point at a companion
+ * SetActorPoolShapeTable (game/SetActorPoolShapeTable.c) right after allocation to point at a companion
  * 0x200-entry word array (game/AllocCountedWordArray.c's own
  * g_scene+0x4C) - real purpose of that companion array still
  * unconfirmed, but it is NOT unrelated padding.

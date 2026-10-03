@@ -150,7 +150,7 @@ typedef struct {
 #include "game/ResetTimedEventLog.h"
 #include "game/LinkMirroredActorPair.h"
 #include "game/InitSwitch.h"
-#include "game/sweep_800776DC.h"
+#include "game/SetGadgetHandoffLaunchSpeed.h"
 #include "game/SetActorExtraDataIntField0x74.h"
 #include "game/SetActorExtraDataFlag0x2At0x21.h"
 #include "game/SetActorExtraDataByteField0x27.h"
@@ -2157,14 +2157,12 @@ void ForwardVoidCallToResetTimedEventLog(ActorEventRecord *record, void *stack) 
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Forwards stack[-2] and stack[-1] reinterpreted directly as a float (no
- * conversion, same idiom as game/ActorEventHandlerCluster_8002DC24.c) to
- * fn_800776DC. No result stored.
+ * Script op: SetGadgetHandoffLaunchSpeed(stack[-2], speed stack[-1]).
  */
-void OpForwardPtrFloat1(ActorEventRecord *record, void *stack) {
+void OpSetGadgetHandoffLaunchSpeed(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_800776DC((void *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetGadgetHandoffLaunchSpeed((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**

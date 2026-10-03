@@ -3,7 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
+#include "game/ActorPool.h"
 
-Actor *AllocActorSlot(void *pool);
+Actor *AllocActorSlot(ActorPool *pool);
 
 #endif

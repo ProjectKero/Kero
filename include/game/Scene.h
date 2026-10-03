@@ -9,6 +9,7 @@
 #include "game/ActorEventRecord.h"
 #include "game/AlignedMtx44.h"
 #include "game/Actor.h"
+#include "game/ActorPool.h"
 #include "game/PlaneOutcode.h"
 #include "game/SkyDome.h"
 #include "game/ShapeRecord.h"
@@ -308,7 +309,7 @@ typedef struct Scene {
      * released via ReleaseAllPoolNodesInArray in
      * game/ResetScene.c). game/ActorTree.c/
      * game/AllocActorSlot.c pull slots from this exact array. */
-    void *actorPool;
+    ActorPool *actorPool;
     /* +0x4C: allocated via AllocCountedWordArray(0x200) in
      * game/InitScene.c, released via ResetShapeTable in
      * game/ResetScene.c. */

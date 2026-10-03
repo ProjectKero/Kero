@@ -1,6 +1,7 @@
 #include <dolphin/types.h>
 #include <string.h>
 #include "game/Actor.h"
+#include "game/ActorPool.h"
 
 /**
  * @note Address: 0x8012CB5C
@@ -24,19 +25,18 @@
  * `scaleX/Y/Z`, and `poolBackLink` = `pool` itself. Confirmed via
  * ground-truth disasm.
  */
-Actor *AllocActorSlot(void *pool) {
-    u8 *p = (u8 *) pool;
+Actor *AllocActorSlot(ActorPool *pool) {
     Actor *slot = NULL;
-    Actor *freed = *(Actor **) (p + 0xC);
+    Actor *freed = pool->freeList;
 
     if (freed != NULL) {
         slot = freed;
-        *(void **) (p + 0xC) = freed->freeListNext;
+        pool->freeList = freed->freeListNext;
     } else {
-        s32 highWater = *(s32 *) (p + 8);
-        if (highWater < *(s32 *) (p + 4)) {
-            slot = (Actor *) (p + (highWater << 7) + 0x10);
-            *(s32 *) (p + 8) = highWater + 1;
+        s32 highWater = pool->highWater;
+        if (highWater < pool->capacity) {
+            slot = &pool->slots[highWater];
+            pool->highWater = highWater + 1;
         }
     }
 

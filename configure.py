@@ -1109,7 +1109,7 @@ config.libs = [
             Object(NonMatching, "game/ActorCode2F.c"),
             Object(Matching, "game/AppendPairedTimedEvent.c"),
             Object(Matching, "game/ResetTimedEventLog.c"),
-            Object(Matching, "game/sweep/sweep_800776DC.c"),
+            Object(Matching, "game/SetGadgetHandoffLaunchSpeed.c"),
             Object(Matching, "game/LinkMirroredActorPair.c"),
             Object(NonMatching, "game/ActorCode33.c"),
         ],
@@ -1254,7 +1254,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(Matching, "game/sweep/sweep_8012C524.c"),
+            Object(Matching, "game/SetActorPoolShapeTable.c"),
             Object(Matching, "game/SetPoolNodeReleaseHook.c"),
             Object(Matching, "game/AllocActorSlot.c"),
             Object(Matching, "game/ReleaseAllPoolNodesInArray.c"),

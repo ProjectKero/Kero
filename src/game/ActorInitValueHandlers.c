@@ -110,7 +110,7 @@
 #include "game/OpForwardLookupToSetCurrentActorContext.h"
 #include "game/OpForwardOneLookupWithResult1.h"
 #include "game/OpStartSceneLightFade.h"
-#include "game/OpForwardPtrFloat1.h"
+#include "game/OpSetGadgetHandoffLaunchSpeed.h"
 #include "game/OpInitActorCollisionShapeAndLevelExitCallback.h"
 #include "game/OpInitActorCode3.h"
 #include "game/OpInitOrbitRing.h"
@@ -943,7 +943,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpInitUvRotateMotion, /* 0x28F */
     OpSetTaskAngleField0x78AndCallbackField0x14, /* 0x290 */
     OpApplyAxisAngleRotationToTaskSlots, /* 0x291 */
-    OpForwardPtrFloat1, /* 0x292 */
+    OpSetGadgetHandoffLaunchSpeed, /* 0x292 */
     OpSetActorExtraDataBitFlag0x1F, /* 0x293 */
     OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete, /* 0x294 */
     OpSetActorSubStateAnglesAt0x6C, /* 0x295 */

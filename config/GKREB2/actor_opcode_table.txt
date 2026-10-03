@@ -414,7 +414,7 @@
 399 OpInitUvRotateMotion
 400 OpSetTaskAngleField0x78AndCallbackField0x14
 401 OpApplyAxisAngleRotationToTaskSlots
-402 OpForwardPtrFloat1
+402 OpSetGadgetHandoffLaunchSpeed
 403 OpSetActorExtraDataBitFlag0x1F
 404 OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete
 405 OpSetActorSubStateAnglesAt0x6C

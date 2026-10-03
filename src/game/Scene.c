@@ -73,7 +73,7 @@
 #include "game/SetTexObjCache.h"
 #include "game/SetPoolNodeListHead.h"
 #include "game/SetPoolNodeReleaseHook.h"
-#include "game/fn_8012C524.h"
+#include "game/ActorPool.h"
 #include "game/ActorMarkerQueue.h"
 #include "game/CopySceneViewCamera.h"
 #include "game/PoolNodeReleaseHook.h"
@@ -886,7 +886,7 @@ void ResetScene(void *scene) {
  * entry word array by storing the word array's own pointer into the
  * pool's own +0 field - previously undocumented (that field's role was
  * unconfirmed in game/AllocCounted128ByteArray.c's own comment). Already
- * independently landed byte-exact, see game/sweep/sweep_8012C524.c. */
+ * independently landed byte-exact, see SetActorPoolShapeTable (game/SetActorPoolShapeTable.c). */
 
 /* Allocates a `count*0xC4+0x14`-byte object: a 0x14-byte header (count at
  * +0, `count*4` at +8, a pointer to a 2nd sub-array at +0x10 computed as
@@ -970,7 +970,7 @@ Scene *InitScene(void) {
 
         am->skyDome = CreateSkyDome(6, 8, 128.0f, 128.0f, -16.0f, -32.0f, (PI_F / 4.0f));
 
-        fn_8012C524((s32 *) am->actorPool, (s32) am->shapeTable);
+        SetActorPoolShapeTable(am->actorPool, am->shapeTable);
 
         SetPoolNodeReleaseHook((s32) PoolNodeReleaseHook);
         SetPoolNodeListHead((s32) &am->poolNodeListHead);

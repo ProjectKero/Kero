@@ -196,7 +196,7 @@ Actor *SpawnMeshParticleBurstActor(Actor *source, f32 duration, f32 speed, f32 d
     burst->param2 = source->shapeIndex;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_01);
     extra = burst->extraData;
-    burst->callback = fn_80039CD0;
+    burst->callback = SuppressShapeDraw;
     groupsLeft = primitiveCount;
     group = extra->groups;
     prim = &shape->firstPrimitive;

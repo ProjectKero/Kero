@@ -4,6 +4,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 
-BOOL fn_80039CD0(Actor *node, void *item);
+BOOL SuppressShapeDraw(Actor *node, void *item);
 
 #endif
