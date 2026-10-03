@@ -1337,7 +1337,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
             } else {
                 state->worldSlots[state->currentWorldIndex].highlight += dt;
             }
-            QuatSlerp(&quat.x, &state->planetFrom.x, &state->planetTo.x, GetHermiteWeight01(state->orientationBlend));
+            QuatSlerp(&quat, &state->planetFrom, &state->planetTo, GetHermiteWeight01(state->orientationBlend));
             QuatToMtx33(*(Mtx33 *) &planet->basisRow0, &quat);
             break;
 
@@ -1374,7 +1374,7 @@ s32 UpdateCourseSelectPlanetTilt(WorldHubState *state, PadSlot *pad, f32 dt) {
         }
     }
 
-    QuatSlerp(&quat.x, &state->cameraFrom.x, &state->cameraTo.x, GetHermiteWeight01(state->orientationBlend));
+    QuatSlerp(&quat, &state->cameraFrom, &state->cameraTo, GetHermiteWeight01(state->orientationBlend));
     QuatToMtx33(*(Mtx33 *) &view->camera.right, &quat);
     LerpVec3(&view->camera.eye, &g_worldHubCameraRestPos, &g_worldHubCameraTiltPos,
         GetHermiteWeight01(state->orientationBlend));

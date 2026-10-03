@@ -26,11 +26,11 @@
  *
  * NonMatching: register numbering only (`one` and `two` swap f8/f9).
  */
-void QuatToMtx44(Mtx44 dst, f32 *quat) {
-    f32 x = quat[0];
-    f32 y = quat[1];
-    f32 z = quat[2];
-    f32 w = quat[3];
+void QuatToMtx44(Mtx44 dst, Quaternion *quat) {
+    f32 x = quat->x;
+    f32 y = quat->y;
+    f32 z = quat->z;
+    f32 w = quat->w;
     f32 xx = x * x, yy = y * y, zz = z * z;
     f32 xy = x * y, zx = z * x, yz = y * z;
     f32 wx = w * x, wy = w * y, wz = w * z;

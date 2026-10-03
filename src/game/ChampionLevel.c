@@ -1324,7 +1324,7 @@ void RestoreActorSnapshot(ActorSnapshot *snapshot, Actor *actor, RenderSlotExtra
     extra->rootDelta = snapshot->rootDelta;
     PoseAnimSkeleton(extra->skeleton, extra->animIndex & 0x7FFF, extra->animTime);
     actor->pos = snapshot->pos;
-    QuatToMtx44(m.m, (f32 *) &snapshot->rot);
+    QuatToMtx44(m.m, &snapshot->rot);
     actor->rot[0].x = m.m[0][0];
     actor->rot[0].y = m.m[1][0];
     actor->rot[0].z = m.m[2][0];

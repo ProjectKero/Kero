@@ -26,7 +26,7 @@
  * does (left unnormalized when shorter than 1e-07f).
  * TestSphereVsOrientedBoxNode passes three corners of a quad face.
  */
-void ComputeTriangleNormal(void *outNormal, void *p0, void *p1, void *p2) {
+void ComputeTriangleNormal(Vec *outNormal, Vec *p0, Vec *p1, Vec *p2) {
     Vec edgeA;
     Vec edgeB;
     f32 mag;
@@ -48,7 +48,7 @@ void ComputeTriangleNormal(void *outNormal, void *p0, void *p1, void *p2) {
  * The cross product of triangle p0,p1,p2's consecutive edges, p1-p0 and
  * p2-p1, into `dst` (ComputeTriangleNormal without the normalize).
  */
-void ComputeTriangleCross(void *dst, void *p0, void *p1, void *p2) {
+void ComputeTriangleCross(Vec *dst, Vec *p0, Vec *p1, Vec *p2) {
     Vec edgeA;
     Vec edgeB;
 

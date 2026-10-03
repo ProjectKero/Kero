@@ -180,7 +180,7 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
                 LerpAnimKeyPos(&pos, key, &key[1], t);
                 GetAnimKeyRot(&from, key);
                 GetAnimKeyRot(&to, &key[1]);
-                QuatSlerp(&rot.x, &from.x, &to.x, t);
+                QuatSlerp(&rot, &from, &to, t);
             } else {
                 pos.x = 0.0f;
                 pos.y = 0.0f;
@@ -191,7 +191,7 @@ void EvaluateAnimChannel(AnimSkeleton *skeleton, s32 anim, u32 time) {
                 rot.x = 0.0f;
             }
         }
-        QuatToMtx44(bone->mtx, &rot.x);
+        QuatToMtx44(bone->mtx, &rot);
         bone->mtx[3][0] = pos.x;
         bone->mtx[3][1] = pos.y;
         bone->mtx[3][2] = pos.z;
@@ -337,7 +337,7 @@ void SampleAnimBoneTrack(AnimBone *bone, s32 anim, u32 time, Vec *pos, Quaternio
         LerpAnimKeyPos(pos, key, &key[1], t);
         GetAnimKeyRot(&from, key);
         GetAnimKeyRot(&to, &key[1]);
-        QuatSlerp(&rot->x, &from.x, &to.x, t);
+        QuatSlerp(rot, &from, &to, t);
     } else {
         pos->x = 0.0f;
         pos->y = 0.0f;
@@ -390,7 +390,7 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
             LerpAnimKeyPos(&pos, key, &key[1], t);
             GetAnimKeyRot(&from, key);
             GetAnimKeyRot(&to, &key[1]);
-            QuatSlerp(&rot.x, &from.x, &to.x, t);
+            QuatSlerp(&rot, &from, &to, t);
         } else {
             pos.x = 0.0f;
             pos.y = 0.0f;
@@ -401,7 +401,7 @@ void PoseAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration, Mtx44Ptr
             rot.x = 0.0f;
         }
     }
-    QuatToMtx44(bone->mtx, &rot.x);
+    QuatToMtx44(bone->mtx, &rot);
     if (bone->adjustMtx != NULL) {
         if (parentMtx != NULL) {
             InverseAffineMtx44(parentInv.m, parentMtx);
@@ -455,7 +455,7 @@ void SampleAnimBoneTree(AnimBone *bone, s32 anim, u32 time, u32 duration) {
     } else {
         SampleAnimBoneTrack(bone, anim, time, &pos, &rot);
     }
-    QuatToMtx44(bone->mtx, &rot.x);
+    QuatToMtx44(bone->mtx, &rot);
     bone->mtx[3][0] = pos.x;
     bone->mtx[3][1] = pos.y;
     bone->mtx[3][2] = pos.z;

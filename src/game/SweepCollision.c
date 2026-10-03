@@ -441,9 +441,9 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     u16 *c = (u16 *) cur;
     u16 count = c[0];
     u16 *idxArr = c + 1;
-    f32 *v0 = (f32 *) (arr + idxArr[0] * 0xc);
-    f32 *v1 = (f32 *) (arr + idxArr[1] * 0xc);
-    f32 *v2 = (f32 *) (arr + idxArr[2] * 0xc);
+    Vec *v0 = (Vec *) (arr + idxArr[0] * 0xc);
+    Vec *v1 = (Vec *) (arr + idxArr[1] * 0xc);
+    Vec *v2 = (Vec *) (arr + idxArr[2] * 0xc);
     f32 normal[4] __attribute__((aligned(8)));
     f32 *p1 = (f32 *) &ctx->transformedPoints[0];
     f32 *p2 = (f32 *) &ctx->transformedPoints[1];
@@ -457,15 +457,15 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     f32 *lastVtx;
     s32 i;
 
-    ComputeTriangleNormal(normal, v0, v1, v2);
+    ComputeTriangleNormal((Vec *) normal, v0, v1, v2);
 
-    SubVec(&delta, (Vec *) p1, (Vec *) v0);
+    SubVec(&delta, (Vec *) p1, v0);
     dot1 = DotVec(&delta, (Vec *) normal);
     if (dot1 < lbl_8029ED68) {
         return 0;
     }
 
-    SubVec(&delta, (Vec *) p2, (Vec *) v0);
+    SubVec(&delta, (Vec *) p2, v0);
     dot2 = DotVec(&delta, (Vec *) normal);
     if (dot2 > ctx->threshold) {
         return 0;
@@ -2940,7 +2940,7 @@ s32 TestSphereVsOrientedBoxNode(Actor *a1, Vec *b) {
         f32 boxHeight;
         f32 guard;
 
-        ComputeTriangleNormal(normal, pv0, pv1, pv2);
+        ComputeTriangleNormal((Vec *) normal, (Vec *) pv0, (Vec *) pv1, (Vec *) pv2);
 
         d = -DotVec((Vec *) pv0, (Vec *) normal);
         normalY = normal[1];

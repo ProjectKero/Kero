@@ -163,7 +163,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
                     tick = last;
                 }
                 EvaluateQuatTrack(&rot, &state->u.tracks, tick);
-                QuatToMtx44(mtx, (f32 *) &rot);
+                QuatToMtx44(mtx, &rot);
                 if (target == MOTION_TARGET_VIEW) {
                     SceneCamera *camera = &g_scene->activeView->camera;
 
@@ -275,14 +275,14 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
             Mtx44 mtx;
             Quaternion *last = &state->u.turn.last;
 
-            QuatSlerp((f32 *) &step, (f32 *) &state->u.turn.from, (f32 *) &state->u.turn.to, progress);
+            QuatSlerp(&step, &state->u.turn.from, &state->u.turn.to, progress);
             NormalizeQuat(&step, &step);
             last->x = -last->x;
             last->y = -last->y;
             last->z = -last->z;
             QuatMultiply(&turned, &step, last);
             *last = step;
-            QuatToMtx44(mtx, (f32 *) &turned);
+            QuatToMtx44(mtx, &turned);
             if (state->flags & MOTION_FLAG_LOCAL) {
                 Vec *direction = &((LocalMotionTarget *) state->target)->direction;
 
@@ -305,7 +305,7 @@ void UpdateMotionNode(Scene *scene, Actor *node) {
         axisAngle.axis.z = state->u.spin.axis.z;
         axisAngle.angle = state->u.spin.angle * progress;
         AxisAngleToQuat(&quat, &axisAngle);
-        QuatToMtx44(mtx, (f32 *) &quat);
+        QuatToMtx44(mtx, &quat);
         if (state->flags & MOTION_FLAG_LOCAL) {
             Vec *direction = &((LocalMotionTarget *) state->target)->direction;
 
@@ -1027,14 +1027,14 @@ void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt) {
             Quaternion turned;
             AlignedMtx44 mtx;
 
-            QuatSlerp((f32 *) &step, (f32 *) &state->u.turn.from, (f32 *) &state->u.turn.to, progress);
+            QuatSlerp(&step, &state->u.turn.from, &state->u.turn.to, progress);
             NormalizeQuat(&step, &step);
             state->u.turn.last.x = -state->u.turn.last.x;
             state->u.turn.last.y = -state->u.turn.last.y;
             state->u.turn.last.z = -state->u.turn.last.z;
             QuatMultiply(&turned, &step, &state->u.turn.last);
             state->u.turn.last = step;
-            QuatToMtx44(mtx.m, (f32 *) &turned);
+            QuatToMtx44(mtx.m, &turned);
             if (target == MOTION_TARGET_VIEW) {
                 Vec *right = &g_scene->activeView->camera.right;
 

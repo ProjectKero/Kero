@@ -767,8 +767,8 @@ void UpdateSceneViewTransition(SceneView *view, f32 dt) {
         progress = view->transitionTime / view->transitionDuration;
     }
     LerpVec3(&view->camera.eye, &view->eyeStart, &view->unk350, progress);
-    QuatSlerp((f32 *) &rot, (f32 *) &view->startRot, (f32 *) &view->goalRot, progress);
-    QuatToMtx44(mtx.m, (f32 *) &rot);
+    QuatSlerp(&rot, &view->startRot, &view->goalRot, progress);
+    QuatToMtx44(mtx.m, &rot);
     view->camera.right.x = mtx.m[0][0];
     view->camera.right.y = mtx.m[0][1];
     view->camera.right.z = mtx.m[0][2];

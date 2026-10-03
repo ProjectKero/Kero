@@ -838,8 +838,8 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
             for (i = 0, face = node->tris; i < node->triCount; i++, face++) {
                 OctreeVertex *v0;
 
-                ComputeTriangleNormal(&face->plane.normal, v0 = &vertices[face->vtxIndex[0]],
-                                      &vertices[face->vtxIndex[1]], &vertices[face->vtxIndex[2]]);
+                ComputeTriangleNormal(&face->plane.normal, &(v0 = &vertices[face->vtxIndex[0]])->pos,
+                                      &vertices[face->vtxIndex[1]].pos, &vertices[face->vtxIndex[2]].pos);
                 SetFacePlaneDistance(face, v0);
             }
         }
@@ -856,8 +856,8 @@ void LinkOctreeNode(OctreeRoot *root, OctreeNode *node, OctreeVertex *vertices) 
                 Vec normal0;
                 Vec normal1;
 
-                ComputeTriangleNormal(&normal0, v3, v0, v1);
-                ComputeTriangleNormal(&normal1, v1, v2, v3);
+                ComputeTriangleNormal(&normal0, &v3->pos, &v0->pos, &v1->pos);
+                ComputeTriangleNormal(&normal1, &v1->pos, &v2->pos, &v3->pos);
                 MidpointVec(&face->plane.normal, &normal0, &normal1);
                 if (NormalizeVec3(&face->plane.normal) < minLength) {
                     face->quadFallbackFlags = 1;

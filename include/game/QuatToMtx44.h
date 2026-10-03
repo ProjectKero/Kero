@@ -6,7 +6,7 @@
 
 /* Converts a unit quaternion (x,y,z,w) into a 4x4 pure-rotation matrix -
  * see game/QuatToMtx44.c for the real formula. */
-void QuatToMtx44(Mtx44 dst, f32 *quat);
+void QuatToMtx44(Mtx44 dst, Quaternion *quat);
 
 /* A rotation as a unit axis and an angle in radians about it. */
 typedef struct AxisAngle {

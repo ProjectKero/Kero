@@ -417,7 +417,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
         }
         AxisAngleToQuat(&from, &fromKey->rot);
         AxisAngleToQuat(&to, &toKey->rot);
-        QuatSlerp((f32 *) out, (f32 *) &from, (f32 *) &to, t);
+        QuatSlerp(out, &from, &to, t);
         NormalizeQuat(out, out);
         return;
     }
@@ -462,7 +462,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
         }
         AxisAngleToQuat(&from, &prev->rot);
         AxisAngleToQuat(&to, &next->rot);
-        QuatSlerp((f32 *) out, (f32 *) &from, (f32 *) &to, t);
+        QuatSlerp(out, &from, &to, t);
         NormalizeQuat(out, out);
         return;
     }
@@ -505,7 +505,7 @@ void EvaluateQuatTrack(Quaternion *out, MotionTracks *tracks, s32 frame) {
             out->w = 1.0f;
             return;
         }
-        QuatSlerp((f32 *) out, (f32 *) &prev->rotation, (f32 *) &next->rotation, t);
+        QuatSlerp(out, &prev->rotation, &next->rotation, t);
         NormalizeQuat(out, out);
         return;
     }
