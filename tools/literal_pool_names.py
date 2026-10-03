@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Give address-named literal-pool symbols the compiler's own `@N` names.
 
-    python tools/literal_pool_names.py [--section .sdata2] [--by-value] [--list] [--apply]
+    python tools/literal_pool_names.py [--section .sdata2] [--by-value] [--list] [--renumber] [--apply]
 
 MWCC names a unit's anonymous constants (float literals, string literals,
 switch tables) `@N`, local to the object. Where symbols.txt still calls one
@@ -66,21 +66,24 @@ def main():
     apply = '--apply' in args
     by_value = '--by-value' in args
     listing = '--list' in args
+    # --renumber also re-points stale @N names (our numbering shifts as the
+    # sources change) at whatever @N our build now gives the same slot.
+    anon = ANON + r'|@\d+' if '--renumber' in args else ANON
     skipped = []
     # Names src/include use in code; a mention inside a comment doesn't count.
-    grep = subprocess.run(['git', 'grep', '-hwE', ANON, '--', 'src', 'include'],
+    grep = subprocess.run(['git', 'grep', '-hwE', anon, '--', 'src', 'include'],
                           capture_output=True, text=True).stdout.splitlines()
     mentioned = set()
     for line in grep:
         code = line.strip()
         if code.startswith(('*', '/*', '//')):
             continue
-        mentioned.update(re.findall(ANON, code.split('/*')[0].split('//')[0]))
+        mentioned.update(re.findall(anon, code.split('/*')[0].split('//')[0]))
     # config.yml's force_active list keeps data alive by name.
     mentioned.update(re.findall(r'^  - (\S+)$', open('config/GKREB2/config.yml').read(), re.M))
     lbls = {}
     for line in open(SYMBOLS):
-        m = re.match(r'(%s) = (\.\w+):0x([0-9A-F]+);.*?size:0x([0-9A-F]+)' % ANON, line)
+        m = re.match(r'(%s) = (\.\w+):0x([0-9A-F]+);.*?size:0x([0-9A-F]+)' % anon, line)
         if m and m.group(2) == section:
             lbls[int(m.group(3), 16)] = (m.group(1), int(m.group(4), 16))
     renames = {}
@@ -126,8 +129,12 @@ def main():
                 stats['named in src'] += 1
                 skipped.append((unit, name, 'named in src'))
             elif hit and (hit[1] == size or (same and hit[1] <= size)):
-                renames[name] = hit[0]
-                stats['renamed'] += 1
+                if hit[0] != name:
+                    # keyed by address: @N names repeat across units
+                    renames[a] = hit[0]
+                    stats['renamed'] += 1
+                else:
+                    stats['already named'] += 1
             else:
                 stats['no @N at slot'] += 1
                 skipped.append((unit, name, 'no @N at slot'))
@@ -141,12 +148,12 @@ def main():
     if apply and renames:
         out = []
         for line in open(SYMBOLS):
-            m = re.match(r'(%s)( = .*)$' % ANON, line.rstrip('\n'))
-            if m and m.group(1) in renames:
+            m = re.match(r'(%s)( = (\.\w+):0x([0-9A-F]+);.*)$' % anon, line.rstrip('\n'))
+            if m and m.group(3) == section and int(m.group(4), 16) in renames:
                 rest = m.group(2)
                 if 'scope:' not in rest:
                     rest = re.sub(r'(size:0x[0-9A-Fa-f]+)', r'\1 scope:local', rest, count=1)
-                line = renames[m.group(1)] + rest + '\n'
+                line = renames[int(m.group(4), 16)] + rest + '\n'
             out.append(line)
         open(SYMBOLS, 'w', newline='\n').writelines(out)
         print('applied %d' % len(renames))
