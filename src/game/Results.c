@@ -1895,7 +1895,7 @@ void ExitResultsState(void) {
 /**
  * @note Address: 0x8007177C
  * @note Size: 0x418
- * @note Match: 82.07% (fuzzy)
+ * @note Match: 91.60% (fuzzy)
  *
  * Game state 7 (GAME_STATE_RESULTS)'s `init`. Allocates and zeroes a
  * 0x14D8-byte context blob (`g_resultsScreenContext`, see `game/ResultsStateUpdate.c`/
@@ -1966,29 +1966,28 @@ void ExitResultsState(void) {
  * its signature above is a working guess from this call site only.
  */
 void InitResultsState(void) {
-    ResultsScreenContext *ctx;
-    void *scene = g_scene;
+    Scene *scene = g_scene;
+    CourseTemplateEntry *tmpl;
     s32 layoutBase;
-    SceneView *view = ((Scene *) scene)->activeView;
+    SceneView *view;
     s32 i;
 
     g_resultsScreenContext = Z_Malloc(0x14D8);
-    ctx = g_resultsScreenContext;
-    memset(ctx, 0, sizeof(ResultsScreenContext));
-    ctx->phase = 0;
-    ctx->flags = 0x10;
+    memset(g_resultsScreenContext, 0, sizeof(ResultsScreenContext));
+    g_resultsScreenContext->phase = 0;
+    g_resultsScreenContext->flags = 0x10;
 
     ResetScene(scene);
     ResetFontAtlases();
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
 
-    ctx->messageText = CreateTypewriterText(0x100);
+    g_resultsScreenContext->messageText = CreateTypewriterText(0x100);
     SetDvdReadMode(1);
     LoadStateScene(scene, &g_stateAssetTable[g_pendingStageIndex], TRUE, NULL);
 
-    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++) {
-        CourseTemplateEntry *tmpl = &g_resolvedCourseHandle.templates[i];
+    tmpl = g_resolvedCourseHandle.templates;
+    for (i = 0; i < (s32) g_resolvedCourseHandle.courseCount; i++, tmpl++) {
         Actor *rec = SpawnCharacterActor(tmpl->kind);
 
         if (rec != NULL) {
@@ -2022,11 +2021,11 @@ void InitResultsState(void) {
         s8 rank = g_levelTransitionParams.rank[i];
 
         if (rank >= 0) {
-            void *rec = SpawnCharacterActor((u8) rank);
+            Actor *rec = SpawnCharacterActor((u8) rank);
 
             if (rec != NULL) {
-                *(f32 *) ((u8 *) rec + 0x38) = lbl_8016C3C0[layoutBase + i].a;
-                *(f32 *) ((u8 *) rec + 0x40) = lbl_8016C3C0[layoutBase + i].b;
+                rec->pos.x = lbl_8016C3C0[layoutBase + i].a;
+                rec->pos.z = lbl_8016C3C0[layoutBase + i].b;
             }
 
             if (g_levelTransitionParams.exitReason == 4 || g_levelTransitionParams.exitReason == 5) {
@@ -2041,7 +2040,8 @@ void InitResultsState(void) {
         }
     }
 
-    ctx->unk03 = g_levelTransitionParams.field3;
+    g_resultsScreenContext->unk03 = g_levelTransitionParams.field3;
+    view = scene->activeView;
     /* one word store clears status, unk2F1 and field0x2F2 */
     *(s32 *) &view->status = 0;
     SetVec3(&view->camera.eye, 0.0f, 1.2f, -4.5f);
@@ -2055,10 +2055,10 @@ void InitResultsState(void) {
             s32 off0 = entry[1];
             s32 off1 = entry[2];
 
-            FlushTextureCacheEntry(&ctx->texCache[0], (u8 *) entry + off0, entry[2] - off0, 0x530);
-            FlushTextureCacheEntry(&ctx->texCache[1], (u8 *) entry + off1, entry[3] - off1, 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[0], (u8 *) entry + off0, entry[2] - off0, 0x530);
+            FlushTextureCacheEntry(&g_resultsScreenContext->texCache[1], (u8 *) entry + off1, entry[3] - off1, 0x530);
         }
-        ctx->awardTexBuffer = entry;
+        g_resultsScreenContext->awardTexBuffer = entry;
     }
     SetSyncDvdRead();
 
@@ -2070,18 +2070,18 @@ void InitResultsState(void) {
         }
     }
 
-    ctx->scaleRecords[0] = AllocScaleRecord();
-    ctx->scaleRecords[1] = AllocScaleRecord();
-    ctx->scaleRecords[2] = AllocScaleRecord();
-    ctx->scaleRecords[3] = AllocScaleRecord();
+    g_resultsScreenContext->scaleRecords[0] = AllocScaleRecord();
+    g_resultsScreenContext->scaleRecords[1] = AllocScaleRecord();
+    g_resultsScreenContext->scaleRecords[2] = AllocScaleRecord();
+    g_resultsScreenContext->scaleRecords[3] = AllocScaleRecord();
 
     AttachMessageTextureCacheEntry(&g_fadeState, GetResourceSlot(5));
     InitFadeState(&g_fadeState, 1, 1.5f, 0.01f, 0.0f, 2.5f);
     SetFadeStateEasing(&g_fadeState, 1);
     g_screenFadeOverlay.kind = SCREEN_FADE_OVERLAY_KIND_INACTIVE;
     g_fadeState.flags |= 1;
-    ctx->unk13D4 = -1;
-    LoadResultsDemoArchive(ctx);
+    g_resultsScreenContext->unk13D4 = -1;
+    LoadResultsDemoArchive(g_resultsScreenContext);
 
     g_frameTimeNeedsReset = 1;
 }
