@@ -1346,7 +1346,7 @@ game/GetResultsValue.c:
 	.data       start:0x8016C608 end:0x8016C628
 
 game/sweep_data/sweep_data_8016C628.c:
-	.data       start:0x8016C628 end:0x8016CD18
+	.data       start:0x8016C628 end:0x8016C908
 
 game/AssignResultsPlaceScaleRecords.c:
 	.text       start:0x8006FC38 end:0x8006FEE4
@@ -1375,7 +1375,11 @@ game/ResultsStateCluster.c:
 
 game/Gashapon.c:
 	.text       start:0x80071B94 end:0x80073530
+	.data       start:0x8016C908 end:0x8016C938
 	.sdata2     start:0x8029E020 end:0x8029E0E0
+
+game/sweep_data/sweep_data_8016C938.c:
+	.data       start:0x8016C938 end:0x8016CD18
 
 game/ActorCode29.c:
 	.text       start:0x80073530 end:0x80073AFC

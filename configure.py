@@ -1418,6 +1418,7 @@ config.libs = [
             Object(NonMatching, "game/FindBestTimePlayer.c"),
             Object(Matching, "game/GetResultsValue.c"),
             Object(Matching, "game/sweep_data/sweep_data_8016C628.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_8016C938.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016CD78.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(NonMatching, "game/sweep_data/sweep_data_8016E5E4.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016E728.c", extra_cflags=["-sdata 0", "-sdata2 0"]),

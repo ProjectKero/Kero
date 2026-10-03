@@ -240,7 +240,6 @@ extern char kTheFrolfCupBcDescJp[];
 #include "game/SetupStrokePlayAimTurnState.h"
 #include "game/AttractMode.h"
 
-
 /* TexturedRect[6]: disasm at 0x800726DC-0x80072718 confirms entries 0 and 1
  * (offset 0, 0x10) are passed directly to DrawQuadOffsetXY; the object's
  * total size is an exact 0x10-byte multiple matching its many sibling
@@ -254,7 +253,6 @@ TexturedRect lbl_8016C628[0x6] = {
     { 0, 0, 200, 64, 8192, 5888, 14592, 7936 },
     { 0, 0, 256, 248, 0, 0, 8192, 7936 },
 };
-
 
 /* TexturedRect[0x27]: disasm at 0x80071C44-0x80072900 loads this table with
  * a clean 0x10-byte stride (0x10,0x20,0x30,0x40) and passes each entry to
@@ -302,170 +300,8 @@ TexturedRect lbl_8016C688[0x27] = {
     { 0, 0, 48, 48, 13824, 6144, 15360, 12288 },
 };
 
-
 /* TexturedRect: disasm at 0x80071D74-0x80071D84 passes this object directly
  * (no stride) to DrawColoredQuad as its rect arg; size is exactly one
  * TexturedRect (0x10 bytes).
  */
 TexturedRect lbl_8016C8F8 = { 152, 294, 488, 366, 0, 0, 10752, 9216 };
-
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-    void* p10;
-    void* p11;
-    void* p12;
-} jumptable_8016C908 = {
-    (void*)((u8*)RunGashaponFrames + 0x778),
-    (void*)((u8*)RunGashaponFrames + 0xC0),
-    (void*)((u8*)RunGashaponFrames + 0x16C),
-    (void*)((u8*)RunGashaponFrames + 0x1E8),
-    (void*)((u8*)RunGashaponFrames + 0x6F4),
-    (void*)((u8*)RunGashaponFrames + 0x220),
-    (void*)((u8*)RunGashaponFrames + 0x260),
-    (void*)((u8*)RunGashaponFrames + 0x2B0),
-    (void*)((u8*)RunGashaponFrames + 0x3EC),
-    (void*)((u8*)RunGashaponFrames + 0x454),
-    (void*)((u8*)RunGashaponFrames + 0x508),
-    (void*)((u8*)RunGashaponFrames + 0x618)
-};
-
-/* Same language-0 default-table cluster as g_stockedItemTableJapanese above (see that
- * table's own comment for the SetLanguageStringTables citation) - this
- * is the slot stored to -0x7ed0(r13) at 0x800ce144. */
-FrogRosterEntry g_frogRosterTableJapanese[15] = {
-    { kSkitterFrogNameJp, kSkitterFrogBioJp }, /* Skitter */
-    { kSebastianFrogNameJp, kSebastianFrogBioJp }, /* Sebastian */
-    { kSluggerFrogNameJp, kSluggerFrogBioJp }, /* Slugger */
-    { kPouncerFrogNameJp, kPouncerFrogBioJp }, /* Pouncer */
-    { kDipsyFrogNameJp, kDipsyFrogBioJp }, /* Dipsy */
-    { kLilLunkFrogNameJp, kLilLunkFrogBioJp }, /* Li'l Lunk */
-    { kBinkyFrogNameJp, kBinkyFrogBioJp }, /* Binky */
-    { kWadsworthFrogNameJp, kWadsworthFrogBioJp }, /* Wadsworth */
-    { kShakeyFrogNameJp, kShakeyFrogBioJp }, /* Shakey */
-    { kAtomFrogNameJp, kAtomFrogBioJp }, /* Atom */
-    { kFlippyFrogNameJp, kFlippyFrogBioJp }, /* Flippy */
-    { kFlyGuyFrogNameJp, kFlyGuyFrogBioJp }, /* Fly Guy */
-    { kScrappyFrogNameJp, kScrappyFrogBioJp }, /* Scrappy */
-    { kKingCroakyFrogNameJp, kKingCroakyFrogBioJp }, /* King Croaky */
-    { kPigStyFrogNameJp, kPigStyFrogBioJp }, /* Pig Sty */
-};
-
-/* Accessor search done: real callers found (disasm, across a large function
- * at 0x800749B0+) - BindTextTexture, DrawQuadOffsetXY, fn_800A4FA8
- * (DrawQuadAtCorners), fn_800A4CAC (DrawColoredQuadAtCorners),
- * DrawFullscreenGradientQuad, ResetRenderState,
- * SetTextRenderState, SetFontAtlas, SetTevPresetA/B - this
- * object's own address is loaded once into a callee-saved register (r31)
- * and held live across the whole function, the same "persistent module
- * singleton" idiom as a text/window render-state object, but no confirmed
- * fixed-offset field was found for THIS specific object within the scanned
- * window. */
-TexturedRect lbl_8016C9B0[0x32] = {
-    { 0, 0, 128, 64, 8192, 11776, 12288, 15872 },
-    { 0, 0, 128, 64, 8192, 7936, 12288, 9984 },
-    { 0, 0, 80, 72, 0, 0, 2560, 2304 },
-    { 0, 0, 80, 72, 2560, 0, 5120, 2304 },
-    { 0, 0, 80, 72, 5120, 0, 7680, 2304 },
-    { 0, 0, 80, 72, 7680, 0, 10240, 2304 },
-    { 0, 0, 80, 72, 10240, 0, 12800, 2304 },
-    { 0, 0, 80, 72, 12800, 0, 15360, 2304 },
-    { 0, 0, 80, 72, 0, 2304, 2560, 4608 },
-    { 0, 0, 80, 72, 2560, 2304, 5120, 4608 },
-    { 0, 0, 80, 72, 5120, 2304, 7680, 4608 },
-    { 0, 0, 80, 72, 7680, 2304, 10240, 4608 },
-    { 0, 0, 80, 72, 10240, 2304, 12800, 4608 },
-    { 0, 0, 80, 72, 12800, 2304, 15360, 4608 },
-    { 0, 0, 80, 72, 12800, 4608, 15360, 6912 },
-    { 0, 0, 80, 72, 0, 4608, 2560, 6912 },
-    { 0, 0, 80, 72, 2560, 4608, 5120, 6912 },
-    { 0, 0, 80, 72, 5120, 4608, 7680, 6912 },
-    { 0, 0, 80, 72, 7680, 4608, 10240, 6912 },
-    { 0, 0, 80, 72, 10240, 4608, 12800, 6912 },
-    { 0, 0, 80, 72, 0, 6912, 2560, 9216 },
-    { 0, 0, 80, 72, 2560, 6912, 5120, 9216 },
-    { 0, 0, 416, 248, 0, 0, 13312, 15872 },
-    { 0, 0, 248, 64, 0, 7680, 7936, 9728 },
-    { 0, 0, 328, 56, 0, 10240, 10496, 12032 },
-    { 0, 0, 80, 80, 13056, 0, 15616, 2560 },
-    { 0, 0, 408, 240, 0, 0, 13056, 7680 },
-    { 0, 0, 48, 48, 13056, 4096, 14592, 5632 },
-    { 0, 0, 48, 48, 14592, 2560, 16128, 4096 },
-    { 0, 0, 48, 48, 13056, 2560, 14592, 4096 },
-    { 0, 0, 448, 96, 0, 0, 14336, 12288 },
-    { 0, 0, 80, 72, 0, 0, 2560, 4608 },
-    { 0, 0, 248, 64, 0, 8192, 7936, 12288 },
-    { 0, 0, 80, 80, 13824, 8192, 16384, 13312 },
-    { 0, 0, 440, 80, 0, 3072, 14080, 8192 },
-    { 0, 0, 40, 48, 7936, 8192, 9216, 11264 },
-    { 0, 0, 40, 48, 9216, 8192, 10496, 11264 },
-    { 0, 0, 40, 48, 10496, 8192, 11776, 11264 },
-    { 0, 0, 40, 48, 11776, 8192, 13056, 11264 },
-    { 0, 0, 48, 48, 13824, 0, 15360, 3072 },
-    { 0, 0, 48, 48, 0, 0, 1536, 3072 },
-    { 0, 0, 48, 48, 1536, 0, 3072, 3072 },
-    { 0, 0, 48, 48, 3072, 0, 4608, 3072 },
-    { 0, 0, 48, 48, 4608, 0, 6144, 3072 },
-    { 0, 0, 48, 48, 6144, 0, 7680, 3072 },
-    { 0, 0, 48, 48, 7680, 0, 9216, 3072 },
-    { 0, 0, 48, 48, 9216, 0, 10752, 3072 },
-    { 0, 0, 48, 48, 10752, 0, 12288, 3072 },
-    { 0, 0, 48, 48, 12288, 0, 13824, 3072 },
-    { 0, 0, 200, 200, 0, 0, 6400, 12800 },
-};
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-} jumptable_8016CCD0 = {
-    (void*)((u8*)TickScorecardState + 0x6A8),
-    (void*)((u8*)TickScorecardState + 0x128),
-    (void*)((u8*)TickScorecardState + 0x24C),
-    (void*)((u8*)TickScorecardState + 0x2E0),
-    (void*)((u8*)TickScorecardState + 0x428),
-    (void*)((u8*)TickScorecardState + 0x4A4),
-    (void*)((u8*)TickScorecardState + 0x4E0)
-};
-
-u8 gap_05_8016CCEC_data[0x4] = {
-    0x00,0x00,0x00,0x00,
-};
-
-struct {
-    void* p1;
-    void* p2;
-    void* p3;
-    void* p4;
-    void* p5;
-    void* p6;
-    void* p7;
-    void* p8;
-    void* p9;
-} jumptable_8016CCF0 = {
-    (void*)((u8*)TickActorCode2E + 0x3B8),
-    (void*)((u8*)TickActorCode2E + 0x68),
-    (void*)((u8*)TickActorCode2E + 0xA0),
-    (void*)((u8*)TickActorCode2E + 0xAC),
-    (void*)((u8*)TickActorCode2E + 0xC8),
-    (void*)((u8*)TickActorCode2E + 0x154),
-    (void*)((u8*)TickActorCode2E + 0x160),
-    (void*)((u8*)TickActorCode2E + 0x28C),
-    (void*)((u8*)TickActorCode2E + 0x2B0)
-};
-
-u8 gap_05_8016CD14_data[0x4] = {
-    0x00,0x00,0x00,0x00,
-};
