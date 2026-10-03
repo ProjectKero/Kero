@@ -27,7 +27,7 @@
 #include "game/InitActorCode07.h"
 #include "game/UpdateParticleBoxEmitter.h"
 #include "game/UpdateQuadParticleEmitter.h"
-#include "game/fn_8008319C.h"
+#include "game/SetSceneViewLookAt.h"
 #include "game/StartSceneViewDuel.h"
 #include "game/StartCameraBlendBetweenEyes.h"
 #include "game/TryPickUpItem.h"
@@ -38,8 +38,8 @@
 #include "game/StartTimedSequence.h"
 #include "game/AppendActorCode40Record.h"
 #include "game/InitActorCode40.h"
-#include "game/fn_8008E9C0.h"
-#include "game/fn_8008EA04.h"
+#include "game/SetCannonRange.h"
+#include "game/AddCannonPart.h"
 #include "game/InitActorCode3B.h"
 #include "game/AppendPositionHistory.h"
 #include "game/InitActorCode3A.h"
@@ -60,7 +60,7 @@
 #include "game/OpAppendActorCode40Record.h"
 #include "game/OpHandOverSceneView.h"
 #include "game/OpStartSceneView.h"
-#include "game/OpForwardParams3_6.h"
+#include "game/OpAddCannonPart.h"
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpSpawnMarkerDecalSlot.h"
 #include "game/OpInitActorCode3A.h"
@@ -127,7 +127,7 @@ typedef struct {
 #include "game/InitGimmickModel.h"
 #include "game/InitGimmickModelNoDecal.h"
 #include "game/WeightedRollTable.h"
-#include "game/fn_80083E58.h"
+#include "game/StartSceneViewShake.h"
 #include "game/OpStartTurningActor.h"
 #include "game/OpResetTurningActor.h"
 #include "game/OpInitTurningActor.h"
@@ -1248,16 +1248,12 @@ void OpGetSceneElementField0x70Component(ActorEventRecord *record, void *stack) 
  * @note Size: 0x28
  * @note Match: 100.00% (fuzzy)
  *
- * Entry in the g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
- * Forwards stack[-2] and stack[-1] (float) to fn_8008E9C0 (target not
- * independently landed - signature a working guess from this call
- * site).
+ * Script op: SetCannonRange(stack[-2], range stack[-1]).
  */
-void OpForwardValueAndFloat1(ActorEventRecord *record, void *stack) {
+void OpSetCannonRange(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8008E9C0((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
+    SetCannonRange((Actor *) argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -1265,12 +1261,11 @@ void OpForwardValueAndFloat1(ActorEventRecord *record, void *stack) {
  * @note Size: 0x30
  * @note Match: 100.00% (fuzzy)
  *
- * Forwards 3 argSlots values (2 int/pointer, 1 float) to a 3-arg target, no
- * result stored. Target not independently landed.
+ * Script op: AddCannonPart(cannon stack[-3], part stack[-2], stack[-1]).
  */
-void OpForwardParams3_6(ActorEventRecord *dest, void *stackRaw) {
+void OpAddCannonPart(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8008EA04(stack[-3], stack[-2], *(f32 *) &stack[-1]);
+    AddCannonPart(stack[-3], stack[-2], *(f32 *) &stack[-1]);
 }
 
 /**
@@ -1372,10 +1367,10 @@ void OpForwardValueToDestField0x10_16(ActorEventRecord *dest, void *stackRaw) {
  * (.data:0x80166C58, see game/ActorEventRecord.h). `record` unused.
  * Builds 2 Vec3s (v1 from stack[-6..-4], v2 from stack[-3..-1]) and
  * forwards them plus g_scene's own +0xC field, stack[-8], and
- * stack[-7] to fn_8008319C (target not independently landed - signature
+ * stack[-7] to SetSceneViewLookAt (target not independently landed - signature
  * a working guess from this call site).
  */
-void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *stack) {
+void OpSetSceneViewLookAt(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
     Vec v1, v2;
 
@@ -1386,7 +1381,7 @@ void OpForwardTwoVec3sAndTwoValues1(ActorEventRecord *record, void *stack) {
     v2.y = *(f32 *) &argStack[-2];
     v2.z = *(f32 *) &argStack[-1];
 
-    fn_8008319C(g_scene->activeView, argStack[-8], argStack[-7], &v1, &v2);
+    SetSceneViewLookAt(g_scene->activeView, argStack[-8], argStack[-7], &v1, &v2);
 }
 
 /**
@@ -1743,17 +1738,13 @@ void OpSetGameContextByte0x38D(ActorEventRecord *unused, void *endRaw) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Reached only through g_actorEventOpcodeTable, entry 363 of the
- * dispatch table (.data:0x80166C58, see game/ActorEventRecord.h) - no
- * direct `bl` callers found anywhere else in the project. `record`
- * unused. Forwards g_scene's own +0xC field, stack[-4], and
- * stack[-3..-1] (3 floats) to fn_80083E58 (target not independently
- * landed - signature a working guess from this call site).
+ * Script op 363: StartSceneViewShake on the active view, with the tag
+ * stack[-4] and the right/up amplitudes and duration stack[-3..-1].
  */
-void OpForwardSceneFieldValueAndVec3_1(ActorEventRecord *record, void *stack) {
+void OpStartSceneViewShake(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_80083E58((s32) g_scene->activeView, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
+    StartSceneViewShake(g_scene->activeView, argStack[-4], *(f32 *) &argStack[-3], *(f32 *) &argStack[-2],
                 *(f32 *) &argStack[-1]);
 }
 

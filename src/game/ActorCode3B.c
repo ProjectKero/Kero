@@ -24,7 +24,7 @@
 #include "game/UnitAxes.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/HitComboTarget.h"
-#include "game/fn_8008E9C0.h"
+#include "game/SetCannonRange.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -33,7 +33,7 @@
 #endif
 
 
-#include "game/fn_8008EA04.h"
+#include "game/AddCannonPart.h"
 #include "game/ActorCode.h"
 #include "game/RenderSlotFlags.h"
 #include "game/InitActorCode3B.h"
@@ -341,20 +341,16 @@ void TickActorCode3B(Scene *scene, Actor *actor) {
  * @note Size: 0x44
  * @note Match: 100.00% (fuzzy)
  *
- * Clears bit 0x8 of `a`'s own extraData substruct's +0x62 flags
- * field, stores `b` into that substruct's own +0x7c float field, then
- * plays sound 0x160 at `a`'s position. Was previously unclaimed;
- * confirmed 1 real caller (game/ActorEventHandlerCluster_8002C040.c's
- * OpForwardValueAndFloat1). Real struct/field/sound-id names
- * unconfirmed - kept as raw offsets.
+ * Gives the cannon a new aim turn distance (`range`) and clears its
+ * aim-done flag, with a sound (0x160).
  */
-void fn_8008E9C0(Actor *a, f32 b) {
-    u8 *extraData = a->extraData;
+void SetCannonRange(Actor *cannon, f32 range) {
+    ActorCode3BExtraData *ctx = cannon->extraData;
 
-    *(u16 *) (extraData + 0x62) &= ~0x8;
-    *(f32 *) (extraData + 0x7c) = b;
+    ctx->flags &= ~0x8;
+    ctx->range = range;
 
-    PlaySfxAtPositionB(0x160, &a->pos, 40.0f);
+    PlaySfxAtPositionB(0x160, &cannon->pos, 40.0f);
 }
 
 /**
@@ -373,13 +369,13 @@ void fn_8008E9C0(Actor *a, f32 b) {
  * extraData+0x64, incremented at the end). Confirmed via ground-truth
  * disasm. Was previously unclaimed, address-contiguous right after
  * this file's own function; confirmed 1 real caller (game/
- * ActorEventHandlerCluster_8002C040.c's OpForwardParams3_6). Real
+ * ActorEventHandlerCluster_8002C040.c's OpAddCannonPart). Real
  * struct/field names unconfirmed - kept as raw offsets.
  *
  * NonMatching: the scheduler swaps two of the paired-single loads (f2 and f0)
  * in the ASM block whichever order they are written in.
  */
-void fn_8008EA04(register s32 a, register s32 b, register f32 c) {
+void AddCannonPart(register s32 a, register s32 b, register f32 c) {
     u8 *aBytes = (u8 *) a;
     u8 *extraData = *(void **) (aBytes + 0x74);
     s8 idx = (s8) extraData[0x64];

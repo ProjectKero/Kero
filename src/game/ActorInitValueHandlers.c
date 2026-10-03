@@ -42,7 +42,7 @@
 #include "game/OpApplyVec3AndFixedAxisToBaseFields1.h"
 #include "game/OpDispatchOneArgByFlag1.h"
 #include "game/OpForwardActorExtraDataAngle0x14FromDegrees.h"
-#include "game/OpForwardSceneFieldValueAndVec3_1.h"
+#include "game/OpStartSceneViewShake.h"
 #include "game/OpInitUvRotateMotion.h"
 #include "game/OpForwardIntFloatPair1.h"
 #include "game/OpLoadCurveChannel.h"
@@ -128,8 +128,8 @@
 #include "game/OpStartCameraBlendBetweenEyes.h"
 #include "game/OpStartSceneViewDuel.h"
 #include "game/OpForwardTwoValuesSwitch1.h"
-#include "game/OpForwardTwoVec3sAndTwoValues1.h"
-#include "game/OpForwardValueAndFloat1.h"
+#include "game/OpSetSceneViewLookAt.h"
+#include "game/OpSetCannonRange.h"
 #include "game/OpForwardValueAndShowLocalizedMessage.h"
 #include "game/OpForwardValueAndShowMessage.h"
 #include "game/OpInitActorCode3B.h"
@@ -343,7 +343,7 @@
 #include "game/OpForwardParams3_3.h"
 #include "game/OpForwardParams3_4.h"
 #include "game/OpForwardParams3_5.h"
-#include "game/OpForwardParams3_6.h"
+#include "game/OpAddCannonPart.h"
 #include "game/OpRestoreSceneLightColor.h"
 #include "game/OpForwardPoolFieldToReleaseNode.h"
 #include "game/OpForwardPoolFieldToReleaseNodeChain.h"
@@ -904,12 +904,12 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardValueToDestField0x10_14, /* 0x268 */
     OpForwardParams3_5, /* 0x269 */
     OpNop, /* 0x26A */
-    OpForwardSceneFieldValueAndVec3_1, /* 0x26B */
+    OpStartSceneViewShake, /* 0x26B */
     OpGetSceneElementField0x70Component, /* 0x26C */
     OpPlayWorldHubMovie, /* 0x26D */
     OpInitActorCode3B, /* 0x26E */
-    OpForwardParams3_6, /* 0x26F */
-    OpForwardValueAndFloat1, /* 0x270 */
+    OpAddCannonPart, /* 0x26F */
+    OpSetCannonRange, /* 0x270 */
     RequestVsSetupTransition, /* 0x271 */
     OpForwardCurrentPlayerIndex, /* 0x272 */
     OpGetActorExtraDataFloatField0x2C, /* 0x273 */
@@ -953,7 +953,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpStartCameraBlendBetweenEyes, /* 0x299 */
     OpStartSceneViewDuel, /* 0x29A */
     OpForwardExtraDataFloatField0x2C, /* 0x29B */
-    OpForwardTwoVec3sAndTwoValues1, /* 0x29C */
+    OpSetSceneViewLookAt, /* 0x29C */
     OpForwardValueToDestField0x10_16, /* 0x29D */
     OpForwardValueAndShowMessage, /* 0x29E */
     OpForwardValueToDestField0x10_17, /* 0x29F */

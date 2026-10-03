@@ -37,7 +37,7 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
 }
 
 #include <dolphin/mtx.h>
-#include "game/fn_8008319C.h"
+#include "game/SetSceneViewLookAt.h"
 #include "game/SceneCamera.h"
 #include "game/UnitAxes.h"
 #include "game/Scene.h"
@@ -56,7 +56,7 @@ void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
  * ActorEventHandlerCluster_8002C040.c). Real struct/field names
  * unconfirmed - kept as raw offsets.
  */
-void fn_8008319C(SceneView *view, s32 b, s32 c, Vec *v1, Vec *v2) {
+void SetSceneViewLookAt(SceneView *view, s32 b, s32 c, Vec *v1, Vec *v2) {
     Vec target;
 
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &g_unitAxes[1]);

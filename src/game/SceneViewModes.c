@@ -24,7 +24,7 @@
 #include "game/StartCameraBlendBetweenEyes.h"
 #include "game/JitteredWaves.h"
 #include "game/UpdateSceneViewShake.h"
-#include "game/fn_80083E58.h"
+#include "game/StartSceneViewShake.h"
 
 
 /**
@@ -306,34 +306,16 @@ void UpdateSceneViewShake(SceneView *view, f32 dt) {
  * @note Size: 0x3C
  * @note Match: 100.00% (fuzzy)
  *
- * Initializes a widget's own fields: stores `b` (masked to a byte) at
- * +0x35c, copies `g_scene->activeView`'s own +0/+4/+8 words
- * (a real Vec3-shaped sub-field) into `a`'s own +0x350/+0x354/+0x358,
- * then stores `c`/`d`/`e` at +0x364/+0x368/+0x36c and a fixed .sdata2
- * constant at +0x370. Was previously unclaimed; confirmed 1 real
- * caller (game/ActorEventHandlerCluster_8002D488.c's
- * OpForwardSceneFieldValueAndVec3_1, passing
- * `g_scene->activeView` as `a` too - the copy source and
- * destination widget are the same real object at this call site, but
- * the function re-fetches the source independently rather than reading
- * `a` itself). Real struct/field names unconfirmed - kept as raw
- * offsets (`SceneView` is an opaque struct project-wide).
+ * Sets up the camera shake of mode 12 (UpdateSceneViewShake) on `view`:
+ * the shake is centred on the active view's current eye, swings `rightAmp`
+ * and `upAmp` along the camera's axes and fades over `duration` seconds
+ * from now.
  */
-void fn_80083E58(s32 a, s32 b, f32 c, f32 d, f32 e) {
-    u8 *w = (u8 *) a;
-
-    *(u8 *) (w + 0x35c) = (u8) b;
-
-    {
-        u8 *src;
-        f32 constVal = 0.0f;
-        src = (u8 *) g_scene->activeView;
-
-        *(Vec *) (w + 0x350) = *(Vec *) (src + 0);
-
-        *(f32 *) (w + 0x364) = c;
-        *(f32 *) (w + 0x368) = d;
-        *(f32 *) (w + 0x36c) = e;
-        *(f32 *) (w + 0x370) = constVal;
-    }
+void StartSceneViewShake(SceneView *view, s32 tag, f32 rightAmp, f32 upAmp, f32 duration) {
+    view->shakeTag = tag;
+    view->unk350 = g_scene->activeView->camera.eye;
+    view->shakeRightAmp = rightAmp;
+    view->shakeUpAmp = upAmp;
+    view->shakeDuration = duration;
+    view->shakeElapsed = 0.0f;
 }

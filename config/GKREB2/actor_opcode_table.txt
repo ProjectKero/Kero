@@ -375,12 +375,12 @@
 360 OpForwardValueToDestField0x10_14
 361 OpForwardParams3_5
 362 OpNop
-363 OpForwardSceneFieldValueAndVec3_1
+363 OpStartSceneViewShake
 364 OpGetSceneElementField0x70Component
 365 OpPlayWorldHubMovie
 366 OpInitActorCode3B
-367 OpForwardParams3_6
-368 OpForwardValueAndFloat1
+367 OpAddCannonPart
+368 OpSetCannonRange
 369 RequestVsSetupTransition
 370 OpForwardCurrentPlayerIndex
 371 OpGetActorExtraDataFloatField0x2C
@@ -424,7 +424,7 @@
 409 OpStartCameraBlendBetweenEyes
 410 OpStartSceneViewDuel
 411 OpForwardExtraDataFloatField0x2C
-412 OpForwardTwoVec3sAndTwoValues1
+412 OpSetSceneViewLookAt
 413 OpForwardValueToDestField0x10_16
 414 OpForwardValueAndShowMessage
 415 OpForwardValueToDestField0x10_17

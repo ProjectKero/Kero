@@ -145,8 +145,9 @@ typedef struct SceneView {
                 u8 pad35CShot[0x20];
                 u8 shot;             /* +0x37C: which shot was started, 0 to 7 */
             };
-            struct {                 /* status 12, a camera shake */
-                u8 pad35C[8];
+            struct {                 /* status 12, a camera shake (StartSceneViewShake) */
+                u8 shakeTag;         /* +0x35C: set from the script; UpdateSceneViewShake ignores it */
+                u8 pad35D[7];
                 f32 shakeRightAmp;   /* +0x364: how far it swings along the camera's right axis */
                 f32 shakeUpAmp;      /* +0x368: and along its up axis */
                 f32 shakeDuration;   /* +0x36C: seconds; negative fades in, positive fades out, 0 is steady */
