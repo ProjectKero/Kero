@@ -610,7 +610,7 @@ void RewindActorSnapshot(void *anim, s32 rank) {
 /**
  * @note Address: 0x80011598
  * @note Size: 0x8C
- * @note Match: 93.51% (fuzzy)
+ * @note Match: 93.86% (fuzzy)
  *
  * NonMatching: pure register-allocation tiebreak (10/36-instruction
  * residual, exact instruction count match), accepted as honest.
@@ -627,32 +627,24 @@ void RewindActorSnapshot(void *anim, s32 rank) {
  * reached via a still-unidentified indirect call.
  */
 s32 GetSweepPathApexPoint(Actor *a, Vec *dest) {
-    u8 *tr = *(void **) ((u8 *) a->extraData + 0x110);
+    MotionSweep *tr = ((RenderSlotExtraData *) a->extraData)->sweep;
     s32 idx;
     s32 clamped = 0;
-    void *record;
-    s32 w1, w0;
 
-    if (*(s16 *) (tr + 0x7c) == -1) {
+    if (tr->apexStep == -1) {
         idx = 0;
     } else {
-        idx = *(s16 *) (tr + 0x7c);
+        idx = tr->apexStep;
 
-        if (idx < *(u16 *) (tr + 0x80)) {
+        if (idx < tr->pathCount) {
             /* no clamp needed */
         } else {
-            idx = *(u16 *) (tr + 0x80) - 1;
+            idx = tr->pathCount - 1;
             clamped = 1;
         }
     }
 
-    record = GetIndexedElement(*(void **) (tr + 0x78), idx);
-
-    w1 = *(s32 *) ((u8 *) record + 4);
-    w0 = *(s32 *) record;
-    *(s32 *) dest = w0;
-    *(s32 *) ((u8 *) dest + 4) = w1;
-    *(s32 *) ((u8 *) dest + 8) = *(s32 *) ((u8 *) record + 8);
+    *dest = *(Vec *) GetIndexedElement(tr->path, idx);
 
     return clamped;
 }
@@ -2488,16 +2480,16 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 RotatePoint(obj + 0xf8, obj + 0xf8, mtx);
             }
             {
-                u8 *marker = *(u8 **) (obj + 0x110);
+                MotionSweep *marker = arg1->sweep;
                 f32 dur = MTRandomFloat();
 
-                *(f32 *) (marker + 0xc) = lbl_8029CB38;
-                *(f32 *) (marker + 0) = CalcProjectileSpeed((lbl_8029CAD0 * dist3D * dur) + lbl_8029CAE4, lbl_8029CB38, arg1->scale);
-                *(Vec *) (marker + 0x24) = arg1->unkF8;
-                *(Vec *) (marker + 0x18) = arg0->pos;
-                *(f32 *) (marker + 0x8c) = lbl_8029CAD4;
+                marker->angle = lbl_8029CB38;
+                marker->speed = CalcProjectileSpeed((lbl_8029CAD0 * dist3D * dur) + lbl_8029CAE4, lbl_8029CB38, arg1->scale);
+                marker->anchor = arg1->unkF8;
+                marker->origin = arg0->pos;
+                marker->sideAccel = lbl_8029CAD4;
 
-                if (TryCollectMotionSweep((MotionSweep *) marker)) {
+                if (TryCollectMotionSweep(marker)) {
                     FireActorMovementEvent(arg0, 0xA);
                 } else {
                     AbandonGroundMovement(arg0, arg1);
@@ -4193,18 +4185,18 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
     if (RefineActorGroundY(arg0, arg1, &arg0->pos.x, arg1->rootPos.z) == 0) {
-        u8 *record = arg0->extraData;
-        MotionSweep *marker = *(MotionSweep **) (record + 0x110);
+        RenderSlotExtraData *record = arg0->extraData;
+        MotionSweep *marker = record->sweep;
 
         marker->angle = lbl_8029CAD4;
         marker->sideAccel = lbl_8029CAD4;
         NormalizeVec3Into(&marker->anchor, self + 0x5C);
         marker->origin = arg0->pos;
         marker->speed = lbl_8029CAD4;
-        *(Vec *) (record + 0xF8) = marker->anchor;
-        *(u8 *) (record + 0x44) = 0;
-        *(u8 *) (record + 0x45) = (u8) (*(u8 *) (*(u8 **) (record + 0x118) + 0x25) + ((MTRandomSmall() & 1) - 1));
-        *(Vec *) (record + 0xEC) = arg0->pos;
+        record->unkF8 = marker->anchor;
+        record->poseRepeats = 0;
+        record->unk45 = record->preset->unk25 + ((MTRandomSmall() & 1) - 1);
+        record->unkEC = arg0->pos;
 
         if (SimulateProjectileLanding(marker, &marker->landing, 1) != 0) {
             CollectSweepHits(marker);
@@ -6842,7 +6834,7 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             SwitchAnimChannel(arg0, 0x17);
             *(s32 *) (obj + 0) &= ~3;
 
-            marker = *(MotionSweep **) (obj + 0x110);
+            marker = arg1->sweep;
             {
                 arg1->unkF8 = marker->anchor;
 
@@ -8063,19 +8055,19 @@ void StartJumpToward(Actor *actor, Actor *target) {
  * kept as raw offset casts like game/ResetWalkerForLaunch.c.
  */
 void StartRandomLob(Actor *actor, MotionSweep *sweep) {
-    u8 *extra = (u8 *) actor->extraData;
+    RenderSlotExtraData *extra = actor->extraData;
     AlignedMtx44 rot;
     f32 turn;
 
-    extra[0x44] = 0;
-    extra[0x45] = 0;
-    *(MotionSweep **) (extra + 0x110) = sweep;
-    *(Vec *) (extra + 0xEC) = actor->pos;
+    extra->poseRepeats = 0;
+    extra->unk45 = 0;
+    extra->sweep = sweep;
+    extra->unkEC = actor->pos;
     turn = lbl_8029CBB0 * (MTRandomFloat() - lbl_8029CAE8);
     RotYToMtx44(rot.m, lbl_8029CBAC * turn / lbl_8029CBB4);
-    RotatePoint(extra + 0xF8, &sweep->anchor, rot.m);
+    RotatePoint(&extra->unkF8, &sweep->anchor, rot.m);
     sweep->angle = -(lbl_8029CBBC * MTRandomFloat() + lbl_8029CBB8);
-    sweep->speed = CalcProjectileSpeed(kProbeForwardScale + MTRandomFloat(), sweep->angle, *(f32 *) (extra + 0x18));
+    sweep->speed = CalcProjectileSpeed(kProbeForwardScale + MTRandomFloat(), sweep->angle, extra->scale);
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
     }
@@ -8103,13 +8095,13 @@ void StartRandomLob(Actor *actor, MotionSweep *sweep) {
  * unconfirmed - kept as raw offset casts like game/FireActorMovementEvent.c.
  */
 void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
-    u8 *extra = (u8 *) actor->extraData;
-    MotionSweep *sweep = *(MotionSweep **) (extra + 0x110);
+    RenderSlotExtraData *extra = actor->extraData;
+    MotionSweep *sweep = extra->sweep;
 
-    extra[0x44] = 0;
-    extra[0x45] = (u8) (*(u8 *) (*(u8 **) (extra + 0x118) + 0x25) + (MTRandomSmall() & 1));
-    *(Vec *) (extra + 0xEC) = actor->pos;
-    *(Vec *) (extra + 0xF8) = sweep->anchor;
+    extra->poseRepeats = 0;
+    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
+    extra->unkEC = actor->pos;
+    extra->unkF8 = sweep->anchor;
     sweep->origin = actor->pos;
     sweep->speed = arg2;
     sweep->angle = arg3;
@@ -8141,13 +8133,13 @@ void ResetWalkerForLaunch(Actor *actor, s32 flag, f32 arg2, f32 arg3) {
  * casts like game/ResetWalkerForLaunch.c.
  */
 void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
-    u8 *extra = (u8 *) actor->extraData;
+    RenderSlotExtraData *extra = actor->extraData;
 
-    extra[0x44] = 0;
-    extra[0x45] = (u8) (MTRandomSmall() & 1);
-    *(MotionSweep **) (extra + 0x110) = sweep;
-    *(Vec *) (extra + 0xEC) = actor->pos;
-    *(Vec *) (extra + 0xF8) = sweep->anchor;
+    extra->poseRepeats = 0;
+    extra->unk45 = MTRandomSmall() & 1;
+    extra->sweep = sweep;
+    extra->unkEC = actor->pos;
+    extra->unkF8 = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
@@ -8168,13 +8160,13 @@ void StartWalkerSweep(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
  * byte at +0x25 of the record at extraData+0x118 plus a random bit.
  */
 void StartWalkerSweepUnscaled(Actor *actor, MotionSweep *sweep, ShotMeter *meter) {
-    u8 *extra = (u8 *) actor->extraData;
+    RenderSlotExtraData *extra = actor->extraData;
 
-    extra[0x44] = 0;
-    extra[0x45] = (u8) (*(u8 *) (*(u8 **) (extra + 0x118) + 0x25) + (MTRandomSmall() & 1));
-    *(MotionSweep **) (extra + 0x110) = sweep;
-    *(Vec *) (extra + 0xEC) = actor->pos;
-    *(Vec *) (extra + 0xF8) = sweep->anchor;
+    extra->poseRepeats = 0;
+    extra->unk45 = extra->preset->unk25 + (MTRandomSmall() & 1);
+    extra->sweep = sweep;
+    extra->unkEC = actor->pos;
+    extra->unkF8 = sweep->anchor;
     sweep->speed = sweep->speed * meter->power;
     if (sweep->path == NULL) {
         sweep->path = CreateIndexedElementArray(0xC, 0x100, 0x40);
