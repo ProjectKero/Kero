@@ -667,7 +667,6 @@ config.libs = [
             Object(NonMatching, "game/UpdateModelActor.c"),
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_801688C8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80168990.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
@@ -832,7 +831,7 @@ config.libs = [
             Object(NonMatching, "game/SpawnPieceBurst.c"),
             Object(Matching, "game/ActorCounterByte0x1D_3.c"),
             Object(Matching, "game/InitActorCode0C.c"),
-            Object(NonMatching, "game/TickAimCurve.c"),  # fn_8004C3F4: first-time decompile. Champion mode ball/marker sub-state dispatcher (9-phase spline/homing-marker sequence toward the active player), 2 phases compute a 3-component position delta via a hand-transcribed paired-single ps_sub m2c can't decode, feeding fn_8004281C/fn_80140E6C/ComputeDistance3D/ComputeXZDistance. NonMatching first pass, not chased to byte parity - see file's own comment for known call-arity gaps on still-undecompiled callees (fn_8004281C/fn_80041A14) and for the g_motionTrailBuffer struct conversion + 2 real stride bugs it fixed against AppendActorHistoryEntry (formerly fn_8002F544).
+            Object(NonMatching, "game/AimCurve.c"),
             Object(NonMatching, "game/InitActorCode03.c"),
             Object(Matching, "game/ResetLevelExitGlobalsGroupB.c"),
             Object(NonMatching, "game/TickActorCode0A.c"),
@@ -1296,8 +1295,6 @@ config.libs = [
             Object(NonMatching, "game/TickActorCode38.c"),
             Object(Matching, "game/CheckAndMarkSlotFlag.c"),
             Object(NonMatching, "game/TickActorCode0C.c"),  # fn_8004ADBC: first-time decompile. Real 18-state sub-state dispatcher (jumptable_80168840, game/sweep_data/sweep_data_80167448.c) - 3 states (3/4/9) use a hand-transcribed 3-iteration paired-single rsqrt idiom m2c can't decode. NonMatching first pass, not chased to byte parity given size - see file's own comment for the full behavior writeup and known residuals (fn_800CB8D8's real signature/arity is unconfirmed, still an auto blob itself).
-            Object(NonMatching, "game/TrailDecalPrimitiveHook.c"),
-            Object(NonMatching, "game/InitAimCurve.c"),
             Object(Matching, "game/SetActorExtraDataVec3Field0x54.c"),
             Object(NonMatching, "game/DrawSpriteNode.c"),
             Object(Matching, "game/fn_8004D4B8.c"),
