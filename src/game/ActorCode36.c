@@ -33,22 +33,16 @@
 #include "game/BuildShapePathExtraData.h"
 
 
-extern const f32 lbl_8029E5E8;
 
 
-extern const f32 lbl_8029E5EC;
 
 
-extern const f32 lbl_8029E5F0;
 
 
-extern const f32 lbl_8029E5F4;
 
 
-extern const f32 lbl_8029E5F8;
 
 
-extern const f32 lbl_8029E5FC;
 
 /* Whether the player is in one of the walking poses (9 to 0x1D) a path can be grabbed from. */
 static inline BOOL IsPlayerInGrabPose(Actor *player) {
@@ -105,7 +99,7 @@ void TickActorCode36(ActorTick *tick, Actor *actor) {
     if (((RenderSlotExtraData *) player->extraData)->flags & 0x80) {
         return;
     }
-    if (path->cooldown > lbl_8029E5E8) {
+    if (path->cooldown > 0.0f) {
         path->cooldown = path->cooldown - tick->dt;
         return;
     }
@@ -132,19 +126,19 @@ void TickActorCode36(ActorTick *tick, Actor *actor) {
                     length = ComputeNormalizedDelta(&direction, &path->stretches[i].center, &path->stretches[i + 1].center);
                     SubVec(&toStart, &player->pos, &path->stretches[i].center);
                     along = DotVec(&toStart, &direction);
-                    if (!(along >= lbl_8029E5E8) || !(along <= length)) {
+                    if (!(along >= 0.0f) || !(along <= length)) {
                         continue;
                     }
                     ScaleVec(&direction, &direction, along);
                     if (SquareDistVec(&toStart, &direction) <= radiusSq) {
                         path->index = i;
                         path->flags |= 1;
-                        ((RenderSlotExtraData *) player->extraData)->stateTime = lbl_8029E5E8;
+                        ((RenderSlotExtraData *) player->extraData)->stateTime = 0.0f;
                         FireActorMovementEvent(player, 0x1E);
                         path->position = player->pos;
                         path->current = player->pos;
                         path->previous = path->current;
-                        PlaySfxAtPositionB(0xD0, &player->pos, lbl_8029E5EC);
+                        PlaySfxAtPositionB(0xD0, &player->pos, 30.0f);
                         path->sfx = PlaySfx(0xD1);
                         return;
                     }
@@ -157,7 +151,7 @@ void TickActorCode36(ActorTick *tick, Actor *actor) {
 /**
  * @note Address: 0x80086D90
  * @note Size: 0x6FC
- * @note Match: 85.67% (fuzzy)
+ * @note Match: 85.92% (fuzzy)
  *
  * One step of the player riding `path` (TickActorCode36): the rider's place on
  * the path (`position`) is carried along the stretch it is on at `speed` and
@@ -202,18 +196,18 @@ void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
         index++;
         if (index >= path->count - 1) {
             offset.x = direction.x;
-            offset.y = lbl_8029E5E8;
+            offset.y = 0.0f;
             offset.z = direction.z;
             NormalizeVec3(&offset);
-            StartWalkerLaunch(player, &offset, lbl_8029E5F0 * (path->speed * DotVec(&offset, &direction)),
-                              lbl_8029E5F0 * (path->speed * DotVec(&g_unitAxes[1], &direction)));
+            StartWalkerLaunch(player, &offset, 0.5f * (path->speed * DotVec(&offset, &direction)),
+                              0.5f * (path->speed * DotVec(&g_unitAxes[1], &direction)));
             path->flags &= ~1;
-            path->cooldown = lbl_8029E5F4;
+            path->cooldown = 1.0f;
             if (path->sfx != 0) {
                 ForwardToThunk800CD3A8(path->sfx);
                 path->sfx = 0;
             }
-            PlaySfxAtPositionB(0xD2, &player->pos, lbl_8029E5EC);
+            PlaySfxAtPositionB(0xD2, &player->pos, 30.0f);
             return;
         }
         path->index = index;
@@ -257,8 +251,8 @@ void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
     EvaluateLoopingCatmullRomSpline(4, &points[1], &player->pos, progress);
     path->previous = path->current;
     path->current = player->pos;
-    if (ComputeNormalizedDelta(&direction, &path->previous, &path->current) > lbl_8029E5F8) {
-        if (DotVec(&direction, &player->rot[2]) < lbl_8029E5FC) {
+    if (ComputeNormalizedDelta(&direction, &path->previous, &path->current) > 1e-07f) {
+        if (DotVec(&direction, &player->rot[2]) < 0.9961947f) {
             if (index < path->count - 2) {
                 ComputeTriangleCross(&normal, &path->stretches[index].center, &path->stretches[index + 1].center,
                                      &path->stretches[index + 2].center);
@@ -266,7 +260,7 @@ void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
                 ComputeTriangleCross(&normal, &path->stretches[index - 1].center, &path->stretches[index].center,
                                      &path->stretches[index + 1].center);
             }
-            if (normal.y < lbl_8029E5E8) {
+            if (normal.y < 0.0f) {
                 normal.y = -normal.y;
             }
             CrossVec(&direction, &normal, &side);
@@ -280,7 +274,7 @@ void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
             NormalizeVec3(&player->rot[2]);
         }
     }
-    velocity.y = lbl_8029E5E8;
+    velocity.y = 0.0f;
     NormalizeVec3Into(&playerExtra->unkF8, &velocity);
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
         SplitFloatToFloat(&whole, playerExtra->stateTime + tick->dt);
@@ -349,14 +343,14 @@ void BuildShapePathExtraData(Actor *actor) {
     extra->count = *(u16 *) (shape + 0x24);
     stretch = extra->stretches;
     extra->index = -1;
-    extra->radius = lbl_8029E5F4;
+    extra->radius = 1.0f;
     list = (u16 *) ((u8 *) points + *(u16 *) (shape + 0x20) * 0xC + *(u16 *) (shape + 0x22) * 0xC);
     for (i = 0; i < extra->count; i++) {
         stretch->center = points[list[1]];
         for (j = 1; j < list[0]; j++) {
             AddVecInPlace(&stretch->center, &points[list[1 + j]]);
         }
-        ScaleVec(&stretch->center, &stretch->center, lbl_8029E5F4 / (f32) list[0]);
+        ScaleVec(&stretch->center, &stretch->center, 1.0f / (f32) list[0]);
         stretch++;
         list += list[0] + 1;
     }
