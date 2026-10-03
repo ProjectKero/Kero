@@ -282,7 +282,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
  * shape table entry), when that shape has bit 0 of its flags set: one
  * particle per point of the shape's point list (at most the pool's slots),
  * each at its point, with a random value and four values integrated from
- * the pool's ranges. Then points the pool's callback at fn_80055CF8, gives it
+ * the pool's ranges. Then points the pool's callback at SetBurstPoolOwnerExtents, gives it
  * the shape's bounding box, and marks it filled (state 9, flag 0x20). The
  * shape's point count (+0x20) and list (+0x30) are read as raw offsets: a
  * ShapeRecord's union has no such view.
@@ -321,7 +321,7 @@ void fn_80055B60(void *table, s32 index, Actor *actor) {
         }
         pool->unk34 = 0;
         pool->filled = count;
-        pool->callback = (void (*)(void)) fn_80055CF8;
+        pool->callback = SetBurstPoolOwnerExtents;
         pool->boundsMin.x = shape->min.x;
         pool->boundsMin.y = shape->min.y;
         pool->boundsMin.z = shape->min.z;
@@ -336,39 +336,14 @@ void fn_80055B60(void *table, s32 index, Actor *actor) {
 /**
  * @note Address: 0x80055CF8
  * @note Size: 0x40
- * @note Match: 97.81% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * NonMatching: pure register-allocation tiebreak (retail's own r4/r5
- * role assignment swapped vs this) after matching retail's exact
- * 2-ahead load/store scheduling shape (instruction COUNT now matches
- * exactly, 16/16) - accepted as an honest tiebreak.
- *
- * Copies `a`'s own +0x1c/+0x20/+0x24/+0x28/+0x2c/+0x30 fields (6 words)
- * into `a`'s own +0 pointer's own +0x20/+0x24/+0x28/+0x2c/+0x30/+0x34
- * fields (a fixed +0x4 shift). Always returns 0. Was previously
- * unclaimed; no real caller (direct `bl` or function-pointer table)
- * found via static analysis - may be reached via a still-unidentified
- * indirect call. Real struct/field names unconfirmed - kept as raw
- * offsets.
+ * The pool's callback (fn_80055B60 installs it): gives the pool's owner
+ * the bounds of the shape the pool was filled from. Always returns 0.
  */
-s32 fn_80055CF8(void *a) {
-    u8 *aB = (u8 *) a;
-    s32 v1 = *(s32 *) (aB + 0x1c);
-    s32 v2 = *(s32 *) (aB + 0x20);
-    u8 *dest = *(void **) aB;
-
-    *(s32 *) (dest + 0x20) = v1;
-    *(s32 *) (dest + 0x24) = v2;
-    *(s32 *) (dest + 0x28) = *(s32 *) (aB + 0x24);
-
-    dest = *(void **) aB;
-    v1 = *(s32 *) (aB + 0x28);
-    v2 = *(s32 *) (aB + 0x2c);
-
-    *(s32 *) (dest + 0x2c) = v1;
-    *(s32 *) (dest + 0x30) = v2;
-    *(s32 *) (dest + 0x34) = *(s32 *) (aB + 0x30);
-
+s32 SetBurstPoolOwnerExtents(BurstPool *pool) {
+    pool->owner->extentMin = pool->boundsMin;
+    pool->owner->extentMax = pool->boundsMax;
     return 0;
 }
 

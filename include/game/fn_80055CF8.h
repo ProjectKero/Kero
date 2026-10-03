@@ -2,7 +2,8 @@
 #define GAME_FN_80055CF8
 
 #include <dolphin/types.h>
+#include "game/BurstPool.h"
 
-s32 fn_80055CF8(void *a);
+s32 SetBurstPoolOwnerExtents(BurstPool *pool);
 
 #endif

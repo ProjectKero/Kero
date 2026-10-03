@@ -23,10 +23,11 @@ typedef struct BurstParticle {
 /* A particle pool an actor's shape can fill with one particle per point
  * (see fn_80055B60). Only the fields that function touches are named. */
 typedef struct BurstPool {
-    u8 pad00[0xC];
+    struct Actor *owner; /* 0x00 */
+    u8 pad04[8];
     u16 state;           /* 0x0C: set to 9 once filled */
     s16 count;           /* 0x0E: slots in `particles` */
-    void (*callback)(void); /* 0x10 */
+    s32 (*callback)(struct BurstPool *pool); /* 0x10 */
     u8 pad14[4];
     u16 flags;           /* 0x18: bit 0x20 set once filled */
     u8 pad1A[2];
