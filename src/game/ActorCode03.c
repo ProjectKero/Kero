@@ -223,7 +223,7 @@ static inline s32 PlayerLandsOnPad(Actor *actor) {
                     f32 dz;
 
                     if (pending == 6) {
-                        radiusSq = radiusSq * 2.25f;
+                        radiusSq *= 2.25f;
                     }
                     dx = player->pos.x - actor->pos.x;
                     dz = player->pos.z - actor->pos.z;
@@ -240,6 +240,7 @@ static inline s32 PlayerLandsOnPad(Actor *actor) {
 /**
  * @note Address: 0x8004D530
  * @note Size: 0x3D8
+ * @note Match: 97.58% (fuzzy)
  *
  * Tick callback of a code 3 actor, a floating pad. Its clock runs on and,
  * until it has thrown the player, the pad bobs: the frame comes from the

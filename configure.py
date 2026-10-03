@@ -1076,7 +1076,7 @@ config.libs = [
             Object(Matching, "game/AppendTimedEventPhase.c"),
             Object(Matching, "game/ResetTimedEventPhaseLogs.c"),
             Object(Matching, "game/AppendTimedEventPhaseLogEntry.c"),
-            Object(NonMatching, "game/ActorCode1D.c"),
+            Object(Matching, "game/ActorCode1D.c"),
             Object(Matching, "game/PicwickState_2.c"),
             Object(Matching, "game/SpawnGlowRingNode.c"),
             Object(Matching, "game/FindChildActorByType.c"),

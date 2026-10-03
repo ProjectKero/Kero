@@ -62,48 +62,10 @@ BOOL SetActorExtraDataByteAsTevColor0(Actor *actor, void *item) {
     return 1;
 }
 
-/**
- * @note Address: 0x8005AE5C
- * @note Size: 0x8C
- * @note Match: 100% (fuzzy)
- *
- * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
- * FinishHitReaction (game/FinishHitReaction.c): same extra-data
- * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
- * StartActorEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
- * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
- * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
- * (0x26/0x28/0x40), consistent with a constructor initializing state a
- * destructor doesn't need to clear - but this pairing is a plausible
- * hypothesis, not confirmed. Real extra-data struct/field names and
- * SetActorStateAndForward/StartActorEvent's own semantics are still unconfirmed.
- *
- * Sets sub->0x20 = 1, sub->0x24 = 0.0f (a real 0.0f .sdata2
- * constant address lbl_8029DB5C - declared as `extern const f32` with a
- * descriptive name rather than a bare non-const `extern f32 lbl_8029DB5C`,
- * which avoids a load-scheduling change; the missing `const` is what causes
- * MWCC to reschedule the load). If `ctx->flags` bit 0x800000 is set,
- * dispatches via StartActorEvent and stores its result into sub->0x2C. Always
- * sets sub->0x1C = source (arg1), calls SetActorStateAndForward(source, -1, 1),
- * then ORs bit 0x1 into sub->0x22.
- */
-void StartHitReaction(Actor *ctx, Actor *source) {
-    ActorCode1DExtraData *sub = ctx->extraData;
-
-    sub->state = 1;
-    sub->timer = 0.0f;
-    if (ctx->flags & 0x800000) {
-        sub->event = StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 1);
-    }
-    sub->target = source;
-    SetActorStateAndForward(source, -1, 1);
-    sub->flags |= 1;
-}
-
 /* Whether the level's player is close enough for the actor to take hold of
  * it: allowed by the level flags, a kind-6 carriable, within 9.0f
  * squared of the actor, and the actor ready (flag 2). */
-static inline BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1DExtraData *extra) {
+static BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1DExtraData *extra) {
     CarriedExtraData *playerExtra;
 
     if (player != NULL) {
@@ -122,9 +84,43 @@ static inline BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1
 }
 
 /**
+ * @note Address: 0x8005AE5C
+ * @note Size: 0x8C
+ * @note Match: 100% (fuzzy)
+ *
+ * `ctx` is a real `Actor *` (game/Actor.h). Plausible counterpart to
+ * FinishHitReaction (game/FinishHitReaction.c): same extra-data
+ * sub-struct, same g_scene->{0x44,0x48} access shape, and the same
+ * StartActorEvent(g_scene->0x44, ctx->unk18, ctx, N) dispatch (N=1 here vs
+ * Finish's N=2), suggesting a Start/Finish event pair. Field offsets touched
+ * here (0x1C/0x20/0x22/0x24/0x2C) do not overlap with the ones Finish touches
+ * (0x26/0x28/0x40), consistent with a constructor initializing state a
+ * destructor doesn't need to clear - but this pairing is a plausible
+ * hypothesis, not confirmed. Real extra-data struct/field names and
+ * SetActorStateAndForward/StartActorEvent's own semantics are still unconfirmed.
+ *
+ * Sets sub->0x20 = 1, sub->0x24 = 0.0f. If `ctx->flags` bit 0x800000 is set,
+ * dispatches via StartActorEvent and stores its result into sub->0x2C. Always
+ * sets sub->0x1C = source (arg1), calls SetActorStateAndForward(source, -1, 1),
+ * then ORs bit 0x1 into sub->0x22.
+ */
+void StartHitReaction(Actor *ctx, Actor *source) {
+    ActorCode1DExtraData *sub = ctx->extraData;
+
+    sub->state = 1;
+    sub->timer = 0.0f;
+    if (ctx->flags & 0x800000) {
+        sub->event = StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 1);
+    }
+    sub->target = source;
+    SetActorStateAndForward(source, -1, 1);
+    sub->flags |= 1;
+}
+
+/**
  * @note Address: 0x8005AEE8
  * @note Size: 0x458
- * @note Match: 99.84% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Tick of a code 0x1D actor (InitActorCode1D): it takes hold of the level's player
  * when the player gets close (state 0: runs event 1, shows its linked actor,
@@ -135,8 +131,6 @@ static inline BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1
  * go, aimed away from the actor at `launchSpeed` (state 5). The byte at +0x3E
  * is cleared on the way out of every state but 5.
  *
- * NonMatching: the swell's three constants are loaded in a different order and
- * float registers.
  */
 void TickActorCode1D(Scene *scene, Actor *actor) {
     ActorCode1DExtraData *extra = actor->extraData;
@@ -189,8 +183,8 @@ void TickActorCode1D(Scene *scene, Actor *actor) {
                 f32 swell = EvaluateEasingCurve(0, extra->timer, 4.0f);
                 f32 grow;
 
-                grow = 1.8f * swell;
                 extra->tevColor = (u8) (255.0f * swell);
+                grow = 1.8f * swell;
                 actor->scale.x = extra->baseScale.x + grow;
                 actor->scale.y = 1.5f * swell + extra->baseScale.y;
                 actor->scale.z = extra->baseScale.z + grow;

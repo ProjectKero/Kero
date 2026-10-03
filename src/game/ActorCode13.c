@@ -213,16 +213,9 @@ void TickAttachedProjectile(void *a, Actor *b) {
     }
 
     if (attached != NULL && (sub->sides & 2)) {
-        f32 p;
-
-        p = SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-        attached->pos.x = sub->holderPos.x + 0.2f * p;
-
-        p = SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-        attached->pos.y = sub->holderPos.y + 0.2f * p;
-
-        p = SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
-        attached->pos.z = sub->holderPos.z + 0.2f * p;
+        attached->pos.x = sub->holderPos.x + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
+        attached->pos.y = sub->holderPos.y + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
+        attached->pos.z = sub->holderPos.z + 0.2f * SampleJitteredSquareWave(*(f32 *) a, 0.0f, 0.0f, 1.0f);
     }
 }
 
