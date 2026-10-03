@@ -786,9 +786,6 @@ game/SplineCarrier.c:
 	.text       start:0x8004869C end:0x80049D80
 	.data       start:0x801687D8 end:0x80168800
 
-game/sweep_data/sweep_data_80168800.c:
-	.data       start:0x80168800 end:0x80168840
-
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049ED0
 
@@ -800,6 +797,7 @@ game/fn_8004A074.c:
 
 game/ActorCode0F.c:
 	.text       start:0x8004A284 end:0x8004A698
+	.data       start:0x80168800 end:0x80168840
 	.sdata2     start:0x8029D470 end:0x8029D4A0
 
 game/GetActorExtraDataIntField0x24.c:
