@@ -4300,54 +4300,32 @@ void OpRotateAndSetActorExtraDataOrientationFields(ActorEventRecord *record, voi
 /**
  * @note Address: 0x80029390
  * @note Size: 0x70
- * @note Match: 86.71% (fuzzy)
- * logic/size confirmed correct)
+ * @note Match: 100.00% (fuzzy)
  *
- * `dest` is never read. `stack[-5]`'s own `+0x0` pointer ("source")
- * supplies a position: its own `+0x38/+0x3C/+0x40` fields are copied
- * both raw (as s32) and reinterpreted as floats into `stack[-5]`'s own
- * `+0x74` extra-data buffer (same buffer game/AllocExtraBuffer.c
- * manages). `stack[-3..-1]` (likely a Vec3) go to `+0x20/+0x24/+0x28`,
- * `stack[-4]` to `+0xC`, and `+8` is reset to 0.0f. No-op if `source`
- * is NULL.
- *
- * FIXED: `stack[-3..-1]`/`stack[-4]` were being numerically converted
- * (int-to-float) into their f32 destinations instead of reinterpreted
- * as raw bit patterns (same "argSlots are raw words, reinterpret don't
- * convert" idiom as this file's other handlers) - this bloated the
- * function to 208 real bytes (vs retail's real 112) via 4 redundant
- * int-to-float magic-constant sequences. Switching to `*(f32*)&stack[-N]`
- * reinterpret casts restored the correct 112-byte size. Residual 25-byte
- * gap is a register-allocation tie-break (`extraData` in r3 here vs
- * retail's r6) plus a load-scheduling difference (retail hoists the
- * `0.0f` load very early, right after `actor`; also
- * loads source+0x38 before +0x3C where ours does the reverse) -
- * declaration-order changes tried, no effect; not chased further.
+ * `dest` is never read. Copies the stack[-5] actor's parent position into
+ * its extra data twice, at +0x50 as a Vec copy and at +0x10 field by
+ * field, puts the Vec3 in stack[-3..-1] at +0x20 and stack[-4] at +0xC,
+ * and zeroes +8. Does nothing for an actor without a parent.
  */
 void OpInitActorExtraDataPositionFields(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    void *actor = (void *) stack[-5];
-    void *source = *(void **) actor;
-    void *extraData = *(void **) ((u8 *) actor + 0x74);
-    f32 zero = 0.0f;
-    s32 rawX;
-    s32 rawY;
+    Actor *actor = (Actor *) stack[-5];
+    Actor *parent = actor->parent;
+    u8 *extraData = (u8 *) actor->extraData;
 
-    if (source == NULL) {
+    if (parent == NULL) {
         return;
     }
 
-    rawX = *(s32 *) ((u8 *) source + 0x38);
-    rawY = *(s32 *) ((u8 *) source + 0x3C);
-    *(s32 *) ((u8 *) extraData + 0x50) = rawX;
-    *(s32 *) ((u8 *) extraData + 0x54) = rawY;
-    *(s32 *) ((u8 *) extraData + 0x58) = *(s32 *) ((u8 *) source + 0x40);
-    *(Vec *) ((u8 *) extraData + 0x10) = *(Vec *) ((u8 *) source + 0x38);
-    *(f32 *) ((u8 *) extraData + 0x20) = *(f32 *) &stack[-3];
-    *(f32 *) ((u8 *) extraData + 0x24) = *(f32 *) &stack[-2];
-    *(f32 *) ((u8 *) extraData + 0x28) = *(f32 *) &stack[-1];
-    *(f32 *) ((u8 *) extraData + 0xC) = *(f32 *) &stack[-4];
-    *(f32 *) ((u8 *) extraData + 8) = zero;
+    *(Vec *) (extraData + 0x50) = parent->pos;
+    ((Vec *) (extraData + 0x10))->x = parent->pos.x;
+    ((Vec *) (extraData + 0x10))->y = parent->pos.y;
+    ((Vec *) (extraData + 0x10))->z = parent->pos.z;
+    *(f32 *) (extraData + 0x20) = *(f32 *) &stack[-3];
+    *(f32 *) (extraData + 0x24) = *(f32 *) &stack[-2];
+    *(f32 *) (extraData + 0x28) = *(f32 *) &stack[-1];
+    *(f32 *) (extraData + 0xC) = *(f32 *) &stack[-4];
+    *(f32 *) (extraData + 8) = 0.0f;
 }
 
 /**

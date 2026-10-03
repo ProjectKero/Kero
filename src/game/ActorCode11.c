@@ -26,7 +26,7 @@
 #include "game/RotateVectors.h"
 #include "game/TickActorCode11.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_80032C58.h"
+#include "game/SetTextureKeyframeFlags.h"
 #include "game/RenderSlotFlags.h"
 #include "game/AppendTextureKeyframe.h"
 #include "game/LinkActorPair.h"
@@ -362,8 +362,8 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
             }
-            fn_80032C58(extra->markerB, 1);
-            fn_80032C58(extra->markerC, 1);
+            SetTextureKeyframeFlags(extra->markerB, 1);
+            SetTextureKeyframeFlags(extra->markerC, 1);
             actor->rot[0] = extra->basis[0];
             actor->rot[1] = extra->basis[1];
             actor->rot[2] = extra->basis[2];
@@ -409,7 +409,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
  *    the rest). The 2 new actor
  *    pointers are stored into `extraData`+0x90/+0x94, then each is
  *    re-read straight back out of those same fields and passed to
- *    fn_80032C58(actor, 1).
+ *    SetTextureKeyframeFlags(actor, 1).
  *  - Returns `b` (unused by both real callers).
  */
 Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
@@ -461,8 +461,8 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
                 3.0f * lbl_80263AF0.scale, 0);
     *(Actor **) (extraData + 0x94) = c;
 
-    fn_80032C58(*(Actor **) (extraData + 0x90), 1);
-    fn_80032C58(*(Actor **) (extraData + 0x94), 1);
+    SetTextureKeyframeFlags(*(Actor **) (extraData + 0x90), 1);
+    SetTextureKeyframeFlags(*(Actor **) (extraData + 0x94), 1);
 
     return b;
 }

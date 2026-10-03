@@ -17,7 +17,7 @@
 #include "game/AppendTextureKeyframe.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/Scene.h"
-#include "game/fn_80032C58.h"
+#include "game/SetTextureKeyframeFlags.h"
 
 
 /* The header copy FadeTargetDrawCallback edits before installing it. */
@@ -403,52 +403,24 @@ void AddTextureKeyframe(Actor *arg0) {
 
 }
 
-/* The record at +0x10 of the extra data of a node that steps through texture
- * frames (see AppendTextureKeyframe). */
-typedef struct TextureKeyframeRecord {
-    f32 time;        /* 0x00 */
-    u8 pad04[0x1E];
-    u16 current;     /* 0x22: the frame shown */
-    u8 pad24[2];
-    s16 index;       /* 0x26: where in `frames` it is */
-    u16 timer;       /* 0x28 */
-    s16 frames[1];   /* 0x2A: really more */
-} TextureKeyframeRecord;
-
 /**
  * @note Address: 0x80032C58
  * @note Size: 0x48
- * @note Match: 88.33% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
- * Same `ctx+0x74` pattern as game/ResetActorSubStateAt0x10.c's own
- * sibling SetActorModelFlags (called right before this at this
- * function's own sole call site): ORs `a` into a u16 at `sub+0x2E`; if
- * bit 0 of `a` is set, also resets `sub+0x10`'s own record - `+0x0`
- * float to `0.0f`, `+0x26` s16 to 0, `+0x22` copied from its
- * own `+0x2A` s16, `+0x28` s16 to 0 - and returns that record; otherwise
- * returns `sub` itself.
- *
- * NonMatching: logic/offsets fully confirmed - retail keeps `rec`
- * (`sub+0x10`) in its own separate register and stores its first field
- * with a plain `stfs`, while this folds the pointer arithmetic into an
- * auto-incrementing `stfsu` instead; the redundant `+0x26` reload
- * (matching retail's own real re-read, not a cached value) was needed
- * to avoid the compiler constant-folding it away entirely.
+ * Sets `flags` on the actor's texture keyframes (kind 17). Setting bit 0
+ * (pause) also rewinds them to their first key.
  */
-void *fn_80032C58(Actor *ctx, s32 a) {
-    u8 *sub = *(u8 **) ((u8 *) ctx + 0x74);
+void SetTextureKeyframeFlags(Actor *actor, s32 flags) {
+    MotionKeyframes *keys = &((MotionNodeState *) actor->extraData)->u.keys;
 
-    *(u16 *) (sub + 0x2E) |= a;
-    if (a & 1) {
-        TextureKeyframeRecord *rec = (TextureKeyframeRecord *) (sub + 0x10);
-
-        rec->time = 0.0f;
-        rec->index = 0;
-        rec->current = rec->frames[rec->index];
-        rec->timer = 0;
-        return rec;
+    keys->flags |= flags;
+    if (flags & 1) {
+        keys->timer = 0.0f;
+        keys->index = 0;
+        keys->out0 = keys->table0[keys->index];
+        keys->changed = 0;
     }
-    return sub;
 }
 
 /**

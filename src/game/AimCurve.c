@@ -15,7 +15,7 @@
 #include "game/Fmodf.h"
 #include "game/SetActorModelFlags.h"
 #include "game/RandomSign.h"
-#include "game/fn_80032C58.h"
+#include "game/SetTextureKeyframeFlags.h"
 #include "game/CopyMtx34ToVecRows.h"
 #include "game/fn_8004281C.h"
 #include "game/EvaluateEasingCurve.h"
@@ -426,7 +426,7 @@ void TickAimCurve(ActorTick *arg0, Actor *arg1) {
         if (mark->timer > lbl_80168888[6]) {
             void *dst2;
             SetActorModelFlags(mark->rainbow, 1);
-            fn_80032C58(mark->targetDecal, 1);
+            SetTextureKeyframeFlags(mark->targetDecal, 1);
             dst2 = mark->curve;
             if (M2C_FIELD(dst2, s32 *, 0x10) & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, M2C_FIELD(dst2, s16 *, 0x18), NULL, 5);
@@ -583,6 +583,6 @@ Actor *InitAimCurve(Actor *curve, Actor *landing) {
     }
     g_motionTrailBuffer.trackedKinds[g_motionTrailBuffer.entryCount2 - 1] = texture;
     SetActorModelFlags(aim->rainbow, 1);
-    fn_80032C58(aim->targetDecal, 1);
+    SetTextureKeyframeFlags(aim->targetDecal, 1);
     return curve;
 }
