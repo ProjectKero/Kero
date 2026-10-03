@@ -391,7 +391,7 @@
 376 OpAppendS32RingBufferEntry
 377 OpAppendActorExtraDataIntArray0x22C
 378 OpForwardSpawnParams
-379 OpInitActorVec6AndAngleFields
+379 OpStartCameraTransition
 380 OpSetLevelDataField0x85F8
 381 OpSetSceneSlotAndMaskField0x10
 382 OpLoadPickedActors

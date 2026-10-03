@@ -92,7 +92,7 @@
 #include "game/OpSetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/OpForwardActorPair.h"
 #include "game/OpSetSceneCameraLookAt.h"
-#include "game/OpInitActorVec6AndAngleFields.h"
+#include "game/OpStartCameraTransition.h"
 #include "game/OpPlaceFollowViewEye.h"
 #include "game/OpForwardActorVecAndFloatToField0x300Group.h"
 #include "game/OpSetFiveFloatGlobalFields.h"
@@ -920,7 +920,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpAppendS32RingBufferEntry, /* 0x278 */
     OpAppendActorExtraDataIntArray0x22C, /* 0x279 */
     OpForwardSpawnParams, /* 0x27A */
-    OpInitActorVec6AndAngleFields, /* 0x27B */
+    OpStartCameraTransition, /* 0x27B */
     OpSetLevelDataField0x85F8, /* 0x27C */
     OpSetSceneSlotAndMaskField0x10, /* 0x27D */
     OpLoadPickedActors, /* 0x27E */

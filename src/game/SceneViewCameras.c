@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/SharedConstants.h"
-#include "game/InitActorVec6AndAngleFields.h"
+#include "game/StartSceneViewTransition.h"
 #include "game/SetDirectionBasisLookAt.h"
 #include "game/QuatMath.h"
 #include "game/UnitAxes.h"
@@ -97,24 +97,11 @@ extern const f32 kZeroPointFiveInitDefault;
  * @note Size: 0xB0
  * @note Match: 100% (fuzzy)
  *
- * `vec3` (4th argument) is never read by this function's own body - it's
- * forwarded untouched straight into the SetDirectionBasisLookAt call below. Its real
- * value: this function's sole known caller, game/ActorEventHandlerCluster_80028138.c's
- * own OpInitActorVec6AndAngleFields, builds a 6-float local array and
- * passes its first 3 floats as `vec6` and its last 3 floats as `vec3`.
- *
- * Copies `vec6`'s own 3 words into `actor`'s own +0x350/+0x354/+0x358,
- * then self-copies `actor`'s own +0x0/+0x4/+0x8 into its own
- * +0x35c/+0x360/+0x364. Calls SetDirectionBasisLookAt(stack-local 0x30-byte buffer,
- * vec6, vec3, &g_unitAxes[1]), then Mtx33ToQuat(actor+0x380, that
- * stack-local buffer) and Mtx33ToQuat(actor+0x370, actor+0xc). Finally
- * sets actor's own +0x390=0.0f, +0x394=`angle`, +0x2f0=0xe, +0x2f1=0 -
- * the same large "actor init" struct game/fn_800BCBF8.c's own sibling
- * setter touches (a different +0x2f0 mode value, 0x11 there vs 0xe here).
+ * Starts a status 14 transition of `view`: over `duration` seconds the
+ * eye moves from where it is to `eye` and the orientation turns from the
+ * current camera axes to one looking from `eye` at `target`
+ * (UpdateSceneViewTransition runs it).
  */
-typedef struct Word2 {
-    s32 lo, hi;
-} Word2;
 
 
 extern const f32 kOnePointFive;
@@ -167,24 +154,18 @@ SceneViewUpdateFn g_sceneViewUpdaters[19] = {
     UpdateSceneViewDuel,
 };
 
-void InitActorVec6AndAngleFields(SceneView *view, Vec *eye, f32 angle, Vec *target) {
-    u8 *a = (u8 *) view;
-    f32 *yAxis = &g_unitAxes->x;
-    f32 stack[12];
+void StartSceneViewTransition(SceneView *view, Vec *eye, f32 duration, Vec *target) {
+    DirectionBasis look;
 
-    *(Word2 *) (a + 0x350) = *(Word2 *) eye;
-    yAxis += 3;
-    *(s32 *) (a + 0x358) = *(s32 *) &eye->z;
+    view->unk350 = *eye;
+    view->eyeStart = view->camera.eye;
 
-    *(Word2 *) (a + 0x35C) = *(Word2 *) a;
-    *(s32 *) (a + 0x364) = *(s32 *) (a + 8);
-
-    SetDirectionBasisLookAt((DirectionBasis *) stack, eye, target, (Vec *) yAxis);
-    Mtx33ToQuat((Quaternion *) (a + 0x380), *(Mtx33 *) stack);
-    Mtx33ToQuat((Quaternion *) (a + 0x370), *(Mtx33 *) (a + 0xC));
+    SetDirectionBasisLookAt(&look, eye, target, &g_unitAxes[1]);
+    Mtx33ToQuat(&view->goalRot, look.rows);
+    Mtx33ToQuat(&view->startRot, view->camera.basis);
 
     view->transitionTime = kZeroInitDefault;
-    view->transitionDuration = angle;
+    view->transitionDuration = duration;
     view->status = 0xE;
     view->unk2F1 = 0;
 }

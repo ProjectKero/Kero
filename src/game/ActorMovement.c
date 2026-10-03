@@ -1505,7 +1505,7 @@ sel2_unrecognized: {
                     f32 weight = lbl_8029CB14 * obj->scale;
                     register f32 *pa2 = &actor->rot[1].x;
                     register f32 *dst6C = (f32 *) (objb + 0x6C);
-                    register f32 *dst74 = (f32 *) (objb + 0x74);
+                    register f32 *dst74 = &obj->walkRequest;
                     register f32 wr = weight;
                     /* sp+0x08/sp+0x0C: (0.0f, weight). sp+0x10/sp+0x14:
                      * (0.0f, real retail garbage here - never initialized;
@@ -2025,7 +2025,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         arg0->pos = moved;
 
         if (arg1->flags & 0x80000000U) {
-            FireActorMovementEvent(arg0, *(u8 *) (obj + 0x7b));
+            FireActorMovementEvent(arg0, arg1->unk7B);
         }
 
         EnsureProbeOffset(arg0, arg1);
@@ -2756,7 +2756,7 @@ void UpdateSurfaceSlideMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32
         }
     }
 
-    if ((s32) g_levelData->courseIndex != 0x13 || obj[0x7B] != 0x17) {
+    if ((s32) g_levelData->courseIndex != 0x13 || arg1->unk7B != 0x17) {
         ActorProbeTail(arg0, arg1);
     }
 }
@@ -4663,7 +4663,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
 
         arg1->flags &= ~0x800;
 
-        if (FindGroundReachFraction(arg0, arg1, (f32 *) (obj + 0x10), *radius) != 0) {
+        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, *radius) != 0) {
             arg1->flags |= 0x1000;
             if (arg1->unk10 < lbl_8029CAE8) {
                 FireActorMovementEvent(arg0, 0x14);
@@ -5165,7 +5165,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
         CrossVec(&g_unitAxes[1], &arg0->rot[2], &arg0->rot[0]);
         arg0->basisRow1 = g_unitAxes[1];
 
-        if (FindGroundReachFraction(arg0, arg1, (f32 *) (obj + 0x10), lbl_80168EE0[arg1->modelKind].unk00) != 0 ||
+        if (FindGroundReachFraction(arg0, arg1, &arg1->unk10, lbl_80168EE0[arg1->modelKind].unk00) != 0 ||
             FindSteppableNodeAhead(arg0, lbl_80168EE0[arg1->modelKind].unk00) != 0) {
             arg1->flags |= 0x1000;
         }

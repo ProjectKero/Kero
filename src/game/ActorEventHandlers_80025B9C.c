@@ -130,7 +130,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/OpSetIndexedTaskRadius.h"
 #include "game/OpForwardFloatToIntCast.h"
 #include "game/SetSlotScaleFromIndex.h"
-#include "game/InitActorVec6AndAngleFields.h"
+#include "game/StartSceneViewTransition.h"
 #include "game/PlaceFollowViewEye.h"
 #include "game/UpdateSceneViewProjection.h"
 #include "game/SetVec3Fields.h"
@@ -2866,31 +2866,25 @@ void OpSetSceneRotationFromEulerAngles(ActorEventRecord *record, void *stack) {
  * @note Match: 78.80% (fuzzy)
  *
  * Entry 379 of the 508-entry g_actorEventOpcodeTable dispatch table
- * (.data:0x80166C58, see game/ActorEventRecord.h). Real logic confirmed
- * via ground-truth disasm: builds a 6-float array from `stack[-6..-1]`
- * and forwards it plus `stack[-7]` and `g_scene->activeView`
- * to InitActorVec6AndAngleFields (now independently landed, game/InitActorVec6AndAngleFields.c - the
- * earlier "3-arg signature ... not independently landed" note here was
- * stale/wrong, apparently checked against an unrelated asm dump;
- * InitActorVec6AndAngleFields's real signature has a 4th `f32 *vec3` parameter, and
- * retail's own disasm here confirms it's `&vec[3]` - the array's own
- * back half, not a separate value). NonMatching: correct control
- * flow/values, but a residual register-allocation/scheduling gap
- * remains (retail computes a dead intermediate pointer to the array's
- * own +0xC offset that we couldn't reproduce the exact effect of).
+ * (.data:0x80166C58, see game/ActorEventRecord.h). Script arguments
+ * (duration, eye x/y/z, target x/y/z): starts a camera transition of the
+ * active view to that eye, looking at that target.
+ *
+ * NonMatching: retail forms &points[1] first and &points[0] just before
+ * the call, keeping `stack` in r4 for the loads; ours forms &points[0]
+ * first and copies `stack` to r6.
  */
-void OpInitActorVec6AndAngleFields(ActorEventRecord *record, void *stack) {
+void OpStartCameraTransition(ActorEventRecord *record, void *stack) {
     f32 *listF = (f32 *) stack;
-    Vec target;
-    Vec eye;
+    Vec points[2];
 
-    eye.x = listF[-6];
-    eye.y = listF[-5];
-    eye.z = listF[-4];
-    target.x = listF[-3];
-    target.y = listF[-2];
-    target.z = listF[-1];
-    InitActorVec6AndAngleFields(g_scene->activeView, &eye, listF[-7], &target);
+    points[0].x = listF[-6];
+    points[0].y = listF[-5];
+    points[0].z = listF[-4];
+    points[1].x = listF[-3];
+    points[1].y = listF[-2];
+    points[1].z = listF[-1];
+    StartSceneViewTransition(g_scene->activeView, &points[0], listF[-7], &points[1]);
 }
 
 /**

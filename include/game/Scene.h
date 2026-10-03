@@ -47,10 +47,15 @@
 /* A view's camera parameters; DrawReflectedSceneFrame saves and restores
  * them around its draw. */
 typedef struct SceneCamera {
-    Vec eye;     /* +0x00 */
-    Vec right;   /* +0x0C: up x forward */
-    Vec up;      /* +0x18 */
-    Vec forward; /* +0x24 */
+    Vec eye;         /* +0x00 */
+    union {
+        struct {
+            Vec right;   /* +0x0C: up x forward */
+            Vec up;      /* +0x18 */
+            Vec forward; /* +0x24 */
+        };
+        Mtx33 basis;     /* +0x0C: the three axes as rows */
+    };
 } SceneCamera;
 
 /* The segment from the eye to the scene's focus node (the player); model
