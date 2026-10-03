@@ -2912,7 +2912,7 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
 /**
  * @note Address: 0x80016ADC
  * @note Size: 0x1844
- * @note Match: 87.85% (fuzzy)
+ * @note Match: 88.97% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState/
  * UpdateSwingCorridorMovementState (same actor movement/collision cluster) - shares their
@@ -2979,7 +2979,6 @@ void UpdateCorridorFollowDelayedMovementState(Actor *arg0, RenderSlotExtraData *
  * and per-call-site scheduling.
  */
 void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *self = (u8 *) arg0;
     u8 *obj = (u8 *) arg1;
     f32 pos0[3];
 
@@ -3101,12 +3100,14 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 vecB[1] = sweepStart.y;
                 vecB[2] = sweepStart.z;
 
-                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
-                    if (hkind == 12) {
-                        DispatchActorHit(hit, self, &sweepEnd);
-                    } else if (hkind == 4) {
-                        TouchActorCode0AChild(hit, self, &sweepEnd);
+                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    switch (hit->type) {
+                    case 12:
+                        DispatchActorHit(hit, arg0, &sweepEnd);
+                        break;
+                    case 4:
+                        TouchActorCode0AChild(hit, arg0, &sweepEnd);
+                        break;
                     }
                 }
 
@@ -3128,7 +3129,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             EnsureProbeOffset(arg0, arg1);
 
             {
-                u8 *hitNode = NULL;
+                Actor *hitNode = NULL;
                 f32 vecB[3];
                 Actor *hit;
                 Vec sweepEnd;
@@ -3140,19 +3141,23 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 vecB[1] = sweepStart.y;
                 vecB[2] = sweepStart.z;
 
-                if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                    u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
-                    if (hkind == 12) {
-                        s32 r = DispatchActorHit(hit, self, &sweepEnd);
-                        u8 sub = *(u8 *) ((u8 *) hit + 0x17);
+                if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                    switch (hit->type) {
+                    case 12: {
+                        s32 r = DispatchActorHit(hit, arg0, &sweepEnd);
+                        u8 sub = hit->subtype;
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                            hitNode = (u8 *) hit;
+                            hitNode = hit;
                         }
-                    } else if (hkind == 4) {
-                        TouchActorCode0AChild(hit, self, &sweepEnd);
-                        hitNode = (u8 *) hit;
-                    } else {
-                        hitNode = (u8 *) hit;
+                        break;
+                    }
+                    case 4:
+                        TouchActorCode0AChild(hit, arg0, &sweepEnd);
+                        hitNode = hit;
+                        break;
+                    default:
+                        hitNode = hit;
+                        break;
                     }
                 }
 
@@ -3238,17 +3243,21 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
             vecB[1] = sweepStart.y;
             vecB[2] = sweepStart.z;
 
-            if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
+            if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
                 s32 skip = 0;
-                if (hkind == 12) {
-                    s32 r = DispatchActorHit(hit, self, &arg0->pos);
-                    u8 sub = *(u8 *) ((u8 *) hit + 0x17);
+
+                switch (hit->type) {
+                case 12: {
+                    s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
+                    u8 sub = hit->subtype;
                     if ((sub == 2 || sub == 0x13) && r == 2) {
                         skip = 1;
                     }
-                } else if (hkind == 4) {
-                    TouchActorCode0AChild(hit, self, &arg0->pos);
+                    break;
+                }
+                case 4:
+                    TouchActorCode0AChild(hit, arg0, &arg0->pos);
+                    break;
                 }
                 if (!skip) {
                     u8 state = arg1->pose;
@@ -3351,7 +3360,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                 EnsureProbeOffset(arg0, arg1);
 
                 {
-                    u8 *hitNode = NULL;
+                    Actor *hitNode = NULL;
                     f32 vecB[3];
                     Actor *hit;
                     Vec sweepEnd;
@@ -3363,19 +3372,23 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     vecB[1] = sweepStart.y;
                     vecB[2] = sweepStart.z;
 
-                    if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
-                        u8 hkind = *(u8 *) ((u8 *) hit + 0x16);
-                        if (hkind == 12) {
-                            s32 r = DispatchActorHit(hit, self, &sweepEnd);
-                            u8 sub = *(u8 *) ((u8 *) hit + 0x17);
+                    if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
+                        switch (hit->type) {
+                        case 12: {
+                            s32 r = DispatchActorHit(hit, arg0, &sweepEnd);
+                            u8 sub = hit->subtype;
                             if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                                hitNode = (u8 *) hit;
+                                hitNode = hit;
                             }
-                        } else if (hkind == 4) {
-                            TouchActorCode0AChild(hit, self, &sweepEnd);
-                            hitNode = (u8 *) hit;
-                        } else {
-                            hitNode = (u8 *) hit;
+                            break;
+                        }
+                        case 4:
+                            TouchActorCode0AChild(hit, arg0, &sweepEnd);
+                            hitNode = hit;
+                            break;
+                        default:
+                            hitNode = hit;
+                            break;
                         }
                     }
 
@@ -3928,7 +3941,7 @@ void UpdateTexturedSurfaceRollMovementState(Actor *arg0, RenderSlotExtraData *ar
 /**
  * @note Address: 0x800191D4
  * @note Size: 0x15E4
- * @note Match: 93.26% (fuzzy)
+ * @note Match: 93.55% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState/UpdateCorridorFollowVariantMovementState/UpdateSwingRotationMovementState/UpdateGroundProbeMovementState (same
  * actor movement/collision cluster) - shares their exact collision-
@@ -4203,7 +4216,7 @@ void UpdateSwingCorridorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
             }
 
             {
-                u16 hi = arg1->markerSfx & 0xff00;
+                s32 hi = arg1->markerSfx & 0xff00;
                 if (hi == 0x500) {
                     Vec *groundNormal = (Vec *) ((u8 *) g_scene->field0x1C + 0x360);
 
@@ -5663,7 +5676,7 @@ collision_tail:
 /**
  * @note Address: 0x8001D348
  * @note Size: 0xE14
- * @note Match: 92.00% (fuzzy)
+ * @note Match: 92.55% (fuzzy)
  *
  * Second of this cluster's ground/ledge-probe state handlers, sharing
  * the same per-actor movement record as game/UpdateGroundLedgeProbeMovementState.c. Unlike that
@@ -5954,7 +5967,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                 }
             } else {
                 u16 flags114 = arg1->markerSfx;
-                u16 sel2 = flags114 & 0xFF00;
+                s32 sel2 = flags114 & 0xFF00;
 
                 if (sel2 == 0x500) {
                     ProjectToPlaneVec(&arg1->moveVelocity, &arg1->velocity, (Vec *) ((u8 *) g_scene->field0x1C + 0x360));
