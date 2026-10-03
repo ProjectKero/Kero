@@ -1048,7 +1048,7 @@ game/sweep_data/sweep_data_8023B1C8.c:
 	.data       start:0x8023B1C8 end:0x8024B138
 
 game/sweep_data/sweep_data_8024B138.c:
-	.data       start:0x8024B138 end:0x8024FCB8
+	.data       start:0x8024B138 end:0x8024F9C0
 
 game/WorkerThread.c:
 	.text       start:0x800A0B44 end:0x800A0CBC
@@ -1116,7 +1116,11 @@ game/CollectLeafNodesRecursive.c:
 
 game/Octree.c:
 	.text       start:0x800A76FC end:0x800AA830
+	.data       start:0x8024F9C0 end:0x8024FAA0
 	.sdata2     start:0x8029ECB0 end:0x8029ECC0
+
+game/sweep_data/sweep_data_8024FAA0.c:
+	.data       start:0x8024FAA0 end:0x8024FCB8
 
 game/Nop_800AA830.c:
 	.text       start:0x800AA830 end:0x800AA834

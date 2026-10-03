@@ -41,6 +41,22 @@ typedef struct Word2Pair {
 
 /* Classifies the 8 box corners against the view's 6 planes: 1 if all are
  * inside, -1 if all are outside one plane, else 0. */
+/* The vertex decoders AddShapeToOctreeMesh reads shape primitives with. */
+OctreeVertexDecoder g_octreeVertexDecoders[8] = {
+    fn_800AA65C, fn_800AA610, fn_800AA5C4, fn_800AA57C, fn_800AA528, fn_800AA4D4, fn_800AA480, fn_800AA430,
+};
+
+OctantBounds g_octantBounds[8] = {
+    {0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f},
+    {0.5f, 0.0f, 0.0f, 1.0f, 0.5f, 0.5f},
+    {0.0f, 0.5f, 0.0f, 0.5f, 1.0f, 0.5f},
+    {0.5f, 0.5f, 0.0f, 1.0f, 1.0f, 0.5f},
+    {0.0f, 0.0f, 0.5f, 0.5f, 0.5f, 1.0f},
+    {0.5f, 0.0f, 0.5f, 1.0f, 0.5f, 1.0f},
+    {0.0f, 0.5f, 0.5f, 0.5f, 1.0f, 1.0f},
+    {0.5f, 0.5f, 0.5f, 1.0f, 1.0f, 1.0f},
+};
+
 static inline s32 ClassifyCornersInFrustum(SceneView *view, Vec *corners) {
     s32 anyOutside = 0;
     s32 allOutside = 0x3F;
