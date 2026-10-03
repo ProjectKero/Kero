@@ -276,7 +276,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * On phase 0's own first tick (state->unk2==0, reset by any phase change
  * into here) it one-time-allocates a UI widget (state->widget,
  * AllocWidgetRecord), configures it via the same +0x1C/+0x1D/+0x20/+0x38 fields
- * game/DrawableQuadSetters.c/game/fn_8006F690.c's own identical widgets use,
+ * game/DrawableQuadSetters.c/game/CreateResultsWidget.c's own identical widgets use,
  * fetches the current language via GetLanguage and shows planet 0's
  * name and description (lbl_8016977C[lang][0]) in it via
  * SetWidgetRecordText, resets selectedIndex/targetIndex to 0, and seeds

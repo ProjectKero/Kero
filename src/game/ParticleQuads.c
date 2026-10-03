@@ -28,7 +28,7 @@
 #include "game/IntegrateClampedValue.h"
 #include "game/MTRandomFloat.h"
 #include "game/ShapeRecord.h"
-#include "game/fn_80055B60.h"
+#include "game/FillBurstPoolFromShape.h"
 #include "game/fn_80055CF8.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/DrawParticleFlipbookQuads.h"
@@ -290,7 +290,7 @@ void DrawParticleFacingQuads(SceneView *view, Actor *node, void *item) {
  * NonMatching: scheduling only - retail interleaves the setup of the point
  * and particle cursors with the count load.
  */
-void fn_80055B60(void *table, s32 index, Actor *actor) {
+void FillBurstPoolFromShape(void *table, s32 index, Actor *actor) {
     BurstPool *pool = ((BurstPool **) ((u8 *) table + 0x68))[index];
     ShapeRecord *shape = g_scene->shapeTable->entries[actor->param2].shape;
     Vec *point;
@@ -338,7 +338,7 @@ void fn_80055B60(void *table, s32 index, Actor *actor) {
  * @note Size: 0x40
  * @note Match: 100.00% (fuzzy)
  *
- * The pool's callback (fn_80055B60 installs it): gives the pool's owner
+ * The pool's callback (FillBurstPoolFromShape installs it): gives the pool's owner
  * the bounds of the shape the pool was filled from. Always returns 0.
  */
 s32 SetBurstPoolOwnerExtents(BurstPool *pool) {

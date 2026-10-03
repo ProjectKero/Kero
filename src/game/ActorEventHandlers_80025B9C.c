@@ -58,8 +58,8 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/AssignResultsPlaceScaleRecords.h"
 #include "game/OpForwardActorInitValue.h"
 #include "game/SetResultsWidgetText.h"
-#include "game/fn_8006F650.h"
-#include "game/fn_8006F690.h"
+#include "game/FreeResultsWidget.h"
+#include "game/CreateResultsWidget.h"
 #include "game/GetTextureCacheSlot.h"
 #include "game/OpForwardActorInitValueWithResolvedOffset.h"
 #include "game/OpForwardActorInitValueWithResolvedOffsetAlt.h"
@@ -107,7 +107,7 @@ extern const f32 lbl_8029CFB4; /* defined at the end of the file */
 #include "game/AllocTask.h"
 #include "game/GetLevelDataValue.h"
 #include "game/StepTrailPool.h"
-#include "game/fn_80055B60.h"
+#include "game/FillBurstPoolFromShape.h"
 #include "game/OpClearTaskFlags.h"
 #include "game/OpResumeTaskEmission.h"
 #include "game/OpSetTaskFlags.h"
@@ -1182,11 +1182,11 @@ void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, void *sta
  * @note Match: 100% (fuzzy)
  *
  * Entry 438 of the g_actorEventOpcodeTable dispatch table - a trivial
- * void(void) forwarder to fn_8006F650 (still undecompiled), ignoring
+ * void(void) forwarder to FreeResultsWidget (still undecompiled), ignoring
  * both of the dispatcher's own (dest, list) arguments entirely.
  */
 void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void *stack) {
-    fn_8006F650();
+    FreeResultsWidget();
 }
 
 /**
@@ -1199,7 +1199,7 @@ void OpForwardActorInitValueWithResolvedOffsetAlt(ActorEventRecord *record, void
  */
 void OpForwardFourValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_8006F690(stack[-4], stack[-3], stack[-2], stack[-1]);
+    CreateResultsWidget(stack[-4], stack[-3], stack[-2], stack[-1]);
 }
 
 /**
@@ -1474,7 +1474,7 @@ void OpForwardConditionalExtraDataField0x78(ActorEventRecord *dest, void *stackR
  * (`stack[-2]*0xC + stack[-1]*4`) and copies its own +0x1C field into
  * dest->result. Real table/field layout unconfirmed. g_resultsScreenContext is
  * declared `void *` here (matching the project-wide majority
- * declaration, e.g. game/fn_8006F690.c) and cast locally, rather than
+ * declaration, e.g. game/CreateResultsWidget.c) and cast locally, rather than
  * the file-local `u8 *` this function used before merging - avoids a
  * real extern-type mismatch against game/SetGlobalStateFlagByte.c's own
  * `void *` declaration of the same global now that both are in one TU.
@@ -2235,7 +2235,7 @@ void OpSetIndexedTaskRadius(ActorEventRecord *dest, void *stackRaw) {
  */
 void OpForwardThreeValues1(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80055B60((void *) stack[-3], stack[-2], (Actor *) stack[-1]);
+    FillBurstPoolFromShape((void *) stack[-3], stack[-2], (Actor *) stack[-1]);
 }
 
 /**

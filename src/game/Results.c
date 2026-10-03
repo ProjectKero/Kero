@@ -402,15 +402,15 @@ s32 TickResultsQuadWidget(void *self, s32 mode, u32 dtBits) {
  * value that's otherwise dead after the branch). Tried a separate local
  * variable, differently-typed comparisons, and inlining the field
  * access directly in the `if` - none changed MWCC's register choice.
- * Same plateau shared by the address-contiguous fn_8006F690 (game/
- * fn_8006F690.c)'s own opening block. If g_resultsScreenContext+0xC holds a
+ * Same plateau shared by the address-contiguous CreateResultsWidget (game/
+ * CreateResultsWidget.c)'s own opening block. If g_resultsScreenContext+0xC holds a
  * record pointer, releases its heap-owned resources via
  * FreeRecordHeapBuffers (game/FreeRecordHeapBuffers.c, formerly
  * fn_800BB074, confirmed true 100% - this is its only known caller)
  * and clears that field to NULL. Real struct/field names unconfirmed.
  */
 
-void fn_8006F650(void) {
+void FreeResultsWidget(void) {
     ResultsScreenContext *temp_r31;
 
     temp_r31 = g_resultsScreenContext;
@@ -459,7 +459,7 @@ void fn_8006F650(void) {
  * region; everything before and after is byte-identical.
  */
 
-void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void CreateResultsWidget(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     ResultsScreenContext *temp_r31;
     WidgetRecord *temp_r6;
     f32 f1, f2;

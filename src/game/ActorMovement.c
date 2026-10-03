@@ -109,7 +109,7 @@
 #include "game/UpdateTexturedSurfaceRollMovementState.h"
 #include "game/UpdateCorridorFollowQuickSoundMovementState.h"
 #include "game/UpdateCorridorFollowQuickMovementState.h"
-#include "game/fn_8003E3D4.h"
+#include "game/TouchActorCode0AChild.h"
 #include "game/SpawnSpark.h"
 #include "game/PushSweepEndOutOfNode.h"
 #include "game/FindNodeHitBySweep.h"
@@ -1898,7 +1898,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(hit, self, &arg0->pos);
+                    TouchActorCode0AChild(hit, self, &arg0->pos);
                     hitNode = (u8 *) hit;
                     break;
                 default:
@@ -3125,7 +3125,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                     if (hkind == 12) {
                         DispatchActorHit(hit, self, &sweepEnd);
                     } else if (hkind == 4) {
-                        fn_8003E3D4(hit, self, &sweepEnd);
+                        TouchActorCode0AChild(hit, self, &sweepEnd);
                     }
                 }
 
@@ -3168,7 +3168,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                             hitNode = (u8 *) hit;
                         }
                     } else if (hkind == 4) {
-                        fn_8003E3D4(hit, self, &sweepEnd);
+                        TouchActorCode0AChild(hit, self, &sweepEnd);
                         hitNode = (u8 *) hit;
                     } else {
                         hitNode = (u8 *) hit;
@@ -3267,7 +3267,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                         skip = 1;
                     }
                 } else if (hkind == 4) {
-                    fn_8003E3D4(hit, self, &arg0->pos);
+                    TouchActorCode0AChild(hit, self, &arg0->pos);
                 }
                 if (!skip) {
                     u8 state = arg1->pose;
@@ -3391,7 +3391,7 @@ void UpdateHoleCompletionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f
                                 hitNode = (u8 *) hit;
                             }
                         } else if (hkind == 4) {
-                            fn_8003E3D4(hit, self, &sweepEnd);
+                            TouchActorCode0AChild(hit, self, &sweepEnd);
                             hitNode = (u8 *) hit;
                         } else {
                             hitNode = (u8 *) hit;
@@ -3746,7 +3746,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
                 break;
             }
             case 4:
-                fn_8003E3D4(swept, arg0, &pos);
+                TouchActorCode0AChild(swept, arg0, &pos);
                 hitNode = swept;
                 break;
             default:
@@ -4309,7 +4309,7 @@ tail:
                 break;
             }
             case 4:
-                fn_8003E3D4(hit, self, &sweepEnd);
+                TouchActorCode0AChild(hit, self, &sweepEnd);
                 hitNode = (u8 *) hit;
                 break;
             default:
@@ -4595,7 +4595,7 @@ void UpdateSwingRotationMovementState(Actor *arg0, RenderSlotExtraData *arg1, f3
                 break;
             }
             case 4:
-                fn_8003E3D4(hit, self, &arg0->pos);
+                TouchActorCode0AChild(hit, self, &arg0->pos);
                 hitNode = (u8 *) hit;
                 break;
             default:
@@ -4843,7 +4843,7 @@ void UpdateYWindowMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit2, self, &arg0->pos);
+                        TouchActorCode0AChild(hit2, self, &arg0->pos);
                         hitNode = (u8 *) hit2;
                         break;
                     default:
@@ -5250,7 +5250,7 @@ void UpdateYBlendMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit, self, &arg0->pos);
+                        TouchActorCode0AChild(hit, self, &arg0->pos);
                         hitNode = (u8 *) hit;
                         break;
                     default:
@@ -5670,7 +5670,7 @@ collision_tail:
                     break;
                 }
                 case 4:
-                    fn_8003E3D4(hit, self, &arg0->pos);
+                    TouchActorCode0AChild(hit, self, &arg0->pos);
                     hitNode = hit;
                     break;
                 default:
@@ -5843,7 +5843,7 @@ void UpdateCorridorGroundNormalMovementState(Actor *arg0, RenderSlotExtraData *a
                             break;
                         }
                         case 4:
-                            fn_8003E3D4(hit, self, &spos);
+                            TouchActorCode0AChild(hit, self, &spos);
                             hitNode = hit;
                             break;
                         default:
@@ -6275,7 +6275,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit, arg0, &arg0->pos);
+                        TouchActorCode0AChild(hit, arg0, &arg0->pos);
                         hitNode = hit;
                         break;
                     default:
@@ -6621,7 +6621,7 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit, arg0, &nodePos);
+                        TouchActorCode0AChild(hit, arg0, &nodePos);
                         hitNode = hit;
                         break;
                     default:
@@ -7288,7 +7288,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
                 break;
             }
             case 4:
-                fn_8003E3D4(hit, arg0, &arg0->pos);
+                TouchActorCode0AChild(hit, arg0, &arg0->pos);
                 hitNode = hit;
                 break;
             default:

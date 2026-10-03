@@ -10,7 +10,7 @@
 #include "game/Scene.h"
 #include "game/SpawnGimmickModels.h"
 #include "game/InitGimmickModel.h"
-#include "game/fn_8007D4F0.h"
+#include "game/InitGimmickModelNoDecal.h"
 
 /* Scale applied to every gimmick-model actor spawned by SpawnGimmickModels below. */
 
@@ -89,7 +89,7 @@ void InitGimmickModel(Actor *ctx, Actor *link, f32 c) {
  *
  * @note Match: 100% (fuzzy)
  */
-void fn_8007D4F0(Actor *ctx, f32 b) {
+void InitGimmickModelNoDecal(Actor *ctx, f32 b) {
     GimmickModelExtraData *extra;
 
     InitCtxSubtypeAndAllocExtraData(ctx, ACTOR_CODE_31);

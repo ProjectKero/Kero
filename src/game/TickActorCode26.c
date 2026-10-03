@@ -2,7 +2,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/TickActorCode26.h"
-#include "game/fn_800672D8.h"
+#include "game/TickActorCode26Charge.h"
 #include "game/Actor.h"
 #include "game/Scene.h"
 #include "game/GameState.h"
@@ -63,10 +63,10 @@ extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
  * `0x80000000`) is clear - forwards event 2 to the owner (same flags-bit
  * `0x100` gate) and clears the target's own low 2-bit sub-field, sets
  * `extra->0xc0` to `0x5`, and advances to state 3 (releases into
- * game/fn_800672D8.c's own launch logic on the next frame's state-3
+ * game/TickActorCode26Charge.c's own launch logic on the next frame's state-3
  * dispatch).
  *
- * State 3: tail-calls `fn_800672D8(a, self, extra)` (this file's own
+ * State 3: tail-calls `TickActorCode26Charge(a, self, extra)` (this file's own
  * sibling) directly, returning through its own real launch/cooldown
  * logic.
  *
@@ -183,7 +183,7 @@ void TickActorCode26(void *a, Actor *self) {
         break;
     }
     case 3:
-        fn_800672D8(a, self, extra);
+        TickActorCode26Charge(a, self, extra);
         break;
     case 4: {
         if (g_levelData->player == NULL) {
@@ -233,7 +233,7 @@ void TickActorCode26(void *a, Actor *self) {
  * @note Match: 81.45% (fuzzy)
  *
  * Only caller is this file's own `TickActorCode26`'s state-3 case (tail
- * call, `fn_800672D8(a, self, extra)`); `a`/`self` (the first 2 params)
+ * call, `TickActorCode26Charge(a, self, extra)`); `a`/`self` (the first 2 params)
  * are both genuinely dead here (never read - same class of gap as this
  * project's other documented dead-argument cases), only `extra` is
  * used. `target` is `extra->0x1c` (cached by state 0/2's own handlers).
@@ -268,7 +268,7 @@ void TickActorCode26(void *a, Actor *self) {
  * beyond the confirmed `Actor.extraData` field are unconfirmed - kept
  * as raw offsets, same bar as this file's own sibling `TickActorCode26`.
  */
-void fn_800672D8(void *a, Actor *self, void *extra) {
+void TickActorCode26Charge(void *a, Actor *self, void *extra) {
     u8 *rec = (u8 *) extra;
     Actor *target = *(Actor **) (rec + 0x1c);
     Actor *owner = *(Actor **) (rec + 0x50);

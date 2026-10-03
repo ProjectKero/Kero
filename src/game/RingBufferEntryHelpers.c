@@ -52,7 +52,7 @@ void StoreIndexedRingEntryAndField(s32 a, s32 b, f32 c, s32 d) {
     ((u8 *) (obj + 0x248))[b] = (u8) (d + 1);
 }
 
-#include "game/fn_80074188.h"
+#include "game/AppendSecondTimedPoint.h"
 
 /**
  * @note Address: 0x80074188
@@ -63,7 +63,7 @@ void StoreIndexedRingEntryAndField(s32 a, s32 b, f32 c, s32 d) {
  * `((T *) (sub + off))[index]`, which is what gives retail's add then
  * displacement store; `*(T *) (sub + index * size + off)` gives an indexed store.
  */
-void fn_80074188(s32 a, Vec *b, f32 c) {
+void AppendSecondTimedPoint(s32 a, Vec *b, f32 c) {
     u8 *sub = *(u8 **) ((u8 *) a + 0x74);
 
     ((Vec *) (sub + 0xC0))[sub[0x39]].x = b->x;
@@ -74,7 +74,7 @@ void fn_80074188(s32 a, Vec *b, f32 c) {
     sub[0x39] = sub[0x39] + 1;
 }
 
-#include "game/fn_800741E8.h"
+#include "game/AppendTimedPoint.h"
 
 /**
  * @note Address: 0x800741E8
@@ -85,7 +85,7 @@ void fn_80074188(s32 a, Vec *b, f32 c) {
  * `((T *) (sub + off))[index]`, which is what gives retail's add then
  * displacement store; `*(T *) (sub + index * size + off)` gives an indexed store.
  */
-void fn_800741E8(s32 a, Vec *b, f32 c) {
+void AppendTimedPoint(s32 a, Vec *b, f32 c) {
     u8 *sub = *(u8 **) ((u8 *) a + 0x74);
 
     ((Vec *) (sub + 0x48))[sub[0x38]].x = b->x;

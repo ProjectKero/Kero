@@ -37,8 +37,9 @@ def main():
         if r.returncode == 0:
             sys.exit('%s already used in src/include' % new)
     subprocess.run([sys.executable, 'tools/rename_symbols.py'] + ['%s=%s' % tuple(p) for p in pairs], check=True)
-    files = subprocess.run(['git', 'ls-files', 'src', 'include'], capture_output=True, text=True).stdout.split()
     for old, new in pairs:
+        # Re-list each time: an earlier pair may have moved a file.
+        files = subprocess.run(['git', 'ls-files', 'src', 'include'], capture_output=True, text=True).stdout.split()
         for d in ('game', 'game/sweep_data'):
             h_old, h_new = 'include/%s/%s.h' % (d, old), 'include/%s/%s.h' % (d, new)
             if not os.path.exists(h_old):

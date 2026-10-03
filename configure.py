@@ -692,7 +692,7 @@ config.libs = [
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
             Object(NonMatching, "game/ParticlePools.c"),
-            Object(Matching, "game/fn_8003E3D4.c"),
+            Object(Matching, "game/TouchActorCode0AChild.c"),
             Object(Matching, "game/DispatchActorHit.c"),
             Object(NonMatching, "game/GetItemPurchaseCount.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
             Object(Matching, "game/StreamBuffer.c"),
@@ -829,7 +829,7 @@ config.libs = [
             Object(Matching, "game/ResetConfigState.c"),
             Object(Matching, "game/ClearConfigStateHead.c"),
             Object(NonMatching, "game/TickActorCode26.c"),  # First-time decompile of a previously fully-unclaimed gap (size 0x5D4, 2 functions). fn_80066F40: per-frame state machine for the actor kind game/fn_80074248.c spawns; fn_800672D8: its state-3 launch/cooldown delegate. See file's own doc comments.
-            Object(Matching, "game/fn_80067514.c"),
+            Object(Matching, "game/AddActorCode26ComboTarget.c"),
             Object(Matching, "game/CompareAndTriggerHeight.c"),
             Object(NonMatching, "game/OrbitRing.c"),
             Object(NonMatching, "game/GlowRings.c"),

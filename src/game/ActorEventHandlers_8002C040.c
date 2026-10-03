@@ -125,7 +125,7 @@ typedef struct {
 #include "game/LookupAndStoreFieldPair.h"
 #include "game/SpawnGimmickModels.h"
 #include "game/InitGimmickModel.h"
-#include "game/fn_8007D4F0.h"
+#include "game/InitGimmickModelNoDecal.h"
 #include "game/WeightedRollTable.h"
 #include "game/fn_80083E58.h"
 #include "game/OpStartTurningActor.h"
@@ -164,7 +164,7 @@ typedef struct {
 #include "game/SetSharedFloatField0x4.h"
 #include "game/SetSharedFloatField0x8.h"
 #include "game/SetVec3State0xCC.h"
-#include "game/fn_800603FC.h"
+#include "game/TriggerGadgetEffect.h"
 #include "game/SetSubFieldsAndClampGap.h"
 #include "game/InitActorCode20.h"
 #include "game/AppendTimedEventLog3.h"
@@ -172,8 +172,8 @@ typedef struct {
 #include "game/AppendTimedEventLog1.h"
 #include "game/AppendTimedEventLog0.h"
 #include "game/AppendTimedEventLogEntry.h"
-#include "game/fn_80067514.h"
-#include "game/fn_800675CC.h"
+#include "game/AddActorCode26ComboTarget.h"
+#include "game/SpawnActorCode26.h"
 #include "game/OrbitRing.h"
 #include "game/AppendActorCode2ABox.h"
 #include "game/AppendSquaredValueToSecondList.h"
@@ -223,7 +223,7 @@ typedef struct {
 #include "game/ResetTimedEventPhaseLogs.h"
 #include "game/RenderSlotLink.h"
 #include "game/InitActorLink.h"
-#include "game/fn_8005B3BC.h"
+#include "game/InitActorCode1D.h"
 #include "game/OpForwardParams3_1.h"
 #include "game/OpInitActorLink.h"
 #include "game/OpEmpty471.h"
@@ -237,18 +237,18 @@ typedef struct {
 #include "game/SpawnLinkedChildActor.h"
 #include "game/SetSlotVec3Field.h"
 #include "game/AppendActorExtraDataFields.h"
-#include "game/fn_80049DC0.h"
-#include "game/fn_80049E48.h"
+#include "game/AppendActorCode0DSecondPathPoint.h"
+#include "game/AppendActorCode0DPathPoint.h"
 #include "game/InitActorCode0D.h"
 #include "game/InitAimCurve.h"
 #include "game/AppendMotionTrailActor.h"
-#include "game/fn_8004EA90.h"
+#include "game/InitActorCode11Config.h"
 #include "game/LinkActorPair.h"
 #include "game/SetActorField0x17AndExtraDataShortField0x56.h"
 #include "game/AppendS32RingBufferEntry.h"
 #include "game/StoreIndexedRingEntryAndField.h"
-#include "game/fn_80074188.h"
-#include "game/fn_800741E8.h"
+#include "game/AppendSecondTimedPoint.h"
+#include "game/AppendTimedPoint.h"
 #include "game/InitActorCode29.h"
 #include "game/AppendToFieldArray.h"
 #include "game/Atan2Poly.h"
@@ -1882,7 +1882,7 @@ void OpLookupAndStoreFieldPair(ActorEventRecord *dest, void *stackRaw) {
  * `dest` unused. Looks up g_actorTable[stack[-2]-1] (a 1-indexed
  * lookup table). If list[0] (not a negative ARG offset - a positive read at
  * the call's own base slot) equals 2, forwards the looked-up value to
- * fn_8007D4F0. Else if list[0] equals 3, looks up a second table entry at
+ * InitGimmickModelNoDecal. Else if list[0] equals 3, looks up a second table entry at
  * g_actorTable[stack[-3]-1] and forwards both values (second,
  * first) to InitGimmickModel. Either target not independently landed - signatures
  * are working guesses from this call site (the trailing float param on both
@@ -1902,7 +1902,7 @@ void OpForwardTableLookupByCode(ActorEventRecord *dest, void *stackRaw) {
     Actor *v1 = g_actorTable[idx1 - 1];
 
     if (stack[0] == 2) {
-        fn_8007D4F0(v1, dead);
+        InitGimmickModelNoDecal(v1, dead);
     } else if (stack[0] == 3) {
         Actor *v2 = g_actorTable[stack[-3] - 1];
 
@@ -2520,7 +2520,7 @@ void OpForwardSetExtraDataFlagBits0x1F(ActorEventRecord *owner, void *stack) {
  */
 void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    fn_80067514(stack[-2], stack[-1]);
+    AddActorCode26ComboTarget(stack[-2], stack[-1]);
 }
 
 /**
@@ -2528,13 +2528,13 @@ void OpForwardTwoValues18(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Forwards g_actorTable[stack[-1]-1] to fn_800675CC, storing its return
+ * Forwards g_actorTable[stack[-1]-1] to SpawnActorCode26, storing its return
  * into record->result.
  */
 void OpForwardOneLookupWithResult1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    record->result = (s32) fn_800675CC(g_actorTable[argStack[-1] - 1]);
+    record->result = (s32) SpawnActorCode26(g_actorTable[argStack[-1] - 1]);
 }
 
 /**
@@ -2621,10 +2621,10 @@ void OpSetGadgetPointTier(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * `owner` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to fn_800603FC.
+ * forwards `stack`'s own field -4 to TriggerGadgetEffect.
  */
 void OpForwardIntEvent4(ActorEventRecord *owner, void *stack) {
-    fn_800603FC(((Actor **) stack)[-1]);
+    TriggerGadgetEffect(((Actor **) stack)[-1]);
 }
 
 /**
@@ -2961,14 +2961,14 @@ void OpResetTimedEventPhaseLogs(ActorEventRecord *record, void *stack) {
  * @note Size: 0x28
  * @note Match: 100% (fuzzy)
  *
- * Forwards stack[-2] and stack[-1]-as-float to fn_8005B3BC. No result
+ * Forwards stack[-2] and stack[-1]-as-float to InitActorCode1D. No result
  * stored. Reached only through g_actorEventOpcodeTable, entry 245 (no
  * direct `bl` callers found anywhere else in the project).
  */
 void OpForwardIntFloatPair1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8005B3BC(argStack[-2], *(f32 *) &argStack[-1]);
+    InitActorCode1D(argStack[-2], *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3207,7 +3207,7 @@ void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, voi
  * @note Match: 100.00% (fuzzy)
  *
  * Forwards g_actorTable[stack[-N]-1] for N=7,6,4,3,2 plus stack[-5] and
- * stack[-1] (both reinterpreted as floats) to fn_8004EA90. No result
+ * stack[-1] (both reinterpreted as floats) to InitActorCode11Config. No result
  * stored.
  *
  * NOT byte-matched (4 words): retail interleaves the stack[-5] float
@@ -3226,7 +3226,7 @@ void OpSetActorField0x17AndExtraDataShortField0x56(ActorEventRecord *record, voi
 void OpForwardFiveLookupsTwoFloats1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
 
-    fn_8004EA90(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
+    InitActorCode11Config(g_actorTable[argStack[-7] - 1], g_actorTable[argStack[-6] - 1], *(f32 *) &argStack[-5],
                 g_actorTable[argStack[-4] - 1], g_actorTable[argStack[-3] - 1], g_actorTable[argStack[-2] - 1],
                 *(f32 *) &argStack[-1]);
 }
@@ -3360,7 +3360,7 @@ void OpStoreIndexedRingEntryAndField(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Forwards stack[-5], a Vec3 built from stack[-4..-2], and stack[-1] as a
- * float to fn_80074188. No result stored.
+ * float to AppendSecondTimedPoint. No result stored.
  */
 void OpForwardIntVec3Float1(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3371,7 +3371,7 @@ void OpForwardIntVec3Float1(ActorEventRecord *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    fn_80074188(a, &v, *(f32 *) &argStack[-1]);
+    AppendSecondTimedPoint(a, &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3380,7 +3380,7 @@ void OpForwardIntVec3Float1(ActorEventRecord *record, void *stack) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to game/ActorEventHandlerCluster_8002E934.c, forwarding to
- * fn_800741E8 instead.
+ * AppendTimedPoint instead.
  */
 void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3391,7 +3391,7 @@ void OpForwardIntVec3Float2(ActorEventRecord *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    fn_800741E8(a, &v, *(f32 *) &argStack[-1]);
+    AppendTimedPoint(a, &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3452,7 +3452,7 @@ void OpSetAndAppendActorExtraDataByte0x25And0x28(ActorEventRecord *dest, void *s
  * @note Match: 100% (fuzzy)
  *
  * Same shape as game/ActorEventHandlerCluster_8002E934.c (stack[-5], Vec3 from stack[-4..-2],
- * stack[-1] as float), forwarding to fn_80049DC0 instead.
+ * stack[-1] as float), forwarding to AppendActorCode0DSecondPathPoint instead.
  */
 void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3462,7 +3462,7 @@ void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    fn_80049DC0(argStack[-5], &v, *(f32 *) &argStack[-1]);
+    AppendActorCode0DSecondPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**
@@ -3470,7 +3470,7 @@ void OpForwardIntVec3Float3(ActorEventRecord *record, void *stack) {
  * @note Size: 0x48
  * @note Match: 100% (fuzzy)
  *
- * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to fn_80049E48 instead.
+ * Same shape as game/ActorEventHandlerCluster_8002E934.c, forwarding to AppendActorCode0DPathPoint instead.
  */
 void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
     s32 *argStack = (s32 *) stack;
@@ -3480,7 +3480,7 @@ void OpForwardIntVec3Float4(ActorEventRecord *record, void *stack) {
     v.y = *(f32 *) &argStack[-3];
     v.z = *(f32 *) &argStack[-2];
 
-    fn_80049E48(argStack[-5], &v, *(f32 *) &argStack[-1]);
+    AppendActorCode0DPathPoint(argStack[-5], &v, *(f32 *) &argStack[-1]);
 }
 
 /**

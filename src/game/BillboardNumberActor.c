@@ -34,7 +34,7 @@
 #include "game/DrawBillboardNode.h"
 #include "game/TransformPoint.h"
 #include "game/ClassifyAabbCorners.h"
-#include "game/fn_80062300.h"
+#include "game/ApplySharedTexMtxTexGen.h"
 
 
 #include "game/HitComboTarget.h"
@@ -674,7 +674,7 @@ void DrawBillboardNode(SceneView *view, Actor *node, ShapeTable *table) {
  * nearby: a real, still-unclaimed function (HitComboTarget, size 0x110)
  * occupies the gap between them.
  */
-BOOL fn_80062300(Actor *node, void *item) {
+BOOL ApplySharedTexMtxTexGen(Actor *node, void *item) {
     SetChannelMtx(6, lbl_80263D50);
 
     g_renderState.unk6EB |= 1;
@@ -706,7 +706,7 @@ BOOL fn_80062300(Actor *node, void *item) {
  * position (via PlaySfxAtPositionB), marks the substruct's own +0x1E
  * byte as 1, and resets its own +0x2C float to 0. Was previously
  * unclaimed, address-contiguous right after this file's own
- * fn_80062300; no real caller found via static analysis. Real
+ * ApplySharedTexMtxTexGen; no real caller found via static analysis. Real
  * struct/field names past the confirmed Actor/Scene fields
  * unconfirmed - kept as raw offsets.
  */
@@ -928,7 +928,7 @@ void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
  * for codes 0x1F and 0x42: a random phase (0 to 70 in tens) at +0x1C, the
  * node's position at +0x20 and scale at +0x30 to remember, +0x1E cleared;
  * then gives the node draw kind 9, flags 0x10200020 and the callback
- * fn_80062300.
+ * ApplySharedTexMtxTexGen.
  */
 void InitActorExtraDataForCode1F(Actor *node) {
     u8 *extra = (u8 *) node->extraData;
@@ -939,5 +939,5 @@ void InitActorExtraDataForCode1F(Actor *node) {
     extra[0x1E] = 0;
     node->drawKind = 9;
     node->flags |= 0x10200020;
-    ((Actor *) node)->callback = fn_80062300;
+    ((Actor *) node)->callback = ApplySharedTexMtxTexGen;
 }

@@ -2,7 +2,7 @@
 #include "game/RenderSlotExtraData.h"
 #include "game/MotionSweep.h"
 #include "game/ActorCode.h"
-#include "game/fn_8004EA90.h"
+#include "game/InitActorCode11Config.h"
 #include "game/Actor.h"
 #include "game/ActorCode11ExtraData.h"
 #include "game/FireActorMovementEvent.h"
@@ -60,24 +60,24 @@
  * @note Size: 0x58
  * @note Match: 100.00% (fuzzy)
  *
- * Initializes lbl_80263AF0: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
+ * Initializes g_actorCode11Config: unk00[0..2] = pi/2, then 1.2/1.0/0.2/1.5 in
  * unk00[3]/unk10/unk14/unk18, the five actor handles, and `f`/`g` as
  * scale/unk30. Called by OpForwardFiveLookupsTwoFloats1 with five
  * g_actorTable entries.
  */
-void fn_8004EA90(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
-    lbl_80263AF0.unk00[3] = 1.2f;
-    lbl_80263AF0.unk10 = 1.0f;
-    lbl_80263AF0.unk14 = 0.2f;
-    lbl_80263AF0.unk18 = 1.5f;
-    lbl_80263AF0.unk00[2] = lbl_80263AF0.unk00[1] = lbl_80263AF0.unk00[0] = 1.5707964f;
-    lbl_80263AF0.actors[0] = a;
-    lbl_80263AF0.actors[1] = b;
-    lbl_80263AF0.actors[2] = c;
-    lbl_80263AF0.actors[3] = d;
-    lbl_80263AF0.actors[4] = e;
-    lbl_80263AF0.scale = f;
-    lbl_80263AF0.unk30 = g;
+void InitActorCode11Config(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g) {
+    g_actorCode11Config.unk00[3] = 1.2f;
+    g_actorCode11Config.unk10 = 1.0f;
+    g_actorCode11Config.unk14 = 0.2f;
+    g_actorCode11Config.unk18 = 1.5f;
+    g_actorCode11Config.unk00[2] = g_actorCode11Config.unk00[1] = g_actorCode11Config.unk00[0] = 1.5707964f;
+    g_actorCode11Config.actors[0] = a;
+    g_actorCode11Config.actors[1] = b;
+    g_actorCode11Config.actors[2] = c;
+    g_actorCode11Config.actors[3] = d;
+    g_actorCode11Config.actors[4] = e;
+    g_actorCode11Config.scale = f;
+    g_actorCode11Config.unk30 = g;
 }
 
 /**
@@ -90,7 +90,7 @@ void fn_8004EA90(Actor *a, Actor *b, f32 f, Actor *c, Actor *d, Actor *e, f32 g)
  * level's player and the mover's position and basis, notes on which side
  * (flag 1 or 2, by the sign of the mover's offset along the pair's own
  * first basis row) it was hit, picks a random swing size from
- * lbl_80263AF0.unk00 (negated for the second side), starts the pair's event
+ * g_actorCode11Config.unk00 (negated for the second side), starts the pair's event
  * and switches the two markers' flag 1 off. Returns 1 when it triggered.
  */
 s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
@@ -120,10 +120,10 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
                 heading.z = owner->rot[0].z;
                 if (-DotVec(&heading, &owner->pos) + DotVec(&heading, &extra->hitter->pos) < 0.0f) {
                     extra->flags |= 1;
-                    extra->unk28 = lbl_80263AF0.unk00[MTRandomSmall() & 3];
+                    extra->unk28 = g_actorCode11Config.unk00[MTRandomSmall() & 3];
                 } else {
                     extra->flags |= 2;
-                    extra->unk28 = -lbl_80263AF0.unk00[MTRandomSmall() & 3];
+                    extra->unk28 = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
                 }
                 if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, owner->eventIndex, owner, 1);
@@ -158,7 +158,7 @@ s32 HitActorCode16(Actor *target, Actor *mover, Vec *moverPos) {
  * carriable within range on the ground plane, level flags 0x820 clear):
  * puts it in animation 8, makes the level's player its rider, notes which
  * side of the target's first basis row the player stands on (flag 1 or 2
- * and a random swing amount from lbl_80263AF0, negated for the second side),
+ * and a random swing amount from g_actorCode11Config, negated for the second side),
  * runs the target's trigger event, marks it taken (state 1), enables both
  * parts, remembers where the mover was and its basis, and plays a sound.
  * Returns whether it took the mover. `moverPos` is dead.
@@ -189,10 +189,10 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
             side = -DotVec(&axis, &target->pos) + DotVec(&axis, &extra->rider->pos);
             if (side < 0.0f) {
                 extra->sideFlags |= 1;
-                extra->swing = lbl_80263AF0.unk00[MTRandomSmall() & 3];
+                extra->swing = g_actorCode11Config.unk00[MTRandomSmall() & 3];
             } else {
                 extra->sideFlags |= 2;
-                extra->swing = -lbl_80263AF0.unk00[MTRandomSmall() & 3];
+                extra->swing = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
             }
             if (target->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
@@ -272,7 +272,7 @@ BOOL BindTextureFromNestedActorExtraDataField0x32_2(Actor *actor, void *item) {
  * carries the player that hit it round with it, 2 a short pause, 3 it rises
  * back while the player is launched along its own facing (a walker launch)
  * and 4 it turns back to its starting basis. The durations come from
- * lbl_80263AF0 and the actor's event is started at the end of each phase.
+ * g_actorCode11Config and the actor's event is started at the end of each phase.
  */
 void TickActorCode11(Scene *scene, Actor *actor) {
     Mtx44 turnOut;
@@ -291,7 +291,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         f32 ease;
 
         extra->timer = extra->timer + scene->frameDt;
-        t = extra->timer / lbl_80263AF0.unk10;
+        t = extra->timer / g_actorCode11Config.unk10;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
@@ -300,18 +300,18 @@ void TickActorCode11(Scene *scene, Actor *actor) {
             extra->state = 2;
             return;
         }
-        ease = EvaluateEasingCurve(3, extra->timer, lbl_80263AF0.unk10);
-        actor->pos.y = -(lbl_80263AF0.unk00[3] * ease - extra->unk2C);
-        hitter->pos.y = -(lbl_80263AF0.unk00[3] * ease - extra->unk2C);
+        ease = EvaluateEasingCurve(3, extra->timer, g_actorCode11Config.unk10);
+        actor->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
+        hitter->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
         RotYToMtx44(turnOut, extra->unk28 * ease);
         RotateVectors(turnOut, actor->rot, extra->basis, 3);
-        actor->pos.y = -(lbl_80263AF0.unk00[3] * ease - extra->unk2C);
+        actor->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
         SubVec(&point, &extra->hitPos, &actor->pos);
         RotatePoint(&point, &point, turnOut);
         AddVec(&point, &point, &actor->pos);
         hitter->pos = point;
         RotateVectors(turnOut, hitter->rot, extra->hitBasis, 3);
-        hitter->pos.y = -(lbl_80263AF0.unk00[3] * ease - extra->unk2C);
+        hitter->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
         return;
     }
     case 2:
@@ -329,7 +329,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
         f32 ease;
 
         extra->timer = extra->timer + scene->frameDt;
-        t = extra->timer / lbl_80263AF0.unk14;
+        t = extra->timer / g_actorCode11Config.unk14;
         hitter = g_levelData->player;
         if (t > 0.6 && hitter != NULL) {
             MotionSweep *sweep = ((RenderSlotExtraData *) hitter->extraData)->sweep;
@@ -349,16 +349,16 @@ void TickActorCode11(Scene *scene, Actor *actor) {
             extra->state = 4;
             return;
         }
-        ease = 1.0f - EvaluateEasingCurve(2, extra->timer, lbl_80263AF0.unk14);
-        actor->pos.y = -(lbl_80263AF0.unk00[3] * ease - extra->unk2C);
-        hitter->pos.y = -(lbl_80263AF0.unk00[3] * ease - extra->unk2C);
+        ease = 1.0f - EvaluateEasingCurve(2, extra->timer, g_actorCode11Config.unk14);
+        actor->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
+        hitter->pos.y = -(g_actorCode11Config.unk00[3] * ease - extra->unk2C);
         return;
     }
     case 4: {
         f32 t;
 
         extra->timer = extra->timer + scene->frameDt;
-        t = extra->timer / lbl_80263AF0.unk18;
+        t = extra->timer / g_actorCode11Config.unk18;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
@@ -372,7 +372,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
             extra->state = 0;
             return;
         }
-        t = EvaluateEasingCurve(1, extra->timer, lbl_80263AF0.unk18);
+        t = EvaluateEasingCurve(1, extra->timer, g_actorCode11Config.unk18);
         RotYToMtx44(turnHome, extra->unk28 * (1.0f - t));
         RotateVectors(turnHome, actor->rot, extra->basis, 3);
         break;
@@ -405,7 +405,7 @@ void TickActorCode11(Scene *scene, Actor *actor) {
  *    to `b`, one to `c`), runs each through AddTextureKeyframe, and configures
  *    each via 2 (for the `b`-child) or 3 (for the `c`-child)
  *    AppendTextureKeyframe(actor, kind, scale, 0) calls whose `kind`/`scale` args
- *    come from lbl_80263AF0 (each actor's param2, with the shared
+ *    come from g_actorCode11Config (each actor's param2, with the shared
  *    scale - unscaled for the first of each pair, times 2.0/3.0 for
  *    the rest). The 2 new actor
  *    pointers are stored into `extraData`+0x90/+0x94, then each is
@@ -448,18 +448,18 @@ Actor *LinkActorPair(Actor *a, Actor *b, Actor *c, f32 d) {
 
     newActor1 = AllocActorWithBytes(b, 0x11, 0);
     AddTextureKeyframe(newActor1);
-    AppendTextureKeyframe(newActor1, lbl_80263AF0.actors[0]->param2, lbl_80263AF0.scale, 0);
-    AppendTextureKeyframe(newActor1, lbl_80263AF0.actors[1]->param2,
-                2.0f * lbl_80263AF0.scale, 0);
+    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[0]->param2, g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(newActor1, g_actorCode11Config.actors[1]->param2,
+                2.0f * g_actorCode11Config.scale, 0);
     *(Actor **) (extraData + 0x90) = newActor1;
 
     c = AllocActorWithBytes(c, 0x11, 0);
     AddTextureKeyframe(c);
-    AppendTextureKeyframe(c, lbl_80263AF0.actors[2]->param2, lbl_80263AF0.scale, 0);
-    AppendTextureKeyframe(c, lbl_80263AF0.actors[3]->param2,
-                2.0f * lbl_80263AF0.scale, 0);
-    AppendTextureKeyframe(c, lbl_80263AF0.actors[4]->param2,
-                3.0f * lbl_80263AF0.scale, 0);
+    AppendTextureKeyframe(c, g_actorCode11Config.actors[2]->param2, g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(c, g_actorCode11Config.actors[3]->param2,
+                2.0f * g_actorCode11Config.scale, 0);
+    AppendTextureKeyframe(c, g_actorCode11Config.actors[4]->param2,
+                3.0f * g_actorCode11Config.scale, 0);
     *(Actor **) (extraData + 0x94) = c;
 
     SetTextureKeyframeFlags(*(Actor **) (extraData + 0x90), 1);

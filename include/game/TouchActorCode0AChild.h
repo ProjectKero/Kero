@@ -3,6 +3,6 @@
 
 #include <dolphin/types.h>
 
-s32 fn_8003E3D4(void *target, void *mover, void *moverPos);
+s32 TouchActorCode0AChild(void *target, void *mover, void *moverPos);
 
 #endif

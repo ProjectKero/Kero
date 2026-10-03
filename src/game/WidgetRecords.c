@@ -331,7 +331,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  * size = +0x10 * +0x11 * 4 - i.e. "cell width" * "cell height" * 4
  * bytes/pixel, the same +0x10/+0x11 fields DrawableQuadSetters.c's own
  * SetWidgetRecordCellSize uses to compute an aligned row stride) and touches the
- * SAME +0x20 flags halfword that cluster's fn_8006F690 caller also sets
+ * SAME +0x20 flags halfword that cluster's CreateResultsWidget caller also sets
  * a bit in (clears bit 0x200 here vs sets bit 0x400 there - different
  * bits, same field, consistent with 2 different init/reset paths for the
  * same struct type rather than 2 different structs). +0x24 is confirmed
@@ -348,7 +348,7 @@ void DrawWidgetBoxMesh(WidgetRecord *record) {
  * "drawable tile" struct that happens to serve a similar purpose.
  * Not confirmed as literally the same struct/caller chain as
  * DrawableQuadSetters.c's cluster though - fn_800BA768's own 11 callers
- * are a disjoint set from fn_8006F690, and none are decompiled yet. */
+ * are a disjoint set from CreateResultsWidget, and none are decompiled yet. */
 void fn_800BA768(void *arg0) {
     memset((void *) M2C_FIELD(arg0, s32 *, 0x24), 0, M2C_FIELD(arg0, u8 *, 0x10) * M2C_FIELD(arg0, u8 *, 0x11) * 4);
 
@@ -654,9 +654,9 @@ void NewWidgetTextLine(WidgetRecord *record) {
  * sweep_800BAF78.c: these 4 setters build up a small callback-driven
  * drawable object ("newObj" below - real struct/type name unconfirmed).
  * Confirmed via full disasm of this cluster's sole traced caller,
- * still-undecompiled fn_8006F690 (0x8006F690, size 0xDC):
+ * still-undecompiled CreateResultsWidget (0x8006F690, size 0xDC):
  *
- *   fn_8006F690(a,b,c,d):
+ *   CreateResultsWidget(a,b,c,d):
  *     conditionally releases (fn_800bb074), then always reallocates
  *     (fn_800bb0f4(a,b,c,d)) a "newObj" pointer cached at a persistent
  *     manager singleton's own +0xC field (the manager itself lives at
@@ -702,7 +702,7 @@ void NewWidgetTextLine(WidgetRecord *record) {
  * and the aligned stride it computes into +4/+6 are shared with game/
  * sweep/sweep_800BA768.c's fn_800BA768 (same 2 offsets, same roles) -
  * see that file's own comment; fn_800BA768's callers are a disjoint set
- * from fn_8006F690's, so it's not confirmed to be literally the same
+ * from CreateResultsWidget's, so it's not confirmed to be literally the same
  * struct, just very likely a sibling/cousin type using the same layout
  * convention.
  */
@@ -793,7 +793,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * "AllocWidgetRecord-allocated UI widget" reference already documented
  * project-wide (game/CharacterSelectState.c, game/SaveSlotSelectState.c,
  * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
- * game/UpdateAttractModeDialogPhase.c, game/fn_8006F690.c, and the 2
+ * game/UpdateAttractModeDialogPhase.c, game/CreateResultsWidget.c, and the 2
  * table-driven actor-event callers in game/ActorEventVM.c).
  *
  * Claims the first free record in the manager (NULL if all `count` are

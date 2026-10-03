@@ -6,7 +6,7 @@
 #include "game/RenderSlotPose.h"
 #include "game/Scene.h"
 #include "game/UpdateFollowerActor.h"
-#include "game/fn_80010690.h"
+#include "game/UpdateWalkerPose.h"
 #include "game/UpdateActorWalker.h"
 #include "game/UpdateModelActor.h"
 
@@ -65,7 +65,7 @@ void UpdateModelActor(Scene *scene, Actor *actor) {
         UpdateIdleModelActor(actor, extra, scene->frameDt);
         break;
     case 12:
-        fn_80010690(actor, extra, scene->frameDt);
+        UpdateWalkerPose(actor, extra, scene->frameDt);
         break;
     }
     if (advanceTimer) {

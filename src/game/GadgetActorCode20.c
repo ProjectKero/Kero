@@ -30,7 +30,7 @@
 #include "game/GadgetEventLogReplay.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/PsVec.h"
-#include "game/fn_800603A8.h"
+#include "game/OnGadgetPartnerEffectFaded.h"
 #include "game/sweep_80060BAC.h"
 /* Auto-integrated by tools/m2c_sweep.py: every function below is a
  * byte-exact match confirmed by objdiff against the retail DOL. Names,
@@ -47,8 +47,8 @@
  * the 4 sites) - i.e. `StartFadeMotion(obj, eventOrSlotId, callback)`, a
  * generic event-handler/callback REGISTRATION function (structurally
  * consistent with this project's other ActorEventRecord-style dispatch
- * tables - see kero_actor_event_record_retrofit memory). fn_800603A8
- * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. fn_800603DC
+ * tables - see kero_actor_event_record_retrofit memory). OnGadgetPartnerEffectFaded
+ * sites: 0x800609CC/0x800609D0 and 0x80060B18/0x80060B20. OnGadgetOwnEffectFaded
  * sites: 0x8005FF78/0x8005FF88 and 0x80060324/0x8006032C. Both
  * callbacks clear/set flag bits on a shared nested struct chain
  * (arg0+0x10, then +0x74, then +0x40) - consistent with a matched
@@ -58,7 +58,7 @@
  * likely settle the exact registration convention (and the `r4`
  * 1-vs-2 meaning) for this whole cluster. */
 #include <dolphin/types.h>
-#include "game/fn_800603FC.h"
+#include "game/TriggerGadgetEffect.h"
 #include <dolphin/mtx.h>
 #include "game/ActorStateContext.h"
 #include "game/AlignedMtx44.h"
@@ -150,7 +150,7 @@ void TickActorCode20(Scene *scene, Actor *actor) {
             extra->timer = 0.0f;
             extra->state = 2;
             extra->partner->flags |= 4;
-            StartFadeMotion((Actor *) extra->effectA, 2, fn_800603DC);
+            StartFadeMotion((Actor *) extra->effectA, 2, OnGadgetOwnEffectFaded);
             StartFadeMotion((Actor *) extra->effectB, 1, NULL);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
@@ -236,7 +236,7 @@ void TickActorCode20(Scene *scene, Actor *actor) {
         if ((extra->flags & 8) && (MTRandomSmall() & 2)) {
             extra->state = 2;
             extra->partner->flags |= 4;
-            StartFadeMotion((Actor *) extra->effectA, 2, fn_800603DC);
+            StartFadeMotion((Actor *) extra->effectA, 2, OnGadgetOwnEffectFaded);
             StartFadeMotion((Actor *) extra->effectB, 1, NULL);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
@@ -246,7 +246,7 @@ void TickActorCode20(Scene *scene, Actor *actor) {
     }
 }
 
-s32 fn_800603A8(MotionFade *fade) {
+s32 OnGadgetPartnerEffectFaded(MotionFade *fade) {
     Actor *other;
 
     fade->target->flags &= ~4;
@@ -255,7 +255,7 @@ s32 fn_800603A8(MotionFade *fade) {
     return 0;
 }
 
-s32 fn_800603DC(MotionFade *fade) {
+s32 OnGadgetOwnEffectFaded(MotionFade *fade) {
     Actor *other = *(Actor **) ((u8 *) fade->target->extraData + 0x40);
 
     other->flags &= ~0x40;
@@ -277,7 +277,7 @@ s32 fn_800603DC(MotionFade *fade) {
  * `tr`'s own +0x26 byte to 8 if the counter is still < 4, else 9. Real
  * caller confirmed (game/ActorEventHandlerCluster_8002DC24.c).
  */
-void fn_800603FC(Actor *a) {
+void TriggerGadgetEffect(Actor *a) {
     u8 *tr = a->extraData;
 
     ConfigureActorSubStateEffect(*(void **) (tr + 0x44), a, 2, 1.0f);
@@ -418,7 +418,7 @@ s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extr
  * (extra data +0x20) counts up, and by its state byte (+0x26) it moves on
  * when the timer reaches the timed log's vec.z (states 2 and 3) or vec.x
  * (state 1): 2 goes to 1; 1 fades the first effect out, hides the actor,
- * starts the second effect fading in with fn_800603A8 as its callback,
+ * starts the second effect fading in with OnGadgetPartnerEffectFaded as its callback,
  * shows the partner and plays a sound, going to 3; 3 goes to 0 and returns
  * 1. Otherwise, when the level's player is close on the ground plane (and
  * the level allows it, flags 0x820 clear, with a kind-6 carriable), both
@@ -446,7 +446,7 @@ s32 TickGadgetPairState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra)
             extra->state = 3;
             StartFadeMotion((Actor *) extra->effectA, 1, NULL);
             actor->flags &= ~0x40;
-            StartFadeMotion((Actor *) extra->effectB, 2, fn_800603A8);
+            StartFadeMotion((Actor *) extra->effectB, 2, OnGadgetPartnerEffectFaded);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
             extra->state = 3;
@@ -467,7 +467,7 @@ s32 TickGadgetPairState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra)
         ConfigureActorSubStateEffect(extra->effectA, actor, 2, 0.5f);
         StartFadeMotion((Actor *) extra->effectA, 2, NULL);
         ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, 0.5f);
-        StartFadeMotion((Actor *) extra->effectB, 2, fn_800603A8);
+        StartFadeMotion((Actor *) extra->effectB, 2, OnGadgetPartnerEffectFaded);
         extra->flags &= ~4;
         extra->state = 8;
         return 1;

@@ -23,7 +23,7 @@
 #include "game/RestoreActorScaleAndFlags.h"
 #include "game/ActorCode.h"
 #include "game/RenderSlotFlags.h"
-#include "game/fn_8005B3BC.h"
+#include "game/InitActorCode1D.h"
 
 
 
@@ -126,7 +126,7 @@ static inline BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1
  * @note Size: 0x458
  * @note Match: 99.84% (fuzzy)
  *
- * Tick of a code 0x1D actor (fn_8005B3BC): it takes hold of the level's player
+ * Tick of a code 0x1D actor (InitActorCode1D): it takes hold of the level's player
  * when the player gets close (state 0: runs event 1, shows its linked actor,
  * state 1), waits for that event (1) and runs event 2 (2), swells and flashes
  * for 3.0f seconds, easing from its rest scale (running events 3, 4
@@ -310,7 +310,7 @@ void RestoreActorScaleAndFlags(Actor *actor) {
  * Only confirmed caller: game/ActorEventHandlers_8002C040.c (forwards
  * an actor-event's stack[-2]/stack[-1]-as-float pair).
  */
-void fn_8005B3BC(s32 a, f32 b) {
+void InitActorCode1D(s32 a, f32 b) {
     Actor *ctx = (Actor *) a;
     ActorCode1DExtraData *extra;
 

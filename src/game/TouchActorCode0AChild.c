@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/fn_8003E3D4.h"
+#include "game/TouchActorCode0AChild.h"
 #include "game/ResetLevelExitGlobalsGroupB.h"
 
 /**
@@ -24,7 +24,7 @@
  * `subtype` (+0x17) is `0xA` (10), otherwise returns 0 without calling
  * it.
  */
-s32 fn_8003E3D4(void *target, void *mover, void *moverPos) {
+s32 TouchActorCode0AChild(void *target, void *mover, void *moverPos) {
     u8 *node = *(u8 **) ((u8 *) target + 8);
 
     while (node != NULL) {

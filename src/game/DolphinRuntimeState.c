@@ -27,7 +27,7 @@
 #include "game/TimedEventLogSet.h"
 #include "game/TimedEventPhaseLogs.h"
 #include "game/PairedTimedEventLogs.h"
-#include "game/fn_8004EA90.h"
+#include "game/InitActorCode11Config.h"
 #include "game/PlaneOutcode.h"
 #include "game/WeightedRollTable.h"
 
@@ -90,7 +90,7 @@ TimedEventLogSet g_timedEventLogSet;
 TimedEventLog3C g_timedEventLog; /* was u8 g_timedEventLog[0x3C] - see include/game/TimedEventLog3C.h */
 TimedEventPhaseLogs g_timedEventPhaseLogs;
 TimedEventLog3C g_timedEventPhaseLog; /* was u8 g_timedEventPhaseLog[0x3C] - see include/game/TimedEventLog3C.h. Real name/purpose unconfirmed; reset via game/ResetTimedEventPhaseLogs.c, appended to via game/AppendTimedEventPhaseLogEntry.c (the mirror of g_timedEventLog's own game/AppendTimedEventLogEntry.c forwarder). */
-fn_8004EA90_Params lbl_80263AF0;
+ActorCode11Config g_actorCode11Config;
 MotionTrailBuffer g_motionTrailBuffer; /* was u8 lbl_802639C0[0x130] - see include/game/MotionTrailBuffer.h */
 SweepQuery g_sweepQuery;
 Vec g_polygonScratch[64];

@@ -38,10 +38,10 @@
 #include "game/AppendActorExtraDataFields.h"
 
 
-#include "game/fn_80049DC0.h"
+#include "game/AppendActorCode0DSecondPathPoint.h"
 
 
-#include "game/fn_80049E48.h"
+#include "game/AppendActorCode0DPathPoint.h"
 #include "game/ActorCode.h"
 #include "game/ActorCode13ExtraData.h"
 #include "game/AllocActor.h"
@@ -741,7 +741,7 @@ void SetAndAppendActorExtraDataByte0x25And0x28(Actor *actor, s32 value) {
  * from bases with their offsets added, `((f32 *) (extraData + 0x17C))[idx]`,
  * as retail's add then displacement accesses need.
  */
-void fn_80049DC0(s32 a, Vec *b, f32 c) {
+void AppendActorCode0DSecondPathPoint(s32 a, Vec *b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
     u8 idx;
 
@@ -764,9 +764,9 @@ void fn_80049DC0(s32 a, Vec *b, f32 c) {
  * @note Size: 0x88
  * @note Match: 100% (fuzzy)
  *
- * Tables are indexed from bases with their offsets added, as in fn_80049DC0.
+ * Tables are indexed from bases with their offsets added, as in AppendActorCode0DSecondPathPoint.
  *
- * Byte-shape-related twin of this file's own fn_80049DC0, but uses a
+ * Byte-shape-related twin of this file's own AppendActorCode0DSecondPathPoint, but uses a
  * single shared counter at +0x22 for both arrays: appends `b` (a Vec3)
  * into a 0xc-byte-stride array at `a`'s own extra-data buffer +0x2C,
  * indexed by that counter. Then, into a 4-byte-stride array at +0xB4
@@ -777,7 +777,7 @@ void fn_80049DC0(s32 a, Vec *b, f32 c) {
  * unclaimed; sole real caller (game/ActorEventHandlerCluster_8002E934.c)
  * already used the pre-existing header's real signature.
  */
-void fn_80049E48(s32 a, Vec *b, f32 c) {
+void AppendActorCode0DPathPoint(s32 a, Vec *b, f32 c) {
     u8 *extraData = *(void **) ((u8 *) a + 0x74);
     u8 idx;
 

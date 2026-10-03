@@ -7,7 +7,7 @@
 
 struct Actor;
 
-/* Actor.extraData of a code 0x1D actor (fn_8005B3BC): it takes hold of the
+/* Actor.extraData of a code 0x1D actor (InitActorCode1D): it takes hold of the
  * level's player when the player is close, swells and flashes, then lets it
  * go launched. */
 typedef struct ActorCode1DExtraData {

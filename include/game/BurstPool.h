@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-/* One particle of a BurstPool (0x70 bytes). Only what fn_80055B60 fills in
+/* One particle of a BurstPool (0x70 bytes). Only what FillBurstPoolFromShape fills in
  * is named; real names are unconfirmed. */
 typedef struct BurstParticle {
     f32 age;         /* 0x00 */
@@ -21,7 +21,7 @@ typedef struct BurstParticle {
 } BurstParticle;
 
 /* A particle pool an actor's shape can fill with one particle per point
- * (see fn_80055B60). Only the fields that function touches are named. */
+ * (see FillBurstPoolFromShape). Only the fields that function touches are named. */
 typedef struct BurstPool {
     struct Actor *owner; /* 0x00 */
     u8 pad04[8];
