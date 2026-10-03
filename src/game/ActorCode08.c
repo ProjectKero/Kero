@@ -1,6 +1,14 @@
 #include <dolphin/types.h>
-#include <dolphin/mtx.h>
 #include "game/Actor.h"
+#include "game/SharedConstants.h"
+#include "game/AllocActor.h"
+#include "game/InitActorSubStateType3.h"
+#include "game/fn_80041B44.h"
+#include "game/fn_80041C40.h"
+#include "game/SpawnPositionedEmitter.h"
+#include "game/AllocParticleTask.h"
+#include "m2c_macros.h"
+#include <dolphin/mtx.h>
 #include "game/ActorCode08ExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"
@@ -17,12 +25,182 @@
 #include "game/Scene.h"
 #include "game/SetActorExtraDataShortField0x28.h"
 #include "game/SetCurrentSlotFlag0x92.h"
-#include "game/SharedConstants.h"
 #include "game/SinCosPoly.h"
 #include "game/TickActorCode08.h"
 #include "game/BindActorEventRecord.h"
+#include "game/ActorCode.h"
+#include "game/ActorType8SequenceExtraData.h"
+#include "game/AllocChildActorWithShapeRecordBuffer.h"
+#include "game/DolphinRuntimeState.h"
+#include "game/RenderSlotFlags.h"
+#include "game/FlagAncestorGroups.h"
+#include "game/InitActorCode08.h"
+
+extern const f32 lbl_8029D2CC;
+extern const f32 lbl_8029D2D0;
+extern const f32 lbl_8029D2D4;
+extern const f32 lbl_8029D2D8;
+extern const f32 lbl_8029D2DC;
+extern const f32 lbl_8029D2E0;
+extern const f32 lbl_8029D2E4;
+extern const f32 lbl_8029D2E8;
+extern const f32 lbl_8029D2EC;
+extern const f32 lbl_8029D2F0;
+extern const f32 lbl_8029D2F4;
+extern const f32 lbl_8029D2F8;
+extern const f32 lbl_8029D2FC;
+extern const f32 lbl_8029D300;
+extern const f32 lbl_8029D304;
+extern const f32 lbl_8029D308;
+
+
+extern const f32 kDegToRad2;
+
+
+extern const f32 lbl_8029D2D0; /* 1.0f */
+
 
 static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08State *sub);
+
+
+extern const f32 lbl_8029D2D4;
+
+
+extern const f32 lbl_8029D2F0;
+
+
+extern const f32 lbl_8029D2F4;
+
+
+extern const f32 lbl_8029D2F8;
+
+
+extern const f32 lbl_8029D318;
+
+/**
+ * @note Address: 0x80041B08
+ * @note Size: 0x20
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
+ * `pitchDeg*kDegToRad2`, `value`, and `yawDeg*kDegToRad2` respectively.
+ */
+void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
+    void *sub = ctx->extraData;
+
+    *(f32 *) ((u8 *) sub + 0x44) = kDegToRad2 * pitchDeg;
+    *(f32 *) ((u8 *) sub + 0x48) = value;
+    *(f32 *) ((u8 *) sub + 0x4C) = kDegToRad2 * yawDeg;
+}
+
+/**
+ * @note Address: 0x80041B28
+ * @note Size: 0x1C
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets actor's extra-data buffer's own +0x3C field to `horizontalSpeed`
+ * and +0x40 to `-verticalSpeed * kDegToRad2`.
+ */
+void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed) {
+    f32 scaledVerticalSpeed = kDegToRad2 * -verticalSpeed;
+    void *extraData = actor->extraData;
+
+    *(f32 *) ((u8 *) extraData + 0x3C) = horizontalSpeed;
+    *(f32 *) ((u8 *) extraData + 0x40) = scaledVerticalSpeed;
+}
+
+/**
+ * @note Address: 0x80041B44
+ * @note Size: 0x120
+ * @note Match: 100% (fuzzy)
+ *
+ * Creates the actor SpawnPositionedEmitter makes from `a` at (0, 1, 0), clears its
+ * 0x20000040 flags and sets 0x100000, gives it a type 5 actor whose two
+ * scale words (+0x68, +0x6C) are the tasks AllocParticleTask makes for kinds 0
+ * (size 0x20) and 1 (size 0x40) from the actor's position, marks that
+ * actor the same way, and installs fn_80041C88 and fn_80041C40 as the first
+ * actor's sub-state callbacks with `value`. Returns the first actor.
+ */
+#pragma opt_common_subs off
+
+Actor *fn_80041B44(Actor *a, f32 value) {
+    f32 zero = lbl_8029D2CC;
+    Actor *actor = SpawnPositionedEmitter(a, zero, lbl_8029D2D0, lbl_8029D2CC);
+    Actor *shadow;
+
+    actor->flags &= 0xDFFFFFBF;
+    actor->flags |= 0x100000;
+    shadow = AllocActor(5, (u32) actor, -1);
+    *(s32 *) ((u8 *) shadow + 0x68) = (s32) AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
+    *(s32 *) ((u8 *) shadow + 0x6C) = (s32) AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
+    shadow->flags &= 0xDFFFFFBF;
+    shadow->flags |= 0x100000;
+    InitActorSubStateType3(actor, value, fn_80041C88, fn_80041C40);
+    return actor;
+}
+
+#pragma opt_common_subs reset
+
+/**
+ * @note Address: 0x80041C40
+ * @note Size: 0x48
+ * @note Match: 100% (fuzzy)
+ *
+ * Reads arg0+0x8's own 2 sibling fields (+0x68/+0x6C), summing each
+ * one's own +0x38 s32 field. Returns 1 if arg0+0x8 is NULL or the
+ * summed total is 0, else 0. Real struct/field names unconfirmed, no
+ * caller found yet.
+ */
+s32 fn_80041C40(void *arg0) {
+    void *ptr;
+    void *a;
+    void *b;
+    s32 total;
+
+    ptr = *(void **) ((u8 *) arg0 + 8);
+    total = 0;
+    if (ptr == NULL) {
+        return 1;
+    }
+    a = *(void **) ((u8 *) ptr + 0x68);
+    if (a != NULL) {
+        total = *(s32 *) ((u8 *) a + 0x38);
+    }
+    b = *(void **) ((u8 *) ptr + 0x6C);
+    if (b != NULL) {
+        total += *(s32 *) ((u8 *) b + 0x38);
+    }
+    return !total;
+}
+
+/**
+ * @note Address: 0x80041C88
+ * @note Size: 0x4C
+ * @note Match: 100% (fuzzy)
+ *
+ * Reads arg0+0x8's own 2 sibling fields (+0x68 and +0x6C) and sets bit 0x4 of
+ * each one's own +0x18 u16 field when non-NULL. Real struct/field names
+ * unconfirmed.
+ */
+s32 fn_80041C88(void *arg0) {
+    void *temp_r3;
+    void *temp_r3_2;
+    void *temp_r4;
+
+    temp_r3 = M2C_FIELD(arg0, void **, 8);
+    if (temp_r3 == NULL) {
+        return 0;
+    }
+    temp_r4 = M2C_FIELD(temp_r3, void **, 0x68);
+    if (temp_r4 != NULL) {
+        M2C_FIELD(temp_r4, u16 *, 0x18) = (u16) (M2C_FIELD(temp_r4, u16 *, 0x18) | 4);
+    }
+    temp_r3_2 = M2C_FIELD(temp_r3, void **, 0x6C);
+    if (temp_r3_2 != NULL) {
+        M2C_FIELD(temp_r3_2, u16 *, 0x18) = (u16) (M2C_FIELD(temp_r3_2, u16 *, 0x18) | 4);
+    }
+    return 0;
+}
 
 /**
  * @note Address: 0x80041CD4
@@ -208,4 +386,78 @@ static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08Stat
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
     BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 6);
+}
+
+/**
+ * @note Address: 0x80042558
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Byte-for-byte identical shape to
+ * game/ActorCounterByte0x1D_1.c's DecrementActorCounterByte0x1D_1
+ * at a different address: decrements the actor's own extra-data +0x1D
+ * byte counter by 1. Reached only through g_actorEventOpcodeTable via
+ * game/ActorEventHandlerCluster_8002B998.c.
+ */
+void DecrementActorCounterByte0x1D_2(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] -= 1;
+}
+
+/**
+ * @note Address: 0x8004256C
+ * @note Size: 0x14
+ * @note Match: 100% (fuzzy)
+ *
+ * Sibling of DecrementActorCounterByte0x1D_2 above
+ * (retail-contiguous, immediately following it): increments the same
+ * byte counter instead. Reached only through g_actorEventOpcodeTable
+ * via game/ActorEventHandlerCluster_8002B998.c.
+ */
+void IncrementActorCounterByte0x1D_2(Actor *actor) {
+    u8 *extraData = actor->extraData;
+    extraData[0x1D] += 1;
+}
+
+/**
+ * @note Address: 0x80042580
+ * @note Size: 0x180
+ * @note Match: 100% (fuzzy)
+ *
+ * Sets up a type 8 sequence on `actor`: marks it (flag 0x100000 set, 0x60000040
+ * cleared, low six bits of byte 0x1B cleared, FlagAncestorGroups with mask 4), gives it extra data with a child actor and the shape indices of the
+ * six actors whose render slot ids `slotIds` lists, keeps `c`, starts its
+ * timers, and queues history entries on the child for the first, fifth and
+ * sixth of them. Returns `actor`.
+ */
+Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
+    ActorType8SequenceExtraData *extra;
+    Actor *child;
+
+    actor->flags = (actor->flags & 0x9FFFFFBF) | 0x100000;
+    actor->unk1B_lo = 0;
+    FlagAncestorGroups(actor, 4);
+    InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_08);
+    child = AllocChildActorWithShapeRecordBuffer(actor);
+    extra = (ActorType8SequenceExtraData *) actor->extraData;
+    extra->unk1C = 0;
+    extra->child = child;
+    extra->slots[0] = (g_actorTable[slotIds[0] - 1])->param2;
+    extra->slots[1] = (g_actorTable[slotIds[1] - 1])->param2;
+    extra->slots[2] = (g_actorTable[slotIds[2] - 1])->param2;
+    extra->slots[3] = (g_actorTable[slotIds[3] - 1])->param2;
+    extra->slots[4] = (g_actorTable[slotIds[4] - 1])->param2;
+    extra->slots[5] = (g_actorTable[slotIds[5] - 1])->param2;
+    extra->unk38 = c;
+    extra->unk3C = lbl_8029D2D4;
+    extra->unk40 = lbl_8029D318;
+    extra->unk44 = lbl_8029D2CC;
+    extra->unk48 = lbl_8029D2CC;
+    extra->unk4C = lbl_8029D2CC;
+    fn_8002F588(child);
+    AppendActorHistoryEntry(child, extra->slots[0], 0, lbl_8029D2F0);
+    AppendActorHistoryEntry(child, extra->slots[4], 0, lbl_8029D2F4);
+    AppendActorHistoryEntry(child, extra->slots[5], 0, lbl_8029D2F8);
+    SetActorExtraDataShortField0x28(child, -1);
+    return actor;
 }
