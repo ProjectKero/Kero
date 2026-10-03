@@ -667,6 +667,7 @@ config.libs = [
             Object(Matching, "game/ActorInitValueHandlers.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80167448.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80168800.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
+            Object(Matching, "game/sweep_data/sweep_data_80168888.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/LanguagePreviewStrings.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/MtxTranspose44.c"),
             Object(NonMatching, "game/Vec3Math.c"),  # Vec3Math: fused from ComputeTriangleNormal.c, ComputeTriangleCross.c, ComputeNormalizedXZDelta.c, ComputeNormalizedDelta.c, Vec3MathUtils.c (address-contiguous 0x80140B4C-0x80141024). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.

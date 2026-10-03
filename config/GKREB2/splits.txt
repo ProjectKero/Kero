@@ -785,16 +785,7 @@ game/SplineCarrier.c:
 	.data       start:0x801687D8 end:0x80168800
 
 game/sweep_data/sweep_data_80168800.c:
-	.data       start:0x80168800 end:0x8016A340
-
-game/LanguagePreviewStrings.c:
-	.data       start:0x8016A340 end:0x8016A39C
-
-game/MessageStrings.c:
-	.data       start:0x8016A39C end:0x8016A5F8
-
-game/sweep_data/sweep_data_8016A5F8.c:
-	.data       start:0x8016A5F8 end:0x8016A7E8
+	.data       start:0x80168800 end:0x80168840
 
 game/AppendActorExtraDataFields.c:
 	.text       start:0x80049D80 end:0x80049ED0
@@ -823,6 +814,19 @@ game/CheckAndMarkSlotFlag.c:
 
 game/TickActorCode0C.c:
 	.text       start:0x8004ADBC end:0x8004B898
+	.data       start:0x80168840 end:0x80168888
+
+game/sweep_data/sweep_data_80168888.c:
+	.data       start:0x80168888 end:0x8016A340
+
+game/LanguagePreviewStrings.c:
+	.data       start:0x8016A340 end:0x8016A39C
+
+game/MessageStrings.c:
+	.data       start:0x8016A39C end:0x8016A5F8
+
+game/sweep_data/sweep_data_8016A5F8.c:
+	.data       start:0x8016A5F8 end:0x8016A7E8
 
 game/TickPieceBurstWait.c:
 	.text       start:0x8004B898 end:0x8004BEE4
