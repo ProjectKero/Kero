@@ -21,7 +21,7 @@
  * OpSelectLevelTransitionCandidates (game/ActorEventHandlerCluster_80026630.c)
  * and OpStartChampionOrStrokePlayPreset (game/ActorEventHandlerCluster_8002A358.c)
  * BEFORE a level starts, then overwritten as a per-player RESULT record by
- * game/LevelStateExit.c/LevelStateExitAttractMode.c/LevelStateExitStrokePlay.c/
+ * ExitLevelState/ExitLevelStateAttractMode/ExitLevelStateStrokePlay/
  * game/ExitVsArenaState.c when a level ENDS, then read back by
  * game/ScorecardStateInit.c/ScorecardStateUpdate.c/ResultsState.c/
  * ResultsStateExit.c/DrawScrollingNameBannerPair.c for scoring/display -
@@ -52,7 +52,7 @@ typedef struct {
                 * a plain 0/1 "active slot" marker here - real unified
                 * semantic meaning not pinned down beyond "a small per-player
                 * lookup/state byte". */
-    u8 throwOutcomeCode[5]; /* +0x3..+0x7 - CONFIRMED via game/LevelStateExit.c
+    u8 throwOutcomeCode[5]; /* +0x3..+0x7 - CONFIRMED via ExitLevelState
                * (copied from the live PlayerRecord's own +0x85..+0x89
                * `throwOutcomeCode` array at level-exit time - see
                * game/ResetThrowResultLayoutPhase1.c/game/DrawAttractModeThrowMarkerBoard.c/
@@ -77,7 +77,7 @@ typedef struct {
     u8 pad0B;  /* +0xB - unconfirmed; no consuming file anywhere in the
                 * project accesses this offset. */
     s32 score; /* +0xC (record-relative), absolute +0x10 for player 0 - THE
-               * real multi-purpose "score/time" field: game/LevelStateExit.c
+               * real multi-purpose "score/time" field: ExitLevelState
                * copies the live PlayerRecord's own `field0x7C` here at
                * level-exit; game/ScorecardStateInit.c's own `init` BOTH
                * reads it (Stroke Play: a descending selection-sort ranking
@@ -102,23 +102,22 @@ typedef struct {
                * (Match Play is 2-player-only); players 2/3's own copies of
                * this field have no confirmed reader. */
     f32 floatA; /* +0x14 (record-relative) - CONFIRMED copied from the live
-               * PlayerRecord's own +0xA4 field at level-exit
-               * (game/LevelStateExit.c); no confirmed reader. Real semantic
-               * meaning (likely a final position component, per that
-               * field's own PlayerRecord-side comment) unconfirmed. */
+               * PlayerState field90 by the three level-exit functions
+               * (ExitLevelState and its Attract Mode/Stroke Play twins);
+               * no confirmed reader. Real meaning unconfirmed. */
     f32 floatB; /* +0x18 (record-relative) - CONFIRMED copied from the live
-               * PlayerRecord's own +0xA8 field at level-exit; also written
+               * PlayerState field94 at level-exit; also written
                * by OpSelectLevelTransitionCandidates from an unrelated
                * "candidate" source float. No confirmed reader. */
     u16 shortA; /* +0x1C (record-relative) - CONFIRMED copied from the live
-               * PlayerRecord's own +0xAC field at level-exit; also written
+               * PlayerState field98 at level-exit; also written
                * by OpSelectLevelTransitionCandidates from an unrelated
                * "candidate" source. No confirmed reader. */
     u16 shortB; /* +0x1E (record-relative) - CONFIRMED copied from the live
-               * PlayerRecord's own +0xAE field at level-exit; also written
+               * PlayerState field9A at level-exit; also written
                * by OpSelectLevelTransitionCandidates. No confirmed reader. */
     u16 shortC; /* +0x20 (record-relative) - CONFIRMED copied from the live
-               * PlayerRecord's own +0xB0 field at level-exit; also written
+               * PlayerState field9C at level-exit; also written
                * (truncated from a source s32) by
                * OpSelectLevelTransitionCandidates. No confirmed reader. */
     u8 pad22[2]; /* +0x22..+0x23 - unconfirmed; no consuming file anywhere in
@@ -144,7 +143,7 @@ typedef struct {
  * (2026-09-12) of every file that reads/writes a `g_levelTransitionParams`
  * byte offset directly:
  *  - exitReason: the level-exit "reason" code read back by
- *    game/LevelStateExit.c (`== 7` selects a simplified copy-out path),
+ *    ExitLevelState (`== 7` selects a simplified copy-out path),
  *    game/ScorecardStateInit.c (switch on 4/5 for Match Play), and
  *    game/ResultsStateExit.c (switch on 0/1/7 for reward bookkeeping) -
  *    also doubles as a plain "mode" byte copied into g_levelData+0x85F1 by
@@ -192,13 +191,13 @@ typedef struct {
  *    by OpStartChampionOrStrokePlayPreset/NewGameSetup.c; cleared by
  *    game/WorldHubStateInit.c.
  *  - time: per-player s32 time/score copy-out array, written by
- *    game/LevelStateExit.c/LevelStateExitAttractMode.c (both branches) and
+ *    ExitLevelState/ExitLevelStateAttractMode (both branches) and
  *    game/ExitVsArenaState.c (indirectly, via the shared
  *    `dest = &players[...]` records - NOT this array; see note below),
  *    read back by game/ResultsState.c (exit reasons 4/5 only, matched by
  *    rank against `players[j].id`).
  *  - rank: per-player placement/rank byte array (`s8`, sentinel -1 = "no
- *    rank"), written by game/LevelStateExit.c/LevelStateExitAttractMode.c/
+ *    rank"), written by ExitLevelState/ExitLevelStateAttractMode/
  *    LevelStateExitStrokePlay.c (from the live PlayerRecord's own +0x17
  *    field) and by game/ActorEventHandlerCluster_80026F00.c's own
  *    OpRecordLevelTransitionValueSlot/game/ActorEventHandlerCluster_80026630.c's
@@ -209,7 +208,7 @@ typedef struct {
  *
  * NOTE: `time`/`rank` are logically indexed together with `players` (i.e.
  * "player i's time/rank" lives at `time[i]`/`rank[i]`, NOT inside
- * `players[i]` itself) - confirmed via game/LevelStateExit.c's own parallel
+ * `players[i]` itself) - confirmed via ExitLevelState's own parallel
  * `rankOut`/`timeOut` walk alongside the `dst` (players array) walk.
  */
 typedef struct LevelTransitionParams {

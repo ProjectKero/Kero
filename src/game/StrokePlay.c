@@ -347,124 +347,77 @@ u8 lbl_8016E4F0[32] = {
  * @note Size: 0x1CC
  * @note Match: 96.20% (fuzzy)
  *
- * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit` - confirmed via
- * ground-truth disasm (build/GKREB2/asm/auto_01_800901FC_text.s,
- * 0x800943F0-0x800945BC). Copies each player's final position/rotation
- * (`+0xA4/+0xA8/+0xAC/+0xAE/+0xB0`, the SAME past-stride fields
- * game/GameState.h's own `PlayerRecord` comment flags) into
- * `g_levelTransitionParams`, tears the level down, and clears
- * `g_levelData` - same teardown sequence (`ForwardToSetDebugFlagByte0x4`,
- * `ConditionalHeapFree2`, `CopyPlayerCustomization`, the 3 conditional frees,
- * `FreeLevelTextureSets`, `StepPadRumbleChannels`, `ReleaseObjectPoolNodes`,
- * `ResetScene`, the ambient-channel-7..4 sweep, `Z_Free`)
- * as Champion's own `ExitLevelState` and Attract Mode's own
- * `ExitLevelStateAttractMode`.
+ * Game state 0x11 (GAME_STATE_STROKE_PLAY)'s `exit`. Copies each
+ * player's score and result fields (PlayerState score/field90..field9C)
+ * into g_levelTransitionParams.players, then tears the level down and
+ * clears g_levelData with the same sequence as ExitLevelState (Champion)
+ * and ExitLevelStateAttractMode.
  *
- * ONE confirmed real structural difference from BOTH of those siblings:
- * this function has NO finisher-list-driven rank copy at all. Champion's
- * own exit (exit-reason-7 aside) and Attract Mode's own exit both first
- * walk a real finisher order (`ctx[0xD]` entries, `ctx[0x10+j]` giving each
- * finisher's own player index) before falling back to the "same address
- * every retry" idiom for any remaining un-finished players. THIS exit skips
- * the finisher-order walk entirely and goes straight to the fallback loop,
- * bounded by the plain player count (`ctx[0xC]`) instead of a finisher
- * count - confirmed via disasm (only ONE loop over player records exists in
- * this function at all, immediately followed by the position/rotation copy
- * loop; no read of `ctx[0xD]` or `ctx[0x10+...]` anywhere). Real-world
- * effect: every player's own rank/score byte+word (`g_levelTransitionParams
- * +0xA8+j`/`+0x98+j*4`) is populated ONLY via the fallback "first
- * `field0x16==0` player found, starting over from player 0 each retry"
- * idiom - i.e. whatever real per-hole win/rank bookkeeping might exist for
- * this mode, it does NOT live in this exit function's own finisher-copy
- * logic (there isn't any here to hold it). This is the same conclusion
- * already reached for Attract Mode's own exit (a pure copy-out, no
- * comparison logic) but even more stripped down - StrokePlay's exit is
- * LESS structured than Attract Mode's, despite StrokePlay's `update` being
- * structurally closer to Champion's own.
+ * Unlike those two, there is no finisher-order rank copy: only the
+ * fallback loop, bounded by the player count, which (like theirs) re-tests
+ * player 0 on every pass. Its rank/time results are then reset anyway,
+ * along with every player's score, so stroke play hands back no
+ * placement.
  *
- * Also confirmed: no `g_textClearColor` write anywhere in this function
- * (Attract Mode's own exit clears it; Champion's own exit never touches it
- * either - StrokePlay matches Champion here, consistent with StrokePlay's
- * init never setting a course-based background color either, see
- * game/LevelStateStrokePlay.c's own top comment).
- *
- * NonMatching, 94.42% fuzzy (29/119 instruction mismatches, retail is
- * 123 instructions). The fallback rank/time loop's inner search uses a
- * plain `for (remaining = ctx[0xC]; remaining > 0; remaining--)` -
- * what MWCC's -O4 recognizes as a fixed-trip-count loop and compiles to
- * `mtctr`/`bdnz` (matching retail) instead of a manual decrement-and-
- * compare. A shared `base` local (assigned once, reused by both `dst`
- * for the position loop and `rankOut`/`timeOut` for the fallback loop)
- * keeps one register live across both loops, matching retail's real
- * register reuse instead of a redundant 2nd address materialization.
- * Residual is register-number swaps throughout (which of r3/r4/r5/r6
- * holds `count`/`rankOut`/`timeOut`) plus one redundant GPR shadow-copy
- * of `remaining` that MWCC's mtctr conversion doesn't fully eliminate
- * even though the variable is otherwise dead after the loop - tried
- * alternate loop/pointer shapes, none closed it further.
+ * NonMatching: register numbering in the two copy loops (which of r3-r6
+ * holds `count`, `rankOut` and `timeOut`) plus a GPR copy of the inner
+ * loop's trip count.
  */
 void ExitLevelStateStrokePlay(void) {
     u8 *ctx = (u8 *) g_levelData;
-    u8 *base;
-    u8 *dst;
+    LevelTransitionParams *params;
     s32 count;
     s32 j;
 
     ResetLevelExitState();
     ReleasePlayerParticleItems((u8 *) g_levelData, (s32) g_scene);
 
-    base = (u8 *) &g_levelTransitionParams;
-    dst = base;
+    params = &g_levelTransitionParams;
     for (j = 0; j < (s32) ctx[0xC]; j++) {
-        PlayerRecord *player = (PlayerRecord *) (ctx + j * 0xA0);
+        PlayerState *player = &((LevelData *) ctx)->playerStates[j];
 
-        *(s32 *) (dst + 0x10) = player->field0x7C;
-        *(f32 *) (dst + 0x18) = *(f32 *) ((u8 *) player + 0xA4);
-        *(f32 *) (dst + 0x1C) = *(f32 *) ((u8 *) player + 0xA8);
-        *(s16 *) (dst + 0x20) = *(s16 *) ((u8 *) player + 0xAC);
-        *(s16 *) (dst + 0x22) = *(s16 *) ((u8 *) player + 0xAE);
-        *(s16 *) (dst + 0x24) = *(s16 *) ((u8 *) player + 0xB0);
-
-        dst += 0x24;
+        params->players[j].score = player->score;
+        params->players[j].floatA = player->field90;
+        params->players[j].floatB = player->field94;
+        params->players[j].shortA = player->field98;
+        params->players[j].shortB = player->field9A;
+        params->players[j].shortC = player->field9C;
     }
 
-    /* Fallback rank/score copy - the SAME "same address every retry" idiom
-     * Champion's own exit and Attract Mode's own exit both use for
-     * un-finished players, but here it is the ONLY copy loop (no preceding
-     * finisher-order walk, see this function's own top comment). */
+    /* the unfinished-player fallback, re-testing player 0 every pass */
     {
-        s32 *timeOut = (s32 *) (base + 0x98);
-        u8 *rankOut = base + 0xA8;
+        s32 *timeOut = params->time;
+        s8 *rankOut = params->rank;
 
         for (count = 0; count < (s32) ctx[0xC]; count++) {
-            PlayerRecord *player0 = (PlayerRecord *) ctx;
+            PlayerState *player0 = &((LevelData *) ctx)->playerStates[0];
             s32 k;
 
             for (k = 0; k < (s32) ctx[0xC]; k++) {
-                if (player0->field0x16 == 0) {
-                    rankOut[0] = player0->field0x17;
-                    *timeOut = player0->field0x7C;
+                if (player0->finished == 0) {
+                    *rankOut = player0->rank;
+                    *timeOut = player0->score;
                     break;
                 }
             }
 
-            rankOut += 1;
-            timeOut = (s32 *) ((u8 *) timeOut + 4);
+            rankOut++;
+            timeOut++;
         }
     }
 
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAB) = -1;
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xAA) = -1;
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA9) = -1;
-    *(s8 *) ((u8 *) &g_levelTransitionParams + 0xA8) = -1;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA4) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0xA0) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x9C) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x98) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x7C) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x58) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x34) = 0;
-    *(s32 *) ((u8 *) &g_levelTransitionParams + 0x10) = 0;
+    g_levelTransitionParams.rank[3] = -1;
+    g_levelTransitionParams.rank[2] = -1;
+    g_levelTransitionParams.rank[1] = -1;
+    g_levelTransitionParams.rank[0] = -1;
+    g_levelTransitionParams.time[3] = 0;
+    g_levelTransitionParams.time[2] = 0;
+    g_levelTransitionParams.time[1] = 0;
+    g_levelTransitionParams.time[0] = 0;
+    g_levelTransitionParams.players[3].score = 0;
+    g_levelTransitionParams.players[2].score = 0;
+    g_levelTransitionParams.players[1].score = 0;
+    g_levelTransitionParams.players[0].score = 0;
 
     ForwardToSetDebugFlagByte0x4();
     ConditionalHeapFree2(*(ScaleRecord **) (ctx + 0x85F4));
