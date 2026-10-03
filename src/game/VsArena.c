@@ -2178,7 +2178,7 @@ void ExitVsArenaState(void) {
 /**
  * @note Address: 0x800C4E48
  * @note Size: 0xBE4
- * @note Match: 65.30% (fuzzy)
+ * @note Match: 81.94% (fuzzy)
  *
  * Real init for GAME_STATE_VS_ARENA (state 20) - allocates the
  * 0xD6C-byte VsArenaSetupState record (Z_Malloc(0xD6C), matching
@@ -2392,11 +2392,15 @@ void InitVsArenaState(void) {
 
     FadeUpOverlay(&state->doneChoices[0], 1.0f);
 
-    for (i = 0; i < 0xC5; i++) {
-        state->widgets[i].target = 1.0f;
-        state->widgets[i].current = 1.0f;
-        state->widgets[i].rate = 0.0f;
-        state->widgets[i].threshold = 0.00001f;
+    {
+        u32 w;
+
+        for (w = 0; w < 0xC5; w++) {
+            state->widgets[w].target = 1.0f;
+            state->widgets[w].current = 1.0f;
+            state->widgets[w].rate = 0.0f;
+            state->widgets[w].threshold = 0.00001f;
+        }
     }
 
     state->widgets[state->joinedPlayerCount].target = 1.2f;
@@ -2405,13 +2409,8 @@ void InitVsArenaState(void) {
     state->widgets[state->joinedPlayerCount + 4].current = 1.2f;
 
     for (i = 0; i < 4; i++) {
-        f32 x = (f32) (g_vsSlotPos[0].x + 0x1A);
-        f32 y = (f32) (g_vsSlotPos[0].y + 0x12);
-
-        state->widgets[13 + i].target = x;
-        state->widgets[13 + i].current = x;
-        state->widgets[17 + i].target = y;
-        state->widgets[17 + i].current = y;
+        state->widgets[13 + i].current = state->widgets[13 + i].target = (f32) (g_vsSlotPos[0].x + 0x1A);
+        state->widgets[17 + i].current = state->widgets[17 + i].target = (f32) (g_vsSlotPos[0].y + 0x12);
     }
 
     for (player = 0; player < 4; player++) {
@@ -2419,22 +2418,12 @@ void InitVsArenaState(void) {
         s32 pickedBase = player * 5;
 
         for (item = 0; item < 0x11; item++) {
-            f32 x = (f32) g_vsSlotPos[item].x;
-            f32 y = (f32) g_vsSlotPos[item].y;
-
-            state->widgets[stockedBase + item + 0x15].current = x;
-            state->widgets[stockedBase + item + 0x15].target = x;
-            state->widgets[stockedBase + item + 0x6D].current = y;
-            state->widgets[stockedBase + item + 0x6D].target = y;
+            state->widgets[stockedBase + item + 0x15].current = state->widgets[stockedBase + item + 0x15].target = (f32) g_vsSlotPos[item].x;
+            state->widgets[stockedBase + item + 0x6D].current = state->widgets[stockedBase + item + 0x6D].target = (f32) g_vsSlotPos[item].y;
         }
         for (item = 0; item < 5; item++) {
-            f32 x = (f32) g_vsSlotPos[0x11 + item].x;
-            f32 y = (f32) g_vsSlotPos[0x11 + item].y;
-
-            state->widgets[pickedBase + item + 0x59].current = x;
-            state->widgets[pickedBase + item + 0x59].target = x;
-            state->widgets[pickedBase + item + 0xB1].current = y;
-            state->widgets[pickedBase + item + 0xB1].target = y;
+            state->widgets[pickedBase + item + 0x59].current = state->widgets[pickedBase + item + 0x59].target = (f32) g_vsSlotPos[0x11 + item].x;
+            state->widgets[pickedBase + item + 0xB1].current = state->widgets[pickedBase + item + 0xB1].target = (f32) g_vsSlotPos[0x11 + item].y;
         }
     }
 
