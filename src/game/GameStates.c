@@ -152,6 +152,8 @@ GameStateEntry g_gameStates[23] = {
     {InitHolePreviewState, UpdateHolePreviewState, ExitHolePreviewState}, /* 19 GAME_STATE_HOLE_PREVIEW */
     {InitVsArenaState, UpdateVsArenaState, ExitVsArenaState}, /* 20 GAME_STATE_VS_ARENA */
     {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 21 GAME_STATE_SAVE_SLOT_DELETE */
+    /* The sentinel row is one no-op at one retail address in all three
+     * slots; update's slot takes the frame count, hence its cast. */
     {Nop_80006238, (GameStateUpdateFunc) Nop_80006238, Nop_80006238}, /* 22 GAME_STATE_COUNT (sentinel) */
 };
 
