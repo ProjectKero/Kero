@@ -1539,7 +1539,7 @@ game/TickLandingBonusBalloon.c:
 	.data       start:0x8016CF60 end:0x8016CF90
 
 game/sweep_data/sweep_data_8016CF90.c:
-	.data       start:0x8016CF90 end:0x8016E510
+	.data       start:0x8016CF90 end:0x8016D660
 
 game/GetActorExtraDataFloatField0x2C.c:
 	.text       start:0x8007D2A0 end:0x8007D300
@@ -1565,7 +1565,11 @@ game/VsSetupState.c:
 
 game/VsSetupWizard.c:
 	.text       start:0x8007D718 end:0x80081D94
+	.data       start:0x8016D660 end:0x8016D680
 	.sdata2     start:0x8029E3C8 end:0x8029E4E8
+
+game/sweep_data/sweep_data_8016D680.c:
+	.data       start:0x8016D680 end:0x8016E510
 
 game/JpTitleState.c:
 	.text       start:0x80081D94 end:0x80082ECC
