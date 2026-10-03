@@ -693,17 +693,7 @@ config.libs = [
             Object(NonMatching, "game/CardFileRecordScan.c"),  # ScanCardFileRecords: register assignment
             Object(Matching, "game/GetConfigFields0x38To0x64.c"),
             Object(NonMatching, "game/GroundHeightProbes.c"),  # one retail TU: its three probes share one .sdata2 pool
-            Object(NonMatching, "game/StepTrailPool.c"),
-            Object(NonMatching, "game/BuildWavePool.c"),
-            Object(NonMatching, "game/DrawWavePool.c"),
-            Object(NonMatching, "game/StepWavePool.c"),
-            Object(NonMatching, "game/TrailPoolParticles.c"),
-            Object(Matching, "game/StepParticlePool.c"),
-            Object(NonMatching, "game/BuildRibbonPool.c"),
-            Object(NonMatching, "game/RibbonPoolParticles.c"),
-            Object(NonMatching, "game/BuildNoisePool.c"),
-            Object(NonMatching, "game/DrawNoisePool.c"),
-            Object(NonMatching, "game/StepNoisePool.c"),
+            Object(NonMatching, "game/ParticlePools.c"),
             Object(Matching, "game/fn_8003E3D4.c"),
             Object(Matching, "game/DispatchActorHit.c"),
             Object(NonMatching, "game/GetItemPurchaseCount.c"),  # previously fully-unclaimed, first-time decompile. ~16 real call sites - shop/inventory per-item quantity + reservation-slot counter. See file's own top comment.
@@ -777,9 +767,7 @@ config.libs = [
         "objects": [
             Object(NonMatching, "game/ChampionLevel.c"),
             Object(NonMatching, "game/DrawShapePrimitiveIndexed.c"),  # DrawIndexedTriangles: register numbering
-            Object(NonMatching, "game/UpdateSceneViewSideOrbit.c"),
-            Object(NonMatching, "game/UpdateSceneViewFacingUp.c"),
-            Object(NonMatching, "game/UpdateFollowSceneViewCamera.c"),
+            Object(NonMatching, "game/SceneViewCameras.c"),
             Object(NonMatching, "game/SaveSlotSelect.c"),
             Object(Matching, "game/LogoState.c"),
             Object(NonMatching, "game/FrontEnd.c"),  # one retail TU: the front-end menus and hub transition share one .sdata2 pool
@@ -886,11 +874,7 @@ config.libs = [
             Object(Matching, "game/RingBufferEntryHelpers.c"),
             Object(Matching, "game/InitActorCode29.c"),
             Object(NonMatching, "game/ScorecardStateUpdate.c"),  # UpdateScorecardState (game state 9 GAME_STATE_SCORECARD's `update`): per-frame scorecard grid draw, plus the ONE real player-vs-player score/time comparison found anywhere in this whole investigation (g_levelTransitionParams[0x10]==g_levelTransitionParams[0x34], player 0 vs player 1's own field0x7C, gated on a hole/round counter reaching 4) - a tie-detector, not a full ranking computation. See file's own comment and include/game/GameState.h's enum writeup. 2026-09-06: 44.9% -> 78.3% fuzzy - fixed a real over-eager-draw bug (the render-slot portrait+grid draw was running unconditionally instead of being duplicated per tab branch like retail's real code) found via ground-truth disasm cross-check.
-            Object(NonMatching, "game/DrawScorecardRanking.c"),
-            Object(NonMatching, "game/DrawScorecardHeadToHead.c"),
-            Object(NonMatching, "game/TickScorecardState.c"),
-            Object(Matching, "game/ScorecardState.c"),
-            Object(NonMatching, "game/ScorecardStateInit.c"),
+            Object(NonMatching, "game/Scorecard.c"),
             Object(NonMatching, "game/SwitchActors.c"),
             Object(NonMatching, "game/PickedActors.c"),
             Object(Matching, "game/HitActorCode35.c"),
@@ -905,12 +889,7 @@ config.libs = [
             Object(Matching, "game/BindActorEventRecord.c"),
             Object(Matching, "game/StartActorEvent.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
-            Object(NonMatching, "game/TickTimedSequence.c"),
-            Object(NonMatching, "game/StartTimedSequence.c"),
-            Object(Matching, "game/InitActorCode40.c"),
-            Object(NonMatching, "game/TickActorCode39.c"),
-            Object(Matching, "game/AppendToFieldArray.c"),
-            Object(Matching, "game/SetSlotVec3Field.c"),
+            Object(NonMatching, "game/ActorCode40.c"),
             Object(Matching, "game/BuildSideBasisFromDirection.c"),
             Object(NonMatching, "game/ActorCode3B.c"),
             Object(Matching, "game/BindStateTexture.c"),
@@ -1005,16 +984,6 @@ config.libs = [
             Object(Matching, "game/NopCluster_800B9C20.c"),
             Object(NonMatching, "game/WidgetRecords.c"),  # one retail TU: the widget-record functions share one .sdata2 pool
             Object(NonMatching, "game/PadTriggerPopup.c"),  # DrawPadTriggerPopup: argument-load order of its DrawTextCenteredInBox call
-            Object(Matching, "game/StartSceneViewFollow.c"),
-            Object(Matching, "game/InitActorVec6AndAngleFields.c"),
-            Object(Matching, "game/fn_800BCBF8.c"),
-            Object(Matching, "game/StartSceneViewRebound.c"),
-            Object(NonMatching, "game/StartSceneViewReactionShot.c"),
-            Object(NonMatching, "game/PlaceFollowViewEye.c"),
-            Object(Matching, "game/fn_800BD6A8.c"),
-            Object(NonMatching, "game/StartArcChaseCamera.c"),
-            Object(Matching, "game/AimTrailMarkerSetup.c"),
-            Object(Matching, "game/ViewOrbitHelpers.c"),
             Object(Matching, "game/CopySceneViewCamera.c"),
             Object(Matching, "game/Movie.c"),
             Object(Matching, "game/HelpPopupCallback.c"),
@@ -1075,18 +1044,7 @@ config.libs = [
         "objects": [
             Object(Matching, "game/NopGameStateSentinel.c"),
             Object(Matching, "game/GameStates_3_2.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(NonMatching, "game/DrawPlayerColorRings.c"),
-            Object(Matching, "game/DrawFormattedLevelMessage.c"),
-            Object(Matching, "game/DrawIndexedLevelBox.c"),
-            Object(NonMatching, "game/DrawChampionTurnIntro.c"),
-            Object(Matching, "game/DrawScaleRecordQuadRuns.c"),
-            Object(NonMatching, "game/DrawChampionOverlay.c"),    # fn_8000E3A4 (0x8000E3A4, size 0x1B5C): Champion-mode per-frame HUD/overlay draw pass, called from LevelStateUpdate.c/LevelStateUpdateStrokePlay.c/LevelStateUpdateAttractMode.c as fn_8000E3A4(ctx) (confirmed calling convention, not guessed). A long sequence of independently-gated HUD widget draws followed by a champion-mode sub-state switch on ctx+0x778 (the same field LevelStateUpdate.c tracks) dispatched via jumptable_80166420 (game/sweep_data/sweep_data_80164714.c - this function own internal switch, not a separate table). 2 real m2c bugs fixed: both cror eq,gt,eq sites (m2c guess was a plain ==, real disasm shows >=), and fn_800A5E64/fn_800A5D30 call sites extra float arguments trimmed to their real confirmed shapes (classic extra-live-register m2c artifact). NonMatching - our compile is smaller than retail real 7004 bytes (retail keeps ONE small reusable local widget-rect struct refilled at every draw call; ours allocates a distinct stack slot per call site, a real stack-allocation/scope difference, not a logic error) - every call/global reference and branch is still in the correct relative order. Several still-unnamed callees remain raw-asm fn_ placeholders - all their signatures confirmed via direct disasm at these exact call sites, not guessed.
-            Object(Matching, "game/SetSlotModeFlag.c"),
-            Object(NonMatching, "game/UpdateSlotModeIntegrator.c"),  # called once per frame from UpdateLevelState as fn_8000FF20(ctx+0x460, lbl_8029C9A0). Runs a small state machine on ctx's own +0x1D byte (the SAME field SetSlotModeFlag above sets to 1/2, confirming its real values) - states 1/2/3 each integrate a different ctx field toward a clamped target, state 3 additionally scaling its rate via fn_80139C24 or a fixed constant depending on g_levelData's pending-event-id (+0x29C, same expression as game/ActorEventHandlerCluster_80027300.c). Independently integrates a +0x18 per-player animation timer that resets whenever the active player index (g_levelData's own +0xE field) changes. Real logic/every field+global reference confirmed via disasm; every m2c M2C_ERROR (fcmpo+cror(eq,gt/lt,eq), an unrecognized combined->=/<= float-clamp idiom) resolved to a plain >=/<= comparison. Needed 2 real fixes beyond m2c's own output: the switch needed an explicit `case 4: case 0:` (not a bare default) to match retail's real dispatch shape, and the +0x18 timer's `rate*(rate*dt) + oldValue` needed writing with the multiply-chain as the first addend (not `oldValue + ...`) so MWCC's `-fp_contract` fuses it into one `fmadds` like retail instead of 3 separate float ops. 86.78% fuzzy match; the remaining gap is a systematic f0/f1 register-number swap across all 4 float clamp comparisons (identical instruction shapes/order, just the 2 operands' physical FP registers swapped throughout) - a pure allocator tiebreak, not a logic difference, not chased further.
-            Object(Matching, "game/sweep/sweep_80010130.c"),
-            Object(NonMatching, "game/InitAspectRatioStructAndPlaySound.c"),  # fn_8001013C: initializes an aspect-ratio-derived struct from a 2-float src, then plays UI sound 0x178. 16/46 raw diffs, all in the opening float-register scheduling - see file's own comment.
-            Object(Matching, "game/FreeLevelTextureSets.c"),
-            Object(NonMatching, "game/LoadLevelTextureSets.c"),
+            Object(NonMatching, "game/ChampionDraw.c"),
             Object(Matching, "game/UpdateFollowerActor.c"),
             Object(Matching, "game/fn_80010690.c"),
             Object(NonMatching, "game/UpdateActorWalker.c"),
@@ -1236,25 +1194,7 @@ config.libs = [
             Object(Matching, "game/TickApproachIntegratorWidget.c"),
             Object(Matching, "game/ReleasePoolNodeTree.c"),
             Object(Matching, "game/Nop_80069BDC.c"),
-            Object(NonMatching, "game/UpdateSuddenDeathThrowResult.c"),    # UpdateSuddenDeathThrowResult (was fn_80069BE0, 0x80069BE0-0x8006B074, size 0x1494): Attract Mode's slot-7 per-"kind" sub-state handler (game/sweep_data/sweep_data_8016A5F8.c's own lbl_8016E77C table), by far the largest of the 10 entries - the "per-throw score/combo result + caption/SFX popup" function this cluster was originally targeting. The +0x71 per-throw outcome code (4-17, read from the active player's own throw-record array, NOT a character selector) collapses to only 4 shared SFX ids via 2 ground-truth-disassembled internal jump tables (jumptable_8016C2D8/jumptable_8016C310); the actual on-screen caption TEXT is composed once at level-init time into 1 of 14 pre-existing render-slot Actors this function's own fn_80006AA4 callee just re-points a live overlay at (lbl_80262AD8[code+0x12A]) - the literal strings could not be recovered from static analysis alone (see fn_80006AA4.c's own comment). NonMatching, real partial progress: the pooled-float-constant caching fix from sibling fn_8006D15C.c/fn_8006CE34.c applied and verified on 5 of this function's blocks (case 0 B-button if/else, case 1 B-button if/else, case 2 B-button reset); case 1's kind-switch sub-blocks and case 2's up/down blocks still need the same treatment - not chased to byte-exact given the size of this function.
-            Object(NonMatching, "game/DrawAttractModeThrowMarkerBoard.c"),  # fn_8006B074 (0x8006B074-0x8006BC50): Attract Mode's own per-frame "throw marker board" draw helper, called only while the active player's sub-state is 7 (the throw-result caption fn_80069BE0 drives is on screen) - see file's own comment. Confirmed via m2c (same auto blob as fn_80069BE0). INVESTIGATED 2026-09-06: 7 real structural gaps fixed (missing MessageChannelParams.h include causing K&R-implicit crclr loss, u16-vs-s16 magic-double bias, un-hoisted atlas base pointer, un-cached fn_800B9B10 results, wrong 4-byte-stride table read, un-refreshed player record + un-cached g_levelData global in the 2nd outcome loop, SetFontAtlas(0) call-order in both switch cases) - 77.1% -> ~90.1% fuzzy match. NonMatching, remaining residual is a systemic lbzx-vs-direct-lbz register tie-break across several small table reads, not closed by pointer materialization here (unlike its analog in fn_8006D15C) - see file's own comment.
-            Object(NonMatching, "game/DrawWindowFrame.c"),
-            Object(Matching, "game/sweep_data/fn_8006C4F0.c"),
-            Object(Matching, "game/sweep_data/DrawSplitFrame.c"),
-            Object(Matching, "game/sweep_data/fn_8006C68C.c"),
-            Object(Matching, "game/sweep_data/DrawWideFrame.c"),
-            Object(Matching, "game/sweep_data/DrawFrameWithIconUnlessOne.c"),
-            Object(Matching, "game/sweep_data/DrawFrameWithIconWhenSet.c"),
-            Object(Matching, "game/sweep_data/DrawSmallFrame.c"),
-            Object(Matching, "game/sweep_data/fn_8006CA88.c"),
-            Object(Matching, "game/sweep_data/fn_8006CAF4.c"),
-            Object(Matching, "game/DrawAlphaBlendedOffsetQuad.c"),
-            Object(Matching, "game/TickChannelApproachValues.c"),
-            Object(NonMatching, "game/StartThrowResultScreen.c"),
-            Object(NonMatching, "game/ResetThrowResultLayoutPhases.c"),  # Fused from ResetThrowResultLayoutPhase2.c + ResetThrowResultLayoutPhase1.c: address-contiguous (0x8006CE34-0x8006D49C), explicit siblings - each function's own doc comment already names the other as the sibling "reset visual layout" helper for Attract Mode throw-result sub-states 1/2, dispatched from the same fn_80069BE0 switch on the same working record. Both still NonMatching individually - see each function's own doc comment for its real residual.
-            Object(Matching, "game/CopyPlayerCustomization.c"),
-            Object(NonMatching, "game/InitThrowResultScreen.c"),
-            Object(NonMatching, "game/ResetThrowResultBoardLayout.c"),
+            Object(NonMatching, "game/ThrowResult.c"),
             Object(Matching, "game/ActorExtraDataGroup.c"),
             Object(Matching, "game/fn_8006DE64.c"),
             Object(Matching, "game/fn_8006DEA4.c"),
@@ -1380,41 +1320,11 @@ config.libs = [
             Object(NonMatching, "game/InsertRenderSlotKeyRecordFast.c"),  # register numbering only
             Object(Matching, "game/ResetRenderSlotLookupTable.c"),
             Object(NonMatching, "game/RecomputePoolBounds.c"),  # 8th function landed from the same unclaimed cluster - per-record state dispatch (table copy / fixed constants) plus a second pass calling still-undecompiled fn_800B21B4. Found+fixed a real inverted-NULL-check bug. IMPROVED 2026-09-06 (permuter-assisted): 96.39% -> 97.77% fuzzy via 4 verified-safe semantically-inert rephrasings; remaining residual is register-allocation noise plus one branch-duplication-pattern instance (see file's own comment).
-            Object(NonMatching, "game/ClipSegmentAgainstAabbPlanes.c"),  # part of the same unclaimed cluster - 3D Liang-Barsky segment-vs-6-plane clip test, sibling of SegmentHitsPlane.c. 338/344 bytes (6 relocation-only diffs): every real op matches, MWCC's inline-asm scheduler just swaps 2 loop-invariant sda21 loads' relative order - see file's own comment.
+            Object(NonMatching, "game/SweepCollision.c"),
             Object(Matching, "game/MergeAabbTreeRecursive.c"),
-            Object(NonMatching, "game/TestSweepVsSkinnedMeshEntry.c"),  # part of the same unclaimed cluster - iterates entry's per-record array (same array-of-pointers-to-records idiom, distinct from the +0x20/+0x22/+0x24 embedded-table idiom used by fn_800B2F74.c/fn_800B3C44.c), a fn_8012B604-resolved or self+0x10-direct "dir" vector, an unusual short-circuit 6-float bounds overlap test (see file's own comment), then calls the not-independently-landed fn_800B2AEC per sub-record. No byte-match attempted (real opaque callees: fn_800B2AEC, fn_8012BDC0; fn_8012B604 is now landed - see game/fn_8012B604.c - but as a plain-scalar-C rewrite, not a byte-match).
-            Object(NonMatching, "game/TestSweepVsFaceWithComputedNormal.c"),  # part of the same unclaimed cluster - fn_800B2928.c's own per-sub-record callee: dominant-axis-drop 2D point-in-polygon test against a face computed fresh from 3 vertices via the not-independently-landed ComputeTriangleNormal, same algorithm shape as game/fn_800B30A0.c/fn_800B3D4C.c.
-            Object(NonMatching, "game/TestSweepVsStaticMeshEntry.c"),  # part of the same unclaimed cluster - exact structural twin of game/fn_800B2928.c but with a plain per-axis AABB overlap test instead of the corner-clipped short-circuit shape.
-            Object(NonMatching, "game/AccumulateSweepAgainstFaceRecordList.c"),
-            Object(NonMatching, "game/TestSweepVsFacePlaneAndPolygon.c"),  # fn_800B2F74's own per-record callee - segment(posA->posB)-vs-face-plane band test + dominant-axis-drop 2D point-in-polygon test against the face's vertex list, writing a "remaining sweep" output vector on success. UPDATED 2026-09-05: the real paired-single dot-product/hit/axis-select/scale-store math is now hand-transcribed as asm{} blocks (previously plain scalar C, no byte-match attempted at all) - raw_bytes_match confirms 140 real byte diffs remain (49/148 instructions), all register-allocation class (2 `register T*` scratch pointers used as an INDEXED lbzx/lfsx base force MWCC's inline-asm allocator into a non-volatile register, adding a real but retail-absent stw/lwz pair - see file's own comment for the full writeup); every branch, field offset, and paired-single op sequence confirmed correct via full instruction cross-check against ground-truth disasm.
-            Object(NonMatching, "game/PushSweepEndOutOfNode.c"),
-            Object(NonMatching, "game/PushPointOutOfCapsule.c"),
-            Object(Matching, "game/TestSweepVsFaceMesh.c"),
-            Object(NonMatching, "game/TestSweepVsFacePlaneAndPolygonAlt.c"),  # fn_800B3C44's own per-record callee - exact structural twin of game/fn_800B30A0.c (same segment-vs-face-plane-band + dominant-axis-drop point-in-polygon algorithm, different record field offsets: 0xb8/0xc4/0xa0 instead of 0x28/0x34/0x10). UPDATED 2026-09-05: same paired-single asm{} transcription pass as fn_800B30A0.c (previously plain scalar C, no byte-match attempted at all) - raw_bytes_match confirms 145 real byte diffs remain (49/153 instructions), same register-allocation-class residual as fn_800B30A0.c (see that file's own comment); every branch, field offset, and paired-single op sequence confirmed correct via full instruction cross-check against ground-truth disasm.
-            Object(NonMatching, "game/TestVerticalProbeVsActor.c"),  # the flagged "bigger, 4-way switch" gap in the same cluster - its own independent (not fn_800B5268.c-driver-related) shape-test dispatch on node's 2-bit type field: types 0/1/3 share a local-space Y-fraction solve then diverge into an AABB-footprint or circle-footprint test, type 2 gets its own ray-vs-sphere discriminant test. Holistically rewritten (2026-09-06): real Gekko paired-single asm for every dot/magnitude computation (PS_DOT_MADD_SUM0 macro) + real physical duplication of the fraction-solve block per case (types 0/1 vs type 3), matching retail's real structure - done together since 2 earlier piecemeal attempts (asm-only, then duplication-only) each independently regressed. Also found and fixed 2 real bugs from an earlier pass's mistaken "+1.0"/"-1.0" homogeneous-w bias claims (re-traced instruction-by-instruction, no such bias actually survives the real ps_sum0 folds). fuzzy_match_percent 20.1% -> 48.2%, byte size now matches retail exactly (1368/1368) - remaining gap is the box-footprint loop's unrolled/branchless-count shape plus ordinary register/stack-slot scheduling, not logic. See file's own comment for full detail.
-            Object(NonMatching, "game/FindNearestSteppableNodeY.c"),  # adjacent to the unclaimed cluster - queries game/QueryCollisionTreeRange.c's octree AABB range search around a point/radius, then finds the closest-Y-value candidate node via the same same-sign/opposite-sign idiom as fn_800B44E8.c. UPDATED 2026-09-10: now that fn_8012C5C4 is TRUE 100%, rawdiffed for the first time - fixed a real bug (result-list walk used node->next +0x4, the tree's own sibling link, instead of node->resultNext +0x1c, the distinct result-list splice link). See file's own comment.
-            Object(NonMatching, "game/ResolveCircleOverlapXZ.c"),  # 5th function landed from the same unclaimed cluster - resolves circle-vs-circle XZ overlap by pushing `point` away from each overlapping candidate in `array`. 17/312 bytes, pure f29/f30/f31 register-numbering tie-break, logic+control-flow fully confirmed matching.
-            Object(NonMatching, "game/TestSweepVsFacePlaneAndPolygonWithThreshold.c"),  # part of the same unclaimed cluster - exact structural twin of game/fn_800B3D4C.c/fn_800B30A0.c (segment-vs-face-plane band test + dominant-axis-drop point-in-polygon), same record field offsets 0xb8/0xc4/0xa0, but the plane-band threshold is a genuine 5th (float, f1) parameter instead of a record field. UPDATED: dotA/dotB's own delta+dot-product math (previously plain scalar C, no byte-match attempted) is now hand-transcribed as real Gekko paired-single asm islands (kero_ps_math_asm_blocks convention), matching this file's own confirmed retail disasm instruction-for-instruction (verified via tools/elfutil.py diff_symbol against build/GKREB2/obj/game/fn_800B4620.o - dotA's block now differs from retail only by register numbering, a pure tie-break, same class as this project's other landed asm islands). Real retail dotB is actually a redundant dual-candidate corner-offset-table macro (see file's own comment) collapsed here to the single evaluation that's always numerically identical at this call site - a genuine, larger structural difference left as a documented residual, not chased. objdiff-cli mismatch count improved 278/285 -> 264/275 (compiled size 708 -> 704 bytes) on a standalone rebuild against the real retail object; still NonMatching overall - see file's own comment for the full breakdown.
-            Object(NonMatching, "game/ResolveSweepVsCapsuleNode.c"),  # part of the same unclaimed cluster - per-candidate sweep-vs-capsule collision resolve, one of the 3 shape tests fn_800B5268.c's driver dispatches into: Y-band gate, then a shape-radius gate via the now-landed game/ComputeDistanceHelpers.c's ComputeXZDistance (fixed a real bug found while landing it - an earlier pass had wrongly passed `shapeEntry` as a 2nd call arg, see this file's own updated comment), then a swept-circle-vs-point-on-axis time-of-impact solve using the already-landed fn_80140E6C (Vec3NormalizeH, exploited for its leftover-register magnitude) and ComputeDistance3D. No byte-match attempted given the inherent paired-single/scalar rewrite gap - see file's own comment.
-            Object(NonMatching, "game/ResolveSweepVsQuadFootprint.c"),  # part of the same unclaimed cluster - sweep-vs-quad-footprint collision resolve, the 3rd of fn_800B5268.c's dispatched shape tests: builds a 4-corner footprint via the not-independently-landed BuildNodeWorldAabbCorners, then per-edge tests an interior-vs-corner-nearest case with real (confirmed) differing math for each - see file's own comment.
-            Object(NonMatching, "game/ResolveActorSweepCollision.c"),  # part of the same unclaimed cluster - the per-actor collision-resolution driver that dispatches into fn_800B4620/fn_800B4A04/fn_800B4D38 - see file's own comment for details.
-            Object(NonMatching, "game/CollectAabbNodesAlongClippedSegment.c"),  # part of the same unclaimed cluster, right after fn_800B5268.c's driver - walks a node list, builds each node's world AABB (BuildAabbCorners for rotation-aware nodes, inlined equivalent math otherwise), overlap-tests against outList's own query box, then clips a segment against it (4-pass plane clip, confirmed to only ever read back ONE fixed plane's data despite stashing 4 - see file's own comment) before prepending survivors onto outList. No byte-match attempted given the unlanded BuildNodeLocalToWorldMtx dependency and this cluster's usual scalar rewrite gap.
-            Object(Matching, "game/SegmentHitsPlane.c"),
-            Object(NonMatching, "game/CollectSweepQueryNodes.c"),
-            Object(NonMatching, "game/TestNodeCollisionCluster.c"),  # Fused from TestSegmentVsCapsuleNode.c + TestSegmentVsFaceNode.c + TestPointVsCollisionNode.c + fn_800B6FE0.c: address-contiguous (0x800B66E0-0x800B7328), a real shared-"record"-layout collision-test cluster (each function's own doc comment already cross-references the others by name as siblings dispatching into each other - TestPointVsCollisionNode/fn_800B6FE0 both call into TestSegmentVsFaceNode/TestSegmentVsCapsuleNode with the identical (record, node[, entry]) shape). All 5 functions (including TestSegmentVsFaceNode.c's own static PsAbs helper) still NonMatching individually - see each function's own doc comment for its real residual.
-            Object(NonMatching, "game/TestPointInsideConvexFaceRegion.c"),  # 7th function landed from the same unclaimed cluster - convex-region point-containment test over the same per-level variable-length-record list as fn_800B2F74.c/fn_800B3C44.c. 66/328 bytes, logic+control-flow confirmed, residual is scalar-vs-auto-vectorized codegen + missing ctr-loop.
-            Object(Matching, "game/QueryCollisionTreeRange.c"),
             Object(Matching, "game/TextureCacheFade.c"),
             Object(Matching, "game/ResourceSlotTable.c"),
             Object(Matching, "game/Nop_800BB8B4.c"),
-            Object(Matching, "game/UpdateSceneViewTransition.c"),
-            Object(Matching, "game/UpdateSceneViewSideLook.c"),
-            Object(Matching, "game/UpdateSceneViewLookAtTarget.c"),
-            Object(Matching, "game/RunPerPlayerTypeDispatchLoop.c"),
-            Object(Matching, "game/UpdateSceneViewChaseTarget.c"),
-            Object(Matching, "game/UpdateSceneViewSpringFollow.c"),
-            Object(Matching, "game/Nop_800BE6B8.c"),
-            Object(NonMatching, "game/UpdateSceneViewOrbitFollow.c"),
             Object(Matching, "game/Nop_800BEB88.c"),
             Object(Matching, "game/FadeUpPicwickOverlay.c"),
             Object(NonMatching, "game/HolePreviewStateCluster.c"),
@@ -1504,11 +1414,11 @@ config.libs = [
             Object(Matching, "game/AppendTextureCacheEntryIndex.c"),
             Object(Matching, "game/TexBindingCacheAlloc.c"),
             Object(NonMatching, "game/TexObjCache.c"),  # fn_8012D7E0 (0x8012D7E0, size 0x250): message/glyph texture-cache entry resolution - looks entry->0's texture descriptor up in the 0x40-byte-stride cache at lbl_8029A810+0x116C, copies the fields in, DCFlushRange + GXInitTexObj + GXGetTexObjLODAll, bumps insertIdx, stores the slot index (or -1) into entry->handle; a!=0 additionally builds a 0x48-byte setup buffer and forwards it to fn_8012D560. ~21 real callers. Faithful C port (control flow / field offsets / call args / the 0x40-byte slot layout all confirmed against disasm). NonMatching residual is a register-allocation + instruction-scheduling tiebreak: retail allocates src->r28/slot->r30 (mine r30/r28), uses 1x rlwimi where mine uses clrlwi for the flags &= 0xF fiddle, and interleaves the field load/stores in a different order - netting 140 vs 148 insns (0x230 vs 0x250). The 0x8 size word IS a 24-bit C bitfield (lo:24 declared first so MWCC places it at bits 0-23) - that spelling reproduces retail's `rlwimi rD,rA,8,0,0x17` exactly. Not yet byte-identical; needs permuter to close the reg-alloc/scheduling gap. Landing also promoted fn_8012D560 to a canonical 3-arg header (include/game/fn_8012D560.h) per the widest-caller rule, updating its two existing 2-arg call sites.
-            Object(Matching, "game/fn_8012DD0C.c"),
+            Object(Matching, "game/DrawDepthSortedDrawList.c"),
             Object(NonMatching, "game/DrawDepthSortedDraws.c"),  # handler-table index add order
             Object(Matching, "game/DepthSortedDrawList.c"),
-            Object(Matching, "game/ClearStreamBuffer.c"),
-            Object(Matching, "game/AllocStreamBuffer.c"),
+            Object(Matching, "game/ClearDepthSortedDrawList.c"),
+            Object(Matching, "game/AllocDepthSortedDrawList.c"),
             Object(Matching, "game/GetStreamBufferLimit.c"),
             Object(Matching, "game/ActorEventLowOpCluster_80135394.c"),
             Object(Matching, "game/OpSetActorEventFlag0x80.c"),

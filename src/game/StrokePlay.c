@@ -30,8 +30,8 @@
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/PadTriggerPopup.h"
 #include "game/ConfigurePadRepeatState.h"
-#include "game/fn_800BAF1C.h"
-#include "game/fn_800BAF28.h"
+#include "game/SetWidgetRecordPivot.h"
+#include "game/SetWidgetRecordPosition.h"
 #include "game/GetLanguage.h"
 #include "game/UpdateStrokePlayDialogPhase.h"
 #include "game/LevelTransitionParams.h"
@@ -716,8 +716,8 @@ s32 UpdateStrokePlayDialogPhase(void *ctx_, PadSlot *pad, f32 dt) {
 
     if (ctx[2] == 0) {
         *(WidgetRecord **) (ctx + 0x704) = AllocWidgetRecord(0, 0, 0x1E, 4);
-        fn_800BAF1C(*(f32 **) (ctx + 0x704), 0.5f, 0.1f);
-        fn_800BAF28(*(s16 **) (ctx + 0x704), 0x140, 0x140);
+        SetWidgetRecordPivot(*(WidgetRecord **) (ctx + 0x704), 0.5f, 0.1f);
+        SetWidgetRecordPosition(*(WidgetRecord **) (ctx + 0x704), 0x140, 0x140);
         SetWidgetRecordText(*(WidgetRecord **) (ctx + 0x704), lbl_8014C800);
 
         *(PadTriggerPopupRecord **) (ctx + 0x708) = AllocPadTriggerPopupRecord();

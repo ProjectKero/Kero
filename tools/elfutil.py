@@ -1390,6 +1390,12 @@ def fuse_files(new_name: str, dir_prefix: str, file_names: list, src_root: str =
             name = _extern_symbol_name(chunk)
             if name:
                 normalized_sig = _re.sub(r"\s+", " ", _re.sub(r"/\*.*?\*/|//[^\n]*", "", chunk, flags=_re.S)).strip()
+                # `extern const f32 a, b, c;` lists: two files listing
+                # different names of one type don't conflict - compare the
+                # type the name is declared with, not the whole list
+                lm = _re.match(r"extern\s+([^;(]*?)\b\w+\s*(?:\[[^\]]*\])?\s*,", normalized_sig)
+                if lm:
+                    normalized_sig = "extern %s%s;" % (lm.group(1), name)
                 if name in extern_by_name and extern_by_name[name][0] != normalized_sig:
                     conflicts.append(
                         f"CONFLICT: '{name}' has differing extern prototypes - "

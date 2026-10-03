@@ -1319,7 +1319,7 @@ void OpSetMessageTexCacheSlotField0x8(ActorEventRecord *record, void *stack) {
  * Entry 439 of the 508-entry g_actorEventOpcodeTable dispatch table
  * (0x80166C58, see include/game/ActorEventRecord.h). Forwards
  * `(stack[-3], stack[-2], ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]))`
- * to SetResultsWidgetText (game/fn_8006F5A4.c).
+ * to SetResultsWidgetText (game/TickResultsQuadWidget.c).
  */
 void OpForwardActorInitValueWithResolvedOffset(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;

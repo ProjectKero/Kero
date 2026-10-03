@@ -9,15 +9,7 @@ extern f32 kMathTwo; /* 2.0f, in the .sdata math table after kFloatOne */
 extern const f32 kRsqrtNRCoeffs;   /* {3.0f, 0.5f}: one Newton-Raphson rsqrt step */
 extern const f32 lbl_8029C898; /* 0.0f (.sbss, never written): a squared length of exactly this skips the rsqrt */
 extern const f32 kHalf;
-extern const f32 kGravityMagnitude; /* 9.81f */
-extern const f32 lbl_8029EE40; /* 0.625f */
-extern const f32 lbl_8029EE44; /* 1/120: a second copy of kArcStepFine in the camera code's pool */
-extern const f32 lbl_8029EE48; /* 1.2f */
 extern f32 kQuarter;
-extern const f32 kZeroInitDefault; /* 0.0f: the camera and effect setup code's zero */
-extern const f32 lbl_8029C9AC;
-extern const f32 lbl_8029C9D8;
-extern const f32 lbl_8029CA20;
 extern const f32 lbl_8029CAD4;
 extern const f32 lbl_8029CAE4;
 extern const f32 lbl_8029CB0C;
@@ -32,14 +24,11 @@ extern const f32 lbl_8029D85C;
 /* stroke play power meter: the random target scale 0.05f * rand + 0.93f, the 0.02f stop margin and the
  * per-throw-kind level the meter auto-stops at when no pad is steering (UpdateStrokePlayPowerPhase) */
 /* Champion mode's own constants (ChampionLevelState and its phases, ApplyChampionAimInput) */
-extern const f32 lbl_8029ED58;
 /* segment/plane intersection tests (ClipSegmentAgainstAabbPlanes,
  * TestSphereVsOrientedBoxNode) */
 extern const f32 kSegmentIntersectEpsilon;
 extern const f32 kSegmentIntersectZero;
 extern const f32 kSegmentIntersectOne;
-extern const f32 lbl_8029ED5C;
-extern const f32 kCollisionQueryPad; /* how far past an actor's box the collision tree is queried */
 extern const f32 lbl_8029EF20; /* 10.0f */
 extern const f32 lbl_8029FD90;
 extern const f32 lbl_8029CAE0;
@@ -56,12 +45,7 @@ extern const f32 kMinGapValue;
 extern const f32 kPointEight;
 extern const f32 kPointTwo;
 extern const f32 kRenderSlotDefaultScale;
-extern const f32 kSpawnChildTimerZero;
-extern const f32 kTwoPointFive;
 extern const f32 kWobbleResetZero; /* 0.0f */
-extern const f32 kZeroPointFiveInitDefault;
-extern const f32 lbl_8029CA1C;
-extern const f32 lbl_8029CA5C;
 extern const f32 lbl_8029CA84;
 extern const f32 lbl_8029CA88;
 extern const f32 lbl_8029CAD0;
@@ -92,24 +76,6 @@ extern const f32 lbl_8029CB80;
 extern const f32 lbl_8029D088;
 extern const f32 lbl_8029D0A4;
 extern const f32 lbl_8029D0A8;
-extern const f32 lbl_8029D210;
-extern const f32 lbl_8029D218;
-extern const f32 lbl_8029D220;
-extern const f32 lbl_8029D224;
-extern const f32 lbl_8029D228;
-extern const f32 lbl_8029D21C;
-extern const f32 lbl_8029D240;
-extern const f32 lbl_8029D244;
-extern const f32 lbl_8029D248;
-extern const f32 lbl_8029D24C;
-extern const f32 lbl_8029D250;
-extern const f32 lbl_8029D254;
-extern const f32 lbl_8029D258;
-extern const f32 lbl_8029D25C;
-extern const f32 lbl_8029D260;
-extern const f32 lbl_8029D22C;
-extern const f32 lbl_8029D238;
-extern const f32 lbl_8029D23C;
 extern const f32 lbl_8029D860;
 extern const f32 lbl_8029D864;
 extern const f32 lbl_8029D87C;
@@ -133,13 +99,7 @@ extern const f32 lbl_8029DC14; /* 180.0f */
 extern const f32 lbl_8029DC1C; /* 10.0f */
 extern const f32 lbl_8029DC20; /* pi / 2 */
 extern const f32 lbl_8029DC6C;
-extern const f32 lbl_8029DEE8;
-extern const f32 lbl_8029E7A0;
 extern const f32 lbl_8029ED48;
-extern const f32 kCapBandSlack; /* 0.0001f: how far inside a capsule's top cap the Y band reaches */
-extern const f32 kSweepTwo; /* 2.0f: the collision code's own copy */
-extern const f32 kBottomCapNormalY; /* -1.0f: the bottom cap plane's normal, facing down */
-extern const f32 lbl_8029ED80;
 extern const f32 lbl_8029DFD0;
 extern const f32 lbl_8029DFF8;
 extern const f32 lbl_8029DFFC;
@@ -155,17 +115,6 @@ extern const f32 lbl_8029CBA4;
 extern const f32 lbl_8029CBA8;
 
 
-extern const f32 lbl_8029C9C0;
-extern const f32 lbl_8029C9C4;
-extern const f32 lbl_8029C9F4;
-extern const f32 lbl_8029C9F8;
-extern const f32 lbl_8029C9FC;
-extern const f32 lbl_8029CA00;
-extern const f32 lbl_8029CA04;
-extern const f32 lbl_8029CA08;
-extern const f32 lbl_8029CA0C;
-extern const f32 lbl_8029CA10;
-extern const f32 lbl_8029CA14;
 
 
 
@@ -198,13 +147,6 @@ extern const f32 lbl_8029DE5C;
 extern const f32 lbl_8029E878;
 
 
-extern const f32 lbl_8029C9A8;
-extern const f32 lbl_8029C9B0;
-extern const f32 lbl_8029C9B4;
-extern const f32 lbl_8029C9B8;
-extern const f32 lbl_8029C9BC;
-extern const f32 lbl_8029C9C8;
-extern const f32 lbl_8029C9CC;
 
 
 extern const f32 lbl_8029BD98;

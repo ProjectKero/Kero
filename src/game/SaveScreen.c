@@ -73,7 +73,7 @@
 #include "game/LoadStateScene.h"
 #include "game/LoadDvdAssetEntry.h"
 #include "game/AllocWidgetRecord.h"
-#include "game/fn_800BAF34.h"
+#include "game/SetWidgetRecordCellSize.h"
 #include "game/game.h"
 #include "game/CardWorkerThread.h"
 #include "game/FlushMessageTextureCacheEntry.h"
@@ -2480,7 +2480,7 @@ void ExitSaveScreenState(void) {
  *
  * Allocates the shared hint/message widget via `AllocWidgetRecord(0x20, 0xE0,
  * 0x14, 8)` into `state->widget`, and if that succeeds, sets up its
- * flags, text offsets and color, flushes it via `fn_800BAF34`, widens
+ * flags, text offsets and color, flushes it via `SetWidgetRecordCellSize`, widens
  * `boxWidth` by 0xA, and sets flags bit 0x4 (the "message hidden" flag
  * every sibling dispatch handler in this cluster toggles).
  *
@@ -2553,7 +2553,7 @@ void InitSaveScreenState(void) {
             state->widget->flags |= 0x8400;
             SetWidgetTextOrigin(state->widget, 0x14, 0x10);
             state->widget->color = 0xC8FF;
-            fn_800BAF34(state->widget, 0xA, 0x16);
+            SetWidgetRecordCellSize(state->widget, 0xA, 0x16);
             state->widget->boxWidth += 0xA;
             state->widget->flags |= 4;
         }

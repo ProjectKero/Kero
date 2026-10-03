@@ -4,6 +4,9 @@
 #include "game/FreeRecordHeapBuffers.h"
 #include "game/AllocWidgetRecord.h"
 #include "game/ResultsScreenContext.h"
+#include "game/SetWidgetRecordPivot.h"
+#include "game/WidgetRecord.h"
+#include "game/SetResultsWidgetText.h"
 
 /**
  * @note Address: 0x8006F690
@@ -13,13 +16,13 @@
  * NonMatching: 3 real bugs fixed, 1 residual accepted (needs
  * -use_lmw_stmw on to even get this close - see its Object() entry).
  *
- * Fix 1: `&fn_8006F5A4` (a function's address, taken to pass as a
- * callback to fn_800BAF78) was declared `extern M2C_UNK fn_8006F5A4;`
+ * Fix 1: `&TickResultsQuadWidget` (a function's address, taken to pass as a
+ * callback to SetWidgetRecordTick) was declared `extern M2C_UNK TickResultsQuadWidget;`
  * (data) by m2c, which made MWCC choose sda21 addressing for it - wrong,
  * since function addresses are always far-addressed. Declaring it with
  * its real function signature and taking its address as a function
  * pointer fixes this to match retail's lis/addi exactly.
- * Fix 2: `fn_800BAF1C(ptr, kFloatHalf, kFloatHalf)` passes the same
+ * Fix 2: `SetWidgetRecordPivot(ptr, kFloatHalf, kFloatHalf)` passes the same
  * global float twice; m2c's inline double-reference reloads it, but
  * MWCC's real codegen loads it once (f1) and copies to the 2nd arg
  * register (f2) via `fmr`. Materializing 2 locals (f1 = the load, f2 =
@@ -43,9 +46,6 @@
  * raw_bytes_match: 4/56 words differ, confined to that one interleaved
  * region; everything before and after is byte-identical.
  */
-M2C_UNK fn_800BAF1C(void *, f32, f32);              /* extern */
-M2C_UNK fn_800BAF78(void *, M2C_UNK *, M2C_UNK, M2C_UNK); /* extern */
-s32 fn_8006F5A4(void *, s32);                       /* extern */
 
 void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     ResultsScreenContext *temp_r31;
@@ -61,8 +61,8 @@ void fn_8006F690(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f1 = kFloatHalf;
     f2 = f1;
     temp_r31->widget->flags |= 0x400;
-    fn_800BAF1C(temp_r31->widget, f1, f2);
-    fn_800BAF78(temp_r31->widget, (M2C_UNK *) fn_8006F5A4, 0x10, 0);
+    SetWidgetRecordPivot(temp_r31->widget, f1, f2);
+    SetWidgetRecordTick(temp_r31->widget, TickResultsQuadWidget, 0x10, 0);
     temp_r31->widget->color = 0x80FF;
     temp_r6 = temp_r31->widget;
     temp_r6->textOffsetX = 0;

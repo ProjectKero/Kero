@@ -309,12 +309,7 @@ typedef struct Scene {
     TexObjCache *texObjCache;
     /* +0x58 */
     SceneLightTable *lights;
-    /* +0x5C: the shared stream buffer - AllocStreamBuffer() in
-     * game/InitScene.c (no release counterpart found in
-     * ResetScene). Read/cleared directly by
-     * game/UpdateBottleCapGallery.c (ClearStreamBuffer/
-     * fn_8012DD0C). */
-    void *streamBuffer;
+    struct DepthSortedDrawList *drawStream; /* +0x5C: the depth-sorted draw list each view draws from */
     /* +0x60: the render-slot-by-key lookup table - AllocCounted48ByteArray(0x80)
      * in game/InitScene.c, released via ResetRenderSlotLookupTable in
      * game/ResetScene.c. Looked up via LookupRenderSlotKeyRecordFast/

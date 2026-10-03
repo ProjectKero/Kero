@@ -25,9 +25,9 @@
 #include "game/MTRandomFloat.h"
 #include "game/HermiteBasis.h"
 #include "game/SetChannelMtx.h"
-#include "game/ClearStreamBuffer.h"
+#include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawRenderTree.h"
-#include "game/fn_8012DD0C.h"
+#include "game/DrawDepthSortedDrawList.h"
 #include "game/CollisionTree.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/NormalizeVec3Into.h"
@@ -67,7 +67,7 @@
 #include "game/AllocWidgetRecord.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
 #include "game/sweep/fn_800BA768.h"
-#include "game/fn_800BAF34.h"
+#include "game/SetWidgetRecordCellSize.h"
 #include "game/QuatSlerp.h"
 #include "game/ForwardToInvokeSoundFnWithCriticalSectionCategory0x40.h"
 #include "game/QuatMath.h"
@@ -1461,7 +1461,7 @@ s32 UpdateCourseSelectSelection(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->cursorWidget->flags |= 0x8C20;
             SetWidgetTextOrigin(state->cursorWidget, 8, 8);
             state->cursorWidget->color = 0xFFFFFFFF;
-            fn_800BAF34(state->cursorWidget, 0x12, 0x18);
+            SetWidgetRecordCellSize(state->cursorWidget, 0x12, 0x18);
             ShowWorldName(state);
         }
         state->phaseEntered = 1;
@@ -1868,8 +1868,8 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
     SetSceneLightEnabled(scene->lights, 0, FALSE);
     SetSceneLightEnabled(scene->lights, 3, TRUE);
     SubmitSceneLights(scene->lights, view);
-    scene->activeView->drawStream = scene->streamBuffer;
-    ClearStreamBuffer(scene->streamBuffer);
+    scene->activeView->drawStream = scene->drawStream;
+    ClearDepthSortedDrawList(scene->drawStream);
     SetRenderOption(RENDER_OPTION_0x8B, 0);
 
     if ((slot = g_actorTable[10]) != NULL) {
@@ -1895,7 +1895,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
         SetRenderOption(RENDER_OPTION_FOG_COLOR, 0);
         SetRenderOption(RENDER_OPTION_FOG_TYPE, 2);
         DrawRenderTree(scene, slot);
-        fn_8012DD0C(view, scene->streamBuffer);
+        DrawDepthSortedDrawList(view, scene->drawStream);
         slot->flags |= 0x40;
     }
 

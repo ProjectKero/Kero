@@ -45,41 +45,9 @@ game/ChampionLevel.c:
 game/GameStates_3_2.c:
 	.data       start:0x80164908 end:0x80166478
 
-game/DrawPlayerColorRings.c:
-	.text       start:0x8000D4C4 end:0x8000D988
-
-game/DrawFormattedLevelMessage.c:
-	.text       start:0x8000D988 end:0x8000DA6C
-
-game/DrawIndexedLevelBox.c:
-	.text       start:0x8000DA6C end:0x8000DB20
-
-game/DrawChampionTurnIntro.c:
-	.text       start:0x8000DB20 end:0x8000E18C
-
-game/DrawScaleRecordQuadRuns.c:
-	.text       start:0x8000E18C end:0x8000E3A4
-
-game/DrawChampionOverlay.c:
-	.text       start:0x8000E3A4 end:0x8000FF00
-
-game/SetSlotModeFlag.c:
-	.text       start:0x8000FF00 end:0x8000FF20
-
-game/UpdateSlotModeIntegrator.c:
-	.text       start:0x8000FF20 end:0x80010130
-
-game/sweep/sweep_80010130.c:
-	.text       start:0x80010130 end:0x8001013C
-
-game/InitAspectRatioStructAndPlaySound.c:
-	.text       start:0x8001013C end:0x800101E4
-
-game/FreeLevelTextureSets.c:
-	.text       start:0x800101E4 end:0x80010238
-
-game/LoadLevelTextureSets.c:
-	.text       start:0x80010238 end:0x800104E8
+game/ChampionDraw.c:
+	.text       start:0x8000D4C4 end:0x800104E8
+	.sdata2     start:0x8029C9A8 end:0x8029CA80
 
 game/UpdateFollowerActor.c:
 	.text       start:0x800104E8 end:0x80010690
@@ -474,38 +442,9 @@ game/MeshParticleBurst.c:
 game/fn_8003B5FC.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
-game/StepTrailPool.c:
-	.text       start:0x8003B620 end:0x8003B7EC
-
-game/BuildWavePool.c:
-	.text       start:0x8003B7EC end:0x8003BC88
-
-game/DrawWavePool.c:
-	.text       start:0x8003BC88 end:0x8003C208
-
-game/StepWavePool.c:
-	.text       start:0x8003C208 end:0x8003C4A0
-
-game/TrailPoolParticles.c:
-	.text       start:0x8003C4A0 end:0x8003CAE0
-
-game/StepParticlePool.c:
-	.text       start:0x8003CAE0 end:0x8003CC90
-
-game/BuildRibbonPool.c:
-	.text       start:0x8003CC90 end:0x8003CEA4
-
-game/RibbonPoolParticles.c:
-	.text       start:0x8003CEA4 end:0x8003D7C4
-
-game/BuildNoisePool.c:
-	.text       start:0x8003D7C4 end:0x8003DC4C
-
-game/DrawNoisePool.c:
-	.text       start:0x8003DC4C end:0x8003E1BC
-
-game/StepNoisePool.c:
-	.text       start:0x8003E1BC end:0x8003E3D4
+game/ParticlePools.c:
+	.text       start:0x8003B620 end:0x8003E3D4
+	.sdata2     start:0x8029D210 end:0x8029D278
 
 game/fn_8003E3D4.c:
 	.text       start:0x8003E3D4 end:0x8003E43C
@@ -880,63 +819,10 @@ game/Mtx44Mtx33Convert.c:
 game/Nop_80069BDC.c:
 	.text       start:0x80069BDC end:0x80069BE0
 
-game/UpdateSuddenDeathThrowResult.c:
-	.text       start:0x80069BE0 end:0x8006B074
+game/ThrowResult.c:
+	.text       start:0x80069BE0 end:0x8006DC00
 	.data       start:0x8016C2D8 end:0x8016C348
-
-game/DrawAttractModeThrowMarkerBoard.c:
-	.text       start:0x8006B074 end:0x8006BC50
-
-game/DrawAlphaBlendedOffsetQuad.c:
-	.text       start:0x8006BC50 end:0x8006BD98
-
-game/DrawWindowFrame.c:
-	.text       start:0x8006BD98 end:0x8006C4F0
-
-game/sweep_data/fn_8006C4F0.c:
-	.text       start:0x8006C4F0 end:0x8006C580
-
-game/sweep_data/DrawSplitFrame.c:
-	.text       start:0x8006C580 end:0x8006C68C
-
-game/sweep_data/fn_8006C68C.c:
-	.text       start:0x8006C68C end:0x8006C71C
-
-game/sweep_data/DrawWideFrame.c:
-	.text       start:0x8006C71C end:0x8006C7D4
-
-game/sweep_data/DrawFrameWithIconUnlessOne.c:
-	.text       start:0x8006C7D4 end:0x8006C8D0
-
-game/sweep_data/DrawFrameWithIconWhenSet.c:
-	.text       start:0x8006C8D0 end:0x8006C9C8
-
-game/sweep_data/DrawSmallFrame.c:
-	.text       start:0x8006C9C8 end:0x8006CA88
-
-game/sweep_data/fn_8006CA88.c:
-	.text       start:0x8006CA88 end:0x8006CAF4
-
-game/sweep_data/fn_8006CAF4.c:
-	.text       start:0x8006CAF4 end:0x8006CB7C
-
-game/TickChannelApproachValues.c:
-	.text       start:0x8006CB7C end:0x8006CCF0
-
-game/StartThrowResultScreen.c:
-	.text       start:0x8006CCF0 end:0x8006CE34
-
-game/ResetThrowResultLayoutPhases.c:
-	.text       start:0x8006CE34 end:0x8006D49C
-
-game/CopyPlayerCustomization.c:
-	.text       start:0x8006D49C end:0x8006D57C
-
-game/InitThrowResultScreen.c:
-	.text       start:0x8006D57C end:0x8006D70C
-
-game/ResetThrowResultBoardLayout.c:
-	.text       start:0x8006D70C end:0x8006DC00
+	.sdata2     start:0x8029DE88 end:0x8029DF88
 
 game/ActorExtraDataGroup.c:
 	.text       start:0x8006DC00 end:0x8006DE64
@@ -1071,21 +957,10 @@ game/SetActorExtraDataByteField0x27.c:
 game/ScorecardStateUpdate.c:
 	.text       start:0x800749B0 end:0x80074C78
 
-game/DrawScorecardRanking.c:
-	.text       start:0x80074C78 end:0x80075208
-
-game/DrawScorecardHeadToHead.c:
-	.text       start:0x80075208 end:0x80075838
-
-game/TickScorecardState.c:
-	.text       start:0x80075838 end:0x80075F70
+game/Scorecard.c:
+	.text       start:0x80074C78 end:0x800767B8
 	.data       start:0x8016CCD0 end:0x8016CCF0
-
-game/ScorecardState.c:
-	.text       start:0x80075F70 end:0x80075FB0
-
-game/ScorecardStateInit.c:
-	.text       start:0x80075FB0 end:0x800767B8
+	.sdata2     start:0x8029E140 end:0x8029E258
 
 game/SeedPreviewTransitionParams.c:
 	.text       start:0x800767B8 end:0x80076994
@@ -1282,27 +1157,13 @@ game/BottleCapGallery.c:
 game/sweep/sweep_8008C654.c:
 	.text       start:0x8008C654 end:0x8008C6C8
 
-game/TickTimedSequence.c:
-	.text       start:0x8008C6C8 end:0x8008C890
-
-game/StartTimedSequence.c:
-	.text       start:0x8008C890 end:0x8008CA48
-
-game/InitActorCode40.c:
-	.text       start:0x8008CA48 end:0x8008CB1C
-
-game/TickActorCode39.c:
-	.text       start:0x8008CB1C end:0x8008DD40
+game/ActorCode40.c:
+	.text       start:0x8008C6C8 end:0x8008DE7C
 	.data       start:0x8016E1E0 end:0x8016E208
+	.sdata2     start:0x8029E7A0 end:0x8029E7F8
 
 game/sweep_data/sweep_data_8016E208.c:
 	.data       start:0x8016E208 end:0x8016E460
-
-game/AppendToFieldArray.c:
-	.text       start:0x8008DD40 end:0x8008DD60
-
-game/SetSlotVec3Field.c:
-	.text       start:0x8008DD60 end:0x8008DE7C
 
 game/BuildSideBasisFromDirection.c:
 	.text       start:0x8008DE7C end:0x8008DF74
@@ -1653,78 +1514,12 @@ game/RecomputePoolBounds.c:
 game/MergeAabbTreeRecursive.c:
 	.text       start:0x800B21B4 end:0x800B27CC
 
-game/ClipSegmentAgainstAabbPlanes.c:
-	.text       start:0x800B27CC end:0x800B2928
-
-game/TestSweepVsSkinnedMeshEntry.c:
-	.text       start:0x800B2928 end:0x800B2AEC
-
-game/TestSweepVsFaceWithComputedNormal.c:
-	.text       start:0x800B2AEC end:0x800B2DB8
-
-game/TestSweepVsStaticMeshEntry.c:
-	.text       start:0x800B2DB8 end:0x800B2F74
-
-game/AccumulateSweepAgainstFaceRecordList.c:
-	.text       start:0x800B2F74 end:0x800B30A0
-
-game/TestSweepVsFacePlaneAndPolygon.c:
-	.text       start:0x800B30A0 end:0x800B32D0
-
-game/PushSweepEndOutOfNode.c:
-	.text       start:0x800B32D0 end:0x800B3768
-
-game/PushPointOutOfCapsule.c:
-	.text       start:0x800B3768 end:0x800B3C44
-
-game/TestSweepVsFaceMesh.c:
-	.text       start:0x800B3C44 end:0x800B3D4C
-
-game/TestSweepVsFacePlaneAndPolygonAlt.c:
-	.text       start:0x800B3D4C end:0x800B3F90
-
-game/TestVerticalProbeVsActor.c:
-	.text       start:0x800B3F90 end:0x800B44E8
-
-game/ResolveCircleOverlapXZ.c:
-	.text       start:0x800B44E8 end:0x800B4620
-
-game/TestSweepVsFacePlaneAndPolygonWithThreshold.c:
-	.text       start:0x800B4620 end:0x800B4A04
-
-game/ResolveSweepVsCapsuleNode.c:
-	.text       start:0x800B4A04 end:0x800B4D38
-
-game/ResolveSweepVsQuadFootprint.c:
-	.text       start:0x800B4D38 end:0x800B504C
-
-game/FindNearestSteppableNodeY.c:
-	.text       start:0x800B504C end:0x800B5268
-
-game/ResolveActorSweepCollision.c:
-	.text       start:0x800B5268 end:0x800B5674
-
-game/CollectAabbNodesAlongClippedSegment.c:
-	.text       start:0x800B5674 end:0x800B5A94
+game/SweepCollision.c:
+	.text       start:0x800B27CC end:0x800B7C14
 	.data       start:0x8024FE30 end:0x8024FE70
 
 game/sweep_data/sweep_data_8024FE70.c:
 	.data       start:0x8024FE70 end:0x8024FFF0
-
-game/SegmentHitsPlane.c:
-	.text       start:0x800B5A94 end:0x800B5B54
-
-game/CollectSweepQueryNodes.c:
-	.text       start:0x800B5B54 end:0x800B66E0
-
-game/TestNodeCollisionCluster.c:
-	.text       start:0x800B66E0 end:0x800B76C8
-
-game/TestPointInsideConvexFaceRegion.c:
-	.text       start:0x800B76C8 end:0x800B7810
-
-game/QueryCollisionTreeRange.c:
-	.text       start:0x800B7810 end:0x800B7C14
 
 game/sweep/sweep_800B7C14.c:
 	.text       start:0x800B7C14 end:0x800B7C90
@@ -1926,70 +1721,9 @@ game/PadTriggerPopup.c:
 game/sweep_data/sweep_data_802500C0.c:
 	.data       start:0x802500C0 end:0x80250238
 
-game/InitActorVec6AndAngleFields.c:
-	.text       start:0x800BCB44 end:0x800BCBF8
-
-game/fn_800BCBF8.c:
-	.text       start:0x800BCBF8 end:0x800BCC38
-
-game/StartSceneViewFollow.c:
-	.text       start:0x800BCC38 end:0x800BCD38
-
-game/StartSceneViewRebound.c:
-	.text       start:0x800BCD38 end:0x800BCF70
-
-game/StartSceneViewReactionShot.c:
-	.text       start:0x800BCF70 end:0x800BD57C
-
-game/PlaceFollowViewEye.c:
-	.text       start:0x800BD57C end:0x800BD6A8
-
-game/fn_800BD6A8.c:
-	.text       start:0x800BD6A8 end:0x800BD73C
-
-game/StartArcChaseCamera.c:
-	.text       start:0x800BD73C end:0x800BD990
-
-game/AimTrailMarkerSetup.c:
-	.text       start:0x800BD990 end:0x800BDAA8
-
-game/ViewOrbitHelpers.c:
-	.text       start:0x800BDAA8 end:0x800BDD28
-	.sdata2     start:0x8029EE60 end:0x8029EE68
-
-game/RunPerPlayerTypeDispatchLoop.c:
-	.text       start:0x800BDD28 end:0x800BDDA4
-
-game/UpdateSceneViewTransition.c:
-	.text       start:0x800BDDA4 end:0x800BDE9C
-
-game/UpdateSceneViewSideLook.c:
-	.text       start:0x800BDE9C end:0x800BDF60
-
-game/UpdateSceneViewLookAtTarget.c:
-	.text       start:0x800BDF60 end:0x800BDFC0
-
-game/UpdateSceneViewSideOrbit.c:
-	.text       start:0x800BDFC0 end:0x800BE088
-
-game/UpdateSceneViewFacingUp.c:
-	.text       start:0x800BE088 end:0x800BE17C
-
-game/UpdateFollowSceneViewCamera.c:
-	.text       start:0x800BE17C end:0x800BE398
-	.sdata2     start:0x8029EE68 end:0x8029EE70
-
-game/UpdateSceneViewChaseTarget.c:
-	.text       start:0x800BE398 end:0x800BE478
-
-game/UpdateSceneViewSpringFollow.c:
-	.text       start:0x800BE478 end:0x800BE6B8
-
-game/Nop_800BE6B8.c:
-	.text       start:0x800BE6B8 end:0x800BE6BC
-
-game/UpdateSceneViewOrbitFollow.c:
-	.text       start:0x800BE6BC end:0x800BEB88
+game/SceneViewCameras.c:
+	.text       start:0x800BCB44 end:0x800BEB88
+	.sdata2     start:0x8029EE60 end:0x8029EE70
 
 game/Nop_800BEB88.c:
 	.text       start:0x800BEB88 end:0x800BEB8C
@@ -3083,7 +2817,7 @@ game/TexObjCache.c:
 	.text       start:0x8012D7E0 end:0x8012DD0C
 	.sdata2     start:0x8029FDA8 end:0x8029FDB8
 
-game/fn_8012DD0C.c:
+game/DrawDepthSortedDrawList.c:
 	.text       start:0x8012DD0C end:0x8012DD44
 
 game/DrawDepthSortedDraws.c:
@@ -3092,10 +2826,10 @@ game/DrawDepthSortedDraws.c:
 game/DepthSortedDrawList.c:
 	.text       start:0x8012DFA8 end:0x8012E4DC
 
-game/ClearStreamBuffer.c:
+game/ClearDepthSortedDrawList.c:
 	.text       start:0x8012E4DC end:0x8012E504
 
-game/AllocStreamBuffer.c:
+game/AllocDepthSortedDrawList.c:
 	.text       start:0x8012E504 end:0x8012E548
 
 game/DvdReadMode.c:

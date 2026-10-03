@@ -12,7 +12,6 @@
 #include "game/fabsf.h"
 
 extern f32 kSteerRate;
-extern const f32 kSteerEpsilon;
 
 /* Puts in `heading` the direction `actor` faces turned toward the unit
  * direction `want`: kSteerRate times the difference, over `dt` seconds. */
@@ -23,7 +22,7 @@ static inline void SteerHeadingToward(Vec *heading, Actor *actor, Vec *want, f32
 
     SubVec(&delta, want, &actor->rot[2]);
     turn = kSteerRate * NormalizeVec3(&delta);
-    if (fabsf(turn) <= kSteerEpsilon) {
+    if (fabsf(turn) <= 1e-07f) {
         heading->x = actor->rot[2].x;
         heading->y = actor->rot[2].y;
         heading->z = actor->rot[2].z;

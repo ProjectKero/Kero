@@ -1,8 +1,7 @@
 #include <dolphin/types.h>
 #include "m2c_macros.h"
+#include <dolphin/pad.h>
 #include "game/DriveRumbleMotor.h"
-
-void PADControlMotor(s32 chan, u32 command);
 
 /**
  * @note Address: 0x8013F7B8

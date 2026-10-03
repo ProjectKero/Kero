@@ -16,11 +16,12 @@ typedef struct DepthSortedDraw {
     void *vertices; /* the primitive's blended vertex buffer, or NULL */
 } DepthSortedDraw;
 
+/* A frame's depth-sorted draws (Scene::drawStream). */
 typedef struct DepthSortedDrawList {
     DepthSortedDraw *root;
     s32 count;
-    DepthSortedDraw entries[1];
-} DepthSortedDrawList;
+    DepthSortedDraw entries[512];
+} DepthSortedDrawList; /* size 0x3008 */
 
 void AddDepthSortedDrawDepthFirst(DepthSortedDrawList *list, f32 depth, void *owner, void *item, void *vertices);
 void AddDepthSortedDraw(DepthSortedDrawList *list, void *owner, void *item, void *vertices, f32 depth);

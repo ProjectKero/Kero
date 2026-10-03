@@ -13,8 +13,8 @@ void RgbToHsv(f32 *hsva, f32 *rgba);
  * 0 to 1 and wraps). */
 static inline void AdvanceHue(f32 *hsva, f32 delta) {
     hsva[0] = hsva[0] + delta;
-    if (hsva[0] >= lbl_8029D228) {
-        hsva[0] = hsva[0] - lbl_8029D228;
+    if (hsva[0] >= 1.0f) {
+        hsva[0] = hsva[0] - 1.0f;
     }
 }
 
