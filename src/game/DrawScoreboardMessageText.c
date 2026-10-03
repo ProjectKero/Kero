@@ -20,50 +20,48 @@
 
 
 extern void *lbl_8016A384[]; /* per-language pointer table, real shape unconfirmed */
-/* Real .data blob (font-atlas glyph/quad layout table) - shape not
- * independently confirmed, kept as raw offset casts from its own base
- * address like the rest of this function. */
 
-u8 lbl_80250130[264] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0xE8, 0x00, 0x78,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0xE8, 0x00, 0x90,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x50, 0x00, 0x78,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0xBD, 0x00, 0xB4,
-    0xFF, 0xCE, 0x00, 0x00, 0x01, 0x5A, 0x00, 0x98,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x48, 0x00, 0xB0,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x88, 0x01, 0x40,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x88, 0x01, 0x40,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x88, 0x00, 0xE0,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x88, 0x01, 0x10,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x48, 0x00, 0x58,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x48, 0x00, 0x58,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x00, 0x18,
-    0x24, 0x00, 0x00, 0x00, 0x30, 0x00, 0x0C, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x00, 0x18,
-    0x24, 0x00, 0x0C, 0x00, 0x30, 0x00, 0x18, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x00, 0x18,
-    0x24, 0x00, 0x18, 0x00, 0x30, 0x00, 0x24, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x00, 0x18,
-    0x24, 0x00, 0x24, 0x00, 0x30, 0x00, 0x30, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xF4,
-    0xFF, 0xF0, 0x00, 0x21, 0x00, 0x00, 0xFF, 0xED,
-    0xFF, 0xEC, 0x00, 0x0A, 0xFF, 0xEC, 0xFF, 0xE8,
-    0x00, 0x18, 0x00, 0x36, 0x00, 0x48, 0x00, 0x4E,
-    0x00, 0x00, 0x00, 0x00, 0x18, 0x00, 0x18, 0x00,
-    0x00, 0x18, 0x00, 0x36, 0x00, 0x48, 0x00, 0x4E,
-    0x18, 0x00, 0x00, 0x00, 0x30, 0x00, 0x18, 0x00,
-    0x00, 0x18, 0x00, 0x36, 0x00, 0x48, 0x00, 0x4E,
-    0x0C, 0x00, 0x00, 0x00, 0x24, 0x00, 0x18, 0x00,
-    0x00, 0x4E, 0x00, 0x3A, 0x00, 0x5E, 0x00, 0x4A,
-    0x30, 0x00, 0x00, 0x00, 0x38, 0x00, 0x10, 0x00,
-    0x00, 0x4E, 0x00, 0x3A, 0x00, 0x5E, 0x00, 0x4A,
-    0x38, 0x00, 0x00, 0x00, 0x40, 0x00, 0x10, 0x00,
+/* The scoreboard message frame per style (DrawNineSliceFrame). */
+ScreenRect lbl_80250130[12] = {
+    { 0, 0, 232, 120 },
+    { 0, 0, 232, 144 },
+    { 0, 0, 336, 120 },
+    { 0, 0, 445, 180 },
+    { -50, 0, 346, 152 },
+    { 0, 0, 328, 176 },
+    { 0, 0, 392, 320 },
+    { 0, 0, 392, 320 },
+    { 0, 0, 392, 224 },
+    { 0, 0, 392, 272 },
+    { 0, 0, 328, 88 },
+    { 0, 0, 328, 88 },
+};
+
+/* The entry kind icons' uv rects. */
+TexturedRect lbl_80250190[4] = {
+    { 0, 0, 24, 24, 9216, 0, 12288, 3072 },
+    { 0, 0, 24, 24, 9216, 3072, 12288, 6144 },
+    { 0, 0, 24, 24, 9216, 6144, 12288, 9216 },
+    { 0, 0, 24, 24, 9216, 9216, 12288, 12288 },
+};
+
+/* Per-language x offsets of the two captions. */
+s16 lbl_802501D0[6] = { 0, 0, 0, -12, -16, 33 };
+s16 lbl_802501DC[6] = { 0, -19, -20, 10, -20, -24 };
+
+/* The item list's backing and marker rects. */
+TexturedRect lbl_802501E8[5] = {
+    { 24, 54, 72, 78, 0, 0, 6144, 6144 },
+    { 24, 54, 72, 78, 6144, 0, 12288, 6144 },
+    { 24, 54, 72, 78, 3072, 0, 9216, 6144 },
+    { 78, 58, 94, 74, 12288, 0, 14336, 4096 },
+    { 78, 58, 94, 74, 14336, 0, 16384, 4096 },
 };
 
 /**
  * @note Address: 0x800BF0FC
  * @note Size: 0x850
- * @note Match: 77.50% (fuzzy)
+ * @note Match: 84.88% (fuzzy)
  *
  * Real message/scoreboard text-and-quad draw helper, dispatching on
  * `arg0->style` (0-11) to pick which per-style
@@ -97,7 +95,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     ClearVtxDesc(0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_S16, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_S16, 14);
-    DrawNineSliceFrame(&((ScreenRect *) lbl_80250130)[arg0->style], 2, arg0->style < 3 ? 0 : -1);
+    DrawNineSliceFrame(&lbl_80250130[arg0->style], 2, arg0->style < 3 ? 0 : -1);
 
     var_r27 = arg0->items;
     var_r24 = 0;
@@ -105,7 +103,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     while (var_r24 < (s32) arg0->itemCount) {
         u8 entryKind = var_r27->icon;
         if ((s32) entryKind > 0) {
-            DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + ((entryKind - 1) * 0x10)), 1, 0x2E, var_r28);
+            DrawQuadOffsetXY(&lbl_80250190[entryKind - 1], 1, 0x2E, var_r28);
         }
         var_r27 += 1;
         var_r28 += 0x18;
@@ -132,7 +130,7 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         DrawNineSliceTitleOrnaments(3, 0xB, 0x1A, 4, 0x10D, 0xB, 0xF0, 4, 1);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][3], 0x12, (f32) (*(s16 *) (lbl_80250130 + 0xA0 + (GetLanguage() * 2)) + 0x64), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, lbl_80169E40[GetLanguage()][3], 0x12, (f32) (lbl_802501D0[GetLanguage()] + 0x64), 11.0f, 1.0f);
         var_r24_2 = 0x4D;
         var_r25 = 0x38;
         break;
@@ -165,10 +163,10 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
     case 10:
     case 11:
         DrawNineSliceTitleOrnaments(0x19, 0xB, 0x30, 4, 0x118, 0xB, 0xFA, 4, 1);
-        DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0x60 + 0x10), 1, 0x116, 0x2E);
+        DrawQuadOffsetXY(&lbl_80250190[1], 1, 0x116, 0x2E);
         SetVtxAttr(GX_VTXFMT0, GX_VA_POS, GX_DIRECT, GX_POS_XYZ, GX_F32, 0);
         SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
-        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[GetLanguage()], 0x12, (f32) (*(s16 *) (lbl_80250130 + 0xAC + (GetLanguage() * 2)) + 0x80), 11.0f, 1.0f);
+        DrawTextGlyphs(0x1E6173FF, (char *) lbl_8016A384[GetLanguage()], 0x12, (f32) (lbl_802501DC[GetLanguage()] + 0x80), 11.0f, 1.0f);
         var_r24_2 = 0x1F;
         var_r25 = 0x30;
         break;
@@ -210,20 +208,19 @@ s32 DrawScoreboardMessageText(PadTriggerPopupRecord *arg0, s32 arg1) {
         BindTextTexture(entry->boundIndex);
         FlushChannelState();
         if (arg0->style == 5) {
-            DrawQuadOffsetXY((TexturedRect *) (lbl_80250130 + 0xB8), 1, 0x29, var_r30 * 0x18);
+            DrawQuadOffsetXY(&lbl_802501E8[0], 1, 0x29, var_r30 * 0x18);
         } else {
-            DrawQuadOffsetY((TexturedRect *) (lbl_80250130 + 0xB8), 1, var_r30 * 0x18);
+            DrawQuadOffsetY(&lbl_802501E8[0], 1, var_r30 * 0x18);
         }
         if (arg0->style >= 6U) {
-            u8 *base = lbl_80250130 + 0xB8;
             var_r27_2 = 0;
             var_r25_2 = arg0->items;
             var_r26_2 = 0;
             while (var_r27_2 < (s32) arg0->itemCount) {
                 if (g_currentSaveSlot->fuvObjectsShown & ((u64) 1 << var_r25_2->id)) {
-                    DrawQuadOffsetY((TexturedRect *) (base + 0x30), 1, var_r26_2);
+                    DrawQuadOffsetY(&lbl_802501E8[3], 1, var_r26_2);
                 } else {
-                    DrawQuadOffsetY((TexturedRect *) (base + 0x40), 1, var_r26_2);
+                    DrawQuadOffsetY(&lbl_802501E8[4], 1, var_r26_2);
                 }
                 var_r25_2 += 1;
                 var_r26_2 += 0x18;
