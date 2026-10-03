@@ -36,6 +36,7 @@
 #include "game/SetScreenFadeOverlayEasingType.h"
 #include "game/FadeColors.h"
 #include "game/Color4f.h"
+#include "game/macros.h"
 
 
 
@@ -868,7 +869,7 @@ void InitScorecardState(void) {
             ctx->rank[pos] = (u8) rank;
             prevBest = bestVal;
 
-            clamped = bestVal > 99999 ? 99999 : bestVal;
+            clamped = MIN(bestVal, 99999);
             digitCount = 0;
             while (clamped != 0) {
                 ctx->digits[pos][digitCount] = (u8) (clamped % 10);

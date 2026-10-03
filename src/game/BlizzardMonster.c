@@ -430,7 +430,7 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
         f32 spreadA;
         f32 spreadB;
 
-        SinCosPoly(&sinR, &cosR, (body->unk64 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000));
+        SinCosPoly(&sinR, &cosR, RANDOM_SPREAD(body->unk64));
         az = body->dirZ;
         nx = -body->dirX;
         body->state = 3;
@@ -439,8 +439,8 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
         launchDir.x = az * cosR - nx * sinR;
         launchDir.z = nx * cosR + az * sinR;
         body->mode = 3;
-        spreadA = (body->unk68 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
-        spreadB = (body->unk6C / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
+        spreadA = RANDOM_SPREAD(body->unk68);
+        spreadB = RANDOM_SPREAD(body->unk6C);
         StartWalkerLaunch(player, &launchDir, body->unk5C + spreadA, body->unk60 + spreadB);
         BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
         body->unk08 = 0;

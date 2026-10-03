@@ -352,12 +352,12 @@ static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *
         dx = dx * inv;
         dz = dz * inv;
     }
-    SinCosPoly(&sinTurn, &cosTurn, (sub->spreadDir / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000));
+    SinCosPoly(&sinTurn, &cosTurn, RANDOM_SPREAD(sub->spreadDir));
     part->anchor.x = dx * cosTurn - dz * sinTurn;
     part->anchor.y = 0.0f;
     part->anchor.z = dz * cosTurn + dx * sinTurn;
-    speedKick = (sub->spreadSpeed / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
-    angleKick = (sub->spreadAngle / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
+    speedKick = RANDOM_SPREAD(sub->spreadSpeed);
+    angleKick = RANDOM_SPREAD(sub->spreadAngle);
     SetCurrentSlotFlag0x92();
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;

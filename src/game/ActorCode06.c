@@ -1572,7 +1572,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             if ((u8) body->unk03 != 0) {
                 temp_r3_7 = temp_r31_7->extraData;
                 temp_r29 = temp_r3_7->sweep;
-                SinCosPoly(&spC, &sp8, (body->unk14 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000));
+                SinCosPoly(&spC, &sp8, RANDOM_SPREAD(body->unk14));
                 temp_f3_6 = body->launchDirZ;
                 temp_f4_3 = body->launchDirX;
                 temp_r29->anchor.x = (f32) ((temp_f4_3 * sp8) - (temp_f3_6 * spC));
@@ -1580,7 +1580,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 temp_r29->anchor.z = (f32) ((temp_f3_6 * sp8) + (temp_f4_3 * spC));
                 temp_f1_9 = (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
                 var_f31 += (body->unk18 / 16384.0f) * temp_f1_9;
-                var_f30 += (body->unk1C / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
+                var_f30 += RANDOM_SPREAD(body->unk1C);
             }
             ResetWalkerForLaunch(temp_r31_7, 0, var_f31, var_f30);
             body->unk02 = 0U;

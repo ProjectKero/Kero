@@ -4,4 +4,8 @@
 /* The number of elements in array `a` (not a pointer). */
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
+/* The smaller and the larger of `a` and `b`; each argument may be evaluated twice. */
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
 #endif

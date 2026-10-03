@@ -239,12 +239,12 @@ s32 TickActorCode07(Scene *scene, Actor *actor) {
             if (0.0f != body->unk24) {
                 body->unk24 = body->unk24 - 2.0f * scene->frameDt;
             }
-            SinCosPoly(&sinV, &cosV, (body->unk3C / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000));
+            SinCosPoly(&sinV, &cosV, RANDOM_SPREAD(body->unk3C));
             sweep->anchor.x = body->dirX * cosV - body->dirZ * sinV;
             sweep->anchor.y = 0.0f;
             sweep->anchor.z = body->dirZ * cosV + body->dirX * sinV;
-            spreadA = (body->unk40 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
-            spreadB = (body->unk44 / 16384.0f) * (f32) ((s32) (MTRandom() & 0x7FFF) - 0x4000);
+            spreadA = RANDOM_SPREAD(body->unk40);
+            spreadB = RANDOM_SPREAD(body->unk44);
             ResetWalkerForLaunch(player, 0, body->unk34 + spreadA, body->unk38 + spreadB);
             body->state = 3;
             body->unk20 = 1.0f;

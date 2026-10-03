@@ -20,6 +20,7 @@
 #include "game/IndexedElementArray.h"
 #include "game/DrawActorMarkerGeometry.h"
 #include "game/ResourceSlotTable.h"
+#include "game/macros.h"
 
 
 
@@ -475,7 +476,7 @@ void FlushActorMarkerQueue(ActorMarkerQueue *queue) {
                     Vec size;
 
                     SubVec(&size, (Vec *) (node + 0x2C), (Vec *) (node + 0x20));
-                    scale = size.x > size.y ? size.x : size.y;
+                    scale = MAX(size.x, size.y);
                     if (scale < size.z) {
                         scale = size.z;
                     }

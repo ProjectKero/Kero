@@ -6,6 +6,7 @@
 #include "game/GameSystem.h"
 #include "game/DvdReadMode.h"
 #include "game/StreamBuffer.h"
+#include "game/macros.h"
 
 /**
  * @note Address: 0x8012E55C
@@ -77,7 +78,7 @@ int ServiceStreamBuffer(StreamBuffer* self, void* dst, u32 size)
     int status;
 
     if (self->cachedAvail != 0) {
-        total = (self->cachedAvail < size) ? self->cachedAvail : size;
+        total = MIN(self->cachedAvail, size);
         memcpy(dst, self->cachedReadPtr, total);
         self->cachedReadPtr += total;
         dst = (u8*) dst + total;

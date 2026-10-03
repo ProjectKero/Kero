@@ -6,6 +6,7 @@
 #include "game/GameSystem.h"
 #include "game/StreamBuffer.h"
 #include "game/DvdReadMode.h"
+#include "game/macros.h"
 
 extern DvdStreamStatusCallback g_dvdStreamStatusCallback;
 
@@ -53,7 +54,7 @@ s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *s
     s32 remaining;
 
     if (stream->cachedAvail != 0) {
-        total = (stream->cachedAvail < transferSize) ? stream->cachedAvail : transferSize;
+        total = MIN(stream->cachedAvail, transferSize);
         memcpy(dst, stream->cachedReadPtr, total);
         stream->cachedReadPtr += total;
         dst = (u8 *) dst + total;
@@ -142,7 +143,7 @@ s32 ServiceLargeStreamBuffer(void *dst, u32 elemSize, u32 count, StreamBuffer *s
             stream->cachedReadPtr = stream->data;
 
             {
-                s32 finalChunk = (stream->flag < remaining) ? stream->flag : remaining;
+                s32 finalChunk = MIN(stream->flag, remaining);
                 memcpy(dst, stream->cachedReadPtr, finalChunk);
                 stream->cachedReadPtr += finalChunk;
                 total += finalChunk;
