@@ -392,39 +392,13 @@ game/ReleaseActorPoolNode.c:
 game/AllocChildActorWithShapeRecordBuffer.c:
 	.text       start:0x8002F628 end:0x8002F8D8
 
-game/UpdateMotionNode.c:
-	.text       start:0x8002F8D8 end:0x80030964
+game/Motion.c:
+	.text       start:0x8002F8D8 end:0x8003268C
 	.data       start:0x80167D48 end:0x80167DC4
+	.sdata2     start:0x8029D018 end:0x8029D060
 
 game/GameStates_5.c:
 	.data       start:0x80167DC4 end:0x80167DC8
-
-game/InitUvRotateMotion.c:
-	.text       start:0x80030964 end:0x80030A40
-
-game/GetScrollSurfaceVelocity.c:
-	.text       start:0x80030A40 end:0x80031980
-
-game/ScatterTreeTextureOffsets.c:
-	.text       start:0x80031980 end:0x80031B24
-
-game/UpdateTreeScrollMotion.c:
-	.text       start:0x80031B24 end:0x80031CB4
-
-game/UpdateFrameSequenceMotion.c:
-	.text       start:0x80031CB4 end:0x80031FD0
-
-game/UpdateScrollMotion.c:
-	.text       start:0x80031FD0 end:0x80032148
-
-game/fn_80032148.c:
-	.text       start:0x80032148 end:0x800321B0
-
-game/UpdateTransitionMotion.c:
-	.text       start:0x800321B0 end:0x8003254C
-
-game/AdvanceMotionProgress.c:
-	.text       start:0x8003254C end:0x8003268C
 
 game/MotionNodeOps.c:
 	.text       start:0x8003268C end:0x80032EF8

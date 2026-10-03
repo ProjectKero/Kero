@@ -1,0 +1,1079 @@
+#include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include <stdlib.h>
+#include "game/AlignedMtx44.h"
+#include "game/CollisionTree.h"
+#include "game/CosPoly.h"
+#include "game/CurveKey.h"
+#include "game/FloatEpsilon.h"
+#include "game/LerpVec3.h"
+#include "game/MotionNodeState.h"
+#include "game/MotionProgress.h"
+#include "game/PsVec.h"
+#include "game/QuatMath.h"
+#include "game/QuatSlerp.h"
+#include "game/QuatToMtx44.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/RenderSlotExtraData.h"
+#include "game/RotateVectors.h"
+#include "game/RotatePoint.h"
+#include "game/Scene.h"
+#include "game/SinCosPoly.h"
+#include "game/SinPoly.h"
+#include "game/TransformAndNormalizeVectors.h"
+#include "game/TransformPoint.h"
+#include "game/UpdateSceneViewProjection.h"
+#include "game/ComputeNormalizedDelta.h"
+#include "game/ComputeTriangleNormal.h"
+#include "game/fabsf.h"
+#include "game/GetAttachPointPositions.h"
+#include "game/sweep_data/UpdateMotionNode.h"
+#include "game/MathConstants.h"
+
+/* Motion time is counted in 4800ths of a second. */
+#define MOTION_TICKS_PER_SECOND 4800.0f
+#include "game/Actor.h"
+#include "game/DrawItemListSetup.h"
+#include "game/GetTextureCacheSlot.h"
+#include "game/ShapeRecord.h"
+#include "game/SharedConstants.h"
+#include "game/DolphinRuntimeState.h"
+#include "game/GetScrollSurfaceVelocity.h"
+#include <dolphin/os.h>
+#include "game/MTRandomFloat.h"
+#include "game/ScatterTreeTextureOffsets.h"
+#include "game/fn_80032148.h"
+
+
+
+
+
+
+
+
+
+
+/* One quad of a model's face stream: four corners, each a vertex index and a
+ * texture coordinate row index. */
+typedef struct ScrollQuad {
+    u16 vertex0;
+    u16 uv0;
+    u16 vertex1;
+    u16 uv1;
+    u16 vertex2;
+    u16 uv2;
+    u16 vertex3;
+    u16 uv3;
+} ScrollQuad;
+
+
+
+/* The rows of a matrix that maps to a node's frame, the way TransformPoint
+ * reads them: its basis rows, then its position. */
+static inline void BuildNodeFrame(f32 m[16], Actor *node) {
+    m[0] = node->basisRow0.x;
+    m[1] = node->basisRow0.y;
+    m[2] = node->basisRow0.z;
+    m[3] = 0.0f;
+    m[4] = node->basisRow1.x;
+    m[5] = node->basisRow1.y;
+    m[6] = node->basisRow1.z;
+    m[7] = 0.0f;
+    m[8] = node->basisRow2.x;
+    m[9] = node->basisRow2.y;
+    m[10] = node->basisRow2.z;
+    m[11] = 0.0f;
+    m[12] = node->pos.x;
+    m[13] = node->pos.y;
+    m[14] = node->pos.z;
+    m[15] = 1.0f;
+}
+
+/**
+ * @note Address: 0x8002F8D8
+ * @note Size: 0x108C
+ *
+ * The per-frame callback of scripted-motion nodes (treeState 8, entry 7 of
+ * the table TickCollisionTreeSiblings dispatches through): the state's kind picks the
+ * motion that steps by the frame time (dt) and moves the
+ * state's target, or the parent node for kinds that drive it.
+ *
+ * Kind 0 plays position and rotation tracks (the rotation matrix's rows
+ * become the target's basis; a target of MOTION_TARGET_VIEW is the scene's
+ * active camera instead); 3 blends the camera's field of view between two
+ * ticks; 4 sways a parent render slot's vertical offset on a sine;
+ * 5 slides and 6 turns by the eased progress' step, on the parent tree or
+ * on a local target; 22 spins about an axis; 8 places the parent's basis
+ * on a triangle of its own vertices; 9 and 11 put the target at a point
+ * in the parent's frame; 14 plays a curve of position and angles; 19
+ * starts the next entry of a sequence; 30 turns a texture matrix. Kinds
+ * 1, 15-18, 20, 21, 23, 26, 27 and 29 are stepped by their own updaters,
+ * and any other kind does nothing.
+ *
+ * NonMatching: register numbering (the node, target and tick swap
+ * callee-saved registers), kind 0's argument setup order around the clamp,
+ * and the frame matrices of kinds 9 and 11, which share one helper where
+ * retail has two copies. Its jump table is this unit's own .data.
+ */
+void UpdateMotionNode(Scene *scene, Actor *node) {
+    MotionNodeState *state = (MotionNodeState *) node->extraData;
+
+    switch (state->kind) {
+    case 1:
+        UpdateTransitionMotion(node, state, scene->frameDt);
+        break;
+    case 0: {
+        f32 dt = scene->frameDt;
+        Actor *target = (Actor *) state->target;
+
+        if (target != NULL) {
+            u32 tick;
+            Mtx44 mtx;
+            Quaternion rot;
+            Vec pos;
+
+            state->time += dt;
+            tick = (s32) (MOTION_TICKS_PER_SECOND * state->time);
+
+            if (state->u.tracks.pos.keys != NULL) {
+                u32 last = GetVecTrackLastFrame(&state->u.tracks.pos);
+                u32 frame = tick;
+
+                if (frame > last) {
+                    frame = last;
+                }
+                EvaluateVecTrack(&pos, &state->u.tracks.pos, frame);
+                if (target == MOTION_TARGET_VIEW) {
+                    Vec *eye = &g_scene->activeView->camera.eye;
+
+                    eye->x = pos.x;
+                    eye->y = pos.y;
+                    eye->z = pos.z;
+                } else {
+                    target->pos.x = pos.x;
+                    target->pos.y = pos.y;
+                    target->pos.z = pos.z;
+                }
+            }
+
+            if (state->u.tracks.rot.keys != NULL) {
+                u32 last = GetQuatTrackLastFrame(&state->u.tracks);
+
+                if (tick > last) {
+                    tick = last;
+                }
+                EvaluateQuatTrack(&rot, &state->u.tracks, tick);
+                QuatToMtx44(mtx, (f32 *) &rot);
+                if (target == MOTION_TARGET_VIEW) {
+                    SceneCamera *camera = &g_scene->activeView->camera;
+
+                    camera->right.x = mtx[0][0];
+                    camera->right.y = mtx[2][0];
+                    camera->right.z = mtx[1][0];
+                    camera->up.x = mtx[0][1];
+                    camera->up.y = mtx[2][1];
+                    camera->up.z = mtx[1][1];
+                    camera->forward.x = -mtx[0][2];
+                    camera->forward.y = -mtx[2][2];
+                    camera->forward.z = -mtx[1][2];
+                } else {
+                    target->basisRow0.x = mtx[0][0];
+                    target->basisRow0.y = mtx[2][0];
+                    target->basisRow0.z = mtx[1][0];
+                    target->basisRow1.x = mtx[0][1];
+                    target->basisRow1.y = mtx[2][1];
+                    target->basisRow1.z = mtx[1][1];
+                    target->basisRow2.x = -mtx[0][2];
+                    target->basisRow2.y = -mtx[2][2];
+                    target->basisRow2.z = -mtx[1][2];
+                    target->flags |= ACTOR_FLAG_ROTATED;
+                }
+            }
+        }
+        break;
+    }
+    case 3: {
+        f32 dt = scene->frameDt;
+        void *target = state->target;
+
+        if (target != NULL) {
+            u32 tick;
+
+            state->time += dt;
+            tick = (s32) (MOTION_TICKS_PER_SECOND * state->time);
+
+            if (target == MOTION_TARGET_VIEW && tick >= state->u.fov.startTick) {
+                SceneView *view = g_scene->activeView;
+                f32 fov;
+
+                if (tick < state->u.fov.endTick) {
+                    f32 t = (f32) (tick - state->u.fov.startTick) / (f32) (state->u.fov.endTick - state->u.fov.startTick);
+
+                    fov = state->u.fov.from * (1.0f - t) + state->u.fov.to * t;
+                } else {
+                    fov = state->u.fov.to;
+                }
+                if (view->fovY != fov) {
+                    view->fovY = fov;
+                    UpdateSceneViewProjection(view);
+                }
+            }
+        }
+        break;
+    }
+    case 4: {
+        f32 dt = scene->frameDt;
+        Actor *parent = node->parent;
+
+        if (parent != NULL) {
+            RenderSlotExtraData *slot = (RenderSlotExtraData *) parent->extraData;
+
+            if (slot != NULL) {
+                s32 turns;
+
+                state->u.sway.phase = dt * state->u.sway.rate + state->u.sway.phase;
+                turns = (s32) (state->u.sway.phase / (2.0f * PI_F));
+                if (abs(turns) >= 1) {
+                    state->u.sway.phase = state->u.sway.phase - (2.0f * PI_F) * (f32) turns;
+                }
+                state->u.sway.offset = state->u.sway.amplitude * SinPoly(state->u.sway.phase);
+                if (parent->subtype == 6) {
+                    slot->verticalOffset = state->u.sway.offset;
+                } else {
+                    slot->verticalOffset = state->u.sway.offset + state->u.sway.base;
+                }
+            }
+        }
+        break;
+    }
+    case 5: {
+        f32 dt = scene->frameDt;
+
+        if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
+            f32 progress = StepMotionProgress(state, dt);
+            Vec next;
+            Vec delta;
+
+            LerpVec3(&next, &state->u.slide.from, &state->u.slide.to, progress);
+            SubVec(&delta, &next, &state->u.slide.current);
+            state->u.slide.current = next;
+            if (state->flags & MOTION_FLAG_LOCAL) {
+                AddVecInPlace(&((LocalMotionTarget *) state->target)->position, &delta);
+            } else {
+                TranslateCollisionTree(node->parent, &delta, FALSE);
+            }
+        }
+        break;
+    }
+    case 6: {
+        f32 dt = scene->frameDt;
+
+        if (node->parent != NULL && MOTION_IS_RUNNING(state)) {
+            f32 progress = StepMotionProgress(state, dt);
+            Quaternion step;
+            Quaternion turned;
+            Mtx44 mtx;
+            Quaternion *last = &state->u.turn.last;
+
+            QuatSlerp((f32 *) &step, (f32 *) &state->u.turn.from, (f32 *) &state->u.turn.to, progress);
+            NormalizeQuat(&step, &step);
+            last->x = -last->x;
+            last->y = -last->y;
+            last->z = -last->z;
+            QuatMultiply(&turned, &step, last);
+            *last = step;
+            QuatToMtx44(mtx, (f32 *) &turned);
+            if (state->flags & MOTION_FLAG_LOCAL) {
+                Vec *direction = &((LocalMotionTarget *) state->target)->direction;
+
+                RotatePoint(direction, direction, mtx);
+            } else {
+                RotateCollisionTree(node->parent, mtx, FALSE);
+            }
+        }
+        break;
+    }
+    case 22: {
+        f32 dt = scene->frameDt;
+        f32 progress = StepMotionProgress(state, dt);
+        f32 axisAngle[4];
+        Quaternion quat;
+        Mtx44 mtx;
+
+        axisAngle[0] = state->u.spin.axis.x;
+        axisAngle[1] = state->u.spin.axis.y;
+        axisAngle[2] = state->u.spin.axis.z;
+        axisAngle[3] = state->u.spin.angle * progress;
+        AxisAngleToQuat(&quat, axisAngle);
+        QuatToMtx44(mtx, (f32 *) &quat);
+        if (state->flags & MOTION_FLAG_LOCAL) {
+            Vec *direction = &((LocalMotionTarget *) state->target)->direction;
+
+            RotatePoint(direction, direction, mtx);
+        } else {
+            Actor *parent = node->parent;
+
+            if (parent != NULL) {
+                TransformAndNormalizeVectors(mtx, &parent->basisRow0, &parent->basisRow0, 3);
+                parent->flags |= ACTOR_FLAG_ROTATED;
+            }
+        }
+        break;
+    }
+    case 8: {
+        Actor *target = (Actor *) state->target;
+
+        if (target != NULL && node->parent != NULL) {
+            Vec corners[3];
+
+            GetAttachPointPositions((Actor *) node->parent, 3, state->u.snap.vertices, corners, 0);
+            ComputeTriangleNormal(&target->basisRow1, &corners[0], &corners[1], &corners[2]);
+            ComputeNormalizedDelta(&target->basisRow0, &corners[0], &corners[2]);
+            CrossVec(&target->basisRow0, &target->basisRow1, &target->basisRow2);
+            CrossVec(&target->basisRow1, &target->basisRow2, &target->basisRow0);
+            target->flags |= ACTOR_FLAG_ROTATED;
+            target->pos.x = (1.0f / 3.0f) * (corners[2].x + (corners[0].x + corners[1].x));
+            target->pos.y = (1.0f / 3.0f) * (corners[2].y + (corners[0].y + corners[1].y));
+            target->pos.z = (1.0f / 3.0f) * (corners[2].z + (corners[0].z + corners[1].z));
+        }
+        break;
+    }
+    case 9: {
+        Actor *target = (Actor *) state->target;
+
+        if (target != NULL && node->parent != NULL) {
+            f32 frame[16];
+
+            BuildNodeFrame(frame, node->parent);
+            TransformPoint(&target->pos, &state->u.place.point, frame);
+        }
+        break;
+    }
+    case 11: {
+        Actor *target = (Actor *) state->target;
+
+        if (target != NULL && node->parent != NULL) {
+            f32 frame[16];
+
+            BuildNodeFrame(frame, node->parent);
+            if (state->flags & MOTION_FLAG_LOCAL) {
+                LocalMotionTarget *local = (LocalMotionTarget *) target;
+
+                switch (local->kind) {
+                case 2:
+                    break;
+                case 1:
+                    TransformPoint(&local->position, &state->u.place.point, frame);
+                    break;
+                case 3:
+                    RotatePoint(&local->direction, &state->u.place.localDirection, frame);
+                    break;
+                }
+            } else {
+                TransformPoint(&target->pos, &state->u.place.point, frame);
+                RotateVectors(frame, &target->basisRow0, &state->u.place.direction, 3);
+                target->flags |= ACTOR_FLAG_ROTATED;
+            }
+        }
+        break;
+    }
+    case 14: {
+        f32 dt = scene->frameDt;
+        Actor *target = (Actor *) state->target;
+
+        if (target != NULL) {
+            f32 frame;
+
+            state->time += dt;
+            frame = 30.0f * state->time;
+            if (state->u.curve.keyCount > 0 && state->u.curve.keys != NULL) {
+                f32 values[6];
+                Mtx44 mtx;
+
+                if (frame > (f32) state->u.curve.lastFrame) {
+                    frame = (f32) state->u.curve.lastFrame;
+                }
+                EvaluateCurveChannel(&state->u.curve, 6, values, frame);
+                RotZXYToMtx44(mtx, PI_F * values[4] / 180.0f, PI_F * values[3] / 180.0f, PI_F * values[5] / 180.0f);
+                if (target == MOTION_TARGET_VIEW) {
+                    SceneCamera *camera = &g_scene->activeView->camera;
+
+                    camera->eye.x = values[0];
+                    camera->eye.y = values[1];
+                    camera->eye.z = values[2];
+                    camera->right.x = mtx[0][0];
+                    camera->right.y = mtx[0][1];
+                    camera->right.z = mtx[0][2];
+                    camera->up.x = mtx[1][0];
+                    camera->up.y = mtx[1][1];
+                    camera->up.z = mtx[1][2];
+                    camera->forward.x = mtx[2][0];
+                    camera->forward.y = mtx[2][1];
+                    camera->forward.z = mtx[2][2];
+                } else {
+                    target->pos.x = values[0];
+                    target->pos.y = values[1];
+                    target->pos.z = values[2];
+                    target->basisRow0.x = mtx[0][0];
+                    target->basisRow0.y = mtx[0][1];
+                    target->basisRow0.z = mtx[0][2];
+                    target->basisRow1.x = mtx[1][0];
+                    target->basisRow1.y = mtx[1][1];
+                    target->basisRow1.z = mtx[1][2];
+                    target->basisRow2.x = mtx[2][0];
+                    target->basisRow2.y = mtx[2][1];
+                    target->basisRow2.z = mtx[2][2];
+                    target->flags |= ACTOR_FLAG_ROTATED;
+                }
+            }
+        }
+        break;
+    }
+    case 15:
+        UpdateScrollMotion(node, state, scene->frameDt);
+        break;
+    case 18:
+        UpdateFrameSequenceMotion(node, state, scene->frameDt);
+        break;
+    case 19:
+        if (state->u.sequence.count != 0 && (state->flags & MOTION_FLAG_DONE)
+            && (state->u.sequence.index != 0 || state->u.sequence.repeatsLeft != 0)
+            && state->u.sequence.durations[state->u.sequence.index] > 0.0f) {
+            if (state->u.sequence.index == 0 && state->u.sequence.repeatsLeft > 0) {
+                state->u.sequence.repeatsLeft--;
+            }
+            state->flags &= ~MOTION_FLAG_DONE;
+            state->time = 0.0f;
+            state->duration = state->u.sequence.durations[state->u.sequence.index];
+            state->u.sequence.index = (state->u.sequence.index + 1) % state->u.sequence.count;
+        }
+        break;
+    case 16:
+        fn_80032DE4(node, state, scene->frameDt);
+        break;
+    case 17:
+        StepTextureKeyframeMotion(node, state, scene->frameDt);
+        break;
+    case 20:
+        fn_80032AC0(node, state, scene->frameDt);
+        break;
+    case 21:
+        UpdateMatrixSpinMotion(node, state, scene->frameDt);
+        break;
+    case 23:
+        UpdateTreeScrollMotion(node, state, scene->frameDt);
+        break;
+    case 26:
+        InvokeOptionalFieldCallback(node, state);
+        break;
+    case 27:
+        UpdateFadeMotion(node, state, scene->frameDt);
+        break;
+    case 29:
+        UpdateFollowMotion(node, state, scene->frameDt);
+        break;
+    case 30: {
+        f32 dt = scene->frameDt;
+        if (state->u.uv.texture != NULL) {
+            f32 sinA;
+            f32 cosA;
+            DrawItemRecord *entry;
+
+            SinCosPoly(&sinA, &cosA, state->u.uv.angle);
+            entry = &state->u.uv.texture->items[state->u.uv.entry];
+            entry->unk18 = state->u.uv.m[0] * cosA + state->u.uv.m[1] * sinA;
+            entry->unk1C = -state->u.uv.m[0] * sinA + state->u.uv.m[1] * cosA;
+            entry->unk20 = state->u.uv.m[2] * cosA + state->u.uv.m[3] * sinA;
+            entry->unk24 = -state->u.uv.m[2] * sinA + state->u.uv.m[3] * cosA;
+            state->u.uv.angle = state->u.uv.rate * dt + state->u.uv.angle;
+            if (state->u.uv.angle > (2.0f * PI_F)) {
+                state->u.uv.angle = state->u.uv.angle - (2.0f * PI_F);
+            } else if (state->u.uv.angle < -(2.0f * PI_F)) {
+                state->u.uv.angle = state->u.uv.angle + (2.0f * PI_F);
+            }
+        }
+        break;
+    }
+    }
+}
+
+/**
+ * @note Address: 0x80030964
+ * @note Size: 0xDC
+ * @note Match: 100% (fuzzy)
+ * NonMatching only in its constants: they share the motion system's .sdata2 pool.
+ *
+ * Sets up kind 30 of UpdateMotionNode (a texture-matrix rotation) on
+ * `state`: the texture is the one `node`'s shape uses, the item is
+ * `entry` of it, the matrix to turn is that item's current one, the angle
+ * starts at zero and the rate is `degreesPerSecond` in radians.
+ */
+void InitUvRotateMotion(MotionNodeState *state, Actor *node, s32 entry, f32 degreesPerSecond) {
+    DrawItemList *texture = GetTextureCacheSlot(g_renderState.texBindingCache, g_scene->shapeTable->entries[node->shapeIndex].shape->firstPrimitive.textureId);
+
+    state->u.uv.texture = texture;
+    state->u.uv.entry = entry;
+    state->u.uv.m[0] = texture->items[entry].unk18;
+    state->u.uv.m[1] = texture->items[entry].unk1C;
+    state->u.uv.m[2] = texture->items[entry].unk20;
+    state->u.uv.m[3] = texture->items[entry].unk24;
+    state->u.uv.angle = 0.0f;
+    state->u.uv.rate = PI_F * degreesPerSecond / 180.0f;
+}
+
+#pragma always_inline on
+
+#pragma inline_max_size(2000)
+
+#pragma inline_max_total_size(20000)
+
+/* The row of texture coordinates `uv` as a float (1024 = 1.0). */
+static inline f32 UvU(s16 *uv) {
+    return PS_PAIR_FIRST(PsLoadS16PairGQR6(&uv[0], 10));
+}
+
+static inline f32 UvV(s16 *uv) {
+    return PS_PAIR_FIRST(PsLoadS16PairGQR6(&uv[1], 10));
+}
+
+/* The barycentric coordinates of `p` in the triangle (o, a, b) on the ground
+ * plane, `wa` for a and `wb` for b (the one for o is the rest); FALSE when the
+ * triangle is degenerate or faces the other way, or `p` is outside it. */
+static inline BOOL InsideTriangleXZ(Vec *o, Vec *a, Vec *b, Vec *p, f32 *wa, f32 *wb, f32 *wo) {
+    f32 ax = a->x - o->x;
+    f32 az = a->z - o->z;
+    f32 bx = b->x - o->x;
+    f32 bz = b->z - o->z;
+    f32 det = az * bx - ax * bz;
+    f32 inv;
+    f32 px;
+    f32 pz;
+
+    if (det < 1e-05f) {
+        return FALSE;
+    }
+    inv = 1.0f / det;
+    px = p->x - o->x;
+    pz = p->z - o->z;
+    *wb = inv * (az * px - ax * pz);
+    *wa = inv * (pz * bx - px * bz);
+    *wo = 1.0f - (*wa + *wb);
+    if (*wa < 0.0f || *wa > 1.0f || *wb < 0.0f || *wb > 1.0f || *wo < 0.0f
+        || *wo > 1.0f) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* How the position of the corner (pi, ti) changes with the texture coordinate
+ * along its two edges to the corners (pj, tj) and (pk, tk): the sum of each
+ * edge's position difference over its coordinate difference (an edge whose
+ * coordinate does not change adds nothing). */
+static inline void CornerTangent(Vec *tangent, Vec *pi, f32 ti, Vec *pj, f32 tj, Vec *pk, f32 tk) {
+    Vec edge;
+    f32 dt = tj - ti;
+
+    if (fabsf(dt) > 1e-05f) {
+        f32 inv = 1.0f / dt;
+
+        SubVec(&edge, pj, pi);
+        ScaleVec(tangent, &edge, inv);
+    } else {
+        tangent->x = 0.0f;
+        tangent->y = 0.0f;
+        tangent->z = 0.0f;
+    }
+    dt = tk - ti;
+    if (fabsf(dt) > 1e-05f) {
+        f32 inv = 1.0f / dt;
+
+        SubVec(&edge, pk, pi);
+        ScaleVec(&edge, &edge, inv);
+        AddVecInPlace(tangent, &edge);
+    }
+}
+
+/* The velocity of the surface at a point with weights w0, w1, w2 over the
+ * triangle whose corners are (p0, uv0), (p1, uv1) and (p2, uv2): the u
+ * tangent there times link->scrollU plus the v tangent times link->scrollV. */
+static inline void TriangleScrollVelocity(Vec *out, ActorPairEffectExtraData *link, Vec *p0, s16 *uv0, f32 w0,
+                                          Vec *p1, s16 *uv1, f32 w1, Vec *p2, s16 *uv2, f32 w2) {
+    Vec uTan0;
+    Vec vTan0;
+    Vec uTan1;
+    Vec vTan1;
+    Vec uTan2;
+    Vec vTan2;
+    Vec sum;
+
+    CornerTangent(&uTan0, p0, UvU(uv0), p1, UvU(uv1), p2, UvU(uv2));
+    CornerTangent(&vTan0, p0, UvV(uv0), p1, UvV(uv1), p2, UvV(uv2));
+    CornerTangent(&uTan1, p1, UvU(uv1), p0, UvU(uv0), p2, UvU(uv2));
+    CornerTangent(&vTan1, p1, UvV(uv1), p0, UvV(uv0), p2, UvV(uv2));
+    CornerTangent(&uTan2, p2, UvU(uv2), p0, UvU(uv0), p1, UvU(uv1));
+    CornerTangent(&vTan2, p2, UvV(uv2), p0, UvV(uv0), p1, UvV(uv1));
+    ScaleVec(out, &uTan0, w0);
+    ScaleVec(&sum, &vTan0, w0);
+    ScaleAddVec(&sum, &vTan1, w1, &sum);
+    ScaleAddVec(out, &uTan1, w1, out);
+    ScaleAddVec(out, &uTan2, w2, out);
+    ScaleAddVec(&sum, &vTan2, w2, &sum);
+    ScaleVec(out, out, link->scrollU);
+    ScaleAddVec(out, &sum, link->scrollV, out);
+}
+
+#pragma always_inline reset
+
+#pragma inline_max_size reset
+
+#pragma inline_max_total_size reset
+
+/**
+ * @note Address: 0x80030A40
+ * @note Size: 0xF40
+ * @note Match: 61.05% (fuzzy)
+ *
+ * How fast a texture-scrolling surface carries a point: `link` is the pair
+ * link (ACTOR_CODE_18) of a node whose model has a scrolling texture, `quadIndex`
+ * the quad of the model's face stream under the point. The model is the
+ * render slot `node`'s own plus `link->slotOffset`; its first quad is
+ * split into the triangles (0, 1, 3) and (2, 3, 1) and the one `pos` is over
+ * (its x and z) picked. At each of that triangle's corners the way position
+ * changes with the texture coordinate u and with v is worked out from the
+ * two edges there, and weighted by the barycentric coordinates of `pos` these
+ * give the surface's tangent for u and for v at `pos`; `out` is the u one
+ * times `link->scrollU` plus the v one times `link->scrollV`.
+ *
+ * NonMatching: written with the PsVec helpers, so the paired-single sequence
+ * and the register use differ from retail's (which keeps the six corner
+ * tangents on the stack and unrolls the edges).
+ */
+s32 GetScrollSurfaceVelocity(Actor *node, ActorPairEffectExtraData *link, Vec *pos, s32 quadIndex, Vec *out) {
+    Actor *model = g_actorTable[node->renderSlot + link->slotOffset - 1];
+    ShapeRecord *shape;
+    ShapePrimitive *prim;
+    u8 *vertices;
+    s16 (*uvs)[2];
+    u16 *stream;
+    ScrollQuad *quad;
+    Vec *p0;
+    Vec *p1;
+    Vec *p2;
+    Vec *p3;
+    s16 *uv0;
+    s16 *uv1;
+    s16 *uv2;
+    s16 *uv3;
+    f32 w0;
+    f32 w1;
+    f32 w2;
+
+    if (model == NULL) {
+        return 0;
+    }
+    shape = g_scene->shapeTable->entries[model->shapeIndex].shape;
+    prim = &shape->firstPrimitive;
+    SetGQR6(PSVEC_GQR_S16(10));
+    vertices = (u8 *) prim->vertices;
+    uvs = (s16(*)[2]) (vertices + prim->vertexCount * 0x14);
+    stream = (u16 *) ((u8 *) uvs + prim->uvCount * 4);
+    if (quadIndex >= stream[1]) {
+        return 0;
+    }
+    quad = (ScrollQuad *) ((u8 *) stream + 4 + stream[0] * 0x18 + quadIndex * 0x10);
+    p0 = (Vec *) (vertices + quad->vertex0 * 0x14);
+    p1 = (Vec *) (vertices + quad->vertex1 * 0x14);
+    p2 = (Vec *) (vertices + quad->vertex2 * 0x14);
+    p3 = (Vec *) (vertices + quad->vertex3 * 0x14);
+    uv0 = uvs[quad->uv0];
+    uv1 = uvs[quad->uv1];
+    uv2 = uvs[quad->uv2];
+    uv3 = uvs[quad->uv3];
+
+    if (InsideTriangleXZ(p0, p1, p3, pos, &w1, &w2, &w0)) {
+        TriangleScrollVelocity(out, link, p0, uv0, w0, p1, uv1, w1, p3, uv3, w2);
+    } else if (InsideTriangleXZ(p2, p3, p1, pos, &w1, &w2, &w0)) {
+        TriangleScrollVelocity(out, link, p2, uv2, w0, p3, uv3, w1, p1, uv1, w2);
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
+/**
+ * @note Address: 0x80031980
+ * @note Size: 0x1A4
+ *
+ * Shifts the texture coordinates of every shape under the target of the
+ * scroll motion held by `motionNode` (the same children UpdateTreeScrollMotion
+ * scrolls) by a random amount: up to `rangeU` of a texture along u and up to
+ * `rangeV` along v, drawn afresh for each primitive. The smallest new
+ * coordinates are kept in the state, and the changed pairs flushed.
+ *
+ * NonMatching: register numbering only (and the shared .sdata2 pool).
+ */
+void ScatterTreeTextureOffsets(Actor *motionNode, f32 rangeU, f32 rangeV) {
+    MotionNodeState *state = (MotionNodeState *) motionNode->extraData;
+    Actor *target = (Actor *) state->target;
+
+    if (target != NULL) {
+        Actor *child = target->child;
+        ShapeTable *shapes = g_scene->shapeTable;
+
+        for (; child != NULL; child = child->next) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
+                ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
+                ShapePrimitive *primitive = &shape->firstPrimitive;
+                f32 scale = 1024.0f;
+                s32 i;
+
+                for (i = 0; i < shape->primitiveCount; i++) {
+                    u16 count = primitive->uvCount;
+                    s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+                    s16 shiftU = (s16) (scale * (rangeU * MTRandomFloat()));
+                    f32 shiftVValue = rangeV * MTRandomFloat();
+                    s32 k;
+
+                    state->u.scroll.minV = 0x7FFF;
+                    state->u.scroll.minU = 0x7FFF;
+                    for (k = 0; k < count; k++) {
+                        s16 u = (s16) (pair[0] + shiftU);
+                        s16 v = (s16) (pair[1] + (s16) (scale * shiftVValue));
+
+                        if (state->u.scroll.minU > u) {
+                            state->u.scroll.minU = u;
+                        }
+                        if (state->u.scroll.minV > v) {
+                            state->u.scroll.minV = v;
+                        }
+                        pair[0] = u;
+                        pair[1] = v;
+                        pair += 2;
+                    }
+                    DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, count * 4);
+                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
+                }
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80031B24
+ * @note Size: 0x190
+ *
+ * Kind 23 of UpdateMotionNode: scrolls the texture coordinates of every
+ * shape under the state's target, like UpdateScrollMotion does for one
+ * shape. The shift is worked out once, from the speeds, the frame time and
+ * the smallest coordinates of the last step (kept in the state); then each
+ * child that is enabled, is not a face mesh and has treeState 3 has every
+ * primitive of its shape shifted and flushed from the data cache.
+ *
+ * NonMatching: register numbering only (and the shared .sdata2 pool).
+ */
+void UpdateTreeScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    Actor *target = (Actor *) state->target;
+
+    if (target != NULL) {
+        f32 scale = 1024.0f;
+        f32 stepU = scale * (state->u.scroll.speedU * dt);
+        f32 stepV = scale * (state->u.scroll.speedV * dt);
+        ShapeTable *shapes = g_scene->shapeTable;
+        s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
+        s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
+        s16 shiftU;
+        s16 shiftV;
+        Actor *child;
+
+        state->u.scroll.minV = 0x7FFF;
+        state->u.scroll.minU = 0x7FFF;
+        shiftU = (s16) ((s32) stepU - baseU);
+        shiftV = (s16) ((s32) stepV - baseV);
+
+        for (child = target->child; child != NULL; child = child->next) {
+            if (!(child->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_FACE | 0x40)) && child->treeState == 3) {
+                ShapeRecord *shape = shapes->entries[child->shapeIndex].shape;
+                ShapePrimitive *primitive = &shape->firstPrimitive;
+                s32 i;
+
+                for (i = 0; i < shape->primitiveCount; i++) {
+                    s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+                    u16 count = primitive->uvCount;
+                    s32 k;
+
+                    for (k = 0; k < count; k++) {
+                        s16 u = (s16) (pair[0] + shiftU);
+                        s16 v = (s16) (pair[1] + shiftV);
+
+                        if (state->u.scroll.minU > u) {
+                            state->u.scroll.minU = u;
+                        }
+                        if (state->u.scroll.minV > v) {
+                            state->u.scroll.minV = v;
+                        }
+                        pair[0] = u;
+                        pair[1] = v;
+                        pair += 2;
+                    }
+                    DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
+                    primitive = (ShapePrimitive *) ((u8 *) primitive + primitive->size);
+                }
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80031CB4
+ * @note Size: 0x31C
+ *
+ * Kind 18 of UpdateMotionNode: plays a sequence of frames, each held for
+ * its own time, and reports the current frame to the node's parent when
+ * that is a treeState 12 node (frame, next frame and the blend between
+ * them are copied into its extraData).
+ *
+ * Once any pause is over, a finished entry starts the next one: the
+ * timer restarts with that entry's duration and its frame is shown; the
+ * sequence loops after its last entry, entry 0 counting down `repeatsLeft`.
+ * An entry with no duration instead ends the sequence, calling `onFrame`
+ * once. While the timer runs, the blend is the eased progress (or `hold`).
+ *
+ * NonMatching only in its constants, which share the motion system's .sdata2
+ * pool.
+ */
+void UpdateFrameSequenceMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    MotionFrames *seq = &state->u.frames;
+
+    if (seq->count != 0) {
+        if (seq->pause > 0.0f) {
+            seq->pause -= dt;
+        }
+        if (!(seq->pause > 0.0f)) {
+            if ((state->flags & MOTION_FLAG_DONE) && (seq->index != 0 || seq->repeatsLeft != 0)) {
+                if (seq->durations[seq->index] > 0.0f) {
+                    if (seq->index == 0 && seq->repeatsLeft > 0) {
+                        seq->repeatsLeft--;
+                    }
+                    state->flags &= ~MOTION_FLAG_DONE;
+                    state->time = 0.0f;
+                    state->duration = seq->durations[seq->index];
+                    seq->frame = seq->frames[seq->index];
+                    seq->index = (seq->index + 1) % seq->count;
+                    seq->nextFrame = seq->frames[seq->index];
+                    seq->armed = 1;
+                } else if (seq->armed != 0) {
+                    if (seq->onFrame != NULL) {
+                        seq->onFrame(seq, seq->onFrameArg);
+                    }
+                    seq->armed = 0;
+                }
+            }
+
+            if (seq->hold == 0.0f) {
+                if (!(state->flags & MOTION_FLAG_DONE)) {
+                    seq->blend = StepMotionProgress(state, dt);
+                }
+            } else if (!(state->flags & MOTION_FLAG_DONE)) {
+                seq->blend = seq->hold;
+            }
+
+            if ((s32) node->parent->treeState == 12) {
+                u16 *shown = (u16 *) node->parent->extraData;
+
+                shown[0] = seq->frame;
+                shown[1] = seq->nextFrame;
+                *(f32 *) (shown + 2) = seq->blend;
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80031FD0
+ * @note Size: 0x178
+ *
+ * Kind 15 of UpdateMotionNode: scrolls the texture coordinates of a shape.
+ * Each step shifts every (u, v) pair of the shape's first primitive by the
+ * speed times the frame time (in 1024ths), less the multiples of 1024
+ * already at the smallest u and v of the last step, keeps those new
+ * smallest values in the state and flushes the pairs from the data cache.
+ * It repeats that once per primitive the shape has, always on the first
+ * one (retail never steps on to the next).
+ *
+ * NonMatching: retail converts the shifts to s16 after the two stores that
+ * reset the smallest coordinates; this converts them before.
+ */
+void UpdateScrollMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    ShapeRecord *shape = state->u.scroll.target;
+
+    if (shape != NULL) {
+        u16 primitiveCount = shape->primitiveCount;
+        ShapePrimitive *primitive = &shape->firstPrimitive;
+        f32 scale = 1024.0f;
+        s32 i;
+
+        for (i = 0; i < primitiveCount; i++) {
+            f32 stepU = scale * (state->u.scroll.speedU * dt);
+            f32 stepV = scale * (state->u.scroll.speedV * dt);
+            s16 baseU = (s16) (state->u.scroll.minU & 0xFFFFFC00);
+            s16 baseV = (s16) (state->u.scroll.minV & 0xFFFFFC00);
+            s16 *pair = (s16 *) ((u8 *) primitive->vertices + primitive->vertexCount * 0x14);
+            u16 count = primitive->uvCount;
+            s16 shiftU;
+            s16 shiftV;
+            s32 k;
+
+            state->u.scroll.minV = 0x7FFF;
+            state->u.scroll.minU = 0x7FFF;
+            shiftU = (s16) ((s32) stepU - baseU);
+            shiftV = (s16) ((s32) stepV - baseV);
+            for (k = 0; k < count; k++) {
+                s16 u = (s16) (pair[0] + shiftU);
+                s16 v = (s16) (pair[1] + shiftV);
+
+                if (state->u.scroll.minU > u) {
+                    state->u.scroll.minU = u;
+                }
+                if (state->u.scroll.minV > v) {
+                    state->u.scroll.minV = v;
+                }
+                pair[0] = u;
+                pair[1] = v;
+                pair += 2;
+            }
+            DCFlushRange((u8 *) primitive->vertices + primitive->vertexCount * 0x14, primitive->uvCount * 4);
+        }
+    }
+}
+
+/**
+ * @note Address: 0x80032148
+ * @note Size: 0x68
+ * @note Match: 100.00% (fuzzy)
+ *
+ * No-op if `a->0` (a Actor*) is NULL. Otherwise stores `b`/`c`
+ * into `a`'s own +0x74 extraData substruct's own +0x10/+0x14 float
+ * fields, clears its own +0x18/+0x1a/+0x1c/+0x1e u16 fields, then
+ * looks up the node's shape record - if that record's unkD byte is
+ * 0 or 1, stores the shape pointer into extraData->0x20, otherwise
+ * clears extraData->0x20 to 0. Was previously unclaimed; confirmed 1
+ * real caller (game/ActorEventHandlerCluster_80028B24.c's
+ * OpForwardIntTwoFloats4). The extraData's real struct is unconfirmed -
+ * kept as raw offsets.
+ */
+void fn_80032148(s32 a, f32 b, f32 c) {
+    u8 *ctx = (u8 *) a;
+    Actor *node = *(Actor **) ctx;
+
+    if (node != NULL) {
+        u8 *extraData = *(void **) (ctx + 0x74);
+        ShapeRecord *shape;
+
+        *(f32 *) (extraData + 0x10) = b;
+        *(f32 *) (extraData + 0x14) = c;
+        *(u16 *) (extraData + 0x1c) = 0;
+        *(u16 *) (extraData + 0x1e) = 0;
+        *(u16 *) (extraData + 0x18) = 0;
+        *(u16 *) (extraData + 0x1a) = 0;
+
+        shape = g_scene->shapeTable->entries[node->shapeIndex].shape;
+
+        if (shape->unkD == 0 || shape->unkD == 1) {
+            *(void **) (extraData + 0x20) = shape;
+        } else {
+            *(void **) (extraData + 0x20) = NULL;
+        }
+    }
+}
+
+/**
+ * @note Address: 0x800321B0
+ * @note Size: 0x39C
+ *
+ * Kind 1 of UpdateMotionNode: a transition that moves the target (a node,
+ * the scene's active camera, or a local target) by any combination of a
+ * slide (like kind 5), a turn (like kind 6) and a change of field of view,
+ * all by the same eased progress of the shared timer. Which of them run is
+ * set by the low three flag bits.
+ *
+ * NonMatching: retail conjugates the last turn's quaternion with paired-single
+ * ops; this writes it per component. The unit's constants also come from the
+ * shared .sdata2 pool of the whole motion system.
+ */
+void UpdateTransitionMotion(Actor *node, MotionNodeState *state, f32 dt) {
+    Actor *target = (Actor *) state->target;
+
+    if (target != NULL && MOTION_IS_RUNNING(state)) {
+        f32 progress = StepMotionProgress(state, dt);
+
+        if (state->flags & MOTION_FLAG_SLIDE) {
+            Vec delta;
+            Vec next;
+
+            LerpVec3(&next, &state->u.slide.from, &state->u.slide.to, progress);
+            SubVec(&delta, &next, &state->u.slide.current);
+            state->u.slide.current = next;
+            if (target == MOTION_TARGET_VIEW) {
+                AddVecInPlace(&g_scene->activeView->camera.eye, &delta);
+            } else if (state->flags & MOTION_FLAG_LOCAL) {
+                AddVecInPlace(&((LocalMotionTarget *) target)->position, &delta);
+            } else {
+                TranslateCollisionTree(target, &delta, FALSE);
+            }
+        }
+
+        if (state->flags & MOTION_FLAG_TURN) {
+            Quaternion step;
+            Quaternion turned;
+            AlignedMtx44 mtx;
+
+            QuatSlerp((f32 *) &step, (f32 *) &state->u.turn.from, (f32 *) &state->u.turn.to, progress);
+            NormalizeQuat(&step, &step);
+            state->u.turn.last.x = -state->u.turn.last.x;
+            state->u.turn.last.y = -state->u.turn.last.y;
+            state->u.turn.last.z = -state->u.turn.last.z;
+            QuatMultiply(&turned, &step, &state->u.turn.last);
+            state->u.turn.last = step;
+            QuatToMtx44(mtx.m, (f32 *) &turned);
+            if (target == MOTION_TARGET_VIEW) {
+                Vec *right = &g_scene->activeView->camera.right;
+
+                RotateVectors(mtx.m, right, right, 3);
+            } else if (state->flags & MOTION_FLAG_LOCAL) {
+                Vec *direction = &((LocalMotionTarget *) target)->direction;
+
+                RotatePoint(direction, direction, mtx.m);
+            } else {
+                RotateCollisionTree(target, mtx.m, FALSE);
+            }
+        }
+
+        if (state->flags & MOTION_FLAG_FOV) {
+            f32 fov = progress * (state->u.slide.fovTo - state->u.slide.fovFrom) + state->u.slide.fovFrom;
+
+            if (target == MOTION_TARGET_VIEW) {
+                SceneView *view = g_scene->activeView;
+
+                view->fovY = fov;
+                UpdateSceneViewProjection(view);
+            } else if (state->flags & MOTION_FLAG_LOCAL) {
+                ((LocalMotionTarget *) target)->scalar = fov;
+            }
+        }
+    }
+}
+
+/**
+ * @note Address: 0x8003254C
+ * @note Size: 0x140
+ *
+ * The out-of-line copy of StepMotionProgress the motion updaters after it
+ * call (UpdateMotionNode inlines its own): steps the state's timer by `dt`
+ * and returns how far along the motion is, eased by its curve.
+ *
+ * NonMatching: its constants sit in the shared .sdata2 pool (@N here), and
+ * pi and 0.5 load in the other order.
+ */
+f32 AdvanceMotionProgress(MotionNodeState *state, f32 dt) {
+    return StepMotionProgress(state, dt);
+}
