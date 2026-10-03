@@ -812,11 +812,7 @@ extern PlayerKindPreset lbl_80168990[15];
  * ExitLevelState's finisher-list and exit-reason-7 branches, and
  * also into the "same address every retry" fallback loop, real semantic
  * meaning not independently confirmed); +0x85..+0x89 are the 5-entry
- * `throwOutcomeCode` array also copied out on exit (see that field's own
- * comment below - CONFIRMED 2026-09-10 via game/ResetThrowResultLayoutPhase1.c/
- * game/DrawAttractModeThrowMarkerBoard.c/game/UpdateSuddenDeathThrowResult.c, not just
- * "copied out" - a real per-throw outcome/item code, not appearance
- * indices); +0x91 is
+ * `stockedItems` array (item + 1) also copied out on exit; +0x91 is
  * the per-player pad-slot index UpdateLevelState uses to look up
  * that player's live PadSlot* in g_levelData+0x2BC..0x2C8 (-1 = no pad
  * assigned).
@@ -932,13 +928,13 @@ extern PlayerKindPreset lbl_80168990[15];
  * as a 1-based frog ID, looking it up in the language-selected 15-frog
  * roster table (`g_activeFrogRosterTable`) - i.e. this stores which frog was thrown
  * for each of (at least) 3 "recent throw" slots, parallel to
- * `throwOutcomeCode` but frog identity instead of outcome/item code. The
+ * `stockedItems` but frog identity instead of item. The
  * same file's own "+0x73.." loop (`code2 = player[i+0x73]` for i=5..7,
  * relative to the +0x14 sub-base, i.e. absolute +0x8C..+0x8E)
  * independently reaches the identical 3 bytes. +0x8F has no confirmed
  * reader/writer and is left as padding (no evidence found for a 4th
  * array slot or a paired count byte there, unlike `thrownCount` pairing
- * with `throwOutcomeCode`).
+ * with `stockedItems`).
  *
  * IMPORTANT CAVEAT: ExitLevelState's unconditional per-player copy
  * ALSO reads +0xA4/+0xA8 (f32 x2), +0xAC/+0xAE/+0xB0 (s16 x3) from each
@@ -1036,20 +1032,20 @@ typedef struct PlayerRecord {
      *    last slot (`player[0x75] = 0`, absolute 0x89) - a textbook
      *    remove-at-index array shift, bounding the array to exactly 5
      *    bytes starting at +0x85. */
-    u8 throwOutcomeCode[5]; /* +0x85..+0x89 */
+    u8 stockedItems[5]; /* +0x85..+0x89 */
     u8 pad_0x8A[0x8B - 0x8A];
-    /* Count of populated entries in `throwOutcomeCode` (0-5) - CONFIRMED
+    /* Count of populated entries in `stockedItems` (0-5) - CONFIRMED
      * by game/ResetThrowResultLayoutPhase1.c's own local variable name for this exact
      * offset (`u8 thrownCount = *(u8*)(rec+0x8B);`), and independently by
      * game/UpdateSuddenDeathThrowResult.c's "undo a throw" path
      * (`player[0x77]` = the same offset via the +0x14 sub-base,
-     * decremented in lockstep with the `throwOutcomeCode` shift-removal
+     * decremented in lockstep with the `stockedItems` shift-removal
      * above) and game/SetupAimTurnState.c's own `> 5U` bounds check on the same
      * offset (array-full guard). */
     u8 thrownCount; /* +0x8B */
     /* Secondary, shorter throw-outcome-style array: stores a 1-based frog
-     * ID per "recent throw" slot (parallel to `throwOutcomeCode` above,
-     * but frog identity instead of outcome/item code) - CONFIRMED via
+     * ID per "recent throw" slot (parallel to `stockedItems` above,
+     * but frog identity instead of item) - CONFIRMED via
      * game/DrawAttractModeThrowMarkerBoard.c, 2 independent readers of the identical 3 bytes:
      * its case-2 arm reads `g_levelData+activePlayer*0xA0+slot+0x8C`
      * (`slot` = the same "3-slot cursor" byte `highlightedThrowSlot`'s own
@@ -1144,7 +1140,7 @@ typedef struct PlayerState {
     s32 score;               /* 0x68: score or time, copied to g_levelTransitionParams on exit */
     f32 targetDistance;      /* 0x6C */
     u8 field70;              /* 0x70: preset.unk27 or 3 when the turn starts */
-    u8 throwOutcomeCode[5];  /* 0x71 */
+    u8 stockedItems[5];  /* 0x71 */
     u8 field76;              /* 0x76 */
     u8 thrownCount;          /* 0x77 */
     u8 field78[3];           /* 0x78 */

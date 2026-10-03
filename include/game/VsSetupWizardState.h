@@ -15,6 +15,12 @@ typedef struct VsWizardIcon {
     ApproachValue scale; /* 0x20 */
 } VsWizardIcon;
 
+/* Where an icon rests: g_vsWizardIconPos holds one per entry of
+ * VsSetupWizard.icons. */
+typedef struct VsWizardIconPos {
+    u16 x, y;
+} VsWizardIconPos;
+
 /* A choice that grows and brightens while highlighted. */
 typedef struct VsWizardChoice {
     ApproachValue scale; /* 0x00 */
@@ -23,7 +29,7 @@ typedef struct VsWizardChoice {
 
 /* The Vs setup wizard (game state 13), 0x9170 bytes, allocated by
  * InitVsSetupState and freed by ExitVsSetupState. Its icon positions
- * follow lbl_8016CFEC's entries: each player's 17 items, each player's 5
+ * follow g_vsWizardIconPos: each player's 17 items, each player's 5
  * picks, then the list cursor. */
 typedef struct VsSetupWizard {
     struct PadSlot *pads[4];       /* 0x000 */

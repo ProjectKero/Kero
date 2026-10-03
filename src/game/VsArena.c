@@ -1310,16 +1310,6 @@ loop_316:
     }
 }
 
-/* PadSlot::rawAnalogPair (game/GameSystem.h) is a raw 32-bit copy of
- * PADStatus starting at `analogA` (see game/GameSystem_2.c's own
- * UpdatePadSlot: `slot->rawAnalogPair = *(s32 *) &status->analogA;`) -
- * i.e. byte layout analogA/analogB/err/pad. PADStatus.err therefore
- * survives at PadSlot+0x22 (0x20 + 2), confirmed via this cluster's own
- * disasm (`lbz r0, 0x22(slot); extsb r0, r0; cmpwi r0, -1`). */
-static s8 PadSlotErr(PadSlot *slot) {
-    return ((s8 *) &slot->rawAnalogPair)[2];
-}
-
 static s32 NextPadSlotCandidate(s32 padSlot) {
     switch (padSlot) {
     case 0:
@@ -1380,7 +1370,7 @@ s32 GetNextPadSlot(VsArenaSetupState *state, s32 padSlot) {
                 slot = state->pads[candidate];
                 if (slot == NULL) {
                     slot = NULL;
-                } else if (PadSlotErr(slot) == PAD_ERR_NO_CONTROLLER) {
+                } else if (slot->err == PAD_ERR_NO_CONTROLLER) {
                     slot = NULL;
                 }
             }
@@ -1416,7 +1406,7 @@ s32 GetPrevPadSlot(VsArenaSetupState *state, s32 padSlot) {
                 slot = state->pads[candidate];
                 if (slot == NULL) {
                     slot = NULL;
-                } else if (PadSlotErr(slot) == PAD_ERR_NO_CONTROLLER) {
+                } else if (slot->err == PAD_ERR_NO_CONTROLLER) {
                     slot = NULL;
                 }
             }
@@ -1451,7 +1441,7 @@ PadSlot *GetConnectedPadSlot(VsArenaSetupState *state, s32 padIndex) {
     if (slot == NULL) {
         return NULL;
     }
-    if (PadSlotErr(slot) == PAD_ERR_NO_CONTROLLER) {
+    if (slot->err == PAD_ERR_NO_CONTROLLER) {
         return NULL;
     }
     return slot;
@@ -2146,23 +2136,23 @@ void ExitVsArenaState(void) {
             u8 v;
 
             v = (state->pickedCount[i] < 1) ? 0 : state->pickedItems[i][0] + 1;
-            dest->throwOutcomeCode[0] = v;
+            dest->stockedItems[0] = v;
             slot->stockedItems[0] = v;
 
             v = (state->pickedCount[i] < 2) ? 0 : state->pickedItems[i][1] + 1;
-            dest->throwOutcomeCode[1] = v;
+            dest->stockedItems[1] = v;
             slot->stockedItems[1] = v;
 
             v = (state->pickedCount[i] < 3) ? 0 : state->pickedItems[i][2] + 1;
-            dest->throwOutcomeCode[2] = v;
+            dest->stockedItems[2] = v;
             slot->stockedItems[2] = v;
 
             v = (state->pickedCount[i] < 4) ? 0 : state->pickedItems[i][3] + 1;
-            dest->throwOutcomeCode[3] = v;
+            dest->stockedItems[3] = v;
             slot->stockedItems[3] = v;
 
             v = (state->pickedCount[i] < 5) ? 0 : state->pickedItems[i][4] + 1;
-            dest->throwOutcomeCode[4] = v;
+            dest->stockedItems[4] = v;
             slot->stockedItems[4] = v;
 
             dest->id = state->characterCursor[i];

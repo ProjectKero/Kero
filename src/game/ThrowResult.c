@@ -638,7 +638,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 s32 i;
 
                 PlayUISound(0x131);
-                AdvanceThrowResultOutcome(player->throwOutcomeCode[idx]);
+                AdvanceThrowResultOutcome(player->stockedItems[idx]);
                 if (player->thrownCount > idx) {
                     player->thrownCount -= 1;
                     board->pairs[7][0].target = (f32) (((player->thrownCount - 1) * 0x43) + 9);
@@ -654,7 +654,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                 pos = (idx * 0x43) + 0xB4;
                 e = sub + (idx * 0x50);
                 for (i = idx; i < 4; i++) {
-                    player->throwOutcomeCode[i] = player->throwOutcomeCode[i + 1];
+                    player->stockedItems[i] = player->stockedItems[i + 1];
                     *(f32 *) (e + 0x55C) = (f32) pos;
                     *(f32 *) (e + 0x558) = (f32) (((i + 1) * 0x43) + 0xB4);
                     *(f32 *) (e + 0x560) = 0.4f;
@@ -662,7 +662,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
                     e += 0x50;
                 }
 
-                player->throwOutcomeCode[4] = 0;
+                player->stockedItems[4] = 0;
                 if (((u8 *) player)[board->field00C + 0x71] == 0) {
                     u8 curSlot;
                     s32 kind2;
@@ -711,7 +711,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             case 1: {
                 f32 pos;
 
-                AdvanceThrowResultOutcome(player->throwOutcomeCode[slot]);
+                AdvanceThrowResultOutcome(player->stockedItems[slot]);
                 player->thrownCount = board->field00C + 1;
                 pos = (f32) ((board->field00C * 0x43) + 9);
                 board->pairs[7][0].target = pos;
@@ -819,7 +819,7 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
             }
             if (mask & PAD_BUTTON_RIGHT) {
                 u8 curIdx = board->field00C;
-                if ((curIdx < 4U) && (player->throwOutcomeCode[curIdx + 1] != 0)) {
+                if ((curIdx < 4U) && (player->stockedItems[curIdx + 1] != 0)) {
                     s32 kind;
                     u8 curSlot;
                     s32 remaining, thisOne;

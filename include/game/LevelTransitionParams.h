@@ -52,20 +52,10 @@ typedef struct {
                 * a plain 0/1 "active slot" marker here - real unified
                 * semantic meaning not pinned down beyond "a small per-player
                 * lookup/state byte". */
-    u8 throwOutcomeCode[5]; /* +0x3..+0x7 - CONFIRMED via ExitLevelState
-               * (copied from the live PlayerRecord's own +0x85..+0x89
-               * `throwOutcomeCode` array at level-exit time - see
-               * game/ResetThrowResultLayoutPhase1.c/game/DrawAttractModeThrowMarkerBoard.c/
-               * game/UpdateSuddenDeathThrowResult.c for the real
-               * per-throw outcome/item code producer). Genuinely reused for
-               * an unrelated purpose at OTHER points in the lifecycle: VS
-               * Setup's own per-player "Shop item-collection counter" copy
-               * (game/ExitVsSetupState.c/ExitVsArenaState.c, into
-               * g_currentSaveSlot's own +0x19..+0x1D), and VS Wizard's own
-               * "GET READY" item-slot assignment
-               * (game/UpdateVsSetupWizard.c, from a `cf90`-relative
-               * source) - same 5 bytes, different mode-specific meaning,
-               * never live across a mode change. */
+    u8 stockedItems[5]; /* +0x3..+0x7 - the items the player carries into the level,
+                         * item + 1 (0 for none): from SaveSlotData.stockedItems,
+                         * the VS wizard's picks, or FillVsPickList for a COM
+                         * player; copied back from the PlayerRecord on exit */
     s8 field8; /* +0x8 - a small (0-5) per-player value: `-1`(active)/`0`
                 * (cleared) in OpStartChampionOrStrokePlayPreset's own 2-slot
                 * setup; a clamped 0-4 "outcome count" in

@@ -74,39 +74,27 @@ extern const f32 lbl_8029E4A0; /* defined at the end of the file */
  * signature (a single pointer-shaped arg, same wizard record as this
  * function's own `a`) is confirmed by this function's own call site. */
 
-u8 lbl_8016CF90[92] = {
-    0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05,
-    0x05, 0x06, 0x06, 0x07, 0x07, 0x08, 0x08, 0x09,
-    0x09, 0x0A, 0x00, 0x00, 0x01, 0x02, 0x03, 0x05,
-    0x05, 0x07, 0x07, 0x09, 0x09, 0x0B, 0x0B, 0x0D,
-    0x0D, 0x0F, 0x0F, 0x11, 0x11, 0x00, 0x00, 0x00,
-    0x03, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
-    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01,
-    0x01, 0x00, 0x00, 0x00, 0x00, 0xE4, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x4C, 0x00, 0xE4,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4C,
-    0x00, 0x98, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
+/* The setup wizard's small tables. */
+struct {
+    u8 defaultFrog[20];     /* the frog a character starts on */
+    u8 nextCharacter[20];   /* the character the next player starts on, by the previous player's */
+    u8 itemCounts[17];      /* how many of each item a player may pick */
+    u8 pad39[3];
+    u16 joinSlotX[4][4];    /* how far right each joined player's panel is drawn, by players joined */
+} g_vsWizardTables = {
+    { 0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x05, 0x06,
+      0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0A, 0x00, 0x00 },
+    { 0x01, 0x02, 0x03, 0x05, 0x05, 0x07, 0x07, 0x09, 0x09, 0x0B,
+      0x0B, 0x0D, 0x0D, 0x0F, 0x0F, 0x11, 0x11, 0x00, 0x00, 0x00 },
+    { 0x03, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+      0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x01, 0x01 },
+    { 0 },
+    { { 228 }, { 76, 228 }, { 0, 76, 152 }, { 0 } },
 };
 
-/* struct { u16 x, y; }[0x59]: field-level shape RECOVERED via a fresh
- * full-.text accessor search - game/GameStates.c's InitVsSetupState
- * (still asm, not yet decompiled to C, but a real symbols.txt name)
- * materializes this object's address into r4 (0x80081af8-0x80081afc), then
- * `mtctr r0` with r0 previously set to `li r0,0x59` (89 - the exact record
- * count) drives a loop that does `lhz r0,0(r4)` / `lhz r0,2(r4)` /
- * `addi r4,r4,4` per iteration (0x80081bec-0x80081c1c): a real 4-byte
- * stride, u16 pair, loop-bound-confirmed array of exactly 89 entries. Both
- * u16s are converted float via the classic 0x4330_0000-bias int-to-double
- * trick and written into a destination rect's fields - a real (x,y) grid
- * position table. The raw values confirm this reading: two back-to-back
- * 5-column x 4-row grids (x steps of 0x66=102 across 5 columns, y steps of
- * 0x2B=43 across 4 rows for the first 80; x steps of 0x3D=61 across 5
- * columns, constant y=0x80=128 for the next 20), plus one trailing entry -
- * a real VS-setup slot-position layout grid. */
-struct {
-    u16 x, y;
-} lbl_8016CFEC[0x59] = {
+/* Where each of VsSetupWizard.icons rests: the item grid for each of the
+ * four players, their five picks, and the cursor. */
+VsWizardIconPos g_vsWizardIconPos[89] = {
     { 0x006B, 0x00D0 }, { 0x00D1, 0x00D0 }, { 0x0137, 0x00D0 }, { 0x019D, 0x00D0 },
     { 0x0203, 0x00D0 }, { 0x006B, 0x00FB }, { 0x00D1, 0x00FB }, { 0x0137, 0x00FB },
     { 0x019D, 0x00FB }, { 0x0203, 0x00FB }, { 0x006B, 0x0126 }, { 0x00D1, 0x0126 },
@@ -257,7 +245,7 @@ static void BindSlotMessageTexture(s32 slotIndex) {
  * verbatim from disasm despite having no visible effect), and +0x9C4/
  * +0x9D4/+0x9E4/+0x9F4 (4 near-identical GET READY item-shop panels, one
  * per player slot, each drawing up to 0x11 (17) owned-item icons from a
- * per-slot id array at +0x48 positioned via the shared lbl_8016CFEC grid -
+ * per-slot id array at +0x48 positioned via the shared g_vsWizardIconPos grid -
  * 17 matching VsArenaSetupState's own sibling `stockedItemCounts[0x11]`).
  * Ends with the same shared ScreenFadeOverlay setup/draw tail idiom already
  * confirmed in game/ResultsStateUpdate.c and others.
@@ -433,28 +421,28 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             case 0:
                 panelY = 34.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x21], 1,
-                                  (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             case 1:
                 panelY = 186.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x22], 1,
-                                  (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             case 2:
                 panelY = 338.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x23], 1,
-                                  (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             default:
                 panelY = 490.0f + base;
                 DrawQuadOffsetXY(&lbl_8016D150[0x24], 1,
-                                  (s32) (panelY + (f32) *(u16 *) (lbl_8016CF90 + 0x3c + ((pageChoice * 8) & 0x7f8))), 0x67);
+                                  (s32) (panelY + (f32) g_vsWizardTables.joinSlotX[pageChoice][0]), 0x67);
                 break;
             }
 
             {
                 f32 rowY = (22.0f + base) + (f32) (i * 0x98);
-                u16 slotOff = *(u16 *) (lbl_8016CF90 + 0x3c + (wizard->optionCursor * 8) + i * 2);
+                u16 slotOff = g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x29], 1, (s32) (rowY + (f32) slotOff), 0x9d);
                 rowY = (17.0f + base) + (f32) (i * 0x98);
@@ -464,7 +452,7 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             {
                 s32 fixedWidth = ((s32) wizard->playerOrder[i] > 3) ? 0x50 : 0x40;
                 f32 panelX = (89.0f + base) + (f32) (i * 0x98) +
-                             (f32) *(u16 *) (lbl_8016CF90 + 0x3c + (wizard->optionCursor * 8) + i * 2);
+                             (f32) g_vsWizardTables.joinSlotX[wizard->optionCursor][i];
 
                 DrawQuadAtCorners(&lbl_8016D150[0x2b + wizard->playerOrder[i]], 1, (s32) panelX, 0x5a,
                                    (s32) ((f32) (s32) (0.8f * (f32) fixedWidth) + panelX), 0x8d);
@@ -495,8 +483,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
-                u16 gx = lbl_8016CFEC[i].x;
-                u16 gy = lbl_8016CFEC[i].y;
+                u16 gx = g_vsWizardIconPos[i].x;
+                u16 gy = g_vsWizardIconPos[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
@@ -522,8 +510,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
-                u16 gx = lbl_8016CFEC[i].x;
-                u16 gy = lbl_8016CFEC[i].y;
+                u16 gx = g_vsWizardIconPos[i].x;
+                u16 gy = g_vsWizardIconPos[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
@@ -549,8 +537,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
-                u16 gx = lbl_8016CFEC[i].x;
-                u16 gy = lbl_8016CFEC[i].y;
+                u16 gx = g_vsWizardIconPos[i].x;
+                u16 gy = g_vsWizardIconPos[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
@@ -576,8 +564,8 @@ void DrawVsSetupWizard(VsSetupWizard *wizard) {
             u8 itemId = wizard->itemEnabled[i];
 
             if (itemId != 0) {
-                u16 gx = lbl_8016CFEC[i].x;
-                u16 gy = lbl_8016CFEC[i].y;
+                u16 gx = g_vsWizardIconPos[i].x;
+                u16 gy = g_vsWizardIconPos[i].y;
 
                 DrawQuadOffsetXY(&lbl_8016D150[0x35 + itemId], 1,
                                   (s32) (12.0f + (base + (f32) (gx + 0x20))), gy - 4);
@@ -823,216 +811,29 @@ void DrawVsSetupWizardItemTrackPanel(VsSetupWizard *wizard) {
 /**
  * @note Address: 0x8007F544
  * @note Size: 0x1BAC
- * @note Match: 93.42% (fuzzy)
+ * @note Match: 93.23% (fuzzy)
  *
- * Real per-frame update for the entire VS-mode setup flow reached from
- * GAME_STATE_VS_SETUP (state 13) - see include/game/UpdateVsSetupWizard.h
- * for the full trace confirming this and the 6 confirmed sub-states this
- * function's own `w->unk30` state byte drives (ruleset picker, ASSIGN
- * PLAYERS, SELECT A CHARACTER AND FROG, a transition tick, and GET READY's
- * per-player item-shop sub-state machine). Runs `b` (the number of active
- * player slots) fixed 1/60s catch-up ticks per call, same structure as the
- * sibling UpdateVsArenaSetupState's own per-hole re-setup.
+ * The per-frame update of the VS mode setup wizard (GAME_STATE_VS_SETUP,
+ * state 13): runs `b` catch-up ticks of the phase machine (`phase`: the
+ * ruleset picker, ASSIGN PLAYERS, SELECT A CHARACTER AND FROG, a
+ * transition tick, and GET READY's per-player item picking), then ticks
+ * every icon and widget. It runs once when VS mode starts from the main
+ * menu; UpdateVsArenaSetupState is the per-hole setup reached later through
+ * the hole preview.
  *
- * RELATIONSHIP TO UpdateVsArenaSetupState.c (GAME_STATE_VS_ARENA, 0x800C09CC)
- * RESOLVED 2026-09-05 - NOT duplicate/dead code, they are SEQUENTIAL STAGES
- * of one VS Mode session: this function is the ONE-TIME initial ruleset+
- * setup run reached from the main menu's SELECT MODE screen (state 13),
- * while UpdateVsArenaSetupState is the RECURRING PER-HOLE re-setup reached
- * only via GAME_STATE_HOLE_PREVIEW's own dispatch (state 20). See
- * include/game/UpdateVsSetupWizard.h's own top comment for the full
- * evidence chain (a project-wide scan of every real store to
- * g_nextGameStateIndex, cross-checked with find_bl_callers): this function's
- * own compiled body never stores 19 or 20 into g_nextGameStateIndex (only
- * 14, GAME_STATE_CHARACTER_SELECT), so every real exit from state 13 goes
- * through 14 first; the ONLY store of literal 20 anywhere in the retail
- * binary lives in UpdateHolePreviewLogic (game/
- * UpdateHolePreviewLogic.c), confirming the real forward trigger into
- * GAME_STATE_VS_ARENA is GAME_STATE_HOLE_PREVIEW, not this function.
+ * GET READY (phase 6): the active player moves a cursor over the item grid
+ * (gridIcons, positions from g_vsWizardIconPos) and the pick list
+ * (pickIcons); picking an item flies its icon into the next pick slot,
+ * and removing a pick shifts the later ones down. When every player is
+ * done their picks go to g_levelTransitionParams.players[].stockedItems.
  *
- * NonMatching, ~76.1% fuzzy - honest partial landing given this function's
- * size (0x1BAC bytes, ~1770 instructions) and the amount of still-unnamed
- * wizard-record state it touches (the true struct type is deliberately not
- * modeled here, same call as the sibling draw half in game/
- * DrawVsSetupWizard.c - see that file's own comment) - every field
- * access below is a raw confirmed byte offset off the wizard record via
- * M2C_FIELD, not yet promoted to named struct fields. Control flow, state
- * transitions, and every helper-function signature are confirmed directly
- * against ground-truth disassembly, including the top-level dispatch's own
- * real 7-entry jumptable_8016D660 (states 0-6, state 0 a no-op fallthrough
- * to the tail) - an explicit `case 0: break;` was needed to make MWCC
- * compile the switch to a real jump table instead of a compare chain,
- * confirmed via diff_symbol.
- *
- * MATCH-QUALITY NOTES (2026-09-06 full re-pass): re-verified via ground-truth
- * `objdiff`/`rawdiff` from scratch (not assuming the earlier light pass had
- * covered everything - it hadn't). Two real, confirmed fixes landed this
- * pass, raw diff count 1748 -> 1724, fuzzy_match_percent 68.53% -> 69.31%:
- *
- * 1) Case 1's `var_r24 & 0x100`, `w->unk33 != 0` branch: retail's real
- *    disasm loads ALL SEVEN distinct .sdata2 float constants referenced in
- *    that block (`1.0f/98/8029E3F4/49C/4A0/4A4/4A8`) into 7 live
- *    registers up front and reuses them across every store in the block
- *    (both the pre- and post-`unk34=1U` halves, and the following
- *    `unk35>unk34` sub-branch) - this translation was reloading each
- *    constant fresh at every use. Fixed by declaring one local `f32` per
- *    distinct constant (`c494`/`c498`/`c3F4`/`c49C`/`c4A0`/`c4A4`/`c4A8`)
- *    at the top of the block and referencing those instead of the bare
- *    externs. This generalizes the earlier single-constant `rate494_498`
- *    finding - the earlier fix only caught 1 of the 7 real repeats.
- *
- * 2) Case 5's GET-READY-transition setup: `g_levelTransitionParams[0]` and
- *    `[2]` were being written in program order (index 0 first) via the
- *    raw global name while `var_r24_2` (a pointer already aliased to the
- *    same address, used by the loop right after) was assigned but unused
- *    for these first 2 writes - MWCC's optimizer noticed the coincidence
- *    and folded the materialize-address-then-store-at-offset-0 sequence
- *    into a `stbu` (store-byte-with-update) retail's own compile does NOT
- *    use. Fixed by writing both through `var_r24_2[]` AND swapping which
- *    index is written first (`[2]` then `[0]`) - this was the specific
- *    combination that avoided the `stbu` fusion opportunity; writing
- *    through `var_r24_2[]` in the ORIGINAL `[0]` then `[2]` order still
- *    triggered it. The two stores now end up in the opposite order from
- *    retail's own (a small residual byte-order-of-loads difference
- *    remains), but this is a strict net improvement (1727 -> 1724 real
- *    diffs) over both the raw-global version and the unswapped var_r24_2
- *    version - kept as the best of the 3 variants tried, not a perfect fix.
- *
- * ADDRESSING-MODE FINDING (root cause of most of the REMAINING ~1724 diffs):
- * the overwhelming majority of remaining differences are NOT logic bugs -
- * they're one recurring instruction-SELECTION tie-break. For a
- * `M2C_FIELD(w, T*, (dynamic_index_expr + COMPILE_TIME_CONST))` field
- * access, retail's real compile computes `dynamic_index_expr + CONST` as
- * ONE combined value in a GPR first, then does an INDEXED load/store
- * (`lbzx`/`stfsx`/`stbx`) with the wizard pointer as the fixed base. This
- * translation's identical-looking M2C_FIELD nesting instead gets associated
- * the other way by MWCC (`base + dynamic_index_expr` first as a pointer,
- * then a D-form load/store with CONST folded into the displacement) -
- * mathematically identical address, different instruction FORM. Confirmed
- * via isolated compile experiments (see this session's scratch tests) that
- * this is genuinely difficult to force via source restructuring alone: a
- * plain intermediate offset-variable does NOT change it; a separate
- * `u8 *arr = w + CONST;` pointer variable DOES flip a float (`stfsx`) case
- * to match retail's addressing form in isolation, but the same trick does
- * NOT reproduce the indexed form for a plain byte load/store in isolation -
- * the effect is real but not a single mechanical rule, and repeating this
- * experiment for every one of the (very many) affected sites in this
- * function was not attempted at full scale this pass given the effort-to-
- * payoff ratio. This is the concrete next lead for a future pass: either a
- * scoped permuter run (this residual is exactly the class of "logic
- * correct, only register/instruction-form choice differs" tie-break the
- * permuter is built for), or systematically retrying the `u8 *arr = base +
- * CONST;` pointer-variable trick site-by-site with report.json verification
- * after each one, the same way the 2 fixes above were found and verified.
- * A `u8`-narrowed local for `var_r21`/`var_r21_2` (to remove an extra
- * `clrlwi` mask before their `(u8)`-cast call-argument use) was also tried
- * and did NOT help (regressed 1724 -> 1725/1727 in every combination
- * tried) - reverted, kept as `s32`.
- *
- * REAL BUG FOUND AND FIXED (2026-09-06, same pass): switch 2 case 2's 5
- * highlight-widget-navigation branches (temp_r0_15/16/18/19/21/22/23/24/25,
- * 11 call sites total) all compared `0.0f != M2C_FIELD(temp_r23,
- * u8 *, offset)` - reading a SINGLE BYTE and implicitly promoting it to
- * float for the comparison, immediately followed by the true store
- * `M2C_FIELD(temp_r23, f32 *, offset) = ...;` at the SAME offset. Ground-
- * truth disasm confirms retail's real comparison loads a genuine 4-byte
- * float there directly (`lfsx`/`fcmpu`, no conversion) - retail has NO
- * `lis r0, 0x4330`-style magic-constant int-to-float conversion sequence
- * this translation's u8-vs-float compare was forcing MWCC to emit. Fixed
- * by changing all 11 comparison casts from `u8 *` to `f32 *` to match the
- * field's real type (already correctly typed `f32 *` in every store right
- * next to it - only the READ for comparison had the wrong cast). This is
- * a genuine correctness bug, not just a byte-match nicety: the buggy
- * version was comparing 1 essentially-arbitrary byte of a widget's real
- * float coordinate against a threshold instead of the coordinate itself.
- * fuzzy_match_percent 69.31% -> 73.73% (raw diff count 1724 -> 1718 - a
- * much bigger fuzzy-score win than raw-diff-count win, since removing the
- * whole magic-constant conversion sequence collapses a large structural
- * difference the fuzzy scorer weighs heavily).
- *
- * SECOND REAL BUG FOUND AND FIXED (2026-09-06, same pass): the GET READY
- * item-shop panel-highlight table (`lbl_8016CF90+0x5C`, a per-index table
- * of 2 u16 fields at +0x110/+0x112 within each 4-byte record, matching the
- * already-correctly-typed sibling table read in switch 1's own loop_167 a
- * few lines above) was read via `M2C_FIELD(..., f32 *, ...)` at 3 call
- * sites (6 individual field reads: switch 2 case 1's 2 branches at what
- * are now `temp_r6_11`/`temp_r7_3`, and switch 2 case 2's `temp_r4_9`) -
- * a direct 4-byte float load instead of the real 2-byte u16 read + integer-
- * to-float conversion retail's disasm actually performs (`lhz`/`lhzx` +
- * `fsubs` against the `lbl_8029E4C0` magic-double constant). Fixed by
- * changing all 6 to `u16 *`, matching the sibling that was already right.
- * Confirmed via disasm: every remaining `lhz`/`lhzx` mismatch in the whole
- * function is now purely the addressing-mode tie-break described above,
- * not a missing/wrong conversion. fuzzy_match_percent 73.73% -> 74.55%
- * (raw diff count actually rose slightly, 1718 -> 1725 - another confirmed
- * case of fuzzy-score and raw-diff-count moving in opposite directions on
- * a genuine correctness fix; kept because the fix is unambiguously correct
- * per ground-truth disasm, not chosen by score).
- *
- * A separate, NOT-yet-fixed relocation-only residual: the `lbl_8029E4C0`
- * magic-double bias constant these int-to-float conversions need is a REAL
- * named `.sdata2` symbol in retail (confirmed present in symbols.txt) but
- * compiles here as an anonymous MWCC pool label (`@458` etc) since nothing
- * in this file's C source explicitly references it by name - it's entirely
- * synthesized by MWCC's own `(f32)(u16_value)` cast implementation, unlike
- * the ordinary named-vs-anonymous pooled-float cases elsewhere in this
- * project (those involve a literal we write in source that can just be
- * swapped for the named extern). Not attempted this pass - a possible
- * future lead is manually hand-rolling the same bit-trick with an explicit
- * `extern const double lbl_8029E4C0;` reference in place of the implicit
- * cast, but this changes the source shape non-trivially for an uncertain,
- * likely small (a handful of relocation-only diffs) payoff.
- *
- * STRUCTURAL FIX (2026-09-06, same pass): case 3's 3 sibling "scan up to
- * `unk34+1` consecutive slots for the first one whose byte != 4, clearing
- * `unk B1B` and stopping if found" loops, plus case 6's plain "scan a
- * range for the first slot < 4" loop, were each translated as a
- * decrementing manual-counter goto-loop (a spare `var_ctr*` local counted
- * down from `field+1` to 0, separate from the real index variable). Ground
- * truth disasm showed retail compiles these as genuine `mtctr`/`bdnz`
- * counted loops - or in this port, plain `cmpw`/`bne`, an entirely
- * different loop-control mechanism. Rewrote all 4 as real C `for` loops
- * (with an explicit `break` for the 3 early-exit ones) indexed directly by
- * the real loop variable and bounded by the real field value, removing
- * the redundant separate counter local entirely - this reproduced retail's
- * exact `mtctr`/`bdnz` shape in all 4 loops (previously plain compare-
- * and-branch in every one). fuzzy_match_percent 74.55% -> 74.76%; a
- * genuine structural/control-flow correctness fix (this is really how
- * retail's source expressed the loop), not chosen for the score alone.
- *
- * THIRD REAL BUG FOUND AND FIXED (2026-09-06, same pass): `g_screenFadeOverlay`/
- * `g_fadeState` (the shared screen-fade overlay/fade-state struct checked at
- * the very end of every per-frame tick) were declared as bare scalar `extern u8`
- * here, but the sibling file `game/DrawVsSetupWizard.c` (which
- * already names and comments them the same way) declares them correctly
- * as `u8 g_screenFadeOverlay[0xA0]`/`u8 g_fadeState[0x40]` - confirmed against
- * `symbols.txt` (`size:0xA0`/`size:0x40`). Harmless for THIS file's own
- * runtime behavior (only byte 0 is ever read here), but a real type-
- * declaration bug per this project's extern-correctness convention, and
- * the actual root cause of a real codegen difference: a bare scalar u8
- * global is small enough for MWCC's compact `li rD, sym@sda21` small-data
- * addressing, while a 0x40/0xA0-byte array is not, so retail's real
- * disasm takes their address via a full `lis`+`addi` pair, not sda21 -
- * fixed by correcting both extern declarations to the real array size.
- * Combined with hoisting `lbl_8016CF90`'s own repeated base pointer into
- * one local `cf90` used throughout (matching retail's own persistent-
- * register reuse of it, visible directly in the prologue - a case of the
- * documented "hoist a function's own repeated base-address computation"
- * exception, not the usual "don't cache a field" rule) - together these
- * make the ENTIRE prologue's 4 address materializations (`lbl_8016CF90`,
- * `g_levelTransitionParams`, `g_screenFadeOverlay`, `g_fadeState`) match retail
- * instruction-for-instruction, closing what had been the single biggest
- * remaining structural gap in the whole function. fuzzy_match_percent
- * 74.76% -> 76.07%. (Tried also hoisting `g_levelTransitionParams` and/or
- * `g_screenFadeOverlay`/`g_fadeState` into their own named locals the same way -
- * every combination of that on top of the size fix REGRESSED relative to
- * hoisting `cf90` alone; the register scheduler's independent-instruction
- * reordering doesn't respond to source declaration order the way a
- * dependency chain would, so more hoisting is not automatically better.)
+ * NonMatching: register allocation and addressing form throughout. Retail
+ * reaches the wizard tables and the icon positions from one base register,
+ * and indexes the wizard record with `index + offset` in one register
+ * (lbzx/stfsx) where this compile adds the base first.
  */
 void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     u8 *w = (u8 *) wizard;
-    u8 *cf90 = lbl_8016CF90;
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f1;
@@ -1042,23 +843,9 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     f32 temp_f2_2;
     f32 temp_f2_3;
     f32 temp_f2_4;
-    s32 temp_r0_12;
-    s32 temp_r0_13;
-    s32 temp_r0_15;
-    s32 temp_r0_16;
-    s32 temp_r0_18;
-    s32 temp_r0_19;
-    s32 temp_r0_21;
-    s32 temp_r0_22;
-    s32 temp_r0_23;
-    s32 temp_r0_24;
-    s32 temp_r0_25;
-    u8 *temp_r0_9;
-    u8 *temp_r23;
+    VsWizardIcon *pickIcons;
+    VsWizardIcon *gridIcons;
     s32 temp_r24;
-    u8 *temp_r10;
-    s32 temp_r10_2;
-    u8 *temp_r10_3;
     s32 temp_r24_2;
     s32 temp_r3;
     s32 temp_r5_6;
@@ -1079,7 +866,7 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     s32 var_r5;
     s32 var_r6;
     u16 temp_r0_10;
-    u8 *var_r24_2;
+    LevelTransitionPlayerRecord *var_r24_2;
     u8 temp_r0;
     u8 temp_r0_14;
     u8 temp_r0_17;
@@ -1129,20 +916,14 @@ void UpdateVsSetupWizard(VsSetupWizard *wizard, s32 b) {
     u8 var_r23;
     u8 var_r4_4;
     u8 var_r4_5;
-    u8 *temp_r4_5;
-    u8 *temp_r4_9;
-    u8 *temp_r5;
-    u8 *temp_r5_10;
-    u8 *temp_r5_2;
-    u8 *temp_r5_7;
-    u8 *temp_r5_8;
-    u8 *temp_r6_10;
-    u8 *temp_r6_11;
-    u8 *temp_r6_12;
-    u8 *temp_r7_2;
-    u8 *temp_r7_3;
-    u8 *var_r3;
-    u8 *var_r9;
+    VsWizardIcon *temp_r5_10;
+    VsWizardIconPos *temp_r5_7;
+    VsWizardIconPos *temp_r5_8;
+    VsWizardIcon *temp_r6_10;
+    VsWizardIcon *temp_r6_12;
+    VsWizardIcon *temp_r7_2;
+    VsWizardIconPos *var_r3;
+    VsWizardIcon *var_r9;
 
     var_r31 = 0;
 loop_243:
@@ -1158,12 +939,10 @@ loop_243:
         temp_r0 = wizard->phase;
         if (temp_r0 == 6) {
             temp_r4 = wizard->playerOrder[wizard->activePlayer];
-            temp_r5 = (u8 *) wizard->pads[temp_r4];
-            temp_r24 = M2C_FIELD(temp_r5, s32 *, 8);
+            temp_r24 = wizard->pads[temp_r4]->trg;
             var_r24 = temp_r24 | StickToPhantomDpad(wizard, temp_r4);
         } else if ((temp_r0 == 4) && (temp_r4_2 = wizard->playerOrder[wizard->setupPlayer], ((temp_r4_2 < 4U) != 0))) {
-            temp_r5_2 = (u8 *) wizard->pads[temp_r4_2];
-            temp_r24_2 = M2C_FIELD(temp_r5_2, s32 *, 8);
+            temp_r24_2 = wizard->pads[temp_r4_2]->trg;
             var_r24 = temp_r24_2 | StickToPhantomDpad(wizard, temp_r4_2);
         } else {
             var_r23 = 0;
@@ -1342,19 +1121,19 @@ loop_243:
             break;
         case 3:                                     /* switch 1 */
             temp_r3_5 = wizard->playerOrder[0];
-            if ((temp_r3_5 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_5], u8 *, 0x22) == -1)) {
+            if ((temp_r3_5 != 4) && (wizard->pads[temp_r3_5]->err == PAD_ERR_NO_CONTROLLER)) {
                 wizard->playerOrder[0] = 4U;
             }
             temp_r3_6 = wizard->playerOrder[1];
-            if ((temp_r3_6 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_6], u8 *, 0x22) == -1)) {
+            if ((temp_r3_6 != 4) && (wizard->pads[temp_r3_6]->err == PAD_ERR_NO_CONTROLLER)) {
                 wizard->playerOrder[1] = 4U;
             }
             temp_r3_7 = wizard->playerOrder[2];
-            if ((temp_r3_7 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_7], u8 *, 0x22) == -1)) {
+            if ((temp_r3_7 != 4) && (wizard->pads[temp_r3_7]->err == PAD_ERR_NO_CONTROLLER)) {
                 wizard->playerOrder[2] = 4U;
             }
             temp_r3_8 = wizard->playerOrder[3];
-            if ((temp_r3_8 != 4) && ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r3_8], u8 *, 0x22) == -1)) {
+            if ((temp_r3_8 != 4) && (wizard->pads[temp_r3_8]->err == PAD_ERR_NO_CONTROLLER)) {
                 wizard->playerOrder[3] = 4U;
             }
             wizard->fieldB1B = 1U;
@@ -1401,7 +1180,7 @@ loop_76:
                     wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 4) % 5;
                     temp_r0_6 = wizard->playerOrder[wizard->slotCursor];
                     if (temp_r0_6 != 4) {
-                        if ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r0_6], u8 *, 0x22) == -1) {
+                        if (wizard->pads[temp_r0_6]->err == PAD_ERR_NO_CONTROLLER) {
                             goto loop_76;
                         }
                     }
@@ -1420,7 +1199,7 @@ loop_84:
                     wizard->playerOrder[wizard->slotCursor] = (wizard->playerOrder[wizard->slotCursor] + 1) % 5;
                     temp_r0_7 = wizard->playerOrder[wizard->slotCursor];
                     if (temp_r0_7 != 4) {
-                        if ((s8) M2C_FIELD((u8 *) wizard->pads[temp_r0_7], u8 *, 0x22) == -1) {
+                        if (wizard->pads[temp_r0_7]->err == PAD_ERR_NO_CONTROLLER) {
                             goto loop_84;
                         }
                     }
@@ -1500,7 +1279,7 @@ loop_84:
                         wizard->phase = 5U;
                         wizard->startDelay = (f32) 1.0f;
                     } else {
-                        wizard->field36 = (u8) M2C_FIELD(cf90, u8 *, 0x14 + wizard->field40[temp_r4_3 - 1]);
+                        wizard->field36 = (u8) g_vsWizardTables.nextCharacter[wizard->field40[temp_r4_3 - 1]];
 loop_112:
                         temp_r6_3 = wizard->field36;
                         if (!(wizard->unlockedItems & (1 << temp_r6_3))) {
@@ -1512,7 +1291,7 @@ loop_112:
                     }
                 } else {
                     wizard->unlockedItems = (s32) (wizard->unlockedItems & ~(1 << wizard->field40[wizard->setupPlayer]));
-                    wizard->field36 = (u8) M2C_FIELD(cf90, u8 *, wizard->field40[wizard->setupPlayer]);
+                    wizard->field36 = (u8) g_vsWizardTables.defaultFrog[wizard->field40[wizard->setupPlayer]];
 loop_116:
                     temp_r6_4 = wizard->field36;
                     if (!(wizard->unlockedGroups & (1 << temp_r6_4))) {
@@ -1567,9 +1346,9 @@ loop_116:
                     var_r4_4 = 4;
                 }
                 var_r23_2 = 0;
-                var_r24_2 = (u8 *) &g_levelTransitionParams;
-                var_r24_2[2] = wizard->setupPlayer;
-                var_r24_2[0] = var_r4_4;
+                var_r24_2 = g_levelTransitionParams.players;
+                g_levelTransitionParams.playerCount = wizard->setupPlayer;
+                g_levelTransitionParams.exitReason = var_r4_4;
 loop_146:
                 if (var_r23_2 < (s32) wizard->setupPlayer) {
                     if ((u8) wizard->playerOrder[var_r23_2] < 4U) {
@@ -1578,24 +1357,24 @@ loop_146:
                             var_r22 = 1;
                         }
                     } else {
-                        FillVsPickList(&var_r24_2[4]);
+                        FillVsPickList(var_r24_2);
                     }
                     var_r0 = -1U;
-                    var_r24_2[4] = wizard->field40[var_r23_2];
-                    var_r24_2[6] = wizard->field44[var_r23_2];
+                    var_r24_2->id = wizard->field40[var_r23_2];
+                    var_r24_2->field2 = wizard->field44[var_r23_2];
                     temp_r3_14 = wizard->playerOrder[var_r23_2];
                     if (temp_r3_14 <= 3U) {
                         var_r0 = temp_r3_14;
                     }
-                    var_r24_2[0xC] = var_r0;
-                    var_r24_2 += 0x24;
+                    var_r24_2->field8 = var_r0;
+                    var_r24_2++;
                     var_r23_2 += 1;
                     goto loop_146;
                 }
                 if (var_r22 != 0) {
                     wizard->phase = 6U;
                     wizard->activePlayer = (u8) var_r21;
-                    memcpy(wizard->itemEnabled, cf90 + 0x28, 0x11U);
+                    memcpy(wizard->itemEnabled, g_vsWizardTables.itemCounts, sizeof(g_vsWizardTables.itemCounts));
                     wizard->subState = 2U;
                     wizard->gridCursor = 0U;
                     wizard->listCursor = 0U;
@@ -1622,20 +1401,19 @@ loop_146:
         case 6:                                     /* switch 1 */
             temp_r7 = wizard->activePlayer;
             temp_r6_9 = temp_r7 * 5;
-            temp_r23 = (u8 *) wizard->itemIcons[temp_r7];
-            temp_r0_9 = (u8 *) wizard->pickIcons[temp_r7];
+            gridIcons = wizard->itemIcons[temp_r7];
+            pickIcons = wizard->pickIcons[temp_r7];
             if (var_r24 & 0x1000) {
                 wizard->playerPanelX[temp_r7].target = (f32) -640.0f;
                 wizard->playerPanelX[temp_r7].rate = (f32) 0.3f;
-                temp_r4_5 = (u8 *) &g_levelTransitionParams + (temp_r7 * 0x24);
-                var_r5 = temp_r7 + 1;
+                                var_r5 = temp_r7 + 1;
                 var_r6 = 0;
                 var_r21_2 = 0;
-                M2C_FIELD(temp_r4_5, u8 *, 7) = (u8) wizard->picks[temp_r7][0];
-                M2C_FIELD(temp_r4_5, u8 *, 8) = (u8) wizard->picks[temp_r7][1];
-                M2C_FIELD(temp_r4_5, u8 *, 9) = (u8) wizard->picks[temp_r7][2];
-                M2C_FIELD(temp_r4_5, u8 *, 0xA) = (u8) wizard->picks[temp_r7][3];
-                M2C_FIELD(temp_r4_5, u8 *, 0xB) = (u8) wizard->picks[temp_r7][4];
+                g_levelTransitionParams.players[temp_r7].stockedItems[0] = wizard->picks[temp_r7][0];
+                g_levelTransitionParams.players[temp_r7].stockedItems[1] = wizard->picks[temp_r7][1];
+                g_levelTransitionParams.players[temp_r7].stockedItems[2] = wizard->picks[temp_r7][2];
+                g_levelTransitionParams.players[temp_r7].stockedItems[3] = wizard->picks[temp_r7][3];
+                g_levelTransitionParams.players[temp_r7].stockedItems[4] = wizard->picks[temp_r7][4];
                 temp_r3_16 = wizard->setupPlayer;
                 for (; var_r5 < (s32) temp_r3_16; var_r5++) {
                     if (((u8) wizard->playerOrder[var_r5] < 4U) && (var_r6 == 0)) {
@@ -1646,7 +1424,7 @@ loop_146:
                 if (var_r6 != 0) {
                     wizard->phase = 6U;
                     wizard->activePlayer = (u8) var_r21_2;
-                    memcpy(wizard->itemEnabled, cf90 + 0x28, 0x11U);
+                    memcpy(wizard->itemEnabled, g_vsWizardTables.itemCounts, sizeof(g_vsWizardTables.itemCounts));
                     wizard->subState = 2U;
                     wizard->gridCursor = 0U;
                     wizard->listCursor = 0U;
@@ -1672,80 +1450,74 @@ loop_146:
                 case 1:                             /* switch 2 */
                     if (var_r24 & 0x100) {
                         var_r4_5 = wizard->listCursor;
-                        var_r3 = cf90 + 0x5C + ((var_r4_5 * 4) & 0x3FC);
+                        var_r3 = &g_vsWizardIconPos[var_r4_5];
                         temp_r5_6 = wizard->picks[temp_r7][var_r4_5] - 1;
-                        temp_r6_10 = temp_r0_9 + ((wizard->pickCount - 1) * 0x30);
-                        temp_r7_2 = temp_r23 + (temp_r5_6 * 0x30);
-                        var_r9 = temp_r0_9 + (var_r4_5 * 0x30);
+                        temp_r6_10 = &pickIcons[(wizard->pickCount - 1)];
+                        temp_r7_2 = &gridIcons[temp_r5_6];
+                        var_r9 = &pickIcons[var_r4_5];
 loop_167:
                         temp_r11 = wizard->pickCount;
                         if ((s32) var_r4_5 < (s32) (temp_r11 - 1)) {
-                            temp_r10 = w + ((wizard->activePlayer * 5) + var_r4_5);
-                            M2C_FIELD(temp_r10, u8 *, 0x59) = (u8) M2C_FIELD(temp_r10, u8 *, 0x5A);
-                            temp_r10_2 = (wizard->activePlayer * 5) + var_r4_5;
+                            wizard->picks[wizard->activePlayer][var_r4_5] = wizard->picks[wizard->activePlayer][var_r4_5 + 1];
+                            wizard->pickMarkers[wizard->activePlayer][var_r4_5] = wizard->pickMarkers[wizard->activePlayer][var_r4_5 + 1];
                             var_r4_5 += 1;
-                            temp_r10_3 = w + temp_r10_2;
-                            M2C_FIELD(temp_r10_3, u8 *, 0x6D) = (u8) M2C_FIELD(temp_r10_3, u8 *, 0x6E);
-                            temp_f0 = (f32) M2C_FIELD(var_r3, u16 *, 0x114);
-                            M2C_FIELD(var_r9, f32 *, 4) = temp_f0;
-                            M2C_FIELD(var_r9, f32 *, 0) = temp_f0;
-                            temp_f0_2 = (f32) M2C_FIELD(var_r3, u16 *, 0x116);
-                            M2C_FIELD(var_r9, f32 *, 0x14) = temp_f0_2;
-                            M2C_FIELD(var_r9, f32 *, 0x10) = temp_f0_2;
-                            M2C_FIELD(var_r9, f32 *, 0x24) = (f32) 1.0f;
-                            M2C_FIELD(var_r9, f32 *, 0x20) = (f32) 1.0f;
-                            M2C_FIELD(var_r9, f32 *, 4) = (f32) M2C_FIELD(var_r3, u16 *, 0x110);
-                            M2C_FIELD(var_r9, f32 *, 8) = (f32) lbl_8029E4A0;
-                            temp_r0_10 = M2C_FIELD(var_r3, u16 *, 0x112);
-                            var_r3 += 4;
-                            M2C_FIELD(var_r9, f32 *, 0x14) = (f32) temp_r0_10;
-                            M2C_FIELD(var_r9, f32 *, 0x18) = (f32) lbl_8029E4A0;
-                            var_r9 += 0x30;
+                            temp_f0 = (f32) var_r3[69].x;
+                            var_r9->x.target = temp_f0;
+                            var_r9->x.current = temp_f0;
+                            temp_f0_2 = (f32) var_r3[69].y;
+                            var_r9->y.target = temp_f0_2;
+                            var_r9->y.current = temp_f0_2;
+                            var_r9->scale.target = (f32) 1.0f;
+                            var_r9->scale.current = (f32) 1.0f;
+                            var_r9->x.target = (f32) var_r3[68].x;
+                            var_r9->x.rate = (f32) lbl_8029E4A0;
+                            temp_r0_10 = var_r3[68].y;
+                            var_r3++;
+                            var_r9->y.target = (f32) temp_r0_10;
+                            var_r9->y.rate = (f32) lbl_8029E4A0;
+                            var_r9++;
                             goto loop_167;
                         }
                         wizard->picks[wizard->activePlayer][temp_r11 - 1] = 0;
                         if ((u8) wizard->itemEnabled[temp_r5_6] == 0) {
-                            temp_r6_11 = cf90 + 0x5C;
-                            temp_r5_7 = temp_r6_11 + (temp_r5_6 * 4);
+                                                        temp_r5_7 = &g_vsWizardIconPos[temp_r5_6];
                             wizard->pickMarkers[wizard->activePlayer][wizard->pickCount - 1] = 0;
-                            temp_f2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((wizard->listCursor * 4) + 0x110));
-                            M2C_FIELD(temp_r7_2, f32 *, 4) = temp_f2;
-                            M2C_FIELD(temp_r7_2, f32 *, 0) = temp_f2;
-                            temp_f2_2 = (f32) M2C_FIELD(temp_r6_11, u16 *, ((wizard->listCursor * 4) + 0x112));
-                            M2C_FIELD(temp_r7_2, f32 *, 0x14) = temp_f2_2;
-                            M2C_FIELD(temp_r7_2, f32 *, 0x10) = temp_f2_2;
-                            M2C_FIELD(temp_r7_2, f32 *, 0x24) = (f32) 1.0f;
-                            M2C_FIELD(temp_r7_2, f32 *, 0x20) = (f32) 1.0f;
-                            M2C_FIELD(temp_r7_2, f32 *, 4) = (f32) M2C_FIELD(temp_r5_7, u16 *, 0);
-                            M2C_FIELD(temp_r7_2, f32 *, 8) = (f32) lbl_8029E4A0;
-                            M2C_FIELD(temp_r7_2, f32 *, 0x14) = (f32) M2C_FIELD(temp_r5_7, u16 *, 2);
-                            M2C_FIELD(temp_r7_2, f32 *, 0x18) = (f32) lbl_8029E4A0;
+                            temp_f2 = (f32) g_vsWizardIconPos[68 + wizard->listCursor].x;
+                            temp_r7_2->x.target = temp_f2;
+                            temp_r7_2->x.current = temp_f2;
+                            temp_f2_2 = (f32) g_vsWizardIconPos[68 + wizard->listCursor].y;
+                            temp_r7_2->y.target = temp_f2_2;
+                            temp_r7_2->y.current = temp_f2_2;
+                            temp_r7_2->scale.target = (f32) 1.0f;
+                            temp_r7_2->scale.current = (f32) 1.0f;
+                            temp_r7_2->x.target = (f32) temp_r5_7->x;
+                            temp_r7_2->x.rate = (f32) lbl_8029E4A0;
+                            temp_r7_2->y.target = (f32) temp_r5_7->y;
+                            temp_r7_2->y.rate = (f32) lbl_8029E4A0;
                         } else {
-                            temp_r7_3 = cf90 + 0x5C;
-                            wizard->pickMarkers[wizard->activePlayer][wizard->pickCount - 1] = temp_r5_6 + 1;
-                            temp_r5_8 = temp_r7_3 + (temp_r5_6 * 4);
-                            temp_f2_3 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((wizard->listCursor * 4) + 0x110));
-                            M2C_FIELD(temp_r6_10, f32 *, 4) = temp_f2_3;
-                            M2C_FIELD(temp_r6_10, f32 *, 0) = temp_f2_3;
-                            temp_f2_4 = (f32) M2C_FIELD(temp_r7_3, u16 *, ((wizard->listCursor * 4) + 0x112));
-                            M2C_FIELD(temp_r6_10, f32 *, 0x14) = temp_f2_4;
-                            M2C_FIELD(temp_r6_10, f32 *, 0x10) = temp_f2_4;
-                            M2C_FIELD(temp_r6_10, f32 *, 0x24) = (f32) 1.0f;
-                            M2C_FIELD(temp_r6_10, f32 *, 0x20) = (f32) 1.0f;
-                            M2C_FIELD(temp_r6_10, f32 *, 4) = (f32) M2C_FIELD(temp_r5_8, u16 *, 0);
-                            M2C_FIELD(temp_r6_10, f32 *, 8) = (f32) lbl_8029E4A0;
-                            M2C_FIELD(temp_r6_10, f32 *, 0x14) = (f32) M2C_FIELD(temp_r5_8, u16 *, 2);
-                            M2C_FIELD(temp_r6_10, f32 *, 0x18) = (f32) lbl_8029E4A0;
+                                                        wizard->pickMarkers[wizard->activePlayer][wizard->pickCount - 1] = temp_r5_6 + 1;
+                            temp_r5_8 = &g_vsWizardIconPos[temp_r5_6];
+                            temp_f2_3 = (f32) g_vsWizardIconPos[68 + wizard->listCursor].x;
+                            temp_r6_10->x.target = temp_f2_3;
+                            temp_r6_10->x.current = temp_f2_3;
+                            temp_f2_4 = (f32) g_vsWizardIconPos[68 + wizard->listCursor].y;
+                            temp_r6_10->y.target = temp_f2_4;
+                            temp_r6_10->y.current = temp_f2_4;
+                            temp_r6_10->scale.target = (f32) 1.0f;
+                            temp_r6_10->scale.current = (f32) 1.0f;
+                            temp_r6_10->x.target = (f32) temp_r5_8->x;
+                            temp_r6_10->x.rate = (f32) lbl_8029E4A0;
+                            temp_r6_10->y.target = (f32) temp_r5_8->y;
+                            temp_r6_10->y.rate = (f32) lbl_8029E4A0;
                         }
                         wizard->itemEnabled[temp_r5_6] = wizard->itemEnabled[temp_r5_6] + 1;
                         temp_r3_18 = wizard->pickCount - 1;
                         wizard->pickCount = temp_r3_18;
                         if (temp_r3_18 == 0) {
                             wizard->subState = 2U;
-                            temp_r0_12 = (wizard->gridCursor * 0x30) + 0x24;
-                            if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_12)) {
-                                M2C_FIELD(temp_r23, f32 *, temp_r0_12) = 1.5f;
-                                M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
+                            if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
+                                gridIcons[wizard->gridCursor].scale.target = 1.5f;
+                                gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                             }
                             UpdateVsWizardCursorWidgetPos(wizard);
                         } else {
@@ -1761,10 +1533,9 @@ loop_167:
                         PlayUISound(0x17C);
                     } else if (var_r24 & 4) {
                         wizard->subState = 2U;
-                        temp_r0_13 = (wizard->gridCursor * 0x30) + 0x24;
-                        if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_13)) {
-                            M2C_FIELD(temp_r23, f32 *, temp_r0_13) = 1.5f;
-                            M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
+                        if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
+                            gridIcons[wizard->gridCursor].scale.target = 1.5f;
+                            gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                         }
                         PlayUISound(0x184);
                         UpdateVsWizardCursorWidgetPos(wizard);
@@ -1797,29 +1568,28 @@ loop_167:
                         if (temp_r5_9 < 5U) {
                             temp_r4_8 = wizard->gridCursor;
                             if ((u8) wizard->itemEnabled[temp_r4_8] != 0) {
-                                temp_r4_9 = cf90 + 0x5C;
-                                temp_r6_12 = temp_r23 + (temp_r4_8 * 0x30);
-                                temp_f1 = M2C_FIELD(temp_r6_12, f32 *, 0);
-                                temp_r5_10 = temp_r0_9 + (temp_r5_9 * 0x30);
-                                M2C_FIELD(temp_r5_10, f32 *, 4) = temp_f1;
-                                M2C_FIELD(temp_r5_10, f32 *, 0) = temp_f1;
-                                temp_f1_2 = M2C_FIELD(temp_r6_12, f32 *, 0x10);
-                                M2C_FIELD(temp_r5_10, f32 *, 0x14) = temp_f1_2;
-                                M2C_FIELD(temp_r5_10, f32 *, 0x10) = temp_f1_2;
-                                temp_f1_3 = M2C_FIELD(temp_r6_12, f32 *, 0x20);
-                                M2C_FIELD(temp_r5_10, f32 *, 0x24) = temp_f1_3;
-                                M2C_FIELD(temp_r5_10, f32 *, 0x20) = temp_f1_3;
-                                M2C_FIELD(temp_r5_10, f32 *, 4) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((wizard->pickCount * 4) + 0x110));
-                                M2C_FIELD(temp_r5_10, f32 *, 8) = (f32) lbl_8029E4A0;
-                                M2C_FIELD(temp_r5_10, f32 *, 0x14) = (f32) M2C_FIELD(temp_r4_9, u16 *, ((wizard->pickCount * 4) + 0x112));
-                                M2C_FIELD(temp_r5_10, f32 *, 0x18) = (f32) lbl_8029E4A0;
-                                M2C_FIELD(temp_r5_10, f32 *, 0x24) = (f32) 1.0f;
-                                M2C_FIELD(temp_r5_10, f32 *, 0x28) = (f32) lbl_8029E4A0;
+                                                                temp_r6_12 = &gridIcons[temp_r4_8];
+                                temp_f1 = temp_r6_12->x.current;
+                                temp_r5_10 = &pickIcons[temp_r5_9];
+                                temp_r5_10->x.target = temp_f1;
+                                temp_r5_10->x.current = temp_f1;
+                                temp_f1_2 = temp_r6_12->y.current;
+                                temp_r5_10->y.target = temp_f1_2;
+                                temp_r5_10->y.current = temp_f1_2;
+                                temp_f1_3 = temp_r6_12->scale.current;
+                                temp_r5_10->scale.target = temp_f1_3;
+                                temp_r5_10->scale.current = temp_f1_3;
+                                temp_r5_10->x.target = (f32) g_vsWizardIconPos[68 + wizard->pickCount].x;
+                                temp_r5_10->x.rate = (f32) lbl_8029E4A0;
+                                temp_r5_10->y.target = (f32) g_vsWizardIconPos[68 + wizard->pickCount].y;
+                                temp_r5_10->y.rate = (f32) lbl_8029E4A0;
+                                temp_r5_10->scale.target = (f32) 1.0f;
+                                temp_r5_10->scale.rate = (f32) lbl_8029E4A0;
                                 temp_r3_21 = wizard->itemEnabled[wizard->gridCursor] - 1;
                                 wizard->itemEnabled[wizard->gridCursor] = temp_r3_21;
                                 if (temp_r3_21 == 0) {
-                                    M2C_FIELD(temp_r6_12, f32 *, 0x24) = (f32) 0.0f;
-                                    M2C_FIELD(temp_r6_12, f32 *, 0x20) = (f32) 0.0f;
+                                    temp_r6_12->scale.target = (f32) 0.0f;
+                                    temp_r6_12->scale.current = (f32) 0.0f;
                                 }
                                 wizard->picks[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
                                 wizard->pickMarkers[wizard->activePlayer][wizard->pickCount] = wizard->gridCursor + 1;
@@ -1832,16 +1602,14 @@ loop_167:
                         if (var_r24 & 1) {
                             temp_r0_14 = wizard->gridCursor;
                             if (temp_r0_14 != 0) {
-                                temp_r0_15 = (temp_r0_14 * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_15)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_15) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
+                                if (0.0f != gridIcons[temp_r0_14].scale.target) {
+                                    gridIcons[temp_r0_14].scale.target = 1.0f;
+                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor - 1);
-                                temp_r0_16 = (wizard->gridCursor * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_16)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_16) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
+                                if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
+                                    gridIcons[wizard->gridCursor].scale.target = 1.5f;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
                                 PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
@@ -1852,16 +1620,14 @@ loop_167:
                         if (var_r24 & 2) {
                             temp_r0_17 = wizard->gridCursor;
                             if (temp_r0_17 < 0x10U) {
-                                temp_r0_18 = (temp_r0_17 * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_18)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_18) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
+                                if (0.0f != gridIcons[temp_r0_17].scale.target) {
+                                    gridIcons[temp_r0_17].scale.target = 1.0f;
+                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor + 1);
-                                temp_r0_19 = (wizard->gridCursor * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_19)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_19) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
+                                if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
+                                    gridIcons[wizard->gridCursor].scale.target = 1.5f;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
                                 PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
@@ -1872,16 +1638,14 @@ loop_167:
                         if (var_r24 & 4) {
                             temp_r0_20 = wizard->gridCursor;
                             if (temp_r0_20 < 0xCU) {
-                                temp_r0_21 = (temp_r0_20 * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_21)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_21) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
+                                if (0.0f != gridIcons[temp_r0_20].scale.target) {
+                                    gridIcons[temp_r0_20].scale.target = 1.0f;
+                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor + 5);
-                                temp_r0_22 = (wizard->gridCursor * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_22)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_22) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
+                                if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
+                                    gridIcons[wizard->gridCursor].scale.target = 1.5f;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
                                 PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
@@ -1893,10 +1657,9 @@ loop_167:
                             temp_r4_11 = wizard->gridCursor;
                             if (temp_r4_11 < 5U) {
                                 if ((u8) wizard->picks[wizard->activePlayer][0] != 0) {
-                                    temp_r0_23 = (temp_r4_11 * 0x30) + 0x24;
-                                    if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_23)) {
-                                        M2C_FIELD(temp_r23, f32 *, temp_r0_23) = 1.0f;
-                                        M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
+                                    if (0.0f != gridIcons[temp_r4_11].scale.target) {
+                                        gridIcons[temp_r4_11].scale.target = 1.0f;
+                                        gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
                                     }
                                     wizard->subState = 1U;
                                     wizard->listCursor = (u8) (wizard->pickCount - 1);
@@ -1906,16 +1669,14 @@ loop_167:
                                     PlayUISound(0x17C);
                                 }
                             } else {
-                                temp_r0_24 = (temp_r4_11 * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_24)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_24) = 1.0f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = lbl_8029E4A0;
+                                if (0.0f != gridIcons[temp_r4_11].scale.target) {
+                                    gridIcons[temp_r4_11].scale.target = 1.0f;
+                                    gridIcons[wizard->gridCursor].scale.rate = lbl_8029E4A0;
                                 }
                                 wizard->gridCursor = (u8) (wizard->gridCursor - 5);
-                                temp_r0_25 = (wizard->gridCursor * 0x30) + 0x24;
-                                if (0.0f != M2C_FIELD(temp_r23, f32 *, temp_r0_25)) {
-                                    M2C_FIELD(temp_r23, f32 *, temp_r0_25) = 1.5f;
-                                    M2C_FIELD(temp_r23, f32 *, ((wizard->gridCursor * 0x30) + 0x28)) = 0.6f;
+                                if (0.0f != gridIcons[wizard->gridCursor].scale.target) {
+                                    gridIcons[wizard->gridCursor].scale.target = 1.5f;
+                                    gridIcons[wizard->gridCursor].scale.rate = 0.6f;
                                 }
                                 PlayUISound(0x184);
                                 UpdateVsWizardCursorWidgetPos(wizard);
@@ -1970,7 +1731,7 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
     s32 count;
 
     for (i = count = 0; i < 4; i++) {
-        if (w != NULL && *(s8 *) ((u8 *) w->pads[i] + 0x22) != PAD_ERR_NO_CONTROLLER) {
+        if (w != NULL && w->pads[i]->err != PAD_ERR_NO_CONTROLLER) {
             w->playerOrder[count++] = i;
         }
     }
@@ -1984,11 +1745,10 @@ void BuildVsPlayerOrder(VsSetupWizard *wizard) {
  * @note Size: 0xC8
  * @note Match: 100.00% (fuzzy)
  *
- * Fills a 5-byte pick list at `param+3`: 1, 2, 3, then two distinct random
- * values from 4-17, never 15.
+ * Gives a COM player its items: 1, 2, 3, then two different random ones
+ * from 4-17, never 15.
  */
-void FillVsPickList(void *param) {
-    u8 *p = (u8 *) param;
+void FillVsPickList(LevelTransitionPlayerRecord *player) {
     s32 first;
     s32 second;
 
@@ -2001,11 +1761,11 @@ void FillVsPickList(void *param) {
         } while (second == 15);
     } while (second == first);
 
-    p[3] = 1;
-    p[4] = 2;
-    p[5] = 3;
-    p[6] = first;
-    p[7] = second;
+    player->stockedItems[0] = 1;
+    player->stockedItems[1] = 2;
+    player->stockedItems[2] = 3;
+    player->stockedItems[3] = first;
+    player->stockedItems[4] = second;
 }
 
 /**
@@ -2303,7 +2063,7 @@ void ExitVsSetupState(void) {
  *    store order/values, including 2 genuine same-address double-writes
  *    (+0x984/+0x988 each get an initial value immediately superseded by
  *    a second store later in the same block).
- * 10) A do/while loop over all 0x59 entries of the shared lbl_8016CFEC
+ * 10) A do/while loop over all 0x59 entries of the shared g_vsWizardIconPos
  *     {x,y} position grid, converting each u16 pair to floats and
  *     writing a 0x30-byte generic widget record (3 stacked current/
  *     target/rate/threshold-shaped quads) at the wizard's own
@@ -2589,7 +2349,7 @@ void InitVsSetupState(void) {
     w->gridScale.rate = c4AC;
     w->gridScale.threshold = c4DC;
 
-    grid = (u8 *) lbl_8016CFEC;
+    grid = (u8 *) g_vsWizardIconPos;
     icon = w->icons;
     for (i = 0; i < 0x59; i++) {
         f32 gx = (f32) *(u16 *) (grid + 0);

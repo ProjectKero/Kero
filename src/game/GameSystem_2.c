@@ -149,7 +149,7 @@ void UpdatePadSlot(PADStatus *status, PadSlot *slot) {
         slot->prevSubstickY = status->substickY;
 
         *(RawButtonPair *) &slot->rawButton = *(RawButtonPair *) status;
-        slot->rawAnalogPair = *(s32 *) &status->analogA;
+        slot->analogWord = *(s32 *) &status->analogA;
 
         if (slot->repeatEnabled != 0) {
             u32 heldRepeatBits = slot->trg & slot->repeatMask;

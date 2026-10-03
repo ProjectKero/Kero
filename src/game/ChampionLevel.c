@@ -1888,11 +1888,11 @@ void SpawnLevelPlayer(void *ctx_, s32 playerIndex, LevelTransitionPlayerRecord *
     if (rec->padSlotIndex == -1) {
         g_levelTransitionParams.flags |= 1;
     }
-    rec->throwOutcomeCode[0] = entry->throwOutcomeCode[0];
-    rec->throwOutcomeCode[1] = entry->throwOutcomeCode[1];
-    rec->throwOutcomeCode[2] = entry->throwOutcomeCode[2];
-    rec->throwOutcomeCode[3] = entry->throwOutcomeCode[3];
-    rec->throwOutcomeCode[4] = entry->throwOutcomeCode[4];
+    rec->stockedItems[0] = entry->stockedItems[0];
+    rec->stockedItems[1] = entry->stockedItems[1];
+    rec->stockedItems[2] = entry->stockedItems[2];
+    rec->stockedItems[3] = entry->stockedItems[3];
+    rec->stockedItems[4] = entry->stockedItems[4];
     rec->field76 = 0;
     rec->thrownCount = 0;
     rec->field94 = 0.0f;
@@ -3086,9 +3086,9 @@ s32 AdvanceChampionTurn(LevelData *level, PadSlot *pad, f32 dt) {
             } else {
                 s32 i;
                 for (i = kind - 1; i < 4; i++) {
-                    rec->throwOutcomeCode[i] = rec->throwOutcomeCode[i + 1];
+                    rec->stockedItems[i] = rec->stockedItems[i + 1];
                 }
-                rec->throwOutcomeCode[4] = 0;
+                rec->stockedItems[4] = 0;
             }
             rec->thrownCount = 0;
         }
@@ -5125,11 +5125,11 @@ void ExitLevelState(void) {
         out->shortA = player->field98;
         out->shortB = player->field9A;
         out->shortC = player->field9C;
-        out->throwOutcomeCode[0] = player->throwOutcomeCode[0];
-        out->throwOutcomeCode[1] = player->throwOutcomeCode[1];
-        out->throwOutcomeCode[2] = player->throwOutcomeCode[2];
-        out->throwOutcomeCode[3] = player->throwOutcomeCode[3];
-        out->throwOutcomeCode[4] = player->throwOutcomeCode[4];
+        out->stockedItems[0] = player->stockedItems[0];
+        out->stockedItems[1] = player->stockedItems[1];
+        out->stockedItems[2] = player->stockedItems[2];
+        out->stockedItems[3] = player->stockedItems[3];
+        out->stockedItems[4] = player->stockedItems[4];
     }
 
     if (g_levelTransitionParams.exitReason == 7) {

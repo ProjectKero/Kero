@@ -1079,9 +1079,9 @@ s32 AdvanceStrokePlayTurn(LevelData *ctx_, PadSlot *pad, f32 dt) {
             } else {
                 s32 i;
                 for (i = count - 1; i < 4; i++) {
-                    rec->throwOutcomeCode[i] = rec->throwOutcomeCode[i + 1];
+                    rec->stockedItems[i] = rec->stockedItems[i + 1];
                 }
-                rec->throwOutcomeCode[4] = 0;
+                rec->stockedItems[4] = 0;
             }
             rec->thrownCount = 0;
         }

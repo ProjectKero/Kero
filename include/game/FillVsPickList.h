@@ -2,7 +2,8 @@
 #define GAME_FN_800811C8
 
 #include <dolphin/types.h>
+#include "game/LevelTransitionParams.h"
 
-void FillVsPickList(void *param);
+void FillVsPickList(LevelTransitionPlayerRecord *player);
 
 #endif

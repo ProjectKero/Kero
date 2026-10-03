@@ -24,7 +24,15 @@ typedef struct PadSlot {
     s16 stickYDelta;    /* 0x16 */
     u32 rawButton;      /* 0x18 - raw 32-bit read of PADStatus bytes 0-3 (button:u16, stickX:s8, stickY:s8), not sign-extension of any single field */
     u32 rawSubstickX;   /* 0x1C - raw 32-bit read of PADStatus bytes 4-7 (substickX/Y:s8, triggerLeft/Right:u8), name kept from its first field for now */
-    s32 rawAnalogPair;  /* 0x20 - raw PADStatus.analogA/analogB (+err) region reinterpreted as s32 - exact use unconfirmed */
+    union {
+        s32 analogWord; /* 0x20 - PADStatus.analogA..err, copied as one word by UpdatePadSlot */
+        struct {
+            u8 analogA; /* 0x20 */
+            u8 analogB; /* 0x21 */
+            s8 err;     /* 0x22 - PADStatus.err: PAD_ERR_NO_CONTROLLER when nothing is plugged in */
+            u8 pad23;
+        };
+    };
     u8 repeatEnabled;   /* 0x24 - non-zero enables the button-repeat state machine below; cleared by ClearPadSlotFlags */
     u8 unk_25[1];
     s16 repeatDelay;    /* 0x26 - frames before the first repeat fires */
