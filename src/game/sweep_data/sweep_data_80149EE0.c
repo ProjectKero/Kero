@@ -383,13 +383,13 @@ Color4f kJpTitleVsFadeStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
 Color4f kJpTitleVsFadeEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f kCharacterSelectGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kPlanetSelectGroupBColor = {0.0f, 0.0f, 0.0f, 1.0f};
 
-Color4f kCharacterSelectGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kPlanetSelectGroupAColor = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Color4f kCharacterSelectFadeColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
+Color4f kPlanetSelectFadeColorStart = {0.0f, 0.0f, 0.0f, 0.0f};
 
-Color4f kCharacterSelectFadeColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
+Color4f kPlanetSelectFadeColorEnd = {0.0f, 0.0f, 0.0f, 1.0f};
 
 Color4f kBottleCapFadeInStart = {0.0f, 0.0f, 0.0f, 1.0f};
 

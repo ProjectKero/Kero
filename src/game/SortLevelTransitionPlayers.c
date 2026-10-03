@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "game/GameState.h"
 #include "game/CompareLevelTransitionParamRecords.h"
-#include "game/CharacterSelectState.h"
+#include "game/PlanetSelectState.h"
 #include "game/SaveSlotState.h"
 
 

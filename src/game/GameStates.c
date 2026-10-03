@@ -53,7 +53,7 @@
 #include "game/InitVsArenaState.h"
 #include "game/InitVsSetupState.h"
 #include "game/UpdateLogoState.h"
-#include "game/CharacterSelectState.h"
+#include "game/PlanetSelectState.h"
 #include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
 #include "game/UpdateFrontEndState.h"
@@ -144,7 +144,7 @@ GameStateEntry g_gameStates[23] = {
     {InitSaveSlotSelectState, UpdateSaveSlotSelectState, ExitSaveSlotSelectState}, /* 11 GAME_STATE_SAVE_SLOT_SELECT */
     {InitJpTitleState, UpdateJpTitleState, ExitJpTitleState}, /* 12 GAME_STATE_JP_TITLE */
     {InitVsSetupState, UpdateVsSetupState, ExitVsSetupState}, /* 13 GAME_STATE_VS_SETUP */
-    {InitCharacterSelectState, UpdateCharacterSelectState, ExitCharacterSelectState}, /* 14 GAME_STATE_CHARACTER_SELECT */
+    {InitPlanetSelectState, UpdatePlanetSelectState, ExitPlanetSelectState}, /* 14 GAME_STATE_PLANET_SELECT */
     {InitBottleCapState, UpdateBottleCapState, ExitBottleCapState}, /* 15 GAME_STATE_BOTTLE_CAP */
     {InitLevelStateAttractMode, UpdateLevelStateAttractMode, ExitLevelStateAttractMode}, /* 16 GAME_STATE_ATTRACT_MODE */
     {InitLevelStateStrokePlay, UpdateLevelStateStrokePlay, ExitLevelStateStrokePlay}, /* 17 GAME_STATE_STROKE_PLAY */

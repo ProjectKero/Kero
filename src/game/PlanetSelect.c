@@ -4,10 +4,10 @@
 #include "game/Actor.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
-#include "game/CharacterSelectState.h"
+#include "game/PlanetSelectState.h"
 #include "game/ClearDepthSortedDrawList.h"
 #include "game/DrawRenderTree.h"
-#include "game/DrawCharacterSelectScene.h"
+#include "game/DrawPlanetSelectScene.h"
 #include "game/HermiteBasis.h"
 #include "game/MathConstants.h"
 #include "game/MtxRowConcat.h"
@@ -23,8 +23,8 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/DrawDepthSortedDrawList.h"
 
-#define CHARACTER_SELECT_PLANET_SLOT 5
-#define CHARACTER_SELECT_PLANET_COUNT 5
+#define PLANET_SELECT_FIRST_ACTOR 5
+#define PLANET_SELECT_PLANET_COUNT 5
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
@@ -72,26 +72,26 @@ extern Actor *g_actorTable[];
 
 extern f32 g_worldHubPlanetTilts[5];
 
-typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
+typedef s32 (*PlanetSelectPhaseFn)(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
 /* Defined after its user, which loads it as retail does. */
-CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
-    CharacterSelectPickPhase,
-    CharacterSelectConfirmPhase,
+PlanetSelectPhaseFn g_planetSelectPhaseHandlers[2] = {
+    PlanetSelectPickPhase,
+    PlanetSelectConfirmPhase,
 };
 
 /* Scales planet `index` up by its selection highlight. */
-TexturedRect g_characterSelectRects[4] = {
+TexturedRect g_planetSelectRects[4] = {
     { 424, 43, 624, 107, 0, 0, 12800, 8192 },
     { 424, 43, 624, 107, 0, 8192, 12800, 16384 },
     { 499, 27, 547, 51, 12800, 0, 15872, 3072 },
     { 499, 107, 547, 131, 12800, 3072, 15872, 6144 },
 };
 
-TexturedRect g_characterSelectBackRect = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
+TexturedRect g_planetSelectBackRect = { 81, 59, 177, 91, 0, 12288, 12288, 16384 };
 
-static inline void GrowPlanet(CharacterSelectState *state, s32 index) {
-    Actor *planet = g_actorTable[CHARACTER_SELECT_PLANET_SLOT + index];
+static inline void GrowPlanet(PlanetSelectState *state, s32 index) {
+    Actor *planet = g_actorTable[PLANET_SELECT_FIRST_ACTOR + index];
     f32 scale;
 
     planet->flags |= ACTOR_FLAG_SCALED;
@@ -115,7 +115,7 @@ static inline void GrowPlanet(CharacterSelectState *state, s32 index) {
  *
  * NonMatching first cut.
  */
-void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt) {
+void DrawPlanetSelectScene(PlanetSelectState *state, Scene *scene, f32 dt) {
     SceneView *view;
     s32 current;
     s32 i;
@@ -170,8 +170,8 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
     SetSceneLightEnabled(scene->lights, 0, TRUE);
     SetSceneLightEnabled(scene->lights, 3, FALSE);
 
-    for (i = 0; i < CHARACTER_SELECT_PLANET_COUNT; i++) {
-        if ((slot = g_actorTable[CHARACTER_SELECT_PLANET_SLOT + i]) != NULL) {
+    for (i = 0; i < PLANET_SELECT_PLANET_COUNT; i++) {
+        if ((slot = g_actorTable[PLANET_SELECT_FIRST_ACTOR + i]) != NULL) {
             state->slots[i].spinAngle = dt * state->slots[i].spinSpeed + state->slots[i].spinAngle;
             if (state->slots[i].spinAngle > (2.0f * PI_F)) {
                 state->slots[i].spinAngle -= (2.0f * PI_F);
@@ -192,7 +192,7 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
 }
 
 /* Real per-call-site 4-arg shape of FlushTextureCacheEntry, as
- * used by InitCharacterSelectState below - differs from
+ * used by InitPlanetSelectState below - differs from
  * include/game/FlushMessageTextureCacheEntry.h's own established 3-arg
  * (entry, value, flags) signature used by every OTHER known caller; ground-
  * truth disasm here confirms a real 4th argument (a byte COUNT computed as
@@ -202,8 +202,8 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
  * other already-landed caller). */
 
 /* Real per-call-site 4-word rodata source pair for
- * CharacterSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
- * via direct DOL byte read: kCharacterSelectFadeColorStart = {0,0,0,0}, kCharacterSelectFadeColorEnd =
+ * PlanetSelectConfirmPhase's own SetScreenFadeOverlayThresholds setup call - CONFIRMED
+ * via direct DOL byte read: kPlanetSelectFadeColorStart = {0,0,0,0}, kPlanetSelectFadeColorEnd =
  * {0,0,0,0x3F800000(1.0f)} - the exact same shape as
  * game/FrontEndAwaitSaveSlotSelectLoad.c's own kFrontEndFadeColorStart/kFrontEndFadeColorEndAndWaits pair
  * for the SAME SetScreenFadeOverlayThresholds(overlay, 2, ...) "kind 2 = non-visual completion
@@ -214,8 +214,8 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
  * @note Size: 0x110
  * @note Match: 100.00% (fuzzy)
  *
- * g_characterSelectPhaseHandlers phase-handler table entry 1 - runs once
- * CharacterSelectPickPhase (entry 0, below) confirms a pick and returns
+ * g_planetSelectPhaseHandlers phase-handler table entry 1 - runs once
+ * PlanetSelectPickPhase (entry 0, below) confirms a pick and returns
  * 1. Real behavior: the exact same SetScreenFadeOverlayThresholds/SetScreenFadeOverlayEasingType
  * ScreenFadeOverlay non-visual completion gate (SCREEN_FADE_OVERLAY_KIND_TIMER)
  * idiom as game/FrontEndAwaitSaveSlotSelectLoad.c's own
@@ -228,18 +228,18 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
  * `g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING`) and leaves this whole state entirely via
  * MainLoop's own pending-transition mechanism - NOT via this handler's own
  * return value, which always stays -1 (this phase never advances
- * g_characterSelectPhaseHandlers's own index again). This is the exact GAME_STATE_LOGO
+ * g_planetSelectPhaseHandlers's own index again). This is the exact GAME_STATE_LOGO
  * transition site include/game/UpdateVsSetupWizard.h's own top comment
  * already found via an exhaustive scan and flagged as consistent-with but
  * not-yet-traced-to the 14->19 chain - CONFIRMED now to be this function.
  */
-s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
+s32 PlanetSelectConfirmPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     if (state->unk2 == 0) {
         AlignedColor4f colorStart;
         AlignedColor4f colorEnd;
 
-        colorStart.c = kCharacterSelectFadeColorStart;
-        colorEnd.c = kCharacterSelectFadeColorEnd;
+        colorStart.c = kPlanetSelectFadeColorStart;
+        colorEnd.c = kPlanetSelectFadeColorEnd;
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
@@ -262,12 +262,10 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * @note Size: 0x620
  * @note Match: 89.65% (fuzzy)
  *
- * g_characterSelectPhaseHandlers phase-handler table entry 0 - the real main character-select
- * screen: a flat 5-entry (0-4, wraps both directions) selection cursor, NOT
- * a rotating 3D carousel (the earlier "carousel" naming for this whole
- * state was based only on the unrelated highlightPulsePhase field - see
- * that field's own comment - and did not survive decompiling this
- * function's own real disasm).
+ * g_planetSelectPhaseHandlers phase-handler table entry 0 - VS mode's
+ * planet picker: a 5-entry (0-4, wraps both directions) cursor over the
+ * planets, which RotateWorldCarousel turns around their orbit as the
+ * cursor moves.
  *
  * On phase 0's own first tick (state->unk2==0, reset by any phase change
  * into here) it one-time-allocates a UI widget (state->widget,
@@ -318,8 +316,8 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * `[0x94]/[0x95]` get a RANDOM (not selection-derived) pair from
  * `g_holeModePairs` (meaning beyond "a distinct byte pair" unconfirmed), a
  * save-slot byte (`+0x41`) is cleared, a confirm sound (0x179) plays, and
- * the function returns 1 - advancing g_characterSelectPhaseHandlers's own phase index to
- * CharacterSelectConfirmPhase.
+ * the function returns 1 - advancing g_planetSelectPhaseHandlers's own phase index to
+ * PlanetSelectConfirmPhase.
  *
  * If NOT confirming: `heldOr & (PAD_SYNTH_STICK_LEFT | PAD_BUTTON_LEFT)`
  * starts a move to selectedIndex+1 (wrapping 5->0); `heldOr &
@@ -331,16 +329,16 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
  * independently of any move: `trgOr & (PAD_SYNTH_STICK_UP|PAD_BUTTON_UP)`
  * clears bit 0 of `g_levelTransitionParams[0x96]`, `trgOr &
  * (PAD_SYNTH_STICK_DOWN|PAD_BUTTON_DOWN)` sets it - this is the SAME flag
- * bit game/CharacterSelectState.c's own UpdateCharacterSelectState
+ * bit game/PlanetSelectState.c's own UpdatePlanetSelectState
  * already reads to pick which of the 2 highlight-pulse quad pairs
- * (g_characterSelectRects[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
+ * (g_planetSelectRects[0]/[3] vs [1]/[2]) to draw, i.e. an UP/DOWN tab toggle for
  * a second on-screen panel. Either the tab toggle OR a just-started move
  * plays UI sound 0x177 (ClearWidgetRecordText(state->widget) also runs on a
  * just-started move, real purpose unconfirmed).
  *
  * NonMatching, not yet byte-diffed against retail.
  */
-s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
+s32 PlanetSelectPickPhase(PlanetSelectState *state, s32 trgOr, s32 heldOr, f32 dt) {
     WorldHubCourse *course = &g_generatedCourse;
 
     if (state->unk2 == 0) {
@@ -519,11 +517,11 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
  * @note Size: 0x424
  * @note Match: 98.72% (fuzzy)
  *
- * See game/CharacterSelectState.h for the full writeup.
+ * See game/PlanetSelectState.h for the full writeup.
  */
-void UpdateCharacterSelectState(s32 elapsedFrames) {
+void UpdatePlanetSelectState(s32 elapsedFrames) {
     s32 tick;
-    CharacterSelectState *state = g_selectScreenState.characterSelect;
+    PlanetSelectState *state = g_selectScreenState.planetSelect;
     Scene *scene = g_scene;
     s32 newPhase;
 
@@ -558,9 +556,9 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
             }
         }
 
-        /* CharacterSelectPickPhase reads `heldOr` for the help button and
-         * the stick/d-pad moves; CharacterSelectConfirmPhase reads neither. */
-        newPhase = g_characterSelectPhaseHandlers[state->phase](state, input, heldOr, (1.0f / 30.0f));
+        /* PlanetSelectPickPhase reads `heldOr` for the help button and
+         * the stick/d-pad moves; PlanetSelectConfirmPhase reads neither. */
+        newPhase = g_planetSelectPhaseHandlers[state->phase](state, input, heldOr, (1.0f / 30.0f));
         if (newPhase >= 0 && newPhase != state->phase) {
             state->prevPhase = state->phase;
             state->phase = (u8) newPhase;
@@ -589,7 +587,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     }
 
     ResetRenderState();
-    DrawCharacterSelectScene(state, scene, (1.0f / 30.0f));
+    DrawPlanetSelectScene(state, scene, (1.0f / 30.0f));
     SetTextRenderState();
 
     {
@@ -608,11 +606,11 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
 
         tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFFFF00;
         if (!(g_levelTransitionParams.flags & 1)) {
-            DrawColoredQuad(&g_characterSelectRects[0], 1, (u32) -1);
-            DrawColoredQuad(&g_characterSelectRects[3], 1, tint);
+            DrawColoredQuad(&g_planetSelectRects[0], 1, (u32) -1);
+            DrawColoredQuad(&g_planetSelectRects[3], 1, tint);
         } else {
-            DrawColoredQuad(&g_characterSelectRects[1], 1, (u32) -1);
-            DrawColoredQuad(&g_characterSelectRects[2], 1, tint);
+            DrawColoredQuad(&g_planetSelectRects[1], 1, (u32) -1);
+            DrawColoredQuad(&g_planetSelectRects[2], 1, tint);
         }
     }
 
@@ -621,7 +619,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     SetVtxAttr(0, 9, 1, 1, 3, 0);
     SetVtxAttr(0, 0xD, 1, 1, 3, 0xE);
     FlushChannelState();
-    DrawQuad(&g_characterSelectBackRect, 1);
+    DrawQuad(&g_planetSelectBackRect, 1);
 
     DrawActiveWidgetRecords();
     DrawActivePadTriggerPopupRecords();
@@ -640,7 +638,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
  * @note Size: 0x7C
  * @note Match: 100.00% (fuzzy)
  *
- * See game/CharacterSelectState.h for the full writeup. Retail re-reads
+ * See game/PlanetSelectState.h for the full writeup. Retail re-reads
  * `g_selectScreenState` fresh at each field access rather than caching it in a
  * local - reproducing that (no `state` local at all) closed most of the
  * residual (86.39% -> 99.94%). The final 2-word gap turned out to be a
@@ -649,29 +647,29 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
  * member (+0x8) of the already-declared `texCacheEntry16C`/
  * `texCacheEntry178` TextureCacheEntry structs (0x16C+8=0x174,
  * 0x178+8=0x180, confirmed against retail's own `lwz r3, 0x174(r28)`/
- * `0x180(r28)` in UpdateCharacterSelectState). Declaring both offsets
+ * `0x180(r28)` in UpdatePlanetSelectState). Declaring both offsets
  * a 2nd time out of true memory order corrupted every subsequent field's
  * computed offset, including dvdAssetEntry (+8 too high). Retyping those
  * 2 fields as TextureCacheEntry and reading `.boundIndex` fixed the real
  * layout everywhere at once. rawdiff IDENTICAL.
  */
-void ExitCharacterSelectState(void) {
+void ExitPlanetSelectState(void) {
     SetAmbientSoundChannel(0, 0);
 
-    if ((g_selectScreenState.characterSelect)->helpOverlayHandle != 0) {
-        ReleasePadTriggerPopupRecord((void *) (g_selectScreenState.characterSelect)->helpOverlayHandle);
+    if ((g_selectScreenState.planetSelect)->helpOverlayHandle != 0) {
+        ReleasePadTriggerPopupRecord((void *) (g_selectScreenState.planetSelect)->helpOverlayHandle);
     }
-    if ((g_selectScreenState.characterSelect)->dvdAssetEntry != NULL) {
-        Z_Free((g_selectScreenState.characterSelect)->dvdAssetEntry);
-        (g_selectScreenState.characterSelect)->dvdAssetEntry = NULL;
+    if ((g_selectScreenState.planetSelect)->dvdAssetEntry != NULL) {
+        Z_Free((g_selectScreenState.planetSelect)->dvdAssetEntry);
+        (g_selectScreenState.planetSelect)->dvdAssetEntry = NULL;
     }
 
     FreeAllWidgetRecords();
     ReleaseAllPadTriggerPopupRecords();
     ResetScene(g_scene);
 
-    Z_Free(g_selectScreenState.characterSelect);
-    g_selectScreenState.characterSelect = NULL;
+    Z_Free(g_selectScreenState.planetSelect);
+    g_selectScreenState.planetSelect = NULL;
 }
 
 /**
@@ -679,17 +677,17 @@ void ExitCharacterSelectState(void) {
  * @note Size: 0x224
  * @note Match: 97.73% (fuzzy)
  *
- * See game/CharacterSelectState.h for the real Init/Update/Exit writeup
- * and the CharacterSelectState struct's own field-by-field evidence.
+ * See game/PlanetSelectState.h for the real Init/Update/Exit writeup
+ * and the PlanetSelectState struct's own field-by-field evidence.
  */
-void InitCharacterSelectState(void) {
+void InitPlanetSelectState(void) {
     Scene *scene = g_scene;
     s32 sizeOut;
     u8 *asset;
 
-    g_selectScreenState.characterSelect = Z_Malloc(sizeof(CharacterSelectState));
-    memset(g_selectScreenState.characterSelect, 0, sizeof(CharacterSelectState));
-    g_selectScreenState.characterSelect->phase = 0;
+    g_selectScreenState.planetSelect = Z_Malloc(sizeof(PlanetSelectState));
+    memset(g_selectScreenState.planetSelect, 0, sizeof(PlanetSelectState));
+    g_selectScreenState.planetSelect->phase = 0;
 
     ResetScene(scene);
     ResetFontAtlases();
@@ -700,12 +698,12 @@ void InitCharacterSelectState(void) {
 
     asset = LoadDvdAssetEntry(&g_mapSelCatPath, &sizeOut);
     if (asset != NULL) {
-        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry16C, asset + *(s32 *) (asset + 8),
+        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry16C, asset + *(s32 *) (asset + 8),
                                *(s32 *) (asset + 0xC) - *(s32 *) (asset + 8), 0x530);
-        FlushTextureCacheEntry(&g_selectScreenState.characterSelect->texCacheEntry178, asset + *(s32 *) (asset + 0xC),
+        FlushTextureCacheEntry(&g_selectScreenState.planetSelect->texCacheEntry178, asset + *(s32 *) (asset + 0xC),
                                *(s32 *) (asset + 0x10) - *(s32 *) (asset + 0xC), 0x530);
     }
-    g_selectScreenState.characterSelect->dvdAssetEntry = asset;
+    g_selectScreenState.planetSelect->dvdAssetEntry = asset;
 
     scene->activeView->status = 0;
     {
@@ -730,10 +728,10 @@ void InitCharacterSelectState(void) {
     g_levelTransitionParams.flags = 1; /* real store is a halfword, matches this field's already-documented "+0x96 flag bit" role */
 
     {
-        AlignedColor4f groupB; /* real source: kCharacterSelectGroupBColor */
-        AlignedColor4f groupA; /* real source: kCharacterSelectGroupAColor */
-        groupB.c = kCharacterSelectGroupBColor;
-        groupA.c = kCharacterSelectGroupAColor;
+        AlignedColor4f groupB; /* real source: kPlanetSelectGroupBColor */
+        AlignedColor4f groupA; /* real source: kPlanetSelectGroupAColor */
+        groupB.c = kPlanetSelectGroupBColor;
+        groupA.c = kPlanetSelectGroupAColor;
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
     }
 

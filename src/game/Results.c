@@ -120,7 +120,7 @@
 #include "game/IsScaleRecordFinished.h"
 #include "game/SetupHelpPopupWidget.h"
 #include "game/UpdateActiveWidgetRecords.h"
-#include "game/CharacterSelectState.h"
+#include "game/PlanetSelectState.h"
 #include "game/ScreenFadeOverlay.h"
 #include "game/DrawChampionSceneFrame.h"
 #include "game/TickChampionSceneFrame.h"

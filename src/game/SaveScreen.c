@@ -1743,7 +1743,7 @@ void ExitSaveScreenState(void) {
  * `messageKind`/+0x72, same shared g_screenFadeOverlay/g_fadeState/
  * g_saveMessageTexts globals, same tail housekeeping sequence), strongly
  * suggesting this is a shared "hub state" update idiom reused across
- * several game states (also seen in game/CharacterSelectState.c,
+ * several game states (also seen in game/PlanetSelectState.c,
  * game/WorldHubStateUpdate.c, game/FrontEnd.c,
  * game/LevelStateUpdate.c).
  *
@@ -1768,7 +1768,7 @@ void ExitSaveScreenState(void) {
  * (`state->movie`) is set, UpdateMovieState(state->movie); ticks
  * `TickChampionSceneFrame(scene, dt)`/UpdateActiveWidgetRecords/UpdateActivePadTriggerPopupRecords(g_padStatus->
  * trg, dt) (generic per-tick actor/pad housekeeping, same calls
- * SaveSlotSelectState/CharacterSelectState/WorldHubState's own
+ * SaveSlotSelectState/PlanetSelectState/WorldHubState's own
  * update loops make) and advances g_screenFadeOverlay/g_fadeState
  * via AdvanceScreenFadeOverlay/UpdateFadeState when each is active.
  *

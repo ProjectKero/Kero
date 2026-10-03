@@ -75,13 +75,13 @@ typedef struct VsArenaSetupState {
                             *
                             * CORRECTED 2026-09-18 (was "transition to gameplay"): case 10's own
                             * real body (game/UpdateVsArenaSetupState.c) stores
-                            * `g_nextGameStateIndex = GAME_STATE_CHARACTER_SELECT` (14), NOT a
+                            * `g_nextGameStateIndex = GAME_STATE_PLANET_SELECT` (14), NOT a
                             * direct-to-gameplay transition and NOT GAME_STATE_HOLE_PREVIEW (19,
                             * this state's own documented "cancel" target from case 0). This is a
                             * genuinely new, unresolved wrinkle: GameState.h's own
-                            * GAME_STATE_CHARACTER_SELECT (14) entry describes that screen as
+                            * GAME_STATE_PLANET_SELECT (14) entry describes that screen as
                             * Champion mode's own single-player character picker, and its own
-                            * decompiled source (game/CharacterSelectState.c) has no read of any
+                            * decompiled source (game/PlanetSelectState.c) has no read of any
                             * VS/mode flag gating a skip of its own pick UI - yet here is a
                             * confirmed real call site storing literal 14 from state 20
                             * (VS_ARENA)'s own "GET READY all done" case, alongside
@@ -89,7 +89,7 @@ typedef struct VsArenaSetupState {
                             * (its state 5's "someone still unassigned" bail, a different trigger).
                             * Whether the player actually sees Champion's character-select screen
                             * again after finishing a VS Mode per-hole re-setup, whether case 10 is
-                            * rare/unreachable in normal play, or whether CharacterSelectState has
+                            * rare/unreachable in normal play, or whether PlanetSelectState has
                             * an un-modeled early-out this project hasn't decompiled yet, is NOT
                             * resolved - flagged as an open lead, not guessed at. No exhaustive
                             * project-wide scan for every other literal-14 store site was performed

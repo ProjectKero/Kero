@@ -36,11 +36,11 @@ typedef struct WorldHubWorld {
  * 3D "Ribbetopia" planet model with its name/description). Allocated
  * (Z_Malloc(0x230), zeroed) by InitWorldHubState and pointed
  * to by the real global `g_selectScreenState` - the SAME global
- * GAME_STATE_CHARACTER_SELECT's own CharacterSelectState uses (the 2
+ * GAME_STATE_PLANET_SELECT's own PlanetSelectState uses (the 2
  * states are never live at once, so they share one allocation slot).
  *
  * WorldHubState is 0x230 bytes, the EXACT same size as
- * CharacterSelectState, and shares that struct's 0x14 (helpOverlayHandle)
+ * PlanetSelectState, and shares that struct's 0x14 (helpOverlayHandle)
  * and 0x154 (helpOverlayWanted) fields byte-for-byte (confirmed via 3
  * independent call sites each: SetupHelpPopupWidget/ReleasePadTriggerPopupRecord alloc/free gated on
  * these same offsets) - strong evidence both "carousel" menu screens were
@@ -50,14 +50,14 @@ typedef struct WorldHubWorld {
  *
  * THE REAL 3D ROTATION MECHANISM (see InitWorldHubState.c and
  * UpdateCourseSelectSelection.c for the full writeup): unlike
- * CharacterSelectState's own "carousel" field (highlightPulsePhase, later
+ * PlanetSelectState's own "carousel" field (highlightPulsePhase, later
  * found to only feed a 2D color-tint blend), this screen's rotation is a
  * REAL Mtx44-based transform - InitWorldHubState calls
  * game/BuildRotationMatrices.c's own `RotYToMtx44` (a real Y-axis
  * rotation-matrix builder: Mtx44Identity + SinCosPoly) once per spawned
  * planet actor and copies the resulting 3x3 rotation submatrix into that
  * actor's own render-slot transform fields (+0x44..+0x64 on the shared
- * `g_actorTable[2]` record - the SAME field range game/CharacterSelectState.c's
+ * `g_actorTable[2]` record - the SAME field range game/PlanetSelectState.c's
  * own render-slot write touches, confirming this is a real GX/actor
  * transform slot, not 2D UI state). UpdateCourseSelectSelection then
  * RE-BUILDS that same 3x3 submatrix every frame during a world-switch
@@ -89,15 +89,15 @@ typedef struct WorldHubState {
     u8 phaseEntered;  /* 0x02: reset to 0 on every phase change; UpdateCourseSelectSelection (substep 7) checks this ==0 to run its own one-time phase-entry setup (allocate the cursor widget, look up + store this world's localized name) */
     u8 pendingTransitionKind; /* 0x03: read by UpdateCourseSelectTransitionOut (substep 4) to pick which real GAME_STATE g_nextGameStateIndex becomes once the shared fade-state struct (g_fadeState) finishes fading out: 0->GAME_STATE_LOGO, 1->GAME_STATE_SAVE_SLOT_SELECT, 2->GAME_STATE_SAVE_SCREEN, 4->GAME_STATE_FRONT_END, 5->GAME_STATE_BOTTLE_CAP (value 3 is a real no-op: skips the whole dispatch that call). UPDATED 2026-09-10: rawdiff confirms value 4 is its own explicit `case 4:`, NOT a generic `default:` catch-all - any value >5 falls out of the switch doing nothing (retail's real compiled binary comparison tree has an explicit `bge <exit>` after the `case 5` test that a true `default:` label could never produce). Only value CONFIRMED set within substeps 0-6 is 4, by UpdateCourseSelectHintSubmenu (substep 2)'s own "line 1" choice. UPDATED 2026-09-11: found the real external trigger, game/RequestCourseSelectTransitionOut.c (address 0x80045D9C) - sets pendingTransitionKind to its own `kind` parameter (0-5, whichever the caller passes) and forces phase to 4/phaseEntered to 0, genuinely entering this flow from outside substeps 0-7. UPDATED 2026-09-18: TRUE 100%, real caller found - OpRequestCourseSelectTransitionOut (game/ActorEventHandlerCluster_80027300.c, 0x80027378), a g_actorEventOpcodeTable 2-value forwarder, so the real values 0/1/2/5 actually get passed in practice remain unconfirmed (depends on that opcode's own argSlots at runtime). */
     u8 pad04[8 - 4];  /* 0x04: unconfirmed */
-    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as CharacterSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by UpdateCourseSelectPlanetTilt (substep 5/6, was fn_800459BC) as a local 0..lbl_8029D3C8 flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
+    f32 pulsePhase;   /* 0x08: advances by elapsedFrames*kWorldHubTickSeconds each Update call and wraps at kWorldHubPulsePeriod - same accumulator shape as PlanetSelectState's own (ruled-out) highlightPulsePhase. ALSO independently written/read by UpdateCourseSelectPlanetTilt (substep 5/6, was fn_800459BC) as a local 0..lbl_8029D3C8 flash/glow timer while state->phase==5 - real intentional dual-purpose field reuse or a coincidental offset collision, not chased further. */
     WidgetRecord *cursorWidget; /* 0x0C: an AllocWidgetRecord-allocated list/cursor widget handle, opened by UpdateCourseSelectSelection's phase-entry setup, closed via SetWidgetRecordCellSize/ToggleRecordFlagAndTeardown/ClearWidgetRecordText */
     PadTriggerPopupRecord *activePopupWidget; /* 0x10: the popup the current phase is polling (GetPadTriggerPopupResult), then releases: the hint menus' SetupHelpPopupWidget boxes and the pause menu's CONTINUE/QUIT and Yes/No popups. Distinct from cursorWidget and helpOverlayHandle. */
-    u32 helpOverlayHandle; /* 0x14: SAME offset/role as CharacterSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
+    u32 helpOverlayHandle; /* 0x14: SAME offset/role as PlanetSelectState's own field - an SetupHelpPopupWidget-allocated handle, freed via ReleasePadTriggerPopupRecord when helpOverlayWanted becomes 0 */
     s32 modelCount;          /* 0x18: models spawned so far (Init) */
     Actor *models[7]; /* 0x1C: [0] the player (g_courseSelectModels[0]), then one per
                                * g_resolvedCourseHandle template; the characters and planets
                                * UpdateCourseSelectIdle's A button can point at */
-    PadSlot *pads[4]; /* 0x38: SAME offset/shape as CharacterSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
+    PadSlot *pads[4]; /* 0x38: SAME offset/shape as PlanetSelectState's own pads[4] - this frame's 4 cached PadSlot pointers, refreshed every catch-up tick */
     s32 overrideTextureId; /* 0x48: when not -1, the texture binding render slot 3's first primitive draws with (SetupWorldHubScene); starts at -1 */
     s32 field0x4C; /* 0x4C: render slot 4's first-primitive texture binding (SetupWorldHubScene); substep 5/6 (game/UpdateCourseSelectPlanetTilt.c) fades it in, and a negative value skips that. */
     Vec spinRate; /* 0x50: per-axis spin of render slot 2's model, radians per second, randomized by SetupWorldHubScene and applied by DrawWorldHubScene while phase < 5 */
@@ -117,11 +117,11 @@ typedef struct WorldHubState {
     u8 field0x14E;    /* 0x14E: the chosen course's WorldHubCourseSlot.courseIndex, copied on A-button confirm */
     u8 field0x14F;    /* 0x14F: cleared to 0 on A-button confirm */
     s32 field0x150; /* 0x150: nonzero -> Update's phase-7 draw step (DrawWorldHubCourseList) is SKIPPED */
-    s32 helpOverlayWanted; /* 0x154: SAME offset/role as CharacterSelectState's own unk154 - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
+    s32 helpOverlayWanted; /* 0x154: SAME offset/role as PlanetSelectState's own unk154 - nonzero while PAD_BUTTON_X is held (gates the help overlay), reset every substep-7 phase entry */
     u8 pad158[0x15C - 0x158]; /* 0x158: unconfirmed */
     u32 worldMask; /* 0x15C: bit per world with a course the save slot has unlocked, OR the save slot's own world mask (SetupWorldHubScene) */
     TextureCacheEntry texCache[6]; /* 0x160: filled from the map-select asset by Init, except [1] */
-    void *dvdAssetEntry; /* 0x1A8: SAME offset/role as CharacterSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
+    void *dvdAssetEntry; /* 0x1A8: SAME offset/role as PlanetSelectState's own field - LoadDvdAssetEntry's returned decompressed-asset pointer, cached for teardown */
     Movie *movie; /* 0x1AC: the video playing, if any; drawn by Update */
     s32 movieIndex; /* 0x1B0: which movie (g_moviePaths index) and subtitle set is playing */
     TextWindowState *textWindow; /* 0x1B4: the video's subtitles, drawn by Update */

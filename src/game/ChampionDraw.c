@@ -83,7 +83,7 @@
 #include "game/InitVsArenaState.h"
 #include "game/InitVsSetupState.h"
 #include "game/UpdateLogoState.h"
-#include "game/CharacterSelectState.h"
+#include "game/PlanetSelectState.h"
 #include "game/WorldHubState.h"
 #include "game/HolePreviewState.h"
 #include "game/UpdateFrontEndState.h"

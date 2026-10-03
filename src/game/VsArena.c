@@ -1233,7 +1233,7 @@ loop_316:
             break;
         case 10:
             state->unk55 = 0xFF;
-            g_nextGameStateIndex = GAME_STATE_CHARACTER_SELECT;
+            g_nextGameStateIndex = GAME_STATE_PLANET_SELECT;
             g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
             break;
         }

@@ -209,8 +209,8 @@ extern SaveDataBuffer g_saveDataBuffer;
  *     +0x7C (game/GetSoundEngineField.c/game/ApplyUnlockMask.c: an
  *     OR-accumulated unlock-mask s32; bits 0x10/0x20 also fire
  *     SetUnlockFlag(8)/(7)).
- *   +0x4E/+0x5C (game/CharacterSelectState.c's own
- *     CharacterSelectPickPhase): 2 u16 unlock-gate flags, tested only
+ *   +0x4E/+0x5C (game/PlanetSelectState.c's own
+ *     PlanetSelectPickPhase): 2 u16 unlock-gate flags, tested only
  *     when the pick being confirmed is index 4/2 respectively (nonzero =
  *     unlocked); +0x41 (see above, game/LevelState.c) is zeroed by that
  *     same function on every confirmed pick, real meaning still

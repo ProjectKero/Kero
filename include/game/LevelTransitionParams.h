@@ -12,7 +12,7 @@
  * cross-checked via game/SortLevelTransitionPlayers.c's qsort call (`qsort(&params[4],
  * params[2], 0x24, CompareLevelTransitionParamRecords)` with comparator `arg0[3] - arg1[3]`, i.e.
  * comparing the s32 at record-relative +0xC = absolute +0x10 - the exact
- * same absolute address game/ScorecardStateInit.c/game/CharacterSelectState.c
+ * same absolute address game/ScorecardStateInit.c/game/PlanetSelectState.c
  * independently treat as player 0's own running score/hole-win-count
  * field).
  *
@@ -31,7 +31,7 @@
 typedef struct {
     u8 id;    /* +0x0 - a per-record "player/rank" identifier: read as a
                * plain byte at nearly every confirmed site (NewGameSetup.c's
-               * own `startHole`/costume-index write; CharacterSelectState.c's
+               * own `startHole`/costume-index write; PlanetSelectState.c's
                * own per-player costume read; DrawScrollingNameBannerPair.c's
                * own "1st/2nd place player index" read; ExitVsArenaState.c's
                * own `holeInfo[0x6c]` copy; ResultsStateExit.c's own "does this
@@ -42,7 +42,7 @@ typedef struct {
                * kept `u8` to match every other confirmed site; that one read
                * simply also pulls in `unk1` below as its low byte. */
     u8 unk1;  /* +0x1 - zeroed alongside `id`/`field2` by every per-player
-               * reset site found (CharacterSelectState.c, NewGameSetup.c,
+               * reset site found (PlanetSelectState.c, NewGameSetup.c,
                * OpStartChampionOrStrokePlayPreset); no confirmed reader. */
     u8 field2; /* +0x2 - a real looked-up byte, not just a boolean flag:
                 * NewGameSetup.c writes `g_attractRivalByHole[startHole]` here;
@@ -167,11 +167,11 @@ typedef struct {
  *    ForwardLevelTransitionFields0x94.c (from an actor-event `list[-1]`/
  *    `list[-2]` pair) and by game/SortLevelTransitionPlayers.c (from a `g_holeModePairs`
  *    lookup table indexed by a save-slot-derived value); reset to -1/-1
- *    (none) by game/WorldHubStateInit.c and game/CharacterSelectState.c.
+ *    (none) by game/WorldHubStateInit.c and game/PlanetSelectState.c.
  *    Read by PickAttractModeKinds (game/AttractMode.c), which treats a
  *    negative value as unset.
  *  - flags: a big-endian u16 flags field; bit 0 is a "started"/cursor-state
- *    flag toggled by game/CharacterSelectState.c's own D-pad up/down
+ *    flag toggled by game/PlanetSelectState.c's own D-pad up/down
  *    handling; bit 0x4 is OR'd in by
  *    game/ActorEventHandlerCluster_80026F00.c's own
  *    OpSetLevelTransitionByte; game/ForwardLevelTransitionFlagBits.c ORs an

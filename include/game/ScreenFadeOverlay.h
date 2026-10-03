@@ -8,7 +8,7 @@
  * own `kind` parameter. VISUAL is by far the more common call-site value
  * (drawn every frame by DrawScreenFadeOverlay); TIMER is used where the
  * overlay is reused purely as a non-visual elapsed/duration completion gate
- * (e.g. game/StartBootFinalLoadFade.c, game/CharacterSelectState.c's own
+ * (e.g. game/StartBootFinalLoadFade.c, game/PlanetSelectState.c's own
  * comment already names this "kind 2 = non-visual completion" usage). */
 typedef enum ScreenFadeOverlayKind {
     SCREEN_FADE_OVERLAY_KIND_INACTIVE = 0,

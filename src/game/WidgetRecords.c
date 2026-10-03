@@ -758,7 +758,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * Allocates and initializes one "widget"/"record" from the shared
  * widget record manager `g_widgetRecordManager` - the real callee behind every
  * "AllocWidgetRecord-allocated UI widget" reference already documented
- * project-wide (game/CharacterSelectState.c, game/SaveSlotSelectState.c,
+ * project-wide (game/PlanetSelectState.c, game/SaveSlotSelectState.c,
  * game/InitSaveScreenState.c, game/UpdateCourseSelectSelection.c,
  * game/UpdateAttractModeDialogPhase.c, game/CreateResultsWidget.c, and the 2
  * table-driven actor-event callers in game/ActorEventVM.c).
@@ -769,7 +769,7 @@ void FreeRecordHeapBuffers(WidgetRecord *record) {
  * plus a 0x20 border, a zeroed `cols*rows*8`-byte glyph-pointer buffer
  * (`glyphs`, filled by AdvanceMessageTypewriter), draw depth 1.0, reveal
  * rate 2.0 and default flags 0x2000. Callers overwrite several defaults
- * (e.g. game/CharacterSelectState.c sets textOffsetX/textOffsetY/flags/color).
+ * (e.g. game/PlanetSelectState.c sets textOffsetX/textOffsetY/flags/color).
  *
  * The `if (!maskedCols && !maskedCols) {}` below is a confirmed-necessary but
  * semantically-empty register-allocation perturbation - removing it regresses

@@ -34,7 +34,7 @@ KNOWN_TYPE_HEADERS = {
     'GXColor': 'dolphin/gx/GXTypes.h',
     'PadSlot': 'game/GameSystem.h',
     'CourseSelectState': 'game/CourseSelectState.h',
-    'CharacterSelectState': 'game/CharacterSelectState.h',
+    'PlanetSelectState': 'game/PlanetSelectState.h',
     'Vec': 'dolphin/vec.h',
 }
 

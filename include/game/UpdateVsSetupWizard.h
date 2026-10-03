@@ -65,7 +65,7 @@ struct VsSetupWizard;
  *   state 5 - transition-out bookkeeping: builds g_levelTransitionParams
  *     from each active slot's course-hole selections then either moves
  *     to state 6 (an active player remains) or bails to
- *     g_nextGameStateIndex = GAME_STATE_CHARACTER_SELECT (14).
+ *     g_nextGameStateIndex = GAME_STATE_PLANET_SELECT (14).
  *   state 6 - GET READY item-shop screen: a nested sub-state machine
  *     (its own switch on +0x38) for browsing/buying/selling a per-slot
  *     item list, confirmed via the real "Need more C's" /
@@ -85,13 +85,13 @@ struct VsSetupWizard;
  *
  *   - This wizard's own compiled body (the full 0x1BAC bytes at 0x8007F544)
  *     contains exactly 2 literal transition stores, BOTH to
- *     GAME_STATE_CHARACTER_SELECT (14, at 0x800805D0 and 0x80080744) -
+ *     GAME_STATE_PLANET_SELECT (14, at 0x800805D0 and 0x80080744) -
  *     matching state 5's documented "moves to state 6, or bails to
- *     GAME_STATE_CHARACTER_SELECT" behavior above. It NEVER stores 19
+ *     GAME_STATE_PLANET_SELECT" behavior above. It NEVER stores 19
  *     (GAME_STATE_HOLE_PREVIEW) or 20 (GAME_STATE_VS_ARENA) anywhere in its
  *     own body - so this wizard cannot itself hand off directly into state
  *     20; every real exit from GAME_STATE_VS_SETUP goes through
- *     GAME_STATE_CHARACTER_SELECT (14) first.
+ *     GAME_STATE_PLANET_SELECT (14) first.
  *
  *   - The literal store `g_nextGameStateIndex = 20` (`li r0,0x14` @
  *     0x800C6320 into 0x8029C028) exists in exactly ONE place in the ENTIRE
@@ -121,10 +121,9 @@ struct VsSetupWizard;
  *
  * Real flow (per this evidence): SELECT MODE "VS Mode" -> GAME_STATE_VS_SETUP
  * (13, this wizard: ruleset picker + one-time initial Assign/Character+Frog/
- * Get Ready) -> GAME_STATE_CHARACTER_SELECT (14, now DECOMPILED 2026-09-05 -
- * see game/CharacterSelectState.c/include/game/CharacterSelectState.h,
- * CONFIRMED to be Champion mode's own single-player character-select screen,
- * a separate implementation/struct from this wizard's own state 4) ->
+ * Get Ready) -> GAME_STATE_PLANET_SELECT (14, now DECOMPILED 2026-09-05 -
+ * see game/PlanetSelectState.c/include/game/PlanetSelectState.h,
+ * VS mode's planet picker) ->
  * eventually GAME_STATE_HOLE_PREVIEW (19, shown between holes for multiple
  * modes per its own enum comment) -> when that hole's per-tick "mode" byte
  * says VS, GAME_STATE_VS_ARENA (20, UpdateVsArenaSetupState's OWN
@@ -139,9 +138,9 @@ struct VsSetupWizard;
  * dispatch) - not dead code and not two unrelated modes.
  *
  * The 14->1(LOGO) edge itself is now CONFIRMED, not just inferred - both of
- * CharacterSelectState's own per-tick phase handlers are landed
- * (game/CharacterSelectState.c's CharacterSelectPickPhase, 0x80084370,
- * and CharacterSelectConfirmPhase, 0x80084260). CharacterSelectConfirmPhase
+ * PlanetSelectState's own per-tick phase handlers are landed
+ * (game/PlanetSelectState.c's PlanetSelectPickPhase, 0x80084370,
+ * and PlanetSelectConfirmPhase, 0x80084260). PlanetSelectConfirmPhase
  * IS the exact store an earlier exhaustive
  * `sth ...,g_nextGameStateIndex@sda21` scan of this whole auto-blob had
  * already found (nextState = 1 = GAME_STATE_LOGO, gated on the same shared
@@ -153,17 +152,16 @@ struct VsSetupWizard;
  * run routes THROUGH GAME_STATE_LOGO's own central router first (see
  * game/ActorEventHandlerCluster_8002A358.c's own
  * `OpStartChampionOrStrokePlayPreset` comment and game/LogoState.c) rather
- * than jumping directly to gameplay - so CHARACTER_SELECT's own confirmed
+ * than jumping directly to gameplay - so PLANET_SELECT's own confirmed
  * "done picking, continue" edge into LOGO (1) most plausibly ALSO continues
  * on to HOLE_PREVIEW via LOGO's own already-documented
  * `g_pendingStageIndex`/`g_pendingPlayMode` dispatch, exactly like the
  * Champion/Stroke-Play/tutorial paths do - but that specific
  * LOGO-router-continuation step for THIS entry path has not been separately
- * traced. Also newly confirmed by decompiling CharacterSelectPickPhase:
+ * traced. Also newly confirmed by decompiling PlanetSelectPickPhase:
  * the screen's own selection index doubles as a course-GROUP selector
  * (0-4), matching game/ResultsStateExit.c's own 5-group course layout - so
- * this screen picks both a character and, implicitly, which of the 5
- * course groups the round will draw its 4 (randomly order-shuffled)
+ * the planet picked is which of the 5 course groups the round will draw its 4 (randomly order-shuffled)
  * courses from.
  */
 void UpdateVsSetupWizard(struct VsSetupWizard *wizard, s32 b);

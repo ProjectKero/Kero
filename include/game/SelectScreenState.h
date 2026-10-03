@@ -2,7 +2,7 @@
 #define GAME_SELECTSCREENSTATE_H
 
 #include <dolphin/types.h>
-#include "game/CharacterSelectState.h"
+#include "game/PlanetSelectState.h"
 #include "game/WorldHubState.h"
 
 /* The fields both select screens' states begin with. */
@@ -17,7 +17,7 @@ typedef struct SelectScreenCommon {
  * screen goes through `common`. */
 typedef union SelectScreenState {
     SelectScreenCommon *common;
-    CharacterSelectState *characterSelect;
+    PlanetSelectState *planetSelect;
     WorldHubState *courseSelect;
 } SelectScreenState;
 

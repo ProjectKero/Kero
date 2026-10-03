@@ -80,7 +80,7 @@
 #include "game/SteerActorWithStick.h"
 #include "game/StartActorEvent.h"
 #include "game/ResolvedCourseHandle.h"
-#include "game/CharacterSelectState.h"
+#include "game/PlanetSelectState.h"
 #include "game/RenderSlotExtraData.h"
 #include <stdlib.h>
 #include "main.h"
@@ -196,7 +196,7 @@ u16 g_worldHubButtonOrder[8] = {
     0x0100, 0x0800, 0x0200, 0x0400, 0x0002, 0x0001, 0x0004, 0x0008,
 };
 
-/* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by DrawCharacterSelectScene. */
+/* pi/12, -pi/6, pi/12, -pi/9, pi/9; also read by DrawPlanetSelectScene. */
 f32 g_worldHubPlanetTilts[5] = {
     DEG_TO_RAD(15.0f), -DEG_TO_RAD(30.0f), DEG_TO_RAD(15.0f), -0.34906587f, 0.34906587f,
 };
@@ -1148,7 +1148,7 @@ void ToggleFuvObject(WorldHubState *state, s32 id) {
  * was fn_80045E18. THE REAL TRANSITION-OUT STEP for this screen's own
  * hint-menu family (game/UpdateCourseSelectHintMenu.c and its 2
  * siblings): one-time phase-entry setup starts the shared fade-state struct
- * (`g_fadeState`, same global CharacterSelectState/UpdateFrontEndState/etc
+ * (`g_fadeState`, same global PlanetSelectState/UpdateFrontEndState/etc
  * all share) via `InitFadeState(g_fadeState, 2, ...)` then
  * `SetFadeStateEasing(g_fadeState, 1)`.
  *

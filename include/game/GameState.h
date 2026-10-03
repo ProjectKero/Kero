@@ -235,51 +235,17 @@ typedef enum GameStateIndex {
                                        * address/size/behavior confirmed via m2c + ground-truth disasm only - an
                                        * honest partial landing given the function's size, ~7KB with dozens of
                                        * still-unnamed struct fields). */
-    GAME_STATE_CHARACTER_SELECT = 14, /* RESOLVED 2026-09-05 (decompiled InitCharacterSelectState,
-                                       * UpdateCharacterSelectState, ExitCharacterSelectState,
-                                       * game/CharacterSelectState.c,
-                                       * 63/76/57% fuzzy respectively): CONFIRMED via real code
-                                       * (not assumed) to be Champion mode's own single-player
-                                       * character-selection screen - a SEPARATE implementation
-                                       * from VS Mode's own "SELECT A CHARACTER AND FROG" screen
-                                       * (game/UpdateVsArenaSetupState.c / GAME_STATE_VS_SETUP's
-                                       * own UpdateVsSetupWizard). Real evidence for "separate,
-                                       * not shared": a completely different struct (0x230-byte
-                                       * CharacterSelectState blob at global `g_selectScreenState`, vs
-                                       * VsArenaSetupState's own much larger/differently-shaped
-                                       * blob) and a completely different state-machine mechanism -
-                                       * this screen dispatches every per-catch-up-tick pad update
-                                       * through a real, tiny 2-entry function-pointer table
-                                       * (`g_characterSelectPhaseHandlers`: [0]=CharacterSelectPickPhase, the
-                                       * main flat 5-entry selection cursor (NOT a rotating
-                                       * carousel - see that function's own comment), 0x620 bytes;
-                                       * [1]=CharacterSelectConfirmPhase, the shared loading-
-                                       * bar "confirm and transition to GAME_STATE_LOGO" gate,
-                                       * 0x110 bytes - both landed 2026-09-05), not VS's
-                                       * own inline cursor/exclusion-bitmask switch. `init`
-                                       * allocates/zeroes the blob, resets the scene/font
-                                       * atlases, loads this screen's own DVD asset
-                                       * (`g_mapSelCatPath`) into 2 message-texture-cache slots, and
-                                       * seeds the shared screen-fade overlay via SetScreenFadeOverlayThresholds. `update`
-                                       * advances a wrapping `highlightPulsePhase` float (a 2D
-                                       * highlight-glow pulse, not a rotation angle) by real elapsed
-                                       * time (not a catch-up-tick count), polls up to 4 controllers
-                                       * per catch-up tick, ORs every active player's own `trg`
-                                       * (from `g_levelTransitionParams`' own stride-0x24 per-
-                                       * player array) into the input the phase table receives,
-                                       * lazily allocates/frees a help-overlay handle (SetupHelpPopupWidget/
-                                       * ReleasePadTriggerPopupRecord) gated on a `state->unk154` flag the phase
-                                       * handlers themselves control, then draws 2 texture-bound
-                                       * quad groups (a highlight-glow crossfade pair and a single
-                                       * confirm-panel quad) each frame. `exit` tears the blob back
-                                       * down (ambient sound channel reset, help-overlay/DVD-asset
-                                       * free, scene reset). See
-                                       * include/game/CharacterSelectState.h for the full field-by-
-                                       * field struct writeup and include/game/
-                                       * UpdateVsSetupWizard.h for the full 13->14->19->20
-                                       * chain evidence this confirms from the OTHER direction (VS
-                                       * Setup's own wizard hands off to this state on completion,
-                                       * per that header's own real-relocation scan).
+    GAME_STATE_PLANET_SELECT = 14, /* VS mode's planet picker (user-confirmed 2026-10-03):
+                                       * the 3D carousel of the five planets, reached from
+                                       * GAME_STATE_VS_SETUP when the wizard finishes. Champion
+                                       * mode shows the same carousel inside the world hub
+                                       * (state 3) to pick an opponent; this state only picks a
+                                       * planet, which becomes the round's course group. Phases
+                                       * run through g_planetSelectPhaseHandlers (pick, then
+                                       * confirm, which hands off to GAME_STATE_LOGO). See
+                                       * include/game/PlanetSelectState.h and
+                                       * include/game/UpdateVsSetupWizard.h for the 13->14->19->20
+                                       * chain.
                                        *
                                        * OPEN WRINKLE FOUND 2026-09-18: UpdateVsArenaSetupState's OWN
                                        * case 10 ("GET READY all done", GAME_STATE_VS_ARENA's per-hole
@@ -287,7 +253,7 @@ typedef enum GameStateIndex {
                                        * field comment) ALSO stores this same literal 14 into
                                        * g_nextGameStateIndex - a 3rd confirmed real call site beyond
                                        * the wizard's 2 (state 5's "someone still unassigned" bail).
-                                       * CharacterSelectState.c's own decompiled source has no
+                                       * PlanetSelectState.c's own decompiled source has no
                                        * VS-mode-aware branch that would skip its own Champion-style
                                        * pick UI when arriving this way, so it's unresolved whether the
                                        * player genuinely sees that screen again after a VS Mode
@@ -517,7 +483,7 @@ typedef enum GameStateIndex {
                                        *
                                        * Also found in passing: `StartNewGameSetup` stores its "auto-started"
                                        * marker as `g_levelTransitionParams[0x96] = 1` - a plain BYTE store, but
-                                       * every other site (game/CharacterSelectState.c, game/
+                                       * every other site (game/PlanetSelectState.c, game/
                                        * ForwardLevelTransitionFlagBits.c, etc.) treats offset 0x96 as a big-
                                        * endian `u16` flags field and only ever touches its bit 0 (mask 1). A
                                        * byte store to the field's first byte therefore sets bit 8 (0x100) of

@@ -6,7 +6,7 @@
 
 /* Real 4-arg ABI signature, confirmed via ground-truth disasm at 11
  * independent real call sites (game/Message.c's FlushTextRingSegment1/2
- * plus 9 more in game/CharacterSelectState.c and siblings) - every one
+ * plus 9 more in game/PlanetSelectState.c and siblings) - every one
  * sets up r3(entry)/r4(srcPtr)/r5(size)/r6(flags). `size` (r5) is a
  * real, always-passed value that this function's OWN body
  * (game/FlushMessageTextureCacheEntry.c) never reads - a genuine

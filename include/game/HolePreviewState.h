@@ -15,7 +15,7 @@
  * 0x40 bytes; only the fields UpdateHolePreviewState/
  * UpdateHolePreviewLogic touch are named. */
 typedef struct HolePreviewState {
-    PadSlot *pads[4];    /* 0x00: this catch-up-tick's 4 cached PadSlot pointers, refreshed every tick (same shape as VsArenaSetupState.pads/CharacterSelectState.pads) */
+    PadSlot *pads[4];    /* 0x00: this catch-up-tick's 4 cached PadSlot pointers, refreshed every tick (same shape as VsArenaSetupState.pads/PlanetSelectState.pads) */
     u8 pad10[0x14 - 0x10]; /* 0x10: unconfirmed */
     s32 stickXAccum;     /* 0x14: pad 0's accumulated horizontal stick tilt (deadzone-integrated, wraps at +-500 by +-200 - same idiom as VsArenaSetupState.stickXAccum) */
     s32 stickYAccum;     /* 0x18: pad 0's accumulated vertical stick tilt */
@@ -51,7 +51,7 @@ void UpdateHolePreviewState(s32 elapsedFrames);
  * trigger into VS Mode's per-hole re-setup. Runs `catchUpFrames` times
  * (the standard 30Hz-vs-60Hz catch-up idiom this project's other per-
  * frame update loops already use - see VsArenaSetupState/
- * CharacterSelectState's own identical `for (i=0;i<elapsedFrames;i++)`
+ * PlanetSelectState's own identical `for (i=0;i<elapsedFrames;i++)`
  * pad-poll shape): each tick re-reads all 4 controllers, synthesizes
  * stick-tilt "phantom d-pad" trg bits into the SAME accumulator idiom as
  * VsArenaSetupState.stickXAccum/stickYAccum, and on a fresh A-button press
