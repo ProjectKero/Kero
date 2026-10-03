@@ -1268,11 +1268,9 @@ config.libs = [
             Object(Matching, "game/SetTaskManagerSlot.c"),
             Object(NonMatching, "game/ParticleTasks.c"),
             Object(Matching, "game/GetGlyphTableEntry.c"),
-            Object(NonMatching, "game/LayoutText.c"),  # its .sdata2 constants belong to a pool this split doesn't own
+            Object(Matching, "game/TextLayout.c"),
             Object(Matching, "game/LookupGlyphCell.c"),
             Object(Matching, "game/ResetFontAtlas.c"),
-            Object(NonMatching, "game/LayoutTextLine.c"),  # its .sdata2 constants belong to a pool this split doesn't own
-            Object(Matching, "game/ComputeTextLineWidth.c"),
             Object(Matching, "game/GetVecTrackLastFrame.c"),
             Object(NonMatching, "game/CurveTracks.c"),
             Object(Matching, "game/CurveChannel.c"),

@@ -37,7 +37,7 @@ typedef struct DrawGlyphParams {
 /* Real font-atlas/text-context descriptor - the real type behind
  * g_activeFontAtlas/g_fontAtlas0/g_fontAtlas1 (game/Message.c). Confirmed
  * size 0x30 (matches both real g_fontAtlas0/g_fontAtlas1 storage globals
- * exactly). Fields confirmed via game/LayoutTextLine.c's own disasm
+ * exactly). Fields confirmed via game/TextLayout.c's own disasm
  * (measureCellWidth/measureCellHeight/glyphTable/atlasCellWidth/unk2A/
  * atlasCellHeight) and game/Message.c's/game/BindTextRenderState.c's
  * (textureId, read by both as `(s32)atlas->textureId` for BindTextTexture).

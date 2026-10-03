@@ -88,7 +88,7 @@ void FlushTextureCacheEntry(void *entry, void *srcPtr, s32 size, s32 flags) {
      * Declaring it up front at function scope instead made MWCC hoist the
      * address materialization ahead of the LoadTextureCacheEntry call, a real
      * regression caught via raw_bytes_match (see kero_message_channel_params
-     * memory / game/LayoutTextLine.c for the same class of gotcha). */
+     * memory / game/TextLayout.c for the same class of gotcha). */
     rs = &g_renderState;
     slot = GetTextureCacheSlot(rs->texBindingCache, *(s32 *) ((u8 *) entry + 8));
     if (slot != NULL && *(void **) ((u8 *) slot + 0x20) != NULL) {

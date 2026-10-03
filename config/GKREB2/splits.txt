@@ -2507,14 +2507,9 @@ perlin/noise.c:
 game/GetGlyphTableEntry.c:
 	.text       start:0x80137734 end:0x80137788
 
-game/LayoutTextLine.c:
-	.text       start:0x80137788 end:0x801378AC
-
-game/ComputeTextLineWidth.c:
-	.text       start:0x801378AC end:0x80137938
-
-game/LayoutText.c:
-	.text       start:0x80137938 end:0x80137A50
+game/TextLayout.c:
+	.text       start:0x80137788 end:0x80137A50
+	.sdata2     start:0x8029FE58 end:0x8029FE60
 
 game/LookupGlyphCell.c:
 	.text       start:0x80137A50 end:0x80137C70
