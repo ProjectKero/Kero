@@ -29,7 +29,6 @@
 #include "game/ResetActorCounterByte0x1D.h"
 #include "game/ActorCode9ExtraData.h"
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/LevelPlayerProximity.h"
@@ -334,7 +333,7 @@ s32 ResetActorCounterByte0x1DToOne(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * NonMatching: retail reloads the player's extra data after the proximity test (ours reuses the earlier load) and numbers its saved registers differently.
  */
-s32 TickActorCode09(ActorTick *tick, Actor *actor) {
+s32 TickActorCode09(Scene *scene, Actor *actor) {
     ActorCode9ExtraData *extra = actor->extraData;
 
     if (extra->busy == 0) {

@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/LilyPadState.h"
 
-void TickLilyPadSpiral(ActorTick *tick, Actor *anchor, LilyPadState *state);
+void TickLilyPadSpiral(Scene *scene, Actor *anchor, LilyPadState *state);
 
 #endif

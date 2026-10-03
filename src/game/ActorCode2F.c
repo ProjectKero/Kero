@@ -16,7 +16,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "m2c_macros.h"
-#include "game/ActorTick.h"
 #include "game/AlignedMtx44.h"
 #include "game/TickActorCode2E.h"
 #include "game/SpawnSfxEmitterActor.h"
@@ -145,7 +144,7 @@ s32 HitActorCode2E(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * NonMatching: its jump table is retail's (jumptable_8016CCF0, in sweep_data_8016C628), and in state 6 retail loads the timer and 1.0f in a different order.
  */
-void TickActorCode2E(ActorTick *tick, Actor *actor) {
+void TickActorCode2E(Scene *scene, Actor *actor) {
     GadgetHandoffContext *ctx = actor->extraData;
 
     switch (ctx->state) {
@@ -157,7 +156,7 @@ void TickActorCode2E(ActorTick *tick, Actor *actor) {
         ctx->state = 2;
         break;
     case 2:
-        UpdateGadgetHandoffState(tick, actor, ctx);
+        UpdateGadgetHandoffState(scene, actor, ctx);
         break;
     case 3:
         if (g_levelData->player == NULL) {
@@ -180,13 +179,13 @@ void TickActorCode2E(ActorTick *tick, Actor *actor) {
         break;
     }
     case 5:
-        UpdateGadgetReleaseState(tick, actor, ctx);
+        UpdateGadgetReleaseState(scene, actor, ctx);
         break;
     case 6: {
         PlainMtx44 turn;
         Vec *basis;
 
-        ctx->timer = ctx->timer + tick->dt;
+        ctx->timer = ctx->timer + scene->frameDt;
         if (ctx->timer >= 1.0f) {
             if (ctx->dest->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, ctx->dest->unk18, ctx->dest, 4);
@@ -194,7 +193,7 @@ void TickActorCode2E(ActorTick *tick, Actor *actor) {
             ctx->state = 7;
             break;
         }
-        AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * (1.0f - ctx->timer) * tick->dt);
+        AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * (1.0f - ctx->timer) * scene->frameDt);
         RotateVectors(turn.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
         basis = ctx->dest->rot;
         NormalizeVec3(&basis[1]);
@@ -258,13 +257,13 @@ void TickActorCode2E(ActorTick *tick, Actor *actor) {
  *
  * Byte-identical to retail; the unit stays NonMatching with UpdateGadgetHandoffState.
  */
-s32 UpdateGadgetReleaseState(ActorTick *tick, Actor *actor, GadgetHandoffContext *ctx) {
+s32 UpdateGadgetReleaseState(Scene *scene, Actor *actor, GadgetHandoffContext *ctx) {
     AlignedMtx44 turn;
     Actor *object;
     Vec *basis;
 
     object = ctx->object;
-    ctx->timer = ctx->timer + tick->dt;
+    ctx->timer = ctx->timer + scene->frameDt;
     if (ctx->timer > 3.0f && object != NULL) {
         CarriedPart *part = ((CarriedExtraData0x110 *) object->extraData)->part;
         f32 speed;
@@ -300,7 +299,7 @@ s32 UpdateGadgetReleaseState(ActorTick *tick, Actor *actor, GadgetHandoffContext
         ctx->state = 6;
         return 1;
     }
-    AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * tick->dt);
+    AxisAngleToMtx44(turn.m, &ctx->dest->rot[2], -25.132742f * scene->frameDt);
     RotateVectors(turn.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
     basis = ctx->dest->rot;
     NormalizeVec3(&basis[1]);
@@ -329,14 +328,14 @@ s32 UpdateGadgetReleaseState(ActorTick *tick, Actor *actor, GadgetHandoffContext
  *
  * NonMatching: retail keeps six callee-saved registers here (the tick and the actor in r26/r27, the basis pointers in r28/r29, the context in r30 and the object in r31) and ours five, so the saved-register numbering and the frame size differ.
  */
-s32 UpdateGadgetHandoffState(ActorTick *tick, Actor *actor, GadgetHandoffContext *ctx) {
+s32 UpdateGadgetHandoffState(Scene *scene, Actor *actor, GadgetHandoffContext *ctx) {
     AlignedMtx44 settle;
     AlignedMtx44 tilt;
     Vec dir;
     Actor *object;
     Vec *basis;
 
-    ctx->timer = ctx->timer + tick->dt;
+    ctx->timer = ctx->timer + scene->frameDt;
     object = ctx->object;
     if (ctx->timer >= 5.0f) {
         GadgetHandoffContext *next = ctx->next->extraData;
@@ -360,7 +359,7 @@ s32 UpdateGadgetHandoffState(ActorTick *tick, Actor *actor, GadgetHandoffContext
         Vec *facing;
 
         ScaleAddVec(&object->pos, &dir, dist, &ctx->from);
-        AxisAngleToMtx44(tilt.m, &dir, 18.849556f * tick->dt);
+        AxisAngleToMtx44(tilt.m, &dir, 18.849556f * scene->frameDt);
         RotateVectors(tilt.m, &object->rot[0], &object->rot[0], 3);
         up = &object->rot[1];
         facing = &object->rot[2];
@@ -371,7 +370,7 @@ s32 UpdateGadgetHandoffState(ActorTick *tick, Actor *actor, GadgetHandoffContext
         CrossVec(facing, &object->rot[0], up);
         NormalizeVec3(up);
     }
-    AxisAngleToMtx44(settle.m, &ctx->dest->rot[2], 25.132742f * tick->dt);
+    AxisAngleToMtx44(settle.m, &ctx->dest->rot[2], 25.132742f * scene->frameDt);
     RotateVectors(settle.m, &ctx->dest->rot[0], &ctx->dest->rot[0], 3);
     basis = ctx->dest->rot;
     NormalizeVec3(&basis[1]);

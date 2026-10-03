@@ -4,7 +4,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/ActorTick.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/ComputeTriangleCross.h"
 #include "game/EvaluateLoopingCatmullRomSpline.h"
@@ -80,7 +79,7 @@ static inline BOOL IsPlayerInGrabPose(Actor *player) {
  * NonMatching: register numbering only (the loop's stretch pointer and index
  * swap, and the pose test keeps its flag in r3).
  */
-void TickActorCode36(ActorTick *tick, Actor *actor) {
+void TickActorCode36(Scene *scene, Actor *actor) {
     Actor *player = g_levelData->player;
     PathExtraData *path = actor->extraData;
     s32 i;
@@ -89,7 +88,7 @@ void TickActorCode36(ActorTick *tick, Actor *actor) {
         if (player == NULL || path->index < 0) {
             path->flags &= ~1;
         } else if (!(((RenderSlotExtraData *) player->extraData)->flags & 0x80)) {
-            StepRailRide(player, path, tick);
+            StepRailRide(player, path, scene);
         }
         return;
     }
@@ -100,7 +99,7 @@ void TickActorCode36(ActorTick *tick, Actor *actor) {
         return;
     }
     if (path->cooldown > 0.0f) {
-        path->cooldown = path->cooldown - tick->dt;
+        path->cooldown = path->cooldown - scene->frameDt;
         return;
     }
     if (IsPlayerInGrabPose(player)) {
@@ -169,7 +168,7 @@ void TickActorCode36(ActorTick *tick, Actor *actor) {
  * divided out later than in retail) and the paired-single orientation maths
  * is scheduled differently (16 bytes over).
  */
-void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
+void StepRailRide(Actor *player, PathExtraData *path, Scene *scene) {
     RenderSlotExtraData *playerExtra = player->extraData;
     s32 index = path->index;
     Vec *start = &path->stretches[index].center;
@@ -222,7 +221,7 @@ void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
     ScaleVec(&anchor, &direction, along);
     SubVec(&anchor, &anchor, &offset);
     ScaleAddVec(&velocity, &anchor, path->pull, &velocity);
-    ScaleAddVec(&path->position, &velocity, tick->dt, &path->position);
+    ScaleAddVec(&path->position, &velocity, scene->frameDt, &path->position);
     playerExtra->velocity = velocity;
     k = index - 1;
     walk = &path->stretches[k];
@@ -277,9 +276,9 @@ void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick) {
     velocity.y = 0.0f;
     NormalizeVec3Into(&playerExtra->unkF8, &velocity);
     if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        SplitFloatToFloat(&whole, playerExtra->stateTime + tick->dt);
+        SplitFloatToFloat(&whole, playerExtra->stateTime + scene->frameDt);
         if (whole > playerExtra->stateTime) {
-            StartActorEvent(tick->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 7, 0);
+            StartActorEvent(scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 7, 0);
         }
     }
 }

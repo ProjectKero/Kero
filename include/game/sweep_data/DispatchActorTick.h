@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 
-s32 DispatchActorTick(ActorTick *tick, Actor *actor);
+s32 DispatchActorTick(Scene *scene, Actor *actor);
 
 #endif

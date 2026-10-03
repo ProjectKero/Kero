@@ -13,7 +13,6 @@
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/InvokeMarker.h"
 #include "game/InvokeMarkerCallbackA.h"
-#include "game/ActorTick.h"
 #include "game/ForwardToGetMarkerStateBit.h"
 #include "game/PoolNodeList.h"
 #include "game/Scene.h"
@@ -261,7 +260,7 @@ void PlaySfxAtPositionB(s32 flags16, void *pos, f32 extraFloat) {
  * emitter with both while it is still alive. Counts the timer down and
  * releases the actor when it runs out; a timer of exactly 0 never expires.
  */
-void TickPositionedSoundEmitter(ActorTick *tick, Actor *actor) {
+void TickPositionedSoundEmitter(Scene *scene, Actor *actor) {
     ActorType13ExtraData *extra = (ActorType13ExtraData *) actor->extraData;
     Vec pos;
     Actor *node;
@@ -277,13 +276,13 @@ void TickPositionedSoundEmitter(ActorTick *tick, Actor *actor) {
     extra->lastPos.x = pos.x;
     extra->lastPos.y = pos.y;
     extra->lastPos.z = pos.z;
-    ScaleVec(&extra->velocity, &extra->velocity, 1.0f / tick->dt);
+    ScaleVec(&extra->velocity, &extra->velocity, 1.0f / scene->frameDt);
     if (ForwardToGetMarkerStateBit(&extra->emitter)) {
         fn_800CD54C(&extra->emitter, &pos.x, &extra->velocity.x, extra->volume);
     }
     zero = 0.0f;
     if (zero != extra->timer) {
-        extra->timer = extra->timer - tick->dt;
+        extra->timer = extra->timer - scene->frameDt;
         if (extra->timer < zero) {
             ReleasePoolNode(g_scene->actorPool, actor);
         }

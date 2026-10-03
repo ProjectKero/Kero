@@ -15,7 +15,6 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/InvokeMarkerCallbackA.h"
 #include "game/InvokeMarkerCallbackE.h"
@@ -139,7 +138,7 @@ s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos) {
  *
  * NonMatching: only its jump table (jumptable_8016E480, retail's data in sweep_data) and the (f32) int conversion constant (lbl_8029E870, in the unit's shared pool) differ; the code is byte-identical.
  */
-void TickActorCode3A(ActorTick *tick, Actor *actor) {
+void TickActorCode3A(Scene *scene, Actor *actor) {
     PlainMtx44 turn;
     PlainMtx44 launch;
     Vec offset;
@@ -147,7 +146,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
     ActorCode3AExtraData *extra = actor->extraData;
 
     if (!(actor->flags & 0x100)) {
-        extra->age = extra->age + tick->dt;
+        extra->age = extra->age + scene->frameDt;
         if (extra->age >= 3.0f) {
             actor->flags |= 0x100;
         }
@@ -156,7 +155,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
     case 0:
         break;
     case 1:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 3.0f) {
             extra->voice = PlaySfx(0xD9);
             extra->timer = 0.0f;
@@ -166,7 +165,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
     case 2: {
         Actor *held = extra->held;
 
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= extra->segmentTime) {
             extra->timer = 0.0f;
             extra->state = 3;
@@ -192,7 +191,7 @@ void TickActorCode3A(ActorTick *tick, Actor *actor) {
         extra->state = 4;
         break;
     case 4:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 1.0f) {
             CarriedPart *part;
             Actor *held = extra->held;

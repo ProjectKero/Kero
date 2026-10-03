@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorCode22ExtraData.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 
-s32 StepOrbitRingTurn(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra);
+s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra);
 
 #endif

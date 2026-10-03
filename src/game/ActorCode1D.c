@@ -10,7 +10,6 @@
 #include "game/SharedConstants.h"
 #include "game/ActorEventRecord.h"
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
 #include "game/CarryExtraData.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
@@ -139,7 +138,7 @@ static inline BOOL IsPlayerReadyToBeHeld(Actor *player, Actor *actor, ActorCode1
  * NonMatching: the swell's three constants are loaded in a different order and
  * float registers.
  */
-void TickActorCode1D(ActorTick *tick, Actor *actor) {
+void TickActorCode1D(Scene *scene, Actor *actor) {
     ActorCode1DExtraData *extra = actor->extraData;
     Actor *player;
 
@@ -180,7 +179,7 @@ void TickActorCode1D(ActorTick *tick, Actor *actor) {
                 extra->event = NULL;
             }
         } else {
-            extra->timer = extra->timer + tick->dt;
+            extra->timer = extra->timer + scene->frameDt;
             if (extra->timer >= 3.0f) {
                 extra->state = 3;
                 extra->timer = 0.0f;

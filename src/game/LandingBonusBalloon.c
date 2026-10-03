@@ -26,7 +26,6 @@
 #include "game/RotateVectors.h"
 #include "game/StartTurningActor.h"
 #include "game/ActorEventRecord.h"
-#include "game/ActorTick.h"
 #include "game/CarryExtraData.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/GameState.h"
@@ -375,7 +374,7 @@ void InitTurningActor(Actor *node) {
  * NonMatching: the same instructions as retail; the float registers of the
  * landing test and the jump table (this compile's own copy) differ.
  */
-void TickLandingBonusBalloon(ActorTick *tick, Actor *actor) {
+void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
     GimmickModelExtraData *extra = actor->extraData;
     Actor *player;
     Actor *burst;
@@ -425,7 +424,7 @@ void TickLandingBonusBalloon(ActorTick *tick, Actor *actor) {
         }
         break;
     case 2:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 0.5f) {
             extra->timer = 0.0f;
             extra->state = 3;
@@ -456,7 +455,7 @@ void TickLandingBonusBalloon(ActorTick *tick, Actor *actor) {
         extra->state = 4;
         break;
     case 4:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 4.0f) {
             extra->timer = 0.0f;
             extra->state = 5;
@@ -467,7 +466,7 @@ void TickLandingBonusBalloon(ActorTick *tick, Actor *actor) {
                 PlaySfxAtPositionB(0x18C, &actor->pos, 20.0f);
                 extra->flags |= 2;
             }
-            RotYToMtx44(turn.m, 1.0471976f * tick->dt);
+            RotYToMtx44(turn.m, 1.0471976f * scene->frameDt);
             RotateVectors(turn.m, &extra->model->rot[0], &extra->model->rot[0], 3);
         }
         break;
@@ -512,8 +511,8 @@ void TickLandingBonusBalloon(ActorTick *tick, Actor *actor) {
     }
     if (!(actor->flags & 0x20000000) && !(actor->flags & 0x40) && (extra->mode == 1 || extra->mode == 2)
         && (extra->state == 0 || extra->state == 1 || extra->state == 2)) {
-        actor->pos.x = 0.5f * noise2(extra->home.x, tick->time * 0.5f) + extra->home.x;
-        actor->pos.y = 0.1f * noise2(extra->home.y, tick->time * 0.5f) + extra->home.y;
-        actor->pos.z = 0.5f * noise2(extra->home.z, tick->time * 0.5f) + extra->home.z;
+        actor->pos.x = 0.5f * noise2(extra->home.x, scene->elapsedTime * 0.5f) + extra->home.x;
+        actor->pos.y = 0.1f * noise2(extra->home.y, scene->elapsedTime * 0.5f) + extra->home.y;
+        actor->pos.z = 0.5f * noise2(extra->home.z, scene->elapsedTime * 0.5f) + extra->home.z;
     }
 }

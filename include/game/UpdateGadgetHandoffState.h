@@ -3,11 +3,11 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/GadgetHandoffContext.h"
 
-s32 UpdateGadgetHandoffState(ActorTick *tick, Actor *actor, GadgetHandoffContext *ctx);
+s32 UpdateGadgetHandoffState(Scene *scene, Actor *actor, GadgetHandoffContext *ctx);
 
-s32 UpdateGadgetReleaseState(ActorTick *tick, Actor *actor, GadgetHandoffContext *ctx);
+s32 UpdateGadgetReleaseState(Scene *scene, Actor *actor, GadgetHandoffContext *ctx);
 
 #endif

@@ -13,7 +13,6 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/UnitAxes.h"
 #include <dolphin/mtx.h>
-#include "game/ActorTick.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/EvaluateEasingCurve.h"
@@ -189,7 +188,7 @@ f32 lbl_8016BC20[5] = {DEG_TO_RAD(35.0f), -DEG_TO_RAD(20.0f), 4.5f, 1.5f, 3.5f};
  * pointer, and passes the player and its position to HitComboTarget, which reads
  * only the spark.
  */
-void TickActorCode22(ActorTick *tick, Actor *actor) {
+void TickActorCode22(Scene *scene, Actor *actor) {
     ActorCode22ExtraData *extra = actor->extraData;
     Actor *player = g_levelData->player;
     f32 reach = extra->spark[0]->vecB.x * extra->spark[0]->scale.x;
@@ -209,12 +208,12 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
     }
     switch (extra->unkDA) {
     case 0:
-        extra->angle = lbl_8016BC20[0] * tick->dt + extra->angle;
+        extra->angle = lbl_8016BC20[0] * scene->frameDt + extra->angle;
         if (extra->angle > lbl_8029DE14) {
             extra->angle = extra->baseAngle = extra->angle - lbl_8029DE14;
         }
         if (!(extra->top->flags & 0x100)) {
-            extra->delay = extra->delay + tick->dt;
+            extra->delay = extra->delay + scene->frameDt;
             if (extra->delay >= lbl_8029DE18) {
                 extra->top->flags |= 0x100;
             }
@@ -222,23 +221,23 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         TurnOrbitRing(extra, extra->angle);
         break;
     case 2:
-        StepOrbitRingTurn(tick, actor, extra);
+        StepOrbitRingTurn(scene, actor, extra);
         break;
     case 3:
-        StepOrbitRingSpin(tick, actor, extra);
+        StepOrbitRingSpin(scene, actor, extra);
         break;
     case 4:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= lbl_8029DE1C) {
             extra->timer = lbl_8029DE0C;
             extra->unkDA = 5;
         }
         break;
     case 5:
-        StepOrbitRingSpinDown(tick, actor, extra);
+        StepOrbitRingSpinDown(scene, actor, extra);
         break;
     case 6:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->flags & 4) {
             if (extra->spare != NULL) {
                 StartHitReaction(extra->spare, extra->held);
@@ -260,7 +259,7 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         }
         break;
     case 8:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= lbl_8029DE1C) {
             if (extra->center->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, extra->center->eventIndex, extra->center, 5);
@@ -269,7 +268,7 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         } else {
             Actor *held;
 
-            extra->angle = tick->dt * (lbl_8016BC20[0] * EvaluateEasingCurve(3, extra->timer, lbl_8029DE1C)) + extra->angle;
+            extra->angle = scene->frameDt * (lbl_8016BC20[0] * EvaluateEasingCurve(3, extra->timer, lbl_8029DE1C)) + extra->angle;
             TurnOrbitRing(extra, extra->angle);
             held = extra->held;
             if (held != NULL) {
@@ -299,7 +298,7 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
         if (g_levelData->player == NULL) {
             extra->unkDA = 1;
         } else {
-            extra->angle = lbl_8016BC20[0] * tick->dt + extra->angle;
+            extra->angle = lbl_8016BC20[0] * scene->frameDt + extra->angle;
             if (extra->angle > lbl_8029DE14) {
                 extra->angle = extra->baseAngle = extra->angle - lbl_8029DE14;
             }
@@ -333,7 +332,7 @@ void TickActorCode22(ActorTick *tick, Actor *actor) {
  *
  * NonMatching first cut.
  */
-s32 StepOrbitRingSpinDown(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra) {
+s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -343,7 +342,7 @@ s32 StepOrbitRingSpinDown(ActorTick *tick, Actor *actor, ActorCode22ExtraData *e
     f32 angle;
     s32 i;
 
-    extra->timer = extra->timer + tick->dt;
+    extra->timer = extra->timer + scene->frameDt;
     if (extra->timer >= lbl_8029DE20) {
         extra->timer = lbl_8029DE0C;
         extra->unkDA = 8;
@@ -419,7 +418,7 @@ s32 StepOrbitRingSpinDown(ActorTick *tick, Actor *actor, ActorCode22ExtraData *e
  *
  * NonMatching: retail reads lbl_8016BC20[1] before the matrix setup, this build after it.
  */
-s32 StepOrbitRingSpin(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra) {
+s32 StepOrbitRingSpin(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
     AlignedMtx44 orbit;
     AlignedMtx44 shift;
     AlignedMtx44 base;
@@ -429,7 +428,7 @@ s32 StepOrbitRingSpin(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra
     f32 angle;
     s32 i;
 
-    extra->timer = extra->timer + tick->dt;
+    extra->timer = extra->timer + scene->frameDt;
     if (extra->timer >= lbl_8029DE20) {
         extra->timer = lbl_8029DE0C;
         extra->unkDA = 4;
@@ -495,7 +494,7 @@ s32 StepOrbitRingSpin(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra
  *
  * NonMatching: the cross product of the spin axis is scheduled differently.
  */
-s32 StepOrbitRingTurn(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra) {
+s32 StepOrbitRingTurn(Scene *scene, Actor *actor, ActorCode22ExtraData *extra) {
     PlainMtx44 base;
     PlainMtx44 turn;
     PlainMtx44 shift;
@@ -504,7 +503,7 @@ s32 StepOrbitRingTurn(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra
     Actor *held;
     f32 ease;
 
-    extra->timer = extra->timer + tick->dt;
+    extra->timer = extra->timer + scene->frameDt;
     if (extra->timer >= lbl_8016BC20[4]) {
         held = extra->held;
         if (held != NULL) {
@@ -548,7 +547,7 @@ s32 StepOrbitRingTurn(ActorTick *tick, Actor *actor, ActorCode22ExtraData *extra
         }
     }
     ease = lbl_8029DE1C - EvaluateEasingCurve(3, extra->timer, lbl_8016BC20[4]);
-    extra->angle = tick->dt * (lbl_8016BC20[0] * ease) + extra->angle;
+    extra->angle = scene->frameDt * (lbl_8016BC20[0] * ease) + extra->angle;
     TurnOrbitRing(extra, extra->angle);
     held = extra->held;
     if (held != NULL) {

@@ -17,7 +17,6 @@
 #include "game/TickActorCode0D.h"
 #include "game/ActorInitValueSecondHopTargets.h"
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
 #include "game/ComputeDistanceHelpers.h"
 #include "game/GameState.h"
 #include "game/GetAttachPointPositions.h"
@@ -163,7 +162,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
  *
  * NonMatching: the same loop-setup placement as the carrier states, a different callee-saved register split (retail keeps the tick in r29 and the owner in r28), the retail jump table and the shared-pool conversion constant.
  */
-void TickActorCode0D(ActorTick *tick, Actor *actor) {
+void TickActorCode0D(Scene *scene, Actor *actor) {
     SplineCarrierContext *ctx = actor->extraData;
     OwnerStateExtraData *owner = ctx->carrier->extraData;
     f32 t;
@@ -176,10 +175,10 @@ void TickActorCode0D(ActorTick *tick, Actor *actor) {
     Vec delta;
     Vec *rot;
 
-    AdvanceAnimTimerAndEvaluate(ctx->carrier, tick->dt);
+    AdvanceAnimTimerAndEvaluate(ctx->carrier, scene->frameDt);
     switch (ctx->state) {
     case 0:
-        UpdateSplineCarrierCatchState(tick, actor, ctx, owner);
+        UpdateSplineCarrierCatchState(scene, actor, ctx, owner);
         break;
     case 1:
         owner->flags |= 0x50000000;
@@ -187,19 +186,19 @@ void TickActorCode0D(ActorTick *tick, Actor *actor) {
         ctx->state = 2;
         break;
     case 2:
-        if (UpdateSplineCarrierWaitState(tick, actor, ctx, owner) == 0) {
+        if (UpdateSplineCarrierWaitState(scene, actor, ctx, owner) == 0) {
             break;
         }
     case 3:
-        if (UpdateSplineCarrierRideState(tick, actor, ctx, owner) == 0) {
+        if (UpdateSplineCarrierRideState(scene, actor, ctx, owner) == 0) {
             break;
         }
     case 5:
-        UpdateSplineCarrierState(tick, actor, ctx, owner);
+        UpdateSplineCarrierState(scene, actor, ctx, owner);
         break;
     case 6:
         wrapped = 0;
-        ctx->time = ctx->time + tick->dt;
+        ctx->time = ctx->time + scene->frameDt;
         time = ctx->time;
         count = ctx->countA - 2;
         if (ctx->segment >= 0) {
@@ -279,7 +278,7 @@ void TickActorCode0D(ActorTick *tick, Actor *actor) {
  *
  * NonMatching: the (f32) int conversion constant lives in the unit's shared pool (lbl_8029D430), and retail lays the loop's invariant setup (count * 4 + 0xB8, the zero for the wrapped segment) after the function's last block instead of before the loop.
  */
-s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+s32 UpdateSplineCarrierState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
     f32 t;
     f32 time;
     s32 count;
@@ -289,7 +288,7 @@ s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext
     Vec delta;
     Vec *rot;
 
-    ctx->time = ctx->time + tick->dt;
+    ctx->time = ctx->time + scene->frameDt;
     if (owner->flags & 0x80000000) {
         owner->flags &= ~0x40000000;
         owner->unkC0 = 2;
@@ -376,7 +375,7 @@ s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext
  *
  * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateSplineCarrierState, and the carrier's facing is addressed through a pointer in retail.
  */
-s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+s32 UpdateSplineCarrierRideState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
     Actor *rider = ctx->rider;
     Actor *carrier = ctx->carrier;
     Vec *facing;
@@ -388,9 +387,9 @@ s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierCon
     Vec span;
     Vec delta;
 
-    ctx->time = ctx->time + tick->dt;
+    ctx->time = ctx->time + scene->frameDt;
     if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
-        ctx->eventTimer = ctx->eventTimer + tick->dt;
+        ctx->eventTimer = ctx->eventTimer + scene->frameDt;
         if (ctx->eventTimer >= 2.0f) {
             StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 4, 0);
             ctx->eventTimer = ctx->eventTimer - 2.0f;
@@ -468,7 +467,7 @@ s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierCon
  *
  * Byte-identical to retail; the unit stays NonMatching with its two siblings.
  */
-s32 UpdateSplineCarrierWaitState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+s32 UpdateSplineCarrierWaitState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
     Actor *carrier;
     Vec attach[3];
     Vec offset;
@@ -582,7 +581,7 @@ static inline s32 CatchLevelPlayer(SplineCarrierContext *self) {
  *
  * NonMatching: same loop-setup placement and shared-pool conversion constant as UpdateSplineCarrierState; the catch test's float registers and abs() differ in numbering.
  */
-s32 UpdateSplineCarrierCatchState(ActorTick *tick, Actor *actor, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
+s32 UpdateSplineCarrierCatchState(Scene *scene, Actor *actor, SplineCarrierContext *ctx, OwnerStateExtraData *owner) {
     SplineCarrierContext *self;
     s32 caught;
     f32 t;
@@ -594,7 +593,7 @@ s32 UpdateSplineCarrierCatchState(ActorTick *tick, Actor *actor, SplineCarrierCo
     Vec delta;
     Vec *rot;
 
-    ctx->time = ctx->time + tick->dt;
+    ctx->time = ctx->time + scene->frameDt;
     self = actor->extraData;
     caught = CatchLevelPlayer(self);
     if (caught) {
@@ -642,7 +641,7 @@ s32 UpdateSplineCarrierCatchState(ActorTick *tick, Actor *actor, SplineCarrierCo
         }
         return 1;
     }
-    soundTimer = ctx->soundTimer + tick->dt;
+    soundTimer = ctx->soundTimer + scene->frameDt;
     ctx->soundTimer = soundTimer;
     if (soundTimer != 0.0f) {
         if (ctx->soundTimer >= 10.0f) {

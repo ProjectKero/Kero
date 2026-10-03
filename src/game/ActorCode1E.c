@@ -5,7 +5,6 @@
 #include "game/ActorEventRecord.h"
 #include "game/ActorExtraDataGroup.h"
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
 #include "game/PlainMtx44.h"
 #include "game/AppendMotionFrame.h"
 #include "game/BuildRotationMatrices.h"
@@ -62,7 +61,7 @@
  * pointer, in other registers (retail holds the tick, the actor, its copy and
  * the log base in r27-r30).
  */
-void TickActorCode1E(ActorTick *tick, Actor *actor) {
+void TickActorCode1E(Scene *scene, Actor *actor) {
     ActorCode1EExtraData *extra = actor->extraData;
 
     for (;;) {
@@ -71,7 +70,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
             Actor *player;
 
             if (extra->timer < 1.0f) {
-                extra->timer = extra->timer + tick->dt;
+                extra->timer = extra->timer + scene->frameDt;
                 return;
             }
             player = g_levelData->player;
@@ -110,7 +109,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
         case 1: {
             s32 i;
 
-            extra->timer = extra->timer + tick->dt;
+            extra->timer = extra->timer + scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[0]) {
                 extra->timer = 0.0f;
                 extra->state = 2;
@@ -131,7 +130,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
             BOOL advanced;
             s32 i;
 
-            extra->timer = extra->timer + tick->dt;
+            extra->timer = extra->timer + scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[1]) {
                 if (extra->flags & 2) {
                     extra->timer = 0.0f;
@@ -169,7 +168,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
             } else {
             trackTracker:
                 if (extra->flags & 2) {
-                    s32 result = StepTimedTracker(&g_timedEventPhaseLog, tick->dt);
+                    s32 result = StepTimedTracker(&g_timedEventPhaseLog, scene->frameDt);
 
                     if (result != 1 && result >= 1 && result < 4) {
                         extra->flags &= ~2;
@@ -186,7 +185,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
         case 3: {
             s32 i;
 
-            extra->timer = extra->timer + tick->dt;
+            extra->timer = extra->timer + scene->frameDt;
             if (extra->timer >= g_timedEventPhaseLogs.durations[2]) {
                 if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
@@ -240,7 +239,7 @@ void TickActorCode1E(ActorTick *tick, Actor *actor) {
             break;
         }
         case 4:
-            extra->timer = extra->timer + tick->dt;
+            extra->timer = extra->timer + scene->frameDt;
             if (extra->timer >= 1.0f) {
                 extra->timer = 0.0f;
                 extra->state = 5;

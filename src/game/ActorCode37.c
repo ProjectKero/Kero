@@ -11,7 +11,6 @@
 #include "game/HitActorCode37.h"
 #include <dolphin/mtx.h>
 #include "game/ActorCode37ExtraData.h"
-#include "game/ActorTick.h"
 #include "game/LinkedActorList.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotExtraData.h"
@@ -158,7 +157,7 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
  * the rod to face along the ground and lets go of it (AbandonGroundMovement), state 4.
  * State 4 waits for the level player to be gone and resets to 0.
  */
-void TickActorCode37(ActorTick *tick, Actor *actor) {
+void TickActorCode37(Scene *scene, Actor *actor) {
     ActorCode37ExtraData *extra = actor->extraData;
     s32 course;
 
@@ -166,7 +165,7 @@ void TickActorCode37(ActorTick *tick, Actor *actor) {
     case 0:
         break;
     case 1:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 0.15f) {
             g_linkedActorList.mode = g_linkedActorList.mode + 1;
             g_linkedActorList.mode = g_linkedActorList.mode & 1;
@@ -191,7 +190,7 @@ void TickActorCode37(ActorTick *tick, Actor *actor) {
         extra->rod->pos.y = extra->platform->pos.y;
         break;
     case 2:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 0.15f) {
             extra->platform->pos.y = extra->baseY;
             extra->rod->pos.y = 0.02f + extra->baseY;

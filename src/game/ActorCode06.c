@@ -76,7 +76,6 @@
 #include "game/OctreeCollision.h"
 #include "game/BindActorEventRecord.h"
 #include "game/TickActorCode06.h"
-#include "game/ActorTick.h"
 #include "game/ActorCode.h"
 #include "game/AllocActor.h"
 #include "game/AllocChildActorWithShapeRecordBuffer.h"
@@ -2193,7 +2192,7 @@ static inline f32 RefineSqrt3(f32 xArg) {
  * jumptable_80167DC8's real address, since that table is a separately-
  * claimed data symbol in a different source file.
  */
-s32 TickActorCode06(ActorTick *tick, Actor *actor) {
+s32 TickActorCode06(Scene *scene, Actor *actor) {
     f32 sp14;
     f32 sp10;
     f32 spC;
@@ -2265,11 +2264,11 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
         temp_r0 = M2C_FIELD(temp_r5, u8 *, 0x1C);
         switch (temp_r0) {
         case 0:
-            TickActorCode06TryGrab(tick, actor, (ActorCode6Body *) temp_r30);
+            TickActorCode06TryGrab(scene, actor, (ActorCode6Body *) temp_r30);
             break;
         case 1:
             temp_r31 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 1.0f;
                 if (FindNearestNodeAndStoreResult(g_scene->field0x1C, temp_r31 + 0x38, &sp14) != 0) {
@@ -2310,7 +2309,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r4_2, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_2, s32 *, 0x10) | 0x40);
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x12);
             } else {
-                M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+                M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
                 if (temp_cr0_eq != 0) {
                     var_r0 = 0;
                 } else if (actor == NULL) {
@@ -2349,10 +2348,10 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
             }
             break;
         case 3:
-            TickActorCode06TryGrabPlayerState6(tick, actor, (ActorCode6Body *) temp_r30);
+            TickActorCode06TryGrabPlayerState6(scene, actor, (ActorCode6Body *) temp_r30);
             break;
         case 4:
-            temp_f0_3 = M2C_FIELD(tick, f32 *, 4) * M2C_FIELD(temp_r30, f32 *, 0x60);
+            temp_f0_3 = M2C_FIELD(scene, f32 *, 4) * M2C_FIELD(temp_r30, f32 *, 0x60);
             temp_r31_3 = (u8 *) g_levelData->player;
             sp10 = temp_f0_3;
             temp_f1_2 = M2C_FIELD(temp_r30, f32 *, 0x44);
@@ -2402,11 +2401,11 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r4_4, s32 *, 0x10) = (s32) (M2C_FIELD(temp_r4_4, s32 *, 0x10) | 0x40);
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x13);
             } else {
-                TickActorCode06TryGrab(tick, actor, (ActorCode6Body *) temp_r30);
+                TickActorCode06TryGrab(scene, actor, (ActorCode6Body *) temp_r30);
             }
             break;
         case 7:
-            TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
+            TickActorCode06TryPull(scene, actor, (ActorCode6Body *) temp_r30);
             break;
         case 12:
             temp_r4_5 = (u8 *) g_levelData->player;
@@ -2431,7 +2430,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
-                M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(tick, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
+                M2C_FIELD(temp_r30, f32 *, 0x40) = (f32) -((0.4f * M2C_FIELD(scene, f32 *, 4)) - M2C_FIELD(temp_r30, f32 *, 0x40));
                 M2C_FIELD(temp_r30, f32 *, 0x44) = (f32) ((M2C_FIELD(temp_r31_5, f32 *, 0x3C) - actor->pos.y) * (0.17241378f * (2.5f * (M2C_FIELD(temp_r30, f32 *, 0x40) * CosPoly(PI_F * (10.0f * (1.0f - M2C_FIELD(temp_r30, f32 *, 0x40))))))));
                 if (M2C_FIELD(temp_r30, f32 *, 0x40) <= 0.0f) {
                     M2C_FIELD(temp_r30, f32 *, 0x40) = 0.0f;
@@ -2475,12 +2474,12 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x14);
             } else {
-                TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
+                TickActorCode06TryPull(scene, actor, (ActorCode6Body *) temp_r30);
             }
             break;
         case 8:
             temp_r31_6 = (u8 *) g_levelData->player;
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) < 0.0f) {
                 temp_r5_3 = M2C_FIELD(M2C_FIELD(temp_r31_6, void **, 0x74), void **, 0x110);
                 M2C_FIELD(temp_r30, f32 *, 0x20) = 0.0f;
@@ -2536,25 +2535,25 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 7U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x15);
             } else {
-                TickActorCode06TryPull(tick, actor, (ActorCode6Body *) temp_r30);
+                TickActorCode06TryPull(scene, actor, (ActorCode6Body *) temp_r30);
             }
             break;
         case 16:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 2.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x11U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xE);
             }
             break;
         case 17:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 1.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x12U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0xF);
             }
             break;
         case 18:
-            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(tick, f32 *, 4));
+            M2C_FIELD(temp_r30, f32 *, 0x20) = (f32) (M2C_FIELD(temp_r30, f32 *, 0x20) - M2C_FIELD(scene, f32 *, 4));
             if (M2C_FIELD(temp_r30, f32 *, 0x20) <= 0.0f) {
                 M2C_FIELD(temp_r5, u8 *, 0x1C) = 0x13U;
                 BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(temp_r30, s32 *, 0x8C), actor, (void *) 0x10);
@@ -2610,7 +2609,7 @@ s32 TickActorCode06(ActorTick *tick, Actor *actor) {
  * on how far above `actor` it is, first for the grab (state 8) and then
  * for the second test that turns `actor` towards the player (state 12).
  */
-void TickActorCode06TryPull(ActorTick *tick, Actor *actor, ActorCode6Body *body) {
+void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
     Actor *player = g_levelData->player;
 
     if (player != NULL && !(g_levelData->flags & 0x820)) {
@@ -2720,7 +2719,7 @@ void TickActorCode06TryPull(ActorTick *tick, Actor *actor, ActorCode6Body *body)
  * it tests whether the player is within reach (a flat radius of 2.3 and a
  * height of at most 0.2 above it) and starts the grab.
  */
-void TickActorCode06TryGrabPlayerState6(ActorTick *tick, Actor *actor, ActorCode6Body *body) {
+void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Body *body) {
     Actor *player = g_levelData->player;
     s32 near;
 
@@ -2804,7 +2803,7 @@ void TickActorCode06TryGrabPlayerState6(ActorTick *tick, Actor *actor, ActorCode
  * TickActorCode06TryGrabPlayerState6, but a player in reach is grabbed at once (state 4 when the
  * byte at +0x44 of its extra data is clear, else state 1).
  */
-void TickActorCode06TryGrab(ActorTick *tick, Actor *actor, ActorCode6Body *body) {
+void TickActorCode06TryGrab(Scene *scene, Actor *actor, ActorCode6Body *body) {
     Actor *player = g_levelData->player;
     s32 near;
 

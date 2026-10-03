@@ -18,7 +18,6 @@
 #include "game/BindTextureFromNestedActorExtraDataField0x32_1.h"
 #include "game/BindTextureFromNestedActorExtraDataField0x32_2.h"
 #include <dolphin/mtx.h>
-#include "game/ActorTick.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/ResetWalkerForLaunch.h"
@@ -273,7 +272,7 @@ s32 BindTextureFromNestedActorExtraDataField0x32_2(void *actor) {
  * and 4 it turns back to its starting basis. The durations come from
  * lbl_80263AF0 and the actor's event is started at the end of each phase.
  */
-void TickActorCode11(ActorTick *tick, Actor *actor) {
+void TickActorCode11(Scene *scene, Actor *actor) {
     Mtx44 turnOut;
     Mtx44 turnHome;
     Vec point;
@@ -289,7 +288,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
         f32 t;
         f32 ease;
 
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         t = extra->timer / lbl_80263AF0.unk10;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -314,7 +313,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
         return;
     }
     case 2:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 0.3f) {
             extra->timer = 0.0f;
             extra->state = 3;
@@ -327,7 +326,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
         f32 t;
         f32 ease;
 
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         t = extra->timer / lbl_80263AF0.unk14;
         hitter = g_levelData->player;
         if (t > 0.6 && hitter != NULL) {
@@ -356,7 +355,7 @@ void TickActorCode11(ActorTick *tick, Actor *actor) {
     case 4: {
         f32 t;
 
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         t = extra->timer / lbl_80263AF0.unk18;
         if (t >= 1.0f) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {

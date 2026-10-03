@@ -15,7 +15,6 @@
 #include "m2c_macros.h"
 #include "game/ActorCounterByte0x1E_2.h"
 #include "game/ActorCode1CExtraData.h"
-#include "game/ActorTick.h"
 #include "game/CompareConfigStateWords.h"
 #include "game/ConfigState.h"
 #include "game/FastSqrt.h"
@@ -240,7 +239,7 @@ s32 ResetActorCounterByte0x1EToOne_2(Actor *target, Actor *mover, Vec *moverPos)
  * range and 4 rests. Every frame the funnel layers then spin by turning
  * their basis, and the monster is turned to face the camera.
  */
-s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
+s32 TickActorCode1C(Scene *scene, Actor *actor) {
     f32 sinA;
     f32 cosA;
     u8 *extra = (u8 *) actor->extraData;
@@ -252,13 +251,13 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
     if (body->paused == 0) {
         switch (body->state) {
         case 0:
-            TickActorCode1CIdle(tick, actor, body);
+            TickActorCode1CIdle(scene, actor, body);
             break;
         case 1:
-            UpdateWobbleSpring(tick, actor, body);
+            UpdateWobbleSpring(scene, actor, body);
             break;
         case 2:
-            TickActorCode1CSwirl(tick, actor, body);
+            TickActorCode1CSwirl(scene, actor, body);
             break;
         case 3:
             player = g_levelData->player;
@@ -267,7 +266,7 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
             }
             body->sfx = SpawnSfxEmitterActor(0xE6, actor, 20.0f);
             if (body->unkC4 > 0.0f) {
-                body->unkC4 -= tick->dt;
+                body->unkC4 -= scene->frameDt;
             } else if (player == NULL) {
                 body->state = 4;
                 body->face.step = 0;
@@ -308,7 +307,7 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
             break;
         case 4:
             if (g_levelData->player != NULL) {
-                body->unkCC -= tick->dt;
+                body->unkCC -= scene->frameDt;
                 if (body->unkCC > 0.0f) {
                     break;
                 }
@@ -318,7 +317,7 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
         }
     }
     {
-        SceneCamera *camera = tick->camera;
+        SceneCamera *camera = &scene->activeView->camera;
         f32 fwdX = camera->forward.x;
         f32 fwdZ = camera->forward.z;
         Actor *face = body->face.copy;
@@ -342,7 +341,7 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
             face->rot[2].z = nz;
         }
     }
-    dt = tick->dt;
+    dt = scene->frameDt;
     layer = body->funnelB.copy;
     SinCosPoly(&sinA, &cosA, 17.0f * dt);
     {
@@ -387,14 +386,14 @@ s32 TickActorCode1C(ActorTick *tick, Actor *actor) {
  * turned a little at random (a walker launch with randomly spread speeds)
  * and goes to state 3.
  */
-void TickActorCode1CSwirl(ActorTick *tick, Actor *actor, ActorCode1CBody *body) {
+void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
     Vec launchDir;
     f32 cosV;
     f32 sinV;
     f32 cosR;
     f32 sinR;
     Actor *player = g_levelData->player;
-    f32 dt = tick->dt;
+    f32 dt = scene->frameDt;
     f32 step;
     f32 ring;
     f32 frac;
@@ -494,7 +493,7 @@ void TickActorCode1CSwirl(ActorTick *tick, Actor *actor, ActorCode1CBody *body) 
  * "wobble" effect plausible but unverified. 1 caller found (0x800584DC),
  * still unclaimed.
  */
-void UpdateWobbleSpring(ActorTick *arg0, Actor *arg1, ActorCode1CBody *arg2) {
+void UpdateWobbleSpring(Scene *arg0, Actor *arg1, ActorCode1CBody *arg2) {
     f32 spC;
     f32 sp8;
     f32 speed;
@@ -555,7 +554,7 @@ void UpdateWobbleSpring(ActorTick *arg0, Actor *arg1, ActorCode1CBody *arg2) {
  * to the player saved, and one of its launch parameter rows (or a sideways
  * default) picked for later.
  */
-void TickActorCode1CIdle(ActorTick *tick, Actor *actor, ActorCode1CBody *body) {
+void TickActorCode1CIdle(Scene *scene, Actor *actor, ActorCode1CBody *body) {
     Actor *player;
 
     player = g_levelData->player;

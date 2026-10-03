@@ -19,7 +19,6 @@
 #include "game/PreDrawActorCode33.h"
 #include "game/ApplyOwnerAlphaToDrawList.h"
 #include "game/RenderSlotExtraData.h"
-#include "game/ActorTick.h"
 #include "game/FloatSplitUtil.h"
 #include "game/MTRandomFloat.h"
 #include "game/Mtx44Identity.h"
@@ -191,14 +190,14 @@ s32 ApplyOwnerAlphaToDrawList(Actor *node, ShapePrimitive *primitive) {
  *
  * NonMatching: the float constants are loaded and numbered differently (retail keeps the swell fraction in f31 across the cosine call).
  */
-void TickActorCode33(ActorTick *tick, Actor *actor) {
+void TickActorCode33(Scene *scene, Actor *actor) {
     ActorType51ExtraData *extra = actor->extraData;
 
     switch (extra->unk24) {
     case 0: {
         f32 t;
 
-        extra->unk1C = extra->unk1C + tick->dt;
+        extra->unk1C = extra->unk1C + scene->frameDt;
         if (extra->unk1C >= extra->v[2]) {
             if (extra->linked != NULL) {
                 extra->linked->flags |= 0x20000040;
@@ -221,7 +220,7 @@ void TickActorCode33(ActorTick *tick, Actor *actor) {
         break;
     }
     case 1:
-        extra->unk1C = extra->unk1C + tick->dt;
+        extra->unk1C = extra->unk1C + scene->frameDt;
         if (extra->unk1C >= extra->v[3]) {
             extra->unk1C = 0.0f;
             extra->unk24 = 2;
@@ -233,7 +232,7 @@ void TickActorCode33(ActorTick *tick, Actor *actor) {
     case 2: {
         f32 t;
 
-        extra->unk1C = extra->unk1C + tick->dt;
+        extra->unk1C = extra->unk1C + scene->frameDt;
         if (extra->unk1C >= extra->v[4]) {
             extra->unk1C = 0.0f;
             extra->unk24 = 3;
@@ -254,12 +253,12 @@ void TickActorCode33(ActorTick *tick, Actor *actor) {
     if (extra->linked != NULL) {
         f32 pulse;
 
-        extra->unkCC = extra->unkCC + tick->dt;
+        extra->unkCC = extra->unkCC + scene->frameDt;
         pulse = SinPoly(3.1415927f * (extra->unkCC / (extra->v[4] + (extra->v[2] + extra->v[3]))) * 0.5f);
         extra->unkC4 = pulse * -0.48f + 0.5f;
         extra->unkC8 = 1.5f * extra->owner->scale.x * pulse + extra->owner->scale.x;
     }
-    extra->jitterTime = extra->jitterTime + tick->dt;
+    extra->jitterTime = extra->jitterTime + scene->frameDt;
     Mtx44Identity(extra->mtx);
     extra->mtx[2][1] = SplitFloatToFloat(&extra->mtx[2][1], extra->jitterTime);
     if (extra->scrollTicks++ >= 3) {
@@ -368,7 +367,7 @@ Actor *InitActorCode33(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *
  *
  * NonMatching: the held player is loaded one instruction later than retail, and the frame saves one register fewer.
  */
-void TickActorCode2D(ActorTick *tick, Actor *actor) {
+void TickActorCode2D(Scene *scene, Actor *actor) {
     ActorCode2DExtraData *extra = actor->extraData;
 
     switch (extra->state) {
@@ -404,7 +403,7 @@ void TickActorCode2D(ActorTick *tick, Actor *actor) {
         break;
     }
     case 1:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 4.0f) {
             if (actor->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
@@ -441,7 +440,7 @@ void TickActorCode2D(ActorTick *tick, Actor *actor) {
     case 2: {
         Actor *held = extra->held;
 
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->flags & 2) {
             if (extra->event != NULL) {
                 if (extra->event->flags1 & 0x80) {

@@ -4,8 +4,8 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorCode6ExtraData.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 
-void TickActorCode06TryGrabPlayerState6(ActorTick *tick, Actor *actor, ActorCode6Body *body);
+void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Body *body);
 
 #endif

@@ -2,7 +2,6 @@
 #include "game/ActorCode.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
 #include "game/PoolNodeList.h"
 #include "game/RotatePoint.h"
 #include "game/Scene.h"
@@ -40,12 +39,12 @@ u32 lbl_80168800[16] = {
  * NonMatching: instruction scheduling only (load order of the eased scale
  * and one reload of +0x68 before the +0x70 store).
  */
-s32 TickActorCode0F(ActorTick *tick, Actor *actor) {
+s32 TickActorCode0F(Scene *scene, Actor *actor) {
     u8 *extra = (u8 *) actor->extraData;
     f32 timer;
     Vec turned;
 
-    *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) - tick->dt;
+    *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) - scene->frameDt;
     timer = *(f32 *) (extra + 0x24);
     if (timer <= 0.0f) {
         ReleasePoolNode(g_scene->actorPool, actor);

@@ -13,7 +13,6 @@
 #include "game/PoolNodeList.h"
 #include <dolphin/mtx.h>
 #include "game/ActorCode3ExtraData.h"
-#include "game/ActorTick.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/GameState.h"
 #include "game/PsVec.h"
@@ -255,11 +254,11 @@ static inline s32 PlayerLandsOnPad(Actor *actor) {
  *
  * NonMatching: register numbering only (retail keeps the tick in r29 and the actor in r30, and reuses r29 for the player in state 0).
  */
-void TickActorCode03(ActorTick *tick, Actor *actor) {
+void TickActorCode03(Scene *scene, Actor *actor) {
     ActorCode3ExtraData *extra = actor->extraData;
     f32 ease;
 
-    extra->unk28 = extra->unk28 + tick->dt;
+    extra->unk28 = extra->unk28 + scene->frameDt;
     ease = EvaluateEasingCurve(3, extra->unk28, 1.0f) - 0.5f;
     extra->frame = lbl_801688C8[(s32) (extra->unk28 / 0.0125f) & 0xF];
     if (extra->settled == 0) {
@@ -297,7 +296,7 @@ void TickActorCode03(ActorTick *tick, Actor *actor) {
         }
         break;
     case 1:
-        extra->holdTimer = extra->holdTimer + tick->dt;
+        extra->holdTimer = extra->holdTimer + scene->frameDt;
         if (extra->holdTimer >= 1.0f) {
             StartJumpToward(extra->held, actor);
             extra->settled = 1;
@@ -305,7 +304,7 @@ void TickActorCode03(ActorTick *tick, Actor *actor) {
         }
         break;
     case 2:
-        extra->unk28 = extra->unk28 + tick->dt;
+        extra->unk28 = extra->unk28 + scene->frameDt;
         if (extra->unk28 >= 0.5f) {
             if (actor->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);

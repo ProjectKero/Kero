@@ -24,7 +24,6 @@
 #include "game/fn_8008F95C.h"
 #include "m2c_macros.h"
 #include "game/ActorCode3CExtraData.h"
-#include "game/ActorTick.h"
 #include "game/AllocActor.h"
 #include "game/LevelPlayerProximity.h"
 #include "game/GameState.h"
@@ -292,7 +291,7 @@ s32 fn_8008F9CC(void *arg0) {
  *
  * NonMatching: register numbering only (retail keeps the extra data in r4 and the level player in r3; ours the other way round).
  */
-s32 TickActorCode3C(ActorTick *tick, Actor *actor) {
+s32 TickActorCode3C(Scene *scene, Actor *actor) {
     ActorCode3CExtraData *extra = actor->extraData;
 
     switch (extra->state) {

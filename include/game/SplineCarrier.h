@@ -3,15 +3,15 @@
 
 #include <dolphin/types.h>
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/SplineCarrierContext.h"
 
-s32 UpdateSplineCarrierState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
+s32 UpdateSplineCarrierState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
 
-s32 UpdateSplineCarrierRideState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
+s32 UpdateSplineCarrierRideState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
 
-s32 UpdateSplineCarrierWaitState(ActorTick *tick, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
+s32 UpdateSplineCarrierWaitState(Scene *scene, void *unused, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
 
-s32 UpdateSplineCarrierCatchState(ActorTick *tick, Actor *actor, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
+s32 UpdateSplineCarrierCatchState(Scene *scene, Actor *actor, SplineCarrierContext *ctx, OwnerStateExtraData *owner);
 
 #endif

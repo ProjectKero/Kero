@@ -65,9 +65,9 @@ static inline f32 ApproachZero(f32 speed, f32 amount) {
  * three velocities up front and keeps the zero constant in f5 across the
  * three slowdowns, where the inlined ApproachZero here reloads them.
  */
-s32 TickMeshParticleBurst(ActorTick *tick, Actor *actor) {
+s32 TickMeshParticleBurst(Scene *scene, Actor *actor) {
     MeshBurstExtraData *extra = (MeshBurstExtraData *) actor->extraData;
-    f32 dt = tick->dt;
+    f32 dt = scene->frameDt;
     f32 dragStep;
     f32 gravityStep;
     MeshBurstGroup *group;

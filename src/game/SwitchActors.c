@@ -12,7 +12,6 @@
 #include "game/sweep_data/fn_800786C8.h"
 #include "game/DrawEngineFlush.h"
 #include "game/ActorCode3DExtraData.h"
-#include "game/ActorTick.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/PsVec.h"
 #include "game/Scene.h"
@@ -167,7 +166,7 @@ static inline void SetGlowAlpha(GXColor *color, u8 alpha) {
  *
  * NonMatching: retail builds each packed colour with a chain of rlwimi (the colour is written as bit fields); this builds it with shifts and ors.
  */
-void TickActorCode3D(ActorTick *tick, Actor *actor) {
+void TickActorCode3D(Scene *scene, Actor *actor) {
     ActorCode3DExtraData *extra = actor->extraData;
     Actor *child;
     Actor *anchor;
@@ -178,7 +177,7 @@ void TickActorCode3D(ActorTick *tick, Actor *actor) {
     extra->unk25 = 0;
     switch ((s32) extra->state) {
     case 0:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer > 0.5f) {
             SetGlowAlpha(&extra->colorA, extra->maxAlpha);
             SetGlowAlpha(&extra->colorB, extra->maxAlpha);
@@ -194,10 +193,10 @@ void TickActorCode3D(ActorTick *tick, Actor *actor) {
         }
         break;
     case 1:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         break;
     case 2:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer > 0.5f) {
             SetGlowAlpha(&extra->colorA, 0);
             SetGlowAlpha(&extra->colorB, 0);
@@ -211,11 +210,11 @@ void TickActorCode3D(ActorTick *tick, Actor *actor) {
         }
         break;
     }
-    extra->spinA = 0.5235988f * tick->dt + extra->spinA;
+    extra->spinA = 0.5235988f * scene->frameDt + extra->spinA;
     if (extra->spinA > 6.2831855f) {
         extra->spinA = 0.0f;
     }
-    extra->spinB = 0.7853982f * tick->dt + extra->spinB;
+    extra->spinB = 0.7853982f * scene->frameDt + extra->spinB;
     if (extra->spinB > 6.2831855f) {
         extra->spinB = 0.0f;
     }
@@ -343,7 +342,7 @@ static inline void FireActorCode28Event(Actor *actor, s32 index) {
  * straight into f3) and the int-to-float bias constant, which waits on a unit
  * owning that .sdata2 range.
  */
-void TickActorCode28(ActorTick *tick, Actor *actor) {
+void TickActorCode28(Scene *scene, Actor *actor) {
     RenderSlotExtraData *creature;
     Actor *player;
     ActorCode28ExtraData *extra = actor->extraData;
@@ -391,7 +390,7 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
         break;
     }
     case 2:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 2.0f) {
             Actor *markerActor;
 
@@ -411,7 +410,7 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
     case 3: {
         Actor *held = extra->held;
 
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 2.0f) {
             Mtx44 mtx;
 
@@ -425,7 +424,7 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
         break;
     }
     case 4:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 3.0f) {
             Actor *markerActor;
 
@@ -452,7 +451,7 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
         }
         break;
     case 5:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 1.5f) {
             ((RenderSlotExtraData *) extra->creature->extraData)->pendingAnim = 3;
             extra->timer = 0.0f;
@@ -541,9 +540,9 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
     }
 
     if (extra->state != 7 && extra->state != 8 && extra->state != 9) {
-        PoseActorCode28Swing(actor, extra, &extra->pos, tick);
+        PoseActorCode28Swing(actor, extra, &extra->pos, scene);
     }
-    AdvanceAnimTimerAndEvaluate(extra->creature, tick->dt);
+    AdvanceAnimTimerAndEvaluate(extra->creature, scene->frameDt);
 }
 
 /**
@@ -561,7 +560,7 @@ void TickActorCode28(ActorTick *tick, Actor *actor) {
  *
  * NonMatching: the int-to-float bias constant (see TickActorCode28).
  */
-void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, ActorTick *tick) {
+void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, Scene *scene) {
     AlignedMtx44 turn;
     AlignedMtx44 tiltX;
     AlignedMtx44 tiltZ;
@@ -569,9 +568,9 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, A
     switch (extra->state) {
     case 0:
     default: {
-        f32 nx = noise2(extra->pos.x, tick->time);
-        f32 ny = noise2(extra->pos.y, tick->time);
-        f32 nz = noise2(extra->pos.z, tick->time);
+        f32 nx = noise2(extra->pos.x, scene->elapsedTime);
+        f32 ny = noise2(extra->pos.y, scene->elapsedTime);
+        f32 nz = noise2(extra->pos.z, scene->elapsedTime);
 
         extra->partA->pos.x = 1.5f * nx + pos->x;
         extra->partA->pos.y = pos->y + ny;
@@ -586,9 +585,9 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, A
         break;
     }
     case 5: {
-        f32 wx = SampleJitteredTriangleWave(3.0f * tick->time + extra->pos.x, 0.0f, 1.0f, 0.0f);
-        f32 wy = SampleJitteredTriangleWave(3.0f * tick->time + extra->pos.y, 0.0f, 1.0f, 0.0f);
-        f32 wz = SampleJitteredTriangleWave(3.0f * tick->time + extra->pos.z, 0.0f, 1.0f, 0.0f);
+        f32 wx = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.x, 0.0f, 1.0f, 0.0f);
+        f32 wy = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.y, 0.0f, 1.0f, 0.0f);
+        f32 wz = SampleJitteredTriangleWave(3.0f * scene->elapsedTime + extra->pos.z, 0.0f, 1.0f, 0.0f);
         f32 ax;
         f32 az;
 
@@ -598,8 +597,8 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, A
         extra->partB->pos.x = extra->partA->pos.x;
         extra->partB->pos.y = extra->partA->pos.y;
         extra->partB->pos.z = extra->partA->pos.z;
-        ax = SampleJitteredTriangleWave(10.0f * tick->time + extra->pos.x, 0.0f, 1.0f, 0.0f);
-        az = SampleJitteredTriangleWave(10.0f * tick->time + extra->pos.z, 0.0f, 1.0f, 0.0f);
+        ax = SampleJitteredTriangleWave(10.0f * scene->elapsedTime + extra->pos.x, 0.0f, 1.0f, 0.0f);
+        az = SampleJitteredTriangleWave(10.0f * scene->elapsedTime + extra->pos.z, 0.0f, 1.0f, 0.0f);
         ax = 0.3f * ax;
         extra->tiltX = ax;
         RotXToMtx44(tiltX.m, ax);
@@ -621,7 +620,7 @@ void PoseActorCode28Swing(Actor *actor, ActorCode28ExtraData *extra, Vec *pos, A
         break;
     }
 
-    extra->spin = 1.0471976f * tick->dt + extra->spin;
+    extra->spin = 1.0471976f * scene->frameDt + extra->spin;
     if (extra->spin > 6.2831855f) {
         extra->spin = 0.0f;
     }

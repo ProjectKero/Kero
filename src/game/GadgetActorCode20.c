@@ -3,7 +3,6 @@
 #include "game/ActorCode32ExtraData.h"
 #include "game/ActorEventRecord.h"
 #include "game/ActorExtraDataGroup.h"
-#include "game/ActorTick.h"
 #include "game/AppendMotionFrame.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/ConfigureActorSubStateEffect.h"
@@ -115,7 +114,7 @@ s16 kGadgetPointTable[2][4] = {
  * tick in r29 and the actor in r30), and retail reads g_levelData again after
  * the state 8 loop where this keeps the first read.
  */
-void TickActorCode20(ActorTick *tick, Actor *actor) {
+void TickActorCode20(Scene *scene, Actor *actor) {
     ActorCode32ExtraData *extra = actor->extraData;
     Vec delta;
     Actor *player;
@@ -131,7 +130,7 @@ void TickActorCode20(ActorTick *tick, Actor *actor) {
     }
     switch (extra->state) {
     case 0:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         player = g_levelData->player;
         if (IsPlayerInGadgetRange(player, actor)) {
             extra->carried = player;
@@ -162,7 +161,7 @@ void TickActorCode20(ActorTick *tick, Actor *actor) {
     case 1:
     case 2:
     case 3:
-        TickGadgetPairState(tick, actor, extra);
+        TickGadgetPairState(scene, actor, extra);
         break;
     case 8: {
         PlayerRecord *record = g_levelData->players;
@@ -189,7 +188,7 @@ void TickActorCode20(ActorTick *tick, Actor *actor) {
         break;
     }
     case 4:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= g_timedEventLogSet.sums[1]) {
             extra->timer = 0.0f;
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values, &g_timedEventLogSet.counts[2]);
@@ -210,10 +209,10 @@ void TickActorCode20(ActorTick *tick, Actor *actor) {
         }
         break;
     case 5:
-        UpdateGadgetSpinState(tick, actor, extra);
+        UpdateGadgetSpinState(scene, actor, extra);
         break;
     case 6:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= g_timedEventLogSet.sums[3]) {
             extra->state = 7;
         }
@@ -222,7 +221,7 @@ void TickActorCode20(ActorTick *tick, Actor *actor) {
         break;
     case 7:
         if (extra->cooldown > 0.0f) {
-            extra->cooldown = extra->cooldown - tick->dt;
+            extra->cooldown = extra->cooldown - scene->frameDt;
             return;
         }
         ReplayTimedEventLog(extra, g_timedEventLogSet.ids0, g_timedEventLogSet.values0, &g_timedEventLogSet.counts[0]);
@@ -334,7 +333,7 @@ void fn_800603FC(s32 a) {
  * int-to-float bias constant is this compile's own copy (retail shares
  * lbl_8029DC28).
  */
-s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *extra) {
+s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra) {
     AlignedMtx44 yawMtx;
     AlignedMtx44 finalMtx;
     AlignedMtx44 axisMtx;
@@ -343,7 +342,7 @@ s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *e
     Vec launchDir;
     Vec newPos;
 
-    extra->timer = extra->timer + tick->dt;
+    extra->timer = extra->timer + scene->frameDt;
     if (extra->timer >= g_timedEventLogSet.sums[2]) {
         if (extra->flags & 2) {
             ReplayTimedEventLog(extra, g_timedEventLogSet.logs[1].ids, g_timedEventLogSet.logs[1].values,
@@ -407,7 +406,7 @@ s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *e
     Mtx44Identity(negMtx.m);
     Mtx44Identity(posMtx.m);
     extra->liftY = 0.5f;
-    extra->spin = 10.0f * (1.5707964f * tick->dt) + extra->spin;
+    extra->spin = 10.0f * (1.5707964f * scene->frameDt) + extra->spin;
     negMtx.m[3][0] = -actor->pos.x;
     negMtx.m[3][1] = -actor->pos.y + extra->liftY;
     negMtx.m[3][2] = -actor->pos.z;
@@ -420,7 +419,7 @@ s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *e
     TransformPoint(&newPos, &actor->pos, finalMtx.m);
     extra->carried->pos = newPos;
     if (extra->flags & 2) {
-        s32 result = StepTimedTracker(&g_timedEventLog, tick->dt);
+        s32 result = StepTimedTracker(&g_timedEventLog, scene->frameDt);
 
         if (result != 1 && result >= 1 && result < 4) {
             extra->flags &= ~2;
@@ -449,11 +448,11 @@ s32 UpdateGadgetSpinState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *e
  * NonMatching: register numbering only (f1/f3 in the range test, as in
  * HitActorCode37).
  */
-s32 TickGadgetPairState(ActorTick *tick, Actor *actor, ActorCode32ExtraData *extra) {
+s32 TickGadgetPairState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra) {
     Actor *player;
     BOOL near;
 
-    extra->timer = extra->timer + tick->dt;
+    extra->timer = extra->timer + scene->frameDt;
     switch (extra->state) {
     case 2:
         if (extra->timer >= g_timedEventLogSet.vec.z) {

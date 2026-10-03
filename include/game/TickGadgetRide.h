@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/GadgetStateExtraData.h"
 
-s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra);
+s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra);
 
 #endif

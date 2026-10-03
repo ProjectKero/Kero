@@ -2,7 +2,6 @@
 #include "game/ActorCode.h"
 #include "game/SharedConstants.h"
 #include "game/Actor.h"
-#include "game/ActorTick.h"
 #include "game/GadgetStateExtraData.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
@@ -51,7 +50,7 @@
  * f30 and its absolute value in f31, this compile one float register less)
  * and its jump table still sits in sweep_data_8016B678.c.
  */
-void TickGadget(ActorTick *tick, Actor *actor) {
+void TickGadget(Scene *scene, Actor *actor) {
     GadgetStateExtraData *extra = (GadgetStateExtraData *) actor->extraData;
     Actor *carried;
     u8 *carriedExtra;
@@ -61,10 +60,10 @@ void TickGadget(ActorTick *tick, Actor *actor) {
 
     switch (extra->state) {
     case 0:
-        TickGadgetWaitForPlayer(tick, actor, extra);
+        TickGadgetWaitForPlayer(scene, actor, extra);
         break;
     case 1:
-        TickGadgetRide(tick, actor, extra);
+        TickGadgetRide(scene, actor, extra);
         break;
     case 2:
         trigger = extra->trigger;
@@ -93,7 +92,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
             SetActorStateAndForward(carried, 0, -1);
             extra->state = 6;
         } else {
-            AdvanceAnimTimerAndEvaluate(carried, tick->dt);
+            AdvanceAnimTimerAndEvaluate(carried, scene->frameDt);
             speed = *(f32 *) (carriedExtra + 0xA8);
             speedAbs = speed;
             speedAbs = fabsf(speedAbs);
@@ -135,7 +134,7 @@ void TickGadget(ActorTick *tick, Actor *actor) {
  * trigger by the animation position. Flags in `extra->flags` remember which
  * of them have run. Once the animation sets 0x80000000 the state goes to 2.
  */
-s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
+s32 TickGadgetRide(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
     u8 *anim;
     Actor *carried;
     Vec spot;
@@ -143,7 +142,7 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
     carried = extra->carried;
     anim = (u8 *) extra->trigger->extraData;
 
-    extra->unk20 += tick->dt;
+    extra->unk20 += scene->frameDt;
     *(u32 *) anim |= 0x04000000;
     if (*(u32 *) anim & 0x80000000) {
         extra->unk20 = 0.0f;
@@ -187,7 +186,7 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
                 PlaySfxAtPositionB(0x17C, &extra->trigger->pos, 60.0f);
             }
         }
-        AdvanceAnimTimerAndEvaluate(extra->trigger, tick->dt);
+        AdvanceAnimTimerAndEvaluate(extra->trigger, scene->frameDt);
         spot.x = *(f32 *) (anim + 0x94);
         spot.y = *(f32 *) (anim + 0x9C) - 0.25f;
         spot.z = *(f32 *) (anim + 0x98);
@@ -230,7 +229,7 @@ s32 TickGadgetRide(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
  *
  * NonMatching: float register numbering in the two distance tests.
  */
-s32 TickGadgetWaitForPlayer(ActorTick *tick, Actor *actor, GadgetStateExtraData *extra) {
+s32 TickGadgetWaitForPlayer(Scene *scene, Actor *actor, GadgetStateExtraData *extra) {
     Actor *player = g_levelData->player;
     s32 taken = 0;
 

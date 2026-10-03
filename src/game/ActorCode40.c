@@ -2,7 +2,6 @@
 #include "game/SharedConstants.h"
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
 #include "game/ActorTimedSequenceExtraData.h"
 #include "game/AlignedMtx44.h"
 #include "game/BuildNodeLocalToWorldMtx.h"
@@ -75,10 +74,10 @@ extern u16 kRiderAttachPoints[2];
 
 
 
-static s32 StepActorCode39Carry(ActorTick *tick, Actor *actor, ActorCode39ExtraData *state);
+static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData *state);
 
 
-static s32 StepActorCode39Throw(ActorTick *tick, Actor *actor, ActorCode39ExtraData *state);
+static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData *state);
 
 /**
  * @note Address: 0x8008C6C8
@@ -96,12 +95,12 @@ static s32 StepActorCode39Throw(ActorTick *tick, Actor *actor, ActorCode39ExtraD
  * int-to-float bias constants (retail's shared lbl_8029E7A8/lbl_8029E7B0 vs
  * this compile's own copies).
  */
-void TickTimedSequence(ActorTick *tick, Actor *actor) {
+void TickTimedSequence(Scene *scene, Actor *actor) {
     ActorTimedSequenceExtraData *extra = (ActorTimedSequenceExtraData *) actor->extraData;
     AlignedMtx44 mtx;
     s32 i;
 
-    extra->timer = extra->timer + tick->dt;
+    extra->timer = extra->timer + scene->frameDt;
     while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
         extra->index++;
         if (extra->index >= extra->count) {
@@ -254,7 +253,7 @@ Actor *InitActorCode40(Actor *node) {
  *
  * NonMatching: register numbering and the order of the paired-single loads.
  */
-void TickActorCode39(ActorTick *tick, Actor *actor) {
+void TickActorCode39(Scene *scene, Actor *actor) {
     ActorCode39ExtraData *state = actor->extraData;
     Actor *owner = state->owner;
     Actor *rider = state->rider;
@@ -337,7 +336,7 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
         Vec dir;
         Vec heading;
 
-        state->timer = state->timer + tick->dt;
+        state->timer = state->timer + scene->frameDt;
         if (state->timer >= 0.4f) {
             SwitchAnimChannel(state->owner, 3);
             state->timer = 0.0f;
@@ -345,13 +344,13 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
         } else {
             SubVecXZ(&dir, &state->rider->pos, &body->pos);
             NormalizeVec3(&dir);
-            SteerHeadingToward(&heading, body, &dir, tick->dt);
+            SteerHeadingToward(&heading, body, &dir, scene->frameDt);
             FaceBasisAlong(body->rot, &heading);
         }
         break;
     }
     case 3:
-        StepActorCode39Carry(tick, actor, state);
+        StepActorCode39Carry(scene, actor, state);
         break;
     case 4: {
         Actor *body = state->owner;
@@ -368,7 +367,7 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
             bodyExtra->pendingAnim = 4;
         }
         ComputeNormalizedDelta(&dir, &body->pos, &state->target);
-        SteerHeadingToward(&heading, body, &dir, tick->dt);
+        SteerHeadingToward(&heading, body, &dir, scene->frameDt);
         FaceBasisAlong(body->rot, &heading);
         if (bodyExtra->animIndex == 4) {
             if (state->sfxEmitter != NULL) {
@@ -384,7 +383,7 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
         break;
     }
     case 6:
-        StepActorCode39Throw(tick, actor, state);
+        StepActorCode39Throw(scene, actor, state);
         break;
     case 8:
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
@@ -428,7 +427,7 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
             }
         }
         if (rider != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
-            f32 clock = state->eventClock + tick->dt;
+            f32 clock = state->eventClock + scene->frameDt;
             f32 whole;
 
             SplitFloatToFloat(&whole, clock);
@@ -455,12 +454,12 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
                                     &kRiderAttachPoints[1], &attach, FALSE);
             attach.y += 0.1f;
             rider->pos = attach;
-            SteerHeadingToward(&heading, rider, &state->owner->rot[2], tick->dt);
+            SteerHeadingToward(&heading, rider, &state->owner->rot[2], scene->frameDt);
             FaceBasisAlong(rider->rot, &heading);
             break;
         }
     }
-    AdvanceAnimTimerAndEvaluate(owner, tick->dt);
+    AdvanceAnimTimerAndEvaluate(owner, scene->frameDt);
     ownerExtra->unkEC = owner->pos;
 }
 
@@ -480,14 +479,14 @@ void TickActorCode39(ActorTick *tick, Actor *actor) {
  * NonMatching: register numbering and the scheduling of the paired-single
  * loads.
  */
-static s32 StepActorCode39Carry(ActorTick *tick, Actor *actor, ActorCode39ExtraData *state) {
+static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData *state) {
     Actor *owner = state->owner;
     Actor *rider = state->rider;
     RenderSlotExtraData *ownerExtra = owner->extraData;
     Vec dir;
     Vec heading;
 
-    state->timer = state->timer + tick->dt;
+    state->timer = state->timer + scene->frameDt;
     state->stride = 1.0f;
     if (ownerExtra->animTime >= 0x2C0 && !(state->flags & 2)) {
         Actor *player;
@@ -516,11 +515,11 @@ static s32 StepActorCode39Carry(ActorTick *tick, Actor *actor, ActorCode39ExtraD
     if (state->flags & 2) {
         SubVecXZ(&dir, &state->target, &owner->pos);
         NormalizeVec3(&dir);
-        SteerHeadingToward(&heading, owner, &dir, tick->dt);
+        SteerHeadingToward(&heading, owner, &dir, scene->frameDt);
     } else {
         SubVecXZ(&dir, &rider->pos, &owner->pos);
         NormalizeVec3(&dir);
-        SteerHeadingToward(&heading, owner, &dir, tick->dt);
+        SteerHeadingToward(&heading, owner, &dir, scene->frameDt);
     }
     FaceBasisAlong(owner->rot, &heading);
     if (fabsf(ownerExtra->rootDelta.y) > 1e-07f) {
@@ -556,7 +555,7 @@ static s32 StepActorCode39Carry(ActorTick *tick, Actor *actor, ActorCode39ExtraD
  * NonMatching: register numbering only (the level data pointer and the two
  * level actors).
  */
-static s32 StepActorCode39Throw(ActorTick *tick, Actor *actor, ActorCode39ExtraData *state) {
+static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData *state) {
     Actor *child = state->rider;
     RenderSlotExtraData *ownerExtra = state->owner->extraData;
     Actor *owner;

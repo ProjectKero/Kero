@@ -2,7 +2,6 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ActorCode41ExtraData.h"
-#include "game/ActorTick.h"
 #include "game/PlainMtx44.h"
 #include "game/BuildNodeWorldToLocalMtx.h"
 #include "game/EvaluateEasingCurve.h"
@@ -37,7 +36,7 @@
  *
  * NonMatching: the box test is scheduled differently and retail calls HitComboTarget with the catcher, the player and its position (the body reads only the first).
  */
-void TickActorCode41(ActorTick *tick, Actor *actor) {
+void TickActorCode41(Scene *scene, Actor *actor) {
     ActorCode41ExtraData *extra = actor->extraData;
 
     switch (extra->state) {
@@ -100,7 +99,7 @@ void TickActorCode41(ActorTick *tick, Actor *actor) {
         Actor *held = extra->held;
         u8 *catcherExtra;
 
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer / 2.5f >= 1.0f) {
             HitComboTarget(extra->catcher, held, &held->pos);
             AbandonGroundMovement(held, held->extraData);

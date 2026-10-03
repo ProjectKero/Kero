@@ -3,7 +3,6 @@
 #include "game/Actor.h"
 #include "game/ActorCode3BExtraData.h"
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/BuildSideBasisFromDirection.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
@@ -83,7 +82,7 @@ static inline s32 IsInAirbornePose(Actor *actor) {
  *
  * NonMatching: first cut.
  */
-static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData *ctx) {
+static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx) {
     PlainMtx44 yaw;
     PlainMtx44 pitch;
     PlainMtx44 turn;
@@ -93,7 +92,7 @@ static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData 
     f32 scale = lbl_8029BD78;
     s32 i;
 
-    ctx->timer = ctx->timer + tick->dt;
+    ctx->timer = ctx->timer + scene->frameDt;
     if (ctx->flags & 8) {
         if (ctx->timer >= 0.3f && (actor->flags & 0x800000)) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 6);
@@ -134,7 +133,7 @@ static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData 
             return 0;
         }
     }
-    scale = scale * tick->dt;
+    scale = scale * scene->frameDt;
     ScaleAddVec(&held->pos, &ctx->aim, scale, &held->pos);
     SubVec(&step, &held->pos, &actor->pos);
     ctx->dist = ComputeDistance3D(&step.x);
@@ -162,7 +161,7 @@ static s32 CannonAimAndFire(ActorTick *tick, Actor *actor, ActorCode3BExtraData 
  *
  * NonMatching: first cut.
  */
-static s32 CannonCatchPlayer(ActorTick *tick, Actor *actor, ActorCode3BExtraData *ctx) {
+static s32 CannonCatchPlayer(Scene *scene, Actor *actor, ActorCode3BExtraData *ctx) {
     Actor *player = g_levelData->player;
 
     if (player != NULL) {
@@ -233,16 +232,16 @@ static s32 CannonCatchPlayer(ActorTick *tick, Actor *actor, ActorCode3BExtraData
  *
  * NonMatching: first cut.
  */
-void TickActorCode3B(ActorTick *tick, Actor *actor) {
+void TickActorCode3B(Scene *scene, Actor *actor) {
     ActorCode3BExtraData *ctx = actor->extraData;
 
     switch (ctx->state) {
     case 0:
-        CannonCatchPlayer(tick, actor, ctx);
+        CannonCatchPlayer(scene, actor, ctx);
         break;
     case 1:
         if (!(actor->flags & 0x800000) || (ctx->event->flags1 & 0x80)) {
-            ctx->timer = ctx->timer + tick->dt;
+            ctx->timer = ctx->timer + scene->frameDt;
             if (ctx->timer >= 0.1f * (f32) ctx->partIndex && (f32) ctx->partIndex < ctx->timer / 0.1f) {
                 if (ctx->partIndex == 0) {
                     PlaySfxAtPositionB(0x115, &ctx->parts[ctx->partIndex]->pos, 30.0f);
@@ -257,7 +256,7 @@ void TickActorCode3B(ActorTick *tick, Actor *actor) {
         }
         break;
     case 2:
-        ctx->timer = ctx->timer + tick->dt;
+        ctx->timer = ctx->timer + scene->frameDt;
         if (1.0f < ctx->timer && !(ctx->flags & 1)) {
             if (actor->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
@@ -298,10 +297,10 @@ void TickActorCode3B(ActorTick *tick, Actor *actor) {
         break;
     }
     case 4:
-        CannonAimAndFire(tick, actor, ctx);
+        CannonAimAndFire(scene, actor, ctx);
         break;
     case 5:
-        ctx->timer = ctx->timer + tick->dt;
+        ctx->timer = ctx->timer + scene->frameDt;
         if (ctx->timer >= 0.3f) {
             ctx->held = NULL;
             ctx->timer = 0.0f;

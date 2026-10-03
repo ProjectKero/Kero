@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 
-void TickActorCode37(ActorTick *tick, Actor *actor);
+void TickActorCode37(Scene *scene, Actor *actor);
 
 #endif

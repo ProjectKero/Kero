@@ -4,7 +4,6 @@
 #include "game/ActorCode29ExtraData.h"
 #include "game/ActorEventRecord.h"
 #include "game/ActorInitValueSecondHopTargets.h"
-#include "game/ActorTick.h"
 #include "game/AlignToTrackSegment.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/ComputeDistanceHelpers.h"
@@ -77,7 +76,7 @@
  * NonMatching: register numbering, and retail reads the extra data pointer
  * again in state 6 where this keeps the first read.
  */
-void TickActorCode29(ActorTick *tick, Actor *actor) {
+void TickActorCode29(Scene *scene, Actor *actor) {
     ActorCode29ExtraData *extra = actor->extraData;
     RenderSlotExtraData *ownerExtra;
     Actor *player;
@@ -85,7 +84,7 @@ void TickActorCode29(ActorTick *tick, Actor *actor) {
 
     switch (extra->state) {
     case 0:
-        UpdateProximityGadgetState(tick, actor, extra);
+        UpdateProximityGadgetState(scene, actor, extra);
         break;
     case 1:
         ownerExtra = extra->owner->extraData;
@@ -113,7 +112,7 @@ void TickActorCode29(ActorTick *tick, Actor *actor) {
             extra->state = 3;
         } else if (extra->player != NULL && g_resolvedCourseHandle.hazardSoundSlot != 0) {
             f32 whole;
-            f32 next = extra->timer + tick->dt;
+            f32 next = extra->timer + scene->frameDt;
 
             SplitFloatToFloat(&whole, next);
             if (whole > extra->timer) {
@@ -189,8 +188,8 @@ void TickActorCode29(ActorTick *tick, Actor *actor) {
             }
         }
     }
-    AdvanceAnimTimerAndEvaluate(extra->owner, tick->dt);
-    if (MoveActorCode29Owner(tick, actor, extra, tick->dt) == 0) {
+    AdvanceAnimTimerAndEvaluate(extra->owner, scene->frameDt);
+    if (MoveActorCode29Owner(scene, actor, extra, scene->frameDt) == 0) {
         if (extra->owner->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, extra->owner->eventIndex, extra->owner, 4);
         }
@@ -235,7 +234,7 @@ void TickActorCode29(ActorTick *tick, Actor *actor) {
  * with a pointer into the data itself (`p = extra + segment * 4`, offset
  * 0x1D8 in each load) where this compile adds 0x1D8 once.
  */
-s32 MoveActorCode29Owner(ActorTick *tick, Actor *actor, ActorType41ExtraData *extra, f32 dt) {
+s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra, f32 dt) {
     s32 segment;
     u8 *ownerData = (u8 *) extra->owner->extraData;
     f32 *segmentTime;
@@ -260,7 +259,7 @@ s32 MoveActorCode29Owner(ActorTick *tick, Actor *actor, ActorType41ExtraData *ex
         }
         EvaluateLoopingCatmullRomSpline(extra->countB, extra->pathB, &extra->owner->pos, segment + extra->time / extra->timesB[segment]);
         pathBDir = extra->owner->rot[2];
-        fn_8004A074((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), tick->dt);
+        fn_8004A074((DirectionBasis *) extra->owner->rot, &pathBDir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
     } else if (extra->flags & 2) {
         while (extra->timesA[segment] < extra->time) {
             extra->time -= extra->timesA[segment];
@@ -271,7 +270,7 @@ s32 MoveActorCode29Owner(ActorTick *tick, Actor *actor, ActorType41ExtraData *ex
         }
         EvaluateLoopingCatmullRomSpline(extra->countA, extra->pathA, &extra->owner->pos, segment + extra->time / extra->timesA[segment]);
         pathADir = extra->owner->rot[2];
-        fn_8004A074((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), tick->dt);
+        fn_8004A074((DirectionBasis *) extra->owner->rot, &pathADir, &extra->owner->pos, (Vec *) (ownerData + 0xEC), scene->frameDt);
     } else if (fabsf(*(f32 *) (ownerData + 0xA4)) > 1e-07f) {
         drift.x = *(f32 *) (ownerData + 0x94);
         drift.y = *(f32 *) (ownerData + 0x9C);
@@ -302,7 +301,7 @@ s32 MoveActorCode29Owner(ActorTick *tick, Actor *actor, ActorType41ExtraData *ex
  *
  * NonMatching: the float registers of the distance tests are numbered differently (retail keeps the first difference in f3 and the radius in f4).
  */
-s32 UpdateProximityGadgetState(ActorTick *tick, void *unused, ProximityGadgetContext *ctx) {
+s32 UpdateProximityGadgetState(Scene *scene, void *unused, ProximityGadgetContext *ctx) {
     Actor *player = g_levelData->player;
     Vec dir;
     f32 timer;
@@ -356,7 +355,7 @@ s32 UpdateProximityGadgetState(ActorTick *tick, void *unused, ProximityGadgetCon
             }
         }
     }
-    timer = ctx->soundTimer + tick->dt;
+    timer = ctx->soundTimer + scene->frameDt;
     ctx->soundTimer = timer;
     if (timer != 0.0f) {
         if (ctx->soundTimer >= 10.0f) {

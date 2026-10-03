@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/ActorType41ExtraData.h"
 
-s32 MoveActorCode29Owner(ActorTick *tick, Actor *actor, ActorType41ExtraData *extra, f32 dt);
+s32 MoveActorCode29Owner(Scene *scene, Actor *actor, ActorType41ExtraData *extra, f32 dt);
 
 #endif

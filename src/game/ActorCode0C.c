@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 #include "game/ActorCode38ExtraData.h"
-#include "game/ActorTick.h"
 #include "game/AlignedMtx44.h"
 #include "game/MtxRowConcat.h"
 #include "game/PoolNodeList.h"
@@ -120,7 +119,7 @@
  * rebuilt from the three turning angles and the piece's position. The burst
  * is released once its timer has run out. Returns 0.
  */
-s32 TickActorCode38(ActorTick *tick, Actor *actor) {
+s32 TickActorCode38(Scene *scene, Actor *actor) {
     ActorCode38ExtraData *extra = actor->extraData;
     AlignedMtx44 final;
     AlignedMtx44 partial;
@@ -130,7 +129,7 @@ s32 TickActorCode38(ActorTick *tick, Actor *actor) {
     Vec point;
     f32 cosine;
     f32 sine;
-    f32 dt = tick->dt;
+    f32 dt = scene->frameDt;
     f32 bend = -5.0f * dt;
     f32 bendSteep = -1.5f * dt;
     f32 slow = 0.7f * dt;
@@ -255,7 +254,7 @@ s32 TickActorCode38(ActorTick *tick, Actor *actor) {
         point.z = -point.z;
         TransformPoint(&piece->points[4], &point, final.m);
     }
-    extra->timer = extra->timer - tick->dt;
+    extra->timer = extra->timer - scene->frameDt;
     if (extra->timer < 0.0f) {
         ReleasePoolNode(g_scene->actorPool, actor);
     }
@@ -332,7 +331,7 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
  * convention as game/UpdateSuddenDeathThrowResult.c), not chased
  * to byte parity given this function's size.
  */
-s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
+s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
     void *sub = M2C_FIELD(arg1, void **, 0x74);
     void *st = (u8 *) sub + 0x1C; /* == &sub[0x1C], real name unconfirmed */
 
@@ -838,7 +837,7 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
  * NonMatching: register numbering, and retail reads the state's target again
  * where this keeps the first read.
  */
-void TickPieceBurstWait(ActorTick *tick, Actor *actor, ActorCode0CState *state) {
+void TickPieceBurstWait(Scene *scene, Actor *actor, ActorCode0CState *state) {
     Actor *target = state->target;
     RenderSlotExtraData *targetExtra = target->extraData;
     f32 lenSq;
@@ -851,15 +850,15 @@ void TickPieceBurstWait(ActorTick *tick, Actor *actor, ActorCode0CState *state) 
         state->state = 0;
         return;
     }
-    state->timer = state->timer - tick->dt;
+    state->timer = state->timer - scene->frameDt;
     if (state->timer > 0.0f) {
         return;
     }
     if (MTRandomFloat() < 0.7f) {
         state->state = 13;
         FindNearestNodeAndStoreResult(g_scene->field0x1C, &target->pos, &target->pos.y);
-        dx = -tick->camera->forward.x;
-        dz = -tick->camera->forward.z;
+        dx = -scene->activeView->camera.forward.x;
+        dz = -scene->activeView->camera.forward.z;
         lenSq = dz * dz + dx * dx;
         if (!(lenSq < 0.0001f)) {
             f32 inv = FastInvSqrt(lenSq);
@@ -925,7 +924,7 @@ void TickPieceBurstWait(ActorTick *tick, Actor *actor, ActorCode0CState *state) 
  * second timer. Then the target is moved two units to the player's side of
  * it, turned to face the player (flat), and the pad's event is started.
  */
-void SpawnPieceBurst(ActorTick *tick, Actor *actor, ActorCode0CState *state) {
+void SpawnPieceBurst(Scene *scene, Actor *actor, ActorCode0CState *state) {
     Actor *target = state->target;
     Actor *player = g_levelData->player;
     RenderSlotExtraData *targetExtra = target->extraData;

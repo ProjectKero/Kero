@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/PathExtraData.h"
 
-void StepRailRide(Actor *player, PathExtraData *path, ActorTick *tick);
+void StepRailRide(Actor *player, PathExtraData *path, Scene *scene);
 
 #endif

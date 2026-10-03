@@ -12,7 +12,6 @@
 #include "game/ActorCode08ExtraData.h"
 #include "game/ActorStateContext.h"
 #include "game/FastSqrt.h"
-#include "game/ActorTick.h"
 #include "game/AppendMotionFrame.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/GameState.h"
@@ -42,7 +41,7 @@
 
 
 
-static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08State *sub);
+static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *sub);
 
 
 
@@ -197,7 +196,7 @@ s32 fn_80041C88(void *arg0) {
  *
  * NonMatching: register numbering only, plus the retail jump table (jumptable_801684D8).
  */
-s32 TickActorCode08(ActorTick *tick, Actor *actor) {
+s32 TickActorCode08(Scene *scene, Actor *actor) {
     ActorCode08ExtraData *extra = actor->extraData;
     ActorCode08State *sub = &extra->state;
 
@@ -239,33 +238,33 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
             break;
         }
         case 2:
-            sub->timer = sub->timer - tick->dt;
+            sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 2.0f)) {
                 sub->phase = 3;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 3);
             }
             break;
         case 3:
-            sub->timer = sub->timer - tick->dt;
+            sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 1.0f)) {
                 sub->phase = 4;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 4);
             }
             break;
         case 4:
-            sub->timer = sub->timer - tick->dt;
+            sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 0.0f)) {
                 sub->phase = 5;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 5);
             }
             break;
         case 5:
-            ThrowPlayerFromGadget(tick, actor, sub);
+            ThrowPlayerFromGadget(scene, actor, sub);
             break;
         case 6: {
             Actor *log = sub->log;
 
-            sub->timer = sub->timer - tick->dt;
+            sub->timer = sub->timer - scene->frameDt;
             if (!(sub->timer > 0.0f)) {
                 fn_8002F588(log);
                 AppendMotionFrame(log, sub->ids[0], 0.5f, 0);
@@ -320,7 +319,7 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
  *
  * NonMatching: float register numbering (retail keeps three values in f29 to f31) and the shared-pool conversion constant.
  */
-static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08State *sub) {
+static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *sub) {
     Actor *log = sub->log;
     Actor *player = g_levelData->player;
     CarriedPart *part;

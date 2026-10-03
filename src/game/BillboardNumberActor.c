@@ -44,7 +44,6 @@
 #include "game/SinCosPoly.h"
 #include "game/UpdateRotatingTexMatrix.h"
 #include "game/ActorCode1FExtraData.h"
-#include "game/ActorTick.h"
 #include "game/MTRandomFloat.h"
 #include "game/FloatSplitUtil.h"
 #include "perlin/noise.h"
@@ -798,7 +797,7 @@ void UpdateRotatingTexMatrix(void) {
  *
  * NonMatching: float register numbering in the radius test.
  */
-void TickActorCode1F(ActorTick *tick, Actor *actor) {
+void TickActorCode1F(Scene *scene, Actor *actor) {
     Actor *player;
     ActorCode1FExtraData *extra = (ActorCode1FExtraData *) actor->extraData;
 
@@ -806,17 +805,17 @@ void TickActorCode1F(ActorTick *tick, Actor *actor) {
     switch (extra->state) {
     case 0:
         if (!(extra->mode & 8)) {
-            actor->pos.x = 0.1f * noise2(extra->base.x, tick->time) + extra->base.x;
-            actor->pos.y = 0.1f * noise2(extra->base.y, tick->time) + extra->base.y;
-            actor->pos.z = 0.1f * noise2(extra->base.z, tick->time) + extra->base.z;
+            actor->pos.x = 0.1f * noise2(extra->base.x, scene->elapsedTime) + extra->base.x;
+            actor->pos.y = 0.1f * noise2(extra->base.y, scene->elapsedTime) + extra->base.y;
+            actor->pos.z = 0.1f * noise2(extra->base.z, scene->elapsedTime) + extra->base.z;
         }
-        actor->scale.x = 0.1f * noise2(extra->base.x, 2.0f * tick->time) + extra->scaleBase.x;
-        actor->scale.y = 0.1f * noise2(extra->base.y, 2.0f * tick->time) + extra->scaleBase.y;
-        actor->scale.z = 0.1f * noise2(extra->base.z, 2.0f * tick->time) + extra->scaleBase.z;
+        actor->scale.x = 0.1f * noise2(extra->base.x, 2.0f * scene->elapsedTime) + extra->scaleBase.x;
+        actor->scale.y = 0.1f * noise2(extra->base.y, 2.0f * scene->elapsedTime) + extra->scaleBase.y;
+        actor->scale.z = 0.1f * noise2(extra->base.z, 2.0f * scene->elapsedTime) + extra->scaleBase.z;
         if (actor->flags & 0x80000) {
             s32 half;
 
-            extra->flickerTime += tick->dt;
+            extra->flickerTime += scene->frameDt;
             SplitFloatToInt(&half, 2.5f * extra->flickerTime);
             if (!(half & 1)) {
                 if (!(extra->bits & 1)) {
@@ -856,7 +855,7 @@ void TickActorCode1F(ActorTick *tick, Actor *actor) {
         }
         break;
     case 1:
-        extra->timer += tick->dt;
+        extra->timer += scene->frameDt;
         if (extra->timer > 1.0f) {
             extra->state = 2;
             actor->flags |= 0x20000040;

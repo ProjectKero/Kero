@@ -116,11 +116,11 @@ extern MotionTrailBuffer g_motionTrailBuffer;
  * separate byte-stride cursors, matching each array's own real
  * (different) element stride.
  */
-void TickAimCurve(ActorTick *arg0, Actor *arg1) {
+void TickAimCurve(Scene *arg0, Actor *arg1) {
     AimCurveExtraData *mark = arg1->extraData;
     u16 phase;
 
-    mark->timer = (f32) (mark->timer + arg0->dt);
+    mark->timer = (f32) (mark->timer + arg0->frameDt);
     phase = mark->phase;
 
     switch (phase) {

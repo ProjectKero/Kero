@@ -114,7 +114,7 @@ typedef struct {
 
 
 
-static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraData *web);
+static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web);
 
 
 /* Real named pooled-constant globals (not bare literals) - see
@@ -629,7 +629,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
  * it also lets the picked actors play their first animation through, and
  * moves them onto their candidate positions when it ends.
  */
-void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor) {
+void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
     SpiderwebExtraData *web = actor->extraData;
     s32 i;
 
@@ -639,7 +639,7 @@ void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor) {
     case SPIDERWEB_PRESSING: {
         Actor *holder = web->holder;
 
-        web->timer = web->timer + tick->dt;
+        web->timer = web->timer + scene->frameDt;
         if (web->timer >= lbl_8029E5B0) {
             web->timer = lbl_8029E580;
             web->amplitude = web->depth;
@@ -655,7 +655,7 @@ void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor) {
         break;
     }
     case SPIDERWEB_REBOUND:
-        StepSpiderwebRebound(tick, actor, web);
+        StepSpiderwebRebound(scene, actor, web);
         break;
     case SPIDERWEB_DONE:
         actor->flags |= 4;
@@ -671,7 +671,7 @@ void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor) {
             Actor *picked = g_pickedActors[i];
             RenderSlotExtraData *pickedExtra = picked->extraData;
 
-            AdvanceAnimTimerAndEvaluate(picked, tick->dt);
+            AdvanceAnimTimerAndEvaluate(picked, scene->frameDt);
             if (fabsf(pickedExtra->rootDelta.y) > lbl_8029E5B4) {
                 Vec moved;
 
@@ -707,14 +707,14 @@ void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor) {
  * done and the launch counts toward the 50-launch Bottle Cap. Returns 1
  * when the web is done.
  */
-static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraData *web) {
+static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *web) {
     f32 remaining;
     f32 amplitude;
     Actor *holder;
     s32 course;
     u16 count;
 
-    web->timer = web->timer + tick->dt;
+    web->timer = web->timer + scene->frameDt;
     holder = web->holder;
     remaining = lbl_8029E5B8 - web->timer;
     if (remaining <= lbl_8029E580) {
@@ -740,7 +740,7 @@ static s32 StepSpiderwebRebound(ActorTick *tick, Actor *actor, SpiderwebExtraDat
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
     } else if (!(actor->flags & 4)) {
-        web->idleTimer = web->idleTimer + tick->dt;
+        web->idleTimer = web->idleTimer + scene->frameDt;
         if (web->idleTimer >= lbl_8029E584) {
             actor->flags |= 4;
         }

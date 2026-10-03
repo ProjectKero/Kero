@@ -1,7 +1,6 @@
 #include <dolphin/types.h>
 #include "game/Actor.h"
 #include "game/ActorCode2AExtraData.h"
-#include "game/ActorTick.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/FireActorMovementEvent.h"
@@ -26,12 +25,12 @@
  * actor's event, 3 waits for that event and for the player to be gone and 4
  * puts the carried actor back.
  */
-void TickActorCode2A(ActorTick *tick, Actor *actor) {
+void TickActorCode2A(Scene *scene, Actor *actor) {
     ActorCode2AExtraData *extra = (ActorCode2AExtraData *) actor->extraData;
 
     switch (extra->state) {
     case 0:
-        TickActorCode2AIdle(tick, actor, extra);
+        TickActorCode2AIdle(scene, actor, extra);
         break;
     case 1: {
         f32 ease;
@@ -43,7 +42,7 @@ void TickActorCode2A(ActorTick *tick, Actor *actor) {
             extra->state = 2;
             break;
         }
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 2.5f) {
             extra->timer = 0.0f;
             extra->state = 2;
@@ -111,7 +110,7 @@ void TickActorCode2A(ActorTick *tick, Actor *actor) {
  * started twice (0 and ring number + 1), the carried actor is moved to the
  * actor, the player gets movement event 8 and the actor goes to state 1.
  */
-s32 TickActorCode2AIdle(ActorTick *tick, Actor *actor, ActorCode2AExtraData *extra) {
+s32 TickActorCode2AIdle(Scene *scene, Actor *actor, ActorCode2AExtraData *extra) {
     s32 found;
     Actor *player = g_levelData->player;
 

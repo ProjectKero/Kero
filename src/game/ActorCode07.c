@@ -10,7 +10,6 @@
 #include "game/HitActorCode07.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/ActorCode7ExtraData.h"
-#include "game/ActorTick.h"
 #include "game/FastSqrt.h"
 #include "game/GameState.h"
 #include "game/InvokeMarkerCallbackA.h"
@@ -172,10 +171,10 @@ static inline s32 IsNearActorCode7(Actor *player, Actor *actor, f32 radiusSq) {
 
 /* The actor swells while the player stays near it and shrinks back once it
  * leaves. */
-static inline void SwellActorCode7(ActorTick *tick, Actor *actor, ActorCode7Body *body, s32 near) {
+static inline void SwellActorCode7(Scene *scene, Actor *actor, ActorCode7Body *body, s32 near) {
     if (near) {
         if (body->unk24 < 1.0f) {
-            body->unk24 = 2.0f * tick->dt + body->unk24;
+            body->unk24 = 2.0f * scene->frameDt + body->unk24;
             if (body->unk24 > 1.0f) {
                 body->unk24 = 1.0f;
             }
@@ -185,7 +184,7 @@ static inline void SwellActorCode7(ActorTick *tick, Actor *actor, ActorCode7Body
         if (actor->scale.y < 1.0f) {
             actor->scale.y = 1.0f;
         } else {
-            actor->scale.y = actor->scale.y - tick->dt;
+            actor->scale.y = actor->scale.y - scene->frameDt;
         }
         body->unk24 = 0.0f;
     }
@@ -203,13 +202,13 @@ static inline void SwellActorCode7(ActorTick *tick, Actor *actor, ActorCode7Body
  * actor the player is eased in until it is within a tenth of a unit and the
  * actor goes to state 2.
  */
-void TickActorCode07State1(ActorTick *tick, Actor *actor, ActorCode7Body *body) {
+void TickActorCode07State1(Scene *scene, Actor *actor, ActorCode7Body *body) {
     Actor *player = g_levelData->player;
     Actor *next = body->next;
-    f32 dt = tick->dt;
+    f32 dt = scene->frameDt;
 
     ((u8 *) player->extraData)[0x7A] = 7;
-    SwellActorCode7(tick, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
+    SwellActorCode7(scene, actor, body, IsNearActorCode7(g_levelData->player, actor, 0.09f));
     if (next != NULL) {
         ActorCode7Body *nextBody = (ActorCode7Body *) ((u8 *) next->extraData + 0x1C);
 
@@ -230,7 +229,7 @@ void TickActorCode07State1(ActorTick *tick, Actor *actor, ActorCode7Body *body) 
             player->pos.z = dt * (6.0f * (next->pos.z - player->pos.z)) + player->pos.z;
             player->pos.y = dt * (6.0f * ((0.4f * actor->scale.y + actor->pos.y) - player->pos.y)) + player->pos.y;
         }
-        AdvanceAnimTimerAndEvaluate(player, tick->dt);
+        AdvanceAnimTimerAndEvaluate(player, scene->frameDt);
     } else {
         f32 dz = actor->pos.z - player->pos.z;
         f32 dx = actor->pos.x - player->pos.x;
@@ -257,7 +256,7 @@ void TickActorCode07State1(ActorTick *tick, Actor *actor, ActorCode7Body *body) 
  * the player to leave before it can take it again. While it is the
  * current one of the list its own clock starts the next event every second.
  */
-s32 TickActorCode07(ActorTick *tick, Actor *actor) {
+s32 TickActorCode07(Scene *scene, Actor *actor) {
     f32 sinV;
     f32 cosV;
     u8 *extra = (u8 *) actor->extraData;
@@ -269,7 +268,7 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
             Actor *player = g_levelData->player;
 
             if (player != NULL && !(g_levelData->flags & 0x820)) {
-                SwellActorCode7(tick, actor, body, IsNearActorCode7(player, actor, 0.09f));
+                SwellActorCode7(scene, actor, body, IsNearActorCode7(player, actor, 0.09f));
                 if (body->armed != 0) {
                     u8 *playerExtra = (u8 *) player->extraData;
 
@@ -287,7 +286,7 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
             break;
         }
         case 1:
-            TickActorCode07State1(tick, actor, body);
+            TickActorCode07State1(scene, actor, body);
             break;
         case 2: {
             Actor *player = g_levelData->player;
@@ -298,7 +297,7 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
 
             playerExtra[0x7A] = 7;
             if (0.0f != body->unk24) {
-                body->unk24 = body->unk24 - 2.0f * tick->dt;
+                body->unk24 = body->unk24 - 2.0f * scene->frameDt;
             }
             SinCosPoly(&sinV, &cosV, (body->unk3C / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
             sweep->anchor.x = body->dirX * cosV - body->dirZ * sinV;
@@ -319,7 +318,7 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
             break;
         }
         case 3:
-            body->unk20 = body->unk20 - tick->dt;
+            body->unk20 = body->unk20 - scene->frameDt;
             if (!(body->unk20 > 0.0f)) {
                 body->state = 4;
                 BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 4);
@@ -343,7 +342,7 @@ s32 TickActorCode07(ActorTick *tick, Actor *actor) {
         }
     }
     if (body == lbl_8029C0A0) {
-        body->unk1C = body->unk1C + tick->dt;
+        body->unk1C = body->unk1C + scene->frameDt;
         if (body->unk1C >= 1.0f) {
             body->unk1C = body->unk1C - 1.0f;
             BindActorEventRecord(g_scene->eventRecords, body->event, actor, (void *) 5);

@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/ActorType4ExtraData.h"
 
-s32 TickActorType4SwingOut(ActorTick *tick, Actor *actor, ActorType4ExtraData *extra);
+s32 TickActorType4SwingOut(Scene *scene, Actor *actor, ActorType4ExtraData *extra);
 
 #endif

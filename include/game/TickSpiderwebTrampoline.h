@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 
-void TickSpiderwebTrampoline(ActorTick *tick, Actor *actor);
+void TickSpiderwebTrampoline(Scene *scene, Actor *actor);
 
 #endif

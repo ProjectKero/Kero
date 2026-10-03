@@ -33,7 +33,6 @@
 #include "game/HitLilyPad.h"
 #include "game/ActorCode.h"
 #include "game/ActorStateContext.h"
-#include "game/ActorTick.h"
 #include "game/AllocActor.h"
 #include "game/AllocParticleTask.h"
 #include "game/FastSqrt.h"
@@ -566,7 +565,7 @@ s32 HitLilyPad(Actor *target, Actor *mover, Vec *moverPos) {
  * that ends with the pad's last event. The arming flag is cleared
  * every frame, and the frog is kept held while the pad has it. Returns 0.
  */
-s32 TickLilyPad(ActorTick *tick, Actor *actor) {
+s32 TickLilyPad(Scene *scene, Actor *actor) {
     LilyPadExtraData *extra = actor->extraData;
     LilyPadState *state = &extra->state;
     Actor *player;
@@ -634,12 +633,12 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
                 player->rot[2].z = 0.0f;
                 state->mode = LILY_PAD_TILT;
             } else {
-                player->pos.y = player->pos.y - tick->dt;
+                player->pos.y = player->pos.y - scene->frameDt;
             }
             break;
         case LILY_PAD_TILT:
             player = g_levelData->player;
-            turn = 1.5f * tick->dt;
+            turn = 1.5f * scene->frameDt;
             if (player->pos.y >= actor->pos.y - 0.05f) {
                 player->pos.y = actor->pos.y;
                 state->startY = player->pos.y;
@@ -681,13 +680,13 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
             }
             break;
         case LILY_PAD_SPIRAL:
-            TickLilyPadSpiral(tick, actor, state);
+            TickLilyPadSpiral(scene, actor, state);
             break;
         case LILY_PAD_LAUNCH:
-            LaunchFromLilyPad(tick, actor, state);
+            LaunchFromLilyPad(scene, actor, state);
             break;
         case LILY_PAD_COOLDOWN:
-            state->timer = state->timer - tick->dt;
+            state->timer = state->timer - scene->frameDt;
             if (g_levelData->player == NULL || state->timer < 0.0f) {
                 state->mode = LILY_PAD_WAIT;
                 BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 3);
@@ -714,7 +713,7 @@ s32 TickLilyPad(ActorTick *tick, Actor *actor) {
  * the course group's sound, starts a launch emitter at the pad, hands the
  * orbit emitter (if any) its clearing hooks and sets the cooldown going.
  */
-void LaunchFromLilyPad(ActorTick *tick, Actor *actor, LilyPadState *state) {
+void LaunchFromLilyPad(Scene *scene, Actor *actor, LilyPadState *state) {
     Actor *pad = state->pad;
     Actor *player = g_levelData->player;
     CarriedPart *part = ((RenderSlotExtraData *) player->extraData)->part;
@@ -790,7 +789,7 @@ void LaunchFromLilyPad(ActorTick *tick, Actor *actor, LilyPadState *state) {
  * NonMatching: register numbering only (the early loads and the eased step
  * use f2-f4 in a different order).
  */
-void TickLilyPadSpiral(ActorTick *tick, Actor *anchor, LilyPadState *state) {
+void TickLilyPadSpiral(Scene *scene, Actor *anchor, LilyPadState *state) {
     Actor *player = g_levelData->player;
     f32 cosine;
     f32 sine;
@@ -802,7 +801,7 @@ void TickLilyPadSpiral(ActorTick *tick, Actor *anchor, LilyPadState *state) {
     f32 z;
     s32 i;
 
-    step = 1.5f * (tick->dt * (0.5f * state->progress + 1.0f));
+    step = 1.5f * (scene->frameDt * (0.5f * state->progress + 1.0f));
     state->progress = state->progress + step;
     if (state->progress >= 12.56637f) {
         state->mode = 4;
@@ -818,8 +817,8 @@ void TickLilyPadSpiral(ActorTick *tick, Actor *anchor, LilyPadState *state) {
     state->dirZ = dirZ * cosine - dirX * sine;
     player->pos.x = state->dirX * remaining + anchor->pos.x;
     player->pos.z = state->dirZ * remaining + anchor->pos.z;
-    player->pos.y = player->pos.y - 0.07f * (1.5f * tick->dt);
-    state->spinAngle = 0.2f * tick->dt + state->spinAngle;
+    player->pos.y = player->pos.y - 0.07f * (1.5f * scene->frameDt);
+    state->spinAngle = 0.2f * scene->frameDt + state->spinAngle;
     SinCosPoly(&sine, &cosine, state->spinAngle);
     for (i = 0; i < 3; i++) {
         x = player->rot[i].x;

@@ -2,9 +2,9 @@
 #define GAME_UPDATEPROXIMITYGADGETSTATE_H
 
 #include <dolphin/types.h>
-#include "game/ActorTick.h"
+#include "game/Scene.h"
 #include "game/ProximityGadgetContext.h"
 
-s32 UpdateProximityGadgetState(ActorTick *tick, void *unused, ProximityGadgetContext *ctx);
+s32 UpdateProximityGadgetState(Scene *scene, void *unused, ProximityGadgetContext *ctx);
 
 #endif

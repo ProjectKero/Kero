@@ -278,7 +278,7 @@ void DrawShimmerShapePrimitive(Actor *node, void *item) {
  */
 #pragma opt_common_subs off
 
-void TickActorCode18(ActorTick *tick, Actor *actor) {
+void TickActorCode18(Scene *scene, Actor *actor) {
     ActorPairEffectExtraData *extra = (ActorPairEffectExtraData *) actor->extraData;
     Actor *player;
     Actor *second;
@@ -287,7 +287,7 @@ void TickActorCode18(ActorTick *tick, Actor *actor) {
     case 0:
         break;
     case 1:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= extra->duration) {
             extra->unk1C = 0;
             extra->first->flags |= 0x20000000 | 0x40;
@@ -299,7 +299,7 @@ void TickActorCode18(ActorTick *tick, Actor *actor) {
             extra->state = 0;
             break;
         }
-        extra->unk3C = Fmodf(tick->time, 4.0f);
+        extra->unk3C = Fmodf(scene->elapsedTime, 4.0f);
         extra->unk3C = extra->unk3C * 32.0f;
         extra->pulse = 0.1f * (0.5f * (1.0f + CosPoly(15.0f * extra->timer))) + 1.0f;
         ScaleVec(&extra->second->scale, &extra->direction, extra->pulse);

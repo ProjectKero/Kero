@@ -159,7 +159,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
  * NonMatching: in state 3 retail keeps only the fade across the SinPoly call
  * and this compile also holds the remaining time and its constant.
  */
-void TickActorType4Swing(ActorTick *tick, Actor *actor) {
+void TickActorType4Swing(Scene *scene, Actor *actor) {
     ActorType4ExtraData *extra = actor->extraData;
     Actor *rider;
     Mtx44 both;
@@ -171,14 +171,14 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
 
     switch (extra->state) {
     case 1:
-        TickActorType4SwingOut(tick, actor, extra);
+        TickActorType4SwingOut(scene, actor, extra);
         return;
     case 4:
-        TickActorType4Wobble(tick, actor, extra);
+        TickActorType4Wobble(scene, actor, extra);
         return;
     case 2:
         rider = extra->rider;
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= extra->settleDuration) {
             if (actor->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
@@ -233,7 +233,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
             extra->flags &= 0xFFFE;
             extra->rider = NULL;
         }
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         remaining = 3.0f - extra->timer;
         if (remaining <= 0.0f) {
             extra->timer = 0.0f;
@@ -248,7 +248,7 @@ void TickActorType4Swing(ActorTick *tick, Actor *actor) {
         return;
     }
     case 5:
-        extra->timer = extra->timer + tick->dt;
+        extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 1.5f) {
             actor->rot[0].x = extra->baseRot[0].x;
             actor->rot[0].y = extra->baseRot[0].y;
@@ -412,7 +412,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
  * the rider's basis and moves the rider's offset about the actor by the same
  * turn, and sets state 4. Always returns 1.
  */
-s32 TickActorType4SwingOut(ActorTick *tick, Actor *actor, ActorType4ExtraData *extra) {
+s32 TickActorType4SwingOut(Scene *scene, Actor *actor, ActorType4ExtraData *extra) {
     Actor *rider = extra->rider;
     AlignedMtx44 both;
     AlignedMtx44 turn;
@@ -423,7 +423,7 @@ s32 TickActorType4SwingOut(ActorTick *tick, Actor *actor, ActorType4ExtraData *e
     Vec delta;
     f32 t;
 
-    extra->timer = extra->timer + tick->dt;
+    extra->timer = extra->timer + scene->frameDt;
     if (extra->timer >= extra->duration) {
         extra->timer = 0.0f;
         if (actor->flags & 0x800000) {
