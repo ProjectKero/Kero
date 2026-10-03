@@ -166,7 +166,7 @@ ThrowMarkerEntry g_throwMarkerDraws[8] = {
 /**
  * @note Address: 0x80069BE0
  * @note Size: 0x1494
- * @note Match: 87.51% (fuzzy)
+ * @note Match: 90.56% (fuzzy)
  *
  * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
  * the `g_attractModePhaseHandlers` table) - by far the largest of the 10 entries. Runs while the active
@@ -486,53 +486,103 @@ s32 UpdateSuddenDeathThrowResult(LevelData *ctx, PadSlot *pad, f32 dt) {
     case 1:
         if (mask & PAD_BUTTON_B) {
             if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
-                /* Byte-identical block to case 0's own B-button
-                 * if-branch above - same constant-caching fix applies
-                 * (confirmed via ground-truth disasm, identical
-                 * instruction sequence at a different address). */
-                u8 *e = sub + 0x558;
+                /* Retail repeats case 0's whole B handler here, inner
+                 * re-test and unreachable two-row layout included. */
                 s32 i;
-                f32 kDE90 = 0.1f;
-                f32 kDEB0 = 460.0f;
-                f32 kDEB4 = 0.0f;
-                f32 kDEB8 = 9.155553e-06f;
+                u8 *e;
 
-                board->pairs[0][0].target = -250.0f;
-                board->pairs[0][1].target = 106.0f;
-                board->pairs[0][1].rate = kDE90;
-                board->pairs[0][0].rate = kDE90;
-                /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
-                 * setup section, same real gap (and same fix) as case 0's
-                 * own if-branch above. */
-                {
-                    f32 kDE94 = 650.0f;
+                if ((g_levelData->playerStates[g_levelData->activePlayer].field00 != 0) || ((u8) (g_levelTransitionParams.exitReason - 4) <= 1U) || (g_levelTransitionParams.exitReason == 2)) {
+                    /* Retail caches each 2+-use constant here into a local
+                     * (5 of them - kDE90/kDEB0/kDEB4/kDEB8, plus the
+                     * implicit MTRandom-conversion magic-double bias - stay
+                     * resident in real callee-saved FP registers across the
+                     * loop's own MTRandom() calls) instead of re-reading
+                     * every global fresh at every use, confirmed via
+                     * ground-truth disasm - same pattern already fixed on
+                     * the sibling ResetThrowResultLayoutPhase1.c. */
+                    f32 kDE90;
+                    f32 kDEB0;
+                    f32 kDEB4;
+                    f32 kDEB8;
+
+                    e = sub + 0x558;
+                    board->pairs[0][0].target = -250.0f;
+                    board->pairs[0][1].target = 106.0f;
+                    kDE90 = 0.1f;
+                    board->pairs[0][1].rate = kDE90;
+                    board->pairs[0][0].rate = kDE90;
+                    /* kDE94/kDE9C/kDEAC are only referenced in this pre-loop
+                     * setup section (never inside the loop below) - scoping
+                     * them to their own nested block that closes before the
+                     * loop begins matches retail's real register choice: they
+                     * stay in plain volatile scratch FP registers instead of
+                     * being promoted to callee-saved ones like the 4 constants
+                     * above/below that must actually survive the loop's own
+                     * MTRandom() calls. */
+                    {
+                        f32 kDE94 = 650.0f;
+                        f32 kDE9C = 0.3f;
+                        f32 kDEAC = 0.2f;
+
+                        board->pairs[1][0].target = kDE94;
+                        board->pairs[1][1].target = 126.0f;
+                        board->pairs[1][1].rate = kDE9C;
+                        board->pairs[1][0].rate = kDE9C;
+                        board->pairs[3][0].target = -400.0f;
+                        board->pairs[3][1].target = 207.0f;
+                        board->pairs[3][1].rate = kDE9C;
+                        board->pairs[3][0].rate = kDE9C;
+                        board->pairs[6][0].target = kDE94;
+                        board->pairs[6][1].target = 298.0f;
+                        board->pairs[6][1].rate = kDEAC;
+                        board->pairs[6][0].rate = kDEAC;
+                    }
+                    kDEB0 = 460.0f;
+                    kDEB4 = 0.0f;
+                    kDEB8 = 9.155553e-06f;
+                    for (i = 0; i < 5; i++) {
+                        *(f32 *) (e + 0x14) = kDEB0;
+                        *(f32 *) (e + 0x24) = kDEB4;
+                        *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                        *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
+                        *(f32 *) (e + 0x44) = kDEB4;
+                        e += 0x50;
+                    }
+                    /* Retail re-reads these 2 fresh after the loop instead
+                     * of reusing the still-live kDEB4/kDE9C values above -
+                     * matching the project's usual "don't cache across a
+                     * scope boundary" default. */
+                    board->slots[8][2].target = 0.0f;
+                    board->slots[8][2].rate = 0.3f;
+                    board->slots[8][4].target = 0.0f;
+                } else {
+                    /* Same constant-caching pattern - here retail keeps
+                     * ALL 5 reused constants (kDE9C/kDEC4/kDEC8/kDECC/
+                     * kDEB4) live in scratch FP registers straight through
+                     * to the very last store, since this whole block is a
+                     * single straight-line run with no intervening call. */
                     f32 kDE9C = 0.3f;
-                    f32 kDEAC = 0.2f;
+                    f32 kDEC4 = 244.0f;
+                    f32 kDEC8 = 500.0f;
+                    f32 kDECC = 0.5f;
+                    f32 kDEB4 = 0.0f;
 
-                    board->pairs[1][0].target = kDE94;
-                    board->pairs[1][1].target = 126.0f;
-                    board->pairs[1][1].rate = kDE9C;
-                    board->pairs[1][0].rate = kDE9C;
-                    board->pairs[3][0].target = -400.0f;
-                    board->pairs[3][1].target = 207.0f;
-                    board->pairs[3][1].rate = kDE9C;
-                    board->pairs[3][0].rate = kDE9C;
-                    board->pairs[6][0].target = kDE94;
-                    board->pairs[6][1].target = 298.0f;
-                    board->pairs[6][1].rate = kDEAC;
-                    board->pairs[6][0].rate = kDEAC;
+                    board->pairs[0][0].target = 206.0f;
+                    board->pairs[0][1].target = -150.0f;
+                    board->pairs[0][1].rate = kDE9C;
+                    board->pairs[0][0].rate = kDE9C;
+                    board->pairs[1][0].target = kDEC4;
+                    board->pairs[1][1].target = kDEC8;
+                    board->pairs[1][1].rate = kDECC;
+                    board->pairs[1][0].rate = kDECC;
+                    board->pairs[2][0].target = kDEC4;
+                    board->pairs[2][1].target = kDEC8;
+                    board->pairs[2][1].rate = kDECC;
+                    board->pairs[2][0].rate = kDECC;
+                    board->slots[8][2].target = kDEB4;
+                    board->slots[8][2].rate = kDE9C;
+                    board->slots[8][4].target = kDEB4;
                 }
-                for (i = 0; i < 5; i++) {
-                    *(f32 *) (e + 0x14) = kDEB0;
-                    *(f32 *) (e + 0x24) = kDEB4;
-                    *(f32 *) (e + 0x18) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x28) = (kDEB8 * (f32) (MTRandom() & 0x7FFF)) + kDE90;
-                    *(f32 *) (e + 0x44) = kDEB4;
-                    e += 0x50;
-                }
-                board->slots[8][2].target = 0.0f;
-                board->slots[8][2].rate = 0.3f;
-                board->slots[8][4].target = 0.0f;
                 board->phase = 3;
                 ClearPadSlotFlags(1);
                 board->started = 0;
