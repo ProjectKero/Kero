@@ -6735,7 +6735,7 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
 /**
  * @note Address: 0x8001EF20
  * @note Size: 0xB4C
- * @note Match: 92.81% (fuzzy)
+ * @note Match: 92.46% (fuzzy)
  *
  * "Hit reaction" state handler for this cluster - unlike its siblings
  * (game/UpdateGroundLedgeProbeMovementState.c/UpdateCorridorGroundNormalMovementState.c/UpdateCorridorFallbackSearchMovementState.c), this one never
@@ -6792,28 +6792,26 @@ void UpdateCorridorFallbackSearchMovementState(Actor *arg0, RenderSlotExtraData 
  * them.
  */
 void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg0) {
-    u8 *obj = (u8 *) arg1;
-    void *cachedHit = *(void **) (obj + 4);
-    u8 *self = (u8 *) arg0;
+    void *cachedHit = arg1->supportNode;
 
-    *(s32 *) (obj + 0x1C) = 0;
-    *(s32 *) (obj + 8) = 0;
+    arg1->groundNode = 0;
+    arg1->contact = 0;
     {
-        s32 flags = *(s32 *) (obj + 0);
+        s32 flags = arg1->flags;
         if (flags & 0x800) {
-            *(s32 *) (obj + 0) = flags & ~0x810;
+            arg1->flags = flags & ~0x810;
         }
     }
 
-    switch (*(s32 *) (obj + 0xBC)) {
+    switch (arg1->animIndex) {
     case 0:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        *(f32 *) (obj + 0x10) = *(f32 *) (obj + 0x10) + farg0;
-        if (*(f32 *) (obj + 0x10) >= *(f32 *) (obj + 0x14)) {
+        arg1->unk10 = arg1->unk10 + farg0;
+        if (arg1->unk10 >= arg1->unk14) {
             MotionSweep *marker;
 
             SwitchAnimChannel(arg0, 0x17);
-            *(s32 *) (obj + 0) &= ~3;
+            arg1->flags &= ~3;
 
             marker = arg1->sweep;
             {
@@ -6826,13 +6824,13 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 }
             }
             marker->pathCursor = 0;
-            *(s32 *) (obj + 0) |= 0x40000004;
+            arg1->flags |= 0x40000004;
         }
         break;
 
     case 5:
     case 23:
-        if (*(u32 *) (obj + 0xB8) >= 0xE9U) {
+        if (arg1->animTime >= 0xE9U) {
             s32 atEnd;
             Vec *node = AdvanceTrackCursor(arg0, arg1, farg0, &atEnd);
             Vec nodePos = *node;
@@ -6841,7 +6839,7 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             arg0->pos = nodePos;
 
             {
-                s32 flags2 = *(s32 *) (obj + 0);
+                s32 flags2 = arg1->flags;
                 EnsureProbeOffset(arg0, arg1);
             }
 
@@ -6851,13 +6849,13 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                 AddVec(&sp8Vec, &arg1->probeOffset, &arg0->pos);
                 AddVec(&sp48Vec, &arg1->unkEC, &arg1->probeOffset);
 
-                if (FindNodeHitBySweep((Actor *) arg0, (Actor **) &sp8Vec, &sp48Vec, &sp8Vec, *(f32 *) (obj + 0x80)) != 0) {
+                if (FindNodeHitBySweep(arg0, (Actor **) &sp8Vec, &sp48Vec, &sp8Vec, arg1->modelScale) != 0) {
                     void *hit = *(void **) &sp8Vec;
                     u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
                     switch (kind) {
                     case 12: {
-                        s32 r = DispatchActorHit(hit, self, &nodePos);
+                        s32 r = DispatchActorHit(hit, arg0, &nodePos);
                         u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                         if (!((sub == 2 || sub == 0x13) && r == 2)) {
                             hitNode = hit;
@@ -6865,7 +6863,7 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
                         break;
                     }
                     case 4:
-                        fn_8003E3D4(hit, self, &nodePos);
+                        fn_8003E3D4(hit, arg0, &nodePos);
                         hitNode = hit;
                         break;
                     default:
@@ -6876,18 +6874,18 @@ void UpdateHitReactionMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
             }
 
             if (hitNode != NULL) {
-                u8 state = *(u8 *) (obj + 0x7A);
+                u8 state = arg1->pose;
                 s32 skip = 0;
 
                 if (state == 8 || state == 7) {
                     skip = 1;
                 }
 
-                if (!skip && hitNode == *(void **) (obj + 4)
+                if (!skip && hitNode == arg1->supportNode
                     && *(u8 *) ((u8 *) hitNode + 0x16) == 0xC
                     && *(u8 *) ((u8 *) hitNode + 0x17) == 3) {
 finish_hit_reaction:
-                    hitNode = *(void **) (obj + 4);
+                    hitNode = arg1->supportNode;
                     PlaySfxAtPositionB(0x159, (u8 *) hitNode + 0x38, 100.0f);
                     FinishHitReaction((Actor *) hitNode);
                     {
@@ -6899,16 +6897,16 @@ finish_hit_reaction:
                             }
                         }
                     }
-                    *(void **) (obj + 4) = NULL;
-                    if (*(f32 *) (self + 0x3C) > *(f32 *) (obj + 0xF0)) {
-                        *(s32 *) (obj + 0) |= 4;
-                        *(u8 *) (obj + 0x7A) = 0xC;
+                    arg1->supportNode = NULL;
+                    if (arg0->pos.y > arg1->unkEC.y) {
+                        arg1->flags |= 4;
+                        arg1->pose = 0xC;
                     } else {
-                        *(s32 *) (obj + 0) |= 1;
-                        *(u8 *) (obj + 0x7A) = 0xD;
+                        arg1->flags |= 1;
+                        arg1->pose = 0xD;
                     }
-                    *(s32 *) (obj + 0) |= 0x10;
-                    *(s32 *) (obj + 0xBC) = 5;
+                    arg1->flags |= 0x10;
+                    arg1->animIndex = 5;
                 }
             } else {
                 MotionSweep *track2 = arg1->sweep;
@@ -6925,7 +6923,7 @@ finish_hit_reaction:
                     void *candidate = GetIndexedElement(track2->path, cursor2);
 
                     {
-                        s32 flags2 = *(s32 *) (obj + 0);
+                        s32 flags2 = arg1->flags;
                         EnsureProbeOffset(arg0, arg1);
                     }
                     {
@@ -6935,7 +6933,7 @@ finish_hit_reaction:
                             void *n = *(void **) ((u8 *) candidate + 0x90);
                             for (; n != NULL; n = *(void **) ((u8 *) n + 0x1C)) {
                                 if ((*(s32 *) ((u8 *) n + 0x10) & 4) &&
-                                    TestPointVsActor(arg0, n, &sp30Vec, *(f32 *) (obj + 0x80)) != 0) {
+                                    TestPointVsActor(arg0, n, &sp30Vec, arg1->modelScale) != 0) {
                                     matched = n;
                                     goto found_partner;
                                 }
@@ -6947,7 +6945,7 @@ finish_hit_reaction:
                 hitNode = matched;
 
                 if (hitNode != NULL) {
-                    if (hitNode != *(void **) (obj + 4) && (*(s32 *) ((u8 *) hitNode + 0x10) & 0x100)) {
+                    if (hitNode != arg1->supportNode && (*(s32 *) ((u8 *) hitNode + 0x10) & 0x100)) {
                         MotionSweep *track3 = arg1->sweep;
                         u16 cursor3 = track3->pathCursor;
                         u16 count3 = track3->pathCount;
@@ -6961,7 +6959,7 @@ finish_hit_reaction:
                         candidate2 = GetIndexedElement(track3->path, idx);
 
                         {
-                            s32 flags2 = *(s32 *) (obj + 0);
+                            s32 flags2 = arg1->flags;
                             EnsureProbeOffset(arg0, arg1);
                         }
                         {
@@ -6973,17 +6971,17 @@ finish_hit_reaction:
                         if (probeResult != 0) {
                             f32 dot = DotVec(&g_unitAxes[1], &arg0->rot[2]);
                             if (dot > lbl_8029CB1C) {
-                                *(f32 *) (self + 0x5C) = -*(f32 *) (self + 0x50);
-                                *(f32 *) (self + 0x60) = -*(f32 *) (self + 0x54);
-                                *(f32 *) (self + 0x64) = -*(f32 *) (self + 0x58);
+                                arg0->rot[2].x = -arg0->rot[1].x;
+                                arg0->rot[2].y = -arg0->rot[1].y;
+                                arg0->rot[2].z = -arg0->rot[1].z;
                             } else if (dot < lbl_8029CB20) {
                                 arg0->rot[2] = arg0->rot[1];
                             }
                             arg0->basisRow1 = g_unitAxes[1];
                             CrossVec(&arg0->rot[1], &arg0->rot[2], &arg0->rot[0]);
-                            NormalizeVec3(self + 0x44);
+                            NormalizeVec3(&arg0->rot[0]);
                             CrossVec(&arg0->rot[0], &arg0->rot[1], &arg0->rot[2]);
-                            NormalizeVec3(self + 0x5C);
+                            NormalizeVec3(&arg0->rot[2]);
                             FireActorMovementEvent(arg0, 0xE);
                         }
                     }
@@ -6992,7 +6990,7 @@ finish_hit_reaction:
                     Vec basis;
                     Vec delta;
 
-                    GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &sp190, 0);
+                    GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &sp190, 0);
                     ComputeNormalizedDelta(&basis, &sp190, &delta);
 
                     SubVec(&delta, &arg0->pos, &arg1->unkEC);
@@ -7005,11 +7003,11 @@ finish_hit_reaction:
                             f32 angle = GetReflectionAngle(dot);
                             AxisAngleToMtx44(mtx4, &sp190, angle);
                         }
-                        TransformAndNormalizeVectors(mtx4, self + 0x44, self + 0x44, 3);
+                        TransformAndNormalizeVectors(mtx4, &arg0->rot[0], &arg0->rot[0], 3);
                     }
 
-                    if (*(f32 *) (self + 0x3C) < *(f32 *) (obj + 0xF0)) {
-                        hitNode = *(void **) (obj + 4);
+                    if (arg0->pos.y < arg1->unkEC.y) {
+                        hitNode = arg1->supportNode;
                         if (hitNode != NULL) {
                             goto finish_hit_reaction;
                         }
@@ -7021,7 +7019,7 @@ finish_hit_reaction:
 
     default:
         AdvanceAnimTimerAndEvaluate(arg0, farg0);
-        if (*(u32 *) (obj + 0xB8) >= 0xD8U) {
+        if (arg1->animTime >= 0xD8U) {
             MotionSweep *track = arg1->sweep;
             IndexedElementArray *trackDesc = track->path;
             u16 cursor = track->pathCursor;
@@ -7029,7 +7027,7 @@ finish_hit_reaction:
             u8 *nodeArr = trackDesc->data;
             u8 *node;
 
-            *(s32 *) (obj + 0) |= 0x40000000;
+            arg1->flags |= 0x40000000;
 
             if ((s32) cursor >= count) {
                 node = nodeArr + (count - 1) * 0xC;
@@ -7037,9 +7035,9 @@ finish_hit_reaction:
                 track->pathCursor = (u16) (cursor + 8);
                 node = nodeArr + cursor * 0xC;
 
-                if (*(s32 *) (obj + 0) & 4) {
-                    if (*(f32 *) (node + 4) <= *(f32 *) (self + 0x3C)) {
-                        *(s32 *) (obj + 0) = (*(s32 *) (obj + 0) & ~4) | 1;
+                if (arg1->flags & 4) {
+                    if (*(f32 *) (node + 4) <= arg0->pos.y) {
+                        arg1->flags = (arg1->flags & ~4) | 1;
                     }
                 }
                 {
@@ -7059,7 +7057,7 @@ finish_hit_reaction:
                 Vec basis;
                 Vec delta;
 
-                GetAttachPointPositions((Actor *) arg0, 2, g_trackSegmentPoints, &sp190b, 0);
+                GetAttachPointPositions(arg0, 2, g_trackSegmentPoints, &sp190b, 0);
                 ComputeNormalizedDelta(&basis, &sp190b, &delta);
 
                 SubVec(&delta, &arg0->pos, &arg1->unkEC);
@@ -7072,14 +7070,14 @@ finish_hit_reaction:
                         f32 angle = GetReflectionAngle(dot);
                         AxisAngleToMtx44(mtx5, &sp190b, angle);
                     }
-                    TransformAndNormalizeVectors(mtx5, self + 0x44, self + 0x44, 3);
+                    TransformAndNormalizeVectors(mtx5, &arg0->rot[0], &arg0->rot[0], 3);
                 }
             }
         }
         break;
     }
 
-    if (*(u8 *) (obj + 0x7A) != 0x1F && !(*(s32 *) (obj + 0) & 0x10)
+    if (arg1->pose != 0x1F && !(arg1->flags & 0x10)
         && cachedHit != NULL
         && *(u8 *) ((u8 *) cachedHit + 0x16) == 0xC
         && *(u8 *) ((u8 *) cachedHit + 0x17) == 3) {
@@ -7362,7 +7360,7 @@ fallback:
 /**
  * @note Address: 0x80020874
  * @note Size: 0x704
- * @note Match: 89.81% (fuzzy)
+ * @note Match: 89.62% (fuzzy)
  *
  * Sibling of UpdateCorridorFollowMovementState (same "follow a corridor of waypoint nodes"
  * cluster filling this whole 0x800114F4-0x80021000 span) - shares its
@@ -7411,23 +7409,21 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
      * is 4-arg - this call site's own posZ/posX extras were a stale,
      * never-disasm-verified over-guess (this project's established
      * m2c live-register over-guessing bug class), dropped here. */
-    u8 *self = (u8 *) arg0;
-    u8 *obj = (u8 *) arg1;
 
     AdvanceAnimTimerAndEvaluate(arg0, farg0);
 
-    if ((u32) *(u32 *) (obj + 0xB8) >= 0x50CU) {
-        if (*(s32 *) (obj + 0) & 0x800) {
+    if (arg1->animTime >= 0x50CU) {
+        if (arg1->flags & 0x800) {
             MotionSweep *track = arg1->sweep;
             IndexedElementArray *trackDesc = track->path;
             s32 idx = track->pathCursor;
             u8 *node = trackDesc->data + idx * 0xC;
             s32 bestIdx = -1;
             f32 bestDist = lbl_8029CAE0;
-            f32 y = *(f32 *) (self + 0x3c);
+            f32 y = arg0->pos.y;
             f32 bound;
 
-            *(s32 *) (obj + 0) &= ~0x800;
+            arg1->flags &= ~0x800;
 
             while ((bound = *(f32 *) (node + 4) - y) < lbl_8029CAD4) {
                 if (bound >= bestDist) {
@@ -7455,26 +7451,26 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
             AlignActorToTrackSegment(arg0, arg1);
         }
 
-        if (*(u32 *) (obj + 0xB8) >= 0x580U) {
+        if (arg1->animTime >= 0x580U) {
             f32 hit[3];
             s32 result;
 
-            FireActorMovementEvent((Actor *) self, 0xc);
-            result = FindGroundHeightWithOctree((Actor *) self, (RenderSlotExtraData *) obj, hit, NULL);
+            FireActorMovementEvent(arg0, 0xc);
+            result = FindGroundHeightWithOctree(arg0, arg1, hit, NULL);
 
             if (result == 5) {
                 arg1->unk60 = *lbl_8029C088;
-                *(s32 *) (obj + 4) = 0;
-                FireActorMovementEvent((Actor *) self, 0x17);
+                arg1->supportNode = 0;
+                FireActorMovementEvent(arg0, 0x17);
             } else if (result >= 0) {
-                *(f32 *) (self + 0x3c) = hit[0] + *(f32 *) (obj + 0x9c);
+                arg0->pos.y = hit[0] + arg1->rootPos.z;
             }
         }
     }
-    if (*(u32 *) (obj + 0xB8) < 0x580U) {
-        ScaleAddVec(&arg0->pos, &arg0->rot[2], *(f32 *) (obj + 0xa4), &arg0->pos);
-        ScaleAddVec(&arg0->pos, &arg0->rot[1], *(f32 *) (obj + 0xa8), &arg0->pos);
-        RefineActorGroundY(arg0, arg1, &arg0->pos.x, *(f32 *) (obj + 0x9c));
+    if (arg1->animTime < 0x580U) {
+        ScaleAddVec(&arg0->pos, &arg0->rot[2], arg1->rootDelta.y, &arg0->pos);
+        ScaleAddVec(&arg0->pos, &arg0->rot[1], arg1->rootDelta.z, &arg0->pos);
+        RefineActorGroundY(arg0, arg1, &arg0->pos.x, arg1->rootPos.z);
     }
 
     /* Shared by both branches above (retail falls straight through from
@@ -7511,7 +7507,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
     EnsureProbeOffset(arg0, arg1);
 
     {
-        u8 *hitNode = NULL;
+        Actor *hitNode = NULL;
         f32 vecB[3];
         Actor *hit;
         Vec sweepEnd;
@@ -7524,38 +7520,38 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
         vecB[1] = sweepStart.y;
         vecB[2] = sweepStart.z;
 
-        if (FindNodeHitBySweep((Actor *) arg0, &hit, &sweepStart, &sweepEnd, *(f32 *) (obj + 0x80)) != 0) {
+        if (FindNodeHitBySweep(arg0, &hit, &sweepStart, &sweepEnd, arg1->modelScale) != 0) {
             u8 kind = *(u8 *) ((u8 *) hit + 0x16);
 
             switch (kind) {
             case 12: {
-                s32 r = DispatchActorHit(hit, self, self + 0x38);
+                s32 r = DispatchActorHit(hit, arg0, &arg0->pos);
                 u8 sub = *(u8 *) ((u8 *) hit + 0x17);
                 if (!((sub == 2 || sub == 0x13) && r == 2)) {
-                    hitNode = (u8 *) hit;
+                    hitNode = hit;
                 }
                 break;
             }
             case 4:
-                fn_8003E3D4(hit, self, self + 0x38);
-                hitNode = (u8 *) hit;
+                fn_8003E3D4(hit, arg0, &arg0->pos);
+                hitNode = hit;
                 break;
             default:
-                hitNode = (u8 *) hit;
+                hitNode = hit;
                 break;
             }
         }
 
         if (hitNode != NULL) {
-            u8 state = *(u8 *) (obj + 0x7a);
+            u8 state = arg1->pose;
             s32 skip = 0;
 
             if (state == 8 || state == 7) {
                 skip = 1;
             }
 
-            if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
-                *(void **) (obj + 4) = hitNode;
+            if (!skip && ((hitNode->flags & 0x200104) == 4)) {
+                arg1->supportNode = hitNode;
 
                 EnsureProbeOffset(arg0, arg1);
 
@@ -7564,7 +7560,7 @@ void UpdateCorridorFollowVariantMovementState(Actor *arg0, RenderSlotExtraData *
                     Vec vecC;
 
                     AddVec(&vecC, &arg1->unkEC, &arg1->probeOffset);
-                    if (PushSweepEndOutOfNode((Actor *) hitNode, arg0, &vecC, &pushEnd, *(f32 *) (obj + 0x80)) != 0) {
+                    if (PushSweepEndOutOfNode(hitNode, arg0, &vecC, &pushEnd, arg1->modelScale) != 0) {
                         SubVec(&arg0->pos, &pushEnd, &arg1->probeOffset);
                     }
                 }
