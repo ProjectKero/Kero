@@ -2212,131 +2212,97 @@ extern char lbl_8014CA20[];
 
 extern char lbl_8014CA30[];
 
-extern char lbl_8014CA40[];
 
 extern char lbl_8014CA4E[];
 
-extern char lbl_8014CA50[];
 
 extern char lbl_8014CA5D[];
 
-extern char lbl_8014CA60[];
 
 extern char lbl_8014CA6D[];
 
-extern char lbl_8014CA70[];
 
 extern char lbl_8014CA7E[];
 
-extern char lbl_8014CA80[];
 
 extern char lbl_8014CA8E[];
 
-extern char lbl_8014CA90[];
 
 extern char lbl_8014CA9F[];
 
-extern char lbl_8014CAA0[];
 
 extern char lbl_8014CAAF[];
 
-extern char lbl_8014CAB0[];
 
 extern char lbl_8014CABF[];
 
-extern char lbl_8014CAC0[];
 
 extern char lbl_8014CACF[];
 
-extern char lbl_8014CAD0[];
 
 extern char lbl_8014CADF[];
 
-extern char lbl_8014CAE0[];
 
 extern char lbl_8014CAEB[];
 
-extern char lbl_8014CAEC[];
 
 extern char lbl_8014CAF7[];
 
-extern char lbl_8014CAF8[];
 
 extern char lbl_8014CB03[];
 
-extern char lbl_8014CB04[];
 
 extern char lbl_8014CB0F[];
 
-extern char lbl_8014CB10[];
 
-extern char lbl_8014CB1C[];
 
-extern char lbl_8014CB28[];
 
 extern char lbl_8014CB32[];
 
-extern char lbl_8014CB34[];
 
 extern char lbl_8014CB3E[];
 
-extern char lbl_8014CB40[];
 
 extern char lbl_8014CB4B[];
 
-extern char lbl_8014CB4C[];
 
 extern char lbl_8014CB57[];
 
-extern char lbl_8014CB58[];
 
 extern char lbl_8014CB62[];
 
-extern char lbl_8014CB64[];
 
 extern char lbl_8014CB6E[];
 
-extern char lbl_8014CB70[];
 
 extern char lbl_8014CB7A[];
 
-extern char lbl_8014CB7C[];
 
 extern char lbl_8014CB86[];
 
-extern char lbl_8014CB88[];
 
 extern char lbl_8014CB92[];
 
-extern char lbl_8014CB94[];
 
 extern char lbl_8014CB9E[];
 
-extern char lbl_8014CBA0[];
 
 extern char lbl_8014CBAA[];
 
-extern char lbl_8014CBAC[];
 
 extern char lbl_8014CBB6[];
 
-extern char lbl_8014CBB8[];
 
 extern char lbl_8014CBC2[];
 
-extern char lbl_8014CBC4[];
 
 extern char lbl_8014CBCE[];
 
-extern char lbl_8014CBD0[];
 
-extern char lbl_8014CBE0[];
 
-extern char lbl_8014CBF0[];
 
 extern char lbl_8014CBFB[];
 
-extern char lbl_8014CBFC[];
 
 extern char lbl_8014CC07[];
 

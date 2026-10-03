@@ -2061,7 +2061,7 @@ game/OSInternalStateGap1a.c:
 	.sbss       start:0x8029C060 end:0x8029C1C0
 
 game/sweep_data/sweep_data_8014CA00.c:
-	.rodata     start:0x8014CA00 end:0x801638B0
+	.rodata     start:0x8014CA00 end:0x8014CA40
 
 game/StartDvdDriveStatusThread.c:
 	.text       start:0x800AE6E0 end:0x800AE754
@@ -2500,11 +2500,15 @@ game/HolePreviewStateCluster.c:
 	.text       start:0x800C5ABC end:0x800C6888
 	.data       start:0x80250DA8 end:0x80250F88
 
-game/sweep_data/sweep_data_80250F88.c:
-	.data       start:0x80250F88 end:0x802510C0
-
 game/SoundTestStateCluster.c:
 	.text       start:0x800C6888 end:0x800C6F68
+	.rodata     start:0x8014CA40 end:0x8014CC08
+	.data       start:0x80250F88 end:0x802510C0
+	.sdata      start:0x8029BDD8 end:0x8029BDE0
+	.sdata2     start:0x8029EFA0 end:0x8029F120
+
+game/sweep_data/sweep_data_8014CC08.c:
+	.rodata     start:0x8014CC08 end:0x801638B0
 
 game/SpawnMarkerDecalSlot.c:
 	.text       start:0x800C6F68 end:0x800C711C

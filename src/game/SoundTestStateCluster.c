@@ -33,26 +33,117 @@
 /* real SFX name-table entry array, 8-byte stride {u16 field0, u16 field1,
  * char *name} - real field0/field1 roles unconfirmed beyond their use here
  * as LoadAndPlayAmbientTrackFromDvd/PlaySfx arguments. */
-extern u8 lbl_8029BDD8[8];
 
 /* real VOX name table, 4-byte-stride array of string pointers,
  * runtime-indexed by soundTestState->0x1c */
-extern char *lbl_80250F88[];
 
 /* per-tick delta fed to AdvanceScreenFadeOverlay, same role as every other
  * landed *State's own copy of this constant (game/GameBoot.c etc) - real
  * value unconfirmed. */
-extern const f32 lbl_8029F10C;
 
 #include "game/InvokeMarkerCallbackE.h"
 
 #include "game/SetScreenFadeOverlayEasingType.h"
 
 
+/* The Sound Test's track names, by track. */
+char *g_soundTestTrackNames[78] = {
+    "(tranquility)",
+    "track01",
+    "track02",
+    "track03",
+    "track04",
+    "track05",
+    "track06",
+    "track07",
+    "track08",
+    "track09",
+    "track10",
+    "track11",
+    "track12",
+    "track13",
+    "track14",
+    "butin_only_1",
+    "butin_only_2",
+    "jyujyu_a_only",
+    "jyujyu_b_only",
+    "614",
+    "615",
+    "616",
+    "617",
+    "ogs-011",
+    "ogs-021",
+    "ogs-032",
+    "ogs-042",
+    "ogs-052",
+    "ogs-062",
+    "ogs-072",
+    "ogs-082",
+    "ogs-091",
+    "ogs-102",
+    "ogs-112",
+    "ogs-122",
+    "ogs-132",
+    "ogs-142",
+    "ogs-151",
+    "ogs-161",
+    "ogs-172",
+    "ogs-182",
+    "ogs-192",
+    "ogs-202",
+    "ogs-212",
+    "ptb-01",
+    "ptb-05",
+    "ptb-06",
+    "talk",
+    "tnb-01",
+    "basuket-ufo-01",
+    "basuket-ufo-02",
+    "basuket-ufo-03",
+    "basuket-ufo-04",
+    "basuket-ufo-05",
+    "nurupon-10",
+    "nurupon-11",
+    "nurupon-12",
+    "nurupon-17",
+    "nurupon-222",
+    "nurupon-242",
+    "dhb-04",
+    "gzk_01",
+    "prb-01",
+    "01pa_talk",
+    "02hi_talk",
+    "07ob1_talk",
+    "19_bo_talk",
+    "ouc_01_01",
+    "ouc_01_02",
+    "ouc_01_03",
+    "ouc_01_04",
+    "ouc_02_01",
+    "ouc_02_02",
+    "ouc_02_03",
+    "ouc_02_04",
+    "ouc_02_05",
+    "ouc_02_06",
+    NULL,
+};
+
+/* A Sound Test sound effect: the bank to load and the effect to play. */
+typedef struct SoundTestSfx {
+    u16 bank;
+    u16 sfx;
+    char *name;
+} SoundTestSfx;
+
+/* The Sound Test's effects (retail ships an empty list). */
+SoundTestSfx g_soundTestSfx[1] = {
+    { 0, 0, "" },
+};
+
 /**
  * @note Address: 0x800C6888
  * @note Size: 0x14C
- * @note Match: 77.95% (fuzzy)
+ * @note Match: 77.05% (fuzzy)
  *
  * Update handler for game state 6 (sound test debug menu). Real 1-arg
  * signature (s32 elapsedFrames) - was void(void), a stale placeholder
@@ -93,14 +184,14 @@ void UpdateSoundTestState(s32 elapsedFrames) {
             char buf[256];
 
             SetFontAtlas(0);
-            sprintf(buf, "SFX %3d:%s", index, *(char **) (lbl_8029BDD8 + index * 8 + 4));
+            sprintf(buf, "SFX %3d:%s", index, g_soundTestSfx[index].name);
             DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
         } else if (*((u8 *) soundTestState + 0x18) == 1) {
             s32 index = *(s16 *) ((u8 *) soundTestState + 0x1c);
             char buf[256];
 
             SetFontAtlas(0);
-            sprintf(buf, "VOX %3d:%s", index, lbl_80250F88[index]);
+            sprintf(buf, "VOX %3d:%s", index, g_soundTestTrackNames[index]);
             DrawMultilineText(0x1e, 0x32, 0x12, 0x14, 0, buf, 0xFFFFFFFF);
         }
     }
@@ -119,7 +210,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
 /**
  * @note Address: 0x800C69D4
  * @note Size: 0x3EC
- * @note Match: 92.35% (fuzzy)
+ * @note Match: 92.59% (fuzzy)
  *
  * The sound-test debug menu's own input/scroll handler - called once per
  * elapsed frame by UpdateSoundTestState (game/UpdateSoundTestState.c)
@@ -142,7 +233,7 @@ void UpdateSoundTestState(s32 elapsedFrames) {
  * Dispatches on the state's own tab byte (+0x18: 0=SFX, 1=VOX):
  *  - SFX tab: `PAD_BUTTON_A` previews the selected SFX (`LoadAndPlayAmbientTrackFromDvd`/
  *    `PlaySfx` using the 2 packed fields at
- *    `lbl_8029BDD8[index]`), `PAD_TRIGGER_R` switches to the VOX tab: any
+ *    `g_soundTestSfx[index]`), `PAD_TRIGGER_R` switches to the VOX tab: any
  *    of the 4 scroll-overflow bits instead just RESETS the SFX index
  *    (+0x1A) to 0 - a real asymmetry with the VOX tab below, not a bug.
  *  - VOX tab: `PAD_BUTTON_A` plays the selected VOX line (`fn_800CC4C8`) or
@@ -276,13 +367,10 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
             case 0:
                 if (flags & PAD_BUTTON_A) {
                     u16 index = state->sfxIndex;
-                    u16 field0 = *(u16 *) (lbl_8029BDD8 + index * 8 + 0);
-                    u16 field1 = *(u16 *) (lbl_8029BDD8 + index * 8 + 2);
 
-                    LoadAndPlayAmbientTrackFromDvd((s32) (field1 >> 8), (s32) field0);
+                    LoadAndPlayAmbientTrackFromDvd(g_soundTestSfx[index].sfx >> 8, g_soundTestSfx[index].bank);
                     index = state->sfxIndex;
-                    field1 = *(u16 *) (lbl_8029BDD8 + index * 8 + 2);
-                    state->sfxHandle = PlaySfx(field1);
+                    state->sfxHandle = PlaySfx(g_soundTestSfx[index].sfx);
                 } else if (flags & PAD_TRIGGER_R) {
                     state->tab = 1;
                 } else {
@@ -334,7 +422,7 @@ void UpdateSoundTestSelection(SoundTestState *state, s32 elapsedFrames) {
             }
         }
 
-        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, lbl_8029F10C);
+        AdvanceScreenFadeOverlay(&g_screenFadeOverlay, 0.033333335f);
     }
 }
 
@@ -368,7 +456,7 @@ void ExitSoundTestState(void) {
 /**
  * @note Address: 0x800C6E0C
  * @note Size: 0x15C
- * @note Match: 92.18% (fuzzy)
+ * @note Match: 97.99% (fuzzy)
  *
  * Init handler for game state 6 (sound test debug menu) - allocates and
  * zeroes this state's own 0x24-byte context (Z_Malloc, stored to
@@ -392,28 +480,29 @@ void ExitSoundTestState(void) {
  * render-setup clusters) - not chased further.
  */
 void InitSoundTestState(void) {
+    Scene *scene = g_scene;
     SoundTestState *ctx = Z_Malloc(sizeof(SoundTestState));
-    void *sub;
+    SceneView *view;
 
     memset(ctx, 0, sizeof(SoundTestState));
     g_soundTestState = ctx;
 
-    ResetScene(g_scene);
+    ResetScene(scene);
     ResetFontAtlases();
 
-    sub = g_scene->activeView;
-    *(u8 *) ((u8 *) sub + 0x2f0) = 0;
-    SetVec3((f32 *) sub, 0.0f, -1.4f, 0.5f);
+    view = scene->activeView;
+    view->status = 0;
+    SetVec3(&view->camera.eye.x, 0.0f, 0.5f, -1.4f);
 
-    *(f32 *) ((u8 *) sub + 0xc) = 1.0f;
-    *(f32 *) ((u8 *) sub + 0x10) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x14) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x18) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x1c) = 1.0f;
-    *(f32 *) ((u8 *) sub + 0x20) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x24) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x28) = 0.0f;
-    *(f32 *) ((u8 *) sub + 0x2c) = 1.0f;
+    view->camera.right.x = 1.0f;
+    view->camera.right.y = 0.0f;
+    view->camera.right.z = 0.0f;
+    view->camera.up.x = 0.0f;
+    view->camera.up.y = 1.0f;
+    view->camera.up.z = 0.0f;
+    view->camera.forward.x = 0.0f;
+    view->camera.forward.y = 0.0f;
+    view->camera.forward.z = 1.0f;
     ConfigurePadRepeatState(1, 0xf, 8, 4);
 
     {

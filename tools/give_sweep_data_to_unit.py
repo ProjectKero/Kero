@@ -2,7 +2,7 @@
 """Hands a .data range of a src/game/sweep_data/ file to the code unit that
 owns it.
 
-    python tools/give_sweep_data_to_unit.py <unit> <start> <end> [--apply]
+    python tools/give_sweep_data_to_unit.py <unit> <start> <end> [--section .rodata] [--drop] [--apply]
     e.g. python tools/give_sweep_data_to_unit.py game/TickActorCode06 0x80167DC8 0x80167E20
 
 Retail links a unit's .data in its link-order slot, so the jump tables (and
@@ -23,7 +23,16 @@ import re
 import sys
 
 APPLY = '--apply' in sys.argv
-args = [a for a in sys.argv[1:] if a != '--apply']
+SEC = '.data'
+argv = sys.argv[1:]
+if '--section' in argv:
+    i = argv.index('--section')
+    SEC = argv[i + 1]
+    del argv[i:i + 2]
+DROP = '--drop' in argv
+args = [a for a in argv if a not in ('--apply', '--drop')]
+SECRE = re.escape(SEC)
+PAD = ' ' * (12 - len(SEC))  # splits.txt aligns the start: column
 unit, start, end = args[0], int(args[1], 0), int(args[2], 0)
 SPLITS = 'config/GKREB2/splits.txt'
 
@@ -44,7 +53,7 @@ def write(p, s):
 
 addr_of = {}
 for line in open('config/GKREB2/symbols.txt', encoding='utf-8'):
-    m = re.match(r'(\S+) = \.data:0x([0-9A-Fa-f]+);', line)
+    m = re.match(r'(\S+) = %s:0x([0-9A-Fa-f]+);' % SECRE, line)
     if m:
         addr_of[m.group(1)] = int(m.group(2), 16)
 
@@ -57,17 +66,17 @@ nl = '\r\n' if '\r\n' in splits_raw else '\n'
 splits = splits_raw.replace('\r\n', '\n')
 src = None
 # any data-only file: a sweep_data catch-all or a named retail data dump
-for m in re.finditer(r'^(game/([\w/]+)\.c):\n\t\.data\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)\n(?=\n)', splits, re.M):
+for m in re.finditer(r'^(game/([\w/]+)\.c):\n\t%s\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)\n(?=\n)' % SECRE, splits, re.M):
     a, b = int(m.group(3), 16), int(m.group(4), 16)
     if a <= start < b:
         src, src_block, src_lo, src_hi = m.group(1), m.group(0), a, b
         break
 if src is None:
-    die('no sweep_data .data range holds 0x%08X' % start)
+    die('no data-only %s range holds 0x%08X' % (SEC, start))
 if end > src_hi:
     die('range ends past %s (0x%08X)' % (src, src_hi))
-if re.search(r'^%s:\n(?:\t[^\n]*\n)*?\t\.data' % re.escape(unit + '.c'), splits, re.M):
-    die('%s already owns a .data range' % unit)
+if re.search(r'^%s:\n(?:\t[^\n]*\n)*?\t%s\s' % (re.escape(unit + '.c'), SECRE), splits, re.M):
+    die('%s already owns a %s range' % (unit, SEC))
 
 # parse the catch-all into preamble + definitions
 path = 'src/' + src
@@ -122,15 +131,18 @@ while i < len(lines):
 head, mid, tail = [], [], []
 for d in defs:
     a = addr_of.get(d[2])
-    g = re.match(r'gap_\d+_([0-9A-F]{8})_data$', d[2])
+    # dtk's padding objects and string-padding labels carry their address
+    g = re.match(r'(?:gap_\d+_|lbl_)([0-9A-F]{8})(?:_data)?$', d[2])
     if a is None and g:
         a = int(g.group(1), 16)  # dtk's padding objects carry their address in the name
     if a is None:
-        die('%s has no .data address in symbols.txt' % d[2])
+        die('%s has no %s address in symbols.txt' % (d[2], SEC))
     (head if a < start else mid if a < end else tail).append((a, d))
 # jump tables and dtk's gap padding are dropped (the unit's compile emits
 # them); any other definition moves into the unit's source
 moved = [(a, d) for a, d in mid if not (d[2].startswith('jumptable_') or d[2].startswith('gap_'))]
+if DROP:  # the unit writes these itself (e.g. as string literals)
+    moved = []
 if moved:
     upath = 'src/%s.c' % unit
     uraw = read(upath)
@@ -182,15 +194,15 @@ if tail:
 # splits.txt
 new_block = ''
 if head:
-    new_block += '%s:\n\t.data       start:0x%08X end:0x%08X\n\n' % (src, src_lo, start)
+    new_block += '%s:\n\t%s%sstart:0x%08X end:0x%08X\n\n' % (src, SEC, PAD, src_lo, start)
 if tail:
-    new_block += '%s:\n\t.data       start:0x%08X end:0x%08X\n\n' % (tail_src, end, src_hi)
+    new_block += '%s:\n\t%s%sstart:0x%08X end:0x%08X\n\n' % (tail_src, SEC, PAD, end, src_hi)
 splits = splits.replace(src_block + '\n', new_block, 1)
 m = re.search(r'^%s:\n((?:\t[^\n]*\n)+)' % re.escape(unit + '.c'), splits, re.M)
 if not m:
     die('%s has no splits.txt entry' % unit)
 sections = m.group(1)
-splits = splits[:m.end()] + '\t.data       start:0x%08X end:0x%08X\n' % (start, end) + splits[m.end():]
+splits = splits[:m.end()] + '\t%s%sstart:0x%08X end:0x%08X\n' % (SEC, PAD, start, end) + splits[m.end():]
 write(SPLITS, splits.replace('\n', nl))
 
 # configure.py
