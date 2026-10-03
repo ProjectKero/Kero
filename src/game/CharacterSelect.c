@@ -1,8 +1,33 @@
 #include <dolphin/types.h>
+#include <dolphin/mtx.h>
+#include "game/ActivateSceneView.h"
+#include "game/Actor.h"
+#include "game/AlignedMtx44.h"
+#include "game/BuildRotationMatrices.h"
+#include "game/CharacterSelectState.h"
+#include "game/ClearStreamBuffer.h"
+#include "game/DrawRenderTree.h"
+#include "game/DrawCharacterSelectScene.h"
+#include "game/HermiteBasis.h"
+#include "game/MathConstants.h"
+#include "game/MtxRowConcat.h"
+#include "game/NormalizeVec3Into.h"
+#include "game/PsVec.h"
+#include "game/RenderPipelineState.h"
+#include "game/Scene.h"
+#include "game/SceneCamera.h"
+#include "game/SceneLight.h"
+#include "game/SceneViewHelpers.h"
+#include "game/SetChannelMtx.h"
+#include "game/UnitAxes.h"
+#include "game/Vec3NormalizeH.h"
+#include "game/fn_8012DD0C.h"
+
+#define CHARACTER_SELECT_PLANET_SLOT 5
+#define CHARACTER_SELECT_PLANET_COUNT 5
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"
 #include "game/MainLoop.h"
-#include "game/Scene.h"
 #include "game/DvdReadMode.h"
 #include <string.h>
 #include "game/GameState.h"
@@ -30,7 +55,6 @@
 #include "game/SetScreenFadeOverlayThresholds.h"
 #include "game/AllocWidgetRecord.h"
 #include "doom/z_zone.h"
-#include "game/RenderPipelineState.h"
 #include "game/AmbientSoundChannel.h"
 #include "game/GetLanguage.h"
 #include "game/ToggleRecordFlagAndTeardown.h"
@@ -40,22 +64,129 @@
 #include "game/LanguageStringTables.h"
 #include "game/sweep/fn_800BA768.h"
 #include "game/fn_800BAF34.h"
-#include "game/DrawCharacterSelectScene.h"
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/FadeColors.h"
 #include "game/DolphinRuntimeState.h"
-#include "game/CharacterSelectState.h"
-#include "game/MathConstants.h"
 
-extern const f32 lbl_8029E540; /* 0.5 */
-extern const f32 lbl_8029E54C; /* 1.0 */
+extern Actor *g_actorTable[];
+
+
+extern f32 g_worldHubPlanetTilts[5];
+
+
 
 typedef s32 (*CharacterSelectPhaseFn)(CharacterSelectState *state, s32 trgOr, s32 heldOr, f32 dt);
 
-extern CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2]; /* real 2-entry phase-handler table: [0]=CharacterSelectPickPhase (main selection screen, 0x80084370, size 0x620), [1]=CharacterSelectConfirmPhase (the shared ScreenFadeOverlay "confirm and transition to GAME_STATE_LOGO" completion gate, 0x80084260, size 0x110) - both landed 2026-09-05, confirmed via a direct .sdata relocation read against retail (orig/GKREB2/sys/main.dol @0x8029BD58) AND via decompiling both targets. NOTE: an earlier pass called phase 0 "the main carousel" based on the wrapping highlightPulsePhase angle below - that inference does NOT hold up (see that field's own comment); phase 0's real behavior (now confirmed by decompiling CharacterSelectPickPhase) is a flat 2D cursor that eases between up to 5 discrete selection indices, never a rotation/transform. */
-/* still-unclaimed neighbor in the same auto blob (0x80083E94) - called unconditionally every Update; real 3-arg signature confirmed via this call site */
-extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quad set for the selection screen (0x40 bytes / sizeof(TexturedRect) == 4) - a real 2D screen-space quad type, NOT evidence of a 3D rotating carousel */
-extern TexturedRect lbl_8016D920;    /* single confirm-panel quad */
+extern TexturedRect lbl_8016D8E0[4]; /* highlight-pulse quads */
+extern TexturedRect lbl_8016D920;    /* confirm-panel quad */
+
+/* Defined after its user, which loads it as retail does. */
+CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
+    CharacterSelectPickPhase,
+    CharacterSelectConfirmPhase,
+};
+
+/* Scales planet `index` up by its selection highlight. */
+static inline void GrowPlanet(CharacterSelectState *state, s32 index) {
+    Actor *planet = g_actorTable[CHARACTER_SELECT_PLANET_SLOT + index];
+    f32 scale;
+
+    planet->flags |= 0x10000000;
+    scale = 0.5f * GetHermiteWeight01(state->slots[index].highlight) + 1.0f;
+    planet->scale.z = scale;
+    planet->scale.y = scale;
+    planet->scale.x = scale;
+}
+
+/**
+ * @note Address: 0x80083E94
+ * @note Size: 0x3CC
+ *
+ * Draws this screen's 3D scene through scene view 1, DrawWorldHubScene's
+ * twin (the two screens share their planet carousel): the selected planet
+ * and the one being moved to are grown by their highlight, the background
+ * model (render slot 10) is drawn without fog and the centre model (slot 2)
+ * in fog, then each planet's spin advances and its rotation is rebuilt,
+ * tilted by g_worldHubPlanetTilts about the axis perpendicular to its
+ * position. Unlike the world hub's, the centre model does not spin here.
+ *
+ * NonMatching first cut.
+ */
+void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt) {
+    SceneView *view;
+    s32 current;
+    s32 i;
+    Actor *slot;
+    Vec axis;
+    Vec dir;
+    AlignedMtx44 rot;
+    AlignedMtx44 tilt;
+
+    view = ActivateSceneView(scene, 1);
+
+    current = state->selectedIndex;
+    GrowPlanet(state, current);
+    if (current != state->targetIndex) {
+        GrowPlanet(state, state->targetIndex);
+    }
+
+    SetChannelMtx(2, view->projMtx);
+    BuildCameraViewMtx(&view->camera, view->viewMtx);
+    SetChannelMtx(1, view->viewMtx);
+    UpdateSceneViewPlanes(view);
+    SetSceneLightEnabled(scene->lights, 0, FALSE);
+    SetSceneLightEnabled(scene->lights, 3, TRUE);
+    SubmitSceneLights(scene->lights, view);
+    scene->activeView->drawStream = scene->streamBuffer;
+    ClearStreamBuffer(scene->streamBuffer);
+    SetRenderOption(RENDER_OPTION_0x8B, 0);
+
+    if ((slot = g_actorTable[10]) != NULL) {
+        Actor *next = slot->next;
+
+        slot->next = NULL;
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
+        slot->flags &= ~0x40;
+        DrawRenderTree(scene, g_actorTable[10]);
+        slot->next = next;
+        slot->flags |= 0x40;
+    }
+
+    if ((slot = g_actorTable[2]) != NULL) {
+        slot->flags &= ~0x40;
+        SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
+        SetRenderOption(RENDER_OPTION_FOG_START_Z, 0x42200000); /* 40.0f */
+        SetRenderOption(RENDER_OPTION_FOG_END_Z, 0x428C0000);   /* 70.0f */
+        SetRenderOption(RENDER_OPTION_FOG_COLOR, 0);
+        SetRenderOption(RENDER_OPTION_FOG_TYPE, 2);
+        DrawRenderTree(scene, slot);
+        fn_8012DD0C(view, scene->streamBuffer);
+        slot->flags |= 0x40;
+    }
+
+    SetSceneLightEnabled(scene->lights, 0, TRUE);
+    SetSceneLightEnabled(scene->lights, 3, FALSE);
+
+    for (i = 0; i < CHARACTER_SELECT_PLANET_COUNT; i++) {
+        if ((slot = g_actorTable[CHARACTER_SELECT_PLANET_SLOT + i]) != NULL) {
+            state->slots[i].spinAngle = dt * state->slots[i].spinSpeed + state->slots[i].spinAngle;
+            if (state->slots[i].spinAngle > (2.0f * PI_F)) {
+                state->slots[i].spinAngle -= (2.0f * PI_F);
+            } else if (state->slots[i].spinAngle < -(2.0f * PI_F)) {
+                state->slots[i].spinAngle += (2.0f * PI_F);
+            }
+            RotYToMtx44(rot.m, state->slots[i].spinAngle);
+            NormalizeVec3Into(&dir, &slot->pos);
+            CrossVec(&g_unitAxes[1], &dir, &axis);
+            NormalizeVec3(&axis);
+            AxisAngleToMtx44(tilt.m, &axis, g_worldHubPlanetTilts[i]);
+            ConcatMtx44(rot.m, rot.m, tilt.m);
+            slot->basisRow0 = *(Vec *) rot.m[0];
+            slot->basisRow1 = *(Vec *) rot.m[1];
+            slot->basisRow2 = *(Vec *) rot.m[2];
+        }
+    }
+}
 
 /* Real per-call-site 4-arg shape of FlushTextureCacheEntry, as
  * used by InitCharacterSelectState below - differs from
@@ -106,7 +237,7 @@ s32 CharacterSelectConfirmPhase(CharacterSelectState *state, s32 trgOr, s32 held
 
         colorStart.c = lbl_8014A9C0;
         colorEnd.c = lbl_8014A9D0;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, lbl_8029E54C, 0.1f);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &colorStart.c, &colorEnd.c, 1.0f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 1);
         state->unk2 = 1;
     }
@@ -226,7 +357,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
 
         state->selectedIndex = 0;
         state->targetIndex = 0;
-        state->slots[0].highlight = lbl_8029E54C;
+        state->slots[0].highlight = 1.0f;
         state->unk2 = 1;
     }
 
@@ -240,9 +371,9 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
         if (state->transitionBlend > 0.0f) {
             state->transitionBlend += dt;
             RotateWorldCarousel(state->selectedIndex, state->targetIndex, state->transitionBlend);
-            if (state->transitionBlend >= lbl_8029E54C) {
+            if (state->transitionBlend >= 1.0f) {
                 state->slots[state->selectedIndex].highlight = 0.0f;
-                state->slots[state->targetIndex].highlight = lbl_8029E54C;
+                state->slots[state->targetIndex].highlight = 1.0f;
                 state->selectedIndex = state->targetIndex;
                 state->transitionBlend = 0.0f;
 
@@ -260,7 +391,7 @@ s32 CharacterSelectPickPhase(CharacterSelectState *state, s32 trgOr, s32 heldOr,
             RotateWorldCarousel(state->selectedIndex, state->targetIndex, state->transitionBlend);
             if (state->transitionBlend <= -1.0f) {
                 state->slots[state->selectedIndex].highlight = 0.0f;
-                state->slots[state->targetIndex].highlight = lbl_8029E54C;
+                state->slots[state->targetIndex].highlight = 1.0f;
                 state->selectedIndex = state->targetIndex;
                 state->transitionBlend = 0.0f;
 
@@ -426,7 +557,7 @@ void InitCharacterSelectState(void) {
         slot2->rot[0].y = 0.0f;
         slot2->rot[0].z = 0.0f;
         slot2->rot[1].x = 0.0f;
-        slot2->rot[1].y = lbl_8029E54C;
+        slot2->rot[1].y = 1.0f;
         slot2->rot[1].z = 0.0f;
         slot2->rot[2].x = 0.0f;
         slot2->rot[2].y = 0.0f;
@@ -444,7 +575,7 @@ void InitCharacterSelectState(void) {
         AlignedColor4f groupA; /* real source: lbl_8014A9B0 */
         groupB.c = lbl_8014A9A0;
         groupA.c = lbl_8014A9B0;
-        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, lbl_8029E54C, lbl_8029E540);
+        SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 1, &groupB.c, &groupA.c, 1.0f, 0.5f);
     }
 
     g_frameTimeNeedsReset = 1;
@@ -455,7 +586,7 @@ void InitCharacterSelectState(void) {
 /**
  * @note Address: 0x80084990
  * @note Size: 0x424
- * @note Match: 66.57% (fuzzy)
+ * @note Match: 61.78% (fuzzy)
  *
  * See game/CharacterSelectState.h for the full writeup.
  */
@@ -544,7 +675,7 @@ void UpdateCharacterSelectState(s32 elapsedFrames) {
     SetTextRenderState();
 
     {
-        f32 blend = (lbl_8029E540 * SinPoly(8.0f * state->highlightPulsePhase)) + lbl_8029E540;
+        f32 blend = (0.5f * SinPoly(8.0f * state->highlightPulsePhase)) + 0.5f;
         u32 tint = ((u32) (s32) (255.0f * blend) & 0xFF) | 0xFFFF0000;
 
         BindTextTexture((s32) state->texCacheEntry16C.boundIndex);
@@ -623,9 +754,3 @@ void ExitCharacterSelectState(void) {
     Z_Free(g_selectScreenState.characterSelect);
     g_selectScreenState.characterSelect = NULL;
 }
-
-/* Defined after its user, which loads it as retail does. */
-CharacterSelectPhaseFn g_characterSelectPhaseHandlers[2] = {
-    CharacterSelectPickPhase,
-    CharacterSelectConfirmPhase,
-};

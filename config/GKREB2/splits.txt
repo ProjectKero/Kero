@@ -1562,12 +1562,10 @@ game/SceneViewModes.c:
 	.text       start:0x800831D0 end:0x80083E94
 	.sdata2     start:0x8029E508 end:0x8029E540
 
-game/DrawCharacterSelectScene.c:
-	.text       start:0x80083E94 end:0x80084260
-
-game/CharacterSelectState.c:
-	.text       start:0x80084260 end:0x80085054
+game/CharacterSelect.c:
+	.text       start:0x80083E94 end:0x80085054
 	.sdata      start:0x8029BD58 end:0x8029BD60
+	.sdata2     start:0x8029E540 end:0x8029E578
 
 game/SortLevelTransitionPlayers.c:
 	.text       start:0x80085054 end:0x800850D0
