@@ -881,15 +881,12 @@ game/StrokePlay.c:
 	.data       start:0x8016E4A8 end:0x8016E728
 	.sdata2     start:0x8029E898 end:0x8029E9D8
 
-game/sweep_data/sweep_data_8016E728.c:
-	.data       start:0x8016E728 end:0x8016E7D0
-
 game/AttractMode.c:
 	.text       start:0x80094BFC end:0x8009888C
-	.data       start:0x8016E7D0 end:0x8016E850
+	.data       start:0x8016E728 end:0x8016E850
 	.sdata2     start:0x8029E9D8 end:0x8029EA90
 
-game/sweep_data/sweep_data_8016E850.c:
+game/AttractCourseTable.c:
 	.data       start:0x8016E850 end:0x8016EF30
 
 game/ReadSearchTableWord.c:

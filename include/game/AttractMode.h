@@ -13,7 +13,28 @@ s32 UpdateAttractModeDialogPhase(LevelData *level, PadSlot *pad, f32 dt);
 s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt);
 s32 UpdateAttractModeRetryPhase(LevelData *level, PadSlot *pad, f32 dt);
 
-/* Attract mode's phase table (sweep_data_8016E728.c). */
+/* A course attract mode can demonstrate, with the scripted shot it plays. */
+typedef struct AttractCourse {
+    u8 courseIndex; /* 0x00: g_levelTransitionParams.courseIndex */
+    u8 mode1;       /* 0x01: g_levelTransitionParams.mode1 */
+    u8 mode0;       /* 0x02: g_levelTransitionParams.mode0 */
+    u8 field03;     /* 0x03 */
+    f32 teeX;       /* 0x04: the frog's starting x */
+    f32 teeZ;       /* 0x08: and z */
+    f32 aimDirX;    /* 0x0C: the flat unit aim direction */
+    f32 aimDirZ;    /* 0x10 */
+    f32 landingX;   /* 0x14: the shot's landing point */
+    f32 landingZ;   /* 0x18 */
+    f32 speed;      /* 0x1C: sweep.speed */
+    f32 angle;      /* 0x20: sweep.angle */
+    f32 sideAccel;  /* 0x24: sweep.sideAccel */
+    f32 power;      /* 0x28: where the power meter stops */
+} AttractCourse; /* 0x2C */
+
+/* AttractCourseTable.c */
+extern AttractCourse g_levelTable[40];
+
+/* Attract mode's phases, indexed by LevelData.subState. */
 extern LevelPhaseHandler g_attractModePhaseHandlers[10];
 
 #endif

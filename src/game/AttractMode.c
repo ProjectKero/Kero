@@ -174,8 +174,56 @@
 #include "game/ExitLevelStateAttractMode.h"
 #include "game/InitLevelStateAttractMode.h"
 #include "game/TryClaimFlaggedSlot2.h"
+#include "game/UpdateSuddenDeathThrowResult.h"
+#include "game/UpdateAttractModeTransitionPhase.h"
 
-extern u8 g_attractZoneEntries[][3];
+u8 g_attractCharacterPicks[20] = {
+    0x08, 0x09, 0x13, 0x0A, 0x0A, 0x0B, 0x0B, 0x0E, 0x0E, 0x0C,
+    0x0D, 0x10, 0x10, 0x11, 0x11, 0x0F, 0x0F, 0x12, 0x16, 0x17,
+};
+
+/* The first course of a demo: index MTRandomSmall() % 27, so course 0
+ * comes up 11 times in 27. */
+u8 g_attractStartHoles[28] = {
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x03,
+    0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x00,
+};
+
+/* The demo's rival (players[0].field2) for each start hole. */
+u8 g_attractRivalByHole[20] = {
+    0x00, 0x01, 0x02, 0x03, 0x03, 0x04, 0x04, 0x05, 0x05, 0x06,
+    0x06, 0x07, 0x07, 0x08, 0x08, 0x09, 0x09, 0x0A, 0x00, 0x00,
+};
+
+TexturedRect g_attractShakeRect = { 0, 0, 128, 64, 0, 0, 16384, 16384 };
+
+LevelPhaseHandler g_attractModePhaseHandlers[10] = {
+    SetupBallisticPowerTurnState,
+    SetupAimTurnState,
+    UpdateAttractModePowerPhase,
+    DispatchAttractModeAimReaction,
+    UpdateAttractModeRetryPhase,
+    UpdateAttractModeDialogPhase,
+    UpdateAttractModeCameraPhase,
+    UpdateSuddenDeathThrowResult,
+    TryClaimFlaggedSlot2,
+    UpdateAttractModeTransitionPhase,
+};
+
+/* 12 bytes, but retail keeps it in .data despite this unit's -sdata 12. */
+__declspec(section ".data") u8 g_attractZoneEntries[4][3] = {
+    { 0x00, 0x00, 0x01 },
+    { 0x02, 0x00, 0x03 },
+    { 0x04, 0x05, 0x00 },
+    { 0x00, 0x00, 0x00 },
+};
+
+/* Each player's ring colour, RGBA. */
+u8 g_attractSlotColors[32] = {
+    0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF,
+    0xFA, 0x66, 0x40, 0xFF, 0x80, 0xE6, 0xF5, 0xFF, 0xF0, 0xF0, 0x80, 0xFF, 0xE8, 0x80, 0xF0, 0xFF,
+};
+
 /* This unit's shared float constants, defined at the end of the file:
  * each function compiles against these declarations, loading the constant
  * from .sdata2 as retail does instead of folding the value in. */
@@ -1147,18 +1195,16 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
  * (-1 before the first) and the g_levelTable indices it plays. */
 extern s8 g_attractCourseStep;
 extern u16 g_attractCourseOrder[6];
-/* The 40-entry course table, 0x2C bytes per course. */
-extern u8 g_levelTable[40 * 0x2C];
 
 /* The course for attract-mode step `step`, or NULL outside steps 0-3. */
-static inline u8 *GetAttractCourseEntry(s8 step) {
+static inline AttractCourse *GetAttractCourseEntry(s8 step) {
     if (step < 0) {
         return NULL;
     }
     if (step >= 4) {
         return NULL;
     }
-    return &g_levelTable[g_attractCourseOrder[step] * 0x2C];
+    return &g_levelTable[g_attractCourseOrder[step]];
 }
 
 
@@ -1170,7 +1216,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
  * first call arms the oscillating power meter (LevelData.shot). With no pad
  * the meter stops by itself once it passes the selected course's target
- * (`g_levelTable[g_attractCourseOrder[g_attractCourseStep]]+0x28`, read through a NULL
+ * (`g_levelTable[g_attractCourseOrder[g_attractCourseStep]].power`, read through a NULL
  * record when the new-game step is outside 0 to 3, as retail does) minus
  * 0.02, and the phase ends with 3. With a pad it ends with 1 on the cancel
  * bit and with 3 on the confirm bit, snapping the meter to 1.0 first when
@@ -1197,16 +1243,16 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (pad == NULL) {
-        u8 *entry;
+        AttractCourse *entry;
         f32 target;
 
         if ((s8) g_attractCourseStep < 0 || (s8) g_attractCourseStep >= 4) {
             entry = NULL;
         } else {
-            entry = g_levelTable + g_attractCourseOrder[(s8) g_attractCourseStep] * 0x2C;
+            entry = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
         }
 
-        target = *(f32 *) (entry + 0x28);
+        target = entry->power;
         if (level->shot.power > (target - 0.02f)) {
             level->shot.power = target;
             LockShotMeterPower(&level->shot);
@@ -1387,7 +1433,6 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 }
 
 
-extern u8 g_attractSlotColors[]; /* real array shape unconfirmed */
 
 /**
  * @note Address: 0x80096EE4
@@ -1410,7 +1455,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     Scene *scene = g_scene;
     u8 *ctx = (u8 *) level;
     LevelData *lv = (LevelData *) level;
-    u8 *cfg;
+    AttractCourse *cfg;
 
     if (lv->phaseFrames == 0) {
         if ((s8) g_attractCourseStep < 0) {
@@ -1418,7 +1463,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         } else if ((s8) g_attractCourseStep >= 4) {
             cfg = NULL;
         } else {
-            cfg = g_levelTable + (g_attractCourseOrder[(s8) g_attractCourseStep] * 0x2C);
+            cfg = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
         }
 
         if (level->snapshots != NULL) {
@@ -1544,19 +1589,19 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             if (cfg != NULL) {
                 f32 height;
 
-                level->sweep.landing.x = *(f32 *) (cfg + 0x14);
-                level->sweep.landing.z = *(f32 *) (cfg + 0x18);
+                level->sweep.landing.x = cfg->landingX;
+                level->sweep.landing.z = cfg->landingZ;
                 level->sweep.landing.y = 0.0f;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, &level->sweep.landing, &height);
                 level->sweep.landing.y = height;
-                level->sweep.angle = *(f32 *) (cfg + 0x20);
-                level->sweep.sideAccel = *(f32 *) (cfg + 0x24);
-                level->aimDir.x = *(f32 *) (cfg + 0xC);
-                level->aimDir.z = *(f32 *) (cfg + 0x10);
-                anim->rot[0].x = *(f32 *) (cfg + 0x10);
-                anim->rot[0].z = -*(f32 *) (cfg + 0xC);
-                anim->rot[2].x = *(f32 *) (cfg + 0xC);
-                anim->rot[2].z = *(f32 *) (cfg + 0x10);
+                level->sweep.angle = cfg->angle;
+                level->sweep.sideAccel = cfg->sideAccel;
+                level->aimDir.x = cfg->aimDirX;
+                level->aimDir.z = cfg->aimDirZ;
+                anim->rot[0].x = cfg->aimDirZ;
+                anim->rot[0].z = -cfg->aimDirX;
+                anim->rot[2].x = cfg->aimDirX;
+                anim->rot[2].z = cfg->aimDirZ;
                 anim->rot[1].y = 1.0f;
                 anim->rot[2].y = 0.0f;
                 anim->rot[0].y = 0.0f;
@@ -1571,7 +1616,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->sweep.speed = BaseShotSpeed(level, rec);
             level->sweep.maxSpeed = level->sweep.speed;
             if (cfg != NULL) {
-                level->sweep.speed = *(f32 *) (cfg + 0x1C);
+                level->sweep.speed = cfg->speed;
             }
             level->aimCharge = 0.0f;
             level->sweep.unk14 = rec->preset.params[3];
@@ -1646,7 +1691,6 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 extern f32 g_attractShakeY;   /* a 2nd copy of the same value stored into g_attractShakeX below - real purpose (2 mirrored globals) unconfirmed */
 extern f32 g_attractShakeX;
 
-extern TexturedRect g_attractShakeRect; /* a real TexturedRect (uv rect), matches DrawQuadAtCorners' own confirmed struct */
 
 /* Attract Mode's own 10-entry per-state substate dispatch table
  * (.data:0x8016E77C, size 0x28 = 10 * 4), keyed by g_levelData[0] exactly
@@ -2179,7 +2223,6 @@ void ExitLevelStateAttractMode(void) {
     g_textClearColor = 0;
 }
 
-extern u8 g_attractCharacterPicks[0x14]; /* character -> g_sfxBanks voice bank index */
 
 /**
  * @note Address: 0x80098018
@@ -2302,14 +2345,14 @@ void InitLevelStateAttractMode(void) {
      * own multi-tick "start a new game" sequence - only live when this
      * level was entered via that exact flow. */
     if ((s8) g_attractCourseStep >= 0 && (s8) g_attractCourseStep < 4) {
-        u8 *entry = g_levelTable + g_attractCourseOrder[(s8) g_attractCourseStep] * 0x2C;
+        AttractCourse *entry = &g_levelTable[g_attractCourseOrder[(s8) g_attractCourseStep]];
         Actor *frog = level->playerStates[0].frog;
 
         if (frog != NULL) {
             f32 adjusted;
 
-            frog->pos.x = *(f32 *) &entry[4];
-            frog->pos.z = *(f32 *) &entry[8];
+            frog->pos.x = entry->teeX;
+            frog->pos.z = entry->teeZ;
             frog->pos.y = 0.0f;
             FindNearestNodeAndStoreResult(g_scene->field0x1C, &frog->pos, &adjusted);
             frog->pos.y = adjusted;
@@ -2427,30 +2470,6 @@ void InitLevelStateAttractMode(void) {
 }
 
 
-/* Real 40-entry course/level table (0x6E0 / 0x2C == 40 exactly), stride
- * 0x2C bytes/entry. Field layout beyond offsets 0,1,2,4,8 (all confirmed
- * via disasm below) is not determined. */
-extern u8 g_levelTable[40 * 0x2C];
-/* CONFIRMED via direct DOL byte read (.data:0x8016E73C, 28 bytes): {0,0,0,
- * 0,0,0,0,0,0,0,0, 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16, 0} - i.e.
- * indices 0-10 (11 entries) are all 0, indices 11-26 (16 entries) ramp
- * linearly 1..16, and index 27 is 0 again but unreachable (the only
- * reader here does `% 0x1B` = mod 27, so only indices 0-26 are ever hit).
- * Net effect: startHole comes out 0 with 11/27 (~41%) weight and each of
- * 1..16 with 1/27 weight - a real weighted distribution, not a uniform
- * shuffle or a "day of year" table (matching this file's own note that
- * the "day" name was wrong). */
-extern u8 g_attractStartHoles[0x1C];   /* 28-entry byte lookup, indexed by MTRandomSmall() % 27 - not actually day-related, see this file's own comment on the "day"-named locals below (kept for now despite the misleading name) */
-/* CONFIRMED via direct DOL byte read (.data:0x8016E758, 20 bytes): {0,1,2,
- * 3,3,4,4,5,5,6,6,7,7,8,8,9,9,10, 0,0} - indices 0-2 map identically
- * (0->0,1->1,2->2), then indices 3-16 pair up 2-to-1 (3,3 -> 3; 5,6 -> 4;
- * ...; 15,16 -> 9), and indices 17-19 (0,0, only 18/19 ever unreachable
- * since startHole tops out at 16) are unused padding. A real monotonic
- * many-to-one mapping from startHole to a smaller 0-9 range - genuinely
- * looks like a "starting checkpoint/section index" grouping (later holes
- * pair up into shared sections) but the exact gameplay concept it
- * represents isn't independently confirmed beyond this shape. */
-extern u8 g_attractRivalByHole[0x14];   /* 20-entry byte lookup, indexed by g_attractStartHoles's result */
 
 /**
  * @note Address: 0x800985CC
@@ -2469,7 +2488,7 @@ extern u8 g_attractRivalByHole[0x14];   /* 20-entry byte lookup, indexed by g_at
  */
 s32 StartNewGameSetup(void) {
     s8 step;
-    u8 *entry;
+    AttractCourse *entry;
 
     if (g_attractCourseStep + 1 >= 4) {
         return 0;
@@ -2485,11 +2504,11 @@ s32 StartNewGameSetup(void) {
         if (entry != NULL) {
             frog = levelData->playerStates[0].frog;
             if (frog != NULL) {
-                f32 heightTarget;
+                f32 teeZ;
 
-                frog->pos.x = *(f32 *) &entry[4];
-                heightTarget = *(f32 *) &entry[8];
-                frog->pos.z = heightTarget;
+                frog->pos.x = entry->teeX;
+                teeZ = entry->teeZ;
+                frog->pos.z = teeZ;
                 frog->pos.y = 0.0f;
                 {
                     f32 adjusted;
@@ -2502,11 +2521,11 @@ s32 StartNewGameSetup(void) {
         u8 startHole;
         u32 randomValue;
 
-        entry = &g_levelTable[g_attractCourseOrder[step] * 0x2C];
+        entry = &g_levelTable[g_attractCourseOrder[step]];
 
         g_levelTransitionParams.flags = 1;
-        g_levelTransitionParams.mode1 = entry[1];
-        g_levelTransitionParams.mode0 = entry[2];
+        g_levelTransitionParams.mode1 = entry->mode1;
+        g_levelTransitionParams.mode0 = entry->mode0;
         g_levelTransitionParams.playerCount = 1;
         memset(g_levelTransitionParams.players, 0, sizeof(g_levelTransitionParams.players));
 
@@ -2524,8 +2543,8 @@ s32 StartNewGameSetup(void) {
         g_levelTransitionParams.rank[1] = -1;
         g_levelTransitionParams.rank[0] = -1;
         g_levelTransitionParams.exitReason = 6;
-        g_pendingStageIndex = entry[0];
-        g_levelTransitionParams.courseIndex = entry[0];
+        g_pendingStageIndex = entry->courseIndex;
+        g_levelTransitionParams.courseIndex = entry->courseIndex;
         g_pendingPlayMode = 1;
         g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
         g_nextGameStateIndex = GAME_STATE_LOGO;
