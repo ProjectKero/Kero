@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012C5C4
-#define _GAME_FN_8012C5C4
+#ifndef GAME_RESOLVENODEAABB_H
+#define GAME_RESOLVENODEAABB_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8000716C
-#define GAME_FN_8000716C
+#ifndef GAME_ALLOCSNAPSHOTRINGSLOT_H
+#define GAME_ALLOCSNAPSHOTRINGSLOT_H
 
 #include <dolphin/types.h>
 

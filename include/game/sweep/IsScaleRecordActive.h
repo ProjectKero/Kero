@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_FN_800A1E6C
-#define GAME_SWEEP_FN_800A1E6C
+#ifndef GAME_SWEEP_ISSCALERECORDACTIVE_H
+#define GAME_SWEEP_ISSCALERECORDACTIVE_H
 
 #include <dolphin/types.h>
 #include "game/ScaleRecord.h"

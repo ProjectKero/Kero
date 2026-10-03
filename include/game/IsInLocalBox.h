@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80099744
-#define _GAME_FN_80099744
+#ifndef GAME_ISINLOCALBOX_H
+#define GAME_ISINLOCALBOX_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

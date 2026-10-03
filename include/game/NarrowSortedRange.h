@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800401F4
-#define GAME_FN_800401F4
+#ifndef GAME_NARROWSORTEDRANGE_H
+#define GAME_NARROWSORTEDRANGE_H
 
 #include <dolphin/types.h>
 

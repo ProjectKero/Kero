@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80042794
-#define GAME_FN_80042794
+#ifndef GAME_COPYMTX34TOVECROWS_H
+#define GAME_COPYMTX34TOVECROWS_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

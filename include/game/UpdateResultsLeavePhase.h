@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_80071020
-#define GAME_SWEEP_DATA_FN_80071020
+#ifndef GAME_UPDATERESULTSLEAVEPHASE_H
+#define GAME_UPDATERESULTSLEAVEPHASE_H
 
 #include <dolphin/types.h>
 #include "game/GameSystem.h"

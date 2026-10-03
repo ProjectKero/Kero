@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8004D2A0
-#define GAME_SWEEP_DATA_FN_8004D2A0
+#ifndef GAME_SWEEP_DATA_DRAWSPRITENODE_H
+#define GAME_SWEEP_DATA_DRAWSPRITENODE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

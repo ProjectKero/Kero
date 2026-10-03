@@ -34,7 +34,7 @@
 #include "game/BuildVsPlayerOrder.h"
 #include "game/FillVsPickList.h"
 #include "game/StickToPhantomDpad.h"
-#include "game/fn_80081D48.h"
+#include "game/ResetVsWizardItemScales.h"
 #include "game/SharedConstants.h"
 
 #include "game/LevelTransitionParams.h"

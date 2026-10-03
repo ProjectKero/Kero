@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800ABE98
-#define _GAME_FN_800ABE98
+#ifndef GAME_HANDOVERSCENEVIEW_H
+#define GAME_HANDOVERSCENEVIEW_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

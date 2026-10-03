@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80053310
-#define GAME_FN_80053310
+#ifndef GAME_TICKATTACHEDPROJECTILESTATE3_H
+#define GAME_TICKATTACHEDPROJECTILESTATE3_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80078C4C_H
-#define GAME_FN_80078C4C_H
+#ifndef GAME_HITSWITCH_H
+#define GAME_HITSWITCH_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

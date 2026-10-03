@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80039CD8_H
-#define GAME_FN_80039CD8_H
+#ifndef GAME_TICKMESHPARTICLEBURST_H
+#define GAME_TICKMESHPARTICLEBURST_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

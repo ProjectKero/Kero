@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80069974
-#define _GAME_FN_80069974
+#ifndef GAME_FINDCHILDACTORBYTYPE_H
+#define GAME_FINDCHILDACTORBYTYPE_H
 
 #include <dolphin/types.h>
 

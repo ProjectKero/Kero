@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800224DC
-#define _GAME_FN_800224DC
+#ifndef GAME_FIREACTORMOVEMENTEVENT_H
+#define GAME_FIREACTORMOVEMENTEVENT_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

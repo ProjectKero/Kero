@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8004FC60
-#define GAME_FN_8004FC60
+#ifndef GAME_DRAWRINGSTRIP_H
+#define GAME_DRAWRINGSTRIP_H
 
 #include <dolphin/types.h>
 

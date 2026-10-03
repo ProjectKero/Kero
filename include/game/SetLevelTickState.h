@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006E2F4
-#define _GAME_FN_8006E2F4
+#ifndef GAME_SETLEVELTICKSTATE_H
+#define GAME_SETLEVELTICKSTATE_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008CA48
-#define _GAME_FN_8008CA48
+#ifndef GAME_APPENDACTORCODE40RECORD_H
+#define GAME_APPENDACTORCODE40RECORD_H
 
 #include <dolphin/types.h>
 

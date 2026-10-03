@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80083B50
-#define _GAME_FN_80083B50
+#ifndef GAME_STARTCAMERABLENDBETWEENEYES_H
+#define GAME_STARTCAMERABLENDBETWEENEYES_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

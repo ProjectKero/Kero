@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8005517C
-#define _GAME_FN_8005517C
+#ifndef GAME_ATTACHTYPE8CONTROLLERACTOR_H
+#define GAME_ATTACHTYPE8CONTROLLERACTOR_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

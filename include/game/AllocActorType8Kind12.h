@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8002F4D0
-#define _GAME_FN_8002F4D0
+#ifndef GAME_ALLOCACTORTYPE8KIND12_H
+#define GAME_ALLOCACTORTYPE8KIND12_H
 
 #include <dolphin/types.h>
 

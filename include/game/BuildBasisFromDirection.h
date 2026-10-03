@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8004281C
-#define GAME_FN_8004281C
+#ifndef GAME_BUILDBASISFROMDIRECTION_H
+#define GAME_BUILDBASISFROMDIRECTION_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80007C20
-#define GAME_FN_80007C20
+#ifndef GAME_TURNSLOT7TORANDOMHEADING_H
+#define GAME_TURNSLOT7TORANDOMHEADING_H
 
 #include <dolphin/types.h>
 

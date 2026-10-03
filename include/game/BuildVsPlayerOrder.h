@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800810F0
-#define GAME_FN_800810F0
+#ifndef GAME_BUILDVSPLAYERORDER_H
+#define GAME_BUILDVSPLAYERORDER_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80141044
-#define _GAME_FN_80141044
+#ifndef GAME_MTRANDOMFLOAT_H
+#define GAME_MTRANDOMFLOAT_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80022368
-#define GAME_FN_80022368
+#ifndef GAME_STARTWALKERSWEEPUNSCALED_H
+#define GAME_STARTWALKERSWEEPUNSCALED_H
 
 #include <dolphin/types.h>
 #include "game/ShotMeter.h"

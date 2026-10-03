@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80037138
-#define _GAME_FN_80037138
+#ifndef GAME_COUNTACTORCHAINLENGTH_H
+#define GAME_COUNTACTORCHAINLENGTH_H
 
 #include <dolphin/types.h>
 

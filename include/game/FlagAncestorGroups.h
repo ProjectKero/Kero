@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800B0A2C
-#define GAME_FN_800B0A2C
+#ifndef GAME_FLAGANCESTORGROUPS_H
+#define GAME_FLAGANCESTORGROUPS_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

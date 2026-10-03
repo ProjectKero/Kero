@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006D57C
-#define _GAME_FN_8006D57C
+#ifndef GAME_INITTHROWRESULTSCREEN_H
+#define GAME_INITTHROWRESULTSCREEN_H
 
 #include <dolphin/types.h>
 

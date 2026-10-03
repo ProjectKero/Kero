@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80073530_H
-#define GAME_FN_80073530_H
+#ifndef GAME_TICKACTORCODE29_H
+#define GAME_TICKACTORCODE29_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

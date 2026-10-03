@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800B0384
-#define _GAME_FN_800B0384
+#ifndef GAME_FINDSURFACESABOVEANDBELOW_H
+#define GAME_FINDSURFACESABOVEANDBELOW_H
 
 #include <dolphin/types.h>
 #include "game/GroundProbe.h"

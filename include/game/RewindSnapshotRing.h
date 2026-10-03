@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800071AC
-#define GAME_FN_800071AC
+#ifndef GAME_REWINDSNAPSHOTRING_H
+#define GAME_REWINDSNAPSHOTRING_H
 
 #include <dolphin/types.h>
 

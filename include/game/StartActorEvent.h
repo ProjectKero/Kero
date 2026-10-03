@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80134D70
-#define _GAME_FN_80134D70
+#ifndef GAME_STARTACTOREVENT_H
+#define GAME_STARTACTOREVENT_H
 
 #include <dolphin/types.h>
 #include "game/ActorEventRecord.h"

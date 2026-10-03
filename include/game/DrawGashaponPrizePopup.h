@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80072974
-#define _GAME_FN_80072974
+#ifndef GAME_DRAWGASHAPONPRIZEPOPUP_H
+#define GAME_DRAWGASHAPONPRIZEPOPUP_H
 
 #include <dolphin/types.h>
 

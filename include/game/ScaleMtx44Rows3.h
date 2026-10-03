@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80140120
-#define GAME_FN_80140120
+#ifndef GAME_SCALEMTX44ROWS3_H
+#define GAME_SCALEMTX44ROWS3_H
 
 #include <dolphin/types.h>
 

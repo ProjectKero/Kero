@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80140244
-#define _GAME_FN_80140244
+#ifndef GAME_TRANSPOSEMTX44INPLACE_H
+#define GAME_TRANSPOSEMTX44INPLACE_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

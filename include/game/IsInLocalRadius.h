@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8009987C
-#define _GAME_FN_8009987C
+#ifndef GAME_ISINLOCALRADIUS_H
+#define GAME_ISINLOCALRADIUS_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

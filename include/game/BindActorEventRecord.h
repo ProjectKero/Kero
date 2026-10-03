@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80134C74
-#define _GAME_FN_80134C74
+#ifndef GAME_BINDACTOREVENTRECORD_H
+#define GAME_BINDACTOREVENTRECORD_H
 
 #include <dolphin/types.h>
 

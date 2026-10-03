@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8002E708
-#define _GAME_FN_8002E708
+#ifndef GAME_INITTASKFROMSPAWNTEMPLATE_H
+#define GAME_INITTASKFROMSPAWNTEMPLATE_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80050788_H
-#define GAME_FN_80050788_H
+#ifndef GAME_SPAWNSPARKLENODE_H
+#define GAME_SPAWNSPARKLENODE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

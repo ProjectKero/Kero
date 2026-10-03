@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8000DB20
-#define GAME_FN_8000DB20
+#ifndef GAME_DRAWCHAMPIONTURNINTRO_H
+#define GAME_DRAWCHAMPIONTURNINTRO_H
 
 #include <dolphin/types.h>
 

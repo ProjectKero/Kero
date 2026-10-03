@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8012A53C
-#define GAME_FN_8012A53C
+#ifndef GAME_RESETSHAPETABLE_H
+#define GAME_RESETSHAPETABLE_H
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

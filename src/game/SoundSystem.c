@@ -4,7 +4,7 @@
 #include "game/SoundBankState.h"
 #include <dolphin/mtx.h>
 #include "game/AddEmitterWithParams.h"
-#include "game/fn_800CD290.h"
+#include "game/StartSfxEmitter.h"
 #include "game/InvokeMarker.h"
 #include <musyx/musyx.h>
 #include "game/LevelExitSoundCategoryThunks.h"

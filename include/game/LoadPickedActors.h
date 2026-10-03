@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008647C
-#define _GAME_FN_8008647C
+#ifndef GAME_LOADPICKEDACTORS_H
+#define GAME_LOADPICKEDACTORS_H
 
 #include <dolphin/types.h>
 

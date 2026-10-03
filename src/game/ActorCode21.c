@@ -27,7 +27,7 @@
 #include "game/AllocActor.h"
 #include "game/RenderSlotFlags.h"
 #include "game/Vec3NormalizeH.h"
-#include "game/fn_8004281C.h"
+#include "game/BuildBasisFromDirection.h"
 #include "game/InitActorCode21.h"
 
 /**

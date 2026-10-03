@@ -9,7 +9,7 @@
 #include "game/AllocActor.h"
 #include "game/MTRandom.h"
 #include "game/RenderSlotFlags.h"
-#include "game/sweep/fn_80039CD0.h"
+#include "game/SuppressShapeDraw.h"
 #include "game/Scene.h"
 
 

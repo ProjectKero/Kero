@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012C4F0
-#define _GAME_FN_8012C4F0
+#ifndef GAME_REBASESHAPETEXTUREIDS_H
+#define GAME_REBASESHAPETEXTUREIDS_H
 
 #include <dolphin/types.h>
 #include "game/ShapeRecord.h"

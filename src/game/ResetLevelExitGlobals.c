@@ -8,7 +8,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/PsVec.h"
 #include "game/UnitAxes.h"
-#include "game/fn_8004281C.h"
+#include "game/BuildBasisFromDirection.h"
 #include "game/CosPoly.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/SinPoly.h"

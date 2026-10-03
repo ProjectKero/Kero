@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8004C2B4
-#define _GAME_FN_8004C2B4
+#ifndef GAME_INITACTORCODE0C_H
+#define GAME_INITACTORCODE0C_H
 
 #include <dolphin/types.h>
 

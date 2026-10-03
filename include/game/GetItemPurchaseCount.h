@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006E3DC
-#define _GAME_FN_8006E3DC
+#ifndef GAME_GETITEMPURCHASECOUNT_H
+#define GAME_GETITEMPURCHASECOUNT_H
 
 #include <dolphin/types.h>
 

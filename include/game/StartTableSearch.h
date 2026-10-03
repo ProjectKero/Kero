@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800988F8
-#define _GAME_FN_800988F8
+#ifndef GAME_STARTTABLESEARCH_H
+#define GAME_STARTTABLESEARCH_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80071E98
-#define _GAME_FN_80071E98
+#ifndef GAME_RUNGASHAPONFRAMES_H
+#define GAME_RUNGASHAPONFRAMES_H
 
 #include <dolphin/types.h>
 

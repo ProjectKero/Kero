@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80066F10
-#define GAME_FN_80066F10
+#ifndef GAME_CLEARCONFIGSTATEHEAD_H
+#define GAME_CLEARCONFIGSTATEHEAD_H
 
 #include <dolphin/types.h>
 

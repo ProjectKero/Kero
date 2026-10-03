@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800879C0
-#define _GAME_FN_800879C0
+#ifndef GAME_TRYPICKUPITEM_H
+#define GAME_TRYPICKUPITEM_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

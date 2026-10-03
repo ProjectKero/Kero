@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80081290
-#define GAME_FN_80081290
+#ifndef GAME_STICKTOPHANTOMDPAD_H
+#define GAME_STICKTOPHANTOMDPAD_H
 
 #include <dolphin/types.h>
 

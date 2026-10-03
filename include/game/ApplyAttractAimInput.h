@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80095534
-#define _GAME_FN_80095534
+#ifndef GAME_APPLYATTRACTAIMINPUT_H
+#define GAME_APPLYATTRACTAIMINPUT_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80007B88
-#define _GAME_FN_80007B88
+#ifndef GAME_DRAWLEVELSLOTHIGHLIGHTS_H
+#define GAME_DRAWLEVELSLOTHIGHLIGHTS_H
 
 #include <dolphin/types.h>
 

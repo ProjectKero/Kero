@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800101E4
-#define _GAME_FN_800101E4
+#ifndef GAME_FREELEVELTEXTURESETS_H
+#define GAME_FREELEVELTEXTURESETS_H
 
 #include <dolphin/types.h>
 

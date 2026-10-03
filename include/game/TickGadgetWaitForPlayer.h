@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80062E58
-#define GAME_FN_80062E58
+#ifndef GAME_TICKGADGETWAITFORPLAYER_H
+#define GAME_TICKGADGETWAITFORPLAYER_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

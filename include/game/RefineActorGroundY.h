@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80012E04
-#define _GAME_FN_80012E04
+#ifndef GAME_REFINEACTORGROUNDY_H
+#define GAME_REFINEACTORGROUNDY_H
 
 #include <dolphin/types.h>
 

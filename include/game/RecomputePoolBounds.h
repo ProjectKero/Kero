@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800B2058
-#define GAME_FN_800B2058
+#ifndef GAME_RECOMPUTEPOOLBOUNDS_H
+#define GAME_RECOMPUTEPOOLBOUNDS_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008645C
-#define _GAME_FN_8008645C
+#ifndef GAME_PUSHCANDIDATEACTOR_H
+#define GAME_PUSHCANDIDATEACTOR_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

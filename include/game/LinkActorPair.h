@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8004F478
-#define _GAME_FN_8004F478
+#ifndef GAME_LINKACTORPAIR_H
+#define GAME_LINKACTORPAIR_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

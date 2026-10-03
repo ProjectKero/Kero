@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8005ADB8
-#define GAME_FN_8005ADB8
+#ifndef GAME_RESETTIMEDEVENTPHASELOGS_H
+#define GAME_RESETTIMEDEVENTPHASELOGS_H
 
 #include <dolphin/types.h>
 

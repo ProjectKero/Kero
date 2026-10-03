@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8004F704_H
-#define GAME_FN_8004F704_H
+#ifndef GAME_FADESPARKLEBURSTTAIL_H
+#define GAME_FADESPARKLEBURSTTAIL_H
 
 #include <dolphin/types.h>
 

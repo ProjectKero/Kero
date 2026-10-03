@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80085980
-#define _GAME_FN_80085980
+#ifndef GAME_FINDNEARESTSHAPEPOINT_H
+#define GAME_FINDNEARESTSHAPEPOINT_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8008C6C8_H
-#define GAME_FN_8008C6C8_H
+#ifndef GAME_TICKTIMEDSEQUENCE_H
+#define GAME_TICKTIMEDSEQUENCE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

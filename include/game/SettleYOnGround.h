@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80010C58
-#define _GAME_FN_80010C58
+#ifndef GAME_SETTLEYONGROUND_H
+#define GAME_SETTLEYONGROUND_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

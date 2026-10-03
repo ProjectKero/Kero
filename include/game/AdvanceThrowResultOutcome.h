@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80006AA4
-#define _GAME_FN_80006AA4
+#ifndef GAME_ADVANCETHROWRESULTOUTCOME_H
+#define GAME_ADVANCETHROWRESULTOUTCOME_H
 
 #include <dolphin/types.h>
 

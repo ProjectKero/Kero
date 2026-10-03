@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800063B4
-#define GAME_FN_800063B4
+#ifndef GAME_GETCOURSEPLANETINDEX_H
+#define GAME_GETCOURSEPLANETINDEX_H
 
 #include <dolphin/types.h>
 

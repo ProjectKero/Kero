@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80081D48
-#define GAME_FN_80081D48
+#ifndef GAME_RESETVSWIZARDITEMSCALES_H
+#define GAME_RESETVSWIZARDITEMSCALES_H
 
 #include <dolphin/types.h>
 

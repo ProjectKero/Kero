@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80073AFC_H
-#define GAME_FN_80073AFC_H
+#ifndef GAME_MOVEACTORCODE29OWNER_H
+#define GAME_MOVEACTORCODE29OWNER_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

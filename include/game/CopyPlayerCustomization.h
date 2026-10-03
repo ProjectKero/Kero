@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006D49C
-#define _GAME_FN_8006D49C
+#ifndef GAME_COPYPLAYERCUSTOMIZATION_H
+#define GAME_COPYPLAYERCUSTOMIZATION_H
 
 #include <dolphin/types.h>
 

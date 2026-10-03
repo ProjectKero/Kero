@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800367B4
-#define GAME_FN_800367B4
+#ifndef GAME_TICKACTORCODE06TRYGRABPLAYERSTATE6_H
+#define GAME_TICKACTORCODE06TRYGRABPLAYERSTATE6_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

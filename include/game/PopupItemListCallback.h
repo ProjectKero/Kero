@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80008E08
-#define GAME_FN_80008E08
+#ifndef GAME_POPUPITEMLISTCALLBACK_H
+#define GAME_POPUPITEMLISTCALLBACK_H
 
 #include <dolphin/types.h>
 #include "game/PadTriggerPopup.h"

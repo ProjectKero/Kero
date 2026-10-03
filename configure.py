@@ -858,7 +858,7 @@ config.libs = [
             Object(NonMatching, "game/StrokePlay.c"),
             Object(NonMatching, "game/AttractMode.c", extra_cflags=["-sdata 12", "-sdata2 12"]),
             Object(Matching, "game/ReadSearchTableWord.c"),
-            Object(Matching, "game/fn_800988C4.c"),
+            Object(Matching, "game/NextTableSearchHit.c"),
             Object(NonMatching, "game/StartTableSearch.c"),
             Object(Matching, "game/GetActiveWidgetRecordMask.c"),
             Object(NonMatching, "game/StrokePlayHudDraw.c"),
@@ -871,7 +871,7 @@ config.libs = [
             Object(Matching, "game/LoadDvdAssetEntry.c"),
             Object(Matching, "game/Crc32.c"),
             Object(Matching, "game/ReleaseObjectPoolNodes.c"),
-            Object(NonMatching, "game/fn_8006E440.c"),
+            Object(NonMatching, "game/LayoutCatalogDisplay.c"),
             Object(NonMatching, "game/ResolveCourseHandle.c"),  # fn_800A150C (0x800A150C, size 0x36C): first-time decompile of a previously fully-unclaimed gap - the real per-course/state "resolve the raw DVD blob into g_resolvedCourseHandle, then build every actorManager-side table derived from it" step, sole caller game/fn_800AD458.c. Real 2-arg signature (actorManager, tableEntry), NOT the previous 0-arg placeholder - both a real dropped-argument-forwarding bug in fn_800AD458.c's own call site (arg1 was wrongly documented as dead) and a genuine dead-arg-forwarding read (actorManager arrives "for free" in r3). Also newly named 15 ResolvedCourseHandle fields (see that header's own top comment) previously all unconfirmed `pad0`/`pad64`. See file's own top comment for the full breakdown.
             Object(Matching, "game/LoadPoolNodeTree.c"),
             Object(NonMatching, "game/ScaleRecord.c"),  # one retail TU: the scale-record functions share one .sdata2 pool
@@ -1045,7 +1045,7 @@ config.libs = [
             Object(Matching, "game/CountActorChainLength.c"),
             Object(Matching, "game/sweep/sweep_80039CD0.c"),
             Object(NonMatching, "game/MeshParticleBurst.c"),
-            Object(Matching, "game/fn_8003B5FC.c"),
+            Object(Matching, "game/MeshBurstGroupsSize.c"),
             Object(Matching, "game/InitCtxSubtypeAndAllocExtraData.c"),
             Object(NonMatching, "game/ResetLevelExitGlobals.c"),  # BuildBasisFromDirection (fused in) is NonMatching, 99.18% fuzzy
             Object(Matching, "game/AllocActorWithBytes.c"),
@@ -1232,7 +1232,7 @@ config.libs = [
             Object(Matching, "game/LinkPoolNodeToChain.c"),
             Object(Matching, "game/GetShapeTableFaceMeshes.c"),
             Object(Matching, "game/AppendTableEntry8.c"),
-            Object(Matching, "game/fn_8012A53C.c"),
+            Object(Matching, "game/ResetShapeTable.c"),
             Object(Matching, "game/AllocCountedWordArray.c"),
             Object(NonMatching, "game/AnimSkeleton.c"),  # keyframe sampling registers; inline depth in SampleAnimBoneTree
             Object(NonMatching, "game/BlendVertexSkinningWeights.c"),  # fn_8012B604 - real body now landed: a weighted multi-bone vertex-skinning blend (per-point `sum(weight * (boneMtx * localPos))` over a variable-length blend-weight stream, `boneMtx` from the not-independently-retyped `lbl_802975C0` bone-matrix table) that also folds each skinned point into a running AABB. CONFIRMS `lbl_80268D40`'s real type is `Vec[0x100]` (game/DolphinRuntimeState.c), not the opaque `u8[0xC00]` blob or "shared lookup table" game/fn_800B2928.c/game/fn_800B2DB8.c previously guessed - it's this function's own OUTPUT array. Dense Gekko paired-single SIMD (m2c can't decode ps_*/ps_sel math) reproduced as equivalent plain scalar C, same tradeoff as game/fn_800B2AEC.c - no byte-match attempted. Real algorithm/field-offsets/loop-bounds fully confirmed via full instruction cross-check against ground-truth disasm (build/GKREB2/asm/auto_01_8012B5C0_text.s). Confirmed callers: game/fn_800B2928.c, game/fn_800B2DB8.c.

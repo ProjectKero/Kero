@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80011598
-#define GAME_FN_80011598
+#ifndef GAME_GETSWEEPPATHAPEXPOINT_H
+#define GAME_GETSWEEPPATHAPEXPOINT_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

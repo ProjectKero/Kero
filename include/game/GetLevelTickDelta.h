@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006E288
-#define _GAME_FN_8006E288
+#ifndef GAME_GETLEVELTICKDELTA_H
+#define GAME_GETLEVELTICKDELTA_H
 
 #include <dolphin/types.h>
 

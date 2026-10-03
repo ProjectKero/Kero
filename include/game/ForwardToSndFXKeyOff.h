@@ -1,5 +1,5 @@
-#ifndef _GAME_FORWARDVOIDCALLTOFN8010A114
-#define _GAME_FORWARDVOIDCALLTOFN8010A114
+#ifndef GAME_FORWARDTOSNDFXKEYOFF_H
+#define GAME_FORWARDTOSNDFXKEYOFF_H
 
 #include <dolphin/types.h>
 #include "musyx/musyx.h"

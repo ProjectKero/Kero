@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8003C208_H
-#define GAME_FN_8003C208_H
+#ifndef GAME_STEPWAVEPOOL_H
+#define GAME_STEPWAVEPOOL_H
 
 #include <dolphin/types.h>
 

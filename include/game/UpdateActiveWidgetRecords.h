@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800BB594
-#define _GAME_FN_800BB594
+#ifndef GAME_UPDATEACTIVEWIDGETRECORDS_H
+#define GAME_UPDATEACTIVEWIDGETRECORDS_H
 
 #include <dolphin/types.h>
 

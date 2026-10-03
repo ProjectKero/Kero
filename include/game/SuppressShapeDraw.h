@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_FN_80039CD0
-#define GAME_SWEEP_FN_80039CD0
+#ifndef GAME_SUPPRESSSHAPEDRAW_H
+#define GAME_SUPPRESSSHAPEDRAW_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

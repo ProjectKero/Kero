@@ -29,7 +29,7 @@
 #include "game/MTRandomFloat.h"
 #include "game/ShapeRecord.h"
 #include "game/FillBurstPoolFromShape.h"
-#include "game/fn_80055CF8.h"
+#include "game/SetBurstPoolOwnerExtents.h"
 #include "game/ComputeNormalizedDelta.h"
 #include "game/DrawParticleFlipbookQuads.h"
 #include "game/BuildRotationMatrices.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8003ED64
-#define _GAME_FN_8003ED64
+#ifndef GAME_COLLECTSWEEPHITS_H
+#define GAME_COLLECTSWEEPHITS_H
 
 #include <dolphin/types.h>
 #include "game/MotionSweep.h"

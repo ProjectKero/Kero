@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8013FC1C
-#define _GAME_FN_8013FC1C
+#ifndef GAME_STEPPADRUMBLECHANNELS_H
+#define GAME_STEPPADRUMBLECHANNELS_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80010238_H
-#define GAME_FN_80010238_H
+#ifndef GAME_LOADLEVELTEXTURESETS_H
+#define GAME_LOADLEVELTEXTURESETS_H
 
 #include <dolphin/types.h>
 

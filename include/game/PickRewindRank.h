@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8001149C
-#define GAME_FN_8001149C
+#ifndef GAME_PICKREWINDRANK_H
+#define GAME_PICKREWINDRANK_H
 
 #include <dolphin/types.h>
 

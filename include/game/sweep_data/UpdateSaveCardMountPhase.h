@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8009EC90
-#define GAME_SWEEP_DATA_FN_8009EC90
+#ifndef GAME_SWEEP_DATA_UPDATESAVECARDMOUNTPHASE_H
+#define GAME_SWEEP_DATA_UPDATESAVECARDMOUNTPHASE_H
 
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"

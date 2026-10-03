@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8003B620
-#define GAME_FN_8003B620
+#ifndef GAME_STEPTRAILPOOL_H
+#define GAME_STEPTRAILPOOL_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

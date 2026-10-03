@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800776E8
-#define GAME_FN_800776E8
+#ifndef GAME_LINKMIRROREDACTORPAIR_H
+#define GAME_LINKMIRROREDACTORPAIR_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

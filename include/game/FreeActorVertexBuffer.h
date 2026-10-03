@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012C3E0
-#define _GAME_FN_8012C3E0
+#ifndef GAME_FREEACTORVERTEXBUFFER_H
+#define GAME_FREEACTORVERTEXBUFFER_H
 
 #include <dolphin/types.h>
 

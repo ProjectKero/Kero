@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80051B8C
-#define _GAME_FN_80051B8C
+#ifndef GAME_TICKLILYPADSPIRAL_H
+#define GAME_TICKLILYPADSPIRAL_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

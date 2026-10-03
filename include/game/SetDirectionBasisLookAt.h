@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80141AB8
-#define GAME_FN_80141AB8
+#ifndef GAME_SETDIRECTIONBASISLOOKAT_H
+#define GAME_SETDIRECTIONBASISLOOKAT_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

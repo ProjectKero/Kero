@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800CDD30
-#define _GAME_FN_800CDD30
+#ifndef GAME_ONMUSICSTREAMPREPARED_H
+#define GAME_ONMUSICSTREAMPREPARED_H
 
 #include <dolphin/types.h>
 #include <dolphin/dvd.h>

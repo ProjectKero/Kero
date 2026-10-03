@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80074C78
-#define GAME_FN_80074C78
+#ifndef GAME_DRAWSCORECARDRANKING_H
+#define GAME_DRAWSCORECARDRANKING_H
 
 #include <dolphin/types.h>
 #include "game/ScorecardContext.h"

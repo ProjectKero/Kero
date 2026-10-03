@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800830CC
-#define _GAME_FN_800830CC
+#ifndef GAME_SETCORNERSHOTCORNER_H
+#define GAME_SETCORNERSHOTCORNER_H
 
 #include <dolphin/types.h>
 

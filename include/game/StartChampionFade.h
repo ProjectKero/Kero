@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80006360
-#define GAME_FN_80006360
+#ifndef GAME_STARTCHAMPIONFADE_H
+#define GAME_STARTCHAMPIONFADE_H
 
 #include <dolphin/types.h>
 

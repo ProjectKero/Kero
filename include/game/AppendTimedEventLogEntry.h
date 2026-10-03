@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80060EC8
-#define _GAME_FN_80060EC8
+#ifndef GAME_APPENDTIMEDEVENTLOGENTRY_H
+#define GAME_APPENDTIMEDEVENTLOGENTRY_H
 
 #include <dolphin/types.h>
 

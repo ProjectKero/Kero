@@ -12,7 +12,7 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include "game/StartSceneViewOverhead.h"
 #include "game/SharedConstants.h"
-#include "game/sweep_data/fn_80094BFC.h"
+#include "game/UpdateAttractModeTransitionPhase.h"
 #include "game/ComputeNormalizedXZDelta.h"
 #include "game/CopySceneSlotView.h"
 #include "game/ActivateSceneView.h"
@@ -39,7 +39,7 @@
 #include <stdlib.h>
 #include "game/LevelTransitionParams.h"
 #include "game/MTRandom.h"
-#include "game/fn_80095334.h"
+#include "game/PickAttractModeKinds.h"
 #include <string.h>
 #include "m2c_macros.h"
 #include "game/RotatePoint.h"
@@ -68,7 +68,7 @@
 #include "game/StartSceneViewCloseOrbit.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
-#include "game/fn_8001149C.h"
+#include "game/PickRewindRank.h"
 #include "game/IsModelAnimPastMarker.h"
 #include "game/RewindActorSnapshot.h"
 #include "game/StartRandomLob.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80018320
-#define _GAME_FN_80018320
+#ifndef GAME_COMMITSWINGHITREACTION_H
+#define GAME_COMMITSWINGHITREACTION_H
 
 #include <dolphin/types.h>
 

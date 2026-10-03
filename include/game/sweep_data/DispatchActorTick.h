@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8003E518
-#define GAME_SWEEP_DATA_FN_8003E518
+#ifndef GAME_SWEEP_DATA_DISPATCHACTORTICK_H
+#define GAME_SWEEP_DATA_DISPATCHACTORTICK_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

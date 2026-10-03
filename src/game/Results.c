@@ -110,7 +110,7 @@
 #include "game/DolphinRuntimeState.h"
 
 
-#include "game/sweep_data/fn_80071020.h"
+#include "game/UpdateResultsLeavePhase.h"
 #include "game/SfxBank.h"
 #include "game/DvdAssetPaths.h"
 #include "game/StateAssetTable.h"

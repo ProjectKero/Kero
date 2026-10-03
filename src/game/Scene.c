@@ -58,7 +58,7 @@
 #include "game/SetVec3Fields.h"
 #include "game/FreeType3ActorExtraDataResources.h"
 #include "game/ResourceSlotTable.h"
-#include "game/fn_8012A53C.h"
+#include "game/ResetShapeTable.h"
 #include "game/ActorEventRecord.h"
 #include "game/AllocTask.h"
 #include "game/RenderSlotKeyTable.h"

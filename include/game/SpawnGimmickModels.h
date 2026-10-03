@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8007D358
-#define _GAME_FN_8007D358
+#ifndef GAME_SPAWNGIMMICKMODELS_H
+#define GAME_SPAWNGIMMICKMODELS_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8006FA00
-#define GAME_FN_8006FA00
+#ifndef GAME_FINDBESTTIMEPLAYER_H
+#define GAME_FINDBESTTIMEPLAYER_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8006E3AC
-#define GAME_FN_8006E3AC
+#ifndef GAME_CLEARLEVELTICKBLOB_H
+#define GAME_CLEARLEVELTICKBLOB_H
 
 #include <dolphin/types.h>
 

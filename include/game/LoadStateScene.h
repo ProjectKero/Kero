@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800AD458
-#define _GAME_FN_800AD458
+#ifndef GAME_LOADSTATESCENE_H
+#define GAME_LOADSTATESCENE_H
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

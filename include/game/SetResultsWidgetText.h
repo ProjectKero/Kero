@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006F550
-#define _GAME_FN_8006F550
+#ifndef GAME_SETRESULTSWIDGETTEXT_H
+#define GAME_SETRESULTSWIDGETTEXT_H
 
 #include <dolphin/types.h>
 

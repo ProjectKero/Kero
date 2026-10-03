@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800128F8
-#define _GAME_FN_800128F8
+#ifndef GAME_ABANDONGROUNDMOVEMENT_H
+#define GAME_ABANDONGROUNDMOVEMENT_H
 
 #include <dolphin/types.h>
 

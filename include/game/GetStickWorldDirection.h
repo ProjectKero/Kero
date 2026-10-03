@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80006F3C
-#define GAME_FN_80006F3C
+#ifndef GAME_GETSTICKWORLDDIRECTION_H
+#define GAME_GETSTICKWORLDDIRECTION_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

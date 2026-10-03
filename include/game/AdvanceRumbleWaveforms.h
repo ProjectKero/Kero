@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8013F894
-#define _GAME_FN_8013F894
+#ifndef GAME_ADVANCERUMBLEWAVEFORMS_H
+#define GAME_ADVANCERUMBLEWAVEFORMS_H
 
 #include <dolphin/types.h>
 

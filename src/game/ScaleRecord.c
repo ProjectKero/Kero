@@ -6,7 +6,7 @@
 #include "game/CurveKey.h"
 #include "game/RenderPipelineState.h" /* SetRenderOption + RENDER_OPTION_* */
 #include "game/ScaleRecord.h"
-#include "game/fn_800A20D8.h"
+#include "game/AppendCurveSampleRef.h"
 #include "game/GetScaleRecordType.h"
 #include "game/GetLanguage.h"
 #include "game/SetScaleRecordType.h"
@@ -328,8 +328,8 @@ s32 GetScaleRecordType(ScaleRecord *record) {
  * entirely in FPRs (f5-f11) instead of round-tripping through memory,
  * since nothing here forces a spill - functionally identical, not
  * byte-identical. AppendCurveSampleRef (called 687 times here) is a
- * separate, smaller function - landed TRUE 100%, see game/fn_800A20D8.c's
- * own header for the full writeup. */
+ * separate, smaller function, defined above; see its doc comment
+ * for the full writeup. */
 
 extern f32 kTextBannerLanguageScales[12];
 

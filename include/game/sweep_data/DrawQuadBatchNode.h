@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8004A6A4
-#define GAME_SWEEP_DATA_FN_8004A6A4
+#ifndef GAME_SWEEP_DATA_DRAWQUADBATCHNODE_H
+#define GAME_SWEEP_DATA_DRAWQUADBATCHNODE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

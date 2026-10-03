@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80050470
-#define GAME_FN_80050470
+#ifndef GAME_SPAWNSPARK_H
+#define GAME_SPAWNSPARK_H
 
 #include <dolphin/types.h>
 

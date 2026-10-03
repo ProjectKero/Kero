@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8005EA24
-#define GAME_FN_8005EA24
+#ifndef GAME_DRAWPICWICKOPTIONSTAB_H
+#define GAME_DRAWPICWICKOPTIONSTAB_H
 
 #include <dolphin/types.h>
 

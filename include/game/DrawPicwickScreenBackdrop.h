@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8005E0DC
-#define GAME_FN_8005E0DC
+#ifndef GAME_DRAWPICWICKSCREENBACKDROP_H
+#define GAME_DRAWPICWICKSCREENBACKDROP_H
 
 #include <dolphin/types.h>
 

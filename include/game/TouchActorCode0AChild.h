@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8003E3D4_H
-#define GAME_FN_8003E3D4_H
+#ifndef GAME_TOUCHACTORCODE0ACHILD_H
+#define GAME_TOUCHACTORCODE0ACHILD_H
 
 #include <dolphin/types.h>
 

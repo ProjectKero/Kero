@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80141024
-#define GAME_FN_80141024
+#ifndef GAME_SCALEVEC4_H
+#define GAME_SCALEVEC4_H
 
 #include <dolphin/types.h>
 

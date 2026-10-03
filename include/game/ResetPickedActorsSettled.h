@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80086648
-#define GAME_FN_80086648
+#ifndef GAME_RESETPICKEDACTORSSETTLED_H
+#define GAME_RESETPICKEDACTORSSETTLED_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80088098
-#define GAME_FN_80088098
+#ifndef GAME_RESETLINKEDACTORLIST_H
+#define GAME_RESETLINKEDACTORLIST_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

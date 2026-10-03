@@ -33,7 +33,7 @@
 #include "game/RotatePoint.h"
 #include "game/AlignedMtx44.h"
 #include "game/fabsf.h"
-#include "game/fn_8004281C.h"
+#include "game/BuildBasisFromDirection.h"
 #include "game/TurnBasisToward.h"
 #include "game/MTRandom.h"
 #include "game/ProximityGadgetContext.h"

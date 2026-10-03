@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80007700_H
-#define GAME_FN_80007700_H
+#ifndef GAME_INSTALLCHANNEL6SCROLLMTX_H
+#define GAME_INSTALLCHANNEL6SCROLLMTX_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

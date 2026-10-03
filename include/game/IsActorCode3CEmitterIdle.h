@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8008F994_H
-#define GAME_FN_8008F994_H
+#ifndef GAME_ISACTORCODE3CEMITTERIDLE_H
+#define GAME_ISACTORCODE3CEMITTERIDLE_H
 
 #include <dolphin/types.h>
 

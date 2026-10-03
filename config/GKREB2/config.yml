@@ -19,12 +19,6 @@ write_asm: true
 # belong in ScaleRecord.c's own unit, which would make this unnecessary.
 force_active:
   - __GXCurrentBP
-  - lbl_80164FB8
-  - lbl_80165128
-  - lbl_80165358
-  - lbl_80165500
-  - lbl_80165680
-  - lbl_801657A0
   - g_textBannerCurves00
   - g_textBannerCurves01
   - g_textBannerCurves02

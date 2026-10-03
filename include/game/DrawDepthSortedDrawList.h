@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8012DD0C
-#define _GAME_FN_8012DD0C
+#ifndef GAME_DRAWDEPTHSORTEDDRAWLIST_H
+#define GAME_DRAWDEPTHSORTEDDRAWLIST_H
 
 #include <dolphin/types.h>
 #include "game/DepthSortedDrawList.h"

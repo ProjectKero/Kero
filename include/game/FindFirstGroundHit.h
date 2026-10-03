@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800AFFB4
-#define _GAME_FN_800AFFB4
+#ifndef GAME_FINDFIRSTGROUNDHIT_H
+#define GAME_FINDFIRSTGROUNDHIT_H
 
 #include <dolphin/types.h>
 #include "game/GroundProbe.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006DE18
-#define _GAME_FN_8006DE18
+#ifndef GAME_APPENDTIMEDEVENTTOLOG_H
+#define GAME_APPENDTIMEDEVENTTOLOG_H
 
 #include <dolphin/types.h>
 #include "game/TimedEventLog3C.h"

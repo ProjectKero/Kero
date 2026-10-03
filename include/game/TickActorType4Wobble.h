@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80053D78
-#define GAME_FN_80053D78
+#ifndef GAME_TICKACTORTYPE4WOBBLE_H
+#define GAME_TICKACTORTYPE4WOBBLE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

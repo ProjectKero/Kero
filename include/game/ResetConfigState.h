@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80066EA8
-#define _GAME_FN_80066EA8
+#ifndef GAME_RESETCONFIGSTATE_H
+#define GAME_RESETCONFIGSTATE_H
 
 #include <dolphin/types.h>
 

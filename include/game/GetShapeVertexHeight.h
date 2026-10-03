@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800851B8
-#define GAME_FN_800851B8
+#ifndef GAME_GETSHAPEVERTEXHEIGHT_H
+#define GAME_GETSHAPEVERTEXHEIGHT_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

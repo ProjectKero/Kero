@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800114F4
-#define GAME_FN_800114F4
+#ifndef GAME_REWINDACTORSNAPSHOT_H
+#define GAME_REWINDACTORSNAPSHOT_H
 
 #include <dolphin/types.h>
 

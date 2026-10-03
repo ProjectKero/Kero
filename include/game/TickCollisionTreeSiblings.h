@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80022718
-#define _GAME_FN_80022718
+#ifndef GAME_TICKCOLLISIONTREESIBLINGS_H
+#define GAME_TICKCOLLISIONTREESIBLINGS_H
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

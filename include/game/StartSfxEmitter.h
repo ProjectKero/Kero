@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800CD290
-#define GAME_FN_800CD290
+#ifndef GAME_STARTSFXEMITTER_H
+#define GAME_STARTSFXEMITTER_H
 
 #include <dolphin/types.h>
 #include "musyx/musyx.h"

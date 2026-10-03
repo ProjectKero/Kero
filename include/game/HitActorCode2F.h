@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80076994_H
-#define GAME_FN_80076994_H
+#ifndef GAME_HITACTORCODE2F_H
+#define GAME_HITACTORCODE2F_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

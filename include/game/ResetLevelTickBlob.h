@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006E37C
-#define _GAME_FN_8006E37C
+#ifndef GAME_RESETLEVELTICKBLOB_H
+#define GAME_RESETLEVELTICKBLOB_H
 
 #include <dolphin/types.h>
 

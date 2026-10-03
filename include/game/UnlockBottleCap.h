@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80026D7C
-#define _GAME_FN_80026D7C
+#ifndef GAME_UNLOCKBOTTLECAP_H
+#define GAME_UNLOCKBOTTLECAP_H
 
 #include <dolphin/types.h>
 

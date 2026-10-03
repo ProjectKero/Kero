@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8003E43C_H
-#define GAME_FN_8003E43C_H
+#ifndef GAME_DISPATCHACTORHIT_H
+#define GAME_DISPATCHACTORHIT_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

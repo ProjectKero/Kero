@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8000E18C
-#define GAME_FN_8000E18C
+#ifndef GAME_DRAWSCALERECORDQUADRUNS_H
+#define GAME_DRAWSCALERECORDQUADRUNS_H
 
 #include <dolphin/types.h>
 #include "game/DrawFloatUvRectQuad.h"

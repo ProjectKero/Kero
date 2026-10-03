@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800BD57C
-#define _GAME_FN_800BD57C
+#ifndef GAME_PLACEFOLLOWVIEWEYE_H
+#define GAME_PLACEFOLLOWVIEWEYE_H
 
 #include <dolphin/types.h>
 #include "game/Scene.h"

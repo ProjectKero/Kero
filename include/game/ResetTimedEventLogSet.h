@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80060EFC
-#define GAME_FN_80060EFC
+#ifndef GAME_RESETTIMEDEVENTLOGSET_H
+#define GAME_RESETTIMEDEVENTLOGSET_H
 
 #include <dolphin/types.h>
 

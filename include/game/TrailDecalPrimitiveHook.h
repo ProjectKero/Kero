@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8004CC7C
-#define GAME_FN_8004CC7C
+#ifndef GAME_TRAILDECALPRIMITIVEHOOK_H
+#define GAME_TRAILDECALPRIMITIVEHOOK_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

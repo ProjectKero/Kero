@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80022108
-#define GAME_FN_80022108
+#ifndef GAME_RESETWALKERFORLAUNCH_H
+#define GAME_RESETWALKERFORLAUNCH_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

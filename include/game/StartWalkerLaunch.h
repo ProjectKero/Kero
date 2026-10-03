@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80021A18
-#define GAME_FN_80021A18
+#ifndef GAME_STARTWALKERLAUNCH_H
+#define GAME_STARTWALKERLAUNCH_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

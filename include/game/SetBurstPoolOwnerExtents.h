@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80055CF8
-#define GAME_FN_80055CF8
+#ifndef GAME_SETBURSTPOOLOWNEREXTENTS_H
+#define GAME_SETBURSTPOOLOWNEREXTENTS_H
 
 #include <dolphin/types.h>
 #include "game/BurstPool.h"

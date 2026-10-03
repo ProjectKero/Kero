@@ -9,7 +9,7 @@
 #include "game/SpawnPositionedSfxActor.h"
 #include "game/SpawnSfxActor.h"
 #include "game/SpawnPositionedSfxEmitterActor.h"
-#include "game/fn_800CD290.h"
+#include "game/StartSfxEmitter.h"
 #include "game/SpawnSfxEmitterActor.h"
 #include "game/InvokeMarker.h"
 #include "game/InvokeMarkerCallbackA.h"

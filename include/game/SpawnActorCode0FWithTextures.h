@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80042F1C
-#define GAME_FN_80042F1C
+#ifndef GAME_SPAWNACTORCODE0FWITHTEXTURES_H
+#define GAME_SPAWNACTORCODE0FWITHTEXTURES_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

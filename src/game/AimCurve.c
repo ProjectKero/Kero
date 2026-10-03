@@ -17,7 +17,7 @@
 #include "game/RandomSign.h"
 #include "game/SetTextureKeyframeFlags.h"
 #include "game/CopyMtx34ToVecRows.h"
-#include "game/fn_8004281C.h"
+#include "game/BuildBasisFromDirection.h"
 #include "game/EvaluateEasingCurve.h"
 #include "game/Scene.h"
 #include "game/AppendMotionFrame.h"

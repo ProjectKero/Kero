@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800AFC50
-#define _GAME_FN_800AFC50
+#ifndef GAME_PROBENODEGROUNDHEIGHT_H
+#define GAME_PROBENODEGROUNDHEIGHT_H
 
 #include <dolphin/types.h>
 #include "game/GroundProbe.h"

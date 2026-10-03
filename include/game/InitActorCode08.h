@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80042580
-#define _GAME_FN_80042580
+#ifndef GAME_INITACTORCODE08_H
+#define GAME_INITACTORCODE08_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

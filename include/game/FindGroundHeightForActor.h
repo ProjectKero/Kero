@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80011624
-#define GAME_FN_80011624
+#ifndef GAME_FINDGROUNDHEIGHTFORACTOR_H
+#define GAME_FINDGROUNDHEIGHTFORACTOR_H
 
 #include <dolphin/types.h>
 

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800505F4_H
-#define GAME_FN_800505F4_H
+#ifndef GAME_STEPSPARKPOOLPARTICLES_H
+#define GAME_STEPSPARKPOOLPARTICLES_H
 
 #include <dolphin/types.h>
 #include "game/SparkPool.h"

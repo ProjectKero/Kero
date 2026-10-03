@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_FN_80032C34
-#define GAME_SWEEP_FN_80032C34
+#ifndef GAME_ADDTEXTUREKEYFRAME_H
+#define GAME_ADDTEXTUREKEYFRAME_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

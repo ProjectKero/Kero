@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800ABFE0
-#define GAME_FN_800ABFE0
+#ifndef GAME_SPAWNSCENEMODEL_H
+#define GAME_SPAWNSCENEMODEL_H
 
 #include <dolphin/types.h>
 

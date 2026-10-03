@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80062350
-#define GAME_FN_80062350
+#ifndef GAME_HITCOMBOTARGET_H
+#define GAME_HITCOMBOTARGET_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

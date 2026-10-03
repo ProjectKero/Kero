@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800798E0
-#define GAME_FN_800798E0
+#ifndef GAME_INITSWITCH_H
+#define GAME_INITSWITCH_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

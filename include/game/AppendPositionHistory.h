@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008F338
-#define _GAME_FN_8008F338
+#ifndef GAME_APPENDPOSITIONHISTORY_H
+#define GAME_APPENDPOSITIONHISTORY_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

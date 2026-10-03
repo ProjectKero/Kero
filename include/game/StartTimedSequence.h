@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8008C890
-#define GAME_FN_8008C890
+#ifndef GAME_STARTTIMEDSEQUENCE_H
+#define GAME_STARTTIMEDSEQUENCE_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

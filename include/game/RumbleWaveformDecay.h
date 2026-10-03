@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8013F9E8
-#define _GAME_FN_8013F9E8
+#ifndef GAME_RUMBLEWAVEFORMDECAY_H
+#define GAME_RUMBLEWAVEFORMDECAY_H
 
 #include <dolphin/types.h>
 #include "game/VibrationWaveformChannel.h"

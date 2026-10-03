@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800B3C44_H
-#define GAME_FN_800B3C44_H
+#ifndef GAME_TESTSWEEPVSFACEMESH_H
+#define GAME_TESTSWEEPVSFACEMESH_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800CC04C
-#define _GAME_FN_800CC04C
+#ifndef GAME_SPAWNPOSITIONEDSFXEMITTERACTOR_H
+#define GAME_SPAWNPOSITIONEDSFXEMITTERACTOR_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_800A2114
-#define _GAME_FN_800A2114
+#ifndef GAME_SETSCALERECORDTYPE_H
+#define GAME_SETSCALERECORDTYPE_H
 
 #include <dolphin/types.h>
 #include "game/ScaleRecord.h"

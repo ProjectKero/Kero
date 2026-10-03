@@ -22,7 +22,7 @@
  * reseeds `scaleX`/`scaleY`/`unk10`/`unk14`/`capacity` and hands a fixed,
  * per-(type,language[,arg2]) list of channel sets to
  * `AppendCurveSampleRef`
- * (game/fn_800A20D8.c) one at a time - a bounds-checked APPEND of the raw
+ * (AppendCurveSampleRef) one at a time - a bounds-checked APPEND of the raw
  * record POINTER into `records` (never a copy/evaluation of the pointee),
  * before finally stamping `type` with its own `type` argument as the very
  * last store (read back via `GetScaleRecordType`, game/GetScaleRecordType.c).

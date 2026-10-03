@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8009E46C
-#define GAME_SWEEP_DATA_FN_8009E46C
+#ifndef GAME_SWEEP_DATA_BUILDORREPAIRSAVERECORD_H
+#define GAME_SWEEP_DATA_BUILDORREPAIRSAVERECORD_H
 
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"

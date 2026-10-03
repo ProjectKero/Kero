@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800431C0
-#define GAME_FN_800431C0
+#ifndef GAME_STEPFLICKERTEXTURE_H
+#define GAME_STEPFLICKERTEXTURE_H
 
 #include <dolphin/types.h>
 

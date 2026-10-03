@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800874A8
-#define GAME_FN_800874A8
+#ifndef GAME_BUILDSHAPEPATHEXTRADATA_H
+#define GAME_BUILDSHAPEPATHEXTRADATA_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8004E184
-#define _GAME_FN_8004E184
+#ifndef GAME_SPAWNACTORCOPY_H
+#define GAME_SPAWNACTORCOPY_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

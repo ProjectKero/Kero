@@ -32,7 +32,7 @@
 #include "game/fabsf.h"
 #include "game/SplineCarrier.h"
 #include "game/FireActorMovementEvent.h"
-#include "game/fn_8004281C.h"
+#include "game/BuildBasisFromDirection.h"
 #include "game/RenderSlotExtraData.h"
 #include "game/MTRandom.h"
 #include "game/AppendActorExtraDataFields.h"

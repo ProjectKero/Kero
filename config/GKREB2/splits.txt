@@ -243,7 +243,7 @@ game/MeshParticleBurst.c:
 	.text       start:0x80039CD8 end:0x8003B5FC
 	.sdata2     start:0x8029D1F8 end:0x8029D210
 
-game/fn_8003B5FC.c:
+game/MeshBurstGroupsSize.c:
 	.text       start:0x8003B5FC end:0x8003B620
 
 game/ParticlePools.c:
@@ -608,7 +608,7 @@ game/ClearLevelTickBlob.c:
 game/GetItemPurchaseCount.c:
 	.text       start:0x8006E3DC end:0x8006E440
 
-game/fn_8006E440.c:
+game/LayoutCatalogDisplay.c:
 	.text       start:0x8006E440 end:0x8006E8FC
 	.sdata2     start:0x8029DF90 end:0x8029DFB8
 
@@ -905,7 +905,7 @@ game/sweep_data/sweep_data_8016E850.c:
 game/ReadSearchTableWord.c:
 	.text       start:0x8009888C end:0x800988C4
 
-game/fn_800988C4.c:
+game/NextTableSearchHit.c:
 	.text       start:0x800988C4 end:0x800988F8
 
 game/StartTableSearch.c:
@@ -2354,7 +2354,7 @@ game/GetShapeTableFaceMeshes.c:
 game/AppendTableEntry8.c:
 	.text       start:0x8012A508 end:0x8012A53C
 
-game/fn_8012A53C.c:
+game/ResetShapeTable.c:
 	.text       start:0x8012A53C end:0x8012A5C4
 
 game/AllocCountedWordArray.c:

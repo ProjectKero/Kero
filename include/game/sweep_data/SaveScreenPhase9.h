@@ -1,5 +1,5 @@
-#ifndef GAME_SWEEP_DATA_FN_8009E0C4
-#define GAME_SWEEP_DATA_FN_8009E0C4
+#ifndef GAME_SWEEP_DATA_SAVESCREENPHASE9_H
+#define GAME_SWEEP_DATA_SAVESCREENPHASE9_H
 
 #include <dolphin/types.h>
 #include "game/SaveSlotSelectState.h"

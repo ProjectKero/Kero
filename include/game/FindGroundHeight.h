@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_80011BA8
-#define _GAME_FN_80011BA8
+#ifndef GAME_FINDGROUNDHEIGHT_H
+#define GAME_FINDGROUNDHEIGHT_H
 
 #include <dolphin/types.h>
 

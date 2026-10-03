@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80061DAC
-#define GAME_FN_80061DAC
+#ifndef GAME_DRAWSHAPEPRIMITIVESEPARATEUVS_H
+#define GAME_DRAWSHAPEPRIMITIVESEPARATEUVS_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

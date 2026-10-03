@@ -227,7 +227,7 @@ typedef struct {
 #include "game/OpForwardParams3_1.h"
 #include "game/OpInitActorLink.h"
 #include "game/OpEmpty471.h"
-#include "game/fn_8002E708.h"
+#include "game/InitTaskFromSpawnTemplate.h"
 #include "game/UpdateDelayedEmitter.h"
 #include "game/ParticleEmitter.h"
 #include "game/OpSpawnTaskWithResolvedOffset.h"

@@ -81,7 +81,7 @@
 #include "game/StartSceneViewRebound.h"
 #include "game/StartWalkerSweep.h"
 #include "game/StartWalkerSweepUnscaled.h"
-#include "game/fn_8001149C.h"
+#include "game/PickRewindRank.h"
 #include "game/RewindActorSnapshot.h"
 #include "game/StopSparkleBurst.h"
 #include "game/StartSceneViewCloseOrbit.h"

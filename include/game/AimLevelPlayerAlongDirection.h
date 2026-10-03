@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8000942C
-#define _GAME_FN_8000942C
+#ifndef GAME_AIMLEVELPLAYERALONGDIRECTION_H
+#define GAME_AIMLEVELPLAYERALONGDIRECTION_H
 
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>

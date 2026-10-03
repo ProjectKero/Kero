@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8006F794
-#define _GAME_FN_8006F794
+#ifndef GAME_AWARDRANDOMBONUS_H
+#define GAME_AWARDRANDOMBONUS_H
 
 #include <dolphin/types.h>
 

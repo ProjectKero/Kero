@@ -1,5 +1,5 @@
-#ifndef GAME_FN_80042AE8
-#define GAME_FN_80042AE8
+#ifndef GAME_RANDOMSIGN_H
+#define GAME_RANDOMSIGN_H
 
 #include <dolphin/types.h>
 

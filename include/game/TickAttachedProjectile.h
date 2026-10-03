@@ -1,5 +1,5 @@
-#ifndef GAME_FN_800530D8
-#define GAME_FN_800530D8
+#ifndef GAME_TICKATTACHEDPROJECTILE_H
+#define GAME_TICKATTACHEDPROJECTILE_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

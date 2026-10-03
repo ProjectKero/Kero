@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8005B354
-#define GAME_FN_8005B354
+#ifndef GAME_RESTOREACTORSCALEANDFLAGS_H
+#define GAME_RESTOREACTORSCALEANDFLAGS_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8003CC90
-#define GAME_FN_8003CC90
+#ifndef GAME_BUILDRIBBONPOOL_H
+#define GAME_BUILDRIBBONPOOL_H
 
 #include <dolphin/types.h>
 #include "game/Actor.h"

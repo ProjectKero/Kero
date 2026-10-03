@@ -1,5 +1,5 @@
-#ifndef _GAME_FN_8008A8B4
-#define _GAME_FN_8008A8B4
+#ifndef GAME_ACCUMULATECOSINEEASEDRATE_H
+#define GAME_ACCUMULATECOSINEEASEDRATE_H
 
 #include <dolphin/types.h>
 
