@@ -277,7 +277,7 @@
 #include "game/OpForwardClearActorFlag0xC0Field0x16.h"
 #include "game/OpClearCollisionTreeFlags.h"
 #include "game/OpSetCollisionTreeFlags.h"
-#include "game/OpForwardConditionalCall3.h"
+#include "game/OpStartCloseOrbitCamera.h"
 #include "game/OpSettleYOnGround.h"
 #include "game/OpForwardConditionalExtraDataField0x78.h"
 #include "game/OpForwardConfigureActor.h"
@@ -986,7 +986,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpOrActorExtraDataFlagBits, /* 0x2BA */
     OpAndcActorExtraDataFlagBits, /* 0x2BB */
     OpSetGlobalStateFlagByte, /* 0x2BC */
-    OpForwardConditionalCall3, /* 0x2BD */
+    OpStartCloseOrbitCamera, /* 0x2BD */
     OpTrySpendClampedCounterField0x13D8, /* 0x2BE */
     OpForwardActorInitValue, /* 0x2BF */
     RequestBottleCapTransition, /* 0x2C0 */

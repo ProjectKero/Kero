@@ -126,7 +126,7 @@ void UpdateSceneViewPathFollow(SceneView *view, f32 dt) {
             ScaleVec(&step, &step, dt);
             dist = NormalizeVec3(&dir);
             if (dist > 1e-07f) {
-                spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&dir, &step) / dist;
+                spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&dir, &step) / dist;
                 ScaleAddVec(&view->camera.eye, &dir, spring * dt, &view->camera.eye);
             }
             view->camera.eye = view->eyeGoal;

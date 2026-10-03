@@ -457,7 +457,7 @@
 442 OpOrActorExtraDataFlagBits
 443 OpAndcActorExtraDataFlagBits
 444 OpSetGlobalStateFlagByte
-445 OpForwardConditionalCall3
+445 OpStartCloseOrbitCamera
 446 OpTrySpendClampedCounterField0x13D8
 447 OpForwardActorInitValue
 448 RequestBottleCapTransition

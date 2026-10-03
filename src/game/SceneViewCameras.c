@@ -175,24 +175,20 @@ void StartSceneViewTransition(SceneView *view, Vec *eye, f32 duration, Vec *targ
  * @note Size: 0x40
  * @note Match: 100% (fuzzy)
  *
- * Init-style setter: +0x33c=kOnePointFive, +0x334=kNegativeThirtyDegreesInRadians,
- * +0x348=kTwoPointFive, +0x34c=kZeroPointFiveInitDefault, +0x300=arg1 (s32),
- * +0x2f4/+0x2fc=kZeroInitDefault, +0x2f8=kZeroPointFiveInitDefault,
- * +0x2f0=0x11 (u8/s8). Real struct/field names unconfirmed; no caller
- * found yet.
+ * Switches `view` to the close orbit camera (status 17,
+ * UpdateSceneViewOrbitFollow) around `target`: 1.5 away, pitched 30
+ * degrees down, looking half a unit above it.
  */
-void fn_800BCBF8(void *arg0, s32 arg1) {
-    u8 *base = (u8 *) arg0;
-
-    *(f32 *) (base + 0x33c) = kOnePointFive;
-    *(f32 *) (base + 0x334) = kNegativeThirtyDegreesInRadians;
-    *(f32 *) (base + 0x348) = kTwoPointFive;
-    *(f32 *) (base + 0x34c) = kZeroPointFiveInitDefault;
-    *(s32 *) (base + 0x300) = arg1;
-    *(f32 *) (base + 0x2f4) = kZeroInitDefault;
-    *(f32 *) (base + 0x2f8) = kZeroPointFiveInitDefault;
-    *(f32 *) (base + 0x2fc) = kZeroInitDefault;
-    *(s8 *) (base + 0x2f0) = 0x11;
+void StartSceneViewCloseOrbit(SceneView *view, Actor *target) {
+    view->goalDistance = kOnePointFive;
+    view->goalPitch = kNegativeThirtyDegreesInRadians;
+    view->springStiffness = kTwoPointFive;
+    view->springDamping = kZeroPointFiveInitDefault;
+    view->followTarget = target;
+    view->targetOffset.x = kZeroInitDefault;
+    view->targetOffset.y = kZeroPointFiveInitDefault;
+    view->targetOffset.z = kZeroInitDefault;
+    view->status = 0x11;
 }
 
 /**
@@ -207,13 +203,13 @@ void StartSceneViewFollow(SceneView *view, Actor *target, BOOL atTarget) {
     if (view->status == 1) {
         return;
     }
-    view->unk340 = kTwoPointFive;
-    view->unk344 = kTwoPointFive;
-    view->unk33C = kTwoPointFive;
-    view->unk334 = lbl_8029EE14;
-    view->unk338 = lbl_8029EE14;
-    view->unk348 = kTwoPointFive;
-    view->unk34C = kZeroPointFiveInitDefault;
+    view->distance = kTwoPointFive;
+    view->savedDistance = kTwoPointFive;
+    view->goalDistance = kTwoPointFive;
+    view->goalPitch = lbl_8029EE14;
+    view->pitch = lbl_8029EE14;
+    view->springStiffness = kTwoPointFive;
+    view->springDamping = kZeroPointFiveInitDefault;
     if (!atTarget) {
         view->followTarget = target;
         view->targetOffset.x = kZeroInitDefault;
@@ -562,14 +558,14 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
 
     if (keepEye == 0) {
         CrossVec(&g_unitAxes[1], &sweep->anchor, &v);
-        AxisAngleToMtx44(turn.m, &v, -view->unk334);
-        ScaleVec(&v, &sweep->anchor, -view->unk33C);
+        AxisAngleToMtx44(turn.m, &v, -view->goalPitch);
+        ScaleVec(&v, &sweep->anchor, -view->goalDistance);
         RotatePoint(&v, &v, turn.m);
         AddVecInPlace(&v, &sweep->origin);
         AddVec(&view->unk350, &view->targetOffset, &v);
         view->arcProgress = kZeroInitDefault;
-        view->unk348 = lbl_8029EE40;
-        view->unk34C = kZeroPointFiveInitDefault;
+        view->springStiffness = lbl_8029EE40;
+        view->springDamping = kZeroPointFiveInitDefault;
     }
 
     apexTime = lbl_8029EE44 * (f32) sweep->apexStep;
@@ -585,9 +581,9 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
     ScaleAddVec(&v, &sweep->anchor, launchSpeed, &sweep->origin);
     SubVec(&toEye, &view->unk350, &v);
     view->arcDistance = ComputeDistance3D(&toEye.x);
-    view->unk348 = lbl_8029EE48;
-    view->unk340 = kZeroInitDefault;
-    view->unk33C = kZeroInitDefault;
+    view->springStiffness = lbl_8029EE48;
+    view->distance = kZeroInitDefault;
+    view->goalDistance = kZeroInitDefault;
     view->status = 3;
     view->unk2F1 = 0;
 }
@@ -628,7 +624,7 @@ void StartArcChaseCamera(SceneView *view, MotionSweep *sweep, s32 keepEye) {
  * so far (which all use f0/f1/f2) - see `dont_macro_single_call_site`
  * project convention. Finally resets several far marker fields to fixed
  * defaults (+0x33c/+0x340=0.0, +0x348=2.5, +0x34c=0.5 - the exact same
- * named constants game/fn_800BCBF8.c's and fn_800BDA6C's own sibling
+ * named constants game/StartSceneViewCloseOrbit.c's and ResetSceneViewOrbit's own sibling
  * init-style setters already use at the same offsets, on what is
  * evidently the same marker/waypoint struct family) and a 2-byte
  * kind/flag pair at +0x2f0=2, +0x2f1=0.
@@ -703,25 +699,19 @@ void SetupAimTrailMarker(void *marker, void *refPos, void *dirVec, f32 height) {
  * @note Size: 0x3C
  * @note Match: 100% (fuzzy)
  *
- * Init-style setter, same family as fn_800BCBF8 (game/fn_800BCBF8.c):
- * +0x300=0 (s32), +0x340/+0x344/+0x33c=kThreePointEight (shared register
- * across all 3 stores), +0x334/+0x338=kNegativeTenDegreesInRadians (shared
- * register), +0x348=kTwoPointFive (shared with fn_800BCBF8),
- * +0x34c=kZeroPointFiveInitDefault (shared with fn_800BCBF8), +0x2f1=0 (s8).
- * Real struct/field names unconfirmed.
+ * Resets `view`'s orbit tuning: no follow target, 3.8 away, pitched 10
+ * degrees down, default spring.
  */
-void fn_800BDA6C(void *arg0) {
-    u8 *base = (u8 *) arg0;
-
-    *(s32 *) (base + 0x300) = 0;
-    *(f32 *) (base + 0x340) = kThreePointEight;
-    *(f32 *) (base + 0x344) = kThreePointEight;
-    *(f32 *) (base + 0x33c) = kThreePointEight;
-    *(f32 *) (base + 0x334) = kNegativeTenDegreesInRadians;
-    *(f32 *) (base + 0x338) = kNegativeTenDegreesInRadians;
-    *(f32 *) (base + 0x348) = kTwoPointFive;
-    *(f32 *) (base + 0x34c) = kZeroPointFiveInitDefault;
-    *(s8 *) (base + 0x2f1) = 0;
+void ResetSceneViewOrbit(SceneView *view) {
+    view->followTarget = NULL;
+    view->distance = kThreePointEight;
+    view->savedDistance = kThreePointEight;
+    view->goalDistance = kThreePointEight;
+    view->goalPitch = kNegativeTenDegreesInRadians;
+    view->pitch = kNegativeTenDegreesInRadians;
+    view->springStiffness = kTwoPointFive;
+    view->springDamping = kZeroPointFiveInitDefault;
+    view->unk2F1 = 0;
 }
 
 /**
@@ -740,15 +730,15 @@ void OrbitSceneViewCamera(SceneView *view, Vec *direction, BOOL zoomed) {
 
     NormalizeVec3Into(&dir, &direction->x);
     CrossVec(&g_unitAxes[1], &dir, &target);
-    AxisAngleToMtx44(rot.m, &target, -view->unk334);
+    AxisAngleToMtx44(rot.m, &target, -view->goalPitch);
     RotatePoint(&dir, &dir, rot.m);
     AddVec(&target, &view->followTarget->pos, &view->targetOffset);
     if (zoomed) {
-        view->unk340 = 0.3f * view->unk33C;
+        view->distance = 0.3f * view->goalDistance;
     } else {
-        view->unk340 = view->unk344;
+        view->distance = view->savedDistance;
     }
-    ScaleAddVec(&view->camera.eye, &dir, -view->unk340, &target);
+    ScaleAddVec(&view->camera.eye, &dir, -view->distance, &target);
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &g_unitAxes[1]);
     view->lookTargetStart = target;
     view->lookTarget = view->lookTargetStart;
@@ -1081,7 +1071,7 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
         ScaleVec(&step, &step, dt);
         dist = NormalizeVec3(&dir);
         if (dist > kSceneViewSpringMinDistance) {
-            spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&dir, &step) / dist;
+            spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&dir, &step) / dist;
             stepScale = spring * dt;
             ScaleVec(&step, &dir, stepScale);
             if (g_scene->field0x1C != NULL) {
@@ -1154,31 +1144,31 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
     f32 pull;
 
     if (actor != NULL) {
-        pitch = view->unk334;
-        eased = view->unk338;
+        pitch = view->goalPitch;
+        eased = view->pitch;
         dist = pitch - eased;
         if (fabsf(dist) > kSceneViewEpsilon) {
             pitch = dist * kSceneViewPitchEase + eased;
-            view->unk338 = pitch;
+            view->pitch = pitch;
         }
         AddVec(&target, &actor->pos, &view->targetOffset);
         if (view->unk2F1 & 1) {
-            if (view->unk340 > kSceneViewMinFollowDistance) {
-                view->unk340 = view->unk340 - kSceneViewPushbackShrink;
+            if (view->distance > kSceneViewMinFollowDistance) {
+                view->distance = view->distance - kSceneViewPushbackShrink;
             }
         } else {
-            eased = view->unk33C;
-            dist = eased - view->unk340;
+            eased = view->goalDistance;
+            dist = eased - view->distance;
             if (fabsf(dist) > kSceneViewEpsilon) {
-                view->unk340 = dt * (view->unk348 * dist) + view->unk340;
+                view->distance = dt * (view->springStiffness * dist) + view->distance;
             }
-            view->unk344 = view->unk340;
+            view->savedDistance = view->distance;
         }
         SubVec(&w, &view->camera.eye, &target);
         SubVec(&step, &view->lookTargetStart, &target);
         ScaleVec(&step, &step, dt);
         dist = NormalizeVec3(&w);
-        spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&w, &step) / dist;
+        spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&w, &step) / dist;
         ScaleVec(&step, &w, spring * dt);
         SubVec(&w, &view->camera.eye, &target);
         dist = ComputeDistance3D(&w.x);
@@ -1191,7 +1181,7 @@ void UpdateSceneViewOrbitFollow(SceneView *view, f32 dt) {
             AxisAngleToMtx44(rot.m, &axis, pitch);
             RotatePoint(&flat, &flat, rot.m);
             SubVec(&flat, &flat, &w);
-            pull = view->unk348 * NormalizeVec3(&flat);
+            pull = view->springStiffness * NormalizeVec3(&flat);
             pullScale = pull * dt;
             ScaleAddVec(&step, &flat, pullScale, &step);
         }

@@ -58,9 +58,9 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
     f32 spring;
     f32 speed;
 
-    dist = view->unk33C - view->unk340;
+    dist = view->goalDistance - view->distance;
     if (fabsf(dist) > 1e-07f) {
-        view->unk340 = dt * (view->unk348 * dist) + view->unk340;
+        view->distance = dt * (view->springStiffness * dist) + view->distance;
     }
     goal = view->eyeGoal;
     SubVec(&w, &view->camera.eye, &goal);
@@ -69,7 +69,7 @@ void UpdateSceneViewDuel(SceneView *view, f32 dt) {
     vel.z = 0.0f;
     dist = NormalizeVec3(&w);
     if (dist > 1e-07f) {
-        spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&w, &vel) / dist;
+        spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&w, &vel) / dist;
         ScaleAddVec(&view->camera.eye, &w, spring * dt, &view->camera.eye);
     }
     if (view->duelOrbit) {
@@ -133,10 +133,10 @@ void StartSceneViewDuel(SceneView *view, Actor *target, Actor *partner, f32 radi
         view->camera.eye = p;
         LerpVec3(&view->lookTarget, &target->pos, &partner->pos, blend);
     }
-    view->unk348 = kSceneViewCatchUpRate;
-    view->unk33C = 0.1f;
+    view->springStiffness = kSceneViewCatchUpRate;
+    view->goalDistance = 0.1f;
     SubVec(&delta, &view->camera.eye, &p);
-    view->unk340 = ComputeDistance3D(&delta.x);
+    view->distance = ComputeDistance3D(&delta.x);
     view->lookTargetStart = view->camera.eye;
     view->duelRadius = radius;
     view->duelAngle = angle;
@@ -183,11 +183,11 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
             ScaleVec(&step, &step, dt);
             dist = NormalizeVec3(&w);
             if (dist > 1e-07f) {
-                dist = -view->unk340;
+                dist = -view->distance;
                 if (fabsf(dist) > 1e-07f) {
-                    view->unk340 = dt * (view->unk348 * dist) + view->unk340;
+                    view->distance = dt * (view->springStiffness * dist) + view->distance;
                 }
-                spring = view->unk348 * (view->unk340 - dist) + view->unk34C * DotVec(&w, &step) / dist;
+                spring = view->springStiffness * (view->distance - dist) + view->springDamping * DotVec(&w, &step) / dist;
                 ScaleVec(&step, &w, spring * dt);
                 SubVec(&w, &view->camera.eye, &mid);
                 dist = ComputeDistance3D(&w.x);
@@ -197,10 +197,10 @@ void UpdateSceneViewBlendOrbit(SceneView *view, f32 dt) {
                 if (NormalizeVec3(&flat) > 1e-07f) {
                     CrossVec(&g_unitAxes[1], &flat, &axis);
                     ScaleVec(&flat, &flat, dist);
-                    AxisAngleToMtx44(rot.m, &axis, view->unk334);
+                    AxisAngleToMtx44(rot.m, &axis, view->goalPitch);
                     RotatePoint(&flat, &flat, rot.m);
                     SubVec(&flat, &flat, &w);
-                    pull = view->unk348 * NormalizeVec3(&flat);
+                    pull = view->springStiffness * NormalizeVec3(&flat);
                     ScaleAddVec(&step, &flat, pull * dt, &step);
                 }
             }

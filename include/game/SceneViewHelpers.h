@@ -3,7 +3,9 @@
 
 #include <dolphin/types.h>
 
-/* Sets up an aim-trail marker record (see game/AimTrailMarkerSetup.c). */
-void fn_800BDA6C(void *a);
+struct SceneView;
+
+/* Resets a scene view's orbit camera tuning to its defaults. */
+void ResetSceneViewOrbit(struct SceneView *view);
 
 #endif

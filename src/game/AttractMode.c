@@ -65,7 +65,7 @@
 #include "game/ScaleRecord.h"
 #include "game/IsScaleRecordFinished.h"
 #include "game/StartActorEvent.h"
-#include "game/fn_800BCBF8.h"
+#include "game/StartSceneViewCloseOrbit.h"
 #include "game/AddPlayerSlotCounterDelta.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
 #include "game/fn_8001149C.h"
@@ -968,10 +968,10 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (!(lv->flags & 0x400)) {
         if ((lv->flags & 0x02000000) && ((u8 *) anim->extraData)[0x7A] != 0x1E) {
-            f32 diff = level->field8614 - actor->unk33C;
+            f32 diff = level->field8614 - actor->goalDistance;
 
             if (fabsf(diff) > 0.05f) {
-                actor->unk33C = 0.125f * diff + actor->unk33C;
+                actor->goalDistance = 0.125f * diff + actor->goalDistance;
             } else {
                 lv->flags &= ~0x02000000;
             }
@@ -1027,11 +1027,11 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
                         level->field8610 = 1.0f;
                     }
                 }
-                if (actor->unk33C > 1.75f) {
-                    actor->unk33C = actor->unk33C - 0.1f;
+                if (actor->goalDistance > 1.75f) {
+                    actor->goalDistance = actor->goalDistance - 0.1f;
                 }
-                if (actor->unk334 > -(PI_F / 4.0f)) {
-                    actor->unk334 = actor->unk334 - DEG_TO_RAD(1.0f);
+                if (actor->goalPitch > -(PI_F / 4.0f)) {
+                    actor->goalPitch = actor->goalPitch - DEG_TO_RAD(1.0f);
                 }
 
                 {
@@ -1059,7 +1059,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         case 19:
         case 24:
             if (actor->status != 0x11) {
-                fn_800BCBF8((s32) actor, (s32) anim);
+                StartSceneViewCloseOrbit(actor, anim);
             }
             break;
 
@@ -1104,10 +1104,10 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             if (!(lv->flags & 0x02000000)) {
                 lv->flags |= 0x02000000;
-                level->field8614 = actor->unk33C;
+                level->field8614 = actor->goalDistance;
             }
-            if (actor->unk33C < 5.0f) {
-                actor->unk33C = actor->unk33C + 0.1f;
+            if (actor->goalDistance < 5.0f) {
+                actor->goalDistance = actor->goalDistance + 0.1f;
             }
             break;
 
@@ -1531,7 +1531,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             lv->flags &= 0xBFFFFFFC;
             view = ActivateSceneView(scene, 0);
             view->status = 1;
-            fn_800BDA6C(view);
+            ResetSceneViewOrbit(view);
             SetupVec3AddPairedSingle(view, child1, kRoundDataField0x3CZero, lbl_8029E9F4, kRoundDataField0x3CZero);
             OrbitSceneViewCamera(view, &child1->rot[2], 1);
             level->aimFrom = anim->pos;

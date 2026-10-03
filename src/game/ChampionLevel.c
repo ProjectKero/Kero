@@ -147,7 +147,7 @@
 #include "game/FireActorMovementEvent.h"
 #include "game/SetupVec3AddPairedSingle.h"
 #include "game/StartActorEvent.h"
-#include "game/fn_800BCBF8.h"
+#include "game/StartSceneViewCloseOrbit.h"
 #include "game/SetActorExtraDataFields0x114And0x7E.h"
 #include "game/fn_8001149C.h"
 #include "game/ResolvedCourseHandle.h"
@@ -3213,13 +3213,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
         s32 flags = (s32) level->flags;
         if (!(flags & 0x400)) {
             if ((flags & 0x02000000) && ((u8) ((RenderSlotExtraData *) frog->extraData)->pose != 0x1E)) {
-                f32 prev = view->unk33C;
+                f32 prev = view->goalDistance;
                 /* Real fabsf() gate - m2c cannot decode `ps_abs`, its raw
                  * output rendered this as a plain (wrong) `>` comparison
                  * missing the absolute value entirely. */
                 f32 diff = level->field8614 - prev;
                 if (fabsf(diff) > 0.05f) {
-                    view->unk33C = (f32) ((0.125f * diff) + prev);
+                    view->goalDistance = (f32) ((0.125f * diff) + prev);
                 } else {
                     level->flags &= 0xFDFFFFFF;
                 }
@@ -3302,15 +3302,15 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                                 }
                             }
                             {
-                                f32 trailFade1 = view->unk33C;
+                                f32 trailFade1 = view->goalDistance;
                                 if (trailFade1 > 1.75f) {
-                                    view->unk33C = (f32) (trailFade1 - 0.1f);
+                                    view->goalDistance = (f32) (trailFade1 - 0.1f);
                                 }
                             }
                             {
-                                f32 trailFade2 = view->unk334;
+                                f32 trailFade2 = view->goalPitch;
                                 if (trailFade2 > -0.7853982f) {
-                                    view->unk334 = (f32) (trailFade2 - 0.017453292f);
+                                    view->goalPitch = (f32) (trailFade2 - 0.017453292f);
                                 }
                             }
 
@@ -3351,7 +3351,7 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                 case 19:
                 case 24:
                     if (view->status != 0x11) {
-                        fn_800BCBF8((s32) view, (s32) frog);
+                        StartSceneViewCloseOrbit(view, frog);
                     }
                     return -1;
 
@@ -3418,13 +3418,13 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                         s32 flags7 = (s32) level->flags;
                         if (!(flags7 & 0x02000000)) {
                             level->flags = (s32) (flags7 | 0x02000000);
-                            level->field8614 = (f32) view->unk33C;
+                            level->field8614 = (f32) view->goalDistance;
                         }
                     }
                     {
-                        f32 shakeAngle = view->unk33C;
+                        f32 shakeAngle = view->goalDistance;
                         if (shakeAngle < 5.0f) {
-                            view->unk33C = (f32) (shakeAngle + 0.1f);
+                            view->goalDistance = (f32) (shakeAngle + 0.1f);
                         }
                     }
                     return -1;
@@ -4110,7 +4110,7 @@ void PlaceAimTurnChildActors(PlayerState *player, Actor *child, Actor *childB) {
  * and, for the newly active slot, sets up a targeting reticle/marker
  * texture (`PlaceAimTurnChildActors`, `SetTargetIdAndFlag`, `FireActorMovementEvent`,
  * `SetAnimChannelNodeFlag`/`SwitchAnimChannel`) and its own aim-preview trail render state
- * (`NormalizeVec3`/`ActivateSceneView`/`fn_800BDA6C`/`SetupVec3AddPairedSingle`/
+ * (`NormalizeVec3`/`ActivateSceneView`/`ResetSceneViewOrbit`/`SetupVec3AddPairedSingle`/
  * `OrbitSceneViewCamera` - same aim-preview subsystem as game/DrawChampionAimRibbon.c).
  * Finally computes a ballistic "power" value (`arg0->0x300`): base range
  * via `CalcProjectileRange`, refined against the real target distance
@@ -4349,9 +4349,9 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                  * elsewhere, not dead code. */
                 ScaleVec(&arg0->sweep.extraAccel, &arg0->windDir, 0.5f * arg0->windSpeed);
                 {
-                    void *newActor = ActivateSceneView(scene, 0);
-                    M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
-                    fn_800BDA6C(newActor);
+                    SceneView *newActor = ActivateSceneView(scene, 0);
+                    newActor->status = 1;
+                    ResetSceneViewOrbit(newActor);
                     SetupVec3AddPairedSingle(newActor, rec2->frog, 0.0f, 1.0f, 0.0f);
                     OrbitSceneViewCamera(newActor, &arg0->aimDir, TRUE);
 

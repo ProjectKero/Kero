@@ -47,13 +47,13 @@
 #include "game/IsInLocalRadius.h"
 #include "game/HandOverSceneView.h"
 #include "game/StartSceneView.h"
-#include "game/fn_800BCBF8.h"
+#include "game/StartSceneViewCloseOrbit.h"
 #include "game/Scene.h"
 #include "game/OpDecrementActorCounterByte0x32.h"
 #include "game/OpIncrementActorCounterByte0x32.h"
 #include "game/OpReleasePoolNodeFromScene.h"
 #include "game/OpReleaseActorPoolNode.h"
-#include "game/OpForwardConditionalCall3.h"
+#include "game/OpStartCloseOrbitCamera.h"
 #include "game/OpSettleYOnGround.h"
 #include "game/OpForwardConfigureActor.h"
 #include "game/OpForwardExtraDataFloatField0x2C.h"
@@ -1293,13 +1293,13 @@ void OpInitActorCode3B(ActorEventRecord *record, void *stack) {
  * @note Size: 0x34
  * @note Match: 100.00% (fuzzy)
  *
- * Target not independently landed. If stack[-1] is non-zero, calls
- * fn_800BCBF8(g_scene's own +0xC field, stack[-1]).
+ * Script argument: an actor. When it is not NULL, the active view starts
+ * the close orbit camera around it.
  */
-void OpForwardConditionalCall3(ActorEventRecord *dest, void *stackRaw) {
+void OpStartCloseOrbitCamera(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
     if (stack[-1] != 0) {
-        fn_800BCBF8((s32) g_scene->activeView, stack[-1]);
+        StartSceneViewCloseOrbit(g_scene->activeView, (Actor *) stack[-1]);
     }
 }
 

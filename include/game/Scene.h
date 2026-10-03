@@ -110,13 +110,14 @@ typedef struct SceneView {
     Vec lookGoal;            /* +0x31C: status 3 eases lookTarget toward this */
     Vec eyeGoal;             /* +0x328: where the eye is headed; the aim-input steps put it
                               * on the aim line, at its current distance and height */
-    f32 unk334;              /* +0x334..+0x34C: reset by StartSceneViewFollow */
-    f32 unk338;
-    f32 unk33C;
-    f32 unk340;
-    f32 unk344;
-    f32 unk348;
-    f32 unk34C;
+    /* The orbit/follow camera's tuning (ResetSceneViewOrbit sets defaults): */
+    f32 goalPitch;           /* +0x334: radians, pitch eases toward it */
+    f32 pitch;               /* +0x338 */
+    f32 goalDistance;        /* +0x33C: distance eases toward it */
+    f32 distance;            /* +0x340: from the eye to the followed point */
+    f32 savedDistance;       /* +0x344: distance as of the last unobstructed step */
+    f32 springStiffness;     /* +0x348: pull of the eye toward `distance` */
+    f32 springDamping;       /* +0x34C */
     union {
     struct {
         Vec unk350;              /* +0x350: with status 3, kept on the aim line likewise */

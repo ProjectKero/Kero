@@ -1975,7 +1975,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     SetVecXYZ(&view->camera.eye.x, 0.0f, 0.0f, -4e+01f);
     UpdateSceneViewProjection(view);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
-    fn_800BDA6C(view);
+    ResetSceneViewOrbit(view);
 
     if (state->overrideTextureId != -1 && (slot = g_actorTable[3]) != NULL) {
         DrawItemList *binding = GetTextureCacheSlot(

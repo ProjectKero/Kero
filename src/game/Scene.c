@@ -798,7 +798,7 @@ static inline void InitSceneView(SceneView *view) {
     UpdateSceneViewProjection(view);
     SetSceneCameraLookAt(&view->camera, &view->camera.eye, &target, &up);
     BuildCameraViewMtx(&view->camera, view->viewMtx);
-    fn_800BDA6C(view);
+    ResetSceneViewOrbit(view);
 }
 
 
