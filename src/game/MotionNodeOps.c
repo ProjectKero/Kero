@@ -28,10 +28,17 @@ extern u8 lbl_802634D8[0x28];
 
 
 
+typedef struct fn_80032D40_Sub {
+    u8 pad18[0x18];
+    f32 thresholds1[1]; /* +0x18, aliases StepTextureKeyframeMotion's thresholds[i+1], indexed */
+    u8 pad1c[0x18];
+    u32 entries[1]; /* +0x34, indexed: the packed colors */
+} fn_80032D40_Sub;
+
 /**
  * @note Address: 0x80032D40
  * @note Size: 0x54
- * @note Match: 92.26% (fuzzy)
+ * @note Match: 100.00% (fuzzy)
  *
  * Appends one keyframe to an actor's keyframe-timer sub-object at
  * arg0's own +0x74 - the same object StepTextureKeyframeMotion receives as its own
@@ -54,15 +61,6 @@ extern u8 lbl_802634D8[0x28];
  * stays implicitly 0); every later call instead adds `farg0` onto the
  * previous entry's cumulative total.
  */
-typedef struct fn_80032D40_Sub {
-    u8 pad18[0x18];
-    f32 thresholds1[1]; /* +0x18, aliases StepTextureKeyframeMotion's thresholds[i+1], indexed */
-    u8 pad1c[0x18];
-    u32 entries[1]; /* +0x34, indexed: the packed colors */
-} fn_80032D40_Sub;
-
-
-
 /**
  * @note Address: 0x80032DE4
  * @note Size: 0x114

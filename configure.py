@@ -1312,7 +1312,7 @@ config.libs = [
             Object(Matching, "zlib/zcalloc.c", extra_cflags=["-DSTDC=1", "-DNO_ERRNO_H=1"]),
             Object(Matching, "game/FadeState.c"),
             Object(Matching, "game/InitRumbleChannelPattern.c"),
-            Object(NonMatching, "game/DriveRumbleMotor.c"),  # m2c_sweep gap scan: per-frame pad-rumble motor driver (calls PADControlMotor) - see file's own top comment. CORRECTED 2026-09-10: false "TRUE 100%" claim (40 real diffs) - see fn_8013F764.c's own comment for the audit that found this whole cluster.
+            Object(Matching, "game/DriveRumbleMotor.c"),
             Object(Matching, "game/AdvanceRumbleWaveforms.c"),
             Object(NonMatching, "game/RumbleWaveforms.c"),  # one retail TU: the controller-rumble waveforms share one .sdata2 pool
             Object(Matching, "game/SetIndirectWord.c"),

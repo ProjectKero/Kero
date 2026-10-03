@@ -5379,7 +5379,7 @@ void FinishChampionLevelLoad(void *ctx_) {
         *(s32 *) (ctx + 0x7C) = 0;
     }
     *(u32 *) (ctx + 4) |= 0x400000;
-    SetIndirectWord(g_padRumbleChannels, (g_currentSaveSlot->flags >> 2) & 1);
+    SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
 }
 
 /* CONFIRMED via direct DOL byte read (.data:0x80167518, 7 consecutive

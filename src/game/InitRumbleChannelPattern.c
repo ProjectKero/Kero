@@ -11,13 +11,13 @@
  * channels follow a 4-byte header) on waveform 1, inactive and ramping
  * up from `bound` at `rateUp` toward `max`, then down at `rateDown`.
  */
-void InitRumbleChannelPattern(void *table, s32 index, f32 rateUp, f32 rateDown, f32 max, f32 bound) {
+void InitRumbleChannelPattern(PadRumbleTable *table, s32 index, f32 rateUp, f32 rateDown, f32 max, f32 bound) {
     VibrationWaveformChannel *channel;
 
     if (table == NULL) {
         return;
     }
-    channel = (VibrationWaveformChannel *) ((u8 *) table + index * sizeof(VibrationWaveformChannel) + 4);
+    channel = &table->channels[index];
     channel->flags.reserved = 1;
     channel->flags.active = 0;
     channel->direction = 0;

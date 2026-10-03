@@ -301,7 +301,7 @@ s32 UpdateJpTitleOptionsPhase(void *ctx_, PadSlot *pad, f32 dt) {
             } else {
                 g_currentSaveSlot->flags &= ~4;
             }
-            SetIndirectWord(g_padRumbleChannels, (g_currentSaveSlot->flags >> 2) & 1);
+            SetIndirectWord(&g_padRumbleChannels->enabled, (g_currentSaveSlot->flags >> 2) & 1);
         }
         sound = 0x179;
         next = 0;
@@ -736,7 +736,7 @@ void InitJpTitleState(void) {
     }
     blob->asset = asset;
 
-    SetIndirectWord(g_padRumbleChannels, g_currentSaveSlot->flags >> 1 & 1);
+    SetIndirectWord(&g_padRumbleChannels->enabled, g_currentSaveSlot->flags >> 1 & 1);
 
     {
         AlignedColor4f colorStart = {{0.0f, 0.0f, 0.0f, 1.0f}};

@@ -2567,7 +2567,7 @@ void ExitPicwickState(void) {
 
     ResetScene(g_scene);
 
-    SetIndirectWord(g_padRumbleChannels, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
+    SetIndirectWord(&g_padRumbleChannels->enabled, ((u16) M2C_FIELD(g_currentSaveSlot, u16 *, 0x3E) >> 2U) & 1);
 
     Z_Free(g_picwickState);
 
