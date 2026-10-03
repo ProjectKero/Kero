@@ -237,25 +237,6 @@ extern const f32 lbl_8029DE48;
 extern const f32 lbl_8029DE58;
 extern const f32 lbl_8029DE5C;
 
-extern const f32 lbl_8029D1A0;
-extern const f32 lbl_8029D1A4;
-extern const f32 lbl_8029D1A8;
-extern const f32 lbl_8029D1AC;
-extern const f32 lbl_8029D1B0;
-extern const f32 lbl_8029D1B4;
-extern const f32 lbl_8029D1B8;
-extern const f32 lbl_8029D1BC;
-extern const f32 lbl_8029D1C0;
-extern const f32 lbl_8029D1C4;
-extern const f32 lbl_8029D1C8;
-extern const f32 lbl_8029D1CC;
-extern const f32 lbl_8029D1D0;
-extern const f32 lbl_8029D1D4;
-extern const f32 lbl_8029D1E4;
-extern const f32 lbl_8029D1E8;
-extern const f32 lbl_8029D1EC;
-extern const f32 lbl_8029D1F0;
-extern const f32 lbl_8029D1E0;
 
 extern const f32 lbl_8029E878;
 extern const f32 lbl_8029E87C;
