@@ -314,7 +314,7 @@ s32 UpdateSplineCarrierState(Scene *scene, void *unused, SplineCarrierContext *c
     if (ctx->flags & 2) {
         Actor *rider = ctx->rider;
 
-        GetAttachPointPositions(ctx->carrier, 3, lbl_8029BC88, attach, 0);
+        GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);
         SubVec(&span, &attach[2], &attach[0]);
         ScaleAddVec(&rider->pos, &span, 0.5f, &attach[0]);
         SubVec(&rider->rot[2], &attach[1], &attach[0]);
@@ -435,7 +435,7 @@ s32 UpdateSplineCarrierRideState(Scene *scene, void *unused, SplineCarrierContex
     }
     if (ctx->flags & 2) {
         rider = ctx->rider;
-        GetAttachPointPositions(ctx->carrier, 3, lbl_8029BC88, attach, 0);
+        GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);
         SubVec(&span, &attach[2], &attach[0]);
         ScaleAddVec(&rider->pos, &span, 0.5f, &attach[0]);
         SubVec(&rider->rot[2], &attach[1], &attach[0]);
@@ -511,7 +511,7 @@ s32 UpdateSplineCarrierWaitState(Scene *scene, void *unused, SplineCarrierContex
     if (ctx->flags & 2) {
         Actor *rider = ctx->rider;
 
-        GetAttachPointPositions(ctx->carrier, 3, lbl_8029BC88, attach, 0);
+        GetAttachPointPositions(ctx->carrier, 3, g_actorCode0DAttachPoints, attach, 0);
         SubVec(&span, &attach[2], &attach[0]);
         ScaleAddVec(&rider->pos, &span, 0.5f, &attach[0]);
         SubVec(&rider->rot[2], &attach[1], &attach[0]);

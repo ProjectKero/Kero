@@ -47,6 +47,6 @@ typedef struct SplineCarrierContext {
 } SplineCarrierContext;
 
 /* The attach point indices of the gadget's carrier (3 of them are used). */
-extern u16 lbl_8029BC88[4];
+extern u16 g_actorCode0DAttachPoints[4];
 
 #endif

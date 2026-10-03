@@ -661,7 +661,7 @@ PSVEC_INLINE void LerpColor(register GXColor *dst, register GXColor *a, register
 
 /* The pair every u8 -> float color dequantize multiplies by (game/StepTrailPool.c and
  * the level-state color blend). */
-extern f32 lbl_8029BFFC[2];
+extern f32 g_colorByteScale[2];
 
 /* dst[0..3] = the four bytes at `src` as floats times `scale` (a pair), through
  * GQR2 (u8 loads). Returns the scale pair it loaded, for UnpackColor4fK. */

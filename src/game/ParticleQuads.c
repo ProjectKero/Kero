@@ -446,7 +446,7 @@ void DrawParticleFlipbookQuads(SceneView *view, Actor *node, void *item) {
                 cameraMtx.m[3][2] = p->pos.z;
             }
             TransformPoints(cameraMtx.m, quad, quad, 4);
-            GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + lbl_8029BD10[((ParticleTask *) item)->flipbookFrame] * 8, 4);
+            GXSetArray(GX_VA_TEX0, lbl_8024FAA0 + g_flipbookTexCoordIndex[((ParticleTask *) item)->flipbookFrame] * 8, 4);
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(quad[0][0], quad[0][1], quad[0][2]);
             GXColor4u8(color[0], color[1], color[2], color[3]);

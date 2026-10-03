@@ -45,7 +45,7 @@
  *
  * Tick of a code 0x1E actor (InitActorCode1E), a launcher with a state machine
  * over the phase logs. 0: after a rest of 1.0f seconds it takes hold
- * of the level's player when the player is within lbl_8029BD18 of it on the
+ * of the level's player when the player is within g_launcherGrabRadius of it on the
  * ground plane and just above it (the player is moved onto it, event 1 and the
  * first log run), state 1. 1: waits the first duration, then plays the second
  * log, starts the tracker and a sound (2). 2: waits the second duration, then
@@ -78,7 +78,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 f32 dx = actor->pos.x - player->pos.x;
                 f32 dz = actor->pos.z - player->pos.z;
 
-                if (dz * dz + dx * dx <= lbl_8029BD18 * lbl_8029BD18
+                if (dz * dz + dx * dx <= g_launcherGrabRadius * g_launcherGrabRadius
                     && player->pos.y < 1.4f + (2.0f + extra->home.y)
                     && !(((CarriedExtraData *) player->extraData)->flags & 0x80)) {
                     s32 i;
@@ -216,7 +216,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 player->pos = actor->pos;
                 extra->carried->pos.y = extra->carried->pos.y + 3.86f;
                 launchDir = g_unitAxes[2];
-                reach = CalcProjectileSpeed(1.2f * lbl_8029BD18, -45.0f, part->gravityScale);
+                reach = CalcProjectileSpeed(1.2f * g_launcherGrabRadius, -45.0f, part->gravityScale);
                 spread = extra->maxSpeed - reach;
                 random = MTRandomFloat();
                 speed = reach + Fmodf(random, spread);
@@ -294,7 +294,7 @@ void SetActorExtraDataShortFields0x38And0x3AAndFloatField0x50(void *actor, s32 a
  * that records its phase logs, the actor itself and its position as home,
  * state 5 (TickActorCode1E puts it at rest), a yaw spread of 0x1E degrees and
  * a launch speed ceiling of 5.5. When ctx has flag 0x10000000 the grab radius
- * lbl_8029BD18 is scaled by its X scale. Returns ctx.
+ * g_launcherGrabRadius is scaled by its X scale. Returns ctx.
  */
 Actor *InitActorCode1E(Actor *ctx) {
     ActorCode1EExtraData *extra;
@@ -311,7 +311,7 @@ Actor *InitActorCode1E(Actor *ctx) {
     extra->yawSpread = 0x1E;
     extra->maxSpeed = 5.5f;
     if (ctx->flags & 0x10000000) {
-        lbl_8029BD18 *= ctx->scale.x;
+        g_launcherGrabRadius *= ctx->scale.x;
     }
     ctx->flags |= 0x20;
     return ctx;

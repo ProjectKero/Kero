@@ -1,7 +1,7 @@
 """Usage: python tools/rename_symbols.py OLD=NEW [OLD=NEW ...]
 
-Renames symbols in config/GKREB2/symbols.txt, config/GKREB2/actor_opcode_table.txt
-(regenerating include/game/ActorEventOpcode.h when it changes) and every
+Renames symbols in config/GKREB2/symbols.txt, config.yml's force_active list,
+config/GKREB2/actor_opcode_table.txt (regenerating include/game/ActorEventOpcode.h when it changes) and every
 whole-word use in src/ and include/ (skipping #include lines and the
 imported MusyX tree src/musyx, include/musyx, which already uses the real
 names). Delete build/GKREB2/config.json afterwards so dtk re-splits with
@@ -38,6 +38,15 @@ for top in ('src', 'include'):
             if t != s:
                 open(q, 'w', encoding='latin-1', newline='').write(t)
                 print('updated', q)
+
+# force_active keeps unreferenced data alive by name; a stale entry silently
+# lets mwld dead-strip it.
+p = 'config/GKREB2/config.yml'
+s = open(p, encoding='utf-8', newline='').read()
+t = re.sub(r'^(  - )(%s)$' % '|'.join(map(re.escape, ren)), lambda m: m.group(1) + ren[m.group(2)], s, flags=re.M)
+if t != s:
+    open(p, 'w', encoding='utf-8', newline='').write(t)
+    print('updated', p)
 
 p = 'config/GKREB2/actor_opcode_table.txt'
 s = open(p, encoding='utf-8', newline='').read()

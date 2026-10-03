@@ -26,7 +26,7 @@ typedef struct FoundNodeResult {
 } FoundNodeResult;
 
 /* The ground plane FindNearestNodeAndCacheResult last found. */
-extern Plane lbl_80269940;
+extern Plane g_octreeHitPlane;
 
 s32 PushSphereOutOfOctreeNode(OctreeNode *node, SphereSweep *query);
 s32 PushSphereOutOfLeafFaces(OctreeNode *node, SphereSweep *query);

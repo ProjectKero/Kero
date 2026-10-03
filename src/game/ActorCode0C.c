@@ -565,11 +565,11 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 s32 tblIdx = M2C_FIELD(flags, s32 *, 0xB8);
                 u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
-                SetConfigStateWord((s8) lbl_8029BD28, wordIdx + ((u32) ((tblIdx | ~0x2EE) - ((u32) (tblIdx - 0x2EE) >> 1U)) >> 0x1FU));
+                SetConfigStateWord((s8) g_configStateIndex, wordIdx + ((u32) ((tblIdx | ~0x2EE) - ((u32) (tblIdx - 0x2EE) >> 1U)) >> 0x1FU));
             }
             if (M2C_FIELD(flags, s32 *, 0) & 0x80000000) {
                 if ((u8) st->field02 == 0) {
-                    st->field02 = (u8) CompareConfigStateWords((s8) lbl_8029BD28);
+                    st->field02 = (u8) CompareConfigStateWords((s8) g_configStateIndex);
                 }
                 st->counter = (u8) (st->counter + 1);
                 if (((u8) st->field02 != 0) || ((u8) st->counter >= 5U)) {

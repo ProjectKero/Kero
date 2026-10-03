@@ -56,31 +56,31 @@ char *g_languagePreviewStrings[5] = {
  * below where one was found and retyped accordingly. */
 
 
-extern u8 lbl_8029BCC8[];
-extern u8 lbl_8029BCD0[];
-extern u8 lbl_8029BCD8[];
-extern u8 lbl_8029BCE0[];
-extern u8 lbl_8029BCE8[];
-extern u8 lbl_8029BCF0[];
-extern u8 lbl_8029BCF8[];
+extern u8 g_buyChoiceJp[];
+extern u8 g_yesNoEn[];
+extern u8 g_yesNoEs[];
+extern u8 g_yesNoFr[];
+extern u8 g_yesNoDe[];
+extern u8 g_yesNoIt[];
+extern u8 g_wantChoiceJp[];
 extern u8 lbl_8029D84C[];
 
 void *lbl_8016A354[6] = {
-    (void*)lbl_8029BCC8,
-    (void*)lbl_8029BCD0,
-    (void*)lbl_8029BCD8,
-    (void*)lbl_8029BCE0,
-    (void*)lbl_8029BCE8,
-    (void*)lbl_8029BCF0,
+    (void*)g_buyChoiceJp,
+    (void*)g_yesNoEn,
+    (void*)g_yesNoEs,
+    (void*)g_yesNoFr,
+    (void*)g_yesNoDe,
+    (void*)g_yesNoIt,
 };
 
 void *lbl_8016A36C[6] = {
-    (void*)lbl_8029BCF8,
-    (void*)lbl_8029BCD0,
-    (void*)lbl_8029BCD8,
-    (void*)lbl_8029BCE0,
-    (void*)lbl_8029BCE8,
-    (void*)lbl_8029BCF0,
+    (void*)g_wantChoiceJp,
+    (void*)g_yesNoEn,
+    (void*)g_yesNoEs,
+    (void*)g_yesNoFr,
+    (void*)g_yesNoDe,
+    (void*)g_yesNoIt,
 };
 
 void *lbl_8016A384[6] = {

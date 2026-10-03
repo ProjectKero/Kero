@@ -356,7 +356,7 @@ extern const f32 lbl_8029CB2C;
 extern const f32 lbl_8029CB30;
 
 
-extern f32 lbl_8029BC48;
+extern f32 g_groundMoveDamping;
 
 
 extern s16 lbl_80169554[]; /* per-hazard marker-callback-index table, indexed by GetCoursePlanetIndex()'s own return - real element count/shape unconfirmed */
@@ -2072,7 +2072,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
  * `obj->0x2C... += velAccum * ((lbl_8029CAD0*dt) / obj->0x18)` (against
  * `obj->0x2C`'s own ORIGINAL, still-unscaled value) - and if `obj->0x0`
  * bit 0x100 is set (left over from a prior frame's reflection below),
- * damps it by `lbl_8029BC48`.
+ * damps it by `g_groundMoveDamping`.
  *
  * Resets a second accumulator to 0 and, if the pool-node list is
  * non-empty, sweeps the collision tree around `posAccum`
@@ -2154,7 +2154,7 @@ void UpdateGroundProbeMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 
         ScaleAddVec(&arg1->moveVelocity, &arg1->moveVelocity, scale / arg1->scale, &velAccum);
 
         if (arg1->flags & 0x100) {
-            ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, lbl_8029BC48);
+            ScaleVec(&arg1->moveVelocity, &arg1->moveVelocity, g_groundMoveDamping);
         }
 
         push.x = lbl_8029CAD4;

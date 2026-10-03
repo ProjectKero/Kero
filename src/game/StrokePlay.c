@@ -2609,7 +2609,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
  *    the zone-descriptor copy - not present in Attract Mode's init at all.
  *
  * 4) No "already-shuffled round-data" special case: Attract Mode's own init
- *    has an extra block (gated on `lbl_8029BD80`) that feeds a pre-shuffled
+ *    has an extra block (gated on `g_attractCourseStep`) that feeds a pre-shuffled
  *    `NewGameSetup.c` course-table entry into the newly spawned main actor's
  *    height/pitch fields when this level was entered via the "Start a game"
  *    flow. StrokePlay's init has NO such block anywhere - it goes straight

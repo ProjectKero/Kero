@@ -23,6 +23,6 @@ typedef struct ConfigState {
 } ConfigState; /* 0x18 bytes */
 
 /* The index the actor states pass, as the ignored argument, to the config word functions. */
-extern u8 lbl_8029BD28;
+extern u8 g_configStateIndex;
 
 #endif

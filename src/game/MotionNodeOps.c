@@ -21,7 +21,7 @@
 
 
 /* The header copy FadeTargetDrawCallback edits before installing it. */
-extern u8 lbl_802634D8[0x28];
+extern u8 g_drawItemListCopy[0x28];
 
 
 
@@ -157,8 +157,8 @@ BOOL FadeTargetDrawCallback(Actor *root, void *arg) {
     SetRenderOption(RENDER_OPTION_BLEND_ENABLE, 1);
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
-    memcpy(lbl_802634D8, list, 0x24);
-    copy = (DrawItemList *) lbl_802634D8;
+    memcpy(g_drawItemListCopy, list, 0x24);
+    copy = (DrawItemList *) g_drawItemListCopy;
 
     if (copy->itemCount == 0) {
         u8 alpha = (f32) copy->defaultChanColor.rgba.a * state->u.fade.remaining;

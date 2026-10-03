@@ -1109,7 +1109,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
 /* The attract-mode course sequence: the step StartNewGameSetup is on
  * (-1 before the first) and the g_levelTable indices it plays. */
-extern s8 lbl_8029BD80;
+extern s8 g_attractCourseStep;
 extern u16 g_attractCourseOrder[6];
 /* The 40-entry course table, 0x2C bytes per course. */
 extern u8 g_levelTable[40 * 0x2C];
@@ -1134,7 +1134,7 @@ static inline u8 *GetAttractCourseEntry(s8 step) {
  * play's UpdateStrokePlayPowerPhase (game/UpdateStrokePlayPowerPhase.c): the
  * first call arms the oscillating power meter (LevelData.shot). With no pad
  * the meter stops by itself once it passes the selected course's target
- * (`g_levelTable[g_attractCourseOrder[lbl_8029BD80]]+0x28`, read through a NULL
+ * (`g_levelTable[g_attractCourseOrder[g_attractCourseStep]]+0x28`, read through a NULL
  * record when the new-game step is outside 0 to 3, as retail does) minus
  * 0.02, and the phase ends with 3. With a pad it ends with 1 on the cancel
  * bit and with 3 on the confirm bit, snapping the meter to 1.0 first when
@@ -1164,10 +1164,10 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
         u8 *entry;
         f32 target;
 
-        if ((s8) lbl_8029BD80 < 0 || (s8) lbl_8029BD80 >= 4) {
+        if ((s8) g_attractCourseStep < 0 || (s8) g_attractCourseStep >= 4) {
             entry = NULL;
         } else {
-            entry = g_levelTable + g_attractCourseOrder[(s8) lbl_8029BD80] * 0x2C;
+            entry = g_levelTable + g_attractCourseOrder[(s8) g_attractCourseStep] * 0x2C;
         }
 
         target = *(f32 *) (entry + 0x28);
@@ -1362,7 +1362,7 @@ extern u8 lbl_8016E7B0[]; /* real array shape unconfirmed */
  * SetupStrokePlayTurnState (game/SetupStrokePlayTurnState.c). It has no
  * scripted throw kinds: the launch comes from the selected course's record
  * in `g_levelTable` (found through the shuffled course list at
- * `g_attractCourseOrder`, when the new-game step `lbl_8029BD80` is in 0 to 3), which
+ * `g_attractCourseOrder`, when the new-game step `g_attractCourseStep` is in 0 to 3), which
  * can override the tee spot, facing, launch angle and speed. It also ends by
  * seeding the camera dispatch loop (StepSceneViewFrames) and has no
  * game-state change when everyone has finished.
@@ -1377,12 +1377,12 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     u8 *cfg;
 
     if (lv->phaseFrames == 0) {
-        if ((s8) lbl_8029BD80 < 0) {
+        if ((s8) g_attractCourseStep < 0) {
             cfg = NULL;
-        } else if ((s8) lbl_8029BD80 >= 4) {
+        } else if ((s8) g_attractCourseStep >= 4) {
             cfg = NULL;
         } else {
-            cfg = g_levelTable + (g_attractCourseOrder[(s8) lbl_8029BD80] * 0x2C);
+            cfg = g_levelTable + (g_attractCourseOrder[(s8) g_attractCourseStep] * 0x2C);
         }
 
         if (level->snapshots != NULL) {
@@ -1643,8 +1643,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
  * - confirmed via ground-truth disasm at this exact call site: only r3-r8
  * (6 GPRs) are set up before the `bl`. */
 
-extern f32 lbl_8029BD84;   /* a 2nd copy of the same value stored into lbl_8029BD88 below - real purpose (2 mirrored globals) unconfirmed */
-extern f32 lbl_8029BD88;
+extern f32 g_attractShakeY;   /* a 2nd copy of the same value stored into g_attractShakeX below - real purpose (2 mirrored globals) unconfirmed */
+extern f32 g_attractShakeX;
 
 extern TexturedRect lbl_8016E76C; /* a real TexturedRect (uv rect), matches DrawQuadAtCorners' own confirmed struct */
 
@@ -1791,8 +1791,8 @@ typedef enum AttractSubstate {
  * Champion's own code and game/ShopMenuGrid.c already use, just a
  * different fixed index than Champion's own `[7]` "camera target" slot -
  * then draws a screen-space quad at corners derived from
- * its 32/128/150/370 constants and the "shake"-style `lbl_8029BD84`/
- * `lbl_8029BD88` pair), bound to the texture of the render slot's
+ * its 32/128/150/370 constants and the "shake"-style `g_attractShakeY`/
+ * `g_attractShakeX` pair), bound to the texture of the render slot's
  * shape (its first primitive's).
  *
  * CONFIRMED 2026-09-10: this quad IS the pulsing "DEMO" watermark the user
@@ -1908,15 +1908,15 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         /* The SinPoly result feeds a real
          * scalar "shake" computation (`kOne - shakeScale *
-         * fabsf(result)`) stored into both `lbl_8029BD88`/`lbl_8029BD84` -
+         * fabsf(result)`) stored into both `g_attractShakeX`/`g_attractShakeY` -
          * confirmed via disasm (`ps_abs`/`fnmsubs` on the scalar return,
          * NOT the paired-single quantize-store class this project usually
          * hand-transcribes as an asm island; plain C reproduces it here).
          * This SAME pair directly drives the pulsing quad drawn near the
          * end of this function (CONFIRMED 2026-09-10 to be the "DEMO"
          * watermark - see this file's own top comment) via
-         * `dx = 32.0f * lbl_8029BD88;
-         * dy = 128.0f * lbl_8029BD84;` - i.e. `shake` here is the
+         * `dx = 32.0f * g_attractShakeX;
+         * dy = 128.0f * g_attractShakeY;` - i.e. `shake` here is the
          * literal per-frame pulse scale, `base - constant*abs(sin(timer))`
          * shaped, matching the user's own independently-observed pulse
          * formula. Kept the name "shake" (matches the disasm idiom and an
@@ -1926,8 +1926,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
         {
             f32 result = SinPoly(g_attractModeTime);
             f32 shake = kOne - shakeScale * fabsf(result);
-            lbl_8029BD88 = shake;
-            lbl_8029BD84 = shake;
+            g_attractShakeX = shake;
+            g_attractShakeY = shake;
         }
 
         {
@@ -2069,8 +2069,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             BindTextTexture(shape->firstPrimitive.textureId);
             SetTevPresetB(1);
 
-            dx = 32.0f * lbl_8029BD88;
-            dy = 128.0f * lbl_8029BD84;
+            dx = 32.0f * g_attractShakeX;
+            dy = 128.0f * g_attractShakeY;
             DrawQuadAtCorners(&lbl_8016E76C, 1,
                 (s32) (150.0f - dy), (s32) (370.0f - dx),
                 (s32) (150.0f + dy), (s32) (370.0f + dx));
@@ -2346,8 +2346,8 @@ void InitLevelStateAttractMode(void) {
     /* Optional "already-shuffled" round-data feed from NewGameSetup.c's
      * own multi-tick "start a new game" sequence - only live when this
      * level was entered via that exact flow. */
-    if ((s8) lbl_8029BD80 >= 0 && (s8) lbl_8029BD80 < 4) {
-        u8 *entry = g_levelTable + g_attractCourseOrder[(s8) lbl_8029BD80] * 0x2C;
+    if ((s8) g_attractCourseStep >= 0 && (s8) g_attractCourseStep < 4) {
+        u8 *entry = g_levelTable + g_attractCourseOrder[(s8) g_attractCourseStep] * 0x2C;
         Actor *frog = level->playerStates[0].frog;
 
         if (frog != NULL) {
@@ -2527,7 +2527,7 @@ void SeedNewGameRandomOrder(void) {
         MTRandom();
     }
 
-    lbl_8029BD80 = -1;
+    g_attractCourseStep = -1;
     memset(used, 0, 0x28);
 
     for (i = 0; i < 4; i++) {
@@ -2560,11 +2560,11 @@ s32 StartNewGameSetup(void) {
     s8 step;
     u8 *entry;
 
-    if (lbl_8029BD80 + 1 >= 4) {
+    if (g_attractCourseStep + 1 >= 4) {
         return 0;
     }
-    lbl_8029BD80++;
-    step = lbl_8029BD80;
+    g_attractCourseStep++;
+    step = g_attractCourseStep;
 
     if (step != 0) {
         LevelData *levelData = g_levelData;

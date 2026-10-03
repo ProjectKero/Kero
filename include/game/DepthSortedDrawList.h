@@ -66,6 +66,6 @@ typedef void (*ParticleItemDrawFn)(struct SceneView *view, Actor *node, void *it
 extern NodeItemDrawFn g_nodeItemDrawFns[32];
 extern ParticleItemDrawFn g_particleItemDrawFns[20];
 extern NodeHandleDrawFn g_nodeHandleDrawFns[6];
-extern ExtraDrawFn lbl_8029BDB0[];
+extern ExtraDrawFn g_extraDrawFns[];
 
 #endif

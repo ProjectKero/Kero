@@ -13,7 +13,6 @@ write_asm: true
 # Data that retail keeps but nothing references by name; mwld would dead-strip it.
 force_active:
   - __GXCurrentBP
-  - jumptable_801648C0
   - lbl_80164FB8
   - lbl_80165128
   - lbl_80165358
@@ -93,4 +92,4 @@ force_active:
   - lbl_8024A330
   - lbl_8024DD0C
   - lbl_8024F764
-  - lbl_802975B4
+  - g_boneMatricesPad

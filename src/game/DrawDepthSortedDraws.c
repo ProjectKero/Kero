@@ -56,7 +56,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
             SetChannelMtx(0, view->modelMtx.m);
         }
         if (draw->vertices != NULL) {
-            lbl_8029BDB0[draw->owner->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
+            g_extraDrawFns[draw->owner->drawKind * 2 + ((((u8) ((DrawItemHeader *) draw->item)->kind) >> 3) & 1)](
                 *(void **) (extra + 0xD0), draw->item, draw->vertices);
         } else if (!(((DrawItemHeader *) draw->item)->kind & 8)) {
             DrawShapePrimitive(draw->owner, draw->item);

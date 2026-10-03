@@ -7,7 +7,7 @@
  * then, reset by ResetLevelExitGlobalsGroupA). InitActorCollisionShape...
  * creates both; the level-exit ring actors write them into their
  * `shapeIndex` (+0x14). */
-extern s32 lbl_8029BD60;
-extern s32 lbl_8029BD64;
+extern s32 g_ringShapeIndex;
+extern s32 g_ringTargetShapeIndex;
 
 #endif

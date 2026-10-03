@@ -105,7 +105,7 @@ void DrawWidgetGlyphGrid(WidgetRecord *record, FontAtlasContext *atlas) {
             ASM {
                 psq_l  rg, 0(pIn), 0, 2
                 psq_l  ba, 2(pIn), 0, 2
-                la     pConst, lbl_8029BFFC(r0)
+                la     pConst, g_colorByteScale(r0)
                 psq_l  scale, 0(pConst), 0, 0
                 ps_mul rg, rg, scale
                 ps_mul ba, ba, scale

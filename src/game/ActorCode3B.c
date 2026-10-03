@@ -89,7 +89,7 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
     Vec fire;
     Vec step;
     Actor *held = ctx->held;
-    f32 scale = lbl_8029BD78;
+    f32 scale = g_cannonPitchScale;
     s32 i;
 
     ctx->timer = ctx->timer + scene->frameDt;
@@ -100,8 +100,8 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
     } else {
         f32 left = ctx->range - ctx->dist;
 
-        if (left <= lbl_8029BD7C) {
-            f32 frac = left / lbl_8029BD7C;
+        if (left <= g_cannonAimEaseRange) {
+            f32 frac = left / g_cannonAimEaseRange;
 
             if (frac < 0.0f) {
                 frac = 0.0f;

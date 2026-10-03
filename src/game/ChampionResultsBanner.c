@@ -117,7 +117,7 @@ s16 lbl_80173338[18][2] = {
 };
 
 /* The banner's scale bounce. */
-CurveChannel lbl_8029BDA0 = { 6, 33, lbl_80173230 };
+CurveChannel g_championBannerCurve = { 6, 33, lbl_80173230 };
 
 /* Where DrawBoundTextureQuad draws the bound texture (the whole texture). */
 TexturedRect lbl_80173380 = { 64, 176, 576, 304, 0, 0, 16384, 16384 };
@@ -284,7 +284,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
 
         if (progress < 33.0f) {
             f32 weights[2];
-            EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
+            EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
             if (weights[0] < 1e-07f || weights[1] < 1e-07f) {
                 /* real early-out: retail skips BindTextTexture/
                  * FlushChannelState/DrawFloatUvRectQuad entirely here, it
@@ -329,7 +329,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
         rank1 = params->players[0].id;
         SetFontAtlas(0);
         BindTextRenderState();
-        EvaluateCurveChannel(&lbl_8029BDA0, 6, weights, progress);
+        EvaluateCurveChannel(&g_championBannerCurve, 6, weights, progress);
 
         aHalf = lbl_80173338[rank1][0];
         bHalf = lbl_80173338[rank1][1];

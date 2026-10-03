@@ -343,7 +343,7 @@ static f32 ComputeBoxDiag(void) {
  *    returning ITS return value (the new shape's own index)
  *    as this function's own result - this is the value
  *    game/InitActorCollisionShapeAndLevelExitCallback.c caches into
- *    lbl_8029BD60/lbl_8029BD64 and writes back into `actor->shapeIndex`.
+ *    g_ringShapeIndex/g_ringTargetShapeIndex and writes back into `actor->shapeIndex`.
  *
  * NonMatching, 79.54% fuzzy - every struct write/loop bound/constant
  * confirmed via full disasm cross-check (see
@@ -608,10 +608,10 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
             if (previous != web) {
                 previous->state = SPIDERWEB_DONE;
             }
-            g_currentSpiderweb->param2 = lbl_8029BD60;
+            g_currentSpiderweb->param2 = g_ringShapeIndex;
         }
         g_currentSpiderweb = target;
-        target->param2 = lbl_8029BD64;
+        target->param2 = g_ringTargetShapeIndex;
         target->flags &= ~4;
         return 1;
     }
@@ -660,7 +660,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
     case SPIDERWEB_DONE:
         actor->flags |= 4;
         web->state = SPIDERWEB_IDLE;
-        actor->param2 = lbl_8029BD60;
+        actor->param2 = g_ringShapeIndex;
         if (g_currentSpiderweb == actor) {
             g_currentSpiderweb = NULL;
         }
@@ -889,7 +889,7 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
  * @note Size: 0x54
  * @note Match: 100% (fuzzy)
  *
- * Resets 6 s32 globals: lbl_8029BD60/lbl_8029BD64 to -1,
+ * Resets 6 s32 globals: g_ringShapeIndex/g_ringTargetShapeIndex to -1,
  * g_pickedActorsSettled/g_currentSpiderweb/g_pickedCount/g_pickedLoadCount to 0. Confirmed
  * caller is ResetLevelExitState (game/ResetLevelExitGlobals.c), called
  * unconditionally as the first step of ExitLevelState
@@ -897,8 +897,8 @@ void LoadPickedActors(s32 firstSlot, s32 count) {
  * 100%. Graduated out of the sweep pile.
  */
 void ResetPickedActorGlobals(void) {
-    lbl_8029BD60 = -1;
-    lbl_8029BD64 = -1;
+    g_ringShapeIndex = -1;
+    g_ringTargetShapeIndex = -1;
     g_currentSpiderweb = NULL;
     g_pickedLoadCount[0] = 0;
     g_pickedCount = 0;
@@ -950,11 +950,11 @@ s32 ResetPickedActorsSettled(void) {
  * extraData pointer afterward and sets its own `+0x28`/`+0x44` floats to
  * `b`/`c`, `+0x2e` u16 to 0, `+0x56` u16 to 3.
  *
- * Lazily computes and caches 2 values (lbl_8029BD60/lbl_8029BD64, reset to -1
+ * Lazily computes and caches 2 values (g_ringShapeIndex/g_ringTargetShapeIndex, reset to -1
  * by ResetPickedActorGlobals/ResetLevelExitGlobalsGroupA) from
  * `CreateActorRingShapeRecord(shape's first texture id, 1.0f)` - `shape` being
  * `g_scene->shapeTable->entries[actor's own original shapeIndex].shape`. The cached
- * lbl_8029BD60 is then written back into `actor->shapeIndex` itself,
+ * g_ringShapeIndex is then written back into `actor->shapeIndex` itself,
  * repurposing that field (same dual-role ambiguity game/Actor.h's own
  * top comment already documents for this struct).
  *
@@ -978,7 +978,7 @@ s32 ResetPickedActorsSettled(void) {
  * Every named pooled float constant (lbl_8029E594/580/5C8/5CC/588/5D0/5D4) is
  * a real `.sdata2` global (extern const, per the register-tiebreak skill's
  * anonymous-vs-named pooled constant note) rather than a bare literal. A
- * `cached` local reloads lbl_8029BD60 only on the recompute path (retail's
+ * `cached` local reloads g_ringShapeIndex only on the recompute path (retail's
  * own skip-branch reuses the pre-comparison register instead of re-loading),
  * and a separate named `piStoredB` temp computes `pi * storedB` with `pi` as
  * the LEFT multiply operand - both the temp's existence and its exact operand
@@ -1002,12 +1002,12 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
     *(u16 *) ((u8 *) extra + 0x56) = 3;
 
     {
-        s32 cached = lbl_8029BD60;
+        s32 cached = g_ringShapeIndex;
 
         if (cached == -1) {
-            lbl_8029BD60 = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
-            lbl_8029BD64 = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
-            cached = lbl_8029BD60;
+            g_ringShapeIndex = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
+            g_ringTargetShapeIndex = CreateActorRingShapeRecord(shape->firstPrimitive.textureId, lbl_8029E594);
+            cached = g_ringShapeIndex;
         }
 
         node->shapeIndex = cached;

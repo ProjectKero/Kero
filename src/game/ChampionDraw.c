@@ -146,7 +146,7 @@ extern u32 lbl_80166400[8];
 /* A small per-`b` (0/1) sprintf argument table (.sdata). Declared without
  * a size: retail forms its address with lis/addi, as MWCC does only when it
  * can't assume the object is small data. */
-extern s32 lbl_8029BCC0[];
+extern s32 g_playerNumberStrings[];
 
 
 
@@ -171,7 +171,7 @@ extern void *lbl_80167534[5]; /* one catalog path per variant */
 
 /* One ring: it grows from nothing at `phase` 0 to 96 across at 1, staying
  * opaque for the first three quarters of that and fading out over the rest. */
-extern FloatUvUvCorners lbl_8029BC40[1];
+extern FloatUvUvCorners g_championRingUvs[1];
 
 /* The Champion HUD's layout, all reached from one pooled base in
  * DrawChampionOverlay: the shot meter (frame, power fill and cursor; the
@@ -263,7 +263,7 @@ FloatUvUvCorners lbl_80164FB8[2] = {
 UvRectList lbl_80164FC8[6] = {
     { lbl_80164FB8, 2 },
     { lbl_80164FB8, 2 },
-    { lbl_8029BC40, 1 },
+    { g_championRingUvs, 1 },
     { lbl_80164FB8, 2 },
     { lbl_80164FB8, 2 },
     { lbl_80164FB8, 2 },
@@ -1246,7 +1246,7 @@ void DrawPlayerColorRings(void *ctx, s32 slot, f32 time, f32 depth, f32 fade) {
  * `UpdateLevelState` as `DrawFormattedLevelMessage(ctx[
  * 0x861B], (s8) ctx[0x861A])`. A no-op unless `b >= 0`. Formats a
  * message string via `sprintf` using the current language's format
- * string (`lbl_8016A0A0[lang*3+0]`) and `lbl_8029BCC0[b]`, draws it,
+ * string (`lbl_8016A0A0[lang*3+0]`) and `g_playerNumberStrings[b]`, draws it,
  * then draws the current language's fixed line-1/line-2 text
  * (`lbl_8016A0A0[lang*3+1]`/`[lang*3+2]`) - the line-2 draw is skipped
  * when that language's own line-2 string is empty (first byte 0). The
@@ -1266,7 +1266,7 @@ void DrawFormattedLevelMessage(s32 a, s32 b) {
     lang = GetLanguage();
     BindTextRenderState();
 
-    sprintf(buf, lbl_8016A0A0[lang * 3 + 0], lbl_8029BCC0[b]);
+    sprintf(buf, lbl_8016A0A0[lang * 3 + 0], g_playerNumberStrings[b]);
     DrawText(buf, 0xF2F264FF, 1.0f, 320.0f, 140.0f);
     DrawText(lbl_8016A0A0[lang * 3 + 1], 0xF2F264FF, 1.0f, 320.0f, 160.0f);
     if (lbl_8016A0A0[lang * 3 + 2][0] != 0) {

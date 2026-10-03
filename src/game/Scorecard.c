@@ -158,7 +158,7 @@
 
 
 
-extern const s32 lbl_802A00C0; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
+extern const s32 g_zeroWord; /* real zero constant, used only to seed a stack-local "already ranked" marker array */
 
 
 
@@ -672,7 +672,7 @@ void ExitScorecardState(void) {
  * SAME `field0x7C` "score/time value" `game/LevelStateExit.c`'s own
  * per-player copy-out writes) via a real selection-sort ("repeatedly pick
  * the highest not-yet-picked value" using a stack-local `used[]` marker
- * array seeded from `lbl_802A00C0`) - ties correctly share the same rank
+ * array seeded from `g_zeroWord`) - ties correctly share the same rank
  * number (`ctx+0x1F8`, only advanced when the running best value CHANGES
  * from the previous pick, not on every iteration). Each ranked player's
  * own `+4` field (a per-player id, not independently confirmed) is copied
@@ -835,9 +835,9 @@ void InitScorecardState(void) {
         /* Real named zero constant, not an anonymous 4-zero-byte literal -
          * see this project's own "anonymous-vs-named pooled constant"
          * convention (kero_register_tiebreak_playbook memory): retail's
-         * real relocation points at lbl_802A00C0, a genuine 4-byte-zero
+         * real relocation points at g_zeroWord, a genuine 4-byte-zero
          * .data symbol, copied here as ONE word store. */
-        *(s32 *) used = lbl_802A00C0;
+        *(s32 *) used = g_zeroWord;
 
         ctx->playerCount = (u8) playerCount;
         ctx->digitTotal = 0;

@@ -1071,7 +1071,7 @@ s32 FindClosestGroundPlane(OctreeRoot *root, OctreeNode *leaves, Vec *ptA, f32 *
  * @note Match: 100.00% (fuzzy)
  *
  * Finds the ground plane under `point` (FindNearestOctreeNode). On
- * success, copies it into the shared `lbl_80269940` plane, caches its kind
+ * success, copies it into the shared `g_octreeHitPlane` plane, caches its kind
  * in `root` and returns that plane; returns NULL on failure.
  */
 void *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
@@ -1082,12 +1082,12 @@ void *FindNearestNodeAndCacheResult(OctreeRoot *root, void *point) {
     if (FindNearestOctreeNode(&root->node, point, &out) != 0) {
         Plane *found = out.found;
 
-        lbl_80269940.normal.x = found->normal.x;
-        lbl_80269940.normal.y = found->normal.y;
-        lbl_80269940.normal.z = found->normal.z;
-        lbl_80269940.d = found->d;
+        g_octreeHitPlane.normal.x = found->normal.x;
+        g_octreeHitPlane.normal.y = found->normal.y;
+        g_octreeHitPlane.normal.z = found->normal.z;
+        g_octreeHitPlane.d = found->d;
         root->cachedKind = out.kind;
-        return &lbl_80269940;
+        return &g_octreeHitPlane;
     }
     return NULL;
 }

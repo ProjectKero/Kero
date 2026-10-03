@@ -149,7 +149,7 @@
 
 
 
-extern u8 lbl_8029BD40[8]; /* bonus points of each of the five categories */
+extern u8 g_resultsBonusPoints[8]; /* bonus points of each of the five categories */
 
 u8 gap_05_8016C624_data[0x4] = {0};
 
@@ -577,7 +577,7 @@ s32 AwardRandomBonus(void) {
                 if (g_levelTransitionParams.rank[j] != g_levelTransitionParams.players[winner].id) {
                     continue;
                 }
-            bonus = lbl_8029BD40[category];
+            bonus = g_resultsBonusPoints[category];
             g_levelTransitionParams.players[winner].score += bonus;
             if ((u32) g_levelTransitionParams.players[winner].score > MAX_SCORE) {
                 g_levelTransitionParams.players[winner].score = MAX_SCORE;

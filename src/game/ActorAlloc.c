@@ -59,7 +59,7 @@ notLow:
     addi       r3, r5, 0x30
     blr
 blend:
-    la         r6, lbl_8029C004(r0)
+    la         r6, g_skinBoundsSeed(r0)
     lhz        r0, 0xc(r4)
     psq_l      f2, 0x0(r6), 0, 0
     psq_l      f0, 0x8(r6), 0, 0
@@ -184,12 +184,12 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
     srcA = (u8 *) from->vertices;
     srcB = (u8 *) to->vertices;
     stride = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
-    minX = lbl_8029C004[2];
-    minY = lbl_8029C004[3];
-    minZ = lbl_8029C004[2];
-    maxX = lbl_8029C004[0];
-    maxY = lbl_8029C004[1];
-    maxZ = lbl_8029C004[0];
+    minX = g_skinBoundsSeed[2];
+    minY = g_skinBoundsSeed[3];
+    minZ = g_skinBoundsSeed[2];
+    maxX = g_skinBoundsSeed[0];
+    maxY = g_skinBoundsSeed[1];
+    maxZ = g_skinBoundsSeed[0];
 
     for (i = 0; i < from->vertexCount; i++) {
         BlendVertex *va = (BlendVertex *) srcA;

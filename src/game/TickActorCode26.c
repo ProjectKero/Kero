@@ -17,7 +17,7 @@
 #include "game/PlayUISound.h"
 #include "game/MathConstants.h"
 
-extern u8 lbl_8029BD30[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
+extern u8 g_actorCode26Picks[8];      /* {1,2,3,0,0,0,0,0} - a "pick 1 of 3 real
                                   * candidate states (mod 3, then the
                                   * remaining slots are padding/unused)"
                                   * lookup table indexed by MTRandomSmall()%3. */
@@ -145,7 +145,7 @@ void TickActorCode26(void *a, Actor *self) {
             if (*(u32 *) ownerExtra &= 0x80000000U) {
                 u32 r = MTRandomSmall() % 3;
 
-                *(s32 *) (ownerExtra + 0xc0) = lbl_8029BD30[r];
+                *(s32 *) (ownerExtra + 0xc0) = g_actorCode26Picks[r];
                 extra[0x24] = 5;
             } else {
                 *(u32 *) ownerExtra |= 0x40000000;

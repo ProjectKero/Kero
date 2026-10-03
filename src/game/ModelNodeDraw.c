@@ -464,7 +464,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
                                 SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
                                 mtxLoaded = TRUE;
                             }
-                            lbl_8029BDB0[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](model, prim, vertices);
+                            g_extraDrawFns[(node->drawKind << 1) + ((prim->flags >> 3) & 1)](model, prim, vertices);
                         }
                         drawn++;
                     }

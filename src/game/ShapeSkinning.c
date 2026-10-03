@@ -179,7 +179,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     }
     SetShapeNormalGQR();
     {
-        register f32 *seed = lbl_8029C004;
+        register f32 *seed = g_skinBoundsSeed;
 
         asm {
             psq_l maxXY, 0(seed), 0, 0

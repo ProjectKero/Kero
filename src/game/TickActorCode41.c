@@ -49,7 +49,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
             if (playerExtra->pose == 6 && !(playerExtra->flags & 0x80)) {
                 s32 inside = 0;
 
-                if (actor->pos.y - lbl_8029BD98 <= player->pos.y && player->pos.y < actor->pos.y + lbl_8029BD98) {
+                if (actor->pos.y - g_actorCode41HeightRange <= player->pos.y && player->pos.y < actor->pos.y + g_actorCode41HeightRange) {
                     PlainMtx44 toLocal;
                     Vec local;
 

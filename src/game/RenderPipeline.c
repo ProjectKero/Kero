@@ -1875,13 +1875,13 @@ void SetTevColorOp(s32 stage, s32 op, s32 bias, s32 scale, s32 clamp, s32 outReg
 
 extern u8 lbl_8025EC80[4 * 11]; /* see game/TevStagePresets.c/ApplyTevColorPreset */
 extern u8 lbl_8025ECEC[4 * 11]; /* see game/TevStagePresets.c/ApplyTevAlphaPreset */
-extern u8 lbl_8029BF90[8];
-extern u8 lbl_8029BF98[8];
+extern u8 g_tevColorInputRemap[8];
+extern u8 g_tevAlphaInputRemap[8];
 
-/* The alpha-input remap value for `param` from lbl_8029BF98; stage 0 maps
+/* The alpha-input remap value for `param` from g_tevAlphaInputRemap; stage 0 maps
  * a 0 (GX_CA_APREV, which stage 0 has no previous stage for) to 5. */
 static inline s32 RemapAlphaSel(u32 param, s32 stageIndex) {
-    s32 lookup = lbl_8029BF98[param & 0xF];
+    s32 lookup = g_tevAlphaInputRemap[param & 0xF];
 
     if (stageIndex == 0 && lookup == 0) lookup = 5;
     return lookup;
@@ -1914,7 +1914,7 @@ static inline s32 RemapAlphaSel(u32 param, s32 stageIndex) {
  * that stashed value back to remap already-installed colorIn/alphaIn
  * fields matching one specific encoded category (colorIn: masked-to-
  * 8/0/2 i.e. TEXC-TEXA/CPREV-APREV/C0-A0; alphaIn: exactly 4/0/1)
- * through a small `lbl_8029BF90`/`lbl_8029BF98`-indexed correction
+ * through a small `g_tevColorInputRemap`/`g_tevAlphaInputRemap`-indexed correction
  * table - retail duplicates the whole remap loop 3x (once per category)
  * rather than parameterizing it, so this does too, to keep the source
  * shape close to what -O4 actually emitted.
@@ -1953,7 +1953,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_REMAP_COLOR_TEXC_TEXA: {
         BOOL changed = FALSE;
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        s32 lookup = lbl_8029BF90[param & 0xF];
+        s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
 
@@ -1987,7 +1987,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_REMAP_COLOR_CPREV_APREV: {
         BOOL changed = FALSE;
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        s32 lookup = lbl_8029BF90[param & 0xF];
+        s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
 
@@ -2066,7 +2066,7 @@ s32 SetSlotOption(s32 stageIndex, s32 code, u32 param) {
     case SLOT_OPTION_REMAP_COLOR_C0_A0: {
         BOOL changed = FALSE;
         u8 *entry = lbl_8025EC80 + (stage->terminator & 0x7F) * 4;
-        s32 lookup = lbl_8029BF90[param & 0xF];
+        s32 lookup = g_tevColorInputRemap[param & 0xF];
         s32 rascMask;
         s32 i;
 

@@ -22,7 +22,7 @@ extern FontAtlasContext *g_activeFontAtlas;
 
 /* The popup draw functions, indexed by a record's kind: DrawPadTriggerPopup and
  * DrawPadTriggerPopupNone. */
-extern void (*lbl_8029BDC0[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness);
+extern void (*g_padTriggerPopupDrawFns[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 
 /* One row's frame quad, in `color`. */
 PadTriggerPopupFrame lbl_802500B0[1] = {
@@ -58,7 +58,7 @@ static inline void DrawPadTriggerPopupFrame(PadTriggerPopupFrame *frame, u32 col
  * @note Size: 0x4A0
  * @note Match: 99.49% (fuzzy)
  *
- * The draw function of popup kind 0 (lbl_8029BDC0): draws the record's items
+ * The draw function of popup kind 0 (g_padTriggerPopupDrawFns): draws the record's items
  * as rows of its style's frame, `lineHeight` apart, with each item's text
  * centred in its row. While the popup opens (`openness` below 1) only as
  * many visible items as `openness` covers are drawn, the last one sliding
@@ -644,7 +644,7 @@ void DrawActivePadTriggerPopupRecords(void) {
                 texture = GetTextureCacheBoundIndex(slot);
                 if (!(mgr->records[i].flags2 & 0x10)
                     || mgr->records[i].callback(&mgr->records[i], 3, texture) == 0) {
-                    lbl_8029BDC0[mgr->records[i].kind](&mgr->records[i], texture, mgr->records[i].openness);
+                    g_padTriggerPopupDrawFns[mgr->records[i].kind](&mgr->records[i], texture, mgr->records[i].openness);
                 }
             }
             i++;

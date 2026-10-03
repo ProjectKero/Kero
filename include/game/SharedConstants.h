@@ -33,7 +33,7 @@ extern const f32 kHalfPi;
 extern const f32 kWobbleResetZero; /* 0.0f */
 extern const f32 lbl_8029CAF4;
 extern const f32 lbl_8029CB08;
-extern f32 lbl_8029BD18; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
+extern f32 g_launcherGrabRadius; /* the launcher gadget's grab radius: 2.0f, scaled by its actor at init */
 extern const f32 lbl_8029DC6C;
 
 
@@ -71,8 +71,8 @@ extern const f32 lbl_8029E878;
 
 
 
-extern const f32 lbl_8029BD98;
-extern const f32 lbl_8029BD78;
-extern const f32 lbl_8029BD7C;
+extern const f32 g_actorCode41HeightRange;
+extern const f32 g_cannonPitchScale;
+extern const f32 g_cannonAimEaseRange;
 
 #endif

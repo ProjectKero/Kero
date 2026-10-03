@@ -396,8 +396,8 @@ void TickActorCode1CSwirl(Scene *scene, Actor *actor, ActorCode1CBody *body) {
     f32 oldDirZ;
 
     if (body->unk04 == 0) {
-        body->unk04 = CompareConfigStateWords((s8) lbl_8029BD28);
-        SetConfigStateWord((s8) lbl_8029BD28, (s32) body->unkC8);
+        body->unk04 = CompareConfigStateWords((s8) g_configStateIndex);
+        SetConfigStateWord((s8) g_configStateIndex, (s32) body->unkC8);
     }
     step = 2.0f * dt;
     body->dist = 0.05f * (1.0f - body->dist) + body->dist;

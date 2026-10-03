@@ -1539,7 +1539,7 @@ void OpShiftAndStoreHistoryByte(ActorEventRecord *unused, void *ctx) {
     ShiftAndStoreHistoryByte(*(s32 *) ((u8 *) ctx - 4));
 }
 
-extern s8 lbl_8029BC80[4];
+extern s8 g_resultsListLanguageOffset[4];
 
 /**
  * @note Address: 0x80026F00
@@ -1566,7 +1566,7 @@ void OpForwardValueToDestField0x10_17(ActorEventRecord *dest, void *stackRaw) {
  * via ground-truth disasm: caches GetLanguage()'s result; if
  * `stack[-6] > 0`, plays a UI sound. If g_gameStateIndex==GAME_STATE_RESULTS and a fresh
  * GetLanguage() call returns 1 and `stack[-6] != 0`, returns early.
- * Otherwise, if g_gameStateIndex==GAME_STATE_RESULTS, looks up `list[lbl_8029BC80[lang]
+ * Otherwise, if g_gameStateIndex==GAME_STATE_RESULTS, looks up `list[g_resultsListLanguageOffset[lang]
  * - 1]` and forwards it (0 directly, or resolved via
  * ResolveRelOffsetEntry(record->ownerPtr, val) - same helper
  * game/ActorEventHandlerCluster_8002B998.c uses, but without the `+4`) to
@@ -1589,7 +1589,7 @@ void OpPlayUISoundAndShowLocalizedMessage(ActorEventRecord *record, void *stack)
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        s32 val = listI[lbl_8029BC80[language] - 1];
+        s32 val = listI[g_resultsListLanguageOffset[language] - 1];
 
         if (val == 0) {
             SetResultsMessageText(0);
@@ -1597,7 +1597,7 @@ void OpPlayUISoundAndShowLocalizedMessage(ActorEventRecord *record, void *stack)
             SetResultsMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
-        s32 val = listI[lbl_8029BC80[language] - 1];
+        s32 val = listI[g_resultsListLanguageOffset[language] - 1];
 
         if (val == 0) {
             SetSaveScreenMessageText(0);
@@ -1632,7 +1632,7 @@ void OpForwardValueAndShowLocalizedMessage(ActorEventRecord *record, void *stack
     }
 
     if (g_gameStateIndex == GAME_STATE_RESULTS) {
-        s32 val = listI[lbl_8029BC80[language] - 1];
+        s32 val = listI[g_resultsListLanguageOffset[language] - 1];
 
         if (val == 0) {
             SetResultsMessageText(0);
@@ -1640,7 +1640,7 @@ void OpForwardValueAndShowLocalizedMessage(ActorEventRecord *record, void *stack
             SetResultsMessageText(ResolveRelOffsetEntry(record->ownerPtr, val));
         }
     } else if (g_gameStateIndex == GAME_STATE_SAVE_SCREEN) {
-        s32 val = listI[lbl_8029BC80[language] - 1];
+        s32 val = listI[g_resultsListLanguageOffset[language] - 1];
 
         if (val == 0) {
             SetSaveScreenMessageText(0);
@@ -2505,7 +2505,7 @@ void OpSetTaskFlags(ActorEventRecord *dest, void *stackRaw) {
  * Finally stores the template's vertexArray, the owner back-pointer and
  * `stack[-1]` (u16) into the task.
  *
- * NonMatching: retail loads the lbl_8029BFFC scale pair once for all three
+ * NonMatching: retail loads the g_colorByteScale scale pair once for all three
  * colors; UnpackColor4f reloads it for the second and third, and the
  * register holding its address is set up earlier.
  */
@@ -2543,7 +2543,7 @@ void OpAllocTaskAndApplySpawnTemplateInlineQuantized1(ActorEventRecord *record, 
             PsPair scale;
 
             start = tmpl->colorStart;
-            scale = UnpackColor4f(task->colorStart, &start.r, lbl_8029BFFC);
+            scale = UnpackColor4f(task->colorStart, &start.r, g_colorByteScale);
             spread = tmpl->colorSpread;
             UnpackColor4fK(task->colorSpread, &spread.r, scale);
             end = tmpl->colorEnd;
@@ -5233,7 +5233,7 @@ void OpSetScreenFadeOverlayColors(ActorEventRecord *record, void *stackRaw) {
     AlignedColor4f colorStart;
     AlignedColor4f colorEnd;
     s32 startWord = stack[-3];
-    PsPair scale = UnpackColor4f(&colorStart.c.r, (u8 *) &startWord, lbl_8029BFFC);
+    PsPair scale = UnpackColor4f(&colorStart.c.r, (u8 *) &startWord, g_colorByteScale);
 
     {
         s32 endWord = stack[-2];

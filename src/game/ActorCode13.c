@@ -90,7 +90,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
             targetExtra->spoke = (u16) result;
             targetExtra->mass = *(f32 *) ((u8 *) mover->extraData + 0x18);
             targetExtra->depth = -0.5f;
-            target->shapeIndex = lbl_8029BD64;
+            target->shapeIndex = g_ringTargetShapeIndex;
             targetExtra->timer = 0.0f;
             targetExtra->state = 1;
             targetExtra->holder = mover;
@@ -116,7 +116,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
                 PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
             }
 
-            target->shapeIndex = lbl_8029BD64;
+            target->shapeIndex = g_ringTargetShapeIndex;
             target->flags &= ~0x4;
 
             return 1;
@@ -148,7 +148,7 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
  * `sub->0x30` and advances to state 3, dispatching event 3.
  * State 3: delegates entirely to `TickAttachedProjectileState3(a, b, sub)`.
  * State 4: resets `sub->0x20` to 0, `b->0x14` (the shape index) to the
- * cached ring shape index lbl_8029BD60, and the state back to 0.
+ * cached ring shape index g_ringShapeIndex, and the state back to 0.
  *
  * Tail (only if `sub->0x1c`'s attached actor is non-NULL and bit 2 of
  * `sub->0x2c` is set): offsets
@@ -206,9 +206,9 @@ void TickAttachedProjectile(void *a, Actor *b) {
         break;
     case 4:
         sub->timer = 0.0f;
-        b->shapeIndex = lbl_8029BD60;
+        b->shapeIndex = g_ringShapeIndex;
         sub->state = 0;
-        b->shapeIndex = lbl_8029BD60;
+        b->shapeIndex = g_ringShapeIndex;
         break;
     }
 

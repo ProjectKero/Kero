@@ -202,7 +202,7 @@ s32 StepParticleTask(void *arg0, f32 dt) {
             psq_l maxZ, 0x34(bounds), 1, 0
         }
     } else {
-        register f32 *seed = lbl_8029C004;
+        register f32 *seed = g_skinBoundsSeed;
 
         asm {
             psq_l maxXY, 0(seed), 0, 0

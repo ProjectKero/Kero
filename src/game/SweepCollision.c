@@ -74,19 +74,19 @@ extern const f32 kBottomCapNormalY;
 extern const f32 lbl_8029ED80;
 
 
-extern Vec lbl_80268D40[]; /* skinned-vertex scratch output buffer BlendVertexSkinningWeights
+extern Vec g_skinnedVertices[]; /* skinned-vertex scratch output buffer BlendVertexSkinningWeights
  * fills, real type confirmed via that function's own decompilation -
  * NOT a "shared lookup table" as this file previously guessed before
  * BlendVertexSkinningWeights was decompiled. */
 
 
-extern u8 lbl_8029BDB8[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
+extern u8 g_planeAxisPairs[8]; /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c's own comment */
 
 
 extern const f32 lbl_8029ED68;   /* small positive epsilon, front-face cull threshold */
 
 
-extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
+extern Vec g_skinnedVertices[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comment - real
  * type confirmed via game/BlendVertexSkinningWeights.c's own decompilation. */
 
 
@@ -96,7 +96,7 @@ extern Vec lbl_80268D40[]; /* see game/TestSweepVsSkinnedMeshEntry.c's own comme
  * axes to project onto once `axis` (the dominant/largest-magnitude
  * component of the face normal) is dropped - standard technique for a 2D
  * point-in-polygon test on an arbitrarily-oriented 3D face. */
-extern u8 lbl_8029BDB8[8];
+extern u8 g_planeAxisPairs[8];
 
 
 
@@ -108,7 +108,7 @@ typedef struct AxisPair {
 
 /* per-dominant-axis "other two axes" index table - see game/TestSweepVsFacePlaneAndPolygon.c
  * for the confirmed real bytes/layout, reused identically here. */
-extern u8 lbl_8029BDB8[8];
+extern u8 g_planeAxisPairs[8];
 
 
 extern const f32 kSweepCandidateOffsetScale; /* 1.53f */
@@ -259,11 +259,11 @@ s32 ClipSegmentAgainstAabbPlanes(Actor *node, Vec *start, Vec *end) {
  * variable-length blend-weight stream that follows the point array -
  * doubling as the nonzero flag selecting which branch below runs). If
  * `self->8` is nonzero, BlendVertexSkinningWeights skins `self`'s N points (weighted
- * multi-bone blend, see that file's own comment) into `lbl_80268D40`
+ * multi-bone blend, see that file's own comment) into `g_skinnedVertices`
  * (confirmed real type `Vec[]`, NOT a lookup table - this file's own
  * previous guess before BlendVertexSkinningWeights was decompiled) and computes their
  * AABB into a local 6-float buffer (min/max-ish per axis); `arrBase`
- * becomes `lbl_80268D40`'s address, i.e. the just-skinned points. Otherwise
+ * becomes `g_skinnedVertices`'s address, i.e. the just-skinned points. Otherwise
  * `arrBase` = self+0x10 (the raw rest-pose Vec[] itself, used unskinned)
  * and the bounds buffer is left holding whatever BlendVertexSkinningWeights last wrote on
  * an earlier iteration (see note below).
@@ -338,8 +338,8 @@ s32 TestSweepVsSkinnedMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHead
             s32 j;
 
             if (*(u16 *) (self + 8) != 0) {
-                arrBase = lbl_80268D40;
-                BlendVertexSkinningWeights((SkinnedMeshEntry *) self, bounds, lbl_80268D40);
+                arrBase = g_skinnedVertices;
+                BlendVertexSkinningWeights((SkinnedMeshEntry *) self, bounds, g_skinnedVertices);
                 cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
             } else {
                 arrBase = self + 0x10;
@@ -486,11 +486,11 @@ s32 TestSweepVsFaceWithComputedNormal(void *a, void *cur, void *arrBase) {
     }
 
     if (normal[axis] > kSegmentIntersectZero) {
-        axisB = lbl_8029BDB8[axis * 2 + 0];
-        axisA = lbl_8029BDB8[axis * 2 + 1];
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
-        axisA = lbl_8029BDB8[axis * 2 + 0];
-        axisB = lbl_8029BDB8[axis * 2 + 1];
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
     lastIdx = idxArr[count - 1];
@@ -573,8 +573,8 @@ s32 TestSweepVsStaticMeshEntry(SweepQueryContext *ctx, Actor *b, ParsedBlobHeade
             s32 j;
 
             if (*(u16 *) (self + 8) != 0) {
-                arrBase = lbl_80268D40;
-                BlendVertexSkinningWeights((SkinnedMeshEntry *) self, bounds, lbl_80268D40);
+                arrBase = g_skinnedVertices;
+                BlendVertexSkinningWeights((SkinnedMeshEntry *) self, bounds, g_skinnedVertices);
                 cur = (u16 *) (self + *(u16 *) self * 0xc + *(u16 *) (self + 8) + 0x10);
             } else {
                 arrBase = self + 0x10;
@@ -743,11 +743,11 @@ s32 TestSweepVsFacePlaneAndPolygon(void *record, void *node, void *arrBase, void
     }
 
     if (normal[axis] > kSegmentIntersectZero) {
-        axisB = lbl_8029BDB8[axis * 2 + 0];
-        axisA = lbl_8029BDB8[axis * 2 + 1];
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
-        axisA = lbl_8029BDB8[axis * 2 + 0];
-        axisB = lbl_8029BDB8[axis * 2 + 1];
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
     cur2.b = ((f32 *) (arr + idxArr[count - 1] * 0xc))[axisB];
@@ -1153,11 +1153,11 @@ s32 TestSweepVsFacePlaneAndPolygonAlt(void *record, void *node, void *arrBase, v
     }
 
     if (normal[axis] > kSegmentIntersectZero) {
-        axisB = lbl_8029BDB8[axis * 2 + 0];
-        axisA = lbl_8029BDB8[axis * 2 + 1];
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
-        axisA = lbl_8029BDB8[axis * 2 + 0];
-        axisB = lbl_8029BDB8[axis * 2 + 1];
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
     cur2.b = ((f32 *) (arr + idxArr[count - 1] * 0xc))[axisB];
@@ -1637,11 +1637,11 @@ s32 TestSweepVsFacePlaneAndPolygonWithThreshold(void *record, void *arrBase, voi
     }
 
     if (normal[axis] > kSegmentIntersectZero) {
-        axisB = lbl_8029BDB8[axis * 2 + 0];
-        axisA = lbl_8029BDB8[axis * 2 + 1];
+        axisB = g_planeAxisPairs[axis * 2 + 0];
+        axisA = g_planeAxisPairs[axis * 2 + 1];
     } else {
-        axisA = lbl_8029BDB8[axis * 2 + 0];
-        axisB = lbl_8029BDB8[axis * 2 + 1];
+        axisA = g_planeAxisPairs[axis * 2 + 0];
+        axisB = g_planeAxisPairs[axis * 2 + 1];
     }
 
     lastIdx = idxArr[count - 1];
@@ -3315,7 +3315,7 @@ s32 TestSegmentVsCapsuleNode(SweepQueryContext *rec, void *node) {
  *     normal (`posB + normal * -dotB`) and runs the SAME dominant-
  *     axis-drop point-in-polygon edge test as
  *     game/TestSweepVsFacePlaneAndPolygonWithThreshold.c (shared
- *     `lbl_8029BDB8` axis table, same cross-product-per-edge loop, same
+ *     `g_planeAxisPairs` axis table, same cross-product-per-edge loop, same
  *     `kSegmentIntersectEpsilon` tolerance) against the PROJECTED point
  *     rather than a moving sweep.
  *   - on a full pass, sets `record->0x08 = node` (the same "winner node"
@@ -3395,11 +3395,11 @@ s32 TestSegmentVsFaceNode(SweepQueryContext *rec, void *node, ShapeRecord *shape
                 }
 
                 if (normal[axis] > kSegmentIntersectZero) {
-                    axisB = lbl_8029BDB8[axis * 2 + 0];
-                    axisA = lbl_8029BDB8[axis * 2 + 1];
+                    axisB = g_planeAxisPairs[axis * 2 + 0];
+                    axisA = g_planeAxisPairs[axis * 2 + 1];
                 } else {
-                    axisA = lbl_8029BDB8[axis * 2 + 0];
-                    axisB = lbl_8029BDB8[axis * 2 + 1];
+                    axisA = g_planeAxisPairs[axis * 2 + 0];
+                    axisB = g_planeAxisPairs[axis * 2 + 1];
                 }
 
                 lastIdx = idxArr[vtxCount - 1];

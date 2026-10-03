@@ -194,12 +194,12 @@ extern char kFrogActionSwapFrogsIt[];
 extern char kModeDescChampionIt[];
 extern char kModeDescVsArenaIt[];
 extern char kModeDescSuddenDeathIt[];
-extern u8 lbl_8029BC90[];
-extern u8 lbl_8029BC98[];
-extern u8 lbl_8029BCA0[];
-extern u8 lbl_8029BCA8[];
-extern u8 lbl_8029BCB0[];
-extern u8 lbl_8029BCB8[];
+extern u8 g_windPromptJp[];
+extern u8 g_windPromptEn[];
+extern u8 g_windPromptEs[];
+extern u8 g_windPromptFr[];
+extern u8 g_windPromptDe[];
+extern u8 g_windPromptIt[];
 extern u8 lbl_8029D5F0[];
 extern u8 lbl_8029D5F8[];
 extern u8 lbl_8029D600[];
@@ -1221,12 +1221,12 @@ char **lbl_80169DF8[6] = {
 };
 
 char **lbl_80169E10[6] = {
-    (void*)lbl_8029BC90,
-    (void*)lbl_8029BC98,
-    (void*)lbl_8029BCA0,
-    (void*)lbl_8029BCA8,
-    (void*)lbl_8029BCB0,
-    (void*)lbl_8029BCB8,
+    (void*)g_windPromptJp,
+    (void*)g_windPromptEn,
+    (void*)g_windPromptEs,
+    (void*)g_windPromptFr,
+    (void*)g_windPromptDe,
+    (void*)g_windPromptIt,
 };
 
 char **lbl_80169E28[6] = {

@@ -41,12 +41,12 @@
  * per-point transform uses - a real vertex-skinning blend, not a plain
  * single-matrix transform, which is why this doesn't just call
  * TransformPoints), writes the blended result to `positions[i]`
- * (game/TestSweepVsSkinnedMeshEntry.c/game/TestSweepVsStaticMeshEntry.c's own `lbl_80268D40` at their
+ * (game/TestSweepVsSkinnedMeshEntry.c/game/TestSweepVsStaticMeshEntry.c's own `g_skinnedVertices` at their
  * only call sites - confirmed by this function's own disasm to be an
  * OUTPUT array of `Vec`, not the "shared lookup table" both callers'
  * comments guessed before this function was decompiled; that guess is
  * now known wrong), then folds the point into a running per-axis min/max
- * seeded from `lbl_8029C004` - exactly the "min/max-ish per axis" 6-float
+ * seeded from `g_skinBoundsSeed` - exactly the "min/max-ish per axis" 6-float
  * buffer game/TestSweepVsSkinnedMeshEntry.c's own comment already described from the
  * caller side. Once every point is processed, the running min (xyz) then
  * max (xyz) are written to `outBounds`.
@@ -67,8 +67,8 @@ void BlendVertexSkinningWeights(SkinnedMeshEntry *self, f32 *outBounds, Vec *pos
     u16 count = self->vertexCount;
     Vec *localPos = self->positions;
     u8 *blend = (u8 *) (self->positions + count);
-    f32 minX = lbl_8029C004[2], minY = lbl_8029C004[3], minZ = lbl_8029C004[2];
-    f32 maxX = lbl_8029C004[0], maxY = lbl_8029C004[1], maxZ = lbl_8029C004[0];
+    f32 minX = g_skinBoundsSeed[2], minY = g_skinBoundsSeed[3], minZ = g_skinBoundsSeed[2];
+    f32 maxX = g_skinBoundsSeed[0], maxY = g_skinBoundsSeed[1], maxZ = g_skinBoundsSeed[0];
     s32 i;
 
     for (i = 0; i < count; i++) {

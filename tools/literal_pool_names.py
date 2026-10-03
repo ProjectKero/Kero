@@ -73,6 +73,8 @@ def main():
         if code.startswith(('*', '/*', '//')):
             continue
         mentioned.update(re.findall(ANON, code.split('/*')[0].split('//')[0]))
+    # config.yml's force_active list keeps data alive by name.
+    mentioned.update(re.findall(r'^  - (\S+)$', open('config/GKREB2/config.yml').read(), re.M))
     lbls = {}
     for line in open(SYMBOLS):
         m = re.match(r'(%s) = (\.\w+):0x([0-9A-F]+);.*?size:0x([0-9A-F]+)' % ANON, line)
