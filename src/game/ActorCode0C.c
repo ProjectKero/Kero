@@ -46,6 +46,7 @@
 #include "game/TickActorCode0C.h"
 #include "game/ActorCode.h"
 #include "game/ActorCode0CState.h"
+#include "game/MotionSweep.h"
 #include "game/AllocActor.h"
 #include "game/DolphinRuntimeState.h"
 #include "game/FastSqrt.h"
@@ -292,7 +293,7 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 89.29% (fuzzy)
+ * @note Match: 91.26% (fuzzy)
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):
@@ -332,76 +333,76 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
  * to byte parity given this function's size.
  */
 s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
-    void *sub = arg1->extraData;
-    void *st = (u8 *) sub + 0x1C; /* == &sub[0x1C], real name unconfirmed */
+    ActorCode0CExtraData *sub = arg1->extraData;
+    ActorCode0CState *st = &sub->state;
 
-    if ((u8) M2C_FIELD(sub, u8 *, 0x1D) == 0) {
-        switch ((u8) M2C_FIELD(sub, u8 *, 0x1C)) {
+    if (sub->state.field01 == 0) {
+        switch (st->state) {
         case 0: {
-            void *rec = M2C_FIELD(st, void **, 8);
+            Actor *rec = st->target;
             if (g_levelData->player == NULL) {
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) arg1->pos.x;
-                M2C_FIELD(rec, f32 *, 0x3C) = (f32) arg1->pos.y;
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) arg1->pos.z;
+                rec->pos.x = (f32) arg1->pos.x;
+                rec->pos.y = (f32) arg1->pos.y;
+                rec->pos.z = (f32) arg1->pos.z;
                 {
                     f32 adjusted;
-                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, &adjusted) != 0) {
-                        M2C_FIELD(rec, f32 *, 0x3C) = adjusted;
+                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &adjusted) != 0) {
+                        rec->pos.y = adjusted;
                     }
                 }
-                M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
-            } else if (!(g_levelData->flags & 0x820) && ((u8) M2C_FIELD(st, u8 *, 3) != 0)) {
-                M2C_FIELD(sub, u8 *, 0x1C) = 1U;
+                st->state = 0xCU;
+            } else if (!(g_levelData->flags & 0x820) && ((u8) st->field03 != 0)) {
+                st->state = 1U;
             }
             break;
         }
         case 1: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = g_levelData->player;
+            Actor *rec = st->target;
+            Actor *actor = g_levelData->player;
             if ((actor == NULL) || (g_levelData->flags & 0x820)) {
-                M2C_FIELD(sub, u8 *, 0x1C) = 0U;
+                st->state = 0U;
             } else {
-                void *anim = M2C_FIELD(actor, void **, 0x74);
-                if ((u8) M2C_FIELD(anim, u8 *, 0x7A) == 6) {
-                    M2C_FIELD(anim, u8 *, 0x7A) = 8U;
-                    M2C_FIELD(sub, u8 *, 0x1C) = 0x11U;
-                    M2C_FIELD(st, u8 *, 5) = 1U;
-                    M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
-                    M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
-                    M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                    FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 1);
+                RenderSlotExtraData *anim = actor->extraData;
+                if ((u8) anim->pose == 6) {
+                    anim->pose = 8U;
+                    st->state = 0x11U;
+                    st->field05 = 1U;
+                    rec->pos.x = (f32) st->home.x;
+                    rec->pos.y = (f32) st->home.y;
+                    rec->pos.z = (f32) st->home.z;
+                    FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                    BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 1);
                 }
             }
             break;
         }
         case 17:
-            SpawnPieceBurst(arg0, arg1, (ActorCode0CState *) st);
+            SpawnPieceBurst(arg0, arg1, st);
             break;
         case 2: {
-            s32 *flags = M2C_FIELD(M2C_FIELD(st, void **, 8), s32 **, 0x74);
+            s32 *flags = M2C_FIELD(st->target, s32 **, 0x74);
             if (*flags & 0x80000000) {
                 SwitchAnimChannel(NULL, 0);
                 *flags &= 0xBFFFFFFF;
-                M2C_FIELD(sub, u8 *, 0x1C) = 3U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 2);
+                st->state = 3U;
+                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 2);
             }
             break;
         }
         case 3: {
-            void *rec = M2C_FIELD(st, void **, 8);
+            Actor *rec = st->target;
             f32 dt = arg0->frameDt;
-            void *actor = g_levelData->player;
+            Actor *actor = g_levelData->player;
             register f32 dist;
 
-            M2C_FIELD(rec, f32 *, 0x38) = (f32) ((M2C_FIELD(rec, f32 *, 0x5C) * dt) + M2C_FIELD(rec, f32 *, 0x38));
+            rec->pos.x = (f32) ((rec->rot[2].x * dt) + rec->pos.x);
             {
-                f32 vz = M2C_FIELD(rec, f32 *, 0x64);
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) ((vz * dt) + M2C_FIELD(rec, f32 *, 0x40));
+                f32 vz = rec->rot[2].z;
+                rec->pos.z = (f32) ((vz * dt) + rec->pos.z);
                 {
                     f32 adjusted;
-                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, &adjusted) != 0) {
-                        M2C_FIELD(rec, f32 *, 0x3C) = adjusted;
+                    if (FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &adjusted) != 0) {
+                        rec->pos.y = adjusted;
                     }
                 }
             }
@@ -415,8 +416,8 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 register const f32 *pNRCoef = &kRsqrtNRCoeffs;
                 register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
                 register f32 *pRecZ = (f32 *) ((u8 *) rec + 0x40);
-                register f32 *pActorX = (f32 *) ((u8 *) actor + 0x38);
-                register f32 *pRecX = (f32 *) ((u8 *) rec + 0x38);
+                register f32 *pActorX = (f32 *) (&actor->pos);
+                register f32 *pRecX = (f32 *) (&rec->pos);
 #ifdef __MWERKS__ // clang-format off
                 ASM {
                     lfs      ps_dz, 0(pActorZ)
@@ -450,17 +451,17 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
             if (dist <= 1.0f) {
                 s32 *flags;
                 SwitchAnimChannel(rec, 3);
-                flags = M2C_FIELD(rec, s32 **, 0x74);
+                flags = (s32 *) rec->extraData;
                 *flags |= 0x40000000;
-                M2C_FIELD(sub, u8 *, 0x1C) = 4U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 3);
+                st->state = 4U;
+                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 3);
             }
             break;
         }
         case 4: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = g_levelData->player;
-            if ((u32) M2C_FIELD(M2C_FIELD(rec, s32 **, 0x74), u32 *, 0xB8) >= 0x258U) {
+            Actor *rec = st->target;
+            Actor *actor = g_levelData->player;
+            if ((u32) M2C_FIELD(rec->extraData, u32 *, 0xB8) >= 0x258U) {
                 register f32 dxN, dzN;
 
                 /* Same 3-iteration rsqrt idiom as case 3 above, computing
@@ -474,8 +475,8 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                     register const f32 *pNRCoef = &kRsqrtNRCoeffs;
                     register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
                     register f32 *pRecZ = (f32 *) ((u8 *) rec + 0x40);
-                    register f32 *pActorX = (f32 *) ((u8 *) actor + 0x38);
-                    register f32 *pRecX = (f32 *) ((u8 *) rec + 0x38);
+                    register f32 *pActorX = (f32 *) (&actor->pos);
+                    register f32 *pRecX = (f32 *) (&rec->pos);
 #ifdef __MWERKS__ // clang-format off
                     ASM {
                         lfs      ps_dz, 0(pActorZ)
@@ -508,15 +509,15 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
 #endif // clang-format on
                 }
 
-                M2C_FIELD(actor, f32 *, 0x44) = dxN;
-                M2C_FIELD(actor, f32 *, 0x48) = (f32) 0.0f;
-                M2C_FIELD(actor, f32 *, 0x4C) = dzN;
-                M2C_FIELD(actor, f32 *, 0x50) = (f32) 0.0f;
-                M2C_FIELD(actor, f32 *, 0x54) = (f32) 1.0f;
-                M2C_FIELD(actor, f32 *, 0x58) = (f32) 0.0f;
-                M2C_FIELD(actor, f32 *, 0x5C) = (f32) -dzN;
-                M2C_FIELD(actor, f32 *, 0x60) = (f32) 0.0f;
-                M2C_FIELD(actor, f32 *, 0x64) = dxN;
+                actor->rot[0].x = dxN;
+                actor->rot[0].y = (f32) 0.0f;
+                actor->rot[0].z = dzN;
+                actor->rot[1].x = (f32) 0.0f;
+                actor->rot[1].y = (f32) 1.0f;
+                actor->rot[1].z = (f32) 0.0f;
+                actor->rot[2].x = (f32) -dzN;
+                actor->rot[2].y = (f32) 0.0f;
+                actor->rot[2].z = dxN;
                 SwitchAnimChannel(actor, 0x10);
                 /* Retail loads 20.0f (20.0f, confirmed via
                  * ground-truth disasm) into f1 right before this call - a
@@ -525,62 +526,62 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                  * PlaySfxAtPosition's own transparent-forwarding bodies
                  * down to AddEmitter's real float parameter (see
                  * game/InvokeMarkerCallbackA.c). */
-                PlaySfxAtPositionB(0x170, (u8 *) rec + 0x38, 20.0f);
-                M2C_FIELD(st, u32 *, 0xC) = 0U;
-                M2C_FIELD(st, u8 *, 2) = 0U;
-                M2C_FIELD(sub, u8 *, 0x1C) = 5U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 4);
+                PlaySfxAtPositionB(0x170, &rec->pos, 20.0f);
+                st->sfxEmitter = NULL;
+                st->field02 = 0U;
+                st->state = 5U;
+                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 4);
             }
             break;
         }
         case 5: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = g_levelData->player;
+            Actor *rec = st->target;
+            Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
-            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
-            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
-            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
-            if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
-                M2C_FIELD(st, u32 *, 0xC) = (u32) SpawnSfxEmitterActor(0x171, rec, 20.0f);
-                M2C_FIELD(st, u8 *, 4) = 0U;
+            GetAttachPointPositions(rec, 1, &idx, &pos, 0);
+            actor->pos.x = pos.x;
+            actor->pos.y = pos.y;
+            actor->pos.z = pos.z;
+            if (*(s32 *) rec->extraData & 0x80000000) {
+                st->sfxEmitter = SpawnSfxEmitterActor(0x171, rec, 20.0f);
+                st->counter = 0U;
                 SwitchAnimChannel(rec, 4);
-                M2C_FIELD(sub, u8 *, 0x1C) = 6U;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 5);
+                st->state = 6U;
+                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 5);
             }
             break;
         }
         case 6: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = g_levelData->player;
+            Actor *rec = st->target;
+            Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
             s32 *flags;
-            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
-            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
-            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
-            flags = M2C_FIELD(rec, s32 **, 0x74);
-            if ((u8) M2C_FIELD(st, u8 *, 2) == 0) {
+            GetAttachPointPositions(rec, 1, &idx, &pos, 0);
+            actor->pos.x = pos.x;
+            actor->pos.y = pos.y;
+            actor->pos.z = pos.z;
+            flags = (s32 *) rec->extraData;
+            if ((u8) st->field02 == 0) {
                 s32 tblIdx = M2C_FIELD(flags, s32 *, 0xB8);
-                u8 slot = M2C_FIELD(st, u8 *, 4);
+                u8 slot = st->counter;
                 s32 wordIdx = slot * 2;
                 SetConfigStateWord((s8) lbl_8029BD28, wordIdx + ((u32) ((tblIdx | ~0x2EE) - ((u32) (tblIdx - 0x2EE) >> 1U)) >> 0x1FU));
             }
             if (M2C_FIELD(flags, s32 *, 0) & 0x80000000) {
-                if ((u8) M2C_FIELD(st, u8 *, 2) == 0) {
-                    M2C_FIELD(st, u8 *, 2) = (u8) CompareConfigStateWords((s8) lbl_8029BD28);
+                if ((u8) st->field02 == 0) {
+                    st->field02 = (u8) CompareConfigStateWords((s8) lbl_8029BD28);
                 }
-                M2C_FIELD(st, u8 *, 4) = (u8) (M2C_FIELD(st, u8 *, 4) + 1);
-                if (((u8) M2C_FIELD(st, u8 *, 2) != 0) || ((u8) M2C_FIELD(st, u8 *, 4) >= 5U)) {
-                    if ((u32) M2C_FIELD(st, u32 *, 0xC) != 0U) {
-                        ReleasePoolNode(g_scene->actorPool, (void *) M2C_FIELD(st, u32 *, 0xC));
-                        M2C_FIELD(st, u32 *, 0xC) = 0U;
+                st->counter = (u8) (st->counter + 1);
+                if (((u8) st->field02 != 0) || ((u8) st->counter >= 5U)) {
+                    if (st->sfxEmitter != NULL) {
+                        ReleasePoolNode(g_scene->actorPool, st->sfxEmitter);
+                        st->sfxEmitter = NULL;
                     }
                     SwitchAnimChannel(rec, 5);
-                    M2C_FIELD(sub, u8 *, 0x1C) = 9U;
-                    BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 8);
+                    st->state = 9U;
+                    BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 8);
                 } else {
                     SwitchAnimChannel(rec, 4);
                 }
@@ -588,16 +589,16 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
             break;
         }
         case 9: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = g_levelData->player;
+            Actor *rec = st->target;
+            Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
-            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
-            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
-            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
-            if ((u32) M2C_FIELD(M2C_FIELD(rec, s32 **, 0x74), u32 *, 0xB8) >= 0xFAU) {
-                void *dst = M2C_FIELD(M2C_FIELD(actor, void **, 0x74), void **, 0x110);
+            GetAttachPointPositions(rec, 1, &idx, &pos, 0);
+            actor->pos.x = pos.x;
+            actor->pos.y = pos.y;
+            actor->pos.z = pos.z;
+            if ((u32) M2C_FIELD(rec->extraData, u32 *, 0xB8) >= 0xFAU) {
+                MotionSweep *dst = ((RenderSlotExtraData *) actor->extraData)->sweep;
                 register f32 dxN, dzN;
 
                 /* Same 3-iteration rsqrt idiom as case 3/4 above,
@@ -610,7 +611,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                     register f32 *pSpZ = (f32 *) ((u8 *) st + 0x1C);
                     register f32 *pActorZ = (f32 *) ((u8 *) actor + 0x40);
                     register f32 *pSpX = (f32 *) ((u8 *) st + 0x18);
-                    register f32 *pActorX = (f32 *) ((u8 *) actor + 0x38);
+                    register f32 *pActorX = (f32 *) (&actor->pos);
 #ifdef __MWERKS__ // clang-format off
                     ASM {
                         lfs      ps_dz, 0(pSpZ)
@@ -643,11 +644,11 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
 #endif // clang-format on
                 }
 
-                M2C_FIELD(dst, f32 *, 0x24) = dxN;
-                M2C_FIELD(dst, f32 *, 0x28) = (f32) 0.0f;
-                M2C_FIELD(dst, f32 *, 0x2C) = dzN;
-                ResetWalkerForLaunch((Actor *) actor, 0, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
-                M2C_FIELD(st, u8 *, 5) = 0U;
+                dst->anchor.x = dxN;
+                dst->anchor.y = (f32) 0.0f;
+                dst->anchor.z = dzN;
+                ResetWalkerForLaunch(actor, 0, st->launchSpeed, st->launchLift);
+                st->field05 = 0U;
                 {
                     u16 count = M2C_FIELD(g_currentSaveSlot, u16 *, 0x90);
                     if (count < 0x32U) {
@@ -658,127 +659,127 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                         }
                     }
                 }
-                M2C_FIELD(sub, u8 *, 0x1C) = 0xAU;
+                st->state = 0xAU;
             }
             break;
         }
         case 10: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            void *actor = g_levelData->player;
+            Actor *rec = st->target;
+            Actor *actor = g_levelData->player;
             u16 idx = 0;
             Vec pos;
-            GetAttachPointPositions((Actor *) rec, 1, &idx, &pos, 0);
-            M2C_FIELD(actor, f32 *, 0x38) = pos.x;
-            M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
-            M2C_FIELD(actor, f32 *, 0x40) = pos.z;
-            if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
+            GetAttachPointPositions(rec, 1, &idx, &pos, 0);
+            actor->pos.x = pos.x;
+            actor->pos.y = pos.y;
+            actor->pos.z = pos.z;
+            if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 6);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0xBU;
-                BindActorEventRecord(g_scene->eventRecords, M2C_FIELD(st, s32 *, 0x10), arg1, (void *) 9);
+                st->state = 0xBU;
+                BindActorEventRecord(g_scene->eventRecords, st->eventIndex, arg1, (void *) 9);
             }
             break;
         }
         case 11: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            if ((g_levelData->player == NULL) && (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000)) {
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
-                M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0U;
+            Actor *rec = st->target;
+            if ((g_levelData->player == NULL) && (*(s32 *) rec->extraData & 0x80000000)) {
+                rec->pos.x = (f32) st->home.x;
+                rec->pos.y = (f32) st->home.y;
+                rec->pos.z = (f32) st->home.z;
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                rec->flags = (s32) (rec->flags | 0x40);
+                st->state = 0U;
             }
             break;
         }
         case 12:
-            TickPieceBurstWait(arg0, arg1, (ActorCode0CState *) st);
+            TickPieceBurstWait(arg0, arg1, st);
             break;
         case 13: {
-            void *rec = M2C_FIELD(st, void **, 8);
+            Actor *rec = st->target;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
-                M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0U;
-            } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
-                M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
+                rec->pos.x = (f32) st->home.x;
+                rec->pos.y = (f32) st->home.y;
+                rec->pos.z = (f32) st->home.z;
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                rec->flags = (s32) (rec->flags | 0x40);
+                st->state = 0U;
+            } else if (*(s32 *) rec->extraData & 0x80000000) {
+                rec->flags = (s32) (rec->flags | 0x40);
+                st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
+                st->state = 0xCU;
             }
             break;
         }
         case 14: {
-            void *rec = M2C_FIELD(st, void **, 8);
+            Actor *rec = st->target;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
-                M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0U;
-            } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
+                rec->pos.x = (f32) st->home.x;
+                rec->pos.y = (f32) st->home.y;
+                rec->pos.z = (f32) st->home.z;
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                rec->flags = (s32) (rec->flags | 0x40);
+                st->state = 0U;
+            } else if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 0);
-                M2C_FIELD(st, u8 *, 4) = 0U;
-                M2C_FIELD(sub, u8 *, 0x1C) = 0xFU;
+                st->counter = 0U;
+                st->state = 0xFU;
             }
             break;
         }
         case 15: {
-            void *rec = M2C_FIELD(st, void **, 8);
-            s32 *flags = M2C_FIELD(rec, s32 **, 0x74);
+            Actor *rec = st->target;
+            s32 *flags = (s32 *) rec->extraData;
             f32 dt = arg0->frameDt;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
-                M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0U;
+                rec->pos.x = (f32) st->home.x;
+                rec->pos.y = (f32) st->home.y;
+                rec->pos.z = (f32) st->home.z;
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                rec->flags = (s32) (rec->flags | 0x40);
+                st->state = 0U;
             } else {
-                f32 vz = 0.5f * M2C_FIELD(rec, f32 *, 0x64);
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) ((0.5f * M2C_FIELD(rec, f32 *, 0x5C) * dt) + M2C_FIELD(rec, f32 *, 0x38));
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) ((vz * dt) + M2C_FIELD(rec, f32 *, 0x40));
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
+                f32 vz = 0.5f * rec->rot[2].z;
+                rec->pos.x = (f32) ((0.5f * rec->rot[2].x * dt) + rec->pos.x);
+                rec->pos.z = (f32) ((vz * dt) + rec->pos.z);
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
                 if (*flags & 0x80000000) {
                     u8 count;
                     *flags &= 0x7FFFFFFF;
-                    count = M2C_FIELD(st, u8 *, 4) + 1;
-                    M2C_FIELD(st, u8 *, 4) = count;
+                    count = st->counter + 1;
+                    st->counter = count;
                     if (count < 3U) {
                         SwitchAnimChannel(rec, 0);
                     } else {
                         SwitchAnimChannel(rec, 6);
-                        M2C_FIELD(sub, u8 *, 0x1C) = 0x10U;
+                        st->state = 0x10U;
                     }
                 }
             }
             break;
         }
         case 16: {
-            void *rec = M2C_FIELD(st, void **, 8);
+            Actor *rec = st->target;
             if ((g_levelData->player != NULL) || (g_levelData->flags & 0x800)) {
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) M2C_FIELD(st, f32 *, 0x28);
-                M2C_FIELD(rec, f32 *, 0x3C) = (f32) M2C_FIELD(st, f32 *, 0x2C);
-                M2C_FIELD(rec, f32 *, 0x40) = (f32) M2C_FIELD(st, f32 *, 0x30);
-                FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
-                M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0U;
-            } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
-                M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
-                M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
+                rec->pos.x = (f32) st->home.x;
+                rec->pos.y = (f32) st->home.y;
+                rec->pos.z = (f32) st->home.z;
+                FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
+                rec->flags = (s32) (rec->flags | 0x40);
+                st->state = 0U;
+            } else if (*(s32 *) rec->extraData & 0x80000000) {
+                rec->flags = (s32) (rec->flags | 0x40);
+                st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
+                st->state = 0xCU;
             }
             break;
         }
         }
     }
 
-    AdvanceAnimTimerAndEvaluate(M2C_FIELD(st, void **, 8), arg0->frameDt);
-    M2C_FIELD(st, u8 *, 3) = 0U;
-    if ((u8) M2C_FIELD(st, u8 *, 5) != 0) {
-        M2C_FIELD(M2C_FIELD(g_levelData->player, void **, 0x74), s8 *, 0x7A) = 8;
+    AdvanceAnimTimerAndEvaluate(st->target, arg0->frameDt);
+    st->field03 = 0U;
+    if ((u8) st->field05 != 0) {
+        ((RenderSlotExtraData *) g_levelData->player->extraData)->pose = 8;
     }
     return 0;
 }
