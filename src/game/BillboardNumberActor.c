@@ -742,7 +742,7 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
 
         actor->flags &= ~4;
 
-        if (actor->flags & 0x800000) {
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, leftover);
         }
 
@@ -848,7 +848,7 @@ void TickActorCode1F(Scene *scene, Actor *actor) {
                 f32 radius = actor->vecB.z * actor->scale.z;
                 f32 dz = actor->pos.z - player->pos.z;
 
-                if (dz * dz + dx * dx < radius * radius && (actor->flags & 0x800000)) {
+                if (dz * dz + dx * dx < radius * radius && (actor->flags & ACTOR_FLAG_HAS_EVENT)) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, -1);
                 }
             }

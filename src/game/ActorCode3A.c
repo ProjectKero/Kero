@@ -108,7 +108,7 @@ s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos) {
         extra->heldBasis[1] = mover->rot[1];
         extra->heldBasis[2] = mover->rot[2];
         SubVec(&extra->offset, &mover->pos, &target->pos);
-        if (target->flags & 0x800000) {
+        if (target->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, target->unk18, target, 0);
         }
         return 1;
@@ -178,7 +178,7 @@ void TickActorCode3A(Scene *scene, Actor *actor) {
         break;
     }
     case 3:
-        if (actor->flags & 0x800000) {
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
         }
         if (extra->voice != SND_ID_ERROR) {
@@ -200,7 +200,7 @@ void TickActorCode3A(Scene *scene, Actor *actor) {
             RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             extra->timer = 0.0f;
@@ -208,7 +208,7 @@ void TickActorCode3A(Scene *scene, Actor *actor) {
         }
         break;
     case 5:
-        if (actor->flags & 0x800000) {
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
         }
         extra->timer = 0.0f;
@@ -282,7 +282,7 @@ Actor *InitActorCode3A(Actor *actor, s32 angle, f32 c, f32 d) {
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_3A);
     extra = (ActorType58ExtraData *) actor->extraData;
-    actor->flags |= 0x08000000;
+    actor->flags |= ACTOR_FLAG_ROTATED;
     actor->callback = BindStateTexture;
     extra->unk28 = 7;
     extra->unk2E = 0;

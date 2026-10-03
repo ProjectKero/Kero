@@ -641,7 +641,7 @@ void DetachFlaggedSceneNodes(Scene *scene, Actor *node) {
     do {
         switch (node->treeState) {
         case 2:
-            if (!(node->flags & 0x20000000) && node->child != NULL) {
+            if (!(node->flags & ACTOR_FLAG_DISABLED) && node->child != NULL) {
                 DetachFlaggedSceneNodes(scene, node->child);
             }
             break;

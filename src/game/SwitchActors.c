@@ -282,7 +282,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
     } else {
         RewindActorSnapshot(mover, 10);
         extra->flags |= 4;
-        if (owner->flags & 0x800000) {
+        if (owner->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, owner->unk18, owner, 5);
         }
         return FALSE;
@@ -301,7 +301,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
         FireActorMovementEvent(mover, 8);
         extra->presser = mover;
         part = extra->partA;
-        if (part->flags & 0x800000) {
+        if (part->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, part->unk18, part, 6);
         }
         if (extra->nodeA != NULL) {
@@ -320,7 +320,7 @@ BOOL HitSwitch(Actor *target, Actor *mover, Vec *moverPos) {
 
 /* Starts event `index` of the actor's script, if it has one. */
 static inline void FireActorCode28Event(Actor *actor, s32 index) {
-    if (actor->flags & 0x800000) {
+    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
         StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, index);
     }
 }
@@ -400,7 +400,7 @@ void TickActorCode28(Scene *scene, Actor *actor) {
             if (markerActor != NULL) {
                 u8 *marker;
 
-                markerActor->flags &= ~(0x20000000 | 0x40);
+                markerActor->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                 marker = markerActor->extraData;
                 *(u8 *) (marker + 0x24) = 0;
                 *(f32 *) (marker + 0x38) = 0.0f;
@@ -704,7 +704,7 @@ Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
     extra->unk60 = 2.5f;
     third = extra->partC;
     if (third != NULL) {
-        third->flags |= 0x10000000 | 0x40;
+        third->flags |= ACTOR_FLAG_SCALED | 0x40;
         third->flags &= 0xDFFFFFFF;
         third->pos.x = extra->unk48;
         third->pos.y = extra->unk4C;

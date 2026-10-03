@@ -82,7 +82,7 @@ void UpdateFollowerActor(Actor *actor, RenderSlotExtraData *extra, f32 dt) {
     Vec target;
 
     if (leader == NULL) {
-        actor->flags |= 0x20000000 | 0x40;
+        actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
         return;
     }
     leaderExtra = (RenderSlotExtraData *) leader->extraData;

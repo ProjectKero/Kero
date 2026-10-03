@@ -933,7 +933,7 @@ void InitActorCollisionShapeAndLevelExitCallback(void *actor, f32 b, f32 c) {
         node->scale.x = b;
         node->scale.y = b;
         node->scale.z = b;
-        node->flags |= 0x10000000;
+        node->flags |= ACTOR_FLAG_SCALED;
     }
 
     node->flags |= 0x20;

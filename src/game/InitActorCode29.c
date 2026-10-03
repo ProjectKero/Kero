@@ -23,7 +23,7 @@ Actor *InitActorCode29(Actor *owner, const Vec *pos) {
     Actor *newActor = AllocActor(3, (u32) owner, -1);
     ActorCode29ExtraData *extra;
 
-    owner->flags |= 0x8000000;
+    owner->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(newActor, ACTOR_CODE_29);
 
     extra = newActor->extraData;

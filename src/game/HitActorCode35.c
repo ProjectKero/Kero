@@ -99,7 +99,7 @@ void TickActorCode35(void *a, Actor *self) {
     case 1: {
         u8 toggle;
 
-        if (self->flags & 0x800000) {
+        if (self->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, self->unk18, self, 0);
         }
 
@@ -107,7 +107,7 @@ void TickActorCode35(void *a, Actor *self) {
         toggle = g_actorCode35Set.toggle & 1;
         g_actorCode35Set.toggle = toggle;
 
-        if (self->flags & 0x800000) {
+        if (self->flags & ACTOR_FLAG_HAS_EVENT) {
             if (toggle != 0) {
                 StartActorEvent(g_scene->eventRecords, self->unk18, self, 1);
             } else {
@@ -126,7 +126,7 @@ void TickActorCode35(void *a, Actor *self) {
         if (*(f32 *) (extra + 0x24) >= 1.5f) {
             u32 flags;
 
-            if (self->flags & 0x800000) {
+            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, self->unk18, self, 3);
             }
             flags = self->flags;

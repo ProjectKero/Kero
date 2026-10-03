@@ -234,7 +234,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     ScaleVec(&copy->scale, &copy->scale, 1.9499999f);
     copy->unk1B_lo = 7;
     copy->flags &= 0x9FFFFFBF;
-    copy->flags |= (b->flags & 0x08000000) | 0x10100000;
+    copy->flags |= (b->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
     copy->param2 = b->param2;
     effect = AttachActorEffect(copy, StepFlickerTexture);
     ids = (s16 *) ((u8 *) effect->extraData + 0x3C);

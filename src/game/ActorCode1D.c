@@ -109,7 +109,7 @@ void StartHitReaction(Actor *ctx, Actor *source) {
 
     sub->state = 1;
     sub->timer = 0.0f;
-    if (ctx->flags & 0x800000) {
+    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
         sub->event = StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 1);
     }
     sub->target = source;
@@ -188,7 +188,7 @@ void TickActorCode1D(Scene *scene, Actor *actor) {
                 actor->scale.x = extra->baseScale.x + grow;
                 actor->scale.y = 1.5f * swell + extra->baseScale.y;
                 actor->scale.z = extra->baseScale.z + grow;
-                actor->flags |= 0x10000000;
+                actor->flags |= ACTOR_FLAG_SCALED;
                 if (!(extra->flags & 8)) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
                     extra->flags |= 8;
@@ -221,7 +221,7 @@ void TickActorCode1D(Scene *scene, Actor *actor) {
         NormalizeVec3(&part->anchor);
         ResetWalkerForLaunch(extra->target, 0, extra->launchSpeed, -0.7853982f);
         extra->target = NULL;
-        actor->flags |= 0x20000000;
+        actor->flags |= ACTOR_FLAG_DISABLED;
         extra->flags &= ~1;
         extra->state = 5;
         break;

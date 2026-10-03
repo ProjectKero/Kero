@@ -95,7 +95,7 @@ s32 BuildAndFlushActorChildren(SceneView *view, Actor *node, ShapeTable *shapeTa
     BuildAabbCorners(corners, &node->extentMin.x, &node->extentMax.x, world1.m);
     SetViewNodeMtx(view, &world1, &modelView1);
     SetGQR6(PSVEC_GQR6_FIXED14);
-    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & 0x10000000);
+    SetChannelMtxMirrored(0, view->modelMtx.m, node->flags & ACTOR_FLAG_SCALED);
 
     MidpointVec(&centre, &node->extentMin, &node->extentMax);
     TransformPoint(&centre, &centre, view->modelViewMtx.m);

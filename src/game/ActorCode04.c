@@ -122,7 +122,7 @@ s32 HitActorCode04(Actor *target, Actor *mover, Vec *moverPos) {
         *(f32 *) (targetExtra + 0x24) = baseAngle + jitterDeg * 3.1415927410125732f / 180.0f;
     }
 
-    if (target->flags & 0x800000) {
+    if (target->flags & ACTOR_FLAG_HAS_EVENT) {
         StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
     }
 
@@ -180,7 +180,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
         rider = extra->rider;
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= extra->settleDuration) {
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             extra->riderStartRot[0].x = actor->rot[0].x;
@@ -198,7 +198,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
         }
         AxisAngleToMtx44(turn, &extra->axis, -extra->swingAngle * EvaluateEasingCurve(2, extra->timer, extra->settleDuration));
         RotateVectors(turn, actor->rot, extra->riderStartRot, 3);
-        actor->flags |= 0x8000000;
+        actor->flags |= ACTOR_FLAG_ROTATED;
         Mtx44Identity(negShift);
         Mtx44Identity(posShift);
         negShift[3][0] = -actor->pos.x;
@@ -211,7 +211,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
         ConcatMtx44(negShift, both, posShift);
         TransformPoint(&rider->pos, &extra->riderOffset, negShift);
         RotateVectors(turn, rider->rot, extra->riderRot, 3);
-        rider->flags |= 0x8000000;
+        rider->flags |= ACTOR_FLAG_ROTATED;
         return;
     case 3: {
         f32 remaining;
@@ -222,7 +222,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
         if (extra->flags & 1) {
             u8 *riderRecord;
 
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
             }
             riderRecord = *(u8 **) ((u8 *) extra->rider->extraData + 0x110);
@@ -244,7 +244,7 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
         wave = SinPoly(5.0f * extra->timer);
         AxisAngleToMtx44(oscillation, &extra->axis, -extra->swingAngle * (fade * wave));
         RotateVectors(oscillation, actor->rot, extra->riderStartRot, 3);
-        actor->flags |= 0x8000000;
+        actor->flags |= ACTOR_FLAG_ROTATED;
         return;
     }
     case 5:
@@ -261,14 +261,14 @@ void TickActorType4Swing(Scene *scene, Actor *actor) {
             actor->rot[2].z = extra->baseRot[2].z;
             extra->timer = 0.0f;
             extra->state = 0;
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 4);
                 return;
             }
         } else {
             RotYToMtx44(back, extra->turn * (1.0f - extra->timer / 1.5f));
             RotateVectors(back, actor->rot, extra->baseRot, 3);
-            actor->flags |= 0x8000000;
+            actor->flags |= ACTOR_FLAG_ROTATED;
             return;
         }
         break;
@@ -342,7 +342,7 @@ s32 TickActorType4Wobble(void *a, Actor *self, void *extra) {
             u8 *linkedExtra;
             u8 *sub;
 
-            if (self->flags & 0x800000) {
+            if (self->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, self->unk18, self, 3);
             }
 
@@ -426,7 +426,7 @@ s32 TickActorType4SwingOut(Scene *scene, Actor *actor, ActorType4ExtraData *extr
     extra->timer = extra->timer + scene->frameDt;
     if (extra->timer >= extra->duration) {
         extra->timer = 0.0f;
-        if (actor->flags & 0x800000) {
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
         }
         RotYToMtx44(turn.m, extra->turn);
@@ -460,11 +460,11 @@ s32 TickActorType4SwingOut(Scene *scene, Actor *actor, ActorType4ExtraData *extr
     RotYToMtx44(yMtx.m, extra->turn * t);
     ConcatMtx44(both.m, axisMtx.m, yMtx.m);
     RotateVectors(both.m, actor->rot, extra->riderStartRot, 3);
-    actor->flags |= 0x8000000;
+    actor->flags |= ACTOR_FLAG_ROTATED;
     SubVec(&delta, &extra->riderOffset, &actor->pos);
     TransformPoint(&moved, &delta, both.m);
     AddVec(&rider->pos, &actor->pos, &moved);
     RotateVectors(both.m, rider->rot, extra->riderRot, 3);
-    rider->flags |= 0x8000000;
+    rider->flags |= ACTOR_FLAG_ROTATED;
     return 1;
 }

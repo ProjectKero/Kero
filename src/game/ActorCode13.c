@@ -104,13 +104,13 @@ s32 HitActorCode13(Actor *target, Actor *mover, Vec *moverPos) {
 
             if (distSq < radiusSq) {
                 targetExtra->sides |= 1;
-                if (target->flags & 0x800000) {
+                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 1);
                 }
                 PlaySfxAtPositionB(0x105, &target->pos, 20.0f);
             } else {
                 targetExtra->sides |= 2;
-                if (target->flags & 0x800000) {
+                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, target->eventIndex, (void *) target, 2);
                 }
                 PlaySfxAtPositionB(0x106, &target->pos, 20.0f);
@@ -195,7 +195,7 @@ void TickAttachedProjectile(void *a, Actor *b) {
             sub->timer = 0.0f;
             sub->amplitude = sub->depth;
             sub->state = 3;
-            if (b->flags & 0x800000) {
+            if (b->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 3);
             }
         }
@@ -267,7 +267,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
     if (remaining < 0.0f) {
         sub->timer = 0.0f;
         sub->amplitude = 0.0f;
-        if (b->flags & 0x800000) {
+        if (b->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 6);
         }
         sub->state = 4;
@@ -327,7 +327,7 @@ s32 TickAttachedProjectileState3(void *a, Actor *b, SpiderwebExtraData *sub) {
             sub->holder = NULL;
             PlaySfxAtPositionB(0x107, &b->pos, 60.0f);
 
-            if (b->flags & 0x800000) {
+            if (b->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (sub->sides & 1) {
                     StartActorEvent(g_scene->eventRecords, b->eventIndex, b, 4);
                 } else if (sub->sides & 2) {

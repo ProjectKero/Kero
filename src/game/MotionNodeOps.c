@@ -283,7 +283,7 @@ void SetActorFlag0x20000000AndClearExtraDataByte0x12(void *actor) {
     Actor *a = (Actor *) actor;
     void *extraData = a->extraData;
     *(s8 *) ((u8 *) extraData + 0x12) = 0;
-    a->flags |= 0x20000000;
+    a->flags |= ACTOR_FLAG_DISABLED;
 }
 
 /**

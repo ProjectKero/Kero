@@ -73,7 +73,7 @@ void TickTimedSequence(Scene *scene, Actor *actor) {
     while (extra->timer >= 0.033333335f * (f32) extra->times[extra->index + 1]) {
         extra->index++;
         if (extra->index >= extra->count) {
-            actor->flags |= 0x20000000 | 0x40;
+            actor->flags |= ACTOR_FLAG_DISABLED | 0x40;
             return;
         }
     }
@@ -683,7 +683,7 @@ Actor *SpawnLinkedChildActor(Actor *parent) {
     void *sub;
     void *parentSub;
 
-    parent->flags |= 0x08000000 | 0x104;
+    parent->flags |= ACTOR_FLAG_ROTATED | 0x104;
     child = AllocActor(3, (s32) parent, -1);
     InitCtxSubtypeAndAllocExtraData(child, ACTOR_CODE_39);
     sub = child->extraData;

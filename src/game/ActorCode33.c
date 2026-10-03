@@ -290,7 +290,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
         if (follower->extraData != NULL) {
             *(Actor **) ((u8 *) owner->extraData + 0xC0) = follower;
             follower->pos = owner->pos;
-            follower->flags &= ~0x20000000;
+            follower->flags &= ~ACTOR_FLAG_DISABLED;
             follower->flags |= 0x40;
             ((Actor *) follower)->callback = ApplyOwnerAlphaToDrawList;
             *(Actor **) ((u8 *) follower->extraData + 0x1C) = owner;
@@ -384,7 +384,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
                 f32 dz = player->pos.z - center->pos.z;
 
                 if (dz * dz + dx * dx < radius * radius) {
-                    if (actor->flags & 0x800000) {
+                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                     }
                     extra->marker->flags &= ~0x40;
@@ -405,7 +405,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
     case 1:
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 4.0f) {
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 4);
             }
             extra->timer = 0.0f;
@@ -420,17 +420,17 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
                 ScaleAddVec(&extra->marker->pos, &dir, dist * ease, &extra->from);
             }
             if (1.0f < extra->timer && !(extra->flags & 4)) {
-                if (actor->flags & 0x800000) {
+                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 1);
                 }
                 extra->flags |= 4;
             } else if (2.0f < extra->timer && !(extra->flags & 8)) {
-                if (actor->flags & 0x800000) {
+                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
                 }
                 extra->flags |= 8;
             } else if (3.0f < extra->timer && !(extra->flags & 0x10)) {
-                if (actor->flags & 0x800000) {
+                if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 3);
                 }
                 extra->flags |= 0x10;
@@ -462,7 +462,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
             extra->held = NULL;
             extra->state = 3;
         } else if (extra->flags & 1) {
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 5);
             }
             extra->marker->flags |= 0x40;
@@ -472,7 +472,7 @@ void TickActorCode2D(Scene *scene, Actor *actor) {
         break;
     }
     case 3:
-        if (actor->flags & 0x800000) {
+        if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 6);
         }
         extra->timer = 0.0f;

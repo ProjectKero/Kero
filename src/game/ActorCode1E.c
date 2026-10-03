@@ -310,7 +310,7 @@ Actor *InitActorCode1E(Actor *ctx) {
     extra->launchYaw = 0;
     extra->yawSpread = 0x1E;
     extra->maxSpeed = 5.5f;
-    if (ctx->flags & 0x10000000) {
+    if (ctx->flags & ACTOR_FLAG_SCALED) {
         g_launcherGrabRadius *= ctx->scale.x;
     }
     ctx->flags |= 0x20;

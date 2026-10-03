@@ -359,7 +359,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             Vec delta;
 
             rec->parts[0]->flags |= 0x20000000 | 0x40;
-            partner->flags |= 0x20000000 | 0x40;
+            partner->flags |= ACTOR_FLAG_DISABLED | 0x40;
             if (rec->parts[1] != NULL) {
                 rec->parts[1]->flags |= 0x20000000 | 0x40;
             }

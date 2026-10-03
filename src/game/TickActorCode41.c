@@ -60,7 +60,7 @@ void TickActorCode41(Scene *scene, Actor *actor) {
                     }
                 }
                 if (inside) {
-                    if (actor->flags & 0x800000) {
+                    if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                         extra->event = StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 0);
                     }
                     extra->state = 1;

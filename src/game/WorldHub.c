@@ -132,7 +132,7 @@ static inline void GrowPlanet(WorldHubState *state, s32 world) {
     Actor *planet = g_actorTable[WORLD_HUB_PLANET_SLOT + world];
     f32 scale;
 
-    planet->flags |= 0x10000000;
+    planet->flags |= ACTOR_FLAG_SCALED;
     scale = 0.5f * GetHermiteWeight01(state->worldSlots[world].highlight) + 1.0f;
     planet->scale.z = scale;
     planet->scale.y = scale;
@@ -153,7 +153,7 @@ static inline Actor *FindPointedModel(Actor *player) {
         Actor *model = g_selectScreenState.courseSelect->models[i];
         Vec toModel;
 
-        if (model != NULL && model != player && !(model->flags & 0x20000000)) {
+        if (model != NULL && model != player && !(model->flags & ACTOR_FLAG_DISABLED)) {
             SubVecXZ(&toModel, &model->pos, &player->pos);
             if (NormalizeVec3(&toModel) <= 1.5f && DotVec(&toModel, &player->basisRow2) > 0.8660254f) {
                 return model;
@@ -1997,7 +1997,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
             slot->pos.x = 15.0f * sinAngle;
             slot->pos.z = 15.0f * cosAngle;
             slot->pos.y = 0.0f;
-            slot->flags |= 0x08000000;
+            slot->flags |= ACTOR_FLAG_ROTATED;
         }
     }
 

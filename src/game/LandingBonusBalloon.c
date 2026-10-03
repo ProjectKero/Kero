@@ -248,7 +248,7 @@ void DrawBalloonString(Actor *node, void *item) {
         GXPosition3f32(corners[3].pos.x, corners[3].pos.y, corners[3].pos.z);
         GXNormal3s16(corners[3].normal.x, corners[3].normal.y, corners[3].normal.z);
         GXTexCoord2s16(corners[3].u, corners[3].v);
-        if (node->flags & 0x10000000) {
+        if (node->flags & ACTOR_FLAG_SCALED) {
             SetRenderOption(RENDER_OPTION_0x8F, 0);
         }
     }
@@ -449,7 +449,7 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
             ComputeNormalizedDelta(&delta, &g_scene->activeView->camera.eye, &actor->pos);
             ScaleAddVec(&offset, &delta, -0.2f, &offset);
             AddVec(&burst->pos, &actor->pos, &offset);
-            burst->flags |= 0x08000000;
+            burst->flags |= ACTOR_FLAG_ROTATED;
         }
         extra->timer = 0.0f;
         extra->state = 4;
@@ -492,7 +492,7 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
         }
         AbandonGroundMovement(extra->target, extra->target->extraData);
         extra->target = NULL;
-        actor->flags |= 0x20000000;
+        actor->flags |= ACTOR_FLAG_DISABLED;
         break;
     case 9:
         if (g_levelData->player == NULL) {
@@ -509,7 +509,7 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
         }
         break;
     }
-    if (!(actor->flags & 0x20000000) && !(actor->flags & 0x40) && (extra->mode == 1 || extra->mode == 2)
+    if (!(actor->flags & ACTOR_FLAG_DISABLED) && !(actor->flags & 0x40) && (extra->mode == 1 || extra->mode == 2)
         && (extra->state == 0 || extra->state == 1 || extra->state == 2)) {
         actor->pos.x = 0.5f * noise2(extra->home.x, scene->elapsedTime * 0.5f) + extra->home.x;
         actor->pos.y = 0.1f * noise2(extra->home.y, scene->elapsedTime * 0.5f) + extra->home.y;

@@ -302,7 +302,7 @@ s32 TickActorCode26Charge(void *a, Actor *self, void *extra) {
         for (i = 0; i < 10; i++, p += 4) {
             Actor *child = *(Actor **) (p + 0x28);
 
-            if (child != NULL && !(child->flags & 0x20000000)) {
+            if (child != NULL && !(child->flags & ACTOR_FLAG_DISABLED)) {
                 HitComboTarget(child, *(Actor **) (rec + 0x1C), &child->pos);
             }
         }

@@ -2547,7 +2547,7 @@ s32 CollectAabbNodesAlongClippedSegment(SweepQuery *outList, Actor *listHead, f3
 
         BuildNodeLocalToWorldMtx(mtx.m, node);
 
-        if (node->flags & 0x08000000) {
+        if (node->flags & ACTOR_FLAG_ROTATED) {
             BuildAabbCorners(corners, (f32 *) &node->extentMin, (f32 *) &node->extentMax, mtx.m);
         } else {
             Vec lo;

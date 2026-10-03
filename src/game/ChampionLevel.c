@@ -650,8 +650,8 @@ Actor *SwapActivePlayerActor(s32 kind, Actor *newFrog) {
         rec->preset.unk27 = 3;
     }
 
-    newFrog->flags &= ~(0x20000000 | 0x40);
-    oldFrog->flags |= 0x20000000 | 0x40;
+    newFrog->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
+    oldFrog->flags |= ACTOR_FLAG_DISABLED | 0x40;
 
     {
         RenderSlotExtraData *newExtra = newFrog->extraData;
@@ -1702,7 +1702,7 @@ void TurnSlot7ToRandomHeading(void *ctx, s32 a, s32 flags, void *actorObj) {
     }
     slot = g_actorTable[7];
     if (slot != NULL) {
-        slot->flags |= 0x20000000 | 0x40;
+        slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
         slot->rot[0].x = turn.m[0][0];
         slot->rot[0].y = turn.m[0][1];
         slot->rot[0].z = turn.m[0][2];
@@ -2259,8 +2259,8 @@ s32 UpdateChampionCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             Actor *childA = rec->parts[0];
             Actor *childB = rec->catapult;
 
-            childA->flags |= 0x20000000 | 0x40;
-            childB->flags |= 0x20000000 | 0x40;
+            childA->flags |= ACTOR_FLAG_DISABLED | 0x40;
+            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
             if (rec->parts[1] != NULL) {
                 rec->parts[1]->flags |= 0x20000000 | 0x40;
             }
@@ -3375,8 +3375,8 @@ s32 UpdateChampionSwingPhase(LevelData *level, PadSlot *pad, f32 dt) {
                          * analogous case - a real, confirmed extra flag
                          * pair set on up to 4 related record pointers'
                          * own `+0x10` field. */
-                        child1->flags |= 0x20000000 | 0x40;
-                        childB->flags |= 0x20000000 | 0x40;
+                        child1->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                        childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
                         if (rec->parts[1] != NULL) {
                             rec->parts[1]->flags |= ACTOR_FLAG_DISABLED | 0x40;
                         }
@@ -3632,7 +3632,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (!(level->flags & 1)) {
             PlaceAimTurnChildActors(rec2, childA, childB);
-            childB->flags &= ~(0x20000000 | 0x40);
+            childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
             SetTargetIdAndFlag(childB, 0);
             FireActorMovementEvent(childA, 1);
             if ((u8) rec2->character == 0xA) {
@@ -3641,7 +3641,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
             }
         } else {
             PlaceAimTurnChildActors(rec2, childA, NULL);
-            childB->flags |= 0x20000000 | 0x40;
+            childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
             FireActorMovementEvent(childA, 1);
             SwitchAnimChannel(childA, 0);
             if ((u8) rec2->character == 0xA) {
@@ -3851,7 +3851,7 @@ tilt_check : {
                 childB2 = rec3->catapult;
                 if (!(level->flags & 1)) {
                     PlaceAimTurnChildActors(rec3, childA2, childB2);
-                    childB2->flags &= ~(0x20000000 | 0x40);
+                    childB2->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                     SetTargetIdAndFlag(childB2, 0);
                     FireActorMovementEvent(childA2, 1);
                     if ((u8) rec3->character == 0xA) {
@@ -3860,7 +3860,7 @@ tilt_check : {
                     }
                 } else {
                     PlaceAimTurnChildActors(rec3, childA2, NULL);
-                    childB2->flags |= 0x20000000 | 0x40;
+                    childB2->flags |= ACTOR_FLAG_DISABLED | 0x40;
                     FireActorMovementEvent(childA2, 1);
                     SwitchAnimChannel(childA2, 0);
                     if ((u8) rec3->character == 0xA) {
@@ -3878,7 +3878,7 @@ tilt_check : {
             childB3 = rec4->catapult;
             if (!(level->flags & 1)) {
                 PlaceAimTurnChildActors(rec4, childA3, childB3);
-                childB3->flags &= ~(0x20000000 | 0x40);
+                childB3->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                 SetTargetIdAndFlag(childB3, 0);
                 FireActorMovementEvent(childA3, 1);
                 if ((u8) rec4->character == 0xA) {
@@ -3887,7 +3887,7 @@ tilt_check : {
                 }
             } else {
                 PlaceAimTurnChildActors(rec4, childA3, NULL);
-                childB3->flags |= 0x20000000 | 0x40;
+                childB3->flags |= ACTOR_FLAG_DISABLED | 0x40;
                 FireActorMovementEvent(childA3, 1);
                 SwitchAnimChannel(childA3, 0);
                 if ((u8) rec4->character == 0xA) {
@@ -4293,7 +4293,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 
                 if (!(arg0->flags & 1)) {
                     PlaceAimTurnChildActors(rec2, childA, childB);
-                    childB->flags &= ~(0x20000000 | 0x40);
+                    childB->flags &= ~(ACTOR_FLAG_DISABLED | 0x40);
                     SetTargetIdAndFlag(childB, 0);
                     FireActorMovementEvent(childA, 1);
                     if ((u8) rec2->character == 0xA) {
@@ -4302,7 +4302,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                     }
                 } else {
                     PlaceAimTurnChildActors(rec2, childA, NULL);
-                    childB->flags |= 0x20000000 | 0x40;
+                    childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
                     FireActorMovementEvent(childA, 1);
                     SwitchAnimChannel(childA, 0);
                     if ((u8) rec2->character == 0xA) {
@@ -5094,7 +5094,7 @@ void FinishChampionLevelLoad(LevelData *level) {
 
     slot = g_actorTable[7];
     if (slot != NULL) {
-        slot->flags |= 0x20000000 | 0x40;
+        slot->flags |= ACTOR_FLAG_DISABLED | 0x40;
         slot->basisRow0.x = rotation[0][0];
         slot->basisRow0.y = rotation[0][1];
         slot->basisRow0.z = rotation[0][2];

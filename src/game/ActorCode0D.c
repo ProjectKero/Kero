@@ -478,7 +478,7 @@ s32 UpdateSplineCarrierWaitState(Scene *scene, void *unused, SplineCarrierContex
         SwitchAnimChannel(ctx->rider, 0x10);
         ctx->voice = PlaySfx(0x11D);
         carrier = ctx->carrier;
-        if (carrier->flags & 0x800000) {
+        if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 2);
         }
     }
@@ -494,7 +494,7 @@ s32 UpdateSplineCarrierWaitState(Scene *scene, void *unused, SplineCarrierContex
         ctx->time = ctx->splineA.knots[1];
         ctx->segment = 0;
         carrier = ctx->carrier;
-        if (carrier->flags & 0x800000) {
+        if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 0xB);
         }
         owner->unkC4 = 1.1f;
@@ -627,7 +627,7 @@ s32 UpdateSplineCarrierCatchState(Scene *scene, Actor *actor, SplineCarrierConte
         RotatePoint(&ctx->splineA.points[1], &dir, ctx->pointMtx);
         AddVec(&ctx->splineA.points[1], &ctx->splineA.points[1], &ctx->home);
         carrier = ctx->carrier;
-        if (carrier->flags & 0x800000) {
+        if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 1);
         }
         PlaySfxAtPositionB(0x11E, &ctx->carrier->pos, 50.0f);
@@ -831,7 +831,7 @@ Actor *InitActorCode0D(Actor *source, Actor *target) {
     Actor *actor = AllocActor(3, (u32) source, -1);
     ActorCode13ExtraData *extra;
 
-    source->flags |= 0x08000000;
+    source->flags |= ACTOR_FLAG_ROTATED;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_0D);
     extra = (ActorCode13ExtraData *) actor->extraData;
     extra->unk25 = 0xFF;

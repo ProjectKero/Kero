@@ -1676,7 +1676,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         {
             Actor *partner = g_levelData->partner;
 
-            if (!(partner->flags & 0x20000000)) {
+            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
                 SnapToAttachPoints(arg0, partner);
             }
         }
@@ -2003,7 +2003,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
             s32 nudge = 0;
             u8 diff;
 
-            if (!(partner->flags & 0x20000000)) {
+            if (!(partner->flags & ACTOR_FLAG_DISABLED)) {
                 SnapToAttachPoints(arg0, partner);
             }
 

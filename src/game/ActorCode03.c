@@ -287,7 +287,7 @@ void TickActorCode03(Scene *scene, Actor *actor) {
                 actor->pos.y = actor->pos.y + 2.5f;
             }
             extra->home = actor->pos;
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 1);
             }
             SetActorStateAndForward(player, -1, 1);
@@ -307,10 +307,10 @@ void TickActorCode03(Scene *scene, Actor *actor) {
     case 2:
         extra->unk28 = extra->unk28 + scene->frameDt;
         if (extra->unk28 >= 0.5f) {
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 3);
             }
-            actor->flags |= 0x20000000;
+            actor->flags |= ACTOR_FLAG_DISABLED;
             extra->state = 4;
         }
         break;
@@ -339,7 +339,7 @@ void FinishHitReaction(Actor *ctx) {
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
     ctx->flags |= 0x40;
-    if (ctx->flags & 0x800000) {
+    if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
         StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 2);
     }
     *(f32 *) ((u8 *) sub + 0x28) = 0.0f;

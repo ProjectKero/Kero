@@ -112,14 +112,14 @@ Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     extra->body.scale = scale;
     switch (kind) {
     case 0:
-        actor->flags |= 0x10000000;
+        actor->flags |= ACTOR_FLAG_SCALED;
         actor->scale.z = 0.0f;
         actor->scale.y = 0.0f;
         actor->scale.x = 0.0f;
         body->unk08 = 1.2f;
         break;
     case 1:
-        actor->flags |= 0x08000000;
+        actor->flags |= ACTOR_FLAG_ROTATED;
         body->unk08 = 2.5f;
         break;
     case 2: {

@@ -194,7 +194,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
                 extra->sideFlags |= 2;
                 extra->swing = -g_actorCode11Config.unk00[MTRandomSmall() & 3];
             }
-            if (target->flags & 0x800000) {
+            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
             }
             extra->state = 1;
@@ -203,7 +203,7 @@ s32 HitActorCode11(Actor *target, Actor *mover, Vec *moverPos) {
             extra->riderStart.x = mover->pos.x;
             extra->riderStart.y = mover->pos.y;
             extra->riderStart.z = mover->pos.z;
-            if (target->flags & 0x800000) {
+            if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
             }
             PlaySfxAtPositionB(0x109, &target->pos, 40.0f);

@@ -128,7 +128,7 @@ void DrawNumberPopup(SceneView *view, Actor *node) {
     GetChannelMtx(1, mtx.m);
     mtx.m[3][2] = mtx.m[3][1] = mtx.m[3][0] = 0.0f;
     TransposeMtx44InPlace(mtx.m);
-    if (node->flags & 0x10000000) {
+    if (node->flags & ACTOR_FLAG_SCALED) {
         ScaleMtx44ByAxisVec(mtx.m, &node->scale);
     }
     if (parent != NULL) {

@@ -66,7 +66,7 @@ void TickGadget(Scene *scene, Actor *actor) {
         break;
     case 2:
         trigger = extra->trigger;
-        if (trigger->flags & 0x800000) {
+        if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
             extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xA);
         }
         extra->state = 3;
@@ -75,7 +75,7 @@ void TickGadget(Scene *scene, Actor *actor) {
         trigger = extra->trigger;
         carried = extra->carried;
         carriedExtra = (u8 *) carried->extraData;
-        if (trigger->flags & 0x800000) {
+        if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
             extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xB);
         }
         SwitchAnimChannel(carried, 0x15);
@@ -102,8 +102,8 @@ void TickGadget(Scene *scene, Actor *actor) {
         break;
     case 6:
         trigger = extra->trigger;
-        if (!(trigger->flags & 0x800000) || (((Actor *) extra->event)->param2 & 0x80)) {
-            if (trigger->flags & 0x800000) {
+        if (!(trigger->flags & ACTOR_FLAG_HAS_EVENT) || (((Actor *) extra->event)->param2 & 0x80)) {
+            if (trigger->flags & ACTOR_FLAG_HAS_EVENT) {
                 extra->event = StartActorEvent(g_scene->eventRecords, trigger->unk18, trigger, 0xC);
             }
             actor->flags |= ACTOR_FLAG_SOLID;

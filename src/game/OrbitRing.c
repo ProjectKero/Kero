@@ -138,7 +138,7 @@ s32 HitActorCode24(Actor *target, Actor *mover, Vec *moverPos) {
                 ring->top->flags &= ~0x100;
                 return 0;
             }
-            if (center->flags & 0x800000) {
+            if (center->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, center->eventIndex, center, 1);
             }
             ring->flags |= 1;

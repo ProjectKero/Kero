@@ -94,7 +94,7 @@ static inline void GrowPlanet(CharacterSelectState *state, s32 index) {
     Actor *planet = g_actorTable[CHARACTER_SELECT_PLANET_SLOT + index];
     f32 scale;
 
-    planet->flags |= 0x10000000;
+    planet->flags |= ACTOR_FLAG_SCALED;
     scale = 0.5f * GetHermiteWeight01(state->slots[index].highlight) + 1.0f;
     planet->scale.z = scale;
     planet->scale.y = scale;
@@ -711,7 +711,7 @@ void InitCharacterSelectState(void) {
     {
         Actor *slot0 = g_actorTable[0];
         Actor *slot2 = g_actorTable[2];
-        slot0->flags |= 0x20000000 | 0x40;
+        slot0->flags |= ACTOR_FLAG_DISABLED | 0x40;
         slot2->rot[0].x = -1.0f;
         slot2->rot[0].y = 0.0f;
         slot2->rot[0].z = 0.0f;

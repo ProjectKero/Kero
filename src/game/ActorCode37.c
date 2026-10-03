@@ -64,7 +64,7 @@ BOOL TryPickUpItem(Actor *carrier, Actor *item) {
         dx = item->pos.x - target->pos.x;
         dz = item->pos.z - target->pos.z;
         if (dz * dz + dx * dx <= 2.25f) {
-            if (carrier->flags & 0x800000) {
+            if (carrier->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, carrier->unk18, carrier, 1);
             }
             FireActorMovementEvent(item, 8);
@@ -124,7 +124,7 @@ BOOL HitActorCode37(Actor *target, Actor *mover, Vec *moverPos) {
             anchorY = anchor->pos.y;
             moverY = mover->pos.y;
             if (anchorY - 1.0f < moverY && moverY < 1.0f + anchorY && carrierExtra->holding == 0) {
-                if (target->flags & 0x800000) {
+                if (target->flags & ACTOR_FLAG_HAS_EVENT) {
                     StartActorEvent(g_scene->eventRecords, target->unk18, target, 1);
                 }
                 FireActorMovementEvent(mover, 8);
@@ -169,7 +169,7 @@ void TickActorCode37(Scene *scene, Actor *actor) {
         if (extra->timer >= 0.15f) {
             g_linkedActorList.mode = g_linkedActorList.mode + 1;
             g_linkedActorList.mode = g_linkedActorList.mode & 1;
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 if (g_linkedActorList.mode != 0) {
                     StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 5);
                 } else {
@@ -195,7 +195,7 @@ void TickActorCode37(Scene *scene, Actor *actor) {
             extra->platform->pos.y = extra->baseY;
             extra->rod->pos.y = 0.02f + extra->baseY;
             extra->state = 3;
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 extra->event = StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 7);
             }
             break;
@@ -211,7 +211,7 @@ void TickActorCode37(Scene *scene, Actor *actor) {
         } else {
             Actor *rod;
 
-            if (actor->flags & 0x800000) {
+            if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 2);
             }
             rod = extra->rod;
@@ -264,7 +264,7 @@ Actor *InitActorCode37Link(Actor *owner, Actor *partner) {
     *(Actor **) (extra + 0x30) = partner;
     (*(Actor **) (extra + 0x2C))->callback = BindLinkedFirstTexture;
     (*(Actor **) (extra + 0x30))->callback = BindLinkedSecondTexture;
-    partner->flags |= 0x800000;
+    partner->flags |= ACTOR_FLAG_HAS_EVENT;
     partner->unk18 = owner->unk18;
     owner->flags |= 0x20;
     partner->flags |= 0x20;

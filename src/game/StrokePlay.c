@@ -449,7 +449,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
             Vec delta;
 
             rec->parts[0]->flags |= 0x20000000 | 0x40;
-            partner->flags |= 0x20000000 | 0x40;
+            partner->flags |= ACTOR_FLAG_DISABLED | 0x40;
             SetActorReactionKindAndSwitchAnim(rec->parts[0], 0);
             if (rec->parts[1] != NULL) {
                 SetActorReactionKindAndSwitchAnim(rec->parts[1], 0);
@@ -1279,8 +1279,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (!(lv->flags & 8)) {
                 lv->flags = (lv->flags & ~4) | 8;
                 StartSceneViewRebound(actor, anim);
-                child1->flags |= 0x20000000 | 0x40;
-                childB->flags |= 0x20000000 | 0x40;
+                child1->flags |= ACTOR_FLAG_DISABLED | 0x40;
+                childB->flags |= ACTOR_FLAG_DISABLED | 0x40;
                 if (rec->parts[1] != NULL) {
                     rec->parts[1]->flags |= 0x20000000 | 0x40;
                 }
