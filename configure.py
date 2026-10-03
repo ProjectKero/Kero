@@ -712,14 +712,7 @@ config.libs = [
             Object(NonMatching, "game/Message.c"),  # its .sdata2 constants belong to a pool this split doesn't own
             Object(Matching, "game/InitTextStringData.c"),
             Object(NonMatching, "game/InitTextRenderState.c"),  # its .sdata2 pool is shared with the subtitle strings in sweep_data
-            Object(NonMatching, "game/UpdateActorEventRecords.c"),  # was fn_80134E70. THE real dispatcher for both g_actorEventOpcodeTable tables - the function include/game/ActorEventRecord.h's whole mechanism writeup was reverse-engineered from. raw_bytes_match 9/130 (down from 109/138) - real logic 100% confirmed, honest register-rotation tie-break in one branch, see file's own comment for the full fix history.
-            Object(Matching, "game/ResolveRelOffsetEntry.c"),
-            Object(NonMatching, "game/ResetActorEventRecords.c"),
-            Object(Matching, "game/AllocActorEventRecords.c"),
-            Object(Matching, "game/OpClearBitFlagInRecordArray1.c"),
-            Object(Matching, "game/WriteS16RecordFields.c"),
-            Object(Matching, "game/EventMessageWidget.c"),
-            Object(Matching, "game/LoadActorEventScripts.c"),
+            Object(NonMatching, "game/ActorEventVM.c"),
             Object(NonMatching, "game/MessageStrings.c"),  # g_sysMessageStringTable: real EN/JP/ES/FR/DE/IT localized strings extracted from build/orig_main.dol; now the real 0x25C size (wrapped in a MessageStringTable struct with a trailing u32 pad - the extra word is genuinely part of this symbol's own span, confirmed via the immediately-following lbl_8016A5F8 symbol in symbols.txt). Remaining diffs are all pooled-string relocation-name gaps (lbl_XXXXXXXX vs anonymous @N), not a size/shape issue. (This file's .data triggers the benign "Alignment expected 8" SPLIT warning - see file-top note.)
             Object(Matching, "game/sweep_data/sweep_data_8016B698.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016C378.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -750,7 +743,6 @@ config.libs = [
             Object(Matching, "game/OpRequestScorecardTransition.c"),
             Object(NonMatching, "game/OpAdvanceSoundEngineByteCountersAndNotify.c"),  # Entry 457 of g_actorEventOpcodeTable: counts+advances g_currentSaveSlot's unk6..unk23 state bytes, calls fn_80026D7C(0x2D) if count>=12. IMPROVED 2026-09-10: was 376 bytes vs retail's 308 (the old "indexed_load_store_plateau" characterization understated a real structural gap - retail hand-unrolls the 15-element loop into 5 groups of 3, not a single 15-trip loop) - now 300 bytes, remaining gap is a real cmpwi-flag-reuse codegen tie-break, see file's own comment.
             Object(Matching, "game/OpDispatchOneArgByFlag1.c"),
-            Object(Matching, "game/ActorEventHandlerCluster_80135220.c"),
         ],
     },
     {
@@ -862,8 +854,6 @@ config.libs = [
             Object(Matching, "game/TypewriterText.c"),
             Object(Matching, "game/BottleCapState_2.c"),
             Object(NonMatching, "game/BottleCapGallery.c"),
-            Object(Matching, "game/BindActorEventRecord.c"),
-            Object(Matching, "game/StartActorEvent.c"),
             Object(Matching, "game/sweep/sweep_8008C654.c"),
             Object(NonMatching, "game/ActorCode40.c"),
             Object(Matching, "game/BuildSideBasisFromDirection.c"),
@@ -996,7 +986,6 @@ config.libs = [
             Object(Matching, "game/BuildNodeWorldAabbCorners.c"),
             Object(Matching, "game/ReleasePoolNode.c"),
             Object(Matching, "game/DvdReadMode.c"),
-            Object(Matching, "game/NopCluster_80135218.c"),
             Object(Matching, "game/QuatExpLog.c"),
             Object(Matching, "game/QuatInvert.c"),
             Object(NonMatching, "game/CameraMatrices.c"),
@@ -1284,14 +1273,6 @@ config.libs = [
             Object(Matching, "game/ClearDepthSortedDrawList.c"),
             Object(Matching, "game/AllocDepthSortedDrawList.c"),
             Object(Matching, "game/GetStreamBufferLimit.c"),
-            Object(Matching, "game/ActorEventLowOpCluster_80135394.c"),
-            Object(Matching, "game/OpSetActorEventFlag0x80.c"),
-            Object(NonMatching, "game/ActorEventLowOpCluster_8013568C.c"),  # 2 functions covering address range 0x8013568C-0x80135750, both real handlers of the separate 56-entry code<0x100 dispatch table at 0x8025EDD8 (NOT g_actorEventOpcodeTable): OpStringEquals (pops 2 argSlots, resolves each through owner+8's relative-offset table, strcmp()s them, pushes 1/0 - real logic 100%, NonMatching: 4-byte load-scheduling tie between the two resolved-index reads, see file's own comment) and OpPushResult (pushes dest->result onto argSlots, TRUE 100%).
-            Object(Matching, "game/CopyIndexedField0x2C.c"),
-            Object(Matching, "game/ActorEventLowOpCluster_80135768.c"),
-            Object(Matching, "game/OpDecrementActorEventArgSlotIndex.c"),
-            Object(Matching, "game/ActorEventLowOpCluster_80135B2C.c"),
-            Object(Matching, "game/OpNop.c"),
             Object(Matching, "game/SetTaskManagerSlot.c"),
             Object(NonMatching, "game/ParticleTasks.c"),
             Object(Matching, "game/GetGlyphTableEntry.c"),

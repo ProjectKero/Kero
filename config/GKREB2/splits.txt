@@ -2495,66 +2495,9 @@ game/RenderPipeline.c:
 	.data       start:0x8025ED58 end:0x8025EDD8
 	.sdata2     start:0x8029FDC0 end:0x8029FDF8
 
-game/WriteS16RecordFields.c:
-	.text       start:0x80134AC8 end:0x80134AE8
-
-game/EventMessageWidget.c:
-	.text       start:0x80134AE8 end:0x80134BC4
-
-game/LoadActorEventScripts.c:
-	.text       start:0x80134BC4 end:0x80134C74
-
-game/BindActorEventRecord.c:
-	.text       start:0x80134C74 end:0x80134D70
-
-game/StartActorEvent.c:
-	.text       start:0x80134D70 end:0x80134E70
-
-game/UpdateActorEventRecords.c:
-	.text       start:0x80134E70 end:0x80135074
+game/ActorEventVM.c:
+	.text       start:0x80134AC8 end:0x80136160
 	.data       start:0x8025EDD8 end:0x8025EEB8
-
-game/ResolveRelOffsetEntry.c:
-	.text       start:0x80135074 end:0x80135088
-
-game/ResetActorEventRecords.c:
-	.text       start:0x80135088 end:0x80135184
-
-game/AllocActorEventRecords.c:
-	.text       start:0x80135184 end:0x801351E8
-
-game/OpClearBitFlagInRecordArray1.c:
-	.text       start:0x801351E8 end:0x80135218
-
-game/NopCluster_80135218.c:
-	.text       start:0x80135218 end:0x80135220
-
-game/ActorEventHandlerCluster_80135220.c:
-	.text       start:0x80135220 end:0x80135394
-
-game/ActorEventLowOpCluster_80135394.c:
-	.text       start:0x80135394 end:0x8013567C
-
-game/OpSetActorEventFlag0x80.c:
-	.text       start:0x8013567C end:0x8013568C
-
-game/ActorEventLowOpCluster_8013568C.c:
-	.text       start:0x8013568C end:0x80135750
-
-game/CopyIndexedField0x2C.c:
-	.text       start:0x80135750 end:0x80135768
-
-game/ActorEventLowOpCluster_80135768.c:
-	.text       start:0x80135768 end:0x80135B1C
-
-game/OpDecrementActorEventArgSlotIndex.c:
-	.text       start:0x80135B1C end:0x80135B2C
-
-game/ActorEventLowOpCluster_80135B2C.c:
-	.text       start:0x80135B2C end:0x8013615C
-
-game/OpNop.c:
-	.text       start:0x8013615C end:0x80136160
 
 game/SetTaskManagerSlot.c:
 	.text       start:0x80136160 end:0x80136270
