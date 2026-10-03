@@ -404,9 +404,9 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         lv->phaseFrames = 2;
         if (ctx[0xF] >= lv->playerCount) {
-            ctx[0x778] = 1;
+            level->field778 = 1;
         } else {
-            ctx[0x778] = 2;
+            level->field778 = 2;
         }
         *(f32 *) (ctx + 0x77C) = lbl_8029E9F8;
         break;
@@ -417,7 +417,7 @@ s32 UpdateAttractModeCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (((u8 *) frog->extraData)[0x7A] == 8) {
             lv->phaseFrames = state + 1;
-            ctx[0x778] = 1;
+            level->field778 = 1;
             *(f32 *) (ctx + 0x77C) = kRoundDataField0x3CZero;
         }
         break;
@@ -891,7 +891,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         s32 soundEvent;
         s32 kind;
 
-        *(Vec *) (ctx + 0x780) = anim->pos;
+        level->swingStartPos = anim->pos;
         *(Vec *) (ctx + 0x78C) = anim->rot[0];
         *(Vec *) (ctx + 0x798) = anim->rot[1];
         *(Vec *) (ctx + 0x7A4) = anim->rot[2];
@@ -936,7 +936,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
-        ctx[0x779] = 0;
+        level->field779 = 0;
         lv->phaseFrames = lv->phaseFrames + 1;
     }
 
@@ -944,17 +944,17 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     lv->playerStates[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
 
     if (lv->flags & 0x20) {
-        if (ctx[0x778] != 3) {
-            ctx[0x778] = 3;
-            *(f32 *) (ctx + 0x8608) = kRoundDataField0x3CZero;
+        if (level->field778 != 3) {
+            level->field778 = 3;
+            level->field8608 = kRoundDataField0x3CZero;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
-            *(f32 *) (ctx + 0x8608) = *(f32 *) (ctx + 0x8608) + dt;
-            if (*(f32 *) (ctx + 0x8608) > 3.0f || IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+            level->field8608 = level->field8608 + dt;
+            if (level->field8608 > 3.0f || IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
                 fn_8004F678();
                 return 4;
             }
@@ -979,7 +979,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (!(lv->flags & 0x400)) {
         if ((lv->flags & 0x02000000) && ((u8 *) anim->extraData)[0x7A] != 0x1E) {
-            f32 diff = *(f32 *) (ctx + 0x8614) - actor->unk33C;
+            f32 diff = level->field8614 - actor->unk33C;
 
             if (fabsf(diff) > 0.05f) {
                 actor->unk33C = 0.125f * diff + actor->unk33C;
@@ -992,8 +992,8 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         case 1:
             if (IsModelAnimPastMarker(child1) == 1) {
                 *(void **) (ctx + 0x7B0) = Z_Malloc(0x1000);
-                ctx[0x802] = 0;
-                ctx[0x800] = 0;
+                level->field802 = 0;
+                level->field800 = 0;
                 *(Actor **) (ctx + 0x294) = anim;
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {
@@ -1023,19 +1023,19 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (actor->status != 1) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & 0x20) {
-                if (ctx[0x778] != 3) {
-                    ctx[0x778] = 3;
+                if (level->field778 != 3) {
+                    level->field778 = 3;
                     AddPlayerSlotCounterDelta(1, 1);
                     PlayUISound(0x13C);
                 }
             } else {
                 if (!(lv->flags & 0x200)) {
                     lv->flags |= 0x200;
-                    *(f32 *) (ctx + 0x8610) = kRoundDataField0x3CZero;
-                } else if (*(f32 *) (ctx + 0x8610) < 1.0f) {
-                    *(f32 *) (ctx + 0x8610) = lbl_8029E9E4 * dt + *(f32 *) (ctx + 0x8610);
-                    if (*(f32 *) (ctx + 0x8610) > 1.0f) {
-                        *(f32 *) (ctx + 0x8610) = 1.0f;
+                    level->field8610 = kRoundDataField0x3CZero;
+                } else if (level->field8610 < 1.0f) {
+                    level->field8610 = lbl_8029E9E4 * dt + level->field8610;
+                    if (level->field8610 > 1.0f) {
+                        level->field8610 = 1.0f;
                     }
                 }
                 if (actor->unk33C > 1.75f) {
@@ -1115,7 +1115,7 @@ s32 DispatchAttractModeAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             if (!(lv->flags & 0x02000000)) {
                 lv->flags |= 0x02000000;
-                *(f32 *) (ctx + 0x8614) = actor->unk33C;
+                level->field8614 = actor->unk33C;
             }
             if (actor->unk33C < 5.0f) {
                 actor->unk33C = actor->unk33C + 0.1f;
@@ -1188,7 +1188,7 @@ s32 UpdateAttractModePowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         *(f32 *) (ctx + 0x470) = players[level->activePlayer].preset.params[1];
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
-        *(f32 *) (ctx + 0x710) = (0.05f * MTRandomFloat()) + 0.93f;
+        level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
@@ -1283,13 +1283,13 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         CopySceneSlotView(scene, 1, 0);
         *(f32 *) (ctx + 0x388) = kRoundDataField0x3CZero;
-        *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
+        level->phaseTime = kRoundDataField0x3CZero;
         level->phaseFrames = level->phaseFrames + 1;
     }
 
     if (pad == NULL) {
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (!(lv->flags & 0x1000) && *(f32 *) (ctx + 0x70C) > 3.0f) {
+        level->phaseTime = level->phaseTime + dt;
+        if (!(lv->flags & 0x1000) && level->phaseTime > 3.0f) {
             return 2;
         }
         if ((lv->flags & 0x1000) && (lv->flags & 0x2000)) {
@@ -1316,7 +1316,7 @@ s32 SetupAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                 }
                 view = ActivateSceneView(scene, 1);
-                SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, *(f32 *) (ctx + 0x8600));
+                SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, level->field8600);
                 lv->flags &= 0x7FFFFFFF;
             } else {
                 view = ActivateSceneView(scene, 2);
@@ -1435,8 +1435,8 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (lv->flags & 0x10400000) {
             SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
-            ctx[0x778] = 6;
-            *(f32 *) (ctx + 0x8604) = kRoundDataField0x3CZero;
+            level->field778 = 6;
+            level->field8604 = kRoundDataField0x3CZero;
 
             if (!(lv->flags & 0x400000)) {
                 ctx[0xF] = ctx[0xF] + 1;
@@ -1446,12 +1446,12 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             lv->flags &= 0xED9FC11F;
             if (ctx[0x77A] != 0) {
                 if (lv->finishedCount == 0) {
-                    *(u16 *) (ctx + 0x2CC) = 0x3E8;
+                    level->field2CC = 0x3E8;
                 } else {
-                    if (*(u16 *) (ctx + 0x2CC) > 0x3E8) {
-                        *(u16 *) (ctx + 0x2CC) = 0x384;
+                    if (level->field2CC > 0x3E8) {
+                        level->field2CC = 0x384;
                     } else {
-                        *(u16 *) (ctx + 0x2CC) = *(u16 *) (ctx + 0x2CC) - 0x64;
+                        level->field2CC = level->field2CC - 0x64;
                     }
                     ctx[0x803] = ctx[0x803] + 1;
                 }
@@ -1572,7 +1572,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             }
 
             NormalizeVec3(ctx + 0x324);
-            ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), lbl_8029E9F8 * *(f32 *) (ctx + 0x2F4));
+            ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), lbl_8029E9F8 * level->field2F4);
 
             *(f32 *) (ctx + 0x310) = *(f32 *) ((u8 *) anim->extraData + 0x18);
             *(f32 *) (ctx + 0x300) = CalcProjectileSpeed(lbl_8029E9D8 * rec->field24, *(f32 *) (ctx + 0x30C), *(f32 *) (ctx + 0x310));
@@ -1647,7 +1647,7 @@ s32 SetupBallisticPowerTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                 level->aimPoint.y = targetY - lbl_8029E9F4;
                 level->aimPoint.z = level->aimTarget.z;
                 *(s32 *) (ctx + 0x294) = 0;
-                ctx[0x85F2] = 0;
+                level->field85F2 = 0;
                 StepSceneViewFrames(view, 0x3C, ctx + 0x10000, targetY);
             }
             lv->phaseFrames = lv->phaseFrames + 1;
@@ -1909,7 +1909,7 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
                 level->prevSubState = level->subState;
                 level->subState = (u8) newState;
                 level->phaseFrames = 0;
-                *(f32 *) (ctx + 0x70C) = kRoundDataField0x3CZero;
+                level->phaseTime = kRoundDataField0x3CZero;
             }
         }
 
@@ -1923,10 +1923,10 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
             }
         }
 
-        if (ctx[0x778] == 6) {
-            *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + 0.033333335f;
-            if (*(f32 *) (ctx + 0x8604) >= 5.0f) {
-                ctx[0x778] = 0;
+        if (level->field778 == 6) {
+            level->field8604 = level->field8604 + 0.033333335f;
+            if (level->field8604 >= 5.0f) {
+                level->field778 = 0;
             }
         }
 
@@ -1975,8 +1975,8 @@ void UpdateLevelStateAttractMode(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
-            *(f32 *) (ctx + 0x860C) = -SplitFloatToInt(&intPart, shadow);
+            f32 shadow = g_scene->elapsedTime * level->field2F4;
+            level->field860C = -SplitFloatToInt(&intPart, shadow);
         }
 
         {

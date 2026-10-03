@@ -2015,7 +2015,7 @@ void SetLevelSubState(s32 newState) {
     level->prevSubState = level->subState;
     level->subState = (u8) newState;
     level->phaseFrames = 0;
-    *(f32 *) (ctx + 0x70C) = 0.0f;
+    level->phaseTime = 0.0f;
 }
 
 /**
@@ -2067,13 +2067,13 @@ s32 UpdateChampionCompletionPhase(LevelData *arg0, PadSlot *pad, f32 dt) {
         ld[level->finishedCount + 0x10] = level->activePlayer;
         (ld + level->activePlayer * sizeof(PlayerRecord))[0x16] = 1;
         level->finishedCount = level->finishedCount + 1;
-        ctx[0x778] = 4;
+        arg0->field778 = 4;
         SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 4, 0);
-        *(f32 *) (ctx + 0x70C) = 0.0f;
+        arg0->phaseTime = 0.0f;
         arg0->phaseFrames = arg0->phaseFrames + 1;
     } else if (arg0->phaseFrames == 1) {
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) >= 0.5f) {
+        arg0->phaseTime = arg0->phaseTime + dt;
+        if (arg0->phaseTime >= 0.5f) {
             PlayUISound(0x174);
             arg0->phaseFrames = arg0->phaseFrames + 1;
         }
@@ -2393,9 +2393,9 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
 
         level->phaseFrames = 2;
         if (ctx[0xF] >= level->playerCount) {
-            ctx[0x778] = 1;
+            level->field778 = 1;
         } else {
-            ctx[0x778] = 2;
+            level->field778 = 2;
 
             if (g_levelTransitionParams.exitReason == 1) {
                 SaveSlotData *save = g_currentSaveSlot;
@@ -2422,7 +2422,7 @@ s32 fn_80008A8C(LevelData *level, PadSlot *pad, f32 dt) {
                 f32 tmp;
                 level->phaseFrames = (u8) (level->phaseFrames + 1);
                 tmp = 0.0f;
-                ctx[0x778] = 1;
+                level->field778 = 1;
                 *(f32 *) (ctx + 0x77C) = tmp;
             }
         }
@@ -3634,7 +3634,7 @@ s32 UpdateChampionPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     if (pad == NULL) {
-        if (level->shotPower >= *(f32 *) (ctx + 0x710)) {
+        if (level->shotPower >= level->field710) {
             fn_80010130((s8 *) (ctx + 0x460));
             return 3;
         }
@@ -3823,15 +3823,15 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
         CopySceneSlotView(scene, 1, 0);
 
         M2C_FIELD(ctx, f32 *, 0x388) = (f32) 0.0f;
-        M2C_FIELD(ctx, f32 *, 0x70C) = (f32) 0.0f;
+        level->phaseTime = (f32) 0.0f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
     if (pad == NULL) {
         s32 flags;
-        M2C_FIELD(ctx, f32 *, 0x70C) = (f32) (M2C_FIELD(ctx, f32 *, 0x70C) + dt);
+        level->phaseTime = (f32) (level->phaseTime + dt);
         flags = (s32) level->flags;
-        if (!(flags & 0x1000) && (M2C_FIELD(ctx, f32 *, 0x70C) > 3.0f)) {
+        if (!(flags & 0x1000) && (level->phaseTime > 3.0f)) {
             return 2;
         }
         if ((flags & 0x1000) && (flags & 0x2000)) {
@@ -3877,7 +3877,7 @@ s32 UpdateChampionAimPhase(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                 }
                 marker = ActivateSceneView(scene, 1);
-                SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, M2C_FIELD(ctx, f32 *, 0x8600));
+                SetupAimTrailMarker(marker, ctx + 0x354, ctx + 0x324, level->field8600);
                 PlayUISound(0x185);
                 level->flags &= 0x7FFFFFFF;
             } else {
@@ -4299,12 +4299,12 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             PlayerState *slotRec;
 
             SetScaleRecordType(M2C_FIELD(arg0, ScaleRecord **, 0x85F4), 0, 0);
-            M2C_FIELD(arg0, s8 *, 0x778) = 6;
-            M2C_FIELD(arg0, f32 *, 0x8604) = (f32) 0.0f;
+            arg0->field778 = 6;
+            arg0->field8604 = (f32) 0.0f;
             if (arg0->flags & 0x20) {
                 Actor *dst = lv->playerStates[lv->activePlayer].frog;
 
-                dst->pos = M2C_FIELD(arg0, Vec *, 0x780);
+                dst->pos = arg0->swingStartPos;
                 dst->rot[0] = M2C_FIELD(arg0, Vec *, 0x78C);
                 dst->rot[1] = M2C_FIELD(arg0, Vec *, 0x798);
                 dst->rot[2] = M2C_FIELD(arg0, Vec *, 0x7A4);
@@ -4317,13 +4317,13 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
             arg0->flags &= 0xED9FC11F;
             if ((u8) M2C_FIELD(arg0, u8 *, 0x77A) != 0) {
                 if ((u8) arg0->finishedCount == 0) {
-                    M2C_FIELD(arg0, u16 *, 0x2CC) = 0x3E8U;
+                    arg0->field2CC = 0x3E8U;
                 } else {
-                    u16 t = M2C_FIELD(arg0, u16 *, 0x2CC);
+                    u16 t = arg0->field2CC;
                     if (t > 0x3E8U) {
-                        M2C_FIELD(arg0, u16 *, 0x2CC) = 0x384U;
+                        arg0->field2CC = 0x384U;
                     } else {
-                        M2C_FIELD(arg0, u16 *, 0x2CC) = (u16) (t - 0x64);
+                        arg0->field2CC = (u16) (t - 0x64);
                     }
                     M2C_FIELD(arg0, u8 *, 0x803) = (u8) (M2C_FIELD(arg0, u8 *, 0x803) + 1);
                 }
@@ -4359,7 +4359,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
 
         var_r3 = (u8 *) arg0 + 0x14;
         var_r4 = 0;
-        M2C_FIELD(arg0, f32 *, 0x710) = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
+        arg0->field710 = (f32) ((0.05f * MTRandomFloat()) + 0.93f);
         for (; var_r4 < lv->playerCount; var_r4++) {
             u8 *cur = var_r3;
 
@@ -4476,7 +4476,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                  * value is actually passed as a call argument - this
                  * store is a genuine side effect the caller relies on
                  * elsewhere, not dead code. */
-                ScaleVec((Vec *) ((u8 *) arg0 + 0x330), (Vec *) ((u8 *) arg0 + 0x2E8), 0.5f * M2C_FIELD(arg0, f32 *, 0x2F4));
+                ScaleVec((Vec *) ((u8 *) arg0 + 0x330), (Vec *) ((u8 *) arg0 + 0x2E8), 0.5f * arg0->field2F4);
                 {
                     void *newActor = ActivateSceneView(scene, 0);
                     M2C_FIELD(newActor, s8 *, 0x2F0) = 1;
@@ -4575,7 +4575,7 @@ s32 SetupLevelStateTurn(LevelData *arg0, PadSlot *arg1, f32 dt) {
                         arg0->aimPoint.y = (f32) (arg0->aimTarget.y - 1.0f);
                         arg0->aimPoint.z = (f32) arg0->aimTarget.z;
                         M2C_FIELD(arg0, s32 *, 0x294) = 0;
-                        M2C_FIELD(arg0, s8 *, 0x85F2) = 0;
+                        arg0->field85F2 = 0;
                         StepSceneViewFrames(newActor, 0x3C, (u8 *) arg0 + 0x10000, arg0->aimTarget.y);
                         arg0->phaseFrames = (u8) (arg0->phaseFrames + 1);
                     }
@@ -4788,7 +4788,7 @@ void UpdateLevelState(s32 elapsedFrames) {
                     level->prevSubState = level->subState;
                     level->subState = (u8) newState;
                     level->phaseFrames = 0;
-                    *(f32 *) (ctx + 0x70C) = 0.0f;
+                    level->phaseTime = 0.0f;
                 }
 
                 if (level->subState != 8 && level->subState != 9) {
@@ -4804,10 +4804,10 @@ void UpdateLevelState(s32 elapsedFrames) {
                         }
                     }
 
-                    if (ctx[0x778] == 6) {
-                        *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + 0.033333335f;
-                        if (*(f32 *) (ctx + 0x8604) >= 2.5f) {
-                            ctx[0x778] = 0;
+                    if (level->field778 == 6) {
+                        level->field8604 = level->field8604 + 0.033333335f;
+                        if (level->field8604 >= 2.5f) {
+                            level->field778 = 0;
                         }
                     }
 
@@ -4817,8 +4817,8 @@ void UpdateLevelState(s32 elapsedFrames) {
 
                     {
                         s32 intPart;
-                        f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
-                        *(f32 *) (ctx + 0x860C) = -SplitFloatToInt(&intPart, shadow);
+                        f32 shadow = g_scene->elapsedTime * level->field2F4;
+                        level->field860C = -SplitFloatToInt(&intPart, shadow);
                     }
 
                     flags = 0;

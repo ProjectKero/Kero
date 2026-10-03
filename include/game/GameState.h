@@ -1189,24 +1189,54 @@ typedef struct LevelData {
     struct Actor *player;       /* 0x294: the level player (the frog everything chases); NULL between turns */
     struct Actor *partner;      /* 0x298: the second player's actor (valid while pendingEvent is not -1) */
     s32 pendingEvent;           /* 0x29C: the pending event id, -1 for none */
-    u8 pad2A0[0x2CE - 0x2A0];
+    u8 pad2A0[0x2BC - 0x2A0];
+    struct PadSlot *pads[4];    /* 0x2BC: by PlayerState.padSlotIndex */
+    u16 field2CC;               /* 0x2CC: GetLevelDataValue kind 0; set to 1000 by SetupLevelStateTurn */
     u8 startZone;               /* 0x2CE: which CourseZone the level starts at */
     u8 aimZone;                 /* 0x2CF: which one aimTarget starts at */
     Vec startPos;               /* 0x2D0: that start zone's position */
     Vec aimTarget;              /* 0x2DC: where the aim looks; the player is turned to face it */
-    u8 pad2E8[0x318 - 0x2E8];
+    u8 pad2E8[0x2F4 - 0x2E8];
+    f32 field2F4;               /* 0x2F4 */
+    u8 pad2F8[0x318 - 0x2F8];
     Vec aimFrom;                /* 0x318: the point the aim line starts from */
     Vec aimDir;                 /* 0x324: the flat unit direction from aimFrom to aimPoint */
     u8 pad330[0x36C - 0x330];
     Vec aimPoint;               /* 0x36C: where the aim was last pointed */
     u8 pad378[0x468 - 0x378];
     f32 shotPower;              /* 0x468: the power meter, 0 to 1 */
-    u8 pad46C[0x714 - 0x46C];
+    u8 pad46C[0x704 - 0x46C];
+    struct WidgetRecord *messageWidget; /* 0x704 */
+    struct PadTriggerPopupRecord *popup; /* 0x708: the phase's prompt popup */
+    f32 phaseTime;              /* 0x70C: seconds in the current phase, zeroed on every change */
+    f32 field710;               /* 0x710: a random 0.93-0.98 the shot power is compared with */
     s32 sceneActorCount;        /* 0x714: course entities spawned into sceneActors */
-    struct Actor *sceneActors[(0x1164 - 0x718) / 4]; /* 0x718 */
-    u8 pad1164[0x85F0 - 0x1164];
+    struct Actor *sceneActors[24]; /* 0x718: 24 at most, as the phase fields from 0x778 on show */
+    u8 field778;                /* 0x778 */
+    s8 field779;                /* 0x779 */
+    u8 pad77A[0x780 - 0x77A];
+    Vec swingStartPos;          /* 0x780: the thrown frog's position when the swing began */
+    Vec swingStartRot[3];       /* 0x78C: and its rotation rows */
+    struct ActorSnapshot *snapshots; /* 0x7B0: a 0x1000-byte ring (Z_Malloc) */
+    u8 pad7B4[0x800 - 0x7B4];
+    u8 field800;                /* 0x800 */
+    u8 pad801;
+    u8 field802;                /* 0x802 */
+    u8 pad803[0x85F0 - 0x803];
     u8 courseIndex;             /* 0x85F0: the selected course/state index (see LevelTransitionParams.h); gadgets pick their sound set by it */
-    u8 pad85F1[0x86B0 - 0x85F1];
+    u8 pad85F1;
+    u8 field85F2;               /* 0x85F2 */
+    u8 pad85F3;
+    struct ScaleRecord *scaleRecord; /* 0x85F4 */
+    void **field85F8;           /* 0x85F8 */
+    s32 *field85FC;             /* 0x85FC: a curve key table: a word count, then 11 words per key */
+    f32 field8600;              /* 0x8600 */
+    f32 field8604;              /* 0x8604 */
+    f32 field8608;              /* 0x8608 */
+    f32 field860C;              /* 0x860C */
+    f32 field8610;              /* 0x8610 */
+    f32 field8614;              /* 0x8614 */
+    u8 pad8618[0x86B0 - 0x8618];
 } LevelData;
 
 struct PadSlot;

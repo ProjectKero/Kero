@@ -470,25 +470,25 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         *(u8 *) ((u8 *) actor + 0x2F0) = 0;
         SubVec(&dir, (Vec *) (ctx + 0x2DC), (Vec *) (ctx + 0x2D0));
         SetupAimTrailMarker(actor, ctx + 0x2D0, &dir, 25.0f);
-        ctx[0x778] = 0xA;
+        level->field778 = 0xA;
         lv->phaseFrames = 1;
         break;
     }
 
     case 1:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) > 2.0f) {
-            void **table = *(void ***) (ctx + 0x85F8);
+        level->phaseTime = level->phaseTime + dt;
+        if (level->phaseTime > 2.0f) {
+            void **table = level->field85F8;
 
             if (table != NULL) {
                 void *entry = table[lbl_8016E4E4[level->startZone][level->aimZone]];
 
-                *(s32 **) (ctx + 0x85FC) = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
+                level->field85FC = (s32 *) ResolveRelOffsetEntry(g_scene->eventRecords, (s32) entry);
                 lv->phaseFrames = 2;
             } else {
                 lv->phaseFrames = 3;
             }
-            *(f32 *) (ctx + 0x70C) = 0.0f;
+            level->phaseTime = 0.0f;
         }
         if (mask & 0xF00) {
             lv->phaseFrames = 4;
@@ -502,9 +502,9 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         Mtx44 mtx;
         f32 scaledTimer;
 
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        scaledTimer = *(f32 *) (ctx + 0x70C) * 30.0f;
-        table = *(s32 **) (ctx + 0x85FC);
+        level->phaseTime = level->phaseTime + dt;
+        scaledTimer = level->phaseTime * 30.0f;
+        table = level->field85FC;
 
         /* table: a word count (11 words per key), then the keys */
         channel.keyCount = (u32) (s16) *table / 11;
@@ -524,7 +524,7 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
         *(Vec *) ((u8 *) actor + 0x24) = *(Vec *) mtx[2];
 
         if ((s32) scaledTimer > channel.lastFrame) {
-            *(f32 *) (ctx + 0x70C) = 0.0f;
+            level->phaseTime = 0.0f;
             lv->phaseFrames = 3;
         }
         if (mask & 0xF00) {
@@ -534,15 +534,15 @@ s32 UpdateStrokePlayTransitionPhase(LevelData *level, PadSlot *pad, f32 dt) {
     }
 
     case 3:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) >= 10.0f || (mask & 0xF00)) {
+        level->phaseTime = level->phaseTime + dt;
+        if (level->phaseTime >= 10.0f || (mask & 0xF00)) {
             lv->phaseFrames = 4;
         }
         break;
 
     case 4:
-        ctx[0x778] = 6;
-        *(f32 *) (ctx + 0x8604) = 0.0f;
+        level->field778 = 6;
+        level->field8604 = 0.0f;
         return 0;
     }
 
@@ -625,9 +625,9 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         lv->phaseFrames = 2;
         if (ctx[0xF] >= lv->playerCount) {
-            ctx[0x778] = 1;
+            level->field778 = 1;
         } else {
-            ctx[0x778] = 2;
+            level->field778 = 2;
         }
         *(f32 *) (ctx + 0x77C) = 0.5f;
         break;
@@ -637,7 +637,7 @@ s32 UpdateStrokePlayCameraPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (((u8 *) frog->extraData)[0x7A] == 8) {
             lv->phaseFrames = state + 1;
-            ctx[0x778] = 1;
+            level->field778 = 1;
             *(f32 *) (ctx + 0x77C) = 0.0f;
         }
         break;
@@ -1145,7 +1145,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         s32 soundEvent;
         s32 kind;
 
-        *(Vec *) (ctx + 0x780) = anim->pos;
+        level->swingStartPos = anim->pos;
         *(Vec *) (ctx + 0x78C) = anim->rot[0];
         *(Vec *) (ctx + 0x798) = anim->rot[1];
         *(Vec *) (ctx + 0x7A4) = anim->rot[2];
@@ -1191,7 +1191,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         }
         PlaySfxAtPositionB(soundEvent, &child1->pos, 20.0f);
         lv->flags &= ~0x1C;
-        ctx[0x779] = 0;
+        level->field779 = 0;
         lv->phaseFrames = lv->phaseFrames + 1;
     }
 
@@ -1199,17 +1199,17 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
     lv->playerStates[lv->activePlayer].targetDistance = ComputeDistance3D(&distDelta.x);
 
     if (lv->flags & 0x20) {
-        if (ctx[0x778] != 3) {
-            ctx[0x778] = 3;
-            *(f32 *) (ctx + 0x8608) = 0.0f;
+        if (level->field778 != 3) {
+            level->field778 = 3;
+            level->field8608 = 0.0f;
             PlayUISound(0x13C);
             if (g_resolvedCourseHandle.hazardSoundSlot != 0) {
                 StartActorEvent(g_scene->eventRecords, g_resolvedCourseHandle.hazardSoundSlot, (void *) 9, 0);
             }
         }
         if (((u8 *) anim->extraData)[0x7A] != 6) {
-            *(f32 *) (ctx + 0x8608) = *(f32 *) (ctx + 0x8608) + dt;
-            if (*(f32 *) (ctx + 0x8608) > 3.0f || IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
+            level->field8608 = level->field8608 + dt;
+            if (level->field8608 > 3.0f || IsScaleRecordFinished(*(ScaleRecord **) (ctx + 0x85F4)) != 0) {
                 fn_8004F678();
                 return 4;
             }
@@ -1234,7 +1234,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
 
     if (!(lv->flags & 0x400)) {
         if ((lv->flags & 0x02000000) && ((u8 *) anim->extraData)[0x7A] != 0x1E) {
-            f32 diff = *(f32 *) (ctx + 0x8614) - actor->unk33C;
+            f32 diff = level->field8614 - actor->unk33C;
 
             if (fabsf(diff) > 0.05f) {
                 actor->unk33C = 0.125f * diff + actor->unk33C;
@@ -1247,8 +1247,8 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
         case 1:
             if (IsModelAnimPastMarker(child1) == 1) {
                 *(void **) (ctx + 0x7B0) = Z_Malloc(0x1000);
-                ctx[0x802] = 0;
-                ctx[0x800] = 0;
+                level->field802 = 0;
+                level->field800 = 0;
                 *(Actor **) (ctx + 0x294) = anim;
                 SetTargetIdAndFlag(childB, 1);
                 if (lv->flags & 1) {
@@ -1278,19 +1278,19 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             if (actor->status != 1) {
                 StartSceneViewFollow(actor, anim, 1);
             } else if (lv->flags & 0x20) {
-                if (ctx[0x778] != 3) {
-                    ctx[0x778] = 3;
+                if (level->field778 != 3) {
+                    level->field778 = 3;
                     AddPlayerSlotCounterDelta(1, 1);
                     PlayUISound(0x13C);
                 }
             } else {
                 if (!(lv->flags & 0x200)) {
                     lv->flags |= 0x200;
-                    *(f32 *) (ctx + 0x8610) = 0.0f;
-                } else if (*(f32 *) (ctx + 0x8610) < 1.0f) {
-                    *(f32 *) (ctx + 0x8610) = 2.0f * dt + *(f32 *) (ctx + 0x8610);
-                    if (*(f32 *) (ctx + 0x8610) > 1.0f) {
-                        *(f32 *) (ctx + 0x8610) = 1.0f;
+                    level->field8610 = 0.0f;
+                } else if (level->field8610 < 1.0f) {
+                    level->field8610 = 2.0f * dt + level->field8610;
+                    if (level->field8610 > 1.0f) {
+                        level->field8610 = 1.0f;
                     }
                 }
                 if (actor->unk33C > 1.75f) {
@@ -1381,7 +1381,7 @@ s32 DispatchStrokePlayAimReaction(LevelData *level, PadSlot *pad, f32 dt) {
             }
             if (!(lv->flags & 0x02000000)) {
                 lv->flags |= 0x02000000;
-                *(f32 *) (ctx + 0x8614) = actor->unk33C;
+                level->field8614 = actor->unk33C;
             }
             if (actor->unk33C < 5.0f) {
                 actor->unk33C = actor->unk33C + 0.1f;
@@ -1432,7 +1432,7 @@ s32 UpdateStrokePlayPowerPhase(LevelData *level, PadSlot *pad, f32 dt) {
 
         *(f32 *) (ctx + 0x470) = players[level->activePlayer].preset.params[1];
         InitAspectRatioStructAndPlaySound(ctx + 0x460, ctx + 0x300);
-        *(f32 *) (ctx + 0x710) = (0.05f * MTRandomFloat()) + 0.93f;
+        level->field710 = (0.05f * MTRandomFloat()) + 0.93f;
         level->phaseFrames = (u8) (level->phaseFrames + 1);
     }
 
@@ -1553,7 +1553,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
         }
         CopySceneSlotView(scene, 1, 0);
         *(f32 *) (ctx + 0x388) = 0.0f;
-        *(f32 *) (ctx + 0x70C) = 0.0f;
+        level->phaseTime = 0.0f;
         level->phaseFrames = level->phaseFrames + 1;
         switch ((s32) g_strokePlayThrowKind) {
         case 9:
@@ -1566,8 +1566,8 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     switch (g_strokePlayThrowKind) {
     case 0:
         if (pad == NULL) {
-            *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-            if (*(f32 *) (ctx + 0x70C) > 3.0f) {
+            level->phaseTime = level->phaseTime + dt;
+            if (level->phaseTime > 3.0f) {
                 return 2;
             }
             return -1;
@@ -1579,8 +1579,8 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
     case 19:
     case 20:
     case 21:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) > 1.0f) {
+        level->phaseTime = level->phaseTime + dt;
+        if (level->phaseTime > 1.0f) {
             return 2;
         }
         return -1;
@@ -1606,7 +1606,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                     StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                 }
                 view = ActivateSceneView(scene, 1);
-                SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, *(f32 *) (ctx + 0x8600));
+                SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, level->field8600);
                 lv->flags &= 0x7FFFFFFF;
             }
             g_strokePlayThrowKind = 0;
@@ -1765,7 +1765,7 @@ s32 SetupStrokePlayAimTurnState(LevelData *level, PadSlot *pad, f32 dt) {
                         StartArcChaseCamera(ActivateSceneView(scene, 2), (MotionSweep *) (ctx + 0x300), 0);
                     }
                     view = ActivateSceneView(scene, 1);
-                    SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, *(f32 *) (ctx + 0x8600));
+                    SetupAimTrailMarker(view, ctx + 0x354, ctx + 0x324, level->field8600);
                     PlayUISound(0x185);
                     lv->flags &= 0x7FFFFFFF;
                 } else {
@@ -1926,13 +1926,13 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
 
         if (lv->flags & 0x10400000) {
             SetScaleRecordType(*(ScaleRecord **) (ctx + 0x85F4), 0, 0);
-            ctx[0x778] = 6;
-            *(f32 *) (ctx + 0x8604) = 0.0f;
+            level->field778 = 6;
+            level->field8604 = 0.0f;
 
             if (lv->flags & 0x20) {
                 Actor *frog = lv->playerStates[lv->activePlayer].frog;
 
-                frog->pos = *(Vec *) (ctx + 0x780);
+                frog->pos = level->swingStartPos;
                 frog->rot[0] = *(Vec *) (ctx + 0x78C);
                 frog->rot[1] = *(Vec *) (ctx + 0x798);
                 frog->rot[2] = *(Vec *) (ctx + 0x7A4);
@@ -1947,12 +1947,12 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             lv->flags &= 0xED9FC11F;
             if (ctx[0x77A] != 0) {
                 if (lv->finishedCount == 0) {
-                    *(u16 *) (ctx + 0x2CC) = 0x3E8;
+                    level->field2CC = 0x3E8;
                 } else {
-                    if (*(u16 *) (ctx + 0x2CC) > 0x3E8) {
-                        *(u16 *) (ctx + 0x2CC) = 0x384;
+                    if (level->field2CC > 0x3E8) {
+                        level->field2CC = 0x384;
                     } else {
-                        *(u16 *) (ctx + 0x2CC) = *(u16 *) (ctx + 0x2CC) - 0x64;
+                        level->field2CC = level->field2CC - 0x64;
                     }
                     ctx[0x803] = ctx[0x803] + 1;
                 }
@@ -2078,7 +2078,7 @@ s32 SetupStrokePlayTurnState(LevelData *level, PadSlot *pad, f32 dt) {
             level->aimDir.y = 0.0f;
             level->aimDir.z = anim->rot[2].z;
             NormalizeVec3(ctx + 0x324);
-            ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), 0.5f * *(f32 *) (ctx + 0x2F4));
+            ScaleVec((Vec *) (ctx + 0x330), (Vec *) (ctx + 0x2E8), 0.5f * level->field2F4);
 
             *(f32 *) (ctx + 0x310) = *(f32 *) ((u8 *) anim->extraData + 0x18);
             *(f32 *) (ctx + 0x30C) = -0.7853982f;
@@ -2369,7 +2369,7 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     level->prevSubState = level->subState;
                     level->subState = (u8) newState;
                     level->phaseFrames = 0;
-                    *(f32 *) (ctx + 0x70C) = 0.0f;
+                    level->phaseTime = 0.0f;
                 }
 
                 UpdateSlotModeIntegrator(ctx + 0x460, 0.033333335f);
@@ -2382,10 +2382,10 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
                     }
                 }
 
-                if (ctx[0x778] == 6) {
-                    *(f32 *) (ctx + 0x8604) = *(f32 *) (ctx + 0x8604) + 0.033333335f;
-                    if (*(f32 *) (ctx + 0x8604) >= 5.0f) {
-                        ctx[0x778] = 0;
+                if (level->field778 == 6) {
+                    level->field8604 = level->field8604 + 0.033333335f;
+                    if (level->field8604 >= 5.0f) {
+                        level->field778 = 0;
                     }
                 }
             }
@@ -2432,8 +2432,8 @@ void UpdateLevelStateStrokePlay(s32 elapsedFrames) {
 
         {
             s32 intPart;
-            f32 shadow = g_scene->elapsedTime * *(f32 *) (ctx + 0x2F4);
-            *(f32 *) (ctx + 0x860C) = -SplitFloatToInt(&intPart, shadow);
+            f32 shadow = g_scene->elapsedTime * level->field2F4;
+            level->field860C = -SplitFloatToInt(&intPart, shadow);
         }
     }
 

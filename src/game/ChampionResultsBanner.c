@@ -531,14 +531,14 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
     }
 
     case 1:
-        if (*(f32 *) (ctx + 0x70C) >= 0.5f) {
+        if (level->phaseTime >= 0.5f) {
             f32 v = (*(f32 *) (scratch + 0x40) + dt) * 30.0f;
             *(f32 *) (scratch + 0x40) = v;
             if (v >= 5.0f) {
                 level->phaseFrames = 2;
             }
         } else {
-            *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
+            level->phaseTime = level->phaseTime + dt;
         }
         break;
 
@@ -567,14 +567,14 @@ s32 UpdateChampionResultsBannerSequencer(LevelData *level, PadSlot *pad, f32 dt)
         *(f32 *) (scratch + 0x60) = v;
         if (v >= 33.0f) {
             level->phaseFrames = 6;
-            *(f32 *) (ctx + 0x70C) = 0.0f;
+            level->phaseTime = 0.0f;
         }
         break;
     }
 
     case 6:
-        *(f32 *) (ctx + 0x70C) = *(f32 *) (ctx + 0x70C) + dt;
-        if (*(f32 *) (ctx + 0x70C) >= 1.5f) {
+        level->phaseTime = level->phaseTime + dt;
+        if (level->phaseTime >= 1.5f) {
             level->phaseFrames = 7;
         }
         break;
