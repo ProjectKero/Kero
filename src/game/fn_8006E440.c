@@ -16,6 +16,7 @@
 #include "game/SpawnSceneModel.h"
 #include "game/MathConstants.h"
 
+
 extern const s32 lbl_8014A2B0[4]; /* .rodata, real purpose unconfirmed - its first 3 words
                                     * are copied to a stack scratch buffer that's never
                                     * read again (genuinely dead in retail's own body too). */

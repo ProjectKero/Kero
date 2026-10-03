@@ -17,6 +17,7 @@
 #include "game/ServiceLargeStreamBuffer.h"
 #include "game/StreamBuffer.h"
 
+
 /* Eight raw words copied as one unit, as RawWords3 is. */
 typedef struct RawWords8 {
     u32 w[8];

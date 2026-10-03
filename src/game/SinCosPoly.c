@@ -3,6 +3,7 @@
 #include "game/SinPoly.h"
 #include "game/CosPoly.h"
 
+
 #if defined(__MWERKS__)
 #define ASM asm
 #else

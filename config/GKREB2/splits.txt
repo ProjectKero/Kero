@@ -233,6 +233,7 @@ game/ActorCode07.c:
 
 game/DrawParticleLines.c:
 	.text       start:0x80037D54 end:0x80038044
+	.sdata2     start:0x8029D198 end:0x8029D1A0
 
 game/QuadParticleEmitters.c:
 	.text       start:0x80038044 end:0x80039CD0
@@ -305,7 +306,7 @@ game/ActorCode0D.c:
 game/ActorCode0F.c:
 	.text       start:0x8004A284 end:0x8004A698
 	.data       start:0x80168800 end:0x80168840
-	.sdata2     start:0x8029D470 end:0x8029D4A0
+	.sdata2     start:0x8029D470 end:0x8029D4A8
 
 game/GetActorExtraDataIntField0x24.c:
 	.text       start:0x8004A698 end:0x8004A6A4
@@ -618,12 +619,14 @@ game/GetItemPurchaseCount.c:
 
 game/fn_8006E440.c:
 	.text       start:0x8006E440 end:0x8006E8FC
+	.sdata2     start:0x8029DF90 end:0x8029DFB8
 
 game/StoreFontAtlasFieldGlobal.c:
 	.text       start:0x8006E8FC end:0x8006E930
 
 game/LoadResultsDemoArchive.c:
 	.text       start:0x8006E930 end:0x8006EF64
+	.sdata2     start:0x8029DFB8 end:0x8029DFC8
 
 game/DrawResultsPromptPopup.c:
 	.text       start:0x8006EF64 end:0x8006F0D4
@@ -656,6 +659,7 @@ game/InitActorCode29.c:
 
 game/ActorCode2A.c:
 	.text       start:0x800742EC end:0x800747FC
+	.sdata2     start:0x8029E110 end:0x8029E128
 
 game/SetCurrentActorContext.c:
 	.text       start:0x800747FC end:0x8007487C
@@ -990,7 +994,7 @@ game/GetEndingStateByte.c:
 game/ChampionResultsBanner.c:
 	.text       start:0x800A0318 end:0x800A0B44
 	.data       start:0x80173390 end:0x801733B0
-	.sdata2     start:0x8029EC08 end:0x8029EC40
+	.sdata2     start:0x8029EC08 end:0x8029EC50
 
 game/sweep_data/sweep_data_801733B0.c:
 	.data       start:0x801733B0 end:0x80183BB8
@@ -1459,6 +1463,7 @@ game/FadeUpPicwickOverlay.c:
 game/HolePreviewStateCluster.c:
 	.text       start:0x800C5ABC end:0x800C6888
 	.data       start:0x80250DA8 end:0x80250F88
+	.sdata2     start:0x8029EF70 end:0x8029EFA0
 
 game/SoundTestStateCluster.c:
 	.text       start:0x800C6888 end:0x800C6F68
@@ -1565,6 +1570,7 @@ game/SetLanguageStringTables.c:
 
 game/Message.c:
 	.text       start:0x800CE25C end:0x800CE7A8
+	.sdata2     start:0x8029F3E0 end:0x8029F3F0
 
 game/InitTextStringData.c:
 	.text       start:0x800CE7A8 end:0x800CE8A0
@@ -2619,6 +2625,7 @@ game/CurveTracks.c:
 
 game/JitteredWaves.c:
 	.text       start:0x80139C24 end:0x8013A4D4
+	.sdata2     start:0x8029FE98 end:0x8029FEB8
 
 game/SkyDome.c:
 	.text       start:0x8013A4D4 end:0x8013B410

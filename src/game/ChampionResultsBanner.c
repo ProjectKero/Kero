@@ -281,6 +281,7 @@ void DrawScrollingNameBannerPair(void *ctx) {
  * caller still passes it). */
 #include "game/FlushMessageTextureCacheEntry.h"
 #include "game/ChampionResultsBanner.h"
+
 /* real 1-arg signature confirmed via this call site - not yet independently decompiled */
 
 

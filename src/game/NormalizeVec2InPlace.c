@@ -4,6 +4,7 @@
 #include "game/SharedConstants.h"
 
 
+
 extern const f32 lbl_802A0048; /* real .sdata2 constant, size 0x8 - a per-use-case
                           * "too small to normalize" threshold, distinct
                           * from kNormalizeEpsilon (a different .sdata2

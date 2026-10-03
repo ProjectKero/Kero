@@ -2,6 +2,7 @@
 #include "game/FloatSplitUtil.h"
 #include "game/JitteredWaves.h"
 
+
 /* Periodic waves over x, one half-period per unit, with the same set of
  * per-unit random perturbations: `edgeJitter` moves each unit's edges,
  * `skew` bends the position within a unit toward one end, and

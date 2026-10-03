@@ -64,6 +64,7 @@
 #include "game/StereoMonoModeThunk.h"
 #include "game/DolphinRuntimeState.h"
 
+
 /* The course select panels: scrolling background and the two mode panels. */
 TexturedRect g_holePreviewPanelRects[12] = {
     { 0, 0, 128, 64, 8448, 4096, 12544, 8192 },

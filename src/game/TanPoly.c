@@ -3,6 +3,7 @@
 #include "game/TanPoly.h"
 
 
+
 extern const f32 kTanRangeReduction; /* .sdata2 {PI/4, 4/PI} pair - the same Cody-Waite-style
                                  * range-reduction idiom as game/SinCosPoly.c's own
                                  * g_sinCosRangeReduction, scaled for tan's PI (not 2*PI) period. */
