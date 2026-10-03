@@ -26,19 +26,7 @@
 #include "game/TevStageSetters.h"
 #include "game/SharedConstants.h"
 #include "game/DrawOffsetQuad.h"
-#include "game/sweep_data/DrawOffsetQuadWithScroll.h"
-#include "game/DrawAlphaBlendedOffsetQuad.h"
-#include "game/DrawWindowFrame.h"
-#include "game/sweep_data/fn_8006C4F0.h"
 #include "game/UiFrameRects.h"
-#include "game/sweep_data/DrawSplitFrame.h"
-#include "game/sweep_data/fn_8006C68C.h"
-#include "game/sweep_data/DrawWideFrame.h"
-#include "game/sweep_data/DrawFrameWithIconUnlessOne.h"
-#include "game/sweep_data/DrawFrameWithIconWhenSet.h"
-#include "game/sweep_data/DrawSmallFrame.h"
-#include "game/sweep_data/fn_8006CA88.h"
-#include "game/sweep_data/fn_8006CAF4.h"
 #include "game/ThrowResultConstants.h"
 #include "game/TickChannelApproachValues.h"
 #include "game/TickApproachIntegratorWidget.h"
@@ -48,63 +36,9 @@
 #include "game/ResetThrowResultBoardLayout.h"
 #include "game/SaveSlotState.h"
 #include "game/CopyPlayerCustomization.h"
+#include "game/ThrowResult.h"
 #include "game/LayoutGlyphCells.h"
 #include "game/InitThrowResultScreen.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Real 7-arg signature, matching game/ShopStateUpdate.c's own local
- * extern comment - not yet given a shared header. */
-
-typedef void (*ThrowMarkerDrawFn)(void *ctx, void *slot, f32 a, f32 b, f32 c);
-
-
-
-/* The 8-entry "recent throw marker" table at atlas+0x420 is NOT a flat
- * 4-byte-stride function-pointer array - confirmed via ground-truth
- * disasm: an 8-byte stride per entry, with the callable function
- * pointer living at +4 within each entry (`unk0`'s real meaning
- * unconfirmed - could be a per-marker flag/kind byte the caller doesn't
- * read here). */
-typedef struct {
-    u32 unk0;
-    ThrowMarkerDrawFn fn;
-} ThrowMarkerEntry;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /* Real signature confirmed via disasm: a 4-float "approach" integrator
@@ -112,23 +46,6 @@ typedef struct {
  * still past the threshold, nudges current toward target by rate and
  * returns TRUE; otherwise snaps current to target and returns FALSE.
  * Independently landed, TRUE 100%, at game/TickApproachIntegratorWidget.c. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 TexturedRect lbl_8016BE78 = { 0, 0, 640, 480, 0, 0, 16384, -4096 };
@@ -208,8 +125,9 @@ TexturedRect lbl_8016C0A8[10] = {
     { 0, 0, 32, 32, 14336, 7680, 15360, 9728 },
 };
 
-TexturedRect lbl_8016C148[25] = {
-    { 0, 0, 72, 96, 12032, 4608, 14336, 10752 },
+TexturedRect lbl_8016C148 = { 0, 0, 72, 96, 12032, 4608, 14336, 10752 };
+
+TexturedRect g_throwMarkerIcons[18] = {
     { 0, 0, 48, 48, 0, 0, 1536, 6144 },
     { 0, 0, 48, 48, 1536, 0, 3072, 6144 },
     { 0, 0, 48, 48, 3072, 0, 4608, 6144 },
@@ -228,12 +146,21 @@ TexturedRect lbl_8016C148[25] = {
     { 0, 0, 48, 48, 9216, 6144, 10752, 12288 },
     { 0, 0, 48, 48, 10752, 6144, 12288, 12288 },
     { 0, 0, 48, 48, 12288, 6144, 13824, 12288 },
-    { 0, 0, 64, 64, 12288, 0, 16384, 8192 },
-    { 0, 0, 48, 56, 14848, 12800, 16384, 16384 },
-    { -32762, -13688, -32762, -13580, -32762, -14128, -32762, -13880 },
-    { -32762, -14380, -32762, -13880, -32762, -14708, -32762, -14564 },
-    { -32762, -15120, -32762, -14976, -32762, -17124, 0, 0 },
-    { -32762, -17000, -32762, -16060, -32762, -17328, 0, 0 },
+};
+
+TexturedRect lbl_8016C278 = { 0, 0, 64, 64, 12288, 0, 16384, 8192 };
+
+TexturedRect lbl_8016C288 = { 0, 0, 48, 56, 14848, 12800, 16384, 16384 };
+
+ThrowMarkerEntry g_throwMarkerDraws[8] = {
+    { fn_8006CA88, fn_8006CAF4 },
+    { DrawFrameWithIconWhenSet, DrawSmallFrame },
+    { DrawFrameWithIconUnlessOne, DrawSmallFrame },
+    { fn_8006C68C, DrawWideFrame },
+    { fn_8006C4F0, DrawSplitFrame },
+    { DrawOffsetQuadWithScroll, NULL },
+    { DrawWindowFrame, DrawWindowFrameCopy },
+    { DrawAlphaBlendedOffsetQuad, NULL },
 };
 
 /**
@@ -241,9 +168,8 @@ TexturedRect lbl_8016C148[25] = {
  * @note Size: 0x1494
  * @note Match: 85.59% (fuzzy)
  *
- * Attract Mode's slot-7 per-"kind" sub-state handler (see
- * game/sweep_data/sweep_data_8016A5F8.c's own `lbl_8016E77C` table
- * comment) - by far the largest of the 10 entries. Runs while the active
+ * Attract Mode's slot-7 per-"kind" sub-state handler (an entry of
+ * the `lbl_8016E77C` table) - by far the largest of the 10 entries. Runs while the active
  * player's throw-result caption/board is on screen (see
  * game/LevelStateUpdateAttractMode.c's own top comment): first
  * accumulates the active pad's own analog-stick tilt into a persistent
@@ -293,8 +219,7 @@ TexturedRect lbl_8016C148[25] = {
  * confirmed - kept as raw offset casts, same convention as
  * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via
  * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s) + ground-truth disasm
- * of both internal jump tables (`jumptable_8016C2D8`/`jumptable_8016C310`,
- * game/sweep_data/sweep_data_8016A5F8.c); NonMatching, first cut - not
+ * of both internal jump tables (`jumptable_8016C2D8`/`jumptable_8016C310`); NonMatching, first cut - not
  * chased to byte-exact given the size of this function.
  *
  * INVESTIGATED 2026-09-05/06 (relocation-SET comparison of retail's real
@@ -1107,109 +1032,33 @@ s32 UpdateSuddenDeathThrowResult(void *ctx, PadSlot *pad, f32 dt) {
 /**
  * @note Address: 0x8006B074
  * @note Size: 0xBDC
- * @note Match: 91.54% (fuzzy)
+ * @note Match: 91.97% (fuzzy)
  *
- * Attract Mode's own per-frame "throw marker board" draw helper - called
- * from game/LevelStateUpdateAttractMode.c's own UpdateLevelStateAttractMode
- * only while the active player's sub-state is 7 (`ctx[0] == 7`), i.e.
- * while the throw-result caption/animation this file's sibling
- * fn_80069BE0 drives is on screen. Draws:
- *  1. A translucent backdrop quad tinted by `ctx->unk92C`.
- *  2. Up to 8 "recent throw" marker icons (an 8-entry function-pointer
- *     table read from `&lbl_8016BE78+0x420`, called per marker with
- *     `(ctx, ctx+i*0x20+0x828, targetX, targetY, 9999.0f)`) - twice,
- *     with 2 different bound textures (`GetResourceSlot(4)` then
- *     `GetResourceSlot(3)`), presumably a 2-layer icon (background+overlay).
- *  3. Per-throw-slot outcome icons for the active player's own 5-entry
- *     throw-outcome array (`g_levelData + activePlayer*0xA0 + 0x14 +
- *     slot`, the SAME `+0x71` outcome-code array fn_80069BE0 reads/writes
- *     - see that file's own comment) - one small icon per nonzero code,
- *     picked from a `TexturedRect[14]` atlas at `&lbl_8016BE78+0x2E0`
- *     indexed by `code-1`.
- *  4. A second, similar per-slot icon pass for a DIFFERENT 3-entry array
- *     at `+0x73` (this player's own "opponent"/2nd tracked array,
- *     `temp_r24_2` selects an entirely different render-slot-index-scaled
- *     texture via `g_levelData + (temp_r24_2+0xC)*0xC + 0x488` - a small
- *     per-index texture-handle table, real shape unconfirmed).
- *  5. `DrawMultilineText` calls that draw hole-number/par-style
- *     small overlay glyphs via `SetFontAtlas(0)`, keyed off `ctx->unkA`:
- *     case 1 looks up an item ID (0-16) into `g_activeStockedItemTable`, the
- *     language-selected copy of the "STOCKED" item {name,desc} table
- *     (see game/sweep_data/sweep_data_8024B138.c's `g_stockedItemTableEnglish`
- *     family's own comment - same table ShopStateUpdate.c reads for the
- *     Shop screen); case 2 looks up a frog ID (0-14) into `g_activeFrogRosterTable`,
- *     the language-selected copy of the 15-frog "select a frog" roster
- *     (see that same file's `g_frogRosterTableItalian` family's own comment). Both
- *     draw the looked-up name then description as 2 stacked overlay
- *     captions - CONFIRMED 2026-09 (previously flagged as unconfirmed).
- *  6. A final "shake"-style quad using the same `25.0f..DF28`
- *     corner-offset constants as game/LevelStateUpdateAttractMode.c's own
- *     caption-quad draw.
+ * Attract Mode's throw marker board, drawn by UpdateLevelStateAttractMode
+ * while the active player's sub-state is 7 (the throw-result caption that
+ * fn_80069BE0 drives is on screen). Draws:
+ *  1. A translucent backdrop (lbl_8016BE78) tinted by `ctx->unk92C`.
+ *  2. The 8 markers of g_throwMarkerDraws, each called with
+ *     `(ctx, ctx+0x828+i*0x20, boardW, boardH, 9999.0f)`: every
+ *     background first, then the foregrounds over GetResourceSlot(3)'s
+ *     texture.
+ *  3. One icon per nonzero code in the active player's outcome array at
+ *     +0x71, from g_throwMarkerIcons[code - 1].
+ *  4. A second icon pass for the 3-entry array at +0x73, whose texture comes
+ *     from the per-index handle table at `g_levelData + (idx+0xC)*0xC +
+ *     0x488`.
+ *  5. The selected item's (`ctx->unkA` 1: g_activeStockedItemTable) or
+ *     frog's (2: g_activeFrogRosterTable) name and description as two
+ *     stacked captions via DrawMultilineText.
+ *  6. A final shaking quad with the same corner offsets as
+ *     UpdateLevelStateAttractMode's caption quad.
  *
- * Real struct shapes of `ctx` (the `g_levelData+0x808` working record)
- * and the various small per-index tables above are NOT independently
- * confirmed - kept as raw offset casts, same convention as
- * game/LevelStateUpdateAttractMode.c's own top comment. Confirmed via
- * m2c (build/GKREB2/asm/auto_01_80069BE0_text.s, this function sits
- * right after fn_80069BE0 in the same auto blob).
- *
- * INVESTIGATED 2026-09-06 (full ground-truth disasm pass): a large
- * number of real structural gaps found and fixed here (77.1% -> ~90.1%
- * fuzzy match), the biggest ones:
- *   1) This file never included game/MessageChannelParams.h, so
- *      `SetChannelParams` (a real varargs function) got an
- *      implicit K&R-style declaration - the compiler never emitted the
- *      `crclr cr1eq` varargs-ABI marker before any of its ~10 call
- *      sites, a real, project-standing "no K&R functions" violation
- *      (see kero_no_kr_functions).
- *   2) `boardW`/`boardH` are read as `u16`, not `s16` - the first cut's
- *      signed cast produced the wrong magic-double bias-constant variant
- *      (an XOR-sign-bit `s32`-style conversion) instead of retail's real
- *      unsigned `lbl_8029DF00`-based one.
- *   3) `&lbl_8016BE78` (the sprite-atlas base) is hoisted ONCE into its
- *      own persistent register at function entry and reused at every
- *      reference (+0x2E0/+0x400/+0x410/+0x420/bare), not recomputed
- *      fresh each time - a large-function base-address-hoist case (see
- *      kero_register_tiebreak_playbook).
- *   4) `GetResourceSlot(4)`/`GetResourceSlot(3)`/`GetResourceSlot(6)` are each
- *      called ONCE and their result cached across every use (including,
- *      for `GetResourceSlot(6)`, reuse INSIDE a loop rather than one call
- *      per iteration) - the first cut called each 2-3x independently.
- *   5) The "recent throw marker" table at atlas+0x420 is a real
- *      8-byte-stride array-of-struct (`ThrowMarkerEntry`) with the
- *      callable function pointer at +4, not a flat 4-byte-stride
- *      function-pointer array.
- *   6) The active player's throw-outcome record (`player`) is
- *      re-derived FRESH for the second (+0x73) outcome loop instead of
- *      reusing the first loop's own `player` local - and `g_levelData`
- *      itself IS cached once (a real scalar-global exception to the
- *      usual "never cache" rule) right as the first loop ends, reused
- *      much later inside the second loop's body.
- *   7) Both `SetFontAtlas(0)` calls in the `ctx->unkA` switch are called
- *      FIRST, before deriving any of that case's other locals - the
- *      first cut called them after.
- * Residual, NOT closed: many of this function's small per-slot table
- * reads (the +0x71/+0x73/+0x85/+0x8C/+0x90 outcome/roster accessors)
- * compile to an indexed `lbzx` here where retail uses a direct-immediate-
- * offset `lbz` off a separately materialized pointer; materializing the
- * pointer as its own local (the fix that worked on ResetThrowResultLayoutPhase1's own
- * analogous case) did NOT reproduce this shape here in either
- * declaration order tried - a real, unresolved register-tiebreak class
- * specific to this function, not chased further given its size. A
- * ~1-instruction-pair f0/f1 swap in the loop-1 x/y float conversion is
- * similarly unresolved (both declaration orders tried, both produced a
- * mirrored - not fixed - result). NonMatching, ~8 bytes still short of
- * retail's real size.
+ * NonMatching: register numbering, several small per-slot reads (+0x71/
+ * +0x73/+0x85/+0x8C/+0x90) compile to an indexed `lbzx` where retail uses
+ * `lbz` off a separately materialized pointer, and an f0/f1 swap in the
+ * first loop's x/y conversion.
  */
 void DrawAttractModeThrowMarkerBoard(void *ctx) {
-    /* Retail hoists this base address ONCE into its own persistent
-     * register at function entry and reuses it at every one of this
-     * function's ~6 references (+0x2E0, +0x400, +0x410, +0x420, plus
-     * the bare DrawColoredQuad call) instead of recomputing `&lbl_8016BE78
-     * + offset` fresh each time (confirmed via ground-truth disasm: an
-     * `addi` builds the full address right at entry, before even
-     * reading the actor's board-size fields). */
-    u8 *atlas = (u8 *) &lbl_8016BE78;
     u8 *c = (u8 *) ctx;
     u8 *actor = (u8 *) g_scene->activeView;
     f32 boardW = (f32) *(u16 *) (actor + 0x158);
@@ -1245,7 +1094,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetRenderOption(RENDER_OPTION_BLEND_SRC_FACTOR, 4);
     SetRenderOption(RENDER_OPTION_BLEND_DST_FACTOR, 5);
     SetTevPresetA(1);
-    DrawColoredQuad((TexturedRect *) atlas, 1, ((u32) (s32) (255.0f * (0.5f * *(f32 *) (c + 0x92C))) & 0xFF) | 0x6400);
+    DrawColoredQuad(&lbl_8016BE78, 1, ((u32) (s32) (255.0f * (0.5f * *(f32 *) (c + 0x92C))) & 0xFF) | 0x6400);
     SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, 0);
     SetRenderOption(RENDER_OPTION_LIGHTING_ENABLED, 0);
     SetSlotOption(0, SLOT_OPTION_COLOR_PRESET, 4);
@@ -1285,11 +1134,11 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     SetVtxAttr(GX_VTXFMT0, GX_VA_CLR0, GX_DIRECT, GX_CLR_RGBA, GX_RGBA8, 0);
     SetVtxAttr(GX_VTXFMT0, GX_VA_TEX0, GX_DIRECT, GX_TEX_ST, GX_F32, 0);
 
-    table = (ThrowMarkerEntry *) (atlas + 0x420);
+    table = g_throwMarkerDraws;
     for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = table[i].fn;
+        ThrowMarkerDrawFn f = table[i].drawBackground;
         if (f != NULL) {
-            f((void *) c, c + i * 0x20 + 0x828, boardW, boardH, 9999.0f);
+            f(c, (f32 *) (c + i * 0x20 + 0x828), boardW, boardH, 9999.0f);
         }
     }
 
@@ -1314,9 +1163,9 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
     FlushChannelState();
 
     for (i = 0; i < 8; i++) {
-        ThrowMarkerDrawFn f = table[i].fn;
+        ThrowMarkerDrawFn f = table[i].drawForeground;
         if (f != NULL) {
-            f((void *) c, c + i * 0x20 + 0x828, boardW, boardH, 9999.0f);
+            f(c, (f32 *) (c + i * 0x20 + 0x828), boardW, boardH, 9999.0f);
         }
     }
 
@@ -1342,7 +1191,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
                 x = (s32) *(f32 *) (c + 0x898) + i * 0x43;
                 y = (s32) *(f32 *) (c + 0x888);
                 SetTevPresetB(1);
-                DrawQuadAtCorners((TexturedRect *) (atlas + 0x2E0) + (code - 1), 1,
+                DrawQuadAtCorners(&g_throwMarkerIcons[code - 1], 1,
                     x + 0x17, y + 0x10, x + 0x47, y + 0x40);
             }
         }
@@ -1391,7 +1240,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
                     EnableBlendingA();
                     BindTextTexture(*(s32 *) (texSlot + 8));
                     SetTevPresetB(1);
-                    DrawQuadAtCorners((TexturedRect *) (atlas + 0x400), 1, x - 0x31, y + 9, x + 7, y + 0x41);
+                    DrawQuadAtCorners(&lbl_8016C278, 1, x - 0x31, y + 9, x + 7, y + 0x41);
                 }
             }
         }
@@ -1499,7 +1348,7 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
         fc = *(f32 *) (c + 0x7F8);
         fy = *(f32 *) (c + 0x7D8) - 15.0f;
 
-        DrawQuadAtCorners((TexturedRect *) (atlas + 0x410), 1,
+        DrawQuadAtCorners(&lbl_8016C288, 1,
             (s32) -((7.0f * fc) - fy), (s32) -((6.0f * fc) - fx),
             (s32) ((41.0f * fc) + fy), (s32) ((50.0f * fc) + fx));
     }
@@ -1515,14 +1364,14 @@ void DrawAttractModeThrowMarkerBoard(void *ctx) {
  * `arg1`'s position (+0/+0x10) plus `arg0`'s +0x888/+0x898 offsets.
  * Real struct/field names unconfirmed; no caller found yet.
  */
-void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1) {
+void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1, f32 boardW, f32 boardH, f32 depth) {
     s32 dx, dy;
 
     dx = (s32) (arg1[0] + *(f32 *) ((u8 *) arg0 + 0x888));
     dy = (s32) (arg1[4] + *(f32 *) ((u8 *) arg0 + 0x898));
     if ((s32) (255.0f * *(f32 *) ((u8 *) arg0 + 0x93C)) != 0) {
         SetTevPresetA(1);
-        DrawColoredQuadOffset(&lbl_8016C148[0], 1,
+        DrawColoredQuadOffset(&lbl_8016C148, 1,
             (u8) (s32) (255.0f * *(f32 *) ((u8 *) arg0 + 0x93C)) | 0xFFFFFF00,
             dx, dy);
     }
@@ -1534,24 +1383,19 @@ void DrawAlphaBlendedOffsetQuad(void *arg0, f32 *arg1) {
  * @note Match: 100.00% (fuzzy)
  *
  * Calls SetTevPresetB(1), then draws `lbl_8016C148` via
- * DrawQuadOffsetXY(&lbl_8016C148[0], 1, (s32)(b[0]+a->0x8a8),
- * (s32)(b[4]+a->0x8b8)) - a version of game/sweep_data/fn_8006CA88.c's
- * own function that also adds a scroll/camera-style offset (`a`'s own
+ * DrawQuadOffsetXY(&lbl_8016C148, 1, (s32)(b[0]+a->0x8a8),
+ * (s32)(b[4]+a->0x8b8)) - a version of fn_8006CA88 that also adds a scroll/camera-style offset (`a`'s own
  * +0x8a8/+0x8b8 floats) to the base position (`b`) before truncating -
  * similar offset family to this file's own DrawAlphaBlendedOffsetQuad
- * (+0x888/+0x898). Was previously unclaimed; the pre-existing header
- * stub's `void(void)` signature was stale/wrong (fixed to its real
- * 2-arg shape here) - only stored as a function-pointer table entry
- * (game/sweep_data/sweep_data_8016A5F8.c's own table), so no other
- * file needed updating.
+ * (+0x888/+0x898). One of g_throwMarkerDraws' entries.
  */
-void DrawOffsetQuadWithScroll(void *a, f32 *b) {
+void DrawOffsetQuadWithScroll(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     u8 *aB = (u8 *) a;
     s32 dx = (s32) (b[0] + *(f32 *) (aB + 0x8a8));
     s32 dy = (s32) (b[4] + *(f32 *) (aB + 0x8b8));
 
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&lbl_8016C148[0], 1, dx, dy);
+    DrawQuadOffsetXY(&lbl_8016C148, 1, dx, dy);
 }
 
 /**
@@ -1567,7 +1411,7 @@ void DrawOffsetQuadWithScroll(void *a, f32 *b) {
  * NonMatching: register numbering of the locals (the pieces' edge values), and
  * the int to float bias constant, which retail shares from the pool.
  */
-void DrawWindowFrame(void *window, f32 *pos) {
+void DrawWindowFrame(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
     s32 x;
     s32 x2;
@@ -1616,7 +1460,7 @@ void DrawWindowFrame(void *window, f32 *pos) {
  *
  * A byte-identical copy of DrawWindowFrame; the other table entry.
  */
-void DrawWindowFrameCopy(void *window, f32 *pos) {
+void DrawWindowFrameCopy(void *window, f32 *pos, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
     s32 x;
     s32 x2;
@@ -1668,13 +1512,9 @@ void DrawWindowFrameCopy(void *window, f32 *pos) {
  * DrawQuadAtCorners with corners offset from the truncated
  * (round-toward-zero) x/y read from `b[0]`/`b[4]` (x+0x12,y+0xc,
  * x+0xd0,y+0x44), then draws `lbl_8016C008[1]` via DrawQuadOffsetXY
- * using the same x/y unmodified. Was previously unclaimed; the pre-
- * existing header stub's `void(void)` signature was stale/wrong
- * (fixed to its real 2-arg shape here) - only stored as a function-
- * pointer table entry (game/sweep_data/sweep_data_8016A5F8.c's own
- * table), so no other file needed updating.
+ * using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
-void fn_8006C4F0(s32 a, f32 *b) {
+void fn_8006C4F0(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
@@ -1692,7 +1532,7 @@ void fn_8006C4F0(s32 a, f32 *b) {
  * body strip, bottom-left corner, top of the right half, its strip and its
  * bottom corner, all placed from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
  */
-void DrawSplitFrame(s32 a, f32 *b) {
+void DrawSplitFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 bottom;
     s32 mid;
     s32 shelf;
@@ -1719,18 +1559,14 @@ void DrawSplitFrame(s32 a, f32 *b) {
  * @note Size: 0x90
  * @note Match: 100.00% (fuzzy)
  *
- * Byte-shape twin of game/sweep_data/fn_8006C4F0.c's own fn_8006C4F0:
+ * Byte-shape twin of fn_8006C4F0:
  * `a` is dead. Calls SetTevPresetB(1), then draws
  * `lbl_8016BF88[0]` via DrawQuadAtCorners with corners offset from the
  * truncated (round-toward-zero) x/y read from `b[0]`/`b[4]`
  * (x+0x12,y+0xc,x+0x157,y+0x44), then draws `lbl_8016BF88[1]` via
- * DrawQuadOffsetXY using the same x/y unmodified. Was previously
- * unclaimed; the pre-existing header stub's `void(void)` signature was
- * stale/wrong (fixed to its real 2-arg shape here) - only stored as a
- * function-pointer table entry (game/sweep_data/sweep_data_8016A5F8.c's
- * own table), so no other file needed updating.
+ * DrawQuadOffsetXY using the same x/y unmodified. One of g_throwMarkerDraws' entries.
  */
-void fn_8006C68C(s32 a, f32 *b) {
+void fn_8006C68C(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
 
@@ -1747,7 +1583,7 @@ void fn_8006C68C(s32 a, f32 *b) {
  * A three-piece wide frame (top cap, a 0x170-wide strip, bottom cap) placed
  * from the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
  */
-void DrawWideFrame(s32 a, f32 *b) {
+void DrawWideFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 bottom;
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
@@ -1767,7 +1603,7 @@ void DrawWideFrame(s32 a, f32 *b) {
  * A three-piece frame (left cap, strip, right cap) with an icon on it: the
  * icon is the second picture unless the byte at a[0xB] is 1.
  */
-void DrawFrameWithIconUnlessOne(u8 *a, f32 *b) {
+void DrawFrameWithIconUnlessOne(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
     s32 right;
@@ -1778,7 +1614,7 @@ void DrawFrameWithIconUnlessOne(u8 *a, f32 *b) {
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_frameIconsUnlessOne[a[0xB] != 1], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsUnlessOne[((u8 *) a)[0xB] != 1], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -1789,7 +1625,7 @@ void DrawFrameWithIconUnlessOne(u8 *a, f32 *b) {
  * The same three-piece frame as DrawFrameWithIconUnlessOne, with an icon that is the first
  * picture when the byte at a[0xB] is 0 and the second otherwise.
  */
-void DrawFrameWithIconWhenSet(u8 *a, f32 *b) {
+void DrawFrameWithIconWhenSet(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 x = (s32) b[0];
     s32 y = (s32) b[4];
     s32 right;
@@ -1800,7 +1636,7 @@ void DrawFrameWithIconWhenSet(u8 *a, f32 *b) {
     DrawQuadAtCorners(&g_iconFrameRects[1], 1, x + 0x18, y + 1, right, y + 0x2F);
     DrawQuadOffsetXY(&g_iconFrameRects[2], 1, right, y);
     SetTevPresetB(1);
-    DrawQuadOffsetXY(&g_frameIconsWhenSet[a[0xB] != 0], 1, x + 0x1C, y + 0xC);
+    DrawQuadOffsetXY(&g_frameIconsWhenSet[((u8 *) a)[0xB] != 0], 1, x + 0x1C, y + 0xC);
 }
 
 /**
@@ -1811,7 +1647,7 @@ void DrawFrameWithIconWhenSet(u8 *a, f32 *b) {
  * A three-piece frame (left cap, 0x68-wide strip, right cap) placed one pixel
  * up and left of the truncated x/y in `b[0]`/`b[4]`. `a` is dead.
  */
-void DrawSmallFrame(s32 a, f32 *b) {
+void DrawSmallFrame(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 y;
     s32 x;
     s32 right;
@@ -1835,13 +1671,9 @@ void DrawSmallFrame(s32 a, f32 *b) {
  * Calls SetTevPresetB(1), then draws `lbl_8016BEA8` via
  * DrawQuadOffsetXY(&lbl_8016BEA8, 1, (s32)b[0], (s32)b[4]) - the 2
  * float-to-int truncated (round-toward-zero) offsets read from `b`.
- * Was previously unclaimed; the pre-existing header stub's `void(void)`
- * signature was stale/wrong (fixed to its real 2-arg shape here) -
- * only stored as a function-pointer table entry (game/sweep_data/
- * sweep_data_8016A5F8.c's own table), so no other file needed
- * updating.
+ * One of g_throwMarkerDraws' entries.
  */
-void fn_8006CA88(s32 a, f32 *b) {
+void fn_8006CA88(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = (s32) b[0];
     s32 dy = (s32) b[4];
 
@@ -1858,13 +1690,9 @@ void fn_8006CA88(s32 a, f32 *b) {
  * Calls SetTevPresetB(1), then draws both rects of
  * `lbl_8016BE88` (a 2-element array) via DrawQuadOffsetXY, each with
  * the same truncated (round-toward-zero) offsets read from `b[0]`/
- * `b[4]` (except the 2nd call's dy offset has 0x30 added). Was previously unclaimed; the pre-existing header stub's
- * `void(void)` signature was stale/wrong (fixed to its real 2-arg
- * shape here) - only stored as a function-pointer table entry (game/
- * sweep_data/sweep_data_8016A5F8.c's own table), so no other file
- * needed updating.
+ * `b[4]` (except the 2nd call's dy offset has 0x30 added). One of g_throwMarkerDraws' entries.
  */
-void fn_8006CAF4(s32 a, f32 *b) {
+void fn_8006CAF4(void *a, f32 *b, f32 boardW, f32 boardH, f32 depth) {
     s32 dx = (s32) b[0];
     s32 dy = (s32) b[4];
 

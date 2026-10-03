@@ -3,8 +3,8 @@
 
 #include "game/DrawQuad.h"
 
-/* The pieces of the menu frames drawn through the sweep_data function table
- * (game/sweep_data/fn_8006C*.c); defined in game/sweep_data/sweep_data_8016B678.c.
+/* The pieces of the marker frames drawn through g_throwMarkerDraws; defined in
+ * game/ThrowResult.c.
  * Each frame is a short run of rectangles: caps and a strip, placed from the
  * frame's origin. */
 extern TexturedRect lbl_8016BE88[2];
