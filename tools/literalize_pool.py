@@ -155,11 +155,12 @@ def main():
     keep = set()
     for _, n in decls:
         why = None
-        if re.search(r'&\s*%s\b|\b%s\s*\[' % (n, n), text):
+        # `&name` (not the second `&` of a `&& name` condition) or `name[`
+        if re.search(r'(?<!&)&\s*%s\b|\b%s\s*\[' % (n, n), text):
             why = 'is used by address or index'
         elif re.search(r'\b%s\s*\(\s*r\d+\s*\)|\b%s@' % (n, n), text):
             why = 'is used as an asm operand'
-        if why and '--keep-address-taken' in sys.argv:
+        if why and ('--keep-address-taken' in sys.argv or '--local-address-taken' in sys.argv):
             keep.add(n)
         elif why:
             sys.exit('%s: %s %s' % (unit, n, why))
@@ -203,9 +204,11 @@ def main():
         if o and o != unit + '.c':
             sys.exit('%s: %#x already owned by %s' % (unit, a, o))
 
+    local = '--local-address-taken' in sys.argv
+
     def strip_decl(m):
         all_names = [n.strip() for n in m.group(3).split(',')]
-        rest = [n for n in all_names if n not in names - keep]
+        rest = [n for n in all_names if n not in (names if local else names - keep)]
         if not rest:
             return ''
         if rest == all_names:
@@ -215,6 +218,20 @@ def main():
     text = decl_re.sub(strip_decl, text)
 
     for t, n in decls:
+        if n in keep and local:
+            # defined in the unit instead: a static const array as long as
+            # dtk's object (the rsqrt Newton pair is loaded with one psq_l),
+            # placed where the extern was; `&n` decays, a value use reads [0]
+            _, a, size = syms[n]
+            count = max(1, size // 4)
+            vals = [float_literal(struct.unpack('>f', read(a + 4 * i, 4))[0]) for i in range(count)]
+            text = re.sub(r'&\s*%s\b' % n, n, text)
+            text = re.sub(r'(?<![\w&])%s\b(?!\s*\[)' % n, '%s[0]' % n, text)
+            definition = 'static const f32 %s[%d] = { %s };%s' % (n, count, ', '.join(vals), nl)
+            first = re.search(r'^\w[^;\n]*\)\s*\{', text, re.M)
+            text = text[:first.start()] + definition + nl + text[first.start():]
+            print('  %s defined in the unit: {%s}' % (n, ', '.join(vals)))
+            continue
         if n in keep:
             print('  %s kept as an extern' % n)
             continue

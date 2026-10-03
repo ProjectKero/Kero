@@ -56,87 +56,61 @@
 
 
 
-extern const f32 kNegativeOnePointZero;
 
 
-extern const f32 lbl_8029D4A8;
 
 
-extern const f32 lbl_8029D4AC;
 
 
-extern const f32 lbl_8029D4B0;
 
 
-extern const f32 lbl_8029D4B4;
 
 
-extern const f32 lbl_8029D4B8;
 
 
-extern const f32 lbl_8029D4BC;
 
 
-extern const f32 lbl_8029D4C0;
 
 
-extern const f32 lbl_8029D4C4;
 
 
-extern const f32 lbl_8029D4C8;
 
 
-extern const f32 lbl_8029D4C4; /* 0.0f */
 
 
-extern const f32 lbl_8029D4E4;
 
 
-extern const f32 lbl_8029D4F0;
 
 
-extern const f32 lbl_8029D4F4;
 
 
-extern const f32 kThreePointZero;
 
 
-extern const f32 kTwoPointZero;
 
 
-extern const f32 lbl_8029D4D4;
 
 
-extern const f32 lbl_8029D4D8;
 
 
-extern const f32 lbl_8029D4DC;
 
 
-extern const f32 lbl_8029D4E8;
 
 
-extern const f32 lbl_8029D4EC;
 
 
-extern const f32 lbl_8029D4F8;
 
 
-extern const f32 kThreePointZero; /* 3.0f */
 
 
-extern const f32 kNegativeOnePointZero; /* -1.0f */
 
 
-extern const f32 kTenPointZero; /* 10.0f */
 
 
-extern const f32 kTwoPointZero; /* 2.0f */
 
 /**
  * @note Address: 0x8004A870
  * @note Size: 0x48C
- * @note Match: 93.51% (fuzzy)
+ * @note Match: 93.49% (fuzzy)
  *
  * Per-frame update of a burst of 64 pieces thrown from another actor (the
  * burst takes that actor's extents, and each piece moves `speed` along its
@@ -157,9 +131,9 @@ s32 TickActorCode38(ActorTick *tick, Actor *actor) {
     f32 cosine;
     f32 sine;
     f32 dt = tick->dt;
-    f32 bend = lbl_8029D4A8 * dt;
-    f32 bendSteep = lbl_8029D4AC * dt;
-    f32 slow = lbl_8029D4B0 * dt;
+    f32 bend = -5.0f * dt;
+    f32 bendSteep = -1.5f * dt;
+    f32 slow = 0.7f * dt;
     BurstPiece *piece = extra->pieces;
     s32 i;
 
@@ -174,7 +148,7 @@ s32 TickActorCode38(ActorTick *tick, Actor *actor) {
         step.z = piece->pitchCos * piece->headingSin;
         distance = piece->speed * dt;
         ScaleAddVec(&piece->pos, &step, distance, &piece->pos);
-        if (piece->pitchSin > lbl_8029D4B4) {
+        if (piece->pitchSin > 0.0f) {
             f32 c = piece->pitchCos;
             f32 s = piece->pitchSin;
 
@@ -185,10 +159,10 @@ s32 TickActorCode38(ActorTick *tick, Actor *actor) {
             f32 c = piece->headingCos;
             f32 s = piece->headingSin;
 
-            SinCosPoly(&sine, &cosine, lbl_8029D4B8 * piece->spinSin * dt);
+            SinCosPoly(&sine, &cosine, 500.0f * piece->spinSin * dt);
             piece->headingCos = c * cosine - s * sine;
             piece->headingSin = s * cosine + c * sine;
-            if (piece->pitchSin > lbl_8029D4BC) {
+            if (piece->pitchSin > -0.2f) {
                 f32 pc = piece->pitchCos;
                 f32 ps = piece->pitchSin;
 
@@ -197,10 +171,10 @@ s32 TickActorCode38(ActorTick *tick, Actor *actor) {
                 piece->pitchSin = ps * cosine + pc * sine;
             }
         }
-        if (piece->speed > lbl_8029D4C0) {
+        if (piece->speed > 0.03f) {
             piece->speed = piece->speed - slow;
-            if (piece->speed < lbl_8029D4C0) {
-                piece->speed = lbl_8029D4C0;
+            if (piece->speed < 0.03f) {
+                piece->speed = 0.03f;
             }
         }
         {
@@ -213,76 +187,76 @@ s32 TickActorCode38(ActorTick *tick, Actor *actor) {
             piece->tumbleSin = b * cosine + a * sine;
         }
         tumbleMtx.m[0][0] = piece->tumbleCos;
-        tumbleMtx.m[0][1] = lbl_8029D4B4;
+        tumbleMtx.m[0][1] = 0.0f;
         tumbleMtx.m[0][2] = -piece->tumbleSin;
-        tumbleMtx.m[0][3] = lbl_8029D4B4;
-        tumbleMtx.m[1][0] = lbl_8029D4B4;
-        tumbleMtx.m[1][1] = lbl_8029D4C4;
-        tumbleMtx.m[1][2] = lbl_8029D4B4;
-        tumbleMtx.m[1][3] = lbl_8029D4B4;
+        tumbleMtx.m[0][3] = 0.0f;
+        tumbleMtx.m[1][0] = 0.0f;
+        tumbleMtx.m[1][1] = 1.0f;
+        tumbleMtx.m[1][2] = 0.0f;
+        tumbleMtx.m[1][3] = 0.0f;
         tumbleMtx.m[2][0] = piece->tumbleSin;
-        tumbleMtx.m[2][1] = lbl_8029D4B4;
+        tumbleMtx.m[2][1] = 0.0f;
         tumbleMtx.m[2][2] = piece->tumbleCos;
-        tumbleMtx.m[2][3] = lbl_8029D4B4;
-        tumbleMtx.m[3][0] = lbl_8029D4B4;
-        tumbleMtx.m[3][1] = lbl_8029D4B4;
-        tumbleMtx.m[3][2] = lbl_8029D4B4;
-        tumbleMtx.m[3][3] = lbl_8029D4C4;
-        pitchMtx.m[0][0] = lbl_8029D4C4;
-        pitchMtx.m[0][1] = lbl_8029D4B4;
-        pitchMtx.m[0][2] = lbl_8029D4B4;
-        pitchMtx.m[0][3] = lbl_8029D4B4;
-        pitchMtx.m[1][0] = lbl_8029D4B4;
+        tumbleMtx.m[2][3] = 0.0f;
+        tumbleMtx.m[3][0] = 0.0f;
+        tumbleMtx.m[3][1] = 0.0f;
+        tumbleMtx.m[3][2] = 0.0f;
+        tumbleMtx.m[3][3] = 1.0f;
+        pitchMtx.m[0][0] = 1.0f;
+        pitchMtx.m[0][1] = 0.0f;
+        pitchMtx.m[0][2] = 0.0f;
+        pitchMtx.m[0][3] = 0.0f;
+        pitchMtx.m[1][0] = 0.0f;
         pitchMtx.m[1][1] = piece->pitchSin;
         pitchMtx.m[1][2] = -piece->pitchCos;
-        pitchMtx.m[1][3] = lbl_8029D4B4;
-        pitchMtx.m[2][0] = lbl_8029D4B4;
+        pitchMtx.m[1][3] = 0.0f;
+        pitchMtx.m[2][0] = 0.0f;
         pitchMtx.m[2][1] = piece->pitchCos;
         pitchMtx.m[2][2] = piece->pitchSin;
-        pitchMtx.m[2][3] = lbl_8029D4B4;
-        pitchMtx.m[3][0] = lbl_8029D4B4;
-        pitchMtx.m[3][1] = lbl_8029D4B4;
-        pitchMtx.m[3][2] = lbl_8029D4B4;
-        pitchMtx.m[3][3] = lbl_8029D4C4;
+        pitchMtx.m[2][3] = 0.0f;
+        pitchMtx.m[3][0] = 0.0f;
+        pitchMtx.m[3][1] = 0.0f;
+        pitchMtx.m[3][2] = 0.0f;
+        pitchMtx.m[3][3] = 1.0f;
         headingMtx.m[0][0] = -piece->headingCos;
-        headingMtx.m[0][1] = lbl_8029D4B4;
+        headingMtx.m[0][1] = 0.0f;
         headingMtx.m[0][2] = piece->headingSin;
-        headingMtx.m[0][3] = lbl_8029D4B4;
-        headingMtx.m[1][0] = lbl_8029D4B4;
-        headingMtx.m[1][1] = lbl_8029D4C4;
-        headingMtx.m[1][2] = lbl_8029D4B4;
-        headingMtx.m[1][3] = lbl_8029D4B4;
+        headingMtx.m[0][3] = 0.0f;
+        headingMtx.m[1][0] = 0.0f;
+        headingMtx.m[1][1] = 1.0f;
+        headingMtx.m[1][2] = 0.0f;
+        headingMtx.m[1][3] = 0.0f;
         headingMtx.m[2][0] = -piece->headingSin;
-        headingMtx.m[2][1] = lbl_8029D4B4;
+        headingMtx.m[2][1] = 0.0f;
         headingMtx.m[2][2] = -piece->headingCos;
-        headingMtx.m[2][3] = lbl_8029D4B4;
-        headingMtx.m[3][0] = lbl_8029D4B4;
-        headingMtx.m[3][1] = lbl_8029D4B4;
-        headingMtx.m[3][2] = lbl_8029D4B4;
-        headingMtx.m[3][3] = lbl_8029D4C4;
+        headingMtx.m[2][3] = 0.0f;
+        headingMtx.m[3][0] = 0.0f;
+        headingMtx.m[3][1] = 0.0f;
+        headingMtx.m[3][2] = 0.0f;
+        headingMtx.m[3][3] = 1.0f;
         ConcatMtx44(partial.m, tumbleMtx.m, pitchMtx.m);
         ConcatMtx44(final.m, partial.m, headingMtx.m);
         final.m[3][0] = piece->pos.x;
         final.m[3][1] = piece->pos.y;
         final.m[3][2] = piece->pos.z;
-        point.x = lbl_8029D4B4;
+        point.x = 0.0f;
         point.y = piece->length;
-        point.z = lbl_8029D4B4;
+        point.z = 0.0f;
         TransformPoint(&piece->points[0], &point, final.m);
-        point.y = point.y * lbl_8029D4C8;
+        point.y = point.y * -2.0f;
         point.x = piece->width;
         TransformPoint(&piece->points[1], &point, final.m);
         point.x = -point.x;
         TransformPoint(&piece->points[2], &point, final.m);
-        point.x = lbl_8029D4B4;
-        point.y = lbl_8029D4B4;
-        point.z = kNegativeOnePointZero;
+        point.x = 0.0f;
+        point.y = 0.0f;
+        point.z = -1.0f;
         TransformPoint(&piece->points[3], &point, final.m);
         point.z = -point.z;
         TransformPoint(&piece->points[4], &point, final.m);
     }
     extra->timer = extra->timer - tick->dt;
-    if (extra->timer < lbl_8029D4B4) {
+    if (extra->timer < 0.0f) {
         ReleasePoolNode(g_scene->actorPool, actor);
     }
     return 0;
@@ -319,7 +293,7 @@ s32 CheckAndMarkSlotFlag(Actor *target, Actor *mover, Vec *moverPos) {
 /**
  * @note Address: 0x8004ADBC
  * @note Size: 0xADC
- * @note Match: 89.28% (fuzzy)
+ * @note Match: 89.29% (fuzzy)
  *
  * Real 18-state sub-state dispatcher, driven by `arg1->unk74` (referred
  * to below as `sub`, real struct shape not independently confirmed):
@@ -474,7 +448,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
 #endif // clang-format on
             }
 
-            if (dist <= lbl_8029D4C4) {
+            if (dist <= 1.0f) {
                 s32 *flags;
                 SwitchAnimChannel(rec, 3);
                 flags = M2C_FIELD(rec, s32 **, 0x74);
@@ -536,16 +510,16 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 }
 
                 M2C_FIELD(actor, f32 *, 0x44) = dxN;
-                M2C_FIELD(actor, f32 *, 0x48) = (f32) lbl_8029D4B4;
+                M2C_FIELD(actor, f32 *, 0x48) = (f32) 0.0f;
                 M2C_FIELD(actor, f32 *, 0x4C) = dzN;
-                M2C_FIELD(actor, f32 *, 0x50) = (f32) lbl_8029D4B4;
-                M2C_FIELD(actor, f32 *, 0x54) = (f32) lbl_8029D4C4;
-                M2C_FIELD(actor, f32 *, 0x58) = (f32) lbl_8029D4B4;
+                M2C_FIELD(actor, f32 *, 0x50) = (f32) 0.0f;
+                M2C_FIELD(actor, f32 *, 0x54) = (f32) 1.0f;
+                M2C_FIELD(actor, f32 *, 0x58) = (f32) 0.0f;
                 M2C_FIELD(actor, f32 *, 0x5C) = (f32) -dzN;
-                M2C_FIELD(actor, f32 *, 0x60) = (f32) lbl_8029D4B4;
+                M2C_FIELD(actor, f32 *, 0x60) = (f32) 0.0f;
                 M2C_FIELD(actor, f32 *, 0x64) = dxN;
                 SwitchAnimChannel(actor, 0x10);
-                /* Retail loads lbl_8029D4F0 (20.0f, confirmed via
+                /* Retail loads 20.0f (20.0f, confirmed via
                  * ground-truth disasm) into f1 right before this call - a
                  * real, threaded 3rd argument, not dead: it survives
                  * untouched through PlaySfxAtPositionB/
@@ -570,7 +544,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
             M2C_FIELD(actor, f32 *, 0x3C) = pos.y;
             M2C_FIELD(actor, f32 *, 0x40) = pos.z;
             if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
-                M2C_FIELD(st, u32 *, 0xC) = (u32) SpawnSfxEmitterActor(0x171, rec, lbl_8029D4F0);
+                M2C_FIELD(st, u32 *, 0xC) = (u32) SpawnSfxEmitterActor(0x171, rec, 20.0f);
                 M2C_FIELD(st, u8 *, 4) = 0U;
                 SwitchAnimChannel(rec, 4);
                 M2C_FIELD(sub, u8 *, 0x1C) = 6U;
@@ -671,7 +645,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 }
 
                 M2C_FIELD(dst, f32 *, 0x24) = dxN;
-                M2C_FIELD(dst, f32 *, 0x28) = (f32) lbl_8029D4B4;
+                M2C_FIELD(dst, f32 *, 0x28) = (f32) 0.0f;
                 M2C_FIELD(dst, f32 *, 0x2C) = dzN;
                 ResetWalkerForLaunch((Actor *) actor, 0, M2C_FIELD(st, f32 *, 0x20), M2C_FIELD(st, f32 *, 0x24));
                 M2C_FIELD(st, u8 *, 5) = 0U;
@@ -731,7 +705,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((lbl_8029D4F0 * MTRandomFloat()) + lbl_8029D4F4);
+                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
             }
             break;
@@ -764,8 +738,8 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else {
-                f32 vz = lbl_8029D4E4 * M2C_FIELD(rec, f32 *, 0x64);
-                M2C_FIELD(rec, f32 *, 0x38) = (f32) ((lbl_8029D4E4 * M2C_FIELD(rec, f32 *, 0x5C) * dt) + M2C_FIELD(rec, f32 *, 0x38));
+                f32 vz = 0.5f * M2C_FIELD(rec, f32 *, 0x64);
+                M2C_FIELD(rec, f32 *, 0x38) = (f32) ((0.5f * M2C_FIELD(rec, f32 *, 0x5C) * dt) + M2C_FIELD(rec, f32 *, 0x38));
                 M2C_FIELD(rec, f32 *, 0x40) = (f32) ((vz * dt) + M2C_FIELD(rec, f32 *, 0x40));
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, (u8 *) rec + 0x38, (f32 *) ((u8 *) rec + 0x3C));
                 if (*flags & 0x80000000) {
@@ -794,7 +768,7 @@ s32 TickActorCode0C(ActorTick *arg0, Actor *arg1) {
                 M2C_FIELD(sub, u8 *, 0x1C) = 0U;
             } else if (*M2C_FIELD(rec, s32 **, 0x74) & 0x80000000) {
                 M2C_FIELD(rec, s32 *, 0x10) = (s32) (M2C_FIELD(rec, s32 *, 0x10) | 0x40);
-                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((lbl_8029D4F0 * MTRandomFloat()) + lbl_8029D4F4);
+                M2C_FIELD(sub, f32 *, 0x34) = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
                 M2C_FIELD(sub, u8 *, 0x1C) = 0xCU;
             }
             break;
@@ -830,31 +804,31 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_38);
     burstExtra = burst->extraData;
     burstExtra->value = value;
-    burstExtra->timer = kThreePointZero;
+    burstExtra->timer = 3.0f;
     piece = burstExtra->pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        SinCosPoly(&piece->headingSin, &piece->headingCos, lbl_8029D4D4 * MTRandomFloat());
-        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, lbl_8029D4D4 * MTRandomFloat());
-        SinCosPoly(&piece->pitchSin, &piece->pitchCos, lbl_8029D4DC * MTRandomFloat() + lbl_8029D4D8);
-        SinCosPoly(&piece->spinSin, &piece->spinCos, kTwoPointZero * (MTRandomFloat() - lbl_8029D4E4));
-        piece->pos.x = lbl_8029D4E4 * piece->headingCos;
-        piece->pos.y = lbl_8029D4B4;
-        piece->pos.z = lbl_8029D4E4 * piece->headingSin;
-        piece->length = lbl_8029D4E8 * MTRandomFloat() + lbl_8029D4E8;
-        piece->width = lbl_8029D4EC * MTRandomFloat() + lbl_8029D4EC;
-        piece->speed = kThreePointZero * MTRandomFloat() + kThreePointZero;
+        SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
+        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
+        SinCosPoly(&piece->pitchSin, &piece->pitchCos, 0.5236f * MTRandomFloat() + 1.04f);
+        SinCosPoly(&piece->spinSin, &piece->spinCos, 2.0f * (MTRandomFloat() - 0.5f));
+        piece->pos.x = 0.5f * piece->headingCos;
+        piece->pos.y = 0.0f;
+        piece->pos.z = 0.5f * piece->headingSin;
+        piece->length = 0.05f * MTRandomFloat() + 0.05f;
+        piece->width = 0.01f * MTRandomFloat() + 0.01f;
+        piece->speed = 3.0f * MTRandomFloat() + 3.0f;
     }
 }
 
 /**
  * @note Address: 0x8004B898
  * @note Size: 0x64C
- * @note Match: 96.43% (fuzzy)
+ * @note Match: 96.60% (fuzzy)
  *
  * Sub-state 12 of ACTOR_CODE_0C, waiting for the level to be clear of its
  * player (otherwise back to sub-state 0): counts the state's timer down by
  * the frame time and, once it is out, makes the target burst into pieces.
- * Most of the time (a draw under lbl_8029D4B0) the target is set on the
+ * Most of the time (a draw under 0.7f) the target is set on the
  * ground, turned to face away from the camera and goes to sub-state 13;
  * otherwise it is turned a random way about the spawner's position (a
  * direction drawn until it is long enough) and goes to sub-state 14 with a
@@ -878,28 +852,28 @@ void TickPieceBurstWait(ActorTick *tick, Actor *actor, ActorCode0CState *state) 
         return;
     }
     state->timer = state->timer - tick->dt;
-    if (state->timer > lbl_8029D4B4) {
+    if (state->timer > 0.0f) {
         return;
     }
-    if (MTRandomFloat() < lbl_8029D4B0) {
+    if (MTRandomFloat() < 0.7f) {
         state->state = 13;
         FindNearestNodeAndStoreResult(g_scene->field0x1C, &target->pos, &target->pos.y);
         dx = -tick->camera->forward.x;
         dz = -tick->camera->forward.z;
         lenSq = dz * dz + dx * dx;
-        if (!(lenSq < lbl_8029D4F8)) {
+        if (!(lenSq < 0.0001f)) {
             f32 inv = FastInvSqrt(lenSq);
 
             dz = dz * inv;
             dx = dx * inv;
             target->rot[0].x = dz;
-            target->rot[0].y = lbl_8029D4B4;
+            target->rot[0].y = 0.0f;
             target->rot[0].z = -dx;
-            target->rot[1].x = lbl_8029D4B4;
-            target->rot[1].y = lbl_8029D4C4;
-            target->rot[1].z = lbl_8029D4B4;
+            target->rot[1].x = 0.0f;
+            target->rot[1].y = 1.0f;
+            target->rot[1].z = 0.0f;
             target->rot[2].x = dx;
-            target->rot[2].y = lbl_8029D4B4;
+            target->rot[2].y = 0.0f;
             target->rot[2].z = dz;
         }
         target->flags &= ~0x40;
@@ -908,12 +882,12 @@ void TickPieceBurstWait(ActorTick *tick, Actor *actor, ActorCode0CState *state) 
         SpawnBurstOnTarget(target, state->burstValue);
         return;
     }
-    lenSq = lbl_8029D4B4;
+    lenSq = 0.0f;
     targetX = target->pos.x;
     targetZ = target->pos.z;
-    while (lenSq < lbl_8029D4EC) {
-        dx = (kTwoPointZero * MTRandomFloat() + actor->pos.x) - lbl_8029D4C4 - targetX;
-        dz = (kTwoPointZero * MTRandomFloat() + actor->pos.z) - lbl_8029D4C4 - targetZ;
+    while (lenSq < 0.01f) {
+        dx = (2.0f * MTRandomFloat() + actor->pos.x) - 1.0f - targetX;
+        dz = (2.0f * MTRandomFloat() + actor->pos.z) - 1.0f - targetZ;
         lenSq = dx * dx + dz * dz;
     }
     {
@@ -923,10 +897,10 @@ void TickPieceBurstWait(ActorTick *tick, Actor *actor, ActorCode0CState *state) 
         dx = dx * inv;
     }
     target->rot[0].x = dz;
-    target->rot[0].y = lbl_8029D4B4;
+    target->rot[0].y = 0.0f;
     target->rot[0].z = -dx;
     target->rot[2].x = dx;
-    target->rot[2].y = lbl_8029D4B4;
+    target->rot[2].y = 0.0f;
     target->rot[2].z = dz;
     target->flags &= ~0x40;
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
@@ -934,13 +908,13 @@ void TickPieceBurstWait(ActorTick *tick, Actor *actor, ActorCode0CState *state) 
     FindNearestNodeAndStoreResult(g_scene->field0x1C, &target->pos, &target->pos.y);
     state->state = 14;
     SpawnBurstOnTarget(target, state->burstValue);
-    PlaySfxAtPositionB(0x16F, &target->pos, lbl_8029D4F0);
+    PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
 }
 
 /**
  * @note Address: 0x8004BEE4
  * @note Size: 0x398
- * @note Match: 97.37% (fuzzy)
+ * @note Match: 97.69% (fuzzy)
  *
  * Starts the burst of pieces (ACTOR_CODE_38) of ACTOR_CODE_0C's sub-state 17:
  * the target actor starts its second animation (held at its end) and loses
@@ -966,7 +940,7 @@ void SpawnPieceBurst(ActorTick *tick, Actor *actor, ActorCode0CState *state) {
     SwitchAnimChannel(target, 2);
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
     target->flags &= ~0x40;
-    PlaySfxAtPositionB(0x16F, &target->pos, lbl_8029D4F0);
+    PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
     state->state = 2;
     value = state->burstValue;
     burst = AllocActor(3, (u32) target, -1);
@@ -981,38 +955,38 @@ void SpawnPieceBurst(ActorTick *tick, Actor *actor, ActorCode0CState *state) {
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_38);
     burstExtra = burst->extraData;
     burstExtra->value = value;
-    burstExtra->timer = kThreePointZero;
+    burstExtra->timer = 3.0f;
     piece = burstExtra->pieces;
     for (i = 0; i < BURST_PIECE_COUNT; i++, piece++) {
-        SinCosPoly(&piece->headingSin, &piece->headingCos, lbl_8029D4D4 * MTRandomFloat());
-        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, lbl_8029D4D4 * MTRandomFloat());
-        SinCosPoly(&piece->pitchSin, &piece->pitchCos, lbl_8029D4DC * MTRandomFloat() + lbl_8029D4D8);
-        SinCosPoly(&piece->spinSin, &piece->spinCos, kTwoPointZero * (MTRandomFloat() - lbl_8029D4E4));
-        piece->pos.x = lbl_8029D4E4 * piece->headingCos;
-        piece->pos.y = lbl_8029D4B4;
-        piece->pos.z = lbl_8029D4E4 * piece->headingSin;
-        piece->length = lbl_8029D4E8 * MTRandomFloat() + lbl_8029D4E8;
-        piece->width = lbl_8029D4EC * MTRandomFloat() + lbl_8029D4EC;
-        piece->speed = kThreePointZero * MTRandomFloat() + kThreePointZero;
+        SinCosPoly(&piece->headingSin, &piece->headingCos, 6.2831855f * MTRandomFloat());
+        SinCosPoly(&piece->tumbleSin, &piece->tumbleCos, 6.2831855f * MTRandomFloat());
+        SinCosPoly(&piece->pitchSin, &piece->pitchCos, 0.5236f * MTRandomFloat() + 1.04f);
+        SinCosPoly(&piece->spinSin, &piece->spinCos, 2.0f * (MTRandomFloat() - 0.5f));
+        piece->pos.x = 0.5f * piece->headingCos;
+        piece->pos.y = 0.0f;
+        piece->pos.z = 0.5f * piece->headingSin;
+        piece->length = 0.05f * MTRandomFloat() + 0.05f;
+        piece->width = 0.01f * MTRandomFloat() + 0.01f;
+        piece->speed = 3.0f * MTRandomFloat() + 3.0f;
     }
     dx = player->pos.x - target->pos.x;
     dz = player->pos.z - target->pos.z;
-    if (lbl_8029D4B4 == dx && lbl_8029D4B4 == dz) {
-        target->pos.x = player->pos.x - kTwoPointZero;
+    if (0.0f == dx && 0.0f == dz) {
+        target->pos.x = player->pos.x - 2.0f;
         target->pos.z = player->pos.z;
     } else {
         f32 inv = FastInvSqrt(dx * dx + dz * dz);
 
         dx = dx * inv;
         dz = dz * inv;
-        target->pos.x = player->pos.x - kTwoPointZero * dx;
-        target->pos.z = player->pos.z - kTwoPointZero * dz;
+        target->pos.x = player->pos.x - 2.0f * dx;
+        target->pos.z = player->pos.z - 2.0f * dz;
     }
     target->rot[0].x = dz;
-    target->rot[0].y = lbl_8029D4B4;
+    target->rot[0].y = 0.0f;
     target->rot[0].z = -dx;
     target->rot[2].x = dx;
-    target->rot[2].y = lbl_8029D4B4;
+    target->rot[2].y = 0.0f;
     target->rot[2].z = dz;
     BindActorEventRecord(g_scene->eventRecords, state->eventIndex, actor, (void *) 1);
 }
@@ -1093,12 +1067,12 @@ void *InitActorCode0C(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     *(s32 *) ((u8 *) sub + 0x2C) = arg2;
     *(f32 *) ((u8 *) sub + 0x34) = farg0;
     *(f32 *) ((u8 *) sub + 0x38) = farg1;
-    *(f32 *) ((u8 *) sub + 0x3C) = kThreePointZero;
-    *(f32 *) ((u8 *) sub + 0x40) = kNegativeOnePointZero;
+    *(f32 *) ((u8 *) sub + 0x3C) = 3.0f;
+    *(f32 *) ((u8 *) sub + 0x40) = -1.0f;
     *(f32 *) ((u8 *) sub + 0x44) = *(f32 *) ((u8 *) arg0 + 0x38);
     *(f32 *) ((u8 *) sub + 0x48) = *(f32 *) ((u8 *) arg0 + 0x3C);
     *(f32 *) ((u8 *) sub + 0x4C) = *(f32 *) ((u8 *) arg0 + 0x40);
-    *(f32 *) ((u8 *) sub + 0x50) = kTenPointZero * MTRandomFloat() + kTwoPointZero;
+    *(f32 *) ((u8 *) sub + 0x50) = 10.0f * MTRandomFloat() + 2.0f;
     *(s32 *) ((u8 *) arg0 + 0x10) |= 0x40;
     *(s32 *) ((u8 *) arg1 + 0x10) |= 4;
     kind = *(u16 *) ((u8 *) outer + 0x78);

@@ -36,46 +36,23 @@
 #include "game/FlagAncestorGroups.h"
 #include "game/InitActorCode08.h"
 
-extern const f32 lbl_8029D2CC;
-extern const f32 lbl_8029D2D0;
-extern const f32 lbl_8029D2D4;
-extern const f32 lbl_8029D2D8;
-extern const f32 lbl_8029D2DC;
-extern const f32 lbl_8029D2E0;
-extern const f32 lbl_8029D2E4;
-extern const f32 lbl_8029D2E8;
-extern const f32 lbl_8029D2EC;
-extern const f32 lbl_8029D2F0;
-extern const f32 lbl_8029D2F4;
-extern const f32 lbl_8029D2F8;
-extern const f32 lbl_8029D2FC;
-extern const f32 lbl_8029D300;
-extern const f32 lbl_8029D304;
-extern const f32 lbl_8029D308;
 
 
-extern const f32 kDegToRad2;
 
 
-extern const f32 lbl_8029D2D0; /* 1.0f */
 
 
 static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08State *sub);
 
 
-extern const f32 lbl_8029D2D4;
 
 
-extern const f32 lbl_8029D2F0;
 
 
-extern const f32 lbl_8029D2F4;
 
 
-extern const f32 lbl_8029D2F8;
 
 
-extern const f32 lbl_8029D318;
 
 /**
  * @note Address: 0x80041B08
@@ -83,14 +60,14 @@ extern const f32 lbl_8029D318;
  * @note Match: 100% (fuzzy)
  *
  * Sets actor's extra-data buffer's own +0x44/+0x48/+0x4C fields to
- * `pitchDeg*kDegToRad2`, `value`, and `yawDeg*kDegToRad2` respectively.
+ * `pitchDeg*0.017453292f`, `value`, and `yawDeg*0.017453292f` respectively.
  */
 void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDeg) {
     void *sub = ctx->extraData;
 
-    *(f32 *) ((u8 *) sub + 0x44) = kDegToRad2 * pitchDeg;
+    *(f32 *) ((u8 *) sub + 0x44) = 0.017453292f * pitchDeg;
     *(f32 *) ((u8 *) sub + 0x48) = value;
-    *(f32 *) ((u8 *) sub + 0x4C) = kDegToRad2 * yawDeg;
+    *(f32 *) ((u8 *) sub + 0x4C) = 0.017453292f * yawDeg;
 }
 
 /**
@@ -99,10 +76,10 @@ void SetActorSubStateAnglesAt0x44(Actor *ctx, f32 pitchDeg, f32 value, f32 yawDe
  * @note Match: 100% (fuzzy)
  *
  * Sets actor's extra-data buffer's own +0x3C field to `horizontalSpeed`
- * and +0x40 to `-verticalSpeed * kDegToRad2`.
+ * and +0x40 to `-verticalSpeed * 0.017453292f`.
  */
 void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed) {
-    f32 scaledVerticalSpeed = kDegToRad2 * -verticalSpeed;
+    f32 scaledVerticalSpeed = 0.017453292f * -verticalSpeed;
     void *extraData = actor->extraData;
 
     *(f32 *) ((u8 *) extraData + 0x3C) = horizontalSpeed;
@@ -124,8 +101,8 @@ void SetProjectileVelocity(Actor *actor, f32 horizontalSpeed, f32 verticalSpeed)
 #pragma opt_common_subs off
 
 Actor *fn_80041B44(Actor *a, f32 value) {
-    f32 zero = lbl_8029D2CC;
-    Actor *actor = SpawnPositionedEmitter(a, zero, lbl_8029D2D0, lbl_8029D2CC);
+    f32 zero = 0.0f;
+    Actor *actor = SpawnPositionedEmitter(a, zero, 1.0f, 0.0f);
     Actor *shadow;
 
     actor->flags &= 0xDFFFFFBF;
@@ -208,13 +185,13 @@ s32 fn_80041C88(void *arg0) {
  *
  * Tick callback of a code 8 actor, a gadget that grabs the level player, plays
  * a scripted sequence and throws it. While `busy` is set nothing runs.
- * Phase 0 waits for a standing (pose 6) player within lbl_8029D2D4 of the
+ * Phase 0 waits for a standing (pose 6) player within 3.0f of the
  * gadget on the ground and takes it (pose 8, `grabbed`, script event 1). Phase 1
  * logs the first part of the sequence on the `log` actor and plays a sound
- * (event 2, phase 2); 2, 3 and 4 count lbl_8029D2D8, lbl_8029D2D0 and
- * lbl_8029D2CC seconds, each ending with the next script event; 5 throws the
+ * (event 2, phase 2); 2, 3 and 4 count 2.0f, 1.0f and
+ * 0.0f seconds, each ending with the next script event; 5 throws the
  * player (ThrowPlayerFromGadget, which goes to phase 6); 6 counts out
- * lbl_8029D2CC and logs the end of the sequence (phase 7); 7 and 8 and 9 wait
+ * 0.0f and logs the end of the sequence (phase 7); 7 and 8 and 9 wait
  * for the player to be gone or away again (phases 9 and 0), 7 with event 7. Whenever
  * `grabbed` is set the player is kept in pose 8. Returns 0.
  *
@@ -233,7 +210,7 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
                 RenderSlotExtraData *playerExtra = player->extraData;
 
                 if (playerExtra->pose == 6) {
-                    if (IsLevelPlayerFlatNear(actor, lbl_8029D2D4)) {
+                    if (IsLevelPlayerFlatNear(actor, 3.0f)) {
                         playerExtra->pose = 8;
                         sub->phase = 1;
                         sub->grabbed = 1;
@@ -247,37 +224,37 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
             Actor *log = sub->log;
 
             fn_8002F588(log);
-            AppendActorHistoryEntry(log, sub->ids[0], 0, lbl_8029D2D8);
-            AppendActorHistoryEntry(log, sub->ids[1], 0, lbl_8029D2DC);
-            AppendActorHistoryEntry(log, sub->ids[1], 0, lbl_8029D2E0);
-            AppendActorHistoryEntry(log, sub->ids[3], 0, lbl_8029D2E0);
-            AppendActorHistoryEntry(log, sub->ids[2], 0, lbl_8029D2E4);
-            AppendActorHistoryEntry(log, sub->ids[2], 0, lbl_8029D2E8);
-            AppendActorHistoryEntry(log, sub->ids[1], 0, lbl_8029D2CC);
+            AppendActorHistoryEntry(log, sub->ids[0], 0, 2.0f);
+            AppendActorHistoryEntry(log, sub->ids[1], 0, 0.46666667f);
+            AppendActorHistoryEntry(log, sub->ids[1], 0, 0.06666667f);
+            AppendActorHistoryEntry(log, sub->ids[3], 0, 0.06666667f);
+            AppendActorHistoryEntry(log, sub->ids[2], 0, 0.26666668f);
+            AppendActorHistoryEntry(log, sub->ids[2], 0, 0.13333334f);
+            AppendActorHistoryEntry(log, sub->ids[1], 0, 0.0f);
             SetActorExtraDataShortField0x28(log, 1);
-            sub->timer = lbl_8029D2D4;
+            sub->timer = 3.0f;
             sub->phase = 2;
-            PlaySfxAtPositionB(0xF8, &actor->pos, lbl_8029D2EC);
+            PlaySfxAtPositionB(0xF8, &actor->pos, 20.0f);
             BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 2);
             break;
         }
         case 2:
             sub->timer = sub->timer - tick->dt;
-            if (!(sub->timer > lbl_8029D2D8)) {
+            if (!(sub->timer > 2.0f)) {
                 sub->phase = 3;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 3);
             }
             break;
         case 3:
             sub->timer = sub->timer - tick->dt;
-            if (!(sub->timer > lbl_8029D2D0)) {
+            if (!(sub->timer > 1.0f)) {
                 sub->phase = 4;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 4);
             }
             break;
         case 4:
             sub->timer = sub->timer - tick->dt;
-            if (!(sub->timer > lbl_8029D2CC)) {
+            if (!(sub->timer > 0.0f)) {
                 sub->phase = 5;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 5);
             }
@@ -289,11 +266,11 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
             Actor *log = sub->log;
 
             sub->timer = sub->timer - tick->dt;
-            if (!(sub->timer > lbl_8029D2CC)) {
+            if (!(sub->timer > 0.0f)) {
                 fn_8002F588(log);
-                AppendActorHistoryEntry(log, sub->ids[0], 0, lbl_8029D2F0);
-                AppendActorHistoryEntry(log, sub->ids[4], 0, lbl_8029D2F4);
-                AppendActorHistoryEntry(log, sub->ids[5], 0, lbl_8029D2F8);
+                AppendActorHistoryEntry(log, sub->ids[0], 0, 0.5f);
+                AppendActorHistoryEntry(log, sub->ids[4], 0, 0.8333333f);
+                AppendActorHistoryEntry(log, sub->ids[5], 0, 0.6666667f);
                 SetActorExtraDataShortField0x28(log, -1);
                 sub->phase = 7;
             }
@@ -303,7 +280,7 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
             if (g_levelData->player == NULL) {
                 sub->phase = 9;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
-            } else if (!IsLevelPlayerFlatNear(actor, lbl_8029D2D4)) {
+            } else if (!IsLevelPlayerFlatNear(actor, 3.0f)) {
                 sub->phase = 9;
                 BindActorEventRecord(g_scene->eventRecords, sub->eventCode, actor, (void *) 7);
             }
@@ -311,7 +288,7 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
         case 8:
             if (g_levelData->player == NULL) {
                 sub->phase = 0;
-            } else if (!IsLevelPlayerNear(actor, lbl_8029D2FC, lbl_8029D300)) {
+            } else if (!IsLevelPlayerNear(actor, 0.8f, 0.3f)) {
                 sub->phase = 0;
             }
             break;
@@ -332,7 +309,7 @@ s32 TickActorCode08(ActorTick *tick, Actor *actor) {
  * @note Address: 0x80042290
  * @note Size: 0x2C8
  *
- * Phase 5 of the gadget: the throw. The phase becomes 6 with lbl_8029D2DC
+ * Phase 5 of the gadget: the throw. The phase becomes 6 with 0.46666667f
  * seconds on the clock, the sequence is logged on the `log` actor and a sound
  * plays. The player is pushed away from the gadget: the direction from the
  * gadget to it on the ground (straight along z when they coincide), turned by
@@ -355,33 +332,33 @@ static void ThrowPlayerFromGadget(ActorTick *tick, Actor *actor, ActorCode08Stat
     f32 angleKick;
 
     sub->phase = 6;
-    sub->timer = lbl_8029D2DC;
+    sub->timer = 0.46666667f;
     fn_8002F588(log);
-    AppendActorHistoryEntry(log, sub->ids[1], 0, lbl_8029D2E0);
-    AppendActorHistoryEntry(log, sub->ids[0], 0, lbl_8029D2E0);
-    AppendActorHistoryEntry(log, sub->ids[3], 0, lbl_8029D2E8);
-    AppendActorHistoryEntry(log, sub->ids[1], 0, lbl_8029D304);
-    AppendActorHistoryEntry(log, sub->ids[0], 0, lbl_8029D2CC);
+    AppendActorHistoryEntry(log, sub->ids[1], 0, 0.06666667f);
+    AppendActorHistoryEntry(log, sub->ids[0], 0, 0.06666667f);
+    AppendActorHistoryEntry(log, sub->ids[3], 0, 0.13333334f);
+    AppendActorHistoryEntry(log, sub->ids[1], 0, 0.2f);
+    AppendActorHistoryEntry(log, sub->ids[0], 0, 0.0f);
     SetActorExtraDataShortField0x28(log, 1);
-    PlaySfxAtPositionB(0xF9, &actor->pos, lbl_8029D2EC);
+    PlaySfxAtPositionB(0xF9, &actor->pos, 20.0f);
     dx = player->pos.x - actor->pos.x;
     part = ((CarriedExtraData0x110 *) player->extraData)->part;
     dz = player->pos.z - actor->pos.z;
-    if (lbl_8029D2CC == dx && lbl_8029D2CC == dz) {
-        dz = lbl_8029D2CC;
-        dx = lbl_8029D2D0;
+    if (0.0f == dx && 0.0f == dz) {
+        dz = 0.0f;
+        dx = 1.0f;
     } else {
         f32 inv = FastInvSqrt(dx * dx + dz * dz);
 
         dx = dx * inv;
         dz = dz * inv;
     }
-    SinCosPoly(&sinTurn, &cosTurn, (sub->spreadDir / lbl_8029D308) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
+    SinCosPoly(&sinTurn, &cosTurn, (sub->spreadDir / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
     part->dropPoint.x = dx * cosTurn - dz * sinTurn;
-    part->dropPoint.y = lbl_8029D2CC;
+    part->dropPoint.y = 0.0f;
     part->dropPoint.z = dz * cosTurn + dx * sinTurn;
-    speedKick = (sub->spreadSpeed / lbl_8029D308) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
-    angleKick = (sub->spreadAngle / lbl_8029D308) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+    speedKick = (sub->spreadSpeed / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
+    angleKick = (sub->spreadAngle / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
     SetCurrentSlotFlag0x92();
     ResetWalkerForLaunch(player, 0, sub->launchSpeed + speedKick, sub->launchAngle + angleKick);
     sub->grabbed = 0;
@@ -449,15 +426,15 @@ Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
     extra->slots[4] = (g_actorTable[slotIds[4] - 1])->param2;
     extra->slots[5] = (g_actorTable[slotIds[5] - 1])->param2;
     extra->unk38 = c;
-    extra->unk3C = lbl_8029D2D4;
-    extra->unk40 = lbl_8029D318;
-    extra->unk44 = lbl_8029D2CC;
-    extra->unk48 = lbl_8029D2CC;
-    extra->unk4C = lbl_8029D2CC;
+    extra->unk3C = 3.0f;
+    extra->unk40 = -0.8f;
+    extra->unk44 = 0.0f;
+    extra->unk48 = 0.0f;
+    extra->unk4C = 0.0f;
     fn_8002F588(child);
-    AppendActorHistoryEntry(child, extra->slots[0], 0, lbl_8029D2F0);
-    AppendActorHistoryEntry(child, extra->slots[4], 0, lbl_8029D2F4);
-    AppendActorHistoryEntry(child, extra->slots[5], 0, lbl_8029D2F8);
+    AppendActorHistoryEntry(child, extra->slots[0], 0, 0.5f);
+    AppendActorHistoryEntry(child, extra->slots[4], 0, 0.8333333f);
+    AppendActorHistoryEntry(child, extra->slots[5], 0, 0.6666667f);
     SetActorExtraDataShortField0x28(child, -1);
     return actor;
 }
