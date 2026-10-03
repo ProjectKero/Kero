@@ -178,7 +178,7 @@ typedef struct {
 #include "game/AppendSquaredValueToRecord.h"
 #include "game/AppendSquaredValueToSecondList.h"
 #include "game/AppendSquaredValueToFirstList.h"
-#include "game/SetSharedBlobFieldTriple.h"
+#include "game/SetCornerShotBase.h"
 #include "game/SetCornerShotCorner.h"
 #include "game/CheckAndSetActorExtraDataFields0x1C0x1E0x1F.h"
 #include "game/sweep_80060BAC.h"
@@ -189,7 +189,7 @@ typedef struct {
 #include "game/OpSetSharedFloatField0x8.h"
 #include "game/OpSetSharedFloatField0x4.h"
 #include "game/OpAppendTimedEventLogEntry.h"
-#include "game/OpSetSharedBlobFieldTriple.h"
+#include "game/OpSetCornerShotBase.h"
 #include "game/OpSetCornerShotCorner.h"
 #include "game/OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete.h"
 #include "game/OpForwardIntEvent4.h"
@@ -2386,11 +2386,11 @@ void OpForwardActorSoundEventFromSlot(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * `dest` is a real argument at the call site but never read here;
- * forwards `stack`'s own field -4 to SetSharedBlobFieldTriple.
+ * forwards `stack`'s own field -4 to SetCornerShotBase.
  */
-void OpSetSharedBlobFieldTriple(ActorEventRecord *dest, void *stackRaw) {
+void OpSetCornerShotBase(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
-    SetSharedBlobFieldTriple(stack[-1]);
+    SetCornerShotBase((Actor *) stack[-1]);
 }
 
 /**
@@ -2411,7 +2411,7 @@ void OpSetCornerShotCorner(ActorEventRecord *dest, void *stackRaw) {
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Same shape as OpSetSharedBlobFieldTriple above, but the forwarded field is a
+ * Same shape as OpSetCornerShotBase above, but the forwarded field is a
  * float and the target is SetSharedFloatField0x8.
  */
 void OpSetSharedFloatField0x8(ActorEventRecord *dest, void *stackRaw) {

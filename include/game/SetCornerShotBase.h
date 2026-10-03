@@ -2,7 +2,8 @@
 #define _GAME_SETSHAREDBLOBFIELDTRIPLE
 
 #include <dolphin/types.h>
+#include "game/Actor.h"
 
-void SetSharedBlobFieldTriple(s32 a);
+void SetCornerShotBase(Actor *actor);
 
 #endif

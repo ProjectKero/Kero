@@ -1145,7 +1145,7 @@ config.libs = [
             Object(NonMatching, "game/VsSetupWizard.c"),  # one retail TU: the Vs setup wizard functions share one .sdata2 pool
             Object(NonMatching, "game/JpTitleState.c"),
             Object(Matching, "game/UpdateSceneViewCornerShot.c"),
-            Object(NonMatching, "game/SetSharedBlobFieldTriple.c"),  # fn_800830A8 (0x800830A8, size 0x24): first-time decompile of a previously fully-unclaimed gap. Copies 3 fields into the shared lbl_8016D8C8 blob (same blob game/SetSharedFloatField0x8.c's own setters touch). real logic 100% confirmed, a genuine register-allocation tie on which of 2 hoisted loads gets which register - see file's own top comment.
+            Object(Matching, "game/SetCornerShotBase.c"),
             Object(Matching, "game/SetCornerShotCorner.c"),
             Object(Matching, "game/SetSharedFloatField0x8.c"),
             Object(NonMatching, "game/SceneViewModes.c"),

@@ -310,7 +310,7 @@
 #include "game/OpForwardIndexToHelper.h"
 #include "game/OpForwardIntAdd.h"
 #include "game/OpForwardIntDiv.h"
-#include "game/OpSetSharedBlobFieldTriple.h"
+#include "game/OpSetCornerShotBase.h"
 #include "game/OpSetCornerShotCorner.h"
 #include "game/OpResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete.h"
 #include "game/OpForwardIntEvent4.h"
@@ -841,7 +841,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpSetSharedFloatField0x4, /* 0x227 */
     OpSetSharedFloatField0x8, /* 0x228 */
     OpSetCornerShotCorner, /* 0x229 */
-    OpSetSharedBlobFieldTriple, /* 0x22A */
+    OpSetCornerShotBase, /* 0x22A */
     OpForwardActorInitValue9, /* 0x22B */
     OpForwardTwoValues22, /* 0x22C */
     OpResetConfigStateByte2, /* 0x22D */
