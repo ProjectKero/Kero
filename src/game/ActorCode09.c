@@ -375,8 +375,8 @@ s32 TickActorCode09(Scene *scene, Actor *actor) {
         }
         case 1: {
             Actor *player = g_levelData->player;
-            CarriedPart *walker = ((CarriedExtraData0x110 *) player->extraData)->part;
-            Vec *segment = &walker->track->nodes[walker->trackCursor];
+            MotionSweep *walker = ((RenderSlotExtraData *) player->extraData)->sweep;
+            Vec *segment = &((Vec *) walker->path->data)[walker->pathCursor];
             Vec dir;
             f32 dy = segment[1].y - segment[0].y;
             f32 dx = segment[1].x - segment[0].x;

@@ -561,7 +561,7 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
     Actor *owner;
     Actor *player;
     Actor *partner;
-    CarriedPart *part;
+    MotionSweep *part;
 
     ownerExtra->flags |= 0x40000000;
     if (ownerExtra->flags & 0x80000000) {
@@ -579,8 +579,8 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
     }
     if (ownerExtra->animTime >= 0x2FC && (state->flags & 2)) {
         owner = state->owner;
-        part = ((CarriedExtraData0x110 *) child->extraData)->part;
-        part->dropPoint = owner->rot[2];
+        part = ((RenderSlotExtraData *) child->extraData)->sweep;
+        part->anchor = owner->rot[2];
         child->rot[0] = state->owner->rot[0];
         child->rot[1] = state->owner->rot[1];
         child->rot[2] = state->owner->rot[2];
@@ -594,7 +594,7 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
         }
         ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
         state->rider = NULL;
-        ((CarriedExtraData0x110 *) child->extraData)->part->angle = -1.0471976f;
+        ((RenderSlotExtraData *) child->extraData)->sweep->angle = -1.0471976f;
         state->flags &= ~2;
         ownerExtra->flags |= 0x40000000;
         owner = state->owner;

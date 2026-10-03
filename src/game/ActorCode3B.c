@@ -124,7 +124,7 @@ static s32 CannonAimAndFire(Scene *scene, Actor *actor, ActorCode3BExtraData *ct
             length = factor * ComputeDistance3D(&fire.x);
             NormalizeVec3(&fire);
             StartWalkerLaunch(held, &fire, 1.5f * length, -(factor * dot));
-            ((CarriedExtraData0x110 *) held->extraData)->part->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
+            ((RenderSlotExtraData *) held->extraData)->sweep->angle = 3.1415927f * (f32) -ctx->pitch / 180.0f;
             if (actor->flags & 0x800000) {
                 StartActorEvent(g_scene->eventRecords, actor->unk18, actor, 7);
             }

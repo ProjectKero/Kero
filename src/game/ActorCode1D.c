@@ -221,10 +221,10 @@ void TickActorCode1D(Scene *scene, Actor *actor) {
         }
         break;
     case 4: {
-        CarriedPart *part = ((CarriedExtraData0x110 *) extra->target->extraData)->part;
+        MotionSweep *part = ((RenderSlotExtraData *) extra->target->extraData)->sweep;
 
-        SubVecXZ(&part->dropPoint, &extra->target->pos, &actor->pos);
-        NormalizeVec3(&part->dropPoint);
+        SubVecXZ(&part->anchor, &extra->target->pos, &actor->pos);
+        NormalizeVec3(&part->anchor);
         ResetWalkerForLaunch(extra->target, 0, extra->launchSpeed, -0.7853982f);
         extra->target = NULL;
         actor->flags |= 0x20000000;

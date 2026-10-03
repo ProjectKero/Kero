@@ -356,7 +356,7 @@ s32 StepOrbitRingSpinDown(Scene *scene, Actor *actor, ActorCode22ExtraData *extr
     angle = lbl_8016BC20[1] * ratio;
     if (extra->held != NULL) {
         if (ratio <= lbl_8029DE24) {
-            Vec *drop = &((CarriedExtraData0x110 *) held->extraData)->part->dropPoint;
+            Vec *drop = &((RenderSlotExtraData *) held->extraData)->sweep->anchor;
 
             SubVecXZ(drop, &held->pos, &extra->center->pos);
             NormalizeVec3(drop);

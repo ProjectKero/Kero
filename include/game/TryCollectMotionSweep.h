@@ -11,7 +11,7 @@
 static inline s32 TryCollectMotionSweep(MotionSweep *sweep) {
     if (SimulateProjectileLanding(sweep, &sweep->landing, 0) != 0) {
         CollectSweepHits(sweep);
-        sweep->unk7E = 0;
+        sweep->pathCursor = 0;
         return 1;
     }
     return 0;

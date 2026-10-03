@@ -22,14 +22,17 @@ typedef struct RenderSlotExtraData {
     struct Actor *contact; /* 0x08: the node the walker stands on or last hit, NULL for none */
     u8 pad0C[4];
     f32 unk10;       /* 0x10 */
-    u8 pad14[4];
+    f32 unk14;       /* 0x14 */
     f32 scale;       /* 0x18: default kRenderSlotDefaultScale, mirrored at 0xC4 */
     struct Actor *groundNode; /* 0x1C: the node the actor was last found standing on (a scrolling surface's, for the scroll-surface movement state) */
     u8 pad20[0x2C - 0x20];
     Vec moveVelocity; /* 0x2C: the walker's integrated velocity; copied to `velocity` after each step */
     u8 pad38[0x44 - 0x38];
     u8 poseRepeats;  /* 0x44: idle poses: loops left of the current idle animation */
-    u8 pad45[0x60 - 0x45];
+    u8 unk45;        /* 0x45 */
+    u8 unk46;        /* 0x46 */
+    u8 unk47;        /* 0x47: a countdown of frames */
+    u8 pad48[0x60 - 0x48];
     Vec unk60;       /* 0x60 */
     union {
         Vec moveAccel;   /* 0x6C: a walker's: added into moveVelocity each step, then cleared */
@@ -67,10 +70,7 @@ typedef struct RenderSlotExtraData {
     Vec unkEC;       /* 0xEC */
     Vec unkF8;       /* 0xF8: copied (and normalised) into the launch part's aim */
     Vec probeOffset; /* 0x104: world-space offset to the track node's box centre (EnsureProbeOffset) */
-    union {
-        struct CarriedPart *part; /* 0x110: the launch part (see ActorStateContext.h) */
-        struct MotionSweep *sweep; /* 0x110: the same record seen as the sweep ResetWalkerForLaunch sets up */
-    };
+    struct MotionSweep *sweep; /* 0x110: the launch arc the actor follows (StartWalkerSweep, StartJumpToward) */
     u16 markerSfx;   /* 0x114: the sound played when the animation reaches unk7E, 0xFFFF once it has */
     u8 pad116[0x118 - 0x116];
     struct PlayerKindPreset *preset; /* 0x118: the player's kind preset, set when its turn starts */

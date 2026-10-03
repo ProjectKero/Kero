@@ -193,13 +193,13 @@ void TickActorCode3A(Scene *scene, Actor *actor) {
     case 4:
         extra->timer = extra->timer + scene->frameDt;
         if (extra->timer >= 1.0f) {
-            CarriedPart *part;
+            MotionSweep *part;
             Actor *held = extra->held;
 
-            part = ((CarriedExtraData0x110 *) held->extraData)->part;
+            part = ((RenderSlotExtraData *) held->extraData)->sweep;
 
             RotYToMtx44(launch.m, 3.1415927f * (f32) extra->launchAngle / 180.0f);
-            RotatePoint(&part->dropPoint, &g_unitAxes[2], launch.m);
+            RotatePoint(&part->anchor, &g_unitAxes[2], launch.m);
             ResetWalkerForLaunch(held, 0, extra->launchSpeed, -0.7853982f);
             extra->held = NULL;
             if (actor->flags & 0x800000) {

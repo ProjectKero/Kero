@@ -332,7 +332,7 @@ s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extr
             SetActorExtraDataShortField0x28(extra->child, 1);
             extra->timer = 0.0f;
         } else {
-            CarriedPart *part = ((CarriedExtraData0x110 *) extra->carried->extraData)->part;
+            MotionSweep *part = ((RenderSlotExtraData *) extra->carried->extraData)->sweep;
             f32 minSpeed;
             f32 speed;
             f32 reach;
@@ -343,7 +343,7 @@ s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extr
 
             launchDir = g_unitAxes[2];
             minSpeed = extra->minSpeed;
-            reach = CalcProjectileSpeed(2.4f, -0.87266463f, part->unk10);
+            reach = CalcProjectileSpeed(2.4f, -0.87266463f, part->gravityScale);
             spread = extra->maxSpeed - extra->minSpeed;
             random = MTRandomFloat();
             if (minSpeed < reach) {
@@ -359,7 +359,7 @@ s32 UpdateGadgetSpinState(Scene *scene, Actor *actor, ActorCode32ExtraData *extr
             }
             RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
             RotatePoint(&launchDir, &launchDir, yawMtx.m);
-            part->dropPoint = launchDir;
+            part->anchor = launchDir;
             ResetWalkerForLaunch(extra->carried, 0, speed, -0.87266463f);
             extra->carried = NULL;
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {

@@ -322,7 +322,7 @@ s32 TickActorCode08(Scene *scene, Actor *actor) {
 static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *sub) {
     Actor *log = sub->log;
     Actor *player = g_levelData->player;
-    CarriedPart *part;
+    MotionSweep *part;
     f32 dx;
     f32 dz;
     f32 cosTurn;
@@ -341,7 +341,7 @@ static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *
     SetActorExtraDataShortField0x28(log, 1);
     PlaySfxAtPositionB(0xF9, &actor->pos, 20.0f);
     dx = player->pos.x - actor->pos.x;
-    part = ((CarriedExtraData0x110 *) player->extraData)->part;
+    part = ((RenderSlotExtraData *) player->extraData)->sweep;
     dz = player->pos.z - actor->pos.z;
     if (0.0f == dx && 0.0f == dz) {
         dz = 0.0f;
@@ -353,9 +353,9 @@ static void ThrowPlayerFromGadget(Scene *scene, Actor *actor, ActorCode08State *
         dz = dz * inv;
     }
     SinCosPoly(&sinTurn, &cosTurn, (sub->spreadDir / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000));
-    part->dropPoint.x = dx * cosTurn - dz * sinTurn;
-    part->dropPoint.y = 0.0f;
-    part->dropPoint.z = dz * cosTurn + dx * sinTurn;
+    part->anchor.x = dx * cosTurn - dz * sinTurn;
+    part->anchor.y = 0.0f;
+    part->anchor.z = dz * cosTurn + dx * sinTurn;
     speedKick = (sub->spreadSpeed / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
     angleKick = (sub->spreadAngle / 16384.0f) * (f32) ((MTRandom() & 0x7FFF) - 0x4000);
     SetCurrentSlotFlag0x92();

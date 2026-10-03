@@ -204,7 +204,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
             }
             if ((extra->flags & 1) && extra->timer >= 0.73333335f) {
                 Actor *player = extra->carried;
-                CarriedPart *part = ((CarriedExtraData0x110 *) player->extraData)->part;
+                MotionSweep *part = ((RenderSlotExtraData *) player->extraData)->sweep;
                 PlainMtx44 yawMtx;
                 Vec launchDir;
                 f32 reach;
@@ -216,7 +216,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 player->pos = actor->pos;
                 extra->carried->pos.y = extra->carried->pos.y + 3.86f;
                 launchDir = g_unitAxes[2];
-                reach = CalcProjectileSpeed(1.2f * lbl_8029BD18, -45.0f, part->unk10);
+                reach = CalcProjectileSpeed(1.2f * lbl_8029BD18, -45.0f, part->gravityScale);
                 spread = extra->maxSpeed - reach;
                 random = MTRandomFloat();
                 speed = reach + Fmodf(random, spread);
@@ -226,7 +226,7 @@ void TickActorCode1E(Scene *scene, Actor *actor) {
                 }
                 RotYToMtx44(yawMtx.m, 3.1415927f * (jitter + extra->launchYaw) / 180.0f);
                 RotatePoint(&launchDir, &launchDir, yawMtx.m);
-                part->dropPoint = launchDir;
+                part->anchor = launchDir;
                 ResetWalkerForLaunch(extra->carried, 0, speed, -0.7853982f);
                 extra->carried = NULL;
                 extra->flags &= ~1;

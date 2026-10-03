@@ -29,7 +29,7 @@ typedef struct MotionSweep {
     Vec aimPoint;              /* +0x6C: the point the shot is aimed at */
     IndexedElementArray *path; /* +0x78: Vec points of the path */
     s16 apexStep;              /* +0x7C: the step at which the arc started to fall; -1 until it does */
-    s16 unk7E;                 /* +0x7E */
+    u16 pathCursor;            /* +0x7E: the path point a walker following it has reached */
     u16 pathCount;             /* +0x80: points in `path` */
     u8 landed : 1;             /* +0x82: the arc reached the ground */
     u8 pad82 : 7;

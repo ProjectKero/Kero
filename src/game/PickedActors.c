@@ -747,13 +747,13 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     }
     if (amplitude > lbl_8029E580 && holder != NULL) {
         RenderSlotExtraData *holderExtra = holder->extraData;
-        CarriedPart *part = holderExtra->part;
+        MotionSweep *part = holderExtra->sweep;
         f32 angle;
         f32 speed;
 
-        part->unk8C = lbl_8029E580;
-        part->dropPoint = holderExtra->unkF8;
-        NormalizeVec3(&part->dropPoint);
+        part->sideAccel = lbl_8029E580;
+        part->anchor = holderExtra->unkF8;
+        NormalizeVec3(&part->anchor);
         angle = part->angle;
         if (angle >= lbl_8029E5BC) {
             angle = lbl_8029E5C0;

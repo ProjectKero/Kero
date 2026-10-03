@@ -265,13 +265,13 @@ s32 UpdateGadgetReleaseState(Scene *scene, Actor *actor, GadgetHandoffContext *c
     object = ctx->object;
     ctx->timer = ctx->timer + scene->frameDt;
     if (ctx->timer > 3.0f && object != NULL) {
-        CarriedPart *part = ((CarriedExtraData0x110 *) object->extraData)->part;
+        MotionSweep *part = ((RenderSlotExtraData *) object->extraData)->sweep;
         f32 speed;
 
-        part->dropPoint = ctx->dest->rot[2];
-        part->dropPoint.x = -part->dropPoint.x;
-        part->dropPoint.y = -part->dropPoint.y;
-        part->dropPoint.z = -part->dropPoint.z;
+        part->anchor = ctx->dest->rot[2];
+        part->anchor.x = -part->anchor.x;
+        part->anchor.y = -part->anchor.y;
+        part->anchor.z = -part->anchor.z;
         speed = ctx->launchSpeed + Fmodf(MTRandomFloat(), 0.5f);
         object->rot[0] = ctx->dest->rot[0];
         object->rot[0].x = -object->rot[0].x;
