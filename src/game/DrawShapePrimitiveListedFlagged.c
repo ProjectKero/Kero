@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/Nop_80059F54.h"
+#include "game/DrawShapePrimitiveListedFlagged.h"
 
 /**
  * @note Address: 0x80059F54
@@ -8,5 +8,5 @@
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_80059F54(Actor *node, void *item) {
+void DrawShapePrimitiveListedFlagged(Actor *node, void *item) {
 }

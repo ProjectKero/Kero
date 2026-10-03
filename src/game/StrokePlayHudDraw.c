@@ -262,7 +262,7 @@ void DrawStrokePlayPopupRecords(void) {
  *
  * Draws nothing: popup kind 1's entry in g_strokePlayPopupDrawFns.
  */
-void Nop_8009916C(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth, f32 viewportHeight) {
+void DrawStrokePlayPopupNone(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth, f32 viewportHeight) {
 }
 
 /**
@@ -380,5 +380,5 @@ void DrawStrokePlayPopup(PadTriggerPopupRecord *record, s32 textureId, f32 openn
 void (*g_strokePlayPopupDrawFns[2])(PadTriggerPopupRecord *record, s32 textureId, f32 openness, f32 viewportWidth,
                                     f32 viewportHeight) = {
     DrawStrokePlayPopup,
-    Nop_8009916C,
+    DrawStrokePlayPopupNone,
 };

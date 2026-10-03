@@ -1,5 +1,5 @@
-#ifndef _GAME_NOP_800AA830
-#define _GAME_NOP_800AA830
+#ifndef _GAME_DRAWALTSHAPEPRIMITIVE
+#define _GAME_DRAWALTSHAPEPRIMITIVE
 
 #include <dolphin/types.h>
 #include "game/Actor.h"
@@ -8,6 +8,6 @@
  * regardless, but its sole real caller (game/RenderSlotItems.c)
  * genuinely sets up 3 real (non-garbage) arguments before calling it,
  * the widest available evidence for its true historical signature. */
-void Nop_800AA830(Actor *node, void *item, void *vertices);
+void DrawAltShapePrimitive(Actor *node, void *item, void *vertices);
 
 #endif

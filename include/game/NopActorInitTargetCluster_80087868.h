@@ -5,7 +5,7 @@
 
 void SetActorExtraDataByteFlag0x10(void *actor);
 
-/* Nop_80087868(s32 arg): a real no-op that genuinely takes an argument it
+/* ApplyActorInitValue35(s32 arg): a real no-op that genuinely takes an argument it
  * never reads - NOT a caller/callee arg-count mismatch (a prior pass
  * wrongly inferred a 0-arg signature from the empty body alone, which is
  * unfalsifiable: an empty body compiles identically regardless of
@@ -13,6 +13,6 @@ void SetActorExtraDataByteFlag0x10(void *actor);
  * behavior of setting up a real argument is the actual evidence, and it
  * points the other way - same "dead-but-real parameter" pattern as
  * ReleasePoolNode/SpawnMarkerDecalSlot elsewhere in this project. */
-void Nop_80087868(s32 arg);
+void ApplyActorInitValue35(s32 arg);
 
 #endif

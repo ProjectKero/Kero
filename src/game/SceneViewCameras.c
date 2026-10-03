@@ -58,14 +58,14 @@
 #include "game/UpdateSceneViewChaseTarget.h"
 #include "game/UpdateSceneViewSpringFollow.h"
 #include "game/UpdateSceneViewOrbitFollow.h"
-#include "game/Nop_800BEB88.h"
-#include "game/Nop_800BE6B8.h"
+#include "game/UpdateSceneViewIdle.h"
+#include "game/UpdateSceneViewOverhead.h"
 #include "game/UpdateSceneViewPathFollow.h"
 #include "game/UpdateSceneViewCornerShot.h"
 #include "game/UpdateSceneViewShake.h"
-#include "game/Nop_80083CBC.h"
+#include "game/UpdateSceneViewIdle13.h"
 #include "game/UpdateSceneViewBlendOrbit.h"
-#include "game/Nop_80083198.h"
+#include "game/UpdateSceneViewIdle16.h"
 #include "game/UpdateSceneViewDuel.h"
 
 extern const f32 kSceneViewEpsilon;
@@ -133,9 +133,9 @@ extern const f32 lbl_8029EE28; /* 1.0f */
 
 /* The camera modes' per-frame updates, by SceneView::status. */
 SceneViewUpdateFn g_sceneViewUpdaters[19] = {
-    Nop_800BEB88,
+    UpdateSceneViewIdle,
     UpdateSceneViewOrbitFollow,
-    Nop_800BE6B8,
+    UpdateSceneViewOverhead,
     UpdateSceneViewSpringFollow,
     UpdateSceneViewChaseTarget,
     UpdateFollowSceneViewCamera,
@@ -146,10 +146,10 @@ SceneViewUpdateFn g_sceneViewUpdaters[19] = {
     UpdateSceneViewSideLook,
     UpdateSceneViewCornerShot,
     UpdateSceneViewShake,
-    Nop_80083CBC,
+    UpdateSceneViewIdle13,
     UpdateSceneViewTransition,
     UpdateSceneViewBlendOrbit,
-    Nop_80083198,
+    UpdateSceneViewIdle16,
     UpdateSceneViewOrbitFollow,
     UpdateSceneViewDuel,
 };
@@ -1020,7 +1020,7 @@ void UpdateSceneViewSpringFollow(SceneView *view, f32 dt) {
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800BE6B8(SceneView *view, f32 dt) {
+void UpdateSceneViewOverhead(SceneView *view, f32 dt) {
 }
 
 /**

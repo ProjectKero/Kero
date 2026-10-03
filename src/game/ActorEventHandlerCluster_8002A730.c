@@ -28,11 +28,11 @@ void OpInitActorSubStateType3(ActorEventRecord *dest, void *stackRaw) {
  * @note Match: 100% (fuzzy)
  *
  * Byte-for-byte identical shape to OpForwardActorInitValue
- * (game/ForwardActorInitValue.c), forwarding to Nop_80087868 instead
+ * (game/ForwardActorInitValue.c), forwarding to ApplyActorInitValue35 instead
  * (a real forwarded argument, not a signature mismatch).
  */
 void OpForwardActorInitValue35(ActorEventRecord *unused, void *ctx) {
-    Nop_80087868(*(s32 *) ((u8 *) ctx - 4));
+    ApplyActorInitValue35(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

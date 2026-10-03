@@ -4,7 +4,7 @@
 #include "game/BuildNodeLocalToWorldMtx.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/DrawDepthSortedDraws.h"
-#include "game/Nop_800AAB18.h"
+#include "game/DrawShapePrimitiveFlagged.h"
 #include "game/RenderPipelineState.h"
 #include "game/Scene.h"
 #include "game/SetChannelMtx.h"
@@ -61,7 +61,7 @@ void DrawDepthSortedDraws(SceneView *view, DepthSortedDraw *draw) {
         } else if (!(((DrawItemHeader *) draw->item)->kind & 8)) {
             DrawShapePrimitive(draw->owner, draw->item);
         } else {
-            Nop_800AAB18(draw->owner, draw->item);
+            DrawShapePrimitiveFlagged(draw->owner, draw->item);
         }
         if (*(u32 *) extra & 0x01000000) {
             SetRenderOption(RENDER_OPTION_CULL_MODE, 2);

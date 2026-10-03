@@ -23,7 +23,7 @@
  * game/GameStates.c). Where a target already has a real, independently-
  * decompiled signature elsewhere in the project (many are DECLARED with
  * fewer/differently-typed parameters than the dispatcher's real richest-usage
- * 2-arg ABI shape, e.g. Nop_80135218(void) or
+ * 2-arg ABI shape, e.g. OpEmpty261(void) or
  * OpSetBitFlagInRecordArray1(ActorEventRecord*, s32*) - see
  * kero_dispatch_table_signature_consistency memory), this file's own local
  * placeholder declaration doesn't conflict with it - each .c file's
@@ -34,7 +34,7 @@
  * identically whether its true prototype has 1 arg or 2; the declared
  * parameter count in each case is whatever that function's own decompiler
  * chose to write, not something provable from its own disasm alone (same
- * class of trap as Nop_80087868 - see kero_no_kr_functions/empty-body
+ * class of trap as ApplyActorInitValue35 - see kero_no_kr_functions/empty-body
  * memory). */
 
 #include <dolphin/types.h>
@@ -204,12 +204,12 @@
 #include "game/OpAppendMotionTrailActor.h"
 #include "game/OpSetTaskFlags.h"
 #include "game/SetSlotScaleFromIndex.h"
-#include "game/Nop_8002B98C.h"
-#include "game/Nop_8002B990.h"
-#include "game/Nop_8002B994.h"
+#include "game/OpEmpty374.h"
+#include "game/OpEmpty373.h"
+#include "game/OpEmpty368.h"
 #include "game/OpEmpty471.h"
-#include "game/Nop_80135218.h"
-#include "game/Nop_8013521C.h"
+#include "game/OpEmpty261.h"
+#include "game/OpEmpty260.h"
 #include "game/OpAddStatePositionOffsetToTarget.h"
 #include "game/OpAddToLevelTally.h"
 #include "game/OpAllocRenderSlotEntry.h"
@@ -262,7 +262,7 @@
 #include "game/OpSetStrokePlayRampGate.h"
 #include "game/OpSetStrokePlayThrowKind.h"
 #include "game/OpSetActorExtraDataByteFlag0x10.h"
-#include "game/OpForwardActorInitValue7.h"
+#include "game/OpPreloadMusicTrack.h"
 #include "game/OpResetConfigStateByte2.h"
 #include "game/OpForwardActorInitValue9.h"
 #include "game/OpForwardActorInitValueWithResolvedOffset.h"
@@ -545,8 +545,8 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     SetResultToSmallRandom, /* 0x101 */
     OpTestBitFlagInRecordArray1, /* 0x102 */
     OpSetBitFlagInRecordArray1, /* 0x103 */
-    Nop_8013521C, /* 0x104 */
-    Nop_80135218, /* 0x105 */
+    OpEmpty260, /* 0x104 */
+    OpEmpty261, /* 0x105 */
     OpClearBitFlagInRecordArray1, /* 0x106 */
     OpSetActorFlagsAndField0x18, /* 0x107 */
     OpSetScreenFadeOverlayColors, /* 0x108 */
@@ -653,13 +653,13 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpForwardActorInitValue26, /* 0x16D */
     OpForwardActorInitValue25, /* 0x16E */
     OpSpawnActorCopy, /* 0x16F */
-    Nop_8002B994, /* 0x170 */
+    OpEmpty368, /* 0x170 */
     OpForwardSpawnParams1, /* 0x171 */
     OpSpawnActorCode0F, /* 0x172 */
     OpForwardTwoLookupsWithResult1, /* 0x173 */
     OpForwardIntVec3Float4, /* 0x174 */
-    Nop_8002B990, /* 0x175 */
-    Nop_8002B98C, /* 0x176 */
+    OpEmpty373, /* 0x175 */
+    OpEmpty374, /* 0x176 */
     OpForwardSpawnParams3, /* 0x177 */
     OpSpawnMeshParticleBurstActor, /* 0x178 */
     OpInitCtxSubtypeAndAllocExtraData, /* 0x179 */
@@ -1032,7 +1032,7 @@ ActorEventHandler g_actorEventOpcodeTable[ACTOR_OP_COUNT] = {
     OpApplyUnlockMask, /* 0x2E8 */
     SetResultToUnlockMask, /* 0x2E9 */
     OpSetSelectScreenPhase1, /* 0x2EA */
-    OpForwardActorInitValue7, /* 0x2EB */
+    OpPreloadMusicTrack, /* 0x2EB */
     OpIsSelectScreenPhase9, /* 0x2EC */
     OpSetLevelDataFloatField0x8600, /* 0x2ED */
     OpSetMusicStreamVolumeRamp, /* 0x2EE */

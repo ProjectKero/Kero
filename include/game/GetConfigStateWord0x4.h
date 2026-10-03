@@ -9,7 +9,7 @@
  * documented "1-arg getter" shape) are disasm-confirmed to set up a real
  * r3 argument before the `bl` - same "dead-but-real parameter" pattern as
  * ResetConfigStateByte (game/SetConfigStateWord.h) and
- * Nop_80087868 elsewhere in this project. */
+ * ApplyActorInitValue35 elsewhere in this project. */
 s32 GetConfigStateWord0x4(s32 arg);
 
 #endif

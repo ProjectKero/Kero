@@ -33,5 +33,5 @@ s32 ForwardToGetSoundModeByte(void) {
  * real signature does take an argument; matched here to agree with
  * that caller's own local `s32`-arg extern.
  */
-void Nop_800CD024(s32 arg0) {
+void OnLevelMessageClosed(s32 arg0) {
 }

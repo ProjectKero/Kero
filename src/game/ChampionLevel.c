@@ -495,7 +495,7 @@ void DismissLevelMessageOnStart(LevelData *level, PadSlot *activePad) {
     }
     if (activePad->trg & PAD_BUTTON_START) {
         level->messageShown = 0;
-        Nop_800CD024(0);
+        OnLevelMessageClosed(0);
         SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860, 0.2f, 0.1f);
         SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);
     }
@@ -4720,7 +4720,7 @@ void UpdateLevelState(s32 elapsedFrames) {
 
             if (level->messageKind == 0 && (activeRecord->trg & 0x1000)) {
                 level->messageShown = 0;
-                Nop_800CD024(0);
+                OnLevelMessageClosed(0);
                 SetScreenFadeOverlayThresholds(&g_screenFadeOverlay, 2, &lbl_80164850, &lbl_80164860,
                     0.2f, 0.1f);
                 SetScreenFadeOverlayEasingType(&g_screenFadeOverlay, 2);

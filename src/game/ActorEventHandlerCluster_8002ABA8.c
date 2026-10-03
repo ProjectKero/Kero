@@ -1,8 +1,8 @@
 #include <dolphin/types.h>
 #include <game/ActorEventRecord.h>
-#include "game/fn_800CC418.h"
+#include "game/PreloadMusicTrack.h"
 #include "game/ForwardTwoValues35Target.h"
-#include "game/OpForwardActorInitValue7.h"
+#include "game/OpPreloadMusicTrack.h"
 #include "game/OpSetMusicStreamVolumeRamp.h"
 
 
@@ -11,12 +11,12 @@
  * @note Size: 0x24
  * @note Match: 100% (fuzzy)
  *
- * Forwards to fn_800CC418 (same shape as OpForwardActorInitValue,
+ * Forwards to PreloadMusicTrack (same shape as OpForwardActorInitValue,
  * game/ForwardActorInitValue.c). Reached through the
  * g_actorEventOpcodeTable dispatch table (0x80166C58, 508 entries).
  */
-void OpForwardActorInitValue7(ActorEventRecord *unused, void *ctx) {
-    fn_800CC418(*(s32 *) ((u8 *) ctx - 4));
+void OpPreloadMusicTrack(ActorEventRecord *unused, void *ctx) {
+    PreloadMusicTrack(*(s32 *) ((u8 *) ctx - 4));
 }
 
 /**

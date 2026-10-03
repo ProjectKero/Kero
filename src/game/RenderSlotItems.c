@@ -7,7 +7,7 @@
 #include "game/DrawShapePrimitive.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/DepthSortedDrawList.h"
-#include "game/Nop_800AA830.h"
+#include "game/DrawAltShapePrimitive.h"
 #include "game/FlushActorItems.h"
 #include "game/FlushActorItemsStatic.h"
 #include "game/GrowBounds.h"
@@ -63,7 +63,7 @@ void FlushActorItems(SceneView *view, Actor *node, Actor *child, ShapeRecord *fr
                 TransformPoint(&centre, &centre, view->modelViewMtx.m);
                 AddDepthSortedDraw(view->drawStream, child, prim, vertices, depth);
             } else if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-                Nop_800AA830(child, prim, vertices);
+                DrawAltShapePrimitive(child, prim, vertices);
             } else {
                 DrawShapePrimitiveWithVertices(child, prim, vertices);
             }
@@ -112,7 +112,7 @@ void FlushActorItemsStatic(SceneView *view, Actor *node, Actor *child, ShapeReco
             TransformPoint(&centre, &centre, view->modelViewMtx.m);
             AddDepthSortedDraw(view->drawStream, child, prim, vertices, depth);
         } else if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-            Nop_800AA830(child, prim, vertices);
+            DrawAltShapePrimitive(child, prim, vertices);
         } else {
             DrawShapePrimitiveWithVertices(child, prim, vertices);
         }

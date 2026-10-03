@@ -9,6 +9,6 @@
  * does take an s32 argument (see game/ForwardVoidCallToGetSoundModeByte.c's
  * own doc comment). This header itself is currently unused - every real
  * caller declares its own matching local extern instead. */
-void Nop_800CD024(s32 arg0);
+void OnLevelMessageClosed(s32 arg0);
 
 #endif

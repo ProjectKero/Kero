@@ -189,7 +189,7 @@ void *DvdDriveStatusThreadMain(DvdDriveStatusThreadState *state) {
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800AE5AC(void) {
+void OnMovieDestroyed(void) {
 }
 
 /**
@@ -197,10 +197,10 @@ void Nop_800AE5AC(void) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Sibling of Nop_800AE5AC above (retail-contiguous, immediately
+ * Sibling of OnMovieDestroyed above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_800AE5B0(void) {
+void OnMoviePrepared(void) {
 }
 
 /* actual object is a 0x4328-byte DVD driver state block; only index[1] is

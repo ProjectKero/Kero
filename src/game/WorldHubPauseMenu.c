@@ -70,7 +70,7 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
             state->activePopupWidget = NULL;
             ClearPadSlotFlags(1);
             if (result == 0) {
-                Nop_800CD024(0);
+                OnLevelMessageClosed(0);
                 g_gameStateFlags |= GAME_STATE_FLAG_TRANSITION_PENDING;
                 g_nextGameStateIndex = GAME_STATE_FRONT_END;
             } else {
@@ -81,6 +81,6 @@ void UpdateWorldHubPauseMenu(WorldHubState *state, PadSlot *pad, f32 dt) {
     }
 
     if (!state->paused) {
-        Nop_800CD024(0);
+        OnLevelMessageClosed(0);
     }
 }

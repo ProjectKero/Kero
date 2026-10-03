@@ -106,5 +106,5 @@ void ForwardTwoArgsToSndFXVolume(SND_VOICEID vid, s32 value) {
  * intentional no-op tail (see those files' own doc comments). True
  * 100%. Graduated out of the sweep pile.
  */
-void Nop_800CBA50(void *a, f32 b) {
+void ConfigureSpawnedSfxActor(void *a, f32 b) {
 }

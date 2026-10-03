@@ -1,5 +1,5 @@
 #include <dolphin/types.h>
-#include "game/Nop_800AA830.h"
+#include "game/DrawAltShapePrimitive.h"
 
 /**
  * @note Address: 0x800AA830
@@ -11,5 +11,5 @@
  * bit 3 is set, instead of the sibling DrawShapePrimitiveWithVertices handler used
  * otherwise.
  */
-void Nop_800AA830(Actor *node, void *item, void *vertices) {
+void DrawAltShapePrimitive(Actor *node, void *item, void *vertices) {
 }

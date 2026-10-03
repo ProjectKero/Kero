@@ -1,12 +1,11 @@
 #include <dolphin/types.h>
-#include "game/Scene.h"
 
 /**
- * @note Address: 0x800BEB88
+ * @note Address: 0x800AB218
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_800BEB88(SceneView *view, f32 dt) {
+void DrawEmptyParticleItem(void) {
 }

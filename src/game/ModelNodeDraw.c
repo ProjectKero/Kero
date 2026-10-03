@@ -13,8 +13,8 @@
 #include "game/GetShapeTableFaceMeshes.h"
 #include "game/GrowBounds.h"
 #include "game/MtxRowConcat.h"
-#include "game/Nop_800AA830.h"
-#include "game/Nop_800AAB18.h"
+#include "game/DrawAltShapePrimitive.h"
+#include "game/DrawShapePrimitiveFlagged.h"
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/RenderPipelineState.h"
 #include "game/RenderSlotExtraData.h"
@@ -304,7 +304,7 @@ static inline void DrawMorphPrimitive(SceneView *view, Actor *node, ShapePrimiti
             *mtxLoaded = TRUE;
         }
         if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-            Nop_800AA830(node, prim, vertices);
+            DrawAltShapePrimitive(node, prim, vertices);
         } else {
             DrawShapePrimitiveWithVertices(node, prim, vertices);
         }
@@ -486,7 +486,7 @@ s32 DrawActorModel(SceneView *view, Actor *node, BOOL skipNodeCull) {
                                 mtxLoaded = TRUE;
                             }
                             if (prim->flags & SHAPE_PRIMITIVE_ALT_HANDLER) {
-                                Nop_800AAB18(node, prim);
+                                DrawShapePrimitiveFlagged(node, prim);
                             } else {
                                 DrawShapePrimitive(node, prim);
                             }

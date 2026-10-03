@@ -76,16 +76,16 @@
 #include "game/ReturnThirdArg7.h"
 #include "game/ReturnThirdArg8.h"
 #include "game/ReturnThirdArg9.h"
-#include "game/Nop_80059F54.h"
-#include "game/Nop_80083198.h"
-#include "game/Nop_80083CBC.h"
-#include "game/Nop_800AAB18.h"
-#include "game/Nop_800AB218.h"
-#include "game/Nop_800B9C20.h"
-#include "game/Nop_800B9C24.h"
-#include "game/Nop_800B9C28.h"
-#include "game/Nop_800BE6B8.h"
-#include "game/Nop_800BEB88.h"
+#include "game/DrawShapePrimitiveListedFlagged.h"
+#include "game/UpdateSceneViewIdle16.h"
+#include "game/UpdateSceneViewIdle13.h"
+#include "game/DrawShapePrimitiveFlagged.h"
+#include "game/DrawEmptyParticleItem.h"
+#include "game/DrawWidgetGlyphsMode3.h"
+#include "game/DrawWidgetGlyphsMode2.h"
+#include "game/DrawWidgetGlyphsMode1.h"
+#include "game/UpdateSceneViewOverhead.h"
+#include "game/UpdateSceneViewIdle.h"
 #include "game/sweep_data/UpdateMusicStreamState.h"
 #include "game/sweep_data/fn_80032EF8.h"
 #include "game/sweep_data/DrawParticleLines.h"
@@ -154,7 +154,7 @@
 #include "game/DrawDentedShapePrimitive.h"
 #include "game/fn_800343F0.h"
 #include "game/DrawWeightBlendedActor.h"
-#include "game/Nop_800AA830.h"
+#include "game/DrawAltShapePrimitive.h"
 #include "game/fn_8008C654.h"
 #include "game/DepthSortedDrawList.h"
 #include "game/SetScaleRecordType.h"
@@ -167,14 +167,14 @@
  * variant. The flagged handlers of kinds 1 and 2 return 0 (retail mixed
  * return types in this table), hence their casts. */
 NodeItemDrawFn lbl_8024FBD0[32] = {
-    DrawShapePrimitive, Nop_800AAB18,
+    DrawShapePrimitive, DrawShapePrimitiveFlagged,
     DrawPulledShapePrimitive, (NodeItemDrawFn) fn_80033378,
     DrawDentedShapePrimitive, (NodeItemDrawFn) fn_800343F0,
     DrawSpriteNode, NULL,
     DrawWeightBlendedActor, NULL,
     DrawJitteredShapePrimitive, NULL,
     DrawShimmerShapePrimitive, NULL,
-    DrawShapePrimitiveListed, Nop_80059F54,
+    DrawShapePrimitiveListed, DrawShapePrimitiveListedFlagged,
     DrawActorCode0FCurveStrip, DrawActorCode0FCurveStrip,
     fn_80062008, NULL,
     DrawBillboardNodePrimitive, NULL,
@@ -196,7 +196,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
     DrawRibbonPool,
     DrawTrailPool,
     DrawParticleGlintQuads,
-    Nop_800AB218,
+    DrawEmptyParticleItem,
     DrawParticleFlipbookQuads,
     DrawParticleFacingQuads,
     DrawGlowRings,
@@ -213,7 +213,7 @@ ParticleItemDrawFn lbl_8024FC50[20] = {
 /* lbl_8024FBD0's counterpart for nodes with flags bit 0x04000000, which
  * also pass the draw handle. */
 NodeHandleDrawFn lbl_8024FCA0[6] = {
-    DrawShapePrimitiveWithVertices, Nop_800AA830,
+    DrawShapePrimitiveWithVertices, DrawAltShapePrimitive,
     fn_8005FBEC, NULL,
     fn_8008C654, NULL,
 };

@@ -1,6 +1,6 @@
 #include <dolphin/types.h>
-#include "game/fn_800CC418.h"
-#include "game/Nop_800CDA28.h"
+#include "game/PreloadMusicTrack.h"
+#include "game/PreloadMusicFile.h"
 #include "game/sweep_800CC44C.h"
 #include "game/MusicTrackTable.h"
 #include "game/RequestMusicStreamStart.h"
@@ -12,13 +12,13 @@
  *
  * Looks up `lbl_80167938[value]`'s own `filename` field (the 76-track
  * music table, see include/game/MusicTrackTable.h) and forwards it to
- * the real no-op Nop_800CDA28. Was previously unclaimed, address-
+ * the real no-op PreloadMusicFile. Was previously unclaimed, address-
  * contiguous right before this file's own function below; confirmed 1
  * real caller (game/ActorEventHandlerCluster_8002ABA8.c), passing a
  * dead load from `ctx-4`.
  */
-void fn_800CC418(s32 value) {
-    Nop_800CDA28((s32) lbl_80167938[value].filename);
+void PreloadMusicTrack(s32 value) {
+    PreloadMusicFile((s32) lbl_80167938[value].filename);
 }
 
 /**

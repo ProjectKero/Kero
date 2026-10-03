@@ -413,7 +413,7 @@ game/BlizzardMonster.c:
 	.data       start:0x8016A7E8 end:0x8016A868
 	.sdata2     start:0x8029DA78 end:0x8029DB10
 
-game/Nop_80059F54.c:
+game/DrawShapePrimitiveListedFlagged.c:
 	.text       start:0x80059F54 end:0x80059F58
 
 game/DrawShapePrimitiveListed.c:
@@ -1078,13 +1078,13 @@ game/Octree.c:
 	.data       start:0x8024F9C0 end:0x8024FAA0
 	.sdata2     start:0x8029ECB0 end:0x8029ECC0
 
-game/Nop_800AA830.c:
+game/DrawAltShapePrimitive.c:
 	.text       start:0x800AA830 end:0x800AA834
 
 game/DrawShapePrimitiveWithVertices.c:
 	.text       start:0x800AA834 end:0x800AAB18
 
-game/Nop_800AAB18.c:
+game/DrawShapePrimitiveFlagged.c:
 	.text       start:0x800AAB18 end:0x800AAB1C
 
 game/DrawShapePrimitive.c:
@@ -1093,7 +1093,7 @@ game/DrawShapePrimitive.c:
 game/DrawShapePrimitiveIndexed.c:
 	.text       start:0x800AAF18 end:0x800AB218
 
-game/Nop_800AB218.c:
+game/DrawEmptyParticleItem.c:
 	.text       start:0x800AB218 end:0x800AB21C
 
 game/ParticleBlades.c:
@@ -1372,7 +1372,7 @@ game/WidgetRecords.c:
 	.data       start:0x8024FFF0 end:0x802500B0
 	.sdata2     start:0x8029EDA0 end:0x8029EDE0
 
-game/Nop_800BB8B4.c:
+game/DrawPadTriggerPopupNone.c:
 	.text       start:0x800BB8B4 end:0x800BB8B8
 
 game/PadTriggerPopup.c:
@@ -1385,7 +1385,7 @@ game/SceneViewCameras.c:
 	.data       start:0x802500C0 end:0x80250130
 	.sdata2     start:0x8029EE60 end:0x8029EE70
 
-game/Nop_800BEB88.c:
+game/UpdateSceneViewIdle.c:
 	.text       start:0x800BEB88 end:0x800BEB8C
 
 game/CopySceneViewCamera.c:

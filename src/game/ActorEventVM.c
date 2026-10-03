@@ -67,8 +67,8 @@
 #include "game/ResolveRelOffsetEntry.h"
 #include <string.h>
 #include "game/OpClearBitFlagInRecordArray1.h"
-#include "game/Nop_80135218.h"
-#include "game/Nop_8013521C.h"
+#include "game/OpEmpty261.h"
+#include "game/OpEmpty260.h"
 #include "game/MTRandom.h"
 #include "game/sweep_800BA7E8.h"
 #include "game/OpSetBitFlagInRecordArray1.h"
@@ -539,7 +539,7 @@ void OpClearBitFlagInRecordArray1(ActorEventRecord *dest, void *stackRaw) {
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_80135218(ActorEventRecord *record, void *stack) {
+void OpEmpty261(ActorEventRecord *record, void *stack) {
 }
 
 /**
@@ -547,10 +547,10 @@ void Nop_80135218(ActorEventRecord *record, void *stack) {
  * @note Size: 0x4
  * @note Match: 100% (fuzzy)
  *
- * Sibling of Nop_80135218 above (retail-contiguous, immediately
+ * Sibling of OpEmpty261 above (retail-contiguous, immediately
  * following it): another real no-op stub.
  */
-void Nop_8013521C(ActorEventRecord *record, void *stack) {
+void OpEmpty260(ActorEventRecord *record, void *stack) {
 }
 
 /**

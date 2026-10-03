@@ -156,7 +156,7 @@ void OpSetScenePositionFromRotatedOffset(ActorEventRecord *record, void *stack) 
  *
  * Forwards 8 argSlots values (2 int, 4 float, 2 int, in that order) to
  * SpawnPositionedSfxActor (target not independently landed - signature a working guess
- * from this call site), then calls Nop_800CBA50 (an empty stub per
+ * from this call site), then calls ConfigureSpawnedSfxActor (an empty stub per
  * symbols.txt) with the returned pointer and stack[-1]. Stores the returned
  * pointer into record->result.
  */
@@ -165,7 +165,7 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
     Actor *obj = SpawnPositionedSfxActor(argStack[-9], (Actor *) argStack[-8], *(f32 *) &argStack[-7], *(f32 *) &argStack[-6], *(f32 *) &argStack[-5],
                              *(f32 *) &argStack[-4], argStack[-3], argStack[-2]);
 
-    Nop_800CBA50(obj, *(f32 *) &argStack[-1]);
+    ConfigureSpawnedSfxActor(obj, *(f32 *) &argStack[-1]);
     record->result = (s32) obj;
 }
 
@@ -176,7 +176,7 @@ void OpSpawnActorExtended1(ActorEventRecord *record, void *stack) {
  *
  * Event-forwarder: unpacks 6 argSlots values (2 ints, 4 floats) into
  * SpawnPositionedSfxEmitterActor, then passes its result and a 7th float argSlot to the
- * no-op-bodied Nop_800CBA50, storing the result in dest->result.
+ * no-op-bodied ConfigureSpawnedSfxActor, storing the result in dest->result.
  * Sibling of game/ForwardSoundParams3.c (same SpawnPositionedSfxEmitterActor callee,
  * fewer args). Reached only through g_actorEventOpcodeTable.
  */
@@ -184,7 +184,7 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnPositionedSfxEmitterActor(stack[-7], stack[-6], *(f32 *) &stack[-5], *(f32 *) &stack[-4], *(f32 *) &stack[-3], *(f32 *) &stack[-2]);
-    Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
+    ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 
@@ -197,7 +197,7 @@ void OpForwardSoundParams4(ActorEventRecord *dest, void *stackRaw) {
  * pointers. Spawns via SpawnSfxActor (2 int, 1 float, 2 int args; target
  * not independently landed - signature shared with the confirmed call
  * shape in game/OpSpawnActorWithColor2.c), then calls the confirmed
- * no-op Nop_800CBA50 with the spawn result and another float argSlot.
+ * no-op ConfigureSpawnedSfxActor with the spawn result and another float argSlot.
  * Stores the spawn result into dest->result.
  */
 void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
@@ -205,7 +205,7 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
 
     s32 result = (s32) SpawnSfxActor(stack[-6], (Actor *) stack[-5], *(f32 *) &stack[-4], stack[-3], stack[-2]);
 
-    Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
+    ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 
@@ -216,16 +216,16 @@ void OpSpawnActorWithColor1(ActorEventRecord *dest, void *stackRaw) {
  *
  * Event-forwarder: unpacks 3 argSlots values into SpawnSfxEmitterActor, then
  * passes its result and a 4th float argSlot to the no-op-bodied
- * Nop_800CBA50, storing the result in dest->result. Sibling of
+ * ConfigureSpawnedSfxActor, storing the result in dest->result. Sibling of
  * game/ForwardSoundParams4.c and game/ForwardSoundParams1.c (same
- * Nop_800CBA50 tail call). Reached only through
+ * ConfigureSpawnedSfxActor tail call). Reached only through
  * g_actorEventOpcodeTable.
  */
 void OpForwardSoundParams3(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
     s32 result = (s32) SpawnSfxEmitterActor(stack[-4], (void *) stack[-3], *(f32 *) &stack[-2]);
-    Nop_800CBA50((void *) result, *(f32 *) &stack[-1]);
+    ConfigureSpawnedSfxActor((void *) result, *(f32 *) &stack[-1]);
     dest->result = result;
 }
 

@@ -36,7 +36,7 @@
 #include "game/SongBank.h"
 #include <string.h>
 #include "game/MusicStreamState.h"
-#include "game/Nop_800CDA28.h"
+#include "game/PreloadMusicFile.h"
 #include "game/RequestMusicStreamStart.h"
 #include <dolphin/dvd.h>
 #include <dolphin/ai.h>
@@ -567,10 +567,10 @@ void SetMusicStreamVolumeRamp(s32 targetVolume, s32 durationMs) {
  * @note Match: 100% (fuzzy)
  *
  * Real no-op stub. Real canonical signature is 1-arg - the function is
- * a total no-op regardless, but its sole real caller (game/fn_800CC418.c)
+ * a total no-op regardless, but its sole real caller (game/PreloadMusicTrack.c)
  * genuinely sets up 1 real argument before calling it.
  */
-void Nop_800CDA28(s32 value) {
+void PreloadMusicFile(s32 value) {
 }
 
 /**

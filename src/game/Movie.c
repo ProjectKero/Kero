@@ -143,7 +143,7 @@ BOOL OpenMovie(Movie *movie, char **path, BOOL onMemory, BOOL loop) {
         if (!THPPlayerPrepare(movie->player, 0, loop != FALSE, movie->audioTrack)) {
             return FALSE;
         }
-        Nop_800AE5B0();
+        OnMoviePrepared();
         movie->state = MOVIE_PREPARED;
         movie->frame = 0;
         return TRUE;
@@ -164,7 +164,7 @@ void DestroyMovie(Movie *movie) {
         CloseMovie(movie);
         THPPlayerQuit(movie->player);
         Z_Free(movie);
-        Nop_800AE5AC();
+        OnMovieDestroyed();
     }
 }
 

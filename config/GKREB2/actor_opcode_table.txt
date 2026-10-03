@@ -16,8 +16,8 @@
 1 SetResultToSmallRandom
 2 OpTestBitFlagInRecordArray1
 3 OpSetBitFlagInRecordArray1
-4 Nop_8013521C
-5 Nop_80135218
+4 OpEmpty260
+5 OpEmpty261
 6 OpClearBitFlagInRecordArray1
 7 OpSetActorFlagsAndField0x18
 8 OpSetScreenFadeOverlayColors
@@ -124,13 +124,13 @@
 109 OpForwardActorInitValue26
 110 OpForwardActorInitValue25
 111 OpSpawnActorCopy
-112 Nop_8002B994
+112 OpEmpty368
 113 OpForwardSpawnParams1
 114 OpSpawnActorCode0F
 115 OpForwardTwoLookupsWithResult1
 116 OpForwardIntVec3Float4
-117 Nop_8002B990
-118 Nop_8002B98C
+117 OpEmpty373
+118 OpEmpty374
 119 OpForwardSpawnParams3
 120 OpSpawnMeshParticleBurstActor
 121 OpInitCtxSubtypeAndAllocExtraData
@@ -503,7 +503,7 @@
 488 OpApplyUnlockMask
 489 SetResultToUnlockMask
 490 OpSetSelectScreenPhase1
-491 OpForwardActorInitValue7
+491 OpPreloadMusicTrack
 492 OpIsSelectScreenPhase9
 493 OpSetLevelDataFloatField0x8600
 494 OpSetMusicStreamVolumeRamp

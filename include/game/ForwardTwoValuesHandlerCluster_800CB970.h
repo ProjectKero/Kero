@@ -23,10 +23,10 @@ void ForwardTwoArgsToSndFXSurroundPanning(SND_VOICEID vid, s32 value);
 void ForwardTwoArgsToSndFXPanning(SND_VOICEID vid, s32 value);
 void ForwardTwoArgsToSndFXVolume(SND_VOICEID vid, s32 value);
 
-/* Nop_800CBA50: real canonical signature is 2-arg (void*, f32) - the
+/* ConfigureSpawnedSfxActor: real canonical signature is 2-arg (void*, f32) - the
  * function is a total no-op regardless, but its widest real caller
  * (game/ActorEventHandlerCluster_8002AE94.c) sets up both args as
  * real, deliberately-loaded values. */
-void Nop_800CBA50(void *a, f32 b);
+void ConfigureSpawnedSfxActor(void *a, f32 b);
 
 #endif

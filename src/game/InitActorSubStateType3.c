@@ -46,7 +46,7 @@ void InitActorSubStateType3(Actor *ctx, f32 value, SubStateHook onStart, SubStat
  * where a real function genuinely takes an argument it never reads. Modeled
  * as such here - no more caller-side signature override needed.
  */
-void Nop_80087868(s32 arg) {
+void ApplyActorInitValue35(s32 arg) {
 }
 
 /**
@@ -56,7 +56,7 @@ void Nop_80087868(s32 arg) {
  *
  * Sets a byte at the actor's own extra-data buffer
  * (*(void**)((u8*)actor+0x74)) +0x10 to 1 - retail-contiguous with
- * Nop_80087868 above but otherwise unrelated to it. Confirmed sole
+ * ApplyActorInitValue35 above but otherwise unrelated to it. Confirmed sole
  * caller is OpSetActorExtraDataByteFlag0x10
  * (game/ActorEventHandlerCluster_8002A730.c), one of the
  * per-actor-type dispatch table's forwarding wrappers.

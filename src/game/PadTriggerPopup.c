@@ -21,7 +21,7 @@
 extern FontAtlasContext *g_activeFontAtlas;
 
 /* The popup draw functions, indexed by a record's kind: DrawPadTriggerPopup and
- * Nop_800BB8B4. */
+ * DrawPadTriggerPopupNone. */
 extern void (*lbl_8029BDC0[2])(PadTriggerPopupRecord *record, s32 texture, f32 openness);
 
 /* One row's frame quad, in `color`. */

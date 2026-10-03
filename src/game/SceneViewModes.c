@@ -254,7 +254,7 @@ void StartCameraBlendBetweenEyes(SceneView *view, Actor *from, Actor *target, f3
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_80083CBC(SceneView *view, f32 dt) {
+void UpdateSceneViewIdle13(SceneView *view, f32 dt) {
 }
 
 /**

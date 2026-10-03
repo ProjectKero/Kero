@@ -43,9 +43,9 @@
 #include "game/FreeAllWidgetRecords.h"
 #include "game/ResourceSlotTable.h"
 #include "game/ResetResourceRecordManager.h"
-#include "game/Nop_800B9C20.h"
-#include "game/Nop_800B9C24.h"
-#include "game/Nop_800B9C28.h"
+#include "game/DrawWidgetGlyphsMode3.h"
+#include "game/DrawWidgetGlyphsMode2.h"
+#include "game/DrawWidgetGlyphsMode1.h"
 
 #if defined(__MWERKS__)
 #define ASM asm
@@ -56,9 +56,9 @@
 
 WidgetGlyphDrawFn g_widgetGlyphDrawFns[4] = {
     DrawWidgetGlyphGrid,
-    Nop_800B9C28,
-    Nop_800B9C24,
-    Nop_800B9C20,
+    DrawWidgetGlyphsMode1,
+    DrawWidgetGlyphsMode2,
+    DrawWidgetGlyphsMode3,
 };
 
 BoxMeshTileUV g_widgetBoxMeshTiles[9] = {

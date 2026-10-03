@@ -33,7 +33,7 @@ void SetSharedFloatField0x4(f32 value) {
  *
  * Real no-op stub, not an unclaimed function.
  */
-void Nop_80083198(SceneView *view, f32 dt) {
+void UpdateSceneViewIdle16(SceneView *view, f32 dt) {
 }
 
 #include <dolphin/mtx.h>
