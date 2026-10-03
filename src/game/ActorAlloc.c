@@ -4,7 +4,7 @@
 #include "game/ShapeRecord.h"
 #include "game/SharedConstants.h"
 
-#include "game/SkinBoundsSeed.h"
+#include "game/EmptyBoundsSeed.h"
 #include "game/Scene.h"
 #include "game/PoolNodeList.h"
 #include "game/AllocActor.h"
@@ -59,7 +59,7 @@ notLow:
     addi       r3, r5, 0x30
     blr
 blend:
-    la         r6, g_skinBoundsSeed(r0)
+    la         r6, g_emptyBoundsSeed(r0)
     lhz        r0, 0xc(r4)
     psq_l      f2, 0x0(r6), 0, 0
     psq_l      f0, 0x8(r6), 0, 0
@@ -184,12 +184,12 @@ void *BlendShapePrimitiveVertices(void *dst, ShapePrimitive *from, ShapePrimitiv
     srcA = (u8 *) from->vertices;
     srcB = (u8 *) to->vertices;
     stride = (from->flags & SHAPE_PRIMITIVE_HAS_COLOR) ? 0x18 : 0x14;
-    minX = g_skinBoundsSeed[2];
-    minY = g_skinBoundsSeed[3];
-    minZ = g_skinBoundsSeed[2];
-    maxX = g_skinBoundsSeed[0];
-    maxY = g_skinBoundsSeed[1];
-    maxZ = g_skinBoundsSeed[0];
+    minX = g_emptyBoundsSeed[2];
+    minY = g_emptyBoundsSeed[3];
+    minZ = g_emptyBoundsSeed[2];
+    maxX = g_emptyBoundsSeed[0];
+    maxY = g_emptyBoundsSeed[1];
+    maxZ = g_emptyBoundsSeed[0];
 
     for (i = 0; i < from->vertexCount; i++) {
         BlendVertex *va = (BlendVertex *) srcA;

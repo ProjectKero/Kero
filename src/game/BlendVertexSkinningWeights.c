@@ -5,7 +5,7 @@
 #include "game/BlendVertexSkinningWeights.h"
 #include "game/SkinnedMeshEntry.h"
 
-#include "game/SkinBoundsSeed.h"
+#include "game/EmptyBoundsSeed.h"
 
 /* 64 bone matrices, indexed by the blend stream's u16 boneIndex. Same
  * 8-psq_l/16-float row layout game/TransformPoints.c's own `mtx`
@@ -46,7 +46,7 @@
  * OUTPUT array of `Vec`, not the "shared lookup table" both callers'
  * comments guessed before this function was decompiled; that guess is
  * now known wrong), then folds the point into a running per-axis min/max
- * seeded from `g_skinBoundsSeed` - exactly the "min/max-ish per axis" 6-float
+ * seeded from `g_emptyBoundsSeed` - exactly the "min/max-ish per axis" 6-float
  * buffer game/TestSweepVsSkinnedMeshEntry.c's own comment already described from the
  * caller side. Once every point is processed, the running min (xyz) then
  * max (xyz) are written to `outBounds`.
@@ -67,8 +67,8 @@ void BlendVertexSkinningWeights(SkinnedMeshEntry *self, f32 *outBounds, Vec *pos
     u16 count = self->vertexCount;
     Vec *localPos = self->positions;
     u8 *blend = (u8 *) (self->positions + count);
-    f32 minX = g_skinBoundsSeed[2], minY = g_skinBoundsSeed[3], minZ = g_skinBoundsSeed[2];
-    f32 maxX = g_skinBoundsSeed[0], maxY = g_skinBoundsSeed[1], maxZ = g_skinBoundsSeed[0];
+    f32 minX = g_emptyBoundsSeed[2], minY = g_emptyBoundsSeed[3], minZ = g_emptyBoundsSeed[2];
+    f32 maxX = g_emptyBoundsSeed[0], maxY = g_emptyBoundsSeed[1], maxZ = g_emptyBoundsSeed[0];
     s32 i;
 
     for (i = 0; i < count; i++) {

@@ -14,7 +14,7 @@
 #include "game/ParseResourceBlobAndComputeBounds.h"
 #include "game/SkinShapePrimitive.h"
 
-#include "game/SkinBoundsSeed.h"
+#include "game/EmptyBoundsSeed.h"
 #include "game/BuildRotationMatrices.h"
 #include "game/PsVec.h"
 #include "game/RenderSlotAnim.h"
@@ -179,7 +179,7 @@ ShapeSkinVertex *SkinShapePrimitive(ParsedBlobHeader *model, RenderSlotExtraData
     }
     SetShapeNormalGQR();
     {
-        register f32 *seed = g_skinBoundsSeed;
+        register f32 *seed = g_emptyBoundsSeed;
 
         asm {
             psq_l maxXY, 0(seed), 0, 0

@@ -10,7 +10,7 @@
 #include "game/ParticleTask.h"
 #include "game/PsVec.h"
 #include "game/SharedConstants.h"
-#include "game/SkinBoundsSeed.h"
+#include "game/EmptyBoundsSeed.h"
 #include "game/StepParticleTask.h"
 #include "game/Vec3NormalizeH.h"
 #include "game/AddScaledVec4.h"
@@ -202,7 +202,7 @@ s32 StepParticleTask(void *arg0, f32 dt) {
             psq_l maxZ, 0x34(bounds), 1, 0
         }
     } else {
-        register f32 *seed = g_skinBoundsSeed;
+        register f32 *seed = g_emptyBoundsSeed;
 
         asm {
             psq_l maxXY, 0(seed), 0, 0

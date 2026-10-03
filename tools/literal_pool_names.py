@@ -95,7 +95,8 @@ def main():
             continue
         ours, shndx = section_data(src_o, section)
         theirs, _ = section_data(obj_o, section)
-        same = ours is not None and ours == theirs
+        # Equal up to trailing zero padding (the section's own alignment) counts.
+        same = ours is not None and theirs is not None and ours.rstrip(bytes(1)) == theirs.rstrip(bytes(1))
         if ours is None or theirs is None or (not same and not by_value):
             differ.append((unit, len(inside)))
             stats['pool differs'] += len(inside)
@@ -120,7 +121,7 @@ def main():
                 hit = cands[0] if len(cands) == 1 and theirs_count[key] == 1 else None
             if name in mentioned:
                 stats['named in src'] += 1
-            elif hit and hit[1] == size:
+            elif hit and (hit[1] == size or (same and hit[1] <= size)):
                 renames[name] = hit[0]
                 stats['renamed'] += 1
             else:

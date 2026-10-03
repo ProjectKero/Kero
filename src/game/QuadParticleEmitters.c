@@ -20,7 +20,7 @@
 #include "game/Vec3NormalizeH.h"
 #include "game/GetInverseViewRotation.h"
 #include "game/UpdateQuadParticleEmitter.h"
-#include "game/SkinBoundsSeed.h"
+#include "game/EmptyBoundsSeed.h"
 #include "game/MathConstants.h"
 #include "perlin/noise.h"
 #include "game/IntegrateClampedValue.h"
@@ -437,7 +437,7 @@ s32 StepQuadParticles(void *arg0, f32 dt) {
             psq_l maxZ, 0x34(bounds), 1, 0
         }
     } else {
-        register f32 *seed = g_skinBoundsSeed;
+        register f32 *seed = g_emptyBoundsSeed;
 
         asm {
             psq_l maxXY, 0(seed), 0, 0
