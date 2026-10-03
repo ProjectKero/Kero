@@ -21,6 +21,7 @@
 #include <dolphin/mtx.h>
 #include "game/Actor.h"
 #include "game/ComputeNormalizedXZDelta.h"
+#include "game/AimTurnHelpers.h"
 #include "game/PlaceAimTurnChildActors.h"
 #include "game/PointAimAt.h"
 #include "game/PsVec.h"
@@ -3253,26 +3254,14 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         M2C_FIELD(actor, u8 *, 0x2F0) = 4U;
 
         if (M2C_FIELD(ctx, s32 *, 4) & 1) {
-            SetActorReactionKindAndSwitchAnim(rec->parts[0], 5);
-            if (rec->parts[1] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[1], 5);
-            }
-            if (rec->parts[2] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[2], 5);
-            }
+            SetCharacterReaction(rec, 5);
             kind = 6;
             StartWalkerSweep((Actor *) anim, (MotionSweep *) (ctx + 0x300), ctx + 0x460);
             soundEvent = 0x12E;
         } else if (M2C_FIELD(ctx, f32 *, 0x468) < 0.25f) {
             /* THE REAL "TRIPPING/WEAK" POWER THRESHOLD: power < 0.25. */
             M2C_FIELD(ctx, s32 *, 4) |= 0x80;
-            SetActorReactionKindAndSwitchAnim(rec->parts[0], 4);
-            if (rec->parts[1] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[1], 4);
-            }
-            if (rec->parts[2] != NULL) {
-                SetActorReactionKindAndSwitchAnim(rec->parts[2], 4);
-            }
+            SetCharacterReaction(rec, 4);
             kind = 4;
             StartRandomLob((Actor *) anim, (MotionSweep *) (ctx + 0x300));
             soundEvent = 0x12F;
@@ -3292,23 +3281,11 @@ s32 UpdateChampionSwingPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
                  * (or >= 0.95 for the ctx->29C == 8 costume variant). */
                 M2C_FIELD(ctx, f32 *, 0x468) = (f32) 1.0f;
                 M2C_FIELD(ctx, s32 *, 4) |= 0x100;
-                SetActorReactionKindAndSwitchAnim(rec->parts[0], 3);
-                if (rec->parts[1] != NULL) {
-                    SetActorReactionKindAndSwitchAnim(rec->parts[1], 3);
-                }
-                if (rec->parts[2] != NULL) {
-                    SetActorReactionKindAndSwitchAnim(rec->parts[2], 3);
-                }
+                SetCharacterReaction(rec, 3);
                 kind = 0;
                 soundEvent = 0x130;
             } else {
-                SetActorReactionKindAndSwitchAnim(rec->parts[0], 2);
-                if (rec->parts[1] != NULL) {
-                    SetActorReactionKindAndSwitchAnim(rec->parts[1], 2);
-                }
-                if (rec->parts[2] != NULL) {
-                    SetActorReactionKindAndSwitchAnim(rec->parts[2], 2);
-                }
+                SetCharacterReaction(rec, 2);
                 kind = 2;
                 soundEvent = 0x12E;
             }
@@ -3811,13 +3788,7 @@ s32 UpdateChampionAimPhase(void *ctx_, PadSlot *pad, void *table, f32 dt) {
         Actor *childA;
         void *childB;
 
-        SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
-        if (rec->parts[1] != NULL) {
-            SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
-        }
-        if (rec->parts[2] != NULL) {
-            SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
-        }
+        SetCharacterReaction(rec, 1);
 
         rec2 = &((LevelData *) ctx)->playerStates[ctx[0xE]];
         childA = rec2->frog;
@@ -4476,13 +4447,7 @@ s32 SetupLevelStateTurn(void *arg0, void *arg1) {
             {
                 s32 flags = M2C_FIELD(arg0, s32 *, 4);
                 M2C_FIELD(arg0, s32 *, 4) = (s32) (flags & 0xBFFFFFFC);
-                SetActorReactionKindAndSwitchAnim(rec->parts[0], 1);
-                if (rec->parts[1] != NULL) {
-                    SetActorReactionKindAndSwitchAnim(rec->parts[1], 1);
-                }
-                if (rec->parts[2] != NULL) {
-                    SetActorReactionKindAndSwitchAnim(rec->parts[2], 1);
-                }
+                SetCharacterReaction(rec, 1);
             }
 
             {
