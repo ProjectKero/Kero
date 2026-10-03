@@ -164,41 +164,6 @@ extern u8 lbl_8029CF60[];
 extern u8 lbl_8029CF68[];
 extern u8 lbl_8029CF70[];
 
-
-/* Physically split out of game/sweep_data/sweep_data_80167448.c
- * (2026-09-24) so game/ActorEventHandlerCluster_8002A358.c could
- * claim its own jumptable_80167D18 sub-range - see
- * kero_switch_jumptable_ceiling_is_fixable memory for the general
- * recipe. Full preamble (#includes/externs) duplicated verbatim
- * from the original file rather than hand-pruned, since this file
- * has zero 'static' symbols (confirmed) so there's no
- * cross-TU-visibility risk from the duplication. */
-
-void *jumptable_80167DC8[22] = {
-    (void*)((u8*)TickActorCode06 + 0x68),
-    (void*)((u8*)TickActorCode06 + 0x74),
-    (void*)((u8*)TickActorCode06 + 0x1d0),
-    (void*)((u8*)TickActorCode06 + 0x3a0),
-    (void*)((u8*)TickActorCode06 + 0x3ac),
-    (void*)((u8*)TickActorCode06 + 0x494),
-    (void*)((u8*)TickActorCode06 + 0x508),
-    (void*)((u8*)TickActorCode06 + 0x574),
-    (void*)((u8*)TickActorCode06 + 0x864),
-    (void*)((u8*)TickActorCode06 + 0x930),
-    (void*)((u8*)TickActorCode06 + 0xa68),
-    (void*)((u8*)TickActorCode06 + 0xd04),
-    (void*)((u8*)TickActorCode06 + 0x580),
-    (void*)((u8*)TickActorCode06 + 0x618),
-    (void*)((u8*)TickActorCode06 + 0x824),
-    (void*)((u8*)TickActorCode06 + 0xd04),
-    (void*)((u8*)TickActorCode06 + 0xaa8),
-    (void*)((u8*)TickActorCode06 + 0xaf0),
-    (void*)((u8*)TickActorCode06 + 0xb38),
-    (void*)((u8*)TickActorCode06 + 0xb80),
-    (void*)((u8*)TickActorCode06 + 0xcd4),
-    (void*)((u8*)TickActorCode06 + 0xd04),
-};
-
 u32 lbl_80167E20[3] = {
     0x00000000, 0xc11ccccd, 0x00000000,
 };

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Hands a .data range of a src/game/sweep_data/ file to the code unit that
+owns it.
+
+    python tools/give_sweep_data_to_unit.py <unit> <start> <end> [--apply]
+    e.g. python tools/give_sweep_data_to_unit.py game/TickActorCode06 0x80167DC8 0x80167E20
+
+Retail links a unit's .data in its link-order slot, so the jump tables (and
+other data) of a code unit that owns no .data range sit inside a sweep_data
+catch-all. This cuts the catch-all at `start` and `end`: the definitions
+before `start` stay in the file, the ones from `end` on move to a new
+sweep_data_<end>.c (same preamble, same configure.py flags), and the range
+goes to `unit` in splits.txt. The definitions in between are dropped: the
+unit compiles them itself. For now they must be jump tables (MWCC emits a
+switch's table with its function) or dtk's zero `gap_` padding.
+
+`start` must be 8-aligned (MWCC 8-aligns a file's .data) and `end` must be
+where the next object starts. Run `ninja` afterwards: dtk rejects a range
+that breaks link order, and tools/dol_first_diff.py confirms the DOL.
+"""
+import os
+import re
+import sys
+
+APPLY = '--apply' in sys.argv
+args = [a for a in sys.argv[1:] if a != '--apply']
+unit, start, end = args[0], int(args[1], 0), int(args[2], 0)
+SPLITS = 'config/GKREB2/splits.txt'
+
+
+def die(msg):
+    print('error: ' + msg)
+    sys.exit(1)
+
+
+def read(p):
+    return open(p, encoding='utf-8' if p.endswith(('.txt', '.py')) else 'latin-1', newline='').read()
+
+
+def write(p, s):
+    if APPLY:
+        open(p, 'w', encoding='utf-8' if p.endswith(('.txt', '.py')) else 'latin-1', newline='').write(s)
+
+
+addr_of = {}
+for line in open('config/GKREB2/symbols.txt', encoding='utf-8'):
+    m = re.match(r'(\S+) = \.data:0x([0-9A-Fa-f]+);', line)
+    if m:
+        addr_of[m.group(1)] = int(m.group(2), 16)
+
+if start % 8:
+    die('start 0x%08X is not 8-aligned' % start)
+
+# the sweep_data file holding the range
+splits_raw = read(SPLITS)
+nl = '\r\n' if '\r\n' in splits_raw else '\n'
+splits = splits_raw.replace('\r\n', '\n')
+src = None
+for m in re.finditer(r'^(game/sweep_data/(sweep_data_\w+)\.c):\n\t\.data\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)\n', splits, re.M):
+    a, b = int(m.group(3), 16), int(m.group(4), 16)
+    if a <= start < b:
+        src, src_block, src_lo, src_hi = m.group(1), m.group(0), a, b
+        break
+if src is None:
+    die('no sweep_data .data range holds 0x%08X' % start)
+if end > src_hi:
+    die('range ends past %s (0x%08X)' % (src, src_hi))
+if re.search(r'^%s:\n(?:\t[^\n]*\n)*?\t\.data' % re.escape(unit + '.c'), splits, re.M):
+    die('%s already owns a .data range' % unit)
+
+# parse the catch-all into preamble + definitions
+path = 'src/' + src
+raw = read(path)
+fnl = '\r\n' if '\r\n' in raw else '\n'
+text = raw.replace('\r\n', '\n')
+pre_end = text.index('#pragma force_active on\n') + len('#pragma force_active on\n')
+preamble, body = text[:pre_end], text[pre_end:]
+lines = body.split('\n')
+defs = []  # (first_line, last_line, name)
+decls = []  # includes and declarations after the pragma: shared by both files
+i = 0
+pending = None  # first line of a comment block / blank run preceding a definition
+while i < len(lines):
+    l = lines[i]
+    if not l.strip():
+        pending = None
+        i += 1
+        continue
+    if l.startswith('#') or (l.startswith('extern') and l.rstrip().endswith(';')):
+        decls.append(l)
+        pending = None
+        i += 1
+        continue
+    if l.startswith(('/*', ' *', '//')):
+        if pending is None:
+            pending = i
+        if l.startswith('/*') and '*/' not in l:
+            while '*/' not in lines[i]:
+                i += 1
+        i += 1
+        continue
+    first = pending if pending is not None else i
+    depth = 0
+    j = i
+    while True:
+        depth += lines[j].count('{') - lines[j].count('}')
+        if depth == 0 and lines[j].rstrip().endswith(';'):
+            break
+        j += 1
+    chunk = '\n'.join(lines[i:j + 1])
+    m = re.search(r'(\w+)\s*(?:\[[^\]]*\])*\s*=', chunk)
+    if not m:
+        die('cannot name the definition at line %d of %s' % (i + 1, path))
+    defs.append((first, j, m.group(1)))
+    pending = None
+    i = j + 1
+
+head, mid, tail = [], [], []
+for d in defs:
+    a = addr_of.get(d[2])
+    if a is None:
+        die('%s has no .data address in symbols.txt' % d[2])
+    (head if a < start else mid if a < end else tail).append((a, d))
+for a, d in mid:
+    if not (d[2].startswith('jumptable_') or d[2].startswith('gap_')):
+        die('%s at 0x%08X is not a jump table or gap; move it by hand' % (d[2], a))
+if tail and tail[0][0] != end:
+    die('end 0x%08X is not where the next object starts (0x%08X)' % (end, tail[0][0]))
+print('%s: keeps %d definitions, gives %s %s, new tail %d definitions' % (
+    src, len(head), unit, ', '.join(d[2] for a, d in mid), len(tail)))
+
+
+def assemble(items):
+    out = ['\n'.join(decls)] if decls else []
+    for a, (f, l, n) in items:
+        out.append('\n'.join(lines[f:l + 1]))
+    return preamble + '\n' + '\n\n'.join(out) + '\n'
+
+
+tail_name = 'sweep_data_%08X' % end
+tail_src = 'game/sweep_data/%s.c' % tail_name
+if head:
+    write(path, assemble(head).replace('\n', fnl))
+else:
+    if APPLY:
+        os.remove(path)
+if tail:
+    write('src/' + tail_src, assemble(tail).replace('\n', fnl))
+
+# splits.txt
+new_block = ''
+if head:
+    new_block += '%s:\n\t.data       start:0x%08X end:0x%08X\n\n' % (src, src_lo, start)
+if tail:
+    new_block += '%s:\n\t.data       start:0x%08X end:0x%08X\n\n' % (tail_src, end, src_hi)
+splits = splits.replace(src_block + '\n', new_block, 1)
+m = re.search(r'^%s:\n((?:\t[^\n]*\n)+)' % re.escape(unit + '.c'), splits, re.M)
+if not m:
+    die('%s has no splits.txt entry' % unit)
+sections = m.group(1)
+splits = splits[:m.end()] + '\t.data       start:0x%08X end:0x%08X\n' % (start, end) + splits[m.end():]
+write(SPLITS, splits.replace('\n', nl))
+
+# configure.py
+cfg = read('configure.py')
+m = re.search(r'^([ \t]*)Object\((\w+), "%s"(.*)\),[^\n]*\n' % re.escape(src), cfg, re.M)
+if not m:
+    die('%s has no configure.py Object' % src)
+repl = ''
+if head:
+    repl += m.group(0)
+if tail:
+    repl += '%sObject(%s, "%s"%s),\n' % (m.group(1), m.group(2), tail_src, m.group(3))
+cfg = cfg[:m.start()] + repl + cfg[m.end():]
+write('configure.py', cfg)
+print('applied' if APPLY else 'dry run (pass --apply)')

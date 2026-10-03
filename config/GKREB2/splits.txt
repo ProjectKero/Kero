@@ -510,9 +510,6 @@ game/UpdateMotionNode.c:
 game/GameStates_5.c:
 	.data       start:0x80167DC4 end:0x80167DC8
 
-game/sweep_data/sweep_data_80167448_2.c:
-	.data       start:0x80167DC8 end:0x80167EC0
-
 game/InitUvRotateMotion.c:
 	.text       start:0x80030964 end:0x80030A40
 
@@ -576,6 +573,10 @@ game/fn_80035574.c:
 
 game/TickActorCode06.c:
 	.text       start:0x80035650 end:0x80036C98
+	.data       start:0x80167DC8 end:0x80167E20
+
+game/sweep_data/sweep_data_80167E20.c:
+	.data       start:0x80167E20 end:0x80167EC0
 
 game/fn_80036C98.c:
 	.text       start:0x80036C98 end:0x80036DFC
