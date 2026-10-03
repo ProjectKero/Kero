@@ -1183,7 +1183,7 @@ game/OrbitRing.c:
 	.data       start:0x8016BC20 end:0x8016BC58
 
 game/sweep_data/sweep_data_8016BC58.c:
-	.data       start:0x8016BC58 end:0x8016C608
+	.data       start:0x8016BC58 end:0x8016C2D8
 
 game/GlowRings.c:
 	.text       start:0x80069084 end:0x800698DC
@@ -1210,6 +1210,10 @@ game/Nop_80069BDC.c:
 
 game/UpdateSuddenDeathThrowResult.c:
 	.text       start:0x80069BE0 end:0x8006B074
+	.data       start:0x8016C2D8 end:0x8016C348
+
+game/sweep_data/sweep_data_8016C348.c:
+	.data       start:0x8016C348 end:0x8016C608
 
 game/DrawAttractModeThrowMarkerBoard.c:
 	.text       start:0x8006B074 end:0x8006BC50
