@@ -122,6 +122,6 @@ Actor *LoadPoolNodeTree(void *actorPool, StreamBuffer *stream, s32 count, PoolNo
         Z_Free(buf);
     }
 
-    root->flags |= 4;
+    root->flags |= ACTOR_FLAG_SOLID;
     return root;
 }

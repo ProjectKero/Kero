@@ -677,8 +677,8 @@ static inline void StartActorCode1CPart(Actor *owner, ActorCode1CBody *body, Act
     copy->rot[1] = owner->rot[1];
     copy->rot[2] = owner->rot[2];
     copy->scale = owner->scale;
-    copy->flags &= 0x9FFFFFFF;
-    copy->flags |= 0x40;
+    copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
+    copy->flags |= ACTOR_FLAG_HIDDEN;
     part->copy = copy;
     part->copy->flags |= 0x18100000;
     part->child = AllocChildActorWithShapeRecordBuffer(part->copy);
@@ -738,7 +738,7 @@ Actor *InitActorCode1C(Actor *owner, ActorCode1CSlots *slots, s32 param) {
     body->state = 0;
     body->param = param;
     body->sfx = SpawnSfxEmitterActor(0xE6, owner, 20.0f);
-    owner->flags |= 0x100000;
+    owner->flags |= ACTOR_FLAG_DYNAMIC;
     return owner;
 }
 

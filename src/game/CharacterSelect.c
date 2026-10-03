@@ -149,14 +149,14 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
 
         slot->next = NULL;
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
-        slot->flags &= ~0x40;
+        slot->flags &= ~ACTOR_FLAG_HIDDEN;
         DrawRenderTree(scene, g_actorTable[10]);
         slot->next = next;
-        slot->flags |= 0x40;
+        slot->flags |= ACTOR_FLAG_HIDDEN;
     }
 
     if ((slot = g_actorTable[2]) != NULL) {
-        slot->flags &= ~0x40;
+        slot->flags &= ~ACTOR_FLAG_HIDDEN;
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, TRUE);
         SetRenderOption(RENDER_OPTION_FOG_START_Z, 0x42200000); /* 40.0f */
         SetRenderOption(RENDER_OPTION_FOG_END_Z, 0x428C0000);   /* 70.0f */
@@ -164,7 +164,7 @@ void DrawCharacterSelectScene(CharacterSelectState *state, Scene *scene, f32 dt)
         SetRenderOption(RENDER_OPTION_FOG_TYPE, 2);
         DrawRenderTree(scene, slot);
         DrawDepthSortedDrawList(view, scene->drawStream);
-        slot->flags |= 0x40;
+        slot->flags |= ACTOR_FLAG_HIDDEN;
     }
 
     SetSceneLightEnabled(scene->lights, 0, TRUE);

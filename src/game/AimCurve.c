@@ -125,7 +125,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             }
             SetActorExtraDataShortField0x28(mark->trailA, -1);
             mark->phase = 8U;
-            arg1->flags |= 4;
+            arg1->flags |= ACTOR_FLAG_SOLID;
             return;
         }
         mark->phase = 0U;
@@ -378,7 +378,7 @@ void TickAimCurve(Scene *arg0, Actor *arg1) {
             Mtx44 basis;
             f32 dirNorm;
 
-            arg1->flags &= 0xFFFFFFFB;
+            arg1->flags &= ~ACTOR_FLAG_SOLID;
 
             /* Real delta-into-normalize idiom, same class as the case-0
              * block above: subtract 2 records' 0x38/0x3C/0x40/0x44

@@ -242,13 +242,13 @@ void DrawDeferredNodes(Scene *mgr, Actor *node) {
                     } else {
                         drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                     }
-                    if (drawn > 0 && (node->flags & 0x20000)) {
+                    if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
                         QueueActorMarkerNode(mgr->markerQueue, node);
                     }
                 }
                 break;
             case 4:
-                if (DrawActorModel(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & 0x20000)) {
+                if (DrawActorModel(mgr->activeView, node, node->subtype == 6) > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
                     QueueActorMarkerNode(mgr->markerQueue, node);
                 }
                 break;
@@ -277,14 +277,14 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
     Actor *node;
 
     for (node = parent->child; node != NULL; node = node->next) {
-        if (node->flags & 0x40000040) {
+        if (node->flags & (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_HIDDEN)) {
             continue;
         }
         switch (node->treeState) {
         case 3:
         case 12:
             if (!(node->flags & 0xC0)) {
-                if (!(node->flags & 0x04000000)) {
+                if (!(node->flags & ACTOR_FLAG_MORPH)) {
                     DrawShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
                 } else {
                     DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, mtx.m);
@@ -306,7 +306,7 @@ void DrawTransformedSubtree(Scene *mgr, Actor *parent, AlignedMtx44 *parentMtx) 
 
 /* Queues a type-5 node on the manager's deferred list. */
 static inline void DeferNode(Scene *mgr, Actor *node) {
-    if (!(node->flags & 0x40)) {
+    if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
         node->resultNext = mgr->deferredNodes;
         mgr->deferredNodes = node;
     }
@@ -325,7 +325,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
     s32 state;
 
     do {
-        if (!(node->flags & 0x40000000)) {
+        if (!(node->flags & ACTOR_FLAG_HIDDEN_TREE)) {
             switch (state = node->treeState) {
             case 1:
             case 8:
@@ -334,14 +334,14 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                 }
                 break;
             case 2:
-                if (!(node->flags & 0x20000040) && node->child != NULL &&
+                if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
                     (mgr->poolNodeListHead == node ||
                      ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
                     DrawRenderTree(mgr, node->child);
                 }
                 break;
             case 9:
-                if (!(node->flags & 0x20000040) && node->child != NULL &&
+                if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) && node->child != NULL &&
                     (mgr->poolNodeListHead == node ||
                      ClassifyNodeWorldAabbCorners(mgr->activeView, node, 6, mgr->activeView->planes) != -1)) {
                     DrawTransformedSubtree(mgr, node, &mgr->activeView->modelMtx);
@@ -365,12 +365,12 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                     {
                         s32 drawn;
 
-                        if (node->flags & 0x04000000) {
+                        if (node->flags & ACTOR_FLAG_MORPH) {
                             drawn = DrawMorphShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                         } else {
                             drawn = DrawShapeNode(mgr->activeView, node, mgr->shapeTable, NULL);
                         }
-                        if (drawn > 0 && (node->flags & 0x20000)) {
+                        if (drawn > 0 && (node->flags & ACTOR_FLAG_MARKER)) {
                             QueueActorMarkerNode(mgr->markerQueue, node);
                         }
                     }
@@ -381,7 +381,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                 }
                 break;
             case 7:
-                if (!(node->flags & 0x40)) {
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     SceneView *view = mgr->activeView;
 
                     BuildNodeLocalToWorldMtx(view->modelMtx.m, node);
@@ -390,10 +390,10 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                 }
                 break;
             case 4:
-                if (!(node->flags & 0x40)) {
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     if (DrawActorModel(mgr->activeView, node,
                                     node->subtype == 6 || node->subtype == 0xE || node->subtype == 0xF) > 0 &&
-                        (node->flags & 0x20000)) {
+                        (node->flags & ACTOR_FLAG_MARKER)) {
                         QueueActorMarkerNode(mgr->markerQueue, node);
                     }
                 }
@@ -402,8 +402,8 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                 }
                 break;
             case 5:
-                if (!(node->flags & 0x40)) {
-                    if (node->flags & 0x40000) {
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
+                    if (node->flags & ACTOR_FLAG_DEFER_DRAW) {
                         DeferNode(mgr, node);
                     } else {
                         QueueParticleNodeDraws(mgr->activeView, node, 0);
@@ -414,7 +414,7 @@ void DrawRenderTree(Scene *mgr, Actor *node) {
                 }
                 break;
             case 10:
-                if (!(node->flags & 0x40)) {
+                if (!(node->flags & ACTOR_FLAG_HIDDEN)) {
                     QueueCallbackNodeDraw(mgr->activeView, node);
                 }
                 if (node->child != NULL) {

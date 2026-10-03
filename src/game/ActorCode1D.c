@@ -209,7 +209,7 @@ void TickActorCode1D(Scene *scene, Actor *actor) {
             if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
                 StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 7);
             }
-            actor->flags |= 0x40;
+            actor->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 4;
             extra->timer = 0.0f;
         }
@@ -275,11 +275,11 @@ void RestoreActorScaleAndFlags(Actor *actor) {
     extra->timer = timerZero;
     extra->flags = 0;
 
-    actor->flags &= ~0x20000040;
+    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
 
     other = extra->linked;
     if (other != NULL) {
-        other->flags &= ~0x20000040;
+        other->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     }
 
     extra->tevColor = 0;

@@ -338,7 +338,7 @@ void FinishHitReaction(Actor *ctx) {
         ReleasePoolNode(g_scene->actorPool, node);
         *(u32 *) ((u8 *) sub + 0x40) = 0;
     }
-    ctx->flags |= 0x40;
+    ctx->flags |= ACTOR_FLAG_HIDDEN;
     if (ctx->flags & ACTOR_FLAG_HAS_EVENT) {
         StartActorEvent(g_scene->eventRecords, ctx->unk18, ctx, 2);
     }
@@ -381,7 +381,7 @@ void InitActorCode03(Actor *actor, s32 kind, s32 c) {
     s32 pick;
 
     actor->unk1B_lo = 3;
-    actor->flags |= 0x20000 | 0x20;
+    actor->flags |= ACTOR_FLAG_MARKER | 0x20;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_03);
     extra = (ActorCode3ExtraData *) actor->extraData;
     if (kind == 3) {

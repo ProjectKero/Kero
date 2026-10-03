@@ -1068,8 +1068,8 @@ Actor *SpawnSparkleNode(void) {
         }
         node->particleItems[3] = (ParticleItem *) glow;
 
-        node->flags &= 0xDFFFFFBF;
-        node->flags |= 0x40000;
+        node->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        node->flags |= ACTOR_FLAG_DEFER_DRAW;
     }
     return node;
 }

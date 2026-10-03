@@ -733,7 +733,7 @@ void InitOrbitRing(Actor *actor, Actor *shapeSource, Actor *hub, Actor *spare, A
             InitActorExtraDataForCode1F(spark);
             spark->subtype = 0x25;
             spark->unk1B_lo = 0xA;
-            spark->flags &= ~4;
+            spark->flags &= ~ACTOR_FLAG_SOLID;
             ((ActorCode1FExtraData *) spark->extraData)->mode |= 0xD;
         }
     }

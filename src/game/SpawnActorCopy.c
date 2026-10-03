@@ -28,7 +28,7 @@ Actor *SpawnActorCopy(Actor *source, s32 b, s32 c) {
     copy->rot[1] = source->rot[1];
     copy->rot[2] = source->rot[2];
     copy->scale = source->scale;
-    copy->flags |= 0x40;
+    copy->flags |= ACTOR_FLAG_HIDDEN;
     copy->unk1B_lo = 0;
     copy->param2 = source->param2;
     source->flags |= ACTOR_FLAG_ROTATED;

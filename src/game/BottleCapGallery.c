@@ -1067,7 +1067,7 @@ void InitBottleCapState(void) {
             slot->scale = 1.8f;
             Mtx33ToMtx44Alt(slot->modelMtx, model->rotMtx);
             if (model != NULL) {
-                model->flags |= 0x60100040;
+                model->flags |= (ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN);
             }
         }
     }

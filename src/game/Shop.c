@@ -1733,7 +1733,7 @@ void InitShopState(void) {
         hand->scale.y = scale;
         hand->scale.z = scale;
     }
-    hand->flags &= 0x9FFFFFBF; /* overwritten by the next store, as in retail */
+    hand->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN); /* overwritten by the next store, as in retail */
     hand->flags = 0x18000000;
     ((RenderSlotExtraData *) hand->extraData)->flags |= 0x40000000;
     SwitchAnimChannel(hand, 2);

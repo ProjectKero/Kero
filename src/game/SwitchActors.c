@@ -200,7 +200,7 @@ void TickActorCode3D(Scene *scene, Actor *actor) {
         if (extra->timer > 0.5f) {
             SetGlowAlpha(&extra->colorA, 0);
             SetGlowAlpha(&extra->colorB, 0);
-            actor->flags |= 0x40;
+            actor->flags |= ACTOR_FLAG_HIDDEN;
             extra->state = 3;
         } else {
             f32 fraction = 1.0f - extra->timer / 0.5f;
@@ -705,7 +705,7 @@ Actor *InitSwitch(Actor *button, Actor *partA, Actor *partB, Actor *partC) {
     third = extra->partC;
     if (third != NULL) {
         third->flags |= ACTOR_FLAG_SCALED | 0x40;
-        third->flags &= 0xDFFFFFFF;
+        third->flags &= ~ACTOR_FLAG_DISABLED;
         third->pos.x = extra->unk48;
         third->pos.y = extra->unk4C;
         third->pos.z = extra->unk50;

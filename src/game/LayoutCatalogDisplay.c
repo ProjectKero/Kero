@@ -104,7 +104,7 @@ void LayoutCatalogDisplay(CatalogDisplay *catalog, s32 mode) {
             ScaleMtx44ByAxisVec(tmp44, &unitScale);
             Mtx44ToMtx33(tmp44, entry->rotation);
             entry->pos = handle->pos;
-            handle->flags |= 0x18000040;
+            handle->flags |= (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED | ACTOR_FLAG_HIDDEN);
         }
 
         switch (mode) {

@@ -270,7 +270,7 @@ Actor *AllocActor(s32 type, u32 initData, s32 param2) {
             }
         }
 
-        actor->flags |= 0x40;
+        actor->flags |= ACTOR_FLAG_HIDDEN;
 
         if (initData != -1 && initData != 0) {
             LinkPoolNode((void *) initData, actor);
@@ -452,7 +452,7 @@ void PoolNodeReleaseHook(u8 *node) {
     switch (actor->type) {
     case 3:
     case 0xC:
-        if (actor->flags & 0x04000000) {
+        if (actor->flags & ACTOR_FLAG_MORPH) {
             if (*(void **) ((u8 *) actor->extraData + 0xC) != NULL) {
                 Z_Free(*(void **) ((u8 *) actor->extraData + 0xC));
                 *(void **) ((u8 *) actor->extraData + 0xC) = NULL;
@@ -655,7 +655,7 @@ void RecomputePoolBounds(void *pool) {
                 switch (flags & 3) {
                 case 0:
                     node->treeState = 0xB;
-                    node->flags &= ~0x800100;
+                    node->flags &= ~(ACTOR_FLAG_HAS_EVENT | ACTOR_FLAG_STEPPABLE);
                     break;
                 }
             }

@@ -231,7 +231,7 @@ void TickActorCode20(Scene *scene, Actor *actor) {
         ConfigureActorSubStateEffect(extra->effectB, extra->partner, 2, g_timedEventLogSet.vec.z);
         extra->partner->flags &= ~4;
         extra->flags &= ~4;
-        actor->flags &= ~0x40;
+        actor->flags &= ~ACTOR_FLAG_HIDDEN;
         extra->partner->flags |= 0x40;
         if ((extra->flags & 8) && (MTRandomSmall() & 2)) {
             extra->state = 2;
@@ -258,7 +258,7 @@ s32 OnGadgetPartnerEffectFaded(MotionFade *fade) {
 s32 OnGadgetOwnEffectFaded(MotionFade *fade) {
     Actor *other = *(Actor **) ((u8 *) fade->target->extraData + 0x40);
 
-    other->flags &= ~0x40;
+    other->flags &= ~ACTOR_FLAG_HIDDEN;
     return 0;
 }
 
@@ -445,7 +445,7 @@ s32 TickGadgetPairState(Scene *scene, Actor *actor, ActorCode32ExtraData *extra)
             extra->timer = 0.0f;
             extra->state = 3;
             StartFadeMotion((Actor *) extra->effectA, 1, NULL);
-            actor->flags &= ~0x40;
+            actor->flags &= ~ACTOR_FLAG_HIDDEN;
             StartFadeMotion((Actor *) extra->effectB, 2, OnGadgetPartnerEffectFaded);
             extra->flags &= ~4;
             extra->partner->flags |= 0x40;
@@ -583,7 +583,7 @@ Actor *InitActorCode20(Actor *actor, Actor *partner) {
     SetActorExtraDataShortField0x1C(extra->partner, kGadgetPointTable[extra->tier][0]);
     *(ActorCode32ExtraData **) (linkedExtra + 0xD0) = extra;
     actor->unk1B_lo = 1;
-    partner->flags |= 0x40;
+    partner->flags |= ACTOR_FLAG_HIDDEN;
     extra->launchYaw = 0;
     extra->yawSpread = 0x168;
     extra->minSpeed = 3.0f;
@@ -600,7 +600,7 @@ Actor *InitActorCode20(Actor *actor, Actor *partner) {
     partnerExtra->owner = actor;
     extra->cooldown = (f32) (MTRandomSmall() % 5);
     extra->partner->flags |= 0x40;
-    actor->flags |= 0x40;
+    actor->flags |= ACTOR_FLAG_HIDDEN;
     extra->flags |= 8;
     return actor;
 }

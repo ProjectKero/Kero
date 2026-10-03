@@ -1805,7 +1805,7 @@ s32 ResolveSweepVsCapsuleNode(void *self, void *other, s32 canStepUp, f32 thresh
         return 0;
     }
 
-    if (canStepUp != 0 && (nodeSelf->flags & 0x100)) {
+    if (canStepUp != 0 && (nodeSelf->flags & ACTOR_FLAG_STEPPABLE)) {
         f32 freshOtherY = ctx->srcPoints[1].y;
         f32 overlap = (nodeSelf->pos.y + nodeSelf->extentMax.y) - freshOtherY;
 
@@ -2447,7 +2447,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
             localPos = sweep.srcPoints[1];
 
             if (ResolveSweepVsQuadFootprint(node, self, &localPos, &localT, threshold, yPad) != 0) {
-                if (canStepUp != 0 && (node->flags & 0x100)) {
+                if (canStepUp != 0 && (node->flags & ACTOR_FLAG_STEPPABLE)) {
                     f32 overlap = (node->pos.y + node->extentMax.y) -
                                   sweep.srcPoints[1].y;
 
@@ -2482,7 +2482,7 @@ s32 ResolveActorSweepCollision(void *self, void *other, s32 canStepUp, f32 thres
         Actor *winner = (Actor *) sweep.winnerNode;
 
         result = 1;
-        winner->flags |= 0x400000;
+        winner->flags |= ACTOR_FLAG_HIT_MARK;
         *(Vec *) otherRec = sweep.contactPoint;
     }
     } while (sweep.winnerNode != NULL);

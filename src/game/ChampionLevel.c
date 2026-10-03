@@ -1753,7 +1753,7 @@ Actor *SpawnAttachedGimmickModels(GimmickPartOwner *owner, s32 kind) {
     if (actor != NULL) {
         actor->pos = owner->actor->pos;
         actor->flags |= owner->actor->flags;
-        actor->flags &= ~0x20000;
+        actor->flags &= ~ACTOR_FLAG_MARKER;
         actor->subtype = 0xE;
         extra = actor->extraData;
         *(f32 *) (extra + 0x18) = *(f32 *) ((u8 *) owner->actor->extraData + 0x18);
@@ -1882,7 +1882,7 @@ void SpawnLevelPlayer(LevelData *level, s32 playerIndex, LevelTransitionPlayerRe
     if ((rec->catapult = SpawnSceneModel(g_scene, &g_catapultMsfPath, kStrCapapult)) != NULL) {
         actor = rec->catapult;
         actor->pos = level->startPos;
-        actor->flags |= 0x08020000 | 0x40;
+        actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_MARKER) | 0x40;
         actor->subtype = 0xC;
         *(f32 *) ((u8 *) actor->extraData + 0x18) = 0.2f;
         *(s16 *) ((u8 *) actor->extraData + 0x78) = entry->unk9;

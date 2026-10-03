@@ -120,7 +120,7 @@ void TickActorCode35(void *a, Actor *self) {
         break;
     }
     case 2: {
-        self->flags &= ~4;
+        self->flags &= ~ACTOR_FLAG_SOLID;
         *(f32 *) (extra + 0x24) = *(f32 *) (extra + 0x24) + *(f32 *) ((u8 *) a + 0x4);
 
         if (*(f32 *) (extra + 0x24) >= 1.5f) {

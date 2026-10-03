@@ -684,7 +684,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | 0x40);
+                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             }
             break;
@@ -699,10 +699,10 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | 0x40);
+                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else if (*(s32 *) rec->extraData & 0x80000000) {
-                rec->flags = (s32) (rec->flags | 0x40);
+                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
                 st->state = 0xCU;
             }
@@ -715,7 +715,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | 0x40);
+                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else if (*(s32 *) rec->extraData & 0x80000000) {
                 SwitchAnimChannel(rec, 0);
@@ -733,7 +733,7 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | 0x40);
+                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else {
                 f32 vz = 0.5f * rec->rot[2].z;
@@ -762,10 +762,10 @@ s32 TickActorCode0C(Scene *arg0, Actor *arg1) {
                 rec->pos.y = (f32) st->home.y;
                 rec->pos.z = (f32) st->home.z;
                 FindNearestNodeAndStoreResult(g_scene->field0x1C, &rec->pos, &rec->pos.y);
-                rec->flags = (s32) (rec->flags | 0x40);
+                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->state = 0U;
             } else if (*(s32 *) rec->extraData & 0x80000000) {
-                rec->flags = (s32) (rec->flags | 0x40);
+                rec->flags = (s32) (rec->flags | ACTOR_FLAG_HIDDEN);
                 st->timer = (f32) ((20.0f * MTRandomFloat()) + 15.0f);
                 st->state = 0xCU;
             }
@@ -796,8 +796,8 @@ static inline void SpawnBurstOnTarget(Actor *target, s32 value) {
     burst->pos = target->pos;
     burst->scale = target->scale;
     burst->drawKind = 12;
-    burst->flags &= 0x9FFFFFBF;
-    burst->flags |= 0x100000;
+    burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    burst->flags |= ACTOR_FLAG_DYNAMIC;
     burst->param2 = g_actorTable[296]->param2;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_38);
     burstExtra = burst->extraData;
@@ -874,7 +874,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, ActorCode0CState *state) {
             target->rot[2].y = 0.0f;
             target->rot[2].z = dz;
         }
-        target->flags &= ~0x40;
+        target->flags &= ~ACTOR_FLAG_HIDDEN;
         targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
         SwitchAnimChannel(target, 1);
         SpawnBurstOnTarget(target, state->burstValue);
@@ -900,7 +900,7 @@ void TickPieceBurstWait(Scene *scene, Actor *actor, ActorCode0CState *state) {
     target->rot[2].x = dx;
     target->rot[2].y = 0.0f;
     target->rot[2].z = dz;
-    target->flags &= ~0x40;
+    target->flags &= ~ACTOR_FLAG_HIDDEN;
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
     SwitchAnimChannel(target, 2);
     FindNearestNodeAndStoreResult(g_scene->field0x1C, &target->pos, &target->pos.y);
@@ -937,7 +937,7 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, ActorCode0CState *state) {
 
     SwitchAnimChannel(target, 2);
     targetExtra->flags |= RENDER_SLOT_ANIM_HOLD;
-    target->flags &= ~0x40;
+    target->flags &= ~ACTOR_FLAG_HIDDEN;
     PlaySfxAtPositionB(0x16F, &target->pos, 20.0f);
     state->state = 2;
     value = state->burstValue;
@@ -947,8 +947,8 @@ void SpawnPieceBurst(Scene *scene, Actor *actor, ActorCode0CState *state) {
     burst->pos = target->pos;
     burst->scale = target->scale;
     burst->drawKind = 12;
-    burst->flags &= 0x9FFFFFBF;
-    burst->flags |= 0x100000;
+    burst->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    burst->flags |= ACTOR_FLAG_DYNAMIC;
     burst->param2 = g_actorTable[296]->param2;
     InitCtxSubtypeAndAllocExtraData(burst, ACTOR_CODE_38);
     burstExtra = burst->extraData;

@@ -104,13 +104,13 @@ Actor *SpawnActorCode08Emitter(Actor *a, f32 value) {
     Actor *actor = SpawnPositionedEmitter(a, zero, 1.0f, 0.0f);
     Actor *shadow;
 
-    actor->flags &= 0xDFFFFFBF;
-    actor->flags |= 0x100000;
+    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    actor->flags |= ACTOR_FLAG_DYNAMIC;
     shadow = AllocActor(5, (u32) actor, -1);
     *(s32 *) ((u8 *) shadow + 0x68) = (s32) AllocParticleTask(shadow, 0, 0x20, &actor->pos, actor);
     *(s32 *) ((u8 *) shadow + 0x6C) = (s32) AllocParticleTask(shadow, 1, 0x40, &actor->pos, actor);
-    shadow->flags &= 0xDFFFFFBF;
-    shadow->flags |= 0x100000;
+    shadow->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    shadow->flags |= ACTOR_FLAG_DYNAMIC;
     InitActorSubStateType3(actor, value, PauseEmitterTasks, AreEmitterTasksIdle);
     return actor;
 }
@@ -410,7 +410,7 @@ Actor *InitActorCode08(Actor *actor, s32 *slotIds, s32 c) {
     ActorType8SequenceExtraData *extra;
     Actor *child;
 
-    actor->flags = (actor->flags & 0x9FFFFFBF) | 0x100000;
+    actor->flags = (actor->flags & ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN)) | ACTOR_FLAG_DYNAMIC;
     actor->unk1B_lo = 0;
     FlagAncestorGroups(actor, 4);
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_08);

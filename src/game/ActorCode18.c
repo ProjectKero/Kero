@@ -418,8 +418,8 @@ void InitActorLink(Actor *owner, Actor *other) {
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_18);
     extra = (u8 *) owner->extraData;
     owner->drawKind = 5;
-    owner->flags |= 0x20000040;
-    other->flags |= 0x20000040;
+    owner->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    other->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     *(Actor **) (extra + 0x20) = owner;
     *(Actor **) (extra + 0x24) = other;
     *(f32 *) (extra + 0x28) = 0.0f;

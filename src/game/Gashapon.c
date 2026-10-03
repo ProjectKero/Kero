@@ -486,7 +486,7 @@ void RunGashaponFrames(GashaponState *state, s32 frames) {
                 ShapeRecord *capsuleShape;
                 u32 pick;
 
-                capsule->flags &= 0xDFFFFFBF;
+                capsule->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
                 capsuleShape = g_scene->shapeTable->entries[capsule->param2].shape;
                 pick = MTRandom();
                 capsuleShape->firstPrimitive.textureId = g_scene->shapeTable->entries[g_actorTable[20 + pick % 6]->param2].shape->firstPrimitive.textureId;

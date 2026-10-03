@@ -435,7 +435,7 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
             StartActorEvent(g_scene->eventRecords, actor->eventIndex, actor, 2);
         }
         PlaySfxAtPositionB(0x15D, &actor->pos, 20.0f);
-        actor->flags |= 0x40;
+        actor->flags |= ACTOR_FLAG_HIDDEN;
         extra->model->flags &= ~0x40;
         AddVec(&extra->model->pos, &actor->pos, &kGimmickModelOffsets[extra->kind - 1]);
         burst = GetLevelEffectActor(0);
@@ -496,7 +496,7 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
         break;
     case 9:
         if (g_levelData->player == NULL) {
-            actor->flags &= ~0x40;
+            actor->flags &= ~ACTOR_FLAG_HIDDEN;
         }
         break;
     case 10:
@@ -509,7 +509,7 @@ void TickLandingBonusBalloon(Scene *scene, Actor *actor) {
         }
         break;
     }
-    if (!(actor->flags & ACTOR_FLAG_DISABLED) && !(actor->flags & 0x40) && (extra->mode == 1 || extra->mode == 2)
+    if (!(actor->flags & ACTOR_FLAG_DISABLED) && !(actor->flags & ACTOR_FLAG_HIDDEN) && (extra->mode == 1 || extra->mode == 2)
         && (extra->state == 0 || extra->state == 1 || extra->state == 2)) {
         actor->pos.x = 0.5f * noise2(extra->home.x, scene->elapsedTime * 0.5f) + extra->home.x;
         actor->pos.y = 0.1f * noise2(extra->home.y, scene->elapsedTime * 0.5f) + extra->home.y;

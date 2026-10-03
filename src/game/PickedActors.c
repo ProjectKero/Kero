@@ -526,7 +526,7 @@ s32 HitSpiderwebTrampoline(Actor *target, Actor *mover, Vec *moverPos) {
         }
         g_currentSpiderweb = target;
         target->param2 = g_ringTargetShapeIndex;
-        target->flags &= ~4;
+        target->flags &= ~ACTOR_FLAG_SOLID;
         return 1;
     }
     return 2;
@@ -572,7 +572,7 @@ void TickSpiderwebTrampoline(Scene *scene, Actor *actor) {
         StepSpiderwebRebound(scene, actor, web);
         break;
     case SPIDERWEB_DONE:
-        actor->flags |= 4;
+        actor->flags |= ACTOR_FLAG_SOLID;
         web->state = SPIDERWEB_IDLE;
         actor->param2 = g_ringShapeIndex;
         if (g_currentSpiderweb == actor) {
@@ -653,10 +653,10 @@ static s32 StepSpiderwebRebound(Scene *scene, Actor *actor, SpiderwebExtraData *
     SetSpiderwebSpokeDepth(web, g_scene->shapeTable->entries[actor->param2].shape, web->spoke, amplitude);
     if (holder != NULL) {
         holder->pos.y = actor->scale.y * GetShapeVertexHeight(actor, web->spoke) + actor->pos.y;
-    } else if (!(actor->flags & 4)) {
+    } else if (!(actor->flags & ACTOR_FLAG_SOLID)) {
         web->idleTimer = web->idleTimer + scene->frameDt;
         if (web->idleTimer >= 0.5f) {
-            actor->flags |= 4;
+            actor->flags |= ACTOR_FLAG_SOLID;
         }
     }
     if (amplitude > 0.0f && holder != NULL) {
@@ -747,7 +747,7 @@ void PlaceActorsAtRandomCandidates(s32 count) {
         placed = g_pickedActors[n];
         g_pickedCount = n + 1;
         placed->pos = candidate->pos;
-        placed->flags &= ~0x40;
+        placed->flags &= ~ACTOR_FLAG_HIDDEN;
         SnapActorToGroundHeight(placed);
         SwitchAnimChannel(placed, 0);
         *(u16 *) (candidateExtra + 0x2E) = 1;

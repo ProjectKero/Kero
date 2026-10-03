@@ -785,8 +785,8 @@ void AnimateActorCode06ToFirstPose(Actor *actor) {
         otherExtra = (u8 *) other->extraData;
 
         extra[0x1C] = 0x15;
-        first->flags &= ~0x40;
-        actor->flags |= 0x40;
+        first->flags &= ~ACTOR_FLAG_HIDDEN;
+        actor->flags |= ACTOR_FLAG_HIDDEN;
         ResetMotionPlayback(other);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8C), 0.16666667f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.33333334f, 3);
@@ -818,8 +818,8 @@ void AnimateActorCode06ToSecondPose(Actor *actor) {
         otherExtra = (u8 *) other->extraData;
 
         extra[0x1C] = 0x15;
-        first->flags &= ~0x40;
-        actor->flags |= 0x40;
+        first->flags &= ~ACTOR_FLAG_HIDDEN;
+        actor->flags |= ACTOR_FLAG_HIDDEN;
         ResetMotionPlayback(other);
         AppendMotionFrame(other, *(u16 *) (extra + 0x88), 0.33333334f, 3);
         AppendMotionFrame(other, *(u16 *) (extra + 0x8A), 0.16666667f, 3);
@@ -1005,8 +1005,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 temp_r31_2 = body->child;
                 temp_r4 = body->copy;
                 body->state = 0x15U;
-                temp_r4->flags = (temp_r4->flags & 0xFFFFFFBF);
-                actor->flags = (actor->flags | 0x40);
+                temp_r4->flags = (temp_r4->flags & ~ACTOR_FLAG_HIDDEN);
+                actor->flags = (actor->flags | ACTOR_FLAG_HIDDEN);
                 ResetMotionPlayback(temp_r31_2);
                 AppendMotionFrame(temp_r31_2, body->frames[0][0], 0.2f, 3);
                 AppendMotionFrame(temp_r31_2, body->frames[0][4], 0.1f, 3);
@@ -1032,8 +1032,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 temp_r3_2 = body->child->extraData;
                 temp_r3_2->callback = NULL;
                 temp_r3_2->callbackArg = NULL;
-                actor->flags = (actor->flags & 0xFFFFFFBF);
-                temp_r4_2->flags = (temp_r4_2->flags | 0x40);
+                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
+                temp_r4_2->flags = (temp_r4_2->flags | ACTOR_FLAG_HIDDEN);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
             } else {
                 body->unk20 = (f32) (body->unk20 - scene->frameDt);
@@ -1064,8 +1064,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                     temp_r5_2 = body->child->extraData;
                     temp_r5_2->callback = NULL;
                     temp_r5_2->callbackArg = NULL;
-                    actor->flags = (actor->flags & 0xFFFFFFBF);
-                    temp_r6->flags = (temp_r6->flags | 0x40);
+                    actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
+                    temp_r6->flags = (temp_r6->flags | ACTOR_FLAG_HIDDEN);
                     PlaySfxAtPositionB(0xCF, &actor->pos, 20.0f);
                     BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 3);
                 } else {
@@ -1112,8 +1112,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 temp_r3_4 = body->child->extraData;
                 temp_r3_4->callback = NULL;
                 temp_r3_4->callbackArg = NULL;
-                actor->flags = (actor->flags & 0xFFFFFFBF);
-                temp_r4_3->flags = (temp_r4_3->flags | 0x40);
+                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
+                temp_r4_3->flags = (temp_r4_3->flags | ACTOR_FLAG_HIDDEN);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 6);
             }
             break;
@@ -1124,8 +1124,8 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
                 temp_r3_5 = body->child->extraData;
                 temp_r3_5->callback = NULL;
                 temp_r3_5->callbackArg = NULL;
-                actor->flags = (actor->flags & 0xFFFFFFBF);
-                temp_r4_4->flags = (temp_r4_4->flags | 0x40);
+                actor->flags = (actor->flags & ~ACTOR_FLAG_HIDDEN);
+                temp_r4_4->flags = (temp_r4_4->flags | ACTOR_FLAG_HIDDEN);
                 BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x13);
             } else {
                 TickActorCode06TryGrab(scene, actor, body);
@@ -1136,14 +1136,14 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             break;
         case 12:
             temp_r4_5 = g_levelData->player;
-            temp_r4_5->flags = (s32) (temp_r4_5->flags | 0x40);
+            temp_r4_5->flags = (s32) (temp_r4_5->flags | ACTOR_FLAG_HIDDEN);
             body->unk40 = 0.0f;
             body->state = 0xFU;
             temp_r4_6 = body->copy;
             temp_r28 = body->child;
             temp_r31_4 = temp_r28->extraData;
-            temp_r4_6->flags = (temp_r4_6->flags & 0xFFFFFFBF);
-            actor->flags = (actor->flags | 0x40);
+            temp_r4_6->flags = (temp_r4_6->flags & ~ACTOR_FLAG_HIDDEN);
+            actor->flags = (actor->flags | ACTOR_FLAG_HIDDEN);
             ResetMotionPlayback(temp_r28);
             AppendMotionFrame(temp_r28, body->frames[0][2], (1.0f / 30.0f), 3);
             AppendMotionFrame(temp_r28, body->frames[0][2], 0.0f, 3);
@@ -1290,7 +1290,7 @@ s32 TickActorCode06(Scene *scene, Actor *actor) {
             temp_r31_7 = g_levelData->player;
             body->state = 0x14U;
             temp_r31_7->pos.y = (f32) (6.8f + actor->pos.y);
-            temp_r31_7->flags = (s32) (temp_r31_7->flags & 0xFFFFFFBF);
+            temp_r31_7->flags = (s32) (temp_r31_7->flags & ~ACTOR_FLAG_HIDDEN);
             var_f30 = body->unk10;
             var_f31 = body->unk0C;
             if ((u8) body->unk03 != 0) {
@@ -1429,7 +1429,7 @@ void TickActorCode06TryPull(Scene *scene, Actor *actor, ActorCode6Body *body) {
             childExtra = (ActorType8Kind12Data *) body->child->extraData;
             childExtra->callback = NULL;
             childExtra->callbackArg = NULL;
-            actor->flags &= ~0x40;
+            actor->flags &= ~ACTOR_FLAG_HIDDEN;
             body->copy->flags |= 0x40;
             PlaySfxAtPositionB(0xDA, &actor->pos, 20.0f);
             BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 7);
@@ -1457,7 +1457,7 @@ void TickActorCode06TryGrabPlayerState6(Scene *scene, Actor *actor, ActorCode6Bo
         childExtra = (ActorType8Kind12Data *) body->child->extraData;
         childExtra->callback = NULL;
         childExtra->callbackArg = NULL;
-        actor->flags &= ~0x40;
+        actor->flags &= ~ACTOR_FLAG_HIDDEN;
         body->copy->flags |= 0x40;
         BindActorEventRecord(g_scene->eventRecords, body->param, actor, (void *) 0x12);
         return;
@@ -1635,8 +1635,8 @@ void LiftPlayerOntoActorCode06(MotionFrames *seq, void *arg) {
     first = *(Actor **) (extra + 0x80);
     second = *(Actor **) (extra + 0x84);
     secondExtra = (u8 *) second->extraData;
-    first->flags &= ~0x40;
-    actor->flags |= 0x40;
+    first->flags &= ~ACTOR_FLAG_HIDDEN;
+    actor->flags |= ACTOR_FLAG_HIDDEN;
     ResetMotionPlayback(second);
     AppendMotionFrame(second, *(u16 *) (extra + 0x8C), 2.8333333f, 3);
     AppendMotionFrame(second, *(u16 *) (extra + 0x9E), 0.16666667f, 3);
@@ -1785,8 +1785,8 @@ Actor *InitActorCode06(Actor *owner, ActorCode6Slots *slots, s32 param) {
     copy->rot[1] = owner->rot[1];
     copy->rot[2] = owner->rot[2];
     copy->scale = owner->scale;
-    copy->flags |= 0x40;
-    copy->flags &= 0x9FFFFFFF;
+    copy->flags |= ACTOR_FLAG_HIDDEN;
+    copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
     copy->param2 = owner->param2;
     child = AllocChildActorWithShapeRecordBuffer(copy);
     InitCtxSubtypeAndAllocExtraData(owner, ACTOR_CODE_06);

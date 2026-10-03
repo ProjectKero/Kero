@@ -315,16 +315,16 @@ s32 TickActorCode3C(Scene *scene, Actor *actor) {
             extra->state = 2;
             self = actor->extraData;
             emitter = SpawnPositionedEmitter(actor, 0.0f, 0.5f, 0.0f);
-            emitter->flags &= ~0x20000040;
-            emitter->flags |= 0x100000;
+            emitter->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            emitter->flags |= ACTOR_FLAG_DYNAMIC;
             carrier = AllocActor(5, (u32) emitter, -1);
             if (self->kind == -1) {
                 carrier->particleItems[0] = AllocParticleTask(carrier, 6, 6, &emitter->pos, emitter);
             } else {
                 carrier->particleItems[0] = AllocParticleTask(carrier, 8, 6, &emitter->pos, emitter);
             }
-            carrier->flags &= ~0x20000040;
-            carrier->flags |= 0x100000;
+            carrier->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+            carrier->flags |= ACTOR_FLAG_DYNAMIC;
             InitActorSubStateType3(emitter, 1.0f, PauseActorCode3CEmitter, IsActorCode3CEmitterIdle);
             PlaySfxAtPositionB(0x129, &actor->pos, 20.0f);
         }

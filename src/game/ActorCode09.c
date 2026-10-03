@@ -233,7 +233,7 @@ Actor *SpawnScaledActorCopy(Actor *source, Actor *b, s32 *slotIds) {
     copy->scale = source->scale;
     ScaleVec(&copy->scale, &copy->scale, 1.9499999f);
     copy->unk1B_lo = 7;
-    copy->flags &= 0x9FFFFFBF;
+    copy->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     copy->flags |= (b->flags & ACTOR_FLAG_ROTATED) | 0x10100000;
     copy->param2 = b->param2;
     effect = AttachActorEffect(copy, StepFlickerTexture);
@@ -487,8 +487,8 @@ Actor *InitActorCode09(Actor *actor, s32 b, s32 order, u16 first, u16 second, u1
     Actor *child;
 
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_09);
-    actor->flags &= 0x9FFFFFBF;
-    actor->flags |= 0x100000;
+    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    actor->flags |= ACTOR_FLAG_DYNAMIC;
     actor->flags &= ~ACTOR_FLAG_SOLID;
     actor->unk1B_lo = 0;
     child = AllocChildActorWithShapeRecordBuffer(actor);

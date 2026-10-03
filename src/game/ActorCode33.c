@@ -291,7 +291,7 @@ void LinkAlphaFollower(Actor *owner, Actor *follower) {
             *(Actor **) ((u8 *) owner->extraData + 0xC0) = follower;
             follower->pos = owner->pos;
             follower->flags &= ~ACTOR_FLAG_DISABLED;
-            follower->flags |= 0x40;
+            follower->flags |= ACTOR_FLAG_HIDDEN;
             ((Actor *) follower)->callback = ApplyOwnerAlphaToDrawList;
             *(Actor **) ((u8 *) follower->extraData + 0x1C) = owner;
         }
@@ -319,8 +319,8 @@ Actor *InitActorCode33(Actor *parent, Actor *actor, Actor51Template *tmpl, Vec *
     }
     extra = (ActorType51ExtraData *) actor->extraData;
     extra->owner = actor;
-    actor->flags |= 0x10040000;
-    actor->flags &= 0xDFFFFFBF;
+    actor->flags |= (ACTOR_FLAG_SCALED | ACTOR_FLAG_DEFER_DRAW);
+    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     actor->unk1B_lo = 0xF;
     actor->callback = PreDrawActorCode33;
     if (parent != NULL) {

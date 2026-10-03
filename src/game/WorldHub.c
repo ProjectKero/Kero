@@ -1878,14 +1878,14 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
 
         slot->next = NULL;
         SetRenderOption(RENDER_OPTION_FOG_ENABLE_ALIAS, FALSE);
-        slot->flags &= ~0x40;
+        slot->flags &= ~ACTOR_FLAG_HIDDEN;
         DrawRenderTree(scene, g_actorTable[10]);
         slot->next = next;
-        slot->flags |= 0x40;
+        slot->flags |= ACTOR_FLAG_HIDDEN;
     }
 
     if ((slot = g_actorTable[2]) != NULL) {
-        slot->flags &= ~0x40;
+        slot->flags &= ~ACTOR_FLAG_HIDDEN;
         if (state->phase < 5) {
             RotZXYToMtx44(spin.m, state->spinRate.x * dt, state->spinRate.y * dt, state->spinRate.z * dt);
             RotateCollisionTree(slot, spin.m, FALSE);
@@ -1897,7 +1897,7 @@ void DrawWorldHubScene(WorldHubState *state, Scene *scene, f32 dt) {
         SetRenderOption(RENDER_OPTION_FOG_TYPE, 2);
         DrawRenderTree(scene, slot);
         DrawDepthSortedDrawList(view, scene->drawStream);
-        slot->flags |= 0x40;
+        slot->flags |= ACTOR_FLAG_HIDDEN;
     }
 
     SetSceneLightEnabled(scene->lights, 0, TRUE);
@@ -1953,7 +1953,7 @@ void SetupWorldHubScene(WorldHubState *state, Scene *scene) {
     s32 i;
 
     if ((slot = g_actorTable[2]) != NULL) {
-        slot->flags |= 0x40;
+        slot->flags |= ACTOR_FLAG_HIDDEN;
         slot->treeState = 9;
     }
     if ((slot = g_actorTable[9]) != NULL) {

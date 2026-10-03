@@ -344,7 +344,7 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     s32 glyphBase = 0 & ~-(signFlags & 1);
 
     actor = AllocActor(0xA, initData, -1);
-    actor->flags &= 0x9FFFFFFF;
+    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED);
     actor->vecB.x = actor->vecA.x = 0.0f;
     actor->vecB.y = actor->vecA.y = 0.0f;
     actor->vecB.z = actor->vecA.z = 0.0f;
@@ -363,8 +363,8 @@ Actor *SpawnNumberPopup(s32 mode, s32 signFlags, s32 sizeKind, s32 minDigits, s3
     actor->scale.z = 1.0f;
     actor->scale.y = 1.0f;
     actor->scale.x = 1.0f;
-    actor->flags &= 0x9FFFFFBF;
-    actor->flags |= 0x08100000;
+    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    actor->flags |= (ACTOR_FLAG_ROTATED | ACTOR_FLAG_DYNAMIC);
 
     popup = AllocExtraBuffer(actor, 0x284, 0);
     popup->kind = mode;

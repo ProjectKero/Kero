@@ -3780,7 +3780,7 @@ void UpdateCorridorLandingSearchMovementState(Actor *arg0, RenderSlotExtraData *
         }
 
         if (found != NULL) {
-            if (found->flags & 0x100) {
+            if (found->flags & ACTOR_FLAG_STEPPABLE) {
                 u32 next = track->pathCursor + 8;
                 void *candidate;
                 Vec point;

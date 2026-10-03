@@ -740,7 +740,7 @@ s32 HitComboTarget(Actor *target, Actor *mover, Vec *moverPos) {
             leftover = *(s16 *) (sub + 0x1c);
         }
 
-        actor->flags &= ~4;
+        actor->flags &= ~ACTOR_FLAG_SOLID;
 
         if (actor->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, actor->unk18, actor, leftover);
@@ -858,7 +858,7 @@ void TickActorCode1F(Scene *scene, Actor *actor) {
         extra->timer += scene->frameDt;
         if (extra->timer > 1.0f) {
             extra->state = 2;
-            actor->flags |= 0x20000040;
+            actor->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
         }
         break;
     }
@@ -914,8 +914,8 @@ void ResetActorCounterByte0x1EIfExtraDataFlagBitsIncomplete(Actor *actor) {
     if (((*(u8 *) ((u8 *) extraData + 0x1F) >> 1) & 0x30) != 0x30) {
         *(s8 *) ((u8 *) extraData + 0x1E) = 0;
         *(f32 *) ((u8 *) extraData + 0x2C) = 0.0f;
-        actor->flags &= 0xDFFFFFBF;
-        actor->flags |= 4;
+        actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+        actor->flags |= ACTOR_FLAG_SOLID;
     }
 }
 

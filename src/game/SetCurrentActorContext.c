@@ -74,5 +74,5 @@ void SetCurrentActorContext(Actor *actor) {
 
     g_currentActor = actor;
     g_currentActorExtra = actor->extraData;
-    actor->flags |= 0x40;
+    actor->flags |= ACTOR_FLAG_HIDDEN;
 }

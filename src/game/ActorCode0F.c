@@ -102,8 +102,8 @@ Actor *SpawnActorCode0F(s32 kind, Actor *pos, Actor *source, f32 scale) {
     actor->scale.z = scale;
     actor->scale.y = scale;
     actor->scale.x = scale;
-    actor->flags &= 0x9FFFFFBF;
-    actor->flags |= (source->flags & 0x18000000) | 0x100000;
+    actor->flags &= ~(ACTOR_FLAG_HIDDEN_TREE | ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
+    actor->flags |= (source->flags & (ACTOR_FLAG_SCALED | ACTOR_FLAG_ROTATED)) | 0x100000;
     actor->param2 = source->param2;
     InitCtxSubtypeAndAllocExtraData(actor, ACTOR_CODE_0F);
     extra = (ActorCode0FExtraData *) actor->extraData;

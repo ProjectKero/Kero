@@ -155,16 +155,23 @@ typedef struct Actor {
                                    * PushSweepEndOutOfNode; gadgets clear it while they hold or launch the player */
 #define ACTOR_FLAG_TABLE_ENTRY 0x00000008 /* has an array-table entry chain (ResolveActorSweepCollision) */
 #define ACTOR_FLAG_ARRAY_TABLE 0x00000020 /* per-entry: participates in the array-table walk (TestPointVsActor) */
+#define ACTOR_FLAG_HIDDEN 0x00000040 /* not drawn: every draw path of DrawRenderTree/DrawTransformedSubtree skips it */
 #define ACTOR_FLAG_FACE 0x00000080 /* face/polygon candidate, not a primitive shape (ResolveActorSweepCollision/TestPointVsActor) */
 #define ACTOR_FLAG_STEPPABLE 0x00000100 /* "step up onto this instead of colliding" (ResolveSweepVsCapsuleNode/ResolveActorSweepCollision) */
-#define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
-#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
-#define ACTOR_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
-                                                  * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
+#define ACTOR_FLAG_MARKER 0x00020000 /* casts a ground marker: queued for QueueActorMarkerNode once drawn */
+#define ACTOR_FLAG_DEFER_DRAW 0x00040000 /* particle node drawn late (DeferNode) instead of queued at once */
+#define ACTOR_FLAG_DYNAMIC 0x00100000 /* set when an actor is spawned or shown at run time; MergeAabbTreeRecursive
+                                     * leaves such nodes out of the static bounds (with DISABLED/HIDDEN) */
 #define ACTOR_FLAG_NOT_WALL 0x00200000 /* from the level data (no code sets it): a solid node the walker's
                                       * wall handling skips - no push-out, no side probe */
+#define ACTOR_FLAG_HIT_MARK 0x00400000 /* set on the winning node after a sweep resolve (ResolveActorSweepCollision);
+                                                  * cleared as a "visited" mark during an octree collect (QueryCollisionTreeRange) */
 #define ACTOR_FLAG_HAS_EVENT 0x00800000 /* eventIndex is valid (LoadPoolNodeTree); gates the event dispatch in FinishHitReaction */
+#define ACTOR_FLAG_MORPH 0x04000000 /* drawn with DrawMorphShapeNode instead of DrawShapeNode */
+#define ACTOR_FLAG_ROTATED 0x08000000 /* has a non-identity orientation basis - BuildNodeWorldToLocalMtx/CollectAabbNodesAlongClippedSegment */
+#define ACTOR_FLAG_SCALED 0x10000000 /* has a non-uniform-identity `scale` - game/BuildNodeWorldToLocalMtx.c (applies 1/scale)/game/BuildNodeLocalToWorldMtx.c (applies scale directly)/game/BuildNodeWorldAabbCorners.c */
 #define ACTOR_FLAG_DISABLED 0x20000000 /* skip during octree traversal (QueryCollisionTreeRange) */
+#define ACTOR_FLAG_HIDDEN_TREE 0x40000000 /* DrawRenderTree skips the node and everything under it */
 
 /* A solid node the walker treats as a wall: not steppable, not flagged NOT_WALL. */
 #define ACTOR_IS_WALL(flags)     (((flags) & (ACTOR_FLAG_SOLID | ACTOR_FLAG_STEPPABLE | ACTOR_FLAG_NOT_WALL)) == ACTOR_FLAG_SOLID)

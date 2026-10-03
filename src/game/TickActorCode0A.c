@@ -238,7 +238,7 @@ void TickActorCode0A(void *a, Actor *self) {
         }
         *(f32 *) (sub + 0x34) += delta;
         if (ownerExtra[0x7a] == 0 && *(f32 *) (sub + 0x34) > 2.0f) {
-            owner->flags |= 4;
+            owner->flags |= ACTOR_FLAG_SOLID;
             sub[0x1c] = 0;
             BindActorEventRecord(g_scene->eventRecords, *(s32 *) (sub + 0x30), self, (void *) 7);
         }

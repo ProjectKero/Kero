@@ -111,7 +111,7 @@ void StartTimedSequence(Actor *actor, Actor *parent, Vec *offset) {
     f32 scale;
     s32 i;
 
-    actor->flags &= 0xDFFFFFBF;
+    actor->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     extra = (ActorTimedSequenceExtraData *) actor->extraData;
     extra->parent = parent;
     extra->index = 0;
@@ -195,7 +195,7 @@ Actor *InitActorCode40(Actor *node) {
 
     InitCtxSubtypeAndAllocExtraData(node, ACTOR_CODE_40);
     sub = node->extraData;
-    node->flags |= 0x20000040;
+    node->flags |= (ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     node->drawKind = 2;
     *(s32 *) ((u8 *) sub + 0x84) = (s32) AllocChildActorWithShapeRecordBuffer(node);
     return node;
@@ -288,7 +288,7 @@ void TickActorCode39(Scene *scene, Actor *actor) {
         owner->pos.y = y;
         state->flags &= ~1;
     }
-    owner->flags &= 0xDFFFFFBF;
+    owner->flags &= ~(ACTOR_FLAG_DISABLED | ACTOR_FLAG_HIDDEN);
     switch (state->state) {
     case 0: {
         Actor *player = g_levelData->player;
@@ -493,10 +493,10 @@ static s32 StepActorCode39Throw(Scene *scene, Actor *actor, ActorCode39ExtraData
         player = g_levelData->player;
         partner = g_levelData->partner;
         if (player != NULL) {
-            player->flags &= ~0x40;
+            player->flags &= ~ACTOR_FLAG_HIDDEN;
         }
         if (g_levelData->pendingEvent != -1) {
-            partner->flags &= ~0x40;
+            partner->flags &= ~ACTOR_FLAG_HIDDEN;
         }
         ResetWalkerForLaunch(child, 0, 3.0f, -0.43633232f);
         state->rider = NULL;
@@ -548,10 +548,10 @@ static s32 StepActorCode39Carry(Scene *scene, Actor *actor, ActorCode39ExtraData
         player = g_levelData->player;
         partner = g_levelData->partner;
         if (player != NULL) {
-            player->flags |= 0x40;
+            player->flags |= ACTOR_FLAG_HIDDEN;
         }
         if (g_levelData->pendingEvent != -1) {
-            partner->flags |= 0x40;
+            partner->flags |= ACTOR_FLAG_HIDDEN;
         }
         if (state->owner->flags & ACTOR_FLAG_HAS_EVENT) {
             StartActorEvent(g_scene->eventRecords, state->owner->eventIndex, state->owner, 3);
@@ -697,7 +697,7 @@ Actor *SpawnLinkedChildActor(Actor *parent) {
     parentSub = parent->extraData;
     *(void **) ((u8 *) parentSub + 4) = child;
     *(s32 *) ((u8 *) parentSub + 0) |= 0x04000000;
-    parent->flags &= 0xFFFFFFFB;
+    parent->flags &= ~ACTOR_FLAG_SOLID;
     *(f32 *) ((u8 *) sub + 0x4C) = 0.0f;
     *(s8 *) ((u8 *) sub + 0x20) = 9;
     return child;

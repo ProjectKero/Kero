@@ -85,7 +85,7 @@ s32 HitActorCode3A(Actor *target, Actor *mover, Vec *moverPos) {
         return 0;
     }
     if (mover->pos.y < target->pos.y - 0.8f || (SubVec(&delta, &target->pos, &mover->pos), ComputeDistance3D(&delta.x)) > 2.54648f) {
-        target->flags &= ~0x100;
+        target->flags &= ~ACTOR_FLAG_STEPPABLE;
         extra->age = 0.0f;
         return 0;
     }
@@ -143,10 +143,10 @@ void TickActorCode3A(Scene *scene, Actor *actor) {
     Vec delta;
     ActorCode3AExtraData *extra = actor->extraData;
 
-    if (!(actor->flags & 0x100)) {
+    if (!(actor->flags & ACTOR_FLAG_STEPPABLE)) {
         extra->age = extra->age + scene->frameDt;
         if (extra->age >= 3.0f) {
-            actor->flags |= 0x100;
+            actor->flags |= ACTOR_FLAG_STEPPABLE;
         }
     }
     switch (extra->state) {

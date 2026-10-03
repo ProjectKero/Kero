@@ -47,7 +47,7 @@ void DrawLevelEffectActors(LevelData *level, Scene *scene) {
 
     for (i = 0; i < 4; i++) {
         actor = g_levelData->effectActors[i];
-        if (actor != NULL && (actor->flags & 0x40) == 0) {
+        if (actor != NULL && (actor->flags & ACTOR_FLAG_HIDDEN) == 0) {
             item = actor->particleItems[0];
             if (item != NULL) {
                 g_particleItemDrawFns[item->kind](scene->activeView, actor, item);

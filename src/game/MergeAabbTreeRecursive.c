@@ -27,14 +27,14 @@ void MergeAabbTreeRecursive(Actor *parent, Actor *node) {
             }
         case 3:
         default:
-            if (!(node->flags & 0x20100040) && parent->extentMin.x <= parent->extentMax.x &&
+            if (!(node->flags & (ACTOR_FLAG_DISABLED | ACTOR_FLAG_DYNAMIC | ACTOR_FLAG_HIDDEN)) && parent->extentMin.x <= parent->extentMax.x &&
                 parent->extentMin.y <= parent->extentMax.y && parent->extentMin.z <= parent->extentMax.z) {
                 ResolveNodeAabb(node, &parent->extentMin, &parent->extentMax);
             }
             if (node->child != NULL) {
                 MergeAabbTreeRecursive(node, node->child);
             }
-            flags = node->flags & 0x800100;
+            flags = node->flags & (ACTOR_FLAG_HAS_EVENT | ACTOR_FLAG_STEPPABLE);
             if (flags != 0) {
                 parent->flags |= flags;
             }

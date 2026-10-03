@@ -349,7 +349,7 @@ void ReleaseActorPoolNode(void **nodeRef) {
     Actor *actor = *(Actor **) nodeRef;
 
     if ((s8) actor->type == 0xC) {
-        actor->flags &= 0xFBFFFFFF;
+        actor->flags &= ~ACTOR_FLAG_MORPH;
     } else {
         actor->extraData = NULL;
         actor->flags &= 0x7BFFFFFF;
@@ -440,7 +440,7 @@ Actor *AllocChildActorWithShapeRecordBuffer(Actor *arg) {
         *(f32 *) (ctxExtra + 4) = 0.0f;
         *(s32 *) (ctxExtra + 0xc) = 0;
         *(s32 *) (ctxExtra + 0x10) = 0;
-        arg->flags |= 0x04000000;
+        arg->flags |= ACTOR_FLAG_MORPH;
     } else {
         arg->extraData = (u8 *) newExtra + 0x10;
         arg->flags |= 0x84000000;
