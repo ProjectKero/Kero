@@ -453,23 +453,8 @@ game/InitActorCode06.c:
 game/CountActorChainLength.c:
 	.text       start:0x80037138 end:0x80037164
 
-game/SetActorSubStateAnglesAt0x58.c:
-	.text       start:0x80037164 end:0x80037184
-
-game/SetActorSubStateDirAndAngleAt0x48.c:
-	.text       start:0x80037184 end:0x80037204
-
-game/HitActorCode07.c:
-	.text       start:0x80037204 end:0x80037240
-
-game/TickActorCode07.c:
-	.text       start:0x80037240 end:0x80037A9C
-
-game/ActorCounterByte0x32.c:
-	.text       start:0x80037A9C end:0x80037AC4
-
-game/InitActorCode07.c:
-	.text       start:0x80037AC4 end:0x80037D54
+game/ActorCode07.c:
+	.text       start:0x80037164 end:0x80037D54
 
 game/DrawParticleLines.c:
 	.text       start:0x80037D54 end:0x80038044
