@@ -368,7 +368,7 @@ game/ActorInitValueHandlers.c:
 	.data       start:0x80166C58 end:0x80167448
 
 game/sweep_data/sweep_data_80167448.c:
-	.data       start:0x80167448 end:0x80167D18
+	.data       start:0x80167448 end:0x80167C90
 
 game/ForwardExtraDataStateByte0x7A.c:
 	.text       start:0x80025B60 end:0x80025B74
@@ -378,6 +378,7 @@ game/OpFireActorMovementEvent.c:
 
 game/ActorEventHandlers_80025B9C.c:
 	.text       start:0x80025B9C end:0x8002A34C
+	.data       start:0x80167C90 end:0x80167D18
 	.sdata2     start:0x8029CF98 end:0x8029CFD8
 
 game/StoreEventStateByte.c:
