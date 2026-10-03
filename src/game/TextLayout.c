@@ -107,8 +107,8 @@ s32 ComputeTextLineWidth(const char *str) {
  * @note Size: 0x118
  * @note Match: 100% (fuzzy)
  *
- * The message-box text pipeline's glyph-layout pass (LayoutTextLine's
- * LayoutTextLine is the plain boot-screen-label variant). Walks `text` as a
+ * The message-box text pipeline's glyph-layout pass (LayoutTextLine above
+ * is the plain boot-screen-label variant). Walks `text` as a
  * byte string with the same printable-range test as LayoutTextLine
  * (0x20-0x7E or 0xA0-0xFE, via 2 glyph-table banks), but it accumulates no
  * width, NULL-checks `outParams`, and skips glyphs whose advance is 0.
