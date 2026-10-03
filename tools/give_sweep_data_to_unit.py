@@ -56,7 +56,8 @@ splits_raw = read(SPLITS)
 nl = '\r\n' if '\r\n' in splits_raw else '\n'
 splits = splits_raw.replace('\r\n', '\n')
 src = None
-for m in re.finditer(r'^(game/sweep_data/(sweep_data_\w+)\.c):\n\t\.data\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)\n', splits, re.M):
+# any data-only file: a sweep_data catch-all or a named retail data dump
+for m in re.finditer(r'^(game/([\w/]+)\.c):\n\t\.data\s+start:0x([0-9A-F]+) end:0x([0-9A-F]+)\n(?=\n)', splits, re.M):
     a, b = int(m.group(3), 16), int(m.group(4), 16)
     if a <= start < b:
         src, src_block, src_lo, src_hi = m.group(1), m.group(0), a, b
@@ -73,7 +74,10 @@ path = 'src/' + src
 raw = read(path)
 fnl = '\r\n' if '\r\n' in raw else '\n'
 text = raw.replace('\r\n', '\n')
-pre_end = text.index('#pragma force_active on\n') + len('#pragma force_active on\n')
+if re.search(r'^\w[^;\n]*\)\s*\{', text, re.M):
+    die('%s defines functions; it is not a data-only file' % path)
+pragma = '#pragma force_active on\n'
+pre_end = text.index(pragma) + len(pragma) if pragma in text else 0
 preamble, body = text[:pre_end], text[pre_end:]
 lines = body.split('\n')
 defs = []  # (first_line, last_line, name)
