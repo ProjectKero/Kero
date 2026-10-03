@@ -1258,11 +1258,7 @@ config.libs = [
         "cflags": cflags_game,
         "progress_category": "game",
         "objects": [
-            Object(NonMatching, "game/UpdateSceneViewPathFollow.c"),
-            Object(NonMatching, "game/SplineCarrier.c"),
-            Object(NonMatching, "game/AppendActorExtraDataFields.c"),  # Also lands fn_80049DC0 (0x80049DC0, size 0x88, address-contiguous right after) - previously unclaimed: appends b into a 0xc-stride Vec3 array and c into a 4-stride float array (accumulate-or-set based on a flag byte), then increments the shared counter. 7/34-instruction residual (D-form-vs-indexed-addressing tiebreak) - flipped this whole file to NonMatching for that one function; the other 2 functions individually re-verified TRUE 0 diff, unaffected.
-            Object(Matching, "game/InitActorCode0D.c"),
-            Object(NonMatching, "game/fn_8004A074.c"),
+            Object(NonMatching, "game/ActorCode0D.c"),
             Object(NonMatching, "game/ActorCode0F.c"),  # ActorCode0F: fused from TickActorCode0F.c, SpawnActorCode0F.c (address-contiguous 0x8004A284-0x8004A698). TODO: replace this with the real reason these are believed to share one retail source file, and verify Matching/NonMatching per function before committing - fuse_files() never sets Matching itself.
             Object(Matching, "game/GetActorExtraDataIntField0x24.c"),
             Object(Matching, "game/DrawQuadBatchNode.c"),
