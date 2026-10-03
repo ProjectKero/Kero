@@ -724,7 +724,6 @@ config.libs = [
             Object(Matching, "game/sweep_data/sweep_data_8016B698.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016C378.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8016C5D8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
-            Object(Matching, "game/sweep_data/sweep_data_80173040.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_801733B0.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_80183BB8.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
             Object(Matching, "game/sweep_data/sweep_data_8018BB38.c", extra_cflags=["-sdata 0", "-sdata2 0"]),
@@ -884,7 +883,6 @@ config.libs = [
             Object(NonMatching, "game/SaveScreen.c"),
             Object(NonMatching, "game/UpdateEndingState.c"),  # first-time decompile (0x8009F950, size 0x2BC), previously-unclaimed real-named function - GAME_STATE_ENDING (18)'s own Update handler. Found and fixed a dropped-argument bug in its own header (was void(void), real signature is s32(s32 elapsedFrames)). Forwards to still-unclaimed fn_8009FC0C (the ending's own sub-state advance logic), draws up to 3 scrolling name-banner quads via DrawQuadAtCorners/DrawColoredQuadAtCorners gated on the blob's own float fields, and the shared g_screenFadeOverlay/g_fadeState fade overlays. NonMatching, first pass - the per-banner uvRect/position table record layout and render-slot lookup chain's own full field semantics aren't independently understood, real diff count not chased to a tight residual given the size of the 15-function batch this landed alongside.
             Object(NonMatching, "game/Ending.c"),
-            Object(Matching, "game/GetEndingStateByte.c"),
             Object(NonMatching, "game/ChampionResultsBanner.c"),
             Object(Matching, "game/WorkerThread.c"),
             Object(NonMatching, "game/LoadLevelThread.c"),
