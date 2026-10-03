@@ -1038,7 +1038,6 @@ s32 PushPointOutOfCapsule(SweepQueryContext *ctx, Actor *node) {
  * permutation tried; shape/i/face/faceNormal were not).
  */
 s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
-    u8 *b1 = (u8 *) b;
     Vec *faceNormal;
     u16 *face;
     Vec *vertices;
@@ -1051,7 +1050,7 @@ s32 TestSweepVsFaceMesh(SweepQueryContext *ctx, Actor *b, ShapeRecord *shape) {
         shape = table->entries[idx].shape;
     }
 
-    BuildNodeWorldToLocalMtx(mtx.m, b1);
+    BuildNodeWorldToLocalMtx(mtx.m, b);
     TransformPoints(mtx.m, ctx->transformedPoints, ctx->srcPoints, 2);
 
     SubVec(&ctx->delta, &ctx->transformedPoints[1], &ctx->transformedPoints[0]);
@@ -3515,12 +3514,12 @@ s32 TestPointVsActor(void *self, void *node, f32 *pos, f32 threshold) {
         switch (n->flags & 3) {
         case 0:
         case 1: {
-            u8 mtx[0x40];
+            Mtx44 mtx;
             /* Transforms both segment endpoints into +0xB8/+0xC4; only
              * `pos`'s local position is tested. */
             Vec *localPos = (Vec *) (record + 0xc4);
 
-            BuildNodeWorldToLocalMtx(mtx, node);
+            BuildNodeWorldToLocalMtx(mtx, n);
             TransformPoints(mtx, record + 0xb8, record + 0x28, 2);
 
             if ((localPos->x + *(f32 *) (record + 0x04)) < n->extentMin.x ||

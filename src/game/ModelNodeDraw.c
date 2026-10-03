@@ -27,15 +27,8 @@
 #include "game/ResolveNodeAabb.h"
 #include "game/ClassifyAabbCorners.h"
 #include "game/DrawShapePrimitive.h"
-#include "game/PSMathAsm.h"
 #include "game/ScaleMtx44ByAxisVec.h"
 #include "game/ScaleMtx44Rows3.h"
-
-#if defined(__MWERKS__)
-#define ASM asm
-#else
-#define ASM
-#endif
 
 
 
@@ -650,13 +643,10 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
  *     case - a plain axis-aligned node's own inverse translation is just
  *     its negated position).
  *   - if set: row 3[i] = -(pos . basisRow_i), the real "rotate pos into
- *     the node's own local frame first" translation term, computed via
- *     the shared `PS_DOT_MADD_SUM0` paired-single dot-product fold (see
- *     game/PSMathAsm.h) - real Gekko SIMD m2c can't decode, hand-
- *     transcribed directly from disasm.
+ *     the node's own local frame first" translation term (DotVec).
  *
- * When `ACTOR_FLAG_SCALED` is also set, tail-calls the still-
- * undecompiled ScaleMtx44ByAxisVec(outMtx, invScale) with a 3-float per-axis
+ * When `ACTOR_FLAG_SCALED` is also set, tail-calls
+ * ScaleMtx44ByAxisVec(out, invScale) with a 3-float per-axis
  * RECIPROCAL scale vector (1/scale.x, 1/scale.y, 1/scale.z) - consistent
  * with this being the INVERSE-transform direction (the forward transform,
  * game/BuildNodeLocalToWorldMtx.c, applies `scale` directly instead).
@@ -673,61 +663,31 @@ s32 DrawShapeNode(SceneView *view, Actor *node, ShapeTable *shapeTable, Mtx44 pa
  * branches, the scale tail-call's real 2-arg shape); not yet chased to
  * byte parity.
  */
-void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
-    Actor *n = (Actor *) node;
-    Mtx44 *m = (Mtx44 *) outMtx;
+void BuildNodeWorldToLocalMtx(Mtx44 out, Actor *n) {
 
-    (*m)[0][0] = n->basisRow0.x;
-    (*m)[0][1] = n->basisRow1.x;
-    (*m)[0][2] = n->basisRow2.x;
-    (*m)[0][3] = 0.0f;
-    (*m)[1][0] = n->basisRow0.y;
-    (*m)[1][1] = n->basisRow1.y;
-    (*m)[1][2] = n->basisRow2.y;
-    (*m)[1][3] = 0.0f;
-    (*m)[2][0] = n->basisRow0.z;
-    (*m)[2][1] = n->basisRow1.z;
-    (*m)[2][2] = n->basisRow2.z;
-    (*m)[2][3] = 0.0f;
+    out[0][0] = n->basisRow0.x;
+    out[0][1] = n->basisRow1.x;
+    out[0][2] = n->basisRow2.x;
+    out[0][3] = 0.0f;
+    out[1][0] = n->basisRow0.y;
+    out[1][1] = n->basisRow1.y;
+    out[1][2] = n->basisRow2.y;
+    out[1][3] = 0.0f;
+    out[2][0] = n->basisRow0.z;
+    out[2][1] = n->basisRow1.z;
+    out[2][2] = n->basisRow2.z;
+    out[2][3] = 0.0f;
 
     if (n->flags & ACTOR_FLAG_ROTATED) {
-        register f32 ps_0, ps_1, ps_2;
-#ifdef __MWERKS__ // clang-format off
-        ASM {
-            psq_l    ps_2, 0x38(node), 0, 0
-            psq_l    ps_0, 0x44(node), 0, 0
-            psq_l    ps_1, 0x40(node), 1, 0
-            ps_mul   ps_2, ps_2, ps_0
-            psq_l    ps_0, 0x4c(node), 1, 0
-            PS_DOT_MADD_SUM0(ps_2, ps_1, ps_2, ps_1, ps_0)
-            fneg     ps_0, ps_2
-            stfs     ps_0, 0x30(outMtx)
-
-            psq_l    ps_2, 0x38(node), 0, 0
-            psq_l    ps_0, 0x50(node), 0, 0
-            psq_l    ps_1, 0x40(node), 1, 0
-            ps_mul   ps_2, ps_2, ps_0
-            psq_l    ps_0, 0x58(node), 1, 0
-            PS_DOT_MADD_SUM0(ps_2, ps_1, ps_2, ps_1, ps_0)
-            fneg     ps_0, ps_2
-            stfs     ps_0, 0x34(outMtx)
-
-            psq_l    ps_2, 0x38(node), 0, 0
-            psq_l    ps_0, 0x5c(node), 0, 0
-            psq_l    ps_1, 0x40(node), 1, 0
-            ps_mul   ps_2, ps_2, ps_0
-            psq_l    ps_0, 0x64(node), 1, 0
-            PS_DOT_MADD_SUM0(ps_2, ps_1, ps_2, ps_1, ps_0)
-            fneg     ps_0, ps_2
-            stfs     ps_0, 0x38(outMtx)
-        }
-#endif // clang-format on
+        out[3][0] = -DotVec(&n->pos, &n->basisRow0);
+        out[3][1] = -DotVec(&n->pos, &n->basisRow1);
+        out[3][2] = -DotVec(&n->pos, &n->basisRow2);
     } else {
-        (*m)[3][0] = -n->pos.x;
-        (*m)[3][1] = -n->pos.y;
-        (*m)[3][2] = -n->pos.z;
+        out[3][0] = -n->pos.x;
+        out[3][1] = -n->pos.y;
+        out[3][2] = -n->pos.z;
     }
-    (*m)[3][3] = 1.0f;
+    out[3][3] = 1.0f;
 
     if (n->flags & ACTOR_FLAG_SCALED) {
         f32 invScale[3];
@@ -735,7 +695,7 @@ void BuildNodeWorldToLocalMtx(register void *outMtx, register void *node) {
         invScale[0] = 1.0f / n->scale.x;
         invScale[1] = 1.0f / n->scale.y;
         invScale[2] = 1.0f / n->scale.z;
-        ScaleMtx44ByAxisVec(outMtx, invScale);
+        ScaleMtx44ByAxisVec(out, invScale);
     }
 }
 
