@@ -2117,7 +2117,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
                 }
 
                 if (!skip && ((*(u32 *) (hitNode + 0x10) & 0x200104) == 4)) {
-                    *(void **) (obj + 4) = hitNode;
+                    arg1->supportNode = (Actor *) hitNode;
 
                     EnsureProbeOffset((Actor *) arg0, obj);
 
@@ -2241,7 +2241,7 @@ void DispatchActorMovementState(Actor *arg0, RenderSlotExtraData *arg1, f32 farg
         u8 state = arg1->pose;
         if (state != 0x19 && state != 0x18) {
             ReleasePoolNode(arg0->poolBackLink, arg1->sfxEmitter);
-            *(void **) (obj + 0x120) = NULL;
+            arg1->sfxEmitter = NULL;
         }
     }
 }

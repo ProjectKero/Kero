@@ -1968,7 +1968,7 @@ void OpSetAnimChannelNodeFlag(ActorEventRecord *record, void *stack) {
 void OpSetLevelDataField0x85F8(ActorEventRecord *dest, void *stackRaw) {
     s32 *stack = (s32 *) stackRaw;
 
-    *(void **) ((u8 *) g_levelData + 0x85F8) = (u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4;
+    g_levelData->field85F8 = (void **) ((u8 *) ResolveRelOffsetEntry(dest->ownerPtr, stack[-1]) + 4);
 }
 
 /**

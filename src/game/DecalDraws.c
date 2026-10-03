@@ -319,7 +319,7 @@ void DrawChampionTrailMarkerDecal(void *widget, void *a, void *b, void *c, s32 p
 
         Mtx44Identity(mtx);
         SetChannelMtx(0, mtx);
-        texCacheIndex = *(s32 *) ((u8 *) g_levelData + 0x520);
+        texCacheIndex = g_levelData->textures[12].boundIndex;
         *(s32 *) GetTextureCacheSlot(g_renderState.texBindingCache, texCacheIndex) = packed;
         BindTextTexture(texCacheIndex);
         SetSlotOption(0, SLOT_OPTION_ALPHA_PRESET, 2);
